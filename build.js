@@ -211,7 +211,9 @@ function addOnePlaceFlowchart(content) {
   let level = 0;
   const items = match[2].replace(/<li>/g, () => `<li id="ladder-${++level}">`);
   const figure = '<include src="partials/one-place-flowchart.html"></include>';
-  return content.replace(ladder, () => `${match[1]}${items}${match[3]}\n${figure}`);
+  const style = '<include src="partials/one-place-flowchart-style.html"></include>';
+  return content.replace('</head>', `${style}\n</head>`)
+    .replace(ladder, () => `${match[1]}${items}${match[3]}\n${figure}`);
 }
 
 // Process a single HTML file

@@ -203,6 +203,22 @@ function ensureDir(dir) {
   }
 }
 
+// The qualified topic source is byte-pinned. Add the illustration only to the
+// published page, using the existing three ladder items as link destinations.
+function addOnePlaceFlowchart(content) {
+  const ladder = /(<h2>The ladder<\/h2>\s*<ol>)([\s\S]*?)(<\/ol>)/;
+  const match = content.match(ladder);
+  if (!match || (match[2].match(/<li>/g) || []).length !== 3) {
+    throw new Error('Expected three items under The ladder in the one-place-to-work topic');
+  }
+  let level = 0;
+  const items = match[2].replace(/<li>/g, () => `<li id="ladder-${++level}">`);
+  const figure = '<include src="partials/one-place-flowchart.html"></include>';
+  const style = '<include src="partials/one-place-flowchart-style.html"></include>';
+  return content.replace('</head>', `${style}\n</head>`)
+    .replace(ladder, () => `${match[1]}${items}${match[3]}\n${figure}`);
+}
+
 // Process a single HTML file
 async function processFile(filePath) {
   const relativePath = path.relative(srcDir, filePath);
@@ -211,7 +227,9 @@ async function processFile(filePath) {
   const rawContent = fs.readFileSync(filePath, 'utf8');
   const parsed = parseFrontMatter(rawContent);
   const locals = parsed.locals;
-  const content = addCaseStudyBlocks(parsed.content, relativePath);
+  const content = relativePath === path.join('newsletter', 'topics', 'one-place-to-work', 'index.html')
+    ? addOnePlaceFlowchart(parsed.content)
+    : addCaseStudyBlocks(parsed.content, relativePath);
   locals.metadataExcluded = relativePath.split(path.sep).join('/') in SITEMAP_EXCLUDE;
 
   // Default rootPath to empty string if not specified

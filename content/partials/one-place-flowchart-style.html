@@ -1,0 +1,49 @@
+<style>
+.ladder-flow {
+  --flow-bg: var(--tint);
+  --flow-card: var(--bg);
+  --flow-ink: var(--ink);
+  --flow-accent: var(--navy);
+  --flow-border: var(--hairline);
+  box-sizing: border-box;
+  container-type: inline-size;
+  max-width: 100%;
+  margin: 2em 0;
+  padding: 1em;
+  border: 1px solid var(--flow-border);
+  border-radius: 8px;
+  background: var(--flow-bg);
+  color: var(--flow-ink);
+  font: 1.5rem/1.5 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+.ladder-flow-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1em; }
+.ladder-flow .ladder-flow-card {
+  display: block;
+  min-width: 0;
+  padding: 1em;
+  border: 1px solid var(--flow-border);
+  border-top: 4px solid var(--flow-accent);
+  border-radius: 6px;
+  background: var(--flow-card);
+  color: var(--flow-ink);
+  text-decoration: none;
+}
+.ladder-flow-level { display: block; margin-bottom: .5em; font-size: .9em; }
+.ladder-flow .ladder-flow-title { display: block; margin-bottom: .6em; color: var(--flow-accent); font-size: 1.2em; }
+.ladder-flow a .ladder-flow-title { text-decoration: underline; text-underline-offset: .15em; }
+.ladder-flow a.ladder-flow-card:hover { border-color: var(--flow-accent); }
+.ladder-flow a.ladder-flow-card:focus-visible { outline: 3px solid var(--flow-accent); outline-offset: 3px; }
+.ladder-flow-arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5em; color: var(--flow-accent); text-align: center; }
+.ladder-flow-arrow svg { display: block; flex-shrink: 0; transform: rotate(90deg); }
+.ladder-flow figcaption { margin-top: 1em; font-family: var(--font-body); }
+/* Figure content width excludes its padding: 4 × 12em cards (2em padding each)
+   + 3 × 4em arrows + 6 × .6em gaps = 63.6em. */
+@container (min-width: 63.6em) {
+  .ladder-flow-grid { grid-template-columns: minmax(12em, 1fr) 4em minmax(12em, 1fr) 4em minmax(12em, 1fr) 4em minmax(12em, 1fr); gap: .6em; }
+  .ladder-flow-arrow svg { transform: none; }
+}
+@media (prefers-color-scheme: dark) {
+  .ladder-flow { --flow-bg: var(--navy); --flow-card: var(--navy); --flow-ink: var(--bg); --flow-accent: var(--teal-lift); --flow-border: var(--teal-lift); }
+}
+</style>

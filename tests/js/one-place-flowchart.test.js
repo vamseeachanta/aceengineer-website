@@ -19,7 +19,7 @@ const summaryMarkup = html => articleMarkup(html).match(/^[\s\S]*?<hr>/)[0];
 const withoutFlowchart = markup => markup
   .replace(/\r?\n<figure class="ladder-flow">[\s\S]*?<\/figure>\r?\n/, '')
   .replace(/(<li) id="ladder-[123]"/g, '$1');
-const caption = "Figure 1. From a general chatbot to a team's central place: each step keeps more of the job together.";
+const caption = "Figure 1. From a general chatbot to the organisation's workspace: each step keeps more of the job together.";
 const stages = ['General chatbot', 'One person, one place', 'Team central place', 'Organisation'];
 // Approved card copy; each description paraphrases the article or its ladder item.
 const cards = [
@@ -44,14 +44,14 @@ function figureFor(doc) {
   const ladder = ladderFor(doc);
   const figure = ladder.nextElementSibling;
   expect(figure.tagName).toBe('FIGURE');
-  expect(text(figure.querySelector('figcaption'))).toBe(caption);
   expect(figure.nextElementSibling.tagName).toBe('P');
   expect(text(figure.nextElementSibling)).toMatch(/^You can start at level 1 on your own\./);
   return figure;
 }
 
-// Splits CSS into top-level [prelude, body] pairs; an @media body keeps its rules.
+// Splits CSS into top-level [prelude, body] pairs, preserving nested rules.
 function blocks(css) {
+  css = css.replace(/\/\*[\s\S]*?\*\//g, '');
   const found = [];
   let depth = 0;
   let start = 0;
@@ -86,9 +86,6 @@ function cssProblems(css) {
   if (declaration(rule(top, '.ladder-flow-grid'), 'grid-template-columns') !== 'minmax(0, 1fr)') {
     problems.push('phones: the grid is not a single column');
   }
-  const wide = declaration(rule(media(top, '(min-width: 1200px)'), '.ladder-flow-grid'), 'grid-template-columns');
-  // Four cards on wide screens: four minmax tracks between three arrow tracks.
-  if ((wide.match(/minmax\(/g) || []).length !== 4) problems.push('wide screens: the grid lacks four card columns');
   const light = rule(top, '.ladder-flow');
   const dark = rule(media(top, '(prefers-color-scheme: dark)'), '.ladder-flow');
   for (const name of ['--flow-bg', '--flow-card', '--flow-ink', '--flow-accent', '--flow-border']) {
@@ -113,8 +110,19 @@ describe('the published work progression', () => {
     expect(flowStyle(doc)).toBe(documentFor(stylePartial).querySelector('style').textContent);
   });
 
-  test('the captioned figure immediately follows the ladder list', () => {
-    figureFor(doc);
+  test('the caption names the Level 3 organisation workspace as the endpoint', () => {
+    expect(text(figureFor(doc).querySelector('figcaption'))).toBe(caption);
+  });
+
+  test('only the figure width enables the four-card row', () => {
+    const top = blocks(flowStyle(doc));
+    const row = blocks(rule(top, '@container (min-width: 63.6em)'));
+    const columns = declaration(rule(row, '.ladder-flow-grid'), 'grid-template-columns');
+    expect(columns).toBe('minmax(12em, 1fr) 4em minmax(12em, 1fr) 4em minmax(12em, 1fr) 4em minmax(12em, 1fr)');
+    expect(declaration(rule(top, '.ladder-flow'), 'container-type')).toBe('inline-size');
+    for (const [, body] of top.filter(([query]) => query.startsWith('@media'))) {
+      expect(declaration(rule(blocks(body), '.ladder-flow-grid'), 'grid-template-columns')).toBe('');
+    }
   });
 
   test('three keyboard links resolve to their existing ladder items in order', () => {

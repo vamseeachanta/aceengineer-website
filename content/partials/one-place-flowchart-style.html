@@ -6,6 +6,7 @@
   --flow-accent: var(--navy);
   --flow-border: var(--hairline);
   box-sizing: border-box;
+  container-type: inline-size;
   max-width: 100%;
   margin: 2em 0;
   padding: 1em;
@@ -36,8 +37,10 @@
 .ladder-flow-arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5em; color: var(--flow-accent); text-align: center; }
 .ladder-flow-arrow svg { display: block; flex-shrink: 0; transform: rotate(90deg); }
 .ladder-flow figcaption { margin-top: 1em; font-family: var(--font-body); }
-@media (min-width: 1200px) {
-  .ladder-flow-grid { grid-template-columns: minmax(0, 1fr) 4em minmax(0, 1fr) 4em minmax(0, 1fr) 4em minmax(0, 1fr); gap: .6em; }
+/* Figure content width excludes its padding: 4 × 12em cards (2em padding each)
+   + 3 × 4em arrows + 6 × .6em gaps = 63.6em. */
+@container (min-width: 63.6em) {
+  .ladder-flow-grid { grid-template-columns: minmax(12em, 1fr) 4em minmax(12em, 1fr) 4em minmax(12em, 1fr) 4em minmax(12em, 1fr); gap: .6em; }
   .ladder-flow-arrow svg { transform: none; }
 }
 @media (prefers-color-scheme: dark) {

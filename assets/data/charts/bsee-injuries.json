@@ -24,9 +24,11 @@
     "url": "https://www.bsee.gov/stats-facts/offshore-incident-statistics",
     "date": "2024-12-31",
     "date_kind": "reporting-period-end",
-    "retrieved_at": "2026-10-22T17:01:13Z",
-    "input_sha256": "f3426c4feccaa591ad261bf6056c23d99ee097659476bd57764cdaf3bce69ade"
+    "retrieved_at": "2026-11-28T18:18:03Z",
+    "input_sha256": "e9241e56facffd022f3d99c3188e664da3dd963b86f988130650f5c85ff3c067",
+    "snapshot": "data/sources/bsee/offshore-incident-statistics-2026-11-28T181803Z.html"
   },
+  "notes": "The 22 October 2026 response bytes were not retained. The 28 November 2026 snapshot replaces that response as the source for these counts.",
   "limits": [],
   "csv": "bsee-injuries.csv",
   "text_alternative": "The BSEE calendar-year Injuries cards list 203 reported injuries in 2023 and 223 in 2024. BSEE states that, based on investigation findings, these totals may change on an annual basis. These counts are not an exposure-adjusted risk rate. No reference limit was supplied."

@@ -74,6 +74,31 @@ test('paired CSV preserves values, order, years and units', () => {
   }
 });
 
+test.each([
+  ['0xDF', 223], ['1e3', 1000], [' 223', 223], ['+223', 223],
+  ['223.00000000000000001', 223]
+])('rejects CSV value %j even when Number rounds or coerces it to %d', (field, value) => {
+  const data = fresh();
+  data.series[0].value = value;
+  expect(() => validateCsv(data, csv.replace(',2,', `,${field},`))).toThrow(/CSV/);
+});
+
+test('years require plain decimals and equivalent decimal values retain the full supported range', () => {
+  expect(() => validateCsv(fixture, csv.replace(',2020,events', ',+2020,events'))).toThrow(/CSV/);
+  for (const [value, field] of [[223, '223.00'], [-0.0000001, '-0.00000010'], [1e21, '1000000000000000000000']]) {
+    const data = fresh();
+    data.series[0].value = value;
+    expect(() => validateCsv(data, csv.replace(',2,', `,${field},`))).not.toThrow();
+  }
+});
+
+test('numeric x values also use plain decimal syntax', () => {
+  const data = fresh();
+  data.series[0].x = 1e-7;
+  expect(() => validateCsv(data, csv.replace('2020,2', '1e-7,2'))).toThrow(/CSV/);
+  expect(() => validateCsv(data, csv.replace('2020,2', '0.0000001,2'))).not.toThrow();
+});
+
 test('CSV supports quoted categories and escaped quotes', () => {
   const data = fresh(); data.series[0].x = 'A, "quoted"';
   expect(() => validateCsv(data, csv.replace('2020,2', '"A, ""quoted""",2'))).not.toThrow();
@@ -88,16 +113,17 @@ test('furniture includes provenance, CSV, a text alternative and readable table'
   expect(document.querySelector('a[download]').getAttribute('href')).toBe('/assets/data/charts/synthetic-counts.csv');
   expect(document.querySelectorAll('tbody tr')).toHaveLength(2);
   expect(document.querySelector('table').textContent).toContain('events');
-  expect(document.querySelector('[data-chart-plot]').tabIndex).toBe(0);
+  expect(document.querySelector('[data-chart-plot]').hasAttribute('tabindex')).toBe(false);
   expect(document.body.textContent).toContain(fixture.text_alternative);
 });
 
 test('source and headline markup are escaped in HTML and Plotly text', () => {
-  const data = fresh(); data.headline = '<img src=x onerror=alert(1)>';
+  const data = fresh(); data.headline = '</script><img src=x onerror=alert(1)>';
   data.source.name = '<b>unsafe</b>';
   data.limits[0].citation = '<svg onload=alert(1)>';
   document.body.innerHTML = renderChart(data, '/assets/data/charts/synthetic-counts.json');
   expect(document.querySelector('img, svg, b')).toBeNull();
+  expect(JSON.parse(document.querySelector('script[type="application/json"]').textContent)).toEqual(data);
   expect(chart.plotSpec(data).traces[0].customdata[0][2]).toBe('&lt;b&gt;unsafe&lt;/b&gt;');
   expect(chart.plotSpec(data).layout.annotations[0].text).toContain('&lt;svg');
   data.series[0].x = '<b>category</b>'; data.series[1].x = 'other';
@@ -121,24 +147,72 @@ test('keyboard traversal exposes the same point details and stops at endpoints',
   expect(root.querySelector('[data-chart-status]').textContent).toContain('2 events');
 });
 
-test('failed fetch or absent Plotly leaves the table readable', async () => {
-  document.body.innerHTML = renderChart(fixture, '/assets/data/charts/synthetic-counts.json');
+test.each(['unavailable', 'rejected'])('keeps the fallback when Plotly is %s', async failure => {
+  document.body.innerHTML = renderChart(fixture);
   const root = document.querySelector('[data-chart-bundle]');
-  await chart.mount(root, { fetch: async () => ({ ok: false }), Plotly: {} });
+  const Plotly = failure === 'unavailable' ? {} : { newPlot: jest.fn().mockRejectedValue(new Error()), Fx: { hover: jest.fn() } };
+  await chart.mount(root, { Plotly });
+  if (failure === 'rejected') expect(Plotly.newPlot).toHaveBeenCalled();
   expect(root.querySelector('[data-chart-status]').textContent).toContain('Use the table');
+  expect(root.querySelector('[data-chart-plot]').hidden).toBe(true);
+  expect(root.querySelector('[data-chart-plot]').hasAttribute('tabindex')).toBe(false);
+  expect(root.querySelector('[data-chart-help]').hidden).toBe(true);
   expect(root.querySelectorAll('tbody tr')).toHaveLength(2);
-  await chart.mount(root, { fetch: async () => ({ ok: true, json: async () => fixture }), Plotly: {} });
-  expect(root.querySelector('[data-chart-status]').textContent).toContain('Use the table');
 });
 
-test('mount loads the local bundle and enables interaction after Plotly succeeds', async () => {
-  document.body.innerHTML = renderChart(fixture, '/assets/data/charts/synthetic-counts.json');
+test('mount plots the embedded values without a bundle request', async () => {
+  document.body.innerHTML = renderChart(fixture);
   const root = document.querySelector('[data-chart-bundle]');
-  const fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => fixture });
-  await chart.mount(root, { fetch, Plotly: { newPlot: async () => {}, Fx: { hover: jest.fn() } } });
-  expect(fetch).toHaveBeenCalledWith('/assets/data/charts/synthetic-counts.json');
+  const newPlot = jest.fn().mockResolvedValue();
+  const originalFetch = window.fetch;
+  window.fetch = jest.fn();
+  try {
+    await chart.mount(root, { Plotly: { newPlot, Fx: { hover: jest.fn() } } });
+    expect(window.fetch).not.toHaveBeenCalled();
+    expect(newPlot.mock.calls[0][1][0].y).toEqual(fixture.series.map(row => row.value));
+  } finally {
+    window.fetch = originalFetch;
+  }
+});
+
+test('plot focus and keyboard instructions wait for successful initialization', async () => {
+  document.body.innerHTML = renderChart(fixture);
+  const root = document.querySelector('[data-chart-bundle]');
+  const plot = root.querySelector('[data-chart-plot]');
+  const help = root.querySelector('[data-chart-help]');
+  let finish;
+  const pendingPlot = new Promise(resolve => { finish = resolve; });
+  const rendering = chart.render(root, fixture, { newPlot: () => pendingPlot, Fx: { hover: jest.fn() } });
+  expect(plot.hidden).toBe(true);
+  expect(plot.hasAttribute('tabindex')).toBe(false);
+  expect(help.hidden).toBe(true);
+  finish();
+  await rendering;
+  expect(plot.hidden).toBe(false);
+  expect(plot.tabIndex).toBe(0);
+  expect(help.hidden).toBe(false);
   expect(root.getAttribute('data-chart-ready')).toBe('true');
   expect(root.querySelector('[data-chart-next]').hidden).toBe(false);
+});
+
+test('built page embeds the table rows and text alternative in the same bundle', () => {
+  const page = new DOMParser().parseFromString(fs.readFileSync('dist/data/_example/index.html', 'utf8'), 'text/html');
+  const root = page.querySelector('[data-chart-bundle]');
+  const bundle = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
+  const rows = Array.from(root.querySelectorAll('tbody tr'), tr => Array.from(tr.cells, td => td.textContent));
+  expect(rows).toEqual(bundle.series.map(({ x, value, year }) => [x, value, year].map(String)));
+  expect(root.querySelector('[id$="-alternative"]').textContent).toBe(bundle.text_alternative);
+});
+
+test('built fallback shows the source, download and table and hides the keyboard UI', () => {
+  const page = new DOMParser().parseFromString(fs.readFileSync('dist/data/_example/index.html', 'utf8'), 'text/html');
+  const root = page.querySelector('[data-chart-bundle]');
+  for (const selector of ['table', 'a[download]', 'a[href^="https://"]']) {
+    expect(root.querySelector(selector).closest('[hidden]')).toBeNull();
+  }
+  expect(root.querySelector('[data-chart-plot]').hidden).toBe(true);
+  expect(root.querySelector('[data-chart-plot]').hasAttribute('tabindex')).toBe(false);
+  expect(root.querySelector('[id$="-help"]').hidden).toBe(true);
 });
 
 test('pages without a chart retain their exact markup', async () => {
@@ -161,6 +235,19 @@ test('committed sample matches the cited BSEE calendar-year cards', () => {
   const bundles = loadChartBundles();
   const data = bundles.get('/assets/data/charts/bsee-injuries.json');
   expect(data.series).toEqual([{ x: 2023, value: 203, year: 2023 }, { x: 2024, value: 223, year: 2024 }]);
+  expect(data.source).toMatchObject({
+    snapshot: 'data/sources/bsee/offshore-incident-statistics-2026-11-28T181803Z.html',
+    retrieved_at: '2026-11-28T18:18:03Z',
+    input_sha256: 'e9241e56facffd022f3d99c3188e664da3dd963b86f988130650f5c85ff3c067'
+  });
+  const snapshot = new DOMParser().parseFromString(fs.readFileSync(data.source.snapshot, 'utf8'), 'text/html');
+  for (const { year, value } of data.series) {
+    const button = Array.from(snapshot.querySelectorAll('button[aria-controls]')).find(el => el.textContent.trim() === `${year} CY`);
+    const panel = snapshot.getElementById(button.getAttribute('aria-controls'));
+    const card = Array.from(panel.querySelectorAll('h4')).find(el => el.textContent.trim() === 'Injuries');
+    expect(card.nextElementSibling.textContent.trim()).toBe(String(value));
+  }
+  expect(fs.existsSync('dist/data/sources')).toBe(false);
   expect(data.source.date_kind).toBe('reporting-period-end');
   expect(data.limits).toEqual([]);
   expect(fs.readFileSync(path.join(__dirname, '../../content/data/_example/index.html'), 'utf8')).not.toContain('synthetic-counts');

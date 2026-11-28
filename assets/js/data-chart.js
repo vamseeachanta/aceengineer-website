@@ -1,5 +1,4 @@
 /* One public chart bundle, without unit conversion or derived engineering values.
- * Field requirements: public chart-bundle contract, issue #1679 (2026).
  * Plotly hovertemplate/customdata: https://plotly.com/javascript/hover-text-and-formatting/
  */
 (function (root, factory) {
@@ -34,6 +33,7 @@
     required(bundle.x.variable, 'x.variable'); required(bundle.x.unit, 'x.unit');
     if (!bundle.source) throw new Error('Chart requires source');
     for (const field of ['name', 'url', 'date', 'date_kind', 'retrieved_at', 'input_sha256']) required(bundle.source[field], `source.${field}`);
+    if (bundle.notes !== undefined) required(bundle.notes, 'notes');
     const source = bundle.source;
     let url;
     try { url = new URL(source.url); } catch { throw new Error('Invalid source.url'); }
@@ -92,6 +92,7 @@
     validateBundle(bundle);
     if (!Plotly || !Plotly.newPlot || !Plotly.Fx) throw new Error('Plotly unavailable');
     const plot = section.querySelector('[data-chart-plot]');
+    const help = section.querySelector('[data-chart-help]');
     const status = section.querySelector('[data-chart-status]');
     const previous = section.querySelector('[data-chart-previous]');
     const next = section.querySelector('[data-chart-next]');
@@ -109,6 +110,16 @@
       next.disabled = index === bundle.series.length - 1;
       if (hover) Plotly.Fx.hover(plot, [{ curveNumber: 0, pointNumber: index }]);
     }
+    // Plotly cannot measure its final responsive width inside a hidden element.
+    plot.hidden = false;
+    try {
+      if (Plotly.Plots?.resize) await Plotly.Plots.resize(plot);
+    } catch (error) {
+      plot.hidden = true;
+      throw error;
+    }
+    plot.tabIndex = 0;
+    help.hidden = false;
     previous.hidden = false; next.hidden = false;
     previous.onclick = () => select(index - 1);
     next.onclick = () => select(index + 1);
@@ -122,9 +133,8 @@
 
   async function mount(section, dependencies = {}) {
     try {
-      const response = await (dependencies.fetch || window.fetch.bind(window))(section.getAttribute('data-chart-bundle'));
-      if (!response.ok) throw new Error('Bundle unavailable');
-      await render(section, await response.json(), dependencies.Plotly || window.Plotly);
+      const embedded = section.querySelector('script[data-chart-json]');
+      await render(section, JSON.parse(embedded.textContent), dependencies.Plotly || window.Plotly);
     } catch {
       section.querySelector('[data-chart-status]').textContent = 'Chart unavailable. Use the table and Download CSV link below.';
     }

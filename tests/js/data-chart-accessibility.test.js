@@ -67,6 +67,7 @@ describe('build bundle validation', () => {
     directory = fs.mkdtempSync(path.join(os.tmpdir(), 'chart-validation-'));
     fs.writeFileSync(path.join(directory, 'synthetic-counts.csv'), 'x,value,year,unit\n2020,2,2020,events\n2021,5,2021,events\n');
   });
+  afterEach(() => fs.rmSync(directory, { recursive: true, force: true }));
   function write(data) { fs.writeFileSync(path.join(directory, 'chart.json'), JSON.stringify(data)); }
 
   test.each(['unit', 'source', 'date'])('fails on a bundle missing %s', key => {
@@ -75,6 +76,17 @@ describe('build bundle validation', () => {
     else delete data[key];
     write(data);
     expect(() => loadChartBundles(directory)).toThrow(key);
+  });
+
+  test.each(['../outside.html', '/outside.html', '', null])('rejects invalid repository snapshot path %j', snapshot => {
+    write({ ...fixture, source: { ...fixture.source, snapshot } });
+    expect(() => loadChartBundles(directory)).toThrow(/source.snapshot/);
+  });
+
+  test('fails when retained source bytes disagree with the declared SHA-256', () => {
+    const source = { ...fixture.source, snapshot: 'data/sources/bsee/offshore-incident-statistics-2026-11-28T181803Z.html' };
+    write({ ...fixture, source });
+    expect(() => loadChartBundles(directory)).toThrow(/snapshot.*SHA-256/i);
   });
 
   test('fails on mismatched CSV values, including unused bundles', () => {

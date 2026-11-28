@@ -387,8 +387,9 @@ test('source metadata meets the required coverage floors', () => {
   // Keep the existing 107 floor: noindex exclusions do not require a reduction.
   // Main's hand-counted source set (135) plus the public reports directory index,
   // the rod pump dynamometer card article and the three copied technical pages,
-  // minus the deleted newsletter/issue-001/index.html stub (that URL is now a 301 in vercel.json).
-  expect(sources).toHaveLength(139);
+  // minus the deleted newsletter/issue-001/index.html stub (that URL is now a 301 in vercel.json),
+  // plus the noindex data-chart worked example.
+  expect(sources).toHaveLength(140);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],
     ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],

@@ -5,6 +5,7 @@
     "build": "node build.js",
     "serve": "npx serve dist",
     "lint:copy": "node scripts/lint-copy.js",
+    "validate:data-charts": "node scripts/data-charts.js",
     "validate:capabilities": "node scripts/validate-capabilities.js",
     "validate:capabilities:online": "node scripts/verify-capabilities-online.js",
     "build:wordmark": "node scripts/build-wordmark.js",
@@ -14,6 +15,7 @@
     "refresh:sloshing": "node scripts/refresh-sloshing-data.js",
     "publish:sloshing-enrichment": "node scripts/publish-sloshing-enrichment.js",
     "test": "jest",
+    "test:data-charts": "jest --selectProjects data-chart",
     "test:claims": "node --test tests/js/phase1-claims.test.js tests/js/retired-agent-copy.test.js",
     "test:coverage": "jest --coverage",
     "test:visual": "playwright test",
@@ -71,6 +73,11 @@
         "displayName": "agent-readable",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/agent-readable.test.js"]
+      },
+      {
+        "displayName": "data-chart",
+        "testEnvironment": "jsdom",
+        "testMatch": ["<rootDir>/tests/js/data-chart.test.js", "<rootDir>/tests/js/data-chart-accessibility.test.js"]
       },
       {
         "displayName": "diffraction-provenance",

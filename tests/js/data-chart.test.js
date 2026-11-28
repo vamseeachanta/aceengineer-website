@@ -160,6 +160,32 @@ test.each(['unavailable', 'rejected'])('keeps the fallback when Plotly is %s', a
   expect(root.querySelectorAll('tbody tr')).toHaveLength(2);
 });
 
+test.each([
+  ['missing', ''],
+  ['malformed', '<script type="application/json" data-chart-json>{</script>']
+])('hides the legacy keyboard UI when embedded JSON is %s', async (_, embedded) => {
+  // The previous renderer marked the instructions only with a chart-specific id.
+  document.body.innerHTML = `<section data-chart-bundle="/assets/data/charts/synthetic-counts.json">
+    <p id="synthetic-counts-help">Focus the chart and use Left, Right, Home or End to read points.</p>
+    <div data-chart-plot tabindex="0" role="img" aria-describedby="synthetic-counts-help"></div>
+    <button data-chart-previous hidden>Previous point</button>
+    <button data-chart-next hidden>Next point</button>
+    <p data-chart-status role="status"></p>${embedded}
+  </section>`;
+  const root = document.querySelector('[data-chart-bundle]');
+  const controls = root.querySelectorAll('button');
+  if (embedded) controls.forEach(button => { button.hidden = false; });
+  await chart.mount(root);
+  const plot = root.querySelector('[data-chart-plot]');
+  expect(plot.hidden).toBe(true);
+  expect(plot.hasAttribute('tabindex')).toBe(false);
+  expect(root.querySelector('#synthetic-counts-help').hidden).toBe(true);
+  controls.forEach(button => expect(button.hidden).toBe(true));
+  const status = root.querySelector('[data-chart-status]');
+  expect(status.hidden).toBe(false);
+  expect(status.textContent).toContain('Use the table and Download CSV');
+});
+
 test('mount plots the embedded values without a bundle request', async () => {
   document.body.innerHTML = renderChart(fixture);
   const root = document.querySelector('[data-chart-bundle]');
@@ -236,11 +262,12 @@ test('committed sample matches the cited BSEE calendar-year cards', () => {
   const data = bundles.get('/assets/data/charts/bsee-injuries.json');
   expect(data.series).toEqual([{ x: 2023, value: 203, year: 2023 }, { x: 2024, value: 223, year: 2024 }]);
   expect(data.source).toMatchObject({
-    snapshot: 'data/sources/bsee/offshore-incident-statistics-2026-11-28T181803Z.html',
     retrieved_at: '2026-11-28T18:18:03Z',
     input_sha256: 'e9241e56facffd022f3d99c3188e664da3dd963b86f988130650f5c85ff3c067'
   });
-  const snapshot = new DOMParser().parseFromString(fs.readFileSync(data.source.snapshot, 'utf8'), 'text/html');
+  expect(data.source).not.toHaveProperty('snapshot');
+  const snapshotPath = 'data/sources/bsee/offshore-incident-statistics-2026-11-28T181803Z.html';
+  const snapshot = new DOMParser().parseFromString(fs.readFileSync(snapshotPath, 'utf8'), 'text/html');
   for (const { year, value } of data.series) {
     const button = Array.from(snapshot.querySelectorAll('button[aria-controls]')).find(el => el.textContent.trim() === `${year} CY`);
     const panel = snapshot.getElementById(button.getAttribute('aria-controls'));

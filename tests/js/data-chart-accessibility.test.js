@@ -56,6 +56,9 @@ test('built example has no-script data and is excluded from discovery', () => {
   expect(html).toContain('<td>223</td>');
   expect(html).not.toContain('<data-chart ');
   expect(html).not.toContain('synthetic-counts');
+  for (const output of [html, read('dist/assets/data/charts/bsee-injuries.json')]) {
+    expect(output).not.toMatch(/data\/sources\/|offshore-incident-statistics-.*?\.html/);
+  }
   expect(read('dist/sitemap.xml')).not.toContain('/data/_example/');
   expect(read('dist/llms.txt')).not.toContain('/data/_example/');
   expect(fs.existsSync(path.join(__dirname, '../../dist/assets/data/charts/synthetic-counts.json'))).toBe(false);
@@ -78,14 +81,14 @@ describe('build bundle validation', () => {
     expect(() => loadChartBundles(directory)).toThrow(key);
   });
 
-  test.each(['../outside.html', '/outside.html', '', null])('rejects invalid repository snapshot path %j', snapshot => {
-    write({ ...fixture, source: { ...fixture.source, snapshot } });
-    expect(() => loadChartBundles(directory)).toThrow(/source.snapshot/);
+  test('rejects a snapshot path in public metadata', () => {
+    write({ ...fixture, source: { ...fixture.source, snapshot: 'data/sources/local.html' } });
+    expect(() => loadChartBundles(directory)).toThrow(/source\.snapshot/);
   });
 
   test('fails when retained source bytes disagree with the declared SHA-256', () => {
-    const source = { ...fixture.source, snapshot: 'data/sources/bsee/offshore-incident-statistics-2026-11-28T181803Z.html' };
-    write({ ...fixture, source });
+    const source = { ...fixture.source, retrieved_at: '2026-11-28T18:18:03Z' };
+    write({ ...fixture, id: 'bsee-injuries', source });
     expect(() => loadChartBundles(directory)).toThrow(/snapshot.*SHA-256/i);
   });
 

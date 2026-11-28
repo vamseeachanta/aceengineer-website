@@ -58,20 +58,17 @@ function validateCsv(bundle, text) {
 
 const repositoryRoot = path.resolve(__dirname, '..');
 
-function verifySnapshot(source) {
-  if (source.snapshot === undefined) return;
-  const snapshot = source.snapshot;
-  if (typeof snapshot !== 'string' || /[:\\]/.test(snapshot)
-    || snapshot.split('/').some(part => !part || part === '.' || part === '..')) {
-    throw new Error('source.snapshot requires a repository-relative path');
-  }
-  const file = fs.realpathSync(path.join(repositoryRoot, snapshot));
+function verifySnapshot({ id, source }) {
+  if (source.snapshot !== undefined) throw new Error('source.snapshot is build-only metadata');
+  if (id !== 'bsee-injuries') return;
+  const timestamp = source.retrieved_at.replace(/:/g, '');
+  const file = fs.realpathSync(path.join(repositoryRoot, 'data/sources/bsee', `offshore-incident-statistics-${timestamp}.html`));
   const relative = path.relative(fs.realpathSync(repositoryRoot), file);
   if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
-    throw new Error('source.snapshot resolves outside the repository');
+    throw new Error('Retained snapshot resolves outside the repository');
   }
   const digest = createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-  if (digest !== source.input_sha256) throw new Error('source.snapshot SHA-256 differs from source.input_sha256');
+  if (digest !== source.input_sha256) throw new Error('Retained snapshot SHA-256 differs from source.input_sha256');
 }
 
 function loadChartBundles(directory = path.join(repositoryRoot, 'assets/data/charts')) {
@@ -83,7 +80,7 @@ function loadChartBundles(directory = path.join(repositoryRoot, 'assets/data/cha
       const bundle = validateBundle(JSON.parse(fs.readFileSync(path.join(directory, file), 'utf8')));
       if (ids.has(bundle.id)) throw new Error('Duplicate chart id');
       ids.add(bundle.id);
-      verifySnapshot(bundle.source);
+      verifySnapshot(bundle);
       validateCsv(bundle, fs.readFileSync(path.join(directory, bundle.csv), 'utf8'));
       bundles.set(`/assets/data/charts/${file}`, bundle);
     } catch (error) {

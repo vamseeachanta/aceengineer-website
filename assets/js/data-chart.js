@@ -134,9 +134,17 @@
   async function mount(section, dependencies = {}) {
     try {
       const embedded = section.querySelector('script[data-chart-json]');
+      if (!embedded) throw new Error('Missing embedded chart data');
       await render(section, JSON.parse(embedded.textContent), dependencies.Plotly || window.Plotly);
     } catch {
-      section.querySelector('[data-chart-status]').textContent = 'Chart unavailable. Use the table and Download CSV link below.';
+      section.querySelector('[data-chart-plot]')?.removeAttribute('tabindex');
+      // Cached pages identify the help paragraph only by its id.
+      section.querySelectorAll('[data-chart-plot], [data-chart-help], p[id$="-help"], [data-chart-previous], [data-chart-next]')
+        .forEach(element => { element.hidden = true; });
+      section.removeAttribute('data-chart-ready');
+      const status = section.querySelector('[data-chart-status]');
+      status.hidden = false;
+      status.textContent = 'Chart unavailable. Use the table and Download CSV link below.';
     }
   }
 

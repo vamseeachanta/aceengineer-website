@@ -33,8 +33,7 @@ invalid values and missing metadata fail the build before page rendering.
 | `source.date` | Valid calendar date, with its meaning stated by `date_kind`. |
 | `source.date_kind` | `publication` or `reporting-period-end`; a reporting date is never described as a publication date. |
 | `source.retrieved_at` | Valid RFC 3339 UTC timestamp ending in `Z`, at or after the source date. |
-| `source.input_sha256` | Lower-case SHA-256 of the input bytes. The build checks the digest format for every bundle and verifies the bytes when a snapshot is supplied. |
-| `source.snapshot` | Optional repository-relative file path, using forward slashes. The build reads the raw bytes and fails if the file is missing or its digest differs from `source.input_sha256`. Retained sources under `data/sources/` stay outside the published site. |
+| `source.input_sha256` | Lower-case SHA-256 of the input bytes. The build checks the digest format for every bundle and hashes the retained BSEE snapshot. Snapshot paths are excluded from public bundles. |
 | `notes` | Optional plain-text provenance note displayed with the source. |
 | `limits` | An array of horizontal references in the quantity's unit: `{value, label, citation}`. Supply an empty array when no cited limit exists. No default engineering limit is assumed. |
 | `csv` | Paired CSV basename in the same directory; lower-case letters, digits and hyphens, ending in `.csv`. |
@@ -78,8 +77,10 @@ The observed cards list 203 and 223 injuries respectively. The cards do not
 state a geographic scope, so none is claimed; BSEE states that, based on
 investigation findings, these totals may change on an annual basis.
 The 22 October 2026 response bytes were not retained. The 28 November 2026 snapshot replaces that response as the source for the example.
-The bundle records its path and SHA-256, and the build verifies the digest. The
-source date is the end of the last reporting year, 2024-12-31. Publication date
+The bundle records the retrieval timestamp and SHA-256. The build removes the colons
+from the timestamp to locate the retained HTML snapshot. A missing file or digest
+mismatch fails the build. The source date is the end of the last reporting year,
+2024-12-31. Publication date
 is not supplied by the cards.
 
 The method is literal transcription to CSV and JSON and direct rendering.

@@ -25,8 +25,7 @@
     "date": "2024-12-31",
     "date_kind": "reporting-period-end",
     "retrieved_at": "2026-11-28T18:18:03Z",
-    "input_sha256": "e9241e56facffd022f3d99c3188e664da3dd963b86f988130650f5c85ff3c067",
-    "snapshot": "data/sources/bsee/offshore-incident-statistics-2026-11-28T181803Z.html"
+    "input_sha256": "e9241e56facffd022f3d99c3188e664da3dd963b86f988130650f5c85ff3c067"
   },
   "notes": "The 22 October 2026 response bytes were not retained. The 28 November 2026 snapshot replaces that response as the source for these counts.",
   "limits": [],

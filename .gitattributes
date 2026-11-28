@@ -1,2 +1,9 @@
 # Retained source snapshots are hashed byte for byte; never convert their line endings.
 data/sources/bsee/*.html -text
+
+# Sloshing release manifests pin the SHA-256 of the LF-terminated CSV tables.
+assets/data/sloshing/*/*.csv text eol=lf
+
+# Preserve vendored text assets byte for byte against their .sha256 sidecars.
+assets/js/plotly-*.min.js -text
+assets/data/topojson/world_*.json -text

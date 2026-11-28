@@ -5,6 +5,18 @@ const { JSDOM } = require('jsdom');
 const { spawnSync } = require('child_process');
 const { parseFrontMatter, getHtmlFiles, ensureDir, copyRobotsTxt, writeSitemap, writeLlmsTxt, loadCopy, canonicalUrlFor, SITEMAP_EXCLUDE } = require('../../build');
 
+test.each([[null, 'summary'], ['/logo.png', 'summary_large_image']])('social card fallback with image %s', (image, card) => {
+  const { addSocialMetadata } = require('../../scripts/social-metadata');
+  const html = '<html><head><title>A &amp; B</title><meta name="description" content="An &quot;example&quot;.">' +
+    '<meta name="twitter:card" content=""><meta property="og:type" content="article"></head><body></body></html>';
+  const output = addSocialMetadata(html, image);
+  const doc = new JSDOM(output).window.document;
+  expect([...doc.querySelectorAll('[name="twitter:card"]')].map(tag => tag.content)).toEqual([card]);
+  expect(doc.querySelector('[property="og:description"]').content).toBe('An "example".');
+  expect(doc.querySelector('[property="og:type"]').content).toBe('article');
+  expect(addSocialMetadata(output, image)).toBe(output);
+});
+
 test('copied technical pages retain their canonical URLs, assets and forecast labels in the build', () => {
   const { execFileSync } = require('child_process');
   execFileSync(process.execPath, ['--test', path.join(__dirname, '../node/digitalmodel-build.test.js')], {

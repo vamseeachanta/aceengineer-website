@@ -62,8 +62,8 @@ retrieval year for documentation that changes over time.
 
 ## Existing deviations and adding exceptions
 
-The initial explicit allow-list records source-confirmed omissions, without
-rewriting page copy or shared metadata in overlapping work. Each entry identifies
+The home breadcrumb is the sole exception in `config/seo-audit.json`. The
+configured minimum is two items, and the site root has no parent. Each entry identifies
 one page, one rule, an exact diagnostic and a reason. Uniqueness exceptions
 (`title-unique`, `description-unique`) match on page and rule only; the duplicate
 group stays in the report detail, so a page joining or leaving a group does not
@@ -71,17 +71,11 @@ make the other exceptions in that group stale. There are no wildcards or
 automatic baseline updates. An exception cannot conceal a different diagnostic;
 an exception that no longer matches is a failure and must be removed.
 
-| Source-confirmed deviation | Entries | Evidence |
-| --- | ---: | --- |
-| Missing Twitter card | 50 | Individually listed source files, interactive templates, capability renderer and registry. |
-| Duplicate redirect description | 9 | Individually listed noindex newsletter chart and diffraction stubs. |
-| Home breadcrumb has only its Home item | 1 | The single ListItem in the home source. |
-| Byte-for-byte digitalmodel technical page copies | 21 | Three pages under `digitalmodel/` (buckling, CFD, hydro), each lacking a description (1), `og:title`, `og:type`, `og:image`, `og:url` and `og:description` (5) and a Twitter card (1). The copies keep their stable URLs and are not rewritten here. |
+The build fills missing social tags on sitemap destinations, including generated
+pages and standalone reports. It uses the page title, description, canonical
+URL and existing site logo as defaults. A generated Twitter card uses
+`summary_large_image` when an Open Graph image is available and `summary` otherwise.
 
-These counts are the tally of `config/seo-audit.json` entries (81). Against a
-build of main merged into this branch at b9e2a64, CI's `audit.py --check` reports
-PASS on 148 pages with 0 unapproved deviations; a stale exception would have
-failed the check. Validate the list against a clean build before merging.
 Do not add entries just to make a new page pass. Fix plain defects in its source;
 refer substantial wording changes for copy review. An intended redirect can
 canonicalize to its replacement, so self-reference and sitemap membership do

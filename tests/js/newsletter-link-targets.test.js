@@ -68,7 +68,8 @@ function assertIndex(html) {
 
 function assertChart(html, name, built = false) {
   assert.ok(html.includes(`<title>${name} chart retired | AceEngineer</title>`));
-  assert.ok(html.includes('<meta name="description" content="This chart is no longer published.">'));
+  const chartName = name === 'HSE drilling' ? name : name.toLowerCase();
+  assert.ok(html.includes(`<meta name="description" content="The ${chartName} chart is no longer published.">`));
   assert.ok(html.includes('<h1>This chart is no longer published</h1>'));
   assert.ok(html.includes(`<a href="${issueRoute}">Read issue 1 of The Deckhand Chronicles, Energy Street edition.</a>`));
   assert.ok(html.includes('<meta name="robots" content="noindex">'));

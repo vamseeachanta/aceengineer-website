@@ -81,7 +81,11 @@ for (const page of pages) {
     const file = path.join(output, 'digitalmodel', page);
     assert.ok(fs.existsSync(file), `missing built page: digitalmodel/${page}`);
     const html = fs.readFileSync(file, 'utf8');
-    assert.equal(html, fs.readFileSync(path.join(root, 'content/digitalmodel', page), 'utf8'));
+    const source = fs.readFileSync(path.join(root, 'content/digitalmodel', page), 'utf8');
+    // Only the six generated social tags may differ, including in the head.
+    const socialTag = /<meta (?:property="og:(?:title|description|type|url|image)"|name="twitter:card") content="[^"]+">\n/g;
+    assert.equal([...html.matchAll(socialTag)].length, 6);
+    assert.equal(html.replace(socialTag, ''), source);
     const canonical = [...html.matchAll(/<link\b[^>]*\brel="canonical"[^>]*>/gi)];
     assert.equal(canonical.length, 1);
     assert.ok(canonical[0][0].includes(`href="https://www.aceengineer.com/digitalmodel/${page}"`));

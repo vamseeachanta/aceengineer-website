@@ -19,7 +19,7 @@ Generated with `uv run python scripts/case_study_figures.py report`.
 | bsee-field-economics.html | 13 | 1 | 3 | 0 | 17 |
 | index.html | 0 | 0 | 0 | 0 | 0 |
 | marine-safety-correlation.html | 4 | 1 | 0 | 0 | 5 |
-| multi-code-wall-thickness-comparison.html | 0 | 0 | 0 | 12 | 12 |
+| multi-code-wall-thickness-comparison.html | 0 | 0 | 0 | 20 | 20 |
 | offshore-platform-fatigue-optimization.html | 0 | 0 | 0 | 0 | 0 |
 | orcaflex-riser-sensitivity-automation.html | 0 | 0 | 0 | 2 | 2 |
 | pipeline-on-bottom-stability-assessment.html | 0 | 0 | 0 | 4 | 4 |
@@ -83,6 +83,14 @@ No numeric quantities detected under the documented rules.
 | multi-code-wall-thickness-comparison.html:b10:n233 | 500 | m | NOT_EVALUATED | Not established |
 | multi-code-wall-thickness-comparison.html:b10:n240 | 2,500 m | m | NOT_EVALUATED | Not established |
 | multi-code-wall-thickness-comparison.html:b10:n292 | 3 | count | NOT_EVALUATED | Not established |
+| multi-code-wall-thickness-comparison.html:b25:n73 | 5 | count | NOT_EVALUATED | Not established |
+| multi-code-wall-thickness-comparison.html:b25:n97 | 8 | inch | NOT_EVALUATED | Not established |
+| multi-code-wall-thickness-comparison.html:b25:n102 | 16 inch | inch | NOT_EVALUATED | Not established |
+| multi-code-wall-thickness-comparison.html:b25:n112 | 3 | count | NOT_EVALUATED | Not established |
+| multi-code-wall-thickness-comparison.html:b25:n175 | 5,000 | psi | NOT_EVALUATED | Not established |
+| multi-code-wall-thickness-comparison.html:b25:n184 | 10,000 psi | psi | NOT_EVALUATED | Not established |
+| multi-code-wall-thickness-comparison.html:b25:n215 | 500 | m | NOT_EVALUATED | Not established |
+| multi-code-wall-thickness-comparison.html:b25:n222 | 2,500 m | m | NOT_EVALUATED | Not established |
 
 ### offshore-platform-fatigue-optimization.html
 

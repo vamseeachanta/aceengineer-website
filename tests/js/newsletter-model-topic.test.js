@@ -62,9 +62,11 @@ for (const prefix of ['content', 'dist']) {
     const prose = body.replace(/<figure>[\s\S]*?<\/figure>/g, '').replace(directionLeadIn, '');
     const sources = prose.indexOf('<h2>Sources</h2>');
     assert.ok(sources > 0);
-    // Narrative from the approved publication (980fd06), references and appendix from 1f593a73.
+    // The narrative is pinned to 71f60424. The second digest adds the locator note to the d17aec3a references.
     assert.equal(digest(text(prose.slice(0, sources))), '57d7a8b74e2fe5989e9cc0fb1335534a7ac4ac09ff610049c3b6e10aaf14a2e0');
-    assert.equal(digest(text(prose.slice(sources))), '8bcb8eb1a85b146f40dbc491c2e9de887567de963b71f66bc4a03f5e2ea8132e');
+    const references = text(prose.slice(sources));
+    assert.match(references, /^Sources Sloshing \(2009\), section to be confirmed\./);
+    assert.equal(digest(references), '3d118d59f7987c18c3e15b81954adfb595f5b21f95d694ed3db150beec3d637a');
     assert.equal((body.match(/<h1>/g) || []).length, 1);
     assert.equal((body.match(/<h2>/g) || []).length, 10);
     assert.equal((body.match(/<ol>/g) || []).length, 0);

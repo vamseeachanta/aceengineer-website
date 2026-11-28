@@ -49,6 +49,23 @@ def test_case_study_index_remains_metric_free():
     assert "Marine Safety Import Coverage" in card_text("marine-safety-correlation")
 
 
+def test_wall_thickness_summary_links_to_sweep_and_distinguishes_calculator_checks():
+    study = page_text("multi-code-wall-thickness-comparison")
+    summary = study.split("<h2>Summary</h2>", 1)[1].split("</p>", 1)[0]
+    target = re.search(r'href="#([^"]+)"', summary)
+    assert target and f'id="{target[1]}">Systematic Parameter Sweep</h3>' in study
+    engineering = (ROOT / "content/engineering.html").read_text()
+    card = engineering.split("<h3>Pipeline Wall Thickness Calculator</h3>", 1)[1].split("</div>", 1)[0]
+    for description in (summary, card):
+        assert "ASME B31.4 burst" in plain_text(description)
+        assert "separate elastic-collapse screen" in plain_text(description)
+
+
+def test_sensitivity_study_copy_omits_unsourced_run_and_time_estimates():
+    engineering = plain_text((ROOT / "content/engineering.html").read_text())
+    assert not re.search(r"50 (?:or more model variations|manual \w+ runs)|30 minutes", engineering)
+
+
 @pytest.mark.parametrize("slug", METHOD_PAGES)
 def test_method_navigation_survives_claim_corrections(slug):
     source = page_text(slug)

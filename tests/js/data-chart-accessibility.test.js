@@ -56,6 +56,9 @@ test('built example has no-script data and is excluded from discovery', () => {
   expect(html).toContain('<td>223</td>');
   expect(html).not.toContain('<data-chart ');
   expect(html).not.toContain('synthetic-counts');
+  for (const output of [html, read('dist/assets/data/charts/bsee-injuries.json')]) {
+    expect(output).not.toMatch(/data\/sources\/|offshore-incident-statistics-.*?\.html/);
+  }
   expect(read('dist/sitemap.xml')).not.toContain('/data/_example/');
   expect(read('dist/llms.txt')).not.toContain('/data/_example/');
   expect(fs.existsSync(path.join(__dirname, '../../dist/assets/data/charts/synthetic-counts.json'))).toBe(false);
@@ -67,6 +70,7 @@ describe('build bundle validation', () => {
     directory = fs.mkdtempSync(path.join(os.tmpdir(), 'chart-validation-'));
     fs.writeFileSync(path.join(directory, 'synthetic-counts.csv'), 'x,value,year,unit\n2020,2,2020,events\n2021,5,2021,events\n');
   });
+  afterEach(() => fs.rmSync(directory, { recursive: true, force: true }));
   function write(data) { fs.writeFileSync(path.join(directory, 'chart.json'), JSON.stringify(data)); }
 
   test.each(['unit', 'source', 'date'])('fails on a bundle missing %s', key => {
@@ -75,6 +79,17 @@ describe('build bundle validation', () => {
     else delete data[key];
     write(data);
     expect(() => loadChartBundles(directory)).toThrow(key);
+  });
+
+  test('rejects a snapshot path in public metadata', () => {
+    write({ ...fixture, source: { ...fixture.source, snapshot: 'data/sources/local.html' } });
+    expect(() => loadChartBundles(directory)).toThrow(/source\.snapshot/);
+  });
+
+  test('fails when retained source bytes disagree with the declared SHA-256', () => {
+    const source = { ...fixture.source, retrieved_at: '2026-11-28T18:18:03Z' };
+    write({ ...fixture, id: 'bsee-injuries', source });
+    expect(() => loadChartBundles(directory)).toThrow(/snapshot.*SHA-256/i);
   });
 
   test('fails on mismatched CSV values, including unused bundles', () => {

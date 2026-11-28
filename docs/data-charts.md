@@ -2,24 +2,21 @@
 
 The shared component displays one quantity against one variable from a committed
 JSON bundle and its paired CSV. The build checks provenance and CSV agreement,
-then writes the source, dates, text alternative and data table into the HTML.
-The vendored Plotly asset adds interaction. The numbers remain readable when
-JavaScript, a bundle fetch or Plotly is unavailable.
+then embeds the bundle as non-executable JSON and renders its source, dates,
+text alternative and data table into the same HTML. The chart script reads the
+embedded data and passes the series to Plotly. The table remains readable if JavaScript or Plotly is unavailable.
 
 ## Revision history
 
 | Revision | Date | Change and reason |
 |---|---|---|
 | 1 | 2026-10-22 | Add the component contract, sourced example and validation method so public-data pages can share one renderer. |
+| 2 | 2026-11-28 | Retain and verify the replacement BSEE snapshot, validate plain decimals and render the plot and fallback from one bundle. |
 
 ## Bundle contract
 
-The public chart-bundle contract in upstream issue #1679 (2026) specifies the
-required information but has no published typed schema in the inspected source
-tree. This consumer implements the following provisional spelling. Adapt the
-upstream writer at the boundary when its schema is published; do not silently
-guess aliases or fill missing provenance. HSE issue #1671 and drilling issue
-#1672 supply the future analysis exports. No production GoM page is added here.
+The consumer defines these field names until the upstream writer publishes a
+typed schema. Future HSE and drilling exports must supply the required provenance.
 
 Put bundles in `assets/data/charts/`. Every JSON file in that directory is
 validated by `npm run build`, even if no page uses it. Missing paired files,
@@ -36,16 +33,20 @@ invalid values and missing metadata fail the build before page rendering.
 | `source.date` | Valid calendar date, with its meaning stated by `date_kind`. |
 | `source.date_kind` | `publication` or `reporting-period-end`; a reporting date is never described as a publication date. |
 | `source.retrieved_at` | Valid RFC 3339 UTC timestamp ending in `Z`, at or after the source date. |
-| `source.input_sha256` | Lower-case SHA-256 of the input bytes. The build validates digest syntax; it cannot recheck an off-repository input. |
+| `source.input_sha256` | Lower-case SHA-256 of the input bytes. The build checks the digest format for every bundle and hashes the retained BSEE snapshot. Snapshot paths are excluded from public bundles. |
+| `notes` | Optional plain-text provenance note displayed with the source. |
 | `limits` | An array of horizontal references in the quantity's unit: `{value, label, citation}`. Supply an empty array when no cited limit exists. No default engineering limit is assumed. |
 | `csv` | Paired CSV basename in the same directory; lower-case letters, digits and hyphens, ending in `.csv`. |
 | `text_alternative` | A supplied readable description of values, trend and limits. |
 
-CSV columns are exactly `x,value,year,unit`. The build checks row order, x text,
-numeric values, years and units against the JSON, with no numeric tolerance.
+CSV columns are exactly `x,value,year,unit`. The build checks row order, category
+text, numeric values, years and units against the JSON.
 Quoted fields and doubled quotes follow RFC 4180 (2005), section 2. CRLF and LF
-record endings are accepted. Numeric spelling may differ if the finite numeric
-value is identical. No conversion, aggregation, sorting or interpolation occurs.
+record endings are accepted. Numeric x coordinates, values and years use plain decimal syntax
+(`^-?(0|[1-9][0-9]*)(\.[0-9]+)?$`). The comparison is exact against the
+decimal representation of the parsed JSON number. Fractional trailing zeros
+are allowed. For example, `223.0` matches `223`, while `223.00000000000000001`
+differs even though a floating-point conversion would round it to `223`. No conversion, aggregation, sorting or interpolation occurs.
 One bundle creates one trace; multiple quantities require separate charts.
 
 ## Page integration
@@ -71,12 +72,15 @@ never copied into the built assets or page.
 ## Worked example: inputs, method and answer
 
 Source: [BSEE Offshore Incident Statistics](https://www.bsee.gov/stats-facts/offshore-incident-statistics),
-calendar-year Injuries cards for 2023 and 2024, retrieved 2026-10-22T17:01:13Z.
+calendar-year Injuries cards for 2023 and 2024, retrieved 2026-11-28T18:18:03Z.
 The observed cards list 203 and 223 injuries respectively. The cards do not
 state a geographic scope, so none is claimed; BSEE states that, based on
-investigation findings, these totals may change on an annual basis. The sample JSON records the input
-HTML SHA-256, and the raw response is retained outside the repository. The
-source date is the end of the last reporting year, 2024-12-31. Publication date
+investigation findings, these totals may change on an annual basis.
+The 22 October 2026 response bytes were not retained. The 28 November 2026 snapshot replaces that response as the source for the example.
+The bundle records the retrieval timestamp and SHA-256. The build removes the colons
+from the timestamp to locate the retained HTML snapshot. A missing file or digest
+mismatch fails the build. The source date is the end of the last reporting year,
+2024-12-31. Publication date
 is not supplied by the cards.
 
 The method is literal transcription to CSV and JSON and direct rendering.
@@ -98,7 +102,8 @@ The chart can receive keyboard focus. Left and Right select adjacent points;
 Home and End select endpoints. Previous and Next buttons provide the same
 operation. A live status exposes point details, and the static table is always
 available. The supplied alternative is associated with the chart by
-`aria-describedby`. Buttons become available only after Plotly succeeds.
+`aria-describedby`. The plot, keyboard instructions and point controls remain hidden until Plotly
+initializes successfully. Only then does the plot enter the tab order.
 
 The palette inherits `--blue`, `--navy`, `--ink` and `--bg` from
 `assets/css/theme.css`. A single blue series, square markers and dashed navy
@@ -113,7 +118,7 @@ Automated checks do not establish full assistive-technology conformance.
 
 - `npm run build`: validates all bundles and paired CSV, expands page furniture,
   checks vendored asset integrity and generates discovery files.
-- `npm run validate:data-charts`: checks the committed JSON and CSV pairs without
+- `npm run validate:data-charts`: checks the committed JSON, CSV and supplied snapshots without
   building pages.
 - `npm run test:data-charts`: runs the chart unit and accessibility suites,
   including checks against the built example.

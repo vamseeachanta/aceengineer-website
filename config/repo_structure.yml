@@ -42,6 +42,7 @@ allowed_roots:
   - engineering.html
   - faq.html
   - GITHUB_ORG_SETUP.md
+  - .gitattributes
   - .gitignore
   - google36887341ed911d28.html
   - GOOGLE_ANALYTICS_SETUP.md

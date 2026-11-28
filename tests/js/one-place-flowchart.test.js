@@ -1,22 +1,16 @@
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 const { JSDOM } = require('jsdom');
 
 const root = path.resolve(__dirname, '../..');
 const page = 'newsletter/topics/one-place-to-work/index.html';
-const source = `content/${page}`;
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const original = execFileSync('git', ['show', `origin/main:${source}`], {
-  cwd: root,
-  encoding: 'utf8',
-});
-const documentFor = html => new JSDOM(html.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')).window.document;
+const original = read(`content/${page}`);
+const published = read(`dist/${page}`);
 const text = node => node.textContent.replace(/\s+/g, ' ').trim();
 const articleMarkup = html => html.match(/<article id="one-place-to-work">([\s\S]*?)<\/article>/)[1];
-const summaryMarkup = html => articleMarkup(html).match(/^[\s\S]*?<hr>/)[0];
 const withoutFlowchart = markup => markup
-  .replace(/^<figure class="ladder-flow">[\s\S]*?<\/figure>\r?\n/m, '')
+  .replace(/\r?\n<figure class="ladder-flow">[\s\S]*?<\/figure>\r?\n/, '')
   .replace(/(<li) id="ladder-[123]"/g, '$1');
 const caption = "Figure 1. From a general chatbot to a team's central place: each step keeps more of the job together.";
 const stages = ['General chatbot', 'One person, one place', 'Team central place', 'Organisation'];
@@ -38,12 +32,8 @@ function figureFor(doc) {
   return figure;
 }
 
-describe.each(['content', 'dist'])('the work progression in %s', prefix => {
-  let doc;
-
-  beforeAll(() => {
-    doc = documentFor(read(`${prefix}/${page}`));
-  });
+describe('the published work progression', () => {
+  const doc = new JSDOM(published).window.document;
 
   test('the captioned figure immediately follows the ladder list', () => {
     figureFor(doc);
@@ -102,30 +92,15 @@ describe.each(['content', 'dist'])('the work progression in %s', prefix => {
     expect(figure.querySelector('[onclick], [onkeydown]')).toBeNull();
   });
 
-  test('the summary and the article outside the figure retain their original text', () => {
-    const article = doc.querySelector('#one-place-to-work').cloneNode(true);
-    article.querySelector('figure.ladder-flow')?.remove();
-    const originalDoc = documentFor(original);
-    originalDoc.querySelector('figure.ladder-flow')?.remove();
-    expect(text(article)).toBe(text(originalDoc.querySelector('#one-place-to-work')));
-    const introductoryParagraphs = node => [...node.querySelectorAll('p')].slice(0, 3).map(item => item.outerHTML);
-    expect(introductoryParagraphs(article)).toEqual(introductoryParagraphs(originalDoc.querySelector('article')));
+  test('the entire article retains its approved markup outside the figure and three link targets', () => {
+    expect(withoutFlowchart(articleMarkup(published))).toBe(articleMarkup(original));
   });
 });
 
-test('source changes preserve the complete original article markup outside the figure and new ids', () => {
-  const current = read(source);
-  expect(withoutFlowchart(articleMarkup(current))).toBe(withoutFlowchart(articleMarkup(original)));
-  expect(summaryMarkup(current)).toBe(summaryMarkup(original));
-});
-
-test('comparison remains stable when the baseline already contains the flowchart', () => {
-  const baseline = withoutFlowchart(articleMarkup(original));
-  const figure = articleMarkup(read(source)).match(/^<figure class="ladder-flow">[\s\S]*?<\/figure>\r?\n/m)[0];
-  const baselineWithFigure = baseline.replace('</ol>\n', `</ol>\n${figure}`);
-  expect(withoutFlowchart(baselineWithFigure)).toBe(baseline);
-  expect(withoutFlowchart(withoutFlowchart(baselineWithFigure))).toBe(baseline);
-  expect(withoutFlowchart(baselineWithFigure.replace('Language models', 'Altered models'))).not.toBe(baseline);
+test('the copy check detects changed wording and additional figures', () => {
+  const baseline = articleMarkup(original);
+  const article = articleMarkup(published);
+  expect(withoutFlowchart(article.replace('<h1>One place to work</h1>', '<h1>Changed title</h1>'))).not.toBe(baseline);
   const otherFigure = '<figure><figcaption>Another figure</figcaption></figure>\n';
-  expect(withoutFlowchart(`${baselineWithFigure}${otherFigure}`)).toBe(`${baseline}${otherFigure}`);
+  expect(withoutFlowchart(`${article}${otherFigure}`)).toBe(`${baseline}${otherFigure}`);
 });

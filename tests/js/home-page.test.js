@@ -126,6 +126,33 @@ test('home facts contain two items without unpublished samples or the standards 
 });
 
 describe('changed module catalogue', () => {
+  test('the built Home evidence link formats the date from the raw catalogue', () => {
+    const path = require('node:path');
+    const { execFileSync } = require('node:child_process');
+    const fixture = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'catalogue-build-'));
+    try {
+      for (const input of ['build.js', 'scripts', 'content', 'assets', 'brand', 'config', 'data', 'demos', 'robots.txt']) {
+        fs.cpSync(input, path.join(fixture, input), { recursive: true });
+      }
+      const file = path.join(fixture, 'assets/data/module-catalogue-summary.json');
+      const catalogue = JSON.parse(fs.readFileSync(file, 'utf8'));
+      catalogue.date = '2000-02-29';
+      fs.writeFileSync(file, JSON.stringify(catalogue));
+
+      const env = { ...process.env, HF_FETCH: '0', NODE_PATH: path.resolve('node_modules') };
+      for (const key of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR']) delete env[key];
+      execFileSync(process.execPath, ['build.js'], { cwd: fixture, env });
+
+      const page = new JSDOM(fs.readFileSync(path.join(fixture, 'dist/index.html'), 'utf8')).window.document;
+      const link = page.querySelector('main a[href="about.html#module-checks"]');
+      expect(link.textContent).toBe(
+        `Module checks: ${catalogue.outward} of ${catalogue.modules} modules pass their cited checks (catalogue run 29 February 2000)`
+      );
+    } finally {
+      fs.rmSync(fixture, { recursive: true, force: true });
+    }
+  });
+
   const moduleSummary = {
     outward: 36, modules: 197, date: '2026-11-01', dateText: '1 November 2026',
     criteria: 'Updated check criteria.', criteria_revision: 'updated-criteria',

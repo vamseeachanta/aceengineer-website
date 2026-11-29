@@ -28,7 +28,7 @@ names:
 tagline: Engineering analysis and AI automation
 
 firm_lede: >-
-  AceEngineer is a Houston engineering firm that runs its analysis as automated, checked workflows. AI automation and agentic workflows are topics for discussion under a separately agreed scope. The engineering code is public: of 196 modules in digitalmodel, worldenergydata and assetutilities, 35 pass their cited checks (catalogue run 2026-10-17). The pinned catalogue records the evidence available for its classifications.
+  AceEngineer is a Houston engineering firm that runs its analysis as automated, checked workflows. AI automation and agentic workflows are topics for discussion under a separately agreed scope. The engineering code is public.
 
 founding: >-
   Analytical &amp; Computational Engineering was founded in 2010 in Houston, Texas,
@@ -58,7 +58,6 @@ capabilities:
 
 credentials:
   - 25+ years
-  - 35 of 196 modules
   - founded in 2010 in Houston, Texas
 
 # Visible-surface negative constraints (#6). Lint fails if any of these appears in a
@@ -101,8 +100,7 @@ home:
       detail: Houston, Texas
     - heading: 25+ years of experience
       detail: Principal engineer, offshore and marine
-    - heading: Public, checked code
-      detail: 35 of 196 modules pass their cited checks (catalogue run 2026-10-17)
+  module_checks_heading: Public, checked code
   services_heading: Services
   services:
     - heading: Asset integrity and fitness-for-service
@@ -148,7 +146,7 @@ home:
     phone_href: tel:+17133069029
 
 services_intro: >-
-  AceEngineer provides riser, hydrodynamic, asset integrity, cathodic protection and marine installation analysis for offshore engineering firms, EPC contractors and drilling contractors. We run that work as automated, checked workflows, with AI agents doing the repeat steps and an engineer signing the result, and we bring the same approach to independent contractors and small and medium-sized businesses (SMBs).
+  AceEngineer provides riser, hydrodynamic, asset integrity, cathodic protection and marine installation analysis for offshore engineering firms, EPC contractors and drilling contractors. The work runs as automated, checked workflows, with AI agents doing the repeat steps and an engineer signing the result. The same approach is available to independent contractors and small and medium-sized businesses (SMBs).
 
 service_details:
   - sampleDiscipline: Asset integrity and fitness-for-service

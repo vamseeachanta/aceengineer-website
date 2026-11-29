@@ -803,6 +803,32 @@ test('public module count is dated and the draft card is never used by metadata'
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
 });
 
+test('the home module-check link gives the count and catalogue date', () => {
+  const link = documents.get('index.html').querySelector('main a[href="about.html#module-checks"]');
+  expect(link?.textContent).toBe('Module checks: 35 of 196 modules pass their cited checks (catalogue run 17 October 2026)');
+});
+
+test('the About evidence links to the catalogue population it counts', () => {
+  const evidence = documents.get('about.html').querySelector('#module-checks');
+  const link = evidence.querySelector('a[href="assets/data/module-catalogue-summary.json"]');
+  const summary = JSON.parse(fs.readFileSync(path.join(distDir, link.getAttribute('href')), 'utf8'));
+  expect(summary.libraries).toEqual(['digitalmodel', 'worldenergydata', 'assetutilities']);
+  expect(link.textContent).toMatch(/libraries/i);
+  expect(evidence.textContent).toContain(
+    `${summary.outward} of ${summary.modules} modules pass their cited checks (catalogue run ${summary.date})`
+  );
+});
+
+test('the engineering page lists available calculators without a placeholder', () => {
+  const page = documents.get('engineering.html');
+  expect(page.body.textContent).not.toMatch(/\bcoming\s+soon\b/i);
+});
+
+test('the engineering page omits unsupported workload and staffing figures', () => {
+  const page = documents.get('engineering.html');
+  expect(page.body.textContent).not.toMatch(/200\+\s+(?:fatigue\s+)?joints|10[-–]50 engineers|1[-–]2 senior engineers|100\+\s+sea states/i);
+});
+
 
 test('newsletter story tracking counts one tagged arrival and ignores arbitrary query data', () => {
   const vm = require('vm');

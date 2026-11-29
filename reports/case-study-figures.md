@@ -11,6 +11,9 @@ See the [extraction rules and worked example](../docs/case-study-figures.md).
 | Revision | Date | Change and reason |
 | --- | --- | --- |
 | 1 | 2026-10-22 | Add the occurrence register to expose evidence gaps. |
+| 2 | 2026-11-28 | The wall thickness count rose from 12 to 20 when the summary repeated eight sweep quantities. |
+| 3 | 2026-11-28 | Linking the summary to the sweep reduced the count from 20 to 12. Sources for the sweep inputs remain unestablished. |
+| 4 | 2026-11-28 | The sweep now names its inputs without values because their source could not be established. This removes its 12 occurrences. |
 
 Generated with `uv run python scripts/case_study_figures.py report`.
 
@@ -19,7 +22,7 @@ Generated with `uv run python scripts/case_study_figures.py report`.
 | bsee-field-economics.html | 13 | 1 | 3 | 0 | 17 |
 | index.html | 0 | 0 | 0 | 0 | 0 |
 | marine-safety-correlation.html | 4 | 1 | 0 | 0 | 5 |
-| multi-code-wall-thickness-comparison.html | 0 | 0 | 0 | 12 | 12 |
+| multi-code-wall-thickness-comparison.html | 0 | 0 | 0 | 0 | 0 |
 | offshore-platform-fatigue-optimization.html | 0 | 0 | 0 | 0 | 0 |
 | orcaflex-riser-sensitivity-automation.html | 0 | 0 | 0 | 2 | 2 |
 | pipeline-on-bottom-stability-assessment.html | 0 | 0 | 0 | 4 | 4 |
@@ -69,20 +72,7 @@ No numeric quantities detected under the documented rules.
 
 ### multi-code-wall-thickness-comparison.html
 
-| Occurrence | Figure | Unit | Status | Source location |
-| --- | --- | --- | --- | --- |
-| multi-code-wall-thickness-comparison.html:b10:n78 | 5 | count | NOT_EVALUATED | Not established |
-| multi-code-wall-thickness-comparison.html:b10:n102 | 8 | inch | NOT_EVALUATED | Not established |
-| multi-code-wall-thickness-comparison.html:b10:n105 | 10 | inch | NOT_EVALUATED | Not established |
-| multi-code-wall-thickness-comparison.html:b10:n109 | 12 | inch | NOT_EVALUATED | Not established |
-| multi-code-wall-thickness-comparison.html:b10:n113 | 14 | inch | NOT_EVALUATED | Not established |
-| multi-code-wall-thickness-comparison.html:b10:n121 | 16 inch | inch | NOT_EVALUATED | Not established |
-| multi-code-wall-thickness-comparison.html:b10:n131 | 3 | count | NOT_EVALUATED | Not established |
-| multi-code-wall-thickness-comparison.html:b10:n190 | 5,000 | psi | NOT_EVALUATED | Not established |
-| multi-code-wall-thickness-comparison.html:b10:n199 | 10,000 psi | psi | NOT_EVALUATED | Not established |
-| multi-code-wall-thickness-comparison.html:b10:n233 | 500 | m | NOT_EVALUATED | Not established |
-| multi-code-wall-thickness-comparison.html:b10:n240 | 2,500 m | m | NOT_EVALUATED | Not established |
-| multi-code-wall-thickness-comparison.html:b10:n292 | 3 | count | NOT_EVALUATED | Not established |
+No numeric quantities detected under the documented rules.
 
 ### offshore-platform-fatigue-optimization.html
 
@@ -116,4 +106,4 @@ No numeric quantities detected under the documented rules.
 
 Source or remove NOT_EVALUATED figures before treating them as substantiated
 claims. The report does not validate engineering methods, source accuracy or
-current database counts. Page text has not been changed.
+current database counts.

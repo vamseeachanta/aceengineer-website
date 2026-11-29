@@ -480,6 +480,9 @@ def render_report(figures, entries, pages):
         "| Revision | Date | Change and reason |",
         "| --- | --- | --- |",
         "| 1 | 2026-10-22 | Add the occurrence register to expose evidence gaps. |",
+        "| 2 | 2026-11-28 | The wall thickness count rose from 12 to 20 when the summary repeated eight sweep quantities. |",
+        "| 3 | 2026-11-28 | Linking the summary to the sweep reduced the count from 20 to 12. Sources for the sweep inputs remain unestablished. |",
+        "| 4 | 2026-11-28 | The sweep now names its inputs without values because their source could not be established. This removes its 12 occurrences. |",
         "",
         "Generated with `uv run python scripts/case_study_figures.py report`.",
         "",
@@ -529,7 +532,7 @@ def render_report(figures, entries, pages):
         "",
         "Source or remove NOT_EVALUATED figures before treating them as substantiated",
         "claims. The report does not validate engineering methods, source accuracy or",
-        "current database counts. Page text has not been changed.",
+        "current database counts.",
         "",
     ]
     return "\n".join(lines)

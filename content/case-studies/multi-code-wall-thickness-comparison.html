@@ -32,14 +32,14 @@ rootPath: "../"
 <p>Organise the inputs, calculations and reporting into a repeatable workflow with checks.</p>
 <h2 class="section-title">Solution Approach</h2>
 
-        <h3>Systematic Parameter Sweep</h3>
+        <h3 id="parameter-sweep">Systematic Parameter Sweep</h3>
         <p>
-            The automated analysis evaluated a comprehensive matrix of design parameters: 5 pipe outer diameters (8, 10, 12, 14, and 16 inch), 3 candidate wall thicknesses per OD, design pressures from 5,000 to 10,000 psi, and water depths from 500 to 2,500 m. Each combination was evaluated against all 3 codes simultaneously.
+            The sweep varies pipe outer diameter, candidate wall thickness, design pressure and water depth. Each combination is checked against the applicable codes listed below.
         </p>
 
         <h3>Governing Code Identification</h3>
         <p>
-            For each pipe size and water depth combination, the automated comparison identified which code governed the minimum wall thickness. The comparison records the governing code for each pipe diameter and water depth.
+            For each pipe diameter and water depth, the comparison identifies the governing code by selecting the largest required wall thickness.
         </p>
 
         <h3>Technical References</h3>
@@ -82,7 +82,7 @@ rootPath: "../"
 <li><a href="subsea-fea-automation.html">Automated FEA Post-Processing Pipeline for Subsea Equipment Qualification</a></li>
 </ul>
 <h2>Summary</h2>
-<p>Review the inputs, assumptions and calculation results for the stated scope.</p>
+<p>The <a href="#parameter-sweep">parameter sweep</a> lists the inputs to the wall thickness comparison. The page does not report a governing code by case. The <a href="../calculators/wall-thickness.html">wall thickness calculator</a> provides an ASME B31.4 burst check and a separate elastic-collapse screen for external pressure.</p>
 <p>
 <a href="../engineering.html">Engineering workflows</a> · <a href="../blog/">Technical articles</a>
 </p>

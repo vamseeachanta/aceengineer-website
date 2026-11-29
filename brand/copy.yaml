@@ -28,7 +28,7 @@ names:
 tagline: Engineering analysis and AI automation
 
 firm_lede: >-
-  AceEngineer is a Houston engineering firm that runs its analysis as automated, checked workflows. AI automation and agentic workflows are topics for discussion under a separately agreed scope. The engineering code is public: of 196 modules in digitalmodel, worldenergydata and assetutilities, 35 pass their cited checks (catalogue run 2026-10-17). The pinned catalogue records the evidence available for its classifications.
+  AceEngineer is a Houston engineering firm that runs its analysis as automated, checked workflows. AI automation and agentic workflows are topics for discussion under a separately agreed scope. The engineering code is public.
 
 founding: >-
   Analytical &amp; Computational Engineering was founded in 2010 in Houston, Texas,
@@ -58,7 +58,6 @@ capabilities:
 
 credentials:
   - 25+ years
-  - 35 of 196 modules
   - founded in 2010 in Houston, Texas
 
 # Visible-surface negative constraints (#6). Lint fails if any of these appears in a

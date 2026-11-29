@@ -1,7 +1,7 @@
 const fs = require('fs');
 const { JSDOM } = require('jsdom');
 const { loadCopy, renderHtml, canonicalUrlFor } = require('../../build');
-const { sampleLocals } = require('../../scripts/render-samples');
+const { loadSamples, sampleLocals } = require('../../scripts/render-samples');
 const html = fs.readFileSync('dist/index.html', 'utf8');
 const doc = new JSDOM(html).window.document;
 const copy = loadCopy();
@@ -131,12 +131,14 @@ describe('changed module catalogue', () => {
     criteria: 'Updated check criteria.', criteria_revision: 'updated-criteria',
     catalogue_revision: '0123456789abcdef0123456789abcdef01234567',
   };
-  async function renderPage(filename) {
-    const rendered = await renderHtml(fs.readFileSync(`content/${filename}`, 'utf8'), {
+  function renderSource(filename) {
+    return renderHtml(fs.readFileSync(`content/${filename}`, 'utf8'), {
       rootPath: '', activeNav: '', canonicalUrl: canonicalUrlFor(filename), metadataExcluded: false,
-      copy, moduleSummary, ...sampleLocals({ samples: [] }),
+      copy, moduleSummary, ...sampleLocals(loadSamples(), copy),
     });
-    return new JSDOM(rendered).window.document;
+  }
+  async function renderPage(filename) {
+    return new JSDOM(await renderSource(filename)).window.document;
   }
   test('home and its About destination follow the same catalogue', async () => {
     const page = await renderPage('index.html');
@@ -147,6 +149,9 @@ describe('changed module catalogue', () => {
 
     const [filename, anchor] = link.getAttribute('href').split('#');
     const about = await renderPage(filename);
+    const introduction = about.querySelector('.about-hero .lead').textContent;
+    expect(introduction).toContain(`${count} (catalogue run ${moduleSummary.date})`);
+    expect(introduction.match(/\b\d{4}-\d{2}-\d{2}\b/g)).toEqual([moduleSummary.date]);
     const checks = about.getElementById(anchor);
     expect(checks.textContent).toContain(`${count} (catalogue run 2026-11-01)`);
     expect(checks.textContent).toContain(moduleSummary.criteria);
@@ -155,6 +160,30 @@ describe('changed module catalogue', () => {
     expect(about.querySelector('.number-value').textContent).toBe('36 of 197');
     expect(about.querySelector('.number-detail').textContent).toBe('Catalogue run 2026-11-01');
     expect(about.querySelector('.story-section').textContent).toContain('36 of 197 modules passing their cited checks');
+  });
+
+  test('copy lint passes on pages rendered with the changed catalogue', async () => {
+    const path = require('node:path');
+    const { execFileSync } = require('node:child_process');
+    const fixture = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'catalogue-copy-'));
+    try {
+      for (const file of ['brand/copy.yaml', 'config/samples.yaml', 'scripts/lint-copy.js']) {
+        const target = path.join(fixture, file);
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.copyFileSync(file, target);
+      }
+      fs.mkdirSync(path.join(fixture, 'dist'));
+      for (const filename of ['about.html', 'index.html']) {
+        fs.writeFileSync(path.join(fixture, 'dist', filename), await renderSource(filename));
+      }
+      execFileSync(process.execPath, ['scripts/lint-copy.js'], {
+        cwd: fixture,
+        env: { ...process.env, NODE_PATH: path.resolve('node_modules') },
+        stdio: 'pipe',
+      });
+    } finally {
+      fs.rmSync(fixture, { recursive: true, force: true });
+    }
   });
 
   test.each([

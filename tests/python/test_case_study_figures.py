@@ -325,11 +325,10 @@ def test_repository_register_and_report_are_current():
 
 def test_repository_occurrences_match_independent_page_count():
     """Manual source-text count: economics has 12 inputs and 5 output mentions;
-    marine has 3 prose counts and 2 table counts; multi-code has 1 diameter
-    count, 5 diameters, 1 thickness count, 2 pressures, 2 depths and 1 code
-    count. Its summary links to the sweep. Riser has 1 model count and
-    1 visible code parameter; stability has
-    4 ratio endpoints. The other 4 pages contain only ignored identifiers.
+    marine has 3 prose counts and 2 table counts. Riser has 1 model count
+    and 1 visible code parameter. Stability has 4 ratio endpoints.
+    The wall thickness sweep describes inputs without numerical values.
+    The other 4 pages contain only ignored identifiers.
     These expected values were read from page text, not from the extractor.
     """
     from collections import Counter
@@ -340,7 +339,7 @@ def test_repository_occurrences_match_independent_page_count():
         "bsee-field-economics.html": 17,
         "index.html": 0,
         "marine-safety-correlation.html": 5,
-        "multi-code-wall-thickness-comparison.html": 12,
+        "multi-code-wall-thickness-comparison.html": 0,
         "offshore-platform-fatigue-optimization.html": 0,
         "orcaflex-riser-sensitivity-automation.html": 2,
         "pipeline-on-bottom-stability-assessment.html": 4,

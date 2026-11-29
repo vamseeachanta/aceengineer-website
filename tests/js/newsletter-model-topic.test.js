@@ -62,11 +62,14 @@ for (const prefix of ['content', 'dist']) {
     const prose = body.replace(/<figure>[\s\S]*?<\/figure>/g, '').replace(directionLeadIn, '');
     const sources = prose.indexOf('<h2>Sources</h2>');
     assert.ok(sources > 0);
-    // The narrative is pinned to 71f60424. The second digest adds the locator note to the d17aec3a references.
+    // The narrative and everything following the book citation are pinned to 71f60424.
     assert.equal(digest(text(prose.slice(0, sources))), '57d7a8b74e2fe5989e9cc0fb1335534a7ac4ac09ff610049c3b6e10aaf14a2e0');
-    const references = text(prose.slice(sources));
-    assert.match(references, /^Sources Sloshing \(2009\), section to be confirmed\./);
-    assert.equal(digest(references), '3d118d59f7987c18c3e15b81954adfb595f5b21f95d694ed3db150beec3d637a');
+    const [, note, book, remainder] = prose.slice(sources)
+      .match(/^<h2>Sources<\/h2>([\s\S]*?)<ul>\s*(<li>[\s\S]*?<\/li>)([\s\S]*)$/);
+    assert.equal(text(note), 'Sloshing (2009), section to be confirmed.');
+    // The complete book citation is pinned to the approved first edition at a93b90e0.
+    assert.equal(digest(book), 'a38643d6815e6c41f074056ace06c44f1fa8e57792a53400dc7177c217d8b1ef');
+    assert.equal(digest(text(remainder)), '64a13bcc84a78befa98251b89eac3f2ff21b5ddd58fef291fdcddbd7a53470a8');
     assert.equal((body.match(/<h1>/g) || []).length, 1);
     assert.equal((body.match(/<h2>/g) || []).length, 10);
     assert.equal((body.match(/<ol>/g) || []).length, 0);

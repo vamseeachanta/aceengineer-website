@@ -101,8 +101,7 @@ home:
       detail: Houston, Texas
     - heading: 25+ years of experience
       detail: Principal engineer, offshore and marine
-    - heading: Public, checked code
-      detail: 35 of 196 modules pass their cited checks (catalogue run 2026-10-17)
+  module_checks_heading: Public, checked code
   services_heading: Services
   services:
     - heading: Asset integrity and fitness-for-service

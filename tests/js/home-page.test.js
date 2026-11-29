@@ -125,6 +125,19 @@ test('home facts contain two items without unpublished samples or the standards 
   expect(doc.querySelector('.home-facts').textContent).not.toContain('Published standards');
 });
 
+test('both home module counts follow a changed catalogue summary', async () => {
+  const moduleSummary = { outward: 36, modules: 197, date: '2026-11-01', dateText: '1 November 2026' };
+  const rendered = await renderHtml(fs.readFileSync('content/index.html', 'utf8'), {
+    rootPath: '', canonicalUrl: canonicalUrlFor('index.html'), metadataExcluded: false,
+    copy, moduleSummary, ...sampleLocals({ samples: [] }),
+  });
+  const page = new JSDOM(rendered).window.document;
+  const count = '36 of 197 modules pass their cited checks';
+  expect(page.querySelector('.home-facts').textContent).toContain(`${count} (catalogue run 2026-11-01)`);
+  expect(page.querySelector('a[href="about.html#module-checks"]').textContent)
+    .toContain(`${count} (catalogue run 1 November 2026)`);
+});
+
 test('home headline uses the specified engineering analysis wording', () => {
   const heading = 'Engineering analysis that is practical, dependable and repeatable.';
   expect(copy.home.heading).toBe(heading);

@@ -57,6 +57,7 @@
                 <each loop="fact in copy.home.facts">
                     <p><strong>{{ fact.heading }}</strong><br>{{ fact.detail }}</p>
                 </each>
+                <p><strong>{{ copy.home.module_checks_heading }}</strong><br>{{ moduleSummary.outward }} of {{ moduleSummary.modules }} modules pass their cited checks (catalogue run {{ moduleSummary.date }})</p>
                 <if condition="samplesPublished">
                     <p><strong>{{ copy.home.work.fact.heading }}</strong><br>{{ copy.home.work.fact.detail }}</p>
                 </if>

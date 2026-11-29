@@ -61,9 +61,13 @@ def test_wall_thickness_summary_links_to_sweep_and_distinguishes_calculator_chec
         assert "separate elastic-collapse screen" in plain_text(description)
 
 
-def test_sensitivity_study_copy_omits_unsourced_run_and_time_estimates():
+@pytest.mark.parametrize("estimate", [
+    r"\b50(?:\+\s+model variations|\s+or more model variations|\s+manual \w+ runs)\b",
+    r"\b30\s+min(?:utes)?\b",
+])
+def test_sensitivity_study_copy_omits_unsourced_run_and_time_estimates(estimate):
     engineering = plain_text((ROOT / "content/engineering.html").read_text())
-    assert not re.search(r"50 (?:or more model variations|manual \w+ runs)|30 minutes", engineering)
+    assert not re.search(estimate, engineering, re.IGNORECASE)
 
 
 @pytest.mark.parametrize("slug", METHOD_PAGES)

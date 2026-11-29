@@ -807,6 +807,17 @@ test('the home module-check link gives the count and catalogue date', () => {
   expect(link?.textContent).toBe('Module checks: 35 of 196 modules pass their cited checks (catalogue run 17 October 2026)');
 });
 
+test('the About evidence links to the catalogue population it counts', () => {
+  const evidence = documents.get('about.html').querySelector('#module-checks');
+  const link = evidence.querySelector('a[href="assets/data/module-catalogue-summary.json"]');
+  const summary = JSON.parse(fs.readFileSync(path.join(distDir, link.getAttribute('href')), 'utf8'));
+  expect(summary.libraries).toEqual(['digitalmodel', 'worldenergydata', 'assetutilities']);
+  expect(link.textContent).toMatch(/libraries/i);
+  expect(evidence.textContent).toContain(
+    `${summary.outward} of ${summary.modules} modules pass their cited checks (catalogue run ${summary.date})`
+  );
+});
+
 test('the engineering page lists available calculators without a placeholder', () => {
   const page = documents.get('engineering.html');
   expect(page.body.textContent).not.toMatch(/\bcoming\s+soon\b/i);

@@ -125,7 +125,7 @@ test('home facts contain two items without unpublished samples or the standards 
   expect(doc.querySelector('.home-facts').textContent).not.toContain('Published standards');
 });
 
-test('home and its About destination follow the same changed catalogue', async () => {
+describe('changed module catalogue', () => {
   const moduleSummary = {
     outward: 36, modules: 197, date: '2026-11-01', dateText: '1 November 2026',
     criteria: 'Updated check criteria.', criteria_revision: 'updated-criteria',
@@ -138,22 +138,38 @@ test('home and its About destination follow the same changed catalogue', async (
     });
     return new JSDOM(rendered).window.document;
   }
-  const page = await renderPage('index.html');
-  const count = '36 of 197 modules pass their cited checks';
-  expect(page.querySelector('.home-facts').textContent).toContain(`${count} (catalogue run 2026-11-01)`);
-  const link = page.querySelector('a[href="about.html#module-checks"]');
-  expect(link.textContent).toContain(`${count} (catalogue run 1 November 2026)`);
+  test('home and its About destination follow the same catalogue', async () => {
+    const page = await renderPage('index.html');
+    const count = '36 of 197 modules pass their cited checks';
+    expect(page.querySelector('.home-facts').textContent).toContain(`${count} (catalogue run 2026-11-01)`);
+    const link = page.querySelector('a[href="about.html#module-checks"]');
+    expect(link.textContent).toContain(`${count} (catalogue run 1 November 2026)`);
 
-  const [filename, anchor] = link.getAttribute('href').split('#');
-  const about = await renderPage(filename);
-  const checks = about.getElementById(anchor);
-  expect(checks.textContent).toContain(`${count} (catalogue run 2026-11-01)`);
-  expect(checks.textContent).toContain(moduleSummary.criteria);
-  expect([...checks.querySelectorAll('code')].map(code => code.textContent))
-    .toEqual([moduleSummary.criteria_revision, moduleSummary.catalogue_revision]);
-  expect(about.querySelector('.number-value').textContent).toBe('36 of 197');
-  expect(about.querySelector('.number-detail').textContent).toBe('Catalogue run 2026-11-01');
-  expect(about.querySelector('.story-section').textContent).toContain('36 of 197 modules passing their cited checks');
+    const [filename, anchor] = link.getAttribute('href').split('#');
+    const about = await renderPage(filename);
+    const checks = about.getElementById(anchor);
+    expect(checks.textContent).toContain(`${count} (catalogue run 2026-11-01)`);
+    expect(checks.textContent).toContain(moduleSummary.criteria);
+    expect([...checks.querySelectorAll('code')].map(code => code.textContent))
+      .toEqual([moduleSummary.criteria_revision, moduleSummary.catalogue_revision]);
+    expect(about.querySelector('.number-value').textContent).toBe('36 of 197');
+    expect(about.querySelector('.number-detail').textContent).toBe('Catalogue run 2026-11-01');
+    expect(about.querySelector('.story-section').textContent).toContain('36 of 197 modules passing their cited checks');
+  });
+
+  test.each([
+    ['platform.html', 'about.html#module-checks', 'p'],
+    ['proof.html', 'about.html#module-checks', 'p'],
+    ['contact.html', 'about.html#module-checks', '.badge-item'],
+    ['ai-automation/index.html', '../about.html#module-checks', 'p'],
+  ])('%s shows the count and date beside its evidence link', async (filename, href, container) => {
+    const page = await renderPage(filename);
+    const link = page.querySelector(`main a[href="${href}"]`);
+    expect(link).not.toBeNull();
+    const claim = link.closest(container).textContent;
+    expect(claim).toContain('36 of 197');
+    expect(claim).toContain('2026-11-01');
+  });
 });
 
 test('home headline uses the specified engineering analysis wording', () => {

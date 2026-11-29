@@ -281,7 +281,7 @@ async function renderHtml(content, locals) {
   // Process includes first, then expressions (so included content gets variables expanded)
   const result = await posthtml([
     include({ root: srcDir }),
-    // The home page renders the catalogue count and date. About links to the catalogue file.
+    // Home and About share the public catalogue summary.
     expressions({ locals: { moduleSummary: loadModuleSummary(), ...locals } })
   ]).process(content);
   return result.html;

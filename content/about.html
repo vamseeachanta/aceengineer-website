@@ -224,9 +224,9 @@
             <div class="row">
                 <div class="col-md-3 col-sm-6">
                     <div class="number-box">
-                        <div class="number-value">35 of 196</div>
+                        <div class="number-value">{{ moduleSummary.outward }} of {{ moduleSummary.modules }}</div>
                         <div class="number-label">Modules passing cited checks</div>
-                        <div class="number-detail">Catalogue run 2026-10-17</div>
+                        <div class="number-detail">Catalogue run {{ moduleSummary.date }}</div>
                     </div>
                 </div>
                 <div class="col-md-3 col-sm-6">
@@ -267,7 +267,7 @@
                         {{ copy.credentials[0] }} of deepwater engineering&mdash;spanning the Gulf of Mexico, North Sea, and global projects&mdash;a pattern became clear. The same OrcaFlex sensitivity studies, the same fatigue calculations, the same standards lookups were being repeated project after project, consuming hundreds of engineer-hours that could be spent on actual engineering judgment.
                     </p>
                     <p>
-                        AceEngineer was built to solve this. The public repositories contain code for recurring engineering workflows. The catalogue records 35 of 196 modules passing their cited checks.
+                        {{ copy.names.firm }} was built to solve this. The public repositories contain code for recurring engineering workflows. The catalogue records {{ moduleSummary.outward }} of {{ moduleSummary.modules }} modules passing their cited checks.
                     </p>
                     <p>
                         The result: engineering firms send a design matrix and receive batch results with recorded inputs for engineering review.
@@ -363,8 +363,8 @@
 
     <section id="module-checks" class="home-section"><div class="container">
         <h2>Module checks</h2>
-        <p>35 of 196 modules pass their cited checks (catalogue run 2026-10-17). OUTWARD requires source class CHECKED, an original clean module run and a passed cited-file receipt. These catalogue classifications do not establish a service qualification or delivery commitment.</p>
-        <p>Source: specialists catalogue, criteria revision <code>2026-10-17-third-review-engineering-reference</code>, pinned revision <code>ba4f4bd3fd0eec07281643d4c8accbed923945a4</code>, preserved by the merged catalogue update. <a href="assets/data/module-catalogue-summary.json">Count and source summary</a>.</p>
+        <p>{{ moduleSummary.outward }} of {{ moduleSummary.modules }} modules pass their cited checks (catalogue run {{ moduleSummary.date }}). {{ moduleSummary.criteria }} These catalogue classifications do not establish a service qualification or delivery commitment.</p>
+        <p>Source: specialists catalogue, criteria revision <code>{{ moduleSummary.criteria_revision }}</code>, pinned revision <code>{{ moduleSummary.catalogue_revision }}</code>, preserved by the merged catalogue update. <a href="assets/data/module-catalogue-summary.json">Count and source summary</a>.</p>
         <h2>How we run AI agents on engineering work</h2>
         <p>The methodology pages describe planning, focused tasks and independent review. Contact us to discuss a separately agreed scope.</p>
         <ul><li><a href="methodology/orchestrator-worker/">Orchestrator and worker agents</a></li><li><a href="methodology/cross-review/">Independent review</a></li><li><a href="methodology/enforcement/">Enforced checks</a></li><li><a href="methodology/multi-agent-parity/">Multi-agent parity</a></li><li><a href="methodology/compound-engineering/">Compound engineering</a></li><li><a href="methodology/compliance-dashboard/">Compliance dashboard</a></li></ul>

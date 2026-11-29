@@ -125,17 +125,35 @@ test('home facts contain two items without unpublished samples or the standards 
   expect(doc.querySelector('.home-facts').textContent).not.toContain('Published standards');
 });
 
-test('both home module counts follow a changed catalogue summary', async () => {
-  const moduleSummary = { outward: 36, modules: 197, date: '2026-11-01', dateText: '1 November 2026' };
-  const rendered = await renderHtml(fs.readFileSync('content/index.html', 'utf8'), {
-    rootPath: '', canonicalUrl: canonicalUrlFor('index.html'), metadataExcluded: false,
-    copy, moduleSummary, ...sampleLocals({ samples: [] }),
-  });
-  const page = new JSDOM(rendered).window.document;
+test('home and its About destination follow the same changed catalogue', async () => {
+  const moduleSummary = {
+    outward: 36, modules: 197, date: '2026-11-01', dateText: '1 November 2026',
+    criteria: 'Updated check criteria.', criteria_revision: 'updated-criteria',
+    catalogue_revision: '0123456789abcdef0123456789abcdef01234567',
+  };
+  async function renderPage(filename) {
+    const rendered = await renderHtml(fs.readFileSync(`content/${filename}`, 'utf8'), {
+      rootPath: '', activeNav: '', canonicalUrl: canonicalUrlFor(filename), metadataExcluded: false,
+      copy, moduleSummary, ...sampleLocals({ samples: [] }),
+    });
+    return new JSDOM(rendered).window.document;
+  }
+  const page = await renderPage('index.html');
   const count = '36 of 197 modules pass their cited checks';
   expect(page.querySelector('.home-facts').textContent).toContain(`${count} (catalogue run 2026-11-01)`);
-  expect(page.querySelector('a[href="about.html#module-checks"]').textContent)
-    .toContain(`${count} (catalogue run 1 November 2026)`);
+  const link = page.querySelector('a[href="about.html#module-checks"]');
+  expect(link.textContent).toContain(`${count} (catalogue run 1 November 2026)`);
+
+  const [filename, anchor] = link.getAttribute('href').split('#');
+  const about = await renderPage(filename);
+  const checks = about.getElementById(anchor);
+  expect(checks.textContent).toContain(`${count} (catalogue run 2026-11-01)`);
+  expect(checks.textContent).toContain(moduleSummary.criteria);
+  expect([...checks.querySelectorAll('code')].map(code => code.textContent))
+    .toEqual([moduleSummary.criteria_revision, moduleSummary.catalogue_revision]);
+  expect(about.querySelector('.number-value').textContent).toBe('36 of 197');
+  expect(about.querySelector('.number-detail').textContent).toBe('Catalogue run 2026-11-01');
+  expect(about.querySelector('.story-section').textContent).toContain('36 of 197 modules passing their cited checks');
 });
 
 test('home headline uses the specified engineering analysis wording', () => {

@@ -111,7 +111,7 @@ class TestAboutPagePositioning:
 
     def test_about_mentions_python_modules(self):
         content = read_page("about.html")
-        assert "35 of 196 modules" in content
+        assert "{{ moduleSummary.outward }} of {{ moduleSummary.modules }} modules" in content
         assert "704+" not in content
 
     def test_about_mentions_ai_orchestration(self):

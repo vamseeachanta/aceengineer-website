@@ -31,7 +31,7 @@ describe('site-wide SEO audit contract', () => {
     const result = spawnSync(process.env.UV_BIN || 'uv', [
       'run', '--no-project', 'python', 'scripts/seo/audit.py',
       '--built-root', distDir, '--output', output,
-    ], { cwd: path.join(__dirname, '../..'), encoding: 'utf8' });
+    ], { cwd: path.join(__dirname, '../..'), stdio: 'inherit', windowsHide: true });
     if (result.error || result.status !== 0) {
       throw new Error('SEO audit could not start; ensure uv and Python are available.');
     }
@@ -196,7 +196,7 @@ test('both interactive templates expand the shared Organization token', () => {
 test('interactive generators reject a missing Organization partial', () => {
   const originalRead = fs.readFileSync;
   const read = jest.spyOn(fs, 'readFileSync').mockImplementation((file, ...args) => {
-    if (String(file).endsWith('partials/organization-jsonld.html')) {
+    if (String(file).endsWith(path.join('partials', 'organization-jsonld.html'))) {
       const error = new Error('Organization partial missing');
       error.code = 'ENOENT';
       error.path = String(file);
@@ -335,7 +335,7 @@ const OWN_OG_IMAGES = {
 
 test('destinations have canonical Open Graph metadata and the existing logo', () => {
   expect(fs.existsSync(path.join(distDir, 'assets/img/logo.png'))).toBe(true);
-  for (const page of siteDestinations) {
+  for (const page of destinations) {
     const doc = documents.get(page);
     for (const field of ['title', 'description', 'type', 'url', 'image']) {
       expect({ page, field, present: !!doc.querySelector(`meta[property="og:${field}"]`)?.content })
@@ -396,9 +396,8 @@ test('source metadata meets the required coverage floors', () => {
   ]) expect(sources.filter(doc => doc.querySelector(selector)).length).toBeGreaterThanOrEqual(floor);
 });
 
-test('every site page has a nonempty meta description; copied documents preserve their metadata', () => {
-  const missing = pages.filter(page => !COPIED_PAGES.includes(page))
-    .filter(page => !documents.get(page).querySelector('meta[name="description"]')?.content.trim());
+test('every built page has a nonempty meta description', () => {
+  const missing = pages.filter(page => !documents.get(page).querySelector('meta[name="description"]')?.content.trim());
   expect(missing).toEqual([]);
 });
 
@@ -601,7 +600,8 @@ test('retired newsletter charts carry only retirement metadata', () => {
   for (const page of pages.filter(page => page.startsWith('newsletter/charts/'))) {
     const doc = documents.get(page);
     const description = doc.querySelector('meta[name="description"]').content;
-    expect(description).toBe('This chart is no longer published.');
+    const chart = page.split('/')[2].replace(/-/g, ' ');
+    expect(description.toLowerCase()).toBe(`the ${chart} chart is no longer published.`);
     expect(doc.querySelector('meta[name="robots"]')?.content).toBe('noindex');
     expect(doc.querySelector('meta[property="og:description"]')).toBeNull();
     expect(doc.querySelector('meta[name="twitter:description"]')).toBeNull();

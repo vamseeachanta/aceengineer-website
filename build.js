@@ -15,6 +15,7 @@ const { renderCards, capabilityDetailDocument, detailFileName, detailHref, isRel
 const { loadSamples, validateSamples, sampleLocals, buildSamplePages } = require('./scripts/render-samples');
 const { mainText, renderReportRows, validateReportTargets } = require('./scripts/agent-readable');
 const { loadChartBundles, expandCharts } = require('./scripts/data-charts');
+const { addSocialMetadata } = require('./scripts/social-metadata');
 
 const srcDir = './content';
 const distDir = './dist';
@@ -688,6 +689,14 @@ async function build() {
   console.log(`Verified: ${verified.length} vendored asset(s) against .sha256 — ${verified.join(', ') || 'none'}`);
   copyAssets();
   copyDigitalmodelPages(distDir);
+  const logoPath = 'assets/img/logo.png';
+  const defaultImage = fs.existsSync(path.join(distDir, logoPath)) ? `${SITE_ORIGIN}/${logoPath}` : null;
+  for (const page of builtPages().filter(page => !(page in SITEMAP_EXCLUDE))) {
+    const file = path.join(distDir, page);
+    const html = fs.readFileSync(file, 'utf8');
+    const updated = addSocialMetadata(html, defaultImage);
+    if (updated !== html) fs.writeFileSync(file, updated);
+  }
   fs.mkdirSync(path.join(distDir, 'newsletter'), { recursive: true });
   fs.copyFileSync('content/newsletter/feed.xml', path.join(distDir, 'newsletter/feed.xml'));
   validateReportTargets(reports, distDir, SITEMAP_EXCLUDE);

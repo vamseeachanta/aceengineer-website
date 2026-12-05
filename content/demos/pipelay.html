@@ -10,7 +10,7 @@ rootPath: "../"
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "name": "AceEngineer — Shallow Water Pipelay",
+  "name": "Shallow Water Pipelay | AceEngineer",
   "description": "Shallow-water S-lay pipeline installation screened across a parametric matrix of vessels, pipe sizes and water depths.",
   "url": "https://www.aceengineer.com/demos/pipelay.html",
   "inLanguage": "en",
@@ -39,20 +39,20 @@ rootPath: "../"
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "AceEngineer — Shallow Water Pipelay",
+      "name": "Shallow Water Pipelay",
       "item": "https://www.aceengineer.com/demos/pipelay.html"
     }
   ]
 }
     </script>
-    <meta property="og:title" content="AceEngineer — Shallow Water Pipelay">
+    <meta property="og:title" content="Shallow Water Pipelay | AceEngineer">
     <meta property="og:description" content="Shallow-water S-lay pipeline installation screened across a parametric matrix of vessels, pipe sizes and water depths.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.aceengineer.com/demos/pipelay.html">
     <meta property="og:site_name" content="Analytical & Computational Engineering">
     <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>AceEngineer — Shallow Water Pipelay</title>
+    <title>Shallow Water Pipelay | AceEngineer</title>
     <include src="partials/head-common.html"></include>
     <!-- Inter is self-hosted via assets/css/fonts.css (bundled into styles.min.css) -->
     <script src="{{ rootPath }}assets/js/plotly-2.32.0.min.js"></script>
@@ -206,55 +206,6 @@ body {
 .status-fail { color: var(--clr-danger); font-weight: 700; }
 .status-marginal { color: var(--clr-warning); font-weight: 700; }
 
-/* ── Live Mode Teaser ───────────────────────────────────────── */
-.live-mode-teaser {
-    background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
-    color: white;
-    padding: 2rem 2.5rem;
-    border-radius: 8px;
-    margin: 2rem 0;
-    position: relative;
-    overflow: hidden;
-}
-.live-mode-teaser::before {
-    content: 'LIVE';
-    position: absolute;
-    top: 1rem; right: 1.5rem;
-    background: var(--clr-danger);
-    color: white;
-    padding: 0.2rem 0.8rem;
-    border-radius: 12px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    animation: pulse-live 2s infinite;
-}
-@keyframes pulse-live {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
-}
-.live-mode-teaser h3 {
-    color: var(--clr-accent);
-    font-size: 1.15rem;
-    margin-bottom: 0.8rem;
-}
-.live-mode-teaser p {
-    color: rgba(255,255,255,0.85);
-    font-size: 0.95rem;
-    line-height: 1.7;
-}
-.live-mode-teaser .cta {
-    display: inline-block;
-    margin-top: 1rem;
-    background: var(--clr-accent);
-    color: white;
-    padding: 0.6rem 1.5rem;
-    border-radius: 6px;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.9rem;
-}
-
 /* ── Funding Badge ──────────────────────────────────────────── */
 .funding-badge {
     background: rgba(237,137,54,0.1);
@@ -287,7 +238,6 @@ body {
     .report-header { padding: 1.5rem 2rem; }
     .report-body { padding: 1rem 2rem; }
     .chart-container { break-inside: avoid; page-break-inside: avoid; }
-    .live-mode-teaser { break-inside: avoid; }
     .no-print { display: none !important; }
     @page { margin: 1.5cm; }
 }
@@ -1125,7 +1075,7 @@ body {
                 The screen shown here uses no sea state, vessel motion or dynamic
                 amplification input.
             </p>
-            <a class="cta" href="mailto:support@aceengineer.com?subject=digitalmodel%20Demo%20Inquiry">
+            <a class="btn btn-primary" href="mailto:support@aceengineer.com?subject=digitalmodel%20Demo%20Inquiry">
                 Schedule a Technical Demo →
             </a>
         </div>

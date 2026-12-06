@@ -1,0 +1,1202 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="AI marks another such shift. An engineer can now ask an assistant to retrace a published calculation, then try a question the original study left open.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Each Deckhand study is now published with its data, code and prompt">
+    <meta property="og:description" content="AI marks another such shift. An engineer can now ask an assistant to retrace a published calculation, then try a question the original study left open.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/deckhand-studies-published-with-data-code-and-prompt.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Each Deckhand study is now published with its data, code and prompt">
+    <meta name="twitter:description" content="AI marks another such shift. An engineer can now ask an assistant to retrace a published calculation, then try a question the original study left open.">
+
+    <title>Each Deckhand study is now published with its data, code and prompt | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/deckhand-studies-published-with-data-code-and-prompt.html#article",
+    "headline": "Each Deckhand study is now published with its data, code and prompt",
+    "description": "AI marks another such shift. An engineer can now ask an assistant to retrace a published calculation, then try a question the original study left open.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-06",
+    "dateModified": "2026-12-06",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/deckhand-studies-published-with-data-code-and-prompt.html",
+    "articleSection": "Main Street · Traceable studies",
+    "wordCount": "1535"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Each Deckhand study is now published with its data, code and prompt",
+            "item": "https://www.aceengineer.com/blog/deckhand-studies-published-with-data-code-and-prompt.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-deckhand-studies-published-with-data-code-and-prompt-reset">#ae-deckhand-studies-published-with-data-code-and-prompt :where(*:not(svg, svg *)){all:revert}</style>
+<style>/* AceEngineer house style for documents: the Deckhand style, version 1.6 (2026-10-19).
+   1.6 adds an opt-in reading mode for documents, <body class="hs-doc"> (section 18); pages without it are unchanged.
+   Inline this whole file into one <style> element. It downloads nothing: system fonts only, no images,
+   no scripts. Values come from the Deckhand Chronicle theme (aceengineer-admin, main:
+   business/newsletter/tribune-2026-10-15/theme.md and source/build_tribune.py) and the brand sheet it cites
+   (brand-sheet.md sections 4 to 7). How to use it: house-style.md beside this file.
+   Every class starts with hs- so a page's own rules never collide with these. */
+
+/* 1. Tokens ---------------------------------------------------------------------------------------- */
+#ae-deckhand-studies-published-with-data-code-and-prompt{
+  color-scheme: light;
+
+  /* brand palette: no other brand colours, no gradients */
+  --ace-mark-navy: #0B3D91;   /* the wordmark "Ace" only */
+  --ace-navy: #0b3d5c;        /* structure navy: headings, rules, outlines, dark grounds */
+  --ace-teal: #2BB2A6;        /* rules, square bullets, edges; never text */
+  --ace-teal-deep: #0e7e88;   /* kickers and small headings on white; never on tint */
+  --ace-teal-ink: #0d7680;    /* teal-deep 6 % darker: small teal type that sits on the tint ground too (4.83:1 on tint, 5.36:1 on white) */
+  --ace-teal-lift: #3FC4B8;   /* text and rules on navy */
+  --ace-ink: #26323a;         /* body text */
+  --ace-muted: #5a6b76;       /* notes, captions, bylines */
+  --ace-tint: #eef4f8;        /* boxes, table header ground, page ground */
+  --ace-hairline: #d0d7de;    /* thin dividers */
+  --ace-underline: #b8c9d4;   /* link underline, input outline */
+  --ace-paper: #ffffff;
+
+  /* typefaces: system stacks, nothing is downloaded */
+  --hs-font-ui: "Segoe UI", Helvetica, Arial, sans-serif;                    /* headings, labels, tables, controls */
+  --hs-font-body: Georgia, "Times New Roman", serif;                         /* running text: the newspaper voice */
+  --hs-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;  /* paths, code, identifiers */
+
+  /* type scale */
+  --hs-fs-xs: 11.5px;
+  --hs-fs-sm: 13px;
+  --hs-fs-md: 14.5px;
+  --hs-fs-body: 16px;
+  --hs-fs-lg: 18px;
+  --hs-fs-h3: 17px;
+  --hs-fs-h2: clamp(20px, 1.1vw + 14px, 24px);
+  --hs-fs-h1: clamp(24px, 1.8vw + 16px, 34px);
+  --hs-lh: 1.55;
+  --hs-lh-tight: 1.2;
+  --hs-track-kicker: .18em;
+
+  /* spacing in 4 px steps; page side margin 28 px, 16 px on phones */
+  --hs-s1: 4px; --hs-s2: 8px; --hs-s3: 12px; --hs-s4: 16px; --hs-s5: 24px; --hs-s6: 32px; --hs-s7: 48px;
+  --hs-gutter: 28px;
+  --hs-gap: 20px;
+  --hs-max: 1240px;
+
+  /* shape: square corners as in the newsletter; 2 px only on small controls */
+  --hs-radius: 0;
+  --hs-radius-sm: 2px;
+  --hs-rule: 3px;            /* teal accent rule: top of a page, top of a box */
+  --hs-rule-section: 1.5px;  /* navy section rule */
+  --hs-sq: 6px;              /* square bullet */
+
+  /* depth: kept faint; the brand separates with rules, not shadows */
+  --hs-shadow-1: 0 1px 2px rgba(11, 61, 92, .08);
+  --hs-shadow-2: 0 6px 18px rgba(11, 61, 92, .14);
+
+  /* roles: components read only these, so dark mode swaps them in one place */
+  --hs-bg: var(--ace-tint);
+  --hs-surface: var(--ace-paper);
+  --hs-surface-2: var(--ace-tint);
+  --hs-text: var(--ace-ink);
+  --hs-text-muted: var(--ace-muted);
+  --hs-heading: var(--ace-navy);
+  --hs-kicker: var(--ace-teal-ink);
+  --hs-link: var(--ace-navy);
+  --hs-link-line: var(--ace-underline);
+  --hs-line: var(--ace-hairline);
+  --hs-line-mid: var(--ace-underline);
+  --hs-line-strong: var(--ace-navy);
+  --hs-accent: var(--ace-teal);
+  --hs-rule-alt: var(--ace-navy);
+  --hs-primary: var(--ace-navy);
+  --hs-on-primary: #ffffff;
+  --hs-select: var(--ace-tint);
+  --hs-code-bg: var(--ace-paper);
+  --hs-band: var(--ace-navy);
+  --hs-on-band: #ffffff;
+  --hs-band-accent: var(--ace-teal-lift);
+  --hs-focus: var(--ace-teal-deep);
+
+  /* chart series: two at most (validated: CVD and normal-vision separation pass in both modes; teal on white is
+     below 3:1, so every bar carries its value or the chart has a table view) */
+  --hs-chart-1: var(--ace-teal);
+  --hs-chart-2: var(--ace-navy);
+
+  /* status colours: for flags, checks and meters only; they are not brand colours (brand sheet section 4) */
+  --hs-ok: #1a6b34;   --hs-ok-bg: #e6f3ea;   --hs-ok-line: #2e8b57;
+  --hs-warn: #8a5300; --hs-warn-bg: #fff3dc; --hs-warn-line: #d99a2b;
+  --hs-crit: #b42318; --hs-crit-bg: #fdecea; --hs-crit-line: #d03b3b;
+}
+
+/* Dark: the newsletter's "on navy" treatment (navy grounds, white text, teal-lift accents and rules).
+   A page can force a theme with <html data-theme="light"> or <html data-theme="dark">. */
+@media (prefers-color-scheme: dark) {
+  #ae-deckhand-studies-published-with-data-code-and-prompt:not([data-theme="light"]){
+    color-scheme: dark;
+    --hs-bg: #061a28;
+    --hs-surface: #0b2638;
+    --hs-surface-2: #10324a;
+    --hs-text: #e4edf2;
+    --hs-text-muted: #9db2c0;
+    --hs-heading: #ffffff;
+    --hs-kicker: var(--ace-teal-lift);
+    --hs-link: #e4edf2;
+    --hs-link-line: var(--ace-teal-lift);
+    --hs-line: #21475f;
+    --hs-line-mid: #33607a;
+    --hs-line-strong: #4f7f99;
+    --hs-accent: var(--ace-teal-lift);
+    --hs-rule-alt: #9db2c0;
+    --hs-primary: var(--ace-teal-lift);
+    --hs-on-primary: #062233;
+    --hs-select: #123a52;
+    --hs-code-bg: #081f2f;
+    --hs-band: #04131e;
+    --hs-on-band: #e4edf2;
+    --hs-band-accent: var(--ace-teal-lift);
+    --hs-focus: var(--ace-teal-lift);
+    --hs-chart-1: var(--ace-teal-lift);
+    --hs-chart-2: #4f7f99;
+    --hs-shadow-1: 0 1px 2px rgba(0, 0, 0, .35);
+    --hs-shadow-2: 0 6px 18px rgba(0, 0, 0, .45);
+    --hs-ok: #7fd6a0;   --hs-ok-bg: #11301e;   --hs-ok-line: #3fae6a;
+    --hs-warn: #f2c46d; --hs-warn-bg: #33270f; --hs-warn-line: #c98f2a;
+    --hs-crit: #ff9d92; --hs-crit-bg: #3b1714; --hs-crit-line: #e5675c;
+  }
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt[data-theme="dark"]{
+  color-scheme: dark;
+  --hs-bg: #061a28;
+  --hs-surface: #0b2638;
+  --hs-surface-2: #10324a;
+  --hs-text: #e4edf2;
+  --hs-text-muted: #9db2c0;
+  --hs-heading: #ffffff;
+  --hs-kicker: var(--ace-teal-lift);
+  --hs-link: #e4edf2;
+  --hs-link-line: var(--ace-teal-lift);
+  --hs-line: #21475f;
+  --hs-line-mid: #33607a;
+  --hs-line-strong: #4f7f99;
+  --hs-accent: var(--ace-teal-lift);
+  --hs-rule-alt: #9db2c0;
+  --hs-primary: var(--ace-teal-lift);
+  --hs-on-primary: #062233;
+  --hs-select: #123a52;
+  --hs-code-bg: #081f2f;
+  --hs-band: #04131e;
+  --hs-on-band: #e4edf2;
+  --hs-band-accent: var(--ace-teal-lift);
+  --hs-focus: var(--ace-teal-lift);
+  --hs-chart-1: var(--ace-teal-lift);
+  --hs-chart-2: #4f7f99;
+  --hs-shadow-1: 0 1px 2px rgba(0, 0, 0, .35);
+  --hs-shadow-2: 0 6px 18px rgba(0, 0, 0, .45);
+  --hs-ok: #7fd6a0;   --hs-ok-bg: #11301e;   --hs-ok-line: #3fae6a;
+  --hs-warn: #f2c46d; --hs-warn-bg: #33270f; --hs-warn-line: #c98f2a;
+  --hs-crit: #ff9d92; --hs-crit-bg: #3b1714; --hs-crit-line: #e5675c;
+}
+
+/* 2. Base ------------------------------------------------------------------------------------------ */
+#ae-deckhand-studies-published-with-data-code-and-prompt *,#ae-deckhand-studies-published-with-data-code-and-prompt *::before,#ae-deckhand-studies-published-with-data-code-and-prompt *::after{ box-sizing: border-box; }
+#ae-deckhand-studies-published-with-data-code-and-prompt [hidden]{ display: none !important; }
+#ae-deckhand-studies-published-with-data-code-and-prompt{ -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+#ae-deckhand-studies-published-with-data-code-and-prompt{
+  margin: 0;
+  background: var(--hs-bg);
+  color: var(--hs-text);
+  font: 400 var(--hs-fs-body)/var(--hs-lh) var(--hs-font-body);
+  font-kerning: normal;
+  font-variant-numeric: lining-nums;   /* Georgia's default figures are old-style: 'P0' read as 'Po', '13:00Z' as '13:ooZ'.
+                                       A 'font:' shorthand resets this: set it again after any serif shorthand. */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt h1,#ae-deckhand-studies-published-with-data-code-and-prompt h2,#ae-deckhand-studies-published-with-data-code-and-prompt h3,#ae-deckhand-studies-published-with-data-code-and-prompt h4{
+  font-family: var(--hs-font-ui);
+  font-weight: 600;
+  line-height: var(--hs-lh-tight);
+  letter-spacing: -.01em;
+  color: var(--hs-heading);
+  margin: 0 0 var(--hs-s2);
+  text-wrap: balance;
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt h1{ font-size: var(--hs-fs-h1); }
+#ae-deckhand-studies-published-with-data-code-and-prompt h2{ font-size: var(--hs-fs-h2); }
+#ae-deckhand-studies-published-with-data-code-and-prompt h3{ font-size: var(--hs-fs-h3); }
+#ae-deckhand-studies-published-with-data-code-and-prompt h4{ font-size: var(--hs-fs-body); }
+#ae-deckhand-studies-published-with-data-code-and-prompt p{ margin: 0 0 var(--hs-s3); }
+#ae-deckhand-studies-published-with-data-code-and-prompt p,#ae-deckhand-studies-published-with-data-code-and-prompt li{ text-wrap: pretty; }     /* no single short word stranded on a last line (added 2026-10-18) */
+#ae-deckhand-studies-published-with-data-code-and-prompt a{
+  color: var(--hs-link);
+  text-decoration: underline;
+  text-decoration-color: var(--hs-link-line);
+  text-underline-offset: 2px;
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt a:hover{ text-decoration-color: currentColor; }
+#ae-deckhand-studies-published-with-data-code-and-prompt code,#ae-deckhand-studies-published-with-data-code-and-prompt kbd,#ae-deckhand-studies-published-with-data-code-and-prompt pre,#ae-deckhand-studies-published-with-data-code-and-prompt samp{ font-family: var(--hs-font-mono); font-size: .9em; }
+#ae-deckhand-studies-published-with-data-code-and-prompt hr{ border: 0; border-top: 1px solid var(--hs-line); margin: var(--hs-s5) 0; }
+#ae-deckhand-studies-published-with-data-code-and-prompt img,#ae-deckhand-studies-published-with-data-code-and-prompt video{ max-width: 100%; height: auto; }
+#ae-deckhand-studies-published-with-data-code-and-prompt button,#ae-deckhand-studies-published-with-data-code-and-prompt input,#ae-deckhand-studies-published-with-data-code-and-prompt select,#ae-deckhand-studies-published-with-data-code-and-prompt textarea{ font: inherit; color: inherit; }
+#ae-deckhand-studies-published-with-data-code-and-prompt input[type="radio"],#ae-deckhand-studies-published-with-data-code-and-prompt input[type="checkbox"]{ accent-color: var(--hs-primary); }
+#ae-deckhand-studies-published-with-data-code-and-prompt :focus-visible{ outline: 2px solid var(--hs-focus); outline-offset: 2px; }
+#ae-deckhand-studies-published-with-data-code-and-prompt ::selection{ background: rgba(43, 178, 166, .3); }
+
+/* 3. Layout: container, grid, 12 columns ---------------------------------------------------------- */
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-container{
+  width: 100%;
+  max-width: calc(var(--hs-max) + 2 * var(--hs-gutter));
+  margin-inline: auto;
+  padding-inline: var(--hs-gutter);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-grid{ display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hs-gap); align-items: start; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-grid > *{ min-width: 0; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-grid-auto{ grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+@media (min-width: 900px) {
+  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-grid-2,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-grid-3{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-grid-3{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-row{ display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--hs-gap); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-row > *{ grid-column: 1 / -1; min-width: 0; }      /* phones: every column is full width */
+@media (min-width: 768px) {
+  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-col-2{ grid-column: span 2; }  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-col-3{ grid-column: span 3; }  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-col-4{ grid-column: span 4; }
+  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-col-5{ grid-column: span 5; }  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-col-6{ grid-column: span 6; }  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-col-7{ grid-column: span 7; }
+  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-col-8{ grid-column: span 8; }  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-col-9{ grid-column: span 9; }  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-col-12{ grid-column: span 12; }
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-stack > * + *{ margin-top: var(--hs-s3); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-cluster{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s2); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-spread{ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hs-s2) var(--hs-s4); }
+
+/* 4. Type helpers ---------------------------------------------------------------------------------- */
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-kicker{
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: var(--hs-track-kicker);
+  text-transform: uppercase;
+  color: var(--hs-kicker);
+  margin: 0 0 var(--hs-s1);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-masthead{                       /* newsletter masthead and lead headline: Georgia bold, navy */
+  font: 700 var(--hs-fs-h1)/1.08 var(--hs-font-body);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -.015em;
+  color: var(--hs-heading);
+  margin: 0;
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-masthead .hi{ color: var(--hs-kicker); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-deck{ font: italic var(--hs-fs-lg)/1.45 var(--hs-font-body); font-variant-numeric: lining-nums; color: var(--hs-text); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-muted{ color: var(--hs-text-muted); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-small{ font: var(--hs-fs-sm)/1.45 var(--hs-font-ui); color: var(--hs-text-muted); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-ui{ font-family: var(--hs-font-ui); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-num{ font-family: var(--hs-font-ui); font-variant-numeric: tabular-nums lining-nums; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-mono{ font-family: var(--hs-font-mono); font-size: .9em; }
+
+/* 5. Sections: navy section rule, square navy step number, small-capital sub-heading -------------- */
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-section{
+  margin-top: var(--hs-s6);
+  padding-top: var(--hs-s4);
+  border-top: var(--hs-rule-section) solid var(--hs-line-strong);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-section-head{ display: flex; align-items: flex-start; gap: var(--hs-s3); margin: 0 0 var(--hs-s3); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-section-head h2{ margin: 0; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-section-head .hs-kicker{ margin-bottom: 2px; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-step{
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  background: var(--hs-primary);
+  color: var(--hs-on-primary);
+  font: 700 13px/1 var(--hs-font-ui);
+  border-radius: var(--hs-radius);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-subhead{
+  display: flex;
+  align-items: center;
+  gap: var(--hs-s3);
+  margin: var(--hs-s5) 0 var(--hs-s3);
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hs-heading);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-subhead::after{ content: ""; flex: 1 1 auto; border-top: 1px solid var(--hs-line); }
+
+/* 6. Cards: white box, hairline outline, 3 px teal top rule ---------------------------------------- */
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-card{
+  min-width: 0;
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+  box-shadow: var(--hs-shadow-1);
+  padding: var(--hs-s4);
+  overflow-wrap: break-word;
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-card-outline{ border-color: var(--hs-line-strong); border-top-color: var(--hs-accent); }  /* newsletter box */
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-card-plain{ border-top-width: 1px; border-top-color: var(--hs-line); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-card-title{ font: 600 var(--hs-fs-h3)/1.3 var(--hs-font-ui); color: var(--hs-heading); margin: 0 0 var(--hs-s2); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-card-meta{
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s1) var(--hs-s2);
+  margin: 0 0 var(--hs-s2);
+  font: var(--hs-fs-sm)/1.4 var(--hs-font-ui);
+  color: var(--hs-text-muted);
+}
+
+/* 7. Badges, chips and tags ------------------------------------------------------------------------ */
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-badge{
+  display: inline-block;
+  padding: 0 7px;
+  font: 700 var(--hs-fs-xs)/1.6 var(--hs-font-ui);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hs-on-primary);
+  background: var(--hs-primary);
+  border: 1px solid var(--hs-primary);
+  border-radius: var(--hs-radius-sm);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-badge-outline{ color: var(--hs-heading); background: transparent; border-color: var(--hs-line-strong); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-chip{
+  display: inline-block;
+  padding: 0 8px;
+  font: 400 var(--hs-fs-sm)/1.55 var(--hs-font-ui);
+  white-space: nowrap;
+  color: var(--hs-text-muted);
+  background: var(--hs-surface-2);
+  border: 1px solid var(--hs-line);
+  border-radius: var(--hs-radius-sm);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-chip-ok{ color: var(--hs-ok);   background: var(--hs-ok-bg);   border-color: transparent; font-weight: 600; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-chip-warn{ color: var(--hs-warn); background: var(--hs-warn-bg); border-color: transparent; font-weight: 600; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-chip-crit{ color: var(--hs-crit); background: var(--hs-crit-bg); border-color: transparent; font-weight: 600; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-tag{                            /* the newsletter's "You choose" tag: kicker type, square teal-deep outline */
+  display: inline-block;
+  padding: 0 5px;
+  font: 600 var(--hs-fs-xs)/1.5 var(--hs-font-ui);
+  font-style: normal;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hs-kicker);
+  background: var(--hs-surface);
+  border: 1px solid currentColor;
+  border-radius: 0;
+}
+
+/* 8. Buttons --------------------------------------------------------------------------------------- */
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  font: 600 var(--hs-fs-md)/1.2 var(--hs-font-ui);
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--hs-heading);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line-strong);
+  border-radius: var(--hs-radius-sm);
+  cursor: pointer;
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-btn:hover{ background: var(--hs-surface-2); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-btn-primary{ color: var(--hs-on-primary); background: var(--hs-primary); border-color: var(--hs-primary); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-btn-primary:hover{ background: var(--hs-primary); filter: brightness(1.15); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-btn-sm{ min-height: 28px; padding: 2px 10px; font-size: var(--hs-fs-sm); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-btn-quiet{ color: var(--hs-text-muted); border-color: var(--hs-line-mid); font-weight: 400; }
+/* Phones: buttons and answer rows at least 44 px tall, the usual minimum touch target (added 2026-10-17). */
+@media (max-width: 600px) {
+  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-btn,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-btn-sm{ min-height: 44px; }
+  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-option{ min-height: 44px; padding: 10px 12px; }
+  #ae-deckhand-studies-published-with-data-code-and-prompt details.hs-disclosure > summary{ min-height: 44px; }   /* fold toggles were 18 px tall on phones */
+}
+
+/* 9. Tables: horizontal rules only (brand sheet section 7) ------------------------------------------ */
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-table-wrap{ max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-table,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose table{
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--hs-fs-sm)/1.45 var(--hs-font-ui);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--hs-text);
+  border-top: 1.5px solid var(--hs-line-strong);
+  border-bottom: 1px solid var(--hs-line-strong);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-table caption,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose table caption{
+  caption-side: top; text-align: left; padding: 0 0 6px;
+  font: var(--hs-fs-sm)/1.4 var(--hs-font-ui); color: var(--hs-text-muted);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-table thead th,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose table thead th{
+  padding: 7px 10px;
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--hs-heading);
+  background: var(--hs-surface-2);
+  border-bottom: 1px solid var(--hs-line-strong);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-table td,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-table tbody th,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose table td,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose table tbody th{
+  padding: 7px 10px; text-align: left; vertical-align: top; border-top: 1px solid var(--hs-line);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-table .num,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose table .num{ text-align: right; }
+
+/* 10. Callouts: tint box with a 4 px teal left edge -------------------------------------------------- */
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-callout{
+  padding: var(--hs-s3) var(--hs-s4);
+  color: var(--hs-text);
+  background: var(--hs-surface-2);
+  border-left: 4px solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-callout > :last-child{ margin-bottom: 0; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-callout-title{
+  margin: 0 0 var(--hs-s1);
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hs-heading);           /* navy, never teal-deep, on a tint ground */
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-callout-ok{ background: var(--hs-ok-bg);   border-left-color: var(--hs-ok-line); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-callout-warn{ background: var(--hs-warn-bg); border-left-color: var(--hs-warn-line); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-callout-crit{ background: var(--hs-crit-bg); border-left-color: var(--hs-crit-line); }
+
+/* 11. Collapsible sections: a panel, and a small inline disclosure; + and minus as in the newsletter -- */
+#ae-deckhand-studies-published-with-data-code-and-prompt details.hs-panel{
+  min-width: 0;
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+  box-shadow: var(--hs-shadow-1);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt details.hs-panel > summary{
+  display: flex;
+  align-items: flex-start;
+  gap: var(--hs-s3);
+  padding: var(--hs-s3) var(--hs-s4);
+  list-style: none;
+  cursor: pointer;
+  font: 600 var(--hs-fs-lg)/1.3 var(--hs-font-ui);
+  color: var(--hs-heading);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt details.hs-panel > summary::-webkit-details-marker{ display: none; }
+#ae-deckhand-studies-published-with-data-code-and-prompt details.hs-panel > summary::after{
+  content: "+";
+  margin-left: auto;
+  padding-left: var(--hs-s3);
+  font: 700 22px/1 var(--hs-font-ui);
+  color: var(--hs-kicker);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt details.hs-panel[open] > summary{ border-bottom: 1px solid var(--hs-line); }
+#ae-deckhand-studies-published-with-data-code-and-prompt details.hs-panel[open] > summary::after{ content: "\2212"; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-panel-body{ padding: var(--hs-s4); }
+#ae-deckhand-studies-published-with-data-code-and-prompt details.hs-disclosure > summary{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  font: 600 var(--hs-fs-sm)/1.4 var(--hs-font-ui);
+  color: var(--hs-link);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt details.hs-disclosure > summary::-webkit-details-marker{ display: none; }
+#ae-deckhand-studies-published-with-data-code-and-prompt details.hs-disclosure > summary::before{
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  font: 700 12px/1 var(--hs-font-ui);
+  color: var(--hs-heading);
+  border: 1px solid var(--hs-line-strong);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt details.hs-disclosure[open] > summary::before{ content: "\2212"; }
+
+/* 12. Lists: square teal bullets, never round ------------------------------------------------------- */
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-list-square{ list-style: none; margin: 0 0 var(--hs-s3); padding: 0; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-list-square > li{ position: relative; margin: 0 0 var(--hs-s1); padding-left: 16px; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-list-square > li::before{
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .6em;
+  width: var(--hs-sq);
+  height: var(--hs-sq);
+  background: var(--hs-accent);
+}
+
+/* 13. Forms: fields and option rows ---------------------------------------------------------------- */
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-field{
+  width: 100%;
+  min-width: 0;
+  padding: 7px 9px;
+  font: var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-text);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line-mid);
+  border-radius: var(--hs-radius-sm);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-field::placeholder{ color: var(--hs-text-muted); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-option{
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  font: var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-text);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-radius: var(--hs-radius-sm);
+  cursor: pointer;
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-option:hover{ border-color: var(--hs-line-mid); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-option:has(input:checked){
+  background: var(--hs-select);
+  border-color: var(--hs-line-strong);
+  box-shadow: inset 4px 0 0 var(--hs-accent);
+}
+
+/* 14. Bars, bands and notices ---------------------------------------------------------------------- */
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-topbar{                         /* sticky page header: teal rule on top, as every newsletter page */
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--hs-surface);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-bottom: 1px solid var(--hs-line);
+  box-shadow: var(--hs-shadow-1);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-footer{                         /* navy band, white text, teal-lift headings */
+  margin-top: var(--hs-s7);
+  padding: var(--hs-s5) 0 var(--hs-s6);
+  font: var(--hs-fs-sm)/1.55 var(--hs-font-ui);
+  color: var(--hs-on-band);
+  background: var(--hs-band);
+  border-top: var(--hs-rule) solid var(--hs-band-accent);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-footer a{ color: var(--hs-on-band); text-decoration-color: var(--hs-band-accent); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-footer .hs-kicker{ color: var(--hs-band-accent); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-toast{
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 50;
+  transform: translateX(-50%);
+  max-width: min(92vw, 640px);
+  padding: 10px 16px;
+  font: 600 var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-on-band);
+  background: var(--hs-band);
+  border-top: var(--hs-rule) solid var(--hs-band-accent);
+  box-shadow: var(--hs-shadow-2);
+}
+
+/* 15. Prose: plain HTML from Markdown (guides, notes) takes the style inside .hs-prose ------------- */
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose{ max-width: 780px; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose p,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose li{ line-height: 1.58; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose h2{
+  margin-top: var(--hs-s6);
+  padding-top: var(--hs-s3);
+  border-top: var(--hs-rule-section) solid var(--hs-line-strong);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose h3{ margin-top: var(--hs-s5); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose ul{ list-style: none; padding-left: 0; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose ul > li{ position: relative; padding-left: 16px; margin-bottom: var(--hs-s1); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose ul > li::before{
+  content: ""; position: absolute; left: 0; top: .62em;
+  width: var(--hs-sq); height: var(--hs-sq); background: var(--hs-accent);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose ol{ padding-left: 1.5em; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose ol > li::marker{ font: 700 var(--hs-fs-sm) var(--hs-font-ui); color: var(--hs-heading); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose blockquote{
+  margin: var(--hs-s4) 0; padding: var(--hs-s3) var(--hs-s4);
+  background: var(--hs-surface-2); border-left: 4px solid var(--hs-accent);
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose code{ padding: 1px 4px; background: var(--hs-surface-2); border: 1px solid var(--hs-line); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose pre{ padding: var(--hs-s3); overflow-x: auto; background: var(--hs-code-bg); border: 1px solid var(--hs-line); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-prose pre code{ padding: 0; border: 0; background: none; }
+
+/* 16. Charts: inline SVG, one axis, at most two series; keys are squares ------------------------------ */
+#ae-deckhand-studies-published-with-data-code-and-prompt svg.hs-chart{ display: block; width: 100%; height: auto; overflow: visible; font-family: var(--hs-font-ui); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-ch-axis{ stroke: var(--hs-line-mid); stroke-width: 1; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-ch-grid{ stroke: var(--hs-line); stroke-width: 1; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-ch-s1{ fill: var(--hs-chart-1); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-ch-s2{ fill: var(--hs-chart-2); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-ch-value{ font-size: 12px; font-weight: 600; fill: var(--hs-text); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-ch-label{ font-size: 11px; font-weight: 600; fill: var(--hs-text); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-ch-note{ font-size: 11px; fill: var(--hs-text-muted); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-ch-hit{ fill: transparent; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-ch-col:hover .hs-ch-bar,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-ch-col:focus .hs-ch-bar{ fill-opacity: .8; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-ch-col:focus{ outline: none; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-ch-col:focus .hs-ch-hit{ stroke: var(--hs-focus); stroke-width: 1.5; }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-key{ display: inline-block; width: 9px; height: 9px; margin-right: 6px; background: var(--hs-line-mid); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-key-1{ background: var(--hs-chart-1); }
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-key-2{ background: var(--hs-chart-2); }
+
+/* 17. Phones and print ----------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  #ae-deckhand-studies-published-with-data-code-and-prompt{ --hs-gutter: 16px; --hs-gap: 14px; }
+  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-card{ padding: var(--hs-s3); }
+  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-panel-body{ padding: var(--hs-s3); }
+  #ae-deckhand-studies-published-with-data-code-and-prompt details.hs-panel > summary{ padding: var(--hs-s3); font-size: var(--hs-fs-body); }
+}
+@media print {
+  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-topbar{ position: static; box-shadow: none; }
+  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-card,#ae-deckhand-studies-published-with-data-code-and-prompt details.hs-panel{ box-shadow: none; break-inside: avoid; }
+  #ae-deckhand-studies-published-with-data-code-and-prompt .hs-toast{ display: none !important; }
+  /* Paper and PDF copies (added 2026-10-17): controls do nothing on paper, so they are left out;
+     headings stay with the text that follows them; no single stranded lines. .hs-no-print hides anything else. */
+  @page { margin: 14mm 12mm; }
+  #ae-deckhand-studies-published-with-data-code-and-prompt button,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-btn,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-btn-sm,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-no-print{ display: none !important; }
+  #ae-deckhand-studies-published-with-data-code-and-prompt h1,#ae-deckhand-studies-published-with-data-code-and-prompt h2,#ae-deckhand-studies-published-with-data-code-and-prompt h3,#ae-deckhand-studies-published-with-data-code-and-prompt h4{ break-after: avoid; }
+  #ae-deckhand-studies-published-with-data-code-and-prompt p,#ae-deckhand-studies-published-with-data-code-and-prompt li{ orphans: 3; widows: 3; }
+}
+
+/* 18. Document reading mode: <body class="hs-doc"> (added 2026-10-19, version 1.6) -------------------
+   For guides and reports read end to end, on a computer or a phone. One sans-serif system stack for text
+   and headings (close to the company website's look; nothing is downloaded), 17 px running text (16 px on
+   phones) at line-height 1.6, text lines held to about 70 characters, a calm heading scale (h1 2.0x, h2 1.5x,
+   h3 1.2x of body), 15 px tables with roomier rows, and nothing smaller than 13 px. Same tokens and colours.
+   The rules use :where(.hs-doc) so they win over the house rules above by order, while a page's own rules
+   (its <style id="page-style">, read after this file) still win over them. Pages without the class keep
+   the look above: the dashboard and the newsletter do not use it. */
+#ae-deckhand-studies-published-with-data-code-and-prompt.hs-doc,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-doc{
+  --hs-font-ui: "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, Helvetica, Arial, sans-serif;
+  --hs-font-body: var(--hs-font-ui);
+  --hs-fs-xs: 13px;                      /* kickers, badges, tags, reference marks */
+  --hs-fs-sm: 15px;                      /* tables, notes, meta lines, footer */
+  --hs-fs-body: 17px;
+  --hs-fs-md: var(--hs-fs-body);         /* lists and contents read at body size */
+  --hs-fs-lg: 20px;                      /* lead paragraph */
+  --hs-fs-h1: calc(var(--hs-fs-body) * 2);
+  --hs-fs-h2: calc(var(--hs-fs-body) * 1.5);
+  --hs-fs-h3: calc(var(--hs-fs-body) * 1.2);
+  --hs-lh: 1.6;
+  --hs-lh-tight: 1.25;
+  --hs-track-kicker: .12em;
+  --hs-measure: 66ch;                    /* about 70 characters of running text per line */
+  --hs-max: 920px;                       /* one centred reading column; tables and boxes may use all of it */
+}
+@media (max-width: 640px) {
+  #ae-deckhand-studies-published-with-data-code-and-prompt.hs-doc,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-doc{
+    --hs-fs-body: 16px;
+    --hs-fs-lg: 18px;
+    --hs-fs-h1: calc(var(--hs-fs-body) * 1.75);   /* 28 px: the long titles stay on two lines */
+    --hs-fs-h2: calc(var(--hs-fs-body) * 1.4);
+    --hs-fs-h3: calc(var(--hs-fs-body) * 1.15);
+  }
+}
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) h1,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) h1{ font-weight: 700; line-height: 1.2; letter-spacing: -.015em; margin-bottom: var(--hs-s3); }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) h2,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) h2{ font-weight: 600; line-height: 1.25; margin-bottom: var(--hs-s4); }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) h3,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) h3{ font-weight: 600; line-height: 1.3; letter-spacing: 0; margin-bottom: var(--hs-s3); }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) h4,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) h4{ font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) p,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) p{ margin: 0 0 1em; }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) :is(p, li, dd, blockquote),#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) :is(p, li, dd, blockquote){ max-width: var(--hs-measure); }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-deck,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-deck{ font-style: normal; line-height: 1.5; max-width: var(--hs-measure); }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-callout,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-callout{ max-width: calc(var(--hs-measure) + 2 * var(--hs-s4) + 4px); padding: var(--hs-s4) var(--hs-s4); }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-callout-title,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-callout-title{ margin-bottom: var(--hs-s2); }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-section,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-section{ margin-top: var(--hs-s7); padding-top: var(--hs-s5); }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-section-head,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-section-head{ margin-bottom: var(--hs-s4); align-items: center; }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-step,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-step{ min-width: 30px; height: 30px; font-size: 15px; }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-list-square > li,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-list-square > li{ margin-bottom: var(--hs-s2); }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-list-square > li::before,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-list-square > li::before,#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-prose ul > li::before,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-prose ul > li::before{ top: .68em; }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) :is(.hs-table, .hs-prose table),#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) :is(.hs-table, .hs-prose table){ line-height: 1.5; }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) :is(.hs-table, .hs-prose table) caption,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) :is(.hs-table, .hs-prose table) caption{ padding-bottom: var(--hs-s2); font-size: 14px; }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-table td,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-table td,#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-table th,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-table th,#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-prose table td,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-prose table td,#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-prose table th,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-prose table th{ padding: 10px; }       /* same specificity as the house rule: a page's own cell rules still win */
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-table thead th,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-table thead th,#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-prose table thead th,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-prose table thead th{ padding: 10px; }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-footer,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-footer{ line-height: 1.6; }
+#ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) .hs-footer p,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) .hs-footer p{ max-width: var(--hs-measure); }
+/* Phones: links that stand alone in a contents list are full 44 px touch targets. */
+@media (max-width: 640px) {
+  #ae-deckhand-studies-published-with-data-code-and-prompt:where(.hs-doc) nav li > a,#ae-deckhand-studies-published-with-data-code-and-prompt :where(.hs-doc) nav li > a{ display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* 2026-10-23: long bare web addresses in running text wrap instead of forcing a sideways scroll at phone width
+   (same fault as the 23 Oct review-copy change panel). Words stay whole; only unbroken strings such as URLs break. */
+#ae-deckhand-studies-published-with-data-code-and-prompt p a,#ae-deckhand-studies-published-with-data-code-and-prompt li a,#ae-deckhand-studies-published-with-data-code-and-prompt td a,#ae-deckhand-studies-published-with-data-code-and-prompt dd a{ overflow-wrap: anywhere; }
+
+/* 2026-10-23 16Z (dash1): table cells keep whole words. The comment-mode script marks every cell .rv-block, whose
+   overflow-wrap:anywhere also shrinks a column's minimum width to one letter, so in an auto-width table a short column
+   split its words ("Diffrac tion", "manage r"). break-word still breaks a string too long for its cell, but sizes
+   columns by whole words. Selector outranks .rv-block whatever the order. */
+#ae-deckhand-studies-published-with-data-code-and-prompt table td.rv-block,#ae-deckhand-studies-published-with-data-code-and-prompt table th.rv-block{ overflow-wrap: break-word; }
+
+
+#ae-deckhand-studies-published-with-data-code-and-prompt .art{max-width:880px;margin:0 auto;padding:0 16px;
+--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8);
+--dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c);
+--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px}
+@media (prefers-color-scheme:dark){#ae-deckhand-studies-published-with-data-code-and-prompt:not([data-theme="light"]) .art{--dk-rim:#9db2c0;--dk-core:#3FC4B8}}
+#ae-deckhand-studies-published-with-data-code-and-prompt[data-theme="dark"] .art{--dk-rim:#9db2c0;--dk-core:#3FC4B8}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig{margin:16px 0 20px}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-title{font:700 1.05em/1.3 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--dk-head);margin:0 0 10px;max-width:none}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-lead{margin:0 0 12px;font-size:.95em;max-width:none}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-k{font-weight:700;color:var(--dk-kick)}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-roles{width:100%;border-collapse:collapse;margin:0 0 4px;font:.9em/1.35 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif)}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-roles th,#ae-deckhand-studies-published-with-data-code-and-prompt .ig-roles td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--dk-line)}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-roles thead th{border-bottom:2px solid var(--dk-head);color:var(--dk-head);font-weight:700}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-roles tbody th{font-weight:700;color:var(--dk-kick)}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-roles tr.ig-dk{background:var(--dk-tint)}#ae-deckhand-studies-published-with-data-code-and-prompt .ig-roles tr.ig-dk th{border-left:4px solid var(--dk-core)}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-roles strong{color:var(--dk-head)}#ae-deckhand-studies-published-with-data-code-and-prompt .ig-roles .ig-same{color:var(--hs-text-muted,#5b6770)}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-key{margin:0 0 12px;max-width:none}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-p{border:1px solid var(--dk-line);border-top:4px solid var(--dk-head);padding:8px;background:var(--dk-surface)}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-p p{margin:.2em 0;font-size:.92em;max-width:none}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-act{border-top-color:var(--dk-core);background:var(--dk-tint)}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hyp{border-left:4px solid var(--dk-kick);background:var(--dk-tint);padding:6px 12px;margin:10px 0}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-table.num td:not(:first-child){text-align:right}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-table.small{font-size:.86em}
+#ae-deckhand-studies-published-with-data-code-and-prompt .hs-table td.fac,#ae-deckhand-studies-published-with-data-code-and-prompt .hs-table th.fac{background:var(--dk-tint);border-left:3px solid #2BB2A6;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ae-deckhand-studies-published-with-data-code-and-prompt .cap{margin:.2em 0 1em}
+#ae-deckhand-studies-published-with-data-code-and-prompt ol.fn{margin:.4em 0 0 1.2em}
+#ae-deckhand-studies-published-with-data-code-and-prompt .series-line,#ae-deckhand-studies-published-with-data-code-and-prompt .pointer,#ae-deckhand-studies-published-with-data-code-and-prompt .closing{margin:.8em 0}
+#ae-deckhand-studies-published-with-data-code-and-prompt ul.cor{margin:.4em 0 .8em 1.2em;padding:0}#ae-deckhand-studies-published-with-data-code-and-prompt ul.cor>li{margin:.45em 0}
+#ae-deckhand-studies-published-with-data-code-and-prompt ul.cor ul{margin:.15em 0 0 1.1em;padding:0}#ae-deckhand-studies-published-with-data-code-and-prompt ul.cor ul li{margin:.15em 0}
+#ae-deckhand-studies-published-with-data-code-and-prompt ul.pub{margin:.2em 0 .8em 1.2em;padding:0}#ae-deckhand-studies-published-with-data-code-and-prompt ul.pub li{margin:.2em 0}
+@media (max-width:900px){#ae-deckhand-studies-published-with-data-code-and-prompt .ig-grid{grid-template-columns:1fr 1fr}}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-sum{margin:12px 0 18px}#ae-deckhand-studies-published-with-data-code-and-prompt .ig-sum figcaption{margin:.4em 0 0;text-align:center}
+#ae-deckhand-studies-published-with-data-code-and-prompt .nl-genre{margin:.4em 0 .8em 1.2em;padding:0}#ae-deckhand-studies-published-with-data-code-and-prompt .nl-genre li{margin:.3em 0}
+#ae-deckhand-studies-published-with-data-code-and-prompt .nl-cat h3{font-size:1em;margin:1em 0 .3em}#ae-deckhand-studies-published-with-data-code-and-prompt .nl-cat ul{margin:.2em 0 .6em 1.2em;padding:0}#ae-deckhand-studies-published-with-data-code-and-prompt .nl-cat li{margin:.2em 0}
+@media (max-width:600px){
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-roles{font-size:.86em}#ae-deckhand-studies-published-with-data-code-and-prompt .ig-roles th,#ae-deckhand-studies-published-with-data-code-and-prompt .ig-roles td{padding:5px 6px}
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-grid{grid-template-columns:1fr}
+}
+
+
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm{--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8);
+--dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c);
+--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+@media (prefers-color-scheme:dark){#ae-deckhand-studies-published-with-data-code-and-prompt:not([data-theme="light"]) .rm{--dk-rim:#9db2c0;--dk-core:#3FC4B8}}
+#ae-deckhand-studies-published-with-data-code-and-prompt[data-theme="dark"] .rm{--dk-rim:#9db2c0;--dk-core:#3FC4B8}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm h2{font-size:1.1em;margin:.6em 0 .5em}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm-cat{margin:0 0 .4em;font-size:.92em;max-width:none}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm-c{position:relative;margin:0;max-width:none;font-family:var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);
+border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px;
+background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm-c:last-child::before{display:none}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core);
+border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm-k{font-weight:700;color:var(--dk-kick);margin:.1em 0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em;max-width:none}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm-c ul{margin:.2em 0 0;padding-left:1.1em}#ae-deckhand-studies-published-with-data-code-and-prompt .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4;max-width:none}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm-done{background:var(--dk-tint)}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm-now .rm-k{color:var(--dk-on-now)}#ae-deckhand-studies-published-with-data-code-and-prompt .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm-now li{font-size:.98em}#ae-deckhand-studies-published-with-data-code-and-prompt .rm-now a{color:var(--dk-on-now)}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:600px){
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}#ae-deckhand-studies-published-with-data-code-and-prompt .rm-c{padding-top:8px}#ae-deckhand-studies-published-with-data-code-and-prompt .rm .ic{margin:0 0 4px}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rm-c::before,#ae-deckhand-studies-published-with-data-code-and-prompt .rm-c:not(:first-child)::after{display:none}
+}
+
+
+#ae-deckhand-studies-published-with-data-code-and-prompt .ig-sum svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+#ae-deckhand-studies-published-with-data-code-and-prompt .art ul ul{margin:.2em 0 .3em 1.2em}
+#ae-deckhand-studies-published-with-data-code-and-prompt .appx ul{margin:.3em 0 .6em 1.2em}
+#ae-deckhand-studies-published-with-data-code-and-prompt .appx h3{font-size:1em;margin:.9em 0 .2em}
+#ae-deckhand-studies-published-with-data-code-and-prompt .pending{font-style:italic}
+@media print{#ae-deckhand-studies-published-with-data-code-and-prompt .appx{break-inside:avoid}}
+#ae-deckhand-studies-published-with-data-code-and-prompt .signoff{margin-top:1.2em}
+
+/* r2.3.1 layout, house rules 3 Dec 2026, must 2: figure titles bold and larger than body text,
+   footnotes smaller than body text */
+#ae-deckhand-studies-published-with-data-code-and-prompt :is(.fg,.ig-sum) figcaption{margin:.5em 0 0;font:700 1.1em/1.35 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--hs-heading,#0b3d5c);text-align:center}
+#ae-deckhand-studies-published-with-data-code-and-prompt :is(.fg,.ig-sum) ol.fn li,#ae-deckhand-studies-published-with-data-code-and-prompt .ig-sum .fig-notes{font-size:.86em;line-height:1.45;color:var(--hs-text-muted,#5a6b76)}
+#ae-deckhand-studies-published-with-data-code-and-prompt .rev-link{margin:.2em 0 .6em}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-deckhand-studies-published-with-data-code-and-prompt" class="hs-doc ae-article-scope">
+<main id="main" class="art">
+<article>
+<header class="art-head">
+<p class="hs-kicker">Main Street · Traceable studies</p>
+<h1 id="title">Each Deckhand study is now published with its data, code and prompt</h1>
+<p class="masthead-line hs-small">The Deckhand Chronicles is AceEngineer's newsletter. We help build AI into everyday engineering work.</p>
+</header>
+<ul class="opening">
+<li>AI models and prompts keep changing, and a result that cannot be traced to its data and its method cannot be signed.</li>
+<li>Each new Deckhand study, prepared with the newsletter's AI assistants, is now published with five parts; four do not depend on any AI model, and the fifth, the reusable prompt, is checked against them.</li>
+<li>Any engineer can rerun a study's calculation at its fixed code version, compare the answer with the published reference values and use the comparison to plan the next study.</li>
+</ul>
+
+<figure class="ig-sum" id="summary"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 708" role="img" aria-label="Summary infographic. A timeline of six steps that changed how people work: fire, the wheel, the printing press, electricity, the computer and AI, with the Deckhand mark beside AI, where Deckhand helps. Below it, the five parts every new Deckhand study now carries: the named and dated data set; the code at one fixed version; the reusable prompt; the figure data, one file per figure; and the reference values a rerun must match. Objective: Publish each Deckhand study as a five-part record, so engineers can check and build on completed work and plan the next study as AI models advance. Starting point: AI models and prompts keep changing, and with them a classic complaint: &quot;I ran what you ran but I did not get the same result.&quot; Key analysis: Each new study is published with five parts: the named and dated data set, the code at one fixed version, the reusable prompt, the figure data and the reference values a rerun must match. Analysis findings: A rerun is judged against reference values recorded in the published study, not against an answer a model returns. On a new AI model, a rerun shows any deviation from the reference values; a newer model can make a study easier to run, but it does not change the recorded answer. Recommendation: Publish all five parts with each new study. When a new AI model arrives, rerun a published case and use the comparison to plan the next study." font-family="Arial,Helvetica,sans-serif"><rect x="0.5" y="0.5" width="359" height="707" fill="#ffffff" stroke="#d0d7de"/><rect x="0.5" y="0.5" width="359" height="44" fill="#0b3d5c"/><text x="14.0" y="19.0" font-size="10" text-anchor="start" font-weight="700" fill="#3FC4B8" letter-spacing="1.5">DECKHAND · SUMMARY</text><text x="14.0" y="36.0" font-size="13.5" text-anchor="start" font-weight="700" fill="#ffffff">On the shoulders of giants</text><line x1="30" y1="106" x2="300" y2="106" stroke="#9db2c0" stroke-width="2"/><path d="M294 102 L302 106 L294 110" fill="none" stroke="#9db2c0" stroke-width="2"/><circle cx="30" cy="84" r="17" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/><path d="M30 73 C39 81 38 92 30 93 C22 92 21 82 27 78 C27 83 29 85 30 86 C31 81 28 77 30 73 Z" fill="#e3a33b"/><text x="30.0" y="120.0" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Fire</text><circle cx="84" cy="84" r="17" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/><circle cx="84" cy="84" r="10" fill="none" stroke="#0b3d5c" stroke-width="2"/><line x1="84" y1="84" x2="93.0" y2="84.0" stroke="#0b3d5c" stroke-width="1.3"/><line x1="84" y1="84" x2="75.0" y2="84.0" stroke="#0b3d5c" stroke-width="1.3"/><line x1="84" y1="84" x2="84.0" y2="93.0" stroke="#0b3d5c" stroke-width="1.3"/><line x1="84" y1="84" x2="84.0" y2="75.0" stroke="#0b3d5c" stroke-width="1.3"/><line x1="84" y1="84" x2="90.4" y2="90.4" stroke="#0b3d5c" stroke-width="1.3"/><line x1="84" y1="84" x2="77.6" y2="77.6" stroke="#0b3d5c" stroke-width="1.3"/><line x1="84" y1="84" x2="90.4" y2="77.6" stroke="#0b3d5c" stroke-width="1.3"/><line x1="84" y1="84" x2="77.6" y2="90.4" stroke="#0b3d5c" stroke-width="1.3"/><circle cx="84" cy="84" r="2.2" fill="#0b3d5c"/><text x="84.0" y="120.0" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Wheel</text><circle cx="138" cy="84" r="17" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/><rect x="128" y="80" width="20" height="12" fill="#e6eef4" stroke="#0b3d5c" stroke-width="1.4"/><rect x="131" y="73" width="14" height="5" fill="#0b3d5c"/><line x1="132" y1="85" x2="144" y2="85" stroke="#0b3d5c"/><line x1="132" y1="88" x2="142" y2="88" stroke="#0b3d5c"/><text x="138.0" y="120.0" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Printing</text><circle cx="192" cy="84" r="17" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/><circle cx="192" cy="81" r="8" fill="#f3d27a" stroke="#0b3d5c" stroke-width="1.4"/><rect x="188" y="89" width="8" height="5" fill="#0b3d5c"/><path d="M189 81 l2 3 l2 -3 l2 3" fill="none" stroke="#0b3d5c" stroke-width="1"/><text x="192.0" y="120.0" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Electricity</text><circle cx="246" cy="84" r="17" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/><rect x="235" y="74" width="22" height="14" rx="1.5" fill="#e6eef4" stroke="#0b3d5c" stroke-width="1.4"/><rect x="243" y="88" width="6" height="4" fill="#0b3d5c"/><rect x="238" y="92" width="16" height="2.5" fill="#0b3d5c"/><text x="246.0" y="120.0" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Computer</text><circle cx="300" cy="84" r="17" fill="#e7f6f4" stroke="#2BB2A6" stroke-width="2"/><line x1="291" y1="77" x2="300" y2="75" stroke="#2BB2A6" stroke-width="1.1"/><line x1="291" y1="77" x2="300" y2="84" stroke="#2BB2A6" stroke-width="1.1"/><line x1="291" y1="77" x2="300" y2="93" stroke="#2BB2A6" stroke-width="1.1"/><line x1="291" y1="91" x2="300" y2="75" stroke="#2BB2A6" stroke-width="1.1"/><line x1="291" y1="91" x2="300" y2="84" stroke="#2BB2A6" stroke-width="1.1"/><line x1="291" y1="91" x2="300" y2="93" stroke="#2BB2A6" stroke-width="1.1"/><line x1="300" y1="75" x2="309" y2="84" stroke="#2BB2A6" stroke-width="1.1"/><line x1="300" y1="84" x2="309" y2="84" stroke="#2BB2A6" stroke-width="1.1"/><line x1="300" y1="93" x2="309" y2="84" stroke="#2BB2A6" stroke-width="1.1"/><circle cx="291" cy="77" r="2.6" fill="#0b3d5c"/><circle cx="291" cy="91" r="2.6" fill="#0b3d5c"/><circle cx="300" cy="75" r="2.6" fill="#0b3d5c"/><circle cx="300" cy="84" r="2.6" fill="#0b3d5c"/><circle cx="300" cy="93" r="2.6" fill="#0b3d5c"/><circle cx="309" cy="84" r="2.6" fill="#0b3d5c"/><text x="300.0" y="120.0" font-size="9.5" text-anchor="middle" font-weight="700" fill="#0d7680">AI</text><text x="138.0" y="132.0" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">press</text><g transform="translate(318 72) scale(0.0909) translate(-14 -14)" aria-hidden="true">
+
+  <g transform="translate(20 10)">
+      <path d="M0 10h130c58 0 100 42 100 100s-42 100-100 100H0z" fill="#0B3D91"/>
+      <path d="M38 72c20-32 64-32 84 0v76c-20 32-64 32-84 0z" fill="#2BB2A6" opacity=".85"/>
+      
+      <path d="M118 150c10 14 8 30 -6 40c-12 9 -16 18 -10 28" fill="none" stroke="#0B3D91" stroke-width="14" stroke-linecap="round"/>
+      <path d="M118 150c10 14 8 30 -6 40c-12 9 -16 18 -10 28" fill="none" stroke="#2BB2A6" stroke-width="11" stroke-linecap="round"/>
+      <path d="M30 80c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#0B3D91" stroke-width="15" stroke-linecap="round"/>
+      <path d="M30 80c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#2BB2A6" stroke-width="12" stroke-linecap="round"/>
+      <line x1="33.7" y1="76.5" x2="29.2" y2="87.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="36.3" y1="79.9" x2="32.6" y2="90.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39.2" y1="83.0" x2="36.2" y2="94.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="42.2" y1="85.9" x2="40.1" y2="97.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="45.5" y1="88.6" x2="44.3" y2="100.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="49.1" y1="91.0" x2="48.6" y2="102.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52.8" y1="93.3" x2="53.2" y2="104.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="56.7" y1="95.2" x2="58.0" y2="106.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60.9" y1="96.9" x2="63.0" y2="108.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65.3" y1="98.3" x2="68.2" y2="109.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="69.9" y1="99.5" x2="73.5" y2="110.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="74.7" y1="100.3" x2="79.1" y2="110.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="79.7" y1="100.8" x2="84.8" y2="111.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="84.9" y1="101.0" x2="90.6" y2="110.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89.9" y1="100.8" x2="96.3" y2="110.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="94.8" y1="100.4" x2="101.8" y2="109.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="99.4" y1="99.6" x2="107.1" y2="108.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="103.9" y1="98.5" x2="112.2" y2="106.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108.2" y1="97.2" x2="117.0" y2="104.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112.4" y1="95.6" x2="121.6" y2="102.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116.3" y1="93.7" x2="126.0" y2="99.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120.0" y1="91.6" x2="130.2" y2="97.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="123.5" y1="89.3" x2="134.1" y2="93.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="126.9" y1="86.6" x2="137.7" y2="90.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="130.0" y1="83.8" x2="141.1" y2="86.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="132.9" y1="80.7" x2="144.2" y2="82.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="29.4" y1="79.8" x2="33.4" y2="83.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32.4" y1="83.3" x2="36.4" y2="87.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="35.7" y1="86.5" x2="39.7" y2="90.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39.2" y1="89.5" x2="43.2" y2="93.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="42.9" y1="92.3" x2="46.9" y2="96.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="46.8" y1="94.8" x2="50.8" y2="98.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="51.0" y1="97.0" x2="55.0" y2="101.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="55.4" y1="98.9" x2="59.4" y2="102.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="60.0" y1="100.6" x2="64.0" y2="104.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="64.7" y1="101.9" x2="68.7" y2="105.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="69.7" y1="102.9" x2="73.7" y2="106.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="74.9" y1="103.6" x2="78.9" y2="107.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="80.3" y1="104.0" x2="84.3" y2="108.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="85.7" y1="104.0" x2="89.7" y2="108.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="91.1" y1="103.6" x2="95.1" y2="107.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="96.3" y1="102.9" x2="100.3" y2="106.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="101.3" y1="101.9" x2="105.3" y2="105.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="106.0" y1="100.6" x2="110.0" y2="104.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="110.6" y1="98.9" x2="114.6" y2="102.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="115.0" y1="97.0" x2="119.0" y2="101.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="119.2" y1="94.8" x2="123.2" y2="98.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="123.1" y1="92.3" x2="127.1" y2="96.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="126.8" y1="89.5" x2="130.8" y2="93.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="130.3" y1="86.5" x2="134.3" y2="90.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="133.6" y1="83.3" x2="137.6" y2="87.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="136.6" y1="79.8" x2="140.6" y2="83.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M30 110c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#0B3D91" stroke-width="15" stroke-linecap="round"/>
+      <path d="M30 110c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#2BB2A6" stroke-width="12" stroke-linecap="round"/>
+      <line x1="33.7" y1="106.5" x2="29.2" y2="117.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="36.3" y1="109.9" x2="32.6" y2="120.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39.2" y1="113.0" x2="36.2" y2="124.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="42.2" y1="115.9" x2="40.1" y2="127.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="45.5" y1="118.6" x2="44.3" y2="130.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="49.1" y1="121.0" x2="48.6" y2="132.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52.8" y1="123.3" x2="53.2" y2="134.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="56.7" y1="125.2" x2="58.0" y2="136.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60.9" y1="126.9" x2="63.0" y2="138.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65.3" y1="128.3" x2="68.2" y2="139.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="69.9" y1="129.5" x2="73.5" y2="140.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="74.7" y1="130.3" x2="79.1" y2="140.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="79.7" y1="130.8" x2="84.8" y2="141.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="84.9" y1="131.0" x2="90.6" y2="140.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89.9" y1="130.8" x2="96.3" y2="140.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="94.8" y1="130.4" x2="101.8" y2="139.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="99.4" y1="129.6" x2="107.1" y2="138.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="103.9" y1="128.5" x2="112.2" y2="136.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108.2" y1="127.2" x2="117.0" y2="134.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112.4" y1="125.6" x2="121.6" y2="132.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116.3" y1="123.7" x2="126.0" y2="129.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120.0" y1="121.6" x2="130.2" y2="127.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="123.5" y1="119.3" x2="134.1" y2="123.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="126.9" y1="116.6" x2="137.7" y2="120.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="130.0" y1="113.8" x2="141.1" y2="116.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="132.9" y1="110.7" x2="144.2" y2="112.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="29.4" y1="109.8" x2="33.4" y2="113.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32.4" y1="113.3" x2="36.4" y2="117.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="35.7" y1="116.5" x2="39.7" y2="120.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39.2" y1="119.5" x2="43.2" y2="123.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="42.9" y1="122.3" x2="46.9" y2="126.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="46.8" y1="124.8" x2="50.8" y2="128.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="51.0" y1="127.0" x2="55.0" y2="131.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="55.4" y1="128.9" x2="59.4" y2="132.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="60.0" y1="130.6" x2="64.0" y2="134.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="64.7" y1="131.9" x2="68.7" y2="135.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="69.7" y1="132.9" x2="73.7" y2="136.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="74.9" y1="133.6" x2="78.9" y2="137.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="80.3" y1="134.0" x2="84.3" y2="138.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="85.7" y1="134.0" x2="89.7" y2="138.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="91.1" y1="133.6" x2="95.1" y2="137.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="96.3" y1="132.9" x2="100.3" y2="136.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="101.3" y1="131.9" x2="105.3" y2="135.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="106.0" y1="130.6" x2="110.0" y2="134.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="110.6" y1="128.9" x2="114.6" y2="132.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="115.0" y1="127.0" x2="119.0" y2="131.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="119.2" y1="124.8" x2="123.2" y2="128.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="123.1" y1="122.3" x2="127.1" y2="126.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="126.8" y1="119.5" x2="130.8" y2="123.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="130.3" y1="116.5" x2="134.3" y2="120.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="133.6" y1="113.3" x2="137.6" y2="117.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="136.6" y1="109.8" x2="140.6" y2="113.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M30 140c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#0B3D91" stroke-width="15" stroke-linecap="round"/>
+      <path d="M30 140c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#2BB2A6" stroke-width="12" stroke-linecap="round"/>
+      <line x1="33.7" y1="136.5" x2="29.2" y2="147.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="36.3" y1="139.9" x2="32.6" y2="150.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39.2" y1="143.0" x2="36.2" y2="154.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="42.2" y1="145.9" x2="40.1" y2="157.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="45.5" y1="148.6" x2="44.3" y2="160.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="49.1" y1="151.0" x2="48.6" y2="162.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52.8" y1="153.3" x2="53.2" y2="164.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="56.7" y1="155.2" x2="58.0" y2="166.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60.9" y1="156.9" x2="63.0" y2="168.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65.3" y1="158.3" x2="68.2" y2="169.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="69.9" y1="159.5" x2="73.5" y2="170.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="74.7" y1="160.3" x2="79.1" y2="170.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="79.7" y1="160.8" x2="84.8" y2="171.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="84.9" y1="161.0" x2="90.6" y2="170.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89.9" y1="160.8" x2="96.3" y2="170.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="94.8" y1="160.4" x2="101.8" y2="169.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="99.4" y1="159.6" x2="107.1" y2="168.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="103.9" y1="158.5" x2="112.2" y2="166.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108.2" y1="157.2" x2="117.0" y2="164.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112.4" y1="155.6" x2="121.6" y2="162.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116.3" y1="153.7" x2="126.0" y2="159.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120.0" y1="151.6" x2="130.2" y2="157.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="123.5" y1="149.3" x2="134.1" y2="153.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="126.9" y1="146.6" x2="137.7" y2="150.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="130.0" y1="143.8" x2="141.1" y2="146.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="132.9" y1="140.7" x2="144.2" y2="142.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="29.4" y1="139.8" x2="33.4" y2="143.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32.4" y1="143.3" x2="36.4" y2="147.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="35.7" y1="146.5" x2="39.7" y2="150.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39.2" y1="149.5" x2="43.2" y2="153.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="42.9" y1="152.3" x2="46.9" y2="156.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="46.8" y1="154.8" x2="50.8" y2="158.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="51.0" y1="157.0" x2="55.0" y2="161.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="55.4" y1="158.9" x2="59.4" y2="162.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="60.0" y1="160.6" x2="64.0" y2="164.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="64.7" y1="161.9" x2="68.7" y2="165.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="69.7" y1="162.9" x2="73.7" y2="166.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="74.9" y1="163.6" x2="78.9" y2="167.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="80.3" y1="164.0" x2="84.3" y2="168.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="85.7" y1="164.0" x2="89.7" y2="168.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="91.1" y1="163.6" x2="95.1" y2="167.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="96.3" y1="162.9" x2="100.3" y2="166.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="101.3" y1="161.9" x2="105.3" y2="165.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="106.0" y1="160.6" x2="110.0" y2="164.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="110.6" y1="158.9" x2="114.6" y2="162.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="115.0" y1="157.0" x2="119.0" y2="161.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="119.2" y1="154.8" x2="123.2" y2="158.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="123.1" y1="152.3" x2="127.1" y2="156.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="126.8" y1="149.5" x2="130.8" y2="153.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="130.3" y1="146.5" x2="134.3" y2="150.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="133.6" y1="143.3" x2="137.6" y2="147.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="136.6" y1="139.8" x2="140.6" y2="143.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="18" y="48" width="20" height="120" fill="#0B3D91"/>
+      <path d="M16 52c0-6.6 5.4-12 12-12s12 5.4 12 12-5.4 12-12 12-12-5.4-12-12z" fill="#0B3D91"/>
+    </g>
+    <g transform="translate(165 118) rotate(235) scale(0.95)" fill="#FFFFFF" stroke="#0B3D91" stroke-width="2.5">
+      <rect x="-19" y="0" width="38" height="30" rx="11"/>
+      <rect x="-17" y="-24" width="9.5" height="28" rx="4.7"/>
+      <rect x="-6"  y="-29" width="9.5" height="33" rx="4.7"/>
+      <rect x="5"   y="-27" width="9.5" height="31" rx="4.7"/>
+      <rect x="16"  y="-19" width="9"   height="23" rx="4.5"/>
+      <rect x="-30" y="6" width="22" height="9.5" rx="4.7" transform="rotate(-26 -30 6)"/>
+    </g>
+</g><text x="330.0" y="66.0" font-size="8.5" text-anchor="middle" font-weight="700" fill="#0d7680">Deckhand</text><text x="180.0" y="152.0" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0b3d5c">Every new Deckhand study now carries</text><rect x="12.0" y="160" width="64.0" height="38" rx="3" fill="#eef4f8" stroke="#9db2c0"/><text x="44.0" y="175.0" font-size="9.5" text-anchor="middle" font-weight="700" fill="#0b3d5c">Data set</text><text x="44.0" y="187.0" font-size="8.2" text-anchor="middle" font-weight="normal" fill="#1d2b36">named and</text><text x="44.0" y="196.0" font-size="8.2" text-anchor="middle" font-weight="normal" fill="#1d2b36">dated</text><rect x="80.0" y="160" width="64.0" height="38" rx="3" fill="#eef4f8" stroke="#9db2c0"/><text x="112.0" y="175.0" font-size="9.5" text-anchor="middle" font-weight="700" fill="#0b3d5c">Code</text><text x="112.0" y="187.0" font-size="8.2" text-anchor="middle" font-weight="normal" fill="#1d2b36">one fixed</text><text x="112.0" y="196.0" font-size="8.2" text-anchor="middle" font-weight="normal" fill="#1d2b36">version</text><rect x="148.0" y="160" width="64.0" height="38" rx="3" fill="#eef4f8" stroke="#9db2c0"/><text x="180.0" y="175.0" font-size="9.5" text-anchor="middle" font-weight="700" fill="#0b3d5c">Prompt</text><text x="180.0" y="187.0" font-size="8.2" text-anchor="middle" font-weight="normal" fill="#1d2b36">reusable</text><rect x="216.0" y="160" width="64.0" height="38" rx="3" fill="#eef4f8" stroke="#9db2c0"/><text x="248.0" y="175.0" font-size="9.5" text-anchor="middle" font-weight="700" fill="#0b3d5c">Figure data</text><text x="248.0" y="187.0" font-size="8.2" text-anchor="middle" font-weight="normal" fill="#1d2b36">one file per</text><text x="248.0" y="196.0" font-size="8.2" text-anchor="middle" font-weight="normal" fill="#1d2b36">figure</text><rect x="284.0" y="160" width="64.0" height="38" rx="3" fill="#eef4f8" stroke="#9db2c0"/><text x="316.0" y="175.0" font-size="9.5" text-anchor="middle" font-weight="700" fill="#0b3d5c">Reference</text><text x="316.0" y="187.0" font-size="8.2" text-anchor="middle" font-weight="normal" fill="#1d2b36">values to</text><text x="316.0" y="196.0" font-size="8.2" text-anchor="middle" font-weight="normal" fill="#1d2b36">match</text><rect x="12" y="212.0" width="336" height="78.5" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="212.0" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="230.0" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">OBJECTIVE</text><text x="22.0" y="247.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">Publish each Deckhand study as a five-part record,</text><text x="22.0" y="262.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">so engineers can check and build on completed work</text><text x="22.0" y="278.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">and plan the next study as AI models advance.</text><rect x="12" y="298.5" width="336" height="78.5" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="298.5" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="316.5" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">STARTING POINT</text><text x="22.0" y="333.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">AI models and prompts keep changing, and with them a</text><text x="22.0" y="349.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">classic complaint: &quot;I ran what you ran but I did not</text><text x="22.0" y="364.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">get the same result.&quot;</text><rect x="12" y="385.0" width="336" height="94.0" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="385.0" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="403.0" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">KEY ANALYSIS</text><text x="22.0" y="420.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">Each new study is published with five parts: the</text><text x="22.0" y="435.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">named and dated data set, the code at one fixed</text><text x="22.0" y="451.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">version, the reusable prompt, the figure data and</text><text x="22.0" y="466.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">the reference values a rerun must match.</text><rect x="12" y="487.0" width="336" height="125.0" fill="#eef4f8" stroke="#d0d7de"/><rect x="12" y="487.0" width="336" height="3" fill="#2BB2A6"/><text x="180.0" y="505.0" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">ANALYSIS FINDINGS</text><text x="22.0" y="522.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• A rerun is judged against reference values recorded</text><text x="22.0" y="537.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   in the published study, not against an answer a</text><text x="22.0" y="553.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   model returns.</text><text x="22.0" y="568.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• On a new AI model, a rerun shows any deviation</text><text x="22.0" y="584.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   from the reference values; a newer model can ease</text><text x="22.0" y="599.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   the run but does not change the recorded answer.</text><rect x="12" y="620.0" width="336" height="78.5" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="620.0" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="638.0" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">RECOMMENDATION</text><text x="22.0" y="655.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">Publish all five parts with each new study. When a</text><text x="22.0" y="670.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">new AI model arrives, rerun a published case and</text><text x="22.0" y="686.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">use the comparison to plan the next study.</text></svg>
+<figcaption>Summary of this article: the five-part record of a traceable study.</figcaption>
+<p class="hs-small fig-notes">Notes: a schematic of the practice, not measured data. Source: AceEngineer practice; the example studies are in <a href="#appA">Appendix A</a>.</p></figure>
+<p class="ig-title">Make engineering enjoyable again</p>
+
+<section class="rm" id="roadmap" aria-label="The Deckhand Chronicles road map">
+<h2>The Deckhand Chronicles road map</h2>
+<p class="rm-cat">Series: <strong>One place to work, on every machine</strong>. All five newsletter categories: <a href="#appC">The Deckhand Chronicles road map, by category</a>.</p>
+<ol class="rm-row">
+<li class="rm-c rm-done"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14.5 22.5l5 5 10-11"/></g></svg><p class="rm-k">Before</p>
+<ul><li>Part 1: <a href="https://www.aceengineer.com/newsletter/topics/one-place-to-work/">One place to work</a> (first published 27 Oct 2026; new version 11 Dec 2026).</li></ul></li>
+<li class="rm-c rm-now"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><circle class="ic-fill" cx="22" cy="22" r="9"/></g></svg><p class="rm-k">Now: this article</p>
+<ul><li>Part 5: Each Deckhand study is now published with its data, code and prompt (18 Dec 2026).</li></ul></li>
+<li class="rm-c rm-next"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k">Next</p>
+<ul><li>Planned: Articles that keep learning (updated as data, models and reviews change).</li></ul></li>
+</ol>
+</section>
+
+<section class="intro" aria-label="Introduction">
+<p>Earlier generations left tools that still shape everyday work.</p>
+<ul>
+<li>Fire gave craftspeople the heat to shape metal.</li>
+<li>The wheel let a cart carry loads that people once carried by hand.</li>
+<li>The printing press put the same drawing into the hands of readers far apart.</li>
+<li>Electricity let a motor drive a tool wherever power was available.</li>
+<li>The computer took on routine calculations. It now underpins almost every engineering task.</li>
+</ul>
+<p>AI marks another such shift. An engineer can now ask an assistant to retrace a published calculation, then try a question the original study left open. The aim of this article is to show how completed work can guide what engineers develop next. Each advance in AI gives engineers a reason to revisit that choice as questions that earlier studies left open come within reach.</p>
+<p>Changing models and prompts bring two familiar objections.</p>
+<ul>
+<li>"I ran what you ran but I did not get the same result."</li>
+<li>"I can make the model get me the result I want."</li>
+</ul>
+<p>A result that cannot be traced to its data and its method cannot be signed.</p>
+</section>
+
+<h2>1 Analysis</h2>
+<p>Each new Deckhand study is now published with five parts.</p>
+<ul>
+<li>The named and dated data set.</li>
+<li>The code at one fixed version.</li>
+<li>The reusable prompt, which runs the calculation.</li>
+<li>The figure data, one file behind each figure.</li>
+<li>The reference values a rerun must match.</li>
+</ul>
+<p>Three example studies show the practice (<a href="#appA">Appendix A</a>): A2 links all five parts; A1 and A3 do not yet link their figure data.</p>
+<p>A worked check, from A2: counting each Gulf of Mexico well once at its first New Well permit, in the BSEE permit file of 2 Nov 2026 (pulled 3 Nov 2026), gives 2,895 wells with permits. That count is the reference value recorded on the published prompt page, so a rerun of the counting code on the same file is checked against 2,895.</p>
+<h2>2 Why it matters</h2>
+<ul>
+<li>Any engineer can rerun a study's calculation at its fixed code version and compare the answer with the published reference values.</li>
+<li>When a new AI model or prompt reruns a study at its fixed code version, any deviation from the reference values shows against the record; a newer model can make a study easier to run, but it does not change the recorded answer.</li>
+<li>Engineers can stand on the published work and take it further, instead of starting again.</li>
+</ul>
+
+<h2 id="s1">3 Conclusions</h2>
+<p>A Deckhand study can be checked independently of the AI model that helped produce it: four of its five parts do not depend on any model, and the fifth, the prompt, is checked against them.</p>
+<h3>3.1 The named and dated data set</h3>
+<p>Each input file is named with its source and the date it was read; where a public source updates over time, a SHA-256 checksum (a fingerprint of the file's exact contents) records the exact version used.</p>
+<h3>3.2 The code at one fixed version</h3>
+<p>The calculation code sits in a public repository, pinned to one commit (one fixed snapshot of the code), so a rerun uses the same code whatever is added to the repository later.</p>
+<h3>3.3 The reusable prompt</h3>
+<p>The reusable prompt has an AI assistant run the pinned code on the named data set and compare the output with the reference values.</p>
+<h3>3.4 The figure data</h3>
+<p>Each chart and table is published with the data file it is drawn from; the well permits study in <a href="#appA2">Appendix A2</a> shows the form.</p>
+<h3>3.5 The reference values</h3>
+<p>The reference values are recorded in the published study, and agreement is judged against them, not against an answer a model returns.</p>
+<p>Publishing these five parts lets an engineer check and build on a completed study, whichever AI model helped produce it. The record shows that a calculation reproduces, not that the engineering assumptions behind it are valid, and a rerun still needs the same software environment.</p>
+<h2 id="recs">4 Recommendations</h2>
+<ul>
+<li>Publish these five parts with each new study so the next engineer can build on a result that can be checked.</li>
+<li>Whenever a new AI model or prompt becomes available, rerun a published case and compare it with the reference values.</li>
+<li>Use what the comparison shows to revise the plan for the next study.</li>
+</ul>
+<p>This article is Part 5 of the series One place to work, on every machine <a href="#ref3">[3]</a>. The reusable prompt in <a href="#appB">Appendix B</a> describes the check. The three current examples are in <a href="#appA">Appendix A</a>.</p>
+
+<p class="pointer"><a href="#appA">To try it out, see the published prompts in Appendix A.</a></p>
+<p class="series-line">Is engineering cooked? Find out on the Deckhand journey.</p>
+<p class="closing">If you have run your own analysis, see a way to improve this one, or have an idea for a future issue, write to support@aceengineer.com. We read every reply and credit the ideas we use and provide results we obtained.</p>
+<p class="signoff hs-small">Prepared: Analyst Deckhand · Checked: Editor Deckhand · Approved: Vamsee Achanta, 5 Dec 2026 (r2.3.2)</p>
+<p class="hs-small">Version r2.3.2; first drafted 23 Nov 2026, revised 5 Dec 2026 (review findings applied, layout only).</p>
+
+<h2 id="refs">References</h2>
+<ol class="refs hs-small">
+<li id="ref1">AceEngineer (2026). <a href="https://www.aceengineer.com/newsletter/rod-pump-dynamometer-cards/">Dynamometer card analysis: from the surface card to the pump card and a diagnosis</a>, The Deckhand Chronicles, 19 Nov 2026.</li>
+<li id="ref2">AceEngineer (2026). <a href="https://www.aceengineer.com/newsletter/issue-002-public-data/">Gulf of Mexico well permits: a public US data file</a>, The Deckhand Chronicles, issue 2, 4 Nov 2026.</li>
+<li id="ref3">AceEngineer (2026). <a href="https://www.aceengineer.com/newsletter/topics/one-place-to-work/">One place to work</a>, The Deckhand Chronicles, 27 Oct 2026.</li>
+</ol>
+
+<section class="appx">
+<h2 id="appA">Appendix A Three example studies</h2>
+<ul class="hs-small">
+<li><strong>A1 Rod pump cards</strong> (article <a href="#ref1">[1]</a>). The study computes a pump card from a measured surface card.
+<ul>
+<li>Data set: the <a href="https://github.com/vamseeachanta/digitalmodel/blob/2119fb4698dba95c5cfe58e2c2e53be784a13755/tests/marine_ops/artificial_lift/test_data/cleansed_well_001.json">example well's surface card</a>, a measured surface card from an anonymized production well, published in the digitalmodel library; well-file version of 14 Nov 2026.</li>
+<li>Code: the <a href="https://github.com/vamseeachanta/digitalmodel/blob/2119fb4698dba95c5cfe58e2c2e53be784a13755/src/digitalmodel/marine_ops/artificial_lift/dynacard/README.md">dynamometer card module</a>.</li>
+<li>Prompt: the <a href="https://github.com/vamseeachanta/digitalmodel/blob/6766dfca9e1cd2854e651dce1ab97442eac14a53/docs/domains/artificial_lift/dynacard-article/reusable-prompts.md">reusable prompt</a>, revision 4.1, 18 Nov 2026.</li>
+<li>Figure data: not linked from this article.</li>
+<li>Reference values: the check values in the <a href="https://github.com/vamseeachanta/digitalmodel/blob/6766dfca9e1cd2854e651dce1ab97442eac14a53/docs/domains/artificial_lift/dynacard-article/reusable-prompts.md">reusable prompt</a>.</li>
+</ul></li>
+<li id="appA2"><strong>A2 Gulf of Mexico well permits</strong> (article <a href="#ref2">[2]</a>). The study counts wells with drilling permits from public US data.
+<ul>
+<li>Data set: drilling-permit applications (file of 2 Nov 2026, pulled 3 Nov 2026) and borehole records (file of 12 Nov 2026, pulled 13 Nov 2026) from the US Bureau of Safety and Environmental Enforcement (BSEE); the land outline from Natural Earth (pulled 13 Nov 2026); monthly Cushing WTI spot prices from the US Energy Information Administration (pulled 12 Oct 2026); all listed on the <a href="https://github.com/vamseeachanta/worldenergydata/blob/30097c452ff913237a975688c89c132ddef68258/examples/bsee/issue2_public_data_r12/prompts/README.md">prompt page</a>.</li>
+<li>Code: the counting code, on the <a href="https://github.com/vamseeachanta/worldenergydata/blob/30097c452ff913237a975688c89c132ddef68258/examples/bsee/issue2_public_data_r12/prompts/README.md">prompt page</a>.</li>
+<li>Prompt: the <a href="https://github.com/vamseeachanta/worldenergydata/blob/30097c452ff913237a975688c89c132ddef68258/examples/bsee/issue2_public_data_r12/prompts/README.md">prompt page</a>, revision 12, 18 Nov 2026.</li>
+<li>Figure data: the <a href="https://github.com/vamseeachanta/worldenergydata/tree/30097c452ff913237a975688c89c132ddef68258/examples/bsee/issue2_public_data_r12/data">data folder</a>, which supplies every chart and table in article <a href="#ref2">[2]</a>.</li>
+<li>Reference values: on the <a href="https://github.com/vamseeachanta/worldenergydata/blob/30097c452ff913237a975688c89c132ddef68258/examples/bsee/issue2_public_data_r12/prompts/README.md">prompt page</a>, for example 2,895 wells with permits.</li>
+</ul></li>
+<li><strong>A3 Corroded pipeline section</strong> (repository only). The study applies a pipeline assessment method to measured wall thicknesses from an anonymized steel riser scan.
+<ul>
+<li>Data set: the measured scan, ultrasonic wall thicknesses from a private inspection of a steel riser, published by AceEngineer in the digitalmodel library and pulled 20 Nov 2026; described in the <a href="https://github.com/vamseeachanta/digitalmodel/blob/2119fb4698dba95c5cfe58e2c2e53be784a13755/docs/articles/fitness-for-service-corroded-pipelines/method-and-data.md">method and data</a>.</li>
+<li>Code: the assessment script, in the <a href="https://github.com/vamseeachanta/digitalmodel/blob/2119fb4698dba95c5cfe58e2c2e53be784a13755/docs/articles/fitness-for-service-corroded-pipelines/method-and-data.md">method and data</a>.</li>
+<li>Prompt: the <a href="https://github.com/vamseeachanta/digitalmodel/blob/2119fb4698dba95c5cfe58e2c2e53be784a13755/docs/articles/fitness-for-service-corroded-pipelines/reusable-prompts.md">reusable prompt</a>, revision 6, 20 Nov 2026, which reruns the assessment.</li>
+<li>Figure data: not linked from this article.</li>
+<li>Reference values: in the <a href="https://github.com/vamseeachanta/digitalmodel/blob/2119fb4698dba95c5cfe58e2c2e53be784a13755/docs/articles/fitness-for-service-corroded-pipelines/method-and-data.md">method and data</a>.</li>
+</ul></li>
+</ul>
+
+<h2 id="appB">Appendix B Reusable prompt</h2>
+<ul class="hs-small">
+<li>The prompt checks a study's five-part record. It runs the pinned code on the named data set and compares the results with the reference values. The prompt page is held, available on request.</li>
+<li>For published prompts that can be run now, see <a href="#appA">Appendix A</a>.</li>
+</ul>
+
+<h2 id="appC">Appendix C The Deckhand Chronicles road map, by category</h2>
+<ul class="hs-small nl-genre">
+<li>Technical. One calculation checked against the governing code, with its data, code and prompt.</li>
+<li>Technical and project management. One project from discovery or sanction to today, from the public record.</li>
+<li>Public data. One regulator data set, with the script that reads, counts and charts it.</li>
+<li>AI model harnesses. How AI tools are set up and tested for engineering work.</li>
+<li>AI and the future of engineering and people. How AI changes delivery, pricing and sign-off.</li>
+</ul>
+</section>
+
+</article>
+</main>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

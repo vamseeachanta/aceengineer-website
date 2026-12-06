@@ -388,8 +388,9 @@ test('source metadata meets the required coverage floors', () => {
   // Main's hand-counted source set (135) plus the public reports directory index,
   // the rod pump dynamometer card article and the three copied technical pages,
   // minus the deleted newsletter/issue-001/index.html stub (that URL is now a 301 in vercel.json),
-  // plus the noindex data-chart worked example.
-  expect(sources).toHaveLength(140);
+  // plus the noindex data-chart worked example,
+  // plus the two Energy Street megaproject articles and their 13 companion pages.
+  expect(sources).toHaveLength(155);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],
     ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],

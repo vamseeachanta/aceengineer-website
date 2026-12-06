@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="684" viewBox="0 0 760 684" role="img" aria-labelledby="arch-title arch-desc" font-family="Arial, Helvetica, sans-serif" fill="#173548">
+  <title id="arch-title">Typhoon and Phoenix field architecture</title>
+  <desc id="arch-desc">At Typhoon, four subsea wells and two later Boris wells fed a mono-column platform. A pair of vertical tendons held each of its three pontoons to the seabed. Oil and gas left on separate pipelines. Hurricane Rita capsized the platform in 2005. From 2010, Phoenix wells fed Helix Producer I through a riser buoy that the ship could disconnect. Both sections show about 2,100 ft [640 m] of water. Well positions and line routes are schematic.</desc>
+  <rect width="760" height="684" fill="#fff"/>
+  <g font-size="15">
+    <text x="22" y="33" font-size="22" font-weight="bold">Typhoon</text>
+    <text x="738" y="32" text-anchor="end" font-size="18">2001 to 2005</text>
+    <rect x="15" y="124" width="730" height="149" fill="#f0f5f5"/>
+    <path d="M15 124H745" fill="none" stroke="#66888c" stroke-width="2"/>
+    <path d="M15 273H745" fill="none" stroke="#665b4f" stroke-width="3"/>
+    <text x="22" y="111" fill="#476269">Sea surface</text>
+    <text x="22" y="299" font-weight="bold">Four Typhoon wells</text>
+    <text x="177" y="298" font-weight="bold">Two Boris wells</text>
+    <text x="177" y="317" font-size="13">(later tiebacks)</text>
+    <g fill="none" stroke="#257579" stroke-width="2.5">
+      <path d="M39 261 Q114 253 146 222 Q205 164 283 145 L330 119"/>
+      <path d="M68 261 Q114 251 146 222 M98 261 Q127 246 146 222 M128 261 Q140 242 146 222"/>
+      <path d="M204 261 Q224 245 241 207 Q261 164 300 149 L330 127 M239 261 Q249 232 241 207"/>
+    </g>
+    <g stroke="#213e4d" stroke-width="2.5" fill="none">
+      <path d="M32 271h14m-7 0v-15m-6 4h12 M61 271h14m-7 0v-15m-6 4h12 M91 271h14m-7 0v-15m-6 4h12 M121 271h14m-7 0v-15m-6 4h12 M197 271h14m-7 0v-15m-6 4h12 M232 271h14m-7 0v-15m-6 4h12"/>
+    </g>
+    <g stroke="#223d4b" stroke-width="2.4" fill="none">
+      <path d="M298 156V271 M310 156V271 M341 175V271 M351 175V271 M385 151V271 M397 151V271"/>
+      <path d="M295 270h6 M307 270h6 M338 270h6 M348 270h6 M382 270h6 M394 270h6" stroke-width="5"/>
+    </g>
+    <g fill="#62878b" stroke="#193849" stroke-width="2" stroke-linejoin="round">
+      <path d="M337 144l-41 7v9l46-8 55 2 3-8-53-5z"/>
+      <path d="M337 145l3 32 12 1-4-32z"/>
+      <path d="M330 103h22v40q-10 8-22 1z" fill="#37626b"/>
+      <path d="M310 96h63v10h-63z" fill="#273f50"/>
+      <path d="M317 80h24v16h-24z M346 84h17v12h-17z" fill="#d6e4e4"/>
+      <path d="M324 80V70m32 14V75" fill="none"/>
+    </g>
+    <text x="268" y="60" font-size="17" font-weight="bold">SeaStar mini-TLP</text>
+    <text x="309" y="298" font-weight="bold">Three pontoons</text>
+    <text x="309" y="317">Six tendons, two per pontoon</text>
+    <g fill="none" stroke="#40515d" stroke-width="2.5">
+      <path d="M370 101C451 122 417 238 476 238H626"/>
+      <path d="M369 106C436 140 409 261 476 261H626" stroke-dasharray="7 4"/>
+      <path d="M617 233l9 5-9 5 M617 256l9 5-9 5"/>
+    </g>
+    <text x="467" y="298">Export routes schematic</text>
+    <text x="468" y="217" font-weight="bold">Separate exports</text>
+    <text x="632" y="242">Oil</text><text x="632" y="266">Gas</text>
+    <path d="M722 125v147m-5-147h10m-10 147h10" stroke="#6a7679" stroke-width="1.5" fill="none"/>
+    <text x="709" y="158" text-anchor="end">About 2,100 ft</text>
+    <text x="709" y="178" text-anchor="end">[640 m]</text>
+    <rect x="15" y="350" width="730" height="40" fill="#234556"/>
+    <text x="31" y="376" fill="white" font-size="17" font-weight="bold">September 2005</text>
+    <text x="202" y="376" fill="white" font-size="17">Hurricane Rita capsized the Typhoon platform.</text>
+    <text x="22" y="425" font-size="22" font-weight="bold">Phoenix</text>
+    <text x="738" y="424" text-anchor="end" font-size="18">From 2010</text>
+    <rect x="15" y="517" width="730" height="124" fill="#f0f5f5"/>
+    <path d="M15 517H745" stroke="#66888c" stroke-width="2"/>
+    <path d="M15 641H745" stroke="#665b4f" stroke-width="3"/>
+    <text x="22" y="505" fill="#476269">Sea surface</text>
+    <text x="318" y="461" font-size="17" font-weight="bold">Helix Producer I</text>
+    <g stroke="#193849" stroke-width="2" stroke-linejoin="round">
+      <path d="M238 499h218l17-8-18 31H267q-17-3-29-23z" fill="#375563"/>
+      <path d="M263 480h41v18h-41z M267 472h33v8h-33z M349 487h51v11h-51z" fill="#c8dbdb"/>
+      <path d="M274 472v-9m58 34v-20m-7 0h14 M268 486h30" fill="none"/>
+    </g>
+    <g fill="none" stroke="#257579" stroke-width="3">
+      <path d="M110 628C173 628 209 611 225 576S238 544 238 528"/>
+      <path d="M135 628C183 631 216 610 230 577S242 545 242 528"/>
+      <path d="M150 632C193 632 221 609 235 578S246 545 246 528" stroke="#354d59" stroke-width="2" stroke-dasharray="5 4"/>
+    </g>
+    <path d="M249 505h15v6h-15z" fill="#c8dbdb" stroke="#193849" stroke-width="2"/>
+    <path d="M232 502h20v13l-5 13h-10l-5-13z" fill="#fff" stroke="#193849" stroke-width="2.5"/>
+    <path d="M232 509h20" stroke="#193849" stroke-width="2"/>
+    <path d="M251 518l35 30h133" fill="none" stroke="#556771" stroke-width="1.5"/>
+    <text x="425" y="551" font-weight="bold">Side-mounted</text>
+    <text x="425" y="570">disconnectable riser buoy</text>
+    <path d="M362 600H249l-14-22" fill="none" stroke="#556771" stroke-width="1.5"/>
+    <text x="369" y="605">Risers and umbilicals</text>
+    <rect x="72" y="616" width="85" height="23" rx="3" fill="#fff" stroke="#193849" stroke-width="2"/>
+    <text x="114" y="632" text-anchor="middle" font-size="13" font-weight="bold">Wells</text>
+    <text x="72" y="667">Subsea wells tied back to the vessel</text>
+    <path d="M722 518v122m-5-122h10m-10 122h10" stroke="#6a7679" stroke-width="1.5" fill="none"/>
+    <text x="709" y="551" text-anchor="end">About 2,100 ft</text>
+    <text x="709" y="571" text-anchor="end">[640 m]</text>
+  </g>
+</svg>

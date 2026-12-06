@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 628" role="img" aria-labelledby="pr-t pr-d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="pr-t">Typhoon and Phoenix field (BOEM field GC236): recorded yearly average production and an oil forecast</title>
+<desc id="pr-d">Three panels of yearly bars share one time axis from 2000 to 2044. Each bar is the volume of a year divided by its calendar days. Oil in thousand bbl/d: recorded from 2000 to 2026, with zero from 2006 to 2009, then Phoenix from 2010; 2026 is a partial year, January to September; dashed forecast bars for the base case from 2027 to 2038, where 2038 is a partial year ending in July; a shaded range between a low and a high case; the economic limit of 2,000 bbl/d drawn at 2.0. Gas in MMcf/d and water in thousand bbl/d: recorded only. Source: BSEE OGOR-A.</desc>
+<rect width="760" height="628" fill="#ffffff"/>
+<g font-size="12" fill="#0b0b0b"><rect x="70" y="7" width="14" height="12" fill="#c2410c"/><text x="90" y="18">Recorded (BSEE), full year</text><rect x="260.6" y="7.6" width="12.8" height="10.8" fill="#f0b08e" stroke="#c2410c" stroke-width="1.2"/><text x="280" y="18">Recorded, partial year</text><rect x="430.7" y="7.7" width="12.6" height="10.6" fill="#ffffff" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3"/><text x="450" y="18">FORECAST, base case</text><rect x="70" y="26" width="14" height="12" fill="#f6dccd"/><text x="90" y="37">FORECAST range, low to high case</text><line x1="310" y1="32" x2="340" y2="32" stroke="#6f6e69" stroke-width="1.2" stroke-dasharray="2 3"/><text x="346" y="37">Economic limit: 2,000 bbl/d on the monthly rate, drawn at 2.0 (assumption)</text></g>
+<text x="70" y="68" font-size="12.5" font-weight="600" fill="#0b0b0b">Oil, thousand bbl/d, yearly average (calendar days)</text>
+<line x1="70" y1="306.0" x2="740" y2="306.0" stroke="#e4e3de" stroke-width="1"/>
+<text x="64" y="310.0" font-size="11" fill="#52514e" text-anchor="end">0</text>
+<line x1="70" y1="229.3" x2="740" y2="229.3" stroke="#e4e3de" stroke-width="1"/>
+<text x="64" y="233.3" font-size="11" fill="#52514e" text-anchor="end">10</text>
+<line x1="70" y1="152.7" x2="740" y2="152.7" stroke="#e4e3de" stroke-width="1"/>
+<text x="64" y="156.7" font-size="11" fill="#52514e" text-anchor="end">20</text>
+<line x1="70" y1="76.0" x2="740" y2="76.0" stroke="#e4e3de" stroke-width="1"/>
+<text x="64" y="80.0" font-size="11" fill="#52514e" text-anchor="end">30</text>
+<rect x="481.1" y="257.8" width="15.2" height="3.0" fill="#f6dccd"/>
+<rect x="496.4" y="263.5" width="15.2" height="6.6" fill="#f6dccd"/>
+<rect x="511.6" y="268.0" width="15.2" height="9.6" fill="#f6dccd"/>
+<rect x="526.8" y="271.6" width="15.2" height="11.8" fill="#f6dccd"/>
+<rect x="542.0" y="274.6" width="15.2" height="13.5" fill="#f6dccd"/>
+<rect x="557.3" y="277.1" width="15.2" height="13.2" fill="#f6dccd"/>
+<rect x="572.5" y="279.3" width="15.2" height="11.4" fill="#f6dccd"/>
+<rect x="587.7" y="281.1" width="15.2" height="9.5" fill="#f6dccd"/>
+<rect x="603.0" y="282.7" width="15.2" height="7.9" fill="#f6dccd"/>
+<rect x="618.2" y="284.1" width="15.2" height="6.5" fill="#f6dccd"/>
+<rect x="633.4" y="285.4" width="15.2" height="5.3" fill="#f6dccd"/>
+<rect x="648.6" y="286.5" width="15.2" height="4.2" fill="#f6dccd"/>
+<rect x="663.9" y="287.5" width="15.2" height="3.2" fill="#f6dccd"/>
+<rect x="679.1" y="288.4" width="15.2" height="2.3" fill="#f6dccd"/>
+<rect x="694.3" y="289.2" width="15.2" height="1.4" fill="#f6dccd"/>
+<rect x="709.5" y="290.0" width="15.2" height="0.7" fill="#f6dccd"/>
+<rect x="724.8" y="290.5" width="15.2" height="0.2" fill="#f6dccd"/>
+<line x1="70" y1="290.7" x2="740" y2="290.7" stroke="#6f6e69" stroke-width="1.2" stroke-dasharray="2 3"/>
+<rect x="71.2" y="305.9" width="12.8" height="0.1" fill="#c2410c"/>
+<rect x="86.4" y="217.3" width="12.8" height="88.7" fill="#c2410c"/>
+<rect x="101.7" y="92.2" width="12.8" height="213.8" fill="#c2410c"/>
+<rect x="116.9" y="178.7" width="12.8" height="127.3" fill="#c2410c"/>
+<rect x="132.1" y="184.2" width="12.8" height="121.8" fill="#c2410c"/>
+<rect x="147.3" y="262.0" width="12.8" height="44.0" fill="#c2410c"/>
+<rect x="223.5" y="296.1" width="12.8" height="9.9" fill="#c2410c"/>
+<rect x="238.7" y="258.6" width="12.8" height="47.4" fill="#c2410c"/>
+<rect x="253.9" y="269.8" width="12.8" height="36.2" fill="#c2410c"/>
+<rect x="269.2" y="260.8" width="12.8" height="45.2" fill="#c2410c"/>
+<rect x="284.4" y="236.7" width="12.8" height="69.3" fill="#c2410c"/>
+<rect x="299.6" y="247.8" width="12.8" height="58.2" fill="#c2410c"/>
+<rect x="314.8" y="227.7" width="12.8" height="78.3" fill="#c2410c"/>
+<rect x="330.1" y="148.8" width="12.8" height="157.2" fill="#c2410c"/>
+<rect x="345.3" y="113.6" width="12.8" height="192.4" fill="#c2410c"/>
+<rect x="360.5" y="128.0" width="12.8" height="178.0" fill="#c2410c"/>
+<rect x="375.7" y="161.6" width="12.8" height="144.4" fill="#c2410c"/>
+<rect x="391.0" y="143.2" width="12.8" height="162.8" fill="#c2410c"/>
+<rect x="406.2" y="162.4" width="12.8" height="143.6" fill="#c2410c"/>
+<rect x="421.4" y="204.9" width="12.8" height="101.1" fill="#c2410c"/>
+<rect x="436.7" y="226.1" width="12.8" height="79.9" fill="#c2410c"/>
+<rect x="451.9" y="235.6" width="12.8" height="70.4" fill="#c2410c"/>
+<rect x="467.7" y="246.0" width="11.6" height="60.0" fill="#f0b08e" stroke="#c2410c" stroke-width="1.2"/>
+<rect x="483.0" y="257.8" width="11.4" height="48.2" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3"/>
+<rect x="498.3" y="263.5" width="11.4" height="42.5" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3"/>
+<rect x="513.5" y="268.0" width="11.4" height="38.0" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3"/>
+<rect x="528.7" y="271.7" width="11.4" height="34.3" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3"/>
+<rect x="543.9" y="274.9" width="11.4" height="31.1" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3"/>
+<rect x="559.2" y="277.9" width="11.4" height="28.1" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3"/>
+<rect x="574.4" y="280.6" width="11.4" height="25.4" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3"/>
+<rect x="589.6" y="283.0" width="11.4" height="23.0" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3"/>
+<rect x="604.9" y="285.2" width="11.4" height="20.8" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3"/>
+<rect x="620.1" y="287.2" width="11.4" height="18.8" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3"/>
+<rect x="635.3" y="289.0" width="11.4" height="17.0" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3"/>
+<rect x="650.5" y="290.3" width="11.4" height="15.7" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3"/>
+<line x1="481.1" y1="76" x2="481.1" y2="306" stroke="#52514e" stroke-width="1"/>
+<text x="486.1" y="88" font-size="11.5" font-weight="700" fill="#0b0b0b">FORECAST bars from 2027</text>
+<text x="486.1" y="102" font-size="11" fill="#52514e">a hypothesis, not a record</text>
+<text x="486.1" y="116" font-size="11" fill="#52514e">Partial years: 2026 (Jan to Sep), 2038 (Jan to Jul)</text>
+<line x1="70" y1="306" x2="740" y2="306" stroke="#6f6e69" stroke-width="1"/>
+<rect x="70.0" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2000: oil 0.0 thousand bbl/d recorded; 3,847 bbl over 366 calendar days</title></rect>
+<rect x="85.2" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2001: oil 11.6 thousand bbl/d recorded; 4,221,819 bbl over 365 calendar days</title></rect>
+<rect x="100.5" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2002: oil 27.9 thousand bbl/d recorded; 10,179,081 bbl over 365 calendar days</title></rect>
+<rect x="115.7" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2003: oil 16.6 thousand bbl/d recorded; 6,059,040 bbl over 365 calendar days</title></rect>
+<rect x="130.9" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2004: oil 15.9 thousand bbl/d recorded; 5,812,397 bbl over 366 calendar days</title></rect>
+<rect x="146.1" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2005: oil 5.7 thousand bbl/d recorded; 2,097,151 bbl over 365 calendar days</title></rect>
+<rect x="161.4" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2006: oil 0.0 thousand bbl/d recorded; 0 bbl over 365 calendar days</title></rect>
+<rect x="176.6" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2007: oil 0.0 thousand bbl/d recorded; 0 bbl over 365 calendar days</title></rect>
+<rect x="191.8" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2008: oil 0.0 thousand bbl/d recorded; 0 bbl over 366 calendar days</title></rect>
+<rect x="207.0" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2009: oil 0.0 thousand bbl/d recorded; 0 bbl over 365 calendar days</title></rect>
+<rect x="222.3" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2010: oil 1.3 thousand bbl/d recorded; 472,171 bbl over 365 calendar days</title></rect>
+<rect x="237.5" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2011: oil 6.2 thousand bbl/d recorded; 2,256,012 bbl over 365 calendar days</title></rect>
+<rect x="252.7" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2012: oil 4.7 thousand bbl/d recorded; 1,728,226 bbl over 366 calendar days</title></rect>
+<rect x="268.0" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2013: oil 5.9 thousand bbl/d recorded; 2,150,091 bbl over 365 calendar days</title></rect>
+<rect x="283.2" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2014: oil 9.0 thousand bbl/d recorded; 3,297,831 bbl over 365 calendar days</title></rect>
+<rect x="298.4" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2015: oil 7.6 thousand bbl/d recorded; 2,769,410 bbl over 365 calendar days</title></rect>
+<rect x="313.6" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2016: oil 10.2 thousand bbl/d recorded; 3,740,153 bbl over 366 calendar days</title></rect>
+<rect x="328.9" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2017: oil 20.5 thousand bbl/d recorded; 7,484,131 bbl over 365 calendar days</title></rect>
+<rect x="344.1" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2018: oil 25.1 thousand bbl/d recorded; 9,161,101 bbl over 365 calendar days</title></rect>
+<rect x="359.3" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2019: oil 23.2 thousand bbl/d recorded; 8,472,622 bbl over 365 calendar days</title></rect>
+<rect x="374.5" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2020: oil 18.8 thousand bbl/d recorded; 6,891,370 bbl over 366 calendar days</title></rect>
+<rect x="389.8" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2021: oil 21.2 thousand bbl/d recorded; 7,750,485 bbl over 365 calendar days</title></rect>
+<rect x="405.0" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2022: oil 18.7 thousand bbl/d recorded; 6,838,747 bbl over 365 calendar days</title></rect>
+<rect x="420.2" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2023: oil 13.2 thousand bbl/d recorded; 4,814,314 bbl over 365 calendar days</title></rect>
+<rect x="435.5" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2024: oil 10.4 thousand bbl/d recorded; 3,816,467 bbl over 366 calendar days</title></rect>
+<rect x="450.7" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2025: oil 9.2 thousand bbl/d recorded; 3,350,097 bbl over 365 calendar days</title></rect>
+<rect x="465.9" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2026: oil 7.9 thousand bbl/d recorded; 2,156,161 bbl over 273 calendar days, January to September (partial year). FORECAST for October to December: 6.9 thousand bbl/d, not drawn</title></rect>
+<rect x="481.1" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2027: oil 6.3 thousand bbl/d FORECAST, base case; low case 5.9, high case 6.3</title></rect>
+<rect x="496.4" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2028: oil 5.5 thousand bbl/d FORECAST, base case; low case 4.7, high case 5.5</title></rect>
+<rect x="511.6" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2029: oil 5.0 thousand bbl/d FORECAST, base case; low case 3.7, high case 5.0</title></rect>
+<rect x="526.8" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2030: oil 4.5 thousand bbl/d FORECAST, base case; low case 2.9, high case 4.5</title></rect>
+<rect x="542.0" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2031: oil 4.1 thousand bbl/d FORECAST, base case; low case 2.3, high case 4.1</title></rect>
+<rect x="557.3" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2032: oil 3.7 thousand bbl/d FORECAST, base case; low case 2.0, high case 3.8</title></rect>
+<rect x="572.5" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2033: oil 3.3 thousand bbl/d FORECAST, base case; low case ended, high case 3.5</title></rect>
+<rect x="587.7" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2034: oil 3.0 thousand bbl/d FORECAST, base case; low case ended, high case 3.2</title></rect>
+<rect x="603.0" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2035: oil 2.7 thousand bbl/d FORECAST, base case; low case ended, high case 3.0</title></rect>
+<rect x="618.2" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2036: oil 2.5 thousand bbl/d FORECAST, base case; low case ended, high case 2.9</title></rect>
+<rect x="633.4" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2037: oil 2.2 thousand bbl/d FORECAST, base case; low case ended, high case 2.7</title></rect>
+<rect x="648.6" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2038: oil 2.1 thousand bbl/d FORECAST, base case, January to July, 212 calendar days (partial year); low case ended, high case 2.5</title></rect>
+<rect x="663.9" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2039: base case ended; high case 2.4 thousand bbl/d FORECAST</title></rect>
+<rect x="679.1" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2040: base case ended; high case 2.3 thousand bbl/d FORECAST</title></rect>
+<rect x="694.3" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2041: base case ended; high case 2.2 thousand bbl/d FORECAST</title></rect>
+<rect x="709.5" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2042: base case ended; high case 2.1 thousand bbl/d FORECAST</title></rect>
+<rect x="724.8" y="76" width="15.2" height="230" fill="#ffffff" fill-opacity="0"><title>2043: base case ended; high case 2.0 thousand bbl/d FORECAST, January to June (partial year)</title></rect>
+<text x="70" y="340" font-size="12.5" font-weight="600" fill="#0b0b0b">Gas, MMcf/d, yearly average (calendar days), recorded only</text>
+<line x1="70" y1="443.0" x2="740" y2="443.0" stroke="#e4e3de" stroke-width="1"/>
+<text x="64" y="447.0" font-size="11" fill="#52514e" text-anchor="end">0</text>
+<line x1="70" y1="411.3" x2="740" y2="411.3" stroke="#e4e3de" stroke-width="1"/>
+<text x="64" y="415.3" font-size="11" fill="#52514e" text-anchor="end">20</text>
+<line x1="70" y1="379.7" x2="740" y2="379.7" stroke="#e4e3de" stroke-width="1"/>
+<text x="64" y="383.7" font-size="11" fill="#52514e" text-anchor="end">40</text>
+<line x1="70" y1="348.0" x2="740" y2="348.0" stroke="#e4e3de" stroke-width="1"/>
+<text x="64" y="352.0" font-size="11" fill="#52514e" text-anchor="end">60</text>
+<rect x="71.2" y="443.0" width="12.8" height="0.0" fill="#1d5fa8"/>
+<rect x="86.4" y="417.9" width="12.8" height="25.1" fill="#1d5fa8"/>
+<rect x="101.7" y="379.9" width="12.8" height="63.1" fill="#1d5fa8"/>
+<rect x="116.9" y="404.4" width="12.8" height="38.6" fill="#1d5fa8"/>
+<rect x="132.1" y="404.7" width="12.8" height="38.3" fill="#1d5fa8"/>
+<rect x="147.3" y="428.9" width="12.8" height="14.1" fill="#1d5fa8"/>
+<rect x="223.5" y="440.1" width="12.8" height="2.9" fill="#1d5fa8"/>
+<rect x="238.7" y="428.5" width="12.8" height="14.5" fill="#1d5fa8"/>
+<rect x="253.9" y="431.9" width="12.8" height="11.1" fill="#1d5fa8"/>
+<rect x="269.2" y="428.9" width="12.8" height="14.1" fill="#1d5fa8"/>
+<rect x="284.4" y="421.7" width="12.8" height="21.3" fill="#1d5fa8"/>
+<rect x="299.6" y="424.8" width="12.8" height="18.2" fill="#1d5fa8"/>
+<rect x="314.8" y="419.0" width="12.8" height="24.0" fill="#1d5fa8"/>
+<rect x="330.1" y="399.1" width="12.8" height="43.9" fill="#1d5fa8"/>
+<rect x="345.3" y="389.4" width="12.8" height="53.6" fill="#1d5fa8"/>
+<rect x="360.5" y="397.5" width="12.8" height="45.5" fill="#1d5fa8"/>
+<rect x="375.7" y="405.5" width="12.8" height="37.5" fill="#1d5fa8"/>
+<rect x="391.0" y="400.0" width="12.8" height="43.0" fill="#1d5fa8"/>
+<rect x="406.2" y="404.4" width="12.8" height="38.6" fill="#1d5fa8"/>
+<rect x="421.4" y="414.4" width="12.8" height="28.6" fill="#1d5fa8"/>
+<rect x="436.7" y="420.5" width="12.8" height="22.5" fill="#1d5fa8"/>
+<rect x="451.9" y="422.9" width="12.8" height="20.1" fill="#1d5fa8"/>
+<rect x="467.7" y="425.5" width="11.6" height="17.5" fill="#a9c2e0" stroke="#1d5fa8" stroke-width="1.2"/>
+<line x1="70" y1="443" x2="740" y2="443" stroke="#6f6e69" stroke-width="1"/>
+<rect x="70.0" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2000: gas 0.0 MMcf/d recorded; 500 Mcf over 366 calendar days</title></rect>
+<rect x="85.2" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2001: gas 15.9 MMcf/d recorded; 5,792,305 Mcf over 365 calendar days</title></rect>
+<rect x="100.5" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2002: gas 39.8 MMcf/d recorded; 14,538,218 Mcf over 365 calendar days</title></rect>
+<rect x="115.7" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2003: gas 24.4 MMcf/d recorded; 8,904,424 Mcf over 365 calendar days</title></rect>
+<rect x="130.9" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2004: gas 24.2 MMcf/d recorded; 8,852,650 Mcf over 366 calendar days</title></rect>
+<rect x="146.1" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2005: gas 8.9 MMcf/d recorded; 3,258,974 Mcf over 365 calendar days</title></rect>
+<rect x="161.4" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2006: gas 0.0 MMcf/d recorded; 0 Mcf over 365 calendar days</title></rect>
+<rect x="176.6" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2007: gas 0.0 MMcf/d recorded; 0 Mcf over 365 calendar days</title></rect>
+<rect x="191.8" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2008: gas 0.0 MMcf/d recorded; 0 Mcf over 366 calendar days</title></rect>
+<rect x="207.0" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2009: gas 0.0 MMcf/d recorded; 0 Mcf over 365 calendar days</title></rect>
+<rect x="222.3" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2010: gas 1.8 MMcf/d recorded; 666,351 Mcf over 365 calendar days</title></rect>
+<rect x="237.5" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2011: gas 9.2 MMcf/d recorded; 3,341,709 Mcf over 365 calendar days</title></rect>
+<rect x="252.7" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2012: gas 7.0 MMcf/d recorded; 2,563,036 Mcf over 366 calendar days</title></rect>
+<rect x="268.0" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2013: gas 8.9 MMcf/d recorded; 3,247,718 Mcf over 365 calendar days</title></rect>
+<rect x="283.2" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2014: gas 13.5 MMcf/d recorded; 4,914,779 Mcf over 365 calendar days</title></rect>
+<rect x="298.4" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2015: gas 11.5 MMcf/d recorded; 4,188,516 Mcf over 365 calendar days</title></rect>
+<rect x="313.6" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2016: gas 15.2 MMcf/d recorded; 5,556,140 Mcf over 366 calendar days</title></rect>
+<rect x="328.9" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2017: gas 27.7 MMcf/d recorded; 10,124,986 Mcf over 365 calendar days</title></rect>
+<rect x="344.1" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2018: gas 33.8 MMcf/d recorded; 12,355,014 Mcf over 365 calendar days</title></rect>
+<rect x="359.3" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2019: gas 28.7 MMcf/d recorded; 10,487,795 Mcf over 365 calendar days</title></rect>
+<rect x="374.5" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2020: gas 23.7 MMcf/d recorded; 8,667,261 Mcf over 366 calendar days</title></rect>
+<rect x="389.8" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2021: gas 27.1 MMcf/d recorded; 9,906,726 Mcf over 365 calendar days</title></rect>
+<rect x="405.0" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2022: gas 24.4 MMcf/d recorded; 8,899,507 Mcf over 365 calendar days</title></rect>
+<rect x="420.2" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2023: gas 18.0 MMcf/d recorded; 6,583,000 Mcf over 365 calendar days</title></rect>
+<rect x="435.5" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2024: gas 14.2 MMcf/d recorded; 5,196,203 Mcf over 366 calendar days</title></rect>
+<rect x="450.7" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2025: gas 12.7 MMcf/d recorded; 4,642,961 Mcf over 365 calendar days</title></rect>
+<rect x="465.9" y="348" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2026: gas 11.4 MMcf/d recorded; 3,121,644 Mcf over 273 calendar days, January to September (partial year)</title></rect>
+<text x="70" y="472" font-size="12.5" font-weight="600" fill="#0b0b0b">Water, thousand bbl/d, yearly average (calendar days), recorded only</text>
+<line x1="70" y1="575.0" x2="740" y2="575.0" stroke="#e4e3de" stroke-width="1"/>
+<text x="64" y="579.0" font-size="11" fill="#52514e" text-anchor="end">0</text>
+<line x1="70" y1="527.5" x2="740" y2="527.5" stroke="#e4e3de" stroke-width="1"/>
+<text x="64" y="531.5" font-size="11" fill="#52514e" text-anchor="end">10</text>
+<line x1="70" y1="480.0" x2="740" y2="480.0" stroke="#e4e3de" stroke-width="1"/>
+<text x="64" y="484.0" font-size="11" fill="#52514e" text-anchor="end">20</text>
+<rect x="101.7" y="570.9" width="12.8" height="4.1" fill="#3f8a2e"/>
+<rect x="116.9" y="556.7" width="12.8" height="18.3" fill="#3f8a2e"/>
+<rect x="132.1" y="553.6" width="12.8" height="21.4" fill="#3f8a2e"/>
+<rect x="147.3" y="547.0" width="12.8" height="28.0" fill="#3f8a2e"/>
+<rect x="223.5" y="575.0" width="12.8" height="0.0" fill="#3f8a2e"/>
+<rect x="238.7" y="571.3" width="12.8" height="3.7" fill="#3f8a2e"/>
+<rect x="253.9" y="572.2" width="12.8" height="2.8" fill="#3f8a2e"/>
+<rect x="269.2" y="574.5" width="12.8" height="0.5" fill="#3f8a2e"/>
+<rect x="284.4" y="558.2" width="12.8" height="16.8" fill="#3f8a2e"/>
+<rect x="299.6" y="531.8" width="12.8" height="43.2" fill="#3f8a2e"/>
+<rect x="314.8" y="537.5" width="12.8" height="37.5" fill="#3f8a2e"/>
+<rect x="330.1" y="526.5" width="12.8" height="48.5" fill="#3f8a2e"/>
+<rect x="345.3" y="522.6" width="12.8" height="52.4" fill="#3f8a2e"/>
+<rect x="360.5" y="548.3" width="12.8" height="26.7" fill="#3f8a2e"/>
+<rect x="375.7" y="543.6" width="12.8" height="31.4" fill="#3f8a2e"/>
+<rect x="391.0" y="541.6" width="12.8" height="33.4" fill="#3f8a2e"/>
+<rect x="406.2" y="530.8" width="12.8" height="44.2" fill="#3f8a2e"/>
+<rect x="421.4" y="511.4" width="12.8" height="63.6" fill="#3f8a2e"/>
+<rect x="436.7" y="518.1" width="12.8" height="56.9" fill="#3f8a2e"/>
+<rect x="451.9" y="520.7" width="12.8" height="54.3" fill="#3f8a2e"/>
+<rect x="467.7" y="508.7" width="11.6" height="66.3" fill="#b2d6a8" stroke="#3f8a2e" stroke-width="1.2"/>
+<line x1="70" y1="575" x2="740" y2="575" stroke="#6f6e69" stroke-width="1"/>
+<rect x="70.0" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2000: water 0.0 thousand bbl/d recorded; 0 bbl over 366 calendar days</title></rect>
+<rect x="85.2" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2001: water 0.0 thousand bbl/d recorded; 0 bbl over 365 calendar days</title></rect>
+<rect x="100.5" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2002: water 0.9 thousand bbl/d recorded; 312,852 bbl over 365 calendar days</title></rect>
+<rect x="115.7" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2003: water 3.9 thousand bbl/d recorded; 1,408,827 bbl over 365 calendar days</title></rect>
+<rect x="130.9" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2004: water 4.5 thousand bbl/d recorded; 1,647,432 bbl over 366 calendar days</title></rect>
+<rect x="146.1" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2005: water 5.9 thousand bbl/d recorded; 2,152,159 bbl over 365 calendar days</title></rect>
+<rect x="161.4" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2006: water 0.0 thousand bbl/d recorded; 0 bbl over 365 calendar days</title></rect>
+<rect x="176.6" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2007: water 0.0 thousand bbl/d recorded; 0 bbl over 365 calendar days</title></rect>
+<rect x="191.8" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2008: water 0.0 thousand bbl/d recorded; 0 bbl over 366 calendar days</title></rect>
+<rect x="207.0" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2009: water 0.0 thousand bbl/d recorded; 0 bbl over 365 calendar days</title></rect>
+<rect x="222.3" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2010: water 0.0 thousand bbl/d recorded; 777 bbl over 365 calendar days</title></rect>
+<rect x="237.5" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2011: water 0.8 thousand bbl/d recorded; 288,113 bbl over 365 calendar days</title></rect>
+<rect x="252.7" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2012: water 0.6 thousand bbl/d recorded; 218,931 bbl over 366 calendar days</title></rect>
+<rect x="268.0" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2013: water 0.1 thousand bbl/d recorded; 41,610 bbl over 365 calendar days</title></rect>
+<rect x="283.2" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2014: water 3.5 thousand bbl/d recorded; 1,288,006 bbl over 365 calendar days</title></rect>
+<rect x="298.4" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2015: water 9.1 thousand bbl/d recorded; 3,317,083 bbl over 365 calendar days</title></rect>
+<rect x="313.6" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2016: water 7.9 thousand bbl/d recorded; 2,886,222 bbl over 366 calendar days</title></rect>
+<rect x="328.9" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2017: water 10.2 thousand bbl/d recorded; 3,728,357 bbl over 365 calendar days</title></rect>
+<rect x="344.1" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2018: water 11.0 thousand bbl/d recorded; 4,028,334 bbl over 365 calendar days</title></rect>
+<rect x="359.3" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2019: water 5.6 thousand bbl/d recorded; 2,051,124 bbl over 365 calendar days</title></rect>
+<rect x="374.5" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2020: water 6.6 thousand bbl/d recorded; 2,415,670 bbl over 366 calendar days</title></rect>
+<rect x="389.8" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2021: water 7.0 thousand bbl/d recorded; 2,562,984 bbl over 365 calendar days</title></rect>
+<rect x="405.0" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2022: water 9.3 thousand bbl/d recorded; 3,393,275 bbl over 365 calendar days</title></rect>
+<rect x="420.2" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2023: water 13.4 thousand bbl/d recorded; 4,889,281 bbl over 365 calendar days</title></rect>
+<rect x="435.5" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2024: water 12.0 thousand bbl/d recorded; 4,387,205 bbl over 366 calendar days</title></rect>
+<rect x="450.7" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2025: water 11.4 thousand bbl/d recorded; 4,173,925 bbl over 365 calendar days</title></rect>
+<rect x="465.9" y="480" width="15.2" height="95" fill="#ffffff" fill-opacity="0"><title>2026: water 14.1 thousand bbl/d recorded; 3,847,333 bbl over 273 calendar days, January to September (partial year)</title></rect>
+<line x1="156.9" y1="306" x2="156.9" y2="78" stroke="#1d3557" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="160.9" y="88" font-size="11" fill="#1d3557" text-anchor="start">Rita, 23 Sep 2005 [3]</text>
+<line x1="234.3" y1="306" x2="234.3" y2="92" stroke="#1d3557" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="238.3" y="102" font-size="11" fill="#1d3557" text-anchor="start">Phoenix first oil, Oct 2010 [13]</text>
+<line x1="325.7" y1="306" x2="325.7" y2="106" stroke="#1d3557" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="321.7" y="116" font-size="11" fill="#1d3557" text-anchor="end">GC 281 well, Oct 2016 [15]</text>
+<text x="191.8" y="270" font-size="11" fill="#52514e" text-anchor="middle">shut in,</text>
+<text x="191.8" y="283" font-size="11" fill="#52514e" text-anchor="middle">60 months</text>
+<line x1="77.6" y1="575" x2="77.6" y2="580" stroke="#6f6e69"/><text x="77.6" y="594" font-size="11" fill="#52514e" text-anchor="middle">2000</text>
+<line x1="153.8" y1="575" x2="153.8" y2="580" stroke="#6f6e69"/><text x="153.8" y="594" font-size="11" fill="#52514e" text-anchor="middle">2005</text>
+<line x1="229.9" y1="575" x2="229.9" y2="580" stroke="#6f6e69"/><text x="229.9" y="594" font-size="11" fill="#52514e" text-anchor="middle">2010</text>
+<line x1="306.0" y1="575" x2="306.0" y2="580" stroke="#6f6e69"/><text x="306.0" y="594" font-size="11" fill="#52514e" text-anchor="middle">2015</text>
+<line x1="382.2" y1="575" x2="382.2" y2="580" stroke="#6f6e69"/><text x="382.2" y="594" font-size="11" fill="#52514e" text-anchor="middle">2020</text>
+<line x1="458.3" y1="575" x2="458.3" y2="580" stroke="#6f6e69"/><text x="458.3" y="594" font-size="11" fill="#52514e" text-anchor="middle">2025</text>
+<line x1="534.4" y1="575" x2="534.4" y2="580" stroke="#6f6e69"/><text x="534.4" y="594" font-size="11" fill="#52514e" text-anchor="middle">2030</text>
+<line x1="610.6" y1="575" x2="610.6" y2="580" stroke="#6f6e69"/><text x="610.6" y="594" font-size="11" fill="#52514e" text-anchor="middle">2035</text>
+<line x1="686.7" y1="575" x2="686.7" y2="580" stroke="#6f6e69"/><text x="686.7" y="594" font-size="11" fill="#52514e" text-anchor="middle">2040</text>
+<text x="70" y="612" font-size="11" fill="#52514e">Source: BSEE OGOR-A, all completions of BOEM field GC236, Dec 2000 to Sep 2026 [16]. Forecast: Appendix D.</text>
+<text x="70" y="624" font-size="11" fill="#52514e">Yearly average: the volume of the year divided by its calendar days.</text>
+</svg>

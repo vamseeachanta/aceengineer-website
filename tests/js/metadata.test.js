@@ -390,7 +390,8 @@ test('source metadata meets the required coverage floors', () => {
   // minus the deleted newsletter/issue-001/index.html stub (that URL is now a 301 in vercel.json),
   // plus the noindex data-chart worked example,
   // plus the two Energy Street megaproject articles and their 13 companion pages.
-  expect(sources).toHaveLength(155);
+  // plus four Deckhand Chronicles articles (N1, N6, T1, anode design).
+  expect(sources).toHaveLength(159);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],
     ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],

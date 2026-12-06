@@ -1,0 +1,1876 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A typical engineer&#x27;s day runs on familiar tools: a commercial analysis package learned over years, a spreadsheet, a hand calculation kept for the reviewer.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="One engineering task timed with and without an AI assistant">
+    <meta property="og:description" content="A typical engineer&#x27;s day runs on familiar tools: a commercial analysis package learned over years, a spreadsheet, a hand calculation kept for the reviewer.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/one-engineering-task-timed-with-and-without-an-ai-assistant.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="One engineering task timed with and without an AI assistant">
+    <meta name="twitter:description" content="A typical engineer&#x27;s day runs on familiar tools: a commercial analysis package learned over years, a spreadsheet, a hand calculation kept for the reviewer.">
+
+    <title>One engineering task timed with and without an AI assistant | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/one-engineering-task-timed-with-and-without-an-ai-assistant.html#article",
+    "headline": "One engineering task timed with and without an AI assistant",
+    "description": "A typical engineer's day runs on familiar tools: a commercial analysis package learned over years, a spreadsheet, a hand calculation kept for the reviewer.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-06",
+    "dateModified": "2026-12-06",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/one-engineering-task-timed-with-and-without-an-ai-assistant.html",
+    "articleSection": "Main Street · Working with AI models",
+    "wordCount": "3088"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "One engineering task timed with and without an AI assistant",
+            "item": "https://www.aceengineer.com/blog/one-engineering-task-timed-with-and-without-an-ai-assistant.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-one-engineering-task-timed-with-and-without-an-ai-assistant-reset">#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(*:not(svg, svg *)){all:revert}</style>
+<style>/* AceEngineer house style for documents: the Deckhand style, version 1.6 (2026-10-19).
+   1.6 adds an opt-in reading mode for documents, <body class="hs-doc"> (section 18); pages without it are unchanged.
+   Inline this whole file into one <style> element. It downloads nothing: system fonts only, no images,
+   no scripts. Values come from the Deckhand Chronicle theme of 2026-10-15 and its brand sheet, sections 4 to 7.
+   Every class starts with hs- so a page's own rules never collide with these. */
+
+/* 1. Tokens ---------------------------------------------------------------------------------------- */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant{
+  color-scheme: light;
+
+  /* brand palette: no other brand colours, no gradients */
+  --ace-mark-navy: #0B3D91;   /* the wordmark "Ace" only */
+  --ace-navy: #0b3d5c;        /* structure navy: headings, rules, outlines, dark grounds */
+  --ace-teal: #2BB2A6;        /* rules, square bullets, edges; never text */
+  --ace-teal-deep: #0e7e88;   /* kickers and small headings on white; never on tint */
+  --ace-teal-ink: #0d7680;    /* teal-deep 6 % darker: small teal type that sits on the tint ground too (4.83:1 on tint, 5.36:1 on white) */
+  --ace-teal-lift: #3FC4B8;   /* text and rules on navy */
+  --ace-ink: #26323a;         /* body text */
+  --ace-muted: #5a6b76;       /* notes, captions, bylines */
+  --ace-tint: #eef4f8;        /* boxes, table header ground, page ground */
+  --ace-hairline: #d0d7de;    /* thin dividers */
+  --ace-underline: #b8c9d4;   /* link underline, input outline */
+  --ace-paper: #ffffff;
+
+  /* typefaces: system stacks, nothing is downloaded */
+  --hs-font-ui: "Segoe UI", Helvetica, Arial, sans-serif;                    /* headings, labels, tables, controls */
+  --hs-font-body: Georgia, "Times New Roman", serif;                         /* running text: the newspaper voice */
+  --hs-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;  /* paths, code, identifiers */
+
+  /* type scale */
+  --hs-fs-xs: 11.5px;
+  --hs-fs-sm: 13px;
+  --hs-fs-md: 14.5px;
+  --hs-fs-body: 16px;
+  --hs-fs-lg: 18px;
+  --hs-fs-h3: 17px;
+  --hs-fs-h2: clamp(20px, 1.1vw + 14px, 24px);
+  --hs-fs-h1: clamp(24px, 1.8vw + 16px, 34px);
+  --hs-lh: 1.55;
+  --hs-lh-tight: 1.2;
+  --hs-track-kicker: .18em;
+
+  /* spacing in 4 px steps; page side margin 28 px, 16 px on phones */
+  --hs-s1: 4px; --hs-s2: 8px; --hs-s3: 12px; --hs-s4: 16px; --hs-s5: 24px; --hs-s6: 32px; --hs-s7: 48px;
+  --hs-gutter: 28px;
+  --hs-gap: 20px;
+  --hs-max: 1240px;
+
+  /* shape: square corners as in the newsletter; 2 px only on small controls */
+  --hs-radius: 0;
+  --hs-radius-sm: 2px;
+  --hs-rule: 3px;            /* teal accent rule: top of a page, top of a box */
+  --hs-rule-section: 1.5px;  /* navy section rule */
+  --hs-sq: 6px;              /* square bullet */
+
+  /* depth: kept faint; the brand separates with rules, not shadows */
+  --hs-shadow-1: 0 1px 2px rgba(11, 61, 92, .08);
+  --hs-shadow-2: 0 6px 18px rgba(11, 61, 92, .14);
+
+  /* roles: components read only these, so dark mode swaps them in one place */
+  --hs-bg: var(--ace-tint);
+  --hs-surface: var(--ace-paper);
+  --hs-surface-2: var(--ace-tint);
+  --hs-text: var(--ace-ink);
+  --hs-text-muted: var(--ace-muted);
+  --hs-heading: var(--ace-navy);
+  --hs-kicker: var(--ace-teal-ink);
+  --hs-link: var(--ace-navy);
+  --hs-link-line: var(--ace-underline);
+  --hs-line: var(--ace-hairline);
+  --hs-line-mid: var(--ace-underline);
+  --hs-line-strong: var(--ace-navy);
+  --hs-accent: var(--ace-teal);
+  --hs-rule-alt: var(--ace-navy);
+  --hs-primary: var(--ace-navy);
+  --hs-on-primary: #ffffff;
+  --hs-select: var(--ace-tint);
+  --hs-code-bg: var(--ace-paper);
+  --hs-band: var(--ace-navy);
+  --hs-on-band: #ffffff;
+  --hs-band-accent: var(--ace-teal-lift);
+  --hs-focus: var(--ace-teal-deep);
+
+  /* chart series: two at most (validated: CVD and normal-vision separation pass in both modes; teal on white is
+     below 3:1, so every bar carries its value or the chart has a table view) */
+  --hs-chart-1: var(--ace-teal);
+  --hs-chart-2: var(--ace-navy);
+
+  /* status colours: for flags, checks and meters only; they are not brand colours (brand sheet section 4) */
+  --hs-ok: #1a6b34;   --hs-ok-bg: #e6f3ea;   --hs-ok-line: #2e8b57;
+  --hs-warn: #8a5300; --hs-warn-bg: #fff3dc; --hs-warn-line: #d99a2b;
+  --hs-crit: #b42318; --hs-crit-bg: #fdecea; --hs-crit-line: #d03b3b;
+}
+
+/* Dark: the newsletter's "on navy" treatment (navy grounds, white text, teal-lift accents and rules).
+   A page can force a theme with <html data-theme="light"> or <html data-theme="dark">. */
+@media (prefers-color-scheme: dark) {
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant:not([data-theme="light"]){
+    color-scheme: dark;
+    --hs-bg: #061a28;
+    --hs-surface: #0b2638;
+    --hs-surface-2: #10324a;
+    --hs-text: #e4edf2;
+    --hs-text-muted: #9db2c0;
+    --hs-heading: #ffffff;
+    --hs-kicker: var(--ace-teal-lift);
+    --hs-link: #e4edf2;
+    --hs-link-line: var(--ace-teal-lift);
+    --hs-line: #21475f;
+    --hs-line-mid: #33607a;
+    --hs-line-strong: #4f7f99;
+    --hs-accent: var(--ace-teal-lift);
+    --hs-rule-alt: #9db2c0;
+    --hs-primary: var(--ace-teal-lift);
+    --hs-on-primary: #062233;
+    --hs-select: #123a52;
+    --hs-code-bg: #081f2f;
+    --hs-band: #04131e;
+    --hs-on-band: #e4edf2;
+    --hs-band-accent: var(--ace-teal-lift);
+    --hs-focus: var(--ace-teal-lift);
+    --hs-chart-1: var(--ace-teal-lift);
+    --hs-chart-2: #4f7f99;
+    --hs-shadow-1: 0 1px 2px rgba(0, 0, 0, .35);
+    --hs-shadow-2: 0 6px 18px rgba(0, 0, 0, .45);
+    --hs-ok: #7fd6a0;   --hs-ok-bg: #11301e;   --hs-ok-line: #3fae6a;
+    --hs-warn: #f2c46d; --hs-warn-bg: #33270f; --hs-warn-line: #c98f2a;
+    --hs-crit: #ff9d92; --hs-crit-bg: #3b1714; --hs-crit-line: #e5675c;
+  }
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant[data-theme="dark"]{
+  color-scheme: dark;
+  --hs-bg: #061a28;
+  --hs-surface: #0b2638;
+  --hs-surface-2: #10324a;
+  --hs-text: #e4edf2;
+  --hs-text-muted: #9db2c0;
+  --hs-heading: #ffffff;
+  --hs-kicker: var(--ace-teal-lift);
+  --hs-link: #e4edf2;
+  --hs-link-line: var(--ace-teal-lift);
+  --hs-line: #21475f;
+  --hs-line-mid: #33607a;
+  --hs-line-strong: #4f7f99;
+  --hs-accent: var(--ace-teal-lift);
+  --hs-rule-alt: #9db2c0;
+  --hs-primary: var(--ace-teal-lift);
+  --hs-on-primary: #062233;
+  --hs-select: #123a52;
+  --hs-code-bg: #081f2f;
+  --hs-band: #04131e;
+  --hs-on-band: #e4edf2;
+  --hs-band-accent: var(--ace-teal-lift);
+  --hs-focus: var(--ace-teal-lift);
+  --hs-chart-1: var(--ace-teal-lift);
+  --hs-chart-2: #4f7f99;
+  --hs-shadow-1: 0 1px 2px rgba(0, 0, 0, .35);
+  --hs-shadow-2: 0 6px 18px rgba(0, 0, 0, .45);
+  --hs-ok: #7fd6a0;   --hs-ok-bg: #11301e;   --hs-ok-line: #3fae6a;
+  --hs-warn: #f2c46d; --hs-warn-bg: #33270f; --hs-warn-line: #c98f2a;
+  --hs-crit: #ff9d92; --hs-crit-bg: #3b1714; --hs-crit-line: #e5675c;
+}
+
+/* 2. Base ------------------------------------------------------------------------------------------ */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant *,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant *::before,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant *::after{ box-sizing: border-box; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant [hidden]{ display: none !important; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant{ -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant{
+  margin: 0;
+  background: var(--hs-bg);
+  color: var(--hs-text);
+  font: 400 var(--hs-fs-body)/var(--hs-lh) var(--hs-font-body);
+  font-kerning: normal;
+  font-variant-numeric: lining-nums;   /* Georgia's default figures are old-style: 'P0' read as 'Po', '13:00Z' as '13:ooZ'.
+                                       A 'font:' shorthand resets this: set it again after any serif shorthand. */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant h1,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant h2,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant h3,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant h4{
+  font-family: var(--hs-font-ui);
+  font-weight: 600;
+  line-height: var(--hs-lh-tight);
+  letter-spacing: -.01em;
+  color: var(--hs-heading);
+  margin: 0 0 var(--hs-s2);
+  text-wrap: balance;
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant h1{ font-size: var(--hs-fs-h1); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant h2{ font-size: var(--hs-fs-h2); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant h3{ font-size: var(--hs-fs-h3); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant h4{ font-size: var(--hs-fs-body); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant p{ margin: 0 0 var(--hs-s3); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant p,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant li{ text-wrap: pretty; }     /* no single short word stranded on a last line (added 2026-10-18) */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant a{
+  color: var(--hs-link);
+  text-decoration: underline;
+  text-decoration-color: var(--hs-link-line);
+  text-underline-offset: 2px;
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant a:hover{ text-decoration-color: currentColor; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant code,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant kbd,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant pre,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant samp{ font-family: var(--hs-font-mono); font-size: .9em; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant hr{ border: 0; border-top: 1px solid var(--hs-line); margin: var(--hs-s5) 0; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant img,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant video{ max-width: 100%; height: auto; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant button,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant input,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant select,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant textarea{ font: inherit; color: inherit; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant input[type="radio"],#ae-one-engineering-task-timed-with-and-without-an-ai-assistant input[type="checkbox"]{ accent-color: var(--hs-primary); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :focus-visible{ outline: 2px solid var(--hs-focus); outline-offset: 2px; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant ::selection{ background: rgba(43, 178, 166, .3); }
+
+/* 3. Layout: container, grid, 12 columns ---------------------------------------------------------- */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-container{
+  width: 100%;
+  max-width: calc(var(--hs-max) + 2 * var(--hs-gutter));
+  margin-inline: auto;
+  padding-inline: var(--hs-gutter);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-grid{ display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hs-gap); align-items: start; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-grid > *{ min-width: 0; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-grid-auto{ grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+@media (min-width: 900px) {
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-grid-2,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-grid-3{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-grid-3{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-row{ display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--hs-gap); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-row > *{ grid-column: 1 / -1; min-width: 0; }      /* phones: every column is full width */
+@media (min-width: 768px) {
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-col-2{ grid-column: span 2; }  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-col-3{ grid-column: span 3; }  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-col-4{ grid-column: span 4; }
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-col-5{ grid-column: span 5; }  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-col-6{ grid-column: span 6; }  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-col-7{ grid-column: span 7; }
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-col-8{ grid-column: span 8; }  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-col-9{ grid-column: span 9; }  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-col-12{ grid-column: span 12; }
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-stack > * + *{ margin-top: var(--hs-s3); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-cluster{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s2); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-spread{ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hs-s2) var(--hs-s4); }
+
+/* 4. Type helpers ---------------------------------------------------------------------------------- */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-kicker{
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: var(--hs-track-kicker);
+  text-transform: uppercase;
+  color: var(--hs-kicker);
+  margin: 0 0 var(--hs-s1);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-masthead{                       /* newsletter masthead and lead headline: Georgia bold, navy */
+  font: 700 var(--hs-fs-h1)/1.08 var(--hs-font-body);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -.015em;
+  color: var(--hs-heading);
+  margin: 0;
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-masthead .hi{ color: var(--hs-kicker); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-deck{ font: italic var(--hs-fs-lg)/1.45 var(--hs-font-body); font-variant-numeric: lining-nums; color: var(--hs-text); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-muted{ color: var(--hs-text-muted); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-small{ font: var(--hs-fs-sm)/1.45 var(--hs-font-ui); color: var(--hs-text-muted); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-ui{ font-family: var(--hs-font-ui); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-num{ font-family: var(--hs-font-ui); font-variant-numeric: tabular-nums lining-nums; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-mono{ font-family: var(--hs-font-mono); font-size: .9em; }
+
+/* 5. Sections: navy section rule, square navy step number, small-capital sub-heading -------------- */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-section{
+  margin-top: var(--hs-s6);
+  padding-top: var(--hs-s4);
+  border-top: var(--hs-rule-section) solid var(--hs-line-strong);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-section-head{ display: flex; align-items: flex-start; gap: var(--hs-s3); margin: 0 0 var(--hs-s3); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-section-head h2{ margin: 0; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-section-head .hs-kicker{ margin-bottom: 2px; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-step{
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  background: var(--hs-primary);
+  color: var(--hs-on-primary);
+  font: 700 13px/1 var(--hs-font-ui);
+  border-radius: var(--hs-radius);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-subhead{
+  display: flex;
+  align-items: center;
+  gap: var(--hs-s3);
+  margin: var(--hs-s5) 0 var(--hs-s3);
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hs-heading);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-subhead::after{ content: ""; flex: 1 1 auto; border-top: 1px solid var(--hs-line); }
+
+/* 6. Cards: white box, hairline outline, 3 px teal top rule ---------------------------------------- */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-card{
+  min-width: 0;
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+  box-shadow: var(--hs-shadow-1);
+  padding: var(--hs-s4);
+  overflow-wrap: break-word;
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-card-outline{ border-color: var(--hs-line-strong); border-top-color: var(--hs-accent); }  /* newsletter box */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-card-plain{ border-top-width: 1px; border-top-color: var(--hs-line); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-card-title{ font: 600 var(--hs-fs-h3)/1.3 var(--hs-font-ui); color: var(--hs-heading); margin: 0 0 var(--hs-s2); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-card-meta{
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s1) var(--hs-s2);
+  margin: 0 0 var(--hs-s2);
+  font: var(--hs-fs-sm)/1.4 var(--hs-font-ui);
+  color: var(--hs-text-muted);
+}
+
+/* 7. Badges, chips and tags ------------------------------------------------------------------------ */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-badge{
+  display: inline-block;
+  padding: 0 7px;
+  font: 700 var(--hs-fs-xs)/1.6 var(--hs-font-ui);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hs-on-primary);
+  background: var(--hs-primary);
+  border: 1px solid var(--hs-primary);
+  border-radius: var(--hs-radius-sm);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-badge-outline{ color: var(--hs-heading); background: transparent; border-color: var(--hs-line-strong); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-chip{
+  display: inline-block;
+  padding: 0 8px;
+  font: 400 var(--hs-fs-sm)/1.55 var(--hs-font-ui);
+  white-space: nowrap;
+  color: var(--hs-text-muted);
+  background: var(--hs-surface-2);
+  border: 1px solid var(--hs-line);
+  border-radius: var(--hs-radius-sm);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-chip-ok{ color: var(--hs-ok);   background: var(--hs-ok-bg);   border-color: transparent; font-weight: 600; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-chip-warn{ color: var(--hs-warn); background: var(--hs-warn-bg); border-color: transparent; font-weight: 600; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-chip-crit{ color: var(--hs-crit); background: var(--hs-crit-bg); border-color: transparent; font-weight: 600; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-tag{                            /* the newsletter's "You choose" tag: kicker type, square teal-deep outline */
+  display: inline-block;
+  padding: 0 5px;
+  font: 600 var(--hs-fs-xs)/1.5 var(--hs-font-ui);
+  font-style: normal;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hs-kicker);
+  background: var(--hs-surface);
+  border: 1px solid currentColor;
+  border-radius: 0;
+}
+
+/* 8. Buttons --------------------------------------------------------------------------------------- */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  font: 600 var(--hs-fs-md)/1.2 var(--hs-font-ui);
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--hs-heading);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line-strong);
+  border-radius: var(--hs-radius-sm);
+  cursor: pointer;
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-btn:hover{ background: var(--hs-surface-2); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-btn-primary{ color: var(--hs-on-primary); background: var(--hs-primary); border-color: var(--hs-primary); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-btn-primary:hover{ background: var(--hs-primary); filter: brightness(1.15); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-btn-sm{ min-height: 28px; padding: 2px 10px; font-size: var(--hs-fs-sm); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-btn-quiet{ color: var(--hs-text-muted); border-color: var(--hs-line-mid); font-weight: 400; }
+/* Phones: buttons and answer rows at least 44 px tall, the usual minimum touch target (added 2026-10-17). */
+@media (max-width: 600px) {
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-btn,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-btn-sm{ min-height: 44px; }
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-option{ min-height: 44px; padding: 10px 12px; }
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant details.hs-disclosure > summary{ min-height: 44px; }   /* fold toggles were 18 px tall on phones */
+}
+
+/* 9. Tables: horizontal rules only (brand sheet section 7) ------------------------------------------ */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-table-wrap{ max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-table,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose table{
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--hs-fs-sm)/1.45 var(--hs-font-ui);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--hs-text);
+  border-top: 1.5px solid var(--hs-line-strong);
+  border-bottom: 1px solid var(--hs-line-strong);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-table caption,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose table caption{
+  caption-side: top; text-align: left; padding: 0 0 6px;
+  font: var(--hs-fs-sm)/1.4 var(--hs-font-ui); color: var(--hs-text-muted);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-table thead th,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose table thead th{
+  padding: 7px 10px;
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--hs-heading);
+  background: var(--hs-surface-2);
+  border-bottom: 1px solid var(--hs-line-strong);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-table td,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-table tbody th,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose table td,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose table tbody th{
+  padding: 7px 10px; text-align: left; vertical-align: top; border-top: 1px solid var(--hs-line);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-table .num,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose table .num{ text-align: right; }
+
+/* 10. Callouts: tint box with a 4 px teal left edge -------------------------------------------------- */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-callout{
+  padding: var(--hs-s3) var(--hs-s4);
+  color: var(--hs-text);
+  background: var(--hs-surface-2);
+  border-left: 4px solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-callout > :last-child{ margin-bottom: 0; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-callout-title{
+  margin: 0 0 var(--hs-s1);
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hs-heading);           /* navy, never teal-deep, on a tint ground */
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-callout-ok{ background: var(--hs-ok-bg);   border-left-color: var(--hs-ok-line); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-callout-warn{ background: var(--hs-warn-bg); border-left-color: var(--hs-warn-line); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-callout-crit{ background: var(--hs-crit-bg); border-left-color: var(--hs-crit-line); }
+
+/* 11. Collapsible sections: a panel, and a small inline disclosure; + and minus as in the newsletter -- */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant details.hs-panel{
+  min-width: 0;
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+  box-shadow: var(--hs-shadow-1);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant details.hs-panel > summary{
+  display: flex;
+  align-items: flex-start;
+  gap: var(--hs-s3);
+  padding: var(--hs-s3) var(--hs-s4);
+  list-style: none;
+  cursor: pointer;
+  font: 600 var(--hs-fs-lg)/1.3 var(--hs-font-ui);
+  color: var(--hs-heading);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant details.hs-panel > summary::-webkit-details-marker{ display: none; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant details.hs-panel > summary::after{
+  content: "+";
+  margin-left: auto;
+  padding-left: var(--hs-s3);
+  font: 700 22px/1 var(--hs-font-ui);
+  color: var(--hs-kicker);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant details.hs-panel[open] > summary{ border-bottom: 1px solid var(--hs-line); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant details.hs-panel[open] > summary::after{ content: "\2212"; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-panel-body{ padding: var(--hs-s4); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant details.hs-disclosure > summary{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  font: 600 var(--hs-fs-sm)/1.4 var(--hs-font-ui);
+  color: var(--hs-link);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant details.hs-disclosure > summary::-webkit-details-marker{ display: none; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant details.hs-disclosure > summary::before{
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  font: 700 12px/1 var(--hs-font-ui);
+  color: var(--hs-heading);
+  border: 1px solid var(--hs-line-strong);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant details.hs-disclosure[open] > summary::before{ content: "\2212"; }
+
+/* 12. Lists: square teal bullets, never round ------------------------------------------------------- */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-list-square{ list-style: none; margin: 0 0 var(--hs-s3); padding: 0; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-list-square > li{ position: relative; margin: 0 0 var(--hs-s1); padding-left: 16px; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-list-square > li::before{
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .6em;
+  width: var(--hs-sq);
+  height: var(--hs-sq);
+  background: var(--hs-accent);
+}
+
+/* 13. Forms: fields and option rows ---------------------------------------------------------------- */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-field{
+  width: 100%;
+  min-width: 0;
+  padding: 7px 9px;
+  font: var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-text);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line-mid);
+  border-radius: var(--hs-radius-sm);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-field::placeholder{ color: var(--hs-text-muted); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-option{
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  font: var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-text);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-radius: var(--hs-radius-sm);
+  cursor: pointer;
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-option:hover{ border-color: var(--hs-line-mid); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-option:has(input:checked){
+  background: var(--hs-select);
+  border-color: var(--hs-line-strong);
+  box-shadow: inset 4px 0 0 var(--hs-accent);
+}
+
+/* 14. Bars, bands and notices ---------------------------------------------------------------------- */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-topbar{                         /* sticky page header: teal rule on top, as every newsletter page */
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--hs-surface);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-bottom: 1px solid var(--hs-line);
+  box-shadow: var(--hs-shadow-1);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-footer{                         /* navy band, white text, teal-lift headings */
+  margin-top: var(--hs-s7);
+  padding: var(--hs-s5) 0 var(--hs-s6);
+  font: var(--hs-fs-sm)/1.55 var(--hs-font-ui);
+  color: var(--hs-on-band);
+  background: var(--hs-band);
+  border-top: var(--hs-rule) solid var(--hs-band-accent);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-footer a{ color: var(--hs-on-band); text-decoration-color: var(--hs-band-accent); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-footer .hs-kicker{ color: var(--hs-band-accent); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-toast{
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 50;
+  transform: translateX(-50%);
+  max-width: min(92vw, 640px);
+  padding: 10px 16px;
+  font: 600 var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-on-band);
+  background: var(--hs-band);
+  border-top: var(--hs-rule) solid var(--hs-band-accent);
+  box-shadow: var(--hs-shadow-2);
+}
+
+/* 15. Prose: plain HTML from Markdown (guides, notes) takes the style inside .hs-prose ------------- */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose{ max-width: 780px; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose p,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose li{ line-height: 1.58; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose h2{
+  margin-top: var(--hs-s6);
+  padding-top: var(--hs-s3);
+  border-top: var(--hs-rule-section) solid var(--hs-line-strong);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose h3{ margin-top: var(--hs-s5); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose ul{ list-style: none; padding-left: 0; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose ul > li{ position: relative; padding-left: 16px; margin-bottom: var(--hs-s1); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose ul > li::before{
+  content: ""; position: absolute; left: 0; top: .62em;
+  width: var(--hs-sq); height: var(--hs-sq); background: var(--hs-accent);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose ol{ padding-left: 1.5em; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose ol > li::marker{ font: 700 var(--hs-fs-sm) var(--hs-font-ui); color: var(--hs-heading); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose blockquote{
+  margin: var(--hs-s4) 0; padding: var(--hs-s3) var(--hs-s4);
+  background: var(--hs-surface-2); border-left: 4px solid var(--hs-accent);
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose code{ padding: 1px 4px; background: var(--hs-surface-2); border: 1px solid var(--hs-line); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose pre{ padding: var(--hs-s3); overflow-x: auto; background: var(--hs-code-bg); border: 1px solid var(--hs-line); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-prose pre code{ padding: 0; border: 0; background: none; }
+
+/* 16. Charts: inline SVG, one axis, at most two series; keys are squares ------------------------------ */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant svg.hs-chart{ display: block; width: 100%; height: auto; overflow: visible; font-family: var(--hs-font-ui); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-ch-axis{ stroke: var(--hs-line-mid); stroke-width: 1; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-ch-grid{ stroke: var(--hs-line); stroke-width: 1; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-ch-s1{ fill: var(--hs-chart-1); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-ch-s2{ fill: var(--hs-chart-2); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-ch-value{ font-size: 12px; font-weight: 600; fill: var(--hs-text); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-ch-label{ font-size: 11px; font-weight: 600; fill: var(--hs-text); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-ch-note{ font-size: 11px; fill: var(--hs-text-muted); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-ch-hit{ fill: transparent; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-ch-col:hover .hs-ch-bar,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-ch-col:focus .hs-ch-bar{ fill-opacity: .8; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-ch-col:focus{ outline: none; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-ch-col:focus .hs-ch-hit{ stroke: var(--hs-focus); stroke-width: 1.5; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-key{ display: inline-block; width: 9px; height: 9px; margin-right: 6px; background: var(--hs-line-mid); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-key-1{ background: var(--hs-chart-1); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-key-2{ background: var(--hs-chart-2); }
+
+/* 17. Phones and print ----------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant{ --hs-gutter: 16px; --hs-gap: 14px; }
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-card{ padding: var(--hs-s3); }
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-panel-body{ padding: var(--hs-s3); }
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant details.hs-panel > summary{ padding: var(--hs-s3); font-size: var(--hs-fs-body); }
+}
+@media print {
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-topbar{ position: static; box-shadow: none; }
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-card,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant details.hs-panel{ box-shadow: none; break-inside: avoid; }
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-toast{ display: none !important; }
+  /* Paper and PDF copies (added 2026-10-17): controls do nothing on paper, so they are left out;
+     headings stay with the text that follows them; no single stranded lines. .hs-no-print hides anything else. */
+  @page { margin: 14mm 12mm; }
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant button,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-btn,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-btn-sm,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-no-print{ display: none !important; }
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant h1,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant h2,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant h3,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant h4{ break-after: avoid; }
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant p,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant li{ orphans: 3; widows: 3; }
+}
+
+/* 18. Document reading mode: <body class="hs-doc"> (added 2026-10-19, version 1.6) -------------------
+   For guides and reports read end to end, on a computer or a phone. One sans-serif system stack for text
+   and headings (close to the company website's look; nothing is downloaded), 17 px running text (16 px on
+   phones) at line-height 1.6, text lines held to about 70 characters, a calm heading scale (h1 2.0x, h2 1.5x,
+   h3 1.2x of body), 15 px tables with roomier rows, and nothing smaller than 13 px. Same tokens and colours.
+   The rules use :where(.hs-doc) so they win over the house rules above by order, while a page's own rules
+   (its <style id="page-style">, read after this file) still win over them. Pages without the class keep
+   the look above: the dashboard and the newsletter do not use it. */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant.hs-doc,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-doc{
+  --hs-font-ui: "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, Helvetica, Arial, sans-serif;
+  --hs-font-body: var(--hs-font-ui);
+  --hs-fs-xs: 13px;                      /* kickers, badges, tags, reference marks */
+  --hs-fs-sm: 15px;                      /* tables, notes, meta lines, footer */
+  --hs-fs-body: 17px;
+  --hs-fs-md: var(--hs-fs-body);         /* lists and contents read at body size */
+  --hs-fs-lg: 20px;                      /* lead paragraph */
+  --hs-fs-h1: calc(var(--hs-fs-body) * 2);
+  --hs-fs-h2: calc(var(--hs-fs-body) * 1.5);
+  --hs-fs-h3: calc(var(--hs-fs-body) * 1.2);
+  --hs-lh: 1.6;
+  --hs-lh-tight: 1.25;
+  --hs-track-kicker: .12em;
+  --hs-measure: 66ch;                    /* about 70 characters of running text per line */
+  --hs-max: 920px;                       /* one centred reading column; tables and boxes may use all of it */
+}
+@media (max-width: 640px) {
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant.hs-doc,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-doc{
+    --hs-fs-body: 16px;
+    --hs-fs-lg: 18px;
+    --hs-fs-h1: calc(var(--hs-fs-body) * 1.75);   /* 28 px: the long titles stay on two lines */
+    --hs-fs-h2: calc(var(--hs-fs-body) * 1.4);
+    --hs-fs-h3: calc(var(--hs-fs-body) * 1.15);
+  }
+}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) h1,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) h1{ font-weight: 700; line-height: 1.2; letter-spacing: -.015em; margin-bottom: var(--hs-s3); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) h2,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) h2{ font-weight: 600; line-height: 1.25; margin-bottom: var(--hs-s4); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) h3,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) h3{ font-weight: 600; line-height: 1.3; letter-spacing: 0; margin-bottom: var(--hs-s3); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) h4,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) h4{ font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) p,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) p{ margin: 0 0 1em; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) :is(p, li, dd, blockquote),#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) :is(p, li, dd, blockquote){ max-width: var(--hs-measure); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-deck,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-deck{ font-style: normal; line-height: 1.5; max-width: var(--hs-measure); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-callout,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-callout{ max-width: calc(var(--hs-measure) + 2 * var(--hs-s4) + 4px); padding: var(--hs-s4) var(--hs-s4); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-callout-title,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-callout-title{ margin-bottom: var(--hs-s2); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-section,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-section{ margin-top: var(--hs-s7); padding-top: var(--hs-s5); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-section-head,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-section-head{ margin-bottom: var(--hs-s4); align-items: center; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-step,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-step{ min-width: 30px; height: 30px; font-size: 15px; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-list-square > li,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-list-square > li{ margin-bottom: var(--hs-s2); }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-list-square > li::before,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-list-square > li::before,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-prose ul > li::before,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-prose ul > li::before{ top: .68em; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) :is(.hs-table, .hs-prose table),#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) :is(.hs-table, .hs-prose table){ line-height: 1.5; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) :is(.hs-table, .hs-prose table) caption,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) :is(.hs-table, .hs-prose table) caption{ padding-bottom: var(--hs-s2); font-size: 14px; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-table td,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-table td,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-table th,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-table th,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-prose table td,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-prose table td,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-prose table th,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-prose table th{ padding: 10px; }       /* same specificity as the house rule: a page's own cell rules still win */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-table thead th,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-table thead th,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-prose table thead th,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-prose table thead th{ padding: 10px; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-footer,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-footer{ line-height: 1.6; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) .hs-footer p,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) .hs-footer p{ max-width: var(--hs-measure); }
+/* Phones: links that stand alone in a contents list are full 44 px touch targets. */
+@media (max-width: 640px) {
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant:where(.hs-doc) nav li > a,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant :where(.hs-doc) nav li > a{ display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* 2026-10-23: long bare web addresses in running text wrap instead of forcing a sideways scroll at phone width
+   (same fault as the 23 Oct review-copy change panel). Words stay whole; only unbroken strings such as URLs break. */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant p a,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant li a,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant td a,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant dd a{ overflow-wrap: anywhere; }
+
+/* 2026-10-23 16Z (dash1): table cells keep whole words. The comment-mode script marks every cell .rv-block, whose
+   overflow-wrap:anywhere also shrinks a column's minimum width to one letter, so in an auto-width table a short column
+   split its words ("Diffrac tion", "manage r"). break-word still breaks a string too long for its cell, but sizes
+   columns by whole words. Selector outranks .rv-block whatever the order. */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant table td.rv-block,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant table th.rv-block{ overflow-wrap: break-word; }
+
+
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .art{max-width:880px;margin:0 auto;padding:0 16px;
+--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8);
+--dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c);
+--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px}
+@media (prefers-color-scheme:dark){#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:not([data-theme="light"]) .art{--dk-rim:#9db2c0;--dk-core:#3FC4B8}}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant[data-theme="dark"] .art{--dk-rim:#9db2c0;--dk-core:#3FC4B8}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig{margin:16px 0 20px}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-title{font:700 1.05em/1.3 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--dk-head);margin:0 0 10px;max-width:none}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-lead{margin:0 0 12px;font-size:.95em;max-width:none}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-k{font-weight:700;color:var(--dk-kick)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-roles{width:100%;border-collapse:collapse;margin:0 0 4px;font:.9em/1.35 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-roles th,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-roles td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--dk-line)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-roles thead th{border-bottom:2px solid var(--dk-head);color:var(--dk-head);font-weight:700}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-roles tbody th{font-weight:700;color:var(--dk-kick)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-roles tr.ig-dk{background:var(--dk-tint)}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-roles tr.ig-dk th{border-left:4px solid var(--dk-core)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-roles strong{color:var(--dk-head)}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-roles .ig-same{color:var(--hs-text-muted,#5b6770)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-key{margin:0 0 12px;max-width:none}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-p{border:1px solid var(--dk-line);border-top:4px solid var(--dk-head);padding:8px;background:var(--dk-surface)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-p p{margin:.2em 0;font-size:.92em;max-width:none}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-act{border-top-color:var(--dk-core);background:var(--dk-tint)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hyp{border-left:4px solid var(--dk-kick);background:var(--dk-tint);padding:6px 12px;margin:10px 0}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-table.num td:not(:first-child){text-align:right}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-table.small{font-size:.86em}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-table td.fac,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hs-table th.fac{background:var(--dk-tint);border-left:3px solid #2BB2A6;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .cap{margin:.2em 0 1em}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant ol.fn{margin:.4em 0 0 1.2em}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .series-line,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .pointer,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .closing{margin:.8em 0}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant ul.cor{margin:.4em 0 .8em 1.2em;padding:0}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant ul.cor>li{margin:.45em 0}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant ul.cor ul{margin:.15em 0 0 1.1em;padding:0}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant ul.cor ul li{margin:.15em 0}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant ul.pub{margin:.2em 0 .8em 1.2em;padding:0}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant ul.pub li{margin:.2em 0}
+@media (max-width:900px){#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-grid{grid-template-columns:1fr 1fr}}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-sum{margin:12px 0 18px}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-sum figcaption{margin:.4em 0 0;text-align:center}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .nl-genre{margin:.4em 0 .8em 1.2em;padding:0}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .nl-genre li{margin:.3em 0}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .nl-cat h3{font-size:1em;margin:1em 0 .3em}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .nl-cat ul{margin:.2em 0 .6em 1.2em;padding:0}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .nl-cat li{margin:.2em 0}
+@media (max-width:600px){
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-roles{font-size:.86em}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-roles th,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-roles td{padding:5px 6px}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-grid{grid-template-columns:1fr}
+}
+
+
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm{--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8);
+--dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c);
+--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+@media (prefers-color-scheme:dark){#ae-one-engineering-task-timed-with-and-without-an-ai-assistant:not([data-theme="light"]) .rm{--dk-rim:#9db2c0;--dk-core:#3FC4B8}}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant[data-theme="dark"] .rm{--dk-rim:#9db2c0;--dk-core:#3FC4B8}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm h2{font-size:1.1em;margin:.6em 0 .5em}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-cat{margin:0 0 .4em;font-size:.92em;max-width:none}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-c{position:relative;margin:0;max-width:none;font-family:var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);
+border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px;
+background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-c:last-child::before{display:none}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core);
+border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-k{font-weight:700;color:var(--dk-kick);margin:.1em 0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em;max-width:none}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-c ul{margin:.2em 0 0;padding-left:1.1em}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4;max-width:none}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-done{background:var(--dk-tint)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-now .rm-k{color:var(--dk-on-now)}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-now li{font-size:.98em}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-now a{color:var(--dk-on-now)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:600px){
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-c{padding-top:8px}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm .ic{margin:0 0 4px}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-c::before,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rm-c:not(:first-child)::after{display:none}
+}
+
+
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .fg{margin:18px 0 22px}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .fg ol.fn{margin:0 0 8px 1.2em;padding:0}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .fg ol.fn li{font-size:.86em;line-height:1.45;margin:.15em 0;max-width:none;color:var(--hs-text-muted,#5a6b76)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .fg svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;border:1px solid var(--hs-line,#d0d7de)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .fg figcaption{margin:.5em 0 0;font:600 .92em/1.4 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--hs-heading,#0b3d5c);text-align:center}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ig-sum svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .art ul ul{margin:.2em 0 .3em 1.2em}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .appx ul{margin:.3em 0 .6em 1.2em}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .signoff{margin-top:1.2em}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .tw{overflow-x:auto;margin:0 auto}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .tw table{border-collapse:collapse;width:100%;font-size:.88em}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .tw th,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .tw td{border-bottom:1px solid var(--hs-line,#d0d7de);padding:.35em .45em;text-align:left;vertical-align:top}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .tw td{font-variant-numeric:tabular-nums}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .matrix-scroll{display:none}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant #tab1 thead{background:var(--hs-surface-2)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant #tab1 thead th{border-bottom:2px solid var(--hs-heading)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant #tab1 thead th:first-child{width:23%}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant #tab1 thead th:nth-child(2),#ae-one-engineering-task-timed-with-and-without-an-ai-assistant #tab1 thead th:nth-child(3){width:19%}
+@media screen and (max-width:600px){#ae-one-engineering-task-timed-with-and-without-an-ai-assistant #tab1 table{min-width:40em}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .matrix-scroll{display:block}}
+@media print{#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .appx{break-inside:avoid}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .appx h2{break-after:avoid}}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .tw th{color:var(--hs-heading,#0b3d5c)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hyp{border-left:4px solid var(--hs-accent,#2BB2A6);background:var(--hs-surface-2,#eef4f8);padding:.6em .9em;margin:1em 0}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .hyp p{margin:.2em 0}
+/* Inline chart legends retain their keys in the static edition. */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .plot-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin:0 auto .6rem;font:600 13px/1.4 var(--hs-font-ui)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant #summary .plot-legend{max-width:440px}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .plot-legend > *{display:inline-flex;align-items:center;gap:.4em;padding:.28em .55em;background:var(--hs-surface);color:var(--hs-heading);border:1px solid var(--hs-line-mid);border-radius:2px}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .plot-legend > *::before{content:"";width:.78em;height:.78em;background:var(--swatch);border:1px solid var(--hs-text-muted)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .plot-legend button{cursor:pointer}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .plot-legend button[aria-pressed="false"]{color:var(--hs-text-muted);text-decoration:line-through}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .plot-legend button[aria-pressed="false"]::before{background:transparent}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .plot-scroll{overflow-x:auto}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant #fig1 svg{max-width:830px;min-width:740px}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant #tab1 .route-summary{margin:1em 0 0}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant #tab1 .route-summary thead th{width:auto}
+@media screen and (max-width:780px){#ae-one-engineering-task-timed-with-and-without-an-ai-assistant #fig1 .matrix-scroll{display:block}}
+@media print{#ae-one-engineering-task-timed-with-and-without-an-ai-assistant #fig1 svg{min-width:0}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .plot-scroll{overflow:visible}#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .plot-legend > *{border:0}}
+</style>
+<style id="r62-style">
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .rev-link{margin:.2em 0 0}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .fg figcaption{font:inherit;text-align:left;color:inherit;margin:.6em 0 .2em}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .fg .fig-title{font:700 1.15em/1.35 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--hs-heading,#0b3d5c);margin:0;max-width:none}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .fg ol.fn{margin:.2em 0 8px 1.2em;padding:0}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .fg ol.fn li{font-size:.82em}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant #fig1 svg{max-width:620px;min-width:0}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant #fig2 svg{max-width:864px}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ix-reset{margin:.4em auto 0;display:block;font:600 13px/1.4 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif)}
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ix-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ix_toggle v2.2 styles. Keys look and act like controls only once the script has armed the chart (svg.ix-live). */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant svg.ix .ix-hint{ display: none; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant svg.ix.ix-live .ix-hint{ display: inline; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ix-hint:not(svg *):not(.ix-on){ display: none; }  /* an HTML footnote hint shows only once its chart is armed */
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant svg.ix:not(.ix-live) .lg{ cursor: auto; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant svg.ix.ix-live .lg{ cursor: pointer; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant svg.ix.ix-live .lg[aria-disabled="true"]{ cursor: not-allowed; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant svg.ix .lg .ix-bg{ pointer-events: none; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant svg.ix .ix-hit2{ fill: #ffffff; fill-opacity: 0; stroke: #9aa9b4; stroke-opacity: 0.55; stroke-width: 0.8; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant svg.ix.ix-live .lg:not([aria-disabled="true"]):hover .ix-hit2{ fill: #eef3f6; fill-opacity: 1; stroke-opacity: 1; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant svg.ix.ix-hits .lg:focus{ outline: none; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant svg.ix .lg:focus-visible .ix-hit2{ stroke: #0d7680; stroke-opacity: 1; stroke-width: 2; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ix-reset{ display: block; margin: 6px auto 0; padding: 3px 12px; font-family: inherit; font-size: .85em; font-weight: 600;
+  line-height: 1.4; color: #0b3d5c;
+  background: #ffffff; border: 1px solid #9aa9b4; border-radius: 4px; cursor: pointer; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ix-reset[hidden]{ display: none; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ix-reset:hover{ background: #eef3f6; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ix-reset:focus-visible{ outline: 2px solid #0d7680; outline-offset: 2px; }
+#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ix-status{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0; }
+@media print {
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant svg.ix .ix-hint,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ix-hint,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ix-reset,#ae-one-engineering-task-timed-with-and-without-an-ai-assistant .ix-status{ display: none !important; }
+  #ae-one-engineering-task-timed-with-and-without-an-ai-assistant svg.ix .ix-hit2{ display: none !important; }
+}
+
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-one-engineering-task-timed-with-and-without-an-ai-assistant" class="hs-doc ae-article-scope">
+<main id="main" class="art">
+<article>
+<header class="art-head">
+<p class="hs-kicker">Main Street · Working with AI models</p>
+<h1 id="title">One engineering task timed with and without an AI assistant</h1>
+<p class="masthead-line hs-small">The Deckhand Chronicles is AceEngineer's newsletter. We help build AI into everyday engineering work.</p>
+<p class="rev-link hs-small"><a href="#appA">Revision history</a></p>
+</header>
+
+<figure class="ig-sum" id="summary">
+<div class="plot-legend" role="group" aria-label="Summary chart legend">
+<span data-key="setup" style="--swatch:#0b3d5c">Setup · 28 s</span>
+<span data-key="first" style="--swatch:#56B4E9">First run · 1 s</span>
+<span data-key="correction" style="--swatch:#D55E00">Correction · 104 s</span>
+<span data-key="check" style="--swatch:#2BB2A6">Check · 10 s</span>
+<span data-key="manual" style="--swatch:transparent">Manual route</span>
+</div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 714" role="img" aria-label="Summary infographic. A bar shows the assistant&#x27;s timed steps, most of it the correction; a dashed bar shows that the manual route&#x27;s person steps have owner estimates only. Objective: Show where the time goes in one routine engineering check, with an AI assistant and by the manual route. Starting point: A steel tube standing as a cantilever, its first natural frequency checked against the textbook in a free open-source solver. Key analysis: Both runs timed the solver work. The engineer’s hours for manual preparation, manual correction and assisted prompting and review are owner estimates. Neither route has a full clock record. Analysis findings: The assistant&#x27;s own working steps took under three minutes, most of it one correction to the mass setting and the check script. On the manual route each solver run took under a second; the install took longer. Both routes reach the textbook answer once the mass setting is corrected. Recommendation: Before a team changes how it works, timing one of its routine checks step by step is recommended; the reusable prompt carries the step timer." font-family="Arial,Helvetica,sans-serif"><rect x="0.5" y="0.5" width="359" height="714" fill="#ffffff" stroke="#d0d7de"/><rect x="0.5" y="0.5" width="359" height="44" fill="#0b3d5c"/><text x="14.0" y="19.0" font-size="10" text-anchor="start" font-weight="700" fill="#3FC4B8" letter-spacing="1.5">DECKHAND · SUMMARY</text><text x="14.0" y="36.0" font-size="13.5" text-anchor="start" font-weight="700" fill="#ffffff">One task, timed with and without an assistant</text><g transform="translate(14 60) scale(0.1983) translate(-14 -14)" aria-hidden="true">
+
+  <g transform="translate(20 10)">
+      <path d="M0 10h130c58 0 100 42 100 100s-42 100-100 100H0z" fill="#0B3D91"/>
+      <path d="M38 72c20-32 64-32 84 0v76c-20 32-64 32-84 0z" fill="#2BB2A6" opacity=".85"/>
+      
+      <path d="M118 150c10 14 8 30 -6 40c-12 9 -16 18 -10 28" fill="none" stroke="#0B3D91" stroke-width="14" stroke-linecap="round"/>
+      <path d="M118 150c10 14 8 30 -6 40c-12 9 -16 18 -10 28" fill="none" stroke="#2BB2A6" stroke-width="11" stroke-linecap="round"/>
+      <path d="M30 80c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#0B3D91" stroke-width="15" stroke-linecap="round"/>
+      <path d="M30 80c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#2BB2A6" stroke-width="12" stroke-linecap="round"/>
+      <line x1="33.7" y1="76.5" x2="29.2" y2="87.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="36.3" y1="79.9" x2="32.6" y2="90.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39.2" y1="83.0" x2="36.2" y2="94.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="42.2" y1="85.9" x2="40.1" y2="97.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="45.5" y1="88.6" x2="44.3" y2="100.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="49.1" y1="91.0" x2="48.6" y2="102.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52.8" y1="93.3" x2="53.2" y2="104.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="56.7" y1="95.2" x2="58.0" y2="106.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60.9" y1="96.9" x2="63.0" y2="108.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65.3" y1="98.3" x2="68.2" y2="109.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="69.9" y1="99.5" x2="73.5" y2="110.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="74.7" y1="100.3" x2="79.1" y2="110.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="79.7" y1="100.8" x2="84.8" y2="111.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="84.9" y1="101.0" x2="90.6" y2="110.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89.9" y1="100.8" x2="96.3" y2="110.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="94.8" y1="100.4" x2="101.8" y2="109.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="99.4" y1="99.6" x2="107.1" y2="108.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="103.9" y1="98.5" x2="112.2" y2="106.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108.2" y1="97.2" x2="117.0" y2="104.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112.4" y1="95.6" x2="121.6" y2="102.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116.3" y1="93.7" x2="126.0" y2="99.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120.0" y1="91.6" x2="130.2" y2="97.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="123.5" y1="89.3" x2="134.1" y2="93.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="126.9" y1="86.6" x2="137.7" y2="90.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="130.0" y1="83.8" x2="141.1" y2="86.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="132.9" y1="80.7" x2="144.2" y2="82.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="29.4" y1="79.8" x2="33.4" y2="83.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32.4" y1="83.3" x2="36.4" y2="87.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="35.7" y1="86.5" x2="39.7" y2="90.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39.2" y1="89.5" x2="43.2" y2="93.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="42.9" y1="92.3" x2="46.9" y2="96.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="46.8" y1="94.8" x2="50.8" y2="98.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="51.0" y1="97.0" x2="55.0" y2="101.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="55.4" y1="98.9" x2="59.4" y2="102.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="60.0" y1="100.6" x2="64.0" y2="104.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="64.7" y1="101.9" x2="68.7" y2="105.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="69.7" y1="102.9" x2="73.7" y2="106.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="74.9" y1="103.6" x2="78.9" y2="107.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="80.3" y1="104.0" x2="84.3" y2="108.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="85.7" y1="104.0" x2="89.7" y2="108.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="91.1" y1="103.6" x2="95.1" y2="107.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="96.3" y1="102.9" x2="100.3" y2="106.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="101.3" y1="101.9" x2="105.3" y2="105.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="106.0" y1="100.6" x2="110.0" y2="104.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="110.6" y1="98.9" x2="114.6" y2="102.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="115.0" y1="97.0" x2="119.0" y2="101.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="119.2" y1="94.8" x2="123.2" y2="98.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="123.1" y1="92.3" x2="127.1" y2="96.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="126.8" y1="89.5" x2="130.8" y2="93.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="130.3" y1="86.5" x2="134.3" y2="90.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="133.6" y1="83.3" x2="137.6" y2="87.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="136.6" y1="79.8" x2="140.6" y2="83.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M30 110c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#0B3D91" stroke-width="15" stroke-linecap="round"/>
+      <path d="M30 110c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#2BB2A6" stroke-width="12" stroke-linecap="round"/>
+      <line x1="33.7" y1="106.5" x2="29.2" y2="117.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="36.3" y1="109.9" x2="32.6" y2="120.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39.2" y1="113.0" x2="36.2" y2="124.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="42.2" y1="115.9" x2="40.1" y2="127.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="45.5" y1="118.6" x2="44.3" y2="130.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="49.1" y1="121.0" x2="48.6" y2="132.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52.8" y1="123.3" x2="53.2" y2="134.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="56.7" y1="125.2" x2="58.0" y2="136.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60.9" y1="126.9" x2="63.0" y2="138.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65.3" y1="128.3" x2="68.2" y2="139.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="69.9" y1="129.5" x2="73.5" y2="140.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="74.7" y1="130.3" x2="79.1" y2="140.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="79.7" y1="130.8" x2="84.8" y2="141.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="84.9" y1="131.0" x2="90.6" y2="140.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89.9" y1="130.8" x2="96.3" y2="140.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="94.8" y1="130.4" x2="101.8" y2="139.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="99.4" y1="129.6" x2="107.1" y2="138.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="103.9" y1="128.5" x2="112.2" y2="136.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108.2" y1="127.2" x2="117.0" y2="134.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112.4" y1="125.6" x2="121.6" y2="132.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116.3" y1="123.7" x2="126.0" y2="129.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120.0" y1="121.6" x2="130.2" y2="127.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="123.5" y1="119.3" x2="134.1" y2="123.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="126.9" y1="116.6" x2="137.7" y2="120.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="130.0" y1="113.8" x2="141.1" y2="116.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="132.9" y1="110.7" x2="144.2" y2="112.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="29.4" y1="109.8" x2="33.4" y2="113.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32.4" y1="113.3" x2="36.4" y2="117.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="35.7" y1="116.5" x2="39.7" y2="120.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39.2" y1="119.5" x2="43.2" y2="123.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="42.9" y1="122.3" x2="46.9" y2="126.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="46.8" y1="124.8" x2="50.8" y2="128.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="51.0" y1="127.0" x2="55.0" y2="131.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="55.4" y1="128.9" x2="59.4" y2="132.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="60.0" y1="130.6" x2="64.0" y2="134.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="64.7" y1="131.9" x2="68.7" y2="135.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="69.7" y1="132.9" x2="73.7" y2="136.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="74.9" y1="133.6" x2="78.9" y2="137.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="80.3" y1="134.0" x2="84.3" y2="138.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="85.7" y1="134.0" x2="89.7" y2="138.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="91.1" y1="133.6" x2="95.1" y2="137.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="96.3" y1="132.9" x2="100.3" y2="136.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="101.3" y1="131.9" x2="105.3" y2="135.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="106.0" y1="130.6" x2="110.0" y2="134.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="110.6" y1="128.9" x2="114.6" y2="132.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="115.0" y1="127.0" x2="119.0" y2="131.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="119.2" y1="124.8" x2="123.2" y2="128.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="123.1" y1="122.3" x2="127.1" y2="126.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="126.8" y1="119.5" x2="130.8" y2="123.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="130.3" y1="116.5" x2="134.3" y2="120.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="133.6" y1="113.3" x2="137.6" y2="117.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="136.6" y1="109.8" x2="140.6" y2="113.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M30 140c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#0B3D91" stroke-width="15" stroke-linecap="round"/>
+      <path d="M30 140c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#2BB2A6" stroke-width="12" stroke-linecap="round"/>
+      <line x1="33.7" y1="136.5" x2="29.2" y2="147.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="36.3" y1="139.9" x2="32.6" y2="150.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39.2" y1="143.0" x2="36.2" y2="154.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="42.2" y1="145.9" x2="40.1" y2="157.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="45.5" y1="148.6" x2="44.3" y2="160.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="49.1" y1="151.0" x2="48.6" y2="162.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52.8" y1="153.3" x2="53.2" y2="164.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="56.7" y1="155.2" x2="58.0" y2="166.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60.9" y1="156.9" x2="63.0" y2="168.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65.3" y1="158.3" x2="68.2" y2="169.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="69.9" y1="159.5" x2="73.5" y2="170.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="74.7" y1="160.3" x2="79.1" y2="170.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="79.7" y1="160.8" x2="84.8" y2="171.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="84.9" y1="161.0" x2="90.6" y2="170.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89.9" y1="160.8" x2="96.3" y2="170.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="94.8" y1="160.4" x2="101.8" y2="169.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="99.4" y1="159.6" x2="107.1" y2="168.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="103.9" y1="158.5" x2="112.2" y2="166.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108.2" y1="157.2" x2="117.0" y2="164.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112.4" y1="155.6" x2="121.6" y2="162.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116.3" y1="153.7" x2="126.0" y2="159.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120.0" y1="151.6" x2="130.2" y2="157.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="123.5" y1="149.3" x2="134.1" y2="153.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="126.9" y1="146.6" x2="137.7" y2="150.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="130.0" y1="143.8" x2="141.1" y2="146.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="132.9" y1="140.7" x2="144.2" y2="142.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="29.4" y1="139.8" x2="33.4" y2="143.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32.4" y1="143.3" x2="36.4" y2="147.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="35.7" y1="146.5" x2="39.7" y2="150.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39.2" y1="149.5" x2="43.2" y2="153.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="42.9" y1="152.3" x2="46.9" y2="156.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="46.8" y1="154.8" x2="50.8" y2="158.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="51.0" y1="157.0" x2="55.0" y2="161.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="55.4" y1="158.9" x2="59.4" y2="162.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="60.0" y1="160.6" x2="64.0" y2="164.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="64.7" y1="161.9" x2="68.7" y2="165.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="69.7" y1="162.9" x2="73.7" y2="166.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="74.9" y1="163.6" x2="78.9" y2="167.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="80.3" y1="164.0" x2="84.3" y2="168.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="85.7" y1="164.0" x2="89.7" y2="168.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="91.1" y1="163.6" x2="95.1" y2="167.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="96.3" y1="162.9" x2="100.3" y2="166.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="101.3" y1="161.9" x2="105.3" y2="165.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="106.0" y1="160.6" x2="110.0" y2="164.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="110.6" y1="158.9" x2="114.6" y2="162.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="115.0" y1="157.0" x2="119.0" y2="161.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="119.2" y1="154.8" x2="123.2" y2="158.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="123.1" y1="152.3" x2="127.1" y2="156.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="126.8" y1="149.5" x2="130.8" y2="153.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="130.3" y1="146.5" x2="134.3" y2="150.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="133.6" y1="143.3" x2="137.6" y2="147.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="136.6" y1="139.8" x2="140.6" y2="143.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="18" y="48" width="20" height="120" fill="#0B3D91"/>
+      <path d="M16 52c0-6.6 5.4-12 12-12s12 5.4 12 12-5.4 12-12 12-12-5.4-12-12z" fill="#0B3D91"/>
+    </g>
+    <g transform="translate(165 118) rotate(235) scale(0.95)" fill="#FFFFFF" stroke="#0B3D91" stroke-width="2.5">
+      <rect x="-19" y="0" width="38" height="30" rx="11"/>
+      <rect x="-17" y="-24" width="9.5" height="28" rx="4.7"/>
+      <rect x="-6"  y="-29" width="9.5" height="33" rx="4.7"/>
+      <rect x="5"   y="-27" width="9.5" height="31" rx="4.7"/>
+      <rect x="16"  y="-19" width="9"   height="23" rx="4.5"/>
+      <rect x="-30" y="6" width="22" height="9.5" rx="4.7" transform="rotate(-26 -30 6)"/>
+    </g>
+</g><text x="14.0" y="124.0" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5a6b76">Analyst</text><text x="14.0" y="136.0" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5a6b76">Deckhand</text><text x="14.0" y="148.0" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5a6b76">reads the clock</text><text x="112.0" y="66.0" font-size="9.5" text-anchor="start" font-weight="700" fill="#0b3d5c">With the assistant (clock, seconds)</text><rect data-series="setup" x="112.0" y="72" width="44.6" height="18" fill="#0b3d5c"><title>Setup: 28 s (measured)</title></rect><rect data-series="first" x="156.6" y="72" width="1.6" height="18" fill="#56B4E9"><title>First run: 1 s (measured)</title></rect><rect data-series="correction" x="158.2" y="72" width="165.8" height="18" fill="#D55E00"><title>Correction: 104 s (measured)</title></rect><rect data-series="check" x="324.1" y="72" width="15.9" height="18" fill="#2BB2A6"><title>Check: 10 s (measured)</title></rect><text data-series="correction" x="241.1" y="85.0" font-size="9.5" text-anchor="middle" font-weight="700" fill="#ffffff">correction</text><text data-series="setup" x="112.0" y="104.0" font-size="9" text-anchor="start" font-weight="normal" fill="#5a6b76">set up</text><text data-series="check" x="340.0" y="104.0" font-size="9" text-anchor="end" font-weight="normal" fill="#5a6b76">check</text><g data-series="manual"><text x="112.0" y="126.0" font-size="9.5" text-anchor="start" font-weight="700" fill="#0b3d5c">By the manual route</text><rect x="112" y="132" width="228" height="18" fill="none" stroke="#5a6b76" stroke-dasharray="4 3"><title>Manual route: machine steps 25.05 s (measured); person time in Table 1</title></rect><text x="226.0" y="145.0" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#5a6b76">person time: owner estimates in Table 1</text><text x="112.0" y="164.0" font-size="9" text-anchor="start" font-weight="normal" fill="#5a6b76">Manual solver runs: under a second each</text></g><rect x="12" y="176.0" width="336" height="63.0" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="176.0" width="336" height="3" fill="#0b3d5c"/><text x="22.0" y="194.0" font-size="10.5" text-anchor="start" font-weight="700" fill="#0d7680" letter-spacing="1">OBJECTIVE</text><text x="22.0" y="211.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">Show where the time goes in one routine engineering</text><text x="22.0" y="226.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">check, with an AI assistant and by the manual route.</text><rect x="12" y="247.0" width="336" height="78.5" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="247.0" width="336" height="3" fill="#0b3d5c"/><text x="22.0" y="265.0" font-size="10.5" text-anchor="start" font-weight="700" fill="#0d7680" letter-spacing="1">STARTING POINT</text><text x="22.0" y="282.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">A steel tube standing as a cantilever, its first</text><text x="22.0" y="297.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">natural frequency checked against the textbook in a</text><text x="22.0" y="313.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">free open-source solver.</text><rect x="12" y="333.5" width="336" height="94.0" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="333.5" width="336" height="3" fill="#0b3d5c"/><text x="22.0" y="351.5" font-size="10.5" text-anchor="start" font-weight="700" fill="#0d7680" letter-spacing="1">KEY ANALYSIS</text><text x="22.0" y="368.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">Both runs timed the solver work. The engineer’s</text><text x="22.0" y="384.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">hours for manual preparation, manual correction</text><text x="22.0" y="399.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">and assisted prompting and review are owner</text><text x="22.0" y="415.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">estimates. Neither route has a full clock record.</text><rect x="12" y="435.5" width="336" height="140.5" fill="#eef4f8" stroke="#d0d7de"/><rect x="12" y="435.5" width="336" height="3" fill="#2BB2A6"/><text x="22.0" y="453.5" font-size="10.5" text-anchor="start" font-weight="700" fill="#0d7680" letter-spacing="1">ANALYSIS FINDINGS</text><text x="22.0" y="470.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• The assistant&#x27;s own working steps took under three</text><text x="22.0" y="486.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   minutes, most of it one correction to the mass</text><text x="22.0" y="501.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   setting and the check script.</text><text x="22.0" y="517.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• On the manual route each solver run took under a</text><text x="22.0" y="532.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   second; the install took longer.</text><text x="22.0" y="548.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• Both routes reach the textbook answer once the mass</text><text x="22.0" y="563.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   setting is corrected.</text><rect x="12" y="584.0" width="336" height="78.5" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="584.0" width="336" height="3" fill="#0b3d5c"/><text x="22.0" y="602.0" font-size="10.5" text-anchor="start" font-weight="700" fill="#0d7680" letter-spacing="1">RECOMMENDATION</text><text x="22.0" y="619.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">Before a team changes how it works, timing one of</text><text x="22.0" y="634.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">its routine checks step by step is recommended; the</text><text x="22.0" y="650.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">reusable prompt carries the step timer.</text><text x="14.0" y="680.5" font-size="10" text-anchor="start" font-weight="normal" fill="#5a6b76">Sources: 19 and 20 Nov 2026 logs and owner estimates.</text><text x="14.0" y="693.5" font-size="10" text-anchor="start" font-weight="normal" fill="#5a6b76">Deckhand · AceEngineer</text></svg>
+<figcaption class="hs-small">Make engineering enjoyable again</figcaption></figure>
+<p class="hs-small sum-note">Select a step in the legend above the chart to hide or show it. Values and sources: <a href="#tab1">Table 1</a>.</p>
+
+<section class="intro" aria-label="Key facts">
+<ul class="facts">
+<li>One routine check, the first natural frequency of a steel tube standing as a cantilever, was run with an AI assistant and by the manual route in the same open-source solver; both routes gave 7.3575 Hz, the textbook value, once the mass setting was corrected.</li>
+<li>The clock logs recorded 143 s for the assistant’s four working steps, 104 s of them the correction, and 25.05 s for the manual route’s three machine steps.</li>
+<li>The engineer’s own time has owner estimates only: 4 hours each for manual preparation, correction and automation for future projects, and 1 hour for prompting and review; a rerun takes about 4 hours by the manual route and 1 hour plus AI tokens (compute cost) with the assistant.</li>
+</ul>
+</section>
+
+<section class="rm" id="roadmap" aria-label="The Deckhand Chronicles road map">
+<h2>The Deckhand Chronicles road map</h2>
+<p class="rm-cat">Category: <strong>AI model harnesses</strong>; next parts follow as each is ready. All five categories: <a href="#appE">The Deckhand Chronicles road map, by category</a>.</p>
+<ol class="rm-row">
+<li class="rm-c rm-done"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14.5 22.5l5 5 10-11"/></g></svg><p class="rm-k">Before</p>
+<ul><li><a href="https://www.aceengineer.com/newsletter/topics/one-place-to-work/">One place to work</a> (27 Oct 2026).</li><li><a href="https://www.aceengineer.com/newsletter/topics/why-the-model-you-use-matters/">The model we use matters</a>, first version (4 Nov 2026).</li><li>Checking a cantilever model built with AI (10 Dec 2026).</li></ul></li>
+<li class="rm-c rm-now"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><circle class="ic-fill" cx="22" cy="22" r="9"/></g></svg><p class="rm-k">Now: this article</p>
+<ul><li>Working with AI models: One engineering task timed with and without an AI assistant.</li></ul></li>
+<li class="rm-c rm-next"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k">Next</p>
+<ul><li>A larger check timed the same way: the tapered section of the cantilever benchmark (proposed).</li><li>The same check timed with an engineer at the keyboard on both routes (proposed).</li></ul></li>
+</ol>
+</section>
+
+<nav class="toc" aria-label="In this article"><p class="hs-kicker">In this article</p>
+<ul>
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The task and the two routes</a></li>
+<li><a href="#s3">3. Time spent on the cantilever check</a></li>
+<li><a href="#s4">4. Where the time went</a></li>
+<li><a href="#s5">5. Working view of the manual route (not measured)</a></li>
+<li><a href="#s6">6. Conclusions and way forward</a></li>
+<li><a href="#refs">References</a></li>
+<li>Appendices: <a href="#appA">A. Revision history</a>, <a href="#appB">B. Method and data</a>, <a href="#appC">C. What still needs timing</a>, <a href="#appD">D. Reusable prompt</a>, <a href="#appE">E. The Deckhand Chronicles road map, by category</a></li>
+</ul></nav>
+
+<h2 id="s1">1. Introduction</h2>
+<p>A typical engineer's day runs on familiar tools: a commercial analysis package learned over years, a spreadsheet, a hand calculation kept for the reviewer. Starting fresh with something new, an open-source solver or an AI assistant, costs time before it saves any, and the engineer has to decide whether the change is worth it. Impressions are a poor guide: in a recent controlled trial, experienced software developers took longer with AI tools allowed, yet believed afterwards that the tools had made them faster <a href="#ref1">[1]</a>; a later update by the same group reports wide uncertainty in its newer estimates <a href="#ref2">[2]</a>. A clock reading on each step answers the question that an impression cannot.</p>
+<p>One routine engineering check, the first natural frequency of a steel tube standing as a cantilever, is timed step by step with an AI assistant and by the manual route, in the same open-source solver. This article continues the Working with AI models series, which will go on to larger problems and to their effect on project delivery.</p>
+<h3 id="s1-1">1.1 Why it matters</h3>
+<ul>
+<li>Shows where an assistant's timed work goes on one routine check, and which judgement steps still need an engineer.</li>
+<li>Separates measured time from felt time, so that a decision to change tools rests on a reading.</li>
+<li>Sets out the author's working view of the manual route, not measured, apart from the clock readings.</li>
+<li>Reusable prompt with a step timer to time the same check, or a team's own routine task.</li>
+</ul>
+
+<h2 id="s2">2. The task and the two routes</h2>
+<p>The task is to compute the first natural frequency of a steel tube standing as a cantilever in OpenSeesPy, a free open-source structural solver, and check it against the textbook formula.</p>
+<ul>
+<li>The tube
+<ul><li>273.1 mm outside diameter, 12.7 mm wall and 6.0 m long, fixed at the base and free at the tip, in air, with an elastic modulus of 207 GPa and a density of 7,850 kg/m³; all inputs are assumed values for a 10-inch nominal (NPS 10) steel pipe, to be replaced by a real member's drawing and material certificate.</li></ul></li>
+<li>With the assistant
+<ul><li>Three prompts asked for the model, a textbook comparison with a mesh table, and the sensitivity of the answer to each input; the assistant logged the clock at the start and end of each step on 19 Nov 2026.</li></ul></li>
+<li>By the manual route
+<ul><li>The same solver version, beam element and inputs, set up from the solver's documentation; a step timer logged the machine steps on 20 Nov 2026.</li></ul></li>
+<li>The answer
+<ul><li>Both routes give 7.3575 Hz at 32 elements with the consistent-mass option (mass distributed along each segment), matching the textbook value <a href="#ref4">[4]</a> to four decimal places, the pass mark for this check.</li></ul></li>
+<li>Sensitivity
+<ul><li>Tube length governs the answer: 1 % longer lowers the frequency by about 2 %, against about 1 % for the outside diameter, about 0.5 % for the elastic modulus or density, and under 0.1 % for the wall thickness; both routes give the same values.</li></ul></li>
+</ul>
+
+<h2 id="s3">3. Time spent on the cantilever check</h2>
+<p>Both routes found the same first natural frequency, 7.3575 Hz. On the first check, the logs cover the assistant’s work and the manual route’s machine time. <a href="#tab1">Table 1</a> sets the steps side by side; <a href="#appB">Appendix B</a> gives the timing method.</p>
+<figure class="fg" id="tab1"><p class="matrix-scroll hs-small">Scroll across the table for the checks on each step.</p><div class="tw" tabindex="0" role="region" aria-label="Task timing matrix"><table aria-labelledby="matrix-caption">
+<thead><tr><th scope="col">Task step</th><th scope="col">Manual hours</th><th scope="col">AI-assisted hours</th><th scope="col">What was checked</th></tr></thead>
+<tbody>
+<tr><th scope="rowgroup" colspan="4">First time around</th></tr>
+<tr><th scope="row">Install the solver</th><td>0.00672 h measured (24.20 s)</td><td>0.0078 h measured (28 s, including model setup)</td><td>Both routes used the same OpenSeesPy version. The manual timer covered environment creation and installation.</td></tr>
+<tr><th scope="row">Read, calculate by hand and write the model</th><td>4 hours (owner estimate)</td><td>Model setup included in the 28 s above</td><td>The tube dimensions, fixed base and free tip defined the model and the textbook calculation.</td></tr>
+<tr><th scope="row">Run the first model</th><td>0.00013 h measured (0.46 s)</td><td>0.00028 h measured (1 s)</td><td>Meshes ranged from 1 to 32 elements. Both routes gave a frequency below the textbook value with the default mass setting.</td></tr>
+<tr><th scope="row">Find and correct the mass setting, write the check</th><td>4 hours (owner estimate)</td><td>0.0289 h measured (104 s)</td><td>The default model placed mass at the nodes. The correction distributed mass along each element, as the textbook solution assumes.</td></tr>
+<tr><th scope="row">Run the corrected check</th><td>0.00011 h measured (0.39 s)</td><td>0.0028 h measured (10 s, including a figure)</td><td>At 32 elements both routes matched the textbook value of 7.3575 Hz to four decimal places and gave the same input sensitivities.</td></tr>
+<tr><th scope="row">Write prompts and review the output</th><td>Not applicable</td><td>1 hour (owner estimate)</td><td>The three prompts covered the model, the textbook and mesh comparisons, and sensitivity to the inputs.</td></tr>
+<tr><th scope="row">Automate the manual check for future projects</th><td>4 hours (owner estimate)</td><td>Not applicable</td><td>The engineer allows this extra time to make the corrected check ready to run on the next project.</td></tr>
+<tr><th scope="row">Subtotal of measured steps</th><td>0.00696 h measured (25.05 s)</td><td>0.0397 h measured (143 s)</td><td>Manual machine time and assistant working time. Both subtotals exclude the engineer’s time.</td></tr>
+</tbody></table>
+<table class="route-summary" aria-label="First check and future-project rerun by route">
+<thead><tr><th scope="col">Route</th><th scope="col">First time around</th><th scope="col">Second time around (rerun)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Manual</th><td>Machine steps total 25.05 s (measured). Preparation, correction and automation for future projects each take 4 hours (owner estimate). Full task not measured.</td><td>About 4 hours (owner estimate)</td></tr>
+<tr><th scope="row">AI-assisted</th><td>Assistant steps total 143 s (measured). Prompting and review take 1 hour (owner estimate). Full task not measured.</td><td>1 hour (owner estimate), plus AI tokens (compute cost)</td></tr>
+</tbody></table></div>
+<figcaption id="matrix-caption"><p class="fig-title">Table 1. Manual and AI-assisted hours for the same cantilever frequency check</p></figcaption><ol class="fn"><li>Measured entries give approximate hours, with the original seconds in parentheses.</li><li>Four first-check entries carry an owner estimate for the engineer’s work. The rerun estimates cover the whole check on a future project.</li><li>Sources: the assistant step-timer log of 19 Nov 2026, the manual machine-step timer log of 20 Nov 2026 and owner estimates for the engineer’s hours. <a href="#appB">Appendix B</a> gives the timing method.</li></ol></figure>
+
+<h2 id="s4">4. Where the time went</h2>
+<p>One step, the correction, took most of the assistant's time; on the manual route each solver run took under a second.</p>
+<ul>
+<li>The share
+<ul><li>The correction, which also wrote the full check script, took 104 of the 143 s of timed steps, about three quarters (73 %).</li></ul></li>
+<li>What was corrected
+<ul><li>The first model ran without an error or a warning and came out slightly below the textbook: by default the beam element puts each segment's mass at its end nodes (a lumped mass matrix) unless the consistent-mass option is turned on to spread the mass along the segment <a href="#ref3">[3]</a>, while the textbook formula treats the steel mass as spread along the beam.</li>
+<li>The manual route's first run, with the same setting, gives the same low value; the correction is needed on either route whenever the mass setting is left at its default.</li></ul></li>
+</ul>
+<p>The measured steps of both routes are shown in seconds in <a href="#fig1">Figure 1</a>.</p>
+<ul>
+<li>The correction bar dominates the assistant run.</li>
+<li>On the manual route the solver bars are under a second and the install bar is about 24 s.</li>
+</ul>
+<figure class="fg" id="fig1"><div class="plot-scroll" tabindex="0" role="region" aria-label="Measured step times"><svg class="ix" data-kind="rows" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 280" role="group" aria-label="Figure 1. Measured step times on the first check, in seconds, with an AI assistant and by the manual route. Values are also listed in Table 1." font-family="Arial,Helvetica,sans-serif">
+<title>Figure 1. Measured step times on the first check</title>
+<rect x="0" y="0" width="620" height="280" fill="#ffffff"/>
+<line x1="210.0" y1="8" x2="210.0" y2="240" stroke="#eef1f4"/>
+<line x1="275.0" y1="8" x2="275.0" y2="240" stroke="#eef1f4"/>
+<line x1="340.0" y1="8" x2="340.0" y2="240" stroke="#eef1f4"/>
+<line x1="405.0" y1="8" x2="405.0" y2="240" stroke="#eef1f4"/>
+<line x1="470.0" y1="8" x2="470.0" y2="240" stroke="#eef1f4"/>
+<line x1="535.0" y1="8" x2="535.0" y2="240" stroke="#eef1f4"/>
+<line x1="600.0" y1="8" x2="600.0" y2="240" stroke="#eef1f4"/>
+<g class="lg" data-band="With assistant">
+<rect x="6" y="8" width="114" height="24" fill="#ffffff" fill-opacity="0" />
+<text x="12.0" y="24.0" font-size="11" text-anchor="start" font-weight="700" fill="#0b3d5c">With assistant</text>
+<rect x="104" y="15" width="10" height="10" fill="#CC79A7" />
+</g>
+<g class="sr" data-band="With assistant">
+<text x="202.0" y="46.0" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1d2b36">Set up</text>
+<rect x="210" y="36" width="91.0" height="14" fill="#CC79A7" data-v="28">
+<title>With assistant, first time around: Set up, 28 s (measured)</title>
+</rect>
+<text x="306.0" y="47.0" font-size="10" text-anchor="start" font-weight="700" fill="#1d2b36">28 s</text>
+<text x="202.0" y="70.0" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1d2b36">First run</text>
+<rect x="210" y="60" width="3.2" height="14" fill="#CC79A7" data-v="1">
+<title>With assistant, first time around: First run, 1 s (measured)</title>
+</rect>
+<text x="218.2" y="71.0" font-size="10" text-anchor="start" font-weight="700" fill="#1d2b36">1 s</text>
+<text x="202.0" y="94.0" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1d2b36">Correction</text>
+<rect x="210" y="84" width="338.0" height="14" fill="#CC79A7" data-v="104">
+<title>With assistant, first time around: Correction, 104 s (measured)</title>
+</rect>
+<text x="553.0" y="95.0" font-size="10" text-anchor="start" font-weight="700" fill="#1d2b36">104 s</text>
+<text x="202.0" y="118.0" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1d2b36">Check</text>
+<rect x="210" y="108" width="32.5" height="14" fill="#CC79A7" data-v="10">
+<title>With assistant, first time around: Check, 10 s (measured)</title>
+</rect>
+<text x="247.5" y="119.0" font-size="10" text-anchor="start" font-weight="700" fill="#1d2b36">10 s</text>
+</g>
+<g class="lg" data-band="Manual route">
+<rect x="6" y="138" width="114" height="24" fill="#ffffff" fill-opacity="0" />
+<text x="12.0" y="154.0" font-size="11" text-anchor="start" font-weight="700" fill="#0b3d5c">Manual route</text>
+<rect x="104" y="145" width="10" height="10" fill="#5a6b76" />
+</g>
+<g class="sr" data-band="Manual route">
+<text x="202.0" y="176.0" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1d2b36">Install (machine)</text>
+<rect x="210" y="166" width="78.6" height="14" fill="#5a6b76" data-v="24.2">
+<title>Manual route, first time around: Install (machine), 24.20 s (measured)</title>
+</rect>
+<text x="293.6" y="177.0" font-size="10" text-anchor="start" font-weight="700" fill="#1d2b36">24.20 s</text>
+<text x="202.0" y="200.0" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1d2b36">First run (machine)</text>
+<rect x="210" y="190" width="1.5" height="14" fill="#5a6b76" data-v="0.46">
+<title>Manual route, first time around: First run (machine), 0.46 s (measured)</title>
+</rect>
+<text x="216.5" y="201.0" font-size="10" text-anchor="start" font-weight="700" fill="#1d2b36">0.46 s</text>
+<text x="202.0" y="224.0" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1d2b36">Check (machine)</text>
+<rect x="210" y="214" width="1.5" height="14" fill="#5a6b76" data-v="0.39">
+<title>Manual route, first time around: Check (machine), 0.39 s (measured)</title>
+</rect>
+<text x="216.5" y="225.0" font-size="10" text-anchor="start" font-weight="700" fill="#1d2b36">0.39 s</text>
+</g>
+<text x="210.0" y="254.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#5a6b76">0</text>
+<text x="275.0" y="254.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#5a6b76">20</text>
+<text x="340.0" y="254.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#5a6b76">40</text>
+<text x="405.0" y="254.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#5a6b76">60</text>
+<text x="470.0" y="254.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#5a6b76">80</text>
+<text x="535.0" y="254.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#5a6b76">100</text>
+<text x="600.0" y="254.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#5a6b76">120</text>
+<text x="405.0" y="270.0" font-size="10.5" text-anchor="middle" font-weight="700" fill="#1d2b36">Measured step time (s)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. Measured step times on the first check, in seconds</p></figcaption><ol class="fn"><li>The bars show measured steps the first time around, on a linear axis in seconds. The manual install bar adds two logged machine steps, creating the virtual environment and installing the solver.</li><li>Between the first run and the correction, 9 s of the assistant run lie outside any step; first start to last end is 152 s.</li><li>The owner estimates for the engineer’s hours and for each rerun are in <a href="#fig2">Figure 2</a> and <a href="#tab1">Table 1</a>. Source: <a href="#tab1">Table 1</a>.</li><li class="ix-hint">Select a route by name to hide or show its rows; the scale stays fixed. At least one stays shown.</li></ol></figure>
+<p><a href="#fig2">Figure 2</a> puts the measured steps and the owner estimates on one axis in hours, for the first time around and a rerun.</p>
+<ul>
+<li>The dashed boxes identify the engineer’s estimated hours; at this scale the measured steps are thinner than a line.</li>
+<li>On the owner’s estimates, the saving is in the reruns.</li>
+</ul>
+<figure class="fg" id="fig2"><div class="plot-scroll" tabindex="0" role="region" aria-label="Step times stacked by step"><svg class="ix" data-kind="stack" role="group" aria-label="Figure 2. Step times by route, stacked by step, in hours. Measured: 143 s over four assistant steps and 25.05 s over three manual machine steps. Owner estimates: assistant prompting and review take 1 hour, and the assistant rerun takes 1 hour plus AI tokens. Manual reading, hand calculation and model writing, correction, and automation take 4 hours each; the manual rerun takes about 4 hours." aria-describedby="f1b-desc" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 384" font-family="Arial,Helvetica,sans-serif">
+<title id="f1b-title">Figure 2. Step time by route, first time around and rerun, in hours</title>
+<desc id="f1b-desc">Values by bar, as in Table 1. With assistant, first time around: Install the solver, 28 s (measured, including model setup); Run the first model, 1 s (measured); Find and correct the mass setting, write the check, 104 s (measured); Run the corrected check, 10 s (measured, including a figure); Write prompts and review the output, 1 hour (owner estimate). With assistant, rerun: 1 hour (owner estimate), plus AI tokens (compute cost). Manual route, first time around: Install the solver, 24.20 s (measured); Run the first model, 0.46 s (measured); Run the corrected check, 0.39 s (measured); Read, calculate by hand and write the model, 4 hours (owner estimate); Find and correct the mass setting, write the check, 4 hours (owner estimate); Automate the manual check for future projects, 4 hours (owner estimate). Manual route, rerun: About 4 hours (owner estimate).</desc>
+<rect width="864" height="384" fill="#ffffff" />
+<g class="lg" data-band="Set up or install (measured)"><title>Select to hide or show Set up or install (measured)</title><rect x="156.5" y="7" width="164" height="20" fill="#ffffff" /><rect x="159.5" y="12" width="11" height="11" fill="#0b3d5c" stroke="#1d2b36" stroke-width="0.4" /><text x="176.5" y="21" font-size="9.5" text-anchor="start">Set up or install (measured)</text></g>
+<g class="lg" data-band="First run (measured)"><title>Select to hide or show First run (measured)</title><rect x="326.5" y="7" width="124" height="20" fill="#ffffff" /><rect x="329.5" y="12" width="11" height="11" fill="#56B4E9" stroke="#1d2b36" stroke-width="0.4" /><text x="346.5" y="21" font-size="9.5" text-anchor="start">First run (measured)</text></g>
+<g class="lg" data-band="Correction (measured)"><title>Select to hide or show Correction (measured)</title><rect x="456.5" y="7" width="129" height="20" fill="#ffffff" /><rect x="459.5" y="12" width="11" height="11" fill="#D55E00" stroke="#1d2b36" stroke-width="0.4" /><text x="476.5" y="21" font-size="9.5" text-anchor="start">Correction (measured)</text></g>
+<g class="lg" data-band="Check (measured)"><title>Select to hide or show Check (measured)</title><rect x="591.5" y="7" width="104" height="20" fill="#ffffff" /><rect x="594.5" y="12" width="11" height="11" fill="#2BB2A6" stroke="#1d2b36" stroke-width="0.4" /><text x="611.5" y="21" font-size="9.5" text-anchor="start">Check (measured)</text></g>
+<g class="lg" data-band="Prompting and review (owner estimate)"><title>Select to hide or show Prompting and review (owner estimate)</title><rect x="156.5" y="27" width="209" height="20" fill="#ffffff" /><rect x="159.5" y="32" width="11" height="11" fill="#d9e1e8" stroke="#5a6b76" stroke-width="0.8" stroke-dasharray="3 2" /><text x="176.5" y="41" font-size="9.5" text-anchor="start">Prompting and review (owner estimate)</text></g>
+<g class="lg" data-band="Reading, hand calculation and model writing (owner estimate)"><title>Select to hide or show Reading, hand calculation and model writing (owner estimate)</title><rect x="371.5" y="27" width="324" height="20" fill="#ffffff" /><rect x="374.5" y="32" width="11" height="11" fill="#dbe8d2" stroke="#5a6b76" stroke-width="0.8" stroke-dasharray="3 2" /><text x="391.5" y="41" font-size="9.5" text-anchor="start">Reading, hand calculation and model writing (owner estimate)</text></g>
+<g class="lg" data-band="Correction by hand (owner estimate)"><title>Select to hide or show Correction by hand (owner estimate)</title><rect x="114" y="47" width="199" height="20" fill="#ffffff" /><rect x="117" y="52" width="11" height="11" fill="#f6d5c0" stroke="#5a6b76" stroke-width="0.8" stroke-dasharray="3 2" /><text x="134" y="61" font-size="9.5" text-anchor="start">Correction by hand (owner estimate)</text></g>
+<g class="lg" data-band="Automate for future projects (owner estimate)"><title>Select to hide or show Automate for future projects (owner estimate)</title><rect x="319" y="47" width="249" height="20" fill="#ffffff" /><rect x="322" y="52" width="11" height="11" fill="#e8e1cc" stroke="#5a6b76" stroke-width="0.8" stroke-dasharray="3 2" /><text x="339" y="61" font-size="9.5" text-anchor="start">Automate for future projects (owner estimate)</text></g>
+<g class="lg" data-band="Whole rerun (owner estimate)"><title>Select to hide or show Whole rerun (owner estimate)</title><rect x="574" y="47" width="164" height="20" fill="#ffffff" /><rect x="577" y="52" width="11" height="11" fill="#e4d9ef" stroke="#5a6b76" stroke-width="0.8" stroke-dasharray="3 2" /><text x="594" y="61" font-size="9.5" text-anchor="start">Whole rerun (owner estimate)</text></g>
+<g class="pn" data-top="82" data-bottom="340" data-unit="" data-fix="0" data-int="0">
+<g class="ax">
+<line x1="78" y1="340" x2="838" y2="340" stroke="#dddddd" stroke-width="0.6" />
+<text x="71" y="343.5" font-size="11" text-anchor="end">0</text>
+<line x1="78" y1="288.4" x2="838" y2="288.4" stroke="#dddddd" stroke-width="0.6" />
+<text x="71" y="291.9" font-size="11" text-anchor="end">2.5</text>
+<line x1="78" y1="236.8" x2="838" y2="236.8" stroke="#dddddd" stroke-width="0.6" />
+<text x="71" y="240.3" font-size="11" text-anchor="end">5.0</text>
+<line x1="78" y1="185.2" x2="838" y2="185.2" stroke="#dddddd" stroke-width="0.6" />
+<text x="71" y="188.7" font-size="11" text-anchor="end">7.5</text>
+<line x1="78" y1="133.6" x2="838" y2="133.6" stroke="#dddddd" stroke-width="0.6" />
+<text x="71" y="137.1" font-size="11" text-anchor="end">10.0</text>
+<line x1="78" y1="82" x2="838" y2="82" stroke="#dddddd" stroke-width="0.6" />
+<text x="71" y="85.5" font-size="11" text-anchor="end">12.5</text>
+</g>
+<g class="sr" data-band="Set up or install (measured)">
+<rect class="b" data-i="0" data-v="0.0077777778" x="125.5" y="339.84" width="95" height="0.16" fill="#0b3d5c" stroke="#ffffff" stroke-width="0.4"><title>With assistant, first time around: Install the solver, 28 s (measured, including model setup)</title></rect>
+<rect class="b" data-i="2" data-v="0.0067222222" x="505.5" y="339.86" width="95" height="0.14" fill="#0b3d5c" stroke="#ffffff" stroke-width="0.4"><title>Manual route, first time around: Install the solver, 24.20 s (measured)</title></rect>
+</g>
+<g class="sr" data-band="First run (measured)">
+<rect class="b" data-i="0" data-v="0.0002777778" x="125.5" y="339.83" width="95" height="0.01" fill="#56B4E9" stroke="#ffffff" stroke-width="0.4"><title>With assistant, first time around: Run the first model, 1 s (measured)</title></rect>
+<rect class="b" data-i="2" data-v="0.0001277778" x="505.5" y="339.86" width="95" height="0" fill="#56B4E9" stroke="#ffffff" stroke-width="0.4"><title>Manual route, first time around: Run the first model, 0.46 s (measured)</title></rect>
+</g>
+<g class="sr" data-band="Correction (measured)">
+<rect class="b" data-i="0" data-v="0.0288888889" x="125.5" y="339.24" width="95" height="0.6" fill="#D55E00" stroke="#ffffff" stroke-width="0.4"><title>With assistant, first time around: Find and correct the mass setting, write the check, 104 s (measured)</title></rect>
+</g>
+<g class="sr" data-band="Check (measured)">
+<rect class="b" data-i="0" data-v="0.0027777778" x="125.5" y="339.18" width="95" height="0.06" fill="#2BB2A6" stroke="#ffffff" stroke-width="0.4"><title>With assistant, first time around: Run the corrected check, 10 s (measured, including a figure)</title></rect>
+<rect class="b" data-i="2" data-v="0.0001083333" x="505.5" y="339.86" width="95" height="0" fill="#2BB2A6" stroke="#ffffff" stroke-width="0.4"><title>Manual route, first time around: Run the corrected check, 0.39 s (measured)</title></rect>
+</g>
+<g class="sr" data-band="Prompting and review (owner estimate)">
+<rect class="b" data-i="0" data-v="1" x="125.5" y="318.54" width="95" height="20.64" fill="#d9e1e8" stroke="#5a6b76" stroke-width="0.8" stroke-dasharray="4 3"><title>With assistant, first time around: Write prompts and review the output, 1 hour (owner estimate)</title></rect>
+</g>
+<g class="sr" data-band="Reading, hand calculation and model writing (owner estimate)">
+<rect class="b" data-i="2" data-v="4" x="505.5" y="257.3" width="95" height="82.56" fill="#dbe8d2" stroke="#5a6b76" stroke-width="0.8" stroke-dasharray="4 3"><title>Manual route, first time around: Read, calculate by hand and write the model, 4 hours (owner estimate)</title></rect>
+</g>
+<g class="sr" data-band="Correction by hand (owner estimate)">
+<rect class="b" data-i="2" data-v="4" x="505.5" y="174.74" width="95" height="82.56" fill="#f6d5c0" stroke="#5a6b76" stroke-width="0.8" stroke-dasharray="4 3"><title>Manual route, first time around: Find and correct the mass setting, write the check, 4 hours (owner estimate)</title></rect>
+</g>
+<g class="sr" data-band="Automate for future projects (owner estimate)">
+<rect class="b" data-i="2" data-v="4" x="505.5" y="92.18" width="95" height="82.56" fill="#e8e1cc" stroke="#5a6b76" stroke-width="0.8" stroke-dasharray="4 3"><title>Manual route, first time around: Automate the manual check for future projects, 4 hours (owner estimate)</title></rect>
+</g>
+<g class="sr" data-band="Whole rerun (owner estimate)">
+<rect class="b" data-i="1" data-v="1" x="315.5" y="319.36" width="95" height="20.64" fill="#e4d9ef" stroke="#5a6b76" stroke-width="0.8" stroke-dasharray="4 3"><title>With assistant, rerun: 1 hour (owner estimate), plus AI tokens (compute cost)</title></rect>
+<rect class="b" data-i="3" data-v="4" x="695.5" y="257.44" width="95" height="82.56" fill="#e4d9ef" stroke="#5a6b76" stroke-width="0.8" stroke-dasharray="4 3"><title>Manual route, rerun: About 4 hours (owner estimate)</title></rect>
+</g>
+</g>
+<line x1="78" y1="82" x2="78" y2="340" stroke="black" stroke-width="0.8" />
+<line x1="78" y1="340" x2="838" y2="340" stroke="black" stroke-width="0.8" />
+<text x="18" y="211" font-size="11" font-weight="700" text-anchor="middle" transform="rotate(-90 18 211)">Step time (hours; 1 hour = 3,600 s)</text>
+<text x="173" y="356" font-size="11" text-anchor="middle" font-weight="700">With assistant</text>
+<text x="173" y="370" font-size="11" text-anchor="middle">First time around</text>
+<text x="363" y="356" font-size="11" text-anchor="middle" font-weight="700">With assistant</text>
+<text x="363" y="370" font-size="11" text-anchor="middle">Rerun</text>
+<text x="553" y="356" font-size="11" text-anchor="middle" font-weight="700">Manual route</text>
+<text x="553" y="370" font-size="11" text-anchor="middle">First time around</text>
+<text x="743" y="356" font-size="11" text-anchor="middle" font-weight="700">Manual route</text>
+<text x="743" y="370" font-size="11" text-anchor="middle">Rerun</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Step time by route, first time around and rerun, in hours</p></figcaption><ol class="fn"><li>Solid: measured step times from the clock logs. Pale with a dashed outline: owner estimates. Both use a single axis in hours.</li><li>With every series shown, the measured steps (143 s with the assistant, 25.05 s of manual machine steps) are thinner than a line.</li><li>Automation for future projects is extra preparation beyond the single check; hide it to compare the check alone.</li><li>The rerun columns hold owner estimates only; with the estimates hidden they are empty, not zero.</li><li>The assistant rerun estimate is 1 hour plus AI tokens (compute cost); the tokens are not a time and are not drawn.</li><li>Neither route has a full-task clock reading. Source: <a href="#tab1">Table 1</a>.</li><li class="ix-hint">Select a series in the legend to hide or show it; the scale adjusts. Hide the owner estimates to see the measured steps; there 0.01 h is 36 s. At least one stays shown.</li></ol></figure>
+<div class="hyp"><p><strong>Hypothesis, not a finding.</strong> For a routine check with a textbook answer, the engineer's time moves from writing the model to checking it, and the correction step is where the two routes differ most. Timing an engineer on both routes, person steps included, would test it.</p></div>
+
+<h2 id="s5">5. Working view of the manual route (not measured)</h2>
+<p>The clock logs cover minutes of assistant and machine time; the author's experience of the learning behind the manual route is set out in the box below, kept apart from the measurements.</p>
+<div class="hyp" id="working-view"><p><strong>Working view (not measured).</strong> The author's experience of the manual route, in outline. It varies from one engineer to the next.</p>
+<ul>
+<li>In the author's experience an engineer first learns a commercial package, such as Ansys or Nastran; it took years (owner estimate) before the author looked beyond those programs.</li>
+<li>Learning an open-source solver is another world: around 2018 (owner estimate) the open-source Nastran was very hard to build, compile and even run.</li>
+<li>Setting up by hand means choosing the machine, finding space, installing, and working through the hiccups; about a week in the author’s experience (owner estimate).</li>
+<li>Seeking the help of an open-source package takes experience and a willingness to work at the frontier of one's discomfort; it builds a learning muscle, an anxiety muscle and a curiosity muscle, and it is a step towards automating engineering.</li>
+<li>Against that path the saving on the steps an assistant now does is significant, standing on the shoulders of giants: the solver's developers, the textbook and the documentation.</li>
+<li>The gain is not one number: it runs on, like dominoes, from the engineer to the team, the project and the company.</li>
+</ul></div>
+
+<h2 id="s6">6. Conclusions and way forward</h2>
+<p>The clock logs show where the assistant's time went on one routine check, and where person steps remain unmeasured.</p>
+<ul>
+<li>Savings
+<ul><li>The clock recorded under three minutes of the assistant's own working steps, from install to textbook comparison.</li>
+<li>That clock excludes the person time for prompting and review.</li>
+<li>Neither log measures the difference in full-task time between the routes.</li></ul></li>
+<li>Where the time goes
+<ul><li>About three quarters of the assistant's timed work went into correcting the mass setting and writing the check script; each manual solver run took under a second.</li></ul></li>
+<li>Checking still needs knowledge
+<ul><li>The first model ran without an error or warning yet gave a low frequency; the textbook comparison caught the discrepancy on either route.</li></ul></li>
+<li>Not measured
+<ul><li>Only owner estimates are available for manual preparation, correction and automation, and for assisted prompting and review. Neither route has a full-task clock reading. The rerun hours in <a href="#tab1">Table 1</a> are owner estimates.</li></ul></li>
+<li>Recommendation
+<ul><li>Before a team changes how it works, timing one of its routine checks step by step, with a person at the keyboard on both routes, is recommended.</li></ul></li>
+<li>Way forward
+<ul><li>The series will apply the same step-by-step timing to a larger problem, the tapered section of the article Checking a cantilever model built with AI, and look at how the workflow affects project delivery.</li></ul></li>
+</ul>
+
+<p class="pointer"><a href="#appD">To try it out or adapt the analysis, see reusable prompt.</a></p>
+<p class="series-line">Is engineering cooked? Find out on the Deckhand journey.</p>
+<p class="closing">If you have run your own analysis, see a way to improve this one, or have an idea for a future issue, write to support@aceengineer.com. The editors read every reply, credit ideas used and share the results.</p>
+<p class="signoff hs-small">Prepared: Analyst Deckhand · Checked: Editor Deckhand · Approved: Vamsee Achanta, 5 Dec 2026</p>
+<p class="hs-small">r6.3, 5 Dec 2026</p>
+
+<h2 id="refs">References</h2>
+<ol class="refs hs-small">
+<li id="ref1">METR, Measuring the impact of early-2025 AI on experienced open-source developer productivity, 10 Jul 2025. <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/</a></li>
+<li id="ref2">METR, update to its developer productivity experiment design, blog post of 24 Feb 2026 (newer estimates with wide confidence intervals; not used as a result here). <a href="https://metr.org/blog/2026-02-24-uplift-update/">https://metr.org/blog/2026-02-24-uplift-update/</a></li>
+<li id="ref3">OpenSeesPy documentation, Elastic Beam Column Element, mass options ("-cMass ... default = lumped mass matrix"). <a href="https://openseespydoc.readthedocs.io/en/latest/src/elasticBeamColumn.html">https://openseespydoc.readthedocs.io/en/latest/src/elasticBeamColumn.html</a></li>
+<li id="ref4">R. D. Blevins, Formulas for Natural Frequency and Mode Shape, Van Nostrand Reinhold, New York, 1979 edition. Single-span uniform beams, clamped-free case, first bending mode: the first positive root of cos(βL) cosh(βL) + 1 = 0.</li>
+</ol>
+
+<section class="appx">
+<h2 id="appA">Appendix A. Revision history</h2>
+<ul class="hs-small">
+<li>This version revises version r3 of 23 Nov 2026.</li>
+<li>2 Dec 2026: added <a href="#tab1">Table 1</a>, the matrix of manual and AI-assisted hours per step, with owner estimates for the engineer’s time and for a rerun on a future project.</li>
+<li>2 Dec 2026: added the stacked chart of step times by route, in hours (<a href="#fig2">Figure 2</a>).</li>
+<li>3 Dec 2026: measured steps in seconds (<a href="#fig1">Figure 1</a>) and hours with the owner estimates (<a href="#fig2">Figure 2</a>) shown as separate figures; sections numbered; figure notes set as footnotes; timing method and the timing still needed moved to <a href="#appB">Appendix B</a> and <a href="#appC">Appendix C</a>.</li>
+<li>5 Dec 2026, r6.3: review findings applied (textbook reference, sources, section numbering, links, figure labels and route colours). Results are unchanged.</li>
+</ul>
+
+<h2 id="appB">Appendix B. Method and data</h2>
+<ul class="hs-small">
+<li>Assistant route: whole seconds logged on 19 Nov 2026. The four steps in <a href="#tab1">Table 1</a> covered setup, the first run, correction and the final check. The 9 s gap between the first run and correction brings the span from first start to last end to 152 s. Prompting and review fall outside the assistant’s step timer.</li>
+<li>Manual route: on 20 Nov 2026 the manual timer recorded machine steps to the millisecond. The install was timed once, at about 24 s. Each solver step ran three times. First runs ranged from 0.31 to 0.46 s and final checks from 0.37 to 0.39 s. The matrix uses the first reading for each step, rounded to two decimal places in seconds.</li>
+<li>The <a href="#s2">cantilever model</a> used assumed E of 207 GPa and density of 7,850 kg/m³. Solver setup used OpenSeesPy 3.8.0.0, NumPy 2.5.5, Python 3.12.13 and 2D elastic beam elements for eigenvalue analysis. <a href="https://github.com/OpenSees/OpenSees/blob/master/SRC/element/elasticBeamColumn/ElasticBeam2d.cpp">Beam element and mass settings on GitHub</a>.</li>
+<li>Textbook check <a href="#ref4">[4]</a>: f<sub>1</sub> = (β<sub>1</sub>L)² / (2π) √(EI / (mL⁴)), where f<sub>1</sub> is the first natural frequency (Hz), β<sub>1</sub>L = 1.875104 is the first cantilever root, E is the elastic modulus, I is the second moment of area of the tube section, m is the mass per unit length (density times section area) and L is the length; this gives 7.3575 Hz.</li>
+<li>The original logs used UTC start and end readings. The article-specific run files await a public link.</li>
+</ul>
+
+<h2 id="appC">Appendix C. What still needs timing</h2>
+<ul class="hs-small">
+<li>Four first-time entries for the engineer’s work carry owner estimates.</li>
+<li>To check those estimates:
+<ul><li>time manual preparation from opening the documentation to saving the first runnable model;</li><li>time manual correction from inspecting the low result to saving the corrected check script;</li><li>time the work to automate that script for future projects separately;</li><li>on the assisted route, start and stop the timer for each prompt-writing and output-review interval and sum those intervals.</li></ul></li>
+<li>For both the first check and a future-project rerun, run a separate clock on each route from the engineer’s first action to acceptance of the frequency, mesh and sensitivity checks. Keep it running through waits so overlapping engineer and solver time is counted once.</li>
+<li>The difference between those readings will give the saving or extra time for this task.</li>
+</ul>
+
+<h2 id="appD">Appendix D. Reusable prompt</h2>
+<ul class="hs-small">
+<li>For a repeat, request a step timer, run the same cantilever check on both routes and save each interval beside the result it checks. The same prompt can be adapted to a team’s routine check. All inputs are stated in <a href="#s2">Section 2</a> and <a href="#appB">Appendix B</a>. The full prompt awaits a public link.</li>
+<li>For elapsed intervals, Python provides a monotonic performance counter. <a href="https://github.com/python/cpython/blob/v3.12.13/Doc/library/time.rst">Python timer reference on GitHub</a>.</li>
+</ul>
+
+<h2 id="appE">Appendix E. The Deckhand Chronicles road map, by category</h2>
+<ul class="hs-small nl-genre">
+<li>Technical. A calculation checked against the governing code, with data, code and prompt.</li>
+<li>Technical and project management. A project traced through the public record.</li>
+<li>Public data. A regulator data set counted and charted from its raw files.</li>
+<li>AI model harnesses. Setup and testing of AI tools for engineering.</li>
+<li>AI and the future of engineering and people. How engineering is delivered, priced and signed.</li>
+</ul>
+</section>
+
+</article>
+</main>
+<script>
+for (const legend of document.querySelectorAll('.plot-legend')) {
+  const figure = legend.closest('figure');
+  for (const key of legend.querySelectorAll('[data-key]')) {
+    const marks = figure.querySelectorAll('[data-series="' + key.dataset.key + '"]');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.style.setProperty('--swatch', key.style.getPropertyValue('--swatch'));
+    button.textContent = key.textContent;
+    button.setAttribute('aria-pressed', 'true');
+    button.addEventListener('click', () => {
+      const wasVisible = button.getAttribute('aria-pressed') === 'true';
+      for (const mark of marks) mark.toggleAttribute('hidden', wasVisible);
+      button.setAttribute('aria-pressed', String(!wasVisible));
+    });
+    key.replaceWith(button);
+  }
+}
+</script>
+<script>/* ix_toggle v2.2: legend toggles for r8 charts (svg.ix). Inline, no external script, no network.
+   v2.2 (3 Dec 2026): the hint may sit below the figure as an HTML footnote (owner rule: one-line title, everything
+   else in footnotes). An element with class ix-hint inside the chart's own <figure> (one r8 chart per figure) is
+   used when the SVG holds no text.ix-hint; it is shown only once the chart is armed (class ix-on).
+   v2 (3 Dec 2026) closed the seven shared review findings on v1 (82eee1fd30638a89); v2.1 closes the Gemini review of v2
+   (review/triage.md):
+   (1) scripts off: the static SVG is a plain chart. The script adds role, tabindex, aria-pressed, the hit area and the
+       hint (svg.ix-live); without script no element claims to be a control.
+   (2) keyboard focus: a visible :focus-visible ring on the key's hit area; the native outline is removed only on
+       charts whose hit areas exist (svg.ix-hits).
+   (3) accessible name: data-name, then data-band, when it contains the visible label; otherwise the visible label.
+       aria-pressed carries the state.
+   (4) hit area: the key's content (not the generator's background rect, which is made inert) padded 4 units, at least
+       18 units tall where neighbours allow, split from each neighbour in the middle of the smaller overlap, never
+       negative. Charts without layout yet (closed disclosure, display none) compute it when they first have a size.
+   (5) decoration: axis lines and .ix-deco are aria-hidden; tick labels stay readable. aria-describedby keeps existing
+       ids and the chart's <desc> and adds the hint.
+   (6) keys: Enter and Space both toggle; Space never scrolls the page; the last shown key is locked (aria-disabled),
+       says so in its tooltip and in a polite live region.
+   (7) a "Show all" button after each chart, named after the chart, appears once any series is hidden.
+   Also: tick labels use the fewest decimals that represent the step (relative tolerance 1e-9, cap 10), trimmed per
+   label where the generator printed them trimmed, so a redraw reads like the static chart; stack totals
+   keep the decimals the generator printed; the axis geometry is read from the chart's own static axis; print shows
+   every series and restores after, once per print, touching only charts with a hidden series; a second copy of the
+   script does nothing.
+   Markup contract (unchanged from r8): g.lg[data-band] keys (optional data-name); g.sr[data-band] series; g.pn panels
+   with data-top, data-bottom, data-unit, data-fix, data-int, data-cap; stacks use rect.b[data-i][data-v] and
+   text.tot[data-i]; share charts use circle.d[data-v] and polyline.m[data-v]; an optional text.ix-hint. */
+(function () {
+  "use strict";
+  if (window.IxToggle && window.IxToggle.version) return;  /* loaded twice: the first copy owns the page */
+  var NS = "http://www.w3.org/2000/svg", MIN_HIT = 18, PAD = 4, LOCKED = "At least one series stays shown", uid = 0;
+
+  function nice(vmax, cap, integer) {  /* mirrors the generator's nice(); changes go to both (triage finding 3) */
+    if (!(vmax > 0)) return [1, 0.2];
+    var k = Math.floor(Math.log10(vmax)), cs = [1, 2, 2.5, 5];
+    for (var p = k - 1; p <= k + 1; p++) {
+      for (var i = 0; i < cs.length; i++) {
+        var step = cs[i] * Math.pow(10, p), m = Math.ceil(vmax / step - 1e-9);
+        if (m <= 5) {
+          var top = m * step;
+          if (cap && top > cap) top = cap;
+          if (integer && step < 1) return [Math.max(1, Math.ceil(vmax)), 1];
+          return [top, step];
+        }
+      }
+    }
+    return [vmax, vmax / 5];
+  }
+
+  function decimals(step) {  /* fewest decimals that represent the step exactly, relative tolerance */
+    var d = 0, s = step;
+    while (d < 10 && (Math.round(s) === 0 || Math.abs(s - Math.round(s)) > 1e-9 * Math.abs(s))) { d++; s = step * Math.pow(10, d); }
+    return d;
+  }
+
+  function fmtD(v, d) {
+    return v.toLocaleString("en-US", { minimumFractionDigits: Math.abs(v) < 1e-12 ? 0 : d, maximumFractionDigits: d });
+  }
+
+  function fmt(v, step) {
+    return fmtD(v, step ? decimals(step) : (Math.abs(v - Math.round(v)) < 1e-9 * Math.max(1, Math.abs(v)) ? 0 : 1));
+  }
+
+  function c2(v) {  /* two decimals, trailing zeros dropped, ties to even as in the Python generator */
+    var t = v * 1000, s;
+    if (Number.isInteger(t) && Math.abs(t) % 10 === 5) {
+      var h = Math.floor(t / 10);
+      if (h % 2 !== 0) h += 1;
+      s = (h / 100).toFixed(2);
+    } else {
+      s = v.toFixed(2);
+    }
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s === "-0" ? "0" : s;
+  }
+
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function arr(list) { return Array.prototype.slice.call(list); }
+  function visible(g) { return g.style.display !== "none"; }
+  function tag(e) { return e.tagName.toLowerCase(); }
+
+  function trimmed(ax, unit) {  /* the generator printed each tick with its own fewest decimals (5, 7.5), not uniform (5.0, 7.5) */
+    var ds = ax ? arr(ax.querySelectorAll("text")).map(function (t) { return t.textContent.replace(unit, "").trim(); })
+      .filter(function (s) { return s && +s.replace(/,/g, "") !== 0; })
+      .map(function (s) { var m = /\.(\d+)/.exec(s); return m ? m[1].length : 0; }) : [];
+    return ds.length > 1 && Math.min.apply(null, ds) !== Math.max.apply(null, ds);
+  }
+
+  function axisGeometry(pn) {  /* read once from the static axis the generator drew */
+    if (pn._geo) return pn._geo;
+    var ax = pn.querySelector("g.ax"), ln = ax && ax.querySelector("line"), tx = ax && ax.querySelector("text");
+    pn._geo = {
+      x0: ln ? +ln.getAttribute("x1") : 78, x1: ln ? +ln.getAttribute("x2") : 838,
+      tx: tx ? +tx.getAttribute("x") : 71, fs: tx ? (tx.getAttribute("font-size") || 11) : 11,
+      fill: tx && tx.getAttribute("fill"), family: tx && tx.getAttribute("font-family"), trim: trimmed(ax, pn.dataset.unit || ""),
+      stroke: ln ? (ln.getAttribute("stroke") || "#dddddd") : "#dddddd", sw: ln ? (ln.getAttribute("stroke-width") || 0.6) : 0.6
+    };
+    return pn._geo;
+  }
+
+  function drawAxis(pn, ymax, step) {
+    var ax = pn.querySelector("g.ax");
+    if (!ax) return;
+    var g = axisGeometry(pn), top = +pn.dataset.top, bottom = +pn.dataset.bottom, unit = pn.dataset.unit || "";
+    while (ax.firstChild) ax.removeChild(ax.firstChild);
+    for (var i = 0, t = 0; t <= ymax * (1 + 1e-9); i++, t = i * step) {
+      var y = bottom - (bottom - top) * t / ymax, ta = { x: g.tx, y: c2(y + 3.5), "font-size": g.fs, "text-anchor": "end" };
+      if (g.fill) ta.fill = g.fill;
+      if (g.family) ta["font-family"] = g.family;
+      ax.appendChild(el("line", { x1: g.x0, y1: c2(y), x2: g.x1, y2: c2(y), stroke: g.stroke, "stroke-width": g.sw, "aria-hidden": "true" }));
+      var lab = g.trim ? t.toLocaleString("en-US", { maximumFractionDigits: decimals(step) }) : fmt(t, step);
+      ax.appendChild(el("text", ta, lab + unit));
+    }
+  }
+
+  function updateStack(pn) {
+    var groups = arr(pn.querySelectorAll("g.sr")).filter(visible), sums = {}, peak = 0;
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("rect.b"), function (r) { sums[r.dataset.i] = (sums[r.dataset.i] || 0) + (+r.dataset.v); });
+    });
+    for (var i in sums) peak = Math.max(peak, sums[i]);
+    var ax = nice(peak, null, pn.dataset.int === "1"), ymax = ax[0], top = +pn.dataset.top, bottom = +pn.dataset.bottom;
+    var yOf = function (v) { return bottom - (bottom - top) * v / ymax; };
+    drawAxis(pn, ymax, ax[1]);
+    var acc = {};
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("rect.b"), function (r) {
+        var a = acc[r.dataset.i] || 0, v = +r.dataset.v;
+        r.setAttribute("y", c2(yOf(a + v)));
+        r.setAttribute("height", c2(yOf(a) - yOf(a + v)));
+        acc[r.dataset.i] = a + v;
+      });
+    });
+    each(pn.querySelectorAll("text.tot"), function (t) {
+      var s = acc[t.dataset.i] || 0;
+      if (t._d === undefined) {  /* the decimals the generator printed for this total */
+        var m = /\.(\d+)/.exec(t.textContent);
+        t._d = t.textContent.trim() ? (m ? m[1].length : 0) : null;
+      }
+      t.textContent = t._d === null ? fmt(s, ax[1]) : fmtD(s, t._d);
+      t.setAttribute("y", c2(yOf(s) - 4));
+      t.style.display = s > 0 ? "" : "none";
+    });
+  }
+
+  function updateShare(pn) {
+    var groups = arr(pn.querySelectorAll("g.sr")).filter(visible), peak = 0;
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("circle.d"), function (c) { peak = Math.max(peak, +c.dataset.v); });
+      each(g.querySelectorAll("polyline.m"), function (p) { p.dataset.v.split(" ").forEach(function (v) { peak = Math.max(peak, +v); }); });
+    });
+    var ax = nice(peak, +pn.dataset.cap || null), ymax = ax[0], top = +pn.dataset.top, bottom = +pn.dataset.bottom;
+    var yOf = function (v) { return bottom - (bottom - top) * v / ymax; };
+    drawAxis(pn, ymax, ax[1]);
+    each(pn.querySelectorAll("g.sr"), function (g) {
+      each(g.querySelectorAll("circle.d"), function (c) { c.setAttribute("cy", c2(yOf(+c.dataset.v))); });
+      each(g.querySelectorAll("polyline.m"), function (p) {
+        var vs = p.dataset.v.split(" "), xs = p.getAttribute("points").split(" ").map(function (q) { return q.split(",")[0]; });
+        p.setAttribute("points", xs.map(function (x, i) { return x + "," + c2(yOf(+vs[i])); }).join(" "));
+      });
+    });
+  }
+
+  function redraw(svg) {
+    var kind = svg.dataset.kind;
+    each(svg.querySelectorAll("g.pn"), function (pn) {
+      if (pn.dataset.fix === "1") return;
+      if (kind === "stack") updateStack(pn); else if (kind === "share") updateShare(pn);
+    });
+  }
+
+  function keys(svg) { return arr(svg.querySelectorAll("g.lg")); }
+  function isOn(lg) { return lg.getAttribute("aria-pressed") === "true"; }
+
+  function say(svg, text) {  /* polite live region */
+    if (svg._status) svg._status.textContent = text;
+  }
+
+  function paint(svg) {  /* key look, last-key lock and the reset button follow the state */
+    var ks = keys(svg), on = ks.filter(isOn);
+    ks.forEach(function (lg) {
+      var shown = isOn(lg), locked = shown && on.length === 1;
+      lg.style.opacity = shown ? "" : "0.35";
+      var label = lg.querySelector("text:not(.ix-hint)");
+      if (label) label.setAttribute("text-decoration", shown ? "none" : "line-through");
+      if (locked) lg.setAttribute("aria-disabled", "true"); else lg.removeAttribute("aria-disabled");
+      var tip = lg.querySelector("title.ix-tip");
+      if (tip) tip.textContent = locked ? LOCKED : "Select to hide or show " + lg.getAttribute("aria-label");
+    });
+    if (svg._reset) svg._reset.hidden = on.length === ks.length;
+  }
+
+  function set(svg, lg, on) {
+    lg.setAttribute("aria-pressed", on ? "true" : "false");
+    each(svg.querySelectorAll("g.sr"), function (g) { if (g.dataset.band === lg.dataset.band) g.style.display = on ? "" : "none"; });
+  }
+
+  function toggle(svg, lg) {
+    var on = !isOn(lg);
+    if (!on && keys(svg).filter(isOn).length <= 1) { say(svg, LOCKED); return; }  /* the last shown series stays */
+    set(svg, lg, on);
+    redraw(svg);
+    paint(svg);
+    say(svg, "");
+  }
+
+  function showAll(svg) {
+    if (keys(svg).every(isOn)) return;
+    keys(svg).forEach(function (lg) { set(svg, lg, true); });
+    redraw(svg);
+    paint(svg);
+  }
+
+  function boxIn(m, b) {  /* the axis-aligned box of b after the affine map m (any sign of scale) */
+    var xs = [m.a * b.x + m.c * b.y + m.e, m.a * (b.x + b.width) + m.c * (b.y + b.height) + m.e];
+    var ys = [m.b * b.x + m.d * b.y + m.f, m.b * (b.x + b.width) + m.d * (b.y + b.height) + m.f];
+    return { x: Math.min(xs[0], xs[1]), y: Math.min(ys[0], ys[1]), width: Math.abs(xs[1] - xs[0]), height: Math.abs(ys[1] - ys[0]) };
+  }
+
+  function split(orig) {  /* pure: trims padded boxes {x,y,w,h} so that no two overlap; boundaries from the originals */
+    var out = orig.map(function (b) { return { x: b.x, y: b.y, w: b.w, h: b.h }; });
+    orig.forEach(function (o, i) {
+      orig.forEach(function (b, j) {
+        if (i === j) return;
+        var ox = Math.min(o.x + o.w, b.x + b.w) - Math.max(o.x, b.x), oy = Math.min(o.y + o.h, b.y + b.h) - Math.max(o.y, b.y);
+        if (ox <= 0 || oy <= 0) return;
+        var a = out[i], end, oc, bc;
+        if (ox <= oy) {  /* side by side: split in the middle of the horizontal overlap; which side by centre, ties by key order */
+          var mx = Math.max(o.x, b.x) + ox / 2;
+          oc = o.x + o.w / 2; bc = b.x + b.w / 2;
+          if (oc < bc || (oc === bc && i < j)) a.w = Math.min(a.x + a.w, mx) - a.x;
+          else { end = a.x + a.w; a.x = Math.max(a.x, mx); a.w = end - a.x; }
+        } else {  /* stacked: split in the middle of the vertical overlap */
+          var my = Math.max(o.y, b.y) + oy / 2;
+          oc = o.y + o.h / 2; bc = b.y + b.h / 2;
+          if (oc < bc || (oc === bc && i < j)) a.h = Math.min(a.y + a.h, my) - a.y;
+          else { end = a.y + a.h; a.y = Math.max(a.y, my); a.h = end - a.y; }
+        }
+      });
+    });
+    out.forEach(function (a) { a.w = Math.max(0, a.w); a.h = Math.max(0, a.h); });
+    return out;
+  }
+
+  function parts(lg) {
+    return arr(lg.children).filter(function (c) { var n = tag(c); return n !== "title" && n !== "desc" && !c.classList.contains("ix-hit2"); });
+  }
+
+  function hitAreas(svg) {  /* true once every key has its hit area */
+    if (svg.classList.contains("ix-hits")) return true;
+    try {
+      var rootM = svg.getScreenCTM();
+      if (!rootM) return false;
+      var inv = rootM.inverse(), ks = keys(svg), plan = [];
+      var toRoot = function (e) { return boxIn(inv.multiply(e.getScreenCTM()), e.getBBox()); };
+      for (var i = 0; i < ks.length; i++) {
+        var lg = ks[i], ps = parts(lg), bg = null, boxes = ps.map(toRoot);
+        if (ps.length > 1 && tag(ps[0]) === "rect") {  /* the generator's background: its box holds every other part */
+          var f = boxes[0];
+          if (boxes.slice(1).every(function (b) { return b.x >= f.x - 0.5 && b.y >= f.y - 0.5 && b.x + b.width <= f.x + f.width + 0.5 && b.y + b.height <= f.y + f.height + 0.5; })) {
+            bg = ps[0]; boxes = boxes.slice(1);
+          }
+        }
+        boxes = boxes.filter(function (b) { return b.width > 0 || b.height > 0; });
+        if (!boxes.length) return false;  /* no layout yet */
+        var x0 = Math.min.apply(null, boxes.map(function (b) { return b.x; })), y0 = Math.min.apply(null, boxes.map(function (b) { return b.y; }));
+        var x1 = Math.max.apply(null, boxes.map(function (b) { return b.x + b.width; })), y1 = Math.max.apply(null, boxes.map(function (b) { return b.y + b.height; }));
+        var h = Math.max(MIN_HIT, y1 - y0 + 2 * PAD), cy = (y0 + y1) / 2;
+        plan.push({ lg: lg, bg: bg, box: { x: x0 - PAD, w: x1 - x0 + 2 * PAD, y: cy - h / 2, h: h }, back: inv.multiply(lg.getScreenCTM()).inverse() });
+      }
+      var cut = split(plan.map(function (p) { return p.box; }));
+      plan.forEach(function (p, i) {
+        var b = boxIn(p.back, { x: cut[i].x, y: cut[i].y, width: cut[i].w, height: cut[i].h });
+        var r = el("rect", { "class": "ix-hit2", x: c2(b.x), y: c2(b.y), width: c2(b.width), height: c2(b.height), rx: 3 });
+        if (p.bg) { p.bg.classList.add("ix-bg"); p.lg.insertBefore(r, p.bg.nextSibling); }
+        else { var first = parts(p.lg)[0]; p.lg.insertBefore(r, first || null); }
+      });
+      svg.classList.add("ix-hits");
+      return true;
+    } catch (err) {  /* e.g. getBBox on an element without layout in some browsers: try again when it has a size */
+      return false;
+    }
+  }
+
+  function whenSized(svg) {  /* hit areas need layout: now, or when the chart first gets a size, whatever hid it */
+    if (svg.getClientRects().length && hitAreas(svg)) return;
+    var ro = null, retry = function () {
+      if (!svg.getClientRects().length || !hitAreas(svg)) return;
+      if (ro) ro.disconnect();
+      document.removeEventListener("toggle", retry, true);
+      svg.removeEventListener("focusin", retry);
+      svg.removeEventListener("pointerover", retry);
+    };
+    /* ResizeObserver covers any container in a rendering browser; a disclosure opening (any depth) and the reader's
+       first focus or pointer on the chart are frame-independent retries, so a key never takes focus without its ring. */
+    if (window.ResizeObserver) { ro = new ResizeObserver(retry); ro.observe(svg); }
+    document.addEventListener("toggle", retry, true);
+    svg.addEventListener("focusin", retry);
+    svg.addEventListener("pointerover", retry);
+  }
+
+  function arm(svg) {
+    if (svg.classList.contains("ix-live")) return;
+    each(svg.querySelectorAll("g.ax line"), function (ln) { ln.setAttribute("aria-hidden", "true"); });
+    each(svg.querySelectorAll(".ix-deco"), function (d) { d.setAttribute("aria-hidden", "true"); });
+    var hint = svg.querySelector("text.ix-hint"), fig = svg.closest("figure");
+    if (!hint && fig && fig.querySelectorAll("svg.ix").length === 1) hint = fig.querySelector(".ix-hint");
+    if (hint) {
+      if (!hint.id) hint.id = "ixh-" + (++uid);
+      if (!(hint instanceof SVGElement)) hint.classList.add("ix-on");
+      var ids = (svg.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+      arr(svg.children).filter(function (c) { return tag(c) === "desc"; }).forEach(function (d) {
+        if (!d.id) d.id = "ixd-" + (++uid);
+        ids.push(d.id);
+      });
+      ids.push(hint.id);
+      svg.setAttribute("aria-describedby", ids.filter(function (v, i) { return ids.indexOf(v) === i; }).join(" "));
+    }
+    keys(svg).forEach(function (lg) {
+      var label = lg.querySelector("text:not(.ix-hint)"), vis = label ? label.textContent.trim() : "", name = vis || lg.dataset.band || "";
+      [lg.dataset.name, lg.dataset.band].some(function (c) {
+        if (c && vis && c.toLowerCase().indexOf(vis.toLowerCase()) >= 0) { name = c; return true; }
+        return false;
+      });
+      lg.setAttribute("role", "button");
+      lg.setAttribute("tabindex", "0");
+      lg.setAttribute("aria-pressed", "true");
+      lg.setAttribute("aria-label", name);
+      arr(lg.children).filter(function (c) { return tag(c) === "title"; }).forEach(function (t) { lg.removeChild(t); });
+      lg.insertBefore(el("title", { "class": "ix-tip" }), lg.firstChild);
+      lg.addEventListener("click", function () { toggle(svg, lg); });
+      lg.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); toggle(svg, lg); }
+      });
+    });
+    var title = arr(svg.children).filter(function (c) { return tag(c) === "title"; })[0], tt = title ? title.textContent.trim() : "";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ix-reset";
+    btn.textContent = "Show all";
+    btn.setAttribute("aria-label", tt ? "Show all, " + tt : "Show all");
+    btn.hidden = true;
+    btn.addEventListener("click", function () { showAll(svg); say(svg, ""); var k = keys(svg)[0]; if (k) k.focus(); });
+    var status = document.createElement("span");
+    status.className = "ix-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    svg.parentNode.insertBefore(btn, svg.nextSibling);
+    svg.parentNode.insertBefore(status, btn.nextSibling);
+    svg._reset = btn;
+    svg._status = status;
+    svg.classList.add("ix-live");
+    paint(svg);
+    whenSized(svg);
+  }
+
+  var saved = null;
+  window.addEventListener("beforeprint", function () {
+    if (saved) return;  /* a second beforeprint before afterprint keeps the first saved view */
+    saved = [];
+    each(document.querySelectorAll("svg.ix-live"), function (svg) {
+      var st = keys(svg).map(isOn);
+      if (st.every(Boolean)) return;
+      saved.push([svg, st]);
+      showAll(svg);
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    (saved || []).forEach(function (s) {
+      keys(s[0]).forEach(function (lg, i) { set(s[0], lg, s[1][i]); });
+      redraw(s[0]);
+      paint(s[0]);
+    });
+    saved = null;
+  });
+
+  window.IxToggle = { version: "2.2", fmt: fmt, nice: nice, decimals: decimals, _split: split };
+  each(document.querySelectorAll("svg.ix"), arm);
+})();
+</script>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

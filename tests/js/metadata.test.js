@@ -392,7 +392,9 @@ test('source metadata meets the required coverage floors', () => {
   // plus the two Energy Street megaproject articles and their 13 companion pages.
   // plus four Deckhand Chronicles articles (N1, N6, T1, anode design).
   // plus the 3D printed bridge design and testing article.
-  expect(sources).toHaveLength(160);
+  // plus the One place to work re-release article.
+  // plus the Gulf of America well interventions article.
+  expect(sources).toHaveLength(162);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],
     ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],

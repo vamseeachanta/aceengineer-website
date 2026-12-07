@@ -1,0 +1,1296 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Engineering review of three AI-designed 3D-printed bridges loaded with gym plates: material, structural analysis, load application, sideways stability and ultimate strength.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="3D printed bridge design and testing">
+    <meta property="og:description" content="Engineering review of three AI-designed 3D-printed bridges loaded with gym plates: material, structural analysis, load application, sideways stability and ultimate strength.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/3d-printed-bridge-design-and-testing.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="3D printed bridge design and testing">
+    <meta name="twitter:description" content="Engineering review of three AI-designed 3D-printed bridges loaded with gym plates: material, structural analysis, load application, sideways stability and ultimate strength.">
+
+    <title>3D printed bridge design and testing | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/3d-printed-bridge-design-and-testing.html#article",
+    "headline": "3D printed bridge design and testing",
+    "description": "Engineering review of three AI-designed 3D-printed bridges loaded with gym plates: material, structural analysis, load application, sideways stability and ultimate strength.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-07",
+    "dateModified": "2026-12-07",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/3d-printed-bridge-design-and-testing.html",
+    "articleSection": "Energy Street · Structures",
+    "wordCount": "6497"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "3D printed bridge design and testing",
+            "item": "https://www.aceengineer.com/blog/3d-printed-bridge-design-and-testing.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-3d-printed-bridge-design-and-testing-reset">#ae-3d-printed-bridge-design-and-testing :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-3d-printed-bridge-design-and-testing {
+  color-scheme: light;
+  --bg: #fcfcfb;
+  --panel: #f3f2ef;
+  --ink: #0b0b0b;
+  --ink2: #52514e;
+  --muted: #8a8984;
+  --rule: #dcdad5;
+  --s1: #2a78d6;
+  --s2: #eb6834;
+  --s3: #1baf7a;
+  --s4: #eda100;
+  --s5: #e87ba4;
+  --comp: #eb6834;
+  --tens: #2a78d6;
+  --desk: #d9d6cf;
+  --deck: #9c9a94;
+  --cg: #0b0b0b;
+}
+@media (prefers-color-scheme: dark) {
+  #ae-3d-printed-bridge-design-and-testing:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #1a1a19;
+    --panel: #242422;
+    --ink: #f0efec;
+    --ink2: #c3c2b7;
+    --muted: #8f8e88;
+    --rule: #3a3936;
+    --s1: #3987e5;
+    --s2: #d95926;
+    --s3: #199e70;
+    --s4: #c98500;
+    --s5: #d55181;
+    --comp: #d95926;
+    --tens: #3987e5;
+    --desk: #45443f;
+    --deck: #77756f;
+    --cg: #f0efec;
+  }
+}
+#ae-3d-printed-bridge-design-and-testing[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1a1a19;
+  --panel: #242422;
+  --ink: #f0efec;
+  --ink2: #c3c2b7;
+  --muted: #8f8e88;
+  --rule: #3a3936;
+  --s1: #3987e5;
+  --s2: #d95926;
+  --s3: #199e70;
+  --s4: #c98500;
+  --s5: #d55181;
+  --comp: #d95926;
+  --tens: #3987e5;
+  --desk: #45443f;
+  --deck: #77756f;
+  --cg: #f0efec;
+}
+#ae-3d-printed-bridge-design-and-testing *,#ae-3d-printed-bridge-design-and-testing *::before,#ae-3d-printed-bridge-design-and-testing *::after { box-sizing: border-box; }
+#ae-3d-printed-bridge-design-and-testing { -webkit-text-size-adjust: 100%; }
+#ae-3d-printed-bridge-design-and-testing {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.6 Georgia, "Times New Roman", serif;
+}
+#ae-3d-printed-bridge-design-and-testing main.art { max-width: 920px; margin: 0 auto; padding: 32px 16px 64px; }
+#ae-3d-printed-bridge-design-and-testing h1,#ae-3d-printed-bridge-design-and-testing h2,#ae-3d-printed-bridge-design-and-testing h3,#ae-3d-printed-bridge-design-and-testing .fig-title,#ae-3d-printed-bridge-design-and-testing .tbl-title,#ae-3d-printed-bridge-design-and-testing th,#ae-3d-printed-bridge-design-and-testing .tag,#ae-3d-printed-bridge-design-and-testing .meta,#ae-3d-printed-bridge-design-and-testing nav,#ae-3d-printed-bridge-design-and-testing figcaption,#ae-3d-printed-bridge-design-and-testing .note {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+#ae-3d-printed-bridge-design-and-testing h1 { font-size: 30.4px; line-height: 1.25; margin: 0 0 4px; }
+#ae-3d-printed-bridge-design-and-testing h2 { font-size: 21.6px; margin: 40px 0 8px; padding-top: 12px; border-top: 1px solid var(--rule); }
+#ae-3d-printed-bridge-design-and-testing h3 { font-size: 17.28px; margin: 26px 0 6px; }
+#ae-3d-printed-bridge-design-and-testing p,#ae-3d-printed-bridge-design-and-testing li { max-width: 72ch; }
+#ae-3d-printed-bridge-design-and-testing .meta { color: var(--ink2); font-size: 14.4px; margin: 0 0 18px; }
+#ae-3d-printed-bridge-design-and-testing .facts { background: var(--panel); border-radius: 8px; padding: 14px 18px 14px 34px; margin: 0 0 18px; }
+#ae-3d-printed-bridge-design-and-testing .facts li { margin: 4px 0; }
+#ae-3d-printed-bridge-design-and-testing nav { font-size: 14.4px; background: var(--panel); border-radius: 8px; padding: 10px 16px; margin: 18px 0; }
+#ae-3d-printed-bridge-design-and-testing nav ol { margin: 4px 0; padding-left: 20px; columns: 2; column-gap: 28px; }
+@media (max-width: 640px) { #ae-3d-printed-bridge-design-and-testing nav ol { columns: 1; } }
+#ae-3d-printed-bridge-design-and-testing a { color: var(--s1); }
+#ae-3d-printed-bridge-design-and-testing .tblwrap { overflow-x: auto; margin: 8px 0 18px; }
+#ae-3d-printed-bridge-design-and-testing table { border-collapse: collapse; width: 100%; font-size: 14.4px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#ae-3d-printed-bridge-design-and-testing th,#ae-3d-printed-bridge-design-and-testing td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+#ae-3d-printed-bridge-design-and-testing th { font-weight: 600; color: var(--ink2); }
+#ae-3d-printed-bridge-design-and-testing td.n,#ae-3d-printed-bridge-design-and-testing th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#ae-3d-printed-bridge-design-and-testing table.wrapcells td.n { white-space: normal; }
+#ae-3d-printed-bridge-design-and-testing table.wrapcells td:first-child { min-width: 11em; }
+#ae-3d-printed-bridge-design-and-testing .tbl-title,#ae-3d-printed-bridge-design-and-testing .fig-title { font-weight: 600; font-size: 15.2px; margin: 18px 0 4px; }
+#ae-3d-printed-bridge-design-and-testing figure { margin: 14px 0 22px; }
+#ae-3d-printed-bridge-design-and-testing figcaption { font-size: 13.6px; color: var(--ink2); margin-top: 6px; max-width: 80ch; }
+#ae-3d-printed-bridge-design-and-testing .chartbox { position: relative; background: var(--panel); border-radius: 8px; padding: 10px; overflow-x: auto; }
+#ae-3d-printed-bridge-design-and-testing .grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; }
+@media (max-width: 760px) { #ae-3d-printed-bridge-design-and-testing .grid2 { grid-template-columns: 1fr; } }
+#ae-3d-printed-bridge-design-and-testing .schem-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; align-items: end; }
+@media (max-width: 640px) { #ae-3d-printed-bridge-design-and-testing .schem-row { grid-template-columns: 1fr; } }
+#ae-3d-printed-bridge-design-and-testing svg.schem { width: 100%; height: auto; display: block; background: var(--panel); border-radius: 8px; }
+#ae-3d-printed-bridge-design-and-testing svg .mc { stroke: var(--comp); stroke-linecap: round; }
+#ae-3d-printed-bridge-design-and-testing svg .mt { stroke: var(--tens); stroke-linecap: round; }
+#ae-3d-printed-bridge-design-and-testing svg .m0 { stroke: var(--muted); stroke-linecap: round; }
+#ae-3d-printed-bridge-design-and-testing svg .desk { fill: var(--desk); }
+#ae-3d-printed-bridge-design-and-testing svg .deck { fill: var(--deck); }
+#ae-3d-printed-bridge-design-and-testing svg .stack { fill: none; stroke: var(--ink2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+#ae-3d-printed-bridge-design-and-testing svg .cg { fill: var(--cg); }
+#ae-3d-printed-bridge-design-and-testing svg .sup { fill: var(--ink); }
+#ae-3d-printed-bridge-design-and-testing svg .dim { stroke: var(--ink2); stroke-width: 1.2; stroke-dasharray: 3 3; }
+#ae-3d-printed-bridge-design-and-testing svg .lbl { fill: var(--ink2); font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#ae-3d-printed-bridge-design-and-testing .tag { display: inline-block; font-size: 11.52px; font-weight: 600; padding: 1px 6px; border-radius: 10px; border: 1px solid var(--rule); color: var(--ink2); white-space: nowrap; }
+#ae-3d-printed-bridge-design-and-testing .note { font-size: 14.08px; color: var(--ink2); background: var(--panel); border-left: 3px solid var(--s4); padding: 8px 12px; border-radius: 4px; }
+#ae-3d-printed-bridge-design-and-testing .appendix li { margin: 3px 0; }
+#ae-3d-printed-bridge-design-and-testing .sources li { margin: 4px 0; font-size: 14.72px; }
+@media print {
+  #ae-3d-printed-bridge-design-and-testing { background: #fff; }
+  #ae-3d-printed-bridge-design-and-testing main.art { max-width: none; padding: 0 8mm; }
+  #ae-3d-printed-bridge-design-and-testing nav { display: none; }
+  #ae-3d-printed-bridge-design-and-testing h2 { break-after: avoid; }
+  #ae-3d-printed-bridge-design-and-testing figure,#ae-3d-printed-bridge-design-and-testing .tblwrap,#ae-3d-printed-bridge-design-and-testing .grid2 { break-inside: avoid; }
+  #ae-3d-printed-bridge-design-and-testing .chartbox { background: #fff; border: 1px solid #ccc; }
+}
+</style>
+<style id="ix-v2-css">/* ix_toggle v2.2 css sha256 174400c682c6ec0c */
+/* ix_toggle v2.2 styles. Keys look and act like controls only once the script has armed the chart (svg.ix-live). */
+#ae-3d-printed-bridge-design-and-testing svg.ix .ix-hint{ display: none; }
+#ae-3d-printed-bridge-design-and-testing svg.ix.ix-live .ix-hint{ display: inline; }
+#ae-3d-printed-bridge-design-and-testing .ix-hint:not(svg *):not(.ix-on){ display: none; }  /* an HTML footnote hint shows only once its chart is armed */
+#ae-3d-printed-bridge-design-and-testing svg.ix:not(.ix-live) .lg{ cursor: auto; }
+#ae-3d-printed-bridge-design-and-testing svg.ix.ix-live .lg{ cursor: pointer; }
+#ae-3d-printed-bridge-design-and-testing svg.ix.ix-live .lg[aria-disabled="true"]{ cursor: not-allowed; }
+#ae-3d-printed-bridge-design-and-testing svg.ix .lg .ix-bg{ pointer-events: none; }
+#ae-3d-printed-bridge-design-and-testing svg.ix .ix-hit2{ fill: #ffffff; fill-opacity: 0; stroke: #9aa9b4; stroke-opacity: 0.55; stroke-width: 0.8; }
+#ae-3d-printed-bridge-design-and-testing svg.ix.ix-live .lg:not([aria-disabled="true"]):hover .ix-hit2{ fill: #eef3f6; fill-opacity: 1; stroke-opacity: 1; }
+#ae-3d-printed-bridge-design-and-testing svg.ix.ix-hits .lg:focus{ outline: none; }
+#ae-3d-printed-bridge-design-and-testing svg.ix .lg:focus-visible .ix-hit2{ stroke: #0d7680; stroke-opacity: 1; stroke-width: 2; }
+#ae-3d-printed-bridge-design-and-testing .ix-reset{ display: block; margin: 6px auto 0; padding: 3px 12px; font-family: inherit; font-size: .85em; font-weight: 600;
+  line-height: 1.4; color: #0b3d5c;
+  background: #ffffff; border: 1px solid #9aa9b4; border-radius: 4px; cursor: pointer; }
+#ae-3d-printed-bridge-design-and-testing .ix-reset[hidden]{ display: none; }
+#ae-3d-printed-bridge-design-and-testing .ix-reset:hover{ background: #eef3f6; }
+#ae-3d-printed-bridge-design-and-testing .ix-reset:focus-visible{ outline: 2px solid #0d7680; outline-offset: 2px; }
+#ae-3d-printed-bridge-design-and-testing .ix-status{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0; }
+@media print {
+  #ae-3d-printed-bridge-design-and-testing svg.ix .ix-hint,#ae-3d-printed-bridge-design-and-testing .ix-hint,#ae-3d-printed-bridge-design-and-testing .ix-reset,#ae-3d-printed-bridge-design-and-testing .ix-status{ display: none !important; }
+  #ae-3d-printed-bridge-design-and-testing svg.ix .ix-hit2{ display: none !important; }
+}
+</style>
+<style>/* Charts: inline SVG drawn from the article's results data; legends toggle series (ix_toggle v2.2). */
+#ae-3d-printed-bridge-design-and-testing svg.ch{ display: block; width: 100%; min-width: 520px; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#ae-3d-printed-bridge-design-and-testing .grid2 svg.ch{ min-width: 400px; }
+#ae-3d-printed-bridge-design-and-testing .grid2 > *{ min-width: 0; }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-t{ fill: var(--ink2); font-size: 12px; }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-ax{ font-weight: 600; }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-v{ fill: var(--ink); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-grid{ stroke: var(--rule); stroke-width: 1; }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-base{ stroke: var(--ink2); stroke-width: 1; }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-s1{ fill: var(--s1); }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-s2{ fill: var(--s2); }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-s3{ fill: var(--s3); }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-s4{ fill: var(--s4); }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-l1{ stroke: var(--s1); }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-l2{ stroke: var(--s2); }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-l3{ stroke: var(--s3); }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-lm{ stroke: var(--muted); }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-mk0{ fill: var(--ink); stroke: var(--panel); stroke-width: 2; }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-mk2{ fill: var(--s2); stroke: var(--panel); stroke-width: 2; }
+#ae-3d-printed-bridge-design-and-testing svg.ch .ch-hit{ fill: transparent; pointer-events: all; }
+#ae-3d-printed-bridge-design-and-testing svg.ch path[class^="ch-s"]:hover{ opacity: .85; }
+@media print {
+  #ae-3d-printed-bridge-design-and-testing svg.ch{ min-width: 0; }
+}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-3d-printed-bridge-design-and-testing" class="hs-doc ae-article-scope">
+<main id="main" class="art">
+<article>
+
+<h1>3D printed bridge design and testing</h1>
+<p class="meta">Engineering review of a public bridge-loading video &middot; r2, 7 Dec 2026 (revision history in <a href="#appA">Appendix A</a>) &middot; numbers are order-of-magnitude estimates from a phone video</p>
+
+<ul class="facts">
+  <li>Three chat models were each asked for a 3D-printed bridge spanning a 16 in (406 mm) gap at under 150 g; the printed designs weighed 101 g, 131 g and 149 g.</li>
+  <li>The models predicted 85 lb, 150 lb and 300 lb; loaded with stacked gym plates, the bridges held 10 lb, 57.5 lb and 10 lb (44, 256 and 44 N).</li>
+  <li>A 3D frame model built from the video puts the limit of all three at sideways (lateral) instability, at about 37 lb, 56 lb and 26 lb (160, 250 and 110 N), with material rupture 8.4 to 15 times higher. The model is order-of-magnitude: 2.2 to 10 % low for Claude, and 1.3 to 3.7 times the 10 to 20 lb at which ChatGPT and Gemini failed.</li>
+</ul>
+
+<nav aria-label="Contents">
+<strong>Contents</strong>
+<ol>
+  <li><a href="#s1">The test as shown</a></li>
+  <li><a href="#s2">Material: printed PLA and PETG</a></li>
+  <li><a href="#s3">Geometry and idealisation</a></li>
+  <li><a href="#s4">Structural analysis</a></li>
+  <li><a href="#s5">How the load was applied</a></li>
+  <li><a href="#s6">Failure mechanisms and ultimate strength</a></li>
+  <li><a href="#s7">Why the predictions missed</a></li>
+  <li><a href="#s8">Lessons for asking an AI to design a structure</a></li>
+  <li><a href="#s9">Limitations</a></li>
+  <li><a href="#appA">Appendix A: inputs, method and revisions</a></li>
+  <li><a href="#refs">Sources</a></li>
+</ol>
+</nav>
+
+<p>This review separates three kinds of number. <span class="tag">shown</span> values come from the video and its captions. <span class="tag">estimated</span> values are read from the video frames using the 16 in gap as the scale, or are typical values where the video is silent. <span class="tag">computed</span> values come from the calculation script described in Appendix A. No test data has been added beyond what the video shows. Computed values and values scaled from the video are given to two significant figures.</p>
+
+<h2 id="s1">1 The test as shown</h2>
+
+<h3>1.1 Brief and outcome</h3>
+<p>Each model received the same brief: a bridge spanning a 16 in gap, under 150 g, to be 3D printed. Each bridge was set across the gap between two desks and loaded with gym plates until it would take no more. The narrator states that none of the bridges snapped; each became too unsteady to accept another plate, and the ChatGPT bridge was described as "pretty unstable" under load (narrator, 0:33).</p>
+
+<p class="tbl-title">Table 1. Facts stated in the video</p>
+<div class="tblwrap"><table>
+<thead><tr><th>Design</th><th>Form (from frames)</th><th class="n">Mass, g</th><th class="n">Predicted, lb</th><th class="n">Held, lb</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>ChatGPT</td><td>White and black two-plane deck truss, polygonal top chord, small deck block on top</td><td class="n">101</td><td class="n">85 (378 N)</td><td class="n">10 (44 N)</td><td><span class="tag">shown</span></td></tr>
+<tr><td>Claude</td><td>Orange trapezoid A-frame with a bottom tie, wide deck on top</td><td class="n">131</td><td class="n">150 (667 N)</td><td class="n">57.5 (256 N)</td><td><span class="tag">shown</span></td></tr>
+<tr><td>Gemini</td><td>Green two-plane truss with inclined end posts and cross-braced panels, dark deck block on top</td><td class="n">149</td><td class="n">300 (1,334 N)</td><td class="n">10 (44 N)</td><td><span class="tag">shown</span></td></tr>
+</tbody></table></div>
+
+<h3>1.2 What the frames show about the set-up</h3>
+<ul>
+  <li>The bridges rest freely on two separate desk tops. No clamps, pins or end stops are visible.</li>
+  <li>The load is a stack of vinyl gym plates about 11 in (280 mm) across, with small steel plates added on top for the final Claude steps. The stack sits on a deck much smaller than the plates.</li>
+  <li>The plates are lowered by hand. The on-screen counter moves in 5 lb and 10 lb steps.</li>
+  <li>ChatGPT and Gemini each carried one plate (10 lb) and gave way while a second was going on. Claude carried a five-plate stack plus small steel plates, 57.5 lb on the counter. The video does not show a further Claude step.</li>
+  <li>The last Gemini frame shows the truss down in the gap between the desks. The frames do not show the moment it left the supports.</li>
+  <li>CAD and slicing tools named in the post are build123d, CadQuery, OpenSCAD, a FreeCAD connector and OrcaSlicer. Material and print settings are not stated.</li>
+</ul>
+
+<h2 id="s2">2 Material: printed PLA and PETG</h2>
+
+<h3>2.1 Which plastic</h3>
+<p>The matte, opaque, single-colour finish and the colours (white, black, orange, olive green) are typical of PLA, the default desktop filament. PETG is possible and is covered below. Neither is confirmed by the video, so this review uses PLA central values and carries the PETG modulus through the sensitivity checks (Section 6.4).</p>
+
+<h3>2.2 Property ranges</h3>
+<p>Extruded plastic is a layered material. Strength along the deposited lines (rasters) is close to the moulded plastic; strength across layers depends on how well each layer fused to the one below. Published work on printed PLA reports across-layer tensile strength from roughly a quarter of the in-plane value up to near parity, depending on nozzle temperature, layer height and cooling (Ahn et al. 2002 for the effect in ABS; Song et al. 2017 and Chac&oacute;n et al. 2017 for PLA; Gordelier et al. 2019 for a review of process effects).</p>
+
+<p class="tbl-title">Table 2. Printed property ranges and values used</p>
+<div class="tblwrap"><table>
+<thead><tr><th>Property</th><th class="n">PLA range</th><th class="n">PETG range</th><th class="n">Used (PLA)</th><th>Basis (data-sheet values from public summaries, to be confirmed)</th></tr></thead>
+<tbody>
+<tr><td>Density, g/cm&sup3;</td><td class="n">1.24 to 1.25</td><td class="n">1.27</td><td class="n">1.24</td><td>Manufacturer data sheets</td></tr>
+<tr><td>Tensile modulus along layers, GPa</td><td class="n">2.0 to 3.3</td><td class="n">1.5 to 2.1*</td><td class="n">2.5</td><td>Ultimaker PLA (2.35); Prusament PLA (about 2.3); Bambu PLA Basic (summaries differ: 2.58, or 2.68 in plane and 2.16 across layers); Prusament PETG V0 (1.8); Bambu PETG Basic (1.46 in plane)</td></tr>
+<tr><td>Tensile strength along layers, MPa (ksi)</td><td class="n">35 to 60 (5.1 to 8.7)</td><td class="n">40 to 50 (5.8 to 7.3)</td><td class="n">45 (6.5)</td><td>Bambu PLA Basic 35 to 39 (summaries differ); Ultimaker PLA 49.5 at yield; Prusament PLA about 51 to 59; Bambu PETG Basic 48</td></tr>
+<tr><td>Tensile strength across layers, MPa (ksi)</td><td class="n">10 to 35 (1.5 to 5.1)</td><td class="n">16 to 40 (2.3 to 5.8)</td><td class="n">20 (2.9)</td><td>Bambu PLA Basic 31 to 35 (Z direction; summaries differ); Prusament PETG interlayer 16.4; upright PLA specimens in Chac&oacute;n et al. 2017 at the low end. Song et al. 2017 tested unidirectional printed PLA blocks, which show the anisotropy but are not upright prints.</td></tr>
+<tr><td>Compressive strength, MPa (ksi)</td><td class="n">50 to 90 (7 to 13)</td><td class="n">45 to 60 (6.5 to 8.7)</td><td class="n">60 (8.7)</td><td>Open literature on printed PLA; not governing here</td></tr>
+<tr><td>Strain at break along / across layers, %</td><td class="n">2 to 12 / 1 to 7.5</td><td class="n">5 to 25 / 3 to 6</td><td class="n">not used</td><td>Ultimaker PLA 5.2; Bambu PLA Basic 12.2 / 7.5; Bambu PETG Basic 11.2 / 5.7</td></tr>
+<tr><td>Glass transition, &deg;F (&deg;C)</td><td class="n">131 to 140 (55 to 60)</td><td class="n">167 to 176 (75 to 80)</td><td class="n">room temperature test</td><td>Manufacturer data sheets</td></tr>
+</tbody></table></div>
+<p class="note">* One PETG Basic data sheet revision and a launch article report a higher modulus (about 2.8 GPa in plane). The modulus spread is one of the reasons the computed capacities in Section 6 are given as ranges; the sensitivity runs from 1.5 GPa (low PETG) to 3.3 GPa (high PLA). The manufacturer values in the Basis column were taken from public summaries of the data sheets and are to be confirmed against the primary documents; the ranges used cover the differing summaries.</p>
+
+<figure>
+  <p class="fig-title">Figure 1. Printed strength ranges, PLA and PETG (MPa)</p>
+  <div class="chartbox" role="region" tabindex="0" aria-label="Scrollable chart"><svg class="ix ch" data-kind="fixed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" role="group" aria-label="Printed strength ranges, MPa. PLA: tensile along layers 35 to 60, tensile across layers 10 to 35, compressive 50 to 90. PETG: tensile along layers 40 to 50, tensile across layers 16 to 40, compressive 45 to 60."><title>Figure 1. Printed strength ranges, PLA and PETG (MPa)</title><g class="lg" data-band="PLA"><rect class="ch-s1" x="64" y="12" width="14" height="12" rx="3"/><text class="ch-t" x="86" y="22">PLA</text></g><g class="lg" data-band="PETG"><rect class="ch-s2" x="122.9" y="12" width="14" height="12" rx="3"/><text class="ch-t" x="144.9" y="22">PETG</text></g><line class="ch-grid ix-deco" x1="64" y1="308" x2="666" y2="308"/><text class="ch-t" x="56" y="312" text-anchor="end">0</text><line class="ch-grid ix-deco" x1="64" y1="255.6" x2="666" y2="255.6"/><text class="ch-t" x="56" y="259.6" text-anchor="end">20</text><line class="ch-grid ix-deco" x1="64" y1="203.2" x2="666" y2="203.2"/><text class="ch-t" x="56" y="207.2" text-anchor="end">40</text><line class="ch-grid ix-deco" x1="64" y1="150.8" x2="666" y2="150.8"/><text class="ch-t" x="56" y="154.8" text-anchor="end">60</text><line class="ch-grid ix-deco" x1="64" y1="98.4" x2="666" y2="98.4"/><text class="ch-t" x="56" y="102.4" text-anchor="end">80</text><line class="ch-grid ix-deco" x1="64" y1="46" x2="666" y2="46"/><text class="ch-t" x="56" y="50" text-anchor="end">100</text><text class="ch-t ch-ax" x="16" y="177" text-anchor="middle" transform="rotate(-90 16 177)">Strength, MPa</text><line class="ch-base ix-deco" x1="64" y1="308" x2="666" y2="308"/><text class="ch-t" x="164.3" y="326" text-anchor="middle">Tensile, along layers</text><text class="ch-t" x="365" y="326" text-anchor="middle">Tensile, across layers</text><text class="ch-t" x="565.7" y="326" text-anchor="middle">Compressive</text><text class="ch-t ch-ax" x="365" y="346" text-anchor="middle">Property</text><g class="sr" id="fig1-1" data-band="PLA"><path class="ch-s1" d="M104.3,154.8 Q104.3,150.8 108.3,150.8 H158.3 Q162.3,150.8 162.3,154.8 V212.3 Q162.3,216.3 158.3,216.3 H108.3 Q104.3,216.3 104.3,212.3 Z"><title>PLA, tensile, along layers: 35 to 60 MPa</title></path><text class="ch-t ch-v" x="133.3" y="145.8" text-anchor="middle">35 to 60</text><path class="ch-s1" d="M305,220.3 Q305,216.3 309,216.3 H359 Q363,216.3 363,220.3 V277.8 Q363,281.8 359,281.8 H309 Q305,281.8 305,277.8 Z"><title>PLA, tensile, across layers: 10 to 35 MPa</title></path><text class="ch-t ch-v" x="334" y="211.3" text-anchor="middle">10 to 35</text><path class="ch-s1" d="M505.7,76.2 Q505.7,72.2 509.7,72.2 H559.7 Q563.7,72.2 563.7,76.2 V173 Q563.7,177 559.7,177 H509.7 Q505.7,177 505.7,173 Z"><title>PLA, compressive: 50 to 90 MPa</title></path><text class="ch-t ch-v" x="534.7" y="67.2" text-anchor="middle">50 to 90</text></g><g class="sr" id="fig1-2" data-band="PETG"><path class="ch-s2" d="M166.3,181 Q166.3,177 170.3,177 H220.3 Q224.3,177 224.3,181 V199.2 Q224.3,203.2 220.3,203.2 H170.3 Q166.3,203.2 166.3,199.2 Z"><title>PETG, tensile, along layers: 40 to 50 MPa</title></path><text class="ch-t ch-v" x="195.3" y="172" text-anchor="middle">40 to 50</text><path class="ch-s2" d="M367,207.2 Q367,203.2 371,203.2 H421 Q425,203.2 425,207.2 V262.1 Q425,266.1 421,266.1 H371 Q367,266.1 367,262.1 Z"><title>PETG, tensile, across layers: 16 to 40 MPa</title></path><text class="ch-t ch-v" x="396" y="198.2" text-anchor="middle">16 to 40</text><path class="ch-s2" d="M567.7,154.8 Q567.7,150.8 571.7,150.8 H621.7 Q625.7,150.8 625.7,154.8 V186.1 Q625.7,190.1 621.7,190.1 H571.7 Q567.7,190.1 567.7,186.1 Z"><title>PETG, compressive: 45 to 60 MPa</title></path><text class="ch-t ch-v" x="596.7" y="145.8" text-anchor="middle">45 to 60</text></g></svg></div>
+  <figcaption>Bars span the low to high values in Table 2. <span class="ix-hint">Click a legend entry to hide or show a material.</span> 1 MPa = 145 psi.</figcaption>
+</figure>
+
+<h3>2.3 Walls, infill, creep and temperature</h3>
+<ul>
+  <li><strong>Walls and infill.</strong> Members 3 to 5 mm (0.12 to 0.2 in) thick are printed almost entirely as perimeter walls, so they behave close to solid. Deck blocks and pads are likely sparse infill and are treated here as rigid links, not as load-bearing members. An effective modulus of 2.5 GPa (363 ksi) is used for all members.</li>
+  <li><strong>Layer direction.</strong> Flat planar trusses are normally printed lying on their side, which puts the member axes in the layer plane. Axial stress then runs along the rasters and the along-layer strength applies. Glued, clipped or press-fit joints between separately printed parts load the weaker across-layer direction. Both cases are computed.</li>
+  <li><strong>Creep.</strong> At the load step where each bridge gave way, the computed peak member stress is 5.3 to 13 % of the along-layer strength (Section 6.1). Creep over the minute or so of each load step is small at that level. It matters more for a stack left in place for hours, because elastic buckling loads scale with modulus and creep lowers the effective modulus over time.</li>
+  <li><strong>Temperature.</strong> PLA softens sharply as it approaches its glass transition near 140 &deg;F (60 &deg;C). The test is at room temperature, so no reduction is applied. A PLA bridge left in a hot car or in direct sun would lose much of its stiffness.</li>
+</ul>
+
+<h2 id="s3">3 Geometry and idealisation</h2>
+
+<h3>3.1 Common assumptions</h3>
+<ul>
+  <li>Span between bearing points: 17 in (430 mm), the 16 in gap plus about 0.5 in (13 mm) of bearing on each desk. <span class="tag">estimated</span></li>
+  <li>Supports: each bridge sits on four bearing points (two per desk), and one end is free to slide along the span. In the model the bearings are held vertically and sideways, so a bearing cannot lift. On the real desks nothing resists uplift, so the model is only valid until the stack centre of gravity (CG) reaches the outer bearing line; that limit is the roll-over check in Section 5.3. <span class="tag">estimated</span></li>
+  <li>Load on ChatGPT and Gemini: the plate stack bears on the deck block at mid-span. <span class="tag">estimated</span></li>
+  <li>Load on Claude: the 11 in plates are longer than the 5.9 in (150 mm) deck and bear on the deck ends over the four knees, a quarter of the load at each knee. The stack is treated as a rigid body resting on the knees. Every Claude number in this review uses this load case; the whole stack on the middle of the deck is kept as a stated sensitivity (Section 6.5). <span class="tag">estimated</span></li>
+  <li>Stack: the CG sits half the stack height above the deck top. A 10 lb vinyl plate is taken as 1.5 in (38 mm) thick, which gives 3.8 mm of stack per lb. <span class="tag">estimated</span></li>
+  <li>Member sizes are chosen so that the estimated member mass falls just below the stated mass, with the remainder taken as deck blocks, pads and connectors. <span class="tag">estimated</span></li>
+</ul>
+
+<p class="tbl-title">Table 3. Estimated geometry</p>
+<div class="tblwrap"><table class="wrapcells">
+<thead><tr><th>Item</th><th class="n">ChatGPT</th><th class="n">Claude</th><th class="n">Gemini</th></tr></thead>
+<tbody>
+<tr><td>Structural depth at mid-span, in (mm)</td><td class="n">2.8 (70)</td><td class="n">3.3 (85) to deck axis</td><td class="n">4.5 (110)</td></tr>
+<tr><td>Deck top above bearing, in (mm)</td><td class="n">3.1 (80)</td><td class="n">3.6 (91)</td><td class="n">5.0 (130)</td></tr>
+<tr><td>Deck or deck block length, in (mm)</td><td class="n">4.3 (110)</td><td class="n">5.9 (150)</td><td class="n">3.4 (86)</td></tr>
+<tr><td>Width between planes or leg frames, in (mm)</td><td class="n">2.5 (64)</td><td class="n">3.5 (90)</td><td class="n">2.8 (70)</td></tr>
+<tr><td>Outer bearing width, in (mm)</td><td class="n">2.7 (69)</td><td class="n">4.0 (100)</td><td class="n">2.9 (74)</td></tr>
+<tr><td>Main members, mm</td><td class="n">chords 5 x 5, web 4 x 4</td><td class="n">legs 10 x 6, deck edges 12 x 6, ties 4 x 5</td><td class="n">chords 4 x 4, web 3 x 3</td></tr>
+<tr><td>Panels and bracing</td><td class="n">8 panels, Pratt web; cross struts at 5 bottom nodes; top chords tied only by the deck block</td><td class="n">two side frames joined by deck plate, foot bars and a tie coupler</td><td class="n">10 panels, X-braced web; cross struts at all bottom nodes and most top nodes; no plan bracing</td></tr>
+<tr><td>Member mass estimate / stated, g</td><td class="n">94 / 101</td><td class="n">110 / 131</td><td class="n">110 / 149</td></tr>
+<tr><td>Remainder for deck block, pads, connectors, g</td><td class="n">7.0</td><td class="n">18</td><td class="n">34</td></tr>
+</tbody></table></div>
+
+<h3>3.2 Schematics</h3>
+<p>Each pair shows the elevation of one plane (or one side frame), with peak member forces for a 10 lb (44 N) load listed beneath it, and the cross-section at mid-span with the stack at the highest load each bridge held. For ChatGPT and Gemini the load is at mid-span; for Claude it is shared by the four knees (small triangles). Orange lines are in compression (C), blue in tension (T), grey near zero; line weight follows force. Drawn to scale from the estimated geometry.</p>
+
+<figure>
+  <p class="fig-title">Figure 2. ChatGPT design: elevation and mid-span section, stack at 10 lb</p>
+  <div class="schem-row">
+<svg viewBox="0 0 512 285" role="img" aria-label="ChatGPT elevation schematic" class="schem">
+<rect class="desk" x="0" y="152.0" width="52.7" height="14"/>
+<rect class="desk" x="459.1" y="152.0" width="52.7" height="14"/>
+<rect class="deck" x="201.9" y="72.0" width="107.9" height="10.0"/>
+<line class="mt" x1="40.0" y1="152.0" x2="67.0" y2="152.0" stroke-width="2.3"/>
+<line class="mt" x1="67.0" y1="152.0" x2="94.0" y2="152.0" stroke-width="2.3"/>
+<line class="mt" x1="94.0" y1="152.0" x2="121.0" y2="152.0" stroke-width="2.3"/>
+<line class="mt" x1="121.0" y1="152.0" x2="147.9" y2="152.0" stroke-width="2.3"/>
+<line class="mt" x1="147.9" y1="152.0" x2="174.9" y2="152.0" stroke-width="2.5"/>
+<line class="mt" x1="174.9" y1="152.0" x2="201.9" y2="152.0" stroke-width="2.5"/>
+<line class="mt" x1="201.9" y1="152.0" x2="228.9" y2="152.0" stroke-width="2.7"/>
+<line class="mt" x1="228.9" y1="152.0" x2="255.9" y2="152.0" stroke-width="2.7"/>
+<line class="mt" x1="255.9" y1="152.0" x2="282.9" y2="152.0" stroke-width="2.7"/>
+<line class="mt" x1="282.9" y1="152.0" x2="309.9" y2="152.0" stroke-width="2.7"/>
+<line class="mt" x1="309.9" y1="152.0" x2="336.9" y2="152.0" stroke-width="2.5"/>
+<line class="mt" x1="336.9" y1="152.0" x2="363.8" y2="152.0" stroke-width="2.5"/>
+<line class="mt" x1="363.8" y1="152.0" x2="390.8" y2="152.0" stroke-width="2.3"/>
+<line class="mt" x1="390.8" y1="152.0" x2="417.8" y2="152.0" stroke-width="2.3"/>
+<line class="mt" x1="417.8" y1="152.0" x2="444.8" y2="152.0" stroke-width="2.3"/>
+<line class="mt" x1="444.8" y1="152.0" x2="471.8" y2="152.0" stroke-width="2.3"/>
+<line class="mc" x1="40.0" y1="152.0" x2="67.0" y2="136.0" stroke-width="2.5"/>
+<line class="mc" x1="67.0" y1="136.0" x2="94.0" y2="120.0" stroke-width="2.5"/>
+<line class="mc" x1="94.0" y1="120.0" x2="121.0" y2="110.0" stroke-width="2.6"/>
+<line class="mc" x1="121.0" y1="110.0" x2="147.9" y2="100.0" stroke-width="2.6"/>
+<line class="mc" x1="147.9" y1="100.0" x2="174.9" y2="93.0" stroke-width="2.8"/>
+<line class="mc" x1="174.9" y1="93.0" x2="201.9" y2="86.0" stroke-width="2.8"/>
+<line class="mc" x1="201.9" y1="86.0" x2="228.9" y2="84.0" stroke-width="1.8"/>
+<line class="mc" x1="228.9" y1="84.0" x2="255.9" y2="82.0" stroke-width="1.8"/>
+<line class="mc" x1="255.9" y1="82.0" x2="282.9" y2="84.0" stroke-width="1.8"/>
+<line class="mc" x1="282.9" y1="84.0" x2="309.9" y2="86.0" stroke-width="1.8"/>
+<line class="mc" x1="309.9" y1="86.0" x2="336.9" y2="93.0" stroke-width="2.8"/>
+<line class="mc" x1="336.9" y1="93.0" x2="363.8" y2="100.0" stroke-width="2.8"/>
+<line class="mc" x1="363.8" y1="100.0" x2="390.8" y2="110.0" stroke-width="2.6"/>
+<line class="mc" x1="390.8" y1="110.0" x2="417.8" y2="120.0" stroke-width="2.6"/>
+<line class="mc" x1="417.8" y1="120.0" x2="444.8" y2="136.0" stroke-width="2.5"/>
+<line class="mc" x1="444.8" y1="136.0" x2="471.8" y2="152.0" stroke-width="2.5"/>
+<line class="m0" x1="94.0" y1="152.0" x2="94.0" y2="136.0" stroke-width="1.5"/>
+<line class="m0" x1="94.0" y1="136.0" x2="94.0" y2="120.0" stroke-width="1.5"/>
+<line class="mc" x1="147.9" y1="152.0" x2="147.9" y2="126.0" stroke-width="1.6"/>
+<line class="mc" x1="147.9" y1="126.0" x2="147.9" y2="100.0" stroke-width="1.6"/>
+<line class="mc" x1="201.9" y1="152.0" x2="201.9" y2="119.0" stroke-width="1.7"/>
+<line class="mc" x1="201.9" y1="119.0" x2="201.9" y2="86.0" stroke-width="1.7"/>
+<line class="mc" x1="255.9" y1="152.0" x2="255.9" y2="117.0" stroke-width="1.8"/>
+<line class="mc" x1="255.9" y1="117.0" x2="255.9" y2="82.0" stroke-width="1.8"/>
+<line class="mc" x1="309.9" y1="152.0" x2="309.9" y2="119.0" stroke-width="1.7"/>
+<line class="mc" x1="309.9" y1="119.0" x2="309.9" y2="86.0" stroke-width="1.7"/>
+<line class="mc" x1="363.8" y1="152.0" x2="363.8" y2="126.0" stroke-width="1.6"/>
+<line class="mc" x1="363.8" y1="126.0" x2="363.8" y2="100.0" stroke-width="1.6"/>
+<line class="m0" x1="417.8" y1="152.0" x2="417.8" y2="136.0" stroke-width="1.5"/>
+<line class="m0" x1="417.8" y1="136.0" x2="417.8" y2="120.0" stroke-width="1.5"/>
+<line class="mt" x1="94.0" y1="120.0" x2="121.0" y2="136.0" stroke-width="1.7"/>
+<line class="mt" x1="121.0" y1="136.0" x2="147.9" y2="152.0" stroke-width="1.7"/>
+<line class="mt" x1="147.9" y1="100.0" x2="174.9" y2="126.0" stroke-width="1.8"/>
+<line class="mt" x1="174.9" y1="126.0" x2="201.9" y2="152.0" stroke-width="1.8"/>
+<line class="mt" x1="201.9" y1="86.0" x2="228.9" y2="119.0" stroke-width="1.7"/>
+<line class="mt" x1="228.9" y1="119.0" x2="255.9" y2="152.0" stroke-width="1.7"/>
+<line class="mt" x1="309.9" y1="86.0" x2="282.9" y2="119.0" stroke-width="1.7"/>
+<line class="mt" x1="282.9" y1="119.0" x2="255.9" y2="152.0" stroke-width="1.7"/>
+<line class="mt" x1="363.8" y1="100.0" x2="336.9" y2="126.0" stroke-width="1.8"/>
+<line class="mt" x1="336.9" y1="126.0" x2="309.9" y2="152.0" stroke-width="1.8"/>
+<line class="mt" x1="417.8" y1="120.0" x2="390.8" y2="136.0" stroke-width="1.7"/>
+<line class="mt" x1="390.8" y1="136.0" x2="363.8" y2="152.0" stroke-width="1.7"/>
+<rect class="stack" x="116.2" y="34.0" width="279.4" height="38.0"/>
+<circle class="cg" cx="255.9" cy="53.0" r="5"/>
+<text class="lbl" x="255.9" y="26.0" text-anchor="middle">10 lb stack; CG (dot) 3.9 in above bearing</text>
+<path class="sup" d="M40.0,152.0 l-8,13 h16 z"/>
+<path class="sup" d="M471.8,152.0 l-8,13 h16 z"/>
+<text class="lbl" x="255.9" y="184.0" text-anchor="middle">16 in (406 mm) gap between desks</text>
+<text class="lbl" x="12" y="204.0">Peak member force for 10 lb (44 N) at mid-span:</text>
+<text class="lbl" x="24" y="221.0">bottom chord: 6.1 lb (27 N) T</text>
+<text class="lbl" x="24" y="238.0">top chord: 6.3 lb (28 N) C</text>
+<text class="lbl" x="24" y="255.0">vertical: 1.4 lb (6 N) C</text>
+<text class="lbl" x="24" y="272.0">diagonal: 1.3 lb (6 N) T</text>
+</svg>
+<svg viewBox="0 0 400 208" role="img" aria-label="ChatGPT section schematic" class="schem">
+<rect class="desk" x="40" y="148.0" width="320" height="14"/>
+<line class="mc" x1="168.2" y1="148.0" x2="168.2" y2="78.0" stroke-width="4"/>
+<line class="mc" x1="231.8" y1="148.0" x2="231.8" y2="78.0" stroke-width="4"/>
+<rect class="deck" x="162.2" y="68.0" width="75.5" height="10.0"/>
+<rect class="stack" x="60.3" y="30.0" width="279.4" height="38.0"/>
+<circle class="cg" cx="200.0" cy="49.0" r="5"/>
+<line class="dim" x1="200.0" y1="49.0" x2="234.2" y2="148.0"/>
+<path class="sup" d="M165.8,148.0 l-6,10 h12 z"/>
+<path class="sup" d="M234.2,148.0 l-6,10 h12 z"/>
+<text class="lbl" x="200.0" y="182.0" text-anchor="middle">bearing width 2.7 in, CG 3.9 in up</text>
+<text class="lbl" x="200.0" y="22.0" text-anchor="middle">10 lb stack, 11 in plates</text>
+</svg>
+  </div>
+  <figcaption>The deck block ties the two top chords over about 4.3 in (110 mm) at mid-span only. The 11 in plate is about four times the 2.7 in bearing width.</figcaption>
+</figure>
+
+<figure>
+  <p class="fig-title">Figure 3. Claude design: elevation and mid-span section, stack at 57.5 lb</p>
+  <div class="schem-row">
+<svg viewBox="0 0 512 460" role="img" aria-label="Claude elevation schematic" class="schem">
+<rect class="desk" x="0" y="343.5" width="52.7" height="14"/>
+<rect class="desk" x="459.1" y="343.5" width="52.7" height="14"/>
+<line class="mc" x1="40.0" y1="343.5" x2="110.5" y2="301.0" stroke-width="2.5"/>
+<line class="mc" x1="110.5" y1="301.0" x2="181.0" y2="258.5" stroke-width="2.5"/>
+<line class="mc" x1="181.0" y1="258.5" x2="218.4" y2="258.5" stroke-width="2.3"/>
+<line class="mc" x1="218.4" y1="258.5" x2="255.9" y2="258.5" stroke-width="2.3"/>
+<line class="mc" x1="255.9" y1="258.5" x2="293.3" y2="258.5" stroke-width="2.3"/>
+<line class="mc" x1="293.3" y1="258.5" x2="330.8" y2="258.5" stroke-width="2.3"/>
+<line class="mc" x1="330.8" y1="258.5" x2="401.3" y2="301.0" stroke-width="2.5"/>
+<line class="mc" x1="401.3" y1="301.0" x2="471.8" y2="343.5" stroke-width="2.5"/>
+<line class="mt" x1="40.0" y1="343.5" x2="147.9" y2="343.5" stroke-width="2.3"/>
+<line class="mt" x1="147.9" y1="343.5" x2="255.9" y2="343.5" stroke-width="2.3"/>
+<line class="mt" x1="255.9" y1="343.5" x2="363.8" y2="343.5" stroke-width="2.3"/>
+<line class="mt" x1="363.8" y1="343.5" x2="471.8" y2="343.5" stroke-width="2.3"/>
+<rect class="stack" x="116.2" y="34.0" width="279.4" height="218.5"/>
+<circle class="cg" cx="255.9" cy="143.2" r="5"/>
+<text class="lbl" x="255.9" y="26.0" text-anchor="middle">57.5 lb stack; CG (dot) 7.9 in above bearing</text>
+<path class="sup" d="M40.0,343.5 l-8,13 h16 z"/>
+<path class="sup" d="M471.8,343.5 l-8,13 h16 z"/>
+<text class="lbl" x="255.9" y="375.5" text-anchor="middle">16 in (406 mm) gap between desks</text>
+<path class="sup" d="M181.0,255.5 l-6,-11 h12 z"/>
+<path class="sup" d="M330.8,255.5 l-6,-11 h12 z"/>
+<text class="lbl" x="12" y="395.5">Peak member force for 10 lb (44 N) shared by the four knees:</text>
+<text class="lbl" x="24" y="412.5">leg: 4.8 lb (21 N) C</text>
+<text class="lbl" x="24" y="429.5">deck edge beam: 4.1 lb (18 N) C</text>
+<text class="lbl" x="24" y="446.5">tie: 4.1 lb (18 N) T</text>
+</svg>
+<svg viewBox="0 0 400 400" role="img" aria-label="Claude section schematic" class="schem">
+<rect class="desk" x="40" y="339.5" width="320" height="14"/>
+<line class="mc" x1="155.0" y1="339.5" x2="155.0" y2="254.5" stroke-width="4"/>
+<line class="mc" x1="245.0" y1="339.5" x2="245.0" y2="254.5" stroke-width="4"/>
+<rect class="deck" x="149.0" y="248.5" width="102.0" height="6.0"/>
+<rect class="stack" x="60.3" y="30.0" width="279.4" height="218.5"/>
+<circle class="cg" cx="200.0" cy="139.2" r="5"/>
+<line class="dim" x1="200.0" y1="139.2" x2="251.0" y2="339.5"/>
+<path class="sup" d="M149.0,339.5 l-6,10 h12 z"/>
+<path class="sup" d="M251.0,339.5 l-6,10 h12 z"/>
+<text class="lbl" x="200.0" y="373.5" text-anchor="middle">bearing width 4.0 in, CG 7.9 in up</text>
+<text class="lbl" x="200.0" y="22.0" text-anchor="middle">57.5 lb stack, 11 in plates</text>
+</svg>
+  </div>
+  <figcaption>The plates span over the short deck and bear on it above the knees. Two inclined legs carry the load to the feet; the bottom tie takes the outward thrust, so the desks see only vertical reactions and the deck edge beam is a strut between the knees with almost no bending.</figcaption>
+</figure>
+
+<figure>
+  <p class="fig-title">Figure 4. Gemini design: elevation and mid-span section, stack at 10 lb</p>
+  <div class="schem-row">
+<svg viewBox="0 0 512 332" role="img" aria-label="Gemini elevation schematic" class="schem">
+<rect class="desk" x="0" y="199.0" width="52.7" height="14"/>
+<rect class="desk" x="459.1" y="199.0" width="52.7" height="14"/>
+<rect class="deck" x="212.7" y="72.0" width="86.4" height="12.7"/>
+<line class="mt" x1="40.0" y1="199.0" x2="61.6" y2="199.0" stroke-width="1.9"/>
+<line class="mt" x1="61.6" y1="199.0" x2="83.2" y2="199.0" stroke-width="1.9"/>
+<line class="mt" x1="83.2" y1="199.0" x2="104.8" y2="199.0" stroke-width="1.9"/>
+<line class="mt" x1="104.8" y1="199.0" x2="126.4" y2="199.0" stroke-width="1.9"/>
+<line class="mt" x1="126.4" y1="199.0" x2="147.9" y2="199.0" stroke-width="1.9"/>
+<line class="mt" x1="147.9" y1="199.0" x2="169.5" y2="199.0" stroke-width="1.9"/>
+<line class="mt" x1="169.5" y1="199.0" x2="191.1" y2="199.0" stroke-width="2.2"/>
+<line class="mt" x1="191.1" y1="199.0" x2="212.7" y2="199.0" stroke-width="2.2"/>
+<line class="mt" x1="212.7" y1="199.0" x2="234.3" y2="199.0" stroke-width="2.3"/>
+<line class="mt" x1="234.3" y1="199.0" x2="255.9" y2="199.0" stroke-width="2.3"/>
+<line class="mt" x1="255.9" y1="199.0" x2="277.5" y2="199.0" stroke-width="2.3"/>
+<line class="mt" x1="277.5" y1="199.0" x2="299.1" y2="199.0" stroke-width="2.3"/>
+<line class="mt" x1="299.1" y1="199.0" x2="320.7" y2="199.0" stroke-width="2.2"/>
+<line class="mt" x1="320.7" y1="199.0" x2="342.3" y2="199.0" stroke-width="2.2"/>
+<line class="mt" x1="342.3" y1="199.0" x2="363.8" y2="199.0" stroke-width="1.9"/>
+<line class="mt" x1="363.8" y1="199.0" x2="385.4" y2="199.0" stroke-width="1.9"/>
+<line class="mt" x1="385.4" y1="199.0" x2="407.0" y2="199.0" stroke-width="1.9"/>
+<line class="mt" x1="407.0" y1="199.0" x2="428.6" y2="199.0" stroke-width="1.9"/>
+<line class="mt" x1="428.6" y1="199.0" x2="450.2" y2="199.0" stroke-width="1.9"/>
+<line class="mt" x1="450.2" y1="199.0" x2="471.8" y2="199.0" stroke-width="1.9"/>
+<line class="mc" x1="40.0" y1="199.0" x2="61.6" y2="170.4" stroke-width="2.1"/>
+<line class="mc" x1="61.6" y1="170.4" x2="83.2" y2="141.8" stroke-width="2.1"/>
+<line class="mc" x1="83.2" y1="141.8" x2="104.8" y2="113.3" stroke-width="2.1"/>
+<line class="mc" x1="104.8" y1="113.3" x2="126.4" y2="84.7" stroke-width="2.1"/>
+<line class="mc" x1="126.4" y1="84.7" x2="147.9" y2="84.7" stroke-width="2.0"/>
+<line class="mc" x1="147.9" y1="84.7" x2="169.5" y2="84.7" stroke-width="2.0"/>
+<line class="mc" x1="169.5" y1="84.7" x2="191.1" y2="84.7" stroke-width="2.1"/>
+<line class="mc" x1="191.1" y1="84.7" x2="212.7" y2="84.7" stroke-width="2.1"/>
+<line class="m0" x1="212.7" y1="84.7" x2="234.3" y2="84.7" stroke-width="1.5"/>
+<line class="m0" x1="234.3" y1="84.7" x2="255.9" y2="84.7" stroke-width="1.5"/>
+<line class="m0" x1="255.9" y1="84.7" x2="277.5" y2="84.7" stroke-width="1.5"/>
+<line class="m0" x1="277.5" y1="84.7" x2="299.1" y2="84.7" stroke-width="1.5"/>
+<line class="mc" x1="299.1" y1="84.7" x2="320.7" y2="84.7" stroke-width="2.1"/>
+<line class="mc" x1="320.7" y1="84.7" x2="342.3" y2="84.7" stroke-width="2.1"/>
+<line class="mc" x1="342.3" y1="84.7" x2="363.8" y2="84.7" stroke-width="2.0"/>
+<line class="mc" x1="363.8" y1="84.7" x2="385.4" y2="84.7" stroke-width="2.0"/>
+<line class="mc" x1="385.4" y1="84.7" x2="407.0" y2="113.3" stroke-width="2.1"/>
+<line class="mc" x1="407.0" y1="113.3" x2="428.6" y2="141.8" stroke-width="2.1"/>
+<line class="mc" x1="428.6" y1="141.8" x2="450.2" y2="170.4" stroke-width="2.1"/>
+<line class="mc" x1="450.2" y1="170.4" x2="471.8" y2="199.0" stroke-width="2.1"/>
+<line class="m0" x1="83.2" y1="199.0" x2="83.2" y2="170.4" stroke-width="1.5"/>
+<line class="m0" x1="83.2" y1="170.4" x2="83.2" y2="141.8" stroke-width="1.5"/>
+<line class="mt" x1="126.4" y1="199.0" x2="126.4" y2="141.8" stroke-width="1.7"/>
+<line class="mt" x1="126.4" y1="141.8" x2="126.4" y2="84.7" stroke-width="1.7"/>
+<line class="m0" x1="169.5" y1="199.0" x2="169.5" y2="141.8" stroke-width="1.5"/>
+<line class="m0" x1="169.5" y1="141.8" x2="169.5" y2="84.7" stroke-width="1.5"/>
+<line class="m0" x1="212.7" y1="199.0" x2="212.7" y2="141.8" stroke-width="1.6"/>
+<line class="m0" x1="212.7" y1="141.8" x2="212.7" y2="84.7" stroke-width="1.6"/>
+<line class="m0" x1="255.9" y1="199.0" x2="255.9" y2="141.8" stroke-width="1.6"/>
+<line class="m0" x1="255.9" y1="141.8" x2="255.9" y2="84.7" stroke-width="1.6"/>
+<line class="m0" x1="299.1" y1="199.0" x2="299.1" y2="141.8" stroke-width="1.6"/>
+<line class="m0" x1="299.1" y1="141.8" x2="299.1" y2="84.7" stroke-width="1.6"/>
+<line class="m0" x1="342.3" y1="199.0" x2="342.3" y2="141.8" stroke-width="1.5"/>
+<line class="m0" x1="342.3" y1="141.8" x2="342.3" y2="84.7" stroke-width="1.5"/>
+<line class="mt" x1="385.4" y1="199.0" x2="385.4" y2="141.8" stroke-width="1.7"/>
+<line class="mt" x1="385.4" y1="141.8" x2="385.4" y2="84.7" stroke-width="1.7"/>
+<line class="m0" x1="428.6" y1="199.0" x2="428.6" y2="170.4" stroke-width="1.5"/>
+<line class="m0" x1="428.6" y1="170.4" x2="428.6" y2="141.8" stroke-width="1.5"/>
+<line class="m0" x1="83.2" y1="141.8" x2="104.8" y2="170.4" stroke-width="1.5"/>
+<line class="m0" x1="104.8" y1="170.4" x2="126.4" y2="199.0" stroke-width="1.5"/>
+<line class="m0" x1="83.2" y1="199.0" x2="104.8" y2="141.8" stroke-width="1.5"/>
+<line class="m0" x1="104.8" y1="141.8" x2="126.4" y2="84.7" stroke-width="1.5"/>
+<line class="mt" x1="126.4" y1="84.7" x2="147.9" y2="141.8" stroke-width="1.8"/>
+<line class="mt" x1="147.9" y1="141.8" x2="169.5" y2="199.0" stroke-width="1.8"/>
+<line class="mc" x1="126.4" y1="199.0" x2="147.9" y2="141.8" stroke-width="1.7"/>
+<line class="mc" x1="147.9" y1="141.8" x2="169.5" y2="84.7" stroke-width="1.7"/>
+<line class="mt" x1="169.5" y1="84.7" x2="191.1" y2="141.8" stroke-width="1.7"/>
+<line class="mt" x1="191.1" y1="141.8" x2="212.7" y2="199.0" stroke-width="1.7"/>
+<line class="mc" x1="169.5" y1="199.0" x2="191.1" y2="141.8" stroke-width="1.8"/>
+<line class="mc" x1="191.1" y1="141.8" x2="212.7" y2="84.7" stroke-width="1.8"/>
+<line class="m0" x1="212.7" y1="84.7" x2="234.3" y2="141.8" stroke-width="1.5"/>
+<line class="m0" x1="234.3" y1="141.8" x2="255.9" y2="199.0" stroke-width="1.5"/>
+<line class="mc" x1="212.7" y1="199.0" x2="234.3" y2="141.8" stroke-width="1.6"/>
+<line class="mc" x1="234.3" y1="141.8" x2="255.9" y2="84.7" stroke-width="1.6"/>
+<line class="mc" x1="255.9" y1="84.7" x2="277.5" y2="141.8" stroke-width="1.6"/>
+<line class="mc" x1="277.5" y1="141.8" x2="299.1" y2="199.0" stroke-width="1.6"/>
+<line class="m0" x1="255.9" y1="199.0" x2="277.5" y2="141.8" stroke-width="1.5"/>
+<line class="m0" x1="277.5" y1="141.8" x2="299.1" y2="84.7" stroke-width="1.5"/>
+<line class="mc" x1="299.1" y1="84.7" x2="320.7" y2="141.8" stroke-width="1.8"/>
+<line class="mc" x1="320.7" y1="141.8" x2="342.3" y2="199.0" stroke-width="1.8"/>
+<line class="mt" x1="299.1" y1="199.0" x2="320.7" y2="141.8" stroke-width="1.7"/>
+<line class="mt" x1="320.7" y1="141.8" x2="342.3" y2="84.7" stroke-width="1.7"/>
+<line class="mc" x1="342.3" y1="84.7" x2="363.8" y2="141.8" stroke-width="1.7"/>
+<line class="mc" x1="363.8" y1="141.8" x2="385.4" y2="199.0" stroke-width="1.7"/>
+<line class="mt" x1="342.3" y1="199.0" x2="363.8" y2="141.8" stroke-width="1.8"/>
+<line class="mt" x1="363.8" y1="141.8" x2="385.4" y2="84.7" stroke-width="1.8"/>
+<line class="m0" x1="385.4" y1="84.7" x2="407.0" y2="141.8" stroke-width="1.5"/>
+<line class="m0" x1="407.0" y1="141.8" x2="428.6" y2="199.0" stroke-width="1.5"/>
+<line class="m0" x1="385.4" y1="199.0" x2="407.0" y2="170.4" stroke-width="1.5"/>
+<line class="m0" x1="407.0" y1="170.4" x2="428.6" y2="141.8" stroke-width="1.5"/>
+<rect class="stack" x="116.2" y="34.0" width="279.4" height="38.0"/>
+<circle class="cg" cx="255.9" cy="53.0" r="5"/>
+<text class="lbl" x="255.9" y="26.0" text-anchor="middle">10 lb stack; CG (dot) 5.7 in above bearing</text>
+<path class="sup" d="M40.0,199.0 l-8,13 h16 z"/>
+<path class="sup" d="M471.8,199.0 l-8,13 h16 z"/>
+<text class="lbl" x="255.9" y="231.0" text-anchor="middle">16 in (406 mm) gap between desks</text>
+<text class="lbl" x="12" y="251.0">Peak member force for 10 lb (44 N) at mid-span:</text>
+<text class="lbl" x="24" y="268.0">bottom chord: 4.0 lb (18 N) T</text>
+<text class="lbl" x="24" y="285.0">top chord: 3.2 lb (14 N) C</text>
+<text class="lbl" x="24" y="302.0">vertical: 0.9 lb (4 N) T</text>
+<text class="lbl" x="24" y="319.0">diagonal: 1.7 lb (7 N) T</text>
+</svg>
+<svg viewBox="0 0 400 255" role="img" aria-label="Gemini section schematic" class="schem">
+<rect class="desk" x="40" y="195.0" width="320" height="14"/>
+<line class="mc" x1="165.1" y1="195.0" x2="165.1" y2="80.7" stroke-width="4"/>
+<line class="mc" x1="234.9" y1="195.0" x2="234.9" y2="80.7" stroke-width="4"/>
+<rect class="deck" x="159.1" y="68.0" width="81.8" height="12.7"/>
+<rect class="stack" x="60.3" y="30.0" width="279.4" height="38.0"/>
+<circle class="cg" cx="200.0" cy="49.0" r="5"/>
+<line class="dim" x1="200.0" y1="49.0" x2="236.9" y2="195.0"/>
+<path class="sup" d="M163.1,195.0 l-6,10 h12 z"/>
+<path class="sup" d="M236.9,195.0 l-6,10 h12 z"/>
+<text class="lbl" x="200.0" y="229.0" text-anchor="middle">bearing width 2.9 in, CG 5.7 in up</text>
+<text class="lbl" x="200.0" y="22.0" text-anchor="middle">10 lb stack, 11 in plates</text>
+</svg>
+  </div>
+  <figcaption>The deepest truss, with the deck block on top of the top chord. With one plate the stack CG is 5.7 in (150 mm) above the bearings on a 2.9 in (74 mm) wide base.</figcaption>
+</figure>
+
+<h2 id="s4">4 Structural analysis</h2>
+
+<h3>4.1 Model</h3>
+<p>Each design is modelled as a 3D frame: both truss planes (or both side frames), cross members, deck links and bearings, with every member split into two beam elements so that member buckling is represented. The plate stack puts the gravity load at its real height. On ChatGPT and Gemini it is a stiff vertical post from the deck centre to the stack CG. On Claude it is a rigid pin-jointed body standing on the four knees, so each knee takes a quarter of the load and the knees are free to rotate under it. The model is solved for member forces and for its elastic buckling loads (linear eigenvalue buckling with the geometric stiffness of every member, after McGuire, Gallagher and Ziemian 2000). Joints are taken as rigid, which is generous for multi-part assemblies.</p>
+
+<h3>4.2 Member forces and stresses</h3>
+<p class="tbl-title">Table 4. Peak member forces per lb of load, and member buckling checks</p>
+<div class="tblwrap"><table>
+<thead><tr><th>Design</th><th>Member</th><th class="n">Force per lb of load</th><th class="n">Euler load of member, K = 1</th><th class="n">Load at which it buckles (hand check)</th></tr></thead>
+<tbody>
+<tr><td>ChatGPT</td><td>Top chord, second panel from mid-span</td><td class="n">0.63 C</td><td class="n">93 lb (410 N), 2.2 in panel</td><td class="n">150 lb (650 N)</td></tr>
+<tr><td></td><td>Bottom chord</td><td class="n">0.61 T</td><td class="n">n/a</td><td class="n">n/a</td></tr>
+<tr><td>Claude (knee load)</td><td>Leg (four legs)</td><td class="n">0.48 C</td><td class="n">37 lb (160 N), 6.5 in long</td><td class="n">77 lb (340 N)</td></tr>
+<tr><td></td><td>Tie (two ties), equals thrust per side frame</td><td class="n">0.41 T</td><td class="n">n/a</td><td class="n">n/a</td></tr>
+<tr><td></td><td>Deck edge beam (strut between knees)</td><td class="n">0.41 C</td><td class="n">n/a</td><td class="n">n/a</td></tr>
+<tr><td>Gemini</td><td>X-brace diagonal near support</td><td class="n">0.16 C</td><td class="n">2.5 lb (11 N), 4.8 in long</td><td class="n">16 lb (72 N)</td></tr>
+<tr><td></td><td>Top chord / bottom chord</td><td class="n">0.32 C / 0.40 T</td><td class="n">n/a</td><td class="n">n/a</td></tr>
+</tbody></table></div>
+<p>Hand checks with K = 1 treat each member as pinned at both ends. For the Gemini diagonals the hand check gives 16 lb, inside the 10 to 20 lb step in which the bridge failed. In the 3D model the rigid joints and the chords restrain the diagonals and raise their buckling load: the in-plane check in Table 8, whose lowest mode is buckling of the diagonals, gives 63 lb. Printed joints sit somewhere between pinned and rigid, so the diagonals could buckle anywhere between about 16 and 63 lb. Diagonal buckling therefore cannot be excluded as the start of the Gemini failure. A buckled diagonal in an X-braced panel hands its share to the tension diagonal, so on its own it softens the truss rather than collapsing it, but a softer truss also loses sideways stiffness.</p>
+
+<h3>4.3 Claude's A-frame: thrust and tie</h3>
+<p>The two legs of each side frame meet the deck at about 31&deg; to the horizontal. With the plates bearing at the knees, each leg carries 0.48 lb of compression per lb of load and the horizontal thrust at each foot is 0.41 lb per lb, matching hand statics (a quarter of the load divided by the sine and the tangent of the leg angle). The thrust is closed by the tie, and the deck edge beam carries the same force in compression between the knees. At 57.5 lb each tie carries about 24 lb (100 N), and the peak member stress, axial plus bending, is about 5.5 MPa (0.79 ksi). Because the tie closes the thrust, friction at the desks only has to resist small disturbances, not the arch thrust.</p>
+
+<h3>4.4 Vertical and sideways stiffness</h3>
+<p>Vertical stiffness under the load is high for all three: about 690 lb/in (120 N/mm) for ChatGPT, 1,300 lb/in (240 N/mm) for Claude, measured at the knees where the plates bear, and 920 lb/in (160 N/mm) for Gemini. At the held loads the load points sink by 0.011 to 0.043 in. The bridges did not fail by sagging.</p>
+<p>Sideways stiffness at the deck centre, for the bare bridge, is far lower: 9.4 lb/in (1.6 N/mm) for ChatGPT, 21 lb/in (3.7 N/mm) for Claude and 5.2 lb/in (0.92 N/mm) for Gemini, 63 to 180 times lower than vertically (Table 5). Gemini, the heaviest, is stiffer vertically than ChatGPT but the least stiff sideways, which is the direction that failed.</p>
+
+<h2 id="s5">5 How the load was applied</h2>
+
+<h3>5.1 Plates on a small deck</h3>
+<p>The plates are about 11 in (280 mm) across. The deck blocks are about 4.3 in (110 mm) long on ChatGPT and 3.4 in (86 mm) on Gemini, so on those two the load is a concentrated load at mid-span, the most severe position for bending and the least forgiving for stability. The plate overhangs the block on every side, so a small tilt of the deck shifts the whole stack's weight towards one plane. The Claude deck is about 5.9 in (150 mm) long between the knees, shorter than the plates, so the plates bridge it and bear on its ends over the knees. The deck then works as a strut between the knees with almost no bending, and the deck sinks only about 0.043 in at 57.5 lb. The frames do not show the plate contact directly, which is why the mid-deck case is carried as a sensitivity.</p>
+
+<h3>5.2 Eccentricity and the height of the stack</h3>
+<p>A plate lowered by hand is rarely centred to better than about 0.25 in (6.4 mm) across a 2.5 to 4 in wide bridge, and a printed part, a desk top or a plate face can easily be out of level by half a degree. Both are included as imperfections. Each 10 lb vinyl plate raises the stack by about 1.5 in. With one plate on ChatGPT the stack CG is about 3.9 in (99 mm) above the bearings; with one plate on Gemini it is 5.7 in (150 mm); with 57.5 lb on Claude it is 7.9 in (200 mm).</p>
+<p>In this model the height of the stack is not what sets the limit. It enters the roll-over check in one place only: an initial lean moves the CG sideways by the lean times the CG height. It has almost no effect on the sideways critical load. Going from 0.5 lb to 60 lb of stack changes the critical load by 3.2 % for ChatGPT, 0.20 % for Claude and 0.59 % for Gemini (Table 5). The critical load is set by the sideways stiffness of each bridge and by how much the compression in its members erodes that stiffness.</p>
+
+<h3>5.3 Sideways sway under vertical load</h3>
+<p>Vertical load puts the top chords (or Claude's legs and deck edge beams) into compression. Compression lowers the sideways stiffness of the bridge, and at the elastic critical load P<sub>cr</sub> the sideways stiffness reaches zero. Below that load any initial offset of the stack grows: the offset is multiplied by 1/(1 &minus; W/P<sub>cr</sub>), where W is the applied load (Timoshenko and Gere 1961). The bridge rolls off its bearings when the amplified offset reaches half the outer bearing width.</p>
+
+<p class="tbl-title">Table 5. Sideways stiffness and the effect of stack height</p>
+<div class="tblwrap"><table>
+<thead><tr><th></th><th class="n">ChatGPT</th><th class="n">Claude</th><th class="n">Gemini</th></tr></thead>
+<tbody>
+<tr><td>Vertical stiffness under the load, lb/in (N/mm) <span class="tag">computed</span></td><td class="n">690 (120)</td><td class="n">1,300 (240)</td><td class="n">920 (160)</td></tr>
+<tr><td>Sideways stiffness at deck centre, bare bridge, lb/in (N/mm) <span class="tag">computed</span></td><td class="n">9.4 (1.6)</td><td class="n">21 (3.7)</td><td class="n">5.2 (0.92)</td></tr>
+<tr><td>Vertical / sideways stiffness</td><td class="n">73</td><td class="n">63</td><td class="n">180</td></tr>
+<tr><td>Sideways critical load with 0.5 lb of stack, lb</td><td class="n">49</td><td class="n">67</td><td class="n">33</td></tr>
+<tr><td>Sideways critical load with 60 lb of stack, lb</td><td class="n">47</td><td class="n">67</td><td class="n">33</td></tr>
+<tr><td>Change from stack height, %</td><td class="n">3.2</td><td class="n">0.20</td><td class="n">0.59</td></tr>
+</tbody></table></div>
+<p>The ranking of sideways stiffness, Claude then ChatGPT then Gemini, is the ranking of the sideways critical loads and of the loads the bridges held.</p>
+
+<h3>5.4 Free bearing, hand placement and a proper load test</h3>
+<ul>
+  <li><strong>Free bearing.</strong> The desk edges give vertical support and friction only. Nothing stops a bearing from lifting, so once the stack CG passes the outer bearing line the bridge rolls as a rigid body. Separate desks can also differ slightly in height, which tilts the deck from the start.</li>
+  <li><strong>Placement.</strong> Lowering a plate by hand adds a brief push and some impact. A load released suddenly onto an elastic structure can double its response; for careful placement a factor of about 1.3 is reasonable. Applied to the computed limits, 1.3 lowers them to about 28, 43 and 20 lb. The factor is reported here and not applied elsewhere.</li>
+  <li><strong>A proper load test</strong> would hang the load low through the deck or apply it from a loading frame, centre it with a guide, hold or brace the bridge sideways as it would be held in use, add load in equal steps with a hold at each step, and measure vertical and sideways deflection with dial gauges. It would also record the failure on video from the side and from the end.</li>
+</ul>
+
+<h2 id="s6">6 Failure mechanisms and ultimate strength</h2>
+
+<h3>6.1 Capacity by failure mode</h3>
+<p class="tbl-title">Table 6. Computed capacity by failure mode, lb (N)</p>
+<div class="tblwrap"><table>
+<thead><tr><th>Mode</th><th class="n">ChatGPT</th><th class="n">Claude (knee load)</th><th class="n">Gemini</th></tr></thead>
+<tbody>
+<tr><td>Material rupture, along layers</td><td class="n">370 (1,600)</td><td class="n">470 (2,100)</td><td class="n">370 (1,700)</td></tr>
+<tr><td>Material rupture, across layers (weak-joint case)</td><td class="n">160 (730)</td><td class="n">210 (940)</td><td class="n">170 (740)</td></tr>
+<tr><td>Member buckling, hand check K = 1</td><td class="n">150 (650)</td><td class="n">77 (340)</td><td class="n">16 (72)</td></tr>
+<tr><td>Lowest elastic buckling mode, 3D, with stack (sideways)</td><td class="n">48 (210)</td><td class="n">67 (300)</td><td class="n">33 (150)</td></tr>
+<tr><td>Roll-over with imperfections (governing)</td><td class="n"><strong>37 (160)</strong></td><td class="n"><strong>56 (250)</strong></td><td class="n"><strong>26 (110)</strong></td></tr>
+<tr><td>Range of governing value, Section 6.4</td><td class="n">16 to 55</td><td class="n">28 to 81</td><td class="n">11 to 39</td></tr>
+<tr><td>Held in the video</td><td class="n">10 (44)</td><td class="n">57.5 (256)</td><td class="n">10 (44)</td></tr>
+</tbody></table></div>
+<p class="note">Claude values use the plates bearing at the knees. With the whole stack on the middle of the deck instead (sensitivity, Section 6.5) the deck edge beams bend, rupture falls to 96 lb (430 N) along layers and 43 lb (190 N) across layers, and roll-over to 52 lb (230 N). For Gemini, buckling of the diagonals (hand check 16 lb, rigid-joint model 63 lb) cannot be excluded as a competing mode (Section 4.2).</p>
+
+<figure>
+  <p class="fig-title">Figure 5. Computed capacity by failure mode for each bridge (lb, log scale)</p>
+  <div class="chartbox" role="region" tabindex="0" aria-label="Scrollable chart"><svg class="ix ch" data-kind="fixed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 410" role="group" aria-label="Computed capacity by failure mode, lb, log scale. ChatGPT: material rupture, along layers 370, member buckling, hand check k = 1 150, lowest elastic buckling mode, 3d (sideways) 48, roll-over with imperfections 37; Claude: material rupture, along layers 470, member buckling, hand check k = 1 77, lowest elastic buckling mode, 3d (sideways) 67, roll-over with imperfections 56; Gemini: material rupture, along layers 370, member buckling, hand check k = 1 16, lowest elastic buckling mode, 3d (sideways) 33, roll-over with imperfections 26."><title>Figure 5. Computed capacity by failure mode for each bridge (lb, log scale)</title><g class="lg" data-band="Material rupture, along layers"><rect class="ch-s1" x="64" y="12" width="14" height="12" rx="3"/><text class="ch-t" x="86" y="22">Material rupture, along layers</text></g><g class="lg" data-band="Member buckling, hand check K = 1"><rect class="ch-s2" x="293" y="12" width="14" height="12" rx="3"/><text class="ch-t" x="315" y="22">Member buckling, hand check K = 1</text></g><g class="lg" data-band="Lowest elastic buckling mode, 3D (sideways)"><rect class="ch-s3" x="64" y="34" width="14" height="12" rx="3"/><text class="ch-t" x="86" y="44">Lowest elastic buckling mode, 3D (sideways)</text></g><g class="lg" data-band="Roll-over with imperfections"><rect class="ch-s4" x="374.9" y="34" width="14" height="12" rx="3"/><text class="ch-t" x="396.9" y="44">Roll-over with imperfections</text></g><line class="ch-grid ix-deco" x1="64" y1="358" x2="666" y2="358"/><text class="ch-t" x="56" y="362" text-anchor="end">5</text><line class="ch-grid ix-deco" x1="64" y1="320.1" x2="666" y2="320.1"/><text class="ch-t" x="56" y="324.1" text-anchor="end">10</text><line class="ch-grid ix-deco" x1="64" y1="282.1" x2="666" y2="282.1"/><text class="ch-t" x="56" y="286.1" text-anchor="end">20</text><line class="ch-grid ix-deco" x1="64" y1="232" x2="666" y2="232"/><text class="ch-t" x="56" y="236" text-anchor="end">50</text><line class="ch-grid ix-deco" x1="64" y1="194" x2="666" y2="194"/><text class="ch-t" x="56" y="198" text-anchor="end">100</text><line class="ch-grid ix-deco" x1="64" y1="156.1" x2="666" y2="156.1"/><text class="ch-t" x="56" y="160.1" text-anchor="end">200</text><line class="ch-grid ix-deco" x1="64" y1="105.9" x2="666" y2="105.9"/><text class="ch-t" x="56" y="109.9" text-anchor="end">500</text><line class="ch-grid ix-deco" x1="64" y1="68" x2="666" y2="68"/><text class="ch-t" x="56" y="72" text-anchor="end">1,000</text><text class="ch-t ch-ax" x="16" y="213" text-anchor="middle" transform="rotate(-90 16 213)">Capacity, lb (log scale)</text><line class="ch-base ix-deco" x1="64" y1="358" x2="666" y2="358"/><text class="ch-t" x="164.3" y="376" text-anchor="middle">ChatGPT</text><text class="ch-t" x="365" y="376" text-anchor="middle">Claude</text><text class="ch-t" x="565.7" y="376" text-anchor="middle">Gemini</text><text class="ch-t ch-ax" x="365" y="396" text-anchor="middle">Bridge</text><g class="sr" id="fig5-1" data-band="Material rupture, along layers"><path class="ch-s1" d="M90.3,358 V126.8 Q90.3,122.8 94.3,122.8 H120.3 Q124.3,122.8 124.3,126.8 V358 Z"><title>ChatGPT, material rupture, along layers: 370 lb (1,600 N)</title></path><text class="ch-t ch-v" x="107.3" y="117.8" text-anchor="middle">370</text><path class="ch-s1" d="M291,358 V112.9 Q291,108.9 295,108.9 H321 Q325,108.9 325,112.9 V358 Z"><title>Claude, material rupture, along layers: 470 lb (2,100 N)</title></path><text class="ch-t ch-v" x="308" y="103.9" text-anchor="middle">470</text><path class="ch-s1" d="M491.7,358 V125.8 Q491.7,121.8 495.7,121.8 H521.7 Q525.7,121.8 525.7,125.8 V358 Z"><title>Gemini, material rupture, along layers: 370 lb (1,700 N)</title></path><text class="ch-t ch-v" x="508.7" y="116.8" text-anchor="middle">370</text></g><g class="sr" id="fig5-2" data-band="Member buckling, hand check K = 1"><path class="ch-s2" d="M128.3,358 V177 Q128.3,173 132.3,173 H158.3 Q162.3,173 162.3,177 V358 Z"><title>ChatGPT, member buckling, hand check k = 1: 150 lb (650 N)</title></path><text class="ch-t ch-v" x="145.3" y="168" text-anchor="middle">150</text><path class="ch-s2" d="M329,358 V212.6 Q329,208.6 333,208.6 H359 Q363,208.6 363,212.6 V358 Z"><title>Claude, member buckling, hand check k = 1: 77 lb (340 N)</title></path><text class="ch-t ch-v" x="346" y="203.6" text-anchor="middle">77</text><path class="ch-s2" d="M529.7,358 V297.8 Q529.7,293.8 533.7,293.8 H559.7 Q563.7,293.8 563.7,297.8 V358 Z"><title>Gemini, member buckling, hand check k = 1: 16 lb (72 N)</title></path><text class="ch-t ch-v" x="546.7" y="288.8" text-anchor="middle">16</text></g><g class="sr" id="fig5-3" data-band="Lowest elastic buckling mode, 3D (sideways)"><path class="ch-s3" d="M166.3,358 V238.7 Q166.3,234.7 170.3,234.7 H196.3 Q200.3,234.7 200.3,238.7 V358 Z"><title>ChatGPT, lowest elastic buckling mode, 3d (sideways): 48 lb (210 N)</title></path><text class="ch-t ch-v" x="183.3" y="229.7" text-anchor="middle">48</text><path class="ch-s3" d="M367,358 V219.8 Q367,215.8 371,215.8 H397 Q401,215.8 401,219.8 V358 Z"><title>Claude, lowest elastic buckling mode, 3d (sideways): 67 lb (300 N)</title></path><text class="ch-t ch-v" x="384" y="210.8" text-anchor="middle">67</text><path class="ch-s3" d="M567.7,358 V258.8 Q567.7,254.8 571.7,254.8 H597.7 Q601.7,254.8 601.7,258.8 V358 Z"><title>Gemini, lowest elastic buckling mode, 3d (sideways): 33 lb (150 N)</title></path><text class="ch-t ch-v" x="584.7" y="249.8" text-anchor="middle">33</text></g><g class="sr" id="fig5-4" data-band="Roll-over with imperfections"><path class="ch-s4" d="M204.3,358 V252.6 Q204.3,248.6 208.3,248.6 H234.3 Q238.3,248.6 238.3,252.6 V358 Z"><title>ChatGPT, roll-over with imperfections: 37 lb (160 N)</title></path><text class="ch-t ch-v" x="221.3" y="243.6" text-anchor="middle">37</text><path class="ch-s4" d="M405,358 V229.5 Q405,225.5 409,225.5 H435 Q439,225.5 439,229.5 V358 Z"><title>Claude, roll-over with imperfections: 56 lb (250 N)</title></path><text class="ch-t ch-v" x="422" y="220.5" text-anchor="middle">56</text><path class="ch-s4" d="M605.7,358 V272.3 Q605.7,268.3 609.7,268.3 H635.7 Q639.7,268.3 639.7,272.3 V358 Z"><title>Gemini, roll-over with imperfections: 26 lb (110 N)</title></path><text class="ch-t ch-v" x="622.7" y="263.3" text-anchor="middle">26</text></g></svg></div>
+  <figcaption>Material rupture along layers sits 8.4 to 15 times above the governing roll-over value for every design. Claude bars use the knee load case. <span class="ix-hint">Click a legend entry to hide or show a mode.</span> 1 lb = 4.45 N.</figcaption>
+</figure>
+
+<p>At the load step where each bridge gave way, the peak member stress in the model is about 2.4 MPa (0.36 ksi) for ChatGPT and 2.4 MPa (0.35 ksi) for Gemini at 20 lb, 5.4 % and 5.3 % of the along-layer strength. For Claude the failing step is taken as the next 5 lb step (62.5 lb, assumed); there the peak stress is about 5.9 MPa (0.86 ksi), 13 % of the along-layer strength, and at the 57.5 lb it held it is 5.5 MPa (0.79 ksi). In the knee case material strength is far from reached, which matches the narrator's report that nothing snapped. This conclusion for Claude rests on the knee load case: with the stack on the middle of the deck the peak stress would be about 27 MPa at 57.5 lb and 29 MPa at 62.5 lb, 60 to 65 % of the along-layer strength. The fact that it held 57.5 lb is consistent with both cases and does not decide between them.</p>
+
+<h3>6.2 Mode shapes</h3>
+<ul>
+  <li><strong>ChatGPT.</strong> The deck block and the top chords at the panel points next to it swing sideways together while the bottom chords stay near the bearings. The two planes rack as a parallelogram. The deck block ties the top chords only over its own length, and the 2.5 in spacing with no plan bracing gives a sideways stiffness of only 9.4 lb/in.</li>
+  <li><strong>Gemini.</strong> The same racking mode, with the whole top chord and deck moving sideways. The truss is deeper and its chords are thinner (4 mm against 5 mm), so its sideways stiffness at deck level, 5.2 lb/in, is the lowest of the three. Its sideways critical load, 33 lb, is below ChatGPT's 48 lb despite 48 g more plastic.</li>
+  <li><strong>Claude.</strong> The end frames sway sideways: the legs bend about their thin 6 mm axis while the deck moves across. The short legs, low deck and feet 4 in apart give the highest sideways stiffness of the three, 21 lb/in, and the highest sideways critical load, 67 lb.</li>
+</ul>
+
+<h3>6.3 Load against sideways offset</h3>
+<figure>
+  <p class="fig-title">Figure 6. Computed stack offset as a fraction of half the bearing width, against load</p>
+  <div class="chartbox" role="region" tabindex="0" aria-label="Scrollable chart"><svg class="ix ch" data-kind="fixed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" role="group" aria-label="Computed stack offset as a fraction of half the bearing width, against load in lb. Roll-over at 1. ChatGPT rises from 0.22 at 2.5 lb to 1.50 at 42.5 lb; Claude (knee load) rises from 0.15 at 2.5 lb to 1.50 at 60 lb; Gemini rises from 0.23 at 2.5 lb to 1.50 at 30 lb; Claude, mid-deck load rises from 0.15 at 2.5 lb to 1.50 at 57.5 lb. Held loads: ChatGPT 0.27 at 10 lb, Claude 1.13 at 57.5 lb, Gemini 0.30 at 10 lb; Claude mid-deck held point off scale at 2.3."><title>Figure 6. Computed stack offset as a fraction of half the bearing width, against load</title><g class="lg" data-band="ChatGPT"><line class="ch-l1" x1="64" y1="18" x2="80" y2="18" stroke-width="2.5"/><text class="ch-t" x="86" y="22">ChatGPT</text></g><g class="lg" data-band="Claude (knee load)"><line class="ch-l2" x1="148.1" y1="18" x2="164.1" y2="18" stroke-width="2.5"/><text class="ch-t" x="170.1" y="22">Claude (knee load)</text></g><g class="lg" data-band="Gemini"><line class="ch-l3" x1="301.5" y1="18" x2="317.5" y2="18" stroke-width="2.5"/><text class="ch-t" x="323.5" y="22">Gemini</text></g><g class="lg" data-band="Claude, mid-deck load (sensitivity)"><line class="ch-l2" x1="379.3" y1="18" x2="395.3" y2="18" stroke-width="2.5" stroke-dasharray="5 4"/><text class="ch-t" x="401.3" y="22">Claude, mid-deck load (sensitivity)</text></g><g class="lg" data-band="Roll-over line"><line class="ch-lm" x1="64" y1="40" x2="80" y2="40" stroke-width="2.5" stroke-dasharray="6 4"/><text class="ch-t" x="86" y="44">Roll-over line</text></g><g class="lg" data-band="Held loads"><path class="ch-mk0" d="M200.2,34 L206.2,40 L200.2,46 L194.2,40 Z"/><text class="ch-t" x="214.2" y="44">Held loads</text></g><g class="lg" data-band="Claude held, mid-deck (off scale)"><path class="ch-mk2" d="M303.2,34 L309.2,45 L297.2,45 Z"/><text class="ch-t" x="317.2" y="44">Claude held, mid-deck (off scale, 2.3)</text></g><line class="ch-grid ix-deco" x1="64" y1="368" x2="666" y2="368"/><text class="ch-t" x="56" y="372" text-anchor="end">0</text><line class="ch-grid ix-deco" x1="64" y1="318" x2="666" y2="318"/><text class="ch-t" x="56" y="322" text-anchor="end">0.25</text><line class="ch-grid ix-deco" x1="64" y1="268" x2="666" y2="268"/><text class="ch-t" x="56" y="272" text-anchor="end">0.5</text><line class="ch-grid ix-deco" x1="64" y1="218" x2="666" y2="218"/><text class="ch-t" x="56" y="222" text-anchor="end">0.75</text><line class="ch-grid ix-deco" x1="64" y1="168" x2="666" y2="168"/><text class="ch-t" x="56" y="172" text-anchor="end">1</text><line class="ch-grid ix-deco" x1="64" y1="118" x2="666" y2="118"/><text class="ch-t" x="56" y="122" text-anchor="end">1.25</text><line class="ch-grid ix-deco" x1="64" y1="68" x2="666" y2="68"/><text class="ch-t" x="56" y="72" text-anchor="end">1.5</text><text class="ch-t ch-ax" x="16" y="218" text-anchor="middle" transform="rotate(-90 16 218)">Offset / half bearing width (ratio)</text><line class="ch-base ix-deco" x1="64" y1="368" x2="666" y2="368"/><text class="ch-t" x="64" y="386" text-anchor="middle">0</text><text class="ch-t" x="139.2" y="386" text-anchor="middle">10</text><text class="ch-t" x="214.5" y="386" text-anchor="middle">20</text><text class="ch-t" x="289.8" y="386" text-anchor="middle">30</text><text class="ch-t" x="365" y="386" text-anchor="middle">40</text><text class="ch-t" x="440.2" y="386" text-anchor="middle">50</text><text class="ch-t" x="515.5" y="386" text-anchor="middle">60</text><text class="ch-t" x="590.8" y="386" text-anchor="middle">70</text><text class="ch-t" x="666" y="386" text-anchor="middle">80</text><text class="ch-t ch-ax" x="365" y="406" text-anchor="middle">Load, lb</text><g class="sr" id="fig6-1" data-band="ChatGPT"><polyline class="ch-l1" points="82.8,323.6 101.6,320.8 120.4,317.6 139.2,314 158.1,309.8 176.9,305.2 195.7,299.6 214.5,293 233.3,285.2 252.1,275.4 270.9,263.4 289.8,248 308.6,227.6 327.4,198.8 346.2,156 365,84.8 383.8,68" fill="none" stroke-width="2"/><circle class="ch-hit" cx="82.8" cy="323.6" r="5"><title>ChatGPT: 0.22 at 2.5 lb</title></circle><circle class="ch-hit" cx="101.6" cy="320.8" r="5"><title>ChatGPT: 0.24 at 5 lb</title></circle><circle class="ch-hit" cx="120.4" cy="317.6" r="5"><title>ChatGPT: 0.25 at 7.5 lb</title></circle><circle class="ch-hit" cx="139.2" cy="314" r="5"><title>ChatGPT: 0.27 at 10 lb</title></circle><circle class="ch-hit" cx="158.1" cy="309.8" r="5"><title>ChatGPT: 0.29 at 12.5 lb</title></circle><circle class="ch-hit" cx="176.9" cy="305.2" r="5"><title>ChatGPT: 0.31 at 15 lb</title></circle><circle class="ch-hit" cx="195.7" cy="299.6" r="5"><title>ChatGPT: 0.34 at 17.5 lb</title></circle><circle class="ch-hit" cx="214.5" cy="293" r="5"><title>ChatGPT: 0.38 at 20 lb</title></circle><circle class="ch-hit" cx="233.3" cy="285.2" r="5"><title>ChatGPT: 0.41 at 22.5 lb</title></circle><circle class="ch-hit" cx="252.1" cy="275.4" r="5"><title>ChatGPT: 0.46 at 25 lb</title></circle><circle class="ch-hit" cx="270.9" cy="263.4" r="5"><title>ChatGPT: 0.52 at 27.5 lb</title></circle><circle class="ch-hit" cx="289.8" cy="248" r="5"><title>ChatGPT: 0.60 at 30 lb</title></circle><circle class="ch-hit" cx="308.6" cy="227.6" r="5"><title>ChatGPT: 0.70 at 32.5 lb</title></circle><circle class="ch-hit" cx="327.4" cy="198.8" r="5"><title>ChatGPT: 0.85 at 35 lb</title></circle><circle class="ch-hit" cx="346.2" cy="156" r="5"><title>ChatGPT: 1.06 at 37.5 lb</title></circle><circle class="ch-hit" cx="365" cy="84.8" r="5"><title>ChatGPT: 1.42 at 40 lb</title></circle><circle class="ch-hit" cx="383.8" cy="68" r="5"><title>ChatGPT: 1.50 at 42.5 lb</title></circle></g><g class="sr" id="fig6-2" data-band="Claude (knee load)"><polyline class="ch-l2" points="82.8,338.2 101.6,336.8 120.4,335.4 139.2,333.6 158.1,331.8 176.9,330 195.7,327.8 214.5,325.4 233.3,322.8 252.1,319.8 270.9,316.4 289.8,312.6 308.6,308.2 327.4,303.2 346.2,297.4 365,290.4 383.8,282 402.6,271.8 421.4,259 440.2,242.4 459.1,220.2 477.9,189 496.7,141.6 515.5,68" fill="none" stroke-width="2"/><circle class="ch-hit" cx="82.8" cy="338.2" r="5"><title>Claude (knee load): 0.15 at 2.5 lb</title></circle><circle class="ch-hit" cx="101.6" cy="336.8" r="5"><title>Claude (knee load): 0.16 at 5 lb</title></circle><circle class="ch-hit" cx="120.4" cy="335.4" r="5"><title>Claude (knee load): 0.16 at 7.5 lb</title></circle><circle class="ch-hit" cx="139.2" cy="333.6" r="5"><title>Claude (knee load): 0.17 at 10 lb</title></circle><circle class="ch-hit" cx="158.1" cy="331.8" r="5"><title>Claude (knee load): 0.18 at 12.5 lb</title></circle><circle class="ch-hit" cx="176.9" cy="330" r="5"><title>Claude (knee load): 0.19 at 15 lb</title></circle><circle class="ch-hit" cx="195.7" cy="327.8" r="5"><title>Claude (knee load): 0.20 at 17.5 lb</title></circle><circle class="ch-hit" cx="214.5" cy="325.4" r="5"><title>Claude (knee load): 0.21 at 20 lb</title></circle><circle class="ch-hit" cx="233.3" cy="322.8" r="5"><title>Claude (knee load): 0.23 at 22.5 lb</title></circle><circle class="ch-hit" cx="252.1" cy="319.8" r="5"><title>Claude (knee load): 0.24 at 25 lb</title></circle><circle class="ch-hit" cx="270.9" cy="316.4" r="5"><title>Claude (knee load): 0.26 at 27.5 lb</title></circle><circle class="ch-hit" cx="289.8" cy="312.6" r="5"><title>Claude (knee load): 0.28 at 30 lb</title></circle><circle class="ch-hit" cx="308.6" cy="308.2" r="5"><title>Claude (knee load): 0.30 at 32.5 lb</title></circle><circle class="ch-hit" cx="327.4" cy="303.2" r="5"><title>Claude (knee load): 0.32 at 35 lb</title></circle><circle class="ch-hit" cx="346.2" cy="297.4" r="5"><title>Claude (knee load): 0.35 at 37.5 lb</title></circle><circle class="ch-hit" cx="365" cy="290.4" r="5"><title>Claude (knee load): 0.39 at 40 lb</title></circle><circle class="ch-hit" cx="383.8" cy="282" r="5"><title>Claude (knee load): 0.43 at 42.5 lb</title></circle><circle class="ch-hit" cx="402.6" cy="271.8" r="5"><title>Claude (knee load): 0.48 at 45 lb</title></circle><circle class="ch-hit" cx="421.4" cy="259" r="5"><title>Claude (knee load): 0.55 at 47.5 lb</title></circle><circle class="ch-hit" cx="440.2" cy="242.4" r="5"><title>Claude (knee load): 0.63 at 50 lb</title></circle><circle class="ch-hit" cx="459.1" cy="220.2" r="5"><title>Claude (knee load): 0.74 at 52.5 lb</title></circle><circle class="ch-hit" cx="477.9" cy="189" r="5"><title>Claude (knee load): 0.90 at 55 lb</title></circle><circle class="ch-hit" cx="496.7" cy="141.6" r="5"><title>Claude (knee load): 1.13 at 57.5 lb</title></circle><circle class="ch-hit" cx="515.5" cy="68" r="5"><title>Claude (knee load): 1.50 at 60 lb</title></circle></g><g class="sr" id="fig6-3" data-band="Gemini"><polyline class="ch-l3" points="82.8,323 101.6,318.8 120.4,313.6 139.2,307.4 158.1,299.6 176.9,289.6 195.7,276.4 214.5,258 233.3,231 252.1,187 270.9,103 289.8,68" fill="none" stroke-width="2"/><circle class="ch-hit" cx="82.8" cy="323" r="5"><title>Gemini: 0.23 at 2.5 lb</title></circle><circle class="ch-hit" cx="101.6" cy="318.8" r="5"><title>Gemini: 0.25 at 5 lb</title></circle><circle class="ch-hit" cx="120.4" cy="313.6" r="5"><title>Gemini: 0.27 at 7.5 lb</title></circle><circle class="ch-hit" cx="139.2" cy="307.4" r="5"><title>Gemini: 0.30 at 10 lb</title></circle><circle class="ch-hit" cx="158.1" cy="299.6" r="5"><title>Gemini: 0.34 at 12.5 lb</title></circle><circle class="ch-hit" cx="176.9" cy="289.6" r="5"><title>Gemini: 0.39 at 15 lb</title></circle><circle class="ch-hit" cx="195.7" cy="276.4" r="5"><title>Gemini: 0.46 at 17.5 lb</title></circle><circle class="ch-hit" cx="214.5" cy="258" r="5"><title>Gemini: 0.55 at 20 lb</title></circle><circle class="ch-hit" cx="233.3" cy="231" r="5"><title>Gemini: 0.69 at 22.5 lb</title></circle><circle class="ch-hit" cx="252.1" cy="187" r="5"><title>Gemini: 0.91 at 25 lb</title></circle><circle class="ch-hit" cx="270.9" cy="103" r="5"><title>Gemini: 1.32 at 27.5 lb</title></circle><circle class="ch-hit" cx="289.8" cy="68" r="5"><title>Gemini: 1.50 at 30 lb</title></circle></g><g class="sr" id="fig6-4" data-band="Claude, mid-deck load (sensitivity)"><polyline class="ch-l2" points="82.8,338.2 101.6,336.6 120.4,335 139.2,333.2 158.1,331.2 176.9,329 195.7,326.6 214.5,323.8 233.3,320.6 252.1,317.2 270.9,313 289.8,308.4 308.6,303 327.4,296.4 346.2,288.6 365,279 383.8,267 402.6,251.2 421.4,230 440.2,199.8 459.1,153.4 477.9,72.8 496.7,68" fill="none" stroke-width="1.5" stroke-dasharray="5 4"/><circle class="ch-hit" cx="82.8" cy="338.2" r="5"><title>Claude, mid-deck load (sensitivity): 0.15 at 2.5 lb</title></circle><circle class="ch-hit" cx="101.6" cy="336.6" r="5"><title>Claude, mid-deck load (sensitivity): 0.16 at 5 lb</title></circle><circle class="ch-hit" cx="120.4" cy="335" r="5"><title>Claude, mid-deck load (sensitivity): 0.17 at 7.5 lb</title></circle><circle class="ch-hit" cx="139.2" cy="333.2" r="5"><title>Claude, mid-deck load (sensitivity): 0.17 at 10 lb</title></circle><circle class="ch-hit" cx="158.1" cy="331.2" r="5"><title>Claude, mid-deck load (sensitivity): 0.18 at 12.5 lb</title></circle><circle class="ch-hit" cx="176.9" cy="329" r="5"><title>Claude, mid-deck load (sensitivity): 0.20 at 15 lb</title></circle><circle class="ch-hit" cx="195.7" cy="326.6" r="5"><title>Claude, mid-deck load (sensitivity): 0.21 at 17.5 lb</title></circle><circle class="ch-hit" cx="214.5" cy="323.8" r="5"><title>Claude, mid-deck load (sensitivity): 0.22 at 20 lb</title></circle><circle class="ch-hit" cx="233.3" cy="320.6" r="5"><title>Claude, mid-deck load (sensitivity): 0.24 at 22.5 lb</title></circle><circle class="ch-hit" cx="252.1" cy="317.2" r="5"><title>Claude, mid-deck load (sensitivity): 0.25 at 25 lb</title></circle><circle class="ch-hit" cx="270.9" cy="313" r="5"><title>Claude, mid-deck load (sensitivity): 0.28 at 27.5 lb</title></circle><circle class="ch-hit" cx="289.8" cy="308.4" r="5"><title>Claude, mid-deck load (sensitivity): 0.30 at 30 lb</title></circle><circle class="ch-hit" cx="308.6" cy="303" r="5"><title>Claude, mid-deck load (sensitivity): 0.33 at 32.5 lb</title></circle><circle class="ch-hit" cx="327.4" cy="296.4" r="5"><title>Claude, mid-deck load (sensitivity): 0.36 at 35 lb</title></circle><circle class="ch-hit" cx="346.2" cy="288.6" r="5"><title>Claude, mid-deck load (sensitivity): 0.40 at 37.5 lb</title></circle><circle class="ch-hit" cx="365" cy="279" r="5"><title>Claude, mid-deck load (sensitivity): 0.45 at 40 lb</title></circle><circle class="ch-hit" cx="383.8" cy="267" r="5"><title>Claude, mid-deck load (sensitivity): 0.51 at 42.5 lb</title></circle><circle class="ch-hit" cx="402.6" cy="251.2" r="5"><title>Claude, mid-deck load (sensitivity): 0.58 at 45 lb</title></circle><circle class="ch-hit" cx="421.4" cy="230" r="5"><title>Claude, mid-deck load (sensitivity): 0.69 at 47.5 lb</title></circle><circle class="ch-hit" cx="440.2" cy="199.8" r="5"><title>Claude, mid-deck load (sensitivity): 0.84 at 50 lb</title></circle><circle class="ch-hit" cx="459.1" cy="153.4" r="5"><title>Claude, mid-deck load (sensitivity): 1.07 at 52.5 lb</title></circle><circle class="ch-hit" cx="477.9" cy="72.8" r="5"><title>Claude, mid-deck load (sensitivity): 1.48 at 55 lb</title></circle><circle class="ch-hit" cx="496.7" cy="68" r="5"><title>Claude, mid-deck load (sensitivity): 1.50 at 57.5 lb</title></circle></g><g class="sr" id="fig6-5" data-band="Roll-over line"><line class="ch-lm" x1="64" y1="168" x2="666" y2="168" stroke-width="1.5" stroke-dasharray="6 4"><title>Roll-over line: 1.00</title></line></g><g class="sr" id="fig6-6" data-band="Held loads"><g><path class="ch-mk0" d="M139.2,308 L145.2,314 L139.2,320 L133.2,314 Z"/><title>Held loads, ChatGPT: 0.27 at 10 lb</title></g><g><path class="ch-mk0" d="M496.7,135.6 L502.7,141.6 L496.7,147.6 L490.7,141.6 Z"/><title>Held loads, Claude: 1.13 at 57.5 lb</title></g><g><path class="ch-mk0" d="M139.2,301.4 L145.2,307.4 L139.2,313.4 L133.2,307.4 Z"/><title>Held loads, Gemini: 0.30 at 10 lb</title></g></g><g class="sr" id="fig6-7" data-band="Claude held, mid-deck (off scale)"><g><path class="ch-mk2" d="M496.7,61 L503.7,74 L489.7,74 Z"/><title>Claude held, mid-deck (off scale): 2.35 at 57.5 lb</title></g></g></svg></div>
+  <figcaption>Central inputs: 0.25 in placement offset, 0.01 rad initial lean, modulus 2.5 GPa. A value of 1 means the stack CG has reached the outer bearing line and the bridge rolls over. Curves stop where they pass 1.5. The Claude held point (57.5 lb, knee load) plots at 1.1, just above the roll-over line: at central inputs the model is slightly low for Claude. The dashed curve is the Claude mid-deck sensitivity; its held point is off scale (2.3) and is drawn at the top edge. <span class="ix-hint">Click a legend entry to hide or show a series.</span></figcaption>
+</figure>
+
+<h3>6.4 Sensitivity</h3>
+<p>The governing value was recomputed for moduli of 1.5 GPa (low end of PETG), 2.0, 2.5 and 3.3 GPa (PLA), and for imperfections of half and twice the central values. The resulting ranges are 16 to 55 lb for ChatGPT, 28 to 81 lb for Claude and 11 to 39 lb for Gemini. Claude's held load of 57.5 lb and the assumed failing step of 62.5 lb both lie inside its range, and the central value, 56 lb, is 2.2 % below the load it held and 10 % below the assumed failing step. For ChatGPT and Gemini the lower bounds, 16 and 11 lb, fall between the 10 lb they held and the 20 lb step that failed, but the central values are 1.8 and 1.3 times that 20 lb step and 3.7 and 2.6 times the 10 lb they held. The model is therefore an order-of-magnitude tool: close for Claude, high by a factor of about two to four for the other two. Likely reasons are slack in the joints of the multi-part trusses, which the rigid-joint model does not capture, imperfections larger than assumed, and for Gemini the diagonal buckling discussed in Section 4.2.</p>
+
+<h3>6.5 Claude load case: knees or mid-deck</h3>
+<p class="tbl-title">Table 7. Claude results for the two load cases</p>
+<div class="tblwrap"><table>
+<thead><tr><th></th><th class="n">Plates on the knees (used)</th><th class="n">Whole stack at mid-deck (sensitivity)</th></tr></thead>
+<tbody>
+<tr><td>Leg force per lb of load</td><td class="n">0.48 C</td><td class="n">0.52 C</td></tr>
+<tr><td>Tie force per lb of load</td><td class="n">0.41 T</td><td class="n">0.46 T</td></tr>
+<tr><td>Vertical stiffness, lb/in</td><td class="n">1,300</td><td class="n">250</td></tr>
+<tr><td>Deflection at 57.5 lb, in</td><td class="n">0.043</td><td class="n">0.23</td></tr>
+<tr><td>Material rupture, along layers, lb</td><td class="n">470</td><td class="n">96</td></tr>
+<tr><td>Peak stress at 57.5 lb / 62.5 lb (assumed), MPa</td><td class="n">5.5 / 5.9</td><td class="n">27 / 29</td></tr>
+<tr><td>Member buckling, hand check K = 1, lb</td><td class="n">77</td><td class="n">71</td></tr>
+<tr><td>Sideways critical load, lb</td><td class="n">67</td><td class="n">62</td></tr>
+<tr><td>Roll-over with imperfections, lb</td><td class="n">56</td><td class="n">52</td></tr>
+<tr><td>In-plane check only, printed / bulk plastic, lb</td><td class="n">130 / 190</td><td class="n">100 / 140</td></tr>
+</tbody></table></div>
+<p>The governing mode is sideways instability in both cases, and the governing value moves only a little (56 against 52 lb). What changes is the margin on strength: large with the plates on the knees, modest with the stack at mid-deck.</p>
+
+<h3>6.6 Support slip</h3>
+<p>Friction between printed plastic and a laminate desk is roughly 0.3 times the normal load. The hand push during placement is a few percent of the plate weight, and the trusses produce no horizontal reaction under vertical load while Claude's tie closes its thrust. Slip at the bearings therefore does not start the failure. It follows it: once a bridge rolls, the bearing contact shifts to one edge and the bridge can slide or drop, as the Gemini truss did.</p>
+
+<h2 id="s7">7 Why the predictions missed</h2>
+
+<div class="grid2">
+<figure>
+  <p class="fig-title">Figure 7. Predicted, held and computed governing load (lb)</p>
+  <div class="chartbox" role="region" tabindex="0" aria-label="Scrollable chart"><svg class="ix ch" data-kind="fixed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 400" role="group" aria-label="Predicted, held and computed governing load, lb. ChatGPT: predicted 85, held 10, computed 37, range 16 to 55; Claude: predicted 150, held 57.5, computed 56, range 28 to 81; Gemini: predicted 300, held 10, computed 26, range 11 to 39."><title>Figure 7. Predicted, held and computed governing load (lb)</title><g class="lg" data-band="Predicted"><rect class="ch-s1" x="64" y="12" width="14" height="12" rx="3"/><text class="ch-t" x="86" y="22">Predicted</text></g><g class="lg" data-band="Held"><rect class="ch-s2" x="160.7" y="12" width="14" height="12" rx="3"/><text class="ch-t" x="182.7" y="22">Held</text></g><g class="lg" data-band="Computed governing"><rect class="ch-s3" x="225.9" y="12" width="14" height="12" rx="3"/><text class="ch-t" x="247.9" y="22">Computed governing</text></g><g class="lg" data-band="Computed range"><rect class="ch-s4" x="64" y="34" width="14" height="12" rx="3"/><text class="ch-t" x="86" y="44">Computed range</text></g><line class="ch-grid ix-deco" x1="64" y1="348" x2="456" y2="348"/><text class="ch-t" x="56" y="352" text-anchor="end">0</text><line class="ch-grid ix-deco" x1="64" y1="301.3" x2="456" y2="301.3"/><text class="ch-t" x="56" y="305.3" text-anchor="end">50</text><line class="ch-grid ix-deco" x1="64" y1="254.7" x2="456" y2="254.7"/><text class="ch-t" x="56" y="258.7" text-anchor="end">100</text><line class="ch-grid ix-deco" x1="64" y1="208" x2="456" y2="208"/><text class="ch-t" x="56" y="212" text-anchor="end">150</text><line class="ch-grid ix-deco" x1="64" y1="161.3" x2="456" y2="161.3"/><text class="ch-t" x="56" y="165.3" text-anchor="end">200</text><line class="ch-grid ix-deco" x1="64" y1="114.7" x2="456" y2="114.7"/><text class="ch-t" x="56" y="118.7" text-anchor="end">250</text><line class="ch-grid ix-deco" x1="64" y1="68" x2="456" y2="68"/><text class="ch-t" x="56" y="72" text-anchor="end">300</text><text class="ch-t ch-ax" x="16" y="208" text-anchor="middle" transform="rotate(-90 16 208)">Load, lb</text><line class="ch-base ix-deco" x1="64" y1="348" x2="456" y2="348"/><text class="ch-t" x="129.3" y="366" text-anchor="middle">ChatGPT</text><text class="ch-t" x="260" y="366" text-anchor="middle">Claude</text><text class="ch-t" x="390.7" y="366" text-anchor="middle">Gemini</text><text class="ch-t ch-ax" x="260" y="386" text-anchor="middle">Bridge</text><g class="sr" id="fig7-1" data-band="Predicted"><path class="ch-s1" d="M76.8,348 V272.7 Q76.8,268.7 80.8,268.7 H96.8 Q100.8,268.7 100.8,272.7 V348 Z"><title>ChatGPT, predicted: 85 lb</title></path><text class="ch-t ch-v" x="88.8" y="263.7" text-anchor="middle">85</text><path class="ch-s1" d="M207.5,348 V212 Q207.5,208 211.5,208 H227.5 Q231.5,208 231.5,212 V348 Z"><title>Claude, predicted: 150 lb</title></path><text class="ch-t ch-v" x="219.5" y="203" text-anchor="middle">150</text><path class="ch-s1" d="M338.2,348 V72 Q338.2,68 342.2,68 H358.2 Q362.2,68 362.2,72 V348 Z"><title>Gemini, predicted: 300 lb</title></path><text class="ch-t ch-v" x="350.2" y="63" text-anchor="middle">300</text></g><g class="sr" id="fig7-2" data-band="Held"><path class="ch-s2" d="M103.8,348 V342.7 Q103.8,338.7 107.8,338.7 H123.8 Q127.8,338.7 127.8,342.7 V348 Z"><title>ChatGPT, held: 10 lb</title></path><text class="ch-t ch-v" x="115.8" y="333.7" text-anchor="middle">10</text><path class="ch-s2" d="M234.5,348 V298.3 Q234.5,294.3 238.5,294.3 H254.5 Q258.5,294.3 258.5,298.3 V348 Z"><title>Claude, held: 57.5 lb</title></path><text class="ch-t ch-v" x="246.5" y="289.3" text-anchor="middle">57.5</text><path class="ch-s2" d="M365.2,348 V342.7 Q365.2,338.7 369.2,338.7 H385.2 Q389.2,338.7 389.2,342.7 V348 Z"><title>Gemini, held: 10 lb</title></path><text class="ch-t ch-v" x="377.2" y="333.7" text-anchor="middle">10</text></g><g class="sr" id="fig7-3" data-band="Computed governing"><path class="ch-s3" d="M130.8,348 V317.6 Q130.8,313.6 134.8,313.6 H150.8 Q154.8,313.6 154.8,317.6 V348 Z"><title>ChatGPT, computed governing: 37 lb</title></path><text class="ch-t ch-v" x="142.8" y="308.6" text-anchor="middle">37</text><path class="ch-s3" d="M261.5,348 V299.5 Q261.5,295.5 265.5,295.5 H281.5 Q285.5,295.5 285.5,299.5 V348 Z"><title>Claude, computed governing: 56 lb</title></path><text class="ch-t ch-v" x="273.5" y="290.5" text-anchor="middle">56</text><path class="ch-s3" d="M392.2,348 V328 Q392.2,324 396.2,324 H412.2 Q416.2,324 416.2,328 V348 Z"><title>Gemini, computed governing: 26 lb</title></path><text class="ch-t ch-v" x="404.2" y="319" text-anchor="middle">26</text></g><g class="sr" id="fig7-4" data-band="Computed range"><path class="ch-s4" d="M157.8,300.6 Q157.8,296.6 161.8,296.6 H177.8 Q181.8,296.6 181.8,300.6 V328.7 Q181.8,332.7 177.8,332.7 H161.8 Q157.8,332.7 157.8,328.7 Z"><title>ChatGPT, computed range: 16 to 55 lb</title></path><text class="ch-t ch-v" x="169.8" y="291.6" text-anchor="middle">16 to 55</text><path class="ch-s4" d="M288.5,276.4 Q288.5,272.4 292.5,272.4 H308.5 Q312.5,272.4 312.5,276.4 V317.8 Q312.5,321.8 308.5,321.8 H292.5 Q288.5,321.8 288.5,317.8 Z"><title>Claude, computed range: 28 to 81 lb</title></path><text class="ch-t ch-v" x="300.5" y="267.4" text-anchor="middle">28 to 81</text><path class="ch-s4" d="M419.2,316 Q419.2,312 423.2,312 H439.2 Q443.2,312 443.2,316 V333.4 Q443.2,337.4 439.2,337.4 H423.2 Q419.2,337.4 419.2,333.4 Z"><title>Gemini, computed range: 11 to 39 lb</title></path><text class="ch-t ch-v" x="431.2" y="307" text-anchor="middle">11 to 39</text></g></svg></div>
+  <figcaption><span class="ix-hint">Click a legend entry to hide or show a series.</span> The computed value is the governing roll-over limit; the range bar spans the sensitivity in Section 6.4.</figcaption>
+</figure>
+<div>
+<p class="tbl-title">Table 8. Core comparison, lb (N)</p>
+<div class="tblwrap"><table>
+<thead><tr><th></th><th class="n">ChatGPT</th><th class="n">Claude</th><th class="n">Gemini</th></tr></thead>
+<tbody>
+<tr><td>Predicted <span class="tag">shown</span></td><td class="n">85 (378)</td><td class="n">150 (667)</td><td class="n">300 (1,334)</td></tr>
+<tr><td>Held <span class="tag">shown</span></td><td class="n">10 (44)</td><td class="n">57.5 (256)</td><td class="n">10 (44)</td></tr>
+<tr><td>Computed governing <span class="tag">computed</span></td><td class="n">37 (160)</td><td class="n">56 (250)</td><td class="n">26 (110)</td></tr>
+<tr><td>Computed range</td><td class="n">16 to 55</td><td class="n">28 to 81</td><td class="n">11 to 39</td></tr>
+<tr><td>Governing mode</td><td class="n">roll-over</td><td class="n">roll-over</td><td class="n">roll-over</td></tr>
+<tr><td>Competing mode not excluded</td><td class="n">none found</td><td class="n">none found</td><td class="n">diagonal buckling, 16 to 63</td></tr>
+<tr><td>Computed / held</td><td class="n">3.7</td><td class="n">0.98</td><td class="n">2.6</td></tr>
+<tr><td>In-plane check only <span class="tag">computed</span></td><td class="n">310</td><td class="n">130</td><td class="n">63</td></tr>
+<tr><td>In-plane, bulk plastic <span class="tag">computed</span></td><td class="n">440</td><td class="n">190</td><td class="n">89</td></tr>
+<tr><td>Predicted / held</td><td class="n">8.5</td><td class="n">2.6</td><td class="n">30</td></tr>
+</tbody></table></div>
+</div>
+</div>
+
+<h3>7.1 What each prediction may have assumed</h3>
+<p>The video does not show the models' working, so this section is inference: it shows which simple checks give numbers near each prediction, not what each model actually did. "In-plane check only" is the lower of rupture and in-plane buckling with the stack height ignored, using printed properties. "In-plane, bulk plastic" repeats it with moulded PLA properties (modulus 3.5 GPa, tensile strength 60 MPa, compressive strength 80 MPa).</p>
+<ul>
+  <li><strong>ChatGPT, 85 lb.</strong> Below its in-plane checks (150 lb for top-chord panel buckling, 310 lb for the full in-plane check), so it may include a margin. It does not reflect the sideways mode at 37 lb.</li>
+  <li><strong>Claude, 150 lb.</strong> Between its in-plane check with printed properties (130 lb) and with bulk plastic (190 lb). That would fit a check of leg buckling in the plane of the frame, without the sideways sway of the legs about their thin axis.</li>
+  <li><strong>Gemini, 300 lb.</strong> Of the same order as the along-layer rupture load of its chords (370 lb). That would fit a member strength check in which the slender 3 mm diagonals and the sideways stability of a narrow, deep truss were not considered. Its own in-plane buckling check would already have dropped the figure to about 63 lb.</li>
+</ul>
+<p>Each prediction is of the same order as an in-plane, strength-type number, and none is near the sideways limit. None reflects how the load was applied: a stack of plates on a small deck, on a bridge resting freely on two desks with nothing holding it upright.</p>
+
+<h3>7.2 Why the low, wide A-frame did best</h3>
+<ul>
+  <li>It has the highest sideways stiffness of the three, 21 lb/in against 9.4 and 5.2 lb/in, from short legs, a low deck and the widest bearing, 4.0 in against 2.7 and 2.9 in.</li>
+  <li>The compression members are short, about 6.5 in, and few. Each one is a stocky strut rather than a long, thin chord.</li>
+  <li>The tie closes the arch thrust inside the bridge, so the desks see only vertical reactions and the feet need no friction to stay put.</li>
+  <li>The plates bridge the short deck and load the knees directly, so the deck carries almost no bending.</li>
+</ul>
+
+<h3>7.3 Why the heaviest truss gained nothing from its mass</h3>
+<ul>
+  <li>Its 149 g went into depth and many thin members in the vertical plane, the direction with plenty of reserve. That made it stiff vertically (920 lb/in) and the least stiff sideways (5.2 lb/in).</li>
+  <li>The bearing width is under 3 in, and there is no plan bracing to stop the top chord and deck from swinging sideways.</li>
+  <li>Its 3 mm diagonals are slender enough that their buckling, between about 16 and 63 lb depending on the joints, cannot be ruled out.</li>
+  <li>The stack starts 5.0 in above the bearings, the highest of the three, but in this model the stack height changes the sideways critical load by under 1 % (0.59 %). Height is not the main problem; sideways stiffness is.</li>
+  <li>The design looks like a through truss, in which a deck would normally hang between the bottom chords. Loaded on top, its compressed top chord has little sideways restraint.</li>
+</ul>
+
+<figure>
+  <p class="fig-title">Figure 8. Load per gram of bridge (lb/g)</p>
+  <div class="chartbox" role="region" tabindex="0" aria-label="Scrollable chart"><svg class="ix ch" data-kind="fixed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" role="group" aria-label="Load per gram of bridge, lb/g. ChatGPT: held per gram 0.099, predicted per gram 0.84, computed per gram 0.37; Claude: held per gram 0.44, predicted per gram 1.1, computed per gram 0.43; Gemini: held per gram 0.067, predicted per gram 2.0, computed per gram 0.17."><title>Figure 8. Load per gram of bridge (lb/g)</title><g class="lg" data-band="Held per gram"><rect class="ch-s2" x="64" y="12" width="14" height="12" rx="3"/><text class="ch-t" x="86" y="22">Held per gram</text></g><g class="lg" data-band="Predicted per gram"><rect class="ch-s1" x="185.9" y="12" width="14" height="12" rx="3"/><text class="ch-t" x="207.9" y="22">Predicted per gram</text></g><g class="lg" data-band="Computed per gram"><rect class="ch-s3" x="339.3" y="12" width="14" height="12" rx="3"/><text class="ch-t" x="361.3" y="22">Computed per gram</text></g><line class="ch-grid ix-deco" x1="64" y1="308" x2="666" y2="308"/><text class="ch-t" x="56" y="312" text-anchor="end">0</text><line class="ch-grid ix-deco" x1="64" y1="255.6" x2="666" y2="255.6"/><text class="ch-t" x="56" y="259.6" text-anchor="end">0.5</text><line class="ch-grid ix-deco" x1="64" y1="203.2" x2="666" y2="203.2"/><text class="ch-t" x="56" y="207.2" text-anchor="end">1</text><line class="ch-grid ix-deco" x1="64" y1="150.8" x2="666" y2="150.8"/><text class="ch-t" x="56" y="154.8" text-anchor="end">1.5</text><line class="ch-grid ix-deco" x1="64" y1="98.4" x2="666" y2="98.4"/><text class="ch-t" x="56" y="102.4" text-anchor="end">2</text><line class="ch-grid ix-deco" x1="64" y1="46" x2="666" y2="46"/><text class="ch-t" x="56" y="50" text-anchor="end">2.5</text><text class="ch-t ch-ax" x="16" y="177" text-anchor="middle" transform="rotate(-90 16 177)">Load per gram of bridge, lb/g</text><line class="ch-base ix-deco" x1="64" y1="308" x2="666" y2="308"/><text class="ch-t" x="164.3" y="326" text-anchor="middle">ChatGPT</text><text class="ch-t" x="365" y="326" text-anchor="middle">Claude</text><text class="ch-t" x="565.7" y="326" text-anchor="middle">Gemini</text><text class="ch-t ch-ax" x="365" y="346" text-anchor="middle">Bridge</text><g class="sr" id="fig8-1" data-band="Held per gram"><path class="ch-s2" d="M91.3,308 V301.6 Q91.3,297.6 95.3,297.6 H133.3 Q137.3,297.6 137.3,301.6 V308 Z"><title>ChatGPT, held per gram: 0.099 lb/g</title></path><text class="ch-t ch-v" x="114.3" y="292.6" text-anchor="middle">0.099</text><path class="ch-s2" d="M292,308 V266 Q292,262 296,262 H334 Q338,262 338,266 V308 Z"><title>Claude, held per gram: 0.44 lb/g</title></path><text class="ch-t ch-v" x="315" y="257" text-anchor="middle">0.44</text><path class="ch-s2" d="M492.7,308 V305 Q492.7,301 496.7,301 H534.7 Q538.7,301 538.7,305 V308 Z"><title>Gemini, held per gram: 0.067 lb/g</title></path><text class="ch-t ch-v" x="515.7" y="296" text-anchor="middle">0.067</text></g><g class="sr" id="fig8-2" data-band="Predicted per gram"><path class="ch-s1" d="M141.3,308 V223.8 Q141.3,219.8 145.3,219.8 H183.3 Q187.3,219.8 187.3,223.8 V308 Z"><title>ChatGPT, predicted per gram: 0.84 lb/g</title></path><text class="ch-t ch-v" x="164.3" y="214.8" text-anchor="middle">0.84</text><path class="ch-s1" d="M342,308 V192 Q342,188 346,188 H384 Q388,188 388,192 V308 Z"><title>Claude, predicted per gram: 1.1 lb/g</title></path><text class="ch-t ch-v" x="365" y="183" text-anchor="middle">1.1</text><path class="ch-s1" d="M542.7,308 V101 Q542.7,97 546.7,97 H584.7 Q588.7,97 588.7,101 V308 Z"><title>Gemini, predicted per gram: 2.0 lb/g</title></path><text class="ch-t ch-v" x="565.7" y="92" text-anchor="middle">2.0</text></g><g class="sr" id="fig8-3" data-band="Computed per gram"><path class="ch-s3" d="M191.3,308 V273.7 Q191.3,269.7 195.3,269.7 H233.3 Q237.3,269.7 237.3,273.7 V308 Z"><title>ChatGPT, computed per gram: 0.37 lb/g</title></path><text class="ch-t ch-v" x="214.3" y="264.7" text-anchor="middle">0.37</text><path class="ch-s3" d="M392,308 V267 Q392,263 396,263 H434 Q438,263 438,267 V308 Z"><title>Claude, computed per gram: 0.43 lb/g</title></path><text class="ch-t ch-v" x="415" y="258" text-anchor="middle">0.43</text><path class="ch-s3" d="M592.7,308 V293.9 Q592.7,289.9 596.7,289.9 H634.7 Q638.7,289.9 638.7,293.9 V308 Z"><title>Gemini, computed per gram: 0.17 lb/g</title></path><text class="ch-t ch-v" x="615.7" y="284.9" text-anchor="middle">0.17</text></g></svg></div>
+  <figcaption>Held load per gram is 0.099 for ChatGPT, 0.44 for Claude and 0.067 for Gemini. <span class="ix-hint">Click a legend entry to compare with the predicted and computed values per gram.</span></figcaption>
+</figure>
+
+<h2 id="s8">8 Lessons for asking an AI to design a structure</h2>
+<h3>8.1 What to put in the prompt</h3>
+<ul>
+  <li><strong>The load as it will really be applied:</strong> what it is (stacked 11 in plates, 1.5 in thick each), where it sits, how high it builds, and that it is placed by hand.</li>
+  <li><strong>The supports:</strong> resting freely on two desk edges, no fixings, friction only, desks possibly at slightly different heights.</li>
+  <li><strong>The checks required:</strong> member rupture, member buckling in both directions, sideways and torsional buckling of the whole bridge, and overturning of the bridge with the load on it.</li>
+  <li><strong>Material and printing:</strong> the filament, print orientation of each part, layer direction in each member, and how parts are joined.</li>
+  <li><strong>A safety factor</strong> on the weakest mode, for example 2 on instability for a hand-loaded test, and a request to state the governing mode and show the calculation.</li>
+</ul>
+<h3>8.2 How to check the answer</h3>
+<ul>
+  <li>Ask for the sideways stiffness at deck level and the sideways buckling load of the whole bridge under the full load. Here the sideways stiffness was 5.2 to 21 lb/in against 690 to 1,300 lb/in vertically, and the sideways limit governed every design.</li>
+  <li>Ask for the buckling load of every compression member about its weak axis, and for the unbraced length of the top chord.</li>
+  <li>Push the deck sideways with a finger before loading. A bridge that sways easily without load will sway more with it.</li>
+  <li>Run a small 3D frame model with the load where it will really sit, or have someone else run one, before trusting a capacity figure.</li>
+  <li>Compare the predicted capacity with the bridge's own weight. The predictions here were 380 to 910 times the bridge weight; the held loads were 30 to 200 times. For a light, slender printed structure, a ratio in the hundreds should come with the stability checks shown.</li>
+</ul>
+
+<h2 id="s9">9 Limitations</h2>
+<ul>
+  <li>Everything is estimated from a 71 s phone video. Dimensions, member sizes, joint details, material and print settings are inferred, not measured.</li>
+  <li>The Claude plates are assumed to bear at the knees as a rigid body; the frames suggest this but do not show the contact. The mid-deck case in Section 6.5 brackets it.</li>
+  <li>Joints are modelled as rigid and bearings as fixed sideways by friction and held down. Real printed joints and desk contacts are softer, which would lower the computed limits; this is the most likely reason the model is high for ChatGPT and Gemini.</li>
+  <li>The model is linear: elastic buckling with amplification of imperfections. It does not follow the large-displacement collapse or bearing lift-off in detail.</li>
+  <li>Plate thickness and diameter, the stack build-up and the imperfections are typical values. The ranges in Section 6.4 show how much they matter.</li>
+  <li>The numbers are order-of-magnitude: close for Claude, about two to four times high for ChatGPT and Gemini. They support the mechanism (sideways instability far below material strength) and the ranking; they are not a substitute for a measured test.</li>
+</ul>
+
+<h2 id="appA">Appendix A: inputs, method and revisions</h2>
+<ul class="appendix">
+  <li><strong>Inputs shown:</strong> 16 in gap; masses 101, 131, 149 g; predictions 85, 150, 300 lb; holds 10, 57.5, 10 lb; failing step 20 lb for ChatGPT and Gemini (second plate going on).</li>
+  <li><strong>Inputs estimated:</strong> 17 in bearing span; depths, widths and member sizes in Table 3; plate 11 in across and 3.8 mm thick per lb; placement offset 0.25 in; initial lean 0.01 rad; Claude plates bearing at the knees; Claude failing step taken as the next 5 lb step (62.5 lb, assumed).</li>
+  <li><strong>Material used:</strong> PLA, effective modulus 2.5 GPa, Poisson's ratio 0.35, tensile strength 45 MPa along layers and 20 MPa across, compressive 60 MPa, density 1.24 g/cm&sup3;. Bulk-plastic comparison: modulus 3.5 GPa, tensile 60 MPa, compressive 80 MPa.</li>
+  <li><strong>Model:</strong> 3D frame, 12 degrees of freedom per element, two elements per member, rigid joints, bearings held vertically and sideways at four points, one end free to slide. Deck blocks are stiff links. ChatGPT and Gemini: the stack is a stiff post from deck centre to stack CG. Claude: the stack is a rigid pin-jointed body on the four knees; its internal forces come from statics and each knee takes a quarter of the load.</li>
+  <li><strong>Static solve:</strong> unit load (at the stack CG, or a quarter at each Claude knee); member axial force and end moments give stresses (axial plus bending) and the rupture load against the strengths above. Vertical stiffness is load over the deflection of the load points. Sideways stiffness is a unit sideways force at the deck centre of the bare bridge over its sideways deflection.</li>
+  <li><strong>Buckling:</strong> eigenvalues of the elastic and geometric stiffness matrices. Because the stack height grows with load, the critical load is found where it equals the applied load. Modes are classed as sideways (global lateral) when the deck centre moves sideways.</li>
+  <li><strong>Roll-over:</strong> offset = (placement offset + lean x CG height) / (1 &minus; W/P<sub>cr</sub>); limit when offset equals half the outer bearing width.</li>
+  <li><strong>Sensitivity:</strong> modulus 1.5, 2.0, 2.5, 3.3 GPa times three imperfection levels (half, central, double); Claude mid-deck load case.</li>
+  <li><strong>Script:</strong> bridge_calc.py, a Python and NumPy script (available on request), builds the three models, runs the solves, draws the schematics in Figures 2 to 4 and writes every computed value in Tables 3 to 8 and Figures 5 to 8 to a results file (strict JSON). A separate check script confirms that every number on this page matches that file.</li>
+</ul>
+<p class="tbl-title">Revision history</p>
+<ul class="appendix">
+  <li><strong>r1, 7 Dec 2026.</strong> First issue.</li>
+  <li><strong>r2, 7 Dec 2026.</strong> Claude forces, stiffness, buckling and roll-over rerun with the plates bearing at the knees, so every Claude number uses one load case; the mid-deck case kept as a stated sensitivity (Section 6.5). Findings restated as order-of-magnitude, with sideways stiffness, not stack height, as the driver. Gemini diagonal buckling shown as a mode that cannot be excluded. Claude's 62.5 lb failing step marked as assumed. Modulus sensitivity extended to 1.5 GPa. Data-sheet values marked as from public summaries. Computed and scaled values given to two significant figures.</li>
+</ul>
+
+<h2 id="refs">Sources</h2>
+<ol class="sources">
+  <li>Original post and 71 s video: <a href="https://x.com/nataliexbz/status/2129225100503253105">x.com/nataliexbz/status/2129225100503253105</a>.</li>
+  <li>Ultimaker, PLA Technical Data Sheet (values from public summaries, to be confirmed).</li>
+  <li>Prusa Polymers, Prusament PLA Technical Data Sheet, v1.1, 2022 (values from public summaries, to be confirmed).</li>
+  <li>Prusa Polymers, Prusament PETG V0 Technical Data Sheet, 2023 (values from public summaries, to be confirmed).</li>
+  <li>Bambu Lab, PLA Basic Technical Data Sheet (values from public summaries, which differ; to be confirmed).</li>
+  <li>Bambu Lab, PETG Basic Technical Data Sheet, V2.0 (values from public summaries, to be confirmed).</li>
+  <li>Ahn, S.-H., Montero, M., Odell, D., Roundy, S. and Wright, P.K. (2002). Anisotropic material properties of fused deposition modeling ABS. Rapid Prototyping Journal 8(4), 248 to 257.</li>
+  <li>Song, Y., Li, Y., Song, W., Yee, K., Lee, K.-Y. and Tagarielli, V.L. (2017). Measurements of the mechanical response of unidirectional 3D-printed PLA. Materials and Design 123, 154 to 164.</li>
+  <li>Chac&oacute;n, J.M., Caminero, M.A., Garc&iacute;a-Plaza, E. and N&uacute;&ntilde;ez, P.J. (2017). Additive manufacturing of PLA structures using fused deposition modelling: effect of process parameters on mechanical properties and their optimal selection. Materials and Design 124, 143 to 157.</li>
+  <li>Gordelier, T.J., Thies, P.R., Turner, L. and Johanning, L. (2019). Optimising the FDM additive manufacturing process to achieve maximum tensile strength: a state-of-the-art review. Rapid Prototyping Journal 25(6), 953 to 971.</li>
+  <li>Timoshenko, S.P. and Gere, J.M. (1961). Theory of Elastic Stability, 2nd edition. McGraw-Hill.</li>
+  <li>McGuire, W., Gallagher, R.H. and Ziemian, R.D. (2000). Matrix Structural Analysis, 2nd edition. Wiley.</li>
+</ol>
+
+</article>
+</main>
+
+<script id="ix-v2">/* ix_toggle v2.2 js sha256 e90a87195df3ce35 */
+/* ix_toggle v2.2: legend toggles for r8 charts (svg.ix). Inline, no external script, no network.
+   v2.2 (3 Dec 2026): the hint may sit below the figure as an HTML footnote (owner rule: one-line title, everything
+   else in footnotes). An element with class ix-hint inside the chart's own <figure> (one r8 chart per figure) is
+   used when the SVG holds no text.ix-hint; it is shown only once the chart is armed (class ix-on).
+   v2 (3 Dec 2026) closed the seven shared review findings on v1 (82eee1fd30638a89); v2.1 closes the Gemini review of v2
+   (review/triage.md):
+   (1) scripts off: the static SVG is a plain chart. The script adds role, tabindex, aria-pressed, the hit area and the
+       hint (svg.ix-live); without script no element claims to be a control.
+   (2) keyboard focus: a visible :focus-visible ring on the key's hit area; the native outline is removed only on
+       charts whose hit areas exist (svg.ix-hits).
+   (3) accessible name: data-name, then data-band, when it contains the visible label; otherwise the visible label.
+       aria-pressed carries the state.
+   (4) hit area: the key's content (not the generator's background rect, which is made inert) padded 4 units, at least
+       18 units tall where neighbours allow, split from each neighbour in the middle of the smaller overlap, never
+       negative. Charts without layout yet (closed disclosure, display none) compute it when they first have a size.
+   (5) decoration: axis lines and .ix-deco are aria-hidden; tick labels stay readable. aria-describedby keeps existing
+       ids and the chart's <desc> and adds the hint.
+   (6) keys: Enter and Space both toggle; Space never scrolls the page; the last shown key is locked (aria-disabled),
+       says so in its tooltip and in a polite live region.
+   (7) a "Show all" button after each chart, named after the chart, appears once any series is hidden.
+   Also: tick labels use the fewest decimals that represent the step (relative tolerance 1e-9, cap 10), trimmed per
+   label where the generator printed them trimmed, so a redraw reads like the static chart; stack totals
+   keep the decimals the generator printed; the axis geometry is read from the chart's own static axis; print shows
+   every series and restores after, once per print, touching only charts with a hidden series; a second copy of the
+   script does nothing.
+   Markup contract (unchanged from r8): g.lg[data-band] keys (optional data-name); g.sr[data-band] series; g.pn panels
+   with data-top, data-bottom, data-unit, data-fix, data-int, data-cap; stacks use rect.b[data-i][data-v] and
+   text.tot[data-i]; share charts use circle.d[data-v] and polyline.m[data-v]; an optional text.ix-hint. */
+(function () {
+  "use strict";
+  if (window.IxToggle && window.IxToggle.version) return;  /* loaded twice: the first copy owns the page */
+  var NS = "http://www.w3.org/2000/svg", MIN_HIT = 18, PAD = 4, LOCKED = "At least one series stays shown", uid = 0;
+
+  function nice(vmax, cap, integer) {  /* mirrors the generator's nice(); changes go to both (triage finding 3) */
+    if (!(vmax > 0)) return [1, 0.2];
+    var k = Math.floor(Math.log10(vmax)), cs = [1, 2, 2.5, 5];
+    for (var p = k - 1; p <= k + 1; p++) {
+      for (var i = 0; i < cs.length; i++) {
+        var step = cs[i] * Math.pow(10, p), m = Math.ceil(vmax / step - 1e-9);
+        if (m <= 5) {
+          var top = m * step;
+          if (cap && top > cap) top = cap;
+          if (integer && step < 1) return [Math.max(1, Math.ceil(vmax)), 1];
+          return [top, step];
+        }
+      }
+    }
+    return [vmax, vmax / 5];
+  }
+
+  function decimals(step) {  /* fewest decimals that represent the step exactly, relative tolerance */
+    var d = 0, s = step;
+    while (d < 10 && (Math.round(s) === 0 || Math.abs(s - Math.round(s)) > 1e-9 * Math.abs(s))) { d++; s = step * Math.pow(10, d); }
+    return d;
+  }
+
+  function fmtD(v, d) {
+    return v.toLocaleString("en-US", { minimumFractionDigits: Math.abs(v) < 1e-12 ? 0 : d, maximumFractionDigits: d });
+  }
+
+  function fmt(v, step) {
+    return fmtD(v, step ? decimals(step) : (Math.abs(v - Math.round(v)) < 1e-9 * Math.max(1, Math.abs(v)) ? 0 : 1));
+  }
+
+  function c2(v) {  /* two decimals, trailing zeros dropped, ties to even as in the Python generator */
+    var t = v * 1000, s;
+    if (Number.isInteger(t) && Math.abs(t) % 10 === 5) {
+      var h = Math.floor(t / 10);
+      if (h % 2 !== 0) h += 1;
+      s = (h / 100).toFixed(2);
+    } else {
+      s = v.toFixed(2);
+    }
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s === "-0" ? "0" : s;
+  }
+
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function arr(list) { return Array.prototype.slice.call(list); }
+  function visible(g) { return g.style.display !== "none"; }
+  function tag(e) { return e.tagName.toLowerCase(); }
+
+  function trimmed(ax, unit) {  /* the generator printed each tick with its own fewest decimals (5, 7.5), not uniform (5.0, 7.5) */
+    var ds = ax ? arr(ax.querySelectorAll("text")).map(function (t) { return t.textContent.replace(unit, "").trim(); })
+      .filter(function (s) { return s && +s.replace(/,/g, "") !== 0; })
+      .map(function (s) { var m = /\.(\d+)/.exec(s); return m ? m[1].length : 0; }) : [];
+    return ds.length > 1 && Math.min.apply(null, ds) !== Math.max.apply(null, ds);
+  }
+
+  function axisGeometry(pn) {  /* read once from the static axis the generator drew */
+    if (pn._geo) return pn._geo;
+    var ax = pn.querySelector("g.ax"), ln = ax && ax.querySelector("line"), tx = ax && ax.querySelector("text");
+    pn._geo = {
+      x0: ln ? +ln.getAttribute("x1") : 78, x1: ln ? +ln.getAttribute("x2") : 838,
+      tx: tx ? +tx.getAttribute("x") : 71, fs: tx ? (tx.getAttribute("font-size") || 11) : 11,
+      fill: tx && tx.getAttribute("fill"), family: tx && tx.getAttribute("font-family"), trim: trimmed(ax, pn.dataset.unit || ""),
+      stroke: ln ? (ln.getAttribute("stroke") || "#dddddd") : "#dddddd", sw: ln ? (ln.getAttribute("stroke-width") || 0.6) : 0.6
+    };
+    return pn._geo;
+  }
+
+  function drawAxis(pn, ymax, step) {
+    var ax = pn.querySelector("g.ax");
+    if (!ax) return;
+    var g = axisGeometry(pn), top = +pn.dataset.top, bottom = +pn.dataset.bottom, unit = pn.dataset.unit || "";
+    while (ax.firstChild) ax.removeChild(ax.firstChild);
+    for (var i = 0, t = 0; t <= ymax * (1 + 1e-9); i++, t = i * step) {
+      var y = bottom - (bottom - top) * t / ymax, ta = { x: g.tx, y: c2(y + 3.5), "font-size": g.fs, "text-anchor": "end" };
+      if (g.fill) ta.fill = g.fill;
+      if (g.family) ta["font-family"] = g.family;
+      ax.appendChild(el("line", { x1: g.x0, y1: c2(y), x2: g.x1, y2: c2(y), stroke: g.stroke, "stroke-width": g.sw, "aria-hidden": "true" }));
+      var lab = g.trim ? t.toLocaleString("en-US", { maximumFractionDigits: decimals(step) }) : fmt(t, step);
+      ax.appendChild(el("text", ta, lab + unit));
+    }
+  }
+
+  function updateStack(pn) {
+    var groups = arr(pn.querySelectorAll("g.sr")).filter(visible), sums = {}, peak = 0;
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("rect.b"), function (r) { sums[r.dataset.i] = (sums[r.dataset.i] || 0) + (+r.dataset.v); });
+    });
+    for (var i in sums) peak = Math.max(peak, sums[i]);
+    var ax = nice(peak, null, pn.dataset.int === "1"), ymax = ax[0], top = +pn.dataset.top, bottom = +pn.dataset.bottom;
+    var yOf = function (v) { return bottom - (bottom - top) * v / ymax; };
+    drawAxis(pn, ymax, ax[1]);
+    var acc = {};
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("rect.b"), function (r) {
+        var a = acc[r.dataset.i] || 0, v = +r.dataset.v;
+        r.setAttribute("y", c2(yOf(a + v)));
+        r.setAttribute("height", c2(yOf(a) - yOf(a + v)));
+        acc[r.dataset.i] = a + v;
+      });
+    });
+    each(pn.querySelectorAll("text.tot"), function (t) {
+      var s = acc[t.dataset.i] || 0;
+      if (t._d === undefined) {  /* the decimals the generator printed for this total */
+        var m = /\.(\d+)/.exec(t.textContent);
+        t._d = t.textContent.trim() ? (m ? m[1].length : 0) : null;
+      }
+      t.textContent = t._d === null ? fmt(s, ax[1]) : fmtD(s, t._d);
+      t.setAttribute("y", c2(yOf(s) - 4));
+      t.style.display = s > 0 ? "" : "none";
+    });
+  }
+
+  function updateShare(pn) {
+    var groups = arr(pn.querySelectorAll("g.sr")).filter(visible), peak = 0;
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("circle.d"), function (c) { peak = Math.max(peak, +c.dataset.v); });
+      each(g.querySelectorAll("polyline.m"), function (p) { p.dataset.v.split(" ").forEach(function (v) { peak = Math.max(peak, +v); }); });
+    });
+    var ax = nice(peak, +pn.dataset.cap || null), ymax = ax[0], top = +pn.dataset.top, bottom = +pn.dataset.bottom;
+    var yOf = function (v) { return bottom - (bottom - top) * v / ymax; };
+    drawAxis(pn, ymax, ax[1]);
+    each(pn.querySelectorAll("g.sr"), function (g) {
+      each(g.querySelectorAll("circle.d"), function (c) { c.setAttribute("cy", c2(yOf(+c.dataset.v))); });
+      each(g.querySelectorAll("polyline.m"), function (p) {
+        var vs = p.dataset.v.split(" "), xs = p.getAttribute("points").split(" ").map(function (q) { return q.split(",")[0]; });
+        p.setAttribute("points", xs.map(function (x, i) { return x + "," + c2(yOf(+vs[i])); }).join(" "));
+      });
+    });
+  }
+
+  function redraw(svg) {
+    var kind = svg.dataset.kind;
+    each(svg.querySelectorAll("g.pn"), function (pn) {
+      if (pn.dataset.fix === "1") return;
+      if (kind === "stack") updateStack(pn); else if (kind === "share") updateShare(pn);
+    });
+  }
+
+  function keys(svg) { return arr(svg.querySelectorAll("g.lg")); }
+  function isOn(lg) { return lg.getAttribute("aria-pressed") === "true"; }
+
+  function say(svg, text) {  /* polite live region */
+    if (svg._status) svg._status.textContent = text;
+  }
+
+  function paint(svg) {  /* key look, last-key lock and the reset button follow the state */
+    var ks = keys(svg), on = ks.filter(isOn);
+    ks.forEach(function (lg) {
+      var shown = isOn(lg), locked = shown && on.length === 1;
+      lg.style.opacity = shown ? "" : "0.35";
+      var label = lg.querySelector("text:not(.ix-hint)");
+      if (label) label.setAttribute("text-decoration", shown ? "none" : "line-through");
+      if (locked) lg.setAttribute("aria-disabled", "true"); else lg.removeAttribute("aria-disabled");
+      var tip = lg.querySelector("title.ix-tip");
+      if (tip) tip.textContent = locked ? LOCKED : "Select to hide or show " + lg.getAttribute("aria-label");
+    });
+    if (svg._reset) svg._reset.hidden = on.length === ks.length;
+  }
+
+  function set(svg, lg, on) {
+    lg.setAttribute("aria-pressed", on ? "true" : "false");
+    each(svg.querySelectorAll("g.sr"), function (g) { if (g.dataset.band === lg.dataset.band) g.style.display = on ? "" : "none"; });
+  }
+
+  function toggle(svg, lg) {
+    var on = !isOn(lg);
+    if (!on && keys(svg).filter(isOn).length <= 1) { say(svg, LOCKED); return; }  /* the last shown series stays */
+    set(svg, lg, on);
+    redraw(svg);
+    paint(svg);
+    say(svg, "");
+  }
+
+  function showAll(svg) {
+    if (keys(svg).every(isOn)) return;
+    keys(svg).forEach(function (lg) { set(svg, lg, true); });
+    redraw(svg);
+    paint(svg);
+  }
+
+  function boxIn(m, b) {  /* the axis-aligned box of b after the affine map m (any sign of scale) */
+    var xs = [m.a * b.x + m.c * b.y + m.e, m.a * (b.x + b.width) + m.c * (b.y + b.height) + m.e];
+    var ys = [m.b * b.x + m.d * b.y + m.f, m.b * (b.x + b.width) + m.d * (b.y + b.height) + m.f];
+    return { x: Math.min(xs[0], xs[1]), y: Math.min(ys[0], ys[1]), width: Math.abs(xs[1] - xs[0]), height: Math.abs(ys[1] - ys[0]) };
+  }
+
+  function split(orig) {  /* pure: trims padded boxes {x,y,w,h} so that no two overlap; boundaries from the originals */
+    var out = orig.map(function (b) { return { x: b.x, y: b.y, w: b.w, h: b.h }; });
+    orig.forEach(function (o, i) {
+      orig.forEach(function (b, j) {
+        if (i === j) return;
+        var ox = Math.min(o.x + o.w, b.x + b.w) - Math.max(o.x, b.x), oy = Math.min(o.y + o.h, b.y + b.h) - Math.max(o.y, b.y);
+        if (ox <= 0 || oy <= 0) return;
+        var a = out[i], end, oc, bc;
+        if (ox <= oy) {  /* side by side: split in the middle of the horizontal overlap; which side by centre, ties by key order */
+          var mx = Math.max(o.x, b.x) + ox / 2;
+          oc = o.x + o.w / 2; bc = b.x + b.w / 2;
+          if (oc < bc || (oc === bc && i < j)) a.w = Math.min(a.x + a.w, mx) - a.x;
+          else { end = a.x + a.w; a.x = Math.max(a.x, mx); a.w = end - a.x; }
+        } else {  /* stacked: split in the middle of the vertical overlap */
+          var my = Math.max(o.y, b.y) + oy / 2;
+          oc = o.y + o.h / 2; bc = b.y + b.h / 2;
+          if (oc < bc || (oc === bc && i < j)) a.h = Math.min(a.y + a.h, my) - a.y;
+          else { end = a.y + a.h; a.y = Math.max(a.y, my); a.h = end - a.y; }
+        }
+      });
+    });
+    out.forEach(function (a) { a.w = Math.max(0, a.w); a.h = Math.max(0, a.h); });
+    return out;
+  }
+
+  function parts(lg) {
+    return arr(lg.children).filter(function (c) { var n = tag(c); return n !== "title" && n !== "desc" && !c.classList.contains("ix-hit2"); });
+  }
+
+  function hitAreas(svg) {  /* true once every key has its hit area */
+    if (svg.classList.contains("ix-hits")) return true;
+    try {
+      var rootM = svg.getScreenCTM();
+      if (!rootM) return false;
+      var inv = rootM.inverse(), ks = keys(svg), plan = [];
+      var toRoot = function (e) { return boxIn(inv.multiply(e.getScreenCTM()), e.getBBox()); };
+      for (var i = 0; i < ks.length; i++) {
+        var lg = ks[i], ps = parts(lg), bg = null, boxes = ps.map(toRoot);
+        if (ps.length > 1 && tag(ps[0]) === "rect") {  /* the generator's background: its box holds every other part */
+          var f = boxes[0];
+          if (boxes.slice(1).every(function (b) { return b.x >= f.x - 0.5 && b.y >= f.y - 0.5 && b.x + b.width <= f.x + f.width + 0.5 && b.y + b.height <= f.y + f.height + 0.5; })) {
+            bg = ps[0]; boxes = boxes.slice(1);
+          }
+        }
+        boxes = boxes.filter(function (b) { return b.width > 0 || b.height > 0; });
+        if (!boxes.length) return false;  /* no layout yet */
+        var x0 = Math.min.apply(null, boxes.map(function (b) { return b.x; })), y0 = Math.min.apply(null, boxes.map(function (b) { return b.y; }));
+        var x1 = Math.max.apply(null, boxes.map(function (b) { return b.x + b.width; })), y1 = Math.max.apply(null, boxes.map(function (b) { return b.y + b.height; }));
+        var h = Math.max(MIN_HIT, y1 - y0 + 2 * PAD), cy = (y0 + y1) / 2;
+        plan.push({ lg: lg, bg: bg, box: { x: x0 - PAD, w: x1 - x0 + 2 * PAD, y: cy - h / 2, h: h }, back: inv.multiply(lg.getScreenCTM()).inverse() });
+      }
+      var cut = split(plan.map(function (p) { return p.box; }));
+      plan.forEach(function (p, i) {
+        var b = boxIn(p.back, { x: cut[i].x, y: cut[i].y, width: cut[i].w, height: cut[i].h });
+        var r = el("rect", { "class": "ix-hit2", x: c2(b.x), y: c2(b.y), width: c2(b.width), height: c2(b.height), rx: 3 });
+        if (p.bg) { p.bg.classList.add("ix-bg"); p.lg.insertBefore(r, p.bg.nextSibling); }
+        else { var first = parts(p.lg)[0]; p.lg.insertBefore(r, first || null); }
+      });
+      svg.classList.add("ix-hits");
+      return true;
+    } catch (err) {  /* e.g. getBBox on an element without layout in some browsers: try again when it has a size */
+      return false;
+    }
+  }
+
+  function whenSized(svg) {  /* hit areas need layout: now, or when the chart first gets a size, whatever hid it */
+    if (svg.getClientRects().length && hitAreas(svg)) return;
+    var ro = null, retry = function () {
+      if (!svg.getClientRects().length || !hitAreas(svg)) return;
+      if (ro) ro.disconnect();
+      document.removeEventListener("toggle", retry, true);
+      svg.removeEventListener("focusin", retry);
+      svg.removeEventListener("pointerover", retry);
+    };
+    /* ResizeObserver covers any container in a rendering browser; a disclosure opening (any depth) and the reader's
+       first focus or pointer on the chart are frame-independent retries, so a key never takes focus without its ring. */
+    if (window.ResizeObserver) { ro = new ResizeObserver(retry); ro.observe(svg); }
+    document.addEventListener("toggle", retry, true);
+    svg.addEventListener("focusin", retry);
+    svg.addEventListener("pointerover", retry);
+  }
+
+  function arm(svg) {
+    if (svg.classList.contains("ix-live")) return;
+    each(svg.querySelectorAll("g.ax line"), function (ln) { ln.setAttribute("aria-hidden", "true"); });
+    each(svg.querySelectorAll(".ix-deco"), function (d) { d.setAttribute("aria-hidden", "true"); });
+    var hint = svg.querySelector("text.ix-hint"), fig = svg.closest("figure");
+    if (!hint && fig && fig.querySelectorAll("svg.ix").length === 1) hint = fig.querySelector(".ix-hint");
+    if (hint) {
+      if (!hint.id) hint.id = "ixh-" + (++uid);
+      if (!(hint instanceof SVGElement)) hint.classList.add("ix-on");
+      var ids = (svg.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+      arr(svg.children).filter(function (c) { return tag(c) === "desc"; }).forEach(function (d) {
+        if (!d.id) d.id = "ixd-" + (++uid);
+        ids.push(d.id);
+      });
+      ids.push(hint.id);
+      svg.setAttribute("aria-describedby", ids.filter(function (v, i) { return ids.indexOf(v) === i; }).join(" "));
+    }
+    keys(svg).forEach(function (lg) {
+      var label = lg.querySelector("text:not(.ix-hint)"), vis = label ? label.textContent.trim() : "", name = vis || lg.dataset.band || "";
+      [lg.dataset.name, lg.dataset.band].some(function (c) {
+        if (c && vis && c.toLowerCase().indexOf(vis.toLowerCase()) >= 0) { name = c; return true; }
+        return false;
+      });
+      lg.setAttribute("role", "button");
+      lg.setAttribute("tabindex", "0");
+      lg.setAttribute("aria-pressed", "true");
+      lg.setAttribute("aria-label", name);
+      arr(lg.children).filter(function (c) { return tag(c) === "title"; }).forEach(function (t) { lg.removeChild(t); });
+      lg.insertBefore(el("title", { "class": "ix-tip" }), lg.firstChild);
+      lg.addEventListener("click", function () { toggle(svg, lg); });
+      lg.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); toggle(svg, lg); }
+      });
+    });
+    var title = arr(svg.children).filter(function (c) { return tag(c) === "title"; })[0], tt = title ? title.textContent.trim() : "";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ix-reset";
+    btn.textContent = "Show all";
+    btn.setAttribute("aria-label", tt ? "Show all, " + tt : "Show all");
+    btn.hidden = true;
+    btn.addEventListener("click", function () { showAll(svg); say(svg, ""); var k = keys(svg)[0]; if (k) k.focus(); });
+    var status = document.createElement("span");
+    status.className = "ix-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    svg.parentNode.insertBefore(btn, svg.nextSibling);
+    svg.parentNode.insertBefore(status, btn.nextSibling);
+    svg._reset = btn;
+    svg._status = status;
+    svg.classList.add("ix-live");
+    paint(svg);
+    whenSized(svg);
+  }
+
+  var saved = null;
+  window.addEventListener("beforeprint", function () {
+    if (saved) return;  /* a second beforeprint before afterprint keeps the first saved view */
+    saved = [];
+    each(document.querySelectorAll("svg.ix-live"), function (svg) {
+      var st = keys(svg).map(isOn);
+      if (st.every(Boolean)) return;
+      saved.push([svg, st]);
+      showAll(svg);
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    (saved || []).forEach(function (s) {
+      keys(s[0]).forEach(function (lg, i) { set(s[0], lg, s[1][i]); });
+      redraw(s[0]);
+      paint(s[0]);
+    });
+    saved = null;
+  });
+
+  window.IxToggle = { version: "2.2", fmt: fmt, nice: nice, decimals: decimals, _split: split };
+  each(document.querySelectorAll("svg.ix"), arm);
+})();
+</script>
+<script>
+/* The shared chart script has now armed the interactive legends. */
+document.querySelectorAll("svg.ix-live").forEach(function (chart) {
+  const series = new Map(Array.from(chart.querySelectorAll("g.sr"), group => [group.dataset.band, group.id]));
+  chart.querySelectorAll("g.lg").forEach(function (key) {
+    const id = series.get(key.dataset.band);
+    if (id) key.setAttribute("aria-controls", id);
+  });
+});
+</script>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

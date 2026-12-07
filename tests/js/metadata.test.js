@@ -391,7 +391,8 @@ test('source metadata meets the required coverage floors', () => {
   // plus the noindex data-chart worked example,
   // plus the two Energy Street megaproject articles and their 13 companion pages.
   // plus four Deckhand Chronicles articles (N1, N6, T1, anode design).
-  expect(sources).toHaveLength(159);
+  // plus the 3D printed bridge design and testing article.
+  expect(sources).toHaveLength(160);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],
     ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],

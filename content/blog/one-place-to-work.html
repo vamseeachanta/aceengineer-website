@@ -1,0 +1,1199 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Keep each engineering job in one place, with its files, tools, prompts and record of changes, let the AI assistant work only there, and keep every machine in sync with it.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="One place to work (new version)">
+    <meta property="og:description" content="Keep each engineering job in one place, with its files, tools, prompts and record of changes, let the AI assistant work only there, and keep every machine in sync with it.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/one-place-to-work.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="One place to work (new version)">
+    <meta name="twitter:description" content="Keep each engineering job in one place, with its files, tools, prompts and record of changes, let the AI assistant work only there, and keep every machine in sync with it.">
+
+    <title>One place to work (new version) | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/one-place-to-work.html#article",
+    "headline": "One place to work (new version)",
+    "description": "Keep each engineering job in one place, with its files, tools, prompts and record of changes, let the AI assistant work only there, and keep every machine in sync with it.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-07",
+    "dateModified": "2026-12-07",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/one-place-to-work.html",
+    "articleSection": "Main Street · Working with AI models",
+    "wordCount": "2532"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "One place to work (new version)",
+            "item": "https://www.aceengineer.com/blog/one-place-to-work.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-one-place-to-work-reset">#ae-one-place-to-work :where(*:not(svg, svg *)){all:revert}</style>
+<style>#ae-one-place-to-work{
+  color-scheme: light;
+
+  --ace-mark-navy: #0B3D91;
+  --ace-navy: #0b3d5c;
+  --ace-teal: #2BB2A6;
+  --ace-teal-deep: #0e7e88;
+  --ace-teal-ink: #0d7680;
+  --ace-teal-lift: #3FC4B8;
+  --ace-ink: #26323a;
+  --ace-muted: #5a6b76;
+  --ace-tint: #eef4f8;
+  --ace-hairline: #d0d7de;
+  --ace-underline: #b8c9d4;
+  --ace-paper: #ffffff;
+
+  --hs-font-ui: "Segoe UI", Helvetica, Arial, sans-serif;
+  --hs-font-body: Georgia, "Times New Roman", serif;
+  --hs-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --hs-fs-xs: 11.5px;
+  --hs-fs-sm: 13px;
+  --hs-fs-md: 14.5px;
+  --hs-fs-body: 16px;
+  --hs-fs-lg: 18px;
+  --hs-fs-h3: 17px;
+  --hs-fs-h2: clamp(20px, 1.1vw + 14px, 24px);
+  --hs-fs-h1: clamp(24px, 1.8vw + 16px, 34px);
+  --hs-lh: 1.55;
+  --hs-lh-tight: 1.2;
+  --hs-track-kicker: .18em;
+
+  --hs-s1: 4px; --hs-s2: 8px; --hs-s3: 12px; --hs-s4: 16px; --hs-s5: 24px; --hs-s6: 32px; --hs-s7: 48px;
+  --hs-gutter: 28px;
+  --hs-gap: 20px;
+  --hs-max: 1240px;
+
+  --hs-radius: 0;
+  --hs-radius-sm: 2px;
+  --hs-rule: 3px;
+  --hs-rule-section: 1.5px;
+  --hs-sq: 6px;
+
+  --hs-shadow-1: 0 1px 2px rgba(11, 61, 92, .08);
+  --hs-shadow-2: 0 6px 18px rgba(11, 61, 92, .14);
+
+  --hs-bg: var(--ace-tint);
+  --hs-surface: var(--ace-paper);
+  --hs-surface-2: var(--ace-tint);
+  --hs-text: var(--ace-ink);
+  --hs-text-muted: var(--ace-muted);
+  --hs-heading: var(--ace-navy);
+  --hs-kicker: var(--ace-teal-ink);
+  --hs-link: var(--ace-navy);
+  --hs-link-line: var(--ace-underline);
+  --hs-line: var(--ace-hairline);
+  --hs-line-mid: var(--ace-underline);
+  --hs-line-strong: var(--ace-navy);
+  --hs-accent: var(--ace-teal);
+  --hs-rule-alt: var(--ace-navy);
+  --hs-primary: var(--ace-navy);
+  --hs-on-primary: #ffffff;
+  --hs-select: var(--ace-tint);
+  --hs-code-bg: var(--ace-paper);
+  --hs-band: var(--ace-navy);
+  --hs-on-band: #ffffff;
+  --hs-band-accent: var(--ace-teal-lift);
+  --hs-focus: var(--ace-teal-deep);
+
+  --hs-chart-1: var(--ace-teal);
+  --hs-chart-2: var(--ace-navy);
+
+  --hs-ok: #1a6b34;   --hs-ok-bg: #e6f3ea;   --hs-ok-line: #2e8b57;
+  --hs-warn: #8a5300; --hs-warn-bg: #fff3dc; --hs-warn-line: #d99a2b;
+  --hs-crit: #b42318; --hs-crit-bg: #fdecea; --hs-crit-line: #d03b3b;
+}
+
+@media (prefers-color-scheme: dark) {
+  #ae-one-place-to-work:not([data-theme="light"]){
+    color-scheme: dark;
+    --hs-bg: #061a28;
+    --hs-surface: #0b2638;
+    --hs-surface-2: #10324a;
+    --hs-text: #e4edf2;
+    --hs-text-muted: #9db2c0;
+    --hs-heading: #ffffff;
+    --hs-kicker: var(--ace-teal-lift);
+    --hs-link: #e4edf2;
+    --hs-link-line: var(--ace-teal-lift);
+    --hs-line: #21475f;
+    --hs-line-mid: #33607a;
+    --hs-line-strong: #4f7f99;
+    --hs-accent: var(--ace-teal-lift);
+    --hs-rule-alt: #9db2c0;
+    --hs-primary: var(--ace-teal-lift);
+    --hs-on-primary: #062233;
+    --hs-select: #123a52;
+    --hs-code-bg: #081f2f;
+    --hs-band: #04131e;
+    --hs-on-band: #e4edf2;
+    --hs-band-accent: var(--ace-teal-lift);
+    --hs-focus: var(--ace-teal-lift);
+    --hs-chart-1: var(--ace-teal-lift);
+    --hs-chart-2: #4f7f99;
+    --hs-shadow-1: 0 1px 2px rgba(0, 0, 0, .35);
+    --hs-shadow-2: 0 6px 18px rgba(0, 0, 0, .45);
+    --hs-ok: #7fd6a0;   --hs-ok-bg: #11301e;   --hs-ok-line: #3fae6a;
+    --hs-warn: #f2c46d; --hs-warn-bg: #33270f; --hs-warn-line: #c98f2a;
+    --hs-crit: #ff9d92; --hs-crit-bg: #3b1714; --hs-crit-line: #e5675c;
+  }
+}
+#ae-one-place-to-work[data-theme="dark"]{
+  color-scheme: dark;
+  --hs-bg: #061a28;
+  --hs-surface: #0b2638;
+  --hs-surface-2: #10324a;
+  --hs-text: #e4edf2;
+  --hs-text-muted: #9db2c0;
+  --hs-heading: #ffffff;
+  --hs-kicker: var(--ace-teal-lift);
+  --hs-link: #e4edf2;
+  --hs-link-line: var(--ace-teal-lift);
+  --hs-line: #21475f;
+  --hs-line-mid: #33607a;
+  --hs-line-strong: #4f7f99;
+  --hs-accent: var(--ace-teal-lift);
+  --hs-rule-alt: #9db2c0;
+  --hs-primary: var(--ace-teal-lift);
+  --hs-on-primary: #062233;
+  --hs-select: #123a52;
+  --hs-code-bg: #081f2f;
+  --hs-band: #04131e;
+  --hs-on-band: #e4edf2;
+  --hs-band-accent: var(--ace-teal-lift);
+  --hs-focus: var(--ace-teal-lift);
+  --hs-chart-1: var(--ace-teal-lift);
+  --hs-chart-2: #4f7f99;
+  --hs-shadow-1: 0 1px 2px rgba(0, 0, 0, .35);
+  --hs-shadow-2: 0 6px 18px rgba(0, 0, 0, .45);
+  --hs-ok: #7fd6a0;   --hs-ok-bg: #11301e;   --hs-ok-line: #3fae6a;
+  --hs-warn: #f2c46d; --hs-warn-bg: #33270f; --hs-warn-line: #c98f2a;
+  --hs-crit: #ff9d92; --hs-crit-bg: #3b1714; --hs-crit-line: #e5675c;
+}
+
+#ae-one-place-to-work *,#ae-one-place-to-work *::before,#ae-one-place-to-work *::after{ box-sizing: border-box; }
+#ae-one-place-to-work [hidden]{ display: none !important; }
+#ae-one-place-to-work{ -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+#ae-one-place-to-work{
+  margin: 0;
+  background: var(--hs-bg);
+  color: var(--hs-text);
+  font: 400 var(--hs-fs-body)/var(--hs-lh) var(--hs-font-body);
+  font-kerning: normal;
+  font-variant-numeric: lining-nums;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+#ae-one-place-to-work h1,#ae-one-place-to-work h2,#ae-one-place-to-work h3,#ae-one-place-to-work h4{
+  font-family: var(--hs-font-ui);
+  font-weight: 600;
+  line-height: var(--hs-lh-tight);
+  letter-spacing: -.01em;
+  color: var(--hs-heading);
+  margin: 0 0 var(--hs-s2);
+  text-wrap: balance;
+}
+#ae-one-place-to-work h1{ font-size: var(--hs-fs-h1); }
+#ae-one-place-to-work h2{ font-size: var(--hs-fs-h2); }
+#ae-one-place-to-work h3{ font-size: var(--hs-fs-h3); }
+#ae-one-place-to-work h4{ font-size: var(--hs-fs-body); }
+#ae-one-place-to-work p{ margin: 0 0 var(--hs-s3); }
+#ae-one-place-to-work p,#ae-one-place-to-work li{ text-wrap: pretty; }
+#ae-one-place-to-work a{
+  color: var(--hs-link);
+  text-decoration: underline;
+  text-decoration-color: var(--hs-link-line);
+  text-underline-offset: 2px;
+}
+#ae-one-place-to-work a:hover{ text-decoration-color: currentColor; }
+#ae-one-place-to-work code,#ae-one-place-to-work kbd,#ae-one-place-to-work pre,#ae-one-place-to-work samp{ font-family: var(--hs-font-mono); font-size: .9em; }
+#ae-one-place-to-work hr{ border: 0; border-top: 1px solid var(--hs-line); margin: var(--hs-s5) 0; }
+#ae-one-place-to-work img,#ae-one-place-to-work video{ max-width: 100%; height: auto; }
+#ae-one-place-to-work button,#ae-one-place-to-work input,#ae-one-place-to-work select,#ae-one-place-to-work textarea{ font: inherit; color: inherit; }
+#ae-one-place-to-work input[type="radio"],#ae-one-place-to-work input[type="checkbox"]{ accent-color: var(--hs-primary); }
+#ae-one-place-to-work :focus-visible{ outline: 2px solid var(--hs-focus); outline-offset: 2px; }
+#ae-one-place-to-work ::selection{ background: rgba(43, 178, 166, .3); }
+
+#ae-one-place-to-work .hs-container{
+  width: 100%;
+  max-width: calc(var(--hs-max) + 2 * var(--hs-gutter));
+  margin-inline: auto;
+  padding-inline: var(--hs-gutter);
+}
+#ae-one-place-to-work .hs-grid{ display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hs-gap); align-items: start; }
+#ae-one-place-to-work .hs-grid > *{ min-width: 0; }
+#ae-one-place-to-work .hs-grid-auto{ grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+@media (min-width: 900px) {
+  #ae-one-place-to-work .hs-grid-2,#ae-one-place-to-work .hs-grid-3{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  #ae-one-place-to-work .hs-grid-3{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+#ae-one-place-to-work .hs-row{ display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--hs-gap); }
+#ae-one-place-to-work .hs-row > *{ grid-column: 1 / -1; min-width: 0; }
+@media (min-width: 768px) {
+  #ae-one-place-to-work .hs-col-2{ grid-column: span 2; }  #ae-one-place-to-work .hs-col-3{ grid-column: span 3; }  #ae-one-place-to-work .hs-col-4{ grid-column: span 4; }
+  #ae-one-place-to-work .hs-col-5{ grid-column: span 5; }  #ae-one-place-to-work .hs-col-6{ grid-column: span 6; }  #ae-one-place-to-work .hs-col-7{ grid-column: span 7; }
+  #ae-one-place-to-work .hs-col-8{ grid-column: span 8; }  #ae-one-place-to-work .hs-col-9{ grid-column: span 9; }  #ae-one-place-to-work .hs-col-12{ grid-column: span 12; }
+}
+#ae-one-place-to-work .hs-stack > * + *{ margin-top: var(--hs-s3); }
+#ae-one-place-to-work .hs-cluster{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s2); }
+#ae-one-place-to-work .hs-spread{ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hs-s2) var(--hs-s4); }
+
+#ae-one-place-to-work .hs-kicker{
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: var(--hs-track-kicker);
+  text-transform: uppercase;
+  color: var(--hs-kicker);
+  margin: 0 0 var(--hs-s1);
+}
+#ae-one-place-to-work .hs-masthead{
+  font: 700 var(--hs-fs-h1)/1.08 var(--hs-font-body);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -.015em;
+  color: var(--hs-heading);
+  margin: 0;
+}
+#ae-one-place-to-work .hs-masthead .hi{ color: var(--hs-kicker); }
+#ae-one-place-to-work .hs-deck{ font: italic var(--hs-fs-lg)/1.45 var(--hs-font-body); font-variant-numeric: lining-nums; color: var(--hs-text); }
+#ae-one-place-to-work .hs-muted{ color: var(--hs-text-muted); }
+#ae-one-place-to-work .hs-small{ font: var(--hs-fs-sm)/1.45 var(--hs-font-ui); color: var(--hs-text-muted); }
+#ae-one-place-to-work .hs-ui{ font-family: var(--hs-font-ui); }
+#ae-one-place-to-work .hs-num{ font-family: var(--hs-font-ui); font-variant-numeric: tabular-nums lining-nums; }
+#ae-one-place-to-work .hs-mono{ font-family: var(--hs-font-mono); font-size: .9em; }
+
+#ae-one-place-to-work .hs-section{
+  margin-top: var(--hs-s6);
+  padding-top: var(--hs-s4);
+  border-top: var(--hs-rule-section) solid var(--hs-line-strong);
+}
+#ae-one-place-to-work .hs-section-head{ display: flex; align-items: flex-start; gap: var(--hs-s3); margin: 0 0 var(--hs-s3); }
+#ae-one-place-to-work .hs-section-head h2{ margin: 0; }
+#ae-one-place-to-work .hs-section-head .hs-kicker{ margin-bottom: 2px; }
+#ae-one-place-to-work .hs-step{
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  background: var(--hs-primary);
+  color: var(--hs-on-primary);
+  font: 700 13px/1 var(--hs-font-ui);
+  border-radius: var(--hs-radius);
+}
+#ae-one-place-to-work .hs-subhead{
+  display: flex;
+  align-items: center;
+  gap: var(--hs-s3);
+  margin: var(--hs-s5) 0 var(--hs-s3);
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hs-heading);
+}
+#ae-one-place-to-work .hs-subhead::after{ content: ""; flex: 1 1 auto; border-top: 1px solid var(--hs-line); }
+
+#ae-one-place-to-work .hs-card{
+  min-width: 0;
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+  box-shadow: var(--hs-shadow-1);
+  padding: var(--hs-s4);
+  overflow-wrap: break-word;
+}
+#ae-one-place-to-work .hs-card-outline{ border-color: var(--hs-line-strong); border-top-color: var(--hs-accent); }
+#ae-one-place-to-work .hs-card-plain{ border-top-width: 1px; border-top-color: var(--hs-line); }
+#ae-one-place-to-work .hs-card-title{ font: 600 var(--hs-fs-h3)/1.3 var(--hs-font-ui); color: var(--hs-heading); margin: 0 0 var(--hs-s2); }
+#ae-one-place-to-work .hs-card-meta{
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s1) var(--hs-s2);
+  margin: 0 0 var(--hs-s2);
+  font: var(--hs-fs-sm)/1.4 var(--hs-font-ui);
+  color: var(--hs-text-muted);
+}
+
+#ae-one-place-to-work .hs-badge{
+  display: inline-block;
+  padding: 0 7px;
+  font: 700 var(--hs-fs-xs)/1.6 var(--hs-font-ui);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hs-on-primary);
+  background: var(--hs-primary);
+  border: 1px solid var(--hs-primary);
+  border-radius: var(--hs-radius-sm);
+}
+#ae-one-place-to-work .hs-badge-outline{ color: var(--hs-heading); background: transparent; border-color: var(--hs-line-strong); }
+#ae-one-place-to-work .hs-chip{
+  display: inline-block;
+  padding: 0 8px;
+  font: 400 var(--hs-fs-sm)/1.55 var(--hs-font-ui);
+  white-space: nowrap;
+  color: var(--hs-text-muted);
+  background: var(--hs-surface-2);
+  border: 1px solid var(--hs-line);
+  border-radius: var(--hs-radius-sm);
+}
+#ae-one-place-to-work .hs-chip-ok{ color: var(--hs-ok);   background: var(--hs-ok-bg);   border-color: transparent; font-weight: 600; }
+#ae-one-place-to-work .hs-chip-warn{ color: var(--hs-warn); background: var(--hs-warn-bg); border-color: transparent; font-weight: 600; }
+#ae-one-place-to-work .hs-chip-crit{ color: var(--hs-crit); background: var(--hs-crit-bg); border-color: transparent; font-weight: 600; }
+#ae-one-place-to-work .hs-tag{
+  display: inline-block;
+  padding: 0 5px;
+  font: 600 var(--hs-fs-xs)/1.5 var(--hs-font-ui);
+  font-style: normal;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hs-kicker);
+  background: var(--hs-surface);
+  border: 1px solid currentColor;
+  border-radius: 0;
+}
+
+#ae-one-place-to-work .hs-btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  font: 600 var(--hs-fs-md)/1.2 var(--hs-font-ui);
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--hs-heading);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line-strong);
+  border-radius: var(--hs-radius-sm);
+  cursor: pointer;
+}
+#ae-one-place-to-work .hs-btn:hover{ background: var(--hs-surface-2); }
+#ae-one-place-to-work .hs-btn-primary{ color: var(--hs-on-primary); background: var(--hs-primary); border-color: var(--hs-primary); }
+#ae-one-place-to-work .hs-btn-primary:hover{ background: var(--hs-primary); filter: brightness(1.15); }
+#ae-one-place-to-work .hs-btn-sm{ min-height: 28px; padding: 2px 10px; font-size: var(--hs-fs-sm); }
+#ae-one-place-to-work .hs-btn-quiet{ color: var(--hs-text-muted); border-color: var(--hs-line-mid); font-weight: 400; }
+
+@media (max-width: 600px) {
+  #ae-one-place-to-work .hs-btn,#ae-one-place-to-work .hs-btn-sm{ min-height: 44px; }
+  #ae-one-place-to-work .hs-option{ min-height: 44px; padding: 10px 12px; }
+  #ae-one-place-to-work details.hs-disclosure > summary{ min-height: 44px; }
+}
+
+#ae-one-place-to-work .hs-table-wrap{ max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+#ae-one-place-to-work .hs-table,#ae-one-place-to-work .hs-prose table{
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--hs-fs-sm)/1.45 var(--hs-font-ui);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--hs-text);
+  border-top: 1.5px solid var(--hs-line-strong);
+  border-bottom: 1px solid var(--hs-line-strong);
+}
+#ae-one-place-to-work .hs-table caption,#ae-one-place-to-work .hs-prose table caption{
+  caption-side: top; text-align: left; padding: 0 0 6px;
+  font: var(--hs-fs-sm)/1.4 var(--hs-font-ui); color: var(--hs-text-muted);
+}
+#ae-one-place-to-work .hs-table thead th,#ae-one-place-to-work .hs-prose table thead th{
+  padding: 7px 10px;
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--hs-heading);
+  background: var(--hs-surface-2);
+  border-bottom: 1px solid var(--hs-line-strong);
+}
+#ae-one-place-to-work .hs-table td,#ae-one-place-to-work .hs-table tbody th,#ae-one-place-to-work .hs-prose table td,#ae-one-place-to-work .hs-prose table tbody th{
+  padding: 7px 10px; text-align: left; vertical-align: top; border-top: 1px solid var(--hs-line);
+}
+#ae-one-place-to-work .hs-table .num,#ae-one-place-to-work .hs-prose table .num{ text-align: right; }
+
+#ae-one-place-to-work .hs-callout{
+  padding: var(--hs-s3) var(--hs-s4);
+  color: var(--hs-text);
+  background: var(--hs-surface-2);
+  border-left: 4px solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+}
+#ae-one-place-to-work .hs-callout > :last-child{ margin-bottom: 0; }
+#ae-one-place-to-work .hs-callout-title{
+  margin: 0 0 var(--hs-s1);
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hs-heading);
+}
+#ae-one-place-to-work .hs-callout-ok{ background: var(--hs-ok-bg);   border-left-color: var(--hs-ok-line); }
+#ae-one-place-to-work .hs-callout-warn{ background: var(--hs-warn-bg); border-left-color: var(--hs-warn-line); }
+#ae-one-place-to-work .hs-callout-crit{ background: var(--hs-crit-bg); border-left-color: var(--hs-crit-line); }
+
+#ae-one-place-to-work details.hs-panel{
+  min-width: 0;
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+  box-shadow: var(--hs-shadow-1);
+}
+#ae-one-place-to-work details.hs-panel > summary{
+  display: flex;
+  align-items: flex-start;
+  gap: var(--hs-s3);
+  padding: var(--hs-s3) var(--hs-s4);
+  list-style: none;
+  cursor: pointer;
+  font: 600 var(--hs-fs-lg)/1.3 var(--hs-font-ui);
+  color: var(--hs-heading);
+}
+#ae-one-place-to-work details.hs-panel > summary::-webkit-details-marker{ display: none; }
+#ae-one-place-to-work details.hs-panel > summary::after{
+  content: "+";
+  margin-left: auto;
+  padding-left: var(--hs-s3);
+  font: 700 22px/1 var(--hs-font-ui);
+  color: var(--hs-kicker);
+}
+#ae-one-place-to-work details.hs-panel[open] > summary{ border-bottom: 1px solid var(--hs-line); }
+#ae-one-place-to-work details.hs-panel[open] > summary::after{ content: "\2212"; }
+#ae-one-place-to-work .hs-panel-body{ padding: var(--hs-s4); }
+#ae-one-place-to-work details.hs-disclosure > summary{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  font: 600 var(--hs-fs-sm)/1.4 var(--hs-font-ui);
+  color: var(--hs-link);
+}
+#ae-one-place-to-work details.hs-disclosure > summary::-webkit-details-marker{ display: none; }
+#ae-one-place-to-work details.hs-disclosure > summary::before{
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  font: 700 12px/1 var(--hs-font-ui);
+  color: var(--hs-heading);
+  border: 1px solid var(--hs-line-strong);
+}
+#ae-one-place-to-work details.hs-disclosure[open] > summary::before{ content: "\2212"; }
+
+#ae-one-place-to-work .hs-list-square{ list-style: none; margin: 0 0 var(--hs-s3); padding: 0; }
+#ae-one-place-to-work .hs-list-square > li{ position: relative; margin: 0 0 var(--hs-s1); padding-left: 16px; }
+#ae-one-place-to-work .hs-list-square > li::before{
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .6em;
+  width: var(--hs-sq);
+  height: var(--hs-sq);
+  background: var(--hs-accent);
+}
+
+#ae-one-place-to-work .hs-field{
+  width: 100%;
+  min-width: 0;
+  padding: 7px 9px;
+  font: var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-text);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line-mid);
+  border-radius: var(--hs-radius-sm);
+}
+#ae-one-place-to-work .hs-field::placeholder{ color: var(--hs-text-muted); }
+#ae-one-place-to-work .hs-option{
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  font: var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-text);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-radius: var(--hs-radius-sm);
+  cursor: pointer;
+}
+#ae-one-place-to-work .hs-option:hover{ border-color: var(--hs-line-mid); }
+#ae-one-place-to-work .hs-option:has(input:checked){
+  background: var(--hs-select);
+  border-color: var(--hs-line-strong);
+  box-shadow: inset 4px 0 0 var(--hs-accent);
+}
+
+#ae-one-place-to-work .hs-topbar{
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--hs-surface);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-bottom: 1px solid var(--hs-line);
+  box-shadow: var(--hs-shadow-1);
+}
+#ae-one-place-to-work .hs-footer{
+  margin-top: var(--hs-s7);
+  padding: var(--hs-s5) 0 var(--hs-s6);
+  font: var(--hs-fs-sm)/1.55 var(--hs-font-ui);
+  color: var(--hs-on-band);
+  background: var(--hs-band);
+  border-top: var(--hs-rule) solid var(--hs-band-accent);
+}
+#ae-one-place-to-work .hs-footer a{ color: var(--hs-on-band); text-decoration-color: var(--hs-band-accent); }
+#ae-one-place-to-work .hs-footer .hs-kicker{ color: var(--hs-band-accent); }
+#ae-one-place-to-work .hs-toast{
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 50;
+  transform: translateX(-50%);
+  max-width: min(92vw, 640px);
+  padding: 10px 16px;
+  font: 600 var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-on-band);
+  background: var(--hs-band);
+  border-top: var(--hs-rule) solid var(--hs-band-accent);
+  box-shadow: var(--hs-shadow-2);
+}
+
+#ae-one-place-to-work .hs-prose{ max-width: 780px; }
+#ae-one-place-to-work .hs-prose p,#ae-one-place-to-work .hs-prose li{ line-height: 1.58; }
+#ae-one-place-to-work .hs-prose h2{
+  margin-top: var(--hs-s6);
+  padding-top: var(--hs-s3);
+  border-top: var(--hs-rule-section) solid var(--hs-line-strong);
+}
+#ae-one-place-to-work .hs-prose h3{ margin-top: var(--hs-s5); }
+#ae-one-place-to-work .hs-prose ul{ list-style: none; padding-left: 0; }
+#ae-one-place-to-work .hs-prose ul > li{ position: relative; padding-left: 16px; margin-bottom: var(--hs-s1); }
+#ae-one-place-to-work .hs-prose ul > li::before{
+  content: ""; position: absolute; left: 0; top: .62em;
+  width: var(--hs-sq); height: var(--hs-sq); background: var(--hs-accent);
+}
+#ae-one-place-to-work .hs-prose ol{ padding-left: 1.5em; }
+#ae-one-place-to-work .hs-prose ol > li::marker{ font: 700 var(--hs-fs-sm) var(--hs-font-ui); color: var(--hs-heading); }
+#ae-one-place-to-work .hs-prose blockquote{
+  margin: var(--hs-s4) 0; padding: var(--hs-s3) var(--hs-s4);
+  background: var(--hs-surface-2); border-left: 4px solid var(--hs-accent);
+}
+#ae-one-place-to-work .hs-prose code{ padding: 1px 4px; background: var(--hs-surface-2); border: 1px solid var(--hs-line); }
+#ae-one-place-to-work .hs-prose pre{ padding: var(--hs-s3); overflow-x: auto; background: var(--hs-code-bg); border: 1px solid var(--hs-line); }
+#ae-one-place-to-work .hs-prose pre code{ padding: 0; border: 0; background: none; }
+
+#ae-one-place-to-work svg.hs-chart{ display: block; width: 100%; height: auto; overflow: visible; font-family: var(--hs-font-ui); }
+#ae-one-place-to-work .hs-ch-axis{ stroke: var(--hs-line-mid); stroke-width: 1; }
+#ae-one-place-to-work .hs-ch-grid{ stroke: var(--hs-line); stroke-width: 1; }
+#ae-one-place-to-work .hs-ch-s1{ fill: var(--hs-chart-1); }
+#ae-one-place-to-work .hs-ch-s2{ fill: var(--hs-chart-2); }
+#ae-one-place-to-work .hs-ch-value{ font-size: 12px; font-weight: 600; fill: var(--hs-text); }
+#ae-one-place-to-work .hs-ch-label{ font-size: 11px; font-weight: 600; fill: var(--hs-text); }
+#ae-one-place-to-work .hs-ch-note{ font-size: 11px; fill: var(--hs-text-muted); }
+#ae-one-place-to-work .hs-ch-hit{ fill: transparent; }
+#ae-one-place-to-work .hs-ch-col:hover .hs-ch-bar,#ae-one-place-to-work .hs-ch-col:focus .hs-ch-bar{ fill-opacity: .8; }
+#ae-one-place-to-work .hs-ch-col:focus{ outline: none; }
+#ae-one-place-to-work .hs-ch-col:focus .hs-ch-hit{ stroke: var(--hs-focus); stroke-width: 1.5; }
+#ae-one-place-to-work .hs-key{ display: inline-block; width: 9px; height: 9px; margin-right: 6px; background: var(--hs-line-mid); }
+#ae-one-place-to-work .hs-key-1{ background: var(--hs-chart-1); }
+#ae-one-place-to-work .hs-key-2{ background: var(--hs-chart-2); }
+
+@media (max-width: 640px) {
+  #ae-one-place-to-work{ --hs-gutter: 16px; --hs-gap: 14px; }
+  #ae-one-place-to-work .hs-card{ padding: var(--hs-s3); }
+  #ae-one-place-to-work .hs-panel-body{ padding: var(--hs-s3); }
+  #ae-one-place-to-work details.hs-panel > summary{ padding: var(--hs-s3); font-size: var(--hs-fs-body); }
+}
+@media print {
+  #ae-one-place-to-work .hs-topbar{ position: static; box-shadow: none; }
+  #ae-one-place-to-work .hs-card,#ae-one-place-to-work details.hs-panel{ box-shadow: none; break-inside: avoid; }
+  #ae-one-place-to-work .hs-toast{ display: none !important; }
+
+  @page { margin: 14mm 12mm; }
+  #ae-one-place-to-work button,#ae-one-place-to-work .hs-btn,#ae-one-place-to-work .hs-btn-sm,#ae-one-place-to-work .hs-no-print{ display: none !important; }
+  #ae-one-place-to-work h1,#ae-one-place-to-work h2,#ae-one-place-to-work h3,#ae-one-place-to-work h4{ break-after: avoid; }
+  #ae-one-place-to-work p,#ae-one-place-to-work li{ orphans: 3; widows: 3; }
+}
+
+#ae-one-place-to-work.hs-doc, #ae-one-place-to-work .hs-doc{
+  --hs-font-ui: "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, Helvetica, Arial, sans-serif;
+  --hs-font-body: var(--hs-font-ui);
+  --hs-fs-xs: 13px;
+  --hs-fs-sm: 15px;
+  --hs-fs-body: 17px;
+  --hs-fs-md: var(--hs-fs-body);
+  --hs-fs-lg: 20px;
+  --hs-fs-h1: calc(var(--hs-fs-body) * 2);
+  --hs-fs-h2: calc(var(--hs-fs-body) * 1.5);
+  --hs-fs-h3: calc(var(--hs-fs-body) * 1.2);
+  --hs-lh: 1.6;
+  --hs-lh-tight: 1.25;
+  --hs-track-kicker: .12em;
+  --hs-measure: 66ch;
+  --hs-max: 920px;
+}
+@media (max-width: 640px) {
+  #ae-one-place-to-work.hs-doc, #ae-one-place-to-work .hs-doc{
+    --hs-fs-body: 16px;
+    --hs-fs-lg: 18px;
+    --hs-fs-h1: calc(var(--hs-fs-body) * 1.75);
+    --hs-fs-h2: calc(var(--hs-fs-body) * 1.4);
+    --hs-fs-h3: calc(var(--hs-fs-body) * 1.15);
+  }
+}
+#ae-one-place-to-work:where(.hs-doc) h1, #ae-one-place-to-work :where(.hs-doc) h1{ font-weight: 700; line-height: 1.2; letter-spacing: -.015em; margin-bottom: var(--hs-s3); }
+#ae-one-place-to-work:where(.hs-doc) h2, #ae-one-place-to-work :where(.hs-doc) h2{ font-weight: 600; line-height: 1.25; margin-bottom: var(--hs-s4); }
+#ae-one-place-to-work:where(.hs-doc) h3, #ae-one-place-to-work :where(.hs-doc) h3{ font-weight: 600; line-height: 1.3; letter-spacing: 0; margin-bottom: var(--hs-s3); }
+#ae-one-place-to-work:where(.hs-doc) h4, #ae-one-place-to-work :where(.hs-doc) h4{ font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+#ae-one-place-to-work:where(.hs-doc) p, #ae-one-place-to-work :where(.hs-doc) p{ margin: 0 0 1em; }
+#ae-one-place-to-work:where(.hs-doc) :is(p, li, dd, blockquote), #ae-one-place-to-work :where(.hs-doc) :is(p, li, dd, blockquote){ max-width: var(--hs-measure); }
+#ae-one-place-to-work:where(.hs-doc) .hs-deck, #ae-one-place-to-work :where(.hs-doc) .hs-deck{ font-style: normal; line-height: 1.5; max-width: var(--hs-measure); }
+#ae-one-place-to-work:where(.hs-doc) .hs-callout, #ae-one-place-to-work :where(.hs-doc) .hs-callout{ max-width: calc(var(--hs-measure) + 2 * var(--hs-s4) + 4px); padding: var(--hs-s4) var(--hs-s4); }
+#ae-one-place-to-work:where(.hs-doc) .hs-callout-title, #ae-one-place-to-work :where(.hs-doc) .hs-callout-title{ margin-bottom: var(--hs-s2); }
+#ae-one-place-to-work:where(.hs-doc) .hs-section, #ae-one-place-to-work :where(.hs-doc) .hs-section{ margin-top: var(--hs-s7); padding-top: var(--hs-s5); }
+#ae-one-place-to-work:where(.hs-doc) .hs-section-head, #ae-one-place-to-work :where(.hs-doc) .hs-section-head{ margin-bottom: var(--hs-s4); align-items: center; }
+#ae-one-place-to-work:where(.hs-doc) .hs-step, #ae-one-place-to-work :where(.hs-doc) .hs-step{ min-width: 30px; height: 30px; font-size: 15px; }
+#ae-one-place-to-work:where(.hs-doc) .hs-list-square > li, #ae-one-place-to-work :where(.hs-doc) .hs-list-square > li{ margin-bottom: var(--hs-s2); }
+#ae-one-place-to-work:where(.hs-doc) .hs-list-square > li::before, #ae-one-place-to-work :where(.hs-doc) .hs-list-square > li::before,#ae-one-place-to-work:where(.hs-doc) .hs-prose ul > li::before, #ae-one-place-to-work :where(.hs-doc) .hs-prose ul > li::before{ top: .68em; }
+#ae-one-place-to-work:where(.hs-doc) :is(.hs-table, .hs-prose table), #ae-one-place-to-work :where(.hs-doc) :is(.hs-table, .hs-prose table){ line-height: 1.5; }
+#ae-one-place-to-work:where(.hs-doc) :is(.hs-table, .hs-prose table) caption, #ae-one-place-to-work :where(.hs-doc) :is(.hs-table, .hs-prose table) caption{ padding-bottom: var(--hs-s2); font-size: 14px; }
+#ae-one-place-to-work:where(.hs-doc) .hs-table td, #ae-one-place-to-work :where(.hs-doc) .hs-table td,#ae-one-place-to-work:where(.hs-doc) .hs-table th, #ae-one-place-to-work :where(.hs-doc) .hs-table th,#ae-one-place-to-work:where(.hs-doc) .hs-prose table td, #ae-one-place-to-work :where(.hs-doc) .hs-prose table td,#ae-one-place-to-work:where(.hs-doc) .hs-prose table th, #ae-one-place-to-work :where(.hs-doc) .hs-prose table th{ padding: 10px; }
+#ae-one-place-to-work:where(.hs-doc) .hs-table thead th, #ae-one-place-to-work :where(.hs-doc) .hs-table thead th,#ae-one-place-to-work:where(.hs-doc) .hs-prose table thead th, #ae-one-place-to-work :where(.hs-doc) .hs-prose table thead th{ padding: 10px; }
+#ae-one-place-to-work:where(.hs-doc) .hs-footer, #ae-one-place-to-work :where(.hs-doc) .hs-footer{ line-height: 1.6; }
+#ae-one-place-to-work:where(.hs-doc) .hs-footer p, #ae-one-place-to-work :where(.hs-doc) .hs-footer p{ max-width: var(--hs-measure); }
+
+@media (max-width: 640px) {
+  #ae-one-place-to-work:where(.hs-doc) nav li > a, #ae-one-place-to-work :where(.hs-doc) nav li > a{ display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+#ae-one-place-to-work p a,#ae-one-place-to-work li a,#ae-one-place-to-work td a,#ae-one-place-to-work dd a{ overflow-wrap: anywhere; }
+
+#ae-one-place-to-work table td.rv-block,#ae-one-place-to-work table th.rv-block{ overflow-wrap: break-word; }
+
+#ae-one-place-to-work .art{max-width:880px;margin:0 auto;padding:0 16px;
+--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8);
+--dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c);
+--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px}
+@media (prefers-color-scheme:dark) {#ae-one-place-to-work:not([data-theme="light"]) .art{--dk-rim:#9db2c0;--dk-core:#3FC4B8}}
+#ae-one-place-to-work[data-theme="dark"] .art{--dk-rim:#9db2c0;--dk-core:#3FC4B8}
+#ae-one-place-to-work .ig{margin:16px 0 20px}
+#ae-one-place-to-work .ig-title{font:700 1.05em/1.3 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--dk-head);margin:0 0 10px;max-width:none}
+#ae-one-place-to-work .ig-lead{margin:0 0 12px;font-size:.95em;max-width:none}
+#ae-one-place-to-work .ig-k{font-weight:700;color:var(--dk-kick)}
+#ae-one-place-to-work .ig-roles{width:100%;border-collapse:collapse;margin:0 0 4px;font:.9em/1.35 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif)}
+#ae-one-place-to-work .ig-roles th,#ae-one-place-to-work .ig-roles td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--dk-line)}
+#ae-one-place-to-work .ig-roles thead th{border-bottom:2px solid var(--dk-head);color:var(--dk-head);font-weight:700}
+#ae-one-place-to-work .ig-roles tbody th{font-weight:700;color:var(--dk-kick)}
+#ae-one-place-to-work .ig-roles tr.ig-dk{background:var(--dk-tint)}#ae-one-place-to-work .ig-roles tr.ig-dk th{border-left:4px solid var(--dk-core)}
+#ae-one-place-to-work .ig-roles strong{color:var(--dk-head)}#ae-one-place-to-work .ig-roles .ig-same{color:var(--hs-text-muted,#5b6770)}
+#ae-one-place-to-work .ig-key{margin:0 0 12px;max-width:none}
+#ae-one-place-to-work .ig-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+#ae-one-place-to-work .ig-p{border:1px solid var(--dk-line);border-top:4px solid var(--dk-head);padding:8px;background:var(--dk-surface)}
+#ae-one-place-to-work .ig-p p{margin:.2em 0;font-size:.92em;max-width:none}
+#ae-one-place-to-work .ig-act{border-top-color:var(--dk-core);background:var(--dk-tint)}
+#ae-one-place-to-work .hyp{border-left:4px solid var(--dk-kick);background:var(--dk-tint);padding:6px 12px;margin:10px 0}
+#ae-one-place-to-work .hs-table.num td:not(:first-child){text-align:right}
+#ae-one-place-to-work .hs-table.small{font-size:.86em}
+#ae-one-place-to-work .hs-table td.fac,#ae-one-place-to-work .hs-table th.fac{background:var(--dk-tint);border-left:3px solid #2BB2A6;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ae-one-place-to-work .cap{margin:.2em 0 1em}
+#ae-one-place-to-work ol.fn{margin:.4em 0 0 1.2em}
+#ae-one-place-to-work .series-line,#ae-one-place-to-work .pointer,#ae-one-place-to-work .closing{margin:.8em 0}
+#ae-one-place-to-work ul.cor{margin:.4em 0 .8em 1.2em;padding:0}#ae-one-place-to-work ul.cor>li{margin:.45em 0}
+#ae-one-place-to-work ul.cor ul{margin:.15em 0 0 1.1em;padding:0}#ae-one-place-to-work ul.cor ul li{margin:.15em 0}
+#ae-one-place-to-work ul.pub{margin:.2em 0 .8em 1.2em;padding:0}#ae-one-place-to-work ul.pub li{margin:.2em 0}
+@media (max-width:900px) {#ae-one-place-to-work .ig-grid{grid-template-columns:1fr 1fr}}
+#ae-one-place-to-work .ig-sum{margin:12px 0 4px}
+#ae-one-place-to-work .tagline{color:#2f5d8a;font-style:italic;margin:3px 0 18px;text-align:center}#ae-one-place-to-work .ig-sum figcaption{margin:.4em 0 0;text-align:center}
+#ae-one-place-to-work .nl-genre{margin:.4em 0 .8em 1.2em;padding:0}#ae-one-place-to-work .nl-genre li{margin:.3em 0}
+#ae-one-place-to-work .nl-cat h3{font-size:1em;margin:1em 0 .3em}#ae-one-place-to-work .nl-cat ul{margin:.2em 0 .6em 1.2em;padding:0}#ae-one-place-to-work .nl-cat li{margin:.2em 0}
+@media (max-width:600px) {
+#ae-one-place-to-work .ig-roles{font-size:.86em}#ae-one-place-to-work .ig-roles th,#ae-one-place-to-work .ig-roles td{padding:5px 6px}
+#ae-one-place-to-work .ig-grid{grid-template-columns:1fr}
+}
+
+#ae-one-place-to-work .rm{--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8);
+--dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c);
+--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+@media (prefers-color-scheme:dark) {#ae-one-place-to-work:not([data-theme="light"]) .rm{--dk-rim:#9db2c0;--dk-core:#3FC4B8}}
+#ae-one-place-to-work[data-theme="dark"] .rm{--dk-rim:#9db2c0;--dk-core:#3FC4B8}
+#ae-one-place-to-work .rm h2{font-size:1.1em;margin:.6em 0 .5em}
+#ae-one-place-to-work .rm-cat{margin:0 0 .4em;font-size:.92em;max-width:none}
+#ae-one-place-to-work .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-one-place-to-work .rm-c{position:relative;margin:0;max-width:none;font-family:var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);
+border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-one-place-to-work .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px;
+background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-one-place-to-work .rm-c:last-child::before{display:none}
+#ae-one-place-to-work .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core);
+border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-one-place-to-work .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px}
+#ae-one-place-to-work .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-one-place-to-work .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-one-place-to-work .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-one-place-to-work .rm-k{font-weight:700;color:var(--dk-kick);margin:.1em 0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em;max-width:none}
+#ae-one-place-to-work .rm-c ul{margin:.2em 0 0;padding-left:1.1em}#ae-one-place-to-work .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4;max-width:none}
+#ae-one-place-to-work .rm-done{background:var(--dk-tint)}
+#ae-one-place-to-work .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-one-place-to-work .rm-now .rm-k{color:var(--dk-on-now)}#ae-one-place-to-work .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-one-place-to-work .rm-now li{font-size:.98em}#ae-one-place-to-work .rm-now a{color:var(--dk-on-now)}
+#ae-one-place-to-work .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:600px) {
+#ae-one-place-to-work .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}#ae-one-place-to-work .rm-c{padding-top:8px}#ae-one-place-to-work .rm .ic{margin:0 0 4px}
+#ae-one-place-to-work .rm-c::before,#ae-one-place-to-work .rm-c:not(:first-child)::after{display:none}
+}
+
+#ae-one-place-to-work .fg{margin:18px 0 22px}
+#ae-one-place-to-work .fg ol.fn{margin:.4em 0 0 1.2em;padding:0}
+#ae-one-place-to-work .fg ol.fn li{font-size:.86em;line-height:1.45;margin:.15em 0;max-width:none;color:var(--hs-text-muted,#5a6b76)}
+#ae-one-place-to-work .fg svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;border:1px solid var(--hs-line,#d0d7de)}
+#ae-one-place-to-work .fg figcaption{margin:.5em 0 0;font:600 .92em/1.4 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--hs-heading,#0b3d5c);text-align:center}
+#ae-one-place-to-work .fg .table-wrap{max-width:100%;overflow-x:auto}
+#ae-one-place-to-work .fg table.t1{width:100%;border-collapse:collapse;font-size:.88em}
+#ae-one-place-to-work .fg table.t1 th,#ae-one-place-to-work .fg table.t1 td{padding:6px 8px;border-bottom:1px solid var(--hs-line,#d0d7de);text-align:left;vertical-align:top}
+#ae-one-place-to-work .fg table.t1 thead th{border-bottom:2px solid var(--hs-heading,#0b3d5c)}
+#ae-one-place-to-work .ig-sum svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+#ae-one-place-to-work .art ul ul{margin:.2em 0 .3em 1.2em}
+#ae-one-place-to-work .appx ul{margin:.3em 0 .6em 1.2em}
+#ae-one-place-to-work .hyp{border-left:4px solid var(--hs-accent,#2BB2A6);background:var(--hs-surface-2,#eef4f8);padding:.6em .9em;margin:1em 0}
+#ae-one-place-to-work .hyp p{margin:.2em 0}
+#ae-one-place-to-work .pending{font-style:italic}
+#ae-one-place-to-work .signoff{margin-top:1.2em}
+
+#ae-one-place-to-work :is(.fg,.ig-sum) figcaption{margin:.5em 0 0;font:700 1.1em/1.35 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--hs-heading,#0b3d5c);text-align:center}
+#ae-one-place-to-work :is(.fg,.ig-sum) ol.fn li,#ae-one-place-to-work .ig-sum .fig-notes{font-size:.86em;line-height:1.45;color:var(--hs-text-muted,#5a6b76)}
+#ae-one-place-to-work .rev-link{margin:.2em 0 .6em}
+</style>
+<style>/* In-article links: #1d5fa8, at least 5.5:1 on every light article ground. */
+#ae-one-place-to-work a{color:#1d5fa8}
+@media (prefers-color-scheme: dark){#ae-one-place-to-work:not([data-theme="light"]) a{color:var(--hs-link)}}
+#ae-one-place-to-work[data-theme="dark"] a{color:var(--hs-link)}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-one-place-to-work" class="hs-doc ae-article-scope">
+<main id="main" class="art">
+<article>
+<header class="art-head">
+<p class="hs-kicker">Main Street · Working with AI models</p>
+<h1 id="title">One place to work</h1>
+<p class="rev-link hs-small"><a href="#appA">Revision history</a></p>
+<ul>
+<li>Model answers can differ across runs, so checking or rerunning a result requires prompts, inputs, and session records in the job folder.</li>
+<li>One place is one folder per job holding its files, tools, prompts, assistant records, and change history.</li>
+<li>Three layers control AI agent work (an assistant that can edit files): data limits access, execution limits actions, and results record what the agent does.</li>
+</ul>
+<p class="masthead-line hs-small">The Deckhand Chronicles is AceEngineer's newsletter on AI in everyday engineering work.</p>
+</header>
+
+<figure class="ig-sum" id="summary"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 806" role="img" aria-label="Summary infographic. On the left, scattered copies of a job&#x27;s work (e-mail, shared drive, chat thread, laptop copy) with arrows into one job folder in the centre. The folder holds inputs, calculations, results and report, the prompts and assistant records, the record of changes and an instruction file, and carries the Deckhand mark, since the assistant works only there. On the right, an office PC, a laptop and a phone, each linked to the folder by two-way arrows marked in sync. Objective: Keep each engineering job in one place, with its files, tools, prompts and record of changes, so a result can be checked and run again. Starting point: Engineering work scattered across e-mail, personal and shared drives, chat threads and laptops, and AI assistant answers that can change from one run to the next. Key analysis: Three layers of control (data, execution, results), a ladder from one engineer to the team and the organisation, and the old way set against one place. Analysis findings: One folder per job holds its files, tools, prompts, the assistant&#x27;s records and its record of changes. The agent is scoped to the job&#x27;s files, puts each change up for review and logs every action; at levels 2 and 3 permissions enforce this. Every machine stays in sync with that one place; a repository works well, and a shared drive is a start. No time saving is measured; in AceEngineer&#x27;s experience the benefit appears after about 10 to 20 calculation or review sessions (owner estimate). Recommendation: Starting with one current job in one folder, with a change log and an instruction file for the assistant, is recommended." font-family="Arial,Helvetica,sans-serif"><rect x="0.5" y="0.5" width="359" height="805" fill="#ffffff" stroke="#d0d7de"/><rect x="0.5" y="0.5" width="359" height="44" fill="#0b3d5c"/><text x="14.0" y="19.0" font-size="10" text-anchor="start" font-weight="700" fill="#3FC4B8" letter-spacing="1.5">DECKHAND · SUMMARY</text><text x="14.0" y="36.0" font-size="13.5" text-anchor="start" font-weight="700" fill="#ffffff">One place to work</text><rect x="12" y="60" width="74" height="20" rx="3" fill="#ffffff" stroke="#9db2c0" stroke-dasharray="3 2"/><text x="49.0" y="74.0" font-size="9" text-anchor="middle" font-weight="normal" fill="#5a6b76">E-mail</text><line x1="88.0" y1="70.0" x2="116.0" y2="112.0" stroke="#9db2c0" stroke-width="1.1"/><path d="M110.8 109.0 L116.0 112.0 L115.2 106.1" fill="none" stroke="#9db2c0" stroke-width="1.1"/><rect x="12" y="90" width="74" height="20" rx="3" fill="#ffffff" stroke="#9db2c0" stroke-dasharray="3 2"/><text x="49.0" y="104.0" font-size="9" text-anchor="middle" font-weight="normal" fill="#5a6b76">Shared drive</text><line x1="88.0" y1="100.0" x2="116.0" y2="112.0" stroke="#9db2c0" stroke-width="1.1"/><path d="M110.0 112.3 L116.0 112.0 L112.1 107.5" fill="none" stroke="#9db2c0" stroke-width="1.1"/><rect x="12" y="120" width="74" height="20" rx="3" fill="#ffffff" stroke="#9db2c0" stroke-dasharray="3 2"/><text x="49.0" y="134.0" font-size="9" text-anchor="middle" font-weight="normal" fill="#5a6b76">Chat thread</text><line x1="88.0" y1="130.0" x2="116.0" y2="112.0" stroke="#9db2c0" stroke-width="1.1"/><path d="M112.9 117.1 L116.0 112.0 L110.0 112.7" fill="none" stroke="#9db2c0" stroke-width="1.1"/><rect x="12" y="150" width="74" height="20" rx="3" fill="#ffffff" stroke="#9db2c0" stroke-dasharray="3 2"/><text x="49.0" y="164.0" font-size="9" text-anchor="middle" font-weight="normal" fill="#5a6b76">Laptop copy</text><line x1="88.0" y1="160.0" x2="116.0" y2="112.0" stroke="#9db2c0" stroke-width="1.1"/><path d="M115.5 118.0 L116.0 112.0 L111.0 115.4" fill="none" stroke="#9db2c0" stroke-width="1.1"/><path d="M120 70 L120 174 L252 174 L252 70 L179.4 70 L170.16 62 L124 62 Q120 62 120 66 Z" fill="#f6f8fa" stroke="#0b3d5c" stroke-width="1.4"/><text x="128.0" y="86.0" font-size="10.5" text-anchor="start" font-weight="700" fill="#0b3d5c">Job folder</text><g transform="translate(224 73) scale(0.0909) translate(-14 -14)" aria-hidden="true">
+
+  <g transform="translate(20 10)">
+      <path d="M0 10h130c58 0 100 42 100 100s-42 100-100 100H0z" fill="#0B3D91"/>
+      <path d="M38 72c20-32 64-32 84 0v76c-20 32-64 32-84 0z" fill="#2BB2A6" opacity=".85"/>
+      
+      <path d="M118 150c10 14 8 30 -6 40c-12 9 -16 18 -10 28" fill="none" stroke="#0B3D91" stroke-width="14" stroke-linecap="round"/>
+      <path d="M118 150c10 14 8 30 -6 40c-12 9 -16 18 -10 28" fill="none" stroke="#2BB2A6" stroke-width="11" stroke-linecap="round"/>
+      <path d="M30 80c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#0B3D91" stroke-width="15" stroke-linecap="round"/>
+      <path d="M30 80c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#2BB2A6" stroke-width="12" stroke-linecap="round"/>
+      <line x1="33.7" y1="76.5" x2="29.2" y2="87.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="36.3" y1="79.9" x2="32.6" y2="90.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39.2" y1="83.0" x2="36.2" y2="94.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="42.2" y1="85.9" x2="40.1" y2="97.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="45.5" y1="88.6" x2="44.3" y2="100.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="49.1" y1="91.0" x2="48.6" y2="102.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52.8" y1="93.3" x2="53.2" y2="104.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="56.7" y1="95.2" x2="58.0" y2="106.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60.9" y1="96.9" x2="63.0" y2="108.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65.3" y1="98.3" x2="68.2" y2="109.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="69.9" y1="99.5" x2="73.5" y2="110.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="74.7" y1="100.3" x2="79.1" y2="110.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="79.7" y1="100.8" x2="84.8" y2="111.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="84.9" y1="101.0" x2="90.6" y2="110.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89.9" y1="100.8" x2="96.3" y2="110.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="94.8" y1="100.4" x2="101.8" y2="109.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="99.4" y1="99.6" x2="107.1" y2="108.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="103.9" y1="98.5" x2="112.2" y2="106.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108.2" y1="97.2" x2="117.0" y2="104.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112.4" y1="95.6" x2="121.6" y2="102.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116.3" y1="93.7" x2="126.0" y2="99.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120.0" y1="91.6" x2="130.2" y2="97.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="123.5" y1="89.3" x2="134.1" y2="93.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="126.9" y1="86.6" x2="137.7" y2="90.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="130.0" y1="83.8" x2="141.1" y2="86.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="132.9" y1="80.7" x2="144.2" y2="82.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="29.4" y1="79.8" x2="33.4" y2="83.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32.4" y1="83.3" x2="36.4" y2="87.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="35.7" y1="86.5" x2="39.7" y2="90.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39.2" y1="89.5" x2="43.2" y2="93.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="42.9" y1="92.3" x2="46.9" y2="96.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="46.8" y1="94.8" x2="50.8" y2="98.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="51.0" y1="97.0" x2="55.0" y2="101.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="55.4" y1="98.9" x2="59.4" y2="102.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="60.0" y1="100.6" x2="64.0" y2="104.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="64.7" y1="101.9" x2="68.7" y2="105.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="69.7" y1="102.9" x2="73.7" y2="106.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="74.9" y1="103.6" x2="78.9" y2="107.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="80.3" y1="104.0" x2="84.3" y2="108.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="85.7" y1="104.0" x2="89.7" y2="108.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="91.1" y1="103.6" x2="95.1" y2="107.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="96.3" y1="102.9" x2="100.3" y2="106.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="101.3" y1="101.9" x2="105.3" y2="105.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="106.0" y1="100.6" x2="110.0" y2="104.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="110.6" y1="98.9" x2="114.6" y2="102.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="115.0" y1="97.0" x2="119.0" y2="101.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="119.2" y1="94.8" x2="123.2" y2="98.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="123.1" y1="92.3" x2="127.1" y2="96.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="126.8" y1="89.5" x2="130.8" y2="93.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="130.3" y1="86.5" x2="134.3" y2="90.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="133.6" y1="83.3" x2="137.6" y2="87.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="136.6" y1="79.8" x2="140.6" y2="83.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M30 110c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#0B3D91" stroke-width="15" stroke-linecap="round"/>
+      <path d="M30 110c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#2BB2A6" stroke-width="12" stroke-linecap="round"/>
+      <line x1="33.7" y1="106.5" x2="29.2" y2="117.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="36.3" y1="109.9" x2="32.6" y2="120.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39.2" y1="113.0" x2="36.2" y2="124.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="42.2" y1="115.9" x2="40.1" y2="127.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="45.5" y1="118.6" x2="44.3" y2="130.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="49.1" y1="121.0" x2="48.6" y2="132.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52.8" y1="123.3" x2="53.2" y2="134.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="56.7" y1="125.2" x2="58.0" y2="136.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60.9" y1="126.9" x2="63.0" y2="138.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65.3" y1="128.3" x2="68.2" y2="139.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="69.9" y1="129.5" x2="73.5" y2="140.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="74.7" y1="130.3" x2="79.1" y2="140.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="79.7" y1="130.8" x2="84.8" y2="141.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="84.9" y1="131.0" x2="90.6" y2="140.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89.9" y1="130.8" x2="96.3" y2="140.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="94.8" y1="130.4" x2="101.8" y2="139.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="99.4" y1="129.6" x2="107.1" y2="138.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="103.9" y1="128.5" x2="112.2" y2="136.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108.2" y1="127.2" x2="117.0" y2="134.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112.4" y1="125.6" x2="121.6" y2="132.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116.3" y1="123.7" x2="126.0" y2="129.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120.0" y1="121.6" x2="130.2" y2="127.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="123.5" y1="119.3" x2="134.1" y2="123.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="126.9" y1="116.6" x2="137.7" y2="120.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="130.0" y1="113.8" x2="141.1" y2="116.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="132.9" y1="110.7" x2="144.2" y2="112.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="29.4" y1="109.8" x2="33.4" y2="113.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32.4" y1="113.3" x2="36.4" y2="117.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="35.7" y1="116.5" x2="39.7" y2="120.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39.2" y1="119.5" x2="43.2" y2="123.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="42.9" y1="122.3" x2="46.9" y2="126.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="46.8" y1="124.8" x2="50.8" y2="128.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="51.0" y1="127.0" x2="55.0" y2="131.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="55.4" y1="128.9" x2="59.4" y2="132.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="60.0" y1="130.6" x2="64.0" y2="134.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="64.7" y1="131.9" x2="68.7" y2="135.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="69.7" y1="132.9" x2="73.7" y2="136.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="74.9" y1="133.6" x2="78.9" y2="137.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="80.3" y1="134.0" x2="84.3" y2="138.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="85.7" y1="134.0" x2="89.7" y2="138.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="91.1" y1="133.6" x2="95.1" y2="137.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="96.3" y1="132.9" x2="100.3" y2="136.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="101.3" y1="131.9" x2="105.3" y2="135.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="106.0" y1="130.6" x2="110.0" y2="134.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="110.6" y1="128.9" x2="114.6" y2="132.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="115.0" y1="127.0" x2="119.0" y2="131.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="119.2" y1="124.8" x2="123.2" y2="128.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="123.1" y1="122.3" x2="127.1" y2="126.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="126.8" y1="119.5" x2="130.8" y2="123.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="130.3" y1="116.5" x2="134.3" y2="120.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="133.6" y1="113.3" x2="137.6" y2="117.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="136.6" y1="109.8" x2="140.6" y2="113.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M30 140c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#0B3D91" stroke-width="15" stroke-linecap="round"/>
+      <path d="M30 140c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#2BB2A6" stroke-width="12" stroke-linecap="round"/>
+      <line x1="33.7" y1="136.5" x2="29.2" y2="147.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="36.3" y1="139.9" x2="32.6" y2="150.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39.2" y1="143.0" x2="36.2" y2="154.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="42.2" y1="145.9" x2="40.1" y2="157.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="45.5" y1="148.6" x2="44.3" y2="160.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="49.1" y1="151.0" x2="48.6" y2="162.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52.8" y1="153.3" x2="53.2" y2="164.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="56.7" y1="155.2" x2="58.0" y2="166.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60.9" y1="156.9" x2="63.0" y2="168.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65.3" y1="158.3" x2="68.2" y2="169.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="69.9" y1="159.5" x2="73.5" y2="170.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="74.7" y1="160.3" x2="79.1" y2="170.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="79.7" y1="160.8" x2="84.8" y2="171.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="84.9" y1="161.0" x2="90.6" y2="170.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89.9" y1="160.8" x2="96.3" y2="170.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="94.8" y1="160.4" x2="101.8" y2="169.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="99.4" y1="159.6" x2="107.1" y2="168.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="103.9" y1="158.5" x2="112.2" y2="166.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108.2" y1="157.2" x2="117.0" y2="164.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112.4" y1="155.6" x2="121.6" y2="162.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116.3" y1="153.7" x2="126.0" y2="159.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120.0" y1="151.6" x2="130.2" y2="157.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="123.5" y1="149.3" x2="134.1" y2="153.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="126.9" y1="146.6" x2="137.7" y2="150.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="130.0" y1="143.8" x2="141.1" y2="146.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="132.9" y1="140.7" x2="144.2" y2="142.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="29.4" y1="139.8" x2="33.4" y2="143.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32.4" y1="143.3" x2="36.4" y2="147.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="35.7" y1="146.5" x2="39.7" y2="150.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39.2" y1="149.5" x2="43.2" y2="153.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="42.9" y1="152.3" x2="46.9" y2="156.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="46.8" y1="154.8" x2="50.8" y2="158.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="51.0" y1="157.0" x2="55.0" y2="161.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="55.4" y1="158.9" x2="59.4" y2="162.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="60.0" y1="160.6" x2="64.0" y2="164.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="64.7" y1="161.9" x2="68.7" y2="165.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="69.7" y1="162.9" x2="73.7" y2="166.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="74.9" y1="163.6" x2="78.9" y2="167.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="80.3" y1="164.0" x2="84.3" y2="168.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="85.7" y1="164.0" x2="89.7" y2="168.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="91.1" y1="163.6" x2="95.1" y2="167.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="96.3" y1="162.9" x2="100.3" y2="166.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="101.3" y1="161.9" x2="105.3" y2="165.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="106.0" y1="160.6" x2="110.0" y2="164.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="110.6" y1="158.9" x2="114.6" y2="162.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="115.0" y1="157.0" x2="119.0" y2="161.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="119.2" y1="154.8" x2="123.2" y2="158.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="123.1" y1="152.3" x2="127.1" y2="156.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="126.8" y1="149.5" x2="130.8" y2="153.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="130.3" y1="146.5" x2="134.3" y2="150.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="133.6" y1="143.3" x2="137.6" y2="147.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="136.6" y1="139.8" x2="140.6" y2="143.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="18" y="48" width="20" height="120" fill="#0B3D91"/>
+      <path d="M16 52c0-6.6 5.4-12 12-12s12 5.4 12 12-5.4 12-12 12-12-5.4-12-12z" fill="#0B3D91"/>
+    </g>
+    <g transform="translate(165 118) rotate(235) scale(0.95)" fill="#FFFFFF" stroke="#0B3D91" stroke-width="2.5">
+      <rect x="-19" y="0" width="38" height="30" rx="11"/>
+      <rect x="-17" y="-24" width="9.5" height="28" rx="4.7"/>
+      <rect x="-6"  y="-29" width="9.5" height="33" rx="4.7"/>
+      <rect x="5"   y="-27" width="9.5" height="31" rx="4.7"/>
+      <rect x="16"  y="-19" width="9"   height="23" rx="4.5"/>
+      <rect x="-30" y="6" width="22" height="9.5" rx="4.7" transform="rotate(-26 -30 6)"/>
+    </g>
+</g><text x="128.0" y="102.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">inputs · calculations</text><text x="128.0" y="115.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">results · report</text><text x="128.0" y="128.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">prompts and assistant</text><text x="128.0" y="141.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">records</text><text x="128.0" y="154.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">record of changes</text><text x="128.0" y="167.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">instruction file</text><rect x="296" y="66" width="36" height="20" rx="2" fill="#e6eef4" stroke="#0b3d5c"/><text x="314.0" y="96.0" font-size="8.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Office PC</text><line x1="256.0" y1="112.0" x2="292.0" y2="76.0" stroke="#2a9d8f" stroke-width="1.2"/><path d="M290.0 81.7 L292.0 76.0 L286.3 78.0" fill="none" stroke="#2a9d8f" stroke-width="1.2"/><path d="M258.0 106.3 L256.0 112.0 L261.7 110.0" fill="none" stroke="#2a9d8f" stroke-width="1.2"/><rect x="296" y="102" width="36" height="20" rx="2" fill="#e6eef4" stroke="#0b3d5c"/><text x="314.0" y="132.0" font-size="8.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Laptop</text><line x1="256.0" y1="112.0" x2="292.0" y2="112.0" stroke="#2a9d8f" stroke-width="1.2"/><path d="M286.6 114.6 L292.0 112.0 L286.6 109.4" fill="none" stroke="#2a9d8f" stroke-width="1.2"/><path d="M261.4 109.4 L256.0 112.0 L261.4 114.6" fill="none" stroke="#2a9d8f" stroke-width="1.2"/><rect x="306" y="136" width="16" height="26" rx="3" fill="#e6eef4" stroke="#0b3d5c"/><text x="314.0" y="172.0" font-size="8.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Phone</text><line x1="256.0" y1="112.0" x2="292.0" y2="148.0" stroke="#2a9d8f" stroke-width="1.2"/><path d="M286.3 146.0 L292.0 148.0 L290.0 142.3" fill="none" stroke="#2a9d8f" stroke-width="1.2"/><path d="M261.7 114.0 L256.0 112.0 L258.0 117.7" fill="none" stroke="#2a9d8f" stroke-width="1.2"/><text x="274.0" y="186.0" font-size="9" text-anchor="middle" font-weight="700" fill="#2a9d8f">in sync</text><text x="49.0" y="186.0" font-size="9" text-anchor="middle" font-weight="700" fill="#5a6b76">scattered</text><rect x="12" y="200.0" width="336" height="78.5" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="200.0" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="218.0" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">OBJECTIVE</text><text x="22.0" y="235.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">Keep each engineering job in one place, with its</text><text x="22.0" y="250.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">files, tools, prompts and record of changes, so a</text><text x="22.0" y="266.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">result can be checked and run again.</text><rect x="12" y="286.5" width="336" height="94.0" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="286.5" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="304.5" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">STARTING POINT</text><text x="22.0" y="321.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">Engineering work scattered across e-mail, personal</text><text x="22.0" y="337.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">and shared drives, chat threads and laptops, and AI</text><text x="22.0" y="352.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">assistant answers that can change from one run to</text><text x="22.0" y="368.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">the next.</text><rect x="12" y="388.5" width="336" height="78.5" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="388.5" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="406.5" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">KEY ANALYSIS</text><text x="22.0" y="423.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">Three layers of control (data, execution, results),</text><text x="22.0" y="439.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">a ladder from one engineer to the team and the</text><text x="22.0" y="454.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">organisation, and the old way set against one place.</text><rect x="12" y="475.0" width="336" height="202.5" fill="#eef4f8" stroke="#d0d7de"/><rect x="12" y="475.0" width="336" height="3" fill="#2BB2A6"/><text x="180.0" y="493.0" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">ANALYSIS FINDINGS</text><text x="22.0" y="510.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• One folder per job holds its files, tools, prompts,</text><text x="22.0" y="525.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   the assistant&#x27;s records and its record of changes.</text><text x="22.0" y="541.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• The agent is scoped to the job&#x27;s files, puts each</text><text x="22.0" y="556.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   change up for review and logs every action; at</text><text x="22.0" y="572.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   levels 2 and 3 permissions enforce this.</text><text x="22.0" y="587.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• Every machine stays in sync with that one place; a</text><text x="22.0" y="603.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   repository works well, and a shared drive is a</text><text x="22.0" y="618.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   start.</text><text x="22.0" y="634.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• No time saving is measured; in AceEngineer&#x27;s</text><text x="22.0" y="649.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   experience the benefit appears after about 10 to 20</text><text x="22.0" y="665.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   calculation or review sessions (owner estimate).</text><rect x="12" y="685.5" width="336" height="78.5" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="685.5" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="703.5" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">RECOMMENDATION</text><text x="22.0" y="720.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">Starting with one current job in one folder, with a</text><text x="22.0" y="736.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">change log and an instruction file for the</text><text x="22.0" y="751.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">assistant, is recommended.</text><text x="14.0" y="782.0" font-size="10" text-anchor="start" font-weight="normal" fill="#5a6b76">Source: the article of 27 Oct 2026 and AceEngineer&#x27;s</text><text x="14.0" y="795.0" font-size="10" text-anchor="start" font-weight="normal" fill="#5a6b76">own practice. Deckhand · AceEngineer</text></svg>
+<figcaption>Summary of this article.</figcaption><ol class="fn"><li>Every point is from the body; nothing in it is measured.</li></ol></figure>
+<p class="tagline">Make engineering enjoyable again</p>
+
+<section class="rm" id="roadmap" aria-label="The Deckhand Chronicles road map">
+<h2>The Deckhand Chronicles road map</h2>
+<p class="rm-cat">Series: <strong>One place to work, on every machine</strong>. All five newsletter categories: <a href="#appB">The Deckhand Chronicles road map, by category</a>.</p>
+<ol class="rm-row">
+<li class="rm-c rm-now"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><circle class="ic-fill" cx="22" cy="22" r="9"/></g></svg><p class="rm-k">Now: this article</p>
+<ul><li>Part 1: <a href="https://www.aceengineer.com/newsletter/topics/one-place-to-work/">One place to work</a> (first published 27 Oct 2026; new version 11 Dec 2026).</li></ul></li>
+<li class="rm-c rm-next"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k">Next</p>
+<ul><li>Part 5: Each Deckhand study is now published with its data, code and prompt (18 Dec 2026).</li>
+<li>Planned: Articles that keep learning (updated as data, models and reviews change).</li></ul></li>
+</ol>
+</section>
+
+<nav class="toc" aria-label="In this article"><p class="hs-kicker">In this article</p>
+<ul>
+<li><a href="#i1">1 The problem: scattered files and AI answers that cannot be repeated</a></li>
+<li><a href="#i2">2 Proposed approach: one place per job</a></li>
+<li><a href="#i3">3 Why it matters</a></li>
+<li><a href="#i4">4 What is inside</a></li>
+<li><a href="#s1">5 Scattered files and changing answers: a result nobody can repeat</a></li>
+<li><a href="#s2">6 One place is one folder for each job, under three layers of control</a></li>
+<li><a href="#s3">7 The ladder: one person, the team, the organisation</a></li>
+<li><a href="#s4">8 Every machine stays in sync with the one place</a></li>
+<li><a href="#s5">9 The old way against one place</a></li>
+<li><a href="#s6">10 A small company needs no large platform</a></li>
+<li><a href="#s7">11 Conclusions</a></li>
+<li><a href="#refs">References</a></li>
+<li><a href="#appA">Appendix A Revision history</a></li>
+<li><a href="#appB">Appendix B The Deckhand Chronicles road map, by category</a></li>
+</ul></nav>
+
+<section class="intro" aria-label="Introduction">
+<h2 id="i1">1 The problem: scattered files and AI answers that cannot be repeated</h2>
+<p>AI assistants are now used in many places: in a chat window or an app, on a phone, and on personal and work computers. The language models behind them do not always give the same answer; the answer can change from one run to the next, and with the wording of the question. Files or scripts that run on one computer often fail to open or run on another. Engineering work also lives in many places: e-mail attachments, personal and shared drives, chat threads, and spreadsheets or scripts on one engineer's laptop. With AI assistants, one person then gets a result that another cannot repeat.</p>
+<h2 id="i2">2 Proposed approach: one place per job</h2>
+<p>This article sets out one solution: keeping each job in one place, with its files, tools, prompts and record of changes, having the assistant work only there, and keeping every machine in sync with that place. It opens the One place to work series.</p>
+<h2 id="i3">3 Why it matters</h2>
+<ul>
+<li>One place per job lets a team check a result or run it again, and reduces the risk of a result going out from an out-of-date input.</li>
+<li>Even when people work on many machines, every machine stays in sync with that place; how to sync is up to the team, and a repository (a folder that keeps every version) works well, while a shared drive is not a bad start.</li>
+<li>AI workflows generate many text files (drafts, logs and session records) that can grow storage needs; AceEngineer stores these files in a GitHub repository so every version is kept and reviewed.</li>
+<li>The set-up grows from one engineer to the team and then the company, and the first level can start with one engineer, within the firm's rules on its files.</li>
+</ul>
+<h2 id="i4">4 What is inside</h2>
+<p>Why scattered work breaks with AI, what one place means and its three layers of control, the ladder from one person to the organisation, every machine in sync, the old way against one place, an invented small-company example, and the conclusions.</p>
+</section>
+
+<h2 id="s1">5 Scattered files and changing answers: a result nobody can repeat</h2>
+<p>Each copy of a job's files changes on its own, and AI assistants add a second source of drift.</p>
+<ul>
+<li>The risk is a result that goes out from an out-of-date input, and nobody can say which input was used.</li>
+<li>Answers can differ from one run to the next, so the prompt, the inputs and the assistant's record of the session belong in the job folder, with the result; checking or rerunning a result needs all three.</li>
+<li>Some AI assistants can now change files, not only read them; this article calls them AI agents. An agent works only on the files its access allows, and within that access it can change, create or delete files.</li>
+<li>Three practical questions follow: where the files sit, which files the agent may read or change, and how its actions are recorded and reviewed.</li>
+</ul>
+
+<h2 id="s2">6 One place is one folder for each job, under three layers of control</h2>
+<p>One place is one folder for each job, holding the job's files and tools, its prompts and the assistant's records, and its record of changes.</p>
+<ul>
+<li>Requests are made from the chat or tool already in use, with the assistant set up to work only in that folder.</li>
+<li>The result comes back to the person who asked, and the change goes into the folder's record.</li>
+</ul>
+<p>The three layers that keep this under control are listed in <a href="#tab1">Table 1</a>.</p>
+<ul>
+<li>Data limits what the agent sees, execution limits what it may do, and results record what it did.</li>
+<li>At <a href="#s3">level 1 (one engineer)</a>, the AI tool is opened only in the job folder and each change is reviewed before it is kept.</li>
+</ul>
+<figure class="fg" id="tab1"><div class="table-wrap"><table class="t1"><thead><tr><th scope="col">Layer</th><th scope="col">What it controls</th></tr></thead><tbody><tr><th scope="row">Data</th><td>The agent reads only the files in the job's scope, the folders it is allowed to see; at levels 2 and 3 the system's permissions keep other files out of its reach.</td></tr><tr><th scope="row">Execution</th><td>One harness: the same shared tools, rules and guardrails for every job, with each job's own instruction file. Guardrails are fixed limits: the agent is not allowed to delete files or overwrite history, it proposes each change for a person to review, and every action goes into a log (an audit trail).</td></tr><tr><th scope="row">Results</th><td>The result comes back to the place where it was asked for, with a record of what changed and why.</td></tr></tbody></table></div><figcaption>Table 1. Three layers of control over an AI agent working in one place</figcaption><ol class="fn"><li>Harness: the set of tools, instructions and guardrails the AI assistant works within.</li><li>At level 1 the engineer sets up these limits; at levels 2 and 3 the system's permissions enforce them, not the instructions to the AI.</li></ol></figure>
+<div class="hyp" id="hyp"><p><strong>Working view (not measured)</strong></p>
+<p>Updating the job folder's instruction files, checklists, and tools improves AI assistant consistency. In AceEngineer's experience the benefit appears after about 10 to 20 calculation or review sessions (owner estimate; not measured).</p></div>
+
+<h2 id="s3">7 The ladder: one person, the team, the organisation</h2>
+<p>One place grows in three levels, from one engineer to the whole organisation.</p>
+<ul>
+<li>Level 1, one person: each job in one folder, with one set of tools and one instruction file for the AI assistant, a short text note giving the job, the units, the design code and edition, and how to rerun the calculation.
+<ul><li>Public material, such as a textbook example, is a good place to learn how the assistant behaves; client data stays out of the AI tool until the firm allows it.</li></ul></li>
+<li>Level 2, the team: one shared place, with one scope for each job; the calculation tools and checklists sit in the shared harness, so each new job starts from the team's best version, and a corrected checklist is kept as one copy.</li>
+<li>Level 3, the organisation: the same place inside the organisation's own chat or workspace, using the staff's existing sign-ins, with one scope and one audit trail for each project.</li>
+</ul>
+<p>The three levels are shown in <a href="#fig1">Figure 1</a>.</p>
+<ul>
+<li>Level 1 can start with one engineer, within the firm's rules on its files and on AI tools.</li>
+<li>Levels 2 and 3 need the team or the company to agree, and the company's IT and security staff to approve.</li>
+</ul>
+<figure class="fg" id="fig1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 232" role="img" aria-label="Three rising steps. Level 1, one person: one folder per job, one set of tools and one instruction file for the assistant, with limits set up by the engineer. Level 2, the team: one shared place with one scope per job, tools and checklists in one shared harness, permissions that enforce the limits, and a reviewer who checks each proposed change. Level 3, the organisation: inside the organisation&#x27;s own workspace and sign-ins, one scope and audit trail per project, with the system&#x27;s permissions enforcing the limits." font-family="Arial,Helvetica,sans-serif"><rect width="420" height="232" fill="#ffffff"/><rect x="14" y="100" width="126" height="124" fill="#e6eef4" stroke="#0b3d5c" stroke-width="1"/><text x="20.0" y="115.0" font-size="10" text-anchor="start" font-weight="700" fill="#0d7680">Level 1</text><text x="20.0" y="129.0" font-size="10.5" text-anchor="start" font-weight="700" fill="#0b3d5c">One person</text><text x="20.0" y="145.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">One folder per job, one</text><text x="20.0" y="157.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">set of tools and one</text><text x="20.0" y="169.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">instruction file for the</text><text x="20.0" y="181.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">assistant; the engineer</text><text x="20.0" y="193.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">sets the limits.</text><rect x="146" y="60" width="126" height="164" fill="#cfe0ea" stroke="#0b3d5c" stroke-width="1"/><text x="152.0" y="75.0" font-size="10" text-anchor="start" font-weight="700" fill="#0d7680">Level 2</text><text x="152.0" y="89.0" font-size="10.5" text-anchor="start" font-weight="700" fill="#0b3d5c">The team</text><text x="152.0" y="105.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">One shared place, one</text><text x="152.0" y="117.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">scope per job; tools and</text><text x="152.0" y="129.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">checklists in one shared</text><text x="152.0" y="141.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">harness; permissions</text><text x="152.0" y="153.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">enforce the limits, and</text><text x="152.0" y="165.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">a reviewer checks each</text><text x="152.0" y="177.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">proposed change.</text><rect x="278" y="20" width="126" height="204" fill="#b3cddd" stroke="#0b3d5c" stroke-width="1"/><text x="284.0" y="35.0" font-size="10" text-anchor="start" font-weight="700" fill="#0d7680">Level 3</text><text x="284.0" y="49.0" font-size="10.5" text-anchor="start" font-weight="700" fill="#0b3d5c">The organisation</text><text x="284.0" y="65.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">Inside the</text><text x="284.0" y="77.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">organisation&#x27;s own</text><text x="284.0" y="89.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">workspace and sign-ins;</text><text x="284.0" y="101.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">one scope and audit</text><text x="284.0" y="113.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">trail per project;</text><text x="284.0" y="125.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">permissions enforce the</text><text x="284.0" y="137.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">limits.</text></svg><figcaption>Figure 1. The ladder from one person to the organisation</figcaption><ol class="fn"><li>Each level keeps the three layers of <a href="#tab1">Table 1</a>; what changes is who sets the limits and who shares the place.</li><li>Outside partners work in a separate place, with their own scope (level 3).</li><li>Level 1 can start with one engineer, within the firm's rules; levels 2 and 3 need team or company agreement and IT and security approval.</li></ol></figure>
+
+<h2 id="s4">8 Every machine stays in sync with the one place</h2>
+<p>One place to work does not mean one machine: the same engineer works at the office, at home, on site and on a phone, and every machine stays in sync with the one place.</p>
+<ul>
+<li>How the machines sync is up to the team; a repository or a shared drive is not a bad start.</li>
+<li>AI assistants pile up files quickly, and storage grows (AceEngineer's observation, not measured); in AceEngineer's practice, managing these artifacts works best in a repository (a folder that keeps every version), for example on GitHub, where every version is kept and reviewed.</li>
+<li>AceEngineer keeps its engineering code, scripts and AI-agent instructions in repositories; agents' changes arrive as pull requests (proposed changes) and are reviewed before they are accepted into the main copy.</li>
+</ul>
+<p>The machines and the one place are shown in <a href="#fig2">Figure 2</a>.</p>
+<ul>
+<li>Each machine takes the latest version before work starts and returns its changes when work ends.</li>
+<li>The one place, not any single machine, holds the record.</li>
+</ul>
+<figure class="fg" id="fig2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 207" role="img" aria-label="An office computer, a home computer, a laptop on site and a phone, each linked by two-way arrows to one central place holding the job folders kept in a repository, which records every version, or in a shared drive. Each machine takes the latest version before work and returns its changes after." font-family="Arial,Helvetica,sans-serif"><rect width="420" height="207" fill="#ffffff"/><path d="M150 68 L150 152 L270 152 L270 68 L204.0 68 L195.6 60 L154 60 Q150 60 150 64 Z" fill="#f6f8fa" stroke="#0b3d5c" stroke-width="1.4"/><text x="158.0" y="84.0" font-size="10.5" text-anchor="start" font-weight="700" fill="#0b3d5c">The one place</text><text x="158.0" y="100.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">job folders, kept in</text><text x="158.0" y="113.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">a repository (which</text><text x="158.0" y="126.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">records every version)</text><text x="158.0" y="139.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36">or a shared drive</text><rect x="20" y="20" width="66" height="28" rx="3" fill="#e6eef4" stroke="#0b3d5c"/><text x="53.0" y="66.0" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Office computer</text><line x1="89.0" y1="34.0" x2="150.0" y2="90.0" stroke="#2a9d8f" stroke-width="1.4"/><path d="M144.3 88.3 L150.0 90.0 L147.8 84.4" fill="none" stroke="#2a9d8f" stroke-width="1.4"/><path d="M94.7 35.7 L89.0 34.0 L91.2 39.6" fill="none" stroke="#2a9d8f" stroke-width="1.4"/><rect x="20" y="150" width="66" height="28" rx="3" fill="#e6eef4" stroke="#0b3d5c"/><text x="53.0" y="196.0" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Home computer</text><line x1="89.0" y1="164.0" x2="150.0" y2="135.0" stroke="#2a9d8f" stroke-width="1.4"/><path d="M146.2 139.7 L150.0 135.0 L144.0 135.0" fill="none" stroke="#2a9d8f" stroke-width="1.4"/><path d="M92.8 159.3 L89.0 164.0 L95.0 164.0" fill="none" stroke="#2a9d8f" stroke-width="1.4"/><rect x="330" y="20" width="66" height="28" rx="3" fill="#e6eef4" stroke="#0b3d5c"/><text x="363.0" y="66.0" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Laptop on site</text><line x1="327.0" y1="34.0" x2="270.0" y2="90.0" stroke="#2a9d8f" stroke-width="1.4"/><path d="M272.0 84.4 L270.0 90.0 L275.7 88.1" fill="none" stroke="#2a9d8f" stroke-width="1.4"/><path d="M325.0 39.6 L327.0 34.0 L321.3 35.9" fill="none" stroke="#2a9d8f" stroke-width="1.4"/><rect x="352" y="146" width="22" height="34" rx="4" fill="#e6eef4" stroke="#0b3d5c"/><text x="363.0" y="196.0" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Phone</text><line x1="327.0" y1="164.0" x2="270.0" y2="135.0" stroke="#2a9d8f" stroke-width="1.4"/><path d="M276.0 135.1 L270.0 135.0 L273.6 139.8" fill="none" stroke="#2a9d8f" stroke-width="1.4"/><path d="M321.0 163.9 L327.0 164.0 L323.4 159.2" fill="none" stroke="#2a9d8f" stroke-width="1.4"/><text x="210.0" y="22.0" font-size="10" text-anchor="middle" font-weight="700" fill="#2a9d8f">Each machine takes the latest version</text><text x="210.0" y="36.0" font-size="10" text-anchor="middle" font-weight="700" fill="#2a9d8f">before work and returns its changes after</text></svg><figcaption>Figure 2. Every machine in sync with the one place</figcaption><ol class="fn"><li>Each arrow is two-way: a machine takes the latest files before work starts and returns its changes when work ends.</li><li>AI assistants produce files quickly (drafts, logs, session records), so storage grows (AceEngineer's observation, not measured); a shared drive syncs the files, while a repository also records every version.</li></ol></figure>
+
+<h2 id="s5">9 The old way against one place</h2>
+<p>The old way and one place differ at every step of a job, from where the files are to how a new engineer starts.</p>
+<ul>
+<li>The AI tool sees only the job's scope, instead of whatever file someone pastes in.</li>
+<li>A reviewer reads the folder's record of changes instead of asking and searching.</li>
+</ul>
+<p>Each step is set side by side in <a href="#tab2">Table 2</a>.</p>
+<ul>
+<li>In the last row, a new engineer uses the same place and harness from the first day.</li>
+</ul>
+<figure class="fg" id="tab2"><div class="table-wrap"><table class="t1"><thead><tr><th scope="col">Step</th><th scope="col">Old way (AceEngineer's experience)</th><th scope="col">One place</th></tr></thead><tbody><tr><th scope="row">Where the files are</th><td>E-mail, personal and shared drives, chat</td><td>One folder for each job</td></tr><tr><th scope="row">What an AI tool can see</th><td>Whatever file someone pastes in</td><td>Only the files in the job's scope</td></tr><tr><th scope="row">How a change is made</th><td>Someone edits a copy</td><td>The agent proposes a change; a person reviews it</td></tr><tr><th scope="row">How a reviewer finds the input</th><td>Asks, then searches</td><td>Reads the folder's record of changes</td></tr><tr><th scope="row">How a new engineer starts</th><td>Copies files from a colleague</td><td>Uses the same place and harness from the first day</td></tr></tbody></table></div><figcaption>Table 2. The old way against one place, step by step</figcaption><ol class="fn"><li>The old way is AceEngineer's own experience, not a survey.</li><li>Some files stay where they are: files under document control and files in the client's own system are listed in the job folder with their location.</li></ol></figure>
+
+<h2 id="s6">10 A small company needs no large platform</h2>
+<p>A small company can start with the work the team repeats: a calculation package, a quote, a drawing set, a test report.</p>
+<ul>
+<li>One repeated deliverable can be built with a small tool, such as a spreadsheet template or a short script driven by one input file, run on the company's own computer with the software and data it already has.</li>
+<li>The tool, its inputs and its record go into one place.</li>
+<li>An example, invented for this article: a small engineering firm performs beam and frame checks.
+<ul><li>Level 1: one engineer keeps each job in one folder, with her check spreadsheet, a record of changes and an instruction file; she opens her AI assistant only in that folder and reviews each change it proposes.</li>
+<li>Level 2: the firm's three engineers share one place, with one scope for each job; a second engineer asks the assistant to rerun the first engineer's check, and reviews the result.</li>
+<li>Level 3: the firm adds a second team; each project gets its own scope and audit trail, and a partner firm works on one project, in a separate place.</li></ul></li>
+</ul>
+
+<h2 id="s7">11 Conclusions</h2>
+<p>One place per job, kept in sync on every machine, lets an AI-assisted result be checked and run again from its record, even though the AI answer itself can differ between runs; it does not by itself save time.</p>
+<ul>
+<li>What one place gives
+<ul><li>A result can be checked or run again from its prompt, inputs and session record, kept with the result in the job folder.</li>
+<li>The agent is scoped to the job's files, puts each change up for review and logs every action; at level 1 the engineer sets these limits, and at levels 2 and 3 the system's permissions enforce these limits.</li></ul></li>
+<li>Limits
+<ul><li>No time saving is measured. Setting up the place takes effort, and habits take time to change.</li>
+<li>Some files must stay where they are: files under document control and files in the client's own system are listed in the job folder with their location, and not moved.</li></ul></li>
+<li>Recommendation: start on one current job with four steps.
+<ul><li>Check the firm's rules on copying the job's files, and on opening an AI tool on them.</li>
+<li>Create one folder with four sub-folders, inputs, calculations, results and report, holding copies of the engineer's own working files, and do all work on the job from that folder.</li>
+<li>List the files that must stay elsewhere, with their locations.</li>
+<li>Keep a change log, a text file with one line for each new result and its input, and an instruction file giving the job, the units, the design code and edition, and how to rerun the calculation.</li></ul></li>
+<li>Way forward
+<ul><li>The series continues with studies published with their data, code and prompt, then every machine in sync, the method kept as a script and a prompt, and a calculation moved from a workbook into tested Python.</li></ul></li>
+</ul>
+
+<p class="series-line">Is engineering cooked? Find out on the Deckhand journey.</p>
+<p class="closing">Send analysis feedback, improvements, or topic ideas to support@aceengineer.com.</p>
+<p class="signoff hs-small">Prepared: Analyst Deckhand · Checked: Editor Deckhand · Approved: Vamsee Achanta (article r2.3, 3 Dec 2026)</p>
+<p class="hs-small">Version r2.3.2, 5 Dec 2026, re-release; first published on 27 Oct 2026 (newsletter issue 1 and the AceEngineer website).</p>
+
+<h2 id="refs">References</h2>
+<ol class="refs hs-small">
+<li id="ref1">AceEngineer (2026). <a href="https://www.aceengineer.com/newsletter/topics/one-place-to-work/">One place to work</a>, The Deckhand Chronicles, first published 27 Oct 2026.</li>
+</ol>
+
+<section class="appx">
+<h2 id="appA">Appendix A Revision history</h2>
+<ul class="hs-small">
+<li>27 Oct 2026: first published on the AceEngineer website and in newsletter issue 1 <a href="#ref1">[1]</a>.</li>
+<li>11 Dec 2026: re-released as a new version of 3 Dec 2026, with a summary and the series road map.</li>
+<li>r2.3.2, 5 Dec 2026: review findings applied (layout only; wording unchanged).</li>
+</ul>
+<h2 id="appB">Appendix B The Deckhand Chronicles road map, by category</h2>
+<p class="hs-small">The newsletter carries five categories. Each ready article goes out in series order.</p>
+<ul class="hs-small nl-genre">
+<li>Technical: one engineering calculation worked end to end against the governing code, with the data, code and prompt published.</li>
+<li>Technical and project management: one real project followed from discovery or sanction to today, from the public record.</li>
+<li>Public data: one public regulator data set read from the raw files, counted and charted, with the script to repeat it.</li>
+<li>AI model harnesses: how AI tools are set up and tested for engineering work.</li>
+<li>AI and the future of engineering and people: what AI changes in how engineering is delivered, priced and signed.</li>
+</ul>
+</section>
+</article>
+</main>
+
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

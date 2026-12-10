@@ -401,7 +401,8 @@ test('source metadata meets the required coverage floors', () => {
   // plus the API 6A flanges under pressure, tension and bending article (fasteners and flanged joints Part 1).
   // plus the Macondo engineering analysis road map article (Macondo Part 1).
   // plus the Macondo drill pipe buckling article (Macondo Part 2).
-  expect(sources).toHaveLength(169);
+  // plus the jack-up failure analysis road map article (Jack-up series Part 2).
+  expect(sources).toHaveLength(170);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],
     ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],

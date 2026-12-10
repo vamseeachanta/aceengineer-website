@@ -1,0 +1,1728 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A five-rung confidence ladder for engineering work with AI, what one timed check measured, and the plan to log engineer hours before the time split is trusted.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Building confidence in engineering work with AI">
+    <meta property="og:description" content="A five-rung confidence ladder for engineering work with AI, what one timed check measured, and the plan to log engineer hours before the time split is trusted.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/building-confidence-in-engineering-work-with-ai.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Building confidence in engineering work with AI">
+    <meta name="twitter:description" content="A five-rung confidence ladder for engineering work with AI, what one timed check measured, and the plan to log engineer hours before the time split is trusted.">
+
+    <title>Building confidence in engineering work with AI | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/building-confidence-in-engineering-work-with-ai.html#article",
+    "headline": "Building confidence in engineering work with AI",
+    "description": "A five-rung confidence ladder for engineering work with AI, what one timed check measured, and the plan to log engineer hours before the time split is trusted.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-14",
+    "dateModified": "2026-12-14",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/building-confidence-in-engineering-work-with-ai.html",
+    "articleSection": "How engineering work changes over the decades",
+    "wordCount": "3933"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Building confidence in engineering work with AI",
+            "item": "https://www.aceengineer.com/blog/building-confidence-in-engineering-work-with-ai.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-building-confidence-in-engineering-work-with-ai-reset">#ae-building-confidence-in-engineering-work-with-ai :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-building-confidence-in-engineering-work-with-ai{color-scheme: light;
+  --ace-mark-navy: #0B3D91;
+  --ace-navy: #0b3d5c;
+  --ace-teal: #2BB2A6;
+  --ace-teal-deep: #0e7e88;
+  --ace-teal-ink: #0d7680;
+  --ace-teal-lift: #3FC4B8;
+  --ace-ink: #26323a;
+  --ace-muted: #5a6b76;
+  --ace-tint: #eef4f8;
+  --ace-hairline: #d0d7de;
+  --ace-underline: #b8c9d4;
+  --ace-paper: #ffffff;
+  --hs-font-ui: "Segoe UI", Helvetica, Arial, sans-serif;
+  --hs-font-body: Georgia, "Times New Roman", serif;
+  --hs-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --hs-fs-xs: 11.5px;
+  --hs-fs-sm: 13px;
+  --hs-fs-md: 14.5px;
+  --hs-fs-body: 16px;
+  --hs-fs-lg: 18px;
+  --hs-fs-h3: 17px;
+  --hs-fs-h2: clamp(20px, 1.1vw + 14px, 24px);
+  --hs-fs-h1: clamp(24px, 1.8vw + 16px, 34px);
+  --hs-lh: 1.55;
+  --hs-lh-tight: 1.2;
+  --hs-track-kicker: .18em;
+  --hs-s1: 4px; --hs-s2: 8px; --hs-s3: 12px; --hs-s4: 16px; --hs-s5: 24px; --hs-s6: 32px; --hs-s7: 48px;
+  --hs-gutter: 28px;
+  --hs-gap: 20px;
+  --hs-max: 1240px;
+  --hs-radius: 0;
+  --hs-radius-sm: 2px;
+  --hs-rule: 3px;
+  --hs-rule-section: 1.5px;
+  --hs-sq: 6px;
+  --hs-shadow-1: 0 1px 2px rgba(11, 61, 92, .08);
+  --hs-shadow-2: 0 6px 18px rgba(11, 61, 92, .14);
+  --hs-bg: var(--ace-tint);
+  --hs-surface: var(--ace-paper);
+  --hs-surface-2: var(--ace-tint);
+  --hs-text: var(--ace-ink);
+  --hs-text-muted: var(--ace-muted);
+  --hs-heading: var(--ace-navy);
+  --hs-kicker: var(--ace-teal-ink);
+  --hs-link: var(--ace-navy);
+  --hs-link-line: var(--ace-underline);
+  --hs-line: var(--ace-hairline);
+  --hs-line-mid: var(--ace-underline);
+  --hs-line-strong: var(--ace-navy);
+  --hs-accent: var(--ace-teal);
+  --hs-rule-alt: var(--ace-navy);
+  --hs-primary: var(--ace-navy);
+  --hs-on-primary: #ffffff;
+  --hs-select: var(--ace-tint);
+  --hs-code-bg: var(--ace-paper);
+  --hs-band: var(--ace-navy);
+  --hs-on-band: #ffffff;
+  --hs-band-accent: var(--ace-teal-lift);
+  --hs-focus: var(--ace-teal-deep);
+  --hs-chart-1: var(--ace-teal);
+  --hs-chart-2: var(--ace-navy);
+  --hs-ok: #1a6b34;   --hs-ok-bg: #e6f3ea;   --hs-ok-line: #2e8b57;
+  --hs-warn: #8a5300; --hs-warn-bg: #fff3dc; --hs-warn-line: #d99a2b;
+  --hs-crit: #b42318; --hs-crit-bg: #fdecea; --hs-crit-line: #d03b3b;}
+#ae-building-confidence-in-engineering-work-with-ai *,#ae-building-confidence-in-engineering-work-with-ai *::before,#ae-building-confidence-in-engineering-work-with-ai *::after{box-sizing: border-box;}
+#ae-building-confidence-in-engineering-work-with-ai [hidden]{display: none !important;}
+#ae-building-confidence-in-engineering-work-with-ai{-webkit-text-size-adjust: 100%; text-size-adjust: 100%;}
+#ae-building-confidence-in-engineering-work-with-ai{margin: 0;
+  background: var(--hs-bg);
+  color: var(--hs-text);
+  font: 400 var(--hs-fs-body)/var(--hs-lh) var(--hs-font-body);
+  font-kerning: normal;
+  font-variant-numeric: lining-nums;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;}
+#ae-building-confidence-in-engineering-work-with-ai h1,#ae-building-confidence-in-engineering-work-with-ai h2,#ae-building-confidence-in-engineering-work-with-ai h3,#ae-building-confidence-in-engineering-work-with-ai h4{font-family: var(--hs-font-ui);
+  font-weight: 600;
+  line-height: var(--hs-lh-tight);
+  letter-spacing: -.01em;
+  color: var(--hs-heading);
+  margin: 0 0 var(--hs-s2);
+  text-wrap: balance;}
+#ae-building-confidence-in-engineering-work-with-ai h1{font-size: var(--hs-fs-h1);}
+#ae-building-confidence-in-engineering-work-with-ai h2{font-size: var(--hs-fs-h2);}
+#ae-building-confidence-in-engineering-work-with-ai h3{font-size: var(--hs-fs-h3);}
+#ae-building-confidence-in-engineering-work-with-ai h4{font-size: var(--hs-fs-body);}
+#ae-building-confidence-in-engineering-work-with-ai p{margin: 0 0 var(--hs-s3);}
+#ae-building-confidence-in-engineering-work-with-ai p,#ae-building-confidence-in-engineering-work-with-ai li{text-wrap: pretty;}
+#ae-building-confidence-in-engineering-work-with-ai a{color: var(--hs-link);
+  text-decoration: underline;
+  text-decoration-color: var(--hs-link-line);
+  text-underline-offset: 2px;}
+#ae-building-confidence-in-engineering-work-with-ai a:hover{text-decoration-color: currentColor;}
+#ae-building-confidence-in-engineering-work-with-ai code,#ae-building-confidence-in-engineering-work-with-ai kbd,#ae-building-confidence-in-engineering-work-with-ai pre,#ae-building-confidence-in-engineering-work-with-ai samp{font-family: var(--hs-font-mono); font-size: .9em;}
+#ae-building-confidence-in-engineering-work-with-ai hr{border: 0; border-top: 1px solid var(--hs-line); margin: var(--hs-s5) 0;}
+#ae-building-confidence-in-engineering-work-with-ai img,#ae-building-confidence-in-engineering-work-with-ai video{max-width: 100%; height: auto;}
+#ae-building-confidence-in-engineering-work-with-ai button,#ae-building-confidence-in-engineering-work-with-ai input,#ae-building-confidence-in-engineering-work-with-ai select,#ae-building-confidence-in-engineering-work-with-ai textarea{font: inherit; color: inherit;}
+#ae-building-confidence-in-engineering-work-with-ai input[type="radio"],#ae-building-confidence-in-engineering-work-with-ai input[type="checkbox"]{accent-color: var(--hs-primary);}
+#ae-building-confidence-in-engineering-work-with-ai :focus-visible{outline: 2px solid var(--hs-focus); outline-offset: 2px;}
+#ae-building-confidence-in-engineering-work-with-ai ::selection{background: rgba(43, 178, 166, .3);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-container{width: 100%;
+  max-width: calc(var(--hs-max) + 2 * var(--hs-gutter));
+  margin-inline: auto;
+  padding-inline: var(--hs-gutter);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-grid{display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hs-gap); align-items: start;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-grid > *{min-width: 0;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-grid-auto{grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));}
+@media (min-width: 900px) {
+#ae-building-confidence-in-engineering-work-with-ai .hs-grid-2,#ae-building-confidence-in-engineering-work-with-ai .hs-grid-3{grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (min-width: 1200px) {
+#ae-building-confidence-in-engineering-work-with-ai .hs-grid-3{grid-template-columns: repeat(3, minmax(0, 1fr));}
+}
+#ae-building-confidence-in-engineering-work-with-ai .hs-row{display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--hs-gap);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-row > *{grid-column: 1 / -1; min-width: 0;}
+@media (min-width: 768px) {
+#ae-building-confidence-in-engineering-work-with-ai .hs-col-2{grid-column: span 2;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-col-3{grid-column: span 3;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-col-4{grid-column: span 4;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-col-5{grid-column: span 5;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-col-6{grid-column: span 6;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-col-7{grid-column: span 7;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-col-8{grid-column: span 8;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-col-9{grid-column: span 9;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-col-12{grid-column: span 12;}
+}
+#ae-building-confidence-in-engineering-work-with-ai .hs-stack > * + *{margin-top: var(--hs-s3);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-cluster{display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s2);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-spread{display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hs-s2) var(--hs-s4);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-kicker{font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: var(--hs-track-kicker);
+  text-transform: uppercase;
+  color: var(--hs-kicker);
+  margin: 0 0 var(--hs-s1);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-masthead{font: 700 var(--hs-fs-h1)/1.08 var(--hs-font-body);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -.015em;
+  color: var(--hs-heading);
+  margin: 0;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-masthead .hi{color: var(--hs-kicker);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-deck{font: italic var(--hs-fs-lg)/1.45 var(--hs-font-body); font-variant-numeric: lining-nums; color: var(--hs-text);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-muted{color: var(--hs-text-muted);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-small{font: var(--hs-fs-sm)/1.45 var(--hs-font-ui); color: var(--hs-text-muted);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-ui{font-family: var(--hs-font-ui);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-num{font-family: var(--hs-font-ui); font-variant-numeric: tabular-nums lining-nums;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-mono{font-family: var(--hs-font-mono); font-size: .9em;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-section{margin-top: var(--hs-s6);
+  padding-top: var(--hs-s4);
+  border-top: var(--hs-rule-section) solid var(--hs-line-strong);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-section-head{display: flex; align-items: flex-start; gap: var(--hs-s3); margin: 0 0 var(--hs-s3);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-section-head h2{margin: 0;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-section-head .hs-kicker{margin-bottom: 2px;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-step{flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  background: var(--hs-primary);
+  color: var(--hs-on-primary);
+  font: 700 13px/1 var(--hs-font-ui);
+  border-radius: var(--hs-radius);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-subhead{display: flex;
+  align-items: center;
+  gap: var(--hs-s3);
+  margin: var(--hs-s5) 0 var(--hs-s3);
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hs-heading);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-subhead::after{content: ""; flex: 1 1 auto; border-top: 1px solid var(--hs-line);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-card{min-width: 0;
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+  box-shadow: var(--hs-shadow-1);
+  padding: var(--hs-s4);
+  overflow-wrap: break-word;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-card-outline{border-color: var(--hs-line-strong); border-top-color: var(--hs-accent);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-card-plain{border-top-width: 1px; border-top-color: var(--hs-line);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-card-title{font: 600 var(--hs-fs-h3)/1.3 var(--hs-font-ui); color: var(--hs-heading); margin: 0 0 var(--hs-s2);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-card-meta{display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s1) var(--hs-s2);
+  margin: 0 0 var(--hs-s2);
+  font: var(--hs-fs-sm)/1.4 var(--hs-font-ui);
+  color: var(--hs-text-muted);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-badge{display: inline-block;
+  padding: 0 7px;
+  font: 700 var(--hs-fs-xs)/1.6 var(--hs-font-ui);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hs-on-primary);
+  background: var(--hs-primary);
+  border: 1px solid var(--hs-primary);
+  border-radius: var(--hs-radius-sm);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-badge-outline{color: var(--hs-heading); background: transparent; border-color: var(--hs-line-strong);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-chip{display: inline-block;
+  padding: 0 8px;
+  font: 400 var(--hs-fs-sm)/1.55 var(--hs-font-ui);
+  white-space: nowrap;
+  color: var(--hs-text-muted);
+  background: var(--hs-surface-2);
+  border: 1px solid var(--hs-line);
+  border-radius: var(--hs-radius-sm);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-chip-ok{color: var(--hs-ok);   background: var(--hs-ok-bg);   border-color: transparent; font-weight: 600;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-chip-warn{color: var(--hs-warn); background: var(--hs-warn-bg); border-color: transparent; font-weight: 600;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-chip-crit{color: var(--hs-crit); background: var(--hs-crit-bg); border-color: transparent; font-weight: 600;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-tag{display: inline-block;
+  padding: 0 5px;
+  font: 600 var(--hs-fs-xs)/1.5 var(--hs-font-ui);
+  font-style: normal;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hs-kicker);
+  background: var(--hs-surface);
+  border: 1px solid currentColor;
+  border-radius: 0;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-btn{display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  font: 600 var(--hs-fs-md)/1.2 var(--hs-font-ui);
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--hs-heading);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line-strong);
+  border-radius: var(--hs-radius-sm);
+  cursor: pointer;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-btn:hover{background: var(--hs-surface-2);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-btn-primary{color: var(--hs-on-primary); background: var(--hs-primary); border-color: var(--hs-primary);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-btn-primary:hover{background: var(--hs-primary); filter: brightness(1.15);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-btn-sm{min-height: 28px; padding: 2px 10px; font-size: var(--hs-fs-sm);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-btn-quiet{color: var(--hs-text-muted); border-color: var(--hs-line-mid); font-weight: 400;}
+@media (max-width: 600px) {
+#ae-building-confidence-in-engineering-work-with-ai .hs-btn,#ae-building-confidence-in-engineering-work-with-ai .hs-btn-sm{min-height: 44px;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-option{min-height: 44px; padding: 10px 12px;}
+#ae-building-confidence-in-engineering-work-with-ai details.hs-disclosure > summary{min-height: 44px;}
+}
+#ae-building-confidence-in-engineering-work-with-ai .hs-table-wrap{max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-table,#ae-building-confidence-in-engineering-work-with-ai .hs-prose table{width: 100%;
+  border-collapse: collapse;
+  font: var(--hs-fs-sm)/1.45 var(--hs-font-ui);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--hs-text);
+  border-top: 1.5px solid var(--hs-line-strong);
+  border-bottom: 1px solid var(--hs-line-strong);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-table caption,#ae-building-confidence-in-engineering-work-with-ai .hs-prose table caption{caption-side: top; text-align: left; padding: 0 0 6px;
+  font: var(--hs-fs-sm)/1.4 var(--hs-font-ui); color: var(--hs-text-muted);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-table thead th,#ae-building-confidence-in-engineering-work-with-ai .hs-prose table thead th{padding: 7px 10px;
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--hs-heading);
+  background: var(--hs-surface-2);
+  border-bottom: 1px solid var(--hs-line-strong);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-table td,#ae-building-confidence-in-engineering-work-with-ai .hs-table tbody th,#ae-building-confidence-in-engineering-work-with-ai .hs-prose table td,#ae-building-confidence-in-engineering-work-with-ai .hs-prose table tbody th{padding: 7px 10px; text-align: left; vertical-align: top; border-top: 1px solid var(--hs-line);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-table .num,#ae-building-confidence-in-engineering-work-with-ai .hs-prose table .num{text-align: right;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-callout{padding: var(--hs-s3) var(--hs-s4);
+  color: var(--hs-text);
+  background: var(--hs-surface-2);
+  border-left: 4px solid var(--hs-accent);
+  border-radius: var(--hs-radius);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-callout > :last-child{margin-bottom: 0;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-callout-title{margin: 0 0 var(--hs-s1);
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hs-heading);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-callout-ok{background: var(--hs-ok-bg);   border-left-color: var(--hs-ok-line);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-callout-warn{background: var(--hs-warn-bg); border-left-color: var(--hs-warn-line);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-callout-crit{background: var(--hs-crit-bg); border-left-color: var(--hs-crit-line);}
+#ae-building-confidence-in-engineering-work-with-ai details.hs-panel{min-width: 0;
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+  box-shadow: var(--hs-shadow-1);}
+#ae-building-confidence-in-engineering-work-with-ai details.hs-panel > summary{display: flex;
+  align-items: flex-start;
+  gap: var(--hs-s3);
+  padding: var(--hs-s3) var(--hs-s4);
+  list-style: none;
+  cursor: pointer;
+  font: 600 var(--hs-fs-lg)/1.3 var(--hs-font-ui);
+  color: var(--hs-heading);}
+#ae-building-confidence-in-engineering-work-with-ai details.hs-panel > summary::-webkit-details-marker{display: none;}
+#ae-building-confidence-in-engineering-work-with-ai details.hs-panel > summary::after{content: "+";
+  margin-left: auto;
+  padding-left: var(--hs-s3);
+  font: 700 22px/1 var(--hs-font-ui);
+  color: var(--hs-kicker);}
+#ae-building-confidence-in-engineering-work-with-ai details.hs-panel[open] > summary{border-bottom: 1px solid var(--hs-line);}
+#ae-building-confidence-in-engineering-work-with-ai details.hs-panel[open] > summary::after{content: "\2212";}
+#ae-building-confidence-in-engineering-work-with-ai .hs-panel-body{padding: var(--hs-s4);}
+#ae-building-confidence-in-engineering-work-with-ai details.hs-disclosure > summary{display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  font: 600 var(--hs-fs-sm)/1.4 var(--hs-font-ui);
+  color: var(--hs-link);}
+#ae-building-confidence-in-engineering-work-with-ai details.hs-disclosure > summary::-webkit-details-marker{display: none;}
+#ae-building-confidence-in-engineering-work-with-ai details.hs-disclosure > summary::before{content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  font: 700 12px/1 var(--hs-font-ui);
+  color: var(--hs-heading);
+  border: 1px solid var(--hs-line-strong);}
+#ae-building-confidence-in-engineering-work-with-ai details.hs-disclosure[open] > summary::before{content: "\2212";}
+#ae-building-confidence-in-engineering-work-with-ai .hs-list-square{list-style: none; margin: 0 0 var(--hs-s3); padding: 0;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-list-square > li{position: relative; margin: 0 0 var(--hs-s1); padding-left: 16px;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-list-square > li::before{content: "";
+  position: absolute;
+  left: 0;
+  top: .6em;
+  width: var(--hs-sq);
+  height: var(--hs-sq);
+  background: var(--hs-accent);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-field{width: 100%;
+  min-width: 0;
+  padding: 7px 9px;
+  font: var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-text);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line-mid);
+  border-radius: var(--hs-radius-sm);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-field::placeholder{color: var(--hs-text-muted);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-option{display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  font: var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-text);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-radius: var(--hs-radius-sm);
+  cursor: pointer;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-option:hover{border-color: var(--hs-line-mid);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-option:has(input:checked){background: var(--hs-select);
+  border-color: var(--hs-line-strong);
+  box-shadow: inset 4px 0 0 var(--hs-accent);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-topbar{position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--hs-surface);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-bottom: 1px solid var(--hs-line);
+  box-shadow: var(--hs-shadow-1);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-footer{margin-top: var(--hs-s7);
+  padding: var(--hs-s5) 0 var(--hs-s6);
+  font: var(--hs-fs-sm)/1.55 var(--hs-font-ui);
+  color: var(--hs-on-band);
+  background: var(--hs-band);
+  border-top: var(--hs-rule) solid var(--hs-band-accent);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-footer a{color: var(--hs-on-band); text-decoration-color: var(--hs-band-accent);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-footer .hs-kicker{color: var(--hs-band-accent);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-toast{position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 50;
+  transform: translateX(-50%);
+  max-width: min(92vw, 640px);
+  padding: 10px 16px;
+  font: 600 var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-on-band);
+  background: var(--hs-band);
+  border-top: var(--hs-rule) solid var(--hs-band-accent);
+  box-shadow: var(--hs-shadow-2);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-prose{max-width: 780px;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-prose p,#ae-building-confidence-in-engineering-work-with-ai .hs-prose li{line-height: 1.58;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-prose h2{margin-top: var(--hs-s6);
+  padding-top: var(--hs-s3);
+  border-top: var(--hs-rule-section) solid var(--hs-line-strong);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-prose h3{margin-top: var(--hs-s5);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-prose ul{list-style: none; padding-left: 0;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-prose ul > li{position: relative; padding-left: 16px; margin-bottom: var(--hs-s1);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-prose ul > li::before{content: ""; position: absolute; left: 0; top: .62em;
+  width: var(--hs-sq); height: var(--hs-sq); background: var(--hs-accent);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-prose ol{padding-left: 1.5em;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-prose ol > li::marker{font: 700 var(--hs-fs-sm) var(--hs-font-ui); color: var(--hs-heading);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-prose blockquote{margin: var(--hs-s4) 0; padding: var(--hs-s3) var(--hs-s4);
+  background: var(--hs-surface-2); border-left: 4px solid var(--hs-accent);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-prose code{padding: 1px 4px; background: var(--hs-surface-2); border: 1px solid var(--hs-line);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-prose pre{padding: var(--hs-s3); overflow-x: auto; background: var(--hs-code-bg); border: 1px solid var(--hs-line);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-prose pre code{padding: 0; border: 0; background: none;}
+#ae-building-confidence-in-engineering-work-with-ai svg.hs-chart{display: block; width: 100%; height: auto; overflow: visible; font-family: var(--hs-font-ui);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-ch-axis{stroke: var(--hs-line-mid); stroke-width: 1;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-ch-grid{stroke: var(--hs-line); stroke-width: 1;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-ch-s1{fill: var(--hs-chart-1);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-ch-s2{fill: var(--hs-chart-2);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-ch-value{font-size: 12px; font-weight: 600; fill: var(--hs-text);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-ch-label{font-size: 11px; font-weight: 600; fill: var(--hs-text);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-ch-note{font-size: 11px; fill: var(--hs-text-muted);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-ch-hit{fill: transparent;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-ch-col:hover .hs-ch-bar,#ae-building-confidence-in-engineering-work-with-ai .hs-ch-col:focus .hs-ch-bar{fill-opacity: .8;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-ch-col:focus{outline: none;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-ch-col:focus .hs-ch-hit{stroke: var(--hs-focus); stroke-width: 1.5;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-key{display: inline-block; width: 9px; height: 9px; margin-right: 6px; background: var(--hs-line-mid);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-key-1{background: var(--hs-chart-1);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-key-2{background: var(--hs-chart-2);}
+@media (max-width: 640px) {
+#ae-building-confidence-in-engineering-work-with-ai{--hs-gutter: 16px; --hs-gap: 14px;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-card{padding: var(--hs-s3);}
+#ae-building-confidence-in-engineering-work-with-ai .hs-panel-body{padding: var(--hs-s3);}
+#ae-building-confidence-in-engineering-work-with-ai details.hs-panel > summary{padding: var(--hs-s3); font-size: var(--hs-fs-body);}
+}
+@media print {
+#ae-building-confidence-in-engineering-work-with-ai .hs-topbar{position: static; box-shadow: none;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-card,#ae-building-confidence-in-engineering-work-with-ai details.hs-panel{box-shadow: none; break-inside: avoid;}
+#ae-building-confidence-in-engineering-work-with-ai .hs-toast{display: none !important;}
+@page {margin: 14mm 12mm;}
+#ae-building-confidence-in-engineering-work-with-ai button,#ae-building-confidence-in-engineering-work-with-ai .hs-btn,#ae-building-confidence-in-engineering-work-with-ai .hs-btn-sm,#ae-building-confidence-in-engineering-work-with-ai .hs-no-print{display: none !important;}
+#ae-building-confidence-in-engineering-work-with-ai h1,#ae-building-confidence-in-engineering-work-with-ai h2,#ae-building-confidence-in-engineering-work-with-ai h3,#ae-building-confidence-in-engineering-work-with-ai h4{break-after: avoid;}
+#ae-building-confidence-in-engineering-work-with-ai p,#ae-building-confidence-in-engineering-work-with-ai li{orphans: 3; widows: 3;}
+}
+#ae-building-confidence-in-engineering-work-with-ai.hs-doc,#ae-building-confidence-in-engineering-work-with-ai .hs-doc{--hs-font-ui: "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, Helvetica, Arial, sans-serif;
+  --hs-font-body: var(--hs-font-ui);
+  --hs-fs-xs: 13px;
+  --hs-fs-sm: 15px;
+  --hs-fs-body: 17px;
+  --hs-fs-md: var(--hs-fs-body);
+  --hs-fs-lg: 20px;
+  --hs-fs-h1: calc(var(--hs-fs-body) * 2);
+  --hs-fs-h2: calc(var(--hs-fs-body) * 1.5);
+  --hs-fs-h3: calc(var(--hs-fs-body) * 1.2);
+  --hs-lh: 1.6;
+  --hs-lh-tight: 1.25;
+  --hs-track-kicker: .12em;
+  --hs-measure: 66ch;
+  --hs-max: 920px;}
+@media (max-width: 640px) {
+#ae-building-confidence-in-engineering-work-with-ai.hs-doc,#ae-building-confidence-in-engineering-work-with-ai .hs-doc{--hs-fs-body: 16px;
+    --hs-fs-lg: 18px;
+    --hs-fs-h1: calc(var(--hs-fs-body) * 1.75);
+    --hs-fs-h2: calc(var(--hs-fs-body) * 1.4);
+    --hs-fs-h3: calc(var(--hs-fs-body) * 1.15);}
+}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) h1,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) h1{font-weight: 700; line-height: 1.2; letter-spacing: -.015em; margin-bottom: var(--hs-s3);}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) h2,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) h2{font-weight: 600; line-height: 1.25; margin-bottom: var(--hs-s4);}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) h3,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) h3{font-weight: 600; line-height: 1.3; letter-spacing: 0; margin-bottom: var(--hs-s3);}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) h4,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) h4{font-weight: 600; line-height: 1.4; letter-spacing: 0;}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) p,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) p{margin: 0 0 1em;}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) :is(p, li, dd, blockquote),#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) :is(p, li, dd, blockquote){max-width: var(--hs-measure);}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-deck,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-deck{font-style: normal; line-height: 1.5; max-width: var(--hs-measure);}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-callout,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-callout{max-width: calc(var(--hs-measure) + 2 * var(--hs-s4) + 4px); padding: var(--hs-s4) var(--hs-s4);}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-callout-title,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-callout-title{margin-bottom: var(--hs-s2);}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-section,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-section{margin-top: var(--hs-s7); padding-top: var(--hs-s5);}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-section-head,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-section-head{margin-bottom: var(--hs-s4); align-items: center;}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-step,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-step{min-width: 30px; height: 30px; font-size: 15px;}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-list-square > li,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-list-square > li{margin-bottom: var(--hs-s2);}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-list-square > li::before,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-list-square > li::before,#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-prose ul > li::before,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-prose ul > li::before{top: .68em;}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) :is(.hs-table, .hs-prose table),#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) :is(.hs-table, .hs-prose table){line-height: 1.5;}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) :is(.hs-table, .hs-prose table) caption,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) :is(.hs-table, .hs-prose table) caption{padding-bottom: var(--hs-s2); font-size: 14px;}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-table td,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-table td,#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-table th,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-table th,#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-prose table td,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-prose table td,#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-prose table th,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-prose table th{padding: 10px;}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-table thead th,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-table thead th,#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-prose table thead th,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-prose table thead th{padding: 10px;}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-footer,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-footer{line-height: 1.6;}
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) .hs-footer p,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) .hs-footer p{max-width: var(--hs-measure);}
+@media (max-width: 640px) {
+#ae-building-confidence-in-engineering-work-with-ai:where(.hs-doc) nav li > a,#ae-building-confidence-in-engineering-work-with-ai :where(.hs-doc) nav li > a{display: inline-flex; align-items: center; min-height: 44px;}
+}
+#ae-building-confidence-in-engineering-work-with-ai p a,#ae-building-confidence-in-engineering-work-with-ai li a,#ae-building-confidence-in-engineering-work-with-ai td a,#ae-building-confidence-in-engineering-work-with-ai dd a{overflow-wrap: anywhere;}
+#ae-building-confidence-in-engineering-work-with-ai table td.rv-block,#ae-building-confidence-in-engineering-work-with-ai table th.rv-block{overflow-wrap: break-word;}
+#ae-building-confidence-in-engineering-work-with-ai .art{max-width:880px;margin:0 auto;padding:0 16px;
+--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8);
+--dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c);
+--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px}
+#ae-building-confidence-in-engineering-work-with-ai .ig{margin:16px 0 20px}
+#ae-building-confidence-in-engineering-work-with-ai .ig-title{font:700 1.05em/1.3 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--dk-head);margin:0 0 10px;max-width:none}
+#ae-building-confidence-in-engineering-work-with-ai .ig-lead{margin:0 0 12px;font-size:.95em;max-width:none}
+#ae-building-confidence-in-engineering-work-with-ai .ig-k{font-weight:700;color:var(--dk-kick)}
+#ae-building-confidence-in-engineering-work-with-ai .ig-roles{width:100%;border-collapse:collapse;margin:0 0 4px;font:.9em/1.35 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif)}
+#ae-building-confidence-in-engineering-work-with-ai .ig-roles th,#ae-building-confidence-in-engineering-work-with-ai .ig-roles td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--dk-line)}
+#ae-building-confidence-in-engineering-work-with-ai .ig-roles thead th{border-bottom:2px solid var(--dk-head);color:var(--dk-head);font-weight:700}
+#ae-building-confidence-in-engineering-work-with-ai .ig-roles tbody th{font-weight:700;color:var(--dk-kick)}
+#ae-building-confidence-in-engineering-work-with-ai .ig-roles tr.ig-dk{background:var(--dk-tint)}
+#ae-building-confidence-in-engineering-work-with-ai .ig-roles tr.ig-dk th{border-left:4px solid var(--dk-core)}
+#ae-building-confidence-in-engineering-work-with-ai .ig-roles strong{color:var(--dk-head)}
+#ae-building-confidence-in-engineering-work-with-ai .ig-roles .ig-same{color:var(--hs-text-muted,#5b6770)}
+#ae-building-confidence-in-engineering-work-with-ai .ig-key{margin:0 0 12px;max-width:none}
+#ae-building-confidence-in-engineering-work-with-ai .ig-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+#ae-building-confidence-in-engineering-work-with-ai .ig-p{border:1px solid var(--dk-line);border-top:4px solid var(--dk-head);padding:8px;background:var(--dk-surface)}
+#ae-building-confidence-in-engineering-work-with-ai .ig-p p{margin:.2em 0;font-size:.92em;max-width:none}
+#ae-building-confidence-in-engineering-work-with-ai .ig-act{border-top-color:var(--dk-core);background:var(--dk-tint)}
+#ae-building-confidence-in-engineering-work-with-ai .hyp{border-left:4px solid var(--dk-kick);background:var(--dk-tint);padding:6px 12px;margin:10px 0}
+#ae-building-confidence-in-engineering-work-with-ai .hs-table.num td:not(:first-child){text-align:right}
+#ae-building-confidence-in-engineering-work-with-ai .hs-table.small{font-size:.86em}
+#ae-building-confidence-in-engineering-work-with-ai .hs-table td.fac,#ae-building-confidence-in-engineering-work-with-ai .hs-table th.fac{background:var(--dk-tint);border-left:3px solid #2BB2A6;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ae-building-confidence-in-engineering-work-with-ai .cap{margin:.2em 0 1em}
+#ae-building-confidence-in-engineering-work-with-ai ol.fn{margin:.4em 0 0 1.2em}
+#ae-building-confidence-in-engineering-work-with-ai .series-line,#ae-building-confidence-in-engineering-work-with-ai .pointer,#ae-building-confidence-in-engineering-work-with-ai .closing{margin:.8em 0}
+#ae-building-confidence-in-engineering-work-with-ai ul.cor{margin:.4em 0 .8em 1.2em;padding:0}
+#ae-building-confidence-in-engineering-work-with-ai ul.cor>li{margin:.45em 0}
+#ae-building-confidence-in-engineering-work-with-ai ul.cor ul{margin:.15em 0 0 1.1em;padding:0}
+#ae-building-confidence-in-engineering-work-with-ai ul.cor ul li{margin:.15em 0}
+#ae-building-confidence-in-engineering-work-with-ai ul.pub{margin:.2em 0 .8em 1.2em;padding:0}
+#ae-building-confidence-in-engineering-work-with-ai ul.pub li{margin:.2em 0}
+@media (max-width:900px) {
+#ae-building-confidence-in-engineering-work-with-ai .ig-grid{grid-template-columns:1fr 1fr}
+}
+#ae-building-confidence-in-engineering-work-with-ai .ig-sum{margin:12px 0 18px}
+#ae-building-confidence-in-engineering-work-with-ai .ig-sum figcaption{margin:.4em 0 0;text-align:center}
+#ae-building-confidence-in-engineering-work-with-ai .ig-sum p.fig-tag{margin:.5em auto 0;max-width:none;text-align:center;font:600 .92em/1.4 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--hs-heading,#0b3d5c)}
+#ae-building-confidence-in-engineering-work-with-ai .nl-genre{margin:.4em 0 .8em 1.2em;padding:0}
+#ae-building-confidence-in-engineering-work-with-ai .nl-genre li{margin:.3em 0}
+#ae-building-confidence-in-engineering-work-with-ai .nl-cat h3{font-size:1em;margin:1em 0 .3em}
+#ae-building-confidence-in-engineering-work-with-ai .nl-cat ul{margin:.2em 0 .6em 1.2em;padding:0}
+#ae-building-confidence-in-engineering-work-with-ai .nl-cat li{margin:.2em 0}
+@media (max-width:600px) {
+#ae-building-confidence-in-engineering-work-with-ai .ig-roles{font-size:.86em}
+#ae-building-confidence-in-engineering-work-with-ai .ig-roles th,#ae-building-confidence-in-engineering-work-with-ai .ig-roles td{padding:5px 6px}
+#ae-building-confidence-in-engineering-work-with-ai .ig-grid{grid-template-columns:1fr}
+}
+#ae-building-confidence-in-engineering-work-with-ai .rm{--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8);
+--dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c);
+--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+#ae-building-confidence-in-engineering-work-with-ai .rm h2{font-size:1.1em;margin:.6em 0 .5em}
+#ae-building-confidence-in-engineering-work-with-ai .rm-cat{margin:0 0 .4em;font-size:.92em;max-width:none}
+#ae-building-confidence-in-engineering-work-with-ai .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-building-confidence-in-engineering-work-with-ai .rm-c{position:relative;margin:0;max-width:none;font-family:var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);
+border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-building-confidence-in-engineering-work-with-ai .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px;
+background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-building-confidence-in-engineering-work-with-ai .rm-c:last-child::before{display:none}
+#ae-building-confidence-in-engineering-work-with-ai .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core);
+border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-building-confidence-in-engineering-work-with-ai .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px}
+#ae-building-confidence-in-engineering-work-with-ai .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-building-confidence-in-engineering-work-with-ai .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-building-confidence-in-engineering-work-with-ai .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-building-confidence-in-engineering-work-with-ai .rm-k{font-weight:700;color:var(--dk-kick);margin:.1em 0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em;max-width:none}
+#ae-building-confidence-in-engineering-work-with-ai .rm-c ul{margin:.2em 0 0;padding-left:1.1em}
+#ae-building-confidence-in-engineering-work-with-ai .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4;max-width:none}
+#ae-building-confidence-in-engineering-work-with-ai .rm-done{background:var(--dk-tint)}
+#ae-building-confidence-in-engineering-work-with-ai .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-building-confidence-in-engineering-work-with-ai .rm-now .rm-k{color:var(--dk-on-now)}
+#ae-building-confidence-in-engineering-work-with-ai .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-building-confidence-in-engineering-work-with-ai .rm-now li{font-size:.98em}
+#ae-building-confidence-in-engineering-work-with-ai .rm-now a{color:var(--dk-on-now)}
+#ae-building-confidence-in-engineering-work-with-ai .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:600px) {
+#ae-building-confidence-in-engineering-work-with-ai .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-building-confidence-in-engineering-work-with-ai .rm-c{padding-top:8px}
+#ae-building-confidence-in-engineering-work-with-ai .rm .ic{margin:0 0 4px}
+#ae-building-confidence-in-engineering-work-with-ai .rm-c::before,#ae-building-confidence-in-engineering-work-with-ai .rm-c:not(:first-child)::after{display:none}
+}
+#ae-building-confidence-in-engineering-work-with-ai .eqs{border:1px solid var(--hs-line,#d0d7de);background:var(--hs-surface-2,#eef4f8);padding:.6em .9em;margin:.4em 0 1.2em;overflow-x:auto}
+#ae-building-confidence-in-engineering-work-with-ai .eqs p{margin:.25em 0;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:.95em;max-width:none}
+#ae-building-confidence-in-engineering-work-with-ai .fg{margin:18px 0 22px}
+#ae-building-confidence-in-engineering-work-with-ai .fg ol.fn{margin:8px 0 0 1.2em;padding:0}
+#ae-building-confidence-in-engineering-work-with-ai .fg ol.fn li{font-size:.86em;line-height:1.45;margin:.15em 0;max-width:none;color:var(--hs-text-muted,#5a6b76)}
+#ae-building-confidence-in-engineering-work-with-ai .fg svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;border:1px solid var(--hs-line,#d0d7de)}
+#ae-building-confidence-in-engineering-work-with-ai .fg figcaption{margin:.5em 0 0;font:600 .92em/1.4 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--hs-heading,#0b3d5c);text-align:center}
+#ae-building-confidence-in-engineering-work-with-ai .ig-sum svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+#ae-building-confidence-in-engineering-work-with-ai .art ul ul{margin:.2em 0 .3em 1.2em}
+#ae-building-confidence-in-engineering-work-with-ai .appx ul{margin:.3em 0 .6em 1.2em}
+#ae-building-confidence-in-engineering-work-with-ai .signoff{margin-top:1.2em}
+#ae-building-confidence-in-engineering-work-with-ai .tw{overflow-x:auto;margin:0 auto}
+#ae-building-confidence-in-engineering-work-with-ai .tw table{border-collapse:collapse;width:100%;font-size:.88em}
+#ae-building-confidence-in-engineering-work-with-ai .tw th,#ae-building-confidence-in-engineering-work-with-ai .tw td{border-bottom:1px solid var(--hs-line,#d0d7de);padding:.35em .45em;text-align:left;vertical-align:top}
+#ae-building-confidence-in-engineering-work-with-ai .tw th{color:var(--hs-heading,#0b3d5c)}
+#ae-building-confidence-in-engineering-work-with-ai .hyp{border-left:4px solid var(--hs-accent,#2BB2A6);background:var(--hs-surface-2,#eef4f8);padding:.6em .9em;margin:1em 0}
+#ae-building-confidence-in-engineering-work-with-ai .hyp p{margin:.2em 0}
+@page {size:letter;margin:0.65in}
+#ae-building-confidence-in-engineering-work-with-ai .art .issue-page{margin:0 0 3.2rem}
+#ae-building-confidence-in-engineering-work-with-ai .art .issue-page h2,#ae-building-confidence-in-engineering-work-with-ai .art .appx h2{margin:1em 0 .4em}
+#ae-building-confidence-in-engineering-work-with-ai .art .lede{font-size:1.16em;line-height:1.4}
+#ae-building-confidence-in-engineering-work-with-ai .art .ig-sum svg{max-width:46.4rem}
+#ae-building-confidence-in-engineering-work-with-ai .art .fg svg{max-width:56rem}
+#ae-building-confidence-in-engineering-work-with-ai .art .fg{margin:1em auto}
+#ae-building-confidence-in-engineering-work-with-ai .pair{width:100%;max-width:56rem;margin:0 auto;border-collapse:collapse;font:.95em/1.4 var(--hs-font-ui);font-variant-numeric:tabular-nums}
+#ae-building-confidence-in-engineering-work-with-ai .pair th,#ae-building-confidence-in-engineering-work-with-ai .pair td{padding:.28em .55em;border-bottom:1px solid var(--hs-line);text-align:right}
+#ae-building-confidence-in-engineering-work-with-ai .pair th:first-child{text-align:left}
+#ae-building-confidence-in-engineering-work-with-ai .pair thead th{background:var(--hs-surface-2);color:var(--hs-heading)}
+#ae-building-confidence-in-engineering-work-with-ai .art .pair svg{width:7em;max-width:100%;margin:0 0 0 auto;border:0}
+@media print {
+#ae-building-confidence-in-engineering-work-with-ai,#ae-building-confidence-in-engineering-work-with-ai.hs-doc,#ae-building-confidence-in-engineering-work-with-ai.hs-doc main.art{margin:0;padding:0;background:white;color:#1d2b36;max-width:none;width:auto}
+#ae-building-confidence-in-engineering-work-with-ai.hs-doc main.art{font-size:10.5pt;line-height:1.34;border:0;box-shadow:none}
+#ae-building-confidence-in-engineering-work-with-ai .art h1{font-size:24pt;line-height:1.1}
+#ae-building-confidence-in-engineering-work-with-ai .art h2{font-size:15pt;line-height:1.15}
+#ae-building-confidence-in-engineering-work-with-ai .art p,#ae-building-confidence-in-engineering-work-with-ai .art li{max-width:none}
+#ae-building-confidence-in-engineering-work-with-ai .art .issue-page,#ae-building-confidence-in-engineering-work-with-ai .art .appx{break-before:page;margin:0}
+#ae-building-confidence-in-engineering-work-with-ai .art .issue-page:first-of-type{break-before:auto}
+#ae-building-confidence-in-engineering-work-with-ai .art .art-head{margin:0;padding:.3em 0;border:0}
+#ae-building-confidence-in-engineering-work-with-ai .art .fg,#ae-building-confidence-in-engineering-work-with-ai .art .ig-sum,#ae-building-confidence-in-engineering-work-with-ai .art .rm{break-inside:avoid;margin:.6em 0}
+#ae-building-confidence-in-engineering-work-with-ai .art .ig-sum svg{width:3.8in}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig1 svg{width:3.7in}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig2 svg{width:4.4in}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig3>svg,#ae-building-confidence-in-engineering-work-with-ai .art .pair{width:4.8in}
+#ae-building-confidence-in-engineering-work-with-ai .art .rm-row{grid-template-columns:1fr 1fr 1fr}
+#ae-building-confidence-in-engineering-work-with-ai .art .rm{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#ae-building-confidence-in-engineering-work-with-ai .art a[href]::after{content:none}
+#ae-building-confidence-in-engineering-work-with-ai .art .appx p,#ae-building-confidence-in-engineering-work-with-ai .art .appx li{font-size:10pt;line-height:1.28}
+}
+#ae-building-confidence-in-engineering-work-with-ai #extension,#ae-building-confidence-in-engineering-work-with-ai #effort{scroll-margin-top:1em}
+#ae-building-confidence-in-engineering-work-with-ai .extension-table{border-collapse:collapse;margin:.5em 0 1em;width:100%;font:inherit;font-variant-numeric:tabular-nums}
+#ae-building-confidence-in-engineering-work-with-ai .extension-table th,#ae-building-confidence-in-engineering-work-with-ai .extension-table td{text-align:right;padding:.3em .55em;border-bottom:1px solid var(--hs-line)}
+#ae-building-confidence-in-engineering-work-with-ai .extension-table th:first-child,#ae-building-confidence-in-engineering-work-with-ai .extension-table td:first-child{text-align:left}
+#ae-building-confidence-in-engineering-work-with-ai .extension-table thead{background:var(--hs-surface-2)}
+#ae-building-confidence-in-engineering-work-with-ai .extension-table caption{caption-side:bottom;text-align:left;padding-top:.35em;color:var(--hs-text-muted);font-size:.9em}
+@media print {
+#ae-building-confidence-in-engineering-work-with-ai .extension-table,#ae-building-confidence-in-engineering-work-with-ai .eqs{break-inside:avoid}
+#ae-building-confidence-in-engineering-work-with-ai .art h2,#ae-building-confidence-in-engineering-work-with-ai .art h3{break-after:avoid}
+#ae-building-confidence-in-engineering-work-with-ai #extension{break-before:page}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig3>svg{width:4.2in}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig3 .pair{width:100%;max-width:none;font-size:9.5pt;line-height:1.15}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig3 .pair th,#ae-building-confidence-in-engineering-work-with-ai .art #fig3 .pair td{padding:.12em .5em}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig3 .pair svg{width:5em}
+#ae-building-confidence-in-engineering-work-with-ai .art section[aria-labelledby="decision"] h2{margin:.35em 0 .2em}
+#ae-building-confidence-in-engineering-work-with-ai .art section[aria-labelledby="decision"] .signoff{margin-top:.45em}
+#ae-building-confidence-in-engineering-work-with-ai .art #impact li{margin:.15em 0}
+}
+@media print {
+#ae-building-confidence-in-engineering-work-with-ai .art section.issue-page{break-before:auto}
+#ae-building-confidence-in-engineering-work-with-ai .art .issue-page h2,#ae-building-confidence-in-engineering-work-with-ai .art .workflow h2{margin:.4em 0 .25em}
+#ae-building-confidence-in-engineering-work-with-ai .art .issue-page p,#ae-building-confidence-in-engineering-work-with-ai .art .workflow p{margin-bottom:.4em}
+#ae-building-confidence-in-engineering-work-with-ai .art .ig-sum svg{width:3.25in}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig1 svg{width:3.2in}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig2 svg{width:3.9in}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig3>svg{width:3.65in}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig3{display:grid;grid-template-columns:44% 1fr;column-gap:.12in;align-items:center}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig3>svg,#ae-building-confidence-in-engineering-work-with-ai .art #fig3 .pair{width:100%;margin:0}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig3 figcaption{grid-column:1 / -1}
+#ae-building-confidence-in-engineering-work-with-ai .art .appx{column-count:2;column-gap:.21in;font-size:9pt;line-height:1.16}
+#ae-building-confidence-in-engineering-work-with-ai .art .appx h2{font-size:12pt;margin:.45em 0 .2em}
+#ae-building-confidence-in-engineering-work-with-ai .art .appx h3{font-size:10pt;margin:.45em 0 .2em}
+#ae-building-confidence-in-engineering-work-with-ai .art .appx p,#ae-building-confidence-in-engineering-work-with-ai .art .appx li{font-size:inherit;line-height:inherit;margin:0 0 .22em}
+#ae-building-confidence-in-engineering-work-with-ai .art .appx .hs-small,#ae-building-confidence-in-engineering-work-with-ai .art .appx .hs-small li{font:inherit}
+#ae-building-confidence-in-engineering-work-with-ai .art .appx ul,#ae-building-confidence-in-engineering-work-with-ai .art .appx ol{margin:.15em 0 .4em;padding-left:1.6em;break-inside:avoid}
+#ae-building-confidence-in-engineering-work-with-ai .art .appx .eqs{padding:.25em .4em;margin:.25em 0}
+#ae-building-confidence-in-engineering-work-with-ai .art .appx .extension-table{margin:.25em 0 .45em}
+#ae-building-confidence-in-engineering-work-with-ai .art .appx .extension-table th,#ae-building-confidence-in-engineering-work-with-ai .art .appx .extension-table td{padding:.14em .25em}
+#ae-building-confidence-in-engineering-work-with-ai .art .appx #extension{break-before:auto}
+}
+#ae-building-confidence-in-engineering-work-with-ai .art .chart-legend,#ae-building-confidence-in-engineering-work-with-ai .art .metric-plots{max-width:56rem;margin:0 auto;padding:0.8rem 1.04rem;box-sizing:border-box;border:1px solid var(--hs-line);font:normal .88em/1.35 var(--hs-font-ui);color:var(--hs-heading);background:white}
+#ae-building-confidence-in-engineering-work-with-ai .art .chart-legend{border-top:0}
+#ae-building-confidence-in-engineering-work-with-ai .art .legend-hint{display:block;margin:.15em 0 .45em;font-size:.93em;color:var(--hs-text-muted)}
+#ae-building-confidence-in-engineering-work-with-ai .art .legend-hint[hidden]{display:none}
+#ae-building-confidence-in-engineering-work-with-ai .member-row,#ae-building-confidence-in-engineering-work-with-ai .metric-key{display:flex;align-items:center;gap:.25em .45em}
+#ae-building-confidence-in-engineering-work-with-ai .member-row + .member-row{margin-top:.2em}
+#ae-building-confidence-in-engineering-work-with-ai .art .legend-key{display:inline-flex;align-items:center;gap:.35em;box-sizing:border-box;padding:.18em .38em;color:var(--hs-heading);font:inherit;text-align:left}
+#ae-building-confidence-in-engineering-work-with-ai .art button.legend-key{appearance:none;cursor:pointer;background:white;border:1px solid var(--hs-line);border-radius:3px}
+#ae-building-confidence-in-engineering-work-with-ai .art button.legend-key:hover,#ae-building-confidence-in-engineering-work-with-ai .art button.legend-key:focus-visible{border-color:var(--hs-heading);background:var(--hs-surface-2)}
+#ae-building-confidence-in-engineering-work-with-ai .art button.legend-key:focus-visible{outline:2px solid var(--hs-heading);outline-offset:1px}
+#ae-building-confidence-in-engineering-work-with-ai .art .member{flex:1}
+#ae-building-confidence-in-engineering-work-with-ai .legend-key::before{content:"";display:inline-block;flex:0 0 auto}
+#ae-building-confidence-in-engineering-work-with-ai .legend-key.line::before{width:1.15em;border-top:2px solid var(--series-color)}
+#ae-building-confidence-in-engineering-work-with-ai .legend-key.member::before{width:.6em;height:.6em;background:var(--series-color)}
+#ae-building-confidence-in-engineering-work-with-ai .legend-key.marker::before{width:.52em;height:.52em;border:2px solid var(--series-color);border-radius:50%}
+@media screen {
+#ae-building-confidence-in-engineering-work-with-ai .art button.legend-key[aria-pressed="false"]{text-decoration:line-through;color:var(--hs-text-muted);background:var(--hs-surface-2)}
+#ae-building-confidence-in-engineering-work-with-ai .art button.legend-key[aria-pressed="mixed"]{border-style:dashed}
+#ae-building-confidence-in-engineering-work-with-ai .fg .series-off{display:none}
+}
+#ae-building-confidence-in-engineering-work-with-ai .art .metric-plots{padding:1.04rem 0 0.32rem}
+#ae-building-confidence-in-engineering-work-with-ai .metric-plots .plot-scale,#ae-building-confidence-in-engineering-work-with-ai .metric-plots .legend-hint,#ae-building-confidence-in-engineering-work-with-ai .metric-key{margin-left:3%;margin-right:3%}
+#ae-building-confidence-in-engineering-work-with-ai .plot-scale{font-weight:600}
+#ae-building-confidence-in-engineering-work-with-ai .metric{margin-top:.45em}
+#ae-building-confidence-in-engineering-work-with-ai .metric + .metric{padding-top:.45em;border-top:1px solid var(--hs-line)}
+#ae-building-confidence-in-engineering-work-with-ai .metric-key{flex-wrap:wrap}
+#ae-building-confidence-in-engineering-work-with-ai .metric-key strong{flex:1;white-space:nowrap}
+#ae-building-confidence-in-engineering-work-with-ai .art .metric svg{width:100%;max-width:none;border:0;display:block;font:12px Arial,Helvetica,sans-serif;fill:#1d2b36}
+#ae-building-confidence-in-engineering-work-with-ai .metric .grid{stroke:#e3e8ec}
+#ae-building-confidence-in-engineering-work-with-ai .metric .axis{fill:none;stroke:#1d2b36}
+#ae-building-confidence-in-engineering-work-with-ai .metric .guide{stroke:#5a6b76;stroke-dasharray:3 4}
+@media screen and (max-width:51.2rem) {
+#ae-building-confidence-in-engineering-work-with-ai .art .metric svg{font-size:16px}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig2 svg text{font-size:13px}
+#ae-building-confidence-in-engineering-work-with-ai .art .member-row{display:grid;grid-template-columns:auto auto;justify-content:start}
+#ae-building-confidence-in-engineering-work-with-ai .member-row .member,#ae-building-confidence-in-engineering-work-with-ai .metric-key strong{grid-column:1/-1;flex-basis:100%}
+#ae-building-confidence-in-engineering-work-with-ai .art .member-row + .member-row{margin-top:.5em}
+}
+@media print {
+#ae-building-confidence-in-engineering-work-with-ai .art .legend-hint{display:none}
+#ae-building-confidence-in-engineering-work-with-ai .art button.legend-key{border:0;padding:.04em .2em;white-space:normal}
+#ae-building-confidence-in-engineering-work-with-ai .art .chart-legend,#ae-building-confidence-in-engineering-work-with-ai .art .metric-plots{font-size:8pt;padding:.05in .08in;print-color-adjust:exact}
+#ae-building-confidence-in-engineering-work-with-ai .art .chart-legend{width:4.6in}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig2 > svg{width:4.6in}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig3{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+#ae-building-confidence-in-engineering-work-with-ai .art .metric-plots{margin:0;width:100%}
+#ae-building-confidence-in-engineering-work-with-ai .art .metric,#ae-building-confidence-in-engineering-work-with-ai .art .metric + .metric{margin-top:.1em;padding-top:.1em}
+#ae-building-confidence-in-engineering-work-with-ai .art .metric-key{gap:.1em .35em}
+#ae-building-confidence-in-engineering-work-with-ai .art .metric-key strong{flex-basis:100%}
+#ae-building-confidence-in-engineering-work-with-ai .art .workflow h3{font-size:11pt;margin:.45em 0 .2em}
+}
+#ae-building-confidence-in-engineering-work-with-ai .art .lede li + li{margin-top:.3em}
+#ae-building-confidence-in-engineering-work-with-ai .art .ix .lg{cursor:pointer}
+#ae-building-confidence-in-engineering-work-with-ai .art .ix .lg:focus-visible{outline:2px solid #185a86;outline-offset:1px}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig4 svg{box-sizing:border-box;font:22px Arial,Helvetica,sans-serif;fill:#1d2b36}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig4 .ax text{font-size:21px}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig4 .axis-title,#ae-building-confidence-in-engineering-work-with-ai .art #fig4 .work-case,#ae-building-confidence-in-engineering-work-with-ai .art #fig4 .work-value{font-weight:600}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig4 .work-key{font-size:23px}
+@media print {
+#ae-building-confidence-in-engineering-work-with-ai .art #fig4 svg{width:4.7in;max-width:100%}
+#ae-building-confidence-in-engineering-work-with-ai .art .ix{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+#ae-building-confidence-in-engineering-work-with-ai .matrix-scroll{display:none}
+#ae-building-confidence-in-engineering-work-with-ai #tab1 thead{background:var(--hs-surface-2)}
+#ae-building-confidence-in-engineering-work-with-ai #tab1 thead th{border-bottom:2px solid var(--hs-heading)}
+#ae-building-confidence-in-engineering-work-with-ai #tab1 table{font-variant-numeric:tabular-nums}
+#ae-building-confidence-in-engineering-work-with-ai #tab1 .route-summary{margin:1em 0 0}
+#ae-building-confidence-in-engineering-work-with-ai #tab1 table:first-child th:first-child{width:23%}
+#ae-building-confidence-in-engineering-work-with-ai #tab1 table:first-child thead th:nth-child(2),#ae-building-confidence-in-engineering-work-with-ai #tab1 table:first-child thead th:nth-child(3){width:19%}
+#ae-building-confidence-in-engineering-work-with-ai .plot-scroll{overflow-x:auto}
+#ae-building-confidence-in-engineering-work-with-ai .art #fig5 svg,#ae-building-confidence-in-engineering-work-with-ai .art #fig6 svg{width:100%;max-width:86.4rem}
+@media screen {
+#ae-building-confidence-in-engineering-work-with-ai .art #fig5 svg,#ae-building-confidence-in-engineering-work-with-ai .art #fig6 svg{min-width:76.8rem}
+}
+@media screen and (max-width:83.2rem) {
+#ae-building-confidence-in-engineering-work-with-ai .matrix-scroll{display:block}
+#ae-building-confidence-in-engineering-work-with-ai #tab1 table{min-width:42em}
+}
+@media print {
+#ae-building-confidence-in-engineering-work-with-ai .art #tab1{break-inside:auto}
+#ae-building-confidence-in-engineering-work-with-ai #tab1 tr{break-inside:avoid}
+#ae-building-confidence-in-engineering-work-with-ai .tw,#ae-building-confidence-in-engineering-work-with-ai .plot-scroll{overflow:visible}
+#ae-building-confidence-in-engineering-work-with-ai #fig3 .fn{grid-column:1 / -1}
+}
+#ae-building-confidence-in-engineering-work-with-ai table{border-collapse:collapse;margin:8px 0}
+#ae-building-confidence-in-engineering-work-with-ai th,#ae-building-confidence-in-engineering-work-with-ai td{border:1px solid #cfd6e0;padding:4px 8px;vertical-align:top}
+#ae-building-confidence-in-engineering-work-with-ai th{background:#eef2f7}
+#ae-building-confidence-in-engineering-work-with-ai code{background:#f2f4f7;padding:0 3px}
+#ae-building-confidence-in-engineering-work-with-ai .note{background:#fff8e6;border:1px solid #e8d49a;padding:8px 12px;margin:16px 0}
+#ae-building-confidence-in-engineering-work-with-ai *{box-sizing:border-box}
+#ae-building-confidence-in-engineering-work-with-ai header p.series{font-weight:600;color:#42617f;letter-spacing:.025em;margin:0}
+#ae-building-confidence-in-engineering-work-with-ai .intro{font-size:1.1em;max-width:76ch}
+#ae-building-confidence-in-engineering-work-with-ai figure{margin:15px 0}
+#ae-building-confidence-in-engineering-work-with-ai picture,#ae-building-confidence-in-engineering-work-with-ai img{display:block;width:100%;height:auto}
+#ae-building-confidence-in-engineering-work-with-ai figure.plot{padding:10px 12px 8px;border:1px solid #cfd6e0}
+#ae-building-confidence-in-engineering-work-with-ai .tagline{font-size:.91em;color:var(--hs-text-muted)}
+#ae-building-confidence-in-engineering-work-with-ai .summary{margin:16px 0 0;border:1px solid #b7c8d8;border-top:3px solid #2f5d8a;background:#f5f8fb;padding:12px 16px}
+#ae-building-confidence-in-engineering-work-with-ai .summary figcaption{margin:0;color:#3e566c}
+#ae-building-confidence-in-engineering-work-with-ai .metrics{display:grid;grid-template-columns:1fr 1fr 1fr;margin:.15em 0 .55em}
+#ae-building-confidence-in-engineering-work-with-ai .metric{padding:3px 14px;border-left:1px solid #cfd6e0}
+#ae-building-confidence-in-engineering-work-with-ai .metric:first-child{padding-left:0;border:0}
+#ae-building-confidence-in-engineering-work-with-ai .metric b{display:block;color:#244d71;font-size:clamp(23px,3.5vw,32px);line-height:1.2}
+#ae-building-confidence-in-engineering-work-with-ai .metric span{display:block;line-height:1.3}
+#ae-building-confidence-in-engineering-work-with-ai .tagline{margin:4px 0 18px;text-align:right;font-style:italic;color:#294f72}
+#ae-building-confidence-in-engineering-work-with-ai .tablewrap{overflow-x:auto}
+#ae-building-confidence-in-engineering-work-with-ai table{width:100%}
+#ae-building-confidence-in-engineering-work-with-ai th{text-align:left;color:#244664}
+#ae-building-confidence-in-engineering-work-with-ai td,#ae-building-confidence-in-engineering-work-with-ai th{padding:6px 9px}
+#ae-building-confidence-in-engineering-work-with-ai tr td:first-child{font-weight:600}
+#ae-building-confidence-in-engineering-work-with-ai .note p{margin:0}
+#ae-building-confidence-in-engineering-work-with-ai section.appendix li{margin:.45em 0}
+#ae-building-confidence-in-engineering-work-with-ai .appendix ul{padding-left:1.35em}
+#ae-building-confidence-in-engineering-work-with-ai .summary,#ae-building-confidence-in-engineering-work-with-ai .plot,#ae-building-confidence-in-engineering-work-with-ai table,#ae-building-confidence-in-engineering-work-with-ai .appendix{break-inside:avoid}
+#ae-building-confidence-in-engineering-work-with-ai h1,#ae-building-confidence-in-engineering-work-with-ai h2,#ae-building-confidence-in-engineering-work-with-ai h3{break-after:avoid}
+@media(max-width:540px) {
+#ae-building-confidence-in-engineering-work-with-ai .summary{padding:10px}
+#ae-building-confidence-in-engineering-work-with-ai .metrics{grid-template-columns:1fr;gap:0}
+#ae-building-confidence-in-engineering-work-with-ai .metric,#ae-building-confidence-in-engineering-work-with-ai .metric:first-child{border:0;padding:5px 0;display:grid;grid-template-columns:8.16rem 1fr;align-items:center}
+#ae-building-confidence-in-engineering-work-with-ai .metric+.metric{border-top:1px solid #d9e2ea}
+#ae-building-confidence-in-engineering-work-with-ai .metric span{font-size:.94em}
+#ae-building-confidence-in-engineering-work-with-ai .plot{padding:4px!important}
+#ae-building-confidence-in-engineering-work-with-ai th,#ae-building-confidence-in-engineering-work-with-ai td{padding:4px 5px;font-size:.91em}
+#ae-building-confidence-in-engineering-work-with-ai picture img{aspect-ratio:auto}
+#ae-building-confidence-in-engineering-work-with-ai .tagline{text-align:left}
+}
+@page {size:A4;margin:15mm 17mm}
+@media print {
+#ae-building-confidence-in-engineering-work-with-ai{margin:0 auto;padding:0;max-width:none;font-size:10pt;line-height:1.4}
+#ae-building-confidence-in-engineering-work-with-ai h1{font-size:24pt}
+#ae-building-confidence-in-engineering-work-with-ai h2{font-size:15pt;margin-top:1em}
+#ae-building-confidence-in-engineering-work-with-ai .metrics{grid-template-columns:1fr 1fr 1fr}
+#ae-building-confidence-in-engineering-work-with-ai .metric b{font-size:20pt}
+#ae-building-confidence-in-engineering-work-with-ai .plot img{width:100%}
+#ae-building-confidence-in-engineering-work-with-ai .page-start{break-before:page}
+#ae-building-confidence-in-engineering-work-with-ai .appendix{font-size:9.2pt}
+#ae-building-confidence-in-engineering-work-with-ai a{color:#234767}
+#ae-building-confidence-in-engineering-work-with-ai .tagline{margin-bottom:10px}
+#ae-building-confidence-in-engineering-work-with-ai *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+#ae-building-confidence-in-engineering-work-with-ai .keyfacts{max-width:76ch;margin:.2em 0 .8em;padding-left:1.2em}
+#ae-building-confidence-in-engineering-work-with-ai .keyfacts li{margin:.25em 0}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix{width:100%;height:auto;display:block}
+@media screen and (max-width:700px) {
+#ae-building-confidence-in-engineering-work-with-ai svg.ix{min-width:640px}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix[aria-labelledby="bid-title"]{min-width:520px}
+}
+@media print {
+#ae-building-confidence-in-engineering-work-with-ai svg.ix g.sr{display:inline!important}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix g.lg{opacity:1!important}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix g.lg text{text-decoration:none!important}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix .hint{display:none}
+}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix g.lg:focus-visible{outline:2px solid #2f5d8a;outline-offset:1px}
+#ae-building-confidence-in-engineering-work-with-ai .fn{padding-left:1.7em;margin:.35em 0 1.2em}
+#ae-building-confidence-in-engineering-work-with-ai .fn li{margin:.2em 0}
+#ae-building-confidence-in-engineering-work-with-ai .plot:has(+.fn){margin-bottom:0}
+#ae-building-confidence-in-engineering-work-with-ai .rev-link{font-size:.86em;margin:.2em 0 .75em}
+#ae-building-confidence-in-engineering-work-with-ai .bid-lines li{margin:.45em 0}
+#ae-building-confidence-in-engineering-work-with-ai .roadmap{margin-bottom:5px}
+#ae-building-confidence-in-engineering-work-with-ai summary{color:#245781;cursor:pointer}
+#ae-building-confidence-in-engineering-work-with-ai a{overflow-wrap:anywhere}
+#ae-building-confidence-in-engineering-work-with-ai .appendix{font-size:1em}
+#ae-building-confidence-in-engineering-work-with-ai .appendix li{margin:.3em 0}
+#ae-building-confidence-in-engineering-work-with-ai .appendices{margin-top:1.6em}
+@media(max-width:540px) {
+#ae-building-confidence-in-engineering-work-with-ai .fn{padding-left:1.4em}
+}
+@media print {
+#ae-building-confidence-in-engineering-work-with-ai .page-start{break-before:auto}
+#ae-building-confidence-in-engineering-work-with-ai #bid,#ae-building-confidence-in-engineering-work-with-ai #series-road-map,#ae-building-confidence-in-engineering-work-with-ai .roadmap{break-inside:avoid}
+#ae-building-confidence-in-engineering-work-with-ai p,#ae-building-confidence-in-engineering-work-with-ai li{orphans:3;widows:3}
+#ae-building-confidence-in-engineering-work-with-ai .appendices{break-before:page;break-inside:avoid;margin:0}
+#ae-building-confidence-in-engineering-work-with-ai .appendix{font-size:9.5pt}
+#ae-building-confidence-in-engineering-work-with-ai .appendices h2{font-size:13pt}
+#ae-building-confidence-in-engineering-work-with-ai .fig-title,#ae-building-confidence-in-engineering-work-with-ai .summary figcaption,#ae-building-confidence-in-engineering-work-with-ai .roadmap figcaption{font-size:12pt}
+#ae-building-confidence-in-engineering-work-with-ai .rev-link{font-size:9pt}
+}
+#ae-building-confidence-in-engineering-work-with-ai .art .fig-title,#ae-building-confidence-in-engineering-work-with-ai .art figure figcaption{margin:.45em 0 .16em;font:700 1.12em/1.22 var(--hs-font-ui);text-align:center;color:var(--hs-heading)}
+#ae-building-confidence-in-engineering-work-with-ai .art .fn,#ae-building-confidence-in-engineering-work-with-ai .art .summary-note{font-size:.86em;line-height:1.45;color:var(--hs-text-muted,#5a6b76)}
+#ae-building-confidence-in-engineering-work-with-ai .art caption{caption-side:bottom;padding-top:.3em;font:700 .855em/1.35 var(--hs-font-ui);text-align:center;color:inherit}
+#ae-building-confidence-in-engineering-work-with-ai .rm-h{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+#ae-building-confidence-in-engineering-work-with-ai .rm .rm-h .ic{margin:0;flex:none}
+#ae-building-confidence-in-engineering-work-with-ai .rm-h .rm-k{margin:0}
+#ae-building-confidence-in-engineering-work-with-ai .rm-row,#ae-building-confidence-in-engineering-work-with-ai .rm-row.rm-two{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-building-confidence-in-engineering-work-with-ai .rm-c::before,#ae-building-confidence-in-engineering-work-with-ai .rm-c:not(:first-child)::after{display:none}
+#ae-building-confidence-in-engineering-work-with-ai .summary{color:#26323a;--hs-heading:#0b3d5c;--hs-text:#26323a;--hs-text-muted:#5a6b76;--hs-link:#0b3d5c;--hs-link-line:#b8c9d4;--hs-focus:#0e7e88}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix .ix-hint{display: none;}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix.ix-live .ix-hint{display: inline;}
+#ae-building-confidence-in-engineering-work-with-ai .ix-hint:not(svg *):not(.ix-on){display: none;}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix:not(.ix-live) .lg{cursor: auto;}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix.ix-live .lg{cursor: pointer;}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix.ix-live .lg[aria-disabled="true"]{cursor: not-allowed;}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix .lg .ix-bg{pointer-events: none;}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix .ix-hit2{fill: #ffffff; fill-opacity: 0; stroke: #9aa9b4; stroke-opacity: 0.55; stroke-width: 0.8;}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix.ix-live .lg:not([aria-disabled="true"]):hover .ix-hit2{fill: #eef3f6; fill-opacity: 1; stroke-opacity: 1;}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix.ix-hits .lg:focus{outline: none;}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix .lg:focus-visible .ix-hit2{stroke: #0d7680; stroke-opacity: 1; stroke-width: 2;}
+#ae-building-confidence-in-engineering-work-with-ai .ix-reset{display: block; margin: 6px auto 0; padding: 3px 12px; font-family: inherit; font-size: .85em; font-weight: 600;
+  line-height: 1.4; color: #0b3d5c;
+  background: #ffffff; border: 1px solid #9aa9b4; border-radius: 4px; cursor: pointer;}
+#ae-building-confidence-in-engineering-work-with-ai .ix-reset[hidden]{display: none;}
+#ae-building-confidence-in-engineering-work-with-ai .ix-reset:hover{background: #eef3f6;}
+#ae-building-confidence-in-engineering-work-with-ai .ix-reset:focus-visible{outline: 2px solid #0d7680; outline-offset: 2px;}
+#ae-building-confidence-in-engineering-work-with-ai .ix-status{position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;}
+@media print {
+#ae-building-confidence-in-engineering-work-with-ai svg.ix .ix-hint,#ae-building-confidence-in-engineering-work-with-ai .ix-hint,#ae-building-confidence-in-engineering-work-with-ai .ix-reset,#ae-building-confidence-in-engineering-work-with-ai .ix-status{display: none !important;}
+#ae-building-confidence-in-engineering-work-with-ai svg.ix .ix-hit2{display: none !important;}
+}
+#ae-building-confidence-in-engineering-work-with-ai .tab-fig{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start;margin:15px 0}
+#ae-building-confidence-in-engineering-work-with-ai .tab-fig>*{min-width:0}
+#ae-building-confidence-in-engineering-work-with-ai .tab-fig figure.plot{margin:0}
+@media (max-width:820px) {
+#ae-building-confidence-in-engineering-work-with-ai .tab-fig{grid-template-columns:minmax(0,1fr)}
+}
+@media screen and (max-width:700px) {
+#ae-building-confidence-in-engineering-work-with-ai svg.ix[aria-labelledby="scr-t"]{min-width:340px}
+}
+#ae-building-confidence-in-engineering-work-with-ai .live-link{margin:.4em 0 .2em;font-size:.86em;line-height:1.45;color:var(--hs-text-muted,#5a6b76)}
+@media screen and (max-width:700px) {
+#ae-building-confidence-in-engineering-work-with-ai svg.ix[aria-labelledby="f2-t"]{min-width:340px}
+}
+#ae-building-confidence-in-engineering-work-with-ai .tab-fig{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+#ae-building-confidence-in-engineering-work-with-ai #monthly .tab-fig th,#ae-building-confidence-in-engineering-work-with-ai #monthly .tab-fig td{padding:4px 6px}
+#ae-building-confidence-in-engineering-work-with-ai .li-box{margin:24px 0;border:1px solid #b7c8d8;border-left:4px solid #2f5d8a;background:#f5f8fb;padding:12px 16px}
+#ae-building-confidence-in-engineering-work-with-ai .li-box .li-h{margin:0 0 6px;font-weight:bold}
+#ae-building-confidence-in-engineering-work-with-ai .li-box ul{margin:4px 0 6px 1.2em}
+#ae-building-confidence-in-engineering-work-with-ai .li-box p{margin:4px 0}
+#ae-building-confidence-in-engineering-work-with-ai .summary .summary-h{margin:0 0 8px;font-weight:bold;color:#3e566c}
+#ae-building-confidence-in-engineering-work-with-ai .rmt{border:1px solid #d0d7de;border-top:4px solid #0d7680;background:#f5f8fb;padding:8px 12px 6px;margin:10px 0 14px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:.9em}
+#ae-building-confidence-in-engineering-work-with-ai .rmt p,#ae-building-confidence-in-engineering-work-with-ai .rmt li{max-width:none}
+#ae-building-confidence-in-engineering-work-with-ai .rmt-h{margin:0 0 6px;font-weight:bold;color:#0b3d5c}
+#ae-building-confidence-in-engineering-work-with-ai .rmt-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:540px) {
+#ae-building-confidence-in-engineering-work-with-ai .rmt-row{grid-template-columns:1fr 1fr}
+}
+#ae-building-confidence-in-engineering-work-with-ai .rmt-c{border:1px solid #b7c8d8;background:#fff;padding:6px 8px;margin:0;line-height:1.35}
+#ae-building-confidence-in-engineering-work-with-ai .rmt-c span{display:block}
+#ae-building-confidence-in-engineering-work-with-ai .rmt-p{font-weight:bold;color:#0d7680;font-size:.82em;text-transform:uppercase;letter-spacing:.04em}
+#ae-building-confidence-in-engineering-work-with-ai .rmt-now{background:#0d7680;border-color:#0d7680;color:#fff}
+#ae-building-confidence-in-engineering-work-with-ai .rmt-now .rmt-p{color:#fff}
+#ae-building-confidence-in-engineering-work-with-ai .rmt-now a{color:#fff}
+#ae-building-confidence-in-engineering-work-with-ai .rmt-plan{border-style:dashed;border-color:#0b3d5c}
+#ae-building-confidence-in-engineering-work-with-ai .rmt-u{font-size:.85em;color:#5a6b76;margin-top:3px}
+#ae-building-confidence-in-engineering-work-with-ai .rmt-now .rmt-u{color:#e6f4f3}
+#ae-building-confidence-in-engineering-work-with-ai .rmt-u svg{width:12px;height:12px;vertical-align:-2px;margin-right:4px}
+#ae-building-confidence-in-engineering-work-with-ai .rmt-note{margin:6px 0 0}
+#ae-building-confidence-in-engineering-work-with-ai .exec .summary ul.two-methods{margin:8px 0 4px 1.1em}
+#ae-building-confidence-in-engineering-work-with-ai .exec .summary ul.two-methods li{margin:4px 0}
+#ae-building-confidence-in-engineering-work-with-ai .flow-wrap{margin:14px 0 4px}
+#ae-building-confidence-in-engineering-work-with-ai .flow-wrap .summary-h{font-weight:bold;color:#3e566c;margin:0 0 6px}
+#ae-building-confidence-in-engineering-work-with-ai .flow-wrap svg.flow{width:100%;height:auto;display:block}
+@media screen and (max-width:700px) {
+#ae-building-confidence-in-engineering-work-with-ai svg.flow{min-width:640px}
+}
+#ae-building-confidence-in-engineering-work-with-ai table.terms td:first-child{white-space:nowrap;font-weight:bold}
+#ae-building-confidence-in-engineering-work-with-ai .app-note{font-style:italic;color:#3e566c}
+#ae-building-confidence-in-engineering-work-with-ai .li-tags{color:#2f5d8a}
+#ae-building-confidence-in-engineering-work-with-ai .art{--s1:#1f5fa8;--s2:#c0621a;--s3:#0f8f6a;--now:#0d6670;--inbar:#fff}
+#ae-building-confidence-in-engineering-work-with-ai.hs-doc{background:var(--hs-surface)}
+#ae-building-confidence-in-engineering-work-with-ai .art{padding-bottom:40px}
+#ae-building-confidence-in-engineering-work-with-ai .art h2{margin-top:1.5em}
+#ae-building-confidence-in-engineering-work-with-ai .art header p.series,#ae-building-confidence-in-engineering-work-with-ai .art .tagline{color:var(--hs-kicker)}
+#ae-building-confidence-in-engineering-work-with-ai .mast{font-size:.95em;color:var(--hs-text-muted)}
+#ae-building-confidence-in-engineering-work-with-ai .ph{background:var(--hs-warn-bg);color:var(--hs-warn);border:1px dashed var(--hs-warn-line);padding:0 5px;font-family:var(--hs-font-ui)}
+#ae-building-confidence-in-engineering-work-with-ai h1 .ph{font-size:.8em}
+#ae-building-confidence-in-engineering-work-with-ai .art .rmt{background:var(--hs-surface-2);border-color:var(--hs-line);border-top-color:var(--hs-accent)}
+#ae-building-confidence-in-engineering-work-with-ai .art .rmt-h{color:var(--hs-heading)}
+#ae-building-confidence-in-engineering-work-with-ai .art .rmt-c{background:var(--hs-surface);border-color:var(--hs-line-mid)}
+#ae-building-confidence-in-engineering-work-with-ai .art .rmt-p{color:var(--hs-kicker)}
+#ae-building-confidence-in-engineering-work-with-ai .art .rmt-u{color:var(--hs-text-muted)}
+#ae-building-confidence-in-engineering-work-with-ai .art .rmt-plan{border-color:var(--hs-line-strong)}
+#ae-building-confidence-in-engineering-work-with-ai .art .rmt-now{background:var(--now);border-color:var(--now);color:#fff}
+#ae-building-confidence-in-engineering-work-with-ai .art .rmt-now .rmt-p,#ae-building-confidence-in-engineering-work-with-ai .art .rmt-now .rmt-u{color:#fff}
+#ae-building-confidence-in-engineering-work-with-ai .art .rmt-u>span{display:inline}
+#ae-building-confidence-in-engineering-work-with-ai .art .rmt-t span{display:inline}
+#ae-building-confidence-in-engineering-work-with-ai .art figure.plot{border-color:var(--hs-line);background:var(--hs-surface)}
+#ae-building-confidence-in-engineering-work-with-ai .plot-scroll{overflow-x:auto}
+#ae-building-confidence-in-engineering-work-with-ai .art th,#ae-building-confidence-in-engineering-work-with-ai .art td{border-color:var(--hs-line)}
+#ae-building-confidence-in-engineering-work-with-ai .art th{background:var(--hs-surface-2);color:var(--hs-heading)}
+#ae-building-confidence-in-engineering-work-with-ai .numt td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+#ae-building-confidence-in-engineering-work-with-ai .own{margin:16px 0;padding:12px 16px;background:var(--hs-surface-2);border-left:4px solid var(--hs-accent)}
+#ae-building-confidence-in-engineering-work-with-ai .own p{margin:0}
+#ae-building-confidence-in-engineering-work-with-ai .own .by{margin-top:6px;font-size:.88em;color:var(--hs-text-muted)}
+#ae-building-confidence-in-engineering-work-with-ai .wf{margin:18px 0 6px}
+#ae-building-confidence-in-engineering-work-with-ai .wf-h{margin:0 0 6px;font-weight:700;color:var(--hs-heading)}
+#ae-building-confidence-in-engineering-work-with-ai .wf ol{list-style:none;counter-reset:w;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:0;padding:0}
+#ae-building-confidence-in-engineering-work-with-ai .wf li{position:relative;counter-increment:w;border:1px solid var(--hs-line-strong);background:var(--hs-surface-2);padding:8px 10px;font-size:.9em;line-height:1.35}
+#ae-building-confidence-in-engineering-work-with-ai .wf li:not(:last-child)::after{content:"\2192";position:absolute;right:-19px;top:50%;transform:translateY(-50%);color:var(--hs-heading);font-weight:700}
+@media(max-width:640px) {
+#ae-building-confidence-in-engineering-work-with-ai .wf ol{grid-template-columns:1fr}
+#ae-building-confidence-in-engineering-work-with-ai .wf li:not(:last-child)::after{content:"\2193";right:50%;top:auto;bottom:-23px;transform:none}
+}
+#ae-building-confidence-in-engineering-work-with-ai .rungs>li{margin:.6em 0}
+#ae-building-confidence-in-engineering-work-with-ai .rungs ul,#ae-building-confidence-in-engineering-work-with-ai .how ul{margin:.25em 0 .5em}
+#ae-building-confidence-in-engineering-work-with-ai .how>li{margin:.5em 0}
+#ae-building-confidence-in-engineering-work-with-ai .art .topbox{margin:12px 0 22px;font-size:.95em}
+#ae-building-confidence-in-engineering-work-with-ai .art .li-box{background:var(--hs-surface-2);border-color:var(--hs-line);border-left-color:var(--hs-accent)}
+#ae-building-confidence-in-engineering-work-with-ai .art .li-tags{color:var(--hs-link)}
+#ae-building-confidence-in-engineering-work-with-ai .art figure p.ix-hint{margin:4px 0 2px;max-width:none;text-align:center;font-size:.82em;color:var(--hs-text-muted)}
+#ae-building-confidence-in-engineering-work-with-ai .toc{font-size:.9em;margin:16px 0 0;line-height:1.7}
+#ae-building-confidence-in-engineering-work-with-ai .sign{font-size:.88em;color:var(--hs-text-muted)}
+#ae-building-confidence-in-engineering-work-with-ai .refs li{margin:.35em 0}
+#ae-building-confidence-in-engineering-work-with-ai svg.vz{display:block;width:100%;height:auto}
+@media screen and (max-width:700px) {
+#ae-building-confidence-in-engineering-work-with-ai svg.vz,#ae-building-confidence-in-engineering-work-with-ai svg.ix.vz{min-width:640px}
+}
+#ae-building-confidence-in-engineering-work-with-ai .v-t{fill:var(--hs-text)}
+#ae-building-confidence-in-engineering-work-with-ai .v-h{fill:var(--hs-heading)}
+#ae-building-confidence-in-engineering-work-with-ai .v-m{fill:var(--hs-text-muted)}
+#ae-building-confidence-in-engineering-work-with-ai .v-on{fill:#fff}
+#ae-building-confidence-in-engineering-work-with-ai .v-inbar{fill:var(--inbar)}
+#ae-building-confidence-in-engineering-work-with-ai .v-box{fill:var(--hs-surface-2);stroke:var(--hs-line-strong);stroke-width:1.2}
+#ae-building-confidence-in-engineering-work-with-ai .v-strong{stroke-width:1.8}
+#ae-building-confidence-in-engineering-work-with-ai .v-now{fill:var(--now);stroke:var(--now);stroke-width:1.2}
+#ae-building-confidence-in-engineering-work-with-ai .v-num{fill:var(--hs-accent);stroke:var(--hs-surface);stroke-width:1.5}
+#ae-building-confidence-in-engineering-work-with-ai .v-numt{fill:#062233}
+#ae-building-confidence-in-engineering-work-with-ai .v-arrow{fill:none;stroke:var(--hs-heading);stroke-width:1.8}
+#ae-building-confidence-in-engineering-work-with-ai .v-fillhead{fill:var(--hs-heading)}
+#ae-building-confidence-in-engineering-work-with-ai .v-link{fill:none;stroke:var(--hs-line-strong);stroke-width:1.2}
+#ae-building-confidence-in-engineering-work-with-ai .v-brace{fill:none;stroke:var(--hs-accent);stroke-width:2.2}
+#ae-building-confidence-in-engineering-work-with-ai .v-ai{fill:var(--hs-surface);stroke:var(--s1);stroke-width:1.8;stroke-dasharray:5 3}
+#ae-building-confidence-in-engineering-work-with-ai .v-eng{fill:var(--hs-surface);stroke:var(--now);stroke-width:2.2}
+#ae-building-confidence-in-engineering-work-with-ai .v-grid{stroke:var(--hs-line);stroke-width:1}
+#ae-building-confidence-in-engineering-work-with-ai .v-axis{stroke:var(--hs-line-strong);stroke-width:1.2}
+#ae-building-confidence-in-engineering-work-with-ai .v-s1{fill:var(--s1)}
+#ae-building-confidence-in-engineering-work-with-ai .v-s2{fill:var(--s2)}
+#ae-building-confidence-in-engineering-work-with-ai .v-s3{fill:url(#f3-h);stroke:var(--s3);stroke-width:1.6;stroke-dasharray:4 2.5}
+#ae-building-confidence-in-engineering-work-with-ai .v-s3soft{fill:var(--s3);fill-opacity:.16}
+#ae-building-confidence-in-engineering-work-with-ai .v-s3line{stroke:var(--s3);stroke-width:2.4}
+#ae-building-confidence-in-engineering-work-with-ai .art svg.ix .ix-hit2{fill:var(--hs-surface);stroke:var(--hs-line-mid)}
+#ae-building-confidence-in-engineering-work-with-ai .art svg.ix.ix-live .lg:not([aria-disabled="true"]):hover .ix-hit2{fill:var(--hs-surface-2)}
+#ae-building-confidence-in-engineering-work-with-ai .art .ix-reset{color:var(--hs-heading);background:var(--hs-surface);border-color:var(--hs-line-mid)}
+#ae-building-confidence-in-engineering-work-with-ai .v-open{fill:none;stroke:var(--hs-line-strong);stroke-width:1.4;stroke-dasharray:5 4}
+#ae-building-confidence-in-engineering-work-with-ai #fig4{position:relative}
+#ae-building-confidence-in-engineering-work-with-ai .art svg a.ms{text-decoration:none;cursor:pointer}
+#ae-building-confidence-in-engineering-work-with-ai .ms-hit{fill:transparent;stroke:none}
+#ae-building-confidence-in-engineering-work-with-ai a.ms:hover .ms-hit,#ae-building-confidence-in-engineering-work-with-ai a.ms:focus-visible .ms-hit{fill:var(--hs-surface-2);stroke:var(--hs-line-strong)}
+#ae-building-confidence-in-engineering-work-with-ai a.ms:focus{outline:none}
+#ae-building-confidence-in-engineering-work-with-ai a.ms:focus-visible .ms-hit{stroke:var(--hs-accent);stroke-width:2}
+#ae-building-confidence-in-engineering-work-with-ai .ms-tip{position:absolute;z-index:5;width:300px;max-width:calc(100% - 12px);box-sizing:border-box;padding:8px 11px;background:var(--hs-surface);color:var(--hs-text);border:1px solid var(--hs-line-strong);box-shadow:0 3px 12px rgba(0,0,0,.25);font:13px/1.4 var(--hs-font-ui);text-align:left;pointer-events:none}
+#ae-building-confidence-in-engineering-work-with-ai .ms-tip[hidden]{display:none}
+#ae-building-confidence-in-engineering-work-with-ai .ms-tip>*{display:block}
+#ae-building-confidence-in-engineering-work-with-ai .ms-tip b{color:var(--hs-heading)}
+#ae-building-confidence-in-engineering-work-with-ai .ms-tip i{margin-top:5px;font-style:normal;color:var(--hs-text-muted)}
+#ae-building-confidence-in-engineering-work-with-ai .mst td:nth-child(3){white-space:nowrap}
+@media print {
+#ae-building-confidence-in-engineering-work-with-ai .ms-tip{display:none}
+}
+</style>
+<style>/* In-article links: #1d5fa8, at least 4.5:1 on every article ground. */
+#ae-building-confidence-in-engineering-work-with-ai a{color:#1d5fa8}
+#ae-building-confidence-in-engineering-work-with-ai [hidden]{display:none}
+#ae-building-confidence-in-engineering-work-with-ai .follow{margin-top:28px}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-building-confidence-in-engineering-work-with-ai" class="hs-doc ae-article-scope">
+<main id="main" class="art"><article>
+<header><p class="series">Main Street · How engineering work changes over the decades · Part 2</p>
+<h1 id="title">Building confidence in engineering work with AI</h1>
+<p class="mast">The Deckhand Chronicles is AceEngineer's newsletter. We help build AI into everyday engineering work.</p>
+<ul class="keyfacts">
+<li>On one timed engineering task, 114 of the AI assistant's 143 active step seconds went into correcting and checking the model.</li>
+<li>Rebuilding a published anode study from stored code reproduced 81 of 85 values exactly, and the four live-data values within 0.6 %.</li>
+<li>Engineer hours are not yet timed across six work activities, so the future time split remains an untested hypothesis.</li>
+<li>As models get ever more powerful, the confidence levels will keep going up.</li></ul>
+<p class="rev-link"><a href="#revision-history">Revision history</a></p>
+<nav class="rmt" id="series-road-map" aria-label="Series road map"><p class="rmt-h">The Deckhand Chronicles road map · Series: <strong>How engineering work changes over the decades</strong></p>
+<ol class="rmt-row">
+<li class="rmt-c"><span class="rmt-p">Part 1</span><span class="rmt-t"><a href="https://www.aceengineer.com/newsletter/issue-002-main-street/">Engineering evolution with AI</a></span><span class="rmt-u"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 6.4A5.6 5.6 0 0 0 3.3 4.4"/><path d="M2.8 1.6v3.1h3.1"/><path d="M2.6 9.6a5.6 5.6 0 0 0 10.1 2"/><path d="M13.2 14.4v-3.1h-3.1"/></g></svg><span data-updated="2026-11-04">updated 40 days ago</span></span></li>
+<li class="rmt-c rmt-now" aria-current="page"><span class="rmt-p">Part 2 · this article</span><span class="rmt-t">Building confidence in engineering work with AI</span><span class="rmt-u"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 6.4A5.6 5.6 0 0 0 3.3 4.4"/><path d="M2.8 1.6v3.1h3.1"/><path d="M2.6 9.6a5.6 5.6 0 0 0 10.1 2"/><path d="M13.2 14.4v-3.1h-3.1"/></g></svg><span data-updated="2026-12-14">updated today</span></span></li>
+<li class="rmt-c rmt-plan"><span class="rmt-p">Next · planned</span><span class="rmt-t">Sub-contracted engineering, the journey: effort, duration, cost and margin</span></li>
+</ol></nav></header>
+
+<section id="summary" class="exec" aria-label="Executive summary"><h2>Executive summary</h2>
+<p><b>Key message.</b> Confidence in engineering is built one rung at a time. It starts with one small calculation and ends with a decision whose risk can be seen. The hypothesis is that AI shortens the climb. It does not remove a rung, and the engineer still checks and signs.</p>
+<p><b>Objective.</b> To set out where The Deckhand Chronicles is heading, for engineers and managers who have more data and results than time to trust them. Figure 1 shows the five rungs.</p>
+<figure class="plot"><div class="plot-scroll"><svg class="vz" viewBox="0 0 760 330" role="img" aria-labelledby="f1-t" aria-describedby="f1-d" font-family="Segoe UI,Helvetica,Arial,sans-serif"><desc id="f1-d">Five steps rising from left to right: 1 one small calculation, 2 trends, 3 a group of results, 4 today against the past, 5 risk and decision. Each step rests on the one before it.</desc><defs><marker id="f1-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="v-fillhead"/></marker></defs><rect x="8" y="182" width="148" height="136" class="v-box"/><circle cx="28" cy="203" r="12" class="v-num"/><text x="28" y="207.5" class="v-numt" font-size="13" text-anchor="middle" font-weight="700">1</text><text x="47" y="202" class="v-t" font-size="13.5" text-anchor="start" font-weight="700">One small</text><text x="47" y="218" class="v-t" font-size="13.5" text-anchor="start" font-weight="700">calculation</text><text x="18" y="244" class="v-t" font-size="12" text-anchor="start">Checked by hand</text><text x="18" y="259.5" class="v-t" font-size="12" text-anchor="start">until it is trusted.</text><rect x="157" y="144" width="148" height="174" class="v-box"/><circle cx="177" cy="165" r="12" class="v-num"/><text x="177" y="169.5" class="v-numt" font-size="13" text-anchor="middle" font-weight="700">2</text><text x="196" y="170" class="v-t" font-size="13.5" text-anchor="start" font-weight="700">Trends</text><text x="167" y="206" class="v-t" font-size="12" text-anchor="start">Many checked numbers</text><text x="167" y="221.5" class="v-t" font-size="12" text-anchor="start">show a direction.</text><rect x="306" y="106" width="148" height="212" class="v-box"/><circle cx="326" cy="127" r="12" class="v-num"/><text x="326" y="131.5" class="v-numt" font-size="13" text-anchor="middle" font-weight="700">3</text><text x="345" y="126" class="v-t" font-size="13.5" text-anchor="start" font-weight="700">A group</text><text x="345" y="142" class="v-t" font-size="13.5" text-anchor="start" font-weight="700">of results</text><text x="316" y="168" class="v-t" font-size="12" text-anchor="start">Whole studies explain</text><text x="316" y="183.5" class="v-t" font-size="12" text-anchor="start">one another.</text><rect x="455" y="68" width="148" height="250" class="v-box"/><circle cx="475" cy="89" r="12" class="v-num"/><text x="475" y="93.5" class="v-numt" font-size="13" text-anchor="middle" font-weight="700">4</text><text x="494" y="88" class="v-t" font-size="13.5" text-anchor="start" font-weight="700">Today against</text><text x="494" y="104" class="v-t" font-size="13.5" text-anchor="start" font-weight="700">the past</text><text x="465" y="130" class="v-t" font-size="12" text-anchor="start">Past results test</text><text x="465" y="145.5" class="v-t" font-size="12" text-anchor="start">the current work.</text><rect x="604" y="30" width="148" height="288" class="v-now"/><circle cx="624" cy="51" r="12" class="v-num"/><text x="624" y="55.5" class="v-numt" font-size="13" text-anchor="middle" font-weight="700">5</text><text x="643" y="50" class="v-on" font-size="13.5" text-anchor="start" font-weight="700">Risk and</text><text x="643" y="66" class="v-on" font-size="13.5" text-anchor="start" font-weight="700">decision</text><text x="614" y="92" class="v-on" font-size="12" text-anchor="start">The choice rests on</text><text x="614" y="107.5" class="v-on" font-size="12" text-anchor="start">checked results.</text><path d="M14 150L150 115" class="v-arrow" marker-end="url(#f1-a)"/><text x="14" y="100" class="v-m" font-size="12.5" text-anchor="start" font-weight="700">Confidence grows</text></svg></div><figcaption id="f1-t">Figure 1. The confidence ladder</figcaption></figure>
+<p class="tagline">Make engineering enjoyable again</p>
+<p><b>What the work so far shows.</b></p>
+<ul>
+<li>On one timed check, 114 of the AI assistant's 143 active step seconds (80 %) went into correcting and checking <a href="#r2">[2]</a>.</li>
+<li>The engineer's own time has not been timed yet. The view of the next few years in <a href="#time">Section 4</a> is therefore a hypothesis.</li>
+</ul>
+<div class="wf" role="group" aria-labelledby="wf-t"><p class="wf-h" id="wf-t">Way forward</p>
+<ol><li><b>Log</b> engineer hours in six activities</li><li><b>Publish</b> the first baseline</li><li><b>Repeat</b> the same tasks later</li><li><b>Keep, change or drop</b> the hypothesis</li></ol></div>
+<nav class="toc" aria-label="In this article"><b>In this article:</b> <a href="#start">1. Data and results</a> · <a href="#ladder">2. Ladder</a> · <a href="#flow">3. Typical analysis</a> · <a href="#time">4. Time</a> · <a href="#stages">5. Stages</a> · <a href="#how">6. How to work</a> · <a href="#conclusions">7. Conclusions</a> · <a href="#revision-history">Appendices A to G</a></nav>
+</section>
+
+<section id="terms"><h2>Terms and acronyms</h2>
+<div class="tablewrap"><table class="terms"><caption>Table 1. Terms and acronyms</caption><thead><tr><th scope="col">Term</th><th scope="col">Meaning</th></tr></thead><tbody>
+<tr><td>First pass</td><td>The first complete draft of a model, calculation or report.</td></tr>
+<tr><td>Sanction estimate</td><td>The cost an operator announces when it decides to build.</td></tr>
+<tr><td>Money year</td><td>The year whose prices a cost is stated in.</td></tr>
+<tr><td>Estimate class</td><td>A grade for how well defined a cost estimate is.</td></tr>
+<tr><td>NPV, IRR</td><td>Net present value: future cash flows brought to one date. Internal rate of return: the discount rate at which the NPV is zero.</td></tr>
+<tr><td>P10, P50, P90</td><td>Here, the values that 10 %, 50 % and 90 % of outcomes do not exceed.</td></tr>
+<tr><td>Hypothesis</td><td>A statement with no data behind it yet, and a stated way to test it.</td></tr>
+</tbody></table></div></section>
+
+<section id="start"><h2>1. A flood of data and results</h2>
+<blockquote class="own"><p>"It has been a painful process all along as I went through this AI journey. However, I have the hypothesis that there will be a light at the end of the tunnel, and the shade of that light is what is being unfolded in this article."</p><p class="by">Vamsee Achanta</p></blockquote>
+<p>In the words of the author, Vamsee Achanta, "there is a flood of data that is clouding us, and a flood of analysis methods and results that are clouding us." The vision is to move beyond the "dirty rustic work", such as cleaning data and setting up runs. With the data and the understanding both in hand, "we can make our missions more purposeful, more meaningful and more impactful."</p></section>
+
+<section id="ladder"><h2>2. The confidence ladder</h2>
+<p>Each rung has a real example from published articles or public data files.</p>
+<ol class="rungs">
+<li><b>One small calculation.</b> A number is trusted once a second, independent method gives the same answer.
+<ul><li>A steel tube under a sideways load moves 39.404 mm by hand calculation and 39.489 mm by software: 0.21 % apart before rounding, inside the 1 % limit set beforehand <a href="#r1">[1]</a>.</li></ul></li>
+<li><b>Trends.</b> Checked numbers, lined up on one basis, show which way things move.
+<ul><li>Of 21 offshore projects, four can be compared cleanly. Their final costs or forecasts run from 11 % below to 44 % above the sanction estimate, in the same money year <a href="#r6">[6]</a>. The range mixes two final costs with two forecasts. It also depends on the escalation choice, here a 50:50 blend of two US producer price indexes. Other choices can move two of the four from below their estimate to above it. Four projects are a start, not yet a trend.</li></ul></li>
+<li><b>A group of results.</b> Whole studies, side by side, explain one another.
+<ul><li>Shenandoah, counted with its appraisal wells, stays below zero NPV at 10 % in all nine price and decline cases <a href="#r3">[3]</a>.</li></ul></li>
+<li><b>Today against the past.</b> The current method is run on past work and compared value by value.
+<ul><li>A published anode study was rebuilt from its stored code: 81 of 85 values came back exactly, and the four that use live data within 0.6 % <a href="#r8">[8]</a>.</li></ul></li>
+<li><b>Risk and decision.</b> The risk has a number, so the choice can be explained.
+<ul><li>Leaving accidents out of the Typhoon estimate overstates its value by about USD 30 million (3 %) at 1992 to 2005 hurricane loss rates <a href="#r4">[4]</a>.</li></ul></li>
+</ol>
+<p>With that confidence in place, the author's view is that "the risk and the decision making become obvious. This is exactly where AI is helping the people who are actually trying to make it work to get to a good place."</p></section>
+
+<section id="flow"><h2>3. A typical analysis: megaproject economics</h2>
+<p>Figure 2 follows one analysis from public records to a decision, with the rungs marked.</p>
+<figure class="plot"><div class="plot-scroll"><svg class="vz" viewBox="0 0 760 580" role="img" aria-labelledby="f2-t" aria-describedby="f2-d" font-family="Segoe UI,Helvetica,Arial,sans-serif"><desc id="f2-d">Six steps from top to bottom: inputs, estimate class, cash flow, NPV and IRR, uncertainty, decision. For each step the figure names the ladder rung, what the AI does as the first pass and what the engineer checks. Rung 1 sits at the inputs, rung 2 at the estimate class, rung 3 across cash flow and NPV and IRR, rung 4 at uncertainty and rung 5 at the decision, which the engineer signs.</desc><defs><marker id="f2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="v-fillhead"/></marker></defs><text x="62" y="24" class="v-h" font-size="13" text-anchor="middle" font-weight="700">Ladder rung</text><text x="241" y="24" class="v-h" font-size="13" text-anchor="middle" font-weight="700">Step of the analysis</text><text x="460" y="24" class="v-h" font-size="13" text-anchor="middle" font-weight="700">AI: first pass</text><text x="660" y="24" class="v-h" font-size="13" text-anchor="middle" font-weight="700">Engineer: check</text><rect x="132" y="40" width="218" height="74" class="v-box v-strong"/><text x="144" y="60" class="v-t" font-size="14" text-anchor="start" font-weight="700">Inputs</text><text x="144" y="77" class="v-t" font-size="12" text-anchor="start">Public records, cost by stage,</text><text x="144" y="91.5" class="v-t" font-size="12" text-anchor="start">schedule, production, price,</text><text x="144" y="106" class="v-t" font-size="12" text-anchor="start">fiscal terms</text><path d="M241.0 114V129" class="v-arrow" marker-end="url(#f2-a)"/><path d="M350 77.0H368" class="v-link"/><rect x="368" y="50" width="184" height="54" class="v-ai"/><text x="378" y="73.5" class="v-t" font-size="12" text-anchor="start">Collects and tabulates the</text><text x="378" y="88.5" class="v-t" font-size="12" text-anchor="start">records with their sources</text><path d="M552 77.0H565" class="v-arrow" marker-end="url(#f2-a)"/><rect x="566" y="50" width="188" height="54" class="v-eng"/><text x="576" y="73.5" class="v-t" font-size="12" text-anchor="start">Checks source, unit and money</text><text x="576" y="88.5" class="v-t" font-size="12" text-anchor="start">year; works one number by hand</text><rect x="132" y="130" width="218" height="74" class="v-box v-strong"/><text x="144" y="150" class="v-t" font-size="14" text-anchor="start" font-weight="700">Estimate class</text><text x="144" y="167" class="v-t" font-size="12" text-anchor="start">How firm the cost is</text><text x="144" y="181.5" class="v-t" font-size="12" text-anchor="start">at this project stage</text><path d="M241.0 204V219" class="v-arrow" marker-end="url(#f2-a)"/><path d="M350 167.0H368" class="v-link"/><rect x="368" y="140" width="184" height="54" class="v-ai"/><text x="378" y="163.5" class="v-t" font-size="12" text-anchor="start">Lines up past projects</text><text x="378" y="178.5" class="v-t" font-size="12" text-anchor="start">at the same stage</text><path d="M552 167.0H565" class="v-arrow" marker-end="url(#f2-a)"/><rect x="566" y="140" width="188" height="54" class="v-eng"/><text x="576" y="163.5" class="v-t" font-size="12" text-anchor="start">Sets the class and</text><text x="576" y="178.5" class="v-t" font-size="12" text-anchor="start">the allowance</text><rect x="132" y="220" width="218" height="74" class="v-box v-strong"/><text x="144" y="240" class="v-t" font-size="14" text-anchor="start" font-weight="700">Cash flow</text><text x="144" y="257" class="v-t" font-size="12" text-anchor="start">Money in and out,</text><text x="144" y="271.5" class="v-t" font-size="12" text-anchor="start">month by month</text><path d="M241.0 294V309" class="v-arrow" marker-end="url(#f2-a)"/><path d="M350 257.0H368" class="v-link"/><rect x="368" y="230" width="184" height="54" class="v-ai"/><text x="378" y="253.5" class="v-t" font-size="12" text-anchor="start">Builds the monthly table</text><text x="378" y="268.5" class="v-t" font-size="12" text-anchor="start">for every case</text><path d="M552 257.0H565" class="v-arrow" marker-end="url(#f2-a)"/><rect x="566" y="230" width="188" height="54" class="v-eng"/><text x="576" y="253.5" class="v-t" font-size="12" text-anchor="start">Checks one month by hand</text><text x="576" y="268.5" class="v-t" font-size="12" text-anchor="start">and the totals</text><rect x="132" y="310" width="218" height="74" class="v-box v-strong"/><text x="144" y="330" class="v-t" font-size="14" text-anchor="start" font-weight="700">NPV and IRR</text><text x="144" y="347" class="v-t" font-size="12" text-anchor="start">Value at one date,</text><text x="144" y="361.5" class="v-t" font-size="12" text-anchor="start">and rate of return</text><path d="M241.0 384V399" class="v-arrow" marker-end="url(#f2-a)"/><path d="M350 347.0H368" class="v-link"/><rect x="368" y="320" width="184" height="54" class="v-ai"/><text x="378" y="343.5" class="v-t" font-size="12" text-anchor="start">Runs the price and</text><text x="378" y="358.5" class="v-t" font-size="12" text-anchor="start">production cases</text><path d="M552 347.0H565" class="v-arrow" marker-end="url(#f2-a)"/><rect x="566" y="320" width="188" height="54" class="v-eng"/><text x="576" y="343.5" class="v-t" font-size="12" text-anchor="start">Compares the cases and</text><text x="576" y="358.5" class="v-t" font-size="12" text-anchor="start">explains the spread</text><rect x="132" y="400" width="218" height="74" class="v-box v-strong"/><text x="144" y="420" class="v-t" font-size="14" text-anchor="start" font-weight="700">Uncertainty</text><text x="144" y="437" class="v-t" font-size="12" text-anchor="start">P10, P50 and P90;</text><text x="144" y="451.5" class="v-t" font-size="12" text-anchor="start">accident outcomes</text><path d="M241.0 474V489" class="v-arrow" marker-end="url(#f2-a)"/><path d="M350 437.0H368" class="v-link"/><rect x="368" y="410" width="184" height="54" class="v-ai"/><text x="378" y="433.5" class="v-t" font-size="12" text-anchor="start">Runs the range and</text><text x="378" y="448.5" class="v-t" font-size="12" text-anchor="start">the loss cases</text><path d="M552 437.0H565" class="v-arrow" marker-end="url(#f2-a)"/><rect x="566" y="410" width="188" height="54" class="v-eng"/><text x="576" y="433.5" class="v-t" font-size="12" text-anchor="start">Tests the range against</text><text x="576" y="448.5" class="v-t" font-size="12" text-anchor="start">past outcomes</text><rect x="132" y="490" width="218" height="74" class="v-box v-strong"/><text x="144" y="510" class="v-t" font-size="14" text-anchor="start" font-weight="700">Decision</text><text x="144" y="527" class="v-t" font-size="12" text-anchor="start">Go, wait, change or stop</text><path d="M350 527.0H368" class="v-link"/><rect x="368" y="500" width="184" height="54" class="v-ai"/><text x="378" y="531" class="v-t" font-size="12" text-anchor="start">Drafts the decision note</text><path d="M552 527.0H565" class="v-arrow" marker-end="url(#f2-a)"/><rect x="566" y="500" width="188" height="54" class="v-now"/><text x="576" y="531" class="v-on" font-size="12" text-anchor="start" font-weight="700">Decides and signs</text><path d="M118 43h6V111h-6" class="v-brace"/><circle cx="20" cy="77.0" r="12" class="v-num"/><text x="20" y="81.5" class="v-numt" font-size="13" text-anchor="middle" font-weight="700">1</text><text x="38" y="73.5" class="v-t" font-size="12" text-anchor="start" font-weight="700">One small</text><text x="38" y="88.5" class="v-t" font-size="12" text-anchor="start" font-weight="700">calculation</text><path d="M118 133h6V201h-6" class="v-brace"/><circle cx="20" cy="167.0" r="12" class="v-num"/><text x="20" y="171.5" class="v-numt" font-size="13" text-anchor="middle" font-weight="700">2</text><text x="38" y="171" class="v-t" font-size="12" text-anchor="start" font-weight="700">Trends</text><path d="M118 223h6V381h-6" class="v-brace"/><circle cx="20" cy="302.0" r="12" class="v-num"/><text x="20" y="306.5" class="v-numt" font-size="13" text-anchor="middle" font-weight="700">3</text><text x="38" y="298.5" class="v-t" font-size="12" text-anchor="start" font-weight="700">A group</text><text x="38" y="313.5" class="v-t" font-size="12" text-anchor="start" font-weight="700">of results</text><path d="M118 403h6V471h-6" class="v-brace"/><circle cx="20" cy="437.0" r="12" class="v-num"/><text x="20" y="441.5" class="v-numt" font-size="13" text-anchor="middle" font-weight="700">4</text><text x="38" y="433.5" class="v-t" font-size="12" text-anchor="start" font-weight="700">Today against</text><text x="38" y="448.5" class="v-t" font-size="12" text-anchor="start" font-weight="700">the past</text><path d="M118 493h6V561h-6" class="v-brace"/><circle cx="20" cy="527.0" r="12" class="v-num"/><text x="20" y="531.5" class="v-numt" font-size="13" text-anchor="middle" font-weight="700">5</text><text x="38" y="523.5" class="v-t" font-size="12" text-anchor="start" font-weight="700">Risk and</text><text x="38" y="538.5" class="v-t" font-size="12" text-anchor="start" font-weight="700">decision</text></svg></div><figcaption id="f2-t">Figure 2. Megaproject economics, from inputs to decision</figcaption></figure>
+<ol class="fn">
+<li>A typical workflow, after the team's practice in <a href="#r5">[5]</a>; the split between AI and engineer is not measured.</li>
+<li>The published studies do not yet assign an estimate class or give P10, P50 and P90 (<a href="#flow-detail">Appendix C</a>).</li></ol>
+</section>
+
+<section id="time"><h2>4. Where the time goes</h2>
+<p>Figure 3 sets the clock readings held so far beside a hypothesis. The panels measure different things, so a value on the left cannot be subtracted from one on the right.</p>
+<figure class="plot"><div class="plot-scroll"><svg class="ix vz" data-kind="fixed" viewBox="0 0 760 418" role="group" aria-labelledby="f3-t" aria-describedby="f3-d" font-family="Segoe UI,Helvetica,Arial,sans-serif"><desc id="f3-d">Six activities in rows. Left panel, seconds on the clock for one check today: setting up models 28 s AI-assisted and 24.20 s manual machine time; running 1 s and 0.46 s; checking 114 s and 0.39 s; the other three were not timed. Right panel, hypothesis for the share of engineer time in a few years: data 10 %, set-up 10 %, running 5 %, checking 30 %, interpreting 20 %, deciding and communicating 25 %.</desc><defs><pattern id="f3-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="v-s3soft"/><path d="M0 0V7" class="v-s3line"/></pattern></defs><g class="lg" data-band="Today, AI-assisted (measured)"><rect x="8" y="11" width="13" height="13" class="v-s1"/><text x="27" y="22" class="v-t" font-size="12" text-anchor="start">Today, AI-assisted (measured)</text></g><g class="lg" data-band="Today, manual, machine steps (measured)"><rect x="222" y="11" width="13" height="13" class="v-s2"/><text x="241" y="22" class="v-t" font-size="12" text-anchor="start">Today, manual, machine steps (measured)</text></g><g class="lg" data-band="In a few years (hypothesis)"><rect x="498" y="11" width="13" height="13" class="v-s3"/><text x="517" y="22" class="v-t" font-size="12" text-anchor="start">In a few years (hypothesis)</text></g><text x="190" y="56" class="v-h" font-size="13" text-anchor="start" font-weight="700">Today: time on the clock, one check (s)</text><text x="500" y="56" class="v-h" font-size="13" text-anchor="start" font-weight="700">In a few years: engineer time (%)</text><text x="190" y="73" class="v-m" font-size="12" text-anchor="start">Measured, assistant and machine only</text><text x="500" y="73" class="v-m" font-size="12" text-anchor="start">Hypothesis, not data</text><path d="M190 88V372" class="v-axis"/><text x="190" y="389" class="v-m" font-size="12" text-anchor="middle">0</text><path d="M273.333 88V372" class="v-grid"/><text x="273.333" y="389" class="v-m" font-size="12" text-anchor="middle">40</text><path d="M356.667 88V372" class="v-grid"/><text x="356.667" y="389" class="v-m" font-size="12" text-anchor="middle">80</text><path d="M440 88V372" class="v-grid"/><text x="440" y="389" class="v-m" font-size="12" text-anchor="middle">120</text><path d="M500 88V372" class="v-axis"/><text x="500" y="389" class="v-m" font-size="12" text-anchor="middle">0</text><path d="M555 88V372" class="v-grid"/><text x="555" y="389" class="v-m" font-size="12" text-anchor="middle">10</text><path d="M610 88V372" class="v-grid"/><text x="610" y="389" class="v-m" font-size="12" text-anchor="middle">20</text><path d="M665 88V372" class="v-grid"/><text x="665" y="389" class="v-m" font-size="12" text-anchor="middle">30</text><path d="M720 88V372" class="v-grid"/><text x="720" y="389" class="v-m" font-size="12" text-anchor="middle">40</text><text x="315" y="409" class="v-t" font-size="12" text-anchor="middle" font-weight="700">Seconds (s)</text><text x="610" y="409" class="v-t" font-size="12" text-anchor="middle" font-weight="700">Share of engineer time (%)</text><text x="180" y="115" class="v-t" font-size="12.5" text-anchor="end">Finding and cleaning data</text><text x="198" y="115" class="v-m" font-size="12" text-anchor="start">not timed</text><text x="180" y="161" class="v-t" font-size="12.5" text-anchor="end">Setting up models</text><text x="180" y="207" class="v-t" font-size="12.5" text-anchor="end">Running calculations</text><text x="180" y="253" class="v-t" font-size="12.5" text-anchor="end">Checking</text><text x="180" y="299" class="v-t" font-size="12.5" text-anchor="end">Interpreting</text><text x="198" y="299" class="v-m" font-size="12" text-anchor="start">not timed</text><text x="180" y="345" class="v-t" font-size="12.5" text-anchor="end">Deciding and communicating</text><text x="198" y="345" class="v-m" font-size="12" text-anchor="start">not timed</text><g class="sr" data-band="Today, AI-assisted (measured)"><path d="M190 144h54.33q4.00 0 4.00 4.00v7.00q0 4.00 -4.00 4.00h-54.33z" class="v-s1"><title>Setting up models: 28 s. Today, AI-assisted (measured)</title></path><text x="254.333" y="156" class="v-t" font-size="12" text-anchor="start" font-weight="700">28 s</text><path d="M190 190h1.04q1.04 0 1.04 1.04v12.92q0 1.04 -1.04 1.04h-1.04z" class="v-s1"><title>Running calculations: 1 s. Today, AI-assisted (measured)</title></path><text x="198.083" y="202" class="v-t" font-size="12" text-anchor="start" font-weight="700">1 s</text><path d="M190 236h233.50q4.00 0 4.00 4.00v7.00q0 4.00 -4.00 4.00h-233.50z" class="v-s1"><title>Checking: 114 s. Today, AI-assisted (measured)</title></path><text x="421.5" y="248" class="v-inbar" font-size="12" text-anchor="end" font-weight="700">114 s</text></g><g class="sr" data-band="Today, manual, machine steps (measured)"><path d="M190 161h46.42q4.00 0 4.00 4.00v7.00q0 4.00 -4.00 4.00h-46.42z" class="v-s2"><title>Setting up models: 24.20 s. Today, manual, machine steps (measured)</title></path><text x="246.417" y="173" class="v-t" font-size="12" text-anchor="start" font-weight="700">24.20 s</text><path d="M190 207h0.60q0.60 0 0.60 0.60v13.80q0 0.60 -0.60 0.60h-0.60z" class="v-s2"><title>Running calculations: 0.46 s. Today, manual, machine steps (measured)</title></path><text x="196.958" y="219" class="v-t" font-size="12" text-anchor="start" font-weight="700">0.46 s</text><path d="M190 253h0.60q0.60 0 0.60 0.60v13.80q0 0.60 -0.60 0.60h-0.60z" class="v-s2"><title>Checking: 0.39 s. Today, manual, machine steps (measured)</title></path><text x="196.812" y="265" class="v-t" font-size="12" text-anchor="start" font-weight="700">0.39 s</text></g><g class="sr" data-band="In a few years (hypothesis)"><path d="M500 104h51.00q4.00 0 4.00 4.00v12.00q0 4.00 -4.00 4.00h-51.00z" class="v-s3"><title>Finding and cleaning data: 10 %. In a few years (hypothesis), no data behind it</title></path><text x="561" y="118.5" class="v-t" font-size="12" text-anchor="start" font-weight="700">10 %</text><path d="M500 150h51.00q4.00 0 4.00 4.00v12.00q0 4.00 -4.00 4.00h-51.00z" class="v-s3"><title>Setting up models: 10 %. In a few years (hypothesis), no data behind it</title></path><text x="561" y="164.5" class="v-t" font-size="12" text-anchor="start" font-weight="700">10 %</text><path d="M500 196h23.50q4.00 0 4.00 4.00v12.00q0 4.00 -4.00 4.00h-23.50z" class="v-s3"><title>Running calculations: 5 %. In a few years (hypothesis), no data behind it</title></path><text x="533.5" y="210.5" class="v-t" font-size="12" text-anchor="start" font-weight="700">5 %</text><path d="M500 242h161.00q4.00 0 4.00 4.00v12.00q0 4.00 -4.00 4.00h-161.00z" class="v-s3"><title>Checking: 30 %. In a few years (hypothesis), no data behind it</title></path><text x="671" y="256.5" class="v-t" font-size="12" text-anchor="start" font-weight="700">30 %</text><path d="M500 288h106.00q4.00 0 4.00 4.00v12.00q0 4.00 -4.00 4.00h-106.00z" class="v-s3"><title>Interpreting: 20 %. In a few years (hypothesis), no data behind it</title></path><text x="616" y="302.5" class="v-t" font-size="12" text-anchor="start" font-weight="700">20 %</text><path d="M500 334h133.50q4.00 0 4.00 4.00v12.00q0 4.00 -4.00 4.00h-133.50z" class="v-s3"><title>Deciding and communicating: 25 %. In a few years (hypothesis), no data behind it</title></path><text x="643.5" y="348.5" class="v-t" font-size="12" text-anchor="start" font-weight="700">25 %</text></g></svg></div><figcaption id="f3-t">Figure 3. Time by activity: today (s, measured) and in a few years (%, hypothesis)</figcaption><p class="ix-hint">Select a series in the legend to hide or show it. At least one stays shown.</p></figure>
+<ol class="fn">
+<li>Today: one frequency check on the steel tube of <a href="#ladder">Section 2</a>, separate from its tip movement check. Both <a href="#r1">[1]</a> and <a href="#r2">[2]</a> report it. Engineer time is not included. Step detail: <a href="#time-detail">Appendix D</a>.</li>
+<li>In a few years: working shares with no data behind them. <span class="ph">[HYPOTHESIS]</span></li></ol>
+<ul>
+<li><b>Today, measured.</b> Checking took most of the assistant's time <a href="#r2">[2]</a>.</li>
+<li><b>Hypothesis.</b> Data, set-up and running shrink to a quarter of the engineer's time. Checking keeps a large share. Interpreting and deciding take the most. <a href="#time-detail">Appendix D</a> gives the test.</li></ul>
+<p>In the author's words, "There may be some hypotheses in the short run, but over time they will be modified and become factual as the future unfolds."</p></section>
+
+<section id="stages"><h2>5. The stages people go through with AI</h2>
+<p>In the author's view, programming and mathematics suggest the road. Figure 4 sets their public milestones beside the six stages the author sees. In order, the stages are dismissal ("AI cannot do anything"), anxiety, anticipation, solving many problems, testing on one's own problems, and what comes next.</p>
+<figure class="plot" id="fig4"><div class="plot-scroll"><svg class="ix vz" data-kind="fixed" viewBox="0 0 760 468" role="group" aria-labelledby="f4-t" aria-describedby="f4-d" font-family="Segoe UI,Helvetica,Arial,sans-serif"><desc id="f4-d">Six stages from left to right: dismissal, anxiety, anticipation, it solves many problems, use on one's own problems, what next. Two rows, programming and mathematics, hold dated public milestones in the first five stages. The sixth stage is open-ended, labelled unknown, and holds no milestone. Table 5 lists every milestone with its source.</desc><g class="lg" data-band="Programming"><rect x="8" y="9" width="13" height="13" class="v-s1"/><text x="27" y="20" class="v-t" font-size="12" text-anchor="start">Programming</text></g><g class="lg" data-band="Mathematics"><rect x="130" y="9" width="13" height="13" class="v-s2"/><text x="149" y="20" class="v-t" font-size="12" text-anchor="start">Mathematics</text></g><path d="M6 34H119L128 56L119 78H6z" class="v-box"/><text x="14" y="60" class="v-m" font-size="12" text-anchor="start" font-weight="700">1</text><text x="26" y="60" class="v-h" font-size="12" text-anchor="start" font-weight="700">Dismissal</text><path d="M131 34H244L253 56L244 78H131L140 56z" class="v-box"/><text x="144" y="60" class="v-m" font-size="12" text-anchor="start" font-weight="700">2</text><text x="155" y="60" class="v-h" font-size="12" text-anchor="start" font-weight="700">Anxiety</text><path d="M256 34H369L378 56L369 78H256L265 56z" class="v-box"/><text x="269" y="60" class="v-m" font-size="12" text-anchor="start" font-weight="700">3</text><text x="280" y="60" class="v-h" font-size="12" text-anchor="start" font-weight="700">Anticipation</text><path d="M381 34H494L503 56L494 78H381L390 56z" class="v-box"/><text x="394" y="60" class="v-m" font-size="12" text-anchor="start" font-weight="700">4</text><text x="405" y="53" class="v-h" font-size="12" text-anchor="start" font-weight="700">It solves</text><text x="405" y="67.5" class="v-h" font-size="12" text-anchor="start" font-weight="700">many problems</text><path d="M506 34H619L628 56L619 78H506L515 56z" class="v-box"/><text x="519" y="60" class="v-m" font-size="12" text-anchor="start" font-weight="700">5</text><text x="530" y="53" class="v-h" font-size="12" text-anchor="start" font-weight="700">Use on one&#x27;s</text><text x="530" y="67.5" class="v-h" font-size="12" text-anchor="start" font-weight="700">own problems</text><path d="M760 34H631L640 56L631 78H760" class="v-open"/><text x="644" y="60" class="v-m" font-size="12" text-anchor="start" font-weight="700">6</text><text x="655" y="60" class="v-h" font-size="12" text-anchor="start" font-weight="700">What next</text><path d="M129 92V464" class="v-grid"/><path d="M254 92V464" class="v-grid"/><path d="M379 92V464" class="v-grid"/><path d="M504 92V464" class="v-grid"/><path d="M760 92H631V464H760" class="v-open"/><text x="695.5" y="268" class="v-h" font-size="15" text-anchor="middle" font-weight="700">Unknown</text><text x="695.5" y="288" class="v-m" font-size="12" text-anchor="middle">No milestone,</text><text x="695.5" y="303" class="v-m" font-size="12" text-anchor="middle">no date</text><path d="M6 274H625" class="v-grid"/><g class="sr" data-band="Programming"><text x="8" y="107" class="v-h" font-size="13" text-anchor="start" font-weight="700">Programming</text><a class="ms" href="#r9" data-k="Programming · stage 1 · Jul 2021" data-s="GPT-3 solves 0 % of the HumanEval coding problems. The paper&#x27;s own model, trained on code, solves 28.8 %." data-src="Chen and others, arXiv 2107.03374, 7 July 2021" aria-label="Programming, stage 1, Jul 2021. GPT-3 solves 0 % of the HumanEval coding problems. The paper&#x27;s own model, trained on code, solves 28.8 %. Source: Chen and others, arXiv 2107.03374, 7 July 2021"><title>Jul 2021. GPT-3 solves 0 % of the HumanEval coding problems. The paper&#x27;s own model, trained on code, solves 28.8 %. Source: Chen and others, arXiv 2107.03374, 7 July 2021</title><rect x="6" y="116" width="120" height="70" rx="3" class="ms-hit"/><circle cx="14" cy="127" r="4.5" class="v-s1"/><text x="23" y="131" class="v-t" font-size="12" text-anchor="start" font-weight="700">Jul 2021</text><text x="10" y="147" class="v-t" font-size="12" text-anchor="start">GPT-3 solves 0 %</text><text x="10" y="161.5" class="v-t" font-size="12" text-anchor="start">of a new set of</text><text x="10" y="176" class="v-t" font-size="12" text-anchor="start">coding problems</text></a><a class="ms" href="#r10" data-k="Programming · stage 2 · Jan 2023" data-s="An essay in Communications of the ACM says that writing a program, in the usual sense, is headed for extinction." data-src="Welsh, January 2023 issue, as quoted by Slashdot, 31 December 2022" aria-label="Programming, stage 2, Jan 2023. An essay in Communications of the ACM says that writing a program, in the usual sense, is headed for extinction. Source: Welsh, January 2023 issue, as quoted by Slashdot, 31 December 2022"><title>Jan 2023. An essay in Communications of the ACM says that writing a program, in the usual sense, is headed for extinction. Source: Welsh, January 2023 issue, as quoted by Slashdot, 31 December 2022</title><rect x="131" y="116" width="120" height="70" rx="3" class="ms-hit"/><circle cx="139" cy="127" r="4.5" class="v-s1"/><text x="148" y="131" class="v-t" font-size="12" text-anchor="start" font-weight="700">Jan 2023</text><text x="135" y="147" class="v-t" font-size="12" text-anchor="start">Essay: &quot;The End</text><text x="135" y="161.5" class="v-t" font-size="12" text-anchor="start">of Programming&quot;</text></a><a class="ms" href="#r11" data-k="Programming · stage 3 · Jun 2022" data-s="GitHub Copilot, a code completion tool, becomes available to all developers." data-src="GitHub, 21 June 2022" aria-label="Programming, stage 3, Jun 2022. GitHub Copilot, a code completion tool, becomes available to all developers. Source: GitHub, 21 June 2022"><title>Jun 2022. GitHub Copilot, a code completion tool, becomes available to all developers. Source: GitHub, 21 June 2022</title><rect x="256" y="116" width="120" height="70" rx="3" class="ms-hit"/><circle cx="264" cy="127" r="4.5" class="v-s1"/><text x="273" y="131" class="v-t" font-size="12" text-anchor="start" font-weight="700">Jun 2022</text><text x="260" y="147" class="v-t" font-size="12" text-anchor="start">Code completion</text><text x="260" y="161.5" class="v-t" font-size="12" text-anchor="start">opens to all</text><text x="260" y="176" class="v-t" font-size="12" text-anchor="start">developers</text></a><a class="ms" href="#r12" data-k="Programming · stage 3 · May 2023" data-s="70 % of respondents use AI tools in their development work or plan to within the year." data-src="Stack Overflow Developer Survey 2023, answered in May 2023" aria-label="Programming, stage 3, May 2023. 70 % of respondents use AI tools in their development work or plan to within the year. Source: Stack Overflow Developer Survey 2023, answered in May 2023"><title>May 2023. 70 % of respondents use AI tools in their development work or plan to within the year. Source: Stack Overflow Developer Survey 2023, answered in May 2023</title><rect x="256" y="194" width="120" height="70" rx="3" class="ms-hit"/><circle cx="264" cy="205" r="4.5" class="v-s1"/><text x="273" y="209" class="v-t" font-size="12" text-anchor="start" font-weight="700">May 2023</text><text x="260" y="225" class="v-t" font-size="12" text-anchor="start">70 % use AI tools</text><text x="260" y="239.5" class="v-t" font-size="12" text-anchor="start">or plan to, in a</text><text x="260" y="254" class="v-t" font-size="12" text-anchor="start">survey</text></a><a class="ms" href="#r13" data-k="Programming · stage 4 · May 2025" data-s="Claude Opus 4 solves 72.5 % of SWE-bench Verified, a test built from real software tasks (the vendor&#x27;s own figure). In October 2023 the best model solved 1.96 % of the larger first version, so the two values are not directly comparable." data-src="Anthropic, 22 May 2025; Jimenez and others, arXiv 2310.06770, 10 October 2023" aria-label="Programming, stage 4, May 2025. Claude Opus 4 solves 72.5 % of SWE-bench Verified, a test built from real software tasks (the vendor&#x27;s own figure). In October 2023 the best model solved 1.96 % of the larger first version, so the two values are not directly comparable. Source: Anthropic, 22 May 2025; Jimenez and others, arXiv 2310.06770, 10 October 2023"><title>May 2025. Claude Opus 4 solves 72.5 % of SWE-bench Verified, a test built from real software tasks (the vendor&#x27;s own figure). In October 2023 the best model solved 1.96 % of the larger first version, so the two values are not directly comparable. Source: Anthropic, 22 May 2025; Jimenez and others, arXiv 2310.06770, 10 October 2023</title><rect x="381" y="116" width="120" height="70" rx="3" class="ms-hit"/><circle cx="389" cy="127" r="4.5" class="v-s1"/><text x="398" y="131" class="v-t" font-size="12" text-anchor="start" font-weight="700">May 2025</text><text x="385" y="147" class="v-t" font-size="12" text-anchor="start">72.5 % of a set of</text><text x="385" y="161.5" class="v-t" font-size="12" text-anchor="start">real software</text><text x="385" y="176" class="v-t" font-size="12" text-anchor="start">tasks solved</text></a><a class="ms" href="#r14" data-k="Programming · stage 4 · Sep 2025" data-s="A Gemini model solves 10 of the 12 problems of the 2025 world finals of the ICPC, a university programming contest: gold-medal level (the vendor&#x27;s announcement)." data-src="Google DeepMind, 17 September 2025" aria-label="Programming, stage 4, Sep 2025. A Gemini model solves 10 of the 12 problems of the 2025 world finals of the ICPC, a university programming contest: gold-medal level (the vendor&#x27;s announcement). Source: Google DeepMind, 17 September 2025"><title>Sep 2025. A Gemini model solves 10 of the 12 problems of the 2025 world finals of the ICPC, a university programming contest: gold-medal level (the vendor&#x27;s announcement). Source: Google DeepMind, 17 September 2025</title><rect x="381" y="194" width="120" height="70" rx="3" class="ms-hit"/><circle cx="389" cy="205" r="4.5" class="v-s1"/><text x="398" y="209" class="v-t" font-size="12" text-anchor="start" font-weight="700">Sep 2025</text><text x="385" y="225" class="v-t" font-size="12" text-anchor="start">10 of 12 problems</text><text x="385" y="239.5" class="v-t" font-size="12" text-anchor="start">solved at contest</text><text x="385" y="254" class="v-t" font-size="12" text-anchor="start">finals level</text></a><a class="ms" href="#r15" data-k="Programming · stage 5 · Jul 2025" data-s="16 experienced developers work on 246 real issues in projects they know. With AI they take 19 % longer, and believe they were faster. An update in February 2026 finds a speed-up likely, but calls its own data unreliable." data-src="METR, 10 July 2025 and 24 February 2026" aria-label="Programming, stage 5, Jul 2025. 16 experienced developers work on 246 real issues in projects they know. With AI they take 19 % longer, and believe they were faster. An update in February 2026 finds a speed-up likely, but calls its own data unreliable. Source: METR, 10 July 2025 and 24 February 2026"><title>Jul 2025. 16 experienced developers work on 246 real issues in projects they know. With AI they take 19 % longer, and believe they were faster. An update in February 2026 finds a speed-up likely, but calls its own data unreliable. Source: METR, 10 July 2025 and 24 February 2026</title><rect x="506" y="116" width="120" height="70" rx="3" class="ms-hit"/><circle cx="514" cy="127" r="4.5" class="v-s1"/><text x="523" y="131" class="v-t" font-size="12" text-anchor="start" font-weight="700">Jul 2025</text><text x="510" y="147" class="v-t" font-size="12" text-anchor="start">On own projects,</text><text x="510" y="161.5" class="v-t" font-size="12" text-anchor="start">work takes 19 %</text><text x="510" y="176" class="v-t" font-size="12" text-anchor="start">longer with AI</text></a><a class="ms" href="#r16" data-k="Programming · stage 5 · Oct 2026" data-s="48 % of respondents trust AI when they can easily validate the answer; 6.6 % trust it for important decisions." data-src="Stack Overflow Developer Survey 2026, published 6 October 2026" aria-label="Programming, stage 5, Oct 2026. 48 % of respondents trust AI when they can easily validate the answer; 6.6 % trust it for important decisions. Source: Stack Overflow Developer Survey 2026, published 6 October 2026"><title>Oct 2026. 48 % of respondents trust AI when they can easily validate the answer; 6.6 % trust it for important decisions. Source: Stack Overflow Developer Survey 2026, published 6 October 2026</title><rect x="506" y="194" width="120" height="70" rx="3" class="ms-hit"/><circle cx="514" cy="205" r="4.5" class="v-s1"/><text x="523" y="209" class="v-t" font-size="12" text-anchor="start" font-weight="700">Oct 2026</text><text x="510" y="225" class="v-t" font-size="12" text-anchor="start">48 % trust AI if</text><text x="510" y="239.5" class="v-t" font-size="12" text-anchor="start">the answer is easy</text><text x="510" y="254" class="v-t" font-size="12" text-anchor="start">to check</text></a></g><g class="sr" data-band="Mathematics"><text x="8" y="293" class="v-h" font-size="13" text-anchor="start" font-weight="700">Mathematics</text><a class="ms" href="#r17" data-k="Mathematics · stage 1 · Mar 2021" data-s="Large language models score from 2.9 % to 6.9 % on MATH, a new set of 12,500 school contest problems." data-src="Hendrycks and others, arXiv 2103.03874, 5 March 2021" aria-label="Mathematics, stage 1, Mar 2021. Large language models score from 2.9 % to 6.9 % on MATH, a new set of 12,500 school contest problems. Source: Hendrycks and others, arXiv 2103.03874, 5 March 2021"><title>Mar 2021. Large language models score from 2.9 % to 6.9 % on MATH, a new set of 12,500 school contest problems. Source: Hendrycks and others, arXiv 2103.03874, 5 March 2021</title><rect x="6" y="302" width="120" height="70" rx="3" class="ms-hit"/><circle cx="14" cy="313" r="4.5" class="v-s2"/><text x="23" y="317" class="v-t" font-size="12" text-anchor="start" font-weight="700">Mar 2021</text><text x="10" y="333" class="v-t" font-size="12" text-anchor="start">Models score 6.9 %</text><text x="10" y="347.5" class="v-t" font-size="12" text-anchor="start">at best on contest</text><text x="10" y="362" class="v-t" font-size="12" text-anchor="start">problems</text></a><a class="ms" href="#r18" data-k="Mathematics · stage 2 · Sep 2026" data-s="Winners of the Fields Medal publish a statement: the goals of AI companies and of the mathematical community are severely misaligned." data-src="A Severe Misalignment of AI in Mathematics, 11 September 2026" aria-label="Mathematics, stage 2, Sep 2026. Winners of the Fields Medal publish a statement: the goals of AI companies and of the mathematical community are severely misaligned. Source: A Severe Misalignment of AI in Mathematics, 11 September 2026"><title>Sep 2026. Winners of the Fields Medal publish a statement: the goals of AI companies and of the mathematical community are severely misaligned. Source: A Severe Misalignment of AI in Mathematics, 11 September 2026</title><rect x="131" y="302" width="120" height="70" rx="3" class="ms-hit"/><circle cx="139" cy="313" r="4.5" class="v-s2"/><text x="148" y="317" class="v-t" font-size="12" text-anchor="start" font-weight="700">Sep 2026</text><text x="135" y="333" class="v-t" font-size="12" text-anchor="start">Fields medalists</text><text x="135" y="347.5" class="v-t" font-size="12" text-anchor="start">warn of a &quot;severe</text><text x="135" y="362" class="v-t" font-size="12" text-anchor="start">misalignment&quot;</text></a><a class="ms" href="#r19" data-k="Mathematics · stage 3 · Jun 2023" data-s="Terence Tao, a Fields medalist, expects AI, used properly, to become a trustworthy co-author in mathematical research." data-src="Tao, Microsoft AI Anthology, 12 June 2023" aria-label="Mathematics, stage 3, Jun 2023. Terence Tao, a Fields medalist, expects AI, used properly, to become a trustworthy co-author in mathematical research. Source: Tao, Microsoft AI Anthology, 12 June 2023"><title>Jun 2023. Terence Tao, a Fields medalist, expects AI, used properly, to become a trustworthy co-author in mathematical research. Source: Tao, Microsoft AI Anthology, 12 June 2023</title><rect x="256" y="302" width="120" height="70" rx="3" class="ms-hit"/><circle cx="264" cy="313" r="4.5" class="v-s2"/><text x="273" y="317" class="v-t" font-size="12" text-anchor="start" font-weight="700">Jun 2023</text><text x="260" y="333" class="v-t" font-size="12" text-anchor="start">Terence Tao expects</text><text x="260" y="347.5" class="v-t" font-size="12" text-anchor="start">AI to become a</text><text x="260" y="362" class="v-t" font-size="12" text-anchor="start">trusted co-author</text></a><a class="ms" href="#r20" data-k="Mathematics · stage 4 · Jul 2024" data-s="AlphaProof and AlphaGeometry 2 solve four of the six problems of the 2024 International Mathematical Olympiad: 28 points, silver-medal level. AlphaProof proves its statements in the formal language Lean." data-src="Google DeepMind, 25 July 2024" aria-label="Mathematics, stage 4, Jul 2024. AlphaProof and AlphaGeometry 2 solve four of the six problems of the 2024 International Mathematical Olympiad: 28 points, silver-medal level. AlphaProof proves its statements in the formal language Lean. Source: Google DeepMind, 25 July 2024"><title>Jul 2024. AlphaProof and AlphaGeometry 2 solve four of the six problems of the 2024 International Mathematical Olympiad: 28 points, silver-medal level. AlphaProof proves its statements in the formal language Lean. Source: Google DeepMind, 25 July 2024</title><rect x="381" y="302" width="120" height="70" rx="3" class="ms-hit"/><circle cx="389" cy="313" r="4.5" class="v-s2"/><text x="398" y="317" class="v-t" font-size="12" text-anchor="start" font-weight="700">Jul 2024</text><text x="385" y="333" class="v-t" font-size="12" text-anchor="start">Olympiad silver</text><text x="385" y="347.5" class="v-t" font-size="12" text-anchor="start">level, with formal</text><text x="385" y="362" class="v-t" font-size="12" text-anchor="start">proofs</text></a><a class="ms" href="#r21" data-k="Mathematics · stage 4 · Jul 2025" data-s="A Gemini model solves five of the six problems of the 2025 olympiad: 35 points, gold-medal standard, graded by olympiad coordinators." data-src="Google DeepMind, 21 July 2025" aria-label="Mathematics, stage 4, Jul 2025. A Gemini model solves five of the six problems of the 2025 olympiad: 35 points, gold-medal standard, graded by olympiad coordinators. Source: Google DeepMind, 21 July 2025"><title>Jul 2025. A Gemini model solves five of the six problems of the 2025 olympiad: 35 points, gold-medal standard, graded by olympiad coordinators. Source: Google DeepMind, 21 July 2025</title><rect x="381" y="380" width="120" height="70" rx="3" class="ms-hit"/><circle cx="389" cy="391" r="4.5" class="v-s2"/><text x="398" y="395" class="v-t" font-size="12" text-anchor="start" font-weight="700">Jul 2025</text><text x="385" y="411" class="v-t" font-size="12" text-anchor="start">Olympiad gold</text><text x="385" y="425.5" class="v-t" font-size="12" text-anchor="start">level, graded by</text><text x="385" y="440" class="v-t" font-size="12" text-anchor="start">the organizers</text></a><a class="ms" href="#r22" data-k="Mathematics · stage 5 · Feb 2026" data-s="Mathematicians publish ten questions from their own research, with the answers held back, to test what AI can do with them." data-src="First Proof, arXiv 2602.05192, 5 February 2026" aria-label="Mathematics, stage 5, Feb 2026. Mathematicians publish ten questions from their own research, with the answers held back, to test what AI can do with them. Source: First Proof, arXiv 2602.05192, 5 February 2026"><title>Feb 2026. Mathematicians publish ten questions from their own research, with the answers held back, to test what AI can do with them. Source: First Proof, arXiv 2602.05192, 5 February 2026</title><rect x="506" y="302" width="120" height="70" rx="3" class="ms-hit"/><circle cx="514" cy="313" r="4.5" class="v-s2"/><text x="523" y="317" class="v-t" font-size="12" text-anchor="start" font-weight="700">Feb 2026</text><text x="510" y="333" class="v-t" font-size="12" text-anchor="start">Researchers test AI</text><text x="510" y="347.5" class="v-t" font-size="12" text-anchor="start">on ten of their own</text><text x="510" y="362" class="v-t" font-size="12" text-anchor="start">questions</text></a><a class="ms" href="#r23" data-k="Mathematics · stage 5 · Oct 2026" data-s="In the third set of ten research problems, graded by expert reviewers, the best system solves nine. The organizers say citation and exposition still lag." data-src="First Proof, 14 October 2026" aria-label="Mathematics, stage 5, Oct 2026. In the third set of ten research problems, graded by expert reviewers, the best system solves nine. The organizers say citation and exposition still lag. Source: First Proof, 14 October 2026"><title>Oct 2026. In the third set of ten research problems, graded by expert reviewers, the best system solves nine. The organizers say citation and exposition still lag. Source: First Proof, 14 October 2026</title><rect x="506" y="380" width="120" height="70" rx="3" class="ms-hit"/><circle cx="514" cy="391" r="4.5" class="v-s2"/><text x="523" y="395" class="v-t" font-size="12" text-anchor="start" font-weight="700">Oct 2026</text><text x="510" y="411" class="v-t" font-size="12" text-anchor="start">Best system solves</text><text x="510" y="425.5" class="v-t" font-size="12" text-anchor="start">9 of 10 in the</text><text x="510" y="440" class="v-t" font-size="12" text-anchor="start">third such test</text></a></g></svg></div><figcaption id="f4-t">Figure 4. AI milestones in programming and mathematics, by stage</figcaption><p class="ix-hint">Point at a milestone for its source; select it for the reference. Select a legend entry to hide or show its row.</p></figure>
+<ol class="fn">
+<li>The milestones (<a href="#milestones">Appendix E</a>) illustrate the stages; they do not measure how people felt.</li>
+<li>Stages overlap: the mathematicians' warning came after AI had reached gold-medal level.</li></ol>
+<p>As a reading, not a measurement, engineering is on the same path, one stage behind. Dismissal had its evidence: in a public test of April 2025, 88 % of the best agent's commands ran, but only one of 15 answers came within 10 % <a href="#r5">[5]</a>. The anxiety is the flood in Section 1; the anticipation is the light at the end of the tunnel. Programmers and mathematicians now test AI on their own problems, while engineering is still on the lower rungs of the ladder, learning which known answers AI can reach.</p>
+<p>The sixth stage, what comes next, is unknown in all three fields.</p>
+<blockquote class="own"><p>"I have no idea where this will all get to and how much time it takes. But this is the uncertainty we need to keep ourselves in, and keep moving forward."</p><p class="by">Vamsee Achanta</p></blockquote></section>
+
+<section id="how"><h2>6. How to work</h2>
+<ul>
+<li><b>With AI.</b> Test it first on a known answer.</li>
+<li><b>As a team, together.</b> Keep each job in one place, so that a colleague can repeat the result.</li>
+<li><b>Holistically.</b> Follow a project across its whole life, its owners and its failures.</li>
+<li><b>Where this is heading.</b> AI takes more of the first pass, and a named person still signs.</li></ul>
+<p><a href="#reading">Appendix F</a> lists the articles behind each point.</p></section>
+
+<section id="conclusions"><h2>7. Conclusions and way forward</h2>
+<ul>
+<li><b>What holds.</b> Hand checks, rebuilt studies and side-by-side cases already work on public data.</li>
+<li><b>What is missing.</b> Few projects show both a first and a final cost, and engineer time is not logged.</li>
+<li><b>Recommendation.</b> Start with one routine calculation that has a known answer. Check it, log the time by activity, and climb from there.</li></ul>
+<p>The mission of The Deckhand Chronicles, in the author's words, is to "make engineering enjoyable, and at the same time impactful, less risky, more financially rewarding, completely with data rather than hypothesis."</p>
+<p>The work stands on the shoulders of giants: the engineers behind the textbooks and design codes, the developers of open solvers such as CalculiX and OpenSees, and the regulators and companies whose public records it uses.</p>
+<blockquote class="own"><p>"This is the vision we want to make reality for ourselves, our industries, the future, our kids and grandkids."</p><p class="by">Vamsee Achanta</p></blockquote>
+<p>The journey has been painful, and it is not finished. The first rungs hold, and that is the shade of light this article can show.</p>
+<p class="closing">Readers who have run their own analysis, see a way to improve this one, or have an idea for a future issue can write to support@aceengineer.com. Every reply is read; ideas that are used are credited, and the results obtained from them are shared.</p>
+<p class="sign">Prepared: Deckhand, AI assistant · Approved: Vamsee Achanta, 10 Dec 2026</p></section>
+
+<div class="appendices">
+<section class="appendix" id="revision-history"><h2>Appendix A. Revision history</h2>
+<ul><li><b>r1.3, 10 December 2026.</b> Fourth opening bullet added in the author's words, also in the LinkedIn text. The LinkedIn opening line now names the series and the topic. Independent review applied: Section 4 and Appendices B and D tell the two steel-tube checks apart, and Appendix G says what reference 5 covers. No value changed.</li>
+<li><b>r1.2, 10 December 2026.</b> Title, opening bullets and LinkedIn text added. Section 2 says what the cost range depends on. Section 5 names the six stages. Appendix C explains the project counts, Appendix D covers partial support, and Appendix G has added dates and reference 24. No value changed.</li>
+<li><b>r1.1, 10 December 2026.</b> Added Section 5, Figure 4 and Appendix E on the stages people go through with AI. Moved detail from Sections 2, 3, 4 and 6 to Appendices C, D and F.</li>
+<li><b>r1, 10 December 2026.</b> First draft, from the author's own words.</li></ul></section>
+
+<section class="appendix" id="basis"><h2>Appendix B. How the work was done</h2>
+<div class="tablewrap"><table><caption>Table 2. Tools and methods used</caption><thead><tr><th scope="col">Work</th><th scope="col">How</th><th scope="col">Where it lives</th></tr></thead><tbody>
+<tr><td>Tip movement of the steel tube (rung 1)</td><td>Hand calculation (closed form), and finite elements in CalculiX, an open solver</td><td><a href="https://github.com/vamseeachanta/digitalmodel/tree/a31d2c61642f8f17c060df36ebc8eed369668fd7/examples/domains/fea/cantilever_tapered_benchmark">Study folder</a></td></tr>
+<tr><td>Clock readings of the frequency check on the same tube (Figure 3)</td><td>Step timer around OpenSeesPy, an open solver</td><td>Articles <a href="#r1">[1]</a> and <a href="#r2">[2]</a>; the logs are not public</td></tr>
+<tr><td>Sanction against final cost (rung 2)</td><td>Open data; counts and ratios read again for this article</td><td><a href="#r6">[6]</a>, <a href="#r7">[7]</a></td></tr>
+<tr><td>NPV and IRR (rungs 3 and 5)</td><td>Cash-flow models on public inputs; values quoted, not rerun here</td><td><a href="#r3">[3]</a>, <a href="#r4">[4]</a></td></tr>
+<tr><td>Rebuild of the anode study (rung 4)</td><td>Open code; the record was read again for this article</td><td><a href="#r8">[8]</a></td></tr>
+<tr><td>Commercial software</td><td>None used for this article</td><td></td></tr>
+</tbody></table></div></section>
+
+<section class="appendix" id="flow-detail"><h2>Appendix C. What the published studies cover, by step</h2>
+<div class="tablewrap"><table><caption>Table 3. Steps of Figure 2 in the Shenandoah and Typhoon studies</caption><thead><tr><th scope="col">Step</th><th scope="col">Covered</th><th scope="col">Not covered yet</th></tr></thead><tbody>
+<tr><td>Inputs</td><td>Regulator well and production records, company filings, price forecasts, royalty</td><td>Tax, abandonment cost</td></tr>
+<tr><td>Estimate class</td><td>One development cost or budget figure per project</td><td>An assigned class and its accuracy range</td></tr>
+<tr><td>Cash flow</td><td>Monthly, before tax</td><td>After tax</td></tr>
+<tr><td>NPV and IRR</td><td>At several discount rates, for the field and for its owners</td><td></td></tr>
+<tr><td>Uncertainty</td><td>Shenandoah: three price by three decline cases. Typhoon: accident outcomes weighted by hurricane loss rates</td><td>P10, P50 and P90 of cost and value</td></tr>
+<tr><td>Decision</td><td>What the estimate would have shown at sanction</td><td>The owners' own decision papers, which are not public</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>The first rung is small on purpose.</b> Shenandoah's appraisal wells took 1,346 rig days. At a modeled USD 1.1 million a day, that is about USD 1,481 million <a href="#r3">[3]</a>. It can be checked on paper.</li>
+<li><b>The public record is thin at the second rung.</b> Of 224 projects in the register, 10 hold both a US dollar sanction cost and a final figure or forecast <a href="#r7">[7]</a>. All 10 are among the 21 projects of Section 2 <a href="#r6">[6]</a>, and all 21 are in the register. Four of the 10 can be compared cleanly. Of the other six, three state a cost only as a limit ("more than" or "under"), two hold two sanction estimates, and one has a final figure that its source does not support.</li>
+<li><b>The third rung has a second study.</b> Typhoon's estimated NPV falls from about USD 900 million to about USD 440 million with the loss of its platform, before any restart cost <a href="#r4">[4]</a>.</li>
+<li><b>The fifth rung has its odds.</b> For Typhoon, at 1992 to 2005 hurricane loss rates, the chance of at least one event over 32 seasons is about 16 % <a href="#r4">[4]</a>.</li></ul>
+<p>Details: <a href="https://www.aceengineer.com/blog/shenandoah-intrinsic-value-handover-value/npv-and-irr-assumptions.html">Shenandoah assumptions</a> and <a href="https://www.aceengineer.com/blog/typhoon-tension-leg-platform-hurricane-rita/npv-and-irr-assumptions.html">Typhoon assumptions</a>.</p></section>
+
+<section class="appendix" id="time-detail"><h2>Appendix D. Time data and the plan to measure</h2>
+<div class="tablewrap"><table class="numt"><caption>Table 4. Values of Figure 3</caption><thead><tr><th scope="col">Activity</th><th scope="col">Today, AI-assisted (s), measured</th><th scope="col">Today, manual machine steps (s), measured</th><th scope="col">In a few years (% of engineer time), hypothesis</th></tr></thead><tbody>
+<tr><td>Finding and cleaning data</td><td>not timed</td><td>not timed</td><td>10</td></tr>
+<tr><td>Setting up models</td><td>28</td><td>24.20</td><td>10</td></tr>
+<tr><td>Running calculations</td><td>1</td><td>0.46</td><td>5</td></tr>
+<tr><td>Checking</td><td>114</td><td>0.39</td><td>30</td></tr>
+<tr><td>Interpreting</td><td>not timed</td><td>not timed</td><td>20</td></tr>
+<tr><td>Deciding and communicating</td><td>not timed</td><td>not timed</td><td>25</td></tr>
+<tr><td>Total</td><td>143</td><td>25.05</td><td>100</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>What the bars hold.</b> AI-assisted bars are the assistant's working time; manual bars are machine time only. Setting up includes installing the solver. AI-assisted checking is 104 s to correct the model and write the check script, plus 10 s to run it and plot a figure.</li>
+<li><b>What the check caught.</b> The AI-assisted and manual models both ran without a warning, and a textbook check caught the same error in both <a href="#r1">[1]</a>, <a href="#r2">[2]</a>.</li>
+<li><b>Today, not measured.</b> Finding data, interpreting, deciding and the engineer's own hours have no clock reading.</li>
+<li><b>How it will be measured.</b> An engineer logs the six activities on the same tasks, now and in later years. The proposed test is the share of hours that data, set-up and running take. Up to a quarter supports the hypothesis. From a quarter to a half is partial support, and the shares are revised. Above a half, the hypothesis fails.</li>
+<li><b>Not used.</b> The delivery comparison planned next in this series rests on assumed hours, so none of its numbers appear here.</li>
+<li><b>Not in the total.</b> Nine seconds of the assistant's run fall between steps. The source article also gives estimates of engineer hours; they are not clock readings, so they are left out here.</li>
+<li><b>What to log.</b> Task, route (with or without AI), activity, start, end, and the check the result passed. Waiting time is logged apart.</li>
+<li><b>Baseline.</b> The same routine tasks with and without AI, timed with an engineer at the keyboard, from first action to signed result.</li>
+<li><b>Reusable prompt.</b> "Keep a time log while I work on this task with you. Use six activities: finding and cleaning data, setting up models, running calculations, checking, interpreting, deciding and communicating. Ask me for the start and end of each step I do myself. Never estimate a time that was not logged. At the end, give a table of minutes by activity and list what was not timed."</li></ul></section>
+
+<section class="appendix" id="milestones"><h2>Appendix E. Milestones behind Figure 4</h2>
+<div class="tablewrap"><table class="mst"><caption>Table 5. Public milestones, by stage</caption><thead><tr><th scope="col">Field</th><th scope="col">Stage</th><th scope="col">Date</th><th scope="col">Milestone</th><th scope="col">Source</th></tr></thead><tbody>
+<tr><td>Programming</td><td>1. Dismissal</td><td>Jul 2021</td><td>GPT-3 solves 0 % of the HumanEval coding problems. The paper's own model, trained on code, solves 28.8 %.</td><td><a href="#r9">[9]</a></td></tr>
+<tr><td>Programming</td><td>2. Anxiety</td><td>Jan 2023</td><td>An essay in Communications of the ACM says that writing a program, in the usual sense, is headed for extinction.</td><td><a href="#r10">[10]</a></td></tr>
+<tr><td>Programming</td><td>3. Anticipation</td><td>Jun 2022</td><td>GitHub Copilot, a code completion tool, becomes available to all developers.</td><td><a href="#r11">[11]</a></td></tr>
+<tr><td>Programming</td><td>3. Anticipation</td><td>May 2023</td><td>70 % of respondents use AI tools in their development work or plan to within the year.</td><td><a href="#r12">[12]</a></td></tr>
+<tr><td>Programming</td><td>4. It solves many problems</td><td>May 2025</td><td>Claude Opus 4 solves 72.5 % of SWE-bench Verified, a test built from real software tasks (the vendor's own figure). In October 2023 the best model solved 1.96 % of the larger first version, so the two values are not directly comparable.</td><td><a href="#r13">[13]</a></td></tr>
+<tr><td>Programming</td><td>4. It solves many problems</td><td>Sep 2025</td><td>A Gemini model solves 10 of the 12 problems of the 2025 world finals of the ICPC, a university programming contest: gold-medal level (the vendor's announcement).</td><td><a href="#r14">[14]</a></td></tr>
+<tr><td>Programming</td><td>5. Use on one&#x27;s own problems</td><td>Jul 2025</td><td>16 experienced developers work on 246 real issues in projects they know. With AI they take 19 % longer, and believe they were faster. An update in February 2026 finds a speed-up likely, but calls its own data unreliable.</td><td><a href="#r15">[15]</a></td></tr>
+<tr><td>Programming</td><td>5. Use on one&#x27;s own problems</td><td>Oct 2026</td><td>48 % of respondents trust AI when they can easily validate the answer; 6.6 % trust it for important decisions.</td><td><a href="#r16">[16]</a></td></tr>
+<tr><td>Mathematics</td><td>1. Dismissal</td><td>Mar 2021</td><td>Large language models score from 2.9 % to 6.9 % on MATH, a new set of 12,500 school contest problems.</td><td><a href="#r17">[17]</a></td></tr>
+<tr><td>Mathematics</td><td>2. Anxiety</td><td>Sep 2026</td><td>Winners of the Fields Medal publish a statement: the goals of AI companies and of the mathematical community are severely misaligned.</td><td><a href="#r18">[18]</a></td></tr>
+<tr><td>Mathematics</td><td>3. Anticipation</td><td>Jun 2023</td><td>Terence Tao, a Fields medalist, expects AI, used properly, to become a trustworthy co-author in mathematical research.</td><td><a href="#r19">[19]</a></td></tr>
+<tr><td>Mathematics</td><td>4. It solves many problems</td><td>Jul 2024</td><td>AlphaProof and AlphaGeometry 2 solve four of the six problems of the 2024 International Mathematical Olympiad: 28 points, silver-medal level. AlphaProof proves its statements in the formal language Lean.</td><td><a href="#r20">[20]</a></td></tr>
+<tr><td>Mathematics</td><td>4. It solves many problems</td><td>Jul 2025</td><td>A Gemini model solves five of the six problems of the 2025 olympiad: 35 points, gold-medal standard, graded by olympiad coordinators.</td><td><a href="#r21">[21]</a></td></tr>
+<tr><td>Mathematics</td><td>5. Use on one&#x27;s own problems</td><td>Feb 2026</td><td>Mathematicians publish ten questions from their own research, with the answers held back, to test what AI can do with them.</td><td><a href="#r22">[22]</a></td></tr>
+<tr><td>Mathematics</td><td>5. Use on one&#x27;s own problems</td><td>Oct 2026</td><td>In the third set of ten research problems, graded by expert reviewers, the best system solves nine. The organizers say citation and exposition still lag.</td><td><a href="#r23">[23]</a></td></tr>
+</tbody></table></div>
+<ul>
+<li><b>How they were chosen.</b> Each milestone has a public source with a date, read for this article on 10 December 2026. The 2023 essay was read as quoted by a second source <a href="#r10">[10]</a>. Results still in dispute are left out.</li>
+<li><b>Dates.</b> The date is that of the source: first posting for a paper, publication for an announcement, month of the answers for the 2023 survey.</li>
+<li><b>Stage 6, what comes next.</b> It has no milestone on purpose.</li></ul></section>
+
+<section class="appendix" id="reading"><h2>Appendix F. Articles behind Section 6</h2>
+<ul class="how">
+<li><b>With AI.</b> Test it on a problem with a known answer before trusting it.
+<ul><li><a href="https://www.aceengineer.com/newsletter/topics/why-the-model-you-use-matters/">Why the model you use matters</a></li>
+<li><a href="https://www.aceengineer.com/blog/tapered-cantilever-benchmark-manual-versus-ai-assisted-work.html">Tapered cantilever benchmark: manual versus AI-assisted work</a></li>
+<li><a href="https://www.aceengineer.com/blog/one-engineering-task-timed-with-and-without-an-ai-assistant.html">One engineering task timed with and without an AI assistant</a></li>
+<li><a href="https://www.aceengineer.com/blog/3d-printed-bridge-design-and-testing.html">Structural review of three AI-designed 3D-printed bridges</a>: the models predicted 85, 150 and 300 lb; the bridges held 10, 57.5 and 10 lb <a href="#r24">[24]</a>.</li></ul></li>
+<li><b>As a team, together.</b> Keep each job in one place, so that a colleague can repeat the result.
+<ul><li><a href="https://www.aceengineer.com/blog/one-place-to-work.html">One place to work</a></li>
+<li><a href="https://www.aceengineer.com/blog/deckhand-studies-published-with-data-code-and-prompt.html">Each Deckhand study is now published with its data, code and prompt</a></li></ul></li>
+<li><b>Holistically.</b> Follow a project across its whole life, its owners and its failures.
+<ul><li><a href="https://www.aceengineer.com/blog/shenandoah-intrinsic-value-handover-value.html">Shenandoah: intrinsic value, handover value</a></li>
+<li><a href="https://www.aceengineer.com/blog/typhoon-tension-leg-platform-hurricane-rita.html">Typhoon: the tension leg platform lost in Hurricane Rita, and what changed after it</a></li></ul></li>
+<li><b>Where this is heading.</b> AI takes more of the first pass, and a named person still signs.
+<ul><li><a href="https://www.aceengineer.com/newsletter/issue-002-main-street/">Engineering evolution with AI</a></li></ul></li></ul></section>
+
+<section class="appendix" id="references"><h2>Appendix G. References</h2>
+<ol class="refs">
+<li id="r1">AceEngineer (2026). <a href="https://www.aceengineer.com/blog/tapered-cantilever-benchmark-manual-versus-ai-assisted-work.html">Tapered cantilever benchmark: manual versus AI-assisted work</a>.</li>
+<li id="r2">AceEngineer (2026). <a href="https://www.aceengineer.com/blog/one-engineering-task-timed-with-and-without-an-ai-assistant.html">One engineering task timed with and without an AI assistant</a>.</li>
+<li id="r3">AceEngineer (2026). <a href="https://www.aceengineer.com/blog/shenandoah-intrinsic-value-handover-value.html">Shenandoah: intrinsic value, handover value</a>. NPV valued at June 2008, before tax.</li>
+<li id="r4">AceEngineer (2026). <a href="https://www.aceengineer.com/blog/typhoon-tension-leg-platform-hurricane-rita.html">Typhoon: the tension leg platform lost in Hurricane Rita, and what changed after it</a>. NPV at 10 %, valued at March 1998, before tax.</li>
+<li id="r5">AceEngineer (2026). <a href="https://www.aceengineer.com/newsletter/issue-002-main-street/">Engineering evolution with AI</a>. Section 3 uses its account of the team's practice: AI assistants prepare runs and drafts, and the engineer sets the method, judges the results and signs. The test in Section 5 is FEABench, by Mudur and others (2025), <a href="https://arxiv.org/abs/2504.06260">arXiv 2504.06260</a>, first posted 8 April 2025, whose authors doubt even the one correct answer.</li>
+<li id="r6">worldenergydata (2026). <a href="https://github.com/vamseeachanta/worldenergydata/blob/30097c452ff913237a975688c89c132ddef68258/reports/cost/sanction_vs_outturn.csv">Sanction against final cost, with escalation trace</a>. The sanction estimate is carried to the final year with a 50:50 blend of two US producer price indexes; the escalation choice decides whether two of the four projects finished above or below their estimate.</li>
+<li id="r7">worldenergydata (2026). <a href="https://github.com/vamseeachanta/worldenergydata/blob/ee57b1eb1c4eed07198f63582e03d55f6ea44dde/examples/costing/cost_basis/out/project_register.csv">Project register</a>. Three of the 10 final figures are forecasts.</li>
+<li id="r8">digitalmodel (2026). <a href="https://github.com/vamseeachanta/digitalmodel/blob/2119fb4698dba95c5cfe58e2c2e53be784a13755/examples/report-evals/issue-002-cp-anode-editions/last-run-pinned.json">Rebuild record</a> of the <a href="https://www.aceengineer.com/newsletter/issue-002-energy-street/">published anode study</a>.</li>
+<li id="r9">Chen, M. and others (2021). <a href="https://arxiv.org/abs/2107.03374">Evaluating large language models trained on code</a>. arXiv 2107.03374, first posted 7 July 2021.</li>
+<li id="r10">Welsh, M. (2023). The End of Programming. Communications of the ACM, January 2023. Secondary citation: read as quoted by <a href="https://developers.slashdot.org/story/22/12/31/2229241/ai-powered-software-delivery-company-predicts-the-end-of-programming">Slashdot</a>, 31 December 2022.</li>
+<li id="r11">GitHub (2022). <a href="https://blog.github.com/news-insights/product-news/github-copilot-is-generally-available-to-all-developers/">GitHub Copilot is generally available to all developers</a>. 21 June 2022.</li>
+<li id="r12">Stack Overflow (2023). <a href="https://survey.stackoverflow.co/2023/">Developer Survey 2023</a>. Answered in May 2023.</li>
+<li id="r13">Anthropic (2025). <a href="https://www.anthropic.com/news/claude-4">Introducing Claude 4</a>. 22 May 2025. First version of the test: Jimenez, C. and others (2023), <a href="https://arxiv.org/abs/2310.06770">SWE-bench</a>, arXiv 2310.06770, first posted 10 October 2023.</li>
+<li id="r14">Google DeepMind (2025). <a href="https://deepmind.google/blog/gemini-achieves-gold-medal-level-at-the-international-collegiate-programming-contest-world-finals/">Gemini achieves gold-medal level at the International Collegiate Programming Contest World Finals</a>. 17 September 2025.</li>
+<li id="r15">METR (2025). <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">Measuring the impact of early-2025 AI on experienced open-source developer productivity</a>. 10 July 2025. <a href="https://metr.org/blog/2026-02-24-uplift-update/">Update</a>, 24 February 2026.</li>
+<li id="r16">Stack Overflow (2026). <a href="https://survey.stackoverflow.co/2026/ai">Developer Survey 2026, AI</a>, and <a href="https://stackoverflow.co/company/press/archive/stack-overflow-annual-developer-survey-ai-trust-conditional/">press release</a>, 6 October 2026.</li>
+<li id="r17">Hendrycks, D. and others (2021). <a href="https://arxiv.org/abs/2103.03874v1">Measuring mathematical problem solving with the MATH dataset</a>. arXiv 2103.03874, version 1, 5 March 2021.</li>
+<li id="r18">Winners of the Fields Medal (2026). <a href="https://mathandai.org/">A Severe Misalignment of AI in Mathematics</a>. 11 September 2026.</li>
+<li id="r19">Tao, T. (2023). <a href="https://unlocked.microsoft.com/ai-anthology/terence-tao/">Embracing change and resetting expectations</a>. Microsoft AI Anthology, 12 June 2023.</li>
+<li id="r20">Google DeepMind (2024). <a href="https://deepmind.google/blog/ai-solves-imo-problems-at-silver-medal-level/">AI achieves silver-medal standard solving International Mathematical Olympiad problems</a>. 25 July 2024.</li>
+<li id="r21">Google DeepMind (2025). <a href="https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/">Advanced version of Gemini with Deep Think officially achieves gold-medal standard at the International Mathematical Olympiad</a>. 21 July 2025.</li>
+<li id="r22">Abouzaid, M. and others (2026). <a href="https://arxiv.org/abs/2602.05192">First Proof</a>. arXiv 2602.05192, first posted 5 February 2026.</li>
+<li id="r23">First Proof (2026). <a href="https://1stproof.org/third-batch-press-release.html">Third batch results</a>. 14 October 2026.</li>
+<li id="r24">AceEngineer (2026). <a href="https://www.aceengineer.com/blog/3d-printed-bridge-design-and-testing.html">Structural review of three AI-designed 3D-printed bridges</a>. 7 December 2026, updated 9 December 2026.</li>
+</ol></section>
+</div>
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article></main>
+
+<script id="ix-v2">/* ix_toggle v2.2 js sha256 398f2e9c972cc46a */
+/* ix_toggle v2.2: legend toggles for r8 charts (svg.ix). Inline, no external script, no network.
+   The hint may sit below the figure as an HTML footnote. An element with class ix-hint inside the chart's own
+   <figure> (one r8 chart per figure) is used when the SVG holds no text.ix-hint; it is shown only once the chart is
+   armed (class ix-on).
+   (1) scripts off: the static SVG is a plain chart. The script adds role, tabindex, aria-pressed, the hit area and the
+       hint (svg.ix-live); without script no element claims to be a control.
+   (2) keyboard focus: a visible :focus-visible ring on the key's hit area; the native outline is removed only on
+       charts whose hit areas exist (svg.ix-hits).
+   (3) accessible name: data-name, then data-band, when it contains the visible label; otherwise the visible label.
+       aria-pressed carries the state.
+   (4) hit area: the key's content (not the generator's background rect, which is made inert) padded 4 units, at least
+       18 units tall where neighbours allow, split from each neighbour in the middle of the smaller overlap, never
+       negative. Charts without layout yet (closed disclosure, display none) compute it when they first have a size.
+   (5) decoration: axis lines and .ix-deco are aria-hidden; tick labels stay readable. aria-describedby keeps existing
+       ids and the chart's <desc> and adds the hint.
+   (6) keys: Enter and Space both toggle; Space never scrolls the page; the last shown key is locked (aria-disabled),
+       says so in its tooltip and in a polite live region.
+   (7) a "Show all" button after each chart, named after the chart, appears once any series is hidden.
+   Also: tick labels use the fewest decimals that represent the step (relative tolerance 1e-9, cap 10), trimmed per
+   label where the generator printed them trimmed, so a redraw reads like the static chart; stack totals
+   keep the decimals the generator printed; the axis geometry is read from the chart's own static axis; print shows
+   every series and restores after, once per print, touching only charts with a hidden series; a second copy of the
+   script does nothing.
+   Markup contract (unchanged from r8): g.lg[data-band] keys (optional data-name); g.sr[data-band] series; g.pn panels
+   with data-top, data-bottom, data-unit, data-fix, data-int, data-cap; stacks use rect.b[data-i][data-v] and
+   text.tot[data-i]; share charts use circle.d[data-v] and polyline.m[data-v]; an optional text.ix-hint. */
+(function () {
+  "use strict";
+  if (window.IxToggle && window.IxToggle.version) return;  /* loaded twice: the first copy owns the page */
+  var NS = "http://www.w3.org/2000/svg", MIN_HIT = 18, PAD = 4, LOCKED = "At least one series stays shown", uid = 0;
+
+  function nice(vmax, cap, integer) {  /* mirrors the generator's nice(); changes go to both */
+    if (!(vmax > 0)) return [1, 0.2];
+    var k = Math.floor(Math.log10(vmax)), cs = [1, 2, 2.5, 5];
+    for (var p = k - 1; p <= k + 1; p++) {
+      for (var i = 0; i < cs.length; i++) {
+        var step = cs[i] * Math.pow(10, p), m = Math.ceil(vmax / step - 1e-9);
+        if (m <= 5) {
+          var top = m * step;
+          if (cap && top > cap) top = cap;
+          if (integer && step < 1) return [Math.max(1, Math.ceil(vmax)), 1];
+          return [top, step];
+        }
+      }
+    }
+    return [vmax, vmax / 5];
+  }
+
+  function decimals(step) {  /* fewest decimals that represent the step exactly, relative tolerance */
+    var d = 0, s = step;
+    while (d < 10 && (Math.round(s) === 0 || Math.abs(s - Math.round(s)) > 1e-9 * Math.abs(s))) { d++; s = step * Math.pow(10, d); }
+    return d;
+  }
+
+  function fmtD(v, d) {
+    return v.toLocaleString("en-US", { minimumFractionDigits: Math.abs(v) < 1e-12 ? 0 : d, maximumFractionDigits: d });
+  }
+
+  function fmt(v, step) {
+    return fmtD(v, step ? decimals(step) : (Math.abs(v - Math.round(v)) < 1e-9 * Math.max(1, Math.abs(v)) ? 0 : 1));
+  }
+
+  function c2(v) {  /* two decimals, trailing zeros dropped, ties to even as in the Python generator */
+    var t = v * 1000, s;
+    if (Number.isInteger(t) && Math.abs(t) % 10 === 5) {
+      var h = Math.floor(t / 10);
+      if (h % 2 !== 0) h += 1;
+      s = (h / 100).toFixed(2);
+    } else {
+      s = v.toFixed(2);
+    }
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s === "-0" ? "0" : s;
+  }
+
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function arr(list) { return Array.prototype.slice.call(list); }
+  function visible(g) { return g.style.display !== "none"; }
+  function tag(e) { return e.tagName.toLowerCase(); }
+
+  function trimmed(ax, unit) {  /* the generator printed each tick with its own fewest decimals (5, 7.5), not uniform (5.0, 7.5) */
+    var ds = ax ? arr(ax.querySelectorAll("text")).map(function (t) { return t.textContent.replace(unit, "").trim(); })
+      .filter(function (s) { return s && +s.replace(/,/g, "") !== 0; })
+      .map(function (s) { var m = /\.(\d+)/.exec(s); return m ? m[1].length : 0; }) : [];
+    return ds.length > 1 && Math.min.apply(null, ds) !== Math.max.apply(null, ds);
+  }
+
+  function axisGeometry(pn) {  /* read once from the static axis the generator drew */
+    if (pn._geo) return pn._geo;
+    var ax = pn.querySelector("g.ax"), ln = ax && ax.querySelector("line"), tx = ax && ax.querySelector("text");
+    pn._geo = {
+      x0: ln ? +ln.getAttribute("x1") : 78, x1: ln ? +ln.getAttribute("x2") : 838,
+      tx: tx ? +tx.getAttribute("x") : 71, fs: tx ? (tx.getAttribute("font-size") || 11) : 11,
+      fill: tx && tx.getAttribute("fill"), family: tx && tx.getAttribute("font-family"), trim: trimmed(ax, pn.dataset.unit || ""),
+      stroke: ln ? (ln.getAttribute("stroke") || "#dddddd") : "#dddddd", sw: ln ? (ln.getAttribute("stroke-width") || 0.6) : 0.6
+    };
+    return pn._geo;
+  }
+
+  function drawAxis(pn, ymax, step) {
+    var ax = pn.querySelector("g.ax");
+    if (!ax) return;
+    var g = axisGeometry(pn), top = +pn.dataset.top, bottom = +pn.dataset.bottom, unit = pn.dataset.unit || "";
+    while (ax.firstChild) ax.removeChild(ax.firstChild);
+    for (var i = 0, t = 0; t <= ymax * (1 + 1e-9); i++, t = i * step) {
+      var y = bottom - (bottom - top) * t / ymax, ta = { x: g.tx, y: c2(y + 3.5), "font-size": g.fs, "text-anchor": "end" };
+      if (g.fill) ta.fill = g.fill;
+      if (g.family) ta["font-family"] = g.family;
+      ax.appendChild(el("line", { x1: g.x0, y1: c2(y), x2: g.x1, y2: c2(y), stroke: g.stroke, "stroke-width": g.sw, "aria-hidden": "true" }));
+      var lab = g.trim ? t.toLocaleString("en-US", { maximumFractionDigits: decimals(step) }) : fmt(t, step);
+      ax.appendChild(el("text", ta, lab + unit));
+    }
+  }
+
+  function updateStack(pn) {
+    var groups = arr(pn.querySelectorAll("g.sr")).filter(visible), sums = {}, peak = 0;
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("rect.b"), function (r) { sums[r.dataset.i] = (sums[r.dataset.i] || 0) + (+r.dataset.v); });
+    });
+    for (var i in sums) peak = Math.max(peak, sums[i]);
+    var ax = nice(peak, null, pn.dataset.int === "1"), ymax = ax[0], top = +pn.dataset.top, bottom = +pn.dataset.bottom;
+    var yOf = function (v) { return bottom - (bottom - top) * v / ymax; };
+    drawAxis(pn, ymax, ax[1]);
+    var acc = {};
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("rect.b"), function (r) {
+        var a = acc[r.dataset.i] || 0, v = +r.dataset.v;
+        r.setAttribute("y", c2(yOf(a + v)));
+        r.setAttribute("height", c2(yOf(a) - yOf(a + v)));
+        acc[r.dataset.i] = a + v;
+      });
+    });
+    each(pn.querySelectorAll("text.tot"), function (t) {
+      var s = acc[t.dataset.i] || 0;
+      if (t._d === undefined) {  /* the decimals the generator printed for this total */
+        var m = /\.(\d+)/.exec(t.textContent);
+        t._d = t.textContent.trim() ? (m ? m[1].length : 0) : null;
+      }
+      t.textContent = t._d === null ? fmt(s, ax[1]) : fmtD(s, t._d);
+      t.setAttribute("y", c2(yOf(s) - 4));
+      t.style.display = s > 0 ? "" : "none";
+    });
+  }
+
+  function updateShare(pn) {
+    var groups = arr(pn.querySelectorAll("g.sr")).filter(visible), peak = 0;
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("circle.d"), function (c) { peak = Math.max(peak, +c.dataset.v); });
+      each(g.querySelectorAll("polyline.m"), function (p) { p.dataset.v.split(" ").forEach(function (v) { peak = Math.max(peak, +v); }); });
+    });
+    var ax = nice(peak, +pn.dataset.cap || null), ymax = ax[0], top = +pn.dataset.top, bottom = +pn.dataset.bottom;
+    var yOf = function (v) { return bottom - (bottom - top) * v / ymax; };
+    drawAxis(pn, ymax, ax[1]);
+    each(pn.querySelectorAll("g.sr"), function (g) {
+      each(g.querySelectorAll("circle.d"), function (c) { c.setAttribute("cy", c2(yOf(+c.dataset.v))); });
+      each(g.querySelectorAll("polyline.m"), function (p) {
+        var vs = p.dataset.v.split(" "), xs = p.getAttribute("points").split(" ").map(function (q) { return q.split(",")[0]; });
+        p.setAttribute("points", xs.map(function (x, i) { return x + "," + c2(yOf(+vs[i])); }).join(" "));
+      });
+    });
+  }
+
+  function redraw(svg) {
+    var kind = svg.dataset.kind;
+    each(svg.querySelectorAll("g.pn"), function (pn) {
+      if (pn.dataset.fix === "1") return;
+      if (kind === "stack") updateStack(pn); else if (kind === "share") updateShare(pn);
+    });
+  }
+
+  function keys(svg) { return arr(svg.querySelectorAll("g.lg")); }
+  function isOn(lg) { return lg.getAttribute("aria-pressed") === "true"; }
+
+  function say(svg, text) {  /* polite live region */
+    if (svg._status) svg._status.textContent = text;
+  }
+
+  function paint(svg) {  /* key look, last-key lock and the reset button follow the state */
+    var ks = keys(svg), on = ks.filter(isOn);
+    ks.forEach(function (lg) {
+      var shown = isOn(lg), locked = shown && on.length === 1;
+      lg.style.opacity = shown ? "" : "0.35";
+      var label = lg.querySelector("text:not(.ix-hint)");
+      if (label) label.setAttribute("text-decoration", shown ? "none" : "line-through");
+      if (locked) lg.setAttribute("aria-disabled", "true"); else lg.removeAttribute("aria-disabled");
+      var tip = lg.querySelector("title.ix-tip");
+      if (tip) tip.textContent = locked ? LOCKED : "Select to hide or show " + lg.getAttribute("aria-label");
+    });
+    if (svg._reset) svg._reset.hidden = on.length === ks.length;
+  }
+
+  function set(svg, lg, on) {
+    lg.setAttribute("aria-pressed", on ? "true" : "false");
+    each(svg.querySelectorAll("g.sr"), function (g) { if (g.dataset.band === lg.dataset.band) g.style.display = on ? "" : "none"; });
+  }
+
+  function toggle(svg, lg) {
+    var on = !isOn(lg);
+    if (!on && keys(svg).filter(isOn).length <= 1) { say(svg, LOCKED); return; }  /* the last shown series stays */
+    set(svg, lg, on);
+    redraw(svg);
+    paint(svg);
+    say(svg, "");
+  }
+
+  function showAll(svg) {
+    if (keys(svg).every(isOn)) return;
+    keys(svg).forEach(function (lg) { set(svg, lg, true); });
+    redraw(svg);
+    paint(svg);
+  }
+
+  function boxIn(m, b) {  /* the axis-aligned box of b after the affine map m (any sign of scale) */
+    var xs = [m.a * b.x + m.c * b.y + m.e, m.a * (b.x + b.width) + m.c * (b.y + b.height) + m.e];
+    var ys = [m.b * b.x + m.d * b.y + m.f, m.b * (b.x + b.width) + m.d * (b.y + b.height) + m.f];
+    return { x: Math.min(xs[0], xs[1]), y: Math.min(ys[0], ys[1]), width: Math.abs(xs[1] - xs[0]), height: Math.abs(ys[1] - ys[0]) };
+  }
+
+  function split(orig) {  /* pure: trims padded boxes {x,y,w,h} so that no two overlap; boundaries from the originals */
+    var out = orig.map(function (b) { return { x: b.x, y: b.y, w: b.w, h: b.h }; });
+    orig.forEach(function (o, i) {
+      orig.forEach(function (b, j) {
+        if (i === j) return;
+        var ox = Math.min(o.x + o.w, b.x + b.w) - Math.max(o.x, b.x), oy = Math.min(o.y + o.h, b.y + b.h) - Math.max(o.y, b.y);
+        if (ox <= 0 || oy <= 0) return;
+        var a = out[i], end, oc, bc;
+        if (ox <= oy) {  /* side by side: split in the middle of the horizontal overlap; which side by centre, ties by key order */
+          var mx = Math.max(o.x, b.x) + ox / 2;
+          oc = o.x + o.w / 2; bc = b.x + b.w / 2;
+          if (oc < bc || (oc === bc && i < j)) a.w = Math.min(a.x + a.w, mx) - a.x;
+          else { end = a.x + a.w; a.x = Math.max(a.x, mx); a.w = end - a.x; }
+        } else {  /* stacked: split in the middle of the vertical overlap */
+          var my = Math.max(o.y, b.y) + oy / 2;
+          oc = o.y + o.h / 2; bc = b.y + b.h / 2;
+          if (oc < bc || (oc === bc && i < j)) a.h = Math.min(a.y + a.h, my) - a.y;
+          else { end = a.y + a.h; a.y = Math.max(a.y, my); a.h = end - a.y; }
+        }
+      });
+    });
+    out.forEach(function (a) { a.w = Math.max(0, a.w); a.h = Math.max(0, a.h); });
+    return out;
+  }
+
+  function parts(lg) {
+    return arr(lg.children).filter(function (c) { var n = tag(c); return n !== "title" && n !== "desc" && !c.classList.contains("ix-hit2"); });
+  }
+
+  function hitAreas(svg) {  /* true once every key has its hit area */
+    if (svg.classList.contains("ix-hits")) return true;
+    try {
+      var rootM = svg.getScreenCTM();
+      if (!rootM) return false;
+      var inv = rootM.inverse(), ks = keys(svg), plan = [];
+      var toRoot = function (e) { return boxIn(inv.multiply(e.getScreenCTM()), e.getBBox()); };
+      for (var i = 0; i < ks.length; i++) {
+        var lg = ks[i], ps = parts(lg), bg = null, boxes = ps.map(toRoot);
+        if (ps.length > 1 && tag(ps[0]) === "rect") {  /* the generator's background: its box holds every other part */
+          var f = boxes[0];
+          if (boxes.slice(1).every(function (b) { return b.x >= f.x - 0.5 && b.y >= f.y - 0.5 && b.x + b.width <= f.x + f.width + 0.5 && b.y + b.height <= f.y + f.height + 0.5; })) {
+            bg = ps[0]; boxes = boxes.slice(1);
+          }
+        }
+        boxes = boxes.filter(function (b) { return b.width > 0 || b.height > 0; });
+        if (!boxes.length) return false;  /* no layout yet */
+        var x0 = Math.min.apply(null, boxes.map(function (b) { return b.x; })), y0 = Math.min.apply(null, boxes.map(function (b) { return b.y; }));
+        var x1 = Math.max.apply(null, boxes.map(function (b) { return b.x + b.width; })), y1 = Math.max.apply(null, boxes.map(function (b) { return b.y + b.height; }));
+        var h = Math.max(MIN_HIT, y1 - y0 + 2 * PAD), cy = (y0 + y1) / 2;
+        plan.push({ lg: lg, bg: bg, box: { x: x0 - PAD, w: x1 - x0 + 2 * PAD, y: cy - h / 2, h: h }, back: inv.multiply(lg.getScreenCTM()).inverse() });
+      }
+      var cut = split(plan.map(function (p) { return p.box; }));
+      plan.forEach(function (p, i) {
+        var b = boxIn(p.back, { x: cut[i].x, y: cut[i].y, width: cut[i].w, height: cut[i].h });
+        var r = el("rect", { "class": "ix-hit2", x: c2(b.x), y: c2(b.y), width: c2(b.width), height: c2(b.height), rx: 3 });
+        if (p.bg) { p.bg.classList.add("ix-bg"); p.lg.insertBefore(r, p.bg.nextSibling); }
+        else { var first = parts(p.lg)[0]; p.lg.insertBefore(r, first || null); }
+      });
+      svg.classList.add("ix-hits");
+      return true;
+    } catch (err) {  /* e.g. getBBox on an element without layout in some browsers: try again when it has a size */
+      return false;
+    }
+  }
+
+  function whenSized(svg) {  /* hit areas need layout: now, or when the chart first gets a size, whatever hid it */
+    if (svg.getClientRects().length && hitAreas(svg)) return;
+    var ro = null, retry = function () {
+      if (!svg.getClientRects().length || !hitAreas(svg)) return;
+      if (ro) ro.disconnect();
+      document.removeEventListener("toggle", retry, true);
+      svg.removeEventListener("focusin", retry);
+      svg.removeEventListener("pointerover", retry);
+    };
+    /* ResizeObserver covers any container in a rendering browser; a disclosure opening (any depth) and the reader's
+       first focus or pointer on the chart are frame-independent retries, so a key never takes focus without its ring. */
+    if (window.ResizeObserver) { ro = new ResizeObserver(retry); ro.observe(svg); }
+    document.addEventListener("toggle", retry, true);
+    svg.addEventListener("focusin", retry);
+    svg.addEventListener("pointerover", retry);
+  }
+
+  function arm(svg) {
+    if (svg.classList.contains("ix-live")) return;
+    each(svg.querySelectorAll("g.ax line"), function (ln) { ln.setAttribute("aria-hidden", "true"); });
+    each(svg.querySelectorAll(".ix-deco"), function (d) { d.setAttribute("aria-hidden", "true"); });
+    var hint = svg.querySelector("text.ix-hint"), fig = svg.closest("figure");
+    if (!hint && fig && fig.querySelectorAll("svg.ix").length === 1) hint = fig.querySelector(".ix-hint");
+    if (hint) {
+      if (!hint.id) hint.id = "ixh-" + (++uid);
+      if (!(hint instanceof SVGElement)) hint.classList.add("ix-on");
+      var ids = (svg.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+      arr(svg.children).filter(function (c) { return tag(c) === "desc"; }).forEach(function (d) {
+        if (!d.id) d.id = "ixd-" + (++uid);
+        ids.push(d.id);
+      });
+      ids.push(hint.id);
+      svg.setAttribute("aria-describedby", ids.filter(function (v, i) { return ids.indexOf(v) === i; }).join(" "));
+    }
+    keys(svg).forEach(function (lg) {
+      var label = lg.querySelector("text:not(.ix-hint)"), vis = label ? label.textContent.trim() : "", name = vis || lg.dataset.band || "";
+      [lg.dataset.name, lg.dataset.band].some(function (c) {
+        if (c && vis && c.toLowerCase().indexOf(vis.toLowerCase()) >= 0) { name = c; return true; }
+        return false;
+      });
+      lg.setAttribute("role", "button");
+      lg.setAttribute("tabindex", "0");
+      lg.setAttribute("aria-pressed", "true");
+      lg.setAttribute("aria-label", name);
+      arr(lg.children).filter(function (c) { return tag(c) === "title"; }).forEach(function (t) { lg.removeChild(t); });
+      lg.insertBefore(el("title", { "class": "ix-tip" }), lg.firstChild);
+      lg.addEventListener("click", function () { toggle(svg, lg); });
+      lg.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); toggle(svg, lg); }
+      });
+    });
+    var title = arr(svg.children).filter(function (c) { return tag(c) === "title"; })[0], tt = title ? title.textContent.trim() : "";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ix-reset";
+    btn.textContent = "Show all";
+    btn.setAttribute("aria-label", tt ? "Show all, " + tt : "Show all");
+    btn.hidden = true;
+    btn.addEventListener("click", function () { showAll(svg); say(svg, ""); var k = keys(svg)[0]; if (k) k.focus(); });
+    var status = document.createElement("span");
+    status.className = "ix-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    svg.parentNode.insertBefore(btn, svg.nextSibling);
+    svg.parentNode.insertBefore(status, btn.nextSibling);
+    svg._reset = btn;
+    svg._status = status;
+    svg.classList.add("ix-live");
+    paint(svg);
+    whenSized(svg);
+  }
+
+  var saved = null;
+  window.addEventListener("beforeprint", function () {
+    if (saved) return;  /* a second beforeprint before afterprint keeps the first saved view */
+    saved = [];
+    each(document.querySelectorAll("svg.ix-live"), function (svg) {
+      var st = keys(svg).map(isOn);
+      if (st.every(Boolean)) return;
+      saved.push([svg, st]);
+      showAll(svg);
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    (saved || []).forEach(function (s) {
+      keys(s[0]).forEach(function (lg, i) { set(s[0], lg, s[1][i]); });
+      redraw(s[0]);
+      paint(s[0]);
+    });
+    saved = null;
+  });
+
+  window.IxToggle = { version: "2.2", fmt: fmt, nice: nice, decimals: decimals, _split: split };
+  each(document.querySelectorAll("svg.ix"), arm);
+})();
+</script>
+<script>/* road map: days since the last update, never hours */
+(function(){document.querySelectorAll("[data-updated]").forEach(function(s){
+var n=Math.floor((Date.now()-Date.parse(s.getAttribute("data-updated")+"T00:00:00Z"))/864e5);
+if(n>=0)s.textContent=n===0?"updated today":n===1?"updated 1 day ago":"updated "+n+" days ago";});})();</script>
+<script>/* Figure 4: one hover and focus box for the milestones; without script the native title stays */
+(function(){var f=document.getElementById("fig4");if(!f)return;var b=document.createElement("div");b.className="ms-tip";b.hidden=true;b.setAttribute("aria-hidden","true");
+["b","span","i"].forEach(function(n){b.appendChild(document.createElement(n));});f.appendChild(b);
+function hide(){b.hidden=true;}
+function show(a){b.children[0].textContent=a.dataset.k;b.children[1].textContent=a.dataset.s;b.children[2].textContent="Source: "+a.dataset.src;b.hidden=false;
+var r=a.getBoundingClientRect(),p=f.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight,
+x=Math.max(6,Math.min(r.left-p.left,p.width-w-6)),y=r.bottom-p.top+4;
+if(r.bottom+h+8>innerHeight&&r.top-h-8>0)y=r.top-p.top-h-4;b.style.left=x+"px";b.style.top=y+"px";}
+f.querySelectorAll("a.ms").forEach(function(a){var t=a.querySelector("title");if(t)t.remove();
+a.addEventListener("mouseenter",function(){show(a);});a.addEventListener("mouseleave",hide);
+a.addEventListener("focus",function(){show(a);});a.addEventListener("blur",hide);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")hide();});
+f.querySelector(".plot-scroll").addEventListener("scroll",hide);})();</script>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

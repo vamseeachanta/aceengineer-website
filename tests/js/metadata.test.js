@@ -404,7 +404,8 @@ test('source metadata meets the required coverage floors', () => {
   // plus the jack-up failure analysis road map article (Jack-up series Part 2).
   // plus the Mars tension leg platform in Hurricane Katrina article (Megaprojects Part 3).
   // plus the tank sloshing CFD verification training exercise article (Working with AI models).
-  expect(sources).toHaveLength(172);
+  // plus the building confidence in engineering work with AI article (How engineering work changes over the decades Part 2).
+  expect(sources).toHaveLength(173);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],
     ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],

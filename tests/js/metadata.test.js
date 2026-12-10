@@ -395,7 +395,8 @@ test('source metadata meets the required coverage floors', () => {
   // plus the One place to work re-release article.
   // plus the Gulf of America well interventions article.
   // plus the S-N curves and girth-weld fatigue article (fitness-for-service Part 4).
-  expect(sources).toHaveLength(163);
+  // plus the mudmat installation weather windows article (offshore installation optimization Part 1).
+  expect(sources).toHaveLength(164);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],
     ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],

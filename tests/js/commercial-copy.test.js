@@ -73,6 +73,10 @@ const ECONOMICS = {
     '$100,800/year',   // the yearly cost of manual data collection in the worked example
     'FTE @ $120k',     // the analyst salary assumed in that example
   ],
+  'blog/mudmat-installation-weather-windows.html': [
+    'moving a fixed-price bid from the mean',   // the contractor's weather allowance in the worked vessel bid
+    'Allowance for a fixed-price bid.',         // the same allowance, worked in Appendix F
+  ],
 };
 
 function jsonStrings(value, out = []) {

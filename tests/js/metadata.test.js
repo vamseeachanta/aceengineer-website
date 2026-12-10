@@ -404,7 +404,8 @@ test('source metadata meets the required coverage floors', () => {
   // plus the jack-up failure analysis road map article (Jack-up series Part 2).
   // plus the Mars tension leg platform in Hurricane Katrina article (Megaprojects Part 3).
   // plus the tank sloshing CFD verification training exercise article (Working with AI models).
-  expect(sources).toHaveLength(172);
+  // plus the Gulf of America well completions public data article (Life of a Gulf of America well, Part 3).
+  expect(sources).toHaveLength(173);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],
     ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],

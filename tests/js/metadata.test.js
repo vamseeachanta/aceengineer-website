@@ -396,7 +396,12 @@ test('source metadata meets the required coverage floors', () => {
   // plus the Gulf of America well interventions article.
   // plus the S-N curves and girth-weld fatigue article (fitness-for-service Part 4).
   // plus the mudmat installation weather windows article (offshore installation optimization Part 1).
-  expect(sources).toHaveLength(164);
+  // plus the beam pumping unit gearbox torque and counterbalance article (rod pump Part 3).
+  // plus the rule-based P&ID checks with planted errors article (P&IDs and AI Part 2).
+  // plus the API 6A flanges under pressure, tension and bending article (fasteners and flanged joints Part 1).
+  // plus the Macondo engineering analysis road map article (Macondo Part 1).
+  // plus the Macondo drill pipe buckling article (Macondo Part 2).
+  expect(sources).toHaveLength(169);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],
     ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],

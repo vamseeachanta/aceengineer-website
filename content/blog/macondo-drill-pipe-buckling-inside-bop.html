@@ -1,0 +1,1111 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Macondo part 2: the published effective compression and critical load of the drill pipe in the blowout preventer, rebuilt from the published inputs, and what the result depends on.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Macondo Drill Pipe Buckling Inside the Blowout Preventer">
+    <meta property="og:description" content="Macondo part 2: the published effective compression and critical load of the drill pipe in the blowout preventer, rebuilt from the published inputs, and what the result depends on.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/macondo-drill-pipe-buckling-inside-bop.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Macondo Drill Pipe Buckling Inside the Blowout Preventer">
+    <meta name="twitter:description" content="Macondo part 2: the published effective compression and critical load of the drill pipe in the blowout preventer, rebuilt from the published inputs, and what the result depends on.">
+
+    <title>Macondo Drill Pipe Buckling Inside the Blowout Preventer | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/macondo-drill-pipe-buckling-inside-bop.html#article",
+    "headline": "Macondo Drill Pipe Buckling Inside the Blowout Preventer",
+    "description": "Macondo part 2: the published effective compression and critical load of the drill pipe in the blowout preventer, rebuilt from the published inputs, and what the result depends on.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-09",
+    "dateModified": "2026-12-09",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/macondo-drill-pipe-buckling-inside-bop.html",
+    "articleSection": "Energy Street · Learning from failures and incidents",
+    "wordCount": "9171"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Macondo Drill Pipe Buckling Inside the Blowout Preventer",
+            "item": "https://www.aceengineer.com/blog/macondo-drill-pipe-buckling-inside-bop.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-macondo-pipe-buckling-reset">#ae-macondo-pipe-buckling :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-macondo-pipe-buckling {
+  color-scheme: light;
+  --bg: #fcfcfb;
+  --panel: #f3f2ef;
+  --ink: #0b0b0b;
+  --ink2: #52514e;
+  --muted: #8a8984;
+  --rule: #dcdad5;
+  --head: #0b3d5c;
+  --accent: #0e7e88;
+  --now: #0d7680;
+  --now-bg: #e9f5f6;
+}
+@media (prefers-color-scheme: dark) {
+  #ae-macondo-pipe-buckling:not([data-theme="light"]) {
+    color-scheme: dark;
+  --bg: #1a1a19;
+  --panel: #242422;
+  --ink: #f0efec;
+  --ink2: #c3c2b7;
+  --muted: #8f8e88;
+  --rule: #3a3936;
+  --head: #9db2c0;
+  --accent: #3fc4b8;
+  --now: #0d7680;
+  --now-bg: #10324a;
+  }
+}
+#ae-macondo-pipe-buckling[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1a1a19;
+  --panel: #242422;
+  --ink: #f0efec;
+  --ink2: #c3c2b7;
+  --muted: #8f8e88;
+  --rule: #3a3936;
+  --head: #9db2c0;
+  --accent: #3fc4b8;
+  --now: #0d7680;
+  --now-bg: #10324a;
+}
+#ae-macondo-pipe-buckling *,#ae-macondo-pipe-buckling *::before,#ae-macondo-pipe-buckling *::after { box-sizing: border-box; }
+#ae-macondo-pipe-buckling { -webkit-text-size-adjust: 100%; }
+#ae-macondo-pipe-buckling {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.6 Georgia, "Times New Roman", serif;
+}
+#ae-macondo-pipe-buckling main.art { max-width: 920px; margin: 0 auto; padding: 32px 16px 64px; }
+#ae-macondo-pipe-buckling h1,#ae-macondo-pipe-buckling h2,#ae-macondo-pipe-buckling h3,#ae-macondo-pipe-buckling .label,#ae-macondo-pipe-buckling .revlink,#ae-macondo-pipe-buckling .exec-k,#ae-macondo-pipe-buckling .tagline,#ae-macondo-pipe-buckling .masthead,#ae-macondo-pipe-buckling figcaption,#ae-macondo-pipe-buckling .notes,#ae-macondo-pipe-buckling table,#ae-macondo-pipe-buckling .eq,#ae-macondo-pipe-buckling nav.srm,#ae-macondo-pipe-buckling .rm,#ae-macondo-pipe-buckling .follow {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+#ae-macondo-pipe-buckling h1 { font-size: 30.4px; line-height: 1.25; margin: 0 0 12px; }
+#ae-macondo-pipe-buckling h2 { font-size: 21.6px; margin: 40px 0 8px; padding-top: 12px; border-top: 1px solid var(--rule); }
+#ae-macondo-pipe-buckling h3 { font-size: 17.28px; margin: 26px 0 6px; }
+#ae-macondo-pipe-buckling p,#ae-macondo-pipe-buckling li { max-width: 72ch; }
+#ae-macondo-pipe-buckling ul ul { margin: .2em 0 .3em; padding-left: 1.2em; }
+#ae-macondo-pipe-buckling a { color: #1d5fa8; }
+#ae-macondo-pipe-buckling p a,#ae-macondo-pipe-buckling li a,#ae-macondo-pipe-buckling td a { overflow-wrap: anywhere; }
+#ae-macondo-pipe-buckling code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; overflow-wrap: anywhere; }
+#ae-macondo-pipe-buckling .label { font-size: 13.12px; letter-spacing: .055em; text-transform: uppercase; color: var(--ink2); margin: 0 0 6px; }
+#ae-macondo-pipe-buckling .revlink { font-size: 14.4px; color: var(--ink2); margin: 0 0 18px; }
+#ae-macondo-pipe-buckling .exec-k { margin: 1em 0 .25em; }
+#ae-macondo-pipe-buckling .facts { background: var(--panel); border-radius: 8px; padding: 14px 18px 14px 34px; margin: 0 0 18px; }
+#ae-macondo-pipe-buckling .facts li { margin: 4px 0; }
+#ae-macondo-pipe-buckling .tagline { text-align: center; font-weight: 600; color: var(--ink2); margin: 4px 0 6px; }
+#ae-macondo-pipe-buckling .masthead { text-align: center; color: var(--ink2); font-size: 14.72px; margin: 0 0 18px; }
+#ae-macondo-pipe-buckling .eq { text-align: center; font-size: 17px; margin: .6em 0; }
+#ae-macondo-pipe-buckling figure { margin: 14px 0 22px; }
+#ae-macondo-pipe-buckling figcaption { margin: .45em 0 .16em; font-size: 15.2px; line-height: 1.3; text-align: center; color: var(--ink); }
+#ae-macondo-pipe-buckling .notes { font-size: 13.6px; line-height: 1.45; color: var(--ink2); padding-left: 1.4em; margin: .3em 0 .5em; }
+#ae-macondo-pipe-buckling .notes li { margin: .15em 0; max-width: none; }
+#ae-macondo-pipe-buckling .hint { text-align: center; margin: .2em 0 0; padding: 0; }
+#ae-macondo-pipe-buckling .tablewrap { overflow-x: auto; margin: 8px 0 4px; }
+#ae-macondo-pipe-buckling table.data { border-collapse: collapse; width: 100%; font-size: 14.4px; }
+#ae-macondo-pipe-buckling table.data th,#ae-macondo-pipe-buckling table.data td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+#ae-macondo-pipe-buckling table.data td { text-align: right; font-variant-numeric: tabular-nums; }
+#ae-macondo-pipe-buckling table.data.basis td,#ae-macondo-pipe-buckling table.data.acr td { text-align: left; }
+#ae-macondo-pipe-buckling table.data thead th { font-weight: 600; color: var(--ink2); }
+#ae-macondo-pipe-buckling table.data tbody th { font-weight: 600; }
+#ae-macondo-pipe-buckling table.data caption { caption-side: bottom; padding-top: .3em; font-weight: 700; font-size: 14.4px; line-height: 1.35; text-align: center; }
+#ae-macondo-pipe-buckling table.basis th[scope="row"] { min-width: 7.5em; }
+#ae-macondo-pipe-buckling table.terms th[scope="row"] { white-space: nowrap; }
+#ae-macondo-pipe-buckling table.terms tr.grp th { background: var(--panel); color: var(--ink); }
+@media (max-width: 640px) {
+  #ae-macondo-pipe-buckling table.basis { min-width: 30rem; }
+  #ae-macondo-pipe-buckling table.terms th[scope="row"] { white-space: normal; }
+}
+#ae-macondo-pipe-buckling .cw { position: relative; margin: 0 auto; }
+#ae-macondo-pipe-buckling .cw svg { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+#ae-macondo-pipe-buckling .mcf .cw { max-width: 680px; }
+#ae-macondo-pipe-buckling .mc2-pair .mcf .cw { max-width: none; }
+#ae-macondo-pipe-buckling .mc2-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; margin: 1rem 0; }
+#ae-macondo-pipe-buckling .mc2-pair > figure { margin: 0; }
+@media (min-width: 1060px) {
+  #ae-macondo-pipe-buckling .mc2-pair { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); width: min(1180px, calc(100vw - 48px)); position: relative; left: 50%; transform: translateX(-50%); }
+}
+#ae-macondo-pipe-buckling .mc2-schem svg.schem { max-width: none; width: 100%; height: auto; }
+#ae-macondo-pipe-buckling .mc2-flow { margin: .4em auto 1em; max-width: 680px; }
+#ae-macondo-pipe-buckling .mc2-flow svg { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+#ae-macondo-pipe-buckling nav.srm { border: 1px solid var(--rule); border-radius: 6px; padding: .5em .7em; margin: .5em 0 .9em; background: var(--panel); font-size: 13px; line-height: 1.35; }
+#ae-macondo-pipe-buckling .srm-h { margin: 0 0 .4em; color: var(--ink2); font-size: 12px; max-width: none; }
+#ae-macondo-pipe-buckling .srm ol.srm-l { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+#ae-macondo-pipe-buckling .srm li.srm-i { flex: 1 1 8.5em; margin: 0; padding: .3em .45em; border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); display: flex; flex-direction: column; gap: 1px; max-width: none; }
+#ae-macondo-pipe-buckling .srm li.srm-now { border: 2px solid var(--accent); background: var(--now-bg); }
+#ae-macondo-pipe-buckling .srm-n { font-weight: 700; }
+#ae-macondo-pipe-buckling .srm-this { color: var(--accent); font-weight: 600; }
+#ae-macondo-pipe-buckling .srm-plan .srm-t { color: var(--ink2); }
+#ae-macondo-pipe-buckling .srm-u { display: inline-flex; align-items: center; gap: 4px; color: var(--ink2); font-size: 11.5px; }
+#ae-macondo-pipe-buckling .srm-u svg { width: 12px; height: 12px; flex: none; color: var(--accent); }
+#ae-macondo-pipe-buckling .srm-p { font-style: italic; }
+#ae-macondo-pipe-buckling .srm-f { margin: .4em 0 0; font-size: 12px; }
+#ae-macondo-pipe-buckling .refs ol { margin-top: .2rem; }
+#ae-macondo-pipe-buckling .refs li { margin: 4px 0; }
+#ae-macondo-pipe-buckling .appx ul { margin: .4rem 0; }
+#ae-macondo-pipe-buckling .rm { margin: 0 0 20px; }
+#ae-macondo-pipe-buckling .rm-cat { margin: 0 0 .4em; font-size: .92em; max-width: none; }
+#ae-macondo-pipe-buckling .rm ol.rm-row { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; grid-template-columns: 1fr; }
+#ae-macondo-pipe-buckling .rm-c { margin: 0; max-width: none; border: 1px solid var(--rule); background: var(--bg); padding: 8px 10px; }
+#ae-macondo-pipe-buckling .rm-h { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+#ae-macondo-pipe-buckling .rm .ic { display: block; width: 44px; height: 44px; flex: none; }
+#ae-macondo-pipe-buckling .rm .ic-ring { fill: var(--bg); stroke: var(--head); stroke-width: 2.5; }
+#ae-macondo-pipe-buckling .rm .ic-g { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#ae-macondo-pipe-buckling .rm .ic-g .ic-fill { fill: var(--now); stroke: none; }
+#ae-macondo-pipe-buckling .rm-k { font-weight: 700; color: var(--accent); margin: 0; font-size: .95em; text-transform: uppercase; letter-spacing: .05em; max-width: none; }
+#ae-macondo-pipe-buckling .rm-c ul { margin: .2em 0 0; padding-left: 1.1em; }
+#ae-macondo-pipe-buckling .rm-c li { margin: .2em 0; font-size: .9em; line-height: 1.4; max-width: none; }
+#ae-macondo-pipe-buckling .rm-done { background: var(--panel); }
+#ae-macondo-pipe-buckling .rm-now { background: var(--now); border-color: var(--now); color: #fff; }
+#ae-macondo-pipe-buckling .rm-now .rm-k { color: #fff; }
+#ae-macondo-pipe-buckling .rm-now .ic-ring { fill: #fff; stroke: #2bb2a6; stroke-width: 3.5; }
+#ae-macondo-pipe-buckling .rm-now li { font-size: .98em; }
+#ae-macondo-pipe-buckling .rm-now a { color: #fff; }
+#ae-macondo-pipe-buckling .rm-next { border-style: dashed; border-color: var(--head); }
+#ae-macondo-pipe-buckling .follow { margin-top: 28px; }
+@media print {
+  #ae-macondo-pipe-buckling { background: #fff; }
+  #ae-macondo-pipe-buckling main.art { max-width: none; padding: 0 8mm; }
+  #ae-macondo-pipe-buckling h2,#ae-macondo-pipe-buckling h3 { break-after: avoid; }
+  #ae-macondo-pipe-buckling figure,#ae-macondo-pipe-buckling .tablewrap,#ae-macondo-pipe-buckling .rm { break-inside: avoid; }
+  #ae-macondo-pipe-buckling .mc2-pair { width: auto; left: auto; transform: none; }
+  #ae-macondo-pipe-buckling .hint { display: none !important; }
+}
+</style>
+<style id="ix-v2-css">/* ix_toggle v2.2 css sha256 174400c682c6ec0c */
+/* ix_toggle v2.2 styles. Keys look and act like controls only once the script has armed the chart (svg.ix-live). */
+#ae-macondo-pipe-buckling svg.ix .ix-hint{ display: none; }
+#ae-macondo-pipe-buckling svg.ix.ix-live .ix-hint{ display: inline; }
+#ae-macondo-pipe-buckling .ix-hint:not(svg *):not(.ix-on){ display: none; }  /* an HTML footnote hint shows only once its chart is armed */
+#ae-macondo-pipe-buckling svg.ix:not(.ix-live) .lg{ cursor: auto; }
+#ae-macondo-pipe-buckling svg.ix.ix-live .lg{ cursor: pointer; }
+#ae-macondo-pipe-buckling svg.ix.ix-live .lg[aria-disabled="true"]{ cursor: not-allowed; }
+#ae-macondo-pipe-buckling svg.ix .lg .ix-bg{ pointer-events: none; }
+#ae-macondo-pipe-buckling svg.ix .ix-hit2{ fill: #ffffff; fill-opacity: 0; stroke: #9aa9b4; stroke-opacity: 0.55; stroke-width: 0.8; }
+#ae-macondo-pipe-buckling svg.ix.ix-live .lg:not([aria-disabled="true"]):hover .ix-hit2{ fill: #eef3f6; fill-opacity: 1; stroke-opacity: 1; }
+#ae-macondo-pipe-buckling svg.ix.ix-hits .lg:focus{ outline: none; }
+#ae-macondo-pipe-buckling svg.ix .lg:focus-visible .ix-hit2{ stroke: #0d7680; stroke-opacity: 1; stroke-width: 2; }
+#ae-macondo-pipe-buckling .ix-reset{ display: block; margin: 6px auto 0; padding: 3px 12px; font-family: inherit; font-size: .85em; font-weight: 600;
+  line-height: 1.4; color: #0b3d5c;
+  background: #ffffff; border: 1px solid #9aa9b4; border-radius: 4px; cursor: pointer; }
+#ae-macondo-pipe-buckling .ix-reset[hidden]{ display: none; }
+#ae-macondo-pipe-buckling .ix-reset:hover{ background: #eef3f6; }
+#ae-macondo-pipe-buckling .ix-reset:focus-visible{ outline: 2px solid #0d7680; outline-offset: 2px; }
+#ae-macondo-pipe-buckling .ix-status{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0; }
+@media print {
+  #ae-macondo-pipe-buckling svg.ix .ix-hint,#ae-macondo-pipe-buckling .ix-hint,#ae-macondo-pipe-buckling .ix-reset,#ae-macondo-pipe-buckling .ix-status{ display: none !important; }
+  #ae-macondo-pipe-buckling svg.ix .ix-hit2{ display: none !important; }
+}
+</style>
+<style>/* Charts: inline SVG from the article's calculation output; legends toggle series (ix_toggle v2.2). */
+#ae-macondo-pipe-buckling svg.mcf-chart{ display: block; width: 100%; height: auto; }
+#ae-macondo-pipe-buckling .mc2-pair svg.mcf-chart{ min-width: 0; }
+@media print {
+  #ae-macondo-pipe-buckling .ix-reset{ display: none !important; }
+}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-macondo-pipe-buckling" class="hs-doc ae-article-scope">
+<main id="main" class="art">
+<article>
+<p class="label">Energy Street · Learning from failures and incidents · Part 2</p>
+<h1 id="title">Macondo Drill Pipe Buckling Inside the Blowout Preventer</h1>
+<nav class="srm" aria-label="The Deckhand Chronicles road map"><p class="srm-h">The Deckhand Chronicles road map · Macondo series</p><ol class="srm-l"><li class="srm-i"><span class="srm-n">MC1</span><span class="srm-t"><a href="https://www.aceengineer.com/blog/macondo-blowout-engineering-analysis-road-map.html">Road map and public evidence</a></span><span class="srm-u"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 6.2A5.4 5.4 0 0 0 3.6 4.6"/><path d="M3.2 1.9v2.9h2.9"/><path d="M2.8 9.8a5.4 5.4 0 0 0 9.6 1.6"/><path d="M12.8 14.1v-2.9H9.9"/></g></svg>updated 1 day ago</span></li><li class="srm-i srm-now" aria-current="page"><span class="srm-n">MC2</span><span class="srm-t">Drill pipe buckling in the BOP<span class="srm-this"> (this part)</span></span><span class="srm-u"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 6.2A5.4 5.4 0 0 0 3.6 4.6"/><path d="M3.2 1.9v2.9h2.9"/><path d="M2.8 9.8a5.4 5.4 0 0 0 9.6 1.6"/><path d="M12.8 14.1v-2.9H9.9"/></g></svg>updated today</span></li><li class="srm-i srm-plan"><span class="srm-n">MC3</span><span class="srm-t">Blind shear ram capacity</span><span class="srm-u srm-p">planned</span></li><li class="srm-i srm-plan"><span class="srm-n">MC4</span><span class="srm-t">Negative pressure test</span><span class="srm-u srm-p">planned</span></li><li class="srm-i srm-plan"><span class="srm-n">MC5</span><span class="srm-t">Riser disconnect and recoil</span><span class="srm-u srm-p">planned</span></li><li class="srm-i srm-plan"><span class="srm-n">MC6 to MC11</span><span class="srm-t">Riser envelope to flow rate</span><span class="srm-u srm-p">planned</span></li><li class="srm-i srm-plan"><span class="srm-n">MC12</span><span class="srm-t">Economics of the block</span><span class="srm-u srm-p">planned</span></li></ol><p class="srm-f"><a href="#roadmap">Full road map: Appendix H</a></p></nav>
+<p class="revlink"><a href="#rev">Revision history</a> · <a href="#terms">Terms and acronyms</a></p>
+
+<h2 id="summary">Executive summary</h2>
+<p class="exec-k"><strong>Objective</strong></p>
+<ul>
+<li><strong>Why.</strong> When the Macondo blind shear ram closed in 2010, the drill pipe across it was off center, and the well did not seal. The pipe was off center because it had buckled.</li>
+<li><strong>What.</strong> The published buckling calculation is rebuilt from the published inputs, and the article tests how far its verdict depends on which rams held the pipe.</li>
+<li><strong>For whom.</strong> Drilling, well control and BOP engineers who check pipe stability inside a BOP, and readers of the investigation reports.</li>
+</ul>
+<p class="exec-k"><strong>Key result</strong> (Figures 1 and 2)</p>
+<ul class="facts"><li>During the 2010 Macondo blowout, drill pipe inside the BOP buckled 5.5 in off center, trapping pipe between the blind shear ram blocks so the well did not seal.</li>
+<li>After a pipe ram closed, pressure inside the pipe drove the effective compression to 101,474 to 105,066 lb at 21:49, while the pipe wall itself stayed in tension.
+<ul>
+<li>Only the middle VBR holding the pipe: 1.35 to 1.40 times the 75,000 lb critical load. The pipe buckles.</li>
+<li>Both VBRs holding it, at the assumed 1,200 psia outside the pipe: 0.95 to 0.99 times the 106,556 lb Euler load. Pressure alone does not buckle it.</li>
+</ul></li>
+<li>Pipe buckling in a BOP depends on effective tension and on which rams restrain the span, not on wall compression alone. US subsea rules (30 CFR 250.734) now require shear-ram pipe positioning independent of separate rams or annular preventers.</li></ul>
+<div class="mc2-pair mc2-schem"><figure class="tt-fig" id="mc2-fig1"><div class="cw"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 430" role="img" class="schem" aria-label="Schematic of the drill pipe in the BOP bore between the upper annular and the middle variable bore ram, bowed to one side so that its axis sits 5.5 in from the bore axis at the blind shear ram, against a radial clearance of 6.69 in." font-family="Segoe UI,Arial,Helvetica,sans-serif"><rect width="640" height="430" fill="#ffffff"/><line x1="127.3" y1="30" x2="127.3" y2="400" stroke="#5a6b76" stroke-width="1.5"/><line x1="372.7" y1="30" x2="372.7" y2="400" stroke="#5a6b76" stroke-width="1.5"/><line x1="250" y1="30" x2="250" y2="400" stroke="#5a6b76" stroke-width="0.8" stroke-dasharray="6 4"/><g><title>Drill pipe, 5-1/2 in outside diameter, bowed between the upper annular and the middle VBR (shape drawn, not computed)</title><polygon points="214.2,60.0 216.8,62.9 219.3,65.8 221.8,68.7 224.2,71.6 226.7,74.5 229.2,77.4 231.6,80.3 234.0,83.2 236.4,86.1 238.8,89.0 241.1,91.9 243.4,94.8 245.7,97.7 247.9,100.6 250.1,103.5 252.3,106.4 254.4,109.3 256.4,112.2 258.4,115.1 260.4,118.0 262.2,120.9 264.1,123.8 265.8,126.7 267.5,129.6 269.2,132.5 270.7,135.4 272.2,138.3 273.7,141.2 275.0,144.1 276.3,147.0 277.5,149.9 278.6,152.8 279.7,155.7 280.7,158.6 281.6,161.5 282.4,164.4 283.1,167.3 283.7,170.2 284.3,173.1 284.7,176.0 285.1,178.9 285.4,181.8 285.6,184.7 285.7,187.6 285.7,190.5 285.7,193.4 285.6,196.3 285.5,199.2 285.2,202.1 285.0,205.0 284.6,207.9 284.3,210.8 283.8,213.7 283.3,216.6 282.8,219.5 282.2,222.4 281.5,225.3 280.8,228.2 280.0,231.1 279.2,234.0 278.3,236.9 277.4,239.8 276.4,242.7 275.4,245.6 274.3,248.5 273.1,251.4 272.0,254.3 270.7,257.2 269.5,260.1 268.2,263.0 266.8,265.9 265.4,268.8 264.0,271.7 262.5,274.6 261.0,277.5 259.4,280.4 257.8,283.3 256.2,286.2 254.5,289.1 252.8,292.0 251.1,294.9 249.3,297.8 247.5,300.7 245.7,303.6 243.9,306.5 242.0,309.4 240.1,312.3 238.2,315.2 236.3,318.1 234.3,321.0 232.4,323.9 230.4,326.8 228.4,329.7 226.4,332.6 224.4,335.5 222.4,338.4 220.3,341.3 218.3,344.2 216.3,347.1 214.2,350.0 285.8,350.0 287.8,347.1 289.8,344.2 291.8,341.3 293.9,338.4 295.9,335.5 297.9,332.6 299.9,329.7 301.9,326.8 303.9,323.9 305.8,321.0 307.8,318.1 309.7,315.2 311.6,312.3 313.5,309.4 315.4,306.5 317.2,303.6 319.0,300.7 320.8,297.8 322.6,294.9 324.3,292.0 326.0,289.1 327.7,286.2 329.3,283.3 330.9,280.4 332.5,277.5 334.0,274.6 335.5,271.7 336.9,268.8 338.3,265.9 339.7,263.0 341.0,260.1 342.2,257.2 343.5,254.3 344.6,251.4 345.8,248.5 346.9,245.6 347.9,242.7 348.9,239.8 349.8,236.9 350.7,234.0 351.5,231.1 352.3,228.2 353.0,225.3 353.7,222.4 354.3,219.5 354.8,216.6 355.3,213.7 355.8,210.8 356.1,207.9 356.5,205.0 356.7,202.1 357.0,199.2 357.1,196.3 357.2,193.4 357.2,190.5 357.2,187.6 357.1,184.7 356.9,181.8 356.6,178.9 356.2,176.0 355.8,173.1 355.2,170.2 354.6,167.3 353.9,164.4 353.1,161.5 352.2,158.6 351.2,155.7 350.1,152.8 349.0,149.9 347.8,147.0 346.5,144.1 345.2,141.2 343.7,138.3 342.2,135.4 340.7,132.5 339.0,129.6 337.3,126.7 335.6,123.8 333.7,120.9 331.9,118.0 329.9,115.1 327.9,112.2 325.9,109.3 323.8,106.4 321.6,103.5 319.4,100.6 317.2,97.7 314.9,94.8 312.6,91.9 310.3,89.0 307.9,86.1 305.5,83.2 303.1,80.3 300.7,77.4 298.2,74.5 295.7,71.6 293.3,68.7 290.8,65.8 288.3,62.9 285.8,60.0" fill="#2a78d6" opacity="0.35" stroke="#2a78d6"/><line x1="214.2" y1="30" x2="214.2" y2="60" stroke="#2a78d6"/><line x1="285.8" y1="30" x2="285.8" y2="60" stroke="#2a78d6"/><line x1="214.2" y1="350" x2="214.2" y2="400" stroke="#2a78d6"/><line x1="285.8" y1="350" x2="285.8" y2="400" stroke="#2a78d6"/></g><g class="el"><title>Upper annular preventer: taken as a pinned end by the CSB contractor [1, p. 26]</title><rect x="81.3" y="51.0" width="46" height="18" fill="#8a5cc2" opacity="0.85"/><rect x="372.7" y="51.0" width="46" height="18" fill="#8a5cc2" opacity="0.85"/><text x="426.7" y="64.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2b36">Upper annular (pinned end)</text></g><g class="el"><title>Blind shear ram: closed on the off-center pipe and did not seal [3, pp. 4-5]</title><rect x="81.3" y="179.0" width="46" height="22" fill="#b42318" opacity="0.85"/><rect x="372.7" y="179.0" width="46" height="22" fill="#b42318" opacity="0.85"/><text x="426.7" y="194.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2b36">Blind shear ram</text></g><g class="el"><title>Upper variable bore ram: closed or not is the open question; span 27.1 ft from the upper annular [1, p. 26]</title><rect x="81.3" y="292.0" width="46" height="16" fill="#8a5cc2" opacity="0.85"/><rect x="372.7" y="292.0" width="46" height="16" fill="#8a5cc2" opacity="0.85"/><text x="426.7" y="304.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2b36">Upper VBR</text></g><g class="el"><title>Middle variable bore ram: sealed; span 31.2 ft from the upper annular [1, p. 26]</title><rect x="81.3" y="342.0" width="46" height="16" fill="#8a5cc2" opacity="0.85"/><rect x="372.7" y="342.0" width="46" height="16" fill="#8a5cc2" opacity="0.85"/><text x="426.7" y="354.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2b36">Middle VBR (sealed)</text></g><g><title>Measured off-center distance 5.5 in, from laser scans, as the CSB contractor reports [1, p. 28]</title><line x1="250" y1="220" x2="321.5" y2="220" stroke="#1d2b36" stroke-width="1.2" marker-end="url(#ah)" marker-start="url(#ah)"/><text x="285.8" y="236.0" font-size="11" text-anchor="middle" font-weight="bold" fill="#1d2b36">5.5 in</text></g><g><title>Radial clearance between a centered pipe and the bore wall: (18.882 − 5.5) / 2 = 6.691 in</title><line x1="250" y1="156" x2="337.0" y2="156" stroke="#5a6b76" stroke-width="1.2" marker-end="url(#ah)" marker-start="url(#ah)"/><text x="293.5" y="150.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#5a6b76">clearance 6.69 in</text></g><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d2b36"/></marker></defs><line x1="60" y1="60" x2="60" y2="300" stroke="#1d2b36" stroke-width="1" marker-end="url(#ah)" marker-start="url(#ah)"/><text x="56.0" y="180.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#1d2b36" transform="rotate(-90 56 180.0)">27.1 ft</text><line x1="26" y1="60" x2="26" y2="350" stroke="#1d2b36" stroke-width="1" marker-end="url(#ah)" marker-start="url(#ah)"/><text x="22.0" y="205.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#1d2b36" transform="rotate(-90 22 205.0)">31.2 ft</text><text x="20.0" y="418.0" font-size="10" text-anchor="start" font-weight="normal" fill="#5a6b76">Lateral dimensions to scale; vertical not to scale. Other stack components not drawn.</text><text x="250.0" y="22.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#5a6b76">Bore axis</text></svg></div><figcaption><strong>Figure 1. Drill pipe in the BOP, bowed to one side at the blind shear ram</strong></figcaption><ol class="notes"><li>The pipe is held at the upper annular and at a pipe ram. Spans from the CSB contractor: 27.1 ft from the bottom of the upper annular to the top of the upper VBR, 31.2 ft to the top of the middle VBR [<a href="#r1">1</a>, p. 26]. DNV's model figure labels a length of 27.3 ft between the upper annular and the upper VBR [<a href="#r3">3</a>, p. 149, Figure 127].</li><li>Annular preventer, VBR and blind shear ram: see <a href="#terms">Terms and acronyms</a>.</li><li>Bore 18.882 in as the contractor uses it (18-3/4 in nominal), pipe 5-1/2 in; off-center distance 5.5 in from laser scans [<a href="#r1">1</a>, p. 28]. The bow is drawn to show the offset; its shape is not computed here.</li><li>A schematic, not a chart: it has no data series to hide or show.</li></ol><p class="hint notes">Point at a component or a dimension for its source.</p></figure><figure class="tt-fig" id="mc2-fig1r"><div class="cw"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" class="schem" aria-label="Result schematic at 21:49, cases 2B and 2C. Left: only the middle VBR closed, span 31.2 ft; effective compression 101,474 to 105,066 lb is 1.35 to 1.40 times the 75,000 lb critical load, so the pipe buckles and bows 5.5 in toward the bore wall. Right: both VBRs closed, span 27.1 ft; the same load is 0.95 to 0.99 times the 106,556 lb Euler load, so pressure alone does not buckle the pipe." font-family="Segoe UI,Arial,Helvetica,sans-serif"><rect width="640" height="440" fill="#ffffff"/><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d2b36"/></marker></defs><text x="170.0" y="22.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#1d2b36">Only the middle VBR closed</text><line x1="94.5" y1="44" x2="94.5" y2="308" stroke="#5a6b76" stroke-width="1.5"/><line x1="245.5" y1="44" x2="245.5" y2="308" stroke="#5a6b76" stroke-width="1.5"/><line x1="170" y1="44" x2="170" y2="308" stroke="#5a6b76" stroke-width="0.8" stroke-dasharray="6 4"/><g><title>Drill pipe bowed toward the bore wall (shape drawn, not computed)</title><polygon points="148.0,78.0 149.5,79.9 151.0,81.9 152.5,83.8 153.9,85.8 155.4,87.7 156.9,89.6 158.3,91.6 159.8,93.5 161.2,95.5 162.6,97.4 164.0,99.3 165.4,101.3 166.7,103.2 168.1,105.2 169.4,107.1 170.7,109.0 172.0,111.0 173.2,112.9 174.4,114.9 175.6,116.8 176.7,118.7 177.8,120.7 178.9,122.6 179.9,124.6 181.0,126.5 181.9,128.4 182.9,130.4 183.7,132.3 184.6,134.3 185.4,136.2 186.2,138.1 186.9,140.1 187.6,142.0 188.2,144.0 188.8,145.9 189.3,147.8 189.8,149.8 190.2,151.7 190.6,153.7 191.0,155.6 191.3,157.5 191.5,159.5 191.7,161.4 191.9,163.4 192.0,165.3 192.0,167.2 192.0,169.2 192.0,171.1 191.9,173.1 191.8,175.0 191.6,176.9 191.4,178.9 191.2,180.8 190.9,182.8 190.6,184.7 190.3,186.6 189.9,188.6 189.5,190.5 189.0,192.5 188.5,194.4 188.0,196.3 187.5,198.3 186.9,200.2 186.3,202.2 185.6,204.1 184.9,206.0 184.2,208.0 183.5,209.9 182.7,211.9 181.9,213.8 181.0,215.7 180.2,217.7 179.3,219.6 178.4,221.6 177.4,223.5 176.5,225.4 175.5,227.4 174.4,229.3 173.4,231.3 172.3,233.2 171.3,235.1 170.1,237.1 169.0,239.0 167.9,241.0 166.7,242.9 165.5,244.8 164.4,246.8 163.2,248.7 161.9,250.7 160.7,252.6 159.5,254.5 158.2,256.5 157.0,258.4 155.7,260.4 154.4,262.3 153.1,264.2 151.9,266.2 150.6,268.1 149.3,270.1 148.0,272.0 192.0,272.0 193.3,270.1 194.6,268.1 195.9,266.2 197.1,264.2 198.4,262.3 199.7,260.4 201.0,258.4 202.2,256.5 203.5,254.5 204.7,252.6 205.9,250.7 207.2,248.7 208.4,246.8 209.5,244.8 210.7,242.9 211.9,241.0 213.0,239.0 214.1,237.1 215.3,235.1 216.3,233.2 217.4,231.3 218.4,229.3 219.5,227.4 220.5,225.4 221.4,223.5 222.4,221.6 223.3,219.6 224.2,217.7 225.0,215.7 225.9,213.8 226.7,211.9 227.5,209.9 228.2,208.0 228.9,206.0 229.6,204.1 230.3,202.2 230.9,200.2 231.5,198.3 232.0,196.3 232.5,194.4 233.0,192.5 233.5,190.5 233.9,188.6 234.3,186.6 234.6,184.7 234.9,182.8 235.2,180.8 235.4,178.9 235.6,176.9 235.8,175.0 235.9,173.1 236.0,171.1 236.0,169.2 236.0,167.2 236.0,165.3 235.9,163.4 235.7,161.4 235.5,159.5 235.3,157.5 235.0,155.6 234.6,153.7 234.2,151.7 233.8,149.8 233.3,147.8 232.8,145.9 232.2,144.0 231.6,142.0 230.9,140.1 230.2,138.1 229.4,136.2 228.6,134.3 227.7,132.3 226.9,130.4 225.9,128.4 225.0,126.5 223.9,124.6 222.9,122.6 221.8,120.7 220.7,118.7 219.6,116.8 218.4,114.9 217.2,112.9 216.0,111.0 214.7,109.0 213.4,107.1 212.1,105.2 210.7,103.2 209.4,101.3 208.0,99.3 206.6,97.4 205.2,95.5 203.8,93.5 202.3,91.6 200.9,89.6 199.4,87.7 197.9,85.8 196.5,83.8 195.0,81.9 193.5,79.9 192.0,78.0" fill="#2a78d6" opacity="0.35" stroke="#2a78d6"/><line x1="148.0" y1="44" x2="148.0" y2="78" stroke="#2a78d6"/><line x1="192.0" y1="44" x2="192.0" y2="78" stroke="#2a78d6"/><line x1="148.0" y1="272" x2="148.0" y2="308" stroke="#2a78d6"/><line x1="192.0" y1="272" x2="192.0" y2="308" stroke="#2a78d6"/></g><g class="el"><title>Upper annular: pinned end [1, p. 26]</title><rect x="60.5" y="71.0" width="34" height="14" fill="#8a5cc2" opacity="0.85"/><rect x="245.5" y="71.0" width="34" height="14" fill="#8a5cc2" opacity="0.85"/></g><g class="el"><title>Blind shear ram: not yet closed at 21:49</title><rect x="60.5" y="160.0" width="34" height="16" fill="#ffffff" stroke="#b42318" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="245.5" y="160.0" width="34" height="16" fill="#ffffff" stroke="#b42318" stroke-width="1.5" stroke-dasharray="4 3"/></g><g class="el"><title>Upper VBR: not closed in this case</title><rect x="60.5" y="232.0" width="34" height="12" fill="#ffffff" stroke="#8a5cc2" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="245.5" y="232.0" width="34" height="12" fill="#ffffff" stroke="#8a5cc2" stroke-width="1.5" stroke-dasharray="4 3"/></g><g class="el"><title>Middle VBR: sealed [1, p. 21]</title><rect x="60.5" y="266.0" width="34" height="12" fill="#8a5cc2" opacity="0.85"/><rect x="245.5" y="266.0" width="34" height="12" fill="#8a5cc2" opacity="0.85"/></g><g><title>Measured off-center distance 5.5 in [1, p. 28]</title><line x1="170" y1="190" x2="214.0" y2="190" stroke="#1d2b36" stroke-width="1.2" marker-end="url(#ah2)" marker-start="url(#ah2)"/><text x="192.0" y="204.0" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1d2b36">5.5 in</text></g><line x1="46.5" y1="78" x2="46.5" y2="272" stroke="#1d2b36" stroke-width="1" marker-end="url(#ah2)" marker-start="url(#ah2)"/><text x="41.5" y="175.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#1d2b36" transform="rotate(-90 41.5 175.0)">31.2 ft</text><g><title>Values from Tables 2 to 4</title><text x="170.0" y="328.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#5a6b76">Effective compression at 21:49</text><text x="170.0" y="345.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2b36">101,474 to 105,066 lb</text><text x="170.0" y="364.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#5a6b76">Critical load 75,000 lb (contractor FEA)</text><text x="170.0" y="388.0" font-size="17" text-anchor="middle" font-weight="bold" fill="#b42318">Ratio 1.35 to 1.40</text><text x="170.0" y="408.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#b42318">Buckles: bowed to the bore wall</text></g><text x="470.0" y="22.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#1d2b36">Both VBRs closed</text><line x1="394.5" y1="44" x2="394.5" y2="308" stroke="#5a6b76" stroke-width="1.5"/><line x1="545.5" y1="44" x2="545.5" y2="308" stroke="#5a6b76" stroke-width="1.5"/><line x1="470" y1="44" x2="470" y2="308" stroke="#5a6b76" stroke-width="0.8" stroke-dasharray="6 4"/><g><title>Drill pipe held straight between the upper annular and the upper VBR</title><polygon points="448.0,78.0 448.0,79.9 448.0,81.9 448.0,83.8 448.0,85.8 448.0,87.7 448.0,89.6 448.0,91.6 448.0,93.5 448.0,95.5 448.0,97.4 448.0,99.3 448.0,101.3 448.0,103.2 448.0,105.2 448.0,107.1 448.0,109.0 448.0,111.0 448.0,112.9 448.0,114.9 448.0,116.8 448.0,118.7 448.0,120.7 448.0,122.6 448.0,124.6 448.0,126.5 448.0,128.4 448.0,130.4 448.0,132.3 448.0,134.3 448.0,136.2 448.0,138.1 448.0,140.1 448.0,142.0 448.0,144.0 448.0,145.9 448.0,147.8 448.0,149.8 448.0,151.7 448.0,153.7 448.0,155.6 448.0,157.5 448.0,159.5 448.0,161.4 448.0,163.4 448.0,165.3 448.0,167.2 448.0,169.2 448.0,171.1 448.0,173.1 448.0,175.0 448.0,176.9 448.0,178.9 448.0,180.8 448.0,182.8 448.0,184.7 448.0,186.6 448.0,188.6 448.0,190.5 448.0,192.5 448.0,194.4 448.0,196.3 448.0,198.3 448.0,200.2 448.0,202.2 448.0,204.1 448.0,206.0 448.0,208.0 448.0,209.9 448.0,211.9 448.0,213.8 448.0,215.7 448.0,217.7 448.0,219.6 448.0,221.6 448.0,223.5 448.0,225.4 448.0,227.4 448.0,229.3 448.0,231.3 448.0,233.2 448.0,235.1 448.0,237.1 448.0,239.0 448.0,241.0 448.0,242.9 448.0,244.8 448.0,246.8 448.0,248.7 448.0,250.7 448.0,252.6 448.0,254.5 448.0,256.5 448.0,258.4 448.0,260.4 448.0,262.3 448.0,264.2 448.0,266.2 448.0,268.1 448.0,270.1 448.0,272.0 492.0,272.0 492.0,270.1 492.0,268.1 492.0,266.2 492.0,264.2 492.0,262.3 492.0,260.4 492.0,258.4 492.0,256.5 492.0,254.5 492.0,252.6 492.0,250.7 492.0,248.7 492.0,246.8 492.0,244.8 492.0,242.9 492.0,241.0 492.0,239.0 492.0,237.1 492.0,235.1 492.0,233.2 492.0,231.3 492.0,229.3 492.0,227.4 492.0,225.4 492.0,223.5 492.0,221.6 492.0,219.6 492.0,217.7 492.0,215.7 492.0,213.8 492.0,211.9 492.0,209.9 492.0,208.0 492.0,206.0 492.0,204.1 492.0,202.2 492.0,200.2 492.0,198.3 492.0,196.3 492.0,194.4 492.0,192.5 492.0,190.5 492.0,188.6 492.0,186.6 492.0,184.7 492.0,182.8 492.0,180.8 492.0,178.9 492.0,176.9 492.0,175.0 492.0,173.1 492.0,171.1 492.0,169.2 492.0,167.2 492.0,165.3 492.0,163.4 492.0,161.4 492.0,159.5 492.0,157.5 492.0,155.6 492.0,153.7 492.0,151.7 492.0,149.8 492.0,147.8 492.0,145.9 492.0,144.0 492.0,142.0 492.0,140.1 492.0,138.1 492.0,136.2 492.0,134.3 492.0,132.3 492.0,130.4 492.0,128.4 492.0,126.5 492.0,124.6 492.0,122.6 492.0,120.7 492.0,118.7 492.0,116.8 492.0,114.9 492.0,112.9 492.0,111.0 492.0,109.0 492.0,107.1 492.0,105.2 492.0,103.2 492.0,101.3 492.0,99.3 492.0,97.4 492.0,95.5 492.0,93.5 492.0,91.6 492.0,89.6 492.0,87.7 492.0,85.8 492.0,83.8 492.0,81.9 492.0,79.9 492.0,78.0" fill="#2a78d6" opacity="0.35" stroke="#2a78d6"/><line x1="448.0" y1="44" x2="448.0" y2="78" stroke="#2a78d6"/><line x1="492.0" y1="44" x2="492.0" y2="78" stroke="#2a78d6"/><line x1="448.0" y1="272" x2="448.0" y2="308" stroke="#2a78d6"/><line x1="492.0" y1="272" x2="492.0" y2="308" stroke="#2a78d6"/></g><g class="el"><title>Upper annular: pinned end [1, p. 26]</title><rect x="360.5" y="71.0" width="34" height="14" fill="#8a5cc2" opacity="0.85"/><rect x="545.5" y="71.0" width="34" height="14" fill="#8a5cc2" opacity="0.85"/></g><g class="el"><title>Blind shear ram: not yet closed at 21:49</title><rect x="360.5" y="160.0" width="34" height="16" fill="#ffffff" stroke="#b42318" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="545.5" y="160.0" width="34" height="16" fill="#ffffff" stroke="#b42318" stroke-width="1.5" stroke-dasharray="4 3"/></g><g class="el"><title>Upper VBR: closed</title><rect x="360.5" y="232.0" width="34" height="12" fill="#8a5cc2" opacity="0.85"/><rect x="545.5" y="232.0" width="34" height="12" fill="#8a5cc2" opacity="0.85"/></g><g class="el"><title>Middle VBR: sealed [1, p. 21]</title><rect x="360.5" y="266.0" width="34" height="12" fill="#8a5cc2" opacity="0.85"/><rect x="545.5" y="266.0" width="34" height="12" fill="#8a5cc2" opacity="0.85"/></g><line x1="593.5" y1="78" x2="593.5" y2="238" stroke="#1d2b36" stroke-width="1" marker-end="url(#ah2)" marker-start="url(#ah2)"/><text x="588.5" y="158.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#1d2b36" transform="rotate(-90 588.5 158.0)">27.1 ft</text><g><title>Values from Tables 2 to 4</title><text x="470.0" y="328.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#5a6b76">Effective compression at 21:49</text><text x="470.0" y="345.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2b36">101,474 to 105,066 lb</text><text x="470.0" y="364.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#5a6b76">Critical load 106,556 lb (Euler, 27.1 ft)</text><text x="470.0" y="388.0" font-size="17" text-anchor="middle" font-weight="bold" fill="#1a8a5c">Ratio 0.95 to 0.99</text><text x="470.0" y="408.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#1a8a5c">Pressure alone does not buckle it</text></g><text x="320.0" y="82.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">Upper annular</text><text x="320.0" y="172.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">Blind shear ram</text><text x="320.0" y="242.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">Upper VBR</text><text x="320.0" y="276.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">Middle VBR</text><text x="20.0" y="428.0" font-size="10" text-anchor="start" font-weight="normal" fill="#5a6b76">Lateral dimensions to scale; vertical not to scale. Open rams drawn as dashed outlines.</text></svg></div><figcaption><strong>Figure 2. Result at 21:49 in the two ram cases</strong></figcaption><ol class="notes"><li>Cases 2B and 2C, at 21:49, with the well shut in at the middle VBR: effective compression from Table 2, ratios from Table 4 (Sections 4 and 6), at the assumed 1,200 psia outside the pipe (other values: Section 7).</li><li>Left: the contractor's case. The pipe bows until it is 5.5 in off center at the blind shear ram, 1.19 in from the bore wall [<a href="#r1">1</a>, p. 28]. Right: the case that DNV's finding of closed upper VBRs supports (Section 2.2); a bow then needs a further force, from flow or pipe weight.</li><li>A schematic, not a chart: it has no data series to hide or show.</li></ol><p class="hint notes">Point at a component for what it shows.</p></figure></div>
+<p class="exec-k"><strong>Way forward</strong></p>
+<p>The flow chart shows where the result goes next: to MC3 and to the checks in design and operation, with the open items carried into MC3 as two ram cases.</p>
+<div class="mc2-flow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 214" role="img" class="flow" aria-label="Way forward. This part, MC2, gives the load and position of the pipe: effective compression 101,474 to 105,066 lb at 21:49, 5.5 in off center, 1.19 in gap to the wall. MC3 takes these to the blind shear ram capacity in both ram cases. In design and operation: check pipe stability on effective tension with the rams that will be closed, and check pipe positioning in the shear ram against 30 CFR 250.734. Open items in Appendix B feed MC3 as two ram cases." font-family="Segoe UI,Arial,Helvetica,sans-serif"><rect width="640" height="214" fill="#ffffff"/><defs><marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d2b36"/></marker></defs><rect x="8" y="8" width="196" height="92" rx="6" fill="#e8f1fb" stroke="#2a78d6" stroke-width="1.6"/><text x="18.0" y="26.0" font-size="11.5" text-anchor="start" font-weight="bold" fill="#2a78d6">This part, MC2</text><text x="18.0" y="42.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#1d2b36">Fs 101,474 to 105,066 lb</text><text x="18.0" y="56.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#1d2b36">at 21:49; pipe 5.5 in off</text><text x="18.0" y="70.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#1d2b36">center, 1.19 in gap to wall</text><rect x="222" y="8" width="196" height="92" rx="6" fill="#ffffff" stroke="#1d2b36" stroke-width="1.6"/><text x="232.0" y="26.0" font-size="11.5" text-anchor="start" font-weight="bold" fill="#1d2b36">Next part, MC3</text><text x="232.0" y="42.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#1d2b36">Blind shear ram capacity</text><text x="232.0" y="56.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#1d2b36">for pipe in that position,</text><text x="232.0" y="70.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#1d2b36">in both ram cases</text><rect x="436" y="8" width="196" height="92" rx="6" fill="#e9f5f6" stroke="#0e7e88" stroke-width="1.6"/><text x="446.0" y="26.0" font-size="11.5" text-anchor="start" font-weight="bold" fill="#0e7e88">In design and operation</text><text x="446.0" y="42.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#1d2b36">Check pipe stability on</text><text x="446.0" y="56.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#1d2b36">effective tension, with the</text><text x="446.0" y="70.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#1d2b36">rams that will be closed</text><rect x="8" y="120" width="196" height="86" rx="6" fill="#ffffff" stroke="#5a6b76" stroke-width="1.6" stroke-dasharray="5 4"/><text x="18.0" y="138.0" font-size="11.5" text-anchor="start" font-weight="bold" fill="#1d2b36">Open items (Appendix B)</text><text x="18.0" y="154.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#1d2b36">Which rams were closed;</text><text x="18.0" y="168.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#1d2b36">case 2A pressure; FEA</text><text x="18.0" y="182.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#1d2b36">load below Euler</text><rect x="436" y="120" width="196" height="86" rx="6" fill="#e9f5f6" stroke="#0e7e88" stroke-width="1.6"/><text x="446.0" y="138.0" font-size="11.5" text-anchor="start" font-weight="bold" fill="#0e7e88">Stack check</text><text x="446.0" y="154.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#1d2b36">Pipe positioning in the</text><text x="446.0" y="168.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#1d2b36">shear ram, 30 CFR 250.734</text><text x="446.0" y="182.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#1d2b36">(Sections 9.1 and 9.2)</text><line x1="204" y1="54" x2="220" y2="54" stroke="#1d2b36" stroke-width="1.4" marker-end="url(#ahf)"/><line x1="418" y1="54" x2="434" y2="54" stroke="#1d2b36" stroke-width="1.4" marker-end="url(#ahf)"/><line x1="204" y1="163" x2="300" y2="102" stroke="#1d2b36" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ahf)"/><text x="262.0" y="158.0" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5a6b76">carried as two ram cases</text><line x1="534" y1="100" x2="534" y2="118" stroke="#1d2b36" stroke-width="1.4" marker-end="url(#ahf)"/></svg></div>
+<p class="tagline"><em>Make engineering enjoyable again</em></p>
+<p class="masthead"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
+
+<h2 id="s1">1 Introduction</h2>
+<p>DNV, which examined the BOP for the US government, found that the blind shear ram failed to close and seal because "a portion of drill pipe" was "trapped between the blocks" [<a href="#r3">3</a>, p. 5]. The CSB found that the BOP "was not designed to cut off-center drillpipe" [<a href="#r2">2</a>, p. 32]. This second part of the series rebuilds the published buckling calculation from the published inputs (Figure 1): the load on the pipe, the load the pipe could carry, and how far the answer depends on which rams held it. <a href="https://www.aceengineer.com/blog/macondo-blowout-engineering-analysis-road-map.html">MC1, the first part</a>, sets out the public record of the failure and the barriers that failed (series road map at the top; <a href="#roadmap">Appendix H</a>).</p>
+<p>This article is an engineering lessons review based on public investigation records; it reports what those investigations found and makes no legal finding about any company or person.</p>
+<p>The article runs in three steps:</p>
+<ul>
+<li>Sections 2 and 3: the published calculation, the evidence on which rams were closed, the inputs, and the effective compression equation.</li>
+<li>Sections 4 to 7: the ten published load cases and the critical loads rebuilt, each case set against each critical load, and the two inputs the result is most sensitive to.</li>
+<li>Sections 8 and 9: the off-center position in the blind shear ram, the rule that governs pipe position today, and what the BOP makers publish about meeting it.</li>
+</ul>
+<p>The appendices hold the detail: the full case table and checks (<a href="#checks">Appendix E</a>), the derivations (<a href="#deriv">Appendix F</a>), the sensitivities (<a href="#sens">Appendix G</a>), how the work was done, with links to the code on GitHub (<a href="#code">Appendix D</a>), and the terms and acronyms (<a href="#terms">Appendix I</a>).</p>
+
+<h2 id="s2">2 The published calculation</h2>
+<p>This section sets out what the investigation reports found, the evidence on which rams were closed, and the published inputs the rebuild uses.</p>
+<h3>2.1 Investigation findings</h3>
+<p>The three reports that analyze the pipe agree that it buckled and differ on what buckled it:</p>
+<ul>
+<li><strong>DNV:</strong> forces from the flow of the well [<a href="#r3">3</a>, p. 4].</li>
+<li><strong>JIT:</strong> flow forces, about 150,000 lb of unsupported pipe weight, or both [<a href="#r4">4</a>, pp. 5, 140].</li>
+<li><strong>CSB:</strong> effective compression from the pressure difference across the pipe wall after a pipe ram sealed. The CSB states that "the force from fluid flow alone is insufficient to buckle the drillpipe" [<a href="#r2">2</a>, pp. 32, 43].</li>
+</ul>
+<p>The CSB's contractor, Engineering Services, L.P., gives the full calculation in Appendix 2-A of CSB Volume 2 [<a href="#r1">1</a>, pp. 24-32]. The CSB's animation of 5 June 2014 shows the ram closing on the buckled, off-center pipe [<a href="#r5">5</a>].</p>
+<p>The reports also differ on the critical load:</p>
+<ul>
+<li><strong>DNV:</strong> 113,568 lb from its finite element model, with the upper VBR holding the pipe [<a href="#r3">3</a>, p. 149, §6.5.1].</li>
+<li><strong>The contractor:</strong> concluded that only the middle VBR had closed, and adopted about 75,000 lb [<a href="#r1">1</a>, p. 30].</li>
+</ul>
+<p>This part takes no side: it carries both ram cases through every step.</p>
+<h3>2.2 Which rams were closed: the evidence on both sides</h3>
+<p>The minutes before the first explosion, from the two reports:</p>
+<ul>
+<li><strong>21:47.</strong> The standpipe pressure began a rapid rise from 1,200 to 5,730 psig [<a href="#r3">3</a>, p. 4]. The contractor places the closing of a VBR, which stopped the flow at the BOP, at this time [<a href="#r1">1</a>, p. 21]; its case 1 is the moment just before that VBR sealed [<a href="#r1">1</a>, p. 30].</li>
+<li><strong>21:48 and 21:49.</strong> Drill pipe pressure at the surface reached 4,600 psig (case 2A) and 5,700 psig (case 2B) [<a href="#r1">1</a>, p. 30].</li>
+<li><strong>21:49.</strong> The first explosion [<a href="#r3">3</a>, p. 4]; case 2C, 5,850 psig at the surface [<a href="#r1">1</a>, p. 30].</li>
+<li><strong>21:56.</strong> The emergency disconnect sequence was activated from the bridge [<a href="#r3">3</a>, p. 4].</li>
+</ul>
+<p>The evidence on each ram case:</p>
+<ul>
+<li><strong>Both VBRs closed.</strong> DNV found the upper VBRs closed as received, with both of their ST locks closed, and states that the evidence supports that the upper VBRs closed before 21:56 [<a href="#r3">3</a>, p. 4]. That bound is the disconnect at 21:56, not the buckling at 21:48 to 21:49.</li>
+<li><strong>Only the middle VBR closed.</strong> The contractor's model with both VBRs closed puts the pipe 3.2 to 3.5 in off center at the blind shear ram, and with only the middle VBR closed 5 in, against 5.5 in from laser scans [<a href="#r1">1</a>, pp. 28-29].
+<ul><li>To explain the closed upper VBR and its locks, the contractor points to the period after the explosion and the loss of control power.</li>
+<li>Sea water pressure of 2,200 psig against a lower bore pressure of 1,000 to 1,700 psig then gave a moderate closing force. That force pushed the upper VBR in until it met the already buckled pipe [<a href="#r1">1</a>, p. 29].</li></ul></li>
+</ul>
+<h3>2.3 The inputs</h3>
+<p>Table 1 lists every input to the rebuild, each a published value with its printed page. The rebuild uses no value that the reports do not print.</p>
+<figure class="tb" id="mc2-tab1"><div class="tablewrap"><table class="data basis"><caption>Table 1. Published inputs to the buckling calculation</caption><thead><tr><th scope="col">Item</th><th scope="col">Published value</th><th scope="col">Source</th></tr></thead><tbody>
+<tr><th scope="row">Drill pipe across the BOP</th><td>5-1/2 in, 21.9 pounds per foot; outside diameter 5.5 in, inside diameter 4.78 in</td><td>[<a href="#r1">1</a>, p. 26]</td></tr>
+<tr><th scope="row">Young's modulus, E</th><td>29,000,000 psi</td><td>[<a href="#r1">1</a>, p. 26]</td></tr>
+<tr><th scope="row">Spans and end condition</th><td>27.1 ft (upper annular to upper VBR) and 31.2 ft (to middle VBR); effective length factor k = 0.7, one end pinned and one fixed. DNV's model figure labels 27.3 ft between the upper annular and the upper VBR</td><td>[<a href="#r1">1</a>, p. 26]; [<a href="#r3">3</a>, p. 149, Figure 127]</td></tr>
+<tr><th scope="row">Published Euler loads</th><td>106,556 lb (27.1 ft) and 80,391 lb (31.2 ft)</td><td>[<a href="#r1">1</a>, p. 26]</td></tr>
+<tr><th scope="row">Published finite element critical loads</th><td>75,000 lb, only the middle VBR closed (adopted); 108,000 to 114,000 lb (contractor) and 110,000 to 113,568 lb (DNV) with the upper VBR closed</td><td>[<a href="#r1">1</a>, pp. 27, 30]; [<a href="#r3">3</a>, p. 149, §6.5.1]</td></tr>
+<tr><th scope="row">Pressure outside the pipe at the BOP, Po</th><td>1,200 psia, assumed by the contractor (shut-in cases 1 to 2C and flowing cases 3A to 3D)</td><td>[<a href="#r1">1</a>, pp. 30, 32]</td></tr>
+<tr><th scope="row">Load cases</th><td>Ten cases: four with the well not flowing (1 to 2C), six with flow up the drill pipe (3A to 4B); pressure inside the pipe, axial force, pressure term and effective compression for each</td><td>[<a href="#r1">1</a>, Tables 1 and 2, pp. 30, 32]</td></tr>
+<tr><th scope="row">BOP bore</th><td>18-3/4 in nominal; 18.882 in used for the off-center geometry</td><td>[<a href="#r1">1</a>, p. 28]</td></tr>
+<tr><th scope="row">Off-center distance at the blind shear ram</th><td>5.5 in from laser scans; 3.5 in (3.2 in on p. 29) from the contractor's model with both VBRs closed; 5 in with only the middle VBR closed</td><td>[<a href="#r1">1</a>, pp. 28-29]</td></tr>
+<tr><th scope="row">Wall thickness measured on a recovered section</th><td>0.386 in, average of section 83-Q (nominal (5.5 in − 4.78 in)/2 = 0.36 in)</td><td>[<a href="#r3">3</a>, p. 117, Table 21]</td></tr>
+</tbody></table></div></figure>
+
+<h2 id="s3">3 Effective compression</h2>
+<p>A pipe with a higher pressure inside than outside behaves, for buckling, as if it carried an extra compressive load. In the contractor's words, internal pressure "does not create compressive force in the conventional sense, but rather creates bending moments that lead to buckling just as actual compression force can" [<a href="#r1">1</a>, p. 25]. The contractor writes the effective compression as [<a href="#r1">1</a>, p. 26, eq. 3]:</p>
+<p class="eq">Fs = Fa + Pi·Ai − Po·Ao</p>
+<ul>
+<li>Fa is the true axial force in the pipe wall, compression positive; Pi and Po are the pressures inside and outside the pipe; Ai and Ao are the areas enclosed by the inside and outside diameters.</li>
+<li>The pipe is unstable when Fs exceeds the critical load.</li>
+<li>For the 5-1/2 in pipe, every 1 psi inside adds 17.95 lb of effective compression, and every 1 psi outside removes 23.76 lb.</li>
+</ul>
+<p>The equation comes from the tubing and riser literature [<a href="#r1">1</a>, p. 25; <a href="#r9">9</a>; <a href="#r10">10</a>], and DNV-OS-F101 notes the same effect [<a href="#r1">1</a>, p. 25; <a href="#r11">11</a>]. The sign convention, the section properties and a worked example for case 2B are in <a href="#deriv">Appendix F</a>.</p>
+
+<h2 id="s4">4 The published cases rebuilt</h2>
+<p>The contractor gives ten load cases: four with the well shut in at a pipe ram and not flowing (cases 1 to 2C), and six with flow up the drill pipe (cases 3A to 4B) [<a href="#r1">1</a>, Tables 1 and 2, pp. 30, 32]. Table 2 sets each published effective compression beside the rebuilt value from the same Pi, Po and Fa, and Figure 3 plots the difference. Table E1 in <a href="#checks">Appendix E</a> gives the full table, with the pressures and the pressure terms.</p>
+<figure class="tb" id="mc2-tab2"><div class="tablewrap"><table class="data"><caption>Table 2. Published and rebuilt effective compression, all ten cases</caption><thead><tr><th scope="col">Case</th><th scope="col">Time or flow</th><th scope="col">Fs, published (lb)</th><th scope="col">Fs, rebuilt (lb)</th><th scope="col">Rebuilt − published (lb)</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td>~21:47</td><td>6,400</td><td>6,394</td><td>−6</td></tr>
+<tr><th scope="row">2A</th><td>21:48</td><td>75,300</td><td>76,414</td><td>+1,114</td></tr>
+<tr><th scope="row">2B</th><td>21:49</td><td>101,300</td><td>101,474</td><td>+174</td></tr>
+<tr><th scope="row">2C</th><td>At explosion</td><td>104,900</td><td>105,066</td><td>+166</td></tr>
+<tr><th scope="row">3A</th><td>20 bpm</td><td>56,000</td><td>55,764</td><td>−236</td></tr>
+<tr><th scope="row">3B</th><td>21.5 bpm</td><td>75,000</td><td>74,845</td><td>−155</td></tr>
+<tr><th scope="row">3C</th><td>23 bpm</td><td>94,500</td><td>94,560</td><td>+60</td></tr>
+<tr><th scope="row">3D</th><td>23.5 bpm</td><td>104,500</td><td>104,585</td><td>+85</td></tr>
+<tr><th scope="row">4A</th><td>22 bpm, pipe parted</td><td>63,600</td><td>61,243</td><td>−2,357</td></tr>
+<tr><th scope="row">4B</th><td>23 bpm, pipe parted</td><td>80,700</td><td>80,701</td><td>+1</td></tr>
+</tbody></table></div><ol class="notes"><li>Published: the contractor's Table 1 (cases 1 to 2C, well not flowing, p. 30) and Table 2 (cases 3A to 4B, flow up the drill pipe, p. 32) [<a href="#r1">1</a>], rounded to 100 lb. Rebuilt from the published Pi, Po and Fa of each case.</li><li>Case 4A uses the 1,300 psia riser pressure the report gives; 1,200 psia reproduces the printed value (Appendix E).</li><li>The full table, with Pi, Po, Fa and the pressure terms, is <a href="#mc2-tabe1">Table E1</a> in Appendix E.</li></ol></figure>
+<figure class="mcf" id="mc2-fig2"><div class="cw"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 458" role="group" aria-label="Rebuilt minus published effective compression for the ten published cases, in lb: 1 −6, 2A +1,114, 2B +174, 2C +166, 3A −236, 3B −155, 3C +60, 3D +85, 4A −2,357, 4B +1." font-family="Segoe UI,Arial,Helvetica,sans-serif" class="mcf-chart ix" data-kind="fixed"><rect width="640" height="458" fill="#ffffff"/><line x1="128.0" y1="12" x2="128.0" y2="392" stroke="#e3e8ec"/><text x="128.0" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">−2,500</text><line x1="188.2" y1="12" x2="188.2" y2="392" stroke="#e3e8ec"/><text x="188.2" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">−2,000</text><line x1="248.5" y1="12" x2="248.5" y2="392" stroke="#e3e8ec"/><text x="248.5" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">−1,500</text><line x1="308.8" y1="12" x2="308.8" y2="392" stroke="#e3e8ec"/><text x="308.8" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">−1,000</text><line x1="369.0" y1="12" x2="369.0" y2="392" stroke="#e3e8ec"/><text x="369.0" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">−500</text><line x1="429.2" y1="12" x2="429.2" y2="392" stroke="#e3e8ec"/><text x="429.2" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0</text><line x1="489.5" y1="12" x2="489.5" y2="392" stroke="#e3e8ec"/><text x="489.5" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">+500</text><line x1="549.8" y1="12" x2="549.8" y2="392" stroke="#e3e8ec"/><text x="549.8" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">+1,000</text><line x1="610.0" y1="12" x2="610.0" y2="392" stroke="#e3e8ec"/><text x="610.0" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">+1,500</text><line x1="128" y1="12" x2="128" y2="392" stroke="#1d2b36" stroke-width="0.8"/><text x="369.0" y="424.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2b36">Rebuilt − published effective compression (lb)</text><line x1="429.2" y1="12" x2="429.2" y2="392" stroke="#1d2b36" stroke-width="0.8"/><text x="120.0" y="35.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">1 (~21:47)</text><text x="120.0" y="73.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">2A (21:48)</text><line x1="124" y1="50.0" x2="610" y2="50.0" stroke="#f0f3f5"/><text x="120.0" y="111.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">2B (21:49)</text><line x1="124" y1="88.0" x2="610" y2="88.0" stroke="#f0f3f5"/><text x="120.0" y="149.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">2C (At explosion)</text><line x1="124" y1="126.0" x2="610" y2="126.0" stroke="#f0f3f5"/><text x="120.0" y="187.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">3A (20 bpm)</text><line x1="124" y1="164.0" x2="610" y2="164.0" stroke="#f0f3f5"/><text x="120.0" y="225.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">3B (21.5 bpm)</text><line x1="124" y1="202.0" x2="610" y2="202.0" stroke="#f0f3f5"/><text x="120.0" y="263.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">3C (23 bpm)</text><line x1="124" y1="240.0" x2="610" y2="240.0" stroke="#f0f3f5"/><text x="120.0" y="301.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">3D (23.5 bpm)</text><line x1="124" y1="278.0" x2="610" y2="278.0" stroke="#f0f3f5"/><text x="120.0" y="333.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">4A (22 bpm, pipe</text><text x="120.0" y="345.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">parted)</text><line x1="124" y1="316.0" x2="610" y2="316.0" stroke="#f0f3f5"/><text x="120.0" y="371.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">4B (23 bpm, pipe</text><text x="120.0" y="383.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">parted)</text><line x1="124" y1="354.0" x2="610" y2="354.0" stroke="#f0f3f5"/><g class="sr" id="mc2-fig2-s0" data-band="Shut-in cases 1 to 2C"><rect x="428.5" y="19.0" width="1.0" height="11" rx="2" fill="#2a78d6"><title>Shut-in cases 1 to 2C. Case 1, ~21:47: −6 lb</title></rect><rect x="429.2" y="57.0" width="134.2" height="11" rx="2" fill="#2a78d6"><title>Shut-in cases 1 to 2C. Case 2A, 21:48: +1,114 lb</title></rect><rect x="429.2" y="95.0" width="21.0" height="11" rx="2" fill="#2a78d6"><title>Shut-in cases 1 to 2C. Case 2B, 21:49: +174 lb</title></rect><rect x="429.2" y="133.0" width="20.0" height="11" rx="2" fill="#2a78d6"><title>Shut-in cases 1 to 2C. Case 2C, At explosion: +166 lb</title></rect></g><g class="sr" id="mc2-fig2-s1" data-band="Flowing cases 3A to 4B"><rect x="400.8" y="184.0" width="28.5" height="11" rx="2" fill="#eb6834"><title>Flowing cases 3A to 4B. Case 3A, 20 bpm: −236 lb</title></rect><rect x="410.6" y="222.0" width="18.6" height="11" rx="2" fill="#eb6834"><title>Flowing cases 3A to 4B. Case 3B, 21.5 bpm: −155 lb</title></rect><rect x="429.2" y="260.0" width="7.2" height="11" rx="2" fill="#eb6834"><title>Flowing cases 3A to 4B. Case 3C, 23 bpm: +60 lb</title></rect><rect x="429.2" y="298.0" width="10.3" height="11" rx="2" fill="#eb6834"><title>Flowing cases 3A to 4B. Case 3D, 23.5 bpm: +85 lb</title></rect><rect x="145.2" y="336.0" width="284.0" height="11" rx="2" fill="#eb6834"><title>Flowing cases 3A to 4B. Case 4A, 22 bpm, pipe parted: −2,357 lb</title></rect><rect x="429.2" y="374.0" width="1.0" height="11" rx="2" fill="#eb6834"><title>Flowing cases 3A to 4B. Case 4B, 23 bpm, pipe parted: +1 lb</title></rect></g><g class="lg" data-band="Shut-in cases 1 to 2C"><rect x="16" y="433" width="151.6" height="18" fill="transparent"/><rect x="20" y="437" width="22" height="10" rx="2" fill="#2a78d6"/><text x="48.0" y="446.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Shut-in cases 1 to 2C</text></g><g class="lg" data-band="Flowing cases 3A to 4B"><rect x="185.6" y="433" width="157.2" height="18" fill="transparent"/><rect x="189.6" y="437" width="22" height="10" rx="2" fill="#eb6834"/><text x="217.6" y="446.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Flowing cases 3A to 4B</text></g></svg></div><figcaption><strong>Figure 3. Rebuilt minus published effective compression, all ten cases</strong></figcaption><ol class="notes"><li>Eight of ten cases rebuild within 236 lb of the published value; cases 2A and 4A stand out (Appendix E).</li><li>Bars: the last column of Table 2, Fs rebuilt minus Fs published, in lb. The published values are rounded to 100 lb. Case 4A uses the riser pressure of 1,300 psia outside the pipe that the report gives for it.</li><li>In the shut-in cases a pipe ram has sealed the well; in the flowing cases the well flows up the drill pipe.</li></ol><p class="hint notes ix-hint">Point at a case for its values. Select a legend key to hide or show a series; with the keyboard, use Tab, then Enter or Space.</p></figure>
+<p>What the rebuild shows:</p>
+<ul>
+<li><strong>Eight of the ten cases</strong> rebuild to within 236 lb of the published value. The largest of these, in cases 3A and 3B, come from a pressure term printed to the nearest 1,000 lb.</li>
+<li><strong>Case 2A, 21:48.</strong> Rebuilt, Fs is 76,414 lb against 75,300 lb published, +1,114 lb, which equals 62 psi of pressure inside the pipe. Either way, case 2A sits at the adopted 75,000 lb critical load (ratio 1.02 rebuilt, 1.00 published), so the contractor's verdict, "Maybe", stands.</li>
+<li><strong>Case 4A, pipe parted.</strong> The printed value matches 1,200 psia outside the pipe, not the 1,300 psia riser pressure the report gives for this case [<a href="#r1">1</a>, p. 32]. Both values put it below every critical load, so the verdict, "No", stands.</li>
+<li><strong>The pipe wall was in tension</strong> in all four shut-in cases, from 35,800 lb at about 21:47 to 11,600 lb at the explosion (Fa = −35,800 to −11,600 lb) [<a href="#r1">1</a>, p. 30]. The pipe as a whole was at the same time in effective compression of up to 105,066 lb. A check of the wall force alone would have shown no compression at all.</li>
+</ul>
+<p>The checks behind cases 2A and 4A, and of the wall stress and pressure difference the report states, are in <a href="#checks">Appendix E</a>.</p>
+
+<h2 id="s5">5 The critical load: which rams held the pipe</h2>
+<p>The critical load depends on the unsupported length of pipe, and that depends on which rams were closed. The contractor's Euler loads take the upper annular as a pinned end and a closed VBR as a fixed end, k = 0.7 [<a href="#r1">1</a>, p. 26]:</p>
+<ul>
+<li><strong>Both VBRs closed:</strong> 27.1 ft to the upper VBR, an Euler load of 106,556 lb.</li>
+<li><strong>Only the middle VBR closed:</strong> 31.2 ft to the middle VBR, an Euler load of 80,391 lb.</li>
+</ul>
+<p>Table 3 gives both, rebuilt, and the two finite element loads; Figure 4 places all four on the Euler curve.</p>
+<figure class="tb" id="mc2-tab3"><div class="tablewrap"><table class="data"><caption>Table 3. Critical loads: published, rebuilt and the Euler length each one implies</caption><thead><tr><th scope="col">Critical load</th><th scope="col">Span L (ft)</th><th scope="col">k</th><th scope="col">Effective length kL, or Euler length of the load (ft)</th><th scope="col">Published (lb)</th><th scope="col">Rebuilt (lb)</th><th scope="col">Effective length factor implied</th></tr></thead><tbody>
+<tr><th scope="row">Euler, upper and middle VBR closed</th><td>27.1</td><td>0.7</td><td>18.97</td><td>106,556</td><td>106,556</td><td>0.70</td></tr>
+<tr><th scope="row">Euler, only the middle VBR closed</th><td>31.2</td><td>0.7</td><td>21.84</td><td>80,391</td><td>80,391</td><td>0.70</td></tr>
+<tr><th scope="row">Contractor FEA, only the middle VBR closed (adopted)</th><td>31.2</td><td>not stated</td><td>22.61</td><td>75,000</td><td>not rebuilt</td><td>0.72</td></tr>
+<tr><th scope="row">DNV FEA, upper VBR holding the pipe</th><td>27.3</td><td>not stated</td><td>18.38</td><td>113,568</td><td>not rebuilt</td><td>0.67</td></tr>
+</tbody></table></div><ol class="notes"><li>Sources: Euler loads and spans [<a href="#r1">1</a>, p. 26]; contractor FEA [<a href="#r1">1</a>, p. 30]; DNV [<a href="#r3">3</a>, p. 149, §6.5.1].</li><li>Rebuilt: π²EI/(kL)², with I = 19.29 in⁴ [<a href="#r7">7</a>; <a href="#r8">8</a>; Appendix D]. For the finite element loads, the length is the Euler length that gives the same load P, π(EI/P)<sup>1/2</sup>, and the factor is that length over the span. The finite element models include the tool joint and the ram geometry, so the implied factor is a comparison, not an input the reports state.</li></ol></figure>
+<figure class="mcf" id="mc2-fig3"><div class="cw"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 366" role="group" aria-label="Euler critical load against effective length for the 5-1/2 in drill pipe, rebuilt, with the published Euler loads of 106,556 and 80,391 lb and the finite element loads of 75,000 and 113,568 lb placed at Euler lengths of 22.6 and 18.4 ft." font-family="Segoe UI,Arial,Helvetica,sans-serif" class="mcf-chart ix" data-kind="fixed"><rect width="640" height="366" fill="#ffffff"/><line x1="76" y1="284.0" x2="620" y2="284.0" stroke="#e3e8ec"/><text x="70.0" y="288.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">40</text><line x1="76" y1="250.2" x2="620" y2="250.2" stroke="#e3e8ec"/><text x="70.0" y="254.2" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">60</text><line x1="76" y1="216.5" x2="620" y2="216.5" stroke="#e3e8ec"/><text x="70.0" y="220.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">80</text><line x1="76" y1="182.8" x2="620" y2="182.8" stroke="#e3e8ec"/><text x="70.0" y="186.8" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">100</text><line x1="76" y1="149.0" x2="620" y2="149.0" stroke="#e3e8ec"/><text x="70.0" y="153.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">120</text><line x1="76" y1="115.2" x2="620" y2="115.2" stroke="#e3e8ec"/><text x="70.0" y="119.2" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">140</text><line x1="76" y1="81.5" x2="620" y2="81.5" stroke="#e3e8ec"/><text x="70.0" y="85.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">160</text><line x1="76" y1="47.8" x2="620" y2="47.8" stroke="#e3e8ec"/><text x="70.0" y="51.8" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">180</text><line x1="76" y1="14.0" x2="620" y2="14.0" stroke="#e3e8ec"/><text x="70.0" y="18.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">200</text><line x1="76.0" y1="14" x2="76.0" y2="284" stroke="#f0f3f5"/><text x="76.0" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">14</text><line x1="136.4" y1="14" x2="136.4" y2="284" stroke="#f0f3f5"/><text x="136.4" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">16</text><line x1="196.9" y1="14" x2="196.9" y2="284" stroke="#f0f3f5"/><text x="196.9" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">18</text><line x1="257.3" y1="14" x2="257.3" y2="284" stroke="#f0f3f5"/><text x="257.3" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">20</text><line x1="317.8" y1="14" x2="317.8" y2="284" stroke="#f0f3f5"/><text x="317.8" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">22</text><line x1="378.2" y1="14" x2="378.2" y2="284" stroke="#f0f3f5"/><text x="378.2" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">24</text><line x1="438.7" y1="14" x2="438.7" y2="284" stroke="#f0f3f5"/><text x="438.7" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">26</text><line x1="499.1" y1="14" x2="499.1" y2="284" stroke="#f0f3f5"/><text x="499.1" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">28</text><line x1="559.6" y1="14" x2="559.6" y2="284" stroke="#f0f3f5"/><text x="559.6" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">30</text><line x1="620.0" y1="14" x2="620.0" y2="284" stroke="#f0f3f5"/><text x="620.0" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">32</text><rect x="76" y="14" width="544" height="270" fill="none" stroke="#1d2b36" stroke-width="0.8"/><text x="348.0" y="316.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2b36">Effective length, kL (ft)</text><text x="14.0" y="149.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2b36" transform="rotate(-90 14 149.0)">Critical load (thousand lb)</text><clipPath id="mc2-fig3-clip"><rect x="76" y="14" width="544" height="270"/></clipPath><g class="sr" id="mc2-fig3-s0" data-band="Euler load, rebuilt" clip-path="url(#mc2-fig3-clip)"><polyline points="76.0,21.4 83.6,32.8 91.1,43.7 98.7,54.1 106.2,63.9 113.8,73.3 121.3,82.2 128.9,90.6 136.4,98.7 144.0,106.5 151.6,113.8 159.1,120.9 166.7,127.6 174.2,134.0 181.8,140.2 189.3,146.1 196.9,151.8 204.4,157.2 212.0,162.4 219.6,167.4 227.1,172.3 234.7,176.9 242.2,181.3 249.8,185.6 257.3,189.7 264.9,193.7 272.4,197.5 280.0,201.2 287.6,204.8 295.1,208.2 302.7,211.5 310.2,214.7 317.8,217.8 325.3,220.8 332.9,223.7 340.4,226.5 348.0,229.2 355.6,231.8 363.1,234.3 370.7,236.8 378.2,239.2 385.8,241.5 393.3,243.7 400.9,245.9 408.4,248.0 416.0,250.0 423.6,252.0 431.1,253.9 438.7,255.8 446.2,257.6 453.8,259.4 461.3,261.1 468.9,262.7 476.4,264.4 484.0,265.9 491.6,267.5 499.1,269.0 506.7,270.4 514.2,271.8 521.8,273.2 529.3,274.6 536.9,275.9 544.4,277.1 552.0,278.4 559.6,279.6 567.1,280.8 574.7,281.9 582.2,283.1 589.8,284.2 597.3,285.2 604.9,286.3 612.4,287.3 620.0,288.3" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"><title>Euler load, rebuilt: π²EI/(kL)², in steps of 0.25 ft</title></polyline></g><g class="sr" id="mc2-fig3-s1" data-band="Published Euler loads"><rect x="221.7" y="167.2" width="9" height="9" fill="none" stroke="#1a8a5c" stroke-width="2"><title>Published Euler load, 27.1 ft, k 0.7: 106,556 lb at kL = 18.97 ft</title></rect><rect x="308.4" y="211.3" width="9" height="9" fill="none" stroke="#1a8a5c" stroke-width="2"><title>Published Euler load, 31.2 ft, k 0.7: 80,391 lb at kL = 21.84 ft</title></rect></g><g class="sr" id="mc2-fig3-s2" data-band="Finite element loads at their Euler length"><circle cx="336.3" cy="224.9" r="4.5" fill="#b42318" stroke="#ffffff" stroke-width="1.5"><title>Finite element load, contractor, middle VBR only: 75,000 lb at an Euler length of 22.61 ft</title></circle><circle cx="208.2" cy="159.9" r="4.5" fill="#b42318" stroke="#ffffff" stroke-width="1.5"><title>Finite element load, DNV, upper VBR: 113,568 lb at an Euler length of 18.38 ft</title></circle></g><g class="lg" data-band="Euler load, rebuilt"><rect x="16" y="325" width="140.39999999999998" height="18" fill="transparent"/><line x1="20" y1="334" x2="42" y2="334" stroke="#2a78d6" stroke-width="2.2"/><text x="48.0" y="338.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Euler load, rebuilt</text></g><g class="lg" data-band="Published Euler loads"><rect x="174.39999999999998" y="325" width="151.6" height="18" fill="transparent"/><rect x="184.89999999999998" y="329.5" width="9" height="9" fill="none" stroke="#1a8a5c" stroke-width="2"/><text x="206.4" y="338.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Published Euler loads</text></g><g class="lg" data-band="Finite element loads at their Euler length"><rect x="16" y="341" width="269.2" height="18" fill="transparent"/><circle cx="31" cy="350" r="4.5" fill="#b42318"/><text x="48.0" y="354.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Finite element loads at their Euler length</text></g></svg></div><figcaption><strong>Figure 4. Critical loads on the Euler curve of the 5-1/2 in drill pipe</strong></figcaption><ol class="notes"><li>The published Euler loads lie on the curve; the adopted 75,000 lb sits at a longer length than either Euler case.</li><li>Curve: π²EI/(kL)² [<a href="#r7">7</a>] in steps of 0.25 ft. Squares: the contractor's Euler loads at kL = 0.7 × 27.1 and 0.7 × 31.2 ft. Dots: the finite element loads placed at the Euler length that gives the same load.</li><li>The loads of the published cases are compared with these critical loads in Table 4 and Figure 5.</li></ol><p class="hint notes ix-hint">Point at the chart for values. Select a legend key to hide or show a series; with the keyboard, use Tab, then Enter or Space.</p></figure>
+<ul>
+<li>Both Euler loads rebuild exactly, at kL = 18.97 ft and 21.84 ft.</li>
+<li>DNV's 113,568 lb, read as an Euler length, is close to the contractor's k = 0.7 on the 27.3 ft length labeled on DNV's model figure.</li>
+<li>The contractor's adopted 75,000 lb is 7% below its own Euler load for the 31.2 ft span, while its finite element loads with both VBRs closed lie above Euler. The report does not explain why; this is listed as open in <a href="#open">Appendix B</a>.</li>
+</ul>
+<p>How each finite element load is read as an Euler length is in <a href="#deriv">Appendix F</a>.</p>
+
+<h2 id="s6">6 Effective compression against the critical load</h2>
+<p>Table 4 divides the rebuilt effective compression of each case by each of the four critical loads. Figure 5 draws the comparison the result turns on: the same loads over the lowest critical load of each ram case, 75,000 lb with only the middle VBR closed and 106,556 lb with both closed. A ratio of 1 or more means the load reaches the critical load.</p>
+<div class="mc2-pair"><figure class="tb" id="mc2-tab4"><div class="tablewrap"><table class="data"><caption>Table 4. Rebuilt effective compression over each critical load</caption><thead><tr><th scope="col">Case</th><th scope="col">Fs, rebuilt (lb)</th><th scope="col">Over 75,000 lb</th><th scope="col">Over 80,391 lb</th><th scope="col">Over 106,556 lb</th><th scope="col">Over 113,568 lb</th><th scope="col">Contractor's printed verdict (buckled in BOP)</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td>6,394</td><td>0.09</td><td>0.08</td><td>0.06</td><td>0.06</td><td>No (in riser)</td></tr>
+<tr><th scope="row">2A</th><td>76,414</td><td><strong>1.02</strong></td><td>0.95</td><td>0.72</td><td>0.67</td><td>Maybe</td></tr>
+<tr><th scope="row">2B</th><td>101,474</td><td><strong>1.35</strong></td><td><strong>1.26</strong></td><td>0.95</td><td>0.89</td><td>Yes</td></tr>
+<tr><th scope="row">2C</th><td>105,066</td><td><strong>1.40</strong></td><td><strong>1.31</strong></td><td>0.99</td><td>0.93</td><td>Yes</td></tr>
+<tr><th scope="row">3A</th><td>55,764</td><td>0.74</td><td>0.69</td><td>0.52</td><td>0.49</td><td>No</td></tr>
+<tr><th scope="row">3B</th><td>74,845</td><td>1.00</td><td>0.93</td><td>0.70</td><td>0.66</td><td>Only if UPR is not closed</td></tr>
+<tr><th scope="row">3C</th><td>94,560</td><td><strong>1.26</strong></td><td><strong>1.18</strong></td><td>0.89</td><td>0.83</td><td>Only if UPR is not closed</td></tr>
+<tr><th scope="row">3D</th><td>104,585</td><td><strong>1.39</strong></td><td><strong>1.30</strong></td><td>0.98</td><td>0.92</td><td>Maybe</td></tr>
+<tr><th scope="row">4A</th><td>61,243</td><td>0.82</td><td>0.76</td><td>0.57</td><td>0.54</td><td>No</td></tr>
+<tr><th scope="row">4B</th><td>80,701</td><td><strong>1.08</strong></td><td><strong>1.00</strong></td><td>0.76</td><td>0.71</td><td>Only if UPR is not closed</td></tr>
+</tbody></table></div><ol class="notes"><li>A ratio of 1 or more (bold) means the effective compression reaches that critical load. Critical loads as in Table 3.</li><li>Ratios are given to two decimals because the published inputs are rounded to 100 lb; bold follows the unrounded ratio, so case 3B over 75,000 lb (0.998) is not bold and case 4B over 80,391 lb (1.004) is.</li><li>Last column: the contractor's verdict as printed [<a href="#r1">1</a>, pp. 30, 32]; UPR and MPR as in <a href="#terms">Terms and acronyms</a>. Case 3B is printed at exactly 75,000 lb, so the contractor counts it as reaching the critical load; rebuilt, it is 155 lb below (0.998).</li></ol></figure><figure class="mcf" id="mc2-fig4"><div class="cw"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 490" role="group" aria-label="Rebuilt effective compression over the critical load for each case, in two ram cases. Only the middle VBR closed, over 75,000 lb: 1 0.09, 2A 1.02, 2B 1.35, 2C 1.40, 3A 0.74, 3B 1.00, 3C 1.26, 3D 1.39, 4A 0.82, 4B 1.08. Both VBRs closed, over 106,556 lb: 1 0.06, 2A 0.72, 2B 0.95, 2C 0.99, 3A 0.52, 3B 0.70, 3C 0.89, 3D 0.98, 4A 0.57, 4B 0.76." font-family="Segoe UI,Arial,Helvetica,sans-serif" class="mcf-chart ix" data-kind="fixed"><rect width="560" height="490" fill="#ffffff"/><line x1="128.0" y1="12" x2="128.0" y2="392" stroke="#e3e8ec"/><text x="128.0" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0.00</text><line x1="195.0" y1="12" x2="195.0" y2="392" stroke="#e3e8ec"/><text x="195.0" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0.25</text><line x1="262.0" y1="12" x2="262.0" y2="392" stroke="#e3e8ec"/><text x="262.0" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0.50</text><line x1="329.0" y1="12" x2="329.0" y2="392" stroke="#e3e8ec"/><text x="329.0" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0.75</text><line x1="396.0" y1="12" x2="396.0" y2="392" stroke="#e3e8ec"/><text x="396.0" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">1.00</text><line x1="463.0" y1="12" x2="463.0" y2="392" stroke="#e3e8ec"/><text x="463.0" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">1.25</text><line x1="530.0" y1="12" x2="530.0" y2="392" stroke="#e3e8ec"/><text x="530.0" y="406.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">1.50</text><line x1="128" y1="12" x2="128" y2="392" stroke="#1d2b36" stroke-width="0.8"/><text x="329.0" y="424.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2b36">Fs over the critical load (ratio, dimensionless)</text><text x="120.0" y="35.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">1 (~21:47)</text><text x="120.0" y="73.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">2A (21:48)</text><line x1="124" y1="50.0" x2="530" y2="50.0" stroke="#f0f3f5"/><text x="120.0" y="111.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">2B (21:49)</text><line x1="124" y1="88.0" x2="530" y2="88.0" stroke="#f0f3f5"/><text x="120.0" y="149.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">2C (At explosion)</text><line x1="124" y1="126.0" x2="530" y2="126.0" stroke="#f0f3f5"/><text x="120.0" y="187.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">3A (20 bpm)</text><line x1="124" y1="164.0" x2="530" y2="164.0" stroke="#f0f3f5"/><text x="120.0" y="225.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">3B (21.5 bpm)</text><line x1="124" y1="202.0" x2="530" y2="202.0" stroke="#f0f3f5"/><text x="120.0" y="263.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">3C (23 bpm)</text><line x1="124" y1="240.0" x2="530" y2="240.0" stroke="#f0f3f5"/><text x="120.0" y="301.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">3D (23.5 bpm)</text><line x1="124" y1="278.0" x2="530" y2="278.0" stroke="#f0f3f5"/><text x="120.0" y="333.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">4A (22 bpm, pipe</text><text x="120.0" y="345.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">parted)</text><line x1="124" y1="316.0" x2="530" y2="316.0" stroke="#f0f3f5"/><text x="120.0" y="371.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">4B (23 bpm, pipe</text><text x="120.0" y="383.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">parted)</text><line x1="124" y1="354.0" x2="530" y2="354.0" stroke="#f0f3f5"/><g class="sr" id="mc2-fig4-s0" data-band="Only the middle VBR closed: Fs over 75,000 lb"><path d="M128 19.0h19.8a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-19.8z" fill="#b42318"><title>Only the middle VBR closed: Fs over 75,000 lb. Case 1, ~21:47: 0.09</title></path><path d="M128 57.0h270.1a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-270.1z" fill="#b42318"><title>Only the middle VBR closed: Fs over 75,000 lb. Case 2A, 21:48: 1.02</title></path><path d="M128 95.0h359.6a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-359.6z" fill="#b42318"><title>Only the middle VBR closed: Fs over 75,000 lb. Case 2B, 21:49: 1.35</title></path><path d="M128 133.0h372.4a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-372.4z" fill="#b42318"><title>Only the middle VBR closed: Fs over 75,000 lb. Case 2C, At explosion: 1.40</title></path><path d="M128 171.0h196.3a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-196.3z" fill="#b42318"><title>Only the middle VBR closed: Fs over 75,000 lb. Case 3A, 20 bpm: 0.74</title></path><path d="M128 209.0h264.4a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-264.4z" fill="#b42318"><title>Only the middle VBR closed: Fs over 75,000 lb. Case 3B, 21.5 bpm: 1.00</title></path><path d="M128 247.0h334.9a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-334.9z" fill="#b42318"><title>Only the middle VBR closed: Fs over 75,000 lb. Case 3C, 23 bpm: 1.26</title></path><path d="M128 285.0h370.7a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-370.7z" fill="#b42318"><title>Only the middle VBR closed: Fs over 75,000 lb. Case 3D, 23.5 bpm: 1.39</title></path><path d="M128 323.0h215.8a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-215.8z" fill="#b42318"><title>Only the middle VBR closed: Fs over 75,000 lb. Case 4A, 22 bpm, pipe parted: 0.82</title></path><path d="M128 361.0h285.4a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-285.4z" fill="#b42318"><title>Only the middle VBR closed: Fs over 75,000 lb. Case 4B, 23 bpm, pipe parted: 1.08</title></path></g><g class="sr" id="mc2-fig4-s1" data-band="Both VBRs closed: Fs over 106,556 lb"><path d="M128 32.0h13.1a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-13.1z" fill="#1a8a5c"><title>Both VBRs closed: Fs over 106,556 lb. Case 1, ~21:47: 0.06</title></path><path d="M128 70.0h189.2a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-189.2z" fill="#1a8a5c"><title>Both VBRs closed: Fs over 106,556 lb. Case 2A, 21:48: 0.72</title></path><path d="M128 108.0h252.2a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-252.2z" fill="#1a8a5c"><title>Both VBRs closed: Fs over 106,556 lb. Case 2B, 21:49: 0.95</title></path><path d="M128 146.0h261.3a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-261.3z" fill="#1a8a5c"><title>Both VBRs closed: Fs over 106,556 lb. Case 2C, At explosion: 0.99</title></path><path d="M128 184.0h137.3a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-137.3z" fill="#1a8a5c"><title>Both VBRs closed: Fs over 106,556 lb. Case 3A, 20 bpm: 0.52</title></path><path d="M128 222.0h185.2a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-185.2z" fill="#1a8a5c"><title>Both VBRs closed: Fs over 106,556 lb. Case 3B, 21.5 bpm: 0.70</title></path><path d="M128 260.0h234.8a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-234.8z" fill="#1a8a5c"><title>Both VBRs closed: Fs over 106,556 lb. Case 3C, 23 bpm: 0.89</title></path><path d="M128 298.0h260.0a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-260.0z" fill="#1a8a5c"><title>Both VBRs closed: Fs over 106,556 lb. Case 3D, 23.5 bpm: 0.98</title></path><path d="M128 336.0h151.0a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-151.0z" fill="#1a8a5c"><title>Both VBRs closed: Fs over 106,556 lb. Case 4A, 22 bpm, pipe parted: 0.57</title></path><path d="M128 374.0h200.0a3.0 3.0 0 0 1 3.0 3.0v5.0a3.0 3.0 0 0 1 -3.0 3.0h-200.0z" fill="#1a8a5c"><title>Both VBRs closed: Fs over 106,556 lb. Case 4B, 23 bpm, pipe parted: 0.76</title></path></g><g class="sr" id="mc2-fig4-s2" data-band="Ratio 1.0: the load reaches the critical load"><line x1="396.0" y1="12" x2="396.0" y2="392" stroke="#1d2b36" stroke-width="1.5" stroke-dasharray="5 4"><title>Ratio 1.0: the load reaches the critical load</title></line></g><g class="lg" data-band="Only the middle VBR closed: Fs over 75,000 lb"><rect x="16" y="433" width="286.0" height="18" fill="transparent"/><rect x="20" y="437" width="22" height="10" rx="2" fill="#b42318"/><text x="48.0" y="446.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Only the middle VBR closed: Fs over 75,000 lb</text></g><g class="lg" data-band="Both VBRs closed: Fs over 106,556 lb"><rect x="16" y="449" width="235.6" height="18" fill="transparent"/><rect x="20" y="453" width="22" height="10" rx="2" fill="#1a8a5c"/><text x="48.0" y="462.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Both VBRs closed: Fs over 106,556 lb</text></g><g class="lg" data-band="Ratio 1.0: the load reaches the critical load"><rect x="16" y="465" width="286.0" height="18" fill="transparent"/><line x1="20" y1="474" x2="42" y2="474" stroke="#1d2b36" stroke-width="2.2" stroke-dasharray="5 4"/><text x="48.0" y="478.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Ratio 1.0: the load reaches the critical load</text></g></svg></div><figcaption><strong>Figure 5. Effective compression over the critical load, by ram case</strong></figcaption><ol class="notes"><li>Shut-in cases 2A to 2C reach 1.0 only with the middle VBR closed alone.</li><li>Bars: the ratios of Table 4 over 75,000 lb (the contractor's FEA load, only the middle VBR closed) and over 106,556 lb (the 27.1 ft Euler load, both VBRs closed). The other two critical loads of Table 3 lie between and above these and are in Table 4.</li></ol><p class="hint notes ix-hint">Point at a case for its values. Select a legend key to hide or show a ram case or the reference line; with the keyboard, use Tab, then Enter or Space.</p></figure></div>
+<p>The verdict depends on the ram case:</p>
+<ul>
+<li><strong>Only the middle VBR closed.</strong> Cases 2A, 2B and 2C reach the adopted 75,000 lb (ratios 1.02, 1.35 and 1.40), and 2B and 2C also reach the 31.2 ft Euler load (1.26 and 1.31). This is the contractor's finding: the pipe buckled in the BOP from 21:48 or 21:49, before the explosion.
+<ul><li>Of the flowing cases, 3C, 3D and 4B reach 75,000 lb as well.</li>
+<li>Case 3B sits on the line: printed at exactly 75,000 lb, which the contractor counts as reaching it ("Only if UPR is not closed"), and rebuilt 155 lb below (0.998).</li></ul></li>
+<li><strong>Both VBRs closed.</strong> At the assumed 1,200 psia outside the pipe, no case reaches the 27.1 ft Euler load or DNV's 113,568 lb. The closest are case 2C at the explosion (0.99 of the Euler load) and the flowing case 3D (0.98).</li>
+</ul>
+<p>The finding that the pipe buckled under effective compression alone, with the well shut in, therefore rests on which rams were closed. The contractor concluded from the shape of the buckled pipe that the upper VBR was not fully closed; DNV found the upper VBRs closed with both locks set (Section 2.2). With both VBRs closed, the loads of cases 2B and 2C fall 1 to 11% short of the two critical loads for that case. Some further force, from flow or from pipe weight, as DNV and the JIT describe, would then be needed.</p>
+
+<h2 id="s7">7 Sensitivity: the pressure outside the pipe and the wall thickness</h2>
+<p>Two inputs move the answer most: the pressure outside the pipe at the BOP, Po, which the contractor assumed at 1,200 psia and did not measure [<a href="#r1">1</a>, p. 30], and the wall thickness. Figure 6 shows Fs of the shut-in cases as Po varies.</p>
+<figure class="mcf" id="mc2-fig5"><div class="cw"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 398" role="group" aria-label="Effective compression of the Table 1 cases against the pressure outside the pipe at the BOP. The contractor assumed 1,200 psia. Case 2A falls to 75,000 lb at 1,260 psia; case 2B at 2,314 psia." font-family="Segoe UI,Arial,Helvetica,sans-serif" class="mcf-chart ix" data-kind="fixed"><rect width="640" height="398" fill="#ffffff"/><line x1="76" y1="284.0" x2="620" y2="284.0" stroke="#e3e8ec"/><text x="70.0" y="288.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">−20</text><line x1="76" y1="250.2" x2="620" y2="250.2" stroke="#e3e8ec"/><text x="70.0" y="254.2" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">0</text><line x1="76" y1="216.5" x2="620" y2="216.5" stroke="#e3e8ec"/><text x="70.0" y="220.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">20</text><line x1="76" y1="182.8" x2="620" y2="182.8" stroke="#e3e8ec"/><text x="70.0" y="186.8" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">40</text><line x1="76" y1="149.0" x2="620" y2="149.0" stroke="#e3e8ec"/><text x="70.0" y="153.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">60</text><line x1="76" y1="115.2" x2="620" y2="115.2" stroke="#e3e8ec"/><text x="70.0" y="119.2" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">80</text><line x1="76" y1="81.5" x2="620" y2="81.5" stroke="#e3e8ec"/><text x="70.0" y="85.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">100</text><line x1="76" y1="47.8" x2="620" y2="47.8" stroke="#e3e8ec"/><text x="70.0" y="51.8" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">120</text><line x1="76" y1="14.0" x2="620" y2="14.0" stroke="#e3e8ec"/><text x="70.0" y="18.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">140</text><line x1="76.0" y1="14" x2="76.0" y2="284" stroke="#f0f3f5"/><text x="76.0" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0</text><line x1="184.8" y1="14" x2="184.8" y2="284" stroke="#f0f3f5"/><text x="184.8" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">500</text><line x1="293.6" y1="14" x2="293.6" y2="284" stroke="#f0f3f5"/><text x="293.6" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">1,000</text><line x1="402.4" y1="14" x2="402.4" y2="284" stroke="#f0f3f5"/><text x="402.4" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">1,500</text><line x1="511.2" y1="14" x2="511.2" y2="284" stroke="#f0f3f5"/><text x="511.2" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">2,000</text><line x1="620.0" y1="14" x2="620.0" y2="284" stroke="#f0f3f5"/><text x="620.0" y="298.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">2,500</text><rect x="76" y="14" width="544" height="270" fill="none" stroke="#1d2b36" stroke-width="0.8"/><text x="348.0" y="316.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2b36">Pressure outside the pipe at the BOP, Po (psia)</text><text x="14.0" y="149.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2b36" transform="rotate(-90 14 149.0)">Effective compression, Fs (thousand lb)</text><clipPath id="mc2-fig5-clip"><rect x="76" y="14" width="544" height="270"/></clipPath><g class="sr" id="mc2-fig5-s0" data-band="Case 1" clip-path="url(#mc2-fig5-clip)"><polyline points="76.0,191.4 86.9,193.4 97.8,195.4 108.6,197.4 119.5,199.4 130.4,201.4 141.3,203.4 152.2,205.4 163.0,207.4 173.9,209.4 184.8,211.4 195.7,213.4 206.6,215.4 217.4,217.4 228.3,219.4 239.2,221.4 250.1,223.4 261.0,225.4 271.8,227.4 282.7,229.4 293.6,231.4 304.5,233.4 315.4,235.5 326.2,237.5 337.1,239.5 348.0,241.5 358.9,243.5 369.8,245.5 380.6,247.5 391.5,249.5 402.4,251.5 413.3,253.5 424.2,255.5 435.0,257.5 445.9,259.5 456.8,261.5 467.7,263.5 478.6,265.5 489.4,267.5 500.3,269.5 511.2,271.5 522.1,273.5 533.0,275.5 543.8,277.5 554.7,279.6 565.6,281.6 576.5,283.6 587.4,285.6 598.2,287.6 609.1,289.6 620.0,291.6" fill="none" stroke="#5a6b76" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3"><title>Case 1: Fs 6,394 lb at the assumed Po of 1,200 psia</title></polyline></g><g class="sr" id="mc2-fig5-s1" data-band="Case 2A" clip-path="url(#mc2-fig5-clip)"><polyline points="76.0,73.2 86.9,75.2 97.8,77.2 108.6,79.2 119.5,81.2 130.4,83.2 141.3,85.2 152.2,87.2 163.0,89.2 173.9,91.2 184.8,93.2 195.7,95.2 206.6,97.2 217.4,99.3 228.3,101.3 239.2,103.3 250.1,105.3 261.0,107.3 271.8,109.3 282.7,111.3 293.6,113.3 304.5,115.3 315.4,117.3 326.2,119.3 337.1,121.3 348.0,123.3 358.9,125.3 369.8,127.3 380.6,129.3 391.5,131.3 402.4,133.3 413.3,135.3 424.2,137.3 435.0,139.3 445.9,141.3 456.8,143.4 467.7,145.4 478.6,147.4 489.4,149.4 500.3,151.4 511.2,153.4 522.1,155.4 533.0,157.4 543.8,159.4 554.7,161.4 565.6,163.4 576.5,165.4 587.4,167.4 598.2,169.4 609.1,171.4 620.0,173.4" fill="none" stroke="#8a5cc2" stroke-width="2" stroke-linejoin="round"><title>Case 2A: Fs 76,414 lb at the assumed Po of 1,200 psia</title></polyline></g><g class="sr" id="mc2-fig5-s2" data-band="Case 2B" clip-path="url(#mc2-fig5-clip)"><polyline points="76.0,30.9 86.9,32.9 97.8,34.9 108.6,36.9 119.5,38.9 130.4,40.9 141.3,42.9 152.2,44.9 163.0,46.9 173.9,48.9 184.8,50.9 195.7,53.0 206.6,55.0 217.4,57.0 228.3,59.0 239.2,61.0 250.1,63.0 261.0,65.0 271.8,67.0 282.7,69.0 293.6,71.0 304.5,73.0 315.4,75.0 326.2,77.0 337.1,79.0 348.0,81.0 358.9,83.0 369.8,85.0 380.6,87.0 391.5,89.0 402.4,91.0 413.3,93.0 424.2,95.0 435.0,97.1 445.9,99.1 456.8,101.1 467.7,103.1 478.6,105.1 489.4,107.1 500.3,109.1 511.2,111.1 522.1,113.1 533.0,115.1 543.8,117.1 554.7,119.1 565.6,121.1 576.5,123.1 587.4,125.1 598.2,127.1 609.1,129.1 620.0,131.1" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"><title>Case 2B: Fs 101,474 lb at the assumed Po of 1,200 psia</title></polyline></g><g class="sr" id="mc2-fig5-s3" data-band="Case 2C" clip-path="url(#mc2-fig5-clip)"><polyline points="76.0,24.8 86.9,26.8 97.8,28.9 108.6,30.9 119.5,32.9 130.4,34.9 141.3,36.9 152.2,38.9 163.0,40.9 173.9,42.9 184.8,44.9 195.7,46.9 206.6,48.9 217.4,50.9 228.3,52.9 239.2,54.9 250.1,56.9 261.0,58.9 271.8,60.9 282.7,62.9 293.6,64.9 304.5,66.9 315.4,68.9 326.2,70.9 337.1,73.0 348.0,75.0 358.9,77.0 369.8,79.0 380.6,81.0 391.5,83.0 402.4,85.0 413.3,87.0 424.2,89.0 435.0,91.0 445.9,93.0 456.8,95.0 467.7,97.0 478.6,99.0 489.4,101.0 500.3,103.0 511.2,105.0 522.1,107.0 533.0,109.0 543.8,111.0 554.7,113.0 565.6,115.0 576.5,117.1 587.4,119.1 598.2,121.1 609.1,123.1 620.0,125.1" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"><title>Case 2C: Fs 105,066 lb at the assumed Po of 1,200 psia</title></polyline></g><g class="sr" id="mc2-fig5-s4" data-band="75,000 lb, contractor FEA, middle VBR only"><line x1="76" y1="123.7" x2="620" y2="123.7" stroke="#b42318" stroke-width="1.4" stroke-dasharray="6 4"><title>75,000 lb, contractor FEA, middle VBR only</title></line></g><g class="sr" id="mc2-fig5-s5" data-band="106,556 lb, Euler, 27.1 ft"><line x1="76" y1="70.4" x2="620" y2="70.4" stroke="#1a8a5c" stroke-width="1.4" stroke-dasharray="8 3 2 3"><title>106,556 lb, Euler, 27.1 ft</title></line></g><g class="sr" id="mc2-fig5-s6" data-band="Po assumed, 1,200 psia"><line x1="337.1" y1="14" x2="337.1" y2="284" stroke="#1d2b36" stroke-width="1.4" stroke-dasharray="1 3"><title>Po assumed, 1,200 psia</title></line></g><g class="sr" id="mc2-fig5-s7" data-band="Bore pressure range on p. 29, low"><line x1="296.8" y1="14" x2="296.8" y2="284" stroke="#5a6b76" stroke-width="1.4" stroke-dasharray="3 3"><title>Bore pressure range on p. 29, low: 1,014.7 psia</title></line></g><g class="sr" id="mc2-fig5-s8" data-band="Bore pressure range on p. 29, high"><line x1="449.1" y1="14" x2="449.1" y2="284" stroke="#5a6b76" stroke-width="1.4" stroke-dasharray="3 3"><title>Bore pressure range on p. 29, high: 1,714.7 psia</title></line></g><g class="lg" data-band="Case 1"><rect x="16" y="325" width="67.6" height="18" fill="transparent"/><line x1="20" y1="334" x2="42" y2="334" stroke="#5a6b76" stroke-width="2.2" stroke-dasharray="2 3"/><text x="48.0" y="338.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Case 1</text></g><g class="lg" data-band="Case 2A"><rect x="101.6" y="325" width="73.19999999999999" height="18" fill="transparent"/><line x1="105.6" y1="334" x2="127.6" y2="334" stroke="#8a5cc2" stroke-width="2.2"/><text x="133.6" y="338.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Case 2A</text></g><g class="lg" data-band="Case 2B"><rect x="192.79999999999998" y="325" width="73.19999999999999" height="18" fill="transparent"/><line x1="196.79999999999998" y1="334" x2="218.79999999999998" y2="334" stroke="#2a78d6" stroke-width="2.2"/><text x="224.8" y="338.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Case 2B</text></g><g class="lg" data-band="Case 2C"><rect x="284.0" y="325" width="73.19999999999999" height="18" fill="transparent"/><line x1="288.0" y1="334" x2="310.0" y2="334" stroke="#eb6834" stroke-width="2.2" stroke-dasharray="6 4"/><text x="316.0" y="338.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Case 2C</text></g><g class="lg" data-band="75,000 lb, contractor FEA, middle VBR only"><rect x="16" y="341" width="269.2" height="18" fill="transparent"/><line x1="20" y1="350" x2="42" y2="350" stroke="#b42318" stroke-width="2.2" stroke-dasharray="6 4"/><text x="48.0" y="354.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">75,000 lb, contractor FEA, middle VBR only</text></g><g class="lg" data-band="106,556 lb, Euler, 27.1 ft"><rect x="303.2" y="341" width="179.6" height="18" fill="transparent"/><line x1="307.2" y1="350" x2="329.2" y2="350" stroke="#1a8a5c" stroke-width="2.2" stroke-dasharray="8 3 2 3"/><text x="335.2" y="354.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">106,556 lb, Euler, 27.1 ft</text></g><g class="lg" data-band="Po assumed, 1,200 psia"><rect x="16" y="357" width="157.2" height="18" fill="transparent"/><line x1="20" y1="366" x2="42" y2="366" stroke="#1d2b36" stroke-width="2.2" stroke-dasharray="1 3"/><text x="48.0" y="370.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Po assumed, 1,200 psia</text></g><g class="lg" data-band="Bore pressure range on p. 29, low"><rect x="191.2" y="357" width="218.79999999999998" height="18" fill="transparent"/><line x1="195.2" y1="366" x2="217.2" y2="366" stroke="#5a6b76" stroke-width="2.2" stroke-dasharray="3 3"/><text x="223.2" y="370.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Bore pressure range on p. 29, low</text></g><g class="lg" data-band="Bore pressure range on p. 29, high"><rect x="16" y="373" width="224.39999999999998" height="18" fill="transparent"/><line x1="20" y1="382" x2="42" y2="382" stroke="#5a6b76" stroke-width="2.2" stroke-dasharray="3 3"/><text x="48.0" y="386.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Bore pressure range on p. 29, high</text></g></svg></div><figcaption><strong>Figure 6. Effective compression of the shut-in cases against the pressure outside the pipe</strong></figcaption><ol class="notes"><li>Case 2A crosses 75,000 lb within 60 psi of the assumed 1,200 psia; cases 2B and 2C stay above it across the bore pressure range the report gives for after the explosion.</li><li>Lines: Fs from the equation of Section 3 with each case's published Pi and Fa and Po from 0 to 2,500 psia in steps of 50 psi; the slope is −Ao = −23.76 lb per psi.</li><li>Dotted lines: the assumed 1,200 psia [<a href="#r1">1</a>, p. 30] and the 1,000 to 1,700 psig BOP bore pressure the contractor assumed for its ram-closing calculation after the explosion [<a href="#r1">1</a>, p. 29], here 1,014.7 to 1,714.7 psia.</li></ol><p class="hint notes ix-hint">Point at the chart for values. Select a legend key to hide or show a series; with the keyboard, use Tab, then Enter or Space.</p></figure>
+<ul>
+<li><strong>Pressure outside the pipe.</strong> Each extra 1 psi outside the pipe takes 23.76 lb off Fs.
+<ul><li>Case 2A falls below 75,000 lb at Po = 1,260 psia, only 60 psi above the assumed value.</li>
+<li>Cases 2B and 2C stay above 75,000 lb across the 1,000 to 1,700 psig bore pressure the contractor gives for the period after the explosion [<a href="#r1">1</a>, p. 29].</li>
+<li>With both VBRs closed, case 2C reaches the 106,556 lb Euler load if Po is below 1,137 psia, only 63 psi below the assumed value. Across the same range its Fs is 92,837 to 109,468 lb, below DNV's 113,568 lb.</li></ul></li>
+<li><strong>Wall thickness.</strong> DNV measured an average wall of 0.386 in on a recovered section [<a href="#r3">3</a>, p. 117, Table 21], against the nominal 0.36 in. With the measured wall the Euler loads rise and Fs falls, so both effects move away from buckling. Case 2A would fall to 73,754 lb, below 75,000 lb.</li>
+</ul>
+<p>So the shut-in verdicts for 2B and 2C against 75,000 lb do not hang on these two inputs; the verdict for 2A does, and so does the verdict for 2C against the 27.1 ft Euler load. The detailed sensitivity values are in <a href="#sens">Appendix G</a>.</p>
+
+<h2 id="s8">8 Off center in the blind shear ram</h2>
+<p>Once the pipe buckles, its bow can travel sideways only until it meets the bore wall. Table 5 gives the space it had and the space it used.</p>
+<figure class="tb" id="mc2-tab5"><div class="tablewrap"><table class="data basis"><caption>Table 5. Off-center pipe in the blind shear ram: clearance, measured offset and the helix the load could form</caption><thead><tr><th scope="col">Quantity</th><th scope="col">Value</th><th scope="col">Source</th></tr></thead><tbody>
+<tr><th scope="row">Radial clearance, 18-3/4 in nominal bore</th><td>6.625 in</td><td>Rebuilt [<a href="#r7">7</a>]</td></tr>
+<tr><th scope="row">Radial clearance, 18.882 in bore</th><td>6.691 in</td><td>Rebuilt</td></tr>
+<tr><th scope="row">Off-center distance measured from laser scans</th><td>5.5 in, 82% of the 6.691 in clearance</td><td>[<a href="#r1">1</a>, p. 28]</td></tr>
+<tr><th scope="row">Gap left between pipe and bore wall</th><td>1.19 in (report: about 1.2 in)</td><td>Rebuilt from [<a href="#r1">1</a>, p. 28, note 112]</td></tr>
+<tr><th scope="row">Off-center distance, contractor model, both VBRs closed</th><td>3.5 in (3.2 in on p. 29)</td><td>[<a href="#r1">1</a>, pp. 28-29]</td></tr>
+<tr><th scope="row">Off-center distance, contractor model, only the middle VBR closed</th><td>5 in</td><td>[<a href="#r1">1</a>, p. 29]</td></tr>
+<tr><th scope="row">Free helical pitch at the rebuilt Fs, case 2A</th><td>63.4 ft, 2.3 times the 27.1 ft span and 2.0 times the 31.2 ft span</td><td>Rebuilt [<a href="#r7">7</a>]</td></tr>
+<tr><th scope="row">Free helical pitch at the rebuilt Fs, case 2B</th><td>55.0 ft, 2.0 times the 27.1 ft span and 1.8 times the 31.2 ft span</td><td>Rebuilt [<a href="#r7">7</a>]</td></tr>
+<tr><th scope="row">Free helical pitch at the rebuilt Fs, case 2C</th><td>54.0 ft, 2.0 times the 27.1 ft span and 1.7 times the 31.2 ft span</td><td>Rebuilt [<a href="#r7">7</a>]</td></tr>
+</tbody></table></div><ol class="notes"><li>Free helical pitch: 2π(2EI/Fs)<sup>1/2</sup>, the pitch a helix in full wall contact would take under a uniform load Fs [<a href="#r10">10</a>], as coded in [<a href="#r7">7</a>]. A pitch longer than the span means the span cannot hold one full turn: the pipe forms a single bow to one side, which matches the single-wave mode DNV reports [<a href="#r3">3</a>, p. 149, §6.5.1].</li></ol></figure>
+<ul>
+<li>A centered 5-1/2 in pipe has 6.625 in of clearance to the wall of an 18-3/4 in bore, and 6.691 in in the 18.882 in bore the contractor uses.</li>
+<li>The 5.5 in measured offset uses 82% of it, leaving 1.19 in between pipe and wall, as the contractor computes [<a href="#r1">1</a>, p. 28]. The pipe was pushed most of the way to the side of the bore.</li>
+<li>Under these loads a helix in the bore would have a pitch of 54 to 63 ft, longer than either span. The pipe therefore takes a single bow to one side, the single-wave mode DNV's model predicts [<a href="#r3">3</a>, p. 149, §6.5.1]. The ram cavity, which is wider than the bore, is not modeled here.</li>
+</ul>
+
+<h2 id="s9">9 Current subsea BOP pipe-centering rule</h2>
+<h3>9.1 The 30 CFR 250.734 requirement</h3>
+<p>Since 1 May 2023, a subsea BOP system must be able to position the entire pipe completely within the area of the shearing blade: 30 CFR 250.734(a)(16)(i) [<a href="#r6">6</a>]. That capability cannot be a separate ram BOP or annular preventer, although those may be used during a planned shear. The calculation above shows why the rule is written that way:</p>
+<ul>
+<li>A pipe ram that seals the well also sets the pressure inside the pipe and the length of pipe free to bow.</li>
+<li>On this well a rise of 4,150 psi inside the pipe at the BOP, from about 21:47 to the explosion, was enough to move it most of the way to the bore wall, with the wall still in tension.</li>
+</ul>
+<p>MC3 takes up whether the ram could shear pipe in that position.</p>
+<h3>9.2 Vendor compliance with the centering rule</h3>
+<p>The rule binds the operator of the well, and BSEE, which enforces it, publishes no list of equipment that meets it. When BSEE revised the rule in 2019, it kept the 1 May 2023 date and dropped the requirement for a separate centering mechanism, so that the shear ram itself may provide the capability [<a href="#r12">12</a>, pp. 21913, 21915, 21980]. It noted that "the technology exists to help ensure the pipe is positioned within the shear surface" and named no maker. It gave two common designs [<a href="#r12">12</a>, p. 21915]:</p>
+<ul>
+<li>cutting blades shaped in a V or W pattern that helps center the pipe as it shears;</li>
+<li>a larger blade face, so that no part of the bore is left where the pipe cannot be sheared.</li>
+</ul>
+<p>Table 6 sets out what the leading subsea BOP makers publish. The status has four values:</p>
+<ul>
+<li><strong>Complies (public evidence)</strong>: a regulator, an operator or another independent source ties a named product to the rule.</li>
+<li><strong>Maker cites the rule</strong>: only the maker's own material relates its shear ram to the rule.</li>
+<li><strong>Maker claims a feature, rule not cited</strong>: the maker's own material describes centering or shearing pipe that is not centered, but does not mention the rule.</li>
+<li><strong>Unknown</strong>: no public source was found.</li>
+</ul>
+<figure class="tb" id="mc2-tab6"><div class="tablewrap"><table class="data basis"><caption>Table 6. Subsea BOP makers: public evidence on pipe position in the shear ram</caption><thead><tr><th>BOP maker</th><th>Feature, as the maker names it</th><th>Public evidence</th><th>Status</th></tr></thead><tbody>
+<tr><td>HMH (Hydril BOPs) [<a href="#r13">13</a>]</td><td>5k WBSR (Wireline Blind Shear Ram); side load shearing and sealing performance</td><td>The 5k WBSR is rated 15,000 psi and made for 18-3/4 in ram BOPs with 5k bonnets. The sheet lists shear and seal tests with the pipe placed off center against the side wall, and a side-loaded shear and seal test on 6-5/8 in drill pipe [<a href="#r14">14</a>]. The sheet does not mention centering or the rule.</td><td>Maker claims a feature, rule not cited</td></tr>
+<tr><td>NOV (Shaffer BOPs)</td><td>Low Force Blind Shear (LFS) Rams; LFS-5 Shear Rams</td><td>The NXT-M BOP data sheet lists the LFS rams as capable of centering pipe before shearing [<a href="#r15">15</a>]. The LFS-5 brochure says the ram sweeps the full bore to reduce the risk of trapped or pinched pipe [<a href="#r16">16</a>]. Neither document cites the rule.</td><td>Maker claims a feature, rule not cited</td></tr>
+<tr><td>SLB (Cameron BOPs)</td><td>BroadShear Off-Center Tool Joint Shear Rams</td><td>The product page sets out the rule and its 1 May 2023 date beside the ram [<a href="#r17">17</a>]. A 2016 trade article by the maker presents the rams as helping the industry comply with the then upcoming BSEE rules, and reports that they sheared pipe off center in a demonstration for BSEE [<a href="#r18">18</a>]. The material describes shearing pipe held off center against the side of the bore.</td><td>Maker cites the rule</td></tr>
+<tr><td>Other makers of subsea drilling BOPs</td><td>None found</td><td>No maker page, regulator document or technical paper found.</td><td>Unknown</td></tr>
+</tbody></table></div><ol class="notes"><li>Makers in alphabetical order; the order is not a ranking. Public pages read on 8 December 2026, with no sign-in and no paid content. A page that does not mention centering or the rule is not evidence that a product fails to meet it.</li>
+<li>HMH was formed in 2021 from the subsea and surface drilling systems business of Baker Hughes and from MHWirth [<a href="#r13">13</a>].</li></ol></figure>
+<p>Public sources alone do not verify any stack in service. Three makers publish shear ram features aimed at pipe that is not centered: NOV says its rams center the pipe, and HMH and SLB report shear tests with the pipe held off center. Only SLB's material relates its ram to the rule. The evidence for a given stack sits with its operator and with BSEE, which enforces the rule, and none of it was found in public sources.</p>
+
+<h2 id="conclusions">10 Conclusions</h2>
+<ul>
+<li>The published effective compression rebuilds: eight of ten cases within 236 lb, and both Euler loads exactly. Case 2A differs by +1,114 lb, equal to 62 psi of inside pressure; case 4A matches only with 1,200 psia outside the pipe, not the riser pressure the text gives.</li>
+<li>The pipe wall stayed in tension in every shut-in case while the effective compression reached 105,066 lb. Pipe stability in a BOP is a check on effective tension, not on wall tension.</li>
+<li>With only the middle VBR closed, the shut-in cases 2B and 2C reach 1.35 and 1.40 times the adopted 75,000 lb; with both VBRs closed and 1,200 psia outside the pipe, no published case reaches the critical load. The conclusion that pressure alone buckled the pipe rests on which rams were closed, on which the contractor and DNV disagree.</li>
+<li>Case 2A is marginal: 60 psi more outside the pipe, or the measured wall thickness, takes it below 75,000 lb. Cases 2B and 2C stay above 75,000 lb across the 1,000 to 1,700 psig bore pressure the report gives for after the explosion. With both VBRs closed, case 2C reaches the 106,556 lb Euler load if Po is 63 psi below the assumed value, but stays below DNV's 113,568 lb across that range.</li>
+<li>The pipe used 82% of the radial clearance in the bore; under these loads it forms a single bow, not a helix.</li>
+<li>Since 1 May 2023 a subsea BOP must be able to position the entire pipe within the shearing blade (Section 9.1). Three makers publish shear ram features for pipe that is not centered, but no public source ties a stack in service to the rule (Section 9.2).</li>
+</ul>
+<p>The next part, MC3, takes the pipe in this position and asks whether the blind shear ram could shear and seal it. It takes over from this part the 5.5 in offset, the 1.19 in gap to the bore wall, effective compression of 101,474 to 105,066 lb at 21:49, and the two ram cases.</p>
+<p>Send analysis feedback, improvements, or topic ideas to support@aceengineer.com.</p>
+<p>Data set: the public reports in Section 11, free to download; published values read from the printed pages on 6 December 2026. How the work was done, and where the code lives: <a href="#code">Appendix D</a>. The reusable prompt is in <a href="#prompt">Appendix C</a>.</p>
+<p class="version">Version r1.4, 9 December 2026.</p>
+
+<section class="refs"><h2 id="s11">11 References</h2><p>Page numbers in brackets are printed report pages. Reports accessed on 4 December 2026 and checked again on 7 December 2026; code links read on 6 December 2026 and pointing to a fixed public commit.</p>
+<h3>11.1 Investigations</h3><ol>
+<li id="r1">Engineering Services, L.P., for the CSB (2014), <a href="https://www.csb.gov/assets/1/20/appendix_2_a__deepwater_horizon_blowout_preventer_failure_analysis1.pdf?15262">Deepwater Horizon Blowout Preventer Failure Analysis Report</a> (CSB Volume 2, Appendix 2-A).</li>
+<li id="r2">US Chemical Safety and Hazard Investigation Board (5 June 2014), <a href="https://www.csb.gov/assets/1/7/vol_2_final_version.pdf">Investigation Report Volume 2</a>, Report No. 2010-10-I-OS.</li>
+<li id="r3">Det Norske Veritas for the US Department of the Interior (DOI) and the Bureau of Ocean Energy Management, Regulation and Enforcement (BOEMRE) (20 March 2011), <a href="https://www.bsee.gov/sites/bsee.gov/files/research-guidance-manuals-or-best-practices/fact-sheet/dnvreportvoli1.pdf">Forensic Examination of Deepwater Horizon Blowout Preventer, Volume I Final Report</a>, Report No. EP030842.</li>
+<li id="r4">Bureau of Ocean Energy Management, Regulation and Enforcement (14 September 2011), <a href="https://www.bsee.gov/sites/bsee.gov/files/reports/safety/dwhfinal.pdf">Report Regarding the Causes of the April 20, 2010 Macondo Well Blowout</a> (Joint Investigation Team report).</li>
+<li id="r5">US Chemical Safety and Hazard Investigation Board (5 June 2014), <a href="https://www.csb.gov/csb-releases-new-computer-animation-of-2010-deepwater-horizon-blowout/">news release on the Deepwater Horizon blowout animation</a>.</li></ol>
+<h3>11.2 Regulation and standards</h3><ol start="6">
+<li id="r6">Code of Federal Regulations, annual edition of 1 July 2025, <a href="https://www.govinfo.gov/content/pkg/CFR-2025-title30-vol2/xml/CFR-2025-title30-vol2-sec250-734.xml">30 CFR 250.734</a>, paragraph (a)(16)(i).</li></ol>
+<h3>11.3 Code and engineering literature</h3><ol start="7">
+<li id="r7">Digitalmodel (2026), riser module at commit 298e922: <a href="https://github.com/vamseeachanta/digitalmodel/blob/298e9223d4bb0faae35925ca9e361722cec54385/src/digitalmodel/riser/effective_tension.py">effective tension and buckling checks for pipe inside a riser or BOP bore</a>, with its <a href="https://github.com/vamseeachanta/digitalmodel/blob/298e9223d4bb0faae35925ca9e361722cec54385/tests/riser/test_effective_tension.py">tests</a>.</li>
+<li id="r8">Digitalmodel (2026), drilling riser module at commit 298e922: <a href="https://github.com/vamseeachanta/digitalmodel/blob/298e9223d4bb0faae35925ca9e361722cec54385/src/digitalmodel/drilling_riser/section.py">section properties of a tubular</a>.</li>
+<li id="r9">Sparks, C.P. (1984), The influence of tension, pressure and weight on pipe and riser deformations and stresses, Journal of Energy Resources Technology, American Society of Mechanical Engineers (ASME), Vol. 106, pp. 46-54, as cited in [<a href="#r1">1</a>, p. 25, note 98, where the year is given as 1980] and [<a href="#r7">7</a>].</li>
+<li id="r10">Lubinski, A., Althouse, W.S. and Logan, J.L. (1962), Helical buckling of tubing sealed in packers, Journal of Petroleum Technology, as cited in [<a href="#r1">1</a>, p. 25] and [<a href="#r7">7</a>].</li>
+<li id="r11">DNV-OS-F101 (2010), Submarine Pipeline Systems, Section 4 G 300, as cited in [<a href="#r1">1</a>, p. 25].</li></ol>
+<h3>11.4 The 2019 rule and subsea BOP makers</h3><p>Accessed on 8 December 2026; public pages only.</p><ol start="12">
+<li id="r12">Bureau of Safety and Environmental Enforcement (15 May 2019), <a href="https://www.govinfo.gov/content/pkg/FR-2019-05-15/html/2019-09362.htm">Oil and Gas and Sulfur Operations in the Outer Continental Shelf: Blowout Preventer Systems and Well Control Revisions</a>, final rule, Federal Register (FR), 84 FR 21908, pp. 21913, 21915, 21980.</li>
+<li id="r13">HMH (undated), <a href="https://hmhw.com/company-statement/">Company statement</a>.</li>
+<li id="r14">HMH (May 2022, Rev. 1), <a href="https://hmhw.com/wp-content/uploads/2022/05/Rebrand-18-5K-WBSR-Wireline-Blind-Shear-Ram.pdf">Hydril Pressure Control 5k WBSR, Wireline Blind Shear Ram</a>, product sheet.</li>
+<li id="r15">NOV (undated), <a href="https://nov.com/media/nov/files/misc/revolutionizing-subsea-technology/nxtm-bop-assembly-data-sheet.pdf">18-15m NXT-M BOP Assembly</a>, technical marketing sheet, Rig Doc. No. 87360002, section "Low Force Blind Shear (LFS) Rams".</li>
+<li id="r16">NOV (undated), <a href="https://nov.com/media/nov/files/products/rig/rig-equipment/pressure-control-systems/lfs5-shear-ram-upgrade-brochure.pdf">LFS-5 Shear Rams, Shear Ram Upgrade Package</a>, brochure.</li>
+<li id="r17">SLB (19 December 2019, as dated on the page), <a href="https://www.slb.com/products-and-services/innovating-in-oil-and-gas/drilling/rigs-and-equipment/pressure-control-equipment/bop-rams/broadshear-off-center-tool-joint-shear-rams">BroadShear Off-Center Tool Joint Shear Rams</a>, product page.</li>
+<li id="r18">Cameron, a Schlumberger company (28 August 2016), <a href="https://worldoil.com/company-news/2016/8/28/ons-2016-can-the-industry-finally-say-goodbye-to-nonshearable-tubulars-across-the-bop">Offshore Northern Seas (ONS) 2016 article on nonshearable tubulars across the BOP</a>, World Oil.</li></ol></section>
+<p>Scope. This article is an engineering lessons review based on public investigation records; it reports what those investigations found and makes no legal finding about any company or person.</p>
+
+
+<section class="appx">
+<h2 id="rev">Appendix A. Revision history</h2>
+<ul><li>r1, 6 December 2026. First draft: the published effective compression of all ten load cases and both Euler loads rebuilt with the pinned open code; critical loads for both ram cases; sensitivity to the pressure outside the pipe and to the wall thickness; off-center geometry; current rule. Title to follow.</li>
+<li>r1.1, 8 December 2026. Audit fixes of 7 December 2026 (citations corrected, the evidence on both ram cases and a timeline added, Figures 2 to 4 cut to one comparison each) and the review of 8 December 2026 applied (final title and opening, helical-onset screen removed, shorter figure titles, US spelling). No published or rebuilt value changed.</li>
+<li>r1.2, 8 December 2026. Owner's review applied: a footnote defining VBR under Figure 1, each acronym defined at first use, and a list of acronyms (Appendix E); new Section 9.1 and Table 6 on what the subsea BOP makers publish about the centering rule, with references 12 to 18; LinkedIn post updated. No published or rebuilt value changed.</li>
+<li>r1.3, 8 December 2026. Section 9.1 and Table 6 checked against their sources: blade-area design added, HMH's side-load tests listed, status values narrowed, references 13 to 18 renumbered. Symbols and abbreviations defined; a conclusion on the rule added. No published or rebuilt value changed.</li>
+<li>r1.4, 9 December 2026. Rearranged so the article reads straight through. Added an executive summary with a result drawing (Figure 2) and a way-forward chart, and a short series road map at the top. Shortened the main sections; moved how the work was done, the full case table and checks, the derivations, the sensitivities, the full road map and one Terms and acronyms list to Appendices D to I. Renumbered Figures 2 to 5 as 3 to 6 and Section 9.1 as 9.2. Added LinkedIn hashtags. No published or rebuilt value changed.</li></ul>
+
+<h2 id="open">Appendix B. Assumptions and open items</h2>
+<ul>
+<li>Every input is published (Table 1); the rebuild chooses no value of its own.</li>
+<li>Po = 1,200 psia is the contractor's assumption, not a measurement; Section 7 gives its effect. The 1,000 to 1,700 psig range used there is the contractor's bore pressure for after the explosion.</li>
+<li>The axial force Fa of each case is taken as published. It comes from the contractor's flow model, which the report says other sets of assumptions could also fit [<a href="#r1">1</a>, p. 30]. Flow forces are not computed here.</li>
+<li>Open: why case 2A's printed pressure term matches 6,788 psia rather than the printed 6,850 psia (the surface-pressure pattern in Appendix E favors 6,850 psia); and why case 4A matches 1,200 psia outside the pipe rather than the riser pressure the text gives.</li>
+<li>Open: why the adopted 75,000 lb finite element load is below the contractor's own Euler load of 80,391 lb for the same span, when its finite element loads with both rams closed are above Euler; and which wall thickness the contractor's finite element models used (DNV's used nominal geometry [<a href="#r3">3</a>, p. 148]).</li>
+<li>Not modeled: tool joints, the ram cavity, friction in the closed middle VBR (the report gives 10,000 to 30,000 lb from anecdotal field experience [<a href="#r1">1</a>, p. 32]) and the shape of the bow.</li>
+<li>Times are the p.m. times printed in the report, on the 24-hour clock; the report gives no time zone.</li>
+</ul>
+
+<h2 id="prompt">Appendix C. Reusable prompt</h2>
+<p>Prompt. "Read pages 24 to 32 of reference 1 and section 6.5 of reference 3. List every input to the drill pipe buckling calculation with its printed page. Using the effective tension function and buckling screen of reference 7, rebuild the effective compression of every published load case and both Euler critical loads. Report each difference from the published value in pounds and as the equivalent pressure. Divide each case by each published critical load. Vary the pressure outside the pipe and the wall thickness one at a time. State no input that the reports do not print, and mark any chosen value as an assumption."</p>
+<p>Data required: references 1 and 3, free to download. Check: Tables 2 to 4 of this article.</p>
+
+<h2 id="code">Appendix D. How the work was done</h2>
+<p>Table D1 shows which method each step used and where its code or source lives.</p>
+<figure class="tb" id="mc2-tabd1"><div class="tablewrap"><table class="data basis"><caption>Table D1. How each step was done</caption><thead><tr><th scope="col">Step</th><th scope="col">Method</th><th scope="col">Code or source</th></tr></thead><tbody>
+<tr><th scope="row">Published inputs, values and verdicts (Table 1; Sections 2 and 4)</th><td>Read from the printed pages of the public reports</td><td>References <a href="#r1">1</a> to <a href="#r4">4</a></td></tr>
+<tr><th scope="row">Section properties Ai, Ao and I (Section 3)</th><td>Open code</td><td><a href="https://github.com/vamseeachanta/digitalmodel/blob/298e9223d4bb0faae35925ca9e361722cec54385/src/digitalmodel/drilling_riser/section.py">section.py</a> [<a href="#r8">8</a>]</td></tr>
+<tr><th scope="row">Effective compression of the ten cases (Table 2, Figure 3)</th><td>Open code</td><td><a href="https://github.com/vamseeachanta/digitalmodel/blob/298e9223d4bb0faae35925ca9e361722cec54385/src/digitalmodel/riser/effective_tension.py">effective_tension.py</a> [<a href="#r7">7</a>]</td></tr>
+<tr><th scope="row">Euler loads and the Euler curve (Table 3, Figure 4)</th><td>Closed-form formula, π²EI/(kL)², evaluated in open code</td><td><a href="https://github.com/vamseeachanta/digitalmodel/blob/298e9223d4bb0faae35925ca9e361722cec54385/src/digitalmodel/riser/effective_tension.py">effective_tension.py</a> [<a href="#r7">7</a>]</td></tr>
+<tr><th scope="row">Finite element critical loads, 75,000 and 113,568 lb</th><td>FEA by the CSB contractor and by DNV; taken as published, not rerun</td><td>[<a href="#r1">1</a>, p. 30]; [<a href="#r3">3</a>, p. 149]</td></tr>
+<tr><th scope="row">Euler length implied by each finite element load (Table 3)</th><td>Closed-form formula, π(EI/P)<sup>1/2</sup></td><td><code>mc2_calc.py</code></td></tr>
+<tr><th scope="row">Ratios to each critical load (Table 4, Figure 5)</th><td>Arithmetic in the article scripts</td><td><code>mc2_calc.py</code></td></tr>
+<tr><th scope="row">Sensitivity to Po and wall thickness (Section 7, Figure 6, Appendix G)</th><td>Open code, one input varied at a time</td><td><code>mc2_calc.py</code> with <a href="https://github.com/vamseeachanta/digitalmodel/blob/298e9223d4bb0faae35925ca9e361722cec54385/src/digitalmodel/riser/effective_tension.py">effective_tension.py</a> [<a href="#r7">7</a>]</td></tr>
+<tr><th scope="row">Clearance, offset share and helix pitch (Table 5)</th><td>Open code</td><td><a href="https://github.com/vamseeachanta/digitalmodel/blob/298e9223d4bb0faae35925ca9e361722cec54385/src/digitalmodel/riser/effective_tension.py">effective_tension.py</a> [<a href="#r7">7</a>]</td></tr>
+<tr><th scope="row">Timeline, ram evidence, the rule and the maker table (Sections 2.2, 9.1 and 9.2)</th><td>Read from public records</td><td>References <a href="#r1">1</a> to <a href="#r6">6</a> and <a href="#r12">12</a> to <a href="#r18">18</a></td></tr>
+<tr><th scope="row">Independent check of every number on the page</th><td>A separate script with the hand formulas, from the printed inputs</td><td>With the article scripts</td></tr>
+<tr><th scope="row">Drawings (Figures 1 and 2) and this page</th><td>Drawn by the page build from the published dimensions and the results</td><td><code>build_page.py</code></td></tr>
+</tbody></table></div><ol class="notes"><li>The scripts named here are to be published with this article; until then the code links point to the pinned public modules they call.</li></ol></figure>
+<ul>
+<li><strong>Pinned code.</strong> The calculation runs on the public digitalmodel commit 298e922 [<a href="#r7">7</a>; <a href="#r8">8</a>]. The article's scripts copy the two modules and their tests out of a clone by commit and path, check each file's git blob identity, and load only those modules.</li>
+<li><strong>Tests.</strong> The code's own tests and a new test that holds every published case of this article both pass.</li>
+<li><strong>Functions used.</strong> <code>Pipe.effective_tension_n</code> (Table 2), <code>buckling_screen(...).sinusoidal_critical_n</code> (Table 3 and Figure 4), and <code>radial_clearance_m</code> and <code>developed_pitch_m</code> (Table 5).</li>
+<li><strong>Scripts</strong>, to be published with this article:
+<ul>
+<li><code>fetch_pinned.py</code>: copies the pinned files from a clone and checks their identity.</li>
+<li><code>mc2_calc.py</code>: every input with its source, the ten cases, the critical loads and the sensitivities; writes the data behind every table and figure.</li>
+<li><code>test_mc2_cases.py</code>: holds the rebuilt values against the published ones; runs with the code's own tests.</li>
+<li><code>build_page.py</code>: builds this page; every number in the text is filled from the calculation output.</li>
+</ul></li>
+</ul>
+
+<h2 id="checks">Appendix E. Full case table and checks</h2>
+<p>Moved here from Section 4 so the main text reads straight through.</p>
+<ul>
+<li><strong>Full case table (Section 4).</strong> Table E1 below.</li>
+<li><strong>Case 2A, the printed pressure (Section 4).</strong> The +1,114 lb difference equals 62 psi on Pi: the printed pressure term matches 6,788 psia, not the printed 6,850 psia. The report does not say which is right.
+<ul><li>In cases 1, 2B and 2C the printed Pi at the BOP is 2,240 psi above the drill pipe surface pressure in the same row (1,700, 5,700 and 5,850 psig); in case 2A it is 2,250 psi above 4,600 psig [<a href="#r1">1</a>, p. 30]. These are differences of printed numbers, psia less psig; the constant 14.7 psi does not change the pattern.</li>
+<li>The printed 6,850 psia fits that pattern within 10 psi; 6,788 psia does not. At 6,840 psia, on the pattern, Fs would be 76,234 lb (ratio 1.016).</li></ul></li>
+<li><strong>Case 4A (Section 4).</strong> The report gives the pressure outside the pipe for cases 4A and 4B as "essentially equal to the riser pressure", 1,300 psi for 4A, printed as 1,300 psia in its Table 2 [<a href="#r1">1</a>, p. 32]. With 1,300 psia the rebuilt Fs is 61,243 lb; with 1,200 psia it is 63,619 lb, the printed 63,600 lb.</li>
+<li><strong>Wall stress and pressure difference (Section 4).</strong> At the explosion the wall tension of 11,600 lb (Fa = −11,600 lb) is a wall stress of 1,995 psi, the "2 ksi" the report gives [<a href="#r1">1</a>, p. 31]. The pressure difference across the wall, 8,090 − 1,200 = 6,890 psi, agrees with the contractor's "over 6,800 psi of differential pressure at the BOP" [<a href="#r1">1</a>, p. 24].</li>
+</ul>
+<figure class="tb" id="mc2-tabe1"><div class="tablewrap"><table class="data"><caption>Table E1. Published effective compression rebuilt, all ten cases, with pressures and pressure terms</caption><thead><tr><th scope="col">Case</th><th scope="col">Time or flow</th><th scope="col">Pi (psia)</th><th scope="col">Po (psia)</th><th scope="col">Fa (lb)</th><th scope="col">Pressure term, published (lb)</th><th scope="col">Pressure term, rebuilt (lb)</th><th scope="col">Fs, published (lb)</th><th scope="col">Fs, rebuilt (lb)</th><th scope="col">Rebuilt − published (lb)</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td>~21:47</td><td>3,940</td><td>1,200</td><td>−35,800</td><td>42,100</td><td>42,194</td><td>6,400</td><td>6,394</td><td>−6</td></tr>
+<tr><th scope="row">2A</th><td>21:48</td><td>6,850</td><td>1,200</td><td>−18,000</td><td>93,300</td><td>94,414</td><td>75,300</td><td>76,414</td><td>+1,114</td></tr>
+<tr><th scope="row">2B</th><td>21:49</td><td>7,940</td><td>1,200</td><td>−12,500</td><td>113,900</td><td>113,974</td><td>101,300</td><td>101,474</td><td>+174</td></tr>
+<tr><th scope="row">2C</th><td>At explosion</td><td>8,090</td><td>1,200</td><td>−11,600</td><td>116,600</td><td>116,666</td><td>104,900</td><td>105,066</td><td>+166</td></tr>
+<tr><th scope="row">3A</th><td>20 bpm</td><td>2,300</td><td>1,200</td><td>43,000</td><td>13,000</td><td>12,764</td><td>56,000</td><td>55,764</td><td>−236</td></tr>
+<tr><th scope="row">3B</th><td>21.5 bpm</td><td>2,416</td><td>1,200</td><td>60,000</td><td>15,000</td><td>14,845</td><td>75,000</td><td>74,845</td><td>−155</td></tr>
+<tr><th scope="row">3C</th><td>23 bpm</td><td>2,584</td><td>1,200</td><td>76,700</td><td>17,800</td><td>17,860</td><td>94,500</td><td>94,560</td><td>+60</td></tr>
+<tr><th scope="row">3D</th><td>23.5 bpm</td><td>2,669</td><td>1,200</td><td>85,200</td><td>19,400</td><td>19,385</td><td>104,500</td><td>104,585</td><td>+85</td></tr>
+<tr><th scope="row">4A</th><td>22 bpm, pipe parted</td><td>1,300</td><td>1,300</td><td>68,800</td><td>−5,200</td><td>−7,557</td><td>63,600</td><td>61,243</td><td>−2,357</td></tr>
+<tr><th scope="row">4B</th><td>23 bpm, pipe parted</td><td>275</td><td>275</td><td>82,300</td><td>−1,600</td><td>−1,599</td><td>80,700</td><td>80,701</td><td>+1</td></tr>
+</tbody></table></div><ol class="notes"><li>Published values from the contractor's Table 1 (cases 1 to 2C, well not flowing, p. 30) and Table 2 (cases 3A to 4B, flow up the drill pipe, p. 32) [<a href="#r1">1</a>]. Fa as printed: compression positive, tension negative. The published values are rounded to 100 lb.</li><li>Rebuilt: Fs = −T<sub>eff</sub> from the effective tension function of the pinned code [<a href="#r7">7</a>; Appendix D] with the wall tension −Fa and the pressures Pi and Po of each row. Po for 4A and 4B is the riser pressure the report gives for those cases (1,300 and 275 psia); for 4A, 1,200 psia reproduces the printed value (case 4A above).</li></ol></figure>
+
+<h2 id="deriv">Appendix F. Derivations</h2>
+<p>Moved here from Sections 3, 5 and 8.</p>
+<ul>
+<li><strong>Sign convention (Section 3).</strong> The code evaluates the same equation as an effective tension, T<sub>eff</sub> = T<sub>wall</sub> − Pi·Ai + Po·Ao, tension positive [<a href="#r7">7</a>]. The two forms agree with Fs = −T<sub>eff</sub> and T<sub>wall</sub> = −Fa.</li>
+<li><strong>Section properties (Section 3).</strong> For the 5-1/2 in pipe: Ai = 17.95 in², Ao = 23.76 in², wall area 5.81 in², I = 19.29 in⁴ [<a href="#r8">8</a>].</li>
+<li><strong>Worked example, case 2B at 21:49.</strong>
+<ul><li>Pi·Ai − Po·Ao = 7,940 psia × 17.945 in² − 1,200 psia × 23.758 in² = 113,974 lb.</li>
+<li>The wall carries Fa = −12,500 lb, a tension, so Fs = −12,500 lb + 113,974 lb = 101,474 lb.</li>
+<li>Over 75,000 lb this is 1.35; over the 27.1 ft Euler load of 106,556 lb it is 0.95.</li></ul></li>
+<li><strong>Finite element loads read as Euler lengths (Section 5).</strong> Each is the Euler length that gives the same load, π(EI/P)<sup>1/2</sup> (Table 3).
+<ul><li>DNV's 113,568 lb corresponds to 18.38 ft, a factor of 0.67 on the 27.3 ft length labeled on its model figure; the contractor's 0.7 on 27.3 ft gives 105,000 lb.</li>
+<li>The contractor's 75,000 lb corresponds to 22.61 ft, a factor of 0.72 on the 31.2 ft span.</li>
+<li>The report states that its finite element results "give slightly higher buckling load than Euler equation" [<a href="#r1">1</a>, p. 27]; its 108,000 to 114,000 lb with both VBRs closed is above the 106,556 lb Euler load. It does not explain why the middle-ram case falls below Euler.</li>
+<li>The finite element models include tool joint and ram geometry, which the rebuild does not have, so these loads are compared, not rebuilt.</li></ul></li>
+<li><strong>Helix pitch (Section 8).</strong> The pitch of 54 to 63 ft for cases 2A to 2C is about twice the 27.1 ft span and 1.7 to 2.0 times the 31.2 ft span (Table 5).</li>
+</ul>
+
+<h2 id="sens">Appendix G. Sensitivities</h2>
+<p>Moved here from Section 7.</p>
+<ul>
+<li><strong>Pressure outside the pipe (Section 7).</strong> The contractor gives sea water at the BOP as 2,200 psig and the bore pressure after the explosion, with oil and gas in the riser, as 1,000 to 1,700 psig [<a href="#r1">1</a>, p. 29]; what the riser held before the explosion is less certain.
+<ul><li>Cases 2B and 2C stay above 75,000 lb up to 2,314 and 2,465 psia.</li>
+<li>Over that bore pressure range, Fs of case 2B is 89,246 to 105,876 lb and of case 2C 92,837 to 109,468 lb.</li>
+<li>Case 2C would reach the 27.1 ft Euler load with Po below 1,137 psia, which lies inside that range.</li></ul></li>
+<li><strong>Wall thickness (Section 7).</strong> With the measured 0.386 in (section 83-Q), the outside diameter held at 5.5 in and Fa fixed, the inside diameter is 4.728 in.
+<ul><li>I rises 5.7%, and the Euler loads rise to 112,615 and 84,962 lb.</li>
+<li>Fs falls by 2,660 to 3,141 lb across cases 2A to 2C, because less area carries the inside pressure.</li>
+<li>DNV's buckling model used the nominal geometry of API Specification 5D and API Specification 7 [<a href="#r3">3</a>, p. 148], so its 113,568 lb compares like for like with the nominal-wall Fs of Table 2. The contractor does not state which wall its model used.</li></ul></li>
+</ul>
+
+<h2 id="roadmap">Appendix H. The Deckhand Chronicles road map in full</h2>
+<section class="rm" aria-label="The Deckhand Chronicles road map">
+<p class="rm-cat">Energy Street · Learning from failures and incidents · Macondo</p>
+<p><a href="https://www.aceengineer.com/blog/macondo-blowout-engineering-analysis-road-map.html">Part 1</a> set out the public record of the failure: the barriers that failed, the public reports and the calculations they hold. From this part on, each part rebuilds or applies one of those calculations on the published inputs, with open code and tests.</p>
+<ol class="rm-row">
+<li class="rm-c rm-done"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14.5 22.5l5 5 10-11"/></g></svg><p class="rm-k"><strong>Before</strong></p></div>
+<ul><li><a href="https://www.aceengineer.com/blog/macondo-blowout-engineering-analysis-road-map.html">MC1, the Macondo road map</a>: the barrier chain, the design basis and the public evidence.</li></ul></li>
+<li class="rm-c rm-now"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><circle class="ic-fill" cx="22" cy="22" r="9"/></g></svg><p class="rm-k"><strong>Now: this article</strong></p></div>
+<ul><li>MC2, drill pipe buckling inside the BOP under well pressure: why the pipe sat off center in the blind shear ram.</li></ul></li>
+<li class="rm-c rm-next"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k"><strong>Next</strong></p></div>
+<ul><li>MC3, blind shear ram capacity against pipe size, offset and compression.</li>
+<li>MC4, the negative pressure test as a hydrostatic calculation: what the readings should have shown.</li>
+<li>MC5, drilling riser emergency disconnect, drift-off and recoil.</li></ul></li>
+<li class="rm-c rm-next"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M10 22h10M15 17l5 5-5 5M22 22h11M28 17l5 5-5 5"/></g></svg><p class="rm-k"><strong>Later</strong></p></div>
+<ul><li>MC6 to MC11: the riser operating envelope, cement and casing, kick margin, the barrier chain as a leak-path model, the capping stack and the flow rate from the well.</li>
+<li>MC12, the economics of the block, as a separate stream.</li></ul></li>
+</ol>
+</section>
+
+<h2 id="terms">Appendix I. Terms and acronyms</h2>
+<p>Every term, symbol and acronym of the article is defined once, here; the text uses the short forms.</p>
+<figure class="tb" id="mc2-terms"><div class="tablewrap"><table class="data acr terms"><caption>Terms and acronyms</caption><thead><tr><th scope="col">Term</th><th scope="col">Meaning</th></tr></thead><tbody>
+<tr class="grp"><th scope="colgroup" colspan="2">Engineering terms</th></tr>
+<tr><th scope="row">Annular preventer</th><td>A ring-shaped rubber element that closes around the pipe; the upper annular is taken as a pinned end.</td></tr>
+<tr><th scope="row">Blind shear ram</th><td>The ram that cuts the pipe and seals the bore.</td></tr>
+<tr><th scope="row">Critical load</th><td>The effective compression at which the pipe buckles.</td></tr>
+<tr><th scope="row">Effective compression, Fs</th><td>The true axial force in the pipe wall, plus the inside pressure times the inside area, less the outside pressure times the outside area: Fa + Pi·Ai − Po·Ao; the load that governs buckling. It equals minus the effective tension.</td></tr>
+<tr><th scope="row">Euler load</th><td>The critical load of a straight column from the classical formula, π²EI/(kL)².</td></tr>
+<tr><th scope="row">FEA</th><td>Finite element analysis.</td></tr>
+<tr><th scope="row">Pipe ram</th><td>A ram that closes around the pipe and seals the space between pipe and bore.</td></tr>
+<tr><th scope="row">ST lock</th><td>The DNV report's name for the mechanical lock that holds a closed ram.</td></tr>
+<tr><th scope="row">VBR</th><td>Variable bore ram: a pipe ram whose sealing element fits a range of pipe sizes. The article refers to the upper and middle VBR of the Macondo BOP.</td></tr>
+<tr><th scope="row">UPR, MPR</th><td>Upper pipe ram, middle pipe ram: the CSB contractor's names for the upper and middle VBR.</td></tr>
+<tr class="grp"><th scope="colgroup" colspan="2">Symbols</th></tr>
+<tr><th scope="row">Fa</th><td>True axial force in the pipe wall, compression positive.</td></tr>
+<tr><th scope="row">Pi, Po</th><td>Pressure inside and outside the pipe at the BOP.</td></tr>
+<tr><th scope="row">Ai, Ao</th><td>Areas enclosed by the inside and outside diameters of the pipe.</td></tr>
+<tr><th scope="row">E, I</th><td>Young's modulus; second moment of area of the pipe section.</td></tr>
+<tr><th scope="row">L, k, kL</th><td>Unsupported span; effective length factor; effective length.</td></tr>
+<tr><th scope="row">P</th><td>A critical load, in the Euler-length formula π(EI/P)<sup>1/2</sup> (Table 3).</td></tr>
+<tr><th scope="row">T<sub>eff</sub>, T<sub>wall</sub></th><td>Effective tension and true wall tension, tension positive (Appendix F).</td></tr>
+<tr class="grp"><th scope="colgroup" colspan="2">Units</th></tr>
+<tr><th scope="row">psi, psia, psig</th><td>Pounds per square inch; absolute pressure; gauge pressure (psia = psig + 14.7 psi).</td></tr>
+<tr><th scope="row">ksi</th><td>Thousand pounds per square inch.</td></tr>
+<tr><th scope="row">bpm</th><td>Barrels per minute.</td></tr>
+<tr class="grp"><th scope="colgroup" colspan="2">Acronyms and abbreviations</th></tr>
+<tr><th scope="row">AI</th><td>Artificial intelligence.</td></tr>
+<tr><th scope="row">API</th><td>American Petroleum Institute.</td></tr>
+<tr><th scope="row">ASME</th><td>American Society of Mechanical Engineers.</td></tr>
+<tr><th scope="row">BOEMRE</th><td>Bureau of Ocean Energy Management, Regulation and Enforcement, the US offshore regulator in 2010 and 2011.</td></tr>
+<tr><th scope="row">BOP</th><td>Blowout preventer.</td></tr>
+<tr><th scope="row">BSEE</th><td>Bureau of Safety and Environmental Enforcement, the US offshore safety regulator today.</td></tr>
+<tr><th scope="row">CFR</th><td>Code of Federal Regulations (US).</td></tr>
+<tr><th scope="row">CSB</th><td>US Chemical Safety and Hazard Investigation Board.</td></tr>
+<tr><th scope="row">DNV</th><td>Det Norske Veritas, now DNV; DNV-OS-F101 is its offshore standard for submarine pipeline systems.</td></tr>
+<tr><th scope="row">DOI</th><td>US Department of the Interior.</td></tr>
+<tr><th scope="row">FR</th><td>Federal Register (US).</td></tr>
+<tr><th scope="row">HMH</th><td>Company name; maker of Hydril BOPs.</td></tr>
+<tr><th scope="row">JIT</th><td>Joint Investigation Team.</td></tr>
+<tr><th scope="row">LFS</th><td>Low force (blind) shear, NOV's name for its shear rams.</td></tr>
+<tr><th scope="row">MC1 to MC12</th><td>The parts of this Macondo series.</td></tr>
+<tr><th scope="row">NOV</th><td>Company name, formerly National Oilwell Varco; maker of Shaffer BOPs.</td></tr>
+<tr><th scope="row">ONS</th><td>Offshore Northern Seas, a conference (reference 18).</td></tr>
+<tr><th scope="row">SLB</th><td>Company name, formerly Schlumberger; maker of Cameron BOPs.</td></tr>
+<tr><th scope="row">US</th><td>United States.</td></tr>
+<tr><th scope="row">WBSR</th><td>Wireline blind shear ram (HMH).</td></tr>
+</tbody></table></div></figure>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+
+</article>
+</main>
+
+<script id="ix-v2">/* ix_toggle v2.2 js sha256 e90a87195df3ce35 */
+/* ix_toggle v2.2: legend toggles for r8 charts (svg.ix). Inline, no external script, no network.
+   v2.2 (3 Dec 2026): the hint may sit below the figure as an HTML footnote (owner rule: one-line title, everything
+   else in footnotes). An element with class ix-hint inside the chart's own <figure> (one r8 chart per figure) is
+   used when the SVG holds no text.ix-hint; it is shown only once the chart is armed (class ix-on).
+   v2 (3 Dec 2026) closed the seven shared review findings on v1 (82eee1fd30638a89); v2.1 closes the Gemini review of v2
+   (review/triage.md):
+   (1) scripts off: the static SVG is a plain chart. The script adds role, tabindex, aria-pressed, the hit area and the
+       hint (svg.ix-live); without script no element claims to be a control.
+   (2) keyboard focus: a visible :focus-visible ring on the key's hit area; the native outline is removed only on
+       charts whose hit areas exist (svg.ix-hits).
+   (3) accessible name: data-name, then data-band, when it contains the visible label; otherwise the visible label.
+       aria-pressed carries the state.
+   (4) hit area: the key's content (not the generator's background rect, which is made inert) padded 4 units, at least
+       18 units tall where neighbours allow, split from each neighbour in the middle of the smaller overlap, never
+       negative. Charts without layout yet (closed disclosure, display none) compute it when they first have a size.
+   (5) decoration: axis lines and .ix-deco are aria-hidden; tick labels stay readable. aria-describedby keeps existing
+       ids and the chart's <desc> and adds the hint.
+   (6) keys: Enter and Space both toggle; Space never scrolls the page; the last shown key is locked (aria-disabled),
+       says so in its tooltip and in a polite live region.
+   (7) a "Show all" button after each chart, named after the chart, appears once any series is hidden.
+   Also: tick labels use the fewest decimals that represent the step (relative tolerance 1e-9, cap 10), trimmed per
+   label where the generator printed them trimmed, so a redraw reads like the static chart; stack totals
+   keep the decimals the generator printed; the axis geometry is read from the chart's own static axis; print shows
+   every series and restores after, once per print, touching only charts with a hidden series; a second copy of the
+   script does nothing.
+   Markup contract (unchanged from r8): g.lg[data-band] keys (optional data-name); g.sr[data-band] series; g.pn panels
+   with data-top, data-bottom, data-unit, data-fix, data-int, data-cap; stacks use rect.b[data-i][data-v] and
+   text.tot[data-i]; share charts use circle.d[data-v] and polyline.m[data-v]; an optional text.ix-hint. */
+(function () {
+  "use strict";
+  if (window.IxToggle && window.IxToggle.version) return;  /* loaded twice: the first copy owns the page */
+  var NS = "http://www.w3.org/2000/svg", MIN_HIT = 18, PAD = 4, LOCKED = "At least one series stays shown", uid = 0;
+
+  function nice(vmax, cap, integer) {  /* mirrors the generator's nice(); changes go to both (triage finding 3) */
+    if (!(vmax > 0)) return [1, 0.2];
+    var k = Math.floor(Math.log10(vmax)), cs = [1, 2, 2.5, 5];
+    for (var p = k - 1; p <= k + 1; p++) {
+      for (var i = 0; i < cs.length; i++) {
+        var step = cs[i] * Math.pow(10, p), m = Math.ceil(vmax / step - 1e-9);
+        if (m <= 5) {
+          var top = m * step;
+          if (cap && top > cap) top = cap;
+          if (integer && step < 1) return [Math.max(1, Math.ceil(vmax)), 1];
+          return [top, step];
+        }
+      }
+    }
+    return [vmax, vmax / 5];
+  }
+
+  function decimals(step) {  /* fewest decimals that represent the step exactly, relative tolerance */
+    var d = 0, s = step;
+    while (d < 10 && (Math.round(s) === 0 || Math.abs(s - Math.round(s)) > 1e-9 * Math.abs(s))) { d++; s = step * Math.pow(10, d); }
+    return d;
+  }
+
+  function fmtD(v, d) {
+    return v.toLocaleString("en-US", { minimumFractionDigits: Math.abs(v) < 1e-12 ? 0 : d, maximumFractionDigits: d });
+  }
+
+  function fmt(v, step) {
+    return fmtD(v, step ? decimals(step) : (Math.abs(v - Math.round(v)) < 1e-9 * Math.max(1, Math.abs(v)) ? 0 : 1));
+  }
+
+  function c2(v) {  /* two decimals, trailing zeros dropped, ties to even as in the Python generator */
+    var t = v * 1000, s;
+    if (Number.isInteger(t) && Math.abs(t) % 10 === 5) {
+      var h = Math.floor(t / 10);
+      if (h % 2 !== 0) h += 1;
+      s = (h / 100).toFixed(2);
+    } else {
+      s = v.toFixed(2);
+    }
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s === "-0" ? "0" : s;
+  }
+
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function arr(list) { return Array.prototype.slice.call(list); }
+  function visible(g) { return g.style.display !== "none"; }
+  function tag(e) { return e.tagName.toLowerCase(); }
+
+  function trimmed(ax, unit) {  /* the generator printed each tick with its own fewest decimals (5, 7.5), not uniform (5.0, 7.5) */
+    var ds = ax ? arr(ax.querySelectorAll("text")).map(function (t) { return t.textContent.replace(unit, "").trim(); })
+      .filter(function (s) { return s && +s.replace(/,/g, "") !== 0; })
+      .map(function (s) { var m = /\.(\d+)/.exec(s); return m ? m[1].length : 0; }) : [];
+    return ds.length > 1 && Math.min.apply(null, ds) !== Math.max.apply(null, ds);
+  }
+
+  function axisGeometry(pn) {  /* read once from the static axis the generator drew */
+    if (pn._geo) return pn._geo;
+    var ax = pn.querySelector("g.ax"), ln = ax && ax.querySelector("line"), tx = ax && ax.querySelector("text");
+    pn._geo = {
+      x0: ln ? +ln.getAttribute("x1") : 78, x1: ln ? +ln.getAttribute("x2") : 838,
+      tx: tx ? +tx.getAttribute("x") : 71, fs: tx ? (tx.getAttribute("font-size") || 11) : 11,
+      fill: tx && tx.getAttribute("fill"), family: tx && tx.getAttribute("font-family"), trim: trimmed(ax, pn.dataset.unit || ""),
+      stroke: ln ? (ln.getAttribute("stroke") || "#dddddd") : "#dddddd", sw: ln ? (ln.getAttribute("stroke-width") || 0.6) : 0.6
+    };
+    return pn._geo;
+  }
+
+  function drawAxis(pn, ymax, step) {
+    var ax = pn.querySelector("g.ax");
+    if (!ax) return;
+    var g = axisGeometry(pn), top = +pn.dataset.top, bottom = +pn.dataset.bottom, unit = pn.dataset.unit || "";
+    while (ax.firstChild) ax.removeChild(ax.firstChild);
+    for (var i = 0, t = 0; t <= ymax * (1 + 1e-9); i++, t = i * step) {
+      var y = bottom - (bottom - top) * t / ymax, ta = { x: g.tx, y: c2(y + 3.5), "font-size": g.fs, "text-anchor": "end" };
+      if (g.fill) ta.fill = g.fill;
+      if (g.family) ta["font-family"] = g.family;
+      ax.appendChild(el("line", { x1: g.x0, y1: c2(y), x2: g.x1, y2: c2(y), stroke: g.stroke, "stroke-width": g.sw, "aria-hidden": "true" }));
+      var lab = g.trim ? t.toLocaleString("en-US", { maximumFractionDigits: decimals(step) }) : fmt(t, step);
+      ax.appendChild(el("text", ta, lab + unit));
+    }
+  }
+
+  function updateStack(pn) {
+    var groups = arr(pn.querySelectorAll("g.sr")).filter(visible), sums = {}, peak = 0;
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("rect.b"), function (r) { sums[r.dataset.i] = (sums[r.dataset.i] || 0) + (+r.dataset.v); });
+    });
+    for (var i in sums) peak = Math.max(peak, sums[i]);
+    var ax = nice(peak, null, pn.dataset.int === "1"), ymax = ax[0], top = +pn.dataset.top, bottom = +pn.dataset.bottom;
+    var yOf = function (v) { return bottom - (bottom - top) * v / ymax; };
+    drawAxis(pn, ymax, ax[1]);
+    var acc = {};
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("rect.b"), function (r) {
+        var a = acc[r.dataset.i] || 0, v = +r.dataset.v;
+        r.setAttribute("y", c2(yOf(a + v)));
+        r.setAttribute("height", c2(yOf(a) - yOf(a + v)));
+        acc[r.dataset.i] = a + v;
+      });
+    });
+    each(pn.querySelectorAll("text.tot"), function (t) {
+      var s = acc[t.dataset.i] || 0;
+      if (t._d === undefined) {  /* the decimals the generator printed for this total */
+        var m = /\.(\d+)/.exec(t.textContent);
+        t._d = t.textContent.trim() ? (m ? m[1].length : 0) : null;
+      }
+      t.textContent = t._d === null ? fmt(s, ax[1]) : fmtD(s, t._d);
+      t.setAttribute("y", c2(yOf(s) - 4));
+      t.style.display = s > 0 ? "" : "none";
+    });
+  }
+
+  function updateShare(pn) {
+    var groups = arr(pn.querySelectorAll("g.sr")).filter(visible), peak = 0;
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("circle.d"), function (c) { peak = Math.max(peak, +c.dataset.v); });
+      each(g.querySelectorAll("polyline.m"), function (p) { p.dataset.v.split(" ").forEach(function (v) { peak = Math.max(peak, +v); }); });
+    });
+    var ax = nice(peak, +pn.dataset.cap || null), ymax = ax[0], top = +pn.dataset.top, bottom = +pn.dataset.bottom;
+    var yOf = function (v) { return bottom - (bottom - top) * v / ymax; };
+    drawAxis(pn, ymax, ax[1]);
+    each(pn.querySelectorAll("g.sr"), function (g) {
+      each(g.querySelectorAll("circle.d"), function (c) { c.setAttribute("cy", c2(yOf(+c.dataset.v))); });
+      each(g.querySelectorAll("polyline.m"), function (p) {
+        var vs = p.dataset.v.split(" "), xs = p.getAttribute("points").split(" ").map(function (q) { return q.split(",")[0]; });
+        p.setAttribute("points", xs.map(function (x, i) { return x + "," + c2(yOf(+vs[i])); }).join(" "));
+      });
+    });
+  }
+
+  function redraw(svg) {
+    var kind = svg.dataset.kind;
+    each(svg.querySelectorAll("g.pn"), function (pn) {
+      if (pn.dataset.fix === "1") return;
+      if (kind === "stack") updateStack(pn); else if (kind === "share") updateShare(pn);
+    });
+  }
+
+  function keys(svg) { return arr(svg.querySelectorAll("g.lg")); }
+  function isOn(lg) { return lg.getAttribute("aria-pressed") === "true"; }
+
+  function say(svg, text) {  /* polite live region */
+    if (svg._status) svg._status.textContent = text;
+  }
+
+  function paint(svg) {  /* key look, last-key lock and the reset button follow the state */
+    var ks = keys(svg), on = ks.filter(isOn);
+    ks.forEach(function (lg) {
+      var shown = isOn(lg), locked = shown && on.length === 1;
+      lg.style.opacity = shown ? "" : "0.35";
+      var label = lg.querySelector("text:not(.ix-hint)");
+      if (label) label.setAttribute("text-decoration", shown ? "none" : "line-through");
+      if (locked) lg.setAttribute("aria-disabled", "true"); else lg.removeAttribute("aria-disabled");
+      var tip = lg.querySelector("title.ix-tip");
+      if (tip) tip.textContent = locked ? LOCKED : "Select to hide or show " + lg.getAttribute("aria-label");
+    });
+    if (svg._reset) svg._reset.hidden = on.length === ks.length;
+  }
+
+  function set(svg, lg, on) {
+    lg.setAttribute("aria-pressed", on ? "true" : "false");
+    each(svg.querySelectorAll("g.sr"), function (g) { if (g.dataset.band === lg.dataset.band) g.style.display = on ? "" : "none"; });
+  }
+
+  function toggle(svg, lg) {
+    var on = !isOn(lg);
+    if (!on && keys(svg).filter(isOn).length <= 1) { say(svg, LOCKED); return; }  /* the last shown series stays */
+    set(svg, lg, on);
+    redraw(svg);
+    paint(svg);
+    say(svg, "");
+  }
+
+  function showAll(svg) {
+    if (keys(svg).every(isOn)) return;
+    keys(svg).forEach(function (lg) { set(svg, lg, true); });
+    redraw(svg);
+    paint(svg);
+  }
+
+  function boxIn(m, b) {  /* the axis-aligned box of b after the affine map m (any sign of scale) */
+    var xs = [m.a * b.x + m.c * b.y + m.e, m.a * (b.x + b.width) + m.c * (b.y + b.height) + m.e];
+    var ys = [m.b * b.x + m.d * b.y + m.f, m.b * (b.x + b.width) + m.d * (b.y + b.height) + m.f];
+    return { x: Math.min(xs[0], xs[1]), y: Math.min(ys[0], ys[1]), width: Math.abs(xs[1] - xs[0]), height: Math.abs(ys[1] - ys[0]) };
+  }
+
+  function split(orig) {  /* pure: trims padded boxes {x,y,w,h} so that no two overlap; boundaries from the originals */
+    var out = orig.map(function (b) { return { x: b.x, y: b.y, w: b.w, h: b.h }; });
+    orig.forEach(function (o, i) {
+      orig.forEach(function (b, j) {
+        if (i === j) return;
+        var ox = Math.min(o.x + o.w, b.x + b.w) - Math.max(o.x, b.x), oy = Math.min(o.y + o.h, b.y + b.h) - Math.max(o.y, b.y);
+        if (ox <= 0 || oy <= 0) return;
+        var a = out[i], end, oc, bc;
+        if (ox <= oy) {  /* side by side: split in the middle of the horizontal overlap; which side by centre, ties by key order */
+          var mx = Math.max(o.x, b.x) + ox / 2;
+          oc = o.x + o.w / 2; bc = b.x + b.w / 2;
+          if (oc < bc || (oc === bc && i < j)) a.w = Math.min(a.x + a.w, mx) - a.x;
+          else { end = a.x + a.w; a.x = Math.max(a.x, mx); a.w = end - a.x; }
+        } else {  /* stacked: split in the middle of the vertical overlap */
+          var my = Math.max(o.y, b.y) + oy / 2;
+          oc = o.y + o.h / 2; bc = b.y + b.h / 2;
+          if (oc < bc || (oc === bc && i < j)) a.h = Math.min(a.y + a.h, my) - a.y;
+          else { end = a.y + a.h; a.y = Math.max(a.y, my); a.h = end - a.y; }
+        }
+      });
+    });
+    out.forEach(function (a) { a.w = Math.max(0, a.w); a.h = Math.max(0, a.h); });
+    return out;
+  }
+
+  function parts(lg) {
+    return arr(lg.children).filter(function (c) { var n = tag(c); return n !== "title" && n !== "desc" && !c.classList.contains("ix-hit2"); });
+  }
+
+  function hitAreas(svg) {  /* true once every key has its hit area */
+    if (svg.classList.contains("ix-hits")) return true;
+    try {
+      var rootM = svg.getScreenCTM();
+      if (!rootM) return false;
+      var inv = rootM.inverse(), ks = keys(svg), plan = [];
+      var toRoot = function (e) { return boxIn(inv.multiply(e.getScreenCTM()), e.getBBox()); };
+      for (var i = 0; i < ks.length; i++) {
+        var lg = ks[i], ps = parts(lg), bg = null, boxes = ps.map(toRoot);
+        if (ps.length > 1 && tag(ps[0]) === "rect") {  /* the generator's background: its box holds every other part */
+          var f = boxes[0];
+          if (boxes.slice(1).every(function (b) { return b.x >= f.x - 0.5 && b.y >= f.y - 0.5 && b.x + b.width <= f.x + f.width + 0.5 && b.y + b.height <= f.y + f.height + 0.5; })) {
+            bg = ps[0]; boxes = boxes.slice(1);
+          }
+        }
+        boxes = boxes.filter(function (b) { return b.width > 0 || b.height > 0; });
+        if (!boxes.length) return false;  /* no layout yet */
+        var x0 = Math.min.apply(null, boxes.map(function (b) { return b.x; })), y0 = Math.min.apply(null, boxes.map(function (b) { return b.y; }));
+        var x1 = Math.max.apply(null, boxes.map(function (b) { return b.x + b.width; })), y1 = Math.max.apply(null, boxes.map(function (b) { return b.y + b.height; }));
+        var h = Math.max(MIN_HIT, y1 - y0 + 2 * PAD), cy = (y0 + y1) / 2;
+        plan.push({ lg: lg, bg: bg, box: { x: x0 - PAD, w: x1 - x0 + 2 * PAD, y: cy - h / 2, h: h }, back: inv.multiply(lg.getScreenCTM()).inverse() });
+      }
+      var cut = split(plan.map(function (p) { return p.box; }));
+      plan.forEach(function (p, i) {
+        var b = boxIn(p.back, { x: cut[i].x, y: cut[i].y, width: cut[i].w, height: cut[i].h });
+        var r = el("rect", { "class": "ix-hit2", x: c2(b.x), y: c2(b.y), width: c2(b.width), height: c2(b.height), rx: 3 });
+        if (p.bg) { p.bg.classList.add("ix-bg"); p.lg.insertBefore(r, p.bg.nextSibling); }
+        else { var first = parts(p.lg)[0]; p.lg.insertBefore(r, first || null); }
+      });
+      svg.classList.add("ix-hits");
+      return true;
+    } catch (err) {  /* e.g. getBBox on an element without layout in some browsers: try again when it has a size */
+      return false;
+    }
+  }
+
+  function whenSized(svg) {  /* hit areas need layout: now, or when the chart first gets a size, whatever hid it */
+    if (svg.getClientRects().length && hitAreas(svg)) return;
+    var ro = null, retry = function () {
+      if (!svg.getClientRects().length || !hitAreas(svg)) return;
+      if (ro) ro.disconnect();
+      document.removeEventListener("toggle", retry, true);
+      svg.removeEventListener("focusin", retry);
+      svg.removeEventListener("pointerover", retry);
+    };
+    /* ResizeObserver covers any container in a rendering browser; a disclosure opening (any depth) and the reader's
+       first focus or pointer on the chart are frame-independent retries, so a key never takes focus without its ring. */
+    if (window.ResizeObserver) { ro = new ResizeObserver(retry); ro.observe(svg); }
+    document.addEventListener("toggle", retry, true);
+    svg.addEventListener("focusin", retry);
+    svg.addEventListener("pointerover", retry);
+  }
+
+  function arm(svg) {
+    if (svg.classList.contains("ix-live")) return;
+    each(svg.querySelectorAll("g.ax line"), function (ln) { ln.setAttribute("aria-hidden", "true"); });
+    each(svg.querySelectorAll(".ix-deco"), function (d) { d.setAttribute("aria-hidden", "true"); });
+    var hint = svg.querySelector("text.ix-hint"), fig = svg.closest("figure");
+    if (!hint && fig && fig.querySelectorAll("svg.ix").length === 1) hint = fig.querySelector(".ix-hint");
+    if (hint) {
+      if (!hint.id) hint.id = "ixh-" + (++uid);
+      if (!(hint instanceof SVGElement)) hint.classList.add("ix-on");
+      var ids = (svg.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+      arr(svg.children).filter(function (c) { return tag(c) === "desc"; }).forEach(function (d) {
+        if (!d.id) d.id = "ixd-" + (++uid);
+        ids.push(d.id);
+      });
+      ids.push(hint.id);
+      svg.setAttribute("aria-describedby", ids.filter(function (v, i) { return ids.indexOf(v) === i; }).join(" "));
+    }
+    keys(svg).forEach(function (lg) {
+      var label = lg.querySelector("text:not(.ix-hint)"), vis = label ? label.textContent.trim() : "", name = vis || lg.dataset.band || "";
+      [lg.dataset.name, lg.dataset.band].some(function (c) {
+        if (c && vis && c.toLowerCase().indexOf(vis.toLowerCase()) >= 0) { name = c; return true; }
+        return false;
+      });
+      lg.setAttribute("role", "button");
+      lg.setAttribute("tabindex", "0");
+      lg.setAttribute("aria-pressed", "true");
+      lg.setAttribute("aria-label", name);
+      arr(lg.children).filter(function (c) { return tag(c) === "title"; }).forEach(function (t) { lg.removeChild(t); });
+      lg.insertBefore(el("title", { "class": "ix-tip" }), lg.firstChild);
+      lg.addEventListener("click", function () { toggle(svg, lg); });
+      lg.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); toggle(svg, lg); }
+      });
+    });
+    var title = arr(svg.children).filter(function (c) { return tag(c) === "title"; })[0], tt = title ? title.textContent.trim() : "";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ix-reset";
+    btn.textContent = "Show all";
+    btn.setAttribute("aria-label", tt ? "Show all, " + tt : "Show all");
+    btn.hidden = true;
+    btn.addEventListener("click", function () { showAll(svg); say(svg, ""); var k = keys(svg)[0]; if (k) k.focus(); });
+    var status = document.createElement("span");
+    status.className = "ix-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    svg.parentNode.insertBefore(btn, svg.nextSibling);
+    svg.parentNode.insertBefore(status, btn.nextSibling);
+    svg._reset = btn;
+    svg._status = status;
+    svg.classList.add("ix-live");
+    paint(svg);
+    whenSized(svg);
+  }
+
+  var saved = null;
+  window.addEventListener("beforeprint", function () {
+    if (saved) return;  /* a second beforeprint before afterprint keeps the first saved view */
+    saved = [];
+    each(document.querySelectorAll("svg.ix-live"), function (svg) {
+      var st = keys(svg).map(isOn);
+      if (st.every(Boolean)) return;
+      saved.push([svg, st]);
+      showAll(svg);
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    (saved || []).forEach(function (s) {
+      keys(s[0]).forEach(function (lg, i) { set(s[0], lg, s[1][i]); });
+      redraw(s[0]);
+      paint(s[0]);
+    });
+    saved = null;
+  });
+
+  window.IxToggle = { version: "2.2", fmt: fmt, nice: nice, decimals: decimals, _split: split };
+  each(document.querySelectorAll("svg.ix"), arm);
+})();
+</script>
+<script>
+/* The shared chart script has now armed the interactive legends. */
+document.querySelectorAll("svg.ix-live").forEach(function (chart) {
+  const series = new Map(Array.from(chart.querySelectorAll("g.sr"), group => [group.dataset.band, group.id]));
+  chart.querySelectorAll("g.lg").forEach(function (key) {
+    const id = series.get(key.dataset.band);
+    if (id) key.setAttribute("aria-controls", id);
+  });
+});
+</script>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

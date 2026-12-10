@@ -1,0 +1,1032 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A rule-based first pass on an invented P&amp;ID sheet: one planted error per rule, what the checker returns, and what it cannot see.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Testing rule-based P&amp;ID checks with planted errors">
+    <meta property="og:description" content="A rule-based first pass on an invented P&amp;ID sheet: one planted error per rule, what the checker returns, and what it cannot see.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/pid-rule-checks-planted-errors.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Testing rule-based P&amp;ID checks with planted errors">
+    <meta name="twitter:description" content="A rule-based first pass on an invented P&amp;ID sheet: one planted error per rule, what the checker returns, and what it cannot see.">
+
+    <title>Testing rule-based P&amp;ID checks with planted errors | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/pid-rule-checks-planted-errors.html#article",
+    "headline": "Testing rule-based P&ID checks with planted errors",
+    "description": "A rule-based first pass on an invented P&ID sheet: one planted error per rule, what the checker returns, and what it cannot see.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-09",
+    "dateModified": "2026-12-09",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/pid-rule-checks-planted-errors.html",
+    "articleSection": "Working with AI models · P&IDs and AI",
+    "wordCount": "5434"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Testing rule-based P&ID checks with planted errors",
+            "item": "https://www.aceengineer.com/blog/pid-rule-checks-planted-errors.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-pid-checks-reset">#ae-pid-checks :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+/* P&IDs and AI, Part 2. AceEngineer document style (reading mode), scoped to this article. */
+#ae-pid-checks {
+  color-scheme: light;
+  --ink: #26323a;
+  --muted: #5a6b76;
+  --head: #0b3d5c;
+  --kick: #0d7680;
+  --teal: #2BB2A6;
+  --tint: #eef4f8;
+  --line: #d0d7de;
+  --line-mid: #b8c9d4;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --measure: 66ch;
+}
+#ae-pid-checks *,#ae-pid-checks *::before,#ae-pid-checks *::after { box-sizing: border-box; }
+#ae-pid-checks { -webkit-text-size-adjust: 100%; }
+#ae-pid-checks {
+  margin: 0; background: #ffffff; color: var(--ink);
+  font: 17px/1.6 var(--font);
+  font-variant-numeric: lining-nums;
+}
+#ae-pid-checks main.art { max-width: 920px; margin: 0 auto; padding: 32px 16px 64px; }
+#ae-pid-checks h1,#ae-pid-checks h2,#ae-pid-checks h3 { font-family: var(--font); color: var(--head); text-wrap: balance; }
+#ae-pid-checks h1 { font-size: 34px; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; margin: 0 0 12px; }
+#ae-pid-checks h2 { font-size: 25.5px; font-weight: 600; line-height: 1.25; margin: 48px 0 16px; padding-top: 14px; border-top: 1.5px solid var(--head); }
+#ae-pid-checks h3 { font-size: 20.4px; font-weight: 600; line-height: 1.3; margin: 26px 0 10px; }
+#ae-pid-checks p { margin: 0 0 1em; }
+#ae-pid-checks p,#ae-pid-checks li { max-width: var(--measure); text-wrap: pretty; }
+#ae-pid-checks ul,#ae-pid-checks ol { margin: 0 0 1em; padding-left: 1.4em; }
+#ae-pid-checks li { margin: .3em 0; }
+#ae-pid-checks li > ul { margin: .2em 0 .3em; }
+#ae-pid-checks a { color: #1d5fa8; text-decoration: underline; text-underline-offset: 2px; }
+#ae-pid-checks p a,#ae-pid-checks li a,#ae-pid-checks td a { overflow-wrap: anywhere; }
+#ae-pid-checks code { font-family: var(--mono); font-size: .9em; }
+#ae-pid-checks b,#ae-pid-checks strong { font-weight: 700; }
+#ae-pid-checks .hs-kicker { font: 700 13px/1.3 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--kick); margin: 0 0 4px; }
+#ae-pid-checks .hs-small { font-size: 15px; line-height: 1.5; color: var(--muted); }
+#ae-pid-checks .revision-link { font-size: 15px; margin: 0 0 10px; }
+
+/* series road map */
+#ae-pid-checks .rmt { border: 1px solid var(--line); border-top: 4px solid var(--kick); background: #f5f8fb; padding: 8px 12px 6px; margin: 10px 0 14px; font-size: 15px; }
+#ae-pid-checks .rmt p,#ae-pid-checks .rmt li { max-width: none; }
+#ae-pid-checks .rmt-h { margin: 0 0 6px; font-weight: 700; color: var(--head); }
+#ae-pid-checks .rmt-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 540px) { #ae-pid-checks .rmt-row { grid-template-columns: 1fr 1fr; } }
+#ae-pid-checks .rmt-c { border: 1px solid #b7c8d8; background: #ffffff; padding: 6px 8px; margin: 0; line-height: 1.35; }
+#ae-pid-checks .rmt-c span { display: block; }
+#ae-pid-checks .rmt-p { font-weight: 700; color: var(--kick); font-size: .82em; text-transform: uppercase; letter-spacing: .04em; }
+#ae-pid-checks .rmt-now { background: var(--kick); border-color: var(--kick); color: #ffffff; }
+#ae-pid-checks .rmt-now .rmt-p { color: #ffffff; }
+#ae-pid-checks .rmt-plan { border-style: dashed; border-color: var(--head); }
+#ae-pid-checks .rmt-u { font-size: .85em; color: var(--muted); margin-top: 3px; }
+#ae-pid-checks .rmt-now .rmt-u { color: #e6f4f3; }
+#ae-pid-checks .rmt-u svg { width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; }
+#ae-pid-checks .rmt-note { margin: 6px 0 0; }
+#ae-pid-checks .masthead-line { margin: 0 0 18px; }
+
+/* executive summary, summary graphic, flow chart */
+#ae-pid-checks .exec { margin: 8px 0 18px; }
+#ae-pid-checks .exec > h2 { margin-top: 24px; }
+#ae-pid-checks .ig-sum { margin: 12px 0 18px; }
+#ae-pid-checks .ig-sum svg { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; }
+#ae-pid-checks .ig-sum figcaption { margin: .4em 0 0; text-align: center; max-width: none; }
+#ae-pid-checks .flow-wrap { margin: 14px 0 6px; }
+#ae-pid-checks .flow-wrap svg.flow { width: 100%; height: auto; display: block; }
+@media screen and (max-width: 700px) { #ae-pid-checks .flow-wrap { overflow-x: auto; } #ae-pid-checks .flow-wrap svg.flow { min-width: 620px; } }
+
+/* contents */
+#ae-pid-checks nav.toc { font-size: 15px; background: var(--tint); padding: 10px 16px; margin: 24px 0; }
+#ae-pid-checks nav.toc ul { list-style: none; padding-left: 0; margin: 4px 0; columns: 2; column-gap: 28px; }
+#ae-pid-checks nav.toc li { margin: .15em 0; }
+@media (max-width: 640px) { #ae-pid-checks nav.toc ul { columns: 1; } }
+
+/* tables */
+#ae-pid-checks .tw { overflow-x: auto; margin: 0 auto 1em; }
+#ae-pid-checks .tw table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums lining-nums;
+  border-top: 1.5px solid var(--head); border-bottom: 1px solid var(--head); }
+#ae-pid-checks .tw th,#ae-pid-checks .tw td { border-bottom: 1px solid var(--line); padding: .45em .55em; text-align: left; vertical-align: top; }
+#ae-pid-checks .tw thead th { color: var(--head); background: var(--tint); font-weight: 600; border-bottom: 1px solid var(--head); }
+#ae-pid-checks .tw td:first-child { white-space: nowrap; }
+#ae-pid-checks table.terms td:first-child { font-weight: 700; }
+@media (max-width: 640px) { #ae-pid-checks table.terms td:first-child { white-space: normal; } }
+
+/* figures */
+#ae-pid-checks figure { margin: 18px 0 22px; }
+#ae-pid-checks .fg ol.fn { margin: 0 0 8px; padding-left: 1.4em; }
+#ae-pid-checks .fg ol.fn li { font-size: 14.5px; line-height: 1.45; margin: .15em 0; max-width: none; color: var(--muted); }
+#ae-pid-checks .fg figcaption { margin: .5em 0 0; font-size: 15.5px; font-weight: 600; line-height: 1.4; color: var(--head); text-align: center; }
+#ae-pid-checks .cw { position: relative; max-width: 640px; margin: 0 auto; }
+#ae-pid-checks .fg.wide .cw { max-width: none; }
+#ae-pid-checks .cw svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+#ae-pid-checks svg .hitp,#ae-pid-checks svg .hitb { cursor: help; }
+#ae-pid-checks .hint { text-align: center; margin: .3em 0 0; font-size: 14px; color: var(--muted); max-width: none; }
+#ae-pid-checks .pair { margin: 1em 0; }
+#ae-pid-checks .pair > figure { margin: 0 0 1em; }
+@media (min-width: 860px) {
+  #ae-pid-checks .pair { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  #ae-pid-checks .pair > figure { margin: 0; }
+}
+
+/* close, references, appendices */
+#ae-pid-checks .pointer,#ae-pid-checks .closing { margin: .8em 0; }
+#ae-pid-checks .follow { margin-top: 20px; }
+#ae-pid-checks ol.refs li { margin: .35em 0; max-width: none; }
+#ae-pid-checks .appx ul { margin: .3em 0 .8em; }
+#ae-pid-checks .appx .hs-small p { margin: 0 0 .6em; }
+
+@media (max-width: 640px) {
+  #ae-pid-checks { font-size: 16px; }
+  #ae-pid-checks h1 { font-size: 28px; }
+  #ae-pid-checks h2 { font-size: 22.4px; }
+  #ae-pid-checks h3 { font-size: 18.4px; }
+}
+@media print {
+  #ae-pid-checks main.art { max-width: none; padding: 0 8mm; }
+  #ae-pid-checks nav.toc,#ae-pid-checks .hint { display: none; }
+  #ae-pid-checks h1,#ae-pid-checks h2,#ae-pid-checks h3 { break-after: avoid; }
+  #ae-pid-checks figure,#ae-pid-checks .tw { break-inside: avoid; }
+}
+</style>
+<style id="ix-v2-css">/* ix_toggle v2.2 css sha256 174400c682c6ec0c */
+/* ix_toggle v2.2 styles. Keys look and act like controls only once the script has armed the chart (svg.ix-live). */
+#ae-pid-checks svg.ix .ix-hint{ display: none; }
+#ae-pid-checks svg.ix.ix-live .ix-hint{ display: inline; }
+#ae-pid-checks .ix-hint:not(svg *):not(.ix-on){ display: none; }  /* an HTML footnote hint shows only once its chart is armed */
+#ae-pid-checks svg.ix:not(.ix-live) .lg{ cursor: auto; }
+#ae-pid-checks svg.ix.ix-live .lg{ cursor: pointer; }
+#ae-pid-checks svg.ix.ix-live .lg[aria-disabled="true"]{ cursor: not-allowed; }
+#ae-pid-checks svg.ix .lg .ix-bg{ pointer-events: none; }
+#ae-pid-checks svg.ix .ix-hit2{ fill: #ffffff; fill-opacity: 0; stroke: #9aa9b4; stroke-opacity: 0.55; stroke-width: 0.8; }
+#ae-pid-checks svg.ix.ix-live .lg:not([aria-disabled="true"]):hover .ix-hit2{ fill: #eef3f6; fill-opacity: 1; stroke-opacity: 1; }
+#ae-pid-checks svg.ix.ix-hits .lg:focus{ outline: none; }
+#ae-pid-checks svg.ix .lg:focus-visible .ix-hit2{ stroke: #0d7680; stroke-opacity: 1; stroke-width: 2; }
+#ae-pid-checks .ix-reset{ display: block; margin: 6px auto 0; padding: 3px 12px; font-family: inherit; font-size: .85em; font-weight: 600;
+  line-height: 1.4; color: #0b3d5c;
+  background: #ffffff; border: 1px solid #9aa9b4; border-radius: 4px; cursor: pointer; }
+#ae-pid-checks .ix-reset[hidden]{ display: none; }
+#ae-pid-checks .ix-reset:hover{ background: #eef3f6; }
+#ae-pid-checks .ix-reset:focus-visible{ outline: 2px solid #0d7680; outline-offset: 2px; }
+#ae-pid-checks .ix-status{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0; }
+@media print {
+  #ae-pid-checks svg.ix .ix-hint,#ae-pid-checks .ix-hint,#ae-pid-checks .ix-reset,#ae-pid-checks .ix-status{ display: none !important; }
+  #ae-pid-checks svg.ix .ix-hit2{ display: none !important; }
+}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-pid-checks" class="hs-doc ae-article-scope">
+<main id="main" class="art">
+<article>
+<header class="art-head">
+<p class="hs-kicker">P&amp;IDs and AI · Part 2</p>
+<h1 id="title">Testing rule-based P&amp;ID checks with planted errors</h1>
+<p class="revision-link"><a href="#appendix-a">Revision history</a></p>
+<nav class="rmt" id="series-road-map" aria-label="Series road map"><p class="rmt-h">The Deckhand Chronicles road map · Series: <strong>P&amp;IDs and AI</strong></p><ol class="rmt-row"><li class="rmt-c rmt-plan"><span class="rmt-p">Part 1</span><span class="rmt-t">Published work and standards: why P&amp;ID work with AI is hard, and the work to standardise P&amp;ID data</span><span class="rmt-u">planned</span></li><li class="rmt-c rmt-now" aria-current="page"><span class="rmt-p">Part 2 · this article</span><span class="rmt-t">Testing rule-based P&amp;ID checks with planted errors</span><span class="rmt-u"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 6.4A5.6 5.6 0 0 0 3.3 4.4"/><path d="M2.8 1.6v3.1h3.1"/><path d="M2.6 9.6a5.6 5.6 0 0 0 10.1 2"/><path d="M13.2 14.4v-3.1h-3.1"/></g></svg>updated 9 Dec 2026</span></li><li class="rmt-c rmt-plan"><span class="rmt-p">Part 3</span><span class="rmt-t">Internal P&amp;IDs read by AI models: codenamed sheets, model by model</span><span class="rmt-u">planned</span></li><li class="rmt-c rmt-plan"><span class="rmt-p">Part 4</span><span class="rmt-t">What the checks missed, and the rules to add</span><span class="rmt-u">planned</span></li><li class="rmt-c rmt-plan"><span class="rmt-p">Part 5</span><span class="rmt-t">Prompts for generating P&amp;IDs that pass the checks</span><span class="rmt-u">planned</span></li></ol><p class="rmt-note">Reading and checking P&amp;IDs with AI has friction today. Each part records where the work stands, and the later parts are re-run as new model generations come out. Part 2 sets up the invented test sheet and the rule set that Parts 3 to 5 reuse. Topics and titles may change as the articles develop. All five categories: <a href="#appendix-e">road map by category</a>.</p></nav>
+<p class="masthead-line hs-small">The Deckhand Chronicles is AceEngineer's newsletter on building AI into everyday engineering work.</p>
+</header>
+<section class="exec" id="exec" aria-label="Executive summary">
+<h2>Executive summary</h2>
+<p><b>Objective.</b> This article is for engineers who review piping and instrumentation diagrams (P&amp;IDs) and want to know what a written rule set can check before an engineer or an AI model reads the sheet. A public post by Amber Boone [1] describes an AI assistant reviewing an invented P&amp;ID: it traces each line, checks tags against the equipment list and flags mismatches "like a 3-inch line feeding a 4-inch valve or a valve with no tag", and an engineer then decides what gets fixed. This article tests only the rule half of such a first pass, with the checker AceEngineer added to its digitalmodel library [4] on 4 Dec 2026. Each planted error was chosen to match a rule, so 11 of 11 flagged is the expected result and not a measure of performance. The informative result is where the checker stops (<a href="#s6">section 6</a>). No AI model was run to read the drawing. A reusable prompt (<a href="#appendix-d">Appendix D</a>) runs the same test on another sheet.</p>
+<p><b>Key results.</b></p>
+<ul class="keyfacts">
+<li>On an invented 9-device flow-control sheet entered as typed data, AceEngineer's <code>digitalmodel</code> checker (10 rules plus one drawing check) flagged all 11 planted errors as designed, while 3 of 4 boundary cases run returned no finding; the fourth, a tag that differs only in case, was flagged by the checker and missed by the drawing lint.</li>
+<li>6 of 11 planted errors returned more than one finding, each pointing at the same fault, so a cluster of findings on one loop or device points at one error.</li>
+<li>Written rules give engineers a repeatable first-pass review list on typed connectivity data, but they do not read drawings, catch direct line-to-line size steps or wrong-side specification breaks, or verify field as-built conditions.</li>
+</ul>
+<p><b>Key schematic.</b> The summary graphic puts the objective, the test, the findings and the recommendation in one view. The invented sheet itself is Figure 1 (<a href="#s3">section 3</a>).</p>
+<figure class="ig-sum" id="summary"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 536" role="img" aria-label="Summary infographic. Objective: See which P&amp;ID errors a set of written rules catches on a sheet, and which it cannot see. Starting point: An invented flow-control sheet of 9 devices, typed in as lines, devices, connections and a tag index. Key analysis: One error planted per rule (10 rules and one drawing check), each on its own copy of the clean sheet; 4 boundary cases run as well. Analysis findings: All 11 planted errors flagged, as designed. 6 of 11 return more than one finding; the extra findings point at the same fault. 3 of 4 boundary cases run return nothing: a line-to-line size step, a spec break on the wrong side, a wrong fail action. Recommendation: Start a P&amp;ID review with the rule list, check the typed data against the drawing first, and add rules for line-to-line sizes and, with each valve&#x27;s class as an input, the side of a spec break." font-family="Arial,Helvetica,sans-serif"><rect x="0.5" y="0.5" width="359" height="535" fill="#ffffff" stroke="#d0d7de"/><rect x="0.5" y="0.5" width="359" height="44" fill="#0b3d5c"/><text x="14.0" y="19.0" font-size="10" text-anchor="start" font-weight="700" fill="#3FC4B8" letter-spacing="1.5">DECKHAND · SUMMARY</text><text x="14.0" y="36.0" font-size="13.5" text-anchor="start" font-weight="700" fill="#ffffff">Rules as a first pass on a P&amp;ID</text><rect x="12" y="56.0" width="336" height="65.0" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="56.0" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="74.0" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">OBJECTIVE</text><text x="22.0" y="91.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">See which P&amp;ID errors a set of written rules</text><text x="22.0" y="106.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">catches on a sheet, and which it cannot see.</text><rect x="12" y="129.5" width="336" height="65.0" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="129.5" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="147.5" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">STARTING POINT</text><text x="22.0" y="164.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">An invented flow-control sheet of 9 devices, typed</text><text x="22.0" y="180.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">in as lines, devices, connections and a tag index.</text><rect x="12" y="203.0" width="336" height="80.5" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="203.0" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="221.0" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">KEY ANALYSIS</text><text x="22.0" y="238.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">One error planted per rule (10 rules and one</text><text x="22.0" y="253.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">drawing check), each on its own copy of the clean</text><text x="22.0" y="269.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">sheet; 4 boundary cases run as well.</text><rect x="12" y="292.0" width="336" height="127.0" fill="#eef4f8" stroke="#d0d7de"/><rect x="12" y="292.0" width="336" height="3" fill="#2BB2A6"/><text x="180.0" y="310.0" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">ANALYSIS FINDINGS</text><text x="22.0" y="327.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">• All 11 planted errors flagged, as designed.</text><text x="22.0" y="342.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">• 6 of 11 return more than one finding; the extra</text><text x="22.0" y="358.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">   findings point at the same fault.</text><text x="22.0" y="373.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">• 3 of 4 boundary cases run return nothing:</text><text x="22.0" y="389.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">   a line-to-line size step, a spec break on the</text><text x="22.0" y="404.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">   wrong side, a wrong fail action.</text><rect x="12" y="427.5" width="336" height="96.0" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="427.5" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="445.5" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">RECOMMENDATION</text><text x="22.0" y="462.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">Start a P&amp;ID review with the rule list, check the</text><text x="22.0" y="478.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">typed data against the drawing first, and add rules</text><text x="22.0" y="493.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">for line-to-line sizes and, with each valve's class</text><text x="22.0" y="509.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36" xml:space="preserve">as an input, the side of a spec break.</text></svg>
+<figcaption class="hs-small">Summary of this article. Every number is from the body; the method and checks are in <a href="#appendix-c">Appendix C</a>.<br>Make engineering enjoyable again</figcaption></figure>
+<p><b>Where this part sits.</b> Part 2 of the series P&amp;IDs and AI (road map at the top): it sets up the invented test sheet and the rule set that Parts 3 to 5 reuse.</p>
+<div class="flow-wrap"><p><b>Way forward.</b> How a rule-based first pass fits a P&amp;ID review, and where the series goes next.</p>
+<svg class="flow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 170" role="img" aria-label="Way forward flow chart. 1. Type the sheet in: lines, devices, connections, tag index. 2. Run the 10 rules and the drawing check. 3. Read the findings loop by loop and device by device. 4. Engineer checks the typed data against the drawing and decides the fixes. 5. Next parts: AI readings of codenamed sheets (Part 3), missed errors and new rules (Part 4), prompts for generating P&amp;IDs (Part 5)." font-family="Arial,Helvetica,sans-serif">
+<rect x="0" y="0" width="640" height="170" fill="#ffffff"/>
+<g font-size="11" fill="#1d2b36">
+<rect x="6" y="22" width="108" height="112" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.2"/><rect x="6" y="22" width="108" height="4" fill="#0b3d5c"/>
+<text x="16" y="44" font-weight="700" fill="#0d7680">1. TYPE IN</text><text x="16" y="62">Lines, devices,</text><text x="16" y="77">connections and</text><text x="16" y="92">the tag index</text>
+<rect x="132" y="22" width="108" height="112" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.2"/><rect x="132" y="22" width="108" height="4" fill="#0b3d5c"/>
+<text x="142" y="44" font-weight="700" fill="#0d7680">2. CHECK</text><text x="142" y="62">10 rules and</text><text x="142" y="77">the drawing</text><text x="142" y="92">check</text>
+<rect x="258" y="22" width="108" height="112" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.2"/><rect x="258" y="22" width="108" height="4" fill="#0b3d5c"/>
+<text x="268" y="44" font-weight="700" fill="#0d7680">3. READ</text><text x="268" y="62">Findings loop</text><text x="268" y="77">by loop, device</text><text x="268" y="92">by device</text>
+<rect x="384" y="22" width="108" height="112" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.2"/><rect x="384" y="22" width="108" height="4" fill="#0b3d5c"/>
+<text x="394" y="44" font-weight="700" fill="#0d7680">4. DECIDE</text><text x="394" y="62">Engineer checks</text><text x="394" y="77">typed data against</text><text x="394" y="92">the drawing and</text><text x="394" y="107">decides the fixes</text>
+<rect x="510" y="22" width="124" height="112" fill="#eef4f8" stroke="#2BB2A6" stroke-width="1.2" stroke-dasharray="5 3"/><rect x="510" y="22" width="124" height="4" fill="#2BB2A6"/>
+<text x="520" y="44" font-weight="700" fill="#0d7680">5. NEXT PARTS</text><text x="520" y="62">Part 3: AI readings</text><text x="520" y="77">of codenamed sheets</text><text x="520" y="92">Part 4: missed errors</text><text x="520" y="107">and new rules</text><text x="520" y="122">Part 5: prompts</text>
+</g>
+<g fill="#0b3d5c" stroke="none"><polygon points="117,74 128,78 117,82"/><polygon points="243,74 254,78 243,82"/><polygon points="369,74 380,78 369,82"/><polygon points="495,74 506,78 495,82"/></g>
+<g stroke="#0b3d5c" stroke-width="1.6"><line x1="114" y1="78" x2="118" y2="78"/><line x1="240" y1="78" x2="244" y2="78"/><line x1="366" y1="78" x2="370" y2="78"/><line x1="492" y1="78" x2="496" y2="78"/></g>
+<text x="6" y="156" font-size="10.5" fill="#5a6b76">Steps 1 to 4: this article. Rules to add first: line-to-line sizes and the side of a spec break (section 8).</text>
+</svg></div>
+</section>
+
+<section id="terms" aria-label="Terms and acronyms">
+<h2>Terms and acronyms</h2>
+<div class="tw"><table class="terms"><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>P&amp;ID</td><td>Piping and instrumentation diagram.</td></tr>
+<tr><td>AI drawing reader</td><td>An AI model that turns a drawing into lines, devices, connections and tags.</td></tr>
+<tr><td>Boundary case</td><td>An error the rules are not written for, or one the checker and the drawing lint treat differently (Table 4).</td></tr>
+<tr><td>Clean sheet</td><td>The invented sheet with no planted error.</td></tr>
+<tr><td>Drawing lint</td><td>The automatic check of the drawn sheet made by the library that draws it.</td></tr>
+<tr><td>Fail action (FC, FO)</td><td>The position a control valve goes to when its signal or air supply is lost: FC fail closed, FO fail open.</td></tr>
+<tr><td>Final element</td><td>The device that acts on the process; here the control valve.</td></tr>
+<tr><td>Finding</td><td>One item returned by a check: a rule, the item it names and a message.</td></tr>
+<tr><td>Hand station</td><td>A manual station that drives a valve in place of a controller.</td></tr>
+<tr><td>Inline item</td><td>A device in the pipe run, such as the orifice plate.</td></tr>
+<tr><td>ISA</td><td>International Society of Automation; ANSI/ISA-5.1 sets instrument symbols and tags [2].</td></tr>
+<tr><td>Line number</td><td>The identifier of a pipe segment; here size, service, sequence and piping class.</td></tr>
+<tr><td>Piping class</td><td>The pipe, fitting and valve specification a line is built to (A1A and B2B on this sheet).</td></tr>
+<tr><td>Placement ID</td><td>The key each segment and device is entered under, named by the checker in its findings (S4 for a segment, P-FV101 for a device).</td></tr>
+<tr><td>Reducer</td><td>A fitting between two pipe sizes; here a mark on the connection where it sits.</td></tr>
+<tr><td>Spec break</td><td>Specification break: the mark where the piping class changes.</td></tr>
+<tr><td>Tag</td><td>The identifier of a valve or instrument: letters for the measured variable and functions, a number for the loop.</td></tr>
+<tr><td>Tag index</td><td>The list of every tagged device.</td></tr>
+<tr><td>Unmarked port</td><td>A valve connection without a spec-break mark.</td></tr>
+</tbody></table></div>
+</section>
+
+
+
+<nav class="toc" aria-label="In this article"><p class="hs-kicker">In this article</p>
+<p>The checker and its rules; the invented sheet; one planted error per rule; what else the checker returns; boundary cases; where an AI drawing reader fits; conclusions.</p>
+<ul>
+<li><a href="#s1">1. A first pass on a P&amp;ID</a></li>
+<li><a href="#s2">2. The checker and its rules</a></li>
+<li><a href="#s3">3. The invented sheet</a></li>
+<li><a href="#s4">4. One planted error per rule</a></li>
+<li><a href="#s5">5. One error, several findings</a></li>
+<li><a href="#s6">6. Where the checker stops</a></li>
+<li><a href="#s7">7. Where an AI drawing reader fits</a></li>
+<li><a href="#conclusions">8. Conclusions</a></li>
+<li><a href="#references">9. References</a></li>
+<li><a href="#appendix-a">Appendices A to G</a></li>
+</ul></nav>
+
+<h2 id="s1">1. A first pass on a P&amp;ID</h2>
+<p>A first check of a P&amp;ID compares the drawing's tags, line numbers and marks with each other and with the lists they belong to.</p>
+<h3>1.1 What a P&amp;ID carries</h3>
+<ul>
+<li>Every pipe segment carries a line number, for example <code>3"-PG-1001-A1A</code>. A new number starts where the size, service or class changes.</li>
+<li>Every valve and instrument carries a tag. In the flow loop of this sheet, FT-101 is the transmitter, FIC-101 the controller and FV-101 the control valve. The letter scheme follows ANSI/ISA-5.1 [2] (edition notes in <a href="#appendix-c">Appendix C</a>).</li>
+<li>Where the piping class changes, the drawing marks a spec break, so that the valve or flange at the change is bought to the right class.</li>
+</ul>
+<h3>1.2 What a first check looks for</h3>
+<ul>
+<li>The errors the post names: a line feeding a valve of another size with no reducer, and a valve with no tag.</li>
+<li>Others of the same kind: a tag used twice, a tag on the sheet but not in the tag index or the other way round, a control loop with a controller but no valve, a line number that cannot be read, a class change with no break marked.</li>
+<li>Each of these compares two things the drawing set states. None needs engineering judgement to find; each needs judgement to fix.</li>
+</ul>
+
+<h2 id="s2">2. The checker and its rules</h2>
+<p>The checker applies 10 written rules to typed data, and the library that draws the sheet adds one drawing check.</p>
+<h3>2.1 The checker</h3>
+<ul>
+<li>The digitalmodel library's <code>check_sheet</code> [4] takes four inputs: the line number of each pipe segment, the devices with their tag, kind and size, the connections between segments and devices, and the tag index. It returns a list of findings, each a rule, the item it names and a message.</li>
+<li>It reads typed data, not a drawing. Each segment and device is entered under a placement ID. Each pipe segment needs its own placement ID, and a reducer or a spec break is a mark on the connection where it sits.</li>
+<li>The same library draws the sheet [4]. Its drawing lint flags a control valve with no fail action, and a tag used twice as written among the instrument and control-valve tags it draws. Block valves are drawn as plain symbols, so their tags are not in the lint's count.</li>
+</ul>
+<h3>2.2 The 10 rules</h3>
+<ul>
+<li>The 10 rules fall into four groups by what each compares (full list in <a href="#appendix-f">Appendix F</a>):
+<ul>
+<li>Tags: <code>missing-tag</code>, <code>invalid-tag</code>, <code>duplicate-tag</code>.</li>
+<li>Sheet against tag index: <code>missing-from-index</code>, <code>missing-from-sheet</code>.</li>
+<li>Loops: <code>missing-final-element</code>, <code>missing-controller</code>.</li>
+<li>Lines: <code>invalid-line</code>, <code>size-mismatch</code>, <code>unmarked-spec-break</code>.</li>
+</ul></li>
+<li>The drawing lint's fail-action check is the one drawing check used beside them.</li>
+</ul>
+<h3>2.3 The library's own tests</h3>
+<ul>
+<li>The library's own tests pass on the pinned version (<a href="#appendix-c">Appendix C</a>). They plant each error in a sheet of one to three devices. This article plants them in one sheet of 9 devices, so that each error sits among correct data, as it would on a real sheet.</li>
+</ul>
+
+<h2 id="s3">3. The invented sheet</h2>
+<p>The invented sheet is shown in <a href="#fig1">Figure 1</a>.</p>
+<ul>
+<li>A 3 in feed line from a header passes an inlet block valve, an orifice flow element and a flow control valve to an outlet block valve. There the piping class changes from A1A to B2B, and the line runs on to a separator.</li>
+<li>The flow loop: transmitter FT-101 signals controller FIC-101, which drives FV-101, marked fail closed. Transmitter PT-104 and indicator PI-104 read the outlet pressure. A 1 in drain leaves the outlet line through HV-105, with a reducer marked where it joins the 3 in line (how the branch is entered: <a href="#appendix-b">Appendix B</a>).</li>
+<li>This sheet is the shared test bed of the series. Parts 3 to 5 are planned to reuse it: AI readers are tried on it before codenamed sheets, and generated P&amp;IDs are checked with the same rules.</li>
+</ul>
+<figure class="fg wide" id="fig1"><ol class="fn"><li>A feed flow-control loop between two block valves, with the class change A1A to B2B marked at the outlet valve. Drawn with the library's sheet, symbol and line functions [4]: 6 pipe segments carrying 3 line numbers, 9 tagged devices and 11 connections, the same data the checker reads (Table 1). Invented for this test; not a design.</li><li>Markers 1 to 11: where each planted error of Table 2 was placed, one at a time, each on its own copy of the clean sheet. The drawing is cropped to the process area; the title block and drawing notes are left out.</li></ol><div class="cw"><svg class="ix" data-kind="fixed" id="fig1-chart" xmlns="http://www.w3.org/2000/svg" viewBox="30 56 1063 344" style="color:#1d2b36" font-family="Arial,Helvetica,sans-serif" role="group" aria-labelledby="fig1-t" aria-describedby="fig1-d"><title id="fig1-t">Figure 1. Invented flow-control P&amp;ID with planted-error locations</title><desc id="fig1-d">Figure 1. Invented P&amp;ID sheet used for the test: a 3 in feed line from a header passes an inlet block valve HV-102, an orifice flow element FE-101 and a flow control valve FV-101 (fail closed) to an outlet block valve HV-103, where the piping class changes from A1A to B2B, and on to a separator. Flow transmitter FT-101 signals controller FIC-101, which drives FV-101. Pressure transmitter PT-104 and indicator PI-104 sit on the outlet line, with a 1 in drain through HV-105. Markers 1 to 11 show where each planted error was placed.</desc><rect width="1120" height="690" fill="#ffffff"/>
+<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" font-family="IBM Plex Mono, ui-monospace, monospace">
+<rect x="10" y="10" width="1100" height="620" stroke-width="2.4" fill="none"/><rect x="26" y="26" width="1068" height="588" stroke-width="1" fill="none"/><text x="92.75" y="22" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">8</text><text x="92.75" y="627" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">8</text><text x="226.25" y="22" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">7</text><text x="226.25" y="627" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">7</text><text x="359.75" y="22" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">6</text><text x="359.75" y="627" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">6</text><text x="493.25" y="22" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">5</text><text x="493.25" y="627" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">5</text><text x="626.75" y="22" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">4</text><text x="626.75" y="627" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">4</text><text x="760.25" y="22" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">3</text><text x="760.25" y="627" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">3</text><text x="893.75" y="22" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">2</text><text x="893.75" y="627" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">2</text><text x="1027.25" y="22" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">1</text><text x="1027.25" y="627" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">1</text><text x="18" y="102.5" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">D</text><text x="1102" y="102.5" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">D</text><text x="18" y="249.5" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">C</text><text x="1102" y="249.5" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">C</text><text x="18" y="396.5" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">B</text><text x="1102" y="396.5" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">B</text><text x="18" y="543.5" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">A</text><text x="1102" y="543.5" font-size="9" text-anchor="middle" stroke="none" fill="currentColor" opacity=".5">A</text>
+<path d="M36,215 H170 L186,230 L170,245 H36 Z" stroke-width="1.6" fill="none"/><text x="44" y="234" font-size="10.5" stroke="none" fill="currentColor">FROM FEED HEADER</text>
+<path d="M960,215 H1074 L1090,230 L1074,245 H960 Z" stroke-width="1.6" fill="none"/><text x="968" y="234" font-size="10.5" stroke="none" fill="currentColor">TO SEPARATOR</text>
+<path d="M186,230 L260,230"/>
+<path d="M284,230 L400,230"/>
+<path d="M400,230 L548,230"/>
+<path d="M572,230 L688,230"/>
+<path d="M712,230 L960,230"/>
+<path d="M780,230 L780,273"/>
+<path d="M780,297 L780,318"/>
+<text x="780" y="333" font-size="9" text-anchor="middle" stroke="none" fill="currentColor">TO DRAIN</text>
+<path d="M720,216 V244" stroke-width="1.4"/>
+<text x="720" y="210" font-size="8" text-anchor="middle" stroke="none" fill="currentColor">A1A | B2B</text>
+<path d="M400,217 L400,161" stroke-width="1.2"/>
+<path d="M880,230 L880,161" stroke-width="1.2"/>
+<path d="M421,140 L500,140 L500,100 L539,100" stroke-width="1.2" stroke-dasharray="7 4"/>
+<path d="M560,121 L560,182" stroke-width="1.2" stroke-dasharray="7 4"/>
+<path d="M901,140 L949,140" stroke-width="1.2" stroke-dasharray="7 4"/>
+<path d="M260,221 L260,239 L284,221 L284,239 Z" fill="none"/>
+<text x="272" y="260" font-size="10" text-anchor="middle" stroke="none" fill="currentColor">HV-102</text>
+<path d="M400,217 V243" stroke-width="2.4"/><path d="M394,221 V239 M406,221 V239" stroke-width="1" opacity=".5"/>
+<text x="400" y="260" font-size="10" text-anchor="middle" stroke="none" fill="currentColor">FE-101</text>
+<circle cx="400" cy="140" r="21" fill="none"/><text x="400" y="138" font-size="11.5" text-anchor="middle" stroke="none" fill="currentColor">FT</text><text x="400" y="151" font-size="11.5" text-anchor="middle" stroke="none" fill="currentColor">101</text>
+<rect x="539" y="79" width="42" height="42" fill="none"/><circle cx="560" cy="100" r="21" fill="none"/><text x="560" y="98" font-size="11.5" text-anchor="middle" stroke="none" fill="currentColor">FIC</text><text x="560" y="111" font-size="11.5" text-anchor="middle" stroke="none" fill="currentColor">101</text>
+<path d="M548,221 L548,239 L572,221 L572,239 Z" fill="none"/><path d="M560,230 V210"/><path d="M551,210 A9,8 0 0 1 569,210 Z" fill="none"/><text x="560" y="197" font-size="10" text-anchor="middle" stroke="none" fill="currentColor">FC</text>
+<text x="560" y="260" font-size="10" text-anchor="middle" stroke="none" fill="currentColor">FV-101</text>
+<path d="M688,221 L688,239 L712,221 L712,239 Z" fill="none"/>
+<text x="700" y="260" font-size="10" text-anchor="middle" stroke="none" fill="currentColor">HV-103</text>
+<circle cx="880" cy="140" r="21" fill="none"/><text x="880" y="138" font-size="11.5" text-anchor="middle" stroke="none" fill="currentColor">PT</text><text x="880" y="151" font-size="11.5" text-anchor="middle" stroke="none" fill="currentColor">104</text>
+<rect x="949" y="119" width="42" height="42" fill="none"/><circle cx="970" cy="140" r="21" fill="none"/><text x="970" y="138" font-size="11.5" text-anchor="middle" stroke="none" fill="currentColor">PI</text><text x="970" y="151" font-size="11.5" text-anchor="middle" stroke="none" fill="currentColor">104</text>
+<path d="M771,273 L789,273 L771,297 L789,297 Z" fill="none"/>
+<text x="810" y="289" font-size="10" text-anchor="middle" stroke="none" fill="currentColor">HV-105</text>
+<path d="M744,246 L756,266 L732,266 Z" stroke-width="1.6" fill="none"/><text x="744" y="264" font-size="10.5" text-anchor="middle" stroke="none" fill="currentColor">3</text>
+<text x="800" y="380" font-size="11" letter-spacing="1.6" stroke="none" fill="currentColor" opacity=".85">NOTES</text><path d="M800,386 H1094" stroke-width="1.2" opacity=".5"/><text x="800" y="408" font-size="10" stroke="none" fill="currentColor" opacity=".88">1. Invented sheet for a checker test. Not a design.</text><text x="800" y="425" font-size="10" stroke="none" fill="currentColor" opacity=".88">2. Line number: SIZE-SERVICE-SEQUENCE-CLASS.</text><text x="800" y="442" font-size="10" stroke="none" fill="currentColor" opacity=".88">3. Spec break A1A | B2B at the outlet of HV-103.</text>
+<rect x="634" y="510" width="460" height="104" stroke-width="1.6" fill="none"/><path d="M796,510 V614 M796,544 H1094 M796,579 H1094 M976,579 V614" stroke-width="1.3" fill="none"/><text x="715" y="532" font-size="18" text-anchor="middle" stroke="none" fill="currentColor">EXAMPLE</text><text x="715" y="572" font-size="9" text-anchor="middle" stroke="none" fill="currentColor">NOT FOR CONSTRUCTION</text><text x="715" y="600" font-size="8" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65">SCALE: NONE  ·  2026-12-06</text><text x="806" y="524" font-size="7.5" text-anchor="start" stroke="none" fill="currentColor" opacity=".6">PROJECT</text><text x="806" y="537" font-size="10.5" text-anchor="start" stroke="none" fill="currentColor">INVENTED EXAMPLE SHEET</text><text x="806" y="559" font-size="7.5" text-anchor="start" stroke="none" fill="currentColor" opacity=".6">TITLE</text><text x="806" y="572" font-size="10.5" text-anchor="start" stroke="none" fill="currentColor">FEED FLOW CONTROL</text><text x="806" y="594" font-size="7.5" text-anchor="start" stroke="none" fill="currentColor" opacity=".6">DRAWING NO.</text><text x="806" y="607" font-size="10.5" text-anchor="start" stroke="none" fill="currentColor">EX-PID-0001</text><text x="984" y="594" font-size="7.5" text-anchor="start" stroke="none" fill="currentColor" opacity=".6">REV / SHEET</text><text x="984" y="607" font-size="10.5" text-anchor="start" stroke="none" fill="currentColor">A · 1 OF 1</text>
+</g><rect class="hitp" x="248" y="206" width="48" height="48" fill="transparent"><title>HV-102: inlet block valve, gate; 3 in. Entered as a valve with placement ID P-HV102.</title></rect><rect class="hitp" x="376" y="206" width="48" height="48" fill="transparent"><title>FE-101: flow element, orifice plate; 3 in. Entered as an inline item with placement ID P-FE101.</title></rect><rect class="hitp" x="376" y="116" width="48" height="48" fill="transparent"><title>FT-101: flow transmitter, field. Entered as an instrument with placement ID P-FT101.</title></rect><rect class="hitp" x="536" y="76" width="48" height="48" fill="transparent"><title>FIC-101: flow controller, control system. Entered as an instrument with placement ID P-FIC101.</title></rect><rect class="hitp" x="536" y="206" width="48" height="48" fill="transparent"><title>FV-101: flow control valve, fail closed; 3 in; fail action FC. Entered as a valve with placement ID P-FV101.</title></rect><rect class="hitp" x="676" y="206" width="48" height="48" fill="transparent"><title>HV-103: outlet block valve, gate; 3 in. Entered as a valve with placement ID P-HV103.</title></rect><rect class="hitp" x="856" y="116" width="48" height="48" fill="transparent"><title>PT-104: pressure transmitter, field. Entered as an instrument with placement ID P-PT104.</title></rect><rect class="hitp" x="946" y="116" width="48" height="48" fill="transparent"><title>PI-104: pressure indicator, control system. Entered as an instrument with placement ID P-PI104.</title></rect><rect class="hitp" x="756" y="261" width="48" height="48" fill="transparent"><title>HV-105: drain valve, gate; 1 in. Entered as a valve with placement ID P-HV105.</title></rect><rect class="hitp" x="186" y="222" width="74" height="16" fill="transparent"><title>Pipe segment S1: line number 3&quot;-PG-1001-A1A.</title></rect><rect class="hitp" x="284" y="222" width="104" height="16" fill="transparent"><title>Pipe segment S2: line number 3&quot;-PG-1001-A1A.</title></rect><rect class="hitp" x="412" y="222" width="124" height="16" fill="transparent"><title>Pipe segment S3: line number 3&quot;-PG-1001-A1A.</title></rect><rect class="hitp" x="572" y="222" width="116" height="16" fill="transparent"><title>Pipe segment S4: line number 3&quot;-PG-1001-A1A.</title></rect><rect class="hitp" x="712" y="222" width="248" height="16" fill="transparent"><title>Pipe segment S5: line number 3&quot;-PG-1002-B2B.</title></rect><rect class="hitp" x="772" y="297" width="16" height="24" fill="transparent"><title>Pipe segment S6: line number 1&quot;-PG-1003-B2B.</title></rect><g class="sr" data-band="Line numbers" id="fig1-lines"><text x="256" y="216" font-size="10" text-anchor="end" fill="#2a78d6" font-family="IBM Plex Mono, ui-monospace, monospace">3&quot;-PG-1001-A1A</text><text x="336" y="218" font-size="10" text-anchor="middle" fill="#2a78d6" font-family="IBM Plex Mono, ui-monospace, monospace">3&quot;-PG-1001-A1A</text><text x="480" y="218" font-size="10" text-anchor="middle" fill="#2a78d6" font-family="IBM Plex Mono, ui-monospace, monospace">3&quot;-PG-1001-A1A</text><text x="630" y="218" font-size="10" text-anchor="middle" fill="#2a78d6" font-family="IBM Plex Mono, ui-monospace, monospace">3&quot;-PG-1001-A1A</text><text x="830" y="218" font-size="10" text-anchor="middle" fill="#2a78d6" font-family="IBM Plex Mono, ui-monospace, monospace">3&quot;-PG-1002-B2B</text><text x="772" y="312" font-size="10" text-anchor="end" fill="#2a78d6" font-family="IBM Plex Mono, ui-monospace, monospace">1&quot;-PG-1003-B2B</text></g><g class="sr" data-band="Planted errors 1 to 11" id="fig1-errors"><circle cx="590" cy="248" r="10" fill="#ffffff" stroke="#eb6834" stroke-width="2.5"/><text x="590.0" y="251.6" font-size="10" text-anchor="middle" font-weight="700" fill="#1d2b36">1</text><rect class="hitp" x="579" y="237" width="22" height="22" fill="transparent"><title>Planted error 1: A 4 in control valve on a 3 in line, no reducer drawn. Rule: size-mismatch. Flagged.</title></rect><circle cx="272" cy="196" r="10" fill="#ffffff" stroke="#eb6834" stroke-width="2.5"/><text x="272.0" y="199.6" font-size="10" text-anchor="middle" font-weight="700" fill="#1d2b36">2</text><rect class="hitp" x="261" y="185" width="22" height="22" fill="transparent"><title>Planted error 2: Inlet block valve drawn with no tag. Rule: missing-tag. Flagged.</title></rect><circle cx="594" cy="76" r="10" fill="#ffffff" stroke="#eb6834" stroke-width="2.5"/><text x="594.0" y="79.6" font-size="10" text-anchor="middle" font-weight="700" fill="#1d2b36">3</text><rect class="hitp" x="583" y="65" width="22" height="22" fill="transparent"><title>Planted error 3: Controller tagged F1C-101 (digit one for the letter I). Rule: invalid-tag. Flagged.</title></rect><circle cx="676" cy="198" r="10" fill="#ffffff" stroke="#eb6834" stroke-width="2.5"/><text x="676.0" y="201.6" font-size="10" text-anchor="middle" font-weight="700" fill="#1d2b36">4</text><rect class="hitp" x="665" y="187" width="22" height="22" fill="transparent"><title>Planted error 4: Outlet block valve tagged HV-102, the inlet valve&#x27;s tag. Rule: duplicate-tag. Flagged.</title></rect><circle cx="880" cy="104" r="10" fill="#ffffff" stroke="#eb6834" stroke-width="2.5"/><text x="880.0" y="107.6" font-size="10" text-anchor="middle" font-weight="700" fill="#1d2b36">5</text><rect class="hitp" x="869" y="93" width="22" height="22" fill="transparent"><title>Planted error 5: Pressure transmitter on the sheet, left out of the index. Rule: missing-from-index. Flagged.</title></rect><circle cx="970" cy="104" r="10" fill="#ffffff" stroke="#eb6834" stroke-width="2.5"/><text x="970.0" y="107.6" font-size="10" text-anchor="middle" font-weight="700" fill="#1d2b36">6</text><rect class="hitp" x="959" y="93" width="22" height="22" fill="transparent"><title>Planted error 6: Pressure indicator in the index, not drawn. Rule: missing-from-sheet. Flagged.</title></rect><circle cx="526" cy="76" r="10" fill="#ffffff" stroke="#eb6834" stroke-width="2.5"/><text x="526.0" y="79.6" font-size="10" text-anchor="middle" font-weight="700" fill="#1d2b36">7</text><rect class="hitp" x="515" y="65" width="22" height="22" fill="transparent"><title>Planted error 7: Flow loop drawn without its controller. Rule: missing-controller. Flagged.</title></rect><circle cx="530" cy="248" r="10" fill="#ffffff" stroke="#eb6834" stroke-width="2.5"/><text x="530.0" y="251.6" font-size="10" text-anchor="middle" font-weight="700" fill="#1d2b36">8</text><rect class="hitp" x="519" y="237" width="22" height="22" fill="transparent"><title>Planted error 8: Flow loop drawn without its control valve, pipe run straight through. Rule: missing-final-element. Flagged.</title></rect><circle cx="634" cy="186" r="10" fill="#ffffff" stroke="#eb6834" stroke-width="2.5"/><text x="634.0" y="189.6" font-size="10" text-anchor="middle" font-weight="700" fill="#1d2b36">9</text><rect class="hitp" x="623" y="175" width="22" height="22" fill="transparent"><title>Planted error 9: Line number with no piping class. Rule: invalid-line. Flagged.</title></rect><circle cx="758" cy="204" r="10" fill="#ffffff" stroke="#eb6834" stroke-width="2.5"/><text x="758.0" y="207.6" font-size="10" text-anchor="middle" font-weight="700" fill="#1d2b36">10</text><rect class="hitp" x="747" y="193" width="22" height="22" fill="transparent"><title>Planted error 10: Class change A1A to B2B at the outlet valve, spec break not marked. Rule: unmarked-spec-break. Flagged.</title></rect><circle cx="588" cy="190" r="10" fill="#ffffff" stroke="#eb6834" stroke-width="2.5"/><text x="588.0" y="193.6" font-size="10" text-anchor="middle" font-weight="700" fill="#1d2b36">11</text><rect class="hitp" x="577" y="179" width="22" height="22" fill="transparent"><title>Planted error 11: Control valve drawn with no fail action. Rule: lint: no fail action. Flagged.</title></rect></g><g transform="translate(0,-290)"><rect x="0" y="640" width="1120" height="50" fill="#ffffff"/><g class="lg" data-band="Line numbers"><rect x="324" y="653" width="124" height="24" fill="transparent"/><line x1="330" y1="665" x2="352" y2="665" stroke="#2a78d6" stroke-width="2.6"/><text x="360.0" y="670.0" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2b36">Line numbers</text></g><g class="lg" data-band="Planted errors 1 to 11"><rect x="554" y="653" width="194" height="24" fill="transparent"/><circle cx="571" cy="665" r="8" fill="#ffffff" stroke="#eb6834" stroke-width="2.5"/><text x="590.0" y="670.0" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2b36">Planted errors 1 to 11</text></g></g></svg></div><p class="hint ix-hint">Point at a device, a pipe segment or a marker for its data; select a legend entry to hide or show a layer.</p><figcaption>Figure 1. Invented flow-control P&amp;ID with planted-error locations</figcaption></figure>
+<p>The same sheet, as typed for the checker, is listed in <a href="#tab1">Table 1</a>.</p>
+<ul>
+<li>The drawing and the typed data are built from one source in the article's script, so they agree by construction. On a real sheet the typed data would be entered or read from the drawing (<a href="#s7">section 7</a>).</li>
+<li>Clean, the sheet returns 0 findings from the checker and 0 from the drawing lint.</li>
+</ul>
+<figure class="fg" id="tab1"><ol class="fn"><li>Kind and size as the checker takes them: a valve or inline item needs a nominal size in inches; an instrument has none.</li><li>Segments: S1 to S4 carry <code>3&quot;-PG-1001-A1A</code>, S5 carries <code>3&quot;-PG-1002-B2B</code>, S6 carries <code>1&quot;-PG-1003-B2B</code>. The tag index lists the 9 tags of the sheet.</li></ol><div class="tw"><table><thead><tr><th>Tag</th><th>Device</th><th>Kind entered</th><th>Size (in)</th><th>Connected to</th></tr></thead><tbody>
+<tr><td><code>HV-102</code></td><td>inlet block valve, gate</td><td>valve</td><td>3</td><td>S1, S2</td></tr>
+<tr><td><code>FE-101</code></td><td>flow element, orifice plate</td><td>inline</td><td>3</td><td>S2, S3</td></tr>
+<tr><td><code>FT-101</code></td><td>flow transmitter, field</td><td>instrument</td><td></td><td>none (impulse lines to FE-101, not entered)</td></tr>
+<tr><td><code>FIC-101</code></td><td>flow controller, control system</td><td>instrument</td><td></td><td>none (signal only)</td></tr>
+<tr><td><code>FV-101</code></td><td>flow control valve, fail closed</td><td>valve</td><td>3</td><td>S3, S4</td></tr>
+<tr><td><code>HV-103</code></td><td>outlet block valve, gate</td><td>valve</td><td>3</td><td>S4, S5 (spec break)</td></tr>
+<tr><td><code>PT-104</code></td><td>pressure transmitter, field</td><td>instrument</td><td></td><td>S5</td></tr>
+<tr><td><code>PI-104</code></td><td>pressure indicator, control system</td><td>instrument</td><td></td><td>none (signal only)</td></tr>
+<tr><td><code>HV-105</code></td><td>drain valve, gate</td><td>valve</td><td>1</td><td>S5 (reducer), S6</td></tr>
+</tbody></table></div><figcaption>Table 1. The invented sheet as typed for the checker: 9 devices, 6 pipe segments, 11 connections</figcaption></figure>
+
+<h2 id="s4">4. One planted error per rule</h2>
+<ul>
+<li>One error is planted for each of the 10 rules, plus a control valve with no fail action for the drawing lint. Each error goes alone onto a fresh copy of the clean sheet, so no finding can come from an earlier error.</li>
+<li>Each error was chosen to match a rule, and the sheet is typed from the same data the rules read, so every error is expected to be flagged. The runs confirm that the rules work as written on a sheet of 9 devices; they do not measure how often the rules find errors on real drawings.</li>
+<li>Errors 1 and 2 are the two named in the post: a 4 in control valve on the 3 in line, and the inlet block valve with no tag.</li>
+</ul>
+<p>The planted errors and the rule each was written for are listed in <a href="#tab2">Table 2</a>, with the findings per error as bars beside it in <a href="#fig2">Figure 2</a>.</p>
+<div class="pair"><figure class="fg" id="tab2"><ol class="fn"><li>Each error planted alone on a copy of the clean sheet. Rules 1 to 10 are those of the checker's <code>check_sheet</code> [4]; row 11 is the drawing lint of the library's sheet [4].</li><li>Planted rule flagged: the planted rule appears among the findings returned. Yes means one finding of that rule; row 1 returned two. Findings of other rules are listed in Table 3.</li></ol><div class="tw"><table><thead><tr><th>#</th><th>Planted error</th><th>Rule expected</th><th>Planted rule flagged</th></tr></thead><tbody>
+<tr><td>1</td><td>A 4 in control valve on a 3 in line, no reducer drawn</td><td><code>size-mismatch</code></td><td>Yes, twice (one per joined segment)</td></tr>
+<tr><td>2</td><td>Inlet block valve drawn with no tag</td><td><code>missing-tag</code></td><td>Yes</td></tr>
+<tr><td>3</td><td>Controller tagged F1C-101 (digit one for the letter I)</td><td><code>invalid-tag</code></td><td>Yes</td></tr>
+<tr><td>4</td><td>Outlet block valve tagged HV-102, the inlet valve&#x27;s tag</td><td><code>duplicate-tag</code></td><td>Yes</td></tr>
+<tr><td>5</td><td>Pressure transmitter on the sheet, left out of the index</td><td><code>missing-from-index</code></td><td>Yes</td></tr>
+<tr><td>6</td><td>Pressure indicator in the index, not drawn</td><td><code>missing-from-sheet</code></td><td>Yes</td></tr>
+<tr><td>7</td><td>Flow loop drawn without its controller</td><td><code>missing-controller</code></td><td>Yes</td></tr>
+<tr><td>8</td><td>Flow loop drawn without its control valve, pipe run straight through</td><td><code>missing-final-element</code></td><td>Yes</td></tr>
+<tr><td>9</td><td>Line number with no piping class</td><td><code>invalid-line</code></td><td>Yes</td></tr>
+<tr><td>10</td><td>Class change A1A to B2B at the outlet valve, spec break not marked</td><td><code>unmarked-spec-break</code></td><td>Yes</td></tr>
+<tr><td>11</td><td>Control valve drawn with no fail action</td><td><code>lint: no fail action</code></td><td>Yes</td></tr>
+</tbody></table></div><figcaption>Table 2. 11 of 11 planted errors flagged by the rule written for them, as expected by design</figcaption></figure><figure class="fg" id="fig2"><ol class="fn"><li>Counts from the same runs as Table 2. Row 11 counts the drawing lint's finding as the planted rule.</li><li>6 of 11 errors returned more than one finding: 5 also raised findings of other rules, and error 1 raised its own rule twice.</li></ol><div class="cw"><svg class="ix" data-kind="fixed" id="fig2-chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 534" font-family="Arial,Helvetica,sans-serif" role="group" aria-labelledby="fig2-t" aria-describedby="fig2-d"><title id="fig2-t">Figure 2. Findings returned per planted error</title><desc id="fig2-d">Figure 2. Findings returned for each of the eleven planted errors: the finding of the planted rule and the other findings the same error triggered. 1. size mismatch: 2 and 0; 2. missing tag: 1 and 1; 3. invalid tag: 1 and 2; 4. duplicate tag: 1 and 1; 5. missing from index: 1 and 0; 6. missing from sheet: 1 and 0; 7. missing controller: 1 and 1; 8. missing final element: 1 and 1; 9. invalid line: 1 and 0; 10. unmarked spec break: 1 and 0; 11. no fail action (lint): 1 and 0.</desc><rect width="420" height="534" fill="#ffffff"/><text x="12.0" y="20.0" font-size="11.5" text-anchor="start" font-weight="700" fill="#1d2b36">Figure 2. Findings returned per planted error</text><line x1="150.0" y1="34" x2="150.0" y2="474" stroke="#e3e8ec"/><text x="150.0" y="488.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0</text><line x1="234.0" y1="34" x2="234.0" y2="474" stroke="#e3e8ec"/><text x="234.0" y="488.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">1</text><line x1="318.0" y1="34" x2="318.0" y2="474" stroke="#e3e8ec"/><text x="318.0" y="488.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">2</text><line x1="402.0" y1="34" x2="402.0" y2="474" stroke="#e3e8ec"/><text x="402.0" y="488.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">3</text><line x1="150" y1="34" x2="150" y2="474" stroke="#1d2b36" stroke-width="0.8"/><text x="276.0" y="504.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Findings returned (count)</text><text x="142.0" y="58.0" font-size="9.5" text-anchor="end" font-weight="normal" fill="#1d2b36">1. size mismatch</text><text x="142.0" y="98.0" font-size="9.5" text-anchor="end" font-weight="normal" fill="#1d2b36">2. missing tag</text><line x1="146" y1="74.0" x2="402" y2="74.0" stroke="#f0f3f5"/><text x="142.0" y="138.0" font-size="9.5" text-anchor="end" font-weight="normal" fill="#1d2b36">3. invalid tag</text><line x1="146" y1="114.0" x2="402" y2="114.0" stroke="#f0f3f5"/><text x="142.0" y="178.0" font-size="9.5" text-anchor="end" font-weight="normal" fill="#1d2b36">4. duplicate tag</text><line x1="146" y1="154.0" x2="402" y2="154.0" stroke="#f0f3f5"/><text x="142.0" y="218.0" font-size="9.5" text-anchor="end" font-weight="normal" fill="#1d2b36">5. missing from index</text><line x1="146" y1="194.0" x2="402" y2="194.0" stroke="#f0f3f5"/><text x="142.0" y="258.0" font-size="9.5" text-anchor="end" font-weight="normal" fill="#1d2b36">6. missing from sheet</text><line x1="146" y1="234.0" x2="402" y2="234.0" stroke="#f0f3f5"/><text x="142.0" y="298.0" font-size="9.5" text-anchor="end" font-weight="normal" fill="#1d2b36">7. missing controller</text><line x1="146" y1="274.0" x2="402" y2="274.0" stroke="#f0f3f5"/><text x="142.0" y="338.0" font-size="9.5" text-anchor="end" font-weight="normal" fill="#1d2b36">8. missing final element</text><line x1="146" y1="314.0" x2="402" y2="314.0" stroke="#f0f3f5"/><text x="142.0" y="378.0" font-size="9.5" text-anchor="end" font-weight="normal" fill="#1d2b36">9. invalid line</text><line x1="146" y1="354.0" x2="402" y2="354.0" stroke="#f0f3f5"/><text x="142.0" y="418.0" font-size="9.5" text-anchor="end" font-weight="normal" fill="#1d2b36">10. unmarked spec break</text><line x1="146" y1="394.0" x2="402" y2="394.0" stroke="#f0f3f5"/><text x="142.0" y="458.0" font-size="9.5" text-anchor="end" font-weight="normal" fill="#1d2b36">11. no fail action (lint)</text><line x1="146" y1="434.0" x2="402" y2="434.0" stroke="#f0f3f5"/><g class="sr" data-band="Planted rule" id="fig2-planted"><path d="M150 42.0h164.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-164.0z" fill="#2a78d6"/><text x="322.0" y="51.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">2</text><path d="M150 82.0h80.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-80.0z" fill="#2a78d6"/><text x="238.0" y="91.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1</text><path d="M150 122.0h80.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-80.0z" fill="#2a78d6"/><text x="238.0" y="131.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1</text><path d="M150 162.0h80.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-80.0z" fill="#2a78d6"/><text x="238.0" y="171.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1</text><path d="M150 202.0h80.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-80.0z" fill="#2a78d6"/><text x="238.0" y="211.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1</text><path d="M150 242.0h80.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-80.0z" fill="#2a78d6"/><text x="238.0" y="251.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1</text><path d="M150 282.0h80.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-80.0z" fill="#2a78d6"/><text x="238.0" y="291.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1</text><path d="M150 322.0h80.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-80.0z" fill="#2a78d6"/><text x="238.0" y="331.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1</text><path d="M150 362.0h80.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-80.0z" fill="#2a78d6"/><text x="238.0" y="371.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1</text><path d="M150 402.0h80.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-80.0z" fill="#2a78d6"/><text x="238.0" y="411.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1</text><path d="M150 442.0h80.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-80.0z" fill="#2a78d6"/><text x="238.0" y="451.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1</text></g><g class="sr" data-band="Other findings" id="fig2-other"><path d="M150 95.0h80.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-80.0z" fill="#eb6834"/><text x="238.0" y="104.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1</text><path d="M150 135.0h164.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-164.0z" fill="#eb6834"/><text x="322.0" y="144.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">2</text><path d="M150 175.0h80.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-80.0z" fill="#eb6834"/><text x="238.0" y="184.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1</text><path d="M150 295.0h80.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-80.0z" fill="#eb6834"/><text x="238.0" y="304.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1</text><path d="M150 335.0h80.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-80.0z" fill="#eb6834"/><text x="238.0" y="344.0" font-size="9" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1</text></g><rect class="hitb" data-i="0" x="0" y="34.0" width="420" height="40.0" fill="transparent"><title>1. size mismatch. Planted rule: 2; Other findings: 0</title></rect><rect class="hitb" data-i="1" x="0" y="74.0" width="420" height="40.0" fill="transparent"><title>2. missing tag. Planted rule: 1; Other findings: 1</title></rect><rect class="hitb" data-i="2" x="0" y="114.0" width="420" height="40.0" fill="transparent"><title>3. invalid tag. Planted rule: 1; Other findings: 2</title></rect><rect class="hitb" data-i="3" x="0" y="154.0" width="420" height="40.0" fill="transparent"><title>4. duplicate tag. Planted rule: 1; Other findings: 1</title></rect><rect class="hitb" data-i="4" x="0" y="194.0" width="420" height="40.0" fill="transparent"><title>5. missing from index. Planted rule: 1; Other findings: 0</title></rect><rect class="hitb" data-i="5" x="0" y="234.0" width="420" height="40.0" fill="transparent"><title>6. missing from sheet. Planted rule: 1; Other findings: 0</title></rect><rect class="hitb" data-i="6" x="0" y="274.0" width="420" height="40.0" fill="transparent"><title>7. missing controller. Planted rule: 1; Other findings: 1</title></rect><rect class="hitb" data-i="7" x="0" y="314.0" width="420" height="40.0" fill="transparent"><title>8. missing final element. Planted rule: 1; Other findings: 1</title></rect><rect class="hitb" data-i="8" x="0" y="354.0" width="420" height="40.0" fill="transparent"><title>9. invalid line. Planted rule: 1; Other findings: 0</title></rect><rect class="hitb" data-i="9" x="0" y="394.0" width="420" height="40.0" fill="transparent"><title>10. unmarked spec break. Planted rule: 1; Other findings: 0</title></rect><rect class="hitb" data-i="10" x="0" y="434.0" width="420" height="40.0" fill="transparent"><title>11. no fail action (lint). Planted rule: 1; Other findings: 0</title></rect><g class="lg" data-band="Planted rule"><rect x="10" y="511" width="101.19999999999999" height="18" fill="transparent"/><rect x="14" y="515" width="22" height="10" rx="2" fill="#2a78d6"/><text x="42.0" y="524.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Planted rule</text></g><g class="lg" data-band="Other findings"><rect x="125.19999999999999" y="511" width="112.39999999999999" height="18" fill="transparent"/><rect x="129.2" y="515" width="22" height="10" rx="2" fill="#eb6834"/><text x="157.2" y="524.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Other findings</text></g></svg></div><p class="hint ix-hint">Point at a row for its counts; select a legend entry to hide or show a series.</p><figcaption>Figure 2. Findings returned per planted error</figcaption></figure></div>
+<ul>
+<li>Every planted error is flagged by its own rule: 11 of 11, as designed.</li>
+<li>Over the 11 runs the checker returns 17 findings, and the drawing lint returns 1, for the valve with no fail action. 6 of the 11 errors return more than one finding: 5 raise findings of other rules, and error 1 raises its own rule twice (<a href="#s5">section 5</a>).</li>
+</ul>
+
+<h2 id="s5">5. One error, several findings</h2>
+<p>Where one error returned more than one finding, every finding is listed in <a href="#tab3">Table 3</a>.</p>
+<ul>
+<li>The extra findings are not false alarms. Each names the same fault from another side:
+<ul>
+<li>A valve with no tag leaves its index entry without a device, so the index check also fires.</li>
+<li>A controller tagged F1C-101 (a digit one for the letter I) is unreadable, so loop 101 loses its controller and FIC-101 goes missing from the sheet: 3 findings for one typing slip.</li>
+</ul></li>
+<li>A size mismatch is reported once for each pipe segment the valve joins: 2 findings for one 4 in valve between two 3 in segments.</li>
+<li>Two side effects, the drawing builder stopping on a malformed tag and an unreadable line number hiding other comparisons, are in <a href="#appendix-g">Appendix G</a>.</li>
+<li>For the reader of the list, a cluster of findings on one loop or one device points at one fault. Counting findings overstates the number of errors.</li>
+</ul>
+<figure class="fg" id="tab3"><ol class="fn"><li>Findings as returned by <code>check_sheet</code>, rule and the placement ID, loop number or index tag it names.</li><li>Rows not shown returned the planted rule's finding only.</li></ol><div class="tw"><table><thead><tr><th>Error # (Table 2)</th><th>Findings returned</th><th>Why more than one</th></tr></thead><tbody>
+<tr><td>1</td><td><code>size-mismatch</code> on P-FV101<br><code>size-mismatch</code> on P-FV101</td><td>One valve, two findings: one for each pipe segment it joins.</td></tr>
+<tr><td>2</td><td><code>missing-tag</code> on P-HV102<br><code>missing-from-sheet</code> on HV-102</td><td>The index still lists the tag the device should carry.</td></tr>
+<tr><td>3</td><td><code>invalid-tag</code> on P-FIC101<br><code>missing-from-sheet</code> on FIC-101<br><code>missing-controller</code> on 101</td><td>The unreadable tag leaves loop 101 without a controller and the index entry FIC-101 without a device. The drawing builder also stops on it, so the lint does not run.</td></tr>
+<tr><td>4</td><td><code>duplicate-tag</code> on P-HV103<br><code>missing-from-sheet</code> on HV-103</td><td>The index still lists the tag the device should carry. The drawing lint returns nothing: block valves are drawn as plain symbols, and the lint counts only instrument and control-valve tags.</td></tr>
+<tr><td>7</td><td><code>missing-from-sheet</code> on FIC-101<br><code>missing-controller</code> on 101</td><td>The device removed is also listed in the index.</td></tr>
+<tr><td>8</td><td><code>missing-from-sheet</code> on FV-101<br><code>missing-final-element</code> on 101</td><td>The device removed is also listed in the index.</td></tr>
+</tbody></table></div><figcaption>Table 3. Where one planted error returned more than one finding: the extra findings point at the same fault</figcaption></figure>
+
+<h2 id="s6">6. Where the checker stops</h2>
+<p>The boundary cases are listed in <a href="#tab4">Table 4</a>; those that change the typed data were planted and run in the same way.</p>
+<h3>6.1 Drawn but not typed in</h3>
+<ul>
+<li>A valve drawn at 4 in and typed in at 3 in cannot be seen, because the checker reads only what is typed (case A). Its typed data are those of the clean sheet, so its result is the clean result by construction; it was not run as a separate case, and no 4 in valve was drawn. The check is only as good as the typed data.</li>
+</ul>
+<h3>6.2 Typed in, but not compared</h3>
+<ul>
+<li>A 3 in line joined straight to a 1 in line with no reducer passes: sizes are compared only where a line meets a valve or an inline item (case B).</li>
+<li>A spec break marked on the wrong side of the outlet valve passes (case C). The side of the break is not checked, so a break on the wrong side is not caught where it decides the class a valve is bought to. A rule for it needs an input the checker does not take: each valve's own piping class, or a table of which class a valve at a break takes.</li>
+<li>A control valve marked fail open where fail closed is intended passes. The lint asks that a fail action be shown, not that it be the right one (case D).</li>
+</ul>
+<h3>6.3 Two checks that disagree</h3>
+<ul>
+<li>A second PT-104 typed in lower case is flagged by the checker, which compares tags in upper case (2 findings), and passed by the drawing lint, which compares them as written (case E).</li>
+</ul>
+<h3>6.4 Not an input at all</h3>
+<ul>
+<li>Signal lines (case F), sizes and ratings in the valve or equipment lists (case G), and the plant as built (case H). A comment under the post [1] makes the last point: after repairs, the valve in the field can differ from the valve on the drawing. Only a walk-down or an as-built record shows that.</li>
+</ul>
+<figure class="fg" id="tab4"><ol class="fn"><li>Cases B to E were planted and run like those of Table 2. Case A changes only the drawing, which is not an input, so its typed data equal the clean sheet and it was not run. Cases F to H cannot be entered at all, so they were not run.</li><li>check: findings of <code>check_sheet</code>; lint: findings of the drawing lint.</li></ol><div class="tw"><table><thead><tr><th>Case</th><th>Error</th><th>Returned</th><th>Why</th></tr></thead><tbody>
+<tr><td>A</td><td>Valve drawn at 4 in, entered as 3 in</td><td>not run: typed data unchanged</td><td>The checker reads the entered connectivity, not the drawing; the typed data are those of the clean sheet, which returns check: 0; lint: 0.</td></tr>
+<tr><td>B</td><td>3 in line joined straight to a 1 in line, no reducer</td><td>check: 0; lint: 0</td><td>Size is compared only where a line meets a valve or inline item; a line-to-line join is checked for service and class only.</td></tr>
+<tr><td>C</td><td>Spec break marked on the inlet side of the outlet valve, not its outlet</td><td>check: 0; lint: 0</td><td>With the break marked on its inlet connection, the valve has only one connection without a spec-break mark, so no pair of lines is compared across it; the side of the break is not checked. Checking it needs an added input: each valve's piping class, or a class precedence table.</td></tr>
+<tr><td>D</td><td>Control valve marked fail open where fail closed is intended</td><td>check: 0; lint: 0</td><td>The drawing lint checks that a fail action is present, not that it is the intended one; the intent is not an input.</td></tr>
+<tr><td>E</td><td>Indicator tagged pt-104 in lower case, a second PT-104</td><td>check: 2; lint: 0<br><code>duplicate-tag</code> on P-PI104<br><code>missing-from-sheet</code> on PI-104</td><td>The checker reads tags in upper case and flags the duplicate; the drawing lint compares tags as written and does not.</td></tr>
+<tr><td>F</td><td>Transmitter signal drawn to the controller of another loop</td><td>not run: not an input</td><td>Signal lines are not an input; loops are grouped by tag number only.</td></tr>
+<tr><td>G</td><td>Valve size in the valve list differs from the sheet</td><td>not run: not an input</td><td>The index carries tags only, no size, rating or service.</td></tr>
+<tr><td>H</td><td>Valve installed in the plant differs from the drawing</td><td>not run: not an input</td><td>Field truth is not on the sheet; it needs a walk-down or an as-built record.</td></tr>
+</tbody></table></div><figcaption>Table 4. Boundary cases: 3 of the 4 run return nothing, 1 changes only the drawing, and 3 cannot be entered</figcaption></figure>
+
+<h2 id="s7">7. Where an AI drawing reader fits</h2>
+<p>The assistant the post describes reads the drawing; the checker reads typed connectivity; the two halves meet in the typed data.</p>
+<h3>7.1 How the two halves meet</h3>
+<ul>
+<li>A drawing reader, AI or human, turns the sheet into lines, devices, connections and tags.</li>
+<li>Written rules then compare those data the same way every time, and every finding names its rule.</li>
+<li>The engineer decides what each finding means and what gets fixed, as the post says.</li>
+</ul>
+<h3>7.2 What this test does and does not show</h3>
+<ul>
+<li>It shows that the rules catch their own errors on a sheet where the typed data are right. It does not measure how well any reader, AI or human, turns a drawing into typed data. No AI drawing reader was run for this article.</li>
+<li>Case A of Table 4 is where a reading error would sit: a misread size or tag goes into the typed data and the rules check the misread value.</li>
+<li>For a real drawing set, a reading of the sheet checked against the tag index and the line list closes part of that gap. Field truth stays with the walk-down.</li>
+</ul>
+
+<h2 id="conclusions">8. Conclusions</h2>
+<p>The findings of the test, each against what was planted, and the next steps are summarised below.</p>
+<h3>8.1 Planted errors</h3>
+<ul><li>All 11 planted errors, one for each of the checker's 10 rules and one for the drawing lint, were flagged by the rule written for them on a sheet of 9 devices, as expected by design: each error was chosen to match a rule. The clean sheet returned no finding.</li></ul>
+<h3>8.2 Extra findings</h3>
+<ul><li>6 of 11 errors returned more than one finding: 5 errors raised findings beyond their own rule, and one valve was flagged once per joined segment. The extra findings point at the same fault; the number of findings is not the number of errors.</li></ul>
+<h3>8.3 Limits</h3>
+<ul><li>Of 4 boundary cases run, 3 returned nothing: a line-to-line size change, a spec break on the wrong side of a valve and a wrong fail action. A drawn size that differs from the typed one cannot be seen at all, because the drawing is not an input. A tag that differs only in case is caught by the checker and missed by the drawing lint. Signal lines, list data and the plant as built are not inputs.</li></ul>
+<h3>8.4 Recommendation</h3>
+<ul><li>A rule-based first pass of this kind is recommended as the start of a P&amp;ID review, with its findings read loop by loop and device by device, and with the typed data checked against the drawing before the findings are trusted.</li>
+<li>Comparing line sizes across direct joins and checking the side of a spec break are recommended as the next two rules. The second needs an added input: each valve's own piping class, or a table of which class a valve at a break takes.</li></ul>
+<h3>8.5 Way forward</h3>
+<ul><li>Running a drawing reader on the same invented sheet, with the same planted errors drawn rather than typed, would measure the reading half that this test leaves open.</li>
+<li>In the series: Part 3 runs AI readers on the invented sheet and on codenamed sheets of AceEngineer's own, model by model; Part 4 collects what the checks missed and adds rules; Part 5 tests prompts for generating P&amp;IDs against the same rules.</li></ul>
+
+<p class="pointer"><a href="#appendix-d">To try it out or adapt the analysis, see reusable prompt.</a></p>
+<p class="closing">Send analysis feedback, improvements or topic ideas to support@aceengineer.com. AceEngineer reads every reply, credits the ideas it uses and shares the results.</p>
+<p class="hs-small">Version r4, 9 Dec 2026 (revision history in <a href="#appendix-a">Appendix A</a>).</p>
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+
+<h2 id="references">9. References</h2>
+<ol class="refs hs-small">
+<li id="ref-1">Boone, A. Post on AI in P&amp;ID quality control and human oversight, with a video of an AI assistant reviewing an invented drawing, LinkedIn. <a href="https://www.linkedin.com/posts/amber-boone-connect_water-ai-engineering-ugcPost-7531477727023968256-ZOKT/">The post on LinkedIn</a>, read 6 Dec 2026 (the video was not viewed).</li>
+<li id="ref-2">International Society of Automation. ANSI/ISA-5.1-2024, Instrumentation and Control: Symbols and Identification. <a href="https://www.isa.org/standards-and-publications/isa-standards/isa-standards-committees/isa5-1">Publisher's committee page</a>.</li>
+<li id="ref-3">International Society of Automation. ANSI/ISA-5.1-2009, the edition named in the library's tag and symbol code [4].</li>
+<li id="ref-4">AceEngineer, digitalmodel library, MIT licence, process diagrams package at commit 85a556bac, 4 Dec 2026: <a href="https://github.com/vamseeachanta/digitalmodel/blob/85a556bac935aea50c14b96de6f5ff026146f983/src/digitalmodel/process_diagrams/check.py">check.py</a> (the checker), <a href="https://github.com/vamseeachanta/digitalmodel/blob/85a556bac935aea50c14b96de6f5ff026146f983/src/digitalmodel/process_diagrams/tags.py">tags.py</a> (tag and line-number grammar), <a href="https://github.com/vamseeachanta/digitalmodel/blob/85a556bac935aea50c14b96de6f5ff026146f983/src/digitalmodel/process_diagrams/sheet.py">sheet.py</a> (sheet and drawing lint), <a href="https://github.com/vamseeachanta/digitalmodel/tree/85a556bac935aea50c14b96de6f5ff026146f983/tests/process_diagrams">tests</a>.</li>
+</ol>
+
+
+<section class="appx">
+<h2 id="appendix-a">Appendix A Revision history</h2>
+<ul class="hs-small">
+<li>r1, 6 Dec 2026: first draft. Title was a placeholder, to come from the title review. Every number is from the article's script on the pinned library version.</li>
+<li>r2, 7 Dec 2026: corrections after an independent check of the numbers and text. The case that changes only the drawing is counted as not run, so 3 of the 4 cases run return nothing; 11 of 11 is stated as expected by design; the checker is named as AceEngineer's own; terms are defined at first use; Figure 1 cropped and relabelled; reference titles corrected; LinkedIn box added.</li>
+<li>r3, 8 Dec 2026: title set and opening bullets from the external review; summary graphic and masthead line added; drawing-lint scope and the drain reducer clarified; subsections numbered; figure titles shortened. Numbers unchanged.</li>
+<li>r4, 9 Dec 2026: made Part 2 of the new series P&amp;IDs and AI, with the series road map at the top. Executive summary and a terms table added at the start. The full rule list, the library tests, the standard edition notes and two side effects of extra findings moved to the appendices; a table of how the work was done added. Hashtags set. External review fixes of the same day: executive summary shortened; the extra cases named boundary cases; the added input a spec-break side rule needs stated; section 7 numbered 7.1 and 7.2; reference notes moved to Appendix C. Numbers unchanged.</li>
+</ul>
+
+<h2 id="appendix-b">Appendix B The invented sheet and the planted errors</h2>
+<ul class="hs-small">
+<li>Sheet: 6 pipe segments with 3 line numbers, 9 devices, 11 connections and 9 index tags (Table 1). Invented for this test, with no source drawing; not a design.</li>
+<li>Planted errors: each a single change to a copy of the clean sheet, as described in Table 2 and Table 4. Errors that remove a device also remove its connections; error 8 joins the two segments the control valve sat between.</li>
+<li>The tag index is held fixed except in error 5, so that an error on the sheet also shows against the index.</li>
+<li>Drain branch: physically a 1 in drain off a 3 in line is a branch connection; the checker has no branch item, so the size change is entered as its reducer mark on that connection.</li>
+</ul>
+
+<h2 id="appendix-c">Appendix C How the work was done</h2>
+<div class="tw"><table><thead><tr><th>Work</th><th>How</th><th>Where the code lives</th></tr></thead><tbody>
+<tr><td>Checker (10 rules) and drawing lint</td><td>Open code</td><td>digitalmodel process diagrams package, commit 85a556bac [4]: <a href="https://github.com/vamseeachanta/digitalmodel/blob/85a556bac935aea50c14b96de6f5ff026146f983/src/digitalmodel/process_diagrams/check.py">check.py</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/85a556bac935aea50c14b96de6f5ff026146f983/src/digitalmodel/process_diagrams/sheet.py">sheet.py</a></td></tr>
+<tr><td>Library tests</td><td>Open code</td><td><a href="https://github.com/vamseeachanta/digitalmodel/tree/85a556bac935aea50c14b96de6f5ff026146f983/tests/process_diagrams">tests</a> [4]</td></tr>
+<tr><td>Invented sheet, planted errors, tables of findings</td><td>Open code (article scripts)</td><td>Not yet published (<a href="#appendix-d">Appendix D</a>)</td></tr>
+<tr><td>Independent recompute of every published value</td><td>Open code</td><td>Not yet published; kept with the article files</td></tr>
+<tr><td>Choice of planted errors and boundary cases; reading of the findings</td><td>Hand method (engineering judgement)</td><td>This article, sections 4 to 6</td></tr>
+<tr><td>Finite element or commercial software</td><td>None used</td><td></td></tr>
+</tbody></table></div>
+<ul class="hs-small">
+<li>Code: the process diagrams package of the digitalmodel library at commit 85a556bac [4], extracted read-only and loaded from that copy only, never from an installed version. Python 3.12.13.</li>
+<li>Checks: the library's own tests on the same copy, 110 passed and 0 failed; the clean sheet returns no finding from either check; each planted error is checked for the presence of its rule among the findings returned. Every planted error was chosen to match a rule, so detection is expected by design.</li>
+<li>Library tests: the library ships 43 tests of the checker, clean cases and planted errors, and further tests of the tags, drawing and line geometry. On the pinned version all 110 of 110 pass.</li>
+<li>Standard editions: the letter scheme follows the convention of ANSI/ISA-5.1 [2]; the library's code names an earlier edition [3]. Neither edition was read for this article, so no clause is cited and no conformance of the checker to the standard is claimed; the title of the 2009 edition was not confirmed from a publisher page.</li>
+<li>Limits: one invented sheet of 9 devices; the typed data and the drawing come from one source, so drawing-reading errors are not tested; the rules are taken as written, and their match to ANSI/ISA-5.1 [2] is not checked here.</li>
+</ul>
+
+<h2 id="appendix-d">Appendix D Code and reusable prompt</h2>
+<ul class="hs-small">
+<li>Library: the digitalmodel process diagrams package [4], MIT licence. This article's scripts, which build the sheet, plant the errors and tabulate the findings, are to be published with this article.</li>
+<li>Reusable prompt: "Take my P&amp;ID sheet and type it in as line numbers by pipe segment, devices with tag, kind and size, connections with any reducer or spec break marked, and the index of tags. Run the digitalmodel process_diagrams check_sheet on the clean data and confirm it returns nothing, or list what it returns. Then plant one error per rule, each on its own copy, and tabulate the findings. Group the findings by loop and device, list the errors the rules cannot see on this sheet, and mark every value that was read from the drawing rather than from a list."</li>
+</ul>
+
+<h2 id="appendix-e">Appendix E The Deckhand Chronicles road map, by category</h2>
+<ul class="hs-small nl-genre">
+<li>Technical: one engineering calculation worked end to end against the governing code, with the data, code and prompt published.</li>
+<li>Technical and project management: one real project followed from discovery or sanction to today, from the public record.</li>
+<li>Public data: one public regulator data set read from the raw files, counted and charted, with the script to repeat it.</li>
+<li>AI model harnesses: how AI tools are set up and tested for engineering work.</li>
+<li>AI and the future of engineering and people: what AI changes in how engineering is delivered, priced and signed.</li>
+</ul>
+
+<h2 id="appendix-f">Appendix F The 10 rules in full</h2>
+<div class="hs-small">
+<p>The rules are grouped by what each compares. The drawing lint's fail-action check is the one drawing check used beside them.</p>
+<ul>
+<li>Tags
+<ul>
+<li><code>missing-tag</code>: a device with no tag.</li>
+<li><code>invalid-tag</code>: a tag that does not parse to the letter scheme.</li>
+<li><code>duplicate-tag</code>: two devices with one tag, compared in upper case.</li>
+</ul></li>
+<li>Sheet against tag index
+<ul>
+<li><code>missing-from-index</code>: a tag on the sheet that the index does not list.</li>
+<li><code>missing-from-sheet</code>: a tag in the index with no device on the sheet.</li>
+</ul></li>
+<li>Loops, grouped by loop number
+<ul>
+<li><code>missing-final-element</code>: a controller and no final element (here the control valve).</li>
+<li><code>missing-controller</code>: a final element (a tag with a V or Z function, such as FV-101; HV and PSV tags excluded) and no controller or hand station in its loop.</li>
+</ul></li>
+<li>Lines
+<ul>
+<li><code>invalid-line</code>: a line number that does not parse.</li>
+<li><code>size-mismatch</code>: a line and a valve or inline item of different sizes, with no reducer marked.</li>
+<li><code>unmarked-spec-break</code>: service or class changes across a join, or across a valve between its two unmarked ports, with no break marked.</li>
+</ul></li>
+</ul>
+</div>
+
+<h2 id="appendix-g">Appendix G Extra findings in detail</h2>
+<ul class="hs-small">
+<li>The drawing builder of the library stops on the unreadable tag F1C-101 before the sheet is drawn. The builder parses only instrument and control-valve tags, so for those a malformed tag is caught when the drawing is made. Block valves are drawn as plain symbols: a malformed tag on HV-102, HV-103 or HV-105 would not stop the build and is caught only by the checker.</li>
+<li>A line number that cannot be read drops its segment from the size and class comparisons. On this sheet nothing else was hidden, but on a sheet with a second error on the same segment, that error would wait until the line number is fixed.</li>
+</ul>
+</section>
+</article>
+</main>
+
+<script id="ix-v2">/* ix_toggle v2.2 js sha256 e90a87195df3ce35 */
+/* ix_toggle v2.2: legend toggles for r8 charts (svg.ix). Inline, no external script, no network.
+   v2.2 (3 Dec 2026): the hint may sit below the figure as an HTML footnote (owner rule: one-line title, everything
+   else in footnotes). An element with class ix-hint inside the chart's own <figure> (one r8 chart per figure) is
+   used when the SVG holds no text.ix-hint; it is shown only once the chart is armed (class ix-on).
+   v2 (3 Dec 2026) closed the seven shared review findings on v1 (82eee1fd30638a89); v2.1 closes the Gemini review of v2
+   (review/triage.md):
+   (1) scripts off: the static SVG is a plain chart. The script adds role, tabindex, aria-pressed, the hit area and the
+       hint (svg.ix-live); without script no element claims to be a control.
+   (2) keyboard focus: a visible :focus-visible ring on the key's hit area; the native outline is removed only on
+       charts whose hit areas exist (svg.ix-hits).
+   (3) accessible name: data-name, then data-band, when it contains the visible label; otherwise the visible label.
+       aria-pressed carries the state.
+   (4) hit area: the key's content (not the generator's background rect, which is made inert) padded 4 units, at least
+       18 units tall where neighbours allow, split from each neighbour in the middle of the smaller overlap, never
+       negative. Charts without layout yet (closed disclosure, display none) compute it when they first have a size.
+   (5) decoration: axis lines and .ix-deco are aria-hidden; tick labels stay readable. aria-describedby keeps existing
+       ids and the chart's <desc> and adds the hint.
+   (6) keys: Enter and Space both toggle; Space never scrolls the page; the last shown key is locked (aria-disabled),
+       says so in its tooltip and in a polite live region.
+   (7) a "Show all" button after each chart, named after the chart, appears once any series is hidden.
+   Also: tick labels use the fewest decimals that represent the step (relative tolerance 1e-9, cap 10), trimmed per
+   label where the generator printed them trimmed, so a redraw reads like the static chart; stack totals
+   keep the decimals the generator printed; the axis geometry is read from the chart's own static axis; print shows
+   every series and restores after, once per print, touching only charts with a hidden series; a second copy of the
+   script does nothing.
+   Markup contract (unchanged from r8): g.lg[data-band] keys (optional data-name); g.sr[data-band] series; g.pn panels
+   with data-top, data-bottom, data-unit, data-fix, data-int, data-cap; stacks use rect.b[data-i][data-v] and
+   text.tot[data-i]; share charts use circle.d[data-v] and polyline.m[data-v]; an optional text.ix-hint. */
+(function () {
+  "use strict";
+  if (window.IxToggle && window.IxToggle.version) return;  /* loaded twice: the first copy owns the page */
+  var NS = "http://www.w3.org/2000/svg", MIN_HIT = 18, PAD = 4, LOCKED = "At least one series stays shown", uid = 0;
+
+  function nice(vmax, cap, integer) {  /* mirrors the generator's nice(); changes go to both (triage finding 3) */
+    if (!(vmax > 0)) return [1, 0.2];
+    var k = Math.floor(Math.log10(vmax)), cs = [1, 2, 2.5, 5];
+    for (var p = k - 1; p <= k + 1; p++) {
+      for (var i = 0; i < cs.length; i++) {
+        var step = cs[i] * Math.pow(10, p), m = Math.ceil(vmax / step - 1e-9);
+        if (m <= 5) {
+          var top = m * step;
+          if (cap && top > cap) top = cap;
+          if (integer && step < 1) return [Math.max(1, Math.ceil(vmax)), 1];
+          return [top, step];
+        }
+      }
+    }
+    return [vmax, vmax / 5];
+  }
+
+  function decimals(step) {  /* fewest decimals that represent the step exactly, relative tolerance */
+    var d = 0, s = step;
+    while (d < 10 && (Math.round(s) === 0 || Math.abs(s - Math.round(s)) > 1e-9 * Math.abs(s))) { d++; s = step * Math.pow(10, d); }
+    return d;
+  }
+
+  function fmtD(v, d) {
+    return v.toLocaleString("en-US", { minimumFractionDigits: Math.abs(v) < 1e-12 ? 0 : d, maximumFractionDigits: d });
+  }
+
+  function fmt(v, step) {
+    return fmtD(v, step ? decimals(step) : (Math.abs(v - Math.round(v)) < 1e-9 * Math.max(1, Math.abs(v)) ? 0 : 1));
+  }
+
+  function c2(v) {  /* two decimals, trailing zeros dropped, ties to even as in the Python generator */
+    var t = v * 1000, s;
+    if (Number.isInteger(t) && Math.abs(t) % 10 === 5) {
+      var h = Math.floor(t / 10);
+      if (h % 2 !== 0) h += 1;
+      s = (h / 100).toFixed(2);
+    } else {
+      s = v.toFixed(2);
+    }
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s === "-0" ? "0" : s;
+  }
+
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function arr(list) { return Array.prototype.slice.call(list); }
+  function visible(g) { return g.style.display !== "none"; }
+  function tag(e) { return e.tagName.toLowerCase(); }
+
+  function trimmed(ax, unit) {  /* the generator printed each tick with its own fewest decimals (5, 7.5), not uniform (5.0, 7.5) */
+    var ds = ax ? arr(ax.querySelectorAll("text")).map(function (t) { return t.textContent.replace(unit, "").trim(); })
+      .filter(function (s) { return s && +s.replace(/,/g, "") !== 0; })
+      .map(function (s) { var m = /\.(\d+)/.exec(s); return m ? m[1].length : 0; }) : [];
+    return ds.length > 1 && Math.min.apply(null, ds) !== Math.max.apply(null, ds);
+  }
+
+  function axisGeometry(pn) {  /* read once from the static axis the generator drew */
+    if (pn._geo) return pn._geo;
+    var ax = pn.querySelector("g.ax"), ln = ax && ax.querySelector("line"), tx = ax && ax.querySelector("text");
+    pn._geo = {
+      x0: ln ? +ln.getAttribute("x1") : 78, x1: ln ? +ln.getAttribute("x2") : 838,
+      tx: tx ? +tx.getAttribute("x") : 71, fs: tx ? (tx.getAttribute("font-size") || 11) : 11,
+      fill: tx && tx.getAttribute("fill"), family: tx && tx.getAttribute("font-family"), trim: trimmed(ax, pn.dataset.unit || ""),
+      stroke: ln ? (ln.getAttribute("stroke") || "#dddddd") : "#dddddd", sw: ln ? (ln.getAttribute("stroke-width") || 0.6) : 0.6
+    };
+    return pn._geo;
+  }
+
+  function drawAxis(pn, ymax, step) {
+    var ax = pn.querySelector("g.ax");
+    if (!ax) return;
+    var g = axisGeometry(pn), top = +pn.dataset.top, bottom = +pn.dataset.bottom, unit = pn.dataset.unit || "";
+    while (ax.firstChild) ax.removeChild(ax.firstChild);
+    for (var i = 0, t = 0; t <= ymax * (1 + 1e-9); i++, t = i * step) {
+      var y = bottom - (bottom - top) * t / ymax, ta = { x: g.tx, y: c2(y + 3.5), "font-size": g.fs, "text-anchor": "end" };
+      if (g.fill) ta.fill = g.fill;
+      if (g.family) ta["font-family"] = g.family;
+      ax.appendChild(el("line", { x1: g.x0, y1: c2(y), x2: g.x1, y2: c2(y), stroke: g.stroke, "stroke-width": g.sw, "aria-hidden": "true" }));
+      var lab = g.trim ? t.toLocaleString("en-US", { maximumFractionDigits: decimals(step) }) : fmt(t, step);
+      ax.appendChild(el("text", ta, lab + unit));
+    }
+  }
+
+  function updateStack(pn) {
+    var groups = arr(pn.querySelectorAll("g.sr")).filter(visible), sums = {}, peak = 0;
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("rect.b"), function (r) { sums[r.dataset.i] = (sums[r.dataset.i] || 0) + (+r.dataset.v); });
+    });
+    for (var i in sums) peak = Math.max(peak, sums[i]);
+    var ax = nice(peak, null, pn.dataset.int === "1"), ymax = ax[0], top = +pn.dataset.top, bottom = +pn.dataset.bottom;
+    var yOf = function (v) { return bottom - (bottom - top) * v / ymax; };
+    drawAxis(pn, ymax, ax[1]);
+    var acc = {};
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("rect.b"), function (r) {
+        var a = acc[r.dataset.i] || 0, v = +r.dataset.v;
+        r.setAttribute("y", c2(yOf(a + v)));
+        r.setAttribute("height", c2(yOf(a) - yOf(a + v)));
+        acc[r.dataset.i] = a + v;
+      });
+    });
+    each(pn.querySelectorAll("text.tot"), function (t) {
+      var s = acc[t.dataset.i] || 0;
+      if (t._d === undefined) {  /* the decimals the generator printed for this total */
+        var m = /\.(\d+)/.exec(t.textContent);
+        t._d = t.textContent.trim() ? (m ? m[1].length : 0) : null;
+      }
+      t.textContent = t._d === null ? fmt(s, ax[1]) : fmtD(s, t._d);
+      t.setAttribute("y", c2(yOf(s) - 4));
+      t.style.display = s > 0 ? "" : "none";
+    });
+  }
+
+  function updateShare(pn) {
+    var groups = arr(pn.querySelectorAll("g.sr")).filter(visible), peak = 0;
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("circle.d"), function (c) { peak = Math.max(peak, +c.dataset.v); });
+      each(g.querySelectorAll("polyline.m"), function (p) { p.dataset.v.split(" ").forEach(function (v) { peak = Math.max(peak, +v); }); });
+    });
+    var ax = nice(peak, +pn.dataset.cap || null), ymax = ax[0], top = +pn.dataset.top, bottom = +pn.dataset.bottom;
+    var yOf = function (v) { return bottom - (bottom - top) * v / ymax; };
+    drawAxis(pn, ymax, ax[1]);
+    each(pn.querySelectorAll("g.sr"), function (g) {
+      each(g.querySelectorAll("circle.d"), function (c) { c.setAttribute("cy", c2(yOf(+c.dataset.v))); });
+      each(g.querySelectorAll("polyline.m"), function (p) {
+        var vs = p.dataset.v.split(" "), xs = p.getAttribute("points").split(" ").map(function (q) { return q.split(",")[0]; });
+        p.setAttribute("points", xs.map(function (x, i) { return x + "," + c2(yOf(+vs[i])); }).join(" "));
+      });
+    });
+  }
+
+  function redraw(svg) {
+    var kind = svg.dataset.kind;
+    each(svg.querySelectorAll("g.pn"), function (pn) {
+      if (pn.dataset.fix === "1") return;
+      if (kind === "stack") updateStack(pn); else if (kind === "share") updateShare(pn);
+    });
+  }
+
+  function keys(svg) { return arr(svg.querySelectorAll("g.lg")); }
+  function isOn(lg) { return lg.getAttribute("aria-pressed") === "true"; }
+
+  function say(svg, text) {  /* polite live region */
+    if (svg._status) svg._status.textContent = text;
+  }
+
+  function paint(svg) {  /* key look, last-key lock and the reset button follow the state */
+    var ks = keys(svg), on = ks.filter(isOn);
+    ks.forEach(function (lg) {
+      var shown = isOn(lg), locked = shown && on.length === 1;
+      lg.style.opacity = shown ? "" : "0.35";
+      var label = lg.querySelector("text:not(.ix-hint)");
+      if (label) label.setAttribute("text-decoration", shown ? "none" : "line-through");
+      if (locked) lg.setAttribute("aria-disabled", "true"); else lg.removeAttribute("aria-disabled");
+      var tip = lg.querySelector("title.ix-tip");
+      if (tip) tip.textContent = locked ? LOCKED : "Select to hide or show " + lg.getAttribute("aria-label");
+    });
+    if (svg._reset) svg._reset.hidden = on.length === ks.length;
+  }
+
+  function set(svg, lg, on) {
+    lg.setAttribute("aria-pressed", on ? "true" : "false");
+    each(svg.querySelectorAll("g.sr"), function (g) { if (g.dataset.band === lg.dataset.band) g.style.display = on ? "" : "none"; });
+  }
+
+  function toggle(svg, lg) {
+    var on = !isOn(lg);
+    if (!on && keys(svg).filter(isOn).length <= 1) { say(svg, LOCKED); return; }  /* the last shown series stays */
+    set(svg, lg, on);
+    redraw(svg);
+    paint(svg);
+    say(svg, "");
+  }
+
+  function showAll(svg) {
+    if (keys(svg).every(isOn)) return;
+    keys(svg).forEach(function (lg) { set(svg, lg, true); });
+    redraw(svg);
+    paint(svg);
+  }
+
+  function boxIn(m, b) {  /* the axis-aligned box of b after the affine map m (any sign of scale) */
+    var xs = [m.a * b.x + m.c * b.y + m.e, m.a * (b.x + b.width) + m.c * (b.y + b.height) + m.e];
+    var ys = [m.b * b.x + m.d * b.y + m.f, m.b * (b.x + b.width) + m.d * (b.y + b.height) + m.f];
+    return { x: Math.min(xs[0], xs[1]), y: Math.min(ys[0], ys[1]), width: Math.abs(xs[1] - xs[0]), height: Math.abs(ys[1] - ys[0]) };
+  }
+
+  function split(orig) {  /* pure: trims padded boxes {x,y,w,h} so that no two overlap; boundaries from the originals */
+    var out = orig.map(function (b) { return { x: b.x, y: b.y, w: b.w, h: b.h }; });
+    orig.forEach(function (o, i) {
+      orig.forEach(function (b, j) {
+        if (i === j) return;
+        var ox = Math.min(o.x + o.w, b.x + b.w) - Math.max(o.x, b.x), oy = Math.min(o.y + o.h, b.y + b.h) - Math.max(o.y, b.y);
+        if (ox <= 0 || oy <= 0) return;
+        var a = out[i], end, oc, bc;
+        if (ox <= oy) {  /* side by side: split in the middle of the horizontal overlap; which side by centre, ties by key order */
+          var mx = Math.max(o.x, b.x) + ox / 2;
+          oc = o.x + o.w / 2; bc = b.x + b.w / 2;
+          if (oc < bc || (oc === bc && i < j)) a.w = Math.min(a.x + a.w, mx) - a.x;
+          else { end = a.x + a.w; a.x = Math.max(a.x, mx); a.w = end - a.x; }
+        } else {  /* stacked: split in the middle of the vertical overlap */
+          var my = Math.max(o.y, b.y) + oy / 2;
+          oc = o.y + o.h / 2; bc = b.y + b.h / 2;
+          if (oc < bc || (oc === bc && i < j)) a.h = Math.min(a.y + a.h, my) - a.y;
+          else { end = a.y + a.h; a.y = Math.max(a.y, my); a.h = end - a.y; }
+        }
+      });
+    });
+    out.forEach(function (a) { a.w = Math.max(0, a.w); a.h = Math.max(0, a.h); });
+    return out;
+  }
+
+  function parts(lg) {
+    return arr(lg.children).filter(function (c) { var n = tag(c); return n !== "title" && n !== "desc" && !c.classList.contains("ix-hit2"); });
+  }
+
+  function hitAreas(svg) {  /* true once every key has its hit area */
+    if (svg.classList.contains("ix-hits")) return true;
+    try {
+      var rootM = svg.getScreenCTM();
+      if (!rootM) return false;
+      var inv = rootM.inverse(), ks = keys(svg), plan = [];
+      var toRoot = function (e) { return boxIn(inv.multiply(e.getScreenCTM()), e.getBBox()); };
+      for (var i = 0; i < ks.length; i++) {
+        var lg = ks[i], ps = parts(lg), bg = null, boxes = ps.map(toRoot);
+        if (ps.length > 1 && tag(ps[0]) === "rect") {  /* the generator's background: its box holds every other part */
+          var f = boxes[0];
+          if (boxes.slice(1).every(function (b) { return b.x >= f.x - 0.5 && b.y >= f.y - 0.5 && b.x + b.width <= f.x + f.width + 0.5 && b.y + b.height <= f.y + f.height + 0.5; })) {
+            bg = ps[0]; boxes = boxes.slice(1);
+          }
+        }
+        boxes = boxes.filter(function (b) { return b.width > 0 || b.height > 0; });
+        if (!boxes.length) return false;  /* no layout yet */
+        var x0 = Math.min.apply(null, boxes.map(function (b) { return b.x; })), y0 = Math.min.apply(null, boxes.map(function (b) { return b.y; }));
+        var x1 = Math.max.apply(null, boxes.map(function (b) { return b.x + b.width; })), y1 = Math.max.apply(null, boxes.map(function (b) { return b.y + b.height; }));
+        var h = Math.max(MIN_HIT, y1 - y0 + 2 * PAD), cy = (y0 + y1) / 2;
+        plan.push({ lg: lg, bg: bg, box: { x: x0 - PAD, w: x1 - x0 + 2 * PAD, y: cy - h / 2, h: h }, back: inv.multiply(lg.getScreenCTM()).inverse() });
+      }
+      var cut = split(plan.map(function (p) { return p.box; }));
+      plan.forEach(function (p, i) {
+        var b = boxIn(p.back, { x: cut[i].x, y: cut[i].y, width: cut[i].w, height: cut[i].h });
+        var r = el("rect", { "class": "ix-hit2", x: c2(b.x), y: c2(b.y), width: c2(b.width), height: c2(b.height), rx: 3 });
+        if (p.bg) { p.bg.classList.add("ix-bg"); p.lg.insertBefore(r, p.bg.nextSibling); }
+        else { var first = parts(p.lg)[0]; p.lg.insertBefore(r, first || null); }
+      });
+      svg.classList.add("ix-hits");
+      return true;
+    } catch (err) {  /* e.g. getBBox on an element without layout in some browsers: try again when it has a size */
+      return false;
+    }
+  }
+
+  function whenSized(svg) {  /* hit areas need layout: now, or when the chart first gets a size, whatever hid it */
+    if (svg.getClientRects().length && hitAreas(svg)) return;
+    var ro = null, retry = function () {
+      if (!svg.getClientRects().length || !hitAreas(svg)) return;
+      if (ro) ro.disconnect();
+      document.removeEventListener("toggle", retry, true);
+      svg.removeEventListener("focusin", retry);
+      svg.removeEventListener("pointerover", retry);
+    };
+    /* ResizeObserver covers any container in a rendering browser; a disclosure opening (any depth) and the reader's
+       first focus or pointer on the chart are frame-independent retries, so a key never takes focus without its ring. */
+    if (window.ResizeObserver) { ro = new ResizeObserver(retry); ro.observe(svg); }
+    document.addEventListener("toggle", retry, true);
+    svg.addEventListener("focusin", retry);
+    svg.addEventListener("pointerover", retry);
+  }
+
+  function arm(svg) {
+    if (svg.classList.contains("ix-live")) return;
+    each(svg.querySelectorAll("g.ax line"), function (ln) { ln.setAttribute("aria-hidden", "true"); });
+    each(svg.querySelectorAll(".ix-deco"), function (d) { d.setAttribute("aria-hidden", "true"); });
+    var hint = svg.querySelector("text.ix-hint"), fig = svg.closest("figure");
+    if (!hint && fig && fig.querySelectorAll("svg.ix").length === 1) hint = fig.querySelector(".ix-hint");
+    if (hint) {
+      if (!hint.id) hint.id = "ixh-" + (++uid);
+      if (!(hint instanceof SVGElement)) hint.classList.add("ix-on");
+      var ids = (svg.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+      arr(svg.children).filter(function (c) { return tag(c) === "desc"; }).forEach(function (d) {
+        if (!d.id) d.id = "ixd-" + (++uid);
+        ids.push(d.id);
+      });
+      ids.push(hint.id);
+      svg.setAttribute("aria-describedby", ids.filter(function (v, i) { return ids.indexOf(v) === i; }).join(" "));
+    }
+    keys(svg).forEach(function (lg) {
+      var label = lg.querySelector("text:not(.ix-hint)"), vis = label ? label.textContent.trim() : "", name = vis || lg.dataset.band || "";
+      [lg.dataset.name, lg.dataset.band].some(function (c) {
+        if (c && vis && c.toLowerCase().indexOf(vis.toLowerCase()) >= 0) { name = c; return true; }
+        return false;
+      });
+      lg.setAttribute("role", "button");
+      lg.setAttribute("tabindex", "0");
+      lg.setAttribute("aria-pressed", "true");
+      lg.setAttribute("aria-label", name);
+      arr(lg.children).filter(function (c) { return tag(c) === "title"; }).forEach(function (t) { lg.removeChild(t); });
+      lg.insertBefore(el("title", { "class": "ix-tip" }), lg.firstChild);
+      lg.addEventListener("click", function () { toggle(svg, lg); });
+      lg.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); toggle(svg, lg); }
+      });
+    });
+    var title = arr(svg.children).filter(function (c) { return tag(c) === "title"; })[0], tt = title ? title.textContent.trim() : "";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ix-reset";
+    btn.textContent = "Show all";
+    btn.setAttribute("aria-label", tt ? "Show all, " + tt : "Show all");
+    btn.hidden = true;
+    btn.addEventListener("click", function () { showAll(svg); say(svg, ""); var k = keys(svg)[0]; if (k) k.focus(); });
+    var status = document.createElement("span");
+    status.className = "ix-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    svg.parentNode.insertBefore(btn, svg.nextSibling);
+    svg.parentNode.insertBefore(status, btn.nextSibling);
+    svg._reset = btn;
+    svg._status = status;
+    svg.classList.add("ix-live");
+    paint(svg);
+    whenSized(svg);
+  }
+
+  var saved = null;
+  window.addEventListener("beforeprint", function () {
+    if (saved) return;  /* a second beforeprint before afterprint keeps the first saved view */
+    saved = [];
+    each(document.querySelectorAll("svg.ix-live"), function (svg) {
+      var st = keys(svg).map(isOn);
+      if (st.every(Boolean)) return;
+      saved.push([svg, st]);
+      showAll(svg);
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    (saved || []).forEach(function (s) {
+      keys(s[0]).forEach(function (lg, i) { set(s[0], lg, s[1][i]); });
+      redraw(s[0]);
+      paint(s[0]);
+    });
+    saved = null;
+  });
+
+  window.IxToggle = { version: "2.2", fmt: fmt, nice: nice, decimals: decimals, _split: split };
+  each(document.querySelectorAll("svg.ix"), arm);
+})();
+</script>
+<script>
+/* The shared chart script has now armed the interactive legends. */
+document.querySelectorAll("svg.ix-live").forEach(function (chart) {
+  const series = new Map(Array.from(chart.querySelectorAll("g.sr"), group => [group.dataset.band, group.id]));
+  chart.querySelectorAll("g.lg").forEach(function (key) {
+    const id = series.get(key.dataset.band);
+    if (id) key.setAttribute("aria-controls", id);
+  });
+});
+</script>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

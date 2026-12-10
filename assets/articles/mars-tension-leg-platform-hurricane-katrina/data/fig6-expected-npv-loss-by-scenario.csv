@@ -1,0 +1,5 @@
+scenario,label,months_out,cost_usd_m,annual_probability,probability_over_life,npv10_effect_if_event_mean_usd_m,expected_npv10_loss_usd_m
+S1,"Shut-in for a storm, no damage",0.25,0,0.6,1.000,-6.0,-132.7
+S2,"Topsides damage, weeks to months",2,10,0.18,0.999,-49.8,-331.6
+S3,"Major damage: rig lost, pipelines cut",9,300,0.012,0.360,-273.4,-121.4
+S4,"Platform lost, new host",60,1200,0.006,0.200,-1403.9,-311.7

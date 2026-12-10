@@ -1,0 +1,6 @@
+step,npv_10pct_usd_m,change_usd_m,valued_at
+Without the damage (counterfactual),8060.5,,1993-09
+"Lost to the outage, before the repair cost",,-178.0,1993-09
+"With the outage, repair cost not counted",7882.5,,1993-09
+"Repair cost, USD 300 million",,-92.9,1993-09
+With the outage and the repair cost,7789.6,,1993-09

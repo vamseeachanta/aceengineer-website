@@ -1,0 +1,1222 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A published CFD sloshing check, with its public prompt and grader, becomes a one-hour team exercise in checking an AI assistant&#x27;s working.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Tank sloshing CFD verification as a one-hour AI training exercise">
+    <meta property="og:description" content="A published CFD sloshing check, with its public prompt and grader, becomes a one-hour team exercise in checking an AI assistant&#x27;s working.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/tank-sloshing-cfd-verification-ai-training-exercise.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Tank sloshing CFD verification as a one-hour AI training exercise">
+    <meta name="twitter:description" content="A published CFD sloshing check, with its public prompt and grader, becomes a one-hour team exercise in checking an AI assistant&#x27;s working.">
+
+    <title>Tank sloshing CFD verification as a one-hour AI training exercise | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/tank-sloshing-cfd-verification-ai-training-exercise.html#article",
+    "headline": "Tank sloshing CFD verification as a one-hour AI training exercise",
+    "description": "A published CFD sloshing check, with its public prompt and grader, becomes a one-hour team exercise in checking an AI assistant's working.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-10",
+    "dateModified": "2026-12-10",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/tank-sloshing-cfd-verification-ai-training-exercise.html",
+    "articleSection": "Main Street · Working with AI models",
+    "wordCount": "5755"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Tank sloshing CFD verification as a one-hour AI training exercise",
+            "item": "https://www.aceengineer.com/blog/tank-sloshing-cfd-verification-ai-training-exercise.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-tank-sloshing-cfd-verification-ai-training-exercise-reset">#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-tank-sloshing-cfd-verification-ai-training-exercise{color-scheme: light;
+  --ace-mark-navy: #0B3D91;
+  --ace-navy: #0b3d5c;
+  --ace-teal: #2BB2A6;
+  --ace-teal-deep: #0e7e88;
+  --ace-teal-ink: #0d7680;
+  --ace-teal-lift: #3FC4B8;
+  --ace-ink: #26323a;
+  --ace-muted: #5a6b76;
+  --ace-tint: #eef4f8;
+  --ace-hairline: #d0d7de;
+  --ace-underline: #b8c9d4;
+  --ace-paper: #ffffff;
+  --hs-font-ui: "Segoe UI", Helvetica, Arial, sans-serif;
+  --hs-font-body: Georgia, "Times New Roman", serif;
+  --hs-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --hs-fs-xs: 11.5px;
+  --hs-fs-sm: 13px;
+  --hs-fs-md: 14.5px;
+  --hs-fs-body: 16px;
+  --hs-fs-lg: 18px;
+  --hs-fs-h3: 17px;
+  --hs-fs-h2: clamp(20px, 1.1vw + 14px, 24px);
+  --hs-fs-h1: clamp(24px, 1.8vw + 16px, 34px);
+  --hs-lh: 1.55;
+  --hs-lh-tight: 1.2;
+  --hs-track-kicker: .18em;
+  --hs-s1: 4px; --hs-s2: 8px; --hs-s3: 12px; --hs-s4: 16px; --hs-s5: 24px; --hs-s6: 32px; --hs-s7: 48px;
+  --hs-gutter: 28px;
+  --hs-gap: 20px;
+  --hs-max: 1240px;
+  --hs-radius: 0;
+  --hs-radius-sm: 2px;
+  --hs-rule: 3px;
+  --hs-rule-section: 1.5px;
+  --hs-sq: 6px;
+  --hs-shadow-1: 0 1px 2px rgba(11, 61, 92, .08);
+  --hs-shadow-2: 0 6px 18px rgba(11, 61, 92, .14);
+  --hs-bg: var(--ace-tint);
+  --hs-surface: var(--ace-paper);
+  --hs-surface-2: var(--ace-tint);
+  --hs-text: var(--ace-ink);
+  --hs-text-muted: var(--ace-muted);
+  --hs-heading: var(--ace-navy);
+  --hs-kicker: var(--ace-teal-ink);
+  --hs-link: var(--ace-navy);
+  --hs-link-line: var(--ace-underline);
+  --hs-line: var(--ace-hairline);
+  --hs-line-mid: var(--ace-underline);
+  --hs-line-strong: var(--ace-navy);
+  --hs-accent: var(--ace-teal);
+  --hs-rule-alt: var(--ace-navy);
+  --hs-primary: var(--ace-navy);
+  --hs-on-primary: #ffffff;
+  --hs-select: var(--ace-tint);
+  --hs-code-bg: var(--ace-paper);
+  --hs-band: var(--ace-navy);
+  --hs-on-band: #ffffff;
+  --hs-band-accent: var(--ace-teal-lift);
+  --hs-focus: var(--ace-teal-deep);
+  --hs-chart-1: var(--ace-teal);
+  --hs-chart-2: var(--ace-navy);
+  --hs-ok: #1a6b34;   --hs-ok-bg: #e6f3ea;   --hs-ok-line: #2e8b57;
+  --hs-warn: #8a5300; --hs-warn-bg: #fff3dc; --hs-warn-line: #d99a2b;
+  --hs-crit: #b42318; --hs-crit-bg: #fdecea; --hs-crit-line: #d03b3b;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise *,#ae-tank-sloshing-cfd-verification-ai-training-exercise *::before,#ae-tank-sloshing-cfd-verification-ai-training-exercise *::after{box-sizing: border-box;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise [hidden]{display: none !important;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise{-webkit-text-size-adjust: 100%; text-size-adjust: 100%;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise{margin: 0;
+  background: var(--hs-bg);
+  color: var(--hs-text);
+  font: 400 var(--hs-fs-body)/var(--hs-lh) var(--hs-font-body);
+  font-kerning: normal;
+  font-variant-numeric: lining-nums;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise h1,#ae-tank-sloshing-cfd-verification-ai-training-exercise h2,#ae-tank-sloshing-cfd-verification-ai-training-exercise h3,#ae-tank-sloshing-cfd-verification-ai-training-exercise h4{font-family: var(--hs-font-ui);
+  font-weight: 600;
+  line-height: var(--hs-lh-tight);
+  letter-spacing: -.01em;
+  color: var(--hs-heading);
+  margin: 0 0 var(--hs-s2);
+  text-wrap: balance;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise h1{font-size: var(--hs-fs-h1);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise h2{font-size: var(--hs-fs-h2);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise h3{font-size: var(--hs-fs-h3);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise h4{font-size: var(--hs-fs-body);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise p{margin: 0 0 var(--hs-s3);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise p,#ae-tank-sloshing-cfd-verification-ai-training-exercise li{text-wrap: pretty;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise a{color: var(--hs-link);
+  text-decoration: underline;
+  text-decoration-color: var(--hs-link-line);
+  text-underline-offset: 2px;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise a:hover{text-decoration-color: currentColor;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise code,#ae-tank-sloshing-cfd-verification-ai-training-exercise kbd,#ae-tank-sloshing-cfd-verification-ai-training-exercise pre,#ae-tank-sloshing-cfd-verification-ai-training-exercise samp{font-family: var(--hs-font-mono); font-size: .9em;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise hr{border: 0; border-top: 1px solid var(--hs-line); margin: var(--hs-s5) 0;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise img,#ae-tank-sloshing-cfd-verification-ai-training-exercise video{max-width: 100%; height: auto;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise button,#ae-tank-sloshing-cfd-verification-ai-training-exercise input,#ae-tank-sloshing-cfd-verification-ai-training-exercise select,#ae-tank-sloshing-cfd-verification-ai-training-exercise textarea{font: inherit; color: inherit;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise input[type="radio"],#ae-tank-sloshing-cfd-verification-ai-training-exercise input[type="checkbox"]{accent-color: var(--hs-primary);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise :focus-visible{outline: 2px solid var(--hs-focus); outline-offset: 2px;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise ::selection{background: rgba(43, 178, 166, .3);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-container{width: 100%;
+  max-width: calc(var(--hs-max) + 2 * var(--hs-gutter));
+  margin-inline: auto;
+  padding-inline: var(--hs-gutter);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-grid{display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hs-gap); align-items: start;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-grid > *{min-width: 0;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-grid-auto{grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));}
+@media (min-width: 900px) {
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-grid-2,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-grid-3{grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (min-width: 1200px) {
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-grid-3{grid-template-columns: repeat(3, minmax(0, 1fr));}
+}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-row{display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--hs-gap);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-row > *{grid-column: 1 / -1; min-width: 0;}
+@media (min-width: 768px) {
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-col-2{grid-column: span 2;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-col-3{grid-column: span 3;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-col-4{grid-column: span 4;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-col-5{grid-column: span 5;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-col-6{grid-column: span 6;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-col-7{grid-column: span 7;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-col-8{grid-column: span 8;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-col-9{grid-column: span 9;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-col-12{grid-column: span 12;}
+}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-stack > * + *{margin-top: var(--hs-s3);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-cluster{display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s2);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-spread{display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hs-s2) var(--hs-s4);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-kicker{font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: var(--hs-track-kicker);
+  text-transform: uppercase;
+  color: var(--hs-kicker);
+  margin: 0 0 var(--hs-s1);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-masthead{font: 700 var(--hs-fs-h1)/1.08 var(--hs-font-body);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -.015em;
+  color: var(--hs-heading);
+  margin: 0;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-masthead .hi{color: var(--hs-kicker);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-deck{font: italic var(--hs-fs-lg)/1.45 var(--hs-font-body); font-variant-numeric: lining-nums; color: var(--hs-text);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-muted{color: var(--hs-text-muted);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-small{font: var(--hs-fs-sm)/1.45 var(--hs-font-ui); color: var(--hs-text-muted);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-ui{font-family: var(--hs-font-ui);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-num{font-family: var(--hs-font-ui); font-variant-numeric: tabular-nums lining-nums;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-mono{font-family: var(--hs-font-mono); font-size: .9em;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-section{margin-top: var(--hs-s6);
+  padding-top: var(--hs-s4);
+  border-top: var(--hs-rule-section) solid var(--hs-line-strong);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-section-head{display: flex; align-items: flex-start; gap: var(--hs-s3); margin: 0 0 var(--hs-s3);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-section-head h2{margin: 0;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-section-head .hs-kicker{margin-bottom: 2px;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-step{flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  background: var(--hs-primary);
+  color: var(--hs-on-primary);
+  font: 700 13px/1 var(--hs-font-ui);
+  border-radius: var(--hs-radius);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-subhead{display: flex;
+  align-items: center;
+  gap: var(--hs-s3);
+  margin: var(--hs-s5) 0 var(--hs-s3);
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hs-heading);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-subhead::after{content: ""; flex: 1 1 auto; border-top: 1px solid var(--hs-line);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-card{min-width: 0;
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+  box-shadow: var(--hs-shadow-1);
+  padding: var(--hs-s4);
+  overflow-wrap: break-word;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-card-outline{border-color: var(--hs-line-strong); border-top-color: var(--hs-accent);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-card-plain{border-top-width: 1px; border-top-color: var(--hs-line);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-card-title{font: 600 var(--hs-fs-h3)/1.3 var(--hs-font-ui); color: var(--hs-heading); margin: 0 0 var(--hs-s2);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-card-meta{display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s1) var(--hs-s2);
+  margin: 0 0 var(--hs-s2);
+  font: var(--hs-fs-sm)/1.4 var(--hs-font-ui);
+  color: var(--hs-text-muted);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-badge{display: inline-block;
+  padding: 0 7px;
+  font: 700 var(--hs-fs-xs)/1.6 var(--hs-font-ui);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hs-on-primary);
+  background: var(--hs-primary);
+  border: 1px solid var(--hs-primary);
+  border-radius: var(--hs-radius-sm);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-badge-outline{color: var(--hs-heading); background: transparent; border-color: var(--hs-line-strong);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-chip{display: inline-block;
+  padding: 0 8px;
+  font: 400 var(--hs-fs-sm)/1.55 var(--hs-font-ui);
+  white-space: nowrap;
+  color: var(--hs-text-muted);
+  background: var(--hs-surface-2);
+  border: 1px solid var(--hs-line);
+  border-radius: var(--hs-radius-sm);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-chip-ok{color: var(--hs-ok);   background: var(--hs-ok-bg);   border-color: transparent; font-weight: 600;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-chip-warn{color: var(--hs-warn); background: var(--hs-warn-bg); border-color: transparent; font-weight: 600;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-chip-crit{color: var(--hs-crit); background: var(--hs-crit-bg); border-color: transparent; font-weight: 600;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-tag{display: inline-block;
+  padding: 0 5px;
+  font: 600 var(--hs-fs-xs)/1.5 var(--hs-font-ui);
+  font-style: normal;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hs-kicker);
+  background: var(--hs-surface);
+  border: 1px solid currentColor;
+  border-radius: 0;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-btn{display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  font: 600 var(--hs-fs-md)/1.2 var(--hs-font-ui);
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--hs-heading);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line-strong);
+  border-radius: var(--hs-radius-sm);
+  cursor: pointer;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-btn:hover{background: var(--hs-surface-2);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-btn-primary{color: var(--hs-on-primary); background: var(--hs-primary); border-color: var(--hs-primary);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-btn-primary:hover{background: var(--hs-primary); filter: brightness(1.15);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-btn-sm{min-height: 28px; padding: 2px 10px; font-size: var(--hs-fs-sm);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-btn-quiet{color: var(--hs-text-muted); border-color: var(--hs-line-mid); font-weight: 400;}
+@media (max-width: 600px) {
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-btn,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-btn-sm{min-height: 44px;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-option{min-height: 44px; padding: 10px 12px;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise details.hs-disclosure > summary{min-height: 44px;}
+}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-table-wrap{max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-table,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose table{width: 100%;
+  border-collapse: collapse;
+  font: var(--hs-fs-sm)/1.45 var(--hs-font-ui);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--hs-text);
+  border-top: 1.5px solid var(--hs-line-strong);
+  border-bottom: 1px solid var(--hs-line-strong);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-table caption,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose table caption{caption-side: top; text-align: left; padding: 0 0 6px;
+  font: var(--hs-fs-sm)/1.4 var(--hs-font-ui); color: var(--hs-text-muted);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-table thead th,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose table thead th{padding: 7px 10px;
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--hs-heading);
+  background: var(--hs-surface-2);
+  border-bottom: 1px solid var(--hs-line-strong);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-table td,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-table tbody th,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose table td,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose table tbody th{padding: 7px 10px; text-align: left; vertical-align: top; border-top: 1px solid var(--hs-line);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-table .num,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose table .num{text-align: right;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-callout{padding: var(--hs-s3) var(--hs-s4);
+  color: var(--hs-text);
+  background: var(--hs-surface-2);
+  border-left: 4px solid var(--hs-accent);
+  border-radius: var(--hs-radius);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-callout > :last-child{margin-bottom: 0;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-callout-title{margin: 0 0 var(--hs-s1);
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hs-heading);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-callout-ok{background: var(--hs-ok-bg);   border-left-color: var(--hs-ok-line);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-callout-warn{background: var(--hs-warn-bg); border-left-color: var(--hs-warn-line);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-callout-crit{background: var(--hs-crit-bg); border-left-color: var(--hs-crit-line);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise details.hs-panel{min-width: 0;
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+  box-shadow: var(--hs-shadow-1);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise details.hs-panel > summary{display: flex;
+  align-items: flex-start;
+  gap: var(--hs-s3);
+  padding: var(--hs-s3) var(--hs-s4);
+  list-style: none;
+  cursor: pointer;
+  font: 600 var(--hs-fs-lg)/1.3 var(--hs-font-ui);
+  color: var(--hs-heading);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise details.hs-panel > summary::-webkit-details-marker{display: none;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise details.hs-panel > summary::after{content: "+";
+  margin-left: auto;
+  padding-left: var(--hs-s3);
+  font: 700 22px/1 var(--hs-font-ui);
+  color: var(--hs-kicker);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise details.hs-panel[open] > summary{border-bottom: 1px solid var(--hs-line);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise details.hs-panel[open] > summary::after{content: "\2212";}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-panel-body{padding: var(--hs-s4);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise details.hs-disclosure > summary{display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  font: 600 var(--hs-fs-sm)/1.4 var(--hs-font-ui);
+  color: var(--hs-link);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise details.hs-disclosure > summary::-webkit-details-marker{display: none;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise details.hs-disclosure > summary::before{content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  font: 700 12px/1 var(--hs-font-ui);
+  color: var(--hs-heading);
+  border: 1px solid var(--hs-line-strong);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise details.hs-disclosure[open] > summary::before{content: "\2212";}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-list-square{list-style: none; margin: 0 0 var(--hs-s3); padding: 0;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-list-square > li{position: relative; margin: 0 0 var(--hs-s1); padding-left: 16px;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-list-square > li::before{content: "";
+  position: absolute;
+  left: 0;
+  top: .6em;
+  width: var(--hs-sq);
+  height: var(--hs-sq);
+  background: var(--hs-accent);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-field{width: 100%;
+  min-width: 0;
+  padding: 7px 9px;
+  font: var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-text);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line-mid);
+  border-radius: var(--hs-radius-sm);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-field::placeholder{color: var(--hs-text-muted);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-option{display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  font: var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-text);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-radius: var(--hs-radius-sm);
+  cursor: pointer;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-option:hover{border-color: var(--hs-line-mid);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-option:has(input:checked){background: var(--hs-select);
+  border-color: var(--hs-line-strong);
+  box-shadow: inset 4px 0 0 var(--hs-accent);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-topbar{position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--hs-surface);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-bottom: 1px solid var(--hs-line);
+  box-shadow: var(--hs-shadow-1);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-footer{margin-top: var(--hs-s7);
+  padding: var(--hs-s5) 0 var(--hs-s6);
+  font: var(--hs-fs-sm)/1.55 var(--hs-font-ui);
+  color: var(--hs-on-band);
+  background: var(--hs-band);
+  border-top: var(--hs-rule) solid var(--hs-band-accent);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-footer a{color: var(--hs-on-band); text-decoration-color: var(--hs-band-accent);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-footer .hs-kicker{color: var(--hs-band-accent);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-toast{position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 50;
+  transform: translateX(-50%);
+  max-width: min(92vw, 640px);
+  padding: 10px 16px;
+  font: 600 var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-on-band);
+  background: var(--hs-band);
+  border-top: var(--hs-rule) solid var(--hs-band-accent);
+  box-shadow: var(--hs-shadow-2);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose{max-width: 780px;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose p,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose li{line-height: 1.58;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose h2{margin-top: var(--hs-s6);
+  padding-top: var(--hs-s3);
+  border-top: var(--hs-rule-section) solid var(--hs-line-strong);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose h3{margin-top: var(--hs-s5);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose ul{list-style: none; padding-left: 0;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose ul > li{position: relative; padding-left: 16px; margin-bottom: var(--hs-s1);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose ul > li::before{content: ""; position: absolute; left: 0; top: .62em;
+  width: var(--hs-sq); height: var(--hs-sq); background: var(--hs-accent);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose ol{padding-left: 1.5em;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose ol > li::marker{font: 700 var(--hs-fs-sm) var(--hs-font-ui); color: var(--hs-heading);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose blockquote{margin: var(--hs-s4) 0; padding: var(--hs-s3) var(--hs-s4);
+  background: var(--hs-surface-2); border-left: 4px solid var(--hs-accent);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose code{padding: 1px 4px; background: var(--hs-surface-2); border: 1px solid var(--hs-line);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose pre{padding: var(--hs-s3); overflow-x: auto; background: var(--hs-code-bg); border: 1px solid var(--hs-line);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-prose pre code{padding: 0; border: 0; background: none;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise svg.hs-chart{display: block; width: 100%; height: auto; overflow: visible; font-family: var(--hs-font-ui);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-ch-axis{stroke: var(--hs-line-mid); stroke-width: 1;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-ch-grid{stroke: var(--hs-line); stroke-width: 1;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-ch-s1{fill: var(--hs-chart-1);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-ch-s2{fill: var(--hs-chart-2);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-ch-value{font-size: 12px; font-weight: 600; fill: var(--hs-text);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-ch-label{font-size: 11px; font-weight: 600; fill: var(--hs-text);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-ch-note{font-size: 11px; fill: var(--hs-text-muted);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-ch-hit{fill: transparent;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-ch-col:hover .hs-ch-bar,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-ch-col:focus .hs-ch-bar{fill-opacity: .8;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-ch-col:focus{outline: none;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-ch-col:focus .hs-ch-hit{stroke: var(--hs-focus); stroke-width: 1.5;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-key{display: inline-block; width: 9px; height: 9px; margin-right: 6px; background: var(--hs-line-mid);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-key-1{background: var(--hs-chart-1);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-key-2{background: var(--hs-chart-2);}
+@media (max-width: 640px) {
+#ae-tank-sloshing-cfd-verification-ai-training-exercise{--hs-gutter: 16px; --hs-gap: 14px;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-card{padding: var(--hs-s3);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-panel-body{padding: var(--hs-s3);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise details.hs-panel > summary{padding: var(--hs-s3); font-size: var(--hs-fs-body);}
+}
+@media print {
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-topbar{position: static; box-shadow: none;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-card,#ae-tank-sloshing-cfd-verification-ai-training-exercise details.hs-panel{box-shadow: none; break-inside: avoid;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-toast{display: none !important;}
+@page {margin: 14mm 12mm;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise button,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-btn,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-btn-sm,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-no-print{display: none !important;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise h1,#ae-tank-sloshing-cfd-verification-ai-training-exercise h2,#ae-tank-sloshing-cfd-verification-ai-training-exercise h3,#ae-tank-sloshing-cfd-verification-ai-training-exercise h4{break-after: avoid;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise p,#ae-tank-sloshing-cfd-verification-ai-training-exercise li{orphans: 3; widows: 3;}
+}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise.hs-doc,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-doc{--hs-font-ui: "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, Helvetica, Arial, sans-serif;
+  --hs-font-body: var(--hs-font-ui);
+  --hs-fs-xs: 13px;
+  --hs-fs-sm: 15px;
+  --hs-fs-body: 17px;
+  --hs-fs-md: var(--hs-fs-body);
+  --hs-fs-lg: 20px;
+  --hs-fs-h1: calc(var(--hs-fs-body) * 2);
+  --hs-fs-h2: calc(var(--hs-fs-body) * 1.5);
+  --hs-fs-h3: calc(var(--hs-fs-body) * 1.2);
+  --hs-lh: 1.6;
+  --hs-lh-tight: 1.25;
+  --hs-track-kicker: .12em;
+  --hs-measure: 66ch;
+  --hs-max: 920px;}
+@media (max-width: 640px) {
+#ae-tank-sloshing-cfd-verification-ai-training-exercise.hs-doc,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-doc{--hs-fs-body: 16px;
+    --hs-fs-lg: 18px;
+    --hs-fs-h1: calc(var(--hs-fs-body) * 1.75);
+    --hs-fs-h2: calc(var(--hs-fs-body) * 1.4);
+    --hs-fs-h3: calc(var(--hs-fs-body) * 1.15);}
+}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) h1,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) h1{font-weight: 700; line-height: 1.2; letter-spacing: -.015em; margin-bottom: var(--hs-s3);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) h2,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) h2{font-weight: 600; line-height: 1.25; margin-bottom: var(--hs-s4);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) h3,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) h3{font-weight: 600; line-height: 1.3; letter-spacing: 0; margin-bottom: var(--hs-s3);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) h4,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) h4{font-weight: 600; line-height: 1.4; letter-spacing: 0;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) p,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) p{margin: 0 0 1em;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) :is(p, li, dd, blockquote),#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) :is(p, li, dd, blockquote){max-width: var(--hs-measure);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-deck,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-deck{font-style: normal; line-height: 1.5; max-width: var(--hs-measure);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-callout,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-callout{max-width: calc(var(--hs-measure) + 2 * var(--hs-s4) + 4px); padding: var(--hs-s4) var(--hs-s4);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-callout-title,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-callout-title{margin-bottom: var(--hs-s2);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-section,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-section{margin-top: var(--hs-s7); padding-top: var(--hs-s5);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-section-head,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-section-head{margin-bottom: var(--hs-s4); align-items: center;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-step,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-step{min-width: 30px; height: 30px; font-size: 15px;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-list-square > li,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-list-square > li{margin-bottom: var(--hs-s2);}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-list-square > li::before,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-list-square > li::before,#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-prose ul > li::before,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-prose ul > li::before{top: .68em;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) :is(.hs-table, .hs-prose table),#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) :is(.hs-table, .hs-prose table){line-height: 1.5;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) :is(.hs-table, .hs-prose table) caption,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) :is(.hs-table, .hs-prose table) caption{padding-bottom: var(--hs-s2); font-size: 14px;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-table td,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-table td,#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-table th,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-table th,#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-prose table td,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-prose table td,#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-prose table th,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-prose table th{padding: 10px;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-table thead th,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-table thead th,#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-prose table thead th,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-prose table thead th{padding: 10px;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-footer,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-footer{line-height: 1.6;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) .hs-footer p,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) .hs-footer p{max-width: var(--hs-measure);}
+@media (max-width: 640px) {
+#ae-tank-sloshing-cfd-verification-ai-training-exercise:where(.hs-doc) nav li > a,#ae-tank-sloshing-cfd-verification-ai-training-exercise :where(.hs-doc) nav li > a{display: inline-flex; align-items: center; min-height: 44px;}
+}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise p a,#ae-tank-sloshing-cfd-verification-ai-training-exercise li a,#ae-tank-sloshing-cfd-verification-ai-training-exercise td a,#ae-tank-sloshing-cfd-verification-ai-training-exercise dd a{overflow-wrap: anywhere;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise table td.rv-block,#ae-tank-sloshing-cfd-verification-ai-training-exercise table th.rv-block{overflow-wrap: break-word;}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .art{max-width:880px;margin:0 auto;padding:0 16px;
+--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8);
+--dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c);
+--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig{margin:16px 0 20px}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-title{font:700 1.05em/1.3 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--dk-head);margin:0 0 10px;max-width:none}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-lead{margin:0 0 12px;font-size:.95em;max-width:none}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-k{font-weight:700;color:var(--dk-kick)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-roles{width:100%;border-collapse:collapse;margin:0 0 4px;font:.9em/1.35 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-roles th,#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-roles td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--dk-line)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-roles thead th{border-bottom:2px solid var(--dk-head);color:var(--dk-head);font-weight:700}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-roles tbody th{font-weight:700;color:var(--dk-kick)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-roles tr.ig-dk{background:var(--dk-tint)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-roles tr.ig-dk th{border-left:4px solid var(--dk-core)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-roles strong{color:var(--dk-head)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-roles .ig-same{color:var(--hs-text-muted,#5b6770)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-key{margin:0 0 12px;max-width:none}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-p{border:1px solid var(--dk-line);border-top:4px solid var(--dk-head);padding:8px;background:var(--dk-surface)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-p p{margin:.2em 0;font-size:.92em;max-width:none}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-act{border-top-color:var(--dk-core);background:var(--dk-tint)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hyp{border-left:4px solid var(--dk-kick);background:var(--dk-tint);padding:6px 12px;margin:10px 0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-table.num td:not(:first-child){text-align:right}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-table.small{font-size:.86em}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-table td.fac,#ae-tank-sloshing-cfd-verification-ai-training-exercise .hs-table th.fac{background:var(--dk-tint);border-left:3px solid #2BB2A6;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .cap{margin:.2em 0 1em}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise ol.fn{margin:.4em 0 0 1.2em}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .series-line,#ae-tank-sloshing-cfd-verification-ai-training-exercise .pointer,#ae-tank-sloshing-cfd-verification-ai-training-exercise .closing{margin:.8em 0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise ul.cor{margin:.4em 0 .8em 1.2em;padding:0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise ul.cor>li{margin:.45em 0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise ul.cor ul{margin:.15em 0 0 1.1em;padding:0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise ul.cor ul li{margin:.15em 0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise ul.pub{margin:.2em 0 .8em 1.2em;padding:0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise ul.pub li{margin:.2em 0}
+@media (max-width:900px) {
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-grid{grid-template-columns:1fr 1fr}
+}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-sum{margin:12px 0 18px}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-sum figcaption{margin:.4em 0 0;text-align:center}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .nl-genre{margin:.4em 0 .8em 1.2em;padding:0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .nl-genre li{margin:.3em 0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .nl-cat h3{font-size:1em;margin:1em 0 .3em}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .nl-cat ul{margin:.2em 0 .6em 1.2em;padding:0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .nl-cat li{margin:.2em 0}
+@media (max-width:600px) {
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-roles{font-size:.86em}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-roles th,#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-roles td{padding:5px 6px}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-grid{grid-template-columns:1fr}
+}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm{--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8);
+--dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c);
+--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm h2{font-size:1.1em;margin:.6em 0 .5em}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-cat{margin:0 0 .4em;font-size:.92em;max-width:none}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-c{position:relative;margin:0;max-width:none;font-family:var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);
+border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px;
+background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-c:last-child::before{display:none}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core);
+border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-k{font-weight:700;color:var(--dk-kick);margin:.1em 0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em;max-width:none}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-c ul{margin:.2em 0 0;padding-left:1.1em}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4;max-width:none}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-done{background:var(--dk-tint)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-now .rm-k{color:var(--dk-on-now)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-now li{font-size:.98em}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-now a{color:var(--dk-on-now)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:600px) {
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-c{padding-top:8px}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm .ic{margin:0 0 4px}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-c::before,#ae-tank-sloshing-cfd-verification-ai-training-exercise .rm-c:not(:first-child)::after{display:none}
+}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .eqs{border:1px solid var(--hs-line,#d0d7de);background:var(--hs-surface-2,#eef4f8);padding:.6em .9em;margin:.4em 0 1.2em;overflow-x:auto}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .eqs p{margin:.25em 0;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:.95em;max-width:none}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .fg{margin:18px 0 22px}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .fg ol.fn{margin:0 0 8px 1.2em;padding:0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .fg ol.fn li{font-size:.86em;line-height:1.45;margin:.15em 0;max-width:none;color:var(--hs-text-muted,#5a6b76)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .fg svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;border:1px solid var(--hs-line,#d0d7de)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .fg figcaption{margin:.5em 0 0;font:600 .92em/1.4 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--hs-heading,#0b3d5c);text-align:center}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .ig-sum svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .art ul ul{margin:.2em 0 .3em 1.2em}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .appx ul{margin:.3em 0 .6em 1.2em}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .signoff{margin-top:1.2em}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .tw{overflow-x:auto;margin:0 auto}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .tw table{border-collapse:collapse;width:100%;font-size:.88em}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .tw th,#ae-tank-sloshing-cfd-verification-ai-training-exercise .tw td{border-bottom:1px solid var(--hs-line,#d0d7de);padding:.35em .45em;text-align:left;vertical-align:top}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .tw th{color:var(--hs-heading,#0b3d5c)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hyp{border-left:4px solid var(--hs-accent,#2BB2A6);background:var(--hs-surface-2,#eef4f8);padding:.6em .9em;margin:1em 0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hyp p{margin:.2em 0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .cw{position:relative;max-width:640px;margin:0 auto}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .cw svg{display:block;width:100%;height:auto;border:1px solid var(--hs-line,#d0d7de)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .fg .cw svg{max-width:none}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .tip{position:absolute;z-index:5;min-width:150px;max-width:300px;padding:6px 9px;background:#ffffff;color:#1d2b36;
+border:1px solid #b8c9d4;box-shadow:0 6px 18px rgba(11,61,92,.14);font:13px/1.4 "Segoe UI",Arial,sans-serif;pointer-events:none}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .tip-x{color:#5a6b76;margin-bottom:3px}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .tip-row{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .tip-key{display:inline-block;width:14px;border-top:2.5px solid #5a6b76;transform:translateY(-3px)}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .tip-name{color:#5a6b76}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .lg:focus{outline:none}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .lg:focus rect{stroke:#0e7e88;stroke-width:1.5}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise svg.ichart:focus{outline:2px solid #0e7e88;outline-offset:2px}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hitb:focus{outline:none;stroke:#0e7e88;stroke-width:1.5}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hint{text-align:center;margin:.3em 0 0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .pair{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .pair>figure{flex:1 1 300px;min-width:0;margin-top:0}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .pair .tw table{font-size:.9em}
+@media print {
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .hint,#ae-tank-sloshing-cfd-verification-ai-training-exercise .tip{display:none!important}
+}
+</style>
+<style>/* In-article links: #1d5fa8, at least 4.5:1 on every article ground. */
+#ae-tank-sloshing-cfd-verification-ai-training-exercise a{color:#1d5fa8}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise [hidden]{display:none}
+#ae-tank-sloshing-cfd-verification-ai-training-exercise .follow{margin-top:28px}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-tank-sloshing-cfd-verification-ai-training-exercise" class="hs-doc ae-article-scope">
+<main id="main" class="art">
+<article>
+<header class="art-head">
+<p class="hs-kicker">Main Street · Working with AI models</p>
+<h1 id="title">Tank sloshing CFD verification as a one-hour AI training exercise</h1>
+<p class="revision-link"><a href="#appendix-a">Revision history</a></p>
+<p class="masthead-line hs-small">The Deckhand Chronicles is AceEngineer's newsletter. We help build AI into everyday engineering work.</p>
+</header>
+<figure class="ig-sum" id="summary"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" role="img" aria-label="Summary infographic. The exercise: One published study, a two-dimensional computational fluid dynamics (CFD) tank sloshing check, run by a trainee with an AI assistant from its public prompt and graded by its public grader. The answer to reach: • Archived CFD within 0.30 % of linear theory at four fill levels. • Mesh study: extrapolated frequency 0.756556 Hz, 0.198 % below linear theory. • All 18 key results match the grader; each of 7 planted mistakes is flagged. Still open: The one-hour length is a target. No session with an engineer at the keyboard has been timed yet." font-family="Arial,Helvetica,sans-serif"><rect x="0.5" y="0.5" width="359" height="418" fill="#ffffff" stroke="#d0d7de"/><rect x="0.5" y="0.5" width="359" height="44" fill="#0b3d5c"/><text x="14.0" y="19.0" font-size="10" text-anchor="start" font-weight="700" fill="#3FC4B8" letter-spacing="1.5">DECKHAND · SUMMARY</text><text x="14.0" y="36.0" font-size="13.5" text-anchor="start" font-weight="700" fill="#ffffff">A one-hour exercise from one study</text><rect x="12" y="56" width="336" height="96.0" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="56" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="74.0" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">THE EXERCISE</text><text x="22.0" y="91.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">One published study, a two-dimensional computational</text><text x="22.0" y="106.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">fluid dynamics (CFD) tank sloshing check, run by a</text><text x="22.0" y="122.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">trainee with an AI assistant from its public prompt</text><text x="22.0" y="137.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">and graded by its public grader.</text><rect x="12" y="160.5" width="336" height="127.0" fill="#eef4f8" stroke="#d0d7de"/><rect x="12" y="160.5" width="336" height="3" fill="#2BB2A6"/><text x="180.0" y="178.5" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">THE ANSWER TO REACH</text><text x="22.0" y="195.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• Archived CFD within 0.30 % of linear theory at</text><text x="22.0" y="211.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   four fill levels.</text><text x="22.0" y="226.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• Mesh study: extrapolated frequency 0.756556 Hz,</text><text x="22.0" y="242.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   0.198 % below linear theory.</text><text x="22.0" y="257.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• All 18 key results match the grader; each of 7</text><text x="22.0" y="273.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   planted mistakes is flagged.</text><rect x="12" y="296.0" width="336" height="65.0" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="296.0" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="314.0" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">STILL OPEN</text><text x="22.0" y="331.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">The one-hour length is a target. No session with an</text><text x="22.0" y="346.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">engineer at the keyboard has been timed yet.</text><g transform="translate(14 369.5) scale(0.115)"><g aria-hidden="true">
+
+  <g transform="translate(20 10)">
+      <path d="M0 10h130c58 0 100 42 100 100s-42 100-100 100H0z" fill="#0B3D91"/>
+      <path d="M38 72c20-32 64-32 84 0v76c-20 32-64 32-84 0z" fill="#2BB2A6" opacity=".85"/>
+
+      <path d="M118 150c10 14 8 30 -6 40c-12 9 -16 18 -10 28" fill="none" stroke="#0B3D91" stroke-width="14" stroke-linecap="round"/>
+      <path d="M118 150c10 14 8 30 -6 40c-12 9 -16 18 -10 28" fill="none" stroke="#2BB2A6" stroke-width="11" stroke-linecap="round"/>
+      <path d="M30 80c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#0B3D91" stroke-width="15" stroke-linecap="round"/>
+      <path d="M30 80c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#2BB2A6" stroke-width="12" stroke-linecap="round"/>
+      <line x1="33.7" y1="76.5" x2="29.2" y2="87.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="36.3" y1="79.9" x2="32.6" y2="90.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39.2" y1="83.0" x2="36.2" y2="94.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="42.2" y1="85.9" x2="40.1" y2="97.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="45.5" y1="88.6" x2="44.3" y2="100.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="49.1" y1="91.0" x2="48.6" y2="102.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52.8" y1="93.3" x2="53.2" y2="104.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="56.7" y1="95.2" x2="58.0" y2="106.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60.9" y1="96.9" x2="63.0" y2="108.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65.3" y1="98.3" x2="68.2" y2="109.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="69.9" y1="99.5" x2="73.5" y2="110.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="74.7" y1="100.3" x2="79.1" y2="110.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="79.7" y1="100.8" x2="84.8" y2="111.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="84.9" y1="101.0" x2="90.6" y2="110.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89.9" y1="100.8" x2="96.3" y2="110.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="94.8" y1="100.4" x2="101.8" y2="109.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="99.4" y1="99.6" x2="107.1" y2="108.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="103.9" y1="98.5" x2="112.2" y2="106.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108.2" y1="97.2" x2="117.0" y2="104.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112.4" y1="95.6" x2="121.6" y2="102.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116.3" y1="93.7" x2="126.0" y2="99.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120.0" y1="91.6" x2="130.2" y2="97.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="123.5" y1="89.3" x2="134.1" y2="93.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="126.9" y1="86.6" x2="137.7" y2="90.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="130.0" y1="83.8" x2="141.1" y2="86.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="132.9" y1="80.7" x2="144.2" y2="82.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="29.4" y1="79.8" x2="33.4" y2="83.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32.4" y1="83.3" x2="36.4" y2="87.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="35.7" y1="86.5" x2="39.7" y2="90.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39.2" y1="89.5" x2="43.2" y2="93.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="42.9" y1="92.3" x2="46.9" y2="96.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="46.8" y1="94.8" x2="50.8" y2="98.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="51.0" y1="97.0" x2="55.0" y2="101.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="55.4" y1="98.9" x2="59.4" y2="102.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="60.0" y1="100.6" x2="64.0" y2="104.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="64.7" y1="101.9" x2="68.7" y2="105.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="69.7" y1="102.9" x2="73.7" y2="106.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="74.9" y1="103.6" x2="78.9" y2="107.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="80.3" y1="104.0" x2="84.3" y2="108.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="85.7" y1="104.0" x2="89.7" y2="108.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="91.1" y1="103.6" x2="95.1" y2="107.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="96.3" y1="102.9" x2="100.3" y2="106.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="101.3" y1="101.9" x2="105.3" y2="105.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="106.0" y1="100.6" x2="110.0" y2="104.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="110.6" y1="98.9" x2="114.6" y2="102.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="115.0" y1="97.0" x2="119.0" y2="101.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="119.2" y1="94.8" x2="123.2" y2="98.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="123.1" y1="92.3" x2="127.1" y2="96.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="126.8" y1="89.5" x2="130.8" y2="93.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="130.3" y1="86.5" x2="134.3" y2="90.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="133.6" y1="83.3" x2="137.6" y2="87.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="136.6" y1="79.8" x2="140.6" y2="83.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M30 110c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#0B3D91" stroke-width="15" stroke-linecap="round"/>
+      <path d="M30 110c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#2BB2A6" stroke-width="12" stroke-linecap="round"/>
+      <line x1="33.7" y1="106.5" x2="29.2" y2="117.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="36.3" y1="109.9" x2="32.6" y2="120.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39.2" y1="113.0" x2="36.2" y2="124.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="42.2" y1="115.9" x2="40.1" y2="127.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="45.5" y1="118.6" x2="44.3" y2="130.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="49.1" y1="121.0" x2="48.6" y2="132.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52.8" y1="123.3" x2="53.2" y2="134.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="56.7" y1="125.2" x2="58.0" y2="136.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60.9" y1="126.9" x2="63.0" y2="138.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65.3" y1="128.3" x2="68.2" y2="139.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="69.9" y1="129.5" x2="73.5" y2="140.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="74.7" y1="130.3" x2="79.1" y2="140.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="79.7" y1="130.8" x2="84.8" y2="141.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="84.9" y1="131.0" x2="90.6" y2="140.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89.9" y1="130.8" x2="96.3" y2="140.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="94.8" y1="130.4" x2="101.8" y2="139.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="99.4" y1="129.6" x2="107.1" y2="138.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="103.9" y1="128.5" x2="112.2" y2="136.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108.2" y1="127.2" x2="117.0" y2="134.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112.4" y1="125.6" x2="121.6" y2="132.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116.3" y1="123.7" x2="126.0" y2="129.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120.0" y1="121.6" x2="130.2" y2="127.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="123.5" y1="119.3" x2="134.1" y2="123.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="126.9" y1="116.6" x2="137.7" y2="120.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="130.0" y1="113.8" x2="141.1" y2="116.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="132.9" y1="110.7" x2="144.2" y2="112.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="29.4" y1="109.8" x2="33.4" y2="113.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32.4" y1="113.3" x2="36.4" y2="117.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="35.7" y1="116.5" x2="39.7" y2="120.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39.2" y1="119.5" x2="43.2" y2="123.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="42.9" y1="122.3" x2="46.9" y2="126.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="46.8" y1="124.8" x2="50.8" y2="128.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="51.0" y1="127.0" x2="55.0" y2="131.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="55.4" y1="128.9" x2="59.4" y2="132.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="60.0" y1="130.6" x2="64.0" y2="134.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="64.7" y1="131.9" x2="68.7" y2="135.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="69.7" y1="132.9" x2="73.7" y2="136.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="74.9" y1="133.6" x2="78.9" y2="137.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="80.3" y1="134.0" x2="84.3" y2="138.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="85.7" y1="134.0" x2="89.7" y2="138.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="91.1" y1="133.6" x2="95.1" y2="137.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="96.3" y1="132.9" x2="100.3" y2="136.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="101.3" y1="131.9" x2="105.3" y2="135.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="106.0" y1="130.6" x2="110.0" y2="134.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="110.6" y1="128.9" x2="114.6" y2="132.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="115.0" y1="127.0" x2="119.0" y2="131.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="119.2" y1="124.8" x2="123.2" y2="128.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="123.1" y1="122.3" x2="127.1" y2="126.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="126.8" y1="119.5" x2="130.8" y2="123.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="130.3" y1="116.5" x2="134.3" y2="120.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="133.6" y1="113.3" x2="137.6" y2="117.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="136.6" y1="109.8" x2="140.6" y2="113.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M30 140c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#0B3D91" stroke-width="15" stroke-linecap="round"/>
+      <path d="M30 140c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#2BB2A6" stroke-width="12" stroke-linecap="round"/>
+      <line x1="33.7" y1="136.5" x2="29.2" y2="147.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="36.3" y1="139.9" x2="32.6" y2="150.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39.2" y1="143.0" x2="36.2" y2="154.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="42.2" y1="145.9" x2="40.1" y2="157.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="45.5" y1="148.6" x2="44.3" y2="160.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="49.1" y1="151.0" x2="48.6" y2="162.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52.8" y1="153.3" x2="53.2" y2="164.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="56.7" y1="155.2" x2="58.0" y2="166.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60.9" y1="156.9" x2="63.0" y2="168.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65.3" y1="158.3" x2="68.2" y2="169.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="69.9" y1="159.5" x2="73.5" y2="170.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="74.7" y1="160.3" x2="79.1" y2="170.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="79.7" y1="160.8" x2="84.8" y2="171.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="84.9" y1="161.0" x2="90.6" y2="170.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89.9" y1="160.8" x2="96.3" y2="170.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="94.8" y1="160.4" x2="101.8" y2="169.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="99.4" y1="159.6" x2="107.1" y2="168.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="103.9" y1="158.5" x2="112.2" y2="166.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108.2" y1="157.2" x2="117.0" y2="164.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112.4" y1="155.6" x2="121.6" y2="162.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116.3" y1="153.7" x2="126.0" y2="159.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120.0" y1="151.6" x2="130.2" y2="157.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="123.5" y1="149.3" x2="134.1" y2="153.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="126.9" y1="146.6" x2="137.7" y2="150.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="130.0" y1="143.8" x2="141.1" y2="146.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="132.9" y1="140.7" x2="144.2" y2="142.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="29.4" y1="139.8" x2="33.4" y2="143.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32.4" y1="143.3" x2="36.4" y2="147.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="35.7" y1="146.5" x2="39.7" y2="150.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39.2" y1="149.5" x2="43.2" y2="153.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="42.9" y1="152.3" x2="46.9" y2="156.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="46.8" y1="154.8" x2="50.8" y2="158.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="51.0" y1="157.0" x2="55.0" y2="161.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="55.4" y1="158.9" x2="59.4" y2="162.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="60.0" y1="160.6" x2="64.0" y2="164.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="64.7" y1="161.9" x2="68.7" y2="165.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="69.7" y1="162.9" x2="73.7" y2="166.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="74.9" y1="163.6" x2="78.9" y2="167.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="80.3" y1="164.0" x2="84.3" y2="168.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="85.7" y1="164.0" x2="89.7" y2="168.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="91.1" y1="163.6" x2="95.1" y2="167.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="96.3" y1="162.9" x2="100.3" y2="166.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="101.3" y1="161.9" x2="105.3" y2="165.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="106.0" y1="160.6" x2="110.0" y2="164.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="110.6" y1="158.9" x2="114.6" y2="162.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="115.0" y1="157.0" x2="119.0" y2="161.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="119.2" y1="154.8" x2="123.2" y2="158.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="123.1" y1="152.3" x2="127.1" y2="156.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="126.8" y1="149.5" x2="130.8" y2="153.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="130.3" y1="146.5" x2="134.3" y2="150.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="133.6" y1="143.3" x2="137.6" y2="147.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="136.6" y1="139.8" x2="140.6" y2="143.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="18" y="48" width="20" height="120" fill="#0B3D91"/>
+      <path d="M16 52c0-6.6 5.4-12 12-12s12 5.4 12 12-5.4 12-12 12-12-5.4-12-12z" fill="#0B3D91"/>
+    </g>
+    <g transform="translate(165 118) rotate(235) scale(0.95)" fill="#FFFFFF" stroke="#0B3D91" stroke-width="2.5">
+      <rect x="-19" y="0" width="38" height="30" rx="11"/>
+      <rect x="-17" y="-24" width="9.5" height="28" rx="4.7"/>
+      <rect x="-6"  y="-29" width="9.5" height="33" rx="4.7"/>
+      <rect x="5"   y="-27" width="9.5" height="31" rx="4.7"/>
+      <rect x="16"  y="-19" width="9"   height="23" rx="4.5"/>
+      <rect x="-30" y="6" width="22" height="9.5" rx="4.7" transform="rotate(-26 -30 6)"/>
+    </g>
+</g>
+</g><text x="50.0" y="381.5" font-size="10" text-anchor="start" font-weight="normal" fill="#5a6b76">Source: the sloshing study&#x27;s public prompt, data and</text><text x="50.0" y="394.5" font-size="10" text-anchor="start" font-weight="normal" fill="#5a6b76">grader; method in Appendix B. Deckhand · AceEngineer</text></svg>
+<figcaption class="hs-small">Summary of this article. Every number is from the body; the method, the pinned files and the checks are in <a href="#appendix-b">Appendix B</a>.<br>Make engineering enjoyable again</figcaption></figure>
+
+<section class="intro" id="key-facts" aria-label="Key facts">
+<ul>
+<li>In a 2024 survey of 31,000 knowledge workers across 31 markets, only 39 % of workplace AI users had received company AI training [1]. This article turns a published two-dimensional tank sloshing computational fluid dynamics (CFD) benchmark into a self-graded team exercise checked against linear theory [2], [4].</li>
+<li>An independent solution written from the public prompt matches all 18 key results, with archived CFD frequencies within 0.30 % of linear theory across four fill levels [4], [5]. All seven single-mistake answers are flagged by the grader, including g taken as 9.81 instead of 9.80665 m/s², and the pattern of failed results points to the cause.</li>
+<li>Besides an AI assistant, the exercise needs only Python 3.10 or later, git and public files; the set-up check takes 0.2 s and grading one answer 0.3 to 0.4 s. The one-hour session length is a target, not a measured duration; timing the exercise with an engineer at the keyboard is the next step.</li>
+</ul>
+</section>
+
+<section class="rm" id="roadmap" aria-label="The Deckhand Chronicles road map">
+<h2>The Deckhand Chronicles road map</h2>
+<p class="rm-cat">Category: AI model harnesses (series: Working with AI models); the parts follow as each is ready. All five categories: <a href="#appendix-e">The Deckhand Chronicles road map, by category</a>.</p>
+<ol class="rm-row">
+<li class="rm-c rm-done"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14.5 22.5l5 5 10-11"/></g></svg><p class="rm-k">Before</p>
+<ul><li>Checking a cantilever model built with AI.</li>
+<li>One engineering task timed with and without an AI assistant.</li></ul></li>
+<li class="rm-c rm-now"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><circle class="ic-fill" cx="22" cy="22" r="9"/></g></svg><p class="rm-k">Now</p>
+<ul><li>Tank sloshing CFD verification as a one-hour AI training exercise. This article.</li></ul></li>
+<li class="rm-c rm-next"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k">Coming next</p>
+<ul><li>The same exercise timed with an engineer at the keyboard (proposed).</li>
+<li>One offshore calculation, from workbook to tested Python (proposed).</li></ul></li>
+</ol>
+</section>
+
+<section class="intro" aria-label="Introduction">
+<h2>Analysis</h2>
+<p>The sloshing study of issue 1 (Energy Street, 27 Oct 2026) is turned into a one-hour exercise for an engineering team. A trainee runs the study's public prompt with an AI assistant, reads the assistant's working against the closed form, and grades the result with the study's public grader. The answer a trainee should reach was rebuilt twice for this article, once by the study's grader at a fixed ("pinned") commit of the library and once by an independent solution written from the prompt, and both match all 18 key results. Seven answers with one planted mistake each were then graded, to show what the grader catches and what its output tells a trainee. The machine steps were timed; the hour itself, with an engineer at the keyboard, has not been timed yet and is the next step.</p>
+<h2>Why it matters</h2>
+<ul>
+<li>Gives a team a complete exercise from public material: the prompt, the data, the answer and a grader that marks it without a trainer.</li>
+<li>Shows which mistakes the grader flags and how each shows in its output, so a trainer can plant one and a trainee can find it.</li>
+<li>Keeps the trainee's attention on checking the assistant's working against a closed form, the habit the exercise is meant to build.</li>
+<li>Reusable prompt (<a href="#appendix-d">Appendix D</a>) to build the same kind of exercise from another study or from a team's own routine check.</li>
+</ul>
+<h2>What is inside</h2>
+<p>The study behind the exercise; the exercise step by step; the answer a trainee should reach; how the grader marks an answer, with seven planted mistakes; a stretch task on a second tank from the same archive; what was timed and what was not; notes for the trainer; conclusions. A trainer's timing sheet is in <a href="#appendix-c">Appendix C</a>.</p>
+</section>
+
+<nav class="toc" aria-label="In this article"><p class="hs-kicker">In this article</p>
+<ul>
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The study behind the exercise</a></li>
+<li><a href="#s3">3. The exercise, step by step</a></li>
+<li><a href="#s4">4. The answer a trainee should reach</a></li>
+<li><a href="#s5">5. Grader checks and planted mistakes</a></li>
+<li><a href="#s6">6. Stretch task: a second tank from the same archive</a></li>
+<li><a href="#s7">7. Measured and unmeasured timings</a></li>
+<li><a href="#s8">8. Notes for the trainer</a></li>
+<li><a href="#conclusions">9. Conclusions</a></li>
+</ul></nav>
+
+<h2 id="s1">1. Introduction</h2>
+<p>The training survey in the opening bullets covers knowledge workers in general [1]; no figure for engineers alone was found.</p>
+<p>A training hour is more useful when the trainee does real work with a known answer. Five studies of this newsletter already carry the three things such an hour needs: a prompt that an AI assistant can run, public data, and a grader that marks the result against the published one [4]. This article takes the tank sloshing check of issue 1 [2], whose prompt needs only the Python standard library [4], and sets it out as a one-hour exercise. Each of these studies is published with the data it was computed from, the code that checks it and a prompt that tells an assistant how to repeat the check, so a reader can reach the published numbers without the author. Why the studies are packaged this way is the subject of a later article; this one is the hands-on exercise only.</p>
+<ul>
+<li>Scope
+<ul>
+<li>One study, one exercise, the public prompt as published; no change to the study or its grader.</li>
+<li>The exercise needs Python 3.10 or later and git; no package install. Rerunning the CFD is not part of it.</li>
+</ul></li>
+</ul>
+
+<h2 id="s2">2. The study behind the exercise</h2>
+<p>The study checks a two-dimensional CFD model of a rectangular tank against linear theory. Water in a tank one metre wide is set sloshing by a small first-mode perturbation of its free surface and left to decay (a free-decay run); the frequency of the first sloshing mode is read from the free-surface record and compared with the closed form [3], [6]:</p>
+<div class="eqs" role="group" aria-label="First-mode sloshing frequency of a rectangular tank">
+<p>ω₁ (L/g)<sup>½</sup> = (π tanh(π h/L))<sup>½</sup></p>
+<p>ω₁: first-mode circular frequency (rad/s); L: tank breadth (m); h: fill depth (m); g = 9.80665 m/s². The CFD frequency f, in hertz, is put in the same form as 2π f (L/g)<sup>½</sup>.</p>
+</div>
+<p>The study's inputs and its published claim are listed in <a href="#tab1">Table 1</a>. The exercise uses the runs in a tank of breadth L = 1 m. Two sets of runs in a tank of breadth 0.9 m appear elsewhere: free-decay runs on the study page (<a href="#s8-4">section 8.4</a>) and forced-roll runs in the archive (<a href="#s6">section 6</a>).</p>
+<figure class="fg" id="tab1"><ol class="fn"><li>From the study's prompt and results file [4] and the archived outputs [5]. Run times are as archived; the exercise does not rerun the CFD.</li></ol><div class="tw"><table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody>
+<tr><td>Claim checked</td><td>The CFD model reproduces the small-amplitude first-mode frequency within about 0.30 % of linear theory across the tested fill levels [2]</td></tr>
+<tr><td>Tank</td><td>Two-dimensional, rectangular, breadth L = 1 m; fills h/L 0.15, 0.30, 0.50 and 0.70; initial perturbation 0.02 m</td></tr>
+<tr><td>Solver and mesh</td><td>OpenFOAM ESI v2312, interFoam (volume of fluid); 100 by 100 cells for the four fills; 40 to 160 cells per breadth in the mesh study at h/L 0.30</td></tr>
+<tr><td>Archive</td><td>Two files of archived outputs in the digitalmodel library, MIT licence, commit 705857a [5]</td></tr>
+<tr><td>Prompt and grader</td><td>PROMPT.md, results.json with 18 key results and their tolerances, and eval.py, standard library only [4]</td></tr>
+<tr><td>CFD run time</td><td>522 to 655 s per free-decay case; 150 to 1,208 s per mesh-study case</td></tr>
+</tbody></table></div><figcaption>Table 1. The sloshing study at a glance</figcaption></figure>
+<p>Linear theory and the four archived CFD runs are shown in <a href="#fig1">Figure 1</a>.</p>
+<ul>
+<li>The frequency rises with fill and flattens at deeper fills, where tanh(π h/L) approaches 1 and the tank floor no longer sets the frequency.</li>
+<li>The four CFD points sit on the curve at the scale of the chart, so Figure 1 shows the shape of the theory only; the differences are listed in <a href="#tab3">Table 3</a> and drawn in <a href="#fig2">Figure 2</a>.</li>
+</ul>
+<figure class="fg" id="fig1"><ol class="fn"><li>Linear theory: first mode of a two-dimensional rectangular tank, ω₁(L/g)<sup>½</sup> = (π tanh(π h/L))<sup>½</sup> [6], drawn every 0.01 of h/L from 0.05 to 1.00.</li><li>CFD: the four archived free-decay runs, 100 by 100 cells, 0.02 m initial perturbation, tank breadth L = 1 m, g = 9.80665 m/s²; the measured frequency in hertz turned into the same ratio as 2π f (L/g)<sup>½</sup> [5].</li><li>Context only: at this scale the CFD points sit on the curve; the differences are drawn in Figure 2.</li></ol><div class="cw"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 328" role="img" aria-label="Figure 1. First-mode sloshing frequency against fill level: linear theory and CFD" font-family="Arial,Helvetica,sans-serif" class="ichart" data-l="70" data-r="520" data-t="14" data-b="264" data-x0="0" data-x1="1.0" data-y0="0.4" data-y1="1.8"><rect width="540" height="328" fill="#ffffff"/><line x1="70" y1="264.0" x2="520" y2="264.0" stroke="#e3e8ec"/><text x="64.0" y="268.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">0.4</text><line x1="70" y1="228.3" x2="520" y2="228.3" stroke="#e3e8ec"/><text x="64.0" y="232.3" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">0.6</text><line x1="70" y1="192.6" x2="520" y2="192.6" stroke="#e3e8ec"/><text x="64.0" y="196.6" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">0.8</text><line x1="70" y1="156.9" x2="520" y2="156.9" stroke="#e3e8ec"/><text x="64.0" y="160.9" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">1.0</text><line x1="70" y1="121.1" x2="520" y2="121.1" stroke="#e3e8ec"/><text x="64.0" y="125.1" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">1.2</text><line x1="70" y1="85.4" x2="520" y2="85.4" stroke="#e3e8ec"/><text x="64.0" y="89.4" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">1.4</text><line x1="70" y1="49.7" x2="520" y2="49.7" stroke="#e3e8ec"/><text x="64.0" y="53.7" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">1.6</text><line x1="70" y1="14.0" x2="520" y2="14.0" stroke="#e3e8ec"/><text x="64.0" y="18.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">1.8</text><line x1="70.0" y1="14" x2="70.0" y2="264" stroke="#f0f3f5"/><text x="70.0" y="278.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0.0</text><line x1="160.0" y1="14" x2="160.0" y2="264" stroke="#f0f3f5"/><text x="160.0" y="278.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0.2</text><line x1="250.0" y1="14" x2="250.0" y2="264" stroke="#f0f3f5"/><text x="250.0" y="278.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0.4</text><line x1="340.0" y1="14" x2="340.0" y2="264" stroke="#f0f3f5"/><text x="340.0" y="278.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0.6</text><line x1="430.0" y1="14" x2="430.0" y2="264" stroke="#f0f3f5"/><text x="430.0" y="278.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0.8</text><line x1="520.0" y1="14" x2="520.0" y2="264" stroke="#f0f3f5"/><text x="520.0" y="278.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">1.0</text><rect x="70" y="14" width="450" height="250" fill="none" stroke="#1d2b36" stroke-width="0.8"/><text x="295.0" y="294.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Fill depth over tank breadth, h/L (ratio)</text><text x="14.0" y="139.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#1d2b36" transform="rotate(-90 14 139.0)">First-mode frequency ω₁√(L/g) (ratio)</text><clipPath id="fig1-clip"><rect x="70" y="14" width="450" height="250"/></clipPath><g class="sr" data-s="0" clip-path="url(#fig1-clip)"><polyline points="92.5,210.5 97.0,198.8 101.5,188.2 106.0,178.4 110.5,169.3 115.0,160.9 119.5,152.9 124.0,145.5 128.5,138.5 133.0,131.9 137.5,125.7 142.0,119.8 146.5,114.2 151.0,108.9 155.5,104.0 160.0,99.2 164.5,94.8 169.0,90.5 173.5,86.5 178.0,82.7 182.5,79.1 187.0,75.7 191.5,72.5 196.0,69.4 200.5,66.6 205.0,63.8 209.5,61.2 214.0,58.8 218.5,56.5 223.0,54.3 227.5,52.3 232.0,50.3 236.5,48.5 241.0,46.8 245.5,45.1 250.0,43.6 254.5,42.1 259.0,40.8 263.5,39.5 268.0,38.3 272.5,37.1 277.0,36.0 281.5,35.0 286.0,34.1 290.5,33.2 295.0,32.3 299.5,31.5 304.0,30.8 308.5,30.1 313.0,29.4 317.5,28.8 322.0,28.2 326.5,27.6 331.0,27.1 335.5,26.6 340.0,26.1 344.5,25.7 349.0,25.3 353.5,24.9 358.0,24.5 362.5,24.2 367.0,23.9 371.5,23.6 376.0,23.3 380.5,23.0 385.0,22.8 389.5,22.6 394.0,22.3 398.5,22.1 403.0,21.9 407.5,21.7 412.0,21.6 416.5,21.4 421.0,21.3 425.5,21.1 430.0,21.0 434.5,20.9 439.0,20.7 443.5,20.6 448.0,20.5 452.5,20.4 457.0,20.3 461.5,20.3 466.0,20.2 470.5,20.1 475.0,20.0 479.5,20.0 484.0,19.9 488.5,19.8 493.0,19.8 497.5,19.7 502.0,19.7 506.5,19.6 511.0,19.6 515.5,19.5 520.0,19.5" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/></g><g class="sr" data-s="1" clip-path="url(#fig1-clip)"><circle cx="137.5" cy="125.1" r="4.5" fill="#eb6834" stroke="#ffffff" stroke-width="2"/><circle cx="205.0" cy="64.6" r="4.5" fill="#eb6834" stroke="#ffffff" stroke-width="2"/><circle cx="295.0" cy="32.3" r="4.5" fill="#eb6834" stroke="#ffffff" stroke-width="2"/><circle cx="385.0" cy="22.8" r="4.5" fill="#eb6834" stroke="#ffffff" stroke-width="2"/></g><line class="xh" x1="0" y1="14" x2="0" y2="264" stroke="#1d2b36" stroke-width="0.8" stroke-dasharray="2 2" visibility="hidden"/><rect class="hit" x="70" y="14" width="450" height="250" fill="transparent"/><g class="lg" data-s="0" role="button" tabindex="0" aria-pressed="true" aria-label="Show or hide: Linear theory, √(π tanh(π h/L))"><rect x="16" y="301" width="207.6" height="18" fill="transparent"/><line x1="20" y1="310" x2="42" y2="310" stroke="#2a78d6" stroke-width="2.2"/><text x="48.0" y="314.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Linear theory, √(π tanh(π h/L))</text></g><g class="lg" data-s="1" role="button" tabindex="0" aria-pressed="true" aria-label="Show or hide: CFD free-decay runs (archive)"><rect x="241.6" y="301" width="196.39999999999998" height="18" fill="transparent"/><circle cx="256.6" cy="310" r="4.5" fill="#eb6834"/><text x="273.6" y="314.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">CFD free-decay runs (archive)</text></g></svg><div class="tip" role="status" aria-live="polite" hidden></div></div><script type="application/json" class="fig-data">{"xunit":"","yunit":"","xnd":2,"series":[{"name":"Linear theory, \u221a(\u03c0 tanh(\u03c0 h/L))","color":"#2a78d6","kind":"line","nd":4,"x":[0.05,0.06,0.07,0.08,0.09,0.1,0.11,0.12,0.13,0.14,0.15,0.16,0.17,0.18,0.19,0.2,0.21,0.22,0.23,0.24,0.25,0.26,0.27,0.28,0.29,0.3,0.31,0.32,0.33,0.34,0.35,0.36,0.37,0.38,0.39,0.4,0.41,0.42,0.43,0.44,0.45,0.46,0.47,0.48,0.49,0.5,0.51,0.52,0.53,0.54,0.55,0.56,0.57,0.58,0.59,0.6,0.61,0.62,0.63,0.64,0.65,0.66,0.67,0.68,0.69,0.7,0.71,0.72,0.73,0.74,0.75,0.76,0.77,0.78,0.79,0.8,0.81,0.82,0.83,0.84,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98,0.99,1.0],"y":[0.699615,0.765024,0.824589,0.879405,0.93023,0.977611,1.021963,1.063608,1.102801,1.139755,1.174643,1.207615,1.2388,1.268311,1.296247,1.322699,1.347749,1.371472,1.393938,1.415212,1.435353,1.454419,1.472464,1.489538,1.50569,1.520966,1.53541,1.549063,1.561965,1.574155,1.585668,1.596539,1.606802,1.616489,1.625629,1.634251,1.642383,1.650051,1.657279,1.664093,1.670514,1.676564,1.682263,1.68763,1.692685,1.697445,1.701926,1.706144,1.710113,1.713849,1.717365,1.720672,1.723783,1.72671,1.729463,1.732052,1.734487,1.736776,1.738928,1.740952,1.742855,1.744644,1.746325,1.747905,1.749391,1.750787,1.752099,1.753332,1.75449,1.755579,1.756602,1.757564,1.758467,1.759315,1.760113,1.760862,1.761566,1.762227,1.762848,1.763432,1.76398,1.764495,1.764978,1.765433,1.765859,1.76626,1.766637,1.766991,1.767323,1.767635,1.767928,1.768203,1.768462,1.768705,1.768933,1.769147]},{"name":"CFD free-decay runs (archive)","color":"#eb6834","kind":"points","nd":4,"x":[0.15,0.3,0.5,0.7],"y":[1.177917,1.516438,1.697446,1.750753]}]}</script><p class="hint hs-small">Point at the chart for values; select a legend entry to hide or show it.</p><figcaption>Figure 1. First-mode sloshing frequency against fill level: linear theory and CFD</figcaption></figure>
+
+<h2 id="s3">3. The exercise, step by step</h2>
+<p>The study's public folder holds three files. PROMPT.md is the prompt for the assistant: it sets out the steps of the check and prints the expected value of each key result. results.json lists the 18 key results with the tolerance of each. eval.py is the grader: run with <span style="white-space:nowrap">--validate-only</span> it checks that results.json is well formed, and run with <span style="white-space:nowrap">--compare</span> on a reader's results file it marks each key result as a match, a mismatch or not evaluated, and gives a grade.</p>
+<p>Because the prompt prints the expected values, the exercise does not test whether a trainee can discover the answer. It trains checking: reading the assistant's working against the closed form, finding where a wrong number comes from, and reading a grader's output. A PASS shows that the trainee's numbers agree with the published ones within the grader's tolerances; it does not show that the CFD is right.</p>
+<p>The trainee works with an AI assistant that can run Python and read the web. The trainer hands out the study's prompt and, for the debrief, one answer file with a planted mistake (<a href="#s5">section 5</a>). The steps of the hour are listed in <a href="#tab2">Table 2</a>.</p>
+<figure class="fg" id="tab2"><ol class="fn"><li>Steps 3 and 4 follow the study's prompt as published [4]; step 1 follows it except for the commit, for the reason in <a href="#s8-1">section 8.1</a>; steps 2, 5, 6 and 7 are added for the exercise.</li><li>Time per step: not measured yet; the timing sheet for the first session is in <a href="#appendix-c">Appendix C</a>.</li></ol><div class="tw"><table><thead><tr><th>Step</th><th>The trainee</th><th>Hands in</th><th>Checked by</th></tr></thead><tbody>
+<tr><td>1. Set up</td><td>Clones the library, stays on the main branch at commit 06e09f1 (the two archived data files there are byte-identical to the commit the prompt names; <a href="#s8-1">section 8.1</a>) and runs eval.py <span style="white-space:nowrap">--validate-only</span></td><td>A working folder</td><td>The grader: "results.json valid against results.schema.json (18 results)"</td></tr>
+<tr><td>2. Read</td><td>Reads the study page and the prompt; states the claim in one sentence and the closed form in their own words</td><td>Two sentences</td><td>Trainer</td></tr>
+<tr><td>3. Compute with the assistant</td><td>Pastes the prompt; reads the assistant's code line by line against the closed form, the units and g</td><td>A table of values against the expected values</td><td>Trainee, against the expected values in the prompt</td></tr>
+<tr><td>4. Grade</td><td>Writes my-results.json and runs eval.py <span style="white-space:nowrap">--compare</span> my-results.json</td><td>The grade and the counts</td><td>The grader: PASS with 18 matches</td></tr>
+<tr><td>5. Find a planted mistake</td><td>Grades the answer file from the trainer and names the mistake from the grader output alone</td><td>The mistake, in one line</td><td>Trainer, against Table 5</td></tr>
+<tr><td>6. Stretch (arithmetic)</td><td>Applies the closed form to the second tank of the same archive</td><td>The first-mode period</td><td>The archived period, which the archive itself took from the same closed form (section 6)</td></tr>
+<tr><td>7. Debrief</td><td>Lists what the check does not cover</td><td>Three lines</td><td>The study's own list of what it cannot do [4]</td></tr>
+</tbody></table></div><figcaption>Table 2. The seven steps of the exercise, with what is handed in and what checks it</figcaption></figure>
+<ul>
+<li>What the trainee practises
+<ul>
+<li>Reading an assistant's code against a closed form before trusting its numbers.</li>
+<li>Reading a grader's output: which results are wrong, and what single cause makes exactly those wrong.</li>
+</ul></li>
+<li>What the study cannot do, for step 7 [4]
+<ul>
+<li>Rerun the CFD inside an AI chat: it needs OpenFOAM on Linux and about 10 minutes per case.</li>
+<li>Say anything about three-dimensional or violent sloshing, or give impact pressures: the study covers the planar first mode of a two-dimensional tank at small amplitude.</li>
+</ul></li>
+</ul>
+
+<h2 id="s4">4. The answer a trainee should reach</h2>
+<p>The answer has two parts: the first-mode frequency at the four fills, and the mesh study at one fill. Both were rebuilt for this article by the study's pinned grader (PASS, 18 of 18 results matching) and by a separate solution written from the prompt's steps, not copied from the grader, and graded the same way (PASS). The four fills are given in <a href="#tab3">Table 3</a>, with the size of each difference drawn as bars beside it in <a href="#fig2">Figure 2</a>.</p>
+<div class="pair"><figure class="fg" id="tab3"><ol class="fn"><li>Frequencies as the ratio ω₁(L/g)<sup>½</sup>, to the four decimals the grader checks. Signed difference: CFD over linear theory, less one; the grader takes its size, to two decimals.</li><li>Rebuilt by the study's pinned grader and by the independent trainee answer of this article; both match all 18 key results.</li></ol><div class="tw"><table><thead><tr><th>h/L</th><th>Linear theory (ratio)</th><th>CFD (ratio)</th><th>Signed difference (%)</th><th>Graded difference (%)</th></tr></thead><tbody><tr><td>0.15</td><td>1.1746</td><td>1.1779</td><td>0.28</td><td>0.28</td></tr><tr><td>0.30</td><td>1.5210</td><td>1.5164</td><td>−0.30</td><td>0.30</td></tr><tr><td>0.50</td><td>1.6974</td><td>1.6974</td><td>0.00</td><td>0.00</td></tr><tr><td>0.70</td><td>1.7508</td><td>1.7508</td><td>0.00</td><td>0.00</td></tr></tbody></table></div><figcaption>Table 3. The answer a trainee should reach: first-mode frequency by fill level, CFD against linear theory</figcaption></figure><figure class="fg" id="fig2"><ol class="fn"><li>Bars: CFD over linear theory, less one, with its sign: above zero the CFD frequency is higher than linear theory. The grader marks the size only (Table 3).</li><li>Dashed lines: the 0.30 % stated in issue 1, either side of zero. The mesh-study values at h/L 0.30 are in Figure 3.</li></ol><div class="cw"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" role="img" aria-label="Figure 2. Signed difference of the CFD frequency from linear theory, by fill level" font-family="Arial,Helvetica,sans-serif" class="ichart bars"><rect width="360" height="240" fill="#ffffff"/><line x1="78.0" y1="12" x2="78.0" y2="160" stroke="#e3e8ec"/><text x="78.0" y="174.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">−0.4</text><line x1="142.5" y1="12" x2="142.5" y2="160" stroke="#e3e8ec"/><text x="142.5" y="174.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">−0.2</text><line x1="207.0" y1="12" x2="207.0" y2="160" stroke="#e3e8ec"/><text x="207.0" y="174.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0.0</text><line x1="271.5" y1="12" x2="271.5" y2="160" stroke="#e3e8ec"/><text x="271.5" y="174.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0.2</text><line x1="336.0" y1="12" x2="336.0" y2="160" stroke="#e3e8ec"/><text x="336.0" y="174.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0.4</text><line x1="207.0" y1="12" x2="207.0" y2="160" stroke="#1d2b36" stroke-width="0.8"/><text x="207.0" y="190.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Difference from linear theory, signed (%)</text><text x="70.0" y="34.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">h/L = 0.15</text><text x="70.0" y="71.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">h/L = 0.30</text><line x1="74" y1="49.0" x2="336" y2="49.0" stroke="#f0f3f5"/><text x="70.0" y="108.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">h/L = 0.50</text><line x1="74" y1="86.0" x2="336" y2="86.0" stroke="#f0f3f5"/><text x="70.0" y="145.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">h/L = 0.70</text><line x1="74" y1="123.0" x2="336" y2="123.0" stroke="#f0f3f5"/><g class="sr" data-s="0"><path d="M207.0 24.0h85.9a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-85.9z" fill="#2a78d6"/><text x="202.0" y="34.5" font-size="9.5" text-anchor="end" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">+0.279 %</text><path d="M207.0 61.0h-92.0a4.0 4.0 0 0 0 -4.0 4.0v5.0a4.0 4.0 0 0 0 4.0 4.0h92.0z" fill="#2a78d6"/><text x="212.0" y="71.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">−0.298 %</text><path d="M207.0 98.0h0.0a1.0 1.0 0 0 1 1.0 1.0v11.0a1.0 1.0 0 0 1 -1.0 1.0h-0.0z" fill="#2a78d6"/><text x="212.0" y="108.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.000 %</text><path d="M207.0 135.0h-0.0a1.0 1.0 0 0 0 -1.0 1.0v11.0a1.0 1.0 0 0 0 1.0 1.0h0.0z" fill="#2a78d6"/><text x="202.0" y="145.5" font-size="9.5" text-anchor="end" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">−0.002 %</text></g><g class="sr" data-s="1"><line x1="303.8" y1="12" x2="303.8" y2="160" stroke="#5a6b76" stroke-width="1.4" stroke-dasharray="5 4"/></g><g class="sr" data-s="2"><line x1="110.2" y1="12" x2="110.2" y2="160" stroke="#5a6b76" stroke-width="1.4" stroke-dasharray="5 4"/></g><rect class="hitb" data-i="0" x="0" y="12.0" width="360" height="37.0" fill="transparent" tabindex="0" aria-label="h/L = 0.15"/><rect class="hitb" data-i="1" x="0" y="49.0" width="360" height="37.0" fill="transparent" tabindex="0" aria-label="h/L = 0.30"/><rect class="hitb" data-i="2" x="0" y="86.0" width="360" height="37.0" fill="transparent" tabindex="0" aria-label="h/L = 0.50"/><rect class="hitb" data-i="3" x="0" y="123.0" width="360" height="37.0" fill="transparent" tabindex="0" aria-label="h/L = 0.70"/><g class="lg" data-s="0" role="button" tabindex="0" aria-pressed="true" aria-label="Show or hide: CFD free-decay run, 100 cells"><rect x="16" y="197" width="196.39999999999998" height="18" fill="transparent"/><rect x="20" y="201" width="22" height="10" rx="2" fill="#2a78d6"/><text x="48.0" y="210.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">CFD free-decay run, 100 cells</text></g><g class="lg" data-s="1" role="button" tabindex="0" aria-pressed="true" aria-label="Show or hide: +0.30 % (issue 1)"><rect x="16" y="213" width="129.2" height="18" fill="transparent"/><line x1="20" y1="222" x2="42" y2="222" stroke="#5a6b76" stroke-width="2.2" stroke-dasharray="5 4"/><text x="48.0" y="226.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">+0.30 % (issue 1)</text></g><g class="lg" data-s="2" role="button" tabindex="0" aria-pressed="true" aria-label="Show or hide: −0.30 % (issue 1)"><rect x="163.2" y="213" width="129.2" height="18" fill="transparent"/><line x1="167.2" y1="222" x2="189.2" y2="222" stroke="#5a6b76" stroke-width="2.2" stroke-dasharray="5 4"/><text x="195.2" y="226.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">−0.30 % (issue 1)</text></g></svg><div class="tip" role="status" aria-live="polite" hidden></div></div><script type="application/json" class="fig-data">{"bars":true,"unit":"%","nd":3,"cats":["h/L = 0.15","h/L = 0.30","h/L = 0.50","h/L = 0.70"],"series":[{"name":"CFD free-decay run, 100 cells","color":"#2a78d6","v":[0.278679,-0.297723,8.7e-05,-0.001946]},{"name":"+0.30 % (issue 1)","color":"#5a6b76","ref":true,"x":0.3},{"name":"\u22120.30 % (issue 1)","color":"#5a6b76","ref":true,"x":-0.3}]}</script><p class="hint hs-small">Point at the chart for values; select a legend entry to hide or show it.</p><figcaption>Figure 2. Signed difference of the CFD frequency from linear theory, by fill level</figcaption></figure></div>
+<ul>
+<li>The largest difference is 0.30 %, at h/L 0.30; at h/L 0.15 the CFD frequency is 0.28 % above linear theory, at h/L 0.30 it is 0.30 % below.</li>
+<li>At h/L 0.50 and 0.70 the differences are 0.0001 and 0.0019 %, shown as 0.00 at the grader's two decimals.</li>
+<li>The grader marks the size of the difference, not its sign; a trainee who keeps the sign gets two results wrong for it, the h/L 0.30 difference and the largest difference (section 5, Table 5).</li>
+</ul>
+<p>The mesh study repeats the h/L 0.30 case on five meshes and three time steps. Its results are drawn in <a href="#fig3">Figure 3</a> and listed in <a href="#tab4">Table 4</a>.</p>
+<ul>
+<li>The difference shrinks from −0.326 % on the coarsest mesh to −0.296 % on the finest, and the extrapolated frequency, 0.756556 Hz, is still 0.198 % below linear theory.</li>
+<li>Richardson extrapolation estimates the frequency on an infinitely fine mesh from three meshes that each halve the cell size; the grid convergence index (GCI) turns the change between the two finest meshes into an error band [7].</li>
+<li>The observed order, 0.191, is far below the formal order of the scheme, about 2 [3], so the GCI, 0.1239 %, is indicative only [4]. The archive reads the remaining difference as a finite-amplitude effect of the 0.02 m perturbation, not a mesh error [5]; that reading is the archive's own and is open (<a href="#s8-5">section 8.5</a>).</li>
+<li>Time steps of 0.004, 0.002 and 0.001 s on the 80-cell mesh give differences of −0.310, −0.310 and −0.308 %: the time step does not move the answer.</li>
+</ul>
+<figure class="fg" id="fig3"><ol class="fn"><li>Mesh sweep: five archived runs at h/L 0.30, L = 1 m, time step 0.002 s [5]; the difference shrinks slowly with refinement. Extrapolated value: Richardson extrapolation on 40, 80 and 160 cells, −0.198 % from linear theory (Table 4).</li><li>Free-decay run: the 100 by 100 cell run of Table 3 at the same fill, drawn here because it sits above the mesh sweep at 100 cells, an open point for the trainer (section 8.3). The archive does not record its time step.</li></ol><div class="cw"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 344" role="img" aria-label="Figure 3. Mesh study at h/L = 0.30: difference from linear theory, with Richardson extrapolation" font-family="Arial,Helvetica,sans-serif" class="ichart" data-l="70" data-r="520" data-t="14" data-b="264" data-x0="0" data-x1="200" data-y0="-0.35" data-y1="-0.15"><rect width="540" height="344" fill="#ffffff"/><line x1="70" y1="264.0" x2="520" y2="264.0" stroke="#e3e8ec"/><text x="64.0" y="268.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">−0.35</text><line x1="70" y1="201.5" x2="520" y2="201.5" stroke="#e3e8ec"/><text x="64.0" y="205.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">−0.30</text><line x1="70" y1="139.0" x2="520" y2="139.0" stroke="#e3e8ec"/><text x="64.0" y="143.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">−0.25</text><line x1="70" y1="76.5" x2="520" y2="76.5" stroke="#e3e8ec"/><text x="64.0" y="80.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">−0.20</text><line x1="70" y1="14.0" x2="520" y2="14.0" stroke="#e3e8ec"/><text x="64.0" y="18.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">−0.15</text><line x1="70.0" y1="14" x2="70.0" y2="264" stroke="#f0f3f5"/><text x="70.0" y="278.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0</text><line x1="160.0" y1="14" x2="160.0" y2="264" stroke="#f0f3f5"/><text x="160.0" y="278.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">40</text><line x1="250.0" y1="14" x2="250.0" y2="264" stroke="#f0f3f5"/><text x="250.0" y="278.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">80</text><line x1="340.0" y1="14" x2="340.0" y2="264" stroke="#f0f3f5"/><text x="340.0" y="278.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">120</text><line x1="430.0" y1="14" x2="430.0" y2="264" stroke="#f0f3f5"/><text x="430.0" y="278.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">160</text><line x1="520.0" y1="14" x2="520.0" y2="264" stroke="#f0f3f5"/><text x="520.0" y="278.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">200</text><rect x="70" y="14" width="450" height="250" fill="none" stroke="#1d2b36" stroke-width="0.8"/><text x="295.0" y="294.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Cells per tank breadth (count)</text><text x="14.0" y="139.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#1d2b36" transform="rotate(-90 14 139.0)">Difference from linear theory (%)</text><clipPath id="fig3-clip"><rect x="70" y="14" width="450" height="250"/></clipPath><g class="sr" data-s="0"><line x1="70" y1="73.5" x2="520" y2="73.5" stroke="#8a5cc2" stroke-width="1.4" stroke-dasharray="5 4"/></g><g class="sr" data-s="1" clip-path="url(#fig3-clip)"><polyline points="160.0,234.4 205.0,222.7 250.0,214.5 340.0,204.3 430.0,197.0" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/><circle cx="160.0" cy="234.4" r="4.5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/><circle cx="205.0" cy="222.7" r="4.5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/><circle cx="250.0" cy="214.5" r="4.5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/><circle cx="340.0" cy="204.3" r="4.5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/><circle cx="430.0" cy="197.0" r="4.5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/></g><g class="sr" data-s="2" clip-path="url(#fig3-clip)"><circle cx="295.0" cy="198.7" r="4.5" fill="#eb6834" stroke="#ffffff" stroke-width="2"/></g><line class="xh" x1="0" y1="14" x2="0" y2="264" stroke="#1d2b36" stroke-width="0.8" stroke-dasharray="2 2" visibility="hidden"/><rect class="hit" x="70" y="14" width="450" height="250" fill="transparent"/><g class="lg" data-s="1" role="button" tabindex="0" aria-pressed="true" aria-label="Show or hide: Mesh sweep, time step 0.002 s"><rect x="16" y="301" width="196.39999999999998" height="18" fill="transparent"/><line x1="20" y1="310" x2="42" y2="310" stroke="#2a78d6" stroke-width="2.2"/><circle cx="31" cy="310" r="3.5" fill="#2a78d6"/><text x="48.0" y="314.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Mesh sweep, time step 0.002 s</text></g><g class="lg" data-s="2" role="button" tabindex="0" aria-pressed="true" aria-label="Show or hide: Free-decay run, 100 cells"><rect x="230.39999999999998" y="301" width="174.0" height="18" fill="transparent"/><circle cx="245.39999999999998" cy="310" r="4.5" fill="#eb6834"/><text x="262.4" y="314.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Free-decay run, 100 cells</text></g><g class="lg" data-s="0" role="button" tabindex="0" aria-pressed="true" aria-label="Show or hide: Extrapolated value (Richardson)"><rect x="16" y="317" width="207.6" height="18" fill="transparent"/><line x1="20" y1="326" x2="42" y2="326" stroke="#8a5cc2" stroke-width="2.2" stroke-dasharray="5 4"/><text x="48.0" y="330.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Extrapolated value (Richardson)</text></g></svg><div class="tip" role="status" aria-live="polite" hidden></div></div><script type="application/json" class="fig-data">{"xunit":"cells","yunit":"%","xnd":0,"series":[{"name":"Extrapolated value (Richardson)","ref":true,"y":-0.19759829000430829,"color":"#8a5cc2","nd":3},{"name":"Mesh sweep, time step 0.002 s","color":"#2a78d6","kind":"linepoints","nd":3,"x":[40.0,60.0,80.0,120.0,160.0],"y":[-0.326349,-0.316983,-0.310387,-0.302208,-0.296404]},{"name":"Free-decay run, 100 cells","color":"#eb6834","kind":"points","nd":3,"x":[100.0],"y":[-0.297723]}]}</script><p class="hint hs-small">Point at the chart for values; select a legend entry to hide or show it.</p><figcaption>Figure 3. Mesh study at h/L = 0.30: difference from linear theory, with Richardson extrapolation</figcaption></figure>
+<figure class="fg" id="tab4"><ol class="fn"><li>Archived runs at h/L 0.30, L = 1 m, time step 0.002 s [5]. Linear theory 0.758054 Hz. Run time as archived, one case at a time.</li><li>Richardson extrapolation on the ratio-2 meshes 40, 80 and 160 cells per breadth; grid convergence index (GCI) with a safety factor of 1.25, as the grader sets it [4], [7].</li></ol><div class="tw"><table><thead><tr><th>Cells per breadth</th><th>Cells</th><th>Frequency (Hz)</th><th>Difference (%)</th><th>Run time (s)</th></tr></thead><tbody><tr><td>40</td><td>1,600</td><td>0.755580</td><td>−0.326</td><td>149.7</td></tr><tr><td>60</td><td>3,600</td><td>0.755651</td><td>−0.317</td><td>241.2</td></tr><tr><td>80</td><td>6,400</td><td>0.755701</td><td>−0.310</td><td>342.7</td></tr><tr><td>120</td><td>14,400</td><td>0.755763</td><td>−0.302</td><td>684.8</td></tr><tr><td>160</td><td>25,600</td><td>0.755807</td><td>−0.296</td><td>1,208.0</td></tr><tr><td colspan="2">Observed order p</td><td colspan="3">0.191</td></tr><tr><td colspan="2">Extrapolated frequency</td><td colspan="3">0.756556 Hz, −0.198 % from linear theory</td></tr><tr><td colspan="2">Grid convergence index, fine mesh</td><td colspan="3">0.1239 %</td></tr></tbody></table></div><figcaption>Table 4. Mesh study results a trainee reports: the finest-mesh difference, the observed order, the extrapolated frequency and the grid convergence index</figcaption></figure>
+
+<h2 id="s5">5. Grader checks and planted mistakes</h2>
+<p>The grader compares each of the 18 key results with the published value within a stated tolerance: 0.0001 for the frequency ratios, 0.005 percentage points for the differences, and set per result for the mesh study [4]. To see what it catches, the independent solution was rerun seven times with one mistake planted each time, and each answer was graded. The eight answers and their grades are listed in <a href="#tab5">Table 5</a> and counted in <a href="#fig4">Figure 4</a>.</p>
+<figure class="fg" id="tab5"><ol class="fn"><li>Each answer is the trainee answer of Table 3 with one mistake planted, written to a results file and graded by the pinned grader with <span style="white-space:nowrap">--compare</span>. Counts are of the 18 key results.</li><li>Grade: PASS when every result matches; PARTIAL when some are missing and none is wrong; FAIL when any is wrong.</li></ol><div class="tw"><table><thead><tr><th>Answer handed in</th><th>Grade</th><th>Match</th><th>Mismatch</th><th>Not evaluated</th><th>What the grader output shows</th></tr></thead><tbody><tr><td>Worked as the prompt asks</td><td>PASS</td><td>18</td><td>0</td><td>0</td><td>All results match.</td></tr><tr><td>Only the four fill errors and the largest error handed in</td><td>PARTIAL</td><td>5</td><td>0</td><td>13</td><td>13 results not evaluated, none wrong: the frequencies and the mesh study are missing.</td></tr><tr><td>Error kept with its sign (CFD over theory less one)</td><td>FAIL</td><td>16</td><td>2</td><td>0</td><td>Only the h/L 0.30 difference, handed in as −0.30 instead of 0.30, and the largest difference, handed in as 0.28 instead of 0.30, are wrong: the one negative difference large enough to fail.</td></tr><tr><td>g taken as 9.81 m/s² instead of 9.80665 m/s²</td><td>FAIL</td><td>7</td><td>11</td><td>0</td><td>Every CFD frequency, every difference, the linear frequency in hertz and the finest-mesh difference are wrong, each by a little (h/L 0.30 difference 0.31 instead of 0.30); linear-theory ratios match.</td></tr><tr><td>Frequencies rounded to three decimals before the error is taken</td><td>FAIL</td><td>9</td><td>9</td><td>0</td><td>6 of the 8 frequency ratios off in the fourth decimal and differences off by up to 0.03 percentage points; mesh study matches.</td></tr><tr><td>Measured frequency in hertz not multiplied by 2π</td><td>FAIL</td><td>9</td><td>9</td><td>0</td><td>CFD frequencies wrong and differences near 84 %; linear theory and mesh study match.</td></tr><tr><td>π left out inside tanh in the linear theory</td><td>FAIL</td><td>7</td><td>11</td><td>0</td><td>Linear theory wrong at every fill, with the linear frequency in hertz and the finest-mesh difference; differences up to 72 %; CFD ratios match.</td></tr><tr><td>Meshes taken coarse to fine in the Richardson step</td><td>FAIL</td><td>16</td><td>2</td><td>0</td><td>Only the order (−0.191) and the index (−0.1615 %) are wrong; the extrapolated frequency still matches.</td></tr></tbody></table></div><figcaption>Table 5. Eight answers and the grade each gets: one correct, seven with one planted mistake each</figcaption></figure>
+<ul>
+<li>Every planted mistake is flagged: 6 answers FAIL and the incomplete answer is PARTIAL, with 13 results not evaluated and none wrong.</li>
+<li>Small mistakes are caught: g taken as 9.81 m/s² moves the h/L 0.30 difference from 0.30 to 0.31 %, yet 11 results fail on it.</li>
+<li>The pattern of failures points to the cause: CFD ratios wrong with the linear ratios right points to the hertz conversion or to g; linear ratios wrong with the CFD ratios right points to the closed form; only the order and the index wrong points to the order of the meshes.</li>
+<li>Reversing the meshes in the Richardson step gives an order of −0.191 and an index of −0.1615 %, yet the same extrapolated frequency; a trainee who checks only the extrapolated value would miss it.</li>
+</ul>
+<figure class="fg" id="fig4"><ol class="fn"><li>Counts from the grader's run record for each answer (Table 5).</li></ol><div class="cw"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 612" role="img" aria-label="Figure 4. Grader counts for one correct answer and seven answers with a planted mistake" font-family="Arial,Helvetica,sans-serif" class="ichart bars"><rect width="640" height="612" fill="#ffffff"/><line x1="250.0" y1="12" x2="250.0" y2="548" stroke="#e3e8ec"/><text x="250.0" y="562.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">0</text><line x1="311.0" y1="12" x2="311.0" y2="548" stroke="#e3e8ec"/><text x="311.0" y="562.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">3</text><line x1="372.0" y1="12" x2="372.0" y2="548" stroke="#e3e8ec"/><text x="372.0" y="562.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">6</text><line x1="433.0" y1="12" x2="433.0" y2="548" stroke="#e3e8ec"/><text x="433.0" y="562.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">9</text><line x1="494.0" y1="12" x2="494.0" y2="548" stroke="#e3e8ec"/><text x="494.0" y="562.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">12</text><line x1="555.0" y1="12" x2="555.0" y2="548" stroke="#e3e8ec"/><text x="555.0" y="562.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">15</text><line x1="616.0" y1="12" x2="616.0" y2="548" stroke="#e3e8ec"/><text x="616.0" y="562.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2b36">18</text><line x1="250.0" y1="12" x2="250.0" y2="548" stroke="#1d2b36" stroke-width="0.8"/><text x="433.0" y="578.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#1d2b36">Key results (count of 18)</text><text x="242.0" y="49.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">Worked as the prompt asks</text><text x="242.0" y="110.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">Only the four fill errors and the</text><text x="242.0" y="122.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">largest error handed in</text><line x1="246" y1="79.0" x2="616" y2="79.0" stroke="#f0f3f5"/><text x="242.0" y="177.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">Error kept with its sign (CFD over</text><text x="242.0" y="189.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">theory less one)</text><line x1="246" y1="146.0" x2="616" y2="146.0" stroke="#f0f3f5"/><text x="242.0" y="244.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">g taken as 9.81 m/s² instead of 9.80665</text><text x="242.0" y="256.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">m/s²</text><line x1="246" y1="213.0" x2="616" y2="213.0" stroke="#f0f3f5"/><text x="242.0" y="311.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">Frequencies rounded to three decimals</text><text x="242.0" y="323.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">before the error is taken</text><line x1="246" y1="280.0" x2="616" y2="280.0" stroke="#f0f3f5"/><text x="242.0" y="378.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">Measured frequency in hertz not</text><text x="242.0" y="390.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">multiplied by 2π</text><line x1="246" y1="347.0" x2="616" y2="347.0" stroke="#f0f3f5"/><text x="242.0" y="445.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">π left out inside tanh in the linear</text><text x="242.0" y="457.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">theory</text><line x1="246" y1="414.0" x2="616" y2="414.0" stroke="#f0f3f5"/><text x="242.0" y="512.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">Meshes taken coarse to fine in the</text><text x="242.0" y="524.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1d2b36">Richardson step</text><line x1="246" y1="481.0" x2="616" y2="481.0" stroke="#f0f3f5"/><g class="sr" data-s="0"><path d="M250.0 24.0h362.0a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-362.0z" fill="#2e9e6a"/><text x="620.0" y="34.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18</text><path d="M250.0 91.0h97.7a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-97.7z" fill="#2e9e6a"/><text x="355.7" y="101.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5</text><path d="M250.0 158.0h321.3a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-321.3z" fill="#2e9e6a"/><text x="579.3" y="168.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">16</text><path d="M250.0 225.0h138.3a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-138.3z" fill="#2e9e6a"/><text x="396.3" y="235.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">7</text><path d="M250.0 292.0h179.0a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-179.0z" fill="#2e9e6a"/><text x="437.0" y="302.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">9</text><path d="M250.0 359.0h179.0a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-179.0z" fill="#2e9e6a"/><text x="437.0" y="369.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">9</text><path d="M250.0 426.0h138.3a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-138.3z" fill="#2e9e6a"/><text x="396.3" y="436.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">7</text><path d="M250.0 493.0h321.3a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-321.3z" fill="#2e9e6a"/><text x="579.3" y="503.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">16</text></g><g class="sr" data-s="1"><path d="M250.0 173.0h36.7a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-36.7z" fill="#eb6834"/><text x="294.7" y="183.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">2</text><path d="M250.0 240.0h219.7a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-219.7z" fill="#eb6834"/><text x="477.7" y="250.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">11</text><path d="M250.0 307.0h179.0a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-179.0z" fill="#eb6834"/><text x="437.0" y="317.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">9</text><path d="M250.0 374.0h179.0a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-179.0z" fill="#eb6834"/><text x="437.0" y="384.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">9</text><path d="M250.0 441.0h219.7a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-219.7z" fill="#eb6834"/><text x="477.7" y="451.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">11</text><path d="M250.0 508.0h36.7a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-36.7z" fill="#eb6834"/><text x="294.7" y="518.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">2</text></g><g class="sr" data-s="2"><path d="M250.0 121.0h260.3a4.0 4.0 0 0 1 4.0 4.0v5.0a4.0 4.0 0 0 1 -4.0 4.0h-260.3z" fill="#5a6b76"/><text x="518.3" y="131.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#1d2b36" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">13</text></g><rect class="hitb" data-i="0" x="0" y="12.0" width="640" height="67.0" fill="transparent" tabindex="0" aria-label="Worked as the prompt asks"/><rect class="hitb" data-i="1" x="0" y="79.0" width="640" height="67.0" fill="transparent" tabindex="0" aria-label="Only the four fill errors and the largest error handed in"/><rect class="hitb" data-i="2" x="0" y="146.0" width="640" height="67.0" fill="transparent" tabindex="0" aria-label="Error kept with its sign (CFD over theory less one)"/><rect class="hitb" data-i="3" x="0" y="213.0" width="640" height="67.0" fill="transparent" tabindex="0" aria-label="g taken as 9.81 m/s² instead of 9.80665 m/s²"/><rect class="hitb" data-i="4" x="0" y="280.0" width="640" height="67.0" fill="transparent" tabindex="0" aria-label="Frequencies rounded to three decimals before the error is taken"/><rect class="hitb" data-i="5" x="0" y="347.0" width="640" height="67.0" fill="transparent" tabindex="0" aria-label="Measured frequency in hertz not multiplied by 2π"/><rect class="hitb" data-i="6" x="0" y="414.0" width="640" height="67.0" fill="transparent" tabindex="0" aria-label="π left out inside tanh in the linear theory"/><rect class="hitb" data-i="7" x="0" y="481.0" width="640" height="67.0" fill="transparent" tabindex="0" aria-label="Meshes taken coarse to fine in the Richardson step"/><g class="lg" data-s="0" role="button" tabindex="0" aria-pressed="true" aria-label="Show or hide: Match"><rect x="16" y="585" width="62.0" height="18" fill="transparent"/><rect x="20" y="589" width="22" height="10" rx="2" fill="#2e9e6a"/><text x="48.0" y="598.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Match</text></g><g class="lg" data-s="1" role="button" tabindex="0" aria-pressed="true" aria-label="Show or hide: Mismatch"><rect x="96.0" y="585" width="78.8" height="18" fill="transparent"/><rect x="100.0" y="589" width="22" height="10" rx="2" fill="#eb6834"/><text x="128.0" y="598.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Mismatch</text></g><g class="lg" data-s="2" role="button" tabindex="0" aria-pressed="true" aria-label="Show or hide: Not evaluated"><rect x="192.8" y="585" width="106.8" height="18" fill="transparent"/><rect x="196.8" y="589" width="22" height="10" rx="2" fill="#5a6b76"/><text x="224.8" y="598.0" font-size="10" text-anchor="start" font-weight="normal" fill="#1d2b36">Not evaluated</text></g></svg><div class="tip" role="status" aria-live="polite" hidden></div></div><script type="application/json" class="fig-data">{"bars":true,"unit":"results","nd":0,"cats":["Worked as the prompt asks","Only the four fill errors and the largest error handed in","Error kept with its sign (CFD over theory less one)","g taken as 9.81 m/s\u00b2 instead of 9.80665 m/s\u00b2","Frequencies rounded to three decimals before the error is taken","Measured frequency in hertz not multiplied by 2\u03c0","\u03c0 left out inside tanh in the linear theory","Meshes taken coarse to fine in the Richardson step"],"series":[{"name":"Match","color":"#2e9e6a","v":[18.0,5.0,16.0,7.0,9.0,9.0,7.0,16.0]},{"name":"Mismatch","color":"#eb6834","v":[0.0,0.0,2.0,11.0,9.0,9.0,11.0,2.0]},{"name":"Not evaluated","color":"#5a6b76","v":[0.0,13.0,0.0,0.0,0.0,0.0,0.0,0.0]}]}</script><p class="hint hs-small">Point at the chart for values; select a legend entry to hide or show it.</p><figcaption>Figure 4. Grader counts for one correct answer and seven answers with a planted mistake</figcaption></figure>
+
+<h2 id="s6">6. Stretch task: a second tank from the same archive</h2>
+<p>The archive of the study holds a second tank, used for its forced-roll runs: 0.9 m wide with a fill of 0.315 m, h/L = 0.35. The archive stores its first-mode period as 1.20041 s [5].</p>
+<ul>
+<li>The task: compute the first-mode period from the closed form of section 2 with L = 0.9 m, and compare.</li>
+<li>The answer: 1.20041 s, 0.00023 % from the archived period, which is the rounding of a period stored to five decimals. The closed form holds for a rectangular tank only; for another shape the prompt tells the assistant to ask.</li>
+<li>What the task checks: arithmetic only. The archived period is not a CFD result; the archive took it from the same closed form to set the drive periods of its forced-roll runs, so the task compares the closed form with itself.</li>
+<li>An optional extension that reads CFD output: the archive holds three forced-roll runs at drive periods of 0.85, 1.00 and 1.15 times this period, with response amplitudes of 0.01843, 0.05432 and 0.05023 m [5]. A trainee can state whether the largest response sits near the closed-form period, and what three points can and cannot show about where the peak lies.</li>
+</ul>
+
+<h2 id="s7">7. Measured and unmeasured timings</h2>
+<p>The study's prompt says the check "needs only the Python standard library and a few minutes" [4]. The machine steps of the exercise were timed for this article on a Windows computer with Python 3.12.10; the trainee's hour was not.</p>
+<ul>
+<li>Measured
+<ul>
+<li>Set-up check (eval.py <span style="white-space:nowrap">--validate-only</span>): 0.2 s.</li>
+<li>Rebuild of all 18 results by the pinned grader: 0.4 s.</li>
+<li>Grading one answer file with <span style="white-space:nowrap">--compare</span>: 0.3 to 0.4 s over the eight answers.</li>
+<li>The independent solution itself: at most 0.07 ms per answer.</li>
+</ul></li>
+<li>Not measured
+<ul>
+<li>The trainee's time for each step of <a href="#tab2">Table 2</a>, and for the hour as a whole. "One hour" is the target of the exercise, not a measured length.</li>
+<li>The time to clone the library on a fresh computer: no clone was made for this article; the pinned files were read from an existing copy.</li>
+<li>How long an assistant takes to run the prompt, and how often it needs correcting.</li>
+</ul></li>
+</ul>
+<p>The machine steps take seconds, so the hour is spent reading, checking and debriefing. The first session with an engineer at the keyboard will give the time per step; <a href="#appendix-c">Appendix C</a> sets out what to log.</p>
+
+<h2 id="s8">8. Notes for the trainer</h2>
+<p>Six points help a trainer prepare the session and lead the debrief: the commit to use, two readings of the claim, two open points in the data, a second data set and the planted answer files.</p>
+<h3 id="s8-1">8.1 Which commit to check out</h3>
+<ul>
+<li>The prompt asks for commit 705857a of the library. After the library's history was reset on 23 Nov 2026, that commit is no longer in the history of the main branch; it still opens on the public repository page, but a fresh clone of the main branch may not contain it. Not tested for this article.</li>
+<li>The two archived files are identical, byte for byte, on the main branch of 6 Dec 2026 (commit 06e09f1), so a trainee who stays on the main branch reaches the same answer. Step 1 of <a href="#tab2">Table 2</a> therefore uses commit 06e09f1.</li>
+</ul>
+<h3 id="s8-2">8.2 Two readings of the claim</h3>
+<ul>
+<li>Issue 1 states agreement "within about 0.30 %" across the tested fills [2]; the study page gives 0.30 % at one fill, 0.28 % at another and 0.00 % at two [3]. Both are true; the debrief can ask a trainee to state which one the grader checks (the largest difference).</li>
+</ul>
+<h3 id="s8-3">8.3 A point the archive does not explain</h3>
+<ul>
+<li>At h/L 0.30 the 100-cell free-decay run gives 0.755797 Hz, while the mesh study gives 0.755701 Hz at 80 cells and 0.755763 Hz at 120 (Figure 3). The archive does not record the time step or the record length of the free-decay runs, so the cause is open. It makes a good debrief question for a strong trainee, with no answer to grade.</li>
+</ul>
+<h3 id="s8-4">8.4 A second data set on the study page</h3>
+<ul>
+<li>The study page that step 2 asks the trainee to read also gives free-decay periods for a tank of breadth 0.9 m [3]. Its analytical periods, 1.251, 1.121 and 1.087 s at h/L 0.30, 0.50 and 0.70, match the closed form at L = 0.9 m. Its CFD periods, 1.247, 1.117 and 1.089 s, put the CFD frequency +0.32, +0.36 and −0.18 % from linear theory (a shorter period is a higher frequency), where Table 3 gives −0.30, 0.00 and 0.00 % for the 1 m tank.</li>
+<li>The 0.9 m runs are not in the two archived files that the exercise uses, and which runs produced them is not traced. A trainee who reads the study page closely meets two answers; the trainer should say before step 2 that the exercise uses the 1 m set, and can keep the 0.9 m set as a debrief question.</li>
+</ul>
+<h3 id="s8-5">8.5 The finite-amplitude reading is open</h3>
+<ul>
+<li>Near a critical fill ratio the response of a two-dimensional tank changes from hard-spring (below it, the frequency rises with amplitude) to soft-spring (above it, the frequency falls with amplitude), and amplitude moves the frequency least near that ratio. Analytical results give a critical fill ratio of h/L = 0.3368 and cite a measured value of h/L = 0.28 [8]; another study places h/L = 0.35 close to the critical depth [9].</li>
+<li>A change from hard-spring to soft-spring between h/L 0.15 and 0.30 can explain why the CFD is above linear theory at 0.15 and below it at 0.30. It does not explain the sizes: the largest difference, −0.30 %, sits at h/L 0.30, near the critical ratio where amplitude should move the frequency least, while h/L 0.50 and 0.70, further from it, show 0.00 %. No correction is computed here. The stretch tank of section 6, at h/L 0.35, sits at the ratio that [9] calls close to critical.</li>
+</ul>
+<h3 id="s8-6">8.6 Planted answer files</h3>
+<ul>
+<li>The seven answer files of Table 5 are results files in the grader's format; any one can be handed out for step 5.</li>
+</ul>
+
+<h2 id="conclusions">9. Conclusions</h2>
+<p>The findings for the exercise, each against what checks it, and the next steps are summarised below.</p>
+<ul>
+<li>The exercise
+<ul><li>The sloshing study carries all an exercise needs: a prompt, public data, a published answer and a grader that marks a reader's results without a trainer. No package install is needed.</li></ul></li>
+<li>The answer
+<ul><li>The archived CFD frequencies lie within 0.30 % of linear theory at the four fills; the mesh study's extrapolated frequency, 0.756556 Hz, lies 0.198 % below it. The pinned grader and an independent solution both match all 18 key results.</li></ul></li>
+<li>The grader
+<ul><li>All 7 planted mistakes are flagged, including g taken as 9.81 m/s²; the pattern of failed results points to the cause, which makes the grader a teaching tool as well as a check.</li></ul></li>
+<li>Time
+<ul><li>The machine steps take seconds. The one-hour length is a target; no session with an engineer at the keyboard has been timed.</li></ul></li>
+<li>The prompt
+<ul><li>The prompt points to a commit that is no longer in the main branch history; the data are unchanged on the main branch, so the answer is unaffected.</li></ul></li>
+<li>Recommendation
+<ul><li>Running the exercise once with one engineer and the timing sheet of Appendix C is recommended before it is offered to a team, and pointing the prompt's step 1 at the main branch is recommended to the library's owner.</li></ul></li>
+<li>Way forward
+<ul><li>The series continues with the same exercise timed with an engineer at the keyboard, and with other studies set out the same way.</li></ul></li>
+</ul>
+
+<p class="pointer"><a href="#appendix-d">To try it out or adapt the exercise, see reusable prompt.</a></p>
+<p class="series-line">Whether engineering is cooked is the question the Deckhand journey sets out to answer. On the way, the aim is to make engineering enjoyable again.</p>
+<p class="closing">Trainers who have run the exercise with a team, see a way to improve it or have an idea for a future issue can write to support@aceengineer.com. Every reply is read, and ideas that are used are credited.</p>
+<p class="signoff hs-small">Prepared: Analyst Deckhand · Checked: Editor Deckhand · Approved: Vamsee Achanta, 9 Dec 2026</p>
+<p class="hs-small">Version r3, 8 Dec 2026 (<a href="#appendix-a">Appendix A</a>).</p>
+
+<h2 id="references">10. References</h2>
+<ol class="refs hs-small">
+<li>Microsoft and LinkedIn (2024). 2024 Work Trend Index Annual Report, AI at Work Is Here. Now Comes the Hard Part. 8 May 2024. Survey of 31,000 full-time employed or self-employed knowledge workers in 31 markets, 15 February to 28 March 2024, run by Edelman Data &amp; Intelligence. <a href="https://www.microsoft.com/en-us/worklab/work-trend-index/ai-at-work-is-here-now-comes-the-hard-part">microsoft.com</a>.</li>
+<li>AceEngineer (2026). The Deckhand Chronicles: Energy Street, Issue 1, 27 Oct 2026, section Tank sloshing. <a href="https://www.aceengineer.com/newsletter/issue-001-energy-street/">aceengineer.com</a>.</li>
+<li>digitalmodel library. Ballast-tank sloshing, the 2D CFD study (study page), section "1 · Natural period", with the period table for the 0.9 m tank. <a href="https://vamseeachanta.github.io/digitalmodel/cfd/sloshing-cfd-study.html">Study page</a>.</li>
+<li>digitalmodel library, MIT licence: <a href="https://github.com/vamseeachanta/digitalmodel/tree/06e09f19100f518db2f4bd0f139610e35b2e9039/examples/report-evals/issue-001-sloshing-frequency">report evals of the sloshing study</a> (PROMPT.md, results.json, eval.py) and the shared evalkit.py and results schema, main branch at commit 06e09f1, 6 Dec 2026, unchanged since 23 Nov 2026. The <a href="https://github.com/vamseeachanta/digitalmodel/blob/06e09f19100f518db2f4bd0f139610e35b2e9039/examples/report-evals/README.md">report-evals README</a> lists five reports published this way.</li>
+<li>digitalmodel library, MIT licence: archived CFD outputs <a href="https://github.com/vamseeachanta/digitalmodel/blob/705857af62385a4567c96be99a129cdff3051a52/docs/api/structural/sloshing-cfd-benchmark.json">sloshing-cfd-benchmark.json</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/705857af62385a4567c96be99a129cdff3051a52/docs/api/cfd/sloshing-convergence.json">sloshing-convergence.json</a>, commit 705857a, 23 Oct 2026; OpenFOAM ESI v2312, interFoam.</li>
+<li>Faltinsen, O. M. and Timokha, A. N. (2009). Sloshing. Cambridge University Press. First natural mode of a two-dimensional rectangular tank, as cited by the grader.</li>
+<li>Roache, P. J. (1998). Verification and Validation in Computational Science and Engineering. Hermosa Publishers. Richardson extrapolation and the grid convergence index, as cited by the grader.</li>
+<li>Farid, M. and Gendelman, O. V. (2017). Response regimes in equivalent mechanical model of strongly nonlinear liquid sloshing. arXiv:1703.02017, p. 7. <a href="https://arxiv.org/abs/1703.02017">arxiv.org</a>.</li>
+<li>Bardazzi, A., Lugni, C., Faltinsen, O. M., Durante, D. and Colagrossi, A. (2024). Different scenarios in sloshing flows near the critical filling depth. Journal of Fluid Mechanics 984, A73, abstract. <a href="https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/different-scenarios-in-sloshing-flows-near-the-critical-filling-depth/54FD143B8361FD0C8139611C088905B2">cambridge.org</a>.</li>
+</ol>
+
+<section class="appx">
+<h2 id="appendix-a">Appendix A Revision history</h2>
+<ul class="hs-small">
+<li>r3, 8 Dec 2026: title set and opening bullets rewritten from the external style review; trainee step 1 moved to the main-branch commit; trainer notes numbered; figure titles shortened. Numbers unchanged; the extrapolated difference is now given as 0.198 % throughout and the time-step differences to three decimals.</li>
+<li>r2, 8 Dec 2026: audit fixes.</li>
+<li>r1, 6 Dec 2026: first draft. Title is a placeholder, to come from the title review. Every number is computed from the pinned public files by the scripts of this version; the one-hour length is a target, not yet measured.</li>
+</ul>
+
+<h2 id="appendix-b">Appendix B Method and data</h2>
+<ul class="hs-small">
+<li>Pinned files: the report-eval files (PROMPT.md, results.json, eval.py, evalkit.py, results.schema.json) from the main branch of the digitalmodel library at commit 06e09f19100f518db2f4bd0f139610e35b2e9039; the two archived CFD output files from commit 705857af62385a4567c96be99a129cdff3051a52, the commit the study names. The two data files have the same git blob ids at both commits.</li>
+<li>Rebuild: the pinned eval.py run against the pinned files, with no reader file.</li>
+<li>Independent solution: the prompt's steps 2 and 3 written afresh, not copied from eval.py: linear theory at each fill, the CFD frequency as 2π f (L/g)<sup>½</sup>, the size of the difference in percent, the linear frequency in hertz at h/L 0.30, the finest-mesh difference, and Richardson extrapolation on 40, 80 and 160 cells per breadth with the grid convergence index at a safety factor of 1.25. Written to a results file and graded with eval.py <span style="white-space:nowrap">--compare</span>.</li>
+<li>Planted mistakes: the independent solution with one change each, as named in Table 5; each graded the same way.</li>
+<li>Stretch task: the closed form at the forced-roll tank's breadth and fill, against the period stored in the archive, which the archive took from the same closed form.</li>
+<li>Times: wall-clock, measured on the drafting computer. The eval.py runs (0.2 to 0.4 s) are timed around the whole run and include starting Python; the independent solution's time (at most 0.07 ms per answer) covers the calculation alone, inside one Python process.</li>
+<li>Limits: the exercise reads archived CFD outputs and does not rerun the CFD; it covers the planar first mode of a two-dimensional rectangular tank at small amplitude.</li>
+</ul>
+
+<h2 id="appendix-c">Appendix C Trainer notes and timing sheet</h2>
+<ul class="hs-small">
+<li>Before the session: one computer per trainee with Python 3.10 or later and git; an AI assistant that can run Python; the study's prompt [4]; one planted answer file per trainee for step 5.</li>
+<li>Log for each step of Table 2: clock time at start and end, who was at the keyboard, the grader's grade and counts where there is one, and any correction the trainee made to the assistant's working.</li>
+<li>Log once: the assistant and its version, the operating system, whether commit 06e09f1 checked out on a fresh clone, and the total time from first read to a PASS.</li>
+<li>After the session: the time per step, the step that took longest, and whether the planted mistake was found from the grader output alone.</li>
+</ul>
+
+<h2 id="appendix-d">Appendix D Code and reusable prompt</h2>
+<ul class="hs-small">
+<li>Trainee prompt: the study's own <a href="https://github.com/vamseeachanta/digitalmodel/blob/06e09f19100f518db2f4bd0f139610e35b2e9039/examples/report-evals/issue-001-sloshing-frequency/PROMPT.md">PROMPT.md</a> [4], unchanged.</li>
+<li>This article's scripts: one extracts the pinned files from a copy of the library, one runs the rebuild, the independent solution, the planted mistakes and the stretch task, and one builds this page. These scripts, the answer files and the grader's run records are not public yet.</li>
+<li>Reusable prompt for a trainer: "Take one published study that has a run-it-yourself prompt, a results file and a grader. Rebuild its key results with the grader, then write an independent solution from the prompt alone and grade it. Plant one mistake at a time in that solution (a constant, a unit conversion, a sign, rounding, a step order, a missing part), grade each answer and tabulate which results fail. Set the study out as a one-hour exercise: set-up check, reading, computing with an assistant, grading, finding a planted mistake, a stretch task from the same data, and a debrief on what the study cannot do. Time each machine step, list every step that was not timed, and give me a timing sheet for the first session with an engineer."</li>
+</ul>
+
+<h2 id="appendix-e">Appendix E The Deckhand Chronicles road map, by category</h2>
+<ul class="hs-small nl-genre">
+<li>Technical: one engineering calculation worked end to end against the governing code, with the data, code and prompt published.</li>
+<li>Technical and project management: one real project followed from discovery or sanction to today, from the public record.</li>
+<li>Public data: one public regulator data set read from the raw files, counted and charted, with the script to repeat it.</li>
+<li>AI model harnesses: how AI tools are set up and tested for engineering work.</li>
+<li>AI and the future of engineering and people: what AI changes in how engineering is delivered, priced and signed.</li>
+</ul>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main>
+
+<script>
+(function(){
+function fmt(v,nd){var s=Number(v).toLocaleString('en-US',{minimumFractionDigits:nd,maximumFractionDigits:nd});return s.replace('-','−');}
+Array.prototype.forEach.call(document.querySelectorAll('#ae-tank-sloshing-cfd-verification-ai-training-exercise figure.fg'),function(fig){
+  var svg=fig.querySelector('svg.ichart'),dn=fig.querySelector('script.fig-data'),tip=fig.querySelector('.tip');
+  if(!svg||!dn)return;
+  var data=JSON.parse(dn.textContent),hidden={};
+  function toggle(g){var s=g.getAttribute('data-s');hidden[s]=!hidden[s];
+    g.setAttribute('aria-pressed',hidden[s]?'false':'true');g.style.opacity=hidden[s]?0.35:1;
+    Array.prototype.forEach.call(svg.querySelectorAll('.sr[data-s="'+s+'"]'),function(e){e.style.display=hidden[s]?'none':'';});}
+  Array.prototype.forEach.call(svg.querySelectorAll('.lg'),function(g){g.style.cursor='pointer';
+    g.addEventListener('click',function(){toggle(g);});
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(g);}});});
+  function place(cx,cy){var w=fig.querySelector('.cw').getBoundingClientRect();
+    tip.hidden=false;var x=cx-w.left+14,y=cy-w.top+14;if(x+tip.offsetWidth>w.width)x=cx-w.left-tip.offsetWidth-14;
+    tip.style.left=Math.max(0,x)+'px';tip.style.top=Math.max(0,y)+'px';}
+  if(data.bars){
+    Array.prototype.forEach.call(svg.querySelectorAll('.hitb'),function(h){var i=+h.getAttribute('data-i');
+      function show(e){while(tip.firstChild)tip.removeChild(tip.firstChild);
+        var hd=document.createElement('div');hd.className='tip-x';hd.textContent=data.cats[i];tip.appendChild(hd);
+        data.series.forEach(function(s,si){if(hidden[si])return;var v=s.ref?s.x:s.v[i];
+          var row=document.createElement('div');row.className='tip-row';
+          var k=document.createElement('span');k.className='tip-key';k.style.borderTopColor=s.color;
+          var b=document.createElement('strong');b.textContent=(v===null?'not computed':fmt(v,data.nd)+' '+data.unit);
+          var n=document.createElement('span');n.className='tip-name';n.textContent=s.name;
+          row.appendChild(k);row.appendChild(b);row.appendChild(n);tip.appendChild(row);});
+        var r=h.getBoundingClientRect();
+        place(e&&e.clientX!==undefined?e.clientX:r.left+40,e&&e.clientY!==undefined?e.clientY:r.top+10);}
+      h.addEventListener('pointermove',show);h.addEventListener('focus',function(){show(null);});
+      h.addEventListener('pointerleave',function(){tip.hidden=true;});h.addEventListener('blur',function(){tip.hidden=true;});});
+    return;}
+  var L=+svg.dataset.l,R=+svg.dataset.r,x0=+svg.dataset.x0,x1=+svg.dataset.x1,xh=svg.querySelector('.xh'),hit=svg.querySelector('.hit');
+  var vb=svg.viewBox.baseVal;
+  function nearest(xs,x){var lo=0,hi=xs.length-1;while(hi-lo>1){var m=(lo+hi)>>1;if(xs[m]<x)lo=m;else hi=m;}
+    return Math.abs(xs[lo]-x)<=Math.abs(xs[hi]-x)?lo:hi;}
+  function show(xv,cx,cy){
+    xv=Math.max(x0,Math.min(x1,xv));var span=x1-x0;
+    while(tip.firstChild)tip.removeChild(tip.firstChild);
+    var hd=document.createElement('div');hd.className='tip-x';hd.textContent=fmt(xv,data.xnd)+' '+data.xunit;tip.appendChild(hd);
+    var ord=[];data.series.forEach(function(s,i){if(!s.ref)ord.push(i);});data.series.forEach(function(s,i){if(s.ref)ord.push(i);});
+    ord.forEach(function(i){var s=data.series[i];if(hidden[i])return;var v,xr=xv;
+      if(s.ref){v=s.y;}else{var j=nearest(s.x,xv);if(s.kind==='points'&&Math.abs(s.x[j]-xv)>0.03*span)return;v=s.y[j];xr=s.x[j];}
+      var row=document.createElement('div');row.className='tip-row';
+      var k=document.createElement('span');k.className='tip-key';k.style.borderTopColor=s.color||'#5a6b76';
+      var b=document.createElement('strong');b.textContent=fmt(v,s.nd)+' '+data.yunit;
+      var n=document.createElement('span');n.className='tip-name';n.textContent=s.name+((s.kind==='points'||s.kind==='linepoints')?' (at '+fmt(xr,data.xnd)+' '+data.xunit+')':'');
+      row.appendChild(k);row.appendChild(b);row.appendChild(n);tip.appendChild(row);});
+    var px=L+(xv-x0)/(x1-x0)*(R-L);xh.setAttribute('x1',px);xh.setAttribute('x2',px);xh.setAttribute('visibility','visible');
+    place(cx,cy);}
+  hit.addEventListener('pointermove',function(e){var b=svg.getBoundingClientRect();
+    var sx=(e.clientX-b.left)*vb.width/b.width;show(x0+(sx-L)/(R-L)*(x1-x0),e.clientX,e.clientY);});
+  hit.addEventListener('pointerleave',function(){tip.hidden=true;xh.setAttribute('visibility','hidden');});
+  svg.setAttribute('tabindex','0');var kx=null;
+  svg.addEventListener('keydown',function(e){if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();
+    if(kx===null)kx=x0;kx+=(e.key==='ArrowRight'?1:-1)*(x1-x0)/60;kx=Math.max(x0,Math.min(x1,kx));
+    var b=svg.getBoundingClientRect();show(kx,b.left+(L+(kx-x0)/(x1-x0)*(R-L))*b.width/vb.width,b.top+30);});
+  svg.addEventListener('blur',function(){tip.hidden=true;xh.setAttribute('visibility','hidden');});
+});
+})();
+</script>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

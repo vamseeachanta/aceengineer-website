@@ -1,0 +1,528 @@
+/**
+ * Public read-only MCP endpoint (api/mcp.js -> mcp-server/server.js).
+ *
+ * Parity: every golden case in fixtures/mcp-golden.json was computed by the
+ * digitalmodel Python functions each tool names; the JS port must match
+ * numbers to 1e-9 relative, integers and strings exactly, and refusals word
+ * for word.
+ */
+const fs = require('fs');
+const path = require('path');
+const { Readable } = require('stream');
+const {
+  createHandler, nodeHandler, TOOLS, NOTICE, ENDPOINT, MAX_BODY_BYTES, LEGACY_VERSIONS,
+} = require('../../mcp-server/server');
+const { pyRound, fsum, percentile } = require('../../mcp-server/numeric');
+
+const ROOT = path.join(__dirname, '..', '..');
+const golden = require('./fixtures/mcp-golden.json');
+
+const JSON_HEADERS = { 'content-type': 'application/json' };
+const MODERN_META = {
+  'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+  'io.modelcontextprotocol/clientCapabilities': {},
+  'io.modelcontextprotocol/clientInfo': { name: 'test', version: '1' },
+};
+
+function server(options = {}) {
+  const handle = createHandler({ env: {}, ...options });
+  const post = (message, headers = {}) => {
+    const reply = handle({ method: 'POST', headers: { ...JSON_HEADERS, ...headers }, body: JSON.stringify(message) });
+    return { ...reply, json: reply.body ? JSON.parse(reply.body) : null };
+  };
+  const call = (name, args, id = 1) => post({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } }).json.result;
+  return { handle, post, call };
+}
+
+function expectClose(actual, expected, where) {
+  if (typeof expected === 'number') {
+    expect(typeof actual).toBe('number');
+    if (Number.isInteger(expected) && Math.abs(expected) < 2 ** 53 && Number.isInteger(actual) && !where.includes('_bopd')) {
+      // integers that are counts or volumes must match exactly
+      if (/(oil_bbl|gas_mcf|water_bbl|year|months|number_of|cycles|mass|initial_current|final_current)$/.test(where)) {
+        expect([where, actual]).toEqual([where, expected]);
+        return;
+      }
+    }
+    const scale = Math.max(Math.abs(expected), 1e-12);
+    if (Math.abs(actual - expected) / scale > 1e-9) {
+      throw new Error(`${where}: ${actual} differs from ${expected}`);
+    }
+    return;
+  }
+  if (Array.isArray(expected)) {
+    expect([where, Array.isArray(actual) && actual.length]).toEqual([where, expected.length]);
+    expected.forEach((item, i) => expectClose(actual[i], item, `${where}.${i}`));
+    return;
+  }
+  if (expected && typeof expected === 'object') {
+    expect([where, Object.keys(actual).sort()]).toEqual([where, Object.keys(expected).sort()]);
+    for (const key of Object.keys(expected)) expectClose(actual[key], expected[key], `${where}.${key}`);
+    return;
+  }
+  expect([where, actual]).toEqual([where, expected]);
+}
+
+// Strings reworded in the port (they named the Python library); numbers unchanged.
+const REWORDED = new Set(['r_squared_basis']);
+
+function stripReworded(result) {
+  return JSON.parse(JSON.stringify(result, (key, value) => (REWORDED.has(key) ? undefined : value)));
+}
+
+describe('golden parity with the digitalmodel functions', () => {
+  const { call } = server();
+  test('the fixture covers every tool with good and refused inputs', () => {
+    expect(golden.notice).toBe(NOTICE);
+    for (const tool of TOOLS) {
+      const cases = golden.cases.filter(c => c.tool === tool.name);
+      expect(cases.filter(c => c.outcome).length).toBeGreaterThanOrEqual(2);
+      // weather_window refuses only on schema checks (covered below), never in its calculation.
+      if (tool.name !== 'weather_window') expect(cases.filter(c => c.refused).length).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  test.each(golden.cases.map(c => [c.tool, c.label, c]))('%s: %s', (tool, label, c) => {
+    const result = call(tool, c.arguments);
+    if (c.refused) {
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toBe(c.refused);
+      return;
+    }
+    expect(result.isError).toBe(false);
+    const envelope = result.structuredContent;
+    expectClose(stripReworded(envelope.result), stripReworded(c.outcome.result), 'result');
+    expect(envelope.warnings).toEqual(c.outcome.warnings);
+    expect(envelope.method.references).toEqual(c.outcome.references);
+    expect(JSON.parse(result.content[0].text)).toEqual(envelope);
+  });
+});
+
+describe('numeric helpers reproduce Python and numpy', () => {
+  test('round half to even on exact ties, exact binary value otherwise', () => {
+    expect(pyRound(2.25, 1)).toBe(2.2);
+    expect(pyRound(2.35, 1)).toBe(2.4); // 2.35 is stored above the tie
+    expect(pyRound(0.15, 1)).toBe(0.1); // 0.15 is stored below the tie
+    expect(pyRound(97333.3333, 2)).toBe(97333.33);
+    expect(pyRound(-1.5, 0)).toBe(-2);
+    expect(pyRound(9.96, 1)).toBe(10);
+  });
+
+  test('fsum is exact where naive summation is not', () => {
+    expect(fsum([0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])).toBe(1);
+    expect(fsum([1e100, 1, -1e100])).toBe(1);
+  });
+
+  test('percentile uses numpy linear interpolation', () => {
+    expect(percentile([3, 1, 2, 4], 10)).toBeCloseTo(1.3, 12);
+    expect(percentile([6, 12], 90)).toBeCloseTo(11.4, 12);
+    expect(percentile([5], 90)).toBe(5);
+  });
+});
+
+describe('legacy protocol (2025-11-25 and earlier)', () => {
+  const { post } = server();
+
+  test('initialize echoes a supported version and states the server', () => {
+    const { status, json } = post({
+      jsonrpc: '2.0', id: 1, method: 'initialize',
+      params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'c', version: '1' } },
+    });
+    expect(status).toBe(200);
+    expect(json.id).toBe(1);
+    expect(json.result.protocolVersion).toBe('2025-06-18');
+    expect(json.result.capabilities).toEqual({ tools: { listChanged: false } });
+    expect(json.result.serverInfo).toMatchObject({ name: 'aceengineer', version: '1.0.0' });
+    expect(json.result.instructions).toContain(NOTICE);
+  });
+
+  test('initialize with an unknown version gets the latest legacy version', () => {
+    const { json } = post({ jsonrpc: '2.0', id: 'a', method: 'initialize', params: { protocolVersion: '1999-01-01' } });
+    expect(json.result.protocolVersion).toBe(LEGACY_VERSIONS[0]);
+    expect(json.id).toBe('a');
+  });
+
+  test('notifications are accepted with 202 and no body', () => {
+    const reply = post({ jsonrpc: '2.0', method: 'notifications/initialized' });
+    expect(reply.status).toBe(202);
+    expect(reply.body).toBe('');
+  });
+
+  test('ping answers an empty result', () => {
+    expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
+  });
+
+  test('tools/list offers the five read-only tools with schemas and annotations', () => {
+    const { json } = post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+    const tools = json.result.tools;
+    expect(tools.map(t => t.name)).toEqual([
+      'sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design', 'decline_and_eur', 'bsee_production_lookup',
+    ]);
+    for (const tool of tools) {
+      expect(tool.inputSchema.type).toBe('object');
+      expect(tool.inputSchema.additionalProperties).toBe(false);
+      expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+      expect(tool.description).toMatch(/notice in the result word for word/);
+    }
+    const byName = Object.fromEntries(tools.map(t => [t.name, t.description]));
+    expect(byName.sn_fatigue_life).toMatch(/DNV-RP-C203/);
+    expect(byName.weather_window).toMatch(/300 Hs points/);
+    expect(byName.cathodic_protection_anode_design).toMatch(/DNV-RP-B401/);
+    expect(byName.decline_and_eur).toMatch(/Arps/);
+    expect(byName.bsee_production_lookup).toMatch(/BSEE OGOR-A/);
+  });
+
+  test('unknown method is a JSON-RPC method-not-found error', () => {
+    expect(post({ jsonrpc: '2.0', id: 3, method: 'resources/list' }).json.error.code).toBe(-32601);
+  });
+
+  test('an unknown MCP-Protocol-Version header is refused with 400', () => {
+    const reply = post({ jsonrpc: '2.0', id: 4, method: 'tools/list' }, { 'mcp-protocol-version': '1900-01-01' });
+    expect(reply.status).toBe(400);
+    expect(reply.json.error.code).toBe(-32022);
+  });
+});
+
+describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
+  const { post } = server();
+  const request = (method, params = {}, id = 1) => ({ jsonrpc: '2.0', id, method, params: { ...params, _meta: MODERN_META } });
+
+  test('server/discover lists versions, capabilities and server info', () => {
+    const { status, json } = post(request('server/discover'));
+    expect(status).toBe(200);
+    expect(json.result.resultType).toBe('complete');
+    expect(json.result.supportedVersions).toContain('2026-07-28');
+    expect(json.result.supportedVersions).toContain('2025-11-25');
+    expect(json.result.capabilities.tools).toBeDefined();
+    expect(json.result._meta['io.modelcontextprotocol/serverInfo'].name).toBe('aceengineer');
+    expect(json.result.cacheScope).toBe('public');
+    expect(json.result.ttlMs).toBeGreaterThan(0);
+  });
+
+  test('tools/list and tools/call carry resultType', () => {
+    const list = post(request('tools/list'), { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/list' }).json.result;
+    expect(list.resultType).toBe('complete');
+    expect(list.tools).toHaveLength(5);
+    const tool = TOOLS[4];
+    const reply = post(request('tools/call', { name: tool.name, arguments: tool.example }),
+      { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/call', 'mcp-name': tool.name }).json.result;
+    expect(reply.resultType).toBe('complete');
+    expect(reply.isError).toBe(false);
+    expect(reply.structuredContent.result.total.oil_bbl).toBe(10010908);
+  });
+
+  test('an unsupported version is refused with 400 and the supported list', () => {
+    const message = { jsonrpc: '2.0', id: 5, method: 'tools/list', params: { _meta: { ...MODERN_META, 'io.modelcontextprotocol/protocolVersion': '2099-01-01' } } };
+    const reply = post(message);
+    expect(reply.status).toBe(400);
+    expect(reply.json.error.code).toBe(-32022);
+    expect(reply.json.error.data.supported).toContain('2026-07-28');
+    expect(reply.json.error.data.requested).toBe('2099-01-01');
+  });
+
+  test('headers that disagree with the body are refused', () => {
+    expect(post(request('tools/list'), { 'mcp-protocol-version': '2025-11-25' }).json.error.code).toBe(-32020);
+    expect(post(request('tools/list'), { 'mcp-method': 'tools/call' }).json.error.code).toBe(-32020);
+    const reply = post(request('tools/call', { name: 'weather_window', arguments: {} }), { 'mcp-name': 'sn_fatigue_life' });
+    expect(reply.status).toBe(400);
+    expect(reply.json.error.code).toBe(-32020);
+  });
+
+  test('missing client capabilities is an invalid-params error', () => {
+    const meta = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28' };
+    const reply = post({ jsonrpc: '2.0', id: 6, method: 'tools/list', params: { _meta: meta } });
+    expect(reply.status).toBe(400);
+    expect(reply.json.error.code).toBe(-32602);
+  });
+
+  test('unknown method answers 404 with method-not-found', () => {
+    const reply = post(request('resources/list'));
+    expect(reply.status).toBe(404);
+    expect(reply.json.error.code).toBe(-32601);
+  });
+});
+
+// One bad input of each kind per tool. SENTINEL never appears in a reply.
+const SENTINEL = 98765.4321;
+const BAD_INPUTS = {
+  sn_fatigue_life: [
+    ['missing field', a => { delete a.allowable_damage; }, /allowable_damage: field required/],
+    ['unknown class', a => { a.detail_class = 'T'; }, /detail_class: must be one of/],
+    ['text for a number', a => { a.thickness_mm = '25'; }, /thickness_mm: must be a number/],
+    ['above range', a => { a.thickness_mm = SENTINEL; }, /thickness_mm: must be at most 200/],
+    ['too many bins', a => { a.stress_histogram = Array(201).fill({ stress_range_mpa: 50, cycles: 1 }); }, /at most 200 items/],
+    ['zero stress', a => { a.stress_histogram = [{ stress_range_mpa: 0, cycles: 5 }]; }, /stress_histogram.0.stress_range_mpa: must be greater than 0/],
+    ['no cycles at all', a => { a.stress_histogram = [{ stress_range_mpa: 50, cycles: 0 }]; }, /at least one bin must have more than zero cycles/],
+  ],
+  weather_window: [
+    ['series too long', a => { a.hs_series_m = Array(301).fill(1); }, /hs_series_m: must have at most 300 items/],
+    ['negative Hs', a => { a.hs_series_m = [1, -SENTINEL, 1]; }, /hs_series_m.1: must be at least 0/],
+    ['step not a multiple of 0.5', a => { a.time_step_hours = 0.7; }, /time_step_hours: must be a multiple of 0.5/],
+    ['record shorter than the operation', a => { a.required_duration_hours = 25; }, /series is shorter than required_duration_hours/],
+    ['boolean for a number', a => { a.hs_limit_m = true; }, /hs_limit_m: must be a number/],
+  ],
+  cathodic_protection_anode_design: [
+    ['unknown edition', a => { a.b401_edition = '1993'; }, /b401_edition: must be one of/],
+    ['resistivity out of range', a => { a.seawater_resistivity_ohm_m = SENTINEL; }, /seawater_resistivity_ohm_m: must be at most 1/],
+    ['breakdown factors fall', a => { a.final_coating_breakdown_factor = 0.5; }, /must not fall from initial to mean to final/],
+    ['flush dimensions on a stand-off', a => { a.anode_width_m = 0.2; }, /a stand_off anode needs anode_equivalent_radius_m/],
+    ['unknown field', a => { a.client = 'x'; }, /unknown field: use only the fields in the tool's schema/],
+  ],
+  decline_and_eur: [
+    ['bad month', a => { a.first_month = '2020-13'; }, /first_month: must match the pattern/],
+    ['hyperbolic', a => { a.model = 'hyperbolic'; }, /model: must be one of "exponential", "harmonic"/],
+    ['too few months', a => { a.monthly_oil_rate_bopd = [100, 90, 80]; }, /at least 6 items/],
+    ['fraction of a month', a => { a.max_forecast_months = 12.5; }, /max_forecast_months: must be a whole number/],
+    ['constant rates', a => { a.monthly_oil_rate_bopd = Array(8).fill(100); }, /the rates are constant/],
+  ],
+  bsee_production_lookup: [
+    ['lower-case code', a => { a.code = 'gc478'; }, /code: must match the pattern/],
+    ['years reversed', a => { a.first_year = 2025; a.last_year = 2024; }, /first_year must not be after last_year/],
+    ['unknown lookup kind', a => { a.lookup_by = 'well'; }, /lookup_by: must be one of/],
+    ['year as text', a => { a.first_year = '2024'; }, /first_year: must be a whole number/],
+  ],
+};
+
+describe('tools/call refuses bad input with a clear tool error', () => {
+  const { call } = server();
+  for (const tool of TOOLS) {
+    test(`${tool.name}: the example input is accepted`, () => {
+      const result = call(tool.name, tool.example);
+      expect(result.isError).toBe(false);
+      expect(result.structuredContent.notice).toBe(NOTICE);
+    });
+    test.each(BAD_INPUTS[tool.name])(`${tool.name}: %s`, (label, mutate, pattern) => {
+      const args = JSON.parse(JSON.stringify(tool.example));
+      mutate(args);
+      const result = call(tool.name, args);
+      expect(result.isError).toBe(true);
+      expect(result.content).toHaveLength(1);
+      const text = result.content[0].text;
+      expect(text.startsWith('Input refused. ')).toBe(true);
+      expect(text).toMatch(pattern);
+      expect(text).not.toContain(String(SENTINEL));
+      expect(text).not.toMatch(/\bat \S+:\d+:\d+/); // no stack frames
+    });
+  }
+
+  test('arguments that are not an object are refused', () => {
+    const result = call('weather_window', [1, 2]);
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toBe('Input refused. arguments must be a JSON object');
+  });
+
+  test('an unknown tool is a JSON-RPC invalid-params error', () => {
+    const { post } = server();
+    const reply = post({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'delete_everything', arguments: {} } });
+    expect(reply.json.error.code).toBe(-32602);
+    expect(reply.body).not.toContain('delete_everything');
+  });
+
+  test('an unexpected failure returns a plain message, never the error text', () => {
+    const tool = TOOLS.find(t => t.name === 'weather_window');
+    const original = tool.compute;
+    tool.compute = () => { throw new Error(`secret ${SENTINEL} at /var/task/x.js:1:1`); };
+    try {
+      const result = server().call(tool.name, tool.example);
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toBe('The calculation could not be completed for these inputs.');
+    } finally {
+      tool.compute = original;
+    }
+  });
+});
+
+describe('result envelope', () => {
+  test('carries notice, inputs, hash, code provenance and links', () => {
+    const sha = '0123456789abcdef0123456789abcdef01234567';
+    const { call } = server({ env: { VERCEL_GIT_COMMIT_SHA: sha } });
+    const tool = TOOLS[0];
+    const envelope = call(tool.name, tool.example).structuredContent;
+    expect(envelope.notice).toBe(NOTICE);
+    expect(envelope.tool).toBe(tool.name);
+    expect(envelope.inputs).toEqual(tool.example);
+    expect(envelope.input_hash).toMatch(/^sha256:[0-9a-f]{64}$/);
+    expect(envelope.code.commit).toBe(sha);
+    expect(envelope.code.source).toBe(`https://github.com/vamseeachanta/aceengineer-website/blob/${sha}/mcp-server/tools/sn-fatigue-life.js`);
+    expect(envelope.code.ported_from.functions[0]).toMatch(/^digitalmodel\./);
+    expect(envelope.links.server_page).toBe('https://www.aceengineer.com/mcp/');
+    expect(envelope.links.standards_page).toBe('https://www.aceengineer.com/standards/dnv-rp-c203-fatigue.html');
+  });
+
+  test('the same arguments in any key order give the same hash', () => {
+    const { call } = server();
+    const tool = TOOLS[4];
+    const reversed = Object.fromEntries(Object.entries(tool.example).reverse());
+    expect(call(tool.name, reversed).structuredContent.input_hash).toBe(call(tool.name, tool.example).structuredContent.input_hash);
+  });
+
+  test('every link in the envelopes points at a page the site builds', () => {
+    for (const tool of TOOLS) {
+      for (const url of Object.values(tool.links)) {
+        const page = url.replace('https://www.aceengineer.com/', '');
+        expect([url, fs.existsSync(path.join(ROOT, 'content', page))]).toEqual([url, true]);
+      }
+    }
+  });
+
+  test('the shipped BSEE table matches its recorded sha256', () => {
+    const table = TOOLS[4].loadTable();
+    expect(table.byField.get('GC478').get(2024)).toEqual([10010908, 6516887, 693499]);
+  });
+});
+
+describe('HTTP transport', () => {
+  const { handle, post } = server();
+
+  test('GET answers 405 with a short JSON description', () => {
+    const reply = handle({ method: 'GET', headers: {} });
+    expect(reply.status).toBe(405);
+    expect(reply.headers.Allow).toBe('POST, OPTIONS');
+    const body = JSON.parse(reply.body);
+    expect(body.endpoint).toBe(ENDPOINT);
+    expect(body.tools).toHaveLength(5);
+    expect(body.read_only).toBe(true);
+  });
+
+  test('DELETE answers 405 and OPTIONS answers 204 with CORS headers', () => {
+    expect(handle({ method: 'DELETE', headers: {} }).status).toBe(405);
+    const reply = handle({ method: 'OPTIONS', headers: {} });
+    expect(reply.status).toBe(204);
+    expect(reply.headers['Access-Control-Allow-Origin']).toBe('*');
+    expect(reply.headers['Access-Control-Allow-Headers']).toMatch(/MCP-Protocol-Version/);
+  });
+
+  test('replies are application/json and not cached', () => {
+    const reply = post({ jsonrpc: '2.0', id: 1, method: 'ping' });
+    expect(reply.headers['Content-Type']).toMatch(/^application\/json/);
+    expect(reply.headers['Cache-Control']).toBe('no-store');
+  });
+
+  test('Origin: https and loopback are accepted; others get 403', () => {
+    const ping = { jsonrpc: '2.0', id: 1, method: 'ping' };
+    expect(post(ping, { origin: 'https://claude.ai' }).status).toBe(200);
+    expect(post(ping, { origin: 'https://chatgpt.com' }).status).toBe(200);
+    expect(post(ping, { origin: 'http://localhost:6274' }).status).toBe(200);
+    expect(post(ping, { origin: 'http://evil.example' }).status).toBe(403);
+    expect(post(ping, { origin: 'null' }).status).toBe(403);
+  });
+
+  test('wrong content type, oversize body, bad JSON and batches are refused', () => {
+    expect(handle({ method: 'POST', headers: { 'content-type': 'text/plain' }, body: '{}' }).status).toBe(415);
+    const big = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping', params: { pad: 'x'.repeat(MAX_BODY_BYTES) } });
+    expect(handle({ method: 'POST', headers: JSON_HEADERS, body: big }).status).toBe(413);
+    const bad = handle({ method: 'POST', headers: JSON_HEADERS, body: '{"jsonrpc":' });
+    expect(bad.status).toBe(400);
+    expect(JSON.parse(bad.body).error.code).toBe(-32700);
+    const batch = handle({ method: 'POST', headers: JSON_HEADERS, body: '[{"jsonrpc":"2.0","id":1,"method":"ping"}]' });
+    expect(batch.status).toBe(400);
+    expect(JSON.parse(batch.body).error.code).toBe(-32600);
+  });
+
+  test('malformed messages get invalid-request errors; client responses get 202', () => {
+    expect(post({ id: 1, method: 'ping' }).json.error.code).toBe(-32600);
+    expect(post({ jsonrpc: '2.0', id: {}, method: 'ping' }).json.error.code).toBe(-32600);
+    expect(post({ jsonrpc: '2.0', id: 1, method: 'ping', params: [1] }).json.error.code).toBe(-32602);
+    expect(post({ jsonrpc: '2.0', id: 1, result: {} }).status).toBe(202);
+  });
+
+  test('the per-instance call ceiling answers a tool error, not an HTTP error', () => {
+    const limited = server({ callsPerMinute: 2, clock: () => 0 });
+    const tool = TOOLS[1];
+    expect(limited.call(tool.name, tool.example).isError).toBe(false);
+    expect(limited.call(tool.name, tool.example).isError).toBe(false);
+    const third = limited.call(tool.name, tool.example);
+    expect(third.isError).toBe(true);
+    expect(third.content[0].text).toMatch(/calls-per-minute limit/);
+  });
+
+  test('log lines carry tool, hash, timing and status, never the inputs', () => {
+    const lines = [];
+    const { call } = server({ log: entry => lines.push(entry) });
+    const tool = TOOLS[3];
+    call(tool.name, tool.example);
+    expect(lines).toHaveLength(1);
+    expect(Object.keys(lines[0]).sort()).toEqual(['duration_ms', 'event', 'input_hash', 'status', 'tool']);
+    expect(lines[0].status).toBe('ok');
+    expect(JSON.stringify(lines[0])).not.toContain('monthly_oil_rate_bopd');
+  });
+});
+
+describe('Node adapter used by the Vercel function', () => {
+  function fakeResponse() {
+    return {
+      headers: {},
+      setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
+      end(body) { this.body = body; this.done = true; },
+    };
+  }
+  const quiet = nodeHandler({ env: {}, log: () => {} });
+
+  test('reads a streamed body', async () => {
+    const req = Readable.from([Buffer.from(JSON.stringify({ jsonrpc: '2.0', id: 7, method: 'tools/list' }))]);
+    req.method = 'POST';
+    req.headers = JSON_HEADERS;
+    const res = fakeResponse();
+    await quiet(req, res);
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body).result.tools).toHaveLength(5);
+    expect(res.headers['content-type']).toMatch(/^application\/json/);
+  });
+
+  test('uses a body the platform already parsed', async () => {
+    const req = { method: 'POST', headers: JSON_HEADERS, body: { jsonrpc: '2.0', id: 8, method: 'ping' } };
+    const res = fakeResponse();
+    await quiet(req, res);
+    expect(JSON.parse(res.body)).toEqual({ jsonrpc: '2.0', id: 8, result: {} });
+  });
+
+  test('a body getter that throws on bad JSON becomes a parse error', async () => {
+    const req = { method: 'POST', headers: JSON_HEADERS };
+    Object.defineProperty(req, 'body', { get() { throw new Error('Invalid JSON'); } });
+    const res = fakeResponse();
+    await quiet(req, res);
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).error.code).toBe(-32700);
+  });
+
+  test('the api/mcp.js entry point exports the handler', () => {
+    expect(typeof require('../../api/mcp')).toBe('function');
+  });
+});
+
+describe('deployment and client configuration files', () => {
+  const readJson = file => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+
+  test('vercel.json bundles the data file with the function', () => {
+    const vercel = readJson('vercel.json');
+    expect(vercel.functions['api/mcp.js'].includeFiles).toBe('mcp-server/**');
+  });
+
+  test('the Claude Code marketplace and plugin point at the endpoint', () => {
+    const marketplace = readJson('.claude-plugin/marketplace.json');
+    expect(marketplace.name).toBe('aceengineer');
+    expect(marketplace.owner.name).toBeTruthy();
+    const entry = marketplace.plugins.find(p => p.name === 'aceengineer');
+    expect(entry.source).toBe('./plugins/aceengineer');
+    const plugin = readJson('plugins/aceengineer/.claude-plugin/plugin.json');
+    expect(plugin.name).toBe('aceengineer');
+    const mcp = readJson('plugins/aceengineer/.mcp.json');
+    expect(mcp.mcpServers.aceengineer).toEqual({ type: 'http', url: ENDPOINT });
+  });
+
+  test('the Codex snippet names the endpoint', () => {
+    const toml = fs.readFileSync(path.join(ROOT, 'plugins/aceengineer/codex-config.toml'), 'utf8');
+    expect(toml).toMatch(/^\[mcp_servers\.aceengineer\]$/m);
+    expect(toml).toContain(`url = "${ENDPOINT}"`);
+  });
+
+  test('the /mcp/ page gives the endpoint and the add commands for each client', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'content/mcp/index.html'), 'utf8');
+    expect(html).toContain(ENDPOINT);
+    expect(html).toContain(`claude mcp add --transport http aceengineer ${ENDPOINT}`);
+    expect(html).toContain('/plugin marketplace add vamseeachanta/aceengineer-website');
+    expect(html).toContain('/plugin install aceengineer@aceengineer');
+    expect(html).toContain('[mcp_servers.aceengineer]');
+    for (const tool of TOOLS) expect(html).toContain(tool.name);
+  });
+});

@@ -1,0 +1,1299 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Six offshore riser types, one static configuration each: the check reported, its margin against an assumed limit, and the inputs that govern each result.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Six offshore riser types: static checks and governing inputs">
+    <meta property="og:description" content="Six offshore riser types, one static configuration each: the check reported, its margin against an assumed limit, and the inputs that govern each result.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/six-offshore-riser-types-static-checks.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Six offshore riser types: static checks and governing inputs">
+    <meta name="twitter:description" content="Six offshore riser types, one static configuration each: the check reported, its margin against an assumed limit, and the inputs that govern each result.">
+
+    <title>Six offshore riser types: static checks and governing inputs | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/six-offshore-riser-types-static-checks.html#article",
+    "headline": "Six offshore riser types: static checks and governing inputs",
+    "description": "Six offshore riser types, one static configuration each: the check reported, its margin against an assumed limit, and the inputs that govern each result.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-11",
+    "dateModified": "2026-12-11",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/six-offshore-riser-types-static-checks.html",
+    "articleSection": "Risers",
+    "wordCount": "5544"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Six offshore riser types: static checks and governing inputs",
+            "item": "https://www.aceengineer.com/blog/six-offshore-riser-types-static-checks.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-six-offshore-riser-types-static-checks-reset">#ae-six-offshore-riser-types-static-checks :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-six-offshore-riser-types-static-checks{color-scheme: light;
+  --ace-mark-navy: #0B3D91;
+  --ace-navy: #0b3d5c;
+  --ace-teal: #2BB2A6;
+  --ace-teal-deep: #0e7e88;
+  --ace-teal-ink: #0d7680;
+  --ace-teal-lift: #3FC4B8;
+  --ace-ink: #26323a;
+  --ace-muted: #5a6b76;
+  --ace-tint: #eef4f8;
+  --ace-hairline: #d0d7de;
+  --ace-underline: #b8c9d4;
+  --ace-paper: #ffffff;
+  --hs-font-ui: "Segoe UI", Helvetica, Arial, sans-serif;
+  --hs-font-body: Georgia, "Times New Roman", serif;
+  --hs-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --hs-fs-xs: 11.5px;
+  --hs-fs-sm: 13px;
+  --hs-fs-md: 14.5px;
+  --hs-fs-body: 16px;
+  --hs-fs-lg: 18px;
+  --hs-fs-h3: 17px;
+  --hs-fs-h2: clamp(20px, 1.1vw + 14px, 24px);
+  --hs-fs-h1: clamp(24px, 1.8vw + 16px, 34px);
+  --hs-lh: 1.55;
+  --hs-lh-tight: 1.2;
+  --hs-track-kicker: .18em;
+  --hs-s1: 4px; --hs-s2: 8px; --hs-s3: 12px; --hs-s4: 16px; --hs-s5: 24px; --hs-s6: 32px; --hs-s7: 48px;
+  --hs-gutter: 28px;
+  --hs-gap: 20px;
+  --hs-max: 1240px;
+  --hs-radius: 0;
+  --hs-radius-sm: 2px;
+  --hs-rule: 3px;
+  --hs-rule-section: 1.5px;
+  --hs-sq: 6px;
+  --hs-shadow-1: 0 1px 2px rgba(11, 61, 92, .08);
+  --hs-shadow-2: 0 6px 18px rgba(11, 61, 92, .14);
+  --hs-bg: var(--ace-tint);
+  --hs-surface: var(--ace-paper);
+  --hs-surface-2: var(--ace-tint);
+  --hs-text: var(--ace-ink);
+  --hs-text-muted: var(--ace-muted);
+  --hs-heading: var(--ace-navy);
+  --hs-kicker: var(--ace-teal-ink);
+  --hs-link: var(--ace-navy);
+  --hs-link-line: var(--ace-underline);
+  --hs-line: var(--ace-hairline);
+  --hs-line-mid: var(--ace-underline);
+  --hs-line-strong: var(--ace-navy);
+  --hs-accent: var(--ace-teal);
+  --hs-rule-alt: var(--ace-navy);
+  --hs-primary: var(--ace-navy);
+  --hs-on-primary: #ffffff;
+  --hs-select: var(--ace-tint);
+  --hs-code-bg: var(--ace-paper);
+  --hs-band: var(--ace-navy);
+  --hs-on-band: #ffffff;
+  --hs-band-accent: var(--ace-teal-lift);
+  --hs-focus: var(--ace-teal-deep);
+  --hs-chart-1: var(--ace-teal);
+  --hs-chart-2: var(--ace-navy);
+  --hs-ok: #1a6b34;   --hs-ok-bg: #e6f3ea;   --hs-ok-line: #2e8b57;
+  --hs-warn: #8a5300; --hs-warn-bg: #fff3dc; --hs-warn-line: #d99a2b;
+  --hs-crit: #b42318; --hs-crit-bg: #fdecea; --hs-crit-line: #d03b3b;}
+#ae-six-offshore-riser-types-static-checks *,#ae-six-offshore-riser-types-static-checks *::before,#ae-six-offshore-riser-types-static-checks *::after{box-sizing: border-box;}
+#ae-six-offshore-riser-types-static-checks [hidden]{display: none !important;}
+#ae-six-offshore-riser-types-static-checks{-webkit-text-size-adjust: 100%; text-size-adjust: 100%;}
+#ae-six-offshore-riser-types-static-checks{margin: 0;
+  background: var(--hs-bg);
+  color: var(--hs-text);
+  font: 400 var(--hs-fs-body)/var(--hs-lh) var(--hs-font-body);
+  font-kerning: normal;
+  font-variant-numeric: lining-nums;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;}
+#ae-six-offshore-riser-types-static-checks h1,#ae-six-offshore-riser-types-static-checks h2,#ae-six-offshore-riser-types-static-checks h3,#ae-six-offshore-riser-types-static-checks h4{font-family: var(--hs-font-ui);
+  font-weight: 600;
+  line-height: var(--hs-lh-tight);
+  letter-spacing: -.01em;
+  color: var(--hs-heading);
+  margin: 0 0 var(--hs-s2);
+  text-wrap: balance;}
+#ae-six-offshore-riser-types-static-checks h1{font-size: var(--hs-fs-h1);}
+#ae-six-offshore-riser-types-static-checks h2{font-size: var(--hs-fs-h2);}
+#ae-six-offshore-riser-types-static-checks h3{font-size: var(--hs-fs-h3);}
+#ae-six-offshore-riser-types-static-checks h4{font-size: var(--hs-fs-body);}
+#ae-six-offshore-riser-types-static-checks p{margin: 0 0 var(--hs-s3);}
+#ae-six-offshore-riser-types-static-checks p,#ae-six-offshore-riser-types-static-checks li{text-wrap: pretty;}
+#ae-six-offshore-riser-types-static-checks a{color: var(--hs-link);
+  text-decoration: underline;
+  text-decoration-color: var(--hs-link-line);
+  text-underline-offset: 2px;}
+#ae-six-offshore-riser-types-static-checks a:hover{text-decoration-color: currentColor;}
+#ae-six-offshore-riser-types-static-checks code,#ae-six-offshore-riser-types-static-checks kbd,#ae-six-offshore-riser-types-static-checks pre,#ae-six-offshore-riser-types-static-checks samp{font-family: var(--hs-font-mono); font-size: .9em;}
+#ae-six-offshore-riser-types-static-checks hr{border: 0; border-top: 1px solid var(--hs-line); margin: var(--hs-s5) 0;}
+#ae-six-offshore-riser-types-static-checks img,#ae-six-offshore-riser-types-static-checks video{max-width: 100%; height: auto;}
+#ae-six-offshore-riser-types-static-checks button,#ae-six-offshore-riser-types-static-checks input,#ae-six-offshore-riser-types-static-checks select,#ae-six-offshore-riser-types-static-checks textarea{font: inherit; color: inherit;}
+#ae-six-offshore-riser-types-static-checks input[type="radio"],#ae-six-offshore-riser-types-static-checks input[type="checkbox"]{accent-color: var(--hs-primary);}
+#ae-six-offshore-riser-types-static-checks :focus-visible{outline: 2px solid var(--hs-focus); outline-offset: 2px;}
+#ae-six-offshore-riser-types-static-checks ::selection{background: rgba(43, 178, 166, .3);}
+#ae-six-offshore-riser-types-static-checks .hs-container{width: 100%;
+  max-width: calc(var(--hs-max) + 2 * var(--hs-gutter));
+  margin-inline: auto;
+  padding-inline: var(--hs-gutter);}
+#ae-six-offshore-riser-types-static-checks .hs-grid{display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hs-gap); align-items: start;}
+#ae-six-offshore-riser-types-static-checks .hs-grid > *{min-width: 0;}
+#ae-six-offshore-riser-types-static-checks .hs-grid-auto{grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));}
+@media (min-width: 900px) {
+#ae-six-offshore-riser-types-static-checks .hs-grid-2,#ae-six-offshore-riser-types-static-checks .hs-grid-3{grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (min-width: 1200px) {
+#ae-six-offshore-riser-types-static-checks .hs-grid-3{grid-template-columns: repeat(3, minmax(0, 1fr));}
+}
+#ae-six-offshore-riser-types-static-checks .hs-row{display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--hs-gap);}
+#ae-six-offshore-riser-types-static-checks .hs-row > *{grid-column: 1 / -1; min-width: 0;}
+@media (min-width: 768px) {
+#ae-six-offshore-riser-types-static-checks .hs-col-2{grid-column: span 2;}
+#ae-six-offshore-riser-types-static-checks .hs-col-3{grid-column: span 3;}
+#ae-six-offshore-riser-types-static-checks .hs-col-4{grid-column: span 4;}
+#ae-six-offshore-riser-types-static-checks .hs-col-5{grid-column: span 5;}
+#ae-six-offshore-riser-types-static-checks .hs-col-6{grid-column: span 6;}
+#ae-six-offshore-riser-types-static-checks .hs-col-7{grid-column: span 7;}
+#ae-six-offshore-riser-types-static-checks .hs-col-8{grid-column: span 8;}
+#ae-six-offshore-riser-types-static-checks .hs-col-9{grid-column: span 9;}
+#ae-six-offshore-riser-types-static-checks .hs-col-12{grid-column: span 12;}
+}
+#ae-six-offshore-riser-types-static-checks .hs-stack > * + *{margin-top: var(--hs-s3);}
+#ae-six-offshore-riser-types-static-checks .hs-cluster{display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s2);}
+#ae-six-offshore-riser-types-static-checks .hs-spread{display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hs-s2) var(--hs-s4);}
+#ae-six-offshore-riser-types-static-checks .hs-kicker{font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: var(--hs-track-kicker);
+  text-transform: uppercase;
+  color: var(--hs-kicker);
+  margin: 0 0 var(--hs-s1);}
+#ae-six-offshore-riser-types-static-checks .hs-masthead{font: 700 var(--hs-fs-h1)/1.08 var(--hs-font-body);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -.015em;
+  color: var(--hs-heading);
+  margin: 0;}
+#ae-six-offshore-riser-types-static-checks .hs-masthead .hi{color: var(--hs-kicker);}
+#ae-six-offshore-riser-types-static-checks .hs-deck{font: italic var(--hs-fs-lg)/1.45 var(--hs-font-body); font-variant-numeric: lining-nums; color: var(--hs-text);}
+#ae-six-offshore-riser-types-static-checks .hs-muted{color: var(--hs-text-muted);}
+#ae-six-offshore-riser-types-static-checks .hs-small{font: var(--hs-fs-sm)/1.45 var(--hs-font-ui); color: var(--hs-text-muted);}
+#ae-six-offshore-riser-types-static-checks .hs-ui{font-family: var(--hs-font-ui);}
+#ae-six-offshore-riser-types-static-checks .hs-num{font-family: var(--hs-font-ui); font-variant-numeric: tabular-nums lining-nums;}
+#ae-six-offshore-riser-types-static-checks .hs-mono{font-family: var(--hs-font-mono); font-size: .9em;}
+#ae-six-offshore-riser-types-static-checks .hs-section{margin-top: var(--hs-s6);
+  padding-top: var(--hs-s4);
+  border-top: var(--hs-rule-section) solid var(--hs-line-strong);}
+#ae-six-offshore-riser-types-static-checks .hs-section-head{display: flex; align-items: flex-start; gap: var(--hs-s3); margin: 0 0 var(--hs-s3);}
+#ae-six-offshore-riser-types-static-checks .hs-section-head h2{margin: 0;}
+#ae-six-offshore-riser-types-static-checks .hs-section-head .hs-kicker{margin-bottom: 2px;}
+#ae-six-offshore-riser-types-static-checks .hs-step{flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  background: var(--hs-primary);
+  color: var(--hs-on-primary);
+  font: 700 13px/1 var(--hs-font-ui);
+  border-radius: var(--hs-radius);}
+#ae-six-offshore-riser-types-static-checks .hs-subhead{display: flex;
+  align-items: center;
+  gap: var(--hs-s3);
+  margin: var(--hs-s5) 0 var(--hs-s3);
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hs-heading);}
+#ae-six-offshore-riser-types-static-checks .hs-subhead::after{content: ""; flex: 1 1 auto; border-top: 1px solid var(--hs-line);}
+#ae-six-offshore-riser-types-static-checks .hs-card{min-width: 0;
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+  box-shadow: var(--hs-shadow-1);
+  padding: var(--hs-s4);
+  overflow-wrap: break-word;}
+#ae-six-offshore-riser-types-static-checks .hs-card-outline{border-color: var(--hs-line-strong); border-top-color: var(--hs-accent);}
+#ae-six-offshore-riser-types-static-checks .hs-card-plain{border-top-width: 1px; border-top-color: var(--hs-line);}
+#ae-six-offshore-riser-types-static-checks .hs-card-title{font: 600 var(--hs-fs-h3)/1.3 var(--hs-font-ui); color: var(--hs-heading); margin: 0 0 var(--hs-s2);}
+#ae-six-offshore-riser-types-static-checks .hs-card-meta{display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s1) var(--hs-s2);
+  margin: 0 0 var(--hs-s2);
+  font: var(--hs-fs-sm)/1.4 var(--hs-font-ui);
+  color: var(--hs-text-muted);}
+#ae-six-offshore-riser-types-static-checks .hs-badge{display: inline-block;
+  padding: 0 7px;
+  font: 700 var(--hs-fs-xs)/1.6 var(--hs-font-ui);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hs-on-primary);
+  background: var(--hs-primary);
+  border: 1px solid var(--hs-primary);
+  border-radius: var(--hs-radius-sm);}
+#ae-six-offshore-riser-types-static-checks .hs-badge-outline{color: var(--hs-heading); background: transparent; border-color: var(--hs-line-strong);}
+#ae-six-offshore-riser-types-static-checks .hs-chip{display: inline-block;
+  padding: 0 8px;
+  font: 400 var(--hs-fs-sm)/1.55 var(--hs-font-ui);
+  white-space: nowrap;
+  color: var(--hs-text-muted);
+  background: var(--hs-surface-2);
+  border: 1px solid var(--hs-line);
+  border-radius: var(--hs-radius-sm);}
+#ae-six-offshore-riser-types-static-checks .hs-chip-ok{color: var(--hs-ok);   background: var(--hs-ok-bg);   border-color: transparent; font-weight: 600;}
+#ae-six-offshore-riser-types-static-checks .hs-chip-warn{color: var(--hs-warn); background: var(--hs-warn-bg); border-color: transparent; font-weight: 600;}
+#ae-six-offshore-riser-types-static-checks .hs-chip-crit{color: var(--hs-crit); background: var(--hs-crit-bg); border-color: transparent; font-weight: 600;}
+#ae-six-offshore-riser-types-static-checks .hs-tag{display: inline-block;
+  padding: 0 5px;
+  font: 600 var(--hs-fs-xs)/1.5 var(--hs-font-ui);
+  font-style: normal;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hs-kicker);
+  background: var(--hs-surface);
+  border: 1px solid currentColor;
+  border-radius: 0;}
+#ae-six-offshore-riser-types-static-checks .hs-btn{display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  font: 600 var(--hs-fs-md)/1.2 var(--hs-font-ui);
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--hs-heading);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line-strong);
+  border-radius: var(--hs-radius-sm);
+  cursor: pointer;}
+#ae-six-offshore-riser-types-static-checks .hs-btn:hover{background: var(--hs-surface-2);}
+#ae-six-offshore-riser-types-static-checks .hs-btn-primary{color: var(--hs-on-primary); background: var(--hs-primary); border-color: var(--hs-primary);}
+#ae-six-offshore-riser-types-static-checks .hs-btn-primary:hover{background: var(--hs-primary); filter: brightness(1.15);}
+#ae-six-offshore-riser-types-static-checks .hs-btn-sm{min-height: 28px; padding: 2px 10px; font-size: var(--hs-fs-sm);}
+#ae-six-offshore-riser-types-static-checks .hs-btn-quiet{color: var(--hs-text-muted); border-color: var(--hs-line-mid); font-weight: 400;}
+@media (max-width: 600px) {
+#ae-six-offshore-riser-types-static-checks .hs-btn,#ae-six-offshore-riser-types-static-checks .hs-btn-sm{min-height: 44px;}
+#ae-six-offshore-riser-types-static-checks .hs-option{min-height: 44px; padding: 10px 12px;}
+#ae-six-offshore-riser-types-static-checks details.hs-disclosure > summary{min-height: 44px;}
+}
+#ae-six-offshore-riser-types-static-checks .hs-table-wrap{max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;}
+#ae-six-offshore-riser-types-static-checks .hs-table,#ae-six-offshore-riser-types-static-checks .hs-prose table{width: 100%;
+  border-collapse: collapse;
+  font: var(--hs-fs-sm)/1.45 var(--hs-font-ui);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--hs-text);
+  border-top: 1.5px solid var(--hs-line-strong);
+  border-bottom: 1px solid var(--hs-line-strong);}
+#ae-six-offshore-riser-types-static-checks .hs-table caption,#ae-six-offshore-riser-types-static-checks .hs-prose table caption{caption-side: top; text-align: left; padding: 0 0 6px;
+  font: var(--hs-fs-sm)/1.4 var(--hs-font-ui); color: var(--hs-text-muted);}
+#ae-six-offshore-riser-types-static-checks .hs-table thead th,#ae-six-offshore-riser-types-static-checks .hs-prose table thead th{padding: 7px 10px;
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--hs-heading);
+  background: var(--hs-surface-2);
+  border-bottom: 1px solid var(--hs-line-strong);}
+#ae-six-offshore-riser-types-static-checks .hs-table td,#ae-six-offshore-riser-types-static-checks .hs-table tbody th,#ae-six-offshore-riser-types-static-checks .hs-prose table td,#ae-six-offshore-riser-types-static-checks .hs-prose table tbody th{padding: 7px 10px; text-align: left; vertical-align: top; border-top: 1px solid var(--hs-line);}
+#ae-six-offshore-riser-types-static-checks .hs-table .num,#ae-six-offshore-riser-types-static-checks .hs-prose table .num{text-align: right;}
+#ae-six-offshore-riser-types-static-checks .hs-callout{padding: var(--hs-s3) var(--hs-s4);
+  color: var(--hs-text);
+  background: var(--hs-surface-2);
+  border-left: 4px solid var(--hs-accent);
+  border-radius: var(--hs-radius);}
+#ae-six-offshore-riser-types-static-checks .hs-callout > :last-child{margin-bottom: 0;}
+#ae-six-offshore-riser-types-static-checks .hs-callout-title{margin: 0 0 var(--hs-s1);
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hs-heading);}
+#ae-six-offshore-riser-types-static-checks .hs-callout-ok{background: var(--hs-ok-bg);   border-left-color: var(--hs-ok-line);}
+#ae-six-offshore-riser-types-static-checks .hs-callout-warn{background: var(--hs-warn-bg); border-left-color: var(--hs-warn-line);}
+#ae-six-offshore-riser-types-static-checks .hs-callout-crit{background: var(--hs-crit-bg); border-left-color: var(--hs-crit-line);}
+#ae-six-offshore-riser-types-static-checks details.hs-panel{min-width: 0;
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+  box-shadow: var(--hs-shadow-1);}
+#ae-six-offshore-riser-types-static-checks details.hs-panel > summary{display: flex;
+  align-items: flex-start;
+  gap: var(--hs-s3);
+  padding: var(--hs-s3) var(--hs-s4);
+  list-style: none;
+  cursor: pointer;
+  font: 600 var(--hs-fs-lg)/1.3 var(--hs-font-ui);
+  color: var(--hs-heading);}
+#ae-six-offshore-riser-types-static-checks details.hs-panel > summary::-webkit-details-marker{display: none;}
+#ae-six-offshore-riser-types-static-checks details.hs-panel > summary::after{content: "+";
+  margin-left: auto;
+  padding-left: var(--hs-s3);
+  font: 700 22px/1 var(--hs-font-ui);
+  color: var(--hs-kicker);}
+#ae-six-offshore-riser-types-static-checks details.hs-panel[open] > summary{border-bottom: 1px solid var(--hs-line);}
+#ae-six-offshore-riser-types-static-checks details.hs-panel[open] > summary::after{content: "\2212";}
+#ae-six-offshore-riser-types-static-checks .hs-panel-body{padding: var(--hs-s4);}
+#ae-six-offshore-riser-types-static-checks details.hs-disclosure > summary{display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  font: 600 var(--hs-fs-sm)/1.4 var(--hs-font-ui);
+  color: var(--hs-link);}
+#ae-six-offshore-riser-types-static-checks details.hs-disclosure > summary::-webkit-details-marker{display: none;}
+#ae-six-offshore-riser-types-static-checks details.hs-disclosure > summary::before{content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  font: 700 12px/1 var(--hs-font-ui);
+  color: var(--hs-heading);
+  border: 1px solid var(--hs-line-strong);}
+#ae-six-offshore-riser-types-static-checks details.hs-disclosure[open] > summary::before{content: "\2212";}
+#ae-six-offshore-riser-types-static-checks .hs-list-square{list-style: none; margin: 0 0 var(--hs-s3); padding: 0;}
+#ae-six-offshore-riser-types-static-checks .hs-list-square > li{position: relative; margin: 0 0 var(--hs-s1); padding-left: 16px;}
+#ae-six-offshore-riser-types-static-checks .hs-list-square > li::before{content: "";
+  position: absolute;
+  left: 0;
+  top: .6em;
+  width: var(--hs-sq);
+  height: var(--hs-sq);
+  background: var(--hs-accent);}
+#ae-six-offshore-riser-types-static-checks .hs-field{width: 100%;
+  min-width: 0;
+  padding: 7px 9px;
+  font: var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-text);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line-mid);
+  border-radius: var(--hs-radius-sm);}
+#ae-six-offshore-riser-types-static-checks .hs-field::placeholder{color: var(--hs-text-muted);}
+#ae-six-offshore-riser-types-static-checks .hs-option{display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  font: var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-text);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-radius: var(--hs-radius-sm);
+  cursor: pointer;}
+#ae-six-offshore-riser-types-static-checks .hs-option:hover{border-color: var(--hs-line-mid);}
+#ae-six-offshore-riser-types-static-checks .hs-option:has(input:checked){background: var(--hs-select);
+  border-color: var(--hs-line-strong);
+  box-shadow: inset 4px 0 0 var(--hs-accent);}
+#ae-six-offshore-riser-types-static-checks .hs-topbar{position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--hs-surface);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-bottom: 1px solid var(--hs-line);
+  box-shadow: var(--hs-shadow-1);}
+#ae-six-offshore-riser-types-static-checks .hs-footer{margin-top: var(--hs-s7);
+  padding: var(--hs-s5) 0 var(--hs-s6);
+  font: var(--hs-fs-sm)/1.55 var(--hs-font-ui);
+  color: var(--hs-on-band);
+  background: var(--hs-band);
+  border-top: var(--hs-rule) solid var(--hs-band-accent);}
+#ae-six-offshore-riser-types-static-checks .hs-footer a{color: var(--hs-on-band); text-decoration-color: var(--hs-band-accent);}
+#ae-six-offshore-riser-types-static-checks .hs-footer .hs-kicker{color: var(--hs-band-accent);}
+#ae-six-offshore-riser-types-static-checks .hs-toast{position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 50;
+  transform: translateX(-50%);
+  max-width: min(92vw, 640px);
+  padding: 10px 16px;
+  font: 600 var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-on-band);
+  background: var(--hs-band);
+  border-top: var(--hs-rule) solid var(--hs-band-accent);
+  box-shadow: var(--hs-shadow-2);}
+#ae-six-offshore-riser-types-static-checks .hs-prose{max-width: 780px;}
+#ae-six-offshore-riser-types-static-checks .hs-prose p,#ae-six-offshore-riser-types-static-checks .hs-prose li{line-height: 1.58;}
+#ae-six-offshore-riser-types-static-checks .hs-prose h2{margin-top: var(--hs-s6);
+  padding-top: var(--hs-s3);
+  border-top: var(--hs-rule-section) solid var(--hs-line-strong);}
+#ae-six-offshore-riser-types-static-checks .hs-prose h3{margin-top: var(--hs-s5);}
+#ae-six-offshore-riser-types-static-checks .hs-prose ul{list-style: none; padding-left: 0;}
+#ae-six-offshore-riser-types-static-checks .hs-prose ul > li{position: relative; padding-left: 16px; margin-bottom: var(--hs-s1);}
+#ae-six-offshore-riser-types-static-checks .hs-prose ul > li::before{content: ""; position: absolute; left: 0; top: .62em;
+  width: var(--hs-sq); height: var(--hs-sq); background: var(--hs-accent);}
+#ae-six-offshore-riser-types-static-checks .hs-prose ol{padding-left: 1.5em;}
+#ae-six-offshore-riser-types-static-checks .hs-prose ol > li::marker{font: 700 var(--hs-fs-sm) var(--hs-font-ui); color: var(--hs-heading);}
+#ae-six-offshore-riser-types-static-checks .hs-prose blockquote{margin: var(--hs-s4) 0; padding: var(--hs-s3) var(--hs-s4);
+  background: var(--hs-surface-2); border-left: 4px solid var(--hs-accent);}
+#ae-six-offshore-riser-types-static-checks .hs-prose code{padding: 1px 4px; background: var(--hs-surface-2); border: 1px solid var(--hs-line);}
+#ae-six-offshore-riser-types-static-checks .hs-prose pre{padding: var(--hs-s3); overflow-x: auto; background: var(--hs-code-bg); border: 1px solid var(--hs-line);}
+#ae-six-offshore-riser-types-static-checks .hs-prose pre code{padding: 0; border: 0; background: none;}
+#ae-six-offshore-riser-types-static-checks svg.hs-chart{display: block; width: 100%; height: auto; overflow: visible; font-family: var(--hs-font-ui);}
+#ae-six-offshore-riser-types-static-checks .hs-ch-axis{stroke: var(--hs-line-mid); stroke-width: 1;}
+#ae-six-offshore-riser-types-static-checks .hs-ch-grid{stroke: var(--hs-line); stroke-width: 1;}
+#ae-six-offshore-riser-types-static-checks .hs-ch-s1{fill: var(--hs-chart-1);}
+#ae-six-offshore-riser-types-static-checks .hs-ch-s2{fill: var(--hs-chart-2);}
+#ae-six-offshore-riser-types-static-checks .hs-ch-value{font-size: 12px; font-weight: 600; fill: var(--hs-text);}
+#ae-six-offshore-riser-types-static-checks .hs-ch-label{font-size: 11px; font-weight: 600; fill: var(--hs-text);}
+#ae-six-offshore-riser-types-static-checks .hs-ch-note{font-size: 11px; fill: var(--hs-text-muted);}
+#ae-six-offshore-riser-types-static-checks .hs-ch-hit{fill: transparent;}
+#ae-six-offshore-riser-types-static-checks .hs-ch-col:hover .hs-ch-bar,#ae-six-offshore-riser-types-static-checks .hs-ch-col:focus .hs-ch-bar{fill-opacity: .8;}
+#ae-six-offshore-riser-types-static-checks .hs-ch-col:focus{outline: none;}
+#ae-six-offshore-riser-types-static-checks .hs-ch-col:focus .hs-ch-hit{stroke: var(--hs-focus); stroke-width: 1.5;}
+#ae-six-offshore-riser-types-static-checks .hs-key{display: inline-block; width: 9px; height: 9px; margin-right: 6px; background: var(--hs-line-mid);}
+#ae-six-offshore-riser-types-static-checks .hs-key-1{background: var(--hs-chart-1);}
+#ae-six-offshore-riser-types-static-checks .hs-key-2{background: var(--hs-chart-2);}
+@media (max-width: 640px) {
+#ae-six-offshore-riser-types-static-checks{--hs-gutter: 16px; --hs-gap: 14px;}
+#ae-six-offshore-riser-types-static-checks .hs-card{padding: var(--hs-s3);}
+#ae-six-offshore-riser-types-static-checks .hs-panel-body{padding: var(--hs-s3);}
+#ae-six-offshore-riser-types-static-checks details.hs-panel > summary{padding: var(--hs-s3); font-size: var(--hs-fs-body);}
+}
+@media print {
+#ae-six-offshore-riser-types-static-checks .hs-topbar{position: static; box-shadow: none;}
+#ae-six-offshore-riser-types-static-checks .hs-card,#ae-six-offshore-riser-types-static-checks details.hs-panel{box-shadow: none; break-inside: avoid;}
+#ae-six-offshore-riser-types-static-checks .hs-toast{display: none !important;}
+@page {margin: 14mm 12mm;}
+#ae-six-offshore-riser-types-static-checks button,#ae-six-offshore-riser-types-static-checks .hs-btn,#ae-six-offshore-riser-types-static-checks .hs-btn-sm,#ae-six-offshore-riser-types-static-checks .hs-no-print{display: none !important;}
+#ae-six-offshore-riser-types-static-checks h1,#ae-six-offshore-riser-types-static-checks h2,#ae-six-offshore-riser-types-static-checks h3,#ae-six-offshore-riser-types-static-checks h4{break-after: avoid;}
+#ae-six-offshore-riser-types-static-checks p,#ae-six-offshore-riser-types-static-checks li{orphans: 3; widows: 3;}
+}
+#ae-six-offshore-riser-types-static-checks.hs-doc,#ae-six-offshore-riser-types-static-checks .hs-doc{--hs-font-ui: "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, Helvetica, Arial, sans-serif;
+  --hs-font-body: var(--hs-font-ui);
+  --hs-fs-xs: 13px;
+  --hs-fs-sm: 15px;
+  --hs-fs-body: 17px;
+  --hs-fs-md: var(--hs-fs-body);
+  --hs-fs-lg: 20px;
+  --hs-fs-h1: calc(var(--hs-fs-body) * 2);
+  --hs-fs-h2: calc(var(--hs-fs-body) * 1.5);
+  --hs-fs-h3: calc(var(--hs-fs-body) * 1.2);
+  --hs-lh: 1.6;
+  --hs-lh-tight: 1.25;
+  --hs-track-kicker: .12em;
+  --hs-measure: 66ch;
+  --hs-max: 920px;}
+@media (max-width: 640px) {
+#ae-six-offshore-riser-types-static-checks.hs-doc,#ae-six-offshore-riser-types-static-checks .hs-doc{--hs-fs-body: 16px;
+    --hs-fs-lg: 18px;
+    --hs-fs-h1: calc(var(--hs-fs-body) * 1.75);
+    --hs-fs-h2: calc(var(--hs-fs-body) * 1.4);
+    --hs-fs-h3: calc(var(--hs-fs-body) * 1.15);}
+}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) h1,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) h1{font-weight: 700; line-height: 1.2; letter-spacing: -.015em; margin-bottom: var(--hs-s3);}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) h2,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) h2{font-weight: 600; line-height: 1.25; margin-bottom: var(--hs-s4);}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) h3,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) h3{font-weight: 600; line-height: 1.3; letter-spacing: 0; margin-bottom: var(--hs-s3);}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) h4,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) h4{font-weight: 600; line-height: 1.4; letter-spacing: 0;}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) p,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) p{margin: 0 0 1em;}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) :is(p, li, dd, blockquote),#ae-six-offshore-riser-types-static-checks :where(.hs-doc) :is(p, li, dd, blockquote){max-width: var(--hs-measure);}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-deck,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-deck{font-style: normal; line-height: 1.5; max-width: var(--hs-measure);}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-callout,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-callout{max-width: calc(var(--hs-measure) + 2 * var(--hs-s4) + 4px); padding: var(--hs-s4) var(--hs-s4);}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-callout-title,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-callout-title{margin-bottom: var(--hs-s2);}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-section,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-section{margin-top: var(--hs-s7); padding-top: var(--hs-s5);}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-section-head,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-section-head{margin-bottom: var(--hs-s4); align-items: center;}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-step,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-step{min-width: 30px; height: 30px; font-size: 15px;}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-list-square > li,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-list-square > li{margin-bottom: var(--hs-s2);}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-list-square > li::before,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-list-square > li::before,#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-prose ul > li::before,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-prose ul > li::before{top: .68em;}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) :is(.hs-table, .hs-prose table),#ae-six-offshore-riser-types-static-checks :where(.hs-doc) :is(.hs-table, .hs-prose table){line-height: 1.5;}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) :is(.hs-table, .hs-prose table) caption,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) :is(.hs-table, .hs-prose table) caption{padding-bottom: var(--hs-s2); font-size: 14px;}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-table td,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-table td,#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-table th,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-table th,#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-prose table td,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-prose table td,#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-prose table th,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-prose table th{padding: 10px;}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-table thead th,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-table thead th,#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-prose table thead th,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-prose table thead th{padding: 10px;}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-footer,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-footer{line-height: 1.6;}
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) .hs-footer p,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) .hs-footer p{max-width: var(--hs-measure);}
+@media (max-width: 640px) {
+#ae-six-offshore-riser-types-static-checks:where(.hs-doc) nav li > a,#ae-six-offshore-riser-types-static-checks :where(.hs-doc) nav li > a{display: inline-flex; align-items: center; min-height: 44px;}
+}
+#ae-six-offshore-riser-types-static-checks p a,#ae-six-offshore-riser-types-static-checks li a,#ae-six-offshore-riser-types-static-checks td a,#ae-six-offshore-riser-types-static-checks dd a{overflow-wrap: anywhere;}
+#ae-six-offshore-riser-types-static-checks table td.rv-block,#ae-six-offshore-riser-types-static-checks table th.rv-block{overflow-wrap: break-word;}
+#ae-six-offshore-riser-types-static-checks .art{max-width:880px;margin:0 auto;padding:0 16px;
+--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8);
+--dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c);
+--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px}
+#ae-six-offshore-riser-types-static-checks .ig{margin:16px 0 20px}
+#ae-six-offshore-riser-types-static-checks .ig-title{font:700 1.05em/1.3 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--dk-head);margin:0 0 10px;max-width:none}
+#ae-six-offshore-riser-types-static-checks .ig-lead{margin:0 0 12px;font-size:.95em;max-width:none}
+#ae-six-offshore-riser-types-static-checks .ig-k{font-weight:700;color:var(--dk-kick)}
+#ae-six-offshore-riser-types-static-checks .ig-roles{width:100%;border-collapse:collapse;margin:0 0 4px;font:.9em/1.35 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif)}
+#ae-six-offshore-riser-types-static-checks .ig-roles th,#ae-six-offshore-riser-types-static-checks .ig-roles td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--dk-line)}
+#ae-six-offshore-riser-types-static-checks .ig-roles thead th{border-bottom:2px solid var(--dk-head);color:var(--dk-head);font-weight:700}
+#ae-six-offshore-riser-types-static-checks .ig-roles tbody th{font-weight:700;color:var(--dk-kick)}
+#ae-six-offshore-riser-types-static-checks .ig-roles tr.ig-dk{background:var(--dk-tint)}
+#ae-six-offshore-riser-types-static-checks .ig-roles tr.ig-dk th{border-left:4px solid var(--dk-core)}
+#ae-six-offshore-riser-types-static-checks .ig-roles strong{color:var(--dk-head)}
+#ae-six-offshore-riser-types-static-checks .ig-roles .ig-same{color:var(--hs-text-muted,#5b6770)}
+#ae-six-offshore-riser-types-static-checks .ig-key{margin:0 0 12px;max-width:none}
+#ae-six-offshore-riser-types-static-checks .ig-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+#ae-six-offshore-riser-types-static-checks .ig-p{border:1px solid var(--dk-line);border-top:4px solid var(--dk-head);padding:8px;background:var(--dk-surface)}
+#ae-six-offshore-riser-types-static-checks .ig-p p{margin:.2em 0;font-size:.92em;max-width:none}
+#ae-six-offshore-riser-types-static-checks .ig-act{border-top-color:var(--dk-core);background:var(--dk-tint)}
+#ae-six-offshore-riser-types-static-checks .hyp{border-left:4px solid var(--dk-kick);background:var(--dk-tint);padding:6px 12px;margin:10px 0}
+#ae-six-offshore-riser-types-static-checks .hs-table.num td:not(:first-child){text-align:right}
+#ae-six-offshore-riser-types-static-checks .hs-table.small{font-size:.86em}
+#ae-six-offshore-riser-types-static-checks .hs-table td.fac,#ae-six-offshore-riser-types-static-checks .hs-table th.fac{background:var(--dk-tint);border-left:3px solid #2BB2A6;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ae-six-offshore-riser-types-static-checks .cap{margin:.2em 0 1em}
+#ae-six-offshore-riser-types-static-checks ol.fn{margin:.4em 0 0 1.2em}
+#ae-six-offshore-riser-types-static-checks .series-line,#ae-six-offshore-riser-types-static-checks .pointer,#ae-six-offshore-riser-types-static-checks .closing{margin:.8em 0}
+#ae-six-offshore-riser-types-static-checks ul.cor{margin:.4em 0 .8em 1.2em;padding:0}
+#ae-six-offshore-riser-types-static-checks ul.cor>li{margin:.45em 0}
+#ae-six-offshore-riser-types-static-checks ul.cor ul{margin:.15em 0 0 1.1em;padding:0}
+#ae-six-offshore-riser-types-static-checks ul.cor ul li{margin:.15em 0}
+#ae-six-offshore-riser-types-static-checks ul.pub{margin:.2em 0 .8em 1.2em;padding:0}
+#ae-six-offshore-riser-types-static-checks ul.pub li{margin:.2em 0}
+@media (max-width:900px) {
+#ae-six-offshore-riser-types-static-checks .ig-grid{grid-template-columns:1fr 1fr}
+}
+#ae-six-offshore-riser-types-static-checks .ig-sum{margin:12px 0 18px}
+#ae-six-offshore-riser-types-static-checks .ig-sum figcaption{margin:.4em 0 0;text-align:center}
+#ae-six-offshore-riser-types-static-checks .nl-genre{margin:.4em 0 .8em 1.2em;padding:0}
+#ae-six-offshore-riser-types-static-checks .nl-genre li{margin:.3em 0}
+#ae-six-offshore-riser-types-static-checks .nl-cat h3{font-size:1em;margin:1em 0 .3em}
+#ae-six-offshore-riser-types-static-checks .nl-cat ul{margin:.2em 0 .6em 1.2em;padding:0}
+#ae-six-offshore-riser-types-static-checks .nl-cat li{margin:.2em 0}
+@media (max-width:600px) {
+#ae-six-offshore-riser-types-static-checks .ig-roles{font-size:.86em}
+#ae-six-offshore-riser-types-static-checks .ig-roles th,#ae-six-offshore-riser-types-static-checks .ig-roles td{padding:5px 6px}
+#ae-six-offshore-riser-types-static-checks .ig-grid{grid-template-columns:1fr}
+}
+#ae-six-offshore-riser-types-static-checks .rm{--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8);
+--dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c);
+--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+#ae-six-offshore-riser-types-static-checks .rm h2{font-size:1.1em;margin:.6em 0 .5em}
+#ae-six-offshore-riser-types-static-checks .rm-cat{margin:0 0 .4em;font-size:.92em;max-width:none}
+#ae-six-offshore-riser-types-static-checks .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-six-offshore-riser-types-static-checks .rm-c{position:relative;margin:0;max-width:none;font-family:var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);
+border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-six-offshore-riser-types-static-checks .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px;
+background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-six-offshore-riser-types-static-checks .rm-c:last-child::before{display:none}
+#ae-six-offshore-riser-types-static-checks .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core);
+border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-six-offshore-riser-types-static-checks .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px}
+#ae-six-offshore-riser-types-static-checks .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-six-offshore-riser-types-static-checks .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-six-offshore-riser-types-static-checks .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-six-offshore-riser-types-static-checks .rm-k{font-weight:700;color:var(--dk-kick);margin:.1em 0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em;max-width:none}
+#ae-six-offshore-riser-types-static-checks .rm-c ul{margin:.2em 0 0;padding-left:1.1em}
+#ae-six-offshore-riser-types-static-checks .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4;max-width:none}
+#ae-six-offshore-riser-types-static-checks .rm-done{background:var(--dk-tint)}
+#ae-six-offshore-riser-types-static-checks .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-six-offshore-riser-types-static-checks .rm-now .rm-k{color:var(--dk-on-now)}
+#ae-six-offshore-riser-types-static-checks .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-six-offshore-riser-types-static-checks .rm-now li{font-size:.98em}
+#ae-six-offshore-riser-types-static-checks .rm-now a{color:var(--dk-on-now)}
+#ae-six-offshore-riser-types-static-checks .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:600px) {
+#ae-six-offshore-riser-types-static-checks .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-six-offshore-riser-types-static-checks .rm-c{padding-top:8px}
+#ae-six-offshore-riser-types-static-checks .rm .ic{margin:0 0 4px}
+#ae-six-offshore-riser-types-static-checks .rm-c::before,#ae-six-offshore-riser-types-static-checks .rm-c:not(:first-child)::after{display:none}
+}
+#ae-six-offshore-riser-types-static-checks .fg{margin:18px 0 22px}
+#ae-six-offshore-riser-types-static-checks .fg ol.fn{margin:0 0 8px 1.2em;padding:0}
+#ae-six-offshore-riser-types-static-checks .fg ol.fn li{font-size:.86em;line-height:1.45;margin:.15em 0;max-width:none;color:var(--hs-text-muted,#5a6b76)}
+#ae-six-offshore-riser-types-static-checks .fg svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;border:1px solid var(--hs-line,#d0d7de)}
+#ae-six-offshore-riser-types-static-checks .fg figcaption{margin:.5em 0 0;font:600 .92em/1.4 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--hs-heading,#0b3d5c);text-align:center}
+#ae-six-offshore-riser-types-static-checks .fg .table-wrap{max-width:100%;overflow-x:auto}
+#ae-six-offshore-riser-types-static-checks .fg table.t1{width:100%;border-collapse:collapse;font-size:.86em}
+#ae-six-offshore-riser-types-static-checks .fg table.t1 th,#ae-six-offshore-riser-types-static-checks .fg table.t1 td{padding:6px 7px;border-bottom:1px solid var(--hs-line,#d0d7de);text-align:left;vertical-align:top}
+#ae-six-offshore-riser-types-static-checks .fg table.t1 thead th{border-bottom:2px solid var(--hs-heading,#0b3d5c)}
+#ae-six-offshore-riser-types-static-checks .fg table.t2 td:nth-child(4),#ae-six-offshore-riser-types-static-checks .fg table.t2 td:nth-child(5){text-align:right;font-variant-numeric:tabular-nums}
+#ae-six-offshore-riser-types-static-checks .ig-sum svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+#ae-six-offshore-riser-types-static-checks .art ul ul{margin:.2em 0 .3em 1.2em}
+#ae-six-offshore-riser-types-static-checks .appx ul{margin:.3em 0 .6em 1.2em}
+#ae-six-offshore-riser-types-static-checks .pending{font-style:italic}
+#ae-six-offshore-riser-types-static-checks .signoff{margin-top:1.2em}
+#ae-six-offshore-riser-types-static-checks .lead-facts{margin:10px 0 18px;padding:10px 14px 6px;border-left:4px solid var(--hs-accent,#2BB2A6);background:var(--hs-surface-2,#eef4f8)}
+#ae-six-offshore-riser-types-static-checks .lead-facts ul{margin:.2em 0 .3em 1.1em;padding:0}
+#ae-six-offshore-riser-types-static-checks .lead-facts li{margin:.3em 0}
+#ae-six-offshore-riser-types-static-checks .runin{margin:.9em 0 .3em}
+#ae-six-offshore-riser-types-static-checks .runin strong{color:var(--hs-heading,#0b3d5c)}
+#ae-six-offshore-riser-types-static-checks .pair{display:grid;grid-template-columns:1fr;gap:4px 22px;align-items:start}
+#ae-six-offshore-riser-types-static-checks .ch{--ch-c0:#2a9d8f;--ch-c1:#6a5fb0;--ch-c2:#b5651d;--ch-ink:var(--hs-text,#26323a);--ch-mut:var(--hs-text-muted,#5a6b76);--ch-grid:var(--hs-line,#d0d7de);--ch-bg:var(--hs-surface,#fff);position:relative}
+#ae-six-offshore-riser-types-static-checks .ch .s0{--c:var(--ch-c0)}
+#ae-six-offshore-riser-types-static-checks .ch .s1{--c:var(--ch-c1)}
+#ae-six-offshore-riser-types-static-checks .ch .s2{--c:var(--ch-c2)}
+#ae-six-offshore-riser-types-static-checks .ch svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;border:1px solid var(--ch-grid);background:var(--ch-bg);font-family:var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif)}
+#ae-six-offshore-riser-types-static-checks .ch .bar{fill:var(--c)}
+#ae-six-offshore-riser-types-static-checks .ch .ln{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round}
+#ae-six-offshore-riser-types-static-checks .ch .gr{stroke:var(--ch-grid);stroke-width:1}
+#ae-six-offshore-riser-types-static-checks .ch .ax{stroke:var(--ch-mut);stroke-width:1}
+#ae-six-offshore-riser-types-static-checks .ch .lim{stroke:var(--ch-ink);stroke-width:1.6;stroke-dasharray:5 3}
+#ae-six-offshore-riser-types-static-checks .ch text{fill:var(--ch-ink);font-size:11px}
+#ae-six-offshore-riser-types-static-checks .ch text.mut{fill:var(--ch-mut)}
+#ae-six-offshore-riser-types-static-checks .ch text.val{font-weight:700}
+#ae-six-offshore-riser-types-static-checks .ch .hit{fill:transparent;cursor:default}
+#ae-six-offshore-riser-types-static-checks .ch .hit:focus{outline:none;stroke:var(--ch-ink);stroke-width:1.5}
+#ae-six-offshore-riser-types-static-checks .ch-toggles{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center;margin:0 0 8px}
+#ae-six-offshore-riser-types-static-checks .ch-tg{font:inherit;font-size:.84em;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--ch-grid);border-radius:14px;background:var(--ch-bg);color:var(--ch-ink);cursor:pointer}
+#ae-six-offshore-riser-types-static-checks .ch-tg[aria-pressed="false"]{opacity:.55;text-decoration:line-through}
+#ae-six-offshore-riser-types-static-checks .ch-tg .sw{display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--c)}
+#ae-six-offshore-riser-types-static-checks .ch-tip{position:absolute;pointer-events:none;z-index:5;max-width:260px;padding:6px 8px;font-size:.8em;line-height:1.35;background:var(--ch-bg);color:var(--ch-ink);border:1px solid var(--ch-mut);border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.15);display:none}
+#ae-six-offshore-riser-types-static-checks .li-box{margin:22px 0;padding:12px 16px;border:1px solid var(--hs-line,#d0d7de);border-left:4px solid var(--hs-accent,#2BB2A6);background:var(--hs-surface-2,#eef4f8)}
+#ae-six-offshore-riser-types-static-checks .li-box p,#ae-six-offshore-riser-types-static-checks .li-box li{font-size:.92em}
+#ae-six-offshore-riser-types-static-checks .li-box ul{margin:.3em 0 .5em 1.1em;padding:0}
+#ae-six-offshore-riser-types-static-checks .revs{margin:.2em 0 .6em 1.1em;padding:0}
+#ae-six-offshore-riser-types-static-checks .exec{margin:18px 0 10px;padding:10px 16px;border-left:4px solid var(--hs-heading,#0b3d5c)}
+#ae-six-offshore-riser-types-static-checks .cf{display:inline-block;padding:0 6px;border:1px dashed var(--hs-text-muted,#5a6b76);border-radius:3px;font-family:var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);font-size:.8em;white-space:nowrap}
+#ae-six-offshore-riser-types-static-checks .series-promise{margin:0 0 10px}
+#ae-six-offshore-riser-types-static-checks .rm-plan{border-style:dashed;border-color:var(--dk-rim)}
+#ae-six-offshore-riser-types-static-checks .rm-sub{font-size:.85em;margin:.1em 0 .3em;max-width:none}
+#ae-six-offshore-riser-types-static-checks .tools th,#ae-six-offshore-riser-types-static-checks .tools td{vertical-align:top}
+</style>
+<style>/* In-article links: #1d5fa8, at least 4.5:1 on every article ground. */
+#ae-six-offshore-riser-types-static-checks a{color:#1d5fa8}
+#ae-six-offshore-riser-types-static-checks [hidden]{display:none}
+#ae-six-offshore-riser-types-static-checks .follow{margin-top:28px}
+/* Narrow screens: grid items may shrink below their tables' width, so the tables scroll inside their own wrapper. */
+#ae-six-offshore-riser-types-static-checks .pair>*{min-width:0}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-six-offshore-riser-types-static-checks" class="hs-doc ae-article-scope">
+<main id="main" class="art"><article>
+<header class="art-head">
+<p class="hs-kicker">Riser analysis · Part 1</p>
+<h1 id="title">Six offshore riser types: static checks and governing inputs</h1>
+<p class="masthead-line hs-small">The Deckhand Chronicles is AceEngineer's newsletter on building AI into everyday engineering work.</p>
+</header>
+
+<section class="exec" aria-label="Executive summary">
+<p class="hs-kicker">Executive summary</p>
+<p><strong>Objective.</strong> Show which static analysis can be done today for each of six riser types, and which inputs govern, before any dynamic analysis.</p>
+<p>This is part 1 of the Riser analysis series: the map of riser types. One static configuration is worked for each type, with its governing check and its deciding inputs. The steel catenary and steel lazy-wave results rebuild from public inputs with the code that ships with this article (<a href="../assets/articles/six-offshore-riser-types-static-checks/code/README.md">code folder</a>, MIT licence). The top-tensioned, flexible lazy-S, hybrid and drilling results are marked <span class="cf">method shown, code to follow</span>: the method is described, and their solvers and inputs are to be published with tests.</p>
+</section>
+
+<section class="lead-facts" aria-label="Key facts">
+<ul>
+<li>One static configuration is worked for each of six riser types, in 500 m to 2,000 m of water, and each solver is checked against a closed-form reference.</li>
+<li>Five configurations meet every assumed screening limit checked, at 5 % to 62 % of the limits checked.</li>
+<li>The drilling riser's mean lower flex-joint angle, 2.97°, is above the assumed 2.0° limit; a mean vessel position 1.4 m to 15.1 m up-current keeps both flex-joint angles within 2.0°.</li>
+</ul>
+</section>
+
+<figure class="ig-sum" id="summary"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 904" role="img" aria-label="Summary infographic. Six small riser stack-ups side by side between the sea surface and the seabed, with the Deckhand mark at the surface beside them: a top-tensioned riser in 1,000 m, a steel catenary in 1,500 m, a steel lazy-wave in 2,000 m with small buoyancy modules on its buoyed section, a flexible lazy-S over a mid-water arch in 500 m, a hybrid riser under a buoyancy can with a flexible jumper in 1,500 m, and a drilling riser in 1,524 m marked 2.97 degrees above 2.0 degrees. Objective: Show what static analysis covers today for six riser types: two from the open-source library, four from standalone solvers (code to follow). Starting point: A public drilling riser component table, the library&#x27;s steel catenary and lazy-wave worked cases, and assumed screening inputs, in 500 m to 2,000 m of water. Key analysis: One static configuration per riser type, each checked against a closed-form reference; each key input moved by 1 % and 5 % to find the inputs that govern. Analysis findings: Each solver agrees with its closed-form reference; with bending stiffness, the beam angles differ from the taut string by up to 9.7 %. Five meet every assumed screening limit checked, at 5 % to 62 % of the limit. Drilling riser: the mean lower flex-joint angle, 2.97°, is above the assumed 2.0° limit; a vessel position 1.4 m to 15.1 m up-current keeps both flex-joint angles within 2.0°. The end angles of the drilling and top-tensioned risers, the lazy-S bend radius and the hybrid base tension move more than the input that changes them. Recommendation: A static check of each candidate riser type at the first step of a field development, against its closed-form reference and with project limits in place of the assumed ones, is recommended before dynamic analysis." font-family="Arial,Helvetica,sans-serif"><rect x="0.5" y="0.5" width="359" height="904" fill="#ffffff" stroke="#d0d7de"/><rect x="0.5" y="0.5" width="359" height="44" fill="#0b3d5c"/><text x="14.0" y="19.0" font-size="10" text-anchor="start" font-weight="700" fill="#3FC4B8" letter-spacing="1.5">DECKHAND · SUMMARY</text><text x="14.0" y="36.0" font-size="13.5" text-anchor="start" font-weight="700" fill="#ffffff">Six riser types, one static configuration each</text><rect x="12" y="74" width="336" height="104" fill="#e6eef4"/><line x1="12" y1="74" x2="348" y2="74" stroke="#427298" stroke-width="1.2" stroke-dasharray="4 3"/><rect x="12" y="178" width="336" height="6" fill="#b9a983"/><g transform="translate(14 48) scale(0.0909) translate(-14 -14)" aria-hidden="true">
+
+  <g transform="translate(20 10)">
+      <path d="M0 10h130c58 0 100 42 100 100s-42 100-100 100H0z" fill="#0B3D91"/>
+      <path d="M38 72c20-32 64-32 84 0v76c-20 32-64 32-84 0z" fill="#2BB2A6" opacity=".85"/>
+
+      <path d="M118 150c10 14 8 30 -6 40c-12 9 -16 18 -10 28" fill="none" stroke="#0B3D91" stroke-width="14" stroke-linecap="round"/>
+      <path d="M118 150c10 14 8 30 -6 40c-12 9 -16 18 -10 28" fill="none" stroke="#2BB2A6" stroke-width="11" stroke-linecap="round"/>
+      <path d="M30 80c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#0B3D91" stroke-width="15" stroke-linecap="round"/>
+      <path d="M30 80c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#2BB2A6" stroke-width="12" stroke-linecap="round"/>
+      <line x1="33.7" y1="76.5" x2="29.2" y2="87.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="36.3" y1="79.9" x2="32.6" y2="90.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39.2" y1="83.0" x2="36.2" y2="94.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="42.2" y1="85.9" x2="40.1" y2="97.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="45.5" y1="88.6" x2="44.3" y2="100.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="49.1" y1="91.0" x2="48.6" y2="102.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52.8" y1="93.3" x2="53.2" y2="104.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="56.7" y1="95.2" x2="58.0" y2="106.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60.9" y1="96.9" x2="63.0" y2="108.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65.3" y1="98.3" x2="68.2" y2="109.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="69.9" y1="99.5" x2="73.5" y2="110.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="74.7" y1="100.3" x2="79.1" y2="110.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="79.7" y1="100.8" x2="84.8" y2="111.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="84.9" y1="101.0" x2="90.6" y2="110.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89.9" y1="100.8" x2="96.3" y2="110.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="94.8" y1="100.4" x2="101.8" y2="109.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="99.4" y1="99.6" x2="107.1" y2="108.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="103.9" y1="98.5" x2="112.2" y2="106.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108.2" y1="97.2" x2="117.0" y2="104.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112.4" y1="95.6" x2="121.6" y2="102.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116.3" y1="93.7" x2="126.0" y2="99.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120.0" y1="91.6" x2="130.2" y2="97.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="123.5" y1="89.3" x2="134.1" y2="93.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="126.9" y1="86.6" x2="137.7" y2="90.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="130.0" y1="83.8" x2="141.1" y2="86.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="132.9" y1="80.7" x2="144.2" y2="82.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="29.4" y1="79.8" x2="33.4" y2="83.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32.4" y1="83.3" x2="36.4" y2="87.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="35.7" y1="86.5" x2="39.7" y2="90.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39.2" y1="89.5" x2="43.2" y2="93.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="42.9" y1="92.3" x2="46.9" y2="96.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="46.8" y1="94.8" x2="50.8" y2="98.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="51.0" y1="97.0" x2="55.0" y2="101.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="55.4" y1="98.9" x2="59.4" y2="102.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="60.0" y1="100.6" x2="64.0" y2="104.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="64.7" y1="101.9" x2="68.7" y2="105.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="69.7" y1="102.9" x2="73.7" y2="106.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="74.9" y1="103.6" x2="78.9" y2="107.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="80.3" y1="104.0" x2="84.3" y2="108.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="85.7" y1="104.0" x2="89.7" y2="108.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="91.1" y1="103.6" x2="95.1" y2="107.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="96.3" y1="102.9" x2="100.3" y2="106.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="101.3" y1="101.9" x2="105.3" y2="105.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="106.0" y1="100.6" x2="110.0" y2="104.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="110.6" y1="98.9" x2="114.6" y2="102.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="115.0" y1="97.0" x2="119.0" y2="101.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="119.2" y1="94.8" x2="123.2" y2="98.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="123.1" y1="92.3" x2="127.1" y2="96.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="126.8" y1="89.5" x2="130.8" y2="93.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="130.3" y1="86.5" x2="134.3" y2="90.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="133.6" y1="83.3" x2="137.6" y2="87.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="136.6" y1="79.8" x2="140.6" y2="83.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M30 110c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#0B3D91" stroke-width="15" stroke-linecap="round"/>
+      <path d="M30 110c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#2BB2A6" stroke-width="12" stroke-linecap="round"/>
+      <line x1="33.7" y1="106.5" x2="29.2" y2="117.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="36.3" y1="109.9" x2="32.6" y2="120.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39.2" y1="113.0" x2="36.2" y2="124.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="42.2" y1="115.9" x2="40.1" y2="127.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="45.5" y1="118.6" x2="44.3" y2="130.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="49.1" y1="121.0" x2="48.6" y2="132.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52.8" y1="123.3" x2="53.2" y2="134.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="56.7" y1="125.2" x2="58.0" y2="136.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60.9" y1="126.9" x2="63.0" y2="138.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65.3" y1="128.3" x2="68.2" y2="139.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="69.9" y1="129.5" x2="73.5" y2="140.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="74.7" y1="130.3" x2="79.1" y2="140.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="79.7" y1="130.8" x2="84.8" y2="141.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="84.9" y1="131.0" x2="90.6" y2="140.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89.9" y1="130.8" x2="96.3" y2="140.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="94.8" y1="130.4" x2="101.8" y2="139.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="99.4" y1="129.6" x2="107.1" y2="138.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="103.9" y1="128.5" x2="112.2" y2="136.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108.2" y1="127.2" x2="117.0" y2="134.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112.4" y1="125.6" x2="121.6" y2="132.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116.3" y1="123.7" x2="126.0" y2="129.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120.0" y1="121.6" x2="130.2" y2="127.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="123.5" y1="119.3" x2="134.1" y2="123.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="126.9" y1="116.6" x2="137.7" y2="120.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="130.0" y1="113.8" x2="141.1" y2="116.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="132.9" y1="110.7" x2="144.2" y2="112.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="29.4" y1="109.8" x2="33.4" y2="113.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32.4" y1="113.3" x2="36.4" y2="117.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="35.7" y1="116.5" x2="39.7" y2="120.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39.2" y1="119.5" x2="43.2" y2="123.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="42.9" y1="122.3" x2="46.9" y2="126.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="46.8" y1="124.8" x2="50.8" y2="128.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="51.0" y1="127.0" x2="55.0" y2="131.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="55.4" y1="128.9" x2="59.4" y2="132.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="60.0" y1="130.6" x2="64.0" y2="134.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="64.7" y1="131.9" x2="68.7" y2="135.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="69.7" y1="132.9" x2="73.7" y2="136.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="74.9" y1="133.6" x2="78.9" y2="137.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="80.3" y1="134.0" x2="84.3" y2="138.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="85.7" y1="134.0" x2="89.7" y2="138.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="91.1" y1="133.6" x2="95.1" y2="137.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="96.3" y1="132.9" x2="100.3" y2="136.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="101.3" y1="131.9" x2="105.3" y2="135.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="106.0" y1="130.6" x2="110.0" y2="134.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="110.6" y1="128.9" x2="114.6" y2="132.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="115.0" y1="127.0" x2="119.0" y2="131.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="119.2" y1="124.8" x2="123.2" y2="128.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="123.1" y1="122.3" x2="127.1" y2="126.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="126.8" y1="119.5" x2="130.8" y2="123.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="130.3" y1="116.5" x2="134.3" y2="120.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="133.6" y1="113.3" x2="137.6" y2="117.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="136.6" y1="109.8" x2="140.6" y2="113.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M30 140c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#0B3D91" stroke-width="15" stroke-linecap="round"/>
+      <path d="M30 140c12 16 31 26 55 26s43-10 55-26" fill="none" stroke="#2BB2A6" stroke-width="12" stroke-linecap="round"/>
+      <line x1="33.7" y1="136.5" x2="29.2" y2="147.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="36.3" y1="139.9" x2="32.6" y2="150.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="39.2" y1="143.0" x2="36.2" y2="154.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="42.2" y1="145.9" x2="40.1" y2="157.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="45.5" y1="148.6" x2="44.3" y2="160.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="49.1" y1="151.0" x2="48.6" y2="162.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52.8" y1="153.3" x2="53.2" y2="164.7" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="56.7" y1="155.2" x2="58.0" y2="166.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60.9" y1="156.9" x2="63.0" y2="168.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65.3" y1="158.3" x2="68.2" y2="169.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="69.9" y1="159.5" x2="73.5" y2="170.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="74.7" y1="160.3" x2="79.1" y2="170.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="79.7" y1="160.8" x2="84.8" y2="171.1" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="84.9" y1="161.0" x2="90.6" y2="170.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89.9" y1="160.8" x2="96.3" y2="170.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="94.8" y1="160.4" x2="101.8" y2="169.5" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="99.4" y1="159.6" x2="107.1" y2="168.2" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="103.9" y1="158.5" x2="112.2" y2="166.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108.2" y1="157.2" x2="117.0" y2="164.6" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112.4" y1="155.6" x2="121.6" y2="162.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116.3" y1="153.7" x2="126.0" y2="159.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="120.0" y1="151.6" x2="130.2" y2="157.0" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="123.5" y1="149.3" x2="134.1" y2="153.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="126.9" y1="146.6" x2="137.7" y2="150.4" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="130.0" y1="143.8" x2="141.1" y2="146.8" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="132.9" y1="140.7" x2="144.2" y2="142.9" stroke="#0E7E88" stroke-width="3" stroke-linecap="round"/>
+      <line x1="29.4" y1="139.8" x2="33.4" y2="143.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32.4" y1="143.3" x2="36.4" y2="147.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="35.7" y1="146.5" x2="39.7" y2="150.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39.2" y1="149.5" x2="43.2" y2="153.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="42.9" y1="152.3" x2="46.9" y2="156.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="46.8" y1="154.8" x2="50.8" y2="158.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="51.0" y1="157.0" x2="55.0" y2="161.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="55.4" y1="158.9" x2="59.4" y2="162.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="60.0" y1="160.6" x2="64.0" y2="164.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="64.7" y1="161.9" x2="68.7" y2="165.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="69.7" y1="162.9" x2="73.7" y2="166.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="74.9" y1="163.6" x2="78.9" y2="167.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="80.3" y1="164.0" x2="84.3" y2="168.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="85.7" y1="164.0" x2="89.7" y2="168.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="91.1" y1="163.6" x2="95.1" y2="167.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="96.3" y1="162.9" x2="100.3" y2="166.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="101.3" y1="161.9" x2="105.3" y2="165.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="106.0" y1="160.6" x2="110.0" y2="164.6" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="110.6" y1="158.9" x2="114.6" y2="162.9" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="115.0" y1="157.0" x2="119.0" y2="161.0" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="119.2" y1="154.8" x2="123.2" y2="158.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="123.1" y1="152.3" x2="127.1" y2="156.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="126.8" y1="149.5" x2="130.8" y2="153.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="130.3" y1="146.5" x2="134.3" y2="150.5" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="133.6" y1="143.3" x2="137.6" y2="147.3" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="136.6" y1="139.8" x2="140.6" y2="143.8" stroke="#B9F5E6" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="18" y="48" width="20" height="120" fill="#0B3D91"/>
+      <path d="M16 52c0-6.6 5.4-12 12-12s12 5.4 12 12-5.4 12-12 12-12-5.4-12-12z" fill="#0B3D91"/>
+    </g>
+    <g transform="translate(165 118) rotate(235) scale(0.95)" fill="#FFFFFF" stroke="#0B3D91" stroke-width="2.5">
+      <rect x="-19" y="0" width="38" height="30" rx="11"/>
+      <rect x="-17" y="-24" width="9.5" height="28" rx="4.7"/>
+      <rect x="-6"  y="-29" width="9.5" height="33" rx="4.7"/>
+      <rect x="5"   y="-27" width="9.5" height="31" rx="4.7"/>
+      <rect x="16"  y="-19" width="9"   height="23" rx="4.5"/>
+      <rect x="-30" y="6" width="22" height="9.5" rx="4.7" transform="rotate(-26 -30 6)"/>
+    </g>
+</g><path d="M52.0 178.0 L53.0 175.9 L53.9 173.8 L54.8 171.8 L55.7 169.7 L56.5 167.6 L57.2 165.5 L57.9 163.4 L58.6 161.4 L59.3 159.3 L59.9 157.2 L60.5 155.1 L61.1 153.0 L61.6 151.0 L62.1 148.9 L62.6 146.8 L63.1 144.7 L63.6 142.6 L64.1 140.6 L64.5 138.5 L64.9 136.4 L65.4 134.3 L65.8 132.2 L66.1 130.2 L66.5 128.1 L66.9 126.0 L67.2 123.9 L67.6 121.8 L67.9 119.8 L68.2 117.7 L68.5 115.6 L68.8 113.5 L69.1 111.4 L69.4 109.4 L69.7 107.3 L70.0 105.2 L70.2 103.1 L70.5 101.0 L70.7 99.0 L70.9 96.9 L71.2 94.8 L71.4 92.7 L71.6 90.6 L71.8 88.6 L72.0 86.5 L72.2 84.4 L72.3 82.3 L72.5 80.2 L72.7 78.2 L72.8 76.1 L73.0 74.0" fill="none" stroke="#0b3d5c" stroke-width="1.4" stroke-linejoin="round"/><rect x="69.5" y="70.5" width="7" height="7" fill="#0b3d5c"/><text x="66.0" y="196.0" font-size="9" text-anchor="middle" font-weight="700" fill="#1d2b36">Top-</text><text x="66.0" y="206.0" font-size="9" text-anchor="middle" font-weight="700" fill="#1d2b36">tensioned</text><text x="66.0" y="217.0" font-size="8.5" text-anchor="middle" font-weight="normal" fill="#5a6b76">1,000 m</text><path d="M124.0 178.0 L139.0 178.0" fill="none" stroke="#0b3d5c" stroke-width="1.4" stroke-linejoin="round"/><path d="M124.0 178.0 L123.7 178.0 L123.3 177.9 L123.0 177.9 L122.7 177.8 L122.3 177.7 L122.0 177.5 L121.6 177.4 L121.3 177.2 L120.9 176.9 L120.6 176.7 L120.3 176.4 L119.9 176.1 L119.6 175.8 L119.2 175.4 L118.9 175.0 L118.5 174.6 L118.2 174.2 L117.9 173.7 L117.5 173.2 L117.2 172.7 L116.8 172.1 L116.5 171.6 L116.2 171.0 L115.8 170.3 L115.5 169.6 L115.1 168.9 L114.8 168.2 L114.4 167.4 L114.1 166.7 L113.8 165.8 L113.4 165.0 L113.1 164.1 L112.7 163.2 L112.4 162.2 L112.1 161.2 L111.7 160.2 L111.4 159.1 L111.0 158.0 L110.7 156.9 L110.3 155.8 L110.0 154.6 L109.7 153.3 L109.3 152.0 L109.0 150.7 L108.6 149.4 L108.3 148.0 L107.9 146.5 L107.6 145.1 L107.3 143.5 L106.9 142.0 L106.6 140.4 L106.2 138.7 L105.9 137.0 L105.6 135.3 L105.2 133.5 L104.9 131.7 L104.5 129.8 L104.2 127.9 L103.8 125.9 L103.5 123.8 L103.2 121.8 L102.8 119.6 L102.5 117.4 L102.1 115.2 L101.8 112.9 L101.4 110.5 L101.1 108.1 L100.8 105.6 L100.4 103.1 L100.1 100.5 L99.7 97.8 L99.4 95.1 L99.1 92.3 L98.7 89.4 L98.4 86.5 L98.0 83.5 L97.7 80.4 L97.3 77.2 L97.0 74.0" fill="none" stroke="#0b3d5c" stroke-width="1.4" stroke-linejoin="round"/><rect x="93.5" y="70.5" width="7" height="7" fill="#0b3d5c"/><text x="118.0" y="196.0" font-size="9" text-anchor="middle" font-weight="700" fill="#1d2b36">Steel</text><text x="118.0" y="206.0" font-size="9" text-anchor="middle" font-weight="700" fill="#1d2b36">catenary</text><text x="118.0" y="217.0" font-size="8.5" text-anchor="middle" font-weight="normal" fill="#5a6b76">1,500 m</text><path d="M182.8 178.0 L191.0 178.0" fill="none" stroke="#0b3d5c" stroke-width="1.4" stroke-linejoin="round"/><path d="M149.0 74.0 L149.1 78.3 L149.3 82.5 L149.4 86.5 L149.6 90.3 L149.7 94.0 L149.9 97.6 L150.0 101.0 L150.2 104.3 L150.3 107.5 L150.5 110.5 L150.6 113.4 L150.8 116.2 L150.9 118.9 L151.1 121.5 L151.2 124.0 L151.4 126.3 L151.5 128.6 L151.7 130.8 L151.8 132.9 L152.0 134.9 L152.1 136.9 L152.3 138.7 L152.4 140.5 L152.6 142.2 L152.7 143.8 L152.9 145.4 L153.0 146.9 L153.2 148.3 L153.3 149.6 L153.5 150.9 L153.6 152.2 L153.7 153.3 L153.9 154.5 L154.0 155.5 L154.2 156.5 L154.3 157.5 L154.5 158.4 L154.6 159.3 L154.8 160.1 L154.9 160.8 L155.1 161.6 L155.2 162.2 L155.4 162.9 L155.5 163.5 L155.7 164.0 L155.8 164.5 L156.0 165.0 L156.1 165.4 L156.3 165.8 L156.4 166.1 L156.6 166.4 L156.7 166.7 L156.9 167.0 L157.0 167.2 L157.2 167.3 L157.3 167.4 L157.5 167.5 L157.6 167.6 L157.8 167.6 L158.0 167.5 L158.3 167.3 L158.6 167.0 L158.9 166.6 L159.2 166.0 L159.5 165.2 L159.7 164.3 L160.0 163.3 L160.3 162.1 L160.6 160.8 L160.9 159.3 L161.1 157.6 L161.4 155.8 L161.7 153.7 L162.0 151.3 L162.4 149.0 L162.7 146.8 L163.0 144.8 L163.4 142.8 L163.7 141.0 L164.0 139.3 L164.4 137.8 L164.7 136.3 L165.0 134.9 L165.3 133.7 L165.7 132.5 L166.0 131.4 L166.3 130.5 L166.7 129.6 L167.0 128.9 L167.3 128.2 L167.6 127.6 L168.0 127.1 L168.3 126.7 L168.6 126.4 L169.0 126.2 L169.3 126.0 L169.6 126.0 L170.0 126.1 L170.4 126.2 L170.7 126.5 L171.1 126.9 L171.5 127.4 L171.8 128.0 L172.2 128.7 L172.5 129.5 L172.9 130.5 L173.3 131.5 L173.6 132.7 L174.0 134.0 L174.4 135.4 L174.7 137.0 L175.1 138.7 L175.5 140.5 L175.8 142.5 L176.2 144.6 L176.6 146.9 L176.9 149.3 L177.3 151.9 L177.7 154.7 L178.0 157.6 L178.4 160.7 L178.6 162.6 L178.9 164.4 L179.1 166.1 L179.3 167.6 L179.5 169.0 L179.8 170.3 L180.0 171.5 L180.2 172.6 L180.5 173.5 L180.7 174.4 L180.9 175.2 L181.2 175.9 L181.4 176.4 L181.6 176.9 L181.9 177.3 L182.1 177.6 L182.3 177.8 L182.5 178.0 L182.8 178.0" fill="none" stroke="#0b3d5c" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="161.7" cy="153.7" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(-82.3 161.7 153.7)"/><ellipse cx="162.4" cy="149.0" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(-81.4 162.4 149.0)"/><ellipse cx="163.0" cy="144.8" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(-80.3 163.0 144.8)"/><ellipse cx="163.7" cy="141.0" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(-79.0 163.7 141.0)"/><ellipse cx="164.4" cy="137.8" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(-77.4 164.4 137.8)"/><ellipse cx="165.0" cy="134.9" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(-75.3 165.0 134.9)"/><ellipse cx="165.7" cy="132.5" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(-72.7 165.7 132.5)"/><ellipse cx="166.3" cy="130.5" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(-69.1 166.3 130.5)"/><ellipse cx="167.0" cy="128.9" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(-63.9 167.0 128.9)"/><ellipse cx="167.6" cy="127.6" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(-56.1 167.6 127.6)"/><ellipse cx="168.3" cy="126.7" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(-43.3 168.3 126.7)"/><ellipse cx="169.0" cy="126.2" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(-21.9 169.0 126.2)"/><ellipse cx="169.6" cy="126.0" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(8.4 169.6 126.0)"/><ellipse cx="170.4" cy="126.2" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(36.6 170.4 126.2)"/><ellipse cx="171.1" cy="126.9" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(53.4 171.1 126.9)"/><ellipse cx="171.8" cy="128.0" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(63.0 171.8 128.0)"/><ellipse cx="172.5" cy="129.5" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(68.9 172.5 129.5)"/><ellipse cx="173.3" cy="131.5" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(72.9 173.3 131.5)"/><ellipse cx="174.0" cy="134.0" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(75.7 174.0 134.0)"/><ellipse cx="174.7" cy="137.0" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(77.9 174.7 137.0)"/><ellipse cx="175.5" cy="140.5" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(79.5 175.5 140.5)"/><ellipse cx="176.2" cy="144.6" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(80.9 176.2 144.6)"/><ellipse cx="176.9" cy="149.3" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(82.0 176.9 149.3)"/><ellipse cx="177.7" cy="154.7" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(82.9 177.7 154.7)"/><ellipse cx="178.4" cy="160.7" rx="1.9" ry="1.3" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.5" transform="rotate(83.2 178.4 160.7)"/><rect x="145.5" y="70.5" width="7" height="7" fill="#0b3d5c"/><text x="170.0" y="196.0" font-size="9" text-anchor="middle" font-weight="700" fill="#1d2b36">Steel</text><text x="170.0" y="206.0" font-size="9" text-anchor="middle" font-weight="700" fill="#1d2b36">lazy-wave</text><text x="170.0" y="217.0" font-size="8.5" text-anchor="middle" font-weight="normal" fill="#5a6b76">2,000 m</text><path d="M228.2 178.0 L243.0 178.0" fill="none" stroke="#0b3d5c" stroke-width="1.4" stroke-linejoin="round"/><path d="M201.0 74.0 L201.3 79.1 L201.5 83.8 L201.8 88.4 L202.0 92.7 L202.3 96.7 L202.6 100.6 L202.8 104.2 L203.1 107.6 L203.3 110.9 L203.6 114.0 L203.9 116.9 L204.1 119.6 L204.4 122.2 L204.6 124.7 L204.9 127.0 L205.1 129.2 L205.4 131.3 L205.7 133.2 L205.9 135.0 L206.2 136.8 L206.4 138.4 L206.7 140.0 L207.0 141.4 L207.2 142.8 L207.5 144.1 L207.7 145.3 L208.0 146.4 L208.3 147.5 L208.5 148.5 L208.8 149.4 L209.0 150.2 L209.3 151.1 L209.6 151.8 L209.8 152.5 L210.1 153.1 L210.3 153.7 L210.6 154.2 L210.8 154.7 L211.1 155.2 L211.4 155.6 L211.6 155.9 L211.9 156.2 L212.1 156.5 L212.4 156.7 L212.7 156.9 L212.9 157.0 L213.2 157.1 L213.4 157.2 L213.7 157.2 L214.1 157.2 L214.5 157.0 L214.9 156.8 L215.3 156.4 L215.7 156.0 L216.1 155.5 L216.5 154.8 L216.9 154.1 L217.3 153.2 L217.7 152.2 L218.1 151.1 L218.5 149.8 L218.9 148.4 L219.3 146.8 L219.6 149.5 L219.9 151.9 L220.2 154.2 L220.5 156.4 L220.8 158.4 L221.2 160.3 L221.5 162.0 L221.8 163.7 L222.1 165.2 L222.4 166.6 L222.7 167.9 L223.0 169.1 L223.3 170.2 L223.6 171.2 L223.9 172.1 L224.2 173.0 L224.5 173.8 L224.8 174.5 L225.2 175.1 L225.5 175.7 L225.8 176.2 L226.1 176.6 L226.4 177.0 L226.7 177.3 L227.0 177.6 L227.3 177.7 L227.6 177.9 L227.9 178.0 L228.2 178.0" fill="none" stroke="#0b3d5c" stroke-width="1.4" stroke-linejoin="round"/><line x1="219.3" y1="146.8" x2="219.3" y2="178.0" stroke="#5a6b76" stroke-width="0.8" stroke-dasharray="2 2"/><path d="M214.3 148.8 A 5 5 0 0 1 224.3 148.8 Z" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.6"/><rect x="197.5" y="70.5" width="7" height="7" fill="#0b3d5c"/><text x="222.0" y="196.0" font-size="9" text-anchor="middle" font-weight="700" fill="#1d2b36">Flexible</text><text x="222.0" y="206.0" font-size="9" text-anchor="middle" font-weight="700" fill="#1d2b36">lazy-S</text><text x="222.0" y="217.0" font-size="8.5" text-anchor="middle" font-weight="normal" fill="#5a6b76">500 m</text><path d="M260.0 178.0 L260.2 175.7 L260.4 173.4 L260.7 171.1 L260.9 168.8 L261.0 166.5 L261.2 164.2 L261.4 161.9 L261.6 159.6 L261.7 157.3 L261.9 154.9 L262.0 152.6 L262.2 150.3 L262.3 148.0 L262.5 145.7 L262.6 143.4 L262.7 141.1 L262.9 138.8 L263.0 136.5 L263.1 134.2 L263.2 131.9 L263.3 129.6 L263.4 127.3 L263.5 125.0 L263.6 122.7 L263.7 120.4 L263.8 118.1 L263.9 115.8 L264.0 113.5 L264.1 111.1 L264.2 108.8 L264.2 106.5 L264.3 104.2 L264.4 101.9 L264.5 99.6 L264.5 97.3 L264.6 95.0 L264.7 92.7 L264.7 90.4 L264.8 88.1 L264.8 85.8" fill="none" stroke="#0b3d5c" stroke-width="1.4" stroke-linejoin="round"/><path d="M264.8 84.4 L265.3 84.9 L265.7 85.3 L266.1 85.6 L266.5 86.0 L266.9 86.2 L267.3 86.5 L267.7 86.7 L268.2 86.9 L268.6 87.0 L269.0 87.1 L269.4 87.2 L269.8 87.3 L270.2 87.3 L270.6 87.3 L271.1 87.3 L271.5 87.3 L271.9 87.2 L272.3 87.1 L272.7 87.0 L273.1 86.8 L273.5 86.7 L274.0 86.4 L274.4 86.2 L274.8 85.9 L275.2 85.6 L275.6 85.2 L276.0 84.8 L276.4 84.3 L276.9 83.8 L277.3 83.2 L277.7 82.5 L278.1 81.8 L278.5 81.0 L278.9 80.1 L279.3 79.1 L279.8 78.0 L280.2 76.8 L280.6 75.5 L281.0 74.0" fill="none" stroke="#2a9d8f" stroke-width="1.4" stroke-linejoin="round"/><rect x="262.3" y="84.4" width="5.0" height="6.0" rx="1.5" fill="#e3a33b" stroke="#8a5a12" stroke-width="0.6"/><rect x="277.5" y="70.5" width="7" height="7" fill="#0b3d5c"/><text x="274.0" y="196.0" font-size="9" text-anchor="middle" font-weight="700" fill="#1d2b36">Hybrid</text><text x="274.0" y="217.0" font-size="8.5" text-anchor="middle" font-weight="normal" fill="#5a6b76">1,500 m</text><path d="M312.0 176.4 L312.5 173.8 L313.0 171.2 L313.3 168.7 L313.7 166.1 L314.0 163.6 L314.4 161.0 L314.7 158.4 L315.1 155.9 L315.4 153.3 L315.7 150.8 L316.0 148.2 L316.3 145.7 L316.6 143.1 L316.8 140.5 L317.1 138.0 L317.3 135.4 L317.6 132.9 L317.8 130.3 L318.0 127.7 L318.1 125.2 L318.3 122.6 L318.4 120.1 L318.5 117.5 L318.6 114.9 L318.7 112.4 L318.7 109.8 L318.7 107.3 L318.7 104.7 L318.6 102.1 L318.5 99.6 L318.4 97.0 L318.2 94.5 L318.0 91.9 L317.8 89.4 L317.5 86.8 L317.2 84.2 L316.9 81.7 L316.7 79.1 L316.4 76.6 L316.2 74.0" fill="none" stroke="#0b3d5c" stroke-width="1.4" stroke-linejoin="round"/><path d="M313.3 168.7 L313.7 166.1 L314.0 163.6 L314.4 161.0 L314.7 158.4 L315.1 155.9 L315.4 153.3 L315.7 150.8 L316.0 148.2 L316.3 145.7 L316.6 143.1 L316.8 140.5 L317.1 138.0 L317.3 135.4 L317.6 132.9 L317.8 130.3 L318.0 127.7 L318.1 125.2 L318.3 122.6 L318.4 120.1 L318.5 117.5 L318.6 114.9 L318.7 112.4 L318.7 109.8 L318.7 107.3 L318.7 104.7 L318.6 102.1 L318.5 99.6 L318.4 97.0 L318.2 94.5 L318.0 91.9 L317.8 89.4 L317.5 86.8" fill="none" stroke="#e3a33b" stroke-width="3.5" stroke-linejoin="round" stroke-opacity="0.9"/><path d="M313.3 168.7 L313.7 166.1 L314.0 163.6 L314.4 161.0 L314.7 158.4 L315.1 155.9 L315.4 153.3 L315.7 150.8 L316.0 148.2 L316.3 145.7 L316.6 143.1 L316.8 140.5 L317.1 138.0 L317.3 135.4 L317.6 132.9 L317.8 130.3 L318.0 127.7 L318.1 125.2 L318.3 122.6 L318.4 120.1 L318.5 117.5 L318.6 114.9 L318.7 112.4 L318.7 109.8 L318.7 107.3 L318.7 104.7 L318.6 102.1 L318.5 99.6 L318.4 97.0 L318.2 94.5 L318.0 91.9 L317.8 89.4 L317.5 86.8" fill="none" stroke="#0b3d5c" stroke-width="1.0" stroke-linejoin="round"/><rect x="308.5" y="176.4" width="7" height="3.0" fill="#5a6b76"/><circle cx="312.0" cy="176.4" r="2.2" fill="#ffffff" stroke="#b5651d" stroke-width="1.2"/><circle cx="316.2" cy="74.0" r="2.2" fill="#ffffff" stroke="#b5651d" stroke-width="1.2"/><rect x="312.7" y="70.5" width="7" height="7" fill="#0b3d5c"/><text x="326.0" y="196.0" font-size="9" text-anchor="middle" font-weight="700" fill="#1d2b36">Drilling</text><text x="326.0" y="217.0" font-size="8.5" text-anchor="middle" font-weight="normal" fill="#5a6b76">1,524 m</text><text x="326.0" y="228.0" font-size="8.5" text-anchor="middle" font-weight="700" fill="#b5651d">2.97° &gt; 2.0°</text><text x="14.0" y="242.0" font-size="8.5" text-anchor="start" font-weight="normal" fill="#5a6b76">Schematic, not to scale; lean of the three upright risers enlarged.</text><rect x="12" y="252.0" width="336" height="78.5" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="252.0" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="270.0" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">OBJECTIVE</text><text x="22.0" y="287.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">Show what static analysis covers today for six</text><text x="22.0" y="302.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">riser types: two from the open-source library,</text><text x="22.0" y="318.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">four from standalone solvers (code to follow).</text><rect x="12" y="338.5" width="336" height="94.0" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="338.5" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="356.5" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">STARTING POINT</text><text x="22.0" y="373.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">A public drilling riser component table, the</text><text x="22.0" y="389.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">library&#x27;s steel catenary and lazy-wave worked cases,</text><text x="22.0" y="404.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">and assumed screening inputs, in 500 m to 2,000 m of</text><text x="22.0" y="420.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">water.</text><rect x="12" y="440.5" width="336" height="94.0" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="440.5" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="458.5" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">KEY ANALYSIS</text><text x="22.0" y="475.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">One static configuration per riser type, each</text><text x="22.0" y="491.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">checked against a closed-form reference; each key</text><text x="22.0" y="506.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">input moved by 1 % and 5 % to find the inputs that</text><text x="22.0" y="522.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">govern.</text><rect x="12" y="542.5" width="336" height="202.5" fill="#eef4f8" stroke="#d0d7de"/><rect x="12" y="542.5" width="336" height="3" fill="#2BB2A6"/><text x="180.0" y="560.5" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">ANALYSIS FINDINGS</text><text x="22.0" y="577.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• Each solver agrees with its closed-form reference;</text><text x="22.0" y="593.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   with stiffness, beam angles differ up to 9.7 %.</text><text x="22.0" y="608.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• Five meet every assumed screening limit checked, at</text><text x="22.0" y="624.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   5 % to 62 % of the limit.</text><text x="22.0" y="639.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• Drilling riser: the mean lower flex-joint angle,</text><text x="22.0" y="655.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   2.97°, is above the assumed 2.0° limit; a vessel</text><text x="22.0" y="670.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   position 1.4 m to 15.1 m up-current keeps both</text><text x="22.0" y="686.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   flex-joint angles within 2.0°.</text><text x="22.0" y="701.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">• The end angles of the drilling and top-tensioned</text><text x="22.0" y="717.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   risers, the lazy-S bend radius and the hybrid base</text><text x="22.0" y="732.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">   tension move more than the input that changes them.</text><rect x="12" y="753.0" width="336" height="109.5" fill="#ffffff" stroke="#d0d7de"/><rect x="12" y="753.0" width="336" height="3" fill="#0b3d5c"/><text x="180.0" y="771.0" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0d7680" letter-spacing="1">RECOMMENDATION</text><text x="22.0" y="788.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">A static check of each candidate riser type at the</text><text x="22.0" y="803.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">first step of a field development, against its</text><text x="22.0" y="819.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">closed-form reference and with project limits in</text><text x="22.0" y="834.5" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">place of the assumed ones, is recommended before</text><text x="22.0" y="850.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2b36">dynamic analysis.</text><text x="14.0" y="880.5" font-size="10" text-anchor="start" font-weight="normal" fill="#5a6b76">Sources: AceEngineer riser library and public drilling</text><text x="14.0" y="893.5" font-size="10" text-anchor="start" font-weight="normal" fill="#5a6b76">riser component table. Deckhand · AceEngineer</text></svg>
+<figcaption>Figure 1. Summary of this article (schematic, not to scale)</figcaption></figure>
+<p class="hs-small">Every number in Figure 1 is in the body, <a href="#tab1">Table 1</a> and the <a href="#appA">appendices</a>.</p>
+
+<section class="rm" id="roadmap" aria-label="Series road map: Riser analysis">
+<p class="hs-kicker">Series road map: Riser analysis</p>
+<p class="series-promise"><strong>The series promise.</strong> Riser analysis goes from a map of the riser types to one riser type at a time, on public data and open methods. Part 1 is the map: six riser types, one static configuration each, with the governing check and the inputs that decide it. Parts 2 to 9, the drilling riser set, take one drilling riser from the life of the well to its disconnect limits, and each part ends with a prompt that can be rerun on another well. Sets for the other riser types follow, each from static to dynamic analysis. Every number comes from stated inputs, and the code to repeat it ships with the article or is marked as to follow.</p>
+<p class="rm-cat">Category: <strong>Technical</strong>, every Monday. All five categories: <a href="#appF">newsletter road map</a>. This part is a map issue: it screens against assumed limits, not a design code, and four of its six cases are method shown, code to follow.</p>
+<ol class="rm-row">
+<li class="rm-c rm-now"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><circle class="ic-fill" cx="22" cy="22" r="9"/></g></svg><p class="rm-k">Now: part 1</p>
+<ul><li>Riser analysis · Part 1: six offshore riser types, static checks and governing inputs.</li>
+<li>Related, published: <a href="https://www.aceengineer.com/newsletter/issue-002-energy-street/">Sacrificial anodes needed for six offshore structures on each edition of DNV-RP-B401 and DNV-RP-F103</a>; one of its six structures is a hybrid riser.</li></ul></li>
+<li class="rm-c rm-plan"><svg class="ic" viewBox="0 0 44 44" role="img" aria-label="Planned" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M22 12.5a9.5 9.5 0 0 1 8.2 4.7M30.9 26.4a9.5 9.5 0 0 1-8.9 5.1M14.2 27.2a9.5 9.5 0 0 1 .7-10.5"/><path d="M30.6 13.3l-.4 3.9-3.8-1M24.9 33.6l-2.9-2.1 2.1-3M12.1 19.6l2.8-2.9 2.9 2.4"/></g></svg><p class="rm-k">Planned: parts 2 to 9</p>
+<p class="rm-sub">Riser analysis · Drilling risers, step by step</p>
+<ul><li>1 of 8: Life of a subsea well: phases, stacks and hosts.</li>
+<li>2 of 8: Building a subsea well: conductor, top hole, casing and BOP.</li>
+<li>3 of 8: A base drilling riser analysis: stack-up, top tension and connected limits.</li>
+<li>4 of 8: One change at a time: tubing-hanger spool, tree, host and fluid weight.</li>
+<li>5 of 8: Operating envelope and disconnect limits.</li>
+<li>6 of 8: Drilling riser analysis with the BOP on a subsea tree.</li>
+<li>7 of 8: Wellhead and conductor fatigue under a BOP-on-tree stack.</li>
+<li>8 of 8: After the disconnect: recoil, hang-off and running the riser.</li></ul></li>
+<li class="rm-c rm-plan"><svg class="ic" viewBox="0 0 44 44" role="img" aria-label="Planned" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M22 12.5a9.5 9.5 0 0 1 8.2 4.7M30.9 26.4a9.5 9.5 0 0 1-8.9 5.1M14.2 27.2a9.5 9.5 0 0 1 .7-10.5"/><path d="M30.6 13.3l-.4 3.9-3.8-1M24.9 33.6l-2.9-2.1 2.1-3M12.1 19.6l2.8-2.9 2.9 2.4"/></g></svg><p class="rm-k">Planned: later sets</p>
+<p class="rm-sub">One set per riser type, static to dynamic</p>
+<ul><li>Steel catenary and lazy-wave risers.</li>
+<li>Top-tensioned risers.</li>
+<li>Flexible risers.</li>
+<li>Hybrid risers.</li></ul></li>
+</ol>
+</section>
+
+<section class="intro" aria-label="Introduction">
+<p>An offshore field brings oil and gas from wells on the seabed to a platform or ship at the surface through risers, the pipes that span the water between them. A lot of effort goes into field development. Structures are analysed at every stage, from concept and feasibility to detail design. A field rarely uses one riser type: drilling, production, export and injection each use risers of their own type, mechanics and first check. Early in a project the data are thin, and an engineer often has a tool for one riser type and not the next. This article applies the working approach of detail design, a solved configuration with its governing check, at the first step of a field development. A static screening of each riser type is one element of it.</p>
+<p class="runin"><strong>Analysis.</strong> One static configuration is worked for each of six riser types: top-tensioned, steel catenary, steel lazy-wave, flexible lazy-S, hybrid and drilling, each checked against a closed-form value from outside the code that made it. This is part 1 of the Riser analysis series, the map that later parts take one riser type at a time.</p>
+<p class="runin"><strong>Why it matters.</strong></p>
+<ul>
+<li>The static method, the governing check and the deciding inputs of each riser type are set side by side, for use at the first step of a project.</li>
+<li>Each static solver is checked against a closed-form or textbook value before the calculation is adapted to a new riser.</li>
+<li>The design sensitivity of each type is shown: the inputs that move a result more than they change themselves need extra care.</li>
+<li>This is progressive work: later articles move from static to dynamic analysis, take one type at a time and add wave dynamics, fatigue and vortex-induced vibration.</li>
+<li>The code that rebuilds the two library cases and checks the published arithmetic ships with this article (<a href="../assets/articles/six-offshore-riser-types-static-checks/code/README.md">code folder</a>, MIT licence, one command each), and a reusable prompt for adapting the analysis is in <a href="#appE">Appendix E</a>.</li>
+</ul>
+</section>
+
+<nav class="toc" aria-label="In this article"><p class="hs-kicker">In this article</p>
+<ul>
+<li><a href="#s1">1 Six riser types, one static configuration each</a></li>
+<li><a href="#s2">2 What each configuration shows</a></li>
+<li><a href="#s3">3 Each solver agrees with its closed-form reference</a></li>
+<li><a href="#s4">4 Design sensitivity: end angles and the hybrid base tension move most</a></li>
+<li><a href="#s5">5 Where the open-source library stands</a></li>
+<li><a href="#s6">6 Conclusions</a></li>
+<li><a href="#refs">7 References</a></li>
+</ul></nav>
+
+<h2 id="s1">1 Six riser types, one static configuration each</h2>
+<p>One static configuration is worked for each of six riser types, in 500 m to 2,000 m of water, under still-water weights, a vessel offset and, for three of them, a steady current.</p>
+<ul>
+<li>Top-tensioned riser: a near-vertical steel pipe held up by tensioners on a dry-tree platform (one with its wellheads at the surface), in 1,000 m of water.</li>
+<li>Steel catenary riser: a steel pipe hung from the vessel in a free catenary to the seabed, in 1,500 m.</li>
+<li>Steel lazy-wave riser: a steel catenary with a buoyed section that forms a wave in the line: a low trough (sag bend), then an upward arch (hog bend), in 2,000 m.</li>
+<li>Flexible lazy-S riser: a flexible pipe carried over a mid-water arch, in 500 m.</li>
+<li>Hybrid riser: a free-standing steel riser held up by a buoyancy can and linked to the vessel by a flexible jumper, in 1,500 m.</li>
+<li>Drilling riser: a jointed riser between the drilling vessel and the blowout preventer (BOP) stack on the well, carrying drilling mud, in 1,524 m; flex joints at its top and bottom let it rotate.</li>
+</ul>
+<h3 id="terms">1.1 Terms used in this article</h3>
+<ul>
+<li>Closed-form reference: a result written as a formula (the catenary, the taut string, or the tensioned beam at constant tension), computed outside the solver it checks.</li>
+<li>Hang-off angle: the angle of the riser from vertical where it hangs from the vessel. Touchdown: the point where a catenary riser first meets the seabed.</li>
+<li>Near, far and cross offset: the vessel moved toward the touchdown point, away from it, or at right angles to the plane of the riser. Up-current and down-current: vessel positions against and with the steady current, measured from the point over the well.</li>
+<li>Mean flex-joint angle: the static angle under the steady current and the mean vessel offset, before the wave-frequency motion of a dynamic analysis is added.</li>
+<li>Taut string and beam solver: the riser modelled without and with bending stiffness.</li>
+<li>Top tension factor and can uplift factor: the top tension of the top-tensioned riser and the net uplift of the hybrid riser's buoyancy can, each as a multiple of the submerged weight carried (1.30 and 1.5 here). Foam density: the density of the foam buoyancy on the buoyed joints of the drilling riser.</li>
+<li><span class="cf">Method shown, code to follow</span>: the method and its result are given, but the solver and its inputs are not yet published, so the number cannot yet be checked from this page. <span class="cf">Code shipped</span>: the number is rebuilt by a script in the <a href="../assets/articles/six-offshore-riser-types-static-checks/code/README.md">code folder</a>.</li>
+</ul>
+<h3 id="results">1.2 Results against the assumed limits</h3>
+<p>Each configuration and its governing check are listed in <a href="#tab1">Table 1</a> and set against its limit in <a href="#fig2">Figure 2</a>.</p>
+<ul>
+<li>Five configurations meet every assumed limit checked (20 checks in all; the full list follows with the four solvers); the bend over the lazy-S arch and the bending in the top-tensioned riser's stress joint are not computed.</li>
+<li>The drilling riser does not: at a vessel offset of 15.2 m down-current, its mean lower flex-joint angle is 2.97°, above the assumed operating limit of 2.0°, at 148.7 % of it.</li>
+<li>Five checks lie at 5 % to 62 % of their limits; the three kinds of check (stress utilisation, bend radius, angle) are shown on one percentage scale, so the bars compare margins against assumed limits, not like quantities.</li>
+</ul>
+<div class="pair">
+<figure class="fg" id="tab1"><ol class="fn"><li>Static only: still-water weights, a vessel offset and, for the top-tensioned, hybrid and drilling risers, a steady current of 0.5 m/s at the surface falling linearly to 0.1 m/s at the seabed (assumed); no waves. Every limit is an assumed screening value, not a code limit (<a href="#appA">Appendix A</a>).</li><li>Steel catenary and lazy-wave risers: worst value over vessel offsets of −5 %, 0 and +5 % of water depth and a 5 % cross offset. Top-tensioned riser: 50 m, 5 % of water depth; drilling riser: 15.2 m down-current, 1 % of water depth; the lazy-S and hybrid offsets follow with the four solvers (method shown, code to follow).</li><li>Von Mises utilisation: von Mises stress divided by the steel's yield strength. X65 and X80 (listed as X-80 in the table [5]) are steel grades named by their specified minimum yield strength, 448 MPa (65 ksi) and 552 MPa (80 ksi); ppg is pounds per US gallon.</li><li>Flexible lazy-S: the arch is modelled as a point, so the bend over it is not computed (<a href="#s2">Section 2</a>).</li><li>Code: "Code shipped" values are rebuilt by <a href="../assets/articles/six-offshore-riser-types-static-checks/code/scr_slwr_rebuild.py">scr_slwr_rebuild.py</a> from the library's published inputs [3]; "Method shown, code to follow" values come from solvers not yet published.</li></ol><div class="table-wrap"><table class="t1"><thead><tr><th scope="col">Riser type and pipe</th><th scope="col">Water depth (m)</th><th scope="col">Check reported</th><th scope="col">Value</th><th scope="col">Assumed limit</th><th scope="col">Result</th><th scope="col">Code</th></tr></thead><tbody><tr><th scope="row">Top-tensioned<br><span class='hs-small'>273.05 mm (10.75 in) × 21.438 mm (0.844 in), X65, oil-filled</span></th><td>1,000</td><td>Von Mises utilisation (-)</td><td>0.289</td><td>≤ 0.67</td><td>Pass</td><td><span class="cf">Method shown, code to follow</span></td></tr><tr><th scope="row">Steel catenary<br><span class='hs-small'>273.05 mm (10.75 in) × 21.438 mm (0.844 in), X65, oil-filled</span></th><td>1,500</td><td>Von Mises utilisation (-)</td><td>0.414</td><td>≤ 0.67</td><td>Pass</td><td><span class="cf">Code shipped</span></td></tr><tr><th scope="row">Steel lazy-wave<br><span class='hs-small'>273.05 mm (10.75 in) × 21.438 mm (0.844 in), X65, oil-filled</span></th><td>2,000</td><td>Von Mises utilisation (-)</td><td>0.383</td><td>≤ 0.67</td><td>Pass</td><td><span class="cf">Code shipped</span></td></tr><tr><th scope="row">Flexible lazy-S<br><span class='hs-small'>203.2 mm (8 in) bore flexible, oil-filled</span></th><td>500</td><td>Catenary bend radius at the sag bend and touchdown (m); arch bend not computed</td><td>64.7</td><td>≥ 3.5</td><td>Pass</td><td><span class="cf">Method shown, code to follow</span></td></tr><tr><th scope="row">Hybrid, free-standing with buoyancy can<br><span class='hs-small'>323.85 mm (12.75 in) × 25.4 mm (1.0 in), X65, oil-filled; jumper of the 203.2 mm (8 in) flexible</span></th><td>1,500</td><td>Von Mises utilisation (-)</td><td>0.351</td><td>≤ 0.67</td><td>Pass</td><td><span class="cf">Method shown, code to follow</span></td></tr><tr><th scope="row">Drilling<br><span class='hs-small'>533.4 mm (21 in) × 19.05 mm (0.75 in), X80, 1,438 kg/m³ (12.0 ppg) mud</span></th><td>1,524</td><td>Mean lower flex-joint angle (deg)</td><td>2.97</td><td>≤ 2.0</td><td>Fail</td><td><span class="cf">Method shown, code to follow</span></td></tr></tbody></table></div><figcaption>Table 1. Six worked static configurations and the check reported for each</figcaption></figure>
+<figure class="fg ch" id="fig2" data-chart="limits"><ol class="fn"><li>Percentage of limit: value divided by limit for an upper limit, limit divided by value for a lower limit (bend radius). Above 100 % the check fails.</li><li>All limits are assumed screening values (<a href="#appA">Appendix A</a>). The series toggles show or hide each kind of check.</li><li>Flexible lazy-S: the bar is the catenary bend radius at the sag bend and touchdown only; the bend over the point arch, which governs a lazy-S design, is not computed.</li><li>Steel catenary and lazy-wave bars: code shipped. The other four bars: method shown, code to follow (Table 1).</li></ol>
+<div class="ch-toggles" role="group" aria-label="Series shown"></div>
+<div class="ch-plot" role="img" aria-label="Horizontal bar chart of each riser type's governing check as a percentage of its assumed limit: top-tensioned 43 %, steel catenary 62 %, steel lazy-wave 57 % and hybrid 52 % (von Mises utilisation); flexible lazy-S 5 % (catenary bend radius); drilling 148.7 % (mean lower flex-joint angle), beyond the 100 % limit line."></div>
+<noscript><p class="hs-small">The chart needs JavaScript; its values are in Table 1.</p></noscript>
+<figcaption>Figure 2. Governing check of each configuration as a percentage of its assumed limit</figcaption></figure>
+</div>
+<p>The shapes of the two library cases are drawn at true scale in <a href="#fig3">Figure 3</a>.</p>
+<ul>
+<li>The steel lazy-wave riser reaches the seabed much farther from the vessel than the steel catenary; its buoyed section forms the sag bend and lifts the hog bend high above the seabed.</li>
+<li>The other four riser types are shown only as schematics in Figure 1; their solved shapes are to be added when their solvers are published.</li>
+</ul>
+<figure class="fg ch" id="fig3" data-chart="shapes"><ol class="fn"><li>Zero vessel offset. Equal horizontal and vertical scales. Each line ends with the part of the pipe that lies on the seabed.</li><li>Drawn from the closed-form catenary with the library's published inputs [3]; the shapes reproduce the library's horizontal spans, 1,353 m and 4,105 m, and the lazy-wave sag and hog bend heights.</li></ol>
+<div class="ch-toggles" role="group" aria-label="Series shown"></div>
+<div class="ch-plot" role="img" aria-label="Line chart of depth below the sea surface against horizontal distance from the vessel hang-off, at equal scales: the steel catenary in 1,500 m reaches the seabed about 1.35 km from the vessel; the steel lazy-wave in 2,000 m dips to a sag bend, rises over a hog bend and reaches the seabed about 4.1 km from the vessel."></div>
+<noscript><p class="hs-small">The chart needs JavaScript.</p></noscript>
+<figcaption>Figure 3. Static shapes of the steel catenary and steel lazy-wave risers at zero offset</figcaption></figure>
+
+<h2 id="s2">2 What each configuration shows</h2>
+<p>Each configuration has its own governing quantity, set by how the riser carries its weight.</p>
+<ul>
+<li>Top-tensioned riser <span class="cf">Method shown, code to follow</span>: a top tension 1.30 times the riser's submerged weight leaves 318.8 kN of effective tension (the axial tension after the pressure of the contents and the sea is allowed for) at the bottom. The 50 m offset and the current turn the lower end through 6.84°, with the base modelled as pinned; the bending in a stress joint (the tapered joint above the wellhead) is not computed and is outside the von Mises check of Table 1.</li>
+<li>Steel catenary riser <span class="cf">Code shipped</span>: hung at 20° from vertical, it needs 2,423 kN of top tension at zero offset and 2,701 kN at the far offset. The tightest bend, 585.1 m in radius, is at touchdown at the near offset.</li>
+<li>Steel lazy-wave riser <span class="cf">Code shipped</span>: the geometry the library ranks first among its feasible screening cases (the lowest range of curvature at touchdown and the sag bend), not an optimised design. It suspends 5,886 m of line in 2,000 m of water, and its buoyed section, 2,442 m long, keeps the hog bend at least 970.1 m above the seabed over all offsets.</li>
+<li>Flexible lazy-S riser <span class="cf">Method shown, code to follow</span>: the arch carries 263.9 kN of the riser's weight and the vessel 409.6 kN of top tension; the line wraps 128.1° over the arch.
+<ul><li>The arch is modelled as a point, so the bend over it is not computed; the check reported is the catenary bend radius at the sag bend and touchdown.</li>
+<li>The arch's gutter radius (the radius of the curved channel that carries the pipe over the arch) is a design choice outside this case; it is to be at least the assumed 3.5 m operating bend radius of the pipe.</li></ul></li>
+<li>Hybrid riser <span class="cf">Method shown, code to follow</span>: a buoyancy-can net uplift of 3,074 kN, 1.5 times the submerged weight the can carries, leaves 1,025 kN of effective tension at the base (this arithmetic is checked by the shipped <a href="../assets/articles/six-offshore-riser-types-static-checks/code/closed_form_checks.py">closed_form_checks.py</a>). The jumper pulls 34.6 kN toward the vessel; combined with the current in the same direction, the jumper pull shifts the can top 44.9 m horizontally toward the vessel.</li>
+<li>Drilling riser <span class="cf">Method shown, code to follow</span>: the top tension, 2,005 kN, is set to leave the in-water weight of the lower marine riser package (LMRP), 676.1 kN, at the lower flex joint: the static minimum to hold the package after a disconnect, with no overpull margin and no recoil considered.
+<ul><li>With the assumed 2.0° limit applied at both flex joints, the lower joint sets the down-current end of the vessel's working range and the upper joint the up-current end.</li>
+<li>At a mean vessel position 35.5 m up-current of the well, the lower angle is zero but the upper flex joint turns through 2.46°, above the same limit; a mean vessel position from 1.4 m to 15.1 m up-current keeps both angles within 2.0°. The inputs that move these angles are in <a href="#s4">Section 4</a>.</li>
+<li>The flex joint's rated angle in the drilling riser table [5] is 10°, above the 2.0° operating limit assumed here.</li></ul></li>
+</ul>
+
+<h2 id="s3">3 Each solver agrees with its closed-form reference</h2>
+<p>Each result is checked against a value that comes from outside the code that made it.</p>
+<ul>
+<li><span class="cf">Method shown, code to follow</span> The steel catenary, steel lazy-wave and flexible lazy-S results agree with the closed-form catenary, and with a separate numerical integration of the cable equations, to better than 1 × 10<sup>−9</sup> %; the lazy-wave horizontal tension is found independently, from the hang-off branch above the sag bend.</li>
+<li><span class="cf">Method shown, code to follow</span> The beam solver used for the top-tensioned, drilling and hybrid risers reproduces the closed-form tensioned beam at constant tension to better than 1 × 10<sup>−5</sup> %; with its bending stiffness cut 10,000-fold it comes within 0.12 % of the taut-string solution.</li>
+<li>The two library cases used here (one steel catenary, one steel lazy-wave) rerun to within 4.2 × 10<sup>−4</sup> % of their published values. They are also rebuilt by the shipped <a href="../assets/articles/six-offshore-riser-types-static-checks/code/scr_slwr_rebuild.py">scr_slwr_rebuild.py</a>, which shares no code with the library: every quantity it checks, including the Table 2 sensitivities, agrees at the published precision.</li>
+<li><span class="cf">Method shown, code to follow</span> With bending stiffness in, the beam's lower-end angle differs from the taut string by −2.9 % (top-tensioned) and −9.7 % (drilling, against a taut-string angle of 3.295°), the effect of the stiffness; the hybrid base angle under the jumper pull differs by −1.0 % (<a href="#appB">Appendix B</a>).</li>
+<li>The references are closed forms and a second numerical integration; the four new solvers have not yet been compared with an established riser simulation package on the same inputs.</li>
+</ul>
+
+
+<h2 id="s4">4 Design sensitivity: end angles and the hybrid base tension move most</h2>
+<p>Each key input is moved by small steps, one at a time, to find the inputs that govern each riser type and where extra care is needed in design.</p>
+<ul>
+<li>Hang-off (top) angle
+<ul><li>Steel catenary: one degree more hang-off angle, 20° to 21°, raises the top tension by 2.55 % and, at zero offset, the von Mises utilisation by 1.67 %; at the far offset, which governs Table 1, the utilisation rises by 2.19 %.</li>
+<li>Flexible lazy-S: the hang-off angle is the only input studied that moves the catenary bend radius; +5 % of the angle gives +5.81 %.</li></ul></li>
+<li>Flex-joint angles of the drilling riser
+<ul><li>For a 1 % increase in each input, the upper flex-joint angle rises by 2.53 % with current and falls by 2.00 % with mud weight and by 3.16 % with foam density; the lower angle rises by 1.41 % with current.</li>
+<li>These angles set the vessel's working range over the well, so mud weight, foam density and current need confirming from project data before the range is used.</li></ul></li>
+<li>Weight and water depth: the catenary top tension follows submerged weight and water depth one for one; 1 % heavier pipe gives 1.00 % more top tension.</li>
+<li>Hybrid riser: 1 % more can uplift gives 3.00 % more base tension, because the base keeps only the margin above the weight the can carries.</li>
+<li>Top-tensioned riser: 1 % more top tension lowers the lower-end angle by 1.91 %.</li>
+</ul>
+<p>The change in each governing output for a 1 % and a 5 % change in its input is listed in <a href="#tab2">Table 2</a> and drawn in <a href="#fig4">Figure 4</a>.</p>
+<ul>
+<li>A change in an output larger than the change in its input marks an input to confirm first: the hybrid can uplift, the drilling riser's foam density, current and mud weight, the top-tensioned riser's top tension and the lazy-S hang-off angle.</li>
+<li>Confirming these inputs from project data before the static results are used is recommended.</li>
+</ul>
+<div class="pair">
+<figure class="fg" id="tab2"><ol class="fn"><li>Each input is changed by −5 %, −1 %, +1 % and +5 %, one at a time, with every other input at its base value. For the drilling riser the tension at the lower flex joint is held, so the top tension changes with mud weight and foam density. The −1 % and −5 % columns follow with the four solvers (<a href="#appC">Appendix C</a>).</li><li>A change in an angle input is a percentage of the angle, measured from vertical: +5 % of the steel catenary's 20° hang-off angle is one degree; the lazy-wave hang-off angle is 12° and the lazy-S 8°.</li><li>Selected rows: the hang-off angle of the three catenary-type risers, and the largest change for each of the other types.</li><li>The steel catenary and lazy-wave rows are at zero offset. At the far offset, which governs the von Mises utilisation in Table 1, the steel catenary utilisation changes by +0.43 % and +2.19 %.</li><li>Code: the steel catenary, lazy-wave, lazy-S and hybrid rows are rebuilt by the shipped scripts (<a href="../assets/articles/six-offshore-riser-types-static-checks/code/README.md">code folder</a>); the top-tensioned and drilling rows are method shown, code to follow.</li></ol><div class="table-wrap"><table class="t1 t2"><thead><tr><th scope="col">Riser type</th><th scope="col">Input changed</th><th scope="col">Output</th><th scope="col">Input +1 %: output change (%)</th><th scope="col">Input +5 %: output change (%)</th></tr></thead><tbody><tr><th scope="row">Steel catenary</th><td>Hang-off angle</td><td>Top tension</td><td>+0.50</td><td>+2.55</td></tr><tr><th scope="row">Steel catenary</th><td>Hang-off angle</td><td>Von Mises utilisation, zero offset</td><td>+0.33</td><td>+1.67</td></tr><tr><th scope="row">Steel catenary</th><td>Submerged weight</td><td>Top tension</td><td>+1.00</td><td>+5.00</td></tr><tr><th scope="row">Steel catenary</th><td>Water depth</td><td>Top tension</td><td>+1.00</td><td>+5.00</td></tr><tr><th scope="row">Steel lazy-wave</th><td>Hang-off angle</td><td>Top tension</td><td>+0.26</td><td>+1.31</td></tr><tr><th scope="row">Steel lazy-wave</th><td>Hang-off angle</td><td>Buoyed length</td><td>+0.47</td><td>+2.36</td></tr><tr><th scope="row">Flexible lazy-S</th><td>Hang-off angle</td><td>Catenary bend radius</td><td>+1.16</td><td>+5.81</td></tr><tr><th scope="row">Top-tensioned</th><td>Top tension factor</td><td>Lower-end angle</td><td>−1.91</td><td>−8.41</td></tr><tr><th scope="row">Drilling</th><td>Current speed</td><td>Lower flex-joint angle</td><td>+1.41</td><td>+7.17</td></tr><tr><th scope="row">Drilling</th><td>Current speed</td><td>Upper flex-joint angle</td><td>+2.53</td><td>+12.90</td></tr><tr><th scope="row">Drilling</th><td>Foam density</td><td>Upper flex-joint angle</td><td>−3.16</td><td>−14.19</td></tr><tr><th scope="row">Drilling</th><td>Mud weight</td><td>Upper flex-joint angle</td><td>−2.00</td><td>−9.32</td></tr><tr><th scope="row">Hybrid</th><td>Can uplift factor</td><td>Base tension</td><td>+3.00</td><td>+15.00</td></tr></tbody></table></div><figcaption>Table 2. Design sensitivity: change in each output for a change in one input</figcaption></figure>
+<figure class="fg ch" id="fig4" data-chart="sens"><ol class="fn"><li>Bars to the right: the output rises; to the left: it falls. The series toggles show the +1 % and +5 % input changes.</li><li>Values as in Table 2; steel catenary von Mises row at zero offset.</li></ol>
+<div class="ch-toggles" role="group" aria-label="Series shown"></div>
+<div class="ch-plot" role="img" aria-label="Diverging bar chart of the change in each output for a +1 % and a +5 % change in one input, from Table 2. The largest changes are the hybrid base tension (+3.00 % and +15.00 %), the drilling riser's upper flex-joint angle with foam density (−3.16 % and −14.19 %) and with current (+2.53 % and +12.90 %)."></div>
+<noscript><p class="hs-small">The chart needs JavaScript; its values are in Table 2.</p></noscript>
+<figcaption>Figure 4. Change in each output for a +1 % and a +5 % change in one input</figcaption></figure>
+</div>
+
+<h2 id="s5">5 Where the open-source library stands</h2>
+<p>The open-source library holds worked configurations for two of the six riser types; the solvers for the other four are standalone scripts written for this article.</p>
+<ul>
+<li>At the commit used here, the library holds three steel catenary and three steel lazy-wave worked cases with their results file [3].</li>
+<li>Its own inventory lists the top-tensioned and flexible riser types as partial calculation modules only, and the hybrid riser as having no calculation [4]. For the marine drilling riser it lists a static screen with tests, a closed-form tensioned beam-column under offset and uniform current [4]; the drilling results here come from the standalone solver, not from that screen.</li>
+<li>The top-tensioned, flexible lazy-S and hybrid solvers, and the drilling riser solver with tension that varies along its length, are standalone scripts written for this article; the next step moves them into the library, with tests.</li>
+<li>The drilling riser joint dimensions and air weights come from a public drilling riser component table published by AceEngineer [5]; its weight-in-water column is inconsistent for the bare and buoyed joints, so the weight in water of the bare joints is computed from the air weight (<a href="#appD">Appendix D</a>).</li>
+</ul>
+<p>The tools behind each number are listed in <a href="#tab3">Table 3</a>.</p>
+<figure class="fg" id="tab3"><div class="table-wrap"><table class="t1 tools"><thead><tr><th scope="col">Tool</th><th scope="col">Used for</th><th scope="col">Licence and where</th><th scope="col">Status</th></tr></thead><tbody><tr><th scope="row">scr_slwr_rebuild.py</th><td>Steel catenary and lazy-wave cases, offsets and hang-off sensitivity, rebuilt from the library's published inputs</td><td>MIT; <a href="../assets/articles/six-offshore-riser-types-static-checks/code/scr_slwr_rebuild.py">code folder</a>; Python standard library</td><td>Code shipped</td></tr><tr><th scope="row">closed_form_checks.py</th><td>Unit conversions, percentages of limit, hybrid base tension, table ratios, lazy-S sensitivity, lower bound of the drilling working range</td><td>MIT; <a href="../assets/articles/six-offshore-riser-types-static-checks/code/closed_form_checks.py">code folder</a>; Python standard library</td><td>Code shipped</td></tr><tr><th scope="row">Riser library worked configurations [3]</th><td>Published inputs and results of the two library cases</td><td>MIT; digitalmodel, commit 2119fb4</td><td>Public</td></tr><tr><th scope="row">Drilling riser component table [5]</th><td>Drilling riser joint dimensions, air weights, LMRP weight</td><td>MIT; worldenergydata, commit 30097c4</td><td>Public</td></tr><tr><th scope="row">Standalone solvers: top-tensioned, flexible lazy-S, hybrid, drilling</th><td>The four configurations, their verification and sensitivity runs</td><td>To be published with tests</td><td>Method shown, code to follow</td></tr><tr><th scope="row">Charts</th><td>Figures 2 to 4: series toggles, tooltips, axes with units</td><td>Inline JavaScript in this page, no external library</td><td>In the page</td></tr></tbody></table></div><figcaption>Table 3. Tools used</figcaption></figure>
+
+<h2 id="s6">6 Conclusions</h2>
+<p>The six static configurations set out what static analysis covers today, two from the open-source library and four from standalone solvers, and which inputs govern before any dynamic analysis.</p>
+<ul>
+<li>Capability
+<ul><li>One static configuration is solved for each of six riser types. The catenary-type results agree with the closed-form catenary to better than 1 × 10<sup>−9</sup> %; the beam solver reproduces the closed-form tensioned beam at constant tension to better than 1 × 10<sup>−5</sup> % and comes within 0.12 % of the taut string with its bending stiffness cut 10,000-fold. The references are closed forms, not an established riser simulation package.</li></ul></li>
+<li>Results against the assumed screening limits
+<ul><li>Five configurations meet every assumed limit checked, with the governing check at 5 % to 62 % of the limit: von Mises utilisation within 0.67 for the steel risers, and a catenary bend radius of 64.7 m against the assumed 3.5 m operating bend radius of the flexible pipe.</li>
+<li>The drilling riser at a mean offset of 15.2 m down-current has a mean lower flex-joint angle of 2.97°, above the assumed operating limit of 2.0° (148.7 % of it); a mean vessel position from 1.4 m to 15.1 m up-current keeps both flex-joint angles within 2.0°.</li>
+<li>Every limit is an assumed screening value, not a code factor; no design code check is made. A project replaces each assumed limit with the limit of its governing riser code and equipment rating, and each assumed input with project data: metocean, vessel offsets, pipe and buoyancy data, and the mud programme.</li>
+<li>Not computed: the bend over the lazy-S arch and the bending in the top-tensioned riser's stress joint.</li></ul></li>
+<li>Design sensitivity
+<ul><li>The drilling riser's end angles, the hybrid base tension, the top-tensioned riser's lower-end angle and the lazy-S bend radius move more than their inputs.</li>
+<li>The hang-off angle governs the lazy-S bend radius. A one-degree increase from 20° to 21° raises the steel catenary top tension by 2.55 %.</li></ul></li>
+<li>Recommendation
+<ul><li>Check each candidate riser type statically at the first step of a field development, before dynamic analysis. Verify the solver against its closed-form reference and replace the assumed limits with project limits.</li></ul></li>
+<li>Way forward
+<ul><li>The Riser analysis series moves from this map to one riser type at a time, from static to dynamic analysis, with wave dynamics, fatigue and vortex-induced vibration.</li>
+<li>The four new solvers are published with tests (their numbers here are method shown, code to follow) and are compared with an established riser simulation package on the same inputs.</li>
+<li>The drilling riser comes first: parts 2 to 9, Drilling risers, step by step, take one drilling riser from the life of the well to its disconnect limits, and pick up the 2.97° flex-joint angle found here.</li></ul></li>
+</ul>
+
+<p class="pointer">The reusable prompt for repeating or adapting the analysis is described in <a href="#appE">Appendix E</a>.</p>
+<p class="series-line">The Riser analysis series continues with part 2, the first of the drilling riser set: the life of a subsea well, its phases, stacks and hosts.</p>
+<p class="closing">Independent analyses, improvements to this one and ideas for future issues are welcome at support@aceengineer.com. Every reply is read, and the ideas and results used are credited.</p>
+<p class="signoff hs-small">Prepared and checked: AceEngineer · Approved: Vamsee Achanta, 11 Dec 2026</p>
+<p class="hs-small">Revision history.</p>
+<ul class="revs hs-small">
+<li>r4, 23 Nov 2026: draft for review, with the review findings of that date applied.</li>
+<li>r5, 11 Dec 2026: part 1 of the Riser analysis series (series road map and promise); audit fixes of 7 Dec 2026; code folder with two scripts; unpublished solver results marked "method shown, code to follow"; executive summary, terms, tools table.</li>
+<li>r5.1, 11 Dec 2026: review fixes; title "Six offshore riser types: static checks and governing inputs"; approved.</li>
+</ul>
+
+
+
+
+<h2 id="refs">7 References</h2>
+<ol class="refs hs-small">
+<li>Irvine, H. M. Cable Structures. MIT Press, Cambridge, Massachusetts, 1981, ISBN 0-262-09023-6: the catenary equations. Chapter and equation numbers not cited.</li>
+<li>Sparks, C. P. Fundamentals of Marine Riser Mechanics: Basic Principles and Simplified Analyses. PennWell, 2007, ISBN 978-1-59370-070-2: effective tension and the tensioned beam. Chapter and equation numbers not cited.</li>
+<li>AceEngineer (2026). Steel catenary and lazy-wave worked configurations, static screening tier, with results file. digitalmodel, MIT licence, commit 2119fb4. <a href="https://github.com/vamseeachanta/digitalmodel/blob/2119fb4698dba95c5cfe58e2c2e53be784a13755/docs/domains/risers/worked-configurations/scr-slwr-worked-configurations.md">scr-slwr-worked-configurations.md</a></li>
+<li>AceEngineer (2026). Riser capability inventory. digitalmodel, commit 2119fb4. <a href="https://github.com/vamseeachanta/digitalmodel/blob/2119fb4698dba95c5cfe58e2c2e53be784a13755/docs/domains/risers/riser-capability-inventory.md">riser-capability-inventory.md</a></li>
+<li>AceEngineer (2026). Drilling riser component table, 36 rows. worldenergydata, MIT licence, commit 30097c4. <a href="https://github.com/vamseeachanta/worldenergydata/blob/30097c452ff913237a975688c89c132ddef68258/packages/worldenergydata-vessel_fleet/src/worldenergydata/vessel_fleet/_data/curated/drilling_riser_components.csv">drilling_riser_components.csv</a></li>
+</ol>
+
+<section class="appx">
+<h2 id="appA">Appendix A Inputs and detailed results</h2>
+<p class="hs-small">The inputs, every result and every check with its margin.</p>
+<ul class="hs-small">
+<li>Inputs from a named source are the drilling riser table [5] and the library's worked configurations [3]; every other input is an assumed screening value, labelled as such, with its SI value beside each imperial one.</li>
+<li>The 20 checks, each with value, limit and margin, follow with the four solvers; the only failure is the drilling riser's mean lower flex-joint angle, 2.97° against 2.0°.</li>
+<li>Applying the same 2.0° limit at the upper flex joint narrows the drilling riser's working range to 1.4 m to 15.1 m up-current.</li>
+</ul>
+<p class="hs-small">Steel catenary and lazy-wave inputs and results: <a href="../assets/articles/six-offshore-riser-types-static-checks/code/scr_slwr_rebuild.py">scr_slwr_rebuild.py</a> (inputs at its head). Other four types: <span class="cf">Method shown, code to follow</span>.</p>
+
+<h2 id="appB">Appendix B Verification</h2>
+<p class="hs-small">Every result agrees with a reference that does not share its code path.</p>
+<ul class="hs-small">
+<li>The catenary-type results agree with their references to better than 1 × 10<sup>−9</sup> %; the beam solver agrees with the closed-form tensioned beam to better than 1 × 10<sup>−5</sup> % at constant tension.</li>
+<li>Against the taut string the beam's lower-end angle differs by −2.9 % (top-tensioned) and −9.7 % (drilling), the effect of bending stiffness; with the stiffness cut 10,000-fold the difference falls to −0.031 % and −0.119 %. The hybrid base angle under the jumper pull differs by −1.0 %.</li>
+<li>The equations used, with their textbook sources [1, 2], follow with the four solvers.</li>
+</ul>
+<p class="hs-small">Independent rebuild: <a href="../assets/articles/six-offshore-riser-types-static-checks/code/scr_slwr_rebuild.py">scr_slwr_rebuild.py</a> and <a href="../assets/articles/six-offshore-riser-types-static-checks/code/closed_form_checks.py">closed_form_checks.py</a>. Solver verification scripts: <span class="cf">Method shown, code to follow</span>.</p>
+
+<h2 id="appC">Appendix C Sensitivity analysis</h2>
+<p class="hs-small">Each key input is moved by −5 %, −1 %, +1 % and +5 %, one at a time; the change in every output follows with the four solvers.</p>
+<ul class="hs-small">
+<li>The hybrid riser's base tension is the most sensitive result: 3.00 % per 1 % of can uplift.</li>
+<li>The drilling riser's upper flex-joint angle changes by 2.00 % to 3.16 % for a 1 % increase in foam density, mud weight or current (<a href="#tab2">Table 2</a>).</li>
+</ul>
+<p class="hs-small">Steel catenary, lazy-wave, lazy-S and hybrid rows: <a href="../assets/articles/six-offshore-riser-types-static-checks/code/README.md">code folder</a>. Top-tensioned and drilling rows, and the −1 % and −5 % columns: <span class="cf">Method shown, code to follow</span>.</p>
+
+<h2 id="appD">Appendix D Data and reference texts</h2>
+<p class="hs-small">The data are a public drilling riser component table and the open-source riser library, both MIT-licensed and read at a pinned commit.</p>
+<ul class="hs-small">
+<li>The table's weight-in-water column is not used for the riser joints: for the bare 21 in joint it gives 16.9 % of the joint's own air weight, where steel in seawater keeps 86.9 %, so the weight in water of the joints is computed from the air weight. The lower marine riser package row, at 84.4 % of its air weight, is used as listed.</li>
+<li>The table's buoyed joint row repeats the bare joint's air weight, 22.5 kips, with −4.2 kips in water, so the weight of the foam is missing from its air column.</li>
+<li>The table's source column cites a riser coupling specification with no edition; no value here is taken from it. The closed forms follow the classical cable and riser texts [1, 2]; their chapter and equation numbers are not established.</li>
+</ul>
+<p class="hs-small">Data: <a href="https://github.com/vamseeachanta/worldenergydata/blob/30097c452ff913237a975688c89c132ddef68258/packages/worldenergydata-vessel_fleet/src/worldenergydata/vessel_fleet/_data/curated/drilling_riser_components.csv">drilling_riser_components.csv</a> [5].</p>
+
+<h2 id="appE">Appendix E Reusable prompt</h2>
+<p class="hs-small">The reusable prompt adapts the shipped code to a project riser of the two catenary types; the prompt for the other four types follows with their solvers.</p>
+<ul class="hs-small">
+<li>Prompt: "For a [steel catenary or lazy-wave] riser in [water depth] with [pipe size, grade and contents], hung at [hang-off angle] from vertical, adapt scr_slwr_rebuild.py: replace the inputs at its head, run it, and report the top tension, the tightest bend radius and the von Mises utilisation at near, zero, far and cross offsets of 5 % of depth, then the change in each for a +1 % and +5 % change in the hang-off angle. Mark every assumed input."</li>
+<li>Start point: the <a href="../assets/articles/six-offshore-riser-types-static-checks/code/README.md">code folder</a>; one command per script, no installation.</li>
+<li>Data set: the library's worked configurations [3].</li>
+</ul>
+
+<h2 id="appF">Appendix F Newsletter road map</h2>
+<p class="hs-small">Each weekday carries one category:</p>
+<ul class="hs-small nl-genre">
+<li>Monday, Technical: one engineering calculation worked end to end against the governing code, with the data, code and prompt published.</li>
+<li>Tuesday, Technical and project management: one real project followed from discovery or sanction to today, from the public record.</li>
+<li>Wednesday, Public data: one public regulator data set read from the raw files, counted and charted, with the script to repeat it.</li>
+<li>Thursday, AI model harnesses: how AI tools are set up and tested for engineering work.</li>
+<li>Friday, AI and the future of engineering and people: what AI changes in how engineering is delivered, priced and signed.</li>
+</ul>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article></main>
+
+<script>
+const CHART_DATA = {"limits":[["Top-tensioned",43,0,"Von Mises utilisation 0.289 against 0.67 (method shown, code to follow)"],["Steel catenary",62,0,"Von Mises utilisation 0.414 against 0.67 (code shipped)"],["Steel lazy-wave",57,0,"Von Mises utilisation 0.383 against 0.67 (code shipped)"],["Flexible lazy-S (sag and touchdown only)",5,1,"Catenary bend radius 64.7 m against at least 3.5 m (sag bend and touchdown only) (method shown, code to follow)"],["Hybrid",52,0,"Von Mises utilisation 0.351 against 0.67 (method shown, code to follow)"],["Drilling",148.7,2,"Mean lower flex-joint angle 2.97° against 2.0°: fails (method shown, code to follow)"]],"limitSeries":["Von Mises utilisation","Catenary bend radius","Mean flex-joint angle"],"sens":[["Steel catenary: hang-off angle → top tension",0.5,2.55],["Steel catenary: hang-off angle → utilisation, zero offset",0.33,1.67],["Steel catenary: submerged weight → top tension",1.0,5.0],["Steel catenary: water depth → top tension",1.0,5.0],["Steel lazy-wave: hang-off angle → top tension",0.26,1.31],["Steel lazy-wave: hang-off angle → buoyed length",0.47,2.36],["Flexible lazy-S: hang-off angle → catenary bend radius",1.16,5.81],["Top-tensioned: top tension factor → lower-end angle",-1.91,-8.41],["Drilling: current speed → lower flex-joint angle",1.41,7.17],["Drilling: current speed → upper flex-joint angle",2.53,12.9],["Drilling: foam density → upper flex-joint angle",-3.16,-14.19],["Drilling: mud weight → upper flex-joint angle",-2.0,-9.32],["Hybrid: can uplift factor → base tension",3.0,15.0]],"shapes":{"Steel catenary, 1,500 m":[[0.0,0.0],[9.2,25.1],[18.5,50.3],[27.9,75.3],[37.5,100.3],[47.1,125.3],[56.8,150.3],[66.7,175.2],[76.7,200.0],[86.8,224.8],[97.0,249.6],[107.4,274.3],[117.8,298.9],[128.4,323.5],[139.2,348.0],[150.1,372.5],[161.1,396.9],[172.2,421.2],[183.5,445.5],[195.0,469.7],[206.6,493.8],[218.4,517.9],[230.3,541.9],[242.4,565.8],[254.7,589.6],[267.1,613.3],[279.7,636.9],[292.5,660.4],[305.5,683.8],[318.7,707.1],[332.1,730.3],[345.7,753.4],[359.5,776.4],[373.4,799.2],[387.7,821.9],[402.1,844.4],[416.8,866.9],[431.7,889.1],[446.8,911.2],[462.2,933.1],[477.8,954.9],[493.7,976.4],[509.8,997.8],[526.3,1018.9],[543.0,1039.9],[559.9,1060.6],[577.2,1081.0],[594.8,1101.2],[612.7,1121.2],[630.8,1140.8],[649.3,1160.2],[668.1,1179.3],[687.3,1198.0],[706.7,1216.4],[726.5,1234.4],[746.7,1252.0],[767.2,1269.3],[788.0,1286.1],[809.2,1302.5],[830.7,1318.4],[852.6,1333.8],[874.9,1348.7],[897.5,1363.0],[920.4,1376.8],[943.7,1390.0],[967.4,1402.6],[991.3,1414.6],[1015.6,1425.8],[1040.2,1436.4],[1065.1,1446.2],[1090.3,1455.3],[1115.8,1463.6],[1141.5,1471.1],[1167.4,1477.8],[1193.6,1483.6],[1219.9,1488.6],[1246.3,1492.7],[1272.9,1495.9],[1299.6,1498.2],[1326.3,1499.5],[1353.1,1500.0],[2103.1,1500.0]],"Steel lazy-wave, 2,000 m":[[0.0,0.0],[9.8,45.5],[19.7,90.9],[29.9,136.3],[40.3,181.7],[51.0,226.9],[61.8,272.2],[72.9,317.4],[84.3,362.5],[96.0,407.5],[107.9,452.5],[120.1,497.4],[132.7,542.2],[145.5,586.9],[158.7,631.5],[172.3,676.0],[186.3,720.3],[200.6,764.6],[215.4,808.7],[230.7,852.6],[246.4,896.4],[262.6,940.0],[279.4,983.4],[296.8,1026.6],[314.7,1069.5],[333.3,1112.1],[352.6,1154.5],[372.6,1196.4],[393.5,1238.0],[415.2,1279.2],[437.8,1319.9],[461.3,1360.0],[486.0,1399.4],[511.7,1438.2],[538.7,1476.1],[566.9,1513.0],[596.6,1548.9],[627.7,1583.4],[660.4,1616.5],[694.8,1647.9],[730.8,1677.3],[768.6,1704.4],[808.2,1728.8],[849.4,1750.3],[892.3,1768.3],[936.6,1782.6],[981.9,1792.8],[1028.1,1798.6],[1074.6,1799.9],[1120.9,1796.6],[1166.8,1788.9],[1211.7,1776.8],[1255.4,1760.9],[1297.6,1741.3],[1338.1,1718.5],[1376.9,1692.8],[1414.0,1664.7],[1449.3,1634.4],[1482.9,1602.2],[1514.9,1568.5],[1545.3,1533.3],[1577.0,1496.1],[1609.4,1459.6],[1642.7,1423.8],[1676.9,1388.9],[1711.9,1354.9],[1747.9,1321.9],[1784.8,1289.9],[1822.6,1259.0],[1861.5,1229.4],[1901.3,1201.0],[1942.0,1174.1],[1983.8,1148.7],[2026.4,1125.0],[2070.0,1103.0],[2114.5,1082.8],[2159.8,1064.6],[2205.9,1048.4],[2252.7,1034.5],[2300.2,1022.8],[2348.1,1013.4],[2396.4,1006.5],[2445.1,1002.0],[2493.9,1000.1],[2542.7,1000.7],[2591.5,1003.8],[2640.0,1009.3],[2688.2,1017.4],[2735.9,1027.8],[2783.0,1040.5],[2829.5,1055.5],[2875.3,1072.6],[2920.2,1091.7],[2964.3,1112.7],[3007.5,1135.5],[3049.7,1160.1],[3091.0,1186.2],[3131.4,1213.7],[3170.7,1242.7],[3209.1,1272.9],[3246.5,1304.2],[3283.0,1336.7],[3318.6,1370.2],[3353.2,1404.7],[3387.0,1440.0],[3419.9,1476.1],[3451.9,1512.9],[3483.2,1550.4],[3513.7,1588.6],[3543.4,1627.4],[3572.4,1666.7],[3585.3,1684.2],[3598.5,1701.5],[3612.0,1718.6],[3625.8,1735.4],[3639.9,1752.0],[3654.3,1768.2],[3669.1,1784.2],[3684.2,1799.9],[3699.6,1815.2],[3715.5,1830.1],[3731.7,1844.7],[3748.2,1858.8],[3765.2,1872.4],[3782.5,1885.6],[3800.2,1898.2],[3818.3,1910.3],[3836.8,1921.8],[3855.6,1932.7],[3874.9,1942.8],[3894.4,1952.3],[3914.4,1961.0],[3934.6,1969.0],[3955.2,1976.1],[3976.0,1982.3],[3997.1,1987.6],[4018.4,1992.1],[4039.9,1995.5],[4061.5,1998.0],[4083.2,1999.5],[4105.0,2000.0],[5105.0,2000.0]]}};
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  function txt(p, x, y, t, a) { var e = el("text", Object.assign({ x: x, y: y }, a || {}), p); e.textContent = t; return e; }
+  function fmt(v, d) { return v.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function sgn(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), 2); }
+
+  function setup(fig, names, draw) {
+    var on = names.map(function () { return true; });
+    var bar = fig.querySelector(".ch-toggles"), plot = fig.querySelector(".ch-plot");
+    var tip = document.createElement("div"); tip.className = "ch-tip"; fig.appendChild(tip);
+    names.forEach(function (n, i) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "ch-tg s" + i;
+      b.setAttribute("aria-pressed", "true");
+      var sw = document.createElement("span"); sw.className = "sw"; b.appendChild(sw); b.appendChild(document.createTextNode(n));
+      b.addEventListener("click", function () {
+        if (on[i] && on.filter(Boolean).length === 1) return;  // keep at least one series
+        on[i] = !on[i]; b.setAttribute("aria-pressed", String(on[i])); render();
+      });
+      bar.appendChild(b);
+    });
+    function showTip(html, evt, target) {
+      tip.innerHTML = html; tip.style.display = "block";
+      var fr = fig.getBoundingClientRect(), x, y;
+      if (evt && evt.clientX !== undefined) { x = evt.clientX - fr.left; y = evt.clientY - fr.top; }
+      else { var r = target.getBoundingClientRect(); x = r.right - fr.left; y = r.top - fr.top; }
+      var w = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(x + 12, fig.clientWidth - w)) + "px"; tip.style.top = (y + 14) + "px";
+    }
+    function hideTip() { tip.style.display = "none"; }
+    function render() { plot.innerHTML = ""; hideTip(); draw(plot, on, showTip, hideTip); }
+    render();
+  }
+
+  function hitbox(g, x, y, w, h, html, show, hide) {
+    var r = el("rect", { class: "hit", x: x, y: y, width: w, height: h, tabindex: 0, "aria-label": html.replace(/<[^>]+>/g, " ") }, g);
+    r.addEventListener("mousemove", function (e) { show(html, e, r); });
+    r.addEventListener("mouseleave", hide);
+    r.addEventListener("focus", function () { show(html, null, r); });
+    r.addEventListener("blur", hide);
+  }
+
+  // Figure 2: governing check as % of assumed limit
+  function limits(plot, on, show, hide) {
+    var rows = CHART_DATA.limits.filter(function (r) { return on[r[2]]; });
+    var W = 640, L = 240, R = 70, T = 26, RH = 30, H = T + rows.length * RH + 52, X0 = L, X1 = W - R, max = 160;
+    var sx = function (v) { return X0 + (X1 - X0) * v / max; };
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, "aria-hidden": "true" }, plot);
+    for (var t = 0; t <= max; t += 40) { el("line", { class: "gr", x1: sx(t), x2: sx(t), y1: T - 4, y2: T + rows.length * RH }, svg); txt(svg, sx(t), T + rows.length * RH + 16, t, { "text-anchor": "middle", class: "mut" }); }
+    txt(svg, (X0 + X1) / 2, T + rows.length * RH + 34, "Governing check as a percentage of its assumed limit (%)", { "text-anchor": "middle" });
+    rows.forEach(function (r, i) {
+      var y = T + i * RH, g = el("g", { class: "s" + r[2] }, svg);
+      txt(g, L - 8, y + 19, r[0], { "text-anchor": "end" });
+      var w = Math.max(sx(r[1]) - X0, 2);
+      el("path", { class: "bar", d: "M" + X0 + " " + (y + 6) + "h" + (w - 4) + "a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h" + (-(w - 4)) + "z" }, g);
+      txt(g, X0 + w + 6, y + 19, r[1] + " %" + (r[1] > 100 ? ", fails" : ""), { class: "val" });
+      hitbox(g, 0, y, W, RH, "<strong>" + r[0] + "</strong><br>" + r[1] + " % of the assumed limit<br>" + r[3], show, hide);
+    });
+    el("line", { class: "lim", x1: sx(100), x2: sx(100), y1: T - 6, y2: T + rows.length * RH + 2 }, svg);
+    txt(svg, sx(100) + 4, 14, "Limit (100 %)", { class: "mut" });
+  }
+
+  // Figure 4: sensitivity, diverging bars
+  function sens(plot, on, show, hide) {
+    var rows = CHART_DATA.sens, W = 640, L = 340, R = 20, T = 10, RH = 28, H = T + rows.length * RH + 46, lim = 16;
+    var sx = function (v) { return L + (W - R - L) * (v + lim) / (2 * lim); };
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, "aria-hidden": "true" }, plot);
+    for (var t = -16; t <= 16; t += 8) { el("line", { class: t === 0 ? "ax" : "gr", x1: sx(t), x2: sx(t), y1: T - 4, y2: T + rows.length * RH }, svg); txt(svg, sx(t), T + rows.length * RH + 16, (t > 0 ? "+" : t < 0 ? "−" : "") + Math.abs(t), { "text-anchor": "middle", class: "mut" }); }
+    txt(svg, (L + W - R) / 2, T + rows.length * RH + 34, "Change in output (%)", { "text-anchor": "middle" });
+    var nOn = on.filter(Boolean).length, bh = nOn === 2 ? 9 : 14;
+    rows.forEach(function (r, i) {
+      var y = T + i * RH, k = 0;
+      var lbl = txt(svg, L - 8, y + 18, r[0].length > 64 ? r[0].slice(0, 63) + "…" : r[0], { "text-anchor": "end", style: "font-size:10.5px" });
+      [1, 2].forEach(function (j) {
+        if (!on[j - 1]) return;
+        var v = r[j], y0 = y + 5 + k * (bh + 2), x0 = sx(0), x1 = sx(v);
+        el("rect", { class: "bar s" + (j - 1), x: Math.min(x0, x1), y: y0, width: Math.max(Math.abs(x1 - x0), 1.5), height: bh, rx: 2, style: "fill:var(--c)" }, svg);
+        k++;
+      });
+      hitbox(svg, 0, y, W, RH, "<strong>" + r[0] + "</strong><br>Input +1 %: " + sgn(r[1]) + " %<br>Input +5 %: " + sgn(r[2]) + " %", show, hide);
+    });
+  }
+
+  // Figure 3: shapes at equal scales
+  function shapes(plot, on, show, hide) {
+    var names = Object.keys(CHART_DATA.shapes), W = 640, L = 58, R = 16, T = 14, B = 46;
+    var xmax = 5200, ymax = 2100, k = (W - L - R) / xmax, PH = ymax * k, H = T + PH + B;
+    var sx = function (x) { return L + x * k; }, sy = function (d) { return T + d * k; };
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H.toFixed(1), "aria-hidden": "true" }, plot);
+    for (var x = 0; x <= 5000; x += 1000) { el("line", { class: "gr", x1: sx(x), x2: sx(x), y1: T, y2: T + PH }, svg); txt(svg, sx(x), T + PH + 15, fmt(x, 0), { "text-anchor": "middle", class: "mut" }); }
+    for (var d = 0; d <= 2000; d += 500) { el("line", { class: "gr", x1: L, x2: W - R, y1: sy(d), y2: sy(d) }, svg); txt(svg, L - 6, sy(d) + 4, fmt(d, 0), { "text-anchor": "end", class: "mut" }); }
+    txt(svg, L + (W - L - R) / 2, H - 8, "Horizontal distance from the vessel hang-off (m)", { "text-anchor": "middle" });
+    txt(svg, 14, T + PH / 2, "Depth below sea surface (m)", { "text-anchor": "middle", transform: "rotate(-90 14 " + (T + PH / 2) + ")" });
+    names.forEach(function (n, i) {
+      if (!on[i]) return;
+      var p = CHART_DATA.shapes[n], g = el("g", { class: "s" + i }, svg);
+      el("polyline", { class: "ln", points: p.map(function (q) { return sx(q[0]).toFixed(1) + "," + sy(q[1]).toFixed(1); }).join(" ") }, g);
+      var last = p[p.length - 1];
+      var nearEdge = last[0] > 4000;
+      txt(g, sx(last[0]) + (nearEdge ? -4 : 6), sy(last[1]) + (nearEdge ? -6 : 4), n.split(",")[0], { "text-anchor": nearEdge ? "end" : "start", class: "val" });
+    });
+    var cross = el("line", { class: "ax", x1: 0, x2: 0, y1: T, y2: T + PH, style: "display:none" }, svg);
+    var hit = el("rect", { class: "hit", x: L, y: T, width: W - L - R, height: PH }, svg);
+    function depthAt(p, x) {
+      for (var j = 1; j < p.length; j++) if (p[j][0] >= x) { var a = p[j - 1], b = p[j], f = b[0] === a[0] ? 0 : (x - a[0]) / (b[0] - a[0]); return a[1] + f * (b[1] - a[1]); }
+      return null;
+    }
+    hit.addEventListener("mousemove", function (e) {
+      var r = svg.getBoundingClientRect(), x = ((e.clientX - r.left) * W / r.width - L) / k;
+      if (x < 0 || x > xmax) return;
+      cross.setAttribute("x1", sx(x)); cross.setAttribute("x2", sx(x)); cross.style.display = "";
+      var html = "Distance " + fmt(Math.round(x / 10) * 10, 0) + " m";
+      names.forEach(function (n, i) { if (!on[i]) return; var d = depthAt(CHART_DATA.shapes[n], x); html += "<br>" + n.split(",")[0] + ": " + (d === null ? "beyond the line" : "depth " + fmt(Math.round(d / 10) * 10, 0) + " m"); });
+      show(html, e, hit);
+    });
+    hit.addEventListener("mouseleave", function () { cross.style.display = "none"; hide(); });
+  }
+
+  var draw = { limits: limits, sens: sens, shapes: shapes };
+  var series = { limits: CHART_DATA.limitSeries, sens: ["Input +1 %", "Input +5 %"], shapes: Object.keys(CHART_DATA.shapes) };
+  document.querySelectorAll("figure.ch[data-chart]").forEach(function (f) { var k = f.getAttribute("data-chart"); setup(f, series[k], draw[k]); });
+})();
+
+</script>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

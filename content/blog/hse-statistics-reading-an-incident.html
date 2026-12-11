@@ -1,0 +1,808 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A 2014 BSEE riser lock investigation read through the Swiss cheese model, with BSEE offshore incident counts for gas releases, collisions and missing cause flags, CY2018 to CY2025.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="HSE statistics and engineering impact">
+    <meta property="og:description" content="A 2014 BSEE riser lock investigation read through the Swiss cheese model, with BSEE offshore incident counts for gas releases, collisions and missing cause flags, CY2018 to CY2025.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/hse-statistics-reading-an-incident.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="HSE statistics and engineering impact">
+    <meta name="twitter:description" content="A 2014 BSEE riser lock investigation read through the Swiss cheese model, with BSEE offshore incident counts for gas releases, collisions and missing cause flags, CY2018 to CY2025.">
+
+    <title>HSE statistics and engineering impact | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/hse-statistics-reading-an-incident.html#article",
+    "headline": "HSE statistics and engineering impact",
+    "description": "A 2014 BSEE riser lock investigation read through the Swiss cheese model, with BSEE offshore incident counts for gas releases, collisions and missing cause flags, CY2018 to CY2025.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-11",
+    "dateModified": "2026-12-11",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/hse-statistics-reading-an-incident.html",
+    "articleSection": "Health, safety and environment",
+    "wordCount": "3811"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "HSE statistics and engineering impact",
+            "item": "https://www.aceengineer.com/blog/hse-statistics-reading-an-incident.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-hse-statistics-reading-an-incident-reset">#ae-hse-statistics-reading-an-incident :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-hse-statistics-reading-an-incident *{box-sizing:border-box}
+#ae-hse-statistics-reading-an-incident{font:1.664rem/1.5 Georgia,"Times New Roman",serif;color:#1d2733;background:#fff;max-width:860px;margin:3.2rem auto;padding:0 1.6rem}
+#ae-hse-statistics-reading-an-incident h1,#ae-hse-statistics-reading-an-incident h2,#ae-hse-statistics-reading-an-incident .label,#ae-hse-statistics-reading-an-incident .masthead,#ae-hse-statistics-reading-an-incident .rm,#ae-hse-statistics-reading-an-incident .appx,#ae-hse-statistics-reading-an-incident .signoff,#ae-hse-statistics-reading-an-incident #deckhand-opening{font-family:"Segoe UI",Arial,sans-serif}
+#ae-hse-statistics-reading-an-incident h1{font-size:3.6rem;line-height:1.14;color:#0b3d5c;margin:0.4rem 0 1.04rem}
+#ae-hse-statistics-reading-an-incident h2{font-size:1.952rem;line-height:1.22;border-top:1px solid #d5dde5;padding-top:1.04rem;margin:2.08rem 0 0.72rem;color:#173f56}
+#ae-hse-statistics-reading-an-incident p{margin:0.8rem 0}
+#ae-hse-statistics-reading-an-incident ul{padding-left:1.3em}
+#ae-hse-statistics-reading-an-incident li{margin:.3em 0}
+#ae-hse-statistics-reading-an-incident .label{font-size:1.36rem;letter-spacing:.055em;text-transform:uppercase;color:#245476;margin:1.92rem 0 0.4rem}
+#ae-hse-statistics-reading-an-incident #deckhand-opening svg{display:block;width:100%;height:auto;border:1px solid #d5dde5}
+#ae-hse-statistics-reading-an-incident .tagline,#ae-hse-statistics-reading-an-incident .masthead,#ae-hse-statistics-reading-an-incident .signoff{font-size:1.456rem;color:#49616d}
+#ae-hse-statistics-reading-an-incident .tagline{margin:0.48rem 0}
+#ae-hse-statistics-reading-an-incident .masthead{margin:0.16rem 0}
+#ae-hse-statistics-reading-an-incident .rm{padding:0 1.6rem 0.72rem;border-left:4px solid #0e7e88;background:#f4f9f9;font-size:1.488rem}
+#ae-hse-statistics-reading-an-incident .rm h2{border:0;padding-top:1.12rem}
+#ae-hse-statistics-reading-an-incident .rm ol{margin:0.8rem 0}
+#ae-hse-statistics-reading-an-incident .rm li{margin:.35em 0}
+#ae-hse-statistics-reading-an-incident a{color:#155b77;text-underline-offset:.13em}
+#ae-hse-statistics-reading-an-incident .appx{font-size:1.472rem}
+#ae-hse-statistics-reading-an-incident .appx ul{margin:0.64rem 0}
+#ae-hse-statistics-reading-an-incident .question{border-left:4px solid #245476;background:#f4f8fb;padding:.6em .9em;margin:1em 0}
+@media(max-width:600px) {
+#ae-hse-statistics-reading-an-incident{margin:1.6rem auto}
+#ae-hse-statistics-reading-an-incident h1{font-size:3.04rem}
+#ae-hse-statistics-reading-an-incident .rm{padding-left:1.2rem}
+}
+#ae-hse-statistics-reading-an-incident .hse-legend{display:flex;flex-wrap:wrap;align-items:baseline;gap:0.4rem 1.2rem;margin:0.64rem 0;color:#254957;font: 1.344rem/1.4 "Segoe UI",Arial,sans-serif}
+#ae-hse-statistics-reading-an-incident .hse-legend:empty{display:none}
+@media screen {
+#ae-hse-statistics-reading-an-incident .hse-layer-off{display:none}
+}
+@media print {
+#ae-hse-statistics-reading-an-incident .hse-legend{display:none}
+}
+@page {size:letter;margin:.62in .72in}
+@media print {
+#ae-hse-statistics-reading-an-incident{margin:0;max-width:none;padding:0;font-size:10.5pt;line-height:1.32}
+#ae-hse-statistics-reading-an-incident h1{font-size:21pt}
+#ae-hse-statistics-reading-an-incident h2{font-size:13pt;margin:10pt 0 3pt;padding-top:5pt}
+#ae-hse-statistics-reading-an-incident p{margin:4pt 0}
+#ae-hse-statistics-reading-an-incident ul{margin:5pt 0}
+#ae-hse-statistics-reading-an-incident li{margin:3pt 0}
+#ae-hse-statistics-reading-an-incident .label,#ae-hse-statistics-reading-an-incident .masthead,#ae-hse-statistics-reading-an-incident .tagline,#ae-hse-statistics-reading-an-incident .signoff{font-size:9pt}
+#ae-hse-statistics-reading-an-incident .label{margin:7pt 0 2pt}
+#ae-hse-statistics-reading-an-incident .rm,#ae-hse-statistics-reading-an-incident .appx{font-size:10pt}
+#ae-hse-statistics-reading-an-incident .sources-page{break-before:page}
+#ae-hse-statistics-reading-an-incident h2{break-after:avoid}
+#ae-hse-statistics-reading-an-incident li{break-inside:avoid}
+#ae-hse-statistics-reading-an-incident .question{margin:7pt 0}
+#ae-hse-statistics-reading-an-incident .appx{break-inside:avoid}
+#ae-hse-statistics-reading-an-incident .rm{padding-bottom:4pt}
+#ae-hse-statistics-reading-an-incident #deckhand-opening{max-width:6.5in;margin:auto}
+}
+#ae-hse-statistics-reading-an-incident .part{font-family:"Segoe UI",Arial,sans-serif;font-size:1.6rem;color:#245476;margin:-.3rem 0 0.96rem}
+#ae-hse-statistics-reading-an-incident .facts{font-family:"Segoe UI",Arial,sans-serif;background:#f4f8fb;border-left:4px solid #245476;padding:.5em .9em .5em 2em}
+#ae-hse-statistics-reading-an-incident .chartfig{margin:1.6rem 0}
+#ae-hse-statistics-reading-an-incident .chartfig svg.chart{display:block;width:100%;height:auto;border:1px solid #d5dde5}
+#ae-hse-statistics-reading-an-incident figcaption,#ae-hse-statistics-reading-an-incident .figcap,#ae-hse-statistics-reading-an-incident caption{font:1.44rem/1.4 "Segoe UI",Arial,sans-serif;color:#415d69;margin:0.64rem 0;text-align:left}
+#ae-hse-statistics-reading-an-incident table{border-collapse:collapse;width:100%;margin:1.28rem 0;font:1.44rem/1.35 "Segoe UI",Arial,sans-serif}
+#ae-hse-statistics-reading-an-incident caption{caption-side:bottom}
+#ae-hse-statistics-reading-an-incident th,#ae-hse-statistics-reading-an-incident td{border-bottom:1px solid #d5dde5;padding:.3em .5em;text-align:right}
+#ae-hse-statistics-reading-an-incident th:first-child,#ae-hse-statistics-reading-an-incident td:first-child{text-align:left}
+#ae-hse-statistics-reading-an-incident thead th{border-bottom:2px solid #245476;color:#173f56;vertical-align:bottom}
+#ae-hse-statistics-reading-an-incident .sidebar{border:1px solid #d5dde5;background:#fafcfd;padding:0 1.6rem 0.64rem;margin:1.92rem 0}
+#ae-hse-statistics-reading-an-incident .sidebar h2{border:0}
+#ae-hse-statistics-reading-an-incident .takeaway{border-left:4px solid #245476;background:#f4f8fb;padding:.6em .9em;margin:1em 0}
+#ae-hse-statistics-reading-an-incident .li-box{border:1px dashed #6b8a99;padding:0.32rem 1.6rem 0.8rem;margin:2.24rem 0;font-family:"Segoe UI",Arial,sans-serif;font-size:1.472rem}
+#ae-hse-statistics-reading-an-incident .revhist{font-family:"Segoe UI",Arial,sans-serif;font-size:1.44rem;margin-top:1.92rem}
+#ae-hse-statistics-reading-an-incident .hse-legend label{display:inline-flex;align-items:center;gap:.25em;min-height:2.64rem;cursor:pointer;white-space:nowrap}
+#ae-hse-statistics-reading-an-incident .hse-legend input{width:1em;height:1em;margin:0;accent-color:#096b70}
+@media print {
+#ae-hse-statistics-reading-an-incident .chartfig,#ae-hse-statistics-reading-an-incident table{break-inside:avoid}
+}
+#ae-hse-statistics-reading-an-incident .topbox{margin:0 0 1.6rem}
+#ae-hse-statistics-reading-an-incident .li-box .li-h{font-weight:700;margin:0.64rem 0}
+#ae-hse-statistics-reading-an-incident .sst{border:1px solid #d5dde5;border-top:4px solid #0e7e88;background:#f4f9f9;padding:0.8rem 1.28rem;margin:0 0 1.92rem;font:1.376rem/1.35 "Segoe UI",Arial,sans-serif}
+#ae-hse-statistics-reading-an-incident .sst p{margin:0 0 0.64rem;color:#173f56}
+#ae-hse-statistics-reading-an-incident .sst ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#ae-hse-statistics-reading-an-incident .sst li{margin:0;padding:0.48rem 0.8rem;border:1px dashed #688594;background:#fff}
+#ae-hse-statistics-reading-an-incident .sst li span{display:block}
+#ae-hse-statistics-reading-an-incident .sst .n{font-weight:700;color:#245476}
+#ae-hse-statistics-reading-an-incident .sst .st{color:#495f6c;font-size:.92em}
+#ae-hse-statistics-reading-an-incident .sst li.now{border:1px solid #096b70;background:#096b70;color:#fff}
+#ae-hse-statistics-reading-an-incident .sst li.now span{color:#fff}
+#ae-hse-statistics-reading-an-incident .age{white-space:nowrap}
+#ae-hse-statistics-reading-an-incident .age svg{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px}
+#ae-hse-statistics-reading-an-incident .age>span,#ae-hse-statistics-reading-an-incident .sst li .age span{display:inline}
+#ae-hse-statistics-reading-an-incident .wayfwd ol{list-style:none;counter-reset:w;display:flex;flex-wrap:wrap;gap:0.8rem 2.4rem;margin:0.64rem 0 1.6rem;padding:0;font:1.408rem/1.35 "Segoe UI",Arial,sans-serif}
+#ae-hse-statistics-reading-an-incident .wayfwd li{position:relative;flex:1 1 12.8rem;margin:0;padding:0.72rem 0.88rem;border:1px solid #0e7e88;background:#f4f9f9}
+#ae-hse-statistics-reading-an-incident .wayfwd li:not(:last-child)::after{content:"\2192";position:absolute;right:-1.25rem;top:50%;transform:translateY(-50%);color:#0e7e88;font-size:1.76rem}
+#ae-hse-statistics-reading-an-incident .fignote{font:1.408rem/1.4 "Segoe UI",Arial,sans-serif;color:#415d69;margin:0.64rem 0 0.32rem}
+#ae-hse-statistics-reading-an-incident figcaption{font-weight:600}
+#ae-hse-statistics-reading-an-incident figure{margin:1.6rem 0}
+#ae-hse-statistics-reading-an-incident table.text th,#ae-hse-statistics-reading-an-incident table.text td{text-align:left;vertical-align:top}
+#ae-hse-statistics-reading-an-incident table.text tbody th{font-weight:600}
+#ae-hse-statistics-reading-an-incident table.text tr.grp th{background:#f4f8fb;color:#173f56}
+@media(max-width:600px) {
+#ae-hse-statistics-reading-an-incident .sst ol{grid-template-columns:1fr 1fr}
+#ae-hse-statistics-reading-an-incident .wayfwd ol{flex-direction:column;gap:2.08rem}
+#ae-hse-statistics-reading-an-incident .wayfwd li{flex:none}
+#ae-hse-statistics-reading-an-incident .wayfwd li:not(:last-child)::after{content:"\2193";right:auto;left:50%;top:auto;bottom:-1.3rem;transform:translateX(-50%)}
+}
+#ae-hse-statistics-reading-an-incident .hse-legend{display:flex;flex-wrap:wrap;align-items:baseline;gap:0.4rem 1.2rem;margin:0.64rem 0;color:#254957;font: 1.344rem/1.4 "Segoe UI",Arial,sans-serif}
+#ae-hse-statistics-reading-an-incident .hse-legend:empty{display:none}
+#ae-hse-statistics-reading-an-incident .hse-legend label{display:inline-flex;align-items:center;gap:.25em;min-height:2.64rem;cursor:pointer;white-space:nowrap}
+#ae-hse-statistics-reading-an-incident .hse-legend input{width:1em;height:1em;margin:0;accent-color:#096b70}
+#ae-hse-statistics-reading-an-incident .hse-legend label:focus-within{outline:2px solid #245476;outline-offset:2px}
+@media screen {
+#ae-hse-statistics-reading-an-incident .hse-layer-off{display:none}
+}
+@media print {
+#ae-hse-statistics-reading-an-incident .hse-legend{display:none}
+}
+#ae-hse-statistics-reading-an-incident .hse-route{container-type:inline-size;margin:1.28rem 0;font-family:"Segoe UI",Arial,sans-serif}
+#ae-hse-statistics-reading-an-incident .hse-route-map{display:block;width:100%;height:auto;aspect-ratio:680/313;background:#fbfdfd;border:1px solid #c9dada;border-top:3px solid #278d8c;font-family:"Segoe UI",Arial,sans-serif}
+#ae-hse-statistics-reading-an-incident .hse-route-map .hse-narrow{display:none}
+#ae-hse-statistics-reading-an-incident .hse-station-copy{transform:translateY(34px);text-anchor:middle}
+#ae-hse-statistics-reading-an-incident .hse-route figcaption{font-size:1.44rem;color:#415d69;margin:0.64rem 0}
+@container (max-width:57.6rem) {
+#ae-hse-statistics-reading-an-incident .hse-route-map{aspect-ratio:286/496}
+#ae-hse-statistics-reading-an-incident .hse-route-map .hse-wide{display:none}
+#ae-hse-statistics-reading-an-incident .hse-route-map .hse-narrow{display:inline}
+#ae-hse-statistics-reading-an-incident .hse-station-copy{transform:translate(26px,-5px);text-anchor:start}
+}
+</style>
+<style>/* In-article links: #1d5fa8, at least 4.5:1 on every article ground. */
+#ae-hse-statistics-reading-an-incident a{color:#1d5fa8}
+#ae-hse-statistics-reading-an-incident [hidden]{display:none}
+#ae-hse-statistics-reading-an-incident .follow{margin-top:28px}
+/* Narrow screens: the five-column count table fits without sideways scroll. */
+@media(max-width:600px){#ae-hse-statistics-reading-an-incident table{font-size:1.3rem}#ae-hse-statistics-reading-an-incident th,#ae-hse-statistics-reading-an-incident td{padding:.3em .25em}}
+</style>
+<style>/* The road map stations are drawn through SVG use elements. Their clones live in the use shadow trees, outside
+   #ae-hse-statistics-reading-an-incident, so a scoped selector never reaches them: these rules stay unscoped, as in the source. The class names
+   are used by this article only. */
+.hse-station-copy{transform:translateY(34px);text-anchor:middle}
+@container (max-width:57.6rem){.hse-station-copy{transform:translate(26px,-5px);text-anchor:start}}
+@media screen{.hse-layer-off{display:none}}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-hse-statistics-reading-an-incident" class="hs-doc ae-article-scope">
+<main id="main" class="art"><article>
+<nav class="sst" id="series-status" aria-label="Series status">
+<p><strong>Series status: the HSE road map.</strong> Part 1 of 9 is this article. Details are in <a href="#roadmap">Section 6</a>.</p>
+<ol>
+<li class="now" aria-current="page"><span class="n">Part 1 · this article</span><span>Reading an incident</span><span class="age"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 6.4A5.6 5.6 0 0 0 3.3 4.4"/><path d="M2.8 1.6v3.1h3.1"/><path d="M2.6 9.6a5.6 5.6 0 0 0 10.1 2"/><path d="M13.2 14.4v-3.1h-3.1"/></g></svg><span data-updated="2026-12-10">updated 1 day ago</span></span></li>
+<li><span class="n">Part 2</span><span>What gets reported</span><span class="st">planned</span></li>
+<li><span class="n">Part 3</span><span>Where counts change</span><span class="st">planned</span></li>
+<li><span class="n">Part 4</span><span>What the codes leave open</span><span class="st">planned</span></li>
+<li><span class="n">Part 5</span><span>The individual check</span><span class="st">planned</span></li>
+<li><span class="n">Part 6</span><span>The team handover</span><span class="st">planned</span></li>
+<li><span class="n">Part 7</span><span>The company response</span><span class="st">planned</span></li>
+<li><span class="n">Part 8</span><span>What reached the environment</span><span class="st">planned</span></li>
+<li><span class="n">Part 9</span><span>A checklist for the next job</span><span class="st">planned</span></li>
+</ol></nav>
+<header>
+<p class="label">Energy Street · Health, safety and environment</p>
+<h1 class="hs-card-title" id="title">HSE statistics and engineering impact</h1>
+<p class="part">Part 1 of 9: Reading an incident</p>
+<p class="masthead"><em>The Deckhand Chronicles is AceEngineer's newsletter on using AI in everyday engineering work.</em></p>
+<p class="masthead"><a href="#revision-history">Revision history</a></p>
+</header>
+
+<section id="summary" aria-labelledby="summary-h">
+<h2 id="summary-h">Executive summary</h2>
+<p><strong>Objective.</strong> To show engineers and crews what one public investigation report says about a riser lock that was not confirmed, and what the public incident counts can and cannot add to it.</p>
+<p>The case is a 2014 riser incident on an offshore drilling rig. Its main facts are:</p>
+<ul class="facts">
+<li>On 14 August 2014, a riser tensioner ring disengaged on a drilling rig in 7,579 ft (2,310 m) of water in De Soto Canyon block 398 (DC 398).</li>
+<li>The riser was left unsupported, and a 51 lb (23.1 kg) guide plate fell 40 ft (12.2 m) to the rig floor.</li>
+<li>The Bureau of Safety and Environmental Enforcement (BSEE) found that the locking dogs were not confirmed fully engaged and named a vague Work Instruction Manual as a contributing cause.</li>
+</ul>
+<p><strong>Key message.</strong> The Swiss cheese model (Figure 1) reads an incident as gaps in several defences that line up. Here the gaps include an unconfirmed lock, a vague instruction and a crew unfamiliar with the check. The public counts show how many events are reported, but seldom why. In BSEE’s workbooks for 2018 to 2020, 1,485 of 1,805 rows (82.3%) mark no cause, so for those rows the coded fields do not show which defence failed.</p>
+<figure id="figure-1">
+<div id="deckhand-opening"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 730 221" role="group" aria-labelledby="cover-title" aria-describedby="cover-desc">
+<title id="cover-title">Figure 1. The Swiss cheese model of an offshore incident</title>
+<desc id="cover-desc">Three staggered wedges of Swiss cheese stand for company, team and individual defences, the series’ grouping. An arrow from Hazard to Harm shows through one aligned hole in each wedge. The other holes lie off its path. Gaps can come from latent conditions or active failures.</desc>
+<rect width="730" height="221" fill="#f4f9f9"/><rect width="730" height="5" fill="#2bb2a6"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="22" y="32" font-size="16" font-weight="700" fill="#0d676d" letter-spacing="1.6">THE DECKHAND CHRONICLES</text>
+<text x="708" y="32" font-size="16" text-anchor="end" fill="#465964">Energy Street · HSE</text>
+<path d="M76 129 H653" stroke="#a53d23" stroke-width="4"/><path d="M646 122 l13 7 -13 7z" fill="#a53d23"/>
+<g fill="#813119" font-size="19" font-weight="600"><text x="13" y="136">Hazard</text><text x="666" y="136">Harm</text></g>
+<defs>
+<g id="cheese-rind" stroke="#a26524" stroke-width="1.5" stroke-linejoin="round">
+<path fill="#e5a037" d="M36 -46 L48 -52 Q59 -39 61 -21 Q52 -18 54 -12 Q55 -8 62 -9 L66 23 Q66 27 62 30 L52 36 L40 26 Z"/>
+<path fill="#ffe997" d="M-63 -9 L-51 -16 L44 -53 Q47 -54 49 -51 L39 -43 L-55 -4 Z"/>
+</g><g id="cheese-edges">
+<path fill="none" stroke="#fff3aa" stroke-width="2.8" d="M-59 -7 L34 -43"/>
+<path fill="none" stroke="#d79732" stroke-width="2" d="M-59 19 L49 33"/>
+</g>
+</defs>
+<g id="defence-company" data-legend="Company" transform="translate(180 144)">
+<text x="0" y="-85" fill="#123d54" text-anchor="middle" font-weight="600" font-size="20">Company</text>
+<use href="#cheese-rind"/>
+<path fill="#ffda67" fill-rule="evenodd" stroke="#a26524" stroke-width="1.3" d="M-63 -9 L34 -47 Q38 -49 40 -45 Q48 -33 50 -16 C41 -16 41 -4 52 -5 L55 31 Q56 37 50 36 L-59 22 Q-63 22 -63 18 Z
+M-15 -15 a14 9 0 1 1 28 0 a14 9 0 1 1 -28 0 Z
+M17 -30 a6 4 0 1 1 12 0 a6 4 0 1 1 -12 0 Z
+M-47 6 a6 4.5 0 1 1 12 0 a6 4.5 0 1 1 -12 0 Z
+M18 13 a11 8 0 1 1 22 0 a11 8 0 1 1 -22 0 Z
+M-16 14 a4 3 0 1 1 8 0 a4 3 0 1 1 -8 0 Z"/>
+<path d="M-15 -15 a14 9 0 0 1 28 0" fill="none" stroke="#c38a32" stroke-width="2.5"/>
+<path d="M17 -30 a6 4 0 0 1 12 0" fill="none" stroke="#c38a32" stroke-width="2.5"/>
+<path d="M-47 6 a6 4.5 0 0 1 12 0" fill="none" stroke="#c38a32" stroke-width="2.5"/>
+<path d="M18 13 a11 8 0 0 1 22 0" fill="none" stroke="#c38a32" stroke-width="2.5"/>
+<path d="M-16 14 a4 3 0 0 1 8 0" fill="none" stroke="#c38a32" stroke-width="2.5"/>
+<use href="#cheese-edges"/></g>
+<g id="defence-team" data-legend="Team" transform="translate(365 137)">
+<text x="0" y="-78" fill="#123d54" text-anchor="middle" font-weight="600" font-size="20">Team</text>
+<use href="#cheese-rind"/>
+<path fill="#ffda67" fill-rule="evenodd" stroke="#a26524" stroke-width="1.3" d="M-63 -9 L34 -47 Q38 -49 40 -45 Q48 -33 50 -16 C41 -16 41 -4 52 -5 L55 31 Q56 37 50 36 L-59 22 Q-63 22 -63 18 Z
+M-15 -8 a14 9 0 1 1 28 0 a14 9 0 1 1 -28 0 Z
+M16 -31 a8 5 0 1 1 16 0 a8 5 0 1 1 -16 0 Z
+M-46 4 a5 4 0 1 1 10 0 a5 4 0 1 1 -10 0 Z
+M-20 14 a7 5 0 1 1 14 0 a7 5 0 1 1 -14 0 Z
+M29 16 a5 4 0 1 1 10 0 a5 4 0 1 1 -10 0 Z"/>
+<path d="M-15 -8 a14 9 0 0 1 28 0" fill="none" stroke="#c38a32" stroke-width="2.5"/>
+<path d="M16 -31 a8 5 0 0 1 16 0" fill="none" stroke="#c38a32" stroke-width="2.5"/>
+<path d="M-46 4 a5 4 0 0 1 10 0" fill="none" stroke="#c38a32" stroke-width="2.5"/>
+<path d="M-20 14 a7 5 0 0 1 14 0" fill="none" stroke="#c38a32" stroke-width="2.5"/>
+<path d="M29 16 a5 4 0 0 1 10 0" fill="none" stroke="#c38a32" stroke-width="2.5"/>
+<use href="#cheese-edges"/></g>
+<g id="defence-individual" data-legend="Individual" transform="translate(550 130)">
+<text x="0" y="-71" fill="#123d54" text-anchor="middle" font-weight="600" font-size="20">Individual</text>
+<use href="#cheese-rind"/>
+<path fill="#ffda67" fill-rule="evenodd" stroke="#a26524" stroke-width="1.3" d="M-63 -9 L34 -47 Q38 -49 40 -45 Q48 -33 50 -16 C41 -16 41 -4 52 -5 L55 31 Q56 37 50 36 L-59 22 Q-63 22 -63 18 Z
+M-15 -1 a14 9 0 1 1 28 0 a14 9 0 1 1 -28 0 Z
+M13 -29 a9 6 0 1 1 18 0 a9 6 0 1 1 -18 0 Z
+M-46 1 a6 4 0 1 1 12 0 a6 4 0 1 1 -12 0 Z
+M21 18 a8 6 0 1 1 16 0 a8 6 0 1 1 -16 0 Z
+M-24 15 a4 3 0 1 1 8 0 a4 3 0 1 1 -8 0 Z"/>
+<path d="M-15 -1 a14 9 0 0 1 28 0" fill="none" stroke="#c38a32" stroke-width="2.5"/>
+<path d="M13 -29 a9 6 0 0 1 18 0" fill="none" stroke="#c38a32" stroke-width="2.5"/>
+<path d="M-46 1 a6 4 0 0 1 12 0" fill="none" stroke="#c38a32" stroke-width="2.5"/>
+<path d="M21 18 a8 6 0 0 1 16 0" fill="none" stroke="#c38a32" stroke-width="2.5"/>
+<path d="M-24 15 a4 3 0 0 1 8 0" fill="none" stroke="#c38a32" stroke-width="2.5"/>
+<use href="#cheese-edges"/></g>
+<text x="365" y="199" fill="#233e4b" text-anchor="middle" font-size="17">Gaps can come from latent conditions or active failures.</text>
+</g></svg></div>
+<p class="tagline"><em>Make engineering enjoyable again</em></p>
+<div class="hse-legend" role="group" aria-label="Show defences" data-figure="deckhand-opening"></div>
+<script>
+(() => {
+  const legend = document.currentScript.previousElementSibling;
+  const figure = document.getElementById(legend.dataset.figure);
+  const prompt = document.createElement("strong");
+  prompt.textContent = legend.getAttribute("aria-label");
+  prompt.id = legend.dataset.figure + "-legend-name";
+  legend.append(prompt);
+  legend.setAttribute("aria-labelledby", prompt.id);
+  legend.removeAttribute("aria-label");
+  for (const layer of figure.querySelectorAll("[data-legend]")) {
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = true;
+    if (!layer.closest("defs")) box.setAttribute("aria-controls", layer.id);
+    box.addEventListener("change", () => layer.classList.toggle("hse-layer-off", !box.checked));
+    label.append(box, layer.dataset.legend);
+    legend.append(label);
+  }
+})();
+</script>
+<p class="fignote">Each wedge is a group of defences (company, team, individual). The arrow from hazard to harm passes through one aligned hole in each. The boxes show or hide each group.</p>
+<figcaption>Figure 1. The Swiss cheese model of an offshore incident</figcaption>
+</figure>
+<div class="wayfwd" role="group" aria-labelledby="wf-h"><p id="wf-h"><strong>Way forward.</strong> The planned parts take the reading in this order:</p>
+<ol><li>Define what counts as a reported event (Part 2)</li><li>Find where counts change (Part 3)</li><li>Read which defences can be identified (Parts 4 to 7)</li><li>Compare spill counts and quantities (Part 8)</li><li>Build a checklist for the next job (Part 9)</li></ol></div>
+</section>
+
+<section id="terms" aria-labelledby="terms-h">
+<h2 id="terms-h">Terms and acronyms</h2>
+<table class="text">
+<thead><tr><th scope="col">Term</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr class="grp"><th scope="colgroup" colspan="2">Riser equipment</th></tr>
+<tr><th scope="row">Blowout preventer</th><td>The valve stack on the wellhead that can seal the well.</td></tr>
+<tr><th scope="row">Riser</th><td>The pipe from the rig down to the blowout preventer. It hangs from tensioners.</td></tr>
+<tr><th scope="row">Slip joint</th><td>A telescoping riser section that lets the rig move up and down. Scoping out means extending it.</td></tr>
+<tr><th scope="row">Tensioner ring</th><td>The ring, locked to the slip joint, through which the tensioners hold the riser.</td></tr>
+<tr><th scope="row">Locking dogs</th><td>The latches that hold the tensioner ring on the slip joint. A secondary manual lock backs them up.</td></tr>
+<tr class="grp"><th scope="colgroup" colspan="2">Swiss cheese model</th></tr>
+<tr><th scope="row">Defence</th><td>Anything that stops a hazard from causing harm. Each slice in the model is a defence and each hole a weakness.</td></tr>
+<tr><th scope="row">Latent condition</th><td>A weakness built into the work before it starts.</td></tr>
+<tr><th scope="row">Active failure</th><td>A failure during the job, such as a missed check.</td></tr>
+<tr class="grp"><th scope="colgroup" colspan="2">Drilling safety practice</th></tr>
+<tr><th scope="row">Leading, lagging indicator</th><td>A leading indicator shows a weakness before the next job. A lagging indicator describes harm after an event.</td></tr>
+<tr><th scope="row">Permit to work</th><td>The written permit that authorizes a hazardous job.</td></tr>
+<tr><th scope="row">Job safety analysis</th><td>A step-by-step hazard review before a task.</td></tr>
+<tr><th scope="row">After-action review</th><td>A debrief after the job.</td></tr>
+<tr><th scope="row">Observation card</th><td>A short written note of what was seen on site.</td></tr>
+<tr><th scope="row">Non-productive time</th><td>Rig time lost to unplanned stops.</td></tr>
+<tr class="grp"><th scope="colgroup" colspan="2">Agencies, records and rules</th></tr>
+<tr><th scope="row">BSEE</th><td>Bureau of Safety and Environmental Enforcement, the US offshore safety regulator.</td></tr>
+<tr><th scope="row">CFR</th><td>US Code of Federal Regulations. Title 30, Part 250 covers offshore oil and gas operations.</td></tr>
+<tr><th scope="row">CY</th><td>Calendar year.</td></tr>
+<tr><th scope="row">DC 398</th><td>De Soto Canyon block 398, the location of the case.</td></tr>
+<tr><th scope="row">EPA</th><td>US Environmental Protection Agency.</td></tr>
+<tr><th scope="row">G-110</th><td>The item on BSEE’s list of potential incidents of noncompliance that asks whether operations are safe and workmanlike.</td></tr>
+<tr><th scope="row">HSE</th><td>Health, safety and environment.</td></tr>
+<tr><th scope="row">IMO GISIS</th><td>Global Integrated Shipping Information System of the International Maritime Organization.</td></tr>
+<tr><th scope="row">NOAA</th><td>US National Oceanic and Atmospheric Administration.</td></tr>
+<tr><th scope="row">NTL</th><td>Notice to Lessees, BSEE guidance to operators.</td></tr>
+<tr><th scope="row">OCS</th><td>US Outer Continental Shelf.</td></tr>
+</tbody>
+<caption>Table 1. Terms and acronyms used in this article.</caption>
+</table>
+</section>
+
+<h2 id="s1">1. The case: a riser lock that was not confirmed</h2>
+<p>On a supply run, a vessel brings equipment alongside a rig, the crane operator lifts it aboard and the deck crew secures it. Most lifts go to plan because the people on deck and at the controls agree on signals, check the rigging and confirm the load is supported before releasing it. Each of those checks confirms that the support is ready before the load goes on it. This article reads one investigation report where that confirmation was missing, and then reads the public counts that record events like it.</p>
+<p>At DC 398, the rig had landed its blowout preventer on the wellhead. The tensioners held the riser through the tensioner ring, which locking dogs and a secondary manual lock were meant to hold on the slip joint. While the crew was extending the slip joint, the ring disengaged and left the riser unsupported. The riser package, many riser joints, the ring and equipment on the rig were damaged.</p>
+<p>The BSEE investigation lists three probable causes (report item 18):</p>
+<ul>
+<li>The locking dogs were not confirmed fully engaged.</li>
+<li>No visual or mechanical check showed that the ring latches were set.</li>
+<li>The crew was unfamiliar with the procedure for verifying the locks.</li>
+</ul>
+<p>Its contributing causes (report item 19) concern the vague Work Instruction Manual and the secondary manual lock. The test that confirms this riser lock depends on its design, so some lessons stay with riser handling. Others apply to any job that puts a load on a support. Case by case, the series gathers both kinds so crews in different industries can learn from each other.</p>
+
+<h2 id="s2">2. How the holes line up</h2>
+<p>In the Swiss cheese model (Figure 1), each slice represents a defence and each hole a weakness. This series groups the defences by company, team and individual; that grouping is the series’ own.</p>
+<p><strong>Before the work starts.</strong> Design, equipment and written instructions are set long before a crew uses them. Instructions that leave “locked” open to interpretation can affect every crew that uses them. A weakness built into the work is called a <em>latent condition</em>.</p>
+<p><strong>During the job.</strong> A missed check is an <em>active failure</em>. Another defence, such as an independent check, can still catch it.</p>
+<p><strong>When the holes line up.</strong> Harm can follow when the same hazard passes through each defence. A near-miss report is read for the check or action that interrupted that path. The model is described in <a href="https://doi.org/10.1136/bmj.320.7237.768">Human error: models and management</a> (BMJ, 2000).</p>
+
+<h2 id="s3">3. Who could check the lock</h2>
+<p>In this series’ reading, which the investigation does not address, individual attitudes shape what a team accepts as evidence that a lock is engaged. Across teams, the checks people insist on become part of the company’s safety culture. That culture in turn shapes how a team responds when someone questions a lock, and so whether the next person speaks up or stays silent. Attitudes work alongside the equipment design and the approved procedure, not in place of them.</p>
+<p>The report gives these findings for the three groups:</p>
+<ul>
+<li><strong>Individual: seeing or testing engagement.</strong> There was no visual or mechanical check of the lock.</li>
+<li><strong>Team: passing on the result.</strong> At 09:00 an attempt was made to lock the tensioner ring dogs, and the secondary manual lock was then believed engaged. The ring parted at 20:20, 11 h 20 min after that attempt.</li>
+<li><strong>Company: defining a successful check.</strong> The Work Instruction Manual was vague on confirming the locks. BSEE issued a written warning under 30 CFR 250.107(a), coded G-110, its inspection item for safe and workmanlike operations.</li>
+</ul>
+<p>The report leaves three points open. It does not describe the indicator or test available at the ring, which would show what the person at the equipment could have known. It does not say how the lock result was passed on between 09:00 and 20:20. A recorded result lets people on the same shift or a later one see what was tested. The report also makes no recommendation. A revised procedure and a witnessed test in service would show whether the finding was acted on.</p>
+
+<h2 id="s4">4. What the public counts show</h2>
+<p>The case is one event among many that BSEE counts. Its <a href="https://www.bsee.gov/stats-facts/offshore-incident-statistics">Offshore Incident Statistics page</a>, read on 2 December 2026 and checked again on 7 December 2026, gives counts per calendar year for the US Outer Continental Shelf (OCS).</p>
+<figure class="chartfig">
+<svg xmlns="http://www.w3.org/2000/svg" id="fig-gas" class="chart" viewBox="0 0 680 340" role="img" aria-labelledby="fig-gas-t" aria-describedby="fig-gas-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="fig-gas-t">Figure 2. Gas releases that initiated a shutdown, US OCS, CY2018 to CY2025</title><desc id="fig-gas-d">Bar chart of BSEE page counts: 2018 19, 2019 20, 2020 73, 2021 44, 2022 57, 2023 106, 2024 121, 2025 121. A dashed line marks NTL 2019-N05, effective 3 December 2019.</desc>
+<rect width="680" height="340" fill="#fff"/>
+<line x1="72" x2="664" y1="282.0" y2="282.0" stroke="#49616d" stroke-width="1"/><text x="64" y="286.0" font-size="12" fill="#49616d" text-anchor="end">0</text>
+<line x1="72" x2="664" y1="246.6" y2="246.6" stroke="#dfe6ea" stroke-width="1"/><text x="64" y="250.6" font-size="12" fill="#49616d" text-anchor="end">20</text>
+<line x1="72" x2="664" y1="211.1" y2="211.1" stroke="#dfe6ea" stroke-width="1"/><text x="64" y="215.1" font-size="12" fill="#49616d" text-anchor="end">40</text>
+<line x1="72" x2="664" y1="175.7" y2="175.7" stroke="#dfe6ea" stroke-width="1"/><text x="64" y="179.7" font-size="12" fill="#49616d" text-anchor="end">60</text>
+<line x1="72" x2="664" y1="140.3" y2="140.3" stroke="#dfe6ea" stroke-width="1"/><text x="64" y="144.3" font-size="12" fill="#49616d" text-anchor="end">80</text>
+<line x1="72" x2="664" y1="104.9" y2="104.9" stroke="#dfe6ea" stroke-width="1"/><text x="64" y="108.9" font-size="12" fill="#49616d" text-anchor="end">100</text>
+<line x1="72" x2="664" y1="69.4" y2="69.4" stroke="#dfe6ea" stroke-width="1"/><text x="64" y="73.4" font-size="12" fill="#49616d" text-anchor="end">120</text>
+<line x1="72" x2="664" y1="34.0" y2="34.0" stroke="#dfe6ea" stroke-width="1"/><text x="64" y="38.0" font-size="12" fill="#49616d" text-anchor="end">140</text>
+<text x="109.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2018</text>
+<text x="183.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2019</text>
+<text x="257.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2020</text>
+<text x="331.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2021</text>
+<text x="405.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2022</text>
+<text x="479.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2023</text>
+<text x="553.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2024</text>
+<text x="627.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2025</text>
+<text x="368" y="326" font-size="13" fill="#1d2733" text-anchor="middle">Calendar year (CY)</text>
+<text transform="translate(18 158) rotate(-90)" font-size="13" fill="#1d2733" text-anchor="middle">Gas releases (count per calendar year)</text>
+<g id="fig-gas-bars" data-legend="Gas releases (BSEE page count)">
+<path d="M94.0 282.0 V252.3 Q94.0 248.3 98.0 248.3 H120.0 Q124.0 248.3 124.0 252.3 V282.0 Z" fill="#2a6fdb"><title>CY2018: 19 gas releases</title></path>
+<text x="109.0" y="242.3" font-size="12" fill="#1d2733" text-anchor="middle">19</text>
+<path d="M168.0 282.0 V250.6 Q168.0 246.6 172.0 246.6 H194.0 Q198.0 246.6 198.0 250.6 V282.0 Z" fill="#2a6fdb"><title>CY2019: 20 gas releases</title></path>
+<text x="183.0" y="240.6" font-size="12" fill="#1d2733" text-anchor="middle">20</text>
+<path d="M242.0 282.0 V156.7 Q242.0 152.7 246.0 152.7 H268.0 Q272.0 152.7 272.0 156.7 V282.0 Z" fill="#2a6fdb"><title>CY2020: 73 gas releases</title></path>
+<text x="257.0" y="146.7" font-size="12" fill="#1d2733" text-anchor="middle">73</text>
+<path d="M316.0 282.0 V208.1 Q316.0 204.1 320.0 204.1 H342.0 Q346.0 204.1 346.0 208.1 V282.0 Z" fill="#2a6fdb"><title>CY2021: 44 gas releases</title></path>
+<text x="331.0" y="198.1" font-size="12" fill="#1d2733" text-anchor="middle">44</text>
+<path d="M390.0 282.0 V185.0 Q390.0 181.0 394.0 181.0 H416.0 Q420.0 181.0 420.0 185.0 V282.0 Z" fill="#2a6fdb"><title>CY2022: 57 gas releases</title></path>
+<text x="405.0" y="175.0" font-size="12" fill="#1d2733" text-anchor="middle">57</text>
+<path d="M464.0 282.0 V98.2 Q464.0 94.2 468.0 94.2 H490.0 Q494.0 94.2 494.0 98.2 V282.0 Z" fill="#2a6fdb"><title>CY2023: 106 gas releases</title></path>
+<text x="479.0" y="88.2" font-size="12" fill="#1d2733" text-anchor="middle">106</text>
+<path d="M538.0 282.0 V71.7 Q538.0 67.7 542.0 67.7 H564.0 Q568.0 67.7 568.0 71.7 V282.0 Z" fill="#2a6fdb"><title>CY2024: 121 gas releases</title></path>
+<text x="553.0" y="61.7" font-size="12" fill="#1d2733" text-anchor="middle">121</text>
+<path d="M612.0 282.0 V71.7 Q612.0 67.7 616.0 67.7 H638.0 Q642.0 67.7 642.0 71.7 V282.0 Z" fill="#2a6fdb"><title>CY2025: 121 gas releases</title></path>
+<text x="627.0" y="61.7" font-size="12" fill="#1d2733" text-anchor="middle">121</text>
+</g>
+<g id="fig-gas-ntl" data-legend="NTL 2019-N05 effective date"><line x1="220.0" x2="220.0" y1="28" y2="282" stroke="#49616d" stroke-width="2" stroke-dasharray="5 4"/><text x="214.0" y="40" font-size="12" fill="#1d2733" text-anchor="end">NTL 2019-N05</text><text x="214.0" y="55" font-size="12" fill="#49616d" text-anchor="end">effective 3 Dec 2019</text></g>
+</svg>
+<div class="hse-legend" role="group" aria-label="Show series" data-figure="fig-gas"></div>
+<script>
+(() => {
+  const legend = document.currentScript.previousElementSibling;
+  const figure = document.getElementById(legend.dataset.figure);
+  const prompt = document.createElement("strong");
+  prompt.textContent = legend.getAttribute("aria-label");
+  prompt.id = legend.dataset.figure + "-legend-name";
+  legend.append(prompt);
+  legend.setAttribute("aria-labelledby", prompt.id);
+  legend.removeAttribute("aria-label");
+  for (const layer of figure.querySelectorAll("[data-legend]")) {
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = true;
+    if (!layer.closest("defs")) box.setAttribute("aria-controls", layer.id);
+    box.addEventListener("change", () => layer.classList.toggle("hse-layer-off", !box.checked));
+    label.append(box, layer.dataset.legend);
+    legend.append(label);
+  }
+})();
+</script>
+<p class="fignote">Source: BSEE Offshore Incident Statistics page. The dashed line marks NTL 2019-N05, effective 3 December 2019.</p>
+<figcaption>Figure 2. Gas releases that initiated a shutdown, US OCS, CY2018 to CY2025</figcaption>
+</figure>
+<p><strong>Gas releases.</strong> The page counts 19 gas releases in CY2018 and 121 in both CY2024 and CY2025 (Figure 2, Table 2). Operators report each gas release that initiates equipment or process shutdown under 30 CFR 250.188(b)(2). NTL 2019-N05, effective 3 December 2019, clarifies that such a release is any gas release that results in a manual or automated response shutdown.</p>
+<p>The count rose from 20 in CY2019 to 73 in CY2020. The timing matches the notice, but the counts alone do not show whether the work, the detection of releases or the reporting changed. Comparing the same activity under the same reporting definition, then reading how each release was detected and stopped, separates those explanations.</p>
+<p><strong>Collisions.</strong> The page counts 6 collisions in CY2018 and 11 in CY2025, the highest of the eight years (Figure 3, Table 2). Under 30 CFR 250.188(a)(6), collisions that cause property or equipment damage greater than $25,000 are reported immediately. The page count is wider than that threshold. In the CY2018 to CY2020 workbooks, the page totals of 6, 10 and 7 equal the major collisions (6, 5 and 5) plus the minor collisions, with damage of $25,000 or less (0, 5 and 2). The split for CY2021 to CY2025 has not been checked.</p>
+<p>A count identifies events to investigate; whether a lookout, signal or handover played a part is found in the investigation report.</p>
+<figure class="chartfig">
+<svg xmlns="http://www.w3.org/2000/svg" id="fig-coll" class="chart" viewBox="0 0 680 340" role="img" aria-labelledby="fig-coll-t" aria-describedby="fig-coll-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="fig-coll-t">Figure 3. Collisions on the US OCS, page count against workbook split, CY2018 to CY2025</title><desc id="fig-coll-d">Grouped bars. Page count per year: 2018 6, 2019 10, 2020 7, 2021 3, 2022 6, 2023 8, 2024 10, 2025 11. Workbook split for 2018 to 2020, major over $25,000 and minor $25,000 or less: 2018 6 major and 0 minor, 2019 5 major and 5 minor, 2020 5 major and 2 minor.</desc>
+<rect width="680" height="340" fill="#fff"/>
+<line x1="72" x2="664" y1="282.0" y2="282.0" stroke="#49616d" stroke-width="1"/><text x="64" y="286.0" font-size="12" fill="#49616d" text-anchor="end">0</text>
+<line x1="72" x2="664" y1="240.7" y2="240.7" stroke="#dfe6ea" stroke-width="1"/><text x="64" y="244.7" font-size="12" fill="#49616d" text-anchor="end">2</text>
+<line x1="72" x2="664" y1="199.3" y2="199.3" stroke="#dfe6ea" stroke-width="1"/><text x="64" y="203.3" font-size="12" fill="#49616d" text-anchor="end">4</text>
+<line x1="72" x2="664" y1="158.0" y2="158.0" stroke="#dfe6ea" stroke-width="1"/><text x="64" y="162.0" font-size="12" fill="#49616d" text-anchor="end">6</text>
+<line x1="72" x2="664" y1="116.7" y2="116.7" stroke="#dfe6ea" stroke-width="1"/><text x="64" y="120.7" font-size="12" fill="#49616d" text-anchor="end">8</text>
+<line x1="72" x2="664" y1="75.3" y2="75.3" stroke="#dfe6ea" stroke-width="1"/><text x="64" y="79.3" font-size="12" fill="#49616d" text-anchor="end">10</text>
+<line x1="72" x2="664" y1="34.0" y2="34.0" stroke="#dfe6ea" stroke-width="1"/><text x="64" y="38.0" font-size="12" fill="#49616d" text-anchor="end">12</text>
+<text x="109.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2018</text>
+<text x="183.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2019</text>
+<text x="257.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2020</text>
+<text x="331.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2021</text>
+<text x="405.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2022</text>
+<text x="479.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2023</text>
+<text x="553.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2024</text>
+<text x="627.0" y="300" font-size="12" fill="#49616d" text-anchor="middle">2025</text>
+<text x="368" y="326" font-size="13" fill="#1d2733" text-anchor="middle">Calendar year (CY)</text>
+<text transform="translate(18 158) rotate(-90)" font-size="13" fill="#1d2733" text-anchor="middle">Collisions (count per calendar year)</text>
+<g id="fig-coll-page" data-legend="Page count, all collisions">
+<path d="M86.0 282.0 V162.0 Q86.0 158.0 90.0 158.0 H104.0 Q108.0 158.0 108.0 162.0 V282.0 Z" fill="#2a6fdb"><title>CY2018: 6 collisions on the BSEE page</title></path>
+<text x="97.0" y="152.0" font-size="12" fill="#1d2733" text-anchor="middle">6</text>
+<path d="M160.0 282.0 V79.3 Q160.0 75.3 164.0 75.3 H178.0 Q182.0 75.3 182.0 79.3 V282.0 Z" fill="#2a6fdb"><title>CY2019: 10 collisions on the BSEE page</title></path>
+<text x="171.0" y="69.3" font-size="12" fill="#1d2733" text-anchor="middle">10</text>
+<path d="M234.0 282.0 V141.3 Q234.0 137.3 238.0 137.3 H252.0 Q256.0 137.3 256.0 141.3 V282.0 Z" fill="#2a6fdb"><title>CY2020: 7 collisions on the BSEE page</title></path>
+<text x="245.0" y="131.3" font-size="12" fill="#1d2733" text-anchor="middle">7</text>
+<path d="M320.0 282.0 V224.0 Q320.0 220.0 324.0 220.0 H338.0 Q342.0 220.0 342.0 224.0 V282.0 Z" fill="#2a6fdb"><title>CY2021: 3 collisions on the BSEE page</title></path>
+<text x="331.0" y="214.0" font-size="12" fill="#1d2733" text-anchor="middle">3</text>
+<path d="M394.0 282.0 V162.0 Q394.0 158.0 398.0 158.0 H412.0 Q416.0 158.0 416.0 162.0 V282.0 Z" fill="#2a6fdb"><title>CY2022: 6 collisions on the BSEE page</title></path>
+<text x="405.0" y="152.0" font-size="12" fill="#1d2733" text-anchor="middle">6</text>
+<path d="M468.0 282.0 V120.7 Q468.0 116.7 472.0 116.7 H486.0 Q490.0 116.7 490.0 120.7 V282.0 Z" fill="#2a6fdb"><title>CY2023: 8 collisions on the BSEE page</title></path>
+<text x="479.0" y="110.7" font-size="12" fill="#1d2733" text-anchor="middle">8</text>
+<path d="M542.0 282.0 V79.3 Q542.0 75.3 546.0 75.3 H560.0 Q564.0 75.3 564.0 79.3 V282.0 Z" fill="#2a6fdb"><title>CY2024: 10 collisions on the BSEE page</title></path>
+<text x="553.0" y="69.3" font-size="12" fill="#1d2733" text-anchor="middle">10</text>
+<path d="M616.0 282.0 V58.7 Q616.0 54.7 620.0 54.7 H634.0 Q638.0 54.7 638.0 58.7 V282.0 Z" fill="#2a6fdb"><title>CY2025: 11 collisions on the BSEE page</title></path>
+<text x="627.0" y="48.7" font-size="12" fill="#1d2733" text-anchor="middle">11</text>
+</g>
+<g id="fig-coll-major" data-legend="Major, damage over $25,000 (workbook)">
+<path d="M110.0 282.0 V162.0 Q110.0 158.0 114.0 158.0 H128.0 Q132.0 158.0 132.0 162.0 V282.0 Z" fill="#d9622b"><title>CY2018: 6 major collisions in the workbook</title></path>
+<text x="121.0" y="224.0" font-size="11" fill="#fff" text-anchor="middle">6</text>
+<path d="M184.0 282.0 V182.7 Q184.0 178.7 188.0 178.7 H202.0 Q206.0 178.7 206.0 182.7 V282.0 Z" fill="#d9622b"><title>CY2019: 5 major collisions in the workbook</title></path>
+<text x="195.0" y="234.3" font-size="11" fill="#fff" text-anchor="middle">5</text>
+<path d="M258.0 282.0 V182.7 Q258.0 178.7 262.0 178.7 H276.0 Q280.0 178.7 280.0 182.7 V282.0 Z" fill="#d9622b"><title>CY2020: 5 major collisions in the workbook</title></path>
+<text x="269.0" y="234.3" font-size="11" fill="#fff" text-anchor="middle">5</text>
+</g>
+<g id="fig-coll-minor" data-legend="Minor, damage $25,000 or less (workbook)">
+<path d="M184.0 176.7 V79.3 Q184.0 75.3 188.0 75.3 H202.0 Q206.0 75.3 206.0 79.3 V176.7 Z" fill="#0f9d8a"><title>CY2019: 5 minor collisions in the workbook</title></path>
+<text x="195.0" y="131.0" font-size="11" fill="#fff" text-anchor="middle">5</text>
+<path d="M258.0 176.7 V141.3 Q258.0 137.3 262.0 137.3 H276.0 Q280.0 137.3 280.0 141.3 V176.7 Z" fill="#0f9d8a"><title>CY2020: 2 minor collisions in the workbook</title></path>
+<text x="269.0" y="162.0" font-size="11" fill="#fff" text-anchor="middle">2</text>
+</g>
+<text x="664" y="18" font-size="12" fill="#49616d" text-anchor="end">Workbook split not evaluated for CY2021 to CY2025</text>
+</svg>
+<div class="hse-legend" role="group" aria-label="Show series" data-figure="fig-coll"></div>
+<script>
+(() => {
+  const legend = document.currentScript.previousElementSibling;
+  const figure = document.getElementById(legend.dataset.figure);
+  const prompt = document.createElement("strong");
+  prompt.textContent = legend.getAttribute("aria-label");
+  prompt.id = legend.dataset.figure + "-legend-name";
+  legend.append(prompt);
+  legend.setAttribute("aria-labelledby", prompt.id);
+  legend.removeAttribute("aria-label");
+  for (const layer of figure.querySelectorAll("[data-legend]")) {
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = true;
+    if (!layer.closest("defs")) box.setAttribute("aria-controls", layer.id);
+    box.addEventListener("change", () => layer.classList.toggle("hse-layer-off", !box.checked));
+    label.append(box, layer.dataset.legend);
+    legend.append(label);
+  }
+})();
+</script>
+<p class="fignote">The page count covers all collisions, CY2018 to CY2025. The workbook split into major (damage over $25,000) and minor ($25,000 or less) collisions is shown for CY2018 to CY2020 only.</p>
+<figcaption>Figure 3. Collisions on the US OCS, page count against workbook split, CY2018 to CY2025</figcaption>
+</figure>
+<table>
+<thead><tr><th scope="col">Calendar year</th><th scope="col">Gas releases, page (count)</th><th scope="col">Collisions, page (count)</th><th scope="col">Major collisions, workbook (count)</th><th scope="col">Minor collisions, workbook (count)</th></tr></thead>
+<tbody>
+<tr><td>2018</td><td>19</td><td>6</td><td>6</td><td>0</td></tr>
+<tr><td>2019</td><td>20</td><td>10</td><td>5</td><td>5</td></tr>
+<tr><td>2020</td><td>73</td><td>7</td><td>5</td><td>2</td></tr>
+<tr><td>2021</td><td>44</td><td>3</td><td>Not checked</td><td>Not checked</td></tr>
+<tr><td>2022</td><td>57</td><td>6</td><td>Not checked</td><td>Not checked</td></tr>
+<tr><td>2023</td><td>106</td><td>8</td><td>Not checked</td><td>Not checked</td></tr>
+<tr><td>2024</td><td>121</td><td>10</td><td>Not checked</td><td>Not checked</td></tr>
+<tr><td>2025</td><td>121</td><td>11</td><td>Not checked</td><td>Not checked</td></tr>
+</tbody>
+<caption>Table 2. BSEE counts behind Figures 2 and 3. “Not checked” means the workbook was not read for that year; it does not mean zero.</caption>
+</table>
+<p><strong>Missing causes.</strong> BSEE’s incident workbooks and the incident report form carry nine cause flags: equipment failure; human error; slip, trip and fall; weather; external damage; leak; upset H<sub>2</sub>O; overboard fluid; and other cause. For CY2018 to CY2020, 1,485 of 1,805 rows have none of the nine marked “Y” (Table 3). Counting only equipment failure, human error and other cause gives 1,510. The workbooks do not say why a cause is left unmarked. For those rows, the coded fields leave the cause open.</p>
+<table>
+<thead><tr><th scope="col">Calendar year</th><th scope="col">Incident rows (count)</th><th scope="col">No “Y” in 3 cause flags (count)</th><th scope="col">No “Y” in all 9 cause flags (count)</th></tr></thead>
+<tbody>
+<tr><td>2018</td><td>504</td><td>431</td><td>427</td></tr>
+<tr><td>2019</td><td>614</td><td>498</td><td>491</td></tr>
+<tr><td>2020</td><td>687</td><td>581</td><td>567</td></tr>
+<tr><th scope="row">Total</th><td>1,805</td><td>1,510 (83.7%)</td><td>1,485 (82.3%)</td></tr>
+</tbody>
+<caption>Table 3. BSEE workbook rows with no cause marked, CY2018 to CY2020, under three flags and under all nine flags.</caption>
+</table>
+
+<aside class="sidebar" aria-labelledby="practice">
+<h2 id="practice">Sidebar. From practice: leading indicators on drilling crews</h2>
+<p>This sidebar describes a framework from onshore land rigs. It is an example, not a result of this article: the project’s data and results are not reproduced here, they have not been checked against public records, and no offshore predictive performance is claimed.</p>
+<p>A drilling safety analytics project for a major operator built a predictive safety score for drilling crews. It reviewed incident records alongside permit-to-work audits, maintenance follow-ups and non-productive time records.</p>
+<p><strong>Act before the incident.</strong> Injury severity is a lagging indicator. An overdue repair is a leading indicator when it identifies a weakness before the next job. A crew-level score needs both because a crew can finish a job without injury while a known defect remains open.</p>
+<p><strong>Build the score around the work.</strong> The project grouped indicators by what they described:</p>
+<ul>
+<li>How crews and supervisors checked the work: observation cards, inspections and leadership visits.</li>
+<li>The setting: team experience, weather and operation phase.</li>
+<li>How crews planned and reviewed the job: permits to work, job safety analyses and after-action reviews.</li>
+</ul>
+<p>A scoring rubric brings the groups together by defining what counts as a warning in each. The crew score used the audit score, the percentage of non-productive time, open and overdue follow-ups, and injury severity.</p>
+<p><strong>Read the audit at both extremes.</strong> A very low score flags recorded gaps in permit checks. A perfect score raises a different issue for the company’s audit barrier: whether the audit would have detected an omitted check. Checking the permit against the work can distinguish a well-supported result from a checklist that missed a weakness.</p>
+<p><strong>Read the observation, then count the cards.</strong> In the project’s reading, card quality mattered more than count. A vague entry leaves a hole in the individual’s hazard check because the next reader cannot tell what was seen. Text analysis can rate a free-text card for the detail it gives and classify the possible cause it describes. Comparing those categories with later incidents for the same crew tests whether a pattern recurs. A correlation leaves the cause open.</p>
+<p><strong>Trace an open finding.</strong> The project read a growing backlog of maintenance follow-ups as a warning sign for the company’s corrective-action barrier. Logging a defect leaves the hole open until the repair is verified. Matching permit-to-work audits, non-productive time and incidents by crew, operation and period puts the finding, the interruption and the event in view together. The test is whether the finding was still open when the interruption or incident occurred.</p>
+<p><strong>Check when the team’s plan needs to change.</strong> Weather, operation phase and day of the week each suggested a possible gap. A weather change can leave a permit based on earlier conditions. A change of phase can leave the team using a job safety analysis for the previous task. A day-of-week pattern could point to a gap in handover coverage, which a comparison of similar jobs across days would test. An offshore crew can apply the same tests to its own barriers.</p>
+</aside>
+
+<h2 id="s5">5. Where the record stops</h2>
+<p>Three limits apply when reading these public records.</p>
+<p><strong>Reporting thresholds.</strong> Public records cover reported events. Near misses below a threshold can disappear from view.</p>
+<p><strong>What a person knew.</strong> Cause codes carry the regulator’s definitions. A code such as “human error” leaves open what the worker could see. The lock report ticks human error, the only one of the nine cause boxes marked on its form, while its findings also name vague instructions and an unchecked lock. The series will assign no blame to named people.</p>
+<p><strong>Evidence of a working defence.</strong> A dated test shows what worked on that job. Comparing injury rates across crews also requires hours worked by comparable crews on the same task.</p>
+<p class="takeaway"><strong>Takeaway.</strong> A lock is ready for load only when a recorded test shows it engaged. The DC 398 report describes a lock believed engaged, a vague instruction and no recorded check. At a handover, the evidence that lets an incoming crew trust a lock it did not set is a dated, recorded test of engagement.</p>
+
+<section class="rm" id="roadmap" aria-labelledby="series-heading">
+<h2 id="series-heading">6. The HSE road map</h2>
+<p>Each case will add to a waterfall of lessons. Some will apply wherever people work. Others will matter only in a particular industry or operation. By passing those lessons from one crew to the next, people can use what others have learned to avoid repeating the same failures.</p>
+<figure class="hse-route">
+<svg xmlns="http://www.w3.org/2000/svg" class="hse-route-map" id="hse-route-map" width="680" height="313" role="group" aria-labelledby="hse-map-title" aria-describedby="hse-map-desc">
+<title id="hse-map-title">Figure 4. The HSE road map</title>
+<desc id="hse-map-desc">Nine stations follow the series along a winding route, from Part 1 to Part 9. The double ring marks Part 1, this article. Parts 2 through 9 are planned. The full text follows below.</desc>
+<defs>
+<g id="hse-part-1" data-legend="Part 1">
+  <circle r="16" fill="none" stroke="#08747a" stroke-width="2"/><circle r="12" fill="#096b70" stroke="#096b70" stroke-width="2"/>
+  <text y="5" fill="#fff" text-anchor="middle" font-size="14" font-weight="700">1</text>
+  <g class="hse-station-copy"><text fill="#173f56" font-size="15" font-weight="600"><tspan x="0" dy="0">Reading an incident</tspan></text>
+  <text y="19" fill="#07646a" font-size="13">This article</text></g>
+</g>
+<g id="hse-part-2" data-legend="Part 2">
+  <circle r="12" fill="#fff" stroke="#688594" stroke-width="2"/>
+  <text y="5" fill="#244b60" text-anchor="middle" font-size="14" font-weight="700">2</text>
+  <g class="hse-station-copy"><text fill="#173f56" font-size="15" font-weight="600"><tspan x="0" dy="0">What gets reported</tspan></text>
+  <text y="19" fill="#495f6c" font-size="13">Planned</text></g>
+</g>
+<g id="hse-part-3" data-legend="Part 3">
+  <circle r="12" fill="#fff" stroke="#688594" stroke-width="2"/>
+  <text y="5" fill="#244b60" text-anchor="middle" font-size="14" font-weight="700">3</text>
+  <g class="hse-station-copy"><text fill="#173f56" font-size="15" font-weight="600"><tspan x="0" dy="0">Where counts change</tspan></text>
+  <text y="19" fill="#495f6c" font-size="13">Planned</text></g>
+</g>
+<g id="hse-part-4" data-legend="Part 4">
+  <circle r="12" fill="#fff" stroke="#688594" stroke-width="2"/>
+  <text y="5" fill="#244b60" text-anchor="middle" font-size="14" font-weight="700">4</text>
+  <g class="hse-station-copy"><text fill="#173f56" font-size="15" font-weight="600"><tspan x="0" dy="0">What the codes</tspan><tspan x="0" dy="17">leave open</tspan></text>
+  <text y="36" fill="#495f6c" font-size="13">Planned</text></g>
+</g>
+<g id="hse-part-5" data-legend="Part 5">
+  <circle r="12" fill="#fff" stroke="#688594" stroke-width="2"/>
+  <text y="5" fill="#244b60" text-anchor="middle" font-size="14" font-weight="700">5</text>
+  <g class="hse-station-copy"><text fill="#173f56" font-size="15" font-weight="600"><tspan x="0" dy="0">The individual check</tspan></text>
+  <text y="19" fill="#495f6c" font-size="13">Planned</text></g>
+</g>
+<g id="hse-part-6" data-legend="Part 6">
+  <circle r="12" fill="#fff" stroke="#688594" stroke-width="2"/>
+  <text y="5" fill="#244b60" text-anchor="middle" font-size="14" font-weight="700">6</text>
+  <g class="hse-station-copy"><text fill="#173f56" font-size="15" font-weight="600"><tspan x="0" dy="0">The team handover</tspan></text>
+  <text y="19" fill="#495f6c" font-size="13">Planned</text></g>
+</g>
+<g id="hse-part-7" data-legend="Part 7">
+  <circle r="12" fill="#fff" stroke="#688594" stroke-width="2"/>
+  <text y="5" fill="#244b60" text-anchor="middle" font-size="14" font-weight="700">7</text>
+  <g class="hse-station-copy"><text fill="#173f56" font-size="15" font-weight="600"><tspan x="0" dy="0">The company response</tspan></text>
+  <text y="19" fill="#495f6c" font-size="13">Planned</text></g>
+</g>
+<g id="hse-part-8" data-legend="Part 8">
+  <circle r="12" fill="#fff" stroke="#688594" stroke-width="2"/>
+  <text y="5" fill="#244b60" text-anchor="middle" font-size="14" font-weight="700">8</text>
+  <g class="hse-station-copy"><text fill="#173f56" font-size="15" font-weight="600"><tspan x="0" dy="0">What reached</tspan><tspan x="0" dy="17">the environment</tspan></text>
+  <text y="36" fill="#495f6c" font-size="13">Planned</text></g>
+</g>
+<g id="hse-part-9" data-legend="Part 9">
+  <circle r="12" fill="#fff" stroke="#688594" stroke-width="2"/>
+  <text y="5" fill="#244b60" text-anchor="middle" font-size="14" font-weight="700">9</text>
+  <g class="hse-station-copy"><text fill="#173f56" font-size="15" font-weight="600"><tspan x="0" dy="0">A checklist for</tspan><tspan x="0" dy="17">the next job</tspan></text>
+  <text y="36" fill="#495f6c" font-size="13">Planned</text></g>
+</g>
+</defs>
+<svg class="hse-wide" width="100%" height="100%" viewBox="0 0 680 313">
+<path d="M110 26 H620 Q658 26 658 64 V92 Q658 130 620 130 H60 Q22 130 22 168 V196 Q22 234 60 234 H570" fill="none" stroke="#83a7a9" stroke-width="3"/>
+<use href="#hse-part-1" x="110" y="26"/>
+<use href="#hse-part-2" x="340" y="26"/>
+<use href="#hse-part-3" x="570" y="26"/>
+<use href="#hse-part-4" x="570" y="130"/>
+<use href="#hse-part-5" x="340" y="130"/>
+<use href="#hse-part-6" x="110" y="130"/>
+<use href="#hse-part-7" x="110" y="234"/>
+<use href="#hse-part-8" x="340" y="234"/>
+<use href="#hse-part-9" x="570" y="234"/>
+</svg>
+<svg class="hse-narrow" width="100%" height="100%" viewBox="0 0 286 496">
+<path d="M24 28 V136 C24 161 42 165 42 190 V298 C42 322 24 328 24 352 V460" fill="none" stroke="#83a7a9" stroke-width="3"/>
+<use href="#hse-part-1" x="24" y="28"/>
+<use href="#hse-part-2" x="24" y="82"/>
+<use href="#hse-part-3" x="24" y="136"/>
+<use href="#hse-part-4" x="42" y="190"/>
+<use href="#hse-part-5" x="42" y="244"/>
+<use href="#hse-part-6" x="42" y="298"/>
+<use href="#hse-part-7" x="24" y="352"/>
+<use href="#hse-part-8" x="24" y="406"/>
+<use href="#hse-part-9" x="24" y="460"/>
+</svg>
+</svg>
+<div class="hse-legend" role="group" aria-label="Show parts" data-figure="hse-route-map"></div>
+<script>
+(() => {
+  const legend = document.currentScript.previousElementSibling;
+  const figure = document.getElementById(legend.dataset.figure);
+  const prompt = document.createElement("strong");
+  prompt.textContent = legend.getAttribute("aria-label");
+  prompt.id = legend.dataset.figure + "-legend-name";
+  legend.append(prompt);
+  legend.setAttribute("aria-labelledby", prompt.id);
+  legend.removeAttribute("aria-label");
+  for (const layer of figure.querySelectorAll("[data-legend]")) {
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = true;
+    if (!layer.closest("defs")) box.setAttribute("aria-controls", layer.id);
+    box.addEventListener("change", () => layer.classList.toggle("hse-layer-off", !box.checked));
+    label.append(box, layer.dataset.legend);
+    legend.append(label);
+  }
+})();
+</script>
+<p class="fignote">This road map will change as the records reveal which questions can be answered.</p>
+<figcaption>Figure 4. The HSE road map, Parts 1 to 9</figcaption>
+</figure>
+<ol style="list-style: none; padding-left: 0">
+<li><strong>Part 1. Reading an incident (this article).</strong> A BSEE lock failure investigation introduces the Swiss cheese model. <span class="age"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 6.4A5.6 5.6 0 0 0 3.3 4.4"/><path d="M2.8 1.6v3.1h3.1"/><path d="M2.6 9.6a5.6 5.6 0 0 0 10.1 2"/><path d="M13.2 14.4v-3.1h-3.1"/></g></svg><span data-updated="2026-12-10">updated 1 day ago</span></span></li>
+<li><strong>Part 2. What gets reported (planned).</strong> BSEE tables, workbooks and report forms will show what counts as an event, an injury or a release. An account export from the IMO GISIS Marine Casualties and Incidents module is still needed to link each event to a flag, ship type and investigation report.</li>
+<li><strong>Part 3. Where counts change (planned).</strong> BSEE workbooks will show changes by year and activity. The European Maritime Safety Agency (EMSA) annual overviews are still to be collected. Tables from its European Marine Casualty Information Platform (EMCIP) will add European counts by vessel and event type.</li>
+<li><strong>Part 4. What the codes leave open (planned).</strong> Workbook cause flags and investigation findings will show which defences can be identified. Where a public BSEE offshore incident report documents an earlier warning, the case review can test whether that indicator pointed to the defence involved.</li>
+<li><strong>Part 5. The individual check (planned).</strong> Equipment findings in district reports will show what a person could see or test at the point of work.</li>
+<li><strong>Part 6. The team handover (planned).</strong> Investigation timelines will show where crews exchanged information and how a check was confirmed, when documented.</li>
+<li><strong>Part 7. The company response (planned).</strong> Inspection notices, repeat findings and documented closeouts will trace what changed after a warning, where records link.</li>
+<li><strong>Part 8. What reached the environment (planned).</strong> BSEE spill counts, NOAA response records and EPA facility totals will show how event counts and release quantities answer different questions.</li>
+<li><strong>Part 9. A checklist for the next job (planned).</strong> Documented checks, corrective actions and gaps from the case reviews will become questions for a design review or shift handover.</li>
+</ol>
+<p><strong>Other marine sources still to be collected.</strong> The series does not hold these sources yet. Each is listed with what it would add.</p>
+<ul>
+<li><strong>UK and Canadian records, for Part 4.</strong> UK Marine Accident Investigation Branch (MAIB) reports would add findings and recommendations. The occurrence, vessel and injury tables of the Marine Safety Information System (MARSIS), kept by the Transportation Safety Board of Canada, would distinguish events from people hurt.</li>
+<li><strong>US casualty and pollution reports.</strong> The Coast Guard’s research extract from Marine Information for Safety and Law Enforcement (MISLE) would link casualty type to vessel and pollution details. The National Transportation Safety Board’s Case Analysis and Reporting Online (CAROL) database would add investigation findings and recommendations.</li>
+<li><strong>Regional and national investigations.</strong> The Baltic Marine Environment Protection Commission (HELCOM) would locate shipping accidents in the Baltic. Reports from the Danish Maritime Accident Investigation Board and the Australian Transport Safety Bureau would add the sequence of events in selected cases.</li>
+</ul>
+</section>
+<p class="signoff">Approved: Vamsee Achanta, 11 Dec 2026</p>
+<div class="sources-page">
+<section class="appx"><h2>Appendix A. Sources</h2>
+<ul>
+<li>Active failures and latent conditions. <a href="https://doi.org/10.1136/bmj.320.7237.768">Human error: models and management</a>, BMJ 320(7237):768-770, 2000.</li>
+<li>The lock case is the BSEE accident investigation report for lease G25854, De Soto Canyon block 398, approved 23 January 2015: <a href="https://www.bsee.gov/sites/bsee.gov/files/reports/safety/dc-398-shell-14-aug-2014.pdf">report (PDF, 6 pages)</a> · <a href="https://github.com/vamseeachanta/worldenergydata/blob/4896175b44b54a166c33aa746073d257b496da9e/data/modules/hse/offshore/source_review.json#L38-L42">record of how this report was checked (data file)</a> · <a href="https://www.bsee.gov/what-we-do/incident-investigations/offshore-incident-investigations/district-investigation-reports">District investigation reports</a>.</li>
+<li>Counts: <a href="https://www.bsee.gov/stats-facts/offshore-incident-statistics">BSEE Offshore Incident Statistics</a>. Workbooks: <a href="https://www.bsee.gov/sites/bsee.gov/files/cy2018-public-release-01-17-2020.xlsx">CY2018</a> · <a href="https://www.bsee.gov/sites/bsee.gov/files/cy-2019-excel-spreadsheet.xlsx">CY2019</a> · <a href="https://www.bsee.gov/sites/bsee.gov/files/cy-2020-offshore-incident-statistics-excel-spreadsheet.xlsx">CY2020</a>; later years are linked from the statistics page.</li>
+<li>Rules: <a href="https://www.ecfr.gov/current/title-30/section-250.188">30 CFR 250.188(a)(6) and (b)(2)</a>, eCFR text current on 7 December 2026, last amended 81 FR 46560 (15 July 2016). <a href="https://www.ecfr.gov/current/title-30/section-250.107">30 CFR 250.107(a)</a>, eCFR text current on 7 December 2026, last amended 81 FR 61915 (7 September 2016). <a href="https://www.bsee.gov/sites/bsee.gov/files/notices-to-lessees-ntl/ntl-2019-n05.pdf">BSEE NTL No. 2019-N05</a>, effective 3 December 2019. Item G-110: <a href="https://www.bsee.gov/sites/bsee.gov/files/2023-09/Shared%20G-PINCs%20%28Jul%202020%29.pdf">BSEE general list of potential incidents of noncompliance</a>, July 2020.</li>
+<li>Road map sources for Part 8: <a href="https://incidentnews.noaa.gov/">NOAA IncidentNews</a> (selected oil spills and other incidents) · <a href="https://www.epa.gov/toxics-release-inventory-tri-program">EPA Toxics Release Inventory</a>.</li>
+</ul></section>
+<section class="appx"><h2>Appendix B. Holdings and refresh</h2>
+<ul><li>The gas and collision counts come from BSEE’s statistics page, read on 2 December 2026 and checked again on 7 December 2026; on that date the page also lists CY2025. The cause-flag counts and the collision split come from BSEE’s CY2018 to CY2020 workbooks, read on 7 December 2026.</li>
+<li>A monthly script can save BSEE’s data archives and the links to its investigation reports. The <a href="https://github.com/vamseeachanta/worldenergydata/blob/4896175b44b54a166c33aa746073d257b496da9e/data/modules/hse/source_inventory.yml">list of data sources behind the series (data file)</a> shows manual updates for EPA and no scheduled refresh for NOAA. Keep the retrieval date and last event date separate; a later investigation can revise a count, and the BSEE page states that its totals may change.</li></ul></section>
+<section class="appx"><h2>Appendix C. How the work was done</h2>
+<table class="text" id="tools">
+<thead><tr><th scope="col">Work</th><th scope="col">Tool or method</th><th scope="col">Where it lives</th></tr></thead>
+<tbody>
+<tr><th scope="row">Yearly counts (Figures 2 and 3, Table 2)</th><td>Python script that reads a saved copy of the BSEE statistics page</td><td>recheck_stdlib.py, not yet public</td></tr>
+<tr><th scope="row">Cause flags and collision split (Figure 3, Tables 2 and 3)</th><td>The same script on the CY2018 to CY2020 workbooks; second run with openpyxl</td><td>recheck_stdlib.py and checks.py, not yet public</td></tr>
+<tr><th scope="row">Charts (Figures 2 and 3)</th><td>Python script that draws the checked values as SVG</td><td>build_figures.py, not yet public</td></tr>
+<tr><th scope="row">Case, rules and notices</th><td>Read at the source</td><td>Links in Appendix A</td></tr>
+<tr><th scope="row">Source list</th><td>Data file with holdings and refresh</td><td><a href="https://github.com/vamseeachanta/worldenergydata/blob/4896175b44b54a166c33aa746073d257b496da9e/data/modules/hse/source_inventory.yml">GitHub</a></td></tr>
+</tbody>
+<caption>Table 4. Tools and methods used.</caption>
+</table>
+<ul><li>Figures 2 and 3 and Table 2 use calendar-year counts from the published table. Page and workbook gas counts differ by one or two per year for CY2018 to CY2020; the article uses the page.</li>
+<li>The major and minor collision split uses the workbook flags for CY2018 to CY2020. The CY2021 to CY2025 workbooks were not read for this revision.</li>
+<li>A row counts as missing a cause when none of its cause flags reads “Y”. Table 3 gives the count under three flags and under all nine; one 2018 row leaves the three flags blank. A row can carry several event or cause flags.</li>
+<li>Count people, events and notices separately. For an injury rate, match qualifying cases to hours worked by the same population in the same period. For each proposed defence, keep the observation, the source’s finding and the open question distinct.</li></ul></section>
+</div>
+<section class="revhist" id="revision-history" aria-labelledby="rev-heading">
+<p class="label" id="rev-heading">Revision history</p>
+<ul><li>r5.3, 10 December 2026: Review fixes applied. Executive summary, terms, tools table and series status added; narrative bullets turned into prose. The 2018 to 2024 cause totals are removed, and the 09:00 lock attempt is worded as in the BSEE report.</li>
+<li>audit fixes, 7 Dec 2026</li></ul>
+</section>
+<script>/* days since the last update, never hours */
+(function(){document.querySelectorAll("[data-updated]").forEach(function(s){
+var n=Math.floor((Date.now()-Date.parse(s.getAttribute("data-updated")+"T00:00:00Z"))/864e5);
+if(n>=0)s.textContent=n===0?"updated today":n===1?"updated 1 day ago":"updated "+n+" days ago";});})();</script>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article></main>
+
+
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

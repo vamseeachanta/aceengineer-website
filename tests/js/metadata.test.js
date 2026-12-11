@@ -406,8 +406,9 @@ test('source metadata meets the required coverage floors', () => {
   // plus the tank sloshing CFD verification training exercise article (Working with AI models).
   // plus the Gulf of America well completions public data article (Life of a Gulf of America well, Part 3).
   // plus the building confidence in engineering work with AI article (How engineering work changes over the decades Part 2).
+  // plus the HSE statistics and engineering impact article (HSE road map Part 1).
   // plus the fracture mechanics fundamentals article (fitness-for-service Part 2).
-  expect(sources).toHaveLength(175);
+  expect(sources).toHaveLength(176);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],
     ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],

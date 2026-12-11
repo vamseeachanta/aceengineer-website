@@ -1,0 +1,1020 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How stress intensity sets fatigue crack growth and the fracture check in steel, with Bureau Veritas and BS 7910 growth laws and a worked riser girth weld crack grown to half-wall.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Fracture mechanics fundamentals">
+    <meta property="og:description" content="How stress intensity sets fatigue crack growth and the fracture check in steel, with Bureau Veritas and BS 7910 growth laws and a worked riser girth weld crack grown to half-wall.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/fracture-mechanics-fundamentals.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Fracture mechanics fundamentals">
+    <meta name="twitter:description" content="How stress intensity sets fatigue crack growth and the fracture check in steel, with Bureau Veritas and BS 7910 growth laws and a worked riser girth weld crack grown to half-wall.">
+
+    <title>Fracture mechanics fundamentals | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/fracture-mechanics-fundamentals.html#article",
+    "headline": "Fracture mechanics fundamentals",
+    "description": "How stress intensity sets fatigue crack growth and the fracture check in steel, with Bureau Veritas and BS 7910 growth laws and a worked riser girth weld crack grown to half-wall.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-11",
+    "dateModified": "2026-12-11",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/fracture-mechanics-fundamentals.html",
+    "articleSection": "Energy Street · Fitness for service",
+    "wordCount": "5346"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Fracture mechanics fundamentals",
+            "item": "https://www.aceengineer.com/blog/fracture-mechanics-fundamentals.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-fracture-mechanics-fundamentals-reset">#ae-fracture-mechanics-fundamentals :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-fracture-mechanics-fundamentals{font:15px/1.5 'Segoe UI',Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#1d2430}
+#ae-fracture-mechanics-fundamentals table{border-collapse:collapse;margin:8px 0}
+#ae-fracture-mechanics-fundamentals th,#ae-fracture-mechanics-fundamentals td{border:1px solid #cfd6e0;padding:4px 8px;vertical-align:top}
+#ae-fracture-mechanics-fundamentals th{background:#eef2f7}
+#ae-fracture-mechanics-fundamentals h1{font-size:24px}
+#ae-fracture-mechanics-fundamentals h2{font-size:19px;border-bottom:2px solid #2f5d8a}
+#ae-fracture-mechanics-fundamentals code{background:#f2f4f7;padding:0 3px}
+#ae-fracture-mechanics-fundamentals .note{background:#fff8e6;border:1px solid #e8d49a;padding:8px 12px;margin:16px 0}
+#ae-fracture-mechanics-fundamentals,#ae-fracture-mechanics-fundamentals *{box-sizing:border-box}
+#ae-fracture-mechanics-fundamentals{margin-bottom:42px}
+#ae-fracture-mechanics-fundamentals .mast{color:#2f5d8a;font-size:14px;font-weight:650}
+#ae-fracture-mechanics-fundamentals h1{margin:5px 0 12px;line-height:1.2}
+#ae-fracture-mechanics-fundamentals h2{margin:25px 0 8px;padding-bottom:3px}
+#ae-fracture-mechanics-fundamentals p{margin:8px 0 12px}
+#ae-fracture-mechanics-fundamentals figure{margin:15px 0 0;break-inside:avoid}
+#ae-fracture-mechanics-fundamentals .card{border:1px solid #cfd6e0;border-radius:4px;background:#f7f9fb;padding:16px 20px}
+#ae-fracture-mechanics-fundamentals .card strong{display:block;font-size:17px}
+#ae-fracture-mechanics-fundamentals .metric{margin-top:10px}
+#ae-fracture-mechanics-fundamentals .metric span{display:flex;justify-content:space-between;gap:12px}
+#ae-fracture-mechanics-fundamentals .bar{height:11px;background:#dce5ed;margin:3px 0 0}
+#ae-fracture-mechanics-fundamentals .fill{height:100%;background:#2f5d8a}
+#ae-fracture-mechanics-fundamentals figcaption{color:#405268;font-size:14px;margin:6px 0 0}
+#ae-fracture-mechanics-fundamentals .tagline{color:#2f5d8a;font-style:italic;margin:3px 0 18px}
+#ae-fracture-mechanics-fundamentals .plot{background:#f7f9fb;border:1px solid #cfd6e0;border-radius:4px;padding:5px}
+#ae-fracture-mechanics-fundamentals svg{display:block;width:100%;height:auto;max-width:700px;margin:auto}
+#ae-fracture-mechanics-fundamentals svg text{font:15px 'Segoe UI',Arial,sans-serif;fill:#253c51}
+#ae-fracture-mechanics-fundamentals a{color:#245582}
+#ae-fracture-mechanics-fundamentals .appendix{break-inside:avoid}
+#ae-fracture-mechanics-fundamentals .appendix ul{padding-left:1.35em}
+#ae-fracture-mechanics-fundamentals .appendix li{margin-bottom:4px}
+@media print {
+#ae-fracture-mechanics-fundamentals{font-size:10pt;margin:0;max-width:none}
+#ae-fracture-mechanics-fundamentals h2{break-after:avoid}
+#ae-fracture-mechanics-fundamentals .card,#ae-fracture-mechanics-fundamentals .bar,#ae-fracture-mechanics-fundamentals .fill{print-color-adjust:exact}
+#ae-fracture-mechanics-fundamentals svg{max-width:145mm}
+}
+#ae-fracture-mechanics-fundamentals .cycle-card svg{max-width:650px}
+#ae-fracture-mechanics-fundamentals .cycle-card{padding:8px 12px}
+#ae-fracture-mechanics-fundamentals .legend{display:flex;gap:3px 20px;flex-wrap:wrap;list-style:none;padding:2px 10px 7px;max-width:680px;margin:0 auto;font-size:14px}
+#ae-fracture-mechanics-fundamentals .legend li{display:flex;align-items:center;gap:6px}
+#ae-fracture-mechanics-fundamentals .legend i{display:inline-block;width:23px;border-top:3px solid}
+@media(max-width:520px) {
+#ae-fracture-mechanics-fundamentals{margin-top:14px;padding:0 11px}
+#ae-fracture-mechanics-fundamentals .plot,#ae-fracture-mechanics-fundamentals .cycle-card{padding:3px}
+#ae-fracture-mechanics-fundamentals .legend{gap:2px 13px;font-size:13px}
+#ae-fracture-mechanics-fundamentals .plot svg text{font-size:19px}
+#ae-fracture-mechanics-fundamentals .cycle-card svg text{font-size:19px}
+}
+#ae-fracture-mechanics-fundamentals article ul,#ae-fracture-mechanics-fundamentals article ol{padding-left:1.55em}
+#ae-fracture-mechanics-fundamentals article li+li{margin-top:3px}
+#ae-fracture-mechanics-fundamentals h3{font-size:16px;margin:17px 0 5px}
+#ae-fracture-mechanics-fundamentals .inputs th,#ae-fracture-mechanics-fundamentals .inputs td,#ae-fracture-mechanics-fundamentals table th{text-align:left}
+#ae-fracture-mechanics-fundamentals .inputs td:nth-child(2){white-space:nowrap}
+#ae-fracture-mechanics-fundamentals .inputs th[scope=row]{background:#f7f9fb;font-weight:600}
+#ae-fracture-mechanics-fundamentals article .legend{padding:5px 8px;gap:4px 10px}
+#ae-fracture-mechanics-fundamentals .legend li+li{margin-top:0}
+#ae-fracture-mechanics-fundamentals .legend button{font:inherit;color:inherit;background:white;border:1px solid #bac9d6;border-radius:3px;padding:3px 8px;cursor:pointer;text-align:left;display:inline-flex;gap:6px;align-items:center}
+#ae-fracture-mechanics-fundamentals .legend button[aria-pressed=false]{color:#58636d;background:#edf0f3;text-decoration:line-through}
+#ae-fracture-mechanics-fundamentals .legend i{flex:none}
+#ae-fracture-mechanics-fundamentals .series-hidden{display:none}
+#ae-fracture-mechanics-fundamentals button:focus-visible,#ae-fracture-mechanics-fundamentals .station-link:focus-visible rect{outline:2px solid #245582;outline-offset:1px}
+#ae-fracture-mechanics-fundamentals .station text{fill:#253c51}
+#ae-fracture-mechanics-fundamentals .station .number{font-size:13px;font-weight:700}
+#ae-fracture-mechanics-fundamentals .station.current .number{fill:white}
+#ae-fracture-mechanics-fundamentals .station.current .name{font-weight:700}
+#ae-fracture-mechanics-fundamentals .station .status{font-size:13px}
+#ae-fracture-mechanics-fundamentals .station:hover .name,#ae-fracture-mechanics-fundamentals .station:focus-within .name{text-decoration:underline}
+#ae-fracture-mechanics-fundamentals .map-card svg{max-width:540px}
+#ae-fracture-mechanics-fundamentals .starts td,#ae-fracture-mechanics-fundamentals .starts th{font-size:14px}
+#ae-fracture-mechanics-fundamentals .tbl-wrap{overflow-x:auto}
+#ae-fracture-mechanics-fundamentals .map-text>li{margin-bottom:8px}
+#ae-fracture-mechanics-fundamentals .map-text li:target{background:#edf4fa}
+@media(max-width:520px) {
+#ae-fracture-mechanics-fundamentals .inputs{font-size:13px;width:100%}
+#ae-fracture-mechanics-fundamentals .inputs th,#ae-fracture-mechanics-fundamentals .inputs td{padding:4px}
+#ae-fracture-mechanics-fundamentals .inputs td:nth-child(3){overflow-wrap:anywhere}
+#ae-fracture-mechanics-fundamentals .map-card .plot svg text{font-size:16px}
+#ae-fracture-mechanics-fundamentals .map-card .plot .number,#ae-fracture-mechanics-fundamentals .map-card .plot .status{font-size:14px}
+#ae-fracture-mechanics-fundamentals .curve-viewport{overflow-x:auto}
+#ae-fracture-mechanics-fundamentals .curve-viewport svg{min-width:535px}
+#ae-fracture-mechanics-fundamentals .curve-viewport svg text{font-size:15px}
+}
+@media print {
+#ae-fracture-mechanics-fundamentals .series-hidden{display:inline}
+#ae-fracture-mechanics-fundamentals .legend button,#ae-fracture-mechanics-fundamentals .legend button[aria-pressed=false]{border:0;text-decoration:none;background:none;color:inherit;padding:0}
+#ae-fracture-mechanics-fundamentals .legend{break-inside:avoid}
+#ae-fracture-mechanics-fundamentals .map-card svg{max-width:110mm}
+#ae-fracture-mechanics-fundamentals .appendix{break-inside:avoid}
+#ae-fracture-mechanics-fundamentals .appendix a{color:inherit}
+#ae-fracture-mechanics-fundamentals .appendix li{line-height:1.33}
+#ae-fracture-mechanics-fundamentals .inputs thead{display:table-header-group}
+}
+#ae-fracture-mechanics-fundamentals svg.ix .ix-hint{display: none;}
+#ae-fracture-mechanics-fundamentals svg.ix.ix-live .ix-hint{display: inline;}
+#ae-fracture-mechanics-fundamentals .ix-hint:not(svg *):not(.ix-on){display: none;}
+#ae-fracture-mechanics-fundamentals svg.ix:not(.ix-live) .lg{cursor: auto;}
+#ae-fracture-mechanics-fundamentals svg.ix.ix-live .lg{cursor: pointer;}
+#ae-fracture-mechanics-fundamentals svg.ix.ix-live .lg[aria-disabled="true"]{cursor: not-allowed;}
+#ae-fracture-mechanics-fundamentals svg.ix .lg .ix-bg{pointer-events: none;}
+#ae-fracture-mechanics-fundamentals svg.ix .ix-hit2{fill: #ffffff; fill-opacity: 0; stroke: #9aa9b4; stroke-opacity: 0.55; stroke-width: 0.8;}
+#ae-fracture-mechanics-fundamentals svg.ix.ix-live .lg:not([aria-disabled="true"]):hover .ix-hit2{fill: #eef3f6; fill-opacity: 1; stroke-opacity: 1;}
+#ae-fracture-mechanics-fundamentals svg.ix.ix-hits .lg:focus{outline: none;}
+#ae-fracture-mechanics-fundamentals svg.ix .lg:focus-visible .ix-hit2{stroke: #0d7680; stroke-opacity: 1; stroke-width: 2;}
+#ae-fracture-mechanics-fundamentals .ix-reset{display: block; margin: 6px auto 0; padding: 3px 12px; font-family: inherit; font-size: .85em; font-weight: 600;
+  line-height: 1.4; color: #0b3d5c;
+  background: #ffffff; border: 1px solid #9aa9b4; border-radius: 4px; cursor: pointer;}
+#ae-fracture-mechanics-fundamentals .ix-reset[hidden]{display: none;}
+#ae-fracture-mechanics-fundamentals .ix-reset:hover{background: #eef3f6;}
+#ae-fracture-mechanics-fundamentals .ix-reset:focus-visible{outline: 2px solid #0d7680; outline-offset: 2px;}
+#ae-fracture-mechanics-fundamentals .ix-status{position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;}
+@media print {
+#ae-fracture-mechanics-fundamentals svg.ix .ix-hint,#ae-fracture-mechanics-fundamentals .ix-hint,#ae-fracture-mechanics-fundamentals .ix-reset,#ae-fracture-mechanics-fundamentals .ix-status{display: none !important;}
+#ae-fracture-mechanics-fundamentals svg.ix .ix-hit2{display: none !important;}
+}
+#ae-fracture-mechanics-fundamentals .split{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start}
+#ae-fracture-mechanics-fundamentals .split>figure{flex:1 1 340px;margin-top:8px}
+#ae-fracture-mechanics-fundamentals .split-chart svg{max-width:430px}
+#ae-fracture-mechanics-fundamentals .linkedin ul{margin:4px 0}
+#ae-fracture-mechanics-fundamentals .li-cap{margin:0 0 4px}
+#ae-fracture-mechanics-fundamentals .opening li{margin-bottom:4px}
+#ae-fracture-mechanics-fundamentals .notation td:nth-child(2){white-space:nowrap}
+@media print {
+#ae-fracture-mechanics-fundamentals .split{display:block}
+}
+#ae-fracture-mechanics-fundamentals .topbox{margin:0 0 12px;background:#f5f8fb;border-color:#b7c8d8;border-left:4px solid #2f5d8a}
+#ae-fracture-mechanics-fundamentals .linkedin p{margin:4px 0}
+#ae-fracture-mechanics-fundamentals .li-tags{color:#245582}
+#ae-fracture-mechanics-fundamentals .srm{border:1px solid #cfd6e0;border-radius:4px;background:#f7f9fb;padding:8px 10px;margin:0 0 18px;font-size:13px;line-height:1.35}
+#ae-fracture-mechanics-fundamentals .srm-h{margin:0 0 6px;color:#405268}
+#ae-fracture-mechanics-fundamentals article .srm ol.srm-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
+#ae-fracture-mechanics-fundamentals article .srm li.srm-i{margin:0;padding:5px 7px;border:1px solid #cfd6e0;border-radius:4px;background:#fff;display:flex;flex-direction:column;gap:1px}
+#ae-fracture-mechanics-fundamentals article .srm li.srm-now{border:2px solid #2f5d8a;background:#e6eff6}
+#ae-fracture-mechanics-fundamentals article .srm li.srm-plan{border-style:dashed}
+#ae-fracture-mechanics-fundamentals .srm-n{font-weight:700;color:#2f5d8a}
+#ae-fracture-mechanics-fundamentals .srm-u{display:inline-flex;align-items:center;gap:4px;color:#52606d;font-size:12px}
+#ae-fracture-mechanics-fundamentals .srm-u svg{width:12px;height:12px;flex:none;margin:0;color:#2f5d8a}
+#ae-fracture-mechanics-fundamentals .srm-p{font-style:italic}
+#ae-fracture-mechanics-fundamentals .srm-f{margin:6px 0 0}
+#ae-fracture-mechanics-fundamentals .rev-link{font-size:13px;margin:0 0 8px}
+#ae-fracture-mechanics-fundamentals .tagline{margin:8px 0 14px}
+#ae-fracture-mechanics-fundamentals .wf ol{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:6px 0 0;padding:0!important}
+#ae-fracture-mechanics-fundamentals .wf li{position:relative;margin:0!important;border:1px solid #859bb0;border-radius:4px;background:#f7f9fb;padding:8px 10px;font-size:13.5px;line-height:1.35}
+#ae-fracture-mechanics-fundamentals .wf li b{display:block;color:#2f5d8a}
+#ae-fracture-mechanics-fundamentals .wf li:not(:last-child)::after{content:"\2192";position:absolute;right:-20px;top:50%;transform:translateY(-50%);color:#2f5d8a;font-weight:700}
+#ae-fracture-mechanics-fundamentals tr.grp th{background:#e6eff6;color:#253c51}
+#ae-fracture-mechanics-fundamentals .eq{text-align:center;margin:12px 0;font-size:17px;overflow-x:auto;white-space:nowrap}
+#ae-fracture-mechanics-fundamentals .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center}
+#ae-fracture-mechanics-fundamentals .frac>span{padding:3px 8px}
+#ae-fracture-mechanics-fundamentals .frac>span:first-child{border-bottom:1.5px solid #1d2430}
+#ae-fracture-mechanics-fundamentals tbody.num td:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+#ae-fracture-mechanics-fundamentals .tools td:nth-child(2){white-space:normal!important}
+#ae-fracture-mechanics-fundamentals .map-card svg{max-width:690px!important}
+#ae-fracture-mechanics-fundamentals .map-text ul{margin:3px 0 6px}
+#ae-fracture-mechanics-fundamentals .split>figure{min-width:0;max-width:100%}
+@media(max-width:640px) {
+#ae-fracture-mechanics-fundamentals article .srm ol.srm-l{grid-template-columns:1fr 1fr}
+#ae-fracture-mechanics-fundamentals .wf ol{grid-template-columns:1fr}
+#ae-fracture-mechanics-fundamentals .wf li:not(:last-child)::after{content:"\2193";right:50%;top:auto;bottom:-23px;transform:none}
+#ae-fracture-mechanics-fundamentals .map-card .plot{overflow-x:auto}
+#ae-fracture-mechanics-fundamentals .map-card .plot svg{min-width:600px}
+#ae-fracture-mechanics-fundamentals .map-card .plot svg svg{min-width:0}
+}
+@media print {
+#ae-fracture-mechanics-fundamentals .map-card svg{max-width:150mm!important}
+}
+</style>
+<style>/* In-article links: #1d5fa8, at least 4.5:1 on every article ground. */
+#ae-fracture-mechanics-fundamentals a{color:#1d5fa8}
+#ae-fracture-mechanics-fundamentals [hidden]{display:none}
+#ae-fracture-mechanics-fundamentals .signoff{margin-top:22px;font-weight:600}
+#ae-fracture-mechanics-fundamentals .follow{margin-top:28px}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-fracture-mechanics-fundamentals" class="hs-doc ae-article-scope">
+<main id="main" class="art">
+<article>
+<nav class="srm" id="series-status" aria-label="Series status"><p class="srm-h">The Deckhand Chronicles road map · <strong>Fitness-for-service series</strong></p>
+<ol class="srm-l">
+<li class="srm-i"><span class="srm-n">Part 1</span><span class="srm-t">Pressure vessel fitness for service</span><span class="srm-u"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 6.2A5.4 5.4 0 0 0 3.6 4.6"/><path d="M3.2 1.9v2.9h2.9"/><path d="M2.8 9.8a5.4 5.4 0 0 0 9.6 1.6"/><path d="M12.8 14.1v-2.9H9.9"/></g></svg><span data-updated="2026-12-05">updated 6 days ago</span></span></li>
+<li class="srm-i srm-now" aria-current="page"><span class="srm-n">Part 2 · this article</span><span class="srm-t">Fracture mechanics fundamentals</span><span class="srm-u"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 6.2A5.4 5.4 0 0 0 3.6 4.6"/><path d="M3.2 1.9v2.9h2.9"/><path d="M2.8 9.8a5.4 5.4 0 0 0 9.6 1.6"/><path d="M12.8 14.1v-2.9H9.9"/></g></svg><span data-updated="2026-12-10">updated 1 day ago</span></span></li>
+<li class="srm-i"><span class="srm-n">Part 3</span><span class="srm-t">Crack growth scatter and the inspection interval of a girth weld</span><span class="srm-u"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 6.2A5.4 5.4 0 0 0 3.6 4.6"/><path d="M3.2 1.9v2.9h2.9"/><path d="M2.8 9.8a5.4 5.4 0 0 0 9.6 1.6"/><path d="M12.8 14.1v-2.9H9.9"/></g></svg><span data-updated="2026-12-07">updated 4 days ago</span></span></li>
+<li class="srm-i"><span class="srm-n">Part 4</span><span class="srm-t"><a href="https://www.aceengineer.com/blog/sn-curves-stress-concentration-girth-weld-fatigue.html">S-N curves, built-in stress concentration and girth-weld fatigue life</a></span><span class="srm-u"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 6.2A5.4 5.4 0 0 0 3.6 4.6"/><path d="M3.2 1.9v2.9h2.9"/><path d="M2.8 9.8a5.4 5.4 0 0 0 9.6 1.6"/><path d="M12.8 14.1v-2.9H9.9"/></g></svg><span data-updated="2026-12-09">updated 2 days ago</span></span></li>
+<li class="srm-i srm-plan"><span class="srm-n">Part 5</span><span class="srm-t">Limiting crack depth and S-N fatigue life</span><span class="srm-u srm-p">planned</span></li>
+<li class="srm-i srm-plan"><span class="srm-n">Part 6</span><span class="srm-t">Crack-growth scatter and life sensitivity</span><span class="srm-u srm-p">planned</span></li>
+<li class="srm-i srm-plan"><span class="srm-n">Part 7</span><span class="srm-t">Inspection evidence and remaining life</span><span class="srm-u srm-p">planned</span></li>
+<li class="srm-i srm-plan"><span class="srm-n">Part 8</span><span class="srm-t">Finite-element stress intensity beyond handbooks</span><span class="srm-u srm-p">planned</span></li>
+<li class="srm-i srm-plan"><span class="srm-n">Part 9</span><span class="srm-t">Elastic and elastic-plastic assessment of local metal loss</span><span class="srm-u srm-p">planned</span></li>
+</ol><p class="srm-f"><a href="#fracture-roadmap-title">Full road map: Section 9</a></p></nav>
+<header><div class="mast">The Deckhand Chronicles · Fitness-for-service series · Part 2</div>
+<h1>Fracture mechanics fundamentals</h1>
+<p class="rev-link"><a href="#sA">Revision history</a> · <a href="#s1">Terms and symbols</a></p>
+</header>
+
+<section aria-labelledby="summary"><h2 id="summary">Executive summary</h2>
+<p><b>Objective.</b> This article is for engineers assessing cracks in steel components. Fracture mechanics helps determine whether a cracked part can carry its service load, and it estimates how fast a crack grows under repeated loading, which sets when to inspect. The article shows how stress intensity is calculated, how a growth curve gives the cycles between two crack depths, and why the toughness check needs the limiting-depth assessment planned for Part 5. It assumes familiarity with nominal stress, stress range and stress-life (S-N) fatigue, which <a href="https://www.aceengineer.com/blog/sn-curves-stress-concentration-girth-weld-fatigue.html">Part 4</a> covers.</p>
+<p><b>Key result.</b> Most of the calculated growth life passes while the crack is still shallow. Figure 1 shows the crack depth of the worked example against load cycles.</p>
+<figure><div class="plot"><div class="curve-viewport"><svg xmlns="http://www.w3.org/2000/svg" class="ix" data-kind="fixed" viewBox="0 0 620 352" id="depth-chart" role="group" aria-labelledby="depth-title depth-desc">
+<title id="depth-title">Crack depth against cycles for the model weld</title><desc id="depth-desc">The crack depth rises slowly from 0.44 mm and reaches the 3.0 mm detection depth after 318.3 million cycles. It then rises steeply to half-wall, 12.7 mm, at 388.5 million cycles.</desc>
+<text x="13" y="19">Crack depth, a (mm)</text>
+<line x1="79" y1="252.00" x2="584" y2="252.00" stroke="#cfdae3"/><text x="69" y="257.00" text-anchor="end">0</text><line x1="79" y1="220.86" x2="584" y2="220.86" stroke="#cfdae3"/><text x="69" y="225.86" text-anchor="end">2</text><line x1="79" y1="189.71" x2="584" y2="189.71" stroke="#cfdae3"/><text x="69" y="194.71" text-anchor="end">4</text><line x1="79" y1="158.57" x2="584" y2="158.57" stroke="#cfdae3"/><text x="69" y="163.57" text-anchor="end">6</text><line x1="79" y1="127.43" x2="584" y2="127.43" stroke="#cfdae3"/><text x="69" y="132.43" text-anchor="end">8</text><line x1="79" y1="96.29" x2="584" y2="96.29" stroke="#cfdae3"/><text x="69" y="101.29" text-anchor="end">10</text><line x1="79" y1="65.14" x2="584" y2="65.14" stroke="#cfdae3"/><text x="69" y="70.14" text-anchor="end">12</text><line x1="79" y1="34.00" x2="584" y2="34.00" stroke="#cfdae3"/><text x="69" y="39.00" text-anchor="end">14</text><line x1="79.00" y1="34" x2="79.00" y2="252" stroke="#d8e1e8"/><text x="79.00" y="276" text-anchor="middle">0</text><line x1="205.25" y1="34" x2="205.25" y2="252" stroke="#d8e1e8"/><text x="205.25" y="276" text-anchor="middle">100</text><line x1="331.50" y1="34" x2="331.50" y2="252" stroke="#d8e1e8"/><text x="331.50" y="276" text-anchor="middle">200</text><line x1="457.75" y1="34" x2="457.75" y2="252" stroke="#d8e1e8"/><text x="457.75" y="276" text-anchor="middle">300</text><line x1="584.00" y1="34" x2="584.00" y2="252" stroke="#d8e1e8"/><text x="584.00" y="276" text-anchor="middle">400</text>
+<text x="331" y="303" text-anchor="middle">Cycles, N (millions)</text>
+<g class="sr" data-band="Detection depth, 3.0 mm"><line x1="79" y1="205.29" x2="584" y2="205.29" stroke="#aa4926" stroke-width="2" stroke-dasharray="6 4"/><line x1="480.87" y1="205.29" x2="480.87" y2="252" stroke="#aa4926" stroke-width="1.5" stroke-dasharray="3 3"/><text x="90" y="197.29" font-size="13">Detection depth 3.0 mm, reached at 318.3 million</text></g>
+<g class="sr" data-band="Crack depth"><polyline points="79.00,245.15 94.88,244.85 110.29,244.55 125.25,244.23 139.77,243.89 153.86,243.55 167.54,243.18 180.82,242.80 193.71,242.41 206.21,242.00 218.35,241.57 230.13,241.12 241.57,240.65 252.67,240.17 263.44,239.66 273.90,239.13 284.05,238.58 293.90,238.00 303.46,237.40 312.74,236.77 321.75,236.12 330.49,235.44 338.98,234.73 347.21,233.99 355.21,233.21 362.96,232.41 370.49,231.56 377.80,230.69 384.90,229.77 391.78,228.82 398.47,227.82 404.95,226.78 411.25,225.70 417.36,224.57 423.29,223.40 429.05,222.17 434.64,220.89 440.06,219.55 445.32,218.16 450.43,216.71 455.39,215.19 460.20,213.61 464.87,211.96 469.41,210.24 473.81,208.45 478.08,206.58 482.23,204.63 486.25,202.60 490.16,200.48 493.95,198.27 497.63,195.96 501.20,193.55 504.66,191.05 508.03,188.43 511.29,185.70 514.46,182.85 517.54,179.88 520.52,176.79 523.42,173.56 526.24,170.19 528.97,166.68 531.62,163.02 534.19,159.20 536.68,155.22 539.11,151.06 541.46,146.73 543.74,142.21 545.96,137.49 548.11,132.58 550.19,127.45 552.22,122.11 554.18,116.53 556.09,110.71 557.94,104.65 559.74,98.32 561.49,91.73 563.18,84.85 564.82,77.67 566.42,70.19 567.97,62.38 569.47,54.24" fill="none" stroke="#2f5d8a" stroke-width="3"/><path d="M569.47 48.24 l6 6 -6 6 -6 -6 z" fill="white" stroke="#2f5d8a" stroke-width="2"/><text x="559.47" y="50.24" text-anchor="end" font-size="13">Half-wall at 388.5 million</text></g>
+<g class="lg" data-band="Crack depth" data-name="Toggle Crack depth"><rect x="40" y="320" width="260" height="28" fill="#ffffff" fill-opacity="0"/><line x1="46" x2="76" y1="334" y2="334" stroke="#2f5d8a" stroke-width="3" stroke-dasharray="none"/><text x="84" y="339" font-size="14">Crack depth, closed form</text></g><g class="lg" data-band="Detection depth, 3.0 mm" data-name="Toggle Detection depth, 3.0 mm"><rect x="320" y="320" width="290" height="28" fill="#ffffff" fill-opacity="0"/><line x1="326" x2="356" y1="334" y2="334" stroke="#aa4926" stroke-width="3" stroke-dasharray="6 4"/><text x="364" y="339" font-size="14">Assumed detection depth, 3.0 mm</text></g></svg></div></div><figcaption><p class="fig-title">Figure 1. Crack depth against cycles for the model weld</p></figcaption><ol class="fn"><li>Closed-form integration with the Table 2 inputs (Section 6).</li><li>The dashed line marks the assumed 3.0 mm detection depth, reached at 318.3 million cycles; the diamond marks half-wall at 388.5 million cycles.</li><li class="ix-hint">Select a series in the legend to hide or show it. The scales stay fixed, and at least one series stays shown.</li></ol></figure>
+<p class="tagline">Make engineering enjoyable again</p>
+<p>The article gives three main results:</p>
+<ul class="opening">
+<li>An illustrative riser weld crack takes 388.5 million calculated cycles to grow from 0.44 mm to half-wall, and 82% of them pass before it is 3.0 mm deep.</li>
+<li>Bureau Veritas steel laws give a crack growth rate in freely corroding seawater 4.41 times the dry-air rate at the same stress intensity range, above 2 MPa√m.</li>
+<li>Growth per load cycle follows the range of stress intensity. Under linear-elastic conditions, unstable fracture becomes possible when the peak stress intensity reaches the fracture toughness.</li>
+</ul>
+<div class="wf" role="group" aria-labelledby="wf-t"><p id="wf-t"><b>Way forward.</b> Later parts lead from the growth calculation to an inspection decision.</p>
+<ol><li><b>Part 2, this article.</b> Cycles to a chosen depth</li><li><b>Part 5.</b> Limiting depth from a failure assessment diagram</li><li><b>Part 6.</b> Scatter in the growth life</li><li><b>Part 7.</b> Inspection evidence and the next interval</li></ol></div>
+</section>
+
+<section aria-labelledby="s1"><h2 id="s1">1. Terms and symbols</h2>
+<p>Table 1 defines the terms, symbols and abbreviations used throughout.</p>
+<figure><div class="tbl-wrap"><table class="inputs notation"><thead><tr><th scope="col">Term</th><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th></tr></thead><tbody>
+<tr class="grp"><th scope="colgroup" colspan="4">Crack and loading</th></tr>
+<tr><th scope="row">Crack depth; wall thickness</th><td><i>a</i>; <i>t</i></td><td>Depth of a surface crack; thickness of the wall it grows through</td><td>mm (metres in the stress intensity relation)</td></tr>
+<tr><th scope="row">Crack length</th><td>2<i>c</i></td><td>Length of a crack along the surface</td><td>mm</td></tr>
+<tr><th scope="row">Cycles</th><td><i>N</i></td><td>Number of load cycles</td><td>Cycles</td></tr>
+<tr><th scope="row">Nominal stress; stress range</th><td>σ; Δσ</td><td>Stress away from the crack; maximum minus minimum nominal stress in a cycle</td><td>MPa</td></tr>
+<tr><th scope="row">Geometry factor</th><td><i>Y</i></td><td>Allows for crack shape, position and component geometry</td><td>Dimensionless</td></tr>
+<tr><th scope="row">Opening-mode stress intensity</th><td>K<sub>I</sub></td><td>Strength of the stress field at a crack tip loaded in tension</td><td>MPa√m</td></tr>
+<tr><th scope="row">Peak, minimum and range of stress intensity</th><td>K<sub>max</sub>, K<sub>min</sub>, ΔK</td><td>Largest and smallest K in a load cycle; ΔK = K<sub>max</sub> − K<sub>min</sub></td><td>MPa√m</td></tr>
+<tr><th scope="row">Stress ratio</th><td><i>R</i></td><td>K<sub>min</sub>/K<sub>max</sub>, including residual stress at the tip</td><td>Dimensionless</td></tr>
+<tr><th scope="row">Weld-toe magnification</th><td>-</td><td>Extra local stress from the weld profile</td><td>-</td></tr>
+<tr class="grp"><th scope="colgroup" colspan="4">Toughness and fracture</th></tr>
+<tr><th scope="row">Fracture toughness</th><td>K<sub>mat</sub></td><td>Resistance of the crack-tip material to crack extension, at service temperature and constraint</td><td>MPa√m</td></tr>
+<tr><th scope="row">Plane-strain fracture toughness</th><td><i>K</i><sub>Ic</sub></td><td>Toughness from a valid opening-mode test under plane strain and small-scale yielding</td><td>MPa√m</td></tr>
+<tr><th scope="row">Constraint</th><td>-</td><td>Restraint that surrounding material places on out-of-plane strain at the crack tip</td><td>-</td></tr>
+<tr><th scope="row">J-integral</th><td>J</td><td>Measure of the energy available to extend a crack in a yielding body</td><td>N/mm</td></tr>
+<tr><th scope="row">Crack-tip opening displacement</th><td>CTOD</td><td>Distance the crack faces open at the tip</td><td>mm</td></tr>
+<tr><th scope="row">Plastic collapse</th><td>-</td><td>Loss of load-carrying capacity as the remaining section yields</td><td>-</td></tr>
+<tr><th scope="row">Failure assessment diagram</th><td>-</td><td>Chart that checks fracture and plastic collapse together</td><td>-</td></tr>
+<tr><th scope="row">Heat-affected zone</th><td>-</td><td>Steel next to the weld that the welding heat changed</td><td>-</td></tr>
+<tr class="grp"><th scope="colgroup" colspan="4">Crack growth</th></tr>
+<tr><th scope="row">Growth rate; Paris coefficient and exponent</th><td><i>da/dN</i>; <i>C</i>, <i>m</i></td><td>Crack advance per cycle; constants of da/dN = C(ΔK)<sup>m</sup></td><td>m/cycle; C in (m/cycle)/(MPa√m)<sup>m</sup>; m dimensionless</td></tr>
+<tr><th scope="row">Long-crack threshold</th><td>ΔK<sub>th</sub></td><td>Range below which a crack long enough for closure to develop fully does not grow; physically short cracks can grow below it</td><td>MPa√m</td></tr>
+<tr><th scope="row">Stage A; Stage B</th><td>-</td><td>Lower-range and upper-range branches of a two-stage growth law, each with its own C and m</td><td>-</td></tr>
+<tr><th scope="row">Free corrosion; cathodic protection</th><td>-</td><td>Steel in seawater with no protection; steel held at a protective potential, here −850 mV relative to a silver/silver chloride (Ag/AgCl) reference electrode</td><td>mV for the potential</td></tr>
+<tr class="grp"><th scope="colgroup" colspan="4">Flaws and sources</th></tr>
+<tr><th scope="row">Planar flaw; volumetric flaw</th><td>-</td><td>Flat flaw with a sharp edge; rounded flaw, such as a pore</td><td>-</td></tr>
+<tr><th scope="row">Bureau Veritas; The Welding Institute</th><td>BV; TWI</td><td>Classification society that issues NI 611; research organisation that reports the BS 7910:2019 mean curve used here</td><td>-</td></tr>
+</tbody></table></div><figcaption><p class="fig-title">Table 1. Terms, symbols and abbreviations</p></figcaption></figure>
+</section>
+
+<section aria-labelledby="s2"><h2 id="s2">2. Opening-mode stress intensity</h2>
+<p>K measures the strength of the tensile stress field at a crack tip. The subscript I marks mode I, the opening mode, in which a tensile load opens the crack faces. For a crack of depth <i>a</i> under nominal tensile stress <i>σ</i>, the opening-mode stress intensity is <b>K<sub>I</sub> = Yσ√(πa)</b>. With stress in MPa and depth in metres, K<sub>I</sub> is in MPa√m (megapascals times the square root of metres).</p>
+<p>The linear-elastic relation requires small-scale yielding: the plastic zone at the tip must be small compared with both the crack depth and the remaining ligament. For a growing surface flaw, <i>Y</i> can change as the crack approaches the far wall. At a fixed geometry factor, the relation gives two simple results:</p>
+<ul><li>At fixed depth, doubling the stress doubles K<sub>I</sub>.</li>
+<li>At fixed stress, doubling the crack depth increases K<sub>I</sub> by a factor of √2.</li></ul>
+<h3>2.1 Stress intensity range and crack closure</h3>
+<p>For an open crack at fixed depth under proportional loading, <b>ΔK = K<sub>max</sub> − K<sub>min</sub> = YΔσ√(πa)</b>. Figure 2 shows why the range alone is not enough: two load cycles can share a range and still reach different peaks.</p>
+<figure><div class="card cycle-card"><div class="curve-viewport"><svg xmlns="http://www.w3.org/2000/svg" class="ix" data-kind="fixed" viewBox="0 0 620 214" id="cycle-chart" role="group" aria-labelledby="cycle-title cycle-desc">
+<title id="cycle-title">Two loading cycles with the same stress intensity range</title><desc id="cycle-desc">Cycle A runs from zero to ten and cycle B from ten to twenty MPa square root metres. Their ranges are equal. Cycle B reaches the higher peak.</desc>
+<g stroke="#ced9e2"><path d="M134 30 V119 M331 30 V119 M528 30 V119"/></g>
+<g class="sr" data-band="Cycle A"><path d="M134 52 H331" stroke="#2f5d8a" stroke-width="6"/><circle cx="134" cy="52" r="6" stroke="#2f5d8a" stroke-width="2.5" fill="white"/><circle cx="331" cy="52" r="7" fill="#2f5d8a"/><text x="21" y="57">Cycle A</text></g>
+<g class="sr" data-band="Cycle B"><path d="M331 95 H528" stroke="#2f5d8a" stroke-width="6"/><circle cx="331" cy="95" r="6" stroke="#2f5d8a" stroke-width="2.5" fill="white"/><circle cx="528" cy="95" r="7" fill="#2f5d8a"/><text x="21" y="100">Cycle B</text></g>
+<g text-anchor="middle"><text x="134" y="142">0</text><text x="331" y="142">10</text><text x="528" y="142">20</text><text x="331" y="166">Opening-mode stress intensity, K<tspan baseline-shift="sub" font-size="75%">I</tspan> (MPa√m)</text></g>
+<g class="lg" data-band="Cycle A" data-name="Toggle Cycle A"><rect x="120" y="182" width="150" height="28" fill="#ffffff" fill-opacity="0"/><line x1="126" x2="156" y1="196" y2="196" stroke="#2f5d8a" stroke-width="3" stroke-dasharray="none"/><text x="164" y="201" font-size="14">Cycle A</text></g><g class="lg" data-band="Cycle B" data-name="Toggle Cycle B"><rect x="330" y="182" width="150" height="28" fill="#ffffff" fill-opacity="0"/><line x1="336" x2="366" y1="196" y2="196" stroke="#2f5d8a" stroke-width="3" stroke-dasharray="none"/><text x="374" y="201" font-size="14">Cycle B</text></g></svg></div></div><figcaption><p class="fig-title">Figure 2. Two loading cycles with the same stress intensity range</p></figcaption><ol class="fn"><li>Each bar runs from the cycle minimum (open circle) to its maximum (filled circle). Both span 10 MPa√m.</li><li>Cycle B reaches twice the peak of cycle A. Their stress ratios are 0 for A and 0.5 for B.</li><li>Equal ranges can therefore give different growth rates.</li><li class="ix-hint">Select a series in the legend to hide or show it. The scales stay fixed, and at least one series stays shown.</li></ol></figure>
+<p>Compression can bring the crack faces into contact during part of a cycle. This closure reduces the range available to drive growth. Less closure can lower the threshold and increase growth at the same nominal ΔK.</p>
+<p>Tensile residual stress in an as-welded joint raises both the minimum and maximum stress intensity and can keep the faces open. The effective tip stress ratio includes this residual stress, so it can reach 0.5 or higher even at a low applied stress ratio.</p></section>
+
+<section aria-labelledby="s3"><h2 id="s3">3. Fracture toughness and peak loading</h2>
+<p>Fracture toughness measures resistance to crack extension. Under linear-elastic conditions, unstable fracture becomes possible when <b>K<sub>max</sub> ≥ K<sub>mat</sub></b>. At the same applied stress range, tensile residual stress can raise K<sub>max</sub> closer to K<sub>mat</sub>.</p>
+<p>K<sub>mat</sub> represents the crack-tip material at the service temperature and constraint. Weld metal, the heat-affected zone and parent plate can have different toughness. Constraint is high in a thick specimen, where a valid test gives <i>K</i><sub>Ic</sub>. For structural steels, toughness is often derived from an elastic-plastic test that measures the J-integral or CTOD.</p>
+<p>Where yielding is significant, a failure assessment diagram considers fracture together with plastic collapse. The planned Part 5 applies it to the model weld. This article leaves K<sub>mat</sub> unspecified and stops the calculation at a chosen depth.</p></section>
+
+<section aria-labelledby="s4"><h2 id="s4">4. Fatigue crack growth and the Paris law</h2>
+<p>A crack-growth curve relates the advance per cycle, <i>da/dN</i>, to the stress intensity range, ΔK. Its three regions have different governing conditions.</p>
+<ul><li><b>Region I, near threshold.</b> Growth slows as ΔK approaches the long-crack threshold, ΔK<sub>th</sub>. Closure, stress ratio and environment affect that threshold.</li>
+<li><b>Region II, stable growth.</b> The Paris relation is <b>da/dN = C(ΔK)<sup>m</sup></b>. The exponent <i>m</i> is the slope on log-log axes. The value of <i>C</i> depends on the units of rate and range. A two-stage fit splits stable growth into a lower-range Stage A and an upper-range Stage B.</li>
+<li><b>Region III, approach to fracture.</b> Growth accelerates as K<sub>max</sub> approaches toughness.</li></ul>
+<p>Extending a Region II fit below a physical threshold overpredicts growth. Extending it toward fracture underpredicts the final acceleration.</p></section>
+
+<section aria-labelledby="s5"><h2 id="s5">5. Steel in air and seawater</h2>
+<p>Growth rates scatter at a given ΔK. A mean curve fits the centre of the test data. A design curve allows for higher growth rates; one such allowance adds two standard deviations to the mean log rate where the source specifies that basis. Of the curves below, only the BS 7910:2019 free-corrosion curve has a documented mean basis; the sources give no statistic for the others.</p>
+<h3>5.1 Dry air against seawater</h3>
+<p>Bureau Veritas gives single-slope growth laws for steel in dry air and in seawater. Figure 3 compares the dry-air law with the law for freely corroding seawater.</p>
+<figure><div class="plot"><div class="curve-viewport"><svg xmlns="http://www.w3.org/2000/svg" class="ix" data-kind="fixed" viewBox="0 0 674 352" id="bv-chart" role="group" aria-labelledby="bv-title bv-desc">
+<title id="bv-title">Bureau Veritas steel laws, dry air against freely corroding seawater</title><desc id="bv-desc">Both lines have slope 3 on log-log axes. The seawater line lies 4.41 times above the dry-air line. The dry-air line starts at its threshold of 2 MPa square root metres; the seawater line has no threshold. Dots mark the rates at 10 MPa square root metres.</desc>
+<text x="13.00" y="19.00" text-anchor="start">Crack growth rate, da/dN (m/cycle)</text>
+<line x1="79.00" y1="252.00" x2="644.00" y2="252.00" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="257.00" text-anchor="end">10⁻¹²</text>
+<line x1="79.00" y1="220.86" x2="644.00" y2="220.86" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="225.86" text-anchor="end">10⁻¹¹</text>
+<line x1="79.00" y1="189.71" x2="644.00" y2="189.71" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="194.71" text-anchor="end">10⁻¹⁰</text>
+<line x1="79.00" y1="158.57" x2="644.00" y2="158.57" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="163.57" text-anchor="end">10⁻⁹</text>
+<line x1="79.00" y1="127.43" x2="644.00" y2="127.43" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="132.43" text-anchor="end">10⁻⁸</text>
+<line x1="79.00" y1="96.29" x2="644.00" y2="96.29" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="101.29" text-anchor="end">10⁻⁷</text>
+<line x1="79.00" y1="65.14" x2="644.00" y2="65.14" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="70.14" text-anchor="end">10⁻⁶</text>
+<line x1="79.00" y1="34.00" x2="644.00" y2="34.00" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="39.00" text-anchor="end">10⁻⁵</text>
+<line x1="79.00" y1="34.00" x2="79.00" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="79.00" y="276.00" text-anchor="middle">1</text>
+<line x1="192.00" y1="34.00" x2="192.00" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="192.00" y="276.00" text-anchor="middle">2</text>
+<line x1="305.00" y1="34.00" x2="305.00" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="305.00" y="276.00" text-anchor="middle">4</text>
+<line x1="454.38" y1="34.00" x2="454.38" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="454.38" y="276.00" text-anchor="middle">10</text>
+<line x1="567.38" y1="34.00" x2="567.38" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="567.38" y="276.00" text-anchor="middle">20</text>
+<line x1="644.00" y1="34.00" x2="644.00" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="644.00" y="276.00" text-anchor="middle">32</text>
+<text x="358.00" y="303.00" text-anchor="middle">Stress intensity range, ΔK (MPa√m)</text>
+<g class="sr" data-band="BV dry air"><line x1="192.00" y1="185.96" x2="644.00" y2="73.46" stroke="#2f5d8a" stroke-width="3"/><circle cx="192" cy="185.96" r="4" fill="white" stroke="#2f5d8a" stroke-width="1.6"/><circle cx="454.38" cy="120.66" r="5" fill="#2f5d8a" stroke="white" stroke-width="1.3"/></g>
+<g class="sr" data-band="BV seawater, free corrosion"><line x1="79.00" y1="194.03" x2="644.00" y2="53.40" stroke="#aa4926" stroke-width="3"/><circle cx="454.38" cy="100.60" r="5" fill="#aa4926" stroke="white" stroke-width="1.3"/></g>
+<g class="lg" data-band="BV dry air" data-name="Toggle BV dry air"><rect x="40" y="320" width="300" height="28" fill="#ffffff" fill-opacity="0"/><line x1="46" x2="76" y1="334" y2="334" stroke="#2f5d8a" stroke-width="3" stroke-dasharray="none"/><text x="84" y="339" font-size="14">BV dry air</text></g><g class="lg" data-band="BV seawater, free corrosion" data-name="Toggle BV seawater, free corrosion"><rect x="360" y="320" width="300" height="28" fill="#ffffff" fill-opacity="0"/><line x1="366" x2="396" y1="334" y2="334" stroke="#aa4926" stroke-width="3" stroke-dasharray="none"/><text x="404" y="339" font-size="14">BV seawater, free corrosion</text></g></svg></div></div><figcaption><p class="fig-title">Figure 3. Bureau Veritas steel laws: dry air against freely corroding seawater</p></figcaption><ol class="fn"><li>BV NI 611 (November 2020) steel assessment laws (Appendix C). The cited provisions state no statistical basis.</li><li>The open circle marks the 2 MPa√m threshold of the dry-air law. The free-corrosion law has no threshold.</li><li>The BV protected-seawater law coincides with the free-corrosion law from 2 MPa√m and gives zero growth below it, so it is not drawn.</li><li>Filled dots mark the rates at ΔK = 10 MPa√m.</li><li class="ix-hint">Select a series in the legend to hide or show it. The scales stay fixed, and at least one series stays shown.</li></ol></figure>
+<p>A growth rate is read from Figure 3 in three steps:</p>
+<ol><li>Locate ΔK = 10 MPa√m on the horizontal axis.</li>
+<li>Trace up to the dot on the dry-air line and read across. The rate is <b>1.65 × 10<sup>−8</sup> m/cycle</b>.</li>
+<li>At the same range, read the dot on the seawater line. The rate is <b>7.27 × 10<sup>−8</sup> m/cycle</b>.</li></ol>
+<p>Both BV slopes are 3. The seawater rate is therefore 4.41 times the dry-air rate throughout their common positive-growth range, ΔK ≥ 2 MPa√m. Below 2 MPa√m, only the freely corroding law gives positive growth. The zero rates for air and protected seawater cannot appear on a log axis.</p>
+<h3>5.2 The curve used for the model weld</h3>
+<p>The worked example in Section 6 uses one curve, the BS 7910:2019 free-corrosion Stage A mean. Figure 4 shows that curve and the part of it the model weld reaches.</p>
+<figure><div class="plot"><div class="curve-viewport"><svg xmlns="http://www.w3.org/2000/svg" class="ix" data-kind="fixed" viewBox="0 0 674 352" id="bs19-chart" role="group" aria-labelledby="bs19-title bs19-desc">
+<title id="bs19-title">BS 7910:2019 free-corrosion Stage A mean and the range used by the model weld</title><desc id="bs19-desc">A dotted line shows the mean law from 0.5 to 32 MPa square root metres. A shaded band marks the weld's range, from 0.625 MPa square root metres at the 0.44 mm starting depth to 3.36 at half-wall, with a marker at the 3.0 mm detection depth.</desc>
+<text x="13.00" y="19.00" text-anchor="start">Crack growth rate, da/dN (m/cycle)</text>
+<line x1="79.00" y1="252.00" x2="644.00" y2="252.00" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="257.00" text-anchor="end">10⁻¹³</text>
+<line x1="79.00" y1="224.75" x2="644.00" y2="224.75" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="229.75" text-anchor="end">10⁻¹²</text>
+<line x1="79.00" y1="197.50" x2="644.00" y2="197.50" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="202.50" text-anchor="end">10⁻¹¹</text>
+<line x1="79.00" y1="170.25" x2="644.00" y2="170.25" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="175.25" text-anchor="end">10⁻¹⁰</text>
+<line x1="79.00" y1="143.00" x2="644.00" y2="143.00" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="148.00" text-anchor="end">10⁻⁹</text>
+<line x1="79.00" y1="115.75" x2="644.00" y2="115.75" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="120.75" text-anchor="end">10⁻⁸</text>
+<line x1="79.00" y1="88.50" x2="644.00" y2="88.50" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="93.50" text-anchor="end">10⁻⁷</text>
+<line x1="79.00" y1="61.25" x2="644.00" y2="61.25" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="66.25" text-anchor="end">10⁻⁶</text>
+<line x1="79.00" y1="34.00" x2="644.00" y2="34.00" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="39.00" text-anchor="end">10⁻⁵</text>
+<line x1="79.00" y1="34.00" x2="79.00" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="79.00" y="276.00" text-anchor="middle">0.5</text>
+<line x1="173.17" y1="34.00" x2="173.17" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="173.17" y="276.00" text-anchor="middle">1</text>
+<line x1="267.33" y1="34.00" x2="267.33" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="267.33" y="276.00" text-anchor="middle">2</text>
+<line x1="361.50" y1="34.00" x2="361.50" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="361.50" y="276.00" text-anchor="middle">4</text>
+<line x1="485.98" y1="34.00" x2="485.98" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="485.98" y="276.00" text-anchor="middle">10</text>
+<line x1="580.15" y1="34.00" x2="580.15" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="580.15" y="276.00" text-anchor="middle">20</text>
+<line x1="644.00" y1="34.00" x2="644.00" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="644.00" y="276.00" text-anchor="middle">32</text>
+<text x="358.00" y="303.00" text-anchor="middle">Stress intensity range, ΔK (MPa√m)</text>
+<g class="sr" data-band="BS 7910:2019 free-corrosion mean"><line x1="79.00" y1="229.37" x2="644.00" y2="61.04" stroke="#794184" stroke-width="3" stroke-dasharray="2 4"/></g>
+<g class="sr" data-band="Model weld range"><rect x="109.23" y="34" width="228.41" height="218" fill="#794184" fill-opacity="0.10"/><line x1="109.23" y1="220.36" x2="337.64" y2="152.32" stroke="#794184" stroke-width="8" stroke-opacity="0.45"/><circle cx="109.23" cy="220.36" r="5" fill="white" stroke="#794184" stroke-width="2"/><text x="109.23" y="242.36" font-size="13" text-anchor="middle">0.44 mm</text><circle cx="239.62" cy="181.52" r="5" fill="#794184" stroke="#794184" stroke-width="2"/><text x="247.62" y="201.52" font-size="13" text-anchor="start">3.0 mm</text><circle cx="337.64" cy="152.32" r="5" fill="white" stroke="#794184" stroke-width="2"/><text x="345.64" y="174.32" font-size="13" text-anchor="start">12.7 mm</text></g>
+<g class="lg" data-band="BS 7910:2019 free-corrosion mean" data-name="Toggle BS 7910:2019 free-corrosion mean"><rect x="40" y="320" width="300" height="28" fill="#ffffff" fill-opacity="0"/><line x1="46" x2="76" y1="334" y2="334" stroke="#794184" stroke-width="3" stroke-dasharray="2 4"/><text x="84" y="339" font-size="14">BS 7910:2019 free-corrosion mean</text></g><g class="lg" data-band="Model weld range" data-name="Toggle Model weld range"><rect x="360" y="320" width="300" height="28" fill="#ffffff" fill-opacity="0"/><line x1="366" x2="396" y1="334" y2="334" stroke="#794184" stroke-width="3" stroke-dasharray="none"/><text x="404" y="339" font-size="14">Model weld, 0.44 to 12.7 mm</text></g></svg></div></div><figcaption><p class="fig-title">Figure 4. BS 7910:2019 free-corrosion Stage A mean and the range reached by the model weld</p></figcaption><ol class="fn"><li>The dotted line is the BS 7910:2019 free-corrosion Stage A mean for R ≥ 0.5, as reported by TWI: C = 7.244 × 10<sup>−12</sup> and m = 3.42 in m/cycle and MPa√m (Appendix C).</li><li>The shaded band is the model weld's range, from 0.625 MPa√m at the 0.44 mm starting depth to 3.36 MPa√m at half-wall. The filled marker is the 3.0 mm detection depth at 1.63 MPa√m (Section 6).</li><li>The whole band lies below 4 MPa√m, where the curves of Figure 5 start. The weld stays below the BV threshold of 2 MPa√m (Figure 3) up to a depth of 4.51 mm, which covers 89% of the cycles.</li><li class="ix-hint">Select a series in the legend to hide or show it. The scales stay fixed, and at least one series stays shown.</li></ol></figure>
+<h3>5.3 Conditions for comparing the curves</h3>
+<p>The 2005 edition of BS 7910 supplies two-stage fits for air and for cathodically protected seawater. Figure 5 compares the two.</p>
+<figure><div class="plot"><div class="curve-viewport"><svg xmlns="http://www.w3.org/2000/svg" class="ix" data-kind="fixed" viewBox="0 0 674 352" id="bs05-chart" role="group" aria-labelledby="bs05-title bs05-desc">
+<title id="bs05-title">BS 7910:2005 fits for R of 0.5 or more, air against protected seawater</title><desc id="bs05-desc">Both fits share an initial branch from the display start at 4 MPa square root metres. Air changes slope at 6.16 MPa square root metres. Protected seawater changes slope at 10.21 MPa square root metres and runs above air from there.</desc>
+<text x="13.00" y="19.00" text-anchor="start">Crack growth rate, da/dN (m/cycle)</text>
+<line x1="79.00" y1="252.00" x2="644.00" y2="252.00" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="257.00" text-anchor="end">10⁻¹²</text>
+<line x1="79.00" y1="220.86" x2="644.00" y2="220.86" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="225.86" text-anchor="end">10⁻¹¹</text>
+<line x1="79.00" y1="189.71" x2="644.00" y2="189.71" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="194.71" text-anchor="end">10⁻¹⁰</text>
+<line x1="79.00" y1="158.57" x2="644.00" y2="158.57" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="163.57" text-anchor="end">10⁻⁹</text>
+<line x1="79.00" y1="127.43" x2="644.00" y2="127.43" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="132.43" text-anchor="end">10⁻⁸</text>
+<line x1="79.00" y1="96.29" x2="644.00" y2="96.29" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="101.29" text-anchor="end">10⁻⁷</text>
+<line x1="79.00" y1="65.14" x2="644.00" y2="65.14" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="70.14" text-anchor="end">10⁻⁶</text>
+<line x1="79.00" y1="34.00" x2="644.00" y2="34.00" stroke="#cfdae3" stroke-width="1"/>
+<text x="69.00" y="39.00" text-anchor="end">10⁻⁵</text>
+<line x1="79.00" y1="34.00" x2="79.00" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="79.00" y="276.00" text-anchor="middle">1</text>
+<line x1="192.00" y1="34.00" x2="192.00" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="192.00" y="276.00" text-anchor="middle">2</text>
+<line x1="305.00" y1="34.00" x2="305.00" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="305.00" y="276.00" text-anchor="middle">4</text>
+<line x1="454.38" y1="34.00" x2="454.38" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="454.38" y="276.00" text-anchor="middle">10</text>
+<line x1="567.38" y1="34.00" x2="567.38" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="567.38" y="276.00" text-anchor="middle">20</text>
+<line x1="644.00" y1="34.00" x2="644.00" y2="252.00" stroke="#d8e1e8" stroke-width="1"/>
+<text x="644.00" y="276.00" text-anchor="middle">32</text>
+<text x="358.00" y="303.00" text-anchor="middle">Stress intensity range, ΔK (MPa√m)</text>
+<g class="sr" data-band="BS 7910:2005 air"><line x1="305.00" y1="177.20" x2="375.28" y2="147.47" stroke="#364354" stroke-width="3" stroke-dasharray="9 5" stroke-dashoffset="7"/><line x1="375.28" y1="147.47" x2="644.00" y2="83.26" stroke="#364354" stroke-width="3" stroke-dasharray="9 5"/></g>
+<g class="sr" data-band="BS 7910:2005 protected seawater"><line x1="305.00" y1="177.20" x2="375.28" y2="147.47" stroke="#168071" stroke-width="3"/><line x1="375.28" y1="147.47" x2="457.83" y2="112.54" stroke="#168071" stroke-width="3"/><line x1="457.83" y1="112.55" x2="644.00" y2="71.31" stroke="#168071" stroke-width="3"/></g>
+<g class="ix-deco"><path d="M305 177 L323 200 H329" fill="none" stroke="#364354"/><text x="334" y="206">Display starts at 4</text></g>
+<g class="lg" data-band="BS 7910:2005 air" data-name="Toggle BS 7910:2005 air"><rect x="40" y="320" width="300" height="28" fill="#ffffff" fill-opacity="0"/><line x1="46" x2="76" y1="334" y2="334" stroke="#364354" stroke-width="3" stroke-dasharray="9 5"/><text x="84" y="339" font-size="14">BS 7910:2005 air</text></g><g class="lg" data-band="BS 7910:2005 protected seawater" data-name="Toggle BS 7910:2005 protected seawater"><rect x="360" y="320" width="300" height="28" fill="#ffffff" fill-opacity="0"/><line x1="366" x2="396" y1="334" y2="334" stroke="#168071" stroke-width="3" stroke-dasharray="none"/><text x="404" y="339" font-size="14">BS 7910:2005 protected seawater</text></g></svg></div></div><figcaption><p class="fig-title">Figure 5. BS 7910:2005 fits for R ≥ 0.5: air against cathodically protected seawater</p></figcaption><ol class="fn"><li>Both fits come from a coefficient worksheet that cites BS 7910:2005 and gives no statistic (Appendix C).</li><li>Their 4 MPa√m start is a display cutoff. The fits share an initial branch, then change slope: air at 6.16 MPa√m and protected seawater at 10.21 MPa√m, where the plotted join follows branch continuity (Appendix C).</li><li class="ix-hint">Select a series in the legend to hide or show it. The scales stay fixed, and at least one series stays shown.</li></ol></figure>
+<p>Curves from different figures are not directly comparable. The 2005 protected fit in Figure 5 lies above the 2019 free-corrosion mean in Figure 4 from about 8.1 to 17.0 MPa√m. The two figures use different editions, and the source states no basis for the 2005 curve, so comparing them cannot isolate the effect of protection.</p>
+<p>The BS records describe steel at R ≥ 0.5, while the BV provisions have no separate R band. The sources establish no common grade, yield-strength limit, temperature or cycling-frequency range across the curves. In seawater, time at load matters. A weld assessment requires a curve matched to the steel, temperature, loading frequency and protection condition.</p></section>
+
+<section aria-labelledby="s6"><h2 id="s6">6. Worked example: a weld crack under a constant stress range</h2>
+<p>The example takes an illustrative surface crack in a steel riser girth weld and grows it from an assumed starting depth to half-wall under a constant stress range, in freely corroding seawater. At each depth, the stress intensity relation gives ΔK and the Paris law gives the local growth rate.</p>
+<h3>6.1 Inputs</h3>
+<p>Table 2 lists the inputs. The study behind the example is public: <a href="https://github.com/vamseeachanta/digitalmodel/tree/7492a7051dceb9a69cf66d7aa42631c72206f369/examples/domains/fatigue/crack_growth_scatter">worked weld example and inputs</a>.</p>
+<figure><div class="tbl-wrap"><table class="inputs"><thead><tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Unit</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><th scope="row">Applied stress range</th><td>Δσ</td><td>MPa</td><td>15.0, constant</td></tr>
+<tr><th scope="row">Crack depth</th><td><i>a</i></td><td>mm</td><td>0.44 initially, 3.0 at assumed detection, 12.7 at half-wall</td></tr>
+<tr><th scope="row">Wall thickness</th><td><i>t</i></td><td>mm</td><td>25.4</td></tr>
+<tr><th scope="row">Geometry factor</th><td><i>Y</i></td><td>Dimensionless</td><td>1.12 at all depths</td></tr>
+<tr><th scope="row">Fracture toughness</th><td>K<sub>mat</sub></td><td>MPa√m</td><td>Unspecified. Half-wall is a chosen endpoint, not a fracture limit.</td></tr>
+<tr><th scope="row">Paris coefficient</th><td><i>C</i></td><td>(m/cycle)/(MPa√m)<sup>m</sup></td><td>7.244 × 10<sup>−12</sup>, BS 7910:2019 free-corrosion Stage A mean for R ≥ 0.5</td></tr>
+<tr><th scope="row">Paris exponent</th><td><i>m</i></td><td>Dimensionless</td><td>3.42</td></tr>
+<tr><th scope="row">Long-crack threshold</th><td>ΔK<sub>th</sub></td><td>MPa√m</td><td>0, assumed for free corrosion</td></tr>
+</tbody></table></div><figcaption><p class="fig-title">Table 2. Inputs to the worked example</p></figcaption></figure>
+<p>The value <i>Y</i> = 1.12 applies to a long, shallow surface crack; a crack of finite length has a different factor. Holding it constant omits weld-toe magnification and the change in geometry as the remaining ligament thins. The curve is a mean fit, so the cycle counts are central estimates, not a design life.</p>
+<h3>6.2 Stress intensity and growth rate</h3>
+<p>Table 3 applies the two relations at the starting depth, the assumed detection depth and half-wall.</p>
+<figure><div class="tbl-wrap"><table><thead><tr><th scope="col">Crack depth (mm)</th><th scope="col">ΔK (MPa√m)</th><th scope="col">da/dN (m/cycle)</th><th scope="col">Position</th></tr></thead><tbody>
+<tr><td>0.44</td><td>0.625</td><td>1.45 × 10<sup>−12</sup></td><td>Starting flaw</td></tr>
+<tr><td>3.0</td><td>1.63</td><td>3.86 × 10<sup>−11</sup></td><td>Assumed detection depth</td></tr>
+<tr><td>12.7</td><td>3.36</td><td>4.55 × 10<sup>−10</sup></td><td>Half the 25.4 mm wall; end of the calculation</td></tr></tbody></table></div>
+<figcaption><p class="fig-title">Table 3. Stress intensity range and growth rate at three crack depths</p></figcaption></figure>
+<h3>6.3 Cycles to detection depth and half-wall</h3>
+<p>For constant <i>Y</i> and Δσ, and <i>m</i> ≠ 2, the Paris law integrates in closed form between a starting depth <i>a</i><sub>1</sub> and an end depth <i>a</i><sub>2</sub>, both in metres:</p>
+<div class="eq" role="math" aria-label="N equals, a1 to the power 1 minus m over 2, minus a2 to the power 1 minus m over 2, all divided by C times, Y delta sigma root pi, to the power m, times, m over 2 minus 1"><i>N</i> = <span class="frac"><span><i>a</i><sub>1</sub><sup>1−<i>m</i>/2</sup> − <i>a</i><sub>2</sub><sup>1−<i>m</i>/2</sup></span><span><i>C</i> (<i>Y</i>Δσ√π)<sup><i>m</i></sup> (<i>m</i>/2 − 1)</span></span></div>
+<p>Summing small depth increments, each divided by its local growth rate, agrees with the closed form within 0.002% (Appendix C). Table 4 and Figure 6 give the split at the detection depth; Figure 1 shows the whole history.</p>
+<div class="split">
+<figure><div class="tbl-wrap"><table><thead><tr><th scope="col">Crack-depth interval (mm)</th><th scope="col">Extension (mm)</th><th scope="col">Cycles (millions)</th><th scope="col">Share of cycles</th></tr></thead><tbody class="num">
+<tr><td>0.44 to 3.0</td><td>2.56</td><td>318.3</td><td>82%</td></tr>
+<tr><td>3.0 to 12.7</td><td>9.70</td><td>70.2</td><td>18%</td></tr>
+<tr><th scope="row">0.44 to 12.7</th><td>12.26</td><td>388.5</td><td>100%</td></tr></tbody></table></div>
+<figcaption><p class="fig-title">Table 4. Cycles by crack-depth interval</p></figcaption></figure>
+<figure><div class="plot split-chart"><div class="curve-viewport"><svg xmlns="http://www.w3.org/2000/svg" class="ix" data-kind="fixed" viewBox="0 0 430 236" id="split-chart" role="group" aria-labelledby="split-title split-desc">
+<title id="split-title">Cycles spent below and above the 3.0 mm detection depth</title><desc id="split-desc">Horizontal bars in millions of cycles: 318.3 from 0.44 to 3.0 mm and 70.2 from 3.0 to 12.7 mm.</desc>
+<text x="8" y="18">Crack-depth interval</text><line x1="150.00" y1="30" x2="150.00" y2="120" stroke="#d8e1e8"/><text x="150.00" y="140" text-anchor="middle">0</text><line x1="210.00" y1="30" x2="210.00" y2="120" stroke="#d8e1e8"/><text x="210.00" y="140" text-anchor="middle">100</text><line x1="270.00" y1="30" x2="270.00" y2="120" stroke="#d8e1e8"/><text x="270.00" y="140" text-anchor="middle">200</text><line x1="330.00" y1="30" x2="330.00" y2="120" stroke="#d8e1e8"/><text x="330.00" y="140" text-anchor="middle">300</text><line x1="390.00" y1="30" x2="390.00" y2="120" stroke="#d8e1e8"/><text x="390.00" y="140" text-anchor="middle">400</text>
+<g class="sr" data-band="0.44 to 3.0 mm"><rect x="150" y="36" width="190.99" height="28" fill="#2f5d8a"/><text x="346.99" y="55">318.3</text><text x="140" y="55" text-anchor="end">0.44 to 3.0 mm</text></g><g class="sr" data-band="3.0 to 12.7 mm"><rect x="150" y="80" width="42.11" height="28" fill="#aa4926"/><text x="198.11" y="99">70.2</text><text x="140" y="99" text-anchor="end">3.0 to 12.7 mm</text></g>
+<text x="270" y="164" text-anchor="middle">Cycles (millions)</text>
+<g class="lg" data-band="0.44 to 3.0 mm" data-name="Toggle 0.44 to 3.0 mm"><rect x="8" y="180" width="200" height="28" fill="#ffffff" fill-opacity="0"/><line x1="14" x2="44" y1="194" y2="194" stroke="#2f5d8a" stroke-width="3" stroke-dasharray="none"/><text x="52" y="199" font-size="14">0.44 to 3.0 mm</text></g><g class="lg" data-band="3.0 to 12.7 mm" data-name="Toggle 3.0 to 12.7 mm"><rect x="214" y="180" width="200" height="28" fill="#ffffff" fill-opacity="0"/><line x1="220" x2="250" y1="194" y2="194" stroke="#aa4926" stroke-width="3" stroke-dasharray="none"/><text x="258" y="199" font-size="14">3.0 to 12.7 mm</text></g></svg></div></div><figcaption><p class="fig-title">Figure 6. Cycles below and above the 3.0 mm detection depth</p></figcaption><ol class="fn"><li>Values from Table 4, in millions of cycles.</li><li class="ix-hint">Select a series in the legend to hide or show it. The scales stay fixed, and at least one series stays shown.</li></ol></figure>
+</div>
+<p>The cycles concentrate at low depth and low stress intensity range:</p>
+<ul><li>The first 2.56 mm, 21% of the extension, takes <b>82% of the 388.5 million cycles</b>.</li>
+<li>About 54% of the total life elapses below 1 MPa√m.</li>
+<li>All of the first 82%, and 89% of the total, elapses below the BV dry-air and protected-seawater threshold of 2 MPa√m.</li></ul>
+<p>Below 1 MPa√m the calculation still uses the Stage A fit of Figure 4. The TWI source gives no lower validity limit for that fit, so the rates there are an idealisation rather than measured near-threshold rates. With the BV threshold of 2 MPa√m, the starting flaw would remain stationary under this load. The calculated share therefore depends on allowing low-range growth in free corrosion.</p>
+<h3>6.4 What the result means</h3>
+<p>Carrying a service load requires the peak stress intensity to stay below the fracture toughness, K<sub>max</sub> &lt; K<sub>mat</sub>. Inspection timing depends on the cycles left before a flaw reaches its limiting size. In this illustrative riser weld, 82% of the 388.5 million calculated cycles to half-wall occur below 3.0 mm. That figure is a central estimate from the BS 7910:2019 mean curve as reported by a secondary source, with a constant Y of 1.12 and a zero threshold. A service inspection interval also requires a limiting flaw assessment, a stress history and evidence for detection and sizing.</p></section>
+
+<section aria-labelledby="s7"><h2 id="s7">7. Where cracks start</h2>
+<p>A fracture assessment starts from a flaw that is already in the steel. In welded steel structures many start at welds, some come with the plate or pipe, and others grow in service. Table 5 lists seven starting points and why fracture mechanics assesses each as a crack or as a crack-like (planar) flaw rather than a volumetric one.</p>
+<figure><div class="tbl-wrap"><table class="starts"><thead><tr><th scope="col">Where it starts</th><th scope="col">Examples</th><th scope="col">Why it is assessed as a crack</th><th scope="col">Usual assessment route (API 579-1/ASME FFS-1, December 2021; BS 7910:2019)</th></tr></thead><tbody>
+<tr><th scope="row">Weld, unfused faces</th><td>Lack of fusion; lack of penetration</td><td>An unfused face across the main tensile stress is flat and ends in a sharp edge, so it raises opening-mode stress in the same way as a crack of the same size.</td><td>API 579-1 Part 9, Assessment of Crack-Like Flaws; BS 7910 planar flaw</td></tr>
+<tr><th scope="row">Weld, gas and slag</th><td>Porosity; slag inclusions</td><td>Isolated pores and rounded slag are blunt and usually less severe than a crack of the same size. Aligned pores and elongated or sharp slag may be assessed as a crack that encloses them. The same applies to a cluster that inspection cannot confirm as non-planar.</td><td>API 579-1 Part 9, where an applicable volumetric flaw may be assessed as crack-like.<br>BS 7910 fracture assessment of a non-planar flaw as planar.<br>BS 7910 fatigue assessment of embedded non-planar flaws.</td></tr>
+<tr><th scope="row">Weld toe and root</th><td>Undercut; toe and root cracks</td><td>Toes and roots concentrate local stress. Smooth undercut within workmanship limits is a shape imperfection; sharp undercut, or a toe or root crack, is assessed as a crack of its measured depth.</td><td>API 579-1 Part 9 or BS 7910 planar flaw for a crack; BS 7910 fatigue assessment of shape imperfections such as undercut</td></tr>
+<tr><th scope="row">Weld metal and heat-affected zone</th><td>Hydrogen cracking</td><td>It is a crack from the start: diffusible hydrogen, a hard microstructure and restraint crack the steel, sometimes hours to days after welding and often below the surface. A crack assessment applies once the cracking is no longer active.</td><td>API 579-1 Part 9; BS 7910 planar flaw</td></tr>
+<tr><th scope="row">Plate, pipe and fabrication</th><td>Laminations; mill laps and seams; arc strikes</td><td>A lamination lies parallel to the plate surface and disturbs in-plane stress little until it turns toward a surface or meets a weld. Hydrogen blisters in plate are a separate damage type. Laps and seams open to the surface act as surface cracks. An arc strike leaves hard, often cracked metal.</td><td>Laminations: API 579-1 Part 13, Assessment of Laminations (Part 9 only if the through-thickness check fails).<br>Hydrogen blisters: Part 7.<br>Laps and seams: Part 9; BS 7910 planar flaw.<br>Arc strikes, ground out and shown crack-free by inspection: the groove is assessed under Part 5, Assessment of Local Metal Loss.<br>Arc strikes not removed: assessed as a crack (Part 9; BS 7910 planar flaw).</td></tr>
+<tr><th scope="row">Service, repeated load</th><td>Fatigue cracks at weld toes and at holes</td><td>Repeated load grows a crack from the highest local stress. Once found, it is a measured crack with a depth and a length.</td><td>API 579-1 Part 9, with remaining life under Subcritical Crack Growth; Part 14, Assessment of Fatigue Damage; BS 7910 planar flaw</td></tr>
+<tr><th scope="row">Service, environment</th><td>Corrosion pits that turn into cracks; stress corrosion cracking</td><td>A pit is a local loss of metal that raises local stress; if a crack starts at its base, the pit and crack depth together are assessed as one crack. Branched stress corrosion cracks are enclosed by one bounding crack, and active growth under sustained stress is assessed separately or stopped.</td><td>Pits: API 579-1 Part 6. A crack from a pit, and branched cracks: Part 9, flaw characterization (9.3.6); BS 7910 planar flaw</td></tr>
+</tbody></table></div><figcaption><p class="fig-title">Table 5. Where cracks start and why each is assessed as a crack</p></figcaption><ol class="fn"><li>API 579-1/ASME FFS-1, Fitness-For-Service, December 2021 edition, is cited by Part and section name; 9.3.6 is its flaw characterization heading. Section 8 states which texts were checked.</li><li>BS 7910:2019 is cited by section name: its rules for characterizing a flaw, its fracture assessment of a non-planar flaw as planar, and its fatigue assessment of embedded non-planar flaws and of shape imperfections.</li><li>The route shown is the usual one. The governing route follows the flaw's measured shape, position, material and service, under the standard's own rules.</li></ol></figure>
+<p>Once a flaw is treated as crack-like, the assessment replaces it with a flat crack across the main tensile stress that encloses it. That crack is described by its depth <i>a</i> and length 2<i>c</i>, or by depth alone for a long surface crack, as in the Section 6 example.</p>
+</section>
+
+<section aria-labelledby="s8"><h2 id="s8">8. Limits and source checks</h2>
+<p>The results apply to the stated inputs and sources. Three limits matter when using them:</p>
+<ul><li><b>BS 7910 curves.</b> Both sets come from secondary sources, not the standard itself: a coefficient worksheet for the 2005 fits and a TWI note for the 2019 mean. The TWI table names no edition; the 2019 attribution rests on the note's reference list. The worksheet gives no clause reference, and its "September 2007" date is not identified with an amendment.</li>
+<li><b>Assessment routes in Table 5.</b> The API 579-1 Part titles and heading 9.3.6 match the published contents list of the December 2021 edition. The rules behind the Part 5, 9 and 13 routes were checked in the 2007 edition, and the BS 7910 routes in BS 7910:2013+A1:2015. The current clause texts govern and were not checked.</li>
+<li><b>Geometry factor.</b> The effect of a depth-dependent <i>Y</i> on the cycles from 3.0 mm to half-wall has not been calculated.</li></ul></section>
+
+<section class="fracture-roadmap" aria-labelledby="fracture-roadmap-title">
+<h2 id="fracture-roadmap-title">9. Series road map</h2>
+<p>The series covers metal loss, cracks and fatigue in service. Parts 2 and 5 to 8 follow a crack from loading at its tip to an inspection decision. This road map will change as the analyses and supporting evidence develop.</p>
+<figure class="map-card"><div class="plot"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 339" role="group" aria-labelledby="map-title map-desc">
+<title id="map-title">Nine parts of the fitness-for-service series</title><desc id="map-desc">The filled station marks this article. Parts 1, 3 and 4 show the days since their last update. Parts 5 to 9 are planned. Each station links to its text summary below.</desc>
+<path d="M30 24 V312" stroke="#859bb0" stroke-width="2" fill="none"/>
+<g class="station"><rect x="7" y="9" width="674" height="31" rx="4" fill="none"/><circle cx="30" cy="24" r="11" fill="white" stroke="#2f5d8a" stroke-width="2"/><text class="number" x="30" y="29" fill="#253c51" text-anchor="middle">1</text><text class="name" x="53" y="29">Pressure vessel fitness for service</text><svg x="534" y="16" width="15" height="15" viewBox="0 0 16 16" color="#2f5d8a" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 6.2A5.4 5.4 0 0 0 3.6 4.6"/><path d="M3.2 1.9v2.9h2.9"/><path d="M2.8 9.8a5.4 5.4 0 0 0 9.6 1.6"/><path d="M12.8 14.1v-2.9H9.9"/></g></svg><text class="status" x="555" y="29" data-updated="2026-12-05">updated 6 days ago</text><a class="station-link" href="#part-1" aria-label="Part 1. Pressure vessel fitness for service. Summary."><rect x="7" y="9" width="674" height="31" rx="4" fill="transparent"/></a></g>
+<g class="station current"><rect x="7" y="45" width="674" height="31" rx="4" fill="#e6eff6"/><circle cx="30" cy="60" r="11" fill="#2f5d8a" stroke="#2f5d8a" stroke-width="2"/><text class="number" x="30" y="65" fill="white" text-anchor="middle">2</text><text class="name" x="53" y="65">Fracture mechanics fundamentals</text><svg x="534" y="52" width="15" height="15" viewBox="0 0 16 16" color="#2f5d8a" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 6.2A5.4 5.4 0 0 0 3.6 4.6"/><path d="M3.2 1.9v2.9h2.9"/><path d="M2.8 9.8a5.4 5.4 0 0 0 9.6 1.6"/><path d="M12.8 14.1v-2.9H9.9"/></g></svg><text class="status" x="555" y="65" data-updated="2026-12-10">updated 1 day ago</text><a class="station-link" href="#part-2" aria-label="Part 2. Fracture mechanics fundamentals. This article."><rect x="7" y="45" width="674" height="31" rx="4" fill="transparent"/></a></g>
+<g class="station"><rect x="7" y="81" width="674" height="31" rx="4" fill="none"/><circle cx="30" cy="96" r="11" fill="white" stroke="#2f5d8a" stroke-width="2"/><text class="number" x="30" y="101" fill="#253c51" text-anchor="middle">3</text><text class="name" x="53" y="101">Crack growth scatter and the inspection interval of a girth weld</text><svg x="534" y="88" width="15" height="15" viewBox="0 0 16 16" color="#2f5d8a" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 6.2A5.4 5.4 0 0 0 3.6 4.6"/><path d="M3.2 1.9v2.9h2.9"/><path d="M2.8 9.8a5.4 5.4 0 0 0 9.6 1.6"/><path d="M12.8 14.1v-2.9H9.9"/></g></svg><text class="status" x="555" y="101" data-updated="2026-12-07">updated 4 days ago</text><a class="station-link" href="#part-3" aria-label="Part 3. Crack growth scatter and the inspection interval of a girth weld. Summary."><rect x="7" y="81" width="674" height="31" rx="4" fill="transparent"/></a></g>
+<g class="station"><rect x="7" y="117" width="674" height="31" rx="4" fill="none"/><circle cx="30" cy="132" r="11" fill="white" stroke="#2f5d8a" stroke-width="2"/><text class="number" x="30" y="137" fill="#253c51" text-anchor="middle">4</text><text class="name" x="53" y="137">S-N curves, built-in stress concentration and girth-weld fatigue life</text><svg x="534" y="124" width="15" height="15" viewBox="0 0 16 16" color="#2f5d8a" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 6.2A5.4 5.4 0 0 0 3.6 4.6"/><path d="M3.2 1.9v2.9h2.9"/><path d="M2.8 9.8a5.4 5.4 0 0 0 9.6 1.6"/><path d="M12.8 14.1v-2.9H9.9"/></g></svg><text class="status" x="555" y="137" data-updated="2026-12-09">updated 2 days ago</text><a class="station-link" href="#part-4" aria-label="Part 4. S-N curves, built-in stress concentration and girth-weld fatigue life. Summary."><rect x="7" y="117" width="674" height="31" rx="4" fill="transparent"/></a></g>
+<g class="station"><rect x="7" y="153" width="674" height="31" rx="4" fill="none"/><circle cx="30" cy="168" r="11" fill="white" stroke="#2f5d8a" stroke-width="2"/><text class="number" x="30" y="173" fill="#253c51" text-anchor="middle">5</text><text class="name" x="53" y="173">Limiting crack depth and S-N fatigue life</text><text class="status" x="555" y="173">Planned</text><a class="station-link" href="#part-5" aria-label="Part 5. Limiting crack depth and S-N fatigue life. Planned."><rect x="7" y="153" width="674" height="31" rx="4" fill="transparent"/></a></g>
+<g class="station"><rect x="7" y="189" width="674" height="31" rx="4" fill="none"/><circle cx="30" cy="204" r="11" fill="white" stroke="#2f5d8a" stroke-width="2"/><text class="number" x="30" y="209" fill="#253c51" text-anchor="middle">6</text><text class="name" x="53" y="209">Crack-growth scatter and life sensitivity</text><text class="status" x="555" y="209">Planned</text><a class="station-link" href="#part-6" aria-label="Part 6. Crack-growth scatter and life sensitivity. Planned."><rect x="7" y="189" width="674" height="31" rx="4" fill="transparent"/></a></g>
+<g class="station"><rect x="7" y="225" width="674" height="31" rx="4" fill="none"/><circle cx="30" cy="240" r="11" fill="white" stroke="#2f5d8a" stroke-width="2"/><text class="number" x="30" y="245" fill="#253c51" text-anchor="middle">7</text><text class="name" x="53" y="245">Inspection evidence and remaining life</text><text class="status" x="555" y="245">Planned</text><a class="station-link" href="#part-7" aria-label="Part 7. Inspection evidence and remaining life. Planned."><rect x="7" y="225" width="674" height="31" rx="4" fill="transparent"/></a></g>
+<g class="station"><rect x="7" y="261" width="674" height="31" rx="4" fill="none"/><circle cx="30" cy="276" r="11" fill="white" stroke="#2f5d8a" stroke-width="2"/><text class="number" x="30" y="281" fill="#253c51" text-anchor="middle">8</text><text class="name" x="53" y="281">Finite-element stress intensity beyond handbooks</text><text class="status" x="555" y="281">Planned</text><a class="station-link" href="#part-8" aria-label="Part 8. Finite-element stress intensity beyond handbooks. Planned."><rect x="7" y="261" width="674" height="31" rx="4" fill="transparent"/></a></g>
+<g class="station"><rect x="7" y="297" width="674" height="31" rx="4" fill="none"/><circle cx="30" cy="312" r="11" fill="white" stroke="#2f5d8a" stroke-width="2"/><text class="number" x="30" y="317" fill="#253c51" text-anchor="middle">9</text><text class="name" x="53" y="317">Elastic and elastic-plastic assessment of local metal loss</text><text class="status" x="555" y="317">Planned</text><a class="station-link" href="#part-9" aria-label="Part 9. Elastic and elastic-plastic assessment of local metal loss. Planned."><rect x="7" y="297" width="674" height="31" rx="4" fill="transparent"/></a></g>
+</svg></div><figcaption><p class="fig-title">Figure 7. Series road map</p></figcaption><ol class="fn"><li>Select a station for its summary.</li></ol></figure>
+<h3>9.1 Road map in text</h3>
+<p>Each entry gives the subject of a part. The crack-growth parts also list their question, method, data, figure and dependencies.</p>
+<ol class="map-text">
+<li id="part-1"><strong>Pressure vessel fitness for service.</strong> Assumed metal loss on one vessel leads from a thickness grid to a decision to operate, rerate or repair.</li>
+<li id="part-2"><strong>Fracture mechanics fundamentals (this article).</strong>
+<ul><li>Question: How does stress intensity set a crack's growth rate and its fracture check?</li>
+<li>Method: The opening-mode stress intensity K<sub>I</sub> = Yσ√(πa); the Paris law integrated from a starting flaw; where cracks start.</li>
+<li>Data: Bureau Veritas NI 611 and BS 7910 steel growth laws; an illustrative riser girth weld with a 25.4 mm wall and a 15.0 MPa stress range.</li>
+<li>Figure: Two cycles with one range; the steel laws, one comparison per figure; crack depth against cycles.</li>
+<li>Depends on: None. It sets the notation for Parts 5 to 8.</li>
+<li>Result: 82% of the calculated cycles to half-wall occur below 3.0 mm.</li></ul></li>
+<li id="part-3"><strong>Crack growth scatter and the inspection interval of a girth weld.</strong> A simulated weld population shows how crack-growth scatter changes the first inspection interval.</li>
+<li id="part-4"><strong><a href="https://www.aceengineer.com/blog/sn-curves-stress-concentration-girth-weld-fatigue.html">S-N curves, built-in stress concentration and girth-weld fatigue life</a>.</strong> The stress concentration a design curve already holds, and how fabrication records can change the fatigue check.</li>
+<li id="part-5"><strong>Limiting crack depth and S-N fatigue life (planned).</strong>
+<ul><li>Question: At what depth does the weld crack reach its limit, and how does that compare with an S-N fatigue life?</li>
+<li>Method: A failure assessment diagram, beside an S-N life for the classified detail. It includes weld-toe magnification, welding residual stress and its interaction with plasticity.</li>
+<li>Assessment levels: BS 7910:2019 Options 1 and 2, with Option 3 limited to its data needs; API 579-1/ASME FFS-1 Part 9 Levels 1 to 3.</li>
+<li>Data: The Part 2 weld, with measured toughness and an impact-energy (Charpy) toughness estimate as two cases. Tensile properties, peak primary load and API 579-1 Annex 9F material data complete the set.</li>
+<li>Candidate S-N reference: DNV-RP-C203 (edition October 2024, amended October 2025).</li>
+<li>Candidate girth-weld reference: DNV-RP-F108, Assessment of flaws in pipeline and riser girth welds (edition September 2019, amended September 2021).</li>
+<li>Figure: The crack's path on the failure assessment diagram to its limiting depth, for both toughness cases.</li>
+<li>Depends on: Part 2's weld geometry, notation and growth curve. Peak primary load, welding residual stress, tensile properties and a toughness data set are not yet chosen.</li></ul></li>
+<li id="part-6"><strong>Crack-growth scatter and life sensitivity (planned).</strong>
+<ul><li>Question: How far does predicted life spread when the same test is repeated, and which input moves it most?</li>
+<li>Method: Life quantiles from repeated tests, and a sensitivity ranking of initial flaw size, growth-law parameters, toughness and load. A variable-amplitude case compares a counted wave-load spectrum with an ordered history, with overloads and crack closure.</li>
+<li>Data: The Virkler repeated constant-amplitude tests on 2024-T3 aluminium in air, for life scatter. The wave-load spectrum and ordered load history are not yet chosen.</li>
+<li>Figure: Life quantiles; a sensitivity ranking; the counted spectrum against the ordered history.</li>
+<li>Depends on: Parts 2 and 5, for the growth law and the end depth. Steel welds in seawater need matching steel data before the aluminium spread transfers.</li></ul></li>
+<li id="part-7"><strong>Inspection evidence and remaining life (planned).</strong>
+<ul><li>Question: How does a clear inspection, or a measured indication, change the remaining-life estimate and the next interval?</li>
+<li>Method: Growth histories combined with the probability of detection at each flaw size and with sizing error. A fixed-factor interval is compared with one based on inspection evidence.</li>
+<li>Data: Candidate detection and sizing data from UK Health and Safety Executive (HSE) research and published offshore inspection reliability trials.</li>
+<li>Candidate references: DNV-RP-C210 (edition September 2019, amended October 2025) and MIL-HDBK-1823A (7 April 2009).</li>
+<li>Figure: Two panels: detection probability against flaw size, and the remaining life and interval with and without the inspection.</li>
+<li>Depends on: Parts 2, 5 and 6; steel-weld growth scatter, not transferred from aluminium; inspection data matched to the weld geometry and technique.</li></ul></li>
+<li id="part-8"><strong>Finite-element stress intensity beyond handbooks (planned).</strong>
+<ul><li>Question: What stress intensity and reference stress does a geometry outside the handbook solutions give?</li>
+<li>Method: A finite-element model supplies the opening-mode stress intensity, its range and the reference stress against crack depth.</li>
+<li>Check: Handbook solutions (API 579-1/ASME FFS-1 Annexes 9B and 9C), before the results enter the growth and failure assessments.</li>
+<li>Data: The Part 2 weld as the check case, then a geometry the handbook does not cover.</li>
+<li>Figure: Stress intensity range against crack depth, model and handbook.</li>
+<li>Depends on: Parts 2 and 5, whose growth and failure-assessment workflows it extends.</li></ul></li>
+<li id="part-9"><strong>Elastic and elastic-plastic assessment of local metal loss (planned).</strong> A follow-up to Part 1 on how the choice of material model affects a detailed assessment of local metal loss.</li>
+</ol>
+<p>Later comparisons will identify the source edition, test conditions and range of applicability.</p>
+</section>
+
+<p class="signoff">Approved: Vamsee Achanta, 11 Dec 2026</p>
+
+<section class="appendix" aria-labelledby="sA"><h2 id="sA">Appendix A. Revision history</h2><ul>
+<li>r3.6, 10 Dec 2026: Review fixes applied. Executive summary, terms, tools table and series road map added or extended; figures renumbered; sources rechecked. No calculated value changed.</li>
+<li>r3.6, 7 Dec 2026: audit fixes.</li></ul></section>
+
+<section class="appendix" aria-labelledby="sB"><h2 id="sB">Appendix B. How the work was done</h2>
+<p>Table B1 lists the method and the source for each step.</p>
+<figure><div class="tbl-wrap"><table class="inputs tools"><thead><tr><th scope="col">Step</th><th scope="col">Method</th><th scope="col">Where it lives</th></tr></thead><tbody>
+<tr><th scope="row">Stress intensity, growth rates and cycles (Tables 3 and 4; Figures 1, 4 and 6)</th><td>Closed-form relations of Sections 2, 4 and 6.3</td><td>This article, from the Table 2 inputs</td></tr>
+<tr><th scope="row">Step-by-step integration and its check</th><td>Open code (Python)</td><td><a href="https://github.com/vamseeachanta/digitalmodel/blob/7492a7051dceb9a69cf66d7aa42631c72206f369/examples/domains/fatigue/crack_growth_scatter/crack_growth_scatter.py">Integration script</a>; <a href="https://github.com/vamseeachanta/digitalmodel/blob/7492a7051dceb9a69cf66d7aa42631c72206f369/examples/domains/fatigue/crack_growth_scatter/outputs/closed_form_check.csv">closed-form check</a></td></tr>
+<tr><th scope="row">BV laws (Figure 3)</th><td>Read from the published note</td><td>NI 611, November 2020 (Appendix C)</td></tr>
+<tr><th scope="row">BS 7910:2019 mean (Figure 4)</th><td>Read from the TWI note; units converted by hand</td><td>TWI Table 1 (Appendix C)</td></tr>
+<tr><th scope="row">BS 7910:2005 fits (Figure 5)</th><td>Coefficient worksheet and open code</td><td><a href="https://github.com/vamseeachanta/digitalmodel/blob/d82f9451e1ff12102abc76d6ac70bb955120f91c/src/digitalmodel/modules/pyintegrity/tests/test_data/fracture_mechanics/paris_curves.xlsx">Worksheet</a>; <a href="https://github.com/vamseeachanta/digitalmodel/blob/7492a7051dceb9a69cf66d7aa42631c72206f369/src/digitalmodel/asset_integrity/common/BS7910_critical_flaw_limits.py#L1111-L1119">two-branch calculation</a></td></tr>
+<tr><th scope="row">Interactive charts</th><td>Vector graphics with legend switches</td><td>Inside this page; no outside service</td></tr>
+<tr><th scope="row">Finite-element or commercial software</th><td>None used</td><td>Not applicable</td></tr>
+</tbody></table></div><figcaption><p class="fig-title">Table B1. Tools for each step</p></figcaption></figure></section>
+
+<section class="appendix" aria-labelledby="sC"><h2 id="sC">Appendix C. Curve sources and calculation</h2><ul>
+<li><b>Units.</b> The body uses m/cycle and MPa√m. The two-stage fits are stated by their sources in mm/cycle and N/mm<sup>3/2</sup>. One MPa√m equals √1000 N/mm<sup>3/2</sup>.</li>
+<li><b>Single-slope steel laws.</b> Bureau Veritas, NI 611 DT R01 E, November 2020, Section 12, §2.6.1 and §§6.5.2 to 6.5.4 (parameters on pp. 157 to 158). With da/dN in m/cycle and ΔK in MPa√m, m = 3 throughout. Dry air uses C = 1.65 × 10<sup>−11</sup> and both seawater laws use 7.27 × 10<sup>−11</sup>. Thresholds are 2 MPa√m in dry air and protected seawater and zero in free corrosion. These values match the published note (read 10 Dec 2026).</li>
+<li><b>Two-stage steel fits.</b> The <a href="https://github.com/vamseeachanta/digitalmodel/blob/d82f9451e1ff12102abc76d6ac70bb955120f91c/src/digitalmodel/modules/pyintegrity/tests/test_data/fracture_mechanics/paris_curves.xlsx">coefficient worksheet</a> cites BS 7910:2005, with a reference date of September 2007, for R ≥ 0.5. In mm/cycle and N/mm<sup>3/2</sup>, (C, m) starts at (4.8 × 10<sup>−18</sup>, 5.10) for both fits. Air continues with (5.8 × 10<sup>−13</sup>, 2.88); the branches meet at 194.66 N/mm<sup>3/2</sup> (6.16 MPa√m), both giving 2.27 × 10<sup>−6</sup> mm/cycle. Seawater protected at −850 mV (Ag/AgCl) continues with (6.00 × 10<sup>−12</sup>, 2.67).</li>
+<li><b>Protected-seawater join.</b> The <a href="https://github.com/vamseeachanta/digitalmodel/blob/7492a7051dceb9a69cf66d7aa42631c72206f369/src/digitalmodel/asset_integrity/common/BS7910_critical_flaw_limits.py#L1111-L1119">calculation</a> switches at the <a href="https://github.com/vamseeachanta/digitalmodel/blob/7492a7051dceb9a69cf66d7aa42631c72206f369/tests/asset_integrity/test_data/fracture_mechanics.yml#L111-L117">configured 323 N/mm<sup>3/2</sup></a> (10.21 MPa√m), as plotted. The printed fits intersect at 322.86, both giving 3.00 × 10<sup>−5</sup> mm/cycle; at the rounded 323 the rates differ by 0.10%. The worksheet lists 462 (14.61 MPa√m), where the rate would drop from 1.87 × 10<sup>−4</sup> to 7.81 × 10<sup>−5</sup> mm/cycle, a factor of 2.39. Continuity supports the calculation's join.</li>
+<li><b>Free-corrosion fit.</b> The <a href="https://github.com/vamseeachanta/digitalmodel/blob/7492a7051dceb9a69cf66d7aa42631c72206f369/examples/domains/fatigue/crack_growth_scatter/README.md">study</a> takes the BS 7910:2019 high-R Stage A mean from C. Johnston, <a href="https://www.twi-global.com/technical-knowledge/published-papers/fatigue-crack-growth-rate-of-modern-grade-s355-steel">TWI technical note, Fatigue crack growth rate of modern grade S355 steel, Table 1</a> (no publication date shown; read 3 and 10 Dec 2026). In mm-based units C = 5.37 × 10<sup>−14</sup> and m = 3.42, which converts to C = 7.244 × 10<sup>−12</sup> (7.243931 × 10<sup>−12</sup> to seven figures) in m/cycle and MPa√m. The weld reaches 106 N/mm<sup>3/2</sup>, within the reported Stage A limit of 1,098 N/mm<sup>3/2</sup>.</li>
+<li><b>Weld calculation.</b> The starting depth is the median of the assumed flaw distribution, 0.439961 mm, printed as 0.44. Integration gives 388,525,500 cycles to half-wall against 388,519,300 in closed form, a difference of 0.0016%, within the study's 0.1% tolerance. The closed form from the printed 0.4400 mm gives 388,492,000 cycles, 0.007% lower; the unrounded median gives 388,519,282, so the difference is the rounding of the starting depth. <a href="https://github.com/vamseeachanta/digitalmodel/blob/7492a7051dceb9a69cf66d7aa42631c72206f369/examples/domains/fatigue/crack_growth_scatter/outputs/inputs.csv">Inputs</a> · <a href="https://github.com/vamseeachanta/digitalmodel/blob/7492a7051dceb9a69cf66d7aa42631c72206f369/examples/domains/fatigue/crack_growth_scatter/crack_growth_scatter.py">Integration</a> · <a href="https://github.com/vamseeachanta/digitalmodel/blob/7492a7051dceb9a69cf66d7aa42631c72206f369/examples/domains/fatigue/crack_growth_scatter/outputs/closed_form_check.csv">Closed-form check</a>.</li>
+</ul></section>
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main>
+
+<script id="ix-v2">/* ix_toggle v2.2: legend toggles for charts (svg.ix). Inline, no external script, no network.
+   Publication copy: change-log comments removed; code unchanged from kit build sha256 e90a87195df3ce35. */
+(function () {
+  "use strict";
+  if (window.IxToggle && window.IxToggle.version) return;  /* loaded twice: the first copy owns the page */
+  var NS = "http://www.w3.org/2000/svg", MIN_HIT = 18, PAD = 4, LOCKED = "At least one series stays shown", uid = 0;
+
+  function nice(vmax, cap, integer) {  /* mirrors the generator's nice() */
+    if (!(vmax > 0)) return [1, 0.2];
+    var k = Math.floor(Math.log10(vmax)), cs = [1, 2, 2.5, 5];
+    for (var p = k - 1; p <= k + 1; p++) {
+      for (var i = 0; i < cs.length; i++) {
+        var step = cs[i] * Math.pow(10, p), m = Math.ceil(vmax / step - 1e-9);
+        if (m <= 5) {
+          var top = m * step;
+          if (cap && top > cap) top = cap;
+          if (integer && step < 1) return [Math.max(1, Math.ceil(vmax)), 1];
+          return [top, step];
+        }
+      }
+    }
+    return [vmax, vmax / 5];
+  }
+
+  function decimals(step) {  /* fewest decimals that represent the step exactly, relative tolerance */
+    var d = 0, s = step;
+    while (d < 10 && (Math.round(s) === 0 || Math.abs(s - Math.round(s)) > 1e-9 * Math.abs(s))) { d++; s = step * Math.pow(10, d); }
+    return d;
+  }
+
+  function fmtD(v, d) {
+    return v.toLocaleString("en-US", { minimumFractionDigits: Math.abs(v) < 1e-12 ? 0 : d, maximumFractionDigits: d });
+  }
+
+  function fmt(v, step) {
+    return fmtD(v, step ? decimals(step) : (Math.abs(v - Math.round(v)) < 1e-9 * Math.max(1, Math.abs(v)) ? 0 : 1));
+  }
+
+  function c2(v) {  /* two decimals, trailing zeros dropped, ties to even as in the Python generator */
+    var t = v * 1000, s;
+    if (Number.isInteger(t) && Math.abs(t) % 10 === 5) {
+      var h = Math.floor(t / 10);
+      if (h % 2 !== 0) h += 1;
+      s = (h / 100).toFixed(2);
+    } else {
+      s = v.toFixed(2);
+    }
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s === "-0" ? "0" : s;
+  }
+
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function arr(list) { return Array.prototype.slice.call(list); }
+  function visible(g) { return g.style.display !== "none"; }
+  function tag(e) { return e.tagName.toLowerCase(); }
+
+  function trimmed(ax, unit) {  /* the generator printed each tick with its own fewest decimals (5, 7.5), not uniform (5.0, 7.5) */
+    var ds = ax ? arr(ax.querySelectorAll("text")).map(function (t) { return t.textContent.replace(unit, "").trim(); })
+      .filter(function (s) { return s && +s.replace(/,/g, "") !== 0; })
+      .map(function (s) { var m = /\.(\d+)/.exec(s); return m ? m[1].length : 0; }) : [];
+    return ds.length > 1 && Math.min.apply(null, ds) !== Math.max.apply(null, ds);
+  }
+
+  function axisGeometry(pn) {  /* read once from the static axis the generator drew */
+    if (pn._geo) return pn._geo;
+    var ax = pn.querySelector("g.ax"), ln = ax && ax.querySelector("line"), tx = ax && ax.querySelector("text");
+    pn._geo = {
+      x0: ln ? +ln.getAttribute("x1") : 78, x1: ln ? +ln.getAttribute("x2") : 838,
+      tx: tx ? +tx.getAttribute("x") : 71, fs: tx ? (tx.getAttribute("font-size") || 11) : 11,
+      fill: tx && tx.getAttribute("fill"), family: tx && tx.getAttribute("font-family"), trim: trimmed(ax, pn.dataset.unit || ""),
+      stroke: ln ? (ln.getAttribute("stroke") || "#dddddd") : "#dddddd", sw: ln ? (ln.getAttribute("stroke-width") || 0.6) : 0.6
+    };
+    return pn._geo;
+  }
+
+  function drawAxis(pn, ymax, step) {
+    var ax = pn.querySelector("g.ax");
+    if (!ax) return;
+    var g = axisGeometry(pn), top = +pn.dataset.top, bottom = +pn.dataset.bottom, unit = pn.dataset.unit || "";
+    while (ax.firstChild) ax.removeChild(ax.firstChild);
+    for (var i = 0, t = 0; t <= ymax * (1 + 1e-9); i++, t = i * step) {
+      var y = bottom - (bottom - top) * t / ymax, ta = { x: g.tx, y: c2(y + 3.5), "font-size": g.fs, "text-anchor": "end" };
+      if (g.fill) ta.fill = g.fill;
+      if (g.family) ta["font-family"] = g.family;
+      ax.appendChild(el("line", { x1: g.x0, y1: c2(y), x2: g.x1, y2: c2(y), stroke: g.stroke, "stroke-width": g.sw, "aria-hidden": "true" }));
+      var lab = g.trim ? t.toLocaleString("en-US", { maximumFractionDigits: decimals(step) }) : fmt(t, step);
+      ax.appendChild(el("text", ta, lab + unit));
+    }
+  }
+
+  function updateStack(pn) {
+    var groups = arr(pn.querySelectorAll("g.sr")).filter(visible), sums = {}, peak = 0;
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("rect.b"), function (r) { sums[r.dataset.i] = (sums[r.dataset.i] || 0) + (+r.dataset.v); });
+    });
+    for (var i in sums) peak = Math.max(peak, sums[i]);
+    var ax = nice(peak, null, pn.dataset.int === "1"), ymax = ax[0], top = +pn.dataset.top, bottom = +pn.dataset.bottom;
+    var yOf = function (v) { return bottom - (bottom - top) * v / ymax; };
+    drawAxis(pn, ymax, ax[1]);
+    var acc = {};
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("rect.b"), function (r) {
+        var a = acc[r.dataset.i] || 0, v = +r.dataset.v;
+        r.setAttribute("y", c2(yOf(a + v)));
+        r.setAttribute("height", c2(yOf(a) - yOf(a + v)));
+        acc[r.dataset.i] = a + v;
+      });
+    });
+    each(pn.querySelectorAll("text.tot"), function (t) {
+      var s = acc[t.dataset.i] || 0;
+      if (t._d === undefined) {  /* the decimals the generator printed for this total */
+        var m = /\.(\d+)/.exec(t.textContent);
+        t._d = t.textContent.trim() ? (m ? m[1].length : 0) : null;
+      }
+      t.textContent = t._d === null ? fmt(s, ax[1]) : fmtD(s, t._d);
+      t.setAttribute("y", c2(yOf(s) - 4));
+      t.style.display = s > 0 ? "" : "none";
+    });
+  }
+
+  function updateShare(pn) {
+    var groups = arr(pn.querySelectorAll("g.sr")).filter(visible), peak = 0;
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("circle.d"), function (c) { peak = Math.max(peak, +c.dataset.v); });
+      each(g.querySelectorAll("polyline.m"), function (p) { p.dataset.v.split(" ").forEach(function (v) { peak = Math.max(peak, +v); }); });
+    });
+    var ax = nice(peak, +pn.dataset.cap || null), ymax = ax[0], top = +pn.dataset.top, bottom = +pn.dataset.bottom;
+    var yOf = function (v) { return bottom - (bottom - top) * v / ymax; };
+    drawAxis(pn, ymax, ax[1]);
+    each(pn.querySelectorAll("g.sr"), function (g) {
+      each(g.querySelectorAll("circle.d"), function (c) { c.setAttribute("cy", c2(yOf(+c.dataset.v))); });
+      each(g.querySelectorAll("polyline.m"), function (p) {
+        var vs = p.dataset.v.split(" "), xs = p.getAttribute("points").split(" ").map(function (q) { return q.split(",")[0]; });
+        p.setAttribute("points", xs.map(function (x, i) { return x + "," + c2(yOf(+vs[i])); }).join(" "));
+      });
+    });
+  }
+
+  function redraw(svg) {
+    var kind = svg.dataset.kind;
+    each(svg.querySelectorAll("g.pn"), function (pn) {
+      if (pn.dataset.fix === "1") return;
+      if (kind === "stack") updateStack(pn); else if (kind === "share") updateShare(pn);
+    });
+  }
+
+  function keys(svg) { return arr(svg.querySelectorAll("g.lg")); }
+  function isOn(lg) { return lg.getAttribute("aria-pressed") === "true"; }
+
+  function say(svg, text) {  /* polite live region */
+    if (svg._status) svg._status.textContent = text;
+  }
+
+  function paint(svg) {  /* key look, last-key lock and the reset button follow the state */
+    var ks = keys(svg), on = ks.filter(isOn);
+    ks.forEach(function (lg) {
+      var shown = isOn(lg), locked = shown && on.length === 1;
+      lg.style.opacity = shown ? "" : "0.35";
+      var label = lg.querySelector("text:not(.ix-hint)");
+      if (label) label.setAttribute("text-decoration", shown ? "none" : "line-through");
+      if (locked) lg.setAttribute("aria-disabled", "true"); else lg.removeAttribute("aria-disabled");
+      var tip = lg.querySelector("title.ix-tip");
+      if (tip) tip.textContent = locked ? LOCKED : "Select to hide or show " + lg.getAttribute("aria-label");
+    });
+    if (svg._reset) svg._reset.hidden = on.length === ks.length;
+  }
+
+  function set(svg, lg, on) {
+    lg.setAttribute("aria-pressed", on ? "true" : "false");
+    each(svg.querySelectorAll("g.sr"), function (g) { if (g.dataset.band === lg.dataset.band) g.style.display = on ? "" : "none"; });
+  }
+
+  function toggle(svg, lg) {
+    var on = !isOn(lg);
+    if (!on && keys(svg).filter(isOn).length <= 1) { say(svg, LOCKED); return; }  /* the last shown series stays */
+    set(svg, lg, on);
+    redraw(svg);
+    paint(svg);
+    say(svg, "");
+  }
+
+  function showAll(svg) {
+    if (keys(svg).every(isOn)) return;
+    keys(svg).forEach(function (lg) { set(svg, lg, true); });
+    redraw(svg);
+    paint(svg);
+  }
+
+  function boxIn(m, b) {  /* the axis-aligned box of b after the affine map m (any sign of scale) */
+    var xs = [m.a * b.x + m.c * b.y + m.e, m.a * (b.x + b.width) + m.c * (b.y + b.height) + m.e];
+    var ys = [m.b * b.x + m.d * b.y + m.f, m.b * (b.x + b.width) + m.d * (b.y + b.height) + m.f];
+    return { x: Math.min(xs[0], xs[1]), y: Math.min(ys[0], ys[1]), width: Math.abs(xs[1] - xs[0]), height: Math.abs(ys[1] - ys[0]) };
+  }
+
+  function split(orig) {  /* pure: trims padded boxes {x,y,w,h} so that no two overlap; boundaries from the originals */
+    var out = orig.map(function (b) { return { x: b.x, y: b.y, w: b.w, h: b.h }; });
+    orig.forEach(function (o, i) {
+      orig.forEach(function (b, j) {
+        if (i === j) return;
+        var ox = Math.min(o.x + o.w, b.x + b.w) - Math.max(o.x, b.x), oy = Math.min(o.y + o.h, b.y + b.h) - Math.max(o.y, b.y);
+        if (ox <= 0 || oy <= 0) return;
+        var a = out[i], end, oc, bc;
+        if (ox <= oy) {  /* side by side: split in the middle of the horizontal overlap; which side by centre, ties by key order */
+          var mx = Math.max(o.x, b.x) + ox / 2;
+          oc = o.x + o.w / 2; bc = b.x + b.w / 2;
+          if (oc < bc || (oc === bc && i < j)) a.w = Math.min(a.x + a.w, mx) - a.x;
+          else { end = a.x + a.w; a.x = Math.max(a.x, mx); a.w = end - a.x; }
+        } else {  /* stacked: split in the middle of the vertical overlap */
+          var my = Math.max(o.y, b.y) + oy / 2;
+          oc = o.y + o.h / 2; bc = b.y + b.h / 2;
+          if (oc < bc || (oc === bc && i < j)) a.h = Math.min(a.y + a.h, my) - a.y;
+          else { end = a.y + a.h; a.y = Math.max(a.y, my); a.h = end - a.y; }
+        }
+      });
+    });
+    out.forEach(function (a) { a.w = Math.max(0, a.w); a.h = Math.max(0, a.h); });
+    return out;
+  }
+
+  function parts(lg) {
+    return arr(lg.children).filter(function (c) { var n = tag(c); return n !== "title" && n !== "desc" && !c.classList.contains("ix-hit2"); });
+  }
+
+  function hitAreas(svg) {  /* true once every key has its hit area */
+    if (svg.classList.contains("ix-hits")) return true;
+    try {
+      var rootM = svg.getScreenCTM();
+      if (!rootM) return false;
+      var inv = rootM.inverse(), ks = keys(svg), plan = [];
+      var toRoot = function (e) { return boxIn(inv.multiply(e.getScreenCTM()), e.getBBox()); };
+      for (var i = 0; i < ks.length; i++) {
+        var lg = ks[i], ps = parts(lg), bg = null, boxes = ps.map(toRoot);
+        if (ps.length > 1 && tag(ps[0]) === "rect") {  /* the generator's background: its box holds every other part */
+          var f = boxes[0];
+          if (boxes.slice(1).every(function (b) { return b.x >= f.x - 0.5 && b.y >= f.y - 0.5 && b.x + b.width <= f.x + f.width + 0.5 && b.y + b.height <= f.y + f.height + 0.5; })) {
+            bg = ps[0]; boxes = boxes.slice(1);
+          }
+        }
+        boxes = boxes.filter(function (b) { return b.width > 0 || b.height > 0; });
+        if (!boxes.length) return false;  /* no layout yet */
+        var x0 = Math.min.apply(null, boxes.map(function (b) { return b.x; })), y0 = Math.min.apply(null, boxes.map(function (b) { return b.y; }));
+        var x1 = Math.max.apply(null, boxes.map(function (b) { return b.x + b.width; })), y1 = Math.max.apply(null, boxes.map(function (b) { return b.y + b.height; }));
+        var h = Math.max(MIN_HIT, y1 - y0 + 2 * PAD), cy = (y0 + y1) / 2;
+        plan.push({ lg: lg, bg: bg, box: { x: x0 - PAD, w: x1 - x0 + 2 * PAD, y: cy - h / 2, h: h }, back: inv.multiply(lg.getScreenCTM()).inverse() });
+      }
+      var cut = split(plan.map(function (p) { return p.box; }));
+      plan.forEach(function (p, i) {
+        var b = boxIn(p.back, { x: cut[i].x, y: cut[i].y, width: cut[i].w, height: cut[i].h });
+        var r = el("rect", { "class": "ix-hit2", x: c2(b.x), y: c2(b.y), width: c2(b.width), height: c2(b.height), rx: 3 });
+        if (p.bg) { p.bg.classList.add("ix-bg"); p.lg.insertBefore(r, p.bg.nextSibling); }
+        else { var first = parts(p.lg)[0]; p.lg.insertBefore(r, first || null); }
+      });
+      svg.classList.add("ix-hits");
+      return true;
+    } catch (err) {  /* e.g. getBBox on an element without layout in some browsers: try again when it has a size */
+      return false;
+    }
+  }
+
+  function whenSized(svg) {  /* hit areas need layout: now, or when the chart first gets a size, whatever hid it */
+    if (svg.getClientRects().length && hitAreas(svg)) return;
+    var ro = null, retry = function () {
+      if (!svg.getClientRects().length || !hitAreas(svg)) return;
+      if (ro) ro.disconnect();
+      document.removeEventListener("toggle", retry, true);
+      svg.removeEventListener("focusin", retry);
+      svg.removeEventListener("pointerover", retry);
+    };
+    /* ResizeObserver covers any container in a rendering browser; a disclosure opening (any depth) and the reader's
+       first focus or pointer on the chart are frame-independent retries, so a key never takes focus without its ring. */
+    if (window.ResizeObserver) { ro = new ResizeObserver(retry); ro.observe(svg); }
+    document.addEventListener("toggle", retry, true);
+    svg.addEventListener("focusin", retry);
+    svg.addEventListener("pointerover", retry);
+  }
+
+  function arm(svg) {
+    if (svg.classList.contains("ix-live")) return;
+    each(svg.querySelectorAll("g.ax line"), function (ln) { ln.setAttribute("aria-hidden", "true"); });
+    each(svg.querySelectorAll(".ix-deco"), function (d) { d.setAttribute("aria-hidden", "true"); });
+    var hint = svg.querySelector("text.ix-hint"), fig = svg.closest("figure");
+    if (!hint && fig && fig.querySelectorAll("svg.ix").length === 1) hint = fig.querySelector(".ix-hint");
+    if (hint) {
+      if (!hint.id) hint.id = "ixh-" + (++uid);
+      if (!(hint instanceof SVGElement)) hint.classList.add("ix-on");
+      var ids = (svg.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+      arr(svg.children).filter(function (c) { return tag(c) === "desc"; }).forEach(function (d) {
+        if (!d.id) d.id = "ixd-" + (++uid);
+        ids.push(d.id);
+      });
+      ids.push(hint.id);
+      svg.setAttribute("aria-describedby", ids.filter(function (v, i) { return ids.indexOf(v) === i; }).join(" "));
+    }
+    keys(svg).forEach(function (lg) {
+      var label = lg.querySelector("text:not(.ix-hint)"), vis = label ? label.textContent.trim() : "", name = vis || lg.dataset.band || "";
+      [lg.dataset.name, lg.dataset.band].some(function (c) {
+        if (c && vis && c.toLowerCase().indexOf(vis.toLowerCase()) >= 0) { name = c; return true; }
+        return false;
+      });
+      lg.setAttribute("role", "button");
+      lg.setAttribute("tabindex", "0");
+      lg.setAttribute("aria-pressed", "true");
+      lg.setAttribute("aria-label", name);
+      arr(lg.children).filter(function (c) { return tag(c) === "title"; }).forEach(function (t) { lg.removeChild(t); });
+      lg.insertBefore(el("title", { "class": "ix-tip" }), lg.firstChild);
+      lg.addEventListener("click", function () { toggle(svg, lg); });
+      lg.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); toggle(svg, lg); }
+      });
+    });
+    var title = arr(svg.children).filter(function (c) { return tag(c) === "title"; })[0], tt = title ? title.textContent.trim() : "";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ix-reset";
+    btn.textContent = "Show all";
+    btn.setAttribute("aria-label", tt ? "Show all, " + tt : "Show all");
+    btn.hidden = true;
+    btn.addEventListener("click", function () { showAll(svg); say(svg, ""); var k = keys(svg)[0]; if (k) k.focus(); });
+    var status = document.createElement("span");
+    status.className = "ix-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    svg.parentNode.insertBefore(btn, svg.nextSibling);
+    svg.parentNode.insertBefore(status, btn.nextSibling);
+    svg._reset = btn;
+    svg._status = status;
+    svg.classList.add("ix-live");
+    paint(svg);
+    whenSized(svg);
+  }
+
+  var saved = null;
+  window.addEventListener("beforeprint", function () {
+    if (saved) return;  /* a second beforeprint before afterprint keeps the first saved view */
+    saved = [];
+    each(document.querySelectorAll("svg.ix-live"), function (svg) {
+      var st = keys(svg).map(isOn);
+      if (st.every(Boolean)) return;
+      saved.push([svg, st]);
+      showAll(svg);
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    (saved || []).forEach(function (s) {
+      keys(s[0]).forEach(function (lg, i) { set(s[0], lg, s[1][i]); });
+      redraw(s[0]);
+      paint(s[0]);
+    });
+    saved = null;
+  });
+
+  window.IxToggle = { version: "2.2", fmt: fmt, nice: nice, decimals: decimals, _split: split };
+  each(document.querySelectorAll("svg.ix"), arm);
+})();
+</script>
+<script>/* road map: days since the last update, never hours */
+(function(){document.querySelectorAll("[data-updated]").forEach(function(s){
+var n=Math.floor((Date.now()-Date.parse(s.getAttribute("data-updated")+"T00:00:00Z"))/864e5);
+if(n>=0)s.textContent=n===0?"updated today":n===1?"updated 1 day ago":"updated "+n+" days ago";});})();</script>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

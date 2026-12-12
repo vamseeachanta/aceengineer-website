@@ -10,7 +10,7 @@
     {
       "name": "aceengineer",
       "source": "./plugins/aceengineer",
-      "description": "Read-only engineering screening tools over MCP: DNV-RP-C203 S-N fatigue life, weather windows, DNV-RP-B401 anode design, Arps decline and EUR, BSEE Gulf production lookup.",
+      "description": "Read-only engineering screening tools over MCP: DNV-RP-C203 S-N fatigue life, weather windows, DNV-RP-B401 anode design, Arps decline and EUR, BSEE Gulf production lookup and unfactored pipe burst pressure.",
       "version": "1.0.0",
       "category": "engineering"
     }

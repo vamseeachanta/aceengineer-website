@@ -1,0 +1,99 @@
+'use strict';
+
+// Numeric helpers that reproduce the Python behaviour the ported tools rely on,
+// so the JS results match the digitalmodel functions to the last few bits.
+
+/**
+ * Python-style rounding at the nonnegative decimal precisions used by the tools.
+ */
+function pyRound(x, ndigits) {
+  if (!Number.isInteger(ndigits) || ndigits < 0 || ndigits > 100) throw new RangeError('ndigits must be 0 to 100');
+  if (!Number.isFinite(x) || Number.isInteger(x)) return x;
+  const magnitude = Math.abs(x);
+  const binaryUnits = magnitude * 2 ** (ndigits + 1);
+  // toFixed rounds exact ties away from zero. A half-unit in decimal has
+  // 2*x*10^n = binaryUnits * 5^n odd. Since 5^n = 1 mod 4, a remainder
+  // of 1 identifies exactly the ties whose lower decimal digit is even.
+  if (binaryUnits % 4 === 1) {
+    const even = BigInt(binaryUnits) * 5n ** BigInt(ndigits) / 2n;
+    const rounded = Number(`${even}e-${ndigits}`);
+    return x < 0 ? -rounded : rounded;
+  }
+  return Number(x.toFixed(ndigits));
+}
+
+/** Python's math.fsum: the correctly rounded sum (Shewchuk). */
+function fsum(values) {
+  const partials = [];
+  for (let x of values) {
+    let i = 0;
+    for (let j = 0; j < partials.length; j += 1) {
+      let y = partials[j];
+      if (Math.abs(x) < Math.abs(y)) { const t = x; x = y; y = t; }
+      const hi = x + y;
+      const lo = y - (hi - x);
+      if (lo) { partials[i] = lo; i += 1; }
+      x = hi;
+    }
+    partials.length = i;
+    partials.push(x);
+  }
+  let n = partials.length;
+  let hi = 0;
+  if (n > 0) {
+    n -= 1;
+    hi = partials[n];
+    let lo = 0;
+    while (n > 0) {
+      const x = hi;
+      n -= 1;
+      const y = partials[n];
+      hi = x + y;
+      const yr = hi - x;
+      lo = y - yr;
+      if (lo) break;
+    }
+    if (n > 0 && ((lo < 0 && partials[n - 1] < 0) || (lo > 0 && partials[n - 1] > 0))) {
+      const y = lo * 2;
+      const x = hi + y;
+      const yr = x - hi;
+      if (y === yr) hi = x;
+    }
+  }
+  return hi;
+}
+
+/** numpy.percentile(values, q) with the default 'linear' method. */
+function percentile(values, q) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const n = sorted.length;
+  const virtualIndex = (n - 1) * (q / 100);
+  const previous = Math.min(Math.max(Math.floor(virtualIndex), 0), n - 1);
+  const next = Math.min(previous + 1, n - 1);
+  const t = virtualIndex - Math.floor(virtualIndex);
+  const a = sorted[previous];
+  const b = sorted[next];
+  const diff = b - a;
+  return t >= 0.5 ? b - diff * (1 - t) : a + diff * t;
+}
+
+/** Least-squares straight line y = slope * x + intercept, with numpy.polyfit's result. */
+function linearFit(xs, ys) {
+  const n = xs.length;
+  const meanX = xs.reduce((s, v) => s + v, 0) / n;
+  // Subtract one observed level before summing. In a near-flat history,
+  // rounding the mean of the original levels can reverse the fitted trend.
+  const offsets = ys.map(y => y - ys[0]);
+  const meanOffset = fsum(offsets) / n;
+  let sxx = 0;
+  let sxy = 0;
+  for (let i = 0; i < n; i += 1) {
+    const dx = xs[i] - meanX;
+    sxx += dx * dx;
+    sxy += dx * (offsets[i] - meanOffset);
+  }
+  const slope = sxy / sxx;
+  return { slope, intercept: ys[0] + (meanOffset - slope * meanX) };
+}
+
+module.exports = { pyRound, fsum, percentile, linearFit };

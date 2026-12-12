@@ -1,0 +1,7 @@
+# OpenAI Codex CLI: add the public, read-only AceEngineer MCP server.
+# Paste this table into ~/.codex/config.toml (create the file if it does not exist),
+# or run: codex mcp add aceengineer --url https://www.aceengineer.com/api/mcp
+# No key or sign-in is needed. Details: https://www.aceengineer.com/mcp/
+
+[mcp_servers.aceengineer]
+url = "https://www.aceengineer.com/api/mcp"

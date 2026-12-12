@@ -262,6 +262,11 @@
         "displayName": "commercial-copy",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/commercial-copy.test.js"]
+      },
+      {
+        "displayName": "mcp-server",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/mcp-*.test.js"]
       }
     ],
     "collectCoverageFrom": [
@@ -279,7 +284,8 @@
       "assets/js/dnv-c203-sn-engine.js",
       "assets/js/decline-curve-engine.js",
       "assets/js/dynacard-engine.js",
-      "demos/hse-risk-dashboard-data.js"
+      "demos/hse-risk-dashboard-data.js",
+      "mcp-server/**/*.js"
     ]
   },
   "devDependencies": {

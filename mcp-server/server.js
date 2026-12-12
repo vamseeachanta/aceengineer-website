@@ -1,0 +1,566 @@
+'use strict';
+
+// Stateless MCP server over Streamable HTTP: POST one JSON-RPC message in,
+// one application/json reply out. Only rate counters persist between
+// requests. Calculations make no outbound calls.
+//
+// Two protocol eras are served on the same endpoint:
+// - legacy (2025-11-25 and earlier): initialize, notifications/initialized,
+//   ping, tools/list, tools/call;
+// - 2026-07-28: no handshake; every request carries its version in
+//   params._meta; server/discover, tools/list, tools/call.
+// A request whose params._meta carries io.modelcontextprotocol/protocolVersion
+// is served as 2026-07-28; an initialize request selects legacy behaviour.
+
+const crypto = require('crypto');
+const { isIP } = require('node:net');
+const { validate } = require('./validate');
+const { RefusedInput } = require('./tools/common');
+
+const TOOLS = [
+  require('./tools/sn-fatigue-life'),
+  require('./tools/weather-window'),
+  require('./tools/anode-design'),
+  require('./tools/decline-eur'),
+  require('./tools/bsee-lookup'),
+];
+const TOOL_BY_NAME = new Map(TOOLS.map(tool => [tool.name, tool]));
+
+const SERVER_INFO = {
+  name: 'aceengineer',
+  title: 'AceEngineer engineering tools',
+  version: '1.0.0',
+  websiteUrl: 'https://www.aceengineer.com/mcp/',
+};
+const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
+const INSTRUCTIONS = 'Read-only engineering screening tools from AceEngineer: DNV-RP-C203 S-N fatigue, '
+  + 'weather windows, DNV-RP-B401 anode design, Arps decline and EUR, and BSEE Gulf production lookup. Ask '
+  + 'the user for a missing input; do not guess it. Report the warnings, assumptions and method references '
+  + 'with the numbers. For a production lookup give the oil, gas and water totals together, with the source '
+  + `file and its retrieval date. Show this notice word for word: "${NOTICE}"`;
+
+const MODERN_VERSIONS = ['2026-07-28'];
+const LEGACY_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+const META_VERSION = 'io.modelcontextprotocol/protocolVersion';
+const META_CAPABILITIES = 'io.modelcontextprotocol/clientCapabilities';
+const META_SERVER_INFO = 'io.modelcontextprotocol/serverInfo';
+
+const MAX_BODY_BYTES = 64 * 1024;
+const CALLS_PER_MINUTE = 300; // per IPv4 address or IPv6 /64 on this instance
+const MAX_TRACKED_CLIENTS = 4096;
+const OVERFLOW_BUCKETS = 1024;
+const MAX_JSON_DEPTH = 10;
+const REPO = 'https://github.com/vamseeachanta/aceengineer-website';
+const ENDPOINT = 'https://www.aceengineer.com/api/mcp';
+
+const ERR = {
+  PARSE: -32700,
+  INVALID_REQUEST: -32600,
+  METHOD_NOT_FOUND: -32601,
+  INVALID_PARAMS: -32602,
+  INTERNAL: -32603,
+  HEADER_MISMATCH: -32020,
+  UNSUPPORTED_VERSION: -32022,
+};
+
+// ---------------------------------------------------------------------------
+// Tool calls
+// ---------------------------------------------------------------------------
+
+function canonicalJson(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function inputHash(tool, args) {
+  return crypto.createHash('sha256').update(canonicalJson([tool, args]), 'utf8').digest('hex');
+}
+
+function allFinite(value) {
+  if (typeof value === 'number') return Number.isFinite(value);
+  if (Array.isArray(value)) return value.every(allFinite);
+  if (value && typeof value === 'object') return Object.values(value).every(allFinite);
+  return true;
+}
+
+function commitSha(env) {
+  const sha = env.VERCEL_GIT_COMMIT_SHA;
+  return typeof sha === 'string' && /^[0-9a-f]{7,40}$/.test(sha) ? sha : null;
+}
+
+function buildEnvelope(tool, args, digest, outcome, env) {
+  const commit = commitSha(env);
+  return {
+    notice: NOTICE,
+    tool: tool.name,
+    result: outcome.result,
+    warnings: outcome.warnings,
+    method: {
+      description: outcome.method,
+      references: outcome.references,
+      ...(outcome.citations ? { citations: outcome.citations } : {}),
+    },
+    assumptions: outcome.assumptions,
+    validity_range: outcome.validity_range,
+    inputs: args,
+    input_hash: `sha256:${digest}`,
+    code: {
+      server: `${SERVER_INFO.name} ${SERVER_INFO.version}`,
+      commit,
+      source: `${REPO}/blob/${commit || 'main'}/${tool.source}`,
+      ported_from: tool.portedFrom.length ? { package: 'digitalmodel', functions: tool.portedFrom } : null,
+    },
+    links: { ...tool.links, server_page: SERVER_INFO.websiteUrl },
+  };
+}
+
+function textResult(text, isError) {
+  return { content: [{ type: 'text', text }], isError };
+}
+
+function rateKey(ip) {
+  const family = isIP(ip);
+  if (family === 4) return ip;
+  if (family !== 6) return 'unknown';
+  // Canonical hexadecimal groups also cover IPv6 with an embedded IPv4 suffix.
+  const address = new URL(`http://[${ip.split('%')[0]}]`).hostname.slice(1, -1);
+  const [head, tail] = address.split('::');
+  const groups = head ? head.split(':') : [];
+  if (tail !== undefined) {
+    const suffix = tail ? tail.split(':') : [];
+    groups.push(...Array(8 - groups.length - suffix.length).fill('0'), ...suffix);
+  }
+  if (groups.slice(0, 6).join(':') === '0:0:0:0:0:ffff') {
+    // Return the native IPv4 key for an IPv4-mapped socket or proxy address.
+    const hi = parseInt(groups[6], 16);
+    const lo = parseInt(groups[7], 16);
+    return [hi >>> 8, hi & 255, lo >>> 8, lo & 255].join('.');
+  }
+  return groups.slice(0, 4).join(':');
+}
+
+class RateWindow {
+  constructor(limit, clock, maxClients = MAX_TRACKED_CLIENTS) {
+    this.limit = limit;
+    this.clock = clock;
+    this.maxClients = maxClients;
+    this.minute = null;
+    this.counts = new Map();
+    this.overflow = new Uint32Array(OVERFLOW_BUCKETS);
+    this.overflowKey = crypto.randomBytes(16);
+  }
+
+  allow(clientIp) {
+    const minute = Math.floor(this.clock() / 60000);
+    if (this.minute !== minute) {
+      this.minute = minute;
+      this.counts.clear();
+      this.overflow.fill(0);
+    }
+    const key = rateKey(clientIp);
+    const count = this.counts.get(key) || 0;
+    if (!count && this.counts.size >= this.maxClients) {
+      // Overflow clients share fixed-size buckets. A per-instance key makes the
+      // bucket assignments independent of publicly predictable IP prefixes.
+      const digest = crypto.createHmac('sha256', this.overflowKey).update(key).digest();
+      const bucket = digest.readUInt32BE() % this.overflow.length;
+      if (this.overflow[bucket] >= this.limit) return false;
+      this.overflow[bucket] += 1;
+      return true;
+    }
+    if (count >= this.limit) return false;
+    this.counts.set(key, count + 1);
+    return true;
+  }
+}
+
+function log(entry, options) {
+  if (options.log) options.log(entry);
+}
+
+function callTool(params, ctx) {
+  const tool = typeof params.name === 'string' ? TOOL_BY_NAME.get(params.name) : undefined;
+  if (!tool) return { error: { code: ERR.INVALID_PARAMS, message: 'Unknown tool: use a name from tools/list' } };
+  const args = params.arguments === undefined ? {} : params.arguments;
+  const started = Date.now();
+  let status = 'error';
+  try {
+    const invalid = validate(tool.inputSchema, args);
+    if (invalid) {
+      status = 'invalid_input';
+      return { result: textResult(invalid, true) };
+    }
+    const cross = tool.crossCheck(args);
+    if (cross) {
+      status = 'invalid_input';
+      return { result: textResult(`Input refused. ${cross}`, true) };
+    }
+    const digest = inputHash(tool.name, args);
+    const outcome = tool.compute(args);
+    const envelope = buildEnvelope(tool, args, digest, outcome, ctx.env);
+    if (!allFinite(envelope)) throw new Error('non-finite result');
+    status = 'ok';
+    return {
+      result: {
+        content: [{ type: 'text', text: JSON.stringify(envelope) }],
+        structuredContent: envelope,
+        isError: false,
+      },
+    };
+  } catch (error) {
+    if (error instanceof RefusedInput) {
+      status = 'refused';
+      return { result: textResult(`Input refused. ${error.message}`, true) };
+    }
+    // The message of an unexpected error may repeat an input value; never return it.
+    return { result: textResult('The calculation could not be completed for these inputs.', true) };
+  } finally {
+    log({ event: 'mcp_tool_call', tool: tool.name, duration_ms: Date.now() - started, status }, ctx.options);
+  }
+}
+
+function toolList() {
+  return TOOLS.map(tool => ({
+    name: tool.name,
+    title: tool.title,
+    description: tool.description,
+    inputSchema: tool.inputSchema,
+    annotations: {
+      title: tool.title,
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  }));
+}
+
+// ---------------------------------------------------------------------------
+// JSON-RPC dispatch
+// ---------------------------------------------------------------------------
+
+function capabilities() {
+  return { tools: { listChanged: false } };
+}
+
+function legacyDispatch(message, ctx) {
+  const params = message.params && typeof message.params === 'object' ? message.params : {};
+  switch (message.method) {
+    case 'initialize': {
+      const requested = params.protocolVersion;
+      const version = LEGACY_VERSIONS.includes(requested) ? requested : LEGACY_VERSIONS[0];
+      return {
+        result: {
+          protocolVersion: version,
+          capabilities: capabilities(),
+          serverInfo: SERVER_INFO,
+          instructions: INSTRUCTIONS,
+        },
+      };
+    }
+    case 'ping':
+      return { result: {} };
+    case 'tools/list':
+      return { result: { tools: toolList() } };
+    case 'tools/call':
+      return callTool(params, ctx);
+    default:
+      return { error: { code: ERR.METHOD_NOT_FOUND, message: 'Method not found' } };
+  }
+}
+
+function modernDispatch(message, ctx) {
+  const params = message.params;
+  const serverMeta = { [META_SERVER_INFO]: SERVER_INFO };
+  switch (message.method) {
+    case 'server/discover':
+      return {
+        result: {
+          resultType: 'complete',
+          supportedVersions: [...MODERN_VERSIONS, ...LEGACY_VERSIONS],
+          capabilities: capabilities(),
+          instructions: INSTRUCTIONS,
+          ttlMs: 3600000,
+          cacheScope: 'public',
+          _meta: serverMeta,
+        },
+      };
+    case 'tools/list':
+      return { result: { resultType: 'complete', tools: toolList(), ttlMs: 3600000, cacheScope: 'public', _meta: serverMeta } };
+    case 'tools/call': {
+      const answer = callTool(params, ctx);
+      if (answer.result) answer.result = { resultType: 'complete', ...answer.result };
+      return answer;
+    }
+    case 'ping':
+      return { result: { resultType: 'complete' } };
+    default:
+      return { error: { code: ERR.METHOD_NOT_FOUND, message: 'Method not found' }, status: 404 };
+  }
+}
+
+function header(headers, name) {
+  const value = headers[name.toLowerCase()];
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function rpcReply(status, id, payload) {
+  return { status, body: { jsonrpc: '2.0', id: id === undefined ? null : id, ...payload } };
+}
+
+function dispatch(message, headers, ctx) {
+  const { id } = message;
+  const params = message.params;
+  const meta = params && typeof params === 'object' && params._meta && typeof params._meta === 'object' ? params._meta : null;
+  const modern = message.method !== 'initialize' && meta !== null && META_VERSION in meta;
+  const headerVersion = header(headers, 'mcp-protocol-version');
+
+  if (!modern) {
+    if (MODERN_VERSIONS.includes(headerVersion)) {
+      return rpcReply(400, id, { error: { code: ERR.HEADER_MISMATCH, message: 'Header mismatch: the modern protocol requires a matching version in params._meta' } });
+    }
+    if (headerVersion !== undefined && !LEGACY_VERSIONS.includes(headerVersion)) {
+      return rpcReply(400, id, {
+        error: {
+          code: ERR.UNSUPPORTED_VERSION,
+          message: 'Unsupported protocol version',
+          data: { supported: [...MODERN_VERSIONS, ...LEGACY_VERSIONS], requested: String(headerVersion).slice(0, 40) },
+        },
+      });
+    }
+    const answer = legacyDispatch(message, ctx);
+    return rpcReply(answer.status || 200, id, answer.error ? { error: answer.error } : { result: answer.result });
+  }
+
+  const requested = meta[META_VERSION];
+  if (!MODERN_VERSIONS.includes(requested)) {
+    return rpcReply(400, id, {
+      error: {
+        code: ERR.UNSUPPORTED_VERSION,
+        message: 'Unsupported protocol version',
+        data: { supported: [...MODERN_VERSIONS, ...LEGACY_VERSIONS], requested: typeof requested === 'string' ? requested.slice(0, 40) : null },
+      },
+    });
+  }
+  if (headerVersion !== undefined && headerVersion !== requested) {
+    return rpcReply(400, id, { error: { code: ERR.HEADER_MISMATCH, message: 'Header mismatch: MCP-Protocol-Version does not match the request body' } });
+  }
+  const headerMethod = header(headers, 'mcp-method');
+  if (headerMethod !== undefined && headerMethod !== message.method) {
+    return rpcReply(400, id, { error: { code: ERR.HEADER_MISMATCH, message: 'Header mismatch: Mcp-Method does not match the request body' } });
+  }
+  const headerName = header(headers, 'mcp-name');
+  if (headerName !== undefined && message.method === 'tools/call' && headerName !== params.name) {
+    return rpcReply(400, id, { error: { code: ERR.HEADER_MISMATCH, message: 'Header mismatch: Mcp-Name does not match the request body' } });
+  }
+  const caps = meta[META_CAPABILITIES];
+  if (!caps || typeof caps !== 'object' || Array.isArray(caps)) {
+    return rpcReply(400, id, { error: { code: ERR.INVALID_PARAMS, message: `Missing required _meta field ${META_CAPABILITIES}` } });
+  }
+  const answer = modernDispatch(message, ctx);
+  return rpcReply(answer.status || 200, id, answer.error ? { error: answer.error } : { result: answer.result });
+}
+
+// ---------------------------------------------------------------------------
+// HTTP layer (transport-neutral: plain objects in and out)
+// ---------------------------------------------------------------------------
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Expose-Headers': 'Allow, Retry-After',
+  'Access-Control-Allow-Headers': 'Content-Type, Accept, MCP-Protocol-Version, Mcp-Method, Mcp-Name, Mcp-Session-Id, Last-Event-ID',
+  'Access-Control-Max-Age': '86400',
+};
+
+function json(status, body, extra = {}) {
+  return {
+    status,
+    headers: {
+      ...(body === null ? {} : { 'Content-Type': 'application/json; charset=utf-8' }),
+      'Cache-Control': 'no-store',
+      ...CORS_HEADERS,
+      ...extra,
+    },
+    body: body === null ? '' : JSON.stringify(body),
+  };
+}
+
+/**
+ * The server is public, read-only and keeps no credentials or sessions, so a
+ * cross-site page can read nothing through it that it could not read by
+ * calling it directly. Origin is still checked (MCP transport rule): a
+ * present Origin must be an https origin or a loopback http origin.
+ */
+function originAllowed(origin) {
+  if (origin === undefined) return true;
+  let url;
+  try {
+    url = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (url.origin !== origin) return false;
+  if (url.protocol === 'https:') return true;
+  return url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+}
+
+function info() {
+  return {
+    name: SERVER_INFO.title,
+    endpoint: ENDPOINT,
+    transport: 'MCP Streamable HTTP, stateless: POST one JSON-RPC message, application/json reply',
+    protocol_versions: [...MODERN_VERSIONS, ...LEGACY_VERSIONS],
+    tools: TOOLS.map(tool => tool.name),
+    read_only: true,
+    documentation: SERVER_INFO.websiteUrl,
+  };
+}
+
+function withinDepth(value, remaining) {
+  if (value === null || typeof value !== 'object') return true;
+  if (remaining === 0) return false;
+  return Object.values(value).every(child => withinDepth(child, remaining - 1));
+}
+
+function bodyTooLarge() {
+  return json(413, rpcReply(413, null, { error: { code: ERR.INVALID_REQUEST, message: `Request body over ${MAX_BODY_BYTES} bytes` } }).body);
+}
+
+function createEndpoint(options) {
+  const ctx = {
+    options,
+    env: options.env || process.env,
+    rate: new RateWindow(options.callsPerMinute || CALLS_PER_MINUTE, options.clock || Date.now, options.maxTrackedClients),
+  };
+
+  function preflight(request) {
+    const headers = request.headers || {};
+    const method = (request.method || 'GET').toUpperCase();
+    if (method === 'POST' && !ctx.rate.allow(request.clientIp || 'unknown')) {
+      return json(429, { error: 'Too many requests. Try again in a minute.' }, { 'Retry-After': '60' });
+    }
+    if (!originAllowed(header(headers, 'origin'))) {
+      return json(403, rpcReply(403, null, { error: { code: ERR.INVALID_REQUEST, message: 'Origin not allowed' } }).body);
+    }
+    if (method === 'OPTIONS') return json(204, null);
+    if (method !== 'POST') {
+      return json(405, { error: 'Method not allowed. Send MCP JSON-RPC messages with POST.', ...info() }, { Allow: 'POST, OPTIONS' });
+    }
+    const contentType = String(header(headers, 'content-type') || '').split(';', 1)[0].trim().toLowerCase();
+    if (contentType !== 'application/json') {
+      return json(415, rpcReply(415, null, { error: { code: ERR.INVALID_REQUEST, message: 'Content-Type must be application/json' } }).body);
+    }
+    if (Number(header(headers, 'content-length')) > MAX_BODY_BYTES) return bodyTooLarge();
+    return null;
+  }
+
+  function processBody(raw, headers) {
+    if (Buffer.byteLength(raw) > MAX_BODY_BYTES) return bodyTooLarge();
+    let message;
+    try {
+      message = JSON.parse(String(raw));
+    } catch {
+      return json(400, rpcReply(400, null, { error: { code: ERR.PARSE, message: 'Parse error: the body is not valid JSON' } }).body);
+    }
+    if (!withinDepth(message, MAX_JSON_DEPTH)) {
+      return json(400, rpcReply(400, null, { error: { code: ERR.INVALID_REQUEST, message: `Maximum JSON nesting depth is ${MAX_JSON_DEPTH}` } }).body);
+    }
+    if (Array.isArray(message)) {
+      return json(400, rpcReply(400, null, { error: { code: ERR.INVALID_REQUEST, message: 'Batches are not supported: send one JSON-RPC message per request' } }).body);
+    }
+    if (!message || typeof message !== 'object' || message.jsonrpc !== '2.0') {
+      return json(400, rpcReply(400, null, { error: { code: ERR.INVALID_REQUEST, message: 'Invalid request: not a JSON-RPC 2.0 message' } }).body);
+    }
+    const hasId = Object.prototype.hasOwnProperty.call(message, 'id');
+    const validId = typeof message.id === 'string' || Number.isFinite(message.id);
+    if (typeof message.method !== 'string') {
+      // A response from the client, or a malformed request.
+      if (hasId && (validId || message.id === null) && ('result' in message || 'error' in message)) return json(202, null);
+      return json(400, rpcReply(400, validId ? message.id : null, { error: { code: ERR.INVALID_REQUEST, message: 'Invalid request: method missing' } }).body);
+    }
+    if (!hasId) return json(202, null); // notification
+    if (!validId) {
+      return json(400, rpcReply(400, null, { error: { code: ERR.INVALID_REQUEST, message: 'Invalid request: id must be a string or finite number' } }).body);
+    }
+    if (message.params !== undefined && (message.params === null || typeof message.params !== 'object' || Array.isArray(message.params))) {
+      return json(400, rpcReply(400, message.id, { error: { code: ERR.INVALID_PARAMS, message: 'params must be an object' } }).body);
+    }
+    try {
+      const reply = dispatch(message, headers, ctx);
+      return json(reply.status, reply.body);
+    } catch {
+      return json(500, rpcReply(500, message.id, { error: { code: ERR.INTERNAL, message: 'Internal error' } }).body);
+    }
+  }
+
+  return { preflight, processBody };
+}
+
+function createHandler(options = {}) {
+  const endpoint = createEndpoint(options);
+  return function handle(request) {
+    const rejection = endpoint.preflight(request);
+    if (rejection) return rejection;
+    if (request.bodyTooLarge) return bodyTooLarge();
+    return endpoint.processBody(request.body ?? '', request.headers || {});
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Node / Vercel adapter
+// ---------------------------------------------------------------------------
+
+async function readRawBody(req) {
+  const chunks = [];
+  let size = 0;
+  // Preserve the socket long enough to send 413 when the stream crosses the limit.
+  for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+    size += Buffer.byteLength(chunk);
+    if (size > MAX_BODY_BYTES) return null;
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks, size);
+}
+
+function nodeHandler(options = {}) {
+  const env = options.env || process.env;
+  const endpoint = createEndpoint({ log: entry => console.log(JSON.stringify(entry)), ...options, env });
+  return async function mcp(req, res) {
+    let reply;
+    try {
+      const method = (req.method || 'GET').toUpperCase();
+      const headers = req.headers || {};
+      const forwarded = header(headers, 'x-vercel-forwarded-for');
+      const clientIp = env.VERCEL === '1' && isIP(forwarded) ? forwarded : req.socket?.remoteAddress;
+      reply = endpoint.preflight({ method, headers, clientIp });
+      if (!reply) {
+        const body = await readRawBody(req);
+        reply = body === null ? bodyTooLarge() : endpoint.processBody(body, headers);
+      }
+      // A rejected POST may still be uploading. Close after sending the reply.
+      if (method === 'POST' && !req.readableEnded) res.setHeader('Connection', 'close');
+    } catch {
+      reply = json(500, rpcReply(500, null, { error: { code: ERR.INTERNAL, message: 'Internal error' } }).body);
+    }
+    res.statusCode = reply.status;
+    for (const [name, value] of Object.entries(reply.headers)) res.setHeader(name, value);
+    res.end(reply.body);
+  };
+}
+
+module.exports = {
+  createHandler,
+  nodeHandler,
+  TOOLS,
+  SERVER_INFO,
+  NOTICE,
+  INSTRUCTIONS,
+  MODERN_VERSIONS,
+  LEGACY_VERSIONS,
+  MAX_BODY_BYTES,
+  ENDPOINT,
+};

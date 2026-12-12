@@ -7,3 +7,6 @@ assets/data/sloshing/*/*.csv text eol=lf
 # Preserve vendored text assets byte for byte against their .sha256 sidecars.
 assets/js/plotly-*.min.js -text
 assets/data/topojson/world_*.json -text
+
+# The MCP server checks this table against the sha256 of its LF text.
+mcp-server/data/*.csv text eol=lf

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "aceengineer",
+  "owner": {
+    "name": "AceEngineer",
+    "url": "https://www.aceengineer.com/"
+  },
+  "description": "AceEngineer plugins for Claude Code.",
+  "plugins": [
+    {
+      "name": "aceengineer",
+      "source": "./plugins/aceengineer",
+      "description": "Read-only engineering screening tools over MCP: DNV-RP-C203 S-N fatigue life, weather windows, DNV-RP-B401 anode design, Arps decline and EUR, BSEE Gulf production lookup.",
+      "version": "1.0.0",
+      "category": "engineering"
+    }
+  ]
+}

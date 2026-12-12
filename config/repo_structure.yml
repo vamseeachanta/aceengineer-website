@@ -13,6 +13,13 @@ allowed_roots:
   - brand
   - samples
 
+  # Public read-only MCP server: Vercel function, its library and data, and the
+  # Claude Code plugin marketplace that points clients at it.
+  - api
+  - mcp-server
+  - plugins
+  - .claude-plugin
+
   # Standard project roots
   - tests
   - docs

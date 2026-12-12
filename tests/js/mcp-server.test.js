@@ -218,6 +218,9 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
   });
 
   test('headers that disagree with the body are refused', () => {
+    const missingMeta = post({ jsonrpc: '2.0', id: 5, method: 'tools/list' }, { 'mcp-protocol-version': '2026-07-28' });
+    expect(missingMeta.status).toBe(400);
+    expect(missingMeta.json.error.code).toBe(-32020);
     expect(post(request('tools/list'), { 'mcp-protocol-version': '2025-11-25' }).json.error.code).toBe(-32020);
     expect(post(request('tools/list'), { 'mcp-method': 'tools/call' }).json.error.code).toBe(-32020);
     const reply = post(request('tools/call', { name: 'weather_window', arguments: {} }), { 'mcp-name': 'sn_fatigue_life' });
@@ -451,6 +454,7 @@ describe('HTTP transport', () => {
     const limited = send('192.0.2.1', ping);
     expect(limited.status).toBe(429);
     expect(limited.headers['Retry-After']).toBe('60');
+    expect(limited.headers['Access-Control-Expose-Headers']).toContain('Retry-After');
     expect(send('192.0.2.2', ping).status).toBe(200);
     time = 60000;
     expect(send('192.0.2.1', ping).status).toBe(200);
@@ -579,6 +583,8 @@ describe('Node adapter used by the Vercel function', () => {
     expect(await from(vercel, '192.0.2.1')).toBe(200);
     expect(await from(vercel, '192.0.2.2')).toBe(200);
     expect(await from(vercel, '192.0.2.1')).toBe(429);
+    expect(await from(vercel, 'invalid')).toBe(200);
+    expect(await from(vercel, '192.0.2.2, 192.0.2.3')).toBe(429);
   });
 
   test('the api/mcp.js entry point exports the handler', () => {
@@ -622,6 +628,12 @@ describe('deployment and client configuration files', () => {
     expect(html).toContain('/plugin install aceengineer@aceengineer');
     expect(html).toContain('[mcp_servers.aceengineer]');
     expect(html).toContain('Model Context Protocol (MCP)');
+    expect(html).toMatch(/At the time of writing[\s\S]*Settings[\s\S]*Apps and Connectors[\s\S]*Developer mode[\s\S]*No authentication/);
+    expect(html).toMatch(/in a terminal/i);
+    expect(html).toContain('inside a Claude Code session');
+    expect(html).toContain('on a steel structure');
+    expect(html).toContain('monthly average oil rates (bbl/day)');
+    expect(html.indexOf('id="examples"')).toBeGreaterThan(html.indexOf('OpenAI Codex CLI'));
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|\u2014/i);
     for (const tool of TOOLS) expect(html).toContain(tool.name);

@@ -319,7 +319,10 @@ function dispatch(message, headers, ctx) {
   const headerVersion = header(headers, 'mcp-protocol-version');
 
   if (!modern) {
-    if (headerVersion !== undefined && !LEGACY_VERSIONS.includes(headerVersion) && !MODERN_VERSIONS.includes(headerVersion)) {
+    if (MODERN_VERSIONS.includes(headerVersion)) {
+      return rpcReply(400, id, { error: { code: ERR.HEADER_MISMATCH, message: 'Header mismatch: the modern protocol requires a matching version in params._meta' } });
+    }
+    if (headerVersion !== undefined && !LEGACY_VERSIONS.includes(headerVersion)) {
       return rpcReply(400, id, {
         error: {
           code: ERR.UNSUPPORTED_VERSION,
@@ -368,6 +371,7 @@ function dispatch(message, headers, ctx) {
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Expose-Headers': 'Allow, Retry-After',
   'Access-Control-Allow-Headers': 'Content-Type, Accept, MCP-Protocol-Version, Mcp-Method, Mcp-Name, Mcp-Session-Id, Last-Event-ID',
   'Access-Control-Max-Age': '86400',
 };

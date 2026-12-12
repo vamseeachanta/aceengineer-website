@@ -128,7 +128,8 @@ function compute(args) {
   const k = BILINEAR[cls][5];
   const curve = woehler(cls, env);
   const factor = t > T_REF_MM ? (t / T_REF_MM) ** k : 1;
-  const bins = args.stress_histogram.map(({ stress_range_mpa: s, cycles }) => {
+  const occupied = args.stress_histogram.filter(bin => bin.cycles > 0);
+  const bins = occupied.map(({ stress_range_mpa: s, cycles }) => {
     const applied = t > T_REF_MM ? s * factor : s;
     const slope = applied < curve.sd ? curve.k2 : curve.k1;
     const allowable = curve.nd * (applied / curve.sd) ** -slope;
@@ -190,6 +191,11 @@ function compute(args) {
       'The stress ranges are already those the detail class calls for (nominal or hot-spot); no stress '
         + 'concentration factor is applied.',
       'The histogram repeats unchanged over the design life.',
+      'Bins with zero cycles are omitted from the calculation and the low-cycle check.',
+      ...(env === 'free_corrosion' ? [] : [
+        'The two slopes are continuous at the knee defined by the first segment. The reported log10_a2 '
+          + 'is the rounded table value. For the second segment use N = N_knee (S / S_knee)^(-m2).',
+      ]),
       'allowable_damage already includes the design fatigue factor.',
     ],
     validity_range: [
@@ -207,7 +213,7 @@ module.exports = {
   title: 'S-N fatigue life (DNV-RP-C203)',
   description:
     'Screen the fatigue life of a welded steel detail: DNV-RP-C203 S-N curve (classes B1 to W3; in air, '
-    + 'seawater with cathodic protection, or free corrosion), thickness correction (t_ref 25 mm) and '
+    + 'seawater with cathodic protection, or free corrosion), thickness correction (t_ref = 25 mm) and '
     + 'Palmgren-Miner damage from a stress-range histogram. Returns damage over the design life, fatigue '
     + 'life to allowable_damage (design fatigue factor already applied), PASS or FAIL, and curve parameters. Not for tubular joints '
     + '(T curve) or low-cycle fatigue. Show the notice in the result word for word.',

@@ -12,11 +12,36 @@ const path = require('path');
 const { SITE, RefusedInput } = require('./common');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
+const CODE = /^[A-Z0-9]{4,8}$/;
+const FIRST_YEAR = 2005;
+const LAST_YEAR = 2026;
 let cached = null;
+
+function checkSources(sources) {
+  if (!sources || Object.keys(sources).length !== LAST_YEAR - FIRST_YEAR + 1) {
+    throw new Error('BSEE source years do not match the lookup range');
+  }
+  for (let year = FIRST_YEAR; year <= LAST_YEAR; year += 1) {
+    const source = sources[year];
+    const months = source?.months_covered;
+    const retrieved = Date.parse(source?.retrieved_utc);
+    if (!Number.isInteger(months) || months < 1 || months > 12
+        || source.first_month !== `${year}01` || source.last_month !== `${year}${String(months).padStart(2, '0')}`
+        || typeof source.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(source.sha256)
+        || source.file !== `ogora${year === LAST_YEAR ? '' : year}delimit.zip`
+        || source.source_url !== `https://www.data.bsee.gov/Production/Files/${source.file}`
+        || !Number.isFinite(retrieved)
+        || new Date(retrieved).toISOString().replace('.000Z', 'Z') !== source.retrieved_utc) {
+      throw new Error('incomplete or inconsistent BSEE source metadata');
+    }
+  }
+}
 
 function loadTable() {
   if (cached) return cached;
   const description = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'bsee_annual_production.json'), 'utf8'));
+  const sources = description.years;
+  checkSources(sources);
   // Undo a CRLF checkout so the hash holds on every platform.
   const text = fs.readFileSync(path.join(DATA_DIR, 'bsee_annual_production.csv'), 'utf8').replace(/\r\n/g, '\n');
   const digest = crypto.createHash('sha256').update(text, 'utf8').digest('hex');
@@ -37,7 +62,8 @@ function loadTable() {
   for (const line of lines) {
     const [lease, field, yearText, ...cells] = line.split(',');
     const volumes = cells.map(Number);
-    if ((!lease && !field) || !/^\d{4}$/.test(yearText) || !Object.hasOwn(description.years, yearText)
+    if ((!lease && !field) || (lease && !CODE.test(lease)) || (field && !CODE.test(field))
+        || !/^\d{4}$/.test(yearText) || !Object.hasOwn(description.years, yearText)
         || cells.length !== 3 || !cells.every(cell => /^-?\d+$/.test(cell))
         || !volumes.every(Number.isSafeInteger)) {
       throw new Error('invalid identifier, source year or volume in the BSEE table');
@@ -45,8 +71,6 @@ function loadTable() {
     add(byField, field, Number(yearText), volumes);
     add(byLease, lease, Number(yearText), volumes);
   }
-  const sources = {};
-  for (const [year, source] of Object.entries(description.years)) sources[Number(year)] = source;
   cached = { byField, byLease, sources, publisher: description.publisher, licence: description.licence };
   return cached;
 }
@@ -60,11 +84,11 @@ const inputSchema = {
     code: {
       type: 'string',
       maxLength: 8,
-      pattern: '^[A-Z0-9]{4,8}$',
+      pattern: CODE.source,
       description: 'BOEM field code (e.g. GC478) or lease number (e.g. G35662)',
     },
-    first_year: { type: 'integer', minimum: 1947, maximum: 2100, description: 'First production year' },
-    last_year: { type: 'integer', minimum: 1947, maximum: 2100, description: 'Last production year' },
+    first_year: { type: 'integer', minimum: FIRST_YEAR, maximum: LAST_YEAR, description: 'First production year' },
+    last_year: { type: 'integer', minimum: FIRST_YEAR, maximum: LAST_YEAR, description: 'Last production year' },
   },
 };
 
@@ -74,9 +98,8 @@ function crossCheck(args) {
 
 function compute(args) {
   const table = loadTable();
-  const years = Object.keys(table.sources).map(Number);
-  const first = Math.min(...years);
-  const last = Math.max(...years);
+  const first = FIRST_YEAR;
+  const last = LAST_YEAR;
   if (args.first_year < first || args.last_year > last) {
     throw new RefusedInput(`the data on file covers ${first} to ${last}`);
   }

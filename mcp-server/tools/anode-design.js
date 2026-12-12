@@ -55,7 +55,7 @@ const inputSchema = {
       enum: ['flange', 'pipework', 'structure', 'other'],
       description: 'What the area belongs to; a flange adds flange-specific notes',
     },
-    b401_edition: { enum: ['2005', '2010', '2017', '2021'], description: 'DNV-RP-B401 edition' },
+    b401_edition: { enum: ['2005', '2010', '2017', '2021'], description: 'B401 reference edition. All choices use the same ambient seawater constants and depletion model.' },
     surface_area_m2: {
       type: 'number', minimum: 0.1, maximum: 1e6,
       description: 'Seawater-exposed steel area to protect [m2]. For a flanged joint: both flanges with their bolting',
@@ -181,7 +181,8 @@ function compute(args) {
 
   const n = Math.max(1, nMass, nInitial, nFinal);
   const assumptions = [
-    'Ambient seawater Al-Zn-In only: 2000 Ah/kg and 0.25 V driving voltage, from steel at -0.80 V and '
+    'All editions use Al-Zn-In in ambient seawater at an anode surface temperature up to 30 °C. '
+      + 'Capacity is 2000 Ah/kg and driving voltage is 0.25 V, from steel at -0.80 V and '
       + 'anode at -1.05 V vs Ag/AgCl/seawater. Elevated temperatures and sediment are outside this screen.',
     'Alloy density is assumed to be 2750 kg/m3 for depleted volume. The mass plausibility check uses '
       + 'an upper density of 2800 kg/m3. Insert volume is neglected.',
@@ -228,7 +229,8 @@ function compute(args) {
       + 'design life, capacity and utilisation; anode resistance and current output when new and when '
       + 'depleted. The count is the largest of the mass, initial and final cases.',
     references: [
-      `${edition.standard}, Sec. ${edition.section}.7 to ${edition.section}.9 (mass, count and depleted geometry)`,
+      `${edition.standard}, Sec. ${edition.section}.7 to ${edition.section}.9 (mass, count and resistance)`,
+      `${EDITIONS[2010].standard}, Sec. 7.9.3 to 7.9.6 (depleted geometry for all selections)`,
       `${edition.standard}, Table ${edition.prefix}-6 and Sec. ${edition.potential} (ambient seawater design values)`,
       `${edition.standard}, Tables ${edition.prefix}-7 and ${edition.prefix}-8 (resistance and utilisation)`,
     ],
@@ -236,6 +238,9 @@ function compute(args) {
       code_id: 'dnv-rp-b401', publisher: 'DNV', revision: edition.revision,
       section: `Sec. ${edition.section}.7 to ${edition.section}.9, ${edition.potential}; Tables ${edition.prefix}-6 to ${edition.prefix}-8`,
       wiki_path: edition.wiki, source_sibling: 'generic',
+    }, {
+      code_id: 'dnv-rp-b401', publisher: 'DNV', revision: EDITIONS[2010].revision,
+      section: 'Sec. 7.9.3 to 7.9.6 (depleted geometry)', wiki_path: EDITIONS[2010].wiki, source_sibling: 'generic',
     }],
     assumptions,
     validity_range: [

@@ -20,6 +20,12 @@ test('short flush plate exposes five faces initially and the footprint at deplet
   expect(output.final_resistance_ohm).toBeCloseTo(0.315 * 0.3 / Math.sqrt(0.10), 6);
 });
 
+test.each(['2005', '2010', '2017', '2021'])('the %s selection identifies the shared geometry and thermal scope', edition => {
+  const { assumptions, citations } = anode.compute({ ...plate, b401_edition: edition });
+  expect(assumptions.join(' ')).toMatch(/30 °C/);
+  expect(citations.some(c => c.revision.startsWith('2010') && c.section.includes('7.9.6'))).toBe(true);
+});
+
 test('long flush anode at depletion is a shortened semicylinder', () => {
   const output = anode.compute({ ...plate, anode_length_m: 1 }).result.one_anode;
   const diameter = 2 * Math.sqrt(2 * 2 / (2750 * Math.PI * 0.9));
@@ -72,4 +78,21 @@ test('fatigue references the checked free-corrosion table and life includes DFF 
 test('fatigue refuses damage outside the numeric range of the screen', () => {
   const args = { ...fatigue.example, histogram_period_years: Number.MIN_VALUE };
   expect(() => fatigue.compute(args)).toThrow(/numeric range/);
+});
+
+test('empty bins cannot trigger the low-cycle screen, but one actual cycle can', () => {
+  const withBin = cycles => fatigue.compute({ ...fatigue.example, stress_histogram: [
+    ...fatigue.example.stress_histogram, { stress_range_mpa: 800, cycles },
+  ] });
+  expect(withBin(0).result).toEqual(fatigue.compute(fatigue.example).result);
+  expect(() => withBin(1)).toThrow(/low-cycle/);
+});
+
+test('the reported second slope explains the continuous knee used in the port', () => {
+  const { result, assumptions } = fatigue.compute({ ...fatigue.example, detail_class: 'D',
+    stress_histogram: [{ stress_range_mpa: 30, cycles: 1000 }] });
+  expect(result.sn_curve.log10_a2).toBe(15.606);
+  expect(assumptions.join(' ')).toMatch(/continuous.*knee.*log10_a2/i);
+  const knee = 10 ** ((12.164 - 7) / 3);
+  expect(result.bins[0].allowable_cycles / (1e7 * (knee / 30) ** 5)).toBeCloseTo(1, 12);
 });

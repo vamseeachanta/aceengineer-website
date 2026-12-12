@@ -203,13 +203,6 @@
        "cycles": 200000,
        "allowable_cycles": 8337161.962680947,
        "damage_per_histogram_period": 0.023988978611096435
-      },
-      {
-       "stress_range_mpa": 10,
-       "thickness_corrected_stress_range_mpa": 11.48698354997035,
-       "cycles": 0,
-       "allowable_cycles": 225103372.99238566,
-       "damage_per_histogram_period": 0
       }
      ]
     },
@@ -1297,7 +1290,8 @@
     },
     "warnings": [],
     "references": [
-     "DNV-RP-B401 (October 2010, amended April 2011), Sec. 7.7 to 7.9 (mass, count and depleted geometry)",
+     "DNV-RP-B401 (October 2010, amended April 2011), Sec. 7.7 to 7.9 (mass, count and resistance)",
+     "DNV-RP-B401 (October 2010, amended April 2011), Sec. 7.9.3 to 7.9.6 (depleted geometry for all selections)",
      "DNV-RP-B401 (October 2010, amended April 2011), Table 10-6 and Sec. 5.4.1 (ambient seawater design values)",
      "DNV-RP-B401 (October 2010, amended April 2011), Tables 10-7 and 10-8 (resistance and utilisation)"
     ]
@@ -1352,7 +1346,8 @@
     },
     "warnings": [],
     "references": [
-     "DNV-RP-B401 (May 2021), Sec. 4.7 to 4.9 (mass, count and depleted geometry)",
+     "DNV-RP-B401 (May 2021), Sec. 4.7 to 4.9 (mass, count and resistance)",
+     "DNV-RP-B401 (October 2010, amended April 2011), Sec. 7.9.3 to 7.9.6 (depleted geometry for all selections)",
      "DNV-RP-B401 (May 2021), Table 8-6 and Sec. 2.4.2 (ambient seawater design values)",
      "DNV-RP-B401 (May 2021), Tables 8-7 and 8-8 (resistance and utilisation)"
     ]
@@ -1407,7 +1402,8 @@
     },
     "warnings": [],
     "references": [
-     "DNVGL-RP-B401 (June 2017), Sec. 7.7 to 7.9 (mass, count and depleted geometry)",
+     "DNVGL-RP-B401 (June 2017), Sec. 7.7 to 7.9 (mass, count and resistance)",
+     "DNV-RP-B401 (October 2010, amended April 2011), Sec. 7.9.3 to 7.9.6 (depleted geometry for all selections)",
      "DNVGL-RP-B401 (June 2017), Table A-6 and Sec. 5.4.1 (ambient seawater design values)",
      "DNVGL-RP-B401 (June 2017), Tables A-7 and A-8 (resistance and utilisation)"
     ]
@@ -1463,7 +1459,8 @@
     },
     "warnings": [],
     "references": [
-     "DNV-RP-B401 (2005, with 2008 amendments), Sec. 7.7 to 7.9 (mass, count and depleted geometry)",
+     "DNV-RP-B401 (2005, with 2008 amendments), Sec. 7.7 to 7.9 (mass, count and resistance)",
+     "DNV-RP-B401 (October 2010, amended April 2011), Sec. 7.9.3 to 7.9.6 (depleted geometry for all selections)",
      "DNV-RP-B401 (2005, with 2008 amendments), Table 10-6 and Sec. 5.4.1 (ambient seawater design values)",
      "DNV-RP-B401 (2005, with 2008 amendments), Tables 10-7 and 10-8 (resistance and utilisation)"
     ]
@@ -1519,7 +1516,8 @@
     },
     "warnings": [],
     "references": [
-     "DNV-RP-B401 (October 2010, amended April 2011), Sec. 7.7 to 7.9 (mass, count and depleted geometry)",
+     "DNV-RP-B401 (October 2010, amended April 2011), Sec. 7.7 to 7.9 (mass, count and resistance)",
+     "DNV-RP-B401 (October 2010, amended April 2011), Sec. 7.9.3 to 7.9.6 (depleted geometry for all selections)",
      "DNV-RP-B401 (October 2010, amended April 2011), Table 10-6 and Sec. 5.4.1 (ambient seawater design values)",
      "DNV-RP-B401 (October 2010, amended April 2011), Tables 10-7 and 10-8 (resistance and utilisation)"
     ]
@@ -2587,7 +2585,7 @@
     "first_year": 1990,
     "last_year": 2000
    },
-   "refused": "Input refused. the data on file covers 2005 to 2026"
+   "refused": "Input refused. first_year: must be at least 2005; last_year: must be at least 2005"
   },
   {
    "tool": "bsee_production_lookup",
@@ -2603,9 +2601,9 @@
  ],
  "review_basis": {
   "decline_and_eur": "The digitalmodel regression and fixed-month forecast are the numeric baseline. History uses actual calendar month lengths. The screen stops at the first fitted rate at or below the economic limit. Boundary and near-flat regression cases are checked in mcp-audit.test.js.",
-  "cathodic_protection_anode_design": "Calculated in Python. B401 geometric procedure (2005/2010/2017 Sec. 7.9.3–7.9.6; 2021 Sec. 4.9.3–4.9.6). Stand-off: final cylinder, length 0.90 L. Long flush: final semicylinder, length 0.90 L. Both use remaining net mass at assumed 2750 kg/m3, neglecting insert volume. Short rectangular flush: fresh exposed area Lw + 2(L+w)t, final area Lw. Evaluate fresh and final resistance, divide 0.25 V by resistance before rounding, and ceil each current requirement independently.",
+  "cathodic_protection_anode_design": "Calculated in Python. The geometry for all selections follows DNV-RP-B401 October 2010 (amended April 2011), 7.9.3 to 7.9.6. The edition-specific capacity, voltage and utilisation references follow digitalmodel.cathodic_protection.b401_tables. Stand-off: final cylinder, length 0.90 L. Long flush: final semicylinder, length 0.90 L. Both use remaining net mass at assumed 2750 kg/m3, neglecting insert volume. Short rectangular flush: fresh exposed area Lw + 2(L+w)t, final area Lw. Evaluate fresh and final resistance, divide 0.25 V by resistance before rounding, and ceil each current requirement independently.",
   "weather_window": "Independent run-length count: sum all hours in contiguous runs with Hs <= limit and duration >= required_duration_hours; divide by all record hours and multiply by 100. A target uses that percentage. Other persistence statistics retain their original basis.",
-  "sn_fatigue_life": "Curve data and numerical benchmark from digitalmodel.fatigue.c203_sn_tables and weld_fatigue_quickcheck. Verified edition for curve references: DNV-RP-C203 October 2011, Tables 2-1 to 2-3.",
-  "bsee_production_lookup": "Lease G35662 has no rows in the bundled CSV in 2020 or 2021. Missing annual volumes are null; totals sum reported volumes."
+  "sn_fatigue_life": "Curve data and numerical benchmark from digitalmodel.fatigue.c203_sn_tables and weld_fatigue_quickcheck. DNV-RP-C203 October 2011, Tables 2-1 to 2-3. The pyLife port joins both segments continuously at the knee from the first slope. The tabulated second intercept is reported for reference. Only occupied bins contribute to damage and low-cycle screening.",
+  "bsee_production_lookup": "The bundled OGOR-A manifest covers 2005 through September 2026. Both input years are bounded by those source years. Lease G35662 has no rows in the bundled CSV in 2020 or 2021. Missing annual volumes are null. Totals sum reported volumes."
  }
 }

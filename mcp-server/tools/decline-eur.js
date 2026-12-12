@@ -63,7 +63,9 @@ function monthlyRate(qi, diPerYear, b, month) {
   if (qi <= 0) return 0.0;
   if (diPerYear <= 0) return qi;
   const t = month / 12.0;
-  if (b === 0) return qi * Math.exp(-diPerYear * t);
+  // Combine the terms before exponentiation. The decay factor alone can
+  // round to zero even when the forecast rate still exceeds the limit.
+  if (b === 0) return Math.exp(Math.log(qi) - diPerYear * t);
   return qi / (1.0 + b * diPerYear * t) ** (1.0 / b);
 }
 

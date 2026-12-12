@@ -6,6 +6,14 @@ const decline = require('../../mcp-server/tools/decline-eur');
 const bsee = require('../../mcp-server/tools/bsee-lookup');
 const { pyRound, fsum, percentile } = require('../../mcp-server/numeric');
 
+test('an exponential factor can underflow before the fitted rate reaches the limit', () => {
+  const { result } = decline.compute({ ...decline.example, economic_limit_bopd: 1e-300,
+    monthly_oil_rate_bopd: [1e6, 1e6, 1e6, 1e-203, 1e-203, 1e-203] });
+  // Independent log-linear fit at days 0,31,60,91,121,152 evaluated at day 182.625.
+  expect(result.months_to_economic_limit).toBe(1);
+  expect(result.forecast[0].oil_rate_bopd / 1.169034258e-288).toBeCloseTo(1, 9);
+});
+
 test('the monthly forecast stops when the fitted rate reaches the economic limit', () => {
   const args = { ...decline.example, max_forecast_months: 1 };
   const first = decline.compute(args).result.forecast[0];
@@ -56,18 +64,66 @@ test('mixed BSEE coverage names the missing years and sums only the reported yea
 });
 
 test.each([
+  ['both codes blank', 'lease,field,year,oil_bbl,gas_mcf,water_bbl\n,,2024,1,2,3\n'],
+  ['invalid code', 'lease,field,year,oil_bbl,gas_mcf,water_bbl\nG1234,GC-12,2024,1,2,3\n'],
   ['missing volume', 'lease,field,year,oil_bbl,gas_mcf,water_bbl\nG1234,GC123,2024,,2,3\n'],
   ['missing column', 'lease,field,year,water_bbl,gas_mcf,typo\nG1234,GC123,2024,3,2,1\n'],
-  ['undeclared source year', 'lease,field,year,oil_bbl,gas_mcf,water_bbl\nG1234,GC123,2023,1,2,3\n'],
+  ['undeclared source year', 'lease,field,year,oil_bbl,gas_mcf,water_bbl\nG1234,GC123,2004,1,2,3\n'],
 ])('a checksummed but malformed BSEE table is refused for %s', (_label, csv) => {
   const manifest = {
     rows: 1, csv_sha256: crypto.createHash('sha256').update(csv).digest('hex'),
-    years: { 2024: { months_covered: 12 } },
+    years: require('../../mcp-server/data/bsee_annual_production.json').years,
   };
   jest.isolateModules(() => {
     const lookup = require('../../mcp-server/tools/bsee-lookup');
     const read = jest.spyOn(fs, 'readFileSync')
       .mockReturnValueOnce(JSON.stringify(manifest)).mockReturnValueOnce(csv);
+    try {
+      expect(() => lookup.loadTable()).toThrow(/BSEE table/);
+    } finally {
+      read.mockRestore();
+    }
+  });
+});
+
+test('one missing identifier leaves the other index intact', () => {
+  const { byLease, byField } = bsee.loadTable();
+  expect(byLease.has('')).toBe(false);
+  expect(byField.has('')).toBe(false);
+  expect(byLease.get('G05889').get(2014)[2]).toBe(184593);
+  expect(byField.get('BM002').get(2024)[0]).toBe(1232325);
+});
+
+test('a changed production table cannot populate the lookup cache', () => {
+  jest.isolateModules(() => {
+    const lookup = require('../../mcp-server/tools/bsee-lookup');
+    const manifest = require('../../mcp-server/data/bsee_annual_production.json');
+    const read = jest.spyOn(fs, 'readFileSync')
+      .mockReturnValueOnce(JSON.stringify(manifest)).mockReturnValueOnce('changed');
+    try {
+      expect(() => lookup.loadTable()).toThrow(/sha256/);
+    } finally {
+      read.mockRestore();
+    }
+    expect(lookup.loadTable().byField.has('GC478')).toBe(true);
+  });
+});
+
+test('the lookup schema advertises only the bundled production years', () => {
+  for (const field of ['first_year', 'last_year']) {
+    expect(bsee.inputSchema.properties[field]).toMatchObject({ minimum: 2005, maximum: 2026 });
+  }
+});
+
+test.each([
+  ['sha256', undefined], ['retrieved_utc', 'bad date'], ['months_covered', 12],
+  ['source_url', ''], ['last_month', '202613'], ['retrieved_utc', '2026-02-30T00:00:00Z'],
+])('incomplete or inconsistent BSEE provenance is refused for %s', (key, value) => {
+  const description = JSON.parse(fs.readFileSync(require.resolve('../../mcp-server/data/bsee_annual_production.json'), 'utf8'));
+  description.years['2026'][key] = value;
+  jest.isolateModules(() => {
+    const lookup = require('../../mcp-server/tools/bsee-lookup');
+    const read = jest.spyOn(fs, 'readFileSync').mockReturnValueOnce(JSON.stringify(description));
     try {
       expect(() => lookup.loadTable()).toThrow(/BSEE/);
     } finally {

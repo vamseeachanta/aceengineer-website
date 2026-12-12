@@ -26,6 +26,14 @@ test('mapped IPv4 shares the native IPv4 allowance for the same address only', (
   expect(ping('192.0.2.6')).toBe(429);
 });
 
+test('scoped IPv6 sockets are normalized and missing client addresses share one allowance', () => {
+  const ping = pingClient();
+  expect(ping('fe80::1%eth0')).toBe(200);
+  expect(ping('fe80::1')).toBe(429);
+  expect(ping()).toBe(200);
+  expect(ping('invalid')).toBe(429);
+});
+
 test('overflow requests have a bounded allowance without evicting exact counters', () => {
   let now = 0;
   const ping = pingClient({ maxTrackedClients: 1, callsPerMinute: 2, clock: () => now });
@@ -38,4 +46,18 @@ test('overflow requests have a bounded allowance without evicting exact counters
   now = 60000;
   expect(ping('192.0.2.1')).toBe(200);
   expect(ping('192.0.2.2')).toBe(200);
+});
+
+test('the production counter limit preserves existing budgets and resets at the minute boundary', () => {
+  let now = 0;
+  const ping = pingClient({ clock: () => now });
+  for (let i = 0; i < 4096; i += 1) {
+    expect(ping(`2001:db8:${i.toString(16)}::1`)).toBe(200);
+  }
+  expect(ping('192.0.2.1')).toBe(200);
+  expect(ping('192.0.2.1')).toBe(429);
+  expect(ping('2001:db8::1')).toBe(429);
+  now = 60000;
+  expect(ping('192.0.2.1')).toBe(200);
+  expect(ping('2001:db8::1')).toBe(200);
 });

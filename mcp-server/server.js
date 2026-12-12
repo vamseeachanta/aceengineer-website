@@ -1,8 +1,8 @@
 'use strict';
 
 // Stateless MCP server over Streamable HTTP: POST one JSON-RPC message in,
-// one application/json reply out. No sessions, no server-sent events, no
-// state between requests, no outbound calls.
+// one application/json reply out. Only rate counters persist between
+// requests. Calculations make no outbound calls.
 //
 // Two protocol eras are served on the same endpoint:
 // - legacy (2025-11-25 and earlier): initialize, notifications/initialized,
@@ -13,6 +13,7 @@
 // is served as 2026-07-28; an initialize request selects legacy behaviour.
 
 const crypto = require('crypto');
+const { isIP } = require('node:net');
 const { validate } = require('./validate');
 const { RefusedInput } = require('./tools/common');
 
@@ -45,7 +46,10 @@ const META_CAPABILITIES = 'io.modelcontextprotocol/clientCapabilities';
 const META_SERVER_INFO = 'io.modelcontextprotocol/serverInfo';
 
 const MAX_BODY_BYTES = 64 * 1024;
-const CALLS_PER_MINUTE = 300; // per server instance
+const CALLS_PER_MINUTE = 300; // per IPv4 address or IPv6 /64 on this instance
+const MAX_TRACKED_CLIENTS = 4096;
+const OVERFLOW_BUCKETS = 1024;
+const MAX_JSON_DEPTH = 10;
 const REPO = 'https://github.com/vamseeachanta/aceengineer-website';
 const ENDPOINT = 'https://www.aceengineer.com/api/mcp';
 
@@ -94,7 +98,11 @@ function buildEnvelope(tool, args, digest, outcome, env) {
     tool: tool.name,
     result: outcome.result,
     warnings: outcome.warnings,
-    method: { description: outcome.method, references: outcome.references },
+    method: {
+      description: outcome.method,
+      references: outcome.references,
+      ...(outcome.citations ? { citations: outcome.citations } : {}),
+    },
     assumptions: outcome.assumptions,
     validity_range: outcome.validity_range,
     inputs: args,
@@ -113,18 +121,58 @@ function textResult(text, isError) {
   return { content: [{ type: 'text', text }], isError };
 }
 
+function rateKey(ip) {
+  const family = isIP(ip);
+  if (family === 4) return ip;
+  if (family !== 6) return 'unknown';
+  // Canonical hexadecimal groups also cover IPv6 with an embedded IPv4 suffix.
+  const address = new URL(`http://[${ip.split('%')[0]}]`).hostname.slice(1, -1);
+  const [head, tail] = address.split('::');
+  const groups = head ? head.split(':') : [];
+  if (tail !== undefined) {
+    const suffix = tail ? tail.split(':') : [];
+    groups.push(...Array(8 - groups.length - suffix.length).fill('0'), ...suffix);
+  }
+  if (groups.slice(0, 6).join(':') === '0:0:0:0:0:ffff') {
+    // Return the native IPv4 key for an IPv4-mapped socket or proxy address.
+    const hi = parseInt(groups[6], 16);
+    const lo = parseInt(groups[7], 16);
+    return [hi >>> 8, hi & 255, lo >>> 8, lo & 255].join('.');
+  }
+  return groups.slice(0, 4).join(':');
+}
+
 class RateWindow {
-  constructor(limit, clock) {
+  constructor(limit, clock, maxClients = MAX_TRACKED_CLIENTS) {
     this.limit = limit;
     this.clock = clock;
-    this.events = [];
+    this.maxClients = maxClients;
+    this.minute = null;
+    this.counts = new Map();
+    this.overflow = new Uint32Array(OVERFLOW_BUCKETS);
+    this.overflowKey = crypto.randomBytes(16);
   }
 
-  allow() {
-    const now = this.clock();
-    while (this.events.length && now - this.events[0] >= 60000) this.events.shift();
-    if (this.events.length >= this.limit) return false;
-    this.events.push(now);
+  allow(clientIp) {
+    const minute = Math.floor(this.clock() / 60000);
+    if (this.minute !== minute) {
+      this.minute = minute;
+      this.counts.clear();
+      this.overflow.fill(0);
+    }
+    const key = rateKey(clientIp);
+    const count = this.counts.get(key) || 0;
+    if (!count && this.counts.size >= this.maxClients) {
+      // Overflow clients share fixed-size buckets. A per-instance key makes the
+      // bucket assignments independent of publicly predictable IP prefixes.
+      const digest = crypto.createHmac('sha256', this.overflowKey).update(key).digest();
+      const bucket = digest.readUInt32BE() % this.overflow.length;
+      if (this.overflow[bucket] >= this.limit) return false;
+      this.overflow[bucket] += 1;
+      return true;
+    }
+    if (count >= this.limit) return false;
+    this.counts.set(key, count + 1);
     return true;
   }
 }
@@ -138,13 +186,8 @@ function callTool(params, ctx) {
   if (!tool) return { error: { code: ERR.INVALID_PARAMS, message: 'Unknown tool: use a name from tools/list' } };
   const args = params.arguments === undefined ? {} : params.arguments;
   const started = Date.now();
-  const digest = inputHash(tool.name, args);
   let status = 'error';
   try {
-    if (!ctx.rate.allow()) {
-      status = 'rate_limited';
-      return { result: textResult('The server is at its calls-per-minute limit, which all users share. Try again in a minute.', true) };
-    }
     const invalid = validate(tool.inputSchema, args);
     if (invalid) {
       status = 'invalid_input';
@@ -155,6 +198,7 @@ function callTool(params, ctx) {
       status = 'invalid_input';
       return { result: textResult(`Input refused. ${cross}`, true) };
     }
+    const digest = inputHash(tool.name, args);
     const outcome = tool.compute(args);
     const envelope = buildEnvelope(tool, args, digest, outcome, ctx.env);
     if (!allFinite(envelope)) throw new Error('non-finite result');
@@ -174,7 +218,7 @@ function callTool(params, ctx) {
     // The message of an unexpected error may repeat an input value; never return it.
     return { result: textResult('The calculation could not be completed for these inputs.', true) };
   } finally {
-    log({ event: 'mcp_tool_call', tool: tool.name, input_hash: digest, duration_ms: Date.now() - started, status }, ctx.options);
+    log({ event: 'mcp_tool_call', tool: tool.name, duration_ms: Date.now() - started, status }, ctx.options);
   }
 }
 
@@ -294,7 +338,7 @@ function dispatch(message, headers, ctx) {
       error: {
         code: ERR.UNSUPPORTED_VERSION,
         message: 'Unsupported protocol version',
-        data: { supported: [...MODERN_VERSIONS, ...LEGACY_VERSIONS], requested: String(requested).slice(0, 40) },
+        data: { supported: [...MODERN_VERSIONS, ...LEGACY_VERSIONS], requested: typeof requested === 'string' ? requested.slice(0, 40) : null },
       },
     });
   }
@@ -323,7 +367,7 @@ function dispatch(message, headers, ctx) {
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Accept, MCP-Protocol-Version, Mcp-Method, Mcp-Name, Mcp-Session-Id, Last-Event-ID',
   'Access-Control-Max-Age': '86400',
 };
@@ -331,13 +375,18 @@ const CORS_HEADERS = {
 function json(status, body, extra = {}) {
   return {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...CORS_HEADERS, ...extra },
+    headers: {
+      ...(body === null ? {} : { 'Content-Type': 'application/json; charset=utf-8' }),
+      'Cache-Control': 'no-store',
+      ...CORS_HEADERS,
+      ...extra,
+    },
     body: body === null ? '' : JSON.stringify(body),
   };
 }
 
 /**
- * The server is public, read-only and keeps no credentials or state, so a
+ * The server is public, read-only and keeps no credentials or sessions, so a
  * cross-site page can read nothing through it that it could not read by
  * calling it directly. Origin is still checked (MCP transport rule): a
  * present Origin must be an https origin or a loopback http origin.
@@ -367,40 +416,54 @@ function info() {
   };
 }
 
-function createHandler(options = {}) {
+function withinDepth(value, remaining) {
+  if (value === null || typeof value !== 'object') return true;
+  if (remaining === 0) return false;
+  return Object.values(value).every(child => withinDepth(child, remaining - 1));
+}
+
+function bodyTooLarge() {
+  return json(413, rpcReply(413, null, { error: { code: ERR.INVALID_REQUEST, message: `Request body over ${MAX_BODY_BYTES} bytes` } }).body);
+}
+
+function createEndpoint(options) {
   const ctx = {
     options,
     env: options.env || process.env,
-    rate: new RateWindow(options.callsPerMinute || CALLS_PER_MINUTE, options.clock || Date.now),
+    rate: new RateWindow(options.callsPerMinute || CALLS_PER_MINUTE, options.clock || Date.now, options.maxTrackedClients),
   };
 
-  /**
-   * request: { method, headers (lower-case keys), body (string, Buffer or undefined), bodyTooLarge }
-   * returns: { status, headers, body (string) }
-   */
-  return function handle(request) {
+  function preflight(request) {
     const headers = request.headers || {};
     const method = (request.method || 'GET').toUpperCase();
-    if (method === 'OPTIONS') return json(204, null);
-    if (method !== 'POST') {
-      return json(405, { error: 'Method not allowed. Send MCP JSON-RPC messages with POST.', ...info() }, { Allow: 'POST, OPTIONS' });
+    if (method === 'POST' && !ctx.rate.allow(request.clientIp || 'unknown')) {
+      return json(429, { error: 'Too many requests. Try again in a minute.' }, { 'Retry-After': '60' });
     }
     if (!originAllowed(header(headers, 'origin'))) {
       return json(403, rpcReply(403, null, { error: { code: ERR.INVALID_REQUEST, message: 'Origin not allowed' } }).body);
     }
-    const contentType = String(header(headers, 'content-type') || '').toLowerCase();
-    if (!contentType.startsWith('application/json')) {
+    if (method === 'OPTIONS') return json(204, null);
+    if (method !== 'POST') {
+      return json(405, { error: 'Method not allowed. Send MCP JSON-RPC messages with POST.', ...info() }, { Allow: 'POST, OPTIONS' });
+    }
+    const contentType = String(header(headers, 'content-type') || '').split(';', 1)[0].trim().toLowerCase();
+    if (contentType !== 'application/json') {
       return json(415, rpcReply(415, null, { error: { code: ERR.INVALID_REQUEST, message: 'Content-Type must be application/json' } }).body);
     }
-    const raw = request.body === undefined || request.body === null ? '' : request.body;
-    if (request.bodyTooLarge || Buffer.byteLength(raw) > MAX_BODY_BYTES) {
-      return json(413, rpcReply(413, null, { error: { code: ERR.INVALID_REQUEST, message: `Request body over ${MAX_BODY_BYTES} bytes` } }).body);
-    }
+    if (Number(header(headers, 'content-length')) > MAX_BODY_BYTES) return bodyTooLarge();
+    return null;
+  }
+
+  function processBody(raw, headers) {
+    if (Buffer.byteLength(raw) > MAX_BODY_BYTES) return bodyTooLarge();
     let message;
     try {
       message = JSON.parse(String(raw));
     } catch {
       return json(400, rpcReply(400, null, { error: { code: ERR.PARSE, message: 'Parse error: the body is not valid JSON' } }).body);
+    }
+    if (!withinDepth(message, MAX_JSON_DEPTH)) {
+      return json(400, rpcReply(400, null, { error: { code: ERR.INVALID_REQUEST, message: `Maximum JSON nesting depth is ${MAX_JSON_DEPTH}` } }).body);
     }
     if (Array.isArray(message)) {
       return json(400, rpcReply(400, null, { error: { code: ERR.INVALID_REQUEST, message: 'Batches are not supported: send one JSON-RPC message per request' } }).body);
@@ -409,15 +472,15 @@ function createHandler(options = {}) {
       return json(400, rpcReply(400, null, { error: { code: ERR.INVALID_REQUEST, message: 'Invalid request: not a JSON-RPC 2.0 message' } }).body);
     }
     const hasId = Object.prototype.hasOwnProperty.call(message, 'id');
+    const validId = typeof message.id === 'string' || Number.isFinite(message.id);
     if (typeof message.method !== 'string') {
       // A response from the client, or a malformed request.
-      if (hasId && ('result' in message || 'error' in message)) return json(202, null);
-      return json(400, rpcReply(400, hasId ? message.id : null, { error: { code: ERR.INVALID_REQUEST, message: 'Invalid request: method missing' } }).body);
+      if (hasId && (validId || message.id === null) && ('result' in message || 'error' in message)) return json(202, null);
+      return json(400, rpcReply(400, validId ? message.id : null, { error: { code: ERR.INVALID_REQUEST, message: 'Invalid request: method missing' } }).body);
     }
     if (!hasId) return json(202, null); // notification
-    const idType = typeof message.id;
-    if (message.id === null || !(idType === 'string' || idType === 'number')) {
-      return json(400, rpcReply(400, null, { error: { code: ERR.INVALID_REQUEST, message: 'Invalid request: id must be a string or number' } }).body);
+    if (!validId) {
+      return json(400, rpcReply(400, null, { error: { code: ERR.INVALID_REQUEST, message: 'Invalid request: id must be a string or finite number' } }).body);
     }
     if (message.params !== undefined && (message.params === null || typeof message.params !== 'object' || Array.isArray(message.params))) {
       return json(400, rpcReply(400, message.id, { error: { code: ERR.INVALID_PARAMS, message: 'params must be an object' } }).body);
@@ -428,6 +491,18 @@ function createHandler(options = {}) {
     } catch {
       return json(500, rpcReply(500, message.id, { error: { code: ERR.INTERNAL, message: 'Internal error' } }).body);
     }
+  }
+
+  return { preflight, processBody };
+}
+
+function createHandler(options = {}) {
+  const endpoint = createEndpoint(options);
+  return function handle(request) {
+    const rejection = endpoint.preflight(request);
+    if (rejection) return rejection;
+    if (request.bodyTooLarge) return bodyTooLarge();
+    return endpoint.processBody(request.body ?? '', request.headers || {});
   };
 }
 
@@ -435,44 +510,35 @@ function createHandler(options = {}) {
 // Node / Vercel adapter
 // ---------------------------------------------------------------------------
 
-function readRawBody(req) {
-  // On Vercel the platform may already have buffered the body behind a lazy
-  // req.body getter; reading that getter parses it, so a parse failure there
-  // is reported as a JSON parse error.
-  if ('body' in req) {
-    let body;
-    try {
-      body = req.body;
-    } catch {
-      return Promise.resolve({ body: '{' });
-    }
-    if (body === undefined || body === null) return Promise.resolve({ body: '' });
-    if (Buffer.isBuffer(body) || typeof body === 'string') return Promise.resolve({ body });
-    return Promise.resolve({ body: JSON.stringify(body) });
+async function readRawBody(req) {
+  const chunks = [];
+  let size = 0;
+  // Preserve the socket long enough to send 413 when the stream crosses the limit.
+  for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+    size += Buffer.byteLength(chunk);
+    if (size > MAX_BODY_BYTES) return null;
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
   }
-  if (req.readableEnded) return Promise.resolve({ body: '' });
-  return new Promise((resolve, reject) => {
-    const chunks = [];
-    let size = 0;
-    let tooLarge = false;
-    req.on('data', chunk => {
-      size += chunk.length;
-      if (size > MAX_BODY_BYTES) tooLarge = true;
-      else chunks.push(chunk);
-    });
-    req.on('end', () => resolve({ body: Buffer.concat(chunks), bodyTooLarge: tooLarge }));
-    req.on('error', reject);
-  });
+  return Buffer.concat(chunks, size);
 }
 
 function nodeHandler(options = {}) {
-  const handle = createHandler({ log: entry => console.log(JSON.stringify(entry)), ...options });
+  const env = options.env || process.env;
+  const endpoint = createEndpoint({ log: entry => console.log(JSON.stringify(entry)), ...options, env });
   return async function mcp(req, res) {
     let reply;
     try {
       const method = (req.method || 'GET').toUpperCase();
-      const { body, bodyTooLarge } = method === 'POST' ? await readRawBody(req) : { body: '' };
-      reply = handle({ method, headers: req.headers || {}, body, bodyTooLarge });
+      const headers = req.headers || {};
+      const forwarded = header(headers, 'x-vercel-forwarded-for');
+      const clientIp = env.VERCEL === '1' && isIP(forwarded) ? forwarded : req.socket?.remoteAddress;
+      reply = endpoint.preflight({ method, headers, clientIp });
+      if (!reply) {
+        const body = await readRawBody(req);
+        reply = body === null ? bodyTooLarge() : endpoint.processBody(body, headers);
+      }
+      // A rejected POST may still be uploading. Close after sending the reply.
+      if (method === 'POST' && !req.readableEnded) res.setHeader('Connection', 'close');
     } catch {
       reply = json(500, rpcReply(500, null, { error: { code: ERR.INTERNAL, message: 'Internal error' } }).body);
     }

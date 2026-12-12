@@ -1,10 +1,8 @@
 /**
  * Public read-only MCP endpoint (api/mcp.js -> mcp-server/server.js).
  *
- * Parity: every golden case in fixtures/mcp-golden.json was computed by the
- * digitalmodel Python functions each tool names; the JS port must match
- * numbers to 1e-9 relative, integers and strings exactly, and refusals word
- * for word.
+ * The fixture records the digitalmodel baseline and independent reference
+ * calculations for the corrected engineering cases.
  */
 const fs = require('fs');
 const path = require('path');
@@ -36,7 +34,7 @@ function server(options = {}) {
 
 function expectClose(actual, expected, where) {
   if (typeof expected === 'number') {
-    expect(typeof actual).toBe('number');
+    expect(Number.isFinite(actual)).toBe(true);
     if (Number.isInteger(expected) && Math.abs(expected) < 2 ** 53 && Number.isInteger(actual) && !where.includes('_bopd')) {
       // integers that are counts or volumes must match exactly
       if (/(oil_bbl|gas_mcf|water_bbl|year|months|number_of|cycles|mass|initial_current|final_current)$/.test(where)) {
@@ -44,8 +42,7 @@ function expectClose(actual, expected, where) {
         return;
       }
     }
-    const scale = Math.max(Math.abs(expected), 1e-12);
-    if (Math.abs(actual - expected) / scale > 1e-9) {
+    if (Math.abs(actual - expected) > 1e-9 * Math.abs(expected)) {
       throw new Error(`${where}: ${actual} differs from ${expected}`);
     }
     return;
@@ -70,7 +67,7 @@ function stripReworded(result) {
   return JSON.parse(JSON.stringify(result, (key, value) => (REWORDED.has(key) ? undefined : value)));
 }
 
-describe('golden parity with the digitalmodel functions', () => {
+describe('golden parity with the documented reference calculations', () => {
   const { call } = server();
   test('the fixture covers every tool with good and refused inputs', () => {
     expect(golden.notice).toBe(NOTICE);
@@ -356,6 +353,20 @@ describe('result envelope', () => {
     expect(call(tool.name, reversed).structuredContent.input_hash).toBe(call(tool.name, tool.example).structuredContent.input_hash);
   });
 
+  test('publishes the engineering citations supplied by each calculation', () => {
+    const { call } = server();
+    for (const tool of TOOLS) {
+      const citations = tool.compute(tool.example).citations;
+      const method = call(tool.name, tool.example).structuredContent.method;
+      if (['sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design'].includes(tool.name)) {
+        expect(citations.length).toBeGreaterThan(0);
+        expect(method.citations).toEqual(citations);
+      } else {
+        expect(method).not.toHaveProperty('citations');
+      }
+    }
+  });
+
   test('every link in the envelopes points at a page the site builds', () => {
     for (const tool of TOOLS) {
       for (const url of Object.values(tool.links)) {
@@ -390,6 +401,10 @@ describe('HTTP transport', () => {
     expect(reply.status).toBe(204);
     expect(reply.headers['Access-Control-Allow-Origin']).toBe('*');
     expect(reply.headers['Access-Control-Allow-Headers']).toMatch(/MCP-Protocol-Version/);
+    expect(reply.headers['Access-Control-Allow-Methods']).toBe('POST, OPTIONS');
+    expect(reply.headers['Content-Type']).toBeUndefined();
+    expect(handle({ method: 'OPTIONS', headers: { origin: 'null' } }).status).toBe(403);
+    expect(post({ jsonrpc: '2.0', method: 'notifications/initialized' }).headers['Content-Type']).toBeUndefined();
   });
 
   test('replies are application/json and not cached', () => {
@@ -426,23 +441,60 @@ describe('HTTP transport', () => {
     expect(post({ jsonrpc: '2.0', id: 1, result: {} }).status).toBe(202);
   });
 
-  test('the per-instance call ceiling answers a tool error, not an HTTP error', () => {
-    const limited = server({ callsPerMinute: 2, clock: () => 0 });
-    const tool = TOOLS[1];
-    expect(limited.call(tool.name, tool.example).isError).toBe(false);
-    expect(limited.call(tool.name, tool.example).isError).toBe(false);
-    const third = limited.call(tool.name, tool.example);
-    expect(third.isError).toBe(true);
-    expect(third.content[0].text).toMatch(/calls-per-minute limit/);
+  test('each client has a POST budget even for invalid JSON and discovery', () => {
+    let time = 0;
+    const { handle } = server({ callsPerMinute: 2, clock: () => time });
+    const ping = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' });
+    const send = (clientIp, body) => handle({ method: 'POST', headers: JSON_HEADERS, clientIp, body });
+    expect(send('192.0.2.1', '{').status).toBe(400);
+    expect(send('192.0.2.1', JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' })).status).toBe(200);
+    const limited = send('192.0.2.1', ping);
+    expect(limited.status).toBe(429);
+    expect(limited.headers['Retry-After']).toBe('60');
+    expect(send('192.0.2.2', ping).status).toBe(200);
+    time = 60000;
+    expect(send('192.0.2.1', ping).status).toBe(200);
   });
 
-  test('log lines carry tool, hash, timing and status, never the inputs', () => {
+  test('requests exceeding the nesting limit are refused, including metadata', () => {
+    const nested = Array.from({ length: 10 }).reduce(value => ({ child: value }), {});
+    const reply = post({ jsonrpc: '2.0', id: 1, method: 'ping', params: { _meta: nested } });
+    expect(reply.status).toBe(400);
+    expect(reply.json.error.message).toMatch(/nesting/i);
+  });
+
+  test('numeric bounds require finite values and string length is checked before pattern', () => {
+    const { validate } = require('../../mcp-server/validate');
+    const schema = { type: 'object', properties: {
+      n: { type: 'number' }, s: { type: 'string', maxLength: 2, pattern: '^a+$' },
+    } };
+    for (const n of [NaN, Infinity, -Infinity]) expect(validate(schema, { n })).toMatch(/finite/);
+    expect(validate(schema, { s: 'bbb' })).toMatch(/at most 2 characters/);
+  });
+
+  test('only accepted tool inputs are hashed', () => {
+    const tool = TOOLS.find(t => t.name === 'weather_window');
+    const limited = server({ callsPerMinute: 2, clock: () => 0 });
+    const hash = jest.spyOn(require('node:crypto'), 'createHash');
+    try {
+      expect(limited.call(tool.name, {}).isError).toBe(true);
+      expect(hash).not.toHaveBeenCalled();
+      expect(limited.call(tool.name, tool.example).structuredContent.input_hash).toMatch(/^sha256:/);
+      expect(limited.post({ jsonrpc: '2.0', id: 1, method: 'tools/call',
+        params: { name: tool.name, arguments: tool.example } }).status).toBe(429);
+      expect(hash).toHaveBeenCalledTimes(1);
+    } finally {
+      hash.mockRestore();
+    }
+  });
+
+  test('log lines carry tool, timing and status', () => {
     const lines = [];
     const { call } = server({ log: entry => lines.push(entry) });
     const tool = TOOLS[3];
     call(tool.name, tool.example);
     expect(lines).toHaveLength(1);
-    expect(Object.keys(lines[0]).sort()).toEqual(['duration_ms', 'event', 'input_hash', 'status', 'tool']);
+    expect(Object.keys(lines[0]).sort()).toEqual(['duration_ms', 'event', 'status', 'tool']);
     expect(lines[0].status).toBe('ok');
     expect(JSON.stringify(lines[0])).not.toContain('monthly_oil_rate_bopd');
   });
@@ -469,24 +521,69 @@ describe('Node adapter used by the Vercel function', () => {
     expect(res.headers['content-type']).toMatch(/^application\/json/);
   });
 
-  test('uses a body the platform already parsed', async () => {
-    const req = { method: 'POST', headers: JSON_HEADERS, body: { jsonrpc: '2.0', id: 8, method: 'ping' } };
+  test('prefers the raw stream without accessing a platform body getter', async () => {
+    const req = Readable.from([Buffer.from(JSON.stringify({ jsonrpc: '2.0', id: 8, method: 'ping' }))]);
+    req.method = 'POST';
+    req.headers = JSON_HEADERS;
+    const get = jest.fn(() => { throw new Error('Unexpected body parser'); });
+    Object.defineProperty(req, 'body', { get });
     const res = fakeResponse();
     await quiet(req, res);
     expect(JSON.parse(res.body)).toEqual({ jsonrpc: '2.0', id: 8, result: {} });
+    expect(get).not.toHaveBeenCalled();
   });
 
-  test('a body getter that throws on bad JSON becomes a parse error', async () => {
-    const req = { method: 'POST', headers: JSON_HEADERS };
-    Object.defineProperty(req, 'body', { get() { throw new Error('Invalid JSON'); } });
+  test('rejects oversize content-length before opening the body', async () => {
+    const req = { method: 'POST', headers: { ...JSON_HEADERS, 'content-length': String(MAX_BODY_BYTES + 1) } };
     const res = fakeResponse();
     await quiet(req, res);
-    expect(res.statusCode).toBe(400);
-    expect(JSON.parse(res.body).error.code).toBe(-32700);
+    expect(res.statusCode).toBe(413);
+  });
+
+  test('rejects a chunked body over the byte limit before end of stream', async () => {
+    const { PassThrough } = require('node:stream');
+    const req = new PassThrough();
+    req.method = 'POST';
+    req.headers = JSON_HEADERS;
+    const res = fakeResponse();
+    const finished = quiet(req, res);
+    try {
+      req.write(Buffer.alloc(MAX_BODY_BYTES));
+      req.write(Buffer.alloc(1));
+      await new Promise(resolve => setImmediate(resolve));
+      expect(res.statusCode).toBe(413);
+    } finally {
+      req.end();
+      await finished;
+    }
+  });
+
+  test('only Vercel-supplied client addresses are trusted behind its proxy', async () => {
+    const ping = Buffer.from(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }));
+    const limit = { callsPerMinute: 1, clock: () => 0 };
+    const local = nodeHandler({ ...limit, env: {} });
+    const vercel = nodeHandler({ ...limit, env: { VERCEL: '1' } });
+    async function from(handler, forwarded) {
+      const req = Readable.from([ping]);
+      const read = jest.spyOn(req, 'iterator');
+      req.method = 'POST';
+      req.socket = { remoteAddress: '127.0.0.1' };
+      req.headers = { ...JSON_HEADERS, 'x-vercel-forwarded-for': forwarded };
+      const res = fakeResponse();
+      await handler(req, res);
+      if (res.statusCode === 429) expect(read).not.toHaveBeenCalled();
+      return res.statusCode;
+    }
+    expect(await from(local, '192.0.2.1')).toBe(200);
+    expect(await from(local, '192.0.2.2')).toBe(429);
+    expect(await from(vercel, '192.0.2.1')).toBe(200);
+    expect(await from(vercel, '192.0.2.2')).toBe(200);
+    expect(await from(vercel, '192.0.2.1')).toBe(429);
   });
 
   test('the api/mcp.js entry point exports the handler', () => {
     expect(typeof require('../../api/mcp')).toBe('function');
+    expect(require('../../api/mcp').config.api.bodyParser).toBe(false);
   });
 });
 
@@ -496,6 +593,7 @@ describe('deployment and client configuration files', () => {
   test('vercel.json bundles the data file with the function', () => {
     const vercel = readJson('vercel.json');
     expect(vercel.functions['api/mcp.js'].includeFiles).toBe('mcp-server/**');
+    expect(vercel.build.env.NODEJS_HELPERS).toBe('0');
   });
 
   test('the Claude Code marketplace and plugin point at the endpoint', () => {
@@ -519,10 +617,13 @@ describe('deployment and client configuration files', () => {
   test('the /mcp/ page gives the endpoint and the add commands for each client', () => {
     const html = fs.readFileSync(path.join(ROOT, 'content/mcp/index.html'), 'utf8');
     expect(html).toContain(ENDPOINT);
-    expect(html).toContain(`claude mcp add --transport http aceengineer ${ENDPOINT}`);
+    expect(html).toContain(`claude mcp add --scope user --transport http aceengineer ${ENDPOINT}`);
     expect(html).toContain('/plugin marketplace add vamseeachanta/aceengineer-website');
     expect(html).toContain('/plugin install aceengineer@aceengineer');
     expect(html).toContain('[mcp_servers.aceengineer]');
+    expect(html).toContain('Model Context Protocol (MCP)');
+    expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
+    expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|\u2014/i);
     for (const tool of TOOLS) expect(html).toContain(tool.name);
   });
 });

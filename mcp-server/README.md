@@ -10,18 +10,25 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
 - Tools (read-only, public methods and public data only): `sn_fatigue_life`,
   `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
-  `bsee_production_lookup`. Each is a JS port of digitalmodel functions, listed in
-  `ported_from` in its module; `tests/js/fixtures/mcp-golden.json` holds reference values
-  computed by those Python functions, and `tests/js/mcp-server.test.js` checks the port
-  against them to 1e-9 relative.
+  `bsee_production_lookup`. Four calculators adapt digitalmodel functions. The BSEE tool
+  reads a bundled snapshot. Reference cases and the basis for intentional differences from
+  the ports are in `tests/js/fixtures/mcp-golden.json`. Numerical comparisons use a
+  relative tolerance of 10⁻⁹.
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
   checks. Out-of-range values are refused, never clipped. Error text names the field and
   rule, never the value, and never includes a stack trace.
-- Limits: 64 KiB request body; a per-instance ceiling of 300 tool calls a minute.
-- Logs: one line per tool call with tool name, sha256 of the inputs, duration and status.
+- Limits: 64 KiB per request and a maximum JSON nesting depth of 10. Each function
+  instance allows 300 POSTs per minute per IPv4 address or IPv6 /64. Once the
+  exact counter table fills, additional clients share bounded overflow counters.
+  For edge enforcement, configure a Vercel WAF rate-limit rule for POST to
+  `/api/mcp` and its trailing-slash variant, keyed by source IP, returning HTTP 429
+  above 300 requests in 60 seconds per region. The project firewall configuration and its billing
+  are managed in Vercel. [Vercel rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting).
+- Tool-call logs contain the tool name, duration and status. The reproducibility
+  hash is returned in successful tool results and is omitted from application logs.
 - Data: `data/bsee_annual_production.csv`, summed from BSEE OGOR-A files listed with their
   sha256 and retrieval dates in `data/bsee_annual_production.json`. The table is checked
   against its recorded sha256 when first loaded. No outbound calls are made.
 - Dependencies: none beyond Node's standard library.
 
-Run the tests: `npx jest --selectProjects mcp-server`.
+Run `npm test -- --selectProjects mcp-server --runInBand` from the repository root.

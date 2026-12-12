@@ -6,3 +6,4 @@
 const { nodeHandler } = require('../mcp-server/server');
 
 module.exports = nodeHandler();
+module.exports.config = { api: { bodyParser: false } };

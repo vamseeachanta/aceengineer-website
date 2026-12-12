@@ -38,10 +38,8 @@ const T_REF_MM = 25.0;
 const MIN_ALLOWABLE_CYCLES = 1e4;
 const LOW_CYCLE_CAP_CYCLES = 1e5;
 
-const C203_LABEL = 'DNV-RP-C203 (2021)';
-const C203_VERIFIED_LABEL = 'DNV-RP-C203 (2011)';
-const TABLE = { air: 'Table 2-1', seawater_cp: 'Table 2-2', free_corrosion: 'Table 2-4' };
-const TABLE_VERIFIED = { air: 'Table 2-1', seawater_cp: 'Table 2-2', free_corrosion: 'Table 2-3' };
+const C203_LABEL = 'DNV-RP-C203 (2011)';
+const TABLE = { air: 'Table 2-1', seawater_cp: 'Table 2-2', free_corrosion: 'Table 2-3' };
 
 /** pyLife curve parameters for a class and environment. */
 function woehler(detailClass, environment) {
@@ -135,7 +133,7 @@ function compute(args) {
     const slope = applied < curve.sd ? curve.k2 : curve.k1;
     const allowable = curve.nd * (applied / curve.sd) ** -slope;
     if (!Number.isFinite(allowable) || allowable <= 0) {
-      throw new Error('allowable cycles must be positive and known');
+      throw new RefusedInput('allowable cycles fall outside the numeric range of this screen');
     }
     return { s, applied, cycles, allowable, damage: cycles / allowable };
   });
@@ -154,13 +152,16 @@ function compute(args) {
   }
   const blockDamage = fsum(bins.map(b => b.damage));
   const total = blockDamage * (args.design_life_years / args.histogram_period_years);
-  const lifeFactor = args.allowable_damage / total;
+  const fatigueLife = (args.allowable_damage / blockDamage) * args.histogram_period_years;
+  if (!Number.isFinite(total) || total <= 0 || !Number.isFinite(fatigueLife) || fatigueLife <= 0) {
+    throw new RefusedInput('fatigue damage or life falls outside the numeric range of this screen');
+  }
   return {
     result: {
       pass_fail: total <= args.allowable_damage ? 'PASS' : 'FAIL',
       miner_damage_over_design_life: total,
       allowable_damage: args.allowable_damage,
-      fatigue_life_years: lifeFactor * args.design_life_years,
+      fatigue_life_years: fatigueLife,
       fatigue_life_basis: 'time for Miner damage to reach allowable_damage',
       sn_curve: {
         ...curveReport(cls, env),
@@ -180,9 +181,11 @@ function compute(args) {
     references: [
       `${C203_LABEL} ${TABLE[env]} (S-N curve)`,
       `${C203_LABEL} Sec. 2.4 (S-N curves and thickness effect)`,
-      `Curve values verified against ${C203_VERIFIED_LABEL} ${TABLE_VERIFIED[env]}; whether the later `
-        + 'edition tabulates the same values is not established here',
     ],
+    citations: [{
+      code_id: 'dnv-rp-c203', publisher: 'DNV', revision: '2011-10', section: `Sec. 2.4, ${TABLE[env]}`,
+      wiki_path: 'wikis/engineering-standards/wiki/datasets/dnv-rp-c203-2011-sn/README.md', source_sibling: 'generic',
+    }],
     assumptions: [
       'The stress ranges are already those the detail class calls for (nominal or hot-spot); no stress '
         + 'concentration factor is applied.',
@@ -206,7 +209,7 @@ module.exports = {
     'Screen the fatigue life of a welded steel detail: DNV-RP-C203 S-N curve (classes B1 to W3; in air, '
     + 'seawater with cathodic protection, or free corrosion), thickness correction (t_ref 25 mm) and '
     + 'Palmgren-Miner damage from a stress-range histogram. Returns damage over the design life, fatigue '
-    + 'life, PASS or FAIL against the allowable damage, and the curve parameters. Not for tubular joints '
+    + 'life to allowable_damage (design fatigue factor already applied), PASS or FAIL, and curve parameters. Not for tubular joints '
     + '(T curve) or low-cycle fatigue. Show the notice in the result word for word.',
   inputSchema,
   crossCheck,

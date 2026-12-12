@@ -4,7 +4,7 @@
 // Covers the subset the tools use: object (properties, required,
 // additionalProperties false), array (items, minItems, maxItems), number and
 // integer (minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf),
-// string (pattern), enum and null. A value outside its bounds is refused, never
+// string (maxLength, pattern), enum and null. A value outside its bounds is refused, never
 // clipped. Messages name the field and the rule, never the value given.
 
 const MAX_REPORTED_ERRORS = 10;
@@ -21,6 +21,10 @@ function allowedTypes(schema) {
 }
 
 function checkNumber(schema, value, where, errors) {
+  if (!Number.isFinite(value)) {
+    errors.push(`${where}: must be a finite number`);
+    return;
+  }
   if (schema.minimum !== undefined && value < schema.minimum) {
     errors.push(`${where}: must be at least ${schema.minimum}`);
   }
@@ -72,6 +76,10 @@ function check(schema, value, where, errors) {
     return;
   }
   if (actual === 'string') {
+    if (schema.maxLength !== undefined && Array.from(value).length > schema.maxLength) {
+      errors.push(`${where}: must have at most ${schema.maxLength} characters`);
+      return;
+    }
     if (schema.pattern && !new RegExp(schema.pattern).test(value)) {
       errors.push(`${where}: must match the pattern ${schema.pattern}`);
     }

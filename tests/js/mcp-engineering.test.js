@@ -1,0 +1,75 @@
+const anode = require('../../mcp-server/tools/anode-design');
+const weather = require('../../mcp-server/tools/weather-window');
+const fatigue = require('../../mcp-server/tools/sn-fatigue-life');
+
+test.each(['C', 'C1'])('2011 air table uses k = 0.15 for class %s above 25 mm', detail => {
+  const { result } = fatigue.compute({ ...fatigue.example, detail_class: detail, thickness_mm: 50 });
+  expect(result.sn_curve.thickness_exponent_k).toBe(0.15);
+  expect(result.bins[0].thickness_corrected_stress_range_mpa).toBeCloseTo(90 * 2 ** 0.15, 10);
+});
+
+const plate = {
+  ...anode.example, anode_type: 'flush_mount', anode_equivalent_radius_m: null,
+  anode_width_m: 0.2, anode_thickness_m: 0.05, anode_net_mass_kg: 10,
+  anode_length_m: 0.5, anode_utilisation_factor: 0.8,
+};
+
+test('short flush plate exposes five faces initially and the footprint at depletion', () => {
+  const output = anode.compute(plate).result.one_anode;
+  expect(output.initial_resistance_ohm).toBeCloseTo(0.315 * 0.3 / Math.sqrt(0.17), 6);
+  expect(output.final_resistance_ohm).toBeCloseTo(0.315 * 0.3 / Math.sqrt(0.10), 6);
+});
+
+test('long flush anode at depletion is a shortened semicylinder', () => {
+  const output = anode.compute({ ...plate, anode_length_m: 1 }).result.one_anode;
+  const diameter = 2 * Math.sqrt(2 * 2 / (2750 * Math.PI * 0.9));
+  expect(output.final_resistance_ohm).toBeCloseTo(0.3 / (0.9 + diameter), 6);
+});
+
+test('a depleted semicylinder outside the long-form ratio cannot use the long resistance formula', () => {
+  const args = { ...plate, anode_length_m: 1, anode_width_m: 0.25, anode_thickness_m: 0.25,
+    anode_net_mass_kg: 170, anode_utilisation_factor: 0.5 };
+  const radius = Math.sqrt(2 * 85 / (2750 * Math.PI * 0.9));
+  expect(0.9).toBeLessThan(4 * 2 * radius);
+  expect(() => anode.compute(args)).toThrow(/depleted.*long flush/);
+});
+
+test.each([[0.5, 0.80], [0.8, 0.85]])('flush utilisation threshold at length %s', (length, cap) => {
+  const args = { ...plate, anode_length_m: length, anode_utilisation_factor: cap };
+  expect(anode.crossCheck(args)).toBeNull();
+  expect(anode.crossCheck({ ...args, anode_utilisation_factor: cap + 0.01 })).toMatch(/utilisation/);
+});
+
+test('mass plausibility accepts alloy at 2800 kg/m3 in the cylindrical envelope', () => {
+  const args = { ...anode.example, anode_length_m: 1, anode_equivalent_radius_m: 0.1 };
+  expect(() => anode.compute({ ...args, anode_net_mass_kg: Math.PI * 0.1 ** 2 * 2800 })).not.toThrow();
+});
+
+test('only hours in sufficiently long windows contribute to the workability target', () => {
+  const args = {
+    hs_series_m: [1, 3, 1, 1, 3, 1], hs_limit_m: 1, time_step_hours: 3,
+    required_duration_hours: 6, required_workability_pct: 50,
+  };
+  expect(weather.compute(args).result.workability_pct).toBeCloseTo(100 / 3);
+  expect(weather.compute(args).result.pass_fail).toBe('FAIL');
+  expect(weather.compute({ ...args, required_duration_hours: 12 }).result.workability_pct).toBe(0);
+});
+
+test('long windows still return statistics with the weather-restricted scope warning', () => {
+  const args = { ...weather.example, hs_series_m: Array(32).fill(1) };
+  expect(weather.compute({ ...args, required_duration_hours: 72 }).warnings.join(' ')).toMatch(/72 h/);
+  expect(weather.compute({ ...args, required_duration_hours: 80 }).warnings.join(' ')).toMatch(/72 h/);
+});
+
+test('fatigue references the checked free-corrosion table and life includes DFF once', () => {
+  const args = { ...fatigue.example, environment: 'free_corrosion' };
+  const { result, references } = fatigue.compute({ ...args, allowable_damage: 0.5 });
+  expect(references.join(' ')).toMatch(/2011.*Table 2-3/);
+  expect(references.join(' ')).not.toMatch(/2021|Table 2-4/);
+  expect(result.fatigue_life_years).toBeCloseTo(fatigue.compute(args).result.fatigue_life_years / 2);
+});
+
+test('fatigue refuses damage outside the numeric range of the screen', () => {
+  const args = { ...fatigue.example, histogram_period_years: Number.MIN_VALUE };
+  expect(() => fatigue.compute(args)).toThrow(/numeric range/);
+});

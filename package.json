@@ -266,7 +266,7 @@
       {
         "displayName": "mcp-server",
         "testEnvironment": "node",
-        "testMatch": ["<rootDir>/tests/js/mcp-server.test.js"]
+        "testMatch": ["<rootDir>/tests/js/mcp-*.test.js"]
       }
     ],
     "collectCoverageFrom": [

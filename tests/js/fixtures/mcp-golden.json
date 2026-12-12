@@ -1,5 +1,5 @@
 {
- "about": "Reference values for the JS port of the five read-only MCP tools, computed by the digitalmodel Python functions each tool names (see ported_from in mcp-server/tools). The tool wrappers that call those functions are not yet published. Regenerate only from the Python source, never from the JS port. Only result, warnings and references are compared.",
+ "about": "Baseline result vectors from the pinned digitalmodel Python ports below. Corrections use independent reference calculations as specified in review_basis. Compare numbers, result fields, warnings and references; do not regenerate expected numbers from the JS implementation.",
  "digitalmodel_main_commit": "3302a9e0a777bee494591d21110e04ae5467fb0e",
  "generated": "2026-12-11",
  "notice": "Screening result. Verify with a qualified engineer before use.",
@@ -49,9 +49,8 @@
     },
     "warnings": [],
     "references": [
-     "DNV-RP-C203 (2021) Table 2-1 (S-N curve)",
-     "DNV-RP-C203 (2021) Sec. 2.4 (S-N curves and thickness effect)",
-     "Curve values verified against DNV-RP-C203 (2011) Table 2-1; whether the later edition tabulates the same values is not established here"
+     "DNV-RP-C203 (2011) Table 2-1 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
     ]
    }
   },
@@ -144,9 +143,8 @@
     },
     "warnings": [],
     "references": [
-     "DNV-RP-C203 (2021) Table 2-2 (S-N curve)",
-     "DNV-RP-C203 (2021) Sec. 2.4 (S-N curves and thickness effect)",
-     "Curve values verified against DNV-RP-C203 (2011) Table 2-2; whether the later edition tabulates the same values is not established here"
+     "DNV-RP-C203 (2011) Table 2-2 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
     ]
    }
   },
@@ -217,9 +215,8 @@
     },
     "warnings": [],
     "references": [
-     "DNV-RP-C203 (2021) Table 2-4 (S-N curve)",
-     "DNV-RP-C203 (2021) Sec. 2.4 (S-N curves and thickness effect)",
-     "Curve values verified against DNV-RP-C203 (2011) Table 2-3; whether the later edition tabulates the same values is not established here"
+     "DNV-RP-C203 (2011) Table 2-3 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
     ]
    }
   },
@@ -281,9 +278,8 @@
      "A stress range gives fewer than 1e5 allowable cycles. The low-cycle cap of DNV-RP-C203 in that range is not applied, so its damage may be understated."
     ],
     "references": [
-     "DNV-RP-C203 (2021) Table 2-1 (S-N curve)",
-     "DNV-RP-C203 (2021) Sec. 2.4 (S-N curves and thickness effect)",
-     "Curve values verified against DNV-RP-C203 (2011) Table 2-1; whether the later edition tabulates the same values is not established here"
+     "DNV-RP-C203 (2011) Table 2-1 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
     ]
    }
   },
@@ -343,9 +339,8 @@
     },
     "warnings": [],
     "references": [
-     "DNV-RP-C203 (2021) Table 2-1 (S-N curve)",
-     "DNV-RP-C203 (2021) Sec. 2.4 (S-N curves and thickness effect)",
-     "Curve values verified against DNV-RP-C203 (2011) Table 2-1; whether the later edition tabulates the same values is not established here"
+     "DNV-RP-C203 (2011) Table 2-1 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
     ]
    }
   },
@@ -467,7 +462,7 @@
        "thickness_corrected_stress_range_mpa": 16.2380649377066,
        "cycles": 151576,
        "allowable_cycles": 6057991096.256094,
-       "damage_per_histogram_period": 0.00002502083571791244
+       "damage_per_histogram_period": 2.502083571791244e-05
       },
       {
        "stress_range_mpa": 107.7,
@@ -515,9 +510,8 @@
     },
     "warnings": [],
     "references": [
-     "DNV-RP-C203 (2021) Table 2-2 (S-N curve)",
-     "DNV-RP-C203 (2021) Sec. 2.4 (S-N curves and thickness effect)",
-     "Curve values verified against DNV-RP-C203 (2011) Table 2-2; whether the later edition tabulates the same values is not established here"
+     "DNV-RP-C203 (2011) Table 2-2 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
     ]
    }
   },
@@ -562,7 +556,7 @@
     "result": {
      "pass_fail": "PASS",
      "operation_fits_a_window": true,
-     "workability_pct": 75,
+     "workability_pct": 50.0,
      "record_hours": 24,
      "number_of_windows": 2,
      "number_of_windows_long_enough": 1,
@@ -573,8 +567,7 @@
     },
     "warnings": [],
     "references": [
-     "DNV-OS-H101 / DNV-ST-N001, Marine operations (weather windows)",
-     "Noble Denton 0027/ND, Guidelines for marine operations"
+     "DNVGL-ST-N001 (June 2016), Marine operations and marine warranty, Sec. 2.6.7.1 (usual duration limits)"
     ]
    }
   },
@@ -833,7 +826,7 @@
     "result": {
      "pass_fail": "FAIL",
      "operation_fits_a_window": true,
-     "workability_pct": 58.75,
+     "workability_pct": 5.833333333333333,
      "record_hours": 240,
      "number_of_windows": 63,
      "number_of_windows_long_enough": 2,
@@ -844,8 +837,7 @@
     },
     "warnings": [],
     "references": [
-     "DNV-OS-H101 / DNV-ST-N001, Marine operations (weather windows)",
-     "Noble Denton 0027/ND, Guidelines for marine operations"
+     "DNVGL-ST-N001 (June 2016), Marine operations and marine warranty, Sec. 2.6.7.1 (usual duration limits)"
     ]
    }
   },
@@ -1163,7 +1155,7 @@
     "result": {
      "pass_fail": "FAIL",
      "operation_fits_a_window": false,
-     "workability_pct": 30,
+     "workability_pct": 0.0,
      "record_hours": 900,
      "number_of_windows": 66,
      "number_of_windows_long_enough": 0,
@@ -1174,8 +1166,7 @@
     },
     "warnings": [],
     "references": [
-     "DNV-OS-H101 / DNV-ST-N001, Marine operations (weather windows)",
-     "Noble Denton 0027/ND, Guidelines for marine operations"
+     "DNVGL-ST-N001 (June 2016), Marine operations and marine warranty, Sec. 2.6.7.1 (usual duration limits)"
     ]
    }
   },
@@ -1197,7 +1188,7 @@
     "result": {
      "pass_fail": "FAIL",
      "operation_fits_a_window": false,
-     "workability_pct": 0,
+     "workability_pct": 0.0,
      "record_hours": 2,
      "number_of_windows": 0,
      "number_of_windows_long_enough": 0,
@@ -1208,8 +1199,7 @@
     },
     "warnings": [],
     "references": [
-     "DNV-OS-H101 / DNV-ST-N001, Marine operations (weather windows)",
-     "Noble Denton 0027/ND, Guidelines for marine operations"
+     "DNVGL-ST-N001 (June 2016), Marine operations and marine warranty, Sec. 2.6.7.1 (usual duration limits)"
     ]
    }
   },
@@ -1241,9 +1231,9 @@
    },
    "outcome": {
     "result": {
-     "pass_fail": "PASS",
+     "pass_fail": "FAIL",
      "operation_fits_a_window": true,
-     "workability_pct": 73.33333333333333,
+     "workability_pct": 46.666666666666664,
      "record_hours": 7.5,
      "number_of_windows": 5,
      "number_of_windows_long_enough": 2,
@@ -1254,8 +1244,7 @@
     },
     "warnings": [],
     "references": [
-     "DNV-OS-H101 / DNV-ST-N001, Marine operations (weather windows)",
-     "Noble Denton 0027/ND, Guidelines for marine operations"
+     "DNVGL-ST-N001 (June 2016), Marine operations and marine warranty, Sec. 2.6.7.1 (usual duration limits)"
     ]
    }
   },
@@ -1287,7 +1276,7 @@
      "number_of_anodes_by_case": {
       "mass": 487,
       "initial_current": 506,
-      "final_current": 443
+      "final_current": 475
      },
      "required_total_net_anode_mass_kg": 97333.33,
      "installed_net_anode_mass_kg": 101200,
@@ -1299,18 +1288,18 @@
      "one_anode": {
       "initial_resistance_ohm": 0.078991,
       "initial_current_output_a": 3.1649,
-      "final_resistance_ohm": 0.106479,
-      "final_current_output_a": 2.3479
+      "final_resistance_ohm": 0.114118,
+      "final_current_output_a": 2.1907
      },
      "anode_capacity_ah_per_kg": 2000,
      "design_driving_voltage_v": 0.25,
-     "standard": "DNV-RP-B401 (October 2010)"
+     "standard": "DNV-RP-B401 (October 2010, amended April 2011)"
     },
     "warnings": [],
     "references": [
-     "DNV-RP-B401 (October 2010), design procedure (Sec. 7 in the 2005 and 2010 editions)",
-     "dnv-rp-b401 2011 Table 10-6 (anode capacity)",
-     "dnv-rp-b401 2011 Table 10-6 with Sec. 5.4.1 (design protective potential) (design driving voltage)"
+     "DNV-RP-B401 (October 2010, amended April 2011), Sec. 7.7 to 7.9 (mass, count and depleted geometry)",
+     "DNV-RP-B401 (October 2010, amended April 2011), Table 10-6 and Sec. 5.4.1 (ambient seawater design values)",
+     "DNV-RP-B401 (October 2010, amended April 2011), Tables 10-7 and 10-8 (resistance and utilisation)"
     ]
    }
   },
@@ -1337,15 +1326,15 @@
    },
    "outcome": {
     "result": {
-     "number_of_anodes": 57,
+     "number_of_anodes": 61,
      "governing_case": "final",
      "number_of_anodes_by_case": {
       "mass": 30,
       "initial_current": 0,
-      "final_current": 57
+      "final_current": 61
      },
      "required_total_net_anode_mass_kg": 9125.37,
-     "installed_net_anode_mass_kg": 17670,
+     "installed_net_anode_mass_kg": 18910,
      "current_demand_a": {
       "initial": 0,
       "mean": 62.5025,
@@ -1354,8 +1343,8 @@
      "one_anode": {
       "initial_resistance_ohm": 0.054476,
       "initial_current_output_a": 4.5891,
-      "final_resistance_ohm": 0.072826,
-      "final_current_output_a": 3.4328
+      "final_resistance_ohm": 0.078123,
+      "final_current_output_a": 3.2001
      },
      "anode_capacity_ah_per_kg": 2000,
      "design_driving_voltage_v": 0.25,
@@ -1363,9 +1352,9 @@
     },
     "warnings": [],
     "references": [
-     "DNV-RP-B401 (May 2021), design procedure (Sec. 7 in the 2005 and 2010 editions)",
-     "dnv-rp-b401 2021-05 Table 8-6 (anode capacity)",
-     "dnv-rp-b401 2021-05 Table 8-6 with [2.4.2] (design protective potential) (design driving voltage)"
+     "DNV-RP-B401 (May 2021), Sec. 4.7 to 4.9 (mass, count and depleted geometry)",
+     "DNV-RP-B401 (May 2021), Table 8-6 and Sec. 2.4.2 (ambient seawater design values)",
+     "DNV-RP-B401 (May 2021), Tables 8-7 and 8-8 (resistance and utilisation)"
     ]
    }
   },
@@ -1397,7 +1386,7 @@
      "number_of_anodes_by_case": {
       "mass": 35,
       "initial_current": 21,
-      "final_current": 24
+      "final_current": 26
      },
      "required_total_net_anode_mass_kg": 2053.12,
      "installed_net_anode_mass_kg": 2100,
@@ -1409,8 +1398,8 @@
      "one_anode": {
       "initial_resistance_ohm": 0.174702,
       "initial_current_output_a": 1.431,
-      "final_resistance_ohm": 0.297608,
-      "final_current_output_a": 0.84
+      "final_resistance_ohm": 0.325438,
+      "final_current_output_a": 0.7682
      },
      "anode_capacity_ah_per_kg": 2000,
      "design_driving_voltage_v": 0.25,
@@ -1418,9 +1407,9 @@
     },
     "warnings": [],
     "references": [
-     "DNVGL-RP-B401 (June 2017), design procedure (Sec. 7 in the 2005 and 2010 editions)",
-     "dnv-rp-b401 2017-06 Table A-6 (anode capacity)",
-     "dnv-rp-b401 2017-06 Table A-6 with [5.4.1] (design protective potential) (design driving voltage)"
+     "DNVGL-RP-B401 (June 2017), Sec. 7.7 to 7.9 (mass, count and depleted geometry)",
+     "DNVGL-RP-B401 (June 2017), Table A-6 and Sec. 5.4.1 (ambient seawater design values)",
+     "DNVGL-RP-B401 (June 2017), Tables A-7 and A-8 (resistance and utilisation)"
     ]
    }
   },
@@ -1453,7 +1442,7 @@
      "number_of_anodes_by_case": {
       "mass": 47,
       "initial_current": 4,
-      "final_current": 23
+      "final_current": 25
      },
      "required_total_net_anode_mass_kg": 1159.41,
      "installed_net_anode_mass_kg": 1175,
@@ -1465,8 +1454,8 @@
      "one_anode": {
       "initial_resistance_ohm": 0.222222,
       "initial_current_output_a": 1.125,
-      "final_resistance_ohm": 0.242319,
-      "final_current_output_a": 1.0317
+      "final_resistance_ohm": 0.263921,
+      "final_current_output_a": 0.9473
      },
      "anode_capacity_ah_per_kg": 2000,
      "design_driving_voltage_v": 0.25,
@@ -1474,9 +1463,9 @@
     },
     "warnings": [],
     "references": [
-     "DNV-RP-B401 (2005, with 2008 amendments), design procedure (Sec. 7 in the 2005 and 2010 editions)",
-     "dnv-rp-b401 2011 Table 10-6 (anode capacity)",
-     "dnv-rp-b401 2011 Table 10-6 with Sec. 5.4.1 (design protective potential) (design driving voltage)"
+     "DNV-RP-B401 (2005, with 2008 amendments), Sec. 7.7 to 7.9 (mass, count and depleted geometry)",
+     "DNV-RP-B401 (2005, with 2008 amendments), Table 10-6 and Sec. 5.4.1 (ambient seawater design values)",
+     "DNV-RP-B401 (2005, with 2008 amendments), Tables 10-7 and 10-8 (resistance and utilisation)"
     ]
    }
   },
@@ -1519,20 +1508,20 @@
       "final": 0.288
      },
      "one_anode": {
-      "initial_resistance_ohm": 0.298835,
-      "initial_current_output_a": 0.8366,
-      "final_resistance_ohm": 0.552451,
-      "final_current_output_a": 0.4525
+      "initial_resistance_ohm": 0.229196,
+      "initial_current_output_a": 1.0908,
+      "final_resistance_ohm": 0.298835,
+      "final_current_output_a": 0.8366
      },
      "anode_capacity_ah_per_kg": 2000,
      "design_driving_voltage_v": 0.25,
-     "standard": "DNV-RP-B401 (October 2010)"
+     "standard": "DNV-RP-B401 (October 2010, amended April 2011)"
     },
     "warnings": [],
     "references": [
-     "DNV-RP-B401 (October 2010), design procedure (Sec. 7 in the 2005 and 2010 editions)",
-     "dnv-rp-b401 2011 Table 10-6 (anode capacity)",
-     "dnv-rp-b401 2011 Table 10-6 with Sec. 5.4.1 (design protective potential) (design driving voltage)"
+     "DNV-RP-B401 (October 2010, amended April 2011), Sec. 7.7 to 7.9 (mass, count and depleted geometry)",
+     "DNV-RP-B401 (October 2010, amended April 2011), Table 10-6 and Sec. 5.4.1 (ambient seawater design values)",
+     "DNV-RP-B401 (October 2010, amended April 2011), Tables 10-7 and 10-8 (resistance and utilisation)"
     ]
    }
   },
@@ -2478,16 +2467,16 @@
      "annual_production": [
       {
        "year": 2020,
-       "oil_bbl": 0,
-       "gas_mcf": 0,
-       "water_bbl": 0,
+       "oil_bbl": null,
+       "gas_mcf": null,
+       "water_bbl": null,
        "months_covered": 12
       },
       {
        "year": 2021,
-       "oil_bbl": 0,
-       "gas_mcf": 0,
-       "water_bbl": 0,
+       "oil_bbl": null,
+       "gas_mcf": null,
+       "water_bbl": null,
        "months_covered": 12
       },
       {
@@ -2581,7 +2570,8 @@
      }
     },
     "warnings": [
-     "2026 is a part year: 9 months are on file."
+     "2026 is a part year: 9 months are on file.",
+     "No records for this code in 2020, 2021. Totals cover only years with records."
     ],
     "references": [
      "BSEE Data Center, OGOR-A production data, https://www.data.bsee.gov/"
@@ -2610,5 +2600,12 @@
    },
    "refused": "Input refused. no production is on file for this field code from 2005 to 2026; check the code and lookup_by"
   }
- ]
+ ],
+ "review_basis": {
+  "decline_and_eur": "The digitalmodel regression and fixed-month forecast are the numeric baseline. History uses actual calendar month lengths. The screen stops at the first fitted rate at or below the economic limit. Boundary and near-flat regression cases are checked in mcp-audit.test.js.",
+  "cathodic_protection_anode_design": "Calculated in Python. B401 geometric procedure (2005/2010/2017 Sec. 7.9.3–7.9.6; 2021 Sec. 4.9.3–4.9.6). Stand-off: final cylinder, length 0.90 L. Long flush: final semicylinder, length 0.90 L. Both use remaining net mass at assumed 2750 kg/m3, neglecting insert volume. Short rectangular flush: fresh exposed area Lw + 2(L+w)t, final area Lw. Evaluate fresh and final resistance, divide 0.25 V by resistance before rounding, and ceil each current requirement independently.",
+  "weather_window": "Independent run-length count: sum all hours in contiguous runs with Hs <= limit and duration >= required_duration_hours; divide by all record hours and multiply by 100. A target uses that percentage. Other persistence statistics retain their original basis.",
+  "sn_fatigue_life": "Curve data and numerical benchmark from digitalmodel.fatigue.c203_sn_tables and weld_fatigue_quickcheck. Verified edition for curve references: DNV-RP-C203 October 2011, Tables 2-1 to 2-3.",
+  "bsee_production_lookup": "Lease G35662 has no rows in the bundled CSV in 2020 or 2021. Missing annual volumes are null; totals sum reported volumes."
+ }
 }

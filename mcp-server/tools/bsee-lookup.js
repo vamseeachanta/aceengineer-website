@@ -30,17 +30,20 @@ function loadTable() {
     const prior = years.get(year) || [0, 0, 0];
     years.set(year, [prior[0] + volumes[0], prior[1] + volumes[1], prior[2] + volumes[2]]);
   };
-  const lines = text.split('\n');
-  const header = lines[0].split(',');
-  const col = name => header.indexOf(name);
-  const [iLease, iField, iYear, iOil, iGas, iWater] = ['lease', 'field', 'year', 'oil_bbl', 'gas_mcf', 'water_bbl'].map(col);
-  for (let n = 1; n < lines.length; n += 1) {
-    if (!lines[n]) continue;
-    const cells = lines[n].split(',');
-    const year = Number(cells[iYear]);
-    const volumes = [Number(cells[iOil]), Number(cells[iGas]), Number(cells[iWater])];
-    add(byField, cells[iField], year, volumes);
-    add(byLease, cells[iLease], year, volumes);
+  const [header, ...lines] = text.trimEnd().split('\n');
+  if (header !== 'lease,field,year,oil_bbl,gas_mcf,water_bbl' || lines.length !== description.rows) {
+    throw new Error('the BSEE table header or row count does not match the dataset');
+  }
+  for (const line of lines) {
+    const [lease, field, yearText, ...cells] = line.split(',');
+    const volumes = cells.map(Number);
+    if ((!lease && !field) || !/^\d{4}$/.test(yearText) || !Object.hasOwn(description.years, yearText)
+        || cells.length !== 3 || !cells.every(cell => /^-?\d+$/.test(cell))
+        || !volumes.every(Number.isSafeInteger)) {
+      throw new Error('invalid identifier, source year or volume in the BSEE table');
+    }
+    add(byField, field, Number(yearText), volumes);
+    add(byLease, lease, Number(yearText), volumes);
   }
   const sources = {};
   for (const [year, source] of Object.entries(description.years)) sources[Number(year)] = source;
@@ -56,6 +59,7 @@ const inputSchema = {
     lookup_by: { enum: ['field', 'lease'], description: 'Kind of code given' },
     code: {
       type: 'string',
+      maxLength: 8,
       pattern: '^[A-Z0-9]{4,8}$',
       description: 'BOEM field code (e.g. GC478) or lease number (e.g. G35662)',
     },
@@ -84,10 +88,18 @@ function compute(args) {
   }
   const rows = [];
   for (let year = args.first_year; year <= args.last_year; year += 1) {
-    const [oil, gas, water] = totals.get(year) || [0, 0, 0];
+    if (!table.sources[year]) throw new RefusedInput('the data on file does not cover every requested year');
+    const [oil, gas, water] = totals.get(year) || [null, null, null];
     rows.push({ year, oil_bbl: oil, gas_mcf: gas, water_bbl: water, months_covered: table.sources[year].months_covered });
   }
-  const sum = key => rows.reduce((s, row) => s + row[key], 0);
+  const reported = rows.filter(row => row.oil_bbl !== null);
+  const sum = key => reported.length ? reported.reduce((s, row) => s + row[key], 0) : null;
+  const warnings = rows.filter(row => row.months_covered < 12)
+    .map(row => `${row.year} is a part year: ${row.months_covered} months are on file.`);
+  const missingYears = rows.filter(row => row.oil_bbl === null).map(row => row.year);
+  if (missingYears.length) {
+    warnings.push(`No records for this code in ${missingYears.join(', ')}. Totals cover only years with records.`);
+  }
   return {
     result: {
       lookup_by: args.lookup_by,
@@ -110,12 +122,13 @@ function compute(args) {
     assumptions: [
       'Volumes are as operators reported them to BSEE; later corrections appear only after the data on file '
         + 'is refreshed.',
-      'A year with zero volumes means that no production was reported for the code in that year.',
-      'A lease total covers only that lease; a field can span several leases.',
+      'A null volume means the bundled table has no record for this code and year. Totals cover only years '
+        + 'with records. months_covered describes the source file across all codes.',
+      'Each total includes rows bearing the requested code. A row with a blank field or lease contributes only '
+        + 'to its identified lease or field. A field can span several leases.',
     ],
     validity_range: [`US federal offshore production, ${first} to ${last}, as retrieved on the dates listed under source.`],
-    warnings: rows.filter(row => row.months_covered < 12)
-      .map(row => `${row.year} is a part year: ${row.months_covered} months are on file.`),
+    warnings,
   };
 }
 

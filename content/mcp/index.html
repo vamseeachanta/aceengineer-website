@@ -1,5 +1,6 @@
 ---
 rootPath: "../"
+methodologyLinkText: "Engineering methodology"
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -26,80 +27,77 @@ rootPath: "../"
 <main id="main" class="samples-page">
 <div class="container">
 <h1>Engineering tools for Claude, ChatGPT and Codex</h1>
-<p>The AceEngineer MCP server gives AI assistants five read-only engineering screening tools: S-N fatigue life to DNV-RP-C203, weather windows for marine operations, anode design to DNV-RP-B401, Arps decline and EUR, and US Gulf production from BSEE's public files. Add the server once and ask in plain language; the assistant calls the tool, and every answer carries the method, references, assumptions, validity range and input checks. No sign-in or key is needed.</p>
+<p>The Model Context Protocol (MCP) lets an AI assistant call a calculator or look up a dataset when you ask a question. Connect the AceEngineer server to screen a weld for fatigue, find a weather window, size anodes, fit a production decline or look up US Gulf production. All five tools are read-only and require no sign-in or API key.</p>
 
 <h2 id="endpoint">Server address</h2>
 <pre><code>https://www.aceengineer.com/api/mcp</code></pre>
-<p>MCP over Streamable HTTP, stateless, JSON replies. It answers MCP clients; opening the address in a browser only returns a short description.</p>
+<p>Paste this address into your assistant during setup. Opening it in a browser sends a GET request and returns HTTP 405 with a short JSON explanation. MCP clients send POST requests over Streamable HTTP and receive JSON replies.</p>
 
 <h2 id="tools">Tools</h2>
 <div class="table-responsive">
 <table class="table">
 <thead><tr><th>Tool</th><th>What it computes</th><th>Standard or source</th></tr></thead>
 <tbody>
-<tr><td><code>sn_fatigue_life</code></td><td>Miner damage over the design life, fatigue life and PASS or FAIL for a welded steel detail, from a stress-range histogram, with the thickness correction (t<sub>ref</sub> 25 mm). Classes B1 to W3; in air, seawater with cathodic protection, or free corrosion. Not for tubular joints or low-cycle fatigue.</td><td>DNV-RP-C203 S-N curves (values verified against the 2011 Tables 2-1 to 2-3)</td></tr>
-<tr><td><code>weather_window</code></td><td>Calm windows (unbroken runs with Hs at or below a limit), workability and whether an operation of a given duration fits, from a series of up to 300 Hs points at a constant time step. No alpha factor or contingency is added.</td><td>Persistence method for weather-restricted operations (DNV-ST-N001, Noble Denton 0027/ND)</td></tr>
-<tr><td><code>cathodic_protection_anode_design</code></td><td>Initial, mean and final current demand, net anode mass, anode resistance and the number of aluminium anodes (stand-off or flush-mounted), the largest of the mass, initial and final cases. Current densities and coating breakdown factors are inputs. Not a flange strength or leak check.</td><td>DNV-RP-B401, 2005, 2010, 2017 or 2021 edition</td></tr>
-<tr><td><code>decline_and_eur</code></td><td>Exponential or harmonic decline fitted to monthly oil rates, a month-by-month forecast to an economic limit, and the estimated ultimate recovery. Hyperbolic is not offered. Not a reserves estimate.</td><td>Arps, Trans. AIME 160 (1945)</td></tr>
-<tr><td><code>bsee_production_lookup</code></td><td>Annual oil, gas and water of a US Gulf federal offshore field or lease, by BOEM field code or lease number, 2005 to the latest part year, with each source file, its sha256 and retrieval date.</td><td>BSEE OGOR-A public production files</td></tr>
+<tr><td><code>sn_fatigue_life</code></td><td>Miner damage for a welded steel detail from a stress-range histogram, including the thickness correction (t<sub>ref</sub> = 25 mm). Fatigue life is the time to reach the specified allowable damage, which already includes the design fatigue factor. Covers classes B1 to W3 in air, seawater with cathodic protection, or free corrosion. Excludes tubular joints and low-cycle fatigue.</td><td>DNV-RP-C203 (2011), Tables 2-1 to 2-3</td></tr>
+<tr><td><code>weather_window</code></td><td>Finds continuous windows when significant wave height (Hs) stays at or below your limit. Workability is the percentage of the record spent in windows long enough for your operation. Supply up to 300 equally spaced Hs values. No forecast-uncertainty (alpha) factor or contingency time is added.</td><td>Wave-height persistence in the supplied record</td></tr>
+<tr><td><code>cathodic_protection_anode_design</code></td><td>Sizes stand-off or flush-mounted aluminium anodes for submerged steel. The governing count is the largest required by mass, initial current or final current. Supply the current densities and coating breakdown factors. All edition selections use 2,000 Ah/kg and 0.25 V for Al-Zn-In in ambient seawater, with a steel protective potential of &minus;0.80 V vs Ag/AgCl. Elevated-temperature and sediment derating are outside scope.</td><td>DNV-RP-B401 galvanic anode sizing</td></tr>
+<tr><td><code>decline_and_eur</code></td><td>Fits exponential or harmonic decline to monthly average oil rates in bbl/day. Estimated ultimate recovery (EUR) includes production in the supplied history and forecast production up to the economic limit or forecast horizon. This is a screening forecast.</td><td>Arps, Trans. AIME 160 (1945)</td></tr>
+<tr><td><code>bsee_production_lookup</code></td><td>Annual oil, gas and water totals for a US Gulf federal offshore field or lease, by BOEM field code or lease number. The bundled snapshot spans January 2005 through September 2026. Each source year includes a file URL, SHA-256 checksum and retrieval date.</td><td>BSEE OGOR-A public production files</td></tr>
 </tbody>
 </table>
 </div>
-<p>Each answer starts with the notice "Screening result. Verify with a qualified engineer before use." Inputs outside a tool's range are refused with the rule that was broken; they are never clipped or extrapolated.</p>
+<p>Each successful tool result includes the notice "Screening result. Verify with a qualified engineer before use." The server asks the assistant to display it. If an input falls outside a tool's range, the server returns the validation rule.</p>
 
 <h2 id="add">Add the server to your assistant</h2>
 <h3>Claude Code</h3>
-<pre><code>claude mcp add --transport http aceengineer https://www.aceengineer.com/api/mcp</code></pre>
-<p>Or install the plugin, which adds the same server:</p>
+<p>In a terminal, run this command to add the server across your projects. Omit <code>--scope user</code> to keep it local to your current project.</p>
+<pre><code>claude mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp</code></pre>
+<p>Alternatively, install the plugin by running both commands inside a Claude Code session.</p>
 <pre><code>/plugin marketplace add vamseeachanta/aceengineer-website
 /plugin install aceengineer@aceengineer</code></pre>
 
 <h3>Claude on the web and Claude Desktop (claude.ai)</h3>
 <ol>
 <li>Open <a href="https://claude.ai/customize/connectors">Customize, Connectors</a>.</li>
-<li>Choose <strong>+ Add</strong>, then <strong>Add custom connector</strong>.</li>
-<li>Paste <code>https://www.aceengineer.com/api/mcp</code>, choose <strong>Continue</strong>, choose <strong>No sign-in</strong>, then <strong>Add</strong>.</li>
+<li>Add a custom web connector. Use <strong>AceEngineer</strong> for its name and <code>https://www.aceengineer.com/api/mcp</code> for its server URL.</li>
+<li>Choose the option for no sign-in, save the connector and enable it in the conversation.</li>
 </ol>
-<p>On Team and Enterprise plans an organization owner adds it first under Organization settings, Connectors. The Free plan allows one custom connector.</p>
+<p>Availability depends on your plan and workspace permissions. A managed workspace may require an administrator to add the connector. <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude connector guide</a>.</p>
 
 <h3>ChatGPT</h3>
+<p>At the time of writing, ChatGPT on the web offers different setup screens depending on the workspace. Creating a custom connection requires permission.</p>
 <ol>
-<li>On the web, open <a href="https://chatgpt.com/plugins">chatgpt.com/plugins</a> and choose <strong>+</strong>, then <strong>Add custom MCP server</strong> (developer mode).</li>
-<li>Enter the server URL <code>https://www.aceengineer.com/api/mcp</code> and choose <strong>No authentication</strong>.</li>
-<li>Accept the warning, then choose <strong>Create as a plugin</strong>.</li>
+<li>If your workspace manages apps and connectors in <strong>Settings</strong>, open that section, enable <strong>Developer mode</strong> if offered, and start creating a custom connector. In the Plugins interface, use the option to add a custom MCP server directly.</li>
+<li>Name the connection <strong>AceEngineer</strong>, enter <code>https://www.aceengineer.com/api/mcp</code> as the server URL and select <strong>No authentication</strong>.</li>
+<li>Review the trust notice, create the connection, and check that it lists five tools. Select AceEngineer in a chat to use them.</li>
 </ol>
-<p>Which ChatGPT plans and workspaces allow custom MCP servers is set by OpenAI and by workspace admins. All five tools are marked read-only, so ChatGPT does not ask to confirm each call as a write action.</p>
+<p>All five tools declare read-only annotations. Clients that honor them can skip write confirmations. Your client and workspace control the prompts you see. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI connection guide</a>.</p>
 
 <h3>OpenAI Codex CLI</h3>
 <pre><code>codex mcp add aceengineer --url https://www.aceengineer.com/api/mcp</code></pre>
-<p>Or add this table to <code>~/.codex/config.toml</code>:</p>
+<p>Or add these lines to <code>~/.codex/config.toml</code>.</p>
 <pre><code>[mcp_servers.aceengineer]
 url = "https://www.aceengineer.com/api/mcp"</code></pre>
 
-<h2 id="articles">Use in articles</h2>
-<p>Link readers to this page for the steps, and give the server address for those who already know how to add one:</p>
-<pre><code>&lt;p&gt;Run this calculation in Claude, ChatGPT or Codex: add the AceEngineer MCP server
-(&lt;a href="https://www.aceengineer.com/mcp/"&gt;how to add it&lt;/a&gt;), address
-https://www.aceengineer.com/api/mcp, then ask the question below.&lt;/p&gt;</code></pre>
-<p>One example prompt per tool:</p>
+<h2 id="examples">Example prompts</h2>
 <div class="table-responsive">
 <table class="table">
 <thead><tr><th>Tool</th><th>Example prompt</th></tr></thead>
 <tbody>
 <tr><td><code>sn_fatigue_life</code></td><td>Using the AceEngineer tools, check the fatigue life of a DNV-RP-C203 class F weld in air, 25 mm plate, with 10,000 cycles a year at 90 MPa, for a 25-year design life and an allowable damage of 1.0.</td></tr>
 <tr><td><code>weather_window</code></td><td>Using the AceEngineer weather window tool, does a 12-hour lift fit in this 3-hourly Hs series with a 1.5 m limit: 1.0, 1.0, 2.5, 1.0, 1.5, 1.0, 1.0, 3.0 m?</td></tr>
-<tr><td><code>cathodic_protection_anode_design</code></td><td>Using the AceEngineer tools, size stand-off aluminium anodes to DNV-RP-B401 (2010) for 8,000 m&sup2; of bare steel: current densities 200, 100 and 130 mA/m&sup2;, 25-year life, 0.30 ohm m seawater, 200 kg anodes 2.0 m long with a 0.1076 m equivalent radius, utilisation 0.9.</td></tr>
-<tr><td><code>decline_and_eur</code></td><td>Using the AceEngineer tools, fit an exponential decline to these monthly oil rates from January 2020 and give the EUR to an economic limit of 50 bbl/day: 1000, 970, 941, 913, 885, 859, 833, 808, 784, 760, 737, 715.</td></tr>
+<tr><td><code>cathodic_protection_anode_design</code></td><td>Size stand-off aluminium anodes for 8,000 m&sup2; of bare surface on a steel structure using the 2010 B401 basis. Use initial, mean and final current densities of 200, 100 and 130 mA/m&sup2;, respectively, with all three coating breakdown factors equal to 1. Use a 25-year life, seawater resistivity of 0.30 &ohm;&middot;m, 200 kg net mass per anode, length 2.0 m, equivalent radius 0.1076 m and utilisation 0.9.</td></tr>
+<tr><td><code>decline_and_eur</code></td><td>Fit an exponential decline to these monthly average oil rates (bbl/day) starting in January 2020. Estimate EUR to an economic limit of 50 bbl/day with a 600-month forecast cap. The rates are 1000, 970, 941, 913, 885, 859, 833, 808, 784, 760, 737 and 715.</td></tr>
 <tr><td><code>bsee_production_lookup</code></td><td>Using the AceEngineer tools, how much oil, gas and water did Green Canyon 478 (field GC478) produce in 2024 according to BSEE?</td></tr>
 </tbody>
 </table>
 </div>
 
 <h2 id="privacy">Data and privacy</h2>
-<p>The server is read-only and keeps nothing between requests. It has no accounts, no cookies and no keys, and it makes no calls to other services: the BSEE table ships with the server. For each tool call it logs the tool name, a sha256 hash of the inputs, the time taken and the status, not the inputs themselves. The hosting platform keeps its own request logs. Do not send client-confidential data to any public tool.</p>
+<p>Calculations run on the server and the BSEE table ships with it. The application log records the tool name, duration and status. A successful result includes a SHA-256 checksum of the inputs for reproducibility. The server keeps temporary rate-limit counters, and the hosting platform keeps its own request logs. Use public or non-confidential inputs.</p>
 
 <h2 id="source">Source</h2>
-<p>The server code, tests and data are in the <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/mcp-server">aceengineer-website repository</a>. The calculations are ports of functions in <a href="https://github.com/vamseeachanta/digitalmodel">digitalmodel</a>, tested to match them to 1e-9 relative on reference cases. Related pages: <a href="../calculators/">Calculators</a> · <a href="../standards/">Standards</a></p>
+<p>The calculation tools adapt methods from digitalmodel. Numerical reference cases are checked to within 10⁻⁹ relative tolerance. The fixtures identify corrections to the original ports. Production lookups use the bundled BSEE snapshot. <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/mcp-server">Server source</a> · <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/tests/js/fixtures/mcp-golden.json">Reference cases</a> · <a href="https://github.com/vamseeachanta/digitalmodel">digitalmodel</a></p>
 <include src="partials/scope-invitation.html">
 </include>
 </div>

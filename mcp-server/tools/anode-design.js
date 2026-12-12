@@ -9,6 +9,7 @@ const { SITE, RefusedInput } = require('./common');
 
 const HOURS_PER_YEAR = 8760.0;
 const ANODE_DENSITY_ALZNI = 2750.0; // kg/m3, typical Al-Zn-In alloy; not tabulated in B401
+const MAX_ALLOY_DENSITY = 2800.0; // kg/m3, envelope plausibility screen only
 const SHORT_FLUSH_COEFFICIENT = 0.315;
 const LENGTH_RATIO = 4.0;
 
@@ -18,23 +19,24 @@ const LENGTH_RATIO = 4.0;
 const EDITIONS = {
   2005: {
     standard: 'DNV-RP-B401 (2005, with 2008 amendments)',
-    capacity: 'dnv-rp-b401 2011 Table 10-6',
-    voltage: 'dnv-rp-b401 2011 Table 10-6 with Sec. 5.4.1 (design protective potential)',
+    revision: '2005, amended 2008',
+    wiki: 'wikis/marine-engineering/wiki/papers/dnv-rp-b401-with-2008-amendments-2005-cathodic-protection-design.md',
+    prefix: '10', section: '7', potential: '5.4.1',
   },
   2010: {
-    standard: 'DNV-RP-B401 (October 2010)',
-    capacity: 'dnv-rp-b401 2011 Table 10-6',
-    voltage: 'dnv-rp-b401 2011 Table 10-6 with Sec. 5.4.1 (design protective potential)',
+    standard: 'DNV-RP-B401 (October 2010, amended April 2011)',
+    revision: '2010-10, amended 2011-04', wiki: 'wikis/engineering-standards/wiki/standards/dnv-rp-b401.md',
+    prefix: '10', section: '7', potential: '5.4.1',
   },
   2017: {
     standard: 'DNVGL-RP-B401 (June 2017)',
-    capacity: 'dnv-rp-b401 2017-06 Table A-6',
-    voltage: 'dnv-rp-b401 2017-06 Table A-6 with [5.4.1] (design protective potential)',
+    revision: '2017-06', wiki: 'wikis/engineering-standards/wiki/standards/dnv-rp-b401-2017.md',
+    prefix: 'A', section: '7', potential: '5.4.1',
   },
   2021: {
     standard: 'DNV-RP-B401 (May 2021)',
-    capacity: 'dnv-rp-b401 2021-05 Table 8-6',
-    voltage: 'dnv-rp-b401 2021-05 Table 8-6 with [2.4.2] (design protective potential)',
+    revision: '2021-05', wiki: 'wikis/engineering-standards/wiki/standards/dnv-rp-b401-2021.md',
+    prefix: '8', section: '4', potential: '2.4.2',
   },
 };
 const CAPACITY_AH_KG = 2000.0;
@@ -95,11 +97,20 @@ function crossCheck(args) {
   } else if (radius || !width || !thickness) {
     return 'a flush_mount anode needs anode_width_m and anode_thickness_m, without anode_equivalent_radius_m';
   }
+  let cap;
+  if (args.anode_type === 'stand_off') {
+    cap = args.anode_length_m >= LENGTH_RATIO * args.anode_equivalent_radius_m ? 0.90 : 0.85;
+  } else {
+    cap = longFlush(args) ? 0.85 : 0.80;
+  }
+  if (args.anode_utilisation_factor > cap) {
+    return `anode_utilisation_factor exceeds ${cap.toFixed(2)} for the given anode shape`;
+  }
   return null;
 }
 
-function equivalentRadiusFromMass(massKg, lengthM) {
-  return Math.sqrt(massKg / (Math.PI * lengthM * ANODE_DENSITY_ALZNI));
+function longFlush(args) {
+  return args.anode_length_m >= LENGTH_RATIO * Math.max(args.anode_width_m, args.anode_thickness_m);
 }
 
 /** DNV-RP-B401 Table 10-7 resistances. */
@@ -114,14 +125,23 @@ function shortFlush(rho, area) {
   return (SHORT_FLUSH_COEFFICIENT * rho) / Math.sqrt(area);
 }
 
-function anodeResistance(type, L, r, rho, width, thickness) {
-  if (type === 'flush_mount') {
-    const w = given(width) ? width : 2.0 * r;
-    const t = given(thickness) ? thickness : w;
-    if (L >= LENGTH_RATIO * w && L >= LENGTH_RATIO * t) return rho / (2.0 * ((L + w) / 2.0));
-    return shortFlush(rho, L * w);
+function resistances(args) {
+  const { anode_length_m: L, anode_width_m: w, anode_thickness_m: t, seawater_resistivity_ohm_m: rho } = args;
+  const finalLength = 0.9 * L;
+  const finalVolume = args.anode_net_mass_kg * (1 - args.anode_utilisation_factor) / ANODE_DENSITY_ALZNI;
+  if (args.anode_type === 'stand_off') {
+    const radius = Math.sqrt(finalVolume / (Math.PI * finalLength));
+    return [slenderStandoff(rho, L, args.anode_equivalent_radius_m), slenderStandoff(rho, finalLength, radius)];
   }
-  return slenderStandoff(rho, L, r);
+  if (longFlush(args)) {
+    const finalWidth = 2 * Math.sqrt(2 * finalVolume / (Math.PI * finalLength));
+    if (finalLength < LENGTH_RATIO * finalWidth) {
+      throw new RefusedInput('the depleted semicylinder is outside the long flush-mounted resistance formula');
+    }
+    return [rho / (L + w), rho / (finalLength + finalWidth)];
+  }
+  const footprint = L * w;
+  return [shortFlush(rho, footprint + 2 * (L + w) * t), shortFlush(rho, footprint)];
 }
 
 function governing(nMass, nInitial, nFinal) {
@@ -136,18 +156,12 @@ function compute(args) {
   const L = args.anode_length_m;
   const mass = args.anode_net_mass_kg;
   const u = args.anode_utilisation_factor;
-  const rho = args.seawater_resistivity_ohm_m;
-  let radius;
-  let fits;
-  if (args.anode_type === 'stand_off') {
-    radius = args.anode_equivalent_radius_m;
-    fits = equivalentRadiusFromMass(mass, L) <= radius * 1.001;
-  } else {
-    radius = args.anode_width_m / 2.0;
-    const volume = L * args.anode_width_m * args.anode_thickness_m;
-    fits = mass <= volume * ANODE_DENSITY_ALZNI * 1.001;
+  const standoff = args.anode_type === 'stand_off';
+  const volume = standoff ? Math.PI * args.anode_equivalent_radius_m ** 2 * L
+    : L * args.anode_width_m * args.anode_thickness_m;
+  if (mass > volume * MAX_ALLOY_DENSITY) {
+    throw new RefusedInput('anode_net_mass_kg is more aluminium alloy than the anode dimensions hold');
   }
-  if (!fits) throw new RefusedInput('anode_net_mass_kg is more aluminium alloy than the anode dimensions hold');
 
   const area = args.surface_area_m2;
   const demand = (densityMa, f) => area * (densityMa / 1000.0) * f;
@@ -158,20 +172,22 @@ function compute(args) {
   const totalMass = (iMean * args.design_life_years * HOURS_PER_YEAR) / (CAPACITY_AH_KG * u);
   const nMass = Math.ceil(totalMass / mass);
 
-  const rFresh = anodeResistance(args.anode_type, L, radius, rho, args.anode_width_m, args.anode_thickness_m);
+  const [rFresh, rFinal] = resistances(args);
   const iAnode = DRIVING_VOLTAGE_V / rFresh;
   const nInitial = Math.ceil(iInitial / iAnode);
 
-  // Depleted anode (B401 Sec. 7.8): same length, a cylinder of the (1 - u) mass left.
-  const rDepleted = equivalentRadiusFromMass((1.0 - u) * mass, L);
-  const rFinal = anodeResistance(args.anode_type, L, rDepleted, rho);
   const iAnodeFinal = DRIVING_VOLTAGE_V / rFinal;
   const nFinal = Math.ceil(iFinal / iAnodeFinal);
 
   const n = Math.max(1, nMass, nInitial, nFinal);
   const assumptions = [
-    'Aluminium-based anodes in seawater at ambient temperature.',
-    'The depleted anode keeps its length and is a cylinder of the remaining alloy.',
+    'Ambient seawater Al-Zn-In only: 2000 Ah/kg and 0.25 V driving voltage, from steel at -0.80 V and '
+      + 'anode at -1.05 V vs Ag/AgCl/seawater. Elevated temperatures and sediment are outside this screen.',
+    'Alloy density is assumed to be 2750 kg/m3 for depleted volume. The mass plausibility check uses '
+      + 'an upper density of 2800 kg/m3. Insert volume is neglected.',
+    standoff ? 'Stand-off clearance is at least 0.30 m. The depleted cylinder has 90% of the original length.'
+      : longFlush(args) ? 'The depleted long flush anode is a semicylinder with 90% of the original length.'
+        : 'The fresh rectangular plate exposes its outer face and four sides. Final area equals the footprint.',
     'Current densities and coating breakdown factors are taken as given; the tool does not check them '
       + 'against the tables of the edition.',
     'All anodes are electrically continuous with the whole area, and no current drains to other steel.',
@@ -212,15 +228,21 @@ function compute(args) {
       + 'design life, capacity and utilisation; anode resistance and current output when new and when '
       + 'depleted. The count is the largest of the mass, initial and final cases.',
     references: [
-      `${edition.standard}, design procedure (Sec. 7 in the 2005 and 2010 editions)`,
-      `${edition.capacity} (anode capacity)`,
-      `${edition.voltage} (design driving voltage)`,
+      `${edition.standard}, Sec. ${edition.section}.7 to ${edition.section}.9 (mass, count and depleted geometry)`,
+      `${edition.standard}, Table ${edition.prefix}-6 and Sec. ${edition.potential} (ambient seawater design values)`,
+      `${edition.standard}, Tables ${edition.prefix}-7 and ${edition.prefix}-8 (resistance and utilisation)`,
     ],
+    citations: [{
+      code_id: 'dnv-rp-b401', publisher: 'DNV', revision: edition.revision,
+      section: `Sec. ${edition.section}.7 to ${edition.section}.9, ${edition.potential}; Tables ${edition.prefix}-6 to ${edition.prefix}-8`,
+      wiki_path: edition.wiki, source_sibling: 'generic',
+    }],
     assumptions,
     validity_range: [
       'Galvanic anodes, stand-off or flush-mounted. Bracelet anodes, pipelines to DNV-RP-F103, buried steel '
         + 'and impressed current are not covered.',
-      'Seawater resistivity 0.1 to 1.0 ohm m; utilisation factor 0.5 to 0.9 (input limits of this tool).',
+      'Seawater resistivity 0.1 to 1.0 ohm m. Maximum utilisation: stand-off 0.90 long or 0.85 short; '
+        + 'flush-mounted 0.85 long or 0.80 short.',
     ],
     warnings: [],
   };
@@ -231,8 +253,8 @@ module.exports = {
   title: 'Cathodic protection anode design (DNV-RP-B401)',
   description:
     'Size aluminium galvanic anodes (stand-off or flush-mounted) for submerged steel, including flanged '
-    + 'joints, to DNV-RP-B401 (2005, 2010, 2017 or 2021 edition): initial, mean and final current demand, '
-    + 'net anode mass, anode resistance (Table 10-7 forms) and the number of anodes, taken as the largest of '
+    + 'joints, using the DNV-RP-B401 ambient seawater screen: initial, mean and final current demand, '
+    + 'net anode mass, anode resistance and the number of anodes, taken as the largest of '
     + 'the mass, initial-current and final-current cases. Current densities and breakdown factors are '
     + 'inputs, not looked up. For a flange, give the exposed area of both flanges and their bolting. This '
     + 'is not a flange strength or leak check. Show the notice in the result word for word.',

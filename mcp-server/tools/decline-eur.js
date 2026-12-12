@@ -19,6 +19,7 @@ const inputSchema = {
   properties: {
     first_month: {
       type: 'string',
+      maxLength: 7,
       pattern: '^(19[5-9]\\d|20\\d\\d)-(0[1-9]|1[0-2])$',
       description: 'First month of the history, YYYY-MM',
     },
@@ -77,7 +78,13 @@ function fit(model, months, rates) {
     }
   });
   if (model === 'exponential') {
-    const logs = values.map(Math.log);
+    // Fit ln(q / reference). Close rates can have identical rounded ln(q)
+    // even when their relative difference is representable.
+    const reference = values[0];
+    const logReference = Math.log(reference);
+    const logs = values.map(rate => Math.abs(rate - reference) <= reference / 2
+      ? Math.log1p((rate - reference) / reference)
+      : Math.log(rate) - logReference);
     const { slope, intercept } = linearFit(times, logs);
     const mean = logs.reduce((s, v) => s + v, 0) / logs.length;
     let ssRes = 0;
@@ -86,11 +93,12 @@ function fit(model, months, rates) {
       ssRes += (v - (slope * times[i] + intercept)) ** 2;
       ssTot += (v - mean) ** 2;
     });
-    return { qi: Math.exp(intercept), d: -slope, b: 0, rSquared: 1 - ssRes / ssTot };
+    return { qi: Math.exp(logReference + intercept), d: -slope, b: 0, rSquared: 1 - ssRes / ssTot };
   }
-  const { slope, intercept } = linearFit(times, values.map(v => 1 / v));
-  const qi = 1 / intercept;
-  return { qi, d: slope * qi, b: 1, rSquared: null };
+  // A common scale keeps reciprocal rates finite even for very small q.
+  const reference = Math.min(...values);
+  const { slope, intercept } = linearFit(times, values.map(rate => reference / rate));
+  return { qi: reference / intercept, d: slope / intercept, b: 1, rSquared: null };
 }
 
 function compute(args) {
@@ -112,7 +120,7 @@ function compute(args) {
   for (let step = 1; step <= args.max_forecast_months; step += 1) {
     // Month 0 of the fit is the first month of the history.
     const rate = monthlyRate(qi, diPerDay * DAYS_PER_YEAR, b, rates.length - 1 + step);
-    if (rate < args.economic_limit_bopd) {
+    if (rate <= args.economic_limit_bopd) {
       limitReached = true;
       break;
     }
@@ -147,13 +155,15 @@ function compute(args) {
       forecast,
     },
     method: 'Straight-line least-squares fit of ln q (exponential) or 1/q (harmonic) against time; '
-      + 'month-by-month Arps rates from the fit, summed until the rate falls below the economic limit. EUR is '
+      + 'month-by-month Arps rates from the fit, summed while the rate exceeds the economic limit. EUR is '
       + 'the history given plus that sum.',
     references: ['Arps, J.J., Analysis of Decline Curves, Trans. AIME 160, 1945'],
     assumptions: [
       'Each monthly rate is placed on the first day of its month; qi is the fitted rate on the first day of '
         + 'first_month.',
-      'A forecast month is 365.25/12 days long.',
+      'The fit uses elapsed calendar days. The forecast uses uniform 365.25/12-day steps from first_month, '
+        + 'so its time points can differ from calendar month boundaries. months_to_economic_limit counts producing forecast months '
+        + 'before the first monthly rate at or below the limit. No partial month is interpolated.',
       'EUR counts only the months given. Production before first_month is not included.',
       'Operating conditions stay as they were over the history, in boundary-dominated flow.',
     ],

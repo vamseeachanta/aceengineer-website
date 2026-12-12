@@ -2,7 +2,7 @@
   "name": "aceengineer",
   "displayName": "AceEngineer engineering tools",
   "version": "1.0.0",
-  "description": "Connects Claude Code to the public, read-only AceEngineer MCP server at https://www.aceengineer.com/api/mcp: DNV-RP-C203 S-N fatigue life, weather windows, DNV-RP-B401 anode design, Arps decline and EUR, BSEE Gulf production lookup.",
+  "description": "Connects Claude Code to the public, read-only AceEngineer MCP server at https://www.aceengineer.com/api/mcp: DNV-RP-C203 S-N fatigue life, weather windows, DNV-RP-B401 anode design, Arps decline and EUR, BSEE Gulf production lookup and unfactored pipe burst pressure.",
   "author": {
     "name": "AceEngineer",
     "url": "https://www.aceengineer.com/"

@@ -23,6 +23,7 @@ const TOOLS = [
   require('./tools/anode-design'),
   require('./tools/decline-eur'),
   require('./tools/bsee-lookup'),
+  require('./tools/pipe-burst'),
 ];
 const TOOL_BY_NAME = new Map(TOOLS.map(tool => [tool.name, tool]));
 
@@ -34,7 +35,8 @@ const SERVER_INFO = {
 };
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
 const INSTRUCTIONS = 'Read-only engineering screening tools from AceEngineer: DNV-RP-C203 S-N fatigue, '
-  + 'weather windows, DNV-RP-B401 anode design, Arps decline and EUR, and BSEE Gulf production lookup. Ask '
+  + 'weather windows, DNV-RP-B401 anode design, Arps decline and EUR, BSEE Gulf production lookup, '
+  + 'and unfactored pipe burst pressure. Ask '
   + 'the user for a missing input; do not guess it. Report the warnings, assumptions and method references '
   + 'with the numbers. For a production lookup give the oil, gas and water totals together, with the source '
   + `file and its retrieval date. Show this notice word for word: "${NOTICE}"`;

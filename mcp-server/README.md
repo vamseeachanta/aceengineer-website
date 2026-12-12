@@ -10,7 +10,7 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
 - Tools (read-only, public methods and public data only): `sn_fatigue_life`,
   `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
-  `bsee_production_lookup`. Four calculators adapt digitalmodel functions. The BSEE tool
+  `bsee_production_lookup` and `pipe_burst`. Five calculators adapt digitalmodel functions. The BSEE tool
   reads a bundled snapshot. Reference cases and the basis for intentional differences from
   the ports are in `tests/js/fixtures/mcp-golden.json`. Numerical comparisons use a
   relative tolerance of 10⁻⁹.

@@ -89,6 +89,8 @@ describe('golden parity with the documented reference calculations', () => {
     expect(result.isError).toBe(false);
     const envelope = result.structuredContent;
     expectClose(stripReworded(envelope.result), stripReworded(c.outcome.result), 'result');
+    // Preserve the adjacent floating-point ratios around 15 even within the pressure tolerance.
+    if (tool === 'pipe_burst') expect(envelope.result.d_over_t).toBe(c.outcome.result.d_over_t);
     expect(envelope.warnings).toEqual(c.outcome.warnings);
     expect(envelope.method.references).toEqual(c.outcome.references);
     expect(JSON.parse(result.content[0].text)).toEqual(envelope);
@@ -149,11 +151,12 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test('tools/list offers the five read-only tools with schemas and annotations', () => {
+  test('tools/list offers the six read-only tools with schemas and annotations', () => {
     const { json } = post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = json.result.tools;
     expect(tools.map(t => t.name)).toEqual([
       'sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design', 'decline_and_eur', 'bsee_production_lookup',
+      'pipe_burst',
     ]);
     for (const tool of tools) {
       expect(tool.inputSchema.type).toBe('object');
@@ -167,6 +170,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(byName.cathodic_protection_anode_design).toMatch(/DNV-RP-B401/);
     expect(byName.decline_and_eur).toMatch(/Arps/);
     expect(byName.bsee_production_lookup).toMatch(/BSEE OGOR-A/);
+    expect(byName.pipe_burst).toMatch(/unfactored.*burst pressure/i);
   });
 
   test('unknown method is a JSON-RPC method-not-found error', () => {
@@ -199,7 +203,7 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
   test('tools/list and tools/call carry resultType', () => {
     const list = post(request('tools/list'), { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/list' }).json.result;
     expect(list.resultType).toBe('complete');
-    expect(list.tools).toHaveLength(5);
+    expect(list.tools).toHaveLength(6);
     const tool = TOOLS[4];
     const reply = post(request('tools/call', { name: tool.name, arguments: tool.example }),
       { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/call', 'mcp-name': tool.name }).json.result;
@@ -281,6 +285,18 @@ const BAD_INPUTS = {
     ['unknown lookup kind', a => { a.lookup_by = 'well'; }, /lookup_by: must be one of/],
     ['year as text', a => { a.first_year = '2024'; }, /first_year: must be a whole number/],
   ],
+  pipe_burst: [
+    ['missing strength', a => { delete a.smts_mpa; }, /smts_mpa: field required/],
+    ['design factor', a => { a.df_burst = 0.72; }, /unknown field/],
+    ['diameter above range', a => { a.outside_diameter_m = SENTINEL; }, /outside_diameter_m: must be at most 5/],
+    ['zero wall', a => { a.wall_thickness_m = 0; }, /wall_thickness_m: must be at least 0.001/],
+    ['negative bore', a => { a.outside_diameter_m = 0.3; a.wall_thickness_m = 0.2; }, /must exceed twice wall_thickness_m/],
+    ['yield above tensile', a => { a.smts_mpa = 400; }, /smts_mpa must be at least smys_mpa/],
+    ['strength above range', a => { a.smts_mpa = SENTINEL; }, /smts_mpa: must be at most 2000/],
+    ['text strength', a => { a.smys_mpa = '448'; }, /smys_mpa: must be a number/],
+    ['boolean strength', a => { a.smys_mpa = true; }, /smys_mpa: must be a number/],
+    ['null thickness', a => { a.wall_thickness_m = null; }, /wall_thickness_m: must not be null/],
+  ],
 };
 
 describe('tools/call refuses bad input with a clear tool error', () => {
@@ -304,6 +320,14 @@ describe('tools/call refuses bad input with a clear tool error', () => {
       expect(text).not.toMatch(/\bat \S+:\d+:\d+/); // no stack frames
     });
   }
+
+  test('pipe_burst refuses a JSON number that overflows binary64', () => {
+    const args = golden.cases.find(c => c.tool === 'pipe_burst').arguments;
+    const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call',
+      params: { name: 'pipe_burst', arguments: { ...args, smys_mpa: SENTINEL } } });
+    const reply = server().handle({ method: 'POST', headers: JSON_HEADERS, body: body.replace(String(SENTINEL), '1e400') });
+    expect(JSON.parse(reply.body).result.content[0].text).toMatch(/smys_mpa: must be a finite number/);
+  });
 
   test('arguments that are not an object are refused', () => {
     const result = call('weather_window', [1, 2]);
@@ -333,6 +357,22 @@ describe('tools/call refuses bad input with a clear tool error', () => {
 });
 
 describe('result envelope', () => {
+  test('pipe_burst guards against non-finite results even when called directly', () => {
+    const tool = TOOLS.find(t => t.name === 'pipe_burst');
+    expect(() => tool.compute({ ...tool.example, wall_thickness_m: 0 })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, smts_mpa: Infinity })).toThrow(/numeric range/);
+  });
+
+  test('pipe_burst distinguishes burst pressure from the separate design check', () => {
+    const args = golden.cases.find(c => c.tool === 'pipe_burst').arguments;
+    const envelope = server().call('pipe_burst', args).structuredContent;
+    expect(envelope.code.ported_from.functions).toEqual(['digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure']);
+    expect(envelope.method.description).toContain('D/t <= 15');
+    expect(envelope.assumptions.join(' ')).toContain('digitalmodel selects the thick-wall form at D/t = 15');
+    expect(envelope.assumptions.join(' ')).toMatch(/no burst design factor.*api_internal_pressure_check.*0\.72/i);
+    expect(envelope.validity_range.join(' ')).toContain('MPa');
+  });
+
   test('carries notice, inputs, hash, code provenance and links', () => {
     const sha = '0123456789abcdef0123456789abcdef01234567';
     const { call } = server({ env: { VERCEL_GIT_COMMIT_SHA: sha } });
@@ -361,7 +401,7 @@ describe('result envelope', () => {
     for (const tool of TOOLS) {
       const citations = tool.compute(tool.example).citations;
       const method = call(tool.name, tool.example).structuredContent.method;
-      if (['sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design'].includes(tool.name)) {
+      if (['sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design', 'pipe_burst'].includes(tool.name)) {
         expect(citations.length).toBeGreaterThan(0);
         expect(method.citations).toEqual(citations);
       } else {
@@ -394,7 +434,7 @@ describe('HTTP transport', () => {
     expect(reply.headers.Allow).toBe('POST, OPTIONS');
     const body = JSON.parse(reply.body);
     expect(body.endpoint).toBe(ENDPOINT);
-    expect(body.tools).toHaveLength(5);
+    expect(body.tools).toHaveLength(6);
     expect(body.read_only).toBe(true);
   });
 
@@ -521,7 +561,7 @@ describe('Node adapter used by the Vercel function', () => {
     const res = fakeResponse();
     await quiet(req, res);
     expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.body).result.tools).toHaveLength(5);
+    expect(JSON.parse(res.body).result.tools).toHaveLength(6);
     expect(res.headers['content-type']).toMatch(/^application\/json/);
   });
 
@@ -636,6 +676,11 @@ describe('deployment and client configuration files', () => {
     expect(html.indexOf('id="examples"')).toBeGreaterThan(html.indexOf('OpenAI Codex CLI'));
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|\u2014/i);
-    for (const tool of TOOLS) expect(html).toContain(tool.name);
+    expect(html).not.toMatch(/\bfive tools\b/i);
+    const [tools, examples] = html.split('id="examples"');
+    for (const tool of TOOLS) {
+      expect(tools).toContain(tool.name);
+      expect(examples).toContain(tool.name);
+    }
   });
 });

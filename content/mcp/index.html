@@ -8,16 +8,16 @@ methodologyLinkText: "Engineering methodology"
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engineering tools for Claude, ChatGPT and Codex (MCP server) | AceEngineer</title>
-<meta name="description" content="A public, read-only MCP server with five engineering screening tools: DNV-RP-C203 fatigue, weather windows, DNV-RP-B401 anodes, Arps decline and BSEE production. Add it to Claude, ChatGPT or Codex.">
+<meta name="description" content="Use six read-only AceEngineer MCP tools for fatigue, weather windows, anodes, Arps decline, BSEE production and pipe burst pressure in Claude, ChatGPT or Codex.">
 <meta property="og:title" content="Engineering tools for Claude, ChatGPT and Codex (MCP server) | AceEngineer">
-<meta property="og:description" content="A public, read-only MCP server with five engineering screening tools: DNV-RP-C203 fatigue, weather windows, DNV-RP-B401 anodes, Arps decline and BSEE production. Add it to Claude, ChatGPT or Codex.">
+<meta property="og:description" content="Use six read-only AceEngineer MCP tools for fatigue, weather windows, anodes, Arps decline, BSEE production and pipe burst pressure in Claude, ChatGPT or Codex.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.aceengineer.com/mcp/">
 <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Engineering tools for Claude, ChatGPT and Codex (MCP server) | AceEngineer">
-<meta name="twitter:description" content="A public, read-only MCP server with five engineering screening tools: DNV-RP-C203 fatigue, weather windows, DNV-RP-B401 anodes, Arps decline and BSEE production. Add it to Claude, ChatGPT or Codex.">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebPage","name":"Engineering tools for Claude, ChatGPT and Codex (MCP server) | AceEngineer","description":"A public, read-only MCP server with five engineering screening tools: DNV-RP-C203 fatigue, weather windows, DNV-RP-B401 anodes, Arps decline and BSEE production. Add it to Claude, ChatGPT or Codex.","url":"https://www.aceengineer.com/mcp/","inLanguage":"en","publisher":{"@id":"https://www.aceengineer.com/#organization"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.aceengineer.com/"},{"@type":"ListItem","position":2,"name":"Engineering tools for Claude, ChatGPT and Codex","item":"https://www.aceengineer.com/mcp/"}]}]</script>
+<meta name="twitter:description" content="Use six read-only AceEngineer MCP tools for fatigue, weather windows, anodes, Arps decline, BSEE production and pipe burst pressure in Claude, ChatGPT or Codex.">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebPage","name":"Engineering tools for Claude, ChatGPT and Codex (MCP server) | AceEngineer","description":"Use six read-only AceEngineer MCP tools for fatigue, weather windows, anodes, Arps decline, BSEE production and pipe burst pressure in Claude, ChatGPT or Codex.","url":"https://www.aceengineer.com/mcp/","inLanguage":"en","publisher":{"@id":"https://www.aceengineer.com/#organization"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.aceengineer.com/"},{"@type":"ListItem","position":2,"name":"Engineering tools for Claude, ChatGPT and Codex","item":"https://www.aceengineer.com/mcp/"}]}]</script>
 <include src="partials/head-common.html">
 </include>
 </head>
@@ -27,7 +27,7 @@ methodologyLinkText: "Engineering methodology"
 <main id="main" class="samples-page">
 <div class="container">
 <h1>Engineering tools for Claude, ChatGPT and Codex</h1>
-<p>The Model Context Protocol (MCP) lets an AI assistant call a calculator or look up a dataset when you ask a question. Connect the AceEngineer server to screen a weld for fatigue, find a weather window, size anodes, fit a production decline or look up US Gulf production. All five tools are read-only and require no sign-in or API key.</p>
+<p>The Model Context Protocol (MCP) lets an AI assistant call a calculator or look up a dataset when you ask a question. Connect the AceEngineer server to screen a weld for fatigue, find a weather window, size anodes, fit a production decline, look up US Gulf production or estimate pipe burst pressure. All six tools are read-only and require no sign-in or API key.</p>
 
 <h2 id="endpoint">Server address</h2>
 <pre><code>https://www.aceengineer.com/api/mcp</code></pre>
@@ -43,6 +43,7 @@ methodologyLinkText: "Engineering methodology"
 <tr><td><code>cathodic_protection_anode_design</code></td><td>Sizes stand-off or flush-mounted aluminium anodes for submerged steel. The governing count is the largest required by mass, initial current or final current. Supply the current densities and coating breakdown factors. All editions use 2,000 Ah/kg and 0.25 V for Al-Zn-In in ambient seawater at anode surface temperatures up to 30 °C, with a steel protective potential of &minus;0.80 V vs Ag/AgCl. Elevated-temperature and sediment derating are outside scope.</td><td>DNV-RP-B401 galvanic anode sizing with the 2010 depletion model</td></tr>
 <tr><td><code>decline_and_eur</code></td><td>Fits exponential or harmonic decline to monthly average oil rates in bbl/day. Estimated ultimate recovery (EUR) includes production in the supplied history and forecast production up to the economic limit or forecast horizon. This is a screening forecast.</td><td>Arps, Trans. AIME 160 (1945)</td></tr>
 <tr><td><code>bsee_production_lookup</code></td><td>Annual oil, gas and water totals for a US Gulf federal offshore field or lease, by BOEM field code or lease number. The bundled snapshot spans January 2005 through September 2026. Each source year includes a file URL, SHA-256 checksum and retrieval date.</td><td>BSEE OGOR-A public production files</td></tr>
+<tr><td><code>pipe_burst</code></td><td>Unfactored pipe burst pressure in MPa from outside diameter D, wall thickness t, SMYS and SMTS. The calculation uses the thick-wall form at D/t &le; 15 and the thin-wall form above 15. It does not calculate allowable pressure.</td><td>API RP 1111 Section 4.3.1 as implemented by digitalmodel</td></tr>
 </tbody>
 </table>
 </div>
@@ -69,9 +70,9 @@ methodologyLinkText: "Engineering methodology"
 <ol>
 <li>In <strong>Settings</strong>, look for Apps and Connectors. If that section is available, enable <strong>Developer mode</strong> if required and create a custom connector. If you see Plugins instead, add a custom MCP server there. That route does not require Developer mode.</li>
 <li>Name the connection <strong>AceEngineer</strong>, enter <code>https://www.aceengineer.com/api/mcp</code> as the server URL and select <strong>No authentication</strong>.</li>
-<li>Review the trust notice, create the connection, and check that it lists five tools. Select AceEngineer in a chat to use them.</li>
+<li>Review the trust notice, create the connection, and check that it lists six tools. Select AceEngineer in a chat to use them.</li>
 </ol>
-<p>All five tools declare read-only annotations. Clients that honor them can skip write confirmations. Your client and workspace control the prompts you see. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI connection guide</a>.</p>
+<p>All six tools declare read-only annotations. Clients that honor them can skip write confirmations. Your client and workspace control the prompts you see. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI connection guide</a>.</p>
 
 <h3>OpenAI Codex CLI</h3>
 <pre><code>codex mcp add aceengineer --url https://www.aceengineer.com/api/mcp</code></pre>
@@ -89,6 +90,7 @@ url = "https://www.aceengineer.com/api/mcp"</code></pre>
 <tr><td><code>cathodic_protection_anode_design</code></td><td>Size stand-off aluminium anodes for 8,000 m&sup2; of bare surface on a steel structure using the 2010 B401 basis. Use initial, mean and final current densities of 200, 100 and 130 mA/m&sup2;, respectively, with all three coating breakdown factors equal to 1. Use a 25-year life, seawater resistivity of 0.30 &ohm;&middot;m, 200 kg net mass per anode, length 2.0 m, equivalent radius 0.1076 m and utilisation 0.9.</td></tr>
 <tr><td><code>decline_and_eur</code></td><td>Fit an exponential decline to these monthly average oil rates (bbl/day) starting in January 2020. Estimate EUR to an economic limit of 50 bbl/day with a 600-month forecast cap. The rates are 1000, 970, 941, 913, 885, 859, 833, 808, 784, 760, 737 and 715.</td></tr>
 <tr><td><code>bsee_production_lookup</code></td><td>Using the AceEngineer tools, how much oil, gas and water did Green Canyon 478 (field GC478) produce in 2024 according to BSEE?</td></tr>
+<tr><td><code>pipe_burst</code></td><td>Using AceEngineer, estimate the burst pressure in MPa for a steel pipe with an outside diameter of 0.46875 m, a wall thickness of 0.03125 m, SMYS of 448.16 MPa and SMTS of 530.9 MPa. Which formula applies at D/t = 15?</td></tr>
 </tbody>
 </table>
 </div>

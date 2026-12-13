@@ -1,5 +1,5 @@
 {
- "about": "Baseline result vectors from the pinned digitalmodel Python ports below. Corrections use independent reference calculations as specified in review_basis. Compare numbers, result fields, warnings and references; do not regenerate expected numbers from the JS implementation.",
+ "about": "The digitalmodel_main_commit and generated date are defaults. Per-tool sources, overrides and independent reference calculations are recorded in review_basis. Compare numbers, result fields, warnings and references; do not regenerate expected numbers from the JS implementation.",
  "digitalmodel_main_commit": "3302a9e0a777bee494591d21110e04ae5467fb0e",
  "generated": "2026-12-11",
  "notice": "Screening result. Verify with a qualified engineer before use.",
@@ -2597,9 +2597,126 @@
     "last_year": 2021
    },
    "refused": "Input refused. no production is on file for this field code from 2005 to 2026; check the code and lookup_by"
+  },
+  {
+   "tool": "pipe_burst",
+   "label": "X65, 12.75 in OD, 0.5 in wall",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9
+   },
+   "outcome": {
+    "result": {
+     "burst_pressure_mpa": 35.96546938775511,
+     "d_over_t": 25.5,
+     "form": "thin_wall"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel api_burst_pressure)"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_burst",
+   "label": "X65, 12.75 in OD, 1 in wall",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9
+   },
+   "outcome": {
+    "result": {
+     "burst_pressure_mpa": 75.17367841686267,
+     "d_over_t": 12.75,
+     "form": "thick_wall"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel api_burst_pressure)"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_burst",
+   "label": "just below D/t = 15",
+   "arguments": {
+    "outside_diameter_m": 0.46874999999999994,
+    "wall_thickness_m": 0.03125,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9
+   },
+   "outcome": {
+    "result": {
+     "burst_pressure_mpa": 63.04694038867698,
+     "d_over_t": 14.999999999999998,
+     "form": "thick_wall"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel api_burst_pressure)"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_burst",
+   "label": "exactly D/t = 15",
+   "arguments": {
+    "outside_diameter_m": 0.46875,
+    "wall_thickness_m": 0.03125,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9
+   },
+   "outcome": {
+    "result": {
+     "burst_pressure_mpa": 63.046940388676894,
+     "d_over_t": 15.0,
+     "form": "thick_wall"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel api_burst_pressure)"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_burst",
+   "label": "just above D/t = 15",
+   "arguments": {
+    "outside_diameter_m": 0.46875000000000006,
+    "wall_thickness_m": 0.03125,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9
+   },
+   "outcome": {
+    "result": {
+     "burst_pressure_mpa": 62.93957142857142,
+     "d_over_t": 15.000000000000002,
+     "form": "thin_wall"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel api_burst_pressure)"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_burst",
+   "label": "refused: zero inside diameter",
+   "arguments": {
+    "outside_diameter_m": 0.0625,
+    "wall_thickness_m": 0.03125,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9
+   },
+   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m"
   }
  ],
  "review_basis": {
+  "pipe_burst": "Generated 2026-12-12 from digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure at a8084d1dd3ab96177d61352a6a006b7909e46519 (module SHA-256 51afde899b0ee7686f017607a673c6fa3c487a50478a6e633bfd445daecb9970). X65 examples from tests/subsea/pipeline/test_api_rp_1111.py and adjacent binary64 diameters around D/t = 15. The function returns only unfactored burst pressure in MPa. The Python fixture generator derived d_over_t and form from D/t and the <= 15 branch condition. Geometry refusal is a tool check.",
   "decline_and_eur": "The digitalmodel regression and fixed-month forecast are the numeric baseline. History uses actual calendar month lengths. The screen stops at the first fitted rate at or below the economic limit. Boundary and near-flat regression cases are checked in mcp-audit.test.js.",
   "cathodic_protection_anode_design": "Calculated in Python. The geometry for all selections follows DNV-RP-B401 October 2010 (amended April 2011), 7.9.3 to 7.9.6. The edition-specific capacity, voltage and utilisation references follow digitalmodel.cathodic_protection.b401_tables. Stand-off: final cylinder, length 0.90 L. Long flush: final semicylinder, length 0.90 L. Both use remaining net mass at assumed 2750 kg/m3, neglecting insert volume. Short rectangular flush: fresh exposed area Lw + 2(L+w)t, final area Lw. Evaluate fresh and final resistance, divide 0.25 V by resistance before rounding, and ceil each current requirement independently.",
   "weather_window": "Independent run-length count: sum all hours in contiguous runs with Hs <= limit and duration >= required_duration_hours; divide by all record hours and multiply by 100. A target uses that percentage. Other persistence statistics retain their original basis.",

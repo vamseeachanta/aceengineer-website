@@ -13,6 +13,7 @@ correct target path.
 | Blog | `content/blog/` | `tests/js/demo-links.test.js` when links or sitemap entries change | `docs/README.md` | `cat:website`, `cat:documentation` |
 | Case studies | `content/case-studies/` | targeted build and link checks | `docs/README.md` | `cat:website`, `domain:website` |
 | Calculators | `content/calculators/`, `assets/js/` | `tests/js/*calculator*.test.js` | `docs/WEBSITE_ARCHITECTURE.md` | `cat:website`, `cat:engineering-calculations` |
+| MCP server | `api/mcp.js`, `mcp-server/`, `plugins/aceengineer/`, `.claude-plugin/` | `tests/js/mcp-server.test.js` | `content/mcp/index.html`, `mcp-server/README.md` | `cat:website`, `cat:engineering-calculations` |
 | Scripts | `scripts/`, `config/`, `assets/data/` | `tests/python/` | `docs/WEBSITE_ARCHITECTURE.md` | `cat:data-pipeline`, `cat:website` |
 | Tests | `tests/python/`, `tests/js/`, `tests/docs/` | self-validating via `uv run pytest` or `npm test` | `docs/README.md` | `cat:documentation`, `cat:website` |
 

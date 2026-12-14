@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "aceengineer": {
+      "type": "http",
+      "url": "https://www.aceengineer.com/api/mcp"
+    }
+  }
+}

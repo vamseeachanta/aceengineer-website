@@ -21,7 +21,7 @@ Charts follow the conventions already established on the sloshing pages:
 
 Usage:  python3 scripts/generate_sloshing_damping_page.py [--check]
         --check  verify the committed page matches what the sources would generate
-Env:    SLOSHING_REVIEW_ROOT (default /home/undi/ws/cfd_work/dm1528)
+Env:    SLOSHING_REVIEW_ROOT (default ./review-data)
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REVIEW = os.environ.get("SLOSHING_REVIEW_ROOT", "/home/undi/ws/cfd_work/dm1528")
+REVIEW = os.environ.get("SLOSHING_REVIEW_ROOT", "./review-data")
 OUT = os.path.join(ROOT, "content", "reports", "sloshing", "damping-and-sizing.html")
 
 SOURCES = {

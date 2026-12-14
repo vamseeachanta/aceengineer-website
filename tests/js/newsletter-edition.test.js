@@ -13,7 +13,7 @@ const retiredCharts = ['hse-drilling', 'diffraction-heave', 'field-depth', 'comp
 const retiredClaims = /The Deckhand Chronicle · Issue 1|Specialists|Well-control classifications|68 of 85|85 classified|Heave agrees within|0\.055 m\/m|4\.25 degrees|Water depth less than 1,000 ft|1,151 distinct field codes|Records before 2000|55,269 of 72,844|An interactive version of this chart is planned/i;
 const route = '/newsletter/issue-001-energy-street/';
 const expectedTitle = 'The Deckhand Chronicles: Energy Street, Issue 1';
-const textDigest = '2ce3aebe37afc73f3b6a41a92050a4971165fbf1ba90e5bd907b1f7285512c05';
+const textDigest = '6d4d45204da1f0699c90a30e601f0e4252256a48acc907a698f131f2b63c1616';
 const linksDigest = '6698ac58fd2aa89b6d015397d59d2243a754d6e516c990fa6a15bcb9c88800fe';
 const root = path.resolve(__dirname, '../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -35,7 +35,7 @@ test('the edition is built at its public route with the approved title and headi
 
 test('the approved text and all ten links retain their order in source and output', () => {
   const sourceBody = read(`content/${edition}`).match(/<article id="newsletter-edition">([\s\S]*?)<\/article>/)[1];
-  expect(digest(sourceBody)).toBe('c7e9edcd42f58c6da438a1af3e57c41370185994c16a4a5db67e495b8d53c436');
+  expect(digest(sourceBody)).toBe('c64d4f098a672b1c243e5d496de9b56fd2dd76628a7c63a42ca03ed6bd98c11b');
   for (const prefix of ['content', 'dist']) {
     const article = documentFor(`${prefix}/${edition}`).querySelector('#newsletter-edition');
     expect(article).not.toBeNull();

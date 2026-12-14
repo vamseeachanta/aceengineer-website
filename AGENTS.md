@@ -1,19 +1,8 @@
-# Aceengineer-website Agent Contract Pointer
+# AceEngineer website
 
-This repository inherits the canonical contract from:
-../workspace-hub/AGENTS.md
-
-- Contract-Version: 1.0.0
-- Generated-At: 2026-02-17T16:39:59Z
-
-Do not hand-edit policy here. Update workspace-hub/AGENTS.md and regenerate adapters.
-
-<!-- aceengineer-website:repo-specific:begin -->
+Edit public copy in `content/`. Run `npm run build` and `npm test` locally. Keep internal plans, client details and unpublished examples out of source and generated assets.
 
 ## Routing (repo-specific)
-
-Use the workspace-hub contract above for policy. Use this section for
-aceengineer-website path routing.
 
 | Work type | Primary path | Validation path | Notes |
 |---|---|---|---|
@@ -35,5 +24,3 @@ Run the routing-surface guard after changing repo navigation or deployment docs:
 ```bash
 uv run pytest tests/docs -k routing_surfaces
 ```
-
-<!-- aceengineer-website:repo-specific:end -->

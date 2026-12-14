@@ -151,12 +151,12 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test('tools/list offers the six read-only tools with schemas and annotations', () => {
+  test('tools/list offers the seven read-only tools with schemas and annotations', () => {
     const { json } = post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = json.result.tools;
     expect(tools.map(t => t.name)).toEqual([
       'sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design', 'decline_and_eur', 'bsee_production_lookup',
-      'pipe_burst',
+      'pipe_burst', 'submerged_pipe_weight',
     ]);
     for (const tool of tools) {
       expect(tool.inputSchema.type).toBe('object');
@@ -171,6 +171,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(byName.decline_and_eur).toMatch(/Arps/);
     expect(byName.bsee_production_lookup).toMatch(/BSEE OGOR-A/);
     expect(byName.pipe_burst).toMatch(/unfactored.*burst pressure/i);
+    expect(byName.submerged_pipe_weight).toMatch(/DNV-RP-F109.*N\/m/);
   });
 
   test('unknown method is a JSON-RPC method-not-found error', () => {
@@ -195,6 +196,7 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
     expect(json.result.supportedVersions).toContain('2026-07-28');
     expect(json.result.supportedVersions).toContain('2025-11-25');
     expect(json.result.capabilities.tools).toBeDefined();
+    expect(json.result.instructions).toContain('DNV-RP-F109 submerged pipe weight');
     expect(json.result._meta['io.modelcontextprotocol/serverInfo'].name).toBe('aceengineer');
     expect(json.result.cacheScope).toBe('public');
     expect(json.result.ttlMs).toBeGreaterThan(0);
@@ -203,7 +205,7 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
   test('tools/list and tools/call carry resultType', () => {
     const list = post(request('tools/list'), { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/list' }).json.result;
     expect(list.resultType).toBe('complete');
-    expect(list.tools).toHaveLength(6);
+    expect(list.tools).toHaveLength(7);
     const tool = TOOLS[4];
     const reply = post(request('tools/call', { name: tool.name, arguments: tool.example }),
       { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/call', 'mcp-name': tool.name }).json.result;
@@ -297,6 +299,22 @@ const BAD_INPUTS = {
     ['boolean strength', a => { a.smys_mpa = true; }, /smys_mpa: must be a number/],
     ['null thickness', a => { a.wall_thickness_m = null; }, /wall_thickness_m: must not be null/],
   ],
+  submerged_pipe_weight: [
+    ['missing contents', a => { delete a.contents_density_kg_m3; }, /contents_density_kg_m3: field required/],
+    ['extra layer', a => { a.inner_coating_m = 0.01; }, /unknown field/],
+    ['zero diameter', a => { a.outside_diameter_m = 0; }, /outside_diameter_m: must be at least/],
+    ['zero wall', a => { a.wall_thickness_m = 0; }, /wall_thickness_m: must be at least/],
+    ['zero bore', a => { a.wall_thickness_m = a.outside_diameter_m / 2; }, /must exceed twice wall_thickness_m/],
+    ['negative bore', a => { a.outside_diameter_m = 0.03; }, /must exceed twice wall_thickness_m/],
+    ['zero steel density', a => { a.steel_density_kg_m3 = 0; }, /steel_density_kg_m3: must be greater than 0/],
+    ['zero water density', a => { a.water_density_kg_m3 = 0; }, /water_density_kg_m3: must be greater than 0/],
+    ['negative coating', a => { a.coating_thickness_m = -1; }, /coating_thickness_m: must be at least 0/],
+    ['negative coating density', a => { a.coating_density_kg_m3 = -1; }, /coating_density_kg_m3: must be at least 0/],
+    ['massless coating', a => { a.coating_density_kg_m3 = 0; }, /coating_density_kg_m3 must be positive/],
+    ['negative contents density', a => { a.contents_density_kg_m3 = -1; }, /contents_density_kg_m3: must be at least 0/],
+    ['density above range', a => { a.steel_density_kg_m3 = SENTINEL; }, /steel_density_kg_m3: must be at most/],
+    ['text density', a => { a.water_density_kg_m3 = '1025'; }, /water_density_kg_m3: must be a number/],
+  ],
 };
 
 describe('tools/call refuses bad input with a clear tool error', () => {
@@ -321,12 +339,15 @@ describe('tools/call refuses bad input with a clear tool error', () => {
     });
   }
 
-  test('pipe_burst refuses a JSON number that overflows binary64', () => {
-    const args = golden.cases.find(c => c.tool === 'pipe_burst').arguments;
+  test.each([
+    ['pipe_burst', 'smys_mpa'],
+    ['submerged_pipe_weight', 'outside_diameter_m'],
+  ])('%s refuses a JSON number that overflows binary64', (name, field) => {
+    const args = golden.cases.find(c => c.tool === name).arguments;
     const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call',
-      params: { name: 'pipe_burst', arguments: { ...args, smys_mpa: SENTINEL } } });
+      params: { name, arguments: { ...args, [field]: SENTINEL } } });
     const reply = server().handle({ method: 'POST', headers: JSON_HEADERS, body: body.replace(String(SENTINEL), '1e400') });
-    expect(JSON.parse(reply.body).result.content[0].text).toMatch(/smys_mpa: must be a finite number/);
+    expect(JSON.parse(reply.body).result.content[0].text).toContain(field + ': must be a finite number');
   });
 
   test('arguments that are not an object are refused', () => {
@@ -373,6 +394,45 @@ describe('result envelope', () => {
     expect(envelope.validity_range.join(' ')).toContain('MPa');
   });
 
+  test('submerged_pipe_weight reports the steel and coated diameter conventions and the weight basis', () => {
+    const tool = TOOLS.find(t => t.name === 'submerged_pipe_weight');
+    const envelope = server().call(tool.name, tool.example).structuredContent;
+    expect(envelope.code.ported_from.functions).toEqual([
+      'digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter',
+    ]);
+    expect(envelope.method.description).toContain('9.81');
+    expect(envelope.assumptions.join(' ')).toMatch(/steel outside diameter.*hydrodynamic.*coated diameter/i);
+    expect(envelope.assumptions.join(' ')).toMatch(/zero.*empty/i);
+    expect(envelope.validity_range.join(' ')).toMatch(/flotation/);
+    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-f109', revision: null });
+  });
+
+  test('submerged_pipe_weight accepts a bare pipe with a supplied coating density', () => {
+    const bare = golden.cases.find(c => c.tool === 'submerged_pipe_weight' && c.arguments.coating_thickness_m === 0);
+    const args = { ...bare.arguments, coating_density_kg_m3: 2400 };
+    const envelope = server().call(bare.tool, args).structuredContent;
+    expect(envelope.inputs).toEqual(args);
+    expectClose(envelope.result, bare.outcome.result, 'result');
+  });
+
+  test('submerged_pipe_weight preserves zero at neutral buoyancy and the sign on either side', () => {
+    // With a bore of 15/16 of the steel diameter, (31 * 8000 + 225 * 64) / 256 = 1025.
+    const { call } = server();
+    const weight = density => call('submerged_pipe_weight', {
+      outside_diameter_m: 0.5, wall_thickness_m: 0.015625, steel_density_kg_m3: 8000,
+      coating_density_kg_m3: 0, coating_thickness_m: 0, contents_density_kg_m3: density, water_density_kg_m3: 1025,
+    }).structuredContent.result.submerged_weight_n_per_m;
+    expect(weight(63.999999)).toBeLessThan(0);
+    expect(weight(64)).toBe(0);
+    expect(weight(64.000001)).toBeGreaterThan(0);
+  });
+
+  test('submerged_pipe_weight rejects non-finite arithmetic even when called directly', () => {
+    const tool = TOOLS.find(t => t.name === 'submerged_pipe_weight');
+    expect(() => tool.compute({ ...tool.example, water_density_kg_m3: NaN })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, outside_diameter_m: 1e200 })).toThrow(/numeric range/);
+  });
+
   test('carries notice, inputs, hash, code provenance and links', () => {
     const sha = '0123456789abcdef0123456789abcdef01234567';
     const { call } = server({ env: { VERCEL_GIT_COMMIT_SHA: sha } });
@@ -401,7 +461,7 @@ describe('result envelope', () => {
     for (const tool of TOOLS) {
       const citations = tool.compute(tool.example).citations;
       const method = call(tool.name, tool.example).structuredContent.method;
-      if (['sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design', 'pipe_burst'].includes(tool.name)) {
+      if (['sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design', 'pipe_burst', 'submerged_pipe_weight'].includes(tool.name)) {
         expect(citations.length).toBeGreaterThan(0);
         expect(method.citations).toEqual(citations);
       } else {
@@ -434,7 +494,7 @@ describe('HTTP transport', () => {
     expect(reply.headers.Allow).toBe('POST, OPTIONS');
     const body = JSON.parse(reply.body);
     expect(body.endpoint).toBe(ENDPOINT);
-    expect(body.tools).toHaveLength(6);
+    expect(body.tools).toHaveLength(7);
     expect(body.read_only).toBe(true);
   });
 
@@ -561,7 +621,7 @@ describe('Node adapter used by the Vercel function', () => {
     const res = fakeResponse();
     await quiet(req, res);
     expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.body).result.tools).toHaveLength(6);
+    expect(JSON.parse(res.body).result.tools).toHaveLength(7);
     expect(res.headers['content-type']).toMatch(/^application\/json/);
   });
 
@@ -675,8 +735,9 @@ describe('deployment and client configuration files', () => {
     expect(html).toContain('monthly average oil rates (bbl/day)');
     expect(html.indexOf('id="examples"')).toBeGreaterThan(html.indexOf('OpenAI Codex CLI'));
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
-    expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|\u2014/i);
-    expect(html).not.toMatch(/\bfive tools\b/i);
+    expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);
+    expect(html).not.toMatch(/\b(five|six) (read-only )?tools\b/i);
+    expect(html).toContain('All seven tools are read-only');
     const [tools, examples] = html.split('id="examples"');
     for (const tool of TOOLS) {
       expect(tools).toContain(tool.name);

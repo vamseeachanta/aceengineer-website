@@ -207,15 +207,7 @@ Choose the right template for your use case:
 
 ### AssetUtilities Hub
 
-The enhanced workflow integrates with the AssetUtilities hub to share components across 17+ repositories.
-
-#### Supported Repositories
-
-**Engineering:** aceengineer-website, aceengineercode, digitalmodel, energy, rock-oil-field, saipem
-**Project Management:** acma-projects, client_projects, investments, teamresumes
-**Infrastructure:** assethold, pyproject-starter, worldenergydata
-**Development:** ai-native-traditional-eng
-**Documentation:** frontierdeepwater, OGManufacturing
+Configure only the repositories you use. Public examples include digitalmodel and worldenergydata.
 
 #### Reference Patterns
 

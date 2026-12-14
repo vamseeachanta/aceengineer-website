@@ -25,7 +25,7 @@ const ROOT = path.join(__dirname, '..');
 const IMG = path.join(ROOT, 'assets', 'img');
 
 // --- house style, lifted from the Deckhand wordmark ------------------------
-// aceengineer-strategy/strategy/deckhand/release/assets/deckhand-logo.svg:
+// the approved logo:
 //   "W2 wordmark 'Deckhand' | Montserrat — SIL Open Font License 1.1 (Google Fonts),
 //    variable instance wght=600 | 'Deck'=#0B3D91 'hand'=#2BB2A6 | text converted to
 //    outlines (paths only)"

@@ -9,7 +9,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cat | \"${WORKSPACE_HUB:-/mnt/github/workspace-hub}/.claude/hooks/capture-corrections.sh\""
+            "command": "cat | \"${WORKSPACE_HUB:-.}/.claude/hooks/capture-corrections.sh\""
           }
         ]
       }

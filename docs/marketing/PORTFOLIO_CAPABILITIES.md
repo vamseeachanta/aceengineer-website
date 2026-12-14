@@ -149,7 +149,7 @@ Analytical & Computational Engineering (A&CE) has developed a comprehensive engi
 - Timeline visualization
 - Resource valuation
 
-### 10. Manufacturing Engineering (OGManufacturing)
+### 10. Manufacturing Engineering
 
 **Capabilities:**
 - Riser design verification
@@ -214,18 +214,6 @@ Analytical & Computational Engineering (A&CE) has developed a comprehensive engi
 - **pytest-cov**: Coverage analysis
 - **hypothesis**: Property-based testing
 - **black/ruff/mypy**: Code quality
-
----
-
-## Project Experience Indicators
-
-| Domain | Projects | Key Deliverables |
-|--------|----------|------------------|
-| Deepwater Fields | Anchor, Julia, Jack, St. Malo | Field analysis, production forecasting |
-| Subsea Cables | B1512, B1516, B1522 | Cable/armor analysis, AQWA modeling |
-| Risers | RII Manufacturing | Design verification, manufacturing engineering |
-| Installation | YELLOWTAIL-Project | Umbilical installation analysis |
-| Field Operations | Rock Oil Field | Operational analysis, workflows |
 
 ---
 
@@ -296,17 +284,6 @@ full autonomous well-delivery workflow.
 - Closed-loop drilling controller (PID → MPC) for WOB/RPM/flow optimisation
 - Well control module (kick detection and automated shut-in; false-alarm rate tracking)
 - Formation classification (real-time ML from surface drilling signals)
-
-**Drillbotics Engagement:**
-SPE Drillbotics Mode V defines the target state concretely: a Python autonomous drilling
-agent that drills a blind 3D directional well within three hours. The Mode V module
-requirements map exactly to the H1/H2 roadmap above. ACE Engineering's role is industry
-mentor and open-source contributor. H1 builds will be contributed to the Open Source
-Drilling Community, increasing visibility in the SPE community.
-
-Brochure: [Drilling Automation Brochure](../../digitalmodel/docs/marketing/drilling-automation-brochure.md)
-
----
 
 ## Client Value Propositions
 

@@ -21,7 +21,7 @@ const path = require('path');
 const R = require('./refresh-sloshing-data');
 
 const repoRoot = path.resolve(__dirname, '..');
-const reviewRoot = path.resolve(process.env.SLOSHING_REVIEW_ROOT || '/home/undi/ws/cfd_work/dm1528');
+const reviewRoot = path.resolve(process.env.SLOSHING_REVIEW_ROOT || './review-data');
 const bundleDir = path.join(reviewRoot, 'review_output/damping_release');
 const bundlePath = path.join(bundleDir, 'publication_bundle.json');
 const revision = (process.env.SLOSHING_SOURCE_REVISION || '').trim();

@@ -21,7 +21,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const IMG = path.join(ROOT, 'assets', 'img');
 
 // The house palette, taken from the Deckhand wordmark this one is a sibling of
-// (aceengineer-strategy/strategy/deckhand/release/assets/deckhand-logo.svg:
+// (the approved logo:
 //  "Deck"=#0B3D91 "hand"=#2BB2A6, Montserrat wght=600, outlines only).
 const NAVY = '#0B3D91';
 const TEAL = '#2BB2A6';

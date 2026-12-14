@@ -7,7 +7,7 @@ const R = require('./refresh-sloshing-data');
 const parseCsv = R.parseCsv;   // RFC4180: released summaries/labels contain quoted commas
 
 const repoRoot = path.resolve(__dirname, '..');
-const reviewRoot = path.resolve(process.env.SLOSHING_REVIEW_ROOT || '/home/undi/cfd_work/dm1528');
+const reviewRoot = path.resolve(process.env.SLOSHING_REVIEW_ROOT || './review-data');
 const bundlePath = path.join(reviewRoot, 'review_output/evidence_extension/publication_bundle.json');
 const mediaRoot = path.join(reviewRoot, 'review_output/evidence_extension/media');
 const mediaManifestPath = path.join(mediaRoot, 'media_manifest.json');

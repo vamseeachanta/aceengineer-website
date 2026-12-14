@@ -1,0 +1,103 @@
+'use strict';
+
+// Port of digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter.
+const { SITE, RefusedInput } = require('./common');
+
+const inputSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['outside_diameter_m', 'wall_thickness_m', 'steel_density_kg_m3', 'coating_density_kg_m3',
+    'coating_thickness_m', 'contents_density_kg_m3', 'water_density_kg_m3'],
+  properties: {
+    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: 'Steel outside diameter D before coating [m]' },
+    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 'Radial steel wall thickness [m], less than half D' },
+    steel_density_kg_m3: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: 'Steel density [kg/m3]' },
+    coating_density_kg_m3: {
+      type: 'number', minimum: 0, maximum: 10000,
+      description: 'Coating density [kg/m3], positive for any nonzero coating thickness',
+    },
+    coating_thickness_m: { type: 'number', minimum: 0, maximum: 0.5, description: 'Radial coating thickness [m], zero for bare pipe' },
+    contents_density_kg_m3: {
+      type: 'number', minimum: 0, maximum: 10000,
+      description: 'Minimum contents density for the phase [kg/m3]. Use zero only for an explicitly empty pipe',
+    },
+    water_density_kg_m3: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: 'Surrounding water density [kg/m3]' },
+  },
+};
+
+function crossCheck(args) {
+  if (args.outside_diameter_m <= 2 * args.wall_thickness_m) {
+    return 'outside_diameter_m must exceed twice wall_thickness_m';
+  }
+  if (args.coating_thickness_m > 0 && args.coating_density_kg_m3 === 0) {
+    return 'coating_density_kg_m3 must be positive when coating_thickness_m is positive';
+  }
+  return null;
+}
+
+function compute(args) {
+  const d = args.outside_diameter_m;
+  const inner = d - 2 * args.wall_thickness_m;
+  const coated = d + 2 * args.coating_thickness_m;
+  // Apply pi/4 after summing the signed terms, as in Python, even near neutral buoyancy.
+  const areaFactor = Math.PI / 4;
+  const steel = args.steel_density_kg_m3 * (d ** 2 - inner ** 2);
+  const coating = args.coating_density_kg_m3 * (coated ** 2 - d ** 2);
+  const contents = args.contents_density_kg_m3 * inner ** 2;
+  const displaced = args.water_density_kg_m3 * coated ** 2;
+  const weight = areaFactor * (steel + coating + contents - displaced) * 9.81;
+  const result = {
+    submerged_weight_n_per_m: weight,
+    coated_diameter_m: coated,
+    steel_mass_kg_per_m: areaFactor * steel,
+    coating_mass_kg_per_m: areaFactor * coating,
+    contents_mass_kg_per_m: areaFactor * contents,
+    displaced_water_mass_kg_per_m: areaFactor * displaced,
+  };
+  if (!Object.values(result).every(Number.isFinite)) {
+    throw new RefusedInput('Submerged weight, diameter or mass falls outside the numeric range of this screen');
+  }
+  return {
+    result,
+    method: 'Multiply each cross-sectional area by its density to get mass per metre. '
+      + 'Subtract displaced water mass from steel, coating and contents mass, then multiply by g = 9.81 m/s2. '
+      + 'Net weight in N/m is positive downward and negative upward.',
+    references: ['DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)'],
+    citations: [{
+      code_id: 'dnv-rp-f109', publisher: 'DNV', revision: null, section: '1.5 and 2.3',
+      note: 'Clause numbers follow digitalmodel. The function does not specify an edition.',
+    }],
+    assumptions: [
+      'D is the steel outside diameter. Hydrodynamic load tools and water displacement use the coated diameter, '
+        + 'D plus twice the radial coating thickness.',
+      'Supply the minimum contents density for the phase, including gas. Zero represents an explicitly empty idealisation.',
+      'Use nominal thicknesses adjusted for significant metal loss. Assess each relevant phase separately.',
+    ],
+    validity_range: [
+      'Fully submerged steel pipe with a positive bore and at most one uniform coating. '
+        + 'This weight calculation excludes flotation and on-bottom stability checks.',
+      'Tool limits are 0.01 to 5 m steel outside diameter, 0.001 to 0.25 m wall and 0 to 0.5 m coating. '
+        + 'Maximum densities are 2000 kg/m3 for water and 10000 kg/m3 for steel, coating and contents.',
+    ],
+    warnings: weight < 0 ? ['Buoyancy exceeds the weight of the pipe, coating and contents. The net force is upward.'] : [],
+  };
+}
+
+module.exports = {
+  name: 'submerged_pipe_weight',
+  title: 'Submerged pipe weight (DNV-RP-F109)',
+  description:
+    'Screen submerged pipe weight using the digitalmodel implementation of DNV-RP-F109 clauses 1.5 and 2.3. '
+    + 'Returns net downward weight in N/m, coated diameter and masses per metre for bare or single-coated steel pipe. '
+    + 'Show the notice in the result word for word.',
+  inputSchema,
+  crossCheck,
+  compute,
+  portedFrom: ['digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter'],
+  source: 'mcp-server/tools/submerged-pipe-weight.js',
+  links: { standards_page: `${SITE}/standards/dnv-rp-f109-on-bottom-stability.html` },
+  example: {
+    outside_diameter_m: 0.5, wall_thickness_m: 0.02, steel_density_kg_m3: 7800,
+    coating_density_kg_m3: 2400, coating_thickness_m: 0.05, contents_density_kg_m3: 800, water_density_kg_m3: 1000,
+  },
+};

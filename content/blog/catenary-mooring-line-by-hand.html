@@ -1,5 +1,6 @@
 ---
 rootPath: "../"
+methodologyLinkText: "Engineering methodology"
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -45,7 +46,7 @@ rootPath: "../"
     "dateModified": "2026-12-15",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/catenary-mooring-line-by-hand.html",
     "articleSection": "Energy Street · Mooring analysis",
-    "wordCount": "799"
+    "wordCount": "951"
 }
     </script>
 
@@ -78,42 +79,51 @@ rootPath: "../"
 
 <style id="ae-catenary-mooring-line-by-hand-reset">#ae-catenary-mooring-line-by-hand :where(*:not(svg, svg *)){all:revert}</style>
 <style>
-#ae-catenary-mooring-line-by-hand{font:15px/1.5 'Segoe UI',Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#1d2430}
-#ae-catenary-mooring-line-by-hand table{border-collapse:collapse;margin:8px 0;width:100%;font-variant-numeric:tabular-nums}
-#ae-catenary-mooring-line-by-hand th,#ae-catenary-mooring-line-by-hand td{border:1px solid #cfd6e0;padding:4px 8px;vertical-align:top}
-#ae-catenary-mooring-line-by-hand th{background:#eef2f7;text-align:left}
-#ae-catenary-mooring-line-by-hand h1{font-size:24px}
-#ae-catenary-mooring-line-by-hand h2{font-size:19px;border-bottom:2px solid #2f5d8a}
-#ae-catenary-mooring-line-by-hand code{background:#f2f4f7;padding:0 3px}
 #ae-catenary-mooring-line-by-hand,#ae-catenary-mooring-line-by-hand *{box-sizing:border-box}
-#ae-catenary-mooring-line-by-hand{margin-bottom:42px}
+#ae-catenary-mooring-line-by-hand{font:15px/1.5 'Segoe UI',Arial,sans-serif;max-width:900px;margin:24px auto 42px;padding:0 16px;color:#1d2430}
 #ae-catenary-mooring-line-by-hand .mast{color:#2f5d8a;font-size:14px;font-weight:650}
-#ae-catenary-mooring-line-by-hand h1{margin:5px 0 12px;line-height:1.2}
-#ae-catenary-mooring-line-by-hand h2{margin:25px 0 8px;padding-bottom:3px}
+#ae-catenary-mooring-line-by-hand h1{font-size:24px;margin:5px 0 12px;line-height:1.2}
+#ae-catenary-mooring-line-by-hand h2{font-size:19px;border-bottom:2px solid #2f5d8a;margin:25px 0 8px;padding-bottom:3px}
 #ae-catenary-mooring-line-by-hand p{margin:8px 0 12px}
+#ae-catenary-mooring-line-by-hand .summary{border-left:4px solid #0e7e88;background:#f4f9f9;padding:10px 14px;font-size:16px}
+#ae-catenary-mooring-line-by-hand :is(ul,ol){margin:12px 0;padding-left:1.4em}
+#ae-catenary-mooring-line-by-hand ul ul{margin:4px 0}
+#ae-catenary-mooring-line-by-hand li{margin:4px 0}
+#ae-catenary-mooring-line-by-hand li::marker{color:#2f5d8a}
+#ae-catenary-mooring-line-by-hand table{border-collapse:collapse;margin:12px 0;width:100%;font-variant-numeric:tabular-nums}
+#ae-catenary-mooring-line-by-hand th,#ae-catenary-mooring-line-by-hand td{border:1px solid #cfd6e0;padding:5px 9px;vertical-align:top}
+#ae-catenary-mooring-line-by-hand th{background:#eef2f7;text-align:left}
+#ae-catenary-mooring-line-by-hand tbody th{background:#f7f9fb;font-weight:600}
+#ae-catenary-mooring-line-by-hand tr>:last-child,#ae-catenary-mooring-line-by-hand .values tr>:not(:first-child){text-align:right}
+#ae-catenary-mooring-line-by-hand td:last-child,#ae-catenary-mooring-line-by-hand .values td{white-space:nowrap}
+#ae-catenary-mooring-line-by-hand caption,#ae-catenary-mooring-line-by-hand figcaption{color:#253c51;font-weight:600;text-align:left;font-size:14px}
+#ae-catenary-mooring-line-by-hand caption{padding-bottom:6px}
 #ae-catenary-mooring-line-by-hand figure{margin:15px 0 0;break-inside:avoid}
-#ae-catenary-mooring-line-by-hand figcaption{color:#405268;font-size:14px;margin:6px 0 0}
+#ae-catenary-mooring-line-by-hand figcaption{margin-top:6px}
 #ae-catenary-mooring-line-by-hand .plot{background:#f7f9fb;border:1px solid #cfd6e0;border-radius:4px;padding:5px}
 #ae-catenary-mooring-line-by-hand svg{display:block;width:100%;height:auto;max-width:700px;margin:auto}
 #ae-catenary-mooring-line-by-hand svg text{font:17px 'Segoe UI',Arial,sans-serif;fill:#253c51}
 #ae-catenary-mooring-line-by-hand a{color:#245582}
+#ae-catenary-mooring-line-by-hand :target{scroll-margin-top:16px}
 #ae-catenary-mooring-line-by-hand svg .key{font-weight:700;fill:#096b70}
-#ae-catenary-mooring-line-by-hand p code,#ae-catenary-mooring-line-by-hand td{overflow-wrap:anywhere}
-#ae-catenary-mooring-line-by-hand td:last-child{white-space:nowrap}
-#ae-catenary-mooring-line-by-hand tbody th{background:#f7f9fb;font-weight:600}
-#ae-catenary-mooring-line-by-hand .check{border-left:4px solid #0e7e88;background:#f4f9f9;padding:10px 14px}
+#ae-catenary-mooring-line-by-hand code{background:#f2f4f7;padding:0 3px;overflow-wrap:anywhere}
 #ae-catenary-mooring-line-by-hand pre{padding:12px;overflow:auto;background:#f2f4f7;font-size:14px}
 #ae-catenary-mooring-line-by-hand pre code{padding:0}
 @media(max-width:520px){
 #ae-catenary-mooring-line-by-hand{margin-top:14px;padding:0 11px}
+#ae-catenary-mooring-line-by-hand :is(ul,ol){padding-left:1.1em}
+#ae-catenary-mooring-line-by-hand table{font-size:14px}
 #ae-catenary-mooring-line-by-hand .plot{padding:3px}
 #ae-catenary-mooring-line-by-hand th,#ae-catenary-mooring-line-by-hand td{padding:4px}
 #ae-catenary-mooring-line-by-hand svg text{font-size:19px}
 }
 @media print{
+#ae-catenary-mooring-line-by-hand ~ footer,#ae-catenary-mooring-line-by-hand a[href^="#"]::after{display:none}
 #ae-catenary-mooring-line-by-hand{font-size:10pt;margin:0;max-width:none}
-#ae-catenary-mooring-line-by-hand h2{break-after:avoid}
-#ae-catenary-mooring-line-by-hand table,#ae-catenary-mooring-line-by-hand pre{break-inside:avoid}
+#ae-catenary-mooring-line-by-hand .summary{font-size:11pt}
+#ae-catenary-mooring-line-by-hand a::after{overflow-wrap:anywhere}
+#ae-catenary-mooring-line-by-hand h2,#ae-catenary-mooring-line-by-hand caption{break-after:avoid}
+#ae-catenary-mooring-line-by-hand :is(section,table,pre,ul,ol){break-inside:avoid}
 #ae-catenary-mooring-line-by-hand svg{max-width:145mm}
 }
 </style>
@@ -131,14 +141,21 @@ rootPath: "../"
 <p>Vamsee Achanta, P.E. · <time datetime="2026-12-15">15 December 2026</time></p>
 </header>
 
-<p>A 500 m mooring line pulls horizontally with 500 kN where it leaves the seabed. At the fairlead, 100 m higher, the tension is <strong>598.1 kN</strong>. How much of the line does the fairlead support?</p>
-<p>The suspended length is <strong>334.57 m</strong>. The seabed supports the other 165.43 m. That split matters because the weight of the suspended length supplies the entire vertical component of tension at the top.</p>
+<p class="summary">The fairlead supports <strong>334.57 m</strong> of a 500 m mooring line weighing 100 kg/m in water. The remaining 165.43 m rests on the seabed. With a 100 m rise and 500 kN of horizontal tension, the fairlead tension is <strong>598.1 kN</strong> at 33.28° above horizontal.</p>
 
 <section aria-labelledby="geometry">
-<h2 id="geometry">Start at touchdown</h2>
-<p>Follow the line from the anchor until it lifts off the seabed. Call that point touchdown and set both coordinates to zero there. The fairlead, where the line meets the floating structure, sits a horizontal distance <em>x</em> away and a vertical distance <em>z</em> above touchdown. Measure the top angle <em>θ</em> above the horizontal.</p>
+<h2 id="geometry">1. Line geometry</h2>
+<ul>
+<li><em><a href="#fig1">Figure 1</a></em> shows the suspended line from touchdown to the fairlead.
+    <ul>
+    <li>Touchdown is where the line leaves the seabed. Set both coordinates to zero there.</li>
+    <li>The fairlead is where the line meets the floating structure. Its coordinates are the horizontal reach <em>x</em> and the rise <em>z</em>.</li>
+    <li>Measure the suspended length <em>s</em> along the curve and the top angle <em>θ</em> above the horizontal.</li>
+    </ul>
+</li>
+</ul>
 
-<figure>
+<figure id="fig1">
 <div class="plot">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 245" role="img" aria-labelledby="profile-title profile-desc">
 <title id="profile-title">Mooring line from touchdown to fairlead</title>
@@ -161,20 +178,30 @@ rootPath: "../"
 <text x="278" y="201" text-anchor="middle">x = 314.27 m</text>
 </svg>
 </div>
-<figcaption>Figure 1. Measure reach along the horizontal and suspended length along the curve. Only the end of the grounded section is shown.</figcaption>
+<figcaption>Figure 1. Line profile at 500 kN horizontal tension. Only the end of the grounded section is shown.</figcaption>
 </figure>
-
-<p>Assume a uniform, flexible line that does not stretch. It hangs at rest under its own submerged weight with a horizontal tangent at touchdown. With no horizontal load on the suspended span, the horizontal tension <em>H</em> stays constant. At touchdown the vertical component is zero, so the tension there equals <em>H</em>.</p>
 </section>
 
 <section aria-labelledby="example">
-<h2 id="example">Work the 500 kN example</h2>
-<p>Use a submerged weight of 100 kg/m after allowing for buoyancy. Convert it to force per metre before dividing tension by weight. With g = 9.81 m/s², the distributed load is <strong>w = 100 × 9.81 / 1000 = 0.981 kN/m</strong>. The catenary parameter is a length, <strong>a = H/w = 500/0.981 = 509.684 m</strong>.</p>
-<p>The <a href="https://phys.libretexts.org/@go/page/92208">catenary equations in Physics LibreTexts, section 19.3</a> give the rise and the arc length <em>s</em> from the lowest point of the curve.</p>
-<p class="check"><strong>z = a [cosh(x/a) − 1]</strong><br>
-<strong>s = a sinh(x/a)</strong></p>
-<p>Solve the first equation for reach using the inverse hyperbolic cosine, often labelled <code>acosh</code>. To get the suspended length directly from the rise, substitute cosh(x/a) = 1 + z/a into cosh²(x/a) − sinh²(x/a) = 1. This gives s² = z² + 2az.</p>
-<table>
+<h2 id="example">2. Hand calculation at 500 kN</h2>
+<ul>
+<li>The line in <em><a href="#fig1">Figure 1</a></em> is uniform and flexible. It hangs at rest under its own submerged weight without stretching.
+    <ul>
+    <li>At touchdown the tangent is horizontal, so the vertical force is zero. With no horizontal load along the span, the horizontal tension <em>H</em> stays at its touchdown value of 500 kN.</li>
+    <li>The submerged weight is 100 kg/m after allowing for buoyancy. With g = 9.81 m/s², the force per metre is <strong>w = 100 × 9.81 / 1000 = 0.981 kN/m</strong>.</li>
+    <li>The catenary parameter is a length, <strong>a = H/w = 500/0.981 = 509.684 m</strong>.</li>
+    </ul>
+</li>
+<li><em><a href="#table1">Table 1</a></em> gives the lengths, forces and angle for a 100 m rise. The catenary equations use touchdown as the lowest point <em><a href="#ref1">[1]</a></em>.
+    <ul>
+    <li>The rise is <strong>z = a [cosh(x/a) − 1]</strong>. Solve for <em>x</em> with the inverse hyperbolic cosine, <code>acosh</code>.</li>
+    <li>The suspended length is <strong>s = a sinh(x/a)</strong>. Substituting cosh(x/a) = 1 + z/a into cosh²(x/a) − sinh²(x/a) = 1 gives <strong>s² = z² + 2az</strong>.</li>
+    <li>Keep the full precision of <em>a</em> and <em>s</em> until the last step. The natural log gives the same reach, x = a ln[(a + z + s)/a].</li>
+    </ul>
+</li>
+</ul>
+<table id="table1">
+<caption>Table 1. Line geometry and fairlead loads for the 500 m line</caption>
 <thead><tr><th scope="col">Quantity</th><th scope="col">Calculation</th><th scope="col">Result</th></tr></thead>
 <tbody>
 <tr><th scope="row">Reach x</th><td>a acosh(1 + z/a)<br>≈ 509.684 × acosh(1 + 100/509.684)</td><td>314.27 m</td></tr>
@@ -185,14 +212,29 @@ rootPath: "../"
 <tr><th scope="row">Top angle θ</th><td>atan(V/H) ≈ atan(328.21/500) in degrees</td><td>33.28°</td></tr>
 </tbody>
 </table>
-<p>Keep the full precision of <em>a</em> and <em>s</em> until the last step. On a calculator with a natural log key, use x = a ln[(a + z + s)/a] to recover the same reach.</p>
-<p class="check"><strong>Check the force balance.</strong> Substituting s² = z² + 2az into T² = H² + w²s² gives T² = (H + wz)². The top tension must therefore equal H + wz = 500 + 0.981 × 100 = <strong>598.1 kN</strong>. The increase of 98.1 kN is smaller than the vertical force because the horizontal and vertical forces act at right angles.</p>
+<ul>
+<li>The force balance confirms the top tension in <em><a href="#table1">Table 1</a></em>.
+    <ul>
+    <li>The weight of the suspended line accounts for the full vertical force of 328.21 kN. It acts at right angles to <em>H</em>, so the tension increases by only 98.1 kN.</li>
+    <li>Substituting s² = z² + 2az into T² = H² + w²s² gives T² = (H + wz)².</li>
+    <li>The top tension is <strong>T = H + wz = 500 + 0.981 × 100 = 598.1 kN</strong>.</li>
+    </ul>
+</li>
+</ul>
 </section>
 
 <section aria-labelledby="offset">
-<h2 id="offset">Top tension against horizontal offset</h2>
-<p>Keep the 100 m rise, the 500 m total length and the 100 kg/m submerged weight fixed. Step <em>H</em> from 100 to 1175 kN in increments of 25 kN. Calculate <em>x</em> and <em>T</em> at each step, then plot each pair. Here the horizontal offset is the reach from touchdown to fairlead. Touchdown moves towards the anchor as more line lifts off the seabed.</p>
-<figure>
+<h2 id="offset">3. Top tension and horizontal offset</h2>
+<ul>
+<li><em><a href="#fig2">Figure 2</a></em> plots top tension <em>T</em> against the horizontal reach <em>x</em> from touchdown to the fairlead.
+    <ul>
+    <li>Hold the rise at 100 m, the line length at 500 m and the submerged weight at 100 kg/m.</li>
+    <li>Increase <em>H</em> from 100 to 1175 kN in steps of 25 kN. Calculate <em>x</em> and <em>T</em> at each step using <em><a href="#table1">Table 1</a></em>.</li>
+    <li>As more line lifts off the seabed, touchdown moves towards the anchor. Each step adds less reach, so the curve steepens.</li>
+    </ul>
+</li>
+</ul>
+<figure id="fig2">
 <div class="plot">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 390" role="img" aria-labelledby="tension-title tension-desc">
 <title id="tension-title">Top tension versus horizontal offset from touchdown</title>
@@ -226,17 +268,48 @@ rootPath: "../"
 <text x="452" y="74" text-anchor="end" class="key">All 500 m suspended</text>
 </svg>
 </div>
-<figcaption>Figure 2. The same increase in horizontal tension produces less additional reach as the line flattens. The marked example has H = 500 kN.</figcaption>
+<figcaption>Figure 2. Top tension versus reach from touchdown. The marked example has H = 500 kN.</figcaption>
 </figure>
-<p>The curve ends when <em>s</em> equals the available length <em>L</em>. Rearranging the arc length equation gives H = w(L² − z²)/(2z) = 1177.2 kN. At that point the reach is <strong>486.56 m</strong> and the top tension is <strong>1275.3 kN</strong>. A higher horizontal tension would require more line than is available for a horizontal tangent at touchdown.</p>
-<p>For a fixed anchor on a flat seabed, add the grounded length to the reach if the grounded line runs straight towards the fairlead. In the worked example the horizontal distance from anchor to fairlead is 165.43 + 314.27 = <strong>479.70 m</strong>. Reading the chart at 479.70 m would overstate the top tension.</p>
+<ul>
+<li><em><a href="#table2">Table 2</a></em> gives the two endpoints and the worked example on the curve.
+    <ul>
+    <li>At the upper limit the suspended length <em>s</em> equals the available length <em>L</em>. The arc length equation gives <strong>H = w(L² − z²)/(2z) = 1177.2 kN</strong>.</li>
+    <li>A higher horizontal tension would require more than 500 m of line to keep the tangent horizontal at touchdown.</li>
+    </ul>
+</li>
+</ul>
+<table id="table2" class="values">
+<caption>Table 2. Reach and top tension at a fixed rise of 100 m</caption>
+<thead><tr><th scope="col">Horizontal tension H</th><th scope="col">Reach x</th><th scope="col">Top tension T</th></tr></thead>
+<tbody>
+<tr><th scope="row">100 kN</th><td>133.12 m</td><td>198.1 kN</td></tr>
+<tr><th scope="row">500 kN</th><td>314.27 m</td><td>598.1 kN</td></tr>
+<tr><th scope="row">1177.2 kN</th><td>486.56 m</td><td>1275.3 kN</td></tr>
+</tbody>
+</table>
+<ul>
+<li>The horizontal axis in <em><a href="#fig2">Figure 2</a></em> excludes the grounded length.
+    <ul>
+    <li>For a fixed anchor on a flat seabed, add the grounded length to the reach if the line runs straight towards the fairlead. The horizontal distance from anchor to fairlead is 165.43 + 314.27 = <strong>479.70 m</strong>.</li>
+    <li>Reading the curve at 479.70 m would overstate the top tension. Use the reach of <strong>314.27 m</strong> for this case.</li>
+    </ul>
+</li>
+</ul>
 </section>
 
 <section aria-labelledby="try">
-<h2 id="try">Try it</h2>
-<p>Connect to the <a href="/mcp/">AceEngineer MCP server</a> and call <code>mooring_catenary</code> with these arguments. Enter the submerged weight in kg/m. The tool converts it to kN/m.</p>
+<h2 id="try">4. Try it with MCP and Python</h2>
+<ul>
+<li>To reproduce <em><a href="#table1">Table 1</a></em>, use the commands or server URL in the <em><a href="/mcp/">AceEngineer MCP server guide</a> <a href="#ref2">[2]</a></em>.
+    <ul>
+    <li>In Anthropic’s Claude Code, use <code>claude mcp add</code>. In Claude Desktop or claude.ai, add a custom connector.</li>
+    <li>In OpenAI’s ChatGPT, add a custom MCP server. In Codex CLI, use <code>codex mcp add</code>.</li>
+    </ul>
+</li>
+</ul>
+<p>Call <code>mooring_catenary</code> with the following inputs. The tool converts the submerged weight from kg/m to kN/m.</p>
 <pre><code>{"H": 500, "height": 100, "length": 500, "weight": 100}</code></pre>
-<p>In Python, the same calculation uses <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/subsea/mooring_analysis/catenary.py#L38">digitalmodel’s <code>CatenaryAnalyzer.solve_catenary</code></a>. The solver reads only the length and weight in water from the line properties. The other fields are placeholders in this example.</p>
+<p>In Python, use <code>CatenaryAnalyzer.solve_catenary</code> from digitalmodel <em><a href="#ref3">[3]</a></em>. The solver reads only the length and weight in water from the line properties. The other fields are placeholders.</p>
 <pre><code>from digitalmodel.subsea.mooring_analysis import (
     CatenaryAnalyzer, LineType, MooringLineProperties,
 )
@@ -251,9 +324,40 @@ r = model.solve_catenary(
 )
 print(r.horizontal_distance, r.fairlead_tension, r.fairlead_angle)
 print(r.arc_length, r.grounded_length)</code></pre>
-<p>For a second check, use H = 1962 kN, height = 50 m and weight = 1000 kg/m. The suspended length is exactly 150 m, the top tension is 2452.5 kN and the angle is 36.87°. Shorten the line from 500 m to 150 m and the reach stays at 138.63 m. Only the grounded length changes, from 350 m to zero.</p>
-<p>Below 150 m the MCP tool refuses the case. Python reports zero grounded length even for a short line, so check that <code>r.arc_length &lt;= line.length</code> before using the result.</p>
+</section>
+
+<section aria-labelledby="length-check">
+<h2 id="length-check">5. Minimum line length</h2>
+<ul>
+<li><em><a href="#table3">Table 3</a></em> compares two line lengths at H = 1962 kN, height = 50 m and weight = 1000 kg/m.
+    <ul>
+    <li>The suspended length is exactly 150 m. Shortening the line from 500 m to 150 m removes only the 350 m on the seabed.</li>
+    <li>The reach, top tension and angle stay the same because the suspended span is unchanged.</li>
+    </ul>
+</li>
+</ul>
+<table id="table3" class="values">
+<caption>Table 3. Effect of shortening the line at 1962 kN horizontal tension</caption>
+<thead><tr><th scope="col">Quantity</th><th scope="col">500 m line</th><th scope="col">150 m line</th></tr></thead>
+<tbody>
+<tr><th scope="row">Suspended length</th><td>150 m</td><td>150 m</td></tr>
+<tr><th scope="row">Grounded length</th><td>350 m</td><td>0 m</td></tr>
+<tr><th scope="row">Reach</th><td>138.63 m</td><td>138.63 m</td></tr>
+<tr><th scope="row">Top tension</th><td>2452.5 kN</td><td>2452.5 kN</td></tr>
+<tr><th scope="row">Top angle</th><td>36.87°</td><td>36.87°</td></tr>
+</tbody>
+</table>
+<p>Below 150 m, <code>mooring_catenary</code> rejects this case. The Python solver reports zero grounded length even when the line is too short. Check that <code>r.arc_length &lt;= line.length</code> before using the result.</p>
 <p><em>Screening result. Verify with a qualified engineer before use.</em></p>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">6. References</h2>
+<ol>
+<li id="ref1">Physics LibreTexts. <em><a href="https://phys.libretexts.org/@go/page/92208">Section 19.3, The Catenary</a></em>.</li>
+<li id="ref2">AceEngineer. <em><a href="/mcp/">MCP server and client setup</a></em>.</li>
+<li id="ref3">digitalmodel. <em><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/subsea/mooring_analysis/catenary.py#L38">CatenaryAnalyzer.solve_catenary</a></em>.</li>
+</ol>
 </section>
 </article>
 </main>

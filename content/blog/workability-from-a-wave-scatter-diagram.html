@@ -67,13 +67,20 @@ rootPath: "../"
         .article-header { border-bottom: 2px solid #E95420; padding-bottom: 20px; margin-bottom: 30px; }
         .article-meta { color: #666; font-size: 14px; margin-top: 10px; }
         .highlight-box { background-color: #f8f9fa; border-left: 4px solid #E95420; padding: 15px 20px; margin: 20px 0; }
+        .article-content h2 { margin-top: 1.5em; font-size: 1.5em; }
+        .article-content ul, .article-content ol { padding-left: 1.4em; }
+        .article-content li { margin-top: 0.45em; }
+        .article-content a { text-decoration: underline; }
+        .article-content code { overflow-wrap: anywhere; }
+        .article-content [id] { scroll-margin-top: 5em; }
+        .article-content caption, .article-content figcaption { color: #0b3d5c; text-align: left; font-size: 0.95em; }
         .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
-        .comparison-table th, .comparison-table td { border: 1px solid #d0d7de; padding: 8px; text-align: center; }
+        .comparison-table th, .comparison-table td { border: 1px solid #d0d7de; padding: 8px 4px; text-align: center; font-variant-numeric: tabular-nums; }
         .comparison-table th { background-color: #0b3d5c; color: white; }
         .comparison-table tfoot { background-color: #eef4f8; font-weight: bold; }
         .article-content figure { margin: 20px auto; }
         .article-content svg { display: block; margin: auto; width: 100%; max-width: 560px; height: auto; }
-        .article-content figcaption { margin-top: 10px; color: #435561; font-size: 14px; }
+        .article-content figcaption { margin-top: 10px; }
         .code-example { background-color: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 5px; overflow-x: auto; }
     </style>
 </head>
@@ -95,16 +102,25 @@ rootPath: "../"
                 </div>
             </header>
 
-            <div class="highlight-box">
-                A lift meets its operating limit in four of the six cells of a wave scatter diagram. Those four cells account for 27 of the 30 observations. The lift has <strong>90% workability</strong> for the conditions in the table.
-            </div>
+            <p class="highlight-box">
+                <strong>Workability is 90%.</strong> Four of the six cells meet the lift's operating limit. They account for 27 of the 30 observations. The scatter diagram cannot show whether the lift has enough uninterrupted time.
+            </p>
 
             <section>
-                <h2>Read the scatter table by period</h2>
-                <p>Each row gives a significant wave height (Hs) in metres. Each column gives a peak period (Tp) in seconds. The number where they meet tells you how often that combination occurred. For example, the record contains seven observations with Hs near 2 m and Tp near 8 s.</p>
+                <h2>1. Count the observations within the limit</h2>
+                <ul>
+                    <li><em><a href="#table-1">Table 1</a></em> groups observations by significant wave height (Hs) in metres and peak period (Tp) in seconds.
+                        <ul>
+                            <li>Compare the Hs bin centre in each row with the limit at the foot of its column. Count the whole cell when <strong>Hs &le; Hs limit at that Tp</strong>.</li>
+                            <li>At 6 s, the 12 observations at 1 m lie on the limit. The 2 m row exceeds it.</li>
+                            <li>At 8 s, both rows qualify. The seven observations at 2 m lie on the limit, giving 3 + 7 = 10.</li>
+                            <li>At 10 s, the 1.5 m limit falls between the rows. Only the 5 observations at 1 m qualify.</li>
+                        </ul>
+                    </li>
+                </ul>
 
-                <table class="comparison-table">
-                    <caption>Sea state counts and the maximum allowable Hs at each peak period</caption>
+                <table id="table-1" class="comparison-table">
+                    <caption><strong>Table 1.</strong> Observation counts and maximum allowable Hs by peak period (Tp).</caption>
                     <thead>
                         <tr><th scope="col">Hs</th><th scope="col">6 s</th><th scope="col">8 s</th><th scope="col">10 s</th></tr>
                     </thead>
@@ -117,10 +133,27 @@ rootPath: "../"
                     </tfoot>
                 </table>
 
-                <p>Compare each row’s Hs bin centre with the limit at the foot of its column. Include the entire count when <strong>Hs &le; Hs limit at that Tp</strong>. Equality matters here. The 12 observations at 1 m and 6 s sit exactly on the limit, as do the seven at 2 m and 8 s.</p>
+                <div class="highlight-box">
+                    <strong>Workability</strong> = 100 &times; qualifying occurrence / total occurrence<br>
+                    = 100 &times; (12 + 10 + 5) / (12 + 3 + 5 + 1 + 7 + 2) = <strong>90%</strong>
+                </div>
+                <p>Use counts, hours or relative weights consistently. Sum across all columns before dividing. Averaging column percentages gives rare periods as much weight as common ones.</p>
+            </section>
 
-                <figure>
-                    <svg viewBox="0 0 440 298" role="img" aria-labelledby="scatter-title scatter-desc" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="17" fill="#0b3d5c">
+            <section>
+                <h2>2. Compare the height limits</h2>
+                <ul>
+                    <li><em><a href="#figure-1">Figure 1</a></em> shows why replacing the three height limits with their mean of 1.5 m reduces the qualifying count from 27 to 20.
+                        <ul>
+                            <li>At 6 s, raising the limit from 1 m to 1.5 m adds no observations. The next row is at 2 m.</li>
+                            <li>At 8 s, lowering the limit from 2 m to 1.5 m excludes all seven observations in the upper row.</li>
+                            <li>At 10 s, the limit stays at 1.5 m. The same 5 observations qualify.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <figure id="figure-1">
+                    <svg viewBox="-12 0 452 298" role="img" aria-labelledby="scatter-title scatter-desc" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="17" fill="#0b3d5c">
                         <title id="scatter-title">Occurrence counts against the operating limit by peak period</title>
                         <desc id="scatter-desc">The solid limit rises from 1 m at 6 s to 2 m at 8 s and falls to 1.5 m at 10 s. All counts in the 1 m row pass. In the 2 m row only the seven observations at 8 s pass. The dashed mean limit of 1.5 m would exclude them.</desc>
                         <circle cx="24" cy="18" r="8" fill="#0d7680"/>
@@ -153,57 +186,115 @@ rootPath: "../"
                                 <text x="76" y="104">1</text><text x="230" y="104">7</text><text x="384" y="104">2</text>
                             </g>
                             <text x="31" y="103">2</text><text x="31" y="163">1.5</text><text x="31" y="223">1</text>
-                            <text transform="translate(13 157) rotate(-90)">Hs (m)</text>
+                            <text transform="translate(1 157) rotate(-90)">Hs (m)</text>
                             <text x="76" y="263">6</text><text x="230" y="263">8</text><text x="384" y="263">10</text>
                             <text x="230" y="289">Peak period, Tp (s)</text>
                         </g>
                     </svg>
-                    <figcaption><strong>Figure 1.</strong> Each marker shows the count in one cell. The solid line passes through the circle marked 7. Replacing the curve with its mean would lose all seven observations.</figcaption>
+                    <figcaption><strong>Figure 1.</strong> Each marker shows the count in one cell. The solid line includes the seven observations at 2 m and 8 s. Only the lower row falls below the dashed mean limit of 1.5 m.</figcaption>
                 </figure>
-
-                <p>At 6 s, only the 1 m row qualifies, giving 12 observations. At 8 s, both rows qualify, giving 3 + 7 = 10. At 10 s, the 1.5 m limit falls between the rows, so only 5 qualify.</p>
-                <div class="highlight-box">
-                    <strong>Workability</strong> = 100 &times; qualifying occurrence / total occurrence<br>
-                    = 100 &times; (12 + 10 + 5) / (12 + 3 + 5 + 1 + 7 + 2) = <strong>90%</strong>
-                </div>
-                <p>Use counts, hours or relative weights on the same basis throughout the table. Sum them across all columns before dividing. Averaging the column percentages would give a rare period as much influence as a common one.</p>
-                <h3>A constant limit with fractional weights</h3>
-                <p>In a second example, the Hs limit is 1.5 m at both 7 s and 9 s. The 0.5 m row contributes 0.10 + 0.25 and the 1.5 m row contributes 0.30 + 0.10. That gives 0.75 within the limit. The 2 m row adds 0.05 + 0.40 to the denominator. The weights total 1.20, so workability is 100 &times; 0.75 / 1.20 = <strong>62.5%</strong>.</p>
+                <p>If the limit cuts through a bin with many observations, check the original values or split the bin before using its centre for the whole count.</p>
             </section>
 
             <section>
-                <h2>Why the shape of the limit matters</h2>
-                <p>The three height limits in Figure 1 average 1.5 m. A flat line at that height admits only the 20 observations in the lower row. Raising the limit at 6 s from 1 m to 1.5 m gains nothing because the next row is at 2 m. Lowering it at 8 s removes the busiest cell in the upper row. The changes cancel in the average and have very different effects on the count.</p>
-                <p>This also tells you where finer data would help. If the operating limit cuts through a heavily populated bin, check the original observations or split that bin before relying on its centre to represent the whole count.</p>
+                <h2>3. Calculate workability with fractional weights</h2>
+                <ul>
+                    <li><em><a href="#table-2">Table 2</a></em> uses a constant Hs limit of 1.5 m at both 7 s and 9 s.
+                        <ul>
+                            <li>The 0.5 m row contributes 0.10 + 0.25 and the 1.5 m row contributes 0.30 + 0.10. The qualifying weight is 0.75.</li>
+                            <li>The 2 m row adds 0.05 + 0.40 to the denominator only. The total weight is 1.20.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <table id="table-2" class="comparison-table">
+                    <caption><strong>Table 2.</strong> Relative occurrence weights by wave height and peak period.</caption>
+                    <thead>
+                        <tr><th scope="col">Hs</th><th scope="col">7 s</th><th scope="col">9 s</th><th scope="col">Within limit</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">0.5 m</th><td>0.10</td><td>0.25</td><td>Yes</td></tr>
+                        <tr><th scope="row">1.5 m</th><td>0.30</td><td>0.10</td><td>Yes</td></tr>
+                        <tr><th scope="row">2 m</th><td>0.05</td><td>0.40</td><td>No</td></tr>
+                    </tbody>
+                </table>
+                <p class="highlight-box"><strong>Workability</strong> = 100 &times; 0.75 / 1.20 = <strong>62.5%</strong></p>
             </section>
 
             <section>
-                <h2>Turn a motion limit into a height curve</h2>
-                <p>A crane tip can move quite differently in two seas of equal Hs. A response amplitude operator (RAO) gives the motion per unit wave amplitude at each frequency and heading. Changing Tp shifts wave energy across that response curve.</p>
-                <ol>
-                    <li>Fix the heading and crane position. Combine heave, roll and pitch at the crane tip, keeping their relative phases.</li>
-                    <li>For a trial Hs and Tp, multiply the wave spectrum by the squared magnitude of the tip RAO. Integrate over angular frequency to get the motion variance. The <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/marine_ops/installation/crane_tip_motion.py">digitalmodel motion calculation</a> takes twice the square root of that variance to get the significant motion amplitude.</li>
-                    <li>At that Tp, increase Hs until the motion exceeds the allowable amplitude. Keep the highest passing Hs. If vertical velocity also has a limit, repeat the check with the response spectrum weighted by angular frequency squared and keep the lower height limit.</li>
-                    <li>Repeat for each Tp and apply the operational allowance once. Pass the resulting Hs limits to the scatter calculation.</li>
-                </ol>
-                <p>The MCP tool takes the finished limits as a single height, a list in column order or paired Tp and Hs arrays. For a curve it interpolates linearly. A rise from 1 m at 6 s to 2 m at 8 s gives a 1.5 m limit at 7 s. Beyond either end it holds the nearest limit and returns a warning.</p>
+                <h2>4. Derive height limits from crane tip motion</h2>
+                <p>A response amplitude operator (RAO) gives motion per unit wave amplitude at each frequency and heading. Changing Tp shifts wave energy across the response curve, so two seas with the same Hs can produce different crane tip motions.</p>
+                <ul>
+                    <li>To derive a limit curve like the one in <em><a href="#figure-1">Figure 1</a></em>, calculate the highest allowable Hs at each Tp.
+                        <ol>
+                            <li>Fix the heading and crane position. Combine heave, roll and pitch at the crane tip, retaining their relative phases.</li>
+                            <li>For a trial Hs and Tp, multiply the wave spectrum by the squared magnitude of the tip RAO. Integrate over angular frequency to obtain motion variance. The digitalmodel calculation <em><a href="#ref-1">[1]</a></em> takes twice the square root of the variance to obtain significant motion amplitude.</li>
+                            <li>Increase Hs until the motion exceeds the allowable amplitude. Keep the highest passing Hs.</li>
+                            <li>If vertical velocity also has a limit, weight the response spectrum by angular frequency squared and repeat the check. Use the lower of the two height limits.</li>
+                            <li>Repeat for each Tp. Apply the operational allowance once before passing the limits to the scatter calculation.</li>
+                        </ol>
+                    </li>
+                </ul>
             </section>
 
             <section>
-                <h2>Can the lift finish in one window?</h2>
-                <p>The same 27 qualifying observations could occur together or in shorter runs separated by rough seas. A scatter diagram discards their order. For a continuous window, apply the limit to each observation in time order and check the duration of each uninterrupted run. For a fixed Hs limit, the <code>weather_window</code> tool accepts an equally spaced height record. The <a href="mudmat-installation-weather-windows.html">mudmat installation example</a> shows how to count windows for a lift.</p>
+                <h2>5. Check the continuous weather window</h2>
+                <ul>
+                    <li><em><a href="#figure-2">Figure 2</a></em> shows two possible sequences for the 30 observations in <em><a href="#table-1">Table 1</a></em>. The scatter diagram discards their time order.
+                        <ul>
+                            <li>In the first sequence, all 27 qualifying observations occur together. In the second, rough seas interrupt the run. Both give 90% workability.</li>
+                            <li>To check whether the lift can finish, apply the limit to the time record and compare each uninterrupted run with the required duration.</li>
+                            <li>For a fixed Hs limit, <code>weather_window</code> accepts an equally spaced height record. The mudmat installation example <em><a href="#ref-2">[2]</a></em> shows how to count lift windows.</li>
+                        </ul>
+                    </li>
+                </ul>
+                <figure id="figure-2">
+                    <svg viewBox="0 0 450 148" role="img" aria-labelledby="window-title window-desc" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="17" fill="#0b3d5c">
+                        <title id="window-title">Two possible time sequences with 90% workability</title>
+                        <desc id="window-desc">The first sequence has 27 observations within the limit followed by three above it. The second has three runs of nine within the limit, each followed by one above it.</desc>
+                        <defs>
+                            <pattern id="observations" width="14" height="20" patternUnits="userSpaceOnUse">
+                                <rect width="12" height="20" fill="#0d7680"/>
+                            </pattern>
+                        </defs>
+                        <text x="14" y="19">One run of 27</text>
+                        <text x="14" y="79">Three runs of 9</text>
+                        <g fill="url(#observations)">
+                            <rect x="14" y="26" width="378" height="20"/>
+                            <rect x="14" y="86" width="126" height="20"/>
+                            <rect x="154" y="86" width="126" height="20"/>
+                            <rect x="294" y="86" width="126" height="20"/>
+                        </g>
+                        <path d="M393 31l10 10m0 -10l-10 10 M407 31l10 10m0 -10l-10 10 M421 31l10 10m0 -10l-10 10
+                                 M141 91l10 10m0 -10l-10 10 M281 91l10 10m0 -10l-10 10 M421 91l10 10m0 -10l-10 10
+                                 M247 127l10 10m0 -10l-10 10" stroke="#8a450b" stroke-width="3"/>
+                        <rect x="14" y="122" width="12" height="20" fill="#0d7680"/>
+                        <text x="35" y="138">Within limit</text>
+                        <text x="267" y="138">Above limit</text>
+                    </svg>
+                    <figcaption><strong>Figure 2.</strong> Illustrative weather windows. Each mark represents one observation. Time runs from left to right.</figcaption>
+                </figure>
             </section>
 
             <section>
-                <h2>Try it</h2>
-                <p>Connect to the <a href="/mcp/">AceEngineer MCP server</a> and ask your assistant to call <code>scatter_workability</code> with these arguments from the <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/tests/js/fixtures/mcp-golden.json">reference cases</a>.</p>
+                <h2>6. Try it</h2>
+                <p>For Anthropic, add the <em><a href="/mcp/">AceEngineer MCP server</a></em> via HTTP in Claude Code or as a custom connector in Claude Desktop or claude.ai.<br>
+                For OpenAI, add a custom MCP server in ChatGPT or use <code>codex mcp add</code> with <code>--url</code> in Codex CLI.</p>
+                <ul>
+                    <li>Call <code>scatter_workability</code> with the <em><a href="#table-1">Table 1</a></em> inputs from the reference cases <em><a href="#ref-3">[3]</a></em>.
+                        <ul>
+                            <li>Supply a single height, a list of limits in column order or a curve of paired Tp and Hs arrays.</li>
+                            <li>For a curve, the tool interpolates linearly. A rise from 1 m at 6 s to 2 m at 8 s gives a 1.5 m limit at 7 s. Outside the curve, the tool holds the nearest limit and returns a warning.</li>
+                        </ul>
+                    </li>
+                </ul>
                 <pre class="code-example"><code>{
   "Hs": [1, 2],
   "Tp": [6, 8, 10],
   "counts": [[12, 3, 5], [1, 7, 2]],
   "limits": [1, 2, 1.5]
 }</code></pre>
-                <p>To repeat the calculation in Python, call <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/marine_ops/installation/operability.py">digitalmodel’s <code>weather_window_operability</code></a>. In this version, <code>tp_limits_s</code> holds the height limits in metres. The periods in seconds go in <code>details["tp_range_s"]</code>.</p>
+                <p>To repeat the calculation in Python, call <code>weather_window_operability</code> from digitalmodel <em><a href="#ref-4">[4]</a></em>. In this version, <code>tp_limits_s</code> holds height limits in metres. The periods in seconds go in <code>details["tp_range_s"]</code>.</p>
                 <pre class="code-example"><code>import numpy as np
 from digitalmodel.marine_ops.installation.operability import (
     OperabilityResult, weather_window_operability,
@@ -222,6 +313,16 @@ limits = OperabilityResult(
 print(weather_window_operability(limits, hs, tp, counts))</code></pre>
                 <p>Python prints <code>90.0</code>. The MCP result gives the same percentage in <code>operability_pct</code>.</p>
                 <p>Screening result. Verify with a qualified engineer before use.</p>
+            </section>
+
+            <section>
+                <h2>7. References</h2>
+                <ol>
+                    <li id="ref-1"><em><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/marine_ops/installation/crane_tip_motion.py">digitalmodel crane tip motion calculation</a></em></li>
+                    <li id="ref-2"><em><a href="mudmat-installation-weather-windows.html">Mudmat installation weather windows</a></em></li>
+                    <li id="ref-3"><em><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/tests/js/fixtures/mcp-golden.json">AceEngineer MCP reference cases</a></em></li>
+                    <li id="ref-4"><em><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/marine_ops/installation/operability.py">digitalmodel <code>weather_window_operability</code></a></em></li>
+                </ol>
             </section>
         </article>
 

@@ -133,6 +133,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(json.result.capabilities).toEqual({ tools: { listChanged: false } });
     expect(json.result.serverInfo).toMatchObject({ name: 'aceengineer', version: '1.0.0' });
     expect(json.result.instructions).toContain(NOTICE);
+    expect(json.result.instructions).toContain('workability from wave scatter diagrams');
   });
 
   test('initialize with an unknown version gets the latest legacy version', () => {
@@ -151,12 +152,12 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test('tools/list offers the eight read-only tools with schemas and annotations', () => {
+  test('tools/list offers the nine read-only tools with schemas and annotations', () => {
     const { json } = post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = json.result.tools;
     expect(tools.map(t => t.name)).toEqual([
       'sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design', 'decline_and_eur', 'bsee_production_lookup',
-      'pipe_burst', 'submerged_pipe_weight', 'mooring_catenary',
+      'pipe_burst', 'submerged_pipe_weight', 'mooring_catenary', 'scatter_workability',
     ]);
     for (const tool of tools) {
       expect(tool.inputSchema.type).toBe('object');
@@ -173,6 +174,12 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(byName.pipe_burst).toMatch(/unfactored.*burst pressure/i);
     expect(byName.submerged_pipe_weight).toMatch(/DNV-RP-F109.*N\/m/);
     expect(byName.mooring_catenary).toMatch(/inextensible.*LibreTexts §19\.3/);
+    expect(byName.scatter_workability).toMatch(/percentage.*wave scatter diagram/i);
+    const scatter = tools.find(t => t.name === 'scatter_workability').inputSchema;
+    expect(scatter.required).toEqual(['Hs', 'Tp', 'counts', 'limits']);
+    for (const [key, unit] of Object.entries({ Hs: 'm', Tp: 's', counts: 'dimensionless', limits: 'm' })) {
+      expect(scatter.properties[key].description).toContain(`[${unit}]`);
+    }
     const schema = tools.find(t => t.name === 'mooring_catenary').inputSchema;
     expect(schema.required).toEqual(['H', 'height', 'length', 'weight']);
     for (const [key, unit] of Object.entries({ H: 'kN', height: 'm', length: 'm', weight: 'kg/m' })) {
@@ -204,6 +211,7 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
     expect(json.result.capabilities.tools).toBeDefined();
     expect(json.result.instructions).toContain('DNV-RP-F109 submerged pipe weight');
     expect(json.result.instructions).toContain('mooring catenary');
+    expect(json.result.instructions).toContain('workability from wave scatter diagrams');
     expect(json.result._meta['io.modelcontextprotocol/serverInfo'].name).toBe('aceengineer');
     expect(json.result.cacheScope).toBe('public');
     expect(json.result.ttlMs).toBeGreaterThan(0);
@@ -212,7 +220,8 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
   test('tools/list and tools/call carry resultType', () => {
     const list = post(request('tools/list'), { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/list' }).json.result;
     expect(list.resultType).toBe('complete');
-    expect(list.tools).toHaveLength(8);
+    expect(list.tools).toHaveLength(9);
+    expect(list.tools.map(t => t.name)).toContain('scatter_workability');
     const tool = TOOLS[4];
     const reply = post(request('tools/call', { name: tool.name, arguments: tool.example }),
       { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/call', 'mcp-name': tool.name }).json.result;
@@ -338,6 +347,29 @@ const BAD_INPUTS = {
     ['weight below 1e-6 kN/m', a => { a.weight = 0.0001; }, /weight: must be at least/],
     ['excessive weight', a => { a.weight = SENTINEL; }, /weight: must be at most/],
   ],
+  scatter_workability: [
+    ['missing limits', a => { delete a.limits; }, /limits: field required/],
+    ['empty axis', a => { a.Tp = []; }, /Tp: must have at least 1 item/],
+    ['too many bins', a => { a.Hs = Array(101).fill(1); }, /Hs: must have at most 100 items/],
+    ['negative height', a => { a.Hs[0] = -1; }, /Hs.0: must be at least 0/],
+    ['high wave', a => { a.Hs[1] = SENTINEL; }, /Hs.1: must be at most 30/],
+    ['duplicate height', a => { a.Hs = [1, 1]; }, /Hs must be strictly increasing/],
+    ['zero period', a => { a.Tp[0] = 0; }, /Tp.0: must be greater than 0/],
+    ['long period', a => { a.Tp[2] = SENTINEL; }, /Tp.2: must be at most 60/],
+    ['reversed periods', a => { a.Tp.reverse(); }, /Tp must be strictly increasing/],
+    ['missing row', a => { a.counts.pop(); }, /one row per Hs/],
+    ['extra column', a => { a.counts[1].push(1); }, /one column per Tp/],
+    ['text count', a => { a.counts[0][0] = '2'; }, /counts.0.0: must be a number/],
+    ['negative occurrence', a => { a.counts[0][1] = -SENTINEL; }, /counts.0.1: must be at least 0/],
+    ['excessive count', a => { a.counts[0][0] = 1e11; }, /counts.0.0: must be at most/],
+    ['negative limit', a => { a.limits = -1; }, /limits: must be at least 0/],
+    ['high column limit', a => { a.limits[0] = SENTINEL; }, /limits.0: must be at most 100/],
+    ['missing column limit', a => { a.limits.pop(); }, /one Hs limit per Tp/],
+    ['missing curve heights', a => { a.limits = { Tp: [6, 8] }; }, /limits.Hs: field required/],
+    ['unpaired curve', a => { a.limits = { Tp: [6, 8], Hs: [1] }; }, /equal lengths/],
+    ['repeated curve period', a => { a.limits = { Tp: [8, 8], Hs: [1, 2] }; }, /limits.Tp must be strictly increasing/],
+    ['extra curve field', a => { a.limits = { Tp: [8], Hs: [1], alpha: 1 }; }, /unknown field/],
+  ],
 };
 
 describe('tools/call refuses bad input with a clear tool error', () => {
@@ -366,6 +398,7 @@ describe('tools/call refuses bad input with a clear tool error', () => {
     ['pipe_burst', 'smys_mpa'],
     ['submerged_pipe_weight', 'outside_diameter_m'],
     ['mooring_catenary', 'H'],
+    ['scatter_workability', 'limits'],
   ])('%s refuses a JSON number that overflows binary64', (name, field) => {
     const args = golden.cases.find(c => c.tool === name).arguments;
     const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call',
@@ -492,6 +525,42 @@ describe('result envelope', () => {
     expect(reply.content[0].text).toMatch(/height.*too small.*reach/);
   });
 
+  test('scatter_workability reports the weighted percentage and the limits of a scatter diagram', () => {
+    const tool = TOOLS.find(t => t.name === 'scatter_workability');
+    const envelope = server().call(tool.name, tool.example).structuredContent;
+    // All three counts in the 1 m row and only the middle count in the 2 m row.
+    expect(envelope.result.operability_pct).toBe(100 * (12 + 3 + 5 + 7) / 30);
+    expect(envelope.code.ported_from.functions).toEqual([
+      'digitalmodel.marine_ops.installation.operability.weather_window_operability',
+    ]);
+    expect(envelope.method.description).toMatch(/linearly.*at or below.*total occurrence/);
+    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'digitalmodel', section: 'weather_window_operability' });
+    expect(envelope.assumptions.join(' ')).toContain('bin centre');
+    expect(envelope.validity_range.join(' ')).toContain('continuous weather window');
+  });
+
+  test('scatter_workability includes the interpolated limit and excludes the next higher bin', () => {
+    const { call } = server();
+    // numpy.interp gives 0.9 m at 8 s. Computing the period fraction first gives 0.8999999999999999 m.
+    const args = {
+      Hs: [0.9, 0.9000000000000001], Tp: [8], counts: [[3], [7]],
+      limits: { Tp: [5, 14], Hs: [0.5, 1.7] },
+    };
+    expect(call('scatter_workability', args).structuredContent.result.operability_pct).toBe(30);
+  });
+
+  test('scatter_workability keeps a fully operable fractional weight at exactly 100 percent', () => {
+    const args = { Hs: [0.5], Tp: [6], counts: [[0.69]], limits: 1 };
+    expect(server().call('scatter_workability', args).structuredContent.result.operability_pct).toBe(100);
+  });
+
+  test('scatter_workability refuses non-finite arithmetic even when called directly', () => {
+    const tool = TOOLS.find(t => t.name === 'scatter_workability');
+    expect(() => tool.compute({ ...tool.example, limits: NaN })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, Hs: [NaN, 2] })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, counts: [[Infinity, 2, 3], [4, 5, 6]] })).toThrow(/numeric range/);
+  });
+
   test('carries notice, inputs, hash, code provenance and links', () => {
     const sha = '0123456789abcdef0123456789abcdef01234567';
     const { call } = server({ env: { VERCEL_GIT_COMMIT_SHA: sha } });
@@ -521,7 +590,7 @@ describe('result envelope', () => {
       const citations = tool.compute(tool.example).citations;
       const method = call(tool.name, tool.example).structuredContent.method;
       if (['sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design',
-        'pipe_burst', 'submerged_pipe_weight', 'mooring_catenary'].includes(tool.name)) {
+        'pipe_burst', 'submerged_pipe_weight', 'mooring_catenary', 'scatter_workability'].includes(tool.name)) {
         expect(citations.length).toBeGreaterThan(0);
         expect(method.citations).toEqual(citations);
       } else {
@@ -554,7 +623,7 @@ describe('HTTP transport', () => {
     expect(reply.headers.Allow).toBe('POST, OPTIONS');
     const body = JSON.parse(reply.body);
     expect(body.endpoint).toBe(ENDPOINT);
-    expect(body.tools).toHaveLength(8);
+    expect(body.tools).toHaveLength(9);
     expect(body.read_only).toBe(true);
   });
 
@@ -681,7 +750,7 @@ describe('Node adapter used by the Vercel function', () => {
     const res = fakeResponse();
     await quiet(req, res);
     expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.body).result.tools).toHaveLength(8);
+    expect(JSON.parse(res.body).result.tools).toHaveLength(9);
     expect(res.headers['content-type']).toMatch(/^application\/json/);
   });
 
@@ -771,7 +840,7 @@ describe('deployment and client configuration files', () => {
     const plugin = readJson('plugins/aceengineer/.claude-plugin/plugin.json');
     expect(plugin.name).toBe('aceengineer');
     for (const manifest of [entry, plugin]) {
-      expect(manifest.description).toMatch(/eight read-only.*mooring catenary/i);
+      expect(manifest.description).toMatch(/nine read-only.*wave scatter.*mooring catenary/i);
     }
     const mcp = readJson('plugins/aceengineer/.mcp.json');
     expect(mcp.mcpServers.aceengineer).toEqual({ type: 'http', url: ENDPOINT });
@@ -799,8 +868,8 @@ describe('deployment and client configuration files', () => {
     expect(html.indexOf('id="examples"')).toBeGreaterThan(html.indexOf('OpenAI Codex CLI'));
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);
-    expect(html).not.toMatch(/\b(five|six|seven) (read-only )?tools\b/i);
-    expect(html).toContain('All eight tools are read-only');
+    expect(html).not.toMatch(/\b(five|six|seven|eight) (read-only )?(AceEngineer MCP )?tools\b/i);
+    expect(html).toContain('All nine tools are read-only');
     const [tools, examples] = html.split('id="examples"');
     for (const tool of TOOLS) {
       expect(tools).toContain(tool.name);

@@ -1,0 +1,265 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Calculate PIANC 2002 berthing energy for a bulk carrier. Apply the abnormal factor, derate a pneumatic fender and check reaction, hull pressure and moored loads.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Designing ship berthing fenders">
+    <meta property="og:description" content="Calculate PIANC 2002 berthing energy for a bulk carrier. Apply the abnormal factor, derate a pneumatic fender and check reaction, hull pressure and moored loads.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/designing-ship-berthing-fenders.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Designing ship berthing fenders">
+    <meta name="twitter:description" content="Calculate PIANC 2002 berthing energy for a bulk carrier. Apply the abnormal factor, derate a pneumatic fender and check reaction, hull pressure and moored loads.">
+
+    <title>Designing ship berthing fenders | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/designing-ship-berthing-fenders.html#article",
+    "headline": "Designing ship berthing fenders",
+    "description": "Calculate PIANC 2002 berthing energy for a bulk carrier. Apply the abnormal factor, derate a pneumatic fender and check reaction, hull pressure and moored loads.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-15",
+    "dateModified": "2026-12-15",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/designing-ship-berthing-fenders.html",
+    "articleSection": "Energy Street · Marine engineering",
+    "wordCount": "1702"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Designing ship berthing fenders",
+            "item": "https://www.aceengineer.com/blog/designing-ship-berthing-fenders.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-berthing-fenders-reset">#ae-berthing-fenders :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-berthing-fenders{font:15px/1.5 'Segoe UI',Arial,sans-serif;max-width:900px;margin:24px auto 42px;padding:0 16px;color:#1d2430}
+#ae-berthing-fenders,#ae-berthing-fenders *{box-sizing:border-box}
+#ae-berthing-fenders .mast{color:#2f5d8a;font-size:14px;font-weight:650}
+#ae-berthing-fenders h1{font-size:24px;margin:5px 0 12px;line-height:1.2}
+#ae-berthing-fenders h2{font-size:19px;border-bottom:2px solid #2f5d8a;margin:25px 0 8px;padding-bottom:3px}
+#ae-berthing-fenders p{margin:8px 0 12px}
+#ae-berthing-fenders .article-meta,#ae-berthing-fenders figcaption{color:#405268;font-size:14px}
+#ae-berthing-fenders a{color:#1d5fa8}
+#ae-berthing-fenders ul,#ae-berthing-fenders ol{padding-left:1.35em}
+#ae-berthing-fenders li{margin-bottom:6px}
+#ae-berthing-fenders .eq{text-align:center;margin:12px 0;font-size:17px}
+#ae-berthing-fenders .note{background:#f5f8fb;border:1px solid #b7c8d8;border-left:4px solid #2f5d8a;padding:8px 12px;margin:16px 0}
+#ae-berthing-fenders figure{margin:15px 0;break-inside:avoid}
+#ae-berthing-fenders .tbl-wrap{overflow-x:auto}
+#ae-berthing-fenders table{width:100%;border-collapse:collapse;margin:0 0 6px;font-variant-numeric:tabular-nums}
+#ae-berthing-fenders th,#ae-berthing-fenders td{border:1px solid #cfd6e0;padding:5px 8px;text-align:right;vertical-align:top}
+#ae-berthing-fenders th{background:#eef2f7}
+#ae-berthing-fenders th:first-child{text-align:left}
+#ae-berthing-fenders th[scope=row]{background:#f7f9fb;font-weight:600}
+#ae-berthing-fenders code{background:#f2f4f7;padding:0 3px;overflow-wrap:anywhere}
+#ae-berthing-fenders pre{background:#f7f9fb;border:1px solid #cfd6e0;padding:12px;overflow-x:auto;font-size:14px}
+#ae-berthing-fenders pre code{background:none;padding:0}
+@media(max-width:640px){
+#ae-berthing-fenders table{font-size:13px}
+#ae-berthing-fenders th,#ae-berthing-fenders td{padding:4px}
+}
+@media print{
+#ae-berthing-fenders{font-size:10pt;margin:0;max-width:none}
+#ae-berthing-fenders h2{break-after:avoid}
+#ae-berthing-fenders pre{white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-berthing-fenders" class="hs-doc ae-article-scope">
+<main id="main" class="art">
+<article>
+<header>
+<div class="mast">The Deckhand Chronicles · Energy Street · Marine engineering</div>
+<h1>Designing ship berthing fenders</h1>
+<div class="article-meta">By <strong>Vamsee Achanta, P.E.</strong> | <time datetime="2026-12-15">December 15, 2026</time> | 8 min read</div>
+</header>
+
+<section aria-labelledby="summary">
+<h2 id="summary">Executive summary</h2>
+<p>A bulk carrier delivers <strong>681.3 kJ</strong> to one fender in an abnormal berthing. A 2.5 m diameter pneumatic fender can absorb 848.7 kJ after derating. Why reject it? Its estimated reaction of 1,690 kN exceeds the 1,600 kN the berth can carry.</p>
+<p>A 3.3 m fender brings the estimated reaction down to 1,301 kN. It makes the shortlist. Final selection depends on the supplier's performance curves and the load on each fender while the ship is moored.</p>
+<p class="note">This worked example uses PIANC Working Group 33 (2002). <a href="https://www.pianc.org/publication/pianc-fender-guidelines-2024/">PIANC Working Group 211 (2024)</a> superseded that guidance. Check which edition governs the berth. Keep the speed, coefficients and safety factors from the same method.</p>
+</section>
+
+<section aria-labelledby="speed">
+<h2 id="speed">1. Choose the speed at first contact</h2>
+<p>Use the component of the ship's approach speed perpendicular to the berth. A ship can move quickly along the berth while closing the gap slowly. Check measured approaches for similar ships and discuss the manoeuvre with the pilots. Record the wind, waves, cross-current, tug assistance and room to turn.</p>
+<p>Take a tug-assisted bulk carrier at a sheltered berth. Assume a cross-current makes the final approach difficult. That puts the example on Brolsma curve b in PIANC 2002, Figure 4.2.1. The speed lookup uses the ship's deadweight of 48,000 tonnes (DWT). The energy calculation uses its displacement of 60,000 tonnes at the berthing draught.</p>
+<p>Interpolate on logarithmic axes between 0.153 m/s at 20,000 DWT and 0.110 m/s at 50,000 DWT on curve b. This gives <strong>v = 0.111629 m/s</strong>. Keep the full value until the last step. A 20% increase in speed raises energy by 44% because 1.20² = 1.44.</p>
+</section>
+
+<section aria-labelledby="energy">
+<h2 id="energy">2. Calculate normal and abnormal berthing energy</h2>
+<p>For side berthing at a fixed berth, the PIANC 2002 normal energy is</p>
+<p class="eq">E<sub>N</sub> = ½ M v² C<sub>m</sub> C<sub>e</sub> C<sub>s</sub> C<sub>c</sub>.</p>
+<p>With displacement M in tonnes and speed v in m/s, the result is in kJ. One kJ equals one kN·m. Take a length between perpendiculars of 180 m, a beam of 32 m and a draught of 12 m in 14 m of water.</p>
+<ul>
+<li><strong>Added mass.</strong> The ship moves water sideways with it. Under-keel clearance divided by draught is (14 − 12) / 12 = 0.167. For ratios from 0.1 to 0.5, C<sub>m</sub> = 1.875 − 0.75 × ratio. Here C<sub>m</sub> = 1.75.</li>
+<li><strong>Eccentricity.</strong> An off-centre impact lets the ship rotate. Assume the centre of mass is amidships and the first contact is 45 m forward of it. The distance from the centre to contact is R = √(45² + 16²) = 47.76 m. With the bow angled 5° toward the berth, the angle between R and the approach velocity is φ = 90° − 5° − arcsin(16 / R) = 65.43°.</li>
+<li><strong>Softness and berth configuration.</strong> Take C<sub>s</sub> = 1.0 for the soft fender and C<sub>c</sub> = 1.0 for an open berth on piles.</li>
+</ul>
+<p>At a seawater density of 1.025 t/m³, the block coefficient is C<sub>b</sub> = 60,000 / (1.025 × 180 × 32 × 12) = 0.8469. The radius of gyration is K = (0.19 C<sub>b</sub> + 0.11) × 180 = 48.76 m. Use the contact geometry to finish the eccentricity calculation.</p>
+<p class="eq">C<sub>e</sub> = (K² + R² cos² φ) / (K² + R²) = 0.5951</p>
+<p>Substitution gives E<sub>N</sub> = ½ × 60,000 × 0.111629² × 1.75 × 0.5951 × 1.0 × 1.0 ≈ <strong>389.3 kJ</strong>.</p>
+<p>The abnormal berthing factor F allows for an impact that exceeds the normal case. Apply it once to energy. Assume this is the smallest bulk carrier using the berth. PIANC 2002, Table 4.2.5 gives F = 1.75 for that case. The largest bulk carrier entry gives 1.25, or 486.6 kJ for the same normal energy. Record which ships define the range.</p>
+<p class="eq"><strong>E<sub>d</sub> = F E<sub>N</sub> = 1.75 × 389.3 ≈ 681.3 kJ</strong></p>
+<figure>
+<div class="tbl-wrap">
+<table class="inputs" aria-labelledby="speed-caption">
+<thead><tr><th scope="col">Approach speed (m/s)</th><th scope="col">Normal energy (kJ)</th><th scope="col">Design energy (kJ)</th></tr></thead>
+<tbody>
+<tr><th scope="row">0.111629</th><td>389.3</td><td>681.3</td></tr>
+<tr><th scope="row">0.125</th><td>488.1</td><td>854.2</td></tr>
+<tr><th scope="row">0.140</th><td>612.3</td><td>1,071.6</td></tr>
+<tr><th scope="row">0.150</th><td>702.9</td><td>1,230.1</td></tr>
+</tbody>
+</table>
+</div>
+<figcaption id="speed-caption"><strong>Table 1.</strong> Only the approach speed changes. Each row uses the same ship, contact point and abnormal factor of 1.75.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="derating">
+<h2 id="derating">3. Derate the catalogue energy</h2>
+<p>A pneumatic fender's guaranteed energy absorption (GEA) refers to a specified initial pressure and a rated compression of 60% of its diameter. First check whether the supplier guarantees a minimum or quotes a nominal value with a manufacturing tolerance.</p>
+<p class="eq">Available energy = rated energy × (1 − energy tolerance) × AF × TF<sub>E</sub> × VF<sub>E</sub></p>
+<p>Get the angle factor AF at 5° and at the largest credible contact angle. Check the temperature factor TF<sub>E</sub> at the hottest condition and the velocity factor VF<sub>E</sub> at the slowest credible compression speed. Use the supplier's factors for the exact product. A rubber compound table cannot predict the response of an air-filled fender.</p>
+<p>Assume the initial pressure stays at 50 kPa and all three factors equal 1.0 pending supplier confirmation. Allow 10% below nominal energy for this comparison. The minimum catalogue rating is then 681.3 / 0.90 = <strong>757.0 kJ</strong>. If the supplier guarantees a minimum at the specified conditions, compare that minimum directly with 681.3 kJ. Deducting the tolerance again would count it twice.</p>
+<p>The 3.3 m × 4.5 m fender has 1,175 × 0.90 = 1,057.5 kJ available. The impact uses 681.3 / 1,057.5 = 64.4% of that capacity. At 0.140 m/s, Table 1 gives 1,071.6 kJ. Even this larger fender falls short.</p>
+<p>How much do the missing factors matter? Suppose their product is 0.80. Capacity drops to 1,057.5 × 0.80 = 846.0 kJ. The fender still takes the original impact, but now falls short of the 854.2 kJ needed at 0.125 m/s.</p>
+</section>
+
+<section aria-labelledby="reaction">
+<h2 id="reaction">4. Check the berth reaction and hull pressure</h2>
+<p>Follow the energy curve to the compression that absorbs 681.3 kJ. Read the highest reaction up to that compression. Check the coldest temperature and fastest compression with the supplier's reaction factors. Include any angle correction and the upper manufacturing tolerance once. Compare the result with the capacity of the supporting structure.</p>
+<figure>
+<div class="tbl-wrap">
+<table class="inputs" aria-labelledby="comparison-caption">
+<thead><tr><th scope="col">Check at 50 kPa initial pressure</th><th scope="col">2.5&nbsp;m × 5.5&nbsp;m</th><th scope="col">3.3&nbsp;m × 4.5&nbsp;m</th></tr></thead>
+<tbody>
+<tr><th scope="row">Rated energy (kJ)</th><td>943</td><td>1,175</td></tr>
+<tr><th scope="row">Available energy (kJ)</th><td>848.7</td><td>1,057.5</td></tr>
+<tr><th scope="row">Rated reaction (kN)</th><td>2,019</td><td>1,884</td></tr>
+<tr><th scope="row">Estimated share of rated reaction at 681.3 kJ</th><td>76.1%</td><td>62.8%</td></tr>
+<tr><th scope="row">Reaction with 10% allowance (kN)</th><td><strong>1,690</strong></td><td>1,301</td></tr>
+<tr><th scope="row">Rated hull pressure (kPa)</th><td>148</td><td>130</td></tr>
+<tr><th scope="row">Hull pressure with 10% allowance (kPa)</th><td>163</td><td>143</td></tr>
+<tr><th scope="row">Decision</th><td>Exceeds berth limit</td><td>Shortlist</td></tr>
+</tbody>
+</table>
+</div>
+<figcaption id="comparison-caption"><strong>Table 2.</strong> Two pneumatic fenders, diameter × length. Ratings come from the <a href="https://www.y-yokohama.com/global/product/mb/fenders/download/file/pneumatic_handlingmanual.pdf#page=5">Pneumatic 50 performance table</a>. The reaction fractions are illustrative curve readings. The allowances are assumptions for screening.</figcaption>
+</figure>
+<p>For the larger diameter, enter the nominal curve at 681.3 / 1,175 = 58.0% of rated energy. Assume 52.1% compression and 62.8% of rated reaction at that point. Set the temperature, speed and angle factors to 1.0 for this estimate. The reaction is 1,884 × 0.628 × 1.10 ≈ <strong>1,301 kN</strong>, below the assumed 1,600 kN structural limit.</p>
+<p>If only the rated point is available, the upper estimate for a steadily rising reaction is 1,884 × 1.10 = 2,072 kN. Obtain the actual curves before accepting the lower load. Check that the area under the force versus compression curve agrees with the stated energy.</p>
+<p>For the hull, use the pressure at rated compression as a first check. Allowing 10% gives 130 × 1.10 = <strong>143 kPa</strong>. PIANC 2002, Table 4.4.1 suggests less than 200 kPa for bulk carriers. Confirm the limit for the actual hull and contact area with the naval architect.</p>
+<p><strong>Does a second fender engage?</strong> For a straight hull and 20 m spacing, the gap at the next fender is 20 tan 5° = 1.75 m. The first compresses 0.521 × 3.3 = 1.72 m. It takes the full impact in this example. Only about 30 mm separates those values. Check the hull lines and spacing. If both engage, calculate each compression and the combined reaction on the berth. Hull pressure stays local to each contact.</p>
+</section>
+
+<section aria-labelledby="moored">
+<h2 id="moored">5. Check the loads while moored</h2>
+<p>Once the lines are fast, wind, waves and current can hold the ship against the fenders or push it back against them repeatedly. Model each fender as a compression-only contact at its actual height and position. Use the supplier's force versus compression curve and state the friction assumption.</p>
+<p>From the mooring analysis, take the static and peak dynamic reaction at each fender and the simultaneous loads on shared supports. Check rated compression, reaction, hull pressure and the remaining gap between ship and berth. Cover loaded and ballast cases at each water level.</p>
+<p>Rerun the analysis if the fender changes. At 5% compression, switching from 2.5 m to 3.3 m moves the ship (3.3 − 2.5) × 0.95 = 0.76 m farther from the berth. That changes the line angles. A different stiffness also changes how the fenders share load.</p>
+</section>
+
+<section aria-labelledby="vendor">
+<h2 id="vendor">6. Vendor data checklist</h2>
+<p>Send the ship range, approach cases, water levels, moored loads and structural limits with the enquiry. Ask the supplier to return the following for each size.</p>
+<ul>
+<li>Diameter, length, initial pressure, rated compression and the test conditions for each rating.</li>
+<li>Energy, reaction and hull pressure curves against compression, with units and the peak reaction marked.</li>
+<li>Guaranteed minima, upper limits and manufacturing tolerances, including how they apply at partial compression.</li>
+<li>Separate energy and reaction corrections for angle, temperature and speed across the operating range.</li>
+<li>Floating level, net or sling details, chain lengths, attachment loads and clearances at both tide limits.</li>
+<li>Catalogue revision, test reports, certificates and any exceptions to the requested performance.</li>
+</ul>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<ol>
+<li>PIANC MarCom WG 33 (2002), <cite>Guidelines for the Design of Fender Systems</cite>, sections 4.2 and 4.4 and Appendix B. See also the <a href="https://www.pianc.org/publication/pianc-fender-guidelines-2024/">2024 guidelines</a> for the change in design basis.</li>
+<li><a href="https://www.iso.org/standard/59873.html?browse=tc">ISO 17357-1:2014</a>, high-pressure floating pneumatic rubber fenders, performance and testing.</li>
+<li><a href="https://www.trelleborg.com/marine-and-infrastructure/-/media/marine-systems/resources/guides-and-design-manual/downloads/fender-application-design-manual.pdf"><cite>Fender Application Design Manual</cite></a>, pages 23 to 30 and 76, for approach speeds, coefficients and performance corrections.</li>
+</ol>
+</section>
+
+<section aria-labelledby="try-it">
+<h2 id="try-it">Try it</h2>
+<p>Run this Python example with the <a href="https://github.com/vamseeachanta/digitalmodel/blob/main/src/digitalmodel/hydrodynamics/fender_design.py">digitalmodel fender design module</a>. It uses the two speed points from section 1 and the rated deflection of 0.60 × 3.3 = 1.98 m. The <code>record</code> option flags any unresolved citations in the result.</p>
+<pre tabindex="0" aria-label="Python calculation of berthing energy and required fender rating"><code>from math import log
+from digitalmodel.hydrodynamics import fender_design as fd
+
+fraction = log(48_000 / 20_000) / log(50_000 / 20_000)
+speed = 0.153 * (0.110 / 0.153) ** fraction
+ship = fd.Ship(displacement_t=60_000, dwt_t=48_000, ship_type="bulk",
+               lbp_m=180, beam_m=32, draft_m=12)
+berth = fd.Berth(water_depth_m=14, contact_x_from_bow_m=45,
+                 berthing_angle_deg=5, navigation="b", structure="open",
+                 fender_deflection_m=1.98)
+result = fd.energy_by_method(ship, berth, "pianc2002", velocity_m_s=speed,
+                             factor_position="smallest", citations="record")
+normal = result.normal_energy_knm
+design = result.design_energy_knm
+print(round(normal, 1), round(design, 1), round(design / 0.90, 1))</code></pre>
+<p>Expect <strong>389.3, 681.3 and 757.0 kJ</strong> for normal energy, design energy and minimum catalogue rating. Change <code>speed</code> to <code>0.140</code> to reproduce the third row of Table 1. Omitting <code>velocity_m_s</code> lets the module use the closer 40,000 and 50,000 DWT points. That gives 680.8 kJ of design energy.</p>
+</section>
+</article>
+</main>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

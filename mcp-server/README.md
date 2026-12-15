@@ -8,15 +8,20 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   OPTIONS answers 204 with CORS headers. No sessions, no server-sent events.
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
-- The seven read-only tools use public methods and data. They are `sn_fatigue_life`,
+- The eight read-only tools use public methods and data. They are `sn_fatigue_life`,
   `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
-  `bsee_production_lookup`, `pipe_burst` and `submerged_pipe_weight`. Six calculators adapt
-  digitalmodel functions. The BSEE tool reads a bundled snapshot. Reference cases and
-  the basis for intentional differences from the ports are in `tests/js/fixtures/mcp-golden.json`.
+  `bsee_production_lookup`, `pipe_burst`, `submerged_pipe_weight` and `mooring_catenary`.
+  Seven calculators adapt digitalmodel functions. The BSEE tool reads a bundled snapshot.
+  Reference cases and the basis for intentional differences from the ports are in
+  `tests/js/fixtures/mcp-golden.json`.
   Numerical comparisons use a relative tolerance of 10⁻⁹.
 - `submerged_pipe_weight` takes the steel outside diameter and returns net downward weight
   in N/m, the coated diameter for hydrodynamic loads and masses per metre. A negative
   weight indicates buoyancy. Use zero contents density only for an explicitly empty pipe.
+- `mooring_catenary` takes horizontal tension `H` in kN, fairlead `height` above touchdown
+  and total `length` in m, and submerged `weight` in kg/m. It returns horizontal reach,
+  fairlead tension and angle, and suspended and grounded lengths. The line must be
+  uniform, inextensible and long enough for the suspended arc (LibreTexts §19.3).
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
   checks. Out-of-range values are refused, never clipped. Error text names the field and
   rule, never the value, and never includes a stack trace.

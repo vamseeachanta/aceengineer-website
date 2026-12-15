@@ -2891,6 +2891,152 @@
     "water_density_kg_m3": 1000
    },
    "refused": "Input refused. coating_density_kg_m3 must be positive when coating_thickness_m is positive"
+  },
+  {
+   "tool": "mooring_catenary",
+   "label": "digitalmodel closed form A, 60 degree fairlead angle",
+   "arguments": {
+    "H": 981,
+    "height": 100,
+    "length": 500,
+    "weight": 1000
+   },
+   "outcome": {
+    "result": {
+     "horizontal_tension_kn": 981.0,
+     "fairlead_tension_kn": 1962.0,
+     "touchdown_tension_kn": 981.0,
+     "arc_length_m": 173.20508075688772,
+     "horizontal_distance_m": 131.69578969248167,
+     "fairlead_angle_deg": 59.99999999999999,
+     "catenary_parameter_m": 100.0,
+     "grounded_length_m": 326.7949192431123,
+     "vertical_height_m": 100.0
+    },
+    "warnings": [],
+    "references": [
+     "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
+    ]
+   }
+  },
+  {
+   "tool": "mooring_catenary",
+   "label": "digitalmodel closed form B, 150 m suspended",
+   "arguments": {
+    "H": 1962,
+    "height": 50,
+    "length": 500,
+    "weight": 1000
+   },
+   "outcome": {
+    "result": {
+     "horizontal_tension_kn": 1962.0,
+     "fairlead_tension_kn": 2452.5,
+     "touchdown_tension_kn": 1962.0,
+     "arc_length_m": 150.0,
+     "horizontal_distance_m": 138.62943611198907,
+     "fairlead_angle_deg": 36.86989764584402,
+     "catenary_parameter_m": 200.0,
+     "grounded_length_m": 350.0,
+     "vertical_height_m": 50.0
+    },
+    "warnings": [],
+    "references": [
+     "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
+    ]
+   }
+  },
+  {
+   "tool": "mooring_catenary",
+   "label": "line length equals the suspended arc",
+   "arguments": {
+    "H": 1962,
+    "height": 50,
+    "length": 150,
+    "weight": 1000
+   },
+   "outcome": {
+    "result": {
+     "horizontal_tension_kn": 1962.0,
+     "fairlead_tension_kn": 2452.5,
+     "touchdown_tension_kn": 1962.0,
+     "arc_length_m": 150.0,
+     "horizontal_distance_m": 138.62943611198907,
+     "fairlead_angle_deg": 36.86989764584402,
+     "catenary_parameter_m": 200.0,
+     "grounded_length_m": 0.0,
+     "vertical_height_m": 50.0
+    },
+    "warnings": [],
+    "references": [
+     "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
+    ]
+   }
+  },
+  {
+   "tool": "mooring_catenary",
+   "label": "100 kg/m submerged weight",
+   "arguments": {
+    "H": 500,
+    "height": 100,
+    "length": 500,
+    "weight": 100
+   },
+   "outcome": {
+    "result": {
+     "horizontal_tension_kn": 500.0,
+     "fairlead_tension_kn": 598.1,
+     "touchdown_tension_kn": 500.0,
+     "arc_length_m": 334.56957301061556,
+     "horizontal_distance_m": 314.2731006090764,
+     "fairlead_angle_deg": 33.2819159998745,
+     "catenary_parameter_m": 509.683995922528,
+     "grounded_length_m": 165.43042698938444,
+     "vertical_height_m": 100.0
+    },
+    "warnings": [],
+    "references": [
+     "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
+    ]
+   }
+  },
+  {
+   "tool": "mooring_catenary",
+   "label": "lower weight limit of 1e-6 kN/m",
+   "arguments": {
+    "H": 0.001,
+    "height": 1,
+    "length": 50,
+    "weight": 0.00010193679918450561
+   },
+   "outcome": {
+    "result": {
+     "horizontal_tension_kn": 0.001,
+     "fairlead_tension_kn": 0.001001,
+     "touchdown_tension_kn": 0.001,
+     "arc_length_m": 44.73253849269008,
+     "horizontal_distance_m": 44.71763360830685,
+     "fairlead_angle_deg": 2.5612782006111927,
+     "catenary_parameter_m": 1000.0000000000001,
+     "grounded_length_m": 5.267461507309918,
+     "vertical_height_m": 1.0
+    },
+    "warnings": [],
+    "references": [
+     "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
+    ]
+   }
+  },
+  {
+   "tool": "mooring_catenary",
+   "label": "refused: line just shorter than the suspended arc",
+   "arguments": {
+    "H": 1962,
+    "height": 50,
+    "length": 149.99999999999997,
+    "weight": 1000
+   },
+   "refused": "Input refused. length must be at least the suspended arc length for the given H, height and weight"
   }
  ],
  "review_basis": {
@@ -2900,6 +3046,7 @@
   "weather_window": "Independent run-length count: sum all hours in contiguous runs with Hs <= limit and duration >= required_duration_hours; divide by all record hours and multiply by 100. A target uses that percentage. Other persistence statistics retain their original basis.",
   "sn_fatigue_life": "Curve data and numerical benchmark from digitalmodel.fatigue.c203_sn_tables and weld_fatigue_quickcheck. DNV-RP-C203 October 2011, Tables 2-1 to 2-3. The pyLife port joins both segments continuously at the knee from the first slope. The tabulated second intercept is reported for reference. Only occupied bins contribute to damage and low-cycle screening.",
   "bsee_production_lookup": "The bundled OGOR-A manifest covers 2005 through September 2026. Both input years are bounded by those source years. Lease G35662 has no rows in the bundled CSV in 2020 or 2021. Missing annual volumes are null. Totals sum reported volumes.",
-  "submerged_pipe_weight": "Generated 2026-12-14 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter at 5b20ebaf16 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). Each submerged_weight_n_per_m comes directly from Python. The generator calculated coated diameter and masses separately using annulus area pi * thickness * mean diameter and disk area pi * radius squared. The 0.5 m pipe reproduces test_weight_geometry_and_reference_gravity in test_f109_absolute_clauses.py."
+  "submerged_pipe_weight": "Generated 2026-12-14 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter at 5b20ebaf16 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). Each submerged_weight_n_per_m comes directly from Python. The generator calculated coated diameter and masses separately using annulus area pi * thickness * mean diameter and disk area pi * radius squared. The 0.5 m pipe reproduces test_weight_geometry_and_reference_gravity in test_f109_absolute_clauses.py.",
+  "mooring_catenary": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans."
  }
 }

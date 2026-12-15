@@ -1,0 +1,366 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Build a 2,880-run riser load-case matrix, check each OrcaFlex batch and find which cases govern tension, bending, stress utilisation and touchdown.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Screening thousands of riser load cases">
+    <meta property="og:description" content="Build a 2,880-run riser load-case matrix, check each OrcaFlex batch and find which cases govern tension, bending, stress utilisation and touchdown.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/screening-thousands-of-riser-load-cases.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Screening thousands of riser load cases">
+    <meta name="twitter:description" content="Build a 2,880-run riser load-case matrix, check each OrcaFlex batch and find which cases govern tension, bending, stress utilisation and touchdown.">
+
+    <title>Screening thousands of riser load cases | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/screening-thousands-of-riser-load-cases.html#article",
+    "headline": "Screening thousands of riser load cases",
+    "description": "Build a 2,880-run riser load-case matrix, check each OrcaFlex batch and find which cases govern tension, bending, stress utilisation and touchdown.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-15",
+    "dateModified": "2026-12-15",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/screening-thousands-of-riser-load-cases.html",
+    "articleSection": "Energy Street · Global riser analysis",
+    "wordCount": "2172"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Screening thousands of riser load cases",
+            "item": "https://www.aceengineer.com/blog/screening-thousands-of-riser-load-cases.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-riser-load-cases-reset">#ae-riser-load-cases :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-riser-load-cases *{box-sizing:border-box}
+#ae-riser-load-cases{font:1.664rem/1.5 Georgia,"Times New Roman",serif;color:#1d2733;background:#fff;max-width:860px;margin:3.2rem auto;padding:0 1.6rem}
+#ae-riser-load-cases h1,#ae-riser-load-cases h2,#ae-riser-load-cases .label,#ae-riser-load-cases .masthead,#ae-riser-load-cases .appx{font-family:"Segoe UI",Arial,sans-serif}
+#ae-riser-load-cases h1{font-size:3.6rem;line-height:1.14;color:#0b3d5c;margin:0.4rem 0 1.04rem}
+#ae-riser-load-cases h2{font-size:1.952rem;line-height:1.22;border-top:1px solid #d5dde5;padding-top:1.04rem;margin:2.08rem 0 0.72rem;color:#173f56}
+#ae-riser-load-cases p{margin:0.8rem 0}
+#ae-riser-load-cases ol,#ae-riser-load-cases ul{padding-left:1.3em}
+#ae-riser-load-cases li{margin:.3em 0}
+#ae-riser-load-cases .label{font-size:1.36rem;letter-spacing:.055em;text-transform:uppercase;color:#245476;margin:1.92rem 0 0.4rem}
+#ae-riser-load-cases .tagline,#ae-riser-load-cases .masthead{font-size:1.456rem;color:#49616d}
+#ae-riser-load-cases .tagline{margin:0.48rem 0}
+#ae-riser-load-cases .masthead{margin:0.16rem 0}
+#ae-riser-load-cases a{color:#1d5fa8;text-underline-offset:.13em}
+#ae-riser-load-cases .appx{font-size:1.472rem}
+#ae-riser-load-cases .takeaway{border-left:4px solid #245476;background:#f4f8fb;padding:.6em .9em;margin:1em 0}
+#ae-riser-load-cases .chartfig{margin:1.6rem 0}
+#ae-riser-load-cases .chartfig svg{display:block;width:100%;max-width:660px;height:auto;margin:auto;border:1px solid #d5dde5;font:18px "Segoe UI",Arial,sans-serif}
+#ae-riser-load-cases .legend{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1.2rem;margin:.64rem auto;max-width:660px;color:#254957;font:1.44rem/1.4 "Segoe UI",Arial,sans-serif}
+#ae-riser-load-cases .legend:empty{display:none}
+#ae-riser-load-cases .legend label{display:inline-flex;align-items:center;gap:.25em;min-height:2.64rem;cursor:pointer;white-space:nowrap}
+#ae-riser-load-cases .legend label:focus-within{outline:2px solid #245476;outline-offset:2px}
+#ae-riser-load-cases .legend input{width:1em;height:1em;margin:0;accent-color:#096b70}
+#ae-riser-load-cases figcaption,#ae-riser-load-cases caption{font:1.44rem/1.4 "Segoe UI",Arial,sans-serif;color:#415d69;margin:.64rem 0;text-align:left}
+#ae-riser-load-cases figcaption{font-weight:600}
+#ae-riser-load-cases table{border-collapse:collapse;width:100%;margin:1.28rem 0;font:1.44rem/1.35 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+#ae-riser-load-cases caption{caption-side:bottom}
+#ae-riser-load-cases th,#ae-riser-load-cases td{border-bottom:1px solid #d5dde5;padding:.35em .5em;text-align:right}
+#ae-riser-load-cases th:first-child,#ae-riser-load-cases td:first-child{text-align:left}
+#ae-riser-load-cases thead th{border-bottom:2px solid #245476;color:#173f56;vertical-align:bottom}
+#ae-riser-load-cases table.text th,#ae-riser-load-cases table.text td{text-align:left;vertical-align:top}
+#ae-riser-load-cases tbody th{font-weight:600}
+#ae-riser-load-cases code{font:0.9em/1.45 Consolas,monospace;overflow-wrap:anywhere}
+#ae-riser-load-cases pre{overflow-x:auto;border:1px solid #d5dde5;padding:.75em;background:#f4f8fb;font-size:1.52rem}
+#ae-riser-load-cases .follow{margin-top:28px}
+@media screen {
+#ae-riser-load-cases .layer-off{display:none}
+}
+@media(max-width:600px){
+#ae-riser-load-cases{margin:1.6rem auto}
+#ae-riser-load-cases h1{font-size:3.04rem}
+#ae-riser-load-cases table{font-size:1.3rem}
+#ae-riser-load-cases th,#ae-riser-load-cases td{padding:.3em .25em}
+#ae-riser-load-cases .chartfig svg{font-size:20px}
+}
+@media print{
+#ae-riser-load-cases{margin:0;max-width:none;padding:0;font-size:10.5pt;line-height:1.32}
+#ae-riser-load-cases h1{font-size:21pt}
+#ae-riser-load-cases h2{font-size:13pt;margin:10pt 0 3pt;break-after:avoid}
+#ae-riser-load-cases .legend{display:none}
+#ae-riser-load-cases .chartfig,#ae-riser-load-cases table,#ae-riser-load-cases pre{break-inside:avoid}
+#ae-riser-load-cases pre{white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-riser-load-cases" class="hs-doc ae-article-scope">
+<main id="main" class="art">
+<article>
+<header>
+<p class="label">Energy Street · Global riser analysis</p>
+<h1 id="title">Screening thousands of riser load cases</h1>
+<p class="masthead"><em>The Deckhand Chronicles is AceEngineer's newsletter on using AI in everyday engineering work.</em></p>
+<p class="masthead"><a href="#revision-history">Revision history</a> · <a href="#repeat">Repeat the calculation</a></p>
+</header>
+
+<section aria-labelledby="summary">
+<h2 id="summary">Executive summary</h2>
+<p>The peak effective tension is positive at every station in Figure 1. Did the pipe stay in tension throughout the run? At the hang-off, where the riser connects to the vessel, tension peaks at 3.0 kN. At touchdown, 20 m along the pipe, it peaks at 2.0 kN. Only the lower curve reveals compression at −0.1 kN.</p>
+<p><strong>Keep the case that sets each extreme at each location.</strong> A global riser analysis follows the whole line as the vessel moves, the current loads the pipe and sections lift off or settle on the seabed. Selecting only the run with the highest tension can discard the cases that govern bending, stress and seabed contact.</p>
+
+<figure class="chartfig" id="figure-1">
+<svg id="tension" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 330" role="img" aria-labelledby="tension-title" aria-describedby="tension-desc">
+<title id="tension-title">Maximum and minimum effective tension along a synthetic riser</title>
+<desc id="tension-desc">At arc lengths of 0, 10, 20 and 30 m, maximum tension is 3, 2.5, 2 and 0.5 kN. Minimum tension is 1, 0.5, minus 0.1 and 0 kN. Only the touchdown station falls below zero.</desc>
+<rect width="540" height="330" fill="#fff"/>
+<rect x="318" y="42" width="44" height="235" fill="#e6f3f3"/>
+<g fill="#173f56">
+<text x="16" y="26" font-weight="600">Effective tension (kN)</text>
+<text x="340" y="26" text-anchor="middle" fill="#096b70">Touchdown</text>
+<path d="M60 64H480 M60 124H480 M60 184H480" fill="none" stroke="#ccd8df"/>
+<path d="M60 44V244H500" fill="none" stroke="#405867" stroke-width="1.5"/>
+<g text-anchor="end">
+<text x="45" y="70">3</text><text x="45" y="130">2</text>
+<text x="45" y="190">1</text><text x="45" y="250">0</text>
+</g>
+<g text-anchor="middle">
+<text x="60" y="296">0</text><text x="200" y="296">10</text>
+<text x="340" y="296">20</text><text x="480" y="296">30</text>
+<text x="270" y="321">Arc length from hang-off (m)</text>
+</g>
+</g>
+<g id="tension-max" data-legend="Maximum" fill="#245476" text-anchor="middle">
+<polyline points="60,64 200,94 340,124 480,214" stroke="#245476" stroke-width="3" fill="none"/>
+<circle cx="60" cy="64" r="5"/><circle cx="200" cy="94" r="5"/>
+<circle cx="340" cy="124" r="5"/><circle cx="480" cy="214" r="5"/>
+<text x="150" y="56" font-weight="600">Maximum</text>
+<text x="340" y="108">2.0</text><text x="480" y="198">0.5</text>
+</g>
+<g id="tension-min" data-legend="Minimum" fill="#a13c1e" text-anchor="middle">
+<polyline points="60,184 200,214 340,250 480,244" stroke="#a13c1e" stroke-width="3" stroke-dasharray="8 5" fill="none"/>
+<rect x="55" y="179" width="10" height="10"/><rect x="195" y="209" width="10" height="10"/>
+<rect x="335" y="245" width="10" height="10"/><rect x="475" y="239" width="10" height="10"/>
+<text x="150" y="176" font-weight="600">Minimum</text>
+<text x="340" y="274" font-weight="700">−0.1</text><text x="480" y="270">0</text>
+</g>
+</svg>
+<div class="legend" role="group" aria-label="Show series" data-figure="tension"></div>
+<script>
+(() => {
+  const legend = document.currentScript.previousElementSibling;
+  const figure = document.getElementById(legend.dataset.figure);
+  const prompt = document.createElement("strong");
+  prompt.textContent = legend.getAttribute("aria-label");
+  legend.append(prompt);
+  for (const layer of figure.querySelectorAll("[data-legend]")) {
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = true;
+    box.setAttribute("aria-controls", layer.id);
+    box.addEventListener("change", () => layer.classList.toggle("layer-off", !box.checked));
+    label.append(box, layer.dataset.legend);
+    legend.append(label);
+  }
+})();
+</script>
+<figcaption>Figure 1. Effective tension at four stations in one <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/riser_results/test_exchange.py#L43-L98">synthetic test</a>. Each point is an extreme over time. The points need not occur together.</figcaption>
+</figure>
+<p class="tagline"><em>Make engineering enjoyable again</em></p>
+<p>The worked matrix below has 2,880 planned runs. The chart and the four load sets used to check the ranking come from separate digitalmodel examples. No time-domain simulations were run for this article.</p>
+</section>
+
+<section aria-labelledby="terms">
+<h2 id="terms">Terms and symbols</h2>
+<p>The <strong>hang-off</strong> is the vessel end of the riser. A <strong>station</strong> is a fixed position on the pipe, specified by arc length <i>s</i> from the hang-off. <strong>Touchdown</strong> is where the suspended span meets the grounded tail. It can move past several stations during a wave cycle. An <strong>envelope</strong> records the upper or lower bound of a response at each station.</p>
+</section>
+
+<section aria-labelledby="matrix">
+<h2 id="matrix">1. Build the load-case matrix</h2>
+<p>Start with a steel catenary riser hanging from a vessel to the seabed. Fix the pipe geometry, hang-off, seabed model and vessel motion data for this revision. Moving the vessel away from the grounded end increases the horizontal span. Moving it back can lay more pipe on the seabed. Keep both offsets even if the first static check shows that the far position pulls harder.</p>
+<p>Table 1 combines generic inputs for a counting exercise. Each sea state pairs significant wave height <i>H</i><sub>s</sub> with spectral peak period <i>T</i><sub>p</sub>. Crossing heights and periods independently would introduce seas absent from the input.</p>
+<table class="text">
+<caption>Table 1. Inputs to the illustrative sweep. The links point to the values in digitalmodel.</caption>
+<thead><tr><th scope="col">Variable</th><th scope="col">Values in the matrix</th><th scope="col">Count</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/examples/workflows/vessel-seakeeping/input.yml#L12-L15">Sea state</a></th><td>Height (m) and period (s) pairs of (1.5, 8), (2.5, 10) and (4, 12)</td><td>3</td></tr>
+<tr><th scope="row"><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/orcaflex/environment.py#L261-L262">Heading</a></th><td>0° through 315° in steps of 45°, with waves and current travelling together</td><td>8</td></tr>
+<tr><th scope="row"><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/orcaflex/test_batch_parametric.py#L71-L77">Current</a></th><td>Surface speeds of 0.5, 1.0 and 1.5 m/s with the same <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/orcaflex/environment.py#L63-L105">profile shape</a> through depth</td><td>3</td></tr>
+<tr><th scope="row"><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/examples/workflows/riser-worked-configurations/scr-1500m-10in.yml#L23-L32">Vessel offset</a></th><td>Along the span at −75, 0 and +75 m, plus a 75 m transverse offset</td><td>4</td></tr>
+<tr><th scope="row"><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/examples/workflows/riser-worked-configurations/scr-2000m-12in.yml#L5">Contents</a></th><td>Oil at 850 kg/m³ and an empty pipe represented by zero contents mass</td><td>2</td></tr>
+<tr><th scope="row"><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/orcaflex/test_postprocessor.py#L246-L255">Wave seed</a></th><td>Separate realisations of the same irregular sea</td><td>5</td></tr>
+</tbody>
+</table>
+<p>That gives <strong>3 × 8 × 3 × 4 × 2 = 576 conditions</strong>. Five wave seeds per condition give <strong>2,880 runs</strong>. Grouping by sea state and heading gives 24 batches of 120 runs. In each batch, expect 60 full and 60 empty runs. Those subtotals make a missing contents state easy to spot.</p>
+<p>For example, the batch for the 2.5 m, 10 s sea at 90° contains an oil-filled case with a 1.0 m/s surface current and a +75 m offset along the span. Hold those inputs fixed and change only the wave seed. The five resulting time histories show how much the peaks depend on the particular sequence of waves.</p>
+<p>On a project, select joint wave and current conditions from the environmental design basis. Include crossing directions where relevant. Record whether each direction means travel towards or arrival from, the reference axis and the sense of rotation. Resolve mean offsets into the model axes and check that the vessel motions do not apply the mean shift again. Pair each contents state with its pressure profile and submerged weight.</p>
+<p>Remove incompatible combinations before freezing the list and record the reason for each exclusion. Give each retained row a permanent case ID. Save the actual wave seed, the input values, the model revision and a checksum of the generated input with it. A change to the list order must leave those identities intact.</p>
+</section>
+
+<section aria-labelledby="batch">
+<h2 id="batch">2. Run a pilot batch</h2>
+<p>First solve the nominal, near and far positions in still water. Compare the suspended shape, hang-off reaction and touchdown location with an independent static catenary calculation. Check that the horizontal span actually changes in the intended direction. Then run an irregular sea and inspect the motion and tension histories to choose the interval after initial transients have decayed.</p>
+<p>The <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/examples/workflows/orcaflex-run-batch/input.yml">OrcaFlex batch example</a> tests the file handling with two workers and headings of 0°, 45° and 90°. It maps the heading column to <code>Environment.WaveDirection</code>. Open the generated inputs and check that field. The summary reports three completed rows, zero failures and <code>mock: true</code>. The mock files contain no physical response.</p>
+<p>For a real batch, use a checked riser model and a licensed OrcaFlex host. Expand each sea state and offset into the model fields, map the numeric columns and keep the case ID in a separate manifest keyed to the generated input path. The <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/workflows/orcaflex_run_batch.py#L225-L308">runner</a> assigns local indices from zero, so give every batch and retry its own working and results directories.</p>
+<p>For each batch, set <code>variants.source</code> to <code>csv</code> and point <code>variants.file</code> to the <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/workflows/parametric_run.py#L146-L149">input table</a>. Set <code>run_batch.mock</code> to <code>false</code> and <code>analysis.type</code> to <code>both</code> for statics and dynamics. Limit workers to fit available memory, processor capacity and licences. Save the input and simulation together. Join <code>results/cases.csv</code> back to the manifest by input path. Workers may finish in any order.</p>
+</section>
+
+<section aria-labelledby="verify">
+<h2 id="verify">3. Prove that the batch is complete</h2>
+<p>If a retry replaces a missing case in the file count, the directory can still contain 2,880 results. Keep an attempt log and select one final record per planned ID. The following checks answer different questions.</p>
+<ol>
+<li><strong>Did every case run?</strong> Compare planned and returned IDs in both directions. List missing IDs, unexpected IDs and duplicates. Reconcile <code>completed</code> and <code>failed</code> counts to <code>batch_summary.json</code>. Hold failed or ambiguous cases for investigation. Rerun only the affected rows with their original seeds.</li>
+<li><strong>Did the intended model run?</strong> Match the saved input checksum to the manifest. Read back the wave pair, directions, current profile, vessel position, density and pressure. Compare a pair of inputs that differ only in heading. Identical directions in those files expose a bad mapping even when every solve completes.</li>
+<li><strong>Can the result enter the envelope?</strong> Check static convergence, solver warnings, final time, sample spacing and coverage of the requested interval. Verify units, line identity, arc lengths and finite values for every required channel. Investigate gaps or grid changes before comparing stations. A missing curve must never become a row of zeros.</li>
+</ol>
+<p>Open a saved simulation independently and compare its range graph with the extracted values at hang-off and near touchdown. Repeat the leading cases with a smaller time step and finer segments near contact. If the peak shifts appreciably or the ranking changes, extend that check to neighbouring cases before reducing the batch.</p>
+</section>
+
+<section aria-labelledby="envelopes">
+<h2 id="envelopes">4. Keep the case behind every extreme</h2>
+<p>Make a <a href="https://www.orcina.com/webhelp/OrcaFlex/Content/html/Results%2CRangegraphs.htm">range graph</a> for each accepted run. At each station take the minimum and maximum over the chosen time interval. Then compare like stations across cases. For each bound save the value, case ID, seed, station and time. If the export holds only the value and station, reopen the winning time history to recover the time and the loads acting together.</p>
+<ul>
+<li><strong>Effective tension.</strong> Keep the largest pull and the smallest signed value. At 20 m in Figure 1, the minimum of −0.1 kN flags a compression check even though the maximum is 2.0 kN. Inspect the local shape and contact history around the minimum.</li>
+<li><strong>Bending moment.</strong> Take the <a href="https://www.orcina.com/webhelp/OrcaFlex/Content/html/Lineresults%2CMoments.htm">resultant bend moment</a> at each instant, or calculate √(M<sub>x</sub>² + M<sub>y</sub>²) from simultaneous local components. Then take its maximum. The synthetic peak is 4 kN·m at 20 m.</li>
+<li><strong>Stress utilisation.</strong> Divide the <a href="https://www.orcina.com/webhelp/OrcaFlex/Content/html/Lineresults%2CStressstrain.htm">section von Mises stress</a> by the allowable for that condition. Check the stress diameters and pressure contribution to wall tension. In the synthetic test, the larger of the static and dynamic stress maxima at 20 m is 180 MPa. Its <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/docs/domains/risers/results-exchange/basis-v1.md#strength-screening-inputs">assumed screening allowable</a> is 1.2 × (2/3) × 450 = 360 MPa, giving a utilisation of 0.50. That ratio says nothing about the sign of effective tension.</li>
+<li><strong>Touchdown.</strong> At each sample, work back from the grounded end through contiguous stations in contact. Record the first station of that tail and flag isolated contacts separately. Envelope the smallest and largest touchdown arc lengths. If there is no grounded tail, flag the sample for review.</li>
+</ul>
+<p>Touchdown moves, but a weld stays at its material station. In the <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/riser_results/test_exchange.py#L295-L309">moving touchdown test</a>, contact shifts from 10 to 20 m. The 10 m station stays at 100 MPa. The 20 m station sees 0, 40 and 0 MPa. Following contact gives 100, 40 and 0 MPa, an apparent range of 100 MPa. The largest range that any one of those fibres experiences is only <strong>40 MPa</strong>.</p>
+<p>For an initial screen, retain the largest and smallest observed responses across seeds. Keep the individual seed results for the design statistic specified for each check. Five seeds here illustrate the count. Test whether more seeds or a longer stationary interval change the estimates before using them for design.</p>
+</section>
+
+<section aria-labelledby="governing">
+<h2 id="governing">5. Which cases go back to the engineer?</h2>
+<p>Consider the four <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/examples/workflows/riser-screening/input.yml">generic load sets</a> for a top-tensioned production riser. Each row supplies pressures, effective tension and bending moment together. The last column uses digitalmodel's <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/structural/analysis/wall_thickness_codes/api_std_2rd.py#L161-L226">API STD 2RD Method 1 implementation</a>. It checks the interaction of pressure, tension and bending. This is a different quantity from the stress ratio in Section 4.</p>
+<table>
+<caption>Table 2. Supplied loads and calculated combined utilisation U. The pressure difference Δp is internal minus external. Bold values mark column maxima.</caption>
+<thead><tr><th scope="col">Case</th><th scope="col">Δp<br>(MPa)</th><th scope="col">Tension<br>(kN)</th><th scope="col">Moment<br>(kN·m)</th><th scope="col">U</th></tr></thead>
+<tbody>
+<tr><th scope="row">Operating</th><td>22.5</td><td>2,500</td><td>350</td><td>0.420</td></tr>
+<tr><th scope="row">Extreme</th><td>22.5</td><td>3,800</td><td>900</td><td>0.870</td></tr>
+<tr><th scope="row">Survival</th><td><strong>26.0</strong></td><td><strong>4,600</strong></td><td>1,250</td><td><strong>1.291</strong></td></tr>
+<tr><th scope="row">Drift-off</th><td>18.7</td><td>2,100</td><td><strong>1,450</strong></td><td>0.991</td></tr>
+</tbody>
+</table>
+<p><strong>Keep survival and drift-off.</strong> Survival exceeds unity on the combined check. Drift-off gives the largest moment and the lowest tension in this set. Taking only the first row after sorting by moment or by combined utilisation would leave a governing case out of the review.</p>
+<p>The survival calculation adds tension and moment as fractions of their yield capacities and divides by a pressure-adjusted factor. The reported terms give (0.23348 + 0.49648) / 0.56528 = <strong>1.291</strong>. Substituting the drift-off moment term gives (0.23348 + 0.57591) / 0.56528 = 1.432. No input row carried that combination. Combining independent peaks invents a load case.</p>
+<p class="takeaway">For the full matrix, collect the winning IDs for every check in each region, including both ends of the touchdown sweep. Keep ties, near ties and all limit exceedances. Remove duplicate IDs from the review list while retaining every reason each case was selected. Rebuild the envelopes from that list and compare them station by station with the full set. Any lost peak or trough points to a case to put back.</p>
+<p>The short list supports review. Retain the full run register for traceability and the occurrence weights for any separate fatigue assessment. The example uses the same base interaction factor across categories. A design assessment needs the applicable factors, load combinations and independently checked model.</p>
+</section>
+
+<section class="appx" aria-labelledby="revision-history">
+<h2 id="revision-history">Appendix A. Revision history</h2>
+<p>15 December 2026. First issue of the load-case count, synthetic tension envelope and four-case comparison.</p>
+</section>
+
+<section class="appx" aria-labelledby="repeat">
+<h2 id="repeat">Appendix B. Repeat the calculation</h2>
+<p>This Python example uses the standard library. It builds Table 1, then deliberately duplicates a row in place of the last case. The total stays at 2,880. Comparing the keys finds one missing run and one extra copy.</p>
+<pre><code>from collections import Counter
+from itertools import product
+
+seas = [(1.5, 8), (2.5, 10), (4, 12)]
+headings = range(0, 360, 45)
+currents = [0.5, 1.0, 1.5]
+offsets = [(-75, 0), (0, 0), (75, 0), (0, 75)]
+contents = [850, 0]
+seed_ids = range(1, 6)
+plan = list(product(seas, headings, currents, offsets, contents, seed_ids))
+assert len(plan) == len(set(plan)) == 2880
+
+returned = plan.copy()
+returned[-1] = returned[0]
+missing = Counter(plan) - Counter(returned)
+extra = Counter(returned) - Counter(plan)
+print(len(returned), sum(missing.values()), sum(extra.values()))</code></pre>
+<p>To repeat the ranking, use the <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/README.md#testing">digitalmodel test environment</a> at revision <code>5b20ebaf1</code>. Run the following from the repository root. The example writes its calculation note and JSON results to a temporary directory. Read the <code>combined</code> field for Table 2. The overall ranking also considers burst and collapse.</p>
+<pre><code>from pathlib import Path
+from tempfile import TemporaryDirectory
+import yaml
+from digitalmodel.subsea.riser.riser_case_screening import run_riser_screening
+
+path = Path("examples/workflows/riser-screening/input.yml")
+cfg = yaml.safe_load(path.read_text())
+with TemporaryDirectory() as folder:
+    cfg["riser_screening"]["output_dir"] = folder
+    result = run_riser_screening(cfg)["riser_screening"]["result"]
+    for case in result["cases"]:
+        print(case["name"], round(case["checks"]["combined"], 3))
+
+loads = cfg["riser_screening"]["load_cases"]
+moments = {row["name"]: row["bending_moment"] for row in loads}
+ratios = {row["name"]: row["checks"]["combined"] for row in result["cases"]}
+keep = set()
+for values in (moments, ratios):
+    peak = max(values.values())
+    keep.update(name for name, value in values.items() if value == peak)
+print(sorted(keep))</code></pre>
+<p>The last loop keeps every case tied for either maximum before rounding. It returns <code>accidental_drift_off</code> and <code>survival_1000yr</code>.</p>
+<p>Run the mock batch and the synthetic results checks in the same environment. Neither requires an OrcaFlex licence.</p>
+<pre><code>python -m pytest -q tests/workflows/test_orcaflex_run_batch.py
+python -m pytest -q tests/riser_results/test_exchange.py tests/riser_results/test_native.py</code></pre>
+<table class="text">
+<caption>Table B1. Tools and checks for repeating the screen.</caption>
+<thead><tr><th scope="col">Step</th><th scope="col">Tool</th><th scope="col">Check</th></tr></thead>
+<tbody>
+<tr><th scope="row">Matrix</th><td><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/orcaflex/batch_parametric.py#L78-L93">The matrix builder</a> generates a full product of numeric sweeps.</td><td>Use one index per sea pair or offset vector. Expand it before writing solver inputs.</td></tr>
+<tr><th scope="row">Batch</th><td><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/workflows/test_orcaflex_run_batch.py#L25-L59">Mock batch test</a></td><td>Compare the requested headings with the generated models and the manifest.</td></tr>
+<tr><th scope="row">Envelopes</th><td><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/orcaflex/postprocessor.py#L120-L158">The range graph function</a> takes one row per time sample and one column per station.</td><td>Check the array dimensions first. For Figure 1, divide the <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/riser_results/test_exchange.py#L43-L74">test profile</a> minima and maxima in newtons by 1,000.</td></tr>
+<tr><th scope="row">Touchdown</th><td><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/riser_results/native.py#L21-L34">Contact search</a> and the <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/docs/domains/risers/results-exchange/README.md">results exchange guide</a></td><td>Check the clearance convention and contact tolerance against the <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/riser_results/test_native.py#L12-L15">isolated contact example</a>. Native extraction still needs independent verification.</td></tr>
+<tr><th scope="row">Ranking</th><td><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/subsea/riser/riser_case_screening.py#L74-L140">Load case screening</a></td><td>Compare the <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/test_riser_case_screening.py#L214-L242">ranking tests</a> with the supplied loads. The Table 2 calculation uses the geometry in the example YAML file.</td></tr>
+</tbody>
+</table>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

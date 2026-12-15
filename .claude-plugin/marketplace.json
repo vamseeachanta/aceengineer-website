@@ -10,7 +10,7 @@
     {
       "name": "aceengineer",
       "source": "./plugins/aceengineer",
-      "description": "Seven read-only MCP tools cover DNV-RP-C203 S-N fatigue life, weather windows, DNV-RP-B401 anode design, Arps decline and EUR, BSEE Gulf production lookup, unfactored pipe burst pressure and DNV-RP-F109 submerged pipe weight.",
+      "description": "Eight read-only MCP tools cover DNV-RP-C203 S-N fatigue life, weather windows, DNV-RP-B401 anode design, Arps decline and EUR, BSEE Gulf production lookup, unfactored pipe burst pressure, DNV-RP-F109 submerged pipe weight and mooring catenary reach, tension and angle.",
       "version": "1.0.0",
       "category": "engineering"
     }

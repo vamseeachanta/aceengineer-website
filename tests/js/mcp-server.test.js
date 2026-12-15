@@ -151,12 +151,12 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test('tools/list offers the seven read-only tools with schemas and annotations', () => {
+  test('tools/list offers the eight read-only tools with schemas and annotations', () => {
     const { json } = post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = json.result.tools;
     expect(tools.map(t => t.name)).toEqual([
       'sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design', 'decline_and_eur', 'bsee_production_lookup',
-      'pipe_burst', 'submerged_pipe_weight',
+      'pipe_burst', 'submerged_pipe_weight', 'mooring_catenary',
     ]);
     for (const tool of tools) {
       expect(tool.inputSchema.type).toBe('object');
@@ -172,6 +172,12 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(byName.bsee_production_lookup).toMatch(/BSEE OGOR-A/);
     expect(byName.pipe_burst).toMatch(/unfactored.*burst pressure/i);
     expect(byName.submerged_pipe_weight).toMatch(/DNV-RP-F109.*N\/m/);
+    expect(byName.mooring_catenary).toMatch(/inextensible.*LibreTexts §19\.3/);
+    const schema = tools.find(t => t.name === 'mooring_catenary').inputSchema;
+    expect(schema.required).toEqual(['H', 'height', 'length', 'weight']);
+    for (const [key, unit] of Object.entries({ H: 'kN', height: 'm', length: 'm', weight: 'kg/m' })) {
+      expect(schema.properties[key].description).toContain(`[${unit}]`);
+    }
   });
 
   test('unknown method is a JSON-RPC method-not-found error', () => {
@@ -197,6 +203,7 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
     expect(json.result.supportedVersions).toContain('2025-11-25');
     expect(json.result.capabilities.tools).toBeDefined();
     expect(json.result.instructions).toContain('DNV-RP-F109 submerged pipe weight');
+    expect(json.result.instructions).toContain('mooring catenary');
     expect(json.result._meta['io.modelcontextprotocol/serverInfo'].name).toBe('aceengineer');
     expect(json.result.cacheScope).toBe('public');
     expect(json.result.ttlMs).toBeGreaterThan(0);
@@ -205,7 +212,7 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
   test('tools/list and tools/call carry resultType', () => {
     const list = post(request('tools/list'), { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/list' }).json.result;
     expect(list.resultType).toBe('complete');
-    expect(list.tools).toHaveLength(7);
+    expect(list.tools).toHaveLength(8);
     const tool = TOOLS[4];
     const reply = post(request('tools/call', { name: tool.name, arguments: tool.example }),
       { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/call', 'mcp-name': tool.name }).json.result;
@@ -315,6 +322,22 @@ const BAD_INPUTS = {
     ['density above range', a => { a.steel_density_kg_m3 = SENTINEL; }, /steel_density_kg_m3: must be at most/],
     ['text density', a => { a.water_density_kg_m3 = '1025'; }, /water_density_kg_m3: must be a number/],
   ],
+  mooring_catenary: [
+    ['missing length', a => { delete a.length; }, /length: field required/],
+    ['extra field', a => { a.stiffness = 1; }, /unknown field/],
+    ['text tension', a => { a.H = '500'; }, /H: must be a number/],
+    ['zero tension', a => { a.H = 0; }, /H: must be at least/],
+    ['excessive tension', a => { a.H = 1e6; }, /H: must be at most/],
+    ['zero span', a => { a.height = 0; }, /height: must be at least/],
+    ['excessive span', a => { a.height = SENTINEL; }, /height: must be at most/],
+    ['negative length', a => { a.length = -1; }, /length: must be at least/],
+    ['excessive length', a => { a.length = SENTINEL; }, /length: must be at most/],
+    ['length equals height', a => { a.length = a.height; }, /length must exceed height/],
+    ['too short for touchdown', a => { a.length = 125; }, /length must be at least the suspended arc length/],
+    ['buoyant line', a => { a.weight = -10; }, /weight: must be at least/],
+    ['weight below 1e-6 kN/m', a => { a.weight = 0.0001; }, /weight: must be at least/],
+    ['excessive weight', a => { a.weight = SENTINEL; }, /weight: must be at most/],
+  ],
 };
 
 describe('tools/call refuses bad input with a clear tool error', () => {
@@ -342,6 +365,7 @@ describe('tools/call refuses bad input with a clear tool error', () => {
   test.each([
     ['pipe_burst', 'smys_mpa'],
     ['submerged_pipe_weight', 'outside_diameter_m'],
+    ['mooring_catenary', 'H'],
   ])('%s refuses a JSON number that overflows binary64', (name, field) => {
     const args = golden.cases.find(c => c.tool === name).arguments;
     const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call',
@@ -433,6 +457,41 @@ describe('result envelope', () => {
     expect(() => tool.compute({ ...tool.example, outside_diameter_m: 1e200 })).toThrow(/numeric range/);
   });
 
+  test('mooring_catenary reports the touchdown geometry and weight convention', () => {
+    const tool = TOOLS.find(t => t.name === 'mooring_catenary');
+    const envelope = server().call(tool.name, tool.example).structuredContent;
+    expect(envelope.code.ported_from.functions).toEqual([
+      'digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary',
+    ]);
+    expect(envelope.method.description).toMatch(/kg\/m.*9\.81.*kN\/m/);
+    expect(envelope.method.citations[0]).toMatchObject({ publisher: 'Physics LibreTexts', section: '19.3' });
+    expect(envelope.assumptions.join(' ')).toMatch(/inextensible.*horizontal.*touchdown/i);
+    expect(envelope.validity_range.join(' ')).toContain('suspended arc length');
+  });
+
+  test('mooring_catenary measures reach from touchdown and angle from horizontal', () => {
+    const args = { H: 1962, height: 50, length: 500, weight: 1000 };
+    const { result } = server().call('mooring_catenary', args).structuredContent;
+    // At z/a = 1/4, cosh(x/a) = 5/4 and sinh(x/a) = 3/4.
+    expect(result.horizontal_distance_m).toBeCloseTo(200 * Math.log(2), 10);
+    expect(result.fairlead_angle_deg).toBeCloseTo(Math.atan(0.75) * 180 / Math.PI, 10);
+    expect(result.fairlead_tension_kn).toBeCloseTo(args.H + 9.81 * args.height, 10);
+    expect(result.arc_length_m + result.grounded_length_m).toBe(args.length);
+  });
+
+  test('mooring_catenary refuses non-finite arithmetic even when called directly', () => {
+    const tool = TOOLS.find(t => t.name === 'mooring_catenary');
+    expect(() => tool.compute({ ...tool.example, H: NaN })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, height: 1e200 })).toThrow(/numeric range/);
+  });
+
+  test.each([500, 5000])('mooring_catenary refuses loss of reach precision at %i kN', H => {
+    // At a very small rise, 1 + z/a rounds up in the first case and down in the second.
+    const reply = server().call('mooring_catenary', { H, height: 0.01, length: 12000, weight: 0.001 / 9.81 });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/height.*too small.*reach/);
+  });
+
   test('carries notice, inputs, hash, code provenance and links', () => {
     const sha = '0123456789abcdef0123456789abcdef01234567';
     const { call } = server({ env: { VERCEL_GIT_COMMIT_SHA: sha } });
@@ -461,7 +520,8 @@ describe('result envelope', () => {
     for (const tool of TOOLS) {
       const citations = tool.compute(tool.example).citations;
       const method = call(tool.name, tool.example).structuredContent.method;
-      if (['sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design', 'pipe_burst', 'submerged_pipe_weight'].includes(tool.name)) {
+      if (['sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design',
+        'pipe_burst', 'submerged_pipe_weight', 'mooring_catenary'].includes(tool.name)) {
         expect(citations.length).toBeGreaterThan(0);
         expect(method.citations).toEqual(citations);
       } else {
@@ -494,7 +554,7 @@ describe('HTTP transport', () => {
     expect(reply.headers.Allow).toBe('POST, OPTIONS');
     const body = JSON.parse(reply.body);
     expect(body.endpoint).toBe(ENDPOINT);
-    expect(body.tools).toHaveLength(7);
+    expect(body.tools).toHaveLength(8);
     expect(body.read_only).toBe(true);
   });
 
@@ -621,7 +681,7 @@ describe('Node adapter used by the Vercel function', () => {
     const res = fakeResponse();
     await quiet(req, res);
     expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.body).result.tools).toHaveLength(7);
+    expect(JSON.parse(res.body).result.tools).toHaveLength(8);
     expect(res.headers['content-type']).toMatch(/^application\/json/);
   });
 
@@ -710,6 +770,9 @@ describe('deployment and client configuration files', () => {
     expect(entry.source).toBe('./plugins/aceengineer');
     const plugin = readJson('plugins/aceengineer/.claude-plugin/plugin.json');
     expect(plugin.name).toBe('aceengineer');
+    for (const manifest of [entry, plugin]) {
+      expect(manifest.description).toMatch(/eight read-only.*mooring catenary/i);
+    }
     const mcp = readJson('plugins/aceengineer/.mcp.json');
     expect(mcp.mcpServers.aceengineer).toEqual({ type: 'http', url: ENDPOINT });
   });
@@ -736,8 +799,8 @@ describe('deployment and client configuration files', () => {
     expect(html.indexOf('id="examples"')).toBeGreaterThan(html.indexOf('OpenAI Codex CLI'));
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);
-    expect(html).not.toMatch(/\b(five|six) (read-only )?tools\b/i);
-    expect(html).toContain('All seven tools are read-only');
+    expect(html).not.toMatch(/\b(five|six|seven) (read-only )?tools\b/i);
+    expect(html).toContain('All eight tools are read-only');
     const [tools, examples] = html.split('id="examples"');
     for (const tool of TOOLS) {
       expect(tools).toContain(tool.name);

@@ -1,0 +1,246 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Calculate thin-wall and thick-wall burst pressure for X65 pipe, trace the small step at D/t = 15 and use the burst design factor to check net pressure.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Pipeline burst pressure under API RP 1111">
+    <meta property="og:description" content="Calculate thin-wall and thick-wall burst pressure for X65 pipe, trace the small step at D/t = 15 and use the burst design factor to check net pressure.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/pipeline-burst-pressure-api-rp-1111.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Pipeline burst pressure under API RP 1111">
+    <meta name="twitter:description" content="Calculate thin-wall and thick-wall burst pressure for X65 pipe, trace the small step at D/t = 15 and use the burst design factor to check net pressure.">
+
+    <title>Pipeline burst pressure under API RP 1111 | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/pipeline-burst-pressure-api-rp-1111.html#article",
+    "headline": "Pipeline burst pressure under API RP 1111",
+    "description": "Calculate thin-wall and thick-wall burst pressure for X65 pipe, trace the small step at D/t = 15 and use the burst design factor to check net pressure.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-15",
+    "dateModified": "2026-12-15",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/pipeline-burst-pressure-api-rp-1111.html",
+    "articleSection": "Energy Street · Pipeline engineering",
+    "wordCount": "908"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Pipeline burst pressure under API RP 1111",
+            "item": "https://www.aceengineer.com/blog/pipeline-burst-pressure-api-rp-1111.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-pipe-burst-reset">#ae-pipe-burst :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-pipe-burst{font:15px/1.5 'Segoe UI',Arial,sans-serif;max-width:900px;margin:24px auto 42px;padding:0 16px;color:#1d2430}
+#ae-pipe-burst,#ae-pipe-burst *{box-sizing:border-box}
+#ae-pipe-burst .mast{color:#2f5d8a;font-size:14px;font-weight:650}
+#ae-pipe-burst h1{font-size:24px;margin:5px 0 12px;line-height:1.2}
+#ae-pipe-burst h2{font-size:19px;margin:25px 0 8px;padding-bottom:3px;border-bottom:2px solid #2f5d8a}
+#ae-pipe-burst p{margin:8px 0 12px}
+#ae-pipe-burst a{color:#245582}
+#ae-pipe-burst code{background:#f2f4f7;padding:0 3px;overflow-wrap:anywhere}
+#ae-pipe-burst pre{background:#f2f4f7;padding:12px;overflow-x:auto;font-size:14px}
+#ae-pipe-burst pre code{padding:0}
+#ae-pipe-burst .equation{border-left:3px solid #2f5d8a;padding:6px 12px;background:#f7f9fb;font-size:17px}
+#ae-pipe-burst figure{margin:15px 0 0;break-inside:avoid}
+#ae-pipe-burst .plot{background:#f7f9fb;border:1px solid #cfd6e0;border-radius:4px;padding:5px}
+#ae-pipe-burst svg{display:block;width:100%;height:auto;max-width:700px;margin:auto}
+#ae-pipe-burst svg text{font:15px 'Segoe UI',Arial,sans-serif;fill:#253c51}
+#ae-pipe-burst figcaption,#ae-pipe-burst caption{color:#405268;font-size:14px;text-align:left;padding:6px 0}
+#ae-pipe-burst .tbl-wrap{overflow-x:auto}
+#ae-pipe-burst blockquote{margin:12px 0;padding:6px 12px;border-left:3px solid #2f5d8a;overflow-wrap:anywhere}
+#ae-pipe-burst table{border-collapse:collapse;margin:8px 0;width:100%;font-variant-numeric:tabular-nums}
+#ae-pipe-burst th,#ae-pipe-burst td{border:1px solid #cfd6e0;padding:5px 8px;text-align:right}
+#ae-pipe-burst th{background:#eef2f7}
+#ae-pipe-burst th:first-child,#ae-pipe-burst td:first-child{text-align:left}
+@media(max-width:520px){
+#ae-pipe-burst{margin-top:14px;padding:0 11px}
+#ae-pipe-burst .plot{padding:2px}
+#ae-pipe-burst svg text{font-size:20px}
+#ae-pipe-burst table{font-size:13px}
+#ae-pipe-burst th,#ae-pipe-burst td{padding:4px}
+}
+@media print{
+#ae-pipe-burst{font-size:10pt;margin:0;max-width:none}
+#ae-pipe-burst h2{break-after:avoid}
+#ae-pipe-burst svg{max-width:145mm}
+#ae-pipe-burst pre{white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-pipe-burst" class="hs-doc ae-article-scope">
+<main id="main" class="art">
+<article>
+<header>
+<div class="mast">The Deckhand Chronicles · Pipeline engineering</div>
+<h1>Pipeline burst pressure under API RP 1111</h1>
+</header>
+
+<p>An X65 pipe with a 12.75-inch outside diameter and a half-inch wall has a calculated burst pressure of <strong>35.965 MPa</strong>. Can it carry a net internal pressure of 30 MPa? With a burst design factor of 0.72, it fails the internal pressure check. The allowable pressure difference is only <strong>25.895 MPa</strong>.</p>
+<p>The diameter-to-thickness ratio selects the equation for burst pressure. The design factor then sets how much of that pressure the check allows.</p>
+
+<section aria-labelledby="forms">
+<h2 id="forms">Which burst equation applies?</h2>
+<p>Divide the steel outside diameter <i>D</i> by the wall thickness <i>t</i>, using the same units for both. The inside diameter is <i>D</i> &minus; 2<i>t</i> and must be positive. Add the specified minimum yield strength (SMYS) and specified minimum tensile strength (SMTS) to get <i>S</i>. With both strengths in MPa, the burst pressure <i>p</i><sub>b</sub> is in MPa.</p>
+<p>The <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/mcp-server/tools/pipe-burst.js">AceEngineer calculation</a> follows the digitalmodel implementation of API RP 1111 Section 4.3.1. It selects the form using the unrounded ratio.</p>
+<p class="equation"><strong>Thin wall, D/t &gt; 15</strong><br>
+<i>p</i><sub>b</sub> = 0.90 <i>S</i> &times; <i>t</i> / (<i>D</i> &minus; <i>t</i>)</p>
+<p class="equation"><strong>Thick wall, D/t &le; 15</strong><br>
+<i>p</i><sub>b</sub> = 0.45 <i>S</i> &times; ln[<i>D</i> / (<i>D</i> &minus; 2<i>t</i>)]</p>
+<p>Why the natural logarithm? Picture the wall as a stack of concentric rings. A layer of thickness <i>dr</i> at radius <i>r</i> contributes a geometric term <i>dr</i>/<i>r</i>. Integrating from the bore to the outside gives the natural log of the outer radius divided by the inner radius. The diameter ratio gives exactly the same logarithm.</p>
+<p>In a thin wall, the radius changes little across the steel. Replacing <i>r</i> throughout the integral by the mean radius (<i>D</i> &minus; <i>t</i>)/2 gives 2<i>t</i> / (<i>D</i> &minus; <i>t</i>). Multiplying by 0.45 <i>S</i> gives the thin-wall equation. As the wall gets thicker, the smaller radii near the bore carry more weight in the integral and the mean-radius approximation falls further below it.</p>
+</section>
+
+<section aria-labelledby="example">
+<h2 id="example">Two wall thicknesses for one X65 pipe diameter</h2>
+<p>For this X65 example, use SMYS = 448.16 MPa and SMTS = 530.9 MPa, so <i>S</i> = 979.06 MPa. Keep the outside diameter at 0.32385 m. These are the strengths and dimensions in the <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/tests/js/fixtures/mcp-golden.json">pipe_burst reference cases</a>.</p>
+<p>With a <strong>0.0127 m wall</strong>, D/t = 25.5. The mean diameter is 0.31115 m. Substitution gives 0.90 &times; 979.06 &times; 0.0127 / 0.31115 = <strong>35.965 MPa</strong>.</p>
+<p>Double the wall to <strong>0.0254 m</strong> and D/t falls to 12.75. The inside diameter is now 0.27305 m. The logarithmic equation gives 0.45 &times; 979.06 &times; ln(0.32385 / 0.27305) = <strong>75.174 MPa</strong>. Doubling the wall more than doubles the burst estimate because the bore also shrinks.</p>
+</section>
+
+<section aria-labelledby="switch">
+<h2 id="switch">Why the answer steps down at D/t = 15</h2>
+<p>Divide the numerator and denominator inside each expression by <i>t</i>. The thin-wall term becomes 1 / (D/t &minus; 1) and the thick-wall term becomes ln[(D/t) / (D/t &minus; 2)]. For the same steel, pipes with the same D/t therefore give the same burst pressure.</p>
+<p>Take a second pipe with <i>D</i> = 0.46875 m and <i>t</i> = 0.03125 m. At exactly 15 the code uses the thick-wall equation, giving 0.45 &times; 979.06 &times; ln(15/13) = <strong>63.04694 MPa</strong>. Approaching 15 from above, the thin-wall equation tends to 0.90 &times; 979.06 / 14 = <strong>62.93957 MPa</strong>.</p>
+<p>The difference is <strong>0.10737 MPa</strong>, about 0.17% of the thick-wall value. The step comes from switching equations. The steel undergoes no sudden change at that ratio.</p>
+<p>The reference cases use the nearest floating-point diameters on either side of 0.46875 m. Just below 15 the tool still returns 63.04694 MPa to five decimal places. Just above 15 it returns 62.93957 MPa. A spreadsheet can display both ratios as 15.00. If two calculations disagree here, check the stored ratio and the selected form before comparing pressures.</p>
+</section>
+
+<section aria-labelledby="factor">
+<h2 id="factor">What the burst design factor does</h2>
+<p>The burst calculation ends at <i>p</i><sub>b</sub>. For the internal pressure check, subtract external pressure <i>p</i><sub>e</sub> from internal design pressure <i>p</i><sub>i</sub>. Compare that difference with the burst pressure multiplied by the design factor <i>f</i><sub>b</sub>.</p>
+<p class="equation"><i>p</i><sub>i</sub> &minus; <i>p</i><sub>e</sub> &le; <i>f</i><sub>b</sub> &times; <i>p</i><sub>b</sub></p>
+<p>The digitalmodel function <code>api_internal_pressure_check</code> uses <code>df_burst=0.72</code> by default. Confirm the factor for the applicable design basis and load case. The coefficients 0.90 and 0.45 belong to the burst equations, so apply the design factor only once, to the result.</p>
+
+<figure>
+<div class="plot">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 352" role="img" aria-labelledby="chart-title chart-desc">
+<title id="chart-title">Pressure versus D/t for X65 steel</title>
+<desc id="chart-desc">From D/t 12.75 to 25.5, burst pressure falls from 75.174 to 35.965 MPa. The allowable difference falls from 54.125 to 25.895 MPa and crosses the 30 MPa load. Table 1 gives the marked values.</desc>
+<text x="10" y="23">MPa</text>
+<path stroke="#cfd9e2" d="M54 42H564 M54 122H564 M54 202H564 M54 282H564"/>
+<g text-anchor="end">
+<text x="42" y="48">80</text><text x="42" y="128">60</text>
+<text x="42" y="208">40</text><text x="42" y="288">20</text>
+</g>
+<path fill="none" stroke="#7990a5" d="M54 42V282H564"/>
+<path stroke="#61798f" stroke-dasharray="4 4" d="M144 6V282"/>
+<g text-anchor="middle">
+<text x="98" y="23">Thick</text><text x="193" y="23">Thin</text>
+<text x="54" y="308">12.75</text><text x="144" y="308">15</text>
+<text x="264" y="308">18</text><text x="384" y="308">21</text>
+<text x="564" y="308">25.5</text><text x="309" y="339">Outside diameter / wall thickness (D/t)</text>
+</g>
+<path stroke="#974622" stroke-width="2" stroke-dasharray="2 4" d="M54 242H564"/>
+<text x="166" y="233" style="fill:#913b19">30 MPa net</text>
+<g fill="#214f80">
+<path fill="none" stroke="#214f80" stroke-width="3" d="M54,61.31 64,67.6 74,73.63 84,79.43 94,84.99 104,90.34 114,95.48 124,100.44 134,105.21 144,109.81 M144,110.24 154,114.66 164,118.92 174,123.04 184,127.03 194,130.88 204,134.61 214,138.21 224,141.71 234,145.1 244,148.39 254,151.58 264,154.67 274,157.67 284,160.59 294,163.43 304,166.19 314,168.87 324,171.48 334,174.02 344,176.49 354,178.9 364,181.25 374,183.54 384,185.77 394,187.94 404,190.07 414,192.14 424,194.16 434,196.14 444,198.06 454,199.95 464,201.79 474,203.59 484,205.35 494,207.07 504,208.76 514,210.4 524,212.02 534,213.6 544,215.14 554,216.66 564,218.14"/>
+<circle cx="54" cy="61.31" r="5"/><circle cx="144" cy="109.81" r="5"/><circle cx="564" cy="218.14" r="5"/>
+</g>
+<g fill="#08746e">
+<path fill="none" stroke="#08746e" stroke-width="3" stroke-dasharray="9 5" d="M54,145.5 64,150.03 74,154.38 84,158.55 94,162.55 104,166.4 114,170.11 124,173.68 134,177.11 144,180.42 M144,180.73 154,183.91 164,186.98 174,189.95 184,192.82 194,195.59 204,198.28 214,200.87 224,203.39 234,205.83 244,208.2 254,210.49 264,212.72 274,214.89 284,216.99 294,219.03 304,221.02 314,222.95 324,224.83 334,226.65 344,228.44 354,230.17 364,231.86 374,233.51 384,235.11 394,236.68 404,238.21 414,239.7 424,241.16 434,242.58 444,243.97 454,245.32 464,246.65 474,247.95 484,249.21 494,250.45 504,251.66 514,252.85 524,254.01 534,255.15 544,256.26 554,257.35 564,258.42"/>
+<rect x="49" y="140.50" width="10" height="10"/><rect x="139" y="175.42" width="10" height="10"/><rect x="559" y="253.42" width="10" height="10"/>
+</g>
+<path stroke="#214f80" stroke-width="3" d="M314 65H358"/><circle cx="336" cy="65" r="5" fill="#214f80"/>
+<text x="370" y="71">Burst pressure</text>
+<path stroke="#08746e" stroke-width="3" stroke-dasharray="9 5" d="M314 95H358"/><rect x="331" y="90" width="10" height="10" fill="#08746e"/>
+<text x="370" y="101">Allowable at 0.72</text>
+</svg>
+</div>
+<figcaption><strong>Figure 1.</strong> X65 burst pressure and allowable pressure difference at a factor of 0.72. The markers show the three pipe geometries in Table 1. The small step at 15 is too fine to see at this scale.</figcaption>
+</figure>
+<p>Divide the net pressure by the allowable difference to get utilization. A value at or below 1 passes this check. For a net pressure of 30 MPa, the thin wall reaches 30 / 25.895 = 1.159. The thicker wall at the same outside diameter reaches only 0.554.</p>
+<div class="tbl-wrap">
+<table>
+<caption>Table 1. Internal pressure check at 30 MPa net, using unrounded pressures for utilization.</caption>
+<thead><tr><th scope="col">D/t</th><th scope="col">Burst (MPa)</th><th scope="col">Allowable (MPa)</th><th scope="col">Utilization</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row">12.75</th><td>75.174</td><td>54.125</td><td>0.554</td><td>Pass</td></tr>
+<tr><th scope="row">15</th><td>63.047</td><td>45.394</td><td>0.661</td><td>Pass</td></tr>
+<tr><th scope="row">25.5</th><td>35.965</td><td>25.895</td><td>1.159</td><td>Fail</td></tr>
+</tbody>
+</table>
+</div>
+<p>Both functions use the wall and strengths as supplied. They make no deductions for corrosion or fabrication tolerance and apply no strength derating. A passing result covers only this pressure check. External collapse and combined loading need separate checks.</p>
+</section>
+
+<section aria-labelledby="try">
+<h2 id="try">Try it</h2>
+<p>Connect the <a href="/mcp/">AceEngineer MCP server</a> and ask your assistant to run the case at the switch.</p>
+<blockquote>Use <code>pipe_burst</code> with <code>outside_diameter_m</code> = 0.46875, <code>wall_thickness_m</code> = 0.03125, <code>smys_mpa</code> = 448.16 and <code>smts_mpa</code> = 530.9. Show the ratio, form and burst pressure in MPa.</blockquote>
+<p>Look for <code>d_over_t</code> = 15, <code>form</code> = <code>thick_wall</code> and <code>burst_pressure_mpa</code> &asymp; 63.04694. The MCP tool returns the unfactored burst pressure. Use the separate Python check below to obtain the allowable pressure difference.</p>
+<p>Screening result. Verify with a qualified engineer before use.</p>
+<p>To reproduce Table 1 in Python, use <a href="https://github.com/vamseeachanta/digitalmodel/blob/main/src/digitalmodel/subsea/pipeline/pipeline_pressure_workflow.py">digitalmodel's burst and internal pressure functions</a>. The example sets external pressure to zero and prints the ratio, burst pressure, allowable difference, utilization and pass flag.</p>
+<pre><code>from digitalmodel.subsea.pipeline.pipeline_pressure import (
+    PipeMaterial, api_burst_pressure, api_internal_pressure_check,
+)
+
+steel = PipeMaterial(name="X65", SMYS=448.16, SMTS=530.9)
+pipes = [(0.32385, 0.0254), (0.46875, 0.03125), (0.32385, 0.0127)]
+for D, t in pipes:
+    pb = api_burst_pressure(D, t, steel)
+    check = api_internal_pressure_check(
+        p_i=30.0, p_e=0.0, D=D, t=t, mat=steel, df_burst=0.72
+    )
+    print(f"{D/t:g} {pb:.3f} {check['p_allowable']:.3f} "
+          f"{check['utilization']:.3f} {check['pass']}")</code></pre>
+</section>
+</article>
+</main>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

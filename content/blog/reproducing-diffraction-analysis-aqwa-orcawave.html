@@ -1,0 +1,350 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Rerun a hull years later in AQWA and OrcaWave. Check mesh, mass and moonpool lids, compare RAOs and added mass, and measure how far a resonance moved.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Reproducing a diffraction analysis in AQWA and OrcaWave">
+    <meta property="og:description" content="Rerun a hull years later in AQWA and OrcaWave. Check mesh, mass and moonpool lids, compare RAOs and added mass, and measure how far a resonance moved.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/reproducing-diffraction-analysis-aqwa-orcawave.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Reproducing a diffraction analysis in AQWA and OrcaWave">
+    <meta name="twitter:description" content="Rerun a hull years later in AQWA and OrcaWave. Check mesh, mass and moonpool lids, compare RAOs and added mass, and measure how far a resonance moved.">
+
+    <title>Reproducing a diffraction analysis in AQWA and OrcaWave | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/reproducing-diffraction-analysis-aqwa-orcawave.html#article",
+    "headline": "Reproducing a diffraction analysis in AQWA and OrcaWave",
+    "description": "Rerun a hull years later in AQWA and OrcaWave. Check mesh, mass and moonpool lids, compare RAOs and added mass, and measure how far a resonance moved.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-15",
+    "dateModified": "2026-12-15",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/reproducing-diffraction-analysis-aqwa-orcawave.html",
+    "articleSection": "Marine hydrodynamics",
+    "wordCount": "1732"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Reproducing a diffraction analysis in AQWA and OrcaWave",
+            "item": "https://www.aceengineer.com/blog/reproducing-diffraction-analysis-aqwa-orcawave.html"
+        }
+    ]
+}
+    </script>
+
+<style>
+#ae-diffraction{font:15px/1.5 'Segoe UI',Arial,sans-serif;max-width:900px;margin:24px auto 42px;padding:0 16px;color:#1d2430}
+#ae-diffraction .mast{color:#2f5d8a;font-size:14px;font-weight:650}
+#ae-diffraction h1{font-size:24px;margin:5px 0 12px;line-height:1.2}
+#ae-diffraction h2{font-size:19px;border-bottom:2px solid #2f5d8a;margin:25px 0 8px;padding-bottom:3px}
+#ae-diffraction h3{font-size:16px;margin:17px 0 5px}
+#ae-diffraction p{margin:8px 0 12px}
+#ae-diffraction a{color:#245582;text-decoration:underline}
+#ae-diffraction ul,#ae-diffraction ol{padding-left:1.55em}
+#ae-diffraction li+li{margin-top:6px}
+#ae-diffraction figure{margin:15px 0;break-inside:avoid}
+#ae-diffraction .plot,#ae-diffraction .card{background:#f7f9fb;border:1px solid #cfd6e0;border-radius:4px;padding:8px 12px}
+#ae-diffraction svg{display:block;width:100%;height:auto;max-width:610px;margin:auto}
+#ae-diffraction svg text{font:17px 'Segoe UI',Arial,sans-serif;fill:#253c51}
+#ae-diffraction .blog-meta,#ae-diffraction figcaption,#ae-diffraction caption{color:#405268;font-size:14px;margin:6px 0 0}
+#ae-diffraction .legend{display:flex;justify-content:center;gap:6px 16px;flex-wrap:wrap;margin:6px 0 10px}
+#ae-diffraction .legend button{display:inline-flex;align-items:center;gap:7px;background:#fff;color:#253c51;font:inherit;font-size:14px;padding:4px 8px;border:1px solid #bac9d6;border-radius:3px}
+#ae-diffraction .legend button::before{content:"";width:26px;border-top:3px solid #235c8d}
+#ae-diffraction .legend button:last-child::before{border-top:3px dashed #a54111}
+#ae-diffraction .legend button[aria-pressed=false]{background:#edf0f3;text-decoration:line-through}
+#ae-diffraction .eq{background:#f2f4f7;padding:8px 12px;line-height:1.8}
+#ae-diffraction table{border-collapse:collapse;margin:8px 0;width:100%;font-variant-numeric:tabular-nums}
+#ae-diffraction caption{caption-side:top;text-align:left;padding-bottom:6px}
+#ae-diffraction th,#ae-diffraction td{border:1px solid #cfd6e0;padding:5px 8px;text-align:right}
+#ae-diffraction th{background:#eef2f7}
+#ae-diffraction th[scope=row]{background:#f7f9fb;text-align:left}
+#ae-diffraction .card{margin-top:24px}
+#ae-diffraction .card h2{margin-top:6px}
+#ae-diffraction pre{background:white;color:#1d2430;font-size:14px;overflow-x:auto}
+#ae-diffraction pre code{white-space:pre;word-break:normal;overflow-wrap:normal}
+@media(max-width:520px){
+    #ae-diffraction{margin-top:14px;padding:0 11px}
+    #ae-diffraction .plot{padding:3px}
+    #ae-diffraction table{font-size:13px}
+    #ae-diffraction th,#ae-diffraction td{padding:4px}
+}
+@media print{
+    #ae-diffraction{font-size:10pt;margin:0;max-width:none}
+    #ae-diffraction h2,#ae-diffraction h3{break-after:avoid}
+    #ae-diffraction table{break-inside:avoid}
+    #ae-diffraction .legend button[aria-pressed]{border:0;text-decoration:none}
+    #ae-diffraction svg g{visibility:visible}
+}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-diffraction" class="hs-doc ae-article-scope">
+<main id="main" class="art">
+<article>
+<header>
+<div class="mast">Marine hydrodynamics</div>
+<h1>Reproducing a diffraction analysis in AQWA and OrcaWave</h1>
+<div class="blog-meta">
+    <strong>Published:</strong> <time datetime="2026-12-15">December 15, 2026</time> |
+    <strong>Author:</strong> Vamsee Achanta, P.E. |
+    <strong>Reading Time:</strong> 8 minutes
+</div>
+</header>
+
+<section aria-labelledby="summary">
+<h2 id="summary">Executive summary</h2>
+<p><strong>Change the program version and the panel code in separate runs.</strong> First run the archived AQWA input in the newer release. Then run the same hull in OrcaWave. Comparing old AQWA results directly with new OrcaWave results mixes both changes.</p>
+<p>In the synthetic example below, the heave response falls <strong>48.4%</strong> at the original peak frequency. Both curves still peak at 10.01 m/m. Omitting added mass moves the peak to a higher frequency.</p>
+</section>
+
+<section aria-labelledby="archive">
+<h2 id="archive">1. Recover the run that produced the old plot</h2>
+<p>Start with the input file the solver read. A drawing and a plot leave room for a different waterline, a new panel mesh or a change of origin. Keep a read-only copy of the original deck, mesh files, solver log and numerical results.</p>
+<ol>
+<li><strong>Recreate the baseline.</strong> If the original build is available, rerun the deck and compare its numerical output with the archive. Otherwise use the saved output as the reference and record that the old run could not be repeated.</li>
+<li><strong>Check the version.</strong> Run the deck in the newer AQWA build. Compare the settings echoed in both logs. If the new release changes a default, set the old value explicitly and repeat. Save the difference that this change alone makes.</li>
+<li><strong>Check the panel code.</strong> Use the verified AQWA inputs to prepare the OrcaWave run. Compare it with the newer AQWA run. List any settings that have no equivalent in the other code.</li>
+</ol>
+<p>Read both sets of raw results with the same postprocessor. If only the plotted phase changes, process one archived file with the old and new readers before spending time on another solve.</p>
+</section>
+
+<section aria-labelledby="checklist">
+<h2 id="checklist">2. Checklist for the same hull</h2>
+<p>Check these items in the files each program actually reads. Even when both come from one model, an exporter can change the units or reorder the frequencies.</p>
+<ul>
+<li><strong>Wetted mesh.</strong> Save a checksum of the source mesh. Compare imported vertex coordinates, panel connectivity, normals and symmetry after expanding any half mesh. Equal panel counts alone can hide a changed shape.</li>
+<li><strong>Waterline.</strong> Match draught, trim, heel and the elevation of still water. Compare displaced volume, centre of buoyancy, waterplane area and hydrostatic stiffness before running waves.</li>
+<li><strong>Mass and constraints.</strong> Match mass, centre of gravity and the full inertia tensor about the same point. Check free and restrained motions, mooring stiffness and any external damping.</li>
+<li><strong>Environment.</strong> Match water depth, density, gravity and speed. For a freely floating hull at rest, check that water density times displaced volume equals hull mass.</li>
+<li><strong>Headings.</strong> Draw the bow, positive axes and wave travel arrow. Check the zero direction, clockwise or anticlockwise sense and whether the angle describes where waves come from or travel towards. Verify one oblique heading by hand.</li>
+<li><strong>Frequencies.</strong> Match every solved value. Convert period T in seconds or frequency f in hertz to ω = 2π/T = 2πf in rad/s. Sort the results with their frequencies. A list of increasing periods runs backwards in frequency.</li>
+<li><strong>Open water inside or between hulls.</strong> Preserve the moonpool walls, gap width, relative body positions and interaction settings. Save the lid mesh, coverage and damping inputs separately from the settings for irregular frequency removal.</li>
+</ul>
+</section>
+
+<section aria-labelledby="compare">
+<h2 id="compare">3. Compare the water forces before the motions</h2>
+<p>Heave is vertical motion. In a heave-only calculation, the water moving with the hull adds inertia A<sub>33</sub>. Waves radiated by the moving hull carry away energy, giving radiation damping B<sub>33</sub>. Both vary with frequency.</p>
+<p>At zero speed, compare the signed added mass and radiation damping matrices at common frequencies. These radiation coefficients are independent of incident heading. Then compare the complex wave excitation at each heading.</p>
+<p>Use the same origin, axes and order of motions in both matrices. Restore units to any normalised coefficients. In the added mass matrix, compare A<sub>33</sub> in kg, heave and pitch coupling A<sub>35</sub> in kg·m and pitch inertia A<sub>55</sub> in kg·m².</p>
+<p>Plot A<sub>33</sub> and A<sub>35</sub> against frequency with their signs intact. Moving the pitch axis forward changes the lever arm for A<sub>35</sub>. If the heave terms agree but the coupling differs, check that origin before refining the mesh.</p>
+<h3>Put both motion records on the same basis</h3>
+<p>A motion response amplitude operator (RAO) gives the amplitude and phase of motion per unit incident wave amplitude. Use m/m for translations and rad/m for rotations. Dividing by wave height instead halves the magnitude.</p>
+<p>Compare motions at the same point. Pitch contributes to vertical motion at the bow. A heave RAO at the centre of gravity can therefore differ from a bow measurement even when the hull motion is identical.</p>
+<p>Reference phase to the same wave crest at the same location. A lag φ in cos(ωt − φ) becomes ε = −φ in the lead convention cos(ωt + ε). Compare phases around the circle. The separation between +179° and −179° is 2°.</p>
+<p>Use common headings and the overlapping frequency band. If interpolation is necessary, interpolate the real and imaginary parts of the RAO. Interpolating the two phase angles above directly would put the midpoint at 0°.</p>
+<p>Solve more frequencies on both sides of a missed peak. Halve the spacing until peak height and location settle. Then refine each mesh separately. If refinement changes the answer as much as switching codes, keep refining.</p>
+</section>
+
+<section aria-labelledby="resonance">
+<h2 id="resonance">4. How far did the peak move?</h2>
+<p>Suppose an old spreadsheet includes heave added mass and a new import drops that column. The following synthetic check uses the <a href="https://github.com/vamseeachanta/digitalmodel/blob/9d01e7f1bb27f1e1a77adfc1b09060f529c7c749/tests/hydrodynamics/diffraction/test_unit_box_benchmark.py">digitalmodel unit-box test</a>. Neither panel code produced these curves.</p>
+<p>Take the test's 500 kg mass, 1 m² waterplane and 5% damping ratio. With water density 1,025 kg/m³ and gravity 9.81 m/s², the heave stiffness K is 10,055.25 N/m. Use the test's nominal 100 kg heave added mass as a constant, then omit it.</p>
+<p>For this illustration the exciting force per metre of wave amplitude equals K. Hold the damping ratio ζ fixed. Extend the test's oscillator formula through resonance and remove its amplitude cap so the peak is visible.</p>
+<p class="eq">ω<sub>n</sub> = √[K / (500 + A<sub>33</sub>)] &nbsp; and &nbsp; r = ω / ω<sub>n</sub><br>
+Heave magnitude R = 1 / √[(1 − r²)² + (2ζr)²]<br>
+Peak frequency ω<sub>p</sub> = ω<sub>n</sub> √(1 − 2ζ²)</p>
+<p>Omitting the added mass reduces the effective mass from 600 to 500 kg. The natural frequency ω<sub>n</sub> rises by a factor of √(600/500). The curve has the same shape against r because the damping ratio stays fixed.</p>
+
+<figure>
+<div class="plot">
+<div class="legend" role="group" aria-label="Show or hide heave curves">
+    <button type="button" aria-pressed="true" aria-controls="with-mass">100 kg added mass</button>
+    <button type="button" aria-pressed="true" aria-controls="without-mass">Added mass omitted</button>
+</div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 316" role="img" aria-labelledby="heave-title heave-desc">
+<title id="heave-title">Synthetic heave response with and without added mass</title>
+<desc id="heave-desc">Both curves peak at 10.01 m/m. Omitting 100 kg of added mass moves the peak from 4.083 to 4.473 rad/s. At the original peak frequency the dashed curve reaches only 5.17 m/m.</desc>
+<text x="8" y="19">Heave RAO (m/m)</text>
+<path d="M46 58H482 M46 98H482 M46 138H482 M46 178H482 M46 218H482" stroke="#cdd7e1"/>
+<path d="M46 38V258H482" stroke="#526879" fill="none"/>
+<g text-anchor="end">
+    <text x="36" y="64">10</text><text x="36" y="104">8</text><text x="36" y="144">6</text>
+    <text x="36" y="184">4</text><text x="36" y="224">2</text><text x="36" y="264">0</text>
+</g>
+<g text-anchor="middle">
+    <text x="46" y="280">3.0</text><text x="133.2" y="280">3.5</text><text x="220.4" y="280">4.0</text>
+    <text x="307.6" y="280">4.5</text><text x="394.8" y="280">5.0</text><text x="482" y="280">5.5</text>
+    <text x="264" y="308">Wave frequency (rad/s)</text>
+</g>
+<g id="with-mass">
+    <path d="M234.96 57.75V258" stroke="#637d90" stroke-width="1.5" stroke-dasharray="3 4"/>
+    <polyline fill="none" stroke="#235c8d" stroke-width="3.5" stroke-linejoin="round" points="
+        46,215.33 50.36,214.52 54.72,213.67 59.08,212.77 63.44,211.84 67.8,210.85 72.16,209.82 76.52,208.73
+        80.88,207.59 85.24,206.38 89.6,205.11 93.96,203.77 98.32,202.34 102.68,200.84 107.04,199.23 111.4,197.53
+        115.76,195.72 120.12,193.79 124.48,191.73 128.84,189.52 133.2,187.15 137.56,184.61 141.92,181.88 146.28,178.93
+        150.64,175.74 155,172.29 159.36,168.55 163.72,164.48 168.08,160.06 172.44,155.23 176.8,149.97 181.16,144.23
+        185.52,137.96 189.88,131.14 194.24,123.75 198.6,115.79 202.96,107.31 207.32,98.44 211.68,89.39 216.04,80.51
+        220.4,72.28 224.76,65.34 229.12,60.35 233.48,57.92 234.96,57.75 237.84,58.4 242.2,61.77 246.56,67.67
+        250.92,75.49 255.28,84.52 259.64,94.13 264,103.83 268.36,113.28 272.72,122.25 277.08,130.63 281.44,138.39
+        285.8,145.53 290.16,152.07 294.52,158.05 298.88,163.51 302.93,168.18 303.24,168.51 307.6,173.09 311.96,177.29
+        316.32,181.15 320.68,184.71 325.04,187.98 329.4,191.02 333.76,193.83 338.12,196.44 342.48,198.86 346.84,201.13
+        351.2,203.24 355.56,205.22 359.92,207.07 364.28,208.81 368.64,210.45 373,211.99 377.36,213.45 381.72,214.83
+        386.08,216.13 390.44,217.36 394.8,218.53 399.16,219.64 403.52,220.7 407.88,221.7 412.24,222.66 416.6,223.57
+        420.96,224.44 425.32,225.28 429.68,226.08 434.04,226.84 438.4,227.57 442.76,228.27 447.12,228.95 451.48,229.6
+        455.84,230.22 460.2,230.82 464.56,231.39 468.92,231.95 473.28,232.48 477.64,233
+        482,233.5
+    "/>
+    <circle cx="234.96" cy="57.75" r="5" fill="#235c8d"/>
+    <text x="234.96" y="43" text-anchor="middle">4.083</text>
+</g>
+<g id="without-mass">
+    <polyline fill="none" stroke="#a54111" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="9 4" points="
+        46,222.06 50.36,221.58 54.72,221.08 59.08,220.56 63.44,220.03 67.8,219.47 72.16,218.9 76.52,218.3
+        80.88,217.68 85.24,217.03 89.6,216.36 93.96,215.66 98.32,214.93 102.68,214.17 107.04,213.38 111.4,212.55
+        115.76,211.69 120.12,210.79 124.48,209.85 128.84,208.86 133.2,207.82 137.56,206.74 141.92,205.59 146.28,204.39
+        150.64,203.13 155,201.8 159.36,200.4 163.72,198.92 168.08,197.35 172.44,195.69 176.8,193.93 181.16,192.06
+        185.52,190.07 189.88,187.95 194.24,185.7 198.6,183.28 202.96,180.7 207.32,177.93 211.68,174.96 216.04,171.76
+        220.4,168.32 224.76,164.6 229.12,160.59 233.48,156.24 234.96,154.69 237.84,151.54 242.2,146.45 246.56,140.93
+        250.92,134.97 255.28,128.53 259.64,121.61 264,114.23 268.36,106.43 272.72,98.32 277.08,90.05 281.44,81.9
+        285.8,74.22 290.16,67.48 294.52,62.17 298.88,58.81 302.93,57.75 303.24,57.76 307.6,59.16 311.96,62.92
+        316.32,68.69 320.68,75.96 325.04,84.22 329.4,92.98 333.76,101.85 338.12,110.55 342.48,118.9 346.84,126.79
+        351.2,134.17 355.56,141.02 359.92,147.36 364.28,153.21 368.64,158.6 373,163.56 377.36,168.14 381.72,172.37
+        386.08,176.27 390.44,179.88 394.8,183.23 399.16,186.34 403.52,189.23 407.88,191.92 412.24,194.43 416.6,196.78
+        420.96,198.98 425.32,201.05 429.68,202.99 434.04,204.81 438.4,206.53 442.76,208.16 447.12,209.69 451.48,211.14
+        455.84,212.52 460.2,213.83 464.56,215.07 468.92,216.24 473.28,217.37 477.64,218.44
+        482,219.46
+    "/>
+    <circle cx="302.93" cy="57.75" r="5" fill="#a54111"/>
+    <text x="302.93" y="43" text-anchor="middle">4.473</text>
+    <circle cx="234.96" cy="154.69" r="5" fill="#a54111"/>
+    <text x="245" y="171">5.17</text>
+</g>
+</svg>
+</div>
+<figcaption><strong>Figure 1.</strong> Synthetic heave of the box. Read both curves along the vertical guide at the reference peak. The dashed curve is still climbing there.</figcaption>
+</figure>
+
+<table>
+<caption><strong>Table 1.</strong> The percentage change uses the 100 kg case as the reference and unrounded values throughout.</caption>
+<thead>
+<tr><th scope="col">Quantity</th><th scope="col">100 kg</th><th scope="col">Omitted</th><th scope="col">Change</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Peak frequency (rad/s)</th><td>4.083</td><td>4.473</td><td>+9.5%</td></tr>
+<tr><th scope="row">Peak magnitude (m/m)</th><td>10.01</td><td>10.01</td><td>0.0%</td></tr>
+<tr><th scope="row">Magnitude at the original peak frequency (m/m)</th><td>10.01</td><td>5.17</td><td>−48.4%</td></tr>
+</tbody>
+</table>
+<p>At a fixed frequency, calculate 100 × (R<sub>new</sub> − R<sub>ref</sub>) / R<sub>ref</sub>. At the original peak the change is −4.85 m/m, or −48.4%. At the new peak the sign reverses. The model with no added mass predicts 10.01 m/m against 4.49 m/m.</p>
+<p>For each heading, report both peak frequencies, both peak magnitudes and the change at the frequency of interest. Near a zero in the reference, give the absolute difference in physical units. Phase at zero amplitude is undefined.</p>
+</section>
+
+<section aria-labelledby="moonpool">
+<h2 id="moonpool">5. Why the codes can disagree at a moonpool or gap</h2>
+<p>Water in an open moonpool can rise and fall like a piston. Waves can also stand in a narrow gap between hulls. Both motions can produce sharp peaks. Inviscid panel models miss energy losses as flow separates at the edges of the opening.</p>
+<p>First identify which surface the word <em>lid</em> describes. An <a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/aqwa_thy/aqwathy_SDM_remirreg.html">internal lid</a> inside the hull addresses numerical irregular frequencies. A damping lid acts on real water at the opening. The water surface can still move.</p>
+<p>An <a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/wb_aqwa/aqwa_external_lid.html">AQWA external lid</a> uses a damping factor and a characteristic gap width. An <a href="https://www.orcina.com/webhelp/OrcaWave/Content/html/Theory%2CDampinglid.htm">OrcaWave damping lid</a> applies a coefficient ε over a free surface mesh. Matching the numerical factors does not establish equal damping.</p>
+<ol>
+<li>Run both codes with the opening clear and surface damping off. Keep irregular frequency removal unchanged. Plot wave elevation at the same point in the opening alongside excitation, added mass and radiation damping.</li>
+<li>Refine panels near the opening and resolve the peak in frequency. A spike in the local elevation and the water forces points to a fluid mode. A peak confined to the motion RAO calls for a check of body inertia, restoring and damping.</li>
+<li>Cover the same area in both codes and vary the damping in each. If the curves agree with damping off and separate with it on, report the spread as sensitivity to the lid treatment. Use measured elevations to choose damping where available.</li>
+</ol>
+<p>Archive the lid files with the hull, both program build numbers, settings, file checksums, raw outputs and comparison script. A later reviewer should be able to trace a point on the graph back to its frequency, heading and input deck.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+<h2 id="try">Try it</h2>
+<h3>Reproduce Figure 1</h3>
+<p>Run this block in Python. It prints both peak frequencies, both responses at the original peak and the percentage change. The remaining rows give frequency in rad/s and both heave magnitudes in m/m for an XY plot.</p>
+<pre tabindex="0" aria-label="Python calculation of heave peaks and chart points"><code>from math import sqrt
+
+mass, stiffness, zeta = 500, 1025 * 9.81, 0.05
+
+def natural(added):
+    return sqrt(stiffness / (mass + added))
+
+def peak(added):
+    return natural(added) * sqrt(1 - 2*zeta**2)
+
+def heave(w, added):
+    r = w / natural(added)
+    return 1 / abs(1 - r**2 + 2j*zeta*r)
+
+w0 = peak(100)
+ref, new = heave(w0, 100), heave(w0, 0)
+print(w0, peak(0))
+print(ref, new, 100 * (new / ref - 1))
+
+grid = [3 + i / 40 for i in range(101)]
+for w in sorted(grid + [w0, peak(0)]):
+    print(w, heave(w, 100), heave(w, 0))</code></pre>
+<h3>Prepare inputs for both panel codes</h3>
+<p>From a configured digitalmodel checkout, use the <a href="https://github.com/vamseeachanta/digitalmodel/tree/9d01e7f1bb27f1e1a77adfc1b09060f529c7c749/examples/hydrodynamics/diffraction/unit_box_rao">five-panel box example</a> to practise exporting a common mesh. This separate example has its own mass and frequency grid.</p>
+<pre tabindex="0" aria-label="Generate AQWA and OrcaWave input files"><code>spec=examples/hydrodynamics/diffraction/unit_box_rao/spec.yml
+uv run diffraction convert-spec "$spec" --solver all -o box-inputs</code></pre>
+<p>The <a href="https://github.com/vamseeachanta/digitalmodel/blob/9d01e7f1bb27f1e1a77adfc1b09060f529c7c749/src/digitalmodel/hydrodynamics/diffraction/spec_converter.py">converter</a> writes both inputs without a solve. Open the AQWA .dat file and the OrcaWave .yml file under <code>box-inputs</code>. Check three things before using either model.</p>
+<ol>
+<li><strong>Pair the rows.</strong> The first AQWA <code>HRTZ</code> value is 0.0477465 Hz. Its reciprocal is 20.944 s, the last OrcaWave period. Both describe 0.3 rad/s to the precision of the files.</li>
+<li><strong>Inspect the open edges.</strong> The five AQWA panels match the OrcaWave mesh. All four open edges flagged by the converter lie at the waterline. Five panels suffice to check the export but cannot establish convergence.</li>
+<li><strong>Check equilibrium.</strong> The submerged box spans 0 to 1 m in both horizontal directions. Its buoyancy acts through (0.5, 0.5) m, while the specified centre of gravity lies at (0, 0) m in plan. Align them for a freely floating upright box.</li>
+</ol>
+<p>Run each solver under its own licence after checking the inputs. Use a finer mesh and a frequency grid that resolves the response of interest.</p>
+<p>For exported results, use digitalmodel's <a href="https://github.com/vamseeachanta/digitalmodel/blob/9d01e7f1bb27f1e1a77adfc1b09060f529c7c749/src/digitalmodel/hydrodynamics/diffraction/docs/rao_conventions.md">RAO convention guide</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/9d01e7f1bb27f1e1a77adfc1b09060f529c7c749/src/digitalmodel/hydrodynamics/diffraction/benchmark_abscissa.py">complex response interpolation</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/9d01e7f1bb27f1e1a77adfc1b09060f529c7c749/src/digitalmodel/hydrodynamics/diffraction/benchmark_matrix_alignment.py">signed matrix comparison</a>. Check the units and origins before passing data to these tools.</p>
+</section>
+</article>
+</main>
+    </div>
+
+    <script>
+    document.querySelectorAll('#ae-diffraction .legend button').forEach(function (button) {
+        const curve = document.getElementById(button.getAttribute('aria-controls'));
+        button.addEventListener('click', function () {
+            const visible = button.getAttribute('aria-pressed') === 'true';
+            button.setAttribute('aria-pressed', String(!visible));
+            curve.setAttribute('visibility', visible ? 'hidden' : 'visible');
+        });
+    });
+    </script>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

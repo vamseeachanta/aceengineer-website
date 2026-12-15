@@ -86,17 +86,21 @@ rootPath: "../"
 #ae-viv-screening h3{font-size:16px;margin:17px 0 5px}
 #ae-viv-screening p{margin:8px 0 12px}
 #ae-viv-screening .rev-link{font-size:13px;margin:0 0 8px}
-#ae-viv-screening a{color:#1d5fa8}
-#ae-viv-screening .follow{margin-top:28px}
-#ae-viv-screening article ul,#ae-viv-screening article ol{padding-left:1.55em}
+#ae-viv-screening a{color:#1d5fa8;font-style:italic;overflow-wrap:anywhere}
+#ae-viv-screening :target{scroll-margin-top:90px}
+#ae-viv-screening article ul,#ae-viv-screening article ol{margin:8px 0 12px;padding-left:1.55em}
+#ae-viv-screening article li>ul{margin:4px 0 8px}
+#ae-viv-screening article td>ul{margin:0}
 #ae-viv-screening article li+li{margin-top:4px}
 #ae-viv-screening code{background:#f2f4f7;padding:0 3px;overflow-wrap:anywhere}
 #ae-viv-screening pre{font-size:14px;line-height:1.5;overflow-x:auto;padding:12px;background:#f2f4f7}
 #ae-viv-screening pre code{padding:0}
 #ae-viv-screening .eq{text-align:center;margin:12px 0;font-size:17px}
 #ae-viv-screening figure{margin:15px 0 0;break-inside:avoid}
-#ae-viv-screening figcaption,#ae-viv-screening .fn{color:#405268;font-size:14px;margin:6px 0 0}
-#ae-viv-screening .fig-title{margin:5px 0}
+#ae-viv-screening .fn{color:#405268;font-size:14px;margin:6px 0 0}
+#ae-viv-screening figcaption,#ae-viv-screening caption{font-weight:600;color:#253c51;text-align:left}
+#ae-viv-screening figcaption{margin:6px 0 12px}
+#ae-viv-screening caption{caption-side:top;padding-bottom:6px;break-after:avoid}
 #ae-viv-screening .plot{background:#f7f9fb;border:1px solid #cfd6e0;border-radius:4px;padding:5px}
 #ae-viv-screening svg{display:block;width:100%;height:auto;max-width:650px;margin:auto}
 #ae-viv-screening svg text{font:15px 'Segoe UI',Arial,sans-serif;fill:#253c51}
@@ -120,6 +124,8 @@ rootPath: "../"
 @media print {
   #ae-viv-screening{font-size:10pt;margin:0;max-width:none}
   #ae-viv-screening h2,#ae-viv-screening h3{break-after:avoid}
+  #ae-viv-screening .tbl-wrap{overflow:visible}
+  #ae-viv-screening tr{break-inside:avoid}
   #ae-viv-screening svg{max-width:145mm;print-color-adjust:exact}
   #ae-viv-screening pre{font-size:9pt;break-inside:avoid}
 }
@@ -156,18 +162,29 @@ rootPath: "../"
 <main id="main" class="art">
 <article>
 <header>
-<div class="mast">The Deckhand Chronicles · Offshore engineering</div>
+<div class="mast"><a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles</a> · Offshore engineering</div>
 <h1>Vortex-induced vibration screening for risers and free spans</h1>
-<p class="rev-link"><a href="#s1">Terms and symbols</a> · <a href="#repeat">Repeat the calculation</a> · <a href="#sA">Revision history</a></p>
 </header>
 
-<section aria-labelledby="summary"><h2 id="summary">Executive summary</h2>
-<p><b>Key result.</b> The 1,500 m riser in this example needs a full vortex-induced vibration (VIV) analysis. At the surface, mode 10 has a reduced velocity of 15.57, well above the cross-flow band of 4 to 8. As the current slows with depth, that mode enters the band at 284 m and leaves it at 787 m.</p>
-<p>At 500 m, the same current puts mode 10 in the cross-flow band and mode 20 in the in-line band. Figure 1 shows how to find both with a current profile, the pipe diameter and the natural frequency of each mode.</p>
+<section aria-labelledby="summary"><h2 id="summary">Summary</h2>
+<p><strong>The 1,500 m riser needs a full vortex-induced vibration (VIV) analysis.</strong> The screen flags 101 distinct modes. A surface check alone misses possible cross-flow response in mode 10 between 284 and 787 m.</p>
+<p>For the 34 m free span, both directions exceed their onset thresholds at 0.80 m/s. Neither reaches onset at 0.10 m/s.</p>
+<p class="rev-link"><a href="#s1">Terms and symbols</a> · <a href="#repeat">Repeat the calculation</a> · <a href="#sA">Revision history</a> · <a href="#refs">References</a></p>
+</section>
+
+<section aria-labelledby="s1"><h2 id="s1">1. Reduced velocity and response bands</h2>
+<ul>
+<li><a href="#figure-1">Figure 1</a> shows where two riser modes enter the response bands as the current slows with depth.
+<ul>
+<li>At the surface, mode 10 has a reduced velocity of 15.57, above the cross-flow band of 4 to 8.</li>
+<li>At 500 m, mode 10 falls in the cross-flow band and mode 20 falls in the in-line band.</li>
+<li>The six current stations in <a href="#profile">Table 2</a> define the profile. Open circles mark the cross-flow boundaries for mode 10.</li>
+</ul></li>
+</ul>
 <figure id="figure-1"><div class="plot">
 <svg xmlns="http://www.w3.org/2000/svg" class="ix" data-kind="fixed" viewBox="0 0 580 504" role="group" aria-labelledby="depth-title" aria-describedby="depth-desc">
 <title id="depth-title">Reduced velocity by depth for riser modes 10 and 20</title>
-<desc id="depth-desc">Depth increases downward. Mode 10 crosses the cross-flow band between 284 and 787 m. Mode 20 starts in that band at the surface and leaves it at 272 m. Table 2 gives the six station values for each line.</desc>
+<desc id="depth-desc">Depth increases downward. Mode 10 crosses the cross-flow band between 284 and 787 m. Mode 20 starts in that band at the surface and leaves it at 272 m. Each line connects six current stations.</desc>
 <text class="label" x="320" y="21" text-anchor="middle">Reduced velocity (dimensionless)</text>
 <text class="label" transform="translate(18 260) rotate(-90)" text-anchor="middle">Depth below surface (m)</text>
 <rect x="80" y="80" width="480" height="360" fill="#fff"/>
@@ -228,23 +245,36 @@ rootPath: "../"
 <path d="M315 473h40" stroke="#a33e20" stroke-width="3.2" stroke-dasharray="8 4"/><path d="M335 467l6 6 -6 6 -6 -6Z" fill="#a33e20"/>
 <text x="365" y="479">Mode 20</text><rect x="307" y="453" width="140" height="40" fill="transparent"/></g>
 </svg></div>
-<figcaption><p class="fig-title">Figure 1. Reduced velocity down a 1,500 m riser. The shaded bands mark possible in-line (IL, 1 to 3.5) and cross-flow (CF, 4 to 8) response.</p></figcaption>
-<ol class="fn"><li>Markers show the six current stations in <a href="#profile">Table 2</a>. The open circles mark the two cross-flow boundaries for mode 10.</li>
-<li class="ix-hint">Select a mode in the legend to hide or show it. The scales stay fixed.</li></ol>
+<p class="ix-hint fn">Select a mode in the legend to hide or show it. The scales stay fixed.</p>
+<figcaption>Figure 1. Reduced velocity down a 1,500 m riser. The shaded bands mark possible in-line (IL, 1 to 3.5) and cross-flow (CF, 4 to 8) response.</figcaption>
 </figure>
-<p>A band crossing alone cannot locate the highest cyclic stress. In mode 10 the pipe has a node at 300 m and an antinode at 375 m. Both depths lie inside the cross-flow band. The first point stays still in this mode while the second moves through its largest excursion.</p>
-</section>
 
-<section aria-labelledby="s1"><h2 id="s1">1. Terms and symbols</h2>
-<p>Vortices shed alternately from the sides of a pipe in a current. The fluctuating lift can move the pipe across the current (cross-flow). Fluctuating drag can move it along the current (in-line). When the shedding and the pipe motion synchronize, the response can build up. This is called <b>lock-in</b>.</p>
-<p>Reduced velocity tells how many pipe diameters the water travels in one natural period. At depth <i>z</i>, take the component of current normal to the pipe axis, <i>U</i>(<i>z</i>) in m/s. For mode <i>n</i>, use its wet natural frequency <i>f</i><sub>n</sub> in Hz and the hydrodynamic diameter <i>D</i> in metres.</p>
+<h3>1.1 Pipe motion</h3>
+<ul>
+<li>Vortices shed alternately from the sides of the pipe. Fluctuating lift acts across the current (cross-flow). Fluctuating drag acts along it (in-line).</li>
+<li><strong>Lock-in</strong> occurs when vortex shedding and pipe motion synchronize. The response can then grow.</li>
+</ul>
+<h3>1.2 Terms and symbols</h3>
+<p>Reduced velocity is the distance water travels in one natural period, expressed in pipe diameters.</p>
 <p class="eq"><i>V</i><sub>r,n</sub>(<i>z</i>) = <i>U</i>(<i>z</i>) / (<i>f</i><sub>n</sub> <i>D</i>)</p>
-<p>The <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/workflow.py#L70-L115">digitalmodel riser workflow</a> flags a mode if any part of its reduced velocity range overlaps <b>1.0 to 3.5 in-line</b> or <b>4.0 to 8.0 cross-flow</b>, including the endpoints. These are screening bands in the software. A free span has a separate onset check that accounts for damping and seabed proximity (Section 4).</p>
+<ul>
+<li><i>U</i>(<i>z</i>) is the current speed normal to the pipe axis at depth <i>z</i>, in m/s.</li>
+<li><i>f</i><sub>n</sub> is the wet natural frequency of mode <i>n</i>, in Hz. <i>D</i> is the hydrodynamic diameter, in metres.</li>
+<li>The digitalmodel riser workflow <a href="#ref1">[1]</a> flags any overlap with <b>1.0 to 3.5 in-line</b> or <b>4.0 to 8.0 cross-flow</b>, including the endpoints.</li>
+<li>The free-span check in <a href="#s4">Section 4</a> uses onset thresholds that depend on damping and seabed proximity.</li>
+</ul>
 </section>
 
-<section aria-labelledby="s2"><h2 id="s2">2. Find the wet natural frequencies</h2>
-<p>Take a straight, vertical, water-filled riser with pinned ends. Hold the effective tension constant and let the current vary linearly between the stations in Table 2. The generic riser and current come from the same test file. The tension comes from a separate example load case. Treating it as uniform lets the calculation fit on a spreadsheet.</p>
-<figure><div class="tbl-wrap"><table class="inputs">
+<section aria-labelledby="s2"><h2 id="s2">2. Wet natural frequencies</h2>
+<ul>
+<li><a href="#inputs">Table 1</a> gives the inputs for a straight, vertical riser with pinned ends <a href="#ref2">[2]</a>.
+<ul>
+<li>Seawater fills the bore. The bare pipe’s outside diameter sets the hydrodynamic diameter.</li>
+<li>The riser and current profile come from the same test file. The calculation holds the effective tension from a separate load case constant along the riser.</li>
+</ul></li>
+</ul>
+<div class="tbl-wrap" id="inputs"><table class="inputs">
+<caption>Table 1. Bare riser geometry, material properties and tension</caption>
 <thead><tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Value</th></tr></thead>
 <tbody>
 <tr><th scope="row">Length between pins</th><td><i>L</i></td><td>1,500 m</td></tr>
@@ -255,17 +285,59 @@ rootPath: "../"
 <tr><th scope="row">Steel and seawater densities</th><td>ρ<sub>s</sub>, ρ<sub>w</sub></td><td>7,850 and 1,025 kg/m³</td></tr>
 <tr><th scope="row">Added mass coefficient</th><td><i>C</i><sub>a</sub></td><td>1.0</td></tr>
 </tbody></table></div>
-<figcaption><p class="fig-title">Table 1. Inputs for the bare riser. Seawater fills the bore.</p></figcaption></figure>
-<p>One metre of pipe carries 206.84 kg of steel and 74.79 kg of water. The surrounding water also accelerates as the pipe moves. It adds <i>C</i><sub>a</sub>ρ<sub>w</sub>π<i>D</i>²/4 = 101.80 kg/m. The effective mass <i>m</i> is therefore <b>383.43 kg/m</b>. Using submerged weight in place of this mass would give the wrong frequency.</p>
-<p>For the circular tube, the second moment of area is <i>I</i> = π(<i>D</i>⁴ − <i>d</i>⁴)/64. This gives a bending stiffness <i>EI</i> of 72.25 MN·m². With pinned ends, mode <i>n</i> has <i>n</i> half waves along the pipe. For mode 10 the nodes are 1,500 / 10 = 150 m apart, with an antinode halfway between each pair. Its wave number is <i>k</i><sub>n</sub> = <i>n</i>π/<i>L</i>.</p>
+<h3>2.1 Mass and bending stiffness</h3>
+<ul>
+<li>Each metre contains 206.84 kg of steel and 74.79 kg of water.</li>
+<li>Water moving with the pipe adds <i>C</i><sub>a</sub>ρ<sub>w</sub>π<i>D</i>²/4 = 101.80 kg/m.</li>
+<li>The three terms give an effective mass <i>m</i> of <b>383.43 kg/m</b>. Substituting submerged weight for mass gives an incorrect frequency.</li>
+<li>The tube’s second moment of area is <i>I</i> = π(<i>D</i>⁴ − <i>d</i>⁴)/64. The bending stiffness <i>EI</i> is 72.25 MN·m².</li>
+</ul>
+<h3>2.2 Frequency by mode</h3>
+<p>Mode <i>n</i> has <i>n</i> half waves between the pins. Its wave number is <i>k</i><sub>n</sub> = <i>n</i>π/<i>L</i> <a href="#ref2">[2]</a>.</p>
 <p class="eq"><i>f</i><sub>n</sub> = √[(<i>EI k</i><sub>n</sub>⁴ + <i>T k</i><sub>n</sub>²) / <i>m</i>] / (2π)</p>
-<p>The two terms give a useful check on the frequency. With zero tension the first frequency is π√(<i>EI</i>/<i>m</i>)/(2<i>L</i>²), so doubling an otherwise identical span divides the frequency by four. When tension dominates, <i>f</i><sub>n</sub> approaches <i>n</i>√(<i>T</i>/<i>m</i>)/(2<i>L</i>). Bending matters more at higher modes because its term grows with the fourth power of the wave number.</p>
-<p>Using both terms gives <b>0.27086 Hz for mode 10</b> and <b>0.55180 Hz for mode 20</b>. Each frequency belongs to the whole riser. Only the current changes from row to row in Table 2.</p>
+<ul>
+<li>With zero tension, the first frequency is π√(<i>EI</i>/<i>m</i>)/(2<i>L</i>²). Doubling the span divides this frequency by four.</li>
+<li>When tension dominates, <i>f</i><sub>n</sub> approaches <i>n</i>√(<i>T</i>/<i>m</i>)/(2<i>L</i>). Bending contributes more at higher modes because its term grows with the fourth power of wave number.</li>
+<li>Both terms together give <b>0.27086 Hz for mode 10</b> and <b>0.55180 Hz for mode 20</b>. Each frequency applies to the whole riser.</li>
+</ul>
+<ul>
+<li><a href="#figure-2">Figure 2</a> shows why the band crossings alone cannot locate the highest cyclic stress.
+<ul>
+<li>Mode 10 has nodes every 1,500 / 10 = 150 m. At the 300 m node, the pipe stays still in this mode.</li>
+<li>Halfway to the next node, the antinode at 375 m has the largest displacement. Both points lie inside the cross-flow band in <a href="#figure-1">Figure 1</a>.</li>
+</ul></li>
+</ul>
+<figure id="figure-2">
+<div class="plot">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 176" role="img" aria-labelledby="shape-title shape-desc">
+<title id="shape-title">One half wave of riser mode 10</title>
+<desc id="shape-desc">Depth increases from left to right. The mode shape has zero displacement at 300 and 450 m and maximum displacement at 375 m.</desc>
+<path d="M60 103H500M280 103V42" fill="none" stroke="#536a7a" stroke-dasharray="5 4"/>
+<path d="M60 103C133 71 207 42 280 42S427 71 500 103" fill="none" stroke="#164b85" stroke-width="3"/>
+<g fill="#164b85"><circle cx="60" cy="103" r="5"/><circle cx="500" cy="103" r="5"/></g>
+<circle cx="280" cy="42" r="5" fill="#a33e20"/>
+<g text-anchor="middle">
+<text class="label" x="60" y="80">Node</text><text class="label" x="280" y="25">Antinode</text><text class="label" x="500" y="80">Node</text>
+<text x="60" y="128">300 m</text><text x="280" y="128">375 m</text><text x="500" y="128">450 m</text>
+<text class="label" x="280" y="162">Depth below surface</text>
+</g>
+</svg>
+</div>
+<figcaption>Figure 2. Mode 10 between adjacent nodes. The dashed horizontal line marks zero displacement. The vertical scale is schematic.</figcaption>
+</figure>
 </section>
 
-<section aria-labelledby="s3"><h2 id="s3">3. Locate the crossings in the current profile</h2>
-<p>At 500 m, divide 0.50 m/s by 0.27086 Hz × 0.3556 m to get 5.19 for mode 10. Repeat with 0.55180 Hz to get 2.55 for mode 20. Both results are dimensionless.</p>
-<figure id="profile"><div class="tbl-wrap"><table class="num">
+<section aria-labelledby="s3"><h2 id="s3">3. Band crossings by depth</h2>
+<ul>
+<li><a href="#profile">Table 2</a> gives the values plotted in <a href="#figure-1">Figure 1</a>. Only the current changes with depth in the reduced velocity calculation.
+<ul>
+<li>At 500 m, divide 0.50 m/s by (0.27086 Hz × 0.3556 m) to get 5.19 for mode 10. Using 0.55180 Hz gives 2.55 for mode 20. Both values are dimensionless.</li>
+<li>For a stationary pipe at this depth, a Strouhal number <i>St</i> of 0.20 gives a shedding frequency <i>f</i><sub>s</sub> = <i>St U</i>/<i>D</i> = 0.281 Hz. This is close to the mode 10 natural frequency of 0.271 Hz.</li>
+<li>Shedding frequency varies with current. Use the structural frequency in the denominator of reduced velocity.</li>
+</ul></li>
+</ul>
+<div class="tbl-wrap" id="profile"><table class="num">
+<caption>Table 2. Current normal to the riser and reduced velocity at six depths</caption>
 <thead><tr><th scope="col">Depth (m)</th><th scope="col">Current (m/s)</th><th scope="col"><i>V</i><sub>r,10</sub></th><th scope="col"><i>V</i><sub>r,20</sub></th></tr></thead>
 <tbody>
 <tr><th scope="row">0</th><td>1.50</td><td>15.57</td><td>7.64</td></tr>
@@ -275,43 +347,104 @@ rootPath: "../"
 <tr><th scope="row">1,000</th><td>0.30</td><td>3.11</td><td>1.53</td></tr>
 <tr><th scope="row">1,500</th><td>0.10</td><td>1.04</td><td>0.51</td></tr>
 </tbody></table></div>
-<figcaption><p class="fig-title">Table 2. Current normal to the riser and the reduced velocities plotted in Figure 1.</p></figcaption></figure>
-<p>A useful check at 500 m is the vortex shedding frequency for a stationary pipe. With a Strouhal number <i>St</i> of 0.20, <i>f</i><sub>s</sub> = <i>St U</i>/<i>D</i> = 0.281 Hz, close to the 0.271 Hz natural frequency of mode 10. The shedding frequency varies with current. Keep the structural frequency in the denominator of reduced velocity.</p>
-<h3>3.1 Turn a band edge into a depth</h3>
-<p>Multiply each band edge by <i>f</i><sub>n</sub><i>D</i> to recover the corresponding current. For mode 10, the upper cross-flow edge is 8 × 0.0963175 ≈ 0.77054 m/s. This speed falls between the readings at 100 and 500 m. Interpolate down that segment.</p>
-<p class="eq"><i>z</i> = 100 + (500 − 100) × (1.00 − 0.77054) / (1.00 − 0.50) ≈ 284 m</p>
-<p>The lower edge, 4 × <i>f</i><sub>10</sub><i>D</i> = 0.38527 m/s, lies between 500 and 1,000 m. It gives 787 m. Farther down, mode 10 enters the in-line band at 907 m and stays there to the bottom. Mode 20 crosses the cross-flow band from the surface to 272 m and the in-line band from 351 to 1,259 m.</p>
-<p>The riser workflow uses the slowest and fastest speeds to flag modes. Plotting the local values in Figure 1 adds the depth information. For a profile that reverses its speed trend, check every segment because a mode can enter the same band more than once.</p>
-</section>
-<section aria-labelledby="s4"><h2 id="s4">4. Check onset for a free span</h2>
-<p>For a pipe between seabed supports, use the local flow at the pipe. The <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/subsea/pipeline/free_span/span_onset_screening.py">free-span calculation</a> compares reduced velocity with an onset threshold in each direction. Once the velocity reaches that threshold, the flag stays on as speed rises.</p>
+<h3>3.1 Depth at each band edge</h3>
 <ul>
-<li><b>In-line.</b> The onset ranges from 1.0 to 2.2 before the onset factor. The code uses 1.0 for a stability parameter <i>K</i><sub>s</sub> below 0.4, 0.6 + <i>K</i><sub>s</sub> from 0.4 to 1.6, and 2.2 above 1.6. It divides the result by the in-line onset factor.</li>
-<li><b>Cross-flow.</b> Before the onset factor, the threshold rises from 2.4 at zero gap to 3.0 at a gap of 0.8 diameters. It stays at 3.0 for larger gaps. Divide by the cross-flow onset factor.</li>
+<li><a href="#figure-1">Figure 1</a> marks the two cross-flow boundaries for mode 10. Multiply each band edge by <i>f</i><sub>n</sub><i>D</i> to find the current speed, then interpolate linearly between stations.
+<ul>
+<li>The upper edge gives 8 × 0.0963175 ≈ 0.77054 m/s, between the readings at 100 and 500 m.
+<p class="eq"><i>z</i> = 100 + (500 − 100) × (1.00 − 0.77054) / (1.00 − 0.50) ≈ 284 m</p></li>
+<li>The lower edge gives 4 × <i>f</i><sub>10</sub><i>D</i> = 0.38527 m/s, between the readings at 500 and 1,000 m. The crossing is at 787 m.</li>
+<li>Mode 10 enters the in-line band at 907 m and stays there to the bottom.</li>
+<li>Mode 20 lies in the cross-flow band from the surface to 272 m and in the in-line band from 351 to 1,259 m.</li>
+</ul></li>
 </ul>
-<p>Consider the <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/subsea/pipeline/test_free_span_f105.py#L41-L79">34 m pinned span</a> in the tests. Its outside diameter is 0.2731 m, its wall is 0.0127 m and its gap is 0.5 m. Use the steel and seawater densities in Table 1, a contents density of 900 kg/m³ and a Young’s modulus of 207 GPa. With zero sag and axial force, <i>EI</i> is 18.27 MN·m² and both wet frequencies are 0.4271 Hz. For this current-only case, the stability parameter is</p>
-<p class="eq"><i>K</i><sub>s</sub> = 4π<i>m</i>ζ / (ρ<sub>w</sub><i>D</i>²γ<sub>k</sub>) = 0.397</p>
-<p>Here <i>m</i> is 184.97 kg/m, total damping ζ is 0.005 + 0.010 and γ<sub>k</sub> is 1.15. The gap exceeds 0.8 diameters. The factored thresholds are 1.0 / 1.1 = <b>0.909 in-line</b> and 3.0 / 1.3 = <b>2.308 cross-flow</b>.</p>
-<figure><div class="tbl-wrap"><table>
+<p>The riser workflow <a href="#ref1">[1]</a> uses the slowest and fastest speeds to flag modes. Check every segment to locate the crossings. If the speed trend reverses, a mode can enter the same band more than once.</p>
+</section>
+
+<section aria-labelledby="s4"><h2 id="s4">4. Free-span onset</h2>
+<ul>
+<li><a href="#span-cases">Table 3</a> compares two local current speeds for the same 34 m pinned span <a href="#ref3">[3]</a>.
+<ul>
+<li>At 0.10 m/s, the reduced velocity of 0.857 falls below both thresholds.</li>
+<li>At 0.80 m/s, the reduced velocity of 6.859 exceeds both thresholds. Carry both directions into the span assessment.</li>
+<li>Once the local flow reaches onset, the free-span flag stays on as speed rises. The riser’s in-line band would miss this case because 6.859 exceeds 3.5.</li>
+</ul></li>
+</ul>
+<div class="tbl-wrap" id="span-cases"><table>
+<caption>Table 3. Onset at two current speeds for the 34 m free span</caption>
 <thead><tr><th scope="col">Current (m/s)</th><th scope="col">Reduced velocity</th><th scope="col">In-line onset</th><th scope="col">Cross-flow onset</th></tr></thead>
 <tbody>
 <tr><th scope="row">0.10</th><td>0.857</td><td>Below</td><td>Below</td></tr>
 <tr><th scope="row">0.80</th><td>6.859</td><td>Above</td><td>Above</td></tr>
 </tbody></table></div>
-<figcaption><p class="fig-title">Table 3. Two current cases for the same 34 m span.</p></figcaption></figure>
-<p>The faster case shows why the distinction matters. At 6.859, the riser’s in-line band would give no flag. The free-span test still flags in-line onset. Carry both directions into the span assessment. If sag or support stiffness separates the two frequencies, calculate a different reduced velocity for each direction.</p>
+<h3>4.1 Span properties</h3>
+<ul>
+<li>The outside diameter is 0.2731 m, the wall thickness is 0.0127 m and the seabed gap is 0.5 m.</li>
+<li>Use the steel and seawater densities in <a href="#inputs">Table 1</a>, a contents density of 900 kg/m³ and a Young’s modulus of 207 GPa.</li>
+<li>With zero sag and axial force, <i>EI</i> is 18.27 MN·m² and both wet frequencies are 0.4271 Hz. If sag or support stiffness separates the frequencies, calculate reduced velocity for each direction.</li>
+<li>For steady current, the effective mass <i>m</i> is 184.97 kg/m, total damping ζ is 0.005 + 0.010 and γ<sub>k</sub> is 1.15. These values give the stability parameter below.</li>
+</ul>
+<p class="eq"><i>K</i><sub>s</sub> = 4π<i>m</i>ζ / (ρ<sub>w</sub><i>D</i>²γ<sub>k</sub>) = 0.397</p>
+<h3>4.2 Onset thresholds</h3>
+<ul>
+<li>The in-line threshold ranges from 1.0 to 2.2 before division by the in-line onset factor <a href="#ref3">[3]</a>.
+<ul>
+<li>For <i>K</i><sub>s</sub> below 0.4, use 1.0.</li>
+<li>From 0.4 to 1.6, use 0.6 + <i>K</i><sub>s</sub>. Above 1.6, use 2.2.</li>
+<li>For this span, 1.0 / 1.1 = <b>0.909 in-line</b>.</li>
+</ul></li>
+<li>Use the gap to find the cross-flow threshold, then divide by the cross-flow onset factor.
+<ul>
+<li>The threshold rises from 2.4 at zero gap to 3.0 at 0.8 diameters. It stays at 3.0 for larger gaps.</li>
+<li>The gap exceeds 0.8 diameters, so 3.0 / 1.3 = <b>2.308 cross-flow</b>.</li>
+</ul></li>
+</ul>
 </section>
 
-<section aria-labelledby="s5"><h2 id="s5">5. Decide whether to run a full VIV analysis</h2>
-<p><b>Check enough modes.</b> For the uniform riser, frequency increases with mode number. Continue until the fastest current gives a reduced velocity strictly below 1.0. Every higher mode then falls below both bands. Here the maximum is 1.009 for mode 102 and 0.994 for mode 103.</p>
-<p><b>Count each mode once.</b> Modes 2 through 36 intersect the cross-flow band. Modes 3 through 102 intersect the in-line band. That makes 101 distinct candidates. This count includes any mode that could draw energy from the current somewhere along the pipe. A response calculation determines which modes contribute significant stress.</p>
-<p><b>Apply the limits of the screen.</b> The riser workflow calls for detailed analysis at three or more distinct flagged modes. This example exceeds that limit. Other triggers include a flagged mode without a supplied modal stress, a predicted cross-flow amplitude above 0.8 diameters, incomplete mode coverage, or a Reynolds number at peak current outside 300 to 10 million. When a trigger applies, the workflow withholds its fatigue life estimate.</p>
-<p>For a case with no overlap, record the current range, assumptions and last mode checked. Repeat for credible changes in tension, mass, support conditions and current direction. If those cases stay clear and the model assumptions hold, the screen can close for those conditions. If the summary reports <code>il_lock_in_unassessed</code> as true, assess in-line fatigue separately even if the cross-flow fatigue check passes.</p>
-<p><b>For this riser,</b> take the current profiles and their occurrence rates into a multimode VIV analysis. Use the tension and mass distribution along the riser to calculate mode shapes. Resolve the current along each shape and include the damping that limits the response. Recover stress ranges from the bending curvature at welds and other fatigue-sensitive sections, then combine the damage from the different current cases.</p>
+<section aria-labelledby="s5"><h2 id="s5">5. Need for full VIV analysis</h2>
+<ul>
+<li><a href="#modes">Table 4</a> identifies 101 distinct candidate modes. The riser workflow calls for detailed analysis at three or more flagged modes <a href="#ref1">[1]</a>.
+<ul>
+<li>Count each mode once, even when it intersects both bands. A candidate can draw energy from the current somewhere along the pipe. A response calculation determines its stress contribution.</li>
+<li>Frequency increases with mode number for this uniform riser. Continue until reduced velocity at the fastest current is strictly below 1.0.</li>
+<li>The maximum is 1.009 for mode 102 and 0.994 for mode 103. All higher modes fall below both bands.</li>
+</ul></li>
+</ul>
+<div class="tbl-wrap" id="modes"><table>
+<caption>Table 4. Riser modes that intersect each screening band</caption>
+<thead><tr><th scope="col">Direction</th><th scope="col">Reduced velocity band</th><th scope="col">Candidate modes</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cross-flow</th><td>4.0 to 8.0</td><td>2 through 36</td></tr>
+<tr><th scope="row">In-line</th><td>1.0 to 3.5</td><td>3 through 102</td></tr>
+</tbody></table></div>
+<h3>5.1 Other screening limits</h3>
+<ul>
+<li>The workflow withholds its fatigue life estimate whenever a trigger applies. Any of the following also triggers detailed analysis.
+<ul>
+<li>A flagged mode has no supplied modal stress.</li>
+<li>The predicted cross-flow amplitude exceeds 0.8 diameters.</li>
+<li>Mode coverage is incomplete.</li>
+<li>The Reynolds number at peak current falls outside 300 to 10 million.</li>
+</ul></li>
+<li>If <code>il_lock_in_unassessed</code> is true, assess in-line fatigue separately even if the cross-flow fatigue check passes.</li>
+<li>For a case with no overlap, record the current range, assumptions and last mode checked. Repeat for credible changes in tension, mass, support conditions and current direction. The screen can close for those conditions if all cases stay clear and the assumptions hold.</li>
+</ul>
+<h3>5.2 Multimode analysis for this riser</h3>
+<ul>
+<li>Use the current profiles and their occurrence rates. Calculate mode shapes from the tension and mass distributions along the riser.</li>
+<li>Resolve the current along each shape and include the damping that limits the response.</li>
+<li>Recover stress ranges from bending curvature at welds and other fatigue-sensitive sections. Combine damage across the current cases.</li>
+</ul>
 </section>
 
 <section aria-labelledby="repeat"><h2 id="repeat">6. Repeat the calculation</h2>
-<p>This Python example uses only the standard library. It prints the reduced velocities in Table 2, the two cross-flow boundaries for mode 10 and the first and last candidate mode in each direction. It uses the full precision of the frequencies for every comparison.</p>
+<ul>
+<li><a href="#profile">Table 2</a> and the mode ranges in <a href="#modes">Table 4</a> can be checked with the Python standard library.
+<ul>
+<li>The script uses full precision for frequency comparisons. It prints reduced velocities at each station and the two cross-flow boundaries for mode 10.</li>
+<li>It also prints the first and last candidate modes in each direction and the last mode checked.</li>
+</ul></li>
+</ul>
 <pre tabindex="0" aria-label="Python calculation for the riser"><code>from math import pi, sqrt
 
 D, t, L = 0.3556, 0.0254, 1500
@@ -353,26 +486,59 @@ while True:
 for name, modes in [("IL", il), ("CF", cf)]:
     print(name, (min(modes), max(modes)) if modes else "none")
 print("Last mode checked", n)</code></pre>
-<p>For a spreadsheet, put depth and speed in the first two columns. Keep one frequency at the head of each mode column and divide each row’s speed by that frequency times the diameter. Plot the results on the horizontal axis and depth increasing downward on the vertical axis.</p>
+<h3>6.1 Spreadsheet check</h3>
+<ul>
+<li>To reproduce <a href="#figure-1">Figure 1</a>, put depth and speed in the first two columns.
+<ul>
+<li>Keep one frequency at the head of each mode column. Divide each row’s speed by that frequency times the diameter.</li>
+<li>Plot reduced velocity horizontally and depth vertically, increasing downward.</li>
+</ul></li>
+</ul>
+<h3>6.2 Try it with the MCP server</h3>
+<p>Use <code>submerged_pipe_weight</code> with the bare pipe in <a href="#inputs">Table 1</a> to check the steel, contents and displaced water masses. Use the Python calculation above for VIV screening.</p>
+<ul>
+<li><b>Anthropic</b> · Use <a href="/mcp/"><code>claude mcp add</code></a> in Claude Code or add a custom connector in Claude Desktop or claude.ai.</li>
+<li><b>OpenAI</b> · Add a custom MCP app in ChatGPT or use <a href="/mcp/"><code>codex mcp add</code></a> in Codex CLI.</li>
+</ul>
 </section>
 
 <section class="appendix" aria-labelledby="sA"><h2 id="sA">Appendix A. Revision history</h2>
 <p>r1.0, 15 December 2026. Initial calculation for a tensioned riser and a pinned free span.</p>
 </section>
 
-<section class="appendix" aria-labelledby="sB"><h2 id="sB">Appendix B. How the work was done</h2>
-<figure><div class="tbl-wrap"><table class="inputs tools">
-<thead><tr><th scope="col">Step</th><th scope="col">Method and source in digitalmodel</th></tr></thead>
+<section class="appendix" aria-labelledby="sB"><h2 id="sB">Appendix B. Calculation inputs and tools</h2>
+<ul>
+<li><a href="#tools">Table B1</a> lists the digitalmodel checks for the two examples.
+<ul>
+<li>Both examples use steady currents and exclude wave motion.</li>
+<li>The screening bands and escalation rules describe the software implementation. Check the governing design basis before using the results for acceptance.</li>
+</ul></li>
+</ul>
+<div class="tbl-wrap" id="tools"><table class="inputs">
+<caption>Table B1. Inputs and tools for repeating the checks</caption>
+<thead><tr><th scope="col">Step</th><th scope="col">Method</th></tr></thead>
 <tbody>
-<tr><th scope="row">Riser and current</th><td>Combine the <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/subsea/viv_analysis/conftest.py#L5-L38">riser and current inputs</a> with the <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/subsea/viv_analysis/test_viv_analysis_unit.py#L66-L74">seawater properties</a> and the <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/examples/workflows/riser-screening/input.yml#L33-L39">operating tension</a>.</td></tr>
-<tr><th scope="row">Natural frequencies</th><td>Check Section 2 against <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/orcaflex/viv_screening.py#L175-L245">BeamProperties.natural_frequency</a> with pinned ends and all three mass contributions.</td></tr>
-<tr><th scope="row">Riser screening</th><td>Start with the <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/examples/workflows/riser-viv-screening/input.yml">example input file</a>. For Figure 1, replace the example structure with Table 1, set <code>n_modes</code> to 103 and replace the scalar speed with a <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/inputs.py#L39-L60">profile</a> of <code>depth_m</code> and <code>speed_m_s</code> pairs. Set <code>mass_ratio</code> to <i>m</i> / (ρ<sub>w</sub>π<i>D</i>²/4) and remove the example’s <code>unit_modal_stress_MPa</code>. That stress belongs to a different pipe. The <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/workflow.py#L70-L150">workflow</a> reports <code>escalate</code>.</td></tr>
-<tr><th scope="row">Free-span onset</th><td>Pass the wet mass and frequencies from <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/subsea/pipeline/free_span/span_natural_frequency.py">SpanNaturalFrequency</a> to <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/subsea/pipeline/free_span/span_onset_screening.py">SpanOnsetScreening</a>. The <a href="../demos/freespan.html">free-span demonstration</a> explores changes in span length and gap.</td></tr>
+<tr><th scope="row">Riser and current</th><td>Combine the riser geometry, current profile, seawater properties and operating tension <a href="#ref2">[2]</a>.</td></tr>
+<tr><th scope="row">Natural frequencies</th><td>Check <a href="#s2">Section 2</a> with <code>BeamProperties.natural_frequency</code>, pinned ends and all three mass contributions <a href="#ref2">[2]</a>.</td></tr>
+<tr><th scope="row">Riser screening</th><td>
+<ul>
+<li>In the example input file <a href="#ref4">[4]</a>, replace the structure with the inputs in <a href="#inputs">Table 1</a> and set <code>n_modes</code> to 103.</li>
+<li>For <a href="#figure-1">Figure 1</a>, replace the scalar speed with <code>depth_m</code> and <code>speed_m_s</code> pairs from <a href="#profile">Table 2</a>.</li>
+<li>Set <code>mass_ratio</code> to <i>m</i> / (ρ<sub>w</sub>π<i>D</i>²/4). Remove <code>unit_modal_stress_MPa</code> because it belongs to a different pipe.</li>
+<li>The workflow <a href="#ref1">[1]</a> reports <code>escalate</code>.</li>
+</ul></td></tr>
+<tr><th scope="row">Free-span onset</th><td>Pass the wet mass and frequencies from <code>SpanNaturalFrequency</code> to <code>SpanOnsetScreening</code> <a href="#ref3">[3]</a>. Vary span length and gap in the <a href="../demos/freespan.html">free-span demonstration</a>.</td></tr>
 </tbody></table></div>
-<figcaption><p class="fig-title">Table B1. Inputs and tools for repeating the checks.</p></figcaption></figure>
-<p>The <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/workflow.py#L19-L30">riser workflow</a> cites DNV-RP-C205 (2019) for reduced velocity screening and DNV-RP-F105 (2017) for natural frequency. The bands and escalation rules here describe the implementation. Both examples use steady currents and exclude wave motion. Check the governing design basis before using them for acceptance.</p>
 </section>
-<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+
+<section aria-labelledby="refs"><h2 id="refs">References</h2>
+<ol>
+<li id="ref1">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/workflow.py#L70-L115">riser screening bands</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/workflow.py#L70-L150">escalation rules</a>. The <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/workflow.py#L19-L30">riser workflow</a> cites DNV-RP-C205 (2019) for reduced velocity screening and DNV-RP-F105 (2017) for natural frequency.</li>
+<li id="ref2">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/subsea/viv_analysis/conftest.py#L5-L38">riser and current inputs</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/subsea/viv_analysis/test_viv_analysis_unit.py#L66-L74">seawater properties</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/examples/workflows/riser-screening/input.yml#L33-L39">operating tension</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/orcaflex/viv_screening.py#L175-L245">BeamProperties.natural_frequency</a>.</li>
+<li id="ref3">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/subsea/pipeline/test_free_span_f105.py#L41-L79">34 m pinned span</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/subsea/pipeline/free_span/span_natural_frequency.py">SpanNaturalFrequency</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/subsea/pipeline/free_span/span_onset_screening.py">SpanOnsetScreening</a>.</li>
+<li id="ref4">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/examples/workflows/riser-viv-screening/input.yml">example input file</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/inputs.py#L39-L60">current profile format</a>.</li>
+</ol>
+</section>
 </article>
 </main>
 

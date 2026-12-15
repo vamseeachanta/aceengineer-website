@@ -3037,6 +3037,314 @@
     "weight": 1000
    },
    "refused": "Input refused. length must be at least the suspended arc length for the given H, height and weight"
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "unequal counts with Hs equal to the column limit",
+   "arguments": {
+    "Hs": [
+     1,
+     2
+    ],
+    "Tp": [
+     6,
+     8,
+     10
+    ],
+    "counts": [
+     [
+      12,
+      3,
+      5
+     ],
+     [
+      1,
+      7,
+      2
+     ]
+    ],
+    "limits": [
+     1,
+     2,
+     1.5
+    ]
+   },
+   "outcome": {
+    "result": {
+     "operability_pct": 90.0
+    },
+    "warnings": [],
+    "references": [
+     "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
+    ]
+   }
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "interpolate a rising and falling limit at intermediate periods",
+   "arguments": {
+    "Hs": [
+     1.5,
+     2
+    ],
+    "Tp": [
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "counts": [
+     [
+      5,
+      7,
+      11,
+      13,
+      17
+     ],
+     [
+      2,
+      3,
+      4,
+      6,
+      9
+     ]
+    ],
+    "limits": {
+     "Tp": [
+      6,
+      8,
+      10
+     ],
+     "Hs": [
+      1,
+      2,
+      1
+     ]
+    }
+   },
+   "outcome": {
+    "result": {
+     "operability_pct": 45.45454545454545
+    },
+    "warnings": [],
+    "references": [
+     "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
+    ]
+   }
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "hold the end limits outside the curve periods",
+   "arguments": {
+    "Hs": [
+     1,
+     1.75
+    ],
+    "Tp": [
+     4,
+     12
+    ],
+    "counts": [
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      11
+     ]
+    ],
+    "limits": {
+     "Tp": [
+      6,
+      10
+     ],
+     "Hs": [
+      1.5,
+      1
+     ]
+    }
+   },
+   "outcome": {
+    "result": {
+     "operability_pct": 28.0
+    },
+    "warnings": [
+     "Some Tp bins lie beyond the supplied curve. The nearest endpoint Hs limit applies to those bins."
+    ],
+    "references": [
+     "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
+    ]
+   }
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "constant limit with fractional occurrence weights",
+   "arguments": {
+    "Hs": [
+     0.5,
+     1.5,
+     2
+    ],
+    "Tp": [
+     7,
+     9
+    ],
+    "counts": [
+     [
+      0.1,
+      0.25
+     ],
+     [
+      0.3,
+      0.1
+     ],
+     [
+      0.05,
+      0.4
+     ]
+    ],
+    "limits": 1.5
+   },
+   "outcome": {
+    "result": {
+     "operability_pct": 62.5
+    },
+    "warnings": [],
+    "references": [
+     "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
+    ]
+   }
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "all sea states operable",
+   "arguments": {
+    "Hs": [
+     0,
+     3
+    ],
+    "Tp": [
+     8
+    ],
+    "counts": [
+     [
+      11
+     ],
+     [
+      5
+     ]
+    ],
+    "limits": 99
+   },
+   "outcome": {
+    "result": {
+     "operability_pct": 100.0
+    },
+    "warnings": [],
+    "references": [
+     "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
+    ]
+   }
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "no sea states operable",
+   "arguments": {
+    "Hs": [
+     0.5,
+     1
+    ],
+    "Tp": [
+     8
+    ],
+    "counts": [
+     [
+      5
+     ],
+     [
+      3
+     ]
+    ],
+    "limits": 0
+   },
+   "outcome": {
+    "result": {
+     "operability_pct": 0.0
+    },
+    "warnings": [],
+    "references": [
+     "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
+    ]
+   }
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "zero total occurrence",
+   "arguments": {
+    "Hs": [
+     1,
+     2
+    ],
+    "Tp": [
+     6,
+     8
+    ],
+    "counts": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "limits": [
+     5,
+     5
+    ]
+   },
+   "outcome": {
+    "result": {
+     "operability_pct": 0.0
+    },
+    "warnings": [
+     "Total occurrence is zero. The reported 0% follows digitalmodel and provides no evidence of workability."
+    ],
+    "references": [
+     "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
+    ]
+   }
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "ragged occurrence matrix",
+   "arguments": {
+    "Hs": [
+     1,
+     2
+    ],
+    "Tp": [
+     6,
+     8
+    ],
+    "counts": [
+     [
+      1,
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "limits": [
+     1,
+     2
+    ]
+   },
+   "refused": "Input refused. counts must have one row per Hs and one column per Tp"
   }
  ],
  "review_basis": {
@@ -3047,6 +3355,7 @@
   "sn_fatigue_life": "Curve data and numerical benchmark from digitalmodel.fatigue.c203_sn_tables and weld_fatigue_quickcheck. DNV-RP-C203 October 2011, Tables 2-1 to 2-3. The pyLife port joins both segments continuously at the knee from the first slope. The tabulated second intercept is reported for reference. Only occupied bins contribute to damage and low-cycle screening.",
   "bsee_production_lookup": "The bundled OGOR-A manifest covers 2005 through September 2026. Both input years are bounded by those source years. Lease G35662 has no rows in the bundled CSV in 2020 or 2021. Missing annual volumes are null. Totals sum reported volumes.",
   "submerged_pipe_weight": "Generated 2026-12-14 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter at 5b20ebaf16 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). Each submerged_weight_n_per_m comes directly from Python. The generator calculated coated diameter and masses separately using annulus area pi * thickness * mean diameter and disk area pi * radius squared. The 0.5 m pipe reproduces test_weight_geometry_and_reference_gravity in test_f109_absolute_clauses.py.",
-  "mooring_catenary": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans."
+  "mooring_catenary": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans.",
+  "scatter_workability": "Generated 2026-12-15 from digitalmodel.marine_ops.installation.operability.weather_window_operability at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 dc7ee0a670c443a35c5e9c3c6fc07bc58bd97a3e2cca9ada87f5338401fc5a25). Each operability_pct comes directly from Python. Counts have Hs rows and Tp columns. Scalar limits use hs_limit_m. For a vector or curve, details[\"tp_range_s\"] holds periods and tp_limits_s holds Hs limits in metres. The code includes equality despite the strict inequality in the docstring. Shape refusals and warnings are tool checks."
  }
 }

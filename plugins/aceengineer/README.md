@@ -4,12 +4,13 @@ Connects Claude Code to the public, read-only AceEngineer MCP server:
 
     https://www.aceengineer.com/api/mcp
 
-The nine tools are `sn_fatigue_life` (DNV-RP-C203), `weather_window`, `cathodic_protection_anode_design`
+The ten tools are `sn_fatigue_life` (DNV-RP-C203), `weather_window`, `cathodic_protection_anode_design`
 (DNV-RP-B401), `decline_and_eur` (Arps), `bsee_production_lookup` (BSEE OGOR-A),
 `pipe_burst` (unfactored burst pressure, API RP 1111), `submerged_pipe_weight`
 (net downward weight in N/m, DNV-RP-F109), `mooring_catenary`
-(reach, fairlead tension and angle, LibreTexts §19.3) and `scatter_workability`
-(percentage of wave occurrences within the Hs limit for each Tp). Each successful tool result
+(reach, fairlead tension and angle, LibreTexts §19.3), `scatter_workability`
+(percentage of wave occurrences within the Hs limit for each Tp) and `stability_weight`
+(required submerged weight for static stability in N/m, DNV-RP-F109 §3.6.2). Each successful tool result
 carries its method, references, assumptions, validity range and the notice "Screening result.
 Verify with a qualified engineer before use."
 

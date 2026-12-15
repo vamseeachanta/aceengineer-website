@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2026-12-15",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/roll-damping-barges-box-hulls-without-bilge-keels.html",
     "articleSection": "Marine hydrodynamics",
-    "wordCount": "1313"
+    "wordCount": "1840"
 }
     </script>
 
@@ -86,10 +86,15 @@ rootPath: "../"
 #ae-roll-damping a{color:#245582;text-decoration:underline}
 #ae-roll-damping ul,#ae-roll-damping ol{padding-left:1.55em}
 #ae-roll-damping li+li{margin-top:6px}
+#ae-roll-damping li>ul{margin:4px 0 0}
+#ae-roll-damping li>ul>li+li{margin-top:3px}
 #ae-roll-damping figure{margin:15px 0;break-inside:avoid}
 #ae-roll-damping .plot,#ae-roll-damping .card{background:#f7f9fb;border:1px solid #cfd6e0;border-radius:4px;padding:8px 12px}
 #ae-roll-damping svg{display:block;width:100%;height:auto;max-width:560px;margin:auto}
+#ae-roll-damping svg.wide{max-width:600px}
 #ae-roll-damping svg text{font:16px 'Segoe UI',Arial,sans-serif;fill:#253c51}
+#ae-roll-damping svg text.sm{font-size:13px;fill:#405268}
+#ae-roll-damping svg text.big{font-size:20px;font-weight:650}
 #ae-roll-damping .blog-meta,#ae-roll-damping figcaption,#ae-roll-damping caption{color:#405268;font-size:14px;margin:6px 0 0}
 #ae-roll-damping .eq{background:#f2f4f7;padding:8px 12px;line-height:1.8}
 #ae-roll-damping table{border-collapse:collapse;margin:8px 0;width:100%;font-variant-numeric:tabular-nums}
@@ -97,10 +102,40 @@ rootPath: "../"
 #ae-roll-damping th,#ae-roll-damping td{border:1px solid #cfd6e0;padding:5px 8px;text-align:right}
 #ae-roll-damping th{background:#eef2f7}
 #ae-roll-damping th[scope=row]{background:#f7f9fb;text-align:left}
+#ae-roll-damping td.l,#ae-roll-damping #tab-3 th[scope=col],#ae-roll-damping #tab-1 th[scope=col]:first-child{text-align:left}
+#ae-roll-damping svg text.halo{stroke:#f7f9fb;stroke-width:4;paint-order:stroke}
 #ae-roll-damping .card{margin-top:24px}
 #ae-roll-damping .card h2{margin-top:6px}
 #ae-roll-damping pre{background:white;color:#1d2430;font-size:14px;overflow-x:auto}
 #ae-roll-damping pre code{white-space:pre;word-break:normal;overflow-wrap:normal}
+#ae-roll-damping .refs li{margin-top:6px}
+#ae-roll-damping .rd-play{display:block;margin:6px auto 0;font:14px 'Segoe UI',Arial,sans-serif;padding:4px 12px;border:1px solid #2f5d8a;border-radius:4px;background:#fff;color:#245582;cursor:pointer}
+#ae-roll-damping .rd-play:focus-visible{outline:2px solid #245582;outline-offset:2px}
+#ae-roll-damping .rd-anim .a{transform-box:view-box;animation-play-state:running}
+#ae-roll-damping .rd-roll-e{transform-origin:280px 110px;animation:rdRollE 18s ease-in-out -13.08s infinite}
+#ae-roll-damping .rd-vx{transform-origin:0 0;animation:rdVx 18s linear -13.08s infinite}
+#ae-roll-damping .rd-spin{transform-origin:0 0;animation:rdSpin 1.6s linear infinite}
+#ae-roll-damping .rd-spin-r{transform-origin:0 0;animation:rdSpin 1.6s linear infinite reverse}
+#ae-roll-damping .rd-st1{animation:rdSt1 18s linear -13.08s infinite}
+#ae-roll-damping .rd-st2{animation:rdSt2 18s linear -13.08s infinite}
+#ae-roll-damping .rd-st3{animation:rdSt3 18s linear -13.08s infinite}
+#ae-roll-damping .rd-roll-f{transform-origin:280px 110px;animation:rdRollF 4s ease-in-out -1s infinite}
+#ae-roll-damping .rd-fh{transform-origin:0 0;animation:rdFh 4s linear -1s infinite}
+#ae-roll-damping .rd-fs{transform-origin:0 0;animation:rdFs 4s linear -1s infinite}
+#ae-roll-damping .rd-fp{transform-origin:0 0;animation:rdFp 4s linear -1s infinite}
+@media(prefers-reduced-motion:reduce){#ae-roll-damping .rd-anim .a{animation-play-state:paused}}
+#ae-roll-damping .rd-anim.is-paused .a{animation-play-state:paused}
+#ae-roll-damping .rd-anim.is-playing .a{animation-play-state:running}
+@keyframes rdSpin{to{transform:rotate(-360deg)}}
+@keyframes rdRollF{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-5deg)}}
+@keyframes rdFh{0%,50%,100%{transform:scaleX(.05)}25%{transform:scaleX(-1)}75%{transform:scaleX(1)}}
+@keyframes rdFs{0%,50%,100%{transform:scaleY(.05)}25%{transform:scaleY(1)}75%{transform:scaleY(-1)}}
+@keyframes rdFp{0%,50%,100%{transform:scaleY(.05)}25%{transform:scaleY(-1)}75%{transform:scaleY(1)}}
+@keyframes rdRollE{0.000%{transform:rotate(3deg)}8.333%{transform:rotate(-3deg)}16.667%{transform:rotate(3deg)}25.000%{transform:rotate(-3deg)}33.333%{transform:rotate(5deg)}41.667%{transform:rotate(-5deg)}50.000%{transform:rotate(5deg)}58.333%{transform:rotate(-5deg)}66.667%{transform:rotate(10deg)}75.000%{transform:rotate(-10deg)}83.333%{transform:rotate(10deg)}91.667%{transform:rotate(-10deg)}100%{transform:rotate(3deg)}}
+@keyframes rdVx{0.000%{transform:scale(.1);opacity:0}5.500%{transform:scale(0.35);opacity:.95}8.200%{transform:scale(0.438);opacity:0}8.333%{transform:scale(.1);opacity:0}13.833%{transform:scale(0.35);opacity:.95}16.533%{transform:scale(0.438);opacity:0}16.667%{transform:scale(.1);opacity:0}22.167%{transform:scale(0.35);opacity:.95}24.867%{transform:scale(0.438);opacity:0}25.000%{transform:scale(.1);opacity:0}30.500%{transform:scale(0.35);opacity:.95}33.200%{transform:scale(0.438);opacity:0}33.333%{transform:scale(.1);opacity:0}38.833%{transform:scale(0.58);opacity:.95}41.533%{transform:scale(0.725);opacity:0}41.667%{transform:scale(.1);opacity:0}47.167%{transform:scale(0.58);opacity:.95}49.867%{transform:scale(0.725);opacity:0}50.000%{transform:scale(.1);opacity:0}55.500%{transform:scale(0.58);opacity:.95}58.200%{transform:scale(0.725);opacity:0}58.333%{transform:scale(.1);opacity:0}63.833%{transform:scale(0.58);opacity:.95}66.533%{transform:scale(0.725);opacity:0}66.667%{transform:scale(.1);opacity:0}72.167%{transform:scale(1.15);opacity:.95}74.867%{transform:scale(1.438);opacity:0}75.000%{transform:scale(.1);opacity:0}80.500%{transform:scale(1.15);opacity:.95}83.200%{transform:scale(1.438);opacity:0}83.333%{transform:scale(.1);opacity:0}88.833%{transform:scale(1.15);opacity:.95}91.533%{transform:scale(1.438);opacity:0}91.667%{transform:scale(.1);opacity:0}97.167%{transform:scale(1.15);opacity:.95}99.867%{transform:scale(1.438);opacity:0}100%{transform:scale(.1);opacity:0}}
+@keyframes rdSt1{0%,33.323%{opacity:1}33.333%,100%{opacity:0}}
+@keyframes rdSt2{0%,33.323%{opacity:0}33.333%,66.657%{opacity:1}66.667%,100%{opacity:0}}
+@keyframes rdSt3{0%,66.657%{opacity:0}66.667%,100%{opacity:1}}
 @media(max-width:520px){
     #ae-roll-damping{margin-top:14px;padding:0 11px}
     #ae-roll-damping .plot{padding:3px}
@@ -111,6 +146,8 @@ rootPath: "../"
     #ae-roll-damping{font-size:10pt;margin:0;max-width:none}
     #ae-roll-damping h2,#ae-roll-damping h3{break-after:avoid}
     #ae-roll-damping .card,#ae-roll-damping table{break-inside:avoid}
+    #ae-roll-damping .rd-play{display:none}
+    #ae-roll-damping .rd-anim .a{animation-play-state:paused}
 }
 </style>
 </head>
@@ -127,32 +164,173 @@ rootPath: "../"
 <div class="blog-meta">
     <strong>Published:</strong> <time datetime="2026-12-15">December 15, 2026</time> |
     <strong>Author:</strong> Vamsee Achanta, P.E. |
-    <strong>Reading Time:</strong> 6 minutes
+    <strong>Reading Time:</strong> 7 minutes
 </div>
 </header>
 
 <section aria-labelledby="summary">
-<h2 id="summary">Executive summary</h2>
+<h2 id="summary">Summary</h2>
 <p><strong>Keep the solver's radiation damping. Add only the viscous losses.</strong> For a bare box barge at rest, these come from eddy making at the corners and skin friction on the hull.</p>
-<p>At a trial roll amplitude of 5°, the 100 m barge below needs an extra <strong>352.3 MN·m·s/rad</strong>. At 3°, the same hull needs only 211.7. Using the 5° value for a 3° roll would overstate the viscous damping by 66% and suppress the predicted motion near resonance.</p>
-</section>
-
-<section aria-labelledby="losses">
-<h2 id="losses">1. What a diffraction solver misses</h2>
-<p>A rolling hull sends waves out across the water. The energy they carry away gives rise to <strong>radiation damping</strong>. A linear potential flow solver calculates the roll coefficient B<sub>44</sub>(ω) at each angular frequency ω. It stays the same when the roll amplitude changes at a fixed frequency.</p>
-<p>The solver treats the water as inviscid. It misses two ways the hull loses energy to the surrounding water.</p>
 <ul>
-<li><strong>Eddy making.</strong> Water cannot follow the abrupt turn from the bottom to the side. Flow separates at the sharp corner, or chine. Each half cycle sheds a vortex. The resulting pressure difference resists roll. On a wide box the chine moves quickly and the force acts far from the roll axis. Both effects increase the resisting moment.</li>
-<li><strong>Skin friction.</strong> Water shears along the wetted plating. On a full-size box with sharp chines, this shear accounts for a small fraction of the viscous moment. It can matter more in a scale model.</li>
+<li>At a trial roll amplitude of 5°, the 100 m barge in <em><a href="#s2">Section 2</a></em> needs an extra <strong>352.3 MN·m·s/rad</strong> (<em><a href="#tab-2">Table 2</a></em>).
+    <ul>
+    <li>At 3°, the same hull needs only 211.7.</li>
+    <li>Using the 5° value for a 3° roll overstates the viscous damping by 66% and suppresses the predicted motion near resonance.</li>
+    <li>Eddy making supplies more than 99% of the viscous part at every amplitude checked (<em><a href="#fig-4">Figure 4</a></em>).</li>
+    </ul>
+</li>
 </ul>
-<p>Check the hull sections first. A rounded bilge changes where the flow separates. For a measurable radius, use a sectional method such as Ikeda's that includes the radius. The sharp-corner formula below has no way to account for it.</p>
 </section>
 
-<section aria-labelledby="barge">
-<h2 id="barge">2. Find the roll period of a 100 m box barge</h2>
-<p>Take a rectangular hull of length L = 100 m, beam B = 30 m and draught d = 5 m. It has no bilge keels or other appendages. Assume zero forward speed and no current. The centre of gravity G is 7 m above the keel (KG). Measure OG down from point O at the waterline, so OG = d − KG = −2 m.</p>
+<section aria-labelledby="s1">
+<h2 id="s1">1. What a diffraction solver misses</h2>
+<ul>
+<li>A rolling hull sends waves out across the water. The energy they carry away gives rise to <strong>radiation damping</strong>.
+    <ul>
+    <li>A linear potential flow solver calculates the roll coefficient B<sub>44</sub>(ω) at each angular frequency ω.</li>
+    <li>It stays the same when the roll amplitude changes at a fixed frequency.</li>
+    <li>The solver treats the water as inviscid. It misses two ways the hull loses energy to the surrounding water: eddy making and skin friction.</li>
+    </ul>
+</li>
+<li><strong>Eddy making</strong> is shown in <em><a href="#fig-1">Figure 1</a></em>.
+    <ul>
+    <li>Water cannot follow the abrupt turn from the bottom to the side. Flow separates at the sharp corner, or chine.</li>
+    <li>Each half cycle sheds a vortex. The resulting pressure difference resists roll.</li>
+    <li>On a wide box the chine moves quickly and the force acts far from the roll axis. Both effects increase the resisting moment.</li>
+    <li>The vortices grow with roll amplitude, so the equivalent linear coefficient grows in proportion to the amplitude.</li>
+    </ul>
+</li>
+</ul>
 
-<figure>
+<figure id="fig-1" class="rd-anim">
+<div class="plot">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" role="img" aria-labelledby="fig1-title fig1-desc">
+<title id="fig1-title">Eddy making at the sharp bilge corners of a rolling box hull</title>
+<desc id="fig1-desc">A box hull section rolls about its centre of gravity. Vortices shed from both sharp bilge corners each half cycle. The vortices grow as the roll amplitude steps from 3 to 5 to 10 degrees. The still frame shows the 10 degree stage.</desc>
+<rect x="0" y="130" width="560" height="170" fill="#deedf6"/>
+<path d="M0 130 H560" stroke="#2f5d8a" stroke-dasharray="8 4" stroke-width="2"/>
+<path d="M280 30 V205" stroke="#405268" stroke-dasharray="3 4" stroke-width="1.3"/>
+<g class="a rd-roll-e">
+    <rect x="130" y="100" width="300" height="80" fill="#fff" stroke="#253c51" stroke-width="3"/>
+    <path d="M280 180 V40" stroke="#253c51" stroke-width="1.5"/>
+    <circle cx="280" cy="110" r="4.5" fill="#0d7680"/>
+    <circle cx="130" cy="180" r="5" fill="#253c51"/>
+    <circle cx="430" cy="180" r="5" fill="#253c51"/>
+</g>
+<g transform="translate(106 204)"><g class="a rd-vx"><g class="a rd-spin-r">
+    <circle r="16" fill="#2a6fb0" fill-opacity=".14"/>
+    <path d="M0 0c2-3 7-2 7 2s-5 8-10 6-8-9-3-14 14-3 14 6" fill="none" stroke="#2a6fb0" stroke-width="2.4" stroke-linecap="round"/>
+</g></g></g>
+<g transform="translate(454 204)"><g class="a rd-vx"><g class="a rd-spin">
+    <circle r="16" fill="#2a6fb0" fill-opacity=".14"/>
+    <path d="M0 0c2-3 7-2 7 2s-5 8-10 6-8-9-3-14 14-3 14 6" fill="none" stroke="#2a6fb0" stroke-width="2.4" stroke-linecap="round" transform="scale(-1 1)"/>
+</g></g></g>
+<text x="292" y="40">Roll angle φ</text>
+<text x="16" y="30" class="sm">Roll amplitude</text>
+<g class="a rd-st1"><text x="16" y="54" class="big">φ<tspan font-size="14" dy="4">a</tspan><tspan dy="-4"> = 3°</tspan></text><text x="16" y="76" class="sm">B<tspan font-size="10" dy="3">E</tspan><tspan dy="-3"> = 210.4 MN·m·s/rad</tspan></text></g>
+<g class="a rd-st2"><text x="16" y="54" class="big">φ<tspan font-size="14" dy="4">a</tspan><tspan dy="-4"> = 5°</tspan></text><text x="16" y="76" class="sm">B<tspan font-size="10" dy="3">E</tspan><tspan dy="-3"> = 350.7 MN·m·s/rad</tspan></text></g>
+<g class="a rd-st3"><text x="16" y="54" class="big">φ<tspan font-size="14" dy="4">a</tspan><tspan dy="-4"> = 10°</tspan></text><text x="16" y="76" class="sm">B<tspan font-size="10" dy="3">E</tspan><tspan dy="-3"> = 701.3 MN·m·s/rad</tspan></text></g>
+<path d="M437 176 L478 156" stroke="#405268" stroke-width="1.3"/>
+<text x="482" y="156">Bilge</text>
+<text x="482" y="174">corner</text>
+<path d="M454 230 V252" stroke="#405268" stroke-width="1.3"/>
+<text x="454" y="270" text-anchor="middle">Shed vortex</text>
+<text x="16" y="292" class="sm">Time compressed: one roll cycle in 3 s (7.27 s at full scale). Angles to scale.</text>
+</svg>
+<button type="button" class="rd-play" aria-controls="fig-1" hidden>Pause animation</button>
+</div>
+<figcaption><strong>Figure 1.</strong> Eddy making. Flow separates at each sharp bilge corner and sheds a vortex every half cycle. The animation steps the roll amplitude through the three trial values of <em><a href="#tab-2">Table 2</a></em>; the vortices and B<sub>E</sub> grow with it. The still frame shows the 10° stage.</figcaption>
+</figure>
+
+<ul>
+<li><strong>Skin friction</strong> is shown in <em><a href="#fig-2">Figure 2</a></em>.
+    <ul>
+    <li>Water shears along the wetted plating inside a thin boundary layer.</li>
+    <li>On a full-size box with sharp chines, this shear accounts for a small fraction of the viscous moment: 1.67 of 352.3 MN·m·s/rad at 5°.</li>
+    <li>It can matter more in a scale model.</li>
+    </ul>
+</li>
+</ul>
+
+<figure id="fig-2" class="rd-anim">
+<div class="plot">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 290" role="img" aria-labelledby="fig2-title fig2-desc">
+<title id="fig2-title">Skin friction in the boundary layer along the wetted hull</title>
+<desc id="fig2-desc">The same box hull section rolls 5 degrees each way. A thin boundary layer covers the wetted surface. Arrows show the flow relative to the hull, tangential to the bottom and sides. They are longest when the hull passes upright and reverse each half cycle. A note states that skin friction is small for a barge.</desc>
+<rect x="0" y="130" width="560" height="160" fill="#deedf6"/>
+<path d="M0 130 H560" stroke="#2f5d8a" stroke-dasharray="8 4" stroke-width="2"/>
+<g class="a rd-roll-f">
+    <rect x="130" y="100" width="300" height="80" fill="#fff" stroke="#253c51" stroke-width="3"/>
+    <path d="M122 124 V188 H438 V124 H430 V180 H130 V124 Z" fill="#c4661f" fill-opacity=".35"/>
+    <path d="M122 124 V188 H438 V124" fill="none" stroke="#c4661f" stroke-width="1.5"/>
+    <path d="M130 130 V180 H430 V130" fill="none" stroke="#253c51" stroke-width="4"/>
+    <circle cx="280" cy="110" r="4.5" fill="#0d7680"/>
+    <g fill="none" stroke="#253c51" stroke-width="2.2" stroke-linecap="round">
+        <g transform="translate(180 202)"><g class="a rd-fh"><path d="M-14 0H11M4-5l8 5-8 5"/></g></g>
+        <g transform="translate(250 202)"><g class="a rd-fh"><path d="M-14 0H11M4-5l8 5-8 5"/></g></g>
+        <g transform="translate(330 202)"><g class="a rd-fh"><path d="M-14 0H11M4-5l8 5-8 5"/></g></g>
+        <g transform="translate(400 202)"><g class="a rd-fh"><path d="M-14 0H11M4-5l8 5-8 5"/></g></g>
+        <g transform="translate(108 158)"><g class="a rd-fp"><path d="M0-12V9M-5 2l5 8 5-8"/></g></g>
+        <g transform="translate(452 158)"><g class="a rd-fs"><path d="M0-12V9M-5 2l5 8 5-8"/></g></g>
+    </g>
+</g>
+<path d="M436 150 L476 112" stroke="#405268" stroke-width="1.3"/>
+<text x="470" y="88">Wetted</text>
+<text x="470" y="106">surface</text>
+<path d="M215 190 V228" stroke="#405268" stroke-width="1.3"/>
+<text x="215" y="244" text-anchor="middle">Boundary layer (thickness exaggerated)</text>
+<path d="M400 214 V228" stroke="#405268" stroke-width="1.3"/>
+<text x="460" y="244" text-anchor="middle">Flow along hull</text>
+<text x="16" y="276" class="sm">Skin friction at 5°: 1.67 of 352.3 MN·m·s/rad (0.5%). Small for a full-size barge.</text>
+<text x="16" y="30" class="sm">Roll amplitude 5°, one cycle in 4 s</text>
+</svg>
+<button type="button" class="rd-play" aria-controls="fig-2" hidden>Pause animation</button>
+</div>
+<figcaption><strong>Figure 2.</strong> Skin friction. A thin boundary layer covers the wetted surface. The flow relative to the hull runs tangential to the plating, peaks as the hull passes upright and reverses each half cycle. The still frame shows the upright position.</figcaption>
+</figure>
+
+<ul>
+<li>Check the hull sections first.
+    <ul>
+    <li>A rounded bilge changes where the flow separates.</li>
+    <li>For a measurable radius, use a sectional method such as Ikeda's that includes the radius. The sharp-corner formula in <em><a href="#s3">Section 3</a></em> has no way to account for it.</li>
+    </ul>
+</li>
+</ul>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">2. Roll period of a 100 m box barge</h2>
+<ul>
+<li><em><a href="#tab-1">Table 1</a></em> lists the hull, the assumptions and the derived roll properties. <em><a href="#fig-3">Figure 3</a></em> shows the section.
+    <ul>
+    <li>A rectangular hull with no bilge keels or other appendages, at zero forward speed and with no current.</li>
+    <li>OG is measured down from point O at the waterline, so OG = d − KG = −2 m.</li>
+    <li>For this box the transverse metacentric height is d/2 + B²/(12d) − KG = 2.5 + 15 − 7 = 10.5 m.</li>
+    </ul>
+</li>
+</ul>
+
+<table id="tab-1">
+<caption><strong>Table 1.</strong> Barge particulars, assumptions and derived roll properties.</caption>
+<thead>
+<tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Value</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Length, beam, draught</th><td>L, B, d</td><td>100 m, 30 m, 5 m</td></tr>
+<tr><th scope="row">Centre of gravity above keel</th><td>KG</td><td>7 m</td></tr>
+<tr><th scope="row">Seawater density, gravity</th><td>ρ, g</td><td>1,025 kg/m³, 9.80665 m/s²</td></tr>
+<tr><th scope="row">Displacement mass, ρLBd</th><td>m</td><td>15,375 t</td></tr>
+<tr><th scope="row">Roll stiffness, mg × 10.5 m</th><td>C<sub>44</sub></td><td>1,583 MN·m/rad</td></tr>
+<tr><th scope="row">Roll radius of gyration (assumed 0.35B)</th><td>k<sub>xx</sub></td><td>10.5 m</td></tr>
+<tr><th scope="row">Hull roll inertia, mk<sub>xx</sub>²</th><td>I<sub>44</sub></td><td>1.695 × 10⁹ kg·m²</td></tr>
+<tr><th scope="row">Added roll inertia (assumed)</th><td>A<sub>44</sub></td><td>0.25I<sub>44</sub></td></tr>
+<tr><th scope="row">Natural frequency, period</th><td>ω<sub>n</sub>, 2π/ω<sub>n</sub></td><td>0.8644 rad/s, 7.27 s</td></tr>
+<tr><th scope="row">Critical damping</th><td>B<sub>crit</sub></td><td>3,663 MN·m·s/rad</td></tr>
+</tbody>
+</table>
+
+<figure id="fig-3">
 <div class="plot">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 225" role="img" aria-labelledby="section-title section-desc">
 <title id="section-title">Transverse section of the 30 m wide barge</title>
@@ -181,37 +359,86 @@ rootPath: "../"
 <text x="365" y="195" text-anchor="end">Sharp chine</text>
 </svg>
 </div>
-<figcaption><strong>Figure 1.</strong> The chine sits 15 m outboard and 7 m below the roll axis. At 5° amplitude and a period of 7.27 s, it reaches a speed of 1.25 m/s from roll alone.</figcaption>
+<figcaption><strong>Figure 3.</strong> Barge section. The chine sits 15 m outboard and 7 m below the roll axis. At 5° amplitude and a period of 7.27 s, it reaches a speed of 1.25 m/s from roll alone.</figcaption>
 </figure>
 
-<p>Use seawater density ρ = 1,025 kg/m³ and gravity g = 9.80665 m/s². The displacement mass m = ρLBd is 15,375 tonnes. For this box the transverse metacentric height is d/2 + B²/(12d) − KG = 2.5 + 15 − 7 = 10.5 m.</p>
 <ul>
-<li>Roll stiffness C<sub>44</sub> = mg × 10.5 m = 1,583 MN·m/rad.</li>
-<li>Assume a roll radius of gyration k<sub>xx</sub> = 0.35B = 10.5 m. The hull inertia I<sub>44</sub> = mk<sub>xx</sub>² = 1.695 × 10⁹ kg·m².</li>
+<li>The natural frequency and critical damping both use the total roll inertia, as in the equations below.
+    <ul>
+    <li>For a real hull, run the solver with no external damping and read the added roll inertia A<sub>44</sub> at a trial frequency.</li>
+    <li>Update the frequency with the first equation, read A<sub>44</sub> again and repeat until the frequency settles.</li>
+    <li>Use that same inertia to calculate critical damping.</li>
+    </ul>
+</li>
 </ul>
-<p>For a real hull, run the solver with no external damping. Read the added roll inertia A<sub>44</sub> at a trial frequency. Update the frequency with the first equation below and read A<sub>44</sub> again. Repeat until the frequency settles. Use that same inertia to calculate critical damping.</p>
 <p class="eq">ω<sub>n</sub> = √[C<sub>44</sub> / (I<sub>44</sub> + A<sub>44</sub>)]<br>
 B<sub>crit</sub> = 2√[C<sub>44</sub> (I<sub>44</sub> + A<sub>44</sub>)]</p>
-<p>This example has no diffraction run. Assume A<sub>44</sub> = 0.25I<sub>44</sub>. That gives ω<sub>n</sub> = 0.8644 rad/s, a natural period of 2π/ω<sub>n</sub> = 7.27 s and B<sub>crit</sub> = 3,663 MN·m·s/rad. Radiation damping remains unknown.</p>
+<ul>
+<li>This example has no diffraction run, so A<sub>44</sub> = 0.25I<sub>44</sub> is assumed (<em><a href="#tab-1">Table 1</a></em>).
+    <ul>
+    <li>That gives ω<sub>n</sub> = 0.8644 rad/s, a natural period of 2π/ω<sub>n</sub> = 7.27 s and B<sub>crit</sub> = 3,663 MN·m·s/rad.</li>
+    <li>Radiation damping remains unknown.</li>
+    </ul>
+</li>
+</ul>
 </section>
 
-<section aria-labelledby="viscous">
-<h2 id="viscous">3. Turn the viscous moment into a linear coefficient</h2>
-<p>Eddy drag opposes the roll rate and grows with its square. Call the quadratic coefficient B<sub>2</sub>. A linear damper removes the same energy over one sinusoidal cycle when B<sub>E</sub> = 8 B<sub>2</sub> ωφ<sub>a</sub> / (3π). Here φ<sub>a</sub> is the angle from upright to one extreme, in radians.</p>
-<h3>Eddy making at 5°</h3>
-<p>Chakrabarti's equation 35 gives this equivalent linear coefficient directly. Set H = B/(2d) = 3 and q = OG/d = −0.4. Use φ<sub>a</sub> = 5π/180 = 0.08727 rad and ω = ω<sub>n</sub>.</p>
+<section aria-labelledby="s3">
+<h2 id="s3">3. Viscous moment as a linear coefficient</h2>
+<ul>
+<li>Eddy drag opposes the roll rate and grows with its square. Call the quadratic coefficient B<sub>2</sub>.
+    <ul>
+    <li>A linear damper removes the same energy over one sinusoidal cycle when B<sub>E</sub> = 8 B<sub>2</sub> ωφ<sub>a</sub> / (3π).</li>
+    <li>Here φ<sub>a</sub> is the angle from upright to one extreme, in radians.</li>
+    </ul>
+</li>
+</ul>
+
+<h3>3.1 Eddy making at 5°</h3>
+<ul>
+<li>Chakrabarti's equation 35 gives the equivalent linear coefficient directly <em><a href="#ref-1">[1]</a></em>.
+    <ul>
+    <li>Set H = B/(2d) = 3 and q = OG/d = −0.4.</li>
+    <li>Use φ<sub>a</sub> = 5π/180 = 0.08727 rad and ω = ω<sub>n</sub>.</li>
+    </ul>
+</li>
+</ul>
 <p class="eq">B<sub>E</sub> = (2/π) ρLd⁴ (H² + 1 − q) [H² + (1 − q)²] φ<sub>a</sub> ω<br>
 = (2/π) × 1,025 × 100 × 5⁴ × 10.40 × 10.96 × 0.08727 × 0.8644<br>
 ≈ <strong>350.7 MN·m·s/rad</strong></p>
-<p>For this hull, B<sub>2</sub> = 5.48 × 10⁹ N·m·s²/rad². At the assumed period, each extra degree of roll adds 70.1 MN·m·s/rad of eddy damping.</p>
-<h3>Skin friction at 5°</h3>
-<p>Use Kato's turbulent correction with kinematic viscosity ν = 1.19 × 10⁻⁶ m²/s. For a block coefficient of 1, the empirical wetted area S = L(1.7d + B) is 3,850 m². The effective friction radius r = (1.032S/L − 2OG)/π is 13.92 m.</p>
+<ul>
+<li>For this hull, B<sub>2</sub> = 5.48 × 10⁹ N·m·s²/rad².
+    <ul>
+    <li>At the assumed period, each extra degree of roll adds 70.1 MN·m·s/rad of eddy damping.</li>
+    </ul>
+</li>
+</ul>
+
+<h3>3.2 Skin friction at 5°</h3>
+<ul>
+<li>Use Kato's turbulent correction <em><a href="#ref-1">[1]</a></em> with kinematic viscosity ν = 1.19 × 10⁻⁶ m²/s.
+    <ul>
+    <li>For a block coefficient of 1, the empirical wetted area S = L(1.7d + B) is 3,850 m².</li>
+    <li>The effective friction radius r = (1.032S/L − 2OG)/π is 13.92 m.</li>
+    </ul>
+</li>
+</ul>
 <p class="eq">B<sub>F</sub> = 0.787ρSr² √(ων) [1 + 0.00814 (r²φ<sub>a</sub>²ω/ν)<sup>0.386</sup>]<br>
 ≈ <strong>1.67 MN·m·s/rad</strong></p>
-<p>Eddy making supplies 99.5% of the viscous damping at 5°. Add the two coefficients before rounding. Divide their sum by B<sub>crit</sub> to express the viscous part as a fraction of critical damping.</p>
 
-<table>
-<caption><strong>Table 1.</strong> Trial roll amplitudes at 7.27 s. All three coefficients are in MN·m·s/rad. The last column excludes radiation.</caption>
+<h3>3.3 Results at three amplitudes</h3>
+<ul>
+<li><em><a href="#tab-2">Table 2</a></em> and <em><a href="#fig-4">Figure 4</a></em> give both components at 3°, 5° and 10°.
+    <ul>
+    <li>Eddy making supplies 99.5% of the viscous damping at 5°. The friction share falls from 0.62% at 3° to 0.34% at 10°.</li>
+    <li>Add the two coefficients before rounding.</li>
+    <li>Divide their sum by B<sub>crit</sub> to express the viscous part as a fraction of critical damping.</li>
+    </ul>
+</li>
+</ul>
+
+<table id="tab-2">
+<caption><strong>Table 2.</strong> Trial roll amplitudes at 7.27 s. All three coefficients are in MN·m·s/rad. The last column excludes radiation.</caption>
 <thead>
 <tr>
     <th scope="col">Roll</th>
@@ -227,43 +454,145 @@ B<sub>crit</sub> = 2√[C<sub>44</sub> (I<sub>44</sub> + A<sub>44</sub>)]</p>
 <tr><th scope="row">10°</th><td>701.32</td><td>2.41</td><td>703.7</td><td>19.21%</td></tr>
 </tbody>
 </table>
+
+<figure id="fig-4">
+<div class="plot">
+<svg class="wide" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220" role="img" aria-labelledby="fig4-title fig4-desc">
+<title id="fig4-title">Viscous roll damping by component and roll amplitude</title>
+<desc id="fig4-desc">Stacked bars of the damping to add to the solver. At 3 degrees, eddy 210.40 and friction 1.32, total 211.7. At 5 degrees, eddy 350.66 and friction 1.67, total 352.3. At 10 degrees, eddy 701.32 and friction 2.41, total 703.7. The friction share falls from 0.62 to 0.47 to 0.34 percent.</desc>
+<g stroke="#cfd6e0" stroke-width="1">
+    <path d="M60 36 V170 M160 36 V170 M260 36 V170 M360 36 V170 M460 36 V170"/>
+</g>
+<g class="sm" text-anchor="middle">
+    <text x="60" y="188" class="sm">0</text><text x="160" y="188" class="sm">200</text><text x="260" y="188" class="sm">400</text><text x="360" y="188" class="sm">600</text><text x="460" y="188" class="sm">800</text>
+</g>
+<text x="260" y="210" class="sm" text-anchor="middle">Damping to add, MN·m·s/rad</text>
+<rect x="60" y="8" width="12" height="12" rx="2" fill="#2a6fb0"/><text x="78" y="19" class="sm">Eddy making</text>
+<rect x="180" y="8" width="12" height="12" rx="2" fill="#c4661f"/><text x="198" y="19" class="sm">Skin friction</text>
+<text x="52" y="62" text-anchor="end">3°</text>
+<text x="52" y="107" text-anchor="end">5°</text>
+<text x="52" y="152" text-anchor="end">10°</text>
+<rect x="60" y="44" width="105.2" height="26" fill="#2a6fb0"><title>3°: eddy 210.40 MN·m·s/rad (99.38%)</title></rect>
+<rect x="166.2" y="44" width="1.5" height="26" fill="#c4661f"><title>3°: friction 1.32 MN·m·s/rad (0.62%)</title></rect>
+<rect x="60" y="89" width="175.3" height="26" fill="#2a6fb0"><title>5°: eddy 350.66 MN·m·s/rad (99.53%)</title></rect>
+<rect x="236.3" y="89" width="1.5" height="26" fill="#c4661f"><title>5°: friction 1.67 MN·m·s/rad (0.47%)</title></rect>
+<rect x="60" y="134" width="350.7" height="26" fill="#2a6fb0"><title>10°: eddy 701.32 MN·m·s/rad (99.66%)</title></rect>
+<rect x="411.7" y="134" width="1.5" height="26" fill="#c4661f"><title>10°: friction 2.41 MN·m·s/rad (0.34%)</title></rect>
+<text x="176" y="62" class="sm halo">211.7; friction 0.62%</text>
+<text x="246" y="107" class="sm halo">352.3; friction 0.47%</text>
+<text x="422" y="152" class="sm halo">703.7; friction 0.34%</text>
+</svg>
+</div>
+<figcaption><strong>Figure 4.</strong> Damping to add by component, from <em><a href="#tab-2">Table 2</a></em>. The friction segment is drawn at a minimum width of 1.5 px so that it stays visible; its share falls as amplitude rises because eddy damping grows in proportion to φ<sub>a</sub> and friction grows more slowly.</figcaption>
+</figure>
 </section>
 
-<section aria-labelledby="solver">
-<h2 id="solver">4. Enter the coefficient in OrcaWave or AQWA</h2>
-<p>For the 5° trial, enter a positive roll coefficient of 352,300 kN·m·s/rad if the model uses kN, metres and seconds. Check the units and roll axis first. The added coefficient stays constant across the frequency range in each run.</p>
+<section aria-labelledby="s4">
+<h2 id="s4">4. Entering the coefficient in OrcaWave or AQWA</h2>
 <ul>
-<li><strong>OrcaWave.</strong> On the Constraints page, put the value in row 4, column 4 of the <a href="https://www.orcina.com/webhelp/OrcaWave/Content/html/Data%2CConstraints.htm">external damping matrix</a>. Leave the <a href="https://www.orcina.com/webhelp/OrcaWave/Content/html/Results%2CRolldamping.htm">roll damping target</a> off. That option takes a total percentage of critical damping, which includes radiation.</li>
-<li><strong>AQWA.</strong> In data category 7, put the value in the fourth coefficient of row 4 of the <a href="https://ansyshelp.ansys.com/public/views/secured/corp/v251/en/aqwa_ref/aqwaref_deck7_fiam_fidp.html">FIDP damping matrix</a>. Preserve any other entries. A second FIDP matrix overwrites the first.</li>
+<li><em><a href="#tab-3">Table 3</a></em> gives where the coefficient goes in each program.
+    <ul>
+    <li>For the 5° trial, enter a positive roll coefficient of 352,300 kN·m·s/rad if the model uses kN, metres and seconds.</li>
+    <li>Check the units and roll axis first.</li>
+    <li>The added coefficient stays constant across the frequency range in each run.</li>
+    </ul>
+</li>
 </ul>
-<p>Rerun the model with all six degrees of freedom coupled. In beam seas, sway affects roll. For a regular wave, multiply the magnitude of the roll response amplitude operator (RAO) by the wave amplitude. If the result is 3°, try 211.7 in place of 352.3 MN·m·s/rad. Repeat until the calculated roll matches the angle used for damping.</p>
-<p>For irregular seas, use the roll rate spectrum to find the standard deviation of roll rate σ<sub>v</sub> in rad/s. For a Gaussian roll rate, the equivalent eddy coefficient is √(8/π) B<sub>2</sub> σ<sub>v</sub>. Update it as the response changes.</p>
-<p>Once the response settles, read B<sub>44</sub> at the natural frequency. Report the period, roll amplitude, inertia assumptions and both contributions. The total damping ratio is [B<sub>44</sub>(ω<sub>n</sub>) + B<sub>E</sub> + B<sub>F</sub>] / B<sub>crit</sub>. The example alone cannot give a total or a design amplitude.</p>
+
+<table id="tab-3">
+<caption><strong>Table 3.</strong> Where to enter the extra roll damping.</caption>
+<thead>
+<tr><th scope="col">Program</th><th scope="col">Location</th><th scope="col">Watch for</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">OrcaWave</th><td class="l">Constraints page, row 4, column 4 of the <a href="https://www.orcina.com/webhelp/OrcaWave/Content/html/Data%2CConstraints.htm">external damping matrix</a> <em><a href="#ref-4">[4]</a></em></td><td class="l">Leave the <a href="https://www.orcina.com/webhelp/OrcaWave/Content/html/Results%2CRolldamping.htm">roll damping target</a> off. That option takes a total percentage of critical damping, which includes radiation <em><a href="#ref-5">[5]</a></em>.</td></tr>
+<tr><th scope="row">AQWA</th><td class="l">Data category 7, fourth coefficient of row 4 of the <a href="https://ansyshelp.ansys.com/public/views/secured/corp/v251/en/aqwa_ref/aqwaref_deck7_fiam_fidp.html">FIDP damping matrix</a> <em><a href="#ref-6">[6]</a></em></td><td class="l">Preserve any other entries. A second FIDP matrix overwrites the first.</td></tr>
+</tbody>
+</table>
+
+<ul>
+<li>Rerun the model with all six degrees of freedom coupled, then iterate on amplitude.
+    <ul>
+    <li>In beam seas, sway affects roll.</li>
+    <li>For a regular wave, multiply the magnitude of the roll response amplitude operator (RAO) by the wave amplitude.</li>
+    <li>If the result is 3°, try 211.7 in place of 352.3 MN·m·s/rad (<em><a href="#tab-2">Table 2</a></em>). Repeat until the calculated roll matches the angle used for damping.</li>
+    </ul>
+</li>
+<li>For irregular seas, linearise on the roll rate statistics <em><a href="#ref-3">[3]</a></em>.
+    <ul>
+    <li>Use the roll rate spectrum to find the standard deviation of roll rate σ<sub>v</sub> in rad/s.</li>
+    <li>For a Gaussian roll rate, the equivalent eddy coefficient is √(8/π) B<sub>2</sub> σ<sub>v</sub>. Update it as the response changes.</li>
+    </ul>
+</li>
+<li>Once the response settles, read B<sub>44</sub> at the natural frequency and report the result.
+    <ul>
+    <li>Report the period, roll amplitude, inertia assumptions and both contributions.</li>
+    <li>The total damping ratio is [B<sub>44</sub>(ω<sub>n</sub>) + B<sub>E</sub> + B<sub>F</sub>] / B<sub>crit</sub>.</li>
+    <li>The example alone cannot give a total or a design amplitude.</li>
+    </ul>
+</li>
+</ul>
 </section>
 
-<section aria-labelledby="pitfalls">
-<h2 id="pitfalls">5. Common pitfalls</h2>
+<section aria-labelledby="s5">
+<h2 id="s5">5. Common pitfalls</h2>
 <ul>
-<li><strong>Counting a loss twice.</strong> Entering the total as external damping counts radiation twice. If a separate drag model already covers an appendage, leave its drag out of the roll coefficient.</li>
-<li><strong>Using dry inertia.</strong> Omitting A<sub>44</sub> from both the frequency and critical damping calculations shortens the period to 6.50 s. It inflates the eddy percentage by 25% on this box.</li>
-<li><strong>Using the full swing.</strong> A roll from 5° port to 5° starboard has an amplitude of 5°. Using 10° doubles the eddy term. Convert degrees to radians before applying either formula.</li>
-<li><strong>Changing formulas mid-calculation.</strong> ITTC 2024 equation 46 uses 1.5q in the first bracket where Chakrabarti uses q. Here that changes 10.40 to 10.60. Record the version used.</li>
+<li><strong>Counting a loss twice.</strong>
+    <ul>
+    <li>Entering the total as external damping counts radiation twice.</li>
+    <li>If a separate drag model already covers an appendage, leave its drag out of the roll coefficient.</li>
+    </ul>
+</li>
+<li><strong>Using dry inertia.</strong>
+    <ul>
+    <li>Omitting A<sub>44</sub> from both the frequency and critical damping calculations shortens the period to 6.50 s.</li>
+    <li>It inflates the eddy percentage by 25% on this box.</li>
+    </ul>
+</li>
+<li><strong>Using the full swing.</strong>
+    <ul>
+    <li>A roll from 5° port to 5° starboard has an amplitude of 5°. Using 10° doubles the eddy term.</li>
+    <li>Convert degrees to radians before applying either formula.</li>
+    </ul>
+</li>
+<li><strong>Changing formulas mid-calculation.</strong>
+    <ul>
+    <li>ITTC 2024 equation 46 <em><a href="#ref-2">[2]</a></em> uses 1.5q in the first bracket where Chakrabarti uses q. Here that changes 10.40 to 10.60.</li>
+    <li>Record the version used.</li>
+    </ul>
+</li>
+<li><strong>Relying on one estimate near resonance.</strong>
+    <ul>
+    <li>If a decision depends on the resonant peak, repeat the analysis with lower viscous damping and check the estimate against a roll decay test.</li>
+    <li>Take particular care with wide, shallow hulls and a high centre of gravity.</li>
+    </ul>
+</li>
 </ul>
-<p>If a decision depends on the resonant peak, repeat the analysis with lower viscous damping and check the estimate against a roll decay test. Take particular care with wide, shallow hulls and a high centre of gravity.</p>
 </section>
 
 <section aria-labelledby="references">
 <h2 id="references">References</h2>
-<ul>
-<li>S. Chakrabarti (2001). <a href="https://doi.org/10.1016/S0029-8018(00)00036-6">Empirical calculation of roll damping for ships and barges</a>. <em>Ocean Engineering</em> 28, pp. 915 to 932. Equations 4, 8 to 10 and 35.</li>
-<li>ITTC (2024). <a href="https://www.ittc.info/media/11942/75-02-07-045.pdf">Estimation of Roll Damping</a>. Recommended procedure 7.5-02-07-04.5, revision 02. See equation 46 for barges.</li>
-<li>W. Zhao et al. (2018). <a href="https://doi.org/10.1016/j.oceaneng.2018.03.076">Current practice and research directions in hydrodynamics for FLNG-side-by-side offloading</a>. <em>Ocean Engineering</em> 158, pp. 99 to 110. See the discussion of stochastic linearisation.</li>
-</ul>
+<ol class="refs">
+<li id="ref-1">S. Chakrabarti (2001). <a href="https://doi.org/10.1016/S0029-8018(00)00036-6">Empirical calculation of roll damping for ships and barges</a>. <em>Ocean Engineering</em> 28, pp. 915 to 932. Equations 4, 8 to 10 and 35.</li>
+<li id="ref-2">ITTC (2024). <a href="https://www.ittc.info/media/11942/75-02-07-045.pdf">Estimation of Roll Damping</a>. Recommended procedure 7.5-02-07-04.5, revision 02. See equation 46 for barges.</li>
+<li id="ref-3">W. Zhao et al. (2018). <a href="https://doi.org/10.1016/j.oceaneng.2018.03.076">Current practice and research directions in hydrodynamics for FLNG-side-by-side offloading</a>. <em>Ocean Engineering</em> 158, pp. 99 to 110. See the discussion of stochastic linearisation.</li>
+<li id="ref-4">Orcina. <a href="https://www.orcina.com/webhelp/OrcaWave/Content/html/Data%2CConstraints.htm">OrcaWave help: Data, Constraints</a>.</li>
+<li id="ref-5">Orcina. <a href="https://www.orcina.com/webhelp/OrcaWave/Content/html/Results%2CRolldamping.htm">OrcaWave help: Results, Roll damping</a>.</li>
+<li id="ref-6">Ansys. <a href="https://ansyshelp.ansys.com/public/views/secured/corp/v251/en/aqwa_ref/aqwaref_deck7_fiam_fidp.html">AQWA reference manual: data category 7, FIAM and FIDP</a>.</li>
+</ol>
 </section>
 
 <section class="card" aria-labelledby="try">
 <h2 id="try">Try it</h2>
-<p>Run this Python example with the <a href="https://github.com/vamseeachanta/digitalmodel/blob/main/src/digitalmodel/hydrodynamics/roll_damping_components.py">digitalmodel roll damping module</a>. It prints the angle, the coefficient to add in MN·m·s/rad and the viscous percentage of critical damping.</p>
+<ul>
+<li>Run this Python example with the <a href="https://github.com/vamseeachanta/digitalmodel/blob/main/src/digitalmodel/hydrodynamics/roll_damping_components.py">digitalmodel roll damping module</a>.
+    <ul>
+    <li>It prints the angle, the coefficient to add in MN·m·s/rad and the viscous percentage of critical damping.</li>
+    <li>Check the 5° row against <code>5 352.3 9.62</code> (<em><a href="#tab-2">Table 2</a></em>).</li>
+    <li>Then replace the assumed added inertia with A<sub>44</sub> from the solver and see how the period and damping change.</li>
+    </ul>
+</li>
+</ul>
 <pre tabindex="0" aria-label="Python calculation for the three roll amplitudes"><code>from math import pi, radians, sqrt
 from digitalmodel.hydrodynamics import (
     roll_damping_components as rd,
@@ -296,11 +625,31 @@ for degrees in (3, 5, 10):
     percent = 100 * added / critical
     print(degrees, round(added / 1e6, 1),
           round(percent, 2))</code></pre>
-<p>Check the 5° row against <code>5 352.3 9.62</code>. Then replace the assumed added inertia with A<sub>44</sub> from the solver and see how the period and damping change.</p>
 </section>
 </article>
 </main>
     </div>
+
+<script>
+(function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var figs = document.querySelectorAll('#ae-roll-damping .rd-anim');
+    Array.prototype.forEach.call(figs, function (fig) {
+        var button = fig.querySelector('.rd-play');
+        if (!button) return;
+        function set(playing) {
+            fig.classList.toggle('is-playing', playing);
+            fig.classList.toggle('is-paused', !playing);
+            button.textContent = playing ? 'Pause animation' : 'Play animation';
+        }
+        set(!reduce);
+        button.hidden = false;
+        button.addEventListener('click', function () {
+            set(!fig.classList.contains('is-playing'));
+        });
+    });
+}());
+</script>
 
     <include src="partials/footer.html"></include>
 

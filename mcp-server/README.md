@@ -8,10 +8,10 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   OPTIONS answers 204 with CORS headers. No sessions, no server-sent events.
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
-- The nine read-only tools use public methods and data. They are `sn_fatigue_life`,
+- The ten read-only tools use public methods and data. They are `sn_fatigue_life`,
   `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
-  `bsee_production_lookup`, `pipe_burst`, `submerged_pipe_weight`, `mooring_catenary`
-  and `scatter_workability`. Eight calculators adapt digitalmodel functions.
+  `bsee_production_lookup`, `pipe_burst`, `submerged_pipe_weight`, `mooring_catenary`,
+  `scatter_workability` and `stability_weight`. Nine calculators adapt digitalmodel functions.
   The BSEE tool reads a bundled snapshot.
   Reference cases and the basis for intentional differences from the ports are in
   `tests/js/fixtures/mcp-golden.json`.
@@ -30,6 +30,13 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   The tool interpolates linearly between points and uses the nearest end limit beyond
   the curve. Zero total occurrence gives 0% with a warning. Use `weather_window`
   to assess continuous durations from a time series.
+- `stability_weight` checks lateral slip and uplift for one extreme cycle under
+  DNV-RP-F109 §3.6.2 (static only). Supply positive submerged weight and nonnegative
+  horizontal and lift peaks in N/m, the friction coefficient `mu_soil` and the safety
+  factor `gamma_sc`. Passive resistance defaults to zero. A positive
+  `passive_resistance_n_per_m` requires `passive_resistance_basis` of `initial_penetration`
+  or `prior_loading`. The governing check sets the required weight. The margin is
+  supplied minus required weight in N/m. The ratio is null for zero required weight.
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
   checks. Out-of-range values are refused, never clipped. Error text names the field and
   rule, never the value, and never includes a stack trace.

@@ -114,9 +114,6 @@ rootPath: "../"
 #ae-what-floating-wind-costs-levelised-cost-walk-through .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
 #ae-what-floating-wind-costs-levelised-cost-walk-through .refs{font:14px/1.5 system-ui,sans-serif}
 #ae-what-floating-wind-costs-levelised-cost-walk-through .refs li{margin:.35em 0;overflow-wrap:anywhere}
-#ae-what-floating-wind-costs-levelised-cost-walk-through .li-box{border:1px dashed var(--box-line);padding:6px 18px 10px;margin:28px 0;font:15px/1.55 system-ui,sans-serif}
-#ae-what-floating-wind-costs-levelised-cost-walk-through .li-box h2{border:0;margin-top:8px;padding-top:0}
-#ae-what-floating-wind-costs-levelised-cost-walk-through .signoff{font:600 14px system-ui,sans-serif;color:var(--ink2);margin-top:22px}
 #ae-what-floating-wind-costs-levelised-cost-walk-through .follow{margin-top:28px}
 #ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-bg{fill:var(--bg)}
 #ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-band{fill:var(--band)}
@@ -188,7 +185,6 @@ rootPath: "../"
 
 <article id="article">
 <p class="label">Energy Street · Offshore wind · Part 9</p>
-<p class="small">r1, 15 Dec 2026 · draft for owner review</p>
 <h1>What floating wind costs: a levelised cost walk-through</h1>
 
 <section class="summary" aria-labelledby="summary">
@@ -211,19 +207,19 @@ rootPath: "../"
 </section>
 
 <aside class="series" aria-label="Series">
-<p><strong>Series: Offshore wind farms.</strong> One part a week from January 2027. Each part reuses an engineering tool or article already built and states where the tools stop.</p>
+<p><strong>Series: Offshore wind farms.</strong> Each part reuses an engineering tool or article already built and states where the tools stop.</p>
 <ol>
-<li><a href="offshore-wind-farms-what-goes-in-cost-and-limits.html">What goes in, what it costs and what limits them</a>.</li>
-<li><a href="monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed.html">Monopiles and jackets: choosing a fixed foundation by water depth and seabed</a>.</li>
-<li><a href="floating-wind-mooring-by-water-depth-catenary-taut-tension-leg.html">Floating wind mooring against water depth: catenary, taut and tension leg</a>.</li>
-<li><a href="anchors-and-suction-caissons-for-offshore-wind.html">Anchors and suction caissons for wind</a>.</li>
-<li><a href="dynamic-inter-array-cables-for-floating-wind.html">Dynamic inter-array cables for floating wind</a>.</li>
-<li>Installation weather windows for wind farms (planned).</li>
-<li>Fatigue of welded details in wind foundations (planned).</li>
-<li>Corrosion and cathodic protection of wind foundations (planned).</li>
+<li>What goes in, what it costs and what limits them.</li>
+<li>Monopiles and jackets: choosing a fixed foundation by water depth and seabed.</li>
+<li>Floating wind mooring against water depth: catenary, taut and tension leg.</li>
+<li>Anchors and suction caissons for wind.</li>
+<li>Dynamic inter-array cables for floating wind.</li>
+<li>Installation weather windows for wind farms.</li>
+<li>Fatigue of welded details in wind foundations.</li>
+<li>Corrosion and cathodic protection of wind foundations.</li>
 <li>What floating wind costs: a levelised cost walk-through (this article).</li>
-<li>Turbine and tower loads in brief: where the tools stop (planned).</li>
-<li>Decommissioning and repowering (planned).</li>
+<li>Turbine and tower loads in brief: where the tools stop.</li>
+<li>Decommissioning and repowering.</li>
 </ol>
 <p>This article stands alone. It does not rely on the others being published.</p>
 </aside>
@@ -284,9 +280,11 @@ r.lcoe_usd_per_mwh                                   # 183.999
 r.capex_per_mwh, r.opex_per_mwh, r.decomex_per_mwh   # 140.272, 42.686, 1.040
 r.energy_discounted_mwh                              # 27,715,594</code></pre></li>
 <li><strong>Check against the source.</strong> The study gives USD 184 per MWh for this case <a href="#ref-1">[1]</a>; the engine gives 184.00. The library's own test holds the engine to that value.</li>
-<li><strong>The CAPEX per kW is high next to fixed wind.</strong> USD 7,854 per kW is close to NREL's 2024 floating reference of USD 7,349 per kW, and well above its fixed-bottom USD 5,411 <a href="#ref-2">[2]</a>. <a href="offshore-wind-farms-what-goes-in-cost-and-limits.html">Part 1</a> of this series breaks those down.</li>
+<li><strong>The CAPEX per kW is high next to fixed wind.</strong> USD 7,854 per kW is close to NREL's 2024 floating reference of USD 7,349 per kW, and well above its fixed-bottom USD 5,411 <a href="#ref-2">[2]</a>.</li>
 <li><strong>Cross-check with NREL's inputs.</strong> NREL's floating reference is 50 turbines of 12 MW in 739 m of water: CAPEX USD 7,349 per kW, OPEX USD 108 per kW a year, net capacity factor 38.2%, 25 years and a real WACC of 4.01% <a href="#ref-2">[2]</a>. Put into the engine with no escalation, those inputs give USD 173.0 per MWh against NREL's USD 181.
-<pre><code>n = ProjectEconomics(turbine_rating_mw=12, turbine_count=50, capacity_factor=0.382,
+<pre><code>from digitalmodel.floating_wind.economics import (
+    ProjectEconomics, FinancialParameters, CapexBreakdown, compute_lcoe)
+n = ProjectEconomics(turbine_rating_mw=12, turbine_count=50, capacity_factor=0.382,
         financial=FinancialParameters(discount_rate=0.0401, inflation_rate=0.0, design_life_years=25),
         capex=CapexBreakdown(turbine=1770, substructure=2192, mooring=0, array_cable=0,
                              export_cable=1428, installation=1959, development=0),
@@ -403,7 +401,7 @@ From <code>compute_lcoe(base_case())</code>: CAPEX lines are each line in USD pe
 s = [DriverScenario(name="hull -25%", changes=[LeverChange(path="capex.substructure", scale=0.75)]),
      DriverScenario(name="discount 8%", changes=[LeverChange(path="financial.discount_rate", value=0.08)])]
 [(x.name, x.lcoe_usd_per_mwh) for x in run_sweep(base_case(), s)]
-# [('hull -25%', 173.77), ('discount 8%', 210.33)]</code></pre></li>
+# [('hull -25%', 173.83), ('discount 8%', 210.34)]</code></pre></li>
 <li><strong>Check against the source.</strong> The public study gives single-lever results for the same base case. The engine lands within 2% of every one (<a href="#table-2">Table 2</a>).</li>
 </ul>
 <div class="tbl-scroll">
@@ -529,9 +527,9 @@ From <code>run_sweep</code>, one <code>DriverScenario</code> per bar. Cost lines
 <li><strong>Then life and OPEX.</strong> 20 years costs USD 14.5 more than 25; 30 years saves 8.3. OPEX at plus or minus 25% moves USD 10.7 either way, as much as the turbine or the hull.</li>
 <li><strong>The hull and the turbine are the cost lines that matter.</strong> At plus or minus 25% each moves about USD 10 per MWh. Mooring, cables and development are USD 2 to 3 each.</li>
 <li><strong>Hull steel mass through the trade space.</strong> <code>tradespace_economics.py</code> attaches this cost to each floater variant by scaling the substructure line with hull steel mass. Taking the 3,914 t steel mass of the public 15 MW reference semi-submersible <a href="#ref-6">[6]</a> as the reference, 20% less steel gives USD 175.9 and 20% more gives USD 192.1 per MWh.
-<pre><code>from digitalmodel.floating_wind.tradespace_economics import variant_lcoe
-variant_lcoe(v, base_case(), reference_steel_mass_t=3914.0)   # v: a semi variant with 3,131 t of hull steel
-# 175.86</code></pre></li>
+<code>variant_lcoe(variant, base_case(), reference_steel_mass_t=3914.0)</code> multiplies the substructure line by the variant's steel mass over the reference mass. For a semi-submersible variant with 3,131 t of hull steel, the same scaling through <code>run_sweep</code> is:
+<pre><code>run_sweep(base_case(), [DriverScenario(name="hull steel 3,131 t", changes=[
+    LeverChange(path="capex.substructure", scale=3131.0 / 3914.0)])])[0].lcoe_usd_per_mwh   # 175.86</code></pre></li>
 </ul>
 <figure id="figure-3">
 <div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
@@ -684,7 +682,7 @@ From <code>run_sweep</code>; scenario <em>n</em> holds the first <em>n</em> chan
         ("turbine", "substructure", "mooring", "array_cable", "export_cable", "installation", "development")]
 run_sweep(base_case(), [DriverScenario(name="pathway", changes=caps + [
     LeverChange(path="opex_per_kw_year", scale=0.64),
-    LeverChange(path="financial.design_life_years", value=30)])])[0].lcoe_usd_per_mwh   # 74.88</code></pre></li>
+    LeverChange(path="financial.design_life_years", value=30)])])[0].lcoe_usd_per_mwh   # 74.92</code></pre></li>
 <li>ORE Catapult's own chart reads about GBP 125 per MWh in 2027 and about GBP 38 to 40 in 2040, in 2020 prices (this article's reading of the chart) <a href="#ref-5">[5]</a>. Its pathway also lowers the real cost of capital to about 4.2%.</li>
 </ul></li>
 </ul>
@@ -711,7 +709,7 @@ run_sweep(base_case(), [DriverScenario(name="pathway", changes=caps + [
 <ul>
 <li><strong>The engine's base case is in the range of the public references</strong>, about USD 180 per MWh, for first commercial floating farms. NREL reaches a similar figure with a much lower capacity factor (38.2% against 50%) and a lower cost of capital.</li>
 <li><strong>The discount rate is the open question.</strong> The UK government's generation cost report lists hurdle rates of 9.6% to 13.3% in its Table 6 <a href="#ref-7">[7]</a>. At 9.6% the base case is USD 232.9 per MWh, and at 13.3% USD 289.0, from the same <code>run_sweep</code> call with <code>financial.discount_rate</code> changed. The bases differ (that report works in real 2024 money), so the comparison shows direction, not a forecast.</li>
-<li><strong>The two UK prices are in different money years</strong> and are not compared with each other or with the engine here. The levers that would bring them down (finance, capacity factor, scale) are the ones the 2023 to 2025 cost cycle pushed the wrong way, as set out in <a href="offshore-wind-farms-what-goes-in-cost-and-limits.html">Part 1</a>.</li>
+<li><strong>The two UK prices are in different money years</strong> and are not compared with each other or with the engine here. The levers that would bring them down (finance, capacity factor, scale) are the ones the 2023 to 2025 cost cycle pushed the wrong way.</li>
 </ul>
 </section>
 
@@ -745,23 +743,6 @@ run_sweep(base_case(), [DriverScenario(name="pathway", changes=caps + [
 <li><strong>Chart readings.</strong> The ORE Catapult levelised costs are read off a chart; the report gives no table of them.</li>
 <li><strong>Hull steel reference.</strong> The base case does not state the steel mass behind its USD 2,278 per kW. Using the public reference hull's mass as the anchor in <a href="#s4">Section 4</a> is an assumption.</li>
 </ul>
-</section>
-
-<p class="signoff">Draft for owner review, 15 Dec 2026</p>
-
-<section class="li-box" aria-labelledby="linkedin">
-<h2 id="linkedin">For LinkedIn</h2>
-<p><strong>On a floating wind farm, the discount rate moves the cost of energy more than any piece of steel.</strong></p>
-<p>Part 9 of the offshore wind series: a levelised cost walk-through, with an open engine run on a public floating base case.</p>
-<ul>
-<li>A 495 MW floating farm levelises to USD 184 per MWh. Capital is 76% of it.</li>
-<li>The turbine, the floating hull and 25 years of operations are about USD 42 per MWh each.</li>
-<li>Two points of discount rate either way span USD 160 to 210 per MWh. Cutting the hull cost by a quarter saves USD 10.</li>
-<li>Eight levers stacked take the case to USD 116 per MWh. Getting much lower needs bigger turbines and bigger farms.</li>
-<li>The UK's January 2026 auction cleared floating wind at GBP 216 per MWh in 2024 prices.</li>
-</ul>
-<p>Every number in the article comes from a function call that is shown, or from a public source with a date.</p>
-<p>Read it here: [link]</p>
 </section>
 
 <section aria-labelledby="references">

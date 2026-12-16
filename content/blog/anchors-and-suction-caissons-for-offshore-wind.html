@@ -1,0 +1,660 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Drag anchor, suction caisson or driven pile for floating and jacket wind foundations: the load each takes, capacity from open screening tools against public reference designs, and where the tools stop.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Anchors and suction caissons for offshore wind: what holds a floater or a jacket down">
+    <meta property="og:description" content="Drag anchor, suction caisson or driven pile for floating and jacket wind foundations: the load each takes, capacity from open screening tools against public reference designs, and where the tools stop.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/anchors-and-suction-caissons-for-offshore-wind.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Anchors and suction caissons for offshore wind: what holds a floater or a jacket down">
+    <meta name="twitter:description" content="Drag anchor, suction caisson or driven pile for floating and jacket wind foundations: the load each takes, capacity from open screening tools against public reference designs, and where the tools stop.">
+
+    <title>Anchors and suction caissons for offshore wind: what holds a floater or a jacket down | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/anchors-and-suction-caissons-for-offshore-wind.html#article",
+    "headline": "Anchors and suction caissons for offshore wind: what holds a floater or a jacket down",
+    "description": "Drag anchor, suction caisson or driven pile for floating and jacket wind foundations: the load each takes, capacity from open screening tools against public reference designs, and where the tools stop.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-16",
+    "dateModified": "2026-12-16",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/anchors-and-suction-caissons-for-offshore-wind.html",
+    "articleSection": "Energy Street · Offshore wind",
+    "wordCount": "3685"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Anchors and suction caissons for offshore wind: what holds a floater or a jacket down",
+            "item": "https://www.aceengineer.com/blog/anchors-and-suction-caissons-for-offshore-wind.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-anchors-and-suction-caissons-for-offshore-wind-reset">#ae-anchors-and-suction-caissons-for-offshore-wind :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-anchors-and-suction-caissons-for-offshore-wind{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-anchors-and-suction-caissons-for-offshore-wind:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-anchors-and-suction-caissons-for-offshore-wind[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-anchors-and-suction-caissons-for-offshore-wind *{box-sizing:border-box}
+#ae-anchors-and-suction-caissons-for-offshore-wind{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-anchors-and-suction-caissons-for-offshore-wind a{color:var(--link);text-underline-offset:.13em}
+#ae-anchors-and-suction-caissons-for-offshore-wind .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-anchors-and-suction-caissons-for-offshore-wind .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-anchors-and-suction-caissons-for-offshore-wind .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-anchors-and-suction-caissons-for-offshore-wind h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-anchors-and-suction-caissons-for-offshore-wind h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-anchors-and-suction-caissons-for-offshore-wind h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-anchors-and-suction-caissons-for-offshore-wind ul,#ae-anchors-and-suction-caissons-for-offshore-wind ol{padding-left:1.4em}
+#ae-anchors-and-suction-caissons-for-offshore-wind li{margin:.3em 0}
+#ae-anchors-and-suction-caissons-for-offshore-wind li ul{margin:.2em 0}
+#ae-anchors-and-suction-caissons-for-offshore-wind .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-anchors-and-suction-caissons-for-offshore-wind .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-anchors-and-suction-caissons-for-offshore-wind .series{border:1px solid var(--line);border-top:4px solid var(--teal);padding:8px 16px;margin:18px 0;font:14px/1.5 system-ui,sans-serif}
+#ae-anchors-and-suction-caissons-for-offshore-wind .series p{margin:4px 0}
+#ae-anchors-and-suction-caissons-for-offshore-wind .series ul{margin:4px 0}
+#ae-anchors-and-suction-caissons-for-offshore-wind figure{margin:22px 0}
+#ae-anchors-and-suction-caissons-for-offshore-wind .fig-scroll{overflow-x:auto}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg.chart{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line)}
+#ae-anchors-and-suction-caissons-for-offshore-wind figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-anchors-and-suction-caissons-for-offshore-wind .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-anchors-and-suction-caissons-for-offshore-wind .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-anchors-and-suction-caissons-for-offshore-wind table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-anchors-and-suction-caissons-for-offshore-wind caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-anchors-and-suction-caissons-for-offshore-wind th,#ae-anchors-and-suction-caissons-for-offshore-wind td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-anchors-and-suction-caissons-for-offshore-wind th:first-child,#ae-anchors-and-suction-caissons-for-offshore-wind td:first-child{text-align:left}
+#ae-anchors-and-suction-caissons-for-offshore-wind td.t,#ae-anchors-and-suction-caissons-for-offshore-wind th.t{text-align:left}
+#ae-anchors-and-suction-caissons-for-offshore-wind thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-anchors-and-suction-caissons-for-offshore-wind tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-anchors-and-suction-caissons-for-offshore-wind .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-anchors-and-suction-caissons-for-offshore-wind .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-anchors-and-suction-caissons-for-offshore-wind .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-anchors-and-suction-caissons-for-offshore-wind .li-box{border:1px dashed var(--box-line);padding:6px 18px 10px;margin:28px 0;font:15px/1.55 system-ui,sans-serif}
+#ae-anchors-and-suction-caissons-for-offshore-wind .li-box h2{border:0;margin-top:8px;padding-top:0}
+#ae-anchors-and-suction-caissons-for-offshore-wind .signoff{font:600 14px system-ui,sans-serif;color:var(--ink2);margin-top:22px}
+#ae-anchors-and-suction-caissons-for-offshore-wind .follow{margin-top:28px}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-bg{fill:var(--bg)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-band{fill:var(--band)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-ink{fill:var(--ink)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-mut{fill:var(--muted)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .hit{fill:transparent}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .m-us{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .open{fill:var(--bg);stroke-width:2}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .m-us.open{stroke:var(--s1)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .m-au.open{stroke:var(--s2)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .m-ot.open{stroke:var(--s3)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .l-us{stroke:var(--s1)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .l-au{stroke:var(--s2)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .l-ot{stroke:var(--s3)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .pt:hover .hit{fill:var(--grid)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .t-lo{fill:var(--s1)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .t-hi{fill:var(--s2)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .pt:hover .t-lo,#ae-anchors-and-suction-caissons-for-offshore-wind svg .pt:hover .t-hi{opacity:.85}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .b-track{fill:var(--track)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .b-bar{fill:var(--teal)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-arrow{fill:var(--ink2)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .g-tur{fill:var(--s1)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .g-bos{fill:var(--s2)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .g-soft{fill:var(--s3)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .sea{fill:var(--note-bg)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .land{fill:var(--band);stroke:var(--line)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .cab-a{stroke:var(--s1);stroke-width:2;fill:none}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .cab-e{stroke:var(--s2);stroke-width:3;fill:none}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .wtg{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .oss{fill:var(--s2);stroke:var(--ink);stroke-width:1.2}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .tl{stroke:var(--ink2);stroke-width:2}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .ev-c{fill:var(--s2)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .ev-p{fill:var(--s1)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .ev-f{fill:var(--s3)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-ref{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 4}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-line{fill:none;stroke:var(--ink);stroke-width:1.5}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-soil{fill:var(--band);stroke:var(--line)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-steel{fill:var(--box);stroke:var(--ink);stroke-width:1.5}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-buoy{fill:var(--s3);stroke:var(--ink);stroke-width:1}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-load{stroke:var(--s2);stroke-width:3}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .c-loadhead{fill:var(--s2)}
+#ae-anchors-and-suction-caissons-for-offshore-wind svg .zone{fill:var(--s2);opacity:.18}
+#ae-anchors-and-suction-caissons-for-offshore-wind pre{overflow-x:auto;background:var(--note-bg);border:1px solid var(--line);padding:10px 12px;margin:12px 0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+#ae-anchors-and-suction-caissons-for-offshore-wind code{font:0.9em ui-monospace,Menlo,Consolas,monospace}
+@media print{
+#ae-anchors-and-suction-caissons-for-offshore-wind figure,#ae-anchors-and-suction-caissons-for-offshore-wind table{break-inside:avoid}
+#ae-anchors-and-suction-caissons-for-offshore-wind h2{break-after:avoid}
+}
+</style>
+
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-anchors-and-suction-caissons-for-offshore-wind" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Offshore wind · Part 4</p>
+<p class="small">r1, 16 Dec 2026 · draft for owner review</p>
+<h1>Anchors and suction caissons for offshore wind: what holds a floater or a jacket down</h1>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<ul>
+<li><strong>The anchor follows the load direction, and the load direction follows the mooring.</strong>
+<ul>
+<li>A catenary chain arrives at the seabed flat, so a drag anchor that takes only horizontal load is enough. A taut line or a tension leg pulls up, which needs a suction caisson or a pile (<a href="#figure-1">Figure 1</a>).</li>
+<li>Fixed jackets can stand on suction buckets in place of piles; that is the same caisson taking alternating tension and compression.</li>
+</ul></li>
+<li><strong>Drag anchors are light for the load they hold, but only in the right soil and direction.</strong>
+<ul>
+<li>On the US Navy handbook curves, a 10 t Stevpris Mk5 in soft clay holds 3,254 kN, 33 times its weight. An older Mk3 of the same weight holds 1,738 kN (<a href="#table-1">Table 1</a>).</li>
+<li>The 15 MW reference floater's still-water pull at each anchor is about 1,349 kN, which a 4 to 8 t anchor holds. The storm load of a 300 m reference array is 15,887 kN, and needs 56 t or more on the same curves, beyond their published end (<a href="#figure-2">Figure 2</a>) <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>.</li>
+</ul></li>
+<li><strong>A suction caisson's uplift capacity is set by the weaker of two mechanisms, and is proportional to clay strength.</strong>
+<ul>
+<li>A 5 m caisson, 15 m long, as used at the first commercial floating farm, holds 3,095 kN in 10 kPa clay and 12,379 kN in 40 kPa clay (<a href="#table-2">Table 2</a>) <a href="#ref-4">[4]</a>, <a href="#ref-6">[6]</a>.</li>
+<li>Below a length of 17.0 m (L/D 3.4) the wall pulls out of the soil plug; above it the plug comes up with the caisson (<a href="#figure-3">Figure 3</a>).</li>
+</ul></li>
+<li><strong>The open tools screen vertical capacity in uniform clay and horizontal drag anchor capacity, nothing more.</strong> Inclined load, sand under a suction bucket, cyclic loading, installation and shared anchors need site data and design methods the tools do not have (<a href="#s7">Section 7</a>).</li>
+</ul>
+</section>
+
+<aside class="series" aria-label="Series">
+<p><strong>Series: Offshore wind farms.</strong> One part a week from January 2027. Each part reuses an engineering tool or article already built and states where the tools stop.</p>
+<ol>
+<li>What goes in, what it costs and what limits them (planned).</li>
+<li>Monopiles and jackets: choosing a fixed foundation by water depth and seabed (planned).</li>
+<li>Floating wind mooring against water depth: catenary, taut and tension leg (planned).</li>
+<li>Anchors and suction caissons for wind (this article).</li>
+<li>Dynamic inter-array cables for floating wind (planned).</li>
+<li>Installation weather windows for wind farms (planned).</li>
+<li>Fatigue of welded details in wind foundations (planned).</li>
+<li>Corrosion and cathodic protection of wind foundations (planned).</li>
+<li>What floating wind costs: a levelised cost walk-through (planned).</li>
+<li>Turbine and tower loads in brief: where the tools stop (planned).</li>
+<li>Decommissioning and repowering (planned).</li>
+</ol>
+<p>This article stands alone. It does not rely on the others being published.</p>
+</aside>
+
+<nav aria-label="Contents"><p class="small"><a href="#s1">1. What an anchor has to hold</a> · <a href="#s2">2. Drag anchors</a> · <a href="#s3">3. Suction caissons</a> · <a href="#s4">4. Driven piles</a> · <a href="#s5">5. Suction bucket jackets</a> · <a href="#s6">6. Choosing</a> · <a href="#s7">7. Where the tools stop</a> · <a href="#s8">8. Limits of this article</a> · <a href="#references">References</a></p></nav>
+
+<section aria-labelledby="s1">
+<h2 id="s1">1. What an anchor has to hold</h2>
+<p>Each mooring line or foundation leg ends in the seabed. The anchor's job is set by the size and the direction of the load at that point.</p>
+<ul>
+<li><strong>Catenary mooring.</strong> Heavy chain lies on the seabed before it reaches the anchor, so the load at the anchor is close to horizontal.
+<ul>
+<li>The IEA 15 MW reference floater has three chain catenary lines in 200 m of water, anchors 837.6 m from the tower, 850 m of 185 mm R3 chain and a fairlead pretension of 2,437 kN at 56.4 degrees to the waterline <a href="#ref-1">[1]</a>.</li>
+<li>The horizontal part of the tension is the same all along a catenary line, so the still-water pull at the anchor is 2,437 x cos 56.4 degrees = 1,349 kN, before seabed friction on the grounded chain (this article's arithmetic). The vertical part, 2,030 kN, is carried by the hanging chain.</li>
+<li>Storm loads are much larger. A 300 m deep reference array of 67 of the same floaters gives a maximum factored anchor tension of 15,887 kN, in its parked extreme load case <a href="#ref-2">[2]</a>.</li>
+</ul></li>
+<li><strong>Taut and semi-taut mooring.</strong> Synthetic rope or wire reaches the seabed at an angle, so the anchor carries uplift as well as horizontal load. The footprint shrinks.
+<ul>
+<li>A floating wind design envelope prepared for the US regulator lists 3 to 12 lines per unit, suction caissons, piles, plate, helical, torpedo and gravity anchors, and says drag anchors are "possible but less likely" at California depths, where they "would require seabed footprint radii of multiple kilometers" <a href="#ref-3">[3]</a>.</li>
+</ul></li>
+<li><strong>Tension leg platforms.</strong> Vertical tendons carry the buoyancy surplus, so the anchor takes steady uplift plus wave cycles.</li>
+<li><strong>Jackets.</strong> Overturning from wind and waves pushes one leg down and pulls another up. Each foot sees compression and tension, so the foundation (pile or bucket) is an anchor for part of every cycle.</li>
+</ul>
+
+<figure id="figure-1">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 400" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f1-t">Figure 1. Three anchor families and the direction of the load each takes at the seabed</title>
+<desc id="f1-d">Schematic, not to scale, in three panels. Left: a drag embedment anchor buried in the seabed, with chain lying on the seabed and rising in a catenary to the floater; the load at the anchor is horizontal. Middle: a suction caisson, a short wide steel cylinder sealed at the top, embedded in clay, with a taut or semi-taut line leaving it at an angle; the load is inclined and includes uplift. Right: a driven pile, a long slender steel tube, with a vertical tendon or jacket leg above; the load is mainly vertical, in tension and compression.</desc>
+<rect class="c-bg" width="760" height="400"/>
+<rect class="sea" x="0" y="40" width="760" height="210"/>
+<rect class="c-soil" x="0" y="250" width="760" height="150"/>
+<text class="c-mut" x="10" y="30">Schematic, not to scale. Arrow: direction of the line load on the anchor.</text>
+<text class="c-mut" x="10" y="64">Sea</text><text class="c-mut" x="150" y="272">Seabed soil</text>
+<line class="c-grid" x1="253" x2="253" y1="40" y2="400"/>
+<line class="c-grid" x1="506" x2="506" y1="40" y2="400"/>
+<path class="c-line" d="M235 70 Q200 230 150 250 L60 250"/>
+<path class="c-steel" d="M40 262 L66 252 L66 258 L44 270Z"/><path class="c-steel" d="M44 262 L30 276 L54 276Z"/>
+<line class="c-load" x1="62" y1="250" x2="118" y2="250"/><path class="c-loadhead" d="M128 250 L116 244 L116 256Z"/>
+<text class="c-ink" font-weight="600" x="126" y="312" text-anchor="middle">Drag embedment anchor</text>
+<text class="c-ink" x="126" y="330" text-anchor="middle">Catenary chain, long footprint</text>
+<text class="c-ink" x="126" y="348" text-anchor="middle">Load at anchor: horizontal</text>
+<text class="c-mut" x="126" y="366" text-anchor="middle">No uplift allowed</text>
+<rect class="c-steel" x="355" y="230" width="44" height="70"/>
+<line class="c-line" x1="399" y1="262" x2="490" y2="90"/>
+<line class="c-load" x1="404" y1="252" x2="430" y2="203"/><path class="c-loadhead" d="M435 194 L424 202 L436 208Z"/>
+<text class="c-mut" x="342" y="228" text-anchor="end">sealed top</text>
+<text class="c-ink" font-weight="600" x="380" y="330" text-anchor="middle">Suction caisson</text>
+<text class="c-ink" x="380" y="348" text-anchor="middle">Taut or semi-taut line</text>
+<text class="c-ink" x="380" y="366" text-anchor="middle">Load: inclined, with uplift</text>
+<text class="c-mut" x="380" y="384" text-anchor="middle">Also: suction bucket jacket feet</text>
+<rect class="c-steel" x="540" y="236" width="18" height="140"/>
+<line class="c-line" x1="549" y1="236" x2="549" y2="70"/>
+<line class="c-load" x1="570" y1="240" x2="570" y2="186"/><path class="c-loadhead" d="M570 176 L564 188 L576 188Z"/>
+<text class="c-ink" font-weight="600" x="672" y="296" text-anchor="middle">Driven pile</text>
+<text class="c-ink" x="672" y="314" text-anchor="middle">Tendon or jacket leg</text>
+<text class="c-ink" x="672" y="332" text-anchor="middle">Load: vertical,</text>
+<text class="c-ink" x="672" y="350" text-anchor="middle">tension or compression</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. Three anchor families and the direction of the load each takes at the seabed</p>
+Schematic. Anchor families from the floating wind design envelope <a href="#ref-3">[3]</a> and the anchors and moorings fact sheet <a href="#ref-10">[10]</a>; gravity, plate, helical and torpedo anchors are not shown.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">2. Drag anchors: holding capacity against weight</h2>
+<p>A drag embedment anchor is laid on the seabed and pulled until its fluke buries and the line load reaches the proof load. It holds well in clay and sand when the pull is horizontal, and comes out when the line lifts it.</p>
+<ul>
+<li><strong>The tool.</strong> <code>digitalmodel</code> <code>geotechnical/anchors.py</code>, function <code>drag_anchor_capacity</code>, uses the power law H = m W<sup>b</sup> from the US Navy marine geotechnical handbook, with m and b for 23 anchor models in soft soil and in sand or stiff clay <a href="#ref-15">[15]</a>.
+<ul>
+<li>The test file <code>tests/geotechnical/test_anchor_published_checks.py</code> checks the law against the handbook's printed curves at 100 kips (45.4 t), within 8% for 15 model and soil pairs. It passes in the current library.</li>
+<li>Capacity per tonne falls as the anchor gets heavier. The handbook warns that a fixed ratio "may produce unsafe holding capacity predictions for large anchors" <a href="#ref-15">[15]</a>.</li>
+</ul></li>
+<li><strong>The call.</strong>
+<pre><code>from digitalmodel.geotechnical.anchors import drag_anchor_capacity, check_anchor_fos
+r = drag_anchor_capacity(10 * 9.80665, "soft_clay", "stevpris_mk5")
+r.holding_capacity_kn, r.efficiency    # 3254.2 kN, 33.18
+r = drag_anchor_capacity(40.36 * 9.80665, "soft_clay", "stevpris_mk5")
+r.holding_capacity_kn                  # 11747 kN
+check_anchor_fos(r.holding_capacity_kn, 15887, required_fos=1.0)
+# actual_fos=0.74, passes=False</code></pre></li>
+<li><strong>Against the reference loads.</strong> <a href="#table-1">Table 1</a> gives the weight each model needs.
+<ul>
+<li>The still-water pull of 1,349 kN needs 3.8 to 7.6 t of modern fluke anchor.</li>
+<li>The storm load of 15,887 kN needs 56 t of Mk5 in soft clay and more for the other models, all beyond the end of the handbook curves.</li>
+<li>The 300 m reference array sized a newer Stevpris Mk6 of 40.36 t, with an ultimate holding capacity of 1,600 t (15,691 kN) by an ABS relation for very soft clay <a href="#ref-2">[2]</a>. The handbook curve for the older Mk5 gives 11,747 kN at the same weight, a ratio of 0.74 against the storm load. The Mk6 is not in the handbook, so the gap is between two anchor generations and two relations, not a check of either design.</li>
+</ul></li>
+<li><strong>In service.</strong> A 25 MW floating farm off Portugal uses drag anchors of up to 15 t in about 100 m of water <a href="#ref-9">[9]</a>. A Scottish development agency fact sheet gives 24 to 40 t for floating wind drag anchors <a href="#ref-10">[10]</a>.</li>
+</ul>
+
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 470" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f2-t">Figure 2. Drag anchor holding capacity against anchor weight, US Navy handbook power law</title>
+<desc id="f2-d">Log-log line chart. Holding capacity in kN against anchor weight in air in tonnes, from 1 to 80 t. Stevpris Mk5, soft clay: 1 t 391 kN, 10 t 3,254 kN, 30 t 8,941 kN, 45.4 t 13,090 kN; Bruce FFTS, sand: 1 t 322 kN, 10 t 2,802 kN, 30 t 7,870 kN, 45.4 t 11,617 kN; Stevpris Mk3, soft clay: 1 t 209 kN, 10 t 1,738 kN, 30 t 4,776 kN, 45.4 t 6,992 kN. Lines are dashed beyond 45.4 t, where the published curves end. Reference lines: 15,887 kN maximum factored anchor tension for a 300 m reference array, and 1,349 kN still-water horizontal pretension for the 200 m reference floater. A marker shows the reference array's 40.4 t Mk6 anchor at 15,691 kN by a different relation.</desc>
+<rect class="c-bg" width="760" height="470"/>
+<line class="ln l-us" x1="80" y1="20" x2="104" y2="20"/><text class="c-ink" x="110" y="25">Stevpris Mk5, soft clay</text>
+<line class="ln l-au" x1="297.6" y1="20" x2="321.6" y2="20"/><text class="c-ink" x="327.6" y="25">Bruce FFTS, sand</text>
+<line class="ln l-ot" x1="464.8" y1="20" x2="488.8" y2="20"/><text class="c-ink" x="494.8" y="25">Stevpris Mk3, soft clay</text>
+<text class="c-mut" x="80" y="46">Solid: within the handbook curves. Dashed: extrapolated. Ultimate capacity, no safety factor.</text>
+<line class="c-grid" x1="80.0" x2="80.0" y1="60" y2="400"/>
+<text class="c-mut" x="80.0" y="418" text-anchor="middle">1</text>
+<line class="c-grid" x1="176.3" x2="176.3" y1="60" y2="400"/>
+<text class="c-mut" x="176.3" y="418" text-anchor="middle">2</text>
+<line class="c-grid" x1="303.7" x2="303.7" y1="60" y2="400"/>
+<text class="c-mut" x="303.7" y="418" text-anchor="middle">5</text>
+<line class="c-grid" x1="400.0" x2="400.0" y1="60" y2="400"/>
+<text class="c-mut" x="400.0" y="418" text-anchor="middle">10</text>
+<line class="c-grid" x1="496.3" x2="496.3" y1="60" y2="400"/>
+<text class="c-mut" x="496.3" y="418" text-anchor="middle">20</text>
+<line class="c-grid" x1="623.7" x2="623.7" y1="60" y2="400"/>
+<text class="c-mut" x="623.7" y="418" text-anchor="middle">50</text>
+<line class="c-grid" x1="720.0" x2="720.0" y1="60" y2="400"/>
+<text class="c-mut" x="720.0" y="418" text-anchor="middle">100</text>
+<line class="c-grid" x1="80" x2="720" y1="400.0" y2="400.0"/>
+<text class="c-mut" x="72" y="404.0" text-anchor="end">100</text>
+<line class="c-grid" x1="80" x2="720" y1="334.5" y2="334.5"/>
+<text class="c-mut" x="72" y="338.5" text-anchor="end">300</text>
+<line class="c-grid" x1="80" x2="720" y1="262.7" y2="262.7"/>
+<text class="c-mut" x="72" y="266.7" text-anchor="end">1,000</text>
+<line class="c-grid" x1="80" x2="720" y1="197.3" y2="197.3"/>
+<text class="c-mut" x="72" y="201.3" text-anchor="end">3,000</text>
+<line class="c-grid" x1="80" x2="720" y1="125.5" y2="125.5"/>
+<text class="c-mut" x="72" y="129.5" text-anchor="end">10,000</text>
+<line class="c-grid" x1="80" x2="720" y1="60.0" y2="60.0"/>
+<text class="c-mut" x="72" y="64.0" text-anchor="end">30,000</text>
+<line class="c-base" x1="80" x2="720" y1="400" y2="400"/>
+<line class="c-base" x1="80" x2="80" y1="60" y2="400"/>
+<line class="c-ref" x1="80.0" x2="720.0" y1="97.9" y2="97.9"/>
+<text class="c-ink c-halo" x="86.0" y="91.9">15,887 kN: maximum factored anchor tension, 300 m reference array [2]</text>
+<line class="c-ref" x1="80.0" x2="720.0" y1="244.9" y2="244.9"/>
+<text class="c-ink c-halo" x="714.0" y="262.9" text-anchor="end">1,349 kN: still-water pull, 200 m reference floater [1]</text>
+<line class="c-ref" x1="610.3" x2="610.3" y1="400.0" y2="60.0"/>
+<text class="c-mut c-halo" x="604.3" y="375.8" text-anchor="end">end of published curves (45.4 t)</text>
+<g class="pt"><title>Reference array anchor: Stevpris Mk6, 40.36 t, UHC 15,691 kN (1,600 t) by the ABS relation in very soft clay [2]</title><path class="m-au" d="M593.9 91.6 L600.9 98.6 L593.9 105.6 L586.9 98.6Z"/></g>
+<text class="c-ink c-halo" x="583.9" y="120.6" text-anchor="end">Mk6, 40.4 t, sized by ABS relation [2]</text>
+<g class="pt"><title>Stevpris Mk5, soft clay: handbook power law, 1 to 45.4 t</title><path class="ln l-us" d="M80.0 318.7 L176.3 280.7 L303.7 230.4 L400.0 192.4 L496.3 154.4 L552.7 132.2 L610.3 109.4"/></g>
+<g class="pt"><title>Stevpris Mk5, soft clay: 1 t, 391 kN</title><circle class="m-us" cx="80.0" cy="318.7" r="4"/></g>
+<g class="pt"><title>Stevpris Mk5, soft clay: 2 t, 740 kN</title><circle class="m-us" cx="176.3" cy="280.7" r="4"/></g>
+<g class="pt"><title>Stevpris Mk5, soft clay: 5 t, 1,720 kN</title><circle class="m-us" cx="303.7" cy="230.4" r="4"/></g>
+<g class="pt"><title>Stevpris Mk5, soft clay: 10 t, 3,254 kN</title><circle class="m-us" cx="400.0" cy="192.4" r="4"/></g>
+<g class="pt"><title>Stevpris Mk5, soft clay: 20 t, 6,157 kN</title><circle class="m-us" cx="496.3" cy="154.4" r="4"/></g>
+<g class="pt"><title>Stevpris Mk5, soft clay: 30 t, 8,941 kN</title><circle class="m-us" cx="552.7" cy="132.2" r="4"/></g>
+<g class="pt"><title>Stevpris Mk5, soft clay: 45.4 t, 13,090 kN</title><circle class="m-us" cx="610.3" cy="109.4" r="4"/></g>
+<g class="pt"><title>Stevpris Mk5, soft clay: beyond the published curves (extrapolated)</title><path class="ln l-us" d="M610.3 109.4 L649.0 94.1 L689.0 78.4" stroke-dasharray="6 4"/></g>
+<g class="pt"><title>Bruce FFTS, sand: handbook power law, 1 to 45.4 t</title><path class="ln l-au" d="M80.0 330.3 L176.3 291.5 L303.7 240.2 L400.0 201.3 L496.3 162.5 L552.7 139.8 L610.3 116.6"/></g>
+<g class="pt"><title>Bruce FFTS, sand: 1 t, 322 kN</title><circle class="m-au" cx="80.0" cy="330.3" r="4"/></g>
+<g class="pt"><title>Bruce FFTS, sand: 2 t, 617 kN</title><circle class="m-au" cx="176.3" cy="291.5" r="4"/></g>
+<g class="pt"><title>Bruce FFTS, sand: 5 t, 1,461 kN</title><circle class="m-au" cx="303.7" cy="240.2" r="4"/></g>
+<g class="pt"><title>Bruce FFTS, sand: 10 t, 2,802 kN</title><circle class="m-au" cx="400.0" cy="201.3" r="4"/></g>
+<g class="pt"><title>Bruce FFTS, sand: 20 t, 5,376 kN</title><circle class="m-au" cx="496.3" cy="162.5" r="4"/></g>
+<g class="pt"><title>Bruce FFTS, sand: 30 t, 7,870 kN</title><circle class="m-au" cx="552.7" cy="139.8" r="4"/></g>
+<g class="pt"><title>Bruce FFTS, sand: 45.4 t, 11,617 kN</title><circle class="m-au" cx="610.3" cy="116.6" r="4"/></g>
+<g class="pt"><title>Bruce FFTS, sand: beyond the published curves (extrapolated)</title><path class="ln l-au" d="M610.3 116.6 L649.0 100.9 L689.0 84.8" stroke-dasharray="6 4"/></g>
+<g class="pt"><title>Stevpris Mk3, soft clay: handbook power law, 1 to 45.4 t</title><path class="ln l-ot" d="M80.0 356.1 L176.3 318.1 L303.7 267.8 L400.0 229.8 L496.3 191.8 L552.7 169.5 L610.3 146.8"/></g>
+<g class="pt"><title>Stevpris Mk3, soft clay: 1 t, 209 kN</title><circle class="m-ot" cx="80.0" cy="356.1" r="4"/></g>
+<g class="pt"><title>Stevpris Mk3, soft clay: 2 t, 395 kN</title><circle class="m-ot" cx="176.3" cy="318.1" r="4"/></g>
+<g class="pt"><title>Stevpris Mk3, soft clay: 5 t, 919 kN</title><circle class="m-ot" cx="303.7" cy="267.8" r="4"/></g>
+<g class="pt"><title>Stevpris Mk3, soft clay: 10 t, 1,738 kN</title><circle class="m-ot" cx="400.0" cy="229.8" r="4"/></g>
+<g class="pt"><title>Stevpris Mk3, soft clay: 20 t, 3,289 kN</title><circle class="m-ot" cx="496.3" cy="191.8" r="4"/></g>
+<g class="pt"><title>Stevpris Mk3, soft clay: 30 t, 4,776 kN</title><circle class="m-ot" cx="552.7" cy="169.5" r="4"/></g>
+<g class="pt"><title>Stevpris Mk3, soft clay: 45.4 t, 6,992 kN</title><circle class="m-ot" cx="610.3" cy="146.8" r="4"/></g>
+<g class="pt"><title>Stevpris Mk3, soft clay: beyond the published curves (extrapolated)</title><path class="ln l-ot" d="M610.3 146.8 L649.0 131.5 L689.0 115.8" stroke-dasharray="6 4"/></g>
+<text class="c-ink" x="400.0" y="452" text-anchor="middle">Anchor weight in air (tonnes, log scale)</text>
+<text class="c-ink" transform="translate(18 230.0) rotate(-90)" text-anchor="middle">Holding capacity (kN, log scale)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Drag anchor holding capacity against anchor weight, US Navy handbook power law</p>
+Ultimate capacity of anchor and buried chain, horizontal pull, no safety factor, from <code>drag_anchor_capacity</code> <a href="#ref-15">[15]</a>. The handbook groups sand with very stiff to hard clay. Reference loads from <a href="#ref-1">[1]</a> (still water, 200 m) and <a href="#ref-2">[2]</a> (factored storm, 300 m).</figcaption>
+</figure>
+
+<div class="tbl-scroll">
+<table id="table-1">
+<caption>Table 1. Drag anchor capacity at 10 t, and the weight each model needs for two reference loads</caption>
+<thead><tr><th scope="col">Anchor model</th><th scope="col" class="t">Soil group</th><th scope="col">Capacity at 10 t (kN)</th><th scope="col">Capacity / weight at 10 t</th><th scope="col">Weight for 1,349 kN (t)</th><th scope="col">Weight for 15,887 kN (t)</th></tr></thead>
+<tbody>
+<tr><td>Stevpris Mk5</td><td class="t">soft clay</td><td>3,254</td><td>33.2</td><td>3.8</td><td>56 (extrapolated)</td></tr>
+<tr><td>Bruce FFTS</td><td class="t">soft clay</td><td>2,297</td><td>23.4</td><td>5.6</td><td>82 (extrapolated)</td></tr>
+<tr><td>Bruce FFTS</td><td class="t">sand</td><td>2,802</td><td>28.6</td><td>4.6</td><td>63 (extrapolated)</td></tr>
+<tr><td>Stevpris Mk3</td><td class="t">sand</td><td>1,963</td><td>20.0</td><td>6.7</td><td>92 (extrapolated)</td></tr>
+<tr><td>Stevpris Mk3</td><td class="t">soft clay</td><td>1,738</td><td>17.7</td><td>7.6</td><td>111 (extrapolated)</td></tr>
+<tr><td>Danforth</td><td class="t">sand</td><td>1,057</td><td>10.8</td><td>13.6</td><td>296 (extrapolated)</td></tr>
+</tbody>
+</table>
+<p class="tnote">From <code>drag_anchor_capacity</code>; weights found by bisection on the same function. "Extrapolated": above 45.4 t, where the handbook curves end. The Danforth is a small boat anchor, shown for scale. Weight in air; ultimate capacity, no safety factor.</p>
+</div>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">3. Suction caissons: two ways to fail in uplift</h2>
+<p>A suction caisson is a steel cylinder, open at the bottom and sealed at the top. It sinks under its own weight, then a pump draws water out of it and the pressure difference pushes it in. Once in, it resists uplift by friction on its wall and by suction under its lid.</p>
+<ul>
+<li><strong>The tool.</strong> <code>geotechnical/anchors.py</code>, function <code>suction_anchor_capacity</code>, takes the lower of two mechanisms in uniform undrained clay, following the approach of DNV-RP-E303 <a href="#ref-17">[17]</a>:
+<ul>
+<li>Plug uplift: the soil plug comes up with the caisson. Outer wall friction plus reverse end bearing over the full base.</li>
+<li>Wall pull-out: the caisson slides off the plug. Outer and inner wall friction plus end bearing on the steel rim only.</li>
+<li>Before December 2026 the function added the two, which overstated capacity by about half in the test case (14,546 kN against 9,523 kN).</li>
+</ul></li>
+<li><strong>The call.</strong>
+<pre><code>from digitalmodel.geotechnical.anchors import suction_anchor_capacity
+r = suction_anchor_capacity(diameter_m=5.0, length_m=20.0, su_kpa=20.0)   # alpha 0.65, Nc 9, wall 40 mm
+r.plug_uplift_capacity_kn, r.wall_pullout_capacity_kn   # 7618, 8215
+r.total_capacity_kn, r.governing_mechanism              # 7618, "plug_uplift"</code></pre></li>
+<li><strong>Length against diameter.</strong> The two mechanisms swap where the inner wall friction equals the base bearing, at L = 9 D<sub>i</sub> / (4 x 0.65) = 17.03 m for a 5 m caisson (<a href="#figure-3">Figure 3</a>). A short, wide caisson is limited by wall pull-out; a long, slender one by plug uplift.</li>
+<li><strong>Clay strength sets the answer.</strong> In uniform clay every term is proportional to the undrained shear strength, so capacity doubles when strength doubles (<a href="#table-2">Table 2</a>). The site investigation, not the steel, decides the size.</li>
+<li><strong>In service.</strong>
+<ul>
+<li>The first commercial floating farm, five 6 MW spars in 95 to 120 m of water off Scotland, has 15 suction anchors, three per turbine, each 5 m in diameter and 16 m tall, weighing about 300 t <a href="#ref-4">[4]</a>, <a href="#ref-5">[5]</a>. They penetrate 15 m into the seabed <a href="#ref-6">[6]</a>.</li>
+<li>A 94.6 MW floating farm in 260 to 300 m of water off Norway has 19 suction anchors for 11 turbines, 9 of them shared by two or three turbines <a href="#ref-7">[7]</a>, <a href="#ref-8">[8]</a>.</li>
+<li>The US design envelope's smallest seabed contact area, about 200 m<sup>2</sup> per unit, is based on three suction anchors within 10 m circles <a href="#ref-3">[3]</a>.</li>
+</ul></li>
+</ul>
+
+<figure id="figure-3">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f3-t">Figure 3. Vertical uplift capacity of a 5 m suction caisson against embedded length, uniform clay of 20 kPa</title>
+<desc id="f3-d">Line chart. Capacity in kN against embedded length from 2 to 30 m for a 5 m diameter caisson with a 40 mm wall in clay with a uniform undrained shear strength of 20 kPa. L 5 m: plug uplift 4,555, wall pull-out 2,138, governing 2,138 kN; L 10 m: plug uplift 5,576, wall pull-out 4,164, governing 4,164 kN; L 15 m: plug uplift 6,597, wall pull-out 6,189, governing 6,189 kN; L 20 m: plug uplift 7,618, wall pull-out 8,215, governing 7,618 kN; L 25 m: plug uplift 8,639, wall pull-out 10,241, governing 8,639 kN; L 30 m: plug uplift 9,660, wall pull-out 12,266, governing 9,660 kN. The two mechanisms are equal at L = 17.03 m (7,012 kN). Shorter caissons are governed by wall pull-out, longer ones by plug uplift.</desc>
+<rect class="c-bg" width="760" height="440"/>
+<line class="ln l-us" x1="80" y1="20" x2="104" y2="20" stroke-dasharray="6 4"/><text class="c-ink" x="110" y="25">Plug uplift</text>
+<line class="ln l-au" x1="211.2" y1="20" x2="235.2" y2="20" stroke-dasharray="6 4"/><text class="c-ink" x="241.2" y="25">Wall pull-out</text>
+<line class="ln l-ot" x1="356.8" y1="20" x2="380.8" y2="20"/><text class="c-ink" x="386.8" y="25">Governing (lower)</text>
+<text class="c-mut" x="80" y="46">Undrained, sealed top, vertical load only. Caisson and plug weight not included.</text>
+<line class="c-grid" x1="80.0" x2="80.0" y1="60" y2="370"/>
+<text class="c-mut" x="80.0" y="388" text-anchor="middle">0</text>
+<line class="c-grid" x1="186.7" x2="186.7" y1="60" y2="370"/>
+<text class="c-mut" x="186.7" y="388" text-anchor="middle">5</text>
+<line class="c-grid" x1="293.3" x2="293.3" y1="60" y2="370"/>
+<text class="c-mut" x="293.3" y="388" text-anchor="middle">10</text>
+<line class="c-grid" x1="400.0" x2="400.0" y1="60" y2="370"/>
+<text class="c-mut" x="400.0" y="388" text-anchor="middle">15</text>
+<line class="c-grid" x1="506.7" x2="506.7" y1="60" y2="370"/>
+<text class="c-mut" x="506.7" y="388" text-anchor="middle">20</text>
+<line class="c-grid" x1="613.3" x2="613.3" y1="60" y2="370"/>
+<text class="c-mut" x="613.3" y="388" text-anchor="middle">25</text>
+<line class="c-grid" x1="720.0" x2="720.0" y1="60" y2="370"/>
+<text class="c-mut" x="720.0" y="388" text-anchor="middle">30</text>
+<line class="c-grid" x1="80" x2="720" y1="370.0" y2="370.0"/>
+<text class="c-mut" x="72" y="374.0" text-anchor="end">0</text>
+<line class="c-grid" x1="80" x2="720" y1="325.7" y2="325.7"/>
+<text class="c-mut" x="72" y="329.7" text-anchor="end">2,000</text>
+<line class="c-grid" x1="80" x2="720" y1="281.4" y2="281.4"/>
+<text class="c-mut" x="72" y="285.4" text-anchor="end">4,000</text>
+<line class="c-grid" x1="80" x2="720" y1="237.1" y2="237.1"/>
+<text class="c-mut" x="72" y="241.1" text-anchor="end">6,000</text>
+<line class="c-grid" x1="80" x2="720" y1="192.9" y2="192.9"/>
+<text class="c-mut" x="72" y="196.9" text-anchor="end">8,000</text>
+<line class="c-grid" x1="80" x2="720" y1="148.6" y2="148.6"/>
+<text class="c-mut" x="72" y="152.6" text-anchor="end">10,000</text>
+<line class="c-grid" x1="80" x2="720" y1="104.3" y2="104.3"/>
+<text class="c-mut" x="72" y="108.3" text-anchor="end">12,000</text>
+<line class="c-grid" x1="80" x2="720" y1="60.0" y2="60.0"/>
+<text class="c-mut" x="72" y="64.0" text-anchor="end">14,000</text>
+<line class="c-base" x1="80" x2="720" y1="370" y2="370"/>
+<line class="c-base" x1="80" x2="80" y1="60" y2="370"/>
+<line class="c-ref" x1="443.3" x2="443.3" y1="370.0" y2="60.0"/>
+<text class="c-ink c-halo" x="449.3" y="336.8">mechanisms swap at L = 17.03 m (L/D = 3.4)</text>
+<g class="pt"><title>L = 10 m: governing 4,164 kN by wall pullout</title><circle class="m-ot" cx="293.3" cy="277.8" r="4"/></g>
+<g class="pt"><title>L = 15 m: governing 6,189 kN by wall pullout</title><circle class="m-ot" cx="400.0" cy="233.0" r="4"/></g>
+<g class="pt"><title>L = 20 m: governing 7,618 kN by plug uplift</title><circle class="m-ot" cx="506.7" cy="201.3" r="4"/></g>
+<g class="pt"><title>L = 25 m: governing 8,639 kN by plug uplift</title><circle class="m-ot" cx="613.3" cy="178.7" r="4"/></g>
+<text class="c-ink c-halo" x="406.0" y="251.0">15 m: 6,189 kN</text>
+<g class="pt"><title>Plug uplift: outer friction plus reverse end bearing on the full base</title><path class="ln l-us" d="M122.7 282.7 L144.0 278.2 L165.3 273.7 L186.7 269.1 L208.0 264.6 L229.3 260.1 L250.7 255.6 L272.0 251.0 L293.3 246.5 L314.7 242.0 L336.0 237.5 L357.3 233.0 L378.7 228.4 L400.0 223.9 L421.3 219.4 L442.7 214.9 L464.0 210.4 L485.3 205.8 L506.7 201.3 L528.0 196.8 L549.3 192.3 L570.7 187.7 L592.0 183.2 L613.3 178.7 L634.7 174.2 L656.0 169.7 L677.3 165.1 L698.7 160.6 L720.0 156.1" stroke-dasharray="6 4"/></g>
+<g class="pt"><title>Wall pull-out: outer and inner friction plus end bearing on the steel rim</title><path class="ln l-au" d="M122.7 349.6 L144.0 340.6 L165.3 331.6 L186.7 322.7 L208.0 313.7 L229.3 304.7 L250.7 295.7 L272.0 286.8 L293.3 277.8 L314.7 268.8 L336.0 259.9 L357.3 250.9 L378.7 241.9 L400.0 233.0 L421.3 224.0 L442.7 215.0 L464.0 206.0 L485.3 197.1 L506.7 188.1 L528.0 179.1 L549.3 170.2 L570.7 161.2 L592.0 152.2 L613.3 143.2 L634.7 134.3 L656.0 125.3 L677.3 116.3 L698.7 107.4 L720.0 98.4" stroke-dasharray="6 4"/></g>
+<g class="pt"><title>Governing capacity: the lower of the two mechanisms</title><path class="ln l-ot" d="M122.7 349.6 L144.0 340.6 L165.3 331.6 L186.7 322.7 L208.0 313.7 L229.3 304.7 L250.7 295.7 L272.0 286.8 L293.3 277.8 L314.7 268.8 L336.0 259.9 L357.3 250.9 L378.7 241.9 L400.0 233.0 L421.3 224.0 L442.7 215.0 L464.0 210.4 L485.3 205.8 L506.7 201.3 L528.0 196.8 L549.3 192.3 L570.7 187.7 L592.0 183.2 L613.3 178.7 L634.7 174.2 L656.0 169.7 L677.3 165.1 L698.7 160.6 L720.0 156.1"/></g>
+<text class="c-ink" x="400.0" y="422" text-anchor="middle">Embedded length L (m), diameter D = 5 m</text>
+<text class="c-ink" transform="translate(18 215.0) rotate(-90)" text-anchor="middle">Uplift capacity (kN)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. Vertical uplift capacity of a 5 m suction caisson against embedded length, uniform clay of 20 kPa</p>
+From <code>suction_anchor_capacity</code> with adhesion factor 0.65, bearing factor 9 and a 40 mm wall. Clay strength is an assumed value for illustration, not a site value. Real clay usually gets stronger with depth, which favours longer caissons more than this chart shows.</figcaption>
+</figure>
+
+<div class="tbl-scroll">
+<table id="table-2">
+<caption>Table 2. Uplift capacity of a 5 m diameter, 15 m long caisson in uniform clay</caption>
+<thead><tr><th scope="col">Undrained shear strength (kPa)</th><th scope="col">Plug uplift (kN)</th><th scope="col">Wall pull-out (kN)</th><th scope="col">Governing capacity (kN)</th><th scope="col" class="t">Governing mechanism</th></tr></thead>
+<tbody>
+<tr><td>10</td><td>3,299</td><td>3,095</td><td>3,095</td><td class="t">wall pullout</td></tr>
+<tr><td>20</td><td>6,597</td><td>6,189</td><td>6,189</td><td class="t">wall pullout</td></tr>
+<tr><td>30</td><td>9,896</td><td>9,284</td><td>9,284</td><td class="t">wall pullout</td></tr>
+<tr><td>40</td><td>13,195</td><td>12,379</td><td>12,379</td><td class="t">wall pullout</td></tr>
+</tbody>
+</table>
+<p class="tnote">Size from the published dimensions of the first commercial floating farm's anchors (5 m diameter, 15 m penetration) <a href="#ref-4">[4]</a>, <a href="#ref-6">[6]</a>. Clay strengths are assumed; the site's soil data are not public. Vertical load only; the real line load is inclined.</p>
+</div>
+</section>
+
+<section aria-labelledby="s4">
+<h2 id="s4">4. Driven piles: anchors that take any direction</h2>
+<p>A driven pile takes horizontal, inclined and vertical load. It needs a hammer, a piling spread and noise control, which suction caissons avoid.</p>
+<ul>
+<li><strong>The tool.</strong> <code>geotechnical/piles.py</code>, function <code>axial_capacity</code>, sums wall friction by the API RP 2GEO alpha method in clay and beta method in sand, plus end bearing <a href="#ref-18">[18]</a>.
+<ul>
+<li>In tension the end bearing does not act, so the anchor capacity is the skin friction column of <a href="#table-3">Table 3</a>. Pile weight is not included.</li>
+</ul></li>
+<li><strong>The call.</strong> A soft clay profile with strength rising from 5 kPa at the mudline by 1.5 kPa per metre, submerged unit weight 7 kN/m<sup>3</sup>, in 5 m layers:
+<pre><code>from digitalmodel.geotechnical.piles import axial_capacity
+layers = [{"type": "clay", "thickness_m": 5.0, "su_kpa": 5 + 1.5 * zm, "sigma_v_kpa": 7 * zm}
+          for zm in (2.5, 7.5, 12.5, 17.5, 22.5, 27.5)]
+r = axial_capacity(pile_diameter_m=2.5, pile_length_m=30.0, layers=layers)
+r.skin_friction_kn, r.end_bearing_kn   # 6264, 2043</code></pre></li>
+<li><strong>Reading the table.</strong> Doubling the length from 20 m to 40 m multiplies the tension capacity by about 3.7, because the clay strength and the wall area both grow with depth. Diameter adds capacity only in proportion to the wall area.</li>
+<li><strong>Sizes in service.</strong> The same fact sheet gives driven anchor piles of 40 to 100 t, up to about 5 m diameter and 40 m long, and suction anchors of 60 to 100 t, up to about 10 m diameter and 35 m long <a href="#ref-10">[10]</a>.</li>
+</ul>
+
+<div class="tbl-scroll">
+<table id="table-3">
+<caption>Table 3. Axial capacity of an anchor pile in a soft clay profile</caption>
+<thead><tr><th scope="col">Diameter (m)</th><th scope="col">Embedded length (m)</th><th scope="col">Skin friction, tension capacity (kN)</th><th scope="col">End bearing (kN)</th><th scope="col">Compression capacity (kN)</th></tr></thead>
+<tbody>
+<tr><td>2.0</td><td>20</td><td>2,341</td><td>884</td><td>3,225</td></tr>
+<tr><td>2.0</td><td>30</td><td>5,011</td><td>1,308</td><td>6,319</td></tr>
+<tr><td>2.0</td><td>40</td><td>8,624</td><td>1,732</td><td>10,356</td></tr>
+<tr><td>2.5</td><td>20</td><td>2,926</td><td>1,381</td><td>4,307</td></tr>
+<tr><td>2.5</td><td>30</td><td>6,264</td><td>2,043</td><td>8,308</td></tr>
+<tr><td>2.5</td><td>40</td><td>10,780</td><td>2,706</td><td>13,486</td></tr>
+<tr><td>3.0</td><td>20</td><td>3,512</td><td>1,988</td><td>5,500</td></tr>
+<tr><td>3.0</td><td>30</td><td>7,517</td><td>2,942</td><td>10,460</td></tr>
+<tr><td>3.0</td><td>40</td><td>12,936</td><td>3,897</td><td>16,833</td></tr>
+</tbody>
+</table>
+<p class="tnote">From <code>axial_capacity</code>; clay strength 5 + 1.5 z kPa, effective stress 7 z kPa, with z at the middle of each 5 m layer; end bearing uses the strength at the middle of the last layer. Assumed soil profile for illustration. Lateral capacity of an anchor pile under an inclined line is not computed here.</p>
+</div>
+</section>
+
+<section aria-labelledby="s5">
+<h2 id="s5">5. Suction bucket jackets: the caisson under a fixed foundation</h2>
+<p>A suction bucket jacket replaces the three or four driven piles under a jacket with suction buckets, one per leg. It installs without a hammer and is removed by reversing the pump.</p>
+<ul>
+<li><strong>Built examples.</strong>
+<ul>
+<li>A 2014 prototype off Germany used three buckets of 8 m diameter and 8 m height under a 57 m, 850 t jacket <a href="#ref-12">[12]</a>.</li>
+<li>Twenty positions followed at a German farm in 2018 and 11 at a Scottish demonstration farm, where buckets were 9.5 to 10.5 m in diameter and 9 to 13 m tall, foundations weighed about 1,800 t and water was 19 to 32 m deep <a href="#ref-11">[11]</a>, <a href="#ref-13">[13]</a>.</li>
+<li>A 114 turbine Scottish farm uses three-bucket jackets, the deepest in 58.6 m of water <a href="#ref-14">[14]</a>.</li>
+</ul></li>
+<li><strong>The engineering question.</strong> The upwind bucket is pulled up by overturning in every large wave. In sand, the short-term tension capacity depends on drainage and suction under the lid, and long-term cyclic load can loosen or densify the soil. <code>suction_anchor_capacity</code> covers undrained clay only, so it does not answer this.</li>
+<li><strong>Where Part 2 fits.</strong> The pile tools that Part 2 of this series uses for monopiles and jacket piles (capacity, drivability, scour) also apply to the jacket option that buckets replace.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s6">
+<h2 id="s6">6. Choosing an anchor</h2>
+<div class="tbl-scroll">
+<table id="table-4">
+<caption>Table 4. Anchor families against load direction and soil, with the screening tool for each</caption>
+<thead><tr><th scope="col" class="t">Anchor</th><th scope="col" class="t">Load it takes</th><th scope="col" class="t">Soils</th><th scope="col" class="t">Mooring or foundation</th><th scope="col" class="t">Screening tool in <code>digitalmodel</code></th></tr></thead>
+<tbody>
+<tr><td class="t">Drag embedment anchor</td><td class="t">Horizontal only</td><td class="t">Soft clay to sand; poor in rock and thin sediment</td><td class="t">Catenary</td><td class="t"><code>drag_anchor_capacity</code>, handbook curves up to 45.4 t</td></tr>
+<tr><td class="t">Suction caisson</td><td class="t">Horizontal, inclined and vertical</td><td class="t">Clay; sand with care; not in rock</td><td class="t">Catenary, taut, tension leg; shared anchors</td><td class="t"><code>suction_anchor_capacity</code>, vertical, uniform undrained clay</td></tr>
+<tr><td class="t">Driven pile</td><td class="t">Any direction</td><td class="t">Clay and sand; drilled in rock</td><td class="t">Taut, tension leg, jacket</td><td class="t"><code>axial_capacity</code>, axial only; lateral p-y curves in Part 2</td></tr>
+<tr><td class="t">Suction bucket (jacket)</td><td class="t">Compression and cyclic tension</td><td class="t">Sand and clay, depth under about 100 m</td><td class="t">Fixed jacket</td><td class="t">None for sand; clay uplift as for the caisson</td></tr>
+</tbody>
+</table>
+<p class="tnote">Anchor types and uses from <a href="#ref-3">[3]</a> and <a href="#ref-10">[10]</a>; depth limit for suction bucket jackets from <a href="#ref-11">[11]</a>; soil suitability is general practice, not from one source; tool scope from the library docstrings. "Load it takes" is the anchor's capability, not a design rule.</p>
+</div>
+<ul>
+<li><strong>Deep water and taut moorings point to caissons and piles.</strong> The footprint of a drag anchor spread grows with depth, and drag anchors cannot take uplift.</li>
+<li><strong>Shared anchors cut count but not load.</strong> When one anchor serves two or three turbines, the lines pull from different directions, so the anchor must hold the vector sum in any direction, which a drag anchor cannot. The Norwegian floating farm shares 9 of its 19 anchors <a href="#ref-7">[7]</a>.</li>
+<li><strong>Weight is not cost.</strong> A 300 t caisson <a href="#ref-4">[4]</a> and a 15 t drag anchor <a href="#ref-9">[9]</a> differ more in installation vessel, pumps and seabed preparation than in steel.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s7">
+<h2 id="s7">7. Where the tools stop</h2>
+<ul>
+<li><strong>Inclined load on a caisson.</strong> The real line pulls at an angle and from a padeye partway down the wall. The capacity envelope for combined horizontal and vertical load (DNV-RP-E303 <a href="#ref-17">[17]</a>) is not in the tool.</li>
+<li><strong>Clay that gets stronger with depth.</strong> <code>suction_anchor_capacity</code> takes one strength. Layered or increasing profiles need a depth-averaged input at best, or a proper method.</li>
+<li><strong>Sand.</strong> No suction caisson or bucket capacity in sand, drained or partially drained. The pile beta method in <code>axial_capacity</code> has no limiting unit friction, which API RP 2GEO applies <a href="#ref-18">[18]</a>.</li>
+<li><strong>Drag anchors above 45.4 t, and modern models.</strong> The handbook curves end at 100 kips. Newer anchors (Mk6 and others) are sized with maker or class relations that are not in the tool; the DNV fluke anchor practice, DNV-RP-E301 <a href="#ref-16">[16]</a>, is named but not implemented.</li>
+<li><strong>Cyclic and long-term loading.</strong> Wind and waves load an anchor millions of times. Cyclic strength reduction of clay, and set-up after installation, are not modelled.</li>
+<li><strong>Installation.</strong> The suction needed to install a caisson, the drag distance to set an anchor, and pile drivability for anchor piles are separate checks; drivability is in <code>geotechnical/pile_drivability.py</code> (Part 2).</li>
+<li><strong>Safety factors.</strong> <code>check_anchor_fos</code> compares capacity with demand against a ratio the caller chooses. It does not carry the factors of any standard.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s8">
+<h2 id="s8">8. Limits of this article</h2>
+<ul>
+<li><strong>Soil values are assumed.</strong> No public site soil data were found for the farms named in the references, so every capacity here uses an assumed clay strength. The numbers show trends and orders of size, not the capacity of any built anchor.</li>
+<li><strong>The handbook was not opened.</strong> The drag anchor coefficients come from the library's transcription of NAVFAC SP-2209-OCN and its test file. The public download page returned an access error from here on 16 December 2026 <a href="#ref-15">[15]</a>.</li>
+<li><strong>Loads are from two reference designs.</strong> The still-water pretension <a href="#ref-1">[1]</a> and the factored storm anchor load <a href="#ref-2">[2]</a> come from different sites and depths. Peak anchor loads for the 200 m floater are only plotted in its report, not tabulated, so they are not used.</li>
+<li><strong>Not found.</strong> The size of the Norwegian farm's anchors, a second Scottish floating farm's anchor weights and the bucket size at an Asian suction bucket jacket farm were not found on an opened public page.</li>
+</ul>
+</section>
+
+<p class="signoff">Draft for owner review, 16 Dec 2026</p>
+
+<section class="li-box" aria-labelledby="linkedin">
+<h2 id="linkedin">For LinkedIn</h2>
+<p><strong>The mooring picks the anchor. The soil sizes it.</strong></p>
+<p>Part 4 of the offshore wind series: drag anchors, suction caissons and driven piles, with open screening tools run against public reference designs.</p>
+<ul>
+<li>A 10 t modern drag anchor in soft clay holds about 3,254 kN on the US Navy curves, about 33 times its weight. It holds only when the pull is horizontal.</li>
+<li>The still-water pull at each anchor of the IEA 15 MW reference floater is about 1,349 kN. A 300 m reference array's storm load is 15,887 kN, beyond the published drag anchor curves.</li>
+<li>A 5 m suction caisson, 15 m long, holds 3,095 kN in 10 kPa clay and 12,379 kN in 40 kPa clay. Capacity follows clay strength, so the site investigation sets the size.</li>
+<li>Below a length of about 3.4 diameters the caisson wall pulls out of the soil plug; above it, the plug comes up with it.</li>
+</ul>
+<p>The tools stop at inclined load, sand under suction buckets and cyclic loading. The article says where.</p>
+<p>Read it here: [link]</p>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<p class="small">All web pages accessed 16 December 2026 unless stated. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/geotechnical/anchors.py</code> and <code>src/digitalmodel/geotechnical/piles.py</code>, as of 16 December 2026.</p>
+<ol class="refs">
+<li id="ref-1">C. Allen, A. Viselli, H. Dagher, A. Goupee, E. Gaertner, N. Abbas, M. Hall and G. Barter, <em>Definition of the UMaine VolturnUS-S Reference Platform Developed for the IEA Wind 15-Megawatt Offshore Reference Wind Turbine</em>, NREL/TP-5000-76773, July 2020, Table 1 and Table 6, pp. 2 and 13 to 14. <a href="https://docs.nlr.gov/docs/fy20osti/76773.pdf">https://docs.nlr.gov/docs/fy20osti/76773.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-2">IEA Wind TCP Task 49, <em>The IEA Wind RFA2 Intermediate-Depth Reference Floating Array Design</em>, May 2026, Tables 3-2, 4-2 and 4-3, pp. 14 and 18 to 19. <a href="https://iea-wind.org/wp-content/uploads/2026/05/IEAWind_Task49_RFA2_Intermediate_Reference_Floating_Array_Report.pdf">https://iea-wind.org/wp-content/uploads/2026/05/IEAWind_Task49_RFA2_Intermediate_Reference_Floating_Array_Report.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-3">S. Cooperman, M. Biglu, M. Hall, D. Mulas Hernando and S. Housner, <em>Representative Project Design Envelope for Floating Offshore Wind Energy: A Focus on the California 2023 Federal Leases</em>, NREL/TP-5000-89988 and BOEM 2024-048, August 2024, Table 1 and Sections 2.3.2 to 2.3.3, in BOEM California Offshore Wind Draft Programmatic EIS, Volume II appendices. <a href="https://www.boem.gov/sites/default/files/documents/renewable-energy/state-activities/2024_1021_CA_PEIS_Vol_II_Appendices_508c_0.pdf">https://www.boem.gov/sites/default/files/documents/renewable-energy/state-activities/2024_1021_CA_PEIS_Vol_II_Appendices_508c_0.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-4">Statoil, "Hywind Scotland: the world's first commercial floating wind farm", brochure, October 2017. <a href="https://www.equinor.com/content/dam/statoil/documents/newsroom-additional-documents/news-attachments/brochure-hywind-a4.pdf">https://www.equinor.com/content/dam/statoil/documents/newsroom-additional-documents/news-attachments/brochure-hywind-a4.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-5">Equinor, "Hywind Scotland" project page. <a href="https://www.equinor.com/Energy/Hywind-Scotland">https://www.equinor.com/Energy/Hywind-Scotland</a>. Accessed 16 December 2026.</li>
+<li id="ref-6">NGI, "First floating wind park to supply over 20,000 households", press release, 19 December 2017. <a href="https://mynewsdesk.com/ngi/pressreleases/first-floating-wind-park-to-supply-over-20000-households-2341048">https://mynewsdesk.com/ngi/pressreleases/first-floating-wind-park-to-supply-over-20000-households-2341048</a>. Accessed 16 December 2026.</li>
+<li id="ref-7">A. C. Utne Palm et al., <em>Cruise report Hywind Tampen 13 to 28 March 2023</em>, Institute of Marine Research, Toktrapport 2023-10, 24 August 2023, pp. 5 to 6. <a href="https://www.hi.no/templates/reporteditor/report-pdf?id=71846">https://www.hi.no/templates/reporteditor/report-pdf?id=71846</a>. Accessed 16 December 2026.</li>
+<li id="ref-8">Equinor, "Hywind Tampen" project page. <a href="https://www.equinor.com/energy/hywind-tampen">https://www.equinor.com/energy/hywind-tampen</a>. Accessed 16 December 2026.</li>
+<li id="ref-9">C. Belenfant, J. Butat and L. de Bovis, "The rise of floating offshore wind energy", <em>World Oil</em>, August 2020, pp. 74 to 77, Figure 2 caption. <a href="https://www.bourbonoffshore.com/sites/default/files/2021-08/wo0820_belenfant_offshore_wind_bourbon_subsea_0.pdf">https://www.bourbonoffshore.com/sites/default/files/2021-08/wo0820_belenfant_offshore_wind_bourbon_subsea_0.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-10">Scottish Enterprise, "Offshore wind fact sheet 2: Anchors and moorings", May 2024, p. 4. <a href="https://www.scottish-enterprise.com/media/v41p4nen/offshore-wind-factsheet-2-anchors-and-moorings.pdf">https://www.scottish-enterprise.com/media/v41p4nen/offshore-wind-factsheet-2-anchors-and-moorings.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-11">Ørsted, "Suction bucket jacket foundations". <a href="https://orsted.com/en/offshore-wind/innovation/suction-bucket-jacket-foundations">https://orsted.com/en/offshore-wind/innovation/suction-bucket-jacket-foundations</a>. Accessed 16 December 2026.</li>
+<li id="ref-12">Ørsted, "Innovative suction bucket jacket foundation hits ground bed", news, 28 August 2014. <a href="https://orsted.com/en/media/news/2014/08/innovative-suction-bucket-jacket-foundation-hits-ground-bed">https://orsted.com/en/media/news/2014/08/innovative-suction-bucket-jacket-foundation-hits-ground-bed</a>. Accessed 16 December 2026.</li>
+<li id="ref-13">S. Patel, "Vattenfall Pioneers Innovative Offshore Wind Foundations", <em>POWER</em>, 1 May 2018. <a href="https://www.powermag.com/vattenfall-pioneers-innovative-offshore-wind-foundations/">https://www.powermag.com/vattenfall-pioneers-innovative-offshore-wind-foundations/</a>. Accessed 16 December 2026.</li>
+<li id="ref-14">NGI, "This is what the foundation of the world's deepest offshore wind park looks like", news, 23 June 2023. <a href="https://ngi.no/en/news/this-is-what-the-foundation-of-the-worlds-deepest-offshore-wind-park-looks-like.-the-technology-is-norwegian">https://ngi.no/en/news/this-is-what-the-foundation-of-the-worlds-deepest-offshore-wind-park-looks-like.-the-technology-is-norwegian</a>. Accessed 16 December 2026.</li>
+<li id="ref-15">Naval Facilities Engineering Command, <em>Handbook for Marine Geotechnical Engineering</em>, NAVFAC SP-2209-OCN, February 2012, Section 7.5, Equation 7-2 and Table 7.5-1, DTIC ADA556807. <a href="https://apps.dtic.mil/sti/pdfs/ADA556807.pdf">https://apps.dtic.mil/sti/pdfs/ADA556807.pdf</a>. Not opened: the page returned HTTP 403 on 16 December 2026; values as transcribed in the library and its tests.</li>
+<li id="ref-16">DNV, DNV-RP-E301 "Design and installation of fluke anchors", edition April 2017, amended October 2021, product page (cited, not reproduced). <a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-e301-design-and-installation-of-fluke-anchors/">https://www.dnv.com/energy/standards-guidelines/dnv-rp-e301-design-and-installation-of-fluke-anchors/</a>. Accessed 16 December 2026.</li>
+<li id="ref-17">DNV, DNV-RP-E303 "Geotechnical design and installation of suction anchors in clay", edition April 2017, amended October 2021, product page (cited, not reproduced). <a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-e303-geotechnical-design-and-installation-of-suction-anchors-in-clay/">https://www.dnv.com/energy/standards-guidelines/dnv-rp-e303-geotechnical-design-and-installation-of-suction-anchors-in-clay/</a>. Accessed 16 December 2026.</li>
+<li id="ref-18">American Petroleum Institute, API RP 2GEO "Geotechnical and Foundation Design Considerations", cited by title as implemented in <code>geotechnical/piles.py</code>; not opened and not reproduced.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

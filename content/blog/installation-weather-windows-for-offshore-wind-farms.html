@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2026-12-16",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/installation-weather-windows-for-offshore-wind-farms.html",
     "articleSection": "Energy Street · Offshore wind",
-    "wordCount": "4240"
+    "wordCount": "6150"
 }
     </script>
 
@@ -202,7 +202,7 @@ rootPath: "../"
 <section class="summary" aria-labelledby="summary">
 <h2 id="summary">Summary</h2>
 <ul>
-<li><strong>At a buoy off Long Island, a monopile can be installed on about 23 days in a winter month and 30 in August; a blade lift on 13.5 to 15 days in a winter month.</strong>
+<li><strong>At a buoy off Long Island, a monopile can be installed on about 23 days in a winter month and 30 in August; a blade lift on 13.4 to 14.7 days in a winter month.</strong>
 <ul>
 <li>The figures count days inside unbroken weather windows long enough for the job, from ten years of public NOAA buoy records, 2014 to 2023 (<a href="#figure-1">Figure 1</a>) <a href="#ref-1">[1]</a> to <a href="#ref-3">[3]</a>.</li>
 <li>Monopile: Hs within 2.0 m for 12 hours. Blade lift: hub-height wind within 13 m/s, the usual current maximum <a href="#ref-5">[5]</a>, for 5 hours.</li>
@@ -210,12 +210,13 @@ rootPath: "../"
 </ul></li>
 <li><strong>Wind, not waves, sets the turbine campaign.</strong> A 50-turbine campaign that needs 50 days of work takes a median 61 days from a June start and 114 days from a November start at 13 m/s, and 177 days from an October start at 10 m/s (<a href="#figure-3">Figure 3</a>).</li>
 <li><strong>Waiting on weather costs a turbine campaign USD 3 to 19 million, by start month alone.</strong> At USD 300,000 a day <a href="#ref-9">[9]</a>, the median wait is worth USD 3.2 million from June and USD 19.1 million from November (<a href="#figure-4">Figure 4</a>). The same 50 monopiles at Hs 2.0 m wait under a day from a July start and about 11 days from January.</li>
-<li><strong>The tools give persistence from a record; they do not give the limit.</strong> The operation's Hs or wind limit comes from vessel motions, crane and blade data. The library's vessel envelope needs a vessel's response data, and no public installation vessel data were found (<a href="#s6">Section 6</a>).</li>
+<li><strong>The metocean record sets every number, and the choice of record matters more than a quarter metre of limit.</strong> For 50 monopiles from January, moving the Hs limit from 2.0 m to 1.75 m or 2.25 m changes the median campaign from 36.3 days to 43.0 or 33.5. Over the Januaries both records cover, a public model hindcast in place of the buoy cuts it from 38.9 to 30.8 days (<a href="#s6">Section 6</a>).</li>
+<li><strong>The tools give persistence from a record; they do not give the limit.</strong> The operation's Hs or wind limit comes from vessel motions, crane and blade data. The library's vessel envelope needs a vessel's response data, and no public installation vessel data were found (<a href="#s7">Section 7</a>).</li>
 </ul>
 </section>
 
 
-<nav aria-label="Contents"><p class="small"><a href="#s1">1. What is weather limited</a> · <a href="#s2">2. The record and the call</a> · <a href="#s3">3. Workable days a month</a> · <a href="#s4">4. Calm hours against windows</a> · <a href="#s5">5. Waiting on weather for a campaign</a> · <a href="#s6">6. Where the tools stop</a> · <a href="#s7">7. Limits of this article</a> · <a href="#appendix">Appendix: record years used</a> · <a href="#references">References</a></p></nav>
+<nav aria-label="Contents"><p class="small"><a href="#s1">1. What is weather limited</a> · <a href="#s2">2. The record and the call</a> · <a href="#s3">3. Workable days a month</a> · <a href="#s4">4. Calm hours against windows</a> · <a href="#s5">5. Waiting on weather for a campaign</a> · <a href="#s6">6. From metocean data to schedule and cost</a> · <a href="#s7">7. Where the tools stop</a> · <a href="#s8">8. Limits of this article</a> · <a href="#appendix">Appendix: record years used</a> · <a href="#references">References</a></p></nav>
 
 <section aria-labelledby="s1">
 <h2 id="s1">1. What is weather limited in a wind farm installation</h2>
@@ -259,7 +260,7 @@ rootPath: "../"
 <li>Ten years of standard meteorological files, 2014 to 2023 <a href="#ref-3">[3]</a>. 2024 is left out: eight of its months are less than 90% recorded.</li>
 </ul></li>
 <li><strong>Data handling.</strong> Each hour takes the mean of its wave records and of its wind records. Gaps up to 3 hours are filled linearly; longer gaps count as not workable.</li>
-<li><strong>Year selection.</strong> Coverage is the share of hours in a calendar month with at least one record of the variable, counted before gap filling. The record years used are listed in <a href="#table-5">Table 5</a>.
+<li><strong>Year selection.</strong> Coverage is the share of hours in a calendar month with at least one record of the variable, counted before gap filling. The record years used are listed in <a href="#table-8">Table 8</a>.
 <ul>
 <li>Workable days (<a href="#table-2">Table 2</a>): a month-year counts for the monopile and jacking columns when at least 90% of its hours have a wave record, and for the blade lift columns when at least 90% have a wind record. December follows the same rule as the other months. This keeps 8 to 10 years a month for the wave operations and 7 to 9 for the blade lifts.</li>
 <li>Campaigns (<a href="#s5">Section 5</a>): a start year counts when every calendar month from the start to the finish of that year's campaign has at least 90% of hours recorded, for Hs in a monopile campaign and for both Hs and wind in a turbine campaign, and the campaign finishes before the end of 2023. This keeps 6 to 10 start years a month.</li>
@@ -295,18 +296,18 @@ sum(x for x in w if x &gt;= 12), sum(int(x // 12) for x in w)    # 518.0 hours, 
 <ul>
 <li>At 1.5 m, winter falls to 16 to 18 days. Half a metre of limit is worth 6 to 7 days a month in winter and 2 to 3 in summer.</li>
 </ul></li>
-<li><strong>Blade lifts at 13 m/s.</strong> 13.5 to 14.7 days from December to February, 25 to 27 in summer.
+<li><strong>Blade lifts at 13 m/s.</strong> 13.4 to 14.7 days from December to February, 25 to 27 in summer.
 <ul>
-<li>At 10 m/s, 7.7 days in December and 8.5 in January. A 3 m/s gain in the lift limit is worth 5 to 6 days in every winter month.</li>
+<li>At 10 m/s, 7.7 days in December and 8.5 in January. A 3 m/s gain in the lift limit is worth 4.9 to 5.9 days in every month from November to March.</li>
 </ul></li>
-<li><strong>Jacking at Hs 1.5 m for 4 hours.</strong> 16.7 to 20 days a month from September to April (Table 2). Short windows are easy to find; long ones are not.</li>
-<li><strong>The winter turbine month is the binding one.</strong> In January the blade lift at 13 m/s has 13.5 days against 22.9 for the monopile at 2.0 m. The blade lift has fewer workable days than the monopile in every month, and the gap is widest from October to March.</li>
+<li><strong>Jacking at Hs 1.5 m for 4 hours.</strong> 16.7 to 19.9 days a month from September to April (Table 2). Short windows are easy to find; long ones are not.</li>
+<li><strong>The winter turbine month is the binding one.</strong> In January the blade lift at 13 m/s has 13.4 days against 22.9 for the monopile at 2.0 m. The blade lift has fewer workable days than the monopile in every month, and the gap is widest from October to March.</li>
 </ul>
 
 <figure id="figure-1">
 <div class="fig-scroll"><svg class="chart" viewBox="0 0 760 420" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
 <title id="f1-t">Figure 1. Workable days a month by operation at NDBC buoy 44025, 2014 to 2023</title>
-<desc id="f1-d">Line chart of the mean number of days a month that lie inside weather windows long enough for each operation, NDBC buoy 44025, 2014 to 2023. Blade lift, hub wind 10 m/s, 5 h: Jan 8.5, Feb 9.5, Mar 10.4, Apr 14.0, May 17.6, Jun 18.5, Jul 20.9, Aug 19.0, Sep 14.1, Oct 10.8, Nov 8.8, Dec 7.7; Blade lift, hub wind 13 m/s, 5 h: Jan 13.5, Feb 14.7, Mar 16.0, Apr 20.1, May 24.8, Jun 25.0, Jul 27.2, Aug 25.9, Sep 20.9, Oct 17.0, Nov 14.3, Dec 13.6; Monopile, Hs 1.5 m, 12 h: Jan 16.1, Feb 16.0, Mar 17.4, Apr 19.1, May 24.6, Jun 26.4, Jul 27.7, Aug 27.7, Sep 19.1, Oct 18.7, Nov 18.5, Dec 17.8; Monopile, Hs 2.0 m, 12 h: Jan 22.9, Feb 22.2, Mar 23.7, Apr 24.4, May 27.7, Jun 28.8, Jul 29.8, Aug 30.3, Sep 24.7, Oct 24.7, Nov 24.1, Dec 23.7.</desc>
+<desc id="f1-d">Line chart of the mean number of days a month that lie inside weather windows long enough for each operation, NDBC buoy 44025, 2014 to 2023. Blade lift, hub wind 10 m/s, 5 h: Jan 8.5, Feb 9.5, Mar 10.4, Apr 14.0, May 17.6, Jun 18.5, Jul 20.8, Aug 19.0, Sep 14.1, Oct 10.8, Nov 8.8, Dec 7.7; Blade lift, hub wind 13 m/s, 5 h: Jan 13.4, Feb 14.7, Mar 16.0, Apr 20.0, May 24.7, Jun 25.0, Jul 27.2, Aug 25.9, Sep 20.8, Oct 17.0, Nov 14.3, Dec 13.6; Monopile, Hs 1.5 m, 12 h: Jan 16.1, Feb 16.0, Mar 17.4, Apr 19.1, May 24.6, Jun 26.4, Jul 27.7, Aug 27.7, Sep 19.1, Oct 18.7, Nov 18.5, Dec 17.8; Monopile, Hs 2.0 m, 12 h: Jan 22.9, Feb 22.2, Mar 23.7, Apr 24.4, May 27.7, Jun 28.8, Jul 29.8, Aug 30.3, Sep 24.7, Oct 24.7, Nov 24.1, Dec 23.7.</desc>
 <rect class="c-bg" width="760" height="420"/>
 <line class="ln k4 dash" x1="20" x2="44" y1="16" y2="16"/><circle class="mk k4" cx="32" cy="16" r="4"/><text class="c-ink" x="50" y="20">Blade lift, hub wind 10 m/s, 5 h</text>
 <line class="ln k2" x1="320" x2="344" y1="16" y2="16"/><circle class="mk k2" cx="332" cy="16" r="4"/><text class="c-ink" x="350" y="20">Blade lift, hub wind 13 m/s, 5 h</text>
@@ -334,30 +335,30 @@ sum(x for x in w if x &gt;= 12), sum(int(x // 12) for x in w)    # 518.0 hours, 
 <text class="c-mut" x="599.1" y="378" text-anchor="middle">Oct</text>
 <text class="c-mut" x="654.5" y="378" text-anchor="middle">Nov</text>
 <text class="c-mut" x="710.0" y="378" text-anchor="middle">Dec</text>
-<polyline class="ln k4 dash" points="100.0,277.4 155.5,267.8 210.9,259.0 266.4,224.4 321.8,189.5 377.3,181.2 432.7,158.1 488.2,176.5 543.6,223.5 599.1,255.7 654.5,274.9 710.0,285.7"/>
-<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Jan: 8.5 days</title><circle class="mk k4" cx="100.0" cy="277.4" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Feb: 9.5 days</title><circle class="mk k4" cx="155.5" cy="267.8" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Mar: 10.4 days</title><circle class="mk k4" cx="210.9" cy="259.0" r="4.5"/></g>
+<polyline class="ln k4 dash" points="100.0,277.3 155.5,267.7 210.9,258.9 266.4,224.4 321.8,189.4 377.3,181.1 432.7,158.4 488.2,176.5 543.6,223.8 599.1,255.6 654.5,274.9 710.0,285.7"/>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Jan: 8.5 days</title><circle class="mk k4" cx="100.0" cy="277.3" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Feb: 9.5 days</title><circle class="mk k4" cx="155.5" cy="267.7" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Mar: 10.4 days</title><circle class="mk k4" cx="210.9" cy="258.9" r="4.5"/></g>
 <g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Apr: 14.0 days</title><circle class="mk k4" cx="266.4" cy="224.4" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, May: 17.6 days</title><circle class="mk k4" cx="321.8" cy="189.5" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Jun: 18.5 days</title><circle class="mk k4" cx="377.3" cy="181.2" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Jul: 20.9 days</title><circle class="mk k4" cx="432.7" cy="158.1" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, May: 17.6 days</title><circle class="mk k4" cx="321.8" cy="189.4" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Jun: 18.5 days</title><circle class="mk k4" cx="377.3" cy="181.1" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Jul: 20.8 days</title><circle class="mk k4" cx="432.7" cy="158.4" r="4.5"/></g>
 <g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Aug: 19.0 days</title><circle class="mk k4" cx="488.2" cy="176.5" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Sep: 14.1 days</title><circle class="mk k4" cx="543.6" cy="223.5" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Oct: 10.8 days</title><circle class="mk k4" cx="599.1" cy="255.7" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Sep: 14.1 days</title><circle class="mk k4" cx="543.6" cy="223.8" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Oct: 10.8 days</title><circle class="mk k4" cx="599.1" cy="255.6" r="4.5"/></g>
 <g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Nov: 8.8 days</title><circle class="mk k4" cx="654.5" cy="274.9" r="4.5"/></g>
 <g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Dec: 7.7 days</title><circle class="mk k4" cx="710.0" cy="285.7" r="4.5"/></g>
-<polyline class="ln k2" points="100.0,229.6 155.5,217.5 210.9,204.8 266.4,166.0 321.8,120.4 377.3,118.1 432.7,96.9 488.2,109.1 543.6,157.9 599.1,195.7 654.5,221.8 710.0,228.7"/>
-<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Jan: 13.5 days</title><circle class="mk k2" cx="100.0" cy="229.6" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Feb: 14.7 days</title><circle class="mk k2" cx="155.5" cy="217.5" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Mar: 16.0 days</title><circle class="mk k2" cx="210.9" cy="204.8" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Apr: 20.1 days</title><circle class="mk k2" cx="266.4" cy="166.0" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, May: 24.8 days</title><circle class="mk k2" cx="321.8" cy="120.4" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Jun: 25.0 days</title><circle class="mk k2" cx="377.3" cy="118.1" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Jul: 27.2 days</title><circle class="mk k2" cx="432.7" cy="96.9" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Aug: 25.9 days</title><circle class="mk k2" cx="488.2" cy="109.1" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Sep: 20.9 days</title><circle class="mk k2" cx="543.6" cy="157.9" r="4.5"/></g>
-<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Oct: 17.0 days</title><circle class="mk k2" cx="599.1" cy="195.7" r="4.5"/></g>
+<polyline class="ln k2" points="100.0,229.9 155.5,217.4 210.9,204.7 266.4,166.3 321.8,120.6 377.3,118.3 432.7,97.0 488.2,109.0 543.6,158.4 599.1,195.6 654.5,221.8 710.0,228.7"/>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Jan: 13.4 days</title><circle class="mk k2" cx="100.0" cy="229.9" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Feb: 14.7 days</title><circle class="mk k2" cx="155.5" cy="217.4" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Mar: 16.0 days</title><circle class="mk k2" cx="210.9" cy="204.7" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Apr: 20.0 days</title><circle class="mk k2" cx="266.4" cy="166.3" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, May: 24.7 days</title><circle class="mk k2" cx="321.8" cy="120.6" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Jun: 25.0 days</title><circle class="mk k2" cx="377.3" cy="118.3" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Jul: 27.2 days</title><circle class="mk k2" cx="432.7" cy="97.0" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Aug: 25.9 days</title><circle class="mk k2" cx="488.2" cy="109.0" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Sep: 20.8 days</title><circle class="mk k2" cx="543.6" cy="158.4" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Oct: 17.0 days</title><circle class="mk k2" cx="599.1" cy="195.6" r="4.5"/></g>
 <g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Nov: 14.3 days</title><circle class="mk k2" cx="654.5" cy="221.8" r="4.5"/></g>
 <g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Dec: 13.6 days</title><circle class="mk k2" cx="710.0" cy="228.7" r="4.5"/></g>
 <polyline class="ln k3 dash" points="100.0,204.6 155.5,205.5 210.9,191.6 266.4,175.5 321.8,122.0 377.3,104.7 432.7,92.0 488.2,91.5 543.6,175.5 599.1,178.8 654.5,181.3 710.0,187.6"/>
@@ -388,7 +389,7 @@ sum(x for x in w if x &gt;= 12), sum(int(x // 12) for x in w)    # 518.0 hours, 
 <g class="pt"><title>Monopile, Hs 2.0 m, 12 h, Dec: 23.7 days</title><circle class="mk k1" cx="710.0" cy="130.8" r="4.5"/></g>
 </svg></div>
 <figcaption><p class="fig-title">Figure 1. Workable days a month by operation at NDBC buoy 44025, 2014 to 2023</p>
-Mean over the month-years with at least 90% of hours recorded, for Hs in the wave operations and for wind in the blade lifts (7 to 10 years a month, listed in <a href="#table-5">Table 5</a>). A day counts when it lies inside an unbroken run of hours within the limit that is at least as long as the operation. Hub wind is the buoy wind at 4.1 m scaled to 150 m by a power law with exponent 0.14 (assumed). Limits and durations as in <a href="#table-1">Table 1</a>. Data <a href="#ref-1">[1]</a> to <a href="#ref-3">[3]</a>; calculation with <code>assess_weather_window</code> and <code>window_lengths_hours</code>.</figcaption>
+Mean over the month-years with at least 90% of hours recorded, for Hs in the wave operations and for wind in the blade lifts (7 to 10 years a month, listed in <a href="#table-8">Table 8</a>). A day counts when it lies inside an unbroken run of hours within the limit that is at least as long as the operation. Hub wind is the buoy wind at 4.1 m scaled to 150 m by a power law with exponent 0.14 (assumed). Limits and durations as in <a href="#table-1">Table 1</a>. Data <a href="#ref-1">[1]</a> to <a href="#ref-3">[3]</a>; calculation with <code>assess_weather_window</code> and <code>window_lengths_hours</code>.</figcaption>
 </figure>
 
 
@@ -397,19 +398,19 @@ Mean over the month-years with at least 90% of hours recorded, for Hs in the wav
 <caption>Table 2. Workable days a month, mean of the record years, NDBC buoy 44025, 2014 to 2023</caption>
 <thead><tr><th scope="col">Month</th><th scope="col">Monopile, Hs 2.0 m, 12 h</th><th scope="col">Monopile, Hs 1.5 m, 12 h</th><th scope="col">Jacking, Hs 1.5 m, 4 h</th><th scope="col">Blades, 13 m/s, 5 h</th><th scope="col">Blades, 10 m/s, 5 h</th></tr></thead>
 <tbody>
-<tr><td>Jan</td><td>22.9</td><td>16.1</td><td>17.2</td><td>13.5</td><td>8.5</td></tr>
+<tr><td>Jan</td><td>22.9</td><td>16.1</td><td>17.2</td><td>13.4</td><td>8.5</td></tr>
 <tr><td>Feb</td><td>22.2</td><td>16.0</td><td>16.7</td><td>14.7</td><td>9.5</td></tr>
 <tr><td>Mar</td><td>23.7</td><td>17.4</td><td>18.2</td><td>16.0</td><td>10.4</td></tr>
-<tr><td>Apr</td><td>24.4</td><td>19.1</td><td>19.9</td><td>20.1</td><td>14.0</td></tr>
-<tr><td>May</td><td>27.7</td><td>24.6</td><td>25.1</td><td>24.8</td><td>17.6</td></tr>
-<tr><td>Jun</td><td>28.8</td><td>26.4</td><td>26.7</td><td>25.0</td><td>18.5</td></tr>
-<tr><td>Jul</td><td>29.8</td><td>27.7</td><td>27.9</td><td>27.2</td><td>20.9</td></tr>
+<tr><td>Apr</td><td>24.4</td><td>19.1</td><td>19.9</td><td>20.0</td><td>14.0</td></tr>
+<tr><td>May</td><td>27.7</td><td>24.6</td><td>25.1</td><td>24.7</td><td>17.6</td></tr>
+<tr><td>Jun</td><td>28.8</td><td>26.4</td><td>26.6</td><td>25.0</td><td>18.5</td></tr>
+<tr><td>Jul</td><td>29.8</td><td>27.7</td><td>27.9</td><td>27.2</td><td>20.8</td></tr>
 <tr><td>Aug</td><td>30.3</td><td>27.7</td><td>28.0</td><td>25.9</td><td>19.0</td></tr>
-<tr><td>Sep</td><td>24.7</td><td>19.1</td><td>19.6</td><td>20.9</td><td>14.1</td></tr>
+<tr><td>Sep</td><td>24.7</td><td>19.1</td><td>19.6</td><td>20.8</td><td>14.1</td></tr>
 <tr><td>Oct</td><td>24.7</td><td>18.7</td><td>19.5</td><td>17.0</td><td>10.8</td></tr>
 <tr><td>Nov</td><td>24.1</td><td>18.5</td><td>19.2</td><td>14.3</td><td>8.8</td></tr>
 <tr><td>Dec</td><td>23.7</td><td>17.8</td><td>18.6</td><td>13.6</td><td>7.7</td></tr>
-<tr><th scope="row">Share of the year in long enough windows</th><th>83.8%</th><th>67.7%</th><th>69.9%</th><th>63.8%</th><th>43.8%</th></tr>
+<tr><th scope="row">Share of the year in long enough windows</th><th>83.8%</th><th>67.8%</th><th>69.9%</th><th>63.8%</th><th>43.8%</th></tr>
 </tbody>
 </table>
 <p class="tnote">From <code>window_lengths_hours</code> per month-year; a window that crosses a month boundary is split, which slightly understates long windows. Years per month: 7 to 10.</p>
@@ -424,7 +425,7 @@ Mean over the month-years with at least 90% of hours recorded, for Hs in the wav
 <li><strong>Over the year, the gap is small for short jobs.</strong> The share of hours below the limit against the share inside long enough windows:
 <ul>
 <li>monopile at 2.0 m, 12 h: 85.6% against 83.8%;</li>
-<li>blade lift at 13 m/s, 5 h: 66.5% against 63.8%;</li>
+<li>blade lift at 13 m/s, 5 h: 66.4% against 63.8%;</li>
 <li>blade lift at 10 m/s, 5 h: 47.8% against 43.8%.</li>
 </ul></li>
 <li><strong>The gap grows with the length of the job and the season.</strong> For a 24-hour job at Hs 2.0 m in January the share falls from 76.4% of hours to 70.0% in long enough windows, as means over the Januaries of 2015 to 2023 (same call, <code>required_duration_hours=24</code>). January 2022 alone gives 72.7% and 55.4%. The mudmat article shows the same effect on standby time.</li>
@@ -480,7 +481,7 @@ Hourly mean of the buoy's wave records; one value above the plot range (5.72 m) 
 <h2 id="s5">5. Waiting on weather for a 50-unit campaign</h2>
 <p>NREL's US reference farm has 50 turbines <a href="#ref-12">[12]</a>. A single vessel installs 50 monopiles, or 50 turbines, in sequence. Each step waits for its first window of the full step length, then works.</p>
 <ul>
-<li><strong>The model.</strong> A short loop over the hourly utilisation series used above. Start at 00:00 UTC on the first of the month, in every record year that passes the campaign rule of <a href="#s2">Section 2</a> (6 to 10 start years a month, listed in <a href="#table-5">Table 5</a>). Transit, loading, port calls and breakdowns are left out, so only weather separates the result from 25 days (monopiles) or 50 days (turbines) of work.</li>
+<li><strong>The model.</strong> A short loop over the hourly utilisation series used above. Start at 00:00 UTC on the first of the month, in every record year that passes the campaign rule of <a href="#s2">Section 2</a> (6 to 10 start years a month, listed in <a href="#table-8">Table 8</a>). Transit, loading, port calls and breakdowns are left out, so only weather separates the result from 25 days (monopiles) or 50 days (turbines) of work.</li>
 <li><strong>The loop</strong>, with <code>ok[s]</code> the hourly pass or fail series of step <code>s</code> (utilisation at or below 1.0):
 <pre><code>for unit in range(50):
     for s, D in steps:                    # e.g. [(jack, 4), (lift, 5), (lift, 5), (lift, 5), (lift, 5)]
@@ -492,8 +493,8 @@ Hourly mean of the buoy's wave records; one value above the plot range (5.72 m) 
             t += 1; wait += 1
         t += D                            # work the step</code></pre>
 A campaign that would run past the end of the record is dropped, not cut short, so every counted campaign finished inside the data.</li>
-<li><strong>An open tool does the same.</strong> The loop's wait is the waiting time of <code>WeatherWindow</code> in MET Norway's open <code>metocean-stats</code> library (MIT licence) <a href="#ref-13">[13]</a>: the time from a start to the next unbroken window of the step length, with the limit inclusive as here. An independent replay with <code>WeatherWindow</code> (version 1.3.0) gave the same duration in every record year for 50 monopiles at Hs 2.0 m from a January start, and the same January 2022 window figures as <a href="#s2">Section 2</a>. It also takes several variables and staged operations directly.</li>
-<li><strong>Monopiles at Hs 2.0 m.</strong> Median 25 to 26 days from a June, July or August start, so about a day of waiting or less. From January, 36.2 days: 11.2 days waiting (<a href="#table-3">Table 3</a>).
+<li><strong>An open tool does the same.</strong> The loop's wait is the waiting time of <code>WeatherWindow</code> in MET Norway's open <code>metocean-stats</code> library, version 1.3.0 (MIT licence) <a href="#ref-13">[13]</a>: the time from a start to the next unbroken window of the step length, with the limit inclusive as here. A replay through <code>WeatherWindow</code> gave the same duration in all 466 start months and years whose campaign finishes inside the record (<a href="#table-6">Table 6</a>). It also takes several variables and staged operations directly.</li>
+<li><strong>Monopiles at Hs 2.0 m.</strong> Median 25 to 26 days from a June, July or August start, so about a day of waiting or less. From January, 36.3 days: 11.3 days waiting (<a href="#table-3">Table 3</a>).
 <ul>
 <li>At 1.5 m, January gives 51.2 days, double the work time.</li>
 <li>Per pile, the January wait at 2.0 m is about a fifth of a day. The guide's 2 to 3 days per monopile <a href="#ref-4">[4]</a> is therefore mostly logistics, not weather, at this site and limit.</li>
@@ -597,7 +598,7 @@ A campaign that would run past the end of the record is dropped, not cut short, 
 <g class="pt"><title>50 monopiles, Hs 2.0 m, start Dec: median 35.5 days, P90 38.2 days</title><circle class="mk k1" cx="710.0" cy="306.7" r="4.5"/></g>
 </svg></div>
 <figcaption><p class="fig-title">Figure 3. Duration of a 50-unit installation campaign by start month, median of the record years</p>
-One vessel, units in sequence, each step waiting for its first window of the full step length. Monopile: one 12-hour step within the Hs limit. Turbine: 4 hours of jacking within Hs 1.5 m, then four 5-hour lifts within the hub wind limit. Transit, loading and port calls are left out. Median of 6 to 10 start years per month, selected by the rule in <a href="#s2">Section 2</a> and listed in <a href="#table-5">Table 5</a>. P90 values in the hover text and <a href="#table-3">Table 3</a>.</figcaption>
+One vessel, units in sequence, each step waiting for its first window of the full step length. Monopile: one 12-hour step within the Hs limit. Turbine: 4 hours of jacking within Hs 1.5 m, then four 5-hour lifts within the hub wind limit. Transit, loading and port calls are left out. Median of 6 to 10 start years per month, selected by the rule in <a href="#s2">Section 2</a> and listed in <a href="#table-8">Table 8</a>. P90 values in the hover text and <a href="#table-3">Table 3</a>.</figcaption>
 </figure>
 
 
@@ -616,7 +617,7 @@ One vessel, units in sequence, each step waiting for its first window of the ful
 <tr><td class="t">Turbines, 10 m/s</td><td>Oct</td><td>177.4</td><td>183.6</td><td>127.4</td><td>38.2</td><td>6</td></tr>
 </tbody>
 </table>
-<p class="tnote">Weather-free work: 25 days for 50 monopiles, 50 days for 50 turbines. P90 is the 90th percentile over the start years (linear interpolation) and is itself uncertain. Start years as listed in <a href="#table-5">Table 5</a>. Day rates as in <a href="#figure-4">Figure 4</a>.</p>
+<p class="tnote">Weather-free work: 25 days for 50 monopiles, 50 days for 50 turbines. P90 is the 90th percentile over the start years (linear interpolation) and is itself uncertain. Start years as listed in <a href="#table-8">Table 8</a>. Day rates as in <a href="#figure-4">Figure 4</a>.</p>
 </div>
 
 <figure id="figure-4">
@@ -689,10 +690,166 @@ Median waiting days from <a href="#figure-3">Figure 3</a> times a day rate: USD 
 </section>
 
 <section aria-labelledby="s6">
-<h2 id="s6">6. Where the tools stop</h2>
+<h2 id="s6">6. From metocean data to schedule and cost</h2>
+<p>Every number in Sections 3 to 5 is a metocean record passed through an operational limit. Change the record or the limit and the schedule and cost move with it. At this site, using a public model hindcast in place of the buoy moves the January monopile campaign further than a 0.25 m change in the Hs limit does (<a href="#table-5">Table 5</a>).</p>
+
+<figure id="figure-5">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 330" role="img" aria-labelledby="f5-t f5-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">
+<title id="f5-t">Figure 5. The metocean chain from data to schedule and cost</title>
+<desc id="f5-d">Schematic of five boxes in a row joined by arrows. Metocean data, a buoy record or a hindcast, feeds the statistics: scatter diagram, persistence and extremes. The statistics meet the operational limits, Hs and hub wind from vessel and lift data. The limits give the weather windows: workable days, longest window and the wait for the next window. The windows give the schedule and cost: campaign days, median and P90, and the wait times the day rate. Two notes below show the sensitivities worked in this section: swapping the buoy for a hindcast changes the January campaign for 50 monopiles from 38.9 to 30.8 days; moving the Hs limit to 1.75 m or 2.25 m changes it from 36.3 days to 43.0 or 33.5. A third note marks extremes as setting the survival case, not the windows.</desc>
+<rect class="c-bg" width="760" height="330"/>
+<rect class="b-in" x="16" y="30" width="130" height="160" rx="4"/>
+<text class="c-ink" x="81" y="52" text-anchor="middle" font-weight="700">1. Metocean data</text>
+<text class="c-ink" x="26" y="76">Buoy: NDBC 44025,</text>
+<text class="c-ink" x="26" y="93">hourly, 10 years</text>
+<text class="c-ink" x="26" y="117">or a hindcast:</text>
+<text class="c-ink" x="26" y="134">a wave model run</text>
+<text class="c-ink" x="26" y="151">on past winds</text>
+<rect class="b-in" x="162" y="30" width="130" height="160" rx="4"/>
+<text class="c-ink" x="227" y="52" text-anchor="middle" font-weight="700">2. Statistics</text>
+<text class="c-ink" x="172" y="76">Scatter diagram:</text>
+<text class="c-mut" x="172" y="93">share of hours</text>
+<text class="c-ink" x="172" y="117">Persistence:</text>
+<text class="c-mut" x="172" y="134">spells in order</text>
+<text class="c-ink" x="172" y="158">Extremes:</text>
+<text class="c-mut" x="172" y="175">return values</text>
+<rect class="b-in" x="308" y="30" width="130" height="160" rx="4"/>
+<text class="c-ink" x="373" y="52" text-anchor="middle" font-weight="700">3. Limits</text>
+<text class="c-ink" x="318" y="76">Hs 2.0 m for 12 h</text>
+<text class="c-ink" x="318" y="93">(monopile)</text>
+<text class="c-ink" x="318" y="117">Hub wind 13 m/s</text>
+<text class="c-ink" x="318" y="134">for 5 h (blades)</text>
+<text class="c-mut" x="318" y="158">From vessel and</text>
+<text class="c-mut" x="318" y="175">lift data, Table 1</text>
+<rect class="b-in" x="454" y="30" width="130" height="160" rx="4"/>
+<text class="c-ink" x="519" y="52" text-anchor="middle" font-weight="700">4. Windows</text>
+<text class="c-ink" x="464" y="76">Workable days</text>
+<text class="c-ink" x="464" y="93">Longest window</text>
+<text class="c-ink" x="464" y="110">Wait for the</text>
+<text class="c-ink" x="464" y="127">next window</text>
+<text class="c-mut" x="464" y="158">Tables 2 and 5,</text>
+<text class="c-mut" x="464" y="175">Figures 1 and 2</text>
+<rect class="b-in" x="600" y="30" width="144" height="160" rx="4"/>
+<text class="c-ink" x="672" y="52" text-anchor="middle" font-weight="700">5. Schedule, cost</text>
+<text class="c-ink" x="610" y="76">Campaign days,</text>
+<text class="c-ink" x="610" y="93">median and P90</text>
+<text class="c-ink" x="610" y="110">Wait cost: waiting</text>
+<text class="c-ink" x="610" y="127">days times day rate</text>
+<text class="c-mut" x="610" y="158">Table 3,</text>
+<text class="c-mut" x="610" y="175">Figures 3 and 4</text>
+<line class="c-flow" x1="146" y1="110" x2="154" y2="110"/><polygon class="c-arrow" points="162,110 153,105 153,115"/>
+<line class="c-flow" x1="292" y1="110" x2="300" y2="110"/><polygon class="c-arrow" points="308,110 299,105 299,115"/>
+<line class="c-flow" x1="438" y1="110" x2="446" y2="110"/><polygon class="c-arrow" points="454,110 445,105 445,115"/>
+<line class="c-flow" x1="584" y1="110" x2="592" y2="110"/><polygon class="c-arrow" points="600,110 591,105 591,115"/>
+<rect class="b-out" x="16" y="228" width="210" height="82" rx="4"/>
+<line class="c-flow" x1="81" y1="228" x2="81" y2="199"/><polygon class="c-arrow" points="81,190 76,200 86,200"/>
+<text class="c-ink" x="26" y="250" font-weight="700">Swap the buoy for a hindcast</text>
+<text class="c-ink" x="26" y="270">50 monopiles from 1 Jan,</text>
+<text class="c-ink" x="26" y="288">2015 to 2019: 38.9 days</text>
+<text class="c-ink" x="26" y="306">(buoy), 30.8 (hindcast)</text>
+<rect class="b-out" x="238" y="228" width="184" height="82" rx="4"/>
+<line class="c-flow" x1="250" y1="228" x2="250" y2="199"/><polygon class="c-arrow" points="250,190 245,200 255,200"/>
+<text class="c-ink" x="248" y="250" font-weight="700">Extremes</text>
+<text class="c-ink" x="248" y="270">Set the storm a jacked-up</text>
+<text class="c-ink" x="248" y="288">vessel or a standing pile</text>
+<text class="c-ink" x="248" y="306">must ride out, not windows</text>
+<rect class="b-out" x="434" y="228" width="310" height="82" rx="4"/>
+<polygon class="c-arrow" points="373,190 368,200 378,200"/><line class="c-flow" x1="373" y1="199" x2="373" y2="214"/><line class="c-flow" x1="373" y1="214" x2="470" y2="214"/><line class="c-flow" x1="470" y1="214" x2="470" y2="228"/>
+<text class="c-ink" x="444" y="250" font-weight="700">Move the Hs limit by 0.25 m</text>
+<text class="c-ink" x="444" y="270">50 monopiles from 1 January, 2015 to 2023:</text>
+<text class="c-ink" x="444" y="288">43.0 days at 1.75 m, 36.3 at 2.0 m,</text>
+<text class="c-ink" x="444" y="306">33.5 at 2.25 m</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 5. The metocean chain from data to schedule and cost</p>
+Each box takes the output of the one before it. The notes below give the two sensitivities worked in <a href="#table-5">Table 5</a>: the data source (box 1) and the limit (box 3). Extremes branch off the chain: they size the survival case, not the windows. Campaign days are medians over the start years named.</figcaption>
+</figure>
+
+<ul>
+<li><strong>The data.</strong> A buoy measures the sea at one point for as long as it is moored; this one gives ten years, with gaps (<a href="#table-8">Table 8</a>). A hindcast is a wave model run on past winds: long and unbroken, at any grid point, but only as good as the model and its winds. A hindcast is normally checked against a buoy before its longer record is used. Public sources and their access terms are compared in an open register <a href="#ref-16">[16]</a>.</li>
+<li><strong>The statistics.</strong> Three statistics come from the same record and do different jobs (<a href="#table-4">Table 4</a>).
+<ul>
+<li>The scatter diagram counts hours by Hs and wave period. It gives the share of hours within a limit, which caps what a vessel can achieve, but it keeps no order in time.</li>
+<li>Persistence keeps the order: how long each calm spell lasts and how long a vessel waits for the next one. It sets the workable days, the wait and the campaign length. A wait worked out from the share of calm hours alone assumes the calm hours are spread evenly; storms cluster, so that estimate comes out short <a href="#ref-15">[15]</a>.</li>
+<li>Extremes give the largest sea to expect over a return period. They set the storm that a jacked-up vessel or a free-standing monopile must survive, not the windows.</li>
+</ul></li>
+<li><strong>The limits.</strong> The operational limit (<a href="#table-1">Table 1</a>) turns every hour of the record into workable or not. <a href="#s4">Section 4</a> shows how the share of calm hours overstates the usable hours once a job needs an unbroken window.</li>
+<li><strong>Windows, schedule and cost.</strong> The windows give the workable days, the order of the windows gives the wait, and the wait times the day rate gives the cost (<a href="#s5">Section 5</a>).</li>
+</ul>
+
 <div class="tbl-scroll">
 <table id="table-4">
-<caption>Table 4. What a wind installation weather study needs, and what the open tools do</caption>
+<caption>Table 4. What each metocean statistic sets, with values at NDBC buoy 44025</caption>
+<thead><tr><th scope="col" class="t">Statistic</th><th scope="col" class="t">What it gives</th><th scope="col" class="t">What it sets in the schedule</th><th scope="col" class="t">Value here</th><th scope="col" class="t"><code>metocean-stats</code> 1.3.0 function</th></tr></thead>
+<tbody>
+<tr><td class="t">Scatter diagram: hours by Hs and period</td><td class="t">Share of hours within a limit</td><td class="t">The ceiling on workability; with a period-dependent limit, the share by period</td><td class="t">85.6% of the 77,174 hours with Hs and period fall in bins below 2.0 m (0.25 m by 1 s bins)</td><td class="t"><code>calculate_scatter</code></td></tr>
+<tr><td class="t">Persistence: calm and rough spells in time order</td><td class="t">Windows long enough for the job; the wait for the next one</td><td class="t">Workable days, campaign length, wait cost</td><td class="t">83.8% of the year in 12-hour windows within 2.0 m; mean wait from a random January hour 8.6 hours</td><td class="t"><code>WeatherWindow</code></td></tr>
+<tr><td class="t">Extremes: annual maxima and return values</td><td class="t">Hs for a return period</td><td class="t">The survival case for the vessel and the part-built structure</td><td class="t">Largest hourly Hs 7.08 m (2020). Ten-year Hs 7.0 m (GEV) or 7.6 m (Gumbel) from the nine annual maxima of 2015 to 2023</td><td class="t"><code>return_levels_annual_max</code></td></tr>
+</tbody>
+</table>
+<p class="tnote">Months with at least 90% of hours recorded for Hs, as for <a href="#table-2">Table 2</a>; the annual maxima use the years with at least 90% of hours recorded (2014 has 31%). Nine annual maxima are too few to choose between the two extreme fits, and neither is a design value.</p>
+</div>
+
+<h3>Worked sensitivity: the limit and the data source</h3>
+<p>The case is the monopile at Hs 2.0 m for 12 hours, in January, the month that sets the winter schedule. <a href="#table-5">Table 5</a> moves the limit by 0.25 m each way, then keeps the limit at 2.0 m and changes the record.</p>
+
+<div class="tbl-scroll">
+<table id="table-5">
+<caption>Table 5. Monopile, 12-hour window, January: the Hs limit moved by 0.25 m, and a hindcast in place of the buoy</caption>
+<thead><tr><th scope="col" class="t">Case</th><th scope="col">Hours within the limit</th><th scope="col">Hours in 12 h windows (days)</th><th scope="col">Mean wait for a window (h)</th><th scope="col">50 monopiles from 1 Jan, median days</th><th scope="col">Median wait (days)</th><th scope="col">Wait cost (USD million)</th></tr></thead>
+<tbody>
+<tr class="grp"><th colspan="7" scope="colgroup">Buoy record, Januaries 2015 to 2023 (9 years)</th></tr>
+<tr><td class="t">Hs 1.75 m</td><td>68.1%</td><td>64.8% (20.1)</td><td>12.3</td><td>43.0</td><td>18.0</td><td>7.2</td></tr>
+<tr><td class="t">Hs 2.0 m (base case)</td><td>76.4%</td><td>73.8% (22.9)</td><td>8.6</td><td>36.3</td><td>11.3</td><td>4.5</td></tr>
+<tr><td class="t">Hs 2.25 m</td><td>83.2%</td><td>80.9% (25.1)</td><td>5.7</td><td>33.5</td><td>8.5</td><td>3.4</td></tr>
+<tr class="grp"><th colspan="7" scope="colgroup">Hs 2.0 m, Januaries 2015 to 2019 (5 years), both records</th></tr>
+<tr><td class="t">Buoy, NDBC 44025</td><td>73.1%</td><td>70.0% (21.7)</td><td>9.9</td><td>38.9</td><td>13.9</td><td>5.6</td></tr>
+<tr><td class="t">Hindcast, NOAA WAVEWATCH III at 44025</td><td>85.5%</td><td>84.8% (26.3)</td><td>4.4</td><td>30.8</td><td>5.8</td><td>2.3</td></tr>
+</tbody>
+</table>
+<p class="tnote">Shares are of all January hours in the years named. Mean wait: hours from a random January hour to the start of the next 12-hour window within the limit, zero when one is open (<code>WeatherWindow</code> waiting time). Campaigns as in <a href="#s5">Section 5</a>, at USD 400,000 a day. The hindcast is the NOAA production hindcast with GFS analysis winds, point output at the buoy <a href="#ref-14">[14]</a>; it ends in May 2019, so the second group uses the five Januaries both records cover. It gives Hs to 0.1 m.</p>
+</div>
+
+<ul>
+<li><strong>A quarter metre of limit.</strong> From 2.0 m down to 1.75 m, January loses 2.8 days in windows, the mean wait rises by 3.7 hours and the 50-pile campaign takes 6.7 days longer, USD 2.7 million more. From 2.0 m up to 2.25 m it gains 2.2 days, the wait falls by 2.9 hours and the campaign is 2.8 days shorter, USD 1.1 million less.
+<ul>
+<li>The response is not symmetric: a lower limit costs more than a higher one saves.</li>
+<li>Over the whole year the share of hours in 12-hour windows is 77.3%, 83.8% and 88.7% at the three limits. A July start hardly moves: 26.0, 25.1 and 25.0 days.</li>
+</ul></li>
+<li><strong>A different record.</strong> Over the 40,471 hours both records cover, January 2014 to May 2019, the hindcast follows the buoy (correlation 0.92) but reads lower: mean Hs 1.19 m against 1.30 m, with a root mean square difference of 0.32 m. Its largest hourly Hs in each year from 2015 to 2018 is 3.7 to 4.9 m, against 4.9 to 7.0 m at the buoy.
+<ul>
+<li>Used as it comes, the hindcast gives 26.3 January days in windows against 21.7 from the buoy over the same Januaries, and less than half the mean wait. The January campaign falls from 38.9 to 30.8 days, and its wait cost from USD 5.6 million to 2.3 million.</li>
+<li>That is a larger shift than the 0.25 m change in limit. Even at 1.75 m the hindcast puts more January hours in windows (74.5%) than the buoy does at 2.0 m (70.0%).</li>
+<li>Wind moves the turbine campaign the same way. The hindcast's 10 m wind, scaled to 150 m by the same power law, gives a median 87.2 days for 50 turbines at 13 m/s from a November start in 2015 to 2018, against 118.3 days from the buoy wind over the same four years; the wait cost falls from USD 20.5 million to 11.2 million. Brought to a common 10 m by the same law, the buoy wind averages 7.6 m/s and the model wind 6.8 m/s over the common hours. Part of the gap is the height rule, not the data alone.</li>
+</ul></li>
+<li><strong>What follows.</strong> A buoy is not the lease area, and a hindcast is not wrong because it differs from a buoy. The step that matters is to compare the two over their common years and correct the hindcast before its longer record is used. This article uses the buoy record and does not calibrate the hindcast. Used uncorrected at this point, the hindcast would put the January wait for 50 monopiles at less than half the buoy's.</li>
+</ul>
+
+<h3>Cross-check with <code>metocean-stats</code></h3>
+<p>The article's own run counts and campaign loop were rerun with MET Norway's open-source <code>metocean-stats</code> library, version 1.3.0 (MIT licence) <a href="#ref-13">[13]</a>, on the same hourly record (<a href="#table-6">Table 6</a>).</p>
+
+<div class="tbl-scroll">
+<table id="table-6">
+<caption>Table 6. The article's metocean numbers checked with <code>metocean-stats</code> 1.3.0</caption>
+<thead><tr><th scope="col" class="t">Numbers checked</th><th scope="col" class="t">Function</th><th scope="col" class="t">Result</th></tr></thead>
+<tbody>
+<tr><td class="t">Workable days, all 60 cells of <a href="#table-2">Table 2</a></td><td class="t"><code>WeatherWindow</code>: feasible starts, each covering its window</td><td class="t">Same in every cell</td></tr>
+<tr><td class="t">January 2022, monopile at 2.0 m (<a href="#s2">Section 2</a>)</td><td class="t"><code>WeatherWindow</code></td><td class="t">Same 518 hours in windows of 12 hours or more</td></tr>
+<tr><td class="t">Campaign durations (<a href="#figure-3">Figure 3</a>, <a href="#table-3">Table 3</a>)</td><td class="t"><code>WeatherWindow</code> waiting time, stepped through the campaign</td><td class="t">Same duration in all 466 start months and years whose campaign finishes inside the record</td></tr>
+<tr><td class="t">Share of hours below 2.0 m (<a href="#s4">Section 4</a>)</td><td class="t"><code>calculate_scatter</code>, <code>nb_hours_below_threshold</code></td><td class="t">85.6% from the scatter. Both functions count values strictly below the limit; the window tools here count a value at the limit as workable. 151 hours sit at exactly 2.00 m, 0.2% of those hours</td></tr>
+<tr><td class="t">Extremes (<a href="#table-4">Table 4</a>)</td><td class="t"><code>return_levels_annual_max</code></td><td class="t">New values, not used for the windows</td></tr>
+</tbody>
+</table>
+<p class="tnote"><code>nb_hours_below_threshold</code> multiplies the count by the mean time step of the index. It needs a regular hourly index with gaps kept as missing values: with the gap rows dropped, it returned 89.2% below 2.0 m instead of 85.6%.</p>
+</div>
+
+<p><strong>Related.</strong> The earlier article <a href="mudmat-installation-weather-windows.html">Mudmat installation weather windows, forecast triggers and vessel standby</a> works the same chain for a subsea lift, with forecast triggers and a twelve-month downtime review. The evaluation of <code>metocean-stats</code> against the open <code>digitalmodel</code> extreme value and weather window code is public as an open pull request <a href="#ref-15">[15]</a>.</p>
+</section>
+
+<section aria-labelledby="s7">
+<h2 id="s7">7. Where the tools stop</h2>
+<div class="tbl-scroll">
+<table id="table-7">
+<caption>Table 7. What a wind installation weather study needs, and what the open tools do</caption>
 <thead><tr><th scope="col" class="t">Need</th><th scope="col" class="t">Open tool</th><th scope="col" class="t">Status</th></tr></thead>
 <tbody>
 <tr><td class="t">Workability and windows from a record</td><td class="t"><code>assess_weather_window</code>, <code>window_lengths_hours</code>; MCP <code>weather_window</code></td><td class="t">Used here. One limit per call; several limits through a utilisation series. The MCP tool reports workability as hours in long enough windows only</td></tr>
@@ -700,18 +857,20 @@ Median waiting days from <a href="#figure-3">Figure 3</a> times a day rate: USD 
 <tr><td class="t">The Hs limit of a floating installer against Tp</td><td class="t"><code>marine_ops/operation_envelope.py</code>: limiting Hs at each peak period from a vessel's motion response, with an operational factor</td><td class="t">Not run: it needs the installation vessel's response amplitude operators, and none were found in public. Its motion criteria are labelled unverified screening values</td></tr>
 <tr><td class="t">Crane tip and pile gripper motion, blade root alignment</td><td class="t">None</td><td class="t">Needs lift geometry and a coupled vessel and pile or blade model</td></tr>
 <tr><td class="t">Forecast uncertainty</td><td class="t">Forecast factor in the mudmat article's method</td><td class="t">Not applied here; it would lower every limit</td></tr>
-<tr><td class="t">Waiting time from a record, several variables, staged steps</td><td class="t"><code>metocean-stats</code> <code>WeatherWindow</code> (MET Norway, MIT licence) <a href="#ref-13">[13]</a></td><td class="t">Not used for the figures. Gives the same waiting time as the loop in <a href="#s5">Section 5</a>; used here as an independent check</td></tr>
+<tr><td class="t">Waiting time from a record, several variables, staged steps</td><td class="t"><code>metocean-stats</code> 1.3.0 <code>WeatherWindow</code> (MET Norway, MIT licence) <a href="#ref-13">[13]</a></td><td class="t">Used as the independent check in <a href="#s6">Section 6</a>, and for the mean waiting times of <a href="#table-5">Table 5</a>. Gives the same windows and waiting time as the article's own code</td></tr>
+<tr><td class="t">Scatter diagram and extremes from a record</td><td class="t"><code>metocean-stats</code> 1.3.0 <code>calculate_scatter</code>, <code>return_levels_annual_max</code> <a href="#ref-13">[13]</a></td><td class="t">Used in <a href="#table-4">Table 4</a>. Its hour counts need a regular time index with gaps kept as missing values</td></tr>
+<tr><td class="t">A hindcast at the site</td><td class="t">NOAA WAVEWATCH III production hindcast, point output at the buoy <a href="#ref-14">[14]</a></td><td class="t">Used in <a href="#table-5">Table 5</a>, uncorrected. It ends in May 2019 and reads lower than the buoy here; calibrating it against the buoy is not done</td></tr>
 <tr><td class="t">Campaign with logistics</td><td class="t">None</td><td class="t">The loop in Section 5 is this article's; NREL's open ORBIT model covers vessels, ports and logistics <a href="#ref-10">[10]</a></td></tr>
 </tbody>
 </table>
 </div>
 </section>
 
-<section aria-labelledby="s7">
-<h2 id="s7">7. Limits of this article</h2>
+<section aria-labelledby="s8">
+<h2 id="s8">8. Limits of this article</h2>
 <ul>
 <li><strong>Assumed limits.</strong> No public Hs limit for jacking or for floating monopile installation was found on an opened page, so 1.5 m and 2.0 m are assumptions. The results move with them: <a href="#table-2">Table 2</a> shows both for the monopile.</li>
-<li><strong>One buoy, ten years, hub wind by a rule.</strong> The buoy is near the lease areas, not in them. The wind is scaled from 4.1 m with a fixed exponent, and the anemometer height of earlier deployments was not checked (<a href="#s2">Section 2</a>); real profiles vary with stability, and lift limits may be set on gusts. Wave period, direction, current and swell are not used.</li>
+<li><strong>One buoy, ten years, hub wind by a rule.</strong> The buoy is near the lease areas, not in them. The figures use the buoy record alone; <a href="#s6">Section 6</a> shows that a model hindcast at the same point moves them further than a 0.25 m change in limit. The wind is scaled from 4.1 m with a fixed exponent, and the anemometer height of earlier deployments was not checked (<a href="#s2">Section 2</a>); real profiles vary with stability, and lift limits may be set on gusts. Wave period, direction, current and swell are not used.</li>
 <li><strong>Small samples.</strong> Each start month has 6 to 10 campaigns. Medians are a guide; P90 values are rough.</li>
 <li><strong>Not found, so left out.</strong> No public share of installation time or cost lost to weather was found on an opened page. One study attributes about 27% of recorded weather-window delays to the turbine installation vessel <a href="#ref-7">[7]</a>; that is a share of delays, not of time.</li>
 </ul>
@@ -720,8 +879,8 @@ Median waiting days from <a href="#figure-3">Figure 3</a> times a day rate: USD 
 <section aria-labelledby="appendix">
 <h2 id="appendix">Appendix: record years used</h2>
 <div class="tbl-scroll">
-<table id="table-5">
-<caption>Table 5. Record years used, by calendar month or start month and by operation</caption>
+<table id="table-8">
+<caption>Table 8. Record years used, by calendar month or start month and by operation</caption>
 <thead><tr><th scope="col">Month</th><th scope="col" class="t">Table 2: monopile and jacking (Hs screen)</th><th scope="col" class="t">Table 2: blade lifts (wind screen)</th><th scope="col" class="t">Campaign: monopiles, Hs 2.0 m</th><th scope="col" class="t">Campaign: monopiles, Hs 1.5 m</th><th scope="col" class="t">Campaign: turbines, 13 m/s</th><th scope="col" class="t">Campaign: turbines, 10 m/s</th></tr></thead>
 <tbody>
 <tr><td>Jan</td><td class="t">2015 to 2023</td><td class="t">2016 to 2023</td><td class="t">2015 to 2023</td><td class="t">2015 to 2020, 2022, 2023</td><td class="t">2016 to 2019, 2022, 2023</td><td class="t">2016 to 2019, 2022, 2023</td></tr>
@@ -744,7 +903,7 @@ Median waiting days from <a href="#figure-3">Figure 3</a> times a day rate: USD 
 
 <section aria-labelledby="references">
 <h2 id="references">References</h2>
-<p class="small">All web pages accessed 16 December 2026 unless stated. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/weather_window/workflow.py</code>, as of 16 December 2026, checked against <code>metocean-stats</code> 1.3.0 <a href="#ref-13">[13]</a>.</p>
+<p class="small">All web pages accessed 16 December 2026 unless stated. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/weather_window/workflow.py</code>, as of 16 December 2026, checked against <code>metocean-stats</code> 1.3.0 <a href="#ref-13">[13]</a>. The hindcast comparison uses <a href="#ref-14">[14]</a>.</p>
 <ol class="refs">
 <li id="ref-1">NOAA National Data Buoy Center (NDBC), "Station 44025 (LLNR 830): Long Island, 30 NM south of Islip, NY", station page. <a href="https://www.ndbc.noaa.gov/station_page.php?station=44025">https://www.ndbc.noaa.gov/station_page.php?station=44025</a>. Accessed 16 December 2026.</li>
 <li id="ref-2">NOAA NDBC, "Measurement descriptions and units". <a href="https://www.ndbc.noaa.gov/faq/measdes.shtml">https://www.ndbc.noaa.gov/faq/measdes.shtml</a>. Accessed 16 December 2026.</li>
@@ -758,7 +917,10 @@ Median waiting days from <a href="#figure-3">Figure 3</a> times a day rate: USD 
 <li id="ref-10">NREL, ORBIT offshore wind installation model, example vessel library (<code>example_wtiv.yaml</code>, <code>example_heavy_lift_vessel.yaml</code>). <a href="https://github.com/WISDEM/ORBIT/tree/main/library/vessels">https://github.com/WISDEM/ORBIT/tree/main/library/vessels</a>. Accessed 16 December 2026.</li>
 <li id="ref-11">IEA Wind TCP Task 37, IEA-15-240-RWT reference turbine definition (windIO YAML): hub height 150 m. <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT/blob/master/WT_Ontology/IEA-15-240-RWT.yaml">https://github.com/IEAWindSystems/IEA-15-240-RWT/blob/master/WT_Ontology/IEA-15-240-RWT.yaml</a>. Accessed 16 December 2026.</li>
 <li id="ref-12">T. Stehly, P. Duffy and D. Mulas Hernando, <em>Cost of Wind Energy Review: 2024 Edition</em>, NREL/PR-5000-91775, National Renewable Energy Laboratory, 26 November 2024, fixed-bottom reference project (600 MW, 50 turbines; installation USD 830 per kW, 2023 USD). <a href="https://www.osti.gov/servlets/purl/2479271">https://www.osti.gov/servlets/purl/2479271</a>. Accessed 15 December 2026.</li>
-<li id="ref-13">Norwegian Meteorological Institute (MET Norway), <code>metocean-stats</code>, Python library for metocean statistics, version 1.3.0, MIT licence; <code>WeatherWindow</code> class. <a href="https://github.com/MET-OM/metocean-stats">https://github.com/MET-OM/metocean-stats</a>. Accessed 16 December 2026.</li>
+<li id="ref-13">Norwegian Meteorological Institute (MET Norway), <code>metocean-stats</code>, open-source Python library for metocean statistics, version 1.3.0 (released 3 November 2026), MIT licence; <code>WeatherWindow</code>, <code>calculate_scatter</code>, <code>nb_hours_below_threshold</code> and <code>return_levels_annual_max</code>. Source: <a href="https://github.com/MET-OM/metocean-stats">https://github.com/MET-OM/metocean-stats</a>; release: <a href="https://pypi.org/project/metocean-stats/1.3.0/">https://pypi.org/project/metocean-stats/1.3.0/</a>. Accessed 16 December 2026.</li>
+<li id="ref-14">NOAA NCEP Environmental Modeling Center, WAVEWATCH III production hindcast archive, <code>multi_1</code> (GFS analysis winds), point output for station 44025, monthly files January 2014 to May 2019: hourly Hs, peak period and 10 m wind. Archive and file description: <a href="https://polar.ncep.noaa.gov/waves/hindcasts/multi_1/">https://polar.ncep.noaa.gov/waves/hindcasts/multi_1/</a>, <a href="https://polar.ncep.noaa.gov/waves/hindcasts/multi_1/README.txt">README.txt</a>. Accessed 16 December 2026.</li>
+<li id="ref-15"><code>digitalmodel</code> repository, pull request 4734, evaluation of MET Norway <code>metocean-stats</code> against the <code>digitalmodel</code> extreme value and weather window code (open, not merged when accessed). <a href="https://github.com/vamseeachanta/digitalmodel/pull/4734">https://github.com/vamseeachanta/digitalmodel/pull/4734</a>. Accessed 16 December 2026.</li>
+<li id="ref-16"><code>worldenergydata</code> repository, "Open metocean observations and source register". <a href="https://github.com/vamseeachanta/worldenergydata/blob/main/docs/data-sources/metocean-open-observations.html">https://github.com/vamseeachanta/worldenergydata/blob/main/docs/data-sources/metocean-open-observations.html</a>. Accessed 16 December 2026.</li>
 </ol>
 </section>
 

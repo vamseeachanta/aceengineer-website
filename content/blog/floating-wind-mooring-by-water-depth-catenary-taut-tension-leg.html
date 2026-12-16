@@ -42,10 +42,10 @@ rootPath: "../"
         "@id": "https://www.aceengineer.com/#organization"
     },
     "datePublished": "2026-12-15",
-    "dateModified": "2026-12-15",
+    "dateModified": "2026-12-16",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/floating-wind-mooring-by-water-depth-catenary-taut-tension-leg.html",
     "articleSection": "Energy Street · Offshore wind",
-    "wordCount": "3258"
+    "wordCount": "3234"
 }
     </script>
 
@@ -95,9 +95,6 @@ rootPath: "../"
 #ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg li ul{margin:.2em 0}
 #ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
 #ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .summary h2{border:0;margin-top:10px;padding-top:0}
-#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .series{border:1px solid var(--line);border-top:4px solid var(--teal);padding:8px 16px;margin:18px 0;font:14px/1.5 system-ui,sans-serif}
-#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .series p{margin:4px 0}
-#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .series ul{margin:4px 0}
 #ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg figure{margin:22px 0}
 #ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .fig-scroll{overflow-x:auto}
 #ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg.chart{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line)}
@@ -114,9 +111,6 @@ rootPath: "../"
 #ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
 #ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .refs{font:14px/1.5 system-ui,sans-serif}
 #ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .refs li{margin:.35em 0;overflow-wrap:anywhere}
-#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .li-box{border:1px dashed var(--box-line);padding:6px 18px 10px;margin:28px 0;font:15px/1.55 system-ui,sans-serif}
-#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .li-box h2{border:0;margin-top:8px;padding-top:0}
-#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .signoff{font:600 14px system-ui,sans-serif;color:var(--ink2);margin-top:22px}
 #ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .follow{margin-top:28px}
 #ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .c-bg{fill:var(--bg)}
 #ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .c-band{fill:var(--band)}
@@ -197,7 +191,6 @@ rootPath: "../"
 
 <article id="article">
 <p class="label">Energy Street · Offshore wind · Part 3</p>
-<p class="small">r1, 15 Dec 2026 · draft for owner review</p>
 <h1>Floating wind mooring against water depth: catenary, taut and tension leg</h1>
 
 <section class="summary" aria-labelledby="summary">
@@ -212,27 +205,8 @@ rootPath: "../"
 <li><strong>The open tools reproduce the published reference mooring.</strong> The elastic catenary in <code>fowt_static_checks</code> gives a fairlead pretension of 2,435.6 kN for the IEA 15 MW semisubmersible in 200 m of water, against 2,437 kN published <a href="#ref-1">[1]</a> (<a href="#s2">Section 2</a>).</li>
 <li><strong>Chain gets heavy fast.</strong> The shortest chain line that keeps the anchor flat under rated thrust grows from 219 m at 50 m depth to 1,500 m at 1,000 m. Its own weight takes the peak tension from 18% to 43% of breaking strength (<a href="#table-2">Table 2</a>).</li>
 <li><strong>Shallow water is hard for every family.</strong> At 50 m one chain line is about 10 times stiffer than at 200 m, and a taut line is stiffer still (<a href="#figure-3">Figure 3</a>). Stiff lines carry high wave loads. NREL found an all-chain design at 50 m not cost effective <a href="#ref-4">[4]</a>.</li>
-<li><strong>The depth-based mooring type selector is still a road map item.</strong> This article does the comparison by hand with existing functions. The selector would automate it.</li>
 </ul>
 </section>
-
-<aside class="series" aria-label="Series">
-<p><strong>Series: Offshore wind farms.</strong> One part a week from January 2027. Each part reuses an engineering tool or article already built and states where the tools stop.</p>
-<ol>
-<li>What goes in, what it costs and what limits them (publishes the week of 4 January 2027).</li>
-<li>Monopiles and jackets: choosing a fixed foundation by water depth and seabed (publishes the week of 11 January 2027).</li>
-<li>Floating wind mooring against water depth: catenary, taut and tension leg (this article).</li>
-<li>Anchors and suction caissons for wind (planned).</li>
-<li>Dynamic inter-array cables for floating wind (planned).</li>
-<li>Installation weather windows for wind farms (planned).</li>
-<li>Fatigue of welded details in wind foundations (planned).</li>
-<li>Corrosion and cathodic protection of wind foundations (planned).</li>
-<li>What floating wind costs: a levelised cost walk-through (planned).</li>
-<li>Turbine and tower loads in brief: where the tools stop (planned).</li>
-<li>Decommissioning and repowering (planned).</li>
-</ol>
-<p>This article stands alone. It does not rely on the others being published.</p>
-</aside>
 
 <nav aria-label="Contents"><p class="small"><a href="#s1">1. Three mooring families</a> · <a href="#s2">2. Checking the tool against the reference</a> · <a href="#s3">3. Line length and footprint</a> · <a href="#s4">4. Stiffness and shallow water</a> · <a href="#s5">5. Tension legs and depth</a> · <a href="#s6">6. Anchor loads and cost</a> · <a href="#s7">7. Where the tools stop</a> · <a href="#references">References</a></p></nav>
 
@@ -318,7 +292,7 @@ Schematic. The 30 to 45 degree range is illustrative; the worked taut case in th
 
 <section aria-labelledby="s2">
 <h2 id="s2">2. Checking the tool against the reference</h2>
-<p>Every number in this article comes from two existing functions in the open <code>digitalmodel</code> library, run at commit <code>2c6fbf0bc</code>.</p>
+<p>The mooring and hull calculations use two modules of the open <code>digitalmodel</code> library, run at commit <code>2c6fbf0bc</code>.</p>
 <ul>
 <li><a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/floating_wind/fowt_static_checks.py"><code>floating_wind/fowt_static_checks.py</code></a>: <code>catenary_endpoint</code> and <code>solve_catenary</code>, an elastic catenary with frictionless seabed contact.
 <ul>
@@ -333,10 +307,11 @@ Schematic. The 30 to 45 degree range is illustrative; the worked taut case in th
 </ul></li>
 </ul>
 <p>The check: put the published line (850 m long, anchor 837.6 m out, 200 m deep) into the solver.</p>
-<pre>from digitalmodel.floating_wind.fowt_static_checks import solve_catenary
+<pre>from math import hypot, pi
+from digitalmodel.floating_wind.fowt_static_checks import solve_catenary
 w = (685.0 - 1025.0 * pi * 0.333**2 / 4) * 9.80665        # 5,842.1 N/m
 H, V = solve_catenary(837.6 - 58.0, 200.0 - 14.0, 850.0, w, 3.27e9)
-# H = 1,349.6 kN, V = 2,027.5 kN, tension = 2,435.6 kN
+print(H / 1000, V / 1000, hypot(H, V) / 1000)  # kN
 # grounded chain = 850 - V/w = 503 m</pre>
 <ul>
 <li><strong>Result.</strong> Fairlead tension 2,435.6 kN against 2,437 kN published, a difference of 0.06% <a href="#ref-1">[1]</a>.</li>
@@ -359,13 +334,55 @@ H, V = solve_catenary(837.6 - 58.0, 200.0 - 14.0, 850.0, w, 3.27e9)
 <li>That gives a 362 mm rope, 104 kg/m dry, 260 N/m submerged and EA 312 MN. The rope is cut so that still water pretension matches the chain's.</li>
 </ul></li>
 </ul>
-<pre>from scipy.optimize import brentq
+<p>At 200 m the chain needs 526 m of line and the rope needs 225 m. The rope transfers 5,202 kN of uplift to the anchor. To reproduce <a href="#table-2">Table 2</a>, use the unrounded horizontal pretension from Section 2. For each load, solve for the vertical fairlead force that gives the required rise. Subtract the submerged weight of the entire taut line to get its anchor uplift.</p>
+<p>The example uses SciPy and <code>digitalmodel</code>. Lengths are in metres and forces in newtons. The output follows the table columns. Peak tension and uplift are in kilonewtons, utilisation in percent and dry masses in tonnes.</p>
+<pre>from math import hypot, pi, radians, tan
+from scipy.optimize import brentq
 from digitalmodel.floating_wind.fowt_static_checks import catenary_endpoint, solve_catenary
-Hmax = H0 + 2.457229e6                                     # pretension + rated thrust, N
-rise = depth - 14.0
-# shortest chain: line just lifts to the anchor (V = wL) at Hmax
-L = brentq(lambda L: catenary_endpoint(Hmax, w*L*(1 - 1e-12), L, w, EA)[1] - rise, rise, 20*rise + 5000)
-# still water span for H0 with that line, then offset = span at Hmax - span at H0</pre>
+
+def weight(mass, diameter):  # submerged N/m from dry kg/m and volume diameter in m
+    return (mass - 1025 * pi * diameter**2 / 4) * 9.80665
+
+w = weight(685, 0.333)
+EA = 3.27e9
+MBL = 22.286e6  # breaking load in N
+d = (MBL / 170.5e6)**0.5  # nominal polyester diameter in m
+mass = 798 * d**2
+wr = weight(mass, 0.86 * d)
+EAr = 14 * MBL
+H0, _ = solve_catenary(837.6 - 58, 200 - 14, 850, w, EA)
+Hmax = H0 + 2457229.449  # add rated thrust in N
+
+def sizes(depth):
+    rise = depth - 14
+
+    # At fixed horizontal load, find the vertical force that gives this rise.
+    def span(H, L, unit_weight, stiffness):
+        def end(V):
+            return catenary_endpoint(H, V, L, unit_weight, stiffness)
+        V = brentq(lambda v: end(v)[1] - rise, 0, unit_weight * L + 10 * H)
+        return end(V)[0], V
+
+    # At rated thrust the chain just lifts off the seabed at the anchor.
+    def lift(L):
+        return catenary_endpoint(Hmax, w * L, L, w, EA)[1] - rise
+    chain = brentq(lift, rise, rise + Hmax / w)
+    chain_span, _ = span(H0, chain, w, EA)
+    loaded_chain_span, V = span(Hmax, chain, w, EA)
+    peak = hypot(Hmax, V)
+
+    # Unloaded rotor, 55 degree chord at horizontal pretension H0
+    rope_span = rise / tan(radians(55))
+    chord = hypot(rope_span, rise)
+    rope = brentq(lambda L: span(H0, L, wr, EAr)[0] - rope_span, 0.95 * chord, chord)
+    loaded_span, Vr = span(Hmax, rope, wr, EAr)
+    return (depth, chain, 58 + chain_span, loaded_chain_span - chain_span,
+            peak / 1000, 100 * peak / MBL, 685 * chain / 1000,
+            rope, 58 + rope_span, loaded_span - rope_span,
+            (Vr - wr * rope) / 1000, mass * rope / 1000)
+
+for depth in (50, 75, 100, 150, 200, 300, 500, 750, 1000, 1500):
+    print(*sizes(depth))</pre>
 
 <div class="tbl-scroll">
 <table id="table-2">
@@ -479,7 +496,7 @@ Catenary and taut from <a href="#table-2">Table 2</a>. The tension leg value is 
 <ul>
 <li>From 200 to 1,500 m the line grows from 526 to 2,032 m, and the chain from 360 to 1,392 t per line.</li>
 <li>Peak tension rises from 22% to 56% of breaking strength. The thrust load is unchanged; the rise is the chain holding up its own weight.</li>
-<li>NREL found no catenary design that met its criteria below 1,500 m, while taut designs worked at every depth it studied, at lower cost <a href="#ref-3">[3]</a>.</li>
+<li>NREL found no catenary design that met its criteria at water depths greater than 1,500 m. Taut designs met the criteria at every depth studied and cost less <a href="#ref-3">[3]</a>.</li>
 </ul></li>
 <li><strong>Taut rope is light and compact.</strong> At 1,000 m a taut line weighs 125 t against 1,028 t of chain. Its anchor sits 748 m out against 907 m. The difference grows once a real chain design adds its storm reserve.</li>
 </ul>
@@ -572,6 +589,7 @@ Secant stiffness, 2,457 kN divided by the offset in <a href="#table-2">Table 2</
 <h2 id="s5">5. Tension legs and depth</h2>
 <p>A tension leg hull is held by tendon stretch, not by line weight. Its heave and pitch periods must stay below the wave band, or waves will drive it at resonance. The floater screening module in the library uses 5 to 16 s as its default wave band (<a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/floating_wind/screening.py"><code>floating_wind/screening.py</code></a>, <code>ScreeningCriteria.modal_band_s</code>).</p>
 <pre>from digitalmodel.floating_wind.floaters import TLP, IEA_15MW_RNA
+depth = 200.0  # water depth in metres
 p = TLP(n_columns=4, column_diameter=10.0, column_radius=30.0, draft=30.0,
         pontoon_height=8.0, pontoon_volume=6000.0, steel_mass_t=3000.0,
         n_tendons=4, tendon_EA_N=1.2e9, tendon_length_m=depth - 30.0).properties(IEA_15MW_RNA)
@@ -678,36 +696,19 @@ Generic four-column hull, four tendons of 1,200 MN each, IEA 15 MW rotor, nacell
 <ul>
 <li><strong>Mooring is about 9% of a floating farm's capital cost.</strong> NREL's floating reference (739 m, semisubmersible) carries USD 651 per kW for the mooring system, against USD 1,541 for the floater, out of USD 7,349 per kW in total, in 2023 dollars <a href="#ref-2">[2]</a>. The deck does not say which mooring family it assumes.</li>
 <li><strong>Footprint is a cost too.</strong> In deep water, catenary and semi-taut lines reach so far out that they use a large share of the lease area <a href="#ref-3">[3]</a>. Neighbouring turbines' lines and cables must be routed around them.</li>
-<li><strong>Anchors follow the load direction.</strong> Part 4 of this series takes drag anchors, piles and suction caissons in turn, with the library's anchor capacity checks.</li>
+<li><strong>Anchors follow the load direction.</strong> At 200 m the chain pulls horizontally, while the polyester line also applies 5.2 MN of uplift.</li>
 </ul>
 </section>
 
 <section aria-labelledby="s7">
 <h2 id="s7">7. Where the tools stop</h2>
 <ul>
-<li><strong>No mooring type selector yet.</strong> The selector by depth is on the <code>digitalmodel</code> road map. <code>MooringType</code> in <a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/orcaflex/mooring_design_fowt.py"><code>orcaflex/mooring_design_fowt.py</code></a> labels catenary, taut and hybrid moorings, but it is used only to label the dynamic cable check (Part 5).</li>
 <li><strong>Quasi-static only.</strong> The functions used here give static shapes and tensions. Wave-frequency motion, line dynamics, snatch loads and fatigue need a time-domain mooring solver. The library prepares those runs but does not replace them.</li>
 <li><strong>One line, one load.</strong> The screening rule puts rated thrust on one line and ignores waves, current, storms and the leeward lines. It compares families on an equal footing; it does not size a mooring.</li>
 <li><strong>Rope is linear.</strong> Polyester stiffness depends on load history and rate. The run uses one static value, 14 times breaking strength <a href="#ref-5">[5]</a>.</li>
 <li><strong>Tension leg sizing is partial.</strong> The <code>TLP</code> archetype gives periods but not tendon pretension, tendon size, or ringing and springing loads.</li>
-<li><strong>Seabed friction and soil are left out.</strong> The catenary assumes a frictionless flat seabed. Anchor capacity is Part 4.</li>
+<li><strong>Seabed friction and soil are left out.</strong> The catenary assumes a frictionless flat seabed. Anchor capacity requires a separate soil assessment.</li>
 </ul>
-</section>
-
-<p class="signoff">Draft for owner review, 15 Dec 2026</p>
-
-<section class="li-box" aria-labelledby="linkedin">
-<h2 id="linkedin">For LinkedIn</h2>
-<p><strong>Water depth picks a floating wind mooring before cost does.</strong></p>
-<p>Part 3 of the offshore wind series compares catenary chain, taut rope and tension leg moorings from 50 to 1,500 m, using open tools that reproduce the IEA 15 MW reference mooring to within 0.1%.</p>
-<ul>
-<li>The shortest chain line that keeps its anchor flat grows from 219 m at 50 m depth to 1,500 m at 1,000 m. Chain weight alone takes it from 18% to 43% of breaking strength.</li>
-<li>At 1,000 m a taut polyester line weighs 125 t against 1,028 t of chain, but its anchor must take an uplift of about 5.1 MN.</li>
-<li>Shallow water is the hard case: at 50 m one chain line is about 10 times stiffer than at 200 m.</li>
-<li>Tension leg tendons soften as the water deepens. In the generic hull, pitch reaches the wave band at about 300 m.</li>
-</ul>
-<p>Every number comes with the function call that made it and a public source for its inputs.</p>
-<p>Read it here: [link]</p>
 </section>
 
 <section aria-labelledby="references">
@@ -716,7 +717,7 @@ Generic four-column hull, four tendons of 1,200 MN each, IEA 15 MW rotor, nacell
 <ol class="refs">
 <li id="ref-1">C. Allen, A. Viselli, H. Dagher, A. Goupee, E. Gaertner, N. Abbas, M. Hall and G. Barter, <em>Definition of the UMaine VolturnUS-S Reference Platform Developed for the IEA Wind 15-Megawatt Offshore Reference Wind Turbine</em>, NREL/TP-5000-76773, National Renewable Energy Laboratory, July 2020, Table 6, printed page 13. <a href="https://docs.nlr.gov/docs/fy20osti/76773.pdf">https://docs.nlr.gov/docs/fy20osti/76773.pdf</a>. Accessed 15 December 2026.</li>
 <li id="ref-2">T. Stehly, P. Duffy and D. Mulas Hernando, <em>Cost of Wind Energy Review: 2024 Edition</em>, NREL/PR-5000-91775, National Renewable Energy Laboratory, November 2024, floating reference project (2023 USD). <a href="https://www.osti.gov/servlets/purl/2479271">https://www.osti.gov/servlets/purl/2479271</a>. Accessed 15 December 2026.</li>
-<li id="ref-3">A. Cooperman, M. Hall, S. Housner, D. Hein, P. Duffy, D. Mulas Hernando, L. Carmo, J. Moreno and W. Musial, <em>Investigation of the Challenges of Offshore Wind in Ultradeep Water</em>, NREL/TP-5000-90849, National Renewable Energy Laboratory for BOEM, December 2024, executive summary and Tables 12 and 21. <a href="https://docs.nlr.gov/docs/fy25osti/90849.pdf">https://docs.nlr.gov/docs/fy25osti/90849.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-3">A. Cooperman, M. Hall, S. Housner, D. Hein, P. Duffy, D. Mulas Hernando, L. Carmo, J. Moreno and W. Musial, <em>Investigation of the Challenges of Offshore Wind in Ultradeep Water</em>, NREL/TP-5000-90849, National Renewable Energy Laboratory for BOEM, December 2024, executive summary, page vii, and Tables 12 and 21. <a href="https://docs.nlr.gov/docs/fy25osti/90849.pdf">https://docs.nlr.gov/docs/fy25osti/90849.pdf</a>. Accessed 15 December 2026.</li>
 <li id="ref-4">E. Lozon, M. Hall, P. McEvoy, S. Kim, B. Ling, "Design and Analysis of a Floating-Wind Shallow-Water Mooring System Featuring Polymer Springs", NREL/CP-5000-83342, IOWTC2022. <a href="https://docs.nlr.gov/docs/fy23osti/83342.pdf">https://docs.nlr.gov/docs/fy23osti/83342.pdf</a>. Accessed 15 December 2026.</li>
 <li id="ref-5">M. Hall, B. Duong and E. Lozon, "Streamlined Loads Analysis of Floating Wind Turbines With Fiber Rope Mooring Lines", NREL/CP-5000-87481, IOWTC2023, Table 1. <a href="https://docs.nlr.gov/docs/fy24osti/87481.pdf">https://docs.nlr.gov/docs/fy24osti/87481.pdf</a>. Accessed 15 December 2026.</li>
 <li id="ref-6">Equinor, "Hywind Scotland" project page. <a href="https://www.equinor.com/energy/hywind-scotland">https://www.equinor.com/energy/hywind-scotland</a>. Accessed 15 December 2026.</li>

@@ -379,6 +379,64 @@ test('noindex exclusions carry no JSON-LD or Open Graph', () => {
   }
 });
 
+describe('offshore wind worked examples', () => {
+  const fixed = 'blog/monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed.html';
+  const floating = 'blog/floating-wind-mooring-by-water-depth-catenary-taut-tension-leg.html';
+
+  test.each([fixed, floating])('%s keeps editorial material out of the article', page => {
+    const article = documents.get(page).querySelector('article');
+    expect(article.querySelector('.signoff, .li-box, #linkedin')).toBeNull();
+    expect(article.textContent).not.toMatch(/owner review|publishes the week|\(planned\)|\[link\]/i);
+  });
+
+  test.each([fixed, floating])('%s matches each accessible chart title to its caption', page => {
+    const figures = documents.get(page).querySelectorAll('article figure');
+    expect(figures).toHaveLength(4);
+    figures.forEach((figure, index) => {
+      const number = index + 1;
+      const svg = figure.querySelector('svg');
+      expect(figure.id).toBe(`figure-${number}`);
+      expect(svg.getAttribute('aria-labelledby')).toBe(`f${number}-t f${number}-d`);
+      expect(svg.querySelector(`title#f${number}-t`).textContent)
+        .toBe(figure.querySelector('figcaption .fig-title').textContent);
+      expect(svg.querySelector(`desc#f${number}-d`).textContent).toBeTruthy();
+    });
+  });
+
+  function results(page) {
+    return Array.from(documents.get(page).querySelectorAll('#table-2 tbody tr'), row =>
+      Array.from(row.cells, cell => Number(cell.textContent.replace(/[,%]/g, ''))));
+  }
+
+  // Reference rows from the article examples run with digitalmodel 2c6fbf0bc.
+  test('drivability rows agree with the hammer plot and the 40 m, 2 MJ example', () => {
+    const doc = documents.get(fixed);
+    const rows = results(fixed);
+    expect(rows).toHaveLength(16);
+    expect(rows).toContainEqual([40, 2, 125, 9.0, 111, 101, 40]);
+    const points = Array.from(doc.querySelectorAll('#figure-3 .pt title'), p => p.textContent);
+    for (const [depth, energy, , , blows] of rows) {
+      expect(points).toContain(`${energy} MJ, ${depth} m: ${blows} blows/m`);
+    }
+    const scour = 2 * 1.1 * (30 / 8) ** 0.35 * (1 / Math.sqrt(9.81 * 30)) ** 0.43;
+    expect(doc.querySelector('#figure-4 svg').textContent)
+      .toContain(`8 m diameter, 1 m/s: S/D ${scour.toFixed(2)}`);
+    expect(doc.querySelector('[aria-labelledby="s3"]').textContent)
+      .toContain(`${(52.2 / 31.3).toFixed(1)} times the dead weight`);
+  });
+
+  test('mooring sizes reproduce the 200 m case and the 55 degree rope footprint', () => {
+    const rows = results(floating);
+    expect(rows).toHaveLength(10);
+    expect(rows).toContainEqual([200, 526, 513, 26.3, 4892, 22, 360, 225, 188, 5.1, 5202, 23.5]);
+    for (const row of rows) {
+      const [depth, , , , peak, percent, , , ropeRadius] = row;
+      expect(percent).toBe(Math.round(100 * peak / 22286));
+      expect(ropeRadius).toBe(Math.round(58 + (depth - 14) / Math.tan(55 * Math.PI / 180)));
+    }
+  });
+});
+
 test('source metadata meets the required coverage floors', () => {
   const { getHtmlFiles } = require('../../build');
   const sources = getHtmlFiles(path.join(__dirname, '../../content'))

@@ -1,6 +1,6 @@
 """Render a 1280 x 720 Deckhand Chronicles cover graphic (LinkedIn edition cover).
 
-Usage: uv run python notes/dhc1/tools/make_cover.py <spec.json> <out.png>
+Usage: uv run python .planning/dhc1/tools/make_cover.py <spec.json> <out.png>
 
 spec.json keys: kicker (series line), title, subtitle, motif (wave, bars, grid,
 wind, plant, racks, calc, list, vessel), facts (optional list of up to 3 short strings).

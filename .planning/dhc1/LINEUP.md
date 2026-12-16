@@ -1,7 +1,7 @@
 # The Deckhand Chronicles: end-of-year line-up (DHC1, 16 Dec 2026)
 
 Not published. Slots are 1:00 to 2:00 p.m. US Central; editions 30 minutes apart, at most 4 a day.
-Week 52 is a holiday week. Package folders are under `notes/dhc1/packages/`; format in `PACKAGE-FORMAT.md`.
+Week 52 is a holiday week. Package folders are under `.planning/dhc1/packages/`; format in `PACKAGE-FORMAT.md`.
 
 | Slot | Article | Status | Owner to do | Site page | Package |
 |---|---|---|---|---|---|

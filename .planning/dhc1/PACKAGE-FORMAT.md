@@ -24,7 +24,7 @@ list (title.txt, post.txt, cover.png, figure PNGs, body-flat.html).
    Cover image 1280 x 720.
 3. **Website page** on aceengineer.com: the interactive version. It goes live first so the edition's links work.
 
-## Folder per article: `notes/dhc1/packages/<day>-<KEY>/`
+## Folder per article: `.planning/dhc1/packages/<day>-<KEY>/`
 
 | File | Content |
 |---|---|
@@ -63,7 +63,7 @@ list (title.txt, post.txt, cover.png, figure PNGs, body-flat.html).
 
 ## Cover graphic
 
-`uv run python notes/dhc1/tools/make_cover.py <cover.json> <cover.png>` (renders with system Chrome through
+`uv run python .planning/dhc1/tools/make_cover.py <cover.json> <cover.png>` (renders with system Chrome through
 Playwright; set NODE_PATH to a node_modules folder that has Playwright, default `./node_modules`). `cover.json` keys: `kicker`
 ("The Deckhand Chronicles · <series>, Part <n>"), `title`, `subtitle`, `motif` (wave, bars, grid, wind, plant,
 racks, calc, list, vessel). Long titles: keep the title to four lines at 600 px; shorten nothing in an

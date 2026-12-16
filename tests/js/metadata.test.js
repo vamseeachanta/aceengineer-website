@@ -410,7 +410,8 @@ test('source metadata meets the required coverage floors', () => {
   // plus the fracture mechanics fundamentals article (fitness-for-service Part 2).
   // plus the /mcp/ page for the public read-only MCP server.
   // plus the offshore wind monopiles and jackets article (Offshore wind Part 2).
-  expect(sources).toHaveLength(178);
+  // plus the floating wind mooring against water depth article (Offshore wind Part 3).
+  expect(sources).toHaveLength(179);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],
     ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],

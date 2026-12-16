@@ -409,7 +409,7 @@ test('source metadata meets the required coverage floors', () => {
   // plus the HSE statistics and engineering impact article (HSE road map Part 1).
   // plus the fracture mechanics fundamentals article (fitness-for-service Part 2).
   // plus the /mcp/ page for the public read-only MCP server.
-  // plus the AI data centers as megaprojects article (Megaprojects, MPDC1).
+  // plus the AI data centers as megaprojects article.
   expect(sources).toHaveLength(178);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],

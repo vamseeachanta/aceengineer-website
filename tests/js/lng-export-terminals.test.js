@@ -74,3 +74,35 @@ test('Table 4 and Figure 3 apply each factor once to the sanctioned plant cost',
     expect(article.querySelector('#f3-d').textContent).toContain(value + ' billion');
   });
 });
+
+test('the series map lists six parts, marks this one and names the four lenses', () => {
+  const map = article.querySelector('.smap');
+  expect(map.querySelectorAll('ol > li')).toHaveLength(6);
+  expect(map.querySelector('[aria-current="page"]').textContent).toMatch(/^LNG export terminals as megaprojects/);
+  for (const lens of ['economics', 'strategy', 'engineering', 'solution selection']) expect(map.textContent).toContain(lens);
+  const summary = article.querySelector('.summary');
+  expect(Array.from(summary.querySelectorAll('h3'), h => h.textContent.replace(/^\d+\.\s*/, '').split(':')[0]))
+    .toEqual(['Economics', 'Strategy', 'Engineering', 'Solution selection', 'Data']);
+});
+
+test('Table 5 and Figure 4 agree and their capacity total adds up', () => {
+  const body = rows('table-5').filter(row => row.length === 7);
+  const projects = body.filter(row => !row[0].startsWith('Total'));
+  const stated = projects.map(row => Number(row[3])).filter(Number.isFinite);
+  const total = stated.reduce((a, b) => a + b, 0);
+  expect(projects).toHaveLength(12);
+  expect(stated).toHaveLength(9);
+  expect(body.find(row => row[0].startsWith('Total'))[3]).toBe(total.toFixed(1));
+  expect(article.querySelectorAll('#figure-4 .pt')).toHaveLength(12);
+  expect(article.querySelector('.summary').textContent).toContain(total.toFixed(1) + ' mtpa');
+  expect(article.querySelector('#f4-d').textContent).toContain(total.toFixed(1) + ' mtpa');
+});
+
+test('Table 6 sanctioned total adds up and the data source is linked', () => {
+  const table = rows('table-6');
+  const totalRow = table.findIndex(row => row[0].startsWith('Total'));
+  const sum = table.slice(0, totalRow).filter(row => row.length === 5)
+    .reduce((a, row) => a + Number(row[3].replace('about ', '')), 0);
+  expect(table[totalRow][3]).toBe('about ' + sum.toFixed(1));
+  expect(article.querySelector('#ref-90 a').href).toMatch(/github\.com\/vamseeachanta\/worldenergydata\/.*MEGAPROJECTS_LNG_EXPORT_TERMINALS\.md$/);
+});

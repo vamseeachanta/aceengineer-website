@@ -1,0 +1,7 @@
+Run, rerate or repair: API 579-1 Levels 1 to 3 on four corroded areas of one vessel
+
+- Four assumed external metal-loss areas on one 2,000 mm diameter, 15.3 mm reference-wall pressure vessel shell were assessed against a 1.5 MPa gauge target pressure using API 579-1 (2007) Part 5 and linear-elastic finite element models.
+- Area A passed Level 1 and Area B passed Level 2 at 1.5 MPa. Area C passed linear-elastic Level 3 at 0.65 MPa, and Area D (4.3 mm minimum assessed wall) required a modeled flush insert repair. With Area D repaired and Area C as found, the vessel's demonstrated common pressure is 0.65 MPa.
+- In longitudinal Level 1 and Level 2 sensitivity runs, metal-loss depth dominated the deepest flaw: a ±5 % change in assumed depth moved Area D's diagnostic (longitudinal-only) Level 2 reduced pressure by +10.4 % and -10.9 % (about 2 % per 1 % depth change).
+
+#FitnessForService #API579 #PressureVessels #Corrosion #IntegrityManagement

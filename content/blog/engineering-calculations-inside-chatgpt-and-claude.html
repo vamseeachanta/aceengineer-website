@@ -1,0 +1,284 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A public MCP server gives ChatGPT and Claude ten read-only engineering screening tools. Two live runs: a mooring catenary and the burst pressure of X65 line pipe.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Engineering calculations inside ChatGPT and Claude">
+    <meta property="og:description" content="A public MCP server gives ChatGPT and Claude ten read-only engineering screening tools. Two live runs: a mooring catenary and the burst pressure of X65 line pipe.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/engineering-calculations-inside-chatgpt-and-claude.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Engineering calculations inside ChatGPT and Claude">
+    <meta name="twitter:description" content="A public MCP server gives ChatGPT and Claude ten read-only engineering screening tools. Two live runs: a mooring catenary and the burst pressure of X65 line pipe.">
+
+    <title>Engineering calculations inside ChatGPT and Claude | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/engineering-calculations-inside-chatgpt-and-claude.html#article",
+    "headline": "Engineering calculations inside ChatGPT and Claude",
+    "description": "A public MCP server gives ChatGPT and Claude ten read-only engineering screening tools. Two live runs: a mooring catenary and the burst pressure of X65 line pipe.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-18",
+    "dateModified": "2026-12-18",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/engineering-calculations-inside-chatgpt-and-claude.html",
+    "articleSection": "Main Street · Working with AI models",
+    "wordCount": "1200"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Engineering calculations inside ChatGPT and Claude",
+            "item": "https://www.aceengineer.com/blog/engineering-calculations-inside-chatgpt-and-claude.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-engineering-calculations-inside-chatgpt-and-claude-reset">#ae-engineering-calculations-inside-chatgpt-and-claude :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-engineering-calculations-inside-chatgpt-and-claude *{box-sizing:border-box}
+#ae-engineering-calculations-inside-chatgpt-and-claude{font:1.664rem/1.5 Georgia,"Times New Roman",serif;color:#1d2733;background:#fff;max-width:860px;margin:3.2rem auto;padding:0 1.6rem}
+#ae-engineering-calculations-inside-chatgpt-and-claude h1,#ae-engineering-calculations-inside-chatgpt-and-claude h2,#ae-engineering-calculations-inside-chatgpt-and-claude .label,#ae-engineering-calculations-inside-chatgpt-and-claude .masthead,#ae-engineering-calculations-inside-chatgpt-and-claude .signoff,#ae-engineering-calculations-inside-chatgpt-and-claude .appx{font-family:"Segoe UI",Arial,sans-serif}
+#ae-engineering-calculations-inside-chatgpt-and-claude h1{font-size:3.6rem;line-height:1.14;color:#0b3d5c;margin:0.4rem 0 1.04rem}
+#ae-engineering-calculations-inside-chatgpt-and-claude h2{font-size:1.952rem;line-height:1.22;border-top:1px solid #d5dde5;padding-top:1.04rem;margin:2.08rem 0 0.72rem;color:#173f56}
+#ae-engineering-calculations-inside-chatgpt-and-claude p{margin:0.8rem 0}
+#ae-engineering-calculations-inside-chatgpt-and-claude ul,#ae-engineering-calculations-inside-chatgpt-and-claude ol{padding-left:1.3em}
+#ae-engineering-calculations-inside-chatgpt-and-claude li{margin:.3em 0}
+#ae-engineering-calculations-inside-chatgpt-and-claude .label{font-size:1.36rem;letter-spacing:.055em;text-transform:uppercase;color:#245476;margin:1.92rem 0 0.4rem}
+#ae-engineering-calculations-inside-chatgpt-and-claude .tagline,#ae-engineering-calculations-inside-chatgpt-and-claude .masthead,#ae-engineering-calculations-inside-chatgpt-and-claude .signoff{font-size:1.456rem;color:#49616d}
+#ae-engineering-calculations-inside-chatgpt-and-claude .tagline{margin:0.48rem 0}
+#ae-engineering-calculations-inside-chatgpt-and-claude .masthead{margin:0.16rem 0}
+#ae-engineering-calculations-inside-chatgpt-and-claude a{color:#1d5fa8;text-underline-offset:.13em}
+#ae-engineering-calculations-inside-chatgpt-and-claude .facts{font-family:"Segoe UI",Arial,sans-serif;background:#f4f8fb;border-left:4px solid #245476;padding:.5em .9em .5em 2em}
+#ae-engineering-calculations-inside-chatgpt-and-claude .notice{border-left:4px solid #245476;background:#f4f8fb;padding:.6em .9em;margin:1em 0;font-family:"Segoe UI",Arial,sans-serif}
+#ae-engineering-calculations-inside-chatgpt-and-claude figure{margin:1.6rem 0}
+#ae-engineering-calculations-inside-chatgpt-and-claude figure svg{display:block;width:100%;height:auto;border:1px solid #d5dde5}
+#ae-engineering-calculations-inside-chatgpt-and-claude figcaption,#ae-engineering-calculations-inside-chatgpt-and-claude caption{font:600 1.44rem/1.4 "Segoe UI",Arial,sans-serif;color:#415d69;margin:0.64rem 0;text-align:left}
+#ae-engineering-calculations-inside-chatgpt-and-claude caption{caption-side:bottom}
+#ae-engineering-calculations-inside-chatgpt-and-claude .tablewrap{overflow-x:auto}
+#ae-engineering-calculations-inside-chatgpt-and-claude table{border-collapse:collapse;width:100%;margin:1.28rem 0;font:1.44rem/1.35 "Segoe UI",Arial,sans-serif}
+#ae-engineering-calculations-inside-chatgpt-and-claude th,#ae-engineering-calculations-inside-chatgpt-and-claude td{border-bottom:1px solid #d5dde5;padding:.3em .5em;text-align:left;vertical-align:top}
+#ae-engineering-calculations-inside-chatgpt-and-claude thead th{border-bottom:2px solid #245476;color:#173f56;vertical-align:bottom}
+#ae-engineering-calculations-inside-chatgpt-and-claude tbody th{font-weight:600}
+#ae-engineering-calculations-inside-chatgpt-and-claude td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ae-engineering-calculations-inside-chatgpt-and-claude code{font-size:.85em;background:#f2f4f7;padding:0 3px;overflow-wrap:anywhere}
+#ae-engineering-calculations-inside-chatgpt-and-claude pre{white-space:pre-wrap;background:#f2f4f7;padding:8px 10px;margin:6px 0;font-size:1.36rem}
+#ae-engineering-calculations-inside-chatgpt-and-claude pre code{padding:0;background:none}
+#ae-engineering-calculations-inside-chatgpt-and-claude .prompts li{font-style:italic}
+#ae-engineering-calculations-inside-chatgpt-and-claude .appx{font-size:1.472rem}
+#ae-engineering-calculations-inside-chatgpt-and-claude .revhist{font-family:"Segoe UI",Arial,sans-serif;font-size:1.44rem;margin-top:1.92rem}
+#ae-engineering-calculations-inside-chatgpt-and-claude .follow{margin-top:28px}
+#ae-engineering-calculations-inside-chatgpt-and-claude [id]{scroll-margin-top:5rem}
+@media(max-width:600px) {
+#ae-engineering-calculations-inside-chatgpt-and-claude{margin:1.6rem auto}
+#ae-engineering-calculations-inside-chatgpt-and-claude h1{font-size:3.04rem}
+#ae-engineering-calculations-inside-chatgpt-and-claude table{font-size:1.3rem}
+#ae-engineering-calculations-inside-chatgpt-and-claude th,#ae-engineering-calculations-inside-chatgpt-and-claude td{padding:.3em .25em}
+}
+@page {size:letter;margin:.62in .72in}
+@media print {
+#ae-engineering-calculations-inside-chatgpt-and-claude{margin:0;max-width:none;padding:0;font-size:10.5pt;line-height:1.32}
+#ae-engineering-calculations-inside-chatgpt-and-claude h1{font-size:21pt}
+#ae-engineering-calculations-inside-chatgpt-and-claude h2{font-size:13pt;margin:10pt 0 3pt;padding-top:5pt;break-after:avoid}
+#ae-engineering-calculations-inside-chatgpt-and-claude p{margin:4pt 0}
+#ae-engineering-calculations-inside-chatgpt-and-claude .label,#ae-engineering-calculations-inside-chatgpt-and-claude .masthead,#ae-engineering-calculations-inside-chatgpt-and-claude .tagline,#ae-engineering-calculations-inside-chatgpt-and-claude .signoff{font-size:9pt}
+#ae-engineering-calculations-inside-chatgpt-and-claude table,#ae-engineering-calculations-inside-chatgpt-and-claude figure,#ae-engineering-calculations-inside-chatgpt-and-claude pre{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-engineering-calculations-inside-chatgpt-and-claude" class="hs-doc ae-article-scope">
+<main id="main" class="art"><article>
+<header>
+<p class="label">Main Street · Working with AI models</p>
+<h1 id="title">Engineering calculations inside ChatGPT and Claude</h1>
+<p class="masthead"><em>The Deckhand Chronicles is AceEngineer's newsletter on using AI in everyday engineering work.</em></p>
+<p class="masthead"><a href="#revision-history">Revision history</a></p>
+</header>
+
+<section id="summary" aria-labelledby="summary-h">
+<h2 id="summary-h">Executive summary</h2>
+<p><strong>Key message.</strong> An AI assistant can now run a screening calculation instead of estimating one. Connected to the public AceEngineer MCP server, ChatGPT or Claude sends your inputs to a calculator and returns the number with its method, references, assumptions and limits.</p>
+<ul class="facts">
+<li>One address, <code>https://www.aceengineer.com/api/mcp</code>, gives an assistant ten read-only engineering tools, with no sign-in or API key.</li>
+<li>Every result carries its method, references, assumptions and validity range, and the notice “Screening result. Verify with a qualified engineer before use.”</li>
+<li>In live runs on 16 December 2026, a 500 m mooring line returned a fairlead tension of 1,962 kN at 60.0° above horizontal, and 12.75 in by 0.5 in X65 pipe returned an unfactored burst pressure of 35.97 MPa.</li>
+</ul>
+<figure id="figure-1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 730 212" role="img" aria-labelledby="f1-title" aria-describedby="f1-desc">
+<title id="f1-title">Figure 1. The request path from a chat app to the MCP server and back</title>
+<desc id="f1-desc">Three boxes left to right. Your question in ChatGPT or Claude. The assistant sends a tools/call request over HTTPS to the AceEngineer MCP server. The server returns the number with method, references, assumptions, limits and the screening notice, which the assistant shows in the chat.</desc>
+<rect width="730" height="212" fill="#f4f9f9"/><rect width="730" height="5" fill="#2bb2a6"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="22" y="32" font-size="15" font-weight="700" fill="#0d676d" letter-spacing="1.5">THE DECKHAND CHRONICLES</text>
+<text x="708" y="32" font-size="15" text-anchor="end" fill="#465964">Main Street · Working with AI models</text>
+<g fill="#ffffff" stroke="#245476" stroke-width="2">
+<rect x="22" y="56" width="190" height="96" rx="8"/><rect x="270" y="56" width="190" height="96" rx="8"/><rect x="518" y="56" width="190" height="96" rx="8"/>
+</g>
+<g font-size="16" fill="#173f56" text-anchor="middle">
+<text x="117" y="88" font-weight="700">Chat app</text><text x="117" y="112">ChatGPT or Claude</text><text x="117" y="134">your question</text>
+<text x="365" y="88" font-weight="700">MCP server</text><text x="365" y="112" font-size="14">aceengineer.com/api/mcp</text><text x="365" y="134">runs the calculator</text>
+<text x="613" y="88" font-weight="700">Result</text><text x="613" y="112">number, method,</text><text x="613" y="134">limits and notice</text>
+</g>
+<g stroke="#0e7e88" stroke-width="3" fill="none"><path d="M214 92 H262"/><path d="M462 92 H510"/></g>
+<g fill="#0e7e88"><path d="M262 86 l10 6 -10 6z"/><path d="M510 86 l10 6 -10 6z"/></g>
+<path d="M613 154 V174 H117 V160" stroke="#0e7e88" stroke-width="2" stroke-dasharray="6 5" fill="none"/><path d="M111 162 l6 -10 6 10z" fill="#0e7e88"/>
+<text x="365" y="200" font-size="14" fill="#233e4b" text-anchor="middle">The assistant shows the result in the chat. Each call is one HTTPS POST.</text>
+</g></svg>
+<figcaption>Figure 1. The request path from a chat app to the MCP server and back.</figcaption>
+</figure>
+<p class="tagline"><em>Make engineering enjoyable again</em></p>
+</section>
+
+<section id="what" aria-labelledby="what-h">
+<h2 id="what-h">1. What the server is</h2>
+<p>The Model Context Protocol (MCP) is a common way for an AI assistant to call an outside tool while it answers you. You add the server address once. When a question needs a calculation, the assistant picks a tool, fills in its inputs and reads back the result. The AceEngineer server runs each calculation on the server, from methods adapted from the open-source digitalmodel library, and checks the numbers against reference cases. The <a href="https://www.aceengineer.com/mcp/">server page</a> has the full detail.</p>
+</section>
+
+<section id="tools" aria-labelledby="tools-h">
+<h2 id="tools-h">2. The tools</h2>
+<p>Table 1 lists the ten tools the server returned on 16 December 2026.</p>
+<div class="tablewrap">
+<table id="table-1">
+<thead><tr><th scope="col">Tool</th><th scope="col">What it answers</th><th scope="col">Method reference</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>sn_fatigue_life</code></th><td>Fatigue damage and life of a welded steel detail from a stress-range histogram, with PASS or FAIL</td><td>DNV-RP-C203 S-N curves, Palmgren-Miner</td></tr>
+<tr><th scope="row"><code>weather_window</code></th><td>Calm windows in a wave height series of up to 300 points, and whether an operation fits one</td><td>Wave height persistence in the supplied record</td></tr>
+<tr><th scope="row"><code>scatter_workability</code></th><td>Percentage of sea states in a scatter diagram with Hs at or below the limit for each Tp</td><td>Weighted occurrence in the supplied scatter diagram</td></tr>
+<tr><th scope="row"><code>cathodic_protection_anode_design</code></th><td>Number of aluminium anodes for submerged steel, governed by mass, initial or final current</td><td>DNV-RP-B401</td></tr>
+<tr><th scope="row"><code>decline_and_eur</code></th><td>Exponential or harmonic decline fitted to monthly oil rates, and estimated ultimate recovery</td><td>Arps (1945)</td></tr>
+<tr><th scope="row"><code>bsee_production_lookup</code></th><td>Annual oil, gas and water for a US Gulf federal field or lease, 2005 onward</td><td>BSEE OGOR-A public production files</td></tr>
+<tr><th scope="row"><code>pipe_burst</code></th><td>Unfactored burst pressure of steel pipe, D/t and the formula used</td><td>API RP 1111 Section 4.3.1</td></tr>
+<tr><th scope="row"><code>submerged_pipe_weight</code></th><td>Net submerged weight per metre, coated diameter and masses per metre</td><td>DNV-RP-F109 clauses 1.5 and 2.3</td></tr>
+<tr><th scope="row"><code>stability_weight</code></th><td>Submerged weight needed for static on-bottom stability, margin and governing check</td><td>DNV-RP-F109 §3.6.2</td></tr>
+<tr><th scope="row"><code>mooring_catenary</code></th><td>Reach, fairlead tension and angle, and suspended and grounded lengths of a mooring line</td><td>Physics LibreTexts §19.3</td></tr>
+</tbody>
+<caption>Table 1. The ten tools, from the server's live tool list, 16 December 2026.</caption>
+</table>
+</div>
+</section>
+
+<section id="ask" aria-labelledby="ask-h">
+<h2 id="ask-h">3. What an engineer can ask</h2>
+<p>Plain questions work. The server tells the assistant to ask for a missing input rather than guess it.</p>
+<ul class="prompts">
+<li>“Using AceEngineer, what is the burst pressure of 12.75 in by 0.5 in X65 line pipe?”</li>
+<li>“Here is a 3-hourly Hs series. Does a 12-hour lift with a 1.5 m limit fit in it?”</li>
+<li>“Is a class F weld in seawater with cathodic protection, 30 mm plate, good for 25 years under this stress histogram?”</li>
+<li>“Fit an exponential decline to these twelve monthly oil rates and give the EUR to 50 bbl/day.”</li>
+<li>“How much oil, gas and water did field GC478 produce from 2020 to 2024 according to BSEE?”</li>
+</ul>
+</section>
+
+<section id="examples" aria-labelledby="examples-h">
+<h2 id="examples-h">4. Two worked examples, run live</h2>
+<p>Both calls below were sent to the live server on 16 December 2026 and returned no warnings.</p>
+<div class="tablewrap">
+<table id="table-2">
+<thead><tr><th scope="col">Tool</th><th scope="col">Inputs</th><th scope="col">Outputs</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>mooring_catenary</code></th><td>Horizontal tension 981 kN; fairlead 100 m above touchdown; line length 500 m; submerged weight 1,000 kg/m</td><td>Fairlead tension 1,962 kN at 60.0° above horizontal; reach 131.7 m; suspended length 173.2 m; 326.8 m on the seabed</td></tr>
+<tr><th scope="row"><code>pipe_burst</code></th><td>X65; outside diameter 0.32385 m (12.75 in); wall 0.0127 m (0.5 in); SMYS 448.16 MPa; SMTS 530.9 MPa</td><td>D/t 25.5, so the thin-wall form applies; unfactored burst pressure 35.97 MPa</td></tr>
+</tbody>
+<caption>Table 2. Inputs and outputs of the two live calls, rounded.</caption>
+</table>
+</div>
+<p><strong>Mooring line.</strong> The method converts weight to 9.81 kN/m and uses the touchdown catenary from Physics LibreTexts §19.3. The result assumes a uniform, inextensible line with a horizontal tangent at touchdown, loaded only by its submerged weight. Reach runs from touchdown to the fairlead. The tool refuses a line shorter than its suspended arc and does not cover a line hung between two raised ends.</p>
+<p><strong>Pipe burst.</strong> Above D/t = 15 the tool uses p<sub>b</sub> = 0.90 (SMYS + SMTS) t / (D &minus; t), the digitalmodel implementation of API RP 1111 Section 4.3.1. It applies no corrosion or fabrication deduction and no design factor. The result states that it gives burst pressure only, not allowable pressure or combined loads.</p>
+<p>Each result also carries a checksum of its inputs and a link to the server source at the exact version that ran, so the same numbers can be reproduced. Both ended with the same notice:</p>
+<p class="notice">Screening result. Verify with a qualified engineer before use.</p>
+</section>
+
+<section id="limits" aria-labelledby="limits-h">
+<h2 id="limits-h">5. What it does not do</h2>
+<ul>
+<li>All ten tools are read-only screens. They do not approve a design or replace a qualified engineer's check.</li>
+<li>The tools take numbers and short lists, not files. The weather window tool takes at most 300 wave heights.</li>
+<li><code>pipe_burst</code> gives unfactored burst pressure only. It calculates no allowable pressure.</li>
+<li>Each tool has a validity range. An input outside it returns the rule that was broken instead of a number.</li>
+<li>Per the server page, the calculations run on the server and the BSEE table ships with it. The application log records the tool name, duration and status. The server keeps temporary rate-limit counters, and the hosting platform keeps its own request logs. Use public or non-confidential inputs.</li>
+</ul>
+</section>
+
+<section id="add" aria-labelledby="add-h">
+<h2 id="add-h">6. How to add it</h2>
+<p>In Claude Code, run this command in a terminal:</p>
+<pre><code>claude mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp</code></pre>
+<p>In Claude on the web or Claude Desktop, open Customize, Connectors, and add a custom web connector named AceEngineer with the server address. Choose no sign-in, then enable it in the conversation.</p>
+<p>In ChatGPT, open Settings and look for Apps and Connectors, or Plugins. Create a custom connector or MCP server named AceEngineer with the server address and No authentication, then check that it lists ten tools.</p>
+<p>Availability depends on your plan and workspace permissions. The <a href="https://www.aceengineer.com/mcp/">server page</a> has every step, the OpenAI Codex setup and a sample prompt for each tool.</p>
+</section>
+
+<p class="signoff">Draft for owner review, 16 Dec 2026</p>
+
+<section class="appx" id="sources" aria-labelledby="sources-h">
+<h2 id="sources-h">Sources</h2>
+<ul>
+<li><a href="https://www.aceengineer.com/mcp/">AceEngineer MCP server page</a>, setup, tools and data handling.</li>
+<li><a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/mcp-server">Server source</a> and <a href="https://github.com/vamseeachanta/digitalmodel">digitalmodel</a>, the library the methods are adapted from.</li>
+<li>Catenary: <a href="https://phys.libretexts.org/@go/page/92208">Physics LibreTexts §19.3, The Catenary</a>.</li>
+<li>Burst pressure: API RP 1111, Section 4.3.1, as implemented by digitalmodel.</li>
+<li>Setup guides: <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude custom connectors</a> · <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">custom MCP servers in ChatGPT</a>.</li>
+</ul>
+</section>
+
+<section class="revhist" id="revision-history" aria-labelledby="rev-heading">
+<p class="label" id="rev-heading">Revision history</p>
+<ul><li>r1, 16 December 2026: First draft for owner review. Tool list and both examples taken from live calls to the server on 16 December 2026.</li></ul>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article></main>
+
+
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

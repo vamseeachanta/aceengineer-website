@@ -1,0 +1,607 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A 1 GW AI campus costs about USD 45 billion (band 30 to 63) and draws 1.15 to 1.5 GW. Cost per MW by component, announced campuses, grid and equipment limits, and an LNG comparison.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="AI data centers as megaprojects: cost and constraints">
+    <meta property="og:description" content="A 1 GW AI campus costs about USD 45 billion (band 30 to 63) and draws 1.15 to 1.5 GW. Cost per MW by component, announced campuses, grid and equipment limits, and an LNG comparison.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AI data centers as megaprojects: cost and constraints">
+    <meta name="twitter:description" content="A 1 GW AI campus costs about USD 45 billion (band 30 to 63) and draws 1.15 to 1.5 GW. Cost per MW by component, announced campuses, grid and equipment limits, and an LNG comparison.">
+
+    <title>AI data centers as megaprojects: cost and constraints | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html#article",
+    "headline": "AI data centers as megaprojects: cost and constraints",
+    "description": "A 1 GW AI campus costs about USD 45 billion (band 30 to 63) and draws 1.15 to 1.5 GW. Cost per MW by component, announced campuses, grid and equipment limits, and an LNG comparison.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-15",
+    "dateModified": "2026-12-15",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html",
+    "articleSection": "Energy Street · Megaprojects · MPDC1",
+    "wordCount": "5925"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "AI data centers as megaprojects: cost and constraints",
+            "item": "https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-ai-data-center-megaproject-cost-and-constraints-reset">#ae-ai-data-center-megaproject-cost-and-constraints :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-ai-data-center-megaproject-cost-and-constraints *{box-sizing:border-box}
+#ae-ai-data-center-megaproject-cost-and-constraints{font:1.664rem/1.5 Georgia,"Times New Roman",serif;color:#1d2733;background:#fff;max-width:860px;margin:3.2rem auto;padding:0 1.6rem}
+#ae-ai-data-center-megaproject-cost-and-constraints h1,#ae-ai-data-center-megaproject-cost-and-constraints h2,#ae-ai-data-center-megaproject-cost-and-constraints .label,#ae-ai-data-center-megaproject-cost-and-constraints .masthead,#ae-ai-data-center-megaproject-cost-and-constraints .part,#ae-ai-data-center-megaproject-cost-and-constraints .facts,#ae-ai-data-center-megaproject-cost-and-constraints .li-box,#ae-ai-data-center-megaproject-cost-and-constraints .appx,#ae-ai-data-center-megaproject-cost-and-constraints .revhist{font-family:"Segoe UI",Arial,sans-serif}
+#ae-ai-data-center-megaproject-cost-and-constraints h1{font-size:3.4rem;line-height:1.14;color:#0b3d5c;margin:0.4rem 0 1.04rem}
+#ae-ai-data-center-megaproject-cost-and-constraints h2{font-size:1.952rem;line-height:1.22;border-top:1px solid #d5dde5;padding-top:1.04rem;margin:2.08rem 0 0.72rem;color:#173f56}
+#ae-ai-data-center-megaproject-cost-and-constraints p{margin:0.8rem 0}
+#ae-ai-data-center-megaproject-cost-and-constraints ul,#ae-ai-data-center-megaproject-cost-and-constraints ol{padding-left:1.3em}
+#ae-ai-data-center-megaproject-cost-and-constraints li{margin:.3em 0}
+#ae-ai-data-center-megaproject-cost-and-constraints a{color:#1d5fa8;text-underline-offset:.13em}
+#ae-ai-data-center-megaproject-cost-and-constraints .label{font-size:1.36rem;letter-spacing:.055em;text-transform:uppercase;color:#245476;margin:1.92rem 0 0.4rem}
+#ae-ai-data-center-megaproject-cost-and-constraints .part{font-size:1.6rem;color:#245476;margin:-.3rem 0 0.96rem}
+#ae-ai-data-center-megaproject-cost-and-constraints .masthead{font-size:1.456rem;color:#49616d;margin:0.16rem 0}
+#ae-ai-data-center-megaproject-cost-and-constraints .facts{background:#f4f8fb;border-left:4px solid #245476;padding:.5em .9em .5em 2em}
+#ae-ai-data-center-megaproject-cost-and-constraints .chartfig{margin:1.6rem 0}
+#ae-ai-data-center-megaproject-cost-and-constraints .chartfig svg.chart{display:block;width:100%;height:auto;border:1px solid #d5dde5;background:#fff}
+#ae-ai-data-center-megaproject-cost-and-constraints figcaption,#ae-ai-data-center-megaproject-cost-and-constraints caption{font:600 1.44rem/1.4 "Segoe UI",Arial,sans-serif;color:#415d69;margin:0.64rem 0;text-align:left}
+#ae-ai-data-center-megaproject-cost-and-constraints caption{caption-side:bottom}
+#ae-ai-data-center-megaproject-cost-and-constraints .fignote{font:1.408rem/1.4 "Segoe UI",Arial,sans-serif;color:#415d69;margin:0.64rem 0 0.32rem}
+#ae-ai-data-center-megaproject-cost-and-constraints table{border-collapse:collapse;width:100%;margin:1.28rem 0;font:1.44rem/1.35 "Segoe UI",Arial,sans-serif}
+#ae-ai-data-center-megaproject-cost-and-constraints th,#ae-ai-data-center-megaproject-cost-and-constraints td{border-bottom:1px solid #d5dde5;padding:.3em .5em;text-align:right}
+#ae-ai-data-center-megaproject-cost-and-constraints th:first-child,#ae-ai-data-center-megaproject-cost-and-constraints td:first-child{text-align:left}
+#ae-ai-data-center-megaproject-cost-and-constraints thead th{border-bottom:2px solid #245476;color:#173f56;vertical-align:bottom}
+#ae-ai-data-center-megaproject-cost-and-constraints table.text th,#ae-ai-data-center-megaproject-cost-and-constraints table.text td{text-align:left;vertical-align:top}
+#ae-ai-data-center-megaproject-cost-and-constraints table.text tbody th{font-weight:600}
+#ae-ai-data-center-megaproject-cost-and-constraints .sidebar{border:1px solid #d5dde5;background:#fafcfd;padding:0 1.6rem 0.64rem;margin:1.92rem 0}
+#ae-ai-data-center-megaproject-cost-and-constraints .sidebar h2{border:0}
+#ae-ai-data-center-megaproject-cost-and-constraints .appx{font-size:1.472rem}
+#ae-ai-data-center-megaproject-cost-and-constraints .refs ol{font:1.36rem/1.4 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+#ae-ai-data-center-megaproject-cost-and-constraints .li-box{border:1px dashed #6b8a99;padding:0.32rem 1.6rem 0.8rem;margin:2.24rem 0;font-size:1.472rem}
+#ae-ai-data-center-megaproject-cost-and-constraints .li-box .li-h{font-weight:700;margin:0.64rem 0}
+#ae-ai-data-center-megaproject-cost-and-constraints .revhist{font-size:1.44rem;margin-top:1.92rem}
+#ae-ai-data-center-megaproject-cost-and-constraints .follow{margin-top:28px}
+@media(max-width:600px){
+#ae-ai-data-center-megaproject-cost-and-constraints{margin:1.6rem auto}
+#ae-ai-data-center-megaproject-cost-and-constraints h1{font-size:2.8rem}
+#ae-ai-data-center-megaproject-cost-and-constraints table{font-size:1.3rem}
+#ae-ai-data-center-megaproject-cost-and-constraints th,#ae-ai-data-center-megaproject-cost-and-constraints td{padding:.3em .25em}
+}
+/* Dark: navy ground and light text. Figures keep their white chart card so every mark and label reads the same in both modes. */
+@media (prefers-color-scheme: dark){
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]){color-scheme:dark;color:#e4edf2;background:#061a28}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) h1,#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) h2{color:#ffffff;border-color:#33607a}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) a{color:#8cc8ff}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .label,#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .part{color:#7fd3cc}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .masthead,#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .fignote,#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) figcaption,#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) caption{color:#b7c8d3}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .facts,#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .sidebar{background:#0b2638;border-color:#33607a}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) th,#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) td{border-color:#33607a}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) thead th{color:#e4edf2;border-color:#7fd3cc}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .li-box{border-color:#9db2c0}
+}
+@page {size:letter;margin:.62in .72in}
+@media print{
+#ae-ai-data-center-megaproject-cost-and-constraints{margin:0;max-width:none;padding:0;font-size:10.5pt;line-height:1.32}
+#ae-ai-data-center-megaproject-cost-and-constraints h1{font-size:20pt}
+#ae-ai-data-center-megaproject-cost-and-constraints h2{font-size:13pt;break-after:avoid}
+#ae-ai-data-center-megaproject-cost-and-constraints .chartfig,#ae-ai-data-center-megaproject-cost-and-constraints table{break-inside:avoid}
+#ae-ai-data-center-megaproject-cost-and-constraints .li-box{display:none}
+}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-ai-data-center-megaproject-cost-and-constraints" class="hs-doc ae-article-scope">
+<main id="main" class="art"><article>
+<header>
+<p class="label">Energy Street · Megaprojects · MPDC1</p>
+<h1 id="title">AI data centers as megaprojects: what goes in, what they cost and what limits them</h1>
+<p class="part">An energy engineer reads the public record on gigawatt AI campuses</p>
+<p class="masthead">Vamsee Achanta, P.E. · Draft r1 for owner review, 15 December 2026 · <a href="#revision-history">Revision history</a></p>
+</header>
+
+<section id="summary" aria-labelledby="summary-h">
+<h2 id="summary-h">Summary</h2>
+<p><strong>Answer.</strong> A generic AI campus with 1 GW of IT load costs on the order of <strong>USD 45 billion</strong>, with a band of about <strong>USD 30 to 63 billion</strong> in 2025 to 2026 money. Its own gas plant and a one-year slip can take it to about USD 70 billion. It draws about <strong>1.15 to 1.5 GW</strong> at full load. The IT equipment is about two thirds of the money. Power, not money, sets the pace.</p>
+<ul class="facts">
+<li>The building and its mechanical and electrical plant cost about USD 10 to 23 million per MW of IT load, as reported in 2025 and 2026 <a href="#ref-4">[4]</a>, <a href="#ref-6">[6]</a>, <a href="#ref-19">[19]</a>, <a href="#ref-22">[22]</a>.
+<ul><li>That is about one LNG export terminal per gigawatt (<a href="#lng-box">Section 5</a>).</li></ul></li>
+<li>The IT equipment adds about USD 20 to 40 million per MW (<a href="#s4">Section 4</a>).
+<ul><li>Nvidia's chief executive put a whole gigawatt at USD 50 to 60 billion in August 2025 <a href="#ref-11">[11]</a>. Analysts reported USD 35 to 49 billion <a href="#ref-13">[13]</a>, <a href="#ref-14">[14]</a>.</li></ul></li>
+<li>Rack power has moved from under 10 kW to about 120 kW on current AI racks <a href="#ref-31">[31]</a>, <a href="#ref-28">[28]</a>.
+<ul><li>Nvidia plans power systems for 1 MW racks from 2027 <a href="#ref-29">[29]</a>.</li></ul></li>
+<li>The limits are the grid connection, transformers, switchgear and gas turbines, then permits, water and electricians.
+<ul><li>Most of these limits are shared with oil and gas: the same gas, the same turbines and the same contractors.</li></ul></li>
+</ul>
+</section>
+
+<aside class="sidebar" id="series" aria-labelledby="series-h">
+<h2 id="series-h">Series</h2>
+<p>This article belongs to the Energy Street megaprojects series. The series reads large energy projects from the public record: what goes in, what they cost and what limits them. Other parts cover how a megaproject estimate moves from concept to final cost, project cost fundamentals, a deepwater field development and a tension leg platform in a hurricane. This article stands on its own.</p>
+</aside>
+
+<section id="terms" aria-labelledby="terms-h">
+<h2 id="terms-h">Terms used</h2>
+<table class="text">
+<thead><tr><th scope="col">Term</th><th scope="col">Meaning in this article</th></tr></thead>
+<tbody>
+<tr><th scope="row">IT load</th><td>The power drawn by the servers, accelerators, storage and network. Campus sizes in MW or GW are IT load unless stated.</td></tr>
+<tr><th scope="row">PUE</th><td>Power usage effectiveness: total facility power divided by IT power. A PUE of 1.2 means 0.2 MW of cooling and losses for each MW of IT.</td></tr>
+<tr><th scope="row">Shell and core</th><td>Land works, structure, envelope and base building services.</td></tr>
+<tr><th scope="row">M&amp;E fit-out</th><td>Mechanical and electrical plant: substations, switchgear, UPS, generators, cooling plant and distribution.</td></tr>
+<tr><th scope="row">MV, LV</th><td>Medium voltage and low voltage.</td></tr>
+<tr><th scope="row">GSU</th><td>Generator step-up transformer.</td></tr>
+<tr><th scope="row">UPS, PDU, CDU</th><td>Uninterruptible power supply; power distribution unit; coolant distribution unit for liquid cooling.</td></tr>
+<tr><th scope="row">EPC, FID</th><td>Engineering, procurement and construction; final investment decision.</td></tr>
+<tr><th scope="row">Mtpa</th><td>Million tonnes of LNG a year.</td></tr>
+</tbody>
+<caption>Table 1. Terms and abbreviations.</caption>
+</table>
+</section>
+
+<h2 id="s1">1. What goes in</h2>
+<p>An AI campus is a power plant in reverse. Almost every watt that enters leaves as heat. The project is four systems built in step: land and shell, the electrical chain, cooling and the IT load.</p>
+<ul>
+<li><strong>Land and shell.</strong> Large, flat, powered sites near transmission lines.
+<ul><li>Stargate Abilene in Texas has eight buildings of about 4 million square feet for 1.2 GW <a href="#ref-18">[18]</a>.</li>
+<li>Cushman &amp; Wakefield reported powered land at about USD 584,000 per MW in primary US markets in 2026 <a href="#ref-3">[3]</a>.</li></ul></li>
+<li><strong>The electrical chain.</strong> Grid interconnection, a high-voltage substation, MV switchgear, MV/LV transformers, UPS, backup generators and distribution to the racks (<a href="#figure-2">Figure 2</a>).
+<ul><li>Power infrastructure is about 21 % of the all-in facility cost <a href="#ref-3">[3]</a>.</li>
+<li>The electrical trade takes a larger share: the IBEW says 45 to 70 % of a data center construction budget goes to the electrical subcontractor <a href="#ref-63">[63]</a>.</li></ul></li>
+<li><strong>Cooling.</strong> Air cooling with chillers or evaporative towers serves the older, lower-density halls. AI racks move to direct liquid cooling, with coolant piped to cold plates on the chips.
+<ul><li>Abilene uses direct-to-chip liquid cooling in a closed loop with no evaporation <a href="#ref-18">[18]</a>.</li>
+<li>Microsoft's Fairwater site in Wisconsin puts more than 90 % of the facility on closed-loop liquid cooling <a href="#ref-23">[23]</a>.</li>
+<li>TrendForce reported liquid cooling on about 33 % of AI chips in 2025 and 53 % in 2026 <a href="#ref-38">[38]</a>. That is a share of chips, not of racks.</li></ul></li>
+<li><strong>The IT load.</strong> Accelerators, CPUs, memory, storage and the network that ties tens of thousands of accelerators into one machine.
+<ul><li>Bernstein's breakdown, as reported, puts GPUs at 39 % of the cost of a gigawatt and networking at about 13 % <a href="#ref-13">[13]</a>.</li></ul></li>
+</ul>
+
+<p><strong>Power per rack.</strong> The density per rack drives every system above it. Table 2 shows the move.</p>
+<table class="text">
+<thead><tr><th scope="col">Rack type or survey</th><th scope="col">Power per rack</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><th scope="row">Uptime Institute survey, typical rack, 2024</th><td>8.3 kW average of modal densities; 6.8 kW without high-density outliers</td><td><a href="#ref-30">[30]</a></td></tr>
+<tr><th scope="row">Uptime Institute survey, 2025</th><td>almost 9 kW; 7.5 kW without outliers</td><td><a href="#ref-30">[30]</a></td></tr>
+<tr><th scope="row">Uptime Institute survey, 2026</th><td>above 11 kW; 7.8 kW without outliers. 24 % of operators have some racks at 30 kW or more</td><td><a href="#ref-31">[31]</a></td></tr>
+<tr><th scope="row">Older data centers, as Nvidia describes them</th><td>20 kW</td><td><a href="#ref-32">[32]</a></td></tr>
+<tr><th scope="row">Nvidia GB200 NVL72 rack</th><td>about 120 kW (eight power shelves of 33 kW)</td><td><a href="#ref-28">[28]</a></td></tr>
+<tr><th scope="row">Hyperscale sites, 2025</th><td>over 135 kW per rack supported</td><td><a href="#ref-32">[32]</a></td></tr>
+<tr><th scope="row">Nvidia 800 V DC architecture</th><td>planned to support 1 MW racks and beyond, from 2027</td><td><a href="#ref-29">[29]</a></td></tr>
+</tbody>
+<caption>Table 2. Power per rack, from the industry average to current and planned AI racks.</caption>
+</table>
+<p>A jump from 10 kW to 120 kW per rack is a factor of twelve. The floor area per MW shrinks. The copper, the coolant flow and the heat per square metre grow. Nvidia notes that at more than 200 kW per rack, today's 54 V distribution reaches its limits, and that a 1 GW site could need up to 200,000 kg of copper busbar <a href="#ref-29">[29]</a>.</p>
+
+<figure class="chartfig" id="figure-2">
+<svg xmlns="http://www.w3.org/2000/svg" id="fig-chain" class="chart" viewBox="0 0 700 430" role="img" aria-labelledby="fig-chain-t" aria-describedby="fig-chain-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="fig-chain-t">Figure 2. The power chain of an AI campus, from the grid to the rack</title>
+<desc id="fig-chain-d">Block diagram. Grid and transmission feed a high-voltage substation with power transformers, then medium-voltage switchgear, then medium to low voltage transformers, then UPS and batteries, then power distribution units and busway, then rack power shelves, then the accelerators. On-site generation feeds the substation; backup generators feed the switchgear. Cooling and other facility loads take power from the transformers. Each block shows a reported lead time where one was found.</desc>
+<defs><marker id="pc-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#49616d"/></marker></defs>
+<rect width="700" height="430" fill="#fff"/>
+<text x="12" y="24" font-size="12.5" fill="#49616d">High voltage, left to right; then low voltage, right to left. Lead times are reported averages or ranges.</text>
+<g><title>Grid connection</title><rect x="12" y="44" width="150" height="78" rx="6" fill="#f4f8fb" stroke="#245476" stroke-width="1.5"/><text x="20" y="62" font-size="12.5" font-weight="700" fill="#1d2733">Grid connection</text><text x="20" y="79" font-size="11" fill="#1d2733">1 to 2 years or more</text><text x="20" y="93" font-size="11" fill="#1d2733">(T&amp;T [6]); over 4 years in</text><text x="20" y="107" font-size="11" fill="#1d2733">primary markets (JLL [1])</text></g>
+<g><title>HV substation</title><rect x="186" y="44" width="150" height="78" rx="6" fill="#f4f8fb" stroke="#245476" stroke-width="1.5"/><text x="194" y="62" font-size="12.5" font-weight="700" fill="#1d2733">HV substation</text><text x="194" y="79" font-size="11" fill="#1d2733">Power transformers</text><text x="194" y="93" font-size="11" fill="#1d2733">about 128 weeks;</text><text x="194" y="107" font-size="11" fill="#1d2733">GSUs about 143 [43]</text></g>
+<g><title>MV switchgear</title><rect x="360" y="44" width="150" height="78" rx="6" fill="#f4f8fb" stroke="#245476" stroke-width="1.5"/><text x="368" y="62" font-size="12.5" font-weight="700" fill="#1d2733">MV switchgear</text><text x="368" y="79" font-size="11" fill="#1d2733">about 44 weeks [43];</text><text x="368" y="93" font-size="11" fill="#1d2733">46 to 48 weeks</text><text x="368" y="107" font-size="11" fill="#1d2733">(Cushman 2025 [5])</text></g>
+<g><title>MV/LV transformers</title><rect x="534" y="44" width="150" height="78" rx="6" fill="#f4f8fb" stroke="#245476" stroke-width="1.5"/><text x="542" y="62" font-size="12.5" font-weight="700" fill="#1d2733">MV/LV transformers</text><text x="542" y="79" font-size="11" fill="#1d2733">Unit substations</text><text x="542" y="93" font-size="11" fill="#1d2733">28 to 36 weeks</text><text x="542" y="107" font-size="11" fill="#1d2733">(Cushman 2025 [5])</text></g>
+<g><title>On-site generation</title><rect x="186" y="150" width="150" height="74" rx="6" fill="#fdf3ec" stroke="#c2410c" stroke-width="1.5"/><text x="194" y="168" font-size="12.5" font-weight="700" fill="#1d2733">On-site generation</text><text x="194" y="185" font-size="11" fill="#1d2733">Gas turbines: about</text><text x="194" y="199" font-size="11" fill="#1d2733">3 years [44]; engines,</text><text x="194" y="213" font-size="11" fill="#1d2733">fuel cells</text></g>
+<g><title>Backup generators</title><rect x="360" y="150" width="150" height="74" rx="6" fill="#fdf3ec" stroke="#c2410c" stroke-width="1.5"/><text x="368" y="168" font-size="12.5" font-weight="700" fill="#1d2733">Backup generators</text><text x="368" y="185" font-size="11" fill="#1d2733">Diesel or gas sets</text><text x="368" y="199" font-size="11" fill="#1d2733">30 to 38 weeks [5]</text></g>
+<g><title>UPS and batteries</title><rect x="534" y="250" width="150" height="78" rx="6" fill="#f4f8fb" stroke="#245476" stroke-width="1.5"/><text x="542" y="268" font-size="12.5" font-weight="700" fill="#1d2733">UPS and batteries</text><text x="542" y="285" font-size="11" fill="#1d2733">Ride-through until the</text><text x="542" y="299" font-size="11" fill="#1d2733">generators start;</text><text x="542" y="313" font-size="11" fill="#1d2733">28 to 36 weeks [5]</text></g>
+<g><title>PDUs and busway</title><rect x="360" y="250" width="150" height="78" rx="6" fill="#f4f8fb" stroke="#245476" stroke-width="1.5"/><text x="368" y="268" font-size="12.5" font-weight="700" fill="#1d2733">PDUs and busway</text><text x="368" y="285" font-size="11" fill="#1d2733">Low-voltage AC</text><text x="368" y="299" font-size="11" fill="#1d2733">distribution to the</text><text x="368" y="313" font-size="11" fill="#1d2733">rows of racks</text></g>
+<g><title>Rack power shelves</title><rect x="186" y="250" width="150" height="78" rx="6" fill="#f4f8fb" stroke="#245476" stroke-width="1.5"/><text x="194" y="268" font-size="12.5" font-weight="700" fill="#1d2733">Rack power shelves</text><text x="194" y="285" font-size="11" fill="#1d2733">AC to 54 V DC today;</text><text x="194" y="299" font-size="11" fill="#1d2733">800 V DC planned for</text><text x="194" y="313" font-size="11" fill="#1d2733">1 MW racks, 2027 [29]</text></g>
+<g><title>Accelerators</title><rect x="12" y="250" width="150" height="78" rx="6" fill="#fdf3ec" stroke="#c2410c" stroke-width="1.5"/><text x="20" y="268" font-size="12.5" font-weight="700" fill="#1d2733">Accelerators</text><text x="20" y="285" font-size="11" fill="#1d2733">GPUs and network;</text><text x="20" y="299" font-size="11" fill="#1d2733">about 120 kW per</text><text x="20" y="313" font-size="11" fill="#1d2733">GB200 NVL72 rack [28]</text></g>
+<g><title>Cooling and other facility loads</title><rect x="360" y="358" width="296" height="50" rx="6" fill="#f4f8fb" stroke="#245476" stroke-width="1.5"/><text x="368" y="376" font-size="12.5" font-weight="700" fill="#1d2733">Cooling and other facility loads</text><text x="368" y="393" font-size="11" fill="#1d2733">Chillers, pumps, CDUs, fans: the PUE overhead</text></g>
+<line x1="162" y1="83.0" x2="184" y2="83.0" stroke="#49616d" stroke-width="2" marker-end="url(#pc-arr)"/>
+<line x1="336" y1="83.0" x2="358" y2="83.0" stroke="#49616d" stroke-width="2" marker-end="url(#pc-arr)"/>
+<line x1="510" y1="83.0" x2="532" y2="83.0" stroke="#49616d" stroke-width="2" marker-end="url(#pc-arr)"/>
+<line x1="609.0" y1="122" x2="609.0" y2="248" stroke="#49616d" stroke-width="2" marker-end="url(#pc-arr)"/>
+<line x1="534" y1="289.0" x2="512" y2="289.0" stroke="#49616d" stroke-width="2" marker-end="url(#pc-arr)"/>
+<line x1="360" y1="289.0" x2="338" y2="289.0" stroke="#49616d" stroke-width="2" marker-end="url(#pc-arr)"/>
+<line x1="186" y1="289.0" x2="164" y2="289.0" stroke="#49616d" stroke-width="2" marker-end="url(#pc-arr)"/>
+<line x1="261.0" y1="150" x2="261.0" y2="124" stroke="#49616d" stroke-width="2" marker-end="url(#pc-arr)"/>
+<line x1="435.0" y1="150" x2="435.0" y2="124" stroke="#49616d" stroke-width="2" marker-end="url(#pc-arr)"/>
+<path d="M684 103.0 H692 V383 H658" fill="none" stroke="#49616d" stroke-width="2" marker-end="url(#pc-arr)"/>
+</svg>
+<p class="fignote">Sources: lead times from Wood Mackenzie for Q2 2025 <a href="#ref-43">[43]</a>, Cushman &amp; Wakefield 2025 guide <a href="#ref-5">[5]</a>, GE Vernova <a href="#ref-44">[44]</a>, Turner &amp; Townsend <a href="#ref-6">[6]</a> and JLL <a href="#ref-1">[1]</a>; rack data from Nvidia <a href="#ref-28">[28]</a>, <a href="#ref-29">[29]</a>. Lead times are market averages for all buyers, not for data centers alone.</p>
+<figcaption>Figure 2. The power chain of an AI campus, from the grid to the rack</figcaption>
+</figure>
+
+<h2 id="s2">2. What it costs</h2>
+<p>Public costs come in three layers. Each source defines its layer differently, so the layers must be read with their scope.</p>
+<ul>
+<li><strong>Shell and core.</strong> JLL reported the global average construction cost of shell and core at USD 7.7 million per MW in 2020 and USD 10.7 million per MW in 2025, with a 2026 forecast of USD 11.3 million <a href="#ref-1">[1]</a>.</li>
+<li><strong>The whole facility without IT.</strong> Cushman &amp; Wakefield's 2026 guide reported an all-in greenfield average of USD 17.6 million per MW, excluding chips and GPUs <a href="#ref-2">[2]</a>, <a href="#ref-3">[3]</a>.
+<ul><li>The reported range is USD 8.9 to 23.3 million per MW <a href="#ref-4">[4]</a>.</li>
+<li>Of that cost, power infrastructure is 21 %, core and shell with sitework 17 %, contingency 16 % and site acquisition 7 % <a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a>.</li>
+<li>Turner &amp; Townsend's 2026 to 2027 index, on a typical 60 MW design, gives a US average of USD 12.08 per watt and USD 14 to 16 per watt for AI-focused facilities <a href="#ref-6">[6]</a>. Its listed markets run from Dallas at 10.51 to Tokyo at 18.28.</li>
+<li>KPMG's base-build benchmark for 2025 pricing, which leaves out tenant fit-out and substations, runs from USD 6.7 million per MW in Spain to 8.5 million in the United Kingdom <a href="#ref-10">[10]</a>.</li></ul></li>
+<li><strong>The IT equipment.</strong> This layer dominates for AI. JLL notes tenant fit-out "can cost as much as USD 25 million per MW for AI infrastructure" <a href="#ref-1">[1]</a>.
+<ul><li>Nvidia's chief executive, August 2025: a gigawatt AI factory costs about USD 50 to 60 billion, of which Nvidia's share is about USD 35 billion <a href="#ref-11">[11]</a>.</li>
+<li>Bernstein, as reported: about USD 35 billion per GW in total, with GPUs, networking, CPUs and storage together at about 56 % <a href="#ref-13">[13]</a>. That is about USD 20 billion of IT per GW.</li>
+<li>Epoch AI estimated USD 38 billion per GW, with servers and network about 69 %, or about USD 26 billion <a href="#ref-15">[15]</a>.</li>
+<li>Morgan Stanley, as reported: about USD 35 billion per GW for GB200, 39 billion for GB300 and 49 billion for Vera Rubin <a href="#ref-14">[14]</a>.</li></ul></li>
+</ul>
+
+<figure class="chartfig" id="figure-1">
+<svg xmlns="http://www.w3.org/2000/svg" id="fig-cost" class="chart" viewBox="0 0 680 440" role="img" aria-labelledby="fig-cost-t" aria-describedby="fig-cost-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="fig-cost-t">Figure 1. Reported capital cost per MW of IT load, by component</title>
+<desc id="fig-cost-d">Range chart in USD million per MW of IT load, nominal money of the year of each source. Building and site: 2.1 to 5.6, central 4.2; MandE fit-out and contingency: 6.8 to 17.7, central 13.4; Facility total, Cushman 2026: 8.9 to 23.3, central 17.6; Facility total, Turner and Townsend: 10.5 to 18.3, central 12.1; Facility, announced campuses: 10.0 to 13.5, central 12.5; IT equipment: 20.0 to 40.0, central 30.0; Whole campus, analysts and Nvidia: 35.0 to 60.0.</desc>
+<rect width="680" height="440" fill="#fff"/>
+<g font-size="12" fill="#1d2733"><rect x="262" y="14" width="22" height="10" rx="3" fill="#2a6fdb"/><text x="290" y="23">Facility (no IT)</text><rect x="392" y="14" width="22" height="10" rx="3" fill="#c2410c"/><text x="420" y="23">IT equipment</text><rect x="520" y="14" width="22" height="10" rx="3" fill="#49616d"/><text x="548" y="23">Whole campus</text>
+<circle cx="268" cy="38" r="4.5" fill="#fff" stroke="#1d2733" stroke-width="2"/><text x="278" y="42">Average or central value</text></g>
+<line x1="262.0" x2="262.0" y1="50" y2="352" stroke="#49616d" stroke-width="1"/><text x="262.0" y="368" font-size="12" fill="#49616d" text-anchor="middle">0</text>
+<line x1="322.0" x2="322.0" y1="50" y2="352" stroke="#dfe6ea" stroke-width="1"/><text x="322.0" y="368" font-size="12" fill="#49616d" text-anchor="middle">10</text>
+<line x1="382.0" x2="382.0" y1="50" y2="352" stroke="#dfe6ea" stroke-width="1"/><text x="382.0" y="368" font-size="12" fill="#49616d" text-anchor="middle">20</text>
+<line x1="442.0" x2="442.0" y1="50" y2="352" stroke="#dfe6ea" stroke-width="1"/><text x="442.0" y="368" font-size="12" fill="#49616d" text-anchor="middle">30</text>
+<line x1="502.0" x2="502.0" y1="50" y2="352" stroke="#dfe6ea" stroke-width="1"/><text x="502.0" y="368" font-size="12" fill="#49616d" text-anchor="middle">40</text>
+<line x1="562.0" x2="562.0" y1="50" y2="352" stroke="#dfe6ea" stroke-width="1"/><text x="562.0" y="368" font-size="12" fill="#49616d" text-anchor="middle">50</text>
+<line x1="622.0" x2="622.0" y1="50" y2="352" stroke="#dfe6ea" stroke-width="1"/><text x="622.0" y="368" font-size="12" fill="#49616d" text-anchor="middle">60</text>
+<text x="457" y="388" font-size="13" fill="#1d2733" text-anchor="middle">USD million per MW of IT load (nominal, money of each source year)</text>
+<text x="252" y="60" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Building and site</text><text x="252" y="75" font-size="11.5" fill="#49616d" text-anchor="end">Cushman 2026 shares, 24 %</text>
+<rect x="274.6" y="54" width="21.0" height="14" rx="4" fill="#2a6fdb"><title>Building and site: 2.1 to 5.6, central 4.2 USD million per MW</title></rect>
+<circle cx="287.2" cy="61" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>Building and site: 2.1 to 5.6, central 4.2 USD million per MW</title></circle>
+<text x="301.6" y="66" font-size="11.5" fill="#1d2733">2.1 to 5.6</text>
+<text x="252" y="104" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">M&amp;E fit-out and contingency</text><text x="252" y="119" font-size="11.5" fill="#49616d" text-anchor="end">Cushman 2026 shares, 76 %</text>
+<rect x="302.8" y="98" width="65.4" height="14" rx="4" fill="#2a6fdb"><title>M&amp;E fit-out and contingency: 6.8 to 17.7, central 13.4 USD million per MW</title></rect>
+<circle cx="342.4" cy="105" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>M&amp;E fit-out and contingency: 6.8 to 17.7, central 13.4 USD million per MW</title></circle>
+<text x="374.2" y="110" font-size="11.5" fill="#1d2733">6.8 to 17.7</text>
+<text x="252" y="148" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Facility total, Cushman 2026</text><text x="252" y="163" font-size="11.5" fill="#49616d" text-anchor="end">US range, average 17.6</text>
+<rect x="315.4" y="142" width="86.4" height="14" rx="4" fill="#2a6fdb"><title>Facility total, Cushman 2026: 8.9 to 23.3, central 17.6 USD million per MW</title></rect>
+<circle cx="367.6" cy="149" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>Facility total, Cushman 2026: 8.9 to 23.3, central 17.6 USD million per MW</title></circle>
+<text x="407.8" y="154" font-size="11.5" fill="#1d2733">8.9 to 23.3</text>
+<text x="252" y="192" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Facility total, Turner &amp; Townsend</text><text x="252" y="207" font-size="11.5" fill="#49616d" text-anchor="end">markets listed, US average 12.08</text>
+<rect x="325.0" y="186" width="46.8" height="14" rx="4" fill="#2a6fdb"><title>Facility total, Turner &amp; Townsend: 10.5 to 18.3, central 12.1 USD million per MW</title></rect>
+<circle cx="334.6" cy="193" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>Facility total, Turner &amp; Townsend: 10.5 to 18.3, central 12.1 USD million per MW</title></circle>
+<text x="377.8" y="198" font-size="11.5" fill="#1d2733">10.5 to 18.3</text>
+<text x="252" y="236" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Facility, announced campuses</text><text x="252" y="251" font-size="11.5" fill="#49616d" text-anchor="end">Lebanon, Abilene, Hyperion</text>
+<rect x="322.0" y="230" width="21.0" height="14" rx="4" fill="#2a6fdb"><title>Facility, announced campuses: 10.0 to 13.5, central 12.5 USD million per MW</title></rect>
+<circle cx="337.0" cy="237" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>Facility, announced campuses: 10.0 to 13.5, central 12.5 USD million per MW</title></circle>
+<text x="349.0" y="242" font-size="11.5" fill="#1d2733">10 to 13.5</text>
+<text x="252" y="280" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">IT equipment</text><text x="252" y="295" font-size="11.5" fill="#49616d" text-anchor="end">estimate, this article</text>
+<rect x="382.0" y="274" width="120.0" height="14" rx="4" fill="#c2410c"><title>IT equipment: 20.0 to 40.0, central 30.0 USD million per MW</title></rect>
+<circle cx="442.0" cy="281" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>IT equipment: 20.0 to 40.0, central 30.0 USD million per MW</title></circle>
+<text x="508.0" y="286" font-size="11.5" fill="#1d2733">20 to 40</text>
+<text x="252" y="324" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Whole campus, analysts and Nvidia</text><text x="252" y="339" font-size="11.5" fill="#49616d" text-anchor="end">35 to 60 per GW</text>
+<rect x="472.0" y="318" width="150.0" height="14" rx="4" fill="#49616d"><title>Whole campus, analysts and Nvidia: 35.0 to 60.0 USD million per MW</title></rect>
+<text x="628.0" y="330" font-size="11.5" fill="#1d2733">35 to 60</text>
+</svg>
+<p class="fignote">Sources: Cushman &amp; Wakefield <a href="#ref-2">[2]</a> to <a href="#ref-4">[4]</a>; Turner &amp; Townsend <a href="#ref-6">[6]</a>; announced campuses <a href="#ref-19">[19]</a>, <a href="#ref-20">[20]</a>, <a href="#ref-22">[22]</a>; whole campus <a href="#ref-11">[11]</a>, <a href="#ref-13">[13]</a>, <a href="#ref-14">[14]</a>. The first two bars apply Cushman's reported shares to its reported range. The IT bar is this article's estimate from <a href="#ref-11">[11]</a>, <a href="#ref-13">[13]</a> and <a href="#ref-15">[15]</a>. Nominal money of each source year, 2025 to 2026.</p>
+<figcaption>Figure 1. Reported capital cost per MW of IT load, by component</figcaption>
+</figure>
+
+<p><strong>Announced campuses.</strong> Table 3 lists gigawatt-scale campuses with a stated power or budget. The budgets differ in scope. Most cover the facility only.</p>
+<table class="text">
+<thead><tr><th scope="col">Campus and date</th><th scope="col">Power</th><th scope="col">Stated budget (announced, nominal)</th><th scope="col">Scope and ratio</th></tr></thead>
+<tbody>
+<tr><th scope="row">Stargate programme, OpenAI, Oracle, SoftBank, Sep 2025 <a href="#ref-17">[17]</a></th><td>nearly 7 GW planned; 10 GW committed</td><td>over USD 400 billion over three years; USD 500 billion commitment</td><td>Not split. About USD 50 to 57 billion per GW</td></tr>
+<tr><th scope="row">Stargate Abilene, Texas, Crusoe, 2025 <a href="#ref-18">[18]</a>, <a href="#ref-19">[19]</a></th><td>1.2 GW</td><td>USD 15 billion joint venture</td><td>Buildings, no GPUs mentioned. About USD 12.5 million per MW</td></tr>
+<tr><th scope="row">Meta Hyperion, Louisiana, Oct 2025 <a href="#ref-20">[20]</a></th><td>more than 2 GW</td><td>about USD 27 billion total development cost</td><td>Buildings, power, cooling and connectivity; no IT. At most about USD 13.5 million per MW</td></tr>
+<tr><th scope="row">Meta Hyperion expansion, Jul 2026 <a href="#ref-21">[21]</a></th><td>5 GW</td><td>more than USD 50 billion</td><td>Scope not confirmed in the sources read</td></tr>
+<tr><th scope="row">Meta Lebanon, Indiana, Feb 2026 <a href="#ref-22">[22]</a></th><td>1 GW</td><td>over USD 10 billion</td><td>Data center infrastructure and community. About USD 10 million per MW</td></tr>
+<tr><th scope="row">Microsoft Fairwater, Wisconsin, Sep 2025 <a href="#ref-23">[23]</a></th><td>not stated</td><td>USD 3.3 billion, plus USD 4 billion for a second site</td><td>No MW stated</td></tr>
+<tr><th scope="row">Amazon, New Carlisle, Indiana, Apr 2024 <a href="#ref-24">[24]</a></th><td>not stated</td><td>USD 11 billion</td><td>Campus build</td></tr>
+<tr><th scope="row">Anthropic with Fluidstack, Nov 2025 <a href="#ref-25">[25]</a></th><td>"gigawatts"</td><td>USD 50 billion</td><td>Texas and New York; no GW figure</td></tr>
+<tr><th scope="row">Google, Texas, Nov 2025 <a href="#ref-26">[26]</a></th><td>6,200 MW of new generation contracted</td><td>USD 40 billion through 2027</td><td>Several campuses</td></tr>
+<tr><th scope="row">xAI, Southaven, Mississippi, Jan 2026 <a href="#ref-27">[27]</a></th><td>nearly 2 GW for xAI in total</td><td>more than USD 20 billion</td><td>Scope not stated</td></tr>
+</tbody>
+<caption>Table 3. Announced gigawatt-scale AI campuses. Ratios are this article's arithmetic on the stated figures.</caption>
+</table>
+
+<p><strong>How the cost per MW has moved since 2020.</strong> Table 4 brings the series that exist side by side. No public source gives one series on one basis for every year.</p>
+<table class="text">
+<thead><tr><th scope="col">Series</th><th scope="col">What it shows</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><th scope="row">JLL shell and core, global average</th><td>USD 7.7 million per MW in 2020; 10.7 in 2025; 11.3 forecast for 2026. About 7 % a year</td><td><a href="#ref-1">[1]</a></td></tr>
+<tr><th scope="row">The 2020 figure in 2025 money</th><td>7.7 × 194.89 / 139.44 = USD 10.8 million per MW. The index is the US PPI for new industrial building construction, annual averages for 2020 and 2025</td><td><a href="#ref-16">[16]</a></td></tr>
+<tr><th scope="row">Turner &amp; Townsend, yearly cost change, global</th><td>8 % in 2022; 6 % in 2023; 9 % in 2024; 5.5 % in 2025; 6 % in the 2026 to 2027 index, with 13 % in North America and Europe</td><td><a href="#ref-6">[6]</a>, <a href="#ref-7">[7]</a>, <a href="#ref-8">[8]</a>, <a href="#ref-9">[9]</a></td></tr>
+<tr><th scope="row">Cushman &amp; Wakefield, United States</th><td>USD 11.7 million per MW average in the 2025 guide, without land, soft costs and owner equipment. USD 17.6 million all-in in the 2026 guide, up 21 % like for like</td><td><a href="#ref-2">[2]</a>, <a href="#ref-5">[5]</a></td></tr>
+<tr><th scope="row">Equipment prices since Q3 2021</th><td>switchgear +50 %, UPS +48 %, generators +45 %, transformers +44 %, chillers +40 %</td><td><a href="#ref-5">[5]</a></td></tr>
+<tr><th scope="row">Large power transformers since January 2020</th><td>+60 to 80 %</td><td><a href="#ref-46">[46]</a></td></tr>
+<tr><th scope="row">Whole gigawatt, Nvidia's view</th><td>"from, say, USD 30 billion about 5 years ago to now USD 60 billion today" (August 2026, reported transcript)</td><td><a href="#ref-12">[12]</a></td></tr>
+</tbody>
+<caption>Table 4. Cost per MW since 2020. Nominal money unless stated.</caption>
+</table>
+<p>The reading is plain. In 2025 money the JLL shell and core cost moved little from 2020 to 2025: the rise matches the construction price index. The real growth is in what goes inside: denser power, liquid cooling and, above all, the IT equipment. Cushman's 2025 and 2026 averages have different scopes, so they should not be chained as a trend.</p>
+
+<h2 id="s3">3. What limits it</h2>
+<ul>
+<li><strong>Grid interconnection and utility capacity.</strong>
+<ul><li>JLL reported grid waits of more than four years in primary markets <a href="#ref-1">[1]</a>. In Turner &amp; Townsend's survey, 52 % expect one to two years for a utility connection and 32 % more than two <a href="#ref-6">[6]</a>.</li>
+<li>Generation also queues. About 2,061 GW of generation and storage sought interconnection at the end of 2025, and the median project built in 2025 took 61 months from request to operation <a href="#ref-39">[39]</a>. Large loads are not in that count.</li>
+<li>Load requests dwarf what utilities plan to serve. AEP expects 28 GW of load additions by 2030, with 190 GW more of requests behind them <a href="#ref-40">[40]</a>. ERCOT had more than 233 GW of large-load requests at the end of 2025, over 70 % from data centers <a href="#ref-41">[41]</a>.</li>
+<li>Prices show the strain. PJM's 2026 to 2027 capacity auction cleared at the cap of USD 329.17 per MW-day, with forecast peak load up by more than 5,400 MW, largely from data centers <a href="#ref-42">[42]</a>. The 2028 to 2029 auction also cleared at its cap, about 6.8 GW short of the reliability target <a href="#ref-47">[47]</a>.</li>
+<li>Regulators are still writing the rules. FERC rejected the amended Susquehanna co-location agreement for an Amazon campus in November 2024 <a href="#ref-48">[48]</a>. In June 2026 it ordered six grid operators to justify or revise their rules for loads above 50 MW <a href="#ref-49">[49]</a>.</li></ul></li>
+<li><strong>Transformers and switchgear.</strong>
+<ul><li>Power transformer lead times rose from about 50 weeks in 2021 to 120 weeks in 2024; large units and GSUs ran 80 to 210 weeks <a href="#ref-46">[46]</a>.</li>
+<li>In Q2 2025 the averages were about 128 weeks for power transformers, 143 for GSUs and 44 for switchgear <a href="#ref-43">[43]</a>.</li></ul></li>
+<li><strong>On-site generation.</strong> When the grid cannot come in time, the campus builds its own plant.
+<ul><li>Gas turbines: GE Vernova put its lead time at about three years in April 2026, with about 20 % of contracted capacity explicitly for data centers <a href="#ref-44">[44]</a>. Its gas backlog and slot reservations reached 122 GW in Q3 2026 <a href="#ref-45">[45]</a>. Wood Mackenzie expects turbine prices about 195 % above 2019 by the end of 2027 <a href="#ref-50">[50]</a>.</li>
+<li>Reciprocating engines: Wärtsilä booked a 507 MW order of 27 engines for a US data center <a href="#ref-52">[52]</a>. Caterpillar and Joule agreed 4 GW of generator sets <a href="#ref-53">[53]</a>.</li>
+<li>Fuel cells: AEP plans up to 1 GW of Bloom fuel cells <a href="#ref-54">[54]</a>. Brookfield will invest up to USD 5 billion in Bloom deployments <a href="#ref-55">[55]</a>.</li>
+<li>Nuclear: Microsoft's 20-year agreement supports the restart of Crane, formerly Three Mile Island Unit 1, about 835 MW <a href="#ref-56">[56]</a>. Talen and Amazon signed 1,920 MW from Susquehanna through 2042 <a href="#ref-57">[57]</a>. Meta signed 1,121 MW from Clinton for 20 years from June 2027 <a href="#ref-58">[58]</a>.</li>
+<li>Permits bite here too. In Memphis, xAI received a permit for 15 turbines of up to 247 MW, while a legal group said it had run as many as 35 without permits <a href="#ref-59">[59]</a>.</li></ul></li>
+<li><strong>Water for cooling.</strong>
+<ul><li>US data centers used about 66 billion litres of water directly in 2023, and about 800 billion litres indirectly through the electricity they drew <a href="#ref-34">[34]</a>.</li>
+<li>Closed-loop liquid cooling cuts the direct use. Microsoft says its zero-evaporation design avoids more than 125 million litres a year per data center, at the cost of a slightly higher PUE <a href="#ref-37">[37]</a>.</li></ul></li>
+<li><strong>Permitting and community pushback.</strong>
+<ul><li>Data Center Watch counted USD 64 billion of projects blocked or delayed over about two years to 2025 <a href="#ref-60">[60]</a>, then about USD 130 billion in Q1 2026 alone <a href="#ref-61">[61]</a>.</li>
+<li>The IEA notes that 19 of the 21 large AI data centers under construction in the US are within 65 km of a city of 100,000 people or more <a href="#ref-36">[36]</a>.</li></ul></li>
+<li><strong>Skilled trades.</strong>
+<ul><li>Associated Builders and Contractors estimates that US construction needs 349,000 more workers in 2026, citing megaprojects such as AI data centers <a href="#ref-62">[62]</a>.</li>
+<li>Meta expected its Louisiana site to reach a peak of 5,000 construction workers by June 2026 <a href="#ref-64">[64]</a>. IBEW locals face single projects that need two to four times their membership <a href="#ref-63">[63]</a>.</li></ul></li>
+<li><strong>The overlap with oil and gas.</strong>
+<ul><li>Gas supply: RBC expects data centers to need about 6.1 Bcf/d of gas by 2030 <a href="#ref-65">[65]</a>. EQT agreed in principle to supply up to 665,000 MMBtu a day to the 4.4 GW Homer City gas plant for a data center campus <a href="#ref-66">[66]</a>.</li>
+<li>Producers become power developers. Chevron's West Texas project with Microsoft is about 2.67 GW, with first power targeted for 2028 <a href="#ref-68">[68]</a>.</li>
+<li>Same contractors: Bechtel and Kiewit are to build about 10 GW of power, 9.2 GW of it gas, in Ohio for a data center <a href="#ref-67">[67]</a>. Bechtel is also the EPC contractor for Rio Grande LNG and Louisiana LNG <a href="#ref-69">[69]</a>, <a href="#ref-73">[73]</a>. Kiewit is the EPC contractor at Homer City <a href="#ref-66">[66]</a>.</li>
+<li>Same turbines: the Frame 7 and aeroderivative units that drive LNG compressors <a href="#ref-71">[71]</a> come from the order books that data centers now fill <a href="#ref-44">[44]</a>, <a href="#ref-51">[51]</a>. No source read for this article shows an LNG project losing a turbine slot to a data center.</li></ul></li>
+</ul>
+
+<h2 id="s4">4. Worked number: a generic 1 GW AI campus</h2>
+<p>The campus has 1 GW of IT load, liquid cooling and a grid connection. Its own gas plant is a variant. The money is nominal 2025 to 2026 US dollars. This is an order-of-magnitude estimate, not a budget for any real site.</p>
+<table>
+<thead><tr><th scope="col">Input</th><th scope="col">Low</th><th scope="col">Central</th><th scope="col">High</th><th scope="col">Basis</th></tr></thead>
+<tbody>
+<tr><td>Facility, USD million per MW</td><td>10</td><td>15</td><td>23.3</td><td style="text-align:left">Low: Meta Lebanon <a href="#ref-22">[22]</a>. Central: Turner &amp; Townsend AI range <a href="#ref-6">[6]</a>. High: Cushman range top <a href="#ref-4">[4]</a></td></tr>
+<tr><td>IT equipment, USD million per MW</td><td>20</td><td>30</td><td>40</td><td style="text-align:left">Low: Bernstein shares <a href="#ref-13">[13]</a>. Central: between Epoch <a href="#ref-15">[15]</a> and Nvidia <a href="#ref-11">[11]</a>. High: Nvidia share of a GW <a href="#ref-11">[11]</a> plus other IT</td></tr>
+<tr><td>Own gas plant, USD million per MW</td><td>0</td><td>0</td><td>3.3</td><td style="text-align:left">About USD 33 billion for about 10 GW in Ohio, as reported <a href="#ref-67">[67]</a>; sized at 1.3 GW</td></tr>
+<tr><td>Cost growth for a one-year slip, facility</td><td>0</td><td>0</td><td>6 to 13 %</td><td style="text-align:left">Turner &amp; Townsend global and North American rates <a href="#ref-6">[6]</a></td></tr>
+<tr><td>PUE</td><td>1.15</td><td>1.2</td><td>1.5</td><td style="text-align:left">Google fleet, 1.09 in 2025 <a href="#ref-33">[33]</a>; LBNL AI facilities, 1.145 <a href="#ref-35">[35]</a>; Uptime average, 1.52 in 2026 <a href="#ref-31">[31]</a></td></tr>
+<tr><th scope="row">Facility plus IT, USD billion</th><th>30</th><th>45</th><th>63</th><th style="text-align:left">Sum of the two lines × 1,000 MW</th></tr>
+</tbody>
+<caption>Table 5. Inputs and the budget for a generic 1 GW IT-load AI campus.</caption>
+</table>
+<ul>
+<li><strong>Budget.</strong> About USD 45 billion, with a band of USD 30 to 63 billion.
+<ul><li>The band is about −33 % to +40 % around the central value. That is the width of a concept estimate.</li>
+<li>Own generation and a one-year slip at the high ends add about USD 6 billion, to about USD 70 billion.</li>
+<li>Check: the central value sits inside the public totals, USD 35 to 60 billion per GW <a href="#ref-11">[11]</a>, <a href="#ref-13">[13]</a> to <a href="#ref-15">[15]</a>, and near the USD 50 to 57 billion implied by Stargate <a href="#ref-17">[17]</a>.</li></ul></li>
+<li><strong>What moves it most.</strong> IT equipment first, facility cost second (<a href="#figure-3">Figure 3</a>).
+<ul><li>The choice of accelerator generation moves the total by about USD 20 billion. Building cost moves it by about USD 18 billion.</li>
+<li>Own generation and schedule each move it by less than USD 5 billion. But they decide when the campus earns, which matters more than what it costs.</li></ul></li>
+</ul>
+
+<figure class="chartfig" id="figure-3">
+<svg xmlns="http://www.w3.org/2000/svg" id="fig-tornado" class="chart" viewBox="0 0 680 300" role="img" aria-labelledby="fig-tornado-t" aria-describedby="fig-tornado-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="fig-tornado-t">Figure 3. What moves the budget of a generic 1 GW AI campus</title>
+<desc id="fig-tornado-d">Tornado chart in USD billion. Central estimate 45. IT equipment, USD 20 to 40 million per MW: 35 to 55; Facility, USD 10 to 23.3 million per MW: 40 to 53.3; Own gas plant, none, or 1.3 GW at USD 3.3 million per MW: 45 to 49.3; One-year slip on the facility, cost growth of 6 or 13 % a year: 45.9 to 47.</desc><rect width="680" height="300" fill="#fff"/>
+<g font-size="12" fill="#1d2733"><rect x="300" y="14" width="22" height="10" rx="3" fill="#2a6fdb"/><text x="328" y="23">Low end of the input</text><rect x="470" y="14" width="22" height="10" rx="3" fill="#c2410c"/><text x="498" y="23">High end of the input</text></g>
+<line x1="300.0" x2="300.0" y1="48" y2="256" stroke="#dfe6ea" stroke-width="1"/><text x="300.0" y="272" font-size="12" fill="#49616d" text-anchor="middle">30</text>
+<line x1="360.0" x2="360.0" y1="48" y2="256" stroke="#dfe6ea" stroke-width="1"/><text x="360.0" y="272" font-size="12" fill="#49616d" text-anchor="middle">35</text>
+<line x1="420.0" x2="420.0" y1="48" y2="256" stroke="#dfe6ea" stroke-width="1"/><text x="420.0" y="272" font-size="12" fill="#49616d" text-anchor="middle">40</text>
+<line x1="480.0" x2="480.0" y1="48" y2="256" stroke="#dfe6ea" stroke-width="1"/><text x="480.0" y="272" font-size="12" fill="#49616d" text-anchor="middle">45</text>
+<line x1="540.0" x2="540.0" y1="48" y2="256" stroke="#dfe6ea" stroke-width="1"/><text x="540.0" y="272" font-size="12" fill="#49616d" text-anchor="middle">50</text>
+<line x1="600.0" x2="600.0" y1="48" y2="256" stroke="#dfe6ea" stroke-width="1"/><text x="600.0" y="272" font-size="12" fill="#49616d" text-anchor="middle">55</text>
+<line x1="660.0" x2="660.0" y1="48" y2="256" stroke="#dfe6ea" stroke-width="1"/><text x="660.0" y="272" font-size="12" fill="#49616d" text-anchor="middle">60</text>
+<line x1="480.0" x2="480.0" y1="40" y2="256" stroke="#1d2733" stroke-width="2"/><text x="486.0" y="50" font-size="12" fill="#1d2733">Central 45</text>
+<text x="480" y="292" font-size="13" fill="#1d2733" text-anchor="middle">Campus capital, USD billion (nominal 2025 to 2026)</text>
+<text x="288" y="76" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">IT equipment</text><text x="288" y="91" font-size="11.5" fill="#49616d" text-anchor="end">USD 20 to 40 million per MW</text>
+<rect x="360.0" y="70" width="119.0" height="16" rx="4" fill="#2a6fdb"><title>IT equipment: low end gives USD 35 billion</title></rect><text x="354.0" y="82" font-size="12" fill="#1d2733" text-anchor="end">35</text>
+<rect x="481.0" y="70" width="119.0" height="16" rx="4" fill="#c2410c"><title>IT equipment: high end gives USD 55 billion</title></rect><text x="606.0" y="82" font-size="12" fill="#1d2733">55</text>
+<text x="288" y="126" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Facility</text><text x="288" y="141" font-size="11.5" fill="#49616d" text-anchor="end">USD 10 to 23.3 million per MW</text>
+<rect x="420.0" y="120" width="59.0" height="16" rx="4" fill="#2a6fdb"><title>Facility: low end gives USD 40 billion</title></rect><text x="414.0" y="132" font-size="12" fill="#1d2733" text-anchor="end">40</text>
+<rect x="481.0" y="120" width="98.6" height="16" rx="4" fill="#c2410c"><title>Facility: high end gives USD 53.3 billion</title></rect><text x="585.6" y="132" font-size="12" fill="#1d2733">53.3</text>
+<text x="288" y="176" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Own gas plant</text><text x="288" y="191" font-size="11.5" fill="#49616d" text-anchor="end">none, or 1.3 GW at USD 3.3 million per MW</text>
+<rect x="481.0" y="170" width="50.6" height="16" rx="4" fill="#c2410c"><title>Own gas plant: high end gives USD 49.3 billion</title></rect><text x="537.6" y="182" font-size="12" fill="#1d2733">49.3</text>
+<text x="288" y="226" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">One-year slip on the facility</text><text x="288" y="241" font-size="11.5" fill="#49616d" text-anchor="end">cost growth of 6 or 13 % a year</text>
+<rect x="481.0" y="220" width="8.8" height="16" rx="4" fill="#2a6fdb"><title>One-year slip on the facility: low end gives USD 45.9 billion</title></rect>
+<rect x="491.8" y="220" width="12.2" height="16" rx="4" fill="#c2410c"><title>One-year slip on the facility: high end gives USD 47 billion</title></rect><text x="510.0" y="232" font-size="12" fill="#1d2733">45.9 and 47</text>
+</svg>
+<p class="fignote">Each bar changes one input across its range in Table 5 and holds the others at the central value. Own gas plant: 1.3 GW at USD 3.3 million per MW, scaled from <a href="#ref-67">[67]</a>. Slip: one year of facility cost growth at 6 % or 13 % <a href="#ref-6">[6]</a>. Nominal 2025 to 2026 US dollars.</p>
+<figcaption>Figure 3. What moves the budget of a generic 1 GW AI campus</figcaption>
+</figure>
+
+<p><strong>The power it needs.</strong> At full IT load the campus draws 1 GW × PUE: about 1.15 GW at a PUE of 1.15 and 1.5 GW at 1.5. Table 6 gives the yearly energy.</p>
+<table>
+<thead><tr><th scope="col">PUE</th><th scope="col">Peak draw, GW</th><th scope="col">TWh a year, IT at 50 % average</th><th scope="col">TWh a year, IT at 80 % average</th></tr></thead>
+<tbody>
+<tr><td>1.15</td><td>1.15</td><td>5.0</td><td>8.1</td></tr>
+<tr><td>1.2</td><td>1.2</td><td>5.3</td><td>8.4</td></tr>
+<tr><td>1.5</td><td>1.5</td><td>6.6</td><td>10.5</td></tr>
+</tbody>
+<caption>Table 6. Power and energy of a 1 GW IT-load campus. Energy = 1 GW × PUE × 8,760 h × average IT utilisation. LBNL uses 50 % utilisation to turn energy into capacity <a href="#ref-34">[34]</a>; 80 % is this article's assumption for a busy AI campus.</caption>
+</table>
+<ul>
+<li>At about 8 TWh a year, one campus would use about 5 % of the 176 TWh that all US data centers used in 2023 <a href="#ref-34">[34]</a>.</li>
+<li>If a gas plant of 1.15 to 1.5 GW took gas at the Homer City contract rate, about 151,000 MMBtu a day per GW <a href="#ref-66">[66]</a>, it would need about 174,000 to 227,000 MMBtu a day. That scales one contract; it is not a heat-rate calculation.</li>
+</ul>
+
+<section class="sidebar" id="lng-box" aria-labelledby="lng-h">
+<h2 id="lng-h">5. Box: a 1 GW AI campus against an LNG export terminal</h2>
+<p>The facility part of a 1 GW campus, USD 10 to 23 billion, is close to the capital of one large US LNG terminal. With the IT, the campus costs two to three terminals.</p>
+<table class="text">
+<thead><tr><th scope="col">Item</th><th scope="col">1 GW IT-load AI campus</th><th scope="col">Rio Grande LNG Phase 1</th><th scope="col">Louisiana LNG (Woodside)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Capital (announced or estimated)</th><td>Facility USD 10 to 23 billion; with IT about USD 30 to 63 billion (Section 4)</td><td>USD 18.4 billion project financing, of which USD 12 billion EPC <a href="#ref-69">[69]</a></td><td>USD 17.5 billion with pipeline and reserve <a href="#ref-72">[72]</a></td></tr>
+<tr><th scope="row">Output</th><td>1 GW of IT load</td><td>17.6 Mtpa <a href="#ref-69">[69]</a></td><td>16.5 Mtpa, three trains <a href="#ref-72">[72]</a></td></tr>
+<tr><th scope="row">Power</th><td>Takes 1.15 to 1.5 GW from the grid or its own plant</td><td>Mechanical drive: six Frame 7 gas turbines on 18 compressors <a href="#ref-71">[71]</a></td><td>Not in the sources read. For an electric-drive comparison: Plaquemines has two 720 MW combined-cycle plants <a href="#ref-74">[74]</a>; Freeport has 675 MW of motors for 15.3 Mtpa <a href="#ref-78">[78]</a></td></tr>
+<tr><th scope="row">Schedule</th><td>Abilene went from 1.2 GW announced in March 2025 to a second phase due in mid-2026 <a href="#ref-18">[18]</a>. Meta targets 2 GW at Hyperion by 2030 <a href="#ref-79">[79]</a></td><td>FID July 2023; first LNG targeted Q2 2027 <a href="#ref-69">[69]</a>, <a href="#ref-70">[70]</a></td><td>FID April 2025; first LNG 2029 <a href="#ref-72">[72]</a></td></tr>
+<tr><th scope="row">Peak labour</th><td>5,000 at Hyperion by June 2026 <a href="#ref-64">[64]</a></td><td>up to 7,500 a day <a href="#ref-70">[70]</a></td><td>about 5,000 <a href="#ref-73">[73]</a></td></tr>
+<tr><th scope="row">Long-lead items</th><td>Transformers about 128 to 143 weeks; switchgear about 44 weeks <a href="#ref-43">[43]</a>; gas turbines about 3 years <a href="#ref-44">[44]</a>; accelerators</td><td>Gas turbines and compressors <a href="#ref-71">[71]</a></td><td>Two 235,000 m³ LNG tanks <a href="#ref-73">[73]</a></td></tr>
+</tbody>
+<caption>Table 7. A 1 GW AI campus beside two US LNG terminals of similar facility capital.</caption>
+</table>
+<ul>
+<li>LNG schedules vary too. Plaquemines reached first LNG about 31 months after its May 2022 financial close <a href="#ref-75">[75]</a>. Golden Pass took about seven years from FID in 2019 to first LNG in March 2026 <a href="#ref-76">[76]</a>, on a USD 9.25 billion lump-sum EPC contract that one of its contractors said needed more than USD 2.4 billion more <a href="#ref-77">[77]</a>.</li>
+<li>The difference is in the equipment. An LNG terminal is built for a long life. Most of an AI campus's capital is IT equipment that later generations of chips will replace.</li>
+</ul>
+</section>
+
+<h2 id="s6">6. What it means for an energy engineer</h2>
+<ul>
+<li><strong>Treat the campus as a power project first.</strong> The grid connection, the substation and the generation set the date. The building follows.
+<ul><li>Lock long-lead electrical items early. Transformers and turbines now take two to three years or more.</li></ul></li>
+<li><strong>Estimate in two parts.</strong> The facility is a construction estimate with known indices. The IT is a technology purchase priced by one or two suppliers.
+<ul><li>Carry them separately, with their own money year and contingency.</li></ul></li>
+<li><strong>Read every public number for its scope.</strong> Shell only, facility all-in or IT included: the same campus can be USD 10 billion or USD 50 billion per GW.</li>
+<li><strong>Expect competition with oil and gas.</strong> The same gas, turbines, EPC firms and electricians serve LNG, power plants and AI campuses.</li>
+</ul>
+
+<section class="appx" id="limits">
+<h2>Notes on the sources and what could not be sourced</h2>
+<ul>
+<li>Every money figure is nominal, in the year of its source, unless stated. The only conversion is the 2020 JLL figure, using the PPI in Table 4 <a href="#ref-16">[16]</a>.</li>
+<li>Press figures are reported or announced, not audited. Analyst figures <a href="#ref-13">[13]</a>, <a href="#ref-14">[14]</a> were read in press coverage, not in the analysts' own notes.</li>
+<li>Not sourced: one cost-per-MW series on one basis for every year from 2020 to 2026; Turner &amp; Townsend's split between air and liquid cooling; an authoritative share of racks on direct liquid cooling; a stated GW for the Fairwater, Amazon Indiana and Anthropic budgets; a primary xAI budget; whether the Hyperion USD 50 billion includes chips; a primary McKinsey cost split, because its pages did not load; and a lead time specific to data center transformers.</li>
+<li>The IEA's April 2025 projection of 415 TWh of global data center use in 2024 and about 945 TWh in 2030 is widely quoted, but its pages could not be fetched for this draft, so it is not used.</li>
+</ul>
+</section>
+
+<section class="refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h">References</h2>
+<p class="fignote">All accessed 15 December 2026.</p>
+<ol>
+<li id="ref-1">JLL. <a href="https://www.jll.com/en-us/insights/market-outlook/data-center-outlook">2026 Global Data Center Outlook</a>. 5 Jan 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-2">Cushman &amp; Wakefield. <a href="https://www.cushmanwakefield.com/en/united-states/insights/data-center-development-cost-guide">2026 Data Center Development Cost Guide (landing page)</a>. 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-3">Cushman &amp; Wakefield via Business Wire (Finviz reprint). <a href="https://finviz.com/news/388803/cushman-wakefield-releases-2026-data-center-development-cost-guide-citing-21-rise-in-per-mw-construction-costs">Cushman &amp; Wakefield releases 2026 Data Center Development Cost Guide citing 21 % rise in per-MW construction costs</a>. 3 Sep 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-4">CRE Daily. <a href="https://www.credaily.com/briefs/data-center-construction-costs-jump-21-since-2024/">Data center construction costs jump 21 % since 2024</a>. 27 Aug 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-5">Cushman &amp; Wakefield. <a href="https://digital.cushmanwakefield.com/Data-Center-Development-Cost-Guide-2025/8-9/">Data Center Development Cost Guide 2025 (digital edition, pp. 5 to 9)</a>. Q4 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-6">Turner &amp; Townsend. <a href="https://www.turnerandtownsend.com/en-us/insights/us-data-center-construction-trends-from-our-2026-27-index/">US data center construction trends from the 2026-27 Data Centre Construction Cost Index</a>. 23 Nov 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-7">Turner &amp; Townsend. <a href="https://www.turnerandtownsend.com/news/ai-data-centre-rush-raises-alarm-over-construction-supply-chain">AI data centre rush raises alarm over construction supply chain (Data Centre Construction Cost Index 2025-26)</a>. 5 Nov 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-8">Turner &amp; Townsend. <a href="https://assets.foleon.com/eu-central-1/de-uploads-7e3kk3/48604/turner__townsend_data_centre_cost_index_2024_asia.63981117e0e6.pdf">Data Centre Cost Index 2024, Asia edition (PDF)</a>. 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-9">Global Construction Review. <a href="https://globalconstructionreview.com/why-data-centre-construction-costs-are-rising-around-the-world">Why data centre construction costs are rising around the world (Turner &amp; Townsend 2023 index)</a>. 2 Nov 2023. Accessed 15 Dec 2026.</li>
+<li id="ref-10">KPMG Ireland. <a href="https://assets.kpmg.com/content/dam/kpmgsites/ie/pdf/insights/strategy/ie-global-data-centre-cost-benchmarks.pdf.coredownload.inline.pdf">Global data centre cost benchmarks (PDF)</a>. May 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-11">NVIDIA (FactSet transcript). <a href="https://s201.q4cdn.com/141608511/files/doc_financials/2026/q2/NVDA-Q2-2026-Earnings-Call-27-August-2025-5_00-PM-ET.pdf">Q2 fiscal 2026 earnings call (PDF)</a>. 27 Aug 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-12">Webull (reported transcript). <a href="https://www.webull.com/news/15497781742806016">NVIDIA Q2 fiscal 2027 earnings call</a>. 26 Aug 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-13">Investing.com, reporting Bernstein. <a href="https://www.investing.com/news/stock-market-news/how-much-does-a-gw-of-data-center-capacity-actually-cost-4314046">How much does a GW of data center capacity actually cost?</a>. 1 Nov 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-14">24/7 Wall St., reporting Morgan Stanley. <a href="https://247wallst.com/investing/2026/07/15/morgan-stanley-drops-a-50-billion-bombshell-can-big-tech-still-afford-to-build-the-ai-factories-of-the-future/">Morgan Stanley drops a USD 50 billion bombshell</a>. 15 Jul 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-15">Epoch AI. <a href="https://epoch.ai/data-insights/ai-datacenter-cost-breakdown">AI data center cost breakdown</a>. 14 May 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-16">US Bureau of Labor Statistics via FRED. <a href="https://fred.stlouisfed.org/series/PCU236211236211">Producer Price Index: New Industrial Building Construction (PCU236211236211), annual averages 2020 139.44 and 2025 194.89</a>. series to Nov 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-17">OpenAI. <a href="https://openai.com/index/five-new-stargate-sites/">Five new Stargate sites</a>. 23 Sep 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-18">Crusoe. <a href="https://www.crusoe.ai/resources/newsroom/crusoe-expands-ai-data-center-campus-in-abilene-to-1-2-gigawatts">Crusoe expands AI data center campus in Abilene to 1.2 gigawatts</a>. 18 Mar 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-19">Crusoe. <a href="https://www.crusoe.ai/resources/newsroom/crusoe-blue-owl-capital-and-primary-digital-infrastructure-enter-joint-venture">Crusoe, Blue Owl Capital and Primary Digital Infrastructure enter joint venture</a>. 21 May 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-20">Meta. <a href="https://about.fb.com/news/2025/10/meta-blue-owl-capital-develop-hyperion-data-center/">Meta and Blue Owl Capital to develop Hyperion data center</a>. 21 Oct 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-21">Fortune. <a href="https://fortune.com/2026/07/13/meta-hyperion-louisiana-50-billion-tax-breaks-locals/">Meta Hyperion Louisiana: USD 50 billion</a>. 13 Jul 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-22">Meta. <a href="https://about.fb.com/news/2026/02/metas-new-data-center-lebanon-indiana/">Meta's new data center in Lebanon, Indiana</a>. 11 Feb 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-23">Microsoft. <a href="https://blogs.microsoft.com/on-the-issues/2025/09/18/made-in-wisconsin-the-worlds-most-powerful-ai-datacenter/">Made in Wisconsin: the world's most powerful AI datacenter</a>. 18 Sep 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-24">Indiana Economic Development Corporation. <a href="https://www.iedc.in.gov/events/news/details/2024/04/25/gov.-holcomb-announces-amazon-web-services-plans-to-invest-11b-to-create-a-new-data-center-campus-in-northern-indiana">Amazon Web Services plans to invest USD 11B in a new data center campus in northern Indiana</a>. 25 Apr 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-25">Anthropic. <a href="https://www.anthropic.com/news/anthropic-invests-50-billion-in-american-ai-infrastructure">Anthropic invests USD 50 billion in American AI infrastructure</a>. 12 Nov 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-26">Google. <a href="https://blog.google/inside-google/company-announcements/google-american-innovation-texas/">Google's investment in Texas</a>. 14 Nov 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-27">Office of the Governor of Mississippi. <a href="https://governorreeves.ms.gov/tech-leader-xai-investing-more-than-20-billion-in-southaven/">xAI investing more than USD 20 billion in Southaven</a>. 8 Jan 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-28">NVIDIA. <a href="https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html">DGX GB200 user guide: hardware</a>. accessed version. Accessed 15 Dec 2026.</li>
+<li id="ref-29">NVIDIA Technical Blog. <a href="https://developer.nvidia.com/blog/nvidia-800-v-hvdc-architecture-will-power-the-next-generation-of-ai-factories/">NVIDIA 800 V HVDC architecture will power the next generation of AI factories</a>. 20 May 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-30">Uptime Institute. <a href="https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/2025.Annual.Survey.Report.pdf">Global Data Center Survey 2025 (PDF)</a>. Jul 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-31">Uptime Institute. <a href="https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/UptimeInstitute.GlobalDataCenterSurvey.2026.pdf">Global Data Center Survey 2026 (PDF)</a>. Jul 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-32">NVIDIA Blog. <a href="https://blogs.nvidia.com/blog/blackwell-platform-water-efficiency-liquid-cooling-data-centers-ai-factories/">Blackwell platform water efficiency and liquid cooling</a>. 22 Apr 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-33">Google. <a href="https://www.datacenters.google/operating-sustainably">Operating sustainably: power usage effectiveness</a>. 2025 data. Accessed 15 Dec 2026.</li>
+<li id="ref-34">Lawrence Berkeley National Laboratory. <a href="https://eta-publications.lbl.gov/sites/default/files/2024-12/us_data_center_energy_usage_report_lbnl-2001637.pdf">2024 United States Data Center Energy Usage Report, LBNL-2001637 (PDF)</a>. Dec 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-35">Lawrence Berkeley National Laboratory for US DOE. <a href="https://www.energy.gov/documents/united-states-data-center-energy-usage-report-2025-update">United States Data Center Energy Usage Report, 2025 Update</a>. Jun 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-36">International Energy Agency. <a href="https://asiacleanenergyforum.adb.org/wp-content/uploads/2026/06/Key-questions-on-energy-and-AI.pdf">Key questions on energy and AI (slides, hosted by ADB)</a>. 11 Jun 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-37">Microsoft. <a href="https://microsoft.com/en-us/microsoft-cloud/blog/2024/12/09/sustainable-by-design-next-generation-datacenters-consume-zero-water-for-cooling">Sustainable by design: next-generation datacenters consume zero water for cooling</a>. 9 Dec 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-38">TrendForce. <a href="https://www.trendforce.com/presscenter/news/20260817-13183.html">Liquid cooling penetration in AI chips</a>. 17 Aug 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-39">Lawrence Berkeley National Laboratory. <a href="https://eta-publications.lbl.gov/sites/default/files/2026-06/queued_up_2026_edition.pdf">Queued Up: 2026 Edition (PDF)</a>. Jun 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-40">American Electric Power. <a href="https://www.aep.com/news/stories/view/10534/">Third-quarter 2025 earnings release</a>. 29 Oct 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-41">Utility Dive. <a href="https://www.utilitydive.com/news/ercots-large-load-queue-jumped-almost-300-last-year/808820/">ERCOT's large load queue jumped almost 300 % last year</a>. 6 Jan 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-42">PJM Inside Lines. <a href="https://insidelines.pjm.com/pjm-auction-procures-134311-mw-of-generation-resources-supply-responds-to-price-signal/">PJM auction procures 134,311 MW of generation resources</a>. 22 Jul 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-43">Wood Mackenzie. <a href="https://www.woodmac.com/news/opinion/mind-the-gap-tackling-supply-chain-challenges-in-the-electric-td-sector/">Mind the gap: tackling supply chain challenges in the electric T&amp;D sector</a>. 15 Oct 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-44">GE Vernova. <a href="https://www.gevernova.com/sites/default/files/gev_webcast_transcript_04222026.pdf">First-quarter 2026 earnings webcast transcript (PDF)</a>. 22 Apr 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-45">GE Vernova (SEC Form 8-K exhibit). <a href="https://www.sec.gov/Archives/edgar/data/0001996810/000199681026000162/gevpressrelease3q26.htm">Third-quarter 2026 results</a>. 28 Oct 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-46">Wood Mackenzie. <a href="https://woodmac.com/news/opinion/supply-shortages-and-an-inflexible-market-give-rise-to-high-power-transformer-lead-times/">Supply shortages and an inflexible market give rise to high power transformer lead times</a>. 2 Apr 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-47">Utility Dive. <a href="https://www.utilitydive.com/news/pjm-capacity-prices-hit-price-cap-reserve-shortfall/825282/">PJM capacity prices hit price cap; reserve shortfall</a>. 15 Jul 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-48">Power Engineering. <a href="https://www.power-eng.com/policy-regulation/ferc-rejects-amended-interconnection-agreement-for-amazon-data-center-at-susquehanna-nuclear-plant/">FERC rejects amended interconnection agreement for Amazon data center at Susquehanna nuclear plant</a>. 4 Nov 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-49">Willkie Farr &amp; Gallagher. <a href="https://www.willkie.com/publications/2026/06/ferc-directs-grid-operators-to-reform-procedures-for-large-loads-connecting-to-the-bulk-transmission">FERC directs grid operators to reform procedures for large loads</a>. 30 Jun 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-50">Utility Dive. <a href="https://www.utilitydive.com/news/gas-turbine-supply-crunch-set-to-raise-prices-195-by-2027-woodmac/816904/">Gas turbine supply crunch set to raise prices 195 % by 2027: Wood Mackenzie</a>. 9 Apr 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-51">Utility Dive. <a href="https://www.utilitydive.com/news/elevated-demand-for-gas-turbines-could-persist-through-2035-siemens-energy/874839/">Elevated demand for gas turbines could persist through 2035: Siemens Energy</a>. 17 Nov 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-52">Wärtsilä. <a href="https://www.wartsila.com/media/news/20-11-2025-wartsila-continues-growth-in-the-data-center-segment-with-a-507-mw-order-in-the-us-offering-engines-as-a-reliable-power-solution-3686573">Wärtsilä continues growth in the data center segment with a 507 MW order in the US</a>. 20 Nov 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-53">Caterpillar. <a href="https://investors.caterpillar.com/news/news-details/2025/Joule-Caterpillar-and-Wheeler-Announce-an-Agreement-to-Power-Americas-Growing-Data-Center-Energy-Needs/default.aspx">Joule, Caterpillar and Wheeler announce an agreement to power data center energy needs</a>. 7 Aug 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-54">Utility Dive. <a href="https://www.utilitydive.com/news/aep-bloom-energy-fuel-cell-data-center/733150/">AEP, Bloom Energy fuel cell deal for data centers</a>. 18 Nov 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-55">Bloom Energy. <a href="https://www.bloomenergy.com/news/brookfield-and-bloom-energy-announce-5-billion-strategic-ai-infrastructure-partnership/">Brookfield and Bloom Energy announce USD 5 billion strategic AI infrastructure partnership</a>. 13 Oct 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-56">Constellation Energy. <a href="https://www.constellationenergy.com/news/2024/Constellation-to-Launch-Crane-Clean-Energy-Center-Restoring-Jobs-and-Carbon-Free-Power-to-The-Grid.html">Constellation to launch Crane Clean Energy Center</a>. 20 Sep 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-57">Utility Dive. <a href="https://www.utilitydive.com/news/talen-amazon-aws-susquehanna-nuclear-data-center-t/750440/">Talen, Amazon sign 1,920-MW Susquehanna nuclear PPA</a>. 11 Jun 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-58">Constellation Energy. <a href="https://www.constellationenergy.com/news/2025/constellation-meta-sign-20-year-deal-for-clean-reliable-nuclear-energy-in-illinois.html">Constellation, Meta sign 20-year deal for nuclear energy in Illinois</a>. 3 Jun 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-59">TechCrunch. <a href="https://techcrunch.com/2025/07/03/xai-gets-permits-for-15-natural-gas-generators-at-memphis-data-center">xAI gets permits for 15 natural gas generators at Memphis data center</a>. 3 Jul 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-60">Data Center Watch. <a href="https://static1.squarespace.com/static/67819031da098341c45ac84a/t/6849bcfe640a951f79e00715/1749662975141/Data+Center+Watch+Report+.pdf">USD 64 billion of data center projects blocked or delayed (PDF)</a>. Jun 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-61">Data Center Watch. <a href="https://datacenterwatch.org/q1-2026">Q1 2026 report</a>. 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-62">Construction Dive, reporting Associated Builders and Contractors. <a href="https://www.constructiondive.com/news/labor-demand-gap-shrinks-abc-construction-staff/810681">Labor demand gap shrinks</a>. 28 Jan 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-63">IBEW. <a href="https://ibew.org/the-data-center-surge-a-new-generation-of-ibew-jobs/">The data center surge: a new generation of IBEW jobs</a>. 1 May 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-64">Meta. <a href="https://about.fb.com/news/2025/12/metas-richland-parish-data-center-supports-louisiana-economy-875-million-in-contracts/">Meta's Richland Parish data center supports Louisiana economy</a>. 19 Dec 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-65">RBC Capital Markets. <a href="https://www.rbccm.com/en/insights/2026/05/natural-gas-powers-the-data-center-boom">Natural gas powers the data center boom</a>. 14 May 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-66">Homer City Redevelopment via Business Wire. <a href="https://www.financialcontent.com/article/bizwire-2025-7-15-homer-city-redevelopment-announces-agreement-in-principle-for-eqt-corporation-to-supply-nations-largest-natural-gas-powered-data-center-campus">Agreement in principle for EQT to supply natural gas to Homer City data center campus</a>. 15 Jul 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-67">Construction Dive. <a href="https://www.constructiondive.com/news/bechtel-kiewit-japan-ohio-power/815768/">Bechtel, Kiewit to build Ohio power plants</a>. 26 Mar 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-68">World Oil. <a href="https://worldoil.com/news/2026/6/22/chevron-signs-20-year-microsoft-power-deal-for-west-texas-ai-project/">Chevron signs 20-year Microsoft power deal for West Texas AI project</a>. 22 Jun 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-69">Oil &amp; Gas Journal. <a href="https://www.ogj.com/pipelines-transportation/lng/article/14296358/rio-grande-lng-takes-fid-targeting-2027-commissioning">Rio Grande LNG takes FID, targeting 2027 commissioning</a>. 13 Jul 2023. Accessed 15 Dec 2026.</li>
+<li id="ref-70">NextDecade. <a href="https://www.next-decade.com/our-business/rio-grande-lng/">Rio Grande LNG</a>. project page. Accessed 15 Dec 2026.</li>
+<li id="ref-71">Baker Hughes. <a href="https://investors.bakerhughes.com/news-releases/news-release-details/baker-hughes-supply-3-liquefaction-trains-nextdecades-rio-grande">Baker Hughes to supply three liquefaction trains for NextDecade's Rio Grande LNG</a>. 6 Jul 2023. Accessed 15 Dec 2026.</li>
+<li id="ref-72">Journal of Petroleum Technology. <a href="https://jpt.spe.org/woodside-greenlights-17-5-billion-louisiana-lng-project">Woodside greenlights USD 17.5 billion Louisiana LNG project</a>. 30 Apr 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-73">Bechtel. <a href="https://www.bechtel.com/projects/louisiana-lng/">Louisiana LNG</a>. project page. Accessed 15 Dec 2026.</li>
+<li id="ref-74">Venture Global. <a href="https://ventureglobal.com/venture-global-plaquemines/plaquemines-facility/">Plaquemines facility</a>. project page. Accessed 15 Dec 2026.</li>
+<li id="ref-75">Oil &amp; Gas Journal. <a href="https://www.ogj.com/pipelines-transportation/lng/news/55417012/venture-global-begins-commercial-operations-for-plaquemines-lng-phase-1">Venture Global begins commercial operations for Plaquemines LNG Phase 1</a>. 5 Nov 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-76">US Energy Information Administration. <a href="https://www.eia.gov/todayinenergy/detail.php?id=67564">Today in Energy: Golden Pass LNG</a>. 23 Apr 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-77">ENR. <a href="https://enr.com/articles/58703-zachry-details-big-texas-lng-project-woes-in-suit-against-owners-qatar-energy-exxonmobil">Zachry details big Texas LNG project woes in suit against owners</a>. 23 May 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-78">GE Vernova. <a href="https://www.gevernova.com/power-conversion/sites/default/files/2022-09/GEA34891_OG_CS_Full-electrical-solution-for-LNG-plant-%5BFreeport%5D_EN_20220919_LR.pdf">Full electrical solution for LNG plant: Freeport case study (PDF)</a>. 2022. Accessed 15 Dec 2026.</li>
+<li id="ref-79">TechCrunch. <a href="https://techcrunch.com/2025/07/14/mark-zuckerberg-says-meta-is-building-a-5gw-ai-data-center">Mark Zuckerberg says Meta is building a 5 GW AI data center</a>. 14 Jul 2025. Accessed 15 Dec 2026.</li>
+</ol>
+</section>
+
+<aside class="li-box" id="linkedin" aria-labelledby="li-h">
+<p class="li-h" id="li-h">For LinkedIn</p>
+<p><strong>A 1 GW AI campus costs about USD 45 billion. The chips are two thirds of it. The grid sets the date.</strong></p>
+<p>Public cost guides put the building and its electrical and cooling plant at about USD 10 to 23 million per MW of IT load. The IT adds about USD 20 to 40 million per MW. Nvidia's chief executive put a whole gigawatt at USD 50 to 60 billion.</p>
+<p>So the facility part of one gigawatt costs about as much as one large US LNG terminal. With the IT, it is two to three.</p>
+<p>The limits are familiar to anyone in oil and gas: transformers at two to three years, gas turbines at about three, grid queues of four years or more, and the same EPC contractors, turbines and electricians.</p>
+<p>The article sets out what goes in, the cost per MW by component, the announced campuses and a worked budget with its uncertainty band, every number with its source.</p>
+<p>Read it here: [link]</p>
+</aside>
+
+<section class="revhist" id="revision-history" aria-labelledby="rev-heading">
+<p class="label" id="rev-heading">Revision history</p>
+<ul><li>r1, 15 December 2026: First draft for owner review. Not approved for publication.</li></ul>
+</section>
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article></main>
+
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

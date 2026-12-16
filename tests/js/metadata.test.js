@@ -428,41 +428,67 @@ describe('offshore wind article', () => {
   });
 
   test('the 360 MW layout stays within the 90 MVA cable rating at 0.95 power factor', () => {
-    const sizes = [...doc.querySelectorAll('#figure-1 .array-string')]
+    const sizes = [...doc.querySelectorAll('#figure-2 .array-string')]
       .map(string => string.querySelectorAll('circle.wtg').length);
     expect(sizes.reduce((sum, count) => sum + count * 15, 0)).toBe(360);
     for (const count of new Set(sizes)) {
       const mva = count * 15 / 0.95;
       expect(mva).toBeLessThanOrEqual(90);
-      expect(copy('#figure-1 desc')).toContain(`${mva.toFixed(1)} MVA`);
+      expect(copy('#figure-2 desc')).toContain(`${mva.toFixed(1)} MVA`);
     }
   });
 
   test('uses the inclusive BVG total for the electrical share', () => {
-    const costs = new Map([...doc.querySelectorAll('#table-1 tbody tr')]
+    const costs = new Map([...doc.querySelectorAll('#table-3 tbody tr')]
       .filter(row => row.cells.length === 3)
       .map(row => [row.cells[0].textContent, Number(row.cells[1].textContent.replace(/,/g, ''))]));
     const total = costs.get('Total capital cost');
     expect(total).toBe(3470000);
-    for (const selector of ['.summary', '#table-2']) {
+    for (const selector of ['.summary', '#table-4']) {
       expect(copy(selector)).toMatch(/GBP 3\.47 million per MW[^.]*including contingency and insurance/i);
     }
-    expect(copy('#table-1 + .tnote')).toContain('includes GBP 343,000 per MW');
-    expect(copy('#table-1')).not.toContain('343,000');
-    expect(copy('#table-3')).toContain('GBP 5,000 per MW for geotechnical surveys');
+    expect(copy('#table-3 + .tnote')).toContain('includes GBP 343,000 per MW');
+    expect(copy('#table-3')).not.toContain('343,000');
+    expect(copy('#table-5')).toContain('GBP 5,000 per MW for geotechnical surveys');
 
     const electrical = ['Array cable', 'Export cable', 'Offshore substation', 'Onshore substation']
       .reduce((sum, name) => sum + costs.get(name), 0);
     expect(electrical).toBe(630000);
-    expect(copy('[aria-labelledby="s2"]')).toContain(`GBP 630,000 per MW (${(100 * electrical / total).toFixed(1)}%)`);
+    expect(copy('[aria-labelledby="s4"]')).toContain(`GBP 630,000 per MW (${(100 * electrical / total).toFixed(1)}%)`);
   });
 
   test('shows both AR7 fixed-bottom awards in the text and accessible timeline', () => {
-    for (const selector of ['[aria-labelledby="s3"] > ul', '#figure-4 desc', '#figure-4 svg text', '#figure-4 .pt title']) {
+    for (const selector of ['[aria-labelledby="s5"] > ul', '#figure-5 desc', '#figure-5 svg text', '#figure-5 .pt title']) {
       const text = [...doc.querySelectorAll(selector)].map(node => node.textContent).join(' ');
       expect(text).toContain('6,865 MW at GBP 91.20');
       expect(text).toContain('1,380 MW at GBP 89.49');
     }
+  });
+
+  test('opens the wind series with a road map that links only to pages on the site', () => {
+    const rows = [...doc.querySelectorAll('#table-1 tbody tr')];
+    const status = rows.map(row => row.cells[row.cells.length - 1].textContent);
+    expect(status.every(s => ['On the site', 'Planned'].includes(s))).toBe(true);
+    expect(status.filter(s => s === 'On the site')).toHaveLength(3);
+    for (const n of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) expect(copy('#table-1')).toContain(`Part ${n}.`);
+    const links = [...doc.querySelectorAll('[aria-labelledby="s1"] a[href]')].map(a => a.getAttribute('href'))
+      .filter(href => !href.startsWith('#'));
+    for (const href of links) expect(fs.existsSync(path.join(__dirname, '../../content/blog', href))).toBe(true);
+  });
+
+  test('plots the stored EIA capacity series in Figure 6', () => {
+    const rel = 'assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/data/fig6-us-wind-capacity-onshore-offshore.csv';
+    expect(doc.querySelector('#figure-6 a[href$="fig6-us-wind-capacity-onshore-offshore.csv"]')).not.toBeNull();
+    const rows = fs.readFileSync(path.join(__dirname, '../..', rel), 'utf8').trim().split('\n').slice(1).map(line => line.split(','));
+    const titles = [...doc.querySelectorAll('#figure-6 .pt title')].map(node => node.textContent);
+    expect(titles).toHaveLength(rows.length * 2);
+    for (const [year, on, off] of rows) {
+      expect(titles).toContain(`${year}: ${Math.round(Number(on)).toLocaleString('en-US')} MW at ${year === '2026' ? 'end of October 2026' : `end of ${year}`}`);
+      expect(titles).toContain(`${year}: ${Math.round(Number(off)).toLocaleString('en-US')} MW at ${year === '2026' ? 'end of October 2026' : `end of ${year}`}`);
+    }
+    const last = rows[rows.length - 1];
+    expect(Number(last[2])).toBe(1687);
+    expect(copy('.summary')).toContain('offshore wind 1,687 MW');
   });
 });
 

@@ -418,6 +418,26 @@ test('source metadata meets the required coverage floors', () => {
   ]) expect(sources.filter(doc => doc.querySelector(selector)).length).toBeGreaterThanOrEqual(floor);
 });
 
+// Offshore wind Parts 6 and 7: every site-relative link resolves to a built file,
+// and no review status, sign-off or LinkedIn placeholder reaches the public page.
+test('offshore wind series pages link only to built pages and carry no review notes', () => {
+  for (const page of ['blog/installation-weather-windows-for-offshore-wind-farms.html',
+    'blog/fatigue-of-welded-details-in-offshore-wind-foundations.html']) {
+    const doc = documents.get(page);
+    expect(doc).toBeDefined();
+    const broken = [...doc.querySelectorAll('a[href]')]
+      .map(a => a.getAttribute('href'))
+      .filter(href => !/^(?:[a-z]+:|#|\/\/)/i.test(href))
+      .map(href => href.split(/[?#]/)[0])
+      .filter(href => href && !fs.existsSync(path.join(distDir, path.dirname(page), href)));
+    expect(broken).toEqual([]);
+    const text = doc.body.textContent;
+    for (const marker of ['owner review', '[link]', 'For LinkedIn', 'One part a week']) {
+      expect(text).not.toContain(marker);
+    }
+  }
+});
+
 test('every built page has a nonempty meta description', () => {
   const missing = pages.filter(page => !documents.get(page).querySelector('meta[name="description"]')?.content.trim());
   expect(missing).toEqual([]);

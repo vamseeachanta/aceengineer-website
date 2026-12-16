@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2026-12-16",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/installation-weather-windows-for-offshore-wind-farms.html",
     "articleSection": "Energy Street · Offshore wind",
-    "wordCount": "3543"
+    "wordCount": "3427"
 }
     </script>
 
@@ -197,7 +197,6 @@ rootPath: "../"
 
 <article id="article">
 <p class="label">Energy Street · Offshore wind · Part 6</p>
-<p class="small">r1, 16 Dec 2026 · draft for owner review</p>
 <h1>Installation weather windows for offshore wind farms: workable days and waiting on weather</h1>
 
 <section class="summary" aria-labelledby="summary">
@@ -215,29 +214,12 @@ rootPath: "../"
 </ul>
 </section>
 
-<aside class="series" aria-label="Series">
-<p><strong>Series: Offshore wind farms.</strong> One part a week from January 2027. Each part reuses an engineering tool or article already built and states where the tools stop.</p>
-<ol>
-<li><a href="offshore-wind-farms-what-goes-in-cost-and-limits.html">What goes in, what it costs and what limits them</a> (draft).</li>
-<li><a href="monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed.html">Monopiles and jackets: choosing a fixed foundation by water depth and seabed</a> (draft).</li>
-<li><a href="floating-wind-mooring-by-water-depth-catenary-taut-tension-leg.html">Floating wind mooring against water depth: catenary, taut and tension leg</a> (draft).</li>
-<li><a href="anchors-and-suction-caissons-for-offshore-wind.html">Anchors and suction caissons for wind</a> (draft).</li>
-<li><a href="dynamic-inter-array-cables-for-floating-wind.html">Dynamic inter-array cables for floating wind</a> (draft).</li>
-<li>Installation weather windows for wind farms (this article).</li>
-<li><a href="fatigue-of-welded-details-in-offshore-wind-foundations.html">Fatigue of welded details in wind foundations</a> (draft).</li>
-<li>Corrosion and cathodic protection of wind foundations (planned).</li>
-<li>What floating wind costs: a levelised cost walk-through (planned).</li>
-<li>Turbine and tower loads in brief: where the tools stop (planned).</li>
-<li>Decommissioning and repowering (planned).</li>
-</ol>
-<p>This article stands alone. It does not rely on the others being published.</p>
-</aside>
 
 <nav aria-label="Contents"><p class="small"><a href="#s1">1. What is weather limited</a> · <a href="#s2">2. The record and the call</a> · <a href="#s3">3. Workable days a month</a> · <a href="#s4">4. Calm hours against windows</a> · <a href="#s5">5. Waiting on weather for a campaign</a> · <a href="#s6">6. Where the tools stop</a> · <a href="#s7">7. Limits of this article</a> · <a href="#references">References</a></p></nav>
 
 <section aria-labelledby="s1">
 <h2 id="s1">1. What is weather limited in a wind farm installation</h2>
-<p>Installation is about 15% of a fixed farm's capital cost in NREL's US reference case, USD 830 per kW, more than the foundations it installs (<a href="offshore-wind-farms-what-goes-in-cost-and-limits.html">Part 1</a>) <a href="#ref-12">[12]</a>. Each step at sea stops when the sea or the wind passes a limit.</p>
+<p>Installation is about 15% of a fixed farm's capital cost in NREL's US reference case, USD 830 per kW, more than the foundations it installs <a href="#ref-12">[12]</a>. Each step at sea stops when the sea or the wind passes a limit.</p>
 <ul>
 <li><strong>Foundations.</strong> A floating heavy lift vessel upends, places and drives each monopile; a jack-up can do the same from its legs.
 <ul>
@@ -273,11 +255,15 @@ rootPath: "../"
 <ul>
 <li><strong>The site.</strong> NOAA NDBC buoy 44025, 30 nautical miles south of Islip, New York, at 40.258 N 73.175 W in 40.2 m of water <a href="#ref-1">[1]</a>. It sits in the New York Bight, near several US lease areas.
 <ul>
-<li>Hs is the mean of the highest third of waves in a 20-minute sample; wind is an 8-minute mean at 4.1 m above the sea <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>.</li>
+<li>Hs is the mean of the highest third of waves in a 20-minute sample; wind is an 8-minute mean <a href="#ref-2">[2]</a>. The station page gives the anemometer at 4.1 m above the sea for the present buoy <a href="#ref-1">[1]</a>. The height on earlier deployments within the record was not checked here.</li>
 <li>Ten years of standard meteorological files, 2014 to 2023 <a href="#ref-3">[3]</a>. 2024 is left out: eight of its months are less than 90% recorded.</li>
 </ul></li>
 <li><strong>Data handling.</strong> Each hour takes the mean of its wave records and of its wind records. Gaps up to 3 hours are filled linearly; longer gaps count as not workable. Month-years with more than 10% of hours missing are left out, which keeps 7 to 10 years per calendar month.</li>
-<li><strong>Hub wind.</strong> The buoy wind is scaled from 4.1 m to 150 m by a power law with exponent 0.14 (assumed), a factor of 1.66. So 13 m/s at the hub is 7.9 m/s at the buoy, and 10 m/s is 6.0 m/s. Stability, gusts and the change from an 8-minute mean are not modelled.</li>
+<li><strong>Hub wind.</strong> The buoy wind is scaled from 4.1 m to 150 m by a power law with exponent 0.14 (assumed), a factor of 1.66. So 13 m/s at the hub is 7.9 m/s at the buoy, and 10 m/s is 6.0 m/s. Stability, gusts and the change from an 8-minute mean are not modelled.
+<ul>
+<li>If the anemometer stood at 5 m for the whole record, the factor would be 1.61. The blade lift would gain 0.4 to 1.1 workable days a month. The 13 m/s turbine campaign from November would take a median 106 days instead of 114, with a wait cost of USD 16.9 million instead of 19.1; from June, 59 days and USD 2.8 million.</li>
+<li>4.1 m for every year is therefore the conservative case, and the figures below use it.</li>
+</ul></li>
 <li><strong>The tool.</strong> <code>digitalmodel</code> <code>weather_window/workflow.py</code>: <code>assess_weather_window</code> returns workability, window statistics and the number of windows long enough for the job; <code>window_lengths_hours</code> returns every window. A run counts while the value is at or below the limit.</li>
 <li><strong>The call,</strong> for January 2022 and a 12-hour monopile installation at Hs 2.0 m:
 <pre><code>from digitalmodel.weather_window.workflow import assess_weather_window, window_lengths_hours
@@ -288,7 +274,11 @@ r["workability_pct"], r["longest_window_hours"], r["num_windows"], r["num_viable
 w = window_lengths_hours(hs, 2.0, 1.0)
 sum(x for x in w if x &gt;= 12), sum(int(x // 12) for x in w)    # 518.0 hours, 36 piles back to back</code></pre></li>
 <li><strong>Two limits at once.</strong> For wind, or for wave and wind together, the call takes a utilisation series, max(Hs / Hs limit, wind / wind limit), with a limit of 1.0. The function counts runs of any series, so the window logic is unchanged.</li>
-<li><strong>Without Python.</strong> The public read-only MCP server has <code>weather_window</code>, a port of the same function that takes up to 300 points: a month of 3-hourly values fits. Its <code>scatter_workability</code> tool works from a wave scatter table instead of a time series (<a href="#s4">Section 4</a>).</li>
+<li><strong>Without Python.</strong> The public read-only MCP server has <code>weather_window</code>, which takes up to 300 points: a month of 3-hourly values fits. Its <code>scatter_workability</code> tool works from a wave scatter table instead of a time series (<a href="#s4">Section 4</a>).
+<ul>
+<li><code>weather_window</code> finds the same windows, but its <code>workability_pct</code> counts only the hours inside windows long enough for the job, the measure of <a href="#table-2">Table 2</a>. <code>assess_weather_window</code> counts every hour within the limit.</li>
+<li>On the hourly January 2022 series the two give 69.6% (518 of 744 hours) and 72.7%.</li>
+</ul></li>
 </ul>
 </section>
 
@@ -423,7 +413,7 @@ Mean over the years with at least 90% of hours recorded (7 to 10 years a month).
 
 <section aria-labelledby="s4">
 <h2 id="s4">4. Calm hours against windows</h2>
-<p>A wave scatter table gives the share of hours below the limit. An operation needs those hours in one unbroken run. The earlier articles <a href="workability-from-a-wave-scatter-diagram.html">Workability from a wave scatter diagram</a> (draft) and <a href="mudmat-installation-weather-windows.html">Mudmat installation weather windows</a> set out the difference for a subsea lift. For a wind farm it looks like this.</p>
+<p>A wave scatter table gives the share of hours below the limit. An operation needs those hours in one unbroken run. The earlier article <a href="mudmat-installation-weather-windows.html">Mudmat installation weather windows</a> sets out the difference for a subsea lift. For a wind farm it looks like this.</p>
 <ul>
 <li><strong>January 2022, monopile at Hs 2.0 m</strong> (<a href="#figure-2">Figure 2</a>). 72.7% of hours are below 2.0 m. Of 19 calm runs, 13 last 12 hours or more, and they hold 518 hours, 21.6 days. A vessel working back to back inside them could place 36 piles.</li>
 <li><strong>Over the year, the gap is small for short jobs.</strong> The share of hours below the limit against the share inside long enough windows:
@@ -489,9 +479,14 @@ Hourly mean of the buoy's wave records; one value above the plot range (5.72 m) 
 <li><strong>The loop</strong>, with <code>ok[s]</code> the hourly pass or fail series of step <code>s</code> (utilisation at or below 1.0):
 <pre><code>for unit in range(50):
     for s, D in steps:                    # e.g. [(jack, 4), (lift, 5), (lift, 5), (lift, 5), (lift, 5)]
-        while not all(ok[s][t:t + D]):    # wait for an unbroken window of D hours
+        while True:
+            if t + D &gt; len(ok[s]):        # window would run past the record
+                raise RecordTooShort      # campaign not counted
+            if all(ok[s][t:t + D]):       # an unbroken window of D hours
+                break
             t += 1; wait += 1
-        t += D                            # work the step</code></pre></li>
+        t += D                            # work the step</code></pre>
+A campaign that would run past the end of the record is dropped, not cut short, so every counted campaign finished inside the data.</li>
 <li><strong>Monopiles at Hs 2.0 m.</strong> Median 25 to 26 days from a June, July or August start, so under a day of waiting. From January, 37.6 days: 12.6 days waiting (<a href="#table-3">Table 3</a>).
 <ul>
 <li>At 1.5 m, January gives 51.6 days, double the work time.</li>
@@ -694,7 +689,7 @@ Median waiting days from <a href="#figure-3">Figure 3</a> times a day rate: USD 
 <caption>Table 4. What a wind installation weather study needs, and what the open tools do</caption>
 <thead><tr><th scope="col" class="t">Need</th><th scope="col" class="t">Open tool in <code>digitalmodel</code> or on this site</th><th scope="col" class="t">Status</th></tr></thead>
 <tbody>
-<tr><td class="t">Workability and windows from a record</td><td class="t"><code>assess_weather_window</code>, <code>window_lengths_hours</code>; MCP <code>weather_window</code></td><td class="t">Used here. One limit per call; several limits through a utilisation series</td></tr>
+<tr><td class="t">Workability and windows from a record</td><td class="t"><code>assess_weather_window</code>, <code>window_lengths_hours</code>; MCP <code>weather_window</code></td><td class="t">Used here. One limit per call; several limits through a utilisation series. The MCP tool reports workability as hours in long enough windows only</td></tr>
 <tr><td class="t">Workability from a scatter table</td><td class="t">MCP <code>scatter_workability</code>; <code>weather_window_operability</code></td><td class="t">Gives the share of hours only, not windows</td></tr>
 <tr><td class="t">The Hs limit of a floating installer against Tp</td><td class="t"><code>marine_ops/operation_envelope.py</code>: limiting Hs at each peak period from a vessel's motion response, with an operational factor</td><td class="t">Not run: it needs the installation vessel's response amplitude operators, and none were found in public. Its motion criteria are labelled unverified screening values</td></tr>
 <tr><td class="t">Crane tip and pile gripper motion, blade root alignment</td><td class="t">None</td><td class="t">Needs lift geometry and a coupled vessel and pile or blade model</td></tr>
@@ -709,26 +704,10 @@ Median waiting days from <a href="#figure-3">Figure 3</a> times a day rate: USD 
 <h2 id="s7">7. Limits of this article</h2>
 <ul>
 <li><strong>Assumed limits.</strong> No public Hs limit for jacking or for floating monopile installation was found on an opened page, so 1.5 m and 2.0 m are assumptions. The results move with them: <a href="#table-2">Table 2</a> shows both for the monopile.</li>
-<li><strong>One buoy, ten years, hub wind by a rule.</strong> The buoy is near the lease areas, not in them. The wind is scaled from 4.1 m with a fixed exponent; real profiles vary with stability, and lift limits may be set on gusts. Wave period, direction, current and swell are not used.</li>
+<li><strong>One buoy, ten years, hub wind by a rule.</strong> The buoy is near the lease areas, not in them. The wind is scaled from 4.1 m with a fixed exponent, and the anemometer height of earlier deployments was not checked (<a href="#s2">Section 2</a>); real profiles vary with stability, and lift limits may be set on gusts. Wave period, direction, current and swell are not used.</li>
 <li><strong>Small samples.</strong> Each start month has 5 to 9 campaigns. Medians are a guide; P90 values are rough.</li>
 <li><strong>Not found, so left out.</strong> No public share of installation time or cost lost to weather was found on an opened page. One study attributes about 27% of recorded weather-window delays to the turbine installation vessel <a href="#ref-7">[7]</a>; that is a share of delays, not of time.</li>
 </ul>
-</section>
-
-<p class="signoff">Draft for owner review, 16 Dec 2026</p>
-
-<section class="li-box" aria-labelledby="linkedin">
-<h2 id="linkedin">For LinkedIn</h2>
-<p><strong>The start month of an offshore wind turbine campaign is worth up to USD 16 million in waiting on weather.</strong></p>
-<p>Part 6 of the offshore wind series: installation weather windows, from ten years of a public NOAA buoy off Long Island.</p>
-<ul>
-<li>A monopile (12 hours within Hs 2.0 m) has about 23 workable days in a winter month and 30 in August.</li>
-<li>A blade lift (5 hours within 13 m/s at hub height) has 13 to 14 workable days in winter, and 8 to 10 at 10 m/s.</li>
-<li>50 turbines need 50 days of work. They take a median 61 days from a June start and 114 days from November.</li>
-<li>At USD 300,000 a day, that is USD 3.2 million of waiting against USD 19.1 million.</li>
-</ul>
-<p>The calculation uses an open weather-window function; the article shows the call. The limit itself still has to come from the vessel and the lift.</p>
-<p>Read it here: [link]</p>
 </section>
 
 <section aria-labelledby="references">

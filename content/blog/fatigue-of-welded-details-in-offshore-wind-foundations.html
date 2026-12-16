@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2026-12-16",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/fatigue-of-welded-details-in-offshore-wind-foundations.html",
     "articleSection": "Energy Street · Offshore wind",
-    "wordCount": "3383"
+    "wordCount": "3209"
 }
     </script>
 
@@ -197,7 +197,6 @@ rootPath: "../"
 
 <article id="article">
 <p class="label">Energy Street · Offshore wind · Part 7</p>
-<p class="small">r1, 16 Dec 2026 · draft for owner review</p>
 <h1>Fatigue of welded details in offshore wind foundations: which weld governs and when to inspect</h1>
 
 <section class="summary" aria-labelledby="summary">
@@ -205,7 +204,7 @@ rootPath: "../"
 <ul>
 <li><strong>In a monopile, the girth welds govern while the pile stays dry inside; once it floods, the inside welds govern.</strong>
 <ul>
-<li>Under one load spectrum, an outer girth weld with cathodic protection (CP) and 3 mm misalignment just meets 25 years with a design fatigue factor of 3: 75 calculated years.</li>
+<li>Under one load spectrum, an outer girth weld with cathodic protection (CP) and 8.5 mm misalignment, 3 mm beyond the 0.1t that class D already holds, just meets 25 years with a design fatigue factor of 3: 75.0 calculated years.</li>
 <li>The same weld's inner toe gives 98 years in dry air and 18 years in free corrosion. A fillet-welded bracket on the flooded inner wall gives 8.7 years (<a href="#figure-2">Figure 2</a>).</li>
 <li>Monopiles were designed sealed inside, but seawater and oxygen ingress is "frequently observed" <a href="#ref-6">[6]</a>.</li>
 </ul></li>
@@ -216,23 +215,6 @@ rootPath: "../"
 </ul>
 </section>
 
-<aside class="series" aria-label="Series">
-<p><strong>Series: Offshore wind farms.</strong> One part a week from January 2027. Each part reuses an engineering tool or article already built and states where the tools stop.</p>
-<ol>
-<li><a href="offshore-wind-farms-what-goes-in-cost-and-limits.html">What goes in, what it costs and what limits them</a> (draft).</li>
-<li><a href="monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed.html">Monopiles and jackets: choosing a fixed foundation by water depth and seabed</a> (draft).</li>
-<li><a href="floating-wind-mooring-by-water-depth-catenary-taut-tension-leg.html">Floating wind mooring against water depth: catenary, taut and tension leg</a> (draft).</li>
-<li><a href="anchors-and-suction-caissons-for-offshore-wind.html">Anchors and suction caissons for wind</a> (draft).</li>
-<li><a href="dynamic-inter-array-cables-for-floating-wind.html">Dynamic inter-array cables for floating wind</a> (draft).</li>
-<li><a href="installation-weather-windows-for-offshore-wind-farms.html">Installation weather windows for wind farms</a> (draft).</li>
-<li>Fatigue of welded details in wind foundations (this article).</li>
-<li>Corrosion and cathodic protection of wind foundations (planned).</li>
-<li>What floating wind costs: a levelised cost walk-through (planned).</li>
-<li>Turbine and tower loads in brief: where the tools stop (planned).</li>
-<li>Decommissioning and repowering (planned).</li>
-</ol>
-<p>This article stands alone. It does not rely on the others being published.</p>
-</aside>
 
 <nav aria-label="Contents"><p class="small"><a href="#s1">1. Where the welds are</a> · <a href="#s2">2. The check and the call</a> · <a href="#s3">3. Which detail governs</a> · <a href="#s4">4. Seawater and thickness</a> · <a href="#s5">5. Crack growth and inspection</a> · <a href="#s6">6. Where the tools stop</a> · <a href="#s7">7. Limits of this article</a> · <a href="#references">References</a></p></nav>
 
@@ -325,25 +307,42 @@ Schematic, not to scale. Detail types from the open literature on monopiles <a h
 <li>The public MCP tool <code>sn_fatigue_life</code> is a port of the same function. The site's <a href="../calculators/fatigue-sn-curve.html">S-N curve calculator</a> and <a href="../calculators/fatigue-life-calculator.html">fatigue life calculator</a> show the curves.</li>
 <li>The earlier article <a href="sn-curves-stress-concentration-girth-weld-fatigue.html">S-N curves, built-in stress concentration and girth-weld fatigue life</a> explains what a class already contains and how to choose a girth weld SCF. It is not repeated here.</li>
 </ul></li>
-<li><strong>The load.</strong> No turbine load model is in the open tools (Part 10). This article uses a generic spectrum:
+<li><strong>The load.</strong> No turbine load model is in the open tools. This article uses a generic spectrum:
 <ul>
-<li>a two-parameter Weibull distribution of stress range with shape 1.0, split into 60 bins (assumed);</li>
+<li>a two-parameter Weibull distribution of stress range with shape 1.0, split into 60 equal-width bins from zero to the largest range, each taken at its midpoint (assumed);</li>
 <li>100 million cycles in 25 years, about one every 8 seconds, 4 million a year (assumed);</li>
-<li>a largest range in 25 years of 139.8 MPa, the value at which the outer girth weld with misalignment just meets 75 calculated years.</li>
+<li>a largest range in 25 years of 139.75 MPa, which gives the outer girth weld with misalignment 75.02 calculated years. At 139.76 MPa it would give 74.99 years and fail the target.</li>
 </ul></li>
 <li><strong>The target.</strong> 25 years of service with a design fatigue factor of 3, the minimum for failure-critical sections that cannot be inspected or repaired in the DNV support structure standard, as quoted in <a href="#ref-4">[4]</a>. That paper recommends at least 3 for large monopiles <a href="#ref-4">[4]</a>.</li>
-<li><strong>Stress concentration.</strong> <code>fatigue/scf_library.py</code>: <code>scf_butt_weld_misalignment</code> for the girth weld, 1 + 3e / t; <code>efthymiou_k_axial</code> for the jacket K-joint.</li>
+<li><strong>Stress concentration.</strong> <code>fatigue/scf_library.py</code>: <code>scf_butt_weld_misalignment</code> for the girth weld, 1 + 3e / t; <code>efthymiou_k_axial</code> for the jacket K-joint.
+<ul>
+<li>The S-N classes for butt welds already hold a misalignment of 0.1t, 5.53 mm on a 55.3 mm wall (DNV-RP-C203, Section 3.1.2) <a href="#ref-1">[1]</a>. Misalignment up to that size adds no SCF.</li>
+<li>The library function counts the whole of e, so only the part beyond 0.1t is passed to it. This article takes 8.53 mm of misalignment (assumed), 3.0 mm beyond the allowance, which gives an SCF of 1.163.</li>
+<li>This is the plate form. The tubular girth weld equation of Section 3.3.7 <a href="#ref-1">[1]</a> adds a reduction term for the pile's diameter, which would lower the SCF slightly.</li>
+</ul></li>
 <li><strong>The calls:</strong>
-<pre><code>from digitalmodel.fatigue.scf_library import scf_butt_weld_misalignment, TubularJointGeometry, efthymiou_k_axial
-from digitalmodel.fatigue.weld_fatigue_quickcheck import weld_fatigue_quickcheck
-scf_butt_weld_misalignment(55.3, 55.3, e=3.0)                    # 1.1627
+<pre><code>import math
+from digitalmodel.fatigue.scf_library import scf_butt_weld_misalignment, TubularJointGeometry, efthymiou_k_axial
+from digitalmodel.fatigue.weld_fatigue_quickcheck import weld_fatigue_quickcheck, StressBin
+
+def weibull_year(ds0, shape=1.0, n_year=4e6, n_life=1e8, bins=60):
+    """One year of stress ranges: two-parameter Weibull with the largest range
+    ds0 reached once in n_life cycles; equal-width bins from 0 to ds0, each at its midpoint."""
+    q = ds0 / math.log(n_life) ** (1.0 / shape)            # Weibull scale (MPa)
+    exceed = lambda s: math.exp(-(s / q) ** shape)          # probability of exceedance
+    w = ds0 / bins
+    return [StressBin(stress_range=(i + 0.5) * w,
+                      cycles=n_year * (exceed(i * w) - exceed((i + 1) * w)))
+            for i in range(bins)]
+
+scf = scf_butt_weld_misalignment(55.3, 55.3, e=8.53 - 0.1 * 55.3)   # 1.1627, beyond 0.1 t only
 efthymiou_k_axial(TubularJointGeometry(D=1200, T=50, d=800, t=20,
-                  theta=45, g=100)).scf_chord                   # 1.573
-hist = weibull_year(ds0=139.76 * 1.1627, shape=1.0, n_year=4e6)  # 60 bins, this article's helper
+                  theta=45, g=100)).scf_chord                      # 1.573
+hist = weibull_year(139.75 * scf)
 r = weld_fatigue_quickcheck(hist, "D", environment="seawater_cp", thickness_mm=55.3)
-25 / r.total_damage                                              # 75.0 years
+25 / r.total_damage                                                 # 75.02 years
 r = weld_fatigue_quickcheck(hist, "D", environment="free_corrosion", thickness_mm=55.3)
-25 / r.total_damage                                              # 18.3 years</code></pre></li>
+25 / r.total_damage                                                 # 18.27 years</code></pre></li>
 </ul>
 </section>
 
@@ -354,14 +353,14 @@ r = weld_fatigue_quickcheck(hist, "D", environment="free_corrosion", thickness_m
 <li><strong>A dry, sealed monopile.</strong> The outer girth weld with misalignment governs, at 140 MPa. Its inner toe in dry air takes 149 MPa: air has a later knee than CP, so the inside is slightly better.</li>
 <li><strong>A flooded monopile.</strong> The inside takes over. The inner girth weld toe falls to 87 MPa and a fillet-welded bracket on the inner wall to 68 MPa, about half the outer weld's value.</li>
 <li><strong>Attachments on the outside.</strong> A bracket at the same nominal stress as the girth weld takes 109 MPa. Attachments belong where the bending stress is low, or need a better class.</li>
-<li><strong>Removing misalignment.</strong> 3 mm of misalignment on a 55.3 mm wall costs 23 MPa and halves the life, 154 against 75 years.</li>
+<li><strong>Misalignment beyond the allowance.</strong> Up to 0.1t, 5.5 mm here, misalignment is already in class D and costs nothing. The 3.0 mm beyond it costs 23 MPa and halves the life, 154 against 75 years.</li>
 <li><strong>A jacket K-joint.</strong> With the OC4 reference jacket's 1.2 m by 50 mm leg and 0.8 m by 20 mm braces <a href="#ref-10">[10]</a>, an assumed 45 degree brace angle and 100 mm gap, the chord saddle SCF is 1.573 and the joint takes 108 MPa nominal. A jacket member's nominal stress is not a monopile's, so this compares the detail, not the structure.</li>
 </ul>
 
 <figure id="figure-2">
 <div class="fig-scroll"><svg class="chart" viewBox="0 0 760 330" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
 <title id="f2-t">Figure 2. Largest allowable stress range in 25 years by detail, for 25 years of service with a design fatigue factor of 3</title>
-<desc id="f2-d">Horizontal bar chart of the largest nominal stress range in 25 years that gives a calculated fatigue life of 75 years (25 years times a design fatigue factor of 3), Weibull shape 1.0, 100 million cycles in 25 years. Girth weld, outer toe, CP, aligned: 162 MPa; Girth weld, inner toe, dry (sealed pile): 149 MPa; Girth weld, outer toe, CP, 3 mm misalignment: 140 MPa; Attachment fillet weld, outer wall, CP: 109 MPa; Jacket K-joint, chord saddle, CP: 108 MPa; Girth weld, inner toe, flooded pile: 87 MPa; Attachment fillet weld, inner wall, flooded: 68 MPa.</desc>
+<desc id="f2-d">Horizontal bar chart of the largest nominal stress range in 25 years that gives a calculated fatigue life of 75 years (25 years times a design fatigue factor of 3), Weibull shape 1.0, 100 million cycles in 25 years. Girth weld, outer toe, CP, aligned: 162 MPa; Girth weld, inner toe, dry (sealed pile): 149 MPa; Girth weld, outer toe, CP, 8.5 mm misalignment: 140 MPa; Attachment fillet weld, outer wall, CP: 109 MPa; Jacket K-joint, chord saddle, CP: 108 MPa; Girth weld, inner toe, flooded pile: 87 MPa; Attachment fillet weld, inner wall, flooded: 68 MPa.</desc>
 <rect class="c-bg" width="760" height="330"/>
 <rect class="bar k1" x="20" y="14" width="12" height="12"/><text class="c-ink" x="38" y="25">Outside, CP</text><rect class="bar k3" x="150" y="14" width="12" height="12"/><text class="c-ink" x="168" y="25">Inside, dry</text><rect class="bar k2" x="270" y="14" width="12" height="12"/><text class="c-ink" x="288" y="25">Inside, flooded (free corrosion)</text><rect class="bar k4" x="530" y="14" width="12" height="12"/><text class="c-ink" x="548" y="25">Jacket, CP</text>
 <line class="c-grid" x1="300.0" x2="300.0" y1="44" y2="286"/><text class="c-mut" x="300.0" y="304" text-anchor="middle">0</text>
@@ -373,7 +372,7 @@ r = weld_fatigue_quickcheck(hist, "D", environment="free_corrosion", thickness_m
 <g class="pt"><title>Girth weld, outer toe, CP, aligned: 162.5 MPa; class D, seawater cp, SCF 1.000</title><rect class="hit" x="0" y="50" width="760" height="34"/><text class="c-ink" x="290" y="71" text-anchor="end">Girth weld, outer toe, CP, aligned</text><rect class="bar k1" x="300" y="58" width="325.0" height="18" rx="2"/><text class="c-ink" x="631.0" y="71">162</text></g>
 <g class="pt"><title>Girth weld, inner toe, dry (sealed pile): 149.1 MPa; class D, air, SCF 1.163</title><rect class="hit" x="0" y="84" width="760" height="34"/><text class="c-ink" x="290" y="105" text-anchor="end">Girth weld, inner toe, dry (sealed pile)</text><rect class="bar k3" x="300" y="92" width="298.3" height="18" rx="2"/><text class="c-ink" x="604.3" y="105">149</text></g>
 <rect class="c-band" x="0" y="118" width="760" height="34"/>
-<g class="pt"><title>Girth weld, outer toe, CP, 3 mm misalignment: 139.8 MPa; class D, seawater cp, SCF 1.163</title><rect class="hit" x="0" y="118" width="760" height="34"/><text class="c-ink" x="290" y="139" text-anchor="end">Girth weld, outer toe, CP, 3 mm misalignment</text><rect class="bar k1" x="300" y="126" width="279.5" height="18" rx="2"/><text class="c-ink" x="585.5" y="139">140</text></g>
+<g class="pt"><title>Girth weld, outer toe, CP, 8.5 mm misalignment: 139.8 MPa; class D, seawater cp, SCF 1.163</title><rect class="hit" x="0" y="118" width="760" height="34"/><text class="c-ink" x="290" y="139" text-anchor="end">Girth weld, outer toe, CP, misaligned 8.5 mm</text><rect class="bar k1" x="300" y="126" width="279.5" height="18" rx="2"/><text class="c-ink" x="585.5" y="139">140</text></g>
 <g class="pt"><title>Attachment fillet weld, outer wall, CP: 109.3 MPa; class F1, seawater cp, SCF 1.000</title><rect class="hit" x="0" y="152" width="760" height="34"/><text class="c-ink" x="290" y="173" text-anchor="end">Attachment fillet weld, outer wall, CP</text><rect class="bar k1" x="300" y="160" width="218.6" height="18" rx="2"/><text class="c-ink" x="524.6" y="173">109</text></g>
 <rect class="c-band" x="0" y="186" width="760" height="34"/>
 <g class="pt"><title>Jacket K-joint, chord saddle, CP: 108.3 MPa; class D, seawater cp, SCF 1.573</title><rect class="hit" x="0" y="186" width="760" height="34"/><text class="c-ink" x="290" y="207" text-anchor="end">Jacket K-joint, chord saddle, CP</text><rect class="bar k4" x="300" y="194" width="216.6" height="18" rx="2"/><text class="c-ink" x="522.6" y="207">108</text></g>
@@ -384,20 +383,20 @@ r = weld_fatigue_quickcheck(hist, "D", environment="free_corrosion", thickness_m
 <text class="c-ink" x="500" y="326" text-anchor="middle">Largest nominal stress range in 25 years (MPa)</text>
 </svg></div>
 <figcaption><p class="fig-title">Figure 2. Largest allowable stress range in 25 years by detail, for 25 years of service with a design fatigue factor of 3</p>
-From <code>weld_fatigue_quickcheck</code> with DNV-RP-C203 (2011) curves in the library <a href="#ref-1">[1]</a>, solved for the stress that gives 75 calculated years. Monopile wall 55.3 mm <a href="#ref-11">[11]</a>, thickness exponent per class; girth weld misalignment 3 mm (assumed), SCF 1.163; jacket chord 50 mm with reference thickness 32 mm, K-joint SCF 1.573. The spectrum shape and cycle count are assumed (<a href="#s2">Section 2</a>); compare the bars, not the absolute values.</figcaption>
+From <code>weld_fatigue_quickcheck</code> with DNV-RP-C203 (2011) curves in the library <a href="#ref-1">[1]</a>, solved for the stress that gives 75 calculated years. Monopile wall 55.3 mm <a href="#ref-11">[11]</a>, thickness exponent per class; girth weld misalignment 8.53 mm (assumed), 3.0 mm beyond the 0.1t held in class D, SCF 1.163; jacket chord 50 mm with reference thickness 32 mm, K-joint SCF 1.573. The spectrum shape and cycle count are assumed (<a href="#s2">Section 2</a>); compare the bars, not the absolute values.</figcaption>
 </figure>
 
 
 <div class="tbl-scroll">
 <table id="table-2">
-<caption>Table 2. Calculated fatigue life of each detail under one spectrum, largest range 139.8 MPa in 25 years</caption>
+<caption>Table 2. Calculated fatigue life of each detail under one spectrum, largest range 139.75 MPa in 25 years</caption>
 <thead><tr><th scope="col" class="t">Detail</th><th scope="col">Class</th><th scope="col" class="t">Environment</th><th scope="col">SCF</th><th scope="col">Calculated life (years)</th><th scope="col">Meets 75 years</th></tr></thead>
 <tbody>
-<tr><td class="t">Girth weld, outer toe, CP, aligned</td><td>D</td><td class="t">Seawater with CP</td><td>1.000</td><td>154.4</td><td>Yes</td></tr>
-<tr><td class="t">Girth weld, outer toe, CP, 3 mm misalignment</td><td>D</td><td class="t">Seawater with CP</td><td>1.163</td><td>75.0</td><td>Yes</td></tr>
+<tr><td class="t">Girth weld, outer toe, CP, aligned</td><td>D</td><td class="t">Seawater with CP</td><td>1.000</td><td>154.5</td><td>Yes</td></tr>
+<tr><td class="t">Girth weld, outer toe, CP, 8.5 mm misalignment</td><td>D</td><td class="t">Seawater with CP</td><td>1.163</td><td>75.0</td><td>Yes</td></tr>
 <tr><td class="t">Girth weld, inner toe, dry (sealed pile)</td><td>D</td><td class="t">Dry air</td><td>1.163</td><td>97.6</td><td>Yes</td></tr>
 <tr><td class="t">Jacket K-joint, chord saddle, CP</td><td>T</td><td class="t">Seawater with CP</td><td>1.573</td><td>23.4</td><td>No</td></tr>
-<tr><td class="t">Attachment fillet weld, outer wall, CP</td><td>F1</td><td class="t">Seawater with CP</td><td>1.000</td><td>24.3</td><td>No</td></tr>
+<tr><td class="t">Attachment fillet weld, outer wall, CP</td><td>F1</td><td class="t">Seawater with CP</td><td>1.000</td><td>24.4</td><td>No</td></tr>
 <tr><td class="t">Girth weld, inner toe, flooded pile</td><td>D</td><td class="t">Free corrosion</td><td>1.163</td><td>18.3</td><td>No</td></tr>
 <tr><td class="t">Attachment fillet weld, inner wall, flooded</td><td>F1</td><td class="t">Free corrosion</td><td>1.000</td><td>8.7</td><td>No</td></tr>
 </tbody>
@@ -414,7 +413,7 @@ From <code>weld_fatigue_quickcheck</code> with DNV-RP-C203 (2011) curves in the 
 <li>At 100 MPa, free corrosion costs a factor of 3.0 against air (486,000 against 1.46 million cycles); at 30 MPa it costs 9.2 (<a href="#figure-3">Figure 3</a>).</li>
 <li>A wind spectrum is dominated by small ranges, so a flooded pile loses most of the margin the knee gave it.</li>
 </ul></li>
-<li><strong>Why the inside floods.</strong> Early monopiles were designed as sealed compartments; in service, "seawater and oxygen ingress" is "frequently observed within many monopiles across the industry" <a href="#ref-6">[6]</a>. An industry note warns of "potential adverse consequences on the remaining fatigue life" <a href="#ref-7">[7]</a>. Corrosion protection inside the pile is the subject of Part 8.</li>
+<li><strong>Why the inside floods.</strong> Early monopiles were designed as sealed compartments; in service, "seawater and oxygen ingress" is "frequently observed within many monopiles across the industry" <a href="#ref-6">[6]</a>. An industry note warns of "potential adverse consequences on the remaining fatigue life" <a href="#ref-7">[7]</a>.</li>
 <li><strong>Thickness.</strong> The thickness correction raises the stress by (t / 25)<sup>0.20</sup> for a class D girth weld.
 <ul>
 <li>At 55.3 mm the factor is 1.172; at 150 mm, 1.431.</li>
@@ -555,7 +554,7 @@ r = inspection_interval(1.65e-11, 3.0, 16.05, 0.0005, 0.02765, 0.003,
 <caption>Table 4. What a foundation fatigue assessment needs, and what the open tools do</caption>
 <thead><tr><th scope="col" class="t">Need</th><th scope="col" class="t">Open tool in <code>digitalmodel</code></th><th scope="col" class="t">Status</th></tr></thead>
 <tbody>
-<tr><td class="t">Stress range history at each weld</td><td class="t">None for turbine loads</td><td class="t">Needs an aero-servo-elastic model of rotor, tower and foundation (Part 10). Here a generic Weibull spectrum stands in</td></tr>
+<tr><td class="t">Stress range history at each weld</td><td class="t">None for turbine loads</td><td class="t">Needs an aero-servo-elastic model of rotor, tower and foundation. Here a generic Weibull spectrum stands in</td></tr>
 <tr><td class="t">S-N curves by class and environment</td><td class="t"><code>sn_curves.py</code>, <code>sn_library.py</code>, <code>weld_fatigue_quickcheck</code>; MCP <code>sn_fatigue_life</code></td><td class="t">DNV-RP-C203 (2011) classes B1 to W3 in air, with CP and free corrosion. The new monopile D curve <a href="#ref-3">[3]</a> is not included</td></tr>
 <tr><td class="t">Choosing the class</td><td class="t"><code>weld_classification.py</code>, <code>classify_weld_detail</code></td><td class="t">Keyword screen. It returned D for a one-sided girth weld, whose root needs F1 or lower, and labelled a non-load-carrying bracket as load carrying. Read the standard's tables</td></tr>
 <tr><td class="t">Stress concentration</td><td class="t"><code>scf_library.py</code></td><td class="t">Misalignment SCF and Efthymiou joint SCFs. The K-joint function is described in the code as a simplified form; check it against the full equations before design use</td></tr>
@@ -576,27 +575,11 @@ r = inspection_interval(1.65e-11, 3.0, 16.05, 0.0005, 0.02765, 0.003,
 </ul>
 </section>
 
-<p class="signoff">Draft for owner review, 16 Dec 2026</p>
-
-<section class="li-box" aria-labelledby="linkedin">
-<h2 id="linkedin">For LinkedIn</h2>
-<p><strong>A monopile that floods inside loses most of its fatigue margin.</strong></p>
-<p>Part 7 of the offshore wind series: which welded detail governs a wind foundation, and how often to look at it.</p>
-<ul>
-<li>Under one load spectrum, an outer girth weld with cathodic protection meets 25 years with a design fatigue factor of 3. The same weld's inner toe in free corrosion gives 18 calculated years; a bracket on the flooded inner wall, 9.</li>
-<li>Free corrosion removes the fatigue limit: at 30 MPa a class D weld lasts 9.2 times fewer cycles.</li>
-<li>From 25 to 150 mm of wall, the allowable stress range of a girth weld falls by 30%.</li>
-<li>Crack growth puts about two thirds of the life before a crack is 3 mm deep. The inspection interval is 5.7 years dry and 1.3 years flooded by the BS 7910 law.</li>
-</ul>
-<p>The numbers come from open S-N and crack growth tools; the article shows each call. The loads that feed them need a turbine model the open tools do not have.</p>
-<p>Read it here: [link]</p>
-</section>
-
 <section aria-labelledby="references">
 <h2 id="references">References</h2>
 <p class="small">All web pages accessed 16 December 2026. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/fatigue/</code> (<code>weld_fatigue_quickcheck.py</code>, <code>sn_curves.py</code>, <code>c203_sn_tables.py</code>, <code>scf_library.py</code>, <code>weld_classification.py</code>, <code>crack_growth.py</code>), as of 16 December 2026.</p>
 <ol class="refs">
-<li id="ref-1">DNV, <em>DNV-RP-C203 Fatigue design of offshore steel structures</em>, October 2011, Tables 2-1 to 2-3 (cited, not reproduced); values as held in <code>digitalmodel</code> <code>src/digitalmodel/fatigue/c203_sn_tables.py</code>.</li>
+<li id="ref-1">DNV, <em>DNV-RP-C203 Fatigue design of offshore steel structures</em>, October 2011, Sections 3.1.2 and 3.3.7 and Tables 2-1 to 2-3 (cited, not reproduced); S-N values as held in <code>digitalmodel</code> <code>src/digitalmodel/fatigue/c203_sn_tables.py</code>. <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2011-10/RP-C203.pdf">Publisher's copy of the October 2011 edition</a>.</li>
 <li id="ref-2">S. Della Santa, G. Zorzi and A. Mehmanparast, "Comparison of S-N curves from international fatigue design standards", <em>Wind</em> 4 (2024) 251 to 274, doi:10.3390/wind4030013. <a href="https://strathprints.strath.ac.uk/90630/1/Della-Santa-etal-Wind-2024-Comparison-of-S-N-curves-from-international-fatigue-design-standards.pdf">https://strathprints.strath.ac.uk/90630/1/Della-Santa-etal-Wind-2024-Comparison-of-S-N-curves-from-international-fatigue-design-standards.pdf</a>. Accessed 16 December 2026.</li>
 <li id="ref-3">A. Mehmanparast and I. Lotsberg, "Advances in fatigue design of circumferential welds in offshore wind turbine monopile support structures", <em>Engineering Structures</em> 337 (2025) 120445. <a href="https://strathprints.strath.ac.uk/92837/1/Mehmanparast-Lotsberg-ES-2025-Advances-in-fatigue-design-of-circumferential-welds-in-offshore-wind.pdf">https://strathprints.strath.ac.uk/92837/1/Mehmanparast-Lotsberg-ES-2025-Advances-in-fatigue-design-of-circumferential-welds-in-offshore-wind.pdf</a>. Accessed 16 December 2026.</li>
 <li id="ref-4">J. Velarde, C. Kramh&oslash;ft, J. D. S&oslash;rensen and G. Zorzi, "Fatigue reliability of large monopiles for offshore wind turbines", <em>International Journal of Fatigue</em> 134 (2020) 105487, accepted version p. 10. <a href="https://vbn.aau.dk/ws/files/320959608/Fatigue_reliability_of_large_monopiles_for_offshore_wind_turbines.pdf">https://vbn.aau.dk/ws/files/320959608/Fatigue_reliability_of_large_monopiles_for_offshore_wind_turbines.pdf</a>. Accessed 16 December 2026.</li>

@@ -1,0 +1,652 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How far a floating wind platform can move before its dynamic array cable bends too tight or pulls straight, where vortex-induced vibration and fatigue bite, and where open screening tools stop.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Dynamic inter-array cables for floating wind: offset, bend radius and VIV">
+    <meta property="og:description" content="How far a floating wind platform can move before its dynamic array cable bends too tight or pulls straight, where vortex-induced vibration and fatigue bite, and where open screening tools stop.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/dynamic-inter-array-cables-for-floating-wind.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Dynamic inter-array cables for floating wind: offset, bend radius and VIV">
+    <meta name="twitter:description" content="How far a floating wind platform can move before its dynamic array cable bends too tight or pulls straight, where vortex-induced vibration and fatigue bite, and where open screening tools stop.">
+
+    <title>Dynamic inter-array cables for floating wind: offset, bend radius and VIV | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/dynamic-inter-array-cables-for-floating-wind.html#article",
+    "headline": "Dynamic inter-array cables for floating wind: offset, bend radius and VIV",
+    "description": "How far a floating wind platform can move before its dynamic array cable bends too tight or pulls straight, where vortex-induced vibration and fatigue bite, and where open screening tools stop.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-16",
+    "dateModified": "2026-12-16",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/dynamic-inter-array-cables-for-floating-wind.html",
+    "articleSection": "Energy Street · Offshore wind",
+    "wordCount": "3344"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Dynamic inter-array cables for floating wind: offset, bend radius and VIV",
+            "item": "https://www.aceengineer.com/blog/dynamic-inter-array-cables-for-floating-wind.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-dynamic-inter-array-cables-for-floating-wind-reset">#ae-dynamic-inter-array-cables-for-floating-wind :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-dynamic-inter-array-cables-for-floating-wind{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-dynamic-inter-array-cables-for-floating-wind:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-dynamic-inter-array-cables-for-floating-wind[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-dynamic-inter-array-cables-for-floating-wind *{box-sizing:border-box}
+#ae-dynamic-inter-array-cables-for-floating-wind{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-dynamic-inter-array-cables-for-floating-wind a{color:var(--link);text-underline-offset:.13em}
+#ae-dynamic-inter-array-cables-for-floating-wind .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-dynamic-inter-array-cables-for-floating-wind .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-dynamic-inter-array-cables-for-floating-wind .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-dynamic-inter-array-cables-for-floating-wind h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-dynamic-inter-array-cables-for-floating-wind h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-dynamic-inter-array-cables-for-floating-wind h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-dynamic-inter-array-cables-for-floating-wind ul,#ae-dynamic-inter-array-cables-for-floating-wind ol{padding-left:1.4em}
+#ae-dynamic-inter-array-cables-for-floating-wind li{margin:.3em 0}
+#ae-dynamic-inter-array-cables-for-floating-wind li ul{margin:.2em 0}
+#ae-dynamic-inter-array-cables-for-floating-wind .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-dynamic-inter-array-cables-for-floating-wind .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-dynamic-inter-array-cables-for-floating-wind .series{border:1px solid var(--line);border-top:4px solid var(--teal);padding:8px 16px;margin:18px 0;font:14px/1.5 system-ui,sans-serif}
+#ae-dynamic-inter-array-cables-for-floating-wind .series p{margin:4px 0}
+#ae-dynamic-inter-array-cables-for-floating-wind .series ul{margin:4px 0}
+#ae-dynamic-inter-array-cables-for-floating-wind figure{margin:22px 0}
+#ae-dynamic-inter-array-cables-for-floating-wind .fig-scroll{overflow-x:auto}
+#ae-dynamic-inter-array-cables-for-floating-wind svg.chart{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line)}
+#ae-dynamic-inter-array-cables-for-floating-wind figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-dynamic-inter-array-cables-for-floating-wind .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-dynamic-inter-array-cables-for-floating-wind .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-dynamic-inter-array-cables-for-floating-wind table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-dynamic-inter-array-cables-for-floating-wind caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-dynamic-inter-array-cables-for-floating-wind th,#ae-dynamic-inter-array-cables-for-floating-wind td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-dynamic-inter-array-cables-for-floating-wind th:first-child,#ae-dynamic-inter-array-cables-for-floating-wind td:first-child{text-align:left}
+#ae-dynamic-inter-array-cables-for-floating-wind td.t,#ae-dynamic-inter-array-cables-for-floating-wind th.t{text-align:left}
+#ae-dynamic-inter-array-cables-for-floating-wind thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-dynamic-inter-array-cables-for-floating-wind tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-dynamic-inter-array-cables-for-floating-wind .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-dynamic-inter-array-cables-for-floating-wind .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-dynamic-inter-array-cables-for-floating-wind .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-dynamic-inter-array-cables-for-floating-wind .li-box{border:1px dashed var(--box-line);padding:6px 18px 10px;margin:28px 0;font:15px/1.55 system-ui,sans-serif}
+#ae-dynamic-inter-array-cables-for-floating-wind .li-box h2{border:0;margin-top:8px;padding-top:0}
+#ae-dynamic-inter-array-cables-for-floating-wind .signoff{font:600 14px system-ui,sans-serif;color:var(--ink2);margin-top:22px}
+#ae-dynamic-inter-array-cables-for-floating-wind .follow{margin-top:28px}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-bg{fill:var(--bg)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-band{fill:var(--band)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-ink{fill:var(--ink)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-mut{fill:var(--muted)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .hit{fill:transparent}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .m-us{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .open{fill:var(--bg);stroke-width:2}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .m-us.open{stroke:var(--s1)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .m-au.open{stroke:var(--s2)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .m-ot.open{stroke:var(--s3)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .l-us{stroke:var(--s1)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .l-au{stroke:var(--s2)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .l-ot{stroke:var(--s3)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .pt:hover .hit{fill:var(--grid)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .t-lo{fill:var(--s1)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .t-hi{fill:var(--s2)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .pt:hover .t-lo,#ae-dynamic-inter-array-cables-for-floating-wind svg .pt:hover .t-hi{opacity:.85}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .b-track{fill:var(--track)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .b-bar{fill:var(--teal)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-arrow{fill:var(--ink2)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .g-tur{fill:var(--s1)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .g-bos{fill:var(--s2)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .g-soft{fill:var(--s3)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .sea{fill:var(--note-bg)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .land{fill:var(--band);stroke:var(--line)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .cab-a{stroke:var(--s1);stroke-width:2;fill:none}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .cab-e{stroke:var(--s2);stroke-width:3;fill:none}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .wtg{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .oss{fill:var(--s2);stroke:var(--ink);stroke-width:1.2}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .tl{stroke:var(--ink2);stroke-width:2}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .ev-c{fill:var(--s2)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .ev-p{fill:var(--s1)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .ev-f{fill:var(--s3)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-ref{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 4}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-line{fill:none;stroke:var(--ink);stroke-width:1.5}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-soil{fill:var(--band);stroke:var(--line)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-steel{fill:var(--box);stroke:var(--ink);stroke-width:1.5}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-buoy{fill:var(--s3);stroke:var(--ink);stroke-width:1}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-load{stroke:var(--s2);stroke-width:3}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .c-loadhead{fill:var(--s2)}
+#ae-dynamic-inter-array-cables-for-floating-wind svg .zone{fill:var(--s2);opacity:.18}
+#ae-dynamic-inter-array-cables-for-floating-wind pre{overflow-x:auto;background:var(--note-bg);border:1px solid var(--line);padding:10px 12px;margin:12px 0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+#ae-dynamic-inter-array-cables-for-floating-wind code{font:0.9em ui-monospace,Menlo,Consolas,monospace}
+@media print{
+#ae-dynamic-inter-array-cables-for-floating-wind figure,#ae-dynamic-inter-array-cables-for-floating-wind table{break-inside:avoid}
+#ae-dynamic-inter-array-cables-for-floating-wind h2{break-after:avoid}
+}
+</style>
+
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-dynamic-inter-array-cables-for-floating-wind" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Offshore wind · Part 5</p>
+<p class="small">r1, 16 Dec 2026 · draft for owner review</p>
+<h1>Dynamic inter-array cables for floating wind: offset, bend radius and VIV</h1>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<ul>
+<li><strong>The dynamic cable, not the mooring, often sets how far a floating turbine may move.</strong>
+<ul>
+<li>The IEA 15 MW reference floater's chain was sized to keep its offset under 25 m in 200 m of water "to limit design constraints on a dynamic electrical umbilical" <a href="#ref-1">[1]</a>. A dynamic cable design guide puts the typical limit a cable system tolerates at about 30% of depth <a href="#ref-4">[4]</a>.</li>
+<li>Cable failures are the largest single source of offshore wind insurance claims and losses, about 75% to 83% by industry estimates <a href="#ref-6">[6]</a>, <a href="#ref-7">[7]</a>.</li>
+</ul></li>
+<li><strong>Toward the touchdown, a closed-form screen says the span bends no tighter than about 113 m.</strong> That is 40 times the 2.8 m minimum bending radius of a reference 66 kV cable, so the check passes at every offset to 35% of depth (<a href="#figure-2">Figure 2</a>). It cannot fail for this cable, because it sees only the span-average arc. The tight bends at the hang-off, sag bend and touchdown need a dynamic model.</li>
+<li><strong>Away from the touchdown, the cable runs out of slack.</strong> In the same geometry, 300 m of suspended cable pulls straight at 36 m of offset, 330 m at 73 m and 360 m at 109 m (<a href="#figure-3">Figure 3</a>). Cable length is set by the far side, and extra length makes the near side bend tighter.</li>
+<li><strong>Vortex-induced vibration cannot be screened out.</strong> The hanging section's first mode is about 0.06 Hz, so any current above about 0.06 m/s locks in some mode. At 0.5 m/s the shedding excites mode 9 or so (<a href="#figure-4">Figure 4</a>). The answer is a multi-mode VIV fatigue analysis, not a pass or fail.</li>
+</ul>
+</section>
+
+<aside class="series" aria-label="Series">
+<p><strong>Series: Offshore wind farms.</strong> One part a week from January 2027. Each part reuses an engineering tool or article already built and states where the tools stop.</p>
+<ol>
+<li>What goes in, what it costs and what limits them (planned).</li>
+<li>Monopiles and jackets: choosing a fixed foundation by water depth and seabed (planned).</li>
+<li>Floating wind mooring against water depth: catenary, taut and tension leg (planned).</li>
+<li>Anchors and suction caissons for wind (planned).</li>
+<li>Dynamic inter-array cables for floating wind (this article).</li>
+<li>Installation weather windows for wind farms (planned).</li>
+<li>Fatigue of welded details in wind foundations (planned).</li>
+<li>Corrosion and cathodic protection of wind foundations (planned).</li>
+<li>What floating wind costs: a levelised cost walk-through (planned).</li>
+<li>Turbine and tower loads in brief: where the tools stop (planned).</li>
+<li>Decommissioning and repowering (planned).</li>
+</ol>
+<p>This article stands alone. It does not rely on the others being published.</p>
+</aside>
+
+<nav aria-label="Contents"><p class="small"><a href="#s1">1. What a dynamic cable is</a> · <a href="#s2">2. Near-side offset and bend radius</a> · <a href="#s3">3. Far-side offset and slack</a> · <a href="#s4">4. Vortex-induced vibration</a> · <a href="#s5">5. Fatigue</a> · <a href="#s6">6. Where the tools stop</a> · <a href="#s7">7. Limits of this article</a> · <a href="#references">References</a></p></nav>
+
+<section aria-labelledby="s1">
+<h2 id="s1">1. What a dynamic cable is, and why it fails</h2>
+<p>On a fixed farm the array cable runs from one foundation, along the seabed, to the next. On a floating farm the cable must hang from a platform that moves, so its upper part is a dynamic cable: armoured against fatigue and shaped by buoyancy to absorb the motion.</p>
+<ul>
+<li><strong>Shape.</strong> The usual shape is a lazy wave: the cable hangs from the floater through a bend stiffener, dips to a sag bend, rises over a section with buoyancy modules to a hog bend, and falls to a touchdown on the seabed (<a href="#figure-1">Figure 1</a>).
+<ul>
+<li>A 300 m deep reference array uses 275 m of bare cable, 129 m with buoyancy and 82 m to touchdown, 486 m in all, with a 4 m polyurethane bend stiffener at the hang-off <a href="#ref-2">[2]</a>.</li>
+<li>Built farms off Scotland used a lazy wave at 33 kV and a tethered wave in 95 to 120 m of water <a href="#ref-10">[10]</a>, <a href="#ref-5">[5]</a>.</li>
+</ul></li>
+<li><strong>Size.</strong> Dynamic 66 kV cables in use have diameters of 14 to 20 cm <a href="#ref-3">[3]</a>. <a href="#table-1">Table 1</a> lists public data.</li>
+<li><strong>The allowed offset.</strong>
+<ul>
+<li>A dynamic cable design guide finds that beyond horizontal offsets of 20% of depth, and vertical offsets of 10%, "it becomes increasingly challenging to find a solution", and that about 30% is the typical maximum <a href="#ref-4">[4]</a>.</li>
+<li>The 300 m reference array designs to 35% of depth; its offsets reach 28% in a power production case and 32% when parked in an extreme storm <a href="#ref-2">[2]</a>.</li>
+<li>The US floating wind design envelope expects watch circles "on the order of 100 m" in many cases and up to 350 m at 1,300 m depth <a href="#ref-3">[3]</a>.</li>
+</ul></li>
+<li><strong>Why it matters.</strong> An industry article attributes about 83% of offshore wind financial losses and insurance claims to power cable failures, with average repair downtime of 40 days for an array cable and losses of USD 1.2 to 12 million per array cable <a href="#ref-6">[6]</a>. A UK research body gives 75% to 80% of claims as the most quoted estimate <a href="#ref-7">[7]</a>. The figures cover subsea power cables in general, not dynamic cables alone.</li>
+</ul>
+
+<figure id="figure-1">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 450" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f1-t">Figure 1. A lazy-wave dynamic array cable and the zones where it can fail</title>
+<desc id="f1-d">Schematic side view, not to scale. A floater at the left carries the cable hang-off with a bend stiffener. The cable hangs down in a hanging section to a sag bend, rises over a section with buoyancy modules to a hog bend, then falls to a touchdown point on the seabed and runs on as a static cable to the next turbine. Shaded zones mark the failure points: bend stiffener and hang-off (curvature and fatigue), the hanging section (vortex-induced vibration), the sag and hog bends (curvature), and the touchdown (curvature, abrasion and fatigue). Arrows show the floater moving toward and away from the touchdown.</desc>
+<rect class="c-bg" width="760" height="450"/>
+<rect class="sea" x="0" y="70" width="760" height="290"/>
+<rect class="c-soil" x="0" y="360" width="760" height="90"/>
+<text class="c-mut" x="10" y="24">Schematic, not to scale. Reference array: 275 m cable, 129 m with buoyancy, 82 m to touchdown [2].</text>
+<text class="c-mut" x="750" y="64" text-anchor="end">Waterline</text><line class="c-grid" x1="0" x2="760" y1="70" y2="70"/>
+<text class="c-mut" x="10" y="384">Seabed</text>
+<rect class="c-steel" x="60" y="56" width="90" height="34" rx="3"/>
+<text class="c-ink" x="105" y="50" text-anchor="middle">Floater</text>
+<line class="c-load" x1="40" y1="44" x2="22" y2="44"/><path class="c-loadhead" d="M14 44 L24 38 L24 50Z"/>
+<line class="c-load" x1="170" y1="44" x2="188" y2="44"/><path class="c-loadhead" d="M196 44 L186 38 L186 50Z"/>
+<text class="c-mut" x="210" y="48">offset: far side straightens, near side bends</text>
+<rect class="zone" x="118" y="86" width="30" height="40"/>
+<rect class="zone" x="140" y="150" width="120" height="70"/>
+<rect class="zone" x="280" y="290" width="80" height="50"/>
+<rect class="zone" x="400" y="190" width="110" height="46"/>
+<rect class="zone" x="570" y="340" width="80" height="28"/>
+<path class="ln l-us" d="M133 90 C140 200 230 320 320 318 C380 316 400 215 455 212 C520 210 560 330 610 358 L750 358"/>
+<rect class="c-buoy" x="395" y="250" width="10" height="16" rx="3"/>
+<rect class="c-buoy" x="412" y="232" width="10" height="16" rx="3"/>
+<rect class="c-buoy" x="429" y="219" width="10" height="16" rx="3"/>
+<rect class="c-buoy" x="446" y="214" width="10" height="16" rx="3"/>
+<rect class="c-buoy" x="463" y="219" width="10" height="16" rx="3"/>
+<rect class="c-buoy" x="480" y="232" width="10" height="16" rx="3"/>
+<rect class="c-buoy" x="497" y="250" width="10" height="16" rx="3"/>
+<path class="c-steel" d="M128 90 L138 90 L136 120 L130 120Z"/>
+<text class="c-ink c-halo" x="160" y="104">1. Hang-off and bend stiffener</text>
+<text class="c-ink c-halo" x="268" y="168">2. Hanging section: VIV, tension</text>
+<text class="c-ink c-halo" x="250" y="356">3. Sag bend</text>
+<text class="c-ink c-halo" x="455" y="184" text-anchor="middle">4. Buoyancy section, hog bend</text>
+<text class="c-ink c-halo" x="610" y="390" text-anchor="middle">5. Touchdown</text>
+<text class="c-mut" x="680" y="350" text-anchor="middle">static cable</text>
+<text class="c-mut" x="20" y="418">Shaded: where curvature, fatigue or abrasion governs.</text>
+<text class="c-mut" x="20" y="436">Reference design: hog bend at least 10% of depth below the surface, sag bend at least 10% of depth above the seabed [2].</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. A lazy-wave dynamic array cable and the zones where it can fail</p>
+Schematic. Section lengths, bend stiffener and the 10% clearance rules from the 300 m reference array <a href="#ref-2">[2]</a>. Shaded zones follow the failure modes in <a href="#table-4">Table 4</a>.</figcaption>
+</figure>
+
+<div class="tbl-scroll">
+<table id="table-1">
+<caption>Table 1. Public data for dynamic and array cables used in floating wind studies and farms</caption>
+<thead><tr><th scope="col" class="t">Cable</th><th scope="col">Voltage (kV)</th><th scope="col">Conductor (mm<sup>2</sup>)</th><th scope="col">Outer diameter (mm)</th><th scope="col">Mass in air (kg/m)</th><th scope="col">Minimum bending radius (m)</th><th scope="col" class="t">Source</th></tr></thead>
+<tbody>
+<tr><td class="t">Reference array dynamic cable</td><td>66</td><td>630</td><td>184</td><td>55.76</td><td>2.8</td><td class="t"><a href="#ref-2">[2]</a> Table 5-2</td></tr>
+<tr><td class="t">Research project indicative cable CW001</td><td>66</td><td>150</td><td>146</td><td>36.5</td><td>not stated</td><td class="t"><a href="#ref-5">[5]</a> Table 3.3-2</td></tr>
+<tr><td class="t">Research project indicative cable CW002</td><td>66</td><td>800</td><td>192</td><td>72.3</td><td>not stated</td><td class="t"><a href="#ref-5">[5]</a> Table 3.3-2</td></tr>
+<tr><td class="t">Scottish floating farm array cable</td><td>33</td><td>500</td><td>170</td><td>57</td><td>not stated</td><td class="t"><a href="#ref-10">[10]</a> Section 2.3</td></tr>
+</tbody>
+</table>
+<p class="tnote">Values as published. The reference array table prints the diameter unit as m and the area as m<sup>2</sup>; the values are read as mm and mm<sup>2</sup>. The research cables weigh 22.4 and 45.4 kg/m in seawater, with working load limits of 125 and 155 kN <a href="#ref-5">[5]</a>.</p>
+</div>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">2. Near-side offset: does the cable bend too tight?</h2>
+<p>When the floater moves toward the touchdown, the gap between hang-off and touchdown shortens and the cable must bend more. The check is whether its curvature stays above the minimum bending radius everywhere.</p>
+<ul>
+<li><strong>The tool.</strong> <code>digitalmodel</code> <code>orcaflex/mooring_design_fowt.py</code>, <code>check_watch_circle_vs_cable</code>, models the suspended cable as one circular arc of fixed length between hang-off and touchdown, moves the floater the full watch circle toward the touchdown, and returns the arc radius and its margin over the cable's limit.
+<ul>
+<li>The module states it is a "preliminary feasibility screen" and that the "sag-bend of a real catenary is locally tighter than the chord-average arc". It points to a dynamic finite element solver for design.</li>
+</ul></li>
+<li><strong>The case.</strong> 200 m of water as for the 15 MW reference floater <a href="#ref-1">[1]</a>, hang-off 15 m below the waterline (185 m above the touchdown), 200 m horizontal span in still water, the reference array cable's 2.8 m limit <a href="#ref-2">[2]</a>, and 300, 330 and 360 m of suspended cable. Hang-off depth and span are assumed.</li>
+<li><strong>The call.</strong>
+<pre><code>from digitalmodel.orcaflex.mooring_design_fowt import DynamicCableConfig, check_watch_circle_vs_cable
+cfg = DynamicCableConfig(suspended_length=300.0, hang_off_elevation=185.0,
+                         nominal_horizontal_span=200.0, mbr_limit_m=2.8)
+r = check_watch_circle_vs_cable(70.0, cfg)    # 35% of 200 m
+r.governing_bend_radius_m, r.margin_m, r.passes   # 118.539, 115.739, True</code></pre></li>
+<li><strong>The result.</strong> Every case passes by more than 100 m (<a href="#figure-2">Figure 2</a>, <a href="#table-2">Table 2</a>).
+<ul>
+<li>The arc radius falls as the floater moves in, from 199 m to 119 m for the 300 m cable.</li>
+<li>A longer cable starts tighter: at 25 m of offset the radius is 154 m for 300 m of cable and 129 m for 360 m.</li>
+<li>A single arc can never be tighter than its length over 2&pi;, 48 to 57 m here. For any cable whose limit is a few metres, this screen cannot fail. It confirms the geometry is not absurd; it does not check the bends.</li>
+</ul></li>
+</ul>
+
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f2-t">Figure 2. Span-average bend radius of the suspended cable against near-side platform offset</title>
+<desc id="f2-d">Line chart. Bend radius of a single circular arc in metres against platform offset toward the touchdown from 1 to 70 m, water depth 200 m, hang-off 185 m above the touchdown, still-water span 200 m. 300 m suspended length: 1 m offset 197 m, 25 m offset 154 m, 40 m offset 138 m, 70 m offset 119 m; 330 m suspended length: 1 m offset 156 m, 25 m offset 136 m, 40 m offset 127 m, 70 m offset 114 m; 360 m suspended length: 1 m offset 143 m, 25 m offset 129 m, 40 m offset 123 m, 70 m offset 113 m. A reference line marks the cable minimum bending radius of 2.8 m. Every case passes with a margin of more than 100 m. Vertical lines mark offset criteria at 25, 40, 60 and 70 m.</desc>
+<rect class="c-bg" width="760" height="440"/>
+<line class="ln l-us" x1="80" y1="20" x2="104" y2="20"/><text class="c-ink" x="110" y="25">Suspended length 300 m</text>
+<line class="ln l-au" x1="290.4" y1="20" x2="314.4" y2="20"/><text class="c-ink" x="320.4" y="25">Suspended length 330 m</text>
+<line class="ln l-ot" x1="500.79999999999995" y1="20" x2="524.8" y2="20"/><text class="c-ink" x="530.8" y="25">Suspended length 360 m</text>
+<text class="c-mut" x="80" y="46">Single circular arc between hang-off and touchdown. Real local curvature at the bends is far tighter.</text>
+<line class="c-grid" x1="80.0" x2="80.0" y1="60" y2="370"/>
+<text class="c-mut" x="80.0" y="388" text-anchor="middle">0</text>
+<line class="c-grid" x1="170.0" x2="170.0" y1="60" y2="370"/>
+<text class="c-mut" x="170.0" y="388" text-anchor="middle">10</text>
+<line class="c-grid" x1="260.0" x2="260.0" y1="60" y2="370"/>
+<text class="c-mut" x="260.0" y="388" text-anchor="middle">20</text>
+<line class="c-grid" x1="350.0" x2="350.0" y1="60" y2="370"/>
+<text class="c-mut" x="350.0" y="388" text-anchor="middle">30</text>
+<line class="c-grid" x1="440.0" x2="440.0" y1="60" y2="370"/>
+<text class="c-mut" x="440.0" y="388" text-anchor="middle">40</text>
+<line class="c-grid" x1="530.0" x2="530.0" y1="60" y2="370"/>
+<text class="c-mut" x="530.0" y="388" text-anchor="middle">50</text>
+<line class="c-grid" x1="620.0" x2="620.0" y1="60" y2="370"/>
+<text class="c-mut" x="620.0" y="388" text-anchor="middle">60</text>
+<line class="c-grid" x1="710.0" x2="710.0" y1="60" y2="370"/>
+<text class="c-mut" x="710.0" y="388" text-anchor="middle">70</text>
+<line class="c-grid" x1="80" x2="710" y1="370.0" y2="370.0"/>
+<text class="c-mut" x="72" y="374.0" text-anchor="end">0</text>
+<line class="c-grid" x1="80" x2="710" y1="299.5" y2="299.5"/>
+<text class="c-mut" x="72" y="303.5" text-anchor="end">50</text>
+<line class="c-grid" x1="80" x2="710" y1="229.1" y2="229.1"/>
+<text class="c-mut" x="72" y="233.1" text-anchor="end">100</text>
+<line class="c-grid" x1="80" x2="710" y1="158.6" y2="158.6"/>
+<text class="c-mut" x="72" y="162.6" text-anchor="end">150</text>
+<line class="c-grid" x1="80" x2="710" y1="88.2" y2="88.2"/>
+<text class="c-mut" x="72" y="92.2" text-anchor="end">200</text>
+<line class="c-base" x1="80" x2="710" y1="370" y2="370"/>
+<line class="c-base" x1="80" x2="80" y1="60" y2="370"/>
+<line class="c-ref" x1="80.0" x2="710.0" y1="366.1" y2="366.1"/>
+<text class="c-ink c-halo" x="98.0" y="360.1">cable minimum bending radius 2.8 m [2]</text>
+<line class="c-grid" x1="305.0" x2="305.0" y1="370.0" y2="60.0" stroke-dasharray="3 3"/>
+<text class="c-mut c-halo" x="308.0" y="71.3">25 m</text>
+<line class="c-grid" x1="440.0" x2="440.0" y1="370.0" y2="60.0" stroke-dasharray="3 3"/>
+<text class="c-mut c-halo" x="443.0" y="71.3">40 m</text>
+<line class="c-grid" x1="620.0" x2="620.0" y1="370.0" y2="60.0" stroke-dasharray="3 3"/>
+<text class="c-mut c-halo" x="623.0" y="71.3">60 m</text>
+<line class="c-grid" x1="710.0" x2="710.0" y1="370.0" y2="60.0" stroke-dasharray="3 3"/>
+<text class="c-mut c-halo" x="713.0" y="71.3">70 m</text>
+<line class="c-grid" x1="80.0" x2="710.0" y1="302.7" y2="302.7" stroke-dasharray="2 4"/>
+<line class="c-grid" x1="80.0" x2="710.0" y1="296.0" y2="296.0" stroke-dasharray="2 4"/>
+<line class="c-grid" x1="80.0" x2="710.0" y1="289.3" y2="289.3" stroke-dasharray="2 4"/>
+<text class="c-mut c-halo" x="706.0" y="283.3" text-anchor="end">lowest radius the arc model can return, L/2π: 48 to 57 m</text>
+<g class="pt"><title>300 m suspended length: arc radius from 197 m at 1 m offset to 119 m at 70 m</title><path class="ln l-us" d="M89.0 93.1 L125.0 106.7 L170.0 121.2 L215.0 133.5 L260.0 144.1 L305.0 153.3 L350.0 161.4 L395.0 168.6 L440.0 175.0 L485.0 180.9 L530.0 186.1 L575.0 190.9 L620.0 195.3 L665.0 199.3 L710.0 203.0"/></g>
+<g class="pt"><title>330 m suspended length: arc radius from 156 m at 1 m offset to 114 m at 70 m</title><path class="ln l-au" d="M89.0 150.4 L125.0 156.0 L170.0 162.4 L215.0 168.3 L260.0 173.6 L305.0 178.6 L350.0 183.1 L395.0 187.3 L440.0 191.2 L485.0 194.8 L530.0 198.1 L575.0 201.3 L620.0 204.2 L665.0 206.9 L710.0 209.5"/></g>
+<g class="pt"><title>360 m suspended length: arc radius from 143 m at 1 m offset to 113 m at 70 m</title><path class="ln l-ot" d="M89.0 169.1 L125.0 172.6 L170.0 176.8 L215.0 180.6 L260.0 184.2 L305.0 187.6 L350.0 190.8 L395.0 193.8 L440.0 196.7 L485.0 199.3 L530.0 201.9 L575.0 204.3 L620.0 206.5 L665.0 208.6 L710.0 210.7"/></g>
+<text class="c-ink" x="395.0" y="422" text-anchor="middle">Platform offset toward touchdown (m)</text>
+<text class="c-ink" transform="translate(18 215.0) rotate(-90)" text-anchor="middle">Span-average bend radius (m)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Span-average bend radius of the suspended cable against near-side platform offset</p>
+From <code>check_watch_circle_vs_cable</code>; geometry as stated in the text, with hang-off depth and span assumed. Dotted horizontal lines: the lowest radius a single arc of each length can have. Offset criteria from <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a> and <a href="#ref-4">[4]</a>.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">3. Far-side offset: does the cable run out of slack?</h2>
+<p>When the floater moves away from the touchdown, the gap lengthens. Once the straight-line distance from hang-off to touchdown equals the suspended length, the cable is straight and the floater pulls on it directly. Before that, the touchdown lifts and tension at the hang-off rises.</p>
+<ul>
+<li><strong>The arithmetic.</strong> The cable is straight when (x<sub>0</sub> + offset)<sup>2</sup> + h<sup>2</sup> = L<sup>2</sup>, so offset = &radic;(L<sup>2</sup> &minus; h<sup>2</sup>) &minus; x<sub>0</sub>. The module's arc function returns an infinite radius (a straight cable) at that chord:
+<pre><code>from digitalmodel.orcaflex.mooring_design_fowt import _arc_radius_from_chord
+import math
+off = math.sqrt(300.0**2 - 185.0**2) - 200.0                       # 36.2 m
+_arc_radius_from_chord(300.0, math.hypot(185.0, 200.0 + off) + 1e-9)    # inf</code></pre></li>
+<li><strong>The result</strong> (<a href="#figure-3">Figure 3</a>).
+<ul>
+<li>300 m of cable goes straight at 36.2 m, past the 25 m operating limit but inside every extreme criterion.</li>
+<li>330 m holds to 73.3 m, past 30% of depth. 360 m holds to 108.8 m, past 35%.</li>
+</ul></li>
+<li><strong>The trade.</strong> Slack for the far side is curvature on the near side. The cable length that survives the far-side storm offset is the one that bends tightest in the near-side storm offset. A lazy wave eases the trade, because the buoyancy section stores length that pays out as the floater moves away.</li>
+<li><strong>What the screen does not do.</strong> <code>check_watch_circle_vs_cable</code> checks the near side only; the far-side limit above is the same chord geometry worked by hand. Neither gives tension, touchdown lift-off or the effect of buoyancy.</li>
+</ul>
+
+<figure id="figure-3">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 330" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f3-t">Figure 3. Far-side offset at which the suspended cable pulls straight, against offset criteria</title>
+<desc id="f3-d">Horizontal bar chart. Offset away from the touchdown at which the chord from hang-off to touchdown equals the suspended length, so the cable is straight: 300 m suspended length 36.2 m; 330 m suspended length 73.3 m; 360 m suspended length 108.8 m. Vertical reference lines at 25 m (15 MW reference floater operating limit), 40 m (20% of depth), 60 m (30% of depth) and 70 m (35% of depth). The 300 m cable goes straight at 36 m, beyond the operating limit but inside every extreme criterion; the 330 m cable passes the 60 m line and the 360 m cable passes all four.</desc>
+<rect class="c-bg" width="760" height="330"/>
+<text class="c-mut" x="20" y="24">Offset away from touchdown at which the cable is straight (m). Same geometry as Figure 2.</text>
+<line class="c-grid" x1="200.0" x2="200.0" y1="50" y2="240"/><text class="c-mut" x="200.0" y="258" text-anchor="middle">0</text>
+<line class="c-grid" x1="286.7" x2="286.7" y1="50" y2="240"/><text class="c-mut" x="286.7" y="258" text-anchor="middle">20</text>
+<line class="c-grid" x1="373.3" x2="373.3" y1="50" y2="240"/><text class="c-mut" x="373.3" y="258" text-anchor="middle">40</text>
+<line class="c-grid" x1="460.0" x2="460.0" y1="50" y2="240"/><text class="c-mut" x="460.0" y="258" text-anchor="middle">60</text>
+<line class="c-grid" x1="546.7" x2="546.7" y1="50" y2="240"/><text class="c-mut" x="546.7" y="258" text-anchor="middle">80</text>
+<line class="c-grid" x1="633.3" x2="633.3" y1="50" y2="240"/><text class="c-mut" x="633.3" y="258" text-anchor="middle">100</text>
+<line class="c-grid" x1="720.0" x2="720.0" y1="50" y2="240"/><text class="c-mut" x="720.0" y="258" text-anchor="middle">120</text>
+<g class="pt"><title>300 m suspended length: straight at 36.2 m far-side offset</title><rect class="hit" x="0" y="64" width="760" height="44"/><text class="c-ink" x="190" y="91" text-anchor="end">Suspended length 300 m</text><rect class="g-tur" x="200" y="74" width="156.7" height="24" rx="2"/><text class="c-ink c-halo" x="362.7" y="91">36.2 m</text></g>
+<g class="pt"><title>330 m suspended length: straight at 73.3 m far-side offset</title><rect class="hit" x="0" y="116" width="760" height="44"/><text class="c-ink" x="190" y="143" text-anchor="end">Suspended length 330 m</text><rect class="g-bos" x="200" y="126" width="317.5" height="24" rx="2"/><text class="c-ink c-halo" x="523.5" y="143">73.3 m</text></g>
+<g class="pt"><title>360 m suspended length: straight at 108.8 m far-side offset</title><rect class="hit" x="0" y="168" width="760" height="44"/><text class="c-ink" x="190" y="195" text-anchor="end">Suspended length 360 m</text><rect class="g-soft" x="200" y="178" width="471.6" height="24" rx="2"/><text class="c-ink c-halo" x="677.6" y="195">108.8 m</text></g>
+<line class="c-ref" x1="308.3" x2="308.3" y1="50" y2="240"/>
+<line class="c-ref" x1="373.3" x2="373.3" y1="50" y2="240"/>
+<line class="c-ref" x1="460.0" x2="460.0" y1="50" y2="240"/>
+<line class="c-ref" x1="503.3" x2="503.3" y1="50" y2="240"/>
+<line class="c-base" x1="200" x2="200" y1="50" y2="240"/>
+<text class="c-ink" x="20" y="284">25 m: 15 MW reference floater operating limit [1]</text>
+<text class="c-ink" x="390" y="284">40 m: 20% of depth, 'increasingly challenging' [4]</text>
+<text class="c-ink" x="20" y="304">60 m: 30% of depth, typical maximum [4]</text>
+<text class="c-ink" x="390" y="304">70 m: 35% of depth, reference array criterion [2]</text>
+<text class="c-ink" x="460.0" y="320" text-anchor="middle">Dashed lines: offset criteria, in metres at 200 m depth</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. Far-side offset at which the suspended cable pulls straight, against offset criteria</p>
+Chord geometry of the same case as Figure 2; straight cable confirmed by <code>_arc_radius_from_chord</code>. A real cable would see its tension rise well before it is straight. Criteria from <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a> and <a href="#ref-4">[4]</a>.</figcaption>
+</figure>
+
+<div class="tbl-scroll">
+<table id="table-2">
+<caption>Table 2. Span-average bend radius and far-side straightening offset, 200 m water depth</caption>
+<thead><tr><th scope="col">Suspended length (m)</th><th scope="col">Radius at rest (m)</th><th scope="col">Radius, 25 m near offset (m)</th><th scope="col">Radius, 40 m near offset (m)</th><th scope="col">Radius, 70 m near offset (m)</th><th scope="col">Margin over 2.8 m at 70 m (m)</th><th scope="col">Lowest possible arc radius (m)</th><th scope="col">Far-side offset to straight (m)</th></tr></thead>
+<tbody>
+<tr><td>300</td><td>199.2</td><td>153.8</td><td>138.4</td><td>118.5</td><td>115.7</td><td>47.7</td><td>36.2</td></tr>
+<tr><td>330</td><td>156.9</td><td>135.9</td><td>126.9</td><td>113.9</td><td>111.1</td><td>52.5</td><td>73.3</td></tr>
+<tr><td>360</td><td>143.2</td><td>129.4</td><td>123.0</td><td>113.1</td><td>110.3</td><td>57.3</td><td>108.8</td></tr>
+</tbody>
+</table>
+<p class="tnote">Hang-off 185 m above touchdown, still-water span 200 m (both assumed). Radius at rest and lowest possible radius from <code>_arc_radius_from_chord</code> and L/2&pi;; offsets from <code>check_watch_circle_vs_cable</code>.</p>
+</div>
+</section>
+
+<section aria-labelledby="s4">
+<h2 id="s4">4. Vortex-induced vibration of the hanging section</h2>
+<p>Current flowing past the cable sheds vortices at a frequency set by the current speed and the cable diameter. When that frequency is near a natural frequency of the cable, the cable locks in and vibrates across the flow. Each cycle is a fatigue cycle.</p>
+<ul>
+<li><strong>The tool.</strong> <code>subsea/viv_analysis/</code>: <code>FrequencyCalculator</code> gives natural frequencies for modes 1 to 6, here as a taut string, and <code>VIVScreening</code> gives the reduced velocity V<sub>r</sub> = U / (f<sub>n</sub> D), the lock-in check for V<sub>r</sub> between 4 and 8, and the current at which a mode reaches V<sub>r</sub> = 5. The same screen is used for risers and free spans; a separate article on that screen is forthcoming.</li>
+<li><strong>The case.</strong> The 275 m hanging section of the reference array cable, 184 mm and 55.76 kg/m <a href="#ref-2">[2]</a>, entered as a solid section of equal mass per metre. Hang-off tension of 100 and 150 kN is assumed; the submerged weight is 280 N/m, so the hanging section alone weighs 77 kN and both tensions pass the module's positive-tension check.</li>
+<li><strong>The call.</strong>
+<pre><code>from digitalmodel.subsea.viv_analysis.models import TubularMember, MaterialProperties, BoundaryCondition
+from digitalmodel.subsea.viv_analysis.frequency_calculator import FrequencyCalculator
+from digitalmodel.subsea.viv_analysis.screening import VIVScreening
+mat = MaterialProperties(youngs_modulus=1.0e3, density=2097.0)       # equal mass per metre
+cable = TubularMember("hanging section", 275.0, 0.184, 0.0919, mat,
+                      BoundaryCondition.TENSION_CONTROLLED, top_tension=100e3)
+FrequencyCalculator().calculate_natural_frequency(cable, mode=1).frequency   # 0.0631 Hz
+VIVScreening().critical_current_velocity(cable, mode=1, vr_target=5.0)     # 0.058 m/s
+VIVScreening().critical_current_velocity(cable, mode=6, vr_target=5.0)     # 0.348 m/s</code></pre></li>
+<li><strong>The result.</strong>
+<ul>
+<li>The first mode is 0.063 Hz at 100 kN and 0.077 Hz at 150 kN. Mode 1 reaches lock-in at 0.06 to 0.07 m/s of current, and mode 6 at 0.35 to 0.43 m/s.</li>
+<li>Higher modes are spaced by the first mode frequency, so as current rises the cable passes from one lock-in band to the next. At 0.5 m/s the shedding frequency is 0.54 Hz, about mode 9 at 100 kN and mode 7 at 150 kN (<a href="#figure-4">Figure 4</a>, <a href="#table-3">Table 3</a>).</li>
+<li>Reading only mode 1, the reduced velocity at 0.5 m/s is 43, far above the band, and a mode-1 screen would call the cable clear. It is not: a higher mode is locked in.</li>
+</ul></li>
+<li><strong>What follows.</strong> A dynamic cable in any real current is VIV-active. The question is how much fatigue damage the vibration does, which needs a multi-mode response model (SHEAR7 or VIVANA class) and the cable's own fatigue curves. The <code>viv_screening/</code> workflow in the library adds annual Miner damage for a lock-in case, but with steel S-N curves.</li>
+</ul>
+
+<figure id="figure-4">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f4-t f4-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f4-t">Figure 4. Mode number that vortex shedding excites in the hanging cable section, against current speed</title>
+<desc id="f4-d">Line chart. Ratio of vortex shedding frequency (Strouhal number 0.2, diameter 184 mm) to the first natural frequency of a 275 m taut-string cable section, against current speed from 0.05 to 1.0 m/s. 100 kN: f1 0.0631 Hz, 0.1 m/s mode 1.7, 0.5 m/s mode 8.6, 1.0 m/s mode 17.2; 150 kN: f1 0.0773 Hz, 0.1 m/s mode 1.4, 0.5 m/s mode 7.0, 1.0 m/s mode 14.1. A shaded band marks modes 1 to 6, the range the screening module computes. Above about 0.35 to 0.45 m/s the excited mode is above 6.</desc>
+<rect class="c-bg" width="760" height="440"/>
+<line class="ln l-us" x1="80" y1="20" x2="104" y2="20"/><text class="c-ink" x="110" y="25">Hang-off tension 100 kN (f1 = 0.063 Hz)</text>
+<line class="ln l-au" x1="412.8" y1="20" x2="436.8" y2="20"/><text class="c-ink" x="442.8" y="25">Hang-off tension 150 kN (f1 = 0.077 Hz)</text>
+<text class="c-mut" x="80" y="46">Taut-string frequencies from the module; the cable crosses lock-in of one mode after another as current rises.</text>
+<line class="c-grid" x1="80.0" x2="80.0" y1="60" y2="370"/>
+<text class="c-mut" x="80.0" y="388" text-anchor="middle">0</text>
+<line class="c-grid" x1="210.0" x2="210.0" y1="60" y2="370"/>
+<text class="c-mut" x="210.0" y="388" text-anchor="middle">0.2</text>
+<line class="c-grid" x1="340.0" x2="340.0" y1="60" y2="370"/>
+<text class="c-mut" x="340.0" y="388" text-anchor="middle">0.4</text>
+<line class="c-grid" x1="470.0" x2="470.0" y1="60" y2="370"/>
+<text class="c-mut" x="470.0" y="388" text-anchor="middle">0.6</text>
+<line class="c-grid" x1="600.0" x2="600.0" y1="60" y2="370"/>
+<text class="c-mut" x="600.0" y="388" text-anchor="middle">0.8</text>
+<line class="c-grid" x1="730.0" x2="730.0" y1="60" y2="370"/>
+<text class="c-mut" x="730.0" y="388" text-anchor="middle">1</text>
+<line class="c-grid" x1="80" x2="730" y1="370.0" y2="370.0"/>
+<text class="c-mut" x="72" y="374.0" text-anchor="end">0</text>
+<line class="c-grid" x1="80" x2="730" y1="308.0" y2="308.0"/>
+<text class="c-mut" x="72" y="312.0" text-anchor="end">4</text>
+<line class="c-grid" x1="80" x2="730" y1="246.0" y2="246.0"/>
+<text class="c-mut" x="72" y="250.0" text-anchor="end">8</text>
+<line class="c-grid" x1="80" x2="730" y1="184.0" y2="184.0"/>
+<text class="c-mut" x="72" y="188.0" text-anchor="end">12</text>
+<line class="c-grid" x1="80" x2="730" y1="122.0" y2="122.0"/>
+<text class="c-mut" x="72" y="126.0" text-anchor="end">16</text>
+<line class="c-grid" x1="80" x2="730" y1="60.0" y2="60.0"/>
+<text class="c-mut" x="72" y="64.0" text-anchor="end">20</text>
+<line class="c-base" x1="80" x2="730" y1="370" y2="370"/>
+<line class="c-base" x1="80" x2="80" y1="60" y2="370"/>
+<rect class="zone" x="80.0" y="277.0" width="650.0" height="93.0"/><text class="c-ink c-halo" x="483.0" y="323.5">modes 1 to 6: the screening module's range</text>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz)</title><path class="ln l-us" d="M112.5 356.7 L145.0 343.3 L210.0 316.6 L275.0 289.9 L340.0 263.2 L405.0 236.5 L470.0 209.8 L535.0 183.1 L600.0 156.4 L665.0 129.7 L730.0 103.0"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.05 m/s, 0.9 (mode number)</title><circle class="m-us" cx="112.5" cy="356.7" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.1 m/s, 1.7 (mode number)</title><circle class="m-us" cx="145.0" cy="343.3" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.2 m/s, 3.4 (mode number)</title><circle class="m-us" cx="210.0" cy="316.6" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.3 m/s, 5.2 (mode number)</title><circle class="m-us" cx="275.0" cy="289.9" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.4 m/s, 6.9 (mode number)</title><circle class="m-us" cx="340.0" cy="263.2" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.5 m/s, 8.6 (mode number)</title><circle class="m-us" cx="405.0" cy="236.5" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.6 m/s, 10.3 (mode number)</title><circle class="m-us" cx="470.0" cy="209.8" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.7 m/s, 12.1 (mode number)</title><circle class="m-us" cx="535.0" cy="183.1" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.8 m/s, 13.8 (mode number)</title><circle class="m-us" cx="600.0" cy="156.4" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.9 m/s, 15.5 (mode number)</title><circle class="m-us" cx="665.0" cy="129.7" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 1 m/s, 17.2 (mode number)</title><circle class="m-us" cx="730.0" cy="103.0" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz)</title><path class="ln l-au" d="M112.5 359.1 L145.0 348.2 L210.0 326.4 L275.0 304.6 L340.0 282.8 L405.0 261.0 L470.0 239.2 L535.0 217.4 L600.0 195.6 L665.0 173.8 L730.0 152.0"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.05 m/s, 0.7 (mode number)</title><circle class="m-au" cx="112.5" cy="359.1" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.1 m/s, 1.4 (mode number)</title><circle class="m-au" cx="145.0" cy="348.2" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.2 m/s, 2.8 (mode number)</title><circle class="m-au" cx="210.0" cy="326.4" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.3 m/s, 4.2 (mode number)</title><circle class="m-au" cx="275.0" cy="304.6" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.4 m/s, 5.6 (mode number)</title><circle class="m-au" cx="340.0" cy="282.8" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.5 m/s, 7.0 (mode number)</title><circle class="m-au" cx="405.0" cy="261.0" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.6 m/s, 8.4 (mode number)</title><circle class="m-au" cx="470.0" cy="239.2" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.7 m/s, 9.8 (mode number)</title><circle class="m-au" cx="535.0" cy="217.4" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.8 m/s, 11.3 (mode number)</title><circle class="m-au" cx="600.0" cy="195.6" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.9 m/s, 12.7 (mode number)</title><circle class="m-au" cx="665.0" cy="173.8" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 1 m/s, 14.1 (mode number)</title><circle class="m-au" cx="730.0" cy="152.0" r="4"/></g>
+<text class="c-ink" x="405.0" y="422" text-anchor="middle">Current speed normal to the cable (m/s)</text>
+<text class="c-ink" transform="translate(18 215.0) rotate(-90)" text-anchor="middle">Excited mode number (shedding / first mode)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 4. Mode number that vortex shedding excites in the hanging cable section, against current speed</p>
+Shedding frequency 0.2 U / D divided by the first natural frequency from <code>FrequencyCalculator</code> (taut string, top tension along the whole span, added mass coefficient 1). Tensions assumed; cable data from <a href="#ref-2">[2]</a>. Tension falls toward the sag bend, which lowers the real frequencies and raises the mode numbers.</figcaption>
+</figure>
+
+<div class="tbl-scroll">
+<table id="table-3">
+<caption>Table 3. Vortex shedding against the hanging section's modes</caption>
+<thead><tr><th scope="col">Hang-off tension (kN)</th><th scope="col">Current (m/s)</th><th scope="col">Shedding frequency (Hz)</th><th scope="col">Excited mode (shedding / f1)</th><th scope="col">Reduced velocity, mode 1</th><th scope="col" class="t">Module status, mode 6</th></tr></thead>
+<tbody>
+<tr><td>100</td><td>0.1</td><td>0.109</td><td>1.7</td><td>8.6</td><td class="t">safe</td></tr>
+<tr><td>100</td><td>0.2</td><td>0.217</td><td>3.4</td><td>17.2</td><td class="t">safe</td></tr>
+<tr><td>100</td><td>0.3</td><td>0.326</td><td>5.2</td><td>25.8</td><td class="t">lock-in</td></tr>
+<tr><td>100</td><td>0.5</td><td>0.543</td><td>8.6</td><td>43.1</td><td class="t">lock-in</td></tr>
+<tr><td>100</td><td>0.75</td><td>0.815</td><td>12.9</td><td>64.6</td><td class="t">safe</td></tr>
+<tr><td>100</td><td>1</td><td>1.087</td><td>17.2</td><td>86.1</td><td class="t">safe</td></tr>
+<tr><td>150</td><td>0.1</td><td>0.109</td><td>1.4</td><td>7.0</td><td class="t">safe</td></tr>
+<tr><td>150</td><td>0.2</td><td>0.217</td><td>2.8</td><td>14.1</td><td class="t">safe</td></tr>
+<tr><td>150</td><td>0.3</td><td>0.326</td><td>4.2</td><td>21.1</td><td class="t">marginal</td></tr>
+<tr><td>150</td><td>0.5</td><td>0.543</td><td>7.0</td><td>35.2</td><td class="t">lock-in</td></tr>
+<tr><td>150</td><td>0.75</td><td>0.815</td><td>10.5</td><td>52.7</td><td class="t">marginal</td></tr>
+<tr><td>150</td><td>1</td><td>1.087</td><td>14.1</td><td>70.3</td><td class="t">safe</td></tr>
+</tbody>
+</table>
+<p class="tnote">From <code>VIVScreening.reduced_velocity</code> and <code>check_lock_in</code> (band 4 to 8, "marginal" within 1 of the band). Status for mode 6, the highest the module computes; "safe" at high current means the shedding has passed mode 6, not that the cable is still.</p>
+</div>
+</section>
+
+<section aria-labelledby="s5">
+<h2 id="s5">5. Fatigue: where it bites</h2>
+<ul>
+<li><strong>Hang-off and bend stiffener.</strong> Every floater pitch and roll bends the cable here. The bend stiffener spreads the curvature over its length (4 m in the reference array <a href="#ref-2">[2]</a>), and the reference design finds its maximum curvature at the hang-off in a 30% offset <a href="#ref-2">[2]</a>.</li>
+<li><strong>Hanging section.</strong> VIV cycles from <a href="#s4">Section 4</a>, at frequencies far above the wave frequency, so they count up fast.</li>
+<li><strong>Sag bend, hog bend and touchdown.</strong> Curvature cycles from wave motion; at the touchdown, also abrasion on the seabed.</li>
+<li><strong>The material.</strong> Fatigue life of a power cable is set by its copper or aluminium conductors and steel armour wires, sliding between layers, not by a welded steel detail. DNV-ST-0359 is the standard for wind power plant cables <a href="#ref-9">[9]</a>; DNV-RP-0360 is written for static cables in shallow water <a href="#ref-8">[8]</a>.</li>
+<li><strong>The tool.</strong> <code>riser_fatigue/</code> combines a wave stress histogram and VIV stress cycles into Miner damage with DNV-RP-C203 steel S-N curves, and its touchdown function does the same for a steel catenary riser. A separate article on screening many riser load cases with it is forthcoming. For a cable it would need conductor and armour stress from curvature, and cable S-N curves, neither of which is in the library.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s6">
+<h2 id="s6">6. Where the tools stop</h2>
+<div class="tbl-scroll">
+<table id="table-4">
+<caption>Table 4. Dynamic cable failure modes and the open tool for each</caption>
+<thead><tr><th scope="col" class="t">Zone or failure mode</th><th scope="col" class="t">What is needed</th><th scope="col" class="t">Open tool in <code>digitalmodel</code></th><th scope="col" class="t">Status</th></tr></thead>
+<tbody>
+<tr><td class="t">Span geometry against offset</td><td class="t">Does the cable fit the watch circle at all</td><td class="t"><code>check_watch_circle_vs_cable</code></td><td class="t">Screen, near side only; far side by hand (<a href="#s3">Section 3</a>)</td></tr>
+<tr><td class="t">Local bend radius at hang-off, sag, hog and touchdown</td><td class="t">Curvature along the cable in time</td><td class="t">None closed-form; OrcaFlex workflows exist but need a licence</td><td class="t">Dynamic finite element or lumped mass model</td></tr>
+<tr><td class="t">Tension and touchdown lift-off</td><td class="t">Tension at the hang-off against the working load limit</td><td class="t">None for cables</td><td class="t">Dynamic model</td></tr>
+<tr><td class="t">Vortex-induced vibration</td><td class="t">Multi-mode response and damage</td><td class="t"><code>subsea/viv_analysis/</code>, <code>viv_screening/</code></td><td class="t">Lock-in screen to mode 6 only; flags the need, does not answer it</td></tr>
+<tr><td class="t">Fatigue of conductor and armour</td><td class="t">Cable stress from curvature and tension; cable S-N data</td><td class="t"><code>riser_fatigue/</code> (steel S-N only)</td><td class="t">Not applicable to cables without cable data</td></tr>
+<tr><td class="t">Bend stiffener design</td><td class="t">Stiffener taper against curvature</td><td class="t">None</td><td class="t">Specialist analysis</td></tr>
+<tr><td class="t">Buoyancy module layout</td><td class="t">Lazy-wave shape against offset and current</td><td class="t">None</td><td class="t">Dynamic model</td></tr>
+</tbody>
+</table>
+<p class="tnote">Status from the module docstrings and this article's runs.</p>
+</div>
+<ul>
+<li><strong>Use of the screens.</strong> The near-side check and the far-side arithmetic size the suspended length to within the right range before a dynamic model is built. The VIV screen shows the cable needs a VIV fatigue analysis. Neither is a design check.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s7">
+<h2 id="s7">7. Limits of this article</h2>
+<ul>
+<li><strong>Assumed geometry and tension.</strong> Hang-off depth, still-water span and hang-off tension are assumed. The reference array's own lazy-wave geometry is at 300 m, not 200 m, and its hang-off details are not public.</li>
+<li><strong>Single arc and taut string.</strong> Both idealisations overstate the bend radius and understate the mode numbers. They are used to show the order of size and the direction of each trade, not values for design.</li>
+<li><strong>Insurance figures are estimates.</strong> The 75% to 83% range comes from industry articles quoting loss adjusters; the underlying data are not public. Figures from a specialist insurer appeared only in search snippets and are not used.</li>
+<li><strong>Not found.</strong> Per-site cable lengths of the dynamic cable research project are stated to be confidential <a href="#ref-4">[4]</a>. No public minimum bending radius was found for the research project cables or the Scottish farm cable.</li>
+</ul>
+</section>
+
+<p class="signoff">Draft for owner review, 16 Dec 2026</p>
+
+<section class="li-box" aria-labelledby="linkedin">
+<h2 id="linkedin">For LinkedIn</h2>
+<p><strong>On a floating wind farm, the cable often decides how far the turbine may move.</strong></p>
+<p>Part 5 of the offshore wind series: dynamic inter-array cables, with open screening tools run on a public 66 kV reference cable.</p>
+<ul>
+<li>The IEA 15 MW reference floater keeps its offset under 25 m in 200 m of water to protect the dynamic cable. Cable systems typically tolerate about 30% of depth.</li>
+<li>Toward the touchdown, a span-average check gives bend radii above 113 m against a 2.8 m limit. It cannot fail, and that is the point: the tight bends are local.</li>
+<li>Away from the touchdown, 300 m of cable pulls straight at 36 m of offset; 360 m lasts to 109 m. Extra length buys far-side slack and costs near-side curvature.</li>
+<li>The hanging section's first mode is about 0.06 Hz. At 0.5 m/s of current, vortex shedding excites around mode 9. VIV cannot be screened out; it has to be analysed.</li>
+<li>Cable failures account for about 75% to 83% of offshore wind insurance claims, by industry estimates.</li>
+</ul>
+<p>The article sets out which checks the open tools do and which need a dynamic model.</p>
+<p>Read it here: [link]</p>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<p class="small">All web pages accessed 16 December 2026. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/orcaflex/mooring_design_fowt.py</code> and <code>src/digitalmodel/subsea/viv_analysis/</code>, as of 16 December 2026.</p>
+<ol class="refs">
+<li id="ref-1">C. Allen, A. Viselli, H. Dagher, A. Goupee, E. Gaertner, N. Abbas, M. Hall and G. Barter, <em>Definition of the UMaine VolturnUS-S Reference Platform Developed for the IEA Wind 15-Megawatt Offshore Reference Wind Turbine</em>, NREL/TP-5000-76773, July 2020, pp. 13 to 14 and 26. <a href="https://docs.nlr.gov/docs/fy20osti/76773.pdf">https://docs.nlr.gov/docs/fy20osti/76773.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-2">IEA Wind TCP Task 49, <em>The IEA Wind RFA2 Intermediate-Depth Reference Floating Array Design</em>, May 2026, Section 3.1, Table 3-6 and Section 5, Tables 5-1 to 5-4, pp. 15 and 23 to 26. <a href="https://iea-wind.org/wp-content/uploads/2026/05/IEAWind_Task49_RFA2_Intermediate_Reference_Floating_Array_Report.pdf">https://iea-wind.org/wp-content/uploads/2026/05/IEAWind_Task49_RFA2_Intermediate_Reference_Floating_Array_Report.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-3">S. Cooperman, M. Biglu, M. Hall, D. Mulas Hernando and S. Housner, <em>Representative Project Design Envelope for Floating Offshore Wind Energy: A Focus on the California 2023 Federal Leases</em>, NREL/TP-5000-89988 and BOEM 2024-048, August 2024, Sections 2.1.3 and 2.4.2, in BOEM California Offshore Wind Draft Programmatic EIS, Volume II appendices. <a href="https://www.boem.gov/sites/default/files/documents/renewable-energy/state-activities/2024_1021_CA_PEIS_Vol_II_Appendices_508c_0.pdf">https://www.boem.gov/sites/default/files/documents/renewable-energy/state-activities/2024_1021_CA_PEIS_Vol_II_Appendices_508c_0.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-4">COREWIND (EU Horizon 2020), D3.3 <em>Design practices and guidelines for dynamic cable systems design</em>, May 2023, Table 1 and p. 13. <a href="https://corewind.eu/wp-content/uploads/files/delivery-docs/D3.3.pdf">https://corewind.eu/wp-content/uploads/files/delivery-docs/D3.3.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-5">COREWIND (EU Horizon 2020), D3.1 <em>Review of the state of the art of dynamic cable system design</em>, February 2020, Table 3.3-2 "Initial indicative 66kV cable properties for COREWIND study", p. 27, and p. 47. <a href="https://corewind.eu/wp-content/uploads/files/delivery-docs/D3.1.pdf">https://corewind.eu/wp-content/uploads/files/delivery-docs/D3.1.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-6">DNV, "80% of insurance claims in offshore wind are related to subsea cable failures: how can the industry manage these risks?", article, undated. <a href="https://www.dnv.com/article/80-percent-of-insurance-claims-in-offshore-wind-are-related-to-subsea-cable-failures-how-can-the-industry-manage-these-risks/">https://www.dnv.com/article/80-percent-of-insurance-claims-in-offshore-wind-are-related-to-subsea-cable-failures-how-can-the-industry-manage-these-risks/</a>. Accessed 16 December 2026.</li>
+<li id="ref-7">C. Strang-Moran, "Subsea cable failures: what we know and what we don't", ORE Catapult blog, 19 April 2021. <a href="https://ore.catapult.org.uk/blog/subsea-cable-failuresdont/">https://ore.catapult.org.uk/blog/subsea-cable-failuresdont/</a>. Accessed 16 December 2026.</li>
+<li id="ref-8">DNV, DNV-RP-0360 "Subsea power cables in shallow water", edition March 2016, amended October 2021, product page (cited, not reproduced). <a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-0360-subsea-power-cables-in-shallow-water/">https://www.dnv.com/energy/standards-guidelines/dnv-rp-0360-subsea-power-cables-in-shallow-water/</a>. Accessed 16 December 2026.</li>
+<li id="ref-9">DNV, DNV-ST-0359 "Subsea power cables for wind power plants", edition December 2025, product page (cited, not reproduced). <a href="https://www.dnv.com/energy/standards-guidelines/dnv-st-0359-subsea-power-cables-for-wind-power-plants/">https://www.dnv.com/energy/standards-guidelines/dnv-st-0359-subsea-power-cables-for-wind-power-plants/</a>. Accessed 16 December 2026.</li>
+<li id="ref-10">Kincardine Offshore Wind Ltd, <em>Cable Plan</em>, KOWL-PL-0004-009 Rev C5, 23 March 2020, Sections 2.3 and 2.5, hosted by PNNL Tethys. <a href="https://tethys.pnnl.gov/sites/default/files/publications/kincardine-cable-plan.pdf">https://tethys.pnnl.gov/sites/default/files/publications/kincardine-cable-plan.pdf</a>. Accessed 16 December 2026.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

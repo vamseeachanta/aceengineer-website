@@ -379,6 +379,43 @@ test('noindex exclusions carry no JSON-LD or Open Graph', () => {
   }
 });
 
+describe('offshore wind part 0, geotechnics', () => {
+  const page = 'blog/offshore-wind-foundations-start-with-the-soil.html';
+
+  test('keeps editorial material out of the article', () => {
+    const article = documents.get(page).querySelector('article');
+    expect(article.querySelector('.signoff, .li-box, #linkedin')).toBeNull();
+    expect(article.textContent).not.toMatch(/owner review|publishes the week|\(planned\)|\[link\]/i);
+    expect(article.textContent).not.toMatch(/[\u2013\u2014]|\bwe\b/i);
+  });
+
+  test('matches each accessible chart title to its caption', () => {
+    const figures = documents.get(page).querySelectorAll('article figure');
+    expect(figures).toHaveLength(4);
+    figures.forEach((figure, index) => {
+      const number = index + 1;
+      const svg = figure.querySelector('svg');
+      expect(figure.id).toBe(`figure-${number}`);
+      expect(svg.getAttribute('aria-labelledby')).toBe(`f${number}-t f${number}-d`);
+      expect(svg.querySelector(`title#f${number}-t`).textContent)
+        .toBe(figure.querySelector('figcaption .fig-title').textContent);
+      expect(svg.querySelector(`desc#f${number}-d`).textContent).toBeTruthy();
+    });
+  });
+
+  // Reference values from digitalmodel geotechnical/crosscheck.py and its tests.
+  test('cross-check tables keep the published-case results', () => {
+    const doc = documents.get(page);
+    const cells = id => Array.from(doc.querySelectorAll(`#${id} tbody tr`), row =>
+      Array.from(row.cells, cell => cell.textContent.trim()));
+    expect(cells('table-3')).toContainEqual(
+      ['Clay', 'groundhog, alpha capped at 1.0', '556.2', '45.9', '602.0', '0.0%']);
+    expect(cells('table-5')[0]).toEqual(['Head deflection (in)', '1.99', '2.03', '2.0 to 2.1']);
+    const ratio = (5102.4 / 2952.2 - 1) * 100;
+    expect(doc.querySelector('[aria-labelledby="s5"]').textContent).toContain(`${ratio.toFixed(0)}% more total capacity`);
+  });
+});
+
 test('source metadata meets the required coverage floors', () => {
   const { getHtmlFiles } = require('../../build');
   const sources = getHtmlFiles(path.join(__dirname, '../../content'))
@@ -409,7 +446,8 @@ test('source metadata meets the required coverage floors', () => {
   // plus the HSE statistics and engineering impact article (HSE road map Part 1).
   // plus the fracture mechanics fundamentals article (fitness-for-service Part 2).
   // plus the /mcp/ page for the public read-only MCP server.
-  expect(sources).toHaveLength(177);
+  // plus the offshore wind foundations start with the soil article (Offshore wind Part 0).
+  expect(sources).toHaveLength(178);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],
     ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],

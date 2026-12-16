@@ -55,3 +55,7 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
 - Dependencies: none beyond Node's standard library.
 
 Run `npm test -- --selectProjects mcp-server --runInBand` from the repository root.
+
+Successor: the tools are moving to a Python server built from digitalmodel
+(`docs/mcp/ONE-ENGINE.md`). Add new tools there, not here; the loop is in
+`docs/mcp/DEVELOPMENT.md`.

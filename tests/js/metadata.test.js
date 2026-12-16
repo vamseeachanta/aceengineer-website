@@ -417,6 +417,55 @@ test('source metadata meets the required coverage floors', () => {
   ]) expect(sources.filter(doc => doc.querySelector(selector)).length).toBeGreaterThanOrEqual(floor);
 });
 
+describe('offshore wind article', () => {
+  const doc = documents.get('blog/offshore-wind-farms-what-goes-in-cost-and-limits.html');
+  const copy = selector => doc.querySelector(selector).textContent.replace(/\s+/g, ' ');
+
+  test('keeps editorial material out of the published copy and repository', () => {
+    expect(fs.existsSync(path.join(__dirname, '../../docs/series/offshore-wind.md'))).toBe(false);
+    expect(doc.querySelector('article :is(.signoff, .li-box, #linkedin, aside.series)')).toBeNull();
+    expect(copy('article')).not.toMatch(/owner review|\[link\]|\(planned\)|forthcoming|tool road map/i);
+  });
+
+  test('the 360 MW layout stays within the 90 MVA cable rating at 0.95 power factor', () => {
+    const sizes = [...doc.querySelectorAll('#figure-1 .array-string')]
+      .map(string => string.querySelectorAll('circle.wtg').length);
+    expect(sizes.reduce((sum, count) => sum + count * 15, 0)).toBe(360);
+    for (const count of new Set(sizes)) {
+      const mva = count * 15 / 0.95;
+      expect(mva).toBeLessThanOrEqual(90);
+      expect(copy('#figure-1 desc')).toContain(`${mva.toFixed(1)} MVA`);
+    }
+  });
+
+  test('uses the inclusive BVG total for the electrical share', () => {
+    const costs = new Map([...doc.querySelectorAll('#table-1 tbody tr')]
+      .filter(row => row.cells.length === 3)
+      .map(row => [row.cells[0].textContent, Number(row.cells[1].textContent.replace(/,/g, ''))]));
+    const total = costs.get('Total capital cost');
+    expect(total).toBe(3470000);
+    for (const selector of ['.summary', '#table-2']) {
+      expect(copy(selector)).toMatch(/GBP 3\.47 million per MW[^.]*including contingency and insurance/i);
+    }
+    expect(copy('#table-1 + .tnote')).toContain('includes GBP 343,000 per MW');
+    expect(copy('#table-1')).not.toContain('343,000');
+    expect(copy('#table-3')).toContain('GBP 5,000 per MW for geotechnical surveys');
+
+    const electrical = ['Array cable', 'Export cable', 'Offshore substation', 'Onshore substation']
+      .reduce((sum, name) => sum + costs.get(name), 0);
+    expect(electrical).toBe(630000);
+    expect(copy('[aria-labelledby="s2"]')).toContain(`GBP 630,000 per MW (${(100 * electrical / total).toFixed(1)}%)`);
+  });
+
+  test('shows both AR7 fixed-bottom awards in the text and accessible timeline', () => {
+    for (const selector of ['[aria-labelledby="s3"] > ul', '#figure-4 desc', '#figure-4 svg text', '#figure-4 .pt title']) {
+      const text = [...doc.querySelectorAll(selector)].map(node => node.textContent).join(' ');
+      expect(text).toContain('6,865 MW at GBP 91.20');
+      expect(text).toContain('1,380 MW at GBP 89.49');
+    }
+  });
+});
+
 test('every built page has a nonempty meta description', () => {
   const missing = pages.filter(page => !documents.get(page).querySelector('meta[name="description"]')?.content.trim());
   expect(missing).toEqual([]);

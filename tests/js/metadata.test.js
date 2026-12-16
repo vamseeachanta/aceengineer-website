@@ -409,7 +409,8 @@ test('source metadata meets the required coverage floors', () => {
   // plus the HSE statistics and engineering impact article (HSE road map Part 1).
   // plus the fracture mechanics fundamentals article (fitness-for-service Part 2).
   // plus the /mcp/ page for the public read-only MCP server.
-  expect(sources).toHaveLength(177);
+  // plus the LNG terminal typical designs article (LNG series Part 3) and the LNG and AI data center series page.
+  expect(sources).toHaveLength(179);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],
     ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],

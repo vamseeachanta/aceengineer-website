@@ -3,7 +3,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { JSDOM } = require('jsdom');
 const yaml = require('js-yaml');
-const { builtPages, SITEMAP_EXCLUDE, PAGE_DESCRIPTION_PATTERNS } = require('../../build');
+const { builtPages, canonicalUrlFor, SITEMAP_EXCLUDE, PAGE_DESCRIPTION_PATTERNS } = require('../../build');
 const { COPIED_PAGES } = require('../../scripts/copy-digitalmodel-pages');
 const { buildDrilldown, buildHub } = require('../../scripts/build-drilldown');
 
@@ -416,6 +416,62 @@ test('source metadata meets the required coverage floors', () => {
     ['script[type="application/ld+json"]', 107],
     ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],
   ]) expect(sources.filter(doc => doc.querySelector(selector)).length).toBeGreaterThanOrEqual(floor);
+});
+
+describe('offshore wind articles', () => {
+  const anchors = 'blog/anchors-and-suction-caissons-for-offshore-wind.html';
+  const cables = 'blog/dynamic-inter-array-cables-for-floating-wind.html';
+  const sections = fs.readFileSync(path.join(distDir, 'llms-full.txt'), 'utf8').split('\nURL: ');
+
+  test.each([anchors, cables])('%s excludes editorial material and placeholders', page => {
+    const doc = documents.get(page);
+    const section = sections.find(text => text.startsWith(canonicalUrlFor(page) + '\n'));
+    expect(section).toBeDefined();
+    expect(doc.querySelector('#article .series, #article .signoff, #article .li-box')).toBeNull();
+    for (const text of [doc.documentElement.outerHTML, section]) {
+      expect(text).not.toMatch(/owner (?:review|brief|sign.off)|for linkedin|one part a week|\(planned\)|\[link\]/i);
+    }
+  });
+
+  test('the Mk6 example and Figure 2 use the reference design equation', () => {
+    const doc = documents.get(anchors);
+    const capacity = Math.round(509.96 * 40.36 ** 0.93).toLocaleString('en-US') + ' kN';
+    expect(doc.querySelector('[aria-labelledby="s2"] > ul').textContent).toContain('≈ ' + capacity);
+    const chart = doc.querySelector('#figure-2 svg');
+    expect(chart.querySelector('desc').textContent).toContain(capacity);
+    expect(chart.querySelector('#mk6 title').textContent).toContain(capacity);
+    expect([...chart.querySelectorAll('text')].some(label => label.textContent.includes(capacity))).toBe(true);
+    expect(doc.querySelector('#article').textContent).not.toMatch(/15,?691|no uplift allowed|cannot take uplift/i);
+  });
+
+  test('the local bend radius and curvature limits are reciprocal', () => {
+    const doc = documents.get(cables);
+    const radius = Number(doc.querySelector('#table-1 tbody tr').cells[5].textContent);
+    expect(radius).toBe(2.8);
+    const check = doc.querySelector('#s2 + p').textContent;
+    expect(check).toContain(`R ≥ ${radius} m`);
+    expect(check).toContain(`≤ 1/(${radius} m) ≈ ${(1 / radius).toFixed(3)} m−1`);
+  });
+
+  test('Table 3 distinguishes the shedding frequency ratio from the mode 6 screen', () => {
+    const doc = documents.get(cables);
+    const table = doc.querySelector('#table-3');
+    expect(table.tHead.textContent).toContain('Frequency ratio');
+    expect(doc.querySelector('#article').textContent).not.toMatch(/excited mode|excites mode|locks in some mode|VIV-active/i);
+    const rows = table.tBodies[0].rows;
+    expect(rows).toHaveLength(12);
+    for (const row of rows) {
+      const [tension, speed, shedding, ratio, reduced, band] = [...row.cells].map(cell => cell.textContent);
+      const f1 = { 100: 0.0631, 150: 0.0773 }[tension];
+      const frequency = 0.2 * Number(speed) / 0.184;
+      const vr = Number(speed) / (f1 * 0.184);
+      expect(shedding).toBe(frequency.toFixed(3));
+      expect(ratio).toBe((frequency / f1).toFixed(1));
+      expect(Number(reduced)).toBeCloseTo(vr, 1);
+      const vr6 = vr / 6;
+      expect(band).toBe(vr6 >= 4 && vr6 <= 8 ? 'Inside' : vr6 > 3 && vr6 < 9 ? 'Marginal' : 'Outside');
+    }
+  });
 });
 
 test('every built page has a nonempty meta description', () => {

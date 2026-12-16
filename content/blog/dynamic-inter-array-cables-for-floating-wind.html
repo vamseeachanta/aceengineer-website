@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2026-12-16",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/dynamic-inter-array-cables-for-floating-wind.html",
     "articleSection": "Energy Street · Offshore wind",
-    "wordCount": "3344"
+    "wordCount": "3270"
 }
     </script>
 
@@ -95,9 +95,6 @@ rootPath: "../"
 #ae-dynamic-inter-array-cables-for-floating-wind li ul{margin:.2em 0}
 #ae-dynamic-inter-array-cables-for-floating-wind .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
 #ae-dynamic-inter-array-cables-for-floating-wind .summary h2{border:0;margin-top:10px;padding-top:0}
-#ae-dynamic-inter-array-cables-for-floating-wind .series{border:1px solid var(--line);border-top:4px solid var(--teal);padding:8px 16px;margin:18px 0;font:14px/1.5 system-ui,sans-serif}
-#ae-dynamic-inter-array-cables-for-floating-wind .series p{margin:4px 0}
-#ae-dynamic-inter-array-cables-for-floating-wind .series ul{margin:4px 0}
 #ae-dynamic-inter-array-cables-for-floating-wind figure{margin:22px 0}
 #ae-dynamic-inter-array-cables-for-floating-wind .fig-scroll{overflow-x:auto}
 #ae-dynamic-inter-array-cables-for-floating-wind svg.chart{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line)}
@@ -114,9 +111,6 @@ rootPath: "../"
 #ae-dynamic-inter-array-cables-for-floating-wind .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
 #ae-dynamic-inter-array-cables-for-floating-wind .refs{font:14px/1.5 system-ui,sans-serif}
 #ae-dynamic-inter-array-cables-for-floating-wind .refs li{margin:.35em 0;overflow-wrap:anywhere}
-#ae-dynamic-inter-array-cables-for-floating-wind .li-box{border:1px dashed var(--box-line);padding:6px 18px 10px;margin:28px 0;font:15px/1.55 system-ui,sans-serif}
-#ae-dynamic-inter-array-cables-for-floating-wind .li-box h2{border:0;margin-top:8px;padding-top:0}
-#ae-dynamic-inter-array-cables-for-floating-wind .signoff{font:600 14px system-ui,sans-serif;color:var(--ink2);margin-top:22px}
 #ae-dynamic-inter-array-cables-for-floating-wind .follow{margin-top:28px}
 #ae-dynamic-inter-array-cables-for-floating-wind svg .c-bg{fill:var(--bg)}
 #ae-dynamic-inter-array-cables-for-floating-wind svg .c-band{fill:var(--band)}
@@ -188,40 +182,21 @@ rootPath: "../"
 
 <article id="article">
 <p class="label">Energy Street · Offshore wind · Part 5</p>
-<p class="small">r1, 16 Dec 2026 · draft for owner review</p>
 <h1>Dynamic inter-array cables for floating wind: offset, bend radius and VIV</h1>
 
 <section class="summary" aria-labelledby="summary">
 <h2 id="summary">Summary</h2>
 <ul>
-<li><strong>The dynamic cable, not the mooring, often sets how far a floating turbine may move.</strong>
+<li><strong>The dynamic cable often sets how far a floating turbine may move.</strong>
 <ul>
 <li>The IEA 15 MW reference floater's chain was sized to keep its offset under 25 m in 200 m of water "to limit design constraints on a dynamic electrical umbilical" <a href="#ref-1">[1]</a>. A dynamic cable design guide puts the typical limit a cable system tolerates at about 30% of depth <a href="#ref-4">[4]</a>.</li>
 <li>Cable failures are the largest single source of offshore wind insurance claims and losses, about 75% to 83% by industry estimates <a href="#ref-6">[6]</a>, <a href="#ref-7">[7]</a>.</li>
 </ul></li>
 <li><strong>Toward the touchdown, a closed-form screen says the span bends no tighter than about 113 m.</strong> That is 40 times the 2.8 m minimum bending radius of a reference 66 kV cable, so the check passes at every offset to 35% of depth (<a href="#figure-2">Figure 2</a>). It cannot fail for this cable, because it sees only the span-average arc. The tight bends at the hang-off, sag bend and touchdown need a dynamic model.</li>
 <li><strong>Away from the touchdown, the cable runs out of slack.</strong> In the same geometry, 300 m of suspended cable pulls straight at 36 m of offset, 330 m at 73 m and 360 m at 109 m (<a href="#figure-3">Figure 3</a>). Cable length is set by the far side, and extra length makes the near side bend tighter.</li>
-<li><strong>Vortex-induced vibration cannot be screened out.</strong> The hanging section's first mode is about 0.06 Hz, so any current above about 0.06 m/s locks in some mode. At 0.5 m/s the shedding excites mode 9 or so (<a href="#figure-4">Figure 4</a>). The answer is a multi-mode VIV fatigue analysis, not a pass or fail.</li>
+<li><strong>The screen flags potential vortex-induced vibration (VIV).</strong> At 0.5 m/s, mode 6 falls within the screening band at both assumed tensions. The calculation covers modes 1 to 6. Predicting vibration amplitude and fatigue requires a multi-mode response analysis (<a href="#figure-4">Figure 4</a>, <a href="#table-3">Table 3</a>).</li>
 </ul>
 </section>
-
-<aside class="series" aria-label="Series">
-<p><strong>Series: Offshore wind farms.</strong> One part a week from January 2027. Each part reuses an engineering tool or article already built and states where the tools stop.</p>
-<ol>
-<li>What goes in, what it costs and what limits them (planned).</li>
-<li>Monopiles and jackets: choosing a fixed foundation by water depth and seabed (planned).</li>
-<li>Floating wind mooring against water depth: catenary, taut and tension leg (planned).</li>
-<li>Anchors and suction caissons for wind (planned).</li>
-<li>Dynamic inter-array cables for floating wind (this article).</li>
-<li>Installation weather windows for wind farms (planned).</li>
-<li>Fatigue of welded details in wind foundations (planned).</li>
-<li>Corrosion and cathodic protection of wind foundations (planned).</li>
-<li>What floating wind costs: a levelised cost walk-through (planned).</li>
-<li>Turbine and tower loads in brief: where the tools stop (planned).</li>
-<li>Decommissioning and repowering (planned).</li>
-</ol>
-<p>This article stands alone. It does not rely on the others being published.</p>
-</aside>
 
 <nav aria-label="Contents"><p class="small"><a href="#s1">1. What a dynamic cable is</a> · <a href="#s2">2. Near-side offset and bend radius</a> · <a href="#s3">3. Far-side offset and slack</a> · <a href="#s4">4. Vortex-induced vibration</a> · <a href="#s5">5. Fatigue</a> · <a href="#s6">6. Where the tools stop</a> · <a href="#s7">7. Limits of this article</a> · <a href="#references">References</a></p></nav>
 
@@ -303,7 +278,7 @@ Schematic. Section lengths, bend stiffener and the 10% clearance rules from the 
 
 <section aria-labelledby="s2">
 <h2 id="s2">2. Near-side offset: does the cable bend too tight?</h2>
-<p>When the floater moves toward the touchdown, the gap between hang-off and touchdown shortens and the cable must bend more. The check is whether its curvature stays above the minimum bending radius everywhere.</p>
+<p>When the floater moves toward the touchdown, the gap between hang-off and touchdown shortens and the cable must bend more. The reference cable requires a local bend radius R ≥ 2.8 m everywhere <a href="#ref-2">[2]</a>. Equivalently, the curvature magnitude must satisfy κ = 1/R ≤ 1/(2.8 m) ≈ 0.357 m<sup>−1</sup>.</p>
 <ul>
 <li><strong>The tool.</strong> <code>digitalmodel</code> <code>orcaflex/mooring_design_fowt.py</code>, <code>check_watch_circle_vs_cable</code>, models the suspended cable as one circular arc of fixed length between hang-off and touchdown, moves the floater the full watch circle toward the touchdown, and returns the arc radius and its margin over the cable's limit.
 <ul>
@@ -451,9 +426,9 @@ Chord geometry of the same case as Figure 2; straight cable confirmed by <code>_
 
 <section aria-labelledby="s4">
 <h2 id="s4">4. Vortex-induced vibration of the hanging section</h2>
-<p>Current flowing past the cable sheds vortices at a frequency set by the current speed and the cable diameter. When that frequency is near a natural frequency of the cable, the cable locks in and vibrates across the flow. Each cycle is a fatigue cycle.</p>
+<p>Current flowing past the cable sheds vortices at a frequency set by the current speed and the cable diameter. When the shedding frequency approaches a natural frequency, lock-in is possible. Actual lock-in involves synchronisation of vortex shedding and structural motion. Damping and the ratio of structural mass to displaced water mass also influence the response <a href="#ref-11">[11]</a>.</p>
 <ul>
-<li><strong>The tool.</strong> <code>subsea/viv_analysis/</code>: <code>FrequencyCalculator</code> gives natural frequencies for modes 1 to 6, here as a taut string, and <code>VIVScreening</code> gives the reduced velocity V<sub>r</sub> = U / (f<sub>n</sub> D), the lock-in check for V<sub>r</sub> between 4 and 8, and the current at which a mode reaches V<sub>r</sub> = 5. The same screen is used for risers and free spans; a separate article on that screen is forthcoming.</li>
+<li><strong>The tool.</strong> <code>subsea/viv_analysis/</code>: <code>FrequencyCalculator</code> gives natural frequencies for modes 1 to 6, here as a taut string, and <code>VIVScreening</code> gives the reduced velocity V<sub>r</sub> = U / (f<sub>n</sub> D), a screen for possible lock-in at V<sub>r</sub> between 4 and 8, and the current at which a mode reaches V<sub>r</sub> = 5.</li>
 <li><strong>The case.</strong> The 275 m hanging section of the reference array cable, 184 mm and 55.76 kg/m <a href="#ref-2">[2]</a>, entered as a solid section of equal mass per metre. Hang-off tension of 100 and 150 kN is assumed; the submerged weight is 280 N/m, so the hanging section alone weighs 77 kN and both tensions pass the module's positive-tension check.</li>
 <li><strong>The call.</strong>
 <pre><code>from digitalmodel.subsea.viv_analysis.models import TubularMember, MaterialProperties, BoundaryCondition
@@ -467,21 +442,21 @@ VIVScreening().critical_current_velocity(cable, mode=1, vr_target=5.0)     # 0.0
 VIVScreening().critical_current_velocity(cable, mode=6, vr_target=5.0)     # 0.348 m/s</code></pre></li>
 <li><strong>The result.</strong>
 <ul>
-<li>The first mode is 0.063 Hz at 100 kN and 0.077 Hz at 150 kN. Mode 1 reaches lock-in at 0.06 to 0.07 m/s of current, and mode 6 at 0.35 to 0.43 m/s.</li>
-<li>Higher modes are spaced by the first mode frequency, so as current rises the cable passes from one lock-in band to the next. At 0.5 m/s the shedding frequency is 0.54 Hz, about mode 9 at 100 kN and mode 7 at 150 kN (<a href="#figure-4">Figure 4</a>, <a href="#table-3">Table 3</a>).</li>
-<li>Reading only mode 1, the reduced velocity at 0.5 m/s is 43, far above the band, and a mode-1 screen would call the cable clear. It is not: a higher mode is locked in.</li>
+<li>The first mode is 0.063 Hz at 100 kN and 0.077 Hz at 150 kN. For a Strouhal number of 0.2, the estimated shedding frequency equals the natural frequency at V<sub>r</sub> = 5. This corresponds to currents of 0.06 to 0.07 m/s for mode 1 and 0.35 to 0.43 m/s for mode 6.</li>
+<li>At 0.5 m/s, the estimated shedding frequency is 0.2 × 0.5 / 0.184 ≈ 0.543 Hz. Dividing by the first natural frequency gives 8.6 at 100 kN and 7.0 at 150 kN. Both ratios exceed six. The screen cannot establish a response in higher modes (<a href="#figure-4">Figure 4</a>, <a href="#table-3">Table 3</a>).</li>
+<li>At the same current, the reduced velocity for mode 1 is 43.1 at 100 kN and 35.2 at 150 kN. In the taut-string model the sixth natural frequency is six times the first, so the corresponding mode 6 values are 7.2 and 5.9. Both fall inside the screening band of 4 to 8.</li>
 </ul></li>
-<li><strong>What follows.</strong> A dynamic cable in any real current is VIV-active. The question is how much fatigue damage the vibration does, which needs a multi-mode response model (SHEAR7 or VIVANA class) and the cable's own fatigue curves. The <code>viv_screening/</code> workflow in the library adds annual Miner damage for a lock-in case, but with steel S-N curves.</li>
+<li><strong>What follows.</strong> The screen gives neither vibration amplitude nor cycle count. To estimate fatigue damage, use a multi-mode response model with the site current profile, cable damping and cable fatigue curves. The <code>viv_screening/</code> workflow in the library adds annual Miner damage for a lock-in case, but with steel S-N curves.</li>
 </ul>
 
 <figure id="figure-4">
 <div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f4-t f4-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
-<title id="f4-t">Figure 4. Mode number that vortex shedding excites in the hanging cable section, against current speed</title>
-<desc id="f4-d">Line chart. Ratio of vortex shedding frequency (Strouhal number 0.2, diameter 184 mm) to the first natural frequency of a 275 m taut-string cable section, against current speed from 0.05 to 1.0 m/s. 100 kN: f1 0.0631 Hz, 0.1 m/s mode 1.7, 0.5 m/s mode 8.6, 1.0 m/s mode 17.2; 150 kN: f1 0.0773 Hz, 0.1 m/s mode 1.4, 0.5 m/s mode 7.0, 1.0 m/s mode 14.1. A shaded band marks modes 1 to 6, the range the screening module computes. Above about 0.35 to 0.45 m/s the excited mode is above 6.</desc>
+<title id="f4-t">Figure 4. Ratio of shedding frequency to first natural frequency against current speed</title>
+<desc id="f4-d">Line chart. Ratio of vortex shedding frequency (Strouhal number 0.2, diameter 184 mm) to the first natural frequency of a 275 m taut-string cable section, against current speed from 0.05 to 1.0 m/s. 100 kN: f1 0.0631 Hz, 0.1 m/s ratio 1.7, 0.5 m/s ratio 8.6, 1.0 m/s ratio 17.2; 150 kN: f1 0.0773 Hz, 0.1 m/s ratio 1.4, 0.5 m/s ratio 7.0, 1.0 m/s ratio 14.1. The shaded region covers frequency ratios from 1 to 6, corresponding to the range of natural frequencies calculated by the taut-string model.</desc>
 <rect class="c-bg" width="760" height="440"/>
 <line class="ln l-us" x1="80" y1="20" x2="104" y2="20"/><text class="c-ink" x="110" y="25">Hang-off tension 100 kN (f1 = 0.063 Hz)</text>
 <line class="ln l-au" x1="412.8" y1="20" x2="436.8" y2="20"/><text class="c-ink" x="442.8" y="25">Hang-off tension 150 kN (f1 = 0.077 Hz)</text>
-<text class="c-mut" x="80" y="46">Taut-string frequencies from the module; the cable crosses lock-in of one mode after another as current rises.</text>
+<text class="c-mut" x="80" y="46">Above a ratio of 6, the shedding frequency exceeds the highest natural frequency calculated.</text>
 <line class="c-grid" x1="80.0" x2="80.0" y1="60" y2="370"/>
 <text class="c-mut" x="80.0" y="388" text-anchor="middle">0</text>
 <line class="c-grid" x1="210.0" x2="210.0" y1="60" y2="370"/>
@@ -508,58 +483,58 @@ VIVScreening().critical_current_velocity(cable, mode=6, vr_target=5.0)     # 0.3
 <text class="c-mut" x="72" y="64.0" text-anchor="end">20</text>
 <line class="c-base" x1="80" x2="730" y1="370" y2="370"/>
 <line class="c-base" x1="80" x2="80" y1="60" y2="370"/>
-<rect class="zone" x="80.0" y="277.0" width="650.0" height="93.0"/><text class="c-ink c-halo" x="483.0" y="323.5">modes 1 to 6: the screening module's range</text>
+<rect class="zone" x="80.0" y="277.0" width="650.0" height="77.5"/><text class="c-ink c-halo" x="483.0" y="323.5">frequency range of modes 1 to 6</text>
 <g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz)</title><path class="ln l-us" d="M112.5 356.7 L145.0 343.3 L210.0 316.6 L275.0 289.9 L340.0 263.2 L405.0 236.5 L470.0 209.8 L535.0 183.1 L600.0 156.4 L665.0 129.7 L730.0 103.0"/></g>
-<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.05 m/s, 0.9 (mode number)</title><circle class="m-us" cx="112.5" cy="356.7" r="4"/></g>
-<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.1 m/s, 1.7 (mode number)</title><circle class="m-us" cx="145.0" cy="343.3" r="4"/></g>
-<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.2 m/s, 3.4 (mode number)</title><circle class="m-us" cx="210.0" cy="316.6" r="4"/></g>
-<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.3 m/s, 5.2 (mode number)</title><circle class="m-us" cx="275.0" cy="289.9" r="4"/></g>
-<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.4 m/s, 6.9 (mode number)</title><circle class="m-us" cx="340.0" cy="263.2" r="4"/></g>
-<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.5 m/s, 8.6 (mode number)</title><circle class="m-us" cx="405.0" cy="236.5" r="4"/></g>
-<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.6 m/s, 10.3 (mode number)</title><circle class="m-us" cx="470.0" cy="209.8" r="4"/></g>
-<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.7 m/s, 12.1 (mode number)</title><circle class="m-us" cx="535.0" cy="183.1" r="4"/></g>
-<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.8 m/s, 13.8 (mode number)</title><circle class="m-us" cx="600.0" cy="156.4" r="4"/></g>
-<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.9 m/s, 15.5 (mode number)</title><circle class="m-us" cx="665.0" cy="129.7" r="4"/></g>
-<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 1 m/s, 17.2 (mode number)</title><circle class="m-us" cx="730.0" cy="103.0" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.05 m/s, 0.9 (frequency ratio)</title><circle class="m-us" cx="112.5" cy="356.7" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.1 m/s, 1.7 (frequency ratio)</title><circle class="m-us" cx="145.0" cy="343.3" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.2 m/s, 3.4 (frequency ratio)</title><circle class="m-us" cx="210.0" cy="316.6" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.3 m/s, 5.2 (frequency ratio)</title><circle class="m-us" cx="275.0" cy="289.9" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.4 m/s, 6.9 (frequency ratio)</title><circle class="m-us" cx="340.0" cy="263.2" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.5 m/s, 8.6 (frequency ratio)</title><circle class="m-us" cx="405.0" cy="236.5" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.6 m/s, 10.3 (frequency ratio)</title><circle class="m-us" cx="470.0" cy="209.8" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.7 m/s, 12.1 (frequency ratio)</title><circle class="m-us" cx="535.0" cy="183.1" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.8 m/s, 13.8 (frequency ratio)</title><circle class="m-us" cx="600.0" cy="156.4" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 0.9 m/s, 15.5 (frequency ratio)</title><circle class="m-us" cx="665.0" cy="129.7" r="4"/></g>
+<g class="pt"><title>Hang-off tension 100 kN (f1 = 0.063 Hz): 1 m/s, 17.2 (frequency ratio)</title><circle class="m-us" cx="730.0" cy="103.0" r="4"/></g>
 <g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz)</title><path class="ln l-au" d="M112.5 359.1 L145.0 348.2 L210.0 326.4 L275.0 304.6 L340.0 282.8 L405.0 261.0 L470.0 239.2 L535.0 217.4 L600.0 195.6 L665.0 173.8 L730.0 152.0"/></g>
-<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.05 m/s, 0.7 (mode number)</title><circle class="m-au" cx="112.5" cy="359.1" r="4"/></g>
-<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.1 m/s, 1.4 (mode number)</title><circle class="m-au" cx="145.0" cy="348.2" r="4"/></g>
-<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.2 m/s, 2.8 (mode number)</title><circle class="m-au" cx="210.0" cy="326.4" r="4"/></g>
-<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.3 m/s, 4.2 (mode number)</title><circle class="m-au" cx="275.0" cy="304.6" r="4"/></g>
-<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.4 m/s, 5.6 (mode number)</title><circle class="m-au" cx="340.0" cy="282.8" r="4"/></g>
-<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.5 m/s, 7.0 (mode number)</title><circle class="m-au" cx="405.0" cy="261.0" r="4"/></g>
-<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.6 m/s, 8.4 (mode number)</title><circle class="m-au" cx="470.0" cy="239.2" r="4"/></g>
-<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.7 m/s, 9.8 (mode number)</title><circle class="m-au" cx="535.0" cy="217.4" r="4"/></g>
-<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.8 m/s, 11.3 (mode number)</title><circle class="m-au" cx="600.0" cy="195.6" r="4"/></g>
-<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.9 m/s, 12.7 (mode number)</title><circle class="m-au" cx="665.0" cy="173.8" r="4"/></g>
-<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 1 m/s, 14.1 (mode number)</title><circle class="m-au" cx="730.0" cy="152.0" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.05 m/s, 0.7 (frequency ratio)</title><circle class="m-au" cx="112.5" cy="359.1" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.1 m/s, 1.4 (frequency ratio)</title><circle class="m-au" cx="145.0" cy="348.2" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.2 m/s, 2.8 (frequency ratio)</title><circle class="m-au" cx="210.0" cy="326.4" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.3 m/s, 4.2 (frequency ratio)</title><circle class="m-au" cx="275.0" cy="304.6" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.4 m/s, 5.6 (frequency ratio)</title><circle class="m-au" cx="340.0" cy="282.8" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.5 m/s, 7.0 (frequency ratio)</title><circle class="m-au" cx="405.0" cy="261.0" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.6 m/s, 8.4 (frequency ratio)</title><circle class="m-au" cx="470.0" cy="239.2" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.7 m/s, 9.8 (frequency ratio)</title><circle class="m-au" cx="535.0" cy="217.4" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.8 m/s, 11.3 (frequency ratio)</title><circle class="m-au" cx="600.0" cy="195.6" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 0.9 m/s, 12.7 (frequency ratio)</title><circle class="m-au" cx="665.0" cy="173.8" r="4"/></g>
+<g class="pt"><title>Hang-off tension 150 kN (f1 = 0.077 Hz): 1 m/s, 14.1 (frequency ratio)</title><circle class="m-au" cx="730.0" cy="152.0" r="4"/></g>
 <text class="c-ink" x="405.0" y="422" text-anchor="middle">Current speed normal to the cable (m/s)</text>
-<text class="c-ink" transform="translate(18 215.0) rotate(-90)" text-anchor="middle">Excited mode number (shedding / first mode)</text>
+<text class="c-ink" transform="translate(18 215.0) rotate(-90)" text-anchor="middle">Frequency ratio (shedding / first mode)</text>
 </svg></div>
-<figcaption><p class="fig-title">Figure 4. Mode number that vortex shedding excites in the hanging cable section, against current speed</p>
-Shedding frequency 0.2 U / D divided by the first natural frequency from <code>FrequencyCalculator</code> (taut string, top tension along the whole span, added mass coefficient 1). Tensions assumed; cable data from <a href="#ref-2">[2]</a>. Tension falls toward the sag bend, which lowers the real frequencies and raises the mode numbers.</figcaption>
+<figcaption><p class="fig-title">Figure 4. Ratio of shedding frequency to first natural frequency against current speed</p>
+Shedding frequency 0.2 U / D divided by the first natural frequency from <code>FrequencyCalculator</code> (taut string, top tension along the whole span, added mass coefficient 1). Cable data from <a href="#ref-2">[2]</a>. The shaded band shows where the shedding frequency lies between the first and sixth natural frequencies. The graph shows frequency proximity only.</figcaption>
 </figure>
 
 <div class="tbl-scroll">
 <table id="table-3">
-<caption>Table 3. Vortex shedding against the hanging section's modes</caption>
-<thead><tr><th scope="col">Hang-off tension (kN)</th><th scope="col">Current (m/s)</th><th scope="col">Shedding frequency (Hz)</th><th scope="col">Excited mode (shedding / f1)</th><th scope="col">Reduced velocity, mode 1</th><th scope="col" class="t">Module status, mode 6</th></tr></thead>
+<caption>Table 3. Shedding frequency, frequency ratio and mode 6 screening results</caption>
+<thead><tr><th scope="col">Hang-off tension (kN)</th><th scope="col">Current (m/s)</th><th scope="col">Shedding frequency (Hz)</th><th scope="col">Frequency ratio (shedding / f1)</th><th scope="col">Reduced velocity, mode 1</th><th scope="col" class="t">Mode 6 screening band</th></tr></thead>
 <tbody>
-<tr><td>100</td><td>0.1</td><td>0.109</td><td>1.7</td><td>8.6</td><td class="t">safe</td></tr>
-<tr><td>100</td><td>0.2</td><td>0.217</td><td>3.4</td><td>17.2</td><td class="t">safe</td></tr>
-<tr><td>100</td><td>0.3</td><td>0.326</td><td>5.2</td><td>25.8</td><td class="t">lock-in</td></tr>
-<tr><td>100</td><td>0.5</td><td>0.543</td><td>8.6</td><td>43.1</td><td class="t">lock-in</td></tr>
-<tr><td>100</td><td>0.75</td><td>0.815</td><td>12.9</td><td>64.6</td><td class="t">safe</td></tr>
-<tr><td>100</td><td>1</td><td>1.087</td><td>17.2</td><td>86.1</td><td class="t">safe</td></tr>
-<tr><td>150</td><td>0.1</td><td>0.109</td><td>1.4</td><td>7.0</td><td class="t">safe</td></tr>
-<tr><td>150</td><td>0.2</td><td>0.217</td><td>2.8</td><td>14.1</td><td class="t">safe</td></tr>
-<tr><td>150</td><td>0.3</td><td>0.326</td><td>4.2</td><td>21.1</td><td class="t">marginal</td></tr>
-<tr><td>150</td><td>0.5</td><td>0.543</td><td>7.0</td><td>35.2</td><td class="t">lock-in</td></tr>
-<tr><td>150</td><td>0.75</td><td>0.815</td><td>10.5</td><td>52.7</td><td class="t">marginal</td></tr>
-<tr><td>150</td><td>1</td><td>1.087</td><td>14.1</td><td>70.3</td><td class="t">safe</td></tr>
+<tr><td>100</td><td>0.1</td><td>0.109</td><td>1.7</td><td>8.6</td><td class="t">Outside</td></tr>
+<tr><td>100</td><td>0.2</td><td>0.217</td><td>3.4</td><td>17.2</td><td class="t">Outside</td></tr>
+<tr><td>100</td><td>0.3</td><td>0.326</td><td>5.2</td><td>25.8</td><td class="t">Inside</td></tr>
+<tr><td>100</td><td>0.5</td><td>0.543</td><td>8.6</td><td>43.1</td><td class="t">Inside</td></tr>
+<tr><td>100</td><td>0.75</td><td>0.815</td><td>12.9</td><td>64.6</td><td class="t">Outside</td></tr>
+<tr><td>100</td><td>1</td><td>1.087</td><td>17.2</td><td>86.1</td><td class="t">Outside</td></tr>
+<tr><td>150</td><td>0.1</td><td>0.109</td><td>1.4</td><td>7.0</td><td class="t">Outside</td></tr>
+<tr><td>150</td><td>0.2</td><td>0.217</td><td>2.8</td><td>14.1</td><td class="t">Outside</td></tr>
+<tr><td>150</td><td>0.3</td><td>0.326</td><td>4.2</td><td>21.1</td><td class="t">Marginal</td></tr>
+<tr><td>150</td><td>0.5</td><td>0.543</td><td>7.0</td><td>35.2</td><td class="t">Inside</td></tr>
+<tr><td>150</td><td>0.75</td><td>0.815</td><td>10.5</td><td>52.7</td><td class="t">Marginal</td></tr>
+<tr><td>150</td><td>1</td><td>1.087</td><td>14.1</td><td>70.3</td><td class="t">Outside</td></tr>
 </tbody>
 </table>
-<p class="tnote">From <code>VIVScreening.reduced_velocity</code> and <code>check_lock_in</code> (band 4 to 8, "marginal" within 1 of the band). Status for mode 6, the highest the module computes; "safe" at high current means the shedding has passed mode 6, not that the cable is still.</p>
+<p class="tnote"><code>VIVScreening.check_lock_in</code> flags potential lock-in when the mode 6 reduced velocity is between 4 and 8. Marginal results lie within one unit outside that band. The classification applies only to mode 6 and cannot establish whether the cable vibrates.</p>
 </div>
 </section>
 
@@ -567,10 +542,10 @@ Shedding frequency 0.2 U / D divided by the first natural frequency from <code>F
 <h2 id="s5">5. Fatigue: where it bites</h2>
 <ul>
 <li><strong>Hang-off and bend stiffener.</strong> Every floater pitch and roll bends the cable here. The bend stiffener spreads the curvature over its length (4 m in the reference array <a href="#ref-2">[2]</a>), and the reference design finds its maximum curvature at the hang-off in a 30% offset <a href="#ref-2">[2]</a>.</li>
-<li><strong>Hanging section.</strong> VIV cycles from <a href="#s4">Section 4</a>, at frequencies far above the wave frequency, so they count up fast.</li>
+<li><strong>Hanging section.</strong> If VIV develops, the vibration amplitude and frequency determine the extra stress cycles. The screen in <a href="#s4">Section 4</a> cannot quantify them.</li>
 <li><strong>Sag bend, hog bend and touchdown.</strong> Curvature cycles from wave motion; at the touchdown, also abrasion on the seabed.</li>
 <li><strong>The material.</strong> Fatigue life of a power cable is set by its copper or aluminium conductors and steel armour wires, sliding between layers, not by a welded steel detail. DNV-ST-0359 is the standard for wind power plant cables <a href="#ref-9">[9]</a>; DNV-RP-0360 is written for static cables in shallow water <a href="#ref-8">[8]</a>.</li>
-<li><strong>The tool.</strong> <code>riser_fatigue/</code> combines a wave stress histogram and VIV stress cycles into Miner damage with DNV-RP-C203 steel S-N curves, and its touchdown function does the same for a steel catenary riser. A separate article on screening many riser load cases with it is forthcoming. For a cable it would need conductor and armour stress from curvature, and cable S-N curves, neither of which is in the library.</li>
+<li><strong>The tool.</strong> <code>riser_fatigue/</code> combines a wave stress histogram and VIV stress cycles into Miner damage with steel S-N curves. Its touchdown function uses DNV-RP-C203 curves for a steel catenary riser <a href="#ref-12">[12]</a>. For a cable it would need conductor and armour stress from curvature, and cable S-N curves, neither of which is in the library.</li>
 </ul>
 </section>
 
@@ -584,7 +559,7 @@ Shedding frequency 0.2 U / D divided by the first natural frequency from <code>F
 <tr><td class="t">Span geometry against offset</td><td class="t">Does the cable fit the watch circle at all</td><td class="t"><code>check_watch_circle_vs_cable</code></td><td class="t">Screen, near side only; far side by hand (<a href="#s3">Section 3</a>)</td></tr>
 <tr><td class="t">Local bend radius at hang-off, sag, hog and touchdown</td><td class="t">Curvature along the cable in time</td><td class="t">None closed-form; OrcaFlex workflows exist but need a licence</td><td class="t">Dynamic finite element or lumped mass model</td></tr>
 <tr><td class="t">Tension and touchdown lift-off</td><td class="t">Tension at the hang-off against the working load limit</td><td class="t">None for cables</td><td class="t">Dynamic model</td></tr>
-<tr><td class="t">Vortex-induced vibration</td><td class="t">Multi-mode response and damage</td><td class="t"><code>subsea/viv_analysis/</code>, <code>viv_screening/</code></td><td class="t">Lock-in screen to mode 6 only; flags the need, does not answer it</td></tr>
+<tr><td class="t">Vortex-induced vibration</td><td class="t">Multi-mode response and damage</td><td class="t"><code>subsea/viv_analysis/</code>, <code>viv_screening/</code></td><td class="t">Potential lock-in for modes 1 to 6 only</td></tr>
 <tr><td class="t">Fatigue of conductor and armour</td><td class="t">Cable stress from curvature and tension; cable S-N data</td><td class="t"><code>riser_fatigue/</code> (steel S-N only)</td><td class="t">Not applicable to cables without cable data</td></tr>
 <tr><td class="t">Bend stiffener design</td><td class="t">Stiffener taper against curvature</td><td class="t">None</td><td class="t">Specialist analysis</td></tr>
 <tr><td class="t">Buoyancy module layout</td><td class="t">Lazy-wave shape against offset and current</td><td class="t">None</td><td class="t">Dynamic model</td></tr>
@@ -601,27 +576,10 @@ Shedding frequency 0.2 U / D divided by the first natural frequency from <code>F
 <h2 id="s7">7. Limits of this article</h2>
 <ul>
 <li><strong>Assumed geometry and tension.</strong> Hang-off depth, still-water span and hang-off tension are assumed. The reference array's own lazy-wave geometry is at 300 m, not 200 m, and its hang-off details are not public.</li>
-<li><strong>Single arc and taut string.</strong> Both idealisations overstate the bend radius and understate the mode numbers. They are used to show the order of size and the direction of each trade, not values for design.</li>
-<li><strong>Insurance figures are estimates.</strong> The 75% to 83% range comes from industry articles quoting loss adjusters; the underlying data are not public. Figures from a specialist insurer appeared only in search snippets and are not used.</li>
-<li><strong>Not found.</strong> Per-site cable lengths of the dynamic cable research project are stated to be confidential <a href="#ref-4">[4]</a>. No public minimum bending radius was found for the research project cables or the Scottish farm cable.</li>
+<li><strong>Single arc and taut string.</strong> The single arc can miss tight local bends. The taut string assumes uniform tension, although tension decreases toward the sag bend. This affects the natural frequencies and the calculated frequency ratios.</li>
+<li><strong>Insurance figures are estimates.</strong> Industry articles that quote loss adjusters give a range of 75% to 83%. The underlying data are not public.</li>
+<li><strong>Project data.</strong> The cable research project treats site-specific lengths as confidential <a href="#ref-4">[4]</a>. The 2.8 m bending limit applies only to the reference array cable in <a href="#table-1">Table 1</a>.</li>
 </ul>
-</section>
-
-<p class="signoff">Draft for owner review, 16 Dec 2026</p>
-
-<section class="li-box" aria-labelledby="linkedin">
-<h2 id="linkedin">For LinkedIn</h2>
-<p><strong>On a floating wind farm, the cable often decides how far the turbine may move.</strong></p>
-<p>Part 5 of the offshore wind series: dynamic inter-array cables, with open screening tools run on a public 66 kV reference cable.</p>
-<ul>
-<li>The IEA 15 MW reference floater keeps its offset under 25 m in 200 m of water to protect the dynamic cable. Cable systems typically tolerate about 30% of depth.</li>
-<li>Toward the touchdown, a span-average check gives bend radii above 113 m against a 2.8 m limit. It cannot fail, and that is the point: the tight bends are local.</li>
-<li>Away from the touchdown, 300 m of cable pulls straight at 36 m of offset; 360 m lasts to 109 m. Extra length buys far-side slack and costs near-side curvature.</li>
-<li>The hanging section's first mode is about 0.06 Hz. At 0.5 m/s of current, vortex shedding excites around mode 9. VIV cannot be screened out; it has to be analysed.</li>
-<li>Cable failures account for about 75% to 83% of offshore wind insurance claims, by industry estimates.</li>
-</ul>
-<p>The article sets out which checks the open tools do and which need a dynamic model.</p>
-<p>Read it here: [link]</p>
 </section>
 
 <section aria-labelledby="references">
@@ -634,10 +592,12 @@ Shedding frequency 0.2 U / D divided by the first natural frequency from <code>F
 <li id="ref-4">COREWIND (EU Horizon 2020), D3.3 <em>Design practices and guidelines for dynamic cable systems design</em>, May 2023, Table 1 and p. 13. <a href="https://corewind.eu/wp-content/uploads/files/delivery-docs/D3.3.pdf">https://corewind.eu/wp-content/uploads/files/delivery-docs/D3.3.pdf</a>. Accessed 16 December 2026.</li>
 <li id="ref-5">COREWIND (EU Horizon 2020), D3.1 <em>Review of the state of the art of dynamic cable system design</em>, February 2020, Table 3.3-2 "Initial indicative 66kV cable properties for COREWIND study", p. 27, and p. 47. <a href="https://corewind.eu/wp-content/uploads/files/delivery-docs/D3.1.pdf">https://corewind.eu/wp-content/uploads/files/delivery-docs/D3.1.pdf</a>. Accessed 16 December 2026.</li>
 <li id="ref-6">DNV, "80% of insurance claims in offshore wind are related to subsea cable failures: how can the industry manage these risks?", article, undated. <a href="https://www.dnv.com/article/80-percent-of-insurance-claims-in-offshore-wind-are-related-to-subsea-cable-failures-how-can-the-industry-manage-these-risks/">https://www.dnv.com/article/80-percent-of-insurance-claims-in-offshore-wind-are-related-to-subsea-cable-failures-how-can-the-industry-manage-these-risks/</a>. Accessed 16 December 2026.</li>
-<li id="ref-7">C. Strang-Moran, "Subsea cable failures: what we know and what we don't", ORE Catapult blog, 19 April 2021. <a href="https://ore.catapult.org.uk/blog/subsea-cable-failuresdont/">https://ore.catapult.org.uk/blog/subsea-cable-failuresdont/</a>. Accessed 16 December 2026.</li>
-<li id="ref-8">DNV, DNV-RP-0360 "Subsea power cables in shallow water", edition March 2016, amended October 2021, product page (cited, not reproduced). <a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-0360-subsea-power-cables-in-shallow-water/">https://www.dnv.com/energy/standards-guidelines/dnv-rp-0360-subsea-power-cables-in-shallow-water/</a>. Accessed 16 December 2026.</li>
-<li id="ref-9">DNV, DNV-ST-0359 "Subsea power cables for wind power plants", edition December 2025, product page (cited, not reproduced). <a href="https://www.dnv.com/energy/standards-guidelines/dnv-st-0359-subsea-power-cables-for-wind-power-plants/">https://www.dnv.com/energy/standards-guidelines/dnv-st-0359-subsea-power-cables-for-wind-power-plants/</a>. Accessed 16 December 2026.</li>
+<li id="ref-7">C. Strang-Moran, <a href="https://ore.catapult.org.uk/blog/subsea-cable-failuresdont/">Subsea cable failures</a>, ORE Catapult blog, 19 April 2021. Accessed 16 December 2026.</li>
+<li id="ref-8">DNV, DNV-RP-0360 "Subsea power cables in shallow water", edition March 2016, amended October 2021, Section 1 (scope). <a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-0360-subsea-power-cables-in-shallow-water/">https://www.dnv.com/energy/standards-guidelines/dnv-rp-0360-subsea-power-cables-in-shallow-water/</a>. Accessed 16 December 2026.</li>
+<li id="ref-9">DNV, DNV-ST-0359 "Subsea power cables for wind power plants", edition December 2025, Section 1 (scope). <a href="https://www.dnv.com/energy/standards-guidelines/dnv-st-0359-subsea-power-cables-for-wind-power-plants/">https://www.dnv.com/energy/standards-guidelines/dnv-st-0359-subsea-power-cables-for-wind-power-plants/</a>. Accessed 16 December 2026.</li>
 <li id="ref-10">Kincardine Offshore Wind Ltd, <em>Cable Plan</em>, KOWL-PL-0004-009 Rev C5, 23 March 2020, Sections 2.3 and 2.5, hosted by PNNL Tethys. <a href="https://tethys.pnnl.gov/sites/default/files/publications/kincardine-cable-plan.pdf">https://tethys.pnnl.gov/sites/default/files/publications/kincardine-cable-plan.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-11">C. Yan, Q. Feng and S. Yang, <a href="https://www.mdpi.com/2227-9717/13/8/2353">A Review of Influencing and Controlling Vortex-Induced Vibrations for Deepwater Risers</a>, <em>Processes</em> 13(8), 2353, 2025, Section 2.1.1 and conclusions.</li>
+<li id="ref-12">DNV, DNV-RP-C203, <em>Fatigue Design of Offshore Steel Structures</em>, October 2011, Section 2.4, Tables 2-1 to 2-3.</li>
 </ol>
 </section>
 

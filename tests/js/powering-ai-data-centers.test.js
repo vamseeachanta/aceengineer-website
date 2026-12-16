@@ -104,6 +104,40 @@ describe('firm capacity with two units out', () => {
   });
 });
 
+describe('selection and strategy (Section 11)', () => {
+  test('a year of waiting per 100 MW of IT is about USD 0.45 billion against a 0.08 billion power bill', () => {
+    const wait = 45e9 * 0.10 * (100 / 1000);
+    const bill = (100 * 1.2 * USE * 8760 * 90) / 1e9;
+    expect(wait / 1e9).toBeCloseTo(0.45, 2);
+    expect(bill.toFixed(2)).toBe('0.08');
+    expect(html).toContain('about USD 0.45 billion for each 100 MW of IT load');
+  });
+
+  test('150 MW of fuel cells at EIA cost is about USD 1.2 billion', () => {
+    expect(Math.round((150e3 * 8287) / 1e8) / 10).toBe(1.2);
+    expect(html).toContain('150 MW of fuel cells is about USD 1.2 billion');
+  });
+
+  test('Waterford 5 cost growth is 63 %', () => {
+    expect(Math.round((1.755 / 1.079 - 1) * 100)).toBe(63);
+    expect(html).toContain('Waterford 5 rose 63 %');
+  });
+
+  test('new LNG capacity of three terminals is 4.0 plus 0.7 Bcf/d', () => {
+    expect(4.0 + 0.7).toBeCloseTo(4.7, 5);
+    expect(html).toContain('New LNG capacity, three terminals: 4.7');
+  });
+});
+
+describe('series map', () => {
+  test('lists six parts and marks this one', () => {
+    const box = html.slice(html.indexOf('aria-label="Series map"'), html.indexOf('</aside>'));
+    expect((box.match(/<li>/g) || []).length).toBe(6);
+    expect(box).toContain('You are here.');
+    expect(box).toMatch(/economics, strategy, engineering and solution selection/);
+  });
+});
+
 describe('public page carries no internal material', () => {
   test.each([
     ['job code', /MPDC\d/],

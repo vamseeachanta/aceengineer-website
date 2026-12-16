@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2026-12-16",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/powering-ai-data-centers-grid-gas-turbines-nuclear.html",
     "articleSection": "Energy Street · Megaprojects",
-    "wordCount": "6187"
+    "wordCount": "7790"
 }
     </script>
 
@@ -158,13 +158,22 @@ rootPath: "../"
 <li>Recent combined cycle plants are reported at USD 2,000 per kW or more <a href="#ref-5">[5]</a>, about twice the EIA planning cost <a href="#ref-6">[6]</a>.</li></ul></li>
 <li>Fuel cells are the fastest to install but cost two to three times as much per MWh as gas turbines on a common basis (Figure 1).</li>
 <li>Nuclear supplies existing plants and restarts now, at analyst-estimated prices of about USD 70 to 115 per MWh <a href="#ref-7">[7]</a>. New reactors arrive in the 2030s.</li>
+<li>The fit depends on size, date and location. Small campuses can start on fuel cells or engines; campuses of 2 GW and more buy power from utilities and energy companies; dense air sheds favour the grid and fuel cells (Section 11).</li>
 <li>Every gigawatt run on gas burns about 0.14 to 0.21 Bcf/d. That is small beside US LNG export growth of 4.1 Bcf/d from 2025 to 2027 <a href="#ref-8">[8]</a>, but it needs its own pipeline.</li>
 </ul>
 </section>
 
-<aside class="sidebar" id="series" aria-labelledby="series-h">
-<h2 id="series-h">Series</h2>
-<p>This article belongs to the Energy Street megaprojects series. The series reads large energy projects from the public record: LNG terminals, data centers, deepwater fields and their platforms. For each it asks what goes in, what it costs and what limits it. Other parts cover how a megaproject estimate moves from concept to final cost, project cost fundamentals, a deepwater field development, a tension leg platform in a hurricane, and the cost and constraints of an AI data center campus. This article stands on its own.</p>
+<aside class="sidebar" id="series" aria-label="Series map">
+<p><strong>Series map: AI data centers.</strong> The series reads each campus through four lenses: economics, strategy, engineering and solution selection. This is part 2, the engineering lens, on power.</p>
+<ol>
+<li>AI data centers as megaprojects: cost and constraints (overview and economics)</li>
+<li><strong>Powering AI data centers: grid, gas turbines and nuclear (engineering, power). You are here.</strong></li>
+<li>What an AI data center looks like: typical designs (building, electrical, cooling; planned)</li>
+<li>Choosing the site and the solution: power, water, fiber and permits (selection; planned)</li>
+<li>Strategy: who builds, how it is financed, lease or own (strategy; planned)</li>
+<li>The announced pipeline of campuses (data; planned)</li>
+</ol>
+<p>Parts are linked here once they are published. <a href="#s11">Section 11</a> carries this article's findings into the selection and strategy lenses. Related, from the wider Megaprojects series: <a href="shenandoah-intrinsic-value-handover-value.html">a deepwater field development's cost</a> and <a href="typhoon-tension-leg-platform-hurricane-rita.html">a tension leg platform and a hurricane</a>.</p>
 </aside>
 
 <section id="terms" aria-labelledby="terms-h">
@@ -190,7 +199,7 @@ rootPath: "../"
 </section>
 
 <h2 id="s1">1. How much power, and how firm</h2>
-<p>Start with the load. The companion article on the cost of an AI data center campus worked the numbers for a 1 GW IT campus. This article uses the same basis.</p>
+<p>Start with the load. Part 1 of this series, on the cost and constraints of an AI data center campus, worked the numbers for a 1 GW IT campus. This article uses the same basis.</p>
 <ul>
 <li><strong>Peak draw.</strong> 1 GW of IT at a PUE of 1.2 draws 1.2 GW at full load.
 <ul><li>The energy at an average IT use of 80 % is about 8.4 TWh a year.</li>
@@ -212,7 +221,7 @@ rootPath: "../"
 <li>AEP reported 56 GW of contracted large load by 2030, nearly 90 % of it data centers <a href="#ref-14">[14]</a>. Southern Company reported a 75 GW pipeline of prospective deals and about 17 GW signed <a href="#ref-15">[15]</a>.</li>
 <li>These are requests, not demand. Many campuses ask several utilities at once. Texas now makes a large load disclose such duplicate requests <a href="#ref-12">[12]</a>.</li></ul></li>
 <li><strong>The wait.</strong>
-<ul><li>JLL reported grid waits of more than four years in primary markets <a href="#ref-2">[2]</a>. In Turner &amp; Townsend's 2026 survey, 52 % expect one to two years for a utility connection and 32 % more than two <a href="#ref-16">[16]</a>.</li>
+<ul><li>JLL reported grid waits of more than four years in primary markets <a href="#ref-2">[2]</a>. In Turner &amp; Townsend's 2026 survey, 53 % report one to two years for a utility connection and 32 % more than two <a href="#ref-16">[16]</a>.</li>
 <li>New generation queues too. About 2,061 GW of generation and storage sought interconnection at the end of 2025. The median project built in 2025 took 61 months from request to operation <a href="#ref-17">[17]</a>.</li></ul></li>
 <li><strong>The equipment.</strong> Large power transformers took 80 to 210 weeks in 2024, against about 50 weeks in 2021 <a href="#ref-18">[18]</a>. In Q2 2025 the averages were about 128 weeks for power transformers, 144 for generator step-up units and 44 for switchgear <a href="#ref-19">[19]</a>.</li>
 </ul>
@@ -222,10 +231,10 @@ rootPath: "../"
 <thead><tr><th scope="col">Where and when</th><th scope="col">Rule</th><th scope="col">What it asks of a campus</th></tr></thead>
 <tbody>
 <tr><th scope="row">FERC, June 2026 <a href="#ref-20">[20]</a>, <a href="#ref-21">[21]</a></th><td>Six show cause orders, one per grid operator, on large load interconnection</td><td>Faster studies; financial security so costs do not shift to others; rules for co-location and behind-the-meter generation; new services for flexible loads. FERC suggested a large load is above 50 MW at above 69 kV.</td></tr>
-<tr><th scope="row">FERC, PJM, December 2025 <a href="#ref-22">[22]</a></th><td>Co-location order</td><td>New firm and non-firm transmission services for loads beside a power plant. The co-located customer pays for all network upgrades.</td></tr>
+<tr><th scope="row">FERC, PJM, December 2025 <a href="#ref-22">[22]</a></th><td>Co-location order</td><td>New firm and non-firm transmission services for loads beside a power plant. Interconnection customers pay for the network upgrades they require.</td></tr>
 <tr><th scope="row">Texas, SB 6, 2025 <a href="#ref-12">[12]</a></th><td>Large load law, 75 MW and up</td><td>Curtailment equipment for new transmission-level loads; disclosure of backup generation; the grid operator may call on backup or curtail; a study fee of at least USD 100,000.</td></tr>
 <tr><th scope="row">Ohio, AEP tariff, July 2025 <a href="#ref-23">[23]</a></th><td>Data center tariff, above 25 MW</td><td>Pay for at least 85 % of subscribed capacity whatever is used, for up to 12 years, with exit fees.</td></tr>
-<tr><th scope="row">Ireland, CRU, December 2025 <a href="#ref-24">[24]</a></th><td>Large energy user connection policy</td><td>New data centers bring generation or storage to match their import, and meet at least 80 % of yearly demand with new renewables in Ireland.</td></tr>
+<tr><th scope="row">Ireland, CRU, December 2025 <a href="#ref-24">[24]</a></th><td>Large energy user connection policy</td><td>New data centers bring generation or storage to match their import, and meet at least 80 % of yearly demand with additional renewable projects in Ireland.</td></tr>
 </tbody>
 <caption>Table 2. Recent grid connection rules for large loads.</caption>
 </table>
@@ -236,7 +245,7 @@ rootPath: "../"
 <li>In PJM, total wholesale cost was USD 116.53 per MWh for January to July 2026, against USD 79.57 a year earlier. The market monitor attributes USD 10.48 per MWh of it to data centers <a href="#ref-26">[26]</a>.</li>
 <li>PJM capacity prices went to the cap: USD 329.17 per MW-day for 2026 to 2027 <a href="#ref-27">[27]</a> and USD 333.44 for 2027 to 2028, when the auction fell 6,623 MW short of the reliability target <a href="#ref-28">[28]</a>. PJM said nearly 5,100 MW of the 5,250 MW rise in forecast peak came from data centers <a href="#ref-28">[28]</a>.
 <ul><li>The market monitor attributes USD 29.4 billion of capacity cost over four auctions, 46 % of the total, to existing and forecast data center load <a href="#ref-29">[29]</a>.</li></ul></li>
-<li>EIA expects US residential prices to rise 5.3 % in 2026, which it puts down to higher transmission and distribution costs <a href="#ref-30">[30]</a>. Who pays for the grid built for data centers is now a political question as well as a technical one.</li>
+<li>EIA expects US residential prices to rise 5.3 % in 2026, and puts recent real increases partly down to higher transmission and distribution costs <a href="#ref-30">[30]</a>. Who pays for the grid built for data centers is now a political question as well as a technical one.</li>
 </ul>
 <h2 id="s3">3. Behind the meter: gas turbines and engines</h2>
 <p>When the grid cannot come in time, the campus builds its own power plant. Gas is the fuel because it is firm, available at scale and burns in machines that can be bought in sizes from 3 MW to 500 MW. Table 3 lists public projects.</p>
@@ -245,7 +254,7 @@ rootPath: "../"
 <tbody>
 <tr><th scope="row">Crusoe AI campuses, GE Vernova order, Jul 2025 <a href="#ref-31">[31]</a></th><td>29 LM2500XPRESS aeroderivative units of about 35 MW, nearly 1 GW</td><td>Not stated</td><td>10 units ordered Dec 2024, 19 more Jun 2025</td></tr>
 <tr><th scope="row">Crusoe, PROENERGY, 2026 <a href="#ref-32">[32]</a></th><td>13 PE6000 aeroderivative units of 50 MW, 650 MW</td><td>Not stated</td><td>Reported in Apr 2026</td></tr>
-<tr><th scope="row">VoltaGrid for Oracle, Oct 2025 <a href="#ref-33">[33]</a></th><td>92 power packs of 25 MW with Jenbacher engines, 2.3 GW</td><td>Not stated</td><td>INNIO's largest order</td></tr>
+<tr><th scope="row">VoltaGrid, INNIO order, reported Mar 2026 <a href="#ref-33">[33]</a></th><td>92 power packs of 25 MW, 2.3 GW</td><td>Not stated</td><td>INNIO's largest order</td></tr>
 <tr><th scope="row">Williams Socrates for Meta, Ohio, 2025 <a href="#ref-34">[34]</a>, <a href="#ref-35">[35]</a></th><td>400 MW committed, turbines and engines, off grid</td><td>About USD 1.6 billion <a href="#ref-34">[34]</a></td><td>Target Q3 2026 <a href="#ref-35">[35]</a></td></tr>
 <tr><th scope="row">Williams Neo, May 2026 <a href="#ref-36">[36]</a></th><td>682 MW installed</td><td>About USD 2.3 billion; about USD 3,370 per kW</td><td>In service second half of 2028</td></tr>
 <tr><th scope="row">Homer City, Pennsylvania, Apr 2025 <a href="#ref-37">[37]</a></th><td>Up to 4.5 GW, seven GE Vernova turbines</td><td>USD 10 billion; about USD 2,200 per kW</td><td>Power from 2027</td></tr>
@@ -275,7 +284,7 @@ rootPath: "../"
 <p><strong>How long it takes.</strong></p>
 <ul>
 <li>Large gas turbines now take more than five years from order to delivery; smaller turbines 18 to 36 months <a href="#ref-3">[3]</a>.</li>
-<li>GE Vernova's gas backlog and slot reservations reached 122 GW in Q3 2026 <a href="#ref-49">[49]</a>. It is taking reservations for delivery in 2032, and about 20 % of its customers are data centers <a href="#ref-4">[4]</a>.</li>
+<li>GE Vernova's gas backlog and slot reservations reached 122 GW in Q3 2026 <a href="#ref-49">[49]</a>. It is taking reservations for delivery in 2032, and about 20 % of its demand comes from data centers <a href="#ref-4">[4]</a>.</li>
 <li>Siemens Energy has a gas turbine backlog of 65 GW, with data centers less than 10 % <a href="#ref-50">[50]</a>. Mitsubishi Heavy has 37 GW and plans to double turbine output by 2030. Its chief executive expects off-grid costs to push data centers back to utilities <a href="#ref-51">[51]</a>.</li>
 <li>Caterpillar is taking some large engine orders for 2029 and turbine orders into 2030 <a href="#ref-52">[52]</a>. Wärtsilä's April 2026 order of 412 MW is due to run in early 2028 <a href="#ref-43">[43]</a>.</li>
 </ul>
@@ -297,11 +306,11 @@ rootPath: "../"
 <tr><th scope="row">Talen and Amazon, Susquehanna, existing plant <a href="#ref-59">[59]</a></th><td>1,920 MW</td><td>Talen expects about USD 18 billion of revenue over the contract</td><td>Signed Jun 2025; through 2042</td></tr>
 <tr><th scope="row">Constellation and Meta, Clinton, existing plant <a href="#ref-60">[60]</a></th><td>1,121 MW, with a 30 MW uprate</td><td>Not disclosed; Jefferies estimated about USD 70 per MWh <a href="#ref-7">[7]</a></td><td>20 years from Jun 2027</td></tr>
 <tr><th scope="row">Constellation and Microsoft, Crane (Three Mile Island 1) restart <a href="#ref-61">[61]</a>, <a href="#ref-62">[62]</a></th><td>835 MW</td><td>About USD 1.6 billion to restart; USD 1 billion DOE loan. Price estimates up to USD 115 per MWh (Jefferies) and USD 98 (Morgan Stanley) <a href="#ref-7">[7]</a></td><td>Possibly as soon as 2027 <a href="#ref-62">[62]</a></td></tr>
-<tr><th scope="row">Holtec Palisades restart <a href="#ref-63">[63]</a>, <a href="#ref-64">[64]</a></th><td>800 MW</td><td>USD 1.52 billion DOE loan</td><td>Target slipped from Oct 2025; no firm date in Jul 2026</td></tr>
+<tr><th scope="row">Holtec Palisades restart <a href="#ref-63">[63]</a>, <a href="#ref-64">[64]</a></th><td>800 MW</td><td>USD 1.52 billion DOE loan</td><td>Expected reconnection by end Feb 2026 passed; no firm date in Jul 2026</td></tr>
 <tr><th scope="row">NextEra and Google, Duane Arnold restart <a href="#ref-65">[65]</a></th><td>615 MW</td><td>Not disclosed; 25-year agreement</td><td>By Q1 2029</td></tr>
 <tr><th scope="row">Meta with Vistra, Oklo and TerraPower, Jan 2026 <a href="#ref-66">[66]</a></th><td>Up to 6.6 GW including existing plants and uprates</td><td>Not disclosed</td><td>Early 2030s to 2035</td></tr>
 <tr><th scope="row">Google, Kairos and TVA, Hermes 2 <a href="#ref-67">[67]</a></th><td>50 MW</td><td>Not disclosed</td><td>2030</td></tr>
-<tr><th scope="row">Amazon and X-energy <a href="#ref-68">[68]</a></th><td>More than 5 GW by 2039; first 960 MW plant with Energy Northwest</td><td>Not disclosed</td><td>Construction by end of decade</td></tr>
+<tr><th scope="row">Amazon and X-energy <a href="#ref-68">[68]</a></th><td>More than 5 GW by 2039; first plant with Energy Northwest of 320 MW, with an option to 960 MW</td><td>Not disclosed</td><td>Construction by end of decade</td></tr>
 <tr><th scope="row">TVA Clinch River BWRX-300 <a href="#ref-69">[69]</a></th><td>300 MWe</td><td>Not stated</td><td>Construction permit Sep 2026</td></tr>
 <tr><th scope="row">Vogtle 3 and 4, Georgia <a href="#ref-70">[70]</a></th><td>Two units; Unit 4 is 1,114 MW</td><td>More than USD 30 billion, against USD 14 billion first estimated</td><td>In service 2023 and 2024, against 2016 and 2017 planned</td></tr>
 </tbody>
@@ -484,15 +493,15 @@ rootPath: "../"
 <li>A temporary combustion turbine is one that remains at a single stationary source for 24 consecutive months or less (40 CFR 60.4420a) <a href="#ref-103">[103]</a>. A bridge plant kept on as backup after the grid arrives is not temporary. Permit it from the start under the limits for permanent units.</li>
 <li>EPA's July 2026 guidance says the Acid Rain Program does not apply to plants not connected to a public grid <a href="#ref-81">[81]</a>.</li>
 <li>In September 2026 EPA finalized repeal of most of the 2024 power plant carbon standards and proposed repealing the rest <a href="#ref-82">[82]</a>.</li></ul></li>
-<li><strong>Local opposition did not ease.</strong> In Memphis, xAI was permitted for 15 turbines of up to 247 MW in July 2025 <a href="#ref-83">[83]</a>. The Southern Environmental Law Center says it had run as many as 35 without permits. Its later site in Southaven applied for 41 turbines in January 2026 <a href="#ref-84">[84]</a>.</li>
+<li><strong>Local opposition did not ease.</strong> In Memphis, xAI was permitted for 15 gas generators of up to 247 MW in July 2025. The Southern Environmental Law Center says it had run as many as 35 without permits <a href="#ref-83">[83]</a>. Its later site in Southaven applied for 41 turbines in January 2026 <a href="#ref-84">[84]</a>.</li>
 </ul>
 
 <h2 id="s9">9. The gas it burns, and where that meets pipelines and LNG</h2>
 <ul>
 <li><strong>One campus.</strong> At an average draw of 0.96 GW, a 1 GW campus on its own gas burns about 143,000 to 218,000 MMBtu a day. That is about 0.14 to 0.21 Bcf/d, for heat rates of 6,226 to 9,447 Btu per kWh.</li>
-<li><strong>All data centers.</strong> Forecasts for 2030 differ by a factor of three.
+<li><strong>All data centers.</strong> Forecasts differ by a factor of three.
 <ul><li>RBC forecasts about 6.1 Bcf/d by 2030, likely 6 to 7 <a href="#ref-85">[85]</a>. That is the gas of about 40 campuses like this one.</li>
-<li>Earlier forecasts, reported in 2024: Goldman Sachs 3.3 Bcf/d; Tudor Pickering Holt 2.7 base and 8.5 high <a href="#ref-86">[86]</a>.</li>
+<li>Earlier forecasts of added gas demand, reported in 2024 without a horizon stated beside them: Goldman Sachs 3.3 Bcf/d; Tudor Pickering Holt 2.7 base and 8.5 high <a href="#ref-86">[86]</a>.</li>
 <li>Near term it is smaller. A May 2026 trade report put data centers at about 0.5 Bcf/d of added demand in 2026, against 3.7 Bcf/d from LNG <a href="#ref-87">[87]</a>.</li></ul></li>
 <li><strong>The US gas balance, EIA December 2026</strong> <a href="#ref-8">[8]</a>, <a href="#ref-72">[72]</a>:
 <ul><li>Dry gas production 108.4, 113.2 and 118.7 Bcf/d in 2025, 2026 and 2027.</li>
@@ -504,7 +513,7 @@ rootPath: "../"
 <figure class="chartfig" id="figure-4">
 <svg xmlns="http://www.w3.org/2000/svg" id="fig-gas" class="chart" viewBox="0 0 700 424" role="img" aria-labelledby="fig-gas-t" aria-describedby="fig-gas-d" font-family="Segoe UI,Arial,sans-serif">
 <title id="fig-gas-t">Figure 4. Data center gas against pipelines and LNG, Bcf/d</title>
-<desc id="fig-gas-d">Bar chart in Bcf/d. One 1 GW campus on gas: 0.16; Data center gas added in 2026: 0.5; Data center gas by 2030, RBC: 6.1; Hugh Brinson pipeline, phase 1: 1.5; US power-sector gas, 2025 to 2027: 1.7; New LNG capacity, three terminals: 4.0; US LNG exports, 2025 to 2027: 4.1.</desc>
+<desc id="fig-gas-d">Bar chart in Bcf/d. One 1 GW campus on gas: 0.16; Data center gas added in 2026: 0.5; Data center gas by 2030, RBC: 6.1; Hugh Brinson pipeline, phase 1: 1.5; US power-sector gas, 2025 to 2027: 1.7; New LNG capacity, three terminals: 4.7; US LNG exports, 2025 to 2027: 4.1.</desc>
 <rect width="700" height="424" fill="#fff"/>
 <g font-size="12" fill="#1d2733">
 <rect x="270" y="14" width="22" height="10" rx="3" fill="#c2410c"/><text x="298" y="23">Data center gas</text>
@@ -535,8 +544,8 @@ rootPath: "../"
 <rect x="270.0" y="242" width="89.9" height="14" rx="4" fill="#49616d"><title>US power-sector gas, 2025 to 2027: 1.7</title></rect>
 <text x="365.9" y="254" font-size="11.5" fill="#1d2733">1.7</text>
 <text x="260" y="292" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">New LNG capacity, three terminals</text><text x="260" y="307" font-size="11.5" fill="#49616d" text-anchor="end">Plaquemines, CC3, Golden Pass</text>
-<rect x="270.0" y="286" width="211.4" height="14" rx="4" fill="#49616d"><title>New LNG capacity, three terminals: 4.0</title></rect>
-<text x="487.4" y="298" font-size="11.5" fill="#1d2733">4.0</text>
+<rect x="270.0" y="286" width="248.4" height="14" rx="4" fill="#49616d"><title>New LNG capacity, three terminals: 4.7</title></rect>
+<text x="524.4" y="298" font-size="11.5" fill="#1d2733">4.7</text>
 <text x="260" y="336" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">US LNG exports, 2025 to 2027</text><text x="260" y="351" font-size="11.5" fill="#49616d" text-anchor="end">EIA, increase</text>
 <rect x="270.0" y="330" width="216.7" height="14" rx="4" fill="#49616d"><title>US LNG exports, 2025 to 2027: 4.1</title></rect>
 <text x="492.7" y="342" font-size="11.5" fill="#1d2733">4.1</text>
@@ -554,7 +563,7 @@ rootPath: "../"
 <li>Kinder Morgan's backlog reached USD 14.4 billion, USD 13.2 billion of it gas <a href="#ref-92">[92]</a>.</li>
 <li>Newly filed onshore pipelines averaged an estimated USD 6.4 million per mile <a href="#ref-93">[93]</a>. A 30-mile lateral to a campus would be about USD 190 million at that rate, about 5 % of the campus's own plant.</li></ul></li>
 <li><strong>LNG.</strong> The Gulf Coast hosts both.
-<ul><li>Plaquemines, Corpus Christi Stage 3 and Golden Pass together add about 4.0 Bcf/d of export capacity <a href="#ref-89">[89]</a>.</li>
+<ul><li>Plaquemines and Corpus Christi Stage 3 add about 4.0 Bcf/d of nominal export capacity when complete, and Golden Pass another 0.7 Bcf/d, about 4.7 Bcf/d together <a href="#ref-89">[89]</a>.</li>
 <li>Meta's Hyperion campus in Louisiana will pay for 10 gas plants of 7.5 GW in the same state <a href="#ref-94">[94]</a>. Energy Transfer agreed at least 250,000 MMBtu a day of firm transport for Entergy Louisiana <a href="#ref-90">[90]</a>.</li>
 <li>Kinder Morgan's Trident pipeline, about 1.5 Bcf/d, is anchored by Golden Pass LNG <a href="#ref-95">[95]</a>. The same corridors carry LNG feedgas and power plant gas.</li>
 <li>RBC judges data center gas "secondary" to LNG export additions through 2030 <a href="#ref-85">[85]</a>. Wood Mackenzie expects all power demand to call for 17 Bcf/d more by the mid-2030s and the end of cheap Henry Hub gas <a href="#ref-73">[73]</a>.</li></ul></li>
@@ -562,7 +571,7 @@ rootPath: "../"
 </ul>
 <h2 id="s10">10. Worked choice: power for a generic 1 GW campus</h2>
 <p>The campus has 1 GW of IT load, a PUE of 1.2 and liquid cooling. The owner decides in January 2027. The site is in a US market with a gas pipeline within reach. Money is nominal 2025 to 2026 US dollars. This is an order-of-magnitude comparison, not a design for any real site.</p>
-<p><strong>Step 1: the cost of waiting.</strong> The companion article on campus cost put the campus at about USD 45 billion with its IT equipment. At an assumed 10 % cost of capital, money tied up in an idle campus costs about USD 4.5 billion a year, or USD 12 million a day. Its power bill, 8.4 TWh at about USD 90 per MWh, is about USD 0.76 billion a year. So one year sooner is worth about six years of power bills. Speed to power dominates the choice.</p>
+<p><strong>Step 1: the cost of waiting.</strong> Part 1 of this series put the campus at about USD 45 billion with its IT equipment. At an assumed 10 % cost of capital, money tied up in an idle campus costs about USD 4.5 billion a year, or USD 12 million a day. Its power bill, 8.4 TWh at about USD 90 per MWh, is about USD 0.76 billion a year. So one year sooner is worth about six years of power bills. Speed to power dominates the choice.</p>
 <p><strong>Step 2: the options.</strong> Table 6 sets them out.</p>
 <table class="text">
 <thead><tr><th scope="col">Option</th><th scope="col">First power</th><th scope="col">Capital the campus funds</th><th scope="col">Power cost, USD per MWh</th><th scope="col">CO2 a year</th><th scope="col">Main risk</th></tr></thead>
@@ -657,9 +666,9 @@ rootPath: "../"
 <tbody>
 <tr><th scope="row">Meta Hyperion, Louisiana, 5 GW IT <a href="#ref-96">[96]</a></th><td>Entergy Louisiana: new gas plants, grid batteries and purchased power; Meta funds up to 2.5 GW of renewables</td></tr>
 <tr><th scope="row">Meta Prometheus, Ohio <a href="#ref-97">[97]</a></th><td>On-site gas turbines at the Williams Socrates plants; up to 250 MW from AEP Ohio for a time</td></tr>
-<tr><th scope="row">Stargate Michigan, Saline Township <a href="#ref-98">[98]</a></th><td>DTE Energy supplies power over existing transmission; battery storage; the project funds grid upgrades</td></tr>
+<tr><th scope="row">Stargate Michigan, Saline Township <a href="#ref-98">[98]</a></th><td>DTE Energy supplies power over existing excess transmission capacity; the project funds grid upgrades</td></tr>
 <tr><th scope="row">AWS Salem Township, Pennsylvania <a href="#ref-59">[59]</a></th><td>Talen's Susquehanna nuclear plant next door, up to 1,920 MW</td></tr>
-<tr><th scope="row">Google West Memphis, Arkansas <a href="#ref-99">[99]</a></th><td>Entergy Arkansas, with 600 MW of solar and 350 MW of storage paid for by Google</td></tr>
+<tr><th scope="row">Google West Memphis, Arkansas <a href="#ref-99">[99]</a></th><td>Entergy, with a new 600 MW solar project brought by Google</td></tr>
 <tr><th scope="row">Microsoft Fairwater, Wisconsin <a href="#ref-100">[100]</a></th><td>We Energies, with prepaid power and a 250 MW solar project</td></tr>
 <tr><th scope="row">xAI, Memphis and Southaven <a href="#ref-83">[83]</a>, <a href="#ref-84">[84]</a>, <a href="#ref-71">[71]</a></th><td>On-site gas turbines and large Megapack batteries beside the grid</td></tr>
 <tr><th scope="row">Stargate Norway, Narvik <a href="#ref-101">[101]</a></th><td>Mostly regional hydroelectric power</td></tr>
@@ -667,7 +676,65 @@ rootPath: "../"
 <caption>Table 7. Power arrangements of announced AI campuses. Selected from the worldenergydata campus table <a href="#ref-102">[102]</a>, with each row's primary source.</caption>
 </table>
 
-<h2 id="s11">11. What it means for an energy engineer</h2>
+<h2 id="s11">11. Which option fits which campus: selection and strategy</h2>
+<p>Section 10 chose for one campus. The same evidence sorts the options by campus size, timeline and location, and by who builds and owns the power. Tables 8 to 11 do that as far as the public record supports. They are screening guides, not rules. Part 4 of this series adds water, fiber and permits to the selection; Part 5 takes the ownership question into financing.</p>
+<ul>
+<li><strong>Speed dominates at every size.</strong> On Part 1's cost per MW, a year's wait costs about USD 0.45 billion for each 100 MW of IT load, against a power bill of about USD 0.08 billion. The ratio of about six to one from Section 10 does not depend on size.</li>
+<li><strong>What changes with size is which machines and which suppliers can deliver in time.</strong></li>
+</ul>
+<table class="text">
+<thead><tr><th scope="col">Campus IT load (peak at PUE 1.2)</th><th scope="col">Public projects at that scale</th><th scope="col">Options that fit</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><th scope="row">Up to 100 MW (up to 120 MW)</th><td>AEP's first Bloom order, 100 MW <a href="#ref-53">[53]</a>; VoltaGrid packs of 25 MW <a href="#ref-33">[33]</a></td><td>Grid where it comes in two or three years; fuel cells or engines as a bridge or as the main supply</td><td>Fuel cells come online in months <a href="#ref-57">[57]</a> and burn nothing <a href="#ref-58">[58]</a>. At EIA's cost, 150 MW of fuel cells is about USD 1.2 billion. The large-load rules start at 25 to 75 MW (Table 2), so they still apply.</td></tr>
+<tr><th scope="row">100 to 500 MW (120 to 600 MW)</th><td>Wärtsilä orders of 282 and 412 MW <a href="#ref-43">[43]</a>, <a href="#ref-44">[44]</a>; Socrates, 400 MW <a href="#ref-35">[35]</a>; Crusoe, 650 MW of aeroderivatives <a href="#ref-32">[32]</a></td><td>Engines or aeroderivatives, off grid or as a bridge; a restart agreement of 615 to 835 MW covers the whole load <a href="#ref-62">[62]</a>, <a href="#ref-65">[65]</a></td><td>Ten to forty units keep the two-units-out margin cheap (Section 1). Engine and small turbine slots reach 2029 <a href="#ref-52">[52]</a>.</td></tr>
+<tr><th scope="row">About 1 GW (1.2 GW)</th><td>Crusoe's 29 aeroderivatives, nearly 1 GW <a href="#ref-31">[31]</a>; Clinton, 1,121 MW to Meta <a href="#ref-60">[60]</a></td><td>Option F (Section 10): the grid, with a bridge plant where the grid is four years or more away; an existing nuclear plant where one is near</td><td>Section 10</td></tr>
+<tr><th scope="row">2 GW and more (2.4 GW and more)</th><td>Chevron Kilby, about 2.67 GW <a href="#ref-39">[39]</a>; Homer City, up to 4.5 GW <a href="#ref-37">[37]</a>; Meta Hyperion, 5 GW with 7.5 GW of new gas <a href="#ref-94">[94]</a>, <a href="#ref-96">[96]</a>; Susquehanna, 1,920 MW <a href="#ref-59">[59]</a></td><td>Utility-scale plants built by a utility or an energy company, mostly on the grid; large nuclear agreements; power phased over years</td><td>Off grid, combined cycle blocks must be 150 MW or less (Section 1); larger units need the grid as their spare. Large turbine slots run to 2032 <a href="#ref-4">[4]</a>.</td></tr>
+</tbody>
+<caption>Table 8. Power options by campus size. Peak draw at a PUE of 1.2; fuel cell capital is 150 MW, 25 % above a 120 MW peak, at EIA's USD 8,287 per kW <a href="#ref-6">[6]</a>, this article's arithmetic.</caption>
+</table>
+
+<table class="text">
+<thead><tr><th scope="col">Power needed by (decision in January 2027)</th><th scope="col">What can deliver</th><th scope="col">Evidence</th></tr></thead>
+<tbody>
+<tr><th scope="row">2027 to 2028</th><td>Fuel cells; batteries; an existing nuclear plant where its output can be contracted; the grid only where a utility has capacity at hand</td><td>Fuel cells in six to nine months <a href="#ref-57">[57]</a>; batteries, one-year lead time <a href="#ref-6">[6]</a>; Clinton supply from June 2027 <a href="#ref-60">[60]</a></td></tr>
+<tr><th scope="row">2029 to 2030</th><td>Aeroderivatives and engines; nuclear restarts; the grid in markets that connect in one to three years</td><td>Small turbines 18 to 36 months <a href="#ref-3">[3]</a>; engines for 2028 and 2029 <a href="#ref-43">[43]</a>, <a href="#ref-44">[44]</a>; Duane Arnold by Q1 2029 <a href="#ref-65">[65]</a>; 53 % of survey respondents report one to two years for a utility connection <a href="#ref-16">[16]</a></td></tr>
+<tr><th scope="row">2031 to 2033</th><td>The grid in primary markets; large combined cycle plants</td><td>Grid waits of more than four years <a href="#ref-2">[2]</a>; turbine reservations for 2032 <a href="#ref-4">[4]</a>; new gas build time of six years or more <a href="#ref-45">[45]</a></td></tr>
+<tr><th scope="row">After 2030</th><td>New nuclear: small modular and advanced reactors</td><td>Hermes 2 in 2030 <a href="#ref-67">[67]</a>; Meta's projects early 2030s to 2035 <a href="#ref-66">[66]</a>; X-energy, 5 GW by 2039 <a href="#ref-68">[68]</a></td></tr>
+</tbody>
+<caption>Table 9. Power options by the date the campus needs power. Dates are this article's reading of Figure 2 and its sources.</caption>
+</table>
+
+<table class="text">
+<thead><tr><th scope="col">Location</th><th scope="col">What the public record shows</th><th scope="col">Option it favours</th></tr></thead>
+<tbody>
+<tr><th scope="row">Texas (ERCOT)</th><td>474 GW of large loads in the queue <a href="#ref-1">[1]</a>; curtailment and backup disclosure under SB 6 <a href="#ref-12">[12]</a>; 29.7 of the 44.9 Bcf/d of pipeline capacity planned for 2026 and 2027 starts in Texas <a href="#ref-91">[91]</a></td><td>Gas behind the meter, with a grid connection to follow; the gas is close (Chevron Kilby, Crusoe)</td></tr>
+<tr><th scope="row">PJM (mid-Atlantic, Pennsylvania, Ohio)</th><td>Wholesale cost USD 117 per MWh in 2026 <a href="#ref-26">[26]</a>; capacity prices at the cap <a href="#ref-27">[27]</a>, <a href="#ref-28">[28]</a>; FERC co-location order with new transmission services for co-located loads <a href="#ref-22">[22]</a>; AEP Ohio minimum take of 85 % <a href="#ref-23">[23]</a></td><td>Co-location beside existing nuclear or new gas (Susquehanna, Homer City), or gas behind the meter (Socrates)</td></tr>
+<tr><th scope="row">Vertically integrated utilities (Louisiana, Arkansas, Wisconsin, Georgia)</th><td>Entergy builds gas for Hyperion <a href="#ref-41">[41]</a>; Google brings a new 600 MW solar project with Entergy <a href="#ref-99">[99]</a>; We Energies with prepaid power <a href="#ref-100">[100]</a>; Southern Company has about 17 GW signed <a href="#ref-15">[15]</a></td><td>The utility builds and the campus pays through its contract. The campus carries cost growth: Waterford 5 rose 63 % <a href="#ref-42">[42]</a>.</td></tr>
+<tr><th scope="row">Contested air sheds (Memphis)</th><td>Turbines permitted only after challenge; unpermitted units alleged <a href="#ref-83">[83]</a>, <a href="#ref-84">[84]</a></td><td>Grid, batteries and fuel cells; NOx of 0.003 lb per MWh <a href="#ref-58">[58]</a></td></tr>
+<tr><th scope="row">Ireland</th><td>New data centers bring generation or storage and meet at least 80 % of yearly demand with additional renewable projects <a href="#ref-24">[24]</a></td><td>On-site generation or batteries, with renewable contracts</td></tr>
+<tr><th scope="row">Northern Norway (Narvik)</th><td>Mostly regional hydroelectric power <a href="#ref-101">[101]</a></td><td>The grid</td></tr>
+</tbody>
+<caption>Table 10. Power options by location. Each row is drawn from Sections 2 to 9 and Table 7.</caption>
+</table>
+
+<p><strong>Who builds and owns the power.</strong> The strategy lens asks who puts up the capital and who carries the cost and schedule risk. The public deals fall into five models (Table 11).</p>
+<table class="text">
+<thead><tr><th scope="col">Model</th><th scope="col">Public examples</th><th scope="col">Capital the campus funds</th><th scope="col">Who carries the risk</th><th scope="col">Fits</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. The utility builds; the campus pays by tariff or contract</th><td>Entergy Louisiana for Hyperion <a href="#ref-41">[41]</a>, <a href="#ref-42">[42]</a>; AEP Ohio tariff <a href="#ref-23">[23]</a>; We Energies <a href="#ref-100">[100]</a></td><td>Little up front; minimum take and financial security</td><td>Cost growth passes to the campus through its contract; the utility runs the build</td><td>Large campuses where the utility can build, in vertically integrated markets</td></tr>
+<tr><th scope="row">2. An energy company builds and sells power under a long contract</th><td>Williams Socrates for Meta <a href="#ref-34">[34]</a>, <a href="#ref-35">[35]</a>; Chevron Kilby for Microsoft, 20 years <a href="#ref-39">[39]</a></td><td>None directly; a contracted price</td><td>The supplier carries construction; the campus carries the price terms</td><td>0.4 to 3 GW where gas is near</td></tr>
+<tr><th scope="row">3. The campus developer owns the plant</th><td>Crusoe's aeroderivatives <a href="#ref-31">[31]</a>, <a href="#ref-32">[32]</a>; xAI's turbines <a href="#ref-83">[83]</a></td><td>All of it: USD 3.4 to 5.1 billion for 1.5 GW (Table 6)</td><td>The campus carries cost, schedule and permits</td><td>A bridge where the developer controls the site and wants control of the date</td></tr>
+<tr><th scope="row">4. Investor-financed equipment</th><td>Brookfield, up to USD 5 billion for Bloom deployments <a href="#ref-54">[54]</a></td><td>Low; paid through a power price that is not published</td><td>The investor and the vendor</td><td>Smaller campuses and fast starts</td></tr>
+<tr><th scope="row">5. A long contract with an existing plant</th><td>Talen and Amazon, about USD 18 billion over the contract <a href="#ref-59">[59]</a>; Constellation and Meta, 20 years <a href="#ref-60">[60]</a>; Microsoft and Crane <a href="#ref-62">[62]</a></td><td>None directly</td><td>The plant owner runs the plant; the campus carries the price</td><td>Campuses beside a plant, where co-location rules allow</td></tr>
+</tbody>
+<caption>Table 11. Who builds and owns the power: five models seen in public deals.</caption>
+</table>
+<ul>
+<li><strong>The pattern.</strong> The largest campuses buy power from others (models 1, 2 and 5) and keep their own capital for IT. Developers in a hurry own a bridge plant (model 3).</li>
+<li><strong>What carries forward.</strong> Part 3 of this series designs the campus electrical system to the firmness rule of Section 1. Part 4 adds water, fiber and permits to Tables 8 to 10. Part 5 takes Table 11 into financing, and into whether to lease or own. Part 6 extends Table 7 to the announced pipeline of campuses.</li>
+</ul>
+
+<h2 id="s12">12. What it means for an energy engineer</h2>
 <ul>
 <li><strong>Design for time to power, then for cost.</strong> A year of delay on a USD 45 billion campus costs more than most power choices save over a decade.</li>
 <li><strong>Where the grid is years away, treat the campus as two power projects.</strong> A fast one that starts it and a cheap one that runs it. Plan the hand-over from the start: the bridge plant becomes backup and flexibility, and its fixed cost stays with the campus.</li>
@@ -685,6 +752,7 @@ rootPath: "../"
 <li>Lazard 2026: ranges are cited from press coverage <a href="#ref-48">[48]</a>; assumptions from the Lazard PDF <a href="#ref-47">[47]</a>.</li>
 <li>Not sourced: an installed cost per kW for reciprocating engine plants and for fuel cells from a buyer or seller; a cost per kW of grid upgrades for large loads; the time any utility quotes to connect a 500 MW load; a confirmed restart date for Palisades or Crane; battery lead times beyond EIA's planning value; a primary IEA figure, because its pages could not be fetched; and the cost of the Chevron, ExxonMobil, engine and aeroderivative projects in Table 3.</li>
 <li>Several 2030 gas forecasts, including S&amp;P Global, PwC and EQT figures, were seen only in search summaries and are not used.</li>
+<li>Not re-opened at the last check (16 Dec 2026), because the pages did not load for automated reading: the Oracle and Bloom figures <a href="#ref-55">[55]</a>, the Clinch River permit <a href="#ref-69">[69]</a>, the PSD thresholds <a href="#ref-75">[75]</a>, Stargate Norway's power <a href="#ref-101">[101]</a> and the temporary turbine definition <a href="#ref-103">[103]</a>. They stand as first read.</li>
 </ul>
 
 <section class="refs" id="references" aria-labelledby="refs-h">
@@ -705,7 +773,7 @@ rootPath: "../"
 <li id="ref-13">Utility Dive. <a href="https://www.utilitydive.com/news/ercots-large-load-queue-jumped-almost-300-last-year/808820/">ERCOT's large load queue jumped almost 300 % last year</a>. Dec 2025. Accessed 16 Dec 2026.</li>
 <li id="ref-14">Utility Dive. <a href="https://www.utilitydive.com/news/aep-large-load-data-center-earnings/812181/">Report on AEP large load contracts, fourth-quarter 2025 earnings</a>. 13 Feb 2026. Accessed 16 Dec 2026.</li>
 <li id="ref-15">Atlanta Journal-Constitution. <a href="https://www.ajc.com/business/2026/07/southern-companys-data-center-pipeline-keeps-filling-up/">Southern Company's data center pipeline keeps filling up</a>. 31 Jul 2026. Accessed 16 Dec 2026.</li>
-<li id="ref-16">Turner &amp; Townsend. <a href="https://www.turnerandtownsend.com/en-us/insights/us-data-center-construction-trends-from-our-2026-27-index/">US data center construction trends from the 2026-27 Data Centre Construction Cost Index</a>. 23 Nov 2026. Accessed 16 Dec 2026.</li>
+<li id="ref-16">Turner &amp; Townsend. <a href="https://reports.turnerandtownsend.com/data-centre-construction-cost-index-2026-us/industry-challenges">Data Centre Construction Cost Index 2026-27, US edition: industry challenges</a>. Nov 2026. Accessed 16 Dec 2026.</li>
 <li id="ref-17">Lawrence Berkeley National Laboratory. <a href="https://eta-publications.lbl.gov/sites/default/files/2026-06/queued_up_2026_edition.pdf">Queued Up: 2026 Edition (PDF)</a>. Jun 2026. Accessed 16 Dec 2026.</li>
 <li id="ref-18">Wood Mackenzie. <a href="https://www.woodmac.com/news/opinion/supply-shortages-and-an-inflexible-market-give-rise-to-high-power-transformer-lead-times/">Supply shortages and an inflexible market give rise to high power transformer lead times</a>. 2 Apr 2024. Accessed 16 Dec 2026.</li>
 <li id="ref-19">POWER Magazine, reporting Wood Mackenzie. <a href="https://powermag.com/transformers-in-2026-shortage-scramble-or-self-inflicted-crisis/">Transformers in 2026: shortage, scramble, or self-inflicted crisis?</a>. 2 Jan 2026. Accessed 16 Dec 2026.</li>
@@ -799,7 +867,8 @@ rootPath: "../"
 
 <section class="revhist" id="revision-history" aria-labelledby="rev-heading">
 <p class="label" id="rev-heading">Revision history</p>
-<ul><li>r1, 16 December 2026: First issue.</li></ul>
+<ul><li>r1, 16 December 2026: First issue.</li>
+<li>r2, 16 December 2026: Made part 2 of the AI data centers series, with a series map. Added Section 11 on which option fits which campus by size, date and location, and who builds and owns the power (Tables 8 to 11). Rechecked every source; corrected the LNG capacity of three terminals to 4.7 Bcf/d, the X-energy first plant, the Palisades date, the co-location payment rule, the survey share to 53 %, and the Michigan, Arkansas and VoltaGrid rows.</li></ul>
 </section>
 <p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
 </article></main>

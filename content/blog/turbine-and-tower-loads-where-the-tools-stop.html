@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2026-12-16",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/turbine-and-tower-loads-where-the-tools-stop.html",
     "articleSection": "Energy Street · Offshore wind",
-    "wordCount": "3194"
+    "wordCount": "3080"
 }
     </script>
 
@@ -95,9 +95,6 @@ rootPath: "../"
 #ae-turbine-and-tower-loads-where-the-tools-stop li ul{margin:.2em 0}
 #ae-turbine-and-tower-loads-where-the-tools-stop .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
 #ae-turbine-and-tower-loads-where-the-tools-stop .summary h2{border:0;margin-top:10px;padding-top:0}
-#ae-turbine-and-tower-loads-where-the-tools-stop .series{border:1px solid var(--line);border-top:4px solid var(--teal);padding:8px 16px;margin:18px 0;font:14px/1.5 system-ui,sans-serif}
-#ae-turbine-and-tower-loads-where-the-tools-stop .series p{margin:4px 0}
-#ae-turbine-and-tower-loads-where-the-tools-stop .series ul{margin:4px 0}
 #ae-turbine-and-tower-loads-where-the-tools-stop figure{margin:22px 0}
 #ae-turbine-and-tower-loads-where-the-tools-stop .fig-scroll{overflow-x:auto}
 #ae-turbine-and-tower-loads-where-the-tools-stop svg.chart{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line)}
@@ -114,9 +111,6 @@ rootPath: "../"
 #ae-turbine-and-tower-loads-where-the-tools-stop .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
 #ae-turbine-and-tower-loads-where-the-tools-stop .refs{font:14px/1.5 system-ui,sans-serif}
 #ae-turbine-and-tower-loads-where-the-tools-stop .refs li{margin:.35em 0;overflow-wrap:anywhere}
-#ae-turbine-and-tower-loads-where-the-tools-stop .li-box{border:1px dashed var(--box-line);padding:6px 18px 10px;margin:28px 0;font:15px/1.55 system-ui,sans-serif}
-#ae-turbine-and-tower-loads-where-the-tools-stop .li-box h2{border:0;margin-top:8px;padding-top:0}
-#ae-turbine-and-tower-loads-where-the-tools-stop .signoff{font:600 14px system-ui,sans-serif;color:var(--ink2);margin-top:22px}
 #ae-turbine-and-tower-loads-where-the-tools-stop .follow{margin-top:28px}
 #ae-turbine-and-tower-loads-where-the-tools-stop svg .c-bg{fill:var(--bg)}
 #ae-turbine-and-tower-loads-where-the-tools-stop svg .c-band{fill:var(--band)}
@@ -189,7 +183,6 @@ rootPath: "../"
 <article id="article">
 
 <p class="label">Energy Street · Offshore wind · Part 10</p>
-<p class="small">r1, 16 Dec 2026 · draft for owner review</p>
 <h1>Turbine and tower loads in brief: where the tools stop</h1>
 
 <section class="summary" aria-labelledby="summary">
@@ -198,37 +191,19 @@ rootPath: "../"
 <li><strong>Tower and foundation loads are set by a rotating, controlled rotor in turbulent wind, acting together with waves. Open static tools give the steady part only.</strong>
 <ul>
 <li>For the public IEA 15 MW reference turbine, steady thrust peaks at 2,457 kN at the rated wind speed of 10.66 m/s. Times the 135 m lever from hub to tower base, that is 332 MN·m (<a href="#figure-2">Figure 2</a>).</li>
-<li>The published coupled simulations put the peak tower-base fore-aft moment at about 400 MN·m on a monopile and about 640 MN·m on the floating platform <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>. The steady thrust gives about half of the floating peak.</li>
+<li>The published coupled simulations put the peak tower-base fore-aft moment at about 400 MN·m on a monopile and about 640 MN·m on the floating platform <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>. The steady moment is about half the floating peak in magnitude. Different turbine revisions and load cases prevent a breakdown of that peak into steady and dynamic loads.</li>
 </ul></li>
 <li><strong>On a floater, steady thrust also tilts and moves the platform.</strong> The open equilibrium solver puts the VolturnUS-S semi-submersible at 22.3 m of mean surge and 5.3 degrees of mean pitch at rated, with the windward mooring line at 4,389 kN (<a href="#figure-4">Figure 4</a>).</li>
-<li><strong>Frequencies decide the tower.</strong> The open tool reproduces the platform's published natural periods to within 5% (<a href="#table-2">Table 2</a>). The monopile tower sits at 0.17 Hz, between the rotor's 1P and 3P bands. The floating tower had to move above 3P, to 0.496 Hz, and is 47% heavier <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a> (<a href="#figure-3">Figure 3</a>).</li>
-<li><strong>Where the tools stop.</strong> Turbulent wind, blade aerodynamics, the controller, flexible blade and tower dynamics, and the design load cases of IEC 61400-3 need an aero-servo-elastic code such as OpenFAST. The <code>digitalmodel</code> library has none, and this article says so line by line (<a href="#table-4">Table 4</a>).</li>
+<li><strong>Frequencies decide the tower.</strong> The calculated heave, pitch and yaw periods differ by at most 2.4% from the published values. The surge period is 5.3% shorter, within the rounding range of the published frequency (<a href="#table-2">Table 2</a>). The monopile tower sits at 0.17 Hz, between the rotor's 1P and 3P bands. The floating tower had to move above 3P, to 0.496 Hz, and is 47% heavier <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a> (<a href="#figure-3">Figure 3</a>).</li>
+<li><strong>Where the tools stop.</strong> Turbulent wind, blade aerodynamics, the controller, flexible blade and tower dynamics, and the offshore design load cases in <a href="#table-1">Table 1</a> need an aero-servo-elastic code such as OpenFAST. The <code>digitalmodel</code> library has none, and this article says so line by line (<a href="#table-4">Table 4</a>).</li>
 </ul>
 </section>
-
-<aside class="series" aria-label="Series">
-<p><strong>Series: Offshore wind farms.</strong> One part a week from January 2027. Each part reuses an engineering tool or article already built and states where the tools stop.</p>
-<ol>
-<li><a href="offshore-wind-farms-what-goes-in-cost-and-limits.html">What goes in, what it costs and what limits them</a> (publishes the week of 4 January 2027).</li>
-<li><a href="monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed.html">Monopiles and jackets: choosing a fixed foundation by water depth and seabed</a> (publishes the week of 11 January 2027).</li>
-<li><a href="floating-wind-mooring-by-water-depth-catenary-taut-tension-leg.html">Floating wind mooring against water depth: catenary, taut and tension leg</a> (publishes the week of 18 January 2027).</li>
-<li><a href="anchors-and-suction-caissons-for-offshore-wind.html">Anchors and suction caissons for wind</a> (publishes the week of 25 January 2027).</li>
-<li><a href="dynamic-inter-array-cables-for-floating-wind.html">Dynamic inter-array cables for floating wind</a> (publishes the week of 1 February 2027).</li>
-<li>Installation weather windows for wind farms (planned).</li>
-<li>Fatigue of welded details in wind foundations (planned).</li>
-<li>Corrosion and cathodic protection of wind foundations (planned).</li>
-<li>What floating wind costs: a levelised cost walk-through (planned).</li>
-<li>Turbine and tower loads in brief: where the tools stop (this article).</li>
-<li>Decommissioning and repowering (planned).</li>
-</ol>
-<p>This article stands alone. It does not rely on the others being published.</p>
-</aside>
 
 <nav aria-label="Contents"><p class="small"><a href="#s1">1. What sets the loads</a> · <a href="#s2">2. Steady rotor thrust</a> · <a href="#s3">3. What the floater adds</a> · <a href="#s4">4. Frequencies and the tower</a> · <a href="#s5">5. Where the tools stop</a> · <a href="#s6">6. Limits of this article</a> · <a href="#references">References</a></p></nav>
 
 <section aria-labelledby="s1">
 <h2 id="s1">1. What sets turbine and tower loads</h2>
-<p>Parts 2 to 5 sized foundations, moorings, anchors and cables from loads that were taken as given. This part looks at where those loads come from, using the public IEA 15 MW reference turbine <a href="#ref-1">[1]</a> on the UMaine VolturnUS-S semi-submersible <a href="#ref-2">[2]</a>, and sets out which parts open static tools can and cannot reach.</p>
+<p>The design of foundations, moorings, anchors and cables depends on turbine loads. This article traces those loads using the public IEA 15 MW reference turbine <a href="#ref-1">[1]</a> on the UMaine VolturnUS-S semi-submersible <a href="#ref-2">[2]</a>, and sets out which parts open static tools can and cannot reach.</p>
 <ul>
 <li><strong>The turbine.</strong> 15 MW, IEC Class 1B, 240 m rotor, 150 m hub, rotor speed 5.0 to 7.56 rpm <a href="#ref-1">[1]</a>.
 <ul>
@@ -241,11 +216,11 @@ rootPath: "../"
 <li>Waves and current on the monopile or hull, and on a floater the restoring force of the moorings.</li>
 <li>Control actions: start, stop, pitch and torque changes, and faults.</li>
 </ul></li>
-<li><strong>The design standards.</strong> IEC 61400-1 sets the general turbine design requirements <a href="#ref-4">[4]</a>; IEC 61400-3-1 adds fixed offshore turbines <a href="#ref-5">[5]</a> and IEC 61400-3-2 floating ones <a href="#ref-6">[6]</a>. They define design load cases (DLCs): combinations of wind, waves, operating state and faults, each checked for ultimate strength or fatigue. The standards are cited here, not reproduced.</li>
+<li><strong>The design standards.</strong> IEC 61400-1 sets general turbine design requirements <a href="#ref-4">[4]</a>. IEC 61400-3-1 covers fixed offshore turbines <a href="#ref-5">[5]</a> and IEC 61400-3-2 covers floating turbines <a href="#ref-6">[6]</a>. Clause 7 of each standard covers structural design. Offshore design load cases (DLCs) combine wind, waves, operating states and faults for strength or fatigue checks.</li>
 <li><strong>What drives which component.</strong>
 <ul>
 <li>For the monopile turbine, the reference report runs ultimate-load cases only. "Yaw-misaligned parked conditions with extreme wind speeds and extreme coherent gust with a direction change result in the worst-case loading" <a href="#ref-1">[1]</a>.</li>
-<li>Fatigue is a separate matter. A monopile reliability study states that "large monopile design is driven by fatigue limit state" <a href="#ref-9">[9]</a>. Fatigue of welded details is Part 7 of this series.</li>
+<li>Fatigue is a separate matter. A monopile reliability study states that "large monopile design is driven by fatigue limit state" <a href="#ref-9">[9]</a>.</li>
 </ul></li>
 </ul>
 
@@ -327,7 +302,7 @@ thrust_at(data, 25.0)      # 773.7 kN, cut-out</code></pre></li>
 <li>Above rated, the controller pitches the blades to shed power, and thrust falls: to 1,696 kN at 12 m/s and 774 kN at 25 m/s.</li>
 </ul></li>
 <li><strong>The steady moment.</strong> The floating tower runs from 15 m to 144.4 m above still water <a href="#ref-3">[3]</a>. With the hub at 150 m, the lever to the tower base is 135 m and the steady thrust moment at rated is 2,457 kN &times; 135 m = 332 MN·m, before gravity and before any dynamics.</li>
-<li><strong>Against the published peaks.</strong> The coupled simulations give about 400 MN·m fore-aft at the monopile tower base <a href="#ref-1">[1]</a> and about 640 MN·m for the floating tower <a href="#ref-2">[2]</a>. The steady thrust explains most of the first and about half of the second. The rest is turbulence, gusts, the controller, waves and the platform's own motion: the parts a static tool cannot give.</li>
+<li><strong>Comparison with peak loads.</strong> The 332 MN·m steady moment is about 83% of the monopile peak of 400 MN·m in DLC 1.4 <a href="#ref-1">[1]</a> and 52% of the floating peak of 640 MN·m in DLC 1.6 <a href="#ref-2">[2]</a>. These ratios illustrate scale only. The rated thrust comes from a later turbine revision, and neither peak represents steady rated operation. Isolating the dynamic contribution would require matching the turbine revision, support structure and load case.</li>
 <li><strong>Two readings of rated.</strong> The 2020 report prints a rated wind speed of 10.59 m/s and its thrust chart peaks near 2.8 MN <a href="#ref-1">[1]</a>. The tabular data at the revision held in <code>digitalmodel</code> give 10.66 m/s and 2,457 kN <a href="#ref-3">[3]</a>. This article uses the tabular data because the tools run on them; the difference is a reminder that the reference turbine has been revised since 2020.</li>
 </ul>
 
@@ -400,7 +375,7 @@ All 50 rows of the rotor performance table <a href="#ref-3">[3]</a>, as held in 
 <h2 id="s3">3. What the floater adds: mean offset, pitch and tower bending</h2>
 <p>A monopile takes the thrust moment into the seabed. A floater answers it by moving: it surges downwind until the moorings balance the thrust, and pitches until the hull's buoyancy balances the moment. Both change the tower loads, because the RNA weight now acts off the tower axis.</p>
 <ul>
-<li><strong>The tool.</strong> <code>floating_wind/fowt_static_checks.py</code> solves the static equilibrium of the hull in surge, heave and pitch, with elastic catenary moorings, linear hydrostatics and the steady thrust applied at the hub with the 6&deg; shaft tilt. It is the same solver Part 3 used for the mooring pretension.</li>
+<li><strong>The tool.</strong> <code>floating_wind/fowt_static_checks.py</code> solves the static equilibrium of the hull in surge, heave and pitch, with elastic catenary moorings, linear hydrostatics and the steady thrust applied at the hub with the 6&deg; shaft tilt.</li>
 <li><strong>The call.</strong>
 <pre><code>from digitalmodel.floating_wind.iea15_orcaflex_spec import build_spec
 from digitalmodel.floating_wind.fowt_static_checks import run_checks
@@ -598,7 +573,7 @@ Rigid-body modes from <code>natural_periods</code>. Peak wave periods of the ope
 <tbody>
 <tr><td class="t">Surge</td><td>135.3</td><td>0.007</td><td>142.9</td><td>-5.3%</td></tr>
 <tr><td class="t">Heave</td><td>20.45</td><td>0.049</td><td>20.41</td><td>+0.2%</td></tr>
-<tr><td class="t">Pitch</td><td>28.10</td><td>0.036</td><td>27.78</td><td>+1.1%</td></tr>
+<tr><td class="t">Pitch</td><td>28.10</td><td>0.036</td><td>27.78</td><td>+1.2%</td></tr>
 <tr><td class="t">Yaw</td><td>88.77</td><td>0.011</td><td>90.91</td><td>-2.4%</td></tr>
 </tbody>
 </table>
@@ -616,14 +591,14 @@ Rigid-body modes from <code>natural_periods</code>. Peak wave periods of the ope
 <tbody>
 <tr><td class="t">Steady thrust and power</td><td class="t">Thrust against wind speed</td><td class="t"><code>iea15_orcaflex_spec.thrust_at</code></td><td class="t">Covered, steady only</td></tr>
 <tr><td class="t">Mean platform offset and pitch</td><td class="t">Static equilibrium with moorings</td><td class="t"><code>fowt_static_checks.equilibrium</code></td><td class="t">Covered, no wave drift or current</td></tr>
-<tr><td class="t">Platform natural periods</td><td class="t">Rigid-body modes</td><td class="t"><code>fowt_static_checks.natural_periods</code></td><td class="t">Covered; within 5% of published</td></tr>
+<tr><td class="t">Platform natural periods</td><td class="t">Rigid-body modes</td><td class="t"><code>fowt_static_checks.natural_periods</code></td><td class="t">Covered. Surge differs by -5.3%, consistent with frequency rounding in <a href="#table-2">Table 2</a></td></tr>
 <tr><td class="t">Tower section properties</td><td class="t">Stiffness and mass by station</td><td class="t"><code>iea15_flexible_spec.tower_sections</code></td><td class="t">Covered</td></tr>
 <tr><td class="t">Tower bending under gravity</td><td class="t">Deflection for a given tilt</td><td class="t"><code>fowt_flexible_body.tower_top_deflection</code></td><td class="t">Linear, no thrust, no P-delta</td></tr>
 <tr><td class="t">Tower natural frequency</td><td class="t">Flexible tower on its support</td><td class="t">None</td><td class="t">Published value used</td></tr>
 <tr><td class="t">Turbulent wind and rotor aerodynamics</td><td class="t">Blade element momentum on a turbulent field</td><td class="t">None</td><td class="t">Aero-servo-elastic code</td></tr>
 <tr><td class="t">Controller and faults</td><td class="t">Pitch and torque control, shutdowns</td><td class="t">None</td><td class="t">Aero-servo-elastic code</td></tr>
 <tr><td class="t">Coupled wind and wave response</td><td class="t">Time-domain simulation of the DLCs</td><td class="t">OrcaFlex model builders for the platform; need a licence and an external turbine model</td><td class="t">Not run here</td></tr>
-<tr><td class="t">Fatigue of tower and foundation</td><td class="t">Moment time series, rainflow, S-N</td><td class="t"><code>fatigue/rainflow.py</code>, <code>fatigue/sn_curves.py</code> (Part 7)</td><td class="t">Need the moment time series first</td></tr>
+<tr><td class="t">Fatigue of tower and foundation</td><td class="t">Moment time series, rainflow, S-N</td><td class="t"><code>fatigue/rainflow.py</code>, <code>fatigue/sn_curves.py</code></td><td class="t">Need the moment time series first</td></tr>
 </tbody>
 </table>
 <p class="tnote">Status from the module docstrings and this article's runs. The OrcaFlex builders are <code>floating_wind/iea15_orcaflex_spec.py</code> and <code>iea15_flexible_spec.py</code>; their load case matrix includes rated thrust as a steady force, not a rotor.</p>
@@ -634,34 +609,18 @@ Rigid-body modes from <code>natural_periods</code>. Peak wave periods of the ope
 <li>They check a model before a coupled run: mass, draft, pretension, periods and mean offset should match before any time-domain load is trusted.</li>
 <li>They give the steady part of the load, which sets the order of size. They do not give a design load.</li>
 </ul></li>
-<li><strong>What an owner should ask for.</strong> Tower and foundation design loads should come from a coupled model run with the turbine's own controller, for the site's wind, waves, soil and water depth. The foundation side can then check that the load set matches the site: the checks in Parts 2 to 5 and the frequency map above.</li>
+<li><strong>What an owner should ask for.</strong> Tower and foundation design loads should come from a coupled model run with the turbine's own controller, for the site's wind, waves, soil and water depth. The foundation designer can use the frequency map in <a href="#figure-3">Figure 3</a> to check for possible resonance.</li>
 </ul>
 </section>
 
 <section aria-labelledby="s6">
 <h2 id="s6">6. Limits of this article</h2>
 <ul>
-<li><strong>Static and steady only.</strong> Every computed number here is a mean or a linear static value. Peak and fatigue loads come from the published simulations, read off charts, and are approximate.</li>
+<li><strong>Static and steady only.</strong> Every computed number here is a mean or a linear static value. Peak moments are approximate readings from the published charts. Neither report gives tower-base fatigue loads.</li>
 <li><strong>Mixed revisions.</strong> The tools use the turbine's tabular data at a pinned 2026 revision of the public repository <a href="#ref-3">[3]</a>; the reports describe the 2020 design. Rated wind speed, peak thrust and tower mass differ between them, as stated in the text.</li>
 <li><strong>Model mass basis.</strong> The open model is 0.87% heavier than the published platform system; mean offsets and line tensions carry that difference.</li>
 <li><strong>Not found.</strong> No tower natural frequency, tower-base moment or fatigue load from the open tools. The reports print no mean platform pitch at rated and no tower-base fatigue loads.</li>
 </ul>
-</section>
-
-<p class="signoff">Draft for owner review, 16 Dec 2026</p>
-
-<section class="li-box" aria-labelledby="linkedin">
-<h2 id="linkedin">For LinkedIn</h2>
-<p><strong>Steady thrust explains about half of a floating wind tower's peak moment. The other half is why the aero-servo-elastic code exists.</strong></p>
-<p>Part 10 of the offshore wind series: turbine and tower loads in brief, with open static tools run on the public IEA 15 MW reference turbine.</p>
-<ul>
-<li>Steady thrust peaks at 2,457 kN at rated wind. Over a 135 m lever that is 332 MN·m at the tower base.</li>
-<li>Published coupled simulations put the peak at about 400 MN·m on a monopile and about 640 MN·m on the floating platform.</li>
-<li>On the floater, the same thrust moves the platform 22 m downwind and tilts it 5.3 degrees, and the windward mooring line goes from 2,415 to 4,389 kN.</li>
-<li>The floating tower had to move its first mode above the 3P blade passing band, to 0.496 Hz. It is 47% heavier than the monopile tower.</li>
-</ul>
-<p>The article lists, load by load, what open tools cover and what needs a coupled model.</p>
-<p>Read it here: [link]</p>
 </section>
 
 <section aria-labelledby="references">
@@ -671,9 +630,9 @@ Rigid-body modes from <code>natural_periods</code>. Peak wave periods of the ope
 <li id="ref-1">E. Gaertner et al., <em>Definition of the IEA 15-Megawatt Offshore Reference Wind Turbine</em>, NREL/TP-5000-75698, National Renewable Energy Laboratory, 2020, Table ES-1, Sections 3.1, 4 and 6, Table 6-1 and Figure 6-1, pp. iv, 17, 21 and 32 to 33. <a href="https://docs.nlr.gov/docs/fy20osti/75698.pdf">https://docs.nlr.gov/docs/fy20osti/75698.pdf</a>. Accessed 16 December 2026.</li>
 <li id="ref-2">C. Allen, A. Viselli, H. Dagher, A. Goupee, E. Gaertner, N. Abbas, M. Hall and G. Barter, <em>Definition of the UMaine VolturnUS-S Reference Platform Developed for the IEA Wind 15-Megawatt Offshore Reference Wind Turbine</em>, NREL/TP-5000-76773, July 2020, Tables 1, 8, 11 and 12, Section 2.4 and Figure 23, pp. 16 to 17, 19, 21, 26 to 27 and 31. <a href="https://docs.nlr.gov/docs/fy20osti/76773.pdf">https://docs.nlr.gov/docs/fy20osti/76773.pdf</a>. Accessed 16 December 2026.</li>
 <li id="ref-3">IEA Wind TCP Task 37, IEA-15-240-RWT repository, <code>Documentation/IEA-15-240-RWT_tabular.xlsx</code> (Overview, Rotor Performance, Floating Tower Properties and Nacelle Mass Properties sheets), revision e4993d6, Apache License 2.0. <a href="https://github.com/IEAWindTask37/IEA-15-240-RWT/tree/e4993d63de10f165389534461dd544006750fe60">https://github.com/IEAWindTask37/IEA-15-240-RWT/tree/e4993d63de10f165389534461dd544006750fe60</a>. Retrieved into <code>digitalmodel</code> 12 November 2026.</li>
-<li id="ref-4">IEC 61400-1:2019, <em>Wind energy generation systems, Part 1: Design requirements</em>, edition 4.0, 8 February 2019, product page (cited, not reproduced). <a href="https://webstore.iec.ch/en/publication/26423">https://webstore.iec.ch/en/publication/26423</a>. Accessed 16 December 2026.</li>
-<li id="ref-5">IEC 61400-3-1:2019, <em>Wind energy generation systems, Part 3-1: Design requirements for fixed offshore wind turbines</em>, edition 1.0, 5 April 2019, product page (cited, not reproduced). <a href="https://webstore.iec.ch/en/publication/29360">https://webstore.iec.ch/en/publication/29360</a>. Accessed 16 December 2026.</li>
-<li id="ref-6">IEC 61400-3-2:2025, <em>Wind energy generation systems, Part 3-2: Design requirements for floating offshore wind turbines</em>, edition 1.0, 22 January 2025, replacing IEC TS 61400-3-2:2019, product page (cited, not reproduced). <a href="https://webstore.iec.ch/en/publication/67761">https://webstore.iec.ch/en/publication/67761</a>. Accessed 16 December 2026.</li>
+<li id="ref-4">IEC 61400-1:2019, <em>Wind energy generation systems, Part 1: Design requirements</em>, edition 4.0, 8 February 2019, Clause 7. <a href="https://webstore.iec.ch/en/publication/26423">https://webstore.iec.ch/en/publication/26423</a>. Accessed 16 December 2026.</li>
+<li id="ref-5">IEC 61400-3-1:2019, <em>Wind energy generation systems, Part 3-1: Design requirements for fixed offshore wind turbines</em>, edition 1.0, 5 April 2019, Clause 7. <a href="https://webstore.iec.ch/en/publication/29360">https://webstore.iec.ch/en/publication/29360</a>. Accessed 16 December 2026.</li>
+<li id="ref-6">IEC 61400-3-2:2025, <em>Wind energy generation systems, Part 3-2: Design requirements for floating offshore wind turbines</em>, edition 1.0, 22 January 2025, replacing IEC TS 61400-3-2:2019, Clause 7. <a href="https://webstore.iec.ch/en/publication/67761">https://webstore.iec.ch/en/publication/67761</a>. Accessed 16 December 2026.</li>
 <li id="ref-7">OpenFAST documentation, main page. <a href="https://openfast.readthedocs.io/en/main/">https://openfast.readthedocs.io/en/main/</a>. Accessed 16 December 2026.</li>
 <li id="ref-8">NREL, ROSCO (Reference OpenSource Controller) repository, README. <a href="https://github.com/NREL/ROSCO">https://github.com/NREL/ROSCO</a>. Accessed 16 December 2026.</li>
 <li id="ref-9">Velarde et al., "Fatigue reliability of large monopiles for offshore wind turbines", <em>International Journal of Fatigue</em> 134 (2020) 105487, accepted manuscript, Introduction. <a href="https://vbn.aau.dk/ws/files/320959608/Fatigue_reliability_of_large_monopiles_for_offshore_wind_turbines.pdf">https://vbn.aau.dk/ws/files/320959608/Fatigue_reliability_of_large_monopiles_for_offshore_wind_turbines.pdf</a>. Accessed 16 December 2026.</li>

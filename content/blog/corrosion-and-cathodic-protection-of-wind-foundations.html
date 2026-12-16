@@ -1,0 +1,668 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How many sacrificial anodes an offshore wind monopile needs, outside and inside, worked with an open cathodic protection tool on a public reference monopile, and what changes when the pile is air-tight or flooded.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Corrosion and cathodic protection of wind foundations: how many anodes a monopile needs">
+    <meta property="og:description" content="How many sacrificial anodes an offshore wind monopile needs, outside and inside, worked with an open cathodic protection tool on a public reference monopile, and what changes when the pile is air-tight or flooded.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/corrosion-and-cathodic-protection-of-wind-foundations.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Corrosion and cathodic protection of wind foundations: how many anodes a monopile needs">
+    <meta name="twitter:description" content="How many sacrificial anodes an offshore wind monopile needs, outside and inside, worked with an open cathodic protection tool on a public reference monopile, and what changes when the pile is air-tight or flooded.">
+
+    <title>Corrosion and cathodic protection of wind foundations: how many anodes a monopile needs | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/corrosion-and-cathodic-protection-of-wind-foundations.html#article",
+    "headline": "Corrosion and cathodic protection of wind foundations: how many anodes a monopile needs",
+    "description": "How many sacrificial anodes an offshore wind monopile needs, outside and inside, worked with an open cathodic protection tool on a public reference monopile, and what changes when the pile is air-tight or flooded.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-15",
+    "dateModified": "2026-12-15",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/corrosion-and-cathodic-protection-of-wind-foundations.html",
+    "articleSection": "Energy Street · Offshore wind",
+    "wordCount": "3251"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Corrosion and cathodic protection of wind foundations: how many anodes a monopile needs",
+            "item": "https://www.aceengineer.com/blog/corrosion-and-cathodic-protection-of-wind-foundations.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-corrosion-and-cathodic-protection-of-wind-foundations-reset">#ae-corrosion-and-cathodic-protection-of-wind-foundations :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-corrosion-and-cathodic-protection-of-wind-foundations{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-corrosion-and-cathodic-protection-of-wind-foundations:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations *{box-sizing:border-box}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations a{color:var(--link);text-underline-offset:.13em}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations ul,#ae-corrosion-and-cathodic-protection-of-wind-foundations ol{padding-left:1.4em}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations li{margin:.3em 0}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations li ul{margin:.2em 0}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .series{border:1px solid var(--line);border-top:4px solid var(--teal);padding:8px 16px;margin:18px 0;font:14px/1.5 system-ui,sans-serif}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .series p{margin:4px 0}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .series ul{margin:4px 0}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations figure{margin:22px 0}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .fig-scroll{overflow-x:auto}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg.chart{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations th,#ae-corrosion-and-cathodic-protection-of-wind-foundations td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations th:first-child,#ae-corrosion-and-cathodic-protection-of-wind-foundations td:first-child{text-align:left}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations td.t,#ae-corrosion-and-cathodic-protection-of-wind-foundations th.t{text-align:left}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .li-box{border:1px dashed var(--box-line);padding:6px 18px 10px;margin:28px 0;font:15px/1.55 system-ui,sans-serif}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .li-box h2{border:0;margin-top:8px;padding-top:0}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .signoff{font:600 14px system-ui,sans-serif;color:var(--ink2);margin-top:22px}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations .follow{margin-top:28px}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-bg{fill:var(--bg)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-band{fill:var(--band)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-ink{fill:var(--ink)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-mut{fill:var(--muted)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .hit{fill:transparent}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .m-us{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .open{fill:var(--bg);stroke-width:2}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .m-us.open{stroke:var(--s1)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .m-au.open{stroke:var(--s2)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .m-ot.open{stroke:var(--s3)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .l-us{stroke:var(--s1)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .l-au{stroke:var(--s2)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .l-ot{stroke:var(--s3)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .pt:hover .hit{fill:var(--grid)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .t-lo{fill:var(--s1)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .t-hi{fill:var(--s2)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .pt:hover .t-lo,#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .pt:hover .t-hi{opacity:.85}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .b-track{fill:var(--track)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .b-bar{fill:var(--teal)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-arrow{fill:var(--ink2)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .g-tur{fill:var(--s1)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .g-bos{fill:var(--s2)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .g-soft{fill:var(--s3)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .sea{fill:var(--note-bg)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .land{fill:var(--band);stroke:var(--line)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .cab-a{stroke:var(--s1);stroke-width:2;fill:none}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .cab-e{stroke:var(--s2);stroke-width:3;fill:none}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .wtg{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .oss{fill:var(--s2);stroke:var(--ink);stroke-width:1.2}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .tl{stroke:var(--ink2);stroke-width:2}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .ev-c{fill:var(--s2)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .ev-p{fill:var(--s1)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .ev-f{fill:var(--s3)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-ref{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 4}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-line{fill:none;stroke:var(--ink);stroke-width:1.5}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-soil{fill:var(--band);stroke:var(--line)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-steel{fill:var(--box);stroke:var(--ink);stroke-width:1.5}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-buoy{fill:var(--s3);stroke:var(--ink);stroke-width:1}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-load{stroke:var(--s2);stroke-width:3}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .c-loadhead{fill:var(--s2)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations svg .zone{fill:var(--s2);opacity:.18}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations pre{overflow-x:auto;background:var(--note-bg);border:1px solid var(--line);padding:10px 12px;margin:12px 0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations code{font:0.9em ui-monospace,Menlo,Consolas,monospace}
+@media print{
+#ae-corrosion-and-cathodic-protection-of-wind-foundations figure,#ae-corrosion-and-cathodic-protection-of-wind-foundations table{break-inside:avoid}
+#ae-corrosion-and-cathodic-protection-of-wind-foundations h2{break-after:avoid}
+}
+</style>
+
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-corrosion-and-cathodic-protection-of-wind-foundations" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Offshore wind · Part 8</p>
+<p class="small">r1, 15 Dec 2026 · draft for owner review</p>
+<h1>Corrosion and cathodic protection of wind foundations: how many anodes a monopile needs</h1>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<ul>
+<li><strong>A bare 10 m monopile in 30 m of temperate water needs about 13.8 t of aluminium anode for 25 years: 56 anodes of 250 kg.</strong>
+<ul>
+<li>The 848 m² of submerged outside wall draws 84.8 A on average. The 1,414 m² driven into the seabed draws 28.3 A at the buried design value (<a href="#figure-2">Figure 2</a>).</li>
+<li>Anode mass sets the count. The initial and final current checks need 54 and 50.</li>
+</ul></li>
+<li><strong>Coating the outside cuts the count by up to 59%.</strong> With a high-grade paint system (DNV-RP-B401 category III) the same pile needs 23 anodes, and the final current, not mass, sets the number (<a href="#table-2">Table 2</a>).</li>
+<li><strong>Flooding the inside nearly doubles it.</strong> 840 m² of wetted inner wall, treated as open seawater, takes the bare pile to 99 anodes and 24.0 t. The initial current then governs.</li>
+<li><strong>An air-tight pile trades anodes for a seal.</strong> The oxygen sealed in a 15 m air column can corrode only about 0.11 mm of wall before it is used up. The risk moves to seal leaks, condensation and the chemistry of trapped water <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>.</li>
+<li><strong>Each 5 years of design life adds 11 anodes (2.75 t)</strong> to the bare outside (<a href="#figure-3">Figure 3</a>).</li>
+</ul>
+</section>
+
+<aside class="series" aria-label="Series">
+<p><strong>Series: Offshore wind farms.</strong> One part a week from January 2027. Each part reuses an engineering tool or article already built and states where the tools stop.</p>
+<ol>
+<li><a href="offshore-wind-farms-what-goes-in-cost-and-limits.html">What goes in, what it costs and what limits them</a>.</li>
+<li><a href="monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed.html">Monopiles and jackets: choosing a fixed foundation by water depth and seabed</a>.</li>
+<li><a href="floating-wind-mooring-by-water-depth-catenary-taut-tension-leg.html">Floating wind mooring against water depth: catenary, taut and tension leg</a>.</li>
+<li><a href="anchors-and-suction-caissons-for-offshore-wind.html">Anchors and suction caissons for wind</a>.</li>
+<li><a href="dynamic-inter-array-cables-for-floating-wind.html">Dynamic inter-array cables for floating wind</a>.</li>
+<li>Installation weather windows for wind farms (planned).</li>
+<li>Fatigue of welded details in wind foundations (planned).</li>
+<li>Corrosion and cathodic protection of wind foundations (this article).</li>
+<li>What floating wind costs: a levelised cost walk-through (planned).</li>
+<li>Turbine and tower loads in brief: where the tools stop (planned).</li>
+<li>Decommissioning and repowering (planned).</li>
+</ol>
+<p>This article stands alone. It does not rely on the others being published.</p>
+</aside>
+
+<nav aria-label="Contents"><p class="small"><a href="#s1">1. Where a monopile corrodes</a> · <a href="#s2">2. The tool and the case</a> · <a href="#s3">3. Outside: bare against coated</a> · <a href="#s4">4. Design life</a> · <a href="#s5">5. Inside: flooded or air-tight</a> · <a href="#s6">6. Where the tools stop</a> · <a href="#s7">7. Limits of this article</a> · <a href="#references">References</a></p></nav>
+
+<section aria-labelledby="s1">
+<h2 id="s1">1. Where a monopile corrodes</h2>
+<p>A monopile is one steel tube, driven into the seabed, with a transition piece and the tower above. It passes through every corrosion zone a fixed offshore structure has (<a href="#figure-1">Figure 1</a>).</p>
+<ul>
+<li><strong>Atmospheric and splash zones.</strong> Above and around the waterline, cathodic protection (CP) cannot act, because the steel is not continuously wetted. Coating and a corrosion allowance on the wall thickness protect it. DNV's earlier wind structure standard sized the splash zone corrosion allowance on a design rate of at least 0.30 mm a year outside in temperate water, and 0.15 mm a year inside <a href="#ref-3">[3]</a>. DNV-ST-0126 now covers support structures <a href="#ref-4">[4]</a>.</li>
+<li><strong>Submerged zone.</strong> From below the splash zone to the mudline. Sacrificial aluminium anodes, or impressed current, hold the steel at a protective potential. DNV-RP-B401 gives the design current densities by climate and depth <a href="#ref-5">[5]</a>; DNV-RP-0416 covers corrosion protection of offshore wind support structures <a href="#ref-6">[6]</a>.</li>
+<li><strong>Buried zone.</strong> The pile below the mudline draws a small current, 0.020 A/m² in B401, but over a large area.</li>
+<li><strong>Inside the pile.</strong> The inside is either sealed with an air-tight deck, or open to the sea and flooded. Which one decides whether the inside needs anodes <a href="#ref-1">[1]</a>.</li>
+</ul>
+<figure id="figure-1">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 460" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f1-t">Figure 1. Corrosion zones of a generic 10 m monopile in 30 m of water</title>
+<desc id="f1-d">Elevation, not to scale. A 10 m diameter monopile stands in 30 m of water and is driven 45 m into the seabed. The splash zone around mean sea level is protected by coating and corrosion allowance, not by cathodic protection. The external submerged surface, 848 square metres from the mudline to 3 m below mean sea level, takes 0.200, 0.100 and 0.130 A per square metre for the initial, mean and final phases. The external buried surface, 1,414 square metres, takes 0.020 A per square metre. Inside, an optional air-tight deck seals the space above the sea; if the pile is flooded, 840 square metres of internal wall is wetted. Stand-off anodes are shown on the external wall.</desc>
+<rect class="c-bg" width="760" height="460"/>
+<rect class="sea" x="10" y="130" width="740" height="120"/>
+<rect class="c-soil" x="10" y="250" width="740" height="192"/>
+<rect class="zone" x="10" y="98" width="740" height="44"/>
+<rect class="c-steel" x="330" y="50" width="10" height="380"/>
+<rect class="c-steel" x="400" y="50" width="10" height="380"/>
+<rect class="sea" x="340" y="130" width="60" height="120"/>
+<rect class="c-soil" x="340" y="250" width="60" height="180"/>
+<rect class="b-bar" x="340" y="70" width="60" height="4"/>
+<line class="c-ref" x1="10" x2="750" y1="130" y2="130"/>
+<line class="c-line" x1="10" x2="750" y1="250" y2="250"/>
+<text class="c-mut" x="20.0" y="124.0">MSL</text>
+<text class="c-mut" x="20.0" y="244.0">Mudline, 30 m</text>
+<text class="c-mut" x="20.0" y="424.0">Pile tip, 45 m below mudline</text>
+<text class="c-mut" x="20.0" y="54.0">Transition piece and tower above</text>
+<text class="c-ink c-halo" x="306.0" y="110.0" text-anchor="end" font-weight="600">Splash zone (shaded)</text>
+<text class="c-mut c-halo" x="306.0" y="126.0" text-anchor="end" font-size="11.5">Coating and corrosion allowance; no CP</text>
+<text class="c-ink c-halo" x="306.0" y="186.0" text-anchor="end" font-weight="600">External submerged, 848 m²</text>
+<text class="c-mut c-halo" x="306.0" y="202.0" text-anchor="end" font-size="11.5">B401 Tables 8-1, 8-2: 0.200 / 0.100 / 0.130 A/m²</text>
+<text class="c-ink c-halo" x="306.0" y="334.0" text-anchor="end" font-weight="600">External buried, 1,414 m²</text>
+<text class="c-mut c-halo" x="306.0" y="350.0" text-anchor="end" font-size="11.5">B401 [3.3.8]: 0.020 A/m², all phases</text>
+<text class="c-ink c-halo" x="424.0" y="58.0" font-weight="600">Air-tight deck (option)</text>
+<text class="c-mut c-halo" x="424.0" y="74.0" font-size="11.5">Seals the inner space, about 15 m above MSL</text>
+<text class="c-ink c-halo" x="424.0" y="186.0" font-weight="600">Internal, flooded: 840 m²</text>
+<text class="c-mut c-halo" x="424.0" y="202.0" font-size="11.5">Treated here as open seawater</text>
+<text class="c-ink c-halo" x="424.0" y="334.0" font-weight="600">Internal soil plug</text>
+<text class="c-mut c-halo" x="424.0" y="350.0" font-size="11.5">Not counted in this article</text>
+<g class="pt"><title>Stand-off anode on the external wall (schematic position)</title><rect class="c-buoy" x="318" y="152" width="6" height="20"/></g>
+<g class="pt"><title>Stand-off anode on the external wall (schematic position)</title><rect class="c-buoy" x="318" y="192" width="6" height="20"/></g>
+<g class="pt"><title>Stand-off anode on the external wall (schematic position)</title><rect class="c-buoy" x="318" y="224" width="6" height="20"/></g>
+<text class="c-mut" x="380.0" y="40.0" text-anchor="middle" font-size="11.5">10 m diameter (not to scale)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. Corrosion zones of a generic 10 m monopile in 30 m of water</p>
+Elevation, not to scale. Geometry from the IEA 15 MW reference monopile <a href="#ref-7">[7]</a>; the splash zone limit 3 m below mean sea level is assumed. Current densities from <code>marine_structure_cp</code> lookups of DNV-RP-B401 (2021) <a href="#ref-5">[5]</a> for a temperate climate (10 &deg;C surface water).</figcaption>
+</figure>
+
+<p>The site's general article, <a href="anode-design-for-offshore-assets.html">Anode design for offshore assets</a>, compares alloy per square metre across six offshore structures, one of them a monopile. This part works one monopile in depth: what sets the count, and what the inside does to it.</p>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">2. The tool and the case</h2>
+<ul>
+<li><strong>The tool.</strong> <code>digitalmodel</code> <code>cathodic_protection/marine_structure_cp.py</code>, <code>marine_structure_current_demand</code>. It sums current demand over zones, using cited DNV-RP-B401 lookups by climate and depth band, and runs the B401 Section 7 loop: anode mass from the mean demand, then anode counts from the initial demand with fresh anodes and the final demand with anodes consumed to their utilisation limit. The count is the largest of the three.
+<ul>
+<li>The older <code>infrastructure/base_solvers/hydrodynamics/cp_DNV_RP_B401_2021.py</code> route uses the same cited B401 lookups and takes a paint category in place of a breakdown factor.</li>
+</ul></li>
+<li><strong>The case.</strong> The public IEA 15 MW reference monopile: 10 m diameter, 30 m water depth, 45 m below the mudline <a href="#ref-7">[7]</a>. Temperate water (10 &deg;C surface temperature, North Sea type). 25 year design life. The splash zone is taken to end 3 m below mean sea level (assumed). Anodes are 250 kg net aluminium stand-off anodes, 2.5 m long (assumed), with B401's 2,000 Ah/kg capacity and 0.90 utilisation factor.</li>
+<li><strong>The call.</strong>
+<pre><code>from digitalmodel.cathodic_protection.marine_structure_cp import (
+    StructuralZone, ExposureZone, marine_structure_current_demand)
+zones = [StructuralZone(zone_name="external submerged", exposure_zone=ExposureZone.SUBMERGED,
+                        surface_area_m2=848.2, depth_m=30.0),       # pi x 10 m x 27 m
+         StructuralZone(zone_name="external buried", exposure_zone=ExposureZone.BURIED_MUDLINE,
+                        surface_area_m2=1413.7, depth_m=30.0)]      # pi x 10 m x 45 m
+r = marine_structure_current_demand(zones, design_life_years=25, anode_net_mass_kg=250.0,
+        anode_capacity_Ah_kg=2000.0, utilization_factor=0.90, edition="2021",
+        surface_temperature_c=10.0, anode_length_m=2.5)
+r.total_initial_current_A, r.total_mean_current_A, r.total_final_current_A   # 197.9, 113.1, 138.5
+r.total_anode_mass_kg, r.number_of_anodes, r.governing_case                   # 13760.2, 56, 'mass'</code></pre></li>
+<li><strong>What the tool cites.</strong> The result lists B401 (2021) Tables 8-1 and 8-2 for the current densities, [3.3.8] for buried surfaces and Table 8-6 for the driving voltage. One fresh anode delivers 3.71 A through 0.067 ohm; a consumed one 2.80 A.</li>
+</ul>
+<div class="tbl-scroll">
+<table id="table-1">
+<caption>Table 1. Inputs of the reference monopile case</caption>
+<thead><tr><th scope="col" class="t">Input</th><th scope="col">Value</th><th scope="col" class="t">Source</th></tr></thead>
+<tbody>
+<tr><td>Outside diameter; water depth; embedment</td><td>10 m; 30 m; 45 m</td><td class="t">IEA 15 MW reference <a href="#ref-7">[7]</a></td></tr>
+<tr><td>External submerged area (mudline to 3 m below MSL)</td><td>848.2 m²</td><td class="t">This article's arithmetic</td></tr>
+<tr><td>External buried area</td><td>1,413.7 m²</td><td class="t">This article's arithmetic</td></tr>
+<tr><td>Internal wetted area if flooded (inner diameter 9.90 m)</td><td>839.7 m²</td><td class="t">Wall 50 mm assumed; the reference wall is 41 to 55 mm <a href="#ref-7">[7]</a></td></tr>
+<tr><td>Design current density, submerged, 0 to 30 m, temperate: initial, mean, final</td><td>0.200, 0.100, 0.130 A/m²</td><td class="t">B401 Tables 8-1, 8-2 via the tool <a href="#ref-5">[5]</a></td></tr>
+<tr><td>Design current density, buried, all phases</td><td>0.020 A/m²</td><td class="t">B401 [3.3.8] via the tool <a href="#ref-5">[5]</a></td></tr>
+<tr><td>Anode: net mass, length, capacity, utilisation</td><td>250 kg, 2.5 m, 2,000 Ah/kg, 0.90</td><td class="t">Mass and length assumed; capacity and utilisation B401 Tables 8-6, 8-8 via the tool</td></tr>
+<tr><td>Seawater resistivity</td><td>0.30 ohm m</td><td class="t">Tool default</td></tr>
+</tbody>
+</table>
+<p class="tnote">Values from B401 are as returned by <code>b401_tables</code> lookups and are not reproduced from the standard itself.</p>
+</div>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">3. Outside: bare against coated</h2>
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 354" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f2-t">Figure 2. Current demand of a bare monopile by zone and design phase</title>
+<desc id="f2-d">Horizontal bar chart of current demand in amperes for a bare 10 m monopile, by zone and phase. External submerged: initial 169.6, mean 84.8, final 110.3; External buried: initial 28.3, mean 28.3, final 28.3; Internal flooded: initial 167.9, mean 84.0, final 109.2. The flooded inside draws almost as much as the outside.</desc>
+<rect class="c-bg" width="760" height="354"/>
+<rect class="g-tur" x="20" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="38.0" y="25.0">Initial</text>
+<rect class="g-bos" x="220" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="238.0" y="25.0">Mean (sets anode mass)</text>
+<rect class="g-soft" x="420" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="438.0" y="25.0">Final</text>
+<text class="c-mut" x="20.0" y="48.0">Current demand in A, bare steel, temperate water. Totals: initial 365.9, mean 197.1, final 247.7.</text>
+<line class="c-grid" x1="250.0" x2="250.0" y1="58" y2="298"/>
+<text class="c-mut" x="250.0" y="316.0" text-anchor="middle">0</text>
+<line class="c-grid" x1="362.5" x2="362.5" y1="58" y2="298"/>
+<text class="c-mut" x="362.5" y="316.0" text-anchor="middle">50</text>
+<line class="c-grid" x1="475.0" x2="475.0" y1="58" y2="298"/>
+<text class="c-mut" x="475.0" y="316.0" text-anchor="middle">100</text>
+<line class="c-grid" x1="587.5" x2="587.5" y1="58" y2="298"/>
+<text class="c-mut" x="587.5" y="316.0" text-anchor="middle">150</text>
+<line class="c-grid" x1="700.0" x2="700.0" y1="58" y2="298"/>
+<text class="c-mut" x="700.0" y="316.0" text-anchor="middle">200</text>
+<rect class="c-band" x="0" y="64" width="760" height="26"/>
+<g class="pt"><title>External submerged: initial 169.6 A</title>
+<rect class="hit" x="0" y="64" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="81.0" text-anchor="end">External submerged, initial</text>
+<rect class="g-tur" x="250" y="69" width="381.7" height="16" rx="2"/>
+<text class="c-ink" x="637.7" y="81.0">169.6</text>
+</g>
+<g class="pt"><title>External submerged: mean 84.8 A</title>
+<rect class="hit" x="0" y="90" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="107.0" text-anchor="end">External submerged, mean</text>
+<rect class="g-bos" x="250" y="95" width="190.9" height="16" rx="2"/>
+<text class="c-ink" x="446.9" y="107.0">84.8</text>
+</g>
+<rect class="c-band" x="0" y="116" width="760" height="26"/>
+<g class="pt"><title>External submerged: final 110.3 A</title>
+<rect class="hit" x="0" y="116" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="133.0" text-anchor="end">External submerged, final</text>
+<rect class="g-soft" x="250" y="121" width="248.1" height="16" rx="2"/>
+<text class="c-ink" x="504.1" y="133.0">110.3</text>
+</g>
+<g class="pt"><title>External buried: initial 28.3 A</title>
+<rect class="hit" x="0" y="142" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="159.0" text-anchor="end">External buried, initial</text>
+<rect class="g-tur" x="250" y="147" width="63.6" height="16" rx="2"/>
+<text class="c-ink" x="319.6" y="159.0">28.3</text>
+</g>
+<rect class="c-band" x="0" y="168" width="760" height="26"/>
+<g class="pt"><title>External buried: mean 28.3 A</title>
+<rect class="hit" x="0" y="168" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="185.0" text-anchor="end">External buried, mean</text>
+<rect class="g-bos" x="250" y="173" width="63.6" height="16" rx="2"/>
+<text class="c-ink" x="319.6" y="185.0">28.3</text>
+</g>
+<g class="pt"><title>External buried: final 28.3 A</title>
+<rect class="hit" x="0" y="194" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="211.0" text-anchor="end">External buried, final</text>
+<rect class="g-soft" x="250" y="199" width="63.6" height="16" rx="2"/>
+<text class="c-ink" x="319.6" y="211.0">28.3</text>
+</g>
+<rect class="c-band" x="0" y="220" width="760" height="26"/>
+<g class="pt"><title>Internal flooded: initial 167.9 A</title>
+<rect class="hit" x="0" y="220" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="237.0" text-anchor="end">Internal flooded, initial</text>
+<rect class="g-tur" x="250" y="225" width="377.9" height="16" rx="2"/>
+<text class="c-ink" x="633.9" y="237.0">167.9</text>
+</g>
+<g class="pt"><title>Internal flooded: mean 84.0 A</title>
+<rect class="hit" x="0" y="246" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="263.0" text-anchor="end">Internal flooded, mean</text>
+<rect class="g-bos" x="250" y="251" width="188.9" height="16" rx="2"/>
+<text class="c-ink" x="444.9" y="263.0">84.0</text>
+</g>
+<rect class="c-band" x="0" y="272" width="760" height="26"/>
+<g class="pt"><title>Internal flooded: final 109.2 A</title>
+<rect class="hit" x="0" y="272" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="289.0" text-anchor="end">Internal flooded, final</text>
+<rect class="g-soft" x="250" y="277" width="245.6" height="16" rx="2"/>
+<text class="c-ink" x="501.6" y="289.0">109.2</text>
+</g>
+<line class="c-base" x1="250" x2="250" y1="58" y2="298"/>
+<text class="c-ink" x="475.0" y="342.0" text-anchor="middle">Current demand (A)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Current demand of a bare monopile by zone and design phase</p>
+From <code>marine_structure_current_demand</code>, zone details, DNV-RP-B401 (2021) design current densities <a href="#ref-5">[5]</a>. The buried surface draws the same 0.020 A/m² in every phase; it is 25% of the mean external demand with 63% of the external steel area.</figcaption>
+</figure>
+
+<ul>
+<li><strong>The buried pile is a large area at a low rate.</strong> 63% of the external steel is below the mudline, but it draws 28.3 A against 84.8 A for the submerged wall. Leaving it out would cut the count from 56 to 46, and the initial current would then govern.</li>
+<li><strong>Coating.</strong> B401 models paint by a breakdown factor that grows with time: f<sub>c</sub> = a + b t. For category II, a = 0.05 and b = 0.025 a year; for category III, a = 0.02 and b = 0.012 (0 to 30 m row) <a href="#ref-5">[5]</a>. The tool takes one factor per run, so the coated cases are run three times, with the initial, mean and final factor, and the right count is taken from each.
+<pre><code>from digitalmodel.cathodic_protection.b401_tables import coating_breakdown_constants, PaintCategory, DepthBand
+from digitalmodel.cathodic_protection import _kernels as k
+a, b = coating_breakdown_constants(PaintCategory.III, DepthBand.M0_30, "2021")   # 0.02, 0.012
+k.coating_breakdown_mean(a.value, b.value, 25), k.coating_breakdown_final(a.value, b.value, 25)   # 0.17, 0.32</code></pre></li>
+<li><strong>The result</strong> (<a href="#table-2">Table 2</a>). Category II cuts 56 anodes to 37, category III to 23. The coated wall's demand grows as the paint breaks down, so the final current check, not mass, sets the count at 25 years.</li>
+</ul>
+<div class="tbl-scroll">
+<table id="table-2">
+<caption>Table 2. Anodes of 250 kg for a 25 year life, by case and by check</caption>
+<thead><tr><th scope="col" class="t">Case</th><th scope="col">Mean current (A)</th><th scope="col">Net mass (t)</th><th scope="col">By mass</th><th scope="col">By initial current</th><th scope="col">By final current</th><th scope="col">Anodes</th><th scope="col" class="t">Governs</th></tr></thead>
+<tbody>
+<tr class="grp"><th scope="rowgroup" colspan="8">Outside only</th></tr>
+<tr><td>Bare</td><td>113.1</td><td>13.76</td><td>56</td><td>54</td><td>50</td><td>56</td><td class="t">Mass</td></tr>
+<tr><td>Coated, category II</td><td>59.0</td><td>7.18</td><td>29</td><td>10</td><td>37</td><td>37</td><td class="t">Final</td></tr>
+<tr><td>Coated, category III</td><td>42.7</td><td>5.19</td><td>21</td><td>9</td><td>23</td><td>23</td><td class="t">Final</td></tr>
+<tr class="grp"><th scope="rowgroup" colspan="8">Outside plus flooded inside (inside bare)</th></tr>
+<tr><td>Bare outside</td><td>197.1</td><td>23.98</td><td>96</td><td>99</td><td>89</td><td>99</td><td class="t">Initial</td></tr>
+<tr><td>Coated outside, category II</td><td>143.0</td><td>17.40</td><td>70</td><td>56</td><td>76</td><td>76</td><td class="t">Final</td></tr>
+<tr><td>Coated outside, category III</td><td>126.7</td><td>15.41</td><td>62</td><td>54</td><td>62</td><td>62</td><td class="t">Mass and final</td></tr>
+</tbody>
+</table>
+<p class="tnote">From <code>marine_structure_current_demand</code>; for coated cases, the mass column uses the mean breakdown factor, the initial column the initial factor and the final column the final factor. Buried steel is uncoated in every case.</p>
+</div>
+</section>
+
+<section aria-labelledby="s4">
+<h2 id="s4">4. Design life</h2>
+<p>Wind farms now plan for 30 years or more, and the anodes must last the life, because adding them later means divers or remotely operated vehicles at every turbine.</p>
+<figure id="figure-3">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f3-t">Figure 3. Number of 250 kg anodes against design life for three protection cases</title>
+<desc id="f3-d">Line chart of anode count against design life of 25, 30 and 35 years. Bare outside only: 56, 67, 78. Coated outside, paint category III: 23, 27, 33. Bare outside with flooded inside: 99, 116, 135. All 250 kg net aluminium stand-off anodes 2.5 m long.</desc>
+<rect class="c-bg" width="760" height="440"/>
+<line class="ln l-us" x1="20" x2="44" y1="20" y2="20"/><text class="c-ink" x="50.0" y="24.0">Bare outside</text>
+<line class="ln l-au" x1="230" x2="254" y1="20" y2="20"/><text class="c-ink" x="260.0" y="24.0">Coated outside (III)</text>
+<line class="ln l-ot" x1="440" x2="464" y1="20" y2="20"/><text class="c-ink" x="470.0" y="24.0">Bare outside, flooded inside</text>
+<text class="c-ink" x="530.0" y="222.4">78</text>
+<text class="c-ink" x="530.0" y="321.4">33</text>
+<text class="c-ink" x="530.0" y="97.0">135</text>
+<text class="c-mut" x="600.0" y="110.0">Each 5 years adds</text>
+<text class="c-mut" x="600.0" y="126.0">11 anodes (2.75 t)</text>
+<text class="c-mut" x="600.0" y="142.0">to the bare outside</text>
+<line class="c-grid" x1="80" x2="560" y1="390.0" y2="390.0"/>
+<text class="c-mut" x="72.0" y="394.0" text-anchor="end">0</text>
+<line class="c-grid" x1="80" x2="560" y1="335.0" y2="335.0"/>
+<text class="c-mut" x="72.0" y="339.0" text-anchor="end">25</text>
+<line class="c-grid" x1="80" x2="560" y1="280.0" y2="280.0"/>
+<text class="c-mut" x="72.0" y="284.0" text-anchor="end">50</text>
+<line class="c-grid" x1="80" x2="560" y1="225.0" y2="225.0"/>
+<text class="c-mut" x="72.0" y="229.0" text-anchor="end">75</text>
+<line class="c-grid" x1="80" x2="560" y1="170.0" y2="170.0"/>
+<text class="c-mut" x="72.0" y="174.0" text-anchor="end">100</text>
+<line class="c-grid" x1="80" x2="560" y1="115.0" y2="115.0"/>
+<text class="c-mut" x="72.0" y="119.0" text-anchor="end">125</text>
+<line class="c-grid" x1="80" x2="560" y1="60.0" y2="60.0"/>
+<text class="c-mut" x="72.0" y="64.0" text-anchor="end">150</text>
+<text class="c-mut" x="120.0" y="408.0" text-anchor="middle">25</text>
+<text class="c-mut" x="320.0" y="408.0" text-anchor="middle">30</text>
+<text class="c-mut" x="520.0" y="408.0" text-anchor="middle">35</text>
+<line class="c-base" x1="80" x2="560" y1="390" y2="390"/>
+<line class="c-base" x1="80" x2="80" y1="60" y2="390"/>
+<path class="ln l-us" d="M120.0 266.8 L320.0 242.6 L520.0 218.4"/>
+<g class="pt"><title>Bare outside only, 25 years: 56 anodes of 250 kg, governed by mass</title><circle class="m-us" cx="120.0" cy="266.8" r="4.5"/></g>
+<g class="pt"><title>Bare outside only, 30 years: 67 anodes of 250 kg, governed by mass</title><circle class="m-us" cx="320.0" cy="242.6" r="4.5"/></g>
+<g class="pt"><title>Bare outside only, 35 years: 78 anodes of 250 kg, governed by mass</title><circle class="m-us" cx="520.0" cy="218.4" r="4.5"/></g>
+<path class="ln l-au" d="M120.0 339.4 L320.0 330.6 L520.0 317.4"/>
+<g class="pt"><title>Coated outside (category III) only, 25 years: 23 anodes of 250 kg, governed by final current</title><circle class="m-au" cx="120.0" cy="339.4" r="4.5"/></g>
+<g class="pt"><title>Coated outside (category III) only, 30 years: 27 anodes of 250 kg, governed by mass</title><circle class="m-au" cx="320.0" cy="330.6" r="4.5"/></g>
+<g class="pt"><title>Coated outside (category III) only, 35 years: 33 anodes of 250 kg, governed by mass</title><circle class="m-au" cx="520.0" cy="317.4" r="4.5"/></g>
+<path class="ln l-ot" d="M120.0 172.2 L320.0 134.8 L520.0 93.0"/>
+<g class="pt"><title>Bare outside, flooded inside, 25 years: 99 anodes of 250 kg, governed by initial current</title><circle class="m-ot" cx="120.0" cy="172.2" r="4.5"/></g>
+<g class="pt"><title>Bare outside, flooded inside, 30 years: 116 anodes of 250 kg, governed by mass</title><circle class="m-ot" cx="320.0" cy="134.8" r="4.5"/></g>
+<g class="pt"><title>Bare outside, flooded inside, 35 years: 135 anodes of 250 kg, governed by mass</title><circle class="m-ot" cx="520.0" cy="93.0" r="4.5"/></g>
+<text class="c-ink" x="320.0" y="432.0" text-anchor="middle">Design life (years)</text>
+<text class="c-ink" x="18" y="225.0" text-anchor="middle" transform="rotate(-90 18 225.0)">Anodes of 250 kg net</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. Number of 250 kg anodes against design life for three protection cases</p>
+From <code>marine_structure_current_demand</code> with a 2.5 m anode length, so the count is the largest of the mass, initial and final current checks. Coated cases are run three times, with the initial, mean and final coating breakdown factors of B401 Table 8-4 <a href="#ref-5">[5]</a>.</figcaption>
+</figure>
+
+<ul>
+<li><strong>Bare steel scales with life.</strong> Mass is mean current times life, so 25, 30 and 35 years need 13.8, 16.5 and 19.3 t: 56, 67 and 78 anodes.</li>
+<li><strong>Coated steel scales faster than life.</strong> A longer life also means more paint breakdown. For category II, 35 years needs 11.9 t against 7.2 t at 25 years, 65% more for 40% more life.</li>
+<li><strong>The governing check changes.</strong> At 30 and 35 years mass governs every case except category II outside only at 30 years; at 25 years the coated cases are set by final current. A design that sizes by mass alone can fall short at the end of life.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s5">
+<h2 id="s5">5. Inside: flooded or air-tight</h2>
+<p>Early monopiles were designed with sealed, air-tight interiors on the reasoning that the trapped oxygen would soon be used up and corrosion would stop. In service, many interiors turned out not to be air-tight <a href="#ref-1">[1]</a>, <a href="#ref-8">[8]</a>.</p>
+<ul>
+<li><strong>Flooded and protected.</strong> If the pile is open to the sea, its inner wall is wetted like the outer one. Run as open seawater, 840 m² inside adds 84.0 A of mean demand, almost as much as the outside, and takes the bare pile from 56 to 99 anodes (<a href="#table-2">Table 2</a>).
+<pre><code>zones += [StructuralZone(zone_name="internal flooded", exposure_zone=ExposureZone.SUBMERGED,
+                         surface_area_m2=839.7, depth_m=30.0)]
+r = marine_structure_current_demand(zones, ...)   # same inputs as above
+r.total_mean_current_A, r.number_of_anodes, r.governing_case   # 197.1, 99, 'initial'
+anode_distribution(zones, 99, edition="2021", surface_temperature_c=10.0)
+# {'external submerged': 44, 'external buried': 11, 'internal flooded': 44}</code></pre>
+<ul>
+<li>Treating still internal water as open seawater is an upper bound. The water is not refreshed, so its oxygen falls, and the current a bare wall draws falls with it.</li>
+</ul></li>
+<li><strong>Air-tight.</strong> If the pile is sealed, corrosion is limited by the oxygen inside. With 9 mg/L of dissolved oxygen in the trapped water and 21% oxygen in a 15 m air column above it, up to the transition piece level <a href="#ref-7">[7]</a> (oxygen values and deck level assumed), this article's arithmetic gives:
+<ul>
+<li>water column, 2,078 m³: 585 mol of oxygen, enough to corrode 65 kg of steel, 0.006 mm over the 1,306 m² of inner wall;</li>
+<li>air column, 1,155 m³: 10,412 mol of oxygen, 1,163 kg of steel, 0.11 mm over the same wall.</li>
+<li>Against a 41 to 55 mm wall <a href="#ref-7">[7]</a>, that is small, provided the seal holds. Each air exchange through a leaking seal or cable entry brings a new charge of oxygen.</li>
+</ul></li>
+<li><strong>What controls the rate.</strong> In still water, steel corrodes at the rate oxygen can diffuse to it. <code>corrosion_rate.oxygen_limiting_current_density</code> gives that limit; the Faraday factor turns it into wall loss (<a href="#figure-4">Figure 4</a>).
+<pre><code>from digitalmodel.cathodic_protection.corrosion_rate import (
+    oxygen_limiting_current_density, CORROSION_RATE_FACTOR)
+i = oxygen_limiting_current_density(1.5e-9, 9.0 / 32.0, 1.0e-3)   # D m2/s, O2 mol/m3, layer m
+i, i * 1000 * CORROSION_RATE_FACTOR["carbon_steel"]               # 0.163 A/m2, 0.189 mm/yr</code></pre>
+<ul>
+<li>At full oxygen the rate is 0.09 to 0.38 mm a year for diffusion layers of 2 to 0.5 mm. At 1 mg/L it falls to 0.01 to 0.04 mm a year. The rate falls in step with the oxygen.</li>
+<li>A field study gives 0.1 to 0.15 mm a year for unprotected steel fully immersed, locally up to 0.4 mm <a href="#ref-1">[1]</a>. The 1 to 2 mm curves bracket that range.</li>
+</ul></li>
+</ul>
+<figure id="figure-4">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f4-t f4-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f4-t">Figure 4. Oxygen-limited corrosion rate of steel against dissolved oxygen</title>
+<desc id="f4-d">Line chart of oxygen-limited steel corrosion rate in mm per year against dissolved oxygen from 0.5 to 9 mg/L, for diffusion layers of 0.5, 1 and 2 mm. At 9 mg/L: 0.378, 0.189 and 0.095 mm per year. At 1 mg/L: 0.042, 0.021 and 0.011 mm per year. The rate falls in proportion to the oxygen left.</desc>
+<rect class="c-bg" width="760" height="440"/>
+<line class="ln l-us" x1="20" x2="44" y1="20" y2="20"/><text class="c-ink" x="50.0" y="24.0">0.5 mm diffusion layer</text>
+<line class="ln l-au" x1="240" x2="264" y1="20" y2="20"/><text class="c-ink" x="270.0" y="24.0">1 mm</text>
+<line class="ln l-ot" x1="460" x2="484" y1="20" y2="20"/><text class="c-ink" x="490.0" y="24.0">2 mm (still water)</text>
+<line class="c-grid" x1="80" x2="700" y1="380.0" y2="380.0"/>
+<text class="c-mut" x="72.0" y="384.0" text-anchor="end">0.0</text>
+<line class="c-grid" x1="80" x2="700" y1="300.0" y2="300.0"/>
+<text class="c-mut" x="72.0" y="304.0" text-anchor="end">0.1</text>
+<line class="c-grid" x1="80" x2="700" y1="220.0" y2="220.0"/>
+<text class="c-mut" x="72.0" y="224.0" text-anchor="end">0.2</text>
+<line class="c-grid" x1="80" x2="700" y1="140.0" y2="140.0"/>
+<text class="c-mut" x="72.0" y="144.0" text-anchor="end">0.3</text>
+<line class="c-grid" x1="80" x2="700" y1="60.0" y2="60.0"/>
+<text class="c-mut" x="72.0" y="64.0" text-anchor="end">0.4</text>
+<text class="c-mut" x="80.0" y="398.0" text-anchor="middle">0</text>
+<text class="c-mut" x="204.0" y="398.0" text-anchor="middle">2</text>
+<text class="c-mut" x="328.0" y="398.0" text-anchor="middle">4</text>
+<text class="c-mut" x="452.0" y="398.0" text-anchor="middle">6</text>
+<text class="c-mut" x="576.0" y="398.0" text-anchor="middle">8</text>
+<text class="c-mut" x="700.0" y="398.0" text-anchor="middle">10</text>
+<line class="c-base" x1="80" x2="700" y1="380" y2="380"/>
+<line class="c-base" x1="80" x2="80" y1="60" y2="380"/>
+<path class="ln l-us" d="M111.0 363.2 L142.0 346.4 L204.0 312.8 L328.0 245.6 L452.0 178.5 L576.0 111.3 L638.0 77.7"/>
+<g class="pt"><title>0.5 mm diffusion layer, 0.5 mg/L oxygen: 0.021 mm/yr</title><circle class="m-us" cx="111.0" cy="363.2" r="4.5"/></g>
+<g class="pt"><title>0.5 mm diffusion layer, 1 mg/L oxygen: 0.042 mm/yr</title><circle class="m-us" cx="142.0" cy="346.4" r="4.5"/></g>
+<g class="pt"><title>0.5 mm diffusion layer, 2 mg/L oxygen: 0.084 mm/yr</title><circle class="m-us" cx="204.0" cy="312.8" r="4.5"/></g>
+<g class="pt"><title>0.5 mm diffusion layer, 4 mg/L oxygen: 0.168 mm/yr</title><circle class="m-us" cx="328.0" cy="245.6" r="4.5"/></g>
+<g class="pt"><title>0.5 mm diffusion layer, 6 mg/L oxygen: 0.252 mm/yr</title><circle class="m-us" cx="452.0" cy="178.5" r="4.5"/></g>
+<g class="pt"><title>0.5 mm diffusion layer, 8 mg/L oxygen: 0.336 mm/yr</title><circle class="m-us" cx="576.0" cy="111.3" r="4.5"/></g>
+<g class="pt"><title>0.5 mm diffusion layer, 9 mg/L oxygen: 0.378 mm/yr</title><circle class="m-us" cx="638.0" cy="77.7" r="4.5"/></g>
+<path class="ln l-au" d="M111.0 371.6 L142.0 363.2 L204.0 346.4 L328.0 312.8 L452.0 279.2 L576.0 245.6 L638.0 228.8"/>
+<g class="pt"><title>1.0 mm diffusion layer, 0.5 mg/L oxygen: 0.011 mm/yr</title><circle class="m-au" cx="111.0" cy="371.6" r="4.5"/></g>
+<g class="pt"><title>1.0 mm diffusion layer, 1 mg/L oxygen: 0.021 mm/yr</title><circle class="m-au" cx="142.0" cy="363.2" r="4.5"/></g>
+<g class="pt"><title>1.0 mm diffusion layer, 2 mg/L oxygen: 0.042 mm/yr</title><circle class="m-au" cx="204.0" cy="346.4" r="4.5"/></g>
+<g class="pt"><title>1.0 mm diffusion layer, 4 mg/L oxygen: 0.084 mm/yr</title><circle class="m-au" cx="328.0" cy="312.8" r="4.5"/></g>
+<g class="pt"><title>1.0 mm diffusion layer, 6 mg/L oxygen: 0.126 mm/yr</title><circle class="m-au" cx="452.0" cy="279.2" r="4.5"/></g>
+<g class="pt"><title>1.0 mm diffusion layer, 8 mg/L oxygen: 0.168 mm/yr</title><circle class="m-au" cx="576.0" cy="245.6" r="4.5"/></g>
+<g class="pt"><title>1.0 mm diffusion layer, 9 mg/L oxygen: 0.189 mm/yr</title><circle class="m-au" cx="638.0" cy="228.8" r="4.5"/></g>
+<path class="ln l-ot" d="M111.0 375.8 L142.0 371.6 L204.0 363.2 L328.0 346.4 L452.0 329.6 L576.0 312.8 L638.0 304.4"/>
+<g class="pt"><title>2.0 mm diffusion layer, 0.5 mg/L oxygen: 0.005 mm/yr</title><circle class="m-ot" cx="111.0" cy="375.8" r="4.5"/></g>
+<g class="pt"><title>2.0 mm diffusion layer, 1 mg/L oxygen: 0.011 mm/yr</title><circle class="m-ot" cx="142.0" cy="371.6" r="4.5"/></g>
+<g class="pt"><title>2.0 mm diffusion layer, 2 mg/L oxygen: 0.021 mm/yr</title><circle class="m-ot" cx="204.0" cy="363.2" r="4.5"/></g>
+<g class="pt"><title>2.0 mm diffusion layer, 4 mg/L oxygen: 0.042 mm/yr</title><circle class="m-ot" cx="328.0" cy="346.4" r="4.5"/></g>
+<g class="pt"><title>2.0 mm diffusion layer, 6 mg/L oxygen: 0.063 mm/yr</title><circle class="m-ot" cx="452.0" cy="329.6" r="4.5"/></g>
+<g class="pt"><title>2.0 mm diffusion layer, 8 mg/L oxygen: 0.084 mm/yr</title><circle class="m-ot" cx="576.0" cy="312.8" r="4.5"/></g>
+<g class="pt"><title>2.0 mm diffusion layer, 9 mg/L oxygen: 0.095 mm/yr</title><circle class="m-ot" cx="638.0" cy="304.4" r="4.5"/></g>
+<text class="c-ink" x="390.0" y="422.0" text-anchor="middle">Dissolved oxygen in the water inside the pile (mg/L)</text>
+<text class="c-ink" x="18" y="220.0" text-anchor="middle" transform="rotate(-90 18 220.0)">Steel loss (mm/yr)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 4. Oxygen-limited corrosion rate of steel against dissolved oxygen</p>
+From <code>oxygen_limiting_current_density</code> (i<sub>L</sub> = 4FDC/&delta;) converted to steel loss with the Faraday factor <code>CORROSION_RATE_FACTOR["carbon_steel"]</code>, 0.00116 mm/yr per mA/m². Diffusion coefficient 1.5 &times; 10<sup>-9</sup> m²/s and layer thicknesses are assumed. The model ignores hydrogen sulfide, bacteria and acidity, which public field studies report inside piles <a href="#ref-1">[1]</a>, <a href="#ref-9">[9]</a>.</figcaption>
+</figure>
+
+<ul>
+<li><strong>Seals leak.</strong> Inspections of 2 to 10 year old foundations found seawater and oxygen getting in, through leaking J-tube seals and degraded grouted connections. The interiors were "in practice neither airtight nor in full contact with open sea water" <a href="#ref-1">[1]</a>.
+<ul><li>The highest rates were just below the internal waterline, estimated at 0.1 mm a year and locally 0.2 mm a year <a href="#ref-1">[1]</a>.</li>
+<li>A completely air-tight interior turns anaerobic and may generate hydrogen sulfide <a href="#ref-1">[1]</a>. In one monopile with a 22 m water column, bottom water held up to 1.2 mM of hydrogen sulfide, one survey found no measurable oxygen 1 m above the seabed, and the deepest pit reported was 103 &micro;m <a href="#ref-9">[9]</a>.</li></ul></li>
+<li><strong>Anodes inside change the water.</strong> Without CP the internal water stays near pH 8. With aluminium anodes in a closed compartment, it can fall to pH 4.5 to 5.0 near the seabed <a href="#ref-2">[2]</a>. Industry papers list anode passivation, hindered calcareous deposits and hydrogen and hydrogen sulfide build-up as the problems of internal CP <a href="#ref-8">[8]</a>.</li>
+<li><strong>The design choice.</strong> The earlier DNV wind structure standard required internal submerged steel to have CP or a corrosion allowance of at least 0.10 mm a year <a href="#ref-3">[3]</a>. A flooded and protected interior, or a sealed interior with an allowance and monitoring, are the two options; the open tool sizes only the first.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s6">
+<h2 id="s6">6. Where the tools stop</h2>
+<div class="tbl-scroll">
+<table id="table-3">
+<caption>Table 3. What the open tools do for a monopile, and what they do not</caption>
+<thead><tr><th scope="col" class="t">Question</th><th scope="col" class="t">Tool in <code>digitalmodel</code></th><th scope="col" class="t">Status</th></tr></thead>
+<tbody>
+<tr><td class="t">Current demand by zone, anode mass and count</td><td class="t"><code>marine_structure_current_demand</code></td><td class="t">Done, with cited B401 values and all three checks</td></tr>
+<tr><td class="t">Coating breakdown with time</td><td class="t"><code>b401_tables.coating_breakdown_constants</code>, kernels</td><td class="t">Done; one factor per run, so three runs per coated case</td></tr>
+<tr><td class="t">Anodes per zone</td><td class="t"><code>anode_distribution</code></td><td class="t">By final demand share; no placement or spacing</td></tr>
+<tr><td class="t">Retrofit after inspection</td><td class="t"><code>retrofit_assessment</code></td><td class="t">Remaining life from consumed mass and a measured potential</td></tr>
+<tr><td class="t">Enclosed, stagnant internal water</td><td class="t">None</td><td class="t">No B401 table; treated as open seawater here, an upper bound</td></tr>
+<tr><td class="t">Oxygen-limited corrosion</td><td class="t"><code>oxygen_limiting_current_density</code></td><td class="t">Diffusion limit only; no H<sub>2</sub>S, bacteria or acidity</td></tr>
+<tr><td class="t">Potential distribution, shielding inside a pile</td><td class="t">None</td><td class="t">Needs a boundary element CP model</td></tr>
+<tr><td class="t">Impressed current systems</td><td class="t"><code>iccp_design</code> (onshore ground beds)</td><td class="t">Not set up for offshore wind</td></tr>
+<tr><td class="t">Splash zone corrosion allowance</td><td class="t">None</td><td class="t">Wall thickness margin is set by the structural standard</td></tr>
+</tbody>
+</table>
+<p class="tnote">Status from the module notes and this article's runs.</p>
+</div>
+</section>
+
+<section aria-labelledby="s7">
+<h2 id="s7">7. Limits of this article</h2>
+<ul>
+<li><strong>One generic pile.</strong> Real monopiles taper, carry boat landings, J-tubes and cable entries, and have coated and uncoated sections at chosen levels. Each changes the areas and the count.</li>
+<li><strong>Assumed values.</strong> Anode size, splash zone limit, wall thickness, internal oxygen, diffusion coefficient and layer thickness are assumed and stated. B401 values are as the tool returns them; the standard itself is cited, not reproduced.</li>
+<li><strong>Interior chemistry.</strong> The oxygen arithmetic ignores hydrogen sulfide from bacteria, acidification near anodes and condensation in the air space. Field papers report the first two <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>, <a href="#ref-9">[9]</a>. The internal water volume here, about 2,080 m³, is above the 300 to 1,000 m³ those papers report for smaller piles <a href="#ref-2">[2]</a>.</li>
+<li><strong>Not a design.</strong> A CP design also checks potential distribution, anode placement and electrical continuity, and follows the owner's specification. None of that is done here.</li>
+</ul>
+</section>
+
+<p class="signoff">Draft for owner review, 15 Dec 2026</p>
+
+<section class="li-box" aria-labelledby="linkedin">
+<h2 id="linkedin">For LinkedIn</h2>
+<p><strong>A bare offshore wind monopile needs about 14 tonnes of aluminium anodes to last 25 years.</strong></p>
+<p>Part 8 of the offshore wind series: corrosion and cathodic protection of wind foundations, worked with an open tool on the public IEA 15 MW reference monopile.</p>
+<ul>
+<li>10 m diameter, 30 m of water, 45 m into the seabed: 56 anodes of 250 kg, set by anode mass.</li>
+<li>A high-grade coating cuts that to 23, and the end-of-life current check takes over from mass.</li>
+<li>Flooding the inside nearly doubles it, to 99 anodes.</li>
+<li>Sealing the inside instead leaves only enough oxygen to corrode about 0.11 mm of wall, if the seal holds. Field experience says seals often do not.</li>
+<li>Each extra 5 years of life adds 11 anodes.</li>
+</ul>
+<p>Every number comes from a function call that is shown, or from a public source with a date.</p>
+<p>Read it here: [link]</p>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<p class="small">All web pages accessed 15 December 2026. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/cathodic_protection/marine_structure_cp.py</code>, <code>b401_tables.py</code> and <code>corrosion_rate.py</code>, as of 15 December 2026. Standards are cited, not reproduced.</p>
+<ol class="refs">
+<li id="ref-1">L. R. Hilbert, A. R. Black, F. Andersen and T. Mathiesen, "Inspection and monitoring of corrosion inside monopile foundations for offshore wind turbines", EUROCORR 2011, paper 4730, Stockholm, September 2011, pp. 1 to 6 (archived copy). <a href="https://web.archive.org/web/2024id_/https://forcetechnology.com/-/media/force-technology-media/pdf-files/unnumbered/corrosion-protection/corr-white-papers/eurocorr-2011---inspection-and-monitoring-of-corrosion-inside-monopile-foundations-for-offshore-wind-turbines.pdf">https://web.archive.org/web/2024id_/https://forcetechnology.com/-/media/force-technology-media/pdf-files/unnumbered/corrosion-protection/corr-white-papers/eurocorr-2011---inspection-and-monitoring-of-corrosion-inside-monopile-foundations-for-offshore-wind-turbines.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-2">T. Mathiesen, A. Black and F. Gr&oslash;nvold, "Monitoring and inspection options for evaluating corrosion in offshore wind foundations", NACE Corrosion 2016, paper C2016-7702, March 2016, pp. 8 to 9 and Figure 13 (archived copy). <a href="https://web.archive.org/web/20240421044405id_/https://forcetechnology.com/-/media/force-technology-media/pdf-files/unnumbered/corrosion-protection/corr-white-papers/monitoring-and-inspection-options-for-evaluating-corrosion-in-offshore-wind-foundations.pdf">https://web.archive.org/web/20240421044405id_/https://forcetechnology.com/-/media/force-technology-media/pdf-files/unnumbered/corrosion-protection/corr-white-papers/monitoring-and-inspection-options-for-evaluating-corrosion-in-offshore-wind-foundations.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-3">DNV, DNV-OS-J101 <em>Design of Offshore Wind Turbine Structures</em>, May 2014, Sections 11.2.2.4, 11.2.3.3 and 11.3.1.2, pp. 178 to 179 (superseded; archived copy). <a href="https://web.archive.org/web/20200303155603id_/https://rules.dnvgl.com/docs/pdf/DNV/codes/docs/2014-05/Os-J101.pdf">https://web.archive.org/web/20200303155603id_/https://rules.dnvgl.com/docs/pdf/DNV/codes/docs/2014-05/Os-J101.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-4">DNV, DNV-ST-0126 "Support structures for wind turbines", edition December 2021, product page (cited, not reproduced). <a href="https://www.dnv.com/energy/standards-guidelines/dnv-st-0126-support-structures-for-wind-turbines/">https://www.dnv.com/energy/standards-guidelines/dnv-st-0126-support-structures-for-wind-turbines/</a>. Accessed 15 December 2026.</li>
+<li id="ref-5">DNV, DNV-RP-B401 "Cathodic protection design", edition May 2021, product page (cited, not reproduced; values used are those returned by the <code>digitalmodel</code> <code>b401_tables</code> lookups). <a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-b401-cathodic-protection-design/">https://www.dnv.com/energy/standards-guidelines/dnv-rp-b401-cathodic-protection-design/</a>. Accessed 15 December 2026.</li>
+<li id="ref-6">DNV, DNV-RP-0416 "Corrosion protection for wind turbines", edition March 2016, amended October 2021, product page (cited, not reproduced; the public page does not describe monopile interiors). <a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-0416-corrosion-protection-for-wind-turbines/">https://www.dnv.com/energy/standards-guidelines/dnv-rp-0416-corrosion-protection-for-wind-turbines/</a>. Accessed 15 December 2026.</li>
+<li id="ref-7">E. Gaertner et al., <em>Definition of the IEA 15-Megawatt Offshore Reference Wind Turbine</em>, NREL/TP-5000-75698, March 2020, Executive Summary p. iii, Table ES-1, Table 1-1 and Table 4-2. <a href="https://docs.nlr.gov/docs/fy20osti/75698.pdf">https://docs.nlr.gov/docs/fy20osti/75698.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-8">A. R. Black, T. Mathiesen and L. R. Hilbert, "Corrosion protection of offshore wind foundations", NACE Corrosion 2015, paper C2015-5896, pp. 3 to 5 (archived copy). <a href="https://web.archive.org/web/20240421050606id_/https://forcetechnology.com/-/media/force-technology-media/pdf-files/unnumbered/corrosion-protection/white-papers-and-reports/nace-2015-corrosion-protection-of-offshore-wind-foundations-c2015-5896-final.pdf">https://web.archive.org/web/20240421050606id_/https://forcetechnology.com/-/media/force-technology-media/pdf-files/unnumbered/corrosion-protection/white-papers-and-reports/nace-2015-corrosion-protection-of-offshore-wind-foundations-c2015-5896-final.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-9">Adam-Beyer et al., study of the water column and corrosion inside the FINO3 research platform monopile, <em>Frontiers in Microbiology</em> 17:1886489, 3 September 2026, doi:10.3389/fmicb.2026.1886489, Figures 2 and 5. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13582271/">https://pmc.ncbi.nlm.nih.gov/articles/PMC13582271/</a>. Accessed 15 December 2026.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

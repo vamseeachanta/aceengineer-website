@@ -105,6 +105,11 @@
         "testMatch": ["<rootDir>/tests/js/one-place-flowchart.test.js"]
       },
       {
+        "displayName": "lng-reference-class",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/lng-reference-class.test.js"]
+      },
+      {
         "displayName": "metadata",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/metadata.test.js"]

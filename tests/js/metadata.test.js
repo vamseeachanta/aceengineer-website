@@ -67,8 +67,7 @@ describe('site-wide SEO audit contract', () => {
   });
 });
 
-function addressPropertyHits(html) {
-  const doc = new JSDOM(html).window.document;
+function addressPropertyHits(doc) {
   const hits = [];
   const prohibited = ['streetAddress', 'postalCode'];
   function visit(value) {
@@ -93,7 +92,7 @@ function addressPropertyHits(html) {
 
 test('every built page omits the two address properties', () => {
   for (const page of pages) {
-    const hits = addressPropertyHits(fs.readFileSync(path.join(distDir, page), 'utf8'));
+    const hits = addressPropertyHits(documents.get(page));
     expect({ page, hits }).toEqual({ page, hits: [] });
   }
 });
@@ -103,7 +102,8 @@ test('address property scan rejects nested JSON-LD and microdata fixtures', () =
   try {
     const file = path.join(folder, 'fixture.html');
     fs.writeFileSync(file, '<html><head><script type="application/ld+json">{"@graph":[{"address":{"streetAddress":"synthetic","postalCode":"synthetic"}}]}</script></head><body><span itemprop="streetAddress postalCode">synthetic</span></body></html>');
-    expect(addressPropertyHits(fs.readFileSync(file, 'utf8'))).toEqual([
+    const doc = new JSDOM(fs.readFileSync(file, 'utf8')).window.document;
+    expect(addressPropertyHits(doc)).toEqual([
       'streetAddress', 'postalCode', 'streetAddress', 'postalCode',
     ]);
   } finally {
@@ -381,8 +381,7 @@ test('noindex exclusions carry no JSON-LD or Open Graph', () => {
 
 test('source metadata meets the required coverage floors', () => {
   const { getHtmlFiles } = require('../../build');
-  const sources = getHtmlFiles(path.join(__dirname, '../../content'))
-    .map(file => new JSDOM(fs.readFileSync(file, 'utf8')).window.document);
+  const sources = getHtmlFiles(path.join(__dirname, '../../content'));
   // Includes the newsletter archive and both automation pages; retired sources still count.
   // Keep the existing 107 floor: noindex exclusions do not require a reduction.
   // Main's hand-counted source set (135) plus the public reports directory index,
@@ -410,27 +409,44 @@ test('source metadata meets the required coverage floors', () => {
   // plus the fracture mechanics fundamentals article (fitness-for-service Part 2).
   // plus the /mcp/ page for the public read-only MCP server.
   // plus the installation weather windows article (Offshore wind Part 6).
-  // plus the fatigue of welded details in wind foundations article (Offshore wind Part 7).
-  expect(sources).toHaveLength(179);
-  for (const [selector, floor] of [
-    ['script[type="application/ld+json"]', 107],
-    ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],
-  ]) expect(sources.filter(doc => doc.querySelector(selector)).length).toBeGreaterThanOrEqual(floor);
+  // plus the fatigue series road map and the first two Governing welds articles.
+  expect(sources).toHaveLength(181);
+  // Count matches as we parse so only the built site stays in memory.
+  const { DOMParser } = new JSDOM().window;
+  const parser = new DOMParser();
+  const counts = {
+    'script[type="application/ld+json"]': 0,
+    'meta[property="og:title"]': 0,
+    'meta[property="og:image"]': 0,
+  };
+  for (const file of sources) {
+    const doc = parser.parseFromString(fs.readFileSync(file, 'utf8'), 'text/html');
+    for (const selector of Object.keys(counts)) {
+      if (doc.querySelector(selector)) counts[selector]++;
+    }
+  }
+  for (const count of Object.values(counts)) expect(count).toBeGreaterThanOrEqual(107);
 });
 
-// Offshore wind Parts 6 and 7: every site-relative link resolves to a built file,
+// Wind and fatigue pages: every site-relative link resolves to a built file,
 // and no review status, sign-off or LinkedIn placeholder reaches the public page.
 test('offshore wind series pages link only to built pages and carry no review notes', () => {
   for (const page of ['blog/installation-weather-windows-for-offshore-wind-farms.html',
-    'blog/fatigue-of-welded-details-in-offshore-wind-foundations.html']) {
+    'series/fatigue.html',
+    'blog/fatigue-of-welded-details-in-offshore-wind-foundations.html',
+    'blog/governing-welds-in-monopiles-and-transition-pieces.html']) {
     const doc = documents.get(page);
     expect(doc).toBeDefined();
-    const broken = [...doc.querySelectorAll('a[href]')]
-      .map(a => a.getAttribute('href'))
-      .filter(href => !/^(?:[a-z]+:|#|\/\/)/i.test(href))
-      .map(href => href.split(/[?#]/)[0])
-      .filter(href => href && !fs.existsSync(path.join(distDir, path.dirname(page), href)));
-    expect(broken).toEqual([]);
+    const broken = [];
+    for (const link of doc.querySelectorAll('a[href]')) {
+      const href = link.getAttribute('href');
+      if (/^(?:[a-z]+:|\/\/)/i.test(href)) continue;
+      const url = new URL(href, 'https://www.aceengineer.com/' + page);
+      const target = url.pathname.slice(1) + (url.pathname.endsWith('/') ? 'index.html' : '');
+      if (!documents.has(target) && !fs.existsSync(path.join(distDir, target))) broken.push(href);
+      else if (url.hash && !documents.get(target)?.getElementById(url.hash.slice(1))) broken.push(href);
+    }
+    expect({ page, broken }).toEqual({ page, broken: [] });
     const text = doc.body.textContent;
     for (const marker of ['owner review', '[link]', 'For LinkedIn', 'One part a week']) {
       expect(text).not.toContain(marker);

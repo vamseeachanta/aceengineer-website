@@ -423,8 +423,22 @@ describe('offshore wind article', () => {
 
   test('keeps editorial material out of the published copy and repository', () => {
     expect(fs.existsSync(path.join(__dirname, '../../docs/series/offshore-wind.md'))).toBe(false);
-    expect(doc.querySelector('article :is(.signoff, .li-box, #linkedin, aside.series)')).toBeNull();
+    expect(doc.querySelector('article :is(.li-box, #linkedin, aside.series)')).toBeNull();
     expect(copy('article')).not.toMatch(/owner review|\[link\]|\(planned\)|forthcoming|tool road map/i);
+  });
+
+  test('carries the house format: masthead line, tagline, series road map and sign-off', () => {
+    expect(copy('article h1 + .masthead-line')).toContain('The Deckhand Chronicles is the AceEngineer newsletter');
+    expect(copy('article .tagline')).toBe('Make engineering enjoyable again');
+    expect(doc.querySelector('nav[aria-label="Contents"] a[href="#road"]')).not.toBeNull();
+    const now = [...doc.querySelectorAll('#road .rm-now li')].map(li => li.textContent);
+    expect(now).toHaveLength(1);
+    expect(now[0]).toMatch(/^Part 1: .*\(this article\)\.$/);
+    const planned = [...doc.querySelectorAll('#road .rm-next li')].map(li => li.textContent);
+    expect(planned.map(text => Number(text.match(/^Part (\d+):/)[1]))).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    for (const cell of doc.querySelectorAll('#road .rm-next')) expect(cell.querySelector('.rm-k').textContent).toMatch(/^Planned/);
+    expect(doc.querySelector('#road a[href]:not([href^="#"])')).toBeNull();
+    expect(copy('#road + .signoff')).toMatch(/^Approved: Vamsee Achanta, \d{1,2} [A-Z][a-z]{2} 2026$/);
   });
 
   test('the 360 MW layout stays within the 90 MVA cable rating at 0.95 power factor', () => {

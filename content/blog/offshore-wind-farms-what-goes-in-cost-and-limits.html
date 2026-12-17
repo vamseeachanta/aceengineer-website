@@ -158,6 +158,18 @@ rootPath: "../"
 #ae-offshore-wind-farms-what-goes-in-cost-and-limits svg .cap-on{fill:var(--s1)}
 #ae-offshore-wind-farms-what-goes-in-cost-and-limits svg .cap-off{fill:var(--s2)}
 #ae-offshore-wind-farms-what-goes-in-cost-and-limits svg .part{opacity:.5}
+#ae-offshore-wind-farms-what-goes-in-cost-and-limits .masthead-line{font:14px/1.5 system-ui,sans-serif;color:var(--muted);margin:0 0 14px}
+#ae-offshore-wind-farms-what-goes-in-cost-and-limits .tagline{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);text-align:center;margin:.4rem 0 2rem}
+#ae-offshore-wind-farms-what-goes-in-cost-and-limits .rm-cat{margin:0 0 .4em;font-size:.92em}
+#ae-offshore-wind-farms-what-goes-in-cost-and-limits .rm-row{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px;grid-template-columns:1fr 1.3fr 1.3fr}
+#ae-offshore-wind-farms-what-goes-in-cost-and-limits .rm-c{margin:0;border:1px solid var(--line);background:var(--bg);padding:8px 10px;font:14px/1.4 system-ui,sans-serif}
+#ae-offshore-wind-farms-what-goes-in-cost-and-limits .rm-c ul{margin:.2em 0 0;padding-left:1.1em}
+#ae-offshore-wind-farms-what-goes-in-cost-and-limits .rm-c li{margin:.25em 0}
+#ae-offshore-wind-farms-what-goes-in-cost-and-limits .rm-k{font-weight:700;color:var(--teal);margin:.1em 0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em}
+#ae-offshore-wind-farms-what-goes-in-cost-and-limits .rm-now{background:var(--note-bg);border:2px solid var(--teal)}
+#ae-offshore-wind-farms-what-goes-in-cost-and-limits .rm-next{border-style:dashed;border-color:var(--navy)}
+@media (max-width:640px){#ae-offshore-wind-farms-what-goes-in-cost-and-limits .rm-row{grid-template-columns:1fr}}
+#ae-offshore-wind-farms-what-goes-in-cost-and-limits .signoff{margin-top:1.2em;font:14px/1.5 system-ui,sans-serif;color:var(--ink2)}
 @media print{
 #ae-offshore-wind-farms-what-goes-in-cost-and-limits figure,#ae-offshore-wind-farms-what-goes-in-cost-and-limits table{break-inside:avoid}
 #ae-offshore-wind-farms-what-goes-in-cost-and-limits h2{break-after:avoid}
@@ -174,6 +186,7 @@ rootPath: "../"
 <article id="article">
 <p class="label">Energy Street · Wind series · Part 1</p>
 <h1>Wind power onshore and offshore: how it got here, what a farm costs and what limits it</h1>
+<p class="masthead-line"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
 
 <section class="summary" aria-labelledby="summary">
 <h2 id="summary">Summary</h2>
@@ -187,8 +200,9 @@ rootPath: "../"
 <li><strong>This is Part 1 of a wind series.</strong> The road map in <a href="#s1">Section 1</a> covers onshore and offshore together.</li>
 </ul>
 </section>
+<p class="tagline">Make engineering enjoyable again</p>
 
-<nav aria-label="Contents"><p class="small"><a href="#s1">1. Series road map</a> · <a href="#s2">2. How wind got here</a> · <a href="#s3">3. What goes in</a> · <a href="#s4">4. What it costs</a> · <a href="#s5">5. Costs and cancellations, 2023 to 2026</a> · <a href="#s6">6. What limits a farm</a> · <a href="#s7">7. How the puzzle fits</a> · <a href="#s8">8. Where the engineering tools fit</a> · <a href="#s9">9. Limits of this article</a> · <a href="#references">References</a></p></nav>
+<nav aria-label="Contents"><p class="small"><a href="#s1">1. Series road map</a> · <a href="#s2">2. How wind got here</a> · <a href="#s3">3. What goes in</a> · <a href="#s4">4. What it costs</a> · <a href="#s5">5. Costs and cancellations, 2023 to 2026</a> · <a href="#s6">6. What limits a farm</a> · <a href="#s7">7. How the puzzle fits</a> · <a href="#s8">8. Where the engineering tools fit</a> · <a href="#s9">9. Limits of this article</a> · <a href="#road">Offshore wind farms road map</a> · <a href="#references">References</a></p></nav>
 
 <section aria-labelledby="s1">
 <h2 id="s1">1. The wind series road map</h2>
@@ -997,6 +1011,29 @@ Nameplate MW at year end; the 2026 bar (lighter) is at the end of October 2026. 
 <li><strong>Capacity series.</strong> <a href="#figure-6">Figure 6</a> is built from EIA's current inventory. Generators retired before 2002 are not in it, and repowered units may carry their new operating year, so the early years can read low. The totals for 2024 and 2025 sit within 1% of DOE's figures.</li>
 </ul>
 </section>
+
+<section class="rm" id="road" aria-label="Offshore wind farms road map">
+<h2>Offshore wind farms road map</h2>
+<p class="rm-cat">This article is Part 1 of eleven in the Offshore wind farms series. Parts 2 to 11 are planned; <a href="#table-1">Table 1</a> places each in its station.</p>
+<ol class="rm-row">
+<li class="rm-c rm-now"><p class="rm-k">Now</p>
+<ul><li>Part 1: Wind power onshore and offshore: how it got here, what a farm costs and what limits it (this article).</li></ul></li>
+<li class="rm-c rm-next"><p class="rm-k">Planned: foundations, floaters and installation</p>
+<ul><li>Part 2: Monopiles and jackets: choosing a fixed foundation.</li>
+<li>Part 3: Floating wind mooring against water depth.</li>
+<li>Part 4: Anchors and suction caissons for offshore wind.</li>
+<li>Part 5: Dynamic inter-array cables for floating wind.</li>
+<li>Part 6: Installation weather windows for offshore wind farms.</li></ul></li>
+<li class="rm-c rm-next"><p class="rm-k">Planned: durability, cost and end of life</p>
+<ul><li>Part 7: Fatigue of welded details in offshore wind foundations.</li>
+<li>Part 8: Corrosion and cathodic protection of wind foundations.</li>
+<li>Part 9: What floating wind costs: a levelised cost walk-through.</li>
+<li>Part 10: Turbine and tower loads in brief.</li>
+<li>Part 11: Offshore wind decommissioning and repowering.</li></ul></li>
+</ol>
+</section>
+
+<p class="signoff">Approved: Vamsee Achanta, 18 Dec 2026</p>
 
 <section aria-labelledby="references">
 <h2 id="references">References</h2>

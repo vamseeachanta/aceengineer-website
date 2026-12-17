@@ -408,7 +408,9 @@ test('source metadata meets the required coverage floors', () => {
   // plus the HSE statistics and engineering impact article (HSE road map Part 1).
   // plus the fracture mechanics fundamentals article (fitness-for-service Part 2).
   // plus the /mcp/ page for the public read-only MCP server.
-  expect(sources).toHaveLength(177);
+  // plus US offshore injury rates and causes (HSE2), wait on weather (offshore installation optimization Part 2)
+  // and run, rerate or repair (fitness-for-service Part 1).
+  expect(sources).toHaveLength(180);
   // Count matches as we parse so only the built site stays in memory.
   const { DOMParser } = new JSDOM().window;
   const parser = new DOMParser();

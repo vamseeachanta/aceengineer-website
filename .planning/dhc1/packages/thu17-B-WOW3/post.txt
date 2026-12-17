@@ -1,0 +1,9 @@
+Wait on Weather: Wave Persistence, Monthly Windows and Campaign Waiting Time
+
+Fifteen years of start dates (2011 to 2025) at a NOAA buoy in the Bay of Campeche were replayed hour by hour against an assumed 60-hour installation campaign.
+
+- The median wait is 1.5 days, and the 80th-percentile wait is 1.6 days for July and 11.5 days for March starts.
+- Counting the share of hours below each wave-height limit estimates 0.8 days of mean waiting, while the hour-by-hour replay gives 3.6 days.
+- The set down, 6 hours in one unbroken window below 1.0 m, carries 54.9% of all waiting.
+
+#WaitOnWeather #OffshoreInstallation #MarineOperations #Metocean #ProjectPlanning

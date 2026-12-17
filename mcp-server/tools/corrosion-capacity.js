@@ -1,0 +1,83 @@
+'use strict';
+
+// Port of digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect.
+const { SITE, RefusedInput } = require('./common');
+
+const inputSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['outside_diameter_in', 'wall_thickness_in', 'defect_depth_in', 'defect_length_in', 'smts_psi'],
+  properties: {
+    outside_diameter_in: { type: 'number', minimum: 0.4, maximum: 200, description: 'Pipe outside diameter D [in]' },
+    wall_thickness_in: { type: 'number', minimum: 0.04, maximum: 10, description: 'Nominal wall thickness t [in], less than half D' },
+    defect_depth_in: { type: 'number', minimum: 0, maximum: 8.5, description: 'Maximum corrosion depth d [in], at most 0.85 t' },
+    defect_length_in: { type: 'number', minimum: 0, maximum: 1000, description: 'Axial defect length L [in], positive for nonzero depth' },
+    smts_psi: { type: 'number', minimum: 1000, maximum: 300000, description: 'Specified minimum tensile strength [psi]' },
+  },
+};
+
+function crossCheck(args) {
+  if (args.outside_diameter_in <= 2 * args.wall_thickness_in) {
+    return 'outside_diameter_in must exceed twice wall_thickness_in';
+  }
+  if (args.defect_depth_in > 0 && args.defect_length_in === 0) {
+    return 'defect_length_in must be positive when defect_depth_in is positive';
+  }
+  return null;
+}
+
+function compute({ outside_diameter_in: D, wall_thickness_in: t, defect_depth_in: d, defect_length_in: L, smts_psi: smts }) {
+  const depthRatio = d / t;
+  // Python flags deeper defects but still evaluates the equation. Refuse before calculating pressure.
+  if (depthRatio > 0.85) {
+    throw new RefusedInput('defect_depth_in / wall_thickness_in (d/t) must be at most 0.85');
+  }
+  const Q = Math.sqrt(1 + 0.31 * (L / Math.sqrt(D * t)) ** 2);
+  const intact = 2 * t * smts / (D - t);
+  const result = {
+    capacity_pressure_psi: intact * (1 - depthRatio) / (1 - depthRatio / Q),
+    intact_pressure_psi: intact,
+    d_over_t: depthRatio,
+    Q,
+  };
+  if (!Object.values(result).every(Number.isFinite) || result.capacity_pressure_psi <= 0) {
+    throw new RefusedInput('Relative depth, length correction or pressure falls outside the numeric range of this screen');
+  }
+  return {
+    result,
+    method: 'The length correction factor is Q = sqrt(1 + 0.31 (L / sqrt(D t))^2). '
+      + 'Intact pressure is 2 t SMTS / (D - t). Multiply it by (1 - d/t) / (1 - (d/t) / Q) for remaining burst capacity.',
+    references: ['DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)'],
+    citations: [{
+      code_id: 'dnv-rp-f101', publisher: 'DNV', revision: null, section: 'Part B',
+      note: 'Single-defect failure pressure under internal pressure alone.',
+    }],
+    assumptions: [
+      'One isolated longitudinal corrosion defect in steel pipe under internal pressure alone.',
+      'The calculation uses SMTS and the supplied dimensions without adjustments for measurement uncertainty or corrosion growth.',
+      'No usage factor is applied. The separate digitalmodel allowable pressure calculation is excluded.',
+    ],
+    validity_range: [
+      'D > 2t and 0 <= d/t <= 0.85. This screen excludes interacting defects, combined loads and allowable pressure checks.',
+      'Tool limits are 0.4 to 200 in outside diameter, 0.04 to 10 in wall thickness and 1000 to 300000 psi SMTS. '
+        + 'Axial length is 0 to 1000 in and must be positive for nonzero depth.',
+    ],
+    warnings: [],
+  };
+}
+
+module.exports = {
+  name: 'corrosion_capacity',
+  title: 'Remaining burst capacity of corroded pipe (DNV-RP-F101 Part B)',
+  description:
+    'Screen remaining burst capacity in psi for one isolated longitudinal corrosion defect using the digitalmodel '
+    + 'implementation of DNV-RP-F101 Part B. Returns unfactored and intact pressures, relative depth d/t and length '
+    + 'correction factor Q. Refuses d/t > 0.85. Show the notice in the result word for word.',
+  inputSchema,
+  crossCheck,
+  compute,
+  portedFrom: ['digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect'],
+  source: 'mcp-server/tools/corrosion-capacity.js',
+  links: { related_demo: `${SITE}/demos/wall-thickness.html` },
+  example: { outside_diameter_in: 30, wall_thickness_in: 0.375, defect_depth_in: 0.15, defect_length_in: 8, smts_psi: 66700 },
+};

@@ -1,0 +1,724 @@
+{
+ "blocks": [
+  {
+   "id": "A",
+   "slot": 1,
+   "name": "Wind and solar",
+   "short": "Wind and solar",
+   "intro": "Levelised cost of energy (LCOE) in real USD/MWh, with the market value of the output beside it where hourly prices are public."
+  },
+  {
+   "id": "B",
+   "slot": 2,
+   "name": "Offshore oil and gas",
+   "short": "Offshore oil and gas",
+   "intro": "Development capital per barrel of oil equivalent (boe) in real USD, then a pre-tax breakeven price built on stated assumptions."
+  },
+  {
+   "id": "C",
+   "slot": 3,
+   "name": "Gas supply chain",
+   "short": "Gas chain",
+   "intro": "Capital per unit of capacity, then USD per million British thermal units (MMBtu) so that pipeline and LNG costs add up along the chain."
+  },
+  {
+   "id": "D",
+   "slot": 4,
+   "name": "Firm power and networks",
+   "short": "Firm power",
+   "intro": "LCOE or levelised cost of storage in real USD/MWh at a stated capacity factor, with capital per kW and interest during construction shown separately."
+  },
+  {
+   "id": "E",
+   "slot": 5,
+   "name": "Carbon and hydrogen",
+   "short": "Carbon and H2",
+   "intro": "Levelised USD per tonne or per kilogram, split into capture, transport and storage, or into capital, power and stack replacement."
+  }
+ ],
+ "parts": [
+  {
+   "n": 1,
+   "block": "A",
+   "name": "Floating wind",
+   "short": "Floating wind",
+   "href": "../what-floating-wind-costs-levelised-cost-walk-through.html",
+   "research": [
+    "01"
+   ],
+   "measure": "LCOE, real USD/MWh, for a reference farm",
+   "refs": [
+    4
+   ],
+   "tests": [
+    [
+     "result",
+     "Repeat hulls cut fabrication cost."
+    ],
+    [
+     "result",
+     "Higher net generation saves more than cheaper moorings."
+    ],
+    [
+     "result",
+     "Higher discount rates erode the hull saving."
+    ]
+   ]
+  },
+  {
+   "n": 2,
+   "block": "A",
+   "name": "Fixed offshore wind",
+   "short": "Fixed wind",
+   "href": "../what-fixed-offshore-wind-costs-levelised-cost-walk-through.html",
+   "research": [
+    "02"
+   ],
+   "measure": "LCOE, real USD/MWh, for a reference farm",
+   "refs": [
+    4
+   ],
+   "tests": [
+    [
+     "result",
+     "The electrical system costs more than the foundation."
+    ],
+    [
+     "result",
+     "A small loss of generation can erase a foundation saving."
+    ],
+    [
+     "result",
+     "Finance affects more of the cost than any single component."
+    ]
+   ]
+  },
+  {
+   "n": 3,
+   "block": "A",
+   "name": "Onshore wind",
+   "short": "Onshore wind",
+   "research": [
+    "03"
+   ],
+   "measure": "LCOE, real USD/MWh, and market value per MWh",
+   "refs": [
+    4,
+    5,
+    16
+   ],
+   "tests": [
+    [
+     "observed",
+     "Installed cost per kW rose as rotors grew. Fails if the project records show cost per kW flat or falling."
+    ],
+    [
+     "observed",
+     "The higher capacity factor of larger rotors more than pays for them. Fails if LCOE for recent projects is no lower."
+    ],
+    [
+     "modelled",
+     "A one year wait for grid connection cancels the rotor gain. Fails if the delay adds less than the gain."
+    ]
+   ]
+  },
+  {
+   "n": 4,
+   "block": "A",
+   "name": "Utility solar",
+   "short": "Utility solar",
+   "research": [
+    "04"
+   ],
+   "measure": "LCOE, real USD/MWh, and market value per MWh",
+   "refs": [
+    5,
+    16
+   ],
+   "tests": [
+    [
+     "observed",
+     "Single axis tracking costs more per kW than fixed tilt. Fails if the capital cost by mount type shows no premium."
+    ],
+    [
+     "observed",
+     "Tracking adds morning and evening output worth more than its premium. Fails where the gain in capacity factor is smaller than the capital premium."
+    ],
+    [
+     "observed",
+     "Where curtailment is high, the extra output is worth less. Fails if California projects keep the same value gain."
+    ]
+   ]
+  },
+  {
+   "n": 5,
+   "block": "B",
+   "name": "Fixed production platform",
+   "short": "Fixed platform",
+   "research": [
+    "16"
+   ],
+   "measure": "Development capital per recoverable boe, real USD; pre-tax breakeven modelled",
+   "refs": [
+    10,
+    1,
+    3
+   ],
+   "tests": [
+    [
+     "observed",
+     "Projects with heavy topsides overran their approved estimate more often. Fails if the Norwegian project review shows no difference."
+    ],
+    [
+     "observed",
+     "Reserve revisions move cost per boe more than overruns do. Fails if investment growth explains more of the change."
+    ],
+    [
+     "observed",
+     "A longer time from approval to start-up goes with a larger overrun. Fails if the dated records show no link."
+    ]
+   ]
+  },
+  {
+   "n": 6,
+   "block": "B",
+   "name": "Subsea tieback",
+   "short": "Subsea tieback",
+   "research": [
+    "17"
+   ],
+   "measure": "Incremental capital per boe and incremental breakeven, with the host fee on its own line",
+   "refs": [
+    9,
+    10,
+    1
+   ],
+   "tests": [
+    [
+     "observed",
+     "Capital per boe rises with flowline length. Fails if, at similar water depth, longer tiebacks cost no more per boe."
+    ],
+    [
+     "observed",
+     "Tiebacks to a busy host plateau lower and for longer. Fails if their profiles match tiebacks to hosts with spare capacity."
+    ],
+    [
+     "observed",
+     "Tiebacks started within five years of host shutdown recover fewer barrels per dollar. Fails if the dated records show no difference."
+    ]
+   ]
+  },
+  {
+   "n": 7,
+   "block": "B",
+   "name": "Deepwater FPSO",
+   "short": "FPSO",
+   "research": [
+    "12"
+   ],
+   "measure": "Capital per barrel a day of plateau capacity and per recoverable boe; pre-tax breakeven modelled",
+   "refs": [
+    1,
+    3,
+    12
+   ],
+   "tests": [
+    [
+     "observed",
+     "Repeat hulls cut real capital per barrel a day from one unit to the next. Fails if the later units in a programme cost the same or more."
+    ],
+    [
+     "observed",
+     "A longer time from sanction to first oil raises capital per boe. Fails if the register shows no link."
+    ],
+    [
+     "modelled",
+     "Leasing the vessel moves cost from capital to operating cost without lowering breakeven. Fails if the lease case breaks even at a lower price."
+    ]
+   ]
+  },
+  {
+   "n": 8,
+   "block": "B",
+   "name": "Production semi-submersible",
+   "short": "Semi-submersible",
+   "research": [
+    "13"
+   ],
+   "measure": "Development capital per boe; pre-tax breakeven modelled",
+   "refs": [
+    1,
+    9,
+    10
+   ],
+   "tests": [
+    [
+     "observed",
+     "High pressure fields cost more per boe. Fails if the cases with both pressure and cost records show no premium."
+    ],
+    [
+     "observed",
+     "Output per producing well, more than the number of wells, sets unit cost. Fails if well count explains more of the spread."
+    ],
+    [
+     "observed",
+     "Staged drilling delays plateau by more than a year. Fails if staged fields reach plateau as fast."
+    ]
+   ]
+  },
+  {
+   "n": 9,
+   "block": "B",
+   "name": "Dry tree hosts: tension leg platform and spar",
+   "short": "TLP and spar",
+   "research": [
+    "14",
+    "15"
+   ],
+   "measure": "Host breakeven and satellite incremental breakeven, under a stated rule for sharing host cost",
+   "refs": [
+    9,
+    1,
+    10
+   ],
+   "tests": [
+    [
+     "observed",
+     "A storm month cuts a host's output, and output returns within three months unless the host is damaged. Fails if recovery takes longer."
+    ],
+    [
+     "observed",
+     "The value lost with a destroyed host (Typhoon) exceeds all storm deferrals on a surviving one (Mars). Fails if the deferrals are worth more."
+    ],
+    [
+     "observed",
+     "Host output per producing well rises when satellites connect. Fails if it does not."
+    ]
+   ]
+  },
+  {
+   "n": 10,
+   "block": "B",
+   "name": "Redevelopment and life extension",
+   "short": "Redevelopment",
+   "research": [
+    "18"
+   ],
+   "measure": "Discounted extra cost per discounted extra boe, against a decline case with no project",
+   "refs": [
+    10,
+    3
+   ],
+   "tests": [
+    [
+     "observed",
+     "Redevelopment adds reserves for less per boe than a new field of similar size. Fails if the Norwegian records show otherwise."
+    ],
+    [
+     "observed",
+     "Output lost to shutdowns during the work is under a tenth of the barrels added. Fails if it is more."
+    ],
+    [
+     "modelled",
+     "Deferred removal improves the ratio but leaves the bill. It is shown on its own line."
+    ]
+   ]
+  },
+  {
+   "n": 11,
+   "block": "B",
+   "name": "Decommissioning",
+   "short": "Decommissioning",
+   "research": [
+    "11N"
+   ],
+   "measure": "Removal cost per well plugged and per structure, as P50 and P90 estimates; then discounted removal cost per boe produced",
+   "refs": [
+    9,
+    10,
+    17
+   ],
+   "tests": [
+    [
+     "observed",
+     "Plugging wells is the largest single cost line. Fails if structures or pipelines cost more in the published estimates."
+    ],
+    [
+     "observed",
+     "Removal cost per structure rises with water depth more than with structure count. Fails if the estimates show the reverse. Tonnage is not public."
+    ],
+    [
+     "observed",
+     "Remaining estimates rise from one annual update to the next. Fails if successive updates fall in real terms."
+    ]
+   ]
+  },
+  {
+   "n": 12,
+   "block": "C",
+   "name": "Gas transmission pipeline",
+   "short": "Gas pipeline",
+   "research": [
+    "23"
+   ],
+   "measure": "USD per km by diameter and per MMcf/d of capacity; levelised USD/MMBtu at a stated load factor",
+   "refs": [
+    13,
+    12
+   ],
+   "tests": [
+    [
+     "observed",
+     "Cost per unit of capacity falls as diameter rises. Fails if the project list shows no fall within the same decade."
+    ],
+    [
+     "observed",
+     "Projects that came into service late cost more than approved. Fails if the dated records show no link."
+    ],
+    [
+     "modelled",
+     "At planned throughput a smaller pipe costs less per MMBtu but leaves no room to grow. The model finds the throughput at which the larger pipe wins."
+    ]
+   ]
+  },
+  {
+   "n": 13,
+   "block": "C",
+   "name": "Onshore LNG export",
+   "short": "LNG export",
+   "research": [
+    "19"
+   ],
+   "measure": "USD per tonne a year of capacity, by train and site; then USD/MMBtu shipped",
+   "refs": [
+    2,
+    11,
+    12
+   ],
+   "tests": [
+    [
+     "observed",
+     "Later trains at a site cost less per tonne a year than the first. Fails if the filed project totals show no drop."
+    ],
+    [
+     "observed",
+     "Plants ship below nameplate in their first year. We measure the gap from cargo records."
+    ],
+    [
+     "observed",
+     "Staggered start-up brings shipped volume forward. We count the months gained."
+    ]
+   ]
+  },
+  {
+   "n": 14,
+   "block": "C",
+   "name": "Floating LNG export",
+   "short": "Floating LNG",
+   "research": [
+    "20"
+   ],
+   "measure": "USD per tonne a year of capacity, with the hull, topsides and upstream scope stated; then USD/MMBtu loaded",
+   "refs": [
+    2,
+    11,
+    12
+   ],
+   "tests": [
+    [
+     "observed",
+     "Converted hulls cost less per tonne a year than new builds. Fails if the disclosed new build figures are as low."
+    ],
+    [
+     "observed",
+     "Downtime for repairs and maintenance cuts cargoes more than weather does. Fails if weather causes most lost days."
+    ],
+    [
+     "observed",
+     "Late well delivery delays the first cargo more than hull conversion time saves. Tested as cases, not as a dataset."
+    ]
+   ]
+  },
+  {
+   "n": 15,
+   "block": "C",
+   "name": "LNG import: onshore terminal and floating unit",
+   "short": "LNG import",
+   "research": [
+    "21",
+    "22"
+   ],
+   "measure": "USD per tonne a year of send-out capacity and USD/MMBtu sent out, with capital and charter shown separately",
+   "refs": [
+    2,
+    11,
+    18
+   ],
+   "tests": [
+    [
+     "observed",
+     "Cost per unit sent out rises steeply where use is low, because the charter is fixed. Fails if low use terminals cost no more per unit."
+    ],
+    [
+     "observed",
+     "Onshore terminals stand partly idle in summer. We measure monthly send-out against capacity."
+    ],
+    [
+     "modelled",
+     "A floating unit is cheaper per MMBtu if demand lasts less than a certain number of years. The model finds that number."
+    ]
+   ]
+  },
+  {
+   "n": 16,
+   "block": "D",
+   "name": "Combined cycle gas",
+   "short": "Combined cycle",
+   "research": [
+    "07"
+   ],
+   "measure": "LCOE, real USD/MWh, at a stated capacity factor and gas price",
+   "refs": [
+    5
+   ],
+   "tests": [
+    [
+     "modelled",
+     "The extra capital for higher efficiency pays back only above a certain gas price and running time. The model finds both."
+    ],
+    [
+     "observed",
+     "Newer plants run fewer hours than the reference case assumes. Fails if the plant records show capacity factors at or above it."
+    ],
+    [
+     "modelled",
+     "Interest during construction adds a measurable share of cost. We compute it from stated spending profiles."
+    ]
+   ]
+  },
+  {
+   "n": 17,
+   "block": "D",
+   "name": "Battery storage",
+   "short": "Battery storage",
+   "research": [
+    "05"
+   ],
+   "measure": "Levelised cost of storage, real USD per MWh discharged, with charging cost on its own line",
+   "refs": [
+    5,
+    19
+   ],
+   "tests": [
+    [
+     "observed",
+     "Cost per kWh of storage falls as duration rises. Fails if the cost database shows no fall."
+    ],
+    [
+     "observed",
+     "Batteries cycle less often than designed, which raises cost per MWh. Fails if market reports show cycling at design rates."
+    ],
+    [
+     "modelled",
+     "The timing of cell replacement changes the levelised cost. The model shows by how much."
+    ]
+   ]
+  },
+  {
+   "n": 18,
+   "block": "D",
+   "name": "Large nuclear",
+   "short": "Large nuclear",
+   "research": [
+    "08"
+   ],
+   "measure": "Overnight USD/kW, then cost including interest during construction, then LCOE at stated rates",
+   "refs": [
+    5,
+    7,
+    20
+   ],
+   "tests": [
+    [
+     "observed",
+     "Later units at a site cost less per kW than the first. Fails if the historical cost records show no drop."
+    ],
+    [
+     "observed",
+     "High capacity factors leave little room to cut unit cost through output. Fails if plant records show large gaps."
+    ],
+    [
+     "modelled",
+     "Interest during construction grows faster than build time. The model shows the gap at the observed build times."
+    ]
+   ]
+  },
+  {
+   "n": 19,
+   "block": "D",
+   "name": "Small modular reactor (SMR)",
+   "short": "SMR",
+   "research": [
+    "09"
+   ],
+   "measure": "Budget per kW for the first unit, shared works and later units, in CAD and USD; then a reference cost per MWh",
+   "refs": [
+    8,
+    7,
+    20
+   ],
+   "tests": [
+    [
+     "observed",
+     "The fourth unit is budgeted about a third below the first, before shared works. We test how much of that is learning."
+    ],
+    [
+     "modelled",
+     "Cost per MWh at 70% availability compared with 90%. No SMR has an operating record yet."
+    ],
+    [
+     "modelled",
+     "Deferring later units delays recovery of the shared works. Modelled as a finance case."
+    ]
+   ]
+  },
+  {
+   "n": 20,
+   "block": "D",
+   "name": "Hydropower and pumped storage",
+   "short": "Hydro",
+   "research": [
+    "10"
+   ],
+   "measure": "Capital per kW and LCOE, real USD/MWh; levelised cost of storage for pumped storage",
+   "refs": [
+    5,
+    21
+   ],
+   "tests": [
+    [
+     "modelled",
+     "Adding turbines to an existing dam costs less per kW than a new dam. Fails if the estimates for existing dams exceed the new build case."
+    ],
+    [
+     "observed",
+     "Dry years cut MWh per MW and raise cost per MWh. We measure the range from plant records."
+    ],
+    [
+     "observed",
+     "Large dams overrun more than other power projects. Tested against published overrun studies."
+    ]
+   ]
+  },
+  {
+   "n": 21,
+   "block": "D",
+   "name": "Geothermal power",
+   "short": "Geothermal",
+   "research": [
+    "11"
+   ],
+   "measure": "LCOE, real USD/MWh, with capital per kW and drilling success rate stated",
+   "refs": [
+    5
+   ],
+   "tests": [
+    [
+     "modelled",
+     "Drilling success rate drives capital per MW more than plant cost. The model shows the range."
+    ],
+    [
+     "observed",
+     "Capacity factors of older plants decline. Measured from plant records as a sign of falling flow."
+    ],
+    [
+     "modelled",
+     "Earlier replacement drilling brings spending forward. Shown as a model case."
+    ]
+   ]
+  },
+  {
+   "n": 22,
+   "block": "D",
+   "name": "Transmission and interconnectors",
+   "short": "Transmission",
+   "research": [
+    "06"
+   ],
+   "measure": "USD per MW-km of transfer capacity with terminals on their own line; USD/MWh transferred at a stated use",
+   "refs": [
+    6,
+    22
+   ],
+   "tests": [
+    [
+     "modelled",
+     "Direct current lines beat alternating current beyond a break-even distance. We derive it from published unit costs."
+    ],
+    [
+     "observed",
+     "Built lines cost more than their planning estimates. Fails if final transfer values sit within the estimates."
+    ],
+    [
+     "modelled",
+     "Cost per MWh transferred is shown at several levels of use, because line flows are rarely public."
+    ]
+   ]
+  },
+  {
+   "n": 23,
+   "block": "E",
+   "name": "Carbon capture and storage (CCS)",
+   "short": "CCS",
+   "research": [
+    "24"
+   ],
+   "measure": "USD per tonne captured and per tonne avoided, with capture, transport and storage on separate lines",
+   "refs": [
+    14,
+    23
+   ],
+   "tests": [
+    [
+     "observed",
+     "Cost per tonne avoided exceeds cost per tonne captured by more than a fifth. Fails if the operating reports show a smaller gap."
+    ],
+    [
+     "modelled",
+     "A shared pipeline and store lowers cost per tonne. Compared in the reference models at one site and network scale."
+    ],
+    [
+     "observed",
+     "Projects inject less than designed, which raises cost per tonne. Fails if injection matches design."
+    ]
+   ]
+  },
+  {
+   "n": 24,
+   "block": "E",
+   "name": "Hydrogen by electrolysis",
+   "short": "Hydrogen",
+   "research": [
+    "25"
+   ],
+   "measure": "Levelised USD/kg at the plant gate, split into capital, power, stack replacement and fixed cost",
+   "refs": [
+    15
+   ],
+   "tests": [
+    [
+     "modelled",
+     "Capital per kW falls with plant size. Tested with the scaling sheet of the reference model."
+    ],
+    [
+     "modelled",
+     "Running only on cheap power wins only if the lower use adds less capital per kg than the power saves. The model finds the point."
+    ],
+    [
+     "modelled",
+     "Earlier stack replacement raises discounted cost. Shown as a sensitivity, because stack timing is not public."
+    ]
+   ]
+  }
+ ]
+}

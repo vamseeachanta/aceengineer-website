@@ -40,6 +40,7 @@ const t = s => esc(plain(s));
 
 const RANK = { verified: 0, partial: 1, blocked: 2, unverified: 3, failed: 4 };
 const ROLE = { capital: 'Capital cost', outturn: 'Final cost', output: 'Output', 'reference-model': 'Reference model', status: 'Project status', 'price-index': 'Prices' };
+const KIND = { official: 'Official', company: 'Company', research: 'Research', press: 'Trade press', advocacy: 'Advocacy', author: 'Author' };
 const CHECK = { verified: 'Verified', partial: 'Partial', blocked: 'Blocked', unverified: 'Not tested', failed: 'Failed' };
 const MATRIX_ROLES = [['capital', 'Capital'], ['outturn', 'Final'], ['output', 'Output'], ['reference-model', 'Model']];
 
@@ -48,7 +49,7 @@ const blocks = Object.fromEntries(plan.blocks.map(b => [b.id, b]));
 function sourcesFor(part) {
   const seen = new Map();
   for (const row of checks.filter(r => r.series_part === String(part.n))) {
-    const key = row.url.trim();
+    const key = row.url.trim() + '|' + row.role;
     const prev = seen.get(key);
     if (!prev || RANK[row.status] < RANK[prev.status]) seen.set(key, row);
   }
@@ -177,7 +178,7 @@ function sourceTables() {
     const other = rows.filter(r => RANK[r.status] > 1);
     const count = s => rows.filter(r => r.status === s).length;
     const tally = [['verified', 'verified'], ['partial', 'partial']].map(([s, w]) => `${count(s)} ${w}`).join(', ') + `, ${other.length} not opened`;
-    const body = usable.map(r => `<tr><th scope="row" class="t"><a href="${esc(r.url.trim())}">${t(r.source)}</a><br><span class="small">${t(r.publisher)}</span></th><td class="t">${esc(ROLE[r.role] || r.role)}</td><td class="t">${t(r.coverage)}</td><td class="t">${t(r.licence)}</td><td class="t"><span class="chk ${r.status}">${CHECK[r.status]}</span></td></tr>`).join('\n');
+    const body = usable.map(r => `<tr><th scope="row" class="t"><a href="${esc(r.url.trim())}">${t(r.source)}</a><br><span class="small">${t(r.publisher)} · ${KIND[r.kind]}</span></th><td class="t">${esc(ROLE[r.role] || r.role)}</td><td class="t">${t(r.coverage)}</td><td class="t">${t(r.licence)}${/not stated|not checked|unclear|unconfirmed|copyright/i.test(r.licence) ? '. Cite figures, do not republish' : ''}</td><td class="t"><span class="chk ${r.status}">${CHECK[r.status]}</span></td></tr>`).join('\n');
     const otherNote = other.length
       ? `<p class="tnote">Not usable from a script on 17 December 2026 and marked unverified: ${other.map(r => `${t(r.source)} (${CHECK[r.status].toLowerCase()})`).join('; ')}.</p>`
       : '';

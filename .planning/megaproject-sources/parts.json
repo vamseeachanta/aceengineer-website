@@ -46,22 +46,22 @@
    "research": [
     "01"
    ],
-   "measure": "LCOE, real USD/MWh, for a reference farm",
+   "measure": "LCOE, USD/MWh, for a public base case at a 6% nominal discount rate",
    "refs": [
     4
    ],
    "tests": [
     [
      "result",
-     "Repeat hulls cut fabrication cost."
+     "Cutting the hull or turbine cost by a quarter saves about USD 10/MWh each. Mooring, cables or development save USD 2 to 3."
     ],
     [
      "result",
-     "Higher net generation saves more than cheaper moorings."
+     "A capacity factor of 0.45 or 0.55 moves the cost from USD 167 to 204/MWh."
     ],
     [
      "result",
-     "Higher discount rates erode the hull saving."
+     "Two points of discount rate either way span USD 160 to 210/MWh."
     ]
    ]
   },
@@ -74,22 +74,22 @@
    "research": [
     "02"
    ],
-   "measure": "LCOE, real USD/MWh, for a reference farm",
+   "measure": "LCOE, 2023 USD/MWh, for a reference farm at a 6.76% real fixed charge rate",
    "refs": [
     4
    ],
    "tests": [
     [
      "result",
-     "The electrical system costs more than the foundation."
+     "The electrical system adds USD 19.94/MWh against USD 12.40 for the support structure and foundation."
     ],
     [
      "result",
-     "A small loss of generation can erase a foundation saving."
+     "Losing 1.06% of output cancels a 10% foundation saving."
     ],
     [
      "result",
-     "Finance affects more of the cost than any single component."
+     "The fixed charge rate moves the cost more than the electrical works budget does."
     ]
    ]
   },
@@ -110,7 +110,7 @@
    "tests": [
     [
      "observed",
-     "Installed cost per kW rose as rotors grew. Fails if the project records show cost per kW flat or falling."
+     "In the same commissioning year, projects with larger rotors for their rating cost more per kW. Fails if the project data show no premium."
     ],
     [
      "observed",
@@ -167,7 +167,7 @@
    "tests": [
     [
      "observed",
-     "Projects with heavy topsides overran their approved estimate more often. Fails if the Norwegian project review shows no difference."
+     "Platform developments overran their approved estimate more than subsea developments. Fails if the Norwegian project review shows no difference."
     ],
     [
      "observed",
@@ -196,7 +196,7 @@
    "tests": [
     [
      "observed",
-     "Capital per boe rises with flowline length. Fails if, at similar water depth, longer tiebacks cost no more per boe."
+     "Where capital is disclosed, capital per boe rises with flowline length at similar water depth. Fails if longer Gulf tiebacks cost no more per boe."
     ],
     [
      "observed",
@@ -204,7 +204,7 @@
     ],
     [
      "observed",
-     "Tiebacks started within five years of host shutdown recover fewer barrels per dollar. Fails if the dated records show no difference."
+     "Tiebacks connected late in host life recover less of their approved reserves. Fails if late tiebacks recover as much as early ones."
     ]
    ]
   },
@@ -225,7 +225,7 @@
    "tests": [
     [
      "observed",
-     "Repeat hulls cut real capital per barrel a day from one unit to the next. Fails if the later units in a programme cost the same or more."
+     "Repeat hull and topsides designs cut real capital per barrel a day from one unit to the next, where that cost is disclosed apart from wells. Fails if later units cost the same or more."
     ],
     [
      "observed",
@@ -233,7 +233,7 @@
     ],
     [
      "modelled",
-     "Leasing the vessel moves cost from capital to operating cost without lowering breakeven. Fails if the lease case breaks even at a lower price."
+     "Leasing lowers breakeven only if the lessor's cost of capital is below the operator's. The model finds the spread at which they match."
     ]
    ]
   },
@@ -284,15 +284,15 @@
    "tests": [
     [
      "observed",
+     "Dry tree hosts cost more per barrel a day of capacity than floating hosts with subsea wells at similar depth. Fails if the disclosed costs show no premium."
+    ],
+    [
+     "observed",
      "A storm month cuts a host's output, and output returns within three months unless the host is damaged. Fails if recovery takes longer."
     ],
     [
      "observed",
      "The value lost with a destroyed host (Typhoon) exceeds all storm deferrals on a surviving one (Mars). Fails if the deferrals are worth more."
-    ],
-    [
-     "observed",
-     "Host output per producing well rises when satellites connect. Fails if it does not."
     ]
    ]
   },
@@ -332,7 +332,7 @@
    "research": [
     "11N"
    ],
-   "measure": "Removal cost per well plugged and per structure, as P50 and P90 estimates; then discounted removal cost per boe produced",
+   "measure": "Removal cost per well plugged and per structure, as P50 and P90 estimates; then discounted removal cost per boe produced, using field production records",
    "refs": [
     9,
     10,
@@ -341,15 +341,15 @@
    "tests": [
     [
      "observed",
-     "Plugging wells is the largest single cost line. Fails if structures or pipelines cost more in the published estimates."
-    ],
-    [
-     "observed",
      "Removal cost per structure rises with water depth more than with structure count. Fails if the estimates show the reverse. Tonnage is not public."
     ],
     [
      "observed",
-     "Remaining estimates rise from one annual update to the next. Fails if successive updates fall in real terms."
+     "Plugging cost per well falls as yearly campaigns grow. Fails if the UK updates show no fall as wells plugged rise."
+    ],
+    [
+     "observed",
+     "The real remaining estimate falls with each update. Fails if the 2024 to 2026 updates rise in real terms."
     ]
    ]
   },
@@ -373,7 +373,7 @@
     ],
     [
      "observed",
-     "Projects that came into service late cost more than approved. Fails if the dated records show no link."
+     "Real cost per mile is higher for pipelines in service after 2015. Fails if the project list shows no rise at equal diameter."
     ],
     [
      "modelled",
@@ -402,11 +402,11 @@
     ],
     [
      "observed",
-     "Plants ship below nameplate in their first year. We measure the gap from cargo records."
+     "Plants reach nameplate output within a year of start-up. Fails if cargo records show first year output below 80% of nameplate."
     ],
     [
      "observed",
-     "Staggered start-up brings shipped volume forward. We count the months gained."
+     "Brownfield trains reach first cargo sooner after sanction than greenfield trains. Fails if the dated records show no difference."
     ]
    ]
   },
@@ -435,7 +435,7 @@
     ],
     [
      "observed",
-     "Late well delivery delays the first cargo more than hull conversion time saves. Tested as cases, not as a dataset."
+     "Floating units wait for upstream wells after arriving on site. Fails if most units shipped a first cargo within three months of arrival."
     ]
    ]
   },
@@ -457,11 +457,11 @@
    "tests": [
     [
      "observed",
-     "Cost per unit sent out rises steeply where use is low, because the charter is fixed. Fails if low use terminals cost no more per unit."
+     "Floating units cost less per tonne a year of capacity than onshore terminals once the charter is turned into an annual cost. Fails if the converted costs show no saving."
     ],
     [
      "observed",
-     "Onshore terminals stand partly idle in summer. We measure monthly send-out against capacity."
+     "Onshore terminals in north west Europe send out less than half their capacity in summer. Fails if monthly send-out stays above half."
     ],
     [
      "modelled",
@@ -491,8 +491,8 @@
      "Newer plants run fewer hours than the reference case assumes. Fails if the plant records show capacity factors at or above it."
     ],
     [
-     "modelled",
-     "Interest during construction adds a measurable share of cost. We compute it from stated spending profiles."
+     "observed",
+     "New plants entered service later than first planned. Fails if the planned and actual operating dates in the generator records match."
     ]
    ]
   },
@@ -520,7 +520,7 @@
     ],
     [
      "modelled",
-     "The timing of cell replacement changes the levelised cost. The model shows by how much."
+     "Replacing cells in year 10 rather than year 15 adds less than a tenth to the levelised cost. Fails if the model shows more."
     ]
    ]
   },
@@ -548,8 +548,8 @@
      "High capacity factors leave little room to cut unit cost through output. Fails if plant records show large gaps."
     ],
     [
-     "modelled",
-     "Interest during construction grows faster than build time. The model shows the gap at the observed build times."
+     "observed",
+     "Financing cost added more than a quarter to Vogtle's overnight cost. Fails if the monitoring reports show less."
     ]
    ]
   },
@@ -570,7 +570,7 @@
    "tests": [
     [
      "observed",
-     "The fourth unit is budgeted about a third below the first, before shared works. We test how much of that is learning."
+     "After removing escalation and interest at stated rates, the fourth unit still costs less than the first. Fails if the gap closes."
     ],
     [
      "modelled",
@@ -606,7 +606,7 @@
     ],
     [
      "observed",
-     "Large dams overrun more than other power projects. Tested against published overrun studies."
+     "Recent large hydro projects finished above their sanction budget. Tested as cases from regulator and government reports. Fails if most finished within budget."
     ]
    ]
   },
@@ -629,11 +629,11 @@
     ],
     [
      "observed",
-     "Capacity factors of older plants decline. Measured from plant records as a sign of falling flow."
+     "Capacity factors of older plants fall by more than one point a year. Fails if plant records show a slower decline."
     ],
     [
      "modelled",
-     "Earlier replacement drilling brings spending forward. Shown as a model case."
+     "Bringing replacement drilling five years earlier adds less than USD 5/MWh. Fails if the model shows more."
     ]
    ]
   },

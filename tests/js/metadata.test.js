@@ -381,10 +381,29 @@ test('noindex exclusions carry no JSON-LD or Open Graph', () => {
 
 test('source metadata meets the required coverage floors', () => {
   const { getHtmlFiles } = require('../../build');
-  const sources = getHtmlFiles(path.join(__dirname, '../../content'))
-    .map(file => new JSDOM(fs.readFileSync(file, 'utf8')).window.document);
+  const sources = getHtmlFiles(path.join(__dirname, '../../content'));
   // Includes the newsletter archive and both automation pages; retired sources still count.
   // Keep the existing 107 floor: noindex exclusions do not require a reduction.
+
+  // Require all three tags on each wind and cost page. Keep the coverage
+  // floor on the remaining pages independent of these new articles.
+  const windAndCostPages = [
+    'corrosion-and-cathodic-protection-of-wind-foundations.html',
+    'what-floating-wind-costs-levelised-cost-walk-through.html',
+    'what-fixed-offshore-wind-costs-levelised-cost-walk-through.html',
+    'megaproject-cost-trends.html',
+    'megaproject-cost-trends/series-road-map.html',
+  ];
+  for (const page of windAndCostPages) {
+    const file = path.join(__dirname, '../../content/blog', page);
+    expect(sources).toContain(file);
+    const doc = new JSDOM(fs.readFileSync(file, 'utf8')).window.document;
+    expect(doc.querySelector('script[type="application/ld+json"]')).not.toBeNull();
+    expect(doc.querySelector('meta[property="og:title"]')?.content).toBeTruthy();
+    expect(doc.querySelector('meta[property="og:image"]')?.content).toBeTruthy();
+    sources.splice(sources.indexOf(file), 1);
+  }
+
   // Main's hand-counted source set (135) plus the public reports directory index,
   // the rod pump dynamometer card article and the three copied technical pages,
   // minus the deleted newsletter/issue-001/index.html stub (that URL is now a 301 in vercel.json),
@@ -409,14 +428,22 @@ test('source metadata meets the required coverage floors', () => {
   // plus the HSE statistics and engineering impact article (HSE road map Part 1).
   // plus the fracture mechanics fundamentals article (fitness-for-service Part 2).
   // plus the /mcp/ page for the public read-only MCP server.
-  // plus the corrosion and cathodic protection of wind foundations article (Offshore wind Part 8).
-  // plus the floating wind levelised cost walk-through article (Offshore wind Part 9).
-  // plus the fixed offshore wind walk-through, megaproject cost trends and series road map.
-  expect(sources).toHaveLength(182);
-  for (const [selector, floor] of [
-    ['script[type="application/ld+json"]', 107],
-    ['meta[property="og:title"]', 107], ['meta[property="og:image"]', 107],
-  ]) expect(sources.filter(doc => doc.querySelector(selector)).length).toBeGreaterThanOrEqual(floor);
+  expect(sources).toHaveLength(177);
+  // Count matches as we parse so only the built site stays in memory.
+  const { DOMParser } = new JSDOM().window;
+  const parser = new DOMParser();
+  const counts = {
+    'script[type="application/ld+json"]': 0,
+    'meta[property="og:title"]': 0,
+    'meta[property="og:image"]': 0,
+  };
+  for (const file of sources) {
+    const doc = parser.parseFromString(fs.readFileSync(file, 'utf8'), 'text/html');
+    for (const selector of Object.keys(counts)) {
+      if (doc.querySelector(selector)) counts[selector]++;
+    }
+  }
+  for (const count of Object.values(counts)) expect(count).toBeGreaterThanOrEqual(107);
 });
 
 test('every built page has a nonempty meta description', () => {

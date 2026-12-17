@@ -279,8 +279,8 @@ def table_sectors(r: dict) -> str:
     return _table("table-9", "Table 9. Wake loss by wind direction for the 600 MW farm, 2023 buoy record",
                   ["Wind from (degrees)", "Share of hours (%)", "Gaussian wake loss (%)", "Jensen wake loss (%)"], rows,
                   "Losses are energy weighted within each sector. They are largest when the wind blows along the grid lines "
-                  "from the east, south or west. Wind along the grid from the north loses less: in 2023 northerly winds were "
-                  "mostly strong, and a waked turbine above rated speed still makes full power. Computed by "
+                  "from the east, south or west. Wind along the grid from the north loses less, likely because northerly winds "
+                  "were often above rated speed, where a waked turbine still makes full power. Computed by "
                   "<code>digitalmodel.wind_energy</code> from the hourly record.")
 
 
@@ -308,13 +308,14 @@ def table_installation(r: dict) -> str:
     for op in r["installation"]["campaign"]:
         lim = f"Hs {op['hs_limit_m']:.1f} m" + (f", wind {op['wind_limit_ms']:.0f} m/s" if op["wind_limit_ms"] else "")
         rows.append([esc(op["operation"]), names[op["vessel"]], f"{op['start_day']:.0f}", f"{op['units']}", lim, f"{op['workability_pct']:.0f}",
-                     fmt(op["working_hours"]), fmt(op["port_transit_hours"]), fmt(op["waiting_hours"]), f"{op['elapsed_days']:.0f}"])
+                     fmt(op["working_hours"]), fmt(op["port_transit_hours"]), fmt(op["waiting_hours"]), f"{int(op['elapsed_days'] + 0.5)}"])
     return _table("table-11", "Table 11. Installation campaign simulated hour by hour on the 2023 sea states, starting 1 April",
                   ["Operation", "Vessel", "Starts (day)", "Units", "Weather limit", "Workable hours (%)", "Working hours", "Port and transit hours",
                    "Waiting on weather (hours)", "Elapsed days"], rows,
                   "Step times, vessel limits and transit speeds are the defaults of NREL's open-source ORBIT model "
                   "<a href=\"#ref-63\">[63]</a>; the 100 km port distance is assumed. Each step needs its own unbroken weather window. "
-                  "Turbines follow the foundations; export cables follow the array cables on the same vessel. Day 0 is 1 April 2023. "
+                  "Turbines and array cables follow the foundations, without overlap; export cables follow the array cables on the same vessel. "
+                  "Day 0 is 1 April 2023; after 31 December the simulation reuses the 2023 records from January. "
                   "Vessel cost adds 7 mobilisation days per vessel (assumed).", left_cols=2)
 
 

@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2026-12-17",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/offshore-wind-farms-what-goes-in-cost-and-limits.html",
     "articleSection": "Energy Street · Wind series",
-    "wordCount": "10896"
+    "wordCount": "10963"
 }
     </script>
 
@@ -200,7 +200,7 @@ rootPath: "../"
 <li><strong>A fixed-bottom offshore farm costs about USD 5,400 per kW in NREL's 2024 US reference case, all in.</strong> The turbine is a third of that, and foundations and installation another 29% (<a href="#figure-3">Figure 3</a>) <a href="#ref-1">[1]</a>. BVG Associates estimates GBP 3.47 million per MW for its UK reference farm, including contingency and insurance <a href="#ref-2">[2]</a>.</li>
 <li><strong>From 2023 to 2025 the offshore cost curve turned.</strong> Inflation, interest rates and supply chain prices cancelled or reset at least eight US offtake contracts and left one UK auction with no offshore wind at all <a href="#ref-4">[4]</a>, <a href="#ref-6">[6]</a>. US federal waters have been withdrawn from new wind leasing since 21 January 2025 <a href="#ref-59">[59]</a>.</li>
 <li><strong>The next decade turns on four things:</strong> transmission, turbine size, the tax credit deadlines (wind must begin construction by 4 July 2026 or enter service by the end of 2027 to keep the credits) and offshore leasing (<a href="#s7">Section 7</a>) <a href="#ref-58">[58]</a>.</li>
-<li><strong>A first working bottom-up model.</strong> An open-source workflow in the <code>digitalmodel</code> library takes a 2023 hourly buoy record and the IEA 15 MW reference turbine to a 600 MW farm: a net capacity factor of 46.4% after a 5.6% wake loss, a 2,036 t screening monopile, 471 vessel days and USD 4,424 per kW, 29% of it built from quantities so far (<a href="#s9">Section 9</a>) <a href="#ref-75">[75]</a>.</li>
+<li><strong>A first working bottom-up model.</strong> An open-source workflow in the <code>digitalmodel</code> library takes a 2023 hourly buoy record and the IEA 15 MW reference turbine to a 600 MW farm: a net capacity factor of 46.4% after a 5.6% wake loss, a 2,036 t screening monopile, 519 vessel days and USD 4,447 per kW, 29% of it built from quantities so far (<a href="#s9">Section 9</a>) <a href="#ref-75">[75]</a>.</li>
 <li><strong>This is Part 1 of a wind series.</strong> The road map in <a href="#s1">Section 1</a> covers onshore and offshore together.</li>
 </ul>
 </section>
@@ -1007,7 +1007,7 @@ Nameplate MW at year end; the 2026 bar (lighter) is at the end of October 2026. 
 
 <section aria-labelledby="s9">
 <h2 id="s9">9. Building a farm from the bottom up: the first working layer</h2>
-<p>Sections 4 and 5 work from published cost totals. This section builds a farm of the same size from the physics instead. An hourly buoy record and a turbine table go in. Energy, a foundation, an installation campaign and a cost come out. The code is open source in the <code>wind_energy</code> package of the <code>digitalmodel</code> library <a href="#ref-75">[75]</a>, and every number in this section comes from running it.</p>
+<p>Sections 4 and 5 work from published cost totals. This section builds a farm of the same size from the physics instead. An hourly buoy record and a turbine table go in. Energy, a foundation, an installation campaign and a cost come out. The code is open source in the <code>wind_energy</code> package of the <code>digitalmodel</code> library <a href="#ref-75">[75]</a>, and every workflow number in this section comes from running it.</p>
 
 <h3>9.1 One chain of shared layers</h3>
 <p><a href="#figure-7">Figure 7</a> shows the chain. Each step is a separate module with its own tests. A mooring, cable or fatigue study can import the same wind profile, wave load or weather window without copying it. Three layers reuse code already in the library: the wave dispersion solver from the pipeline free span checks, the weather window persistence code, and the discounted cash flow engine from the floating wind economics.</p>
@@ -1015,7 +1015,7 @@ Nameplate MW at year end; the 2026 bar (lighter) is at the end of October 2026. 
 <figure id="figure-7">
 <div class="fig-scroll"><svg class="chart" viewBox="0 0 760 600" role="img" aria-labelledby="f7-t f7-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
 <title id="f7-t">Figure 7. The bottom-up workflow: data, shared physics layers and results</title>
-<desc id="f7-d">Flow diagram. Three data inputs (NDBC buoy 44008, 2023: 8,760 hourly wind and wave records; IEA 15 MW turbine: power and thrust table; Unit rates: ORBIT model, NREL 2024 review) feed eight shared physics layers run in order: 1. Atmosphere (atmosphere.py): 9.34 m/s mean at 150 m hub; 2. Resource (resource.py): Weibull k 1.87, A 10.5 m/s; 3. Turbine (power_curve.py): gross capacity factor 53.8%; 4. Wake (wake.py): wake loss 5.6% (Gaussian model); 5. Waves (waves.py): 21.0 m wave: 214 MN m at seabed; 6. Foundation (monopile.py): 9.1 m pile, 102 mm wall, 2,036 t; 7. Installation (installation.py): 471 vessel days with weather; 8. Cost (costing.py): 4,424 USD/kW, 107 USD/MWh. The layers produce four results: Net energy: 2.44 TWh a year, CF 46.4%; Monopile steel: 81.4 thousand t; Capital cost: 4,424 USD per kW; Levelised cost: 107 USD per MWh.</desc>
+<desc id="f7-d">Flow diagram. Three data inputs (NDBC buoy 44008, 2023: 8,760 hourly wind and wave records; IEA 15 MW turbine: power and thrust table; Unit rates: ORBIT model, NREL 2024 review) feed eight shared physics layers run in order: 1. Atmosphere (atmosphere.py): 9.34 m/s mean at 150 m hub; 2. Resource (resource.py): Weibull k 1.87, A 10.5 m/s; 3. Turbine (power_curve.py): gross capacity factor 53.8%; 4. Wake (wake.py): wake loss 5.6% (Gaussian model); 5. Waves (waves.py): 21.0 m wave: 214 MN m at seabed; 6. Foundation (monopile.py): 9.1 m pile, 102 mm wall, 2,036 t; 7. Installation (installation.py): 519 vessel days with weather; 8. Cost (costing.py): 4,447 USD/kW, 107 USD/MWh. The layers produce four results: Net energy: 2.44 TWh a year, CF 46.4%; Monopile steel: 81.4 thousand t; Capital cost: 4,447 USD per kW; Levelised cost: 107 USD per MWh.</desc>
 <rect class="c-bg" width="760" height="600"/>
 <text class="c-ink" x="20" y="30" font-weight="600">Data in</text>
 <text class="c-ink" x="262" y="30" font-weight="600">Shared physics layers (digitalmodel)</text>
@@ -1057,13 +1057,13 @@ Nameplate MW at year end; the 2026 bar (lighter) is at the end of October 2026. 
 <rect class="b-in" x="262" y="446" width="268" height="56" rx="4"/>
 <text class="c-ink" x="274" y="468" font-weight="600">7. Installation</text>
 <text class="c-mut" x="518" y="468" text-anchor="end" font-size="12">installation.py</text>
-<text class="c-ink" x="274" y="489" font-size="12.5">471 vessel days with weather</text>
+<text class="c-ink" x="274" y="489" font-size="12.5">519 vessel days with weather</text>
 <line class="c-flow" x1="396" x2="396" y1="435" y2="440"/>
 <path class="c-arrow" d="M396,446 l-5,-8 h10 z"/>
 <rect class="b-in" x="262" y="513" width="268" height="56" rx="4"/>
 <text class="c-ink" x="274" y="535" font-weight="600">8. Cost</text>
 <text class="c-mut" x="518" y="535" text-anchor="end" font-size="12">costing.py</text>
-<text class="c-ink" x="274" y="556" font-size="12.5">4,424 USD/kW, 107 USD/MWh</text>
+<text class="c-ink" x="274" y="556" font-size="12.5">4,447 USD/kW, 107 USD/MWh</text>
 <line class="c-flow" x1="396" x2="396" y1="502" y2="507"/>
 <path class="c-arrow" d="M396,513 l-5,-8 h10 z"/>
 <rect class="b-in" x="16" y="70" width="212" height="64" rx="4"/>
@@ -1093,7 +1093,7 @@ Nameplate MW at year end; the 2026 bar (lighter) is at the end of October 2026. 
 <path class="c-arrow" d="M562,242 l-8,-5 v10 z"/>
 <rect class="b-out" x="562" y="330" width="182" height="64" rx="4"/>
 <text class="c-ink" x="574" y="356" font-weight="600">Capital cost</text>
-<text class="c-ink" x="574" y="377" font-size="12">4,424 USD per kW</text>
+<text class="c-ink" x="574" y="377" font-size="12">4,447 USD per kW</text>
 <line class="c-flow" x1="530" x2="556" y1="362" y2="362"/>
 <path class="c-arrow" d="M562,362 l-8,-5 v10 z"/>
 <rect class="b-out" x="562" y="450" width="182" height="64" rx="4"/>
@@ -1119,7 +1119,7 @@ Values are from the reference case run, <code>python -m digitalmodel.wind_energy
 <tr><td class="t">Design sea states and turbulence</td><td class="t">50-year significant wave height 11.3 m, peak period 18.5 s; 1-year 9.7 m, 16.7 s. The buoy's 2023 maximum was 11.6 m. Turbine class IEC 1B, reference turbulence intensity 0.14</td><td class="t">IEA 15 MW report, generic US East Coast design site <a href="#ref-62">[62]</a>; <a href="#ref-61">[61]</a></td></tr>
 <tr><td class="t">Unit rates and vessel times</td><td class="t">Monopile steel USD 3,636 per t, transition piece USD 9,926 per t, 66 kV array cable USD 650,000 per km, 220 kV export cable USD 1.50 million per km, vessel day rates USD 241,000 to 625,000; installation step times and weather limits. Mobilisation 7 days per vessel and a 100 km port distance (assumed)</td><td class="t">NREL ORBIT model, Apache-2.0, 2024 USD <a href="#ref-63">[63]</a></td></tr>
 <tr><td class="t">Allowances and finance</td><td class="t">Turbine USD 1,770 per kW, offshore substation 243, scour protection 25, development and lease 290; contingency, financing, insurance, commissioning and decommissioning as fractions of hard cost; fixed charge rate 6.76% (real); operating cost USD 135 per kW a year</td><td class="t">NREL 2024 reference farm <a href="#ref-1">[1]</a></td></tr>
-<tr><td class="t">Wake model settings</td><td class="t">Jensen wake expansion 0.04; Gaussian wake growth 0.027; 5 degree spread in wind direction (assumed)</td><td class="t">DTU WAsP offshore value <a href="#ref-67">[67]</a>; growth from 6% turbulence intensity <a href="#ref-73">[73]</a> with the relation of Niayifar and Porté-Agel, stated for 6.5% to 15% <a href="#ref-77">[77]</a></td></tr>
+<tr><td class="t">Wake model settings</td><td class="t">Jensen wake expansion 0.04; Gaussian wake growth 0.027; 5 degree spread in wind direction (assumed)</td><td class="t">DTU WAsP offshore value <a href="#ref-67">[67]</a>; growth from 6% turbulence intensity <a href="#ref-73">[73]</a> with the relation of Niayifar and Porté-Agel, used slightly below its stated range of 6.5% to 15% <a href="#ref-77">[77]</a></td></tr>
 <tr><td class="t">Losses other than wakes</td><td class="t">Availability 5%, electrical 2%, environmental and curtailment 2%; 8.8% combined (assumed)</td><td class="t">Multiplied together as in NREL's ORCA model <a href="#ref-74">[74]</a></td></tr>
 </tbody>
 </table>
@@ -1130,7 +1130,7 @@ Values are from the reference case run, <code>python -m digitalmodel.wind_energy
 <ul>
 <li><strong>Wind.</strong> At 3.8 m the 2023 mean is 6.04 m/s. At the 150 m hub it becomes 9.34 m/s, with a Weibull shape of 1.87. NREL's reference site has 9.05 m/s at 137 m and a shape of 2.1 <a href="#ref-1">[1]</a>.</li>
 <li><strong>One turbine.</strong> Run hour by hour through the power table, one unwaked IEA 15 MW turbine reaches a gross capacity factor of 53.8%. The Weibull fit gives 54.2%.</li>
-<li><strong>Wakes.</strong> Each turbine slows the wind behind it. Two standard engineering models are coded: the Jensen top hat wake <a href="#ref-67">[67]</a> and the Gaussian wake of Bastankhah and Porté-Agel <a href="#ref-66">[66]</a>. Over the 2023 record the farm loses 5.6% of its energy to wakes with the Gaussian model and 6.8% with Jensen (<a href="#table-9">Table 9</a>). Edge turbines keep 94.7% to 97.4% of their unwaked output; the middle of the farm keeps about 92.5% (<a href="#figure-10">Figure 10</a>).</li>
+<li><strong>Wakes.</strong> Each turbine slows the wind behind it. Two standard engineering models are coded: the Jensen top hat wake <a href="#ref-67">[67]</a> and the Gaussian wake of Bastankhah and Porté-Agel <a href="#ref-66">[66]</a>. Over the 2023 record the farm loses 5.6% of its energy to wakes with the Gaussian model and 6.8% with Jensen (<a href="#table-9">Table 9</a>). Edge turbines keep 94.2% to 97.4% of their unwaked output; the middle of the farm keeps about 92.5% (<a href="#figure-10">Figure 10</a>).</li>
 <li><strong>Net energy.</strong> After the other losses of 8.8%, the farm delivers 2.44 TWh a year, a net capacity factor of 46.4%. Total losses are 13.9%, against 15.5% in NREL's reference (<a href="#figure-8">Figure 8</a>) <a href="#ref-1">[1]</a>.</li>
 <li><strong>Why the gross figure is lower than NREL's.</strong> Not mainly the wind. The buoy's broader spread (shape 1.87 against 2.1) costs about 2 points at the same mean speed, but its higher mean speed wins most of that back: with NREL's wind the same function gives the IEA turbine 54.4%. Nearly all of the 4 point gap comes from the different turbine and NREL's own method.</li>
 </ul>
@@ -1528,14 +1528,14 @@ Measured: mean of rows 2 to 7, wind from 270 ± 2.5 degrees at 8 ± 0.5 m/s, pow
 <tr><td class="t"><strong>All directions</strong></td><td>100.0</td><td><strong>5.6</strong></td><td><strong>6.8</strong></td></tr>
 </tbody>
 </table>
-<p class="tnote">Losses are energy weighted within each sector. They are largest when the wind blows along the grid lines from the east, south or west. Wind along the grid from the north loses less: in 2023 northerly winds were mostly strong, and a waked turbine above rated speed still makes full power. Computed by <code>digitalmodel.wind_energy</code> from the hourly record.</p>
+<p class="tnote">Losses are energy weighted within each sector. They are largest when the wind blows along the grid lines from the east, south or west. Wind along the grid from the north loses less, likely because northerly winds were often above rated speed, where a waked turbine still makes full power. Computed by <code>digitalmodel.wind_energy</code> from the hourly record.</p>
 </div>
 
 <h3>9.4 Foundation loads and a screening monopile</h3>
 <p>The same turbine table gives the rotor thrust, and the same hub height wind statistics give the gusts. The 50-year and 1-year sea states come from the IEA report's generic US East Coast site, not from the buoy <a href="#ref-62">[62]</a>. The monopile screen follows the ten step method of Arany and co-authors <a href="#ref-69">[69]</a>, and reproduces the gust load of that paper's worked example (1.63 MN).</p>
 <ul>
 <li><strong>Wind load.</strong> The steady thrust peaks at 2,428 kN near rated wind speed (10.7 m/s). The method adds two short events at rated speed, with the thrust coefficient held at its rated value: extreme turbulence (+2.1 m/s, 3,452 kN) and the 50-year extreme operating gust (+8.3 m/s, 7,663 kN). The gust comes from a 50-year wind of 44.6 m/s at the hub, taken from the Weibull fit. Arany calls holding the thrust coefficient through the gust very conservative.</li>
-<li><strong>Wave load.</strong> The largest wave is 1.86 times the significant height <a href="#ref-72">[72]</a>: 21.0 m in the 50-year storm and 18.0 m in the 1-year storm. Morison's equation, with drag and inertia coefficients of 1.0 and 2.0 <a href="#ref-72">[72]</a>, is integrated up to the wave crest. On a 9.1 m pile the 50-year wave gives 214 MN m at the seabed. A wave this steep in 34 m of water lies outside linear wave theory (Ursell number 53), which is a stated limit of the screen.</li>
+<li><strong>Wave load.</strong> The largest wave is 1.86 times the significant height <a href="#ref-72">[72]</a>: 21.0 m in the 50-year storm and 18.0 m in the 1-year storm. Morison's equation, with drag and inertia coefficients of 1.0 and 2.0 <a href="#ref-72">[72]</a>, is integrated up to the instantaneous water surface (Wheeler stretching) and maximised over the wave cycle; Arany instead adds the drag and inertia maxima, which is more conservative. On a 9.1 m pile the 50-year wave gives 214 MN m at the seabed. A wave this steep in 34 m of water lies outside linear wave theory (Ursell number 53), which is a stated limit of the screen.</li>
 <li><strong>Load cases.</strong> Extreme turbulence with the 50-year wave gives a factored moment of 1,146 MN m. The gust with the 1-year wave gives 2,141 MN m and governs. Both use a load factor of 1.35 and add the wind and wave peaks.</li>
 <li><strong>Strength governs.</strong> For 355 MPa steel and a material factor of 1.1, the lightest pile that passes is 9.1 m in diameter with a 102 mm wall, 90 m long and 2,036 t (<a href="#table-10">Table 10</a>).</li>
 <li><strong>Stiffness passes.</strong> The tower and pile must not resonate with the rotor. The first natural frequency has to sit between the rotor speed (1P, up to 7.56 rpm, 0.126 Hz) and the blade passing frequency (3P, from 5.0 rpm, 0.25 Hz), with a 10% margin each side: 0.139 to 0.225 Hz. The screened pile gives 0.173 Hz, counting added water mass, the water inside the pile and the 100 t transition piece.</li>
@@ -1560,11 +1560,11 @@ Measured: mean of rows 2 to 7, wind from 270 ± 2.5 degrees at 8 ± 0.5 m/s, pow
 </div>
 
 <h3>9.5 Installation on real weather</h3>
-<p>The installation layer starts on 1 April 2023 and steps through the buoy's sea states hour by hour. Each lift, pull-in or cable run waits until the waves, and for crane lifts the wind, stay below the vessel's limit for the whole step. Turbines follow the foundations, and the export cables follow the array cables on the same vessel (<a href="#table-11">Table 11</a>).</p>
+<p>The installation layer starts on 1 April 2023 and steps through the buoy's sea states hour by hour. Each lift, pull-in or cable run waits until the waves, and for crane lifts the wind, stay below the vessel's limit for the whole step. Turbines and array cables follow the foundations, without overlap, and the export cables follow the array cables on the same vessel. Real campaigns overlap these jobs, so the programme is long (<a href="#table-11">Table 11</a>).</p>
 <ul>
-<li>The three vessels spend 471 days on the job, 98 of them waiting on weather. The programme runs 283 days.</li>
-<li>The cable lay vessel is the long pole. At ORBIT's 0.0625 km/h lay and bury rate, three 50 km export circuits take 2,400 hours of laying, and they fall in the rougher autumn sea states.</li>
-<li>Vessel time, plus 7 days of mobilisation per vessel, costs USD 166 million, or USD 277 per kW. NREL's installation line is USD 830 per kW <a href="#ref-1">[1]</a>. This layer prices only vessel days; ports, crews and onshore works are not yet included.</li>
+<li>The three vessels spend 519 days on the job, 146 of them waiting on weather. The programme runs 415 days.</li>
+<li>The cable lay vessel is the long pole. At ORBIT's 0.0625 km/h lay and bury rate, three 50 km export circuits take 2,400 hours of laying, and they fall in the winter sea states (after 31 December the simulation reuses the 2023 records from January).</li>
+<li>Vessel time, plus 7 days of mobilisation per vessel, costs USD 178 million, or USD 296 per kW. NREL's installation line is USD 830 per kW <a href="#ref-1">[1]</a>. This layer prices only vessel days; ports, crews and onshore works are not yet included.</li>
 </ul>
 
 <div class="tbl-scroll">
@@ -1573,29 +1573,29 @@ Measured: mean of rows 2 to 7, wind from 270 ± 2.5 degrees at 8 ± 0.5 m/s, pow
 <thead><tr><th scope="col" class="t">Operation</th><th scope="col" class="t">Vessel</th><th scope="col">Starts (day)</th><th scope="col">Units</th><th scope="col">Weather limit</th><th scope="col">Workable hours (%)</th><th scope="col">Working hours</th><th scope="col">Port and transit hours</th><th scope="col">Waiting on weather (hours)</th><th scope="col">Elapsed days</th></tr></thead>
 <tbody>
 <tr><td class="t">Monopile and transition piece</td><td class="t">Heavy lift vessel</td><td>0</td><td>40</td><td>Hs 2.5 m, wind 15 m/s</td><td>80</td><td>800</td><td>1,040</td><td>171</td><td>84</td></tr>
-<tr><td class="t">Turbine</td><td class="t">Turbine installation vessel</td><td>84</td><td>40</td><td>Hs 3.0 m, wind 15 m/s</td><td>84</td><td>1,400</td><td>920</td><td>188</td><td>104</td></tr>
-<tr><td class="t">Array cable sections</td><td class="t">Cable lay vessel</td><td>0</td><td>40</td><td>Hs 2.0 m</td><td>71</td><td>2,240</td><td>40</td><td>500</td><td>116</td></tr>
-<tr><td class="t">Export cable circuits</td><td class="t">Cable lay vessel</td><td>116</td><td>3</td><td>Hs 2.0 m</td><td>71</td><td>2,454</td><td>69</td><td>1,491</td><td>167</td></tr>
+<tr><td class="t">Turbine</td><td class="t">Turbine installation vessel</td><td>84</td><td>40</td><td>Hs 3.0 m, wind 15 m/s</td><td>84</td><td>1,400</td><td>920</td><td>188</td><td>105</td></tr>
+<tr><td class="t">Array cable sections</td><td class="t">Cable lay vessel</td><td>84</td><td>40</td><td>Hs 2.0 m</td><td>71</td><td>2,240</td><td>40</td><td>741</td><td>126</td></tr>
+<tr><td class="t">Export cable circuits</td><td class="t">Cable lay vessel</td><td>210</td><td>3</td><td>Hs 2.0 m</td><td>71</td><td>2,454</td><td>69</td><td>2,397</td><td>205</td></tr>
 </tbody>
 </table>
-<p class="tnote">Step times, vessel limits and transit speeds are the defaults of NREL's open-source ORBIT model <a href="#ref-63">[63]</a>; the 100 km port distance is assumed. Each step needs its own unbroken weather window. Turbines follow the foundations; export cables follow the array cables on the same vessel. Day 0 is 1 April 2023. Vessel cost adds 7 mobilisation days per vessel (assumed).</p>
+<p class="tnote">Step times, vessel limits and transit speeds are the defaults of NREL's open-source ORBIT model <a href="#ref-63">[63]</a>; the 100 km port distance is assumed. Each step needs its own unbroken weather window. Turbines and array cables follow the foundations, without overlap; export cables follow the array cables on the same vessel. Day 0 is 1 April 2023; after 31 December the simulation reuses the 2023 records from January. Vessel cost adds 7 mobilisation days per vessel (assumed).</p>
 </div>
 
 <h3>9.6 Cost from quantities</h3>
 <p>The cost layer multiplies the quantities from the layers above by unit rates, and marks every line as bottom-up, allowance or fraction (<a href="#table-12">Table 12</a>, <a href="#figure-11">Figure 11</a>).</p>
 <ul>
-<li>The workflow total is USD 4,424 per kW against NREL's 5,411 <a href="#ref-1">[1]</a>. 29% of it is built from quantities so far.</li>
+<li>The workflow total is USD 4,447 per kW against NREL's 5,411 <a href="#ref-1">[1]</a>. 29% of it is built from quantities so far.</li>
 <li>Cables and substation land close to NREL (690 against 721). The 3 export circuits of 294 MW each cost more than NREL's line; the 79 km of array cable in 10 strings of 4 turbines cost less.</li>
-<li>Foundations (569 against 789) and installation (277 against 830) are the largest gaps. The rates price fabricated steel and vessel days only.</li>
+<li>Foundations (569 against 789) and installation (296 against 830) are the largest gaps. The rates price fabricated steel and vessel days only.</li>
 <li>Levelised cost by NREL's fixed charge rate method is USD 107 per MWh against NREL's 117. The same function returns 116.6 from NREL's published inputs. A discounted cash flow at NREL's 4.01% real cost of capital, without tax, gives USD 103 per MWh.</li>
 </ul>
 
 <figure id="figure-11">
 <div class="fig-scroll"><svg class="chart" viewBox="0 0 760 600" role="img" aria-labelledby="f11-t f11-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
 <title id="f11-t">Figure 11. Capital cost by group: bottom-up workflow against the NREL reference, 2023 USD per kW</title>
-<desc id="f11-d">Paired horizontal bars in 2023 USD per kW, workflow then NREL reference: Turbine (allowance) 1,770 and 1,770; Foundation (steel bottom-up) 569 and 789; Cables (bottom-up), substation 690 and 721; Installation (vessel days) 277 and 830; Development and lease 290 and 290; Contingency, finance, other 828 and 1,012. Totals 4,424 and 5,411.</desc>
+<desc id="f11-d">Paired horizontal bars in 2023 USD per kW, workflow then NREL reference: Turbine (allowance) 1,770 and 1,770; Foundation (steel bottom-up) 569 and 789; Cables (bottom-up), substation 690 and 721; Installation (vessel days) 296 and 830; Development and lease 290 and 290; Contingency, finance, other 832 and 1,012. Totals 4,447 and 5,411.</desc>
 <rect class="c-bg" width="760" height="600"/>
-<rect class="g-tur" x="20" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="38" y="25">Workflow, total 4,424 USD/kW</text>
+<rect class="g-tur" x="20" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="38" y="25">Workflow, total 4,447 USD/kW</text>
 <rect class="g-bos" x="360" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="378" y="25">NREL reference, total 5,411 USD/kW</text>
 <line class="c-grid" x1="280.0" x2="280.0" y1="42" y2="528"/>
 <text class="c-mut" x="280.0" y="546" text-anchor="middle">0</text>
@@ -1641,11 +1641,11 @@ Measured: mean of rows 2 to 7, wind from 270 ± 2.5 degrees at 8 ± 0.5 m/s, pow
 <text class="c-ink" x="270" y="273.0" text-anchor="end">NREL</text>
 <rect class="g-bos" x="280" y="254" width="137.0" height="28" rx="2"/>
 <text class="c-ink" x="423.0" y="273.0">721</text></g>
-<g class="pt"><title>Installation (vessel days), workflow: 277 USD/kW</title>
+<g class="pt"><title>Installation (vessel days), workflow: 296 USD/kW</title>
 <rect class="hit" x="0" y="288" width="760" height="40"/>
 <text class="c-ink" x="270" y="313.0" text-anchor="end">Installation (vessel days): workflow</text>
-<rect class="g-tur" x="280" y="294" width="52.7" height="28" rx="2"/>
-<text class="c-ink" x="338.7" y="313.0">277</text></g>
+<rect class="g-tur" x="280" y="294" width="56.2" height="28" rx="2"/>
+<text class="c-ink" x="342.2" y="313.0">296</text></g>
 <g class="pt"><title>Installation (vessel days), NREL reference: 830 USD/kW</title>
 <rect class="hit" x="0" y="328" width="760" height="40"/>
 <text class="c-ink" x="270" y="353.0" text-anchor="end">NREL</text>
@@ -1663,11 +1663,11 @@ Measured: mean of rows 2 to 7, wind from 270 ± 2.5 degrees at 8 ± 0.5 m/s, pow
 <text class="c-ink" x="270" y="433.0" text-anchor="end">NREL</text>
 <rect class="g-bos" x="280" y="414" width="55.1" height="28" rx="2"/>
 <text class="c-ink" x="341.1" y="433.0">290</text></g>
-<g class="pt"><title>Contingency, finance, other, workflow: 828 USD/kW</title>
+<g class="pt"><title>Contingency, finance, other, workflow: 832 USD/kW</title>
 <rect class="hit" x="0" y="448" width="760" height="40"/>
 <text class="c-ink" x="270" y="473.0" text-anchor="end">Contingency, finance, other: workflow</text>
-<rect class="g-tur" x="280" y="454" width="157.2" height="28" rx="2"/>
-<text class="c-ink" x="443.2" y="473.0">828</text></g>
+<rect class="g-tur" x="280" y="454" width="158.0" height="28" rx="2"/>
+<text class="c-ink" x="444.0" y="473.0">832</text></g>
 <g class="pt"><title>Contingency, finance, other, NREL reference: 1,012 USD/kW</title>
 <rect class="hit" x="0" y="488" width="760" height="40"/>
 <text class="c-ink" x="270" y="513.0" text-anchor="end">NREL</text>
@@ -1691,14 +1691,14 @@ NREL groups from its fixed-bottom reference: foundation is substructure plus sco
 <tr><td class="t">Array cables</td><td>83</td><td>bottom-up</td></tr>
 <tr><td class="t">Export cables</td><td>364</td><td>bottom-up</td></tr>
 <tr><td class="t">Offshore substation</td><td>243</td><td>allowance</td></tr>
-<tr><td class="t">Installation vessels</td><td>277</td><td>bottom-up</td></tr>
+<tr><td class="t">Installation vessels</td><td>296</td><td>bottom-up</td></tr>
 <tr><td class="t">Development and lease</td><td>290</td><td>allowance</td></tr>
-<tr><td class="t">Contingency</td><td>423</td><td>fraction of hard cost</td></tr>
-<tr><td class="t">Financing</td><td>196</td><td>fraction of hard cost</td></tr>
+<tr><td class="t">Contingency</td><td>425</td><td>fraction of hard cost</td></tr>
+<tr><td class="t">Financing</td><td>197</td><td>fraction of hard cost</td></tr>
 <tr><td class="t">Insurance</td><td>45</td><td>fraction of hard cost</td></tr>
 <tr><td class="t">Commissioning</td><td>45</td><td>fraction of hard cost</td></tr>
 <tr><td class="t">Decommissioning</td><td>119</td><td>fraction of hard cost</td></tr>
-<tr><td class="t"><strong>Total</strong></td><td><strong>4,424</strong></td><td>29% bottom-up</td></tr>
+<tr><td class="t"><strong>Total</strong></td><td><strong>4,447</strong></td><td>29% bottom-up</td></tr>
 </tbody>
 </table>
 <p class="tnote">Bottom-up lines are a quantity from the physics layers times an ORBIT unit rate, converted from 2024 to 2023 dollars with the US consumer price index (304.702 / 313.689) <a href="#ref-63">[63]</a>, <a href="#ref-71">[71]</a>. Allowances and the soft cost fractions come from the NREL reference farm <a href="#ref-1">[1]</a>.</p>
@@ -1717,12 +1717,12 @@ NREL groups from its fixed-bottom reference: foundation is substructure plus sco
 <caption>Table 13. One change at a time: what moves the answer</caption>
 <thead><tr><th scope="col" class="t">Case</th><th scope="col">Hub mean wind (m/s)</th><th scope="col">Wake loss (%)</th><th scope="col">Net capacity factor (%)</th><th scope="col">Capital cost (USD/kW)</th><th scope="col">LCOE (USD/MWh)</th></tr></thead>
 <tbody>
-<tr><td class="t">Base case</td><td>9.34</td><td>5.6</td><td>46.4</td><td>4,424</td><td>107</td></tr>
-<tr><td class="t">Shear exponent 0.14</td><td>10.82</td><td>4.6</td><td>52.1</td><td>4,497</td><td>96</td></tr>
-<tr><td class="t">Anemometer height 5.0 m (NDBC metadata)</td><td>9.09</td><td>5.8</td><td>45.1</td><td>4,411</td><td>110</td></tr>
-<tr><td class="t">No long-term factor (2023 only)</td><td>8.73</td><td>6.1</td><td>43.1</td><td>4,398</td><td>115</td></tr>
+<tr><td class="t">Base case</td><td>9.34</td><td>5.6</td><td>46.4</td><td>4,447</td><td>107</td></tr>
+<tr><td class="t">Shear exponent 0.14</td><td>10.82</td><td>4.6</td><td>52.1</td><td>4,519</td><td>96</td></tr>
+<tr><td class="t">Anemometer height 5.0 m (NDBC metadata)</td><td>9.09</td><td>5.8</td><td>45.1</td><td>4,434</td><td>110</td></tr>
+<tr><td class="t">No long-term factor (2023 only)</td><td>8.73</td><td>6.1</td><td>43.1</td><td>4,421</td><td>115</td></tr>
 <tr><td class="t">Spacing 10 D</td><td>9.34</td><td>3.2</td><td>47.5</td><td>4,503</td><td>106</td></tr>
-<tr><td class="t">Jensen wake model</td><td>9.34</td><td>6.8</td><td>45.8</td><td>4,424</td><td>108</td></tr>
+<tr><td class="t">Jensen wake model</td><td>9.34</td><td>6.8</td><td>45.8</td><td>4,447</td><td>109</td></tr>
 </tbody>
 </table>
 <p class="tnote">Each row changes one input of the base case and reruns the whole chain (<code>python -m digitalmodel.wind_energy --sensitivities</code>).</p>
@@ -1852,7 +1852,7 @@ NREL groups from its fixed-bottom reference: foundation is substructure plus sco
 <li id="ref-72">DNV, <em>Environmental Conditions and Environmental Loads</em>, DNV-RP-C205, October 2010, sections 3 and 6. <a href="https://rules.dnv.com/docs/pdf/dnvpm/codes/docs/2010-10/RP-C205.pdf">https://rules.dnv.com/docs/pdf/dnvpm/codes/docs/2010-10/RP-C205.pdf</a>. Accessed 17 December 2026.</li>
 <li id="ref-73">NREL, <em>Annual Technology Baseline 2024: Offshore Wind</em>, wake loss method (6% ambient turbulence intensity, 7 by 7 rotor diameter grid). <a href="https://atb.nlr.gov/electricity/2024/offshore_wind">https://atb.nlr.gov/electricity/2024/offshore_wind</a>. Accessed 17 December 2026.</li>
 <li id="ref-74">P. Beiter et al., <em>A Spatial-Economic Cost-Reduction Pathway Analysis for U.S. Offshore Wind Energy Development from 2015 to 2030</em>, NREL/TP-6A20-66579, National Renewable Energy Laboratory, 2016. <a href="https://docs.nlr.gov/docs/fy16osti/66579.pdf">https://docs.nlr.gov/docs/fy16osti/66579.pdf</a>. Accessed 17 December 2026.</li>
-<li id="ref-75">digitalmodel, <code>wind_energy</code> package: shared physics layers, workflow, reference case <code>base_configs/modules/wind_energy/fixed_bottom_reference.yml</code>, tests and stored results. <a href="https://github.com/vamseeachanta/digitalmodel/tree/9d2e8b214a947a8f963de823b25b74a99aa21dbd/src/digitalmodel/wind_energy">https://github.com/vamseeachanta/digitalmodel/tree/9d2e8b214a947a8f963de823b25b74a99aa21dbd/src/digitalmodel/wind_energy</a> (commit 9d2e8b2). Accessed 17 December 2026.</li>
+<li id="ref-75">digitalmodel, <code>wind_energy</code> package: shared physics layers, workflow, reference case <code>base_configs/modules/wind_energy/fixed_bottom_reference.yml</code>, tests and stored results. <a href="https://github.com/vamseeachanta/digitalmodel/tree/1c73d2cad0fe2156f37d84593f4248ba9c3d3f5b/src/digitalmodel/wind_energy">https://github.com/vamseeachanta/digitalmodel/tree/1c73d2cad0fe2156f37d84593f4248ba9c3d3f5b/src/digitalmodel/wind_energy</a> (commit 1c73d2c). Accessed 17 December 2026.</li>
 <li id="ref-76">G. Jeans, "Converging profile relationships for offshore wind speed and turbulence intensity", <em>Wind Energy Science</em> 9 (2024) 2001 to 2015, doi:10.5194/wes-9-2001-2024, CC BY 4.0, quoting the IEC 61400-3-1 normal wind profile exponent of 0.14. <a href="https://wes.copernicus.org/articles/9/2001/2024/wes-9-2001-2024.pdf">https://wes.copernicus.org/articles/9/2001/2024/wes-9-2001-2024.pdf</a>. Accessed 17 December 2026.</li>
 <li id="ref-77">A. Niayifar and F. Porté-Agel, "Analytical Modeling of Wind Farms: A New Approach for Power Prediction", <em>Energies</em> 9(9) (2016) 741, Equation 15, CC BY licence. <a href="https://doi.org/10.3390/en9090741">https://doi.org/10.3390/en9090741</a>. Accessed 17 December 2026.</li>
 </ol>

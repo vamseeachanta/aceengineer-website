@@ -3736,9 +3736,114 @@
     "poisson_ratio": 0.3
    },
    "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m"
+  },
+  {
+   "tool": "corrosion_capacity",
+   "label": "X52 single defect, hand calculation",
+   "arguments": {
+    "outside_diameter_in": 30,
+    "wall_thickness_in": 0.375,
+    "defect_depth_in": 0.15,
+    "defect_length_in": 8,
+    "smts_psi": 66700
+   },
+   "outcome": {
+    "result": {
+     "capacity_pressure_psi": 1334.1940092246919,
+     "intact_pressure_psi": 1688.607594936709,
+     "d_over_t": 0.39999999999999997,
+     "Q": 1.6623945246407532
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)"
+    ]
+   }
+  },
+  {
+   "tool": "corrosion_capacity",
+   "label": "zero depth gives intact capacity",
+   "arguments": {
+    "outside_diameter_in": 30,
+    "wall_thickness_in": 0.375,
+    "defect_depth_in": 0,
+    "defect_length_in": 8,
+    "smts_psi": 66700
+   },
+   "outcome": {
+    "result": {
+     "capacity_pressure_psi": 1688.607594936709,
+     "intact_pressure_psi": 1688.607594936709,
+     "d_over_t": 0.0,
+     "Q": 1.6623945246407532
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)"
+    ]
+   }
+  },
+  {
+   "tool": "corrosion_capacity",
+   "label": "long axial defect",
+   "arguments": {
+    "outside_diameter_in": 24,
+    "wall_thickness_in": 0.625,
+    "defect_depth_in": 0.31,
+    "defect_length_in": 120,
+    "smts_psi": 82700
+   },
+   "outcome": {
+    "result": {
+     "capacity_pressure_psi": 2294.788539934941,
+     "intact_pressure_psi": 4422.459893048128,
+     "d_over_t": 0.496,
+     "Q": 17.28004629623428
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)"
+    ]
+   }
+  },
+  {
+   "tool": "corrosion_capacity",
+   "label": "maximum relative depth of 0.85",
+   "arguments": {
+    "outside_diameter_in": 12.75,
+    "wall_thickness_in": 0.5,
+    "defect_depth_in": 0.425,
+    "defect_length_in": 24,
+    "smts_psi": 77600
+   },
+   "outcome": {
+    "result": {
+     "capacity_pressure_psi": 1128.2610915493135,
+     "intact_pressure_psi": 6334.693877551021,
+     "d_over_t": 0.85,
+     "Q": 5.386038596659504
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)"
+    ]
+   }
+  },
+  {
+   "tool": "corrosion_capacity",
+   "label": "first binary64 depth above the limit",
+   "arguments": {
+    "outside_diameter_in": 12.75,
+    "wall_thickness_in": 0.5,
+    "defect_depth_in": 0.42500000000000004,
+    "defect_length_in": 24,
+    "smts_psi": 77600
+   },
+   "refused": "Input refused. defect_depth_in / wall_thickness_in (d/t) must be at most 0.85"
   }
  ],
  "review_basis": {
+  "corrosion_capacity": "Generated 2026-12-17 from digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 fdb7e0e3d928ba5f9462ae6a6dc40b033dedcfe3c7fb2106e7db65025dcc78bf). The X52 case follows tests/asset_integrity/test_dnv_rp_f101.py::test_hand_calc_golden. All four fields come directly from Python. Length inputs are in inches and pressures are in psi. The tool returns unfactored capacity only and omits the separate allowable pressure with its legacy total usage factor of 0.72. For d/t > 0.85 Python flags the result and still computes capacity. The tool refuses the input. Positive bore and positive length for nonzero depth are tool checks.",
   "pipe_burst": "Generated 2026-12-12 from digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure at a8084d1dd3ab96177d61352a6a006b7909e46519 (module SHA-256 51afde899b0ee7686f017607a673c6fa3c487a50478a6e633bfd445daecb9970). X65 examples from tests/subsea/pipeline/test_api_rp_1111.py and adjacent binary64 diameters around D/t = 15. The function returns only unfactored burst pressure in MPa. The Python fixture generator derived d_over_t and form from D/t and the <= 15 branch condition. Geometry refusal is a tool check.",
   "decline_and_eur": "The digitalmodel regression and fixed-month forecast are the numeric baseline. History uses actual calendar month lengths. The screen stops at the first fitted rate at or below the economic limit. Boundary and near-flat regression cases are checked in mcp-audit.test.js.",
   "cathodic_protection_anode_design": "Calculated in Python. The geometry for all selections follows DNV-RP-B401 October 2010 (amended April 2011), 7.9.3 to 7.9.6. The edition-specific capacity, voltage and utilisation references follow digitalmodel.cathodic_protection.b401_tables. Stand-off: final cylinder, length 0.90 L. Long flush: final semicylinder, length 0.90 L. Both use remaining net mass at assumed 2750 kg/m3, neglecting insert volume. Short rectangular flush: fresh exposed area Lw + 2(L+w)t, final area Lw. Evaluate fresh and final resistance, divide 0.25 V by resistance before rounding, and ceil each current requirement independently.",

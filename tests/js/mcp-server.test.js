@@ -134,6 +134,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(json.result.serverInfo).toMatchObject({ name: 'aceengineer', version: '1.0.0' });
     expect(json.result.instructions).toContain(NOTICE);
     expect(json.result.instructions).toContain('pipe collapse pressure without ovality');
+    expect(json.result.instructions).toContain('DNV-RP-F101 Part B remaining burst capacity');
     expect(json.result.instructions).toContain('workability from wave scatter diagrams');
     expect(json.result.instructions).toContain('required submerged weight for static stability');
   });
@@ -154,13 +155,13 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test('tools/list offers the eleven read-only tools with schemas and annotations', () => {
+  test('tools/list offers the twelve read-only tools with schemas and annotations', () => {
     const { json } = post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = json.result.tools;
     expect(tools.map(t => t.name)).toEqual([
       'sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design', 'decline_and_eur', 'bsee_production_lookup',
       'pipe_burst', 'submerged_pipe_weight', 'mooring_catenary', 'scatter_workability', 'stability_weight',
-      'pipe_collapse',
+      'pipe_collapse', 'corrosion_capacity',
     ]);
     for (const tool of tools) {
       expect(tool.inputSchema.type).toBe('object');
@@ -183,6 +184,14 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(collapse.required).toEqual(Object.keys(units));
     for (const [key, unit] of Object.entries(units)) {
       expect(collapse.properties[key].description).toContain(`[${unit}]`);
+    }
+    expect(byName.corrosion_capacity).toMatch(/remaining burst capacity.*psi.*DNV-RP-F101 Part B.*0\.85/i);
+    const corrosion = tools.find(t => t.name === 'corrosion_capacity').inputSchema;
+    expect(corrosion.required).toEqual([
+      'outside_diameter_in', 'wall_thickness_in', 'defect_depth_in', 'defect_length_in', 'smts_psi',
+    ]);
+    for (const key of corrosion.required) {
+      expect(corrosion.properties[key].description).toContain(key === 'smts_psi' ? '[psi]' : '[in]');
     }
     expect(byName.submerged_pipe_weight).toMatch(/DNV-RP-F109.*N\/m/);
     expect(byName.mooring_catenary).toMatch(/inextensible.*LibreTexts §19\.3/);
@@ -231,6 +240,7 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
     expect(json.result.supportedVersions).toContain('2025-11-25');
     expect(json.result.capabilities.tools).toBeDefined();
     expect(json.result.instructions).toContain('DNV-RP-F109 submerged pipe weight');
+    expect(json.result.instructions).toContain('DNV-RP-F101 Part B remaining burst capacity');
     expect(json.result.instructions).toContain('pipe collapse pressure without ovality');
     expect(json.result.instructions).toContain('required submerged weight for static stability');
     expect(json.result.instructions).toContain('mooring catenary');
@@ -243,7 +253,8 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
   test('tools/list and tools/call carry resultType', () => {
     const list = post(request('tools/list'), { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/list' }).json.result;
     expect(list.resultType).toBe('complete');
-    expect(list.tools).toHaveLength(11);
+    expect(list.tools).toHaveLength(12);
+    expect(list.tools.map(t => t.name)).toContain('corrosion_capacity');
     expect(list.tools.map(t => t.name)).toContain('pipe_collapse');
     expect(list.tools.map(t => t.name)).toContain('scatter_workability');
     expect(list.tools.map(t => t.name)).toContain('stability_weight');
@@ -355,6 +366,21 @@ const BAD_INPUTS = {
     ['incompressible limit', a => { a.poisson_ratio = 0.5; }, /poisson_ratio: must be less than 0.5/],
     ['text ratio', a => { a.poisson_ratio = '0.3'; }, /poisson_ratio: must be a number/],
   ],
+  corrosion_capacity: [
+    ['missing depth', a => { delete a.defect_depth_in; }, /defect_depth_in: field required/],
+    ['usage factor', a => { a.usage_factor = 0.72; }, /unknown field/],
+    ['diameter above range', a => { a.outside_diameter_in = SENTINEL; }, /outside_diameter_in: must be at most/],
+    ['zero wall', a => { a.wall_thickness_in = 0; }, /wall_thickness_in: must be at least/],
+    ['zero bore', a => { a.outside_diameter_in = 2 * a.wall_thickness_in; }, /must exceed twice wall_thickness_in/],
+    ['negative depth', a => { a.defect_depth_in = -1; }, /defect_depth_in: must be at least 0/],
+    ['through wall', a => { a.defect_depth_in = a.wall_thickness_in; }, /d\/t.*at most 0\.85/],
+    ['negative length', a => { a.defect_length_in = -1; }, /defect_length_in: must be at least 0/],
+    ['depth without length', a => { a.defect_length_in = 0; }, /defect_length_in must be positive/],
+    ['excessive length', a => { a.defect_length_in = SENTINEL; }, /defect_length_in: must be at most/],
+    ['text strength', a => { a.smts_psi = '66700'; }, /smts_psi: must be a number/],
+    ['zero strength', a => { a.smts_psi = 0; }, /smts_psi: must be at least/],
+    ['excessive strength', a => { a.smts_psi = 1e7; }, /smts_psi: must be at most/],
+  ],
   submerged_pipe_weight: [
     ['missing contents', a => { delete a.contents_density_kg_m3; }, /contents_density_kg_m3: field required/],
     ['extra layer', a => { a.inner_coating_m = 0.01; }, /unknown field/],
@@ -460,6 +486,7 @@ describe('tools/call refuses bad input with a clear tool error', () => {
   test.each([
     ['pipe_burst', 'smys_mpa'],
     ['pipe_collapse', 'youngs_modulus_mpa'],
+    ['corrosion_capacity', 'defect_depth_in'],
     ['submerged_pipe_weight', 'outside_diameter_m'],
     ['mooring_catenary', 'H'],
     ['scatter_workability', 'limits'],
@@ -534,6 +561,29 @@ describe('result envelope', () => {
     expect(() => tool.compute({ ...tool.example, youngs_modulus_mpa: Infinity })).toThrow(/numeric range/);
     expect(() => tool.compute({ ...tool.example, poisson_ratio: NaN })).toThrow(/numeric range/);
     expect(() => tool.compute({ ...tool.example, wall_thickness_m: 0 })).toThrow(/numeric range/);
+  });
+
+  test('corrosion_capacity reports unfactored capacity for a single isolated defect', () => {
+    const tool = TOOLS.find(t => t.name === 'corrosion_capacity');
+    const { call } = server();
+    const envelope = call(tool.name, tool.example).structuredContent;
+    expect(envelope.code.ported_from.functions).toContain('digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect');
+    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-f101', section: 'Part B', revision: null });
+    expect(envelope.method.description).toMatch(/Q.*0\.31.*SMTS/);
+    expect(envelope.assumptions.join(' ')).toMatch(/isolated.*internal pressure/i);
+    expect(envelope.validity_range.join(' ')).toMatch(/d\/t <= 0\.85.*allowable pressure/i);
+    expect(envelope.result).not.toHaveProperty('allowable_pressure_psi');
+    const capacity = overrides => call(tool.name, { ...tool.example, ...overrides }).structuredContent.result.capacity_pressure_psi;
+    expect(capacity({ defect_depth_in: 0, defect_length_in: 0 })).toBe(envelope.result.intact_pressure_psi);
+    expect(capacity({ defect_depth_in: 0.2 })).toBeLessThan(envelope.result.capacity_pressure_psi);
+    expect(capacity({ defect_length_in: 16 })).toBeLessThan(envelope.result.capacity_pressure_psi);
+  });
+
+  test('corrosion_capacity refuses non-finite results even when called directly', () => {
+    const tool = TOOLS.find(t => t.name === 'corrosion_capacity');
+    expect(() => tool.compute({ ...tool.example, defect_length_in: Number.MAX_VALUE })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, smts_psi: Infinity })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, defect_depth_in: NaN })).toThrow(/numeric range/);
   });
 
   test('submerged_pipe_weight reports the steel and coated diameter conventions and the weight basis', () => {
@@ -698,7 +748,8 @@ describe('result envelope', () => {
       const citations = tool.compute(tool.example).citations;
       const method = call(tool.name, tool.example).structuredContent.method;
       if (['sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design',
-        'pipe_burst', 'pipe_collapse', 'submerged_pipe_weight', 'mooring_catenary', 'scatter_workability', 'stability_weight'].includes(tool.name)) {
+        'pipe_burst', 'pipe_collapse', 'corrosion_capacity', 'submerged_pipe_weight', 'mooring_catenary',
+        'scatter_workability', 'stability_weight'].includes(tool.name)) {
         expect(citations.length).toBeGreaterThan(0);
         expect(method.citations).toEqual(citations);
       } else {
@@ -731,7 +782,8 @@ describe('HTTP transport', () => {
     expect(reply.headers.Allow).toBe('POST, OPTIONS');
     const body = JSON.parse(reply.body);
     expect(body.endpoint).toBe(ENDPOINT);
-    expect(body.tools).toHaveLength(11);
+    expect(body.tools).toHaveLength(12);
+    expect(body.tools).toContain('corrosion_capacity');
     expect(body.tools).toContain('pipe_collapse');
     expect(body.tools).toContain('stability_weight');
     expect(body.read_only).toBe(true);
@@ -860,7 +912,7 @@ describe('Node adapter used by the Vercel function', () => {
     const res = fakeResponse();
     await quiet(req, res);
     expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.body).result.tools).toHaveLength(11);
+    expect(JSON.parse(res.body).result.tools).toHaveLength(12);
     expect(res.headers['content-type']).toMatch(/^application\/json/);
   });
 
@@ -950,7 +1002,7 @@ describe('deployment and client configuration files', () => {
     const plugin = readJson('plugins/aceengineer/.claude-plugin/plugin.json');
     expect(plugin.name).toBe('aceengineer');
     for (const manifest of [entry, plugin]) {
-      expect(manifest.description).toMatch(/eleven read-only.*wave scatter.*collapse pressure.*static stability.*mooring catenary/i);
+      expect(manifest.description).toMatch(/twelve read-only.*wave scatter.*collapse pressure.*DNV-RP-F101 Part B.*static stability.*mooring catenary/i);
     }
     const mcp = readJson('plugins/aceengineer/.mcp.json');
     expect(mcp.mcpServers.aceengineer).toEqual({ type: 'http', url: ENDPOINT });
@@ -978,9 +1030,11 @@ describe('deployment and client configuration files', () => {
     expect(html.indexOf('id="examples"')).toBeGreaterThan(html.indexOf('OpenAI Codex CLI'));
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);
-    expect(html).not.toMatch(/\b(five|six|seven|eight|nine|ten) (read-only )?(AceEngineer )?(MCP )?tools\b/i);
-    expect(html).toContain('All eleven tools are read-only');
+    expect(html).not.toMatch(/\b(five|six|seven|eight|nine|ten|eleven) (read-only )?(AceEngineer )?(MCP )?tools\b/i);
+    expect(html).toContain('All twelve tools are read-only');
     const [tools, examples] = html.split('id="examples"');
+    expect(tools).toMatch(/corrosion_capacity.*remaining burst capacity.*0\.85.*DNV-RP-F101 Part B/i);
+    expect(examples).toMatch(/corrosion_capacity.*0\.375 in.*0\.15 in.*8 in.*66700 psi/);
     expect(tools).toMatch(/pipe_collapse.*ovality.*API RP 1111 Equation \(10\)/);
     expect(examples).toMatch(/pipe_collapse.*207000 MPa.*0\.3/);
     for (const tool of TOOLS) {

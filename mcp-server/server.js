@@ -29,6 +29,7 @@ const TOOLS = [
   require('./tools/scatter-workability'),
   require('./tools/stability-weight'),
   require('./tools/pipe-collapse'),
+  require('./tools/corrosion-capacity'),
 ];
 const TOOL_BY_NAME = new Map(TOOLS.map(tool => [tool.name, tool]));
 
@@ -43,6 +44,7 @@ const INSTRUCTIONS = 'Read-only engineering screening tools from AceEngineer: DN
   + 'weather windows, occurrence-weighted workability from wave scatter diagrams, '
   + 'DNV-RP-B401 anode design, Arps decline and EUR, BSEE Gulf production lookup, '
   + 'unfactored pipe burst pressure, unfactored pipe collapse pressure without ovality, '
+  + 'DNV-RP-F101 Part B remaining burst capacity for one isolated corrosion defect, '
   + 'DNV-RP-F109 submerged pipe weight, required submerged weight for static stability '
   + 'and mooring catenary reach, tension and angle. '
   + 'Ask the user for a missing input. Do not guess it. Report the warnings, assumptions and method references '

@@ -3840,9 +3840,99 @@
     "smts_psi": 77600
    },
    "refused": "Input refused. defect_depth_in / wall_thickness_in (d/t) must be at most 0.85"
+  },
+  {
+   "tool": "sling_tension",
+   "label": "vertical legs share the load equally",
+   "arguments": {
+    "load_kn": 100,
+    "angle_from_vertical_deg": 0
+   },
+   "outcome": {
+    "result": {
+     "tension_per_leg_kn": 50.0,
+     "vertical_force_per_leg_kn": 50.0,
+     "left_horizontal_force_kn": -0.0,
+     "right_horizontal_force_kn": 0.0
+    },
+    "warnings": [],
+    "references": [
+     "Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)"
+    ]
+   }
+  },
+  {
+   "tool": "sling_tension",
+   "label": "inclined legs with a 3-4-5 triangle",
+   "arguments": {
+    "load_kn": 80,
+    "angle_from_vertical_deg": 36.86989764584402
+   },
+   "outcome": {
+    "result": {
+     "tension_per_leg_kn": 50.0,
+     "vertical_force_per_leg_kn": 40.0,
+     "left_horizontal_force_kn": -30.0,
+     "right_horizontal_force_kn": 30.0
+    },
+    "warnings": [],
+    "references": [
+     "Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)"
+    ]
+   }
+  },
+  {
+   "tool": "sling_tension",
+   "label": "each leg at 30 degrees from vertical",
+   "arguments": {
+    "load_kn": 100,
+    "angle_from_vertical_deg": 30
+   },
+   "outcome": {
+    "result": {
+     "tension_per_leg_kn": 57.735026918962575,
+     "vertical_force_per_leg_kn": 50.0,
+     "left_horizontal_force_kn": -28.867513459481284,
+     "right_horizontal_force_kn": 28.867513459481284
+    },
+    "warnings": [],
+    "references": [
+     "Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)"
+    ]
+   }
+  },
+  {
+   "tool": "sling_tension",
+   "label": "two binary64 steps below horizontal",
+   "arguments": {
+    "load_kn": 80,
+    "angle_from_vertical_deg": 89.99999999999997
+   },
+   "outcome": {
+    "result": {
+     "tension_per_leg_kn": 7.915751864380875e+16,
+     "vertical_force_per_leg_kn": 40.0,
+     "left_horizontal_force_kn": -7.915751864380875e+16,
+     "right_horizontal_force_kn": 7.915751864380875e+16
+    },
+    "warnings": [],
+    "references": [
+     "Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)"
+    ]
+   }
+  },
+  {
+   "tool": "sling_tension",
+   "label": "horizontal legs cannot support the load",
+   "arguments": {
+    "load_kn": 80,
+    "angle_from_vertical_deg": 90
+   },
+   "refused": "Input refused. angle_from_vertical_deg: must be less than 90"
   }
  ],
  "review_basis": {
+  "sling_tension": "Generated 2026-12-17 from digitalmodel.specialized.rigging.statics.calculate_two_leg_sling_forces at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 8923186f2d6a318075cf0a6c089ab7339daf72b36e618fe01ff0b63e5f5d951e). The vertical and 3-4-5 cases follow tests/specialized/rigging/test_statics.py. Python preserves the input force unit. All four forces come directly from Python with kN as the unit and _kn added to the keys. The angle is measured from vertical. The tool uses its own refusal wording.",
   "corrosion_capacity": "Generated 2026-12-17 from digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 fdb7e0e3d928ba5f9462ae6a6dc40b033dedcfe3c7fb2106e7db65025dcc78bf). The X52 case follows tests/asset_integrity/test_dnv_rp_f101.py::test_hand_calc_golden. All four fields come directly from Python. Length inputs are in inches and pressures are in psi. The tool returns unfactored capacity only and omits the separate allowable pressure with its legacy total usage factor of 0.72. For d/t > 0.85 Python flags the result and still computes capacity. The tool refuses the input. Positive bore and positive length for nonzero depth are tool checks.",
   "pipe_burst": "Generated 2026-12-12 from digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure at a8084d1dd3ab96177d61352a6a006b7909e46519 (module SHA-256 51afde899b0ee7686f017607a673c6fa3c487a50478a6e633bfd445daecb9970). X65 examples from tests/subsea/pipeline/test_api_rp_1111.py and adjacent binary64 diameters around D/t = 15. The function returns only unfactored burst pressure in MPa. The Python fixture generator derived d_over_t and form from D/t and the <= 15 branch condition. Geometry refusal is a tool check.",
   "decline_and_eur": "The digitalmodel regression and fixed-month forecast are the numeric baseline. History uses actual calendar month lengths. The screen stops at the first fitted rate at or below the economic limit. Boundary and near-flat regression cases are checked in mcp-audit.test.js.",

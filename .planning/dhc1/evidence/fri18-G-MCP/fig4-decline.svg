@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 390" role="img" aria-labelledby="f4-title" aria-describedby="f4-desc">
+<title id="f4-title">Figure 4. Field EW873 monthly oil rate, May 2024 to September 2026, with the two decline forecasts</title>
+<desc id="f4-desc">Dots show 29 monthly rates falling from about 8,500 to about 6,100 bopd. The exponential forecast, a solid line, falls to the 500 bopd limit after 185 months. The harmonic forecast, a dashed line, flattens and is still near 1,200 bopd after ten years.</desc>
+<rect width="640" height="390" fill="#ffffff"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<line x1="70" x2="616" y1="316.0" y2="316.0" stroke="#d5dde5"/>
+<text x="62.0" y="322.0" font-size="17" fill="#49616d" text-anchor="end">0</text>
+<line x1="70" x2="616" y1="261.6" y2="261.6" stroke="#d5dde5"/>
+<text x="62.0" y="267.6" font-size="17" fill="#49616d" text-anchor="end">2,000</text>
+<line x1="70" x2="616" y1="207.2" y2="207.2" stroke="#d5dde5"/>
+<text x="62.0" y="213.2" font-size="17" fill="#49616d" text-anchor="end">4,000</text>
+<line x1="70" x2="616" y1="152.8" y2="152.8" stroke="#d5dde5"/>
+<text x="62.0" y="158.8" font-size="17" fill="#49616d" text-anchor="end">6,000</text>
+<line x1="70" x2="616" y1="98.4" y2="98.4" stroke="#d5dde5"/>
+<text x="62.0" y="104.4" font-size="17" fill="#49616d" text-anchor="end">8,000</text>
+<line x1="70" x2="616" y1="44.0" y2="44.0" stroke="#d5dde5"/>
+<text x="62.0" y="50.0" font-size="17" fill="#49616d" text-anchor="end">10,000</text>
+<text x="12.0" y="20.0" font-size="16" fill="#49616d" text-anchor="start">Oil rate (bopd)</text>
+<line x1="70.0" x2="70.0" y1="316" y2="322" stroke="#49616d"/>
+<text x="70.0" y="342.0" font-size="17" fill="#49616d" text-anchor="middle">2024</text>
+<line x1="238.0" x2="238.0" y1="316" y2="322" stroke="#49616d"/>
+<text x="238.0" y="342.0" font-size="17" fill="#49616d" text-anchor="middle">2028</text>
+<line x1="405.9" x2="405.9" y1="316" y2="322" stroke="#49616d"/>
+<text x="405.9" y="342.0" font-size="17" fill="#49616d" text-anchor="middle">2032</text>
+<line x1="573.9" x2="573.9" y1="316" y2="322" stroke="#49616d"/>
+<text x="573.9" y="342.0" font-size="17" fill="#49616d" text-anchor="middle">2036</text>
+<line x1="70" x2="616" y1="302.4" y2="302.4" stroke="#49616d" stroke-dasharray="2 4"/>
+<text x="196.0" y="296.4" font-size="15" fill="#1d2733" text-anchor="start">500 bopd economic limit</text>
+<polyline points="182.0,148.8 223.9,176.3 266.0,197.1 308.0,214.8 350.0,229.8 391.9,242.6 434.0,253.5 476.0,262.8 517.9,270.7 559.9,277.5 602.0,283.2" fill="none" stroke="#1d6fb8" stroke-width="2.5"/>
+<polyline points="182.0,148.8 223.9,171.2 266.0,186.9 308.0,199.5 350.0,209.8 391.9,218.5 434.0,225.9 476.0,232.2 517.9,237.7 559.9,242.5 602.0,246.8" fill="none" stroke="#c2571a" stroke-width="2.5" stroke-dasharray="9 6"/>
+<text x="423.4" y="218.1" font-size="17" fill="#1d2733" text-anchor="start" font-weight="600">Harmonic (dashed)</text>
+<text x="266.0" y="248.0" font-size="17" fill="#1d2733" text-anchor="start" font-weight="600">Exponential (solid)</text>
+<circle cx="83.9" cy="85.7" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-05: 8,466 bopd</title></circle>
+<circle cx="87.5" cy="74.7" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-06: 8,873 bopd</title></circle>
+<circle cx="90.9" cy="99.3" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-07: 7,966 bopd</title></circle>
+<circle cx="94.5" cy="84.2" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-08: 8,521 bopd</title></circle>
+<circle cx="98.1" cy="98.2" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-09: 8,008 bopd</title></circle>
+<circle cx="101.5" cy="79.5" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-10: 8,695 bopd</title></circle>
+<circle cx="105.1" cy="91.2" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-11: 8,264 bopd</title></circle>
+<circle cx="108.5" cy="84.8" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-12: 8,501 bopd</title></circle>
+<circle cx="112.1" cy="93.7" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-01: 8,171 bopd</title></circle>
+<circle cx="115.6" cy="101.9" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-02: 7,872 bopd</title></circle>
+<circle cx="118.9" cy="116.4" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-03: 7,339 bopd</title></circle>
+<circle cx="122.4" cy="115.8" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-04: 7,360 bopd</title></circle>
+<circle cx="125.9" cy="129.9" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-05: 6,842 bopd</title></circle>
+<circle cx="129.4" cy="112.1" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-06: 7,497 bopd</title></circle>
+<circle cx="132.9" cy="121.9" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-07: 7,136 bopd</title></circle>
+<circle cx="136.5" cy="119.0" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-08: 7,242 bopd</title></circle>
+<circle cx="140.0" cy="120.2" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-09: 7,200 bopd</title></circle>
+<circle cx="143.5" cy="119.8" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-10: 7,214 bopd</title></circle>
+<circle cx="147.0" cy="125.9" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-11: 6,988 bopd</title></circle>
+<circle cx="150.5" cy="127.5" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-12: 6,932 bopd</title></circle>
+<circle cx="154.0" cy="134.6" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-01: 6,670 bopd</title></circle>
+<circle cx="157.6" cy="133.9" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-02: 6,694 bopd</title></circle>
+<circle cx="160.8" cy="124.1" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-03: 7,054 bopd</title></circle>
+<circle cx="164.4" cy="135.4" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-04: 6,638 bopd</title></circle>
+<circle cx="167.8" cy="130.6" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-05: 6,815 bopd</title></circle>
+<circle cx="171.4" cy="139.9" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-06: 6,474 bopd</title></circle>
+<circle cx="174.9" cy="146.2" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-07: 6,242 bopd</title></circle>
+<circle cx="178.4" cy="183.2" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-08: 4,881 bopd</title></circle>
+<circle cx="182.0" cy="148.8" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-09: 6,146 bopd</title></circle>
+<text x="83.9" y="63.0" font-size="17" fill="#1d2733" text-anchor="start" font-weight="600">BSEE monthly rates</text>
+<text x="70.0" y="382.0" font-size="14" fill="#49616d" text-anchor="start">Source: BSEE OGOR-A production files; forecasts from the live decline_and_eur tool.</text>
+</g></svg>

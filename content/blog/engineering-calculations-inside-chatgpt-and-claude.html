@@ -6,22 +6,22 @@ rootPath: "../"
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A public MCP server gives ChatGPT and Claude ten read-only engineering screening tools. Two live runs: a mooring catenary and the burst pressure of X65 line pipe.">
+    <meta name="description" content="Twelve checked engineering tools inside ChatGPT and Claude: a quality report on 76 reference cases and three multi-step workflows run live on public NOAA and BSEE data.">
     <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
 
     <!-- Open Graph meta tags -->
-    <meta property="og:title" content="Engineering calculations inside ChatGPT and Claude">
-    <meta property="og:description" content="A public MCP server gives ChatGPT and Claude ten read-only engineering screening tools. Two live runs: a mooring catenary and the burst pressure of X65 line pipe.">
+    <meta property="og:title" content="Make engineering enjoyable again: real calculations inside ChatGPT and Claude">
+    <meta property="og:description" content="Twelve checked engineering tools inside ChatGPT and Claude: a quality report on 76 reference cases and three multi-step workflows run live on public NOAA and BSEE data.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://www.aceengineer.com/blog/engineering-calculations-inside-chatgpt-and-claude.html">
     <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
 
     <!-- Twitter Card meta tags -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Engineering calculations inside ChatGPT and Claude">
-    <meta name="twitter:description" content="A public MCP server gives ChatGPT and Claude ten read-only engineering screening tools. Two live runs: a mooring catenary and the burst pressure of X65 line pipe.">
+    <meta name="twitter:title" content="Make engineering enjoyable again: real calculations inside ChatGPT and Claude">
+    <meta name="twitter:description" content="Twelve checked engineering tools inside ChatGPT and Claude: a quality report on 76 reference cases and three multi-step workflows run live on public NOAA and BSEE data.">
 
-    <title>Engineering calculations inside ChatGPT and Claude | AceEngineer</title>
+    <title>Make engineering enjoyable again: real calculations inside ChatGPT and Claude | AceEngineer</title>
 
     <include src="partials/head-common.html"></include>
 
@@ -30,8 +30,8 @@ rootPath: "../"
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "@id": "https://www.aceengineer.com/blog/engineering-calculations-inside-chatgpt-and-claude.html#article",
-    "headline": "Engineering calculations inside ChatGPT and Claude",
-    "description": "A public MCP server gives ChatGPT and Claude ten read-only engineering screening tools. Two live runs: a mooring catenary and the burst pressure of X65 line pipe.",
+    "headline": "Make engineering enjoyable again: real calculations inside ChatGPT and Claude",
+    "description": "Twelve checked engineering tools inside ChatGPT and Claude: a quality report on 76 reference cases and three multi-step workflows run live on public NOAA and BSEE data.",
     "author": {
         "@type": "Person",
         "name": "Vamsee Achanta",
@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2026-12-18",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/engineering-calculations-inside-chatgpt-and-claude.html",
     "articleSection": "Main Street · Working with AI models",
-    "wordCount": "1200"
+    "wordCount": "3360"
 }
     </script>
 
@@ -69,7 +69,7 @@ rootPath: "../"
         {
             "@type": "ListItem",
             "position": 3,
-            "name": "Engineering calculations inside ChatGPT and Claude",
+            "name": "Make engineering enjoyable again: real calculations inside ChatGPT and Claude",
             "item": "https://www.aceengineer.com/blog/engineering-calculations-inside-chatgpt-and-claude.html"
         }
     ]
@@ -80,6 +80,7 @@ rootPath: "../"
 <style>
 #ae-engineering-calculations-inside-chatgpt-and-claude *{box-sizing:border-box}
 #ae-engineering-calculations-inside-chatgpt-and-claude{font:1.664rem/1.5 Georgia,"Times New Roman",serif;color:#1d2733;background:#fff;max-width:860px;margin:3.2rem auto;padding:0 1.6rem}
+#ae-engineering-calculations-inside-chatgpt-and-claude h3{font:600 1.664rem/1.3 "Segoe UI",Arial,sans-serif;color:#173f56;margin:1.6rem 0 .48rem}
 #ae-engineering-calculations-inside-chatgpt-and-claude h1,#ae-engineering-calculations-inside-chatgpt-and-claude h2,#ae-engineering-calculations-inside-chatgpt-and-claude .label,#ae-engineering-calculations-inside-chatgpt-and-claude .masthead,#ae-engineering-calculations-inside-chatgpt-and-claude .signoff,#ae-engineering-calculations-inside-chatgpt-and-claude .appx{font-family:"Segoe UI",Arial,sans-serif}
 #ae-engineering-calculations-inside-chatgpt-and-claude h1{font-size:3.6rem;line-height:1.14;color:#0b3d5c;margin:0.4rem 0 1.04rem}
 #ae-engineering-calculations-inside-chatgpt-and-claude h2{font-size:1.952rem;line-height:1.22;border-top:1px solid #d5dde5;padding-top:1.04rem;margin:2.08rem 0 0.72rem;color:#173f56}
@@ -134,25 +135,44 @@ rootPath: "../"
 
     <div id="ae-engineering-calculations-inside-chatgpt-and-claude" class="hs-doc ae-article-scope">
 <main id="main" class="art"><article>
+<!--
+Owner review comments, saved 17 Dec 2026 18:43 UTC (verdict: Changes needed), kept verbatim with their anchors.
+Each comment's handling is listed in Appendix C (#review-comments) and in the revision history.
+C1 [anchor: Executive summary, "Key message." paragraph, "An AI assistant can now run a screening calculation instead of estimating one. ..."]
+   "We should also add in engineering quality report."
+   Handled at: #c1 (Section 2, Engineering quality report).
+C2 [anchor: heading "2. The tools"]
+   "Push this to the appendix. This is too detailed."
+   Handled at: #c2 (Appendix A, The twelve tools).
+C3 [anchor: "AceEngineer" in the prompt "Using AceEngineer, what is the burst pressure of 12.75 in by 0.5 in X65 line pipe?"]
+   "Instead of instead of saying ace engineer. we should actually somehow. concentrate towards. making the engineering concepts easy again, or something like that, making engineering enjoyable again. So so as long as they ask. for an enjoyable output. I think we should become synonymous. Our MCP should become synonymous. Something like that. That's the target. Now what happens is God knows Let's try to do it"
+   Handled at: #c3 (title, key message and Section 1, Making engineering enjoyable again).
+C4 [anchor: heading "4. Two worked examples, run live"]
+   "We need to get more modules cleared and get. a more difficult work items to be running inside these things actually inside the MCP. Else we are actually just. we won't be any different from the actual model that is out there actually. So yeah, let us get our methodologies in there. Let's go a bit more complicated workflows should be the examples."
+   Handled at: #c4 (Section 3, Three workflows run live) and #next (Section 4, Modules to add next).
+C5 [anchor: heading "6. How to add it"]
+   "Yeah, provide a prompt so that it will work for both. And then make sure We have a prompt at the end of it. Yeah, just say reusable prompt or. also brainstorm whether the reusable prompt should be converted to "Deckhand U do U"? instead of U can replace with the sams hand pointing at user?"
+   Handled at: #c5 (Section 7, Reusable prompt). The naming brainstorm is in the revision summary for the owner, not in the article.
+-->
 <header>
 <p class="label">Main Street · Working with AI models</p>
-<h1 id="title">Engineering calculations inside ChatGPT and Claude</h1>
+<h1 id="title">Make engineering enjoyable again: real calculations inside ChatGPT and Claude</h1>
 <p class="masthead"><em>The Deckhand Chronicles is AceEngineer's newsletter on using AI in everyday engineering work.</em></p>
 <p class="masthead"><a href="#revision-history">Revision history</a></p>
 </header>
 
 <section id="summary" aria-labelledby="summary-h">
 <h2 id="summary-h">Executive summary</h2>
-<p><strong>Key message.</strong> An AI assistant can now run a screening calculation instead of estimating one. Connected to the public AceEngineer MCP server, ChatGPT or Claude sends your inputs to a calculator and returns the number with its method, references, assumptions and limits.</p>
+<p id="c3"><strong>Key message.</strong> Engineering is enjoyable when the thinking is yours and the lookups, unit conversions and formula transcription are not. Ask ChatGPT or Claude a real engineering question with one public tools server connected, and the assistant runs checked calculators instead of estimating, then hands back each number with its method, references, assumptions and limits.</p>
 <ul class="facts">
-<li>One address, <code>https://www.aceengineer.com/api/mcp</code>, gives an assistant ten read-only engineering tools, with no sign-in or API key.</li>
-<li>Every result carries its method, references, assumptions and validity range, and the notice “Screening result. Verify with a qualified engineer before use.”</li>
-<li>In live runs on 16 December 2026, a 500 m mooring line returned a fairlead tension of 1,962 kN at 60.0° above horizontal, and 12.75 in by 0.5 in X65 pipe returned an unfactored burst pressure of 35.97 MPa.</li>
+<li>One address, <code>https://www.aceengineer.com/api/mcp</code>, gives an assistant twelve read-only engineering tools, with no sign-in or API key.</li>
+<li>Quality: on 17 December 2026 all 76 reference cases (64 results and 12 refused inputs) matched on the live server to a relative tolerance of 10<sup>&minus;9</sup>.</li>
+<li>Three multi-step workflows ran live on real public data: a corroded export line, a lift at a NOAA wave buoy and a declining Gulf field. Where a step needs a module the server does not have yet, the article says so and lists it next.</li>
 </ul>
 <figure id="figure-1">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 730 212" role="img" aria-labelledby="f1-title" aria-describedby="f1-desc">
 <title id="f1-title">Figure 1. The request path from a chat app to the MCP server and back</title>
-<desc id="f1-desc">Three boxes left to right. Your question in ChatGPT or Claude. The assistant sends a tools/call request over HTTPS to the AceEngineer MCP server. The server returns the number with method, references, assumptions, limits and the screening notice, which the assistant shows in the chat.</desc>
+<desc id="f1-desc">Three boxes left to right. Your question in ChatGPT or Claude. The assistant sends a tools/call request over HTTPS to the MCP server. The server returns the number with method, references, assumptions, limits and the screening notice, which the assistant shows in the chat.</desc>
 <rect width="730" height="212" fill="#f4f9f9"/><rect width="730" height="5" fill="#2bb2a6"/>
 <g font-family="Segoe UI,Arial,sans-serif">
 <text x="22" y="32" font-size="15" font-weight="700" fill="#0d676d" letter-spacing="1.5">THE DECKHAND CHRONICLES</text>
@@ -175,71 +195,254 @@ rootPath: "../"
 <p class="tagline"><em>Make engineering enjoyable again</em></p>
 </section>
 
-<section id="what" aria-labelledby="what-h">
-<h2 id="what-h">1. What the server is</h2>
-<p>The Model Context Protocol (MCP) is a common way for an AI assistant to call an outside tool while it answers you. You add the server address once. When a question needs a calculation, the assistant picks a tool, fills in its inputs and reads back the result. The AceEngineer server runs each calculation on the server, from methods adapted from the open-source digitalmodel library, and checks the numbers against reference cases. The <a href="https://www.aceengineer.com/mcp/">server page</a> has the full detail.</p>
+<section id="enjoyable" aria-labelledby="enjoyable-h">
+<h2 id="enjoyable-h">1. Making engineering enjoyable again</h2>
+<p>Most of an engineer's day is not engineering. It is finding the right edition of a standard, converting inches to metres, copying a formula into a spreadsheet and checking that the copy is right. A general AI model can talk about all of that, but it estimates numbers from what it has read, and it rarely tells you which clause it used.</p>
+<p>The Model Context Protocol (MCP) changes that. You add a tools server to the assistant once. When a question needs a number, the assistant picks a calculator, fills in the inputs, runs it on the server and reads back the result. The thinking stays with you: which checks matter, what the numbers mean and what to do next. The tedious part goes to code that has been checked against reference cases (Section 2).</p>
+<p>The aim is simple: when an engineer asks for an enjoyable engineering answer, meaning a real calculation, explained plainly, with its sources and limits, this server is what gives it. The <a href="https://www.aceengineer.com/mcp/">server page</a> has the full detail, and Appendix A lists the twelve tools.</p>
 </section>
 
-<section id="tools" aria-labelledby="tools-h">
-<h2 id="tools-h">2. The tools</h2>
-<p>Table 1 lists the ten tools the server returned on 16 December 2026.</p>
+<section id="c1" aria-labelledby="quality-h">
+<h2 id="quality-h">2. Engineering quality report</h2>
+<p>A calculator in a chat is only useful if its numbers can be trusted. Each tool is checked in three layers (Figure 2), and the third layer was run again for this article.</p>
+<figure id="figure-2">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="f2-title" aria-describedby="f2-desc">
+<title id="f2-title">Figure 2. Three layers of checks behind every tool</title>
+<desc id="f2-desc">Three stacked boxes joined by arrows. Layer 1, reference values: 76 cases with expected results from the open-source digitalmodel library at a recorded commit, or from independent calculations to the standard's clauses. Layer 2, port check: 343 automated tests compare the server code with those values to a relative tolerance of one part in a billion. Layer 3, live check: on 17 December 2026 all 76 cases were sent to the live server and 76 of 76 matched.</desc>
+<rect width="640" height="400" fill="#f4f9f9"/><rect width="640" height="5" fill="#2bb2a6"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<g fill="#ffffff" stroke="#245476" stroke-width="2"><rect x="24" y="24" width="592" height="96" rx="8"/><rect x="24" y="152" width="592" height="96" rx="8"/><rect x="24" y="280" width="592" height="96" rx="8"/></g>
+<g fill="#245476"><circle cx="64" cy="72" r="24"/><circle cx="64" cy="200" r="24"/><circle cx="64" cy="328" r="24"/></g>
+<g font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle"><text x="64" y="80">1</text><text x="64" y="208">2</text><text x="64" y="336">3</text></g>
+<g fill="#173f56">
+<text x="104" y="60" font-size="19" font-weight="700">Reference values: 76 cases</text>
+<text x="104" y="86" font-size="16">From the open-source digitalmodel library at a recorded</text>
+<text x="104" y="108" font-size="16">commit, or from independent calculations to the clauses</text>
+<text x="104" y="188" font-size="19" font-weight="700">Port check: 343 automated tests</text>
+<text x="104" y="214" font-size="16">Server code against those values, within 1 part in 10⁹;</text>
+<text x="104" y="236" font-size="16">refused inputs must return the exact refusal text</text>
+<text x="104" y="316" font-size="19" font-weight="700">Live check, 17 Dec 2026: 76 of 76 match</text>
+<text x="104" y="342" font-size="16">Every case sent to www.aceengineer.com/api/mcp</text>
+<text x="104" y="364" font-size="16">and compared field by field</text>
+</g>
+<g stroke="#0e7e88" stroke-width="3"><path d="M320 122 V144"/><path d="M320 250 V272"/></g>
+<g fill="#0e7e88"><path d="M314 142 l6 10 6 -10z"/><path d="M314 270 l6 10 6 -10z"/></g>
+</g></svg>
+<figcaption>Figure 2. Three layers of checks behind every tool.</figcaption>
+</figure>
+<ul>
+<li><strong>Reference values.</strong> For nine tools the expected numbers come straight from the digitalmodel function the tool was adapted from, run at a recorded commit with the source file's SHA-256 checksum. Where the library has its own reference test, the case follows it, for example the X65 burst and collapse examples and the X52 corrosion hand calculation. For anode design and weather window, the expected values are independent calculations written to the standard's clauses rather than library output. The BSEE lookup is checked against its source files, which carry SHA-256 checksums.</li>
+<li><strong>Port check.</strong> The server's test suite (343 tests, all passing on this revision) compares every result field with the reference to a relative tolerance of 10<sup>&minus;9</sup>. Counts and volumes must match exactly. Warnings and method references must match word for word, and each tool must refuse at least one invalid input with the expected message.</li>
+<li><strong>Live check.</strong> A script in the site repository (<code>scripts/mcp-live-check.js</code>) sends every case to the live server and applies the same comparison. Table 1 gives the result of the run at 19:12 UTC on 17 December 2026, against server commit <code>845f969</code>.</li>
+</ul>
 <div class="tablewrap">
 <table id="table-1">
-<thead><tr><th scope="col">Tool</th><th scope="col">What it answers</th><th scope="col">Method reference</th></tr></thead>
+<thead><tr><th scope="col">Tool</th><th scope="col">Results checked</th><th scope="col">Refusals checked</th><th scope="col">Matched live</th><th scope="col">Reference source</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>sn_fatigue_life</code></th><td>Fatigue damage and life of a welded steel detail from a stress-range histogram, with PASS or FAIL</td><td>DNV-RP-C203 S-N curves, Palmgren-Miner</td></tr>
-<tr><th scope="row"><code>weather_window</code></th><td>Calm windows in a wave height series of up to 300 points, and whether an operation fits one</td><td>Wave height persistence in the supplied record</td></tr>
-<tr><th scope="row"><code>scatter_workability</code></th><td>Percentage of sea states in a scatter diagram with Hs at or below the limit for each Tp</td><td>Weighted occurrence in the supplied scatter diagram</td></tr>
-<tr><th scope="row"><code>cathodic_protection_anode_design</code></th><td>Number of aluminium anodes for submerged steel, governed by mass, initial or final current</td><td>DNV-RP-B401</td></tr>
-<tr><th scope="row"><code>decline_and_eur</code></th><td>Exponential or harmonic decline fitted to monthly oil rates, and estimated ultimate recovery</td><td>Arps (1945)</td></tr>
-<tr><th scope="row"><code>bsee_production_lookup</code></th><td>Annual oil, gas and water for a US Gulf federal field or lease, 2005 onward</td><td>BSEE OGOR-A public production files</td></tr>
-<tr><th scope="row"><code>pipe_burst</code></th><td>Unfactored burst pressure of steel pipe, D/t and the formula used</td><td>API RP 1111 Section 4.3.1</td></tr>
-<tr><th scope="row"><code>submerged_pipe_weight</code></th><td>Net submerged weight per metre, coated diameter and masses per metre</td><td>DNV-RP-F109 clauses 1.5 and 2.3</td></tr>
-<tr><th scope="row"><code>stability_weight</code></th><td>Submerged weight needed for static on-bottom stability, margin and governing check</td><td>DNV-RP-F109 §3.6.2</td></tr>
-<tr><th scope="row"><code>mooring_catenary</code></th><td>Reach, fairlead tension and angle, and suspended and grounded lengths of a mooring line</td><td>Physics LibreTexts §19.3</td></tr>
+<tr><th scope="row"><code>sn_fatigue_life</code></th><td class="num">6</td><td class="num">1</td><td class="num">7 of 7</td><td>digitalmodel C203 S-N tables</td></tr>
+<tr><th scope="row"><code>weather_window</code></th><td class="num">5</td><td class="num">0</td><td class="num">5 of 5</td><td>Independent run-length count</td></tr>
+<tr><th scope="row"><code>scatter_workability</code></th><td class="num">7</td><td class="num">1</td><td class="num">8 of 8</td><td>digitalmodel operability</td></tr>
+<tr><th scope="row"><code>cathodic_protection_anode_design</code></th><td class="num">5</td><td class="num">1</td><td class="num">6 of 6</td><td>Independent calculation to DNV-RP-B401</td></tr>
+<tr><th scope="row"><code>decline_and_eur</code></th><td class="num">4</td><td class="num">1</td><td class="num">5 of 5</td><td>digitalmodel decline regression</td></tr>
+<tr><th scope="row"><code>bsee_production_lookup</code></th><td class="num">4</td><td class="num">2</td><td class="num">6 of 6</td><td>BSEE OGOR-A files, checksummed</td></tr>
+<tr><th scope="row"><code>pipe_burst</code></th><td class="num">5</td><td class="num">1</td><td class="num">6 of 6</td><td>digitalmodel API RP 1111 burst</td></tr>
+<tr><th scope="row"><code>pipe_collapse</code></th><td class="num">4</td><td class="num">1</td><td class="num">5 of 5</td><td>digitalmodel API RP 1111 collapse</td></tr>
+<tr><th scope="row"><code>corrosion_capacity</code></th><td class="num">4</td><td class="num">1</td><td class="num">5 of 5</td><td>digitalmodel DNV-RP-F101 Part B</td></tr>
+<tr><th scope="row"><code>submerged_pipe_weight</code></th><td class="num">6</td><td class="num">1</td><td class="num">7 of 7</td><td>digitalmodel DNV-RP-F109</td></tr>
+<tr><th scope="row"><code>stability_weight</code></th><td class="num">9</td><td class="num">1</td><td class="num">10 of 10</td><td>digitalmodel DNV-RP-F109</td></tr>
+<tr><th scope="row"><code>mooring_catenary</code></th><td class="num">5</td><td class="num">1</td><td class="num">6 of 6</td><td>digitalmodel catenary solver</td></tr>
+<tr><th scope="row">All twelve tools</th><td class="num">64</td><td class="num">12</td><td class="num">76 of 76</td><td></td></tr>
 </tbody>
-<caption>Table 1. The ten tools, from the server's live tool list, 16 December 2026.</caption>
+<caption>Table 1. Reference cases replayed against the live server, 17 December 2026, 19:12 UTC.</caption>
 </table>
 </div>
+<p><strong>What the checks do not cover yet.</strong> The reference values test that the server reproduces its source method exactly. They do not yet compare every tool with a second, independent program or with each standard's own published worked examples, and the BSEE table is only as current as its last download (Section 3.3 found a 0.33 % difference for 2026). Those are open items.</p>
 </section>
 
-<section id="ask" aria-labelledby="ask-h">
-<h2 id="ask-h">3. What an engineer can ask</h2>
-<p>Plain questions work. The server tells the assistant to ask for a missing input rather than guess it.</p>
-<ul class="prompts">
-<li>“Using AceEngineer, what is the burst pressure of 12.75 in by 0.5 in X65 line pipe?”</li>
-<li>“Here is a 3-hourly Hs series. Does a 12-hour lift with a 1.5 m limit fit in it?”</li>
-<li>“Is a class F weld in seawater with cathodic protection, 30 mm plate, good for 25 years under this stress histogram?”</li>
-<li>“Fit an exponential decline to these twelve monthly oil rates and give the EUR to 50 bbl/day.”</li>
-<li>“How much oil, gas and water did field GC478 produce from 2020 to 2024 according to BSEE?”</li>
-</ul>
-</section>
+<section id="c4" aria-labelledby="workflows-h">
+<h2 id="workflows-h">3. Three workflows run live</h2>
+<p>Single calculations are easy for any assistant to fake. Real jobs chain several checks, so the examples below are chained. Every tool call was sent to the live server on 17 December 2026 between 19:13 and 19:16 UTC, and the full responses are kept with the article's source files. Each result carried the notice “Screening result. Verify with a qualified engineer before use.”</p>
 
-<section id="examples" aria-labelledby="examples-h">
-<h2 id="examples-h">4. Two worked examples, run live</h2>
-<p>Both calls below were sent to the live server on 16 December 2026 and returned no warnings.</p>
+<h3 id="wf-pipeline">3.1 Is a corroded 12 in export line still fit, from burst to stability?</h3>
+<p>The line is 12.75 in (323.85 mm) by 0.5 in (12.7 mm) X65 steel (SMYS 448.16 MPa, SMTS 530.9 MPa) in 1,000 m of water, with a 50 mm concrete coat of 3,040 kg/m³ and gas contents of 100 kg/m³. An inspection has found one corrosion patch 0.2 in (5.08 mm, 40 % of wall) deep and 8 in long. The inputs are illustrative, not from a real line.</p>
 <div class="tablewrap">
 <table id="table-2">
-<thead><tr><th scope="col">Tool</th><th scope="col">Inputs</th><th scope="col">Outputs</th></tr></thead>
+<thead><tr><th scope="col">Step</th><th scope="col">Tool</th><th scope="col">Live result</th><th scope="col">What it tells you</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>mooring_catenary</code></th><td>Horizontal tension 981 kN; fairlead 100 m above touchdown; line length 500 m; submerged weight 1,000 kg/m</td><td>Fairlead tension 1,962 kN at 60.0° above horizontal; reach 131.7 m; suspended length 173.2 m; 326.8 m on the seabed</td></tr>
-<tr><th scope="row"><code>pipe_burst</code></th><td>X65; outside diameter 0.32385 m (12.75 in); wall 0.0127 m (0.5 in); SMYS 448.16 MPa; SMTS 530.9 MPa</td><td>D/t 25.5, so the thin-wall form applies; unfactored burst pressure 35.97 MPa</td></tr>
+<tr><th scope="row">1. Burst</th><td><code>pipe_burst</code></td><td>35.97 MPa unfactored; D/t 25.5, thin-wall form</td><td>Capacity of the intact pipe before any design factor</td></tr>
+<tr><th scope="row">2. Collapse</th><td><code>pipe_collapse</code></td><td>21.63 MPa unfactored (yield 35.15 MPa, elastic 27.44 MPa)</td><td>About 2.2 times the 10.06 MPa seawater head at 1,000 m (1,025 kg/m³ × 9.81 m/s² × 1,000 m), before ovality and design factors</td></tr>
+<tr><th scope="row">3. Corrosion defect</th><td><code>corrosion_capacity</code></td><td>4,698 psi (32.4 MPa) against 6,286 psi (43.3 MPa) intact; d/t 0.40; Q 2.03</td><td>The patch removes about a quarter of the burst capacity (75 % remains)</td></tr>
+<tr><th scope="row">4. Submerged weight</th><td><code>submerged_pipe_weight</code></td><td>1,357 N/m downward; coated diameter 0.424 m</td><td>Steel 97.5 kg/m, concrete 178.5 kg/m, contents 7.0 kg/m, displaced water 144.6 kg/m</td></tr>
+<tr><th scope="row">5. On-bottom stability</th><td><code>stability_weight</code></td><td><strong>Not run</strong></td><td>Needs the peak horizontal and lift loads from waves and current at the pipe. The server cannot calculate them yet (Section 4).</td></tr>
 </tbody>
-<caption>Table 2. Inputs and outputs of the two live calls, rounded.</caption>
+<caption>Table 2. Workflow 1, run live on 17 December 2026. Inputs are illustrative.</caption>
 </table>
 </div>
-<p><strong>Mooring line.</strong> The method converts weight to 9.81 kN/m and uses the touchdown catenary from Physics LibreTexts §19.3. The result assumes a uniform, inextensible line with a horizontal tangent at touchdown, loaded only by its submerged weight. Reach runs from touchdown to the fairlead. The tool refuses a line shorter than its suspended arc and does not cover a line hung between two raised ends.</p>
-<p><strong>Pipe burst.</strong> Above D/t = 15 the tool uses p<sub>b</sub> = 0.90 (SMYS + SMTS) t / (D &minus; t), the digitalmodel implementation of API RP 1111 Section 4.3.1. It applies no corrosion or fabrication deduction and no design factor. The result states that it gives burst pressure only, not allowable pressure or combined loads.</p>
-<p>Each result also carries a checksum of its inputs and a link to the server source at the exact version that ran, so the same numbers can be reproduced. Both ended with the same notice:</p>
-<p class="notice">Screening result. Verify with a qualified engineer before use.</p>
+<p>Steps 1 to 4 took four tool calls and gave an answer a reviewer can trace: method, clause, inputs and an input checksum for each number. Step 5 is where this server stops today. The stability check itself is there, but its inputs are the DNV-RP-F109 peak loads, which come from the near-bed wave velocity and the current. An assistant without that module would have to invent the loads, so the assistant is told to ask for them instead. The method exists, tested, in digitalmodel, and it is first on the list in Section 4.</p>
+
+<h3 id="wf-lift">3.2 Can a 24 hour lift go ahead at a Gulf wave buoy?</h3>
+<p>The site is NOAA buoy 42040, 63 nautical miles south of Dauphin Island, Alabama. The data are the buoy's 2024 public record: 16,658 wave records for the year, binned into an Hs and peak period scatter table, and a 37.5 day record of 300 wave heights at 3 hour steps from 21 March 2024 (Figure 3). The lift limit is Hs 1.5 m.</p>
+<figure id="figure-3">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 370" role="img" aria-labelledby="f3-title" aria-describedby="f3-desc">
+<title id="f3-title">Figure 3. Significant wave height at NDBC buoy 42040, 21 March to 27 April 2024, every 3 hours</title>
+<desc id="f3-desc">Line chart of 300 wave heights from 0.24 to 4.21 m. A dashed line marks the 1.5 m lift limit. 68 of the 300 points lie above it, in several separate spells; the longest calm spell lasts ten days.</desc>
+<rect width="640" height="370" fill="#ffffff"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<line x1="58" x2="620" y1="300.0" y2="300.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="50.0" y="306.0" font-size="17" fill="#49616d" text-anchor="end">0</text>
+<line x1="58" x2="620" y1="242.2" y2="242.2" stroke="#d5dde5" stroke-width="1"/>
+<text x="50.0" y="248.2" font-size="17" fill="#49616d" text-anchor="end">1</text>
+<line x1="58" x2="620" y1="184.4" y2="184.4" stroke="#d5dde5" stroke-width="1"/>
+<text x="50.0" y="190.4" font-size="17" fill="#49616d" text-anchor="end">2</text>
+<line x1="58" x2="620" y1="126.7" y2="126.7" stroke="#d5dde5" stroke-width="1"/>
+<text x="50.0" y="132.7" font-size="17" fill="#49616d" text-anchor="end">3</text>
+<line x1="58" x2="620" y1="68.9" y2="68.9" stroke="#d5dde5" stroke-width="1"/>
+<text x="50.0" y="74.9" font-size="17" fill="#49616d" text-anchor="end">4</text>
+<text x="12.0" y="20.0" font-size="16" fill="#49616d" text-anchor="start">Hs (m)</text>
+<line x1="58.0" x2="58.0" y1="300" y2="306" stroke="#49616d"/>
+<text x="58.0" y="326.0" font-size="17" fill="#49616d" text-anchor="start">21 Mar</text>
+<line x1="223.4" x2="223.4" y1="300" y2="306" stroke="#49616d"/>
+<text x="223.4" y="326.0" font-size="17" fill="#49616d" text-anchor="middle">1 Apr</text>
+<line x1="373.8" x2="373.8" y1="300" y2="306" stroke="#49616d"/>
+<text x="373.8" y="326.0" font-size="17" fill="#49616d" text-anchor="middle">11 Apr</text>
+<line x1="524.1" x2="524.1" y1="300" y2="306" stroke="#49616d"/>
+<text x="524.1" y="326.0" font-size="17" fill="#49616d" text-anchor="middle">21 Apr</text>
+<polyline points="58.0,282.7 59.9,283.8 61.8,285.6 63.6,286.1 65.5,285.0 67.4,285.0 69.3,279.8 71.2,279.2 73.0,257.8 74.9,252.6 76.8,215.6 78.7,194.8 80.6,180.4 82.4,198.9 84.3,189.6 86.2,198.3 88.1,206.4 90.0,211.0 91.8,207.6 93.7,212.2 95.6,185.6 97.5,200.6 99.4,205.8 101.2,219.1 103.1,235.9 105.0,252.6 106.9,230.1 108.7,227.2 110.6,233.0 112.5,233.6 114.4,232.4 116.3,242.2 118.1,233.0 120.0,215.6 121.9,183.9 123.8,150.4 125.7,132.4 127.5,94.9 129.4,85.1 131.3,94.3 133.2,78.1 135.1,85.1 136.9,71.2 138.8,56.8 140.7,123.2 142.6,131.3 144.5,138.2 146.3,162.5 148.2,183.9 150.1,197.7 152.0,204.7 153.9,203.5 155.7,206.4 157.6,203.5 159.5,218.5 161.4,226.6 163.3,240.5 165.1,232.4 167.0,213.3 168.9,197.7 170.8,203.5 172.7,221.4 174.5,231.8 176.4,240.5 178.3,256.7 180.2,264.8 182.1,270.5 183.9,275.2 185.8,258.4 187.7,252.6 189.6,257.8 191.5,260.1 193.3,259.6 195.2,260.1 197.1,259.0 199.0,260.1 200.8,262.4 202.7,264.2 204.6,269.4 206.5,265.9 208.4,263.0 210.2,261.3 212.1,258.4 214.0,257.2 215.9,249.7 217.8,260.1 219.6,266.5 221.5,266.5 223.4,268.2 225.3,263.0 227.2,243.4 229.0,237.6 230.9,231.8 232.8,231.2 234.7,235.3 236.6,237.6 238.4,238.2 240.3,229.5 242.2,223.7 244.1,216.8 246.0,214.5 247.8,219.1 249.7,217.4 251.6,215.6 253.5,215.6 255.4,200.6 257.2,200.6 259.1,212.2 261.0,190.8 262.9,190.8 264.8,224.3 266.6,242.2 268.5,245.1 270.4,222.6 272.3,227.2 274.2,224.3 276.0,224.3 277.9,246.8 279.8,263.6 281.7,260.1 283.6,249.2 285.4,238.8 287.3,244.0 289.2,247.4 291.1,259.6 292.9,257.2 294.8,251.5 296.7,263.0 298.6,272.3 300.5,278.6 302.3,278.6 304.2,277.5 306.1,272.3 308.0,255.5 309.9,255.5 311.7,259.6 313.6,264.2 315.5,261.3 317.4,265.9 319.3,271.1 321.1,272.3 323.0,271.7 324.9,265.3 326.8,262.4 328.7,256.7 330.5,258.4 332.4,246.3 334.3,238.8 336.2,239.9 338.1,234.1 339.9,233.6 341.8,225.5 343.7,217.4 345.6,208.7 347.5,202.9 349.3,196.6 351.2,183.3 353.1,167.1 355.0,170.0 356.9,172.9 358.7,176.4 360.6,179.2 362.5,155.6 364.4,152.7 366.3,159.6 368.1,157.9 370.0,138.8 371.9,126.1 373.8,130.7 375.7,125.5 377.5,143.4 379.4,156.7 381.3,150.9 383.2,159.0 385.1,129.6 386.9,127.8 388.8,142.8 390.7,172.9 392.6,209.3 394.4,215.6 396.3,218.0 398.2,225.5 400.1,252.0 402.0,265.3 403.8,267.6 405.7,265.9 407.6,268.8 409.5,271.7 411.4,273.4 413.2,261.9 415.1,261.3 417.0,264.2 418.9,272.3 420.8,277.5 422.6,279.2 424.5,282.1 426.4,282.7 428.3,283.8 430.2,282.7 432.0,278.6 433.9,272.3 435.8,270.0 437.7,262.4 439.6,260.1 441.4,261.3 443.3,263.6 445.2,266.5 447.1,271.1 449.0,271.7 450.8,263.0 452.7,252.6 454.6,246.8 456.5,243.4 458.4,237.0 460.2,231.8 462.1,231.8 464.0,237.6 465.9,236.4 467.8,240.5 469.6,244.5 471.5,240.5 473.4,243.4 475.3,241.6 477.2,242.2 479.0,246.3 480.9,235.9 482.8,235.9 484.7,244.5 486.5,246.8 488.4,251.5 490.3,250.3 492.2,253.8 494.1,252.6 495.9,256.7 497.8,257.2 499.7,259.0 501.6,260.1 503.5,263.6 505.3,267.6 507.2,270.5 509.1,271.1 511.0,272.8 512.9,272.3 514.7,274.6 516.6,277.5 518.5,278.6 520.4,278.0 522.3,278.0 524.1,279.2 526.0,279.2 527.9,275.7 529.8,276.9 531.7,251.5 533.5,237.6 535.4,231.2 537.3,235.3 539.2,244.0 541.1,234.7 542.9,219.1 544.8,200.6 546.7,176.4 548.6,201.8 550.5,230.1 552.3,249.2 554.2,261.9 556.1,271.7 558.0,276.9 559.9,276.9 561.7,274.0 563.6,270.5 565.5,263.0 567.4,267.1 569.3,268.2 571.1,269.4 573.0,235.9 574.9,239.9 576.8,248.0 578.6,253.2 580.5,260.1 582.4,266.5 584.3,270.0 586.2,276.3 588.0,276.9 589.9,279.2 591.8,279.2 593.7,283.2 595.6,279.8 597.4,275.2 599.3,277.5 601.2,277.5 603.1,272.3 605.0,268.8 606.8,261.3 608.7,247.4 610.6,237.6 612.5,238.8 614.4,235.3 616.2,225.5 618.1,223.2 620.0,216.8" fill="none" stroke="#1d6fb8" stroke-width="2" stroke-linejoin="round"/>
+<line x1="58" x2="620" y1="213.3" y2="213.3" stroke="#c2571a" stroke-width="2" stroke-dasharray="7 5"/>
+<line x1="390" x2="424" y1="62.9" y2="62.9" stroke="#c2571a" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="616.0" y="68.9" font-size="17" fill="#1d2733" text-anchor="end" font-weight="600">1.5 m lift limit</text>
+<text x="146.8" y="60.8" font-size="16" fill="#1d2733" text-anchor="start">peak 4.21 m</text>
+<text x="58.0" y="362.0" font-size="14" fill="#49616d" text-anchor="start">Source: NOAA NDBC station 42040, 2024 historical file (public domain).</text>
+</g></svg>
+<figcaption>Figure 3. Significant wave height at NDBC buoy 42040, 21 March to 27 April 2024, every 3 hours.</figcaption>
+</figure>
+<div class="tablewrap">
+<table id="table-3">
+<thead><tr><th scope="col">Step</th><th scope="col">Tool</th><th scope="col">Live result</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. Year-round workability, flat 1.5 m limit</th><td><code>scatter_workability</code></td><td>76.2 % of 2024 sea states</td></tr>
+<tr><th scope="row">2. Same, stricter limit for longer periods (1.5 m at 5 s, falling to 1.0 m at 9 s)</th><td><code>scatter_workability</code></td><td>75.3 %, with a warning that bins beyond the curve use its end values</td></tr>
+<tr><th scope="row">3. Windows of 24 hours or more in the spring record</th><td><code>weather_window</code></td><td>PASS: 6 of 7 calm windows are long enough; 75.7 % of the 900 hours lie in them; longest 240 hours</td></tr>
+<tr><th scope="row">4. Same for a 48 hour operation</th><td><code>weather_window</code></td><td>PASS: 4 windows long enough; 68.3 % of hours usable</td></tr>
+</tbody>
+<caption>Table 3. Workflow 2, run live on 17 December 2026 on NOAA buoy 42040 data for 2024.</caption>
+</table>
+</div>
+<p>The year-round figure and the spring record agree closely here, and stretching the job from 24 to 48 hours costs about 7 percentage points of usable time. The limit curve in step 2 is an assumption, not a vessel's real limit. A real limit comes from the vessel's motion response (its RAOs) at the crane tip and from the splash-zone loads on the lifted object. digitalmodel has both methods, tested, but the server does not yet, so the assistant has to be given the limit. The tool also reminds the user that no forecast-uncertainty factor is included.</p>
+
+<h3 id="wf-field">3.3 How much oil is left in a declining Gulf field?</h3>
+<p>Field EW873 in the Ewing Bank area of the US Gulf has four leases on record. The server looked up its annual volumes, then fitted two decline models to 29 months of BSEE monthly rates, May 2024 to September 2026 (Figure 4).</p>
+<div class="tablewrap">
+<table id="table-4">
+<thead><tr><th scope="col">Step</th><th scope="col">Tool</th><th scope="col">Live result</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. Annual volumes, 2023 to 2026</th><td><code>bsee_production_lookup</code></td><td>Oil 11,599,872 bbl, gas 10,032,443 Mcf, water 14,421,840 bbl. 2026 covers 9 months.</td></tr>
+<tr><th scope="row">2. Exponential decline, limit 500 bopd</th><td><code>decline_and_eur</code></td><td>Fitted initial rate 8,785 bopd, decline 16.1 % a year, r² 0.795; limit reached after 185 months; 12.46 million bbl remaining</td></tr>
+<tr><th scope="row">3. Harmonic decline, same data</th><td><code>decline_and_eur</code></td><td>Fitted initial rate 8,935 bopd, decline 20.4 % a year; limit not reached in 600 months; 33.06 million bbl by then, with a warning that this is not recovery to the limit</td></tr>
+</tbody>
+<caption>Table 4. Workflow 3, run live on 17 December 2026. EUR here counts production from May 2024 only.</caption>
+</table>
+</div>
+<figure id="figure-4">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 390" role="img" aria-labelledby="f4-title" aria-describedby="f4-desc">
+<title id="f4-title">Figure 4. Field EW873 monthly oil rate, May 2024 to September 2026, with the two decline forecasts</title>
+<desc id="f4-desc">Dots show 29 monthly rates falling from about 8,500 to about 6,100 bopd. The exponential forecast, a solid line, falls to the 500 bopd limit after 185 months. The harmonic forecast, a dashed line, flattens and is still near 1,200 bopd after ten years.</desc>
+<rect width="640" height="390" fill="#ffffff"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<line x1="70" x2="616" y1="316.0" y2="316.0" stroke="#d5dde5"/>
+<text x="62.0" y="322.0" font-size="17" fill="#49616d" text-anchor="end">0</text>
+<line x1="70" x2="616" y1="261.6" y2="261.6" stroke="#d5dde5"/>
+<text x="62.0" y="267.6" font-size="17" fill="#49616d" text-anchor="end">2,000</text>
+<line x1="70" x2="616" y1="207.2" y2="207.2" stroke="#d5dde5"/>
+<text x="62.0" y="213.2" font-size="17" fill="#49616d" text-anchor="end">4,000</text>
+<line x1="70" x2="616" y1="152.8" y2="152.8" stroke="#d5dde5"/>
+<text x="62.0" y="158.8" font-size="17" fill="#49616d" text-anchor="end">6,000</text>
+<line x1="70" x2="616" y1="98.4" y2="98.4" stroke="#d5dde5"/>
+<text x="62.0" y="104.4" font-size="17" fill="#49616d" text-anchor="end">8,000</text>
+<line x1="70" x2="616" y1="44.0" y2="44.0" stroke="#d5dde5"/>
+<text x="62.0" y="50.0" font-size="17" fill="#49616d" text-anchor="end">10,000</text>
+<text x="12.0" y="20.0" font-size="16" fill="#49616d" text-anchor="start">Oil rate (bopd)</text>
+<line x1="70.0" x2="70.0" y1="316" y2="322" stroke="#49616d"/>
+<text x="70.0" y="342.0" font-size="17" fill="#49616d" text-anchor="middle">2024</text>
+<line x1="238.0" x2="238.0" y1="316" y2="322" stroke="#49616d"/>
+<text x="238.0" y="342.0" font-size="17" fill="#49616d" text-anchor="middle">2028</text>
+<line x1="405.9" x2="405.9" y1="316" y2="322" stroke="#49616d"/>
+<text x="405.9" y="342.0" font-size="17" fill="#49616d" text-anchor="middle">2032</text>
+<line x1="573.9" x2="573.9" y1="316" y2="322" stroke="#49616d"/>
+<text x="573.9" y="342.0" font-size="17" fill="#49616d" text-anchor="middle">2036</text>
+<line x1="70" x2="616" y1="302.4" y2="302.4" stroke="#49616d" stroke-dasharray="2 4"/>
+<text x="196.0" y="296.4" font-size="15" fill="#1d2733" text-anchor="start">500 bopd economic limit</text>
+<polyline points="182.0,148.8 223.9,176.3 266.0,197.1 308.0,214.8 350.0,229.8 391.9,242.6 434.0,253.5 476.0,262.8 517.9,270.7 559.9,277.5 602.0,283.2" fill="none" stroke="#1d6fb8" stroke-width="2.5"/>
+<polyline points="182.0,148.8 223.9,171.2 266.0,186.9 308.0,199.5 350.0,209.8 391.9,218.5 434.0,225.9 476.0,232.2 517.9,237.7 559.9,242.5 602.0,246.8" fill="none" stroke="#c2571a" stroke-width="2.5" stroke-dasharray="9 6"/>
+<text x="423.4" y="218.1" font-size="17" fill="#1d2733" text-anchor="start" font-weight="600">Harmonic (dashed)</text>
+<text x="266.0" y="248.0" font-size="17" fill="#1d2733" text-anchor="start" font-weight="600">Exponential (solid)</text>
+<circle cx="83.9" cy="85.7" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-05: 8,466 bopd</title></circle>
+<circle cx="87.5" cy="74.7" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-06: 8,873 bopd</title></circle>
+<circle cx="90.9" cy="99.3" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-07: 7,966 bopd</title></circle>
+<circle cx="94.5" cy="84.2" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-08: 8,521 bopd</title></circle>
+<circle cx="98.1" cy="98.2" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-09: 8,008 bopd</title></circle>
+<circle cx="101.5" cy="79.5" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-10: 8,695 bopd</title></circle>
+<circle cx="105.1" cy="91.2" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-11: 8,264 bopd</title></circle>
+<circle cx="108.5" cy="84.8" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2024-12: 8,501 bopd</title></circle>
+<circle cx="112.1" cy="93.7" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-01: 8,171 bopd</title></circle>
+<circle cx="115.6" cy="101.9" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-02: 7,872 bopd</title></circle>
+<circle cx="118.9" cy="116.4" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-03: 7,339 bopd</title></circle>
+<circle cx="122.4" cy="115.8" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-04: 7,360 bopd</title></circle>
+<circle cx="125.9" cy="129.9" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-05: 6,842 bopd</title></circle>
+<circle cx="129.4" cy="112.1" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-06: 7,497 bopd</title></circle>
+<circle cx="132.9" cy="121.9" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-07: 7,136 bopd</title></circle>
+<circle cx="136.5" cy="119.0" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-08: 7,242 bopd</title></circle>
+<circle cx="140.0" cy="120.2" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-09: 7,200 bopd</title></circle>
+<circle cx="143.5" cy="119.8" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-10: 7,214 bopd</title></circle>
+<circle cx="147.0" cy="125.9" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-11: 6,988 bopd</title></circle>
+<circle cx="150.5" cy="127.5" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2025-12: 6,932 bopd</title></circle>
+<circle cx="154.0" cy="134.6" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-01: 6,670 bopd</title></circle>
+<circle cx="157.6" cy="133.9" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-02: 6,694 bopd</title></circle>
+<circle cx="160.8" cy="124.1" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-03: 7,054 bopd</title></circle>
+<circle cx="164.4" cy="135.4" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-04: 6,638 bopd</title></circle>
+<circle cx="167.8" cy="130.6" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-05: 6,815 bopd</title></circle>
+<circle cx="171.4" cy="139.9" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-06: 6,474 bopd</title></circle>
+<circle cx="174.9" cy="146.2" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-07: 6,242 bopd</title></circle>
+<circle cx="178.4" cy="183.2" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-08: 4,881 bopd</title></circle>
+<circle cx="182.0" cy="148.8" r="4" fill="#3d4b55" stroke="#ffffff" stroke-width="1.5"><title>2026-09: 6,146 bopd</title></circle>
+<text x="83.9" y="63.0" font-size="17" fill="#1d2733" text-anchor="start" font-weight="600">BSEE monthly rates</text>
+<text x="70.0" y="382.0" font-size="14" fill="#49616d" text-anchor="start">Source: BSEE OGOR-A production files; forecasts from the live decline_and_eur tool.</text>
+</g></svg>
+<figcaption>Figure 4. Field EW873 monthly oil rate, May 2024 to September 2026, with the two decline forecasts.</figcaption>
+</figure>
+<p>The same 29 months support a remaining volume of 12.5 or 33.1 million barrels depending on the model. That spread is the engineering finding: the decline type, not the arithmetic, drives the answer, and the tool says so with its warning. Two steps happened outside the server. The monthly rates were summed from the BSEE files by a separate script, because the server only holds annual totals; the monthly sums match the server's annual totals exactly for 2023 to 2025 and differ by 0.33 % for 2026, most likely because BSEE reissued its 2026 file on 15 December, after the server's copy was taken. Valuing the remaining oil also needs an economics module the server does not have.</p>
+</section>
+
+<section id="next" aria-labelledby="next-h">
+<h2 id="next-h">4. Modules to add next</h2>
+<p>Each workflow above stopped at a step that needs a method the server does not have. The open-source digitalmodel library already holds tested code for most of them. Table 5 lists them in the order they unblock the workflows.</p>
+<div class="tablewrap">
+<table id="table-5">
+<thead><tr><th scope="col">Next module</th><th scope="col">Method</th><th scope="col">Unblocks</th><th scope="col">Status in digitalmodel</th></tr></thead>
+<tbody>
+<tr><th scope="row">Pipe hydrodynamic loads</th><td>DNV-RP-F109 §3.6.4 peak horizontal and lift loads, with near-bed wave velocity from Hs and Tp (DNV-RP-F105 §3.4)</td><td>Workflow 1, step 5</td><td>Tested; load coefficients from F109 Tables 3-9 and 3-10 must be supplied by the user</td></tr>
+<tr><th scope="row">Wall thickness and allowable pressure</th><td>DNV-ST-F101 pressure containment with design factors</td><td>Workflow 1, steps 1 and 3</td><td>Tested</td></tr>
+<tr><th scope="row">Propagating buckle</th><td>API RP 1111 propagation pressure and transition depth</td><td>Workflow 1, step 2</td><td>Tested</td></tr>
+<tr><th scope="row">Bending with external pressure</th><td>API RP 1111 combined loading</td><td>Workflow 1, installation</td><td>Tested</td></tr>
+<tr><th scope="row">Free span screening</th><td>DNV-RP-F105 vortex-induced vibration onset and allowable span</td><td>Workflow 1, uneven seabed</td><td>Tested</td></tr>
+<tr><th scope="row">Crane tip motion and Hs limit</th><td>Motion at the crane tip from vessel RAOs (DNV-RP-C205 §7.2), then the Hs limit for a motion criterion</td><td>Workflow 2, the limit itself</td><td>Tested; the user supplies the vessel RAOs</td></tr>
+<tr><th scope="row">Splash zone lift</th><td>DNV-RP-H103 §4.3 and §4.4 slamming and varying buoyancy, slack sling check</td><td>Workflow 2, the lift</td><td>Tested; simplified method</td></tr>
+<tr><th scope="row">Monthly production lookup</th><td>BSEE OGOR-A monthly volumes by field or lease</td><td>Workflow 3, step 2 input</td><td>Data work, for worldenergydata</td></tr>
+<tr><th scope="row">Well and field economics</th><td>Net present value and breakeven price for keep, workover, shut-in or plug</td><td>Workflow 3, value of the oil</td><td>Tested, per well</td></tr>
+<tr><th scope="row">Tubular joint stress concentration</th><td>Efthymiou factors (DNV-RP-C203 Appendix B) feeding the existing fatigue tool</td><td>Structural life extension</td><td>Tested</td></tr>
+</tbody>
+<caption>Table 5. Modules to add next, from the digitalmodel library survey of 17 December 2026.</caption>
+</table>
+</div>
+<p>One step has no tested code yet: a lifting dynamic amplification factor to DNV-ST-N001. It is listed as new work rather than a port.</p>
 </section>
 
 <section id="limits" aria-labelledby="limits-h">
 <h2 id="limits-h">5. What it does not do</h2>
 <ul>
-<li>All ten tools are read-only screens. They do not approve a design or replace a qualified engineer's check.</li>
+<li>All twelve tools are read-only screens. They do not approve a design or replace a qualified engineer's check.</li>
 <li>The tools take numbers and short lists, not files. The weather window tool takes at most 300 wave heights.</li>
-<li><code>pipe_burst</code> gives unfactored burst pressure only. It calculates no allowable pressure.</li>
+<li>Burst, collapse and corrosion results are unfactored. No allowable pressure is calculated.</li>
 <li>Each tool has a validity range. An input outside it returns the rule that was broken instead of a number.</li>
 <li>Per the server page, the calculations run on the server and the BSEE table ships with it. The application log records the tool name, duration and status. The server keeps temporary rate-limit counters, and the hosting platform keeps its own request logs. Use public or non-confidential inputs.</li>
 </ul>
@@ -250,26 +453,90 @@ rootPath: "../"
 <p>In Claude Code, run this command in a terminal:</p>
 <pre><code>claude mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp</code></pre>
 <p>In Claude on the web or Claude Desktop, open Customize, Connectors, and add a custom web connector named AceEngineer with the server address. Choose no sign-in, then enable it in the conversation.</p>
-<p>In ChatGPT, open Settings and look for Apps and Connectors, or Plugins. Create a custom connector or MCP server named AceEngineer with the server address and No authentication, then check that it lists ten tools.</p>
+<p>In ChatGPT, open Settings and look for Apps and Connectors, or Plugins. Create a custom connector or MCP server named AceEngineer with the server address and No authentication, then check that it lists twelve tools.</p>
 <p>Availability depends on your plan and workspace permissions. The <a href="https://www.aceengineer.com/mcp/">server page</a> has every step, the OpenAI Codex setup and a sample prompt for each tool.</p>
 </section>
 
-<p class="signoff">Draft for owner review, 16 Dec 2026</p>
+<section id="c5" aria-labelledby="prompt-h">
+<h2 id="prompt-h">7. Reusable prompt</h2>
+<p>Paste this into ChatGPT or Claude once the server is connected and enabled in the chat. It uses plain instructions only, nothing specific to either app. Replace the task line with your own job.</p>
+<pre><code>Make this engineering enjoyable: real numbers, plainly explained.
+
+Task: [describe the job, with units, e.g. "check a 12.75 in by 0.5 in X65 line in 1,000 m of water with a 40 % deep, 8 in long corrosion patch"]
+
+1. Use the connected engineering tools (www.aceengineer.com/api/mcp) for every number they can calculate. Do not estimate a number a tool can calculate.
+2. Before each call, list the inputs you need. Ask me for any I have not given. Do not guess them.
+3. Chain the tools in a sensible order and carry each result into the next step where it applies.
+4. For each step show: tool, inputs, result, warnings and the method reference.
+5. If a step needs a method none of the tools offers, stop there and say so plainly. Tell me which input or method is missing.
+6. Finish with three lines: what the numbers mean, the main assumptions and limits, and the notice "Screening result. Verify with a qualified engineer before use."</code></pre>
+</section>
+
+<p class="signoff">Revised draft for owner review, 17 Dec 2026</p>
+
+<section class="appx" id="c2" aria-labelledby="tools-h">
+<h2 id="tools-h">Appendix A. The twelve tools</h2>
+<p>Table A1 lists the twelve tools the server returned on 17 December 2026.</p>
+<div class="tablewrap">
+<table id="table-a1">
+<thead><tr><th scope="col">Tool</th><th scope="col">What it answers</th><th scope="col">Method reference</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>sn_fatigue_life</code></th><td>Fatigue damage and life of a welded steel detail from a stress-range histogram, with PASS or FAIL</td><td>DNV-RP-C203 S-N curves, Palmgren-Miner</td></tr>
+<tr><th scope="row"><code>weather_window</code></th><td>Calm windows in a wave height series of up to 300 points, and whether an operation fits one</td><td>Wave height persistence in the supplied record</td></tr>
+<tr><th scope="row"><code>scatter_workability</code></th><td>Percentage of sea states in a scatter diagram with Hs at or below the limit for each Tp</td><td>Weighted occurrence in the supplied scatter diagram</td></tr>
+<tr><th scope="row"><code>cathodic_protection_anode_design</code></th><td>Number of aluminium anodes for submerged steel, governed by mass, initial or final current</td><td>DNV-RP-B401</td></tr>
+<tr><th scope="row"><code>decline_and_eur</code></th><td>Exponential or harmonic decline fitted to monthly oil rates, and estimated ultimate recovery</td><td>Arps (1945)</td></tr>
+<tr><th scope="row"><code>bsee_production_lookup</code></th><td>Annual oil, gas and water for a US Gulf federal field or lease, 2005 onward</td><td>BSEE OGOR-A public production files</td></tr>
+<tr><th scope="row"><code>pipe_burst</code></th><td>Unfactored burst pressure of steel pipe, D/t and the formula used</td><td>API RP 1111 Section 4.3.1</td></tr>
+<tr><th scope="row"><code>pipe_collapse</code></th><td>Unfactored external collapse pressure, with the yield and elastic collapse pressures, no ovality</td><td>API RP 1111 Equation (10)</td></tr>
+<tr><th scope="row"><code>corrosion_capacity</code></th><td>Remaining burst capacity with one isolated longitudinal corrosion defect, unfactored</td><td>DNV-RP-F101 Part B</td></tr>
+<tr><th scope="row"><code>submerged_pipe_weight</code></th><td>Net submerged weight per metre, coated diameter and masses per metre</td><td>DNV-RP-F109 clauses 1.5 and 2.3</td></tr>
+<tr><th scope="row"><code>stability_weight</code></th><td>Submerged weight needed for static on-bottom stability, margin and governing check</td><td>DNV-RP-F109 §3.6.2</td></tr>
+<tr><th scope="row"><code>mooring_catenary</code></th><td>Reach, fairlead tension and angle, and suspended and grounded lengths of a mooring line</td><td>Physics LibreTexts §19.3</td></tr>
+</tbody>
+<caption>Table A1. The twelve tools, from the server's live tool list, 17 December 2026.</caption>
+</table>
+</div>
+</section>
 
 <section class="appx" id="sources" aria-labelledby="sources-h">
-<h2 id="sources-h">Sources</h2>
+<h2 id="sources-h">Appendix B. Data and sources</h2>
+<div class="tablewrap">
+<table id="table-b1">
+<thead><tr><th scope="col">Data</th><th scope="col">Source</th><th scope="col">Fetched</th><th scope="col">Terms</th></tr></thead>
+<tbody>
+<tr><th scope="row">Wave record and scatter table, buoy 42040, 2024</th><td>NOAA National Data Buoy Center, <a href="https://www.ndbc.noaa.gov/data/historical/stdmet/42040h2024.txt.gz">historical standard meteorological file</a>; <a href="https://www.ndbc.noaa.gov/faq/measdes.shtml">field definitions</a> (peak period is the dominant wave period, DPD)</td><td>17 Dec 2026</td><td>Public domain, per the <a href="https://www.weather.gov/disclaimer">NWS disclaimer</a> linked from the NDBC site</td></tr>
+<tr><th scope="row">Monthly oil, field EW873, 2023 to Sep 2026</th><td>BSEE Data Center, <a href="https://www.data.bsee.gov/Main/Production.aspx">OGOR-A production files</a>; field to lease list from the <a href="https://www.data.bsee.gov/Main/FieldReserves.aspx">field names master list</a></td><td>17 Dec 2026</td><td>Public information that may be distributed or copied, per the <a href="https://www.bsee.gov/site-page/disclaimer">BSEE disclaimer</a></td></tr>
+<tr><th scope="row">Annual volumes in the server</th><td>BSEE OGOR-A files bundled with the server, retrieved 25 Nov 2026</td><td>Live call, 17 Dec 2026</td><td>As above</td></tr>
+</tbody>
+<caption>Table B1. Public data used in Section 3.</caption>
+</table>
+</div>
 <ul>
-<li><a href="https://www.aceengineer.com/mcp/">AceEngineer MCP server page</a>, setup, tools and data handling.</li>
-<li><a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/mcp-server">Server source</a> and <a href="https://github.com/vamseeachanta/digitalmodel">digitalmodel</a>, the library the methods are adapted from.</li>
-<li>Catenary: <a href="https://phys.libretexts.org/@go/page/92208">Physics LibreTexts §19.3, The Catenary</a>.</li>
-<li>Burst pressure: API RP 1111, Section 4.3.1, as implemented by digitalmodel.</li>
+<li><a href="https://www.aceengineer.com/mcp/">Server page</a>, setup, tools and data handling. <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/mcp-server">Server source</a> and <a href="https://github.com/vamseeachanta/digitalmodel">digitalmodel</a>, the library the methods are adapted from.</li>
+<li>Arps, J.J., Analysis of Decline Curves, Trans. AIME 160, 1945. DNVGL-ST-N001 (June 2016) Sec. 2.6.7.1, as cited by the weather window tool. DNV-RP-F101, DNV-RP-F109, DNV-RP-C203, DNV-RP-B401 and API RP 1111, as cited by each tool.</li>
 <li>Setup guides: <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude custom connectors</a> · <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">custom MCP servers in ChatGPT</a>.</li>
 </ul>
 </section>
 
+<section class="appx" id="review-comments" aria-labelledby="review-h">
+<h2 id="review-h">Appendix C. Owner review comments and how they were handled</h2>
+<p>Comments from the owner review saved on 17 December 2026, each with the text it was attached to. The full wording is kept in the page source.</p>
+<ol>
+<li><strong>On the key message</strong> (“An AI assistant can now run a screening calculation instead of estimating one.”): add an engineering quality report. <em>Handled:</em> <a href="#c1">Section 2</a>, with Figure 2 and Table 1 from a live check of all 76 reference cases.</li>
+<li><strong>On “2. The tools”</strong>: move it to the appendix, it is too detailed. <em>Handled:</em> <a href="#c2">Appendix A</a>, now with twelve tools.</li>
+<li><strong>On “AceEngineer” in the example prompt</strong>: lead with making engineering enjoyable again, so the server becomes the one people reach for when they want an enjoyable engineering answer. <em>Handled:</em> <a href="#c3">new title and key message</a>, <a href="#enjoyable">Section 1</a>; the company name now appears only where it is needed to connect the server.</li>
+<li><strong>On “4. Two worked examples, run live”</strong>: use harder, multi-step workflows and get more modules in. <em>Handled:</em> <a href="#c4">Section 3</a>, three chained workflows on real public data, and <a href="#next">Section 4</a>, the modules to add next.</li>
+<li><strong>On “6. How to add it”</strong>: end with one reusable prompt that works in both ChatGPT and Claude. <em>Handled:</em> <a href="#c5">Section 7</a>.</li>
+</ol>
+</section>
+
 <section class="revhist" id="revision-history" aria-labelledby="rev-heading">
 <p class="label" id="rev-heading">Revision history</p>
-<ul><li>r1, 16 December 2026: First draft for owner review. Tool list and both examples taken from live calls to the server on 16 December 2026.</li></ul>
+<ul>
+<li>r2, 17 December 2026: Owner review comments applied (Appendix C). New title and key message on enjoyable engineering; engineering quality report with a live check of all 76 reference cases; three multi-step workflows run live on NOAA and BSEE public data, replacing the two single examples of r1; modules to add next; tool table moved to Appendix A and updated to twelve tools; reusable prompt added; data sources tabled.</li>
+<li>r1, 16 December 2026: First draft for owner review. Tool list and both examples taken from live calls to the server on 16 December 2026.</li>
+</ul>
 </section>
 
 <p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>

@@ -110,6 +110,11 @@
         "testMatch": ["<rootDir>/tests/js/metadata.test.js"]
       },
       {
+        "displayName": "landman-work",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/landman-work.test.js"]
+      },
+      {
         "displayName": "node",
         "testMatch": ["<rootDir>/tests/js/build.test.js"]
       },

@@ -486,13 +486,13 @@ def growth_values(model: dict, ref: list[dict]) -> str:
 
 
 def tornado_label(factor: str, model: dict) -> str:
-    established = {f["factor"]: f["established"] for f in model["factors"]}
+    established = {f["factor"]: f["range_excludes_one"] for f in model["factors"]}
     if factor.startswith("Region: "):
         region = factor.split(": ", 1)[1]
-        return ("Australia" if region == "australia" else "Other region") + ", not North America"
+        return "In Australia" if region == "australia" else "In another region"
     key = {"Brownfield": "brownfield", "Floating": "floating"}.get(factor)
     if key and not established[key]:
-        return f"{factor} (not established)"
+        return f"{factor} (range includes no change)"
     return factor
 
 
@@ -507,7 +507,7 @@ def tornado(model: dict) -> str:
     rh = 40
     top = 60
     H = top + rh * len(bars) + 56
-    desc = "; ".join(f"{b['factor']}: {num(b['low_usd_bn'])} to {num(b['high_usd_bn'])} billion" for b in bars)
+    desc = "; ".join(f"{tornado_label(b['factor'], model)}: {num(b['low_usd_bn'])} to {num(b['high_usd_bn'])} billion" for b in bars)
     out = [
         f'<svg class="chart" viewBox="0 0 760 {H}" role="img" aria-labelledby="ft-t ft-d" xmlns="http://www.w3.org/2000/svg" {FONT}>',
         '<title id="ft-t">Figure 9. What moves the cost of a typical 10 mtpa terminal: one factor at a time</title>',
@@ -527,9 +527,10 @@ def tornado(model: dict) -> str:
         y = top + i * rh
         out.append(t(238, y + 18, tornado_label(b["factor"], model), "c-ink", "end"))
         if b["note"]:
-            out.append(t(238, y + 33, b["note"], "c-mut", "end", ' font-size="11"'))
+            note = b["note"].replace("of completed North American projects", "of completed, North America")
+            out.append(t(238, y + 33, note, "c-mut", "end", ' font-size="11"'))
         a, c = X(b["low_usd_bn"]), X(b["high_usd_bn"])
-        out.append(f'<g class="pt"><title>{escape(b["factor"])}: {num(b["low_usd_bn"])} to {num(b["high_usd_bn"])} bn</title>')
+        out.append(f'<g class="pt"><title>{escape(tornado_label(b["factor"], model))}: {num(b["low_usd_bn"])} to {num(b["high_usd_bn"])} bn</title>')
         if b["low_usd_bn"] < base - 1e-9:
             out.append(f'<rect class="t-lo" x="{a:.1f}" y="{y + 6}" width="{max(1.0, X(base) - a):.1f}" height="18" rx="2"/>')
         if b["high_usd_bn"] > base + 1e-9:
@@ -643,7 +644,7 @@ def facility(model: dict, train: dict) -> str:
     o.extend(marks)
     # Cost stack
     y0 = 430
-    o.append(t(10, y0, f"Where the USD {num(total)} bn goes (plant cost by area, shares from a published average)", "c-ink", extra=' font-weight="600"'))
+    o.append(t(10, y0, f"Where the USD {num(total)} bn goes (split by published average shares of plant cost)", "c-ink", extra=' font-weight="600"'))
     x = 10.0
     scale = 740 / total
     for i, (k, label, s) in enumerate(AREA_SHARES):
@@ -654,7 +655,7 @@ def facility(model: dict, train: dict) -> str:
             o.append(t(x + w / 2, y0 + 28, f"{label} {s}%", "c-ink", "middle", ' font-size="11.5"'))
         x += w
     o.append(t(10, y0 + 54, "Narrow segments: gas treatment 7%, fractionation 3%, site preparation 1%.", "c-mut", extra=' font-size="11.5"'))
-    o.append(t(10, y0 + 70, "Outside the plant cost: feed pipeline, financing during construction, owner's reserve.", "c-mut", extra=' font-size="11.5"'))
+    o.append(t(10, y0 + 70, "The total follows the bases projects reported, some with a feed pipeline or financing; the split uses plant-only shares.", "c-mut", extra=' font-size="11.5"'))
     # Key
     keys = (
         "1 Offtake and finance: long-term sales contracts and lenders set the FID date.",
@@ -675,14 +676,15 @@ def facility(model: dict, train: dict) -> str:
 # Blocks
 # ---------------------------------------------------------------------------
 
+R12 = '<a href="#ref-12">[12]</a>'
 PUBLISHED = {  # factor -> published comparison, OIES NG 137 (2018), ref 12
-    "brownfield": "0.67 (USD 700 against 1,050 per tpa, US) [12]",
-    "floating": "0.57 to 1.9 (USD 600 to 2,000 per tpa by design) [12]",
+    "brownfield": f"0.67 (USD 700 against 1,050 per tpa, US) {R12}",
+    "floating": f"0.57 to 1.9 (USD 600 to 2,000 per tpa by design) {R12}",
     "integrated_upstream": "scope-dependent; not given as one factor",
     "scope_unknown": "not applicable",
-    "australia": "1.34 to 1.72 (Queensland, NW Australia) [12]",
-    "other_region": "1.25 to 1.29 (Yamal, PNG) [12]",
-    "log_capacity": "0.7 generic rule, said not to apply to standard trains [12]",
+    "australia": f"1.34 to 1.72, plant only (Queensland, NW Australia) {R12}",
+    "other_region": f"1.25 to 1.29, plant only (Yamal, PNG) {R12}",
+    "log_capacity": f"total cost to the power 0.7, a generic rule said not to apply to standard trains {R12}",
 }
 
 
@@ -785,7 +787,7 @@ def blocks() -> dict[str, str]:
     )
     ov = model["overrun"]
     body = []
-    rows_ = [r for r in ref if r["STATUS"] in ("under_construction", "partially_operating", "sanctioned") and r["FID_COST_USD_MM"]]
+    rows_ = [r for r in ref if r["STATUS"] in ("under_construction", "partially_operating", "sanctioned") and r["FID_COST_USD_MM"] and r["COST_SCOPE_CLASS"] != "epc_only"]
     rows_.sort(key=lambda r: (r["REGION"] != "north_america", r["FID_YEAR"], r["LNG_PROJECT"]))
     for r in rows_:
         fid = float(r["FID_COST_USD_MM"]) / 1000
@@ -798,20 +800,20 @@ def blocks() -> dict[str, str]:
             st.get("REPORTED", "no update found"),
         ], left={0, 5}))
     out["tbl-conditioned"] = html_table(
-        "table-6", "Table 6. Projects now being built: FID budget and what the completed-project record implies, USD billion, nominal",
+        "table-6", "Table 6. Projects being built with a US dollar FID budget: what the completed-project record implies, USD billion, nominal",
         ["Project", "FID", "FID budget", "P50 to P80, matched region", "P80, all completed", "Reported since FID"], body,
         f"Matched region: North American projects use the {ov['north_america']['n']} completed North American projects (P50 {num(ov['north_america']['quantiles']['P50'], 0)}%, P80 {num(ov['north_america']['quantiles']['P80'], 0)}%); "
         f"others use the {ov['outside_north_america']['n']} completed projects elsewhere (P50 {num(ov['outside_north_america']['quantiles']['P50'], 0)}%, P80 {num(ov['outside_north_america']['quantiles']['P80'], 0)}%). "
-        f"All completed: {ov['all']['n']} projects, P80 {num(ov['all']['quantiles']['P80'], 0)}%. These are what the record implies, not forecasts of any one project. FID budgets are the table's announced cost, which differs in scope between projects (Table 2).",
+        f"All completed: {ov['all']['n']} projects, P80 {num(ov['all']['quantiles']['P80'], 0)}%. These are what the record implies, not forecasts of any one project: they ignore how far each project has progressed. Growth in the record is nominal, so it includes inflation during construction. FID budgets are the table's announced cost, which differs in scope between projects (Table 2); Golden Pass is held at the USD 10 bn announced, so its growth is 16% here and 25% against the USD 9.25 bn EPC price in Table 5. EPC-only figures are left out.",
         left={0, 5},
     )
     out["fig-facility"] = figure(
         8, facility(model, train),
         "A typical two-train Gulf Coast terminal: where the money goes and where the limits bite",
-        f"Schematic, not to scale. The total is the cost tool's median for a 10 mtpa North American greenfield plant in 2026 dollars (<a href=\"#s5\">Section 5</a>); "
-        "it is split by the published average shares of plant cost by area <a href=\"#ref-3\">[3]</a>. Compression power, fuel, storage and cargoes come from the train energy balance "
+        f"Schematic, not to scale. The total is the cost tool's median for a 10 mtpa North American greenfield plant in 2026 dollars (<a href=\"#s5\">Section 5</a>), on the bases its reference projects reported, which for some include a feed pipeline or financing. "
+        "It is split by the published average shares of plant-only cost by area <a href=\"#ref-3\">[3]</a>, so the split is approximate. Compression power, fuel, storage and cargoes come from the train energy balance "
         "<a href=\"#ref-101\">[101]</a> with cited inputs: 35 MW of shaft power per mtpa <a href=\"#ref-103\">[103]</a>, 41% gas turbine efficiency, two 160,000 m³ tanks and 173,000 m³ carriers <a href=\"#ref-12\">[12]</a>, "
-        "and LNG at about 450 kg/m³ <a href=\"#ref-104\">[104]</a>. Driver fuel is only part of plant fuel use, which EIA puts at 7 to 15% of feed gas <a href=\"#ref-83\">[83]</a>.",
+        "and LNG at about 450 kg/m³ <a href=\"#ref-104\">[104]</a>; tank hours use gross tank volume. Driver fuel is only part of plant fuel use, which EIA puts at 7 to 15% of feed gas <a href=\"#ref-83\">[83]</a>.",
     )
     m = model["model"]
     body = []
@@ -824,14 +826,16 @@ def blocks() -> dict[str, str]:
     factors = {f["factor"]: f for f in model["factors"]}
     for k in order:
         f = factors[k]
-        verdict = "established" if f["established"] else "not established"
+        verdict = "yes" if f["range_excludes_one"] else "no"
         body.append(row([labels[k], f"{f['multiplier']:.2f}", f"{f['low']:.2f} to {f['high']:.2f}", str(f["projects"]), verdict, PUBLISHED[k]], left={0, 4, 5}, header_first=True))
     out["tbl-factors"] = html_table(
         "table-7", "Table 7. What drives the cost per tonne: multipliers fitted to the project list",
-        ["Factor", "Multiplier", "80% range", "Projects", "From this data", "Published comparison"], body,
+        ["Factor", "Multiplier", "80% range", "Projects", "Range excludes 1", "Published comparison"], body,
         f"Fitted by least squares on the log of cost per tpa in 2026 dollars, {m['n']} projects, R² {m['r_squared']:.2f}, residual standard deviation {m['residual_sd']:.2f} (a factor of about {math.exp(m['residual_sd']):.2f}). "
         f"Base: USD {num(m['base_usd_per_tpa'], 0)} per tpa for a 10 mtpa North American greenfield onshore plant. The scale row is the multiplier on cost per tpa when capacity doubles; total cost rises with capacity to the power {m['scale_exponent']:.2f}. "
-        "Established means the 80% range excludes 1. Excluded rows and reasons are in the tool output; costs not in US dollars are left out rather than converted.",
+        "Range excludes 1 is a two-sided test at the 20% level, not proof of an effect. Every Australian row reports cost including upstream wells and pipelines, and every other non-North American row reports it with upstream or with scope not stated, so the region multipliers cannot be separated from scope or from the 2009 to 2012 boom; Table 8 therefore quotes those regions on the basis they reported. "
+        "One project carries the floating factor, so no floating result is drawn from it. Some rows are related phases of one site (for example Rio Grande Trains 4 and 5), so the fit overstates its own precision. "
+        "Calcasieu Pass and Corpus Christi Stage 3 are not in the fit: the table holds only financing-based figures for them, outside its cost columns. Costs not in US dollars are left out rather than converted; excluded rows and reasons are in the tool output.",
         left={0, 4, 5},
     )
     body = []
@@ -850,8 +854,8 @@ def blocks() -> dict[str, str]:
     out["fig-tornado"] = figure(
         9, tornado(model),
         "What moves the cost of a typical 10 mtpa terminal: one factor at a time",
-        "Each bar changes one input of the typical case in Table 8 and keeps the rest. Capacity runs from 5 to 20 mtpa; regions and plant types use the fitted multipliers in Table 7; "
-        "estimate uncertainty is the 80% prediction range; overrun after FID spans the 10th to 90th percentile of completed projects (Figure 7); the feed pipeline adds the ratio of pipeline to plant cost reported for Louisiana LNG <a href=\"#ref-39\">[39]</a>. Bars do not add.",
+        "Each bar changes one input of the typical case in Table 8 and keeps the rest. Capacity runs from 5 to 20 mtpa; the region bars move the plant to Australia or another region and quote it on the basis those projects reported, including upstream (Table 7); "
+        "brownfield uses its fitted multiplier, whose range includes no change; estimate uncertainty is the 80% prediction range; overrun after FID spans the 10th to 90th percentile of completed North American projects (Figure 7). No floating bar is drawn: one project carries that factor. Bars do not add.",
     )
     return out
 

@@ -88,7 +88,7 @@ test('Table 8, Figure 9 and the text show the cost tool output as run', () => {
   const bars = article.querySelectorAll('#figure-9 .pt');
   expect(bars).toHaveLength(model.sensitivity.length);
   model.sensitivity.forEach((b, i) => {
-    expect(bars[i].querySelector('title').textContent).toBe(`${b.factor}: ${fmt(b.low_usd_bn)} to ${fmt(b.high_usd_bn)} bn`);
+    expect(bars[i].querySelector('title').textContent).toMatch(new RegExp(`: ${fmt(b.low_usd_bn)} to ${fmt(b.high_usd_bn)} bn$`));
   });
   expect(article.querySelector('.summary').textContent).toContain(`USD ${fmt(typical.total_usd_bn)} billion`);
 });
@@ -100,10 +100,12 @@ test('Table 7 gives every fitted factor with its range and support', () => {
     const row = table.find(r => r[1] === f.multiplier.toFixed(2) && r[2] === `${f.low.toFixed(2)} to ${f.high.toFixed(2)}`);
     expect(row).toBeDefined();
     expect(row[3]).toBe(String(f.projects));
-    expect(row[4]).toBe(f.established ? 'established' : 'not established');
+    expect(row[4]).toBe(f.range_excludes_one ? 'yes' : 'no');
   }
   const m = model.model;
   expect(article.querySelector('#table-7').parentElement.textContent).toContain(`${m.n} projects, R² ${m.r_squared.toFixed(2)}`);
+  expect(article.querySelector('#figure-9').textContent).not.toMatch(/Floating/);
+  expect(rows('table-8').map(r => r[0]).join(' ')).not.toMatch(/floating/i);
 });
 
 test('Figure 7 and Table 6 use the completed-project record from the tool', () => {

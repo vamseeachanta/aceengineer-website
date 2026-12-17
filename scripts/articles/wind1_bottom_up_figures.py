@@ -51,6 +51,7 @@ def arrow_right(x1: float, x2: float, y: float) -> list[str]:
 
 def fig_layers(r: dict) -> str:
     e, f, c = r["energy"], r["foundation"], r["cost"]
+    w50 = next(v["wave"] for k, v in f["load"]["cases"].items() if k.startswith("E-2"))
     wake = e["wakes"][e["main_wake_model"]]["wake_loss_pct"]
     vdays = sum(op["elapsed_days"] for op in r["installation"]["campaign"])
     layers = [
@@ -58,7 +59,7 @@ def fig_layers(r: dict) -> str:
         ("Resource", "resource.py", f"Weibull k {r['resource']['weibull_hub']['k']:.2f}, A {r['resource']['weibull_hub']['A']:.1f} m/s"),
         ("Turbine", "power_curve.py", f"gross capacity factor {100 * e['gross_cf']:.1f}%"),
         ("Wake", "wake.py", f"wake loss {wake:.1f}% (Gaussian model)"),
-        ("Waves", "waves.py", f"{f['design_wave_height_m']:.1f} m wave: {f['wave']['mudline_moment_knm'] / 1000:.0f} MN m at seabed"),
+        ("Waves", "waves.py", f"{w50['wave_height_m']:.1f} m wave: {w50['mudline_moment_knm'] / 1000:.0f} MN m at seabed"),
         ("Foundation", "monopile.py", f"{f['diameter_m']:.1f} m pile, {f['wall_mm']:.0f} mm wall, {fmt(f['mass_t'])} t"),
         ("Installation", "installation.py", f"{fmt(vdays)} vessel days with weather"),
         ("Cost", "costing.py", f"{fmt(c['total_usd_per_kw'])} USD/kW, {r['lcoe']['fcr_usd_per_mwh']:.0f} USD/MWh"),
@@ -154,9 +155,9 @@ MARKS = {"circle": lambda x, y, c: f'<circle class="{c}" cx="{x:.1f}" cy="{y:.1f
 
 def fig_horns_rev(b: dict) -> str:
     series = [("Measured, UpWind WP8", b["measured"], "m-ink", "l-ink", "circle", ""),
-              (f"Gaussian, 5° direction spread (RMS {b['gaussian_sigma5']['rms']:.3f})", b["gaussian_sigma5"]["row"], "m-us", "l-us", "square", ""),
-              (f"Jensen, 5° direction spread (RMS {b['jensen_sigma5']['rms']:.3f})", b["jensen_sigma5"]["row"], "m-au", "l-au", "triangle", ""),
-              (f"Gaussian, no spread (RMS {b['gaussian_sigma0']['rms']:.3f})", b["gaussian_sigma0"]["row"], "m-ot", "l-ot", "diamond", ' stroke-dasharray="6 4"')]
+              (f"Gaussian, 5° spread fitted (RMS {b['gaussian_sigma5']['rms']:.3f})", b["gaussian_sigma5"]["row"], "m-us", "l-us", "square", ""),
+              (f"Jensen, 5° spread fitted (RMS {b['jensen_sigma5']['rms']:.3f})", b["jensen_sigma5"]["row"], "m-au", "l-au", "triangle", ""),
+              (f"Gaussian, ±2.5° bin only (RMS {b['gaussian_sigma0']['rms']:.3f})", b["gaussian_sigma0"]["row"], "m-ot", "l-ot", "diamond", ' stroke-dasharray="6 4"')]
     x0, x1, y0, y1, vmin, vmax = 90, 730, 70, 350, 0.3, 1.05
     X = lambda i: x0 + (x1 - x0) * i / 9  # noqa: E731
     Y = lambda v: y1 - (y1 - y0) * (v - vmin) / (vmax - vmin)  # noqa: E731
@@ -277,23 +278,27 @@ def table_sectors(r: dict) -> str:
                  f"<strong>{e['wakes']['jensen']['wake_loss_pct']:.1f}</strong>"])
     return _table("table-9", "Table 9. Wake loss by wind direction for the 600 MW farm, 2023 buoy record",
                   ["Wind from (degrees)", "Share of hours (%)", "Gaussian wake loss (%)", "Jensen wake loss (%)"], rows,
-                  "Losses are energy weighted within each sector. Directions along the grid rows (90 and 270 degrees) and "
-                  "diagonals lose most. Computed by <code>digitalmodel.wind_energy</code> from the hourly record.")
+                  "Losses are energy weighted within each sector. They are largest when the wind blows along the grid lines "
+                  "from the east, south or west. Wind along the grid from the north loses less: in 2023 northerly winds were "
+                  "mostly strong, and a waked turbine above rated speed still makes full power. Computed by "
+                  "<code>digitalmodel.wind_energy</code> from the hourly record.")
 
 
 def table_monopile(r: dict) -> str:
     f = r["foundation"]
+    gov = f["load"]["governing_case"].split(" ")[0]
     rows = [["Water depth (m)", f"{r['site']['water_depth_m']:.0f}", "30", "not stated in the source"],
             ["Outer diameter (m)", f"{f['diameter_m']:.1f}", "10.0", "8.0 to 9.6"],
             ["Wall thickness (mm)", f"{f['wall_mm']:.0f}", "41 to 55", "80 to 114"],
             ["Pile length (m)", f"{f['pile_length_m']:.0f}", "90", "84.7"],
             ["Steel mass per pile (t)", fmt(f["mass_t"]), "1,318", "about 1,590 (average, derived)"],
-            ["First natural frequency (Hz)", f"{f['f1_hz']:.3f}", "0.17", "not published"]]
+            ["First natural frequency (Hz)", f"{f['f1_hz']:.3f}", "0.17", "not published"],
+            ["What sets the pile", f"{f['governs']}, load case {gov}", "frequency limit (WISDEM sizing)", "not published"]]
     return _table("table-10", "Table 10. Screening monopile from the workflow against a reference design and a built project",
                   ["Item", "Workflow screen, IEA 15 MW, 34 m", "IEA 15 MW reference design", "Vineyard Wind 1, 13 MW, as built"], rows,
                   "IEA values from NREL/TP-5000-75698 <a href=\"#ref-62\">[62]</a>. Vineyard Wind 1 values from the fabricator's "
                   "reference list: diameter, wall and length ranges, and 98,320 t for the order, divided here by 62 turbines "
-                  "<a href=\"#ref-70\">[70]</a>.")
+                  "<a href=\"#ref-70\">[70]</a>. The screen uses a constant wall and an embedment of 4.5 diameters; real piles taper the wall.")
 
 
 def table_installation(r: dict) -> str:
@@ -302,14 +307,15 @@ def table_installation(r: dict) -> str:
     rows = []
     for op in r["installation"]["campaign"]:
         lim = f"Hs {op['hs_limit_m']:.1f} m" + (f", wind {op['wind_limit_ms']:.0f} m/s" if op["wind_limit_ms"] else "")
-        rows.append([esc(op["operation"]), names[op["vessel"]], f"{op['units']}", lim, f"{op['workability_pct']:.0f}",
+        rows.append([esc(op["operation"]), names[op["vessel"]], f"{op['start_day']:.0f}", f"{op['units']}", lim, f"{op['workability_pct']:.0f}",
                      fmt(op["working_hours"]), fmt(op["port_transit_hours"]), fmt(op["waiting_hours"]), f"{op['elapsed_days']:.0f}"])
     return _table("table-11", "Table 11. Installation campaign simulated hour by hour on the 2023 sea states, starting 1 April",
-                  ["Operation", "Vessel", "Units", "Weather limit", "Workable hours (%)", "Working hours", "Port and transit hours",
+                  ["Operation", "Vessel", "Starts (day)", "Units", "Weather limit", "Workable hours (%)", "Working hours", "Port and transit hours",
                    "Waiting on weather (hours)", "Elapsed days"], rows,
                   "Step times, vessel limits and transit speeds are the defaults of NREL's open-source ORBIT model "
                   "<a href=\"#ref-63\">[63]</a>; the 100 km port distance is assumed. Each step needs its own unbroken weather window. "
-                  "Array and export cables share one vessel.", left_cols=2)
+                  "Turbines follow the foundations; export cables follow the array cables on the same vessel. Day 0 is 1 April 2023. "
+                  "Vessel cost adds 7 mobilisation days per vessel (assumed).", left_cols=2)
 
 
 def table_cost(r: dict) -> str:

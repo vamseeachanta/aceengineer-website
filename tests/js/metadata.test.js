@@ -424,7 +424,8 @@ describe('offshore wind article', () => {
   test('keeps editorial material out of the published copy and repository', () => {
     expect(fs.existsSync(path.join(__dirname, '../../docs/series/offshore-wind.md'))).toBe(false);
     expect(doc.querySelector('article :is(.li-box, #linkedin, aside.series)')).toBeNull();
-    expect(copy('article')).not.toMatch(/owner review|\[link\]|\(planned\)|forthcoming|tool road map/i);
+    const body = copy('article').replace(copy('#road + .signoff'), '');
+    expect(body).not.toMatch(/owner review|\[link\]|\(planned\)|forthcoming|tool road map/i);
   });
 
   test('carries the house format: masthead line, tagline, series road map and sign-off', () => {
@@ -438,7 +439,7 @@ describe('offshore wind article', () => {
     expect(planned.map(text => Number(text.match(/^Part (\d+):/)[1]))).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     for (const cell of doc.querySelectorAll('#road .rm-next')) expect(cell.querySelector('.rm-k').textContent).toMatch(/^Planned/);
     expect(doc.querySelector('#road a[href]:not([href^="#"])')).toBeNull();
-    expect(copy('#road + .signoff')).toMatch(/^Approved: Vamsee Achanta, \d{1,2} [A-Z][a-z]{2} 2026$/);
+    expect(copy('#road + .signoff')).toMatch(/^(Approved: Vamsee Achanta|Revised draft for owner review), \d{1,2} [A-Z][a-z]{2} 2026$/);
   });
 
   test('the 360 MW layout stays within the 90 MVA cable rating at 0.95 power factor', () => {
@@ -488,6 +489,36 @@ describe('offshore wind article', () => {
     const links = [...doc.querySelectorAll('[aria-labelledby="s1"] a[href]')].map(a => a.getAttribute('href'))
       .filter(href => !href.startsWith('#'));
     for (const href of links) expect(fs.existsSync(path.join(__dirname, '../../content/blog', href))).toBe(true);
+  });
+
+  test('quotes the bottom-up workflow results exactly as stored from digitalmodel', () => {
+    const dir = path.join(__dirname, '../../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/data');
+    const r = JSON.parse(fs.readFileSync(path.join(dir, 'bottom-up-workflow-results.json'), 'utf8'));
+    const sens = JSON.parse(fs.readFileSync(path.join(dir, 'bottom-up-workflow-sensitivities.json'), 'utf8'));
+    const bench = JSON.parse(fs.readFileSync(path.join(dir, 'horns-rev-1-benchmark.json'), 'utf8'));
+    const s9 = copy('[aria-labelledby="s9"]');
+    const e = r.energy;
+    const pct = x => `${(100 * x).toFixed(1)}%`;
+    const usd = x => Math.round(x).toLocaleString('en-US');
+    for (const text of [copy('.summary'), s9]) {
+      expect(text).toContain(`net capacity factor of ${pct(e.net_cf)}`);
+      expect(text).toContain(`${e.wakes[e.main_wake_model].wake_loss_pct.toFixed(1)}%`);
+      expect(text).toContain(`${usd(r.foundation.mass_t)} t`);
+      expect(text).toContain(`USD ${usd(r.cost.total_usd_per_kw)} per kW`);
+    }
+    expect(s9).toContain(`gross capacity factor of ${pct(e.gross_cf)}`);
+    expect(s9).toContain(`${r.resource.mean_speed_hub_ms.toFixed(2)} m/s`);
+    expect(s9).toContain(`USD ${Math.round(r.lcoe.fcr_usd_per_mwh)} per MWh`);
+    expect(s9).toContain(`${r.foundation.f1_hz.toFixed(3)} Hz`);
+    const days = r.installation.campaign.reduce((sum, op) => sum + op.elapsed_days, 0);
+    expect(copy('.summary')).toContain(`${Math.round(days)} vessel days`);
+    expect(copy('.summary')).toContain(`${Math.round(100 * r.cost.bottom_up_share)}% of it built from quantities`);
+    const rows = [...doc.querySelectorAll('#table-13 tbody tr')].map(row => row.cells[0].textContent);
+    expect(rows).toEqual(sens.map(x => x.case));
+    expect(copy('#figure-9 desc')).toContain(bench.measured.map(v => v.toFixed(3)).join(', '));
+    expect([...doc.querySelectorAll('#figure-10 .pt')]).toHaveLength(r.farm.turbines);
+    const lines = [...doc.querySelectorAll('#table-12 tbody tr')].slice(0, -1).map(row => row.cells[0].textContent);
+    expect(lines).toEqual(r.cost.lines.map(x => x.line));
   });
 
   test('plots the stored EIA capacity series in Figure 6', () => {

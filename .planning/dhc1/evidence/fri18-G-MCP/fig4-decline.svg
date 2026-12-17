@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 390" role="img" aria-labelledby="f4-title" aria-describedby="f4-desc">
 <title id="f4-title">Figure 4. Field EW873 monthly oil rate, May 2024 to September 2026, with the two decline forecasts</title>
-<desc id="f4-desc">Dots show 29 monthly rates falling from about 8,500 to about 6,100 bopd. The exponential forecast, a solid line, falls to the 500 bopd limit after 185 months. The harmonic forecast, a dashed line, flattens and is still near 1,200 bopd after ten years.</desc>
+<desc id="f4-desc">Dots show 29 monthly rates falling from about 8,500 to about 6,100 bopd. Two forecasts run on to 2036. After ten years the exponential forecast, a solid line, is near 1,200 bopd and the harmonic forecast, a dashed line, near 2,500 bopd. The exponential reaches the 500 bopd limit about 2042, off the chart.</desc>
 <rect width="640" height="390" fill="#ffffff"/>
 <g font-family="Segoe UI,Arial,sans-serif">
 <line x1="70" x2="616" y1="316.0" y2="316.0" stroke="#d5dde5"/>

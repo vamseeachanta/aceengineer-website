@@ -80,8 +80,9 @@ def fig4():
            '<title id="f4-title">Figure 4. Field EW873 monthly oil rate, May 2024 to September 2026, '
            'with the two decline forecasts</title>',
            '<desc id="f4-desc">Dots show 29 monthly rates falling from about 8,500 to about 6,100 bopd. '
-           'The exponential forecast, a solid line, falls to the 500 bopd limit after 185 months. '
-           'The harmonic forecast, a dashed line, flattens and is still near 1,200 bopd after ten years.</desc>',
+           'Two forecasts run on to 2036. After ten years the exponential forecast, a solid line, is near 1,200 bopd '
+           'and the harmonic forecast, a dashed line, near 2,500 bopd. The exponential reaches the 500 bopd limit '
+           'about 2042, off the chart.</desc>',
            f'<rect width="{W}" height="{H + 10}" fill="#ffffff"/>', f'<g {FONT}>']
     for v in range(0, 10001, 2000):
         out.append(f'<line x1="{L}" x2="{W - R}" y1="{y(v):.1f}" y2="{y(v):.1f}" stroke="{GRID}"/>')

@@ -231,8 +231,8 @@ C5 [anchor: heading "6. How to add it"]
 <figcaption>Figure 2. Three layers of checks behind every tool.</figcaption>
 </figure>
 <ul>
-<li><strong>Reference values.</strong> For nine tools the expected numbers come straight from the digitalmodel function the tool was adapted from, run at a recorded commit with the source file's SHA-256 checksum. Where the library has its own reference test, the case follows it, for example the X65 burst and collapse examples and the X52 corrosion hand calculation. For anode design and weather window, the expected values are independent calculations written to the standard's clauses rather than library output. The BSEE lookup is checked against its source files, which carry SHA-256 checksums.</li>
-<li><strong>Port check.</strong> The server's test suite (343 tests, all passing on this revision) compares every result field with the reference to a relative tolerance of 10<sup>&minus;9</sup>. Counts and volumes must match exactly. Warnings and method references must match word for word, and each tool must refuse at least one invalid input with the expected message.</li>
+<li><strong>Reference values.</strong> For nine tools the expected numbers come from the digitalmodel function the tool was adapted from; for seven of them the run is recorded with the library commit and the source file's SHA-256 checksum. Where the library has its own reference test, the case follows it, for example the X65 burst and collapse examples and the X52 corrosion hand calculation. For anode design and weather window, the expected values are independent calculations written to the standard's clauses rather than library output. The BSEE lookup is checked against its source files, which carry SHA-256 checksums.</li>
+<li><strong>Port check.</strong> The server's test suite (343 tests, all passing on this revision) compares every result field with the reference to a relative tolerance of 10<sup>&minus;9</sup>. Counts and volumes must match exactly. Warnings and method references must match word for word, and every tool except weather window, which refuses only on its input schema, must refuse at least one invalid input with the expected message.</li>
 <li><strong>Live check.</strong> A script in the site repository (<code>scripts/mcp-live-check.js</code>) sends every case to the live server and applies the same comparison. Table 1 gives the result of the run at 19:12 UTC on 17 December 2026, against server commit <code>845f969</code>.</li>
 </ul>
 <div class="tablewrap">
@@ -263,22 +263,22 @@ C5 [anchor: heading "6. How to add it"]
 <h2 id="workflows-h">3. Three workflows run live</h2>
 <p>Single calculations are easy for any assistant to fake. Real jobs chain several checks, so the examples below are chained. Every tool call was sent to the live server on 17 December 2026 between 19:13 and 19:16 UTC, and the full responses are kept with the article's source files. Each result carried the notice “Screening result. Verify with a qualified engineer before use.”</p>
 
-<h3 id="wf-pipeline">3.1 Is a corroded 12 in export line still fit, from burst to stability?</h3>
-<p>The line is 12.75 in (323.85 mm) by 0.5 in (12.7 mm) X65 steel (SMYS 448.16 MPa, SMTS 530.9 MPa) in 1,000 m of water, with a 50 mm concrete coat of 3,040 kg/m³ and gas contents of 100 kg/m³. An inspection has found one corrosion patch 0.2 in (5.08 mm, 40 % of wall) deep and 8 in long. The inputs are illustrative, not from a real line.</p>
+<h3 id="wf-pipeline">3.1 How much capacity does a corroded 12 in export line keep?</h3>
+<p>The line is 12.75 in (323.85 mm) by 0.5 in (12.7 mm) X65 steel (SMYS 448.16 MPa, SMTS 530.9 MPa) in 1,000 m of water, with a 50 mm concrete coat of 3,040 kg/m³ and gas contents of 100 kg/m³. An inspection has found one corrosion patch 0.2 in (5.08 mm, 40 % of wall) deep and 8 in (203 mm) long. The inputs are illustrative, not from a real line.</p>
 <div class="tablewrap">
 <table id="table-2">
 <thead><tr><th scope="col">Step</th><th scope="col">Tool</th><th scope="col">Live result</th><th scope="col">What it tells you</th></tr></thead>
 <tbody>
 <tr><th scope="row">1. Burst</th><td><code>pipe_burst</code></td><td>35.97 MPa unfactored; D/t 25.5, thin-wall form</td><td>Capacity of the intact pipe before any design factor</td></tr>
 <tr><th scope="row">2. Collapse</th><td><code>pipe_collapse</code></td><td>21.63 MPa unfactored (yield 35.15 MPa, elastic 27.44 MPa)</td><td>About 2.2 times the 10.06 MPa seawater head at 1,000 m (1,025 kg/m³ × 9.81 m/s² × 1,000 m), before ovality and design factors</td></tr>
-<tr><th scope="row">3. Corrosion defect</th><td><code>corrosion_capacity</code></td><td>4,698 psi (32.4 MPa) against 6,286 psi (43.3 MPa) intact; d/t 0.40; Q 2.03</td><td>The patch removes about a quarter of the burst capacity (75 % remains)</td></tr>
+<tr><th scope="row">3. Corrosion defect</th><td><code>corrosion_capacity</code></td><td>4,698 psi (32.4 MPa) against 6,286 psi (43.3 MPa) intact; d/t 0.40; Q 2.03</td><td>On the DNV-RP-F101 basis the patch removes about a quarter of the burst capacity (75 % remains)</td></tr>
 <tr><th scope="row">4. Submerged weight</th><td><code>submerged_pipe_weight</code></td><td>1,357 N/m downward; coated diameter 0.424 m</td><td>Steel 97.5 kg/m, concrete 178.5 kg/m, contents 7.0 kg/m, displaced water 144.6 kg/m</td></tr>
 <tr><th scope="row">5. On-bottom stability</th><td><code>stability_weight</code></td><td><strong>Not run</strong></td><td>Needs the peak horizontal and lift loads from waves and current at the pipe. The server cannot calculate them yet (Section 4).</td></tr>
 </tbody>
 <caption>Table 2. Workflow 1, run live on 17 December 2026. Inputs are illustrative.</caption>
 </table>
 </div>
-<p>Steps 1 to 4 took four tool calls and gave an answer a reviewer can trace: method, clause, inputs and an input checksum for each number. Step 5 is where this server stops today. The stability check itself is there, but its inputs are the DNV-RP-F109 peak loads, which come from the near-bed wave velocity and the current. An assistant without that module would have to invent the loads, so the assistant is told to ask for them instead. The method exists, tested, in digitalmodel, and it is first on the list in Section 4.</p>
+<p>Steps 1 to 4 took four tool calls and gave an answer a reviewer can trace: method, clause, inputs and an input checksum for each number. Read steps 1 and 3 with care: API RP 1111 and DNV-RP-F101 use different intact bases (35.97 MPa against 43.3 MPa), so the 75 % holds only within F101. The screen does not say the line is fit: no design factors or operating pressure are applied, and collapse was checked on the full wall, not the corroded one. Step 5 is where this server stops today. The stability check itself is there, but its inputs are the DNV-RP-F109 peak loads, which come from the near-bed wave velocity and the current. An assistant without that module would have to invent the loads, so the assistant is told to ask for them instead. The method exists, tested, in digitalmodel, and it is first on the list in Section 4.</p>
 
 <h3 id="wf-lift">3.2 Can a 24 hour lift go ahead at a Gulf wave buoy?</h3>
 <p>The site is NOAA buoy 42040, 63 nautical miles south of Dauphin Island, Alabama. The data are the buoy's 2024 public record: 16,658 wave records for the year, binned into an Hs and peak period scatter table, and a 37.5 day record of 300 wave heights at 3 hour steps from 21 March 2024 (Figure 3). The lift limit is Hs 1.5 m.</p>
@@ -320,15 +320,15 @@ C5 [anchor: heading "6. How to add it"]
 <table id="table-3">
 <thead><tr><th scope="col">Step</th><th scope="col">Tool</th><th scope="col">Live result</th></tr></thead>
 <tbody>
-<tr><th scope="row">1. Year-round workability, flat 1.5 m limit</th><td><code>scatter_workability</code></td><td>76.2 % of 2024 sea states</td></tr>
+<tr><th scope="row">1. Year-round workability, flat 1.5 m limit</th><td><code>scatter_workability</code></td><td>76.2 % of 2024 sea states (records of exactly 1.50 m fall in the bin above the limit; counting them gives 76.5 %)</td></tr>
 <tr><th scope="row">2. Same, stricter limit for longer periods (1.5 m at 5 s, falling to 1.0 m at 9 s)</th><td><code>scatter_workability</code></td><td>75.3 %, with a warning that bins beyond the curve use its end values</td></tr>
-<tr><th scope="row">3. Windows of 24 hours or more in the spring record</th><td><code>weather_window</code></td><td>PASS: 6 of 7 calm windows are long enough; 75.7 % of the 900 hours lie in them; longest 240 hours</td></tr>
-<tr><th scope="row">4. Same for a 48 hour operation</th><td><code>weather_window</code></td><td>PASS: 4 windows long enough; 68.3 % of hours usable</td></tr>
+<tr><th scope="row">3. Windows of 24 hours or more in the spring record</th><td><code>weather_window</code></td><td>PASS against a 50 % target: 6 of 7 calm windows are long enough; 75.7 % of the 900 hours lie in them; longest 240 hours</td></tr>
+<tr><th scope="row">4. Same for a 48 hour operation</th><td><code>weather_window</code></td><td>PASS against a 50 % target: 4 windows long enough; 68.3 % of hours usable</td></tr>
 </tbody>
 <caption>Table 3. Workflow 2, run live on 17 December 2026 on NOAA buoy 42040 data for 2024.</caption>
 </table>
 </div>
-<p>The year-round figure and the spring record agree closely here, and stretching the job from 24 to 48 hours costs about 7 percentage points of usable time. The limit curve in step 2 is an assumption, not a vessel's real limit. A real limit comes from the vessel's motion response (its RAOs) at the crane tip and from the splash-zone loads on the lifted object. digitalmodel has both methods, tested, but the server does not yet, so the assistant has to be given the limit. The tool also reminds the user that no forecast-uncertainty factor is included.</p>
+<p>The two kinds of number measure different things. The scatter figure is the share of sea states below the limit and ignores how long calm spells last; the weather window figure counts only calm spells long enough for the job, over 37.5 days of one spring. That they are close here is partly coincidence, and the tool itself warns that a few weeks of data do not establish long-term workability. Stretching the job from 24 to 48 hours costs about 7 percentage points of usable time in this record. The limit curve in step 2 is an assumption, not a vessel's real limit. A real limit comes from the vessel's motion response (its RAOs) at the crane tip and from the splash-zone loads on the lifted object. digitalmodel has both methods, tested, but the server does not yet, so the assistant has to be given the limit. The tool also reminds the user that no forecast-uncertainty factor is included.</p>
 
 <h3 id="wf-field">3.3 How much oil is left in a declining Gulf field?</h3>
 <p>Field EW873 in the Ewing Bank area of the US Gulf has four leases on record. The server looked up its annual volumes, then fitted two decline models to 29 months of BSEE monthly rates, May 2024 to September 2026 (Figure 4).</p>
@@ -337,8 +337,8 @@ C5 [anchor: heading "6. How to add it"]
 <thead><tr><th scope="col">Step</th><th scope="col">Tool</th><th scope="col">Live result</th></tr></thead>
 <tbody>
 <tr><th scope="row">1. Annual volumes, 2023 to 2026</th><td><code>bsee_production_lookup</code></td><td>Oil 11,599,872 bbl, gas 10,032,443 Mcf, water 14,421,840 bbl. 2026 covers 9 months.</td></tr>
-<tr><th scope="row">2. Exponential decline, limit 500 bopd</th><td><code>decline_and_eur</code></td><td>Fitted initial rate 8,785 bopd, decline 16.1 % a year, r² 0.795; limit reached after 185 months; 12.46 million bbl remaining</td></tr>
-<tr><th scope="row">3. Harmonic decline, same data</th><td><code>decline_and_eur</code></td><td>Fitted initial rate 8,935 bopd, decline 20.4 % a year; limit not reached in 600 months; 33.06 million bbl by then, with a warning that this is not recovery to the limit</td></tr>
+<tr><th scope="row">2. Exponential decline, limit 500 bopd</th><td><code>decline_and_eur</code></td><td>Fitted initial rate 8,785 bopd, nominal decline 16.1 % a year, r² 0.795; limit reached 185 months after September 2026; 12.46 million bbl remaining</td></tr>
+<tr><th scope="row">3. Harmonic decline, same data</th><td><code>decline_and_eur</code></td><td>Fitted initial rate 8,935 bopd, nominal decline 20.4 % a year; limit not reached in 600 months; 33.06 million bbl by then, with a warning that this is not recovery to the limit</td></tr>
 </tbody>
 <caption>Table 4. Workflow 3, run live on 17 December 2026. EUR here counts production from May 2024 only.</caption>
 </table>
@@ -346,7 +346,7 @@ C5 [anchor: heading "6. How to add it"]
 <figure id="figure-4">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 390" role="img" aria-labelledby="f4-title" aria-describedby="f4-desc">
 <title id="f4-title">Figure 4. Field EW873 monthly oil rate, May 2024 to September 2026, with the two decline forecasts</title>
-<desc id="f4-desc">Dots show 29 monthly rates falling from about 8,500 to about 6,100 bopd. The exponential forecast, a solid line, falls to the 500 bopd limit after 185 months. The harmonic forecast, a dashed line, flattens and is still near 1,200 bopd after ten years.</desc>
+<desc id="f4-desc">Dots show 29 monthly rates falling from about 8,500 to about 6,100 bopd. Two forecasts run on to 2036. After ten years the exponential forecast, a solid line, is near 1,200 bopd and the harmonic forecast, a dashed line, near 2,500 bopd. The exponential reaches the 500 bopd limit about 2042, off the chart.</desc>
 <rect width="640" height="390" fill="#ffffff"/>
 <g font-family="Segoe UI,Arial,sans-serif">
 <line x1="70" x2="616" y1="316.0" y2="316.0" stroke="#d5dde5"/>
@@ -410,7 +410,7 @@ C5 [anchor: heading "6. How to add it"]
 </g></svg>
 <figcaption>Figure 4. Field EW873 monthly oil rate, May 2024 to September 2026, with the two decline forecasts.</figcaption>
 </figure>
-<p>The same 29 months support a remaining volume of 12.5 or 33.1 million barrels depending on the model. That spread is the engineering finding: the decline type, not the arithmetic, drives the answer, and the tool says so with its warning. Two steps happened outside the server. The monthly rates were summed from the BSEE files by a separate script, because the server only holds annual totals; the monthly sums match the server's annual totals exactly for 2023 to 2025 and differ by 0.33 % for 2026, most likely because BSEE reissued its 2026 file on 15 December, after the server's copy was taken. Valuing the remaining oil also needs an economics module the server does not have.</p>
+<p>The same 29 months support a remaining volume of 12.5 or 33.1 million barrels depending on the model. That spread is the engineering finding: the decline type, not the arithmetic, drives the answer. The tool warns that the harmonic total is cut off at 600 months (50 years), not at the limit, and a 50 year harmonic tail is rarely credible. Two steps happened outside the server. The monthly rates were summed from the BSEE files by a separate script, because the server only holds annual totals; the monthly sums match the server's annual totals exactly for 2023 to 2025 and differ by 0.33 % for 2026, most likely because BSEE regenerated its 2026 file on 15 December, after the server's copy was taken; which month changed is not known. Valuing the remaining oil also needs an economics module the server does not have.</p>
 </section>
 
 <section id="next" aria-labelledby="next-h">

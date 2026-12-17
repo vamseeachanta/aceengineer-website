@@ -1,0 +1,899 @@
+"""Build the LNG export terminals article's maps, infographics and data tables.
+
+Inputs live in ``assets/articles/lng-export-terminals-megaproject-cost-and-constraints/data``:
+
+* ``lng_map_layers.csv`` and ``lng_cost_reference_class.csv``: exported by
+  worldenergydata (``python -m worldenergydata.cost.lng_reference_class``).
+* ``lng_cost_model.json``: written by digitalmodel
+  (``python -m digitalmodel.economics.lng_terminal_cost``).
+* ``lng_train_balance.json``: written by digitalmodel's train energy layer.
+* ``land_world_110m.json`` and ``land_gulf_50m.json``: simplified Natural Earth
+  land (public domain), made by ``--land-source`` from the Natural Earth GeoJSON.
+
+Each generated block replaces the text between ``<!-- gen:NAME -->`` and
+``<!-- /gen:NAME -->`` in the article source. Run::
+
+    uv run python scripts/generate_lng_terminal_figures.py
+    uv run python scripts/generate_lng_terminal_figures.py --check
+
+``--check`` fails if the article differs from a fresh generation.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import re
+import sys
+from html import escape
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SLUG = "lng-export-terminals-megaproject-cost-and-constraints"
+DATA = ROOT / "assets" / "articles" / SLUG / "data"
+ARTICLE = ROOT / "content" / "blog" / f"{SLUG}.html"
+FONT = 'font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13"'
+
+# ---------------------------------------------------------------------------
+# Formatting helpers
+# ---------------------------------------------------------------------------
+
+
+def num(value: float, places: int = 1) -> str:
+    """Thousands separator, fixed places, and no negative zero."""
+    text = f"{value:,.{places}f}"
+    return "0" if text in ("-0", "-0.0") else text.replace("-", "\u2212")
+
+
+def mtpa(value: float) -> str:
+    text = f"{value:,.2f}".rstrip("0").rstrip(".")
+    return text
+
+
+def t(x: float, y: float, text: str, cls: str = "c-ink", anchor: str = "start", extra: str = "") -> str:
+    anchor_attr = "" if anchor == "start" else f' text-anchor="{anchor}"'
+    return f'<text class="{cls}" x="{x:.1f}" y="{y:.1f}"{anchor_attr}{extra}>{escape(text)}</text>'
+
+
+# ---------------------------------------------------------------------------
+# Land outlines
+# ---------------------------------------------------------------------------
+
+
+def _dp(points: list[tuple[float, float]], tol: float) -> list[tuple[float, float]]:
+    """Douglas-Peucker simplification of an open polyline."""
+    if len(points) < 3:
+        return points
+    (x1, y1), (x2, y2) = points[0], points[-1]
+    dx, dy = x2 - x1, y2 - y1
+    norm = math.hypot(dx, dy) or 1e-12
+    best, index = -1.0, 0
+    for i in range(1, len(points) - 1):
+        px, py = points[i]
+        if norm > 1e-12:
+            d = abs(dy * px - dx * py + x2 * y1 - y2 * x1) / norm
+        else:
+            d = math.hypot(px - x1, py - y1)
+        if d > best:
+            best, index = d, i
+    if best <= tol:
+        return [points[0], points[-1]]
+    left = _dp(points[: index + 1], tol)
+    right = _dp(points[index:], tol)
+    return left[:-1] + right
+
+
+def _ring_area(ring: list[tuple[float, float]]) -> float:
+    return abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]))) / 2
+
+
+def _clip(ring, bbox):
+    """Sutherland-Hodgman clip of a polygon ring to a lon/lat rectangle."""
+    w, s, e, n = bbox
+    edges = (
+        (lambda p: p[0] >= w, lambda a, b: (w, a[1] + (b[1] - a[1]) * (w - a[0]) / (b[0] - a[0]))),
+        (lambda p: p[0] <= e, lambda a, b: (e, a[1] + (b[1] - a[1]) * (e - a[0]) / (b[0] - a[0]))),
+        (lambda p: p[1] >= s, lambda a, b: (a[0] + (b[0] - a[0]) * (s - a[1]) / (b[1] - a[1]), s)),
+        (lambda p: p[1] <= n, lambda a, b: (a[0] + (b[0] - a[0]) * (n - a[1]) / (b[1] - a[1]), n)),
+    )
+    out = list(ring)
+    for inside, cross in edges:
+        if not out:
+            break
+        src, out = out, []
+        prev = src[-1]
+        for cur in src:
+            if inside(cur):
+                if not inside(prev):
+                    out.append(cross(prev, cur))
+                out.append(cur)
+            elif inside(prev):
+                out.append(cross(prev, cur))
+            prev = cur
+    return out
+
+
+def prep_land(source: Path, out: Path, *, tol: float, min_area: float, bbox=None) -> int:
+    geo = json.loads(source.read_text(encoding="utf-8"))
+    rings = []
+    for feature in geo["features"]:
+        geom = feature["geometry"]
+        polys = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
+        for poly in polys:
+            outer = [(float(x), float(y)) for x, y in poly[0]]
+            if bbox:
+                w, s, e, n = bbox
+                xs = [p[0] for p in outer]
+                ys = [p[1] for p in outer]
+                if max(xs) < w or min(xs) > e or max(ys) < s or min(ys) > n:
+                    continue
+                outer = _clip(outer, bbox)
+                if len(outer) < 3:
+                    continue
+            if _ring_area(outer) < min_area:
+                continue
+            simple = _dp(outer, tol)
+            if len(simple) >= 4:
+                rings.append([[round(x, 2), round(y, 2)] for x, y in simple])
+    out.write_text(
+        json.dumps(
+            {
+                "source": "Natural Earth " + source.stem + " (public domain), simplified",
+                "tolerance_deg": tol,
+                "rings": rings,
+            },
+            separators=(",", ":"),
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return len(rings)
+
+
+class Projection:
+    """Equirectangular projection of a lon/lat window onto a pixel box."""
+
+    def __init__(self, west, east, south, north, x0, y0, width):
+        self.west, self.east, self.south, self.north = west, east, south, north
+        self.x0, self.y0 = x0, y0
+        self.k = width / (east - west)
+        self.width = width
+        self.height = (north - south) * self.k
+
+    def __call__(self, lon: float, lat: float) -> tuple[float, float]:
+        return self.x0 + (lon - self.west) * self.k, self.y0 + (self.north - lat) * self.k
+
+    def inside(self, lon: float, lat: float) -> bool:
+        return self.west <= lon <= self.east and self.south <= lat <= self.north
+
+
+def land_path(rings, proj: Projection) -> str:
+    parts = []
+    for ring in rings:
+        pts = [proj(x, y) for x, y in ring]
+        parts.append("M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + "Z")
+    return "".join(parts)
+
+
+# ---------------------------------------------------------------------------
+# Bubble maps
+# ---------------------------------------------------------------------------
+
+LAYER_LABEL = {
+    "operating": "Operating",
+    "post_fid": "Sanctioned, not yet in full operation",
+    "pre_fid": "Before FID, in development",
+}
+LEGEND_LABEL = {"operating": "Operating", "post_fid": "Sanctioned (post-FID)", "pre_fid": "Before FID"}
+LAYER_CLASS = {"operating": "bb-op", "post_fid": "bb-fid", "pre_fid": "bb-pre"}
+WORLD = (-160.0, 155.0, -42.0, 72.0)
+GULF = (-98.2, -88.6, 25.4, 31.0)
+RADIUS_K = 3.0  # px per sqrt(mtpa) on the world map
+
+
+def radius(capacity: float, k: float = RADIUS_K) -> float:
+    return max(2.2, k * math.sqrt(capacity))
+
+
+def bubble(cls: str, x: float, y: float, r: float, title: str) -> str:
+    dot = f'<circle class="bb-dot" cx="{x:.1f}" cy="{y:.1f}" r="1.6"/>' if cls == "bb-fid" else ""
+    return (
+        f'<g class="pt"><title>{escape(title)}</title>'
+        f'<circle class="{cls}" cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}"/>{dot}</g>'
+    )
+
+
+def _place_labels(items, boxes, width_px, top, bottom, left, right, size=12):
+    """Greedy label placement: try eight spots around each bubble, biggest first."""
+    placed = []
+    for name, x, y, r in items:
+        w, h = 0.55 * size * len(name) + 4, size + 2
+        for dx, dy, anchor in (
+            (r + 3, 4, "start"),
+            (-r - 3, 4, "end"),
+            (0, -r - 4, "middle"),
+            (0, r + 13, "middle"),
+            (r + 2, -r, "start"),
+            (-r - 2, -r, "end"),
+            (r + 2, r + 10, "start"),
+            (-r - 2, r + 10, "end"),
+            (0, -r - 20, "middle"),
+            (0, r + 29, "middle"),
+            (r + 2, -r - 16, "start"),
+            (r + 2, r + 26, "start"),
+        ):
+            lx = x + dx
+            x1 = lx if anchor == "start" else lx - w if anchor == "end" else lx - w / 2
+            y1 = y + dy - 11
+            box = (x1, y1, x1 + w, y1 + h)
+            if box[0] < left or box[2] > right or box[1] < top or box[3] > bottom:
+                continue
+            if any(not (box[2] < b[0] or box[0] > b[2] or box[3] < b[1] or box[1] > b[3]) for b in boxes):
+                continue
+            boxes.append(box)
+            placed.append(t(lx, y + dy, name, "c-ink c-halo", anchor, f' font-size="{size}"'))
+            break
+    return placed
+
+
+def short_name(name: str) -> str:
+    name = re.sub(r"\s*\((?:Trains?|Phase)[^)]*\)", "", name)
+    for old, new in (
+        (" LNG", ""),
+        ("Liquefaction ", ""),
+        ("Phase ", "P"),
+        ("Trains ", "T"),
+        ("Train ", "T"),
+        ("Qatar North Field", "North Field"),
+        ("Energia Costa Azul", "Costa Azul"),
+        ("Greater Tortue Ahmeyim", "Tortue"),
+    ):
+        name = name.replace(old, new)
+    return name.strip()
+
+
+def bubble_map(fig_id: str, title: str, desc: str, layers: list[dict], which: tuple[str, ...], *, define_land: bool, labels: int) -> str:
+    world = json.loads((DATA / "land_world_110m.json").read_text(encoding="utf-8"))
+    gulf = json.loads((DATA / "land_gulf_50m.json").read_text(encoding="utf-8"))
+    W = 760
+    proj = Projection(*WORLD, x0=10, y0=46, width=740)
+    map_bottom = proj.y0 + proj.height
+    gulf_proj = Projection(*GULF, x0=10, y0=map_bottom + 28, width=384)
+    inset_bottom = gulf_proj.y0 + gulf_proj.height
+    H = int(inset_bottom + 40)
+    pts = [p for p in layers if p["LAYER"] in which]
+    total = {k: sum(float(p["CAPACITY_MTPA"]) for p in pts if p["LAYER"] == k) for k in which}
+    out = [
+        f'<svg class="chart map" viewBox="0 0 {W} {H}" role="img" aria-labelledby="{fig_id}-t {fig_id}-d" xmlns="http://www.w3.org/2000/svg" {FONT}>',
+        f'<title id="{fig_id}-t">{escape(title)}</title>',
+        f'<desc id="{fig_id}-d">{escape(desc)}</desc>',
+        f'<rect class="c-bg" width="{W}" height="{H}"/>',
+    ]
+    clip_w, clip_g = f"{fig_id}-cw", f"{fig_id}-cg"
+    out.append(
+        f'<defs><clipPath id="{clip_w}"><rect x="{proj.x0}" y="{proj.y0}" width="{proj.width:.1f}" height="{proj.height:.1f}"/></clipPath>'
+        f'<clipPath id="{clip_g}"><rect x="{gulf_proj.x0}" y="{gulf_proj.y0}" width="{gulf_proj.width:.1f}" height="{gulf_proj.height:.1f}"/></clipPath></defs>'
+    )
+    out.append(f'<rect class="m-sea" x="{proj.x0}" y="{proj.y0}" width="{proj.width:.1f}" height="{proj.height:.1f}"/>')
+    if define_land:
+        out.append(f'<path id="lng-land-world" class="m-land" clip-path="url(#{clip_w})" d="{land_path(world["rings"], proj)}"/>')
+    else:
+        out.append(f'<use class="m-land" href="#lng-land-world" clip-path="url(#{clip_w})"/>')
+    # Gulf inset frame on the world map
+    gx1, gy1 = proj(GULF[0], GULF[3])
+    gx2, gy2 = proj(GULF[1], GULF[2])
+    out.append(f'<rect class="m-frame" x="{gx1:.1f}" y="{gy1:.1f}" width="{gx2 - gx1:.1f}" height="{gy2 - gy1:.1f}"/>')
+    order = {"pre_fid": 0, "post_fid": 1, "operating": 2}
+    world_pts = sorted(pts, key=lambda p: (order[p["LAYER"]], -float(p["CAPACITY_MTPA"])))
+    boxes = []
+    world_items = []
+    for p in world_pts:
+        lon, lat, cap = float(p["LON"]), float(p["LAT"]), float(p["CAPACITY_MTPA"])
+        if not proj.inside(lon, lat):
+            raise ValueError(f"{p['ID']} outside the world window")
+        x, y = proj(lon, lat)
+        r = radius(cap)
+        in_gulf = GULF[0] <= lon <= GULF[1] and GULF[2] <= lat <= GULF[3]
+        label = f"{p['NAME']}, {p['COUNTRY']}: {mtpa(cap)} mtpa, {LAYER_LABEL[p['LAYER']].lower()}"
+        out.append(bubble(LAYER_CLASS[p["LAYER"]], x, y, r, label))
+        boxes.append((x - 2, y - 2, x + 2, y + 2))
+        if not in_gulf:
+            world_items.append((cap, short_name(p["NAME"]), x, y, r))
+    # Country totals outside the Gulf box label the world map; projects label the inset
+    by_country: dict[str, list] = {}
+    for p in pts:
+        lon, lat = float(p["LON"]), float(p["LAT"])
+        if GULF[0] <= lon <= GULF[1] and GULF[2] <= lat <= GULF[3]:
+            continue
+        by_country.setdefault(p["COUNTRY"], []).append(p)
+    country_items = []
+    for country, members in by_country.items():
+        if country == "United States":
+            continue  # spread from Alaska to the East Coast; the Gulf panel carries the US
+        cap = sum(float(m["CAPACITY_MTPA"]) for m in members)
+        anchor = max(members, key=lambda m: float(m["CAPACITY_MTPA"]))
+        x, y = proj(float(anchor["LON"]), float(anchor["LAT"]))
+        big = radius(float(anchor["CAPACITY_MTPA"]))
+        country_items.append((cap, f"{country} {mtpa(round(cap, 1))}", x, y, big))
+    country_items.sort(reverse=True)
+    out += _place_labels([(n, x, y, r) for _, n, x, y, r in country_items[:labels]], boxes, W, proj.y0, map_bottom, proj.x0, proj.x0 + proj.width)
+    # Gulf inset
+    out.append(f'<rect class="m-sea" x="{gulf_proj.x0}" y="{gulf_proj.y0}" width="{gulf_proj.width:.1f}" height="{gulf_proj.height:.1f}"/>')
+    out.append(f'<path class="m-land" clip-path="url(#{clip_g})" d="{land_path(gulf["rings"], gulf_proj)}"/>')
+    out.append(f'<rect class="m-frame" x="{gulf_proj.x0}" y="{gulf_proj.y0}" width="{gulf_proj.width:.1f}" height="{gulf_proj.height:.1f}"/>')
+    out.append(t(gulf_proj.x0, gulf_proj.y0 - 8, "US Gulf Coast, enlarged (bubbles at the same scale)", "c-ink", extra=' font-weight="600"'))
+    gboxes, gitems = [], []
+    gulf_pts = [p for p in world_pts if GULF[0] <= float(p["LON"]) <= GULF[1] and GULF[2] <= float(p["LAT"]) <= GULF[3]]
+    for p in gulf_pts:
+        cap = float(p["CAPACITY_MTPA"])
+        x, y = gulf_proj(float(p["LON"]), float(p["LAT"]))
+        r = radius(cap)
+        out.append(bubble(LAYER_CLASS[p["LAYER"]], x, y, r, f"{p['NAME']}: {mtpa(cap)} mtpa, {LAYER_LABEL[p['LAYER']].lower()}"))
+        gboxes.append((x - 2, y - 2, x + 2, y + 2))
+        gitems.append((cap, f"{short_name(p['NAME'])} {mtpa(cap)}", x, y, r))
+    gitems.sort(reverse=True)
+    out += _place_labels([(n, x, y, r) for _, n, x, y, r in gitems], gboxes, W, gulf_proj.y0, inset_bottom, gulf_proj.x0, gulf_proj.x0 + gulf_proj.width)
+    # Legend and totals, right of the inset
+    lx, ly = 420, gulf_proj.y0 + 6
+    out.append(t(lx, ly, "Bubble area is nameplate capacity", "c-ink", extra=' font-weight="600"'))
+    for i, cap in enumerate((1, 5, 15, 30)):
+        cx = lx + 18 + i * 62
+        out.append(f'<circle class="bb-key" cx="{cx:.1f}" cy="{ly + 34:.1f}" r="{radius(cap):.1f}"/>')
+        out.append(t(cx, ly + 66, f"{cap} mtpa", "c-mut", "middle"))
+    y = ly + 96
+    for k in which:
+        cls = LAYER_CLASS[k]
+        out.append(f'<circle class="{cls}" cx="{lx + 8}" cy="{y - 5}" r="7"/>')
+        if cls == "bb-fid":
+            out.append(f'<circle class="bb-dot" cx="{lx + 8}" cy="{y - 5}" r="1.6"/>')
+        n = sum(1 for p in pts if p["LAYER"] == k)
+        out.append(t(lx + 22, y, f"{LEGEND_LABEL[k]}: {mtpa(round(total[k], 1))} mtpa, {n}"))
+        y += 22
+    out.append(t(lx, y + 4, "Figures: mtpa, then number of entries.", "c-mut", extra=' font-size="12"'))
+    out.append(t(lx, y + 20, "World labels: country totals outside the US Gulf.", "c-mut", extra=' font-size="12"'))
+    out.append(t(lx, y + 36, "Map: Natural Earth, equirectangular.", "c-mut", extra=' font-size="12"'))
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------------------
+# Region grouping for the overall table
+# ---------------------------------------------------------------------------
+
+REGION_GROUPS = (
+    ("North America", {"United States", "Canada", "Mexico"}),
+    ("Middle East", {"Qatar", "United Arab Emirates", "Oman", "Yemen"}),
+    ("Australia and Asia Pacific", {"Australia", "Papua New Guinea", "Indonesia", "Malaysia", "Brunei", "Timor-Leste"}),
+    ("Africa", {"Mozambique", "Nigeria", "Algeria", "Egypt", "Angola", "Equatorial Guinea", "Cameroon", "Gabon", "Tanzania", "Mauritania and Senegal", "Republic of the Congo", "Congo", "Libya"}),
+    ("Russia and Europe", {"Russia", "Norway"}),
+    ("Latin America and Caribbean", {"Peru", "Trinidad and Tobago", "Argentina", "Suriname"}),
+)
+
+
+def region_group(country: str) -> str:
+    for name, members in REGION_GROUPS:
+        if country in members:
+            return name
+    raise KeyError(f"no region group for {country!r}")
+
+
+def html_table(table_id: str, caption: str, head: list[str], body: list[str], note: str, left: set[int] = frozenset()) -> str:
+    tcls = ' class="t"'
+    ths = "".join(
+        f'<th scope="col"{tcls if i in left else ""}>{escape(h)}</th>' for i, h in enumerate(head)
+    )
+    return (
+        '<div class="tbl-scroll">\n'
+        f'<table id="{table_id}">\n<caption>{caption}</caption>\n'
+        f"<thead><tr>{ths}</tr></thead>\n<tbody>\n" + "\n".join(body) + "\n</tbody>\n</table>\n"
+        f'<p class="tnote">{note}</p>\n</div>'
+    )
+
+
+def row(cells: list[str], left: set[int] = frozenset(), header_first: bool = False) -> str:
+    out = []
+    for i, c in enumerate(cells):
+        cls = ' class="t"' if i in left else ""
+        if i == 0 and header_first:
+            out.append(f'<th scope="row">{c}</th>')
+        else:
+            out.append(f"<td{cls}>{c}</td>")
+    return "<tr>" + "".join(out) + "</tr>"
+
+
+def grp(text: str, span: int) -> str:
+    return f'<tr class="grp"><th colspan="{span}" scope="rowgroup">{escape(text)}</th></tr>'
+
+
+# ---------------------------------------------------------------------------
+# Growth strip plot and tornado
+# ---------------------------------------------------------------------------
+
+
+def growth_strip(model: dict, ref: list[dict]) -> str:
+    names = {r["LNG_PROJECT_ID"]: short_name(r["LNG_PROJECT"]) for r in ref}
+    rows_ = [
+        ("north_america", "Completed, North America"),
+        ("outside_north_america", "Completed, outside North America"),
+    ]
+    lo, hi = -10.0, 60.0
+    all_vals = [v for k, _ in rows_ for v in model["overrun"][k]["growth_pct"].values()]
+    hi = max(hi, math.ceil(max(all_vals) / 10) * 10)
+    x0, x1 = 250.0, 740.0
+    X = lambda v: x0 + (v - lo) / (hi - lo) * (x1 - x0)
+    band = 150
+    H = 70 + band * len(rows_) + 60
+    out = [
+        f'<svg class="chart" viewBox="0 0 760 {H}" role="img" aria-labelledby="fg-t fg-d" xmlns="http://www.w3.org/2000/svg" {FONT}>',
+    ]
+    desc = []
+    for k, label in rows_:
+        o = model["overrun"][k]
+        vals = ", ".join(f"{names.get(pid, pid)} {num(v, 0)}%" for pid, v in sorted(o["growth_pct"].items(), key=lambda kv: kv[1]))
+        desc.append(f"{label}: {o['n']} projects, median {num(o['quantiles']['P50'], 0)}%, 80th percentile {num(o['quantiles']['P80'], 0)}%. {vals}.")
+    out.append('<title id="fg-t">Figure 7. Cost growth after FID on completed LNG projects, like for like</title>')
+    out.append(f'<desc id="fg-d">Strip plot of cost growth from FID budget to latest reported cost, percent. {escape(" ".join(desc))}</desc>')
+    out.append(f'<rect class="c-bg" width="760" height="{H}"/>')
+    top = 50
+    for v in range(int(lo), int(hi) + 1, 10):
+        out.append(f'<line class="c-grid" x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{top}" y2="{top + band * len(rows_)}"/>')
+        out.append(t(X(v), top + band * len(rows_) + 18, f"{v}%", "c-mut", "middle"))
+    out.append(f'<line class="c-base" x1="{X(0):.1f}" x2="{X(0):.1f}" y1="{top - 6}" y2="{top + band * len(rows_)}"/>')
+    out.append(t(X(0), top - 12, "on budget", "c-mut", "middle"))
+    out.append(t((x0 + x1) / 2, top + band * len(rows_) + 42, "Cost growth after FID: latest reported cost against FID budget, same currency and scope", "c-ink", "middle"))
+    for i, (k, label) in enumerate(rows_):
+        o = model["overrun"][k]
+        yb = top + i * band
+        if i % 2 == 0:
+            out.append(f'<rect class="c-band" x="0" y="{yb}" width="760" height="{band}"/>')
+        out.append(t(16, yb + 30, label, "c-ink", extra=' font-weight="600"'))
+        out.append(t(16, yb + 50, f"{o['n']} projects", "c-mut"))
+        out.append(t(16, yb + 68, f"median {num(o['quantiles']['P50'], 0)}%, P80 {num(o['quantiles']['P80'], 0)}%", "c-mut"))
+        yc = yb + band / 2
+        for q, cls in (("P50", "q50"), ("P80", "q80")):
+            xq = X(o["quantiles"][q])
+            out.append(f'<line class="{cls}" x1="{xq:.1f}" x2="{xq:.1f}" y1="{yb + 12}" y2="{yb + band - 12}"/>')
+            out.append(t(xq, yb + band - 2, q, "c-mut", "middle", ' font-size="11"'))
+        items = sorted(o["growth_pct"].items(), key=lambda kv: kv[1])
+        clusters: list[list] = []
+        for pid, v in items:
+            if clusters and X(v) - X(clusters[-1][-1][1]) < 10:
+                clusters[-1].append((pid, v))
+            else:
+                clusters.append([(pid, v)])
+        boxes = [(0, yb, 246, yb + band)]
+        label_items = []
+        for cl in clusters:
+            for level, (pid, v) in enumerate(cl):
+                cy = yc + (level - (len(cl) - 1) / 2) * 11
+                out.append(f'<g class="pt"><title>{escape(names.get(pid, pid))}: {num(v, 1)}%</title><circle class="g-dot" cx="{X(v):.1f}" cy="{cy:.1f}" r="5"/></g>')
+                boxes.append((X(v) - 5, cy - 5, X(v) + 5, cy + 5))
+                label_items.append((names.get(pid, pid), X(v), cy, 5.0))
+        out.extend(_place_labels(label_items, boxes, 760, yb + 2, yb + band - 14, 250, 752, size=11))
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+def growth_values(model: dict, ref: list[dict]) -> str:
+    names = {r["LNG_PROJECT_ID"]: short_name(r["LNG_PROJECT"]) for r in ref}
+    parts = []
+    for k, label in (("north_america", "North America"), ("outside_north_america", "Elsewhere")):
+        items = sorted(model["overrun"][k]["growth_pct"].items(), key=lambda kv: (kv[1], names[kv[0]]))
+        parts.append(f"{label}: " + ", ".join(f"{escape(names[p])} {num(v, 1)}%" for p, v in items) + ".")
+    return " ".join(parts)
+
+
+def tornado_label(factor: str, model: dict) -> str:
+    established = {f["factor"]: f["established"] for f in model["factors"]}
+    if factor.startswith("Region: "):
+        region = factor.split(": ", 1)[1]
+        return ("Australia" if region == "australia" else "Other region") + ", not North America"
+    key = {"Brownfield": "brownfield", "Floating": "floating"}.get(factor)
+    if key and not established[key]:
+        return f"{factor} (not established)"
+    return factor
+
+
+def tornado(model: dict) -> str:
+    bars = model["sensitivity"]
+    base = model["typical"]["total_usd_bn"]
+    lo = min(b["low_usd_bn"] for b in bars)
+    hi = max(b["high_usd_bn"] for b in bars)
+    lo, hi = math.floor(lo / 5) * 5, math.ceil(hi / 5) * 5
+    x0, x1 = 250.0, 720.0
+    X = lambda v: x0 + (v - lo) / (hi - lo) * (x1 - x0)
+    rh = 40
+    top = 60
+    H = top + rh * len(bars) + 56
+    desc = "; ".join(f"{b['factor']}: {num(b['low_usd_bn'])} to {num(b['high_usd_bn'])} billion" for b in bars)
+    out = [
+        f'<svg class="chart" viewBox="0 0 760 {H}" role="img" aria-labelledby="ft-t ft-d" xmlns="http://www.w3.org/2000/svg" {FONT}>',
+        '<title id="ft-t">Figure 9. What moves the cost of a typical 10 mtpa terminal: one factor at a time</title>',
+        f'<desc id="ft-d">Tornado chart in 2026 US dollars, billions. Base estimate {num(base)} billion. {escape(desc)}.</desc>',
+        f'<rect class="c-bg" width="760" height="{H}"/>',
+    ]
+    step = 5 if hi - lo <= 40 else 10
+    v = lo
+    while v <= hi + 1e-9:
+        out.append(f'<line class="c-grid" x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{top - 6}" y2="{top + rh * len(bars)}"/>')
+        out.append(t(X(v), top + rh * len(bars) + 18, num(v, 0), "c-mut", "middle"))
+        v += step
+    out.append(f'<line class="c-base" x1="{X(base):.1f}" x2="{X(base):.1f}" y1="{top - 14}" y2="{top + rh * len(bars)}"/>')
+    out.append(t(X(base), top - 20, f"base {num(base)}", "c-ink", "middle", ' font-weight="600"'))
+    out.append(t((x0 + x1) / 2, top + rh * len(bars) + 44, "Total cost, 2026 USD billion (one factor changed at a time; do not add the bars)", "c-ink", "middle"))
+    for i, b in enumerate(bars):
+        y = top + i * rh
+        out.append(t(238, y + 18, tornado_label(b["factor"], model), "c-ink", "end"))
+        if b["note"]:
+            out.append(t(238, y + 33, b["note"], "c-mut", "end", ' font-size="11"'))
+        a, c = X(b["low_usd_bn"]), X(b["high_usd_bn"])
+        out.append(f'<g class="pt"><title>{escape(b["factor"])}: {num(b["low_usd_bn"])} to {num(b["high_usd_bn"])} bn</title>')
+        if b["low_usd_bn"] < base - 1e-9:
+            out.append(f'<rect class="t-lo" x="{a:.1f}" y="{y + 6}" width="{max(1.0, X(base) - a):.1f}" height="18" rx="2"/>')
+        if b["high_usd_bn"] > base + 1e-9:
+            out.append(f'<rect class="t-hi" x="{X(base):.1f}" y="{y + 6}" width="{max(1.0, c - X(base)):.1f}" height="18" rx="2"/>')
+        out.append("</g>")
+        if b["low_usd_bn"] < base - 0.05:
+            out.append(t(a - 4, y + 20, num(b["low_usd_bn"]), "c-ink", "end"))
+        if b["high_usd_bn"] > base + 0.05:
+            out.append(t(c + 4, y + 20, num(b["high_usd_bn"]), "c-ink"))
+    out.append(f'<rect class="t-lo" x="250" y="14" width="14" height="12" rx="2"/>{t(270, 25, "lowers the cost")}')
+    out.append(f'<rect class="t-hi" x="400" y="14" width="14" height="12" rx="2"/>{t(420, 25, "raises the cost")}')
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------------------
+# Typical facility infographic
+# ---------------------------------------------------------------------------
+
+AREA_SHARES = (  # OIES NG 83 (2014), Figure 7: share of plant cost by area, percent
+    ("gas_treatment", "Gas treatment", 7),
+    ("fractionation", "Fractionation", 3),
+    ("liquefaction", "Liquefaction", 28),
+    ("refrigeration", "Refrigeration", 14),
+    ("utilities", "Utilities and power", 20),
+    ("offsites", "Tanks, jetty, flare", 27),
+    ("site", "Site preparation", 1),
+)
+
+
+def facility(model: dict, train: dict) -> str:
+    total = model["typical"]["total_usd_bn"]
+    bn = {k: total * s / 100 for k, _, s in AREA_SHARES}
+    per = train["per_train"]
+    W, H = 760, 700
+    o = [
+        f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="fx-t fx-d" xmlns="http://www.w3.org/2000/svg" {FONT}>',
+        '<title id="fx-t">Figure 8. A typical two-train Gulf Coast terminal: where the money goes and where the limits bite</title>',
+    ]
+    d = (
+        f"Schematic site plan of a 10 mtpa terminal with two 5 mtpa trains, estimated at {num(total)} billion 2026 US dollars by the cost tool. "
+        f"Feed gas arrives by pipeline from the left. Gas treatment and fractionation, {num(bn['gas_treatment'] + bn['fractionation'])} billion. "
+        f"Two liquefaction trains with their refrigeration compressors, {num(bn['liquefaction'] + bn['refrigeration'])} billion; each train needs about {num(per['shaft_power_mw'], 0)} MW of compression and burns about {num(per['fuel_share_of_feed'] * 100)} percent of its feed as driver fuel. "
+        f"Utilities and power, {num(bn['utilities'])} billion. Tanks, jetty and flare, {num(bn['offsites'])} billion; the tanks hold about {num(train['storage_hours'], 0)} hours of output and the plant fills about {num(train['cargoes_per_year'], 0)} cargoes a year. "
+        "Numbered markers place the limits: 1 offtake contracts and financing, 2 permits, 3 contractors and labour, 4 long-lead equipment, 5 feed gas and pipeline, 6 hurricanes and surge, 7 power and emissions. The key below the drawing explains each."
+    )
+    o.append(f'<desc id="fx-d">{escape(d)}</desc>')
+    o.append(f'<rect class="c-bg" width="{W}" height="{H}"/>')
+    o.append('<defs><marker id="fx-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="c-arrow" d="M0 0L10 5L0 10Z"/></marker></defs>')
+    # FID gate banner
+    o.append('<rect class="gate" x="10" y="12" width="740" height="40" rx="6"/>')
+    o.append(t(380, 30, "FID gate: nothing below is built until contracts, finance and permits are in place", "c-ink", "middle", ' font-weight="600"'))
+    o.append(t(380, 46, "sale and purchase agreements for most of the output · project finance · FERC siting and DOE export approvals", "c-mut", "middle", ' font-size="12"'))
+    marks = []
+
+    def mark(n: int, x: float, y: float) -> None:
+        marks.append(f'<g class="mk"><circle cx="{x:.1f}" cy="{y:.1f}" r="11"/><text x="{x:.1f}" y="{y + 4.5:.1f}" text-anchor="middle">{n}</text></g>')
+
+    mark(1, 26, 32)
+    mark(2, 734, 32)
+    # Site boundary and coast
+    o.append('<rect class="site" x="96" y="70" width="520" height="330" rx="8"/>')
+    o.append(t(104, 88, "Plant site (raised grade)", "c-mut", extra=' font-size="12"'))
+    o.append('<path class="sea" d="M616 70 H750 V400 H616 Z"/>')
+    o.append(t(683, 88, "Ship channel", "c-mut", "middle", ' font-size="12"'))
+    o.append('<line class="wall" x1="612" y1="70" x2="612" y2="400"/>')
+    o.append(t(604, 392, "floodwall", "c-mut", "end", ' font-size="11"'))
+    mark(6, 612, 236)
+    # Feed gas pipeline
+    o.append('<line class="c-flow" x1="10" y1="150" x2="118" y2="150" marker-end="url(#fx-ar)"/>')
+    o.append(t(12, 140, "Feed gas", "c-ink", extra=' font-weight="600"'))
+    o.append(t(12, 172, "pipeline,", "c-mut", extra=' font-size="12"'))
+    o.append(t(12, 186, "outside plant cost", "c-mut", extra=' font-size="12"'))
+    mark(5, 60, 214)
+
+    def block(x, y, w, h, title, sub, value):
+        o.append(f'<rect class="b-in" x="{x}" y="{y}" width="{w}" height="{h}" rx="6"/>')
+        o.append(t(x + w / 2, y + 20, title, "c-ink", "middle", ' font-weight="600"'))
+        if sub:
+            o.append(t(x + w / 2, y + 36, sub, "c-mut", "middle", ' font-size="11.5"'))
+        o.append(t(x + w / 2, y + h - 10, value, "c-ink", "middle", ' font-weight="700"'))
+
+    block(120, 110, 120, 90, "Pre-treatment", "acid gas, water, mercury", f"USD {num(bn['gas_treatment'] + bn['fractionation'])} bn")
+    o.append('<line class="c-flow" x1="240" y1="150" x2="262" y2="130" marker-end="url(#fx-ar)"/>')
+    o.append('<line class="c-flow" x1="240" y1="160" x2="262" y2="222" marker-end="url(#fx-ar)"/>')
+    for i, y in enumerate((96, 190)):
+        o.append(f'<rect class="b-in" x="264" y="{y}" width="190" height="80" rx="6"/>')
+        o.append(t(359, y + 20, f"Train {i + 1}: 5 mtpa", "c-ink", "middle", ' font-weight="600"'))
+        o.append(t(359, y + 37, f"about {num(per['shaft_power_mw'], 0)} MW of compression", "c-mut", "middle", ' font-size="11.5"'))
+        o.append(t(359, y + 53, f"fuel about {num(per['fuel_share_of_feed'] * 100)}% of feed", "c-mut", "middle", ' font-size="11.5"'))
+    o.append(t(359, 290, f"Both trains: USD {num(bn['liquefaction'] + bn['refrigeration'])} bn", "c-ink", "middle", ' font-weight="700"'))
+    mark(4, 460, 104)
+    block(120, 306, 334, 80, "Utilities and power", "generation, cooling, water, nitrogen, air", f"USD {num(bn['utilities'])} bn")
+    mark(7, 446, 314)
+    # Tanks and jetty
+    for cx in (500, 560):
+        o.append(f'<circle class="tank" cx="{cx}" cy="150" r="26"/>')
+    o.append(t(530, 196, "2 tanks", "c-ink", "middle", ' font-weight="600"'))
+    o.append(t(530, 212, f"about {num(train['storage_hours'], 0)} h of output", "c-mut", "middle", ' font-size="11.5"'))
+    o.append('<line class="c-flow" x1="454" y1="136" x2="472" y2="146" marker-end="url(#fx-ar)"/>')
+    o.append('<line class="c-flow" x1="454" y1="230" x2="476" y2="168" marker-end="url(#fx-ar)"/>')
+    o.append('<rect class="b-in" x="474" y="240" width="130" height="60" rx="6"/>')
+    o.append(t(539, 260, "Flare", "c-ink", "middle", ' font-weight="600"'))
+    o.append(t(539, 290, f"Offsites: USD {num(bn['offsites'])} bn", "c-ink", "middle", ' font-weight="700"'))
+    o.append('<line class="jetty" x1="586" y1="150" x2="660" y2="150"/>')
+    o.append('<path class="ship" d="M650 162 h84 l-10 22 h-64 z"/>')
+    o.append(t(683, 204, "jetty and carrier", "c-mut", "middle", ' font-size="11.5"'))
+    o.append(t(683, 220, f"about {num(train['cargoes_per_year'], 0)} cargoes", "c-mut", "middle", ' font-size="11.5"'))
+    o.append(t(683, 236, "a year", "c-mut", "middle", ' font-size="11.5"'))
+    mark(3, 104, 400)
+    o.extend(marks)
+    # Cost stack
+    y0 = 430
+    o.append(t(10, y0, f"Where the USD {num(total)} bn goes (plant cost by area, shares from a published average)", "c-ink", extra=' font-weight="600"'))
+    x = 10.0
+    scale = 740 / total
+    for i, (k, label, s) in enumerate(AREA_SHARES):
+        w = bn[k] * scale
+        cls = "stk-a" if i % 2 == 0 else "stk-b"
+        o.append(f'<g class="pt"><title>{escape(label)}: {s}%, USD {num(bn[k])} bn</title><rect class="{cls}" x="{x:.1f}" y="{y0 + 10}" width="{w:.1f}" height="26"/></g>')
+        if w > 70:
+            o.append(t(x + w / 2, y0 + 28, f"{label} {s}%", "c-ink", "middle", ' font-size="11.5"'))
+        x += w
+    o.append(t(10, y0 + 54, "Narrow segments: gas treatment 7%, fractionation 3%, site preparation 1%.", "c-mut", extra=' font-size="11.5"'))
+    o.append(t(10, y0 + 70, "Outside the plant cost: feed pipeline, financing during construction, owner's reserve.", "c-mut", extra=' font-size="11.5"'))
+    # Key
+    keys = (
+        "1 Offtake and finance: long-term sales contracts and lenders set the FID date.",
+        "2 Permits: FERC siting and construction, DOE export approval for non-FTA buyers.",
+        "3 Contractors and labour: few LNG builders; construction is about a third of cost.",
+        "4 Long-lead items: main cryogenic heat exchanger and refrigeration compressors.",
+        "5 Feed gas: each terminal needs its own large pipeline and gas supply.",
+        "6 Hurricanes and surge: raised grade, floodwall and storm-ready power.",
+        "7 Power and emissions: gas turbine or grid electric drives; flaring and CO2.",
+    )
+    for i, k in enumerate(keys):
+        o.append(t(10, y0 + 100 + i * 20, k, "c-ink", extra=' font-size="12.5"'))
+    o.append("</svg>")
+    return "\n".join(o)
+
+
+# ---------------------------------------------------------------------------
+# Blocks
+# ---------------------------------------------------------------------------
+
+PUBLISHED = {  # factor -> published comparison, OIES NG 137 (2018), ref 12
+    "brownfield": "0.67 (USD 700 against 1,050 per tpa, US) [12]",
+    "floating": "0.57 to 1.9 (USD 600 to 2,000 per tpa by design) [12]",
+    "integrated_upstream": "scope-dependent; not given as one factor",
+    "scope_unknown": "not applicable",
+    "australia": "1.34 to 1.72 (Queensland, NW Australia) [12]",
+    "other_region": "1.25 to 1.29 (Yamal, PNG) [12]",
+    "log_capacity": "0.7 generic rule, said not to apply to standard trains [12]",
+}
+
+
+def figure(n: int, svg: str, title: str, caption: str) -> str:
+    return (
+        f'<figure id="figure-{n}">\n<div class="fig-scroll">{svg}</div>\n'
+        f'<figcaption><p class="fig-title">Figure {n}. {title}</p>\n{caption}</figcaption>\n</figure>'
+    )
+
+
+def _cap(rows) -> float:
+    return sum(float(r["CAPACITY_MTPA"]) for r in rows)
+
+
+def _map_desc(layers, which) -> str:
+    parts = []
+    for k in which:
+        pts = sorted((p for p in layers if p["LAYER"] == k), key=lambda p: -float(p["CAPACITY_MTPA"]))
+        top = ", ".join(f"{p['NAME']} {mtpa(float(p['CAPACITY_MTPA']))}" for p in pts[:5])
+        parts.append(f"{LAYER_LABEL[k]}: {len(pts)} entries, {mtpa(round(_cap(pts), 1))} mtpa in total; largest: {top}.")
+    return "World map with one bubble per plant or project, bubble area proportional to nameplate capacity in million tonnes per annum, and an enlarged panel of the US Gulf Coast. " + " ".join(parts) + " Table 3 gives totals by region and Table 4 lists every sanctioned and pre-FID project."
+
+
+def blocks() -> dict[str, str]:
+    layers = read_csv("lng_map_layers.csv")
+    ref = read_csv("lng_cost_reference_class.csv")
+    model = json.loads((DATA / "lng_cost_model.json").read_text(encoding="utf-8"))
+    train = json.loads((DATA / "lng_train_balance.json").read_text(encoding="utf-8"))
+    status = {r["LNG_PROJECT_ID"]: r for r in read_csv("lng_post_fid_status.csv")}
+    out: dict[str, str] = {}
+    all3 = ("operating", "post_fid", "pre_fid")
+    totals = {k: _cap([p for p in layers if p["LAYER"] == k]) for k in all3}
+    notes = {
+        "operating": "Operating plants: IGU list of liquefaction plants at the end of 2024 <a href=\"#ref-4\">[4]</a>, less one shut and one idle plant, plus three start-ups of 2025 and 2026 from the project table <a href=\"#ref-90\">[90]</a>. ",
+        "post_fid": "Sanctioned projects from the worldenergydata project table, statuses to 17 December 2026 <a href=\"#ref-90\">[90]</a>. ",
+        "pre_fid": "Pre-FID projects from the worldenergydata project table and pre-FID list; capacities as stated by developers or regulators, some of them peak ratings <a href=\"#ref-90\">[90]</a>. ",
+    }
+    tail = (
+        "Country labels sit on each country's largest bubble and give its total. Each bubble names its project when selected. "
+        "Site coordinates are approximate; sources and licences per row are in the data tables <a href=\"#ref-90\">[90]</a>, <a href=\"#ref-115\">[115]</a>. "
+        "Map outline: Natural Earth (public domain) <a href=\"#ref-102\">[102]</a>."
+    )
+    data_note = "".join(notes.values()) + tail
+    out["fig-overall"] = figure(
+        3,
+        bubble_map("f3", "Figure 3. LNG export capacity worldwide: operating, sanctioned and before FID", _map_desc(layers, all3), layers, all3, define_land=True, labels=12),
+        "LNG export capacity worldwide: operating, sanctioned and before FID",
+        "Filled blue bubbles are operating plants, orange bubbles with a centre dot are sanctioned projects not yet in full operation, "
+        "and dashed green rings are projects in development without an FID. Partly operating projects appear at their full sanctioned capacity. "
+        + data_note,
+    )
+    names = {"operating": (4, "Operating LNG export plants by capacity"),
+             "post_fid": (5, "Sanctioned LNG export projects not yet in full operation"),
+             "pre_fid": (6, "LNG export projects in development, before FID")}
+    for k, (n, title) in names.items():
+        key = {"operating": "fig-operating", "post_fid": "fig-postfid", "pre_fid": "fig-prefid"}[k]
+        out[key] = figure(
+            n,
+            bubble_map(f"f{n}", f"Figure {n}. {title}", _map_desc(layers, (k,)), layers, (k,), define_land=False, labels=12),
+            title,
+            notes[k] + tail,
+        )
+    # Table 3: capacity by region and status
+    groups = [g for g, _ in REGION_GROUPS]
+    body = []
+    for g in groups:
+        vals = [_cap([p for p in layers if p["LAYER"] == k and region_group(p["COUNTRY"]) == g]) for k in all3]
+        body.append(row([escape(g)] + [num(v) for v in vals], header_first=True))
+    body.append(row(["Total"] + [num(totals[k]) for k in all3], header_first=True))
+    out["tbl-regions"] = html_table(
+        "table-3", "Table 3. Export capacity by region and status, million tonnes per annum",
+        ["Region", "Operating", "Sanctioned, not yet in full operation", "Before FID"], body,
+        "Sums of the bubbles in Figure 3. Partly operating projects count once, in the sanctioned column, at full capacity; their operating trains may also be in the operating column. Pre-FID capacities include peak ratings where that is all a developer states (Table 4).",
+    )
+    # Table 4: sanctioned and pre-FID list
+    body = []
+    for k, label in (("post_fid", "Sanctioned, not yet in full operation"), ("pre_fid", "Before FID, in development")):
+        pts = [p for p in layers if p["LAYER"] == k]
+        pts.sort(key=lambda p: (p["YEAR"] or "9999", -float(p["CAPACITY_MTPA"])))
+        body.append(grp(f"{label}: {len(pts)} entries, {num(_cap(pts))} mtpa", 5))
+        for p in pts:
+            when = p["YEAR"] if k == "post_fid" else (p["TIMING"] or "not stated")
+            timing = p["TIMING"] if k == "post_fid" else ""
+            body.append(row([escape(p["NAME"]), escape(p["COUNTRY"]), mtpa(float(p["CAPACITY_MTPA"])), escape(when or "not stated"), escape(timing or ("" if k == "pre_fid" else "not stated"))], left={0, 1, 3, 4}))
+    out["tbl-pipeline"] = html_table(
+        "table-4", "Table 4. Sanctioned projects not yet in full operation, and projects before FID",
+        ["Project", "Country", "mtpa", "FID year, or FID target", "First LNG expected"], body,
+        "Sanctioned rows come from the worldenergydata project table and pre-FID rows from its pre-FID list, each with a source, date read and licence per row "
+        '<a href="#ref-90">[90]</a>. Pre-FID capacities are as the developer or regulator states them; some are peak ratings or first phases, and two are derived (see the data file). '
+        "Where only a status could be confirmed against its source, the data file marks the row as partly verified.",
+        left={0, 1, 3, 4},
+    )
+    # Figure 7 and Table 6
+    out["fig-growth"] = figure(
+        7, growth_strip(model, ref),
+        "Cost growth after FID on completed LNG projects, like for like",
+        "Each dot is a completed project whose latest reported cost and FID budget are in the same currency and scope, or whose owner reported it on budget (0%). "
+        "Solid line: median (P50); dashed line: 80th percentile (P80). " + growth_values(model, ref) +
+        " Values from the worldenergydata project table <a href=\"#ref-90\">[90]</a>, computed by the cost tool <a href=\"#ref-101\">[101]</a>.",
+    )
+    ov = model["overrun"]
+    body = []
+    rows_ = [r for r in ref if r["STATUS"] in ("under_construction", "partially_operating", "sanctioned") and r["FID_COST_USD_MM"]]
+    rows_.sort(key=lambda r: (r["REGION"] != "north_america", r["FID_YEAR"], r["LNG_PROJECT"]))
+    for r in rows_:
+        fid = float(r["FID_COST_USD_MM"]) / 1000
+        cls = ov["north_america"] if r["REGION"] == "north_america" else ov["outside_north_america"]
+        st = status.get(r["LNG_PROJECT_ID"], {})
+        body.append(row([
+            escape(r["LNG_PROJECT"]), r["FID_YEAR"], num(fid),
+            f"{num(fid * (1 + cls['quantiles']['P50'] / 100))} to {num(fid * (1 + cls['quantiles']['P80'] / 100))}",
+            num(fid * (1 + ov["all"]["quantiles"]["P80"] / 100)),
+            st.get("REPORTED", "no update found"),
+        ], left={0, 5}))
+    out["tbl-conditioned"] = html_table(
+        "table-6", "Table 6. Projects now being built: FID budget and what the completed-project record implies, USD billion, nominal",
+        ["Project", "FID", "FID budget", "P50 to P80, matched region", "P80, all completed", "Reported since FID"], body,
+        f"Matched region: North American projects use the {ov['north_america']['n']} completed North American projects (P50 {num(ov['north_america']['quantiles']['P50'], 0)}%, P80 {num(ov['north_america']['quantiles']['P80'], 0)}%); "
+        f"others use the {ov['outside_north_america']['n']} completed projects elsewhere (P50 {num(ov['outside_north_america']['quantiles']['P50'], 0)}%, P80 {num(ov['outside_north_america']['quantiles']['P80'], 0)}%). "
+        f"All completed: {ov['all']['n']} projects, P80 {num(ov['all']['quantiles']['P80'], 0)}%. These are what the record implies, not forecasts of any one project. FID budgets are the table's announced cost, which differs in scope between projects (Table 2).",
+        left={0, 5},
+    )
+    out["fig-facility"] = figure(
+        8, facility(model, train),
+        "A typical two-train Gulf Coast terminal: where the money goes and where the limits bite",
+        f"Schematic, not to scale. The total is the cost tool's median for a 10 mtpa North American greenfield plant in 2026 dollars (<a href=\"#s5\">Section 5</a>); "
+        "it is split by the published average shares of plant cost by area <a href=\"#ref-3\">[3]</a>. Compression power, fuel, storage and cargoes come from the train energy balance "
+        "<a href=\"#ref-101\">[101]</a> with cited inputs: 35 MW of shaft power per mtpa <a href=\"#ref-103\">[103]</a>, 41% gas turbine efficiency, two 160,000 m³ tanks and 173,000 m³ carriers <a href=\"#ref-12\">[12]</a>, "
+        "and LNG at about 450 kg/m³ <a href=\"#ref-104\">[104]</a>. Driver fuel is only part of plant fuel use, which EIA puts at 7 to 15% of feed gas <a href=\"#ref-83\">[83]</a>.",
+    )
+    m = model["model"]
+    body = []
+    labels = {
+        "brownfield": "Brownfield expansion", "floating": "Floating unit", "integrated_upstream": "Cost includes upstream",
+        "scope_unknown": "Cost scope not stated", "australia": "Australia", "other_region": "Other regions",
+        "log_capacity": "Scale: doubling capacity",
+    }
+    order = ("australia", "other_region", "log_capacity", "brownfield", "floating", "integrated_upstream", "scope_unknown")
+    factors = {f["factor"]: f for f in model["factors"]}
+    for k in order:
+        f = factors[k]
+        verdict = "established" if f["established"] else "not established"
+        body.append(row([labels[k], f"{f['multiplier']:.2f}", f"{f['low']:.2f} to {f['high']:.2f}", str(f["projects"]), verdict, PUBLISHED[k]], left={0, 4, 5}, header_first=True))
+    out["tbl-factors"] = html_table(
+        "table-7", "Table 7. What drives the cost per tonne: multipliers fitted to the project list",
+        ["Factor", "Multiplier", "80% range", "Projects", "From this data", "Published comparison"], body,
+        f"Fitted by least squares on the log of cost per tpa in 2026 dollars, {m['n']} projects, R² {m['r_squared']:.2f}, residual standard deviation {m['residual_sd']:.2f} (a factor of about {math.exp(m['residual_sd']):.2f}). "
+        f"Base: USD {num(m['base_usd_per_tpa'], 0)} per tpa for a 10 mtpa North American greenfield onshore plant. The scale row is the multiplier on cost per tpa when capacity doubles; total cost rises with capacity to the power {m['scale_exponent']:.2f}. "
+        "Established means the 80% range excludes 1. Excluded rows and reasons are in the tool output; costs not in US dollars are left out rather than converted.",
+        left={0, 4, 5},
+    )
+    body = []
+    def est_row(e, label=None):
+        return row([escape(label or e["spec"]["name"]), mtpa(e["spec"]["capacity_mtpa"]), f"{num(e['usd_per_tpa'], 0)} ({num(e['low_usd_per_tpa'], 0)} to {num(e['high_usd_per_tpa'], 0)})", f"{num(e['total_usd_bn'])} ({num(e['low_usd_bn'])} to {num(e['high_usd_bn'])})"], left={0}, header_first=True)
+    body.append(est_row(model["typical"]))
+    for v in model["variants"]:
+        body.append(est_row(v))
+    out["tbl-results"] = html_table(
+        "table-8", "Table 8. Worked results from the cost tool, 2026 USD at sanction, median and 80% prediction range",
+        ["Case", "mtpa", "USD per tpa", "USD billion"], body,
+        "Produced by running the tool on the exported project list "
+        '<a href="#ref-101">[101]</a>. The range is the 80% prediction interval of the fitted model: it covers the scatter of past projects about the fit and the uncertainty in the fitted factors, but not overruns after FID (Table 6) or scope outside the plant.',
+        left={0},
+    )
+    out["fig-tornado"] = figure(
+        9, tornado(model),
+        "What moves the cost of a typical 10 mtpa terminal: one factor at a time",
+        "Each bar changes one input of the typical case in Table 8 and keeps the rest. Capacity runs from 5 to 20 mtpa; regions and plant types use the fitted multipliers in Table 7; "
+        "estimate uncertainty is the 80% prediction range; overrun after FID spans the 10th to 90th percentile of completed projects (Figure 7); the feed pipeline adds the ratio of pipeline to plant cost reported for Louisiana LNG <a href=\"#ref-39\">[39]</a>. Bars do not add.",
+    )
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Article update
+# ---------------------------------------------------------------------------
+
+
+def replace_block(html: str, name: str, body: str) -> str:
+    pattern = re.compile(rf"(<!-- gen:{re.escape(name)} -->\n)(.*?)(<!-- /gen:{re.escape(name)} -->)", re.S)
+    if not pattern.search(html):
+        raise KeyError(f"marker gen:{name} not found in the article")
+    return pattern.sub(lambda m: m.group(1) + body + "\n" + m.group(3), html, count=1)
+
+
+def read_csv(name: str) -> list[dict[str, str]]:
+    with (DATA / name).open(newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--land-source", type=Path, help="folder with ne_110m_land.geojson and ne_50m_land.geojson")
+    args = parser.parse_args(argv)
+    if args.land_source:
+        n1 = prep_land(args.land_source / "ne_110m_land.geojson", DATA / "land_world_110m.json", tol=0.35, min_area=2.0)
+        n2 = prep_land(args.land_source / "ne_50m_land.geojson", DATA / "land_gulf_50m.json", tol=0.02, min_area=0.002, bbox=(GULF[0] - 0.5, GULF[2] - 0.5, GULF[1] + 0.5, GULF[3] + 0.5))
+        print("land rings", n1, n2)
+    html = ARTICLE.read_text(encoding="utf-8")
+    new = html
+    for name, body in blocks().items():
+        new = replace_block(new, name, body)
+    if args.check:
+        if new != html:
+            print("article differs from a fresh generation", file=sys.stderr)
+            return 1
+        return 0
+    ARTICLE.write_text(new, encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

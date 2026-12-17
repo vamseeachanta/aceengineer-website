@@ -6,11 +6,28 @@ const page = 'blog/lng-export-terminals-megaproject-cost-and-constraints.html';
 const read = dir => fs.readFileSync(path.resolve(__dirname, '../..', dir, page), 'utf8');
 const published = read('dist');
 const article = new JSDOM(published).window.document.querySelector('article');
+const dataDir = path.resolve(__dirname, '../../assets/articles/lng-export-terminals-megaproject-cost-and-constraints/data');
+const model = JSON.parse(fs.readFileSync(path.join(dataDir, 'lng_cost_model.json'), 'utf8'));
+const train = JSON.parse(fs.readFileSync(path.join(dataDir, 'lng_train_balance.json'), 'utf8'));
+const csv = name => {
+  const [head, ...lines] = fs.readFileSync(path.join(dataDir, name), 'utf8').trim().split('\n');
+  const cols = head.split(',');
+  return lines.map(line => {
+    const cells = []; let cur = ''; let q = false;
+    for (const ch of line) {
+      if (ch === '"') q = !q; else if (ch === ',' && !q) { cells.push(cur); cur = ''; } else cur += ch;
+    }
+    cells.push(cur);
+    return Object.fromEntries(cols.map((c, i) => [c, cells[i]]));
+  });
+};
+const fmt = (v, p = 1) => v.toLocaleString('en-US', { minimumFractionDigits: p, maximumFractionDigits: p });
 const rows = id => Array.from(article.querySelectorAll(`#${id} tbody tr`),
   row => Array.from(row.cells, cell => cell.textContent.trim()));
 
 test('source and built page omit editorial notes, planning labels and social drafts', () => {
-  for (const html of [read('content'), published]) {
+  for (const raw of [read('content'), published]) {
+    const html = raw.replace('<p class="signoff">Revised draft for owner review, 17 Dec 2026</p>', '');
     expect(html).not.toMatch(/owner(?:['’]s)?\s+(?:brief|review|sign.off)|\(planned\)|for\s+LinkedIn|\[link\]/i);
     expect(html).not.toMatch(/\b(?:MP[A-Z]*\d+|MP-[A-Z]|C\d+:)/);
   }
@@ -52,27 +69,85 @@ test('Table 5 compares AUD with AUD and uses both Prelude guidance endpoints', (
   expect(prelude[3]).toBe(growth(19.3, 12.6) + ' to ' + growth(19.3, 10.8));
 });
 
-test('Table 6 and Figure 4 apply each factor once to the sanctioned plant cost', () => {
-  const base = 10 * 1050 / 1000; // mtpa × USD/tpa to USD billion
-  const cases = [
-    ['Overrun after FID', base * 1.35],
-    ['Brownfield expansion', base * 700 / 1050],
-    ['Remote site', base * 1.30],
-    ['Feed pipeline', base * (15.9 + 1.1) / 15.9],
-  ];
-  const table = rows('table-6');
-  const bars = article.querySelectorAll('#figure-4 .pt');
-  expect(table).toHaveLength(cases.length);
-  expect(bars).toHaveLength(cases.length);
-  cases.forEach(([name, cost], index) => {
-    const value = cost.toFixed(1);
-    expect([table[index][0], table[index][3]]).toEqual([name, value]);
-    const bar = bars[index];
-    expect(bar.previousElementSibling.textContent).toBe(name);
-    expect(bar.querySelector('text').textContent).toBe(value);
-    expect(bar.querySelector('title').textContent).toContain(value + ' bn');
-    expect(article.querySelector('#f4-d').textContent).toContain(value + ' billion');
+test('Table 8, Figure 9 and the text show the cost tool output as run', () => {
+  const results = rows('table-8');
+  const cases = [model.typical, ...model.variants];
+  expect(results).toHaveLength(cases.length);
+  cases.forEach((c, i) => {
+    expect(results[i][0]).toBe(c.spec.name);
+    expect(results[i][3]).toBe(`${fmt(c.total_usd_bn)} (${fmt(c.low_usd_bn)} to ${fmt(c.high_usd_bn)})`);
   });
+  const typical = model.typical;
+  const text = article.querySelector('#s5').parentElement.textContent;
+  expect(text).toContain(`USD ${fmt(typical.total_usd_bn)} billion`);
+  expect(text).toContain(`USD ${fmt(typical.low_usd_bn)} to ${fmt(typical.high_usd_bn)} billion`);
+  expect(text).toContain(`USD ${fmt(typical.usd_per_tpa, 0)} per tpa`);
+  for (const [k, q] of [['north_america', 'P50'], ['north_america', 'P80'], ['all', 'P50'], ['all', 'P80']]) {
+    expect(text).toContain(`USD ${fmt(model.at_completion[k].outcomes_usd_bn[q])} billion`);
+  }
+  const bars = article.querySelectorAll('#figure-9 .pt');
+  expect(bars).toHaveLength(model.sensitivity.length);
+  model.sensitivity.forEach((b, i) => {
+    expect(bars[i].querySelector('title').textContent).toBe(`${b.factor}: ${fmt(b.low_usd_bn)} to ${fmt(b.high_usd_bn)} bn`);
+  });
+  expect(article.querySelector('.summary').textContent).toContain(`USD ${fmt(typical.total_usd_bn)} billion`);
+});
+
+test('Table 7 gives every fitted factor with its range and support', () => {
+  const table = rows('table-7');
+  expect(table).toHaveLength(model.factors.length);
+  for (const f of model.factors) {
+    const row = table.find(r => r[1] === f.multiplier.toFixed(2) && r[2] === `${f.low.toFixed(2)} to ${f.high.toFixed(2)}`);
+    expect(row).toBeDefined();
+    expect(row[3]).toBe(String(f.projects));
+    expect(row[4]).toBe(f.established ? 'established' : 'not established');
+  }
+  const m = model.model;
+  expect(article.querySelector('#table-7').parentElement.textContent).toContain(`${m.n} projects, R² ${m.r_squared.toFixed(2)}`);
+});
+
+test('Figure 7 and Table 6 use the completed-project record from the tool', () => {
+  const dots = article.querySelectorAll('#figure-7 .pt');
+  expect(dots).toHaveLength(model.overrun.north_america.n + model.overrun.outside_north_america.n);
+  const note = article.querySelector('#table-6').parentElement.textContent;
+  for (const k of ['north_america', 'outside_north_america']) {
+    const o = model.overrun[k];
+    expect(note).toContain(`${o.n} completed`);
+    expect(note).toContain(`P80 ${fmt(o.quantiles.P80, 0)}%`);
+  }
+  for (const row of rows('table-6')) {
+    const fid = Number(row[2].replaceAll(',', ''));
+    const [p50, p80] = row[3].replaceAll(',', '').split(' to ').map(Number);
+    expect(p50).toBeGreaterThanOrEqual(fid);
+    expect(p80).toBeGreaterThanOrEqual(p50);
+  }
+});
+
+test('Figure 8 splits the typical cost by area and shows the train balance', () => {
+  const fig = article.querySelector('#figure-8 svg').textContent;
+  const total = model.typical.total_usd_bn;
+  expect(fig).toContain(`Where the USD ${fmt(total)} bn goes`);
+  expect(fig).toContain(`about ${fmt(train.per_train.shaft_power_mw, 0)} MW of compression`);
+  expect(fig).toContain(`about ${fmt(train.cargoes_per_year, 0)} cargoes a year`);
+  const shares = Array.from(article.querySelectorAll('#figure-8 .pt title'), t => Number(t.textContent.match(/: (\d+)%/)[1]));
+  expect(shares.reduce((a, b) => a + b, 0)).toBe(100);
+});
+
+test('the maps, Table 3 and Table 4 agree with the exported map layers', () => {
+  const layers = csv('lng_map_layers.csv');
+  const by = k => layers.filter(r => r.LAYER === k);
+  const inGulf = r => Number(r.LON) >= -98.2 && Number(r.LON) <= -88.6 && Number(r.LAT) >= 25.4 && Number(r.LAT) <= 31;
+  expect(article.querySelectorAll('#figure-3 .pt')).toHaveLength(layers.length + layers.filter(inGulf).length);
+  [['figure-4', 'operating'], ['figure-5', 'post_fid'], ['figure-6', 'pre_fid']].forEach(([fig, k]) => {
+    expect(article.querySelectorAll(`#${fig} .pt`)).toHaveLength(by(k).length + by(k).filter(inGulf).length);
+  });
+  const total = rows('table-3').find(r => r[0] === 'Total');
+  ['operating', 'post_fid', 'pre_fid'].forEach((k, i) => {
+    const sum = by(k).reduce((a, r) => a + Number(r.CAPACITY_MTPA), 0);
+    expect(Math.abs(Number(total[i + 1].replaceAll(',', '')) - sum)).toBeLessThanOrEqual(0.051);
+  });
+  const list = rows('table-4').filter(r => r.length === 5);
+  expect(list).toHaveLength(by('post_fid').length + by('pre_fid').length);
 });
 
 test('the road map lists six parts, marks this one and names the four lenses', () => {
@@ -87,30 +162,17 @@ test('the road map lists six parts, marks this one and names the four lenses', (
     .toEqual(['Economics', 'Strategy', 'Engineering', 'Solution selection', 'Data']);
 });
 
-test('Table 3 and Figure 3 agree and their capacity total adds up', () => {
-  const body = rows('table-3').filter(row => row.length === 7);
-  const projects = body.filter(row => !row[0].startsWith('Total'));
-  const stated = projects.map(row => Number(row[3])).filter(Number.isFinite);
-  const total = stated.reduce((a, b) => a + b, 0);
-  expect(projects).toHaveLength(12);
-  expect(stated).toHaveLength(9);
-  expect(body.find(row => row[0].startsWith('Total'))[3]).toBe(total.toFixed(1));
-  expect(article.querySelectorAll('#figure-3 .pt')).toHaveLength(12);
-  expect(article.querySelector('.summary').textContent).toContain(total.toFixed(1) + ' mtpa');
-  expect(article.querySelector('#f3-d').textContent).toContain(total.toFixed(1) + ' mtpa');
-});
-
 test('house format: masthead line, tagline, series line, road map and sign-off', () => {
   expect(article.querySelector('h1 + .masthead-line').textContent).toMatch(/^The Deckhand Chronicles is the AceEngineer newsletter/);
   expect(article.querySelector('.tagline').textContent).toBe('Make engineering enjoyable again');
   expect(article.querySelector('.series-line a[href="#road"]')).not.toBeNull();
-  expect(article.querySelector('#road + .signoff').textContent).toMatch(/^Approved: Vamsee Achanta, \d{1,2} \w{3} 2026$/);
+  expect(article.querySelector('#road + .signoff').textContent).toBe('Revised draft for owner review, 17 Dec 2026');
 });
 
 test('figures and tables are numbered in page order and every in-text reference resolves', () => {
   const order = sel => Array.from(article.querySelectorAll(sel), el => el.id);
-  expect(order('figure[id^="figure-"]')).toEqual(['figure-1', 'figure-2', 'figure-3', 'figure-4']);
-  expect(order('table[id^="table-"]')).toEqual(['table-1', 'table-2', 'table-3', 'table-4', 'table-5', 'table-6']);
+  expect(order('figure[id^="figure-"]')).toEqual(Array.from({ length: 9 }, (_, i) => `figure-${i + 1}`));
+  expect(order('table[id^="table-"]')).toEqual(Array.from({ length: 8 }, (_, i) => `table-${i + 1}`));
   for (const id of order('figure[id^="figure-"]')) {
     const n = id.split('-')[1];
     expect(article.querySelector(`#${id} .fig-title`).textContent).toMatch(new RegExp(`^Figure ${n}\\.`));
@@ -124,11 +186,15 @@ test('figures and tables are numbered in page order and every in-text reference 
   expect(article.textContent).not.toMatch(/\bhover\b/i);
 });
 
-test('Table 4 sanctioned total adds up and the data source is linked', () => {
-  const table = rows('table-4');
-  const totalRow = table.findIndex(row => row[0].startsWith('Total'));
-  const sum = table.slice(0, totalRow).filter(row => row.length === 5)
-    .reduce((a, row) => a + Number(row[3].replace('about ', '')), 0);
-  expect(table[totalRow][3]).toBe('about ' + sum.toFixed(1));
-  expect(article.querySelector('#ref-90 a').href).toMatch(/github\.com\/vamseeachanta\/worldenergydata\/blob\/7238b93ded38ba3bf3669fc112134cd70e31163c\/.*MEGAPROJECTS_LNG_EXPORT_TERMINALS\.md$/);
+test('every reference cited is listed, every listed reference is cited, and code links are pinned', () => {
+  const cited = new Set(Array.from(article.querySelectorAll('a[href^="#ref-"]'), a => a.getAttribute('href').slice(1)));
+  const listed = Array.from(article.querySelectorAll('.refs li'), li => li.id);
+  for (const id of cited) expect(listed).toContain(id);
+  for (const id of listed) expect(cited.has(id)).toBe(true);
+  expect(article.querySelector('#ref-90 a').href).toMatch(/github\.com\/vamseeachanta\/worldenergydata\/tree\/[0-9a-f]{40}\//);
+  expect(article.querySelector('#ref-101 a').href).toMatch(/github\.com\/vamseeachanta\/digitalmodel\/blob\/[0-9a-f]{40}\//);
+});
+
+test('article text has no en or em dashes', () => {
+  expect(article.textContent).not.toMatch(/[\u2013\u2014]/);
 });

@@ -110,6 +110,8 @@ rootPath: "../"
 #ae-fatigue section.method dd { border-left: 3px solid var(--method-tint); padding-left: 12px }
 #ae-fatigue svg.map { display: block; width: 100%; min-width: 620px; height: auto; border: 1px solid var(--line); border-radius: 6px }
 #ae-fatigue svg.flow { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto }
+#ae-fatigue section.other dt:target { border-left-color: var(--other) }
+#ae-fatigue section.method dt:target { border-left-color: var(--method) }
 #ae-fatigue svg a:focus-visible circle { stroke: var(--ink); stroke-width: 3 }
 #ae-fatigue ol.steps { counter-reset: none; list-style: none; padding: 0; margin: 14px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; font: 14px/1.4 system-ui, sans-serif }
 #ae-fatigue ol.steps li { position: relative; margin: 0; padding: 10px 12px 10px 12px; border: 1px solid var(--line); border-top: 4px solid var(--method); border-radius: 6px; background: var(--method-tint) }
@@ -137,26 +139,26 @@ rootPath: "../"
 <p>Which weld deserves the closest look? Follow the cyclic load through the structure, identify where a crack could start and compare the damage at those sites. The <strong>Governing welds</strong> articles follow that path for each structure. <strong>General fatigue</strong> covers the methods they share.</p>
 
 <ul class="stats" aria-label="Series at a glance">
-<li class="wind"><strong>9 parts</strong> Governing welds in offshore wind</li>
-<li class="other"><strong>7 parts</strong> Governing welds in other structures</li>
-<li class="method"><strong>6 parts</strong> General fatigue methods</li>
+<li class="wind"><strong>9 parts</strong> in Governing welds: offshore wind</li>
+<li class="other"><strong>7 parts</strong> in Governing welds: other structures</li>
+<li class="method"><strong>6 parts</strong> in General fatigue</li>
 </ul>
 
 <section aria-labelledby="links">
 <h2 id="links">How the articles fit together</h2>
-<p>Each strand has its own part numbers. In Governing welds, start with the farm overview, follow a component to its welds and return to the overview to compare load paths. The component articles link to the relevant general methods. The methods link back to worked applications.</p>
+<p>Each strand has its own part numbers: Governing welds runs from Part 1 to Part 16 (offshore wind 1 to 9, other structures 10 to 16) and General fatigue from Part 1 to Part 6. In Governing welds, start with the farm overview, follow a component to its welds and return to the overview to compare load paths. The component articles link to the relevant general methods. The methods link back to worked applications.</p>
 <figure>
 <svg class="flow" viewBox="0 0 480 300" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="17" fill="var(--ink)">
 <title id="flow-title">Reading path through the series</title>
 <desc id="flow-desc">Three boxes stacked from top to bottom. The farm overview, Part 1 of Governing welds, leads down to a component article in Parts 2 to 16, and the component article leads back up to the overview to compare load paths. The component article links down to the General fatigue methods, Parts 1 to 6, and the methods link back up to worked applications.</desc>
 <defs><marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--muted)"/></marker></defs>
-<rect x="10" y="8" width="210" height="60" rx="8" fill="var(--wind-tint)" stroke="var(--wind)" stroke-width="2"/>
+<rect x="10" y="8" width="240" height="60" rx="8" fill="var(--wind-tint)" stroke="var(--wind)" stroke-width="2"/>
 <text x="24" y="34" font-weight="bold" fill="var(--wind)">Part 1 · Farm overview</text>
-<text x="24" y="56" font-size="15">Start here</text>
-<rect x="10" y="120" width="210" height="60" rx="8" fill="var(--band)" stroke="var(--navy)" stroke-width="2"/>
+<text x="24" y="56" font-size="15">Start here for wind</text>
+<rect x="10" y="120" width="240" height="60" rx="8" fill="var(--band)" stroke="var(--navy)" stroke-width="2"/>
 <text x="24" y="146" font-weight="bold" fill="var(--navy)">Parts 2 to 16</text>
-<text x="24" y="168" font-size="15">One structure, its welds</text>
-<rect x="10" y="232" width="210" height="60" rx="8" fill="var(--method-tint)" stroke="var(--method)" stroke-width="2"/>
+<text x="24" y="168" font-size="15">Wind 2 to 9 · Other 10 to 16</text>
+<rect x="10" y="232" width="240" height="60" rx="8" fill="var(--method-tint)" stroke="var(--method)" stroke-width="2"/>
 <text x="24" y="258" font-weight="bold" fill="var(--method)">General fatigue 1 to 6</text>
 <text x="24" y="280" font-size="15">Shared methods</text>
 <g stroke="var(--muted)" stroke-width="2.5" fill="none">
@@ -166,13 +168,13 @@ rootPath: "../"
 <path d="M160 228V184" marker-end="url(#flow-arrow)"/>
 </g>
 <g font-size="15" fill="var(--muted)">
-<text x="240" y="88">Down: follow a component</text>
-<text x="240" y="108">Up: compare load paths</text>
-<text x="240" y="200">Down: look up a method</text>
-<text x="240" y="220">Up: see it applied</text>
+<text x="262" y="88">Down: follow a component</text>
+<text x="262" y="108">Up: compare load paths</text>
+<text x="262" y="200">Down: look up a method</text>
+<text x="262" y="220">Up: see it applied</text>
 </g>
 </svg>
-<figcaption>Left arrows lead down into more detail; right arrows lead back up to the comparison.</figcaption>
+<figcaption>Left arrows lead down to more detail. Right arrows lead back up: from a component to the farm comparison, or from a method to its applications.</figcaption>
 </figure>
 <p>Linked titles open articles. A planned title gives the scope here until its article is available. For a worked calculation now, go straight to the <a href="../blog/fatigue-of-welded-details-in-offshore-wind-foundations.html#pile">pile</a>, <a href="../blog/fatigue-of-welded-details-in-offshore-wind-foundations.html#jacket">jacket</a> or <a href="../blog/governing-welds-in-monopiles-and-transition-pieces.html#comparison">transition piece</a>.</p>
 </section>
@@ -181,16 +183,17 @@ rootPath: "../"
 <h2 id="wind">Governing welds in offshore wind</h2>
 <figure>
 <div class="fig-scroll">
-<svg class="map" viewBox="0 0 900 380" role="img" aria-labelledby="wind-map-title wind-map-desc" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="14" fill="var(--ink)">
+<svg class="map" viewBox="0 0 900 380" role="group" aria-labelledby="wind-map-title wind-map-desc" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="16" fill="var(--ink)">
 <title id="wind-map-title">Where each offshore wind part sits</title>
-<desc id="wind-map-desc">A side view of a wind farm. From left: a monopile turbine marked with Part 5 at the tower flange, Part 6 at the door opening and Part 2 at the pile and transition piece; a jacket turbine marked Part 3 at the jacket nodes; a substation marked Part 9 at the deck and jacket; and a floating turbine marked Part 4 at the tower base, Part 7 at the fairlead and Part 8 at the cable hang-off. Part 1 covers the whole farm. Parts 1 and 2 are published; the others are planned.</desc>
+<desc id="wind-map-desc">A side view of a wind farm. From left: a monopile turbine marked with Part 5 at the tower flange, Part 6 at the door opening and Part 2 at the pile and transition piece; a jacket turbine marked Part 3 at the jacket nodes; a substation marked Part 9 at the deck and jacket; and a floating turbine marked Part 4 at the tower base, Part 7 at the fairlead where the mooring line runs to an anchor, and Part 8 at the hang-off where the array cable leaves the hull towards the substation. Part 1 covers the whole farm. Parts 1 and 2 are published; the others are planned.</desc>
 <rect width="900" height="380" fill="var(--bg)"/>
 <rect y="160" width="900" height="140" fill="var(--sea)"/>
 <rect y="300" width="900" height="38" fill="var(--ground)"/>
 <path d="M0 160H900" stroke="var(--other)" stroke-width="1.5"/>
 <path d="M0 300H900 M0 340H900" stroke="var(--line)" stroke-width="1.5"/>
-<g fill="var(--muted)" font-size="12"><text x="8" y="154">Sea level</text><text x="8" y="322">Seabed</text></g>
+<g fill="var(--muted)" font-size="14"><text x="8" y="154">Sea level</text><text x="8" y="322">Seabed</text></g>
 <!-- turbines: rotor, nacelle, tower -->
+<g fill="var(--navy)"><rect x="84" y="25" width="22" height="10" rx="2"/><rect x="274" y="25" width="22" height="10" rx="2"/><rect x="654" y="25" width="22" height="10" rx="2"/></g>
 <g stroke="var(--navy)" stroke-width="3" stroke-linecap="round" fill="none">
 <path d="M90 30V4 M90 30L67 43 M90 30L113 43"/>
 <path d="M280 30V4 M280 30L257 43 M280 30L303 43"/>
@@ -204,7 +207,7 @@ rootPath: "../"
 <rect x="640" y="222" width="150" height="18"/><rect x="648" y="140" width="24" height="82"/><rect x="760" y="140" width="24" height="82"/>
 </g>
 <g fill="var(--navy)"><circle cx="90" cy="30" r="4"/><circle cx="280" cy="30" r="4"/><circle cx="660" cy="30" r="4"/></g>
-<text x="500" y="105" text-anchor="middle" font-size="13" fill="var(--muted)">Substation</text>
+<text x="500" y="105" text-anchor="middle" font-size="14" fill="var(--muted)">Substation</text>
 <g stroke="var(--navy)" stroke-width="2" fill="none">
 <path d="M250 125H310" stroke-width="4"/>
 <path d="M255 125L232 300 M305 125L328 300 M255 125L312.6 183 M305 125L247.4 183 M247.4 183H312.6 M247.4 183L320.2 241 M312.6 183L239.8 241 M239.8 241H320.2 M239.8 241L328 300 M320.2 241L232 300 M232 300V330 M328 300V330"/>
@@ -212,38 +215,39 @@ rootPath: "../"
 <path d="M672 160H760"/>
 </g>
 <!-- weld sites -->
-<g stroke="var(--wind)" stroke-width="4"><path d="M83 82H97 M80 130H100 M82 180H98"/></g>
+<g stroke="var(--wind)" stroke-width="4"><path d="M83 82H97 M80 180H100"/></g>
 <rect x="87" y="110" width="6" height="12" fill="var(--wind)"/>
 <!-- mooring line and cable -->
-<path d="M784 200Q840 290 898 300" stroke="var(--muted)" stroke-width="2.5" fill="none"/>
+<path d="M784 200Q840 290 884 299" stroke="var(--muted)" stroke-width="2.5" fill="none"/>
+<rect x="882" y="295" width="12" height="7" fill="var(--navy)"/>
 <path d="M700 240C700 272 640 258 622 300H560" stroke="var(--wind)" stroke-width="2.5" stroke-dasharray="7 4" fill="none"/>
-<g stroke="var(--muted)" stroke-width="1.5"><path d="M115 82H97 M115 116H94 M115 200H100 M333 183H314 M500 69V78 M680 106L664 136 M799 187L786 199 M688 262L700 244"/></g>
+<g stroke="var(--muted)" stroke-width="1.5"><path d="M115 82H97 M115 116H94 M113 186L100 180 M331 183H314 M500 71V78 M680 110L664 136 M797 180L786 199 M729 259L703 244"/></g>
 <!-- badges: filled = published, dashed = planned -->
 <g font-weight="bold" text-anchor="middle">
-<a href="#flange"><circle cx="128" cy="82" r="13" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="128" y="87" fill="var(--wind)">5</text></a>
-<a href="#door"><circle cx="128" cy="116" r="13" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="128" y="121" fill="var(--wind)">6</text></a>
-<a href="#monopile"><circle cx="128" cy="200" r="13" fill="var(--wind)"/><text x="128" y="205" fill="var(--bg)">2</text></a>
-<a href="#jacket"><circle cx="346" cy="183" r="13" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="346" y="188" fill="var(--wind)">3</text></a>
-<a href="#substation"><circle cx="500" cy="56" r="13" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="500" y="61" fill="var(--wind)">9</text></a>
-<a href="#floater"><circle cx="690" cy="100" r="13" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="690" y="105" fill="var(--wind)">4</text></a>
-<a href="#fairlead"><circle cx="812" cy="178" r="13" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="812" y="183" fill="var(--wind)">7</text></a>
-<a href="#cable"><circle cx="676" cy="268" r="13" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="676" y="273" fill="var(--wind)">8</text></a>
-<a href="#overview"><circle cx="24" cy="360" r="13" fill="var(--wind)"/><text x="24" y="365" fill="var(--bg)">1</text></a>
+<a href="#flange" aria-label="Part 5: Tower ring flanges and shell welds, planned"><circle cx="128" cy="82" r="15" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="128" y="87" fill="var(--wind)">5</text></a>
+<a href="#door" aria-label="Part 6: Tower door openings and frame welds, planned"><circle cx="128" cy="116" r="15" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="128" y="121" fill="var(--wind)">6</text></a>
+<a href="#monopile" aria-label="Part 2: Governing welds in monopiles and transition pieces, published"><circle cx="128" cy="190" r="15" fill="var(--wind)"/><text x="128" y="195" fill="var(--bg)">2</text></a>
+<a href="#jacket" aria-label="Part 3: Jacket nodes under rotor and wave loads, planned"><circle cx="346" cy="183" r="15" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="346" y="188" fill="var(--wind)">3</text></a>
+<a href="#substation" aria-label="Part 9: Offshore substation deck and jacket welds, planned"><circle cx="500" cy="56" r="15" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="500" y="61" fill="var(--wind)">9</text></a>
+<a href="#floater" aria-label="Part 4: The floating hull and the tower base, planned"><circle cx="690" cy="100" r="15" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="690" y="105" fill="var(--wind)">4</text></a>
+<a href="#fairlead" aria-label="Part 7: Mooring loads at floating wind fairleads, planned"><circle cx="810" cy="172" r="15" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="810" y="177" fill="var(--wind)">7</text></a>
+<a href="#cable" aria-label="Part 8: Cable hang-offs and guide tube supports, planned"><circle cx="740" cy="270" r="15" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="740" y="275" fill="var(--wind)">8</text></a>
+<a href="#overview" aria-label="Part 1: Which welds govern fatigue in an offshore wind farm?, published"><circle cx="24" cy="360" r="15" fill="var(--wind)"/><text x="24" y="365" fill="var(--bg)">1</text></a>
 </g>
 <g fill="var(--wind)" font-weight="600">
-<text x="146" y="87">Flange</text><text x="146" y="121">Door</text><text x="146" y="205">Pile and TP</text>
-<text x="364" y="188">Jacket nodes</text><text x="518" y="61">Deck and jacket</text>
-<text x="708" y="105">Tower base</text><text x="830" y="183">Fairlead</text>
-<text x="658" y="273" text-anchor="end">Cable hang-off</text>
+<text x="148" y="87">Flange</text><text x="148" y="121">Door</text><text x="148" y="195">Pile and TP</text>
+<text x="366" y="182">Jacket</text><text x="366" y="199">nodes</text><text x="520" y="61">Deck and jacket</text>
+<text x="710" y="105">Tower base</text><text x="830" y="177">Fairlead</text>
+<text x="760" y="266">Cable</text><text x="760" y="283">hang-off</text>
 </g>
 <text x="44" y="365" fill="var(--ink)">Part 1 compares load paths across the whole farm</text>
-<g font-size="13" fill="var(--muted)">
+<g font-size="14" fill="var(--muted)">
 <circle cx="660" cy="360" r="8" fill="var(--wind)"/><text x="674" y="365">Published</text>
 <circle cx="770" cy="360" r="8" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="3 2"/><text x="784" y="365">Planned</text>
 </g>
 </svg>
 </div>
-<figcaption>Numbers are the part numbers below; select one to jump to it. TP is the transition piece. Solid circles are published articles; dashed circles are planned.</figcaption>
+<figcaption>Numbers are the part numbers below; select one to jump to it. TP is the transition piece. Solid circles are published articles; dashed circles are planned. On a narrow screen, scroll sideways to see the whole drawing.</figcaption>
 </figure>
 <dl>
 <dt id="overview"><span class="part">Part 1</span> <a href="../blog/fatigue-of-welded-details-in-offshore-wind-foundations.html">Which welds govern fatigue in an offshore wind farm?</a> <span class="status live">Published</span></dt>
@@ -288,7 +292,7 @@ Compare deck support welds with wave-loaded brace joints using the substation lo
 <h2 id="structures">Governing welds in other structures</h2>
 <figure>
 <div class="fig-scroll">
-<svg class="map" viewBox="0 0 900 380" role="img" aria-labelledby="other-map-title other-map-desc" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="14" fill="var(--ink)">
+<svg class="map" viewBox="0 0 900 380" role="group" aria-labelledby="other-map-title other-map-desc" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="16" fill="var(--ink)">
 <title id="other-map-title">Where each other-structure part sits</title>
 <desc id="other-map-desc">A side view of other offshore and coastal structures. From left: an LNG tank on the shore marked Part 12; a pipeline crossing a seabed hollow marked Part 15 at the free span; a fixed jacket platform marked Part 10, with a crane on its deck marked Part 16 at the pedestal; a floating hull marked Part 11; a mooring line from the hull to an anchor marked Part 14; and a steel catenary riser from the hull to the seabed marked Part 13. All these parts are planned.</desc>
 <rect width="900" height="380" fill="var(--bg)"/>
@@ -296,7 +300,7 @@ Compare deck support welds with wave-loaded brace joints using the substation lo
 <path d="M0 140H140V300H190Q225 332 260 300H900V338H0Z" fill="var(--ground)"/>
 <path d="M140 160H900" stroke="var(--other)" stroke-width="1.5"/>
 <path d="M0 340H900" stroke="var(--line)" stroke-width="1.5"/>
-<g fill="var(--muted)" font-size="12"><text x="148" y="154">Sea level</text><text x="8" y="160">Shore</text><text x="830" y="322">Seabed</text></g>
+<g fill="var(--muted)" font-size="14"><text x="148" y="154">Sea level</text><text x="8" y="160">Shore</text><text x="830" y="322">Seabed</text></g>
 <g fill="var(--bg)" stroke="var(--navy)" stroke-width="2">
 <path d="M30 140V96Q70 68 110 96V140Z"/>
 <rect x="340" y="110" width="120" height="16"/>
@@ -304,35 +308,35 @@ Compare deck support welds with wave-loaded brace joints using the substation lo
 <path d="M600 148H790L778 196H614Z"/><rect x="606" y="126" width="24" height="22"/>
 </g>
 <g stroke="var(--navy)" stroke-width="2" fill="none">
-<path d="M435 76L495 44" stroke-width="3"/>
+<path d="M435 76L380 46" stroke-width="3"/>
 <path d="M352 126L330 300 M448 126L470 300 M352 126L459 213 M448 126L341 213 M341 213H459 M341 213L470 300 M459 213L330 300 M330 300V330 M470 300V330"/>
 </g>
 <path d="M140 296H330" stroke="var(--other)" stroke-width="5"/>
-<path d="M605 186C585 250 560 296 522 300" stroke="var(--muted)" stroke-width="2.5" fill="none"/>
+<path d="M611 186C585 250 560 296 522 300" stroke="var(--muted)" stroke-width="2.5" fill="none"/>
 <rect x="510" y="295" width="12" height="7" fill="var(--navy)"/>
-<path d="M786 178C795 250 820 296 870 300H900" stroke="var(--other)" stroke-width="3" fill="none"/>
-<g stroke="var(--muted)" stroke-width="1.5"><path d="M70 53V70 M225 283V296 M314 205H345 M454 70L436 82 M700 124V150 M592 262L578 268 M875 249V287"/></g>
+<path d="M782 178C795 250 820 296 870 300H900" stroke="var(--other)" stroke-width="3" fill="none"/>
+<g stroke="var(--muted)" stroke-width="1.5"><path d="M70 55V70 M225 285V296 M315 205H341 M453 71L441 79 M700 127V150 M591 263L575 265 M875 251V287"/></g>
 <g font-weight="bold" text-anchor="middle">
-<a href="#lng"><circle cx="70" cy="40" r="13" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="70" y="45" fill="var(--other)">12</text></a>
-<a href="#pipeline"><circle cx="225" cy="270" r="13" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="225" y="275" fill="var(--other)">15</text></a>
-<a href="#platform"><circle cx="300" cy="205" r="13" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="300" y="210" fill="var(--other)">10</text></a>
-<a href="#crane"><circle cx="466" cy="62" r="13" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="466" y="67" fill="var(--other)">16</text></a>
-<a href="#hull"><circle cx="700" cy="112" r="13" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="700" y="117" fill="var(--other)">11</text></a>
-<a href="#mooring"><circle cx="606" cy="262" r="13" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="606" y="267" fill="var(--other)">14</text></a>
-<a href="#riser"><circle cx="875" cy="236" r="13" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="875" y="241" fill="var(--other)">13</text></a>
+<a href="#lng" aria-label="Part 12: LNG structures through filling and cooldown, planned"><circle cx="70" cy="40" r="15" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="70" y="45" fill="var(--other)">12</text></a>
+<a href="#pipeline" aria-label="Part 15: Pipeline girth welds in a free span, planned"><circle cx="225" cy="270" r="15" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="225" y="275" fill="var(--other)">15</text></a>
+<a href="#platform" aria-label="Part 10: Fixed jacket platforms in directional seas, planned"><circle cx="300" cy="205" r="15" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="300" y="210" fill="var(--other)">10</text></a>
+<a href="#crane" aria-label="Part 16: Crane pedestals and the supporting deck, planned"><circle cx="466" cy="62" r="15" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="466" y="67" fill="var(--other)">16</text></a>
+<a href="#hull" aria-label="Part 11: Floating hulls under wave bending and local pressure, planned"><circle cx="700" cy="112" r="15" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="700" y="117" fill="var(--other)">11</text></a>
+<a href="#mooring" aria-label="Part 14: Mooring connections from chain stopper to anchor, planned"><circle cx="606" cy="262" r="15" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="606" y="267" fill="var(--other)">14</text></a>
+<a href="#riser" aria-label="Part 13: Steel catenary risers at hang-off and touchdown, planned"><circle cx="875" cy="236" r="15" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="875" y="241" fill="var(--other)">13</text></a>
 </g>
 <g fill="var(--other)" font-weight="600">
-<text x="88" y="45">LNG tank</text><text x="243" y="262">Free span</text>
-<text x="282" y="190" text-anchor="end">Jacket</text><text x="282" y="206" text-anchor="end">platform</text>
-<text x="484" y="57">Crane pedestal</text><text x="718" y="117">Hull girder</text>
-<text x="624" y="267">Chain to anchor</text><text x="858" y="216" text-anchor="end">Riser</text>
+<text x="90" y="45">LNG tank</text><text x="245" y="262">Free span</text>
+<text x="280" y="196" text-anchor="end">Jacket</text><text x="280" y="213" text-anchor="end">platform</text>
+<text x="486" y="67">Crane pedestal</text><text x="720" y="117">Hull girder</text>
+<text x="626" y="267">Chain to anchor</text><text x="858" y="216" text-anchor="end">Riser</text>
 </g>
-<g font-size="13" fill="var(--muted)">
+<g font-size="14" fill="var(--muted)">
 <circle cx="24" cy="360" r="8" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="3 2"/><text x="38" y="365">Planned: all parts in this strand</text>
 </g>
 </svg>
 </div>
-<figcaption>Numbers are the part numbers below; select one to jump to it. Dashed circles mark planned articles.</figcaption>
+<figcaption>Numbers are the part numbers below; select one to jump to it. Dashed circles mark planned articles. On a narrow screen, scroll sideways to see the whole drawing.</figcaption>
 </figure>
 <dl>
 <dt id="platform"><span class="part">Part 10</span> Fixed jacket platforms in directional seas <span class="status">Planned</span></dt>

@@ -8,11 +8,14 @@ const root = path.resolve(__dirname, '../..');
 const blog = path.join(root, 'content/blog');
 const cp = 'corrosion-and-cathodic-protection-of-wind-foundations.html';
 const lcoe = 'what-floating-wind-costs-levelised-cost-walk-through.html';
+const fixed = 'what-fixed-offshore-wind-costs-levelised-cost-walk-through.html';
+const trends = 'megaproject-cost-trends.html';
+const roadmap = 'megaproject-cost-trends/series-road-map.html';
 const read = file => fs.readFileSync(path.join(blog, file), 'utf8');
 const article = html => html.slice(html.indexOf('<article'), html.indexOf('</article>'));
 const text = html => html.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 
-for (const file of [cp, lcoe]) {
+for (const file of [cp, lcoe, fixed, trends, roadmap]) {
   test(`${file} carries no internal review material`, () => {
     const html = read(file);
     for (const marker of [/draft for owner review/i, /\[link\]/, /For LinkedIn/, /class="signoff"/,
@@ -22,14 +25,46 @@ for (const file of [cp, lcoe]) {
     assert.doesNotMatch(text(article(html)), /[–—]/);
   });
 
-  test(`${file} links only to pages that exist`, () => {
-    const hrefs = [...article(read(file)).matchAll(/href="([^"#]+?\.html)(?:#[^"]*)?"/g)]
-      .map(match => match[1]).filter(href => !/^[a-z]+:/i.test(href));
-    for (const href of hrefs) {
-      assert.ok(fs.existsSync(path.resolve(blog, href)), `${file} links to missing ${href}`);
+  test(`${file} links to existing local pages and sections`, () => {
+    for (const [, href] of article(read(file)).matchAll(/href="([^"]+)"/g)) {
+      if (/^[a-z]+:/i.test(href)) continue;
+      const [page, id] = href.split('#');
+      const target = page ? path.join(path.dirname(file), page) : file;
+      assert.ok(fs.existsSync(path.join(blog, target)), `${file} links to missing ${href}`);
+      if (id) assert.ok(read(target).includes(`id="${id}"`), `${file} links to missing ${href}`);
     }
   });
 }
+
+test('the wind articles, trends and cost road map link to each other', () => {
+  const series = [lcoe, fixed, trends, roadmap];
+  for (const file of series) {
+    const body = article(read(file));
+    for (const target of series.filter(other => other !== file)) {
+      const href = path.posix.relative(path.posix.dirname(file), target);
+      assert.ok(body.includes(`href="${href}`), `${file} should link to ${target}`);
+    }
+  }
+});
+
+test('fixed wind costs reconcile to the component budget and the two NREL farms', () => {
+  const body = text(article(read(fixed)));
+  const capital = 1770 + 1267 + 788 + 284 + 123 + 167 + 1012;
+  const annual = capital * 0.0676 + 135;
+  const fixedCost = annual / 4.295;
+  const floatingAnnual = 7349 * 0.0676 + 108;
+  const floatingCost = floatingAnnual / 3.346;
+  const saving = 788 * 0.10 * 0.0676;
+  assert.equal(capital, 5411);
+  for (const claim of [
+    `USD ${fixedCost.toFixed(2)} per megawatt hour`,
+    `Losing ${(100 * saving / annual).toFixed(2)}% of annual output`,
+    `USD ${((annual - saving) / (4.295 * 0.98)).toFixed(2)}`,
+    `costs first adds USD ${((floatingAnnual - annual) / 4.295).toFixed(2)}`,
+    `output next adds USD ${(floatingCost - floatingAnnual / 4.295).toFixed(2)}`,
+    `Floating farm 7,349 108 3.346 ${floatingCost.toFixed(2)}`,
+  ]) assert.ok(body.includes(claim), claim);
+});
 
 test('cathodic protection article keeps its anode counts consistent', () => {
   const body = text(article(read(cp)));

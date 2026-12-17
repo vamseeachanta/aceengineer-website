@@ -8,14 +8,19 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   OPTIONS answers 204 with CORS headers. No sessions, no server-sent events.
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
-- The ten read-only tools use public methods and data. They are `sn_fatigue_life`,
+- The eleven read-only tools use public methods and data. They are `sn_fatigue_life`,
   `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
-  `bsee_production_lookup`, `pipe_burst`, `submerged_pipe_weight`, `mooring_catenary`,
-  `scatter_workability` and `stability_weight`. Nine calculators adapt digitalmodel functions.
+  `bsee_production_lookup`, `pipe_burst`, `pipe_collapse`, `submerged_pipe_weight`,
+  `mooring_catenary`, `scatter_workability` and `stability_weight`. Ten calculators adapt digitalmodel functions.
   The BSEE tool reads a bundled snapshot.
   Reference cases and the basis for intentional differences from the ports are in
   `tests/js/fixtures/mcp-golden.json`.
   Numerical comparisons use a relative tolerance of 10⁻⁹.
+- `pipe_collapse` returns unfactored external collapse pressure in MPa using API RP 1111
+  Equation (10) as implemented by digitalmodel. Supply `outside_diameter_m` and
+  `wall_thickness_m` in metres, `smys_mpa` and `youngs_modulus_mpa` in MPa and
+  dimensionless `poisson_ratio`. The result includes yield and elastic collapse pressures
+  and D/t. It excludes ovality, design factors and allowable pressure checks.
 - `submerged_pipe_weight` takes the steel outside diameter and returns net downward weight
   in N/m, the coated diameter for hydrodynamic loads and masses per metre. A negative
   weight indicates buoyancy. Use zero contents density only for an explicitly empty pipe.

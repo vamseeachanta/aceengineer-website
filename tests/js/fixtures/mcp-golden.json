@@ -3632,6 +3632,110 @@
     "passive_resistance_n_per_m": 50
    },
    "refused": "Input refused. positive passive_resistance_n_per_m requires passive_resistance_basis of initial_penetration or prior_loading"
+  },
+  {
+   "tool": "pipe_collapse",
+   "label": "X65 reference, 12.75 in OD, 0.5 in wall",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 21.628178005671646,
+     "yield_pressure_mpa": 35.149803921568626,
+     "elastic_collapse_pressure_mpa": 27.437112721053285,
+     "d_over_t": 25.5
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_collapse",
+   "label": "X65 thicker wall, yield pressure below elastic collapse pressure",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 66.94967659602251,
+     "yield_pressure_mpa": 70.29960784313725,
+     "elastic_collapse_pressure_mpa": 219.49690176842628,
+     "d_over_t": 12.75
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_collapse",
+   "label": "thin wall, custom modulus and Poisson ratio",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.01,
+    "smys_mpa": 450,
+    "youngs_modulus_mpa": 195000,
+    "poisson_ratio": 0.27
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 3.308013327336873,
+     "yield_pressure_mpa": 18.0,
+     "elastic_collapse_pressure_mpa": 3.365332758062777,
+     "d_over_t": 50.0
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_collapse",
+   "label": "equal yield and elastic collapse pressures at D/t = 25",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.02,
+    "smys_mpa": 360,
+    "youngs_modulus_mpa": 204750,
+    "poisson_ratio": 0.3
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 20.36467529817257,
+     "yield_pressure_mpa": 28.8,
+     "elastic_collapse_pressure_mpa": 28.800000000000004,
+     "d_over_t": 25.0
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_collapse",
+   "label": "zero bore",
+   "arguments": {
+    "outside_diameter_m": 0.1,
+    "wall_thickness_m": 0.05,
+    "smys_mpa": 450,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3
+   },
+   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m"
   }
  ],
  "review_basis": {
@@ -3644,6 +3748,7 @@
   "submerged_pipe_weight": "Generated 2026-12-14 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter at 5b20ebaf16 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). Each submerged_weight_n_per_m comes directly from Python. The generator calculated coated diameter and masses separately using annulus area pi * thickness * mean diameter and disk area pi * radius squared. The 0.5 m pipe reproduces test_weight_geometry_and_reference_gravity in test_f109_absolute_clauses.py.",
   "mooring_catenary": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans.",
   "scatter_workability": "Generated 2026-12-15 from digitalmodel.marine_ops.installation.operability.weather_window_operability at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 dc7ee0a670c443a35c5e9c3c6fc07bc58bd97a3e2cca9ada87f5338401fc5a25). Each operability_pct comes directly from Python. Counts have Hs rows and Tp columns. Scalar limits use hs_limit_m. For a vector or curve, details[\"tp_range_s\"] holds periods and tp_limits_s holds Hs limits in metres. The code includes equality despite the strict inequality in the docstring. Shape refusals and warnings are tool checks.",
-  "stability_weight": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific."
+  "stability_weight": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific.",
+  "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check."
  }
 }

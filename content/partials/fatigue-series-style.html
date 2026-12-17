@@ -52,6 +52,13 @@
 #ae-fatigue thead th { border-bottom: 2px solid var(--navy); color: var(--navy); vertical-align: bottom }
 #ae-fatigue tfoot { background: var(--band); font-weight: bold }
 #ae-fatigue .follow { margin-top: 28px }
+@media screen and (max-width: 600px) {
+    #ae-fatigue .details thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+    #ae-fatigue .details :is(th,td) { display: block; text-align: left; border: 0; padding: 4px 0 }
+    #ae-fatigue .details th { padding-top: 12px; border-top: 1px solid var(--line); color: var(--navy) }
+    #ae-fatigue .details td:last-child { padding-bottom: 12px }
+    #ae-fatigue table:not(.details) :is(th,td) { padding: 6px 4px }
+}
 @media print {
     #ae-fatigue .page { max-width: none; padding: 0 }
     #ae-fatigue figure, #ae-fatigue table, #ae-fatigue dd { break-inside: avoid }

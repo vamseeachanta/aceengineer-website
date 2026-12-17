@@ -435,6 +435,45 @@ describe('offshore wind worked examples', () => {
       expect(ropeRadius).toBe(Math.round(58 + (depth - 14) / Math.tan(55 * Math.PI / 180)));
     }
   });
+
+  test('the three-line layouts balance rated thrust at the reported offsets', () => {
+    const doc = documents.get(floating);
+    const depthCase = results(floating).find(row => row[0] === 200);
+    const radii = [837.6, depthCase[2], depthCase[8]];
+    const layouts = Array.from(doc.querySelectorAll('#table-3 tbody tr'), row =>
+      Array.from(row.cells).slice(1).map(cell => Number(cell.textContent.replace(/,/g, ''))));
+    expect(layouts).toHaveLength(radii.length);
+    layouts.forEach(([offset, upwind, lee, uplift, grounded], i) => {
+      const span = radii[i] - 58;
+      const projection = span / 2 - offset;
+      const leeSpan = Math.hypot(projection, Math.sqrt(3) * span / 2);
+      const restoring = upwind - 2 * lee * projection / leeSpan;
+      // The table rounds both horizontal forces and the radii to whole units.
+      expect(Math.abs(restoring - 2457.229)).toBeLessThan(1.5);
+      expect(uplift * grounded).toBe(0);
+    });
+    expect(layouts[1]).toEqual([23.22, 3316, 932, 0, 30.5]);
+    expect(layouts[2]).toEqual([3.50, 3008, 574, 4154, 0]);
+  });
+
+  test('the mooring guideline links the paper, standards and series to the worked case', () => {
+    const article = documents.get(floating).querySelector('article');
+    expect(article.querySelector('#ref-1 a').href).toBe('https://doi.org/10.4043/26035-MS');
+    const map = article.querySelector('#table-1').textContent;
+    for (const standard of ['IEC 61400-3-2', 'ISO 19901-7', 'API RP 2SK', 'DNV-OS-E301']) {
+      expect(map).toContain(standard);
+    }
+    expect(article.querySelector('#series-status [aria-current="page"]').textContent).toContain('Part 1');
+    const parts = article.querySelectorAll('#roadmap .rm-c');
+    expect(parts).toHaveLength(6);
+    for (const part of parts) {
+      expect(part.querySelector('strong').textContent.trim()).toBeTruthy();
+      expect(part.querySelectorAll('span')).toHaveLength(2);
+    }
+    for (const link of article.querySelectorAll('a[href^="#"]')) {
+      expect(article.querySelector(link.hash)).not.toBeNull();
+    }
+  });
 });
 
 test('source metadata meets the required coverage floors', () => {
@@ -468,7 +507,7 @@ test('source metadata meets the required coverage floors', () => {
   // plus the fracture mechanics fundamentals article (fitness-for-service Part 2).
   // plus the /mcp/ page for the public read-only MCP server.
   // plus the offshore wind monopiles and jackets article (Offshore wind Part 2).
-  // plus the floating wind mooring against water depth article (Offshore wind Part 3).
+  // plus the floating wind mooring by depth article (Mooring guideline Part 1).
   expect(sources).toHaveLength(179);
   for (const [selector, floor] of [
     ['script[type="application/ld+json"]', 107],

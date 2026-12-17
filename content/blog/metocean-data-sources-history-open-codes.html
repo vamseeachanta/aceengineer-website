@@ -1,0 +1,1190 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Where offshore wave, wind and current data come from, from ship logbooks and buoys to satellites, hindcasts and ERA5; which open datasets and open-source codes an engineer can use, with their licences; and two worked examples on live NOAA buoy and WAVEWATCH III data.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Metocean Data: A Short History, the Open Sources and the Open Codes">
+    <meta property="og:description" content="Where offshore wave, wind and current data come from, from ship logbooks and buoys to satellites, hindcasts and ERA5; which open datasets and open-source codes an engineer can use, with their licences; and two worked examples on live NOAA buoy and WAVEWATCH III data.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/metocean-data-sources-history-open-codes.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Metocean Data: A Short History, the Open Sources and the Open Codes">
+    <meta name="twitter:description" content="Where offshore wave, wind and current data come from, from ship logbooks and buoys to satellites, hindcasts and ERA5; which open datasets and open-source codes an engineer can use, with their licences; and two worked examples on live NOAA buoy and WAVEWATCH III data.">
+
+    <title>Metocean Data: A Short History, the Open Sources and the Open Codes | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/metocean-data-sources-history-open-codes.html#article",
+    "headline": "Metocean Data: A Short History, the Open Sources and the Open Codes",
+    "description": "Where offshore wave, wind and current data come from, from ship logbooks and buoys to satellites, hindcasts and ERA5; which open datasets and open-source codes an engineer can use, with their licences; and two worked examples on live NOAA buoy and WAVEWATCH III data.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-17",
+    "dateModified": "2026-12-17",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/metocean-data-sources-history-open-codes.html",
+    "articleSection": "Met-ocean records for offshore operations · Part 1",
+    "wordCount": "4478"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Metocean Data: A Short History, the Open Sources and the Open Codes",
+            "item": "https://www.aceengineer.com/blog/metocean-data-sources-history-open-codes.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-metocean-data-sources-history-open-codes-reset">#ae-metocean-data-sources-history-open-codes :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-metocean-data-sources-history-open-codes{color-scheme: light;
+  --ace-mark-navy: #0B3D91;
+  --ace-navy: #0b3d5c;
+  --ace-teal: #2BB2A6;
+  --ace-teal-deep: #0e7e88;
+  --ace-teal-ink: #0d7680;
+  --ace-teal-lift: #3FC4B8;
+  --ace-ink: #26323a;
+  --ace-muted: #5a6b76;
+  --ace-tint: #eef4f8;
+  --ace-hairline: #d0d7de;
+  --ace-underline: #b8c9d4;
+  --ace-paper: #ffffff;
+  --hs-font-ui: "Segoe UI", Helvetica, Arial, sans-serif;
+  --hs-font-body: Georgia, "Times New Roman", serif;
+  --hs-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --hs-fs-xs: 11.5px;
+  --hs-fs-sm: 13px;
+  --hs-fs-md: 14.5px;
+  --hs-fs-body: 16px;
+  --hs-fs-lg: 18px;
+  --hs-fs-h3: 17px;
+  --hs-fs-h2: clamp(20px, 1.1vw + 14px, 24px);
+  --hs-fs-h1: clamp(24px, 1.8vw + 16px, 34px);
+  --hs-lh: 1.55;
+  --hs-lh-tight: 1.2;
+  --hs-track-kicker: .18em;
+  --hs-s1: 4px; --hs-s2: 8px; --hs-s3: 12px; --hs-s4: 16px; --hs-s5: 24px; --hs-s6: 32px; --hs-s7: 48px;
+  --hs-gutter: 28px;
+  --hs-gap: 20px;
+  --hs-max: 1240px;
+  --hs-radius: 0;
+  --hs-radius-sm: 2px;
+  --hs-rule: 3px;
+  --hs-rule-section: 1.5px;
+  --hs-sq: 6px;
+  --hs-shadow-1: 0 1px 2px rgba(11, 61, 92, .08);
+  --hs-shadow-2: 0 6px 18px rgba(11, 61, 92, .14);
+  --hs-bg: var(--ace-tint);
+  --hs-surface: var(--ace-paper);
+  --hs-surface-2: var(--ace-tint);
+  --hs-text: var(--ace-ink);
+  --hs-text-muted: var(--ace-muted);
+  --hs-heading: var(--ace-navy);
+  --hs-kicker: var(--ace-teal-ink);
+  --hs-link: var(--ace-navy);
+  --hs-link-line: var(--ace-underline);
+  --hs-line: var(--ace-hairline);
+  --hs-line-mid: var(--ace-underline);
+  --hs-line-strong: var(--ace-navy);
+  --hs-accent: var(--ace-teal);
+  --hs-rule-alt: var(--ace-navy);
+  --hs-primary: var(--ace-navy);
+  --hs-on-primary: #ffffff;
+  --hs-select: var(--ace-tint);
+  --hs-code-bg: var(--ace-paper);
+  --hs-band: var(--ace-navy);
+  --hs-on-band: #ffffff;
+  --hs-band-accent: var(--ace-teal-lift);
+  --hs-focus: var(--ace-teal-deep);
+  --hs-chart-1: var(--ace-teal);
+  --hs-chart-2: var(--ace-navy);
+  --hs-ok: #1a6b34;   --hs-ok-bg: #e6f3ea;   --hs-ok-line: #2e8b57;
+  --hs-warn: #8a5300; --hs-warn-bg: #fff3dc; --hs-warn-line: #d99a2b;
+  --hs-crit: #b42318; --hs-crit-bg: #fdecea; --hs-crit-line: #d03b3b;}
+#ae-metocean-data-sources-history-open-codes *,#ae-metocean-data-sources-history-open-codes *::before,#ae-metocean-data-sources-history-open-codes *::after{box-sizing: border-box;}
+#ae-metocean-data-sources-history-open-codes [hidden]{display: none !important;}
+#ae-metocean-data-sources-history-open-codes{-webkit-text-size-adjust: 100%; text-size-adjust: 100%;}
+#ae-metocean-data-sources-history-open-codes{margin: 0;
+  background: var(--hs-bg);
+  color: var(--hs-text);
+  font: 400 var(--hs-fs-body)/var(--hs-lh) var(--hs-font-body);
+  font-kerning: normal;
+  font-variant-numeric: lining-nums;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;}
+#ae-metocean-data-sources-history-open-codes h1,#ae-metocean-data-sources-history-open-codes h2,#ae-metocean-data-sources-history-open-codes h3,#ae-metocean-data-sources-history-open-codes h4{font-family: var(--hs-font-ui);
+  font-weight: 600;
+  line-height: var(--hs-lh-tight);
+  letter-spacing: -.01em;
+  color: var(--hs-heading);
+  margin: 0 0 var(--hs-s2);
+  text-wrap: balance;}
+#ae-metocean-data-sources-history-open-codes h1{font-size: var(--hs-fs-h1);}
+#ae-metocean-data-sources-history-open-codes h2{font-size: var(--hs-fs-h2);}
+#ae-metocean-data-sources-history-open-codes h3{font-size: var(--hs-fs-h3);}
+#ae-metocean-data-sources-history-open-codes h4{font-size: var(--hs-fs-body);}
+#ae-metocean-data-sources-history-open-codes p{margin: 0 0 var(--hs-s3);}
+#ae-metocean-data-sources-history-open-codes p,#ae-metocean-data-sources-history-open-codes li{text-wrap: pretty;}
+#ae-metocean-data-sources-history-open-codes a{color: var(--hs-link);
+  text-decoration: underline;
+  text-decoration-color: var(--hs-link-line);
+  text-underline-offset: 2px;}
+#ae-metocean-data-sources-history-open-codes a:hover{text-decoration-color: currentColor;}
+#ae-metocean-data-sources-history-open-codes code,#ae-metocean-data-sources-history-open-codes kbd,#ae-metocean-data-sources-history-open-codes pre,#ae-metocean-data-sources-history-open-codes samp{font-family: var(--hs-font-mono); font-size: .9em;}
+#ae-metocean-data-sources-history-open-codes hr{border: 0; border-top: 1px solid var(--hs-line); margin: var(--hs-s5) 0;}
+#ae-metocean-data-sources-history-open-codes img,#ae-metocean-data-sources-history-open-codes video{max-width: 100%; height: auto;}
+#ae-metocean-data-sources-history-open-codes button,#ae-metocean-data-sources-history-open-codes input,#ae-metocean-data-sources-history-open-codes select,#ae-metocean-data-sources-history-open-codes textarea{font: inherit; color: inherit;}
+#ae-metocean-data-sources-history-open-codes input[type="radio"],#ae-metocean-data-sources-history-open-codes input[type="checkbox"]{accent-color: var(--hs-primary);}
+#ae-metocean-data-sources-history-open-codes :focus-visible{outline: 2px solid var(--hs-focus); outline-offset: 2px;}
+#ae-metocean-data-sources-history-open-codes ::selection{background: rgba(43, 178, 166, .3);}
+#ae-metocean-data-sources-history-open-codes .hs-container{width: 100%;
+  max-width: calc(var(--hs-max) + 2 * var(--hs-gutter));
+  margin-inline: auto;
+  padding-inline: var(--hs-gutter);}
+#ae-metocean-data-sources-history-open-codes .hs-grid{display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hs-gap); align-items: start;}
+#ae-metocean-data-sources-history-open-codes .hs-grid > *{min-width: 0;}
+#ae-metocean-data-sources-history-open-codes .hs-grid-auto{grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));}
+@media (min-width: 900px) {
+#ae-metocean-data-sources-history-open-codes .hs-grid-2,#ae-metocean-data-sources-history-open-codes .hs-grid-3{grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (min-width: 1200px) {
+#ae-metocean-data-sources-history-open-codes .hs-grid-3{grid-template-columns: repeat(3, minmax(0, 1fr));}
+}
+#ae-metocean-data-sources-history-open-codes .hs-row{display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--hs-gap);}
+#ae-metocean-data-sources-history-open-codes .hs-row > *{grid-column: 1 / -1; min-width: 0;}
+@media (min-width: 768px) {
+#ae-metocean-data-sources-history-open-codes .hs-col-2{grid-column: span 2;}
+#ae-metocean-data-sources-history-open-codes .hs-col-3{grid-column: span 3;}
+#ae-metocean-data-sources-history-open-codes .hs-col-4{grid-column: span 4;}
+#ae-metocean-data-sources-history-open-codes .hs-col-5{grid-column: span 5;}
+#ae-metocean-data-sources-history-open-codes .hs-col-6{grid-column: span 6;}
+#ae-metocean-data-sources-history-open-codes .hs-col-7{grid-column: span 7;}
+#ae-metocean-data-sources-history-open-codes .hs-col-8{grid-column: span 8;}
+#ae-metocean-data-sources-history-open-codes .hs-col-9{grid-column: span 9;}
+#ae-metocean-data-sources-history-open-codes .hs-col-12{grid-column: span 12;}
+}
+#ae-metocean-data-sources-history-open-codes .hs-stack > * + *{margin-top: var(--hs-s3);}
+#ae-metocean-data-sources-history-open-codes .hs-cluster{display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s2);}
+#ae-metocean-data-sources-history-open-codes .hs-spread{display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hs-s2) var(--hs-s4);}
+#ae-metocean-data-sources-history-open-codes .hs-kicker{font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: var(--hs-track-kicker);
+  text-transform: uppercase;
+  color: var(--hs-kicker);
+  margin: 0 0 var(--hs-s1);}
+#ae-metocean-data-sources-history-open-codes .hs-masthead{font: 700 var(--hs-fs-h1)/1.08 var(--hs-font-body);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -.015em;
+  color: var(--hs-heading);
+  margin: 0;}
+#ae-metocean-data-sources-history-open-codes .hs-masthead .hi{color: var(--hs-kicker);}
+#ae-metocean-data-sources-history-open-codes .hs-deck{font: italic var(--hs-fs-lg)/1.45 var(--hs-font-body); font-variant-numeric: lining-nums; color: var(--hs-text);}
+#ae-metocean-data-sources-history-open-codes .hs-muted{color: var(--hs-text-muted);}
+#ae-metocean-data-sources-history-open-codes .hs-small{font: var(--hs-fs-sm)/1.45 var(--hs-font-ui); color: var(--hs-text-muted);}
+#ae-metocean-data-sources-history-open-codes .hs-ui{font-family: var(--hs-font-ui);}
+#ae-metocean-data-sources-history-open-codes .hs-num{font-family: var(--hs-font-ui); font-variant-numeric: tabular-nums lining-nums;}
+#ae-metocean-data-sources-history-open-codes .hs-mono{font-family: var(--hs-font-mono); font-size: .9em;}
+#ae-metocean-data-sources-history-open-codes .hs-section{margin-top: var(--hs-s6);
+  padding-top: var(--hs-s4);
+  border-top: var(--hs-rule-section) solid var(--hs-line-strong);}
+#ae-metocean-data-sources-history-open-codes .hs-section-head{display: flex; align-items: flex-start; gap: var(--hs-s3); margin: 0 0 var(--hs-s3);}
+#ae-metocean-data-sources-history-open-codes .hs-section-head h2{margin: 0;}
+#ae-metocean-data-sources-history-open-codes .hs-section-head .hs-kicker{margin-bottom: 2px;}
+#ae-metocean-data-sources-history-open-codes .hs-step{flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  background: var(--hs-primary);
+  color: var(--hs-on-primary);
+  font: 700 13px/1 var(--hs-font-ui);
+  border-radius: var(--hs-radius);}
+#ae-metocean-data-sources-history-open-codes .hs-subhead{display: flex;
+  align-items: center;
+  gap: var(--hs-s3);
+  margin: var(--hs-s5) 0 var(--hs-s3);
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hs-heading);}
+#ae-metocean-data-sources-history-open-codes .hs-subhead::after{content: ""; flex: 1 1 auto; border-top: 1px solid var(--hs-line);}
+#ae-metocean-data-sources-history-open-codes .hs-card{min-width: 0;
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+  box-shadow: var(--hs-shadow-1);
+  padding: var(--hs-s4);
+  overflow-wrap: break-word;}
+#ae-metocean-data-sources-history-open-codes .hs-card-outline{border-color: var(--hs-line-strong); border-top-color: var(--hs-accent);}
+#ae-metocean-data-sources-history-open-codes .hs-card-plain{border-top-width: 1px; border-top-color: var(--hs-line);}
+#ae-metocean-data-sources-history-open-codes .hs-card-title{font: 600 var(--hs-fs-h3)/1.3 var(--hs-font-ui); color: var(--hs-heading); margin: 0 0 var(--hs-s2);}
+#ae-metocean-data-sources-history-open-codes .hs-card-meta{display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s1) var(--hs-s2);
+  margin: 0 0 var(--hs-s2);
+  font: var(--hs-fs-sm)/1.4 var(--hs-font-ui);
+  color: var(--hs-text-muted);}
+#ae-metocean-data-sources-history-open-codes .hs-badge{display: inline-block;
+  padding: 0 7px;
+  font: 700 var(--hs-fs-xs)/1.6 var(--hs-font-ui);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hs-on-primary);
+  background: var(--hs-primary);
+  border: 1px solid var(--hs-primary);
+  border-radius: var(--hs-radius-sm);}
+#ae-metocean-data-sources-history-open-codes .hs-badge-outline{color: var(--hs-heading); background: transparent; border-color: var(--hs-line-strong);}
+#ae-metocean-data-sources-history-open-codes .hs-chip{display: inline-block;
+  padding: 0 8px;
+  font: 400 var(--hs-fs-sm)/1.55 var(--hs-font-ui);
+  white-space: nowrap;
+  color: var(--hs-text-muted);
+  background: var(--hs-surface-2);
+  border: 1px solid var(--hs-line);
+  border-radius: var(--hs-radius-sm);}
+#ae-metocean-data-sources-history-open-codes .hs-chip-ok{color: var(--hs-ok);   background: var(--hs-ok-bg);   border-color: transparent; font-weight: 600;}
+#ae-metocean-data-sources-history-open-codes .hs-chip-warn{color: var(--hs-warn); background: var(--hs-warn-bg); border-color: transparent; font-weight: 600;}
+#ae-metocean-data-sources-history-open-codes .hs-chip-crit{color: var(--hs-crit); background: var(--hs-crit-bg); border-color: transparent; font-weight: 600;}
+#ae-metocean-data-sources-history-open-codes .hs-tag{display: inline-block;
+  padding: 0 5px;
+  font: 600 var(--hs-fs-xs)/1.5 var(--hs-font-ui);
+  font-style: normal;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hs-kicker);
+  background: var(--hs-surface);
+  border: 1px solid currentColor;
+  border-radius: 0;}
+#ae-metocean-data-sources-history-open-codes .hs-btn{display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  font: 600 var(--hs-fs-md)/1.2 var(--hs-font-ui);
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--hs-heading);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line-strong);
+  border-radius: var(--hs-radius-sm);
+  cursor: pointer;}
+#ae-metocean-data-sources-history-open-codes .hs-btn:hover{background: var(--hs-surface-2);}
+#ae-metocean-data-sources-history-open-codes .hs-btn-primary{color: var(--hs-on-primary); background: var(--hs-primary); border-color: var(--hs-primary);}
+#ae-metocean-data-sources-history-open-codes .hs-btn-primary:hover{background: var(--hs-primary); filter: brightness(1.15);}
+#ae-metocean-data-sources-history-open-codes .hs-btn-sm{min-height: 28px; padding: 2px 10px; font-size: var(--hs-fs-sm);}
+#ae-metocean-data-sources-history-open-codes .hs-btn-quiet{color: var(--hs-text-muted); border-color: var(--hs-line-mid); font-weight: 400;}
+@media (max-width: 600px) {
+#ae-metocean-data-sources-history-open-codes .hs-btn,#ae-metocean-data-sources-history-open-codes .hs-btn-sm{min-height: 44px;}
+#ae-metocean-data-sources-history-open-codes .hs-option{min-height: 44px; padding: 10px 12px;}
+#ae-metocean-data-sources-history-open-codes details.hs-disclosure > summary{min-height: 44px;}
+}
+#ae-metocean-data-sources-history-open-codes .hs-table-wrap{max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;}
+#ae-metocean-data-sources-history-open-codes .hs-table,#ae-metocean-data-sources-history-open-codes .hs-prose table{width: 100%;
+  border-collapse: collapse;
+  font: var(--hs-fs-sm)/1.45 var(--hs-font-ui);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--hs-text);
+  border-top: 1.5px solid var(--hs-line-strong);
+  border-bottom: 1px solid var(--hs-line-strong);}
+#ae-metocean-data-sources-history-open-codes .hs-table caption,#ae-metocean-data-sources-history-open-codes .hs-prose table caption{caption-side: top; text-align: left; padding: 0 0 6px;
+  font: var(--hs-fs-sm)/1.4 var(--hs-font-ui); color: var(--hs-text-muted);}
+#ae-metocean-data-sources-history-open-codes .hs-table thead th,#ae-metocean-data-sources-history-open-codes .hs-prose table thead th{padding: 7px 10px;
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--hs-heading);
+  background: var(--hs-surface-2);
+  border-bottom: 1px solid var(--hs-line-strong);}
+#ae-metocean-data-sources-history-open-codes .hs-table td,#ae-metocean-data-sources-history-open-codes .hs-table tbody th,#ae-metocean-data-sources-history-open-codes .hs-prose table td,#ae-metocean-data-sources-history-open-codes .hs-prose table tbody th{padding: 7px 10px; text-align: left; vertical-align: top; border-top: 1px solid var(--hs-line);}
+#ae-metocean-data-sources-history-open-codes .hs-table .num,#ae-metocean-data-sources-history-open-codes .hs-prose table .num{text-align: right;}
+#ae-metocean-data-sources-history-open-codes .hs-callout{padding: var(--hs-s3) var(--hs-s4);
+  color: var(--hs-text);
+  background: var(--hs-surface-2);
+  border-left: 4px solid var(--hs-accent);
+  border-radius: var(--hs-radius);}
+#ae-metocean-data-sources-history-open-codes .hs-callout > :last-child{margin-bottom: 0;}
+#ae-metocean-data-sources-history-open-codes .hs-callout-title{margin: 0 0 var(--hs-s1);
+  font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hs-heading);}
+#ae-metocean-data-sources-history-open-codes .hs-callout-ok{background: var(--hs-ok-bg);   border-left-color: var(--hs-ok-line);}
+#ae-metocean-data-sources-history-open-codes .hs-callout-warn{background: var(--hs-warn-bg); border-left-color: var(--hs-warn-line);}
+#ae-metocean-data-sources-history-open-codes .hs-callout-crit{background: var(--hs-crit-bg); border-left-color: var(--hs-crit-line);}
+#ae-metocean-data-sources-history-open-codes details.hs-panel{min-width: 0;
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-radius: var(--hs-radius);
+  box-shadow: var(--hs-shadow-1);}
+#ae-metocean-data-sources-history-open-codes details.hs-panel > summary{display: flex;
+  align-items: flex-start;
+  gap: var(--hs-s3);
+  padding: var(--hs-s3) var(--hs-s4);
+  list-style: none;
+  cursor: pointer;
+  font: 600 var(--hs-fs-lg)/1.3 var(--hs-font-ui);
+  color: var(--hs-heading);}
+#ae-metocean-data-sources-history-open-codes details.hs-panel > summary::-webkit-details-marker{display: none;}
+#ae-metocean-data-sources-history-open-codes details.hs-panel > summary::after{content: "+";
+  margin-left: auto;
+  padding-left: var(--hs-s3);
+  font: 700 22px/1 var(--hs-font-ui);
+  color: var(--hs-kicker);}
+#ae-metocean-data-sources-history-open-codes details.hs-panel[open] > summary{border-bottom: 1px solid var(--hs-line);}
+#ae-metocean-data-sources-history-open-codes details.hs-panel[open] > summary::after{content: "\2212";}
+#ae-metocean-data-sources-history-open-codes .hs-panel-body{padding: var(--hs-s4);}
+#ae-metocean-data-sources-history-open-codes details.hs-disclosure > summary{display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  font: 600 var(--hs-fs-sm)/1.4 var(--hs-font-ui);
+  color: var(--hs-link);}
+#ae-metocean-data-sources-history-open-codes details.hs-disclosure > summary::-webkit-details-marker{display: none;}
+#ae-metocean-data-sources-history-open-codes details.hs-disclosure > summary::before{content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  font: 700 12px/1 var(--hs-font-ui);
+  color: var(--hs-heading);
+  border: 1px solid var(--hs-line-strong);}
+#ae-metocean-data-sources-history-open-codes details.hs-disclosure[open] > summary::before{content: "\2212";}
+#ae-metocean-data-sources-history-open-codes .hs-list-square{list-style: none; margin: 0 0 var(--hs-s3); padding: 0;}
+#ae-metocean-data-sources-history-open-codes .hs-list-square > li{position: relative; margin: 0 0 var(--hs-s1); padding-left: 16px;}
+#ae-metocean-data-sources-history-open-codes .hs-list-square > li::before{content: "";
+  position: absolute;
+  left: 0;
+  top: .6em;
+  width: var(--hs-sq);
+  height: var(--hs-sq);
+  background: var(--hs-accent);}
+#ae-metocean-data-sources-history-open-codes .hs-field{width: 100%;
+  min-width: 0;
+  padding: 7px 9px;
+  font: var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-text);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line-mid);
+  border-radius: var(--hs-radius-sm);}
+#ae-metocean-data-sources-history-open-codes .hs-field::placeholder{color: var(--hs-text-muted);}
+#ae-metocean-data-sources-history-open-codes .hs-option{display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  font: var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-text);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-line);
+  border-radius: var(--hs-radius-sm);
+  cursor: pointer;}
+#ae-metocean-data-sources-history-open-codes .hs-option:hover{border-color: var(--hs-line-mid);}
+#ae-metocean-data-sources-history-open-codes .hs-option:has(input:checked){background: var(--hs-select);
+  border-color: var(--hs-line-strong);
+  box-shadow: inset 4px 0 0 var(--hs-accent);}
+#ae-metocean-data-sources-history-open-codes .hs-topbar{position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--hs-surface);
+  border-top: var(--hs-rule) solid var(--hs-accent);
+  border-bottom: 1px solid var(--hs-line);
+  box-shadow: var(--hs-shadow-1);}
+#ae-metocean-data-sources-history-open-codes .hs-footer{margin-top: var(--hs-s7);
+  padding: var(--hs-s5) 0 var(--hs-s6);
+  font: var(--hs-fs-sm)/1.55 var(--hs-font-ui);
+  color: var(--hs-on-band);
+  background: var(--hs-band);
+  border-top: var(--hs-rule) solid var(--hs-band-accent);}
+#ae-metocean-data-sources-history-open-codes .hs-footer a{color: var(--hs-on-band); text-decoration-color: var(--hs-band-accent);}
+#ae-metocean-data-sources-history-open-codes .hs-footer .hs-kicker{color: var(--hs-band-accent);}
+#ae-metocean-data-sources-history-open-codes .hs-toast{position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 50;
+  transform: translateX(-50%);
+  max-width: min(92vw, 640px);
+  padding: 10px 16px;
+  font: 600 var(--hs-fs-md)/1.4 var(--hs-font-ui);
+  color: var(--hs-on-band);
+  background: var(--hs-band);
+  border-top: var(--hs-rule) solid var(--hs-band-accent);
+  box-shadow: var(--hs-shadow-2);}
+#ae-metocean-data-sources-history-open-codes .hs-prose{max-width: 780px;}
+#ae-metocean-data-sources-history-open-codes .hs-prose p,#ae-metocean-data-sources-history-open-codes .hs-prose li{line-height: 1.58;}
+#ae-metocean-data-sources-history-open-codes .hs-prose h2{margin-top: var(--hs-s6);
+  padding-top: var(--hs-s3);
+  border-top: var(--hs-rule-section) solid var(--hs-line-strong);}
+#ae-metocean-data-sources-history-open-codes .hs-prose h3{margin-top: var(--hs-s5);}
+#ae-metocean-data-sources-history-open-codes .hs-prose ul{list-style: none; padding-left: 0;}
+#ae-metocean-data-sources-history-open-codes .hs-prose ul > li{position: relative; padding-left: 16px; margin-bottom: var(--hs-s1);}
+#ae-metocean-data-sources-history-open-codes .hs-prose ul > li::before{content: ""; position: absolute; left: 0; top: .62em;
+  width: var(--hs-sq); height: var(--hs-sq); background: var(--hs-accent);}
+#ae-metocean-data-sources-history-open-codes .hs-prose ol{padding-left: 1.5em;}
+#ae-metocean-data-sources-history-open-codes .hs-prose ol > li::marker{font: 700 var(--hs-fs-sm) var(--hs-font-ui); color: var(--hs-heading);}
+#ae-metocean-data-sources-history-open-codes .hs-prose blockquote{margin: var(--hs-s4) 0; padding: var(--hs-s3) var(--hs-s4);
+  background: var(--hs-surface-2); border-left: 4px solid var(--hs-accent);}
+#ae-metocean-data-sources-history-open-codes .hs-prose code{padding: 1px 4px; background: var(--hs-surface-2); border: 1px solid var(--hs-line);}
+#ae-metocean-data-sources-history-open-codes .hs-prose pre{padding: var(--hs-s3); overflow-x: auto; background: var(--hs-code-bg); border: 1px solid var(--hs-line);}
+#ae-metocean-data-sources-history-open-codes .hs-prose pre code{padding: 0; border: 0; background: none;}
+#ae-metocean-data-sources-history-open-codes svg.hs-chart{display: block; width: 100%; height: auto; overflow: visible; font-family: var(--hs-font-ui);}
+#ae-metocean-data-sources-history-open-codes .hs-ch-axis{stroke: var(--hs-line-mid); stroke-width: 1;}
+#ae-metocean-data-sources-history-open-codes .hs-ch-grid{stroke: var(--hs-line); stroke-width: 1;}
+#ae-metocean-data-sources-history-open-codes .hs-ch-s1{fill: var(--hs-chart-1);}
+#ae-metocean-data-sources-history-open-codes .hs-ch-s2{fill: var(--hs-chart-2);}
+#ae-metocean-data-sources-history-open-codes .hs-ch-value{font-size: 12px; font-weight: 600; fill: var(--hs-text);}
+#ae-metocean-data-sources-history-open-codes .hs-ch-label{font-size: 11px; font-weight: 600; fill: var(--hs-text);}
+#ae-metocean-data-sources-history-open-codes .hs-ch-note{font-size: 11px; fill: var(--hs-text-muted);}
+#ae-metocean-data-sources-history-open-codes .hs-ch-hit{fill: transparent;}
+#ae-metocean-data-sources-history-open-codes .hs-ch-col:hover .hs-ch-bar,#ae-metocean-data-sources-history-open-codes .hs-ch-col:focus .hs-ch-bar{fill-opacity: .8;}
+#ae-metocean-data-sources-history-open-codes .hs-ch-col:focus{outline: none;}
+#ae-metocean-data-sources-history-open-codes .hs-ch-col:focus .hs-ch-hit{stroke: var(--hs-focus); stroke-width: 1.5;}
+#ae-metocean-data-sources-history-open-codes .hs-key{display: inline-block; width: 9px; height: 9px; margin-right: 6px; background: var(--hs-line-mid);}
+#ae-metocean-data-sources-history-open-codes .hs-key-1{background: var(--hs-chart-1);}
+#ae-metocean-data-sources-history-open-codes .hs-key-2{background: var(--hs-chart-2);}
+@media (max-width: 640px) {
+#ae-metocean-data-sources-history-open-codes{--hs-gutter: 16px; --hs-gap: 14px;}
+#ae-metocean-data-sources-history-open-codes .hs-card{padding: var(--hs-s3);}
+#ae-metocean-data-sources-history-open-codes .hs-panel-body{padding: var(--hs-s3);}
+#ae-metocean-data-sources-history-open-codes details.hs-panel > summary{padding: var(--hs-s3); font-size: var(--hs-fs-body);}
+}
+@media print {
+#ae-metocean-data-sources-history-open-codes .hs-topbar{position: static; box-shadow: none;}
+#ae-metocean-data-sources-history-open-codes .hs-card,#ae-metocean-data-sources-history-open-codes details.hs-panel{box-shadow: none; break-inside: avoid;}
+#ae-metocean-data-sources-history-open-codes .hs-toast{display: none !important;}
+@page {margin: 14mm 12mm;}
+#ae-metocean-data-sources-history-open-codes button,#ae-metocean-data-sources-history-open-codes .hs-btn,#ae-metocean-data-sources-history-open-codes .hs-btn-sm,#ae-metocean-data-sources-history-open-codes .hs-no-print{display: none !important;}
+#ae-metocean-data-sources-history-open-codes h1,#ae-metocean-data-sources-history-open-codes h2,#ae-metocean-data-sources-history-open-codes h3,#ae-metocean-data-sources-history-open-codes h4{break-after: avoid;}
+#ae-metocean-data-sources-history-open-codes p,#ae-metocean-data-sources-history-open-codes li{orphans: 3; widows: 3;}
+}
+#ae-metocean-data-sources-history-open-codes.hs-doc,#ae-metocean-data-sources-history-open-codes .hs-doc{--hs-font-ui: "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, Helvetica, Arial, sans-serif;
+  --hs-font-body: var(--hs-font-ui);
+  --hs-fs-xs: 13px;
+  --hs-fs-sm: 15px;
+  --hs-fs-body: 17px;
+  --hs-fs-md: var(--hs-fs-body);
+  --hs-fs-lg: 20px;
+  --hs-fs-h1: calc(var(--hs-fs-body) * 2);
+  --hs-fs-h2: calc(var(--hs-fs-body) * 1.5);
+  --hs-fs-h3: calc(var(--hs-fs-body) * 1.2);
+  --hs-lh: 1.6;
+  --hs-lh-tight: 1.25;
+  --hs-track-kicker: .12em;
+  --hs-measure: 66ch;
+  --hs-max: 920px;}
+@media (max-width: 640px) {
+#ae-metocean-data-sources-history-open-codes.hs-doc,#ae-metocean-data-sources-history-open-codes .hs-doc{--hs-fs-body: 16px;
+    --hs-fs-lg: 18px;
+    --hs-fs-h1: calc(var(--hs-fs-body) * 1.75);
+    --hs-fs-h2: calc(var(--hs-fs-body) * 1.4);
+    --hs-fs-h3: calc(var(--hs-fs-body) * 1.15);}
+}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) h1,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) h1{font-weight: 700; line-height: 1.2; letter-spacing: -.015em; margin-bottom: var(--hs-s3);}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) h2,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) h2{font-weight: 600; line-height: 1.25; margin-bottom: var(--hs-s4);}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) h3,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) h3{font-weight: 600; line-height: 1.3; letter-spacing: 0; margin-bottom: var(--hs-s3);}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) h4,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) h4{font-weight: 600; line-height: 1.4; letter-spacing: 0;}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) p,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) p{margin: 0 0 1em;}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) :is(p, li, dd, blockquote),#ae-metocean-data-sources-history-open-codes :where(.hs-doc) :is(p, li, dd, blockquote){max-width: var(--hs-measure);}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-deck,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-deck{font-style: normal; line-height: 1.5; max-width: var(--hs-measure);}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-callout,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-callout{max-width: calc(var(--hs-measure) + 2 * var(--hs-s4) + 4px); padding: var(--hs-s4) var(--hs-s4);}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-callout-title,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-callout-title{margin-bottom: var(--hs-s2);}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-section,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-section{margin-top: var(--hs-s7); padding-top: var(--hs-s5);}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-section-head,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-section-head{margin-bottom: var(--hs-s4); align-items: center;}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-step,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-step{min-width: 30px; height: 30px; font-size: 15px;}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-list-square > li,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-list-square > li{margin-bottom: var(--hs-s2);}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-list-square > li::before,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-list-square > li::before,#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-prose ul > li::before,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-prose ul > li::before{top: .68em;}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) :is(.hs-table, .hs-prose table),#ae-metocean-data-sources-history-open-codes :where(.hs-doc) :is(.hs-table, .hs-prose table){line-height: 1.5;}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) :is(.hs-table, .hs-prose table) caption,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) :is(.hs-table, .hs-prose table) caption{padding-bottom: var(--hs-s2); font-size: 14px;}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-table td,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-table td,#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-table th,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-table th,#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-prose table td,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-prose table td,#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-prose table th,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-prose table th{padding: 10px;}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-table thead th,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-table thead th,#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-prose table thead th,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-prose table thead th{padding: 10px;}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-footer,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-footer{line-height: 1.6;}
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) .hs-footer p,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) .hs-footer p{max-width: var(--hs-measure);}
+@media (max-width: 640px) {
+#ae-metocean-data-sources-history-open-codes:where(.hs-doc) nav li > a,#ae-metocean-data-sources-history-open-codes :where(.hs-doc) nav li > a{display: inline-flex; align-items: center; min-height: 44px;}
+}
+#ae-metocean-data-sources-history-open-codes p a,#ae-metocean-data-sources-history-open-codes li a,#ae-metocean-data-sources-history-open-codes td a,#ae-metocean-data-sources-history-open-codes dd a{overflow-wrap: anywhere;}
+#ae-metocean-data-sources-history-open-codes table td.rv-block,#ae-metocean-data-sources-history-open-codes table th.rv-block{overflow-wrap: break-word;}
+#ae-metocean-data-sources-history-open-codes .art{max-width:880px;margin:0 auto;padding:0 16px;
+--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8);
+--dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c);
+--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px}
+#ae-metocean-data-sources-history-open-codes .ig{margin:16px 0 20px}
+#ae-metocean-data-sources-history-open-codes .ig-title{font:700 1.05em/1.3 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--dk-head);margin:0 0 10px;max-width:none}
+#ae-metocean-data-sources-history-open-codes .ig-lead{margin:0 0 12px;font-size:.95em;max-width:none}
+#ae-metocean-data-sources-history-open-codes .ig-k{font-weight:700;color:var(--dk-kick)}
+#ae-metocean-data-sources-history-open-codes .ig-roles{width:100%;border-collapse:collapse;margin:0 0 4px;font:.9em/1.35 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif)}
+#ae-metocean-data-sources-history-open-codes .ig-roles th,#ae-metocean-data-sources-history-open-codes .ig-roles td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--dk-line)}
+#ae-metocean-data-sources-history-open-codes .ig-roles thead th{border-bottom:2px solid var(--dk-head);color:var(--dk-head);font-weight:700}
+#ae-metocean-data-sources-history-open-codes .ig-roles tbody th{font-weight:700;color:var(--dk-kick)}
+#ae-metocean-data-sources-history-open-codes .ig-roles tr.ig-dk{background:var(--dk-tint)}
+#ae-metocean-data-sources-history-open-codes .ig-roles tr.ig-dk th{border-left:4px solid var(--dk-core)}
+#ae-metocean-data-sources-history-open-codes .ig-roles strong{color:var(--dk-head)}
+#ae-metocean-data-sources-history-open-codes .ig-roles .ig-same{color:var(--hs-text-muted,#5b6770)}
+#ae-metocean-data-sources-history-open-codes .ig-key{margin:0 0 12px;max-width:none}
+#ae-metocean-data-sources-history-open-codes .ig-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+#ae-metocean-data-sources-history-open-codes .ig-p{border:1px solid var(--dk-line);border-top:4px solid var(--dk-head);padding:8px;background:var(--dk-surface)}
+#ae-metocean-data-sources-history-open-codes .ig-p p{margin:.2em 0;font-size:.92em;max-width:none}
+#ae-metocean-data-sources-history-open-codes .ig-act{border-top-color:var(--dk-core);background:var(--dk-tint)}
+#ae-metocean-data-sources-history-open-codes .hyp{border-left:4px solid var(--dk-kick);background:var(--dk-tint);padding:6px 12px;margin:10px 0}
+#ae-metocean-data-sources-history-open-codes .hs-table.num td:not(:first-child){text-align:right}
+#ae-metocean-data-sources-history-open-codes .hs-table.small{font-size:.86em}
+#ae-metocean-data-sources-history-open-codes .hs-table td.fac,#ae-metocean-data-sources-history-open-codes .hs-table th.fac{background:var(--dk-tint);border-left:3px solid #2BB2A6;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ae-metocean-data-sources-history-open-codes .cap{margin:.2em 0 1em}
+#ae-metocean-data-sources-history-open-codes ol.fn{margin:.4em 0 0 1.2em}
+#ae-metocean-data-sources-history-open-codes .series-line,#ae-metocean-data-sources-history-open-codes .pointer,#ae-metocean-data-sources-history-open-codes .closing{margin:.8em 0}
+#ae-metocean-data-sources-history-open-codes ul.cor{margin:.4em 0 .8em 1.2em;padding:0}
+#ae-metocean-data-sources-history-open-codes ul.cor>li{margin:.45em 0}
+#ae-metocean-data-sources-history-open-codes ul.cor ul{margin:.15em 0 0 1.1em;padding:0}
+#ae-metocean-data-sources-history-open-codes ul.cor ul li{margin:.15em 0}
+#ae-metocean-data-sources-history-open-codes ul.pub{margin:.2em 0 .8em 1.2em;padding:0}
+#ae-metocean-data-sources-history-open-codes ul.pub li{margin:.2em 0}
+@media (max-width:900px) {
+#ae-metocean-data-sources-history-open-codes .ig-grid{grid-template-columns:1fr 1fr}
+}
+#ae-metocean-data-sources-history-open-codes .ig-sum{margin:12px 0 18px}
+#ae-metocean-data-sources-history-open-codes .ig-sum figcaption{margin:.4em 0 0;text-align:center}
+#ae-metocean-data-sources-history-open-codes .ig-sum p.fig-tag{margin:.5em auto 0;max-width:none;text-align:center;font:600 .92em/1.4 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--hs-heading,#0b3d5c)}
+#ae-metocean-data-sources-history-open-codes .nl-genre{margin:.4em 0 .8em 1.2em;padding:0}
+#ae-metocean-data-sources-history-open-codes .nl-genre li{margin:.3em 0}
+#ae-metocean-data-sources-history-open-codes .nl-cat h3{font-size:1em;margin:1em 0 .3em}
+#ae-metocean-data-sources-history-open-codes .nl-cat ul{margin:.2em 0 .6em 1.2em;padding:0}
+#ae-metocean-data-sources-history-open-codes .nl-cat li{margin:.2em 0}
+@media (max-width:600px) {
+#ae-metocean-data-sources-history-open-codes .ig-roles{font-size:.86em}
+#ae-metocean-data-sources-history-open-codes .ig-roles th,#ae-metocean-data-sources-history-open-codes .ig-roles td{padding:5px 6px}
+#ae-metocean-data-sources-history-open-codes .ig-grid{grid-template-columns:1fr}
+}
+#ae-metocean-data-sources-history-open-codes .rm{--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8);
+--dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c);
+--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+#ae-metocean-data-sources-history-open-codes .rm h2{font-size:1.1em;margin:.6em 0 .5em}
+#ae-metocean-data-sources-history-open-codes .rm-cat{margin:0 0 .4em;font-size:.92em;max-width:none}
+#ae-metocean-data-sources-history-open-codes .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-metocean-data-sources-history-open-codes .rm-c{position:relative;margin:0;max-width:none;font-family:var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);
+border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-metocean-data-sources-history-open-codes .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px;
+background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-metocean-data-sources-history-open-codes .rm-c:last-child::before{display:none}
+#ae-metocean-data-sources-history-open-codes .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core);
+border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-metocean-data-sources-history-open-codes .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px}
+#ae-metocean-data-sources-history-open-codes .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-metocean-data-sources-history-open-codes .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-metocean-data-sources-history-open-codes .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-metocean-data-sources-history-open-codes .rm-k{font-weight:700;color:var(--dk-kick);margin:.1em 0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em;max-width:none}
+#ae-metocean-data-sources-history-open-codes .rm-c ul{margin:.2em 0 0;padding-left:1.1em}
+#ae-metocean-data-sources-history-open-codes .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4;max-width:none}
+#ae-metocean-data-sources-history-open-codes .rm-done{background:var(--dk-tint)}
+#ae-metocean-data-sources-history-open-codes .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-metocean-data-sources-history-open-codes .rm-now .rm-k{color:var(--dk-on-now)}
+#ae-metocean-data-sources-history-open-codes .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-metocean-data-sources-history-open-codes .rm-now li{font-size:.98em}
+#ae-metocean-data-sources-history-open-codes .rm-now a{color:var(--dk-on-now)}
+#ae-metocean-data-sources-history-open-codes .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:600px) {
+#ae-metocean-data-sources-history-open-codes .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-metocean-data-sources-history-open-codes .rm-c{padding-top:8px}
+#ae-metocean-data-sources-history-open-codes .rm .ic{margin:0 0 4px}
+#ae-metocean-data-sources-history-open-codes .rm-c::before,#ae-metocean-data-sources-history-open-codes .rm-c:not(:first-child)::after{display:none}
+}
+#ae-metocean-data-sources-history-open-codes .eqs{border:1px solid var(--hs-line,#d0d7de);background:var(--hs-surface-2,#eef4f8);padding:.6em .9em;margin:.4em 0 1.2em;overflow-x:auto}
+#ae-metocean-data-sources-history-open-codes .eqs p{margin:.25em 0;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:.95em;max-width:none}
+#ae-metocean-data-sources-history-open-codes .fg{margin:18px 0 22px}
+#ae-metocean-data-sources-history-open-codes .fg ol.fn{margin:8px 0 0 1.2em;padding:0}
+#ae-metocean-data-sources-history-open-codes .fg ol.fn li{font-size:.86em;line-height:1.45;margin:.15em 0;max-width:none;color:var(--hs-text-muted,#5a6b76)}
+#ae-metocean-data-sources-history-open-codes .fg svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;border:1px solid var(--hs-line,#d0d7de)}
+#ae-metocean-data-sources-history-open-codes .fg figcaption{margin:.5em 0 0;font:600 .92em/1.4 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--hs-heading,#0b3d5c);text-align:center}
+#ae-metocean-data-sources-history-open-codes .ig-sum svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+#ae-metocean-data-sources-history-open-codes .art ul ul{margin:.2em 0 .3em 1.2em}
+#ae-metocean-data-sources-history-open-codes .appx ul{margin:.3em 0 .6em 1.2em}
+#ae-metocean-data-sources-history-open-codes .signoff{margin-top:1.2em}
+#ae-metocean-data-sources-history-open-codes .tw{overflow-x:auto;margin:0 auto}
+#ae-metocean-data-sources-history-open-codes .tw table{border-collapse:collapse;width:100%;font-size:.88em}
+#ae-metocean-data-sources-history-open-codes .tw th,#ae-metocean-data-sources-history-open-codes .tw td{border-bottom:1px solid var(--hs-line,#d0d7de);padding:.35em .45em;text-align:left;vertical-align:top}
+#ae-metocean-data-sources-history-open-codes .tw th{color:var(--hs-heading,#0b3d5c)}
+#ae-metocean-data-sources-history-open-codes .hyp{border-left:4px solid var(--hs-accent,#2BB2A6);background:var(--hs-surface-2,#eef4f8);padding:.6em .9em;margin:1em 0}
+#ae-metocean-data-sources-history-open-codes .hyp p{margin:.2em 0}
+@page {size:letter;margin:0.65in}
+#ae-metocean-data-sources-history-open-codes .art .issue-page{margin:0 0 2rem}
+#ae-metocean-data-sources-history-open-codes .art .issue-page h2,#ae-metocean-data-sources-history-open-codes .art .appx h2{margin:1em 0 .4em}
+#ae-metocean-data-sources-history-open-codes .art .lede{font-size:1.16em;line-height:1.4}
+#ae-metocean-data-sources-history-open-codes .art .ig-sum svg{max-width:29rem}
+#ae-metocean-data-sources-history-open-codes .art .fg svg{max-width:35rem}
+#ae-metocean-data-sources-history-open-codes .art .fg{margin:1em auto}
+#ae-metocean-data-sources-history-open-codes .pair{width:100%;max-width:35rem;margin:0 auto;border-collapse:collapse;font:.95em/1.4 var(--hs-font-ui);font-variant-numeric:tabular-nums}
+#ae-metocean-data-sources-history-open-codes .pair th,#ae-metocean-data-sources-history-open-codes .pair td{padding:.28em .55em;border-bottom:1px solid var(--hs-line);text-align:right}
+#ae-metocean-data-sources-history-open-codes .pair th:first-child{text-align:left}
+#ae-metocean-data-sources-history-open-codes .pair thead th{background:var(--hs-surface-2);color:var(--hs-heading)}
+#ae-metocean-data-sources-history-open-codes .art .pair svg{width:7em;max-width:100%;margin:0 0 0 auto;border:0}
+@media print {
+#ae-metocean-data-sources-history-open-codes,#ae-metocean-data-sources-history-open-codes.hs-doc,#ae-metocean-data-sources-history-open-codes.hs-doc main.art{margin:0;padding:0;background:white;color:#1d2b36;max-width:none;width:auto}
+#ae-metocean-data-sources-history-open-codes.hs-doc main.art{font-size:10.5pt;line-height:1.34;border:0;box-shadow:none}
+#ae-metocean-data-sources-history-open-codes .art h1{font-size:24pt;line-height:1.1}
+#ae-metocean-data-sources-history-open-codes .art h2{font-size:15pt;line-height:1.15}
+#ae-metocean-data-sources-history-open-codes .art p,#ae-metocean-data-sources-history-open-codes .art li{max-width:none}
+#ae-metocean-data-sources-history-open-codes .art .issue-page,#ae-metocean-data-sources-history-open-codes .art .appx{break-before:page;margin:0}
+#ae-metocean-data-sources-history-open-codes .art .issue-page:first-of-type{break-before:auto}
+#ae-metocean-data-sources-history-open-codes .art .art-head{margin:0;padding:.3em 0;border:0}
+#ae-metocean-data-sources-history-open-codes .art .fg,#ae-metocean-data-sources-history-open-codes .art .ig-sum,#ae-metocean-data-sources-history-open-codes .art .rm{break-inside:avoid;margin:.6em 0}
+#ae-metocean-data-sources-history-open-codes .art .ig-sum svg{width:3.8in}
+#ae-metocean-data-sources-history-open-codes .art #fig1 svg{width:3.7in}
+#ae-metocean-data-sources-history-open-codes .art #fig2 svg{width:4.4in}
+#ae-metocean-data-sources-history-open-codes .art #fig3>svg,#ae-metocean-data-sources-history-open-codes .art .pair{width:4.8in}
+#ae-metocean-data-sources-history-open-codes .art .rm-row{grid-template-columns:1fr 1fr 1fr}
+#ae-metocean-data-sources-history-open-codes .art .rm{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#ae-metocean-data-sources-history-open-codes .art a[href]::after{content:none}
+#ae-metocean-data-sources-history-open-codes .art .appx p,#ae-metocean-data-sources-history-open-codes .art .appx li{font-size:10pt;line-height:1.28}
+}
+#ae-metocean-data-sources-history-open-codes #extension,#ae-metocean-data-sources-history-open-codes #effort{scroll-margin-top:1em}
+#ae-metocean-data-sources-history-open-codes .extension-table{border-collapse:collapse;margin:.5em 0 1em;width:100%;font:inherit;font-variant-numeric:tabular-nums}
+#ae-metocean-data-sources-history-open-codes .extension-table th,#ae-metocean-data-sources-history-open-codes .extension-table td{text-align:right;padding:.3em .55em;border-bottom:1px solid var(--hs-line)}
+#ae-metocean-data-sources-history-open-codes .extension-table th:first-child,#ae-metocean-data-sources-history-open-codes .extension-table td:first-child{text-align:left}
+#ae-metocean-data-sources-history-open-codes .extension-table thead{background:var(--hs-surface-2)}
+#ae-metocean-data-sources-history-open-codes .extension-table caption{caption-side:bottom;text-align:left;padding-top:.35em;color:var(--hs-text-muted);font-size:.9em}
+@media print {
+#ae-metocean-data-sources-history-open-codes .extension-table,#ae-metocean-data-sources-history-open-codes .eqs{break-inside:avoid}
+#ae-metocean-data-sources-history-open-codes .art h2,#ae-metocean-data-sources-history-open-codes .art h3{break-after:avoid}
+#ae-metocean-data-sources-history-open-codes #extension{break-before:page}
+#ae-metocean-data-sources-history-open-codes .art #fig3>svg{width:4.2in}
+#ae-metocean-data-sources-history-open-codes .art #fig3 .pair{width:100%;max-width:none;font-size:9.5pt;line-height:1.15}
+#ae-metocean-data-sources-history-open-codes .art #fig3 .pair th,#ae-metocean-data-sources-history-open-codes .art #fig3 .pair td{padding:.12em .5em}
+#ae-metocean-data-sources-history-open-codes .art #fig3 .pair svg{width:5em}
+#ae-metocean-data-sources-history-open-codes .art section[aria-labelledby="decision"] h2{margin:.35em 0 .2em}
+#ae-metocean-data-sources-history-open-codes .art section[aria-labelledby="decision"] .signoff{margin-top:.45em}
+#ae-metocean-data-sources-history-open-codes .art #impact li{margin:.15em 0}
+}
+@media print {
+#ae-metocean-data-sources-history-open-codes .art section.issue-page{break-before:auto}
+#ae-metocean-data-sources-history-open-codes .art .issue-page h2,#ae-metocean-data-sources-history-open-codes .art .workflow h2{margin:.4em 0 .25em}
+#ae-metocean-data-sources-history-open-codes .art .issue-page p,#ae-metocean-data-sources-history-open-codes .art .workflow p{margin-bottom:.4em}
+#ae-metocean-data-sources-history-open-codes .art .ig-sum svg{width:3.25in}
+#ae-metocean-data-sources-history-open-codes .art #fig1 svg{width:3.2in}
+#ae-metocean-data-sources-history-open-codes .art #fig2 svg{width:3.9in}
+#ae-metocean-data-sources-history-open-codes .art #fig3>svg{width:3.65in}
+#ae-metocean-data-sources-history-open-codes .art #fig3{display:grid;grid-template-columns:44% 1fr;column-gap:.12in;align-items:center}
+#ae-metocean-data-sources-history-open-codes .art #fig3>svg,#ae-metocean-data-sources-history-open-codes .art #fig3 .pair{width:100%;margin:0}
+#ae-metocean-data-sources-history-open-codes .art #fig3 figcaption{grid-column:1 / -1}
+#ae-metocean-data-sources-history-open-codes .art .appx{column-count:2;column-gap:.21in;font-size:9pt;line-height:1.16}
+#ae-metocean-data-sources-history-open-codes .art .appx h2{font-size:12pt;margin:.45em 0 .2em}
+#ae-metocean-data-sources-history-open-codes .art .appx h3{font-size:10pt;margin:.45em 0 .2em}
+#ae-metocean-data-sources-history-open-codes .art .appx p,#ae-metocean-data-sources-history-open-codes .art .appx li{font-size:inherit;line-height:inherit;margin:0 0 .22em}
+#ae-metocean-data-sources-history-open-codes .art .appx .hs-small,#ae-metocean-data-sources-history-open-codes .art .appx .hs-small li{font:inherit}
+#ae-metocean-data-sources-history-open-codes .art .appx ul,#ae-metocean-data-sources-history-open-codes .art .appx ol{margin:.15em 0 .4em;padding-left:1.6em;break-inside:avoid}
+#ae-metocean-data-sources-history-open-codes .art .appx .eqs{padding:.25em .4em;margin:.25em 0}
+#ae-metocean-data-sources-history-open-codes .art .appx .extension-table{margin:.25em 0 .45em}
+#ae-metocean-data-sources-history-open-codes .art .appx .extension-table th,#ae-metocean-data-sources-history-open-codes .art .appx .extension-table td{padding:.14em .25em}
+#ae-metocean-data-sources-history-open-codes .art .appx #extension{break-before:auto}
+}
+#ae-metocean-data-sources-history-open-codes .art .chart-legend,#ae-metocean-data-sources-history-open-codes .art .metric-plots{max-width:35rem;margin:0 auto;padding:.5rem .65rem;box-sizing:border-box;border:1px solid var(--hs-line);font:normal .88em/1.35 var(--hs-font-ui);color:var(--hs-heading);background:white}
+#ae-metocean-data-sources-history-open-codes .art .chart-legend{border-top:0}
+#ae-metocean-data-sources-history-open-codes .art .legend-hint{display:block;margin:.15em 0 .45em;font-size:.93em;color:var(--hs-text-muted)}
+#ae-metocean-data-sources-history-open-codes .art .legend-hint[hidden]{display:none}
+#ae-metocean-data-sources-history-open-codes .member-row,#ae-metocean-data-sources-history-open-codes .metric-key{display:flex;align-items:center;gap:.25em .45em}
+#ae-metocean-data-sources-history-open-codes .member-row + .member-row{margin-top:.2em}
+#ae-metocean-data-sources-history-open-codes .art .legend-key{display:inline-flex;align-items:center;gap:.35em;box-sizing:border-box;padding:.18em .38em;color:var(--hs-heading);font:inherit;text-align:left}
+#ae-metocean-data-sources-history-open-codes .art button.legend-key{appearance:none;cursor:pointer;background:white;border:1px solid var(--hs-line);border-radius:3px}
+#ae-metocean-data-sources-history-open-codes .art button.legend-key:hover,#ae-metocean-data-sources-history-open-codes .art button.legend-key:focus-visible{border-color:var(--hs-heading);background:var(--hs-surface-2)}
+#ae-metocean-data-sources-history-open-codes .art button.legend-key:focus-visible{outline:2px solid var(--hs-heading);outline-offset:1px}
+#ae-metocean-data-sources-history-open-codes .art .member{flex:1}
+#ae-metocean-data-sources-history-open-codes .legend-key::before{content:"";display:inline-block;flex:0 0 auto}
+#ae-metocean-data-sources-history-open-codes .legend-key.line::before{width:1.15em;border-top:2px solid var(--series-color)}
+#ae-metocean-data-sources-history-open-codes .legend-key.member::before{width:.6em;height:.6em;background:var(--series-color)}
+#ae-metocean-data-sources-history-open-codes .legend-key.marker::before{width:.52em;height:.52em;border:2px solid var(--series-color);border-radius:50%}
+@media screen {
+#ae-metocean-data-sources-history-open-codes .art button.legend-key[aria-pressed="false"]{text-decoration:line-through;color:var(--hs-text-muted);background:var(--hs-surface-2)}
+#ae-metocean-data-sources-history-open-codes .art button.legend-key[aria-pressed="mixed"]{border-style:dashed}
+#ae-metocean-data-sources-history-open-codes .fg .series-off{display:none}
+}
+#ae-metocean-data-sources-history-open-codes .art .metric-plots{padding:.65rem 0 .2rem}
+#ae-metocean-data-sources-history-open-codes .metric-plots .plot-scale,#ae-metocean-data-sources-history-open-codes .metric-plots .legend-hint,#ae-metocean-data-sources-history-open-codes .metric-key{margin-left:3%;margin-right:3%}
+#ae-metocean-data-sources-history-open-codes .plot-scale{font-weight:600}
+#ae-metocean-data-sources-history-open-codes .metric{margin-top:.45em}
+#ae-metocean-data-sources-history-open-codes .metric + .metric{padding-top:.45em;border-top:1px solid var(--hs-line)}
+#ae-metocean-data-sources-history-open-codes .metric-key{flex-wrap:wrap}
+#ae-metocean-data-sources-history-open-codes .metric-key strong{flex:1;white-space:nowrap}
+#ae-metocean-data-sources-history-open-codes .art .metric svg{width:100%;max-width:none;border:0;display:block;font:12px Arial,Helvetica,sans-serif;fill:#1d2b36}
+#ae-metocean-data-sources-history-open-codes .metric .grid{stroke:#e3e8ec}
+#ae-metocean-data-sources-history-open-codes .metric .axis{fill:none;stroke:#1d2b36}
+#ae-metocean-data-sources-history-open-codes .metric .guide{stroke:#5a6b76;stroke-dasharray:3 4}
+@media screen and (max-width:32rem) {
+#ae-metocean-data-sources-history-open-codes .art .metric svg{font-size:16px}
+#ae-metocean-data-sources-history-open-codes .art #fig2 svg text{font-size:13px}
+#ae-metocean-data-sources-history-open-codes .art .member-row{display:grid;grid-template-columns:auto auto;justify-content:start}
+#ae-metocean-data-sources-history-open-codes .member-row .member,#ae-metocean-data-sources-history-open-codes .metric-key strong{grid-column:1/-1;flex-basis:100%}
+#ae-metocean-data-sources-history-open-codes .art .member-row + .member-row{margin-top:.5em}
+}
+@media print {
+#ae-metocean-data-sources-history-open-codes .art .legend-hint{display:none}
+#ae-metocean-data-sources-history-open-codes .art button.legend-key{border:0;padding:.04em .2em;white-space:normal}
+#ae-metocean-data-sources-history-open-codes .art .chart-legend,#ae-metocean-data-sources-history-open-codes .art .metric-plots{font-size:8pt;padding:.05in .08in;print-color-adjust:exact}
+#ae-metocean-data-sources-history-open-codes .art .chart-legend{width:4.6in}
+#ae-metocean-data-sources-history-open-codes .art #fig2 > svg{width:4.6in}
+#ae-metocean-data-sources-history-open-codes .art #fig3{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+#ae-metocean-data-sources-history-open-codes .art .metric-plots{margin:0;width:100%}
+#ae-metocean-data-sources-history-open-codes .art .metric,#ae-metocean-data-sources-history-open-codes .art .metric + .metric{margin-top:.1em;padding-top:.1em}
+#ae-metocean-data-sources-history-open-codes .art .metric-key{gap:.1em .35em}
+#ae-metocean-data-sources-history-open-codes .art .metric-key strong{flex-basis:100%}
+#ae-metocean-data-sources-history-open-codes .art .workflow h3{font-size:11pt;margin:.45em 0 .2em}
+}
+#ae-metocean-data-sources-history-open-codes .art .lede li + li{margin-top:.3em}
+#ae-metocean-data-sources-history-open-codes .art .ix .lg{cursor:pointer}
+#ae-metocean-data-sources-history-open-codes .art .ix .lg:focus-visible{outline:2px solid #185a86;outline-offset:1px}
+#ae-metocean-data-sources-history-open-codes .art #fig4 svg{box-sizing:border-box;font:22px Arial,Helvetica,sans-serif;fill:#1d2b36}
+#ae-metocean-data-sources-history-open-codes .art #fig4 .ax text{font-size:21px}
+#ae-metocean-data-sources-history-open-codes .art #fig4 .axis-title,#ae-metocean-data-sources-history-open-codes .art #fig4 .work-case,#ae-metocean-data-sources-history-open-codes .art #fig4 .work-value{font-weight:600}
+#ae-metocean-data-sources-history-open-codes .art #fig4 .work-key{font-size:23px}
+@media print {
+#ae-metocean-data-sources-history-open-codes .art #fig4 svg{width:4.7in;max-width:100%}
+#ae-metocean-data-sources-history-open-codes .art .ix{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+#ae-metocean-data-sources-history-open-codes .matrix-scroll{display:none}
+#ae-metocean-data-sources-history-open-codes #tab1 thead{background:var(--hs-surface-2)}
+#ae-metocean-data-sources-history-open-codes #tab1 thead th{border-bottom:2px solid var(--hs-heading)}
+#ae-metocean-data-sources-history-open-codes #tab1 table{font-variant-numeric:tabular-nums}
+#ae-metocean-data-sources-history-open-codes #tab1 .route-summary{margin:1em 0 0}
+#ae-metocean-data-sources-history-open-codes #tab1 table:first-child th:first-child{width:23%}
+#ae-metocean-data-sources-history-open-codes #tab1 table:first-child thead th:nth-child(2),#ae-metocean-data-sources-history-open-codes #tab1 table:first-child thead th:nth-child(3){width:19%}
+#ae-metocean-data-sources-history-open-codes .plot-scroll{overflow-x:auto}
+#ae-metocean-data-sources-history-open-codes .art #fig5 svg,#ae-metocean-data-sources-history-open-codes .art #fig6 svg{width:100%;max-width:54rem}
+@media screen {
+#ae-metocean-data-sources-history-open-codes .art #fig5 svg,#ae-metocean-data-sources-history-open-codes .art #fig6 svg{min-width:48rem}
+}
+@media screen and (max-width:52rem) {
+#ae-metocean-data-sources-history-open-codes .matrix-scroll{display:block}
+#ae-metocean-data-sources-history-open-codes #tab1 table{min-width:42em}
+}
+@media print {
+#ae-metocean-data-sources-history-open-codes .art #tab1{break-inside:auto}
+#ae-metocean-data-sources-history-open-codes #tab1 tr{break-inside:avoid}
+#ae-metocean-data-sources-history-open-codes .tw,#ae-metocean-data-sources-history-open-codes .plot-scroll{overflow:visible}
+#ae-metocean-data-sources-history-open-codes #fig3 .fn{grid-column:1 / -1}
+}
+#ae-metocean-data-sources-history-open-codes table{border-collapse:collapse;margin:8px 0}
+#ae-metocean-data-sources-history-open-codes th,#ae-metocean-data-sources-history-open-codes td{border:1px solid #cfd6e0;padding:4px 8px;vertical-align:top}
+#ae-metocean-data-sources-history-open-codes th{background:#eef2f7}
+#ae-metocean-data-sources-history-open-codes code{background:#f2f4f7;padding:0 3px}
+#ae-metocean-data-sources-history-open-codes .note{background:#fff8e6;border:1px solid #e8d49a;padding:8px 12px;margin:16px 0}
+#ae-metocean-data-sources-history-open-codes *{box-sizing:border-box}
+#ae-metocean-data-sources-history-open-codes header p.series{font-weight:600;color:#42617f;letter-spacing:.025em;margin:0}
+#ae-metocean-data-sources-history-open-codes .intro{font-size:1.1em;max-width:76ch}
+#ae-metocean-data-sources-history-open-codes figure{margin:15px 0}
+#ae-metocean-data-sources-history-open-codes picture,#ae-metocean-data-sources-history-open-codes img{display:block;width:100%;height:auto}
+#ae-metocean-data-sources-history-open-codes figure.plot{padding:10px 12px 8px;border:1px solid #cfd6e0}
+#ae-metocean-data-sources-history-open-codes .tagline{font-size:.91em;color:var(--hs-text-muted)}
+#ae-metocean-data-sources-history-open-codes .summary{margin:16px 0 0;border:1px solid #b7c8d8;border-top:3px solid #2f5d8a;background:#f5f8fb;padding:12px 16px}
+#ae-metocean-data-sources-history-open-codes .summary figcaption{margin:0;color:#3e566c}
+#ae-metocean-data-sources-history-open-codes .metrics{display:grid;grid-template-columns:1fr 1fr 1fr;margin:.15em 0 .55em}
+#ae-metocean-data-sources-history-open-codes .metric{padding:3px 14px;border-left:1px solid #cfd6e0}
+#ae-metocean-data-sources-history-open-codes .metric:first-child{padding-left:0;border:0}
+#ae-metocean-data-sources-history-open-codes .metric b{display:block;color:#244d71;font-size:clamp(23px,3.5vw,32px);line-height:1.2}
+#ae-metocean-data-sources-history-open-codes .metric span{display:block;line-height:1.3}
+#ae-metocean-data-sources-history-open-codes .tagline{margin:4px 0 18px;text-align:right;font-style:italic;color:#294f72}
+#ae-metocean-data-sources-history-open-codes .tablewrap{overflow-x:auto}
+#ae-metocean-data-sources-history-open-codes table{width:100%}
+#ae-metocean-data-sources-history-open-codes th{text-align:left;color:#244664}
+#ae-metocean-data-sources-history-open-codes td,#ae-metocean-data-sources-history-open-codes th{padding:6px 9px}
+#ae-metocean-data-sources-history-open-codes tr td:first-child{font-weight:600}
+#ae-metocean-data-sources-history-open-codes .note p{margin:0}
+#ae-metocean-data-sources-history-open-codes section.appendix li{margin:.45em 0}
+#ae-metocean-data-sources-history-open-codes .appendix ul{padding-left:1.35em}
+#ae-metocean-data-sources-history-open-codes .summary,#ae-metocean-data-sources-history-open-codes .plot,#ae-metocean-data-sources-history-open-codes table,#ae-metocean-data-sources-history-open-codes .appendix{break-inside:avoid}
+#ae-metocean-data-sources-history-open-codes h1,#ae-metocean-data-sources-history-open-codes h2,#ae-metocean-data-sources-history-open-codes h3{break-after:avoid}
+@media(max-width:540px) {
+#ae-metocean-data-sources-history-open-codes .summary{padding:10px}
+#ae-metocean-data-sources-history-open-codes .metrics{grid-template-columns:1fr;gap:0}
+#ae-metocean-data-sources-history-open-codes .metric,#ae-metocean-data-sources-history-open-codes .metric:first-child{border:0;padding:5px 0;display:grid;grid-template-columns:5.1rem 1fr;align-items:center}
+#ae-metocean-data-sources-history-open-codes .metric+.metric{border-top:1px solid #d9e2ea}
+#ae-metocean-data-sources-history-open-codes .metric span{font-size:.94em}
+#ae-metocean-data-sources-history-open-codes .plot{padding:4px!important}
+#ae-metocean-data-sources-history-open-codes th,#ae-metocean-data-sources-history-open-codes td{padding:4px 5px;font-size:.91em}
+#ae-metocean-data-sources-history-open-codes picture img{aspect-ratio:auto}
+#ae-metocean-data-sources-history-open-codes .tagline{text-align:left}
+}
+@page {size:A4;margin:15mm 17mm}
+@media print {
+#ae-metocean-data-sources-history-open-codes{margin:0 auto;padding:0;max-width:none;font-size:10pt;line-height:1.4}
+#ae-metocean-data-sources-history-open-codes h1{font-size:24pt}
+#ae-metocean-data-sources-history-open-codes h2{font-size:15pt;margin-top:1em}
+#ae-metocean-data-sources-history-open-codes .metrics{grid-template-columns:1fr 1fr 1fr}
+#ae-metocean-data-sources-history-open-codes .metric b{font-size:20pt}
+#ae-metocean-data-sources-history-open-codes .plot img{width:100%}
+#ae-metocean-data-sources-history-open-codes .page-start{break-before:page}
+#ae-metocean-data-sources-history-open-codes .appendix{font-size:9.2pt}
+#ae-metocean-data-sources-history-open-codes a{color:#234767}
+#ae-metocean-data-sources-history-open-codes .tagline{margin-bottom:10px}
+#ae-metocean-data-sources-history-open-codes *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+#ae-metocean-data-sources-history-open-codes .keyfacts{max-width:76ch;margin:.2em 0 .8em;padding-left:1.2em}
+#ae-metocean-data-sources-history-open-codes .keyfacts li{margin:.25em 0}
+#ae-metocean-data-sources-history-open-codes svg.ix{width:100%;height:auto;display:block}
+@media screen and (max-width:700px) {
+#ae-metocean-data-sources-history-open-codes svg.ix{min-width:640px}
+#ae-metocean-data-sources-history-open-codes svg.ix[aria-labelledby="bid-title"]{min-width:520px}
+}
+@media print {
+#ae-metocean-data-sources-history-open-codes svg.ix g.sr{display:inline!important}
+#ae-metocean-data-sources-history-open-codes svg.ix g.lg{opacity:1!important}
+#ae-metocean-data-sources-history-open-codes svg.ix g.lg text{text-decoration:none!important}
+#ae-metocean-data-sources-history-open-codes svg.ix .hint{display:none}
+}
+#ae-metocean-data-sources-history-open-codes svg.ix g.lg:focus-visible{outline:2px solid #2f5d8a;outline-offset:1px}
+#ae-metocean-data-sources-history-open-codes .fn{padding-left:1.7em;margin:.35em 0 1.2em}
+#ae-metocean-data-sources-history-open-codes .fn li{margin:.2em 0}
+#ae-metocean-data-sources-history-open-codes .plot:has(+.fn){margin-bottom:0}
+#ae-metocean-data-sources-history-open-codes .rev-link{font-size:.86em;margin:.2em 0 .75em}
+#ae-metocean-data-sources-history-open-codes .bid-lines li{margin:.45em 0}
+#ae-metocean-data-sources-history-open-codes .roadmap{margin-bottom:5px}
+#ae-metocean-data-sources-history-open-codes summary{color:#245781;cursor:pointer}
+#ae-metocean-data-sources-history-open-codes a{overflow-wrap:anywhere}
+#ae-metocean-data-sources-history-open-codes .appendix{font-size:1em}
+#ae-metocean-data-sources-history-open-codes .appendix li{margin:.3em 0}
+#ae-metocean-data-sources-history-open-codes .appendices{margin-top:1.6em}
+@media(max-width:540px) {
+#ae-metocean-data-sources-history-open-codes .fn{padding-left:1.4em}
+}
+@media print {
+#ae-metocean-data-sources-history-open-codes .page-start{break-before:auto}
+#ae-metocean-data-sources-history-open-codes #bid,#ae-metocean-data-sources-history-open-codes #series-road-map,#ae-metocean-data-sources-history-open-codes .roadmap{break-inside:avoid}
+#ae-metocean-data-sources-history-open-codes p,#ae-metocean-data-sources-history-open-codes li{orphans:3;widows:3}
+#ae-metocean-data-sources-history-open-codes .appendices{break-before:page;break-inside:avoid;margin:0}
+#ae-metocean-data-sources-history-open-codes .appendix{font-size:9.5pt}
+#ae-metocean-data-sources-history-open-codes .appendices h2{font-size:13pt}
+#ae-metocean-data-sources-history-open-codes .fig-title,#ae-metocean-data-sources-history-open-codes .summary figcaption,#ae-metocean-data-sources-history-open-codes .roadmap figcaption{font-size:12pt}
+#ae-metocean-data-sources-history-open-codes .rev-link{font-size:9pt}
+}
+#ae-metocean-data-sources-history-open-codes .art .fig-title,#ae-metocean-data-sources-history-open-codes .art figure figcaption{margin:.45em 0 .16em;font:700 1.12em/1.22 var(--hs-font-ui);text-align:center;color:var(--hs-heading)}
+#ae-metocean-data-sources-history-open-codes .art .fn,#ae-metocean-data-sources-history-open-codes .art .summary-note{font-size:.86em;line-height:1.45;color:var(--hs-text-muted,#5a6b76)}
+#ae-metocean-data-sources-history-open-codes .art caption{caption-side:bottom;padding-top:.3em;font:700 .855em/1.35 var(--hs-font-ui);text-align:center;color:inherit}
+#ae-metocean-data-sources-history-open-codes .rm-h{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+#ae-metocean-data-sources-history-open-codes .rm .rm-h .ic{margin:0;flex:none}
+#ae-metocean-data-sources-history-open-codes .rm-h .rm-k{margin:0}
+#ae-metocean-data-sources-history-open-codes .rm-row,#ae-metocean-data-sources-history-open-codes .rm-row.rm-two{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-metocean-data-sources-history-open-codes .rm-c::before,#ae-metocean-data-sources-history-open-codes .rm-c:not(:first-child)::after{display:none}
+#ae-metocean-data-sources-history-open-codes .summary{color:#26323a;--hs-heading:#0b3d5c;--hs-text:#26323a;--hs-text-muted:#5a6b76;--hs-link:#0b3d5c;--hs-link-line:#b8c9d4;--hs-focus:#0e7e88}
+</style>
+<style id="ix-v2-css">/* ix_toggle v2.2 styles, scoped to this article */
+#ae-metocean-data-sources-history-open-codes svg.ix .ix-hint{display: none;}
+#ae-metocean-data-sources-history-open-codes svg.ix.ix-live .ix-hint{display: inline;}
+#ae-metocean-data-sources-history-open-codes .ix-hint:not(svg *):not(.ix-on){display: none;}
+#ae-metocean-data-sources-history-open-codes svg.ix:not(.ix-live) .lg{cursor: auto;}
+#ae-metocean-data-sources-history-open-codes svg.ix.ix-live .lg{cursor: pointer;}
+#ae-metocean-data-sources-history-open-codes svg.ix.ix-live .lg[aria-disabled="true"]{cursor: not-allowed;}
+#ae-metocean-data-sources-history-open-codes svg.ix .lg .ix-bg{pointer-events: none;}
+#ae-metocean-data-sources-history-open-codes svg.ix .ix-hit2{fill: #ffffff; fill-opacity: 0; stroke: #9aa9b4; stroke-opacity: 0.55; stroke-width: 0.8;}
+#ae-metocean-data-sources-history-open-codes svg.ix.ix-live .lg:not([aria-disabled="true"]):hover .ix-hit2{fill: #eef3f6; fill-opacity: 1; stroke-opacity: 1;}
+#ae-metocean-data-sources-history-open-codes svg.ix.ix-hits .lg:focus{outline: none;}
+#ae-metocean-data-sources-history-open-codes svg.ix .lg:focus-visible .ix-hit2{stroke: #0d7680; stroke-opacity: 1; stroke-width: 2;}
+#ae-metocean-data-sources-history-open-codes .ix-reset{display: block; margin: 6px auto 0; padding: 3px 12px; font-family: inherit; font-size: .85em; font-weight: 600;
+  line-height: 1.4; color: #0b3d5c;
+  background: #ffffff; border: 1px solid #9aa9b4; border-radius: 4px; cursor: pointer;}
+#ae-metocean-data-sources-history-open-codes .ix-reset[hidden]{display: none;}
+#ae-metocean-data-sources-history-open-codes .ix-reset:hover{background: #eef3f6;}
+#ae-metocean-data-sources-history-open-codes .ix-reset:focus-visible{outline: 2px solid #0d7680; outline-offset: 2px;}
+#ae-metocean-data-sources-history-open-codes .ix-status{position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;}
+@media print {
+#ae-metocean-data-sources-history-open-codes svg.ix .ix-hint,#ae-metocean-data-sources-history-open-codes .ix-hint,#ae-metocean-data-sources-history-open-codes .ix-reset,#ae-metocean-data-sources-history-open-codes .ix-status{display: none !important;}
+#ae-metocean-data-sources-history-open-codes svg.ix .ix-hit2{display: none !important;}
+}
+#ae-metocean-data-sources-history-open-codes .tab-fig{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start;margin:15px 0}
+#ae-metocean-data-sources-history-open-codes .tab-fig>*{min-width:0}
+#ae-metocean-data-sources-history-open-codes .tab-fig figure.plot{margin:0}
+@media (max-width:820px) {
+#ae-metocean-data-sources-history-open-codes .tab-fig{grid-template-columns:minmax(0,1fr)}
+}
+@media screen and (max-width:700px) {
+#ae-metocean-data-sources-history-open-codes svg.ix[aria-labelledby="scr-t"]{min-width:340px}
+}
+#ae-metocean-data-sources-history-open-codes .live-link{margin:.4em 0 .2em;font-size:.86em;line-height:1.45;color:var(--hs-text-muted,#5a6b76)}
+@media screen and (max-width:700px) {
+#ae-metocean-data-sources-history-open-codes svg.ix[aria-labelledby="f2-t"]{min-width:340px}
+}
+#ae-metocean-data-sources-history-open-codes .tab-fig{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+#ae-metocean-data-sources-history-open-codes #monthly .tab-fig th,#ae-metocean-data-sources-history-open-codes #monthly .tab-fig td{padding:4px 6px}
+#ae-metocean-data-sources-history-open-codes .li-box{margin:24px 0;border:1px solid #b7c8d8;border-left:4px solid #2f5d8a;background:#f5f8fb;padding:12px 16px}
+#ae-metocean-data-sources-history-open-codes .li-box .li-h{margin:0 0 6px;font-weight:bold}
+#ae-metocean-data-sources-history-open-codes .li-box ul{margin:4px 0 6px 1.2em}
+#ae-metocean-data-sources-history-open-codes .li-box p{margin:4px 0}
+#ae-metocean-data-sources-history-open-codes .summary .summary-h{margin:0 0 8px;font-weight:bold;color:#3e566c}
+#ae-metocean-data-sources-history-open-codes .rmt{border:1px solid #d0d7de;border-top:4px solid #0d7680;background:#f5f8fb;padding:8px 12px 6px;margin:10px 0 14px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:.9em}
+#ae-metocean-data-sources-history-open-codes .rmt p,#ae-metocean-data-sources-history-open-codes .rmt li{max-width:none}
+#ae-metocean-data-sources-history-open-codes .rmt-h{margin:0 0 6px;font-weight:bold;color:#0b3d5c}
+#ae-metocean-data-sources-history-open-codes .rmt-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:540px) {
+#ae-metocean-data-sources-history-open-codes .rmt-row{grid-template-columns:1fr 1fr}
+}
+#ae-metocean-data-sources-history-open-codes .rmt-c{border:1px solid #b7c8d8;background:#fff;padding:6px 8px;margin:0;line-height:1.35}
+#ae-metocean-data-sources-history-open-codes .rmt-c span{display:block}
+#ae-metocean-data-sources-history-open-codes .rmt-p{font-weight:bold;color:#0d7680;font-size:.82em;text-transform:uppercase;letter-spacing:.04em}
+#ae-metocean-data-sources-history-open-codes .rmt-now{background:#0d7680;border-color:#0d7680;color:#fff}
+#ae-metocean-data-sources-history-open-codes .rmt-now .rmt-p{color:#fff}
+#ae-metocean-data-sources-history-open-codes .rmt-now a{color:#fff}
+#ae-metocean-data-sources-history-open-codes .rmt-plan{border-style:dashed;border-color:#0b3d5c}
+#ae-metocean-data-sources-history-open-codes .rmt-u{font-size:.85em;color:#5a6b76;margin-top:3px}
+#ae-metocean-data-sources-history-open-codes .rmt-now .rmt-u{color:#e6f4f3}
+#ae-metocean-data-sources-history-open-codes .rmt-u svg{width:12px;height:12px;vertical-align:-2px;margin-right:4px}
+#ae-metocean-data-sources-history-open-codes .rmt-note{margin:6px 0 0}
+#ae-metocean-data-sources-history-open-codes .exec .summary ul.two-methods{margin:8px 0 4px 1.1em}
+#ae-metocean-data-sources-history-open-codes .exec .summary ul.two-methods li{margin:4px 0}
+#ae-metocean-data-sources-history-open-codes .flow-wrap{margin:14px 0 4px}
+#ae-metocean-data-sources-history-open-codes .flow-wrap .summary-h{font-weight:bold;color:#3e566c;margin:0 0 6px}
+#ae-metocean-data-sources-history-open-codes .flow-wrap svg.flow{width:100%;height:auto;display:block}
+@media screen and (max-width:700px) {
+#ae-metocean-data-sources-history-open-codes svg.flow{min-width:640px}
+}
+#ae-metocean-data-sources-history-open-codes table.terms td:first-child{white-space:nowrap;font-weight:bold}
+#ae-metocean-data-sources-history-open-codes .app-note{font-style:italic;color:#3e566c}
+#ae-metocean-data-sources-history-open-codes .li-tags{color:#2f5d8a}
+</style>
+<style>/* In-article links: #1d5fa8, at least 4.5:1 on every article ground. */
+#ae-metocean-data-sources-history-open-codes a,#ae-metocean-data-sources-history-open-codes .rmt-c a{color:#1d5fa8}
+#ae-metocean-data-sources-history-open-codes .follow{margin-top:28px}
+#ae-metocean-data-sources-history-open-codes .signoff{margin-top:22px;font-weight:600}
+#ae-metocean-data-sources-history-open-codes pre{margin:10px 0 14px;padding:10px 12px;overflow-x:auto;background:#f5f8fb;border:1px solid #d0d7de;line-height:1.45}
+#ae-metocean-data-sources-history-open-codes pre code{padding:0;border:0;background:none;white-space:pre}
+#ae-metocean-data-sources-history-open-codes figure.plot svg.cov,#ae-metocean-data-sources-history-open-codes figure.plot svg.mbar{width:100%;height:auto;display:block}
+@media screen and (max-width:700px) {
+#ae-metocean-data-sources-history-open-codes svg.cov,#ae-metocean-data-sources-history-open-codes svg.mbar{min-width:560px}
+}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-metocean-data-sources-history-open-codes" class="hs-doc ae-article-scope">
+<main id="main" class="art">
+<article>
+<header><p class="series">Met-ocean records for offshore operations · Part 1</p>
+<h1 id="title">Metocean Data: A Short History, the Open Sources and the Open Codes</h1>
+<p class="rev-link"><a href="#revision-history">Revision history</a></p>
+<nav class="rmt" id="series-road-map" aria-label="Series road map"><p class="rmt-h">The Deckhand Chronicles road map · Series: <strong>Met-ocean records for offshore operations</strong></p><ol class="rmt-row"><li class="rmt-c rmt-now" aria-current="page"><span class="rmt-p">Part 1 · this article</span><span class="rmt-t">Metocean Data: A Short History, the Open Sources and the Open Codes</span><span class="rmt-u"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 6.4A5.6 5.6 0 0 0 3.3 4.4"/><path d="M2.8 1.6v3.1h3.1"/><path d="M2.6 9.6a5.6 5.6 0 0 0 10.1 2"/><path d="M13.2 14.4v-3.1h-3.1"/></g></svg>draft 17 Dec 2026</span></li><li class="rmt-c rmt-plan"><span class="rmt-p">Part 2</span><span class="rmt-t">Site wave records: choosing the record, filling gaps and checking persistence</span><span class="rmt-u">planned</span></li><li class="rmt-c rmt-plan"><span class="rmt-p">Part 3</span><span class="rmt-t">Calibrating a reanalysis or hindcast to a site with buoys and altimetry</span><span class="rmt-u">planned</span></li></ol><p class="rmt-note"><b>Related series.</b> Offshore installation optimization, Part 2: <a href="https://www.aceengineer.com/blog/wait-on-weather-wave-persistence-monthly-windows.html">Wait on weather: wave persistence, monthly windows and campaign waiting time</a>.</p></nav>
+<p class="tagline">Make engineering enjoyable again</p></header>
+
+<section id="summary" class="exec" aria-label="Executive summary"><h2>Executive summary</h2>
+<p><b>Purpose.</b> This article is for engineers and planners who need wave, wind or current records for an offshore site and want to know where such records come from, which of them are open, and which open-source codes read and analyse them. It traces metocean data from ship logbooks to buoys, satellites, hindcasts and reanalysis; lists twelve open sources and fourteen open-source codes with their licences; and shows how to pull a record with our open catalogue, with two worked examples run on live data on 17 December 2026.</p>
+<p><b>Key results.</b></p>
+<ul class="keyfacts">
+<li>Every era of metocean data is still in use, and each has an open source today: ship reports from 1662 (ICOADS), moored buoys from the 1970s (NOAA NDBC), satellite wave heights from 1991, wave hindcasts from 1979 and the ERA5 reanalysis from 1940 (Section 2, Table 1).</li>
+<li>Nine of the twelve sources need no account or key; ERA5 and the two Copernicus Marine products need only a free account. Licences differ: NOAA data are public domain, ERA5 and ECMWF open data are CC-BY-4.0, and the free Open-Meteo API is for non-commercial use only (Section 3).</li>
+<li>Worked example 1: in 2025, NOAA buoy 42001 in the central Gulf of Mexico has no wave heights for January and February and only 451 of 744 hours in March. A monthly workability table built from that year alone has no winter at all (Section 5.2, Table 3).</li>
+<li>Worked example 2: over 6,504 matched hours of 2025, the open WAVEWATCH III model at the nearest grid node matches the buoy closely on average (bias +0.02 m, correlation 0.94, scatter index 20%), and fills the buoy's gaps; its largest sea state of the year, 5.63 m on 22 January, fell in the gap. At the buoy's peak hour the model reads 18% low (Section 5.3, Table 4).</li>
+</ul>
+<p><b>Key plot.</b> Figure 2 compares, month by month, the share of hours at or below 1.5 m Hs from the buoy and from the model, on the hours both have. They agree within 3 percentage points in eight of the ten months with buoy data; the model gives more workable hours in October (84.2% against 76.4%) and fewer in April (65.6% against 70.9%).</p>
+<aside class="summary" aria-label="How to tap in">
+<p class="summary-h">Key conclusion: start open, check against a measurement, then decide what to buy</p>
+<div class="metrics"><div class="metric"><b>12</b><span>open sources, each with licence, coverage, access and an example</span></div><div class="metric"><b>14</b><span>open-source codes, from wave models to extreme-value libraries</span></div><div class="metric"><b>0.94</b><span>hourly Hs correlation, open model against buoy 42001, 2025</span></div></div>
+<ul class="two-methods">
+<li><b>Open first.</b> A buoy year, a model point series and a reanalysis point series can be on an engineer's screen within minutes, at no cost, with the licence stated.</li>
+<li><b>Check against a measurement.</b> Model and reanalysis data are smooth and complete; buoys are exact and gappy. Comparing the two at the nearest buoy shows how far the model can be trusted at the site.</li>
+<li><b>Then decide.</b> Open sources suit screening, bids and operations planning. Design extremes at a site normally need a calibrated hindcast, open or licensed, and a qualified metocean specialist.</li>
+</ul>
+<p class="summary-note">Catalogue: worldenergydata, <code>worldenergydata.metocean.open_catalogue</code>. Worked examples: NOAA NDBC buoy 42001 and the WAVEWATCH III global archive, 2025, read on 17 December 2026.</p></aside></section>
+
+<section id="terms" aria-label="Terms and acronyms"><h2>Terms and acronyms</h2>
+<div class="tablewrap"><table class="terms"><caption>Terms and acronyms used in this article</caption><thead><tr><th scope="col">Term</th><th scope="col">Meaning</th></tr></thead><tbody>
+<tr><td>Metocean</td><td>Meteorological and oceanographic conditions: waves, wind, currents, water level and their statistics.</td></tr>
+<tr><td>Hs</td><td>Significant wave height: the average of the highest one-third of wave heights in a record, close to what an observer reports as the wave height <a href="#ref-2">[2]</a>.</td></tr>
+<tr><td>Tp</td><td>Peak wave period: the period at which the wave spectrum has most energy.</td></tr>
+<tr><td>NOAA, NDBC</td><td>National Oceanic and Atmospheric Administration; its National Data Buoy Center.</td></tr>
+<tr><td>Hindcast</td><td>A wave (or ocean) model run over past years, driven by analysed winds, to rebuild the sea states that occurred.</td></tr>
+<tr><td>Reanalysis</td><td>A past period rebuilt with one fixed forecast model that assimilates the observations of the time, giving a consistent gridded record.</td></tr>
+<tr><td>ERA5</td><td>The fifth ECMWF reanalysis, produced for the Copernicus Climate Change Service; hourly from 1940.</td></tr>
+<tr><td>ECMWF</td><td>European Centre for Medium-Range Weather Forecasts.</td></tr>
+<tr><td>WAVEWATCH III</td><td>NOAA's third-generation spectral wave model, open source.</td></tr>
+<tr><td>Altimeter</td><td>A satellite radar that measures sea-surface height along its track; the shape of the return pulse gives Hs.</td></tr>
+<tr><td>ERDDAP</td><td>A data server used by NOAA, IOOS and others that returns subsets of datasets over plain web addresses.</td></tr>
+<tr><td>IOOS, GCOOS</td><td>US Integrated Ocean Observing System; its Gulf of Mexico regional association.</td></tr>
+<tr><td>Keyless, free account</td><td>Keyless: anyone can download without signing in. Free account: registration and acceptance of the dataset terms, then an access key.</td></tr>
+<tr><td>Bias, RMSE, scatter index</td><td>Mean of model less measurement; root-mean-square of that difference; RMSE divided by the measured mean.</td></tr>
+<tr><td>P50, P90, P99</td><td>The value that 50%, 90% and 99% of hours do not exceed.</td></tr>
+</tbody></table></div></section>
+
+<section id="question"><h2>1. Background and questions</h2>
+<p>Every offshore weather calculation starts with a record of past sea states. <a href="https://www.aceengineer.com/blog/wait-on-weather-wave-persistence-monthly-windows.html">Part 2 of the offshore installation series</a> <a href="#ref-1">[1]</a> replayed fifteen years of hourly buoy records to estimate waiting on weather, and closed by noting that the choice of site record is a subject of its own. This article opens that subject. It answers three questions for an engineer about to look for data:</p>
+<ul><li>Where metocean records come from, and what each kind of record is good and poor at (Section 2).</li>
+<li>Which records and codes are open, under what licence, and whether an account is needed (Sections 3 and 4).</li>
+<li>How to pull a record now and check it against a measurement, using our open catalogue (Section 5).</li></ul>
+<p>The article covers sources and tools, not design values. It does not derive extremes or design criteria for any site.</p></section>
+
+<section id="history"><h2>2. A short history of metocean data</h2>
+<p>Figure 1 shows the years each open source in the catalogue covers. The kinds of record arrived in a clear order, and each new kind filled a gap the earlier ones left.</p>
+<figure class="plot"><div class="plot-scroll"><svg class="cov" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 314" role="img" aria-labelledby="f1-t f1-d" font-family="Arial,Helvetica,sans-serif"><title id="f1-t">Figure 1. Years covered by the open sources in the catalogue</title><desc id="f1-d">Horizontal bars show the years each open source covers. Ship reports reach back to 1662 and storm tracks to 1851; ERA5 starts in 1940; buoy 42001 in 1975; the wave hindcasts and reanalyses start between 1979 and 1980; satellite wave heights start in 1991; the open WAVEWATCH III archive starts in 2017.</desc><rect x="0" y="0" width="640" height="314" fill="#ffffff"/><line x1="269.5" y1="32" x2="269.5" y2="274" stroke="#d0d7de" stroke-width="1"/><text x="269.5" y="290" font-size="11" text-anchor="middle" fill="#26323a">1850</text><line x1="308.4" y1="32" x2="308.4" y2="274" stroke="#d0d7de" stroke-width="1"/><text x="308.4" y="290" font-size="11" text-anchor="middle" fill="#26323a">1870</text><line x1="347.4" y1="32" x2="347.4" y2="274" stroke="#d0d7de" stroke-width="1"/><text x="347.4" y="290" font-size="11" text-anchor="middle" fill="#26323a">1890</text><line x1="386.3" y1="32" x2="386.3" y2="274" stroke="#d0d7de" stroke-width="1"/><text x="386.3" y="290" font-size="11" text-anchor="middle" fill="#26323a">1910</text><line x1="425.3" y1="32" x2="425.3" y2="274" stroke="#d0d7de" stroke-width="1"/><text x="425.3" y="290" font-size="11" text-anchor="middle" fill="#26323a">1930</text><line x1="464.2" y1="32" x2="464.2" y2="274" stroke="#d0d7de" stroke-width="1"/><text x="464.2" y="290" font-size="11" text-anchor="middle" fill="#26323a">1950</text><line x1="503.2" y1="32" x2="503.2" y2="274" stroke="#d0d7de" stroke-width="1"/><text x="503.2" y="290" font-size="11" text-anchor="middle" fill="#26323a">1970</text><line x1="542.1" y1="32" x2="542.1" y2="274" stroke="#d0d7de" stroke-width="1"/><text x="542.1" y="290" font-size="11" text-anchor="middle" fill="#26323a">1990</text><line x1="581.1" y1="32" x2="581.1" y2="274" stroke="#d0d7de" stroke-width="1"/><text x="581.1" y="290" font-size="11" text-anchor="middle" fill="#26323a">2010</text><line x1="620.0" y1="32" x2="620.0" y2="274" stroke="#d0d7de" stroke-width="1"/><text x="620.0" y="290" font-size="11" text-anchor="middle" fill="#26323a">2030</text><text x="242" y="53" font-size="11" text-anchor="end" fill="#26323a">ICOADS ship and buoy reports</text><rect x="250.0" y="43" width="362.2" height="14" fill="#1f5fa8"/><text x="254.0" y="54" font-size="10" fill="#ffffff">◀ from 1662</text><text x="242" y="79" font-size="11" text-anchor="end" fill="#26323a">HURDAT2 Atlantic storm tracks</text><rect x="271.4" y="69" width="340.8" height="14" fill="#1f5fa8"/><text x="242" y="105" font-size="11" text-anchor="end" fill="#26323a">ERA5 reanalysis</text><rect x="444.7" y="95" width="167.5" height="14" fill="#1f5fa8"/><text x="242" y="131" font-size="11" text-anchor="end" fill="#26323a">NDBC buoy 42001 (example station)</text><rect x="512.9" y="121" width="99.3" height="14" fill="#1f5fa8"/><text x="242" y="157" font-size="11" text-anchor="end" fill="#26323a">NCEP WAVEWATCH III hindcast, phase 2</text><rect x="520.7" y="147" width="58.4" height="14" fill="#1f5fa8"/><text x="242" y="183" font-size="11" text-anchor="end" fill="#26323a">Copernicus Marine WAVERYS reanalysis</text><rect x="522.6" y="173" width="89.6" height="14" fill="#1f5fa8"/><text x="242" y="209" font-size="11" text-anchor="end" fill="#26323a">Satellite altimeter Hs (L3, reprocessed)</text><rect x="544.1" y="199" width="62.3" height="14" fill="#1f5fa8"/><text x="242" y="235" font-size="11" text-anchor="end" fill="#26323a">NCEP WAVEWATCH III multi_1 hindcast</text><rect x="571.3" y="225" width="27.3" height="14" fill="#1f5fa8"/><text x="242" y="261" font-size="11" text-anchor="end" fill="#26323a">WAVEWATCH III global archive (PacIOOS)</text><rect x="594.7" y="251" width="17.5" height="14" fill="#1f5fa8"/><text x="435" y="308" font-size="11" text-anchor="middle" fill="#5a6b76">Year (axis starts 1840; bars to 2026 are ongoing)</text></svg></div><figcaption>Figure 1. Years covered by the open sources in the catalogue. Bars reaching 2026 are ongoing. Sources: the publisher pages in Table 1.</figcaption></figure>
+<h3>2.1 Ship observations</h3>
+<p>The oldest marine weather records are ship logbooks. Francis Beaufort's wind scale (1805) gave sailors a common way to describe wind and sea. In 1853 the Brussels Maritime Conference, prompted by Matthew Fontaine Maury of the US Navy, agreed a standard logbook for marine weather observations, and voluntary observing ships have reported wind, pressure and a visual estimate of wave height and period ever since. ICOADS gathers these reports, with later buoy reports, back to 1662 <a href="#ref-3">[3]</a>. Visual wave heights are subjective and ships avoid storms, so these records suit climate context and route statistics, not a site design basis. They matter for another reason: every reanalysis assimilates them.</p>
+<h3>2.2 Wave theory and instruments</h3>
+<p>Wartime landing forecasts led Sverdrup and Munk (1947) to define the significant wave height, chosen to match what observers report <a href="#ref-4">[4]</a>. Instruments followed: the shipborne wave recorder in the 1950s, then wave buoys that measure the buoy's own motion, such as the Waverider from the 1960s. The Pierson–Moskowitz (1964) and JONSWAP (1973) spectra came from such records and still describe design sea states.</p>
+<h3>2.3 Moored buoy networks</h3>
+<p>NOAA's moored buoy network grew through the 1970s. Buoy 42001 in the central Gulf of Mexico has yearly records from 1975 <a href="#ref-5">[5]</a>. Buoys give measured, hourly Hs, period and direction at a point, and they are the reference every model is checked against. Their weaknesses are gaps, moves and sensor changes, and the fact that a buoy is rarely at the site. In the Gulf, oil and gas operators also collect current profiles on platforms and rigs, which NDBC quality-controls and publishes <a href="#ref-6">[6]</a>.</p>
+<h3>2.4 Satellites</h3>
+<p>Seasat (1978) first showed that a radar altimeter could measure Hs from orbit. Continuous altimetry began with ERS-1 in 1991, followed by TOPEX/Poseidon, the Jason series, CryoSat-2, SARAL, Sentinel-3 and Sentinel-6; the reprocessed multi-mission record starts in August 1991 <a href="#ref-7">[7]</a>. Altimeters cover the whole ocean but pass over any one spot only every few days, so they validate and calibrate models rather than give a site time series.</p>
+<h3>2.5 Wave models and hindcasts</h3>
+<p>Spectral wave models grew from the 1960s. The third-generation WAM model (WAMDI Group, 1988) and NOAA's WAVEWATCH III, and SWAN for coastal waters, solve the energy balance of the wave spectrum driven by wind <a href="#ref-8">[8]</a>. Run over past years with analysed winds, a model becomes a hindcast. From the 1970s the offshore industry commissioned hindcasts for the Gulf of Mexico and the North Sea through joint-industry projects; those remain licensed products. The open counterparts include the US Army Corps of Engineers Wave Information Study for US coasts and NOAA NCEP's WAVEWATCH III hindcasts: phase 2 from 1979 to 2009 with bias-corrected CFSR winds, and the multi_1 production archive from 2005 to 2019 <a href="#ref-9">[9]</a>.</p>
+<h3>2.6 Reanalysis</h3>
+<p>A reanalysis runs one fixed forecast system over past decades and assimilates the observations of each day, so the record is consistent in time. The NCEP/NCAR reanalysis (1996) was the first widely used; ECMWF's ERA-40 coupled an ocean wave model, and ERA-Interim and then ERA5 followed. ERA5 gives hourly global wind and waves from 1940, on a 0.25 degree grid for the atmosphere and 0.5 degree for waves, under CC-BY-4.0 <a href="#ref-10">[10]</a>. It is the usual first look at any offshore site. Its known weakness offshore is that a 0.5 degree grid smooths tropical cyclones, so peak Hs in hurricanes is low, and calibration against buoys or altimetry is needed for extremes.</p>
+<h3>2.7 Open forecasts</h3>
+<p>Weather forecast output was long sold rather than given away. ECMWF began releasing a subset of its real-time forecasts as open data in 2022, under CC-BY-4.0, including global wave fields <a href="#ref-11">[11]</a>, and NOAA's model output has long been public. For operations, these give a free look-ahead for go/no-go decisions and for testing forecast-based limits.</p></section>
+
+<section id="sources"><h2>3. The open sources</h2>
+<p>Table 1 lists the twelve sources in the catalogue. Each entry in the code also records the coverage, the variables, what the source is good for, what to check before relying on it, and a short runnable example.</p>
+<div class="tablewrap"><table><caption>Table 1. Open metocean sources in the catalogue: kind, period, access and licence, checked against each publisher page on 17 December 2026</caption><thead><tr><th scope="col">Source</th><th scope="col">Kind</th><th scope="col">Period</th><th scope="col">Access</th><th scope="col">Licence</th></tr></thead><tbody><tr><td><a href="https://icoads.noaa.gov/">ICOADS</a></td><td>Ship observations</td><td>1662 to present</td><td>Keyless</td><td>United States Government data, unrestricted</td></tr><tr><td><a href="https://www.ndbc.noaa.gov/faq/measdes.shtml">NOAA NDBC buoys</a></td><td>Buoy observations</td><td>1970s to present, by station</td><td>Keyless</td><td>Public domain</td></tr><tr><td><a href="https://www.ndbc.noaa.gov/adcp.shtml">NDBC industry ADCP currents</a></td><td>Buoy observations</td><td>By platform</td><td>Keyless</td><td>Public domain</td></tr><tr><td><a href="https://erddap.ioos.us/erddap/index.html">IOOS and GCOOS ERDDAP</a></td><td>Buoy observations</td><td>By dataset</td><td>Keyless</td><td>By dataset</td></tr><tr><td><a href="https://data.marine.copernicus.eu/product/WAVE_GLO_PHY_SWH_L3_MY_014_005/description">Copernicus Marine altimeter Hs</a></td><td>Satellite</td><td>1991 to 2023 (L3)</td><td>Free account</td><td>Copernicus Marine licence, attribution</td></tr><tr><td><a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels">ERA5</a></td><td>Reanalysis</td><td>1940 to present</td><td>Free account</td><td>CC-BY-4.0</td></tr><tr><td><a href="https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_WAV_001_032/description">Copernicus Marine WAVERYS</a></td><td>Reanalysis</td><td>1980 to present</td><td>Free account</td><td>Copernicus Marine licence, attribution</td></tr><tr><td><a href="https://polar.ncep.noaa.gov/waves/hindcasts/">NCEP WAVEWATCH III hindcasts</a></td><td>Hindcast</td><td>1979 to 2009; 2005 to 2019</td><td>Keyless</td><td>Public domain</td></tr><tr><td><a href="https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html">WAVEWATCH III global archive (PacIOOS)</a></td><td>Model archive</td><td>2017 to present</td><td>Keyless</td><td>Free use and redistribution, no warranty</td></tr><tr><td><a href="https://www.ecmwf.int/en/forecasts/datasets/open-data">ECMWF open data</a></td><td>Forecast</td><td>Recent runs</td><td>Keyless</td><td>CC-BY-4.0</td></tr><tr><td><a href="https://www.nhc.noaa.gov/data/hurdat/">HURDAT2</a></td><td>Storm tracks</td><td>1851 to present (Atlantic)</td><td>Keyless</td><td>Public domain</td></tr><tr><td><a href="https://open-meteo.com/en/terms">Open-Meteo Marine</a></td><td>Aggregator</td><td>Forecast and history</td><td>Keyless</td><td>CC-BY-4.0 data; free API non-commercial only</td></tr></tbody></table></div>
+<ul><li><b>Keyless.</b> ICOADS, the NOAA buoy and current records, the IOOS servers, the NCEP hindcasts, PacIOOS, ECMWF open data, HURDAT2 and Open-Meteo can be downloaded by any script without signing in.</li>
+<li><b>Free account.</b> ERA5 needs a Copernicus Climate Data Store account and acceptance of the dataset licence; Copernicus Marine needs its own account. The catalogue reads the keys only from environment variables and never stores them.</li>
+<li><b>Licence.</b> Public domain and CC-BY-4.0 both allow commercial use; CC-BY-4.0 requires attribution. The free Open-Meteo API is limited to non-commercial use, so engineering consultancy work needs its paid tier or the primary source behind it.</li>
+<li><b>Not open.</b> Industry joint-industry hindcasts and site-specific metocean criteria studies are licensed. They are often the right basis for design; the open sources are the screening step before them and the independent check after.</li></ul></section>
+
+<section id="codes"><h2>4. The open-source codes</h2>
+<p>Table 2 lists open-source codes that produce, read or analyse metocean data. They fall into three groups.</p>
+<div class="tablewrap"><table><caption>Table 2. Open-source codes for metocean work: role, language, licence and what each is good for</caption><thead><tr><th scope="col">Code</th><th scope="col">Role</th><th scope="col">Language</th><th scope="col">Licence</th><th scope="col">Good for</th></tr></thead><tbody><tr><td><a href="https://github.com/NOAA-EMC/WW3">WAVEWATCH III</a></td><td>Wave model</td><td>Fortran</td><td>LGPL-3.0</td><td>Global and regional spectral wave hindcasts and forecasts; NOAA&#x27;s operational wave model</td></tr><tr><td><a href="https://swanmodel.sourceforge.io/">SWAN</a></td><td>Wave model</td><td>Fortran</td><td>GPL</td><td>Nearshore and shelf waves: refraction, shoaling, breaking; nested inside a global model</td></tr><tr><td><a href="https://github.com/wafo-project/pywafo">WAFO (pywafo)</a></td><td>Analysis</td><td>MATLAB, Python</td><td>GPL</td><td>Wave statistics, spectra, crossings and fatigue from time series</td></tr><tr><td><a href="https://github.com/wavespectra/wavespectra">wavespectra</a></td><td>Analysis</td><td>Python (xarray)</td><td>MIT</td><td>Reading, partitioning and integrating directional spectra from models and buoys</td></tr><tr><td><a href="https://github.com/MHKiT-Software/MHKiT-Python">MHKiT-Python</a></td><td>Analysis</td><td>Python</td><td>BSD-3-Clause</td><td>NDBC and CDIP download, resource statistics, environmental contours, extremes</td></tr><tr><td><a href="https://github.com/MET-OM/metocean-stats">metocean-stats</a></td><td>Analysis</td><td>Python</td><td>MIT</td><td>Return values, joint Hs-Tp tables, weather windows, report tables</td></tr><tr><td><a href="https://github.com/georgebv/pyextremes">pyextremes</a></td><td>Analysis</td><td>Python</td><td>MIT</td><td>Annual-maxima and peaks-over-threshold extreme values with confidence intervals</td></tr><tr><td><a href="https://github.com/virocon-organization/virocon">virocon</a></td><td>Analysis</td><td>Python</td><td>MIT</td><td>Joint distributions and environmental contours</td></tr><tr><td><a href="https://github.com/MET-OM/metocean-api">metocean-api</a></td><td>Data access</td><td>Python</td><td>LGPL-2.1</td><td>Point series from Norwegian hindcasts (NORA3) and ERA5</td></tr><tr><td><a href="https://github.com/pydata/xarray">xarray with cfgrib</a></td><td>Data access</td><td>Python</td><td>Apache-2.0</td><td>Labelled arrays for NetCDF and GRIB model output</td></tr><tr><td><a href="https://github.com/ecmwf/cdsapi">cdsapi</a></td><td>Data access</td><td>Python</td><td>Apache-2.0</td><td>Scripted ERA5 downloads</td></tr><tr><td><a href="https://github.com/mercator-ocean/copernicus-marine-toolbox">copernicusmarine</a></td><td>Data access</td><td>Python</td><td>EUPL-1.2</td><td>Subsetting Copernicus Marine products</td></tr><tr><td><a href="https://github.com/ecmwf/ecmwf-opendata">ecmwf-opendata</a></td><td>Data access</td><td>Python</td><td>Apache-2.0</td><td>ECMWF open forecast fields by parameter and step</td></tr><tr><td><a href="https://github.com/ioos/erddapy">erddapy</a></td><td>Data access</td><td>Python</td><td>BSD-3-Clause</td><td>ERDDAP queries for IOOS, NOAA and other servers</td></tr></tbody></table></div>
+<ul><li><b>Wave models.</b> WAVEWATCH III and SWAN are the engines behind most open wave data. Running them is a project in its own right: winds, bathymetry, grids and validation. Reading their output is easy.</li>
+<li><b>Analysis libraries.</b> WAFO is the classic toolbox for wave statistics and fatigue. wavespectra handles directional spectra on xarray. MHKiT, metocean-stats, pyextremes and virocon cover extremes, joint distributions and environmental contours. Our catalogue pins metocean-stats for its statistics.</li>
+<li><b>Data access.</b> cdsapi, copernicusmarine, ecmwf-opendata and erddapy each speak one publisher's interface; xarray with cfgrib opens the NetCDF and GRIB files they return.</li>
+<li><b>Licence note.</b> GPL codes (WAFO, SWAN) can be used freely, but software that includes their code and is distributed to others has to be released under the GPL too. MIT, BSD and Apache codes carry no such condition.</li></ul></section>
+
+<section id="tapin"><h2>5. Tap in: using the catalogue</h2>
+<h3>5.1 The catalogue</h3>
+<p>The catalogue is a Python module in the open-source worldenergydata repository <a href="#ref-12">[12]</a>. It holds the sources and codes of Tables 1 and 2 as data, with tests that check every entry has a licence, a publisher page and an example that compiles, and it adds fetch helpers for the open sources that allow scripted download.</p>
+<pre><code>pip install -e packages/worldenergydata-metocean   # from a worldenergydata checkout
+
+from worldenergydata.metocean.open_catalogue import list_sources, get_source
+
+for s in list_sources(keyless=True):
+    print(s.id, &quot;|&quot;, s.period, &quot;|&quot;, s.licence)
+
+era5 = get_source(&quot;era5&quot;)
+print(era5.licence, era5.credentials_env, era5.docs_url)</code></pre>
+<ul><li><b>Keyless helpers.</b> <code>fetch_ndbc_stdmet</code> (NDBC buoy years), <code>fetch_ww3_point</code> (WAVEWATCH III point series), <code>ecmwf_open_data_index</code> (ECMWF forecast fields and byte ranges) and <code>ncep_ww3_hindcast_url</code> (NCEP hindcast files).</li>
+<li><b>Account sources.</b> <code>era5_point_request</code> with <code>fetch_era5</code>, and <code>cmems_wave_selection</code> with <code>fetch_cmems</code>, build the request and pass it to the publisher's own client with the key from the environment:</li></ul>
+<pre><code>export CDSAPI_KEY=...                               # your own key, never in the repository
+from worldenergydata.metocean.open_catalogue import era5_point_request, fetch_era5
+fetch_era5(era5_point_request(25.9, -89.6, years=[2025]), &quot;era5_42001.nc&quot;)</code></pre>
+<h3>5.2 Worked example 1: a buoy year as a monthly workability table</h3>
+<p>The first example downloads the 2025 record of NOAA buoy 42001 (25.922 N, 89.638 W, 3,195 m water depth) and tabulates, by month, the share of hours with Hs at or below 1.5 m and 2.5 m, the kind of table a planner reads first.</p>
+<pre><code>from worldenergydata.metocean.open_catalogue import fetch_ndbc_stdmet, monthly_workability
+
+buoy = fetch_ndbc_stdmet(&quot;42001&quot;, 2025)          # keyless, public domain
+print(monthly_workability(buoy[&quot;hs&quot;], limit_m=1.5))</code></pre>
+<div class="tablewrap"><table><caption>Table 3. NOAA NDBC buoy 42001, 2025: hours with a valid Hs, share of those hours at or below 1.5 m and 2.5 m, and monthly P50 and P90 Hs</caption><thead><tr><th scope="col">Month</th><th scope="col">Valid hours</th><th scope="col">At or below 1.5 m (%)</th><th scope="col">At or below 2.5 m (%)</th><th scope="col">P50 Hs (m)</th><th scope="col">P90 Hs (m)</th></tr></thead><tbody><tr><td>January</td><td>0</td><td>no data</td><td>no data</td><td>no data</td><td>no data</td></tr><tr><td>February</td><td>0</td><td>no data</td><td>no data</td><td>no data</td><td>no data</td></tr><tr><td>March</td><td>451</td><td>61.4</td><td>92.7</td><td>1.23</td><td>2.28</td></tr><tr><td>April</td><td>715</td><td>70.9</td><td>96.5</td><td>1.09</td><td>2.21</td></tr><tr><td>May</td><td>742</td><td>94.1</td><td>100.0</td><td>0.93</td><td>1.31</td></tr><tr><td>June</td><td>720</td><td>100.0</td><td>100.0</td><td>0.73</td><td>0.97</td></tr><tr><td>July</td><td>744</td><td>100.0</td><td>100.0</td><td>0.49</td><td>0.81</td></tr><tr><td>August</td><td>744</td><td>100.0</td><td>100.0</td><td>0.37</td><td>0.56</td></tr><tr><td>September</td><td>719</td><td>100.0</td><td>100.0</td><td>0.76</td><td>1.19</td></tr><tr><td>October</td><td>744</td><td>69.8</td><td>97.2</td><td>1.13</td><td>2.16</td></tr><tr><td>November</td><td>720</td><td>77.8</td><td>95.8</td><td>0.98</td><td>2.01</td></tr><tr><td>December</td><td>744</td><td>77.7</td><td>98.1</td><td>0.99</td><td>1.89</td></tr></tbody></table></div>
+<ul><li><b>The gap.</b> The 2025 file has 45,335 records but only 14,042 with a valid wave height, and none before 13 March. January and February, two of the roughest months, are missing, and March is about 60% complete.</li>
+<li><b>What the table says.</b> From May to September at least 94% of measured hours are at or below 1.5 m; from October to December about 70 to 78%. The year's highest measured Hs was 4.13 m on 15 March.</li>
+<li><b>Lesson.</b> A monthly table from one buoy year can look complete while missing the winter. Check valid hours per month before reading any share, and use many years (the wait-on-weather article used fifteen) or a model to fill the gaps.</li>
+<li><b>Limit.</b> Shares of hours ignore persistence. For waiting time, replay the record in time order as in the wait-on-weather article <a href="#ref-1">[1]</a>.</li></ul>
+<h3>5.3 Worked example 2: an open model checked against the buoy</h3>
+<p>The second example pulls the hourly WAVEWATCH III global series for 2025 at the grid node nearest the buoy (26.0 N, 89.5 W, about 16 km away) and compares it hour by hour with the buoy.</p>
+<pre><code>from worldenergydata.metocean.open_catalogue import fetch_ww3_point, compare_series
+
+model = fetch_ww3_point(25.922, -89.638, &quot;2025-01-01&quot;, &quot;2025-12-31T23:00&quot;)  # keyless
+print(compare_series(buoy[&quot;hs&quot;], model[&quot;hs&quot;]))   # bias, RMSE, scatter index, correlation</code></pre>
+<div class="tablewrap"><table><caption>Table 4. Hourly Hs, WAVEWATCH III global model (grid node 26.0 N, 89.5 W) against NOAA NDBC buoy 42001, 2025</caption><thead><tr><th scope="col">Measure</th><th scope="col">Value</th><th scope="col">Note</th></tr></thead><tbody><tr><td>Matched hours</td><td>6,504</td><td>hours where both have a value</td></tr><tr><td>Mean Hs, buoy / model</td><td>0.90 / 0.92 m</td><td></td></tr><tr><td>Bias (model − buoy)</td><td>+0.02 m</td><td>near zero on average</td></tr><tr><td>Root-mean-square error</td><td>0.18 m</td><td></td></tr><tr><td>Scatter index (RMSE / buoy mean)</td><td>20%</td><td></td></tr><tr><td>Correlation</td><td>0.94</td><td></td></tr><tr><td>99th-percentile Hs, buoy / model</td><td>2.59 / 2.61 m</td><td></td></tr><tr><td>Year's highest buoy hour</td><td>4.13 m buoy, 3.39 m model</td><td>15 March, 19:00 UTC</td></tr><tr><td>Year's highest model hour</td><td>5.63 m model, no buoy value</td><td>22 January, 01:00 UTC, in the buoy gap</td></tr></tbody></table></div>
+<figure class="plot"><div class="plot-scroll"><svg class="mbar" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290" role="img" aria-labelledby="f2-t f2-d" font-family="Arial,Helvetica,sans-serif"><title id="f2-t">Figure 2. Share of matched hours with Hs at or below 1.5 m, buoy 42001 against WAVEWATCH III, 2025</title><desc id="f2-d">Paired bars by month, March to December 2025, for hours where both the buoy and the model have a value. The two agree within 3 percentage points in eight of the ten months; the model gives more workable hours in October (84.2% against 76.4%) and fewer in April (65.6% against 70.9%). January and February have no buoy wave heights.</desc><rect x="0" y="0" width="640" height="290" fill="#ffffff"/><rect x="60" y="10" width="12" height="12" fill="#1f5fa8"/><text x="78" y="20" font-size="11" fill="#1d2b36">Buoy 42001 (measured)</text><rect x="230" y="10" width="12" height="12" fill="#c0621a"/><text x="248" y="20" font-size="11" fill="#1d2b36">WAVEWATCH III, node 26.0 N 89.5 W (model)</text><line x1="50" y1="250.0" x2="625" y2="250.0" stroke="#d0d7de"/><text x="44" y="254.0" font-size="11" text-anchor="end" fill="#26323a">0%</text><line x1="50" y1="197.5" x2="625" y2="197.5" stroke="#d0d7de"/><text x="44" y="201.5" font-size="11" text-anchor="end" fill="#26323a">25%</text><line x1="50" y1="145.0" x2="625" y2="145.0" stroke="#d0d7de"/><text x="44" y="149.0" font-size="11" text-anchor="end" fill="#26323a">50%</text><line x1="50" y1="92.5" x2="625" y2="92.5" stroke="#d0d7de"/><text x="44" y="96.5" font-size="11" text-anchor="end" fill="#26323a">75%</text><line x1="50" y1="40.0" x2="625" y2="40.0" stroke="#d0d7de"/><text x="44" y="44.0" font-size="11" text-anchor="end" fill="#26323a">100%</text><rect x="58.0" y="121.0" width="19.6" height="129.0" fill="#1f5fa8"><title>March buoy: 61.4% of 451 h</title></rect><rect x="77.6" y="119.6" width="19.6" height="130.4" fill="#c0621a"><title>March model: 62.1% of 451 h</title></rect><text x="78.8" y="266" font-size="11" text-anchor="middle" fill="#26323a">Mar</text><rect x="115.5" y="101.1" width="19.6" height="148.9" fill="#1f5fa8"><title>April buoy: 70.9% of 715 h</title></rect><rect x="135.1" y="112.3" width="19.6" height="137.7" fill="#c0621a"><title>April model: 65.6% of 715 h</title></rect><text x="136.2" y="266" font-size="11" text-anchor="middle" fill="#26323a">Apr</text><rect x="173.1" y="52.5" width="19.6" height="197.5" fill="#1f5fa8"><title>May buoy: 94.1% of 742 h</title></rect><rect x="192.6" y="48.2" width="19.6" height="201.8" fill="#c0621a"><title>May model: 96.1% of 742 h</title></rect><text x="193.8" y="266" font-size="11" text-anchor="middle" fill="#26323a">May</text><rect x="230.6" y="40.0" width="19.6" height="210.0" fill="#1f5fa8"><title>June buoy: 100.0% of 720 h</title></rect><rect x="250.1" y="45.2" width="19.6" height="204.8" fill="#c0621a"><title>June model: 97.5% of 720 h</title></rect><text x="251.2" y="266" font-size="11" text-anchor="middle" fill="#26323a">Jun</text><rect x="288.1" y="40.0" width="19.6" height="210.0" fill="#1f5fa8"><title>July buoy: 100.0% of 744 h</title></rect><rect x="307.6" y="40.0" width="19.6" height="210.0" fill="#c0621a"><title>July model: 100.0% of 744 h</title></rect><text x="308.8" y="266" font-size="11" text-anchor="middle" fill="#26323a">Jul</text><rect x="345.6" y="40.0" width="19.6" height="210.0" fill="#1f5fa8"><title>August buoy: 100.0% of 744 h</title></rect><rect x="365.1" y="40.0" width="19.6" height="210.0" fill="#c0621a"><title>August model: 100.0% of 744 h</title></rect><text x="366.2" y="266" font-size="11" text-anchor="middle" fill="#26323a">Aug</text><rect x="403.1" y="40.0" width="19.6" height="210.0" fill="#1f5fa8"><title>September buoy: 100.0% of 719 h</title></rect><rect x="422.6" y="40.0" width="19.6" height="210.0" fill="#c0621a"><title>September model: 100.0% of 719 h</title></rect><text x="423.8" y="266" font-size="11" text-anchor="middle" fill="#26323a">Sep</text><rect x="460.6" y="89.6" width="19.6" height="160.4" fill="#1f5fa8"><title>October buoy: 76.4% of 571 h</title></rect><rect x="480.1" y="73.1" width="19.6" height="176.9" fill="#c0621a"><title>October model: 84.2% of 571 h</title></rect><text x="481.2" y="266" font-size="11" text-anchor="middle" fill="#26323a">Oct</text><rect x="518.0" y="78.6" width="19.6" height="171.4" fill="#1f5fa8"><title>November buoy: 81.6% of 354 h</title></rect><rect x="537.6" y="76.8" width="19.6" height="173.2" fill="#c0621a"><title>November model: 82.5% of 354 h</title></rect><text x="538.8" y="266" font-size="11" text-anchor="middle" fill="#26323a">Nov</text><rect x="575.5" y="86.9" width="19.6" height="163.1" fill="#1f5fa8"><title>December buoy: 77.7% of 744 h</title></rect><rect x="595.1" y="83.2" width="19.6" height="166.8" fill="#c0621a"><title>December model: 79.4% of 744 h</title></rect><text x="596.2" y="266" font-size="11" text-anchor="middle" fill="#26323a">Dec</text><text x="338" y="284" font-size="11" text-anchor="middle" fill="#5a6b76">Month of 2025 (matched hours only)</text></svg></div><figcaption>Figure 2. Share of hours with Hs at or below 1.5 m, buoy 42001 against WAVEWATCH III at the nearest grid node, by month of 2025, on hours where both have a value. January and February have no buoy wave heights. Sources: NOAA NDBC <a href="#ref-5">[5]</a>, PacIOOS WAVEWATCH III <a href="#ref-13">[13]</a>.</figcaption></figure>
+<ul><li><b>Average agreement.</b> Over 6,504 matched hours, the mean Hs differs by +0.02 m and the correlation is 0.94. The 99th-percentile Hs agrees within 0.02 m. For monthly workability in this year, the open model would have given nearly the same answer as the buoy.</li>
+<li><b>Peaks.</b> At the buoy's highest hour, 19:00 UTC on 15 March, the model read 3.39 m against 4.13 m measured, 18% low. A scatter index of 20% means individual hours can be well off. Extremes need calibration, not an uncorrected model.</li>
+<li><b>Gaps.</b> The model has no gap in the buoy's January and February gap, and its highest value of the year, 5.63 m at 01:00 UTC on 22 January, fell inside it. The model archive has its own gaps in October and November (571 and 354 of 744 and 720 hours), so neither record is complete alone.</li>
+<li><b>Lesson.</b> Use the buoy to measure how far the model can be trusted, then use the model to fill the buoy's gaps and to reach the site, which is rarely at the buoy.</li></ul>
+<h3>5.4 Reproducing the examples</h3>
+<p>Both examples are one script, <a href="https://github.com/vamseeachanta/worldenergydata/blob/main/examples/metocean/open_catalogue_tap_in.py">open_catalogue_tap_in.py</a>, which writes its results to <a href="https://github.com/vamseeachanta/worldenergydata/blob/main/examples/metocean/open_catalogue_tap_in.json">open_catalogue_tap_in.json</a>; every number in Section 5 is read from that file. The script needs no account. It took about two and a half minutes on 17 December 2026, most of it waiting for the model server.</p></section>
+
+<section id="conclusions"><h2>6. Conclusions and way forward</h2>
+<ul class="bid-lines">
+<li><b>History.</b> Ship reports, buoys, satellites, hindcasts and reanalyses each filled a gap the earlier records left, and all five remain in use (Section 2, Figure 1).</li>
+<li><b>Open sources.</b> Twelve open sources cover measured, modelled and forecast data worldwide.
+<ul><li>Nine are keyless; the other three need only a free account (Table 1).</li>
+<li>Licences differ, and the free Open-Meteo API excludes commercial use (Section 3).</li></ul></li>
+<li><b>Open codes.</b> Fourteen open-source codes cover wave modelling, spectra, statistics, extremes and data access, under permissive or GPL licences (Table 2).</li>
+<li><b>Worked examples.</b> On 2025 data at buoy 42001:
+<ul><li>The buoy year has no January or February wave heights; a monthly table from it has no winter (Table 3).</li>
+<li>The open WAVEWATCH III model matches the buoy closely on average (bias +0.02 m, correlation 0.94) but reads 18% low at the year's measured peak (Table 4, Figure 2).</li></ul></li>
+<li><b>Limits.</b> One year at one buoy is a demonstration, not a site study. Licence summaries here are a guide; the publisher's terms govern.</li>
+<li><b>Way forward.</b>
+<ul><li>It is recommended to start any site study with the catalogue: list the sources near the site, pull a buoy and a model series, and compare them before choosing a basis.</li>
+<li>Part 2 of this series will take up the choice of site record, gaps and persistence; Part 3 will calibrate a reanalysis to a site with buoys and altimetry.</li>
+<li>Readers who know an open source or code that belongs in Tables 1 or 2 are invited to propose it on the worldenergydata repository.</li></ul></li>
+</ul></section>
+
+
+<p class="signoff">Draft for owner review, 17 Dec 2026. Not approved for publication.</p>
+
+<div class="appendices"><section class="appendix" id="revision-history"><h2>Appendix A. Revision history</h2>
+<ul><li><b>r1, 17 December 2026.</b> First draft. History of metocean data in seven stages; twelve open sources and fourteen open-source codes with licences checked against publisher pages on 17 December 2026; the open catalogue in worldenergydata; two worked examples run on live 2025 data at NOAA buoy 42001. Four tables and two figures.</li></ul></section>
+
+<section class="appendix" id="basis"><h2>Appendix B. How the work was done</h2>
+<div class="tablewrap"><table><caption>Tools and methods used</caption><thead><tr><th scope="col">Work</th><th scope="col">How</th><th scope="col">Where it lives</th></tr></thead><tbody>
+<tr><td>Source and code catalogue, fetch helpers</td><td>Open code with 17 offline tests</td><td>worldenergydata: <a href="https://github.com/vamseeachanta/worldenergydata/blob/main/packages/worldenergydata-metocean/src/worldenergydata/metocean/open_catalogue.py">open_catalogue.py</a>, <a href="https://github.com/vamseeachanta/worldenergydata/blob/main/tests/unit/metocean/test_open_catalogue.py">tests</a></td></tr>
+<tr><td>Worked examples 1 and 2</td><td>Open script on live data, 17 December 2026</td><td>worldenergydata: <a href="https://github.com/vamseeachanta/worldenergydata/blob/main/examples/metocean/open_catalogue_tap_in.py">open_catalogue_tap_in.py</a>, <a href="https://github.com/vamseeachanta/worldenergydata/blob/main/examples/metocean/open_catalogue_tap_in.json">results</a></td></tr>
+<tr><td>Licences and coverage</td><td>Read from each publisher page and, for codes, each repository licence file, on 17 December 2026</td><td>Tables 1 and 2; the <code>licence_url</code> of each catalogue entry</td></tr>
+<tr><td>Finite element or commercial software</td><td>None used</td><td></td></tr>
+</tbody></table></div>
+<ul><li><b>Buoy record.</b> 42001h2025.txt.gz from the NDBC historical standard meteorological archive. Missing values (99.00, 999, 9999) are removed. For the monthly tables and the comparison, the hourly value is the first valid WVHT in each UTC clock hour; the wait-on-weather article used the highest, a difference that does not change any conclusion here.</li>
+<li><b>Model record.</b> WAVEWATCH III global (dataset ww3_global on the PacIOOS ERDDAP server), variable Thgt, hourly, at the grid node ERDDAP returns for 25.922 N, 89.638 W (26.0 N, 89.5 W), requested a month at a time.</li>
+<li><b>Comparison.</b> Hours where both records have a value; bias is model less buoy; scatter index is RMSE over the buoy mean. Shares count hours at or below the limit.</li></ul></section>
+
+<section class="appendix" id="references"><h2>Appendix C. References</h2>
+<ol class="refs" style="list-style:none;padding-left:0">
+<li id="ref-1">[1] The Deckhand Chronicles, Offshore installation optimization, Part 2. <a href="https://www.aceengineer.com/blog/wait-on-weather-wave-persistence-monthly-windows.html">Wait on weather: wave persistence, monthly windows and campaign waiting time</a>.</li>
+<li id="ref-2">[2] NOAA National Data Buoy Center. <a href="https://www.ndbc.noaa.gov/faq/measdes.shtml">Measurement descriptions and units</a>, retrieved 17 Dec 2026.</li>
+<li id="ref-3">[3] ICOADS. <a href="https://icoads.noaa.gov/">International Comprehensive Ocean-Atmosphere Data Set</a>, retrieved 17 Dec 2026.</li>
+<li id="ref-4">[4] Sverdrup, H. U. and Munk, W. H. (1947). Wind, sea and swell: theory of relations for forecasting. US Navy Hydrographic Office, Publication 601.</li>
+<li id="ref-5">[5] NOAA National Data Buoy Center. <a href="https://www.ndbc.noaa.gov/station_page.php?station=42001">Station 42001</a> and <a href="https://www.ndbc.noaa.gov/data/historical/stdmet/">historical standard meteorological data</a>, 42001h2025.txt.gz, retrieved 17 Dec 2026.</li>
+<li id="ref-6">[6] NOAA National Data Buoy Center. <a href="https://www.ndbc.noaa.gov/adcp.shtml">Oil and gas industry ADCP current data</a>, retrieved 17 Dec 2026.</li>
+<li id="ref-7">[7] Copernicus Marine Service. <a href="https://data.marine.copernicus.eu/product/WAVE_GLO_PHY_SWH_L3_MY_014_005/description">Global ocean L3 significant wave height from reprocessed satellite measurements</a>, retrieved 17 Dec 2026.</li>
+<li id="ref-8">[8] NOAA Environmental Modeling Center. <a href="https://github.com/NOAA-EMC/WW3">WAVEWATCH III</a>; TU Delft. <a href="https://swanmodel.sourceforge.io/">SWAN</a>; both retrieved 17 Dec 2026.</li>
+<li id="ref-9">[9] NOAA NCEP. <a href="https://polar.ncep.noaa.gov/waves/hindcasts/">WAVEWATCH III hindcasts</a> (phase 1, phase 2 and multi_1), retrieved 17 Dec 2026.</li>
+<li id="ref-10">[10] Copernicus Climate Change Service. <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels">ERA5 hourly data on single levels from 1940 to present</a>, licence CC-BY-4.0, retrieved 17 Dec 2026.</li>
+<li id="ref-11">[11] ECMWF. <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data">Open data</a>, retrieved 17 Dec 2026.</li>
+<li id="ref-12">[12] worldenergydata. <a href="https://github.com/vamseeachanta/worldenergydata/blob/main/packages/worldenergydata-metocean/src/worldenergydata/metocean/open_catalogue.py">worldenergydata.metocean.open_catalogue</a>, open-source Python module.</li>
+<li id="ref-13">[13] PacIOOS. <a href="https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html">WaveWatch III (WW3) Global Wave Model</a>, ERDDAP dataset ww3_global, retrieved 17 Dec 2026.</li>
+</ol></section></div>
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main>
+
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

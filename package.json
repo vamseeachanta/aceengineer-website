@@ -110,6 +110,11 @@
         "testMatch": ["<rootDir>/tests/js/metadata.test.js"]
       },
       {
+        "displayName": "january-2027-road-map",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/january-2027-road-map.test.js"]
+      },
+      {
         "displayName": "node",
         "testMatch": ["<rootDir>/tests/js/build.test.js"]
       },

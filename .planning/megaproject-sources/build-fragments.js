@@ -176,8 +176,9 @@ function sourceTables() {
     const rows = sourcesFor(p);
     const usable = rows.filter(r => RANK[r.status] <= 1);
     const other = rows.filter(r => RANK[r.status] > 1);
-    const count = s => rows.filter(r => r.status === s).length;
-    const tally = [['verified', 'verified'], ['partial', 'partial']].map(([s, w]) => `${count(s)} ${w}`).join(', ') + `, ${other.length} not opened`;
+    const all = checks.filter(r => r.series_part === String(p.n));
+    const count = s => all.filter(r => r.status === s).length;
+    const tally = `${all.length} checks: ${count('verified')} verified, ${count('partial')} partial, ${all.length - count('verified') - count('partial')} not usable`;
     const body = usable.map(r => `<tr><th scope="row" class="t"><a href="${esc(r.url.trim())}">${t(r.source)}</a><br><span class="small">${t(r.publisher)} · ${KIND[r.kind]}</span></th><td class="t">${esc(ROLE[r.role] || r.role)}</td><td class="t">${t(r.coverage)}</td><td class="t">${t(r.licence)}${/not stated|not checked|unclear|unconfirmed|copyright/i.test(r.licence) ? '. Cite figures, do not republish' : ''}</td><td class="t"><span class="chk ${r.status}">${CHECK[r.status]}</span></td></tr>`).join('\n');
     const otherNote = other.length
       ? `<p class="tnote">Not usable from a script on 17 December 2026 and marked unverified: ${other.map(r => `${t(r.source)} (${CHECK[r.status].toLowerCase()})`).join('; ')}.</p>`

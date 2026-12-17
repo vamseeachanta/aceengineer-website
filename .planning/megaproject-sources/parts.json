@@ -196,11 +196,11 @@
    "tests": [
     [
      "observed",
-     "Where capital is disclosed, capital per boe rises with flowline length at similar water depth. Fails if longer Gulf tiebacks cost no more per boe."
+     "Among the tiebacks in the sanction register, capital per boe rises with flowline length. Fails if it does not. The sample is about a dozen projects."
     ],
     [
      "observed",
-     "Tiebacks to a busy host plateau lower and for longer. Fails if their profiles match tiebacks to hosts with spare capacity."
+     "Tiebacks to a host already running above 90% of its capacity plateau lower than their wells allow. Fails if they match tiebacks to hosts with spare capacity."
     ],
     [
      "observed",
@@ -225,7 +225,7 @@
    "tests": [
     [
      "observed",
-     "Repeat hull and topsides designs cut real capital per barrel a day from one unit to the next, where that cost is disclosed apart from wells. Fails if later units cost the same or more."
+     "Repeat hull and topsides designs cut real capital per barrel a day from one unit to the next, where that cost is disclosed apart from wells. Fails if later units cost the same or more. Needs three or more repeat units, otherwise cases only."
     ],
     [
      "observed",
@@ -341,7 +341,7 @@
    "tests": [
     [
      "observed",
-     "Removal cost per structure rises with water depth more than with structure count. Fails if the estimates show the reverse. Tonnage is not public."
+     "Removal cost per structure rises with water depth after allowing for the number of structures. Fails if the estimates show no depth effect. Tonnage is not public."
     ],
     [
      "observed",
@@ -431,7 +431,7 @@
     ],
     [
      "observed",
-     "Downtime for repairs and maintenance cuts cargoes more than weather does. Fails if weather causes most lost days."
+     "Repairs and maintenance cost more cargoes than weather does. Tested as cases from operator outage notes, because no dataset codes downtime by cause."
     ],
     [
      "observed",
@@ -657,7 +657,7 @@
     ],
     [
      "observed",
-     "Built lines cost more than their planning estimates. Fails if final transfer values sit within the estimates."
+     "Final transfer values exceed Ofgem's indicative transfer values. Fails if the cost assessment reports show them at or below the indicative figures."
     ],
     [
      "modelled",
@@ -684,8 +684,8 @@
      "Cost per tonne avoided exceeds cost per tonne captured by more than a fifth. Fails if the operating reports show a smaller gap."
     ],
     [
-     "modelled",
-     "A shared pipeline and store lowers cost per tonne. Compared in the reference models at one site and network scale."
+     "observed",
+     "Capture equipment is most of the capital in a full chain project. Fails if the final reports show it below half."
     ],
     [
      "observed",
@@ -707,8 +707,8 @@
    ],
    "tests": [
     [
-     "modelled",
-     "Capital per kW falls with plant size. Tested with the scaling sheet of the reference model."
+     "observed",
+     "Capital per kW falls with electrolyser size where projects disclose capital. Fails if larger projects cost no less per kW, compared on the same scope."
     ],
     [
      "modelled",

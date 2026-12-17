@@ -75,6 +75,49 @@ rootPath: "../"
     </script>
 
     <include src="partials/fatigue-series-style.html"></include>
+    <style>
+#ae-fatigue {
+    --wind: #096971; --wind-tint: #e3f2f2;
+    --other: #2364aa; --other-tint: #e7eff8;
+    --method: #b5441a; --method-tint: #fbece4;
+    --sea: #e4f0f7; --ground: #efe7d8;
+}
+@media (prefers-color-scheme: dark) {
+    #ae-fatigue {
+        --wind: #5ec4c9; --wind-tint: #183636;
+        --other: #8fbcf0; --other-tint: #1b2a3e;
+        --method: #f2a27c; --method-tint: #3a251c;
+        --sea: #172d38; --ground: #36312a;
+    }
+}
+#ae-fatigue .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; padding: 0; list-style: none; font: 14px/1.35 system-ui, sans-serif }
+#ae-fatigue .stats li { flex: 1 1 150px; margin: 0; padding: 10px 12px; border-radius: 6px; border-left: 5px solid; background: var(--band) }
+#ae-fatigue .stats strong { display: block; font-size: 26px; line-height: 1.1 }
+#ae-fatigue .stats .wind { border-color: var(--wind); background: var(--wind-tint) } #ae-fatigue .stats .wind strong { color: var(--wind) }
+#ae-fatigue .stats .other { border-color: var(--other); background: var(--other-tint) } #ae-fatigue .stats .other strong { color: var(--other) }
+#ae-fatigue .stats .method { border-color: var(--method); background: var(--method-tint) } #ae-fatigue .stats .method strong { color: var(--method) }
+#ae-fatigue .part { display: inline-block; min-width: 4.3em; margin-right: 6px; padding: 1px 8px; border-radius: 4px; color: var(--bg); font: 700 13px/1.6 system-ui, sans-serif; text-align: center; vertical-align: 1px }
+#ae-fatigue .wind .part, #ae-fatigue .part.wind { background: var(--wind) }
+#ae-fatigue .other .part, #ae-fatigue .part.other { background: var(--other) }
+#ae-fatigue .method .part, #ae-fatigue .part.method { background: var(--method) }
+#ae-fatigue .status { display: inline-block; margin-left: 6px; padding: 0 7px; border: 1px dashed var(--muted); border-radius: 10px; color: var(--muted); font: 600 12px/1.6 system-ui, sans-serif; vertical-align: 1px }
+#ae-fatigue .status.live { border: 1px solid var(--wind); background: var(--wind-tint); color: var(--wind) }
+#ae-fatigue section.wind > h2 { border-top: 4px solid var(--wind) }
+#ae-fatigue section.other > h2 { border-top: 4px solid var(--other) }
+#ae-fatigue section.method > h2 { border-top: 4px solid var(--method) }
+#ae-fatigue section.wind dd { border-left: 3px solid var(--wind-tint); padding-left: 12px }
+#ae-fatigue section.other dd { border-left: 3px solid var(--other-tint); padding-left: 12px }
+#ae-fatigue section.method dd { border-left: 3px solid var(--method-tint); padding-left: 12px }
+#ae-fatigue svg.map { display: block; width: 100%; min-width: 620px; height: auto; border: 1px solid var(--line); border-radius: 6px }
+#ae-fatigue svg.flow { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto }
+#ae-fatigue svg a:focus-visible circle { stroke: var(--ink); stroke-width: 3 }
+#ae-fatigue ol.steps { counter-reset: none; list-style: none; padding: 0; margin: 14px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; font: 14px/1.4 system-ui, sans-serif }
+#ae-fatigue ol.steps li { position: relative; margin: 0; padding: 10px 12px 10px 12px; border: 1px solid var(--line); border-top: 4px solid var(--method); border-radius: 6px; background: var(--method-tint) }
+#ae-fatigue ol.steps a, #ae-fatigue ol.steps .t { display: block; margin-top: 4px; font-weight: 600 }
+#ae-fatigue ol.steps .t { color: var(--ink) }
+#ae-fatigue ol.steps .tag { display: block; margin-top: 4px; color: var(--muted) }
+@media print { #ae-fatigue svg.map { min-width: 0 } }
+    </style>
 </head>
 <body>
 
@@ -93,110 +136,268 @@ rootPath: "../"
 
 <p>Which weld deserves the closest look? Follow the cyclic load through the structure, identify where a crack could start and compare the damage at those sites. The <strong>Governing welds</strong> articles follow that path for each structure. <strong>General fatigue</strong> covers the methods they share.</p>
 
+<ul class="stats" aria-label="Series at a glance">
+<li class="wind"><strong>9 parts</strong> Governing welds in offshore wind</li>
+<li class="other"><strong>7 parts</strong> Governing welds in other structures</li>
+<li class="method"><strong>6 parts</strong> General fatigue methods</li>
+</ul>
+
 <section aria-labelledby="links">
 <h2 id="links">How the articles fit together</h2>
 <p>Each strand has its own part numbers. In Governing welds, start with the farm overview, follow a component to its welds and return to the overview to compare load paths. The component articles link to the relevant general methods. The methods link back to worked applications.</p>
+<figure>
+<svg class="flow" viewBox="0 0 480 300" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="17" fill="var(--ink)">
+<title id="flow-title">Reading path through the series</title>
+<desc id="flow-desc">Three boxes stacked from top to bottom. The farm overview, Part 1 of Governing welds, leads down to a component article in Parts 2 to 16, and the component article leads back up to the overview to compare load paths. The component article links down to the General fatigue methods, Parts 1 to 6, and the methods link back up to worked applications.</desc>
+<defs><marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--muted)"/></marker></defs>
+<rect x="10" y="8" width="210" height="60" rx="8" fill="var(--wind-tint)" stroke="var(--wind)" stroke-width="2"/>
+<text x="24" y="34" font-weight="bold" fill="var(--wind)">Part 1 · Farm overview</text>
+<text x="24" y="56" font-size="15">Start here</text>
+<rect x="10" y="120" width="210" height="60" rx="8" fill="var(--band)" stroke="var(--navy)" stroke-width="2"/>
+<text x="24" y="146" font-weight="bold" fill="var(--navy)">Parts 2 to 16</text>
+<text x="24" y="168" font-size="15">One structure, its welds</text>
+<rect x="10" y="232" width="210" height="60" rx="8" fill="var(--method-tint)" stroke="var(--method)" stroke-width="2"/>
+<text x="24" y="258" font-weight="bold" fill="var(--method)">General fatigue 1 to 6</text>
+<text x="24" y="280" font-size="15">Shared methods</text>
+<g stroke="var(--muted)" stroke-width="2.5" fill="none">
+<path d="M70 70V116" marker-end="url(#flow-arrow)"/>
+<path d="M160 116V72" marker-end="url(#flow-arrow)"/>
+<path d="M70 182V228" marker-end="url(#flow-arrow)"/>
+<path d="M160 228V184" marker-end="url(#flow-arrow)"/>
+</g>
+<g font-size="15" fill="var(--muted)">
+<text x="240" y="88">Down: follow a component</text>
+<text x="240" y="108">Up: compare load paths</text>
+<text x="240" y="200">Down: look up a method</text>
+<text x="240" y="220">Up: see it applied</text>
+</g>
+</svg>
+<figcaption>Left arrows lead down into more detail; right arrows lead back up to the comparison.</figcaption>
+</figure>
 <p>Linked titles open articles. A planned title gives the scope here until its article is available. For a worked calculation now, go straight to the <a href="../blog/fatigue-of-welded-details-in-offshore-wind-foundations.html#pile">pile</a>, <a href="../blog/fatigue-of-welded-details-in-offshore-wind-foundations.html#jacket">jacket</a> or <a href="../blog/governing-welds-in-monopiles-and-transition-pieces.html#comparison">transition piece</a>.</p>
 </section>
 
-<section aria-labelledby="wind">
+<section class="wind" aria-labelledby="wind">
 <h2 id="wind">Governing welds in offshore wind</h2>
+<figure>
+<div class="fig-scroll">
+<svg class="map" viewBox="0 0 900 380" role="img" aria-labelledby="wind-map-title wind-map-desc" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="14" fill="var(--ink)">
+<title id="wind-map-title">Where each offshore wind part sits</title>
+<desc id="wind-map-desc">A side view of a wind farm. From left: a monopile turbine marked with Part 5 at the tower flange, Part 6 at the door opening and Part 2 at the pile and transition piece; a jacket turbine marked Part 3 at the jacket nodes; a substation marked Part 9 at the deck and jacket; and a floating turbine marked Part 4 at the tower base, Part 7 at the fairlead and Part 8 at the cable hang-off. Part 1 covers the whole farm. Parts 1 and 2 are published; the others are planned.</desc>
+<rect width="900" height="380" fill="var(--bg)"/>
+<rect y="160" width="900" height="140" fill="var(--sea)"/>
+<rect y="300" width="900" height="38" fill="var(--ground)"/>
+<path d="M0 160H900" stroke="var(--other)" stroke-width="1.5"/>
+<path d="M0 300H900 M0 340H900" stroke="var(--line)" stroke-width="1.5"/>
+<g fill="var(--muted)" font-size="12"><text x="8" y="154">Sea level</text><text x="8" y="322">Seabed</text></g>
+<!-- turbines: rotor, nacelle, tower -->
+<g stroke="var(--navy)" stroke-width="3" stroke-linecap="round" fill="none">
+<path d="M90 30V4 M90 30L67 43 M90 30L113 43"/>
+<path d="M280 30V4 M280 30L257 43 M280 30L303 43"/>
+<path d="M660 30V4 M660 30L637 43 M660 30L683 43"/>
+</g>
+<g fill="var(--bg)" stroke="var(--navy)" stroke-width="2">
+<path d="M86 36H94L97 130H83Z"/><rect x="78" y="130" width="24" height="50"/><rect x="81" y="180" width="18" height="150"/>
+<path d="M276 36H284L287 125H273Z"/>
+<path d="M656 36H664L666 140H654Z"/>
+<rect x="440" y="78" width="120" height="44"/>
+<rect x="640" y="222" width="150" height="18"/><rect x="648" y="140" width="24" height="82"/><rect x="760" y="140" width="24" height="82"/>
+</g>
+<g fill="var(--navy)"><circle cx="90" cy="30" r="4"/><circle cx="280" cy="30" r="4"/><circle cx="660" cy="30" r="4"/></g>
+<text x="500" y="105" text-anchor="middle" font-size="13" fill="var(--muted)">Substation</text>
+<g stroke="var(--navy)" stroke-width="2" fill="none">
+<path d="M250 125H310" stroke-width="4"/>
+<path d="M255 125L232 300 M305 125L328 300 M255 125L312.6 183 M305 125L247.4 183 M247.4 183H312.6 M247.4 183L320.2 241 M312.6 183L239.8 241 M239.8 241H320.2 M239.8 241L328 300 M320.2 241L232 300 M232 300V330 M328 300V330"/>
+<path d="M455 122L440 300 M545 122L560 300 M455 122L552 211 M545 122L448 211 M448 211H552 M448 211L560 300 M552 211L440 300 M440 300V330 M560 300V330"/>
+<path d="M672 160H760"/>
+</g>
+<!-- weld sites -->
+<g stroke="var(--wind)" stroke-width="4"><path d="M83 82H97 M80 130H100 M82 180H98"/></g>
+<rect x="87" y="110" width="6" height="12" fill="var(--wind)"/>
+<!-- mooring line and cable -->
+<path d="M784 200Q840 290 898 300" stroke="var(--muted)" stroke-width="2.5" fill="none"/>
+<path d="M700 240C700 272 640 258 622 300H560" stroke="var(--wind)" stroke-width="2.5" stroke-dasharray="7 4" fill="none"/>
+<g stroke="var(--muted)" stroke-width="1.5"><path d="M115 82H97 M115 116H94 M115 200H100 M333 183H314 M500 69V78 M680 106L664 136 M799 187L786 199 M688 262L700 244"/></g>
+<!-- badges: filled = published, dashed = planned -->
+<g font-weight="bold" text-anchor="middle">
+<a href="#flange"><circle cx="128" cy="82" r="13" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="128" y="87" fill="var(--wind)">5</text></a>
+<a href="#door"><circle cx="128" cy="116" r="13" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="128" y="121" fill="var(--wind)">6</text></a>
+<a href="#monopile"><circle cx="128" cy="200" r="13" fill="var(--wind)"/><text x="128" y="205" fill="var(--bg)">2</text></a>
+<a href="#jacket"><circle cx="346" cy="183" r="13" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="346" y="188" fill="var(--wind)">3</text></a>
+<a href="#substation"><circle cx="500" cy="56" r="13" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="500" y="61" fill="var(--wind)">9</text></a>
+<a href="#floater"><circle cx="690" cy="100" r="13" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="690" y="105" fill="var(--wind)">4</text></a>
+<a href="#fairlead"><circle cx="812" cy="178" r="13" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="812" y="183" fill="var(--wind)">7</text></a>
+<a href="#cable"><circle cx="676" cy="268" r="13" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="4 3"/><text x="676" y="273" fill="var(--wind)">8</text></a>
+<a href="#overview"><circle cx="24" cy="360" r="13" fill="var(--wind)"/><text x="24" y="365" fill="var(--bg)">1</text></a>
+</g>
+<g fill="var(--wind)" font-weight="600">
+<text x="146" y="87">Flange</text><text x="146" y="121">Door</text><text x="146" y="205">Pile and TP</text>
+<text x="364" y="188">Jacket nodes</text><text x="518" y="61">Deck and jacket</text>
+<text x="708" y="105">Tower base</text><text x="830" y="183">Fairlead</text>
+<text x="658" y="273" text-anchor="end">Cable hang-off</text>
+</g>
+<text x="44" y="365" fill="var(--ink)">Part 1 compares load paths across the whole farm</text>
+<g font-size="13" fill="var(--muted)">
+<circle cx="660" cy="360" r="8" fill="var(--wind)"/><text x="674" y="365">Published</text>
+<circle cx="770" cy="360" r="8" fill="var(--bg)" stroke="var(--wind)" stroke-width="2" stroke-dasharray="3 2"/><text x="784" y="365">Planned</text>
+</g>
+</svg>
+</div>
+<figcaption>Numbers are the part numbers below; select one to jump to it. TP is the transition piece. Solid circles are published articles; dashed circles are planned.</figcaption>
+</figure>
 <dl>
-<dt id="overview">Part 1 · <a href="../blog/fatigue-of-welded-details-in-offshore-wind-foundations.html">Which welds govern fatigue in an offshore wind farm?</a></dt>
+<dt id="overview"><span class="part">Part 1</span> <a href="../blog/fatigue-of-welded-details-in-offshore-wind-foundations.html">Which welds govern fatigue in an offshore wind farm?</a> <span class="status live">Published</span></dt>
 <dd>Trace the loads from the rotor and waves to the foundations, floating supports and electrical plant.<br>
 Compare a girth weld with a jacket saddle to see why the nominal stress alone can mislead.</dd>
 
-<dt id="monopile">Part 2 · <a href="../blog/governing-welds-in-monopiles-and-transition-pieces.html">Governing welds in monopiles and transition pieces</a></dt>
+<dt id="monopile"><span class="part">Part 2</span> <a href="../blog/governing-welds-in-monopiles-and-transition-pieces.html">Governing welds in monopiles and transition pieces</a> <span class="status live">Published</span></dt>
 <dd>Locate the highly stressed pile cans and the attachments on the transition piece.<br>
 Test whether a change in fit-up, attachment length or protection changes the order of damage.</dd>
 
-<dt id="jacket">Part 3 · Jacket nodes under rotor and wave loads <span class="small">(Planned)</span></dt>
+<dt id="jacket"><span class="part">Part 3</span> Jacket nodes under rotor and wave loads <span class="status">Planned</span></dt>
 <dd>Resolve brace forces into the chord and compare crown and saddle stresses on both sides of the weld.<br>
 Check whether a change of wave heading or turbine operating state moves the hot spot.</dd>
 
-<dt id="floater">Part 4 · The floating hull and the tower base <span class="small">(Planned)</span></dt>
+<dt id="floater"><span class="part">Part 4</span> The floating hull and the tower base <span class="status">Planned</span></dt>
 <dd>Follow tower overturning through the support column into the pontoons and bulkheads.<br>
 Compare the tower seat weld with the column junction as pitch and wave pressure change phase.</dd>
 
-<dt id="flange">Part 5 · Tower ring flanges and shell welds <span class="small">(Planned)</span></dt>
+<dt id="flange"><span class="part">Part 5</span> Tower ring flanges and shell welds <span class="status">Planned</span></dt>
 <dd>Trace the shell force across a bolted ring and into the adjoining tower section.<br>
 Vary flange gaps and preload to distinguish shell weld fatigue from bolt fatigue.</dd>
 
-<dt id="door">Part 6 · Tower door openings and frame welds <span class="small">(Planned)</span></dt>
+<dt id="door"><span class="part">Part 6</span> Tower door openings and frame welds <span class="status">Planned</span></dt>
 <dd>Follow the axial stress around the cut-out and into the door frame.<br>
 Compare the corner welds with the adjacent shell seam as the bending direction rotates.</dd>
 
-<dt id="fairlead">Part 7 · Mooring loads at floating wind fairleads <span class="small">(Planned)</span></dt>
+<dt id="fairlead"><span class="part">Part 7</span> Mooring loads at floating wind fairleads <span class="status">Planned</span></dt>
 <dd>Carry line tension and changing lead angle through the fairlead foundation to the hull framing.<br>
 Rank the bracket toes and backing welds separately from the chain or rope termination.</dd>
 
-<dt id="cable">Part 8 · Cable hang-offs and guide tube supports <span class="small">(Planned)</span></dt>
+<dt id="cable"><span class="part">Part 8</span> Cable hang-offs and guide tube supports <span class="status">Planned</span></dt>
 <dd>Trace the reactions at the hang-off and the lower guide into the welded support steel.<br>
 Check how platform motion changes the support loads and where cable bending needs a separate model.</dd>
 
-<dt id="substation">Part 9 · Offshore substation deck and jacket welds <span class="small">(Planned)</span></dt>
+<dt id="substation"><span class="part">Part 9</span> Offshore substation deck and jacket welds <span class="status">Planned</span></dt>
 <dd>Trace equipment inertia from the deck grillage to the legs of a fixed substation.<br>
 Compare deck support welds with wave-loaded brace joints using the substation load history.</dd>
 </dl>
 </section>
 
-<section aria-labelledby="structures">
+<section class="other" aria-labelledby="structures">
 <h2 id="structures">Governing welds in other structures</h2>
+<figure>
+<div class="fig-scroll">
+<svg class="map" viewBox="0 0 900 380" role="img" aria-labelledby="other-map-title other-map-desc" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="14" fill="var(--ink)">
+<title id="other-map-title">Where each other-structure part sits</title>
+<desc id="other-map-desc">A side view of other offshore and coastal structures. From left: an LNG tank on the shore marked Part 12; a pipeline crossing a seabed hollow marked Part 15 at the free span; a fixed jacket platform marked Part 10, with a crane on its deck marked Part 16 at the pedestal; a floating hull marked Part 11; a mooring line from the hull to an anchor marked Part 14; and a steel catenary riser from the hull to the seabed marked Part 13. All these parts are planned.</desc>
+<rect width="900" height="380" fill="var(--bg)"/>
+<rect x="140" y="160" width="760" height="140" fill="var(--sea)"/>
+<path d="M0 140H140V300H190Q225 332 260 300H900V338H0Z" fill="var(--ground)"/>
+<path d="M140 160H900" stroke="var(--other)" stroke-width="1.5"/>
+<path d="M0 340H900" stroke="var(--line)" stroke-width="1.5"/>
+<g fill="var(--muted)" font-size="12"><text x="148" y="154">Sea level</text><text x="8" y="160">Shore</text><text x="830" y="322">Seabed</text></g>
+<g fill="var(--bg)" stroke="var(--navy)" stroke-width="2">
+<path d="M30 140V96Q70 68 110 96V140Z"/>
+<rect x="340" y="110" width="120" height="16"/>
+<rect x="430" y="80" width="10" height="30"/><rect x="427" y="72" width="16" height="9"/>
+<path d="M600 148H790L778 196H614Z"/><rect x="606" y="126" width="24" height="22"/>
+</g>
+<g stroke="var(--navy)" stroke-width="2" fill="none">
+<path d="M435 76L495 44" stroke-width="3"/>
+<path d="M352 126L330 300 M448 126L470 300 M352 126L459 213 M448 126L341 213 M341 213H459 M341 213L470 300 M459 213L330 300 M330 300V330 M470 300V330"/>
+</g>
+<path d="M140 296H330" stroke="var(--other)" stroke-width="5"/>
+<path d="M605 186C585 250 560 296 522 300" stroke="var(--muted)" stroke-width="2.5" fill="none"/>
+<rect x="510" y="295" width="12" height="7" fill="var(--navy)"/>
+<path d="M786 178C795 250 820 296 870 300H900" stroke="var(--other)" stroke-width="3" fill="none"/>
+<g stroke="var(--muted)" stroke-width="1.5"><path d="M70 53V70 M225 283V296 M314 205H345 M454 70L436 82 M700 124V150 M592 262L578 268 M875 249V287"/></g>
+<g font-weight="bold" text-anchor="middle">
+<a href="#lng"><circle cx="70" cy="40" r="13" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="70" y="45" fill="var(--other)">12</text></a>
+<a href="#pipeline"><circle cx="225" cy="270" r="13" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="225" y="275" fill="var(--other)">15</text></a>
+<a href="#platform"><circle cx="300" cy="205" r="13" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="300" y="210" fill="var(--other)">10</text></a>
+<a href="#crane"><circle cx="466" cy="62" r="13" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="466" y="67" fill="var(--other)">16</text></a>
+<a href="#hull"><circle cx="700" cy="112" r="13" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="700" y="117" fill="var(--other)">11</text></a>
+<a href="#mooring"><circle cx="606" cy="262" r="13" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="606" y="267" fill="var(--other)">14</text></a>
+<a href="#riser"><circle cx="875" cy="236" r="13" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="4 3"/><text x="875" y="241" fill="var(--other)">13</text></a>
+</g>
+<g fill="var(--other)" font-weight="600">
+<text x="88" y="45">LNG tank</text><text x="243" y="262">Free span</text>
+<text x="282" y="190" text-anchor="end">Jacket</text><text x="282" y="206" text-anchor="end">platform</text>
+<text x="484" y="57">Crane pedestal</text><text x="718" y="117">Hull girder</text>
+<text x="624" y="267">Chain to anchor</text><text x="858" y="216" text-anchor="end">Riser</text>
+</g>
+<g font-size="13" fill="var(--muted)">
+<circle cx="24" cy="360" r="8" fill="var(--bg)" stroke="var(--other)" stroke-width="2" stroke-dasharray="3 2"/><text x="38" y="365">Planned: all parts in this strand</text>
+</g>
+</svg>
+</div>
+<figcaption>Numbers are the part numbers below; select one to jump to it. Dashed circles mark planned articles.</figcaption>
+</figure>
 <dl>
-<dt id="platform">Part 10 · Fixed jacket platforms in directional seas <span class="small">(Planned)</span></dt>
+<dt id="platform"><span class="part">Part 10</span> Fixed jacket platforms in directional seas <span class="status">Planned</span></dt>
 <dd>Follow deck inertia and wave forces from the upper bays to the pile sleeves.<br>
 Compare brace intersections and sleeve connections for different wave headings and marine growth.</dd>
 
-<dt id="hull">Part 11 · Floating hulls under wave bending and local pressure <span class="small">(Planned)</span></dt>
+<dt id="hull"><span class="part">Part 11</span> Floating hulls under wave bending and local pressure <span class="status">Planned</span></dt>
 <dd>Trace hull girder stress into a longitudinal stiffener where it meets a transverse web.<br>
 Combine pressure and bending in phase to compare the bracket end with the adjacent cut-out.</dd>
 
-<dt id="lng">Part 12 · LNG structures through filling and cooldown <span class="small">(Planned)</span></dt>
+<dt id="lng"><span class="part">Part 12</span> LNG structures through filling and cooldown <span class="status">Planned</span></dt>
 <dd>Trace thermal restraint and liquid head through a liquefied natural gas tank and its connections.<br>
 Compare the shell to bottom joint with a nozzle weld using fatigue data for the actual alloy and temperature.</dd>
 
-<dt id="riser">Part 13 · Steel catenary risers at hang-off and touchdown <span class="small">(Planned)</span></dt>
+<dt id="riser"><span class="part">Part 13</span> Steel catenary risers at hang-off and touchdown <span class="status">Planned</span></dt>
 <dd>Track the bending range at girth welds as the touchdown point travels across the seabed.<br>
 Compare the root and toe at those welds with the upper termination under vessel motion.</dd>
 
-<dt id="mooring">Part 14 · Mooring connections from chain stopper to anchor <span class="small">(Planned)</span></dt>
+<dt id="mooring"><span class="part">Part 14</span> Mooring connections from chain stopper to anchor <span class="status">Planned</span></dt>
 <dd>Trace off-axis line pull into the stopper foundation and anchor padeye.<br>
 Separate bending of the first moving link from fatigue at the welds that carry the reaction.</dd>
 
-<dt id="pipeline">Part 15 · Pipeline girth welds in a free span <span class="small">(Planned)</span></dt>
+<dt id="pipeline"><span class="part">Part 15</span> Pipeline girth welds in a free span <span class="status">Planned</span></dt>
 <dd>Locate the girth welds relative to the span shoulders and peaks of modal curvature.<br>
 Compare wave loading and vortex shedding as the unsupported length changes.</dd>
 
-<dt id="crane">Part 16 · Crane pedestals and the supporting deck <span class="small">(Planned)</span></dt>
+<dt id="crane"><span class="part">Part 16</span> Crane pedestals and the supporting deck <span class="status">Planned</span></dt>
 <dd>Carry a lift through the pedestal into the deck ring and supporting webs.<br>
 Use the distribution of lifts and slew angles to compare weld toes around the ring.</dd>
 </dl>
 </section>
 
-<section aria-labelledby="general">
+<section class="method" aria-labelledby="general">
 <h2 id="general">General fatigue</h2>
+<p>The methods in reading order, from load history to inspection. Each step feeds the next.</p>
+<ol class="steps" aria-label="General fatigue parts in reading order">
+<li><span class="part">Part 1</span><a href="#lessons">Lessons from offshore, aircraft and space</a><span class="tag">Same questions, different data</span></li>
+<li><span class="part">Part 2</span><a href="#cycles">Load history to stress ranges</a><span class="tag">Rainflow counting</span></li>
+<li><span class="part">Part 3</span><a href="#class">S-N class to match the stress</a><span class="tag">Nominal or hot spot stress</span></li>
+<li><span class="part">Part 4</span><a href="#environment">Thickness, fit-up and seawater</a><span class="tag">Corrections to strength and stress</span></li>
+<li><span class="part">Part 5</span><a href="#examples">Worked checks</a><span class="tag">Drawing to damage sum</span></li>
+<li><span class="part">Part 6</span><a href="#inspection">Crack to inspection interval</a><span class="tag">Fracture assessment and detection</span></li>
+</ol>
 <dl>
-<dt id="lessons">Part 1 · Key fatigue lessons from offshore structures, aircraft and space structures <span class="small">(Planned)</span></dt>
+<dt id="lessons"><span class="part">Part 1</span> Key fatigue lessons from offshore structures, aircraft and space structures <span class="status">Planned</span></dt>
 <dd>Compare a wave-loaded weld, a pressurised aircraft skin joint and a spacecraft bracket under launch vibration.<br>
 Use the same questions about load paths, cycles and flaws, then choose material data, tests and inspection rules for each application.</dd>
 
-<dt id="cycles">Part 2 · From load history to stress ranges <span class="small">(Planned)</span></dt>
+<dt id="cycles"><span class="part">Part 2</span> From load history to stress ranges <span class="status">Planned</span></dt>
 <dd>Resolve simultaneous loads at a fixed crack site and count reversals by rainflow.<br>
 Weight operating states by exposure and check that rare events and shutdowns survive the counting process.</dd>
 
-<dt id="class">Part 3 · Matching the S-N class to the stress <span class="small">(Planned)</span></dt>
+<dt id="class"><span class="part">Part 3</span> Matching the S-N class to the stress <span class="status">Planned</span></dt>
 <dd>Choose between nominal stress and structural hot spot stress for a toe or a root.<br>
 Identify which effects the class includes before applying a stress concentration factor.</dd>
 
-<dt id="environment">Part 4 · Thickness, fit-up and seawater exposure <span class="small">(Planned)</span></dt>
+<dt id="environment"><span class="part">Part 4</span> Thickness, fit-up and seawater exposure <span class="status">Planned</span></dt>
 <dd>Separate the stress change caused by wall thickness from the thickness correction on fatigue strength.<br>
 Recalculate damage for periods in air, protected seawater and free corrosion.</dd>
 
-<dt id="examples">Part 5 · Worked fatigue checks from the drawing to the damage sum <span class="small">(Planned)</span></dt>
+<dt id="examples"><span class="part">Part 5</span> Worked fatigue checks from the drawing to the damage sum <span class="status">Planned</span></dt>
 <dd>Work through a butt weld, a tubular node and an attachment from class selection to damage on both S-N slopes.<br>
 Check the arithmetic against a calculator and find what reverses the <a href="../blog/governing-welds-in-monopiles-and-transition-pieces.html#comparison">order of damage</a>.</dd>
 
-<dt id="inspection">Part 6 · From a detectable crack to an inspection interval <span class="small">(Planned)</span></dt>
+<dt id="inspection"><span class="part">Part 6</span> From a detectable crack to an inspection interval <span class="status">Planned</span></dt>
 <dd>Compare detection capability with the limiting flaw size from a fracture assessment.<br>
 Test how growth scatter, access and missed detections affect the inspection decision.</dd>
 </dl>

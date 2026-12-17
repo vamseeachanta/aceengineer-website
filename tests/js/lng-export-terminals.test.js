@@ -9,6 +9,8 @@ const article = new JSDOM(published).window.document.querySelector('article');
 const dataDir = path.resolve(__dirname, '../../assets/articles/lng-export-terminals-megaproject-cost-and-constraints/data');
 const model = JSON.parse(fs.readFileSync(path.join(dataDir, 'lng_cost_model.json'), 'utf8'));
 const train = JSON.parse(fs.readFileSync(path.join(dataDir, 'lng_train_balance.json'), 'utf8'));
+const econ = JSON.parse(fs.readFileSync(path.join(dataDir, 'lng_export_economics.json'), 'utf8'));
+const trade = JSON.parse(fs.readFileSync(path.join(dataDir, 'lng_trade.json'), 'utf8'));
 const csv = name => {
   const [head, ...lines] = fs.readFileSync(path.join(dataDir, name), 'utf8').trim().split('\n');
   const cols = head.split(',');
@@ -161,7 +163,7 @@ test('the road map lists six parts, marks this one and names the four lenses', (
   for (const lens of ['economics', 'strategy', 'engineering', 'solution selection']) expect(map.textContent).toContain(lens);
   const summary = article.querySelector('.summary');
   expect(Array.from(summary.querySelectorAll('h3'), h => h.textContent.replace(/^\d+\.\s*/, '').split(':')[0]))
-    .toEqual(['Economics', 'Strategy', 'Engineering', 'Solution selection', 'Data']);
+    .toEqual(['Economics', 'Strategy', 'Engineering', 'Solution selection', 'Operations and exports', 'Data']);
 });
 
 test('house format: masthead line, tagline, series line, road map and sign-off', () => {
@@ -173,8 +175,8 @@ test('house format: masthead line, tagline, series line, road map and sign-off',
 
 test('figures and tables are numbered in page order and every in-text reference resolves', () => {
   const order = sel => Array.from(article.querySelectorAll(sel), el => el.id);
-  expect(order('figure[id^="figure-"]')).toEqual(Array.from({ length: 9 }, (_, i) => `figure-${i + 1}`));
-  expect(order('table[id^="table-"]')).toEqual(Array.from({ length: 8 }, (_, i) => `table-${i + 1}`));
+  expect(order('figure[id^="figure-"]')).toEqual(Array.from({ length: 14 }, (_, i) => `figure-${i + 1}`));
+  expect(order('table[id^="table-"]')).toEqual(Array.from({ length: 10 }, (_, i) => `table-${i + 1}`));
   for (const id of order('figure[id^="figure-"]')) {
     const n = id.split('-')[1];
     expect(article.querySelector(`#${id} .fig-title`).textContent).toMatch(new RegExp(`^Figure ${n}\\.`));
@@ -199,4 +201,70 @@ test('every reference cited is listed, every listed reference is cited, and code
 
 test('article text has no en or em dashes', () => {
   expect(article.textContent).not.toMatch(/[\u2013\u2014]/);
+});
+
+test('Figure 1 is labelled as construction (capital) cost and points to the operating cost section', () => {
+  const fig = article.querySelector('#figure-1');
+  expect(fig.querySelector('svg title').textContent).toMatch(/construction \(capital\) cost/);
+  expect(fig.querySelector('figcaption').textContent).toMatch(/construction \(capital\) cost.*not of the cost to run it/);
+  expect(fig.querySelector('figcaption a[href="#s6"]')).not.toBeNull();
+  expect(article.querySelector('#s2').textContent).toMatch(/^2\. Construction cost/);
+  expect(article.querySelector('#s6').textContent).toMatch(/^6\. Operating cost/);
+});
+
+test('Figure 10 and Section 6 give the operating cost from the export economics run', () => {
+  const o = econ.operating_cost;
+  const titles = Array.from(article.querySelectorAll('#figure-10 .pt title'), n => n.textContent);
+  expect(titles.find(t => t.startsWith('Operating cost, gas excluded'))).toContain(fmt(o.total_usd_per_mmbtu, 2));
+  expect(titles.find(t => t.startsWith('Fuel and shrink'))).toContain(fmt(o.fuel_usd_per_mmbtu, 2));
+  const s6 = article.querySelector('#s6').parentElement.textContent;
+  expect(s6).toContain(`about USD ${fmt(o.total_usd_per_mmbtu, 1)} per MMBtu, gas excluded`);
+  expect(s6).toContain(`about USD ${fmt(o.fuel_usd_per_mmbtu, 2)} per MMBtu of LNG`);
+});
+
+test('Figure 11 draws the exported US export series and the EIA forecast', () => {
+  const titles = Array.from(article.querySelectorAll('#figure-11 .pt title'), n => n.textContent);
+  const years = Object.keys(trade.us_exports_bcfd).concat(Object.keys(trade.us_exports_forecast_bcfd));
+  expect(titles).toHaveLength(years.length);
+  for (const [y, v] of Object.entries(trade.us_exports_bcfd)) expect(titles).toContain(`${y}: ${fmt(v)} Bcf/d (actual)`);
+  expect(article.querySelector('#s7-volumes').parentElement.textContent).toContain(`${fmt(trade.us_exports_bcfd['2025'])} Bcf/d in 2025`);
+});
+
+test('Figure 12 region shares sum to 100% and match the text', () => {
+  for (const [p, shares] of Object.entries(trade.region_share_pct)) {
+    const sum = Object.values(shares).reduce((a, b) => a + b, 0);
+    expect(Math.abs(sum - 100)).toBeLessThan(0.6);
+    expect(article.querySelectorAll(`#figure-12 .pt title`).length).toBeGreaterThan(7);
+  }
+  const text = article.querySelector('#s7-where').parentElement.textContent;
+  expect(text).toContain(`from ${fmt(trade.region_share_pct['2024'].Europe, 0)}% in 2024 to ${fmt(trade.region_share_pct['2025'].Europe, 0)}% in 2025`);
+});
+
+test('Table 9 and Figure 13 show each route from the export economics run', () => {
+  const t9 = rows('table-9');
+  expect(t9).toHaveLength(econ.routes.length);
+  econ.routes.forEach((r, i) => {
+    expect(t9[i][3]).toBe(fmt(r.delivered_cost_usd_per_mmbtu, 2));
+    expect(t9[i][5]).toBe(fmt(r.margin_usd_per_mmbtu, 2));
+  });
+  expect(article.querySelectorAll('#figure-13 .pt')).toHaveLength(econ.routes.length * 3);
+});
+
+test('Table 10, Figure 14 and the summary give the payback from the export economics run', () => {
+  const t10 = rows('table-10');
+  expect(t10).toHaveLength(econ.payback.length);
+  econ.payback.forEach((p, i) => expect(t10[i][4]).toBe(fmt(p.simple_years)));
+  const years = econ.payback.map(p => p.simple_years);
+  const lo = Math.floor(Math.min(...years)), hi = Math.round(Math.max(...years));
+  const summary = article.querySelector('.summary').textContent;
+  expect(summary).toContain(`about ${lo} to ${hi} years of exports repay`);
+  expect(summary).toContain(`fee of about USD ${fmt(econ.breakeven.discounted_fee_usd_per_mmbtu, 2)} per MMBtu`);
+  expect(article.querySelectorAll('#figure-14 .pt')).toHaveLength(econ.payback.length);
+});
+
+test('the build times in Section 3 match the project table', () => {
+  const text = article.querySelector('#s3').parentElement.textContent;
+  const months = Object.fromEntries(trade.build_times.map(b => [b.LNG_PROJECT_ID, b.MONTHS]));
+  expect(text).toContain(`Cameron LNG took ${months.cameron_lng_t1_3} months and Golden Pass ${months.golden_pass_lng}`);
+  expect(text).toContain(`Plaquemines Phase 1 ${months.plaquemines_p1}`);
 });

@@ -7,6 +7,10 @@ Inputs live in ``assets/articles/lng-export-terminals-megaproject-cost-and-const
 * ``lng_cost_model.json``: written by digitalmodel
   (``python -m digitalmodel.economics.lng_terminal_cost``).
 * ``lng_train_balance.json``: written by digitalmodel's train energy layer.
+* ``lng_trade.json``: exported by worldenergydata
+  (``python -m worldenergydata.cost.lng_trade``).
+* ``lng_export_economics.json``: written by digitalmodel
+  (``python -m digitalmodel.economics.lng_export_economics``).
 * ``land_world_110m.json`` and ``land_gulf_50m.json``: simplified Natural Earth
   land (public domain), made by ``--land-source`` from the Natural Earth GeoJSON.
 
@@ -688,6 +692,344 @@ PUBLISHED = {  # factor -> published comparison, OIES NG 137 (2018), ref 12
 }
 
 
+# ---------------------------------------------------------------------------
+# Operating cost and exports (Sections 6 and 7)
+# ---------------------------------------------------------------------------
+
+R = lambda n: f'<a href="#ref-{n}">[{n}]</a>'  # noqa: E731
+
+
+def _obs(trade: dict, series: str, scope: str, period: str) -> float:
+    for r in trade["observations"]:
+        if r["SERIES"] == series and r["SCOPE"] == scope and r["PERIOD"] == period:
+            return float(r["VALUE"])
+    raise KeyError((series, scope, period))
+
+
+def opex_rows(econ: dict, trade: dict) -> list[dict]:
+    """Rows of Figure 10, each a value or a range in USD per MMBtu."""
+    o = econ["operating_cost"]
+    hh = econ["inputs"]["prices"]["henry_hub_usd_per_mmbtu"]["value"]
+    vg = _obs(trade, "om_expense", "Venture Global", "2025") / _obs(trade, "lng_exported", "Venture Global", "2025")
+    ch24 = _obs(trade, "om_expense", "Cheniere", "2024") / _obs(trade, "lng_loaded", "Cheniere", "2024")
+    return [
+        {"label": "Fuel and shrink", "note": f"{o['fuel_share_of_feed']:.0%} of feed gas at Henry Hub USD {num(hh, 2)}", "kind": "fuel", "lo": 0.0, "hi": o["fuel_usd_per_mmbtu"]},
+        {"label": "Operations and maintenance", "note": "Cheniere 2025, all its plants", "kind": "om", "lo": 0.0, "hi": o["fixed_usd_per_mmbtu"]},
+        {"label": "Operating cost, gas excluded", "note": "sum of the two above", "kind": "total", "lo": 0.0, "hi": o["total_usd_per_mmbtu"], "split": o["fuel_usd_per_mmbtu"]},
+        {"label": "Check: Cheniere O&M 2024", "note": "same basis, a year earlier", "kind": "om", "lo": 0.0, "hi": ch24},
+        {"label": "Check: Venture Global O&M 2025", "note": "Calcasieu Pass and Plaquemines", "kind": "om", "lo": 0.0, "hi": vg},
+        {"label": "Fixed fee in US contracts", "note": "Sabine Pass SPAs; pays for the plant", "kind": "range", "lo": _obs(trade, "fixed_fee", "Sabine Pass lowest", "2014"), "hi": _obs(trade, "fixed_fee", "Sabine Pass highest", "2014")},
+        {"label": "Levelised cost with capital", "note": "North America, operating plants (GECF)", "kind": "ref", "lo": 0.0, "hi": _obs(trade, "levelised_liquefaction_cost", "North America operating", "2026")},
+    ]
+
+
+def opex_chart(econ: dict, trade: dict) -> str:
+    rows = opex_rows(econ, trade)
+    x0, x1, vmax = 300.0, 720.0, 3.5
+    X = lambda v: x0 + v / vmax * (x1 - x0)  # noqa: E731
+    rh, top = 40, 40
+    H = top + rh * len(rows) + 50
+    desc = "; ".join(
+        f"{r['label']}: " + (f"{num(r['lo'], 2)} to {num(r['hi'], 2)}" if r["kind"] == "range" else num(r["hi"], 2)) for r in rows
+    )
+    out = [
+        f'<svg class="chart" viewBox="0 0 760 {H}" role="img" aria-labelledby="fo-t fo-d" xmlns="http://www.w3.org/2000/svg" {FONT}>',
+        '<title id="fo-t">Figure 10. Operating cost of a US Gulf Coast terminal per MMBtu of LNG, set against the fee that pays for the plant</title>',
+        f'<desc id="fo-d">Horizontal bars in US dollars per MMBtu. {escape(desc)}.</desc>',
+        f'<rect class="c-bg" width="760" height="{H}"/>',
+    ]
+    v = 0.0
+    while v <= vmax + 1e-9:
+        out.append(f'<line class="c-grid" x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{top - 6}" y2="{top + rh * len(rows)}"/>')
+        out.append(t(X(v), top + rh * len(rows) + 18, num(v, 1), "c-mut", "middle"))
+        v += 0.5
+    out.append(t((x0 + x1) / 2, top + rh * len(rows) + 40, "USD per MMBtu of LNG loaded", "c-ink", "middle"))
+    out.append(t(x0, 22, "Operating cost (gas excluded)", "c-ink", extra=' font-weight="600"'))
+    out.append(f'<rect class="t-lo" x="{x0 + 200}" y="12" width="14" height="12" rx="2"/>')
+    out.append(t(x0 + 220, 22, "fuel", "c-ink"))
+    out.append(f'<rect class="b-bar" x="{x0 + 260}" y="12" width="14" height="12" rx="2"/>')
+    out.append(t(x0 + 280, 22, "O&M", "c-ink"))
+    out.append(f'<rect class="t-hi" x="{x0 + 330}" y="12" width="14" height="12" rx="2"/>')
+    out.append(t(x0 + 350, 22, "capital", "c-ink"))
+    for i, r in enumerate(rows):
+        y = top + i * rh
+        out.append(t(288, y + 15, r["label"], "c-ink", "end", ' font-weight="600"' if r["kind"] == "total" else ""))
+        out.append(t(288, y + 30, r["note"], "c-mut", "end", ' font-size="11"'))
+        title = f"{r['label']}: " + (f"USD {num(r['lo'], 2)} to {num(r['hi'], 2)}" if r["kind"] == "range" else f"USD {num(r['hi'], 2)}") + " per MMBtu"
+        out.append(f'<g class="pt"><title>{escape(title)}</title>')
+        if r["kind"] == "total":
+            out.append(f'<rect class="t-lo" x="{x0:.1f}" y="{y + 6}" width="{X(r["split"]) - x0:.1f}" height="20" rx="2"/>')
+            out.append(f'<rect class="b-bar" x="{X(r["split"]):.1f}" y="{y + 6}" width="{X(r["hi"]) - X(r["split"]):.1f}" height="20" rx="2"/>')
+        elif r["kind"] == "range":
+            out.append(f'<rect class="t-hi" x="{X(r["lo"]):.1f}" y="{y + 6}" width="{X(r["hi"]) - X(r["lo"]):.1f}" height="20" rx="2"/>')
+        else:
+            cls = {"fuel": "t-lo", "om": "b-bar", "ref": "t-hi"}[r["kind"]]
+            out.append(f'<rect class="{cls}" x="{x0:.1f}" y="{y + 6}" width="{X(r["hi"]) - x0:.1f}" height="20" rx="2"/>')
+        out.append("</g>")
+        label = f"{num(r['lo'], 2)} to {num(r['hi'], 2)}" if r["kind"] == "range" else num(r["hi"], 2)
+        out.append(t(X(r["hi"]) + 6, y + 21, label, "c-ink"))
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+def exports_chart(trade: dict) -> str:
+    hist = trade["us_exports_bcfd"]
+    fc = trade["us_exports_forecast_bcfd"]
+    years = sorted(hist) + sorted(fc)
+    x0, x1, y0, y1, vmax = 60.0, 740.0, 300.0, 50.0, 20.0
+    bw = (x1 - x0) / len(years)
+    Y = lambda v: y0 - v / vmax * (y0 - y1)  # noqa: E731
+    desc = "; ".join(f"{y}: {num(hist[y], 1)}" for y in sorted(hist)) + "; forecast " + "; ".join(f"{y}: {num(fc[y], 1)}" for y in sorted(fc))
+    out = [
+        '<svg class="chart" viewBox="0 0 760 360" role="img" aria-labelledby="fe-t fe-d" xmlns="http://www.w3.org/2000/svg" ' + FONT + ">",
+        "<title id=\"fe-t\">Figure 11. US LNG exports by year, with EIA's forecast for 2026 and 2027</title>",
+        f'<desc id="fe-d">Column chart of US LNG exports in billion cubic feet per day. {escape(desc)}.</desc>',
+        '<rect class="c-bg" width="760" height="360"/>',
+    ]
+    for v in range(0, int(vmax) + 1, 5):
+        out.append(f'<line class="c-grid" x1="{x0}" x2="{x1}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>')
+        out.append(t(x0 - 8, Y(v) + 4, str(v), "c-mut", "end"))
+    out.append(t(12, 30, "Bcf/d", "c-mut"))
+    for i, y in enumerate(years):
+        x = x0 + i * bw + bw * 0.15
+        w = bw * 0.7
+        v = hist.get(y, fc.get(y))
+        cls = "bb-op" if y in hist else "bb-pre"
+        kind = "actual" if y in hist else "EIA forecast"
+        out.append(f'<g class="pt"><title>{y}: {num(v, 1)} Bcf/d ({kind})</title><rect class="{cls}" x="{x:.1f}" y="{Y(v):.1f}" width="{w:.1f}" height="{y0 - Y(v):.1f}"/></g>')
+        out.append(t(x + w / 2, Y(v) - 6, num(v, 1), "c-ink", "middle", ' font-size="12"'))
+        out.append(t(x + w / 2, y0 + 18, y, "c-mut", "middle", ' font-size="12"'))
+    out.append(f'<line class="c-base" x1="{x0}" x2="{x1}" y1="{y0}" y2="{y0}"/>')
+    out.append(f'<rect class="bb-op" x="{x0 + 10}" y="40" width="14" height="12"/>')
+    out.append(t(x0 + 30, 51, "actual, EIA annual series", "c-ink"))
+    out.append(f'<rect class="bb-pre" x="{x0 + 220}" y="40" width="14" height="12"/>')
+    out.append(t(x0 + 240, 51, "EIA forecast, December 2026", "c-ink"))
+    out.append(t(x0, 344, f"In 2025, {num(hist['2025'], 1)} Bcf/d was {num(trade['exporters_mt']['2025']['United States'], 1)} million tonnes of LNG (IGU).", "c-mut", extra=' font-size="12"'))
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+REGIONS = ("Europe", "Asia", "Middle East and Africa", "Americas")
+
+
+def destinations_chart(trade: dict) -> str:
+    shares = trade["region_share_pct"]
+    periods = sorted(shares)
+    x0, x1 = 90.0, 740.0
+    classes = ("bb-op", "bb-fid", "stk-a", "stk-b")
+    desc = " ".join(f"{p}: " + ", ".join(f"{r} {num(shares[p][r], 0)}%" for r in REGIONS) + "." for p in periods)
+    top5 = sorted(trade["destinations_mmcf"]["2025"].items(), key=lambda kv: -kv[1])[:6]
+    desc += " Largest buyers in 2025, Bcf/d: " + ", ".join(f"{c} {num(v / 1e3 / 365, 1)}" for c, v in top5) + "."
+    out = [
+        '<svg class="chart" viewBox="0 0 760 330" role="img" aria-labelledby="fd-t fd-d" xmlns="http://www.w3.org/2000/svg" ' + FONT + ">",
+        "<title id=\"fd-t\">Figure 12. Where US LNG went: share of exports by region, 2024 and 2025, and the largest buyers in 2025</title>",
+        f'<desc id="fd-d">Stacked bars of US LNG exports by destination region. {escape(desc)}</desc>',
+        '<rect class="c-bg" width="760" height="330"/>',
+    ]
+    for i, p in enumerate(periods):
+        y = 40 + i * 56
+        out.append(t(x0 - 10, y + 22, p, "c-ink", "end", ' font-weight="600"'))
+        x = x0
+        for r, cls in zip(REGIONS, classes):
+            w = shares[p][r] / 100 * (x1 - x0)
+            out.append(f'<g class="pt"><title>{p}, {r}: {num(shares[p][r], 1)}%</title><rect class="{cls}" x="{x:.1f}" y="{y}" width="{w:.1f}" height="32"/></g>')
+            if w > 90:
+                out.append(t(x + 6, y + 21, f"{r.split(' ')[0]} {num(shares[p][r], 0)}%", "c-ink", extra=' font-size="12"'))
+            x += w
+    lx = x0
+    for r, cls in zip(REGIONS, classes):
+        out.append(f'<rect class="{cls}" x="{lx:.1f}" y="160" width="14" height="12"/>')
+        out.append(t(lx + 20, 171, r, "c-ink", extra=' font-size="12"'))
+        lx += 40 + len(r) * 7
+    out.append(t(x0, 204, "Largest buyers of US LNG in 2025 (Bcf/d)", "c-ink", extra=' font-weight="600"'))
+    vmax = top5[0][1] / 1e3 / 365
+    for i, (c, v) in enumerate(top5):
+        col, rr = i % 3, i // 3
+        bx, by = x0 + col * 220, 222 + rr * 44
+        b = v / 1e3 / 365
+        out.append(t(bx, by + 12, c, "c-ink", extra=' font-size="12"'))
+        out.append(f'<g class="pt"><title>{escape(c)}: {num(b, 2)} Bcf/d in 2025</title><rect class="b-track" x="{bx}" y="{by + 18}" width="150" height="9" rx="2"/><rect class="b-bar" x="{bx}" y="{by + 18}" width="{150 * b / vmax:.1f}" height="9" rx="2"/></g>')
+        out.append(t(bx + 158, by + 27, num(b, 2), "c-ink", extra=' font-size="12"'))
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+def route_label(name: str) -> str:
+    return name.replace("US Gulf to ", "")
+
+
+def delivered_chart(econ: dict) -> str:
+    routes = econ["routes"]
+    hh = econ["inputs"]["prices"]
+    gas = hh["hh_multiplier"]["value"] * hh["henry_hub_usd_per_mmbtu"]["value"]
+    fee = hh["fixed_fee_usd_per_mmbtu"]["value"]
+    x0, x1, vmax = 250.0, 720.0, 14.0
+    X = lambda v: x0 + v / vmax * (x1 - x0)  # noqa: E731
+    rh, top = 58, 50
+    H = top + rh * len(routes) + 56
+    desc = "; ".join(
+        f"{route_label(r['route'])}: gas {num(gas, 2)}, fee {num(fee, 2)}, shipping {num(r['shipping_usd_per_mmbtu'], 2)}, delivered {num(r['delivered_cost_usd_per_mmbtu'], 2)} against a price of {num(r['destination_price_usd_per_mmbtu'], 2)}"
+        for r in routes
+    )
+    out = [
+        f'<svg class="chart" viewBox="0 0 760 {H}" role="img" aria-labelledby="fc-t fc-d" xmlns="http://www.w3.org/2000/svg" {FONT}>',
+        "<title id=\"fc-t\">Figure 13. From Henry Hub to the buyer: what a US cargo costs to deliver and what it sold for, 2025 prices</title>",
+        f'<desc id="fc-d">Stacked bars in US dollars per MMBtu delivered. {escape(desc)}.</desc>',
+        f'<rect class="c-bg" width="760" height="{H}"/>',
+    ]
+    for v in range(0, int(vmax) + 1, 2):
+        out.append(f'<line class="c-grid" x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{top - 6}" y2="{top + rh * len(routes)}"/>')
+        out.append(t(X(v), top + rh * len(routes) + 18, str(v), "c-mut", "middle"))
+    out.append(t((x0 + x1) / 2, top + rh * len(routes) + 42, "USD per MMBtu delivered", "c-ink", "middle"))
+    lx = 40.0
+    for cls, lab in (("stk-b", "gas, 115% of Henry Hub"), ("b-bar", "fixed fee"), ("t-hi", "shipping and boil-off")):
+        out.append(f'<rect class="{cls}" x="{lx:.0f}" y="14" width="14" height="12" rx="2"/>')
+        out.append(t(lx + 20, 25, lab, "c-ink", extra=' font-size="12"'))
+        lx += 40 + len(lab) * 6.5
+    out.append(f'<line class="q50" x1="{lx:.0f}" x2="{lx:.0f}" y1="10" y2="28"/>')
+    out.append(t(lx + 6, 25, "price at destination", "c-ink", extra=' font-size="12"'))
+    for i, r in enumerate(routes):
+        y = top + i * rh
+        out.append(t(238, y + 18, route_label(r["route"]), "c-ink", "end"))
+        days = r.get("one_way_days")
+        out.append(t(238, y + 33, f"margin USD {num(r['margin_usd_per_mmbtu'], 2)}", "c-mut", "end", ' font-size="11"'))
+        segs = ((0, gas, "stk-b", "gas"), (gas, gas + fee, "b-bar", "fixed fee"), (gas + fee, r["delivered_cost_usd_per_mmbtu"], "t-hi", "shipping"))
+        for a, b, cls, lab in segs:
+            out.append(f'<g class="pt"><title>{escape(route_label(r["route"]))}, {lab}: USD {num(b - a, 2)}</title><rect class="{cls}" x="{X(a):.1f}" y="{y + 4}" width="{X(b) - X(a):.1f}" height="26"/></g>')
+        out.append(t(X(r["delivered_cost_usd_per_mmbtu"]) + 4, y + 22, num(r["delivered_cost_usd_per_mmbtu"], 2), "c-ink", extra=' font-size="12"'))
+        px = X(r["destination_price_usd_per_mmbtu"])
+        out.append(f'<line class="q50" x1="{px:.1f}" x2="{px:.1f}" y1="{y}" y2="{y + 34}"/>')
+        out.append(t(px + 4, y + 46, f"{'JKM' if 'Japan' in r['route'] else 'TTF'} {num(r['destination_price_usd_per_mmbtu'], 2)}", "c-ink", extra=' font-size="12"'))
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+def payback_chart(econ: dict) -> str:
+    cases = econ["payback"]
+    capex = cases[0]["capex_usd"] / 1e9
+    years = len(cases[0]["cumulative_cash_usd_bn"]) - 1
+    x0, x1, y0, y1 = 70.0, 640.0, 300.0, 40.0
+    vmin, vmax = -math.ceil(capex / 4) * 4, 16.0
+    X = lambda v: x0 + v / years * (x1 - x0)  # noqa: E731
+    Y = lambda v: y0 - (v - vmin) / (vmax - vmin) * (y0 - y1)  # noqa: E731
+    desc = "; ".join(f"fee USD {num(c['fee_usd_per_mmbtu'], 2)}: pays back in {num(c['simple_years'], 1)} years" for c in cases)
+    out = [
+        '<svg class="chart" viewBox="0 0 760 350" role="img" aria-labelledby="fp-t fp-d" xmlns="http://www.w3.org/2000/svg" ' + FONT + ">",
+        "<title id=\"fp-t\">Figure 14. How many years of exports pay back the build: cumulative cash to the plant owner from the fixed fee</title>",
+        f'<desc id="fp-d">Line chart, cumulative cash in 2026 US dollars, billions, against years of operation, starting at minus {num(capex, 1)} billion. Not discounted. {escape(desc)}.</desc>',
+        '<rect class="c-bg" width="760" height="350"/>',
+    ]
+    v = vmin
+    while v <= vmax + 1e-9:
+        out.append(f'<line class="{"c-base" if v == 0 else "c-grid"}" x1="{x0}" x2="{x1}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>')
+        out.append(t(x0 - 8, Y(v) + 4, num(v, 0), "c-mut", "end"))
+        v += 4
+    for yr in range(0, years + 1, 5):
+        out.append(t(X(yr), y0 + 18, str(yr), "c-mut", "middle"))
+    out.append(t((x0 + x1) / 2, y0 + 40, "Years of exports after start-up", "c-ink", "middle"))
+    out.append(t(12, 26, "Cumulative cash, 2026 USD billion (not discounted)", "c-mut"))
+    classes = ("l-ot", "l-us", "l-au")
+    for c, cls in zip(cases, classes):
+        pts = " ".join(f"{X(i):.1f},{Y(v):.1f}" for i, v in enumerate(c["cumulative_cash_usd_bn"]))
+        out.append(f'<g class="pt"><title>Fee USD {num(c["fee_usd_per_mmbtu"], 2)} per MMBtu: pays back in {num(c["simple_years"], 1)} years</title><polyline fill="none" class="{cls}" stroke-width="3" points="{pts}"/></g>')
+        end = c["cumulative_cash_usd_bn"][-1]
+        out.append(t(x1 + 8, Y(end) + 4, f"USD {num(c['fee_usd_per_mmbtu'], 2)} fee", "c-ink", extra=' font-size="12"'))
+        sx = X(c["simple_years"])
+        out.append(f'<circle class="bb-dot" cx="{sx:.1f}" cy="{Y(0):.1f}" r="4"/>')
+        out.append(t(sx, Y(0) - 10 - 14 * classes.index(cls), f"{num(c['simple_years'], 1)} y", "c-ink", "middle", ' font-size="12"'))
+    out.append(t(X(years * 0.55), Y(vmin) - 8, f"Lines start at minus the build cost, USD {num(capex, 1)} bn", "c-mut", extra=' font-size="12"'))
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+def export_blocks(econ: dict, trade: dict) -> dict[str, str]:
+    out: dict[str, str] = {}
+    o = econ["operating_cost"]
+    out["fig-opex"] = figure(
+        10, opex_chart(econ, trade),
+        "Operating cost of a US Gulf Coast terminal per MMBtu of LNG, set against the fee that pays for the plant",
+        "Operating cost excludes the gas itself. Fuel and shrink: EIA's estimate that about 14% of feed gas is used in liquefaction "
+        f"{R(131)}, valued at the 2025 Henry Hub average {R(125)}. Operations and maintenance: operating and maintenance expense divided by LNG loaded, "
+        f"from Cheniere's 2025 annual report {R(128)} and Venture Global's 2025 results {R(130)}; Cheniere's figure covers all its plants, its regas terminal and pipelines. "
+        f"Fixed fees: the Sabine Pass sale and purchase agreements {R(129)}. Levelised cost: GECF's capacity-weighted median for operating North American plants, which includes the return on capital {R(132)}. "
+        f"Calculation: digitalmodel export economics {R(101)}.",
+    )
+    out["fig-exports"] = figure(
+        11, exports_chart(trade),
+        "US LNG exports by year, with EIA's forecast for 2026 and 2027",
+        f"Annual exports from EIA's series in million cubic feet, divided by the days in each year {R(117)}; 2025 matches EIA's stated 15.1 Bcf/d {R(118)}. "
+        f"Forecasts: EIA Short-Term Energy Outlook, December 2026 {R(119)}. Conversion to tonnes uses IGU's factors {R(121)}.",
+    )
+    out["fig-destinations"] = figure(
+        12, destinations_chart(trade),
+        "Where US LNG went: share of exports by region, 2024 and 2025, and the largest buyers in 2025",
+        "Smaller shares, 2024 then 2025: " + "; ".join(f"{r} {num(trade['region_share_pct']['2024'][r], 1)}% and {num(trade['region_share_pct']['2025'][r], 1)}%" for r in REGIONS[2:]) + ". "
+        f"Shares are this article's sums of EIA's exports by destination country, grouped by region {R(123)}; EIA states Europe took 68% from January to November 2025 {R(124)}. "
+        f"Buyers' volumes are EIA's 2025 totals in million cubic feet divided by 365 {R(123)}.",
+    )
+    route_rows = []
+    for r in econ["routes"]:
+        days = next(x for x in econ["inputs"]["routes"] if x["name"] == r["route"])["one_way_days"]["value"]
+        assumed = "Assumption" in next(x for x in econ["inputs"]["routes"] if x["name"] == r["route"])["one_way_days"]["source"]
+        route_rows.append(row([
+            escape(route_label(r["route"])),
+            f"{num(days, 0)}{' (assumed)' if assumed else ''}",
+            num(r["shipping_usd_per_mmbtu"], 2),
+            num(r["delivered_cost_usd_per_mmbtu"], 2),
+            num(r["destination_price_usd_per_mmbtu"], 2),
+            num(r["margin_usd_per_mmbtu"], 2),
+            num(r["destination_value_usd"] / 1e6, 0),
+        ], left={0}, header_first=True))
+    s = econ["sales"]
+    ship = econ["inputs"]["ship"]
+    out["tbl-cargo"] = html_table(
+        "table-9",
+        f"Table 9. What one US cargo is worth: a {num(ship['cargo_m3']['value'], 0)} m³ carrier of about {num(econ['cargo_loaded_mmbtu'] / 1e6, 2)} million MMBtu, at 2025 prices",
+        ["Route", "Days one way", "Shipping, USD/MMBtu", "Delivered cost, USD/MMBtu", "Price at destination, USD/MMBtu", "Margin, USD/MMBtu", "Cargo value at destination, USD million"],
+        route_rows,
+        f"At the terminal gate the same cargo is worth about USD {num(s['cargo_fob_value_usd'] / 1e6, 0)} million: USD {num(s['fob_usd_per_mmbtu'], 2)} per MMBtu, which is 115% of the 2025 Henry Hub average plus a USD {num(econ['inputs']['prices']['fixed_fee_usd_per_mmbtu']['value'], 2)} fixed fee {R(121)}, {R(125)}, {R(128)}. "
+        f"Cargo energy: 174,000 m³ at 52 MMBtu per tonne and 2.222 m³ per tonne of LNG {R(121)}, full ship, so an upper bound. Shipping: charter at USD {num(ship['charter_usd_per_day']['value'], 0)} a day for the round trip, the level two-stroke carriers earned in late 2025 {R(121)}, "
+        f"boil-off of 0.1% of the cargo a day on the laden leg {R(121)}, and USD 0.7 million for a Panama round trip {R(133)}. Voyage days to Japan are IGU's {R(121)}. "
+        f"No public voyage time from the Gulf Coast to northwest Europe was found, so 12 days is this article's assumption. Prices: JKM {R(121)} and TTF {R(127)}, 2025 averages. JKM is a delivered-ex-ship price; TTF is a hub price, so the Europe margin also has to cover regasification, which is not deducted. Calculation: {R(101)}.",
+        left={0},
+    )
+    out["fig-delivered"] = figure(
+        13, delivered_chart(econ),
+        "From Henry Hub to the buyer: what a US cargo costs to deliver and what it sold for, 2025 prices",
+        f"Each bar is one cargo on one route, in the cost stack of a US sale and purchase agreement: 115% of Henry Hub for the gas and fuel {R(128)}, a fixed fee {R(121)}, then shipping and boil-off (Table 9). The black line is the 2025 average price at the destination {R(121)}, {R(127)}. "
+        f"Margins are before regasification for Europe and before any trading cost. Calculation: {R(101)}.",
+    )
+    b = econ["breakeven"]
+    pay_rows = []
+    for c in econ["payback"]:
+        disc = "not within 60 years" if c["discounted_years"] is None else f"{num(c['discounted_years'], 0)} years"
+        pay_rows.append(row([
+            f"USD {num(c['fee_usd_per_mmbtu'], 2)} ({escape(c['label'])})",
+            num(c["fee_revenue_usd_per_year"] / 1e9, 2),
+            num(c["fixed_opex_usd_per_year"] / 1e9, 2),
+            num(c["annual_cash_usd"] / 1e9, 2),
+            num(c["simple_years"], 1),
+            disc,
+        ], left={0}, header_first=True))
+    out["tbl-payback"] = html_table(
+        "table-10",
+        f"Table 10. Payback of a typical USD {num(econ['inputs']['plant']['capex_usd']['value'] / 1e9, 1)} billion, 10 mtpa terminal on its fixed fee",
+        ["Fixed fee per MMBtu", "Fee revenue, USD bn a year", "O&M, USD bn a year", "Cash to the owner, USD bn a year", "Simple payback, years", f"Payback at {b['discount_rate']:.0%} a year"],
+        pay_rows,
+        f"Build cost: the cost tool's median for a 10 mtpa North American plant in 2026 dollars (Table 8). Fee revenue: {num(econ['inputs']['plant']['contracted_share']['value'] * 100, 0)}% of nameplate output under contract {R(128)}, at {num(econ['annual_mmbtu'] / 1e6, 0)} million MMBtu a year. "
+        f"O&M: USD {num(o['fixed_usd_per_mmbtu'], 2)} per MMBtu on all output {R(128)}. Gas and fuel pass through at 115% of Henry Hub and are left out. "
+        f"No tax, no financing, no time to build, and no income from uncontracted cargoes. The {b['discount_rate']:.0%} discount rate is this article's assumption, not a cited figure. "
+        f"Fee that repays the build over a {b['contract_years']}-year contract: USD {num(b['simple_fee_usd_per_mmbtu'], 2)} undiscounted, USD {num(b['discounted_fee_usd_per_mmbtu'], 2)} at {b['discount_rate']:.0%}. Calculation: {R(101)}.",
+        left={0},
+    )
+    out["fig-payback"] = figure(
+        14, payback_chart(econ),
+        "How many years of exports pay back the build: cumulative cash to the plant owner from the fixed fee",
+        f"Each line starts at the build cost at start-up and adds the yearly cash in Table 10. Fees are the lowest and highest Sabine Pass fees {R(129)} and IGU's assumed fee {R(121)}. Not discounted; discounted values are in Table 10. Calculation: {R(101)}.",
+    )
+    return out
+
+
 def figure(n: int, svg: str, title: str, caption: str) -> str:
     return (
         f'<figure id="figure-{n}">\n<div class="fig-scroll">{svg}</div>\n'
@@ -714,6 +1056,8 @@ def blocks() -> dict[str, str]:
     model = json.loads((DATA / "lng_cost_model.json").read_text(encoding="utf-8"))
     train = json.loads((DATA / "lng_train_balance.json").read_text(encoding="utf-8"))
     status = {r["LNG_PROJECT_ID"]: r for r in read_csv("lng_post_fid_status.csv")}
+    econ = json.loads((DATA / "lng_export_economics.json").read_text(encoding="utf-8"))
+    trade = json.loads((DATA / "lng_trade.json").read_text(encoding="utf-8"))
     out: dict[str, str] = {}
     all3 = ("operating", "post_fid", "pre_fid")
     totals = {k: _cap([p for p in layers if p["LAYER"] == k]) for k in all3}
@@ -857,6 +1201,7 @@ def blocks() -> dict[str, str]:
         "Each bar changes one input of the typical case in Table 8 and keeps the rest. Capacity runs from 5 to 20 mtpa; the region bars move the plant to Australia or another region and quote it on the basis those projects reported, including upstream (Table 7); "
         "brownfield uses its fitted multiplier, whose range includes no change; estimate uncertainty is the 80% prediction range; overrun after FID spans the 10th to 90th percentile of completed North American projects (Figure 7). No floating bar is drawn: one project carries that factor. Bars do not add.",
     )
+    out.update(export_blocks(econ, trade))
     return out
 
 

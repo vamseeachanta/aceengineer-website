@@ -1,0 +1,427 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A levelised cost walk-through for a fixed offshore wind farm. Trace the cost of a monopile, test an output loss and compare fixed and floating wind on the same basis.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="What fixed offshore wind costs per megawatt hour">
+    <meta property="og:description" content="A levelised cost walk-through for a fixed offshore wind farm. Trace the cost of a monopile, test an output loss and compare fixed and floating wind on the same basis.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/what-fixed-offshore-wind-costs-levelised-cost-walk-through.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="What fixed offshore wind costs per megawatt hour">
+    <meta name="twitter:description" content="A levelised cost walk-through for a fixed offshore wind farm. Trace the cost of a monopile, test an output loss and compare fixed and floating wind on the same basis.">
+
+    <title>What fixed offshore wind costs per megawatt hour | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/what-fixed-offshore-wind-costs-levelised-cost-walk-through.html#article",
+    "headline": "What fixed offshore wind costs per megawatt hour",
+    "description": "A levelised cost walk-through for a fixed offshore wind farm. Trace the cost of a monopile, test an output loss and compare fixed and floating wind on the same basis.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-17",
+    "dateModified": "2026-12-17",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/what-fixed-offshore-wind-costs-levelised-cost-walk-through.html",
+    "articleSection": "Energy Street · Megaproject costs",
+    "wordCount": "2415"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "What fixed offshore wind costs per megawatt hour",
+            "item": "https://www.aceengineer.com/blog/what-fixed-offshore-wind-costs-levelised-cost-walk-through.html"
+        }
+    ]
+}
+    </script>
+
+    <include src="partials/megaproject-cost-style.html"></include>
+</head>
+<body>
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-what-fixed-offshore-wind-costs-levelised-cost-walk-through" class="ae-article-scope cost-report">
+<div class="page"><main id="main">
+<article id="article">
+<p class="label">Energy Street · Megaproject costs · Part 2</p>
+<h1>What fixed offshore wind costs per megawatt hour</h1>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<ul>
+<li><strong>The US fixed offshore wind reference farm costs USD 116.60 per megawatt hour in 2023 dollars.</strong> Of that, USD 85.16 pays for capital and USD 31.43 for operations and maintenance. The <a href="#s3">calculation</a> rounds to the published USD 117 per MWh <a href="#ref-1">[1]</a>.</li>
+<li><strong>The electrical system costs more per MWh than the structure that holds up the turbine.</strong> The cables and grid connection account for USD 19.94. The support structure and foundation account for USD 12.40 (<a href="#figure-1">Figure 1</a>).</li>
+<li><strong>A small loss of production can cancel a saving on the foundation.</strong> Cutting the support and foundation budget by 10% saves USD 47.28 million across the farm. Losing 1.06% of annual output would use up that saving (<a href="#s5">Section 5</a>).</li>
+<li><strong>Site conditions matter when comparing fixed and floating wind.</strong> In the same public study, changing the costs first adds USD 24.22 per MWh. Changing the output next adds USD 39.94 per MWh (<a href="#table-3">Table 3</a>).</li>
+</ul>
+</section>
+
+<aside class="series" aria-label="Megaproject costs series">
+<p><strong>Megaproject costs</strong> · The Deckhand Chronicles</p>
+<ol>
+<li><a href="what-floating-wind-costs-levelised-cost-walk-through.html">What floating wind costs</a> · Offshore wind farms, Part 9</li>
+<li aria-current="page">What fixed offshore wind costs per megawatt hour (this article)</li>
+</ol>
+<p><a href="megaproject-cost-trends.html">Trends across projects</a> · <a href="megaproject-cost-trends/series-road-map.html#walk-throughs">Series road map and public sources</a></p>
+</aside>
+
+<nav aria-label="Contents"><p class="small"><a href="#s1">1. The cost measure</a> · <a href="#s2">2. The farm</a> · <a href="#s3">3. From kW to MWh</a> · <a href="#s4">4. Sensitivities</a> · <a href="#s5">5. The break-even point</a> · <a href="#s6">6. Fixed and floating</a> · <a href="#s7">7. Public prices</a> · <a href="#s8">8. Limits</a> · <a href="#references">References</a></p></nav>
+
+<section aria-labelledby="s1">
+<h2 id="s1">1. What does the foundation cost per MWh?</h2>
+<p>Consider a design review for a wind farm on monopiles. Each turbine stands on a steel pile driven into the seabed. Suppose the design team finds a way to reduce the cost of the support structure and foundation. How much can it afford to spend on installation or lose in production before the saving disappears?</p>
+<p>To answer that question we need to put the one-off cost of the steel and the annual value of the lost generation on the same basis. We use the National Renewable Energy Laboratory (NREL) fixed charge method <a href="#ref-1">[1, slide 15]</a>. It expresses capital as an annual cost. Dividing total annual cost by net annual generation gives the levelised cost of energy (LCOE).</p>
+<pre><code>Annual capital cost = installed capital × real fixed charge rate
+Annual cost = annual capital cost + annual operating cost
+LCOE = annual cost / net annual generation</code></pre>
+<p>The fixed charge rate covers repayment and the return on capital, with adjustments for tax and depreciation. Using the interest rate alone would leave out the repayment of capital. We keep costs in constant 2023 US dollars throughout the calculation.</p>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">2. The public base case</h2>
+<p>NREL modelled a farm off the US Northeast with a mature supply chain and a 2023 start. It published both the cost breakdown and the expected output after losses <a href="#ref-1">[1, slides 36, 43 and 64 to 66]</a>. This lets us check the result from the components up.</p>
+<div class="tbl-scroll">
+<table id="table-1">
+<caption>Table 1. NREL fixed offshore reference farm, 2023 USD [1]</caption>
+<thead><tr><th scope="col">Input</th><th scope="col">Value</th><th class="t" scope="col">Basis in the report</th></tr></thead>
+<tbody>
+<tr><th scope="row">Farm rating</th><td>50 × 12 MW = 600 MW</td><td class="t">Monopiles, 34 m water depth, 50 km from shore, slide 64</td></tr>
+<tr><th scope="row">Annual generation per MW</th><td>5,081 MWh gross<br>4,295 MWh net</td><td class="t">15.5% losses and 49.0% net capacity factor, rounded, slide 64</td></tr>
+<tr><th scope="row">Turbine</th><td>1,770 USD/kW</td><td class="t">Rotor and nacelle 1,487 plus tower 283, slide 65</td></tr>
+<tr><th scope="row">Balance of system</th><td>2,629 USD/kW</td><td class="t">Electrical works 1,267, support and foundation 788, assembly and installation 284, development and management 123, lease 167, slides 37 and 65</td></tr>
+<tr><th scope="row">Other capital costs</th><td>1,012 USD/kW</td><td class="t">Contingency 517, construction finance 240, removal bond 145, insurance 55 and commissioning 55, slide 65</td></tr>
+<tr><th scope="row">Total capital (CAPEX)</th><td>5,411 USD/kW</td><td class="t">1,770 + 2,629 + 1,012, slides 7, 37 and 65</td></tr>
+<tr><th scope="row">Operating cost (OPEX)</th><td>135 USD/kW per year</td><td class="t">Maintenance 113 plus operations 22, slides 41 and 66</td></tr>
+<tr><th scope="row">Finance</th><td>25 years<br>4.01% real cost of capital<br>6.76% real fixed charge rate</td><td class="t">After tax, slides 42 and 66</td></tr>
+</tbody>
+</table>
+<p class="tnote">We use the published net generation directly. The loss percentage and capacity factor have less precision. The appendix groups installation differently from slide 37. The appendix lines in the balance of system add to 2,462 USD/kW. The 167 USD/kW lease on slide 37 brings them to the published subtotal of 2,629.</p>
+</div>
+<p><strong>Check on the capital total.</strong> Slide 43 prints USD 5,441 per kW. The components and the totals on slides 7, 37 and 65 give USD 5,411. We use the sum of the components. Using the other figure adds (5,441 − 5,411) × 0.0676 / 4.295 = USD 0.47 per MWh. Both results round to the report's USD 117 <a href="#ref-1">[1]</a>.</p>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">3. From USD per kW to USD per MWh</h2>
+<p>Start with a kilowatt of installed capacity. Since 1 MW equals 1,000 kW, net annual generation is 4,295 / 1,000 = 4.295 MWh per kW. The annual capital charge applies only to the capital lines in <a href="#table-1">Table 1</a>.</p>
+<pre><code>Capital per kW per year = 5,411 × 0.0676 = USD 365.7836
+Total per kW per year   = 365.7836 + 135 = USD 500.7836
+Capital per MWh         = 365.7836 / 4.295 = USD 85.16
+Operations per MWh      = 135 / 4.295      = USD 31.43
+Total per MWh           = 500.7836 / 4.295 = USD 116.60</code></pre>
+<p>Capital accounts for 365.7836 / 500.7836 = 73% of the annual cost. The total uses unrounded inputs, so the rounded parts can differ from it by a cent.</p>
+<p><strong>Check at farm scale.</strong> The 600,000 kW farm costs 600,000 × 5,411 = USD 3,246.6 million to build on this basis. Annual cost is 600,000 × 500.7836 = USD 300,470,160. Annual generation is 600 × 4,295 = 2,577,000 MWh. Dividing one by the other again gives USD 116.60 per MWh.</p>
+<figure id="figure-1">
+<div class="fig-scroll" tabindex="0" role="region" aria-label="Figure 1">
+<svg class="chart" viewBox="0 0 680 341" role="img" aria-labelledby="f1-title f1-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="f1-title">What each part of the fixed farm costs per MWh</title>
+<desc id="f1-desc">Operations and maintenance lead at USD 31.43 per MWh. The largest capital contribution is the turbine at USD 27.86, followed by electrical works at USD 19.94.</desc>
+<text x="20" y="29" text-anchor="start">2023 USD per MWh</text>
+<line x1="223" y1="55" x2="223" y2="328" class="grid" />
+<text x="223" y="47" text-anchor="middle">0</text>
+<line x1="333" y1="55" x2="333" y2="328" class="grid" />
+<text x="333" y="47" text-anchor="middle">10</text>
+<line x1="443" y1="55" x2="443" y2="328" class="grid" />
+<text x="443" y="47" text-anchor="middle">20</text>
+<line x1="553" y1="55" x2="553" y2="328" class="grid" />
+<text x="553" y="47" text-anchor="middle">30</text>
+<text x="14" y="82" text-anchor="start">Operating cost</text>
+<rect x="223" y="67" width="345.75" height="20" class="total" />
+<text x="654" y="82" text-anchor="end">31.43</text>
+<text x="14" y="120" text-anchor="start">Turbine</text>
+<rect x="223" y="105" width="306.44" height="20" class="bar" />
+<text x="654" y="120" text-anchor="end">27.86</text>
+<text x="14" y="158" text-anchor="start">Electrical works</text>
+<rect x="223" y="143" width="219.36" height="20" class="bar" />
+<text x="654" y="158" text-anchor="end">19.94</text>
+<text x="14" y="196" text-anchor="start">Other capital costs</text>
+<rect x="223" y="181" width="175.21" height="20" class="bar" />
+<text x="654" y="196" text-anchor="end">15.93</text>
+<text x="14" y="234" text-anchor="start">Support and foundation</text>
+<rect x="223" y="219" width="136.43" height="20" class="bar" />
+<text x="654" y="234" text-anchor="end">12.40</text>
+<text x="14" y="272" text-anchor="start">Development and lease</text>
+<rect x="223" y="257" width="50.21" height="20" class="bar" />
+<text x="654" y="272" text-anchor="end">4.56</text>
+<text x="14" y="310" text-anchor="start">Assembly and installation</text>
+<rect x="223" y="295" width="49.17" height="20" class="bar" />
+<text x="654" y="310" text-anchor="end">4.47</text>
+</svg>
+</div>
+<figcaption><p class="fig-title">Figure 1. What each part of the fixed farm costs per MWh</p>From Table 1. Multiply each capital line by 0.0676, then divide each annual cost by 4.295. Development and management plus the lease total 123 + 167 = 290 USD/kW.</figcaption>
+</figure>
+<p>The electrical works include array cables, export cables and the grid connection. Their cost is (477 + 532 + 258) × 0.0676 / 4.295 = USD 19.94 per MWh. The substructure and foundation contribute (232 + 556) × 0.0676 / 4.295 = USD 12.40 <a href="#ref-1">[1, slide 65]</a>. A review limited to the pile would miss the larger electrical cost.</p>
+<h3>Why the finance method matters</h3>
+<p>The <a href="what-floating-wind-costs-levelised-cost-walk-through.html#s1">floating wind walk-through</a> discounts cash flows. For constant annual costs and output, its simpler calculation can be written as a capital recovery factor. This Python check uses the real rate and life from Table 1.</p>
+<pre><code>def lcoe(capex, opex, output, rate):
+    return (capex * rate + opex) / output
+
+r = 0.0401
+recovery = r / (1 - (1 + r)**-25)
+print(round(lcoe(5411, 135, 4.295, recovery), 2))  # 112.16
+print(round(lcoe(5411, 135, 4.295, 0.0676), 2))    # 116.60</code></pre>
+<p>Simple repayment gives a factor of 6.41%. NREL's 6.76% includes its tax and depreciation treatment <a href="#ref-1">[1, slides 42 and 66]</a>. The difference is USD 4.44 per MWh with the same steel, wind and operating plan.</p>
+</section>
+
+<section aria-labelledby="s4">
+<h2 id="s4">4. Change one input at a time</h2>
+<p>We chose a 10% relative change in each input to compare their effects on equal terms. For example, a 10% reduction in the fixed charge rate takes it from 6.76% to 6.76% × 0.9 = 6.084%. For a component we change only that part of the capital bill. These are calculation tests, with no probability attached.</p>
+<div class="tbl-scroll">
+<table id="table-2">
+<caption>Table 2. LCOE in 2023 USD per MWh with all other inputs held at Table 1 values</caption>
+<thead><tr><th scope="col">Input varied</th><th scope="col">Base input</th><th scope="col">10% lower input</th><th scope="col">10% higher input</th></tr></thead>
+<tbody>
+<tr><th scope="row">Net generation</th><td>4.295 MWh/kW per year</td><td>129.55</td><td>106.00</td></tr>
+<tr><th scope="row">Real fixed charge rate</th><td>6.76%</td><td>108.08</td><td>125.11</td></tr>
+<tr><th scope="row">Annual operating cost</th><td>135 USD/kW</td><td>113.45</td><td>119.74</td></tr>
+<tr><th scope="row">Turbine</th><td>1,770 USD/kW</td><td>113.81</td><td>119.38</td></tr>
+<tr><th scope="row">Electrical works</th><td>1,267 USD/kW</td><td>114.60</td><td>118.59</td></tr>
+<tr><th scope="row">Support and foundation</th><td>788 USD/kW</td><td>115.36</td><td>117.84</td></tr>
+</tbody>
+</table>
+<p class="tnote">For a capital component of cost C, substitute 5,411 ± 0.10 × C for capital in Section 3. For the other rows multiply the named input by 0.9 or 1.1.</p>
+</div>
+<figure id="figure-2">
+<div class="fig-scroll" tabindex="0" role="region" aria-label="Figure 2">
+<svg class="chart" viewBox="0 0 680 336" role="img" aria-labelledby="f2-title f2-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="f2-title">Effect of changing each input by 10%</title>
+<desc id="f2-desc">Net generation changes unit cost by minus 10.60 to plus 12.96 USD per MWh. Changing the foundation and support cost moves it by only 1.24 either way.</desc>
+<text x="16" y="26" text-anchor="start">Change in USD per MWh</text>
+<text x="223" y="52" text-anchor="start">Lower cost</text>
+<text x="614" y="52" text-anchor="end">Higher cost</text>
+<line x1="245" y1="65" x2="245" y2="297" class="grid" />
+<text x="245" y="318" text-anchor="middle">−10</text>
+<line x1="320" y1="65" x2="320" y2="297" class="grid" />
+<text x="320" y="318" text-anchor="middle">−5</text>
+<line x1="395" y1="65" x2="395" y2="297" class="base" />
+<text x="395" y="318" text-anchor="middle">0</text>
+<line x1="470" y1="65" x2="470" y2="297" class="grid" />
+<text x="470" y="318" text-anchor="middle">+5</text>
+<line x1="545" y1="65" x2="545" y2="297" class="grid" />
+<text x="545" y="318" text-anchor="middle">+10</text>
+<text x="14" y="90" text-anchor="start">Net generation</text>
+<rect x="236" y="75" width="159" height="20" class="bar" />
+<rect x="395" y="75" width="194.4" height="20" class="change" />
+<text x="228" y="90" text-anchor="end">−10.60</text>
+<text x="597.4" y="90" text-anchor="start">+12.96</text>
+<text x="14" y="127" text-anchor="start">Fixed charge rate</text>
+<rect x="267.2" y="112" width="127.8" height="20" class="bar" />
+<rect x="395" y="112" width="127.8" height="20" class="change" />
+<text x="259.2" y="127" text-anchor="end">−8.52</text>
+<text x="530.8" y="127" text-anchor="start">+8.52</text>
+<text x="14" y="164" text-anchor="start">Operating cost</text>
+<rect x="347.9" y="149" width="47.1" height="20" class="bar" />
+<rect x="395" y="149" width="47.1" height="20" class="change" />
+<text x="339.9" y="164" text-anchor="end">−3.14</text>
+<text x="450.1" y="164" text-anchor="start">+3.14</text>
+<text x="14" y="201" text-anchor="start">Turbine</text>
+<rect x="353.15" y="186" width="41.85" height="20" class="bar" />
+<rect x="395" y="186" width="41.85" height="20" class="change" />
+<text x="345.15" y="201" text-anchor="end">−2.79</text>
+<text x="444.85" y="201" text-anchor="start">+2.79</text>
+<text x="14" y="238" text-anchor="start">Electrical works</text>
+<rect x="365.15" y="223" width="29.85" height="20" class="bar" />
+<rect x="395" y="223" width="29.85" height="20" class="change" />
+<text x="357.15" y="238" text-anchor="end">−1.99</text>
+<text x="432.85" y="238" text-anchor="start">+1.99</text>
+<text x="14" y="275" text-anchor="start">Support and foundation</text>
+<rect x="376.4" y="260" width="18.6" height="20" class="bar" />
+<rect x="395" y="260" width="18.6" height="20" class="change" />
+<text x="368.4" y="275" text-anchor="end">−1.24</text>
+<text x="421.6" y="275" text-anchor="start">+1.24</text>
+</svg>
+</div>
+<figcaption><p class="fig-title">Figure 2. Effect of changing each input by 10%</p>Changes from the unrounded base in Section 3 using Table 2. For generation, the left bar is the higher input. For all other rows the left bar is the lower input.</figcaption>
+</figure>
+<p>A change in the fixed charge rate affects every dollar invested. A change in the support and foundation cost affects only USD 788 of the USD 5,411 per kW. Generation has the widest range because it divides the whole annual bill. Losing 10% of output raises unit cost by 1 / 0.9 − 1 = 11.1%.</p>
+</section>
+
+<section aria-labelledby="s5">
+<h2 id="s5">5. How much production can the saving absorb?</h2>
+<p>Return to the design review. The proposed saving is 10% × USD 788 = USD 78.80 per kW, or USD 47.28 million for 600,000 kW. Extra installation cost of USD 78.80 per kW would consume it all before the turbines turn. With installation unchanged, the annual saving is 78.80 × 0.0676 = USD 5.32688 per kW.</p>
+<p>Suppose the cheaper design also needs longer maintenance stops. Call the fraction of annual net generation lost <em>x</em>. At break-even the original and revised unit costs are equal.</p>
+<pre><code>(500.7836 − 5.32688) / (4.295 × (1 − x)) = 500.7836 / 4.295
+x = 5.32688 / 500.7836 = 0.010637, or about 1.06%
+Annual energy at risk = 2,577,000 × x ≈ 27,412 MWh</code></pre>
+<figure id="figure-3">
+<div class="fig-scroll" tabindex="0" role="region" aria-label="Figure 3">
+<svg class="chart" viewBox="0 0 680 375" role="img" aria-labelledby="f3-title f3-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="f3-title">When lost generation cancels the foundation saving</title>
+<desc id="f3-desc">With the support and foundation budget reduced by 10%, unit cost rises from USD 115.36 at no loss to USD 117.71 at a 2% loss. The line crosses the original cost at a loss of 1.06%.</desc>
+<text x="18" y="28" text-anchor="start">2023 USD per MWh</text>
+<line x1="78" y1="300" x2="624" y2="300" class="grid" />
+<text x="64" y="305" text-anchor="end">115</text>
+<line x1="78" y1="220" x2="624" y2="220" class="grid" />
+<text x="64" y="225" text-anchor="end">116</text>
+<line x1="78" y1="140" x2="624" y2="140" class="grid" />
+<text x="64" y="145" text-anchor="end">117</text>
+<line x1="78" y1="60" x2="624" y2="60" class="grid" />
+<text x="64" y="65" text-anchor="end">118</text>
+<text x="78" y="325" text-anchor="middle">0%</text>
+<text x="214.5" y="325" text-anchor="middle">0.5%</text>
+<text x="351" y="325" text-anchor="middle">1%</text>
+<text x="487.5" y="325" text-anchor="middle">1.5%</text>
+<text x="624" y="325" text-anchor="middle">2%</text>
+<text x="351" y="355" text-anchor="middle">Loss of annual net generation</text>
+<line x1="78" y1="172.25" x2="624" y2="172.25" class="base" stroke-dasharray="5 4" />
+<text x="87" y="161.25" text-anchor="start">Original cost 116.60</text>
+<line x1="368.39" y1="172.25" x2="368.39" y2="300" class="base" stroke-dasharray="5 4" />
+<text x="378.39" y="276" text-anchor="start">Break-even at 1.06%</text>
+<polyline fill="none" stroke="var(--teal)" stroke-width="3.5" points="78,271.47 146.25,248.34 214.5,225.1 282.75,201.73 351,178.25 419.25,154.65 487.5,130.93 555.75,107.09 624,83.13" />
+<circle cx="368.39" cy="172.25" r="6" class="change" />
+<text x="89" y="242" text-anchor="start">115.36</text>
+<text x="614" y="79" text-anchor="end">117.71</text>
+</svg>
+</div>
+<figcaption><p class="fig-title">Figure 3. When lost generation cancels the foundation saving</p>The rising line uses the reduced annual cost divided by the energy left after the loss. The horizontal line holds the original design at full expected output.</figcaption>
+</figure>
+<p>With no additional loss the cost drops to USD 115.36 per MWh. At a 2% loss it rises to (500.7836 − 5.32688) / (4.295 × 0.98) = USD 117.71. The team needs the expected energy lost during maintenance, since a day stopped in high winds costs more generation than a day in a lull. Any extra vessel cost would reduce the allowable loss further.</p>
+</section>
+
+<section aria-labelledby="s6">
+<h2 id="s6">6. How much of the gap is the floating structure?</h2>
+<p>The <a href="what-floating-wind-costs-levelised-cost-walk-through.html#s2">floating wind article</a> starts with a different farm, then checks NREL's floating reference. Here we use the two NREL reference cases throughout. Both use 50 turbines of 12 MW, a design life of 25 years and a 6.76% real fixed charge rate. The fixed site is in 34 m of water off the Northeast. The floating site is in 739 m off California <a href="#ref-1">[1, slides 36 and 64 to 69]</a>.</p>
+<p>We change the capital bill first, then the annual operating bill, then the net generation. The intermediate rows are calculations that isolate each change.</p>
+<div class="tbl-scroll">
+<table id="table-3">
+<caption>Table 3. From the fixed reference farm to the floating reference farm, 2023 USD</caption>
+<thead><tr><th scope="col">Step</th><th scope="col">Capital<br>USD/kW</th><th scope="col">OPEX<br>USD/kW per year</th><th scope="col">Output<br>MWh/kW per year</th><th scope="col">LCOE<br>USD/MWh</th><th scope="col">Change<br>USD/MWh</th></tr></thead>
+<tbody>
+<tr><th scope="row">Fixed farm</th><td>5,411</td><td>135</td><td>4.295</td><td>116.60</td><td>Base</td></tr>
+<tr><th scope="row">Floating capital</th><td>7,349</td><td>135</td><td>4.295</td><td>147.10</td><td>+30.50</td></tr>
+<tr><th scope="row">Floating operations</th><td>7,349</td><td>108</td><td>4.295</td><td>140.81</td><td>−6.29</td></tr>
+<tr><th scope="row">Floating farm</th><td>7,349</td><td>108</td><td>3.346</td><td>180.75</td><td>+39.94</td></tr>
+</tbody>
+</table>
+<p class="tnote">Inputs from [1, slides 7, 36 and 41]. Each row uses the formula in Section 3. Changes use unrounded results. NREL assumes repairs at sea for the fixed farm and a tow to port for major replacements on the floating farm.</p>
+</div>
+<figure id="figure-4">
+<div class="fig-scroll" tabindex="0" role="region" aria-label="Figure 4">
+<svg class="chart" viewBox="0 0 680 362" role="img" aria-labelledby="f4-title f4-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="f4-title">From fixed to floating wind in the same study</title>
+<desc id="f4-desc">Starting at USD 116.60 per MWh, capital adds 30.50, operations subtract 6.29 and lower generation adds 39.94, bringing the floating reference to 180.75.</desc>
+<text x="16" y="28" text-anchor="start">2023 USD per MWh</text>
+<line x1="69" y1="315" x2="664" y2="315" class="grid" />
+<text x="58" y="320" text-anchor="end">0</text>
+<line x1="69" y1="251" x2="664" y2="251" class="grid" />
+<text x="58" y="256" text-anchor="end">50</text>
+<line x1="69" y1="187" x2="664" y2="187" class="grid" />
+<text x="58" y="192" text-anchor="end">100</text>
+<line x1="69" y1="123" x2="664" y2="123" class="grid" />
+<text x="58" y="128" text-anchor="end">150</text>
+<line x1="69" y1="59" x2="664" y2="59" class="grid" />
+<text x="58" y="64" text-anchor="end">200</text>
+<rect x="89" y="165.75" width="78" height="149.25" class="total" />
+<text x="128" y="155.75" text-anchor="middle">116.60</text>
+<text x="128" y="340" text-anchor="middle">Fixed farm</text>
+<line x1="167" y1="165.75" x2="209" y2="165.75" class="base" stroke-dasharray="5 4" />
+<rect x="209" y="126.71" width="78" height="39.04" class="change" />
+<text x="248" y="116.71" text-anchor="middle">+30.50</text>
+<text x="248" y="340" text-anchor="middle">Capital</text>
+<line x1="287" y1="126.71" x2="329" y2="126.71" class="base" stroke-dasharray="5 4" />
+<rect x="329" y="126.71" width="78" height="8.05" class="bar" />
+<text x="368" y="116.71" text-anchor="middle">−6.29</text>
+<text x="368" y="340" text-anchor="middle">Operations</text>
+<line x1="407" y1="134.76" x2="449" y2="134.76" class="base" stroke-dasharray="5 4" />
+<rect x="449" y="83.64" width="78" height="51.12" class="change" />
+<text x="488" y="73.64" text-anchor="middle">+39.94</text>
+<text x="488" y="340" text-anchor="middle">Output</text>
+<line x1="527" y1="83.64" x2="569" y2="83.64" class="base" stroke-dasharray="5 4" />
+<rect x="569" y="83.64" width="78" height="231.36" class="total" />
+<text x="608" y="73.64" text-anchor="middle">180.75</text>
+<text x="608" y="340" text-anchor="middle">Floating farm</text>
+</svg>
+</div>
+<figcaption><p class="fig-title">Figure 4. From fixed to floating wind in the same study</p>Table 3 in calculation order. The output step includes differences in wind and losses between the sites. The cost assigned to each step depends on the order.</figcaption>
+</figure>
+<p>At fixed generation, changing both cost lines adds [(7,349 − 5,411) × 0.0676 + (108 − 135)] / 4.295 = USD 24.22 per MWh. This includes installation, cables and the other differences in the capital bill. The lower operating cost offsets some of the higher capital cost.</p>
+<p><strong>Does the order matter?</strong> Yes. Change output first and the fixed farm's annual bill gives 500.7836 / 3.346 = USD 149.67 per MWh. Output then accounts for USD 33.07 of the gap. Both sequences end at USD 180.75, which rounds to NREL's USD 181. Either way, the generation difference is material. To isolate the foundation choice we would need both designs at the same site, with the same wind and a maintenance plan for each.</p>
+</section>
+
+<section aria-labelledby="s7">
+<h2 id="s7">7. Against public costs and prices</h2>
+<p>What would a buyer pay? The UK publishes both a modelled cost and the strike prices awarded under its Contracts for Difference scheme. They answer different questions.</p>
+<div class="tbl-scroll">
+<table id="table-4">
+<caption>Table 4. Fixed offshore wind reference points in their original currencies</caption>
+<thead><tr><th scope="col">Source</th><th scope="col">Per MWh</th><th scope="col" class="t">What the figure measures</th></tr></thead>
+<tbody>
+<tr><th scope="row">US reference farm <a href="#ref-1">[1]</a></th><td>USD 117</td><td class="t">Modelled LCOE, 2023 start and 2023 dollars</td></tr>
+<tr><th scope="row">UK generation cost study <a href="#ref-2">[2]</a></th><td>About GBP 103</td><td class="t">Modelled LCOE for a 2030 start in 2024 pounds, read from Figure 2</td></tr>
+<tr><th scope="row">UK allocation round 7 <a href="#ref-3">[3]</a></th><td>GBP 89.49 and 91.20</td><td class="t">January 2026 strike prices in 2024 pounds for Scotland and for England and Wales respectively</td></tr>
+</tbody>
+</table>
+</div>
+<p>The UK study models a representative project over its life. Each strike price applies to a contract with a delivery period and a particular project. Subtracting a bid from the study cost would give no reliable estimate of a developer's margin. We make no currency conversion.</p>
+</section>
+
+<section aria-labelledby="s8">
+<h2 id="s8">8. Where the calculation stops</h2>
+<ul>
+<li><strong>Site and price year.</strong> This is a reconstruction of a US reference design. A current estimate needs site investigation, a cable route, installation durations and current equipment prices.</li>
+<li><strong>Scope.</strong> The charge includes construction finance and a decommissioning bond in the original budget. We add no second allowance for them. A removal estimate would require a separate work plan.</li>
+<li><strong>Engineering limits.</strong> The sensitivity calculation gives a limit on lost output. It cannot predict downtime or show that a lighter pile meets strength, fatigue or soil requirements.</li>
+<li><strong>Interactions.</strong> Lower steel weight can change fabrication, lifting, installation and inspection costs together. The break-even calculation holds all of those other costs fixed.</li>
+</ul>
+<p>For the next design review, ask for the installed saving after vessel time and the annual MWh lost during additional stops. Use the revised saving in the <a href="#s5">break-even calculation</a> and compare the result with the estimated loss.</p>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<p class="small">Public sources checked 17 December 2026. The sensitivities, break-even calculation and changes between cases are our calculations from the inputs shown.</p>
+<ol class="refs">
+<li id="ref-1">T. Stehly, P. Duffy and D. Mulas Hernando, <a href="https://www.osti.gov/servlets/purl/2479271"><em>Cost of Wind Energy Review, 2024 edition</em></a>, National Renewable Energy Laboratory, NREL/PR-5000-91775, November 2024. Summary on slide 7, method on slide 15, offshore cases on slides 36 to 43 and detailed inputs on slides 64 to 69.</li>
+<li id="ref-2">UK Department for Energy Security and Net Zero, <a href="https://assets.publishing.service.gov.uk/media/69ba657326909a14239612e3/electricity-generation-costs-report-2025.pdf#page=29"><em>Electricity Generation Costs 2025</em></a>, January 2026, Figure 2, page 29.</li>
+<li id="ref-3">UK Department for Energy Security and Net Zero, <a href="https://www.gov.uk/government/publications/contracts-for-difference-cfd-allocation-round-7-results/contracts-for-difference-allocation-round-7-results-accessible-webpage"><em>Contracts for Difference allocation round 7 results</em></a>, 14 January 2026. See the successful applications table, 2024 prices column.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

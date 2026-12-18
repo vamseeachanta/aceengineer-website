@@ -1,0 +1,439 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How the LNG export terminals series was built, the limits of its data and tools, and the full numbered source list.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="LNG export terminals, Appendix D: Method, limits and the full source list">
+    <meta property="og:description" content="How the LNG export terminals series was built, the limits of its data and tools, and the full numbered source list.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/lng-series-appendix-d-method-limits-and-sources.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LNG export terminals, Appendix D: Method, limits and the full source list">
+    <meta name="twitter:description" content="How the LNG export terminals series was built, the limits of its data and tools, and the full numbered source list.">
+
+    <title>LNG export terminals, Appendix D: Method, limits and the full source list | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": "https://www.aceengineer.com/blog/lng-series-appendix-d-method-limits-and-sources.html#article",
+    "headline": "LNG export terminals, Appendix D: Method, limits and the full source list",
+    "description": "How the LNG export terminals series was built, the limits of its data and tools, and the full numbered source list.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-18",
+    "dateModified": "2026-12-18",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/lng-series-appendix-d-method-limits-and-sources.html",
+    "isPartOf": {
+        "@type": "CreativeWorkSeries",
+        "name": "LNG export terminals"
+    },
+    "articleSection": "Energy Street · Megaprojects",
+    "wordCount": "4007"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "LNG export terminals, Appendix D: Method, limits and the full source list",
+            "item": "https://www.aceengineer.com/blog/lng-series-appendix-d-method-limits-and-sources.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-lng-series-reset">#ae-lng-series :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-lng-series{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-lng-series:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-lng-series[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-lng-series *{box-sizing:border-box}
+#ae-lng-series{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-lng-series a{color:var(--link);text-underline-offset:.13em}
+#ae-lng-series .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-lng-series .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-lng-series .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-lng-series h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-lng-series h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-lng-series h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-lng-series ul,#ae-lng-series ol{padding-left:1.4em}
+#ae-lng-series li{margin:.3em 0}
+#ae-lng-series li ul{margin:.2em 0}
+#ae-lng-series .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-lng-series .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-lng-series .summary h3{margin-top:12px}
+#ae-lng-series figure{margin:22px 0}
+#ae-lng-series .fig-scroll{overflow-x:auto}
+#ae-lng-series svg.chart{display:block;width:100%;min-width:780px;height:auto;border:1px solid var(--line)}
+#ae-lng-series figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-lng-series .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-lng-series table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-lng-series caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-lng-series th,#ae-lng-series td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-lng-series th:first-child,#ae-lng-series td:first-child{text-align:left}
+#ae-lng-series td.t,#ae-lng-series th.t{text-align:left}
+#ae-lng-series thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-lng-series tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-lng-series .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-lng-series .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-lng-series .masthead-line{margin:2px 0 6px}
+#ae-lng-series .tagline{margin:.4rem 0 1.6rem;text-align:center}
+#ae-lng-series .series-line{margin:.8em 0}
+#ae-lng-series .signoff{margin-top:1.2em}
+#ae-lng-series .rm{--dk-rim:var(--navy);--dk-core:#2BB2A6;--dk-surface:var(--bg);--dk-tint:var(--band);--dk-line:var(--line);--dk-kick:var(--teal);--dk-head:var(--navy);--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+#ae-lng-series .rm h2{margin-bottom:.5em}
+#ae-lng-series .rm-cat{margin:0 0 .4em;font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-lng-series .rm-c{position:relative;margin:0;font-family:system-ui,sans-serif;border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-lng-series .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px;background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-lng-series .rm-c:last-child::before{display:none}
+#ae-lng-series .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-lng-series .rm-h{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+#ae-lng-series .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px;flex:none}
+#ae-lng-series .rm .rm-h .ic{margin:-22px 0 0}
+#ae-lng-series .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-lng-series .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-lng-series .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-lng-series .rm-k{font-weight:700;color:var(--dk-kick);margin:0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em}
+#ae-lng-series .rm-c ul{margin:.2em 0 0;padding-left:1.1em}
+#ae-lng-series .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4}
+#ae-lng-series .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-lng-series .rm-now .rm-k{color:var(--dk-on-now)}
+#ae-lng-series .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-lng-series .rm-now li{font-size:.98em}
+#ae-lng-series .rm-now a{color:var(--dk-on-now)}
+#ae-lng-series .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:640px){
+#ae-lng-series .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-lng-series .rm-c{padding-top:8px}
+#ae-lng-series .rm .ic,#ae-lng-series .rm .rm-h .ic{margin:0}
+#ae-lng-series .rm-c::before,#ae-lng-series .rm-c:not(:first-child)::after{display:none}
+}
+#ae-lng-series .follow{margin-top:28px}
+#ae-lng-series svg .c-bg{fill:var(--bg)}
+#ae-lng-series svg .c-band{fill:var(--band)}
+#ae-lng-series svg .c-ink{fill:var(--ink)}
+#ae-lng-series svg .c-mut{fill:var(--muted)}
+#ae-lng-series svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-lng-series svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-lng-series svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-lng-series svg .hit{fill:transparent}
+#ae-lng-series svg .m-us{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-lng-series svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-lng-series svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-lng-series svg .open{fill:var(--bg);stroke-width:2}
+#ae-lng-series svg .m-us.open{stroke:var(--s1)}
+#ae-lng-series svg .m-au.open{stroke:var(--s2)}
+#ae-lng-series svg .m-ot.open{stroke:var(--s3)}
+#ae-lng-series svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-lng-series svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-lng-series svg .l-us{stroke:var(--s1)}
+#ae-lng-series svg .l-au{stroke:var(--s2)}
+#ae-lng-series svg .l-ot{stroke:var(--s3)}
+#ae-lng-series svg .pt:hover .hit{fill:var(--grid)}
+#ae-lng-series svg .t-lo{fill:var(--s1)}
+#ae-lng-series svg .f-us{fill:var(--s1)}
+#ae-lng-series svg .f-ot{fill:var(--s3)}
+#ae-lng-series svg .t-hi{fill:var(--s2)}
+#ae-lng-series svg .pt:hover .t-lo,#ae-lng-series svg .pt:hover .t-hi{opacity:.85}
+#ae-lng-series svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-lng-series svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-lng-series svg .b-track{fill:var(--track)}
+#ae-lng-series svg .b-bar{fill:var(--teal)}
+#ae-lng-series svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-lng-series svg .c-arrow{fill:var(--ink2)}
+#ae-lng-series svg .m-sea{fill:var(--band)}
+#ae-lng-series svg .m-land{fill:var(--track);stroke:var(--box-line);stroke-width:.5}
+#ae-lng-series svg .m-frame{fill:none;stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 2}
+#ae-lng-series svg .bb-op{fill:var(--s1);fill-opacity:.55;stroke:var(--s1);stroke-width:1.2}
+#ae-lng-series svg .bb-fid{fill:var(--s2);fill-opacity:.5;stroke:var(--s2);stroke-width:2}
+#ae-lng-series svg .bb-pre{fill:none;stroke:var(--s3);stroke-width:2;stroke-dasharray:4 2.5}
+#ae-lng-series svg .bb-dot{fill:var(--ink)}
+#ae-lng-series svg .bb-key{fill:none;stroke:var(--ink2);stroke-width:1.2}
+#ae-lng-series svg .pt:hover .bb-op,#ae-lng-series svg .pt:hover .bb-fid{fill-opacity:.85}
+#ae-lng-series svg .g-dot{fill:var(--s2);stroke:var(--bg);stroke-width:1.5}
+#ae-lng-series svg .q50{stroke:var(--ink);stroke-width:2}
+#ae-lng-series svg .q80{stroke:var(--ink);stroke-width:2;stroke-dasharray:5 3}
+#ae-lng-series svg .gate{fill:var(--note-bg);stroke:var(--teal);stroke-width:1.5}
+#ae-lng-series svg .site{fill:none;stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:6 4}
+#ae-lng-series svg .sea{fill:var(--band);stroke:none}
+#ae-lng-series svg .wall{stroke:var(--navy);stroke-width:4}
+#ae-lng-series svg .tank{fill:var(--box);stroke:var(--box-line);stroke-width:1.5}
+#ae-lng-series svg .jetty{stroke:var(--ink2);stroke-width:4}
+#ae-lng-series svg .ship{fill:var(--box-line)}
+#ae-lng-series svg .stk-a{fill:var(--teal);fill-opacity:.35;stroke:var(--bg);stroke-width:1}
+#ae-lng-series svg .stk-b{fill:var(--s1);fill-opacity:.3;stroke:var(--bg);stroke-width:1}
+#ae-lng-series svg .mk circle{fill:var(--navy)}
+#ae-lng-series svg .mk text{fill:var(--bg);font-weight:700;font-size:12px}
+#ae-lng-series .workflow{border:1px solid var(--line);background:var(--band);padding:4px 18px 10px;margin:18px 0}
+#ae-lng-series .workflow h2{border:0;margin-top:10px;padding-top:0;font-size:19px}
+#ae-lng-series .workflow ol{font:15px/1.5 system-ui,sans-serif}
+#ae-lng-series details.data{margin:8px 0 18px;font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series details.data summary{cursor:pointer;color:var(--link)}
+#ae-lng-series pre.run{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--band);border:1px solid var(--line);padding:10px 12px;overflow-x:auto;white-space:pre}
+@media print{
+#ae-lng-series figure,#ae-lng-series table{break-inside:avoid}
+#ae-lng-series h2{break-after:avoid}
+}
+#ae-lng-series .answer{font:600 19px/1.45 system-ui,sans-serif;border-left:4px solid var(--teal);background:var(--note-bg);padding:12px 16px;margin:14px 0 18px}
+#ae-lng-series svg.info{min-width:0;max-width:560px;margin:0 auto}
+#ae-lng-series svg .i-dark{fill:var(--navy)}
+#ae-lng-series svg .i-mid{fill:var(--teal);fill-opacity:.62}
+#ae-lng-series svg .i-lite{fill:var(--track);stroke:var(--ink2);stroke-width:1}
+#ae-lng-series svg .i-open{fill:var(--bg);stroke:var(--ink2);stroke-width:1}
+#ae-lng-series svg .i-on{fill:var(--bg)}
+#ae-lng-series .rm a{overflow-wrap:break-word}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-lng-series" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Megaprojects · LNG export terminals</p>
+<p class="small">18 Dec 2026</p>
+<h1>Appendix D. Method, limits and the full source list</h1>
+<p class="masthead-line small masthead"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
+
+<p class="tagline label">Make engineering enjoyable again</p>
+
+<p class="series-line">This page explains how the numbers in the series LNG export terminals were made, where they are weak, and where they come from.</p>
+
+<nav aria-label="Contents"><p class="small"><a href="#wf">D1. How the series is built</a> · <a href="#s8">D2. Limits</a> · <a href="#references">D3. Full source list</a></p></nav>
+
+<section aria-labelledby="wf">
+<h2 id="wf">D1. How the series is built: data and engineering from the bottom up</h2>
+<p>The numbers here come out of a workflow built in layers, so that each layer can be checked on its own and reused by other studies. The same physics and cost layers can serve an emissions study, a layout study or another series without being rewritten.</p>
+<ol>
+<li><strong>Data.</strong> Every project, operating plant and site, and every export, price, shipping and fee figure, is a row in the public <a href="#ref-90">worldenergydata</a> tables, with its source, the date it was read and the licence of the source. A blank means the figure was not found; nothing is filled by assumption. Rows that could not be confirmed against their source are flagged.</li>
+<li><strong>Physics.</strong> An energy and mass balance of a liquefaction train in <a href="#ref-101">digitalmodel</a> turns capacity into compression power, driver fuel, storage time and ship loadings, from cited inputs.</li>
+<li><strong>Cost.</strong> A cost model in digitalmodel is fitted to the project list, after restating each cost in 2026 dollars with a public price index from the data layer. It estimates a typical project and ranks the factors that drive its cost (<a href="lng-series-appendix-a-construction-cost-and-overruns.html#s5">Section A4</a>).</li>
+<li><strong>Risk.</strong> The record of cost growth after FID on completed projects conditions what a sanction estimate may become (<a href="lng-series-appendix-a-construction-cost-and-overruns.html#s3-now">Section A3</a>).</li>
+<li><strong>Exports.</strong> An export economics layer in digitalmodel turns cited prices, fees, O&amp;M and shipping inputs into operating cost, cargo value and payback (<a href="lng-series-appendix-c-operating-cost-exports-and-payback.html#s6">Section C1</a> and <a href="lng-series-appendix-c-operating-cost-exports-and-payback.html#s7">Section C2</a>).</li>
+<li><strong>Pages.</strong> A script in the website repository draws the maps, infographics and data tables from the outputs of the layers above, and tests check that the text agrees with them.</li>
+</ol>
+<p class="small">Where a layer rests on a rule of thumb or an unverified figure, the text says so. Corrections go into the data layer first, and the figures are then drawn again.</p>
+</section>
+
+<section aria-labelledby="s8">
+<h2 id="s8">D2. Limits of the data and the tools</h2>
+<ul>
+<li><strong>Limits of the cost and schedule data.</strong>
+<ul>
+<li>The sources below give no total project cost for Sabine Pass Train 6, Corpus Christi Midscale Trains 8 and 9, North Field South, Nigeria LNG Train 7 or Rovuma LNG.</li>
+<li>The comparison lacks final costs for Golden Pass, LNG Canada's terminal and Mozambique LNG.</li>
+<li>No public lead time for main cryogenic heat exchangers or refrigeration compressors, and no FERC or EIA statement of a typical approval time, were found.</li>
+</ul></li>
+<li><strong>Where sources disagree.</strong> The 2011 Wheatstone report omits the currency. The 2016 update puts both estimates in USD <a href="#ref-25">[25]</a>. Mozambique LNG's baseline is reported as USD 20 billion and as USD 15.5 billion <a href="#ref-17">[17]</a>, <a href="#ref-60">[60]</a>. Gladstone LNG and Gorgon start-up years differ between first-cargo reports and the ACCR dataset. Each is shown as a range or noted.</li>
+<li><strong>Limits of the project and map data.</strong> The operating list is IGU's end-2024 table plus three start-ups taken from the project table; up to about 1.5 mtpa at Corpus Christi may be counted twice. Pre-FID capacities are developer figures, some of them peak ratings or first phases, and several were confirmed only as a status. Site coordinates are approximate, and the operating-plant coordinates come from a wiki licensed for non-commercial use, used here as geographic facts.</li>
+<li><strong>Limits of the cost tool.</strong> The fit rests on 34 projects whose reported costs differ in scope, some of them related phases of one site, and on one blended price index for all of them. Floating and brownfield effects are not established from the data. The scale effect is fitted across whole projects, not train by train. The 35 MW per mtpa shaft power is a rule of thumb, not a process-specific figure. The North American overrun record has five projects, two of them on owners' own statements. Golden Pass enters the fit at the table's 18 mtpa and USD 10 billion, which lowers its cost per tpa against the 16 mtpa in Figure 2 of Part 2.</li>
+<li><strong>Limits of the operating cost and export figures.</strong> O&amp;M per MMBtu comes from company totals that include regas terminals, pipelines and major maintenance; no public split into labour, maintenance and insurance was found. Region shares are this article's sums of EIA's country rows. The public fixed fees date from contracts signed from 2011 to 2014; fees in newer contracts are not public. The 12-day Europe voyage and the 8% discount rate are assumptions, not cited figures. Cargo energy assumes a full ship. The payback leaves out tax, financing, time to build, output above nameplate and income from uncontracted cargoes. Prices are 2025 averages, and 2026 shows how fast they move.</li>
+<li><strong>Money of the day.</strong> Table A1, Table A2, Table A3, Table A4 and Figure 2 of Part 2 are nominal. The cost tool restates costs in 2026 dollars with one public US index blend; no single index fits plant costs in several countries over 16 years, so the restated figures carry that error too.</li>
+</ul>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">D3. Full source list</h2>
+<p class="small">All web pages accessed 15 December 2026 unless noted. Press figures are as announced or reported, in nominal money of the date shown.</p>
+<ol class="refs">
+<li id="ref-1" value="1">Australasian Centre for Corporate Responsibility (ACCR), "Australia's LNG growth wave: did it wash for shareholders?", 27 November 2023. <a href="https://www.accr.org.au/downloads/accr_lnggrowthwave_271123.pdf">https://www.accr.org.au/downloads/accr_lnggrowthwave_271123.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-2" value="2">The Maritime Executive (Reuters), "Chevron sees cost jump at Australia Gorgon LNG project", 12 December 2013. <a href="https://maritime-executive.com/article/Chevron-Sees-Cost-Jump-at-Australia-Gorgon-LNG-Project-2013-12-12">https://maritime-executive.com/article/Chevron-Sees-Cost-Jump-at-Australia-Gorgon-LNG-Project-2013-12-12</a>. Accessed 15 December 2026. See also IndustryWeek (Bloomberg), "Chevron's $54 billion Gorgon LNG project starts production", 7 March 2016: <a href="https://www.industryweek.com/operations/energy-management/article/21971352/chevrons-54-billion-gorgon-lng-project-starts-production">industryweek.com</a>.</li>
+<li id="ref-3" value="3">B. Songhurst, "LNG plant cost escalation", Oxford Institute for Energy Studies (OIES) paper NG 83, February 2014, Figures 7 and 8 and Section 5. <a href="https://www.oxfordenergy.org/wpcms/wp-content/uploads/2014/02/NG-83.pdf">https://www.oxfordenergy.org/wpcms/wp-content/uploads/2014/02/NG-83.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-4" value="4">International Gas Union (IGU), <em>World LNG Report 2025</em>, 2025, sections 5.4 and 9 (data on operating capacity at end 2024 from Rystad Energy). Copy read at <a href="https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf">https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf</a>. Accessed 15 December 2026. IGU listing: <a href="https://igu.org/igu-reports/2025-world-lng-report">igu.org/igu-reports/2025-world-lng-report</a>.</li>
+<li id="ref-5" value="5">Technip Energies, "QatarEnergy North Field East (NFE)", project case study, undated. <a href="https://www.ten.com/en/case-studies/qatarenergy-north-field-east-nfe">https://www.ten.com/en/case-studies/qatarenergy-north-field-east-nfe</a>. Accessed 15 December 2026.</li>
+<li id="ref-6" value="6">ExxonMobil, "ExxonMobil, Qatar Petroleum to proceed with Golden Pass LNG export project", news release, 5 February 2019. <a href="https://corporate.exxonmobil.com/news/news-releases/2019/0205_exxonmobil-qatar-petroleum-to-proceed-with-golden-pass-lng-export-project">https://corporate.exxonmobil.com/news/news-releases/2019/0205_exxonmobil-qatar-petroleum-to-proceed-with-golden-pass-lng-export-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-7" value="7">Venture Global, Plaquemines LNG project page, undated. <a href="https://ventureglobal.com/?p=323">https://ventureglobal.com/?p=323</a>. Accessed 15 December 2026.</li>
+<li id="ref-8" value="8">GE, "LNG Canada selects GE Oil &amp; Gas high-efficiency LMS100 gas turbine compressor", press release, December 2014. <a href="https://www.ge.com/news/press-releases/lng-canada-selects-ge-oil-gas-high-efficiency-lms100-gas-turbine-compressor-0">https://www.ge.com/news/press-releases/lng-canada-selects-ge-oil-gas-high-efficiency-lms100-gas-turbine-compressor-0</a>. Accessed 15 December 2026.</li>
+<li id="ref-9" value="9">Turbomachinery Magazine, "Baker Hughes supplies compressors, gas turbines for Woodside Louisiana LNG liquefaction", 7 January 2025. <a href="https://www.turbomachinerymag.com/view/baker-hughes-supplies-compressors-gas-turbines-for-woodside-louisiana-lng-liquefaction">https://www.turbomachinerymag.com/view/baker-hughes-supplies-compressors-gas-turbines-for-woodside-louisiana-lng-liquefaction</a>. Accessed 15 December 2026.</li>
+<li id="ref-10" value="10">GE Vernova, "Full electric solution for LNG liquefaction trains", case study, undated. <a href="https://www.gevernova.com/power-conversion/case-study/full-electric-solution-for-LNG-liquefaction-trains">https://www.gevernova.com/power-conversion/case-study/full-electric-solution-for-LNG-liquefaction-trains</a>. Accessed 15 December 2026.</li>
+<li id="ref-11" value="11">LNG Prime, "NextDecade takes Rio Grande LNG FID", 13 July 2023. <a href="https://lngprime.com/americas/nextdecade-takes-rio-grande-lng-fid/85994">https://lngprime.com/americas/nextdecade-takes-rio-grande-lng-fid/85994</a>. Accessed 15 December 2026. See also NextDecade, <a href="https://investors.next-decade.com/news-releases/news-release-details/nextdecade-announces-positive-final-investment-decision-rio/">NextDecade announces positive final investment decision on Rio Grande LNG Phase 1</a>, 12 July 2023. Accessed 16 December 2026.</li>
+<li id="ref-12" value="12">B. Songhurst, "LNG plant cost reduction 2014 to 18", OIES paper NG 137, October 2018, Chapter 4 (Table 3 and Figure 5) and Appendices 1 and 4. <a href="https://www.oxfordenergy.org/wpcms/wp-content/uploads/2018/10/LNG-Plant-Cost-Reduction-2014%E2%80%9318-NG137.pdf">https://www.oxfordenergy.org/wpcms/wp-content/uploads/2018/10/LNG-Plant-Cost-Reduction-2014%E2%80%9318-NG137.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-13" value="13">Venture Global, release on the final investment decision and financial close of Calcasieu Pass, 21 August 2019 (PR Newswire Asia copy). <a href="https://en.prnasia.com/story/255137-0.shtml">https://en.prnasia.com/story/255137-0.shtml</a>. Accessed 15 December 2026.</li>
+<li id="ref-14" value="14">Environment + Energy Leader, "The Golden Pass LNG project: bankruptcy, cost overruns and corporate clash", 25 June 2024. <a href="https://www.environmentenergyleader.com/stories/the-golden-pass-lng-project-bankruptcy-cost-overruns-and-corporate-clash,45045">https://www.environmentenergyleader.com/stories/the-golden-pass-lng-project-bankruptcy-cost-overruns-and-corporate-clash,45045</a>. Accessed 15 December 2026.</li>
+<li id="ref-15" value="15">gCaptain (Reuters), "US LNG exporters push forward new projects despite trade war uncertainty", 16 May 2025. <a href="https://gcaptain.com/us-lng-exporters-push-forward-new-projects-despite-trade-war-uncertainty/">https://gcaptain.com/us-lng-exporters-push-forward-new-projects-despite-trade-war-uncertainty/</a>. Accessed 15 December 2026.</li>
+<li id="ref-16" value="16">Oil &amp; Gas Journal, "Qatar Petroleum takes FID on North Field East", 8 February 2021. <a href="https://www.ogj.com/exploration-development/article/14197042/qatar-petroleum-takes-fid-on-north-field-east">https://www.ogj.com/exploration-development/article/14197042/qatar-petroleum-takes-fid-on-north-field-east</a>. Accessed 15 December 2026.</li>
+<li id="ref-17" value="17">The Maritime Executive, "Anadarko takes Mozambique LNG final investment decision", 18 June 2019. <a href="https://maritime-executive.com/article/anadarko-takes-mozambique-lng-final-investment-decision">https://maritime-executive.com/article/anadarko-takes-mozambique-lng-final-investment-decision</a>. Accessed 15 December 2026.</li>
+<li id="ref-18" value="18">JPT, "Eni finalizes Mozambique FLNG investment, contract rollouts begin", 26 June 2017. <a href="https://jpt.spe.org/eni-finalizes-mozambique-flng-investment-contract-rollouts-begin">https://jpt.spe.org/eni-finalizes-mozambique-flng-investment-contract-rollouts-begin</a>. Accessed 15 December 2026.</li>
+<li id="ref-19" value="19">Oil &amp; Gas Journal, "Gorgon LNG partners given final investment approval", 14 September 2009. <a href="https://www.ogj.com/pipelines-transportation/lng/article/17276551/gorgon-lng-partners-given-final-investment-approval">https://www.ogj.com/pipelines-transportation/lng/article/17276551/gorgon-lng-partners-given-final-investment-approval</a>. Accessed 15 December 2026.</li>
+<li id="ref-20" value="20">gCaptain, "BG Group starts LNG shipments from $20 billion Australian project", 29 December 2014. <a href="https://gcaptain.com/bg-group-starts-lng-shipments-20-billion-australian-project">https://gcaptain.com/bg-group-starts-lng-shipments-20-billion-australian-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-21" value="21">TradeWinds, "Costs rise for BG on Curtis Island", 3 May 2012. <a href="https://tradewindsnews.com/lng-markets/costs-rise-for-bg-on-curtis-island/1-1-309542">https://tradewindsnews.com/lng-markets/costs-rise-for-bg-on-curtis-island/1-1-309542</a>. Accessed 15 December 2026.</li>
+<li id="ref-22" value="22">Oil &amp; Gas Journal, "Santos-led JV gives final nod to Gladstone LNG project", 19 January 2011. <a href="https://www.ogj.com/pipelines-transportation/lng/article/17264883/santos-led-jv-gives-final-nod-to-gladstone-lng-project">https://www.ogj.com/pipelines-transportation/lng/article/17264883/santos-led-jv-gives-final-nod-to-gladstone-lng-project</a>. Accessed 15 December 2026. Currency from Santos, "GLNG Project FID", ASX presentation, 13 January 2011, which gives US$16 billion gross capex from FID to the end of 2015, including US$2 billion of contingencies: <a href="https://announcements.asx.com.au/asxpdf/20110113/pdf/41w57sh316rt34.pdf">asx.com.au</a>.</li>
+<li id="ref-23" value="23">Origin Energy, <a href="https://announcements.asx.com.au/asxpdf/20120704/pdf/427762wkb7v5z6.pdf">Australia Pacific LNG takes FID on second train of two train project</a>, 4 July 2012, pp. 1 to 2 of the release. Accessed 16 December 2026.</li>
+<li id="ref-24" value="24">Enerdata, "Chevron makes FID on Wheatstone LNG project (Australia)", 27 September 2011. <a href="https://www.enerdata.net/publications/daily-energy-news/chevron-makes-fid-wheatstone-lng-project-australia.html">https://www.enerdata.net/publications/daily-energy-news/chevron-makes-fid-wheatstone-lng-project-australia.html</a>. Accessed 15 December 2026.</li>
+<li id="ref-25" value="25">Enerdata, "Wheatstone LNG project costs escalate by US$5bn to US$34bn (Australia)", 3 November 2016. <a href="https://www.enerdata.net/publications/daily-energy-news/wheatstone-lng-project-costs-escalate-us5bn-us34bn-australia.html">https://www.enerdata.net/publications/daily-energy-news/wheatstone-lng-project-costs-escalate-us5bn-us34bn-australia.html</a>. Accessed 15 December 2026.</li>
+<li id="ref-26" value="26">Boiling Cold (P. Milne), "No winners from Shell's US$17B Prelude floating LNG", 15 May 2020. <a href="https://www.boilingcold.com.au/after-prelude-few-win-from-shells-floating-lng/">https://www.boilingcold.com.au/after-prelude-few-win-from-shells-floating-lng/</a>. Accessed 15 December 2026.</li>
+<li id="ref-27" value="27">INPEX, "Final investment decision on Ichthys LNG project", media release, 13 January 2012. <a href="https://inpex.com.au/news-and-updates/media-centre/media-releases/final-investment-decision-on-ichthys-lng-project">https://inpex.com.au/news-and-updates/media-centre/media-releases/final-investment-decision-on-ichthys-lng-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-28" value="28">LNG Industry, "Ichthys LNG project costs blow out further", 8 February 2018. <a href="https://www.lngindustry.com/liquid-natural-gas/08022018/ichthys-lng-project-costs-blow-out-further/">https://www.lngindustry.com/liquid-natural-gas/08022018/ichthys-lng-project-costs-blow-out-further/</a>. Accessed 15 December 2026.</li>
+<li id="ref-29" value="29">Natural Gas World, "Ichthys LNG's cost balloons, admits Total", 13 December 2018. <a href="https://www.naturalgasworld.com/ichthys-cost-balloons-66720">https://www.naturalgasworld.com/ichthys-cost-balloons-66720</a>. Accessed 15 December 2026.</li>
+<li id="ref-30" value="30">Oil &amp; Gas Journal, "Shell makes LNG Canada FID; Coastal GasLink pipeline advances", 2 October 2018. <a href="https://www.ogj.com/articles/2018/10/shell-makes-lng-canada-fid-coastal-gaslink-pipeline-advances.html">https://www.ogj.com/articles/2018/10/shell-makes-lng-canada-fid-coastal-gaslink-pipeline-advances.html</a>. Accessed 15 December 2026.</li>
+<li id="ref-31" value="31">Prime Minister of Canada, "Government of Canada welcomes largest private sector investment project in Canadian history", news release, 2 October 2018. <a href="https://pm.gc.ca/en/news/news-releases/2018/10/02/government-canada-welcomes-largest-private-sector-investment-project">https://pm.gc.ca/en/news/news-releases/2018/10/02/government-canada-welcomes-largest-private-sector-investment-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-32" value="32">Offshore, "Anadarko sanctions Mozambique LNG project", 18 June 2019. <a href="https://offshore-mag.com/field-development/article/14035015/anadarko-sanctions-mozambique-lng-project">https://offshore-mag.com/field-development/article/14035015/anadarko-sanctions-mozambique-lng-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-33" value="33">LNG Prime, "QatarEnergy awards $10 billion NFS LNG contract", 16 May 2023. <a href="https://lngprime.com/contracts-and-tenders/qatarenergy-awards-10-billion-nfs-lng-contract/81712">https://lngprime.com/contracts-and-tenders/qatarenergy-awards-10-billion-nfs-lng-contract/81712</a>. Accessed 15 December 2026.</li>
+<li id="ref-34" value="34">Cheniere Energy, "Cheniere announces positive final investment decision on the Corpus Christi Stage 3 Liquefaction Project", 22 June 2022. <a href="https://lngir.cheniere.com/news-events/press-releases/detail/252/cheniere-announces-positive-final-investment-decision-on">https://lngir.cheniere.com/news-events/press-releases/detail/252/cheniere-announces-positive-final-investment-decision-on</a>. Accessed 15 December 2026.</li>
+<li id="ref-35" value="35">Venture Global, "Venture Global announces final investment decision and financial close for Plaquemines LNG", 25 May 2022 (Newswire copy). <a href="https://www.newswire.ca/news-releases/venture-global-announces-final-investment-decision-and-financial-close-for-plaquemines-lng-858431227.html">https://www.newswire.ca/news-releases/venture-global-announces-final-investment-decision-and-financial-close-for-plaquemines-lng-858431227.html</a>. Accessed 15 December 2026.</li>
+<li id="ref-36" value="36">Journal of Petroleum Technology (JPT), "Venture Global reaches FID on Plaquemines LNG phase two", 14 March 2023. <a href="https://jpt.spe.org/venture-global-reaches-fid-on-plaquemines-lng-phase-two">https://jpt.spe.org/venture-global-reaches-fid-on-plaquemines-lng-phase-two</a>. Accessed 15 December 2026.</li>
+<li id="ref-37" value="37">Venture Global, release on Plaquemines LNG Phase 2 final investment decision and financing, 13 March 2023. <a href="https://ventureglobal.com/?p=5067">https://ventureglobal.com/?p=5067</a>. Accessed 15 December 2026.</li>
+<li id="ref-38" value="38">Sempra, <a href="https://investor.sempra.com/static-files/2fe9d903-1810-4817-8ae7-a098d6fc9b5e">Sempra launches Port Arthur LNG project</a>, p. 3 (about 13 mtpa), and Oil &amp; Gas Journal, <a href="https://www.ogj.com/pipelines-transportation/lng/article/14291263/sempra-reaches-fid-for-port-arthur-lng-phase-1">Sempra reaches FID for Port Arthur LNG Phase 1</a> (13.5 mtpa), both 20 March 2023. Accessed 16 December 2026.</li>
+<li id="ref-39" value="39">Woodside Energy, <a href="https://www.woodside.com/docs/default-source/asx-announcements/2025/028-woodside-approves-louisiana-lng-development.pdf">Woodside approves Louisiana LNG development</a>, 29 April 2025, p. 1, note 3. Accessed 16 December 2026.</li>
+<li id="ref-40" value="40">World Oil, "Venture Global reaches $15.1 billion investment decision for CP2 LNG", 28 July 2025. <a href="https://worldoil.com/news/2025/7/28/venture-global-reaches-15-1-billion-investment-decision-for-cp2-lng/">https://worldoil.com/news/2025/7/28/venture-global-reaches-15-1-billion-investment-decision-for-cp2-lng/</a>. Accessed 15 December 2026.</li>
+<li id="ref-41" value="41">NextDecade, press release on the final investment decision for Train 4 at Rio Grande LNG, 9 September 2025 (SEC filing). <a href="https://www.sec.gov/Archives/edgar/data/1612720/000162828025041869/pressrelease-train4fid.htm">https://www.sec.gov/Archives/edgar/data/1612720/000162828025041869/pressrelease-train4fid.htm</a>. Accessed 15 December 2026.</li>
+<li id="ref-42" value="42">NextDecade, "NextDecade announces positive final investment decision and financial close on Train 5 at Rio Grande LNG", 16 October 2025 (SEC filing). <a href="https://www.sec.gov/Archives/edgar/data/1612720/000161272025000021/a20251016pressrelease.htm">https://www.sec.gov/Archives/edgar/data/1612720/000161272025000021/a20251016pressrelease.htm</a>. Accessed 15 December 2026.</li>
+<li id="ref-43" value="43">Equinor (then Statoil), "Snøhvit cost framework increased", 13 December 2002. <a href="https://www.equinor.com/news/archive/2002/12/13/SnohvitCostFrameworkIncreased">https://www.equinor.com/news/archive/2002/12/13/SnohvitCostFrameworkIncreased</a>. Accessed 15 December 2026.</li>
+<li id="ref-44" value="44">Equinor (then Statoil), "Statoil increased costs and delayed start for Snøhvit", 16 September 2005. <a href="https://www.equinor.com/en/news/archive/2005/09/16/StatoilIncreasedCostsandDelayedStartForSnhvit.html">https://www.equinor.com/en/news/archive/2005/09/16/StatoilIncreasedCostsandDelayedStartForSnhvit.html</a>. Accessed 15 December 2026.</li>
+<li id="ref-45" value="45">Equinor (then StatoilHydro), first LNG ship from Snøhvit, 20 October 2007. <a href="https://www.equinor.com/news/archive/2007/10/20/LngShipSnohvit">https://www.equinor.com/news/archive/2007/10/20/LngShipSnohvit</a>. Accessed 15 December 2026.</li>
+<li id="ref-46" value="46">Oil &amp; Gas Journal, "Sakhalin II phase 2 cost estimate rising", 14 July 2005. <a href="https://www.ogj.com/articles/2005/07/sakhalin-ii-phase-2-cost-estimate-rising.html">https://www.ogj.com/articles/2005/07/sakhalin-ii-phase-2-cost-estimate-rising.html</a>. Accessed 15 December 2026.</li>
+<li id="ref-47" value="47">Oil &amp; Gas Journal, "Sakhalin Energy exports first LNG cargo to Japan", 31 March 2009. <a href="https://www.ogj.com/pipelines-transportation/article/17275594/sakhalin-energy-exports-first-lng-cargo-to-japan">https://www.ogj.com/pipelines-transportation/article/17275594/sakhalin-energy-exports-first-lng-cargo-to-japan</a>. Accessed 15 December 2026.</li>
+<li id="ref-48" value="48">BOE Report (Chevron release via Business Wire), "First Chevron Gorgon LNG cargo departs for Japan", 20 March 2016. <a href="https://boereport.com/2016/03/20/first-chevron-gorgon-lng-cargo-departs-for-japan/">https://boereport.com/2016/03/20/first-chevron-gorgon-lng-cargo-departs-for-japan/</a>. Accessed 15 December 2026.</li>
+<li id="ref-49" value="49">ExxonMobil, "Papua New Guinea LNG project clears final conditions to proceed", 12 March 2010. <a href="https://investor.exxonmobil.com/company-information/press-releases/detail/870/papua-new-guinea-lng-project-clears-final-conditions-to">https://investor.exxonmobil.com/company-information/press-releases/detail/870/papua-new-guinea-lng-project-clears-final-conditions-to</a>. Accessed 15 December 2026.</li>
+<li id="ref-50" value="50">Oil &amp; Gas Journal, "Papua New Guinea LNG project increases capacity, capital cost", 16 November 2012. <a href="https://www.ogj.com/pipelines-transportation/lng/article/17273555/papua-new-guinea-lng-project-increases-capacity-capital-cost">https://www.ogj.com/pipelines-transportation/lng/article/17273555/papua-new-guinea-lng-project-increases-capacity-capital-cost</a>. Accessed 15 December 2026.</li>
+<li id="ref-51" value="51">ExxonMobil, "ExxonMobil ships first cargo from PNG LNG project", 25 May 2014. <a href="https://investor.exxonmobil.com/company-information/press-releases/detail/559/exxonmobil-ships-first-cargo-from-png-lng-project">https://investor.exxonmobil.com/company-information/press-releases/detail/559/exxonmobil-ships-first-cargo-from-png-lng-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-52" value="52">The Star, "Santos LNG project cost blows out to US$18.5bil", 28 June 2012. <a href="https://www.thestar.com.my/business/business-news/2012/06/28/santos-lng-project-cost-blows-out-to-us185bil">https://www.thestar.com.my/business/business-news/2012/06/28/santos-lng-project-cost-blows-out-to-us185bil</a>. Accessed 15 December 2026.</li>
+<li id="ref-53" value="53">Oil &amp; Gas Journal, "Chevron ships first LNG cargo from Wheatstone", 1 November 2017. <a href="https://ogj.com/pipelines-transportation/article/17288761/chevron-ships-first-lng-cargo-from-wheatstone">https://ogj.com/pipelines-transportation/article/17288761/chevron-ships-first-lng-cargo-from-wheatstone</a>. Accessed 15 December 2026.</li>
+<li id="ref-54" value="54">Oil &amp; Gas Journal, "First cargo ships from Australia Pacific LNG project", 11 January 2016. <a href="https://ogj.com/pipelines-transportation/article/17249790/first-cargo-ships-from-australia-pacific-lng-project">https://ogj.com/pipelines-transportation/article/17249790/first-cargo-ships-from-australia-pacific-lng-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-55" value="55">Natural Gas World, report on Shell's Prelude FLNG shipping its first cargo, 11 June 2019. <a href="https://naturalgasworld.com/shells-prelude-flng-ships-first-cargo-70571">https://naturalgasworld.com/shells-prelude-flng-ships-first-cargo-70571</a>. Accessed 15 December 2026.</li>
+<li id="ref-56" value="56">INPEX, "INPEX confirms first LNG cargo from Ichthys LNG project", media release, October 2018. <a href="https://inpex.com.au/news-and-updates/media-centre/media-releases/inpex-confirms-first-lng-cargo-from-ichthys-lng-project">https://inpex.com.au/news-and-updates/media-centre/media-releases/inpex-confirms-first-lng-cargo-from-ichthys-lng-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-57" value="57">EIA, "The 9th U.S. LNG export terminal, Golden Pass, ships first cargo", Today in Energy, 23 April 2026. <a href="https://www.eia.gov/todayinenergy/detail.php?id=67564">https://www.eia.gov/todayinenergy/detail.php?id=67564</a>. Accessed 15 December 2026.</li>
+<li id="ref-58" value="58">Rigzone, "QatarEnergy, ExxonMobil ship 1st cargo from Texas LNG project", 23 April 2026. <a href="https://www.rigzone.com/news/qatarenergy_exxonmobil_ship_1st_cargo_from_texas_lng_project-23-apr-2026-183520-article/">https://www.rigzone.com/news/qatarenergy_exxonmobil_ship_1st_cargo_from_texas_lng_project-23-apr-2026-183520-article/</a>. Accessed 15 December 2026.</li>
+<li id="ref-59" value="59">LNG Canada, "First cargo puts Canada on the map of LNG exporting nations", 30 June 2025 (Newswire copy). <a href="https://www.newswire.ca/news-releases/first-cargo-puts-canada-on-the-map-of-lng-exporting-nations-827062948.html">https://www.newswire.ca/news-releases/first-cargo-puts-canada-on-the-map-of-lng-exporting-nations-827062948.html</a>. Accessed 15 December 2026.</li>
+<li id="ref-60" value="60">JPT, "TotalEnergies lifts force majeure on Mozambique LNG", 6 November 2025. <a href="https://jpt.spe.org/totalenergies-lifts-force-majeure-on-mozambique-lng">https://jpt.spe.org/totalenergies-lifts-force-majeure-on-mozambique-lng</a>. Accessed 15 December 2026.</li>
+<li id="ref-61" value="61">Oil &amp; Gas Journal, "Chevron's Wheatstone project faces 6-month delay", 1 February 2016. <a href="https://www.ogj.com/pipelines-transportation/article/17251609/chevrons-wheatstone-project-faces-6month-delay">https://www.ogj.com/pipelines-transportation/article/17251609/chevrons-wheatstone-project-faces-6month-delay</a>. Accessed 15 December 2026.</li>
+<li id="ref-62" value="62">EY, "Spotlight on oil and gas megaprojects", 2014. <a href="https://cdn-netpr.pl/file/attachment/630599/9d/spotlight_on_oil_and_gas_megaprojects.pdf">https://cdn-netpr.pl/file/attachment/630599/9d/spotlight_on_oil_and_gas_megaprojects.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-63" value="63">Equinor, "Production start-up at Hammerfest LNG", 1 June 2022. <a href="https://www.equinor.com/news/20220601-production-start-up-at-hammerfest-lng">https://www.equinor.com/news/20220601-production-start-up-at-hammerfest-lng</a>. Accessed 15 December 2026.</li>
+<li id="ref-64" value="64">IFO Group for Freeport LNG, root cause failure analysis of the 8 June 2022 incident, November 2022 (published by PHMSA). <a href="https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/2022-11/IFO-Group-RCFA-Report-final-redacted.pdf">https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/2022-11/IFO-Group-RCFA-Report-final-redacted.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-65" value="65">Oil &amp; Gas Journal, "Freeport LNG gets FERC permission for commercial restart", 22 February 2023. <a href="https://www.ogj.com/pipelines-transportation/lng/article/14290131/freeport-lng-gets-ferc-permission-for-commercial-restart">https://www.ogj.com/pipelines-transportation/lng/article/14290131/freeport-lng-gets-ferc-permission-for-commercial-restart</a>. Accessed 15 December 2026.</li>
+<li id="ref-66" value="66">JPT, "The many growing pains of Shell's Prelude FLNG continue", 4 January 2022. <a href="https://jpt.spe.org/the-many-growing-pains-of-shells-prelude-flng-continue">https://jpt.spe.org/the-many-growing-pains-of-shells-prelude-flng-continue</a>. Accessed 15 December 2026.</li>
+<li id="ref-67" value="67">Cheniere Energy, Annual Report on Form 10-K for 2018, filed February 2019. <a href="https://www.sec.gov/Archives/edgar/data/3570/000000357019000030/cei2018form10-k.htm">https://www.sec.gov/Archives/edgar/data/3570/000000357019000030/cei2018form10-k.htm</a>. Accessed 15 December 2026.</li>
+<li id="ref-68" value="68">EIA, Today in Energy on 2025 US LNG final investment decisions and contracts, 3 March 2026. <a href="https://www.eia.gov/todayinenergy/detail.php?id=67264">https://www.eia.gov/todayinenergy/detail.php?id=67264</a>. Accessed 15 December 2026.</li>
+<li id="ref-69" value="69">World Oil (Bloomberg), "Venture Global wins LNG arbitration dispute against Shell", 13 August 2025. <a href="https://worldoil.com/news/2025/8/13/venture-global-wins-lng-arbitration-dispute-against-shell/">https://worldoil.com/news/2025/8/13/venture-global-wins-lng-arbitration-dispute-against-shell/</a>. Accessed 15 December 2026.</li>
+<li id="ref-70" value="70">Congressional Research Service, "Executive orders and U.S. LNG exports: FAQ", R48038, updated 6 February 2025. <a href="https://www.congress.gov/crs_external_products/R/PDF/R48038/R48038.7.pdf">https://www.congress.gov/crs_external_products/R/PDF/R48038/R48038.7.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-71" value="71">DOE Office of Fossil Energy and Carbon Management, "How to obtain authorization to import and/or export natural gas and LNG", undated. <a href="https://www.energy.gov/fecm/how-obtain-authorization-import-andor-export-natural-gas-and-lng">https://www.energy.gov/fecm/how-obtain-authorization-import-andor-export-natural-gas-and-lng</a>. Accessed 15 December 2026.</li>
+<li id="ref-72" value="72">US Department of Energy (DOE), "U.S. Department of Energy reverses Biden LNG pause, restores Trump energy dominance agenda", 20 January 2025. <a href="https://www.energy.gov/articles/us-department-energy-reverses-biden-lng-pause-restores-trump-energy-dominance-agenda">https://www.energy.gov/articles/us-department-energy-reverses-biden-lng-pause-restores-trump-energy-dominance-agenda</a>. Accessed 15 December 2026.</li>
+<li id="ref-73" value="73">DOE, "DOE finalizes 2024 LNG export study, paving way for stronger American energy exports", 19 May 2025. <a href="https://www.energy.gov/articles/doe-finalizes-2024-lng-export-study-paving-way-stronger-american-energy-exports">https://www.energy.gov/articles/doe-finalizes-2024-lng-export-study-paving-way-stronger-american-energy-exports</a>. Accessed 15 December 2026.</li>
+<li id="ref-74" value="74">Oil &amp; Gas Journal, "ExxonMobil, Qatar Petroleum authorize Golden Pass LNG exports", February 2019. <a href="https://www.ogj.com/general-interest/companies/article/17279476/exxonmobil-qatar-petroleum-authorize-golden-pass-lng-exports">https://www.ogj.com/general-interest/companies/article/17279476/exxonmobil-qatar-petroleum-authorize-golden-pass-lng-exports</a>. Accessed 15 December 2026.</li>
+<li id="ref-75" value="75">LNG Prime, "Golden Pass LNG contractor Zachry files for bankruptcy", 21 May 2024. <a href="https://lngprime.com/americas/golden-pass-lng-contractor-zachry-files-for-bankruptcy/112787">https://lngprime.com/americas/golden-pass-lng-contractor-zachry-files-for-bankruptcy/112787</a>. Accessed 15 December 2026.</li>
+<li id="ref-76" value="76">Reuters (C. Williams), "Rising US labor costs threaten to derail new LNG projects", 24 June 2024 (Investing.com copy). <a href="https://investing.com/news/stock-market-news/rising-us-labor-costs-threaten-to-derail-new-lng-projects-3494251">https://investing.com/news/stock-market-news/rising-us-labor-costs-threaten-to-derail-new-lng-projects-3494251</a>. Accessed 15 December 2026.</li>
+<li id="ref-77" value="77">LNG Prime, "Venture Global's Calcasieu Pass project gets liquefaction trains", 12 November 2020. <a href="https://lngprime.com/lng-terminals/venture-globals-calcasieu-pass-project-gets-liquefaction-trains/7186">https://lngprime.com/lng-terminals/venture-globals-calcasieu-pass-project-gets-liquefaction-trains/7186</a>. Accessed 15 December 2026.</li>
+<li id="ref-78" value="78">EIA, "New pipelines will bring significant volumes of natural gas to new LNG export terminals", Today in Energy, 12 December 2023. <a href="https://www.eia.gov/todayinenergy/detail.php?id=61062">https://www.eia.gov/todayinenergy/detail.php?id=61062</a>. Accessed 15 December 2026.</li>
+<li id="ref-79" value="79">Global News, report on TC Energy raising the Coastal GasLink cost estimate, 1 February 2023. <a href="https://globalnews.ca/news/9451427/tc-energy-raises-cost-coastal-gaslink/amp">https://globalnews.ca/news/9451427/tc-energy-raises-cost-coastal-gaslink/amp</a>. Accessed 15 December 2026.</li>
+<li id="ref-80" value="80">EIA, Today in Energy on US LNG exports after Hurricane Laura, 8 October 2020. <a href="https://www.eia.gov/todayinenergy/detail.php?id=45397">https://www.eia.gov/todayinenergy/detail.php?id=45397</a>. Accessed 15 December 2026.</li>
+<li id="ref-81" value="81">LNG Prime, "Freeport LNG says to restart first train this week", 15 July 2024. <a href="https://lngprime.com/americas/freeport-lng-says-to-restart-first-train-this-week/117359/">https://lngprime.com/americas/freeport-lng-says-to-restart-first-train-this-week/117359/</a>. Accessed 15 December 2026.</li>
+<li id="ref-82" value="82">Federal Energy Regulatory Commission (FERC), <em>Draft Environmental Impact Statement, Calcasieu Pass Project</em>, FERC/EIS-0278D, June 2018. <a href="https://www.ferc.gov/sites/default/files/2020-05/06-22-18-DEIS.pdf">https://www.ferc.gov/sites/default/files/2020-05/06-22-18-DEIS.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-83" value="83">EIA, Energy Explained, "Liquefied natural gas", updated 21 June 2024. <a href="https://www.eia.gov/energyexplained/natural-gas/liquefied-natural-gas.php">https://www.eia.gov/energyexplained/natural-gas/liquefied-natural-gas.php</a>. Accessed 15 December 2026.</li>
+<li id="ref-84" value="84">Woodfibre LNG, "Towards net zero: sustainability meets efficiency with E-Drive", 3 June 2025 (company statement). <a href="https://woodfibrelng.ca/news/2025/06/03/towards-net-zero-sustainability-meets-efficiency-with-e-drive/">https://woodfibrelng.ca/news/2025/06/03/towards-net-zero-sustainability-meets-efficiency-with-e-drive/</a>. Accessed 15 December 2026.</li>
+<li id="ref-85" value="85">Offshore Technology, report on LNG Canada terminal electrification, 7 July 2023. <a href="https://www.offshore-technology.com/news/lng-canada-terminal-electrification/">https://www.offshore-technology.com/news/lng-canada-terminal-electrification/</a>. Accessed 15 December 2026.</li>
+<li id="ref-86" value="86">Gulf Times, "QatarEnergy aims to scale carbon capture and storage capacity to 11 mtpy by 2035", 18 October 2025. <a href="https://www.gulf-times.com/article/713081/business/qatarenergy-aims-to-scale-carbon-capture-and-storage-capacity-to-11-mtpy-by-2035">https://www.gulf-times.com/article/713081/business/qatarenergy-aims-to-scale-carbon-capture-and-storage-capacity-to-11-mtpy-by-2035</a>. Accessed 15 December 2026.</li>
+<li id="ref-87" value="87">IGU, press release, "World LNG Report 2026", 7 July 2026. <a href="https://igu.org/press-releases/world-lng-report-2026">https://igu.org/press-releases/world-lng-report-2026</a>. Accessed 15 December 2026.</li>
+<li id="ref-88" value="88">US Energy Information Administration (EIA), "North America's LNG export capacity could more than double by 2029", Today in Energy, 16 October 2025. <a href="https://www.eia.gov/todayinenergy/detail.php?id=66384">https://www.eia.gov/todayinenergy/detail.php?id=66384</a>. Accessed 15 December 2026.</li>
+<li id="ref-89" value="89">Origin Energy, <a href="https://announcements.asx.com.au/asxpdf/20130221/pdf/42d50ckh1pj6n0.pdf">Results for the half year ended 31 December 2012</a>, 21 February 2013, half-year financial statements, p. 32, Australia Pacific LNG project update. Accessed 16 December 2026.</li>
+<li id="ref-90" value="90">worldenergydata, "Megaprojects: LNG export terminals": project table megaprojects_lng_export_terminals.csv with its sources file (66 projects), the site, operating-plant and pre-FID tables, and the reference-class and map export module lng_reference_class.py, read 17 December 2026 (commit 91b2b036), and the LNG trade, price, shipping and fee tables lng_trade_observations.csv and lng_trade_sources.csv with their module lng_trade.py (commit a02ee606). <a href="https://github.com/vamseeachanta/worldenergydata/tree/a02ee606dab3c5c4aa330005615741d024df6ea6/data/modules/cost/curated">https://github.com/vamseeachanta/worldenergydata/tree/a02ee606dab3c5c4aa330005615741d024df6ea6/data/modules/cost/curated</a>. Accessed 17 December 2026.</li>
+<li id="ref-91" value="91">Baird Maritime (Reuters), "Second train at Texas Golden Pass LNG misses completion target in latest project delay", 30 November 2026. <a href="https://www.bairdmaritime.com/shipping/tankers/gas/second-train-at-texas-golden-pass-lng-misses-completion-target-in-latest-project-delay">https://www.bairdmaritime.com/shipping/tankers/gas/second-train-at-texas-golden-pass-lng-misses-completion-target-in-latest-project-delay</a>. Accessed 16 December 2026.</li>
+<li id="ref-92" value="92">gCaptain, "$13 billion Commonwealth LNG project gets green light in Louisiana", 15 May 2026. <a href="https://gcaptain.com/13-billion-commonwealth-lng-project-gets-green-light-in-louisiana/">https://gcaptain.com/13-billion-commonwealth-lng-project-gets-green-light-in-louisiana/</a>. Accessed 16 December 2026.</li>
+<li id="ref-93" value="93">E&amp;E News, "Delfin gives green light to offshore LNG export terminal off Louisiana", 4 June 2026. <a href="https://www.eenews.net/articles/delfin-gives-green-light-to-offshore-lng-export-terminal-off-louisiana/">https://www.eenews.net/articles/delfin-gives-green-light-to-offshore-lng-export-terminal-off-louisiana/</a>. Accessed 16 December 2026.</li>
+<li id="ref-94" value="94">World Oil, "Shell takes FID to double LNG Canada capacity to 28 MMtpa", 29 September 2026. <a href="https://worldoil.com/news/2026/9/29/shell-takes-fid-to-double-lng-canada-capacity-to-28-mmtpa/">https://worldoil.com/news/2026/9/29/shell-takes-fid-to-double-lng-canada-capacity-to-28-mmtpa/</a>. Accessed 16 December 2026.</li>
+<li id="ref-95" value="95">Oil &amp; Gas Journal, "Cheniere takes FID on Phase 1 of Sabine Pass LNG expansion", 30 November 2026. <a href="https://www.ogj.com/pipelines-transportation/lng/news/55421936/cheniere-takes-fid-on-phase-1-of-sabine-pass-lng-expansion">https://www.ogj.com/pipelines-transportation/lng/news/55421936/cheniere-takes-fid-on-phase-1-of-sabine-pass-lng-expansion</a>. Accessed 16 December 2026.</li>
+<li id="ref-96" value="96">Venture Global, "Venture Global reports third quarter 2026 results", 10 November 2026 (Business Wire copy). <a href="https://www.financialcontent.com/article/bizwire-2026-11-10-venture-global-reports-third-quarter-2026-results">https://www.financialcontent.com/article/bizwire-2026-11-10-venture-global-reports-third-quarter-2026-results</a>. Accessed 16 December 2026.</li>
+<li id="ref-97" value="97">NextDecade, "NextDecade provides third quarter 2026 business update", 29 October 2026 (Finviz copy). <a href="https://finviz.com/news/411469/nextdecade-provides-third-quarter-2026-business-update">https://finviz.com/news/411469/nextdecade-provides-third-quarter-2026-business-update</a>. Accessed 16 December 2026.</li>
+<li id="ref-98" value="98">Energy Connects (Bloomberg), "Exxon's Rovuma LNG plan wins Mozambique government approval", 18 November 2026. <a href="https://www.energyconnects.com/news/gas-lng/2026/november/exxon-s-rovuma-lng-plan-wins-mozambique-government-approval/">https://www.energyconnects.com/news/gas-lng/2026/november/exxon-s-rovuma-lng-plan-wins-mozambique-government-approval/</a>. Accessed 16 December 2026.</li>
+<li id="ref-99" value="99">Cheniere Energy, "Cheniere announces substantial completion of Train 6 at the Sabine Pass liquefaction project", 7 February 2022. <a href="https://lngir.cheniere.com/news-events/press-releases/detail/238/cheniere-announces-substantial-completion-of-train-6-at-the">https://lngir.cheniere.com/news-events/press-releases/detail/238/cheniere-announces-substantial-completion-of-train-6-at-the</a>. Accessed 17 December 2026.</li>
+<li id="ref-100" value="100">Cheniere Energy, "Cheniere announces substantial completion of CCL Stage 3", August 2026. <a href="https://lngir.cheniere.com/news-events/press-releases/detail/345/cheniere-announces-substantial-completion-of-ccl-stage-3">https://lngir.cheniere.com/news-events/press-releases/detail/345/cheniere-announces-substantial-completion-of-ccl-stage-3</a>. Accessed 17 December 2026.</li>
+<li id="ref-101" value="101">digitalmodel, LNG terminal cost method (economics/lng_terminal_cost.py), liquefaction train energy balance (field_development/lng_train_energy.py) and LNG export economics (economics/lng_export_economics.py, with cited inputs in tests/field_development/data/lng_export_inputs.json), with tests (commit 5a1924aa). <a href="https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_terminal_cost.py">https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_terminal_cost.py</a>; export economics: <a href="https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_export_economics.py">lng_export_economics.py</a>. Results as run on 17 December 2026 are kept with the article: <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/assets/articles/lng-export-terminals-megaproject-cost-and-constraints/data">data folder</a>.</li>
+<li id="ref-102" value="102">Natural Earth, 1:110m and 1:50m land polygons, public domain. <a href="https://www.naturalearthdata.com/">https://www.naturalearthdata.com/</a>. Accessed 17 December 2026.</li>
+<li id="ref-103" value="103">SPE Gulf Coast Section, KBR presentation on LNG liquefaction technology, slide 23 ("Rough rule of thumb: 35 MW of shaft power per Mt/a"). <a href="https://spegcs.org/files/10086/download">https://spegcs.org/files/10086/download</a>. Accessed 17 December 2026.</li>
+<li id="ref-104" value="104">M. M. Foss, <em>Introduction to LNG</em>, Center for Energy Economics, University of Texas at Austin, 2012 update, p. 17. <a href="https://www.beg.utexas.edu/files/cee/legacy/INTRODUCTION%20TO%20LNG%20Update%202012.pdf">https://www.beg.utexas.edu/files/cee/legacy/INTRODUCTION%20TO%20LNG%20Update%202012.pdf</a>. Accessed 17 December 2026.</li>
+<li id="ref-105" value="105">E. W. Merrow, "Oil and gas industry megaprojects: our recent track record", <em>Journal of Petroleum Technology</em>, 23 March 2012 (SPE 153695). <a href="https://jpt.spe.org/oil-and-gas-industry-megaprojects-our-recent-track-record">https://jpt.spe.org/oil-and-gas-industry-megaprojects-our-recent-track-record</a>. Accessed 17 December 2026.</li>
+<li id="ref-106" value="106">Sempra, Quarterly Report on Form 10-Q for the quarter ended 30 September 2026 (Port Arthur LNG and Energia Costa Azul). <a href="https://www.sec.gov/Archives/edgar/data/1032208/000103220826000054/sre-20260930.htm">https://www.sec.gov/Archives/edgar/data/1032208/000103220826000054/sre-20260930.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-107" value="107">Offshore Engineer (Reuters), "TotalEnergies seeks extensions as Mozambique LNG's costs soar by $4.5 billion", 27 October 2025. <a href="https://www.oedigital.com/amp/news/531561-totalenergies-seeks-extensions-as-mozambique-lng-s-costs-soar-by-4-5b">https://www.oedigital.com/amp/news/531561-totalenergies-seeks-extensions-as-mozambique-lng-s-costs-soar-by-4-5b</a>. Accessed 17 December 2026.</li>
+<li id="ref-108" value="108">NextDecade, Quarterly Report on Form 10-Q for the quarter ended 30 September 2026. <a href="https://www.sec.gov/Archives/edgar/data/0001612720/000161272026000062/next-20260930.htm">https://www.sec.gov/Archives/edgar/data/0001612720/000161272026000062/next-20260930.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-109" value="109">Woodside Energy, third quarter 2026 report (SEC Form 6-K exhibit). <a href="https://www.sec.gov/Archives/edgar/data/844551/000119312526427148/d166690dex991.htm">https://www.sec.gov/Archives/edgar/data/844551/000119312526427148/d166690dex991.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-110" value="110">Oil &amp; Gas Journal, "QatarEnergy: NFE LNG Train 1 to start 1H 2027", 22 September 2026. <a href="https://www.ogj.com/pipelines-transportation/lng/news/55406923/qatarenergy-nfe-lng-train-1-to-start-1h-2027-ras-laffan-repairs-to-take-3-years">https://www.ogj.com/pipelines-transportation/lng/news/55406923/qatarenergy-nfe-lng-train-1-to-start-1h-2027-ras-laffan-repairs-to-take-3-years</a>. Accessed 17 December 2026.</li>
+<li id="ref-111" value="111">Pembina Pipeline, third quarter 2026 interim report (Cedar LNG). <a href="https://www.sec.gov/Archives/edgar/data/1546066/000154606626000082/q32026interimreport.htm">https://www.sec.gov/Archives/edgar/data/1546066/000154606626000082/q32026interimreport.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-112" value="112">Venture Global, Annual Report on Form 10-K for 2025, filed 2 March 2026 (CP2 total project costs). <a href="https://www.sec.gov/Archives/edgar/data/2007855/000200785526000013/vg-20251231.htm">https://www.sec.gov/Archives/edgar/data/2007855/000200785526000013/vg-20251231.htm</a>. Accessed 17 December 2026. Earlier estimate: Form 10-K for 2024, <a href="https://www.sec.gov/Archives/edgar/data/2007855/000200785525000010/vginc10-kxye2024.htm">sec.gov</a>.</li>
+<li id="ref-113" value="113">Kinder Morgan, release on commercial in-service of the first Elba Liquefaction unit, 4 October 2019. <a href="https://ir.kindermorgan.com/news/news-details/2019/Kinder-Morgan-Announces-Commercial-in-Service-of-the-First-Unit-at-the-Elba-Island-Liquefaction-Facility/default.aspx">https://ir.kindermorgan.com/news/news-details/2019/Kinder-Morgan-Announces-Commercial-in-Service-of-the-First-Unit-at-the-Elba-Island-Liquefaction-Facility/default.aspx</a>. Accessed 17 December 2026.</li>
+<li id="ref-114" value="114">ENR, "Zachry details big Texas LNG project woes in suit against owners", 23 May 2024. <a href="https://enr.com/articles/58703-zachry-details-big-texas-lng-project-woes-in-suit-against-owners-qatar-energy-exxonmobil">https://enr.com/articles/58703-zachry-details-big-texas-lng-project-woes-in-suit-against-owners-qatar-energy-exxonmobil</a>. Accessed 17 December 2026.</li>
+<li id="ref-115" value="115">Global Energy Monitor, Global Gas Infrastructure Tracker wiki pages for LNG terminals (gem.wiki), CC BY-NC-SA 4.0; site coordinates read 17 December 2026. <a href="https://www.gem.wiki/">https://www.gem.wiki/</a>.</li>
+<li id="ref-116" value="116">Oil &amp; Gas Journal, "ExxonMobil takes final investment decision on Papua LNG", 17 December 2026. <a href="https://www.ogj.com/exploration-development/news/55425808/exxonmobil-takes-final-investment-decision-on-papua-lng">https://www.ogj.com/exploration-development/news/55425808/exxonmobil-takes-final-investment-decision-on-papua-lng</a>. Accessed 17 December 2026.</li>
+<li id="ref-117" value="117">EIA, "Liquefied U.S. natural gas exports", annual series N9133US2, million cubic feet, release of 30 November 2026. <a href="https://www.eia.gov/dnav/ng/hist/n9133us2a.htm">https://www.eia.gov/dnav/ng/hist/n9133us2a.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-118" value="118">EIA, "Global liquefied natural gas trade volumes reached record high in 2025", Today in Energy, 14 July 2026. <a href="https://www.eia.gov/todayinenergy/detail.php?id=67864">https://www.eia.gov/todayinenergy/detail.php?id=67864</a>. Accessed 17 December 2026.</li>
+<li id="ref-119" value="119">EIA, <em>Short-Term Energy Outlook</em>, natural gas section, 8 December 2026. <a href="https://www.eia.gov/outlooks/steo/report/natgas.php">https://www.eia.gov/outlooks/steo/report/natgas.php</a>. Accessed 17 December 2026.</li>
+<li id="ref-120" value="120">EIA, "U.S. LNG exports rose 23% in the first half of 2026 because of higher capacity", Today in Energy, 1 September 2026. <a href="https://www.eia.gov/todayinenergy/detail.php?id=68064">https://www.eia.gov/todayinenergy/detail.php?id=68064</a>. Accessed 17 December 2026.</li>
+<li id="ref-121" value="121">IGU, <em>World LNG Report 2026</em>, July 2026: trade and exporters (chapter 3), prices and contract price assumption (chapter 4, Figure 4.1 note), shipping (chapter 6) and conversion factors (Table 9.1). <a href="https://www.datocms-assets.com/146580/1783403747-igu-world-lng-report-2026.pdf">https://www.datocms-assets.com/146580/1783403747-igu-world-lng-report-2026.pdf</a>. Accessed 17 December 2026.</li>
+<li id="ref-122" value="122">GIIGNL, <em>Annual Report 2026</em>, 2026: trade, contracts, spot share, fleet and orderbook. <a href="https://giignl-documents.s3.fr-par.scw.cloud/public/giignl-2026-annual-report.pdf">https://giignl-documents.s3.fr-par.scw.cloud/public/giignl-2026-annual-report.pdf</a>. Accessed 17 December 2026.</li>
+<li id="ref-123" value="123">EIA, "U.S. liquefied natural gas exports by point of exit", annual exports by destination country, million cubic feet, release of 30 November 2026. <a href="https://www.eia.gov/dnav/ng/ng_move_poe2_a_EPG0_ENG_Mmcf_a.htm">https://www.eia.gov/dnav/ng/ng_move_poe2_a_EPG0_ENG_Mmcf_a.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-124" value="124">EIA, "Ten years after first Sabine Pass cargo", Today in Energy, 24 February 2026. <a href="https://www.eia.gov/todayinenergy/detail.php?id=67224">https://www.eia.gov/todayinenergy/detail.php?id=67224</a>. Accessed 17 December 2026.</li>
+<li id="ref-125" value="125">EIA, "Henry Hub natural gas spot price", annual series RNGWHHD, dollars per million Btu, release of 16 December 2026. <a href="https://www.eia.gov/dnav/ng/hist/rngwhhda.htm">https://www.eia.gov/dnav/ng/hist/rngwhhda.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-126" value="126">EIA, "Price of liquefied U.S. natural gas exports", annual series N9133US3, dollars per thousand cubic feet, release of 30 November 2026. <a href="https://www.eia.gov/dnav/ng/hist/n9133us3a.htm">https://www.eia.gov/dnav/ng/hist/n9133us3a.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-127" value="127">World Bank, Commodity Markets "Pink Sheet", January 2026, annual averages for natural gas, Europe, natural gas, US, and LNG, Japan. <a href="https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Pink-Sheet-January-2026.pdf">https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Pink-Sheet-January-2026.pdf</a>. Accessed 17 December 2026.</li>
+<li id="ref-128" value="128">Cheniere Energy, Annual Report on Form 10-K for 2025, filed 26 February 2026: SPA price terms, contracted share, operating and maintenance expense, and LNG volumes loaded. <a href="https://www.sec.gov/Archives/edgar/data/3570/000000357026000005/lng-20251231.htm">https://www.sec.gov/Archives/edgar/data/3570/000000357026000005/lng-20251231.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-129" value="129">Sabine Pass Liquefaction, LLC, Annual Report on Form 10-K for 2014, February 2015: SPA fixed fees and annual fixed-fee revenue for Trains 1 to 4. <a href="https://www.sec.gov/Archives/edgar/data/1499200/000149920015000005/spliq2014form10-k.htm">https://www.sec.gov/Archives/edgar/data/1499200/000149920015000005/spliq2014form10-k.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-130" value="130">Venture Global, "Venture Global reports fourth quarter and full year 2025 results", 2 March 2026. <a href="https://investors.ventureglobal.com/news/news-details/2026/Venture-Global-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx">https://investors.ventureglobal.com/news/news-details/2026/Venture-Global-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx</a>. Accessed 17 December 2026.</li>
+<li id="ref-131" value="131">EIA, "Natural gas deliveries to U.S. LNG export facilities set a record in first-half 2023", Today in Energy, 31 July 2023. <a href="https://www.eia.gov/todayinenergy/detail.php?id=57261">https://www.eia.gov/todayinenergy/detail.php?id=57261</a>. Accessed 17 December 2026.</li>
+<li id="ref-132" value="132">Gas Exporting Countries Forum (GECF), A. Fazeliyanova, "Rising marginal costs in LNG liquefaction", Expert Commentary, May 2026, pp. 6 to 7. <a href="https://www.gecf.org/Portals/0/xBlog/uploads/2026/5/7/2026-05-04MarginalcostliquefactionECFINAL.pdf">https://www.gecf.org/Portals/0/xBlog/uploads/2026/5/7/2026-05-04MarginalcostliquefactionECFINAL.pdf</a>. Accessed 17 December 2026.</li>
+<li id="ref-133" value="133">EIA, "Expanded Panama Canal reduces travel time for shipments of U.S. LNG to Asian markets", Today in Energy, 30 June 2016. <a href="https://www.eia.gov/todayinenergy/detail.php?id=26892">https://www.eia.gov/todayinenergy/detail.php?id=26892</a>. Accessed 17 December 2026.</li>
+<li id="ref-134" value="134">Sempra, Annual Report on Form 10-K for 2025 (Cameron LNG tolling capacity agreements). <a href="https://www.sec.gov/Archives/edgar/data/1032208/000103220826000010/sre-20251231.htm">https://www.sec.gov/Archives/edgar/data/1032208/000103220826000010/sre-20251231.htm</a>. Accessed 17 December 2026.</li>
+</ol>
+</section>
+
+<p class="small">Related, in the Megaprojects series: <a href="shenandoah-intrinsic-value-handover-value.html">the cost of developing the Shenandoah deepwater field</a> and <a href="typhoon-tension-leg-platform-hurricane-rita.html">the Typhoon tension leg platform in Hurricane Rita</a>.</p>
+
+<!-- gen:road -->
+<section class="smap" id="road" aria-labelledby="road-h">
+<h2 id="road-h">LNG export terminals: the series</h2>
+<p class="small"><a href="lng-export-terminals-megaproject-cost-and-constraints.html">Part 1: One LNG export terminal in one picture: what it costs, what it earns and when it pays back</a> · <a href="what-an-lng-export-terminal-costs.html">Part 2: What an LNG export terminal costs per tonne of capacity</a> · <a href="what-gets-an-lng-terminal-built.html">Part 3: What gets an LNG terminal built: buyers, permits, lenders and builders</a> · <a href="where-us-lng-goes-and-what-a-cargo-is-worth.html">Part 4: Where US LNG goes and what one cargo is worth</a> · <a href="how-many-years-of-exports-pay-back-an-lng-terminal.html">Part 5: How many years of exports pay back an LNG terminal</a></p>
+<p class="small"><a href="lng-series-appendix-a-construction-cost-and-overruns.html">Appendix A: Construction cost, overruns and the cost tool</a> · <a href="lng-series-appendix-b-projects-maps-and-limits.html">Appendix B: Projects, maps and what limits a project</a> · <a href="lng-series-appendix-c-operating-cost-exports-and-payback.html">Appendix C: Operating cost, exports and payback</a> · Appendix D: Method, limits and the full source list (this page)</p>
+</section>
+<!-- /gen:road -->
+
+<p class="signoff">Revised 18 Dec 2026</p>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

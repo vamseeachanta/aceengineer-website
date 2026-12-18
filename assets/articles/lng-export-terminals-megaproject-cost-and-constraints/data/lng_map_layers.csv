@@ -1,0 +1,113 @@
+LAYER,ID,NAME,COUNTRY,CAPACITY_MTPA,LAT,LON,STATUS,YEAR,TIMING,COORD_VERIFIED,SOURCE
+operating,brunei_lng_lumut,Brunei LNG (Lumut),Brunei,7.2,4.67,114.47,operating,1972,1972,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,adgas_lng_das_island,ADGAS LNG (Das Island),United Arab Emirates,5.3,25.16,52.88,operating,1977,1977,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,arzew_gl1z,Arzew GL1Z,Algeria,7.9,35.80,-0.24,operating,1978,1978,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,arzew_gl2z,Arzew GL2Z,Algeria,8.4,35.80,-0.24,operating,1981,1981,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,malaysia_lng_mlng_bintulu,Malaysia LNG (MLNG Bintulu),Malaysia,29.3,3.28,113.08,operating,1982,1982,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,bontang_lng,Bontang LNG,Indonesia,16.95,0.10,117.47,operating,1983,1983,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,north_west_shelf_lng_karratha_gas_plant,North West Shelf LNG (Karratha Gas Plant),Australia,16.7,-20.59,116.78,operating,1989,1989,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,qatar_lng_ras_laffan_ex_qatargas_and_ras,"Qatar LNG (Ras Laffan, ex-Qatargas and RasGas)",Qatar,77.1,25.91,51.56,operating,1996,1996,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,atlantic_lng_point_fortin,Atlantic LNG (Point Fortin),Trinidad and Tobago,14.8,10.18,-61.69,operating,1999,1999,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,nigeria_lng_bonny_island,Nigeria LNG (Bonny Island),Nigeria,22.2,4.42,7.16,operating,1999,1999,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,oman_lng_qalhat,Oman LNG (Qalhat),Oman,10.4,22.66,59.41,operating,2000,2000,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,damietta_lng_segas,Damietta LNG (SEGAS),Egypt,5.0,31.47,31.75,operating,2005,2005,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,egyptian_lng_idku,Egyptian LNG (Idku),Egypt,7.2,31.35,30.32,operating,2005,2005,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,darwin_lng_wickham_point,Darwin LNG (Wickham Point),Australia,3.7,-12.52,130.87,operating,2006,2006,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,eg_lng_punta_europa_bioko,"EG LNG (Punta Europa, Bioko)",Equatorial Guinea,3.7,3.78,8.70,operating,2007,2007,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,hammerfest_lng_snohvit_melkoya,"Hammerfest LNG (Snohvit, Melkoya)",Norway,4.3,70.69,23.59,operating,2007,2007,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,tangguh_lng,Tangguh LNG,Indonesia,11.4,-2.44,133.14,operating,2009,2009,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,sakhalin_2_lng_prigorodnoye,Sakhalin-2 LNG (Prigorodnoye),Russia,9.6,46.63,142.91,operating,2009,2009,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,peru_lng_pampa_melchorita,Peru LNG (Pampa Melchorita),Peru,4.45,-13.25,-76.30,operating,2010,2010,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,pluto_lng,Pluto LNG,Australia,4.9,-20.61,116.77,operating,2012,2012,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,angola_lng_soyo,Angola LNG (Soyo),Angola,5.2,-6.12,12.34,operating,2013,2013,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,skikda_gl1k,Skikda GL1K,Algeria,4.5,36.88,6.94,operating,2013,2013,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,png_lng_caution_bay_port_moresby,"PNG LNG (Caution Bay, Port Moresby)",Papua New Guinea,6.9,-9.34,147.02,operating,2014,2014,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,arzew_gl3z_gassi_touil,Arzew GL3Z (Gassi Touil),Algeria,4.7,35.85,-0.31,operating,2014,2014,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,donggi_senoro_lng,Donggi-Senoro LNG,Indonesia,2.0,-1.25,122.59,operating,2015,2015,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,glng_curtis_island,GLNG (Curtis Island),Australia,7.8,-23.78,151.21,operating,2015,2015,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,queensland_curtis_lng_qclng,Queensland Curtis LNG (QCLNG),Australia,8.5,-23.77,151.20,operating,2015,2015,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,gorgon_lng_barrow_island,Gorgon LNG (Barrow Island),Australia,15.6,-20.79,115.45,operating,2016,2016,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,australia_pacific_lng_aplng,Australia Pacific LNG (APLNG),Australia,9.0,-23.76,151.19,operating,2016,2016,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,sabine_pass_lng,Sabine Pass LNG,United States,30.0,29.75,-93.87,operating,2016,2016,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,petronas_flng_1_pflng_satu,Petronas FLNG 1 (PFLNG Satu),Malaysia,1.2,6.40,115.40,operating,2017,2017,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,wheatstone_lng_ashburton_north,Wheatstone LNG (Ashburton North),Australia,8.9,-21.70,115.00,operating,2017,2017,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,yamal_lng_sabetta,Yamal LNG (Sabetta),Russia,17.4,71.27,72.07,operating,2017,2017,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,ichthys_lng_bladin_point_darwin,"Ichthys LNG (Bladin Point, Darwin)",Australia,8.9,-12.51,130.92,operating,2018,2018,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,cove_point_lng,Cove Point LNG,United States,5.25,38.39,-76.41,operating,2018,2018,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,cameroon_flng_hilli_episeyo_kribi,"Cameroon FLNG (Hilli Episeyo, Kribi)",Cameroon,2.4,2.87,9.82,operating,2018,2018,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,prelude_flng,Prelude FLNG,Australia,3.6,-13.79,123.32,operating,2019,2019,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,cameron_lng_hackberry,Cameron LNG (Hackberry),United States,13.5,30.04,-93.34,operating,2019,2019,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,elba_island_lng,Elba Island LNG,United States,2.5,32.09,-81.00,operating,2019,2019,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,vysotsk_lng,Vysotsk LNG,Russia,0.66,60.60,28.55,operating,2019,2019,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,corpus_christi_lng,Corpus Christi LNG,United States,13.56,27.91,-97.29,operating,2019,2019,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,freeport_lng,Freeport LNG,United States,15.3,28.93,-95.32,operating,2019,2019,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,petronas_flng_2_pflng_dua_rotan,"Petronas FLNG 2 (PFLNG Dua, Rotan)",Malaysia,1.5,7.39,115.85,operating,2021,2021,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,coral_south_flng,Coral South FLNG,Mozambique,3.4,-11.22,41.14,operating,2022,2022,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,calcasieu_pass_lng,Calcasieu Pass LNG,United States,11.34,29.77,-93.33,operating,2022,2022,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,portovaya_lng,Portovaya LNG,Russia,1.5,60.52,28.13,operating,2022,2022,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,altamira_lng_fast_lng_1,Altamira LNG (Fast LNG 1),Mexico,1.4,22.65,-97.68,operating,2024,2024,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,plaquemines_lng,Plaquemines LNG,United States,4.448,29.60,-89.89,operating,2024,2024,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,congo_marine_xii_flng_ex_tango_flng,Congo Marine XII FLNG (ex Tango FLNG),Republic of the Congo,0.6,-4.89,11.88,operating,2024,2024,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,lng_canada_phase_1_2025,LNG Canada Phase 1 (started 2025),Canada,14,54.01,-128.68,operating,2025,2025,yes,https://www.rigzone.com/news/lng_canada_phase_1_completed-09-dec-2025-182486-article/
+operating,corpus_christi_stage_3_2025,Corpus Christi Stage 3 (completed 2026),United States,10,27.89,-97.25,operating,2025,2025,yes,https://www.ogj.com/pipelines-transportation/lng/news/55402237/cheniere-reaches-substantial-completion-at-ccl-stage-3
+operating,plaquemines_phase_1_2026,"Plaquemines Phase 1, capacity added after 2024",United States,8.882,29.60,-89.89,operating,2026,2026,yes,https://investors.ventureglobal.com/news/news-details/2026/Venture-Global-Reports-Third-Quarter-2026-Results/default.aspx
+post_fid,golden_pass_lng,Golden Pass LNG,United States,18,29.76,-93.92,partially_operating,2019,,yes,megaprojects_lng_export_terminals.csv
+post_fid,port_arthur_lng_p1,Port Arthur LNG Phase 1,United States,13.5,29.81,-93.96,under_construction,2023,2027,no,megaprojects_lng_export_terminals.csv
+post_fid,rio_grande_lng_p1,Rio Grande LNG Phase 1 (Trains 1 to 3),United States,17.6,26.02,-97.26,under_construction,2023,2027,yes,megaprojects_lng_export_terminals.csv
+post_fid,woodfibre_lng,Woodfibre LNG,Canada,2.1,49.66,-123.25,under_construction,,2027,yes,megaprojects_lng_export_terminals.csv
+post_fid,louisiana_lng,Woodside Louisiana LNG,United States,16.5,30.09,-93.33,under_construction,2025,2029,no,megaprojects_lng_export_terminals.csv
+post_fid,cp2_lng_p1,CP2 LNG Phase 1,United States,14.4,29.78,-93.32,under_construction,2025,2027,no,megaprojects_lng_export_terminals.csv
+post_fid,pluto_t2_scarborough,Scarborough and Pluto Train 2,Australia,5,-20.61,116.76,under_construction,2021,2026,yes,megaprojects_lng_export_terminals.csv
+post_fid,arctic_lng_2,Arctic LNG 2,Russia,19.8,71.00,73.83,partially_operating,2019,,yes,megaprojects_lng_export_terminals.csv
+post_fid,mozambique_lng,Mozambique LNG,Mozambique,12.88,-10.82,40.56,under_construction,2019,2029,yes,megaprojects_lng_export_terminals.csv
+post_fid,nigeria_lng_t7,Nigeria LNG Train 7,Nigeria,8,4.42,7.16,under_construction,2019,2027,yes,megaprojects_lng_export_terminals.csv
+post_fid,nfe_qatar,Qatar North Field East,Qatar,32,25.91,51.55,under_construction,2021,2027,yes,megaprojects_lng_export_terminals.csv
+post_fid,gta_phase1,Greater Tortue Ahmeyim Phase 1,Mauritania and Senegal,2.4,16.05,-16.62,partially_operating,2018,,no,megaprojects_lng_export_terminals.csv
+post_fid,plaquemines_p2,Plaquemines LNG Phase 2,United States,6.67,29.60,-89.89,under_construction,2023,2027,yes,megaprojects_lng_export_terminals.csv
+post_fid,rio_grande_t4,Rio Grande LNG Train 4,United States,6,26.02,-97.26,under_construction,2025,2030,yes,megaprojects_lng_export_terminals.csv
+post_fid,rio_grande_t5,Rio Grande LNG Train 5,United States,6,26.02,-97.26,under_construction,2025,2031,yes,megaprojects_lng_export_terminals.csv
+post_fid,port_arthur_p2,Port Arthur LNG Phase 2,United States,13,29.81,-93.96,under_construction,2025,2030,no,megaprojects_lng_export_terminals.csv
+post_fid,corpus_christi_t8_9,Corpus Christi Midscale Trains 8 and 9,United States,3,27.89,-97.27,under_construction,2025,2030,yes,megaprojects_lng_export_terminals.csv
+post_fid,cp2_lng_p2,CP2 LNG Phase 2,United States,5.6,29.78,-93.32,under_construction,2026,2030,no,megaprojects_lng_export_terminals.csv
+post_fid,commonwealth_lng,Commonwealth LNG,United States,9.5,29.76,-93.35,under_construction,2026,2030,no,megaprojects_lng_export_terminals.csv
+post_fid,delfin_flng_1,Delfin LNG Vessel 1,United States,4.4,29.15,-93.45,sanctioned,2026,2030,no,megaprojects_lng_export_terminals.csv
+post_fid,sabine_pass_expansion_p1,Sabine Pass Expansion Phase 1,United States,6.5,29.75,-93.87,under_construction,2026,2031,yes,megaprojects_lng_export_terminals.csv
+post_fid,lng_canada_p2,LNG Canada Phase 2,Canada,14,54.02,-128.68,sanctioned,2026,,yes,megaprojects_lng_export_terminals.csv
+post_fid,cedar_lng,Cedar LNG,Canada,3.3,53.93,-128.75,under_construction,2024,2028,yes,megaprojects_lng_export_terminals.csv
+post_fid,argentina_lng,Argentina LNG,Argentina,12,-41.75,-64.95,sanctioned,2026,2030,no,megaprojects_lng_export_terminals.csv
+post_fid,southern_energy,Southern Energy FLNG,Argentina,6,-41.00,-64.95,sanctioned,2025,2027,no,megaprojects_lng_export_terminals.csv
+post_fid,krakawi_flng,KrakaWi FLNG,Suriname,1.5,6.90,-55.20,sanctioned,2026,2030,no,megaprojects_lng_export_terminals.csv
+post_fid,coral_north,Coral North FLNG,Mozambique,3.6,-10.95,41.25,under_construction,2025,2028,no,megaprojects_lng_export_terminals.csv
+post_fid,cap_lopez,Cap Lopez LNG,Gabon,0.7,-0.63,8.72,under_construction,2023,2027,yes,megaprojects_lng_export_terminals.csv
+post_fid,sabah_zlng,Sabah ZLNG,Malaysia,2,5.08,115.55,under_construction,2022,2027,no,megaprojects_lng_export_terminals.csv
+post_fid,genting_flng,Genting FLNG,Indonesia,1.2,-2.50,133.05,under_construction,2024,2027,no,megaprojects_lng_export_terminals.csv
+post_fid,marsa_lng,Marsa LNG,Oman,1,24.52,56.57,under_construction,2024,2028,no,megaprojects_lng_export_terminals.csv
+post_fid,ruwais_lng,Ruwais LNG,United Arab Emirates,9.6,24.11,52.70,under_construction,2024,2028,no,megaprojects_lng_export_terminals.csv
+post_fid,north_field_south,Qatar North Field South,Qatar,16,25.91,51.55,under_construction,2023,2028,yes,megaprojects_lng_export_terminals.csv
+post_fid,north_field_west,Qatar North Field West,Qatar,16,25.91,51.55,sanctioned,2024,2031,yes,megaprojects_lng_export_terminals.csv
+post_fid,ust_luga,Ust-Luga LNG,Russia,13.1,59.69,28.43,under_construction,,2027,no,megaprojects_lng_export_terminals.csv
+pre_fid,rio_grande_t6,Rio Grande LNG Train 6,United States,6,26.02,-97.26,pre_fid,2027,2027,yes,megaprojects_lng_export_terminals.csv
+pre_fid,abadi_lng,Abadi LNG,Indonesia,9.5,-8.00,131.23,pre_fid,2027,2027,no,megaprojects_lng_export_terminals.csv
+pre_fid,ksi_lisims,Ksi Lisims LNG,Canada,12,55.02,-130.18,pre_fid,2027,2027,yes,megaprojects_lng_export_terminals.csv
+post_fid,papua_lng,Papua LNG,Papua New Guinea,4,-9.34,147.02,sanctioned,2026,2031,no,megaprojects_lng_export_terminals.csv
+pre_fid,rovuma_lng,Rovuma LNG,Mozambique,18.6,-10.82,40.56,pre_fid,2026,2026,no,megaprojects_lng_export_terminals.csv
+pre_fid,texas_lng,Texas LNG,United States,4,25.99,-97.32,pre_fid,,"Q1 2027 (Glenfarne, 16 Dec 2026)",yes,https://www.texaslng.com/companynews/news-and-announcements.html
+pre_fid,magnolia_lng,Magnolia LNG,United States,8.8,30.12,-93.3,pre_fid,,None stated,yes,https://www.energy.gov/sites/default/files/2026-10/MLNG%20DOE%20Semi%20Annual%20Report%20%28H1%202026%29%20Final_Magnolia.pdf
+pre_fid,corpus_christi_stage_4,Corpus Christi Stage 4,United States,24,27.88,-97.27,pre_fid,,Not stated; federal authorisation targeted May 2027; phase 1 (6 to 7 mtpa) 'pending FID' (OGJ Nov 2026),yes,https://www.enerdata.net/publications/daily-energy-news/cheniere-files-24-mtyear-corpus-christi-lng-expansion-us.html
+pre_fid,sabine_pass_expansion_phase_2,Sabine Pass Expansion Phase 2,United States,13,29.74,-93.87,pre_fid,,Not stated,partial,https://www.ogj.com/pipelines-transportation/lng/news/55421936/cheniere-takes-fid-on-phase-1-of-sabine-pass-lng-expansion
+pre_fid,freeport_lng_train_4,Freeport LNG Train 4,United States,5,28.94,-95.31,pre_fid,,None; 'does not at this time have a projected operational date' (Oct 2026),partial,https://www.energy.gov/sites/default/files/2026-10/FLEX%20DOE%20Semi-Annual%20Report%20%28October%202026%29_Combined.pdf
+pre_fid,cameron_lng_train_4,Cameron LNG Train 4,United States,6.75,30.04,-93.33,pre_fid,,Not dated; DOE extension described by company as 'prerequisite to reaching a positive FID',yes,https://www.energy.gov/sites/default/files/2026-04/ord3846-C.pdf
+pre_fid,plaquemines_expansion,Plaquemines Expansion,United States,30,29.59,-89.92,pre_fid,,"mid 2027 (Venture Global, 10 Nov 2026)",partial,https://ogj.com/pipelines-transportation/lng/news/55330924/venture-global-files-ferc-application-to-increase-plaquemines-expansion-capacity
+pre_fid,cp2_lng_expansion,CP2 LNG Expansion,United States,11.7,29.78,-93.33,pre_fid,,"early 2027 (Venture Global, 10 Nov 2026)",yes,https://lngprime.com/?p=189354
+pre_fid,gulfstream_lng,Gulfstream LNG,United States,4,29.55,-89.75,pre_fid,,None; operations date to follow equity raise,partial,https://www.energy.gov/sites/default/files/2026-10/GulfstreamLNGDevelopmentLLC%20-%20Semi-Annual%20Report%20%2809-30-26%29.pdf
+pre_fid,delfin_flng_2,Delfin FLNG 2,United States,4.4,29.1,-93.58,pre_fid,,"End 2026 (Delfin, Jul 2026)",yes,https://worldoil.com/news/2026/7/15/delfin-advances-flng2-toward-fid-with-midocean-siemens-agreements/
+pre_fid,argent_lng,Argent LNG,United States,25,29.11,-90.2,pre_fid,,"Not stated; construction start late 2027, first LNG Q1 2030 (company)",yes,https://worldoil.com/news/2026/7/24/doe-approves-20-year-export-authorization-for-argent-lng-project/
+pre_fid,coastal_bend_lng,Coastal Bend LNG,United States,19.2,27.84,-97.3,pre_fid,,"Not stated; FERC application early 2027, FERC decision 2028, first LNG 2031 (reported)",yes,https://hydrocarbonprocessing.com/news/2026/08/coastal-bend-lng-initiates-permitting-process-for-192-mmtpy-lng-project/
+pre_fid,alaska_lng,Alaska LNG,United States,20,60.68,-151.38,pre_fid,,Not dated; 2025 target slipped; pipeline phase first,yes,https://www.enerdata.net/publications/daily-energy-news/glenfarne-signs-deals-progress-20-mtyear-alaska-lng-project-us.html
+pre_fid,saguaro_energia_lng,Saguaro Energia LNG,Mexico,14.1,29.9,-112.69,pre_fid,,None stated,partial,https://www.energy.gov/sites/default/files/2026-10/2026.10.01%20MXP%20Oct%202026%20Semi-Annual%20Report.pdf
+pre_fid,amigo_lng,Amigo LNG,Mexico,8.7,27.9,-110.87,pre_fid,,"20 May 2026 (CEO, Apr 2026), missed",yes,https://www.intellinews.com/mexico-s-amigo-lng-targets-final-investment-decision-in-may-438126/
+pre_fid,energia_costa_azul_phase_2,Energia Costa Azul Phase 2,Mexico,12,32.04,-116.87,pre_fid,,None stated,partial,https://www.eia.gov/todayinenergy/detail.php?id=67884
+pre_fid,browse_to_north_west_shelf,Browse to North West Shelf,Australia,11.4,-20.6,116.78,pre_fid,,Not found in source,yes,https://www.woodside.com/docs/default-source/our-business---documents-and-files/browse/browse-information-sheet-2026.pdf?sfvrsn=f0c21a19_8
+pre_fid,tanzania_lng,Tanzania LNG,Tanzania,10,-9.97,39.73,pre_fid,,"None; definitive agreements expected by Jun 2027 (Tanzania finance minister, Oct 2026)",partial,https://www.intellinews.com/tanzania-nears-agreement-on-42bn-lng-project-after-years-of-delays-475624/
+pre_fid,olokola_lng,Olokola LNG,Nigeria,8,6.34,4.3,pre_fid,,"Q4 2028 (NNPC and Renaissance, Dec 2026)",yes,https://www.thisdaylive.com/2026/12/15/nnpc-renaissance-advance-olokola-lng-target-fid-in-q4-2028/
+pre_fid,utm_offshore_flng_yoho,UTM Offshore FLNG (Yoho),Nigeria,1.8,4.1,8.2,pre_fid,,"Q4 2026 (NNPC CEO, Jul 2026)",partial,https://www.thisdaylive.com/2026/07/08/utm-flng-nnpc-seplat-sign-15-year-gas-sale-deal-for-200mmscf-d/

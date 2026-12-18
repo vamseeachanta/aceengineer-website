@@ -133,7 +133,12 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(json.result.capabilities).toEqual({ tools: { listChanged: false } });
     expect(json.result.serverInfo).toMatchObject({ name: 'aceengineer', version: '1.0.0' });
     expect(json.result.instructions).toContain(NOTICE);
+    expect(json.result.instructions).toContain('pipe collapse pressure without ovality');
+    expect(json.result.instructions).toContain('DNV-RP-F101 Part B remaining burst capacity');
     expect(json.result.instructions).toContain('workability from wave scatter diagrams');
+    expect(json.result.instructions).toContain('required submerged weight for static stability');
+    expect(json.result.instructions).toContain('instantaneous Morison pipe loads');
+    expect(json.result.instructions).toContain('two-leg sling tension for a centered load');
   });
 
   test('initialize with an unknown version gets the latest legacy version', () => {
@@ -152,12 +157,13 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test('tools/list offers the nine read-only tools with schemas and annotations', () => {
+  test('tools/list offers the fourteen read-only tools with schemas and annotations', () => {
     const { json } = post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = json.result.tools;
     expect(tools.map(t => t.name)).toEqual([
       'sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design', 'decline_and_eur', 'bsee_production_lookup',
-      'pipe_burst', 'submerged_pipe_weight', 'mooring_catenary', 'scatter_workability',
+      'pipe_burst', 'submerged_pipe_weight', 'mooring_catenary', 'scatter_workability', 'stability_weight',
+      'pipe_collapse', 'corrosion_capacity', 'sling_tension', 'morison_pipe_loads',
     ]);
     for (const tool of tools) {
       expect(tool.inputSchema.type).toBe('object');
@@ -172,9 +178,52 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(byName.decline_and_eur).toMatch(/Arps/);
     expect(byName.bsee_production_lookup).toMatch(/BSEE OGOR-A/);
     expect(byName.pipe_burst).toMatch(/unfactored.*burst pressure/i);
+    expect(byName.pipe_collapse).toMatch(/unfactored.*collapse pressure.*MPa.*API RP 1111 Equation \(10\).*ovality/i);
+    const collapse = tools.find(t => t.name === 'pipe_collapse').inputSchema;
+    const units = {
+      outside_diameter_m: 'm', wall_thickness_m: 'm', smys_mpa: 'MPa', youngs_modulus_mpa: 'MPa', poisson_ratio: 'dimensionless',
+    };
+    expect(collapse.required).toEqual(Object.keys(units));
+    for (const [key, unit] of Object.entries(units)) {
+      expect(collapse.properties[key].description).toContain(`[${unit}]`);
+    }
+    expect(byName.corrosion_capacity).toMatch(/remaining burst capacity.*psi.*DNV-RP-F101 Part B.*0\.85/i);
+    const corrosion = tools.find(t => t.name === 'corrosion_capacity').inputSchema;
+    expect(corrosion.required).toEqual([
+      'outside_diameter_in', 'wall_thickness_in', 'defect_depth_in', 'defect_length_in', 'smts_psi',
+    ]);
+    for (const key of corrosion.required) {
+      expect(corrosion.properties[key].description).toContain(key === 'smts_psi' ? '[psi]' : '[in]');
+    }
     expect(byName.submerged_pipe_weight).toMatch(/DNV-RP-F109.*N\/m/);
+    expect(byName.morison_pipe_loads).toMatch(/instantaneous.*drag.*inertia.*lift.*N\/m.*Morison/i);
+    const morison = tools.find(t => t.name === 'morison_pipe_loads').inputSchema;
+    const morisonUnits = {
+      coated_diameter_m: 'm', water_velocity_m_s: 'm/s', water_acceleration_m_s2: 'm/s2', water_density_kg_m3: 'kg/m3',
+      cd: 'dimensionless', cm: 'dimensionless', cl: 'dimensionless',
+    };
+    expect(morison.required).toEqual(Object.keys(morisonUnits));
+    for (const [key, unit] of Object.entries(morisonUnits)) {
+      expect(morison.properties[key].description).toContain(`[${unit}]`);
+    }
+    expect(byName.sling_tension).toMatch(/centered.*from vertical.*kN/i);
+    const sling = tools.find(t => t.name === 'sling_tension').inputSchema;
+    expect(sling.required).toEqual(['load_kn', 'angle_from_vertical_deg']);
+    expect(sling.properties.load_kn).toMatchObject({ type: 'number', exclusiveMinimum: 0 });
+    expect(sling.properties.load_kn.description).toContain('[kN]');
+    expect(sling.properties.angle_from_vertical_deg).toMatchObject({ type: 'number', minimum: 0, exclusiveMaximum: 90 });
+    expect(sling.properties.angle_from_vertical_deg.description).toContain('[degrees]');
     expect(byName.mooring_catenary).toMatch(/inextensible.*LibreTexts §19\.3/);
     expect(byName.scatter_workability).toMatch(/percentage.*wave scatter diagram/i);
+    expect(byName.stability_weight).toMatch(/DNV-RP-F109 §3\.6\.2.*static.*N\/m/i);
+    const stability = tools.find(t => t.name === 'stability_weight').inputSchema;
+    expect(stability.required).toEqual([
+      'submerged_weight_n_per_m', 'horizontal_peak_n_per_m', 'lift_peak_n_per_m', 'mu_soil', 'gamma_sc',
+    ]);
+    for (const key of [...stability.required, 'passive_resistance_n_per_m']) {
+      expect(stability.properties[key].description).toContain(key.endsWith('_n_per_m') ? '[N/m]' : '[dimensionless]');
+    }
+    expect(stability.properties.passive_resistance_basis.enum).toEqual(['initial_penetration', 'prior_loading']);
     const scatter = tools.find(t => t.name === 'scatter_workability').inputSchema;
     expect(scatter.required).toEqual(['Hs', 'Tp', 'counts', 'limits']);
     for (const [key, unit] of Object.entries({ Hs: 'm', Tp: 's', counts: 'dimensionless', limits: 'm' })) {
@@ -210,7 +259,12 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
     expect(json.result.supportedVersions).toContain('2025-11-25');
     expect(json.result.capabilities.tools).toBeDefined();
     expect(json.result.instructions).toContain('DNV-RP-F109 submerged pipe weight');
+    expect(json.result.instructions).toContain('DNV-RP-F101 Part B remaining burst capacity');
+    expect(json.result.instructions).toContain('pipe collapse pressure without ovality');
+    expect(json.result.instructions).toContain('required submerged weight for static stability');
+    expect(json.result.instructions).toContain('instantaneous Morison pipe loads');
     expect(json.result.instructions).toContain('mooring catenary');
+    expect(json.result.instructions).toContain('two-leg sling tension for a centered load');
     expect(json.result.instructions).toContain('workability from wave scatter diagrams');
     expect(json.result._meta['io.modelcontextprotocol/serverInfo'].name).toBe('aceengineer');
     expect(json.result.cacheScope).toBe('public');
@@ -220,8 +274,13 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
   test('tools/list and tools/call carry resultType', () => {
     const list = post(request('tools/list'), { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/list' }).json.result;
     expect(list.resultType).toBe('complete');
-    expect(list.tools).toHaveLength(9);
+    expect(list.tools).toHaveLength(14);
+    expect(list.tools.map(t => t.name)).toContain('morison_pipe_loads');
+    expect(list.tools.map(t => t.name)).toContain('sling_tension');
+    expect(list.tools.map(t => t.name)).toContain('corrosion_capacity');
+    expect(list.tools.map(t => t.name)).toContain('pipe_collapse');
     expect(list.tools.map(t => t.name)).toContain('scatter_workability');
+    expect(list.tools.map(t => t.name)).toContain('stability_weight');
     const tool = TOOLS[4];
     const reply = post(request('tools/call', { name: tool.name, arguments: tool.example }),
       { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/call', 'mcp-name': tool.name }).json.result;
@@ -315,6 +374,36 @@ const BAD_INPUTS = {
     ['boolean strength', a => { a.smys_mpa = true; }, /smys_mpa: must be a number/],
     ['null thickness', a => { a.wall_thickness_m = null; }, /wall_thickness_m: must not be null/],
   ],
+  pipe_collapse: [
+    ['missing modulus', a => { delete a.youngs_modulus_mpa; }, /youngs_modulus_mpa: field required/],
+    ['missing Poisson ratio', a => { delete a.poisson_ratio; }, /poisson_ratio: field required/],
+    ['ovality', a => { a.ovality = 0.01; }, /unknown field/],
+    ['diameter above range', a => { a.outside_diameter_m = SENTINEL; }, /outside_diameter_m: must be at most 5/],
+    ['zero wall', a => { a.wall_thickness_m = 0; }, /wall_thickness_m: must be at least 0.001/],
+    ['negative bore', a => { a.wall_thickness_m = 0.2; }, /must exceed twice wall_thickness_m/],
+    ['zero yield strength', a => { a.smys_mpa = 0; }, /smys_mpa: must be at least 1/],
+    ['excessive yield strength', a => { a.smys_mpa = SENTINEL; }, /smys_mpa: must be at most 2000/],
+    ['modulus in GPa', a => { a.youngs_modulus_mpa = 207; }, /youngs_modulus_mpa: must be at least 100000/],
+    ['modulus in Pa', a => { a.youngs_modulus_mpa = 207e9; }, /youngs_modulus_mpa: must be at most 300000/],
+    ['negative Poisson ratio', a => { a.poisson_ratio = -0.1; }, /poisson_ratio: must be at least 0/],
+    ['incompressible limit', a => { a.poisson_ratio = 0.5; }, /poisson_ratio: must be less than 0.5/],
+    ['text ratio', a => { a.poisson_ratio = '0.3'; }, /poisson_ratio: must be a number/],
+  ],
+  corrosion_capacity: [
+    ['missing depth', a => { delete a.defect_depth_in; }, /defect_depth_in: field required/],
+    ['usage factor', a => { a.usage_factor = 0.72; }, /unknown field/],
+    ['diameter above range', a => { a.outside_diameter_in = SENTINEL; }, /outside_diameter_in: must be at most/],
+    ['zero wall', a => { a.wall_thickness_in = 0; }, /wall_thickness_in: must be at least/],
+    ['zero bore', a => { a.outside_diameter_in = 2 * a.wall_thickness_in; }, /must exceed twice wall_thickness_in/],
+    ['negative depth', a => { a.defect_depth_in = -1; }, /defect_depth_in: must be at least 0/],
+    ['through wall', a => { a.defect_depth_in = a.wall_thickness_in; }, /d\/t.*at most 0\.85/],
+    ['negative length', a => { a.defect_length_in = -1; }, /defect_length_in: must be at least 0/],
+    ['depth without length', a => { a.defect_length_in = 0; }, /defect_length_in must be positive/],
+    ['excessive length', a => { a.defect_length_in = SENTINEL; }, /defect_length_in: must be at most/],
+    ['text strength', a => { a.smts_psi = '66700'; }, /smts_psi: must be a number/],
+    ['zero strength', a => { a.smts_psi = 0; }, /smts_psi: must be at least/],
+    ['excessive strength', a => { a.smts_psi = 1e7; }, /smts_psi: must be at most/],
+  ],
   submerged_pipe_weight: [
     ['missing contents', a => { delete a.contents_density_kg_m3; }, /contents_density_kg_m3: field required/],
     ['extra layer', a => { a.inner_coating_m = 0.01; }, /unknown field/],
@@ -370,6 +459,56 @@ const BAD_INPUTS = {
     ['repeated curve period', a => { a.limits = { Tp: [8, 8], Hs: [1, 2] }; }, /limits.Tp must be strictly increasing/],
     ['extra curve field', a => { a.limits = { Tp: [8], Hs: [1], alpha: 1 }; }, /unknown field/],
   ],
+  stability_weight: [
+    ['missing safety factor', a => { delete a.gamma_sc; }, /gamma_sc: field required/],
+    ['extra field', a => { a.velocity = 1; }, /unknown field/],
+    ['neutral buoyancy', a => { a.submerged_weight_n_per_m = 0; }, /submerged_weight_n_per_m: must be greater than 0/],
+    ['upward weight', a => { a.submerged_weight_n_per_m = -1; }, /submerged_weight_n_per_m: must be greater than 0/],
+    ['negative horizontal peak', a => { a.horizontal_peak_n_per_m = -SENTINEL; }, /horizontal_peak_n_per_m: must be at least 0/],
+    ['negative lift peak', a => { a.lift_peak_n_per_m = -1; }, /lift_peak_n_per_m: must be at least 0/],
+    ['excessive peak', a => { a.lift_peak_n_per_m = 1e8; }, /lift_peak_n_per_m: must be at most/],
+    ['text friction', a => { a.mu_soil = '0.5'; }, /mu_soil: must be a number/],
+    ['zero friction', a => { a.mu_soil = 0; }, /mu_soil: must be greater than 0/],
+    ['excessive friction', a => { a.mu_soil = SENTINEL; }, /mu_soil: must be at most/],
+    ['zero safety factor', a => { a.gamma_sc = 0; }, /gamma_sc: must be greater than 0/],
+    ['excessive safety factor', a => { a.gamma_sc = SENTINEL; }, /gamma_sc: must be at most/],
+    ['negative resistance', a => { a.passive_resistance_n_per_m = -1; }, /passive_resistance_n_per_m: must be at least 0/],
+    ['unqualified resistance', a => { a.passive_resistance_n_per_m = 50; }, /requires passive_resistance_basis/],
+    ['motion-generated resistance', a => {
+      a.passive_resistance_n_per_m = 50;
+      a.passive_resistance_basis = 'movement';
+    }, /passive_resistance_basis: must be one of/],
+    ['basis without resistance', a => { a.passive_resistance_basis = 'prior_loading'; }, /requires positive passive_resistance/],
+    ['overflowing weight', a => { a.mu_soil = Number.MIN_VALUE; }, /numeric range/],
+    ['lift demand underflows to zero', a => { a.lift_peak_n_per_m = Number.MIN_VALUE; a.gamma_sc = 0.25; }, /numeric range/],
+  ],
+  sling_tension: [
+    ['missing load', a => { delete a.load_kn; }, /load_kn: field required/],
+    ['missing angle', a => { delete a.angle_from_vertical_deg; }, /angle_from_vertical_deg: field required/],
+    ['unequal leg angles', a => { a.right_angle_deg = 45; }, /unknown field/],
+    ['text load', a => { a.load_kn = '100'; }, /load_kn: must be a number/],
+    ['zero load', a => { a.load_kn = 0; }, /load_kn: must be greater than 0/],
+    ['negative load', a => { a.load_kn = -1; }, /load_kn: must be greater than 0/],
+    ['negative angle', a => { a.angle_from_vertical_deg = -1; }, /angle_from_vertical_deg: must be at least 0/],
+    ['past horizontal', a => { a.angle_from_vertical_deg = 91; }, /angle_from_vertical_deg: must be less than 90/],
+    ['underflowing tension', a => { a.load_kn = Number.MIN_VALUE; }, /numeric range/],
+    ['overflowing tension', a => { a.load_kn = Number.MAX_VALUE; a.angle_from_vertical_deg = 89; }, /numeric range/],
+  ],
+  morison_pipe_loads: [
+    ['missing lift coefficient', a => { delete a.cl; }, /cl: field required/],
+    ['extra coating thickness', a => { a.coating_thickness_m = 0.05; }, /unknown field/],
+    ['zero diameter', a => { a.coated_diameter_m = 0; }, /coated_diameter_m: must be at least 0.01/],
+    ['diameter above range', a => { a.coated_diameter_m = SENTINEL; }, /coated_diameter_m: must be at most 6/],
+    ['zero density', a => { a.water_density_kg_m3 = 0; }, /water_density_kg_m3: must be greater than 0/],
+    ['high density', a => { a.water_density_kg_m3 = SENTINEL; }, /water_density_kg_m3: must be at most 2000/],
+    ['text velocity', a => { a.water_velocity_m_s = '1'; }, /water_velocity_m_s: must be a number/],
+    ['excessive reverse flow', a => { a.water_velocity_m_s = -SENTINEL; }, /water_velocity_m_s: must be at least -20/],
+    ['high acceleration', a => { a.water_acceleration_m_s2 = SENTINEL; }, /water_acceleration_m_s2: must be at most 100/],
+    ['negative drag coefficient', a => { a.cd = -1; }, /cd: must be at least 0/],
+    ['negative inertia coefficient', a => { a.cm = -1; }, /cm: must be at least 0/],
+    ['high lift coefficient', a => { a.cl = SENTINEL; }, /cl: must be at most 10/],
+    ['underflowing drag and lift', a => { a.water_velocity_m_s = Number.MIN_VALUE; }, /numeric range/],
+  ],
 };
 
 describe('tools/call refuses bad input with a clear tool error', () => {
@@ -396,9 +535,15 @@ describe('tools/call refuses bad input with a clear tool error', () => {
 
   test.each([
     ['pipe_burst', 'smys_mpa'],
+    ['pipe_collapse', 'youngs_modulus_mpa'],
+    ['corrosion_capacity', 'defect_depth_in'],
     ['submerged_pipe_weight', 'outside_diameter_m'],
     ['mooring_catenary', 'H'],
     ['scatter_workability', 'limits'],
+    ['stability_weight', 'gamma_sc'],
+    ['sling_tension', 'load_kn'],
+    ['sling_tension', 'angle_from_vertical_deg'],
+    ['morison_pipe_loads', 'water_velocity_m_s'],
   ])('%s refuses a JSON number that overflows binary64', (name, field) => {
     const args = golden.cases.find(c => c.tool === name).arguments;
     const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call',
@@ -449,6 +594,49 @@ describe('result envelope', () => {
     expect(envelope.assumptions.join(' ')).toContain('digitalmodel selects the thick-wall form at D/t = 15');
     expect(envelope.assumptions.join(' ')).toMatch(/no burst design factor.*api_internal_pressure_check.*0\.72/i);
     expect(envelope.validity_range.join(' ')).toContain('MPa');
+  });
+
+  test('pipe_collapse reports the unfactored interaction pressure and its limits', () => {
+    const tool = TOOLS.find(t => t.name === 'pipe_collapse');
+    const envelope = server().call(tool.name, tool.example).structuredContent;
+    expect(envelope.code.ported_from.functions).toContain('digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure');
+    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'api-rp-1111', section: 'Equation (10)', revision: null });
+    expect(envelope.method.description).toMatch(/p_y.*p_e.*p_c/);
+    expect(envelope.assumptions.join(' ')).toMatch(/ovality.*design factor/i);
+    expect(envelope.validity_range.join(' ')).toMatch(/allowable pressure/i);
+    const { collapse_pressure_mpa: pc, yield_pressure_mpa: py, elastic_collapse_pressure_mpa: pe } = envelope.result;
+    expect(pc).toBeLessThan(Math.min(py, pe));
+    expect(pc).toBeCloseTo(1 / Math.hypot(1 / py, 1 / pe), 12);
+  });
+
+  test('pipe_collapse refuses non-finite pressures even when called directly', () => {
+    const tool = TOOLS.find(t => t.name === 'pipe_collapse');
+    expect(() => tool.compute({ ...tool.example, youngs_modulus_mpa: Infinity })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, poisson_ratio: NaN })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, wall_thickness_m: 0 })).toThrow(/numeric range/);
+  });
+
+  test('corrosion_capacity reports unfactored capacity for a single isolated defect', () => {
+    const tool = TOOLS.find(t => t.name === 'corrosion_capacity');
+    const { call } = server();
+    const envelope = call(tool.name, tool.example).structuredContent;
+    expect(envelope.code.ported_from.functions).toContain('digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect');
+    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-f101', section: 'Part B', revision: null });
+    expect(envelope.method.description).toMatch(/Q.*0\.31.*SMTS/);
+    expect(envelope.assumptions.join(' ')).toMatch(/isolated.*internal pressure/i);
+    expect(envelope.validity_range.join(' ')).toMatch(/d\/t <= 0\.85.*allowable pressure/i);
+    expect(envelope.result).not.toHaveProperty('allowable_pressure_psi');
+    const capacity = overrides => call(tool.name, { ...tool.example, ...overrides }).structuredContent.result.capacity_pressure_psi;
+    expect(capacity({ defect_depth_in: 0, defect_length_in: 0 })).toBe(envelope.result.intact_pressure_psi);
+    expect(capacity({ defect_depth_in: 0.2 })).toBeLessThan(envelope.result.capacity_pressure_psi);
+    expect(capacity({ defect_length_in: 16 })).toBeLessThan(envelope.result.capacity_pressure_psi);
+  });
+
+  test('corrosion_capacity refuses non-finite results even when called directly', () => {
+    const tool = TOOLS.find(t => t.name === 'corrosion_capacity');
+    expect(() => tool.compute({ ...tool.example, defect_length_in: Number.MAX_VALUE })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, smts_psi: Infinity })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, defect_depth_in: NaN })).toThrow(/numeric range/);
   });
 
   test('submerged_pipe_weight reports the steel and coated diameter conventions and the weight basis', () => {
@@ -561,6 +749,106 @@ describe('result envelope', () => {
     expect(() => tool.compute({ ...tool.example, counts: [[Infinity, 2, 3], [4, 5, 6]] })).toThrow(/numeric range/);
   });
 
+  test('stability_weight states the static basis and reports the weight shortfall', () => {
+    const tool = TOOLS.find(t => t.name === 'stability_weight');
+    const envelope = server().call(tool.name, tool.example).structuredContent;
+    expect(envelope.code.ported_from.functions).toEqual([
+      'digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin',
+    ]);
+    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-f109', section: '3.6.2', revision: null });
+    expect(envelope.method.description).toMatch(/lateral.*uplift/i);
+    expect(envelope.assumptions.join(' ')).toMatch(/extreme.cycle.*passive resistance/i);
+    expect(envelope.validity_range.join(' ')).toMatch(/static only.*dynamic/i);
+    expect(envelope.result).toMatchObject({
+      required_weight_n_per_m: 625, weight_margin_n_per_m: -25, governing_check: 'absolute_lateral', is_stable: false,
+    });
+  });
+
+  test('stability_weight refuses non-finite intermediate values and margin ratios', () => {
+    const tool = TOOLS.find(t => t.name === 'stability_weight');
+    expect(() => tool.compute({ ...tool.example, mu_soil: NaN })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, passive_resistance_n_per_m: Infinity })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, horizontal_peak_n_per_m: 1e308, gamma_sc: 2 })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, horizontal_peak_n_per_m: 1e-310, lift_peak_n_per_m: 0 })).toThrow(/numeric range/);
+  });
+
+  test('sling_tension identifies its static basis and centered load restriction', () => {
+    const tool = TOOLS.find(t => t.name === 'sling_tension');
+    const envelope = server().call(tool.name, tool.example).structuredContent;
+    expect(envelope.code.ported_from.functions).toEqual([
+      'digitalmodel.specialized.rigging.statics.calculate_two_leg_sling_forces',
+    ]);
+    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'digitalmodel', section: 'calculate_two_leg_sling_forces' });
+    expect(envelope.method.description).toMatch(/from vertical/i);
+    expect(envelope.assumptions.join(' ')).toMatch(/centered.*identical/i);
+    expect(envelope.validity_range.join(' ')).toMatch(/dynamic.*capacity/i);
+  });
+
+  test.each([0, 30, 60, 89, 89.99999999999999])('sling_tension balances the load at %s degrees', angle => {
+    const args = { load_kn: 80, angle_from_vertical_deg: angle };
+    const { result } = server().call('sling_tension', args).structuredContent;
+    expect(result.left_horizontal_force_kn + result.right_horizontal_force_kn).toBe(0);
+    expect(2 * result.vertical_force_per_leg_kn).toBe(args.load_kn);
+    expect(Math.hypot(result.right_horizontal_force_kn, result.vertical_force_per_leg_kn)
+      / result.tension_per_leg_kn).toBeCloseTo(1, 12);
+  });
+
+  test('sling_tension accepts the largest finite vertical load', () => {
+    const args = { load_kn: Number.MAX_VALUE, angle_from_vertical_deg: 0 };
+    const { result } = server().call('sling_tension', args).structuredContent;
+    expect(result.tension_per_leg_kn).toBe(Number.MAX_VALUE / 2);
+  });
+
+  test('sling_tension refuses angles outside the geometric domain even when called directly', () => {
+    const tool = TOOLS.find(t => t.name === 'sling_tension');
+    for (const angle of [-1, 90, 360]) {
+      expect(() => tool.compute({ ...tool.example, angle_from_vertical_deg: angle })).toThrow(/angle_from_vertical_deg/);
+    }
+  });
+
+  test('sling_tension refuses non-finite arithmetic even when called directly', () => {
+    const tool = TOOLS.find(t => t.name === 'sling_tension');
+    expect(() => tool.compute({ ...tool.example, load_kn: Infinity })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, angle_from_vertical_deg: NaN })).toThrow(/numeric range/);
+  });
+
+  test('morison_pipe_loads distinguishes instantaneous forces from extreme-cycle peaks', () => {
+    const tool = TOOLS.find(t => t.name === 'morison_pipe_loads');
+    const envelope = server().call(tool.name, tool.example).structuredContent;
+    expect(envelope.code.ported_from.functions).toEqual([
+      'digitalmodel.subsea.on_bottom_stability.simplified.hydrodynamic_loads',
+    ]);
+    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'digitalmodel', section: 'hydrodynamic_loads' });
+    expect(envelope.method.description).toMatch(/drag.*inertia.*lift/i);
+    expect(envelope.assumptions.join(' ')).toMatch(/same instant/i);
+    expect(envelope.validity_range.join(' ')).toMatch(/instantaneous/i);
+    expect(envelope.warnings.join(' ')).toContain('extreme-cycle peaks');
+  });
+
+  test('morison_pipe_loads reverses drag with velocity and inertia with acceleration, leaving lift unchanged', () => {
+    const tool = TOOLS.find(t => t.name === 'morison_pipe_loads');
+    const { call } = server();
+    const load = (u, a) => call(tool.name, {
+      ...tool.example, water_velocity_m_s: u, water_acceleration_m_s2: a,
+    }).structuredContent.result;
+    const forward = load(2, 0.5);
+    const reverse = load(-2, -0.5);
+    expect(reverse.drag_n_per_m).toBe(-forward.drag_n_per_m);
+    expect(reverse.inertia_n_per_m).toBe(-forward.inertia_n_per_m);
+    expect(reverse.total_horizontal_n_per_m).toBe(reverse.drag_n_per_m + reverse.inertia_n_per_m);
+    expect(reverse.lift_n_per_m).toBe(forward.lift_n_per_m);
+  });
+
+  test('morison_pipe_loads accepts explicit zero coefficients and refuses non-finite arithmetic', () => {
+    const tool = TOOLS.find(t => t.name === 'morison_pipe_loads');
+    const args = { ...tool.example, cd: 0, cm: 0, cl: 0 };
+    expect(server().call(tool.name, args).structuredContent.result).toEqual({
+      drag_n_per_m: 0, inertia_n_per_m: 0, total_horizontal_n_per_m: 0, lift_n_per_m: 0,
+    });
+    expect(() => tool.compute({ ...tool.example, water_velocity_m_s: Number.MAX_VALUE })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, water_acceleration_m_s2: NaN })).toThrow(/numeric range/);
+  });
+
   test('carries notice, inputs, hash, code provenance and links', () => {
     const sha = '0123456789abcdef0123456789abcdef01234567';
     const { call } = server({ env: { VERCEL_GIT_COMMIT_SHA: sha } });
@@ -590,7 +878,8 @@ describe('result envelope', () => {
       const citations = tool.compute(tool.example).citations;
       const method = call(tool.name, tool.example).structuredContent.method;
       if (['sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design',
-        'pipe_burst', 'submerged_pipe_weight', 'mooring_catenary', 'scatter_workability'].includes(tool.name)) {
+        'pipe_burst', 'pipe_collapse', 'corrosion_capacity', 'submerged_pipe_weight', 'mooring_catenary',
+        'scatter_workability', 'stability_weight', 'sling_tension', 'morison_pipe_loads'].includes(tool.name)) {
         expect(citations.length).toBeGreaterThan(0);
         expect(method.citations).toEqual(citations);
       } else {
@@ -623,7 +912,12 @@ describe('HTTP transport', () => {
     expect(reply.headers.Allow).toBe('POST, OPTIONS');
     const body = JSON.parse(reply.body);
     expect(body.endpoint).toBe(ENDPOINT);
-    expect(body.tools).toHaveLength(9);
+    expect(body.tools).toHaveLength(14);
+    expect(body.tools).toContain('morison_pipe_loads');
+    expect(body.tools).toContain('sling_tension');
+    expect(body.tools).toContain('corrosion_capacity');
+    expect(body.tools).toContain('pipe_collapse');
+    expect(body.tools).toContain('stability_weight');
     expect(body.read_only).toBe(true);
   });
 
@@ -750,7 +1044,7 @@ describe('Node adapter used by the Vercel function', () => {
     const res = fakeResponse();
     await quiet(req, res);
     expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.body).result.tools).toHaveLength(9);
+    expect(JSON.parse(res.body).result.tools).toHaveLength(14);
     expect(res.headers['content-type']).toMatch(/^application\/json/);
   });
 
@@ -840,7 +1134,9 @@ describe('deployment and client configuration files', () => {
     const plugin = readJson('plugins/aceengineer/.claude-plugin/plugin.json');
     expect(plugin.name).toBe('aceengineer');
     for (const manifest of [entry, plugin]) {
-      expect(manifest.description).toMatch(/nine read-only.*wave scatter.*mooring catenary/i);
+      expect(manifest.description).toMatch(/fourteen read-only.*wave scatter.*collapse pressure.*DNV-RP-F101 Part B.*static stability.*mooring catenary/i);
+      expect(manifest.description).toContain('instantaneous Morison pipe loads');
+      expect(manifest.description).toMatch(/two-leg sling tension/i);
     }
     const mcp = readJson('plugins/aceengineer/.mcp.json');
     expect(mcp.mcpServers.aceengineer).toEqual({ type: 'http', url: ENDPOINT });
@@ -868,9 +1164,17 @@ describe('deployment and client configuration files', () => {
     expect(html.indexOf('id="examples"')).toBeGreaterThan(html.indexOf('OpenAI Codex CLI'));
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);
-    expect(html).not.toMatch(/\b(five|six|seven|eight) (read-only )?(AceEngineer MCP )?tools\b/i);
-    expect(html).toContain('All nine tools are read-only');
+    expect(html).not.toMatch(/\b(five|six|seven|eight|nine|ten|eleven|twelve|thirteen) (read-only )?(AceEngineer )?(MCP )?tools\b/i);
+    expect(html).toContain('All fourteen tools are read-only');
     const [tools, examples] = html.split('id="examples"');
+    expect(tools).toMatch(/morison_pipe_loads.*instantaneous.*drag.*inertia.*lift.*N\/m.*Morison/i);
+    expect(examples).toMatch(/morison_pipe_loads.*0\.4239 m.*1 m\/s.*0\.5 m\/s.*1025 kg.*0\.7.*3\.29.*0\.9/);
+    expect(tools).toMatch(/sling_tension.*centered.*from vertical.*static equilibrium/i);
+    expect(examples).toMatch(/sling_tension.*100 kN.*30 degrees from vertical/);
+    expect(tools).toMatch(/corrosion_capacity.*remaining burst capacity.*0\.85.*DNV-RP-F101 Part B/i);
+    expect(examples).toMatch(/corrosion_capacity.*0\.375 in.*0\.15 in.*8 in.*66700 psi/);
+    expect(tools).toMatch(/pipe_collapse.*ovality.*API RP 1111 Equation \(10\)/);
+    expect(examples).toMatch(/pipe_collapse.*207000 MPa.*0\.3/);
     for (const tool of TOOLS) {
       expect(tools).toContain(tool.name);
       expect(examples).toContain(tool.name);

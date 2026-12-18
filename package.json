@@ -14,7 +14,7 @@
     "refresh:hf": "node scripts/refresh-hf-data.js",
     "refresh:sloshing": "node scripts/refresh-sloshing-data.js",
     "publish:sloshing-enrichment": "node scripts/publish-sloshing-enrichment.js",
-    "test": "jest",
+    "test": "node --max-old-space-size=4096 node_modules/jest/bin/jest.js",
     "test:data-charts": "jest --selectProjects data-chart",
     "test:claims": "node --test tests/js/phase1-claims.test.js tests/js/retired-agent-copy.test.js",
     "test:coverage": "jest --coverage",
@@ -108,6 +108,11 @@
         "displayName": "metadata",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/metadata.test.js"]
+      },
+      {
+        "displayName": "ai-data-center-series",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/ai-data-center-series.test.js"]
       },
       {
         "displayName": "node",

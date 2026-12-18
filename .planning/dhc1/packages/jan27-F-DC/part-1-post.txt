@@ -1,0 +1,23 @@
+AI data centers as megaprojects: what one gigawatt costs and what limits it
+
+A campus with 1 GW of IT load costs about USD 45 billion. The date the power arrives, more than the money, decides when it opens.
+
+1. Cost: about USD 45 billion, within a band of 30 to 63. Two thirds is IT equipment. The land, building, electrical plant and cooling are USD 15 billion.
+
+2. Power: 1.15 to 1.5 GW at full load, because cooling and losses come on top of the IT load.
+
+3. Time: power transformers averaged about 128 weeks in 2025. Gas turbines take about three years. A grid connection takes more than four years in primary markets.
+
+4. Return: about 5.6% a year after tax at 2025 contract prices, short of an 8% target. At late 2026 prices and equipment cost, about 15%. The rental rate moves the return more than the power price does.
+
+5. Progress: announced campuses add up to about 151 GW. Only 41 GW is under construction or running.
+
+Secure the grid connection and the rental contract first, and time the chips to arrive with the power.
+
+Most of these limits are shared with oil and gas: the same gas, turbine makers and contractors.
+
+These are screening figures for a generic campus. The inputs, method and sources are published with the article.
+
+Read it here: https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html
+
+#TheDeckhandChronicles #DataCenters #Megaprojects

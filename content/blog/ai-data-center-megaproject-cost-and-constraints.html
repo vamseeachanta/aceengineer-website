@@ -1,0 +1,399 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A campus with 1 GW of IT load costs about USD 45 billion and draws 1.15 to 1.5 GW. A three-minute read on cost, NPV and IRR, power and limits.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="AI data centers as megaprojects: what one gigawatt costs and what limits it">
+    <meta property="og:description" content="A campus with 1 GW of IT load costs about USD 45 billion and draws 1.15 to 1.5 GW. A three-minute read on cost, NPV and IRR, power and limits.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AI data centers as megaprojects: what one gigawatt costs and what limits it">
+    <meta name="twitter:description" content="A campus with 1 GW of IT load costs about USD 45 billion and draws 1.15 to 1.5 GW. A three-minute read on cost, NPV and IRR, power and limits.">
+
+    <title>AI data centers as megaprojects: what one gigawatt costs and what limits it | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html#article",
+    "headline": "AI data centers as megaprojects: what one gigawatt costs and what limits it",
+    "description": "A campus with 1 GW of IT load costs about USD 45 billion and draws 1.15 to 1.5 GW. A three-minute read on cost, NPV and IRR, power and limits.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-18",
+    "dateModified": "2026-12-18",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html",
+    "articleSection": "Energy Street · Megaprojects",
+    "wordCount": "656"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.aceengineer.com/"},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://www.aceengineer.com/blog/"},
+        {"@type": "ListItem", "position": 3, "name": "AI data centers as megaprojects: what one gigawatt costs and what limits it", "item": "https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html"}
+    ]
+}
+    </script>
+
+<style id="ae-ai-data-center-megaproject-cost-and-constraints-reset">#ae-ai-data-center-megaproject-cost-and-constraints :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-ai-data-center-megaproject-cost-and-constraints *{box-sizing:border-box}
+#ae-ai-data-center-megaproject-cost-and-constraints{font:1.664rem/1.5 Georgia,"Times New Roman",serif;color:#1d2733;background:#fff;max-width:860px;margin:3.2rem auto;padding:0 1.6rem}
+#ae-ai-data-center-megaproject-cost-and-constraints h1,#ae-ai-data-center-megaproject-cost-and-constraints h2,#ae-ai-data-center-megaproject-cost-and-constraints .label,#ae-ai-data-center-megaproject-cost-and-constraints .masthead,#ae-ai-data-center-megaproject-cost-and-constraints .part,#ae-ai-data-center-megaproject-cost-and-constraints .facts,#ae-ai-data-center-megaproject-cost-and-constraints .appx{font-family:"Segoe UI",Arial,sans-serif}
+#ae-ai-data-center-megaproject-cost-and-constraints h1{font-size:3.4rem;line-height:1.14;color:#0b3d5c;margin:0.4rem 0 1.04rem}
+#ae-ai-data-center-megaproject-cost-and-constraints h2{font-size:1.952rem;line-height:1.22;border-top:1px solid #d5dde5;padding-top:1.04rem;margin:2.08rem 0 0.72rem;color:#173f56}
+#ae-ai-data-center-megaproject-cost-and-constraints p{margin:0.8rem 0}
+#ae-ai-data-center-megaproject-cost-and-constraints ul,#ae-ai-data-center-megaproject-cost-and-constraints ol{padding-left:1.3em}
+#ae-ai-data-center-megaproject-cost-and-constraints li{margin:.3em 0}
+#ae-ai-data-center-megaproject-cost-and-constraints a{color:#1d5fa8;text-underline-offset:.13em}
+#ae-ai-data-center-megaproject-cost-and-constraints .label{font-size:1.36rem;letter-spacing:.055em;text-transform:uppercase;color:#245476;margin:1.92rem 0 0.4rem}
+#ae-ai-data-center-megaproject-cost-and-constraints .part{font-size:1.6rem;color:#245476;margin:-.3rem 0 0.96rem}
+#ae-ai-data-center-megaproject-cost-and-constraints .masthead{font-size:1.456rem;color:#49616d;margin:0.16rem 0}
+#ae-ai-data-center-megaproject-cost-and-constraints .facts{background:#f4f8fb;border-left:4px solid #245476;padding:.5em .9em .5em 2em}
+#ae-ai-data-center-megaproject-cost-and-constraints .chartfig{margin:1.6rem 0}
+#ae-ai-data-center-megaproject-cost-and-constraints .chartfig svg.chart{display:block;width:100%;height:auto;border:1px solid #d5dde5;background:#fff}
+#ae-ai-data-center-megaproject-cost-and-constraints figcaption,#ae-ai-data-center-megaproject-cost-and-constraints caption{font:600 1.44rem/1.4 "Segoe UI",Arial,sans-serif;color:#415d69;margin:0.64rem 0;text-align:left}
+#ae-ai-data-center-megaproject-cost-and-constraints caption{caption-side:bottom}
+#ae-ai-data-center-megaproject-cost-and-constraints .fignote{font:1.408rem/1.4 "Segoe UI",Arial,sans-serif;color:#415d69;margin:0.64rem 0 0.32rem}
+#ae-ai-data-center-megaproject-cost-and-constraints table{border-collapse:collapse;width:100%;margin:1.28rem 0;font:1.44rem/1.35 "Segoe UI",Arial,sans-serif}
+#ae-ai-data-center-megaproject-cost-and-constraints th,#ae-ai-data-center-megaproject-cost-and-constraints td{border-bottom:1px solid #d5dde5;padding:.3em .5em;text-align:right}
+#ae-ai-data-center-megaproject-cost-and-constraints th:first-child,#ae-ai-data-center-megaproject-cost-and-constraints td:first-child{text-align:left}
+#ae-ai-data-center-megaproject-cost-and-constraints thead th{border-bottom:2px solid #245476;color:#173f56;vertical-align:bottom}
+#ae-ai-data-center-megaproject-cost-and-constraints table.text th,#ae-ai-data-center-megaproject-cost-and-constraints table.text td{text-align:left;vertical-align:top}
+#ae-ai-data-center-megaproject-cost-and-constraints table.text tbody th{font-weight:600}
+#ae-ai-data-center-megaproject-cost-and-constraints .sidebar{border:1px solid #d5dde5;background:#fafcfd;padding:0 1.6rem 0.64rem;margin:1.92rem 0}
+#ae-ai-data-center-megaproject-cost-and-constraints .sidebar h2{border:0}
+#ae-ai-data-center-megaproject-cost-and-constraints .appx{font-size:1.472rem}
+#ae-ai-data-center-megaproject-cost-and-constraints .refs ol{font:1.36rem/1.4 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+#ae-ai-data-center-megaproject-cost-and-constraints .follow{margin-top:28px}
+#ae-ai-data-center-megaproject-cost-and-constraints .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#ae-ai-data-center-megaproject-cost-and-constraints .chartfig.scrollfig{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#ae-ai-data-center-megaproject-cost-and-constraints .chartfig.scrollfig svg.chart{min-width:600px}
+#ae-ai-data-center-megaproject-cost-and-constraints .tablewrap table{min-width:0}
+#ae-ai-data-center-megaproject-cost-and-constraints .revisions{font:1.36rem/1.4 "Segoe UI",Arial,sans-serif}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm{--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8); --dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c); --dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm h2{font-size:1.1em;margin:.6em 0 .5em}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-cat{margin:0 0 .4em;font-size:.92em;max-width:none}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-c{position:relative;margin:0;max-width:none;font-family:var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif); border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px; background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-c:last-child::before{display:none}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core); border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-k{font-weight:700;color:var(--dk-kick);margin:.1em 0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em;max-width:none}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-c ul{margin:.2em 0 0;padding-left:1.1em}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4;max-width:none}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-done{background:var(--dk-tint)}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-now .rm-k{color:var(--dk-on-now)}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-now li{font-size:.98em}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-now a{color:var(--dk-on-now)}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:600px){
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-c{padding-top:8px}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm .ic{margin:0 0 4px}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-c::before,#ae-ai-data-center-megaproject-cost-and-constraints .rm-c:not(:first-child)::after{display:none}
+}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-h{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm .rm-h .ic{margin:0;flex:none}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-h .rm-k{margin:0}
+#ae-ai-data-center-megaproject-cost-and-constraints .masthead-line{margin:0.16rem 0 0.8rem}
+#ae-ai-data-center-megaproject-cost-and-constraints .tagline{margin:.4rem 0 2.4rem;text-align:center;font-size:1.36rem;letter-spacing:.055em;text-transform:uppercase;color:#245476}
+#ae-ai-data-center-megaproject-cost-and-constraints .series-line{margin:.8em 0}
+#ae-ai-data-center-megaproject-cost-and-constraints .signoff{margin-top:1.2em}
+#ae-ai-data-center-megaproject-cost-and-constraints .nil{color:#5b6f79;font-style:italic}
+@media(max-width:600px){
+#ae-ai-data-center-megaproject-cost-and-constraints{margin:1.6rem auto}
+#ae-ai-data-center-megaproject-cost-and-constraints h1{font-size:2.8rem}
+#ae-ai-data-center-megaproject-cost-and-constraints table{font-size:1.3rem}
+#ae-ai-data-center-megaproject-cost-and-constraints th,#ae-ai-data-center-megaproject-cost-and-constraints td{padding:.3em .25em}
+}
+/* Dark: navy ground and light text. Figures keep their white chart card so every mark and label reads the same in both modes. */
+@media (prefers-color-scheme: dark){
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]){color-scheme:dark;color:#e4edf2;background:#061a28}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) h1,#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) h2{color:#ffffff;border-color:#33607a}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) a{color:#8cc8ff}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .label,#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .part,#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .tagline{color:#7fd3cc}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .rm{--dk-surface:#0b2638;--dk-tint:#0b2638;--dk-line:#33607a;--dk-rim:#7fd3cc;--dk-head:#e4edf2;--dk-kick:#7fd3cc}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .masthead,#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .fignote,#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) figcaption,#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) caption{color:#b7c8d3}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .nil{color:#b7c8d3}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .facts,#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .sidebar{background:#0b2638;border-color:#33607a}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) th,#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) td{border-color:#33607a}
+#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) thead th{color:#e4edf2;border-color:#7fd3cc}
+}
+@page {size:letter;margin:.62in .72in}
+@media print{
+#ae-ai-data-center-megaproject-cost-and-constraints{margin:0;max-width:none;padding:0;font-size:10.5pt;line-height:1.32}
+#ae-ai-data-center-megaproject-cost-and-constraints h1{font-size:20pt}
+#ae-ai-data-center-megaproject-cost-and-constraints h2{font-size:13pt;break-after:avoid}
+#ae-ai-data-center-megaproject-cost-and-constraints .chartfig,#ae-ai-data-center-megaproject-cost-and-constraints table{break-inside:avoid}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm{break-inside:avoid}
+}
+</style>
+<style>
+#ae-ai-data-center-megaproject-cost-and-constraints .answer{font-size:1.15em;border-left:4px solid #245476;padding:.2em 0 .2em .8em;margin:1.2em 0}
+#ae-ai-data-center-megaproject-cost-and-constraints .infographic svg.chart{max-width:560px;margin:0 auto}
+#ae-ai-data-center-megaproject-cost-and-constraints .infographic figcaption,#ae-ai-data-center-megaproject-cost-and-constraints .infographic .fignote{max-width:560px;margin-left:auto;margin-right:auto}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm .rm-row{grid-template-columns:1fr 1.5fr 1.2fr}
+#ae-ai-data-center-megaproject-cost-and-constraints .rm-now li a{color:var(--dk-on-now)}
+#ae-ai-data-center-megaproject-cost-and-constraints .figref{margin:.8em 0}
+#ae-ai-data-center-megaproject-cost-and-constraints code{overflow-wrap:anywhere}
+@media (max-width:600px){#ae-ai-data-center-megaproject-cost-and-constraints .rm .rm-row{grid-template-columns:1fr}}
+@media (prefers-color-scheme: dark){#ae-ai-data-center-megaproject-cost-and-constraints:not([data-theme="light"]) .answer{border-color:#7fd3cc}}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-ai-data-center-megaproject-cost-and-constraints" class="hs-doc ae-article-scope">
+<main id="main" class="art"><article>
+<header>
+<p class="label">Energy Street · Megaprojects · AI data centers as megaprojects</p>
+<h1 id="title">AI data centers as megaprojects: what one gigawatt costs and what limits it</h1>
+<p class="part">Part 1 of the series · 3 minute read</p>
+<p class="masthead">Vamsee Achanta, P.E. · 18 December 2026</p>
+<p class="masthead-line hs-small masthead"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
+</header>
+<p class="tagline hs-kicker">Make engineering enjoyable again</p>
+
+<p class="answer"><strong>Answer.</strong> A campus with 1 GW of IT load, the power its computers use, costs about <strong>USD 45 billion</strong>. Two thirds of that is IT equipment. It draws <strong>1.15 to 1.5 GW</strong> at full load. The date the power arrives, more than the money, decides when it opens. At 2025 contract prices it returns about <strong>5.6 % a year</strong> after tax, short of an 8 % target. At late 2026 prices and equipment cost it returns about 15 %. Secure the grid connection and the rental contract first, and time the chips to arrive with the power.</p>
+<figure class="chartfig infographic" id="figure-1">
+<!-- infographic:start -->
+<svg xmlns="http://www.w3.org/2000/svg" id="ig-1" class="chart" viewBox="0 0 400 600" role="img" aria-labelledby="ig-1-t" aria-describedby="ig-1-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="ig-1-t">Figure 1. One gigawatt of AI in four numbers</title>
+<desc id="ig-1-d">Four linked steps. 1: a campus with 1 GW of IT load costs about USD 45 billion, USD 15 billion for the facility and USD 30 billion for IT equipment, band USD 30 to 63.3 billion. 2: it draws 1.15 to 1.5 GW at full load. 3: the power equipment sets the date: transformers 128 weeks, gas turbines about 3 years, a grid connection over 4 years in primary markets. 4: of 151 GW announced, 41 GW is being built or running.</desc>
+<defs><pattern id="ig-1-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#cfe3ee"/><line x1="0" y1="0" x2="0" y2="7" stroke="#0b3d5c" stroke-width="2"/></pattern></defs>
+<rect width="400" height="600" fill="#ffffff"/>
+<text x="14" y="28" font-size="19" font-weight="700" fill="#0b3d5c" text-anchor="start">One gigawatt of AI in four numbers</text>
+<circle cx="27" cy="58" r="13" fill="#0b3d5c"/>
+<text x="27" y="63" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="48" y="63" font-size="15" font-weight="700" fill="#0b3d5c" text-anchor="start">It costs about USD 45 billion</text>
+<rect x="14.0" y="80.0" width="124.0" height="46.0" fill="url(#ig-1-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="138.0" y="80.0" width="248.0" height="46.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="54.0" y="91.0" width="44.0" height="24.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="76" y="109" font-size="17" font-weight="700" fill="#1d2733" text-anchor="middle">15</text>
+<text x="262" y="109" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">30</text>
+<text x="14" y="144" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Facility</text>
+<text x="138" y="144" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">IT equipment</text>
+<text x="14" y="162" font-size="13" font-weight="400" fill="#49616d" text-anchor="start">USD billion. Band for the total: 30 to 63</text>
+<path d="M188 178 l12 9 l12 -9" fill="none" stroke="#0b3d5c" stroke-width="3"/>
+<circle cx="27" cy="208" r="13" fill="#0b3d5c"/>
+<text x="27" y="213" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="48" y="213" font-size="15" font-weight="700" fill="#0b3d5c" text-anchor="start">It draws 1.15 to 1.5 GW</text>
+<rect x="14.0" y="230.0" width="248.0" height="26.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="262.0" y="230.0" width="37.2" height="26.0" fill="url(#ig-1-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="299.2" y="230.0" width="86.8" height="26.0" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="138" y="248" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1 GW of IT load</text>
+<text x="386" y="274" font-size="13" font-weight="400" fill="#49616d" text-anchor="end">cooling and losses, low to high</text>
+<path d="M188 290 l12 9 l12 -9" fill="none" stroke="#0b3d5c" stroke-width="3"/>
+<circle cx="27" cy="320" r="13" fill="#0b3d5c"/>
+<text x="27" y="325" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="48" y="325" font-size="15" font-weight="700" fill="#0b3d5c" text-anchor="start">The power equipment sets the date</text>
+<text x="14" y="357" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Transformers</text>
+<rect x="154.0" y="342.0" width="142.8" height="20.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="162" y="357" font-size="13" font-weight="700" fill="#ffffff" text-anchor="start">128 weeks</text>
+<text x="14" y="385" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Gas turbines</text>
+<rect x="154.0" y="370.0" width="174.0" height="20.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="162" y="385" font-size="13" font-weight="700" fill="#ffffff" text-anchor="start">about 3 years</text>
+<text x="14" y="413" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Grid, primary markets</text>
+<rect x="154.0" y="398.0" width="232.0" height="20.0" fill="url(#ig-1-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="162.0" y="399.5" width="88.0" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="166" y="413" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">over 4 years</text>
+<path d="M188 438 l12 9 l12 -9" fill="none" stroke="#0b3d5c" stroke-width="3"/>
+<circle cx="27" cy="468" r="13" fill="#0b3d5c"/>
+<text x="27" y="473" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="48" y="473" font-size="15" font-weight="700" fill="#0b3d5c" text-anchor="start">Only 41 of 151 GW is being built or running</text>
+<rect x="14.0" y="490.0" width="24.7" height="30.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="38.7" y="490.0" width="76.6" height="30.0" fill="url(#ig-1-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="115.3" y="490.0" width="49.1" height="30.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="164.4" y="490.0" width="214.1" height="30.0" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="378.5" y="490.0" width="7.5" height="30.0" fill="#e3e8eb" stroke="#0b3d5c" stroke-width="1.5"/>
+<line x1="14.0" y1="528.0" x2="115.3" y2="528.0" stroke="#0b3d5c" stroke-width="2"/>
+<text x="14" y="545" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">41 GW</text>
+<text x="123.271" y="545" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">20 GW</text>
+<text x="204.398" y="545" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">87 GW</text>
+<text x="14" y="562" font-size="12.5" font-weight="400" fill="#49616d" text-anchor="start">building</text>
+<text x="14" y="577" font-size="12.5" font-weight="400" fill="#49616d" text-anchor="start">or running</text>
+<text x="123.271" y="562" font-size="12.5" font-weight="400" fill="#49616d" text-anchor="start">committed</text>
+<text x="204.398" y="562" font-size="12.5" font-weight="400" fill="#49616d" text-anchor="start">announced or proposed only</text>
+<text x="386" y="593" font-size="12" font-weight="400" fill="#49616d" text-anchor="end">The last 3 GW is paused or cancelled.</text>
+</svg>
+<!-- infographic:end -->
+<p class="fignote">Costs and power draw from the open cost tool <a href="ai-data-center-appendix-a-cost-method-sources.html#ref-105">[105]</a>; lead times from Wood Mackenzie <a href="ai-data-center-appendix-a-cost-method-sources.html#ref-43">[43]</a>, GE Vernova <a href="ai-data-center-appendix-a-cost-method-sources.html#ref-44">[44]</a> and JLL <a href="ai-data-center-appendix-a-cost-method-sources.html#ref-1">[1]</a>; stated capacity from the public campus table <a href="ai-data-center-appendix-a-cost-method-sources.html#ref-82">[82]</a>, 17 December 2026.</p>
+<figcaption>Figure 1. One gigawatt of AI in four numbers</figcaption>
+</figure>
+
+<h2 id="cost">What it costs</h2>
+<p>An AI campus is a power plant in reverse: almost every watt that enters leaves as heat. Its budget holds two very different things. The <strong>facility</strong> is land, building, electrical plant and cooling. The <strong>IT equipment</strong> is the accelerators, servers, storage and network inside it.</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">1 GW of IT load, USD billion</th><th scope="col">Low</th><th scope="col">Central</th><th scope="col">High</th></tr></thead>
+<tbody>
+<tr><td>Facility</td><td>10</td><td>15</td><td>23.3</td></tr>
+<tr><td>IT equipment</td><td>20</td><td>30</td><td>40</td></tr>
+<tr><th scope="row">Total</th><th>30</th><th>45</th><th>63.3</th></tr>
+</tbody>
+<caption>Table 1. Budget of a generic campus, nominal 2025 to 2026 US dollars. Inputs and sources are in <a href="ai-data-center-appendix-a-cost-method-sources.html#s4">Appendix A</a>.</caption>
+</table></div>
+<p>A gas plant on site and a one-year delay would take the high case to about USD 71 billion. For scale, the facility alone, at USD 10 to 23 billion, is close to one large US LNG export terminal.</p>
+
+<h2 id="return">What it returns</h2>
+<p>Figure 2 tests the USD 45 billion campus on one basis: cash flow after tax, no debt, discounted at 8 and 10 %, with 12 % as a harder test. The income is <strong>compute revenue</strong>, what a customer pays to use the installed chips. A building lease is a separate, smaller business.</p>
+<figure class="chartfig infographic" id="figure-2">
+<!-- slot:economics:start -->
+<svg xmlns="http://www.w3.org/2000/svg" id="ig-1b" class="chart" viewBox="0 0 400 676" role="img" aria-labelledby="ig-1b-t" aria-describedby="ig-1b-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="ig-1b-t">Figure 2. NPV and IRR of a campus with 1 GW of IT load</title>
+<desc id="ig-1b-d">After tax, no debt. NPV at 2025 contract prices: USD −4.1 billion at 8%, USD −6.6 billion at 10%, USD −8.4 billion at 12%. At late 2026 prices: USD 18.2 billion at 8%, USD 11.1 billion at 10%, USD 5.8 billion at 12%. IRR 5.6 % and 15.0 %. IRR range for one change at a time: Revenue rate, ± 20 %: −1.0 to 11.3 %. All capital, ± 20 %: 0.8 to 12.0 %. Power price, ± 50 %: 4.5 to 6.8 %. Power one year late: 5.4 %. Break-even revenue at 8 %: USD 10.5 million per MW a year.</desc>
+<defs><pattern id="ig-1b-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#cfe3ee"/><line x1="0" y1="0" x2="0" y2="7" stroke="#0b3d5c" stroke-width="2"/></pattern></defs>
+<rect width="400" height="676" fill="#ffffff"/>
+<text x="14" y="28" font-size="19" font-weight="700" fill="#0b3d5c" text-anchor="start">NPV and IRR of a 1 GW campus</text>
+<text x="14" y="48" font-size="13" font-weight="400" fill="#49616d" text-anchor="start">1 GW of IT load, 15 years of service, after tax, no debt</text>
+<circle cx="27" cy="76" r="13" fill="#0b3d5c"/>
+<text x="27" y="81" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="48" y="81" font-size="15" font-weight="700" fill="#0b3d5c" text-anchor="start">NPV, USD billion, at three discount rates</text>
+<rect x="14.0" y="99.0" width="20.0" height="14.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="40" y="111" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">2025 contract prices</text>
+<rect x="200.0" y="99.0" width="20.0" height="14.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="226" y="111" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">late 2026 prices</text>
+<text x="14" y="149" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">8 %</text>
+<rect x="129.9" y="124.0" width="38.1" height="18.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="175" y="138" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">−4.1</text>
+<rect x="168.0" y="143.0" width="166.8" height="18.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="340.8" y="157" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">18.2</text>
+<text x="14" y="197" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">10 %</text>
+<rect x="107.3" y="172.0" width="60.7" height="18.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="175" y="186" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">−6.6</text>
+<rect x="168.0" y="191.0" width="102.2" height="18.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="276.191" y="205" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">11.1</text>
+<text x="14" y="245" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">12 %</text>
+<rect x="91.2" y="220.0" width="76.8" height="18.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="175" y="234" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">−8.4</text>
+<rect x="168.0" y="239.0" width="53.0" height="18.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="226.958" y="253" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">5.8</text>
+<line x1="168.0" y1="118.0" x2="168.0" y2="262.0" stroke="#1d2733" stroke-width="2"/>
+<path d="M188 274 l12 9 l12 -9" fill="none" stroke="#0b3d5c" stroke-width="3"/>
+<circle cx="27" cy="304" r="13" fill="#0b3d5c"/>
+<text x="27" y="309" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="48" y="309" font-size="15" font-weight="700" fill="#0b3d5c" text-anchor="start">IRR: 5.6 %, against 15 % at late 2026 prices</text>
+<text x="14" y="336" font-size="13" font-weight="400" fill="#49616d" text-anchor="start">2025 prices, one change at a time. Grey: 8 to 12 % target</text>
+<rect x="237.2" y="346.0" width="74.4" height="208.0" fill="#e6ebee" stroke="none" stroke-width="1.5"/>
+<line x1="88.4" y1="346.0" x2="88.4" y2="554.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="88.4" y="571" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">0 %</text>
+<line x1="162.8" y1="346.0" x2="162.8" y2="554.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="162.8" y="571" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">4 %</text>
+<line x1="237.2" y1="346.0" x2="237.2" y2="554.0" stroke="#aebbc3" stroke-width="1"/>
+<text x="237.2" y="571" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">8 %</text>
+<line x1="311.6" y1="346.0" x2="311.6" y2="554.0" stroke="#aebbc3" stroke-width="1"/>
+<text x="311.6" y="571" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">12 %</text>
+<line x1="386.0" y1="346.0" x2="386.0" y2="554.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="386" y="571" font-size="13" font-weight="400" fill="#49616d" text-anchor="end">16 %</text>
+<rect x="70.2" y="367.0" width="229.2" height="16.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="65.2185" y="380" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">−1.0</text>
+<text x="304.376" y="380" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">11.3</text>
+<rect x="103.8" y="419.0" width="207.3" height="16.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="98.7617" y="432" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">0.8</text>
+<text x="316.064" y="432" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">12.0</text>
+<rect x="172.2" y="471.0" width="41.8" height="16.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="167.243" y="484" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">4.5</text>
+<text x="219.013" y="484" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">6.8</text>
+<rect x="188.5" y="523.0" width="4.9" height="16.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="183.494" y="536" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">5.4</text>
+<line x1="193.4" y1="346.0" x2="193.4" y2="554.0" stroke="#1d2733" stroke-width="3"/>
+<text x="14" y="361" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Revenue rate, ± 20 %</text>
+<text x="14" y="413" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">All capital, ± 20 %</text>
+<text x="14" y="465" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power price, ± 50 %</text>
+<text x="14" y="517" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power one year late</text>
+<path d="M188 578 l12 9 l12 -9" fill="none" stroke="#0b3d5c" stroke-width="3"/>
+<circle cx="27" cy="608" r="13" fill="#0b3d5c"/>
+<text x="27" y="613" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="48" y="613" font-size="15" font-weight="700" fill="#0b3d5c" text-anchor="start">The rate it needs to earn 8 %</text>
+<text x="14" y="640" font-size="17" font-weight="700" fill="#1d2733" text-anchor="start">USD 10.5 million per MW a year</text>
+<text x="14" y="660" font-size="13" font-weight="400" fill="#1d2733" text-anchor="start">The 2025 contract pays 9.7. Late 2026 contracts: about 17.</text>
+</svg>
+<!-- slot:economics:end -->
+<p class="fignote">2025 prices: IREN's contract with Microsoft <a href="ai-data-center-appendix-a-cost-method-sources.html#ref-111">[111]</a>. Late 2026 prices: IREN's November 2026 call <a href="ai-data-center-appendix-a-cost-method-sources.html#ref-112">[112]</a>, with capital of USD 60 million per MW. Power at the 2025 US industrial average <a href="ai-data-center-appendix-a-cost-method-sources.html#ref-113">[113]</a>. Calculation <a href="ai-data-center-appendix-a-cost-method-sources.html#ref-115">[115]</a>; inputs, cash flow and every case in <a href="ai-data-center-appendix-a-cost-method-sources.html#economics">Appendix A</a>.</p>
+<figcaption>Figure 2. NPV and IRR of a campus with 1 GW of IT load</figcaption>
+</figure>
+<p>At the 2025 price, USD 9.7 million per MW a year, the campus earns its money back but not an 8 % return. It would need USD 10.5 million. A typical LNG export terminal, on the same basis and its contracted fee alone, returns 3.4 %.</p>
+<p>The rental rate and the equipment price decide the result. Power, at half as much again, takes away only one point. A late grid connection costs little if the chips can wait, and over two points if they are already bought. The chips are replaced twice in 15 years, so later contracts matter as much as the first.</p>
+
+<h2 id="power">What it draws</h2>
+<p>The IT load is only part of the demand. Cooling and electrical losses add 15 to 50 %, so 1 GW of IT needs 1.15 to 1.5 GW of supply. At 80 % average use and a mid-range overhead, that is about 8.4 TWh a year. All US data centers together used 176 TWh in 2023 <a href="ai-data-center-appendix-a-cost-method-sources.html#ref-34">[34]</a>.</p>
+
+<h2 id="date">What sets the date</h2>
+<p>Power transformers were averaging about 128 weeks from order to delivery in 2025 <a href="ai-data-center-appendix-a-cost-method-sources.html#ref-43">[43]</a>. GE Vernova quoted about three years for gas turbines in April 2026 <a href="ai-data-center-appendix-a-cost-method-sources.html#ref-44">[44]</a>. JLL reported grid waits of more than four years in primary markets <a href="ai-data-center-appendix-a-cost-method-sources.html#ref-1">[1]</a>. Permits, water and electricians follow.</p>
+<p>Most of these limits are shared with oil and gas. The same gas, turbine makers, contractors and trades serve LNG terminals, power plants and AI campuses.</p>
+
+<h2 id="real">How much is real</h2>
+<p>The public campus table lists 104 campuses in 21 countries, 72 of them in the United States <a href="ai-data-center-appendix-a-cost-method-sources.html#ref-82">[82]</a>. Those that state a capacity add up to about 151 GW. Only 41 GW of that is under construction or running, at least in part. Another 20 GW is committed, and 87 GW is announced or proposed only. Those megawatts mix IT load, grid supply and power generation, so read the sum as an order of magnitude.</p>
+
+<h2 id="means">What to take from it</h2>
+<ul>
+<li><strong>Run it as a power project.</strong> The grid connection, the substation and any on-site plant set the date. The building follows.</li>
+<li><strong>Carry two estimates.</strong> The facility is a construction estimate. The IT equipment is a technology purchase priced by one or two suppliers.</li>
+<li><strong>Ask for the rental rate.</strong> It moves the return more than the power price or a one-year delay.</li>
+<li><strong>Read the stage, not the headline.</strong> An announced gigawatt is a site and a power request, not yet a project.</li>
+</ul>
+<p>These are screening figures for a generic campus, drawn from public cost guides, company statements and press reports. They are not an estimate for any one project.</p>
+
+<section class="rm" id="next" aria-label="The Deckhand Chronicles road map">
+<h2>Next in this series</h2>
+<p class="rm-cat">The Deckhand Chronicles road map · AI data centers as megaprojects. Each part stands on its own.</p>
+<ol class="rm-row">
+<li class="rm-c rm-now"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><circle class="ic-fill" cx="22" cy="22" r="9"/></g></svg><p class="rm-k"><strong>This part</strong></p></div>
+<ul><li>Part 1: AI data centers as megaprojects: what one gigawatt costs and what limits it</li></ul></li>
+<li class="rm-c rm-next"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k"><strong>Next in this series</strong></p></div>
+<ul><li><a href="ai-data-center-cost-per-gigawatt.html">Part 2: What a gigawatt of AI costs: two estimates, not one</a></li><li><a href="ai-data-center-power-and-long-lead-equipment.html">Part 3: Why the power equipment sets the opening date of an AI campus</a></li><li><a href="ai-data-center-campus-map-stages-and-sponsors.html">Part 4: Who is building the AI campuses, and how much of it is real</a></li><li><a href="ai-data-center-announcement-cost-check.html">Part 5: How to check the budget of an announced AI campus</a></li></ul></li>
+<li class="rm-c rm-next"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k"><strong>After that</strong></p></div>
+<ul><li>Parts 6 to 9: powering an AI campus. Grid, gas turbines, fuel cells and nuclear: what each costs, how long it takes and which to choose.</li><li>Later: a typical design, choosing the site, and strategy and finance.</li></ul></li>
+</ol>
+</section>
+
+<section id="deeper">
+<h2>The detail behind it</h2>
+<ul>
+<li><a href="ai-data-center-appendix-a-cost-method-sources.html">Appendix A: cost data, method, assumptions and sources</a>. Every input, the cost tool, the NPV and IRR tables, the LNG comparison and all 119 references.</li>
+<li><a href="ai-data-center-appendix-b-campus-tables.html">Appendix B: the campus tables</a>. The largest campuses, the builders, and the evidence for each stage.</li>
+</ul>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article></main>
+
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

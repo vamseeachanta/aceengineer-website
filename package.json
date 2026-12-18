@@ -110,6 +110,11 @@
         "testMatch": ["<rootDir>/tests/js/metadata.test.js"]
       },
       {
+        "displayName": "lng-export-terminals",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/lng-export-terminals.test.js"]
+      },
+      {
         "displayName": "january-2027-road-map",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/january-2027-road-map.test.js"]

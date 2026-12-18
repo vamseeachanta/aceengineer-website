@@ -19,9 +19,9 @@ Story words leave out tables, figures, captions and reference marks.
 
 | Part | Title | Story words | Figures | Tables | Proposed date | Files here |
 |---|---|---|---|---|---|---|
-| 1 | AI data centers as megaprojects: what one gigawatt costs and what limits it | 645 | 2 | 1 | Fri 18 Dec 2026 | `part-1-*` |
-| 2 | What a gigawatt of AI costs: two estimates, not one | 504 | 3 | 0 | Thu 7 Jan 2027 | `part-2-*` |
-| 3 | Why the power equipment sets the opening date of an AI campus | 555 | 2 | 0 | Tue 12 Jan 2027 | `part-3-*` |
+| 1 | AI data centers as megaprojects: what one gigawatt costs and what limits it | 656 | 2 | 1 | Fri 18 Dec 2026 | `part-1-*` |
+| 2 | What a gigawatt of AI costs: two estimates, not one | 512 | 3 | 0 | Thu 7 Jan 2027 | `part-2-*` |
+| 3 | Why the power equipment sets the opening date of an AI campus | 547 | 2 | 0 | Tue 12 Jan 2027 | `part-3-*` |
 | 4 | Who is building the AI campuses, and how much of it is real | 511 | 3 | 0 | Thu 14 Jan 2027 | `part-4-*` |
 | 5 | How to check the budget of an announced AI campus | 511 | 2 | 0 | Tue 19 Jan 2027 | `part-5-*` |
 | A | Appendix A: cost data, method, assumptions and sources | reference | 2 | 12 | with Part 1 | |

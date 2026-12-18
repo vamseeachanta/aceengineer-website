@@ -147,7 +147,7 @@ rootPath: "../"
 Model values are from the stored reference case of the open-source <code>wind_energy</code> package <a href="#ref-75">[75]</a>. Published values are NREL's fixed-bottom reference farm, which uses a 12 MW turbine and its own site <a href="#ref-1">[1]</a>. A dash means no comparable published value is quoted. <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/infographics/offshore-wind-part-1e.png">Open the infographic as an image</a>.</figcaption>
 </figure>
 
-<h2>Why build it from the bottom up?</h2>
+<h2>Start from physics, not from a total</h2>
 <p>Most wind cost figures start from a total and divide. That tells you what a farm costs, but not what happens if the wind, the water depth or the pile changes. This model goes the other way. It starts with physics, works out quantities and only then applies prices.</p>
 <p>Each step is a separate module with its own tests, so a mooring or cable study can reuse the same wind and waves.</p>
 
@@ -155,8 +155,8 @@ Model values are from the stored reference case of the open-source <code>wind_en
 <p>The wind comes from a public buoy south east of Nantucket, hour by hour for 2023 <a href="#ref-61">[61]</a>. Scaled up to a 150 m hub, it averages 9.34 m/s. One public 15 MW reference turbine <a href="#ref-62">[62]</a> standing alone would average 53.8% of full output.</p>
 <p>Forty of them do less well, because each one slows the wind for those behind it. The wake model takes away 5.6%. Other losses take 8.8%, which is an assumed value. The farm ends at a net capacity factor of 46.4% <a href="#ref-75">[75]</a>.</p>
 
-<h2>Can the wake model be trusted?</h2>
-<p>We compared two standard wake models with measurements from Horns Rev 1, an 80-turbine farm in Denmark <a href="#ref-65">[65]</a>.</p>
+<h2>The wake model against a measured farm</h2>
+<p>Figure 2 compares two standard wake models with measurements from Horns Rev 1, an 80-turbine farm in Denmark <a href="#ref-65">[65]</a>.</p>
 
 <figure id="figure-2">
 <div class="fig-scroll"><svg class="chart" viewBox="0 0 760 410" role="img" aria-labelledby="f9-t f9-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">

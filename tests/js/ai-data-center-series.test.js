@@ -1,0 +1,81 @@
+// AI data centers series: format limits per part, working cross links, and infographics
+// that are the generator's output from the published inputs.
+const fs = require('fs');
+const path = require('path');
+const { JSDOM } = require('jsdom');
+
+const root = path.join(__dirname, '..', '..');
+const blog = path.join(root, 'content/blog');
+const PARTS = [
+  'ai-data-center-megaproject-cost-and-constraints.html',
+  'ai-data-center-cost-per-gigawatt.html',
+  'ai-data-center-power-and-long-lead-equipment.html',
+  'ai-data-center-campus-map-stages-and-sponsors.html',
+  'ai-data-center-announcement-cost-check.html',
+];
+const APPENDICES = [
+  'ai-data-center-appendix-a-cost-method-sources.html',
+  'ai-data-center-appendix-b-campus-tables.html',
+];
+const source = file => fs.readFileSync(path.join(blog, file), 'utf8');
+const docs = new Map([...PARTS, ...APPENDICES].map(f => [f, new JSDOM(source(f)).window.document]));
+
+// Story text only: figures, tables, reference marks, masthead, road map and sign-off do not count.
+function storyWords(doc) {
+  const article = doc.querySelector('article').cloneNode(true);
+  article.querySelectorAll('header, .tagline, figure, table, #next, #deeper, .signoff, .follow, a[href*="#ref-"]')
+    .forEach(node => node.remove());
+  return article.textContent.split(/\s+/).filter(word => /\w/.test(word)).length;
+}
+
+test.each(PARTS.map((file, i) => [file, i + 1]))('%s keeps to the format', (file, part) => {
+  const doc = docs.get(file);
+  const [min, max] = part === 1 ? [400, 700] : [500, 900];
+  const count = storyWords(doc);
+  expect(count).toBeGreaterThanOrEqual(min);
+  expect(count).toBeLessThanOrEqual(max);
+  expect(doc.querySelectorAll('figure').length).toBeLessThanOrEqual(3);
+  expect(doc.querySelectorAll('table').length).toBeLessThanOrEqual(1);
+  const opener = doc.querySelector(part === 1 ? '.tagline + figure.infographic' : '.tagline + p.answer + figure.infographic');
+  expect(opener).not.toBeNull();
+  for (const other of [...PARTS.filter(p => p !== file), ...APPENDICES]) {
+    expect({ other, linked: !!doc.querySelector(`#next a[href="${other}"], #deeper a[href="${other}"]`) })
+      .toEqual({ other, linked: true });
+  }
+});
+
+test('every relative link and anchor in the series resolves', () => {
+  for (const [file, doc] of docs) {
+    for (const a of doc.querySelectorAll('article a[href]')) {
+      const href = a.getAttribute('href');
+      if (/^https?:/.test(href)) continue;
+      const [target, anchor] = href.split('#');
+      const to = docs.get(target || file);
+      expect({ file, href, ok: !!to && (!anchor || !!to.getElementById(anchor)) }).toEqual({ file, href, ok: true });
+    }
+  }
+});
+
+test('the source list keeps all 110 references', () => {
+  expect(docs.get(APPENDICES[0]).querySelectorAll('#references li[id^="ref-"]')).toHaveLength(110);
+});
+
+test('inline infographics match the generated files', () => {
+  PARTS.forEach((file, i) => {
+    const inline = source(file).match(/<!-- infographic:start -->\n([\s\S]*?)<!-- infographic:end -->/);
+    const svg = fs.readFileSync(path.join(root, `assets/articles/ai-data-centers/part-${i + 1}.svg`), 'utf8');
+    expect(inline[1]).toBe(svg);
+  });
+});
+
+test('headline numbers agree with the cost tool and campus table inputs', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(root, 'scripts/articles/ai_data_center_inputs.json'), 'utf8'));
+  const gw = key => d.stages[key].mw / 1000;
+  const total = Object.keys(d.stages).reduce((sum, key) => sum + gw(key), 0);
+  const lead = docs.get(PARTS[0]).querySelector('article').textContent;
+  expect(lead).toContain(`USD ${d.bottom_up_usd_bn.central.base} billion`);
+  expect(lead).toContain(`about ${Math.round(total)} GW`);
+  expect(lead).toContain(`Only ${Math.round(gw('building') + gw('running'))} GW`);
+  expect(docs.get(PARTS[4]).querySelector('article').textContent)
+    .toContain(`USD ${d.reference_class.median.toFixed(1)} million per MW`);
+});

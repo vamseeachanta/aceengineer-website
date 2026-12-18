@@ -1,0 +1,68 @@
+{
+  "campuses": 104,
+  "stages": {
+    "building": {
+      "campuses": 40,
+      "with_mw": 34,
+      "mw": 31034.0
+    },
+    "running": {
+      "campuses": 12,
+      "with_mw": 11,
+      "mw": 9996.0
+    },
+    "sanctioned": {
+      "campuses": 8,
+      "with_mw": 5,
+      "mw": 19904.0
+    },
+    "pre_fid": {
+      "campuses": 38,
+      "with_mw": 29,
+      "mw": 86750.0
+    },
+    "stopped": {
+      "campuses": 6,
+      "with_mw": 5,
+      "mw": 3032.0
+    }
+  },
+  "bottom_up_usd_bn": {
+    "low": {
+      "facility": 10.0,
+      "it": 20.0,
+      "base": 30.0,
+      "total": 30.0
+    },
+    "central": {
+      "facility": 15.0,
+      "it": 30.0,
+      "base": 45.0,
+      "total": 45.0
+    },
+    "high": {
+      "facility": 23.3,
+      "it": 40.0,
+      "base": 63.3,
+      "total": 70.62
+    }
+  },
+  "peak_draw_gw": {
+    "low": 1.15,
+    "central": 1.2,
+    "high": 1.5
+  },
+  "reference_class": {
+    "n": 19,
+    "min": 6.0,
+    "p25": 9.17,
+    "median": 11.11,
+    "p75": 15.5,
+    "max": 50.0
+  },
+  "reference_class_total_usd_bn": {
+    "low": 29.2,
+    "central": 41.1,
+    "high": 55.5
+  }
+}

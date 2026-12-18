@@ -1,0 +1,7 @@
+AI data centers as megaprojects: what goes in, what they cost and what limits them
+
+- A generic AI campus with 1 GW of IT load costs on the order of USD 45 billion, with a band of about USD 30 to 63 billion in 2025 to 2026 money. IT equipment accounts for USD 30 billion, two thirds of the central estimate.
+- Rack power has moved from under 10 kW to about 120 kW on current AI racks.
+- The limits are the grid connection, transformers, switchgear and gas turbines, then permits, water and electricians. Most of these limits are shared with oil and gas: the same gas, the same turbines and the same contractors.
+
+#TheDeckhandChronicles #DataCenters #AIInfrastructure #Megaprojects #Energy

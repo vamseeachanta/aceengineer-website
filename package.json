@@ -110,6 +110,11 @@
         "testMatch": ["<rootDir>/tests/js/metadata.test.js"]
       },
       {
+        "displayName": "ai-data-center-series",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/ai-data-center-series.test.js"]
+      },
+      {
         "displayName": "node",
         "testMatch": ["<rootDir>/tests/js/build.test.js"]
       },

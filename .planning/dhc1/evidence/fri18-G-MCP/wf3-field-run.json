@@ -1,0 +1,725 @@
+{
+ "endpoint": "https://www.aceengineer.com/api/mcp",
+ "run_utc": "2026-12-17T19:15:32.423Z",
+ "title": "Workflow 3. Field EW873: BSEE annual volumes, then decline and EUR from monthly rates",
+ "steps": [
+  {
+   "id": "lookup",
+   "tool": "bsee_production_lookup",
+   "arguments": {
+    "lookup_by": "field",
+    "code": "EW873",
+    "first_year": 2023,
+    "last_year": 2026
+   },
+   "ok": true,
+   "response": {
+    "notice": "Screening result. Verify with a qualified engineer before use.",
+    "tool": "bsee_production_lookup",
+    "result": {
+     "lookup_by": "field",
+     "code": "EW873",
+     "annual_production": [
+      {
+       "year": 2023,
+       "oil_bbl": 4014012,
+       "gas_mcf": 4756485,
+       "water_bbl": 3538727,
+       "months_covered": 12
+      },
+      {
+       "year": 2024,
+       "oil_bbl": 3176023,
+       "gas_mcf": 2642399,
+       "water_bbl": 4919786,
+       "months_covered": 12
+      },
+      {
+       "year": 2025,
+       "oil_bbl": 2668906,
+       "gas_mcf": 1667408,
+       "water_bbl": 3454417,
+       "months_covered": 12
+      },
+      {
+       "year": 2026,
+       "oil_bbl": 1740931,
+       "gas_mcf": 966151,
+       "water_bbl": 2508910,
+       "months_covered": 9
+      }
+     ],
+     "total": {
+      "oil_bbl": 11599872,
+      "gas_mcf": 10032443,
+      "water_bbl": 14421840
+     },
+     "source": {
+      "publisher": "Bureau of Safety and Environmental Enforcement (BSEE), US Department of the Interior",
+      "licence": "US federal government public data",
+      "files": [
+       {
+        "year": 2023,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2023delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:25Z",
+        "sha256": "2fe009536793135af0d4f3122be4485ccc24ecf25c87562d97906557673edf51"
+       },
+       {
+        "year": 2024,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2024delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:26Z",
+        "sha256": "7aa113ca35279aa24c10972d1f682fe0f08b875b37e243dd78eefd5121ce6ef7"
+       },
+       {
+        "year": 2025,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2025delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:28Z",
+        "sha256": "95b376d8f15982ad646e71c1a03e04ced90722858714dee193ce595b5d4a5663"
+       },
+       {
+        "year": 2026,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogoradelimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:29Z",
+        "sha256": "4000c89cc5d07055d2a28b2b1b9578682e51a7169f2af59fd205ee6dec3cdba1"
+       }
+      ]
+     }
+    },
+    "warnings": [
+     "2026 is a part year: 9 months are on file."
+    ],
+    "method": {
+     "description": "Sum of the monthly volumes in BSEE's OGOR-A files by field or lease and production year.",
+     "references": [
+      "BSEE Data Center, OGOR-A production data, https://www.data.bsee.gov/"
+     ]
+    },
+    "assumptions": [
+     "Volumes are as operators reported them to BSEE; later corrections appear only after the data on file is refreshed.",
+     "A null volume means the bundled table has no record for this code and year. Totals cover only years with records. months_covered describes the source file across all codes.",
+     "Each total includes rows bearing the requested code. A row with a blank field or lease contributes only to its identified lease or field. A field can span several leases."
+    ],
+    "validity_range": [
+     "US federal offshore production, 2005 to 2026, as retrieved on the dates listed under source."
+    ],
+    "inputs": {
+     "lookup_by": "field",
+     "code": "EW873",
+     "first_year": 2023,
+     "last_year": 2026
+    },
+    "input_hash": "sha256:bbd6a4a9202f2d295622378f19642db276fe18dfc4216ab8166d3c2ea3cb1a98",
+    "code": {
+     "server": "aceengineer 1.0.0",
+     "commit": "845f9699e0e3a16d14aaa0ca84e7965f9f92b30d",
+     "source": "https://github.com/vamseeachanta/aceengineer-website/blob/845f9699e0e3a16d14aaa0ca84e7965f9f92b30d/mcp-server/tools/bsee-lookup.js",
+     "ported_from": null
+    },
+    "links": {
+     "standards_page": "https://www.aceengineer.com/standards/bsee-gom-production-data.html",
+     "server_page": "https://www.aceengineer.com/mcp/"
+    }
+   }
+  },
+  {
+   "id": "decline_exp",
+   "tool": "decline_and_eur",
+   "arguments": {
+    "first_month": "2024-05",
+    "monthly_oil_rate_bopd": [
+     8466,
+     8872.6,
+     7965.8,
+     8521,
+     8007.5,
+     8694.8,
+     8263.9,
+     8501.1,
+     8171.1,
+     7871.6,
+     7339.4,
+     7360.5,
+     6841.7,
+     7497,
+     7136.1,
+     7242.3,
+     7199.5,
+     7213.8,
+     6987.7,
+     6931.8,
+     6669.7,
+     6693.5,
+     7053.9,
+     6638.4,
+     6815.4,
+     6473.9,
+     6242,
+     4881,
+     6146.3
+    ],
+    "model": "exponential",
+    "economic_limit_bopd": 500,
+    "max_forecast_months": 600
+   },
+   "ok": true,
+   "response": {
+    "notice": "Screening result. Verify with a qualified engineer before use.",
+    "tool": "decline_and_eur",
+    "result": {
+     "model": "exponential",
+     "initial_rate_qi_bopd": 8784.54455886884,
+     "nominal_decline_di_per_year": 0.16100486835147115,
+     "b_exponent": 0,
+     "r_squared": 0.7949734872803882,
+     "r_squared_basis": "on the logarithm of the rates",
+     "eur_bbl": 18936064.156939585,
+     "produced_in_history_bbl": 6476535.700000001,
+     "remaining_bbl": 12459528.456939584,
+     "economic_limit_reached": true,
+     "months_to_economic_limit": 185,
+     "forecast": [
+      {
+       "forecast_month": 12,
+       "oil_rate_bopd": 5136.18703782943,
+       "cumulative_forecast_oil_bbl": 2021831.9885165074
+      },
+      {
+       "forecast_month": 24,
+       "oil_rate_bopd": 4372.374014722239,
+       "cumulative_forecast_oil_bbl": 3742993.1502135447
+      },
+      {
+       "forecast_month": 36,
+       "oil_rate_bopd": 3722.1492098732942,
+       "cumulative_forecast_oil_bbl": 5208196.867119771
+      },
+      {
+       "forecast_month": 48,
+       "oil_rate_bopd": 3168.6206838461662,
+       "cumulative_forecast_oil_bbl": 6455507.101519375
+      },
+      {
+       "forecast_month": 60,
+       "oil_rate_bopd": 2697.408532539598,
+       "cumulative_forecast_oil_bbl": 7517327.244948317
+      },
+      {
+       "forecast_month": 72,
+       "oil_rate_bopd": 2296.2713172046774,
+       "cumulative_forecast_oil_bbl": 8421241.913406216
+      },
+      {
+       "forecast_month": 84,
+       "oil_rate_bopd": 1954.7880488286778,
+       "cumulative_forecast_oil_bbl": 9190733.55745698
+      },
+      {
+       "forecast_month": 96,
+       "oil_rate_bopd": 1664.0874652804928,
+       "cumulative_forecast_oil_bbl": 9845792.50375565
+      },
+      {
+       "forecast_month": 108,
+       "oil_rate_bopd": 1416.6175682130693,
+       "cumulative_forecast_oil_bbl": 10403436.27603503
+      },
+      {
+       "forecast_month": 120,
+       "oil_rate_bopd": 1205.9494326108947,
+       "cumulative_forecast_oil_bbl": 10878151.686791651
+      },
+      {
+       "forecast_month": 132,
+       "oil_rate_bopd": 1026.6101922264172,
+       "cumulative_forecast_oil_bbl": 11282271.184600597
+      },
+      {
+       "forecast_month": 144,
+       "oil_rate_bopd": 873.9408620984992,
+       "cumulative_forecast_oil_bbl": 11626293.23404083
+      },
+      {
+       "forecast_month": 156,
+       "oil_rate_bopd": 743.9753045789151,
+       "cumulative_forecast_oil_bbl": 11919155.051257603
+      },
+      {
+       "forecast_month": 168,
+       "oil_rate_bopd": 633.3371945719902,
+       "cumulative_forecast_oil_bbl": 12168464.780453933
+      },
+      {
+       "forecast_month": 180,
+       "oil_rate_bopd": 539.1523072870649,
+       "cumulative_forecast_oil_bbl": 12380699.142934654
+      },
+      {
+       "forecast_month": 185,
+       "oil_rate_bopd": 504.169611895423,
+       "cumulative_forecast_oil_bbl": 12459528.456939584
+      }
+     ]
+    },
+    "warnings": [],
+    "method": {
+     "description": "Straight-line least-squares fit of ln q (exponential) or 1/q (harmonic) against time; month-by-month Arps rates from the fit, summed while the rate exceeds the economic limit. EUR is the history given plus that sum.",
+     "references": [
+      "Arps, J.J., Analysis of Decline Curves, Trans. AIME 160, 1945"
+     ]
+    },
+    "assumptions": [
+     "Each monthly rate is placed on the first day of its month; qi is the fitted rate on the first day of first_month.",
+     "The fit uses elapsed calendar days. The forecast uses uniform 365.25/12-day steps from first_month, so its time points can differ from calendar month boundaries. months_to_economic_limit counts producing forecast months before the first monthly rate at or below the limit. No partial month is interpolated.",
+     "EUR counts only the months given. Production before first_month is not included.",
+     "Operating conditions stay as they were over the history, in boundary-dominated flow."
+    ],
+    "validity_range": [
+     "Oil rates of one well or one unchanged group of wells, 6 to 480 months.",
+     "Exponential (b = 0) and harmonic (b = 1) only. A hyperbolic fit is not offered.",
+     "Not a reserves estimate."
+    ],
+    "inputs": {
+     "first_month": "2024-05",
+     "monthly_oil_rate_bopd": [
+      8466,
+      8872.6,
+      7965.8,
+      8521,
+      8007.5,
+      8694.8,
+      8263.9,
+      8501.1,
+      8171.1,
+      7871.6,
+      7339.4,
+      7360.5,
+      6841.7,
+      7497,
+      7136.1,
+      7242.3,
+      7199.5,
+      7213.8,
+      6987.7,
+      6931.8,
+      6669.7,
+      6693.5,
+      7053.9,
+      6638.4,
+      6815.4,
+      6473.9,
+      6242,
+      4881,
+      6146.3
+     ],
+     "model": "exponential",
+     "economic_limit_bopd": 500,
+     "max_forecast_months": 600
+    },
+    "input_hash": "sha256:17fe1532b631c86a1dcf410a891b93d131468d0ea8bcba927b8a031c7ab94e74",
+    "code": {
+     "server": "aceengineer 1.0.0",
+     "commit": "845f9699e0e3a16d14aaa0ca84e7965f9f92b30d",
+     "source": "https://github.com/vamseeachanta/aceengineer-website/blob/845f9699e0e3a16d14aaa0ca84e7965f9f92b30d/mcp-server/tools/decline-eur.js",
+     "ported_from": {
+      "package": "digitalmodel",
+      "functions": [
+       "digitalmodel.marine_ops.reservoir.modeling.ProductionForecast.arps_decline_analysis",
+       "digitalmodel.production_engineering.marginal_well_economics.monthly_rate"
+      ]
+     }
+    },
+    "links": {
+     "calculator": "https://www.aceengineer.com/calculators/decline-curve.html",
+     "standards_page": "https://www.aceengineer.com/standards/arps-decline-curve.html",
+     "server_page": "https://www.aceengineer.com/mcp/"
+    }
+   }
+  },
+  {
+   "id": "decline_harm",
+   "tool": "decline_and_eur",
+   "arguments": {
+    "first_month": "2024-05",
+    "monthly_oil_rate_bopd": [
+     8466,
+     8872.6,
+     7965.8,
+     8521,
+     8007.5,
+     8694.8,
+     8263.9,
+     8501.1,
+     8171.1,
+     7871.6,
+     7339.4,
+     7360.5,
+     6841.7,
+     7497,
+     7136.1,
+     7242.3,
+     7199.5,
+     7213.8,
+     6987.7,
+     6931.8,
+     6669.7,
+     6693.5,
+     7053.9,
+     6638.4,
+     6815.4,
+     6473.9,
+     6242,
+     4881,
+     6146.3
+    ],
+    "model": "harmonic",
+    "economic_limit_bopd": 500,
+    "max_forecast_months": 600
+   },
+   "ok": true,
+   "response": {
+    "notice": "Screening result. Verify with a qualified engineer before use.",
+    "tool": "decline_and_eur",
+    "result": {
+     "model": "harmonic",
+     "initial_rate_qi_bopd": 8935.262007223018,
+     "nominal_decline_di_per_year": 0.20351820895574543,
+     "b_exponent": 1,
+     "r_squared": null,
+     "r_squared_basis": "not available: no r-squared is computed for this model",
+     "eur_bbl": 39539246.33765491,
+     "produced_in_history_bbl": 6476535.700000001,
+     "remaining_bbl": 33062710.637654908,
+     "economic_limit_reached": false,
+     "months_to_economic_limit": null,
+     "forecast": [
+      {
+       "forecast_month": 12,
+       "oil_rate_bopd": 5323.69744428151,
+       "cumulative_forecast_oil_bbl": 2061722.8529323612
+      },
+      {
+       "forecast_month": 24,
+       "oil_rate_bopd": 4747.969550844467,
+       "cumulative_forecast_oil_bbl": 3888317.6313777664
+      },
+      {
+       "forecast_month": 36,
+       "oil_rate_bopd": 4284.612808259089,
+       "cumulative_forecast_oil_bbl": 5527965.968991166
+      },
+      {
+       "forecast_month": 48,
+       "oil_rate_bopd": 3903.6533130577473,
+       "cumulative_forecast_oil_bbl": 7015406.508419428
+      },
+      {
+       "forecast_month": 60,
+       "oil_rate_bopd": 3584.907037390659,
+       "cumulative_forecast_oil_bbl": 8376513.002193713
+      },
+      {
+       "forecast_month": 72,
+       "oil_rate_bopd": 3314.2846714184,
+       "cumulative_forecast_oil_bbl": 9631075.541180624
+      },
+      {
+       "forecast_month": 84,
+       "oil_rate_bopd": 3081.652660234018,
+       "cumulative_forecast_oil_bbl": 10794569.960815888
+      },
+      {
+       "forecast_month": 96,
+       "oil_rate_bopd": 2879.5359712127593,
+       "cumulative_forecast_oil_bbl": 11879327.344988419
+      },
+      {
+       "forecast_month": 108,
+       "oil_rate_bopd": 2702.2999310045366,
+       "cumulative_forecast_oil_bbl": 12895332.274019297
+      },
+      {
+       "forecast_month": 120,
+       "oil_rate_bopd": 2545.616692137941,
+       "cumulative_forecast_oil_bbl": 13850782.837582372
+      },
+      {
+       "forecast_month": 132,
+       "oil_rate_bopd": 2406.1071376780524,
+       "cumulative_forecast_oil_bbl": 14752492.948372154
+      },
+      {
+       "forecast_month": 144,
+       "oil_rate_bopd": 2281.0944180021947,
+       "cumulative_forecast_oil_bbl": 15606187.41663953
+      },
+      {
+       "forecast_month": 156,
+       "oil_rate_bopd": 2168.4305249023273,
+       "cumulative_forecast_oil_bbl": 16416722.358589614
+      },
+      {
+       "forecast_month": 168,
+       "oil_rate_bopd": 2066.37184014747,
+       "cumulative_forecast_oil_bbl": 17188252.52298639
+      },
+      {
+       "forecast_month": 180,
+       "oil_rate_bopd": 1973.4882486628985,
+       "cumulative_forecast_oil_bbl": 17924360.174219593
+      },
+      {
+       "forecast_month": 192,
+       "oil_rate_bopd": 1888.595709501907,
+       "cumulative_forecast_oil_bbl": 18628155.666766524
+      },
+      {
+       "forecast_month": 204,
+       "oil_rate_bopd": 1810.7055124224496,
+       "cumulative_forecast_oil_bbl": 19302356.859543916
+      },
+      {
+       "forecast_month": 216,
+       "oil_rate_bopd": 1738.9855937881844,
+       "cumulative_forecast_oil_bbl": 19949352.497432686
+      },
+      {
+       "forecast_month": 228,
+       "oil_rate_bopd": 1672.7306955940844,
+       "cumulative_forecast_oil_bbl": 20571253.293898445
+      },
+      {
+       "forecast_month": 240,
+       "oil_rate_bopd": 1611.3390957297158,
+       "cumulative_forecast_oil_bbl": 21169933.471891124
+      },
+      {
+       "forecast_month": 252,
+       "oil_rate_bopd": 1554.2942810301276,
+       "cumulative_forecast_oil_bbl": 21747064.82497908
+      },
+      {
+       "forecast_month": 264,
+       "oil_rate_bopd": 1501.1503800995688,
+       "cumulative_forecast_oil_bbl": 22304144.858844843
+      },
+      {
+       "forecast_month": 276,
+       "oil_rate_bopd": 1451.5204857887506,
+       "cumulative_forecast_oil_bbl": 22842520.206343953
+      },
+      {
+       "forecast_month": 288,
+       "oil_rate_bopd": 1405.0672199790133,
+       "cumulative_forecast_oil_bbl": 23363406.237830088
+      },
+      {
+       "forecast_month": 300,
+       "oil_rate_bopd": 1361.4950539243116,
+       "cumulative_forecast_oil_bbl": 23867903.58533588
+      },
+      {
+       "forecast_month": 312,
+       "oil_rate_bopd": 1320.5440145254256,
+       "cumulative_forecast_oil_bbl": 24357012.14568122
+      },
+      {
+       "forecast_month": 324,
+       "oil_rate_bopd": 1281.98449325452,
+       "cumulative_forecast_oil_bbl": 24831643.01043862
+      },
+      {
+       "forecast_month": 336,
+       "oil_rate_bopd": 1245.6129387447638,
+       "cumulative_forecast_oil_bbl": 25292628.680499554
+      },
+      {
+       "forecast_month": 348,
+       "oil_rate_bopd": 1211.2482623916324,
+       "cumulative_forecast_oil_bbl": 25740731.85297313
+      },
+      {
+       "forecast_month": 360,
+       "oil_rate_bopd": 1178.728822965969,
+       "cumulative_forecast_oil_bbl": 26176653.013370313
+      },
+      {
+       "forecast_month": 372,
+       "oil_rate_bopd": 1147.9098842672727,
+       "cumulative_forecast_oil_bbl": 26601037.022852153
+      },
+      {
+       "forecast_month": 384,
+       "oil_rate_bopd": 1118.6614614466876,
+       "cumulative_forecast_oil_bbl": 27014478.856055282
+      },
+      {
+       "forecast_month": 396,
+       "oil_rate_bopd": 1090.8664883997494,
+       "cumulative_forecast_oil_bbl": 27417528.617636178
+      },
+      {
+       "forecast_month": 408,
+       "oil_rate_bopd": 1064.419251740232,
+       "cumulative_forecast_oil_bbl": 27810695.94367447
+      },
+      {
+       "forecast_month": 420,
+       "oil_rate_bopd": 1039.224047184567,
+       "cumulative_forecast_oil_bbl": 28194453.876289032
+      },
+      {
+       "forecast_month": 432,
+       "oil_rate_bopd": 1015.1940223471667,
+       "cumulative_forecast_oil_bbl": 28569242.28536037
+      },
+      {
+       "forecast_month": 444,
+       "oil_rate_bopd": 992.2501764558539,
+       "cumulative_forecast_oil_bbl": 28935470.899435923
+      },
+      {
+       "forecast_month": 456,
+       "oil_rate_bopd": 970.3204927108029,
+       "cumulative_forecast_oil_bbl": 29293521.99818951
+      },
+      {
+       "forecast_month": 468,
+       "oil_rate_bopd": 949.3391832098681,
+       "cumulative_forecast_oil_bbl": 29643752.810796894
+      },
+      {
+       "forecast_month": 480,
+       "oil_rate_bopd": 929.2460297627041,
+       "cumulative_forecast_oil_bbl": 29986497.65795066
+      },
+      {
+       "forecast_month": 492,
+       "oil_rate_bopd": 909.985806681456,
+       "cumulative_forecast_oil_bbl": 30322069.86970967
+      },
+      {
+       "forecast_month": 504,
+       "oil_rate_bopd": 891.5077738957956,
+       "cumulative_forecast_oil_bbl": 30650763.506758388
+      },
+      {
+       "forecast_month": 516,
+       "oil_rate_bopd": 873.7652305952699,
+       "cumulative_forecast_oil_bbl": 30972854.9087727
+      },
+      {
+       "forecast_month": 528,
+       "oil_rate_bopd": 856.7151211313181,
+       "cumulative_forecast_oil_bbl": 31288604.09032235
+      },
+      {
+       "forecast_month": 540,
+       "oil_rate_bopd": 840.3176861772447,
+       "cumulative_forecast_oil_bbl": 31598256.001977764
+      },
+      {
+       "forecast_month": 552,
+       "oil_rate_bopd": 824.5361531964028,
+       "cumulative_forecast_oil_bbl": 31902041.67194563
+      },
+      {
+       "forecast_month": 564,
+       "oil_rate_bopd": 809.3364611462658,
+       "cumulative_forecast_oil_bbl": 32200179.24156286
+      },
+      {
+       "forecast_month": 576,
+       "oil_rate_bopd": 794.68701508057,
+       "cumulative_forecast_oil_bbl": 32492874.906275015
+      },
+      {
+       "forecast_month": 588,
+       "oil_rate_bopd": 780.5584669286693,
+       "cumulative_forecast_oil_bbl": 32780323.772266358
+      },
+      {
+       "forecast_month": 600,
+       "oil_rate_bopd": 766.9235192512274,
+       "cumulative_forecast_oil_bbl": 33062710.637654908
+      }
+     ]
+    },
+    "warnings": [
+     "The forecast ends at max_forecast_months, above the economic limit. The EUR stops there and is not the recovery at the economic limit."
+    ],
+    "method": {
+     "description": "Straight-line least-squares fit of ln q (exponential) or 1/q (harmonic) against time; month-by-month Arps rates from the fit, summed while the rate exceeds the economic limit. EUR is the history given plus that sum.",
+     "references": [
+      "Arps, J.J., Analysis of Decline Curves, Trans. AIME 160, 1945"
+     ]
+    },
+    "assumptions": [
+     "Each monthly rate is placed on the first day of its month; qi is the fitted rate on the first day of first_month.",
+     "The fit uses elapsed calendar days. The forecast uses uniform 365.25/12-day steps from first_month, so its time points can differ from calendar month boundaries. months_to_economic_limit counts producing forecast months before the first monthly rate at or below the limit. No partial month is interpolated.",
+     "EUR counts only the months given. Production before first_month is not included.",
+     "Operating conditions stay as they were over the history, in boundary-dominated flow."
+    ],
+    "validity_range": [
+     "Oil rates of one well or one unchanged group of wells, 6 to 480 months.",
+     "Exponential (b = 0) and harmonic (b = 1) only. A hyperbolic fit is not offered.",
+     "Not a reserves estimate."
+    ],
+    "inputs": {
+     "first_month": "2024-05",
+     "monthly_oil_rate_bopd": [
+      8466,
+      8872.6,
+      7965.8,
+      8521,
+      8007.5,
+      8694.8,
+      8263.9,
+      8501.1,
+      8171.1,
+      7871.6,
+      7339.4,
+      7360.5,
+      6841.7,
+      7497,
+      7136.1,
+      7242.3,
+      7199.5,
+      7213.8,
+      6987.7,
+      6931.8,
+      6669.7,
+      6693.5,
+      7053.9,
+      6638.4,
+      6815.4,
+      6473.9,
+      6242,
+      4881,
+      6146.3
+     ],
+     "model": "harmonic",
+     "economic_limit_bopd": 500,
+     "max_forecast_months": 600
+    },
+    "input_hash": "sha256:d882c150a5b5e2cd673eedc955e0b1aca572f642956bd767bc0abe6cb4903417",
+    "code": {
+     "server": "aceengineer 1.0.0",
+     "commit": "845f9699e0e3a16d14aaa0ca84e7965f9f92b30d",
+     "source": "https://github.com/vamseeachanta/aceengineer-website/blob/845f9699e0e3a16d14aaa0ca84e7965f9f92b30d/mcp-server/tools/decline-eur.js",
+     "ported_from": {
+      "package": "digitalmodel",
+      "functions": [
+       "digitalmodel.marine_ops.reservoir.modeling.ProductionForecast.arps_decline_analysis",
+       "digitalmodel.production_engineering.marginal_well_economics.monthly_rate"
+      ]
+     }
+    },
+    "links": {
+     "calculator": "https://www.aceengineer.com/calculators/decline-curve.html",
+     "standards_page": "https://www.aceengineer.com/standards/arps-decline-curve.html",
+     "server_page": "https://www.aceengineer.com/mcp/"
+    }
+   }
+  }
+ ]
+}

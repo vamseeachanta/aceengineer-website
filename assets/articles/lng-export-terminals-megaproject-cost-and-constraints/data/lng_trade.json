@@ -1,0 +1,1636 @@
+{
+ "build_times": [
+  {
+   "CAPACITY_MTPA": 13.5,
+   "FID_DATE": "2014-08-06",
+   "LNG_PROJECT": "Cameron LNG Trains 1 to 3",
+   "LNG_PROJECT_ID": "cameron_lng_t1_3",
+   "MONTHS": 57,
+   "STARTUP_ACTUAL": "2019-05"
+  },
+  {
+   "CAPACITY_MTPA": 18.0,
+   "FID_DATE": "2019-02-05",
+   "LNG_PROJECT": "Golden Pass LNG",
+   "LNG_PROJECT_ID": "golden_pass_lng",
+   "MONTHS": 85,
+   "STARTUP_ACTUAL": "2026-03"
+  },
+  {
+   "CAPACITY_MTPA": 4.5,
+   "FID_DATE": "2019-06-03",
+   "LNG_PROJECT": "Sabine Pass LNG Train 6",
+   "LNG_PROJECT_ID": "sabine_pass_t6",
+   "MONTHS": 29,
+   "STARTUP_ACTUAL": "2021-11"
+  },
+  {
+   "CAPACITY_MTPA": 10.0,
+   "FID_DATE": "2019-08",
+   "LNG_PROJECT": "Calcasieu Pass LNG",
+   "LNG_PROJECT_ID": "calcasieu_pass",
+   "MONTHS": 29,
+   "STARTUP_ACTUAL": "2022-01"
+  },
+  {
+   "CAPACITY_MTPA": 13.33,
+   "FID_DATE": "2022-05-25",
+   "LNG_PROJECT": "Plaquemines LNG Phase 1",
+   "LNG_PROJECT_ID": "plaquemines_p1",
+   "MONTHS": 31,
+   "STARTUP_ACTUAL": "2024-12"
+  },
+  {
+   "CAPACITY_MTPA": 10.0,
+   "FID_DATE": "2022-06-21",
+   "LNG_PROJECT": "Corpus Christi Liquefaction Stage 3",
+   "LNG_PROJECT_ID": "corpus_christi_stage3",
+   "MONTHS": 30,
+   "STARTUP_ACTUAL": "2024-12"
+  }
+ ],
+ "destinations_mmcf": {
+  "2024": {
+   "China": 212837.0,
+   "France": 354824.0,
+   "India": 256045.0,
+   "Japan": 335944.0,
+   "Netherlands": 463769.0,
+   "South Korea": 289232.0
+  },
+  "2025": {
+   "China": 546.0,
+   "Egypt": 435314.0,
+   "France": 533054.0,
+   "Germany": 355838.0,
+   "Italy": 352513.0,
+   "Netherlands": 645838.0,
+   "Poland": 229442.0,
+   "South Korea": 250461.0,
+   "Spain": 373117.0,
+   "Turkiye": 362921.0,
+   "United Kingdom": 372214.0
+  }
+ },
+ "exporters_mt": {
+  "2023": {
+   "United States": 84.53
+  },
+  "2024": {
+   "Australia": 81.04,
+   "Qatar": 77.23,
+   "Russia": 33.53,
+   "United States": 88.42
+  },
+  "2025": {
+   "Australia": 80.3,
+   "Qatar": 81.5,
+   "Russia": 30.5,
+   "United States": 110.74
+  }
+ },
+ "henry_hub": {
+  "2023": 2.53,
+  "2024": 2.19,
+  "2025": 3.52
+ },
+ "henry_hub_forecast": {
+  "2026": 3.42,
+  "2027": 2.91
+ },
+ "jkm": {
+  "2025": 12.16,
+  "2026H1": 15.56
+ },
+ "lng_japan_cif": {
+  "2023": 14.39,
+  "2024": 12.85,
+  "2025": 12.02
+ },
+ "observations": [
+  {
+   "NOTE": "",
+   "PERIOD": "2016",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_volume",
+   "SOURCE_ID": "eia_n9133us2",
+   "UNIT": "MMcf",
+   "VALUE": "186841"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2017",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_volume",
+   "SOURCE_ID": "eia_n9133us2",
+   "UNIT": "MMcf",
+   "VALUE": "707542"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2018",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_volume",
+   "SOURCE_ID": "eia_n9133us2",
+   "UNIT": "MMcf",
+   "VALUE": "1083118"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2019",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_volume",
+   "SOURCE_ID": "eia_n9133us2",
+   "UNIT": "MMcf",
+   "VALUE": "1819547"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2020",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_volume",
+   "SOURCE_ID": "eia_n9133us2",
+   "UNIT": "MMcf",
+   "VALUE": "2389963"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2021",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_volume",
+   "SOURCE_ID": "eia_n9133us2",
+   "UNIT": "MMcf",
+   "VALUE": "3560818"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2022",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_volume",
+   "SOURCE_ID": "eia_n9133us2",
+   "UNIT": "MMcf",
+   "VALUE": "3865643"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2023",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_volume",
+   "SOURCE_ID": "eia_n9133us2",
+   "UNIT": "MMcf",
+   "VALUE": "4343027"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_volume",
+   "SOURCE_ID": "eia_n9133us2",
+   "UNIT": "MMcf",
+   "VALUE": "4367170"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_volume",
+   "SOURCE_ID": "eia_n9133us2",
+   "UNIT": "MMcf",
+   "VALUE": "5508984"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_rate",
+   "SOURCE_ID": "eia_tie_67864",
+   "UNIT": "Bcf/d",
+   "VALUE": "15.1"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2026H1",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_rate",
+   "SOURCE_ID": "eia_tie_68064",
+   "UNIT": "Bcf/d",
+   "VALUE": "17.4"
+  },
+  {
+   "NOTE": "STEO December 2026",
+   "PERIOD": "2026",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_rate_forecast",
+   "SOURCE_ID": "eia_steo_2026_12",
+   "UNIT": "Bcf/d",
+   "VALUE": "17.7"
+  },
+  {
+   "NOTE": "STEO December 2026",
+   "PERIOD": "2027",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_rate_forecast",
+   "SOURCE_ID": "eia_steo_2026_12",
+   "UNIT": "Bcf/d",
+   "VALUE": "19.2"
+  },
+  {
+   "NOTE": "planned additions North America outlook",
+   "PERIOD": "2025-2029",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "capacity_additions",
+   "SOURCE_ID": "eia_tie_66384",
+   "UNIT": "Bcf/d",
+   "VALUE": "13.9"
+  },
+  {
+   "NOTE": "four FIDs in 2025",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "capacity_under_construction_2025_fids",
+   "SOURCE_ID": "eia_tie_67264",
+   "UNIT": "Bcf/d",
+   "VALUE": "7.2"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2023",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "world_trade",
+   "SOURCE_ID": "igu_wlr_2024",
+   "UNIT": "Mt",
+   "VALUE": "401.42"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "world_trade",
+   "SOURCE_ID": "igu_wlr_2025",
+   "UNIT": "Mt",
+   "VALUE": "411.24"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "world_trade",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "Mt",
+   "VALUE": "436.98"
+  },
+  {
+   "NOTE": "GIIGNL measure; differs from IGU",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "world_trade",
+   "SOURCE_ID": "giignl_2026",
+   "UNIT": "Mt",
+   "VALUE": "428"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2023",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_mass",
+   "SOURCE_ID": "igu_wlr_2025",
+   "UNIT": "Mt",
+   "VALUE": "84.53"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_mass",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "Mt",
+   "VALUE": "88.42"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Australia",
+   "SERIES": "exports_mass",
+   "SOURCE_ID": "igu_wlr_2025",
+   "UNIT": "Mt",
+   "VALUE": "81.04"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Qatar",
+   "SERIES": "exports_mass",
+   "SOURCE_ID": "igu_wlr_2025",
+   "UNIT": "Mt",
+   "VALUE": "77.23"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Russia",
+   "SERIES": "exports_mass",
+   "SOURCE_ID": "igu_wlr_2025",
+   "UNIT": "Mt",
+   "VALUE": "33.53"
+  },
+  {
+   "NOTE": "Figure 3.1",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "exports_mass",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "Mt",
+   "VALUE": "110.74"
+  },
+  {
+   "NOTE": "Figure 3.1",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Qatar",
+   "SERIES": "exports_mass",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "Mt",
+   "VALUE": "81.5"
+  },
+  {
+   "NOTE": "Figure 3.1",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Australia",
+   "SERIES": "exports_mass",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "Mt",
+   "VALUE": "80.3"
+  },
+  {
+   "NOTE": "Figure 3.1",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Russia",
+   "SERIES": "exports_mass",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "Mt",
+   "VALUE": "30.5"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "us_share_of_world_exports",
+   "SOURCE_ID": "eia_tie_67864",
+   "UNIT": "%",
+   "VALUE": "26"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "us_share_of_world_exports",
+   "SOURCE_ID": "eia_tie_67864",
+   "UNIT": "%",
+   "VALUE": "21"
+  },
+  {
+   "NOTE": "contracts of 4 years or less",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "spot_share_of_trade",
+   "SOURCE_ID": "giignl_2026",
+   "UNIT": "%",
+   "VALUE": "35"
+  },
+  {
+   "NOTE": "83 long-term SPAs",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "spas_signed_volume",
+   "SOURCE_ID": "giignl_2026",
+   "UNIT": "Mtpa",
+   "VALUE": "71.6"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "capacity_sanctioned",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "Mtpa",
+   "VALUE": "68.4"
+  },
+  {
+   "NOTE": "47.8% in the US",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "capacity_under_construction_or_approved",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "Mtpa",
+   "VALUE": "234.3"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Netherlands",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "645838"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "France",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "533054"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Egypt",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "435314"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Spain",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "373117"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United Kingdom",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "372214"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Turkiye",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "362921"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Germany",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "355838"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Italy",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "352513"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "South Korea",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "250461"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Poland",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "229442"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Netherlands",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "463769"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "France",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "354824"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Japan",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "335944"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "South Korea",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "289232"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "India",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "256045"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "China",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "212837"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "China",
+   "SERIES": "exports_by_destination",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "MMcf",
+   "VALUE": "546"
+  },
+  {
+   "NOTE": "sum of destination-country rows by region",
+   "PERIOD": "2024",
+   "PROVENANCE": "derived",
+   "SCOPE": "Europe",
+   "SERIES": "exports_share_by_region",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "%",
+   "VALUE": "53.0"
+  },
+  {
+   "NOTE": "sum of destination-country rows by region",
+   "PERIOD": "2024",
+   "PROVENANCE": "derived",
+   "SCOPE": "Asia",
+   "SERIES": "exports_share_by_region",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "%",
+   "VALUE": "33.2"
+  },
+  {
+   "NOTE": "sum of destination-country rows by region",
+   "PERIOD": "2024",
+   "PROVENANCE": "derived",
+   "SCOPE": "Middle East and Africa",
+   "SERIES": "exports_share_by_region",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "%",
+   "VALUE": "4.7"
+  },
+  {
+   "NOTE": "sum of destination-country rows by region",
+   "PERIOD": "2024",
+   "PROVENANCE": "derived",
+   "SCOPE": "Americas",
+   "SERIES": "exports_share_by_region",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "%",
+   "VALUE": "9.2"
+  },
+  {
+   "NOTE": "sum of destination-country rows by region",
+   "PERIOD": "2025",
+   "PROVENANCE": "derived",
+   "SCOPE": "Europe",
+   "SERIES": "exports_share_by_region",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "%",
+   "VALUE": "68.4"
+  },
+  {
+   "NOTE": "sum of destination-country rows by region",
+   "PERIOD": "2025",
+   "PROVENANCE": "derived",
+   "SCOPE": "Asia",
+   "SERIES": "exports_share_by_region",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "%",
+   "VALUE": "16.3"
+  },
+  {
+   "NOTE": "sum of destination-country rows by region",
+   "PERIOD": "2025",
+   "PROVENANCE": "derived",
+   "SCOPE": "Middle East and Africa",
+   "SERIES": "exports_share_by_region",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "%",
+   "VALUE": "9.3"
+  },
+  {
+   "NOTE": "sum of destination-country rows by region",
+   "PERIOD": "2025",
+   "PROVENANCE": "derived",
+   "SCOPE": "Americas",
+   "SERIES": "exports_share_by_region",
+   "SOURCE_ID": "eia_poe_destination",
+   "UNIT": "%",
+   "VALUE": "6.0"
+  },
+  {
+   "NOTE": "EIA statement",
+   "PERIOD": "2025-01..11",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Europe",
+   "SERIES": "exports_share_by_region",
+   "SOURCE_ID": "eia_tie_67224",
+   "UNIT": "%",
+   "VALUE": "68"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2023",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "price_henry_hub",
+   "SOURCE_ID": "eia_rngwhhd",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "2.53"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "price_henry_hub",
+   "SOURCE_ID": "eia_rngwhhd",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "2.19"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "price_henry_hub",
+   "SOURCE_ID": "eia_rngwhhd",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "3.52"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2026",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "price_henry_hub_forecast",
+   "SOURCE_ID": "eia_steo_2026_12",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "3.42"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2027",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "price_henry_hub_forecast",
+   "SOURCE_ID": "eia_steo_2026_12",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "2.91"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2016",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "price_us_lng_export",
+   "SOURCE_ID": "eia_n9133us3",
+   "UNIT": "USD/Mcf",
+   "VALUE": "4.71"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2017",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "price_us_lng_export",
+   "SOURCE_ID": "eia_n9133us3",
+   "UNIT": "USD/Mcf",
+   "VALUE": "4.69"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2018",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "price_us_lng_export",
+   "SOURCE_ID": "eia_n9133us3",
+   "UNIT": "USD/Mcf",
+   "VALUE": "5.2"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2019",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "price_us_lng_export",
+   "SOURCE_ID": "eia_n9133us3",
+   "UNIT": "USD/Mcf",
+   "VALUE": "5.21"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2020",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "price_us_lng_export",
+   "SOURCE_ID": "eia_n9133us3",
+   "UNIT": "USD/Mcf",
+   "VALUE": "5.64"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2021",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "price_us_lng_export",
+   "SOURCE_ID": "eia_n9133us3",
+   "UNIT": "USD/Mcf",
+   "VALUE": "7.62"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2022",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "price_us_lng_export",
+   "SOURCE_ID": "eia_n9133us3",
+   "UNIT": "USD/Mcf",
+   "VALUE": "12.24"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2023",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "price_us_lng_export",
+   "SOURCE_ID": "eia_n9133us3",
+   "UNIT": "USD/Mcf",
+   "VALUE": "7.57"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "price_us_lng_export",
+   "SOURCE_ID": "eia_n9133us3",
+   "UNIT": "USD/Mcf",
+   "VALUE": "6.41"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "price_us_lng_export",
+   "SOURCE_ID": "eia_n9133us3",
+   "UNIT": "USD/Mcf",
+   "VALUE": "7.92"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2023",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Europe",
+   "SERIES": "price_ttf",
+   "SOURCE_ID": "wb_pink_2026_01",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "13.11"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2023",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Japan",
+   "SERIES": "price_lng_japan_cif",
+   "SOURCE_ID": "wb_pink_2026_01",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "14.39"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Europe",
+   "SERIES": "price_ttf",
+   "SOURCE_ID": "wb_pink_2026_01",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "10.96"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Japan",
+   "SERIES": "price_lng_japan_cif",
+   "SOURCE_ID": "wb_pink_2026_01",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "12.85"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Europe",
+   "SERIES": "price_ttf",
+   "SOURCE_ID": "wb_pink_2026_01",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "11.96"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Japan",
+   "SERIES": "price_lng_japan_cif",
+   "SOURCE_ID": "wb_pink_2026_01",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "12.02"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "North East Asia",
+   "SERIES": "price_jkm",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "12.16"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2026H1",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Europe",
+   "SERIES": "price_ttf",
+   "SOURCE_ID": "eia_tie_68064",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "14.74"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2026H1",
+   "PROVENANCE": "sourced",
+   "SCOPE": "North East Asia",
+   "SERIES": "price_jkm",
+   "SOURCE_ID": "eia_tie_68064",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "15.56"
+  },
+  {
+   "NOTE": "all LNG tankers incl. 54 FSRUs and 82 bunkering and small-scale",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "fleet_vessels",
+   "SOURCE_ID": "giignl_2026",
+   "UNIT": "vessels",
+   "VALUE": "899"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "fleet_capacity",
+   "SOURCE_ID": "giignl_2026",
+   "UNIT": "million m3",
+   "VALUE": "136"
+  },
+  {
+   "NOTE": "incl. 49 FSRUs and 11 FSUs",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "fleet_vessels_active_carriers",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "vessels",
+   "VALUE": "804"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "fleet_vessels_active_carriers",
+   "SOURCE_ID": "igu_wlr_2025",
+   "UNIT": "vessels",
+   "VALUE": "742"
+  },
+  {
+   "NOTE": "55 million m3, 42% of fleet capacity",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "orderbook_vessels",
+   "SOURCE_ID": "giignl_2026",
+   "UNIT": "vessels",
+   "VALUE": "343"
+  },
+  {
+   "NOTE": "average 175,586 m3",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "deliveries_vessels",
+   "SOURCE_ID": "giignl_2026",
+   "UNIT": "vessels",
+   "VALUE": "79"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "voyages",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "voyages",
+   "VALUE": "6870"
+  },
+  {
+   "NOTE": "174,000 m3 two-stroke, about USD 250 to 255 million",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "South Korea",
+   "SERIES": "newbuild_price",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "USD million",
+   "VALUE": "250"
+  },
+  {
+   "NOTE": "most common newbuild size",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "newbuild_size",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "m3",
+   "VALUE": "174000"
+  },
+  {
+   "NOTE": "two-stroke spot, above this level; peaks above 100,000",
+   "PERIOD": "2025-10..11",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Atlantic and Pacific",
+   "SERIES": "charter_rate",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "USD/day",
+   "VALUE": "60000"
+  },
+  {
+   "NOTE": "2025 peak, X-DF/ME-GI",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "East of Suez",
+   "SERIES": "charter_rate",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "USD/day",
+   "VALUE": "90400"
+  },
+  {
+   "NOTE": "peak after Hormuz disruption",
+   "PERIOD": "2026-03-05",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Atlantic and Pacific",
+   "SERIES": "charter_rate",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "USD/day",
+   "VALUE": "300000"
+  },
+  {
+   "NOTE": "early February 2026",
+   "PERIOD": "2026-02",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Atlantic and Pacific",
+   "SERIES": "charter_rate",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "USD/day",
+   "VALUE": "14250"
+  },
+  {
+   "NOTE": "Sabine Pass to Kawasaki",
+   "PERIOD": "2026",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Panama",
+   "SERIES": "voyage_days_us_gulf_to_japan",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "days",
+   "VALUE": "29"
+  },
+  {
+   "NOTE": "Sabine Pass to Kawasaki",
+   "PERIOD": "2026",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Suez",
+   "SERIES": "voyage_days_us_gulf_to_japan",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "days",
+   "VALUE": "45"
+  },
+  {
+   "NOTE": "Sabine Pass to Kawasaki",
+   "PERIOD": "2026",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Cape of Good Hope",
+   "SERIES": "voyage_days_us_gulf_to_japan",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "days",
+   "VALUE": "49"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2016",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Panama",
+   "SERIES": "voyage_days_us_gulf_to_japan",
+   "SOURCE_ID": "eia_tie_26892",
+   "UNIT": "days",
+   "VALUE": "20"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2016",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Suez",
+   "SERIES": "voyage_days_us_gulf_to_japan",
+   "SOURCE_ID": "eia_tie_26892",
+   "UNIT": "days",
+   "VALUE": "31"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2016",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Cape of Good Hope",
+   "SERIES": "voyage_days_us_gulf_to_japan",
+   "SOURCE_ID": "eia_tie_26892",
+   "UNIT": "days",
+   "VALUE": "34"
+  },
+  {
+   "NOTE": "round trip, average 3.5 Bcf carrier",
+   "PERIOD": "2016",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Panama",
+   "SERIES": "panama_transit_cost",
+   "SOURCE_ID": "eia_tie_26892",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "0.2"
+  },
+  {
+   "NOTE": "new membrane carriers laden, usually below",
+   "PERIOD": "2026",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World",
+   "SERIES": "boil_off_rate",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "%/day",
+   "VALUE": "0.1"
+  },
+  {
+   "NOTE": "BG, lowest",
+   "PERIOD": "2014",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Sabine Pass lowest",
+   "SERIES": "fixed_fee",
+   "SOURCE_ID": "spl_10k_2014",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "2.25"
+  },
+  {
+   "NOTE": "KOGAS, GAIL, Total, Centrica",
+   "PERIOD": "2014",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Sabine Pass highest",
+   "SERIES": "fixed_fee",
+   "SOURCE_ID": "spl_10k_2014",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "3.0"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2014",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Sabine Pass T1-4",
+   "SERIES": "fixed_fee_revenue",
+   "SOURCE_ID": "spl_10k_2014",
+   "UNIT": "USD billion/yr",
+   "VALUE": "2.3"
+  },
+  {
+   "NOTE": "HH*115% + 2.75",
+   "PERIOD": "2026",
+   "PROVENANCE": "sourced",
+   "SCOPE": "IGU assumption",
+   "SERIES": "fixed_fee",
+   "SOURCE_ID": "igu_wlr_2026",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "2.75"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Cheniere",
+   "SERIES": "hh_multiplier",
+   "SOURCE_ID": "cheniere_10k_2025",
+   "UNIT": "% of Henry Hub",
+   "VALUE": "115"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Cheniere",
+   "SERIES": "om_expense",
+   "SOURCE_ID": "cheniere_10k_2025",
+   "UNIT": "USD million",
+   "VALUE": "1966"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Cheniere",
+   "SERIES": "om_expense",
+   "SOURCE_ID": "cheniere_10k_2025",
+   "UNIT": "USD million",
+   "VALUE": "1857"
+  },
+  {
+   "NOTE": "volumes loaded and recognized; the operational volumes line reads about 2400",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Cheniere",
+   "SERIES": "lng_loaded",
+   "SOURCE_ID": "cheniere_10k_2025",
+   "UNIT": "TBtu",
+   "VALUE": "2424"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Cheniere",
+   "SERIES": "lng_loaded",
+   "SOURCE_ID": "cheniere_10k_2025",
+   "UNIT": "TBtu",
+   "VALUE": "2327"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Venture Global",
+   "SERIES": "om_expense",
+   "SOURCE_ID": "vg_q4_2025",
+   "UNIT": "USD million",
+   "VALUE": "975"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Venture Global",
+   "SERIES": "om_expense",
+   "SOURCE_ID": "vg_q4_2025",
+   "UNIT": "USD million",
+   "VALUE": "589"
+  },
+  {
+   "NOTE": "380 cargoes",
+   "PERIOD": "2025",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Venture Global",
+   "SERIES": "lng_exported",
+   "SOURCE_ID": "vg_q4_2025",
+   "UNIT": "TBtu",
+   "VALUE": "1415.4"
+  },
+  {
+   "NOTE": "Plaquemines ramp-up",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "Venture Global",
+   "SERIES": "lng_exported",
+   "SOURCE_ID": "vg_q4_2025",
+   "UNIT": "TBtu",
+   "VALUE": "508.4"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2023",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "fuel_share_of_feed",
+   "SOURCE_ID": "eia_tie_57261",
+   "UNIT": "%",
+   "VALUE": "14"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "fuel_share_of_feed_range_low",
+   "SOURCE_ID": "eia_lng_explained",
+   "UNIT": "%",
+   "VALUE": "7"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2024",
+   "PROVENANCE": "sourced",
+   "SCOPE": "United States",
+   "SERIES": "fuel_share_of_feed_range_high",
+   "SOURCE_ID": "eia_lng_explained",
+   "UNIT": "%",
+   "VALUE": "15"
+  },
+  {
+   "NOTE": "capex and opex, no gas",
+   "PERIOD": "2026",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World operating",
+   "SERIES": "levelised_liquefaction_cost",
+   "SOURCE_ID": "gecf_2026_05",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "2.86"
+  },
+  {
+   "NOTE": "median",
+   "PERIOD": "2026",
+   "PROVENANCE": "sourced",
+   "SCOPE": "North America operating",
+   "SERIES": "levelised_liquefaction_cost",
+   "SOURCE_ID": "gecf_2026_05",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "2.56"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2026",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World under construction",
+   "SERIES": "levelised_liquefaction_cost",
+   "SOURCE_ID": "gecf_2026_05",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "2.76"
+  },
+  {
+   "NOTE": "",
+   "PERIOD": "2026",
+   "PROVENANCE": "sourced",
+   "SCOPE": "World proposed",
+   "SERIES": "levelised_liquefaction_cost",
+   "SOURCE_ID": "gecf_2026_05",
+   "UNIT": "USD/MMBtu",
+   "VALUE": "4.25"
+  }
+ ],
+ "region_share_pct": {
+  "2024": {
+   "Americas": 9.2,
+   "Asia": 33.2,
+   "Europe": 53.0,
+   "Middle East and Africa": 4.7
+  },
+  "2025": {
+   "Americas": 6.0,
+   "Asia": 16.3,
+   "Europe": 68.4,
+   "Middle East and Africa": 9.3
+  }
+ },
+ "sources": {
+  "cheniere_10k_2025": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2026-02-26",
+   "PUBLISHER": "Cheniere Energy Inc.",
+   "QUOTE": "a price consisting of a fixed fee per MMBtu of LNG ... plus a variable fee per MMBtu of LNG generally equal to 115% of Henry Hub; Operating and maintenance expense 1966 1857",
+   "SOURCE_ID": "cheniere_10k_2025",
+   "TITLE": "Annual Report on Form 10-K for 2025",
+   "URL": "https://www.sec.gov/Archives/edgar/data/3570/000000357026000005/lng-20251231.htm"
+  },
+  "eia_lng_explained": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2024-06-21",
+   "PUBLISHER": "EIA",
+   "QUOTE": "approximately 7% to 15% of LNG feed gas is used for liquefaction processes",
+   "SOURCE_ID": "eia_lng_explained",
+   "TITLE": "Energy Explained: Liquefied natural gas",
+   "URL": "https://www.eia.gov/energyexplained/natural-gas/liquefied-natural-gas.php"
+  },
+  "eia_n9133us2": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2026-11-30",
+   "PUBLISHER": "US Energy Information Administration (EIA)",
+   "QUOTE": "Annual table; release date 11/30/2026",
+   "SOURCE_ID": "eia_n9133us2",
+   "TITLE": "Liquefied U.S. Natural Gas Exports (Million Cubic Feet) annual series N9133US2",
+   "URL": "https://www.eia.gov/dnav/ng/hist/n9133us2a.htm"
+  },
+  "eia_n9133us3": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2026-11-30",
+   "PUBLISHER": "EIA",
+   "QUOTE": "Annual average export price",
+   "SOURCE_ID": "eia_n9133us3",
+   "TITLE": "Price of Liquefied U.S. Natural Gas Exports (Dollars per Thousand Cubic Feet) annual series N9133US3",
+   "URL": "https://www.eia.gov/dnav/ng/hist/n9133us3a.htm"
+  },
+  "eia_poe_destination": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2026-11-30",
+   "PUBLISHER": "EIA",
+   "QUOTE": "Annual exports by destination country in MMcf",
+   "SOURCE_ID": "eia_poe_destination",
+   "TITLE": "U.S. Liquefied Natural Gas Exports by Point of Exit and destination country (annual)",
+   "URL": "https://www.eia.gov/dnav/ng/ng_move_poe2_a_EPG0_ENG_Mmcf_a.htm"
+  },
+  "eia_rngwhhd": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2026-12-16",
+   "PUBLISHER": "EIA",
+   "QUOTE": "Annual average spot price",
+   "SOURCE_ID": "eia_rngwhhd",
+   "TITLE": "Henry Hub Natural Gas Spot Price (Dollars per Million Btu) annual series RNGWHHD",
+   "URL": "https://www.eia.gov/dnav/ng/hist/rngwhhda.htm"
+  },
+  "eia_steo_2026_12": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2026-12-08",
+   "PUBLISHER": "EIA",
+   "QUOTE": "forecast U.S. liquefied natural gas (LNG) exports total 19.2 Bcf/d in 2027 up 4.1 Bcf/d (27%) from 2025",
+   "SOURCE_ID": "eia_steo_2026_12",
+   "TITLE": "Short-Term Energy Outlook natural gas section",
+   "URL": "https://www.eia.gov/outlooks/steo/report/natgas.php"
+  },
+  "eia_tie_26892": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2016-06-30",
+   "PUBLISHER": "EIA",
+   "QUOTE": "20 days via the Panama Canal ... 31 days if transiting through the Suez Canal ... 34 days around the Cape of Good Hope",
+   "SOURCE_ID": "eia_tie_26892",
+   "TITLE": "Expanded Panama Canal reduces travel time for shipments of U.S. LNG to Asian markets (Today in Energy)",
+   "URL": "https://www.eia.gov/todayinenergy/detail.php?id=26892"
+  },
+  "eia_tie_57261": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2023-07-31",
+   "PUBLISHER": "EIA",
+   "QUOTE": "We estimate approximately 14% of LNG feed gas is used for liquefaction processes",
+   "SOURCE_ID": "eia_tie_57261",
+   "TITLE": "Natural gas deliveries to U.S. LNG export facilities set a record in first-half 2023 (Today in Energy)",
+   "URL": "https://www.eia.gov/todayinenergy/detail.php?id=57261"
+  },
+  "eia_tie_66384": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2025-10-16",
+   "PUBLISHER": "EIA",
+   "QUOTE": "an estimated 13.9 Bcf/d between 2025 and 2029",
+   "SOURCE_ID": "eia_tie_66384",
+   "TITLE": "North America's LNG export capacity could more than double by 2029 (Today in Energy)",
+   "URL": "https://www.eia.gov/todayinenergy/detail.php?id=66384"
+  },
+  "eia_tie_67224": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2026-02-24",
+   "PUBLISHER": "EIA",
+   "QUOTE": "Feedgas costs are commonly estimated at 115% of the Henry Hub futures price; Europe took 68% of US LNG exports in January to November 2025",
+   "SOURCE_ID": "eia_tie_67224",
+   "TITLE": "Ten years after first Sabine Pass cargo (Today in Energy)",
+   "URL": "https://www.eia.gov/todayinenergy/detail.php?id=67224"
+  },
+  "eia_tie_67264": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2026-03-03",
+   "PUBLISHER": "EIA",
+   "QUOTE": "Developers reached FID on four LNG projects in 2025 ... a combined 7.2 Bcf/d in nominal LNG export capacity under construction",
+   "SOURCE_ID": "eia_tie_67264",
+   "TITLE": "U.S. LNG developers sign highest volume of sale and purchase contracts since 2022 (Today in Energy)",
+   "URL": "https://www.eia.gov/todayinenergy/detail.php?id=67264"
+  },
+  "eia_tie_67864": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2026-07-14",
+   "PUBLISHER": "EIA",
+   "QUOTE": "LNG exports from the United States increased by 26% to 15.1 Bcf/d in 2025 ... U.S. exports amounted to 26% of the global total in 2025",
+   "SOURCE_ID": "eia_tie_67864",
+   "TITLE": "Global liquefied natural gas trade volumes reached record high in 2025 (Today in Energy)",
+   "URL": "https://www.eia.gov/todayinenergy/detail.php?id=67864"
+  },
+  "eia_tie_68064": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2026-09-01",
+   "PUBLISHER": "EIA",
+   "QUOTE": "23% more than the same period in 2025; The Strait of Hormuz disruption in March cut off 20% of global LNG supplies",
+   "SOURCE_ID": "eia_tie_68064",
+   "TITLE": "U.S. LNG exports rose 23% in the first half of 2026 because of higher capacity (Today in Energy)",
+   "URL": "https://www.eia.gov/todayinenergy/detail.php?id=68064"
+  },
+  "gecf_2026_05": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2026-05",
+   "PUBLISHER": "Gas Exporting Countries Forum (GECF)",
+   "QUOTE": "the capacity-weighted average liquefaction cost is estimated at around 2.86 USD/MMBtu",
+   "SOURCE_ID": "gecf_2026_05",
+   "TITLE": "Rising Marginal Costs in LNG Liquefaction (Expert Commentary)",
+   "URL": "https://www.gecf.org/Portals/0/xBlog/uploads/2026/5/7/2026-05-04MarginalcostliquefactionECFINAL.pdf"
+  },
+  "giignl_2026": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2026",
+   "PUBLISHER": "GIIGNL",
+   "QUOTE": "Global LNG trade reached a new high of 428 MT in 2025; 35% of total trade imported on a spot basis; The total LNG tanker fleet consisted of 899 vessels at the end of 2025",
+   "SOURCE_ID": "giignl_2026",
+   "TITLE": "GIIGNL Annual Report 2026",
+   "URL": "https://giignl-documents.s3.fr-par.scw.cloud/public/giignl-2026-annual-report.pdf"
+  },
+  "igu_wlr_2024": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2024",
+   "PUBLISHER": "International Gas Union (IGU)",
+   "QUOTE": "grew by 2.1% between 2022 and 2023 to about 401.42 million tonnes",
+   "SOURCE_ID": "igu_wlr_2024",
+   "TITLE": "World LNG Report 2024",
+   "URL": "https://www.datocms-assets.com/146580/1736938573-2024-world-lng-report.pdf"
+  },
+  "igu_wlr_2025": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2025",
+   "PUBLISHER": "IGU",
+   "QUOTE": "Global LNG trade in 2024 grew to 411.24 MT",
+   "SOURCE_ID": "igu_wlr_2025",
+   "TITLE": "World LNG Report 2025",
+   "URL": "https://www.datocms-assets.com/146580/1763396210-1747916410-igu-world-lng-report-2025.pdf"
+  },
+  "igu_wlr_2026": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2026-07-07",
+   "PUBLISHER": "IGU",
+   "QUOTE": "436.98 million tonnes (Mt) in 2025 up 25.74 Mt or 6.3%; The US led global LNG exports in 2025 with 110.74 Mt rising sharply from 88.42 Mt in 2024",
+   "SOURCE_ID": "igu_wlr_2026",
+   "TITLE": "World LNG Report 2026",
+   "URL": "https://www.datocms-assets.com/146580/1783403747-igu-world-lng-report-2026.pdf"
+  },
+  "spl_10k_2014": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2015-02",
+   "PUBLISHER": "Sabine Pass Liquefaction LLC",
+   "QUOTE": "with a fixed fee of $2.25 per MMBtu ... with a fixed fee of $3.00 per MMBtu; approximately $2.3 billion annually for Trains 1 through 4",
+   "SOURCE_ID": "spl_10k_2014",
+   "TITLE": "Annual Report on Form 10-K for 2014",
+   "URL": "https://www.sec.gov/Archives/edgar/data/1499200/000149920015000005/spliq2014form10-k.htm"
+  },
+  "vg_q4_2025": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2026-03-02",
+   "PUBLISHER": "Venture Global Inc.",
+   "QUOTE": "Operating and maintenance expense 975 / 589",
+   "SOURCE_ID": "vg_q4_2025",
+   "TITLE": "Venture Global Reports Fourth Quarter and Full Year 2025 Results",
+   "URL": "https://investors.ventureglobal.com/news/news-details/2026/Venture-Global-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx"
+  },
+  "wb_pink_2026_01": {
+   "ACCESSED_DATE": "2026-12-17",
+   "PUBLISHED_DATE": "2026-01",
+   "PUBLISHER": "World Bank",
+   "QUOTE": "Natural gas Europe; Natural gas US; Liquefied natural gas Japan; annual averages in USD/MMBtu",
+   "SOURCE_ID": "wb_pink_2026_01",
+   "TITLE": "Commodity Markets Pink Sheet (annual averages)",
+   "URL": "https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Pink-Sheet-January-2026.pdf"
+  }
+ },
+ "ttf": {
+  "2023": 13.11,
+  "2024": 10.96,
+  "2025": 11.96,
+  "2026H1": 14.74
+ },
+ "us_exports_bcfd": {
+  "2016": 0.5104945355191257,
+  "2017": 1.9384712328767124,
+  "2018": 2.9674465753424655,
+  "2019": 4.985060273972603,
+  "2020": 6.529953551912569,
+  "2021": 9.755665753424658,
+  "2022": 10.590802739726028,
+  "2023": 11.89870410958904,
+  "2024": 11.932158469945355,
+  "2025": 15.09310684931507
+ },
+ "us_exports_forecast_bcfd": {
+  "2026": 17.7,
+  "2027": 19.2
+ },
+ "us_exports_rate": {
+  "2025": 15.1,
+  "2026H1": 17.4
+ },
+ "us_lng_export_price_usd_mcf": {
+  "2016": 4.71,
+  "2017": 4.69,
+  "2018": 5.2,
+  "2019": 5.21,
+  "2020": 5.64,
+  "2021": 7.62,
+  "2022": 12.24,
+  "2023": 7.57,
+  "2024": 6.41,
+  "2025": 7.92
+ },
+ "us_share_of_world_pct": {
+  "2024": 21.0,
+  "2025": 26.0
+ },
+ "world_trade_giignl_mt": {
+  "2025": 428.0
+ },
+ "world_trade_mt": {
+  "2023": 401.42,
+  "2024": 411.24,
+  "2025": 436.98
+ }
+}

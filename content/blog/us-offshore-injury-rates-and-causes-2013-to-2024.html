@@ -1,0 +1,961 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="US offshore injury rates and causes from public BSEE records: injury rates per million work hours and injury and death mechanisms (2013 to 2024), with the operators' DART rate (1999 to 2024), work hours (2007 to 2024) and deaths (2010 to 2024).">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="US Offshore Injury Rates and Causes, 2013 to 2024">
+    <meta property="og:description" content="US offshore injury rates and causes from public BSEE records: injury rates per million work hours and injury and death mechanisms (2013 to 2024), with the operators' DART rate (1999 to 2024), work hours (2007 to 2024) and deaths (2010 to 2024).">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/us-offshore-injury-rates-and-causes-2013-to-2024.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="US Offshore Injury Rates and Causes, 2013 to 2024">
+    <meta name="twitter:description" content="US offshore injury rates and causes from public BSEE records: injury rates per million work hours and injury and death mechanisms (2013 to 2024), with the operators' DART rate (1999 to 2024), work hours (2007 to 2024) and deaths (2010 to 2024).">
+
+    <title>US Offshore Injury Rates and Causes, 2013 to 2024 | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/us-offshore-injury-rates-and-causes-2013-to-2024.html#article",
+    "headline": "US Offshore Injury Rates and Causes, 2013 to 2024",
+    "description": "US offshore injury rates and causes from public BSEE records: injury rates per million work hours and injury and death mechanisms (2013 to 2024), with the operators' DART rate (1999 to 2024), work hours (2007 to 2024) and deaths (2010 to 2024).",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-17",
+    "dateModified": "2026-12-17",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/us-offshore-injury-rates-and-causes-2013-to-2024.html",
+    "articleSection": "Health, safety and environment",
+    "wordCount": "3843"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "US Offshore Injury Rates and Causes, 2013 to 2024",
+            "item": "https://www.aceengineer.com/blog/us-offshore-injury-rates-and-causes-2013-to-2024.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-us-offshore-injury-rates-and-causes-2013-to-2024-reset">#ae-us-offshore-injury-rates-and-causes-2013-to-2024 :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024{color-scheme: light; --ace-mark-navy: #0B3D91; --ace-navy: #0b3d5c; --ace-teal: #2BB2A6; --ace-teal-deep: #0e7e88; --ace-teal-ink: #0d7680; --ace-teal-lift: #3FC4B8; --ace-ink: #26323a; --ace-muted: #5a6b76; --ace-tint: #eef4f8; --ace-hairline: #d0d7de; --ace-underline: #b8c9d4; --ace-paper: #ffffff; --hs-font-ui: "Segoe UI", Helvetica, Arial, sans-serif; --hs-font-body: Georgia, "Times New Roman", serif; --hs-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --hs-fs-xs: 11.5px; --hs-fs-sm: 13px; --hs-fs-md: 14.5px; --hs-fs-body: 16px; --hs-fs-lg: 18px; --hs-fs-h3: 17px; --hs-fs-h2: clamp(20px, 1.1vw + 14px, 24px); --hs-fs-h1: clamp(24px, 1.8vw + 16px, 34px); --hs-lh: 1.55; --hs-lh-tight: 1.2; --hs-track-kicker: .18em; --hs-s1: 4px; --hs-s2: 8px; --hs-s3: 12px; --hs-s4: 16px; --hs-s5: 24px; --hs-s6: 32px; --hs-s7: 48px; --hs-gutter: 28px; --hs-gap: 20px; --hs-max: 1240px; --hs-radius: 0; --hs-radius-sm: 2px; --hs-rule: 3px; --hs-rule-section: 1.5px; --hs-sq: 6px; --hs-shadow-1: 0 1px 2px rgba(11, 61, 92, .08); --hs-shadow-2: 0 6px 18px rgba(11, 61, 92, .14); --hs-bg: var(--ace-tint); --hs-surface: var(--ace-paper); --hs-surface-2: var(--ace-tint); --hs-text: var(--ace-ink); --hs-text-muted: var(--ace-muted); --hs-heading: var(--ace-navy); --hs-kicker: var(--ace-teal-ink); --hs-link: var(--ace-navy); --hs-link-line: var(--ace-underline); --hs-line: var(--ace-hairline); --hs-line-mid: var(--ace-underline); --hs-line-strong: var(--ace-navy); --hs-accent: var(--ace-teal); --hs-rule-alt: var(--ace-navy); --hs-primary: var(--ace-navy); --hs-on-primary: #ffffff; --hs-select: var(--ace-tint); --hs-code-bg: var(--ace-paper); --hs-band: var(--ace-navy); --hs-on-band: #ffffff; --hs-band-accent: var(--ace-teal-lift); --hs-focus: var(--ace-teal-deep); --hs-chart-1: var(--ace-teal); --hs-chart-2: var(--ace-navy); --hs-ok: #1a6b34; --hs-ok-bg: #e6f3ea; --hs-ok-line: #2e8b57; --hs-warn: #8a5300; --hs-warn-bg: #fff3dc; --hs-warn-line: #d99a2b; --hs-crit: #b42318; --hs-crit-bg: #fdecea; --hs-crit-line: #d03b3b;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 *,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 *::before,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 *::after{box-sizing: border-box;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 [hidden]{display: none !important;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024{-webkit-text-size-adjust: 100%; text-size-adjust: 100%;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024{margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 400 var(--hs-fs-body)/var(--hs-lh) var(--hs-font-body); font-kerning: normal; font-variant-numeric: lining-nums; -webkit-print-color-adjust: exact; print-color-adjust: exact;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h1,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h2,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h3,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h4{font-family: var(--hs-font-ui); font-weight: 600; line-height: var(--hs-lh-tight); letter-spacing: -.01em; color: var(--hs-heading); margin: 0 0 var(--hs-s2); text-wrap: balance;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h1{font-size: var(--hs-fs-h1);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h2{font-size: var(--hs-fs-h2);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h3{font-size: var(--hs-fs-h3);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h4{font-size: var(--hs-fs-body);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 p{margin: 0 0 var(--hs-s3);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 p,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 li{text-wrap: pretty;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 a{color: var(--hs-link); text-decoration: underline; text-decoration-color: var(--hs-link-line); text-underline-offset: 2px;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 a:hover{text-decoration-color: currentColor;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 code,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 kbd,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 pre,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 samp{font-family: var(--hs-font-mono); font-size: .9em;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 hr{border: 0; border-top: 1px solid var(--hs-line); margin: var(--hs-s5) 0;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 img,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 video{max-width: 100%; height: auto;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 button,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 input,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 select,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 textarea{font: inherit; color: inherit;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 input[type="radio"],#ae-us-offshore-injury-rates-and-causes-2013-to-2024 input[type="checkbox"]{accent-color: var(--hs-primary);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 :focus-visible{outline: 2px solid var(--hs-focus); outline-offset: 2px;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 ::selection{background: rgba(43, 178, 166, .3);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-container{width: 100%; max-width: calc(var(--hs-max) + 2 * var(--hs-gutter)); margin-inline: auto; padding-inline: var(--hs-gutter);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-grid{display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hs-gap); align-items: start;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-grid > *{min-width: 0;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-grid-auto{grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));}
+@media (min-width: 900px){
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-grid-2,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-grid-3{grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (min-width: 1200px){
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-grid-3{grid-template-columns: repeat(3, minmax(0, 1fr));}
+}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-row{display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--hs-gap);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-row > *{grid-column: 1 / -1; min-width: 0;}
+@media (min-width: 768px){
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-col-2{grid-column: span 2;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-col-3{grid-column: span 3;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-col-4{grid-column: span 4;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-col-5{grid-column: span 5;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-col-6{grid-column: span 6;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-col-7{grid-column: span 7;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-col-8{grid-column: span 8;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-col-9{grid-column: span 9;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-col-12{grid-column: span 12;}
+}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-stack > * + *{margin-top: var(--hs-s3);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-cluster{display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s2);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-spread{display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hs-s2) var(--hs-s4);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-kicker{font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui); letter-spacing: var(--hs-track-kicker); text-transform: uppercase; color: var(--hs-kicker); margin: 0 0 var(--hs-s1);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-masthead{font: 700 var(--hs-fs-h1)/1.08 var(--hs-font-body); font-variant-numeric: lining-nums; letter-spacing: -.015em; color: var(--hs-heading); margin: 0;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-masthead .hi{color: var(--hs-kicker);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-deck{font: italic var(--hs-fs-lg)/1.45 var(--hs-font-body); font-variant-numeric: lining-nums; color: var(--hs-text);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-muted{color: var(--hs-text-muted);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-small{font: var(--hs-fs-sm)/1.45 var(--hs-font-ui); color: var(--hs-text-muted);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-ui{font-family: var(--hs-font-ui);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-num{font-family: var(--hs-font-ui); font-variant-numeric: tabular-nums lining-nums;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-mono{font-family: var(--hs-font-mono); font-size: .9em;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-section{margin-top: var(--hs-s6); padding-top: var(--hs-s4); border-top: var(--hs-rule-section) solid var(--hs-line-strong);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-section-head{display: flex; align-items: flex-start; gap: var(--hs-s3); margin: 0 0 var(--hs-s3);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-section-head h2{margin: 0;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-section-head .hs-kicker{margin-bottom: 2px;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-step{flex: none; display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; background: var(--hs-primary); color: var(--hs-on-primary); font: 700 13px/1 var(--hs-font-ui); border-radius: var(--hs-radius);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-subhead{display: flex; align-items: center; gap: var(--hs-s3); margin: var(--hs-s5) 0 var(--hs-s3); font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--hs-heading);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-subhead::after{content: ""; flex: 1 1 auto; border-top: 1px solid var(--hs-line);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-card{min-width: 0; background: var(--hs-surface); border: 1px solid var(--hs-line); border-top: var(--hs-rule) solid var(--hs-accent); border-radius: var(--hs-radius); box-shadow: var(--hs-shadow-1); padding: var(--hs-s4); overflow-wrap: break-word;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-card-outline{border-color: var(--hs-line-strong); border-top-color: var(--hs-accent);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-card-plain{border-top-width: 1px; border-top-color: var(--hs-line);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-card-title{font: 600 var(--hs-fs-h3)/1.3 var(--hs-font-ui); color: var(--hs-heading); margin: 0 0 var(--hs-s2);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-card-meta{display: flex; flex-wrap: wrap; align-items: center; gap: var(--hs-s1) var(--hs-s2); margin: 0 0 var(--hs-s2); font: var(--hs-fs-sm)/1.4 var(--hs-font-ui); color: var(--hs-text-muted);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-badge{display: inline-block; padding: 0 7px; font: 700 var(--hs-fs-xs)/1.6 var(--hs-font-ui); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: var(--hs-on-primary); background: var(--hs-primary); border: 1px solid var(--hs-primary); border-radius: var(--hs-radius-sm);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-badge-outline{color: var(--hs-heading); background: transparent; border-color: var(--hs-line-strong);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-chip{display: inline-block; padding: 0 8px; font: 400 var(--hs-fs-sm)/1.55 var(--hs-font-ui); white-space: nowrap; color: var(--hs-text-muted); background: var(--hs-surface-2); border: 1px solid var(--hs-line); border-radius: var(--hs-radius-sm);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-chip-ok{color: var(--hs-ok); background: var(--hs-ok-bg); border-color: transparent; font-weight: 600;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-chip-warn{color: var(--hs-warn); background: var(--hs-warn-bg); border-color: transparent; font-weight: 600;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-chip-crit{color: var(--hs-crit); background: var(--hs-crit-bg); border-color: transparent; font-weight: 600;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-tag{display: inline-block; padding: 0 5px; font: 600 var(--hs-fs-xs)/1.5 var(--hs-font-ui); font-style: normal; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; color: var(--hs-kicker); background: var(--hs-surface); border: 1px solid currentColor; border-radius: 0;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-btn{display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 6px 14px; font: 600 var(--hs-fs-md)/1.2 var(--hs-font-ui); white-space: nowrap; text-decoration: none; color: var(--hs-heading); background: var(--hs-surface); border: 1px solid var(--hs-line-strong); border-radius: var(--hs-radius-sm); cursor: pointer;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-btn:hover{background: var(--hs-surface-2);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-btn-primary{color: var(--hs-on-primary); background: var(--hs-primary); border-color: var(--hs-primary);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-btn-primary:hover{background: var(--hs-primary); filter: brightness(1.15);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-btn-sm{min-height: 28px; padding: 2px 10px; font-size: var(--hs-fs-sm);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-btn-quiet{color: var(--hs-text-muted); border-color: var(--hs-line-mid); font-weight: 400;}
+@media (max-width: 600px){
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-btn,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-btn-sm{min-height: 44px;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-option{min-height: 44px; padding: 10px 12px;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 details.hs-disclosure > summary{min-height: 44px;}
+}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-table-wrap{max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-table,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose table{width: 100%; border-collapse: collapse; font: var(--hs-fs-sm)/1.45 var(--hs-font-ui); font-variant-numeric: tabular-nums lining-nums; color: var(--hs-text); border-top: 1.5px solid var(--hs-line-strong); border-bottom: 1px solid var(--hs-line-strong);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-table caption,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose table caption{caption-side: top; text-align: left; padding: 0 0 6px; font: var(--hs-fs-sm)/1.4 var(--hs-font-ui); color: var(--hs-text-muted);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-table thead th,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose table thead th{padding: 7px 10px; text-align: left; white-space: nowrap; font-weight: 600; color: var(--hs-heading); background: var(--hs-surface-2); border-bottom: 1px solid var(--hs-line-strong);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-table td,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-table tbody th,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose table td,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose table tbody th{padding: 7px 10px; text-align: left; vertical-align: top; border-top: 1px solid var(--hs-line);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-table .num,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose table .num{text-align: right;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-callout{padding: var(--hs-s3) var(--hs-s4); color: var(--hs-text); background: var(--hs-surface-2); border-left: 4px solid var(--hs-accent); border-radius: var(--hs-radius);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-callout > :last-child{margin-bottom: 0;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-callout-title{margin: 0 0 var(--hs-s1); font: 700 var(--hs-fs-xs)/1.3 var(--hs-font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--hs-heading);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-callout-ok{background: var(--hs-ok-bg); border-left-color: var(--hs-ok-line);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-callout-warn{background: var(--hs-warn-bg); border-left-color: var(--hs-warn-line);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-callout-crit{background: var(--hs-crit-bg); border-left-color: var(--hs-crit-line);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 details.hs-panel{min-width: 0; background: var(--hs-surface); border: 1px solid var(--hs-line); border-top: var(--hs-rule) solid var(--hs-accent); border-radius: var(--hs-radius); box-shadow: var(--hs-shadow-1);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 details.hs-panel > summary{display: flex; align-items: flex-start; gap: var(--hs-s3); padding: var(--hs-s3) var(--hs-s4); list-style: none; cursor: pointer; font: 600 var(--hs-fs-lg)/1.3 var(--hs-font-ui); color: var(--hs-heading);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 details.hs-panel > summary::-webkit-details-marker{display: none;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 details.hs-panel > summary::after{content: "+"; margin-left: auto; padding-left: var(--hs-s3); font: 700 22px/1 var(--hs-font-ui); color: var(--hs-kicker);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 details.hs-panel[open] > summary{border-bottom: 1px solid var(--hs-line);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 details.hs-panel[open] > summary::after{content: "\2212";}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-panel-body{padding: var(--hs-s4);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 details.hs-disclosure > summary{display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; font: 600 var(--hs-fs-sm)/1.4 var(--hs-font-ui); color: var(--hs-link);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 details.hs-disclosure > summary::-webkit-details-marker{display: none;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 details.hs-disclosure > summary::before{content: "+"; display: inline-grid; place-items: center; width: 16px; height: 16px; font: 700 12px/1 var(--hs-font-ui); color: var(--hs-heading); border: 1px solid var(--hs-line-strong);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 details.hs-disclosure[open] > summary::before{content: "\2212";}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-list-square{list-style: none; margin: 0 0 var(--hs-s3); padding: 0;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-list-square > li{position: relative; margin: 0 0 var(--hs-s1); padding-left: 16px;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-list-square > li::before{content: ""; position: absolute; left: 0; top: .6em; width: var(--hs-sq); height: var(--hs-sq); background: var(--hs-accent);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-field{width: 100%; min-width: 0; padding: 7px 9px; font: var(--hs-fs-md)/1.4 var(--hs-font-ui); color: var(--hs-text); background: var(--hs-surface); border: 1px solid var(--hs-line-mid); border-radius: var(--hs-radius-sm);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-field::placeholder{color: var(--hs-text-muted);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-option{display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; font: var(--hs-fs-md)/1.4 var(--hs-font-ui); color: var(--hs-text); background: var(--hs-surface); border: 1px solid var(--hs-line); border-radius: var(--hs-radius-sm); cursor: pointer;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-option:hover{border-color: var(--hs-line-mid);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-option:has(input:checked){background: var(--hs-select); border-color: var(--hs-line-strong); box-shadow: inset 4px 0 0 var(--hs-accent);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-topbar{position: sticky; top: 0; z-index: 20; background: var(--hs-surface); border-top: var(--hs-rule) solid var(--hs-accent); border-bottom: 1px solid var(--hs-line); box-shadow: var(--hs-shadow-1);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-footer{margin-top: var(--hs-s7); padding: var(--hs-s5) 0 var(--hs-s6); font: var(--hs-fs-sm)/1.55 var(--hs-font-ui); color: var(--hs-on-band); background: var(--hs-band); border-top: var(--hs-rule) solid var(--hs-band-accent);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-footer a{color: var(--hs-on-band); text-decoration-color: var(--hs-band-accent);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-footer .hs-kicker{color: var(--hs-band-accent);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-toast{position: fixed; left: 50%; bottom: 18px; z-index: 50; transform: translateX(-50%); max-width: min(92vw, 640px); padding: 10px 16px; font: 600 var(--hs-fs-md)/1.4 var(--hs-font-ui); color: var(--hs-on-band); background: var(--hs-band); border-top: var(--hs-rule) solid var(--hs-band-accent); box-shadow: var(--hs-shadow-2);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose{max-width: 780px;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose p,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose li{line-height: 1.58;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose h2{margin-top: var(--hs-s6); padding-top: var(--hs-s3); border-top: var(--hs-rule-section) solid var(--hs-line-strong);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose h3{margin-top: var(--hs-s5);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose ul{list-style: none; padding-left: 0;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose ul > li{position: relative; padding-left: 16px; margin-bottom: var(--hs-s1);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose ul > li::before{content: ""; position: absolute; left: 0; top: .62em; width: var(--hs-sq); height: var(--hs-sq); background: var(--hs-accent);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose ol{padding-left: 1.5em;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose ol > li::marker{font: 700 var(--hs-fs-sm) var(--hs-font-ui); color: var(--hs-heading);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose blockquote{margin: var(--hs-s4) 0; padding: var(--hs-s3) var(--hs-s4); background: var(--hs-surface-2); border-left: 4px solid var(--hs-accent);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose code{padding: 1px 4px; background: var(--hs-surface-2); border: 1px solid var(--hs-line);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose pre{padding: var(--hs-s3); overflow-x: auto; background: var(--hs-code-bg); border: 1px solid var(--hs-line);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose pre code{padding: 0; border: 0; background: none;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.hs-chart{display: block; width: 100%; height: auto; overflow: visible; font-family: var(--hs-font-ui);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-ch-axis{stroke: var(--hs-line-mid); stroke-width: 1;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-ch-grid{stroke: var(--hs-line); stroke-width: 1;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-ch-s1{fill: var(--hs-chart-1);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-ch-s2{fill: var(--hs-chart-2);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-ch-value{font-size: 12px; font-weight: 600; fill: var(--hs-text);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-ch-label{font-size: 11px; font-weight: 600; fill: var(--hs-text);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-ch-note{font-size: 11px; fill: var(--hs-text-muted);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-ch-hit{fill: transparent;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-ch-col:hover .hs-ch-bar,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-ch-col:focus .hs-ch-bar{fill-opacity: .8;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-ch-col:focus{outline: none;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-ch-col:focus .hs-ch-hit{stroke: var(--hs-focus); stroke-width: 1.5;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-key{display: inline-block; width: 9px; height: 9px; margin-right: 6px; background: var(--hs-line-mid);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-key-1{background: var(--hs-chart-1);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-key-2{background: var(--hs-chart-2);}
+@media (max-width: 640px){
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024{--hs-gutter: 16px; --hs-gap: 14px;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-card{padding: var(--hs-s3);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-panel-body{padding: var(--hs-s3);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 details.hs-panel > summary{padding: var(--hs-s3); font-size: var(--hs-fs-body);}
+}
+@media print{
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-topbar{position: static; box-shadow: none;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-card,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 details.hs-panel{box-shadow: none; break-inside: avoid;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-toast{display: none !important;}
+@page{margin: 14mm 12mm;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 button,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-btn,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-btn-sm,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-no-print{display: none !important;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h1,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h2,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h3,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h4{break-after: avoid;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 p,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 li{orphans: 3; widows: 3;}
+}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024{--hs-font-ui: "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, Helvetica, Arial, sans-serif; --hs-font-body: var(--hs-font-ui); --hs-fs-xs: 13px; --hs-fs-sm: 15px; --hs-fs-body: 17px; --hs-fs-md: var(--hs-fs-body); --hs-fs-lg: 20px; --hs-fs-h1: calc(var(--hs-fs-body) * 2); --hs-fs-h2: calc(var(--hs-fs-body) * 1.5); --hs-fs-h3: calc(var(--hs-fs-body) * 1.2); --hs-lh: 1.6; --hs-lh-tight: 1.25; --hs-track-kicker: .12em; --hs-measure: 66ch; --hs-max: 920px;}
+@media (max-width: 640px){
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024{--hs-fs-body: 16px; --hs-fs-lg: 18px; --hs-fs-h1: calc(var(--hs-fs-body) * 1.75); --hs-fs-h2: calc(var(--hs-fs-body) * 1.4); --hs-fs-h3: calc(var(--hs-fs-body) * 1.15);}
+}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h1{font-weight: 700; line-height: 1.2; letter-spacing: -.015em; margin-bottom: var(--hs-s3);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h2{font-weight: 600; line-height: 1.25; margin-bottom: var(--hs-s4);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h3{font-weight: 600; line-height: 1.3; letter-spacing: 0; margin-bottom: var(--hs-s3);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 h4{font-weight: 600; line-height: 1.4; letter-spacing: 0;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 p{margin: 0 0 1em;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 :is(p, li, dd, blockquote){max-width: var(--hs-measure);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-deck{font-style: normal; line-height: 1.5; max-width: var(--hs-measure);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-callout{max-width: calc(var(--hs-measure) + 2 * var(--hs-s4) + 4px); padding: var(--hs-s4) var(--hs-s4);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-callout-title{margin-bottom: var(--hs-s2);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-section{margin-top: var(--hs-s7); padding-top: var(--hs-s5);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-section-head{margin-bottom: var(--hs-s4); align-items: center;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-step{min-width: 30px; height: 30px; font-size: 15px;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-list-square > li{margin-bottom: var(--hs-s2);}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-list-square > li::before,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose ul > li::before{top: .68em;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 :is(.hs-table, .hs-prose table){line-height: 1.5;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 :is(.hs-table, .hs-prose table) caption{padding-bottom: var(--hs-s2); font-size: 14px;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-table td,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-table th,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose table td,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose table th{padding: 10px;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-table thead th,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-prose table thead th{padding: 10px;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-footer{line-height: 1.6;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-footer p{max-width: var(--hs-measure);}
+@media (max-width: 640px){
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 nav li > a{display: inline-flex; align-items: center; min-height: 44px;}
+}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 p a,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 li a,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 td a,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 dd a{overflow-wrap: anywhere;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .art{max-width:880px;margin:0 auto;padding:0 16px; --dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8); --dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c); --dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig{margin:16px 0 20px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-title{font:700 1.05em/1.3 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--dk-head);margin:0 0 10px;max-width:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-lead{margin:0 0 12px;font-size:.95em;max-width:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-k{font-weight:700;color:var(--dk-kick)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-roles{width:100%;border-collapse:collapse;margin:0 0 4px;font:.9em/1.35 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-roles th,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-roles td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--dk-line)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-roles thead th{border-bottom:2px solid var(--dk-head);color:var(--dk-head);font-weight:700}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-roles tbody th{font-weight:700;color:var(--dk-kick)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-roles tr.ig-dk{background:var(--dk-tint)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-roles tr.ig-dk th{border-left:4px solid var(--dk-core)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-roles strong{color:var(--dk-head)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-roles .ig-same{color:var(--hs-text-muted,#5b6770)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-key{margin:0 0 12px;max-width:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-p{border:1px solid var(--dk-line);border-top:4px solid var(--dk-head);padding:8px;background:var(--dk-surface)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-p p{margin:.2em 0;font-size:.92em;max-width:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-act{border-top-color:var(--dk-core);background:var(--dk-tint)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hyp{border-left:4px solid var(--dk-kick);background:var(--dk-tint);padding:6px 12px;margin:10px 0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-table.num td:not(:first-child){text-align:right}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-table.small{font-size:.86em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-table td.fac,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hs-table th.fac{background:var(--dk-tint);border-left:3px solid #2BB2A6;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .cap{margin:.2em 0 1em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 ol.fn{margin:.4em 0 0 1.2em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .series-line,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .pointer,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .closing{margin:.8em 0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 ul.cor{margin:.4em 0 .8em 1.2em;padding:0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 ul.cor>li{margin:.45em 0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 ul.cor ul{margin:.15em 0 0 1.1em;padding:0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 ul.cor ul li{margin:.15em 0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 ul.pub{margin:.2em 0 .8em 1.2em;padding:0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 ul.pub li{margin:.2em 0}
+@media (max-width:900px){
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-grid{grid-template-columns:1fr 1fr}
+}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-sum{margin:12px 0 18px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-sum figcaption{margin:.4em 0 0;text-align:center}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .nl-genre{margin:.4em 0 .8em 1.2em;padding:0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .nl-genre li{margin:.3em 0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .nl-cat h3{font-size:1em;margin:1em 0 .3em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .nl-cat ul{margin:.2em 0 .6em 1.2em;padding:0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .nl-cat li{margin:.2em 0}
+@media (max-width:600px){
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-roles{font-size:.86em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-roles th,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-roles td{padding:5px 6px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-grid{grid-template-columns:1fr}
+}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm{--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8); --dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c); --dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm h2{font-size:1.1em;margin:.6em 0 .5em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-cat{margin:0 0 .4em;font-size:.92em;max-width:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c{position:relative;margin:0;max-width:none;font-family:var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif); border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px; background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c:last-child::before{display:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core); border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-k{font-weight:700;color:var(--dk-kick);margin:.1em 0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em;max-width:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c ul{margin:.2em 0 0;padding-left:1.1em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4;max-width:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-done{background:var(--dk-tint)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-now .rm-k{color:var(--dk-on-now)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-now li{font-size:.98em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-now a{color:var(--dk-on-now)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:600px){
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c{padding-top:8px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm .ic{margin:0 0 4px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c::before,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c:not(:first-child)::after{display:none}
+}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg{margin:18px 0 22px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg ol.fn{margin:0 0 8px 1.2em;padding:0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg ol.fn li{font-size:.86em;line-height:1.45;margin:.15em 0;max-width:none;color:var(--hs-text-muted,#5a6b76)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;border:1px solid var(--hs-line,#d0d7de)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg figcaption{margin:.5em 0 0;font:600 .92em/1.4 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--hs-heading,#0b3d5c);text-align:center}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ig-sum svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .art ul ul{margin:.2em 0 .3em 1.2em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .appx ul{margin:.3em 0 .6em 1.2em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .signoff{margin-top:1.2em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .tw{overflow-x:auto;margin:0 auto}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .tw table{border-collapse:collapse;width:100%;font-size:.88em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .tw th,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .tw td{border-bottom:1px solid var(--hs-line,#d0d7de);padding:.35em .45em;text-align:left;vertical-align:top}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .tw th{color:var(--hs-heading,#0b3d5c)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hyp{border-left:4px solid var(--hs-accent,#2BB2A6);background:var(--hs-surface-2,#eef4f8);padding:.6em .9em;margin:1em 0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .hyp p{margin:.2em 0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg{margin:2.4rem 0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg .fig-title{font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-weight:600; margin:.8rem 0 .4rem}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg ol.fn{font-size:13px;color:#5a6b76;margin:.4rem 0 0 1.92rem;padding:0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.ix .ix-hint{display: none;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.ix.ix-live .ix-hint{display: inline;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ix-hint:not(svg *):not(.ix-on){display: none;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.ix:not(.ix-live) .lg{cursor: auto;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.ix.ix-live .lg{cursor: pointer;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.ix.ix-live .lg[aria-disabled="true"]{cursor: not-allowed;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.ix .lg .ix-bg{pointer-events: none;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.ix .ix-hit2{fill: #ffffff; fill-opacity: 0; stroke: #9aa9b4; stroke-opacity: 0.55; stroke-width: 0.8;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.ix.ix-live .lg:not([aria-disabled="true"]):hover .ix-hit2{fill: #eef3f6; fill-opacity: 1; stroke-opacity: 1;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.ix.ix-hits .lg:focus{outline: none;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.ix .lg:focus-visible .ix-hit2{stroke: #0d7680; stroke-opacity: 1; stroke-width: 2;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ix-reset{display: block; margin: 6px auto 0; padding: 3px 12px; font-family: inherit; font-size: .85em; font-weight: 600; line-height: 1.4; color: #0b3d5c; background: #ffffff; border: 1px solid #9aa9b4; border-radius: 4px; cursor: pointer;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ix-reset[hidden]{display: none;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ix-reset:hover{background: #eef3f6;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ix-reset:focus-visible{outline: 2px solid #0d7680; outline-offset: 2px;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ix-status{position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;}
+@media print{
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.ix .ix-hint,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ix-hint,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ix-reset,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .ix-status{display: none !important;}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.ix .ix-hit2{display: none !important;}
+}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .tagline{margin:.4rem 0 2.4rem;text-align:center}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .sum-graphic figcaption{margin:.45em 0 0;font:700 1.05em/1.22 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--hs-heading,#0b3d5c);text-align:center}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .sum-graphic figcaption .fig-title{margin:0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .sum-graphic{margin:2.4rem 0 .4rem;max-width:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm{--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8); --dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c); --dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm h2{font-size:1.1em;margin:.6em 0 .5em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-cat{margin:0 0 .4em;font-size:.92em;max-width:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c{position:relative;margin:0;max-width:none;font-family:var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif); border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px; background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c:last-child::before{display:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core); border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-k{font-weight:700;color:var(--dk-kick);margin:.1em 0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em;max-width:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c ul{margin:.2em 0 0;padding-left:1.1em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4;max-width:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-done{background:var(--dk-tint)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-now .rm-k{color:var(--dk-on-now)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-now li{font-size:.98em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-now a{color:var(--dk-on-now)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-row.rm-two{grid-template-columns:1fr 1fr}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-two .rm-c:last-child::before{display:none}
+@media (max-width:640px){
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-row,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-row.rm-two{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c{padding-top:8px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm .ic{margin:0 0 4px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c::before,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-c:not(:first-child)::after{display:none}
+}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg figcaption .fig-title{font-size:1.2em;font-weight:700;margin:0 auto;max-width:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg svg.ix,#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg svg.fg-static{max-width:100%}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg ol.fn li{font-size:1em}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg figcaption{margin:.45em 0 .16em;font:700 1.12em/1.22 var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif);color:var(--hs-heading,#0b3d5c);text-align:center}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg figcaption .fig-title{font:inherit;color:inherit;margin:0;max-width:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg ol.fn{font-size:inherit;color:inherit;margin:8px 0 0 1.2em;padding:0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .fg ol.fn li{font-size:.86em;line-height:1.45;margin:.15em 0;max-width:none;color:var(--hs-text-muted,#5a6b76)}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-h{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm .rm-h .ic{margin:0;flex:none}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .rm-h .rm-k{margin:0}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .revision-link{font-size:1.312rem;margin:4px 0 12px}
+#ae-us-offshore-injury-rates-and-causes-2013-to-2024 .follow{margin-top:28px}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-us-offshore-injury-rates-and-causes-2013-to-2024" class="hs-doc ae-article-scope">
+<main id="main" class="art"><article>
+<header class="art-head">
+<p class="hs-kicker">Energy Street · Public data · Health, safety and environment</p>
+<h1 id="title">US Offshore Injury Rates and Causes, 2013 to 2024</h1>
+<p class="masthead-line hs-small masthead"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
+<p class="revision-link"><a href="#appA">Revision history</a></p>
+</header>
+
+<figure class="sum-graphic" id="summary"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 170" role="img" aria-labelledby="summary-title" aria-label="Summary: 3.19 people injured per million hours in 2024 (2.30 in 2013); 313 of 730 lost-time incidents from 2013 to 2024 were falls or struck-by injuries; 23 of 32 deaths recorded, 2013 to 2024, were work-related." style="display:block;width:100%;height:auto" font-family="'Segoe UI',Helvetica,Arial,sans-serif"><title id="summary-title">Summary. US offshore injury rate, lost-time mechanisms and deaths, 2013 to 2024</title><g transform="translate(10 10)"><rect width="280" height="150" fill="#ffffff" stroke="#d0d7de"/><rect width="280" height="4" fill="#2BB2A6"/><text x="20" y="72" font-size="40" font-weight="700" fill="#0b3d5c">3.19</text><text x="20" y="106" font-size="15" fill="#26323a">people injured per million hours</text><text x="20" y="128" font-size="15" fill="#26323a">in 2024 (2.30 in 2013)</text></g><g transform="translate(310 10)"><rect width="280" height="150" fill="#ffffff" stroke="#d0d7de"/><rect width="280" height="4" fill="#2BB2A6"/><text x="20" y="72" font-size="40" font-weight="700" fill="#0b3d5c">313 of 730</text><text x="20" y="106" font-size="15" fill="#26323a">lost-time incidents from 2013 to 2024</text><text x="20" y="128" font-size="15" fill="#26323a">were falls or struck-by injuries</text></g><g transform="translate(610 10)"><rect width="280" height="150" fill="#ffffff" stroke="#d0d7de"/><rect width="280" height="4" fill="#2BB2A6"/><text x="20" y="72" font-size="40" font-weight="700" fill="#0b3d5c">23 of 32</text><text x="20" y="106" font-size="15" fill="#26323a">deaths recorded, 2013 to 2024,</text><text x="20" y="128" font-size="15" fill="#26323a">were work-related</text></g></svg><figcaption><p class="fig-title">Summary. US offshore injury rate, lost-time mechanisms and deaths, 2013 to 2024</p></figcaption></figure>
+<p class="tagline hs-kicker">Make engineering enjoyable again</p>
+
+<section class="intro" aria-label="Key facts">
+<h2>Three facts from the public record</h2>
+<ul>
+<li>Reported US offshore injury rates rose from 2.30 per million work hours in 2013 to 3.19 in 2024 in BSEE workbooks; medical-treatment cases drove most of the rise (0.61 to 1.26), while the lost-time rate was 0.98 in 2013 and 1.00 in 2024.</li>
+<li>Across 730 lost-time incidents (2013 to 2024), struck-by events (23 %) and falls (20 %) led; across 23 work-related deaths, falls or water entry accounted for 6 and struck-by events for 4.</li>
+<li>BSEE leaves coded cause fields blank on 74 % of lost-time incidents and includes medical or non-occupational deaths in its fatality count (9 of 32 recorded deaths, 2013 to 2024).</li>
+</ul>
+</section>
+
+<section class="intro" aria-label="Introduction">
+<p>This is Part 2 of the series Learning from failures and incidents. Part 1, planned and not yet released, will count the public offshore (US) incident record for people, the environment and equipment. In part 2, we investigate how often people are hurt per hour worked, and by what mechanism.</p>
+<h2>Why it matters</h2>
+<ul>
+<li>Work hours reported to BSEE ranged from 50.4 million (2020) to 126.5 million (2014) between 2007 and 2024, so injury counts and injury rates per million hours can move differently.</li>
+<li>BSEE records no injury mechanism. One AI language model labelled all 1,527 lost-time and other recordable incident summaries from 2013 to 2024 against fixed definitions, with second-model checks on samples; the 30 fatal summaries were read by hand.</li>
+<li>Events found in the hand review of the fatal summaries in the BSEE workbooks include:<ul>
+<li>two helicopter crashes: 9 Oct 2013 (1 death) and 7 Dec 2019 (2 deaths);</li>
+<li>a lifeboat launch and retrieval test: 30 Jun 2019 (2 deaths);</li>
+<li>a storage tank skid that toppled into the sea with a welder on its walkway: 27 Oct 2013 (1 death);</li>
+<li>a unit that toppled into the water with a worker tied off to it: 25 Mar 2022 (1 death).</li>
+</ul></li>
+<li>Strain or overexertion accounts for 14 % of lost-time incidents and no deaths.</li>
+</ul>
+</section>
+
+<nav class="toc" aria-label="In this article"><p class="hs-kicker">In this article</p>
+<ul>
+<li><a href="#s1">1 Injury rates per million hours</a></li>
+<li><a href="#s2">2 How people were injured or killed</a></li>
+<li><a href="#s3">3 Deaths: work-related and not</a></li>
+<li><a href="#s4">4 What the coded causes can and cannot show</a></li>
+<li><a href="#s5">5 Conclusions and way forward</a></li>
+<li><a href="#road">The Deckhand Chronicles road map</a></li>
+<li><a href="#appA">Appendix A. Revision history</a></li>
+<li><a href="#appB">Appendix B. Method and data</a></li>
+</ul></nav>
+
+<h2 id="s1">1 Injury rates per million hours</h2>
+<p>Injuries are counted per person, each under the most severe category reported: lost-time (days away from work), restricted-work (restricted duty or job transfer) or other recordable (medical treatment beyond first aid). Each count is divided by the work hours operators report to BSEE. <a href="#figure-1a">Figure 1a</a> stacks the three injury rates by year from 2013, the first year of the row-level incident workbooks. <a href="#figure-1b">Figure 1b</a> shows five-year trailing means: all injuries rose from 2.08 per million hours in 2017 to 2.93 in 2024; lost-time injuries moved from 0.74 to 0.83. The yearly rates are overlaid on the same chart as their own series. <a href="#figure-1c">Figure 1c</a> extends the record to 1999 with the operators' DART rate, and <a href="#figure-1d">Figure 1d</a> shows work hours from 2007. Annual deaths are in <a href="#figure-3a">Figures 3a</a> and <a href="#figure-3b">3b</a>.</p>
+<ul>
+<li>From 2013 to 2024 the injury rate changed by +0.89 per million hours: other recordable injuries +0.64 (0.61 to 1.26), restricted-work injuries +0.22 (0.71 to 0.93) and lost-time injuries +0.02 (0.98 to 1.00). Each change is computed from the unrounded rates.</li>
+<li>Whether the rise reflects more harm or fuller reporting of less severe injuries is not established from the public data. Total reported offshore incidents of all types, injuries and non-injury events together, were 628 in 2013 (115.8 million hours) and 1,042 in 2024 (70.0 million hours).</li>
+<li>Form BSEE-0131 also carries each operator's count of days-away, restricted or transfer (DART) cases. BSEE publishes the DART rate from 1999: 4.75 per million hours in 1999, 1.25 in 2009, 2.25 in 2010 and 1.60 in 2024 (<a href="#figure-1c">Figure 1c</a>). From 1999 to 2009, only 17 to 67 operators filed voluntarily. A 2010 safety rule made filing mandatory, breaking comparability.</li>
+<li>For 2013 to 2024 the incident workbooks give the corresponding rate, lost-time plus restricted-work injuries per million hours: 1.68 in 2013 and 1.93 in 2024, against 1.65 and 1.60 on Form BSEE-0131. The two series differ most in 2022: 0.75 on the form (COVID-19 illnesses excluded) against 1.66 in the workbooks. They come from different reports: incident reports filed with BSEE, and the operators' annual form.</li>
+<li>Work hours were 90.8 million in 2007, 52.1 million in 2009, 126.5 million in 2014 (the highest year), 50.4 million in 2020 and 70.0 million in 2024 (<a href="#figure-1d">Figure 1d</a>). Before 2010 they cover the voluntary filers only.</li>
+</ul>
+<figure class="fg" id="figure-1a"><div style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" class="ix" data-kind="stack" viewBox="0 0 960 410" role="group" aria-labelledby="hse-1a-title" aria-describedby="hse-1a-desc" style="display:block;width:100%;min-width:640px;height:auto;background:white" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#26323a"><title id="hse-1a-title">Figure 1a. Injured people per million hours, offshore (US), 2013 to 2024</title><desc id="hse-1a-desc">Stacked bars of injured people per million work hours by severity, with the annual total above each bar.</desc><g class="lg" data-band="lost_time_persons"><rect x="130" y="24" width="17" height="12" fill="#0b3d5c"></rect><text x="154" y="34">Lost-time injury</text></g><g class="lg" data-band="restricted_persons"><rect x="310" y="24" width="17" height="12" fill="#2BB2A6"></rect><text x="334" y="34">Restricted-work injury</text></g><g class="lg" data-band="other_injury_persons"><rect x="490" y="24" width="17" height="12" fill="#9aa8b2"></rect><text x="514" y="34">Other recordable injury</text></g><g class="pn" data-top="70" data-bottom="340" data-ymax="4"><g class="ax"><line x1="130" y1="340" x2="940" y2="340" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="343.5" font-size="12" text-anchor="end">0</text><line x1="130" y1="272.5" x2="940" y2="272.5" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="276" font-size="12" text-anchor="end">1</text><line x1="130" y1="205" x2="940" y2="205" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="208.5" font-size="12" text-anchor="end">2</text><line x1="130" y1="137.5" x2="940" y2="137.5" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="141" font-size="12" text-anchor="end">3</text><line x1="130" y1="70" x2="940" y2="70" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="73.5" font-size="12" text-anchor="end">4</text></g><text x="0" y="0" text-anchor="middle" transform="translate(86 205.0) rotate(-90)" font-weight="700">Injured people per million hours</text><g class="sr" data-band="lost_time_persons"><rect class="b" data-i="0" data-v="0.9758" x="139.45" y="274.13" width="48.6" height="65.87" fill="#0b3d5c"><title>2013, lost-time injury: 0.98 per million hours (113 people)</title></rect><rect class="b" data-i="1" data-v="0.6640" x="206.95" y="295.18" width="48.6" height="44.82" fill="#0b3d5c"><title>2014, lost-time injury: 0.66 per million hours (84 people)</title></rect><rect class="b" data-i="2" data-v="0.5436" x="274.45" y="303.31" width="48.6" height="36.69" fill="#0b3d5c"><title>2015, lost-time injury: 0.54 per million hours (58 people)</title></rect><rect class="b" data-i="3" data-v="0.7407" x="341.95" y="290" width="48.6" height="50" fill="#0b3d5c"><title>2016, lost-time injury: 0.74 per million hours (58 people)</title></rect><rect class="b" data-i="4" data-v="0.7625" x="409.45" y="288.53" width="48.6" height="51.47" fill="#0b3d5c"><title>2017, lost-time injury: 0.76 per million hours (52 people)</title></rect><rect class="b" data-i="5" data-v="0.8237" x="476.95" y="284.4" width="48.6" height="55.6" fill="#0b3d5c"><title>2018, lost-time injury: 0.82 per million hours (57 people)</title></rect><rect class="b" data-i="6" data-v="0.8006" x="544.45" y="285.96" width="48.6" height="54.04" fill="#0b3d5c"><title>2019, lost-time injury: 0.80 per million hours (57 people)</title></rect><rect class="b" data-i="7" data-v="0.8333" x="611.95" y="283.75" width="48.6" height="56.25" fill="#0b3d5c"><title>2020, lost-time injury: 0.83 per million hours (42 people)</title></rect><rect class="b" data-i="8" data-v="0.7973" x="679.45" y="286.18" width="48.6" height="53.82" fill="#0b3d5c"><title>2021, lost-time injury: 0.80 per million hours (48 people)</title></rect><rect class="b" data-i="9" data-v="0.8078" x="746.95" y="285.47" width="48.6" height="54.53" fill="#0b3d5c"><title>2022, lost-time injury: 0.81 per million hours (58 people)</title></rect><rect class="b" data-i="10" data-v="0.7044" x="814.45" y="292.45" width="48.6" height="47.55" fill="#0b3d5c"><title>2023, lost-time injury: 0.70 per million hours (51 people)</title></rect><rect class="b" data-i="11" data-v="1.0000" x="881.95" y="272.5" width="48.6" height="67.5" fill="#0b3d5c"><title>2024, lost-time injury: 1.00 per million hours (70 people)</title></rect></g><g class="sr" data-band="restricted_persons"><rect class="b" data-i="0" data-v="0.7081" x="139.45" y="226.34" width="48.6" height="47.8" fill="#2BB2A6"><title>2013, restricted-work injury: 0.71 per million hours (82 people)</title></rect><rect class="b" data-i="1" data-v="0.9012" x="206.95" y="234.35" width="48.6" height="60.83" fill="#2BB2A6"><title>2014, restricted-work injury: 0.90 per million hours (114 people)</title></rect><rect class="b" data-i="2" data-v="0.6279" x="274.45" y="260.92" width="48.6" height="42.38" fill="#2BB2A6"><title>2015, restricted-work injury: 0.63 per million hours (67 people)</title></rect><rect class="b" data-i="3" data-v="0.7407" x="341.95" y="240.01" width="48.6" height="50" fill="#2BB2A6"><title>2016, restricted-work injury: 0.74 per million hours (58 people)</title></rect><rect class="b" data-i="4" data-v="0.8651" x="409.45" y="230.14" width="48.6" height="58.39" fill="#2BB2A6"><title>2017, restricted-work injury: 0.87 per million hours (59 people)</title></rect><rect class="b" data-i="5" data-v="0.7659" x="476.95" y="232.7" width="48.6" height="51.7" fill="#2BB2A6"><title>2018, restricted-work injury: 0.77 per million hours (53 people)</title></rect><rect class="b" data-i="6" data-v="1.0815" x="544.45" y="212.96" width="48.6" height="73" fill="#2BB2A6"><title>2019, restricted-work injury: 1.08 per million hours (77 people)</title></rect><rect class="b" data-i="7" data-v="0.8929" x="611.95" y="223.48" width="48.6" height="60.27" fill="#2BB2A6"><title>2020, restricted-work injury: 0.89 per million hours (45 people)</title></rect><rect class="b" data-i="8" data-v="0.7475" x="679.45" y="235.73" width="48.6" height="50.46" fill="#2BB2A6"><title>2021, restricted-work injury: 0.75 per million hours (45 people)</title></rect><rect class="b" data-i="9" data-v="0.8496" x="746.95" y="228.13" width="48.6" height="57.35" fill="#2BB2A6"><title>2022, restricted-work injury: 0.85 per million hours (61 people)</title></rect><rect class="b" data-i="10" data-v="0.9530" x="814.45" y="228.13" width="48.6" height="64.33" fill="#2BB2A6"><title>2023, restricted-work injury: 0.95 per million hours (69 people)</title></rect><rect class="b" data-i="11" data-v="0.9286" x="881.95" y="209.82" width="48.6" height="62.68" fill="#2BB2A6"><title>2024, restricted-work injury: 0.93 per million hours (65 people)</title></rect></g><g class="sr" data-band="other_injury_persons"><rect class="b" data-i="0" data-v="0.6131" x="139.45" y="184.95" width="48.6" height="41.38" fill="#9aa8b2"><title>2013, other recordable injury: 0.61 per million hours (71 people)</title></rect><rect class="b" data-i="1" data-v="0.6403" x="206.95" y="191.13" width="48.6" height="43.22" fill="#9aa8b2"><title>2014, other recordable injury: 0.64 per million hours (81 people)</title></rect><rect class="b" data-i="2" data-v="0.5998" x="274.45" y="220.44" width="48.6" height="40.49" fill="#9aa8b2"><title>2015, other recordable injury: 0.60 per million hours (64 people)</title></rect><rect class="b" data-i="3" data-v="0.4470" x="341.95" y="209.83" width="48.6" height="30.17" fill="#9aa8b2"><title>2016, other recordable injury: 0.45 per million hours (35 people)</title></rect><rect class="b" data-i="4" data-v="0.5572" x="409.45" y="192.53" width="48.6" height="37.61" fill="#9aa8b2"><title>2017, other recordable injury: 0.56 per million hours (38 people)</title></rect><rect class="b" data-i="5" data-v="0.8382" x="476.95" y="176.12" width="48.6" height="56.58" fill="#9aa8b2"><title>2018, other recordable injury: 0.84 per million hours (58 people)</title></rect><rect class="b" data-i="6" data-v="1.2360" x="544.45" y="129.53" width="48.6" height="83.43" fill="#9aa8b2"><title>2019, other recordable injury: 1.24 per million hours (88 people)</title></rect><rect class="b" data-i="7" data-v="1.4484" x="611.95" y="125.71" width="48.6" height="97.77" fill="#9aa8b2"><title>2020, other recordable injury: 1.45 per million hours (73 people)</title></rect><rect class="b" data-i="8" data-v="1.1794" x="679.45" y="156.12" width="48.6" height="79.61" fill="#9aa8b2"><title>2021, other recordable injury: 1.18 per million hours (71 people)</title></rect><rect class="b" data-i="9" data-v="1.1142" x="746.95" y="152.92" width="48.6" height="75.21" fill="#9aa8b2"><title>2022, other recordable injury: 1.11 per million hours (80 people)</title></rect><rect class="b" data-i="10" data-v="1.1464" x="814.45" y="150.74" width="48.6" height="77.38" fill="#9aa8b2"><title>2023, other recordable injury: 1.15 per million hours (83 people)</title></rect><rect class="b" data-i="11" data-v="1.2571" x="881.95" y="124.97" width="48.6" height="84.85" fill="#9aa8b2"><title>2024, other recordable injury: 1.26 per million hours (88 people)</title></rect></g><text x="163.75" y="358" text-anchor="middle" font-size="12">2013</text><text x="231.25" y="358" text-anchor="middle" font-size="12">2014</text><text x="298.75" y="358" text-anchor="middle" font-size="12">2015</text><text x="366.25" y="358" text-anchor="middle" font-size="12">2016</text><text x="433.75" y="358" text-anchor="middle" font-size="12">2017</text><text x="501.25" y="358" text-anchor="middle" font-size="12">2018</text><text x="568.75" y="358" text-anchor="middle" font-size="12">2019</text><text x="636.25" y="358" text-anchor="middle" font-size="12">2020</text><text x="703.75" y="358" text-anchor="middle" font-size="12">2021</text><text x="771.25" y="358" text-anchor="middle" font-size="12">2022</text><text x="838.75" y="358" text-anchor="middle" font-size="12">2023</text><text x="906.25" y="358" text-anchor="middle" font-size="12">2024</text><text class="tot" data-i="0" x="163.75" y="180.95" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">2.30</text><text class="tot" data-i="1" x="231.25" y="187.13" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">2.21</text><text class="tot" data-i="2" x="298.75" y="216.44" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">1.77</text><text class="tot" data-i="3" x="366.25" y="205.83" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">1.93</text><text class="tot" data-i="4" x="433.75" y="188.53" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">2.18</text><text class="tot" data-i="5" x="501.25" y="172.12" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">2.43</text><text class="tot" data-i="6" x="568.75" y="125.53" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">3.12</text><text class="tot" data-i="7" x="636.25" y="121.71" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">3.17</text><text class="tot" data-i="8" x="703.75" y="152.12" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">2.72</text><text class="tot" data-i="9" x="771.25" y="148.92" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">2.77</text><text class="tot" data-i="10" x="838.75" y="146.74" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">2.80</text><text class="tot" data-i="11" x="906.25" y="120.97" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">3.19</text></g><text x="535.0" y="394" text-anchor="middle" font-weight="700">Calendar year</text></svg></div><figcaption><p class="fig-title">Figure 1a. Injured people per million hours, offshore (US), 2013 to 2024</p></figcaption><ol class="fn"><li>The injury rate was 2.30 per million hours in 2013 and 3.19 in 2024; the number above each bar is the annual total. Five-year trailing means are in <a href="#figure-1b">Figure 1b</a>.</li><li>Each injured person is counted once, under the most severe category reported for that person: lost-time (days away from work), restricted-work (restricted duty or job transfer), other recordable (medical treatment beyond first aid). The bars stack because the categories do not overlap.</li><li>The series starts in 2013, the first year of the row-level incident workbooks on the BSEE Offshore Incident Statistics page.</li><li>Work hours are the totals operators report on Form BSEE-0131 (the operator performance-measures form); the incident workbooks cover every reported incident, so a rate is an approximation where an operator did not report hours.</li><li>Source: <a href="https://www.bsee.gov/stats-facts/offshore-incident-statistics">BSEE Offshore Incident Statistics workbooks</a>, fiscal year (FY) 2013 to calendar year (CY) 2024; work hours from <a href="https://www.bsee.gov/sites/bsee.gov/files/summary-of-ocs-performance-measures-2007-2017.pdf">BSEE Summary of Results for OCS Performance Measures 2007-2017</a> (2007 to 2017), <a href="https://www.bsee.gov/sites/default/files/2023-02/performance-data-table-2010-2021-10-26-2022.pdf">BSEE performance data table 2010-2021</a> (2018 to 2021) and <a href="https://www.bsee.gov/system/files/2025-09/Performance%20Metrics%20Slides%20FY%202024.pdf">BSEE performance metrics slides, calendar year 2024</a>, slide 8 (2022 to 2024), in million hours to one decimal; read 3 and 4 Dec 2026.</li><li class="ix-hint">Select a legend item to hide or show that series; hover a bar for its value.</li></ol></figure>
+<figure class="fg" id="figure-1b"><div style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" class="ix" data-kind="line" viewBox="0 0 960 410" role="group" aria-labelledby="hse-1b-title" aria-describedby="hse-1b-desc" style="display:block;width:100%;min-width:640px;height:auto;background:white" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#26323a"><title id="hse-1b-title">Figure 1b. Yearly and five-year mean injury rates, offshore (US), 2013 to 2024</title><desc id="hse-1b-desc">Lines of the yearly rates of all injuries and of lost-time injuries per million work hours, 2013 to 2024, with their five-year trailing means, 2017 to 2024.</desc><g class="lg" data-band="mean_all"><line x1="130" x2="147" y1="30" y2="30" stroke="#26323a" stroke-width="2.5" stroke-dasharray="5 3"></line><text x="154" y="34">All injuries, 5-year mean</text></g><g class="lg" data-band="mean_lost_time"><line x1="335" x2="352" y1="30" y2="30" stroke="#0b3d5c" stroke-width="2.5" stroke-dasharray="5 3"></line><text x="359" y="34">Lost-time, 5-year mean</text></g><g class="lg" data-band="year_all"><line x1="535" x2="552" y1="30" y2="30" stroke="#8a9aa5" stroke-width="2.5"></line><text x="559" y="34">All injuries, yearly</text></g><g class="lg" data-band="year_lost_time"><line x1="735" x2="752" y1="30" y2="30" stroke="#2BB2A6" stroke-width="2.5"></line><text x="759" y="34">Lost-time, yearly</text></g><g class="pn" data-top="70" data-bottom="340" data-ymax="4"><g class="ax"><line x1="130" y1="340" x2="940" y2="340" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="343.5" font-size="12" text-anchor="end">0</text><line x1="130" y1="272.5" x2="940" y2="272.5" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="276" font-size="12" text-anchor="end">1</text><line x1="130" y1="205" x2="940" y2="205" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="208.5" font-size="12" text-anchor="end">2</text><line x1="130" y1="137.5" x2="940" y2="137.5" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="141" font-size="12" text-anchor="end">3</text><line x1="130" y1="70" x2="940" y2="70" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="73.5" font-size="12" text-anchor="end">4</text></g><text x="0" y="0" text-anchor="middle" transform="translate(86 205.0) rotate(-90)" font-weight="700">Injured people per million hours</text><g class="sr" data-band="mean_all"><polyline points="433.75,199.78 501.25,198.01 568.75,185.69 636.25,166.75 703.75,156.00 771.25,148.08 838.75,143.00 906.25,142.09" fill="none" stroke="#26323a" stroke-width="2.5" stroke-dasharray="5 3"></polyline><circle cx="433.75" cy="199.78" r="3.5" fill="#26323a"><title>Five-year trailing mean of all injuries to 2017: 2.08 per million hours</title></circle><circle cx="501.25" cy="198.01" r="3.5" fill="#26323a"><title>Five-year trailing mean of all injuries to 2018: 2.10 per million hours</title></circle><circle cx="568.75" cy="185.69" r="3.5" fill="#26323a"><title>Five-year trailing mean of all injuries to 2019: 2.29 per million hours</title></circle><circle cx="636.25" cy="166.75" r="3.5" fill="#26323a"><title>Five-year trailing mean of all injuries to 2020: 2.57 per million hours</title></circle><circle cx="703.75" cy="156.00" r="3.5" fill="#26323a"><title>Five-year trailing mean of all injuries to 2021: 2.73 per million hours</title></circle><circle cx="771.25" cy="148.08" r="3.5" fill="#26323a"><title>Five-year trailing mean of all injuries to 2022: 2.84 per million hours</title></circle><circle cx="838.75" cy="143.00" r="3.5" fill="#26323a"><title>Five-year trailing mean of all injuries to 2023: 2.92 per million hours</title></circle><circle cx="906.25" cy="142.09" r="3.5" fill="#26323a"><title>Five-year trailing mean of all injuries to 2024: 2.93 per million hours</title></circle><text x="920.25" y="146.09" font-size="11.5" font-weight="600">2.93</text></g><g class="sr" data-band="mean_lost_time"><polyline points="433.75,290.23 501.25,292.28 568.75,290.44 636.25,286.53 703.75,285.77 771.25,285.15 838.75,286.76 906.25,284.07" fill="none" stroke="#0b3d5c" stroke-width="2.5" stroke-dasharray="5 3"></polyline><circle cx="433.75" cy="290.23" r="3.5" fill="#0b3d5c"><title>Five-year trailing mean of lost-time injuries to 2017: 0.74 per million hours</title></circle><circle cx="501.25" cy="292.28" r="3.5" fill="#0b3d5c"><title>Five-year trailing mean of lost-time injuries to 2018: 0.71 per million hours</title></circle><circle cx="568.75" cy="290.44" r="3.5" fill="#0b3d5c"><title>Five-year trailing mean of lost-time injuries to 2019: 0.73 per million hours</title></circle><circle cx="636.25" cy="286.53" r="3.5" fill="#0b3d5c"><title>Five-year trailing mean of lost-time injuries to 2020: 0.79 per million hours</title></circle><circle cx="703.75" cy="285.77" r="3.5" fill="#0b3d5c"><title>Five-year trailing mean of lost-time injuries to 2021: 0.80 per million hours</title></circle><circle cx="771.25" cy="285.15" r="3.5" fill="#0b3d5c"><title>Five-year trailing mean of lost-time injuries to 2022: 0.81 per million hours</title></circle><circle cx="838.75" cy="286.76" r="3.5" fill="#0b3d5c"><title>Five-year trailing mean of lost-time injuries to 2023: 0.79 per million hours</title></circle><circle cx="906.25" cy="284.07" r="3.5" fill="#0b3d5c"><title>Five-year trailing mean of lost-time injuries to 2024: 0.83 per million hours</title></circle><text x="920.25" y="288.07" font-size="11.5" font-weight="600">0.83</text></g><g class="sr" data-band="year_all"><polyline points="163.75,184.95 231.25,191.13 298.75,220.44 366.25,209.83 433.75,192.53 501.25,176.13 568.75,129.53 636.25,125.71 703.75,156.11 771.25,152.92 838.75,150.74 906.25,124.97" fill="none" stroke="#8a9aa5" stroke-width="2.5"></polyline><circle cx="163.75" cy="184.95" r="3.5" fill="#8a9aa5"><title>2013, all injuries: 2.30 per million hours</title></circle><circle cx="231.25" cy="191.13" r="3.5" fill="#8a9aa5"><title>2014, all injuries: 2.21 per million hours</title></circle><circle cx="298.75" cy="220.44" r="3.5" fill="#8a9aa5"><title>2015, all injuries: 1.77 per million hours</title></circle><circle cx="366.25" cy="209.83" r="3.5" fill="#8a9aa5"><title>2016, all injuries: 1.93 per million hours</title></circle><circle cx="433.75" cy="192.53" r="3.5" fill="#8a9aa5"><title>2017, all injuries: 2.18 per million hours</title></circle><circle cx="501.25" cy="176.13" r="3.5" fill="#8a9aa5"><title>2018, all injuries: 2.43 per million hours</title></circle><circle cx="568.75" cy="129.53" r="3.5" fill="#8a9aa5"><title>2019, all injuries: 3.12 per million hours</title></circle><circle cx="636.25" cy="125.71" r="3.5" fill="#8a9aa5"><title>2020, all injuries: 3.17 per million hours</title></circle><circle cx="703.75" cy="156.11" r="3.5" fill="#8a9aa5"><title>2021, all injuries: 2.72 per million hours</title></circle><circle cx="771.25" cy="152.92" r="3.5" fill="#8a9aa5"><title>2022, all injuries: 2.77 per million hours</title></circle><circle cx="838.75" cy="150.74" r="3.5" fill="#8a9aa5"><title>2023, all injuries: 2.80 per million hours</title></circle><circle cx="906.25" cy="124.97" r="3.5" fill="#8a9aa5"><title>2024, all injuries: 3.19 per million hours</title></circle><text x="920.25" y="128.97" font-size="11.5" font-weight="600">3.19</text></g><g class="sr" data-band="year_lost_time"><polyline points="163.75,274.13 231.25,295.18 298.75,303.31 366.25,290.00 433.75,288.53 501.25,284.40 568.75,285.96 636.25,283.75 703.75,286.18 771.25,285.47 838.75,292.45 906.25,272.50" fill="none" stroke="#2BB2A6" stroke-width="2.5"></polyline><circle cx="163.75" cy="274.13" r="3.5" fill="#2BB2A6"><title>2013, lost-time injuries: 0.98 per million hours</title></circle><circle cx="231.25" cy="295.18" r="3.5" fill="#2BB2A6"><title>2014, lost-time injuries: 0.66 per million hours</title></circle><circle cx="298.75" cy="303.31" r="3.5" fill="#2BB2A6"><title>2015, lost-time injuries: 0.54 per million hours</title></circle><circle cx="366.25" cy="290.00" r="3.5" fill="#2BB2A6"><title>2016, lost-time injuries: 0.74 per million hours</title></circle><circle cx="433.75" cy="288.53" r="3.5" fill="#2BB2A6"><title>2017, lost-time injuries: 0.76 per million hours</title></circle><circle cx="501.25" cy="284.40" r="3.5" fill="#2BB2A6"><title>2018, lost-time injuries: 0.82 per million hours</title></circle><circle cx="568.75" cy="285.96" r="3.5" fill="#2BB2A6"><title>2019, lost-time injuries: 0.80 per million hours</title></circle><circle cx="636.25" cy="283.75" r="3.5" fill="#2BB2A6"><title>2020, lost-time injuries: 0.83 per million hours</title></circle><circle cx="703.75" cy="286.18" r="3.5" fill="#2BB2A6"><title>2021, lost-time injuries: 0.80 per million hours</title></circle><circle cx="771.25" cy="285.47" r="3.5" fill="#2BB2A6"><title>2022, lost-time injuries: 0.81 per million hours</title></circle><circle cx="838.75" cy="292.45" r="3.5" fill="#2BB2A6"><title>2023, lost-time injuries: 0.70 per million hours</title></circle><circle cx="906.25" cy="272.50" r="3.5" fill="#2BB2A6"><title>2024, lost-time injuries: 1.00 per million hours</title></circle><text x="920.25" y="276.50" font-size="11.5" font-weight="600">1.00</text></g><text x="163.75" y="358" text-anchor="middle" font-size="12">2013</text><text x="231.25" y="358" text-anchor="middle" font-size="12">2014</text><text x="298.75" y="358" text-anchor="middle" font-size="12">2015</text><text x="366.25" y="358" text-anchor="middle" font-size="12">2016</text><text x="433.75" y="358" text-anchor="middle" font-size="12">2017</text><text x="501.25" y="358" text-anchor="middle" font-size="12">2018</text><text x="568.75" y="358" text-anchor="middle" font-size="12">2019</text><text x="636.25" y="358" text-anchor="middle" font-size="12">2020</text><text x="703.75" y="358" text-anchor="middle" font-size="12">2021</text><text x="771.25" y="358" text-anchor="middle" font-size="12">2022</text><text x="838.75" y="358" text-anchor="middle" font-size="12">2023</text><text x="906.25" y="358" text-anchor="middle" font-size="12">2024</text></g><text x="535.0" y="394" text-anchor="middle" font-weight="700">Calendar year</text></svg></div><figcaption><p class="fig-title">Figure 1b. Yearly and five-year mean injury rates, offshore (US), 2013 to 2024</p></figcaption><ol class="fn"><li>Dashed lines: the unweighted mean of the five annual rates to each year, all injuries 2.08 (2017) to 2.93 (2024) and lost-time injuries 0.74 to 0.83. 2017 is the first year with five years of data from 2013.</li><li>Solid lines: the yearly rates behind the means, all injuries 2.30 (2013) to 3.19 (2024) and lost-time injuries 0.98 to 1.00, the same values as <a href="#figure-1a">Figure 1a</a>.</li><li>Source: <a href="https://www.bsee.gov/stats-facts/offshore-incident-statistics">BSEE Offshore Incident Statistics workbooks</a>, fiscal year (FY) 2013 to calendar year (CY) 2024; work hours from <a href="https://www.bsee.gov/sites/bsee.gov/files/summary-of-ocs-performance-measures-2007-2017.pdf">BSEE Summary of Results for OCS Performance Measures 2007-2017</a> (2007 to 2017), <a href="https://www.bsee.gov/sites/default/files/2023-02/performance-data-table-2010-2021-10-26-2022.pdf">BSEE performance data table 2010-2021</a> (2018 to 2021) and <a href="https://www.bsee.gov/system/files/2025-09/Performance%20Metrics%20Slides%20FY%202024.pdf">BSEE performance metrics slides, calendar year 2024</a>, slide 8 (2022 to 2024), in million hours to one decimal; read 3 and 4 Dec 2026.</li><li class="ix-hint">Select a legend item to hide or show that line; hover a point for its value.</li></ol></figure>
+<figure class="fg" id="figure-1c"><div style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" class="ix" data-kind="line" viewBox="0 0 960 410" role="group" aria-labelledby="hse-1c-title" aria-describedby="hse-1c-desc" style="display:block;width:100%;min-width:640px;height:auto;background:white" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#26323a"><title id="hse-1c-title">Figure 1c. Days-away, restricted or transfer (DART) injury rates, offshore (US), 1999 to 2024</title><desc id="hse-1c-desc">Lines of the DART rate per million work hours from operators&#x27; Form BSEE-0131, 1999 to 2024, broken at 2010, and of lost-time plus restricted-work injuries per million hours from the BSEE incident workbooks, 2013 to 2024.</desc><g class="lg" data-band="form_0131"><line x1="130" x2="147" y1="30" y2="30" stroke="#0b3d5c" stroke-width="2.5"></line><text x="154" y="34">Form BSEE-0131 DART rate</text></g><g class="lg" data-band="workbooks"><line x1="400" x2="417" y1="30" y2="30" stroke="#2BB2A6" stroke-width="2.5" stroke-dasharray="5 3"></line><text x="424" y="34">Incident workbooks, lost-time plus restricted-work</text></g><g class="pn" data-top="70" data-bottom="340" data-ymax="5"><g class="ax"><line x1="130" y1="340" x2="940" y2="340" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="343.5" font-size="12" text-anchor="end">0</text><line x1="130" y1="286" x2="940" y2="286" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="289.5" font-size="12" text-anchor="end">1</text><line x1="130" y1="232" x2="940" y2="232" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="235.5" font-size="12" text-anchor="end">2</text><line x1="130" y1="178" x2="940" y2="178" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="181.5" font-size="12" text-anchor="end">3</text><line x1="130" y1="124" x2="940" y2="124" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="127.5" font-size="12" text-anchor="end">4</text><line x1="130" y1="70" x2="940" y2="70" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="73.5" font-size="12" text-anchor="end">5</text></g><text x="0" y="0" text-anchor="middle" transform="translate(86 205.0) rotate(-90)" font-weight="700">DART cases per million hours</text><g class="sr" data-band="form_0131"><polyline points="145.58,83.50 176.73,137.50 207.88,196.90 239.04,202.30 270.19,188.80 301.35,180.70 332.50,215.80 363.65,172.60 394.81,199.60 425.96,237.40 457.12,272.50" fill="none" stroke="#0b3d5c" stroke-width="2.5"></polyline><polyline points="488.27,218.50 519.42,223.90 550.58,234.70 581.73,250.90 612.88,250.90 644.04,267.10 675.19,264.40 706.35,253.60 737.50,256.30 768.65,259.00 799.81,256.30 830.96,267.10 862.12,299.50 893.27,253.60 924.42,253.60" fill="none" stroke="#0b3d5c" stroke-width="2.5"></polyline><circle cx="145.58" cy="83.50" r="3.5" fill="#0b3d5c"><title>1999, Form BSEE-0131 DART rate: 4.75 per million hours</title></circle><circle cx="176.73" cy="137.50" r="3.5" fill="#0b3d5c"><title>2000, Form BSEE-0131 DART rate: 3.75 per million hours</title></circle><circle cx="207.88" cy="196.90" r="3.5" fill="#0b3d5c"><title>2001, Form BSEE-0131 DART rate: 2.65 per million hours</title></circle><circle cx="239.04" cy="202.30" r="3.5" fill="#0b3d5c"><title>2002, Form BSEE-0131 DART rate: 2.55 per million hours</title></circle><circle cx="270.19" cy="188.80" r="3.5" fill="#0b3d5c"><title>2003, Form BSEE-0131 DART rate: 2.80 per million hours</title></circle><circle cx="301.35" cy="180.70" r="3.5" fill="#0b3d5c"><title>2004, Form BSEE-0131 DART rate: 2.95 per million hours</title></circle><circle cx="332.50" cy="215.80" r="3.5" fill="#0b3d5c"><title>2005, Form BSEE-0131 DART rate: 2.30 per million hours</title></circle><circle cx="363.65" cy="172.60" r="3.5" fill="#0b3d5c"><title>2006, Form BSEE-0131 DART rate: 3.10 per million hours</title></circle><circle cx="394.81" cy="199.60" r="3.5" fill="#0b3d5c"><title>2007, Form BSEE-0131 DART rate: 2.60 per million hours</title></circle><circle cx="425.96" cy="237.40" r="3.5" fill="#0b3d5c"><title>2008, Form BSEE-0131 DART rate: 1.90 per million hours</title></circle><circle cx="457.12" cy="272.50" r="3.5" fill="#0b3d5c"><title>2009, Form BSEE-0131 DART rate: 1.25 per million hours</title></circle><circle cx="488.27" cy="218.50" r="3.5" fill="#0b3d5c"><title>2010, Form BSEE-0131 DART rate: 2.25 per million hours</title></circle><circle cx="519.42" cy="223.90" r="3.5" fill="#0b3d5c"><title>2011, Form BSEE-0131 DART rate: 2.15 per million hours</title></circle><circle cx="550.58" cy="234.70" r="3.5" fill="#0b3d5c"><title>2012, Form BSEE-0131 DART rate: 1.95 per million hours</title></circle><circle cx="581.73" cy="250.90" r="3.5" fill="#0b3d5c"><title>2013, Form BSEE-0131 DART rate: 1.65 per million hours</title></circle><circle cx="612.88" cy="250.90" r="3.5" fill="#0b3d5c"><title>2014, Form BSEE-0131 DART rate: 1.65 per million hours</title></circle><circle cx="644.04" cy="267.10" r="3.5" fill="#0b3d5c"><title>2015, Form BSEE-0131 DART rate: 1.35 per million hours</title></circle><circle cx="675.19" cy="264.40" r="3.5" fill="#0b3d5c"><title>2016, Form BSEE-0131 DART rate: 1.40 per million hours</title></circle><circle cx="706.35" cy="253.60" r="3.5" fill="#0b3d5c"><title>2017, Form BSEE-0131 DART rate: 1.60 per million hours</title></circle><circle cx="737.50" cy="256.30" r="3.5" fill="#0b3d5c"><title>2018, Form BSEE-0131 DART rate: 1.55 per million hours</title></circle><circle cx="768.65" cy="259.00" r="3.5" fill="#0b3d5c"><title>2019, Form BSEE-0131 DART rate: 1.50 per million hours</title></circle><circle cx="799.81" cy="256.30" r="3.5" fill="#0b3d5c"><title>2020, Form BSEE-0131 DART rate: 1.55 per million hours</title></circle><circle cx="830.96" cy="267.10" r="3.5" fill="#0b3d5c"><title>2021, Form BSEE-0131 DART rate: 1.35 per million hours</title></circle><circle cx="862.12" cy="299.50" r="3.5" fill="#0b3d5c"><title>2022, Form BSEE-0131 DART rate: 0.75 per million hours</title></circle><circle cx="893.27" cy="253.60" r="3.5" fill="#0b3d5c"><title>2023, Form BSEE-0131 DART rate: 1.60 per million hours</title></circle><circle cx="924.42" cy="253.60" r="3.5" fill="#0b3d5c"><title>2024, Form BSEE-0131 DART rate: 1.60 per million hours</title></circle><text x="938.42" y="257.60" font-size="11.5" font-weight="600">1.60</text></g><g class="sr" data-band="workbooks"><polyline points="581.73,249.07 612.88,255.48 644.04,276.74 675.19,260.00 706.35,252.11 737.50,254.16 768.65,238.37 799.81,246.79 830.96,256.58 862.12,250.50 893.27,250.50 924.42,235.86" fill="none" stroke="#2BB2A6" stroke-width="2.5" stroke-dasharray="5 3"></polyline><circle cx="581.73" cy="249.07" r="3.5" fill="#2BB2A6"><title>2013, incident workbooks, lost-time plus restricted-work: 1.68 per million hours</title></circle><circle cx="612.88" cy="255.48" r="3.5" fill="#2BB2A6"><title>2014, incident workbooks, lost-time plus restricted-work: 1.57 per million hours</title></circle><circle cx="644.04" cy="276.74" r="3.5" fill="#2BB2A6"><title>2015, incident workbooks, lost-time plus restricted-work: 1.17 per million hours</title></circle><circle cx="675.19" cy="260.00" r="3.5" fill="#2BB2A6"><title>2016, incident workbooks, lost-time plus restricted-work: 1.48 per million hours</title></circle><circle cx="706.35" cy="252.11" r="3.5" fill="#2BB2A6"><title>2017, incident workbooks, lost-time plus restricted-work: 1.63 per million hours</title></circle><circle cx="737.50" cy="254.16" r="3.5" fill="#2BB2A6"><title>2018, incident workbooks, lost-time plus restricted-work: 1.59 per million hours</title></circle><circle cx="768.65" cy="238.37" r="3.5" fill="#2BB2A6"><title>2019, incident workbooks, lost-time plus restricted-work: 1.88 per million hours</title></circle><circle cx="799.81" cy="246.79" r="3.5" fill="#2BB2A6"><title>2020, incident workbooks, lost-time plus restricted-work: 1.73 per million hours</title></circle><circle cx="830.96" cy="256.58" r="3.5" fill="#2BB2A6"><title>2021, incident workbooks, lost-time plus restricted-work: 1.54 per million hours</title></circle><circle cx="862.12" cy="250.50" r="3.5" fill="#2BB2A6"><title>2022, incident workbooks, lost-time plus restricted-work: 1.66 per million hours</title></circle><circle cx="893.27" cy="250.50" r="3.5" fill="#2BB2A6"><title>2023, incident workbooks, lost-time plus restricted-work: 1.66 per million hours</title></circle><circle cx="924.42" cy="235.86" r="3.5" fill="#2BB2A6"><title>2024, incident workbooks, lost-time plus restricted-work: 1.93 per million hours</title></circle><text x="938.42" y="239.86" font-size="11.5" font-weight="600">1.93</text></g><text x="145.58" y="358" text-anchor="middle" font-size="12">1999</text><text x="176.73" y="358" text-anchor="middle" font-size="12">2000</text><text x="207.88" y="358" text-anchor="middle" font-size="12">2001</text><text x="239.04" y="358" text-anchor="middle" font-size="12">2002</text><text x="270.19" y="358" text-anchor="middle" font-size="12">2003</text><text x="301.35" y="358" text-anchor="middle" font-size="12">2004</text><text x="332.5" y="358" text-anchor="middle" font-size="12">2005</text><text x="363.65" y="358" text-anchor="middle" font-size="12">2006</text><text x="394.81" y="358" text-anchor="middle" font-size="12">2007</text><text x="425.96" y="358" text-anchor="middle" font-size="12">2008</text><text x="457.12" y="358" text-anchor="middle" font-size="12">2009</text><text x="488.27" y="358" text-anchor="middle" font-size="12">2010</text><text x="519.42" y="358" text-anchor="middle" font-size="12">2011</text><text x="550.58" y="358" text-anchor="middle" font-size="12">2012</text><text x="581.73" y="358" text-anchor="middle" font-size="12">2013</text><text x="612.88" y="358" text-anchor="middle" font-size="12">2014</text><text x="644.04" y="358" text-anchor="middle" font-size="12">2015</text><text x="675.19" y="358" text-anchor="middle" font-size="12">2016</text><text x="706.35" y="358" text-anchor="middle" font-size="12">2017</text><text x="737.5" y="358" text-anchor="middle" font-size="12">2018</text><text x="768.65" y="358" text-anchor="middle" font-size="12">2019</text><text x="799.81" y="358" text-anchor="middle" font-size="12">2020</text><text x="830.96" y="358" text-anchor="middle" font-size="12">2021</text><text x="862.12" y="358" text-anchor="middle" font-size="12">2022</text><text x="893.27" y="358" text-anchor="middle" font-size="12">2023</text><text x="924.42" y="358" text-anchor="middle" font-size="12">2024</text></g><line class="ix-deco" x1="472.69" x2="472.69" y1="66" y2="340" stroke="#0b3d5c" stroke-width="2" stroke-dasharray="6 3"></line><a href="#figure-1c-note-2"><text x="479.69" y="80" font-size="13.5" font-weight="700" fill="#0b3d5c" stroke="white" stroke-width="4" paint-order="stroke" text-decoration="underline">Form required from 2010: see note 2</text></a><text x="535.0" y="394" text-anchor="middle" font-weight="700">Calendar year</text></svg></div><figcaption><p class="fig-title">Figure 1c. Days-away, restricted or transfer (DART) injury rates, offshore (US), 1999 to 2024</p></figcaption><ol class="fn"><li>Form BSEE-0131 DART rate: days-away, restricted or transfer cases reported by operators on their annual form, per million work hours. BSEE publishes the rate per 200,000 hours to two decimals; the values here are those rates multiplied by 5.</li><li id="figure-1c-note-2">Before 2010 the form was voluntary: 17 to 67 operators filed, producing 47.2 % to 85 % of OCS oil-equivalent output (1999 to 2009); the line is broken at 2010, when filing became mandatory. BSEE labels the 1999 to 2015 series "Lost Workday/DART".</li><li>2020 to 2022 exclude the COVID-19 illnesses that operators reported on the form; including them, BSEE gives 2.80 (2020), 4.05 (2021) and 5.00 (2022) per million hours.</li><li>Incident workbooks: lost-time plus restricted-work injured people per million hours, the categories in <a href="#figure-1a">Figure 1a</a> that correspond to DART cases, from the incident reports operators file with BSEE (2013 onward). The two lines differ most in 2022: 0.75 on the form (COVID-19 illnesses excluded) against 1.66 in the workbooks.</li><li>Source: <a href="https://www.bsee.gov/sites/bsee.gov/files/reports/ocs-perf-meas-charts-cy-2015-1.pdf">BSEE OCS Performance Measures 2015 Index Charts</a> (1999 to 2009), <a href="https://www.bsee.gov/system/files/2025-09/Performance%20Metrics%20Slides%20FY%202024.pdf">BSEE performance metrics slides, calendar year 2024</a>, slide 13 (2010 to 2024) and <a href="https://www.bsee.gov/stats-facts/offshore-incident-statistics">BSEE Offshore Incident Statistics workbooks</a>, fiscal year (FY) 2013 to calendar year (CY) 2024 (2013 to 2024), read 3 and 4 Dec 2026.</li><li class="ix-hint">Select a legend item to hide or show that line; hover a point for its value.</li></ol></figure>
+<figure class="fg" id="figure-1d"><div style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" class="fg-static" viewBox="0 0 960 410" role="group" aria-labelledby="hse-1d-title" aria-describedby="hse-1d-desc" style="display:block;width:100%;min-width:640px;height:auto;background:white" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#26323a"><title id="hse-1d-title">Figure 1d. Work hours, offshore (US), 2007 to 2024</title><desc id="hse-1d-desc">Bars of total work hours reported on Form BSEE-0131 by year, 2007 to 2024, with a break at 2010 when filing became mandatory.</desc><g class="lg" data-band="hours"><rect x="130" y="24" width="17" height="12" fill="#0b3d5c"></rect><text x="154" y="34">Work hours (Form BSEE-0131)</text></g><g class="pn" data-top="70" data-bottom="340" data-ymax="150"><g class="ax"><line x1="130" y1="340" x2="940" y2="340" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="343.5" font-size="12" text-anchor="end">0</text><line x1="130" y1="250" x2="940" y2="250" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="253.5" font-size="12" text-anchor="end">50</text><line x1="130" y1="160" x2="940" y2="160" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="163.5" font-size="12" text-anchor="end">100</text><line x1="130" y1="70" x2="940" y2="70" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="73.5" font-size="12" text-anchor="end">150</text></g><text x="0" y="0" text-anchor="middle" transform="translate(86 205.0) rotate(-90)" font-weight="700">Million work hours</text><g class="sr" data-band="hours"><rect class="b" data-i="0" data-v="90.8000" x="136.3" y="176.56" width="32.4" height="163.44" fill="#0b3d5c"><title>2007: 90.8 million work hours</title></rect><rect class="b" data-i="1" data-v="73.5000" x="181.3" y="207.7" width="32.4" height="132.3" fill="#0b3d5c"><title>2008: 73.5 million work hours</title></rect><rect class="b" data-i="2" data-v="52.1000" x="226.3" y="246.22" width="32.4" height="93.78" fill="#0b3d5c"><title>2009: 52.1 million work hours</title></rect><rect class="b" data-i="3" data-v="94.4000" x="271.3" y="170.08" width="32.4" height="169.92" fill="#0b3d5c"><title>2010: 94.4 million work hours</title></rect><rect class="b" data-i="4" data-v="125.0000" x="316.3" y="115" width="32.4" height="225" fill="#0b3d5c"><title>2011: 125.0 million work hours</title></rect><rect class="b" data-i="5" data-v="122.0000" x="361.3" y="120.4" width="32.4" height="219.6" fill="#0b3d5c"><title>2012: 122.0 million work hours</title></rect><rect class="b" data-i="6" data-v="115.8000" x="406.3" y="131.56" width="32.4" height="208.44" fill="#0b3d5c"><title>2013: 115.8 million work hours</title></rect><rect class="b" data-i="7" data-v="126.5000" x="451.3" y="112.3" width="32.4" height="227.7" fill="#0b3d5c"><title>2014: 126.5 million work hours</title></rect><rect class="b" data-i="8" data-v="106.7000" x="496.3" y="147.94" width="32.4" height="192.06" fill="#0b3d5c"><title>2015: 106.7 million work hours</title></rect><rect class="b" data-i="9" data-v="78.3000" x="541.3" y="199.06" width="32.4" height="140.94" fill="#0b3d5c"><title>2016: 78.3 million work hours</title></rect><rect class="b" data-i="10" data-v="68.2000" x="586.3" y="217.24" width="32.4" height="122.76" fill="#0b3d5c"><title>2017: 68.2 million work hours</title></rect><rect class="b" data-i="11" data-v="69.2000" x="631.3" y="215.44" width="32.4" height="124.56" fill="#0b3d5c"><title>2018: 69.2 million work hours</title></rect><rect class="b" data-i="12" data-v="71.2000" x="676.3" y="211.84" width="32.4" height="128.16" fill="#0b3d5c"><title>2019: 71.2 million work hours</title></rect><rect class="b" data-i="13" data-v="50.4000" x="721.3" y="249.28" width="32.4" height="90.72" fill="#0b3d5c"><title>2020: 50.4 million work hours</title></rect><rect class="b" data-i="14" data-v="60.2000" x="766.3" y="231.64" width="32.4" height="108.36" fill="#0b3d5c"><title>2021: 60.2 million work hours</title></rect><rect class="b" data-i="15" data-v="71.8000" x="811.3" y="210.76" width="32.4" height="129.24" fill="#0b3d5c"><title>2022: 71.8 million work hours</title></rect><rect class="b" data-i="16" data-v="72.4000" x="856.3" y="209.68" width="32.4" height="130.32" fill="#0b3d5c"><title>2023: 72.4 million work hours</title></rect><rect class="b" data-i="17" data-v="70.0000" x="901.3" y="214" width="32.4" height="126" fill="#0b3d5c"><title>2024: 70.0 million work hours</title></rect></g><text x="152.5" y="358" text-anchor="middle" font-size="12">2007</text><text x="197.5" y="358" text-anchor="middle" font-size="12">2008</text><text x="242.5" y="358" text-anchor="middle" font-size="12">2009</text><text x="287.5" y="358" text-anchor="middle" font-size="12">2010</text><text x="332.5" y="358" text-anchor="middle" font-size="12">2011</text><text x="377.5" y="358" text-anchor="middle" font-size="12">2012</text><text x="422.5" y="358" text-anchor="middle" font-size="12">2013</text><text x="467.5" y="358" text-anchor="middle" font-size="12">2014</text><text x="512.5" y="358" text-anchor="middle" font-size="12">2015</text><text x="557.5" y="358" text-anchor="middle" font-size="12">2016</text><text x="602.5" y="358" text-anchor="middle" font-size="12">2017</text><text x="647.5" y="358" text-anchor="middle" font-size="12">2018</text><text x="692.5" y="358" text-anchor="middle" font-size="12">2019</text><text x="737.5" y="358" text-anchor="middle" font-size="12">2020</text><text x="782.5" y="358" text-anchor="middle" font-size="12">2021</text><text x="827.5" y="358" text-anchor="middle" font-size="12">2022</text><text x="872.5" y="358" text-anchor="middle" font-size="12">2023</text><text x="917.5" y="358" text-anchor="middle" font-size="12">2024</text><text class="tot" data-i="0" x="152.5" y="172.56" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">90.8</text><text class="tot" data-i="1" x="197.5" y="203.7" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">73.5</text><text class="tot" data-i="2" x="242.5" y="242.22" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">52.1</text><text class="tot" data-i="3" x="287.5" y="166.08" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">94.4</text><text class="tot" data-i="4" x="332.5" y="111" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">125.0</text><text class="tot" data-i="5" x="377.5" y="116.4" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">122.0</text><text class="tot" data-i="6" x="422.5" y="127.56" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">115.8</text><text class="tot" data-i="7" x="467.5" y="108.3" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">126.5</text><text class="tot" data-i="8" x="512.5" y="143.94" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">106.7</text><text class="tot" data-i="9" x="557.5" y="195.06" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">78.3</text><text class="tot" data-i="10" x="602.5" y="213.24" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">68.2</text><text class="tot" data-i="11" x="647.5" y="211.44" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">69.2</text><text class="tot" data-i="12" x="692.5" y="207.84" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">71.2</text><text class="tot" data-i="13" x="737.5" y="245.28" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">50.4</text><text class="tot" data-i="14" x="782.5" y="227.64" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">60.2</text><text class="tot" data-i="15" x="827.5" y="206.76" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">71.8</text><text class="tot" data-i="16" x="872.5" y="205.68" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">72.4</text><text class="tot" data-i="17" x="917.5" y="210" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">70.0</text></g><line class="ix-deco" x1="265" x2="265" y1="66" y2="340" stroke="#5a6b76" stroke-width="1.2" stroke-dasharray="4 3"></line><text class="ix-deco" x="271" y="78" font-size="11.5" fill="#5a6b76">Form required from 2010</text><text x="535.0" y="394" text-anchor="middle" font-weight="700">Calendar year</text></svg></div><figcaption><p class="fig-title">Figure 1d. Work hours, offshore (US), 2007 to 2024</p></figcaption><ol class="fn"><li>Work hours reported on Form BSEE-0131: 90.8 million in 2007, 52.1 million in 2009, 126.5 million in 2014 (the highest year), 50.4 million in 2020 and 70.0 million in 2024. The injury rates in Figures 1a and 1b, and the workbook line in Figure 1c, use the same hours.</li><li>2007 to 2009 cover the operators that filed the voluntary form (47.2 % to 70.9 % of OCS oil-equivalent output); filing has been required since 2010 (84.5 % in 2010 and 96.1 % or more from 2011 to 2017). BSEE publishes no total hours before 2007.</li><li>Source: work hours from <a href="https://www.bsee.gov/sites/bsee.gov/files/summary-of-ocs-performance-measures-2007-2017.pdf">BSEE Summary of Results for OCS Performance Measures 2007-2017</a> (2007 to 2017), <a href="https://www.bsee.gov/sites/default/files/2023-02/performance-data-table-2010-2021-10-26-2022.pdf">BSEE performance data table 2010-2021</a> (2018 to 2021) and <a href="https://www.bsee.gov/system/files/2025-09/Performance%20Metrics%20Slides%20FY%202024.pdf">BSEE performance metrics slides, calendar year 2024</a>, slide 8 (2022 to 2024), in million hours to one decimal; read 3 and 4 Dec 2026.</li></ol></figure>
+
+<h2 id="s2">2 How people were injured or killed</h2>
+<p>BSEE records no injury mechanism. One AI language model classified each of the 730 lost-time and 797 other recordable incident summaries from 2013 to 2024 against fixed mechanism definitions, with second-model checks on samples (<a href="#figure-2a">Figure 2a</a>; definitions and checks in <a href="#appB">Appendix B</a>). The 30 fatal summaries, with 23 work-related deaths in the same years, were read by hand (<a href="#figure-2b">Figure 2b</a>). The classification starts in 2013, the first year of the row-level workbooks, as the injury rates do.</p>
+<ul>
+<li>Lost-time incidents: struck by an object or load 23 %, falls, slips and trips 20 %, caught or crushed between 15 %, strain or overexertion 14 %, burns and exposure 6 %, personnel transfer or transport 3 %, other or not stated 18 %. Transport may be undercounted among lost-time incidents: 322 of the 540 lost-time summaries from 2015 to 2024 were not re-read after the transport class was added and keep their six-definition labels (<a href="#appB">Appendix B</a>).</li>
+<li>Other recordable incidents: struck by 24 %, caught between 17 %, falls 13 %, strain 8 %, burns and exposure 7 %, transfer or transport 4 %; 28 % are other or not stated.</li>
+<li>Deaths: falls or entry into the water 6, struck by an object or load 4, burn, exposure or energy release 3, personnel transport 3 (two helicopter crashes), caught between 1, other or not stated 6.</li>
+<li>The 2013 and 2014 summaries state a mechanism less often: 39 % of their lost-time incidents are other or not stated, against 11 % from 2015 to 2024. For 2015 to 2024 alone, falls (23 %) and struck-by events (22 %) lead the lost-time incidents; for 2013 and 2014, struck-by events (24 %) and falls (12 %).</li>
+<li>No death from 2013 to 2024 is recorded as strain or overexertion, which accounts for 14 % of lost-time incidents.</li>
+</ul>
+<figure class="fg" id="figure-2a"><div style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" class="ix" data-kind="panels" viewBox="0 0 960 392" role="group" aria-labelledby="hse-2a-title" aria-describedby="hse-2a-desc" style="display:block;width:100%;min-width:640px;height:auto;background:white" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#26323a"><title id="hse-2a-title">Figure 2a. Injury mechanisms, lost-time and other recordable incidents, offshore (US), 2013 to 2024</title><desc id="hse-2a-desc">Two aligned panels on one mechanism axis: the share of lost-time incidents and the share of other recordable incidents in each mechanism.</desc><g class="lg" data-band="lost_time"><rect x="268" y="24" width="17" height="12" fill="#0b3d5c"></rect><text x="292" y="34">Lost-time incidents (n = 730)</text></g><g class="lg" data-band="other_injury"><rect x="600" y="24" width="17" height="12" fill="#9aa8b2"></rect><text x="624" y="34">Other recordable (n = 797)</text></g><text x="250" y="99" text-anchor="end" fill="#26323a">Fall, slip, trip or into water</text><text x="250" y="133" text-anchor="end" fill="#26323a">Struck by object or load</text><text x="250" y="167" text-anchor="end" fill="#26323a">Caught or crushed between</text><text x="250" y="201" text-anchor="end" fill="#26323a">Strain or overexertion</text><text x="250" y="235" text-anchor="end" fill="#26323a">Burn, exposure or energy release</text><text x="250" y="269" text-anchor="end" fill="#26323a">Personnel transfer or transport</text><text x="250" y="317" text-anchor="end" fill="#5a6b76">Other or not stated</text><line x1="20" x2="928" y1="289" y2="289" stroke="#b8c4cc" stroke-width="0.8" class="ix-deco"></line><g class="pn" data-top="78" data-bottom="330" data-fix="1"><g class="ax"><line x1="268" x2="268" y1="72" y2="330" stroke="#d7dde1" stroke-width="0.7"></line><text x="268" y="346" text-anchor="middle" font-size="12">0 %</text><line x1="358" x2="358" y1="72" y2="330" stroke="#d7dde1" stroke-width="0.7"></line><text x="358" y="346" text-anchor="middle" font-size="12">10 %</text><line x1="448" x2="448" y1="72" y2="330" stroke="#d7dde1" stroke-width="0.7"></line><text x="448" y="346" text-anchor="middle" font-size="12">20 %</text><line x1="538" x2="538" y1="72" y2="330" stroke="#d7dde1" stroke-width="0.7"></line><text x="538" y="346" text-anchor="middle" font-size="12">30 %</text></g><text x="403" y="368" text-anchor="middle" font-size="12" font-weight="700" fill="#26323a">Share of incidents</text><g class="sr" data-band="lost_time"><rect x="268" y="86" width="182.47" height="18" fill="#0b3d5c"><title>Lost-time incidents, fall, slip, trip or into water: 148 incidents of 730 (20 %), 2013 to 2024</title></rect><text x="455.47" y="99.5" font-size="11.5">20 % (148)</text><rect x="268" y="120" width="203.42" height="18" fill="#0b3d5c"><title>Lost-time incidents, struck by object or load: 165 incidents of 730 (23 %), 2013 to 2024</title></rect><text x="476.42" y="133.5" font-size="11.5">23 % (165)</text><rect x="268" y="154" width="135.62" height="18" fill="#0b3d5c"><title>Lost-time incidents, caught or crushed between: 110 incidents of 730 (15 %), 2013 to 2024</title></rect><text x="408.62" y="167.5" font-size="11.5">15 % (110)</text><rect x="268" y="188" width="129.45" height="18" fill="#0b3d5c"><title>Lost-time incidents, strain or overexertion: 105 incidents of 730 (14 %), 2013 to 2024</title></rect><text x="402.45" y="201.5" font-size="11.5">14 % (105)</text><rect x="268" y="222" width="56.71" height="18" fill="#0b3d5c"><title>Lost-time incidents, burn, exposure or energy release: 46 incidents of 730 (6 %), 2013 to 2024</title></rect><text x="329.71" y="235.5" font-size="11.5">6 % (46)</text><rect x="268" y="256" width="28.36" height="18" fill="#0b3d5c"><title>Lost-time incidents, personnel transfer or transport: 23 incidents of 730 (3 %), 2013 to 2024</title></rect><text x="301.36" y="269.5" font-size="11.5">3 % (23)</text><rect x="268" y="304" width="163.97" height="18" fill="#0b3d5c" fill-opacity="0.45"><title>Lost-time incidents, other or not stated: 133 incidents of 730 (18 %), 2013 to 2024</title></rect><text x="436.97" y="317.5" font-size="11.5">18 % (133)</text></g></g><g class="pn" data-top="78" data-bottom="330" data-fix="1"><g class="ax"><line x1="600" x2="600" y1="72" y2="330" stroke="#d7dde1" stroke-width="0.7"></line><text x="600" y="346" text-anchor="middle" font-size="12">0 %</text><line x1="690" x2="690" y1="72" y2="330" stroke="#d7dde1" stroke-width="0.7"></line><text x="690" y="346" text-anchor="middle" font-size="12">10 %</text><line x1="780" x2="780" y1="72" y2="330" stroke="#d7dde1" stroke-width="0.7"></line><text x="780" y="346" text-anchor="middle" font-size="12">20 %</text><line x1="870" x2="870" y1="72" y2="330" stroke="#d7dde1" stroke-width="0.7"></line><text x="870" y="346" text-anchor="middle" font-size="12">30 %</text></g><text x="735" y="368" text-anchor="middle" font-size="12" font-weight="700" fill="#26323a">Share of incidents</text><g class="sr" data-band="other_injury"><rect x="600" y="86" width="115.18" height="18" fill="#9aa8b2"><title>Other recordable, fall, slip, trip or into water: 102 incidents of 797 (13 %), 2013 to 2024</title></rect><text x="720.18" y="99.5" font-size="11.5">13 % (102)</text><rect x="600" y="120" width="213.43" height="18" fill="#9aa8b2"><title>Other recordable, struck by object or load: 189 incidents of 797 (24 %), 2013 to 2024</title></rect><text x="818.43" y="133.5" font-size="11.5">24 % (189)</text><rect x="600" y="154" width="149.06" height="18" fill="#9aa8b2"><title>Other recordable, caught or crushed between: 132 incidents of 797 (17 %), 2013 to 2024</title></rect><text x="754.06" y="167.5" font-size="11.5">17 % (132)</text><rect x="600" y="188" width="72.27" height="18" fill="#9aa8b2"><title>Other recordable, strain or overexertion: 64 incidents of 797 (8 %), 2013 to 2024</title></rect><text x="677.27" y="201.5" font-size="11.5">8 % (64)</text><rect x="600" y="222" width="58.72" height="18" fill="#9aa8b2"><title>Other recordable, burn, exposure or energy release: 52 incidents of 797 (7 %), 2013 to 2024</title></rect><text x="663.72" y="235.5" font-size="11.5">7 % (52)</text><rect x="600" y="256" width="38.39" height="18" fill="#9aa8b2"><title>Other recordable, personnel transfer or transport: 34 incidents of 797 (4 %), 2013 to 2024</title></rect><text x="643.39" y="269.5" font-size="11.5">4 % (34)</text><rect x="600" y="304" width="252.95" height="18" fill="#9aa8b2" fill-opacity="0.45"><title>Other recordable, other or not stated: 224 incidents of 797 (28 %), 2013 to 2024</title></rect><text x="857.95" y="317.5" font-size="11.5">28 % (224)</text></g></g></svg></div><figcaption><p class="fig-title">Figure 2a. Injury mechanisms, lost-time and other recordable incidents, offshore (US), 2013 to 2024</p></figcaption><ol class="fn"><li>Struck-by events (23 %) and falls (20 %) are the largest groups among the 730 lost-time incidents; struck-by events (24 %) and caught-between events (17 %) among the 797 other recordable incidents.</li><li>Classification method: BSEE records no injury mechanism. Each lost-time and other recordable summary was labelled blind (from the summary text alone) by one AI language model against fixed definitions, with second-model checks on samples (<a href="#appB">Appendix B</a>). Transport may be undercounted among lost-time incidents: 322 of the 540 lost-time summaries from 2015 to 2024 were not re-read after the transport class was added and keep their six-definition labels (<a href="#appB">Appendix B</a>).</li><li>Each incident is counted once. Restricted-work incidents (restricted duty or job transfer) are not classified here.</li><li>Other or not stated, shown paler below the rule, covers summaries that state no mechanism or fall outside the six named classes (133 lost-time, 224 other recordable). The 2013 and 2014 summaries are shorter: 39 % of their lost-time and 38 % of their other recordable incidents are other or not stated, against 11 % and 26 % for 2015 to 2024.</li><li>Source: <a href="https://www.bsee.gov/stats-facts/offshore-incident-statistics">BSEE Offshore Incident Statistics workbooks</a>, 2013 to 2024 incidents, read 3 Dec 2026.</li><li class="ix-hint">Select a legend item to hide or show that panel's bars; hover a bar for its count.</li></ol></figure>
+<figure class="fg" id="figure-2b"><div style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" class="fg-static" viewBox="0 0 960 392" role="group" aria-labelledby="hse-2b-title" aria-describedby="hse-2b-desc" style="display:block;width:100%;min-width:640px;height:auto;background:white" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#26323a"><title id="hse-2b-title">Figure 2b. Work-related deaths by mechanism, offshore (US), 2013 to 2024</title><desc id="hse-2b-desc">Bars of the number of work-related deaths in each mechanism, from the hand review of the fatal incident summaries.</desc><g class="lg" data-band="work_related_deaths"><rect x="268" y="24" width="17" height="12" fill="#26323a"></rect><text x="292" y="34">Work-related deaths (n = 23)</text></g><text x="250" y="99" text-anchor="end" fill="#26323a">Fall, slip, trip or into water</text><text x="250" y="133" text-anchor="end" fill="#26323a">Struck by object or load</text><text x="250" y="167" text-anchor="end" fill="#26323a">Caught or crushed between</text><text x="250" y="201" text-anchor="end" fill="#26323a">Strain or overexertion</text><text x="250" y="235" text-anchor="end" fill="#26323a">Burn, exposure or energy release</text><text x="250" y="269" text-anchor="end" fill="#26323a">Personnel transfer or transport</text><text x="250" y="317" text-anchor="end" fill="#5a6b76">Other or not stated</text><line x1="20" x2="928" y1="289" y2="289" stroke="#b8c4cc" stroke-width="0.8" class="ix-deco"></line><g class="pn" data-top="78" data-bottom="330" data-fix="1" data-int="1"><g class="ax"><line x1="268" x2="268" y1="72" y2="330" stroke="#d7dde1" stroke-width="0.7"></line><text x="268" y="346" text-anchor="middle" font-size="12">0</text><line x1="388" x2="388" y1="72" y2="330" stroke="#d7dde1" stroke-width="0.7"></line><text x="388" y="346" text-anchor="middle" font-size="12">2</text><line x1="508" x2="508" y1="72" y2="330" stroke="#d7dde1" stroke-width="0.7"></line><text x="508" y="346" text-anchor="middle" font-size="12">4</text><line x1="628" x2="628" y1="72" y2="330" stroke="#d7dde1" stroke-width="0.7"></line><text x="628" y="346" text-anchor="middle" font-size="12">6</text></g><text x="448" y="368" text-anchor="middle" font-size="12" font-weight="700" fill="#26323a">People</text><g class="sr" data-band="work_related_deaths"><rect x="268" y="86" width="360" height="18" fill="#26323a"><title>Work-related deaths, fall, slip, trip or into water: 6 people of 23, 2013 to 2024</title></rect><text x="633" y="99.5" font-size="11.5">6</text><rect x="268" y="120" width="240" height="18" fill="#26323a"><title>Work-related deaths, struck by object or load: 4 people of 23, 2013 to 2024</title></rect><text x="513" y="133.5" font-size="11.5">4</text><rect x="268" y="154" width="60" height="18" fill="#26323a"><title>Work-related deaths, caught or crushed between: 1 person of 23, 2013 to 2024</title></rect><text x="333" y="167.5" font-size="11.5">1</text><rect x="268" y="188" width="0" height="18" fill="#26323a"><title>Work-related deaths, strain or overexertion: 0 people of 23, 2013 to 2024</title></rect><text x="273" y="201.5" font-size="11.5">0</text><rect x="268" y="222" width="180" height="18" fill="#26323a"><title>Work-related deaths, burn, exposure or energy release: 3 people of 23, 2013 to 2024</title></rect><text x="453" y="235.5" font-size="11.5">3</text><rect x="268" y="256" width="180" height="18" fill="#26323a"><title>Work-related deaths, personnel transfer or transport: 3 people of 23, 2013 to 2024</title></rect><text x="453" y="269.5" font-size="11.5">3</text><rect x="268" y="304" width="360" height="18" fill="#26323a" fill-opacity="0.45"><title>Work-related deaths, other or not stated: 6 people of 23, 2013 to 2024</title></rect><text x="633" y="317.5" font-size="11.5">6</text></g></g></svg></div><figcaption><p class="fig-title">Figure 2b. Work-related deaths by mechanism, offshore (US), 2013 to 2024</p></figcaption><ol class="fn"><li>Among the 23 work-related deaths, falls or entry into the water account for 6, struck-by events for 4, burn, exposure or energy release for 3, personnel transport for 3 (two helicopter crashes) and caught-between events for 1; none is strain or overexertion.</li><li>Each of the 30 fatal summaries was read by hand; deaths are counted per person. Work-related deaths exclude the medical and non-occupational deaths recorded in the workbooks (see <a href="#s3">Section 3</a>).</li><li>Other or not stated, shown paler below the rule: 6 deaths, four in 2020 whose public release gives no detail, one in 2018 whose summary names the activity (firewater piping and support removal) but not the mechanism, and a diver in 2024 with whom communication was lost during jetting.</li><li>Source: <a href="https://www.bsee.gov/stats-facts/offshore-incident-statistics">BSEE Offshore Incident Statistics workbooks</a>, 2013 to 2024 incidents, read 3 Dec 2026; hand review in <a href="https://github.com/vamseeachanta/worldenergydata/blob/6c30c713d6fbd8a738d73a645b0d9afb1a06e027/examples/bsee/hse_incident_review/data/fatal_review.csv">data/fatal_review.csv</a>.</li></ol></figure>
+
+<h2 id="s3">3 Deaths: work-related and not</h2>
+<p><a href="#figure-3a">Figure 3a</a> shows the deaths in the BSEE incident workbooks from 2013, split into work-related deaths and the medical or non-occupational deaths the fatality field also counts. <a href="#figure-3b">Figure 3b</a> shows the occupational deaths in the BSEE performance slides from 2010, the only annual count for 2010 to 2012.</p>
+<ul>
+<li>The workbooks record 32 deaths from 2013 to 2024; 23 are work-related and 9 are medical or non-occupational (heart attack, illness, found unresponsive in quarters). The fatality field counts both, so 2021 reads 8 deaths in the workbook against 2 work-related.</li>
+<li>For 2010 to 2012 no row-level workbook is public; the BSEE performance slides give 12, 2 and 3 occupational deaths. Where the two sources overlap, they differ in some years: the slides give 2 in 2013 (hand review 3), 5 in 2021, including three COVID-19 deaths (hand review 2 work-related), and 3 in 2024 (hand review 2).</li>
+<li>BSEE's summary table on the Offshore Incident Statistics page switched from fiscal to calendar years in 2018. Its death counts match the hand review's work-related counts in five of the seven years since. In 2020 the table lists 6, equal to the 4 work-related plus the 2 non-work deaths; in 2024 it lists 1, against 2 work-related deaths in the hand review.</li>
+<li>Work-related deaths per 100 million hours range from 0 (2023) to 8.4 (6 deaths in 71.2 million hours in 2019); because the annual counts are small, a single death changes a year's rate by 0.8 to 2.0 per 100 million hours from 2013 to 2024, depending on that year's work hours, so no trend is drawn.</li>
+</ul>
+<figure class="fg" id="figure-3a"><div style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" class="ix" data-kind="stack" viewBox="0 0 960 410" role="group" aria-labelledby="hse-3a-title" aria-describedby="hse-3a-desc" style="display:block;width:100%;min-width:640px;height:auto;background:white" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#26323a"><title id="hse-3a-title">Figure 3a. Deaths in the BSEE incident workbooks, offshore (US), 2013 to 2024</title><desc id="hse-3a-desc">Stacked bars of the deaths the BSEE workbook fatality field records each year: work-related deaths and medical or non-occupational deaths, with the recorded total above.</desc><g class="lg" data-band="work_related"><rect x="130" y="24" width="17" height="12" fill="#0b3d5c"></rect><text x="154" y="34">Work-related death</text></g><g class="lg" data-band="other_recorded"><rect x="330" y="24" width="17" height="12" fill="#9aa8b2"></rect><text x="354" y="34">Medical or non-occupational death</text></g><g class="pn" data-top="70" data-bottom="340" data-ymax="8" data-int="1"><g class="ax"><line x1="130" y1="340" x2="940" y2="340" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="343.5" font-size="12" text-anchor="end">0</text><line x1="130" y1="272.5" x2="940" y2="272.5" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="276" font-size="12" text-anchor="end">2</text><line x1="130" y1="205" x2="940" y2="205" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="208.5" font-size="12" text-anchor="end">4</text><line x1="130" y1="137.5" x2="940" y2="137.5" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="141" font-size="12" text-anchor="end">6</text><line x1="130" y1="70" x2="940" y2="70" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="73.5" font-size="12" text-anchor="end">8</text></g><text x="0" y="0" text-anchor="middle" transform="translate(86 205.0) rotate(-90)" font-weight="700">Deaths</text><g class="sr" data-band="work_related"><rect class="b" data-i="0" data-v="3.0000" x="139.45" y="238.75" width="48.6" height="101.25" fill="#0b3d5c"><title>2013, work-related: 3 deaths</title></rect><rect class="b" data-i="1" data-v="1.0000" x="206.95" y="306.25" width="48.6" height="33.75" fill="#0b3d5c"><title>2014, work-related: 1 death</title></rect><rect class="b" data-i="2" data-v="1.0000" x="274.45" y="306.25" width="48.6" height="33.75" fill="#0b3d5c"><title>2015, work-related: 1 death</title></rect><rect class="b" data-i="3" data-v="1.0000" x="341.95" y="306.25" width="48.6" height="33.75" fill="#0b3d5c"><title>2016, work-related: 1 death</title></rect><rect class="b" data-i="4" data-v="1.0000" x="409.45" y="306.25" width="48.6" height="33.75" fill="#0b3d5c"><title>2017, work-related: 1 death</title></rect><rect class="b" data-i="5" data-v="1.0000" x="476.95" y="306.25" width="48.6" height="33.75" fill="#0b3d5c"><title>2018, work-related: 1 death</title></rect><rect class="b" data-i="6" data-v="6.0000" x="544.45" y="137.5" width="48.6" height="202.5" fill="#0b3d5c"><title>2019, work-related: 6 deaths</title></rect><rect class="b" data-i="7" data-v="4.0000" x="611.95" y="205" width="48.6" height="135" fill="#0b3d5c"><title>2020, work-related: 4 deaths</title></rect><rect class="b" data-i="8" data-v="2.0000" x="679.45" y="272.5" width="48.6" height="67.5" fill="#0b3d5c"><title>2021, work-related: 2 deaths</title></rect><rect class="b" data-i="9" data-v="1.0000" x="746.95" y="306.25" width="48.6" height="33.75" fill="#0b3d5c"><title>2022, work-related: 1 death</title></rect><rect class="b" data-i="10" data-v="0.0000" x="814.45" y="340" width="48.6" height="0" fill="#0b3d5c"><title>2023, work-related: 0 deaths</title></rect><rect class="b" data-i="11" data-v="2.0000" x="881.95" y="272.5" width="48.6" height="67.5" fill="#0b3d5c"><title>2024, work-related: 2 deaths</title></rect></g><g class="sr" data-band="other_recorded"><rect class="b" data-i="0" data-v="0.0000" x="139.45" y="238.75" width="48.6" height="0" fill="#9aa8b2"><title>2013, medical or non-occupational: 0 deaths</title></rect><rect class="b" data-i="1" data-v="0.0000" x="206.95" y="306.25" width="48.6" height="0" fill="#9aa8b2"><title>2014, medical or non-occupational: 0 deaths</title></rect><rect class="b" data-i="2" data-v="0.0000" x="274.45" y="306.25" width="48.6" height="0" fill="#9aa8b2"><title>2015, medical or non-occupational: 0 deaths</title></rect><rect class="b" data-i="3" data-v="0.0000" x="341.95" y="306.25" width="48.6" height="0" fill="#9aa8b2"><title>2016, medical or non-occupational: 0 deaths</title></rect><rect class="b" data-i="4" data-v="0.0000" x="409.45" y="306.25" width="48.6" height="0" fill="#9aa8b2"><title>2017, medical or non-occupational: 0 deaths</title></rect><rect class="b" data-i="5" data-v="0.0000" x="476.95" y="306.25" width="48.6" height="0" fill="#9aa8b2"><title>2018, medical or non-occupational: 0 deaths</title></rect><rect class="b" data-i="6" data-v="0.0000" x="544.45" y="137.5" width="48.6" height="0" fill="#9aa8b2"><title>2019, medical or non-occupational: 0 deaths</title></rect><rect class="b" data-i="7" data-v="2.0000" x="611.95" y="137.5" width="48.6" height="67.5" fill="#9aa8b2"><title>2020, medical or non-occupational: 2 deaths</title></rect><rect class="b" data-i="8" data-v="6.0000" x="679.45" y="70" width="48.6" height="202.5" fill="#9aa8b2"><title>2021, medical or non-occupational: 6 deaths</title></rect><rect class="b" data-i="9" data-v="0.0000" x="746.95" y="306.25" width="48.6" height="0" fill="#9aa8b2"><title>2022, medical or non-occupational: 0 deaths</title></rect><rect class="b" data-i="10" data-v="0.0000" x="814.45" y="340" width="48.6" height="0" fill="#9aa8b2"><title>2023, medical or non-occupational: 0 deaths</title></rect><rect class="b" data-i="11" data-v="1.0000" x="881.95" y="238.75" width="48.6" height="33.75" fill="#9aa8b2"><title>2024, medical or non-occupational: 1 death</title></rect></g><text class="tot" data-i="0" x="163.75" y="234.75" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">3</text><text class="tot" data-i="1" x="231.25" y="302.25" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">1</text><text class="tot" data-i="2" x="298.75" y="302.25" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">1</text><text class="tot" data-i="3" x="366.25" y="302.25" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">1</text><text class="tot" data-i="4" x="433.75" y="302.25" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">1</text><text class="tot" data-i="5" x="501.25" y="302.25" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">1</text><text class="tot" data-i="6" x="568.75" y="133.5" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">6</text><text class="tot" data-i="7" x="636.25" y="133.5" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">6</text><text class="tot" data-i="8" x="703.75" y="66" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">8</text><text class="tot" data-i="9" x="771.25" y="302.25" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">1</text><text class="tot" data-i="10" x="838.75" y="336" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke" style="display:none">0</text><text class="tot" data-i="11" x="906.25" y="234.75" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">3</text><text x="163.75" y="358" text-anchor="middle" font-size="12">2013</text><text x="231.25" y="358" text-anchor="middle" font-size="12">2014</text><text x="298.75" y="358" text-anchor="middle" font-size="12">2015</text><text x="366.25" y="358" text-anchor="middle" font-size="12">2016</text><text x="433.75" y="358" text-anchor="middle" font-size="12">2017</text><text x="501.25" y="358" text-anchor="middle" font-size="12">2018</text><text x="568.75" y="358" text-anchor="middle" font-size="12">2019</text><text x="636.25" y="358" text-anchor="middle" font-size="12">2020</text><text x="703.75" y="358" text-anchor="middle" font-size="12">2021</text><text x="771.25" y="358" text-anchor="middle" font-size="12">2022</text><text x="838.75" y="358" text-anchor="middle" font-size="12">2023</text><text x="906.25" y="358" text-anchor="middle" font-size="12">2024</text></g><text x="535.0" y="394" text-anchor="middle" font-weight="700">Calendar year</text></svg></div><figcaption><p class="fig-title">Figure 3a. Deaths in the BSEE incident workbooks, offshore (US), 2013 to 2024</p></figcaption><ol class="fn"><li>The workbook fatality field counts work-related and medical or non-occupational deaths together: 32 deaths recorded from 2013 to 2024, of which 23 are work-related; in 2021, 8 recorded against 2.</li><li>Each death is classed from its incident summary by hand review.</li><li>No deaths were recorded in 2023, so that year has no bar.</li><li>Source: <a href="https://www.bsee.gov/stats-facts/offshore-incident-statistics">BSEE Offshore Incident Statistics workbooks</a>, fiscal year (FY) 2013 to calendar year (CY) 2024, read 3 and 4 Dec 2026; hand review in <a href="https://github.com/vamseeachanta/worldenergydata/blob/6c30c713d6fbd8a738d73a645b0d9afb1a06e027/examples/bsee/hse_incident_review/data/fatal_review.csv">data/fatal_review.csv</a>.</li><li class="ix-hint">Select a legend item to hide or show that series; hover a bar for its value.</li></ol></figure>
+<figure class="fg" id="figure-3b"><div style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" class="fg-static" viewBox="0 0 960 410" role="group" aria-labelledby="hse-3b-title" aria-describedby="hse-3b-desc" style="display:block;width:100%;min-width:640px;height:auto;background:white" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#26323a"><title id="hse-3b-title">Figure 3b. Occupational deaths in the BSEE performance slides, offshore (US), 2010 to 2024</title><desc id="hse-3b-desc">Bars of the occupational deaths BSEE gives each year in its calendar year 2024 performance slides, 2010 to 2024.</desc><g class="lg" data-band="occupational_slides"><rect x="130" y="24" width="17" height="12" fill="#2BB2A6"></rect><text x="154" y="34">Occupational deaths, BSEE performance slides</text></g><g class="pn" data-top="70" data-bottom="340" data-ymax="12" data-int="1"><g class="ax"><line x1="130" y1="340" x2="940" y2="340" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="343.5" font-size="12" text-anchor="end">0</text><line x1="130" y1="250" x2="940" y2="250" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="253.5" font-size="12" text-anchor="end">4</text><line x1="130" y1="160" x2="940" y2="160" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="163.5" font-size="12" text-anchor="end">8</text><line x1="130" y1="70" x2="940" y2="70" stroke="#d7dde1" stroke-width="0.7"></line><text x="122" y="73.5" font-size="12" text-anchor="end">12</text></g><text x="0" y="0" text-anchor="middle" transform="translate(86 205.0) rotate(-90)" font-weight="700">Deaths</text><g class="sr" data-band="occupational_slides"><rect class="b" data-i="0" data-v="12.0000" x="137.56" y="70" width="38.88" height="270" fill="#2BB2A6"><title>2010, occupational deaths in the BSEE performance slides: 12 deaths</title></rect><rect class="b" data-i="1" data-v="2.0000" x="191.56" y="295" width="38.88" height="45" fill="#2BB2A6"><title>2011, occupational deaths in the BSEE performance slides: 2 deaths</title></rect><rect class="b" data-i="2" data-v="3.0000" x="245.56" y="272.5" width="38.88" height="67.5" fill="#2BB2A6"><title>2012, occupational deaths in the BSEE performance slides: 3 deaths</title></rect><rect class="b" data-i="3" data-v="2.0000" x="299.56" y="295" width="38.88" height="45" fill="#2BB2A6"><title>2013, occupational deaths in the BSEE performance slides: 2 deaths</title></rect><rect class="b" data-i="4" data-v="1.0000" x="353.56" y="317.5" width="38.88" height="22.5" fill="#2BB2A6"><title>2014, occupational deaths in the BSEE performance slides: 1 death</title></rect><rect class="b" data-i="5" data-v="1.0000" x="407.56" y="317.5" width="38.88" height="22.5" fill="#2BB2A6"><title>2015, occupational deaths in the BSEE performance slides: 1 death</title></rect><rect class="b" data-i="6" data-v="1.0000" x="461.56" y="317.5" width="38.88" height="22.5" fill="#2BB2A6"><title>2016, occupational deaths in the BSEE performance slides: 1 death</title></rect><rect class="b" data-i="7" data-v="1.0000" x="515.56" y="317.5" width="38.88" height="22.5" fill="#2BB2A6"><title>2017, occupational deaths in the BSEE performance slides: 1 death</title></rect><rect class="b" data-i="8" data-v="1.0000" x="569.56" y="317.5" width="38.88" height="22.5" fill="#2BB2A6"><title>2018, occupational deaths in the BSEE performance slides: 1 death</title></rect><rect class="b" data-i="9" data-v="6.0000" x="623.56" y="205" width="38.88" height="135" fill="#2BB2A6"><title>2019, occupational deaths in the BSEE performance slides: 6 deaths</title></rect><rect class="b" data-i="10" data-v="4.0000" x="677.56" y="250" width="38.88" height="90" fill="#2BB2A6"><title>2020, occupational deaths in the BSEE performance slides: 4 deaths</title></rect><rect class="b" data-i="11" data-v="5.0000" x="731.56" y="227.5" width="38.88" height="112.5" fill="#2BB2A6"><title>2021, occupational deaths in the BSEE performance slides: 5 deaths</title></rect><rect class="b" data-i="12" data-v="1.0000" x="785.56" y="317.5" width="38.88" height="22.5" fill="#2BB2A6"><title>2022, occupational deaths in the BSEE performance slides: 1 death</title></rect><rect class="b" data-i="13" data-v="0.0000" x="839.56" y="340" width="38.88" height="0" fill="#2BB2A6"><title>2023, occupational deaths in the BSEE performance slides: 0 deaths</title></rect><rect class="b" data-i="14" data-v="3.0000" x="893.56" y="272.5" width="38.88" height="67.5" fill="#2BB2A6"><title>2024, occupational deaths in the BSEE performance slides: 3 deaths</title></rect></g><text class="tot" data-i="0" x="157" y="66" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">12</text><text class="tot" data-i="1" x="211" y="291" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">2</text><text class="tot" data-i="2" x="265" y="268.5" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">3</text><text class="tot" data-i="3" x="319" y="291" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">2</text><text class="tot" data-i="4" x="373" y="313.5" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">1</text><text class="tot" data-i="5" x="427" y="313.5" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">1</text><text class="tot" data-i="6" x="481" y="313.5" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">1</text><text class="tot" data-i="7" x="535" y="313.5" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">1</text><text class="tot" data-i="8" x="589" y="313.5" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">1</text><text class="tot" data-i="9" x="643" y="201" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">6</text><text class="tot" data-i="10" x="697" y="246" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">4</text><text class="tot" data-i="11" x="751" y="223.5" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">5</text><text class="tot" data-i="12" x="805" y="313.5" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">1</text><text class="tot" data-i="13" x="859" y="336" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke" style="display:none">0</text><text class="tot" data-i="14" x="913" y="268.5" text-anchor="middle" font-size="11.5" stroke="white" stroke-width="5" paint-order="stroke">3</text><text x="157" y="358" text-anchor="middle" font-size="12">2010</text><text x="211" y="358" text-anchor="middle" font-size="12">2011</text><text x="265" y="358" text-anchor="middle" font-size="12">2012</text><text x="319" y="358" text-anchor="middle" font-size="12">2013</text><text x="373" y="358" text-anchor="middle" font-size="12">2014</text><text x="427" y="358" text-anchor="middle" font-size="12">2015</text><text x="481" y="358" text-anchor="middle" font-size="12">2016</text><text x="535" y="358" text-anchor="middle" font-size="12">2017</text><text x="589" y="358" text-anchor="middle" font-size="12">2018</text><text x="643" y="358" text-anchor="middle" font-size="12">2019</text><text x="697" y="358" text-anchor="middle" font-size="12">2020</text><text x="751" y="358" text-anchor="middle" font-size="12">2021</text><text x="805" y="358" text-anchor="middle" font-size="12">2022</text><text x="859" y="358" text-anchor="middle" font-size="12">2023</text><text x="913" y="358" text-anchor="middle" font-size="12">2024</text></g><text x="535.0" y="394" text-anchor="middle" font-weight="700">Calendar year</text></svg></div><figcaption><p class="fig-title">Figure 3b. Occupational deaths in the BSEE performance slides, offshore (US), 2010 to 2024</p></figcaption><ol class="fn"><li>Occupational deaths: the sum of deaths under BSEE purview and additional occupational deaths in OCS operations (diving, helicopter and lifeboat incidents, which other federal agencies investigate; three COVID-19 deaths in 2021); non-occupational deaths are excluded. 2010 to 2012 have no public row-level workbook, so this is the only annual count for those years: 12, 2 and 3.</li><li>The workbook counts in <a href="#figure-3a">Figure 3a</a> differ in some years: 2 here in 2013 against 3 work-related in the hand review, 5 against 2 in 2021 and 3 against 2 in 2024.</li><li>Source: <a href="https://www.bsee.gov/system/files/2025-09/Performance%20Metrics%20Slides%20FY%202024.pdf">BSEE performance metrics slides, calendar year 2024</a>, slide 12, read 3 and 4 Dec 2026.</li></ol></figure>
+
+<h2 id="s4">4 What the coded causes can and cannot show</h2>
+<ul>
+<li>BSEE codes nine cause fields, among them equipment failure, human error, slip trip and fall, and weather; 87 % of the 7,958 incidents from 2013 to 2024 carry none.</li>
+<li>Of the 730 lost-time incidents, 538 (74 %) carry no coded cause; the coded counts are human error 151, slip trip fall 35, equipment failure 28, other cause 11, weather 5, leak 2.</li>
+<li>More than one cause can be coded on one incident (251 of 7,958 incidents; 36 of 730 lost-time incidents). The investigation reports, which this article does not read, give the contributing causes.</li>
+</ul>
+
+<h2 id="s5">5 Conclusions and way forward</h2>
+<ul>
+<li>Reported injury rates in the incident workbooks were 2.30 per million hours in 2013 and 3.19 in 2024; most of the change is in other recordable and restricted-work injuries, and the lost-time rate was 0.98 and 1.00. On BSEE's annual operator form, injuries causing missed or restricted work were 4.75 per million hours in 1999 (voluntary filers) and 1.60 in 2024; the series breaks at 2010, when filing became mandatory (1.25 in 2009, 2.25 in 2010).</li>
+<li>Struck-by events and falls are the largest named mechanisms among lost-time incidents and among work-related deaths from 2013 to 2024; personnel transport (3) and burn, exposure or energy release (3) account for 6 of the 23 work-related deaths.</li>
+<li>Five limits apply:<ul>
+<li>The public data does not separate more harm from fuller reporting.</li>
+<li>Work hours cover only operators that filed Form BSEE-0131; before 2010, filing was voluntary.</li>
+<li>Each series starts where its public source starts: the DART rate in 1999, work hours in 2007, occupational deaths in the BSEE slides in 2010, injury counts, workbook deaths and mechanisms in 2013. The 2010 change in filing is marked on Figures 1c and 1d, and the two death counts are shown separately in Figures 3a and 3b.</li>
+<li>6 of 23 deaths (26 %), 133 of 730 lost-time incidents (18 %) and 224 of 797 other recordable incidents (28 %) fall under other or not stated. The injury mechanisms are model readings checked by a second model on samples, and 322 lost-time labels predate the transport class, so the shares are approximate, to within a few percentage points. The fatal summaries were read by hand.</li>
+<li>Annual death counts are too small to establish a statistical trend.</li>
+</ul></li>
+<li>Way forward: Part 3 takes the 10 biggest industry failures and maps each to a Swiss cheese (barrier) model, starting with Macondo.</li>
+<li>Follow-up on data: earlier records will be sought to extend these series before 2013, namely incident records that predate the row-level workbooks and older BSEE and MMS incident files. More years of records widen the base for the rates, the coded causes and the mechanism shares.</li>
+</ul>
+
+<section class="rm" id="road" aria-label="The Deckhand Chronicles road map">
+<h2>The Deckhand Chronicles road map</h2>
+<p class="rm-cat">This article is Part 2 of three in Learning from failures and incidents, on offshore health, safety and environment (HSE) data.</p>
+<ol class="rm-row">
+<li class="rm-c rm-next"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k"><strong>Planned</strong></p></div>
+<ul><li>Part 1 (planned, not yet released): Offshore HSE data: public sources and coded failure history by asset.</li></ul></li>
+<li class="rm-c rm-now"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><circle class="ic-fill" cx="22" cy="22" r="9"/></g></svg><p class="rm-k"><strong>Now</strong></p></div>
+<ul><li>Part 2: US Offshore Injury Rates and Causes, 2013 to 2024 (this article).</li></ul></li>
+<li class="rm-c rm-next"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k"><strong>Coming next</strong></p></div>
+<ul><li>Part 3 (planned): the 10 biggest industry failures, each mapped to a Swiss cheese (barrier) model. Macondo is the first case; its failure analysis is in preparation.</li></ul></li>
+</ol>
+</section>
+
+<p class="signoff">Approved: Vamsee Achanta, 16 Dec 2026</p>
+
+<h2 id="appA">Appendix A. Revision history</h2>
+<ul>
+<li>r2.4, 5 Dec 2026: review findings applied. This revision history is added; method and data move to Appendix B, which now opens with a data-set line. The opening gives the lost-time rate at both ends of the period. Section 3 gives the BSEE summary-table counts for 2020 and 2024 and the unit of the death-rate step. Section 5 states that the mechanism shares are approximate.</li>
+<li>r2.3, 4 Dec 2026: Figure 1b shows the yearly rates beside the five-year means. The 2010 filing change on Figure 1c is more prominent and points to its note. The fatal events are listed as bullets. The road map gives Part 1 as planned and the plan for Part 3. A follow-up on records before 2013 is added.</li>
+<li>r2.2.1, 4 Dec 2026: code and data links pinned to the public repository commit that holds the page builder; content unchanged.</li>
+<li>r2.2, 4 Dec 2026: rates and changes computed from unrounded values; one work-hours source line; the labelling method and its limits stated; Figures 2 and 3 split to one comparison each; the appendix shortened; title revised.</li>
+<li>r2.1, 4 Dec 2026: each series starts at the first year its public source supports, and every change of source is marked on the chart.</li>
+<li>r1.4 to r2.0, 3 Dec 2026: earlier drafts.</li>
+</ul>
+
+<h2 id="appB">Appendix B. Method and data</h2>
+<ul>
+<li>Public data sets: the BSEE Offshore Incident Statistics workbooks (2013 to 2024) and the BSEE OCS performance-measure releases (1999 to 2024), each linked below.</li>
+<li>DART rate from 1999: <a href="https://www.bsee.gov/sites/bsee.gov/files/reports/ocs-perf-meas-charts-cy-2015-1.pdf">2015 Index Charts</a>, slide 3 (1999 to 2009), and <a href="https://www.bsee.gov/system/files/2025-09/Performance%20Metrics%20Slides%20FY%202024.pdf">calendar year 2024 slides</a>, slide 13 (2010 to 2024); published per 200,000 hours, multiplied by 5.</li>
+<li>Mandatory filing of Form BSEE-0131 from calendar year 2010 data: <a href="https://www.govinfo.gov/content/pkg/FR-2010-10-15/html/2010-25665.htm">75 FR 63610</a> (2010).</li>
+<li>Work hours from 2007: work hours from <a href="https://www.bsee.gov/sites/bsee.gov/files/summary-of-ocs-performance-measures-2007-2017.pdf">BSEE Summary of Results for OCS Performance Measures 2007-2017</a> (2007 to 2017), <a href="https://www.bsee.gov/sites/default/files/2023-02/performance-data-table-2010-2021-10-26-2022.pdf">BSEE performance data table 2010-2021</a> (2018 to 2021) and <a href="https://www.bsee.gov/system/files/2025-09/Performance%20Metrics%20Slides%20FY%202024.pdf">BSEE performance metrics slides, calendar year 2024</a>, slide 8 (2022 to 2024), in million hours to one decimal. No total hours are published before 2007.</li>
+<li>Injuries, workbook deaths and mechanisms from 2013: 13 <a href="https://www.bsee.gov/stats-facts/offshore-incident-statistics">BSEE incident workbooks</a>, 8,102 rows; 144 rows dated late 2012 are dropped.</li>
+<li>Occupational deaths from 2010: <a href="https://www.bsee.gov/system/files/2025-09/Performance%20Metrics%20Slides%20FY%202024.pdf">calendar year 2024 slides</a>, slide 12.</li>
+<li>Incident reporting rule in force for all series: <a href="https://www.govinfo.gov/content/pkg/FR-2006-04-17/html/06-3611.htm">71 FR 19640</a> (2006). Earlier MMS listings (<a href="https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/ocsincidents1956to1990-pdf.pdf">OCS Report MMS 92-0058</a>) are not tallied.</li>
+<li>Rates: injured people per million work hours; five-year means are unweighted means of five annual rates.</li>
+<li>Injury mechanisms: one AI model labelled all 1,527 lost-time and other recordable summaries blind (summary text only) against fixed definitions (seven mechanisms in the final set); 322 of the 540 lost-time labels for 2015 to 2024 predate the transport class. A second model checked random samples (Cohen's kappa 0.75 to 0.91). Details: <a href="https://github.com/vamseeachanta/worldenergydata/blob/6c30c713d6fbd8a738d73a645b0d9afb1a06e027/examples/bsee/hse_incident_review/README.md#method">method</a>, <a href="https://github.com/vamseeachanta/worldenergydata/blob/6c30c713d6fbd8a738d73a645b0d9afb1a06e027/examples/bsee/hse_incident_review/README.md#r21-series-extended-to-each-sources-first-public-year">2013 and 2014 labels</a>, <a href="https://github.com/vamseeachanta/worldenergydata/blob/6c30c713d6fbd8a738d73a645b0d9afb1a06e027/examples/bsee/hse_incident_review/data/mechanism_rubric.md">definitions and move table</a>.</li>
+<li>Deaths: all 30 fatal summaries (32 people) read by hand: <a href="https://github.com/vamseeachanta/worldenergydata/blob/6c30c713d6fbd8a738d73a645b0d9afb1a06e027/examples/bsee/hse_incident_review/data/fatal_review.csv">data/fatal_review.csv</a>.</li>
+<li>Source files and checksums: <a href="https://github.com/vamseeachanta/worldenergydata/blob/6c30c713d6fbd8a738d73a645b0d9afb1a06e027/examples/bsee/hse_incident_review/data/sources_r21.csv">data/sources_r21.csv</a>. Code, inputs and outputs: <a href="https://github.com/vamseeachanta/worldenergydata/tree/6c30c713d6fbd8a738d73a645b0d9afb1a06e027/examples/bsee/hse_incident_review">worldenergydata, examples/bsee/hse_incident_review</a> (commit 6c30c713d6fb).</li>
+</ul>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article></main>
+<script id="ix-v2">/* ix_toggle v2.2: legend toggles for charts (svg.ix). Inline, no external script, no network.
+   Publication copy: change-log comments removed; queries scoped to this article. */
+(function () {
+  "use strict";
+  if (window.IxToggle && window.IxToggle.version) return;  /* loaded twice: the first copy owns the page */
+  var NS = "http://www.w3.org/2000/svg", MIN_HIT = 18, PAD = 4, LOCKED = "At least one series stays shown", uid = 0;
+
+  function nice(vmax, cap, integer) {  /* mirrors the generator's nice() */
+    if (!(vmax > 0)) return [1, 0.2];
+    var k = Math.floor(Math.log10(vmax)), cs = [1, 2, 2.5, 5];
+    for (var p = k - 1; p <= k + 1; p++) {
+      for (var i = 0; i < cs.length; i++) {
+        var step = cs[i] * Math.pow(10, p), m = Math.ceil(vmax / step - 1e-9);
+        if (m <= 5) {
+          var top = m * step;
+          if (cap && top > cap) top = cap;
+          if (integer && step < 1) return [Math.max(1, Math.ceil(vmax)), 1];
+          return [top, step];
+        }
+      }
+    }
+    return [vmax, vmax / 5];
+  }
+
+  function decimals(step) {  /* fewest decimals that represent the step exactly, relative tolerance */
+    var d = 0, s = step;
+    while (d < 10 && (Math.round(s) === 0 || Math.abs(s - Math.round(s)) > 1e-9 * Math.abs(s))) { d++; s = step * Math.pow(10, d); }
+    return d;
+  }
+
+  function fmtD(v, d) {
+    return v.toLocaleString("en-US", { minimumFractionDigits: Math.abs(v) < 1e-12 ? 0 : d, maximumFractionDigits: d });
+  }
+
+  function fmt(v, step) {
+    return fmtD(v, step ? decimals(step) : (Math.abs(v - Math.round(v)) < 1e-9 * Math.max(1, Math.abs(v)) ? 0 : 1));
+  }
+
+  function c2(v) {  /* two decimals, trailing zeros dropped, ties to even as in the Python generator */
+    var t = v * 1000, s;
+    if (Number.isInteger(t) && Math.abs(t) % 10 === 5) {
+      var h = Math.floor(t / 10);
+      if (h % 2 !== 0) h += 1;
+      s = (h / 100).toFixed(2);
+    } else {
+      s = v.toFixed(2);
+    }
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s === "-0" ? "0" : s;
+  }
+
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function arr(list) { return Array.prototype.slice.call(list); }
+  function visible(g) { return g.style.display !== "none"; }
+  function tag(e) { return e.tagName.toLowerCase(); }
+
+  function trimmed(ax, unit) {  /* the generator printed each tick with its own fewest decimals (5, 7.5), not uniform (5.0, 7.5) */
+    var ds = ax ? arr(ax.querySelectorAll("text")).map(function (t) { return t.textContent.replace(unit, "").trim(); })
+      .filter(function (s) { return s && +s.replace(/,/g, "") !== 0; })
+      .map(function (s) { var m = /\.(\d+)/.exec(s); return m ? m[1].length : 0; }) : [];
+    return ds.length > 1 && Math.min.apply(null, ds) !== Math.max.apply(null, ds);
+  }
+
+  function axisGeometry(pn) {  /* read once from the static axis the generator drew */
+    if (pn._geo) return pn._geo;
+    var ax = pn.querySelector("g.ax"), ln = ax && ax.querySelector("line"), tx = ax && ax.querySelector("text");
+    pn._geo = {
+      x0: ln ? +ln.getAttribute("x1") : 78, x1: ln ? +ln.getAttribute("x2") : 838,
+      tx: tx ? +tx.getAttribute("x") : 71, fs: tx ? (tx.getAttribute("font-size") || 11) : 11,
+      fill: tx && tx.getAttribute("fill"), family: tx && tx.getAttribute("font-family"), trim: trimmed(ax, pn.dataset.unit || ""),
+      stroke: ln ? (ln.getAttribute("stroke") || "#dddddd") : "#dddddd", sw: ln ? (ln.getAttribute("stroke-width") || 0.6) : 0.6
+    };
+    return pn._geo;
+  }
+
+  function drawAxis(pn, ymax, step) {
+    var ax = pn.querySelector("g.ax");
+    if (!ax) return;
+    var g = axisGeometry(pn), top = +pn.dataset.top, bottom = +pn.dataset.bottom, unit = pn.dataset.unit || "";
+    while (ax.firstChild) ax.removeChild(ax.firstChild);
+    for (var i = 0, t = 0; t <= ymax * (1 + 1e-9); i++, t = i * step) {
+      var y = bottom - (bottom - top) * t / ymax, ta = { x: g.tx, y: c2(y + 3.5), "font-size": g.fs, "text-anchor": "end" };
+      if (g.fill) ta.fill = g.fill;
+      if (g.family) ta["font-family"] = g.family;
+      ax.appendChild(el("line", { x1: g.x0, y1: c2(y), x2: g.x1, y2: c2(y), stroke: g.stroke, "stroke-width": g.sw, "aria-hidden": "true" }));
+      var lab = g.trim ? t.toLocaleString("en-US", { maximumFractionDigits: decimals(step) }) : fmt(t, step);
+      ax.appendChild(el("text", ta, lab + unit));
+    }
+  }
+
+  function updateStack(pn) {
+    var groups = arr(pn.querySelectorAll("g.sr")).filter(visible), sums = {}, peak = 0;
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("rect.b"), function (r) { sums[r.dataset.i] = (sums[r.dataset.i] || 0) + (+r.dataset.v); });
+    });
+    for (var i in sums) peak = Math.max(peak, sums[i]);
+    var ax = nice(peak, null, pn.dataset.int === "1"), ymax = ax[0], top = +pn.dataset.top, bottom = +pn.dataset.bottom;
+    var yOf = function (v) { return bottom - (bottom - top) * v / ymax; };
+    drawAxis(pn, ymax, ax[1]);
+    var acc = {};
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("rect.b"), function (r) {
+        var a = acc[r.dataset.i] || 0, v = +r.dataset.v;
+        r.setAttribute("y", c2(yOf(a + v)));
+        r.setAttribute("height", c2(yOf(a) - yOf(a + v)));
+        acc[r.dataset.i] = a + v;
+      });
+    });
+    each(pn.querySelectorAll("text.tot"), function (t) {
+      var s = acc[t.dataset.i] || 0;
+      if (t._d === undefined) {  /* the decimals the generator printed for this total */
+        var m = /\.(\d+)/.exec(t.textContent);
+        t._d = t.textContent.trim() ? (m ? m[1].length : 0) : null;
+      }
+      t.textContent = t._d === null ? fmt(s, ax[1]) : fmtD(s, t._d);
+      t.setAttribute("y", c2(yOf(s) - 4));
+      t.style.display = s > 0 ? "" : "none";
+    });
+  }
+
+  function updateShare(pn) {
+    var groups = arr(pn.querySelectorAll("g.sr")).filter(visible), peak = 0;
+    groups.forEach(function (g) {
+      each(g.querySelectorAll("circle.d"), function (c) { peak = Math.max(peak, +c.dataset.v); });
+      each(g.querySelectorAll("polyline.m"), function (p) { p.dataset.v.split(" ").forEach(function (v) { peak = Math.max(peak, +v); }); });
+    });
+    var ax = nice(peak, +pn.dataset.cap || null), ymax = ax[0], top = +pn.dataset.top, bottom = +pn.dataset.bottom;
+    var yOf = function (v) { return bottom - (bottom - top) * v / ymax; };
+    drawAxis(pn, ymax, ax[1]);
+    each(pn.querySelectorAll("g.sr"), function (g) {
+      each(g.querySelectorAll("circle.d"), function (c) { c.setAttribute("cy", c2(yOf(+c.dataset.v))); });
+      each(g.querySelectorAll("polyline.m"), function (p) {
+        var vs = p.dataset.v.split(" "), xs = p.getAttribute("points").split(" ").map(function (q) { return q.split(",")[0]; });
+        p.setAttribute("points", xs.map(function (x, i) { return x + "," + c2(yOf(+vs[i])); }).join(" "));
+      });
+    });
+  }
+
+  function redraw(svg) {
+    var kind = svg.dataset.kind;
+    each(svg.querySelectorAll("g.pn"), function (pn) {
+      if (pn.dataset.fix === "1") return;
+      if (kind === "stack") updateStack(pn); else if (kind === "share") updateShare(pn);
+    });
+  }
+
+  function keys(svg) { return arr(svg.querySelectorAll("g.lg")); }
+  function isOn(lg) { return lg.getAttribute("aria-pressed") === "true"; }
+
+  function say(svg, text) {  /* polite live region */
+    if (svg._status) svg._status.textContent = text;
+  }
+
+  function paint(svg) {  /* key look, last-key lock and the reset button follow the state */
+    var ks = keys(svg), on = ks.filter(isOn);
+    ks.forEach(function (lg) {
+      var shown = isOn(lg), locked = shown && on.length === 1;
+      lg.style.opacity = shown ? "" : "0.35";
+      var label = lg.querySelector("text:not(.ix-hint)");
+      if (label) label.setAttribute("text-decoration", shown ? "none" : "line-through");
+      if (locked) lg.setAttribute("aria-disabled", "true"); else lg.removeAttribute("aria-disabled");
+      var tip = lg.querySelector("title.ix-tip");
+      if (tip) tip.textContent = locked ? LOCKED : "Select to hide or show " + lg.getAttribute("aria-label");
+    });
+    if (svg._reset) svg._reset.hidden = on.length === ks.length;
+  }
+
+  function set(svg, lg, on) {
+    lg.setAttribute("aria-pressed", on ? "true" : "false");
+    each(svg.querySelectorAll("g.sr"), function (g) { if (g.dataset.band === lg.dataset.band) g.style.display = on ? "" : "none"; });
+  }
+
+  function toggle(svg, lg) {
+    var on = !isOn(lg);
+    if (!on && keys(svg).filter(isOn).length <= 1) { say(svg, LOCKED); return; }  /* the last shown series stays */
+    set(svg, lg, on);
+    redraw(svg);
+    paint(svg);
+    say(svg, "");
+  }
+
+  function showAll(svg) {
+    if (keys(svg).every(isOn)) return;
+    keys(svg).forEach(function (lg) { set(svg, lg, true); });
+    redraw(svg);
+    paint(svg);
+  }
+
+  function boxIn(m, b) {  /* the axis-aligned box of b after the affine map m (any sign of scale) */
+    var xs = [m.a * b.x + m.c * b.y + m.e, m.a * (b.x + b.width) + m.c * (b.y + b.height) + m.e];
+    var ys = [m.b * b.x + m.d * b.y + m.f, m.b * (b.x + b.width) + m.d * (b.y + b.height) + m.f];
+    return { x: Math.min(xs[0], xs[1]), y: Math.min(ys[0], ys[1]), width: Math.abs(xs[1] - xs[0]), height: Math.abs(ys[1] - ys[0]) };
+  }
+
+  function split(orig) {  /* pure: trims padded boxes {x,y,w,h} so that no two overlap; boundaries from the originals */
+    var out = orig.map(function (b) { return { x: b.x, y: b.y, w: b.w, h: b.h }; });
+    orig.forEach(function (o, i) {
+      orig.forEach(function (b, j) {
+        if (i === j) return;
+        var ox = Math.min(o.x + o.w, b.x + b.w) - Math.max(o.x, b.x), oy = Math.min(o.y + o.h, b.y + b.h) - Math.max(o.y, b.y);
+        if (ox <= 0 || oy <= 0) return;
+        var a = out[i], end, oc, bc;
+        if (ox <= oy) {  /* side by side: split in the middle of the horizontal overlap; which side by centre, ties by key order */
+          var mx = Math.max(o.x, b.x) + ox / 2;
+          oc = o.x + o.w / 2; bc = b.x + b.w / 2;
+          if (oc < bc || (oc === bc && i < j)) a.w = Math.min(a.x + a.w, mx) - a.x;
+          else { end = a.x + a.w; a.x = Math.max(a.x, mx); a.w = end - a.x; }
+        } else {  /* stacked: split in the middle of the vertical overlap */
+          var my = Math.max(o.y, b.y) + oy / 2;
+          oc = o.y + o.h / 2; bc = b.y + b.h / 2;
+          if (oc < bc || (oc === bc && i < j)) a.h = Math.min(a.y + a.h, my) - a.y;
+          else { end = a.y + a.h; a.y = Math.max(a.y, my); a.h = end - a.y; }
+        }
+      });
+    });
+    out.forEach(function (a) { a.w = Math.max(0, a.w); a.h = Math.max(0, a.h); });
+    return out;
+  }
+
+  function parts(lg) {
+    return arr(lg.children).filter(function (c) { var n = tag(c); return n !== "title" && n !== "desc" && !c.classList.contains("ix-hit2"); });
+  }
+
+  function hitAreas(svg) {  /* true once every key has its hit area */
+    if (svg.classList.contains("ix-hits")) return true;
+    try {
+      var rootM = svg.getScreenCTM();
+      if (!rootM) return false;
+      var inv = rootM.inverse(), ks = keys(svg), plan = [];
+      var toRoot = function (e) { return boxIn(inv.multiply(e.getScreenCTM()), e.getBBox()); };
+      for (var i = 0; i < ks.length; i++) {
+        var lg = ks[i], ps = parts(lg), bg = null, boxes = ps.map(toRoot);
+        if (ps.length > 1 && tag(ps[0]) === "rect") {  /* the generator's background: its box holds every other part */
+          var f = boxes[0];
+          if (boxes.slice(1).every(function (b) { return b.x >= f.x - 0.5 && b.y >= f.y - 0.5 && b.x + b.width <= f.x + f.width + 0.5 && b.y + b.height <= f.y + f.height + 0.5; })) {
+            bg = ps[0]; boxes = boxes.slice(1);
+          }
+        }
+        boxes = boxes.filter(function (b) { return b.width > 0 || b.height > 0; });
+        if (!boxes.length) return false;  /* no layout yet */
+        var x0 = Math.min.apply(null, boxes.map(function (b) { return b.x; })), y0 = Math.min.apply(null, boxes.map(function (b) { return b.y; }));
+        var x1 = Math.max.apply(null, boxes.map(function (b) { return b.x + b.width; })), y1 = Math.max.apply(null, boxes.map(function (b) { return b.y + b.height; }));
+        var h = Math.max(MIN_HIT, y1 - y0 + 2 * PAD), cy = (y0 + y1) / 2;
+        plan.push({ lg: lg, bg: bg, box: { x: x0 - PAD, w: x1 - x0 + 2 * PAD, y: cy - h / 2, h: h }, back: inv.multiply(lg.getScreenCTM()).inverse() });
+      }
+      var cut = split(plan.map(function (p) { return p.box; }));
+      plan.forEach(function (p, i) {
+        var b = boxIn(p.back, { x: cut[i].x, y: cut[i].y, width: cut[i].w, height: cut[i].h });
+        var r = el("rect", { "class": "ix-hit2", x: c2(b.x), y: c2(b.y), width: c2(b.width), height: c2(b.height), rx: 3 });
+        if (p.bg) { p.bg.classList.add("ix-bg"); p.lg.insertBefore(r, p.bg.nextSibling); }
+        else { var first = parts(p.lg)[0]; p.lg.insertBefore(r, first || null); }
+      });
+      svg.classList.add("ix-hits");
+      return true;
+    } catch (err) {  /* e.g. getBBox on an element without layout in some browsers: try again when it has a size */
+      return false;
+    }
+  }
+
+  function whenSized(svg) {  /* hit areas need layout: now, or when the chart first gets a size, whatever hid it */
+    if (svg.getClientRects().length && hitAreas(svg)) return;
+    var ro = null, retry = function () {
+      if (!svg.getClientRects().length || !hitAreas(svg)) return;
+      if (ro) ro.disconnect();
+      document.removeEventListener("toggle", retry, true);
+      svg.removeEventListener("focusin", retry);
+      svg.removeEventListener("pointerover", retry);
+    };
+    /* ResizeObserver covers any container in a rendering browser; a disclosure opening (any depth) and the reader's
+       first focus or pointer on the chart are frame-independent retries, so a key never takes focus without its ring. */
+    if (window.ResizeObserver) { ro = new ResizeObserver(retry); ro.observe(svg); }
+    document.addEventListener("toggle", retry, true);
+    svg.addEventListener("focusin", retry);
+    svg.addEventListener("pointerover", retry);
+  }
+
+  function arm(svg) {
+    if (svg.classList.contains("ix-live")) return;
+    each(svg.querySelectorAll("g.ax line"), function (ln) { ln.setAttribute("aria-hidden", "true"); });
+    each(svg.querySelectorAll(".ix-deco"), function (d) { d.setAttribute("aria-hidden", "true"); });
+    var hint = svg.querySelector("text.ix-hint"), fig = svg.closest("figure");
+    if (!hint && fig && fig.querySelectorAll("svg.ix").length === 1) hint = fig.querySelector(".ix-hint");
+    if (hint) {
+      if (!hint.id) hint.id = "ixh-" + (++uid);
+      if (!(hint instanceof SVGElement)) hint.classList.add("ix-on");
+      var ids = (svg.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+      arr(svg.children).filter(function (c) { return tag(c) === "desc"; }).forEach(function (d) {
+        if (!d.id) d.id = "ixd-" + (++uid);
+        ids.push(d.id);
+      });
+      ids.push(hint.id);
+      svg.setAttribute("aria-describedby", ids.filter(function (v, i) { return ids.indexOf(v) === i; }).join(" "));
+    }
+    keys(svg).forEach(function (lg) {
+      var label = lg.querySelector("text:not(.ix-hint)"), vis = label ? label.textContent.trim() : "", name = vis || lg.dataset.band || "";
+      [lg.dataset.name, lg.dataset.band].some(function (c) {
+        if (c && vis && c.toLowerCase().indexOf(vis.toLowerCase()) >= 0) { name = c; return true; }
+        return false;
+      });
+      lg.setAttribute("role", "button");
+      lg.setAttribute("tabindex", "0");
+      lg.setAttribute("aria-pressed", "true");
+      lg.setAttribute("aria-label", name);
+      arr(lg.children).filter(function (c) { return tag(c) === "title"; }).forEach(function (t) { lg.removeChild(t); });
+      lg.insertBefore(el("title", { "class": "ix-tip" }), lg.firstChild);
+      lg.addEventListener("click", function () { toggle(svg, lg); });
+      lg.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); toggle(svg, lg); }
+      });
+    });
+    var title = arr(svg.children).filter(function (c) { return tag(c) === "title"; })[0], tt = title ? title.textContent.trim() : "";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ix-reset";
+    btn.textContent = "Show all";
+    btn.setAttribute("aria-label", tt ? "Show all, " + tt : "Show all");
+    btn.hidden = true;
+    btn.addEventListener("click", function () { showAll(svg); say(svg, ""); var k = keys(svg)[0]; if (k) k.focus(); });
+    var status = document.createElement("span");
+    status.className = "ix-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    svg.parentNode.insertBefore(btn, svg.nextSibling);
+    svg.parentNode.insertBefore(status, btn.nextSibling);
+    svg._reset = btn;
+    svg._status = status;
+    svg.classList.add("ix-live");
+    paint(svg);
+    whenSized(svg);
+  }
+
+  var saved = null;
+  window.addEventListener("beforeprint", function () {
+    if (saved) return;  /* a second beforeprint before afterprint keeps the first saved view */
+    saved = [];
+    each(document.querySelectorAll("#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.ix-live"), function (svg) {
+      var st = keys(svg).map(isOn);
+      if (st.every(Boolean)) return;
+      saved.push([svg, st]);
+      showAll(svg);
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    (saved || []).forEach(function (s) {
+      keys(s[0]).forEach(function (lg, i) { set(s[0], lg, s[1][i]); });
+      redraw(s[0]);
+      paint(s[0]);
+    });
+    saved = null;
+  });
+
+  window.IxToggle = { version: "2.2", fmt: fmt, nice: nice, decimals: decimals, _split: split };
+  each(document.querySelectorAll("#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.ix"), arm);
+})();
+
+(function(){document.querySelectorAll('#ae-us-offshore-injury-rates-and-causes-2013-to-2024 svg.ix[data-kind="stack"]').forEach(function(s){
+var m=s.querySelector('g.sr.ix-mean');if(!m)return;var b=[].filter.call(s.querySelectorAll('g.sr'),function(g){
+return g.querySelector('rect.b');});function sync(){m.style.visibility=b.every(function(g){
+return g.style.display!=='none';})?'':'hidden';}var o=new MutationObserver(sync);b.forEach(function(g){
+o.observe(g,{attributes:true,attributeFilter:['style']});});sync();});})();</script>
+
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

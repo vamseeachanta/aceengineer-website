@@ -1,0 +1,411 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="The turbine is a third of the cost of an offshore wind farm. This part follows the power from the turbine to the shore and puts a public cost on every piece.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="What goes into an offshore wind farm, piece by piece">
+    <meta property="og:description" content="The turbine is a third of the cost of an offshore wind farm. This part follows the power from the turbine to the shore and puts a public cost on every piece.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/what-goes-into-an-offshore-wind-farm-piece-by-piece.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="What goes into an offshore wind farm, piece by piece">
+    <meta name="twitter:description" content="The turbine is a third of the cost of an offshore wind farm. This part follows the power from the turbine to the shore and puts a public cost on every piece.">
+
+    <title>What goes into an offshore wind farm, piece by piece | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/what-goes-into-an-offshore-wind-farm-piece-by-piece.html#article",
+    "headline": "What goes into an offshore wind farm, piece by piece",
+    "description": "The turbine is a third of the cost of an offshore wind farm. This part follows the power from the turbine to the shore and puts a public cost on every piece.",
+    "image": "https://www.aceengineer.com/assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/infographics/offshore-wind-part-1c.png",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-18",
+    "dateModified": "2026-12-18",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/what-goes-into-an-offshore-wind-farm-piece-by-piece.html",
+    "articleSection": "Energy Street · Offshore wind",
+    "wordCount": "1091"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "What goes into an offshore wind farm, piece by piece",
+            "item": "https://www.aceengineer.com/blog/what-goes-into-an-offshore-wind-farm-piece-by-piece.html"
+        }
+    ]
+}
+    </script>
+
+<include src="partials/wind-part1-style.html"></include>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-wind-part1" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Offshore wind · Part 1C</p>
+<h1>What goes into an offshore wind farm, piece by piece</h1>
+<p class="masthead-line"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
+<nav class="crumb" aria-label="Parts of Part 1"><p class="small">Part 1 in five short reads: <a href="offshore-wind-farms-what-goes-in-cost-and-limits.html">1A</a> · <a href="how-wind-got-here-from-west-texas-to-the-open-sea.html">1B</a> · <strong aria-current="page">1C</strong> · <a href="why-offshore-wind-projects-stalled-and-what-limits-them.html">1D</a> · <a href="building-an-offshore-wind-farm-model-from-the-bottom-up.html">1E</a></p></nav>
+
+<p class="answer"><strong>In one line:</strong> an offshore wind farm is a chain from turbine to shore, and two thirds of its cost is everything except the turbine <a href="#ref-1">[1]</a>.</p>
+
+<figure id="figure-1">
+<svg class="info" viewBox="0 0 480 640" role="img" aria-labelledby="i1c-t i1c-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="i1c-t">Follow the power ashore</title>
+<desc id="i1c-d">What each piece of a 600 MW fixed-bottom farm costs, in 2023 USD per kW. Hardware, in the order the power flows: Turbine 1,770; Foundation 789; Array cables 251; Offshore substation 243; Export cable 227. Everything else: Installation 830; Development, lease 290; Risk and finance 1,012. Hardware is 61% of the total of USD 5,411 per kW.</desc>
+<rect class="c-bg" width="480" height="640"/>
+<text class="c-ink" x="16" y="32" font-size="23" font-weight="700">Follow the power ashore</text>
+<text class="c-mut" x="16" y="56" font-size="15.5">What each piece costs, USD per kW (US reference farm)</text>
+<circle class="b-navy" cx="28" cy="90" r="14"/>
+<text class="c-inv" x="28" y="96" font-size="17" font-weight="700" text-anchor="middle">1</text>
+<text class="c-ink" x="50" y="92" font-size="17" font-weight="700">Turbine</text>
+<text class="c-mut" x="50" y="112" font-size="15">turns wind into power</text>
+<rect class="b-navy" x="228" y="82" width="170.0" height="24" rx="2"/>
+<text class="c-ink" x="406" y="100" font-size="18" font-weight="700">1,770</text>
+<line class="c-flow" x1="28" x2="28" y1="106" y2="124"/>
+<path class="c-arrow" d="M28,130 l-6,-9 h12 z"/>
+<circle class="b-navy" cx="28" cy="146" r="14"/>
+<text class="c-inv" x="28" y="152" font-size="17" font-weight="700" text-anchor="middle">2</text>
+<text class="c-ink" x="50" y="148" font-size="17" font-weight="700">Foundation</text>
+<text class="c-mut" x="50" y="168" font-size="15">holds the turbine up</text>
+<rect class="b-navy" x="228" y="138" width="75.8" height="24" rx="2"/>
+<text class="c-ink" x="311.78" y="156" font-size="18" font-weight="700">789</text>
+<line class="c-flow" x1="28" x2="28" y1="162" y2="180"/>
+<path class="c-arrow" d="M28,186 l-6,-9 h12 z"/>
+<circle class="b-navy" cx="28" cy="202" r="14"/>
+<text class="c-inv" x="28" y="208" font-size="17" font-weight="700" text-anchor="middle">3</text>
+<text class="c-ink" x="50" y="204" font-size="17" font-weight="700">Array cables</text>
+<text class="c-mut" x="50" y="224" font-size="15">link turbines at 66 kV</text>
+<rect class="b-navy" x="228" y="194" width="24.1" height="24" rx="2"/>
+<text class="c-ink" x="260.107" y="212" font-size="18" font-weight="700">251</text>
+<line class="c-flow" x1="28" x2="28" y1="218" y2="236"/>
+<path class="c-arrow" d="M28,242 l-6,-9 h12 z"/>
+<circle class="b-navy" cx="28" cy="258" r="14"/>
+<text class="c-inv" x="28" y="264" font-size="17" font-weight="700" text-anchor="middle">4</text>
+<text class="c-ink" x="50" y="260" font-size="17" font-weight="700">Offshore substation</text>
+<text class="c-mut" x="50" y="280" font-size="15">raises the voltage</text>
+<rect class="b-navy" x="228" y="250" width="23.3" height="24" rx="2"/>
+<text class="c-ink" x="259.339" y="268" font-size="18" font-weight="700">243</text>
+<line class="c-flow" x1="28" x2="28" y1="274" y2="292"/>
+<path class="c-arrow" d="M28,298 l-6,-9 h12 z"/>
+<circle class="b-navy" cx="28" cy="314" r="14"/>
+<text class="c-inv" x="28" y="320" font-size="17" font-weight="700" text-anchor="middle">5</text>
+<text class="c-ink" x="50" y="316" font-size="17" font-weight="700">Export cable</text>
+<text class="c-mut" x="50" y="336" font-size="15">brings power ashore</text>
+<rect class="b-navy" x="228" y="306" width="21.8" height="24" rx="2"/>
+<text class="c-ink" x="257.802" y="324" font-size="18" font-weight="700">227</text>
+<text class="c-ink" x="16" y="376" font-size="18" font-weight="700">And the work that is not hardware</text>
+<text class="c-ink" x="50" y="408" font-size="17" font-weight="700">Installation</text>
+<text class="c-mut" x="50" y="428" font-size="15">putting it in place</text>
+<rect class="b-hatch" x="228" y="398" width="79.7" height="24" rx="2"/>
+<text class="c-ink" x="315.718" y="416" font-size="18" font-weight="700">830</text>
+<text class="c-ink" x="50" y="462" font-size="17" font-weight="700">Development, lease</text>
+<text class="c-mut" x="50" y="482" font-size="15">permits and the site</text>
+<rect class="b-hatch" x="228" y="452" width="27.9" height="24" rx="2"/>
+<text class="c-ink" x="263.853" y="470" font-size="18" font-weight="700">290</text>
+<text class="c-ink" x="50" y="516" font-size="17" font-weight="700">Risk and finance</text>
+<text class="c-mut" x="50" y="536" font-size="15">contingency, interest</text>
+<rect class="b-hatch" x="228" y="506" width="97.2" height="24" rx="2"/>
+<text class="c-ink" x="333.198" y="524" font-size="18" font-weight="700">1,012</text>
+<rect class="b-navy" x="16" y="562" width="448.0" height="62" rx="4"/>
+<text class="c-inv" x="240" y="588" font-size="20" font-weight="700" text-anchor="middle">Total: USD 5,411 per kW</text>
+<text class="c-inv" x="240" y="612" font-size="17" text-anchor="middle">Hardware is 61% of it. The turbine is 33%.</text>
+</svg>
+<figcaption><p class="fig-title">Figure 1. The chain from turbine to shore, with the cost of each piece</p>
+NREL fixed-bottom reference farm, 600 MW, 2023 USD per kW <a href="#ref-1">[1]</a>. Solid bars are hardware and outlined bars are work, land and finance. "Foundation" includes scour protection. The rounded lines add to 5,412. Voltage is the typical value in the BVG guide <a href="#ref-24">[24]</a>. <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/infographics/offshore-wind-part-1c.png">Open the infographic as an image</a>.</figcaption>
+</figure>
+
+<h2>1. The turbine makes the power</h2>
+<p>The turbine is the rotor, the nacelle behind it and the tower. In the NREL farm it costs USD 1,770 per kW, a third of the total <a href="#ref-1">[1]</a>. Offshore machines are growing. The average new one in 2023 was 9.7 MW with a 183 m rotor <a href="#ref-4">[4]</a>, and the market is moving to 12 to 15 MW <a href="#ref-1">[1]</a>.</p>
+<p>Bigger turbines mean fewer foundations and fewer trips offshore. They also need bigger ports and vessels.</p>
+
+<h2>2. The foundation holds it up</h2>
+<p>In shallow and medium depths the turbine stands on a monopile, one large steel tube driven into the seabed, or on a jacket, a steel frame on several piles. Rock around the base stops the current from scouring the seabed away.</p>
+<p>In deep water the turbine floats on a hull held by mooring lines and anchors. That costs more. NREL's floating case, in 739 m of water, comes to USD 7,349 per kW against USD 5,411 for the fixed farm <a href="#ref-1">[1]</a>.</p>
+
+<h2>3. Array cables collect the power</h2>
+<p>Cables at 66 kV link the turbines in strings <a href="#ref-24">[24]</a>. With 15 MW turbines seven rotor diameters apart, each hop is at least 1.5 km <a href="#ref-24">[24]</a>.</p>
+<p>The cable rating sets how many turbines can share a string. Typical 66 kV designs carry 90 MVA <a href="#ref-26">[26]</a>. Five 15 MW turbines need 78.9 MVA at a power factor of 0.95, so they fit. Six need 94.7 MVA, so they do not. <a href="#figure-2">Figure 2</a> shows a 360 MW farm laid out this way.</p>
+
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 430" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f2-t">Figure 2. Schematic layout of a generic 360 MW fixed-bottom offshore wind farm</title>
+<desc id="f2-d">Plan view, not to scale. Four strings of five 15 MW turbines and one string of four supply 360 MW. At 0.95 power factor, each five-turbine string carries 78.9 MVA at full output and the shorter string carries 63.2 MVA. Each string is joined by a 66 kV array cable to an offshore substation. Turbines are spaced about 7 rotor diameters apart, at least 1.5 km for a 224 m rotor. Two 220 kV HVAC export cables of about 300 MW each run from the offshore substation to a landfall and an onshore substation, which connects to the transmission grid. Notes state that HVDC export pays only beyond about 80 to 100 km or above about 1 GW, and that each turbine stands on a monopile or jacket, or on a moored floater in deep water.</desc>
+<rect class="c-bg" width="760" height="430"/>
+<rect class="sea" x="10" y="40" width="560" height="380" rx="4"/>
+<path class="land" d="M600 40 L750 40 L750 420 L600 420 Q585 330 596 230 Q606 140 600 40Z"/>
+<text class="c-mut" x="20" y="60">Sea</text><text class="c-mut" x="690" y="60">Land</text>
+<text class="c-mut" x="10" y="24">Plan view, not to scale. 24 x 15 MW = 360 MW.</text>
+<g class="array-string">
+<path class="cab-a" d="M50 100 L298 100 L456 193"/>
+<g class="pt"><title>Turbine, string 1: 15 MW on a monopile or jacket</title><circle class="wtg" cx="50" cy="100" r="7"/><path class="c-ink" d="M50 93L52 100L48 100Z"/></g>
+<g class="pt"><title>Turbine, string 1: 15 MW on a monopile or jacket</title><circle class="wtg" cx="112" cy="100" r="7"/><path class="c-ink" d="M112 93L114 100L110 100Z"/></g>
+<g class="pt"><title>Turbine, string 1: 15 MW on a monopile or jacket</title><circle class="wtg" cx="174" cy="100" r="7"/><path class="c-ink" d="M174 93L176 100L172 100Z"/></g>
+<g class="pt"><title>Turbine, string 1: 15 MW on a monopile or jacket</title><circle class="wtg" cx="236" cy="100" r="7"/><path class="c-ink" d="M236 93L238 100L234 100Z"/></g>
+<g class="pt"><title>Turbine, string 1: 15 MW on a monopile or jacket</title><circle class="wtg" cx="298" cy="100" r="7"/><path class="c-ink" d="M298 93L300 100L296 100Z"/></g>
+</g>
+<g class="array-string">
+<path class="cab-a" d="M50 152 L298 152 L456 199"/>
+<g class="pt"><title>Turbine, string 2: 15 MW on a monopile or jacket</title><circle class="wtg" cx="50" cy="152" r="7"/><path class="c-ink" d="M50 145L52 152L48 152Z"/></g>
+<g class="pt"><title>Turbine, string 2: 15 MW on a monopile or jacket</title><circle class="wtg" cx="112" cy="152" r="7"/><path class="c-ink" d="M112 145L114 152L110 152Z"/></g>
+<g class="pt"><title>Turbine, string 2: 15 MW on a monopile or jacket</title><circle class="wtg" cx="174" cy="152" r="7"/><path class="c-ink" d="M174 145L176 152L172 152Z"/></g>
+<g class="pt"><title>Turbine, string 2: 15 MW on a monopile or jacket</title><circle class="wtg" cx="236" cy="152" r="7"/><path class="c-ink" d="M236 145L238 152L234 152Z"/></g>
+<g class="pt"><title>Turbine, string 2: 15 MW on a monopile or jacket</title><circle class="wtg" cx="298" cy="152" r="7"/><path class="c-ink" d="M298 145L300 152L296 152Z"/></g>
+</g>
+<g class="array-string">
+<path class="cab-a" d="M50 204 L298 204 L456 205"/>
+<g class="pt"><title>Turbine, string 3: 15 MW on a monopile or jacket</title><circle class="wtg" cx="50" cy="204" r="7"/><path class="c-ink" d="M50 197L52 204L48 204Z"/></g>
+<g class="pt"><title>Turbine, string 3: 15 MW on a monopile or jacket</title><circle class="wtg" cx="112" cy="204" r="7"/><path class="c-ink" d="M112 197L114 204L110 204Z"/></g>
+<g class="pt"><title>Turbine, string 3: 15 MW on a monopile or jacket</title><circle class="wtg" cx="174" cy="204" r="7"/><path class="c-ink" d="M174 197L176 204L172 204Z"/></g>
+<g class="pt"><title>Turbine, string 3: 15 MW on a monopile or jacket</title><circle class="wtg" cx="236" cy="204" r="7"/><path class="c-ink" d="M236 197L238 204L234 204Z"/></g>
+<g class="pt"><title>Turbine, string 3: 15 MW on a monopile or jacket</title><circle class="wtg" cx="298" cy="204" r="7"/><path class="c-ink" d="M298 197L300 204L296 204Z"/></g>
+</g>
+<g class="array-string">
+<path class="cab-a" d="M50 256 L298 256 L456 211"/>
+<g class="pt"><title>Turbine, string 4: 15 MW on a monopile or jacket</title><circle class="wtg" cx="50" cy="256" r="7"/><path class="c-ink" d="M50 249L52 256L48 256Z"/></g>
+<g class="pt"><title>Turbine, string 4: 15 MW on a monopile or jacket</title><circle class="wtg" cx="112" cy="256" r="7"/><path class="c-ink" d="M112 249L114 256L110 256Z"/></g>
+<g class="pt"><title>Turbine, string 4: 15 MW on a monopile or jacket</title><circle class="wtg" cx="174" cy="256" r="7"/><path class="c-ink" d="M174 249L176 256L172 256Z"/></g>
+<g class="pt"><title>Turbine, string 4: 15 MW on a monopile or jacket</title><circle class="wtg" cx="236" cy="256" r="7"/><path class="c-ink" d="M236 249L238 256L234 256Z"/></g>
+<g class="pt"><title>Turbine, string 4: 15 MW on a monopile or jacket</title><circle class="wtg" cx="298" cy="256" r="7"/><path class="c-ink" d="M298 249L300 256L296 256Z"/></g>
+</g>
+<g class="array-string">
+<path class="cab-a" d="M112 308 L298 308 L456 217"/>
+<g class="pt"><title>Turbine, string 5: 15 MW on a monopile or jacket</title><circle class="wtg" cx="112" cy="308" r="7"/><path class="c-ink" d="M112 301L114 308L110 308Z"/></g>
+<g class="pt"><title>Turbine, string 5: 15 MW on a monopile or jacket</title><circle class="wtg" cx="174" cy="308" r="7"/><path class="c-ink" d="M174 301L176 308L172 308Z"/></g>
+<g class="pt"><title>Turbine, string 5: 15 MW on a monopile or jacket</title><circle class="wtg" cx="236" cy="308" r="7"/><path class="c-ink" d="M236 301L238 308L234 308Z"/></g>
+<g class="pt"><title>Turbine, string 5: 15 MW on a monopile or jacket</title><circle class="wtg" cx="298" cy="308" r="7"/><path class="c-ink" d="M298 301L300 308L296 308Z"/></g>
+</g>
+<g class="pt"><title>Offshore substation: steps 66 kV up to 220 kV</title><rect class="oss" x="456" y="191" width="28" height="28" rx="3"/></g>
+<text class="c-ink c-halo" font-weight="600" x="480" y="264" text-anchor="middle">Offshore substation</text>
+<text class="c-mut c-halo" font-size="11.5" x="480" y="280" text-anchor="middle">66 kV to 220 kV</text>
+<path class="cab-e" d="M484 199 C540 199 570 229 640 229"/>
+<path class="cab-e" d="M484 211 C540 211 570 241 640 241"/>
+<rect class="oss" x="640" y="215" width="36" height="40" rx="3"/>
+<text class="c-ink" font-weight="600" x="658" y="276" text-anchor="middle">Onshore</text>
+<text class="c-ink" font-weight="600" x="658" y="292" text-anchor="middle">substation</text>
+<line class="c-flow" x1="676" y1="235" x2="742" y2="235"/>
+<text class="c-mut" font-size="11.5" x="709" y="226" text-anchor="middle">to grid</text>
+<text class="c-mut" font-size="11.5" x="604" y="320">landfall</text>
+<line class="c-flow" x1="50" y1="80" x2="112" y2="80"/>
+<text class="c-ink" font-size="11.5" x="50" y="74">about 7 rotor diameters (1.5 km or more)</text>
+<text class="c-ink" font-size="11.5" x="50" y="350">Four strings of 5 turbines and one string of 4, each on a 66 kV array cable</text>
+<text class="c-ink" font-size="11.5" x="50" y="368">At 0.95 power factor, each string carries 78.9 or 63.2 MVA at full output (90 MVA rating).</text>
+<text class="c-ink" font-size="11.5" x="420" y="140">2 x 220 kV HVAC export</text>
+<text class="c-ink" font-size="11.5" x="420" y="156">about 300 MW per circuit</text>
+<text class="c-mut" font-size="11.5" x="50" y="396">HVDC export pays only beyond about 80 to 100 km, or above about 1 GW.</text>
+<text class="c-mut" font-size="11.5" x="50" y="412">In deep water, moored floaters use dynamic array cables.</text>
+<line class="cab-a" x1="330" y1="20" x2="356" y2="20"/><text class="c-ink" x="362" y="24">Array cable</text>
+<line class="cab-e" x1="460" y1="20" x2="486" y2="20"/><text class="c-ink" x="492" y="24">Export cable</text>
+<circle class="wtg" cx="600" cy="20" r="6"/><text class="c-ink" x="612" y="24">Turbine</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Schematic layout of a generic 360 MW fixed-bottom offshore wind farm</p>
+The layout illustrates a 90 MVA cable rating <a href="#ref-26">[26]</a> at an assumed power factor of 0.95. It omits losses and cable charging. Actual string capacity depends on the route, burial conditions and thermal limits. The BVG guide gives typical spacing, voltages and export capacity <a href="#ref-24">[24]</a>, <a href="#ref-25">[25]</a>.</figcaption>
+</figure>
+
+<h2>4. The substation and export cable bring it ashore</h2>
+<p>An offshore substation raises the voltage so that less power is lost on the way to land. A typical 220 kV alternating current cable carries about 300 MW <a href="#ref-25">[25]</a>. Direct current pays only beyond about 80 to 100 km, or for projects above about 1 GW <a href="#ref-25">[25]</a>.</p>
+
+<h2>5. Then someone has to install it</h2>
+<p>Installation costs USD 830 per kW, more than the foundation itself <a href="#ref-1">[1]</a>. It takes two to three years per project and uses more than 25 types of vessel <a href="#ref-4">[4]</a>. Weather decides the pace, because each lift needs a calm enough window.</p>
+
+<h2>6. The costs nobody sees</h2>
+<p>Contingency, construction finance, insurance, commissioning and a decommissioning provision add USD 1,012 per kW, or 19% <a href="#ref-1">[1]</a>. They grow with risk. A farm that investors see as risky costs more even when the steel is the same.</p>
+
+<figure id="figure-3">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 510" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f3-t">Figure 3. Capital cost of the NREL fixed-bottom reference farm by item, 2023 USD per kW</title>
+<desc id="f3-d">Horizontal bar chart, largest first. Total 5,411 US dollars per kW in 2023 money for a 600 MW farm of 12 MW turbines in 34 m of water. Turbine 1,770 (33%); balance of system 2,629 (49%); financial and soft costs 1,012 (19%). Items in USD per kW: Turbine (rotor, nacelle, tower) 1,770; Installation 830; Substructure (foundation) 764; Installation contingency 289; Array cable system 251; Offshore substation 243; Construction financing 240; Procurement contingency 228; Export cable system 227; Lease price 167; Decommissioning 145; Project development 123; Construction insurance 55; Commissioning 55; Scour protection 25.</desc>
+<rect class="c-bg" width="760" height="510"/>
+<rect class="g-tur" x="20" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="38" y="25">Turbine 1,770 (33%)</text>
+<rect class="g-bos" x="265" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="283" y="25">Balance of system 2,629 (49%)</text>
+<rect class="g-soft" x="510" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="528" y="25">Financial and soft 1,012 (19%)</text>
+<text class="c-mut" x="20" y="48">2023 USD per kW. Total 5,411. Share of total after each value.</text>
+<line class="c-grid" x1="250.0" x2="250.0" y1="58" y2="454"/>
+<text class="c-mut" x="250.0" y="472" text-anchor="middle">0</text>
+<line class="c-grid" x1="360.0" x2="360.0" y1="58" y2="454"/>
+<text class="c-mut" x="360.0" y="472" text-anchor="middle">500</text>
+<line class="c-grid" x1="470.0" x2="470.0" y1="58" y2="454"/>
+<text class="c-mut" x="470.0" y="472" text-anchor="middle">1,000</text>
+<line class="c-grid" x1="580.0" x2="580.0" y1="58" y2="454"/>
+<text class="c-mut" x="580.0" y="472" text-anchor="middle">1,500</text>
+<line class="c-grid" x1="690.0" x2="690.0" y1="58" y2="454"/>
+<text class="c-mut" x="690.0" y="472" text-anchor="middle">2,000</text>
+<rect class="c-band" x="0" y="64" width="760" height="26"/>
+<g class="pt"><title>Turbine (rotor, nacelle, tower): 1,770 USD/kW, 32.7% of 5,411 (Turbine)</title>
+<rect class="hit" x="0" y="64" width="760" height="26"/>
+<text class="c-ink" x="240" y="81" text-anchor="end">Turbine (rotor, nacelle, tower)</text>
+<rect class="g-tur" x="250" y="69" width="389.4" height="16" rx="2"/>
+<text class="c-ink" x="645.4" y="81">1,770 (33%)</text></g>
+<g class="pt"><title>Installation: 830 USD/kW, 15.3% of 5,411 (Balance of system)</title>
+<rect class="hit" x="0" y="90" width="760" height="26"/>
+<text class="c-ink" x="240" y="107" text-anchor="end">Installation</text>
+<rect class="g-bos" x="250" y="95" width="182.6" height="16" rx="2"/>
+<text class="c-ink" x="438.6" y="107">830 (15%)</text></g>
+<rect class="c-band" x="0" y="116" width="760" height="26"/>
+<g class="pt"><title>Substructure (foundation): 764 USD/kW, 14.1% of 5,411 (Balance of system)</title>
+<rect class="hit" x="0" y="116" width="760" height="26"/>
+<text class="c-ink" x="240" y="133" text-anchor="end">Substructure (foundation)</text>
+<rect class="g-bos" x="250" y="121" width="168.1" height="16" rx="2"/>
+<text class="c-ink" x="424.1" y="133">764 (14%)</text></g>
+<g class="pt"><title>Installation contingency: 289 USD/kW, 5.3% of 5,411 (Financial and soft costs)</title>
+<rect class="hit" x="0" y="142" width="760" height="26"/>
+<text class="c-ink" x="240" y="159" text-anchor="end">Installation contingency</text>
+<rect class="g-soft" x="250" y="147" width="63.6" height="16" rx="2"/>
+<text class="c-ink" x="319.6" y="159">289 (5%)</text></g>
+<rect class="c-band" x="0" y="168" width="760" height="26"/>
+<g class="pt"><title>Array cable system: 251 USD/kW, 4.6% of 5,411 (Balance of system)</title>
+<rect class="hit" x="0" y="168" width="760" height="26"/>
+<text class="c-ink" x="240" y="185" text-anchor="end">Array cable system</text>
+<rect class="g-bos" x="250" y="173" width="55.2" height="16" rx="2"/>
+<text class="c-ink" x="311.2" y="185">251 (5%)</text></g>
+<g class="pt"><title>Offshore substation: 243 USD/kW, 4.5% of 5,411 (Balance of system)</title>
+<rect class="hit" x="0" y="194" width="760" height="26"/>
+<text class="c-ink" x="240" y="211" text-anchor="end">Offshore substation</text>
+<rect class="g-bos" x="250" y="199" width="53.5" height="16" rx="2"/>
+<text class="c-ink" x="309.5" y="211">243 (4%)</text></g>
+<rect class="c-band" x="0" y="220" width="760" height="26"/>
+<g class="pt"><title>Construction financing: 240 USD/kW, 4.4% of 5,411 (Financial and soft costs)</title>
+<rect class="hit" x="0" y="220" width="760" height="26"/>
+<text class="c-ink" x="240" y="237" text-anchor="end">Construction financing</text>
+<rect class="g-soft" x="250" y="225" width="52.8" height="16" rx="2"/>
+<text class="c-ink" x="308.8" y="237">240 (4%)</text></g>
+<g class="pt"><title>Procurement contingency: 228 USD/kW, 4.2% of 5,411 (Financial and soft costs)</title>
+<rect class="hit" x="0" y="246" width="760" height="26"/>
+<text class="c-ink" x="240" y="263" text-anchor="end">Procurement contingency</text>
+<rect class="g-soft" x="250" y="251" width="50.2" height="16" rx="2"/>
+<text class="c-ink" x="306.2" y="263">228 (4%)</text></g>
+<rect class="c-band" x="0" y="272" width="760" height="26"/>
+<g class="pt"><title>Export cable system: 227 USD/kW, 4.2% of 5,411 (Balance of system)</title>
+<rect class="hit" x="0" y="272" width="760" height="26"/>
+<text class="c-ink" x="240" y="289" text-anchor="end">Export cable system</text>
+<rect class="g-bos" x="250" y="277" width="49.9" height="16" rx="2"/>
+<text class="c-ink" x="305.9" y="289">227 (4%)</text></g>
+<g class="pt"><title>Lease price: 167 USD/kW, 3.1% of 5,411 (Balance of system)</title>
+<rect class="hit" x="0" y="298" width="760" height="26"/>
+<text class="c-ink" x="240" y="315" text-anchor="end">Lease price</text>
+<rect class="g-bos" x="250" y="303" width="36.7" height="16" rx="2"/>
+<text class="c-ink" x="292.7" y="315">167 (3%)</text></g>
+<rect class="c-band" x="0" y="324" width="760" height="26"/>
+<g class="pt"><title>Decommissioning: 145 USD/kW, 2.7% of 5,411 (Financial and soft costs)</title>
+<rect class="hit" x="0" y="324" width="760" height="26"/>
+<text class="c-ink" x="240" y="341" text-anchor="end">Decommissioning</text>
+<rect class="g-soft" x="250" y="329" width="31.9" height="16" rx="2"/>
+<text class="c-ink" x="287.9" y="341">145 (3%)</text></g>
+<g class="pt"><title>Project development: 123 USD/kW, 2.3% of 5,411 (Balance of system)</title>
+<rect class="hit" x="0" y="350" width="760" height="26"/>
+<text class="c-ink" x="240" y="367" text-anchor="end">Project development</text>
+<rect class="g-bos" x="250" y="355" width="27.1" height="16" rx="2"/>
+<text class="c-ink" x="283.1" y="367">123 (2%)</text></g>
+<rect class="c-band" x="0" y="376" width="760" height="26"/>
+<g class="pt"><title>Construction insurance: 55 USD/kW, 1.0% of 5,411 (Financial and soft costs)</title>
+<rect class="hit" x="0" y="376" width="760" height="26"/>
+<text class="c-ink" x="240" y="393" text-anchor="end">Construction insurance</text>
+<rect class="g-soft" x="250" y="381" width="12.1" height="16" rx="2"/>
+<text class="c-ink" x="268.1" y="393">55 (1%)</text></g>
+<g class="pt"><title>Commissioning: 55 USD/kW, 1.0% of 5,411 (Financial and soft costs)</title>
+<rect class="hit" x="0" y="402" width="760" height="26"/>
+<text class="c-ink" x="240" y="419" text-anchor="end">Commissioning</text>
+<rect class="g-soft" x="250" y="407" width="12.1" height="16" rx="2"/>
+<text class="c-ink" x="268.1" y="419">55 (1%)</text></g>
+<rect class="c-band" x="0" y="428" width="760" height="26"/>
+<g class="pt"><title>Scour protection: 25 USD/kW, 0.5% of 5,411 (Balance of system)</title>
+<rect class="hit" x="0" y="428" width="760" height="26"/>
+<text class="c-ink" x="240" y="445" text-anchor="end">Scour protection</text>
+<rect class="g-bos" x="250" y="433" width="5.5" height="16" rx="2"/>
+<text class="c-ink" x="261.5" y="445">25 (0%)</text></g>
+<line class="c-base" x1="250" x2="250" y1="58" y2="454"/>
+<text class="c-ink" x="470.0" y="498" text-anchor="middle">USD per kW of installed capacity (2023 money)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. Capital cost of the NREL fixed-bottom reference farm by item, 2023 USD per kW</p>
+600 MW, 12 MW turbines, 34 m water depth, 50 km export cable. Values as published; the balance of system lines sum to 2,630 against a published subtotal of 2,629 because of rounding. One slide in the same deck prints the total as 5,441; the itemised table gives 5,411. Source: NREL, Cost of Wind Energy Review: 2024 Edition <a href="#ref-1">[1]</a>.</figcaption>
+</figure>
+
+<h2>Only the turbine share holds elsewhere</h2>
+<p>A UK reference farm of 1,000 MW in 50 m of water also gives the turbine about a third, 35% <a href="#ref-2">[2]</a>. Installation and commissioning take 29% there, against 15% for installation in the US case. The electrical system takes 18.2% against 13.3%, partly because the UK figure includes the onshore substation <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>. The two studies draw their boundaries differently, so compare shares with care.</p>
+<p>For an engineer, the message is where to look. Foundations, cables, the substation and installation are USD 2,340 per kW, 43% of the farm <a href="#ref-1">[1]</a>. Those are familiar offshore engineering problems. <a href="offshore-wind-farms-what-goes-in-cost-and-limits/farm-elements-costs-and-constraints.html">Appendix B</a> has the UK table line by line, and <a href="offshore-wind-farms-what-goes-in-cost-and-limits/bottom-up-model-method-and-results.html#c9">Appendix C</a> pairs each element with an engineering check.</p>
+
+<section class="end" aria-labelledby="next">
+<h2 id="next">Read on</h2>
+<ul>
+<li>Next, Part 1D: <a href="why-offshore-wind-projects-stalled-and-what-limits-them.html">Why offshore wind projects stalled, and what still limits them</a>.</li>
+<li>The short overview, Part 1A: <a href="offshore-wind-farms-what-goes-in-cost-and-limits.html">What an offshore wind farm costs, and what decides if it gets built</a>.</li>
+</ul>
+<h3 id="appendices">Appendices: the detail behind the numbers</h3>
+<ul>
+<li>Appendix A: <a href="offshore-wind-farms-what-goes-in-cost-and-limits/history-land-deals-and-drivers.html">How wind got here: policy, land deals, leases and drivers</a></li>
+<li>Appendix B: <a href="offshore-wind-farms-what-goes-in-cost-and-limits/farm-elements-costs-and-constraints.html">Farm elements, cost tables and constraints</a></li>
+<li>Appendix C: <a href="offshore-wind-farms-what-goes-in-cost-and-limits/bottom-up-model-method-and-results.html">The bottom-up farm model: method, inputs and results</a></li>
+<li>Appendix D: <a href="offshore-wind-farms-what-goes-in-cost-and-limits/sources-limits-and-series-map.html">Sources, limits and series map</a></li>
+</ul>
+</section>
+
+<p class="tagline">Make engineering enjoyable again</p>
+<p class="signoff">Revised draft for owner review, 18 Dec 2026</p>
+
+<section class="end" aria-labelledby="references">
+<h2 id="references">Sources</h2>
+<p class="small">Numbers match the <a href="offshore-wind-farms-what-goes-in-cost-and-limits/sources-limits-and-series-map.html#references">full source list in Appendix D</a>. Company and press figures are as announced, in nominal money of the date shown.</p>
+<ol class="refs">
+<li value="1" id="ref-1">T. Stehly, P. Duffy and D. Mulas Hernando, <em>Cost of Wind Energy Review: 2024 Edition</em>, NREL/PR-5000-91775, National Renewable Energy Laboratory, 26 November 2024, fixed-bottom and floating reference project tables, slides 37 and 40 (2023 USD). <a href="https://www.osti.gov/servlets/purl/2479271">https://www.osti.gov/servlets/purl/2479271</a>. Accessed 16 December 2026.</li>
+<li value="2" id="ref-2">BVG Associates for ORE Catapult, The Crown Estate, Crown Estate Scotland and others, <em>Guide to an offshore wind farm</em>, "Wind farm costs" (costs calculated in 2025, 2024 GBP), undated web edition. <a href="https://guidetoanoffshorewindfarm.com/wind-farm-costs/">https://guidetoanoffshorewindfarm.com/wind-farm-costs/</a>. Accessed 16 December 2026.</li>
+<li value="4" id="ref-4">A. McCoy et al., <em>Offshore Wind Market Report: 2024 Edition</em>, NREL/TP-5000-90525, US Department of Energy and NREL, August 2024. <a href="https://www.osti.gov/servlets/purl/2434294">https://www.osti.gov/servlets/purl/2434294</a>. Accessed 15 December 2026.</li>
+<li value="24" id="ref-24">BVG Associates, <em>Guide to an offshore wind farm</em>, "B.1.2 Array cable". <a href="https://guidetoanoffshorewindfarm.com/guide/b-balance-of-plant/b-1-cables/b-1-2-array-cable/">https://guidetoanoffshorewindfarm.com/guide/b-balance-of-plant/b-1-cables/b-1-2-array-cable/</a>. Accessed 15 December 2026.</li>
+<li value="25" id="ref-25">BVG Associates, <em>Guide to an offshore wind farm</em>, "B.1.1 Export cable". <a href="https://guidetoanoffshorewindfarm.com/guide/b-balance-of-plant/b-1-cables/b-1-1-export-cable/">https://guidetoanoffshorewindfarm.com/guide/b-balance-of-plant/b-1-cables/b-1-1-export-cable/</a>. Accessed 15 December 2026.</li>
+<li value="26" id="ref-26">Prysmian, <em>66 kV Submarine Cable Systems for Offshore Wind</em>, Table 1, March 2024. <a href="https://www.prysmian.com/sites/www.prysmian.com/files/2024-03/leaflet_submarine_epr_66%20Kv_%20final_0.pdf">https://www.prysmian.com/sites/www.prysmian.com/files/2024-03/leaflet_submarine_epr_66%20Kv_%20final_0.pdf</a>. Accessed 16 December 2026.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

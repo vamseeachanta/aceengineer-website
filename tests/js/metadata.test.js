@@ -411,7 +411,8 @@ test('source metadata meets the required coverage floors', () => {
   // plus US offshore injury rates and causes (HSE2), wait on weather (offshore installation optimization Part 2)
   // and run, rerate or repair (fitness-for-service Part 1).
   // plus the engineering calculations inside ChatGPT and Claude article (MCP server report).
-  expect(sources).toHaveLength(181);
+  // plus the offshore wind farms article in five parts (1A to 1E) and four appendices (A to D).
+  expect(sources).toHaveLength(190);
   // Count matches as we parse so only the built site stays in memory.
   const { DOMParser } = new JSDOM().window;
   const parser = new DOMParser();
@@ -427,6 +428,226 @@ test('source metadata meets the required coverage floors', () => {
     }
   }
   for (const count of Object.values(counts)) expect(count).toBeGreaterThanOrEqual(107);
+});
+
+describe('offshore wind article', () => {
+  const SLUG = 'offshore-wind-farms-what-goes-in-cost-and-limits';
+  const PARTS = {
+    '1A': SLUG,
+    '1B': 'how-wind-got-here-from-west-texas-to-the-open-sea',
+    '1C': 'what-goes-into-an-offshore-wind-farm-piece-by-piece',
+    '1D': 'why-offshore-wind-projects-stalled-and-what-limits-them',
+    '1E': 'building-an-offshore-wind-farm-model-from-the-bottom-up',
+  };
+  const APPENDICES = {
+    A: `${SLUG}/history-land-deals-and-drivers`,
+    B: `${SLUG}/farm-elements-costs-and-constraints`,
+    C: `${SLUG}/bottom-up-model-method-and-results`,
+    D: `${SLUG}/sources-limits-and-series-map`,
+  };
+  const pageOf = key => `blog/${PARTS[key] || APPENDICES[key]}.html`;
+  const docOf = key => documents.get(pageOf(key));
+  const copy = (key, selector) => docOf(key).querySelector(selector).textContent.replace(/\s+/g, ' ');
+  const all = [...Object.keys(PARTS), ...Object.keys(APPENDICES)];
+  const dataDir = path.join(__dirname, '../../assets/articles', SLUG, 'data');
+  const readJson = name => JSON.parse(fs.readFileSync(path.join(dataDir, name), 'utf8'));
+
+  // Words of story text: no figures, tables, notes, navigation, series links or sources.
+  const proseWords = key => {
+    const article = docOf(key).querySelector('article').cloneNode(true);
+    article.querySelectorAll('figure, table, nav, section.end, .label, .masthead-line, .tagline, .signoff, .tnote, .small, .follow')
+      .forEach(node => node.remove());
+    return article.textContent.replace(/\[\d+\]/g, '').split(/\s+/).filter(word => /\w/.test(word)).length;
+  };
+
+  test.each(all)('%s keeps editorial material out of the published copy', key => {
+    const doc = docOf(key);
+    expect(doc.querySelector('article :is(.li-box, #linkedin, aside.series)')).toBeNull();
+    const body = copy(key, 'article').replace(copy(key, '.signoff'), '');
+    expect(body).not.toMatch(/owner review|\[link\]|\(planned\)|forthcoming|tool road map/i);
+    expect(doc.querySelector('article').innerHTML).not.toMatch(/Owner request/i);
+    expect(copy(key, '.signoff')).toMatch(/^(Approved: Vamsee Achanta|Revised draft for owner review), \d{1,2} [A-Z][a-z]{2} 2026$/);
+    expect(fs.existsSync(path.join(__dirname, '../../docs/series/offshore-wind.md'))).toBe(false);
+  });
+
+  test.each([['1A', 400, 700], ['1B', 500, 900], ['1C', 500, 900], ['1D', 500, 900], ['1E', 500, 900]])(
+    '%s is a short read: %i to %i words, an infographic first and at most three figures', (key, low, high) => {
+      const doc = docOf(key);
+      expect(proseWords(key)).toBeGreaterThanOrEqual(low);
+      expect(proseWords(key)).toBeLessThanOrEqual(high);
+      const figures = [...doc.querySelectorAll('article figure')];
+      expect(figures.length).toBeLessThanOrEqual(3);
+      expect(figures.map(f => f.id)).toEqual(figures.map((_, i) => `figure-${i + 1}`));
+      expect(figures[0].querySelector('svg.info')).not.toBeNull();
+      expect(doc.querySelectorAll('article table').length).toBeLessThanOrEqual(1);
+      expect(copy(key, 'article h1 + .masthead-line')).toContain('The Deckhand Chronicles is the AceEngineer newsletter');
+      expect(copy(key, 'article .tagline')).toBe('Make engineering enjoyable again');
+      expect(copy(key, 'article .answer')).toMatch(/^In one line: /);
+      expect(figures[0].querySelector(`a[href$="infographics/offshore-wind-part-${key.toLowerCase()}.png"]`)).not.toBeNull();
+    });
+
+  test('the lead post names every other part and every appendix', () => {
+    const hrefs = [...docOf('1A').querySelectorAll('section[aria-labelledby="next"] a')].map(a => a.getAttribute('href'));
+    expect(hrefs).toEqual([...Object.values(PARTS).slice(1), ...Object.values(APPENDICES)].map(slug => `${slug}.html`));
+  });
+
+  test.each(all)('%s: every link to a figure, table, section, source or sibling page resolves', key => {
+    const here = pageOf(key);
+    for (const a of docOf(key).querySelectorAll('article a[href]')) {
+      const href = a.getAttribute('href');
+      if (/^https?:/.test(href)) continue;
+      const [file, hash] = href.split('#');
+      const target = file ? path.posix.join(path.posix.dirname(here), file) : here;
+      if (!target.endsWith('.html')) {
+        expect([href, fs.existsSync(path.join(__dirname, '../..', target))]).toEqual([href, true]);
+        continue;
+      }
+      expect([href, documents.has(target)]).toEqual([href, true]);
+      if (hash) expect([href, documents.get(target).getElementById(hash) !== null]).toEqual([href, true]);
+    }
+  });
+
+  test('every part lists its own sources with the numbers of the full list', () => {
+    const full = new Map([...docOf('D').querySelectorAll('.refs li')].map(li => [li.id, li.innerHTML]));
+    expect(full.size).toBe(92);
+    for (const key of Object.keys(PARTS)) {
+      const items = [...docOf(key).querySelectorAll('.refs li')];
+      expect(items.length).toBeGreaterThan(0);
+      for (const li of items) {
+        expect(`ref-${li.getAttribute('value')}`).toBe(li.id);
+        expect(li.innerHTML).toBe(full.get(li.id));
+      }
+    }
+  });
+
+  test('the series map keeps the numbers of the other parts', () => {
+    const now = [...docOf('D').querySelectorAll('#road .rm-now li')].map(li => li.textContent);
+    expect(now.map(text => text.match(/^Part (\w+):/)[1])).toEqual(Object.keys(PARTS));
+    const planned = [...docOf('D').querySelectorAll('#road .rm-next li')].map(li => li.textContent);
+    expect(planned.map(text => Number(text.match(/^Part (\d+):/)[1]))).toEqual([0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    const status = [...docOf('D').querySelectorAll('#table-d1 tbody tr')].map(row => row.cells[row.cells.length - 1].textContent);
+    expect(status.every(s => ['On the site', 'Planned'].includes(s))).toBe(true);
+    expect(status.filter(s => s === 'On the site')).toHaveLength(3);
+    for (const n of [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) expect(copy('D', '#table-d1')).toContain(`Part ${n}.`);
+  });
+
+  test('the 360 MW layout stays within the 90 MVA cable rating at 0.95 power factor', () => {
+    const sizes = [...docOf('1C').querySelectorAll('#figure-2 .array-string')]
+      .map(string => string.querySelectorAll('circle.wtg').length);
+    expect(sizes.reduce((sum, count) => sum + count * 15, 0)).toBe(360);
+    for (const count of new Set(sizes)) {
+      const mva = count * 15 / 0.95;
+      expect(mva).toBeLessThanOrEqual(90);
+      expect(copy('1C', '#figure-2 desc')).toContain(`${mva.toFixed(1)} MVA`);
+    }
+  });
+
+  test('uses the inclusive BVG total for the electrical share', () => {
+    const costs = new Map([...docOf('B').querySelectorAll('#table-b1 tbody tr')]
+      .filter(row => row.cells.length === 3)
+      .map(row => [row.cells[0].textContent, Number(row.cells[1].textContent.replace(/,/g, ''))]));
+    const total = costs.get('Total capital cost');
+    expect(total).toBe(3470000);
+    expect(copy('1A', 'article')).toContain('GBP 3.47 million per MW');
+    expect(copy('B', '#table-b2')).toMatch(/GBP 3\.47 million per MW[^.]*including contingency and insurance/i);
+    expect(copy('B', '#table-b1 + .tnote')).toContain('includes GBP 343,000 per MW');
+    expect(copy('B', '#table-b1')).not.toContain('343,000');
+    expect(copy('B', '#table-b3')).toContain('GBP 5,000 per MW for geotechnical surveys');
+
+    const electrical = ['Array cable', 'Export cable', 'Offshore substation', 'Onshore substation']
+      .reduce((sum, name) => sum + costs.get(name), 0);
+    expect(electrical).toBe(630000);
+    const share = `${(100 * electrical / total).toFixed(1)}%`;
+    expect(copy('B', 'article')).toContain(`GBP 630,000 per MW (${share})`);
+    expect(copy('1C', 'article')).toContain(share);
+  });
+
+  test('shows both AR7 fixed-bottom awards in the text and accessible timeline', () => {
+    for (const [key, selector] of [['B', 'article'], ['1D', '#figure-2 desc'], ['1D', '#figure-2 svg text'], ['1D', '#figure-2 .pt title']]) {
+      const text = [...docOf(key).querySelectorAll(selector)].map(node => node.textContent).join(' ');
+      expect(text).toContain('6,865 MW at GBP 91.20');
+      expect(text).toContain('1,380 MW at GBP 89.49');
+    }
+  });
+
+  test('quotes the bottom-up workflow results exactly as stored from digitalmodel', () => {
+    const r = readJson('bottom-up-workflow-results.json');
+    const sens = readJson('bottom-up-workflow-sensitivities.json');
+    const bench = readJson('horns-rev-1-benchmark.json');
+    const e = r.energy;
+    const pct = x => `${(100 * x).toFixed(1)}%`;
+    const usd = x => Math.round(x).toLocaleString('en-US');
+    const days = Math.round(r.installation.campaign.reduce((sum, op) => sum + op.elapsed_days, 0));
+    for (const key of ['1E', 'C']) {
+      const text = copy(key, 'article');
+      expect(text).toContain(`net capacity factor of ${pct(e.net_cf)}`);
+      expect(text).toContain(`${e.wakes[e.main_wake_model].wake_loss_pct.toFixed(1)}%`);
+      expect(text).toContain(`${usd(r.foundation.mass_t)} t`);
+      expect(text).toContain(`USD ${usd(r.cost.total_usd_per_kw)} per kW`);
+      expect(text).toContain(`USD ${Math.round(r.lcoe.fcr_usd_per_mwh)} per MWh`);
+      expect(text).toContain(`${r.resource.mean_speed_hub_ms.toFixed(2)} m/s`);
+      expect(text).toContain(`${days} days`);
+      expect(text).toMatch(new RegExp(`${Math.round(100 * r.cost.bottom_up_share)}% of (it|the cost) is built from quantities`));
+    }
+    const info = copy('1E', '#figure-1 svg');
+    for (const value of [pct(e.gross_cf), pct(e.net_cf), `${usd(r.foundation.mass_t)} t`, String(days), `USD ${usd(r.cost.total_usd_per_kw)}`]) {
+      expect(info).toContain(value);
+    }
+    expect(copy('C', 'article')).toContain(`gross capacity factor of ${pct(e.gross_cf)}`);
+    expect(copy('C', 'article')).toContain(`${r.foundation.f1_hz.toFixed(3)} Hz`);
+    const rows = [...docOf('C').querySelectorAll('#table-c6 tbody tr')].map(row => row.cells[0].textContent);
+    expect(rows).toEqual(sens.map(x => x.case));
+    expect(copy('1E', '#figure-2 desc')).toContain(bench.measured.map(v => v.toFixed(3)).join(', '));
+    expect([...docOf('C').querySelectorAll('#figure-c3 .pt')]).toHaveLength(r.farm.turbines);
+    const lines = [...docOf('C').querySelectorAll('#table-c5 tbody tr')].slice(0, -1).map(row => row.cells[0].textContent);
+    expect(lines).toEqual(r.cost.lines.map(x => x.line));
+  });
+
+  test('plots the stored EIA capacity series in Part 1B', () => {
+    const file = 'fig6-us-wind-capacity-onshore-offshore.csv';
+    expect(docOf('1B').querySelector(`#figure-2 a[href$="${file}"]`)).not.toBeNull();
+    const rows = fs.readFileSync(path.join(dataDir, file), 'utf8').trim().split('\n').slice(1).map(line => line.split(','));
+    const titles = [...docOf('1B').querySelectorAll('#figure-2 .pt title')].map(node => node.textContent);
+    expect(titles).toHaveLength(rows.length * 2);
+    for (const [year, on, off] of rows) {
+      expect(titles).toContain(`${year}: ${Math.round(Number(on)).toLocaleString('en-US')} MW at ${year === '2026' ? 'end of October 2026' : `end of ${year}`}`);
+      expect(titles).toContain(`${year}: ${Math.round(Number(off)).toLocaleString('en-US')} MW at ${year === '2026' ? 'end of October 2026' : `end of ${year}`}`);
+    }
+    const last = rows[rows.length - 1];
+    expect(Number(last[2])).toBe(1687);
+    expect(copy('1B', '#figure-1 svg')).toContain('1,687 MW');
+    expect(copy('1A', 'article')).toContain('1,687 MW');
+  });
+
+  test('plots the stored IRENA cost series in Part 1A', () => {
+    const file = 'irena_offshore_installed_cost_2010_2024.csv';
+    expect(docOf('1A').querySelector(`#figure-2 a[href$="${file}"]`)).not.toBeNull();
+    const rows = fs.readFileSync(path.join(dataDir, file), 'utf8').trim().split('\n').slice(1).map(line => line.split(','));
+    const titles = [...docOf('1A').querySelectorAll('#figure-2 .pt title')].map(node => node.textContent);
+    expect(titles).toEqual(rows.map(([year, cost]) => `${year}: USD ${Number(cost).toLocaleString('en-US')} per kW`));
+    const [first, last] = [rows[0], rows[rows.length - 1]].map(row => `USD ${Number(row[1]).toLocaleString('en-US')}`);
+    expect(copy('1A', 'article')).toContain(`from ${first} per kW in 2010 to ${last} in 2024`);
+  });
+
+  test('lists every stored policy event, dated and sourced, and charts ten of them', () => {
+    const lines = fs.readFileSync(path.join(dataDir, 'offshore_wind_policy_events.csv'), 'utf8').trim().split('\n').slice(1);
+    const rows = [...docOf('A').querySelectorAll('#table-a3 tbody tr')];
+    expect(rows).toHaveLength(lines.length);
+    for (const row of rows) {
+      expect(row.cells[0].textContent).toMatch(/^(\d{1,2} )?([A-Z][a-z]{2} )?20\d{2}$/);
+      expect(row.querySelectorAll('a[href*="#ref-"]').length).toBeGreaterThan(0);
+    }
+    const charted = docOf('1A').querySelectorAll('#figure-3 .pt');
+    expect(charted).toHaveLength(10);
+    expect(copy('1A', '#figure-3 figcaption')).toContain(`these and ${rows.length - charted.length} more`);
+    expect(docOf('1D').querySelector('article a[href$="#table-a3"]')).not.toBeNull();
+  });
+
+  test('the images linked from Part 1A are committed files', () => {
+    const images = [...docOf('1A').querySelectorAll('figure a[href$=".png"]')].map(a => path.basename(a.getAttribute('href')));
+    expect(images).toHaveLength(3);
+    for (const name of images) expect(fs.existsSync(path.join(dataDir, '../infographics', name))).toBe(true);
+  });
 });
 
 test('every built page has a nonempty meta description', () => {

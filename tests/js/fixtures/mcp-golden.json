@@ -3632,9 +3632,431 @@
     "passive_resistance_n_per_m": 50
    },
    "refused": "Input refused. positive passive_resistance_n_per_m requires passive_resistance_basis of initial_penetration or prior_loading"
+  },
+  {
+   "tool": "pipe_collapse",
+   "label": "X65 reference, 12.75 in OD, 0.5 in wall",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 21.628178005671646,
+     "yield_pressure_mpa": 35.149803921568626,
+     "elastic_collapse_pressure_mpa": 27.437112721053285,
+     "d_over_t": 25.5
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_collapse",
+   "label": "X65 thicker wall, yield pressure below elastic collapse pressure",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 66.94967659602251,
+     "yield_pressure_mpa": 70.29960784313725,
+     "elastic_collapse_pressure_mpa": 219.49690176842628,
+     "d_over_t": 12.75
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_collapse",
+   "label": "thin wall, custom modulus and Poisson ratio",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.01,
+    "smys_mpa": 450,
+    "youngs_modulus_mpa": 195000,
+    "poisson_ratio": 0.27
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 3.308013327336873,
+     "yield_pressure_mpa": 18.0,
+     "elastic_collapse_pressure_mpa": 3.365332758062777,
+     "d_over_t": 50.0
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_collapse",
+   "label": "equal yield and elastic collapse pressures at D/t = 25",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.02,
+    "smys_mpa": 360,
+    "youngs_modulus_mpa": 204750,
+    "poisson_ratio": 0.3
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 20.36467529817257,
+     "yield_pressure_mpa": 28.8,
+     "elastic_collapse_pressure_mpa": 28.800000000000004,
+     "d_over_t": 25.0
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_collapse",
+   "label": "zero bore",
+   "arguments": {
+    "outside_diameter_m": 0.1,
+    "wall_thickness_m": 0.05,
+    "smys_mpa": 450,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3
+   },
+   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m"
+  },
+  {
+   "tool": "corrosion_capacity",
+   "label": "X52 single defect, hand calculation",
+   "arguments": {
+    "outside_diameter_in": 30,
+    "wall_thickness_in": 0.375,
+    "defect_depth_in": 0.15,
+    "defect_length_in": 8,
+    "smts_psi": 66700
+   },
+   "outcome": {
+    "result": {
+     "capacity_pressure_psi": 1334.1940092246919,
+     "intact_pressure_psi": 1688.607594936709,
+     "d_over_t": 0.39999999999999997,
+     "Q": 1.6623945246407532
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)"
+    ]
+   }
+  },
+  {
+   "tool": "corrosion_capacity",
+   "label": "zero depth gives intact capacity",
+   "arguments": {
+    "outside_diameter_in": 30,
+    "wall_thickness_in": 0.375,
+    "defect_depth_in": 0,
+    "defect_length_in": 8,
+    "smts_psi": 66700
+   },
+   "outcome": {
+    "result": {
+     "capacity_pressure_psi": 1688.607594936709,
+     "intact_pressure_psi": 1688.607594936709,
+     "d_over_t": 0.0,
+     "Q": 1.6623945246407532
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)"
+    ]
+   }
+  },
+  {
+   "tool": "corrosion_capacity",
+   "label": "long axial defect",
+   "arguments": {
+    "outside_diameter_in": 24,
+    "wall_thickness_in": 0.625,
+    "defect_depth_in": 0.31,
+    "defect_length_in": 120,
+    "smts_psi": 82700
+   },
+   "outcome": {
+    "result": {
+     "capacity_pressure_psi": 2294.788539934941,
+     "intact_pressure_psi": 4422.459893048128,
+     "d_over_t": 0.496,
+     "Q": 17.28004629623428
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)"
+    ]
+   }
+  },
+  {
+   "tool": "corrosion_capacity",
+   "label": "maximum relative depth of 0.85",
+   "arguments": {
+    "outside_diameter_in": 12.75,
+    "wall_thickness_in": 0.5,
+    "defect_depth_in": 0.425,
+    "defect_length_in": 24,
+    "smts_psi": 77600
+   },
+   "outcome": {
+    "result": {
+     "capacity_pressure_psi": 1128.2610915493135,
+     "intact_pressure_psi": 6334.693877551021,
+     "d_over_t": 0.85,
+     "Q": 5.386038596659504
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)"
+    ]
+   }
+  },
+  {
+   "tool": "corrosion_capacity",
+   "label": "first binary64 depth above the limit",
+   "arguments": {
+    "outside_diameter_in": 12.75,
+    "wall_thickness_in": 0.5,
+    "defect_depth_in": 0.42500000000000004,
+    "defect_length_in": 24,
+    "smts_psi": 77600
+   },
+   "refused": "Input refused. defect_depth_in / wall_thickness_in (d/t) must be at most 0.85"
+  },
+  {
+   "tool": "sling_tension",
+   "label": "vertical legs share the load equally",
+   "arguments": {
+    "load_kn": 100,
+    "angle_from_vertical_deg": 0
+   },
+   "outcome": {
+    "result": {
+     "tension_per_leg_kn": 50.0,
+     "vertical_force_per_leg_kn": 50.0,
+     "left_horizontal_force_kn": -0.0,
+     "right_horizontal_force_kn": 0.0
+    },
+    "warnings": [],
+    "references": [
+     "Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)"
+    ]
+   }
+  },
+  {
+   "tool": "sling_tension",
+   "label": "inclined legs with a 3-4-5 triangle",
+   "arguments": {
+    "load_kn": 80,
+    "angle_from_vertical_deg": 36.86989764584402
+   },
+   "outcome": {
+    "result": {
+     "tension_per_leg_kn": 50.0,
+     "vertical_force_per_leg_kn": 40.0,
+     "left_horizontal_force_kn": -30.0,
+     "right_horizontal_force_kn": 30.0
+    },
+    "warnings": [],
+    "references": [
+     "Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)"
+    ]
+   }
+  },
+  {
+   "tool": "sling_tension",
+   "label": "each leg at 30 degrees from vertical",
+   "arguments": {
+    "load_kn": 100,
+    "angle_from_vertical_deg": 30
+   },
+   "outcome": {
+    "result": {
+     "tension_per_leg_kn": 57.735026918962575,
+     "vertical_force_per_leg_kn": 50.0,
+     "left_horizontal_force_kn": -28.867513459481284,
+     "right_horizontal_force_kn": 28.867513459481284
+    },
+    "warnings": [],
+    "references": [
+     "Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)"
+    ]
+   }
+  },
+  {
+   "tool": "sling_tension",
+   "label": "two binary64 steps below horizontal",
+   "arguments": {
+    "load_kn": 80,
+    "angle_from_vertical_deg": 89.99999999999997
+   },
+   "outcome": {
+    "result": {
+     "tension_per_leg_kn": 7.915751864380875e+16,
+     "vertical_force_per_leg_kn": 40.0,
+     "left_horizontal_force_kn": -7.915751864380875e+16,
+     "right_horizontal_force_kn": 7.915751864380875e+16
+    },
+    "warnings": [],
+    "references": [
+     "Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)"
+    ]
+   }
+  },
+  {
+   "tool": "sling_tension",
+   "label": "horizontal legs cannot support the load",
+   "arguments": {
+    "load_kn": 80,
+    "angle_from_vertical_deg": 90
+   },
+   "refused": "Input refused. angle_from_vertical_deg: must be less than 90"
+  },
+  {
+   "tool": "morison_pipe_loads",
+   "label": "coated pipe from the on-bottom stability test",
+   "arguments": {
+    "coated_diameter_m": 0.4239,
+    "water_velocity_m_s": 1,
+    "water_acceleration_m_s2": 0.5,
+    "water_density_kg_m3": 1025,
+    "cd": 0.7,
+    "cm": 3.29,
+    "cl": 0.9
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": 152.074125,
+     "inertia_n_per_m": 237.96138182644256,
+     "total_horizontal_n_per_m": 390.03550682644254,
+     "lift_n_per_m": 195.523875
+    },
+    "warnings": [
+     "The stability_weight tool requires extreme-cycle peaks. A single sample cannot establish them."
+    ],
+    "references": [
+     "Morison equation for drag and inertia, with separate quadratic lift (digitalmodel hydrodynamic_loads)"
+    ]
+   }
+  },
+  {
+   "tool": "morison_pipe_loads",
+   "label": "reverse flow with opposing inertia",
+   "arguments": {
+    "coated_diameter_m": 0.6,
+    "water_velocity_m_s": -1.5,
+    "water_acceleration_m_s2": 0.4,
+    "water_density_kg_m3": 1000,
+    "cd": 1.2,
+    "cm": 2,
+    "cl": 0.8
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": -810.0,
+     "inertia_n_per_m": 226.19467105846508,
+     "total_horizontal_n_per_m": -583.805328941535,
+     "lift_n_per_m": 540.0
+    },
+    "warnings": [
+     "The stability_weight tool requires extreme-cycle peaks. A single sample cannot establish them."
+    ],
+    "references": [
+     "Morison equation for drag and inertia, with separate quadratic lift (digitalmodel hydrodynamic_loads)"
+    ]
+   }
+  },
+  {
+   "tool": "morison_pipe_loads",
+   "label": "negative acceleration at zero velocity",
+   "arguments": {
+    "coated_diameter_m": 0.5,
+    "water_velocity_m_s": 0,
+    "water_acceleration_m_s2": -1.25,
+    "water_density_kg_m3": 1025,
+    "cd": 0.9,
+    "cm": 2,
+    "cl": 0.9
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": 0.0,
+     "inertia_n_per_m": -503.1456984264903,
+     "total_horizontal_n_per_m": -503.1456984264903,
+     "lift_n_per_m": 0.0
+    },
+    "warnings": [
+     "The stability_weight tool requires extreme-cycle peaks. A single sample cannot establish them."
+    ],
+    "references": [
+     "Morison equation for drag and inertia, with separate quadratic lift (digitalmodel hydrodynamic_loads)"
+    ]
+   }
+  },
+  {
+   "tool": "morison_pipe_loads",
+   "label": "steady flow with zero lift coefficient",
+   "arguments": {
+    "coated_diameter_m": 0.5,
+    "water_velocity_m_s": 2,
+    "water_acceleration_m_s2": 0,
+    "water_density_kg_m3": 1000,
+    "cd": 1,
+    "cm": 2,
+    "cl": 0
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": 1000.0,
+     "inertia_n_per_m": 0.0,
+     "total_horizontal_n_per_m": 1000.0,
+     "lift_n_per_m": 0.0
+    },
+    "warnings": [
+     "The stability_weight tool requires extreme-cycle peaks. A single sample cannot establish them."
+    ],
+    "references": [
+     "Morison equation for drag and inertia, with separate quadratic lift (digitalmodel hydrodynamic_loads)"
+    ]
+   }
+  },
+  {
+   "tool": "morison_pipe_loads",
+   "label": "negative lift coefficient",
+   "arguments": {
+    "coated_diameter_m": 0.5,
+    "water_velocity_m_s": 1,
+    "water_acceleration_m_s2": 0,
+    "water_density_kg_m3": 1000,
+    "cd": 1,
+    "cm": 2,
+    "cl": -0.1
+   },
+   "refused": "Input refused. cl: must be at least 0"
   }
  ],
  "review_basis": {
+  "morison_pipe_loads": "Generated 2026-12-17 from digitalmodel.subsea.on_bottom_stability.simplified.hydrodynamic_loads at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 4cd7fbcfc9862c75b49e4b7677a703ad86ffc4ae34fb47523047bb8faa8aac6b). The coated pipe case follows tests/test_on_bottom_stability.py::TestHydrodynamicLoads::test_drag_and_inertia_forces. All four instantaneous forces in N/m come directly from Python. Lift is separate from the signed Morison sum. Screening bounds, numeric checks, warning and refusal wording are tool specific.",
+  "sling_tension": "Generated 2026-12-17 from digitalmodel.specialized.rigging.statics.calculate_two_leg_sling_forces at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 8923186f2d6a318075cf0a6c089ab7339daf72b36e618fe01ff0b63e5f5d951e). The vertical and 3-4-5 cases follow tests/specialized/rigging/test_statics.py. Python preserves the input force unit. All four forces come directly from Python with kN as the unit and _kn added to the keys. The angle is measured from vertical. The tool uses its own refusal wording.",
+  "corrosion_capacity": "Generated 2026-12-17 from digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 fdb7e0e3d928ba5f9462ae6a6dc40b033dedcfe3c7fb2106e7db65025dcc78bf). The X52 case follows tests/asset_integrity/test_dnv_rp_f101.py::test_hand_calc_golden. All four fields come directly from Python. Length inputs are in inches and pressures are in psi. The tool returns unfactored capacity only and omits the separate allowable pressure with its legacy total usage factor of 0.72. For d/t > 0.85 Python flags the result and still computes capacity. The tool refuses the input. Positive bore and positive length for nonzero depth are tool checks.",
   "pipe_burst": "Generated 2026-12-12 from digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure at a8084d1dd3ab96177d61352a6a006b7909e46519 (module SHA-256 51afde899b0ee7686f017607a673c6fa3c487a50478a6e633bfd445daecb9970). X65 examples from tests/subsea/pipeline/test_api_rp_1111.py and adjacent binary64 diameters around D/t = 15. The function returns only unfactored burst pressure in MPa. The Python fixture generator derived d_over_t and form from D/t and the <= 15 branch condition. Geometry refusal is a tool check.",
   "decline_and_eur": "The digitalmodel regression and fixed-month forecast are the numeric baseline. History uses actual calendar month lengths. The screen stops at the first fitted rate at or below the economic limit. Boundary and near-flat regression cases are checked in mcp-audit.test.js.",
   "cathodic_protection_anode_design": "Calculated in Python. The geometry for all selections follows DNV-RP-B401 October 2010 (amended April 2011), 7.9.3 to 7.9.6. The edition-specific capacity, voltage and utilisation references follow digitalmodel.cathodic_protection.b401_tables. Stand-off: final cylinder, length 0.90 L. Long flush: final semicylinder, length 0.90 L. Both use remaining net mass at assumed 2750 kg/m3, neglecting insert volume. Short rectangular flush: fresh exposed area Lw + 2(L+w)t, final area Lw. Evaluate fresh and final resistance, divide 0.25 V by resistance before rounding, and ceil each current requirement independently.",
@@ -3644,6 +4066,7 @@
   "submerged_pipe_weight": "Generated 2026-12-14 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter at 5b20ebaf16 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). Each submerged_weight_n_per_m comes directly from Python. The generator calculated coated diameter and masses separately using annulus area pi * thickness * mean diameter and disk area pi * radius squared. The 0.5 m pipe reproduces test_weight_geometry_and_reference_gravity in test_f109_absolute_clauses.py.",
   "mooring_catenary": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans.",
   "scatter_workability": "Generated 2026-12-15 from digitalmodel.marine_ops.installation.operability.weather_window_operability at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 dc7ee0a670c443a35c5e9c3c6fc07bc58bd97a3e2cca9ada87f5338401fc5a25). Each operability_pct comes directly from Python. Counts have Hs rows and Tp columns. Scalar limits use hs_limit_m. For a vector or curve, details[\"tp_range_s\"] holds periods and tp_limits_s holds Hs limits in metres. The code includes equality despite the strict inequality in the docstring. Shape refusals and warnings are tool checks.",
-  "stability_weight": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific."
+  "stability_weight": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific.",
+  "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check."
  }
 }

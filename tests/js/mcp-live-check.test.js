@@ -2,7 +2,7 @@
  * scripts/mcp-live-check.js replays the reference cases against an endpoint.
  * Here it runs against the local handler, so it needs no network.
  */
-const { createHandler } = require('../../mcp-server/server');
+const { createHandler, TOOLS } = require('../../mcp-server/server');
 const { runCheck, checkCase, compare } = require('../../scripts/mcp-live-check');
 const golden = require('./fixtures/mcp-golden.json');
 
@@ -24,7 +24,7 @@ test('every reference case passes against the local server', async () => {
   const report = await runCheck(localCaller(), golden);
   expect(report.total).toBe(golden.cases.length);
   expect(report.cases.filter(c => !c.pass)).toEqual([]);
-  expect(Object.keys(report.tools).length).toBe(12);
+  expect(Object.keys(report.tools).sort()).toEqual(TOOLS.map(tool => tool.name).sort());
 });
 
 test('a number outside the tolerance is reported', () => {

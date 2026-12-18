@@ -1,0 +1,482 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="An open-source model takes one year of buoy data and a public 15 MW turbine to a 600 MW farm, a monopile, an installation campaign and a cost of USD 107 per MWh.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Building an offshore wind farm model from the bottom up">
+    <meta property="og:description" content="An open-source model takes one year of buoy data and a public 15 MW turbine to a 600 MW farm, a monopile, an installation campaign and a cost of USD 107 per MWh.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/building-an-offshore-wind-farm-model-from-the-bottom-up.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Building an offshore wind farm model from the bottom up">
+    <meta name="twitter:description" content="An open-source model takes one year of buoy data and a public 15 MW turbine to a 600 MW farm, a monopile, an installation campaign and a cost of USD 107 per MWh.">
+
+    <title>Building an offshore wind farm model from the bottom up | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/building-an-offshore-wind-farm-model-from-the-bottom-up.html#article",
+    "headline": "Building an offshore wind farm model from the bottom up",
+    "description": "An open-source model takes one year of buoy data and a public 15 MW turbine to a 600 MW farm, a monopile, an installation campaign and a cost of USD 107 per MWh.",
+    "image": "https://www.aceengineer.com/assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/infographics/offshore-wind-part-1e.png",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-18",
+    "dateModified": "2026-12-18",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/building-an-offshore-wind-farm-model-from-the-bottom-up.html",
+    "articleSection": "Energy Street · Offshore wind",
+    "wordCount": "1206"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Building an offshore wind farm model from the bottom up",
+            "item": "https://www.aceengineer.com/blog/building-an-offshore-wind-farm-model-from-the-bottom-up.html"
+        }
+    ]
+}
+    </script>
+
+<include src="partials/wind-part1-style.html"></include>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-wind-part1" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Offshore wind · Part 1E</p>
+<h1>Building an offshore wind farm model from the bottom up</h1>
+<p class="masthead-line"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
+<nav class="crumb" aria-label="Parts of Part 1"><p class="small">Part 1 in five short reads: <a href="offshore-wind-farms-what-goes-in-cost-and-limits.html">1A</a> · <a href="how-wind-got-here-from-west-texas-to-the-open-sea.html">1B</a> · <a href="what-goes-into-an-offshore-wind-farm-piece-by-piece.html">1C</a> · <a href="why-offshore-wind-projects-stalled-and-what-limits-them.html">1D</a> · <strong aria-current="page">1E</strong></p></nav>
+
+<p class="answer"><strong>In one line:</strong> an open-source model takes one year of buoy data to a 600 MW farm that makes power at USD 107 per MWh, against USD 117 in the published US reference <a href="#ref-1">[1]</a>, <a href="#ref-75">[75]</a>.</p>
+
+<figure id="figure-1">
+<svg class="info" viewBox="0 0 480 640" role="img" aria-labelledby="i1e-t i1e-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="i1e-t">A wind farm from the bottom up</title>
+<desc id="i1e-d">One hourly buoy record and one turbine table go in. Model result, then the NREL reference where one is published: Wind at hub height 9.34 m/s against 9.05 m/s; Gross capacity factor 53.8% against 58.0%; Lost to wakes 5.6%; Net capacity factor 46.4% against 49.0%; Steel in one monopile 2,036 t; Vessel days to install 519; Cost to build, per kW USD 4,447 against USD 5,411. Cost of power: USD 107 per MWh against 117. So far 29% of the cost is built from quantities.</desc>
+<rect class="c-bg" width="480" height="640"/>
+<text class="c-ink" x="16" y="32" font-size="23" font-weight="700">A wind farm from the bottom up</text>
+<text class="c-mut" x="16" y="56" font-size="15.5">600 MW, 40 turbines of 15 MW, open-source model</text>
+<rect class="b-in" x="16" y="72" width="220.0" height="58" rx="4"/>
+<text class="c-ink" x="28" y="96" font-size="18" font-weight="700">In: one buoy</text>
+<text class="c-ink" x="28" y="119" font-size="16">hourly, all of 2023</text>
+<rect class="b-in" x="244" y="72" width="220.0" height="58" rx="4"/>
+<text class="c-ink" x="256" y="96" font-size="18" font-weight="700">In: one turbine</text>
+<text class="c-ink" x="256" y="119" font-size="16">IEA 15 MW power table</text>
+<line class="c-flow" x1="240" x2="240" y1="134" y2="152"/>
+<path class="c-arrow" d="M240,158 l-6,-9 h12 z"/>
+<text class="c-mut" x="330" y="180" font-size="16" font-weight="700" text-anchor="end">Model</text>
+<text class="c-mut" x="464" y="180" font-size="16" font-weight="700" text-anchor="end">Published*</text>
+<rect class="c-band" x="8" y="190" width="464.0" height="44" rx="0"/>
+<text class="c-ink" x="16" y="218" font-size="16.5">Wind at hub height</text>
+<text class="c-ink" x="330" y="218" font-size="17.5" font-weight="700" text-anchor="end">9.34 m/s</text>
+<text class="c-ink" x="464" y="218" font-size="16.5" text-anchor="end">9.05 m/s</text>
+<text class="c-ink" x="16" y="262" font-size="16.5">Gross capacity factor</text>
+<text class="c-ink" x="330" y="262" font-size="17.5" font-weight="700" text-anchor="end">53.8%</text>
+<text class="c-ink" x="464" y="262" font-size="16.5" text-anchor="end">58.0%</text>
+<rect class="c-band" x="8" y="278" width="464.0" height="44" rx="0"/>
+<text class="c-ink" x="16" y="306" font-size="16.5">Lost to wakes</text>
+<text class="c-ink" x="330" y="306" font-size="17.5" font-weight="700" text-anchor="end">5.6%</text>
+<text class="c-ink" x="464" y="306" font-size="16.5" text-anchor="end">–</text>
+<text class="c-ink" x="16" y="350" font-size="16.5">Net capacity factor</text>
+<text class="c-ink" x="330" y="350" font-size="17.5" font-weight="700" text-anchor="end">46.4%</text>
+<text class="c-ink" x="464" y="350" font-size="16.5" text-anchor="end">49.0%</text>
+<rect class="c-band" x="8" y="366" width="464.0" height="44" rx="0"/>
+<text class="c-ink" x="16" y="394" font-size="16.5">Steel in one monopile</text>
+<text class="c-ink" x="330" y="394" font-size="17.5" font-weight="700" text-anchor="end">2,036 t</text>
+<text class="c-ink" x="464" y="394" font-size="16.5" text-anchor="end">–</text>
+<text class="c-ink" x="16" y="438" font-size="16.5">Vessel days to install</text>
+<text class="c-ink" x="330" y="438" font-size="17.5" font-weight="700" text-anchor="end">519</text>
+<text class="c-ink" x="464" y="438" font-size="16.5" text-anchor="end">–</text>
+<rect class="c-band" x="8" y="454" width="464.0" height="44" rx="0"/>
+<text class="c-ink" x="16" y="482" font-size="16.5">Cost to build, per kW</text>
+<text class="c-ink" x="330" y="482" font-size="17.5" font-weight="700" text-anchor="end">USD 4,447</text>
+<text class="c-ink" x="464" y="482" font-size="16.5" text-anchor="end">USD 5,411</text>
+<line class="c-flow" x1="240" x2="240" y1="502" y2="520"/>
+<path class="c-arrow" d="M240,526 l-6,-9 h12 z"/>
+<rect class="b-navy" x="16" y="530" width="448.0" height="62" rx="4"/>
+<text class="c-inv" x="240" y="556" font-size="18.5" font-weight="700" text-anchor="middle">Power at USD 107 per MWh (published: 117)</text>
+<text class="c-inv" x="240" y="580" font-size="16" text-anchor="middle">29% of the cost is built from quantities so far</text>
+<text class="c-mut" x="16" y="618" font-size="15">* NREL reference farm, 12 MW turbines, other site</text>
+</svg>
+<figcaption><p class="fig-title">Figure 1. One buoy and one turbine in, a whole farm out</p>
+Model values are from the stored reference case of the open-source <code>wind_energy</code> package <a href="#ref-75">[75]</a>. Published values are NREL's fixed-bottom reference farm, which uses a 12 MW turbine and its own site <a href="#ref-1">[1]</a>. A dash means no comparable published value is quoted. <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/infographics/offshore-wind-part-1e.png">Open the infographic as an image</a>.</figcaption>
+</figure>
+
+<h2>Why build it from the bottom up?</h2>
+<p>Most wind cost figures start from a total and divide. That tells you what a farm costs, but not what happens if the wind, the water depth or the pile changes. This model goes the other way. It starts with physics, works out quantities and only then applies prices.</p>
+<p>Each step is a separate module with its own tests, so a mooring or cable study can reuse the same wind and waves.</p>
+
+<h2>From wind to energy</h2>
+<p>The wind comes from a public buoy south east of Nantucket, hour by hour for 2023 <a href="#ref-61">[61]</a>. Scaled up to a 150 m hub, it averages 9.34 m/s. One public 15 MW reference turbine <a href="#ref-62">[62]</a> standing alone would average 53.8% of full output.</p>
+<p>Forty of them do less well, because each one slows the wind for those behind it. The wake model takes away 5.6%. Other losses take 8.8%, which is an assumed value. The farm ends at a net capacity factor of 46.4% <a href="#ref-75">[75]</a>.</p>
+
+<h2>Can the wake model be trusted?</h2>
+<p>We compared two standard wake models with measurements from Horns Rev 1, an 80-turbine farm in Denmark <a href="#ref-65">[65]</a>.</p>
+
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 410" role="img" aria-labelledby="f9-t f9-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f9-t">Figure 2. Horns Rev 1 row efficiency: measured against the two wake models</title>
+<desc id="f9-d">Line chart of power normalised by the first turbine for turbines 1 to 10 in a row, wind from 270 degrees at 8 m/s. Measured, UpWind WP8: 1.008, 0.673, 0.667, 0.630, 0.615, 0.602, 0.590, 0.575, 0.563, 0.550. Gaussian, 5° spread fitted (RMS 0.036): 1.000, 0.649, 0.628, 0.622, 0.620, 0.619, 0.618, 0.618, 0.618, 0.617. Jensen, 5° spread fitted (RMS 0.052): 1.000, 0.598, 0.569, 0.561, 0.557, 0.555, 0.554, 0.554, 0.553, 0.553. Gaussian, ±2.5° bin only (RMS 0.150): 1.000, 0.502, 0.462, 0.450, 0.445, 0.443, 0.442, 0.441, 0.440, 0.440.</desc>
+<rect class="c-bg" width="760" height="410"/>
+<line class="l-ink" stroke-width="2" x1="20" x2="50" y1="22" y2="22"/>
+<circle class="m-ink" cx="35.0" cy="22.0" r="5"/>
+<text class="c-ink" x="58" y="27">Measured, UpWind WP8</text>
+<line class="l-us" stroke-width="2" x1="390" x2="420" y1="22" y2="22"/>
+<rect class="m-us" x="400.5" y="17.5" width="9" height="9"/>
+<text class="c-ink" x="428" y="27">Gaussian, 5° spread fitted (RMS 0.036)</text>
+<line class="l-au" stroke-width="2" x1="20" x2="50" y1="46" y2="46"/>
+<path class="m-au" d="M35.0,40.0 l6,10 h-12 z"/>
+<text class="c-ink" x="58" y="51">Jensen, 5° spread fitted (RMS 0.052)</text>
+<line class="l-ot c-grow" x1="390" x2="420" y1="46" y2="46" stroke-dasharray="6 4"/>
+<path class="m-ot" d="M405.0,40.0 l6,6 l-6,6 l-6,-6 z"/>
+<text class="c-ink" x="428" y="51">Gaussian, ±2.5° bin only (RMS 0.150)</text>
+<line class="c-grid" x1="90" x2="730" y1="350.0" y2="350.0"/>
+<text class="c-mut" x="82" y="354.0" text-anchor="end">0.3</text>
+<line class="c-grid" x1="90" x2="730" y1="312.7" y2="312.7"/>
+<text class="c-mut" x="82" y="316.7" text-anchor="end">0.4</text>
+<line class="c-grid" x1="90" x2="730" y1="275.3" y2="275.3"/>
+<text class="c-mut" x="82" y="279.3" text-anchor="end">0.5</text>
+<line class="c-grid" x1="90" x2="730" y1="238.0" y2="238.0"/>
+<text class="c-mut" x="82" y="242.0" text-anchor="end">0.6</text>
+<line class="c-grid" x1="90" x2="730" y1="200.7" y2="200.7"/>
+<text class="c-mut" x="82" y="204.7" text-anchor="end">0.7</text>
+<line class="c-grid" x1="90" x2="730" y1="163.3" y2="163.3"/>
+<text class="c-mut" x="82" y="167.3" text-anchor="end">0.8</text>
+<line class="c-grid" x1="90" x2="730" y1="126.0" y2="126.0"/>
+<text class="c-mut" x="82" y="130.0" text-anchor="end">0.9</text>
+<line class="c-grid" x1="90" x2="730" y1="88.7" y2="88.7"/>
+<text class="c-mut" x="82" y="92.7" text-anchor="end">1.0</text>
+<text class="c-mut" x="90.0" y="370" text-anchor="middle">1</text>
+<text class="c-mut" x="161.1" y="370" text-anchor="middle">2</text>
+<text class="c-mut" x="232.2" y="370" text-anchor="middle">3</text>
+<text class="c-mut" x="303.3" y="370" text-anchor="middle">4</text>
+<text class="c-mut" x="374.4" y="370" text-anchor="middle">5</text>
+<text class="c-mut" x="445.6" y="370" text-anchor="middle">6</text>
+<text class="c-mut" x="516.7" y="370" text-anchor="middle">7</text>
+<text class="c-mut" x="587.8" y="370" text-anchor="middle">8</text>
+<text class="c-mut" x="658.9" y="370" text-anchor="middle">9</text>
+<text class="c-mut" x="730.0" y="370" text-anchor="middle">10</text>
+<polyline class="l-ot" fill="none" stroke-width="2" points="90.0,88.7 161.1,274.6 232.2,289.5 303.3,294.0 374.4,295.9 445.6,296.6 516.7,297.0 587.8,297.4 658.9,297.7 730.0,297.7" stroke-dasharray="6 4"/>
+<g class="pt"><title>Gaussian, ±2.5° bin only (RMS 0.150), turbine 1: 1.000</title>
+<path class="m-ot" d="M90.0,82.7 l6,6 l-6,6 l-6,-6 z"/>
+</g>
+<g class="pt"><title>Gaussian, ±2.5° bin only (RMS 0.150), turbine 2: 0.502</title>
+<path class="m-ot" d="M161.1,268.6 l6,6 l-6,6 l-6,-6 z"/>
+</g>
+<g class="pt"><title>Gaussian, ±2.5° bin only (RMS 0.150), turbine 3: 0.462</title>
+<path class="m-ot" d="M232.2,283.5 l6,6 l-6,6 l-6,-6 z"/>
+</g>
+<g class="pt"><title>Gaussian, ±2.5° bin only (RMS 0.150), turbine 4: 0.450</title>
+<path class="m-ot" d="M303.3,288.0 l6,6 l-6,6 l-6,-6 z"/>
+</g>
+<g class="pt"><title>Gaussian, ±2.5° bin only (RMS 0.150), turbine 5: 0.445</title>
+<path class="m-ot" d="M374.4,289.9 l6,6 l-6,6 l-6,-6 z"/>
+</g>
+<g class="pt"><title>Gaussian, ±2.5° bin only (RMS 0.150), turbine 6: 0.443</title>
+<path class="m-ot" d="M445.6,290.6 l6,6 l-6,6 l-6,-6 z"/>
+</g>
+<g class="pt"><title>Gaussian, ±2.5° bin only (RMS 0.150), turbine 7: 0.442</title>
+<path class="m-ot" d="M516.7,291.0 l6,6 l-6,6 l-6,-6 z"/>
+</g>
+<g class="pt"><title>Gaussian, ±2.5° bin only (RMS 0.150), turbine 8: 0.441</title>
+<path class="m-ot" d="M587.8,291.4 l6,6 l-6,6 l-6,-6 z"/>
+</g>
+<g class="pt"><title>Gaussian, ±2.5° bin only (RMS 0.150), turbine 9: 0.440</title>
+<path class="m-ot" d="M658.9,291.7 l6,6 l-6,6 l-6,-6 z"/>
+</g>
+<g class="pt"><title>Gaussian, ±2.5° bin only (RMS 0.150), turbine 10: 0.440</title>
+<path class="m-ot" d="M730.0,291.7 l6,6 l-6,6 l-6,-6 z"/>
+</g>
+<polyline class="l-au" fill="none" stroke-width="2" points="90.0,88.7 161.1,238.7 232.2,249.6 303.3,252.6 374.4,254.1 445.6,254.8 516.7,255.2 587.8,255.2 658.9,255.5 730.0,255.5"/>
+<g class="pt"><title>Jensen, 5° spread fitted (RMS 0.052), turbine 1: 1.000</title>
+<path class="m-au" d="M90.0,82.7 l6,10 h-12 z"/>
+</g>
+<g class="pt"><title>Jensen, 5° spread fitted (RMS 0.052), turbine 2: 0.598</title>
+<path class="m-au" d="M161.1,232.7 l6,10 h-12 z"/>
+</g>
+<g class="pt"><title>Jensen, 5° spread fitted (RMS 0.052), turbine 3: 0.569</title>
+<path class="m-au" d="M232.2,243.6 l6,10 h-12 z"/>
+</g>
+<g class="pt"><title>Jensen, 5° spread fitted (RMS 0.052), turbine 4: 0.561</title>
+<path class="m-au" d="M303.3,246.6 l6,10 h-12 z"/>
+</g>
+<g class="pt"><title>Jensen, 5° spread fitted (RMS 0.052), turbine 5: 0.557</title>
+<path class="m-au" d="M374.4,248.1 l6,10 h-12 z"/>
+</g>
+<g class="pt"><title>Jensen, 5° spread fitted (RMS 0.052), turbine 6: 0.555</title>
+<path class="m-au" d="M445.6,248.8 l6,10 h-12 z"/>
+</g>
+<g class="pt"><title>Jensen, 5° spread fitted (RMS 0.052), turbine 7: 0.554</title>
+<path class="m-au" d="M516.7,249.2 l6,10 h-12 z"/>
+</g>
+<g class="pt"><title>Jensen, 5° spread fitted (RMS 0.052), turbine 8: 0.554</title>
+<path class="m-au" d="M587.8,249.2 l6,10 h-12 z"/>
+</g>
+<g class="pt"><title>Jensen, 5° spread fitted (RMS 0.052), turbine 9: 0.553</title>
+<path class="m-au" d="M658.9,249.5 l6,10 h-12 z"/>
+</g>
+<g class="pt"><title>Jensen, 5° spread fitted (RMS 0.052), turbine 10: 0.553</title>
+<path class="m-au" d="M730.0,249.5 l6,10 h-12 z"/>
+</g>
+<polyline class="l-us" fill="none" stroke-width="2" points="90.0,88.7 161.1,219.7 232.2,227.5 303.3,229.8 374.4,230.5 445.6,230.9 516.7,231.3 587.8,231.3 658.9,231.3 730.0,231.7"/>
+<g class="pt"><title>Gaussian, 5° spread fitted (RMS 0.036), turbine 1: 1.000</title>
+<rect class="m-us" x="85.5" y="84.2" width="9" height="9"/>
+</g>
+<g class="pt"><title>Gaussian, 5° spread fitted (RMS 0.036), turbine 2: 0.649</title>
+<rect class="m-us" x="156.6" y="215.2" width="9" height="9"/>
+</g>
+<g class="pt"><title>Gaussian, 5° spread fitted (RMS 0.036), turbine 3: 0.628</title>
+<rect class="m-us" x="227.7" y="223.0" width="9" height="9"/>
+</g>
+<g class="pt"><title>Gaussian, 5° spread fitted (RMS 0.036), turbine 4: 0.622</title>
+<rect class="m-us" x="298.8" y="225.3" width="9" height="9"/>
+</g>
+<g class="pt"><title>Gaussian, 5° spread fitted (RMS 0.036), turbine 5: 0.620</title>
+<rect class="m-us" x="369.9" y="226.0" width="9" height="9"/>
+</g>
+<g class="pt"><title>Gaussian, 5° spread fitted (RMS 0.036), turbine 6: 0.619</title>
+<rect class="m-us" x="441.1" y="226.4" width="9" height="9"/>
+</g>
+<g class="pt"><title>Gaussian, 5° spread fitted (RMS 0.036), turbine 7: 0.618</title>
+<rect class="m-us" x="512.2" y="226.8" width="9" height="9"/>
+</g>
+<g class="pt"><title>Gaussian, 5° spread fitted (RMS 0.036), turbine 8: 0.618</title>
+<rect class="m-us" x="583.3" y="226.8" width="9" height="9"/>
+</g>
+<g class="pt"><title>Gaussian, 5° spread fitted (RMS 0.036), turbine 9: 0.618</title>
+<rect class="m-us" x="654.4" y="226.8" width="9" height="9"/>
+</g>
+<g class="pt"><title>Gaussian, 5° spread fitted (RMS 0.036), turbine 10: 0.617</title>
+<rect class="m-us" x="725.5" y="227.2" width="9" height="9"/>
+</g>
+<polyline class="l-ink" fill="none" stroke-width="2" points="90.0,85.7 161.1,210.7 232.2,213.0 303.3,226.8 374.4,232.4 445.6,237.3 516.7,241.7 587.8,247.3 658.9,251.8 730.0,256.7"/>
+<g class="pt"><title>Measured, UpWind WP8, turbine 1: 1.008</title>
+<circle class="m-ink" cx="90.0" cy="85.7" r="5"/>
+</g>
+<g class="pt"><title>Measured, UpWind WP8, turbine 2: 0.673</title>
+<circle class="m-ink" cx="161.1" cy="210.7" r="5"/>
+</g>
+<g class="pt"><title>Measured, UpWind WP8, turbine 3: 0.667</title>
+<circle class="m-ink" cx="232.2" cy="213.0" r="5"/>
+</g>
+<g class="pt"><title>Measured, UpWind WP8, turbine 4: 0.630</title>
+<circle class="m-ink" cx="303.3" cy="226.8" r="5"/>
+</g>
+<g class="pt"><title>Measured, UpWind WP8, turbine 5: 0.615</title>
+<circle class="m-ink" cx="374.4" cy="232.4" r="5"/>
+</g>
+<g class="pt"><title>Measured, UpWind WP8, turbine 6: 0.602</title>
+<circle class="m-ink" cx="445.6" cy="237.3" r="5"/>
+</g>
+<g class="pt"><title>Measured, UpWind WP8, turbine 7: 0.590</title>
+<circle class="m-ink" cx="516.7" cy="241.7" r="5"/>
+</g>
+<g class="pt"><title>Measured, UpWind WP8, turbine 8: 0.575</title>
+<circle class="m-ink" cx="587.8" cy="247.3" r="5"/>
+</g>
+<g class="pt"><title>Measured, UpWind WP8, turbine 9: 0.563</title>
+<circle class="m-ink" cx="658.9" cy="251.8" r="5"/>
+</g>
+<g class="pt"><title>Measured, UpWind WP8, turbine 10: 0.550</title>
+<circle class="m-ink" cx="730.0" cy="256.7" r="5"/>
+</g>
+<text class="c-ink" x="410.0" y="394" text-anchor="middle">Turbine position in the row, upwind first (7 rotor diameters apart)</text>
+<text class="c-ink" x="24" y="210.0" text-anchor="middle" transform="rotate(-90 24 210.0)">Normalised power</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Horns Rev 1 row efficiency: measured against the two wake models</p>
+Measured: mean of rows 2 to 7, wind from 270 ± 2.5 degrees at 8 ± 0.5 m/s, power divided by that of a reference turbine <a href="#ref-65">[65]</a>. Models: Vestas V80 turbines with a thrust coefficient of 0.806 at 8 m/s, from the open-source PyWake example data (MIT licence) <a href="#ref-68">[68]</a>. RMS: root mean square difference from the measured values. Results file: <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/data/horns-rev-1-benchmark.json">benchmark (JSON)</a>.</figcaption>
+</figure>
+
+<p>With a 5 degree spread in wind direction, the two models come within a root mean square error of 0.036 and 0.052 of the measured row. That spread was chosen to match this row, so it is a calibration and not independent proof. Further back, the measured output keeps falling while the models level off. Large farms may therefore lose more than this model says.</p>
+
+<h2>From waves to steel</h2>
+<p>The model sizes a monopile for 34 m of water. The governing case combines an extreme gust with a one-year storm wave. The result is a pile 9.1 m across with a 102 mm wall, 90 m long and weighing 2,036 t <a href="#ref-75">[75]</a>.</p>
+<p>That is heavier than the piles at Vineyard Wind 1, which average about 1,590 t for a smaller 13 MW turbine <a href="#ref-70">[70]</a>. The gust case is deliberately conservative, and a real pile tapers its wall.</p>
+
+<h2>From weather to vessel days</h2>
+<p>The model then installs the farm on the buoy's own 2023 sea states. Each lift waits for a calm enough window. The three vessels spend 519 days on the job, 146 of them waiting on weather <a href="#ref-75">[75]</a>.</p>
+
+<h2>From quantities to cost</h2>
+<p>The total is USD 4,447 per kW against NREL's 5,411 <a href="#ref-1">[1]</a>. <a href="#figure-3">Figure 3</a> shows where they differ. Cables and the substation land close. Foundations and installation fall short, because the model prices only fabricated steel and vessel days so far.</p>
+
+<figure id="figure-3">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 600" role="img" aria-labelledby="f11-t f11-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f11-t">Figure 3. Capital cost by group: bottom-up workflow against the NREL reference, 2023 USD per kW</title>
+<desc id="f11-d">Paired horizontal bars in 2023 USD per kW, workflow then NREL reference: Turbine (allowance) 1,770 and 1,770; Foundation (steel bottom-up) 569 and 789; Cables (bottom-up), substation 690 and 721; Installation (vessel days) 296 and 830; Development and lease 290 and 290; Contingency, finance, other 832 and 1,012. Totals 4,447 and 5,411.</desc>
+<rect class="c-bg" width="760" height="600"/>
+<rect class="g-tur" x="20" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="38" y="25">Workflow, total 4,447 USD/kW</text>
+<rect class="g-bos" x="360" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="378" y="25">NREL reference, total 5,411 USD/kW</text>
+<line class="c-grid" x1="280.0" x2="280.0" y1="42" y2="528"/>
+<text class="c-mut" x="280.0" y="546" text-anchor="middle">0</text>
+<line class="c-grid" x1="375.0" x2="375.0" y1="42" y2="528"/>
+<text class="c-mut" x="375.0" y="546" text-anchor="middle">500</text>
+<line class="c-grid" x1="470.0" x2="470.0" y1="42" y2="528"/>
+<text class="c-mut" x="470.0" y="546" text-anchor="middle">1,000</text>
+<line class="c-grid" x1="565.0" x2="565.0" y1="42" y2="528"/>
+<text class="c-mut" x="565.0" y="546" text-anchor="middle">1,500</text>
+<line class="c-grid" x1="660.0" x2="660.0" y1="42" y2="528"/>
+<text class="c-mut" x="660.0" y="546" text-anchor="middle">2,000</text>
+<rect class="c-band" x="0" y="48" width="760" height="40"/>
+<g class="pt"><title>Turbine (allowance), workflow: 1,770 USD/kW</title>
+<rect class="hit" x="0" y="48" width="760" height="40"/>
+<text class="c-ink" x="270" y="73.0" text-anchor="end">Turbine (allowance): workflow</text>
+<rect class="g-tur" x="280" y="54" width="336.3" height="28" rx="2"/>
+<text class="c-ink" x="622.3" y="73.0">1,770</text></g>
+<rect class="c-band" x="0" y="88" width="760" height="40"/>
+<g class="pt"><title>Turbine (allowance), NREL reference: 1,770 USD/kW</title>
+<rect class="hit" x="0" y="88" width="760" height="40"/>
+<text class="c-ink" x="270" y="113.0" text-anchor="end">NREL</text>
+<rect class="g-bos" x="280" y="94" width="336.3" height="28" rx="2"/>
+<text class="c-ink" x="622.3" y="113.0">1,770</text></g>
+<g class="pt"><title>Foundation (steel bottom-up), workflow: 569 USD/kW</title>
+<rect class="hit" x="0" y="128" width="760" height="40"/>
+<text class="c-ink" x="270" y="153.0" text-anchor="end">Foundation (steel bottom-up): workflow</text>
+<rect class="g-tur" x="280" y="134" width="108.0" height="28" rx="2"/>
+<text class="c-ink" x="394.0" y="153.0">569</text></g>
+<g class="pt"><title>Foundation (steel bottom-up), NREL reference: 789 USD/kW</title>
+<rect class="hit" x="0" y="168" width="760" height="40"/>
+<text class="c-ink" x="270" y="193.0" text-anchor="end">NREL</text>
+<rect class="g-bos" x="280" y="174" width="149.9" height="28" rx="2"/>
+<text class="c-ink" x="435.9" y="193.0">789</text></g>
+<rect class="c-band" x="0" y="208" width="760" height="40"/>
+<g class="pt"><title>Cables (bottom-up), substation, workflow: 690 USD/kW</title>
+<rect class="hit" x="0" y="208" width="760" height="40"/>
+<text class="c-ink" x="270" y="233.0" text-anchor="end">Cables (bottom-up), substation: workflow</text>
+<rect class="g-tur" x="280" y="214" width="131.2" height="28" rx="2"/>
+<text class="c-ink" x="417.2" y="233.0">690</text></g>
+<rect class="c-band" x="0" y="248" width="760" height="40"/>
+<g class="pt"><title>Cables (bottom-up), substation, NREL reference: 721 USD/kW</title>
+<rect class="hit" x="0" y="248" width="760" height="40"/>
+<text class="c-ink" x="270" y="273.0" text-anchor="end">NREL</text>
+<rect class="g-bos" x="280" y="254" width="137.0" height="28" rx="2"/>
+<text class="c-ink" x="423.0" y="273.0">721</text></g>
+<g class="pt"><title>Installation (vessel days), workflow: 296 USD/kW</title>
+<rect class="hit" x="0" y="288" width="760" height="40"/>
+<text class="c-ink" x="270" y="313.0" text-anchor="end">Installation (vessel days): workflow</text>
+<rect class="g-tur" x="280" y="294" width="56.2" height="28" rx="2"/>
+<text class="c-ink" x="342.2" y="313.0">296</text></g>
+<g class="pt"><title>Installation (vessel days), NREL reference: 830 USD/kW</title>
+<rect class="hit" x="0" y="328" width="760" height="40"/>
+<text class="c-ink" x="270" y="353.0" text-anchor="end">NREL</text>
+<rect class="g-bos" x="280" y="334" width="157.7" height="28" rx="2"/>
+<text class="c-ink" x="443.7" y="353.0">830</text></g>
+<rect class="c-band" x="0" y="368" width="760" height="40"/>
+<g class="pt"><title>Development and lease, workflow: 290 USD/kW</title>
+<rect class="hit" x="0" y="368" width="760" height="40"/>
+<text class="c-ink" x="270" y="393.0" text-anchor="end">Development and lease: workflow</text>
+<rect class="g-tur" x="280" y="374" width="55.1" height="28" rx="2"/>
+<text class="c-ink" x="341.1" y="393.0">290</text></g>
+<rect class="c-band" x="0" y="408" width="760" height="40"/>
+<g class="pt"><title>Development and lease, NREL reference: 290 USD/kW</title>
+<rect class="hit" x="0" y="408" width="760" height="40"/>
+<text class="c-ink" x="270" y="433.0" text-anchor="end">NREL</text>
+<rect class="g-bos" x="280" y="414" width="55.1" height="28" rx="2"/>
+<text class="c-ink" x="341.1" y="433.0">290</text></g>
+<g class="pt"><title>Contingency, finance, other, workflow: 832 USD/kW</title>
+<rect class="hit" x="0" y="448" width="760" height="40"/>
+<text class="c-ink" x="270" y="473.0" text-anchor="end">Contingency, finance, other: workflow</text>
+<rect class="g-tur" x="280" y="454" width="158.0" height="28" rx="2"/>
+<text class="c-ink" x="444.0" y="473.0">832</text></g>
+<g class="pt"><title>Contingency, finance, other, NREL reference: 1,012 USD/kW</title>
+<rect class="hit" x="0" y="488" width="760" height="40"/>
+<text class="c-ink" x="270" y="513.0" text-anchor="end">NREL</text>
+<rect class="g-bos" x="280" y="494" width="192.3" height="28" rx="2"/>
+<text class="c-ink" x="478.3" y="513.0">1,012</text></g>
+<text class="c-ink" x="470" y="584" text-anchor="middle">USD per kW of installed capacity (2023 money)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. Capital cost by group: bottom-up workflow against the NREL reference, 2023 USD per kW</p>
+NREL groups from its fixed-bottom reference: foundation is substructure plus scour protection (the workflow's foundation group also carries the USD 25 per kW scour allowance); cables and substation is array, export and offshore substation; development includes the lease <a href="#ref-1">[1]</a>. The labels say which workflow groups are bottom-up. The workflow's contingency and finance lines use NREL's fractions on a smaller base.</figcaption>
+</figure>
+
+<p>Only 29% of the cost is built from quantities. The rest still uses published allowances, so the lower total is not a claim that farms can be built for less.</p>
+
+<h2>What moves the answer most</h2>
+<p>Wind does. Without the correction that scales 2023 to the long-term average, the cost rises from USD 107 to USD 115 per MWh. Spacing the turbines at 10 rotor diameters instead of 7 cuts wake losses from 5.6% to 3.2%, but the cost falls only to USD 106, because the cables get longer <a href="#ref-75">[75]</a>.</p>
+<p>This is a screening model, not a design or a cost estimate for any project. <a href="offshore-wind-farms-what-goes-in-cost-and-limits/bottom-up-model-method-and-results.html">Appendix C</a> has every input, the load cases, the installation table, the sensitivities and the <a href="offshore-wind-farms-what-goes-in-cost-and-limits/bottom-up-model-method-and-results.html#c8">list of what is missing</a>.</p>
+
+<section class="end" aria-labelledby="next">
+<h2 id="next">Read on</h2>
+<ul>
+<li>The wider series continues with foundations, floaters and installation; see the <a href="offshore-wind-farms-what-goes-in-cost-and-limits/sources-limits-and-series-map.html#d2">series map</a>.</li>
+<li>The short overview, Part 1A: <a href="offshore-wind-farms-what-goes-in-cost-and-limits.html">What an offshore wind farm costs, and what decides if it gets built</a>.</li>
+</ul>
+<h3 id="appendices">Appendices: the detail behind the numbers</h3>
+<ul>
+<li>Appendix A: <a href="offshore-wind-farms-what-goes-in-cost-and-limits/history-land-deals-and-drivers.html">How wind got here: policy, land deals, leases and drivers</a></li>
+<li>Appendix B: <a href="offshore-wind-farms-what-goes-in-cost-and-limits/farm-elements-costs-and-constraints.html">Farm elements, cost tables and constraints</a></li>
+<li>Appendix C: <a href="offshore-wind-farms-what-goes-in-cost-and-limits/bottom-up-model-method-and-results.html">The bottom-up farm model: method, inputs and results</a></li>
+<li>Appendix D: <a href="offshore-wind-farms-what-goes-in-cost-and-limits/sources-limits-and-series-map.html">Sources, limits and series map</a></li>
+</ul>
+</section>
+
+<p class="tagline">Make engineering enjoyable again</p>
+<p class="signoff">Revised draft for owner review, 18 Dec 2026</p>
+
+<section class="end" aria-labelledby="references">
+<h2 id="references">Sources</h2>
+<p class="small">Numbers match the <a href="offshore-wind-farms-what-goes-in-cost-and-limits/sources-limits-and-series-map.html#references">full source list in Appendix D</a>. Company and press figures are as announced, in nominal money of the date shown.</p>
+<ol class="refs">
+<li value="1" id="ref-1">T. Stehly, P. Duffy and D. Mulas Hernando, <em>Cost of Wind Energy Review: 2024 Edition</em>, NREL/PR-5000-91775, National Renewable Energy Laboratory, 26 November 2024, fixed-bottom and floating reference project tables, slides 37 and 40 (2023 USD). <a href="https://www.osti.gov/servlets/purl/2479271">https://www.osti.gov/servlets/purl/2479271</a>. Accessed 16 December 2026.</li>
+<li value="61" id="ref-61">NOAA National Data Buoy Center, station 44008 (Nantucket, 54 NM south east of Nantucket): station page <a href="https://www.ndbc.noaa.gov/station_page.php?station=44008">https://www.ndbc.noaa.gov/station_page.php?station=44008</a>; standard meteorological data 2023 <a href="https://www.ndbc.noaa.gov/data/historical/stdmet/44008h2023.txt.gz">https://www.ndbc.noaa.gov/data/historical/stdmet/44008h2023.txt.gz</a>; climatic summary 1982 to 2008 <a href="https://www.ndbc.noaa.gov/data/climatic/44008.txt">https://www.ndbc.noaa.gov/data/climatic/44008.txt</a>. US Government data in the public domain (<a href="https://www.weather.gov/disclaimer">https://www.weather.gov/disclaimer</a>). Accessed 17 December 2026.</li>
+<li value="62" id="ref-62">E. Gaertner et al., <em>Definition of the IEA 15-Megawatt Offshore Reference Wind Turbine</em>, NREL/TP-5000-75698, National Renewable Energy Laboratory, 2020, Tables ES-1, 4-1, 4-2 and 6-2. <a href="https://docs.nlr.gov/docs/fy20osti/75698.pdf">https://docs.nlr.gov/docs/fy20osti/75698.pdf</a>. Accessed 17 December 2026.</li>
+<li value="65" id="ref-65">R. J. Barthelmie et al., <em>Flow and wakes in large wind farms: Final report for UpWind WP8</em>, Risø-R-1765(EN), Risø DTU, February 2011, Table 11. <a href="https://www.osti.gov/etdeweb/servlets/purl/1016226">https://www.osti.gov/etdeweb/servlets/purl/1016226</a>. Accessed 17 December 2026.</li>
+<li value="68" id="ref-68">DTU Wind, PyWake wind farm simulation tool, MIT licence: Bastankhah Gaussian deficit model and Horns Rev 1 example data (<code>py_wake/examples/data/hornsrev1.py</code>). <a href="https://topfarm.pages.windenergy.dtu.dk/PyWake/">https://topfarm.pages.windenergy.dtu.dk/PyWake/</a>. Accessed 17 December 2026.</li>
+<li value="70" id="ref-70">EEW Group, "Monopiles" product page, reference list entry for Vineyard Wind 1: diameter 8,000 to 9,600 mm, wall 80 to 114 mm, length 84.73 m, 98,320 t. <a href="https://eew-group.com/products/structural-pipe-offshore-wind/monopiles/">https://eew-group.com/products/structural-pipe-offshore-wind/monopiles/</a>. Accessed 17 December 2026.</li>
+<li value="75" id="ref-75">digitalmodel, <code>wind_energy</code> package: shared physics layers, workflow, reference case <code>base_configs/modules/wind_energy/fixed_bottom_reference.yml</code>, tests and stored results. <a href="https://github.com/vamseeachanta/digitalmodel/tree/1c73d2cad0fe2156f37d84593f4248ba9c3d3f5b/src/digitalmodel/wind_energy">https://github.com/vamseeachanta/digitalmodel/tree/1c73d2cad0fe2156f37d84593f4248ba9c3d3f5b/src/digitalmodel/wind_energy</a> (commit 1c73d2c). Accessed 17 December 2026.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

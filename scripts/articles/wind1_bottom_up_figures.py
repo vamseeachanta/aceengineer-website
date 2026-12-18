@@ -1,4 +1,7 @@
-"""Build the bottom-up workflow figures for the Wind series Part 1 article.
+"""Build the bottom-up workflow figures and tables for the Offshore wind farms series.
+
+Figures 2 and 3 belong to Part 1E. Figures C1 to C3 and Tables C2 to C6 belong
+to Appendix C.
 
 Reads the stored digitalmodel results in
 assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/data/ and
@@ -76,7 +79,7 @@ def fig_layers(r: dict) -> str:
             + ") feed eight shared physics layers run in order: "
             + "; ".join(f"{i + 1}. {n} ({m}): {v}" for i, (n, m, v) in enumerate(layers))
             + ". The layers produce four results: " + "; ".join(f"{a}: {b}" for a, b in results) + ".")
-    out = svg_open("f7", h, "Figure 7. The bottom-up workflow: data, shared physics layers and results", desc)
+    out = svg_open("f7", h, "Figure C1. The bottom-up workflow: data, shared physics layers and results", desc)
     out += ['<text class="c-ink" x="20" y="30" font-weight="600">Data in</text>',
             '<text class="c-ink" x="262" y="30" font-weight="600">Shared physics layers (digitalmodel)</text>',
             '<text class="c-ink" x="562" y="30" font-weight="600">Results</text>']
@@ -139,7 +142,7 @@ def fig_energy(r: dict) -> str:
             ("NREL reference: net", NREL_NET_CF, "g-bos", f"{NREL_NET_CF:.1f}% (all losses 15.5%)", "NREL net 49.0%", False)]
     desc = ("Horizontal bar chart of capacity factor in percent. " + "; ".join(f"{a}: {c}" for a, _, _, c, _, _ in rows)
             + ". The workflow uses the IEA 15 MW turbine and buoy 44008 wind; NREL uses a 12 MW turbine at its own reference site.")
-    out = svg_open("f8", 300, "Figure 8. Capacity factor from gross to net: workflow against the NREL reference", desc)
+    out = svg_open("f8", 300, "Figure C2. Capacity factor from gross to net: workflow against the NREL reference", desc)
     out += ['<rect class="g-tur" x="20" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="38" y="25">Workflow, IEA 15 MW, buoy 44008 wind</text>',
             '<rect class="g-bos" x="360" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="378" y="25">NREL 2024 fixed-bottom reference, 12 MW</text>']
     out += hbar_rows(rows, 250, 620, 60, 50, 40, [0, 10, 20, 30, 40, 50, 60], lambda t: f"{t}%")
@@ -163,7 +166,7 @@ def fig_horns_rev(b: dict) -> str:
     Y = lambda v: y1 - (y1 - y0) * (v - vmin) / (vmax - vmin)  # noqa: E731
     desc = ("Line chart of power normalised by the first turbine for turbines 1 to 10 in a row, wind from 270 degrees at 8 m/s. "
             + " ".join(f"{name}: " + ", ".join(f"{v:.3f}" for v in vals) + "." for name, vals, *_ in series))
-    out = svg_open("f9", 410, "Figure 9. Horns Rev 1 row efficiency: measured against the two wake models", desc)
+    out = svg_open("f9", 410, "Figure 2. Horns Rev 1 row efficiency: measured against the two wake models", desc)
     for i, (name, vals, mc, lc, shape, dash) in enumerate(series):
         lx, ly = 20 + (i % 2) * 370, 22 + (i // 2) * 24
         out += [f'<line class="{lc} c-grow" x1="{lx}" x2="{lx + 30}" y1="{ly}" y2="{ly}"{dash}/>' if dash else
@@ -202,7 +205,7 @@ def fig_layout(r: dict) -> str:
             f"turbine's annual output as a percentage of an unwaked turbine, from {100 * lo:.1f}% to {100 * hi:.1f}%. "
             f"The lowest five: " + ", ".join(f"row {int((ys[i] - miny) / sy) + 1} from south, column {int((xs[i] - minx) / sx) + 1} from west, {100 * eff[i]:.1f}%" for i in order[:5])
             + f". The most frequent wind comes from {top_lo} to {top_hi} degrees ({top_pct:.1f}% of hours).")
-    out = svg_open("f10", 430, "Figure 10. Annual output of each turbine as a share of an unwaked turbine, Gaussian wake model", desc)
+    out = svg_open("f10", 430, "Figure C3. Annual output of each turbine as a share of an unwaked turbine, Gaussian wake model", desc)
     out += ['<text class="c-mut" x="20" y="26">Circle number: percent of unwaked output. Darker ring: larger loss.</text>',
             '<text class="c-ink" x="712" y="60" text-anchor="middle" font-weight="600">N</text>',
             '<path class="c-arrow" d="M712,66 l-6,14 h12 z"/>', '<line class="c-flow" x1="712" x2="712" y1="80" y2="104"/>']
@@ -233,7 +236,7 @@ def fig_capex(r: dict) -> str:
     desc = ("Paired horizontal bars in 2023 USD per kW, workflow then NREL reference: "
             + "; ".join(f"{label} {fmt(g[k])} and {fmt(NREL_GROUPS[k])}" for k, label in names)
             + f". Totals {fmt(tot)} and 5,411.")
-    out = svg_open("f11", 600, "Figure 11. Capital cost by group: bottom-up workflow against the NREL reference, 2023 USD per kW", desc)
+    out = svg_open("f11", 600, "Figure 3. Capital cost by group: bottom-up workflow against the NREL reference, 2023 USD per kW", desc)
     out += ['<rect class="g-tur" x="20" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="38" y="25">Workflow, total ' + fmt(tot) + ' USD/kW</text>',
             '<rect class="g-bos" x="360" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="378" y="25">NREL reference, total 5,411 USD/kW</text>']
     out += hbar_rows(rows, 280, 660, 2000, 48, 40, [0, 500, 1000, 1500, 2000], lambda t: fmt(t))
@@ -246,8 +249,8 @@ def main(out_dir: str) -> None:
     b = json.loads((DATA / "horns-rev-1-benchmark.json").read_text())
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    for name, text in {"figure-7": fig_layers(r), "figure-8": fig_energy(r), "figure-9": fig_horns_rev(b),
-                       "figure-10": fig_layout(r), "figure-11": fig_capex(r)}.items():
+    for name, text in {"figure-c1": fig_layers(r), "figure-c2": fig_energy(r), "figure-2": fig_horns_rev(b),
+                       "figure-c3": fig_layout(r), "figure-3": fig_capex(r)}.items():
         (out / f"{name}.svg.html").write_text(text + "\n")
 
 
@@ -276,7 +279,7 @@ def table_sectors(r: dict) -> str:
     rows = [[f"{(30 * i - 15) % 360} to {30 * i + 15}", f"{freq[i]:.1f}", f"{g[i]:.1f}", f"{j[i]:.1f}"] for i in range(12)]
     rows.append(["<strong>All directions</strong>", "100.0", f"<strong>{e['wakes']['gaussian']['wake_loss_pct']:.1f}</strong>",
                  f"<strong>{e['wakes']['jensen']['wake_loss_pct']:.1f}</strong>"])
-    return _table("table-9", "Table 9. Wake loss by wind direction for the 600 MW farm, 2023 buoy record",
+    return _table("table-c2", "Table C2. Wake loss by wind direction for the 600 MW farm, 2023 buoy record",
                   ["Wind from (degrees)", "Share of hours (%)", "Gaussian wake loss (%)", "Jensen wake loss (%)"], rows,
                   "Losses are energy weighted within each sector. They are largest when the wind blows along the grid lines "
                   "from the east, south or west. Wind along the grid from the north loses less, likely because northerly winds "
@@ -294,11 +297,11 @@ def table_monopile(r: dict) -> str:
             ["Steel mass per pile (t)", fmt(f["mass_t"]), "1,318", "about 1,590 (average, derived)"],
             ["First natural frequency (Hz)", f"{f['f1_hz']:.3f}", "0.17", "not published"],
             ["What sets the pile", f"{f['governs']}, load case {gov}", "frequency limit (WISDEM sizing)", "not published"]]
-    return _table("table-10", "Table 10. Screening monopile from the workflow against a reference design and a built project",
+    return _table("table-c3", "Table C3. Screening monopile from the workflow against a reference design and a built project",
                   ["Item", "Workflow screen, IEA 15 MW, 34 m", "IEA 15 MW reference design", "Vineyard Wind 1, 13 MW, as built"], rows,
-                  "IEA values from NREL/TP-5000-75698 <a href=\"#ref-62\">[62]</a>. Vineyard Wind 1 values from the fabricator's "
+                  "IEA values from NREL/TP-5000-75698 <a href=\"sources-limits-and-series-map.html#ref-62\">[62]</a>. Vineyard Wind 1 values from the fabricator's "
                   "reference list: diameter, wall and length ranges, and 98,320 t for the order, divided here by 62 turbines "
-                  "<a href=\"#ref-70\">[70]</a>. The screen uses a constant wall and an embedment of 4.5 diameters; real piles taper the wall.")
+                  "<a href=\"sources-limits-and-series-map.html#ref-70\">[70]</a>. The screen uses a constant wall and an embedment of 4.5 diameters; real piles taper the wall.")
 
 
 def table_installation(r: dict) -> str:
@@ -309,11 +312,11 @@ def table_installation(r: dict) -> str:
         lim = f"Hs {op['hs_limit_m']:.1f} m" + (f", wind {op['wind_limit_ms']:.0f} m/s" if op["wind_limit_ms"] else "")
         rows.append([esc(op["operation"]), names[op["vessel"]], f"{op['start_day']:.0f}", f"{op['units']}", lim, f"{op['workability_pct']:.0f}",
                      fmt(op["working_hours"]), fmt(op["port_transit_hours"]), fmt(op["waiting_hours"]), f"{int(op['elapsed_days'] + 0.5)}"])
-    return _table("table-11", "Table 11. Installation campaign simulated hour by hour on the 2023 sea states, starting 1 April",
+    return _table("table-c4", "Table C4. Installation campaign simulated hour by hour on the 2023 sea states, starting 1 April",
                   ["Operation", "Vessel", "Starts (day)", "Units", "Weather limit", "Workable hours (%)", "Working hours", "Port and transit hours",
                    "Waiting on weather (hours)", "Elapsed days"], rows,
                   "Step times, vessel limits and transit speeds are the defaults of NREL's open-source ORBIT model "
-                  "<a href=\"#ref-63\">[63]</a>; the 100 km port distance is assumed. Each step needs its own unbroken weather window. "
+                  "<a href=\"sources-limits-and-series-map.html#ref-63\">[63]</a>; the 100 km port distance is assumed. Each step needs its own unbroken weather window. "
                   "Turbines and array cables follow the foundations, without overlap; export cables follow the array cables on the same vessel. "
                   "Day 0 is 1 April 2023; after 31 December the simulation reuses the 2023 records from January. "
                   "Vessel cost adds 7 mobilisation days per vessel (assumed).", left_cols=2)
@@ -325,17 +328,17 @@ def table_cost(r: dict) -> str:
         rows.append([esc(line["line"]), fmt(line["usd_per_kw"]), esc(line["basis"])])
     rows.append(["<strong>Total</strong>", f"<strong>{fmt(r['cost']['total_usd_per_kw'])}</strong>",
                  f"{100 * r['cost']['bottom_up_share']:.0f}% bottom-up"])
-    return _table("table-12", "Table 12. Capital cost lines from the workflow, 2023 USD per kW",
+    return _table("table-c5", "Table C5. Capital cost lines from the workflow, 2023 USD per kW",
                   ["Line", "USD per kW", "Basis"], rows,
                   "Bottom-up lines are a quantity from the physics layers times an ORBIT unit rate, converted from 2024 to 2023 "
-                  "dollars with the US consumer price index (304.702 / 313.689) <a href=\"#ref-63\">[63]</a>, <a href=\"#ref-71\">[71]</a>. "
-                  "Allowances and the soft cost fractions come from the NREL reference farm <a href=\"#ref-1\">[1]</a>.")
+                  "dollars with the US consumer price index (304.702 / 313.689) <a href=\"sources-limits-and-series-map.html#ref-63\">[63]</a>, <a href=\"sources-limits-and-series-map.html#ref-71\">[71]</a>. "
+                  "Allowances and the soft cost fractions come from the NREL reference farm <a href=\"sources-limits-and-series-map.html#ref-1\">[1]</a>.")
 
 
 def table_sensitivity(s: list[dict]) -> str:
     rows = [[esc(x["case"]), f"{x['hub_mean_ms']:.2f}", f"{x['wake_loss_pct']:.1f}", f"{100 * x['net_cf']:.1f}",
              fmt(x["capex_usd_per_kw"]), f"{x['lcoe_usd_per_mwh']:.0f}"] for x in s]
-    return _table("table-13", "Table 13. One change at a time: what moves the answer",
+    return _table("table-c6", "Table C6. One change at a time: what moves the answer",
                   ["Case", "Hub mean wind (m/s)", "Wake loss (%)", "Net capacity factor (%)", "Capital cost (USD/kW)",
                    "LCOE (USD/MWh)"], rows,
                   "Each row changes one input of the base case and reruns the whole chain "
@@ -345,8 +348,8 @@ def table_sensitivity(s: list[dict]) -> str:
 def write_tables(out: Path) -> None:
     r = json.loads((DATA / "bottom-up-workflow-results.json").read_text())
     s = json.loads((DATA / "bottom-up-workflow-sensitivities.json").read_text())
-    for name, text in {"table-9": table_sectors(r), "table-10": table_monopile(r), "table-11": table_installation(r),
-                       "table-12": table_cost(r), "table-13": table_sensitivity(s)}.items():
+    for name, text in {"table-c2": table_sectors(r), "table-c3": table_monopile(r), "table-c4": table_installation(r),
+                       "table-c5": table_cost(r), "table-c6": table_sensitivity(s)}.items():
         (out / f"{name}.html").write_text(text + "\n")
 
 

@@ -1,0 +1,956 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Reference class forecasting applied to 18 public LNG export projects: the spread of cost overrun and schedule slip, what explains the outliers, and the contingency to budget for P50 and P80.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Why LNG terminals overrun: a reference class from public projects">
+    <meta property="og:description" content="Reference class forecasting applied to 18 public LNG export projects: the spread of cost overrun and schedule slip, what explains the outliers, and the contingency to budget for P50 and P80.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/why-lng-terminals-overrun-reference-class.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Why LNG terminals overrun: a reference class from public projects">
+    <meta name="twitter:description" content="Reference class forecasting applied to 18 public LNG export projects: the spread of cost overrun and schedule slip, what explains the outliers, and the contingency to budget for P50 and P80.">
+
+    <title>Why LNG terminals overrun: a reference class from public projects | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/why-lng-terminals-overrun-reference-class.html#article",
+    "headline": "Why LNG terminals overrun: a reference class from public projects",
+    "description": "Reference class forecasting applied to 18 public LNG export projects: the spread of cost overrun and schedule slip, what explains the outliers, and the contingency to budget for P50 and P80.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-16",
+    "dateModified": "2026-12-16",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/why-lng-terminals-overrun-reference-class.html",
+    "articleSection": "Energy Street · Megaprojects",
+    "wordCount": "5766"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Why LNG terminals overrun: a reference class from public projects",
+            "item": "https://www.aceengineer.com/blog/why-lng-terminals-overrun-reference-class.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-why-lng-terminals-overrun-reference-class-reset">#ae-why-lng-terminals-overrun-reference-class :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-why-lng-terminals-overrun-reference-class{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-why-lng-terminals-overrun-reference-class:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-why-lng-terminals-overrun-reference-class[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-why-lng-terminals-overrun-reference-class *{box-sizing:border-box}
+#ae-why-lng-terminals-overrun-reference-class{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-why-lng-terminals-overrun-reference-class a{color:var(--link);text-underline-offset:.13em}
+#ae-why-lng-terminals-overrun-reference-class .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-why-lng-terminals-overrun-reference-class .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-why-lng-terminals-overrun-reference-class .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-why-lng-terminals-overrun-reference-class h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-why-lng-terminals-overrun-reference-class h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-why-lng-terminals-overrun-reference-class h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-why-lng-terminals-overrun-reference-class ul,#ae-why-lng-terminals-overrun-reference-class ol{padding-left:1.4em}
+#ae-why-lng-terminals-overrun-reference-class li{margin:.3em 0}
+#ae-why-lng-terminals-overrun-reference-class li ul{margin:.2em 0}
+#ae-why-lng-terminals-overrun-reference-class .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-why-lng-terminals-overrun-reference-class .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-why-lng-terminals-overrun-reference-class .series{border:1px solid var(--line);border-top:4px solid var(--teal);padding:8px 16px;margin:18px 0;font:14px/1.5 system-ui,sans-serif}
+#ae-why-lng-terminals-overrun-reference-class .series p{margin:4px 0}
+#ae-why-lng-terminals-overrun-reference-class .series ul{margin:4px 0}
+#ae-why-lng-terminals-overrun-reference-class figure{margin:22px 0}
+#ae-why-lng-terminals-overrun-reference-class .fig-scroll{overflow-x:auto}
+#ae-why-lng-terminals-overrun-reference-class svg.chart{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line)}
+#ae-why-lng-terminals-overrun-reference-class figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-why-lng-terminals-overrun-reference-class .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-why-lng-terminals-overrun-reference-class .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-why-lng-terminals-overrun-reference-class table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-why-lng-terminals-overrun-reference-class caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-why-lng-terminals-overrun-reference-class th,#ae-why-lng-terminals-overrun-reference-class td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-why-lng-terminals-overrun-reference-class th:first-child,#ae-why-lng-terminals-overrun-reference-class td:first-child{text-align:left}
+#ae-why-lng-terminals-overrun-reference-class td.t,#ae-why-lng-terminals-overrun-reference-class th.t{text-align:left}
+#ae-why-lng-terminals-overrun-reference-class thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-why-lng-terminals-overrun-reference-class tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-why-lng-terminals-overrun-reference-class .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-why-lng-terminals-overrun-reference-class .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-why-lng-terminals-overrun-reference-class .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-why-lng-terminals-overrun-reference-class .follow{margin-top:28px}
+#ae-why-lng-terminals-overrun-reference-class svg .c-bg{fill:var(--bg)}
+#ae-why-lng-terminals-overrun-reference-class svg .c-band{fill:var(--band)}
+#ae-why-lng-terminals-overrun-reference-class svg .c-ink{fill:var(--ink)}
+#ae-why-lng-terminals-overrun-reference-class svg .c-mut{fill:var(--muted)}
+#ae-why-lng-terminals-overrun-reference-class svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-why-lng-terminals-overrun-reference-class svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-why-lng-terminals-overrun-reference-class svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-why-lng-terminals-overrun-reference-class svg .hit{fill:transparent}
+#ae-why-lng-terminals-overrun-reference-class svg .m-na{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-why-lng-terminals-overrun-reference-class svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-why-lng-terminals-overrun-reference-class svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-why-lng-terminals-overrun-reference-class svg .open{fill:var(--bg);stroke-width:2}
+#ae-why-lng-terminals-overrun-reference-class svg .m-na.open{stroke:var(--s1)}
+#ae-why-lng-terminals-overrun-reference-class svg .m-au.open{stroke:var(--s2)}
+#ae-why-lng-terminals-overrun-reference-class svg .m-ot.open{stroke:var(--s3)}
+#ae-why-lng-terminals-overrun-reference-class svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-why-lng-terminals-overrun-reference-class svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-why-lng-terminals-overrun-reference-class svg .l-na{stroke:var(--s1)}
+#ae-why-lng-terminals-overrun-reference-class svg .l-au{stroke:var(--s2)}
+#ae-why-lng-terminals-overrun-reference-class svg .l-ot{stroke:var(--s3)}
+#ae-why-lng-terminals-overrun-reference-class svg .pt:hover .hit{fill:var(--grid)}
+#ae-why-lng-terminals-overrun-reference-class svg .t-lo{fill:var(--s1)}
+#ae-why-lng-terminals-overrun-reference-class svg .t-hi{fill:var(--s2)}
+#ae-why-lng-terminals-overrun-reference-class svg .pt:hover .t-lo,#ae-why-lng-terminals-overrun-reference-class svg .pt:hover .t-hi{opacity:.85}
+#ae-why-lng-terminals-overrun-reference-class svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-why-lng-terminals-overrun-reference-class svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-why-lng-terminals-overrun-reference-class svg .b-track{fill:var(--track)}
+#ae-why-lng-terminals-overrun-reference-class svg .b-bar{fill:var(--teal)}
+#ae-why-lng-terminals-overrun-reference-class svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-why-lng-terminals-overrun-reference-class svg .c-arrow{fill:var(--ink2)}
+@media print{
+#ae-why-lng-terminals-overrun-reference-class figure,#ae-why-lng-terminals-overrun-reference-class table{break-inside:avoid}
+#ae-why-lng-terminals-overrun-reference-class h2{break-after:avoid}
+}
+#ae-why-lng-terminals-overrun-reference-class svg .c-ref{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 4}
+#ae-why-lng-terminals-overrun-reference-class svg .c-line{stroke:var(--s1);stroke-width:2.5;fill:none}
+#ae-why-lng-terminals-overrun-reference-class svg .c-bandfill{fill:var(--s1);fill-opacity:.18}
+#ae-why-lng-terminals-overrun-reference-class svg .c-dot{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-why-lng-terminals-overrun-reference-class svg .m-ref{fill:var(--bg);stroke:var(--ink2);stroke-width:2}
+#ae-why-lng-terminals-overrun-reference-class svg .pt:hover .c-dot{opacity:.85}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-why-lng-terminals-overrun-reference-class" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Megaprojects · LNG series, part 2 of 6</p>
+<p class="small">16 Dec 2026</p>
+<h1>Why LNG terminals overrun: a reference class from public projects</h1>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<ul>
+<li><strong>Budget an LNG export project at about 26% above its FID estimate for a P50 outcome, and about 47% above it for P80.</strong>
+<ul>
+<li>These are the median and the 80th percentile of cost growth across 18 public LNG projects sanctioned from 2001 to 2022 (<a href="#figure-3">Figure 3</a>).</li>
+<li>Where sources disagree, the same rule gives a P50 of 26% to 32% and a P80 of 44% to 47%.</li>
+<li>These percentiles describe past projects. They are a starting point for a new project's uplift, not a calibrated probability (<a href="#s9">Section 9</a>).</li>
+<li>The uplift sits on top of the FID budget, which already holds the owner's own contingency.</li>
+</ul></li>
+<li><strong>Add about 12 months to the planned start-up date for P50, and about 24 months for P80.</strong> 13 of 19 projects with a public plan started late, including six of the eight Australian projects (<a href="#figure-2">Figure 2</a>).</li>
+<li><strong>The overruns cluster.</strong> Greenfield sites, first-of-a-kind technology, remote labour markets, many projects built at once, and costs in a rising local currency explain most of the large ones. The two brownfield expansions with a final or near-final cost overran least, at 4% and 8%.</li>
+<li><strong>For strategy and selection, the data supports four points, and no more</strong> (<a href="#s8">Section 8</a>). First-of-a-kind technology and an immature design at FID carry the largest overruns. An existing site cuts cost growth but not delay. A lump-sum contract moves overrun to the contractor; it does not remove it. Sanctioning into a crowded build wave, as Australia did from 2007 to 2012, went with higher growth.</li>
+<li><strong>The sample is small and the money is nominal.</strong> 18 cost points and 19 schedule points are enough to set a range, not a decimal. Four of the cost points are for projects still being built, so the recent era will probably look worse later.</li>
+</ul>
+</section>
+
+<aside class="series" aria-label="Series map">
+<p><strong>Series map: LNG export terminals.</strong> The series reads each terminal through four lenses: economics, strategy, engineering and solution selection. This is part 2, the economics lens.</p>
+<ol>
+<li>LNG export terminals as megaprojects: what goes in, what they cost, what limits them (overview)</li>
+<li><strong>Why LNG terminals overrun: a reference class from public projects (economics). You are here.</strong></li>
+<li>What an LNG terminal looks like: typical designs (engineering)</li>
+<li>Choosing the solution: onshore, nearshore or floating; train size; modular or stick-built (selection; planned)</li>
+<li>Strategy: offtake, EPC contract models and the timing of FID (strategy; planned)</li>
+<li>The sanctioned pipeline: what comes online from 2027 (data; planned)</li>
+</ol>
+<p>Parts are linked here once they are published. <a href="#s8">Section 8</a> carries this article's findings into the selection and strategy lenses. Related, from the wider Megaprojects series: <a href="shenandoah-intrinsic-value-handover-value.html">a deepwater field development's cost</a> and <a href="typhoon-tension-leg-platform-hurricane-rita.html">a tension leg platform and a hurricane</a>.</p>
+</aside>
+
+<nav aria-label="Contents"><p class="small"><a href="#s1">1. The method</a> · <a href="#s2">2. The reference class</a> · <a href="#s3">3. Cost overrun</a> · <a href="#s4">4. Schedule slip</a> · <a href="#s5">5. What separates the projects</a> · <a href="#s6">6. The outliers</a> · <a href="#s7">7. Contingency for P50 and P80</a> · <a href="#s8">8. Strategy and selection</a> · <a href="#s9">9. Limits</a> · <a href="#references">References</a></p></nav>
+
+<section aria-labelledby="s1">
+<h2 id="s1">1. The method: reference class forecasting</h2>
+<p>A project team builds its estimate from the inside: quantities, rates, a schedule, a risk register. Reference class forecasting takes the outside view instead. It asks how far past projects of the same kind moved from their own estimates.</p>
+<ul>
+<li><strong>Three steps.</strong> Bent Flyvbjerg set them out as follows <a href="#ref-1">[1]</a>.
+<ul>
+<li>Identify a reference class of past, similar projects. It must be broad enough to be statistically meaningful and narrow enough to be comparable.</li>
+<li>Establish a probability distribution of the outcome, here cost growth and schedule slip, for that class.</li>
+<li>Compare the new project with the distribution, to find its most likely outcome.</li>
+</ul></li>
+<li><strong>Where it comes from.</strong> The method rests on the work of Daniel Kahneman and Amos Tversky on decisions under uncertainty, and the "outside view" <a href="#ref-1">[1]</a>.
+<ul>
+<li>Its first use in practice was the UK Department for Transport's 2004 guidance on optimism bias, written by Flyvbjerg with COWI <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>.</li>
+</ul></li>
+<li><strong>How the uplift is read.</strong> The uplift for a chosen level of confidence is a percentile of the class's overrun distribution.
+<ul>
+<li>For UK roads, 80% of the 172 projects in the class overran by 32% or less. A road budget uplifted by 32% therefore carries a 20% chance of overrun <a href="#ref-1">[1]</a>.</li>
+<li>Flyvbjerg's paper gives P50 and P80 uplifts of 15% and 32% for roads, 40% and 57% for rail, and 23% and 55% for bridges and tunnels, in constant prices <a href="#ref-1">[1]</a>.</li>
+<li>P50 suits an investor with many projects, where an overrun on one is offset by a saving on another. P80 is the level the UK Department for Transport typically accepted for large single investments <a href="#ref-1">[1]</a>.</li>
+</ul></li>
+</ul>
+<p>No published reference class for LNG export plants was found. The numbers below build one from the public record.</p>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">2. The reference class: which projects, and the rules</h2>
+<ul>
+<li><strong>Starting table.</strong> The base is the maintained worldenergydata table of 38 LNG export projects with FID from 2005, with its sources table and loader <a href="#ref-3">[3]</a>. This article reads the revision of 16 December 2026. That revision already carries source fixes for PNG LNG (USD 15 billion at the go-ahead), Gorgon (both figures in US dollars), Freeport (the operator's USD 12.5 billion three-train budget), Yamal LNG (on budget, 0%) and Scarborough (Woodside's USD 12.5 billion estimate).
+<ul>
+<li>Of the 38 rows, 10 carry a cost growth and 14 a schedule slip. Most projects never publish a second cost figure.</li>
+</ul></li>
+<li><strong>Every figure was rechecked</strong> against an operator release, a regulator page or trade press on 16 December 2026. The article departs from the table in these places.
+<ul>
+<li>Cost points added from other sources: Prelude FLNG and Coral South FLNG (no FID cost in the table), Ichthys, Australia Pacific and Mozambique LNG (no latest cost in the table), and Golden Pass. Gladstone is carried as a range: the table's 15.6%, and ACCR's 32% including upstream brownfield capital <a href="#ref-4">[4]</a>.</li>
+<li>Golden Pass: the owners' "$10+ billion" at FID <a href="#ref-43">[43]</a>, the table's figure, has no upper limit and may cover a different scope from the contractor's figures. Growth uses the contractor's own figures, USD 9.25 billion and USD 11.6 billion <a href="#ref-44">[44]</a>.</li>
+<li>Cove Point (13.9% in the table) and Elba Island are left out: their cost figures rest only on search summaries.</li>
+<li>LNG Canada: the federal release at FID put the terminal "in service by 2024" <a href="#ref-64">[64]</a>. The table's 2025 rests on a press summary, so the article uses 2024 and a 12 month slip.</li>
+<li>Freeport: the article uses the Train 1 plan of Q3 2018 and first LNG in August 2019, 11 months; the table's 12 months is on year precision.</li>
+<li>Calcasieu Pass, Energia Costa Azul and Arctic LNG 2 have a slip in the table but are left out here. No plan date at FID for Calcasieu Pass could be read in a primary source, and the planned start-up of Energia Costa Azul and the first LNG of Arctic LNG 2 rest on press summaries.</li>
+<li>Schedule points added from other sources: Pluto Train 1, Angola LNG, Wheatstone, Gladstone, Prelude FLNG, Corpus Christi Stage 1 and Coral South FLNG.</li>
+</ul></li>
+<li><strong>Additions from before 2005.</strong> Snøhvit (sanctioned 2001), Sakhalin-2 (2003) and Pluto Train 1 (2007) are added, because their FID and later figures are public. Two of them fall before the table's 2005 cut-off, so the class is also shown without them.</li>
+<li><strong>Rules used.</strong>
+<ul>
+<li>Cost growth is the latest reported cost divided by the budget at FID, minus one. Both figures are in nominal money of their own year, as reported. No index is applied.</li>
+<li>Where sources or scopes give two values, the low and the high growth are both kept. The central value is their midpoint.</li>
+<li>Slip is months from the start-up planned at FID to first LNG or first cargo. A plan given only as a year counts as met if first LNG came in that year, which is the table loader's rule <a href="#ref-3">[3]</a>. This flatters projects that were a few months late. Where the operator's first LNG or first cargo fell in the planned year, a later start year from another source is not used.</li>
+<li>Projects still under construction keep their latest figure and are marked as not complete.</li>
+</ul></li>
+</ul>
+
+<div class="tbl-scroll">
+<table id="table-1">
+<caption>Table 1. Cost class: budget at FID against latest reported cost, 18 projects</caption>
+<thead><tr><th scope="col">Project (FID)</th><th scope="col" class="t">Region, site</th><th scope="col">Budget at FID</th><th scope="col">Latest reported</th><th scope="col">Growth</th><th scope="col">Ref.</th></tr></thead><tbody>
+<tr><td>Snøhvit (2001)</td><td class="t">Europe, greenfield</td><td>NOK 39.5 bn</td><td>NOK 58.3 bn (2005)</td><td>+47.6%</td><td><a href="#ref-7">[7]</a>, <a href="#ref-8">[8]</a></td></tr>
+<tr><td>Sakhalin-2 (2003)</td><td class="t">Russia, greenfield</td><td>about USD 10 bn</td><td>up to USD 20 bn (2005)</td><td>+100%</td><td><a href="#ref-9">[9]</a></td></tr>
+<tr><td>Pluto Train 1 (2007)</td><td class="t">Australia, greenfield</td><td>AUD 11.2 bn</td><td>AUD 14.9 bn (2011)</td><td>+33%</td><td><a href="#ref-4">[4]</a></td></tr>
+<tr><td>Gorgon (2009)</td><td class="t">Australia, greenfield</td><td>USD 37 bn (AUD 43 bn)</td><td>USD 54 bn (2013)</td><td>+45.9%</td><td><a href="#ref-11">[11]</a>, <a href="#ref-12">[12]</a>, <a href="#ref-74">[74]</a></td></tr>
+<tr><td>PNG LNG (2009)</td><td class="t">Asia Pacific, greenfield</td><td>USD 15 bn</td><td>USD 19 bn (2012)</td><td>+26.7%</td><td><a href="#ref-14">[14]</a>, <a href="#ref-15">[15]</a></td></tr>
+<tr><td>Queensland Curtis (2010)</td><td class="t">Australia, greenfield</td><td>USD 15 bn</td><td>USD 20.4 bn (2012)</td><td>+36%</td><td><a href="#ref-17">[17]</a>, <a href="#ref-18">[18]</a></td></tr>
+<tr><td>Gladstone (2011)</td><td class="t">Australia, greenfield</td><td>USD 16 bn</td><td>USD 18.5 bn (2012)</td><td>+15.6% to +32%</td><td><a href="#ref-20">[20]</a>, <a href="#ref-21">[21]</a>, <a href="#ref-4">[4]</a></td></tr>
+<tr><td>Australia Pacific (2011)</td><td class="t">Australia, greenfield</td><td>USD 20 bn</td><td>ACCR: +40%</td><td>+40%</td><td><a href="#ref-23">[23]</a>, <a href="#ref-4">[4]</a></td></tr>
+<tr><td>Wheatstone (2011)</td><td class="t">Australia, greenfield</td><td>USD 29 bn</td><td>USD 34 bn (2016)</td><td>+17.2%</td><td><a href="#ref-25">[25]</a>, <a href="#ref-26">[26]</a></td></tr>
+<tr><td>Prelude FLNG (2011)</td><td class="t">Australia, greenfield</td><td>USD 10.8 to 12.6 bn</td><td>USD 17 to 19.3 bn</td><td>+34.9% to +78.7%</td><td><a href="#ref-28">[28]</a>, <a href="#ref-29">[29]</a></td></tr>
+<tr><td>Ichthys (2012)</td><td class="t">Australia, greenfield</td><td>USD 34 bn</td><td>USD 40 to 45 bn (2018)</td><td>+17.6% to +32.4%</td><td><a href="#ref-30">[30]</a>, <a href="#ref-31">[31]</a>, <a href="#ref-32">[32]</a></td></tr>
+<tr><td>Yamal LNG (2013)</td><td class="t">Russia, greenfield</td><td>USD 27 bn</td><td>within planned budget (2018)</td><td>0%</td><td><a href="#ref-33">[33]</a>, <a href="#ref-34">[34]</a></td></tr>
+<tr><td>Freeport T1 to T3 (2014)</td><td class="t">US, brownfield</td><td>USD 12.5 bn</td><td>USD 13.5 bn (2020)</td><td>+8%</td><td><a href="#ref-36">[36]</a>, <a href="#ref-38">[38]</a></td></tr>
+<tr><td>Coral South FLNG (2017)</td><td class="t">Africa, greenfield</td><td>USD 7 bn</td><td>USD 8 bn (2022)</td><td>+14.3%</td><td><a href="#ref-41">[41]</a>, <a href="#ref-42">[42]</a></td></tr>
+<tr><td>Golden Pass * (2019)</td><td class="t">US, brownfield</td><td>USD 9.25 bn (contractor)</td><td>USD 11.6 bn (2022, contractor)</td><td>+25.4%</td><td><a href="#ref-43">[43]</a>, <a href="#ref-44">[44]</a></td></tr>
+<tr><td>Mozambique LNG * (2019)</td><td class="t">Africa, greenfield</td><td>USD 20 bn (or 15.5)</td><td>about USD 20.5 bn (2025)</td><td>+2.5% to +32.3%</td><td><a href="#ref-47">[47]</a>, <a href="#ref-48">[48]</a></td></tr>
+<tr><td>Scarborough and Pluto T2 * (2021)</td><td class="t">Australia, brownfield</td><td>USD 12.0 bn</td><td>USD 12.5 bn (2024)</td><td>+4.2%</td><td><a href="#ref-49">[49]</a>, <a href="#ref-50">[50]</a></td></tr>
+<tr><td>Woodfibre * (2022)</td><td class="t">Canada, greenfield</td><td>USD 5.1 bn</td><td>USD 8.8 bn (2025)</td><td>+72.5%</td><td><a href="#ref-52">[52]</a></td></tr>
+</tbody></table>
+<p class="tnote">Growth is latest divided by budget at FID, minus one, each in nominal money of its own year. * Not complete: the latest figure may still rise. Gorgon: both figures in US dollars as given by the EIA <a href="#ref-74">[74]</a>. Gladstone: the high value is ACCR's, including upstream brownfield capital <a href="#ref-4">[4]</a>. Australia Pacific: ACCR's figure; its later AUD 24.7 billion <a href="#ref-24">[24]</a> is not comparable with the USD 20 billion at FID. Prelude: no budget was published; the baseline is Shell's 2011 unit cost guidance. Mozambique LNG: the low value uses the USD 20 billion at FID, the high value the USD 15.5 billion baseline in TotalEnergies' later account. Golden Pass: both figures are the contractor's <a href="#ref-44">[44]</a>; the owners' "$10+ billion" <a href="#ref-43">[43]</a> is open ended and gives only an upper bound of 16% against the contractor's latest figure, so it is not used. PNG LNG: FID in December 2009 per the starting table <a href="#ref-3">[3]</a>; the budget is from ExxonMobil's go-ahead release of March 2010 <a href="#ref-14">[14]</a>. Snøhvit, Sakhalin-2 and Pluto Train 1 are not in the starting table. Sakhalin-2's later figure is a 2005 estimate with a wider scope.</p>
+</div>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">3. How far costs moved: the overrun distribution</h2>
+<ul>
+<li><strong>17 of 18 projects overran their FID budget.</strong> Only Yamal LNG was reported within its planned budget <a href="#ref-34">[34]</a>.</li>
+<li><strong>The middle of the class is about +26%.</strong> The mean is +33%, pulled up by a long right tail.</li>
+<li><strong>The tail is long.</strong> Three projects grew by more than 50%: Prelude FLNG, Woodfibre and Sakhalin-2. The worst, Sakhalin-2, doubled.</li>
+<li><strong>The result matches other studies.</strong>
+<ul>
+<li>ACCR found that eight Australian LNG projects together spent 35% more than their FID guidance, USD 234 billion against USD 173 billion. Its project overruns run from 3% to 82% in its summary and from 2% to 82% in its body text <a href="#ref-4">[4]</a>.</li>
+<li>EY's review of 365 oil and gas megaprojects found 64% facing cost overruns and 73% reporting delays. For the 205 with cost data, completion estimates were on average 59% above the first estimate <a href="#ref-5">[5]</a>.</li>
+<li>An advocacy report by Public Citizen put the average overrun of operating North American LNG terminals at 59.7%. It does not state its sample size or price basis, so it is not used here <a href="#ref-6">[6]</a>.</li>
+</ul></li>
+</ul>
+
+<figure id="figure-1">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 566" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f1-t">Figure 1. Cost growth from the budget at FID to the latest reported cost, 18 LNG projects</title>
+<desc id="f1-d">Ranked dot plot. One row per project, from lowest to highest growth. Horizontal axis: cost growth in percent of the budget at FID, 0 to 100. A marker is the central value and a bar is the range where sources or scopes differ. Open markers are projects not yet complete. Dashed lines mark the class median, about 26 percent, and the 80th percentile, about 47 percent. Yamal LNG 0 percent; Scarborough and Pluto T2 4.2 percent; Freeport T1 to T3 8 percent; Coral South FLNG 14.3 percent; Wheatstone 17.2 percent; Mozambique LNG 17.4 percent; Gladstone 23.8 percent; Ichthys 25 percent; Golden Pass 25.4 percent; PNG LNG 26.7 percent; Pluto Train 1 33 percent; Queensland Curtis 36 percent; Australia Pacific 40 percent; Gorgon 45.9 percent; Snøhvit 47.6 percent; Prelude FLNG 56.8 percent; Woodfibre 72.5 percent; Sakhalin-2 100 percent.</desc>
+<rect class="c-bg" width="760" height="566"/>
+<circle class="m-na" cx="26.0" cy="22.0" r="6"/>
+<text class="c-ink" x="38" y="26">North America</text>
+<rect class="m-au" x="170.5" y="16.5" width="11" height="11" rx="1.5"/>
+<text class="c-ink" x="188" y="26">Australia</text>
+<path class="m-ot" d="M286.0 14.5L293.5 22.0L286.0 29.5L278.5 22.0Z"/>
+<text class="c-ink" x="298" y="26">Other regions</text>
+<circle class="m-na open" cx="436.0" cy="22.0" r="6"/>
+<text class="c-ink" x="448" y="26">not complete (open)</text>
+<text class="c-mut" x="20" y="48">Marker: central value. Bar: range across sources or scopes. Nominal money, as reported.</text>
+<line class="c-grid" x1="250.0" x2="250.0" y1="64" y2="502"/>
+<text class="c-mut" x="250.0" y="520" text-anchor="middle">0%</text>
+<line class="c-grid" x1="340.0" x2="340.0" y1="64" y2="502"/>
+<text class="c-mut" x="340.0" y="520" text-anchor="middle">20%</text>
+<line class="c-grid" x1="430.0" x2="430.0" y1="64" y2="502"/>
+<text class="c-mut" x="430.0" y="520" text-anchor="middle">40%</text>
+<line class="c-grid" x1="520.0" x2="520.0" y1="64" y2="502"/>
+<text class="c-mut" x="520.0" y="520" text-anchor="middle">60%</text>
+<line class="c-grid" x1="610.0" x2="610.0" y1="64" y2="502"/>
+<text class="c-mut" x="610.0" y="520" text-anchor="middle">80%</text>
+<line class="c-grid" x1="700.0" x2="700.0" y1="64" y2="502"/>
+<text class="c-mut" x="700.0" y="520" text-anchor="middle">100%</text>
+<text class="c-ink" x="475" y="546" text-anchor="middle">Cost growth, latest reported cost against budget at FID (%)</text>
+<rect class="c-band" x="0" y="70" width="760" height="24"/>
+<text class="c-ink" x="238" y="86.5" text-anchor="end">Yamal LNG (2013)</text>
+<g class="pt"><title>Yamal LNG, FID 2013: budget USD 27 bn; latest within planned budget (2018). Growth 0%.</title><rect class="hit" x="250" y="70" width="450" height="24"/>
+<path class="m-ot" d="M250.0 74.5L257.5 82.0L250.0 89.5L242.5 82.0Z"/>
+<text class="c-ink c-halo" x="262.0" y="86.5" font-size="12">0%</text>
+</g>
+<text class="c-ink" x="238" y="110.5" text-anchor="end">Scarborough and Pluto T2 (2021)</text>
+<g class="pt"><title>Scarborough and Pluto T2, FID 2021: budget USD 12.0 bn; latest USD 12.5 bn (2024). Growth 4.2%. Not complete.</title><rect class="hit" x="250" y="94" width="450" height="24"/>
+<rect class="m-au open" x="263.4" y="100.5" width="11" height="11" rx="1.5"/>
+<text class="c-ink c-halo" x="280.9" y="110.5" font-size="12">4.2%</text>
+</g>
+<rect class="c-band" x="0" y="118" width="760" height="24"/>
+<text class="c-ink" x="238" y="134.5" text-anchor="end">Freeport T1 to T3 (2014)</text>
+<g class="pt"><title>Freeport T1 to T3, FID 2014: budget USD 12.5 bn; latest USD 13.5 bn (2020). Growth 8%.</title><rect class="hit" x="250" y="118" width="450" height="24"/>
+<circle class="m-na" cx="286.0" cy="130.0" r="6"/>
+<text class="c-ink c-halo" x="298.0" y="134.5" font-size="12">8%</text>
+</g>
+<text class="c-ink" x="238" y="158.5" text-anchor="end">Coral South FLNG (2017)</text>
+<g class="pt"><title>Coral South FLNG, FID 2017: budget USD 7 bn; latest USD 8 bn (2022). Growth 14.3%.</title><rect class="hit" x="250" y="142" width="450" height="24"/>
+<path class="m-ot" d="M314.4 146.5L321.9 154.0L314.4 161.5L306.9 154.0Z"/>
+<text class="c-ink c-halo" x="326.4" y="158.5" font-size="12">14.3%</text>
+</g>
+<rect class="c-band" x="0" y="166" width="760" height="24"/>
+<text class="c-ink" x="238" y="182.5" text-anchor="end">Wheatstone (2011)</text>
+<g class="pt"><title>Wheatstone, FID 2011: budget USD 29 bn; latest USD 34 bn (2016). Growth 17.2%.</title><rect class="hit" x="250" y="166" width="450" height="24"/>
+<rect class="m-au" x="321.9" y="172.5" width="11" height="11" rx="1.5"/>
+<text class="c-ink c-halo" x="339.4" y="182.5" font-size="12">17.2%</text>
+</g>
+<text class="c-ink" x="238" y="206.5" text-anchor="end">Mozambique LNG (2019)</text>
+<g class="pt"><title>Mozambique LNG, FID 2019: budget USD 20 bn (or 15.5); latest about USD 20.5 bn (2025). Growth 2.5% to 32.3%. Not complete.</title><rect class="hit" x="250" y="190" width="450" height="24"/>
+<line class="c-rng l-ot" x1="261.2" x2="395.4" y1="202.0" y2="202.0"/>
+<path class="m-ot open" d="M328.3 194.5L335.8 202.0L328.3 209.5L320.8 202.0Z"/>
+<text class="c-ink c-halo" x="407.4" y="206.5" font-size="12">17.4%</text>
+</g>
+<rect class="c-band" x="0" y="214" width="760" height="24"/>
+<text class="c-ink" x="238" y="230.5" text-anchor="end">Gladstone (2011)</text>
+<g class="pt"><title>Gladstone, FID 2011: budget USD 16 bn; latest USD 18.5 bn (2012). Growth 15.6% to 32%.</title><rect class="hit" x="250" y="214" width="450" height="24"/>
+<line class="c-rng l-au" x1="320.2" x2="394.0" y1="226.0" y2="226.0"/>
+<rect class="m-au" x="351.6" y="220.5" width="11" height="11" rx="1.5"/>
+<text class="c-ink c-halo" x="406.0" y="230.5" font-size="12">23.8%</text>
+</g>
+<text class="c-ink" x="238" y="254.5" text-anchor="end">Ichthys (2012)</text>
+<g class="pt"><title>Ichthys, FID 2012: budget USD 34 bn; latest USD 40 to 45 bn (2018). Growth 17.6% to 32.4%.</title><rect class="hit" x="250" y="238" width="450" height="24"/>
+<line class="c-rng l-au" x1="329.2" x2="395.8" y1="250.0" y2="250.0"/>
+<rect class="m-au" x="357.0" y="244.5" width="11" height="11" rx="1.5"/>
+<text class="c-ink c-halo" x="407.8" y="254.5" font-size="12">25%</text>
+</g>
+<rect class="c-band" x="0" y="262" width="760" height="24"/>
+<text class="c-ink" x="238" y="278.5" text-anchor="end">Golden Pass (2019)</text>
+<g class="pt"><title>Golden Pass, FID 2019: contractor's budget USD 9.25 bn; latest USD 11.6 bn (2022). Growth 25.4%. Not complete.</title><rect class="hit" x="250" y="262" width="450" height="24"/>
+<circle class="m-na open" cx="364.3" cy="274.0" r="6"/>
+<text class="c-ink c-halo" x="376.3" y="278.5" font-size="12">25.4%</text>
+</g>
+<text class="c-ink" x="238" y="302.5" text-anchor="end">PNG LNG (2009)</text>
+<g class="pt"><title>PNG LNG, FID 2009: budget USD 15 bn; latest USD 19 bn (2012). Growth 26.7%.</title><rect class="hit" x="250" y="286" width="450" height="24"/>
+<path class="m-ot" d="M370.1 290.5L377.6 298.0L370.1 305.5L362.6 298.0Z"/>
+<text class="c-ink c-halo" x="382.1" y="302.5" font-size="12">26.7%</text>
+</g>
+<rect class="c-band" x="0" y="310" width="760" height="24"/>
+<text class="c-ink" x="238" y="326.5" text-anchor="end">Pluto Train 1 (2007)</text>
+<g class="pt"><title>Pluto Train 1, FID 2007: budget AUD 11.2 bn; latest AUD 14.9 bn (2011). Growth 33%.</title><rect class="hit" x="250" y="310" width="450" height="24"/>
+<rect class="m-au" x="393.0" y="316.5" width="11" height="11" rx="1.5"/>
+<text class="c-ink c-halo" x="410.5" y="326.5" font-size="12">33%</text>
+</g>
+<text class="c-ink" x="238" y="350.5" text-anchor="end">Queensland Curtis (2010)</text>
+<g class="pt"><title>Queensland Curtis, FID 2010: budget USD 15 bn; latest USD 20.4 bn (2012). Growth 36%.</title><rect class="hit" x="250" y="334" width="450" height="24"/>
+<rect class="m-au" x="406.5" y="340.5" width="11" height="11" rx="1.5"/>
+<text class="c-ink c-halo" x="424.0" y="350.5" font-size="12">36%</text>
+</g>
+<rect class="c-band" x="0" y="358" width="760" height="24"/>
+<text class="c-ink" x="238" y="374.5" text-anchor="end">Australia Pacific (2011)</text>
+<g class="pt"><title>Australia Pacific, FID 2011: budget USD 20 bn; latest ACCR: +40%. Growth 40%.</title><rect class="hit" x="250" y="358" width="450" height="24"/>
+<rect class="m-au" x="424.5" y="364.5" width="11" height="11" rx="1.5"/>
+<text class="c-ink c-halo" x="442.0" y="374.5" font-size="12">40%</text>
+</g>
+<text class="c-ink" x="238" y="398.5" text-anchor="end">Gorgon (2009)</text>
+<g class="pt"><title>Gorgon, FID 2009: budget USD 37 bn (AUD 43 bn); latest USD 54 bn (2013). Growth 45.9%.</title><rect class="hit" x="250" y="382" width="450" height="24"/>
+<rect class="m-au" x="451.0" y="388.5" width="11" height="11" rx="1.5"/>
+<text class="c-ink c-halo" x="468.5" y="398.5" font-size="12">45.9%</text>
+</g>
+<rect class="c-band" x="0" y="406" width="760" height="24"/>
+<text class="c-ink" x="238" y="422.5" text-anchor="end">Snøhvit (2001)</text>
+<g class="pt"><title>Snøhvit, FID 2001: budget NOK 39.5 bn; latest NOK 58.3 bn (2005). Growth 47.6%.</title><rect class="hit" x="250" y="406" width="450" height="24"/>
+<path class="m-ot" d="M464.2 410.5L471.7 418.0L464.2 425.5L456.7 418.0Z"/>
+<text class="c-ink c-halo" x="476.2" y="422.5" font-size="12">47.6%</text>
+</g>
+<text class="c-ink" x="238" y="446.5" text-anchor="end">Prelude FLNG (2011)</text>
+<g class="pt"><title>Prelude FLNG, FID 2011: budget USD 10.8 to 12.6 bn; latest USD 17 to 19.3 bn. Growth 34.9% to 78.7%.</title><rect class="hit" x="250" y="430" width="450" height="24"/>
+<line class="c-rng l-au" x1="407.0" x2="604.2" y1="442.0" y2="442.0"/>
+<rect class="m-au" x="500.1" y="436.5" width="11" height="11" rx="1.5"/>
+<text class="c-ink c-halo" x="616.2" y="446.5" font-size="12">56.8%</text>
+</g>
+<rect class="c-band" x="0" y="454" width="760" height="24"/>
+<text class="c-ink" x="238" y="470.5" text-anchor="end">Woodfibre (2022)</text>
+<g class="pt"><title>Woodfibre, FID 2022: budget USD 5.1 bn; latest USD 8.8 bn (2025). Growth 72.5%. Not complete.</title><rect class="hit" x="250" y="454" width="450" height="24"/>
+<circle class="m-na open" cx="576.2" cy="466.0" r="6"/>
+<text class="c-ink c-halo" x="588.2" y="470.5" font-size="12">72.5%</text>
+</g>
+<text class="c-ink" x="238" y="494.5" text-anchor="end">Sakhalin-2 (2003)</text>
+<g class="pt"><title>Sakhalin-2, FID 2003: budget about USD 10 bn; latest up to USD 20 bn (2005). Growth 100%.</title><rect class="hit" x="250" y="478" width="450" height="24"/>
+<path class="m-ot" d="M700.0 482.5L707.5 490.0L700.0 497.5L692.5 490.0Z"/>
+<text class="c-ink c-halo" x="712.0" y="494.5" font-size="12">100%</text>
+</g>
+<line class="c-ref" x1="367.2" x2="367.2" y1="64" y2="502"/>
+<text class="c-ink c-halo" font-weight="700" x="371.2" y="494">P50 26%</text>
+<line class="c-ref" x1="461.1" x2="461.1" y1="64" y2="502"/>
+<text class="c-ink c-halo" font-weight="700" x="465.1" y="76">P80 47%</text>
+<line class="c-base" x1="250" x2="250" y1="64" y2="502"/>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. Cost growth from the budget at FID to the latest reported cost, 18 LNG projects</p>
+Each marker is the central value; a bar is the range where sources or scopes differ. Open markers are projects still under construction, whose growth may rise. Dashed lines are the class P50 (+26%) and P80 (+47%), from the central values. Nominal money of each report. Hover over a row for the figures. Sources: <a href="#table-1">Table 1</a>.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="s4">
+<h2 id="s4">4. How far start-up moved: schedule slip</h2>
+<ul>
+<li><strong>13 of 19 projects started late</strong> on the central values. On the most lenient reading of every disputed date, 12 of 19 did.</li>
+<li><strong>The median slip is about 12 months, and the 80th percentile is 24 months.</strong> The longest is Tangguh Train 3 at 36 months; Gorgon and Prelude reach 36 months on ACCR's dates.</li>
+<li><strong>Six of eight Australian projects started late</strong>, with a median slip of 18 months. ACCR's start dates put all eight late <a href="#ref-4">[4]</a>, but Queensland Curtis shipped its first cargo in December 2014 and Gladstone produced first LNG in September 2015, each within its planned year <a href="#ref-19">[19]</a>, <a href="#ref-22">[22]</a>.</li>
+<li><strong>US projects started closer to plan.</strong> Corpus Christi Stage 1 met its first-LNG plan; Sabine Pass was about two months late. Cameron, Freeport and Golden Pass were 11 to 24 months late.
+<ul>
+<li>First LNG is not the whole story. Calcasieu Pass produced LNG in January 2022 <a href="#ref-66">[66]</a> but began commercial operation only on 15 April 2025 <a href="#ref-65">[65]</a>, <a href="#ref-72">[72]</a>. Its plan at FID could not be read in a primary source, so it is not in the schedule class.</li>
+</ul></li>
+<li><strong>Later years are not clearly better.</strong> North Field East, sanctioned in 2021 for a fourth-quarter 2025 start, now expects its first train in the first half of 2027, 13 to 20 months later <a href="#ref-70">[70]</a>, <a href="#ref-71">[71]</a>. Mozambique LNG, sanctioned in 2019, now expects first LNG in 2029 <a href="#ref-48">[48]</a>.</li>
+</ul>
+
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 470" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f2-t">Figure 2. Schedule slip of first LNG against the date planned at FID, by year of FID, 19 projects</title>
+<desc id="f2-d">Scatter plot. Horizontal axis: year of final investment decision, 2006 to 2022. Vertical axis: months from the start-up planned at FID to first LNG or first cargo, 0 to 40. A vertical bar is the range where sources differ. Pluto Train 1 2007: 24 months; Gorgon 2009: 30 months; PNG LNG 2009: 0 months; Queensland Curtis 2010: 0 months; Gladstone 2011: 0 months; Australia Pacific 2011: 6 months; Wheatstone 2011: 12 months; Prelude FLNG 2011: 30 months; Ichthys 2012: 24 months; Sabine Pass T1 to T4 2012: 2 months; Angola LNG 2007: 15 months; Yamal LNG 2013: 0 months; Cameron T1 to T3 2014: 12 months; Freeport T1 to T3 2014: 11 months; Corpus Christi Stage 1 2015: 0 months; Coral South FLNG 2017: 0 months; LNG Canada Phase 1 2018: 12 months; Golden Pass 2019: 24 months; Tangguh Train 3 2016: 36 months. North Field East, FID 2021, is still under construction; on its expected first train it will be 13 to 20 months late.</desc>
+<rect class="c-bg" width="760" height="470"/>
+<circle class="m-na" cx="26.0" cy="22.0" r="6"/>
+<text class="c-ink" x="38" y="26">North America</text>
+<rect class="m-au" x="170.5" y="16.5" width="11" height="11" rx="1.5"/>
+<text class="c-ink" x="188" y="26">Australia</text>
+<path class="m-ot" d="M286.0 14.5L293.5 22.0L286.0 29.5L278.5 22.0Z"/>
+<text class="c-ink" x="298" y="26">Other regions</text>
+<text class="c-mut" x="20" y="48">Bar: range across sources. A plan given only as a year counts as met if first LNG came that year.</text>
+<line class="c-grid" x1="70" x2="730" y1="400.0" y2="400.0"/>
+<text class="c-mut" x="62" y="404.0" text-anchor="end">0</text>
+<line class="c-grid" x1="70" x2="730" y1="301.0" y2="301.0"/>
+<text class="c-mut" x="62" y="305.0" text-anchor="end">12</text>
+<line class="c-grid" x1="70" x2="730" y1="202.0" y2="202.0"/>
+<text class="c-mut" x="62" y="206.0" text-anchor="end">24</text>
+<line class="c-grid" x1="70" x2="730" y1="103.0" y2="103.0"/>
+<text class="c-mut" x="62" y="107.0" text-anchor="end">36</text>
+<text class="c-mut" x="70.0" y="420" text-anchor="middle">2006</text>
+<text class="c-mut" x="152.5" y="420" text-anchor="middle">2008</text>
+<text class="c-mut" x="235.0" y="420" text-anchor="middle">2010</text>
+<text class="c-mut" x="317.5" y="420" text-anchor="middle">2012</text>
+<text class="c-mut" x="400.0" y="420" text-anchor="middle">2014</text>
+<text class="c-mut" x="482.5" y="420" text-anchor="middle">2016</text>
+<text class="c-mut" x="565.0" y="420" text-anchor="middle">2018</text>
+<text class="c-mut" x="647.5" y="420" text-anchor="middle">2020</text>
+<text class="c-mut" x="730.0" y="420" text-anchor="middle">2022</text>
+<line class="c-base" x1="70" x2="730" y1="400" y2="400"/>
+<text class="c-ink" x="400" y="446" text-anchor="middle">Year of final investment decision</text>
+<text class="c-ink" transform="translate(22 235) rotate(-90)" text-anchor="middle">Slip to first LNG (months)</text>
+<g class="pt"><title>Pluto Train 1, FID 2007: planned 2010, first LNG or cargo 2012. Slip 24 months.</title><rect class="hit" x="101.2" y="192.0" width="20" height="20.0"/>
+<rect class="m-au" x="105.8" y="196.5" width="11" height="11" rx="1.5"/>
+<text class="c-ink c-halo" font-size="12" x="119.2" y="206.0" text-anchor="start">Pluto Train 1</text>
+</g>
+<g class="pt"><title>Gorgon, FID 2009: planned 2014, first LNG or cargo 2016-03. Slip 24 to 36 months.</title><rect class="hit" x="183.8" y="93.0" width="20" height="119.0"/>
+<line class="c-rng l-au" x1="193.8" x2="193.8" y1="202.0" y2="103.0"/>
+<rect class="m-au" x="188.2" y="147.0" width="11" height="11" rx="1.5"/>
+<text class="c-ink c-halo" font-size="12" x="201.8" y="146.5" text-anchor="start">Gorgon</text>
+</g>
+<g class="pt"><title>PNG LNG, FID 2009: planned 2014, first cargo 2014-05. Slip 0 months.</title><rect class="hit" x="183.8" y="390.0" width="20" height="20.0"/>
+<path class="m-ot" d="M193.8 392.5L201.2 400.0L193.8 407.5L186.2 400.0Z"/>
+</g>
+<g class="pt"><title>Queensland Curtis, FID 2010: planned 2014, first cargo 2014-12. Slip 0 months.</title><rect class="hit" x="238.0" y="390.0" width="20" height="20.0"/>
+<rect class="m-au" x="242.5" y="394.5" width="11" height="11" rx="1.5"/>
+</g>
+<g class="pt"><title>Gladstone, FID 2011: planned 2015, first LNG 2015-09. Slip 0 months.</title><rect class="hit" x="266.2" y="390.0" width="20" height="20.0"/>
+<rect class="m-au" x="270.8" y="394.5" width="11" height="11" rx="1.5"/>
+</g>
+<g class="pt"><title>Australia Pacific, FID 2011: planned 2015, first LNG or cargo 2015-12. Slip 0 to 12 months.</title><rect class="hit" x="279.2" y="291.0" width="20" height="119.0"/>
+<line class="c-rng l-au" x1="289.2" x2="289.2" y1="400.0" y2="301.0"/>
+<rect class="m-au" x="283.8" y="345.0" width="11" height="11" rx="1.5"/>
+</g>
+<g class="pt"><title>Wheatstone, FID 2011: planned first gas 2016, first cargo 2017. Slip 12 months.</title><rect class="hit" x="266.2" y="291.0" width="20" height="20.0"/>
+<rect class="m-au" x="270.8" y="295.5" width="11" height="11" rx="1.5"/>
+<text class="c-ink c-halo" font-size="12" x="286.2" y="291.0" text-anchor="start">Wheatstone</text>
+</g>
+<g class="pt"><title>Prelude FLNG, FID 2011: planned 2016 to 2017, first LNG or cargo 2019-06. Slip 24 to 36 months.</title><rect class="hit" x="266.2" y="93.0" width="20" height="119.0"/>
+<line class="c-rng l-au" x1="276.2" x2="276.2" y1="202.0" y2="103.0"/>
+<rect class="m-au" x="270.8" y="147.0" width="11" height="11" rx="1.5"/>
+<text class="c-ink c-halo" font-size="12" x="284.2" y="156.5" text-anchor="start">Prelude FLNG</text>
+</g>
+<g class="pt"><title>Ichthys, FID 2012: planned 2016, first LNG or cargo 2018. Slip 24 months.</title><rect class="hit" x="307.5" y="192.0" width="20" height="20.0"/>
+<rect class="m-au" x="312.0" y="196.5" width="11" height="11" rx="1.5"/>
+<text class="c-ink c-halo" font-size="12" x="325.5" y="216.0" text-anchor="start">Ichthys</text>
+</g>
+<g class="pt"><title>Sabine Pass T1 to T4, FID 2012: planned 2015-12, first LNG or cargo 2016-02. Slip 2 months.</title><rect class="hit" x="307.5" y="373.5" width="20" height="20.0"/>
+<circle class="m-na" cx="317.5" cy="383.5" r="6"/>
+</g>
+<g class="pt"><title>Angola LNG, FID 2007: planned early 2012, start of operations 2013-07. Slip 12 to 18 months.</title><rect class="hit" x="101.2" y="241.5" width="20" height="69.5"/>
+<line class="c-rng l-ot" x1="111.2" x2="111.2" y1="301.0" y2="251.5"/>
+<path class="m-ot" d="M111.2 268.8L118.8 276.2L111.2 283.8L103.8 276.2Z"/>
+<text class="c-ink c-halo" font-size="12" x="119.2" y="270.2" text-anchor="start">Angola LNG</text>
+</g>
+<g class="pt"><title>Yamal LNG, FID 2013: planned 2017, first LNG or cargo 2017-12. Slip 0 months.</title><rect class="hit" x="348.8" y="390.0" width="20" height="20.0"/>
+<path class="m-ot" d="M358.8 392.5L366.2 400.0L358.8 407.5L351.2 400.0Z"/>
+</g>
+<g class="pt"><title>Cameron T1 to T3, FID 2014: planned 2018, first LNG or cargo 2019-05. Slip 12 months.</title><rect class="hit" x="390.0" y="291.0" width="20" height="20.0"/>
+<circle class="m-na" cx="400.0" cy="301.0" r="6"/>
+<text class="c-ink c-halo" font-size="12" x="410.0" y="293.0" text-anchor="start">Cameron T1 to T3</text>
+</g>
+<g class="pt"><title>Freeport T1 to T3, FID 2014: planned 2018-09, first LNG or cargo 2019-08. Slip 11 months.</title><rect class="hit" x="390.0" y="299.2" width="20" height="20.0"/>
+<circle class="m-na" cx="400.0" cy="309.2" r="6"/>
+<text class="c-ink c-halo" font-size="12" x="408.0" y="323.2" text-anchor="start">Freeport T1 to T3</text>
+</g>
+<g class="pt"><title>Corpus Christi Stage 1, FID 2015: planned 2018, first cargo 2018-12. Slip 0 months.</title><rect class="hit" x="431.2" y="390.0" width="20" height="20.0"/>
+<circle class="m-na" cx="441.2" cy="400.0" r="6"/>
+</g>
+<g class="pt"><title>Coral South FLNG, FID 2017: planned 2022, first LNG or cargo 2022-10. Slip 0 months.</title><rect class="hit" x="513.8" y="390.0" width="20" height="20.0"/>
+<path class="m-ot" d="M523.8 392.5L531.2 400.0L523.8 407.5L516.2 400.0Z"/>
+</g>
+<g class="pt"><title>LNG Canada Phase 1, FID 2018: planned 2024, first LNG or cargo 2025-06. Slip 12 months.</title><rect class="hit" x="555.0" y="291.0" width="20" height="20.0"/>
+<circle class="m-na" cx="565.0" cy="301.0" r="6"/>
+<text class="c-ink c-halo" font-size="12" x="573.0" y="293.0" text-anchor="start">LNG Canada Phase 1</text>
+</g>
+<g class="pt"><title>Golden Pass, FID 2019: planned 2024, first LNG or cargo 2026-03. Slip 24 months.</title><rect class="hit" x="596.2" y="192.0" width="20" height="20.0"/>
+<circle class="m-na" cx="606.2" cy="202.0" r="6"/>
+<text class="c-ink c-halo" font-size="12" x="596.2" y="194.0" text-anchor="end">Golden Pass</text>
+</g>
+<g class="pt"><title>Tangguh Train 3, FID 2016: planned 2020, first LNG or cargo 2023-10. Slip 36 months.</title><rect class="hit" x="472.5" y="93.0" width="20" height="20.0"/>
+<path class="m-ot" d="M482.5 95.5L490.0 103.0L482.5 110.5L475.0 103.0Z"/>
+<text class="c-ink c-halo" font-size="12" x="490.5" y="93.0" text-anchor="start">Tangguh Train 3</text>
+</g>
+<g class="pt"><title>North Field East, FID 2021: planned Q4 2025; first train expected H1 2027. Still under construction: 13 to 20 months late if the first train starts as expected.</title><rect class="hit" x="678.8" y="226.0" width="20" height="76.0"/><line class="c-rng l-ot" x1="688.8" x2="688.8" y1="292.8" y2="235.0"/><path class="m-ot open" d="M688.8 255.2L696.2 262.7L688.8 270.2L681.2 262.7Z"/><text class="c-ink c-halo" font-size="12" x="678.8" y="232.0" text-anchor="end">North Field East (open, expected)</text></g>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Schedule slip of first LNG against the start-up planned at FID, by year of FID, 19 projects</p>
+Months from the start-up planned at FID to first LNG or first cargo. A plan stated only as a year counts as met if first LNG came that year. Bars show the range where sources differ, mostly ACCR's start years against the first-cargo dates. North Field East (open marker) is still under construction; its bar runs from 13 to 20 months, the slip if its first train starts in the first half of 2027 as expected, and is not in the statistics. Hover over a marker for the dates. Sources: <a href="#table-2">Table 2</a>.</figcaption>
+</figure>
+
+<div class="tbl-scroll">
+<table id="table-2">
+<caption>Table 2. Schedule class: start-up planned at FID against first LNG or first cargo, 19 projects</caption>
+<thead><tr><th scope="col">Project (FID)</th><th scope="col" class="t">Planned at FID</th><th scope="col" class="t">First LNG or cargo</th><th scope="col">Slip, months</th><th scope="col">Ref.</th></tr></thead><tbody>
+<tr><td>Pluto Train 1 (2007)</td><td class="t">2010</td><td class="t">2012</td><td>24</td><td><a href="#ref-4">[4]</a></td></tr>
+<tr><td>Angola LNG (2007)</td><td class="t">early 2012</td><td class="t">Jul 2013</td><td>12 to 18</td><td><a href="#ref-53">[53]</a>, <a href="#ref-54">[54]</a></td></tr>
+<tr><td>Gorgon (2009)</td><td class="t">2014</td><td class="t">Mar 2016</td><td>24 to 36</td><td><a href="#ref-11">[11]</a>, <a href="#ref-13">[13]</a>, <a href="#ref-4">[4]</a></td></tr>
+<tr><td>PNG LNG (2009)</td><td class="t">2014</td><td class="t">May 2014</td><td>0</td><td><a href="#ref-14">[14]</a>, <a href="#ref-16">[16]</a></td></tr>
+<tr><td>Queensland Curtis (2010)</td><td class="t">2014</td><td class="t">Dec 2014</td><td>0</td><td><a href="#ref-17">[17]</a>, <a href="#ref-19">[19]</a>, <a href="#ref-4">[4]</a></td></tr>
+<tr><td>Gladstone (2011)</td><td class="t">2015</td><td class="t">Sep 2015</td><td>0</td><td><a href="#ref-20">[20]</a>, <a href="#ref-22">[22]</a>, <a href="#ref-4">[4]</a></td></tr>
+<tr><td>Australia Pacific (2011)</td><td class="t">2015 (ACCR: mid 2015)</td><td class="t">Dec 2015</td><td>0 to 12</td><td><a href="#ref-23">[23]</a>, <a href="#ref-24">[24]</a>, <a href="#ref-4">[4]</a></td></tr>
+<tr><td>Wheatstone (2011)</td><td class="t">2016 (first gas)</td><td class="t">2017</td><td>12</td><td><a href="#ref-25">[25]</a>, <a href="#ref-27">[27]</a></td></tr>
+<tr><td>Prelude FLNG (2011)</td><td class="t">2016 to 2017</td><td class="t">Jun 2019</td><td>24 to 36</td><td><a href="#ref-28">[28]</a>, <a href="#ref-29">[29]</a>, <a href="#ref-4">[4]</a></td></tr>
+<tr><td>Ichthys (2012)</td><td class="t">2016</td><td class="t">2018</td><td>24</td><td><a href="#ref-31">[31]</a>, <a href="#ref-4">[4]</a></td></tr>
+<tr><td>Sabine Pass T1 to T4 (2012)</td><td class="t">late 2015</td><td class="t">Feb 2016</td><td>2</td><td><a href="#ref-55">[55]</a>, <a href="#ref-56">[56]</a>, <a href="#ref-57">[57]</a></td></tr>
+<tr><td>Yamal LNG (2013)</td><td class="t">2017</td><td class="t">Dec 2017</td><td>0</td><td><a href="#ref-33">[33]</a>, <a href="#ref-35">[35]</a></td></tr>
+<tr><td>Cameron T1 to T3 (2014)</td><td class="t">2018</td><td class="t">May 2019</td><td>12</td><td><a href="#ref-58">[58]</a>, <a href="#ref-59">[59]</a></td></tr>
+<tr><td>Freeport T1 to T3 (2014)</td><td class="t">Q3 2018 (Train 1)</td><td class="t">Aug 2019</td><td>11</td><td><a href="#ref-37">[37]</a>, <a href="#ref-40">[40]</a></td></tr>
+<tr><td>Corpus Christi Stage 1 (2015)</td><td class="t">2018</td><td class="t">Dec 2018</td><td>0</td><td><a href="#ref-61">[61]</a>, <a href="#ref-63">[63]</a></td></tr>
+<tr><td>Tangguh Train 3 (2016)</td><td class="t">2020</td><td class="t">Oct 2023</td><td>36</td><td><a href="#ref-67">[67]</a>, <a href="#ref-68">[68]</a></td></tr>
+<tr><td>Coral South FLNG (2017)</td><td class="t">mid 2022</td><td class="t">Oct 2022</td><td>0</td><td><a href="#ref-41">[41]</a>, <a href="#ref-42">[42]</a></td></tr>
+<tr><td>LNG Canada Phase 1 (2018)</td><td class="t">2024</td><td class="t">Jun 2025</td><td>12</td><td><a href="#ref-64">[64]</a>, <a href="#ref-73">[73]</a></td></tr>
+<tr><td>Golden Pass (2019)</td><td class="t">2024</td><td class="t">Mar 2026</td><td>24</td><td><a href="#ref-43">[43]</a>, <a href="#ref-46">[46]</a></td></tr>
+</tbody></table>
+<p class="tnote">Slip uses the loader rule of <a href="#ref-3">[3]</a>: exact months when both dates have a month, otherwise 12 times the difference in years. Upper values are ACCR's start years where they differ from the first-cargo dates and the operator's date does not settle the plan year <a href="#ref-4">[4]</a>. Queensland Curtis and Gladstone use the operators' dates, which fall in the planned year. Other upper values are Prelude's plan of 2016 in its environmental statement <a href="#ref-28">[28]</a>, and Angola LNG's "18 months late" <a href="#ref-54">[54]</a>. Sabine Pass: the FID release said "as early as 2015" <a href="#ref-55">[55]</a>; the plan used is "late 2015" from 2013 <a href="#ref-56">[56]</a>. Freeport: Train 1 first LNG on 12 August 2019, against Q3 2018 at FID. Calcasieu Pass is left out: its plan at FID could not be read in a primary source, and its first LNG (January 2022) and commercial operation (15 April 2025) are different milestones <a href="#ref-65">[65]</a>, <a href="#ref-66">[66]</a>. Yamal: first cargo reported as 8 or 11 December 2017. Angola LNG: operations started in July 2013 <a href="#ref-54">[54]</a>. Wheatstone: the plan is first gas in 2016 <a href="#ref-25">[25]</a>, and the first cargo had shipped by 1 November 2017 <a href="#ref-27">[27]</a>. Ichthys: the original target was 2016 and first production came in 2018 <a href="#ref-31">[31]</a>, <a href="#ref-4">[4]</a>. Corpus Christi: the first commissioning cargo departed on 11 December 2018 <a href="#ref-63">[63]</a>.</p>
+</div>
+</section>
+
+<section aria-labelledby="s5">
+<h2 id="s5">5. What separates the projects</h2>
+<p><a href="#table-3">Table 3</a> splits the class by region, site type, era, train count and contract. Each split is small, so read the direction, not the decimal.</p>
+
+<div class="tbl-scroll">
+<table id="table-3">
+<caption>Table 3. Median cost growth and schedule slip by group (central values)</caption>
+<thead><tr><th scope="col">Cost group</th><th scope="col">Projects</th><th scope="col">Median growth</th></tr></thead><tbody>
+<tr class="grp"><th colspan="3" scope="rowgroup">All 18 projects: median +26%, mean +33%</th></tr>
+<tr><td>Australia, FID 2007 to 2012</td><td>8</td><td>+35%</td></tr>
+<tr><td>All other projects</td><td>10</td><td>+21%</td></tr>
+<tr><td>Greenfield</td><td>15</td><td>+33%</td></tr>
+<tr><td>Brownfield</td><td>3</td><td>+8%</td></tr>
+<tr><td>FID before 2013</td><td>11</td><td>+36%</td></tr>
+<tr><td>FID 2013 or later</td><td>7</td><td>+14%</td></tr>
+<tr><td>One train or floating</td><td>5</td><td>+33%</td></tr>
+<tr><td>Two or three trains</td><td>12</td><td>+25%</td></tr>
+<tr><td>Lump-sum EPC stated for the plant</td><td>2</td><td>+32%</td></tr>
+<tr><td>Completed projects only</td><td>14</td><td>+30%</td></tr>
+<tr><td>FID 2005 or later (as the starting table)</td><td>16</td><td>+25%</td></tr>
+</tbody></table>
+<table aria-describedby="t3-note">
+<thead><tr><th scope="col">Schedule group</th><th scope="col">Projects</th><th scope="col">Median slip, months</th><th scope="col">Started late</th></tr></thead><tbody>
+<tr class="grp"><th colspan="4" scope="rowgroup">All 19 projects: median 12 months, 13 of 19 late</th></tr>
+<tr><td>Australia</td><td>8</td><td>18</td><td>6 of 8</td></tr>
+<tr><td>United States</td><td>5</td><td>11</td><td>4 of 5</td></tr>
+<tr><td>Other regions</td><td>6</td><td>6</td><td>3 of 6</td></tr>
+<tr><td>Greenfield</td><td>14</td><td>9</td><td>8 of 14</td></tr>
+<tr><td>Brownfield</td><td>5</td><td>12</td><td>5 of 5</td></tr>
+<tr><td>FID before 2013</td><td>11</td><td>12</td><td>8 of 11</td></tr>
+<tr><td>FID 2013 or later</td><td>8</td><td>11.5</td><td>5 of 8</td></tr>
+</tbody></table>
+<p class="tnote" id="t3-note">Computed from the central values in Tables 1 and 2. The single-train group excludes Woodfibre, whose train count is not stated in the starting table. Groups of two to five projects show a direction only. Sources: <a href="#table-1">Table 1</a>, <a href="#table-2">Table 2</a>.</p>
+</div>
+
+<ul>
+<li><strong>Region.</strong> The Australian wave of 2007 to 2012 had a median cost growth of 35%, against 21% for the rest. Eight projects were built at the same time in one labour market, several in remote places <a href="#ref-4">[4]</a>.</li>
+<li><strong>Greenfield against brownfield.</strong> Brownfield projects overran less on cost: Scarborough and Pluto Train 2 by 4%, Freeport by 8%, and Golden Pass by 25% so far.
+<ul>
+<li>They were not on time. All five brownfield projects with a slip figure started late, by a median of 12 months.</li>
+<li>Existing tanks, jetties and permits cut the cost at risk. They do not cut the construction risk on the new trains.</li>
+</ul></li>
+<li><strong>Train size and count.</strong> Almost every train in the class is 3.4 to 5.2 mtpa, so size does not separate them. Single-train and floating projects had a median growth of 33%, against 25% for two or three trains. The difference comes mostly from Prelude and Snøhvit, both first of their kind, and Pluto Train 1.</li>
+<li><strong>EPC model.</strong> The public record rarely states the contract type, so this test is weak.
+<ul>
+<li>Gladstone LNG was sanctioned with EPC contracts that Santos described as mostly of fixed value, and a USD 2 billion contingency. Australia Pacific LNG had a lump-sum EPC contract for the plant <a href="#ref-4">[4]</a>, <a href="#ref-23">[23]</a>. Both still overran, by 16% to 40%, because the growth came from upstream gas fields outside the EPC scope <a href="#ref-4">[4]</a>, <a href="#ref-21">[21]</a>.</li>
+<li>Corpus Christi Stage 1, under a lump sum turnkey contract of about USD 7.1 billion <a href="#ref-62">[62]</a>, met its first-LNG plan. No final owner cost is public.</li>
+<li>A lump sum moves overrun to the contractor. It does not remove it: Cameron's contractor booked losses on "unfavorable labor productivity" <a href="#ref-60">[60]</a>, and Golden Pass's lead contractor filed for bankruptcy in May 2024 <a href="#ref-45">[45]</a>.</li>
+</ul></li>
+<li><strong>Era.</strong> Projects sanctioned before 2013 had a median growth of 36%; those from 2013 on, 14%. Treat that gap with care.
+<ul>
+<li>Four of the seven later projects are not finished. Overruns grow late: Ichthys went from USD 34 billion at FID to USD 37 billion in 2015, then to a range of USD 40 to 45 billion in 2018 <a href="#ref-30">[30]</a>, <a href="#ref-31">[31]</a>, <a href="#ref-32">[32]</a>.</li>
+</ul></li>
+</ul>
+</section>
+
+<section aria-labelledby="s6">
+<h2 id="s6">6. What explains the outliers</h2>
+<ul>
+<li><strong>Immature at sanction: Snøhvit, +48%.</strong> Statoil said in 2005 the project "was not sufficiently mature when it was sanctioned in 2001" <a href="#ref-8">[8]</a>.
+<ul>
+<li>Plant capacity was raised 30% early on, and the effect of that on the plant was underestimated <a href="#ref-7">[7]</a>.</li>
+<li>Later, modules from continental Europe arrived late with quality flaws, and electrical work was underestimated. Regular deliveries moved eight months, to December 2007 <a href="#ref-8">[8]</a>.</li>
+</ul></li>
+<li><strong>First of a kind: Prelude FLNG, +35% to +79%.</strong> Shell published no budget, only guidance of USD 3 to 3.5 billion per mtpa in 2011, which gives USD 10.8 to 12.6 billion for 3.6 mtpa <a href="#ref-28">[28]</a>.
+<ul>
+<li>Wood Mackenzie estimated about USD 17 billion at first cargo in June 2019 <a href="#ref-29">[29]</a>. A later analysis of partner accounts put it near USD 19.3 billion <a href="#ref-28">[28]</a>.</li>
+<li>ACCR describes "novel floating LNG technology that struggled to be implemented effectively" <a href="#ref-4">[4]</a>.</li>
+</ul></li>
+<li><strong>Scope and estimate class: Sakhalin-2, +100%.</strong> The 2003 figure of about USD 10 billion rose to an estimate that "might reach $20 billion" in 2005 <a href="#ref-9">[9]</a>.
+<ul>
+<li>The later figure covers all of Phase 2, including drilling to 2014, so part of the growth is scope. It is an estimate made during construction, not a final cost. The first cargo was reported at the end of March 2009 <a href="#ref-10">[10]</a>.</li>
+</ul></li>
+<li><strong>A small plant on a hard site: Woodfibre, +73% so far.</strong> The 2.1 mtpa plant's construction cost was first expected at USD 5.1 billion and is now USD 8.8 billion <a href="#ref-52">[52]</a>.
+<ul>
+<li>No cause was stated on the page read; it is the smallest plant in the class and is still being built.</li>
+</ul></li>
+<li><strong>Labour, weather and currency: the Australian wave.</strong>
+<ul>
+<li>Gorgon: ACCR lists "labour costs, poor productivity, logistics, bad weather and a rising Australian dollar" <a href="#ref-4">[4]</a>.</li>
+<li>Queensland Curtis: the stronger Australian dollar was the largest factor in its rise from USD 15 billion to USD 20.4 billion <a href="#ref-18">[18]</a>.</li>
+<li>Wheatstone: late module deliveries <a href="#ref-26">[26]</a>.</li>
+<li>Ichthys: late vessels, regulator stops on electrical work and contract disputes, per ACCR <a href="#ref-4">[4]</a>.</li>
+<li>PNG LNG, next door: exchange rates were the largest single cause, then community work stoppages, land access, Highlands logistics and heavy rain <a href="#ref-15">[15]</a>.</li>
+</ul></li>
+<li><strong>Shocks after FID.</strong>
+<ul>
+<li>Tangguh Train 3 had its 2020 start-up "derailed by the Covid pandemic" and shipped first cargo in October 2023 <a href="#ref-67">[67]</a>, <a href="#ref-68">[68]</a>, <a href="#ref-69">[69]</a>.</li>
+<li>Mozambique LNG stopped under force majeure after an attack on Palma in April 2021. TotalEnergies' chief executive put the spending during the stoppage at USD 4.5 billion, and the new total near USD 20.5 billion <a href="#ref-48">[48]</a>.</li>
+<li>Freeport's start-up moved about nine months in 2018; a trade report linked it to Hurricane Harvey flooding yards where equipment was stored <a href="#ref-39">[39]</a>.</li>
+</ul></li>
+<li><strong>The low end.</strong> Yamal LNG reached full capacity "twelve months ahead of schedule and within the planned budget" <a href="#ref-34">[34]</a>. Scarborough and Pluto Train 2 grew 4%, from "scope maturation of the Pluto Train 1 modifications", and was 99% complete and on budget in October 2026 <a href="#ref-50">[50]</a>, <a href="#ref-51">[51]</a>.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s7">
+<h2 id="s7">7. What to budget: contingency for P50 and P80</h2>
+<p>The uplift for a chosen confidence level is the matching percentile of the class's cost growth. <a href="#table-4">Table 4</a> and <a href="#figure-3">Figure 3</a> show it for every level from P10 to P95.</p>
+<ul>
+<li><strong>The computation.</strong> Sort the 18 central growth values from low to high: 0, 4.2, 8.0, 14.3, 17.2, 17.4, 23.8, 25.0, 25.4, 26.7, 33.0, 36.0, 40.0, 45.9, 47.6, 56.8, 72.5 and 100%.
+<ul>
+<li>For percentile p, take position h = (n − 1) × p, counting from zero, and interpolate between the two values on either side. This is the spreadsheet PERCENTILE.INC rule.</li>
+<li>P50: h = 17 × 0.5 = 8.5, halfway between 25.4 and 26.7, so 26.05%, about 26%.</li>
+<li>P80: h = 17 × 0.8 = 13.6, so 45.9 + 0.6 × (47.6 − 45.9) = 46.9%.</li>
+<li>The same rule on the low values gives P50 26.05% and P80 43.5%; on the high values, 32.35% and 46.9%.</li>
+</ul></li>
+<li><strong>Read it as an uplift on the FID budget.</strong> Half the projects in the class grew by about 26% or less, and four in five by about 47% or less. Those are the P50 and P80 uplifts by the rule above.
+<ul>
+<li>They are frequencies in a small past sample, not a calibrated probability for a new project. Costs are incomplete for four projects, scopes are mixed, and only projects that published a second figure are in the class (<a href="#s9">Section 9</a>). Treat them as the outside-view starting point, and adjust for how the new project differs.</li>
+</ul></li>
+<li><strong>The uplift is on top of the FID contingency.</strong>
+<ul>
+<li>That sits on top of the contingency already in the FID figure. Gladstone LNG's USD 16 billion, for example, already held USD 2 billion of contingency <a href="#ref-4">[4]</a>.</li>
+</ul></li>
+<li><strong>LNG sits between roads and rail.</strong> Its P50 of 26% is above UK roads (15%) and below UK rail (40%). Its P80 of 47% is between UK roads (32%) and UK bridges and tunnels (55%) <a href="#ref-1">[1]</a>. The UK figures are in constant prices; these are nominal, so part of the LNG growth is inflation.</li>
+<li><strong>Schedule.</strong> The slip distribution gives about 12 months at P50 and 24 months at P80, added to the planned start-up date.</li>
+</ul>
+
+<figure id="figure-3">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 450" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f3-t">Figure 3. Uplift on an LNG budget at FID, against the share of past projects that stayed within it</title>
+<desc id="f3-d">Line chart with a shaded band. Horizontal axis: share of the class whose cost growth was at or below the uplift, from P10 to P95. Vertical axis: required uplift in percent of the budget at FID, 0 to 90. The central line rises from about 7 percent at P10 to 26 percent at P50, 47 percent at P80 and 77 percent at P95. The band shows the same curve using the low and the high end of each disputed figure. Open markers show the UK transport uplifts for roads, 15 and 32 percent, and rail, 40 and 57 percent, at P50 and P80.</desc>
+<rect class="c-bg" width="760" height="450"/>
+<rect class="c-bandfill" x="20" y="14" width="22" height="12" rx="2"/><text class="c-ink" x="48" y="24">Range from low and high source values</text>
+<line class="c-line" x1="340" x2="366" y1="20" y2="20"/><text class="c-ink" x="372" y="24">LNG class, central values</text>
+<circle class="m-ref" cx="560" cy="20" r="5"/><text class="c-ink" x="572" y="24">UK transport (Flyvbjerg 2006)</text>
+<line class="c-grid" x1="70" x2="730" y1="380.0" y2="380.0"/>
+<text class="c-mut" x="62" y="384.0" text-anchor="end">0%</text>
+<line class="c-grid" x1="70" x2="730" y1="326.7" y2="326.7"/>
+<text class="c-mut" x="62" y="330.7" text-anchor="end">15%</text>
+<line class="c-grid" x1="70" x2="730" y1="273.3" y2="273.3"/>
+<text class="c-mut" x="62" y="277.3" text-anchor="end">30%</text>
+<line class="c-grid" x1="70" x2="730" y1="220.0" y2="220.0"/>
+<text class="c-mut" x="62" y="224.0" text-anchor="end">45%</text>
+<line class="c-grid" x1="70" x2="730" y1="166.7" y2="166.7"/>
+<text class="c-mut" x="62" y="170.7" text-anchor="end">60%</text>
+<line class="c-grid" x1="70" x2="730" y1="113.3" y2="113.3"/>
+<text class="c-mut" x="62" y="117.3" text-anchor="end">75%</text>
+<line class="c-grid" x1="70" x2="730" y1="60.0" y2="60.0"/>
+<text class="c-mut" x="62" y="64.0" text-anchor="end">90%</text>
+<text class="c-mut" x="70.0" y="400" text-anchor="middle">P10</text>
+<text class="c-mut" x="147.6" y="400" text-anchor="middle">P20</text>
+<text class="c-mut" x="225.3" y="400" text-anchor="middle">P30</text>
+<text class="c-mut" x="302.9" y="400" text-anchor="middle">P40</text>
+<text class="c-mut" x="380.6" y="400" text-anchor="middle">P50</text>
+<text class="c-mut" x="458.2" y="400" text-anchor="middle">P60</text>
+<text class="c-mut" x="535.9" y="400" text-anchor="middle">P70</text>
+<text class="c-mut" x="613.5" y="400" text-anchor="middle">P80</text>
+<text class="c-mut" x="691.2" y="400" text-anchor="middle">P90</text>
+<text class="c-mut" x="730.0" y="400" text-anchor="middle">P95</text>
+<line class="c-base" x1="70" x2="730" y1="380" y2="380"/>
+<text class="c-ink" x="400" y="428" text-anchor="middle">Share of past projects within the uplift (percentile of the class)</text>
+<text class="c-ink" transform="translate(22 220) rotate(-90)" text-anchor="middle">Uplift on budget at FID (%)</text>
+<polygon class="c-bandfill" points="70.0,355.6 108.8,339.2 147.6,325.0 186.5,311.6 225.3,289.2 264.1,285.3 302.9,270.0 341.8,265.5 380.6,265.0 419.4,264.1 458.2,260.5 497.1,251.3 535.9,239.2 574.7,222.0 613.5,213.2 652.4,170.9 691.2,115.6 730.0,88.8 730.0,107.6 691.2,184.2 652.4,214.1 613.5,225.2 574.7,241.3 535.9,252.4 497.1,255.7 458.2,261.3 419.4,277.2 380.6,287.4 341.8,299.4 302.9,317.7 264.1,319.1 225.3,324.0 186.5,328.0 147.6,342.6 108.8,357.6 70.0,366.9"/>
+<polyline class="c-line" fill="none" points="70.0,355.6 108.8,339.2 147.6,325.0 186.5,318.7 225.3,315.9 264.1,296.5 302.9,292.0 341.8,290.2 380.6,287.4 419.4,277.2 458.2,260.5 497.1,251.3 535.9,239.2 574.7,222.0 613.5,213.2 652.4,196.0 691.2,161.3 730.0,107.6"/>
+<g class="pt"><title>P10: uplift 7% (range 4% to 7%)</title><rect class="hit" x="58.0" y="60" width="24" height="320"/><circle class="c-dot" cx="70.0" cy="355.6" r="3"/></g>
+<g class="pt"><title>P15: uplift 11% (range 6% to 11%)</title><rect class="hit" x="96.8" y="60" width="24" height="320"/><circle class="c-dot" cx="108.8" cy="339.2" r="3"/></g>
+<g class="pt"><title>P20: uplift 15% (range 11% to 15%)</title><rect class="hit" x="135.6" y="60" width="24" height="320"/><circle class="c-dot" cx="147.6" cy="325.0" r="3"/></g>
+<g class="pt"><title>P25: uplift 17% (range 15% to 19%)</title><rect class="hit" x="174.5" y="60" width="24" height="320"/><circle class="c-dot" cx="186.5" cy="318.7" r="3"/></g>
+<g class="pt"><title>P30: uplift 18% (range 16% to 26%)</title><rect class="hit" x="213.3" y="60" width="24" height="320"/><circle class="c-dot" cx="225.3" cy="315.9" r="3"/></g>
+<g class="pt"><title>P35: uplift 23% (range 17% to 27%)</title><rect class="hit" x="252.1" y="60" width="24" height="320"/><circle class="c-dot" cx="264.1" cy="296.5" r="3"/></g>
+<g class="pt"><title>P40: uplift 25% (range 18% to 31%)</title><rect class="hit" x="290.9" y="60" width="24" height="320"/><circle class="c-dot" cx="302.9" cy="292.0" r="3"/></g>
+<g class="pt"><title>P45: uplift 25% (range 23% to 32%)</title><rect class="hit" x="329.8" y="60" width="24" height="320"/><circle class="c-dot" cx="341.8" cy="290.2" r="3"/></g>
+<g class="pt"><title>P50: uplift 26% (range 26% to 32%)</title><rect class="hit" x="368.6" y="60" width="24" height="320"/><circle class="c-dot" cx="380.6" cy="287.4" r="3"/></g>
+<g class="pt"><title>P55: uplift 29% (range 29% to 33%)</title><rect class="hit" x="407.4" y="60" width="24" height="320"/><circle class="c-dot" cx="419.4" cy="277.2" r="3"/></g>
+<g class="pt"><title>P60: uplift 34% (range 33% to 34%)</title><rect class="hit" x="446.2" y="60" width="24" height="320"/><circle class="c-dot" cx="458.2" cy="260.5" r="3"/></g>
+<g class="pt"><title>P65: uplift 36% (range 35% to 36%)</title><rect class="hit" x="485.1" y="60" width="24" height="320"/><circle class="c-dot" cx="497.1" cy="251.3" r="3"/></g>
+<g class="pt"><title>P70: uplift 40% (range 36% to 40%)</title><rect class="hit" x="523.9" y="60" width="24" height="320"/><circle class="c-dot" cx="535.9" cy="239.2" r="3"/></g>
+<g class="pt"><title>P75: uplift 44% (range 39% to 44%)</title><rect class="hit" x="562.7" y="60" width="24" height="320"/><circle class="c-dot" cx="574.7" cy="222.0" r="3"/></g>
+<g class="pt"><title>P80: uplift 47% (range 44% to 47%)</title><rect class="hit" x="601.5" y="60" width="24" height="320"/><circle class="c-dot" cx="613.5" cy="213.2" r="3"/></g>
+<g class="pt"><title>P85: uplift 52% (range 47% to 59%)</title><rect class="hit" x="640.4" y="60" width="24" height="320"/><circle class="c-dot" cx="652.4" cy="196.0" r="3"/></g>
+<g class="pt"><title>P90: uplift 62% (range 55% to 74%)</title><rect class="hit" x="679.2" y="60" width="24" height="320"/><circle class="c-dot" cx="691.2" cy="161.3" r="3"/></g>
+<g class="pt"><title>P95: uplift 77% (range 77% to 82%)</title><rect class="hit" x="718.0" y="60" width="24" height="320"/><circle class="c-dot" cx="730.0" cy="107.6" r="3"/></g>
+<circle class="c-dot" cx="380.6" cy="287.4" r="6"/>
+<text class="c-ink c-halo" font-weight="700" x="370.6" y="275.4" text-anchor="end">P50: +26%</text>
+<circle class="c-dot" cx="613.5" cy="213.2" r="6"/>
+<text class="c-ink c-halo" font-weight="700" x="603.5" y="201.2" text-anchor="end">P80: +47%</text>
+<g class="pt"><title>UK roads, P50: 15% uplift (Flyvbjerg 2006, Table 4)</title><circle class="m-ref" cx="380.6" cy="326.7" r="5"/><text class="c-mut" font-size="12" x="389.6" y="330.7">roads 15%</text></g>
+<g class="pt"><title>UK roads, P80: 32% uplift (Flyvbjerg 2006, Table 4)</title><circle class="m-ref" cx="613.5" cy="266.2" r="5"/><text class="c-mut" font-size="12" x="622.5" y="270.2">roads 32%</text></g>
+<g class="pt"><title>UK rail, P50: 40% uplift (Flyvbjerg 2006, Table 4)</title><circle class="m-ref" cx="380.6" cy="237.8" r="5"/><text class="c-mut" font-size="12" x="389.6" y="241.8">rail 40%</text></g>
+<g class="pt"><title>UK rail, P80: 57% uplift (Flyvbjerg 2006, Table 4)</title><circle class="m-ref" cx="613.5" cy="177.3" r="5"/><text class="c-mut" font-size="12" x="622.5" y="181.3">rail 57%</text></g>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. Uplift on an LNG budget at FID, against the share of past projects that stayed within it</p>
+The line is the percentile of the 18 central cost growth values, computed as shown above; the band repeats it on the low and the high values. It describes the sample, not a calibrated probability for a new project. Open markers are the UK transport uplifts for roads and rail at P50 and P80 (constant prices) <a href="#ref-1">[1]</a>. Hover over a point for its value. Sources: <a href="#table-1">Table 1</a>, <a href="#ref-1">[1]</a>.</figcaption>
+</figure>
+
+<div class="tbl-scroll">
+<table id="table-4">
+<caption>Table 4. Uplift on the FID budget, and slip, by confidence level</caption>
+<thead><tr><th scope="col">Confidence level</th><th scope="col">Cost uplift, central</th><th scope="col">Cost uplift, range</th><th scope="col">Slip, months</th></tr></thead><tbody>
+<tr><td>P20</td><td>+15%</td><td>+11% to +15%</td><td>0</td></tr>
+<tr><td>P30</td><td>+18%</td><td>+16% to +26%</td><td>1</td></tr>
+<tr><td>P40</td><td>+25%</td><td>+18% to +31%</td><td>7</td></tr>
+<tr><th scope="row">P50</th><td>+26%</td><td>+26% to +32%</td><td>12</td></tr>
+<tr><td>P60</td><td>+34%</td><td>+33% to +34%</td><td>12</td></tr>
+<tr><td>P70</td><td>+40%</td><td>+36% to +40%</td><td>20</td></tr>
+<tr><th scope="row">P80</th><td>+47%</td><td>+44% to +47%</td><td>24</td></tr>
+<tr><td>P90</td><td>+62%</td><td>+55% to +74%</td><td>30</td></tr>
+</tbody></table>
+<p class="tnote">Percentiles by linear interpolation between ranked values (PERCENTILE.INC), on 18 cost growth values and 19 slip values. The range column repeats the computation on the low and on the high value of each disputed project. Sources: <a href="#table-1">Table 1</a>, <a href="#table-2">Table 2</a>.</p>
+</div>
+
+<h3>A worked example</h3>
+<p>Take, for illustration, a generic 2 x 5 mtpa greenfield terminal on the US Gulf Coast at about USD 10.5 billion at FID. <a href="#table-5">Table 5</a> applies the uplifts.</p>
+
+<div class="tbl-scroll">
+<table id="table-5">
+<caption>Table 5. Worked example: a generic 2 x 5 mtpa US Gulf Coast terminal at USD 10.5 billion at FID</caption>
+<thead><tr><th scope="col">Outcome</th><th scope="col">Uplift</th><th scope="col">Budget, USD billion</th><th scope="col">Range, USD billion</th><th scope="col">Start-up</th></tr></thead><tbody>
+<tr><td>FID estimate</td><td>0%</td><td>10.5</td><td>n/a</td><td>as planned</td></tr>
+<tr><td>P50</td><td>+26%</td><td>13.2</td><td>13.2 to 13.9</td><td>plan + 12 months</td></tr>
+<tr><td>P80</td><td>+47%</td><td>15.4</td><td>15.1 to 15.4</td><td>plan + 24 months</td></tr>
+</tbody></table>
+<p class="tnote">Budget = USD 10.5 billion x (1 + uplift). P50: 10.5 x 1.2605 = 13.24. P80: 10.5 x 1.4692 = 15.43. The USD 10.5 billion base is a round generic figure for illustration, not a quote. Uplifts from <a href="#table-4">Table 4</a>.</p>
+</div>
+
+<ul>
+<li><strong>Should a US Gulf Coast team use a narrower class?</strong> Flyvbjerg's rule is that the class must be broad enough to be statistically meaningful <a href="#ref-1">[1]</a>.
+<ul>
+<li>Only two US projects have a cost growth figure, Freeport at 8% and Golden Pass at 25% and not yet final. That is too few to set a percentile.</li>
+<li>The brownfield and post-2013 subsets suggest a US expansion may sit below the class median. Use them to argue for P50 rather than P80, not to cut the uplift to zero.</li>
+</ul></li>
+<li><strong>What to change in the project instead.</strong> The outliers point to the levers: a mature design at FID, proven trains, an existing site, a contractor with the balance sheet to carry a lump sum, and costs matched to the currency of the budget.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s8">
+<h2 id="s8">8. What the overrun data says for strategy and selection</h2>
+<p>This is the economics part of the series. Part 4 will cover solution selection and part 5 strategy in full. This section takes only what the reference class can carry into those lenses, and says where it runs out. <a href="#table-6">Table 6</a> sums it up.</p>
+
+<div class="tbl-scroll">
+<table id="table-6">
+<caption>Table 6. What the reference class says about concept, contract model and FID timing</caption>
+<thead><tr><th scope="col">Decision</th><th scope="col" class="t">What the class shows</th><th scope="col" class="t">How firm</th></tr></thead><tbody>
+<tr class="grp"><th colspan="3" scope="rowgroup">Concept (selection lens)</th></tr>
+<tr><td>Existing site or new site</td><td class="t">Brownfield median cost growth +8% against +33% for greenfield. All five brownfield projects with a slip figure started late, median 12 months.</td><td class="t">Direction only: three cost points, two not final</td></tr>
+<tr><td>Onshore or floating</td><td class="t">Prelude, the first large FLNG, grew 35% to 79% and was 24 to 36 months late. Coral South grew 14% and met its plan.</td><td class="t">Two points. First-of-a-kind risk shows; floating as such is not tested</td></tr>
+<tr><td>Train size and count</td><td class="t">Almost all trains are 3.4 to 5.2 mtpa; no difference by size. No modular midscale plant has a public cost growth figure.</td><td class="t">Not testable on this data</td></tr>
+<tr><td>Integrated upstream scope</td><td class="t">At Gladstone and Australia Pacific the growth came from gas fields outside the plant contract.</td><td class="t">Two cases, one region</td></tr>
+<tr class="grp"><th colspan="3" scope="rowgroup">Contract model (strategy lens)</th></tr>
+<tr><td>Lump sum or reimbursable</td><td class="t">Only three projects state a contract type. A lump sum did not stop owner overruns where the growth sat outside it. Where contractors carried losses, at Cameron and Golden Pass, the projects still started 12 and 24 months late.</td><td class="t">Weak: contract type rarely public</td></tr>
+<tr class="grp"><th colspan="3" scope="rowgroup">FID timing (strategy lens)</th></tr>
+<tr><td>Design maturity at FID</td><td class="t">Snøhvit's operator said the project "was not sufficiently mature when it was sanctioned" <a href="#ref-8">[8]</a>; it grew 48%.</td><td class="t">One case, operator's own statement</td></tr>
+<tr><td>FID inside a build wave</td><td class="t">Eight Australian projects sanctioned from 2007 to 2012 in one labour market: median +35%, against +21% for the rest.</td><td class="t">Direction; mixed with currency and remote sites</td></tr>
+<tr><td>Era of FID</td><td class="t">Before 2013 +36%, from 2013 +14%. Four of the seven later projects are not finished.</td><td class="t">Not yet usable</td></tr>
+</tbody></table>
+<p class="tnote">Medians from <a href="#table-3">Table 3</a>. Contract evidence from <a href="#ref-4">[4]</a>, <a href="#ref-21">[21]</a>, <a href="#ref-23">[23]</a>, <a href="#ref-45">[45]</a>, <a href="#ref-60">[60]</a>, <a href="#ref-62">[62]</a>. Schedule from <a href="#table-2">Table 2</a>.</p>
+</div>
+
+<ul>
+<li><strong>For selection.</strong> The largest overruns in the class come with new technology and immature design, not with a particular concept. A first-of-a-kind plant should carry an uplift toward P80 or above. An existing site is a cost hedge, not a schedule hedge.</li>
+<li><strong>For the contract model.</strong> The data shows who carried the overrun, not whether a contract type prevents it. A lump sum is worth what the contractor's balance sheet can absorb: Golden Pass's lead contractor filed for bankruptcy <a href="#ref-45">[45]</a>.</li>
+<li><strong>For FID timing.</strong> The Australian wave is the clearest pattern in the class, but currency and remote sites run through the same projects, so the wave alone cannot be isolated.
+<ul>
+<li>The maintained table lists nine US projects sanctioned from 2019 to 2025, about 103 mtpa where capacity is stated: Sabine Pass Train 6, Golden Pass, Calcasieu Pass, Plaquemines Phase 1, Corpus Christi Stage 3, Port Arthur Phase 1, Rio Grande Phase 1, Woodside Louisiana and CP2 Phase 1 <a href="#ref-3">[3]</a>.</li>
+<li>Only Golden Pass has a cost growth figure, +25% and not final. Whether this wave repeats the Australian result is not yet in the data. Part 6 of the series will follow it.</li>
+</ul></li>
+</ul>
+</section>
+
+<section aria-labelledby="s9">
+<h2 id="s9">9. Limits of this article</h2>
+<ul>
+<li><strong>Small sample.</strong> 18 cost points and 19 schedule points. One project moves the P80 by several points: correcting Gorgon's currency alone moved it from 44.6% to 46.9%.</li>
+<li><strong>Percentiles, not calibrated probabilities.</strong> The P50 and P80 here are percentiles of past outcomes. Incomplete costs, mixed scopes and the selection of projects that published a second figure mean the true chance of a new project exceeding them is not known. Use them as the outside view, then adjust.</li>
+<li><strong>Nominal money.</strong> No index is applied. A 2009 budget and a 2013 latest cost are compared in their own years' money, so general inflation is inside the growth. No single index fits plants in several countries over 25 years.</li>
+<li><strong>Mixed scopes.</strong> Some figures cover upstream fields and pipelines, some only the plant, some include financing. Growth is computed only within one project's own figures, and where the scope changed, both values are shown.</li>
+<li><strong>Survivorship and censoring.</strong> Projects that never published a second cost figure drop out. Four cost points are for unfinished projects.</li>
+<li><strong>Not sourced, so left out.</strong>
+<ul>
+<li>Final costs for Sabine Pass Trains 1 to 4, Corpus Christi Stage 1, Cameron, Calcasieu Pass, Plaquemines, LNG Canada, Tangguh Train 3, Angola LNG and Peru LNG.</li>
+<li>Cove Point and Elba Island cost growth, Energia Costa Azul's and Calcasieu Pass's planned start-up, Arctic LNG 2's first LNG, and the original plan dates for Snøhvit and Sakhalin-2.</li>
+<li>The EPC contract type for most projects. Merrow's study of industrial megaprojects was not opened and is not cited.</li>
+</ul></li>
+<li><strong>Where sources disagree.</strong> Prelude's baseline, Ichthys's latest cost, Mozambique LNG's baseline and several start-up years differ by source. Each is carried as a range and moves the percentiles as shown in <a href="#table-4">Table 4</a>.</li>
+</ul>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<p class="small">All web pages accessed 16 December 2026 unless noted. Press figures are as announced or reported, in nominal money of the date shown.</p>
+<ol class="refs">
+<li id="ref-1">B. Flyvbjerg, "From Nobel Prize to project management: getting risks right", <em>Project Management Journal</em> 37(3), August 2006, pp. 5 to 15, DOI 10.1177/875697280603700302, Table 4. Preprint read at <a href="https://arxiv.org/pdf/1302.3642">https://arxiv.org/pdf/1302.3642</a>. Accessed 16 December 2026.</li>
+<li id="ref-2">B. Flyvbjerg, C. Glenting and A. K. Rønnest (COWI), <em>Procedures for dealing with optimism bias in transport planning: guidance document</em>, UK Department for Transport, June 2004. Catalogue record (document not opened; uplifts are taken from [1]): <a href="https://vbn.aau.dk/en/publications/procedures-for-dealing-with-optimism-bias-in-transport-planning-g">https://vbn.aau.dk/en/publications/procedures-for-dealing-with-optimism-bias-in-transport-planning-g</a>. Accessed 16 December 2026.</li>
+<li id="ref-3">worldenergydata, "Megaprojects: LNG export terminals", maintained table <code>megaprojects_lng_export_terminals.csv</code> with its sources table and loader <code>worldenergydata.cost.megaprojects</code>, 38 rows, revision 7238b93 of 16 December 2026 (pull request 2255). <a href="https://github.com/vamseeachanta/worldenergydata/pull/2255">https://github.com/vamseeachanta/worldenergydata/pull/2255</a>. Accessed 16 December 2026.</li>
+<li id="ref-4">Australasian Centre for Corporate Responsibility (ACCR), "Australia's LNG growth wave: did it wash for shareholders?", 27 November 2023, pp. 3, 8 to 10 and 14 (Tables 1 to 3). <a href="https://www.accr.org.au/downloads/accr_lnggrowthwave_271123.pdf">https://www.accr.org.au/downloads/accr_lnggrowthwave_271123.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-5">EY, "Spotlight on oil and gas megaprojects", 2014. <a href="https://cdn-netpr.pl/file/attachment/630599/9d/spotlight_on_oil_and_gas_megaprojects.pdf">https://cdn-netpr.pl/file/attachment/630599/9d/spotlight_on_oil_and_gas_megaprojects.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-6">Public Citizen (A. Parshley and A. Belayneh), "Billions over budget: LNG infrastructure projects routinely blow past cost estimates", 18 June 2026. Advocacy report, not peer reviewed. <a href="https://www.citizen.org/wp-content/uploads/Billions-Over-Budget-2.pdf">https://www.citizen.org/wp-content/uploads/Billions-Over-Budget-2.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-7">Equinor (then Statoil), "Snøhvit cost framework increased", 13 December 2002. <a href="https://www.equinor.com/news/archive/2002/12/13/SnohvitCostFrameworkIncreased">https://www.equinor.com/news/archive/2002/12/13/SnohvitCostFrameworkIncreased</a>. Accessed 16 December 2026.</li>
+<li id="ref-8">Equinor (then Statoil), "Statoil increased costs and delayed start for Snøhvit", 16 September 2005. <a href="https://www.equinor.com/en/news/archive/2005/09/16/StatoilIncreasedCostsandDelayedStartForSnhvit.html">https://www.equinor.com/en/news/archive/2005/09/16/StatoilIncreasedCostsandDelayedStartForSnhvit.html</a>. Accessed 16 December 2026.</li>
+<li id="ref-9">Oil &amp; Gas Journal, "Sakhalin II phase 2 cost estimate rising", 14 July 2005. <a href="https://www.ogj.com/articles/2005/07/sakhalin-ii-phase-2-cost-estimate-rising.html">https://www.ogj.com/articles/2005/07/sakhalin-ii-phase-2-cost-estimate-rising.html</a>. Accessed 16 December 2026.</li>
+<li id="ref-10">Oil &amp; Gas Journal, "Sakhalin Energy exports first LNG cargo to Japan", 31 March 2009. <a href="https://www.ogj.com/pipelines-transportation/article/17275594/sakhalin-energy-exports-first-lng-cargo-to-japan">https://www.ogj.com/pipelines-transportation/article/17275594/sakhalin-energy-exports-first-lng-cargo-to-japan</a>. Accessed 16 December 2026.</li>
+<li id="ref-11">Oil &amp; Gas Journal, "Gorgon LNG partners given final investment approval", 14 September 2009. <a href="https://www.ogj.com/pipelines-transportation/lng/article/17276551/gorgon-lng-partners-given-final-investment-approval">https://www.ogj.com/pipelines-transportation/lng/article/17276551/gorgon-lng-partners-given-final-investment-approval</a>. Accessed 16 December 2026.</li>
+<li id="ref-12">The Maritime Executive (Reuters), "Chevron sees cost jump at Australia Gorgon LNG project", 12 December 2013. <a href="https://maritime-executive.com/article/Chevron-Sees-Cost-Jump-at-Australia-Gorgon-LNG-Project-2013-12-12">https://maritime-executive.com/article/Chevron-Sees-Cost-Jump-at-Australia-Gorgon-LNG-Project-2013-12-12</a>. Accessed 16 December 2026.</li>
+<li id="ref-13">BOE Report (Chevron release), "First Chevron Gorgon LNG cargo departs for Japan", 20 March 2016. <a href="https://boereport.com/2016/03/20/first-chevron-gorgon-lng-cargo-departs-for-japan/">https://boereport.com/2016/03/20/first-chevron-gorgon-lng-cargo-departs-for-japan/</a>. Accessed 16 December 2026.</li>
+<li id="ref-14">ExxonMobil, "Papua New Guinea LNG project clears final conditions to proceed", 12 March 2010. <a href="https://investor.exxonmobil.com/company-information/press-releases/detail/870/papua-new-guinea-lng-project-clears-final-conditions-to">https://investor.exxonmobil.com/company-information/press-releases/detail/870/papua-new-guinea-lng-project-clears-final-conditions-to</a>. Accessed 16 December 2026.</li>
+<li id="ref-15">Oil &amp; Gas Journal, "Papua New Guinea LNG project increases capacity, capital cost", 16 November 2012. <a href="https://www.ogj.com/pipelines-transportation/lng/article/17273555/papua-new-guinea-lng-project-increases-capacity-capital-cost">https://www.ogj.com/pipelines-transportation/lng/article/17273555/papua-new-guinea-lng-project-increases-capacity-capital-cost</a>. Accessed 16 December 2026.</li>
+<li id="ref-16">ExxonMobil, "ExxonMobil ships first cargo from PNG LNG project", 25 May 2014. <a href="https://investor.exxonmobil.com/company-information/press-releases/detail/559/exxonmobil-ships-first-cargo-from-png-lng-project">https://investor.exxonmobil.com/company-information/press-releases/detail/559/exxonmobil-ships-first-cargo-from-png-lng-project</a>. Accessed 16 December 2026.</li>
+<li id="ref-17">Hydrocarbon Processing, "BG Group sanctions Queensland Curtis LNG project", 1 November 2010. <a href="https://hydrocarbonprocessing.com/news/2010/11/bg-group-sanctions-queensland-curtis-lng-project/">https://hydrocarbonprocessing.com/news/2010/11/bg-group-sanctions-queensland-curtis-lng-project/</a>. Accessed 16 December 2026.</li>
+<li id="ref-18">TradeWinds, "Costs rise for BG on Curtis Island", 3 May 2012. <a href="https://tradewindsnews.com/lng-markets/costs-rise-for-bg-on-curtis-island/1-1-309542">https://tradewindsnews.com/lng-markets/costs-rise-for-bg-on-curtis-island/1-1-309542</a>. Accessed 16 December 2026.</li>
+<li id="ref-19">gCaptain, "BG Group starts LNG shipments from $20 billion Australian project", 29 December 2014. <a href="https://gcaptain.com/bg-group-starts-lng-shipments-20-billion-australian-project">https://gcaptain.com/bg-group-starts-lng-shipments-20-billion-australian-project</a>. Accessed 16 December 2026.</li>
+<li id="ref-20">Oil &amp; Gas Journal, "Santos-led JV gives final nod to Gladstone LNG project", 19 January 2011. <a href="https://www.ogj.com/pipelines-transportation/lng/article/17264883/santos-led-jv-gives-final-nod-to-gladstone-lng-project">https://www.ogj.com/pipelines-transportation/lng/article/17264883/santos-led-jv-gives-final-nod-to-gladstone-lng-project</a>. Accessed 16 December 2026.</li>
+<li id="ref-21">The Star, "Santos LNG project cost blows out to US$18.5bil", 28 June 2012. <a href="https://www.thestar.com.my/business/business-news/2012/06/28/santos-lng-project-cost-blows-out-to-us185bil">https://www.thestar.com.my/business/business-news/2012/06/28/santos-lng-project-cost-blows-out-to-us185bil</a>. Accessed 16 December 2026.</li>
+<li id="ref-22">LNG Industry, "Santos announces first LNG produced in GLNG project", 24 September 2015. <a href="https://www.lngindustry.com/liquefaction/24092015/Santos-announces-first-LNG-produced-in-GLNG-project-1357/">https://www.lngindustry.com/liquefaction/24092015/Santos-announces-first-LNG-produced-in-GLNG-project-1357/</a>. Accessed 16 December 2026.</li>
+<li id="ref-23">Oil &amp; Gas Journal, "ConocoPhillips, Origin Energy FID on CSG-LNG project", 29 July 2011. <a href="https://www.ogj.com/pipelines-transportation/lng/article/17266380/conocophillipsorigin-energy-fid-on-csglng-project">https://www.ogj.com/pipelines-transportation/lng/article/17266380/conocophillipsorigin-energy-fid-on-csglng-project</a>. Accessed 16 December 2026.</li>
+<li id="ref-24">Oil &amp; Gas Journal, "First cargo ships from Australia Pacific LNG project", 11 January 2016. <a href="https://ogj.com/pipelines-transportation/article/17249790/first-cargo-ships-from-australia-pacific-lng-project">https://ogj.com/pipelines-transportation/article/17249790/first-cargo-ships-from-australia-pacific-lng-project</a>. Accessed 16 December 2026.</li>
+<li id="ref-25">Enerdata, "Chevron makes FID on Wheatstone LNG project (Australia)", 27 September 2011. <a href="https://www.enerdata.net/publications/daily-energy-news/chevron-makes-fid-wheatstone-lng-project-australia.html">https://www.enerdata.net/publications/daily-energy-news/chevron-makes-fid-wheatstone-lng-project-australia.html</a>. Accessed 16 December 2026.</li>
+<li id="ref-26">Enerdata, "Wheatstone LNG project costs escalate by US$5bn to US$34bn (Australia)", 3 November 2016. <a href="https://www.enerdata.net/publications/daily-energy-news/wheatstone-lng-project-costs-escalate-us5bn-us34bn-australia.html">https://www.enerdata.net/publications/daily-energy-news/wheatstone-lng-project-costs-escalate-us5bn-us34bn-australia.html</a>. Accessed 16 December 2026.</li>
+<li id="ref-27">Oil &amp; Gas Journal, "Chevron ships first LNG cargo from Wheatstone", 1 November 2017. <a href="https://ogj.com/pipelines-transportation/article/17288761/chevron-ships-first-lng-cargo-from-wheatstone">https://ogj.com/pipelines-transportation/article/17288761/chevron-ships-first-lng-cargo-from-wheatstone</a>. Accessed 16 December 2026.</li>
+<li id="ref-28">Boiling Cold (P. Milne), "No winners from Shell's US$17B Prelude floating LNG", 15 May 2020. <a href="https://www.boilingcold.com.au/after-prelude-few-win-from-shells-floating-lng/">https://www.boilingcold.com.au/after-prelude-few-win-from-shells-floating-lng/</a>. Accessed 16 December 2026.</li>
+<li id="ref-29">Reuters via Yahoo Finance, "Shell ships long-awaited first LNG cargo from Australia's Prelude", 10 June 2019. <a href="https://sg.finance.yahoo.com/news/shell-ships-long-awaited-first-054632341.html">https://sg.finance.yahoo.com/news/shell-ships-long-awaited-first-054632341.html</a>. Accessed 16 December 2026.</li>
+<li id="ref-30">INPEX, "Final investment decision on Ichthys LNG project", media release, 13 January 2012. <a href="https://inpex.com.au/news-and-updates/media-centre/media-releases/final-investment-decision-on-ichthys-lng-project">https://inpex.com.au/news-and-updates/media-centre/media-releases/final-investment-decision-on-ichthys-lng-project</a>. Accessed 16 December 2026.</li>
+<li id="ref-31">LNG Industry, "Ichthys LNG project costs blow out further", 8 February 2018. <a href="https://www.lngindustry.com/liquid-natural-gas/08022018/ichthys-lng-project-costs-blow-out-further/">https://www.lngindustry.com/liquid-natural-gas/08022018/ichthys-lng-project-costs-blow-out-further/</a>. Accessed 16 December 2026.</li>
+<li id="ref-32">Natural Gas World, "Ichthys LNG's cost balloons, admits Total", 13 December 2018 (summary read; paywalled). <a href="https://www.naturalgasworld.com/ichthys-cost-balloons-66720">https://www.naturalgasworld.com/ichthys-cost-balloons-66720</a>. Accessed 16 December 2026.</li>
+<li id="ref-33">Oil &amp; Gas Journal, "Yamal LNG owners issue FID", 18 December 2013. <a href="https://www.ogj.com/pipelines-transportation/lng/article/17258831/yamal-lng-owners-issue-fid">https://www.ogj.com/pipelines-transportation/lng/article/17258831/yamal-lng-owners-issue-fid</a>. Accessed 16 December 2026.</li>
+<li id="ref-34">The Maritime Executive, "Yamal LNG reaches full capacity on budget and one year early", 13 December 2018. <a href="https://maritime-executive.com/article/yamal-lng-reaches-full-capacity-on-budget-and-one-year-early">https://maritime-executive.com/article/yamal-lng-reaches-full-capacity-on-budget-and-one-year-early</a>. Accessed 16 December 2026.</li>
+<li id="ref-35">Journal of Petroleum Technology (JPT), "First cargo confirmed from Yamal LNG plant", 10 April 2018. It gives 11 December for the first shipment; other reports give 8 December 2017. <a href="https://jpt.spe.org/first-cargo-confirmed-yamal-lng-plant">https://jpt.spe.org/first-cargo-confirmed-yamal-lng-plant</a>. Accessed 16 December 2026.</li>
+<li id="ref-36">Freeport LNG, "Freeport LNG closes financing and commences construction of third natural gas liquefaction train", 28 April 2015 (PR Newswire). <a href="https://prnewswire.com/news-releases/freeport-lng-closes-financing-and-commences-construction-of-third-natural-gas-liquefaction-train-300073350.html">https://prnewswire.com/news-releases/freeport-lng-closes-financing-and-commences-construction-of-third-natural-gas-liquefaction-train-300073350.html</a>. Accessed 16 December 2026.</li>
+<li id="ref-37">Freeport LNG, "Freeport LNG closes financing and commences construction of initial two natural gas liquefaction trains", 25 November 2014 (PR Newswire). <a href="https://prnewswire.com/news-releases/freeport-lng-closes-financing-and-commences-construction-of-initial-two-natural-gas-liquefaction-trains-300001132.html">https://prnewswire.com/news-releases/freeport-lng-closes-financing-and-commences-construction-of-initial-two-natural-gas-liquefaction-trains-300001132.html</a>. Accessed 16 December 2026.</li>
+<li id="ref-38">LNG Prime, "Freeport LNG's third train starts commercial ops", 4 May 2020. The USD 13.5 billion appears in the article's narration of a company statement. <a href="https://lngprime.com/lng-terminals/freeport-lngs-third-train-starts-commercial-ops/2193/">https://lngprime.com/lng-terminals/freeport-lngs-third-train-starts-commercial-ops/2193/</a>. Accessed 16 December 2026.</li>
+<li id="ref-39">MarineLink, "Freeport terminal delays", 19 April 2018. <a href="https://marinelink.com/news/freeport-terminal-delays436578">https://marinelink.com/news/freeport-terminal-delays436578</a>. Accessed 16 December 2026.</li>
+<li id="ref-40">JPT, "Freeport LNG Train 1 begins production", 19 August 2019. <a href="https://jpt.spe.org/freeport-lng-train-1-begins-production">https://jpt.spe.org/freeport-lng-train-1-begins-production</a>. Accessed 16 December 2026.</li>
+<li id="ref-41">JPT, "Eni finalizes Mozambique FLNG investment, contract rollouts begin", 26 June 2017. <a href="https://jpt.spe.org/eni-finalizes-mozambique-flng-investment-contract-rollouts-begin">https://jpt.spe.org/eni-finalizes-mozambique-flng-investment-contract-rollouts-begin</a>. Accessed 16 December 2026.</li>
+<li id="ref-42">NS Energy, "Eni, Area 4 partners ship first cargo from $8bn Coral South FLNG project", 14 November 2022. <a href="https://www.nsenergybusiness.com/news/eni-area-4-partners-ship-first-cargo-8bn-coral-south-flng-project/">https://www.nsenergybusiness.com/news/eni-area-4-partners-ship-first-cargo-8bn-coral-south-flng-project/</a>. Accessed 16 December 2026.</li>
+<li id="ref-43">ExxonMobil, "ExxonMobil, Qatar Petroleum to proceed with Golden Pass LNG export project", 5 February 2019. <a href="https://corporate.exxonmobil.com/news/news-releases/2019/0205_exxonmobil-qatar-petroleum-to-proceed-with-golden-pass-lng-export-project">https://corporate.exxonmobil.com/news/news-releases/2019/0205_exxonmobil-qatar-petroleum-to-proceed-with-golden-pass-lng-export-project</a>. Accessed 16 December 2026.</li>
+<li id="ref-44">Environment + Energy Leader, "The Golden Pass LNG project: bankruptcy, cost overruns and corporate clash", 25 June 2024. The USD 9.25 billion and USD 11.6 billion are the contractor's figures. <a href="https://www.environmentenergyleader.com/stories/the-golden-pass-lng-project-bankruptcy-cost-overruns-and-corporate-clash,45045">https://www.environmentenergyleader.com/stories/the-golden-pass-lng-project-bankruptcy-cost-overruns-and-corporate-clash,45045</a>. Accessed 16 December 2026.</li>
+<li id="ref-45">LNG Prime, "Golden Pass LNG contractor Zachry files for bankruptcy", 21 May 2024. <a href="https://lngprime.com/americas/golden-pass-lng-contractor-zachry-files-for-bankruptcy/112787">https://lngprime.com/americas/golden-pass-lng-contractor-zachry-files-for-bankruptcy/112787</a>. Accessed 16 December 2026.</li>
+<li id="ref-46">US Energy Information Administration (EIA), Today in Energy on Golden Pass shipping its first cargo, 23 April 2026. <a href="https://www.eia.gov/todayinenergy/detail.php?id=67564">https://www.eia.gov/todayinenergy/detail.php?id=67564</a>. Accessed 16 December 2026.</li>
+<li id="ref-47">The Maritime Executive, "Anadarko takes Mozambique LNG final investment decision", 18 June 2019. <a href="https://maritime-executive.com/article/anadarko-takes-mozambique-lng-final-investment-decision">https://maritime-executive.com/article/anadarko-takes-mozambique-lng-final-investment-decision</a>. Accessed 16 December 2026.</li>
+<li id="ref-48">JPT, "TotalEnergies lifts force majeure on Mozambique LNG", 6 November 2025. <a href="https://jpt.spe.org/totalenergies-lifts-force-majeure-on-mozambique-lng">https://jpt.spe.org/totalenergies-lifts-force-majeure-on-mozambique-lng</a>. Accessed 16 December 2026.</li>
+<li id="ref-49">LNG Industry, "Woodside announces approval of Scarborough and Pluto Train 2 developments", 22 November 2021. <a href="https://www.lngindustry.com/liquid-natural-gas/22112021/woodside-announces-approval-of-scarborough-and-pluto-train-2-developments/">https://www.lngindustry.com/liquid-natural-gas/22112021/woodside-announces-approval-of-scarborough-and-pluto-train-2-developments/</a>. Accessed 16 December 2026.</li>
+<li id="ref-50">LNG Prime, "Woodside's Scarborough project 67 percent complete, costs climb to $12.5 billion", 23 July 2024 (from Woodside's second quarter 2024 report). <a href="https://lngprime.com/australia-and-oceania/woodsides-scarborough-project-67-percent-complete-costs-climb-to-12-5-billion/118064/">https://lngprime.com/australia-and-oceania/woodsides-scarborough-project-67-percent-complete-costs-climb-to-12-5-billion/118064/</a>. Accessed 16 December 2026.</li>
+<li id="ref-51">World Oil, "Woodside's Scarborough hits 99% complete, first LNG on track for Q4", 21 October 2026. <a href="https://www.worldoil.com/news/2026/10/21/woodside-s-scarborough-hits-99-complete-first-lng-on-track-for-q4/">https://www.worldoil.com/news/2026/10/21/woodside-s-scarborough-hits-99-complete-first-lng-on-track-for-q4/</a>. Accessed 16 December 2026.</li>
+<li id="ref-52">LNG Prime, "Woodfibre LNG says project cost climbs to $8.8 billion", 3 September 2025. The page does not state the currency; the owner's statement gives US dollars. <a href="https://lngprime.com/americas/woodfibre-lng-says-project-cost-climbs-to-8-8-billion/162137/">https://lngprime.com/americas/woodfibre-lng-says-project-cost-climbs-to-8-8-billion/162137/</a>. Accessed 16 December 2026.</li>
+<li id="ref-53">Oil &amp; Gas Journal, "Angola LNG receives final investment decision", 10 December 2007. <a href="https://www.ogj.com/general-interest/companies/article/17286875/angola-lng-receives-final-investment-decision">https://www.ogj.com/general-interest/companies/article/17286875/angola-lng-receives-final-investment-decision</a>. Accessed 16 December 2026.</li>
+<li id="ref-54">Upstream, "Angola LNG cargo imminent", 29 April 2016. <a href="https://www.upstreamonline.com/online/angola-lng-cargo-imminent-/1-1-1170893">https://www.upstreamonline.com/online/angola-lng-cargo-imminent-/1-1-1170893</a>. Accessed 16 December 2026.</li>
+<li id="ref-55">Cheniere Energy Partners, "Board of directors made positive final investment decision for first two liquefaction trains", 30 July 2012 (PR Newswire). <a href="https://prnewswire.com/news-releases/cheniere-partners-board-of-directors-made-positive-final-investment-decision-fid-for-first-two-liquefaction-trains-164320006.html">https://prnewswire.com/news-releases/cheniere-partners-board-of-directors-made-positive-final-investment-decision-fid-for-first-two-liquefaction-trains-164320006.html</a>. Accessed 16 December 2026.</li>
+<li id="ref-56">Oil &amp; Gas Journal, "Cheniere reaches final investment decision on Trains 3, 4", 30 May 2013. <a href="https://www.ogj.com/pipelines-transportation/lng/article/17259625/cheniere-reaches-final-investment-decision-on-trains-3-4">https://www.ogj.com/pipelines-transportation/lng/article/17259625/cheniere-reaches-final-investment-decision-on-trains-3-4</a>. Accessed 16 December 2026.</li>
+<li id="ref-57">Bechtel, "Bechtel announces first LNG commissioning cargo from Sabine Pass Train 1", 25 February 2016. <a href="https://www.bechtel.com/press-releases/bechtel-announces-first-lng-commissioning-cargo-from-sabine-pass-train-1/">https://www.bechtel.com/press-releases/bechtel-announces-first-lng-commissioning-cargo-from-sabine-pass-train-1/</a>. Accessed 16 December 2026.</li>
+<li id="ref-58">Sempra Energy, "Final investment decision reached for Cameron LNG liquefaction export project", 6 August 2014 (PR Newswire). <a href="https://prnewswire.com/news-releases/final-investment-decision-reached-for-cameron-lng-liquefaction-export-project-270229331.html">https://prnewswire.com/news-releases/final-investment-decision-reached-for-cameron-lng-liquefaction-export-project-270229331.html</a>. Accessed 16 December 2026.</li>
+<li id="ref-59">EIA, Today in Energy on Cameron LNG shipping its first cargo, 11 June 2019. <a href="https://www.eia.gov/todayinenergy/detail.php?id=39812">https://www.eia.gov/todayinenergy/detail.php?id=39812</a>. Accessed 16 December 2026.</li>
+<li id="ref-60">NS Energy, report on McDermott's Cameron LNG project update, 14 February 2019. <a href="https://www.nsenergybusiness.com/news/mcdermott-cameron-lng-project-update/">https://www.nsenergybusiness.com/news/mcdermott-cameron-lng-project-update/</a>. Accessed 16 December 2026.</li>
+<li id="ref-61">Oil &amp; Gas Journal, "Cheniere reaches FID for Corpus Christi liquefaction project", 14 May 2015. <a href="https://ogj.com/pipelines-transportation/lng/article/17246754/cheniere-reaches-fid-for-corpus-christi-liquefaction-project">https://ogj.com/pipelines-transportation/lng/article/17246754/cheniere-reaches-fid-for-corpus-christi-liquefaction-project</a>. Accessed 16 December 2026.</li>
+<li id="ref-62">Cheniere Energy, "Cheniere enters into lump sum turnkey contracts with Bechtel for Corpus Christi liquefaction project", 9 December 2013. <a href="https://lngir.cheniere.com/news-events/press-releases/detail/115/cheniere-enters-into-lump-sum-turnkey-contracts-with">https://lngir.cheniere.com/news-events/press-releases/detail/115/cheniere-enters-into-lump-sum-turnkey-contracts-with</a>. Accessed 16 December 2026.</li>
+<li id="ref-63">Cheniere Energy, "First commissioning cargo departs Cheniere's Corpus Christi liquefaction facility", 11 December 2018. <a href="https://lngir.cheniere.com/news-events/press-releases/detail/178/first-commissioning-cargo-departs-chenieres-corpus">https://lngir.cheniere.com/news-events/press-releases/detail/178/first-commissioning-cargo-departs-chenieres-corpus</a>. Accessed 16 December 2026.</li>
+<li id="ref-64">Prime Minister of Canada, "Government of Canada welcomes largest private sector investment project in Canadian history", 2 October 2018. <a href="https://pm.gc.ca/en/news/news-releases/2018/10/02/government-canada-welcomes-largest-private-sector-investment-project">https://pm.gc.ca/en/news/news-releases/2018/10/02/government-canada-welcomes-largest-private-sector-investment-project</a>. Accessed 16 December 2026.</li>
+<li id="ref-65">Venture Global, "Commencement of commercial operations at Calcasieu Pass", 17 February 2025. <a href="https://ventureglobal.com/2025/02/17/venture-global-announces-commencement-of-commercial-operations-at-calcasieu-pass/">https://ventureglobal.com/2025/02/17/venture-global-announces-commencement-of-commercial-operations-at-calcasieu-pass/</a>. Accessed 16 December 2026.</li>
+<li id="ref-66">LNG Prime, "Venture Global launches LNG production at Calcasieu Pass terminal", 3 February 2022. <a href="https://lngprime.com/lng-terminals/venture-global-launches-lng-production-at-calcasieu-pass-terminal/41213/">https://lngprime.com/lng-terminals/venture-global-launches-lng-production-at-calcasieu-pass-terminal/41213/</a>. Accessed 16 December 2026.</li>
+<li id="ref-67">BP, "BP announces final investment decision to expand Indonesia's Tangguh LNG facility", 1 July 2016. <a href="https://www.bp.com/press-and-publications/press-releases/bp-final-investment-decision-to-expand-indonesia-lng-facility">https://www.bp.com/press-and-publications/press-releases/bp-final-investment-decision-to-expand-indonesia-lng-facility</a>. Accessed 16 December 2026.</li>
+<li id="ref-68">BP, "BP ships first cargo from Indonesia's expanded Tangguh LNG facility", 19 October 2023. <a href="https://www.bp.com/press-and-publications/press-releases/bp-ships-first-cargo-from-indonesias-expanded-tangguh-lng-facility">https://www.bp.com/press-and-publications/press-releases/bp-ships-first-cargo-from-indonesias-expanded-tangguh-lng-facility</a>. Accessed 16 December 2026.</li>
+<li id="ref-69">Upstream, "BP's flagship LNG project finally on the home straight", 4 August 2023. <a href="https://www.upstreamonline.com/lng/bp-s-flagship-lng-project-finally-on-the-home-straight/2-1-1495666">https://www.upstreamonline.com/lng/bp-s-flagship-lng-project-finally-on-the-home-straight/2-1-1495666</a>. Accessed 16 December 2026.</li>
+<li id="ref-70">Oil &amp; Gas Journal, "Qatar Petroleum takes FID on North Field East", 8 February 2021. <a href="https://www.ogj.com/exploration-development/article/14197042/qatar-petroleum-takes-fid-on-north-field-east">https://www.ogj.com/exploration-development/article/14197042/qatar-petroleum-takes-fid-on-north-field-east</a>. Accessed 16 December 2026.</li>
+<li id="ref-71">LNG Prime, "QatarEnergy to launch first NFE LNG train in H1 2027, CEO says", 7 December 2026. <a href="https://lngprime.com/middle-east/qatarenergy-to-launch-first-nfe-lng-train-in-h1-2027-ceo-says/201109/">https://lngprime.com/middle-east/qatarenergy-to-launch-first-nfe-lng-train-in-h1-2027-ceo-says/201109/</a>. Accessed 16 December 2026.</li>
+<li id="ref-72">S&amp;P Global Commodity Insights, "Calcasieu Pass LNG starts commercial operations three years after beginning exports", 15 April 2025 (headline and summary only; page refused automated access). <a href="https://www.spglobal.com/energy/en/news-research/latest-news/lng/041525-calcasieu-pass-lng-starts-commercial-operations-three-years-after-beginning-exports">https://www.spglobal.com/energy/en/news-research/latest-news/lng/041525-calcasieu-pass-lng-starts-commercial-operations-three-years-after-beginning-exports</a>. Accessed 16 December 2026.</li>
+<li id="ref-73">LNG Canada, "First cargo puts Canada on the map of LNG exporting nations", 30 June 2025 (Newswire). <a href="https://www.newswire.ca/news-releases/first-cargo-puts-canada-on-the-map-of-lng-exporting-nations-827062948.html">https://www.newswire.ca/news-releases/first-cargo-puts-canada-on-the-map-of-lng-exporting-nations-827062948.html</a>. Accessed 16 December 2026.</li>
+<li id="ref-74">US Energy Information Administration (EIA), "Australia's Gorgon, one of the world's largest LNG terminals, ships first cargo", Today in Energy, 31 March 2016. <a href="https://www.eia.gov/todayinenergy/detail.php?id=25612">https://www.eia.gov/todayinenergy/detail.php?id=25612</a>. Accessed 16 December 2026.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

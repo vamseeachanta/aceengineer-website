@@ -1,0 +1,97 @@
+{
+ "title": "Workflow 3. Field EW873: BSEE annual volumes, then decline and EUR from monthly rates",
+ "steps": [
+  {
+   "id": "lookup",
+   "tool": "bsee_production_lookup",
+   "arguments": {
+    "lookup_by": "field",
+    "code": "EW873",
+    "first_year": 2023,
+    "last_year": 2026
+   }
+  },
+  {
+   "id": "decline_exp",
+   "tool": "decline_and_eur",
+   "arguments": {
+    "first_month": "2024-05",
+    "monthly_oil_rate_bopd": [
+     8466.0,
+     8872.6,
+     7965.8,
+     8521.0,
+     8007.5,
+     8694.8,
+     8263.9,
+     8501.1,
+     8171.1,
+     7871.6,
+     7339.4,
+     7360.5,
+     6841.7,
+     7497.0,
+     7136.1,
+     7242.3,
+     7199.5,
+     7213.8,
+     6987.7,
+     6931.8,
+     6669.7,
+     6693.5,
+     7053.9,
+     6638.4,
+     6815.4,
+     6473.9,
+     6242.0,
+     4881.0,
+     6146.3
+    ],
+    "model": "exponential",
+    "economic_limit_bopd": 500,
+    "max_forecast_months": 600
+   }
+  },
+  {
+   "id": "decline_harm",
+   "tool": "decline_and_eur",
+   "arguments": {
+    "first_month": "2024-05",
+    "monthly_oil_rate_bopd": [
+     8466.0,
+     8872.6,
+     7965.8,
+     8521.0,
+     8007.5,
+     8694.8,
+     8263.9,
+     8501.1,
+     8171.1,
+     7871.6,
+     7339.4,
+     7360.5,
+     6841.7,
+     7497.0,
+     7136.1,
+     7242.3,
+     7199.5,
+     7213.8,
+     6987.7,
+     6931.8,
+     6669.7,
+     6693.5,
+     7053.9,
+     6638.4,
+     6815.4,
+     6473.9,
+     6242.0,
+     4881.0,
+     6146.3
+    ],
+    "model": "harmonic",
+    "economic_limit_bopd": 500,
+    "max_forecast_months": 600
+   }
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+US Offshore Injury Rates and Causes, 2013 to 2024
+
+- Reported US offshore injury rates rose from 2.30 per million work hours in 2013 to 3.19 in 2024 in BSEE workbooks; medical-treatment cases drove most of the rise (0.61 to 1.26), while the lost-time rate was 0.98 in 2013 and 1.00 in 2024.
+- Across 730 lost-time incidents (2013 to 2024), struck-by events (23 %) and falls (20 %) led; across 23 work-related deaths, falls or water entry accounted for 6 and struck-by events for 4.
+- BSEE leaves coded cause fields blank on 74 % of lost-time incidents and includes medical or non-occupational deaths in its fatality count (9 of 32 recorded deaths, 2013 to 2024).
+
+#OffshoreSafety #HSE #BSEE #PublicData #OffshoreEngineering

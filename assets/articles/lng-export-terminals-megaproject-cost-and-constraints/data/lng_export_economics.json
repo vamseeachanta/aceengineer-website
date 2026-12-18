@@ -1,0 +1,319 @@
+{
+  "annual_mmbtu": 520000000.0,
+  "breakeven": {
+    "contract_years": 20,
+    "discount_rate": 0.08,
+    "discounted_fee_usd_per_mmbtu": 3.4680685130623434,
+    "simple_fee_usd_per_mmbtu": 2.1606837606837606
+  },
+  "cargo_loaded_mmbtu": 4071600.0,
+  "cargoes_per_year": 127.7139208173691,
+  "contracted_mmbtu_per_year": 468000000.0,
+  "inputs": {
+    "fee_cases": [
+      {
+        "label": "lowest Sabine Pass fee",
+        "source": "Sabine Pass Liquefaction Form 10-K 2014: BG fixed fee of $2.25 per MMBtu",
+        "value": 2.25
+      },
+      {
+        "label": "IGU assumption",
+        "source": "IGU World LNG Report 2026, Fig 4.1 note",
+        "value": 2.75
+      },
+      {
+        "label": "highest Sabine Pass fee",
+        "source": "Sabine Pass Liquefaction Form 10-K 2014: fixed fee of $3.00 per MMBtu (KOGAS, GAIL, Total, Centrica)",
+        "value": 3.0
+      }
+    ],
+    "plant": {
+      "capacity_mtpa": {
+        "source": "Worked example: two 5 mtpa trains, as in lng_typical_train_inputs.json",
+        "value": 10.0
+      },
+      "capex_usd": {
+        "source": "Cost tool median for a 10 mtpa North American greenfield plant, 2026 USD (digitalmodel.economics.lng_terminal_cost, lng_cost_model.json typical case)",
+        "value": 11800000000.0
+      },
+      "contract_years": {
+        "source": "EIA Today in Energy 3 Mar 2026 (id 67264): about 95% of 2025 US SPAs were 20-year terms; GIIGNL 2026: contracts from under-construction projects are overwhelmingly 20-year FOB",
+        "value": 20
+      },
+      "contracted_share": {
+        "source": "Cheniere Form 10-K 2025: approximately 90% of total anticipated production contracted through the mid-2030s; Rio Grande Phase 1 had about 92% under SPAs at FID (LNG Prime, 13 Jul 2023)",
+        "value": 0.9
+      },
+      "discount_rate": {
+        "source": "Screening assumption of this study, not taken from a cited source; the article states it as an assumption",
+        "value": 0.08
+      },
+      "fuel_share_of_feed": {
+        "source": "EIA Today in Energy 31 Jul 2023 (id 57261): approximately 14% of LNG feed gas is used for liquefaction processes",
+        "value": 0.14
+      },
+      "mmbtu_per_tonne": {
+        "source": "1 tonne LNG = 52 MMBtu, IGU World LNG Report 2026, Table 9.1 Overview of Conversion Factors",
+        "value": 52.0
+      },
+      "om_usd_per_mmbtu": {
+        "source": "Cheniere Energy Form 10-K 2025: operating and maintenance expense USD 1,966 million over 2,424 TBtu of LNG loaded in 2025 (company-wide, includes regas terminal and pipelines)",
+        "value": 0.81
+      },
+      "utilisation": {
+        "source": "Nameplate output; US plants often run above it, so this is the low side",
+        "value": 1.0
+      }
+    },
+    "prices": {
+      "fixed_fee_usd_per_mmbtu": {
+        "source": "IGU World LNG Report 2026, Fig 4.1 note: Assumed Henry Hub Term Contract Price = HH*115% + US$2.75/MMBtu; Sabine Pass SPAs USD 2.25 to 3.00 (Sabine Pass Liquefaction Form 10-K 2014)",
+        "value": 2.75
+      },
+      "henry_hub_usd_per_mmbtu": {
+        "source": "EIA Henry Hub spot price, 2025 annual average (series RNGWHHD)",
+        "value": 3.52
+      },
+      "hh_multiplier": {
+        "source": "Cheniere Form 10-K 2025: variable fee generally equal to 115% of Henry Hub",
+        "value": 1.15
+      }
+    },
+    "routes": [
+      {
+        "destination_price_usd_per_mmbtu": {
+          "source": "IGU World LNG Report 2026: JKM averaged US$12.16/MMBtu in 2025 (DES North East Asia)",
+          "value": 12.16
+        },
+        "name": "US Gulf to Japan via Panama",
+        "one_way_days": {
+          "source": "IGU World LNG Report 2026: Sabine Pass to Kawasaki 9,400 nm and 29 days through the Panama Canal",
+          "value": 29
+        },
+        "port_and_canal_usd": {
+          "source": "EIA Today in Energy 30 Jun 2016 (id 26892): Panama Canal transit about USD 0.20/MMBtu for a round trip of an average 3.5 Bcf carrier, about USD 0.7 million",
+          "value": 700000
+        }
+      },
+      {
+        "destination_price_usd_per_mmbtu": {
+          "source": "IGU World LNG Report 2026: JKM averaged US$12.16/MMBtu in 2025",
+          "value": 12.16
+        },
+        "name": "US Gulf to Japan via Cape of Good Hope",
+        "one_way_days": {
+          "source": "IGU World LNG Report 2026: nearly 16,000 nm and 49 days around the Cape",
+          "value": 49
+        }
+      },
+      {
+        "destination_price_usd_per_mmbtu": {
+          "source": "World Bank Pink Sheet January 2026: natural gas, Europe (TTF), 2025 average USD 11.96/MMBtu; a hub price, so regasification is not deducted",
+          "value": 11.96
+        },
+        "name": "US Gulf to northwest Europe",
+        "one_way_days": {
+          "source": "Assumption of this study: no public voyage time for this route was found in EIA, IGU or GIIGNL; the article states it as an assumption",
+          "value": 12
+        }
+      }
+    ],
+    "ship": {
+      "boil_off_per_day": {
+        "source": "IGU World LNG Report 2026: boil-off in new membrane carriers at laden conditions usually below 0.10% of tank capacity per day",
+        "value": 0.001
+      },
+      "cargo_m3": {
+        "source": "IGU World LNG Report 2026: 174,000 cm remains the most common newbuild size",
+        "value": 174000
+      },
+      "charter_usd_per_day": {
+        "source": "IGU World LNG Report 2026: two-stroke spot rates above US$60,000/day in Oct to Nov 2025 after a year barely covering operating costs",
+        "value": 60000
+      },
+      "fill": {
+        "source": "Full ship volume; heel and filling limit ignored, so cargo energy is an upper bound",
+        "value": 1.0
+      },
+      "lng_density_kg_m3": {
+        "source": "IGU World LNG Report 2026 Table 9.1: 1 tonne LNG = 2.222 cubic metres, about 450 kg/m3",
+        "value": 450
+      }
+    }
+  },
+  "method": "digitalmodel.economics.lng_export_economics",
+  "operating_cost": {
+    "fixed_usd_per_mmbtu": 0.81,
+    "fixed_usd_per_year": 421200000.0,
+    "fuel_share_of_feed": 0.14,
+    "fuel_usd_per_mmbtu": 0.5730232558139535,
+    "power_usd_per_mmbtu": 0.0,
+    "total_usd_per_mmbtu": 1.3830232558139537
+  },
+  "payback": [
+    {
+      "annual_cash_usd": 631800000.0,
+      "capex_usd": 11800000000.0,
+      "contracted_mmbtu_per_year": 468000000.0,
+      "cumulative_cash_usd_bn": [
+        -11.8,
+        -11.1682,
+        -10.5364,
+        -9.9046,
+        -9.2728,
+        -8.641,
+        -8.0092,
+        -7.3774,
+        -6.7456,
+        -6.1138,
+        -5.482,
+        -4.8502,
+        -4.2184,
+        -3.5866,
+        -2.9548,
+        -2.323,
+        -1.6912,
+        -1.0594,
+        -0.4276,
+        0.2042,
+        0.836,
+        1.4678,
+        2.0996,
+        2.7314,
+        3.3632,
+        3.995
+      ],
+      "discount_rate": 0.08,
+      "discounted_years": null,
+      "fee_revenue_usd_per_year": 1053000000.0,
+      "fee_usd_per_mmbtu": 2.25,
+      "fixed_opex_usd_per_year": 421200000.0,
+      "label": "lowest Sabine Pass fee",
+      "simple_years": 18.676796454574234
+    },
+    {
+      "annual_cash_usd": 865800000.0,
+      "capex_usd": 11800000000.0,
+      "contracted_mmbtu_per_year": 468000000.0,
+      "cumulative_cash_usd_bn": [
+        -11.8,
+        -10.9342,
+        -10.0684,
+        -9.2026,
+        -8.3368,
+        -7.471,
+        -6.6052,
+        -5.7394,
+        -4.8736,
+        -4.0078,
+        -3.142,
+        -2.2762,
+        -1.4104,
+        -0.5446,
+        0.3212,
+        1.187,
+        2.0528,
+        2.9186,
+        3.7844,
+        4.6502,
+        5.516,
+        6.3818,
+        7.2476,
+        8.1134,
+        8.9792,
+        9.845
+      ],
+      "discount_rate": 0.08,
+      "discounted_years": null,
+      "fee_revenue_usd_per_year": 1287000000.0,
+      "fee_usd_per_mmbtu": 2.75,
+      "fixed_opex_usd_per_year": 421200000.0,
+      "label": "IGU assumption",
+      "simple_years": 13.62901362901363
+    },
+    {
+      "annual_cash_usd": 982800000.0,
+      "capex_usd": 11800000000.0,
+      "contracted_mmbtu_per_year": 468000000.0,
+      "cumulative_cash_usd_bn": [
+        -11.8,
+        -10.8172,
+        -9.8344,
+        -8.8516,
+        -7.8688,
+        -6.886,
+        -5.9032,
+        -4.9204,
+        -3.9376,
+        -2.9548,
+        -1.972,
+        -0.9892,
+        -0.0064,
+        0.9764,
+        1.9592,
+        2.942,
+        3.9248,
+        4.9076,
+        5.8904,
+        6.8732,
+        7.856,
+        8.8388,
+        9.8216,
+        10.8044,
+        11.7872,
+        12.77
+      ],
+      "discount_rate": 0.08,
+      "discounted_years": 41.995269934040024,
+      "fee_revenue_usd_per_year": 1404000000.0,
+      "fee_usd_per_mmbtu": 3.0,
+      "fixed_opex_usd_per_year": 421200000.0,
+      "label": "highest Sabine Pass fee",
+      "simple_years": 12.006512006512006
+    }
+  ],
+  "routes": [
+    {
+      "delivered_cost_usd_per_mmbtu": 8.05497668630867,
+      "delivered_mmbtu": 3955161.8881965764,
+      "destination_price_usd_per_mmbtu": 12.16,
+      "destination_value_usd": 48094768.56047037,
+      "fob_usd_per_mmbtu": 6.798,
+      "fob_value_usd": 27678736.8,
+      "loaded_mmbtu": 4071600.0,
+      "margin_usd_per_mmbtu": 4.10502331369133,
+      "route": "US Gulf to Japan via Panama",
+      "shipping_usd_per_mmbtu": 1.2569766863086698
+    },
+    {
+      "delivered_cost_usd_per_mmbtu": 8.656285587690213,
+      "delivered_mmbtu": 3876805.641408441,
+      "destination_price_usd_per_mmbtu": 12.16,
+      "destination_value_usd": 47141956.599526644,
+      "fob_usd_per_mmbtu": 6.798,
+      "fob_value_usd": 27678736.8,
+      "loaded_mmbtu": 4071600.0,
+      "margin_usd_per_mmbtu": 3.5037144123097868,
+      "route": "US Gulf to Japan via Cape of Good Hope",
+      "shipping_usd_per_mmbtu": 1.8582855876902125
+    },
+    {
+      "delivered_cost_usd_per_mmbtu": 7.238049794224684,
+      "delivered_mmbtu": 4023008.631860221,
+      "destination_price_usd_per_mmbtu": 11.96,
+      "destination_value_usd": 48115183.237048246,
+      "fob_usd_per_mmbtu": 6.798,
+      "fob_value_usd": 27678736.8,
+      "loaded_mmbtu": 4071600.0,
+      "margin_usd_per_mmbtu": 4.721950205775316,
+      "route": "US Gulf to northwest Europe",
+      "shipping_usd_per_mmbtu": 0.4400497942246841
+    }
+  ],
+  "sales": {
+    "annual_sales_usd": 3534960000.0,
+    "capex_over_annual_sales_years": 3.338085862357707,
+    "cargo_fob_value_usd": 27678736.8,
+    "fob_usd_per_mmbtu": 6.798
+  }
+}

@@ -110,6 +110,11 @@
         "testMatch": ["<rootDir>/tests/js/metadata.test.js"]
       },
       {
+        "displayName": "lng-export-terminals",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/lng-export-terminals.test.js"]
+      },
+      {
         "displayName": "bp-gulf-value",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/bp-gulf-value.test.js"]

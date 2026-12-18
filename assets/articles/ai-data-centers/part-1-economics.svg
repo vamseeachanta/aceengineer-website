@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" id="ig-1b" class="chart" viewBox="0 0 400 676" role="img" aria-labelledby="ig-1b-t" aria-describedby="ig-1b-d" font-family="Segoe UI,Arial,sans-serif">
-<title id="ig-1b-t">Figure 2. Does one gigawatt pay for itself? NPV and IRR</title>
+<title id="ig-1b-t">Figure 2. NPV and IRR of a campus with 1 GW of IT load</title>
 <desc id="ig-1b-d">After tax, no debt. NPV at 2025 contract prices: USD −4.1 billion at 8%, USD −6.6 billion at 10%, USD −8.4 billion at 12%. At late 2026 prices: USD 18.2 billion at 8%, USD 11.1 billion at 10%, USD 5.8 billion at 12%. IRR 5.6 % and 15.0 %. IRR range for one change at a time: Revenue rate, ± 20 %: −1.0 to 11.3 %. All capital, ± 20 %: 0.8 to 12.0 %. Power price, ± 50 %: 4.5 to 6.8 %. Power one year late: 5.4 %. Break-even revenue at 8 %: USD 10.5 million per MW a year.</desc>
 <defs><pattern id="ig-1b-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#cfe3ee"/><line x1="0" y1="0" x2="0" y2="7" stroke="#0b3d5c" stroke-width="2"/></pattern></defs>
 <rect width="400" height="676" fill="#ffffff"/>
-<text x="14" y="28" font-size="19" font-weight="700" fill="#0b3d5c" text-anchor="start">Does one gigawatt pay for itself?</text>
+<text x="14" y="28" font-size="19" font-weight="700" fill="#0b3d5c" text-anchor="start">NPV and IRR of a 1 GW campus</text>
 <text x="14" y="48" font-size="13" font-weight="400" fill="#49616d" text-anchor="start">1 GW of IT load, 15 years of service, after tax, no debt</text>
 <circle cx="27" cy="76" r="13" fill="#0b3d5c"/>
 <text x="27" y="81" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>

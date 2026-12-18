@@ -447,14 +447,14 @@ def fig_economics(e: dict) -> str:
     base, newer = e["base"], e["late_2026_prices"]
     need, have = e["breakeven_revenue_mm_per_mw_year"]["8%"], e["inputs"]["revenue_mm_per_mw_year"]
     names = list(SENSITIVITY_LABELS)[:4]
-    s = Svg("1b", "Figure 2. Does one gigawatt pay for itself? NPV and IRR",
+    s = Svg("1b", "Figure 2. NPV and IRR of a campus with 1 GW of IT load",
             "After tax, no debt. NPV at 2025 contract prices: "
             + ", ".join(f"USD {signed(base['npv_usd_bn'][r])} billion at {r}" for r in RATES)
             + ". At late 2026 prices: " + ", ".join(f"USD {signed(newer['npv_usd_bn'][r])} billion at {r}" for r in RATES)
             + f". IRR {100 * base['irr']:.1f} % and {100 * newer['irr']:.1f} %. IRR range for one change at a time: "
             + " ".join(f"{SENSITIVITY_LABELS[n]}: " + " to ".join(signed(100 * c["irr"]) for c in e["sensitivity"][n]) + " %." for n in names)
             + f" Break-even revenue at 8 %: USD {need:.1f} million per MW a year.", 676)
-    s.text(14, 28, "Does one gigawatt pay for itself?", 19, 700, NAVY)
+    s.text(14, 28, "NPV and IRR of a 1 GW campus", 19, 700, NAVY)
     s.text(14, 48, "1 GW of IT load, 15 years of service, after tax, no debt", 13, 400, MUTED)
     s.step(76, 1, "NPV, USD billion, at three discount rates")
     s.rect(14, 99, 20, 14, NAVY, NAVY)

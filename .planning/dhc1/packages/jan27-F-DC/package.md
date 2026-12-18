@@ -1,4 +1,4 @@
-Status: draft for owner approval (PR #272). Nothing is posted. Replaces `fri18-F-DC1/`.
+Status: for owner approval (PR #272). Nothing is posted. Part 1 is proposed for Fri 18 Dec 2026 from `../fri18-F-DC1/`; `part-1-post.txt` is the same text. Parts 2 to 5 keep the January dates below.
 
 # Package: AI data centers as megaprojects, Parts 1 to 5 (January 2027)
 
@@ -19,7 +19,7 @@ Story words leave out tables, figures, captions and reference marks.
 
 | Part | Title | Story words | Figures | Tables | Proposed date | Files here |
 |---|---|---|---|---|---|---|
-| 1 | AI data centers as megaprojects: what one gigawatt costs and what limits it | 645 | 2 | 1 | Tue 5 Jan 2027 | `part-1-*` |
+| 1 | AI data centers as megaprojects: what one gigawatt costs and what limits it | 645 | 2 | 1 | Fri 18 Dec 2026 | `part-1-*` |
 | 2 | What a gigawatt of AI costs: two estimates, not one | 504 | 3 | 0 | Thu 7 Jan 2027 | `part-2-*` |
 | 3 | Why the power equipment sets the opening date of an AI campus | 555 | 2 | 0 | Tue 12 Jan 2027 | `part-3-*` |
 | 4 | Who is building the AI campuses, and how much of it is real | 511 | 3 | 0 | Thu 14 Jan 2027 | `part-4-*` |
@@ -27,7 +27,7 @@ Story words leave out tables, figures, captions and reference marks.
 | A | Appendix A: cost data, method, assumptions and sources | reference | 2 | 12 | with Part 1 | |
 | B | Appendix B: the campus tables | reference | 1 | 5 | with Part 1 | |
 
-All seven website pages go live together on the first date, because the parts link to each other and to the appendices.
+All seven website pages go live together when PR #272 is merged, because the parts link to each other and to the appendices.
 The LinkedIn posts then follow the dates above. The offshore wind and LNG series are being split in the same way:
 set the three calendars side by side before fixing dates, so that two series do not post on the same day.
 

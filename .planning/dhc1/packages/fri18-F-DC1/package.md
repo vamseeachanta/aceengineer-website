@@ -1,57 +1,25 @@
-Status: superseded by `../jan27-F-DC/package.md` (owner review, 18 Dec 2026: split into a series for January 2027)
+Status: final for owner approval, 18 Dec 2026. Nothing is posted. Post only after PR #272 is merged and the page is live.
 
-# Package: AI data centers as megaprojects, overview (Fri 18 Dec)
+# Package: AI data centers as megaprojects, Part 1 (Fri 18 Dec)
 
-- **Newsletter title**: AI data centers as megaprojects: what goes in, what they cost and what limits them (the page H1; the page's HTML title and its series map use the shorter "AI data centers as megaprojects: cost and constraints")
-- **Subtitle**: Energy Street · Megaprojects · AI data centers as megaprojects, overview (the page states no part number; its series map marks this article "overview and economics"). The page's own deck line is "An energy engineer reads the public record on gigawatt AI campuses".
-- **Short summary**: A generic AI campus with 1 GW of IT load costs on the order of USD 45 billion, with a band of about USD 30 to 63 billion in 2025 to 2026 money. Power availability sets the opening date.
+- **Title** (`title.txt`): AI data centers as megaprojects: what one gigawatt costs and what limits it
+- **Subtitle**: Energy Street · Megaprojects · AI data centers as megaprojects, Part 1
+- **One-line answer**: A campus with 1 GW of IT load costs about USD 45 billion. The date the power arrives, more than the money, decides when it opens.
 - **Tagline**: Make engineering enjoyable again
-- **Cover graphic**: `cover.png` (1280 x 720), spec `cover.json`, source `cover.html`. Motif: racks. The cover splits the H1 at the colon, as the W51 edition does; no words dropped.
-- **Profile post text**: as in `post.txt`:
+- **Cover**: `cover.png` (1280 x 720), spec `cover.json`, source `cover.html`. It splits the title at the colon.
+- **Post text**: `post.txt`, 1,395 characters, plain text, three hashtags.
+- **Website page**: https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html (404 until PR #272 is merged and deployed)
+- **Figures for the edition**: `../jan27-F-DC/part-1-infographic.png` (Figure 1) and `../jan27-F-DC/part-1-economics.png` (Figure 2, NPV and IRR). Table 1 is carried as text.
+- **Edition closing lines**: `Interactive version: https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html`, then `For more engineering articles, follow The Deckhand Chronicles on LinkedIn.`
+- **Parts 2 to 5**: see `../jan27-F-DC/package.md`.
 
-```
-AI data centers as megaprojects: what goes in, what they cost and what limits them
+## At approval
 
-- A generic AI campus with 1 GW of IT load costs on the order of USD 45 billion, with a band of about USD 30 to 63 billion in 2025 to 2026 money. IT equipment accounts for USD 30 billion, two thirds of the central estimate.
-- Rack power has moved from under 10 kW to about 120 kW on current AI racks.
-- The limits are the grid connection, transformers, switchgear and gas turbines, then permits, water and electricians. Most of these limits are shared with oil and gas: the same gas, the same turbines and the same contractors.
+1. Add the sign-off line `Approved: Vamsee Achanta, <date>` to the seven pages, if wanted. The draft lines have been removed and no approval is stated.
+2. Merge PR #272. All seven pages go live together.
+3. Open the page, then publish the post with `cover.png`.
 
-#TheDeckhandChronicles #DataCenters #AIInfrastructure #Megaprojects #Energy
-```
-
-- **Website page**: https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html (not live yet; PR #272, branch `desk/mpdc1`, head 1e625cf).
-- **Edition lines**:
-  - under the summary graphic: `Make engineering enjoyable again`, then `Interactive version with clickable charts: https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html`
-  - closing: `Interactive version with clickable charts: https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html`, then `For more engineering articles, follow The Deckhand Chronicles on LinkedIn.`
-- **Figures for the edition** (page order; each a 1,200 px image, title kept as text):
-  1. Table 1. Terms and abbreviations
-  2. Table 2. Power per rack, from the industry average to current and planned AI racks
-  3. Figure 1. The power chain of an AI campus, from the grid to the rack
-  4. Figure 2. Capital cost per MW of IT load by component
-  5. Table 3. Announced gigawatt-scale AI campuses
-  6. Table 4. Cost per MW since 2020
-  7. Table 5. Inputs and the budget for a generic 1 GW IT-load AI campus
-  8. Figure 3. What moves the budget of a generic 1 GW AI campus
-  9. Table 6. Power and energy of a 1 GW IT-load campus
-  10. Figure 4. Planned capacity of the 20 announced campuses that state one, by status
-  11. Table 7. The announced campus pipeline, from the public worldenergydata table
-  12. Table 8. A 1 GW AI campus beside two US LNG terminals of similar facility capital
-  - The series map box at the top is text; carry it as text or as one more image.
-- **Interactive-only wording**: none found ("click", "hover", "toggle" occur only in page CSS).
-- **House-format gaps for the article's own job (PR #272) to fix; not fixed here**:
-  - No masthead line ("The Deckhand Chronicles is AceEngineer's newsletter on using AI in everyday engineering work."). The element with class `masthead` holds the byline ("Vamsee Achanta, P.E. · 15 December 2026"), not the masthead text.
-  - No tagline `Make engineering enjoyable again` on the page.
-  - No summary graphic at the top for the edition lines to sit under.
-  - Title mismatch: HTML title and series map say "cost and constraints"; H1 says "what goes in, what they cost and what limits them". Pick one.
-  - Only Table 7 has an id; Tables 1 to 6 and 8 have no id, so the edition export cannot address them by id.
-  - Series map present but without the house heading "The Deckhand Chronicles road map · Series: ...", and no part number.
-  - Sign-off `Approved: Vamsee Achanta, <date>` absent: add at approval.
-  - Follow line: present and exact.
-  - No em or en dashes in the page.
-- **Desk steps not done here**: `to_linkedin.py`, `flatten.py`, figure PNGs and `body-flat.html` are built on the desk machine from the site page; the owner presses Publish or Schedule.
-- **Internal links**: none relative.
-
-## Link check (16 Dec 2026)
+## Link check (16 Dec 2026, on the earlier single article; its references are now in Appendix A)
 
 curl -sS -o /dev/null -L -m 30 -A "Mozilla/5.0", one retry on any non-2xx. 73 of 88 article links return 2xx.
 

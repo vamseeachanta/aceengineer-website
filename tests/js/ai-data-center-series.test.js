@@ -36,7 +36,7 @@ test.each(PARTS.map((file, i) => [file, i + 1]))('%s keeps to the format', (file
   expect(count).toBeLessThanOrEqual(max);
   expect(doc.querySelectorAll('figure').length).toBeLessThanOrEqual(3);
   expect(doc.querySelectorAll('table').length).toBeLessThanOrEqual(1);
-  const opener = doc.querySelector(part === 1 ? '.tagline + figure.infographic' : '.tagline + p.answer + figure.infographic');
+  const opener = doc.querySelector('.tagline + p.answer + figure.infographic');
   expect(opener).not.toBeNull();
   for (const other of [...PARTS.filter(p => p !== file), ...APPENDICES]) {
     expect({ other, linked: !!doc.querySelector(`#next a[href="${other}"], #deeper a[href="${other}"]`) })

@@ -226,7 +226,7 @@
       {
         "displayName": "wall-thickness",
         "testEnvironment": "node",
-        "testMatch": ["<rootDir>/tests/js/wall-thickness.test.js"]
+        "testMatch": ["<rootDir>/tests/js/wall-thickness.test.js", "<rootDir>/tests/js/line-pipe-walls.test.js"]
       },
       {
         "displayName": "mooring-fatigue",

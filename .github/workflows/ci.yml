@@ -7,6 +7,12 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A new push to a pull request replaces its older run, so runners are not held by
+# results nobody needs. Runs on main always finish.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   javascript:
     name: Build and JS tests
@@ -56,7 +62,8 @@ jobs:
         # Node's default limit is about 2 GB, so it ran out on some runs.
         env:
           NODE_OPTIONS: --max-old-space-size=6144
-        run: npm test -- --runInBand
+        # One worker per core: suites share no files, and the longest takes under a minute.
+        run: npm test -- --maxWorkers=100%
 
   python:
     name: Python and docs tests

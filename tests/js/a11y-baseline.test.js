@@ -1,4 +1,6 @@
 /**
+ * @jest-environment ./tests/setup/page-environment.js
+ *
  * a11y-baseline.test.js — per-page accessibility floor for the built site (#87).
  *
  * The audit behind #80 found these regressing silently: 105/115 pages had no
@@ -12,7 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { JSDOM } = require('jsdom');
+/* global JSDOM -- supplied by the page environment */
 const { COPIED_PAGES } = require('../../scripts/copy-digitalmodel-pages');
 
 const DIST = path.join(__dirname, '..', '..', 'dist');

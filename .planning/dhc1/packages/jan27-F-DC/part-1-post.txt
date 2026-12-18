@@ -1,6 +1,6 @@
 One gigawatt of AI costs about USD 45 billion. The money is not what sets the opening date.
 
-A data center campus is usually described by its chips. Look at it as an energy project and four numbers carry the story:
+A data center campus is usually described by its chips. Look at it as an energy project and five numbers carry the story:
 
 1. Cost: about USD 45 billion for 1 GW of IT load, within a band of 30 to 63. Two thirds is IT equipment. The building, electrical plant and cooling are USD 15 billion.
 
@@ -10,12 +10,14 @@ A data center campus is usually described by its chips. Look at it as an energy 
 
 4. Reality: announced campuses add up to about 151 GW. Only 41 GW is under construction or running.
 
-For anyone in oil and gas, the list of limits will look familiar. The same gas, turbine makers, contractors and electricians also serve LNG terminals and power plants.
+5. Return: about 5.6% a year after tax at a 2025 contract price, short of 8%. At late 2026 prices, about 15%. The rental rate decides it, more than the power bill.
 
-This is Part 1 of a five-part series. It takes about three minutes. The inputs, the cost tool and all the sources are in the appendices, so you can check every number.
+For anyone in oil and gas, the limits will look familiar. The same gas, turbine makers and contractors serve LNG terminals.
+
+This is Part 1 of a five-part series. The inputs, tools and sources are in the appendices, so you can check every number.
 
 Read Part 1: https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html
 
-Which of the four would you want to pin down first on your project?
+Which of the five would you want to pin down first on your project?
 
 #DataCenters #Energy #Megaprojects #TheDeckhandChronicles

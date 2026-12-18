@@ -189,7 +189,7 @@ rootPath: "../"
 <p class="tagline hs-kicker">Make engineering enjoyable again</p>
 
 <p class="answer"><strong>What this is.</strong> The reference page for the series: the cost data by source, the limits with their evidence, the inputs and results of the cost estimate, the cost tool, the comparison with LNG terminals, the limitations and the full source list. Every number in the five parts traces to this page or to <a href="ai-data-center-appendix-b-campus-tables.html">Appendix B</a>.</p>
-<p><strong>On this page.</strong> <a href="#terms">Terms</a> · <a href="#s1">What goes in</a> · <a href="#s2">What it costs</a> · <a href="#s3">What limits it</a> · <a href="#s4">Cost estimate</a> · <a href="#s6">Cost tool</a> · <a href="#lng-box">LNG comparison</a> · <a href="#limits">Limitations</a> · <a href="#revisions">Revisions</a> · <a href="#references">References</a></p>
+<p><strong>On this page.</strong> <a href="#terms">Terms</a> · <a href="#s1">What goes in</a> · <a href="#s2">What it costs</a> · <a href="#s3">What limits it</a> · <a href="#s4">Cost estimate</a> · <a href="#s6">Cost tool</a> · <a href="#lng-box">LNG comparison</a> · <a href="#economics">NPV and IRR</a> · <a href="#limits">Limitations</a> · <a href="#revisions">Revisions</a> · <a href="#references">References</a></p>
 <section id="terms" aria-labelledby="terms-h">
 <h2 id="terms-h">A1. Terms used</h2>
 <div class="tablewrap"><table class="text">
@@ -413,8 +413,242 @@ rootPath: "../"
 </ul>
 </section>
 
+<section id="economics" aria-labelledby="econ-h">
+<h2 id="econ-h">A8. Project economics: NPV and IRR of a 1 GW campus</h2>
+<p><strong>Answer.</strong> At 2025 contract prices the central campus returns <strong>5.6 %</strong> a year after tax. Its NPV is minus USD 4.1, 6.6 and 8.4 billion at 8, 10 and 12 %. It needs USD 10.5 million per MW a year to earn 8 %, against 9.7 in the contract. At late 2026 prices, with dearer equipment, it returns <strong>15.0 %</strong>.</p>
+<p><strong>The basis.</strong> It is the one used for the BP Gulf of America valuation in this series <a href="#ref-117">[117]</a>: yearly cash flows in flat money, discounted from mid-year, after federal tax, with no debt. BP was valued at 8 and 10 %, and the LNG payback at 8 %. The 12 % is added here as a harder test. The same cash flows put through the BP code give the same NPV and IRR.</p>
+<p><strong>The income is compute revenue.</strong> The owner of this campus buys the chips and rents them out. A landlord who owns only the building is a different business and is shown in Table A12.</p>
+<div class="tablewrap"><table id="table-a9" class="text">
+<thead><tr><th scope="col">Input</th><th scope="col">Base case</th><th scope="col">Basis</th></tr></thead>
+<tbody>
+<tr><td>Facility capital</td><td style="text-align:left">USD 15 million per MW</td><td style="text-align:left">Central case of Table A5 <a href="#ref-6">[6]</a></td></tr>
+<tr><td>IT equipment capital</td><td style="text-align:left">USD 30 million per MW, bought three times</td><td style="text-align:left">Central case of Table A5. IREN paid about USD 5.8 billion for 200 MW, or 29 <a href="#ref-111">[111]</a></td></tr>
+<tr><td>Compute revenue</td><td style="text-align:left">USD 9.7 million per MW a year</td><td style="text-align:left">IREN and Microsoft: USD 9.7 billion over five years for 200 MW of IT load <a href="#ref-111">[111]</a>. The same contract and chips as the equipment cost. Paid on the contracted load, whatever the use</td></tr>
+<tr><td>Power price</td><td style="text-align:left">USD 85.1 per MWh</td><td style="text-align:left">US industrial average, 2025 <a href="#ref-113">[113]</a></td></tr>
+<tr><td>Power use</td><td style="text-align:left">8.4 TWh a year</td><td style="text-align:left">PUE of 1.2 and 80 % average use, Table A6</td></tr>
+<tr><td>Other running cost</td><td style="text-align:left">USD 309 million a year</td><td style="text-align:left">Property tax, maintenance, labour and water <a href="#ref-15">[15]</a>. Insurance and overheads are not in the source and are left out</td></tr>
+<tr><td>Facility spend, years 1 to 4</td><td style="text-align:left">15, 30, 35 and 20 %</td><td style="text-align:left">Judgement</td></tr>
+<tr><td>First power</td><td style="text-align:left">start of year 4, 500 MW; the rest a year later</td><td style="text-align:left">Transformers at 128 weeks <a href="#ref-43">[43]</a> plus 28 weeks to install and test (judgement) is three years. Gas turbines also take about three years <a href="#ref-44">[44]</a></td></tr>
+<tr><td>Life</td><td style="text-align:left">five years for IT equipment, 15 for the campus</td><td style="text-align:left">Epoch AI uses 5 and 14 <a href="#ref-15">[15]</a>. Three five-year terms are judgement. No value is left at the end</td></tr>
+<tr><td>Tax</td><td style="text-align:left">21 % federal</td><td style="text-align:left">Rate <a href="#ref-114">[114]</a>. 85 % of capital is deducted at once and the rest over five years, and losses offset other income, as in the BP valuation <a href="#ref-117">[117]</a></td></tr>
+</tbody>
+<caption>Table A9. Inputs of the base case. The full list, with each source or the word judgement, is in the public input table <a href="#ref-116">[116]</a>.</caption>
+</table></div>
+
+<figure class="chartfig infographic" id="figure-a1">
+<!-- slot:npv:start -->
+<svg xmlns="http://www.w3.org/2000/svg" id="ig-a1" class="chart" viewBox="0 0 400 578" role="img" aria-labelledby="ig-a1-t" aria-describedby="ig-a1-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="ig-a1-t">Figure A1. NPV at 8, 10 and 12 %, one change at a time</title>
+<desc id="ig-a1-d">USD billion, after tax, at 8, 10 and 12 %. Base case: −4.1, −6.6, −8.4. Revenue rate 20 % lower: −14.6, −15.4, −15.8. Revenue rate 20 % higher: 6.3, 2.2, −0.9. All capital 20 % higher: −14.3, −15.8, −16.7. All capital 20 % lower: 6.0, 2.6, 0.0. Power price 50 % higher: −6.1, −8.2, −9.7. Power price 50 % lower: −2.2, −5.0, −7.0. Power one year late: −4.6, −6.9, −8.5. One year late, chips already bought: −9.2, −11.3, −12.7. Second and third contracts 20 % lower: −9.7, −11.0, −11.9.</desc>
+<defs><pattern id="ig-a1-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#cfe3ee"/><line x1="0" y1="0" x2="0" y2="7" stroke="#0b3d5c" stroke-width="2"/></pattern></defs>
+<rect width="400" height="578" fill="#ffffff"/>
+<text x="14" y="28" font-size="19" font-weight="700" fill="#0b3d5c" text-anchor="start">NPV, USD billion, one change at a time</text>
+<circle cx="22.0" cy="52" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<text x="36" y="57" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">at 8 %</text>
+<rect x="116.5" y="46.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="136" y="57" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">at 10 %</text>
+<path d="M222.0 45 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<text x="236" y="57" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">at 12 %</text>
+<line x1="61.6" y1="76.0" x2="61.6" y2="548.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="61.5556" y="566" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">−15</text>
+<line x1="127.5" y1="76.0" x2="127.5" y2="548.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="127.481" y="566" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">−10</text>
+<line x1="193.4" y1="76.0" x2="193.4" y2="548.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="193.407" y="566" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">−5</text>
+<line x1="259.3" y1="76.0" x2="259.3" y2="548.0" stroke="#1d2733" stroke-width="2"/>
+<text x="259.333" y="566" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">0</text>
+<line x1="325.3" y1="76.0" x2="325.3" y2="548.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="325.259" y="566" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">5</text>
+<rect x="14.0" y="79.0" width="72.1" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="93" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">Base case</text>
+<line x1="149.1" y1="109.0" x2="204.7" y2="109.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M149.1 102 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="166.8" y="103.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="204.7" cy="109" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="125.0" width="168.7" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="139" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Revenue rate 20 % lower</text>
+<line x1="51.0" y1="155.0" x2="67.3" y2="155.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M51.0 148 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="51.2" y="149.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="67.3" cy="155" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="171.0" width="175.6" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="185" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Revenue rate 20 % higher</text>
+<line x1="247.2" y1="201.0" x2="342.1" y2="201.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M247.2 194 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="282.4" y="195.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="342.1" cy="201" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="217.0" width="168.7" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="231" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">All capital 20 % higher</text>
+<line x1="39.3" y1="247.0" x2="70.8" y2="247.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M39.3 240 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="46.0" y="241.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="70.8" cy="247" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="263.0" width="161.8" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="277" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">All capital 20 % lower</text>
+<line x1="258.9" y1="293.0" x2="338.5" y2="293.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M258.9 286 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="287.6" y="287.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="338.5" cy="293" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="309.0" width="168.7" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="323" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power price 50 % higher</text>
+<line x1="131.0" y1="339.0" x2="179.3" y2="339.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M131.0 332 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="145.5" y="333.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="179.3" cy="339" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="355.0" width="161.8" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="369" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power price 50 % lower</text>
+<line x1="167.2" y1="385.0" x2="230.0" y2="385.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M167.2 378 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="188.1" y="379.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="230.0" cy="385" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="401.0" width="141.1" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="415" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power one year late</text>
+<line x1="147.5" y1="431.0" x2="198.8" y2="431.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M147.5 424 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="162.9" y="425.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="198.8" cy="431" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="447.0" width="251.5" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="461" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">One year late, chips already bought</text>
+<line x1="91.6" y1="477.0" x2="138.2" y2="477.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M91.6 470 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="105.0" y="471.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="138.2" cy="477" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="493.0" width="265.3" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="507" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Second and third contracts 20 % lower</text>
+<line x1="102.9" y1="523.0" x2="131.4" y2="523.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M102.9 516 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="108.8" y="517.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="131.4" cy="523" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+</svg>
+<!-- slot:npv:end -->
+<p class="fignote">After tax, no debt, from the investment decision. Values are in Table A10. Calculation <a href="#ref-115">[115]</a>.</p>
+<figcaption>Figure A1. NPV at 8, 10 and 12 %, one change at a time</figcaption>
+</figure>
+
+<figure class="chartfig infographic" id="figure-a2">
+<!-- slot:irr:start -->
+<svg xmlns="http://www.w3.org/2000/svg" id="ig-a2" class="chart" viewBox="0 0 400 424" role="img" aria-labelledby="ig-a2-t" aria-describedby="ig-a2-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="ig-a2-t">Figure A2. IRR, one change at a time</title>
+<desc id="ig-a2-d">Base case 5.6 %. Revenue rate, ± 20 %: −1.0 to 11.3 %. All capital, ± 20 %: 0.8 to 12.0 %. Power price, ± 50 %: 4.5 to 6.8 %. Power one year late: 5.4 %. One year late, chips already bought: 3.3 %. Second and third contracts 20 % lower: 1.5 %.</desc>
+<defs><pattern id="ig-a2-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#cfe3ee"/><line x1="0" y1="0" x2="0" y2="7" stroke="#0b3d5c" stroke-width="2"/></pattern></defs>
+<rect width="400" height="424" fill="#ffffff"/>
+<text x="14" y="28" font-size="19" font-weight="700" fill="#0b3d5c" text-anchor="start">IRR after tax, one change at a time</text>
+<text x="14" y="48" font-size="13" font-weight="400" fill="#49616d" text-anchor="start">Black line: base case, 5.6 %. Grey: 8 to 12 % target</text>
+<rect x="237.2" y="62.0" width="74.4" height="324.0" fill="#e6ebee" stroke="none" stroke-width="1.5"/>
+<line x1="88.4" y1="62.0" x2="88.4" y2="386.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="88.4" y="403" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">0 %</text>
+<line x1="162.8" y1="62.0" x2="162.8" y2="386.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="162.8" y="403" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">4 %</text>
+<line x1="237.2" y1="62.0" x2="237.2" y2="386.0" stroke="#aebbc3" stroke-width="1"/>
+<text x="237.2" y="403" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">8 %</text>
+<line x1="311.6" y1="62.0" x2="311.6" y2="386.0" stroke="#aebbc3" stroke-width="1"/>
+<text x="311.6" y="403" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">12 %</text>
+<line x1="386.0" y1="62.0" x2="386.0" y2="386.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="386" y="403" font-size="13" font-weight="400" fill="#49616d" text-anchor="end">16 %</text>
+<rect x="70.2" y="83.0" width="229.2" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="65.2185" y="96" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">−1.0</text>
+<text x="304.376" y="96" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">11.3</text>
+<rect x="103.8" y="137.0" width="207.3" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="98.7617" y="150" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">0.8</text>
+<text x="316.064" y="150" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">12.0</text>
+<rect x="172.2" y="191.0" width="41.8" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="167.243" y="204" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">4.5</text>
+<text x="219.013" y="204" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">6.8</text>
+<rect x="188.5" y="245.0" width="4.9" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="183.494" y="258" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">5.4</text>
+<rect x="150.2" y="299.0" width="43.2" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="145.191" y="312" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">3.3</text>
+<rect x="117.0" y="353.0" width="76.4" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="112.033" y="366" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">1.5</text>
+<line x1="193.4" y1="62.0" x2="193.4" y2="386.0" stroke="#1d2733" stroke-width="3"/>
+<text x="14" y="77" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Revenue rate, ± 20 %</text>
+<text x="14" y="131" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">All capital, ± 20 %</text>
+<text x="14" y="185" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power price, ± 50 %</text>
+<text x="14" y="239" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power one year late</text>
+<rect x="14.0" y="280.0" width="241.5" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="293" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">One year late, chips already bought</text>
+<rect x="14.0" y="334.0" width="255.3" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="347" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Second and third contracts 20 % lower</text>
+</svg>
+<!-- slot:irr:end -->
+<p class="fignote">Each bar runs from the base case to the changed case, or between the two changed cases. Values are in Table A10. Calculation <a href="#ref-115">[115]</a>.</p>
+<figcaption>Figure A2. IRR, one change at a time</figcaption>
+</figure>
+
+<!-- slot:results:start -->
+<div class="tablewrap"><table id="table-a10">
+<thead><tr><th scope="col">Case</th><th scope="col">NPV at 8 %</th><th scope="col">NPV at 10 %</th><th scope="col">NPV at 12 %</th><th scope="col">IRR</th></tr></thead>
+<tbody>
+<tr><td>Base case, 2025 contract prices</td><td>−4.1</td><td>−6.6</td><td>−8.4</td><td>5.6 %</td></tr>
+<tr><td>Revenue rate 20 % lower</td><td>−14.6</td><td>−15.4</td><td>−15.8</td><td>−1.0 %</td></tr>
+<tr><td>Revenue rate 20 % higher</td><td>6.3</td><td>2.2</td><td>−0.9</td><td>11.3 %</td></tr>
+<tr><td>All capital 20 % higher</td><td>−14.3</td><td>−15.8</td><td>−16.7</td><td>0.8 %</td></tr>
+<tr><td>All capital 20 % lower</td><td>6.0</td><td>2.6</td><td>0.0</td><td>12.0 %</td></tr>
+<tr><td>Second and third contracts 20 % lower</td><td>−9.7</td><td>−11.0</td><td>−11.9</td><td>1.5 %</td></tr>
+<tr><td>Power price 50 % higher</td><td>−6.1</td><td>−8.2</td><td>−9.7</td><td>4.5 %</td></tr>
+<tr><td>Power price 50 % lower</td><td>−2.2</td><td>−5.0</td><td>−7.0</td><td>6.8 %</td></tr>
+<tr><td>Power one year late</td><td>−4.6</td><td>−6.9</td><td>−8.5</td><td>5.4 %</td></tr>
+<tr><td>One year late, chips already bought</td><td>−9.2</td><td>−11.3</td><td>−12.7</td><td>3.3 %</td></tr>
+<tr><td>Late 2026 prices and equipment cost</td><td>18.2</td><td>11.1</td><td>5.8</td><td>15.0 %</td></tr>
+</tbody>
+<caption>Table A10. NPV in USD billion and IRR, after tax. Revenue that gives a zero NPV at 8, 10 and 12 %: USD 10.5, 11.2 and 11.9 million per MW a year in the base case, and 13.6, 14.5 and 15.5 at the late 2026 equipment cost.</caption>
+</table></div>
+<!-- slot:results:end -->
+<ul>
+<li><strong>Revenue and capital decide it.</strong> A 20 % change in either moves the NPV at 8 % by about USD 10 billion. The capital change covers all three purchases of IT equipment.</li>
+<li><strong>Power is a small part.</strong> It costs about USD 0.7 billion a year, 7 % of revenue. A price 50 % higher takes about one point off the IRR.</li>
+<li><strong>Delay depends on the chips.</strong> Facility spending keeps its dates, as in the BP delay case. If the chips are bought when the power arrives, a year's delay costs USD 0.4 billion of NPV at 8 %. If they are already bought, they lose a year of their five and it costs USD 5.0 billion.</li>
+<li><strong>The second and third contracts matter.</strong> If they pay 20 % less for the same equipment cost, the IRR falls to 1.5 %.</li>
+</ul>
+<p><strong>The late 2026 case.</strong> In November 2026 IREN put its five-year contracts of the quarter at about USD 17 million per MW a year, and gave an example of USD 60 million of capital per MW, one third of it for the data center <a href="#ref-112">[112]</a>. Both replace the base values together, and all other inputs stay. The case assumes that the price holds for 15 years. A later contract was put at USD 22 million, with about 90 % of the chip cost prepaid.</p>
+
+<p><strong>The cash flow.</strong> Table A11 gives the base case year by year.</p>
+<!-- slot:cash-flow:start -->
+<div class="tablewrap"><table id="table-a11">
+<thead><tr><th scope="col">Year</th><th scope="col">Facility</th><th scope="col">IT equipment</th><th scope="col">Revenue</th><th scope="col">Power</th><th scope="col">Other running cost</th><th scope="col">Tax</th><th scope="col">Net cash</th><th scope="col">Cumulative</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>−2.25</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.42</td><td>−1.83</td><td>−1.83</td></tr>
+<tr><td>2</td><td>−4.50</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.85</td><td>−3.65</td><td>−5.49</td></tr>
+<tr><td>3</td><td>−5.25</td><td>−15.00</td><td>0</td><td>0</td><td>0</td><td>3.78</td><td>−16.47</td><td>−21.95</td></tr>
+<tr><td>4</td><td>−3.00</td><td>−15.00</td><td>4.85</td><td>−0.36</td><td>−0.15</td><td>2.59</td><td>−11.08</td><td>−33.03</td></tr>
+<tr><td>5</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.54</td><td>7.14</td><td>−25.89</td></tr>
+<tr><td>6</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.55</td><td>7.12</td><td>−18.77</td></tr>
+<tr><td>7</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.58</td><td>7.09</td><td>−11.68</td></tr>
+<tr><td>8</td><td>0</td><td>−15.00</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>1.06</td><td>−5.26</td><td>−16.94</td></tr>
+<tr><td>9</td><td>0</td><td>−15.00</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>1.04</td><td>−5.28</td><td>−22.22</td></tr>
+<tr><td>10</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.63</td><td>7.04</td><td>−15.17</td></tr>
+<tr><td>11</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.63</td><td>7.04</td><td>−8.13</td></tr>
+<tr><td>12</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.63</td><td>7.04</td><td>−1.09</td></tr>
+<tr><td>13</td><td>0</td><td>−15.00</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>1.04</td><td>−5.28</td><td>−6.37</td></tr>
+<tr><td>14</td><td>0</td><td>−15.00</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>1.04</td><td>−5.28</td><td>−11.65</td></tr>
+<tr><td>15</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.63</td><td>7.04</td><td>−4.61</td></tr>
+<tr><td>16</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.63</td><td>7.04</td><td>2.44</td></tr>
+<tr><td>17</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.63</td><td>7.04</td><td>9.48</td></tr>
+<tr><td>18</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.73</td><td>6.95</td><td>16.43</td></tr>
+<tr><td>19</td><td>0</td><td>0</td><td>4.85</td><td>−0.36</td><td>−0.15</td><td>−0.91</td><td>3.43</td><td>19.85</td></tr>
+<tr><td>Total</td><td>−15.00</td><td>−90.00</td><td>145.50</td><td>−10.73</td><td>−4.63</td><td>−5.28</td><td>19.85</td><td></td></tr>
+</tbody>
+<caption>Table A11. Yearly cash flow of the base case, USD billion in flat money. Year 1 starts at the investment decision. A positive tax entry is a loss used against the owner's other income. Rows may not add exactly because of rounding.</caption>
+</table></div>
+<!-- slot:cash-flow:end -->
+
+<div class="tablewrap"><table id="table-a12">
+<thead><tr><th scope="col">Project</th><th scope="col">NPV at 8 %, USD billion</th><th scope="col">IRR after tax</th><th scope="col">Basis</th></tr></thead>
+<tbody>
+<tr><td>AI campus, 2025 prices</td><td>−4.1</td><td>5.6 %</td><td style="text-align:left">Base case</td></tr>
+<tr><td>AI campus, late 2026 prices</td><td>18.2</td><td>15.0 %</td><td style="text-align:left">USD 60 million of capital and USD 17 million of revenue per MW</td></tr>
+<tr><td>Landlord, facility only</td><td>−1.2</td><td>6.3 %</td><td style="text-align:left">USD 15 billion; rent of USD 165 per kW a month with power billed on top, as reported from CBRE <a href="#ref-119">[119]</a>; same other running cost</td></tr>
+<tr><td>LNG terminal, 10 mtpa</td><td>−2.9</td><td>3.4 %</td><td style="text-align:left">USD 11.8 billion; fee of USD 2.75 per MMBtu on 90 % of output for 20 years; USD 0.81 operating cost <a href="#ref-118">[118]</a>; capital phased as the facility here, first LNG after four years</td></tr>
+<tr><td>BP Kaskida, first phase</td><td>not comparable</td><td>7.8 %</td><td style="text-align:left">USD 70 Brent, all spending counted <a href="#ref-117">[117]</a></td></tr>
+<tr><td>BP Tiber-Guadalupe, first phase</td><td>not comparable</td><td>11.9 %</td><td style="text-align:left">USD 70 Brent, all spending counted <a href="#ref-117">[117]</a></td></tr>
+</tbody>
+<caption>Table A12. The projects of this series side by side. The LNG result differs from the LNG part, which gives payback before tax and leaves out the time to build; uncontracted cargoes and running above nameplate would raise it. BP's NPV counts only the money still to be spent, so it is not set beside the others.</caption>
+</table></div>
+<p><strong>What this leaves out.</strong> Debt, customer prepayments, inflation, state income tax, insurance, overheads and any value at the end of life. Debt and prepayments raise the return on the owner's own money, and the contracts quoted here have them. One operator supplies both price points, so they are examples and not a market average. This is a screening study of a generic campus, not investment advice.</p>
+</section>
+
 <section class="appx" id="limits">
-<h2 id="s9">A8. Sources and limitations</h2>
+<h2 id="s9">A9. Sources and limitations</h2>
 <ul>
 <li>Every money figure is nominal, in the year of its source, unless stated. The only conversion is the 2020 JLL figure, using the PPI in Table A4 <a href="#ref-16">[16]</a>.</li>
 <li>The figures for announced projects are estimates. Press coverage provides the analyst estimates <a href="#ref-13">[13]</a>, <a href="#ref-14">[14]</a>.</li>
@@ -424,12 +658,14 @@ rootPath: "../"
 <li>The stage of a campus is this article's reading of the public evidence, by the test in Table B1. Owners do not announce a final investment decision for a data center, so a sanctioned or pre-FID label can be wrong in either direction.</li>
 <li>Map points are town or county locations, not sites. Capacity sums mix IT load, facility or grid supply and power generation.</li>
 <li>The cost tool's reference class is 19 campuses in nominal US dollars of 2024 to 2026, with no currency conversion or escalation. It is a screening method, not an estimate for a project.</li>
+<li>The IREN call <a href="#ref-112">[112]</a> was read as a published transcript; the company's own page refused automated access. The rent in Table A12 comes from a site that reproduces a CBRE chart <a href="#ref-119">[119]</a>; CBRE's page confirms the rise of 6.7 %, not the amount.</li>
 </ul>
 </section>
 
 <section class="revisions" id="revisions" aria-labelledby="rev-h">
-<h2 id="rev-h">A9. Revision history</h2>
+<h2 id="rev-h">A10. Revision history</h2>
 <ul>
+<li><strong>NPV and IRR added, 18 December 2026, for owner review.</strong> Owner request: add NPV and IRR charts, on a basis consistent with the rest of the megaproject series. Changes: Figure 2 and the section "Does it pay?" in Part 1; Section A8 here, with Figures A1 and A2 and Tables A9 to A12; references 111 to 119. Former Sections A8 to A10 are now A9 to A11. No earlier result or input changed.</li>
 <li><strong>Split into a short series, 17 December 2026, for owner review.</strong> Owner review of 18 December 2026 (UTC): the article was too long to follow; split it into a series with a short lead article, an infographic first and the detail in appendices. The single article is now five parts and two appendices. Sections 1 to 4, 6, 7 and 9, the terms and the references moved to this appendix; Section 5 and the Terafab box moved to Appendix B; Figures 1 to 4, 6 and 7 moved to Parts 2 to 5. The summary and Section 8 were rewritten across the parts. One new infographic opens each part, drawn from the same data and cost tool. No result, input or source changed. The entries below use the section, figure and table numbers of the earlier single article.</li>
 <li><strong>Revised draft, 17 December 2026, for owner review.</strong> Owner request from the review of 17 December 2026: give this part the same treatment as the LNG and offshore wind parts of the megaproject series, that is real data gathered and checked against its sources, infographics including a map of where the campuses are, who builds them and at what capacity, and a cost calculation tool built from the public project list; and add a section on announced, under-construction, sanctioned and pre-FID campuses, including the large campuses in the news, with names and figures verified from primary sources. Changes: Section 5 rewritten with the stage test (Table 7), a map of 95 campuses (Figure 4, Table 8), the capacity by stage (Figure 5), the sponsors (Figure 6), the named builders (Table 9), the sanctioned and pre-FID campuses (Tables 10 and 11) and a box on Terafab. New Section 6, the cost tool and its worked results (Figure 7, Table 12). The public table grew from 29 to 104 campuses. Former Figure 4 and Table 7 replaced; former Sections 6 to 8 renumbered 7 to 9 and the LNG comparison table renumbered Table 13; Table 3 updated for Abilene; references 83 to 110 added; a note on the gas plant size in the high case added to Section 4. An independent review of this draft was applied (country count, stage totals, generation capacities labelled, builder count, Terafab wording, test count, chart markers that do not rely on colour). The findings and figures of Sections 1 to 4 are unchanged; Section 4 now notes that its numbers come from the tool.</li>
 <li><strong>Draft, 16 December 2026.</strong> House format pass and Part 1 framing.</li>
@@ -437,7 +673,7 @@ rootPath: "../"
 </section>
 
 <section class="refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h">A10. References</h2>
+<h2 id="refs-h">A11. References</h2>
 <ol>
 <li id="ref-1">JLL. <a href="https://www.jll.com/en-us/insights/market-outlook/data-center-outlook">2026 Global Data Center Outlook</a>. 5 Jan 2026. Accessed 15 Dec 2026.</li>
 <li id="ref-2">Cushman &amp; Wakefield. <a href="https://www.cushmanwakefield.com/en/united-states/insights/data-center-development-cost-guide">2026 Data Center Development Cost Guide (landing page)</a>. 2026. Accessed 15 Dec 2026.</li>
@@ -549,6 +785,15 @@ rootPath: "../"
 <li id="ref-108">Tesla. <a href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm">Form 10-Q for the quarter ended 30 September 2026</a>. US SEC, Oct 2026. Accessed 17 Dec 2026.</li>
 <li id="ref-109">Memphis Light, Gas and Water. <a href="https://www.mlgw.com/images/content/files/pdf/new/5-5-25%20xAI%20Update.pdf">xAI update</a> (PDF). 5 May 2025. Accessed 17 Dec 2026.</li>
 <li id="ref-110">Space Exploration Technologies Corp. <a href="https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm">Form 10-Q for the quarter ended 30 September 2026</a>. US SEC, Oct 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-111">IREN (release as carried by Seeking Alpha). <a href="https://seekingalpha.com/pr/20289163-iren-secures-9_7bn-ai-cloud-contract-with-microsoft">IREN secures USD 9.7bn AI cloud contract with Microsoft</a>. 3 Nov 2025. Accessed 17 Dec 2026.</li>
+<li id="ref-112">The Motley Fool via AOL. <a href="https://www.aol.com/articles/iren-iren-q1-2027-earnings-080500000.html">IREN Q1 fiscal 2027 earnings call transcript</a>. 6 Nov 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-113">US Energy Information Administration. <a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_03">Electric Power Monthly, Table 5.3</a>, industrial sector, 8.51 cents per kWh in 2025. 24 Nov 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-114">Legal Information Institute. <a href="https://www.law.cornell.edu/uscode/text/26/11">26 US Code section 11, tax imposed on corporations</a>. Accessed 17 Dec 2026.</li>
+<li id="ref-115">digitalmodel (public GitHub repository, MIT licence). <a href="https://github.com/vamseeachanta/digitalmodel/blob/fe575fe9f49ed362cd5f524870b2eb52dd501a41/src/digitalmodel/power/datacenter/campus_economics.py">power/datacenter/campus_economics.py</a>, the NPV and IRR model, with its <a href="https://github.com/vamseeachanta/digitalmodel/blob/fe575fe9f49ed362cd5f524870b2eb52dd501a41/tests/power/datacenter/test_campus_economics.py">tests</a>. Run 17 Dec 2026.</li>
+<li id="ref-116">worldenergydata (public GitHub repository, MIT licence). <a href="https://github.com/vamseeachanta/worldenergydata/blob/094a60720b386d780b49fbca0366448fc2c75454/data/modules/cost/curated/ai_campus_economics_inputs.csv">AI campus economics inputs</a>, with the <a href="https://github.com/vamseeachanta/worldenergydata/blob/094a60720b386d780b49fbca0366448fc2c75454/data/modules/cost/curated/ai_campus_economics_sources.csv">source table</a>. Accessed 17 Dec 2026.</li>
+<li id="ref-117">worldenergydata. <a href="https://github.com/vamseeachanta/worldenergydata/blob/48391c507e99cbc86f263445728cbd6304d9ddf4/data/economics/bp_gulf/README.md">BP Gulf of America valuation</a>: method, assumptions and results. Accessed 17 Dec 2026.</li>
+<li id="ref-118">digitalmodel. <a href="https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_export_economics.py">economics/lng_export_economics.py</a>, the payback of a typical LNG terminal in this series. Accessed 17 Dec 2026.</li>
+<li id="ref-119">Data Center Scouts, citing CBRE. <a href="https://datacenterscouts.com/data-center-lease-rates/">Wholesale data center lease rates 2026</a>. 3 Dec 2026. See also CBRE, <a href="https://www.cbre.com/insights/books/north-america-data-center-trends-h1-2026">North America Data Center Trends H1 2026</a>, 27 Aug 2026. Accessed 17 Dec 2026.</li>
 </ol>
 </section>
 
@@ -568,7 +813,7 @@ rootPath: "../"
 <section id="deeper">
 <h2>The detail behind it</h2>
 <ul>
-<li><a href="ai-data-center-appendix-a-cost-method-sources.html">Appendix A: cost data, method, assumptions and sources</a>. Every input, the cost tool, the LNG comparison and all 110 references.</li>
+<li><a href="ai-data-center-appendix-a-cost-method-sources.html">Appendix A: cost data, method, assumptions and sources</a>. Every input, the cost tool, the NPV and IRR tables, the LNG comparison and all 119 references.</li>
 <li><a href="ai-data-center-appendix-b-campus-tables.html">Appendix B: the campus tables</a>. The largest campuses, the builders, and the evidence for each stage.</li>
 </ul>
 </section>

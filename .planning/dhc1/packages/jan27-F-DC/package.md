@@ -19,12 +19,12 @@ Story words leave out tables, figures, captions and reference marks.
 
 | Part | Title | Story words | Figures | Tables | Proposed date | Files here |
 |---|---|---|---|---|---|---|
-| 1 | AI data centers as megaprojects: what one gigawatt costs and what limits it | 440 | 1 | 1 | Tue 5 Jan 2027 | `part-1-*` |
+| 1 | AI data centers as megaprojects: what one gigawatt costs and what limits it | 645 | 2 | 1 | Tue 5 Jan 2027 | `part-1-*` |
 | 2 | What a gigawatt of AI costs: two estimates, not one | 504 | 3 | 0 | Thu 7 Jan 2027 | `part-2-*` |
 | 3 | Why the power equipment sets the opening date of an AI campus | 555 | 2 | 0 | Tue 12 Jan 2027 | `part-3-*` |
 | 4 | Who is building the AI campuses, and how much of it is real | 511 | 3 | 0 | Thu 14 Jan 2027 | `part-4-*` |
 | 5 | How to check the budget of an announced AI campus | 511 | 2 | 0 | Tue 19 Jan 2027 | `part-5-*` |
-| A | Appendix A: cost data, method, assumptions and sources | reference | 0 | 8 | with Part 1 | |
+| A | Appendix A: cost data, method, assumptions and sources | reference | 2 | 12 | with Part 1 | |
 | B | Appendix B: the campus tables | reference | 1 | 5 | with Part 1 | |
 
 All seven website pages go live together on the first date, because the parts link to each other and to the appendices.
@@ -34,6 +34,7 @@ set the three calendars side by side before fixing dates, so that two series do 
 ## Each LinkedIn edition
 
 `part-<n>-post.txt` (text with the website link) and `part-<n>-infographic.png` (1,200 px wide, the part's Figure 1).
+Part 1 has a second image, `part-1-economics.png` (its Figure 2, NPV and IRR), for a comment or a second slide.
 
 ## How the power article (PR #281) fits
 
@@ -59,4 +60,4 @@ To change in that draft when it is split (it is not touched by this PR):
 ## Figures and data
 
 The infographics come from `scripts/articles/ai_data_center_infographics.py`. Its inputs are the output of the
-digitalmodel campus cost tool and the worldenergydata campus table; `--refresh` rebuilds them.
+digitalmodel campus cost and NPV/IRR tools, the worldenergydata campus table and its cited economics inputs; `--refresh` rebuilds them.

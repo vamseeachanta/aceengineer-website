@@ -56,8 +56,8 @@ test('every relative link and anchor in the series resolves', () => {
   }
 });
 
-test('the source list keeps all 110 references', () => {
-  expect(docs.get(APPENDICES[0]).querySelectorAll('#references li[id^="ref-"]')).toHaveLength(110);
+test('the source list keeps all 119 references', () => {
+  expect(docs.get(APPENDICES[0]).querySelectorAll('#references li[id^="ref-"]')).toHaveLength(119);
 });
 
 test('inline infographics match the generated files', () => {
@@ -78,4 +78,31 @@ test('headline numbers agree with the cost tool and campus table inputs', () => 
   expect(lead).toContain(`Only ${Math.round(gw('building') + gw('running'))} GW`);
   expect(docs.get(PARTS[4]).querySelector('article').textContent)
     .toContain(`USD ${d.reference_class.median.toFixed(1)} million per MW`);
+});
+
+test('NPV and IRR figures match the generated files and the text matches the model', () => {
+  const e = JSON.parse(fs.readFileSync(path.join(root, 'scripts/articles/ai_data_center_economics.json'), 'utf8'));
+  for (const [name, file, svg] of [
+    ['economics', PARTS[0], 'part-1-economics'],
+    ['npv', APPENDICES[0], 'appendix-a-npv'],
+    ['irr', APPENDICES[0], 'appendix-a-irr'],
+  ]) {
+    const inline = source(file).match(new RegExp(`<!-- slot:${name}:start -->\\n([\\s\\S]*?)<!-- slot:${name}:end -->`));
+    expect(inline[1]).toBe(fs.readFileSync(path.join(root, `assets/articles/ai-data-centers/${svg}.svg`), 'utf8'));
+  }
+  const pct = value => `${(100 * value).toFixed(1)} %`;
+  const signed = value => `${value < 0 ? '\u2212' : ''}${Math.abs(value).toFixed(1)}`;
+  const lead = docs.get(PARTS[0]).querySelector('article').textContent;
+  const need = e.breakeven_revenue_mm_per_mw_year['8%'].toFixed(1);
+  expect(lead).toContain(`about ${pct(e.base.irr)} a year`);
+  expect(lead).toContain(`It would need USD ${need} million`);
+  expect(lead).toContain(`returns ${pct(e.lng_terminal.irr)}`);
+  const appendix = docs.get(APPENDICES[0]);
+  const npv = ['8%', '10%', '12%'].map(rate => Math.abs(e.base.npv_usd_bn[rate]).toFixed(1));
+  expect(appendix.getElementById('economics').textContent)
+    .toContain(`minus USD ${npv[0]}, ${npv[1]} and ${npv[2]} billion at 8, 10 and 12 %`);
+  const rows = [...appendix.querySelectorAll('#table-a12 tbody tr')].map(r => [...r.cells].map(c => c.textContent));
+  [e.base, e.late_2026_prices, e.landlord, e.lng_terminal].forEach((result, i) => {
+    expect(rows[i].slice(1, 3)).toEqual([signed(result.npv_usd_bn['8%']), pct(result.irr)]);
+  });
 });

@@ -8,14 +8,19 @@ Run from the repository root:
 
     uv run --no-project python scripts/articles/ai_data_center_infographics.py
 
-Every computed number comes from ai_data_center_inputs.json beside this file.
-Rebuild that file from the public code and data with
+It also draws the NPV and IRR figures (Figure 2 of Part 1, Figures A1 and A2 of
+Appendix A) and writes the result tables of Appendix A8, between the
+<!-- slot:<name>:start --> and <!-- slot:<name>:end --> markers.
+
+Every computed number comes from ai_data_center_inputs.json and
+ai_data_center_economics.json beside this file. Rebuild both from the public code and data with
 
     uv run --no-project python scripts/articles/ai_data_center_infographics.py \
         --refresh --digitalmodel ../digitalmodel --worldenergydata ../worldenergydata
 
 which runs digitalmodel.power.datacenter.campus_cost on the worldenergydata
-campus table and adds up the stated capacity by stage. The equipment lead times
+campus table, adds up the stated capacity by stage, and runs
+digitalmodel.power.datacenter.campus_economics on the worldenergydata input table. The equipment lead times
 in LEAD_TIMES are published figures; each carries its reference number in the
 source list of Appendix A.
 
@@ -35,6 +40,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 INPUTS = Path(__file__).with_name("ai_data_center_inputs.json")
+ECONOMICS = Path(__file__).with_name("ai_data_center_economics.json")
+ECONOMICS_CSV = "data/modules/cost/curated/ai_campus_economics_inputs.csv"
 SVG_DIR = ROOT / "assets/articles/ai-data-centers"
 PAGES = {
     1: "ai-data-center-megaproject-cost-and-constraints.html",
@@ -97,13 +104,25 @@ def refresh(digitalmodel: Path, worldenergydata: Path) -> dict:
     }
 
 
+def refresh_economics(digitalmodel: Path, worldenergydata: Path) -> dict:
+    sys.path.insert(0, str(digitalmodel / "src"))
+    from digitalmodel.power.datacenter import campus_economics
+
+    inputs = campus_economics.load_inputs(worldenergydata / ECONOMICS_CSV)
+    result = campus_economics.run(inputs)
+    del result["irr_by_revenue"]
+    # Six decimals keep the file stable between machines.
+    result = json.loads(json.dumps(result), parse_float=lambda v: round(float(v), 6))
+    return {"inputs": inputs, **result}
+
+
 def num(value: float, places: int = 1) -> str:
     text = f"{value:.{places}f}"
     return text.rstrip("0").rstrip(".") if "." in text else text
 
 
 class Svg:
-    def __init__(self, part: int, title: str, desc: str, height: int):
+    def __init__(self, part: int | str, title: str, desc: str, height: int):
         self.id = f"ig-{part}"
         self.h = height
         self.parts = [
@@ -382,8 +401,205 @@ def part_5(d: dict) -> str:
     return s.done()
 
 
+def signed(value: float, places: int = 1) -> str:
+    """Fixed decimals with a true minus sign."""
+    text = f"{abs(value):.{places}f}"
+    return ("\u2212" if value < 0 and float(text) else "") + text
+
+
+RATES = ("8%", "10%", "12%")
+SENSITIVITY_LABELS = {
+    "Revenue rate, 20 % lower or higher": "Revenue rate, \u00b1 20 %",
+    "All capital, 20 % higher or lower": "All capital, \u00b1 20 %",
+    "Power price, 50 % higher or lower": "Power price, \u00b1 50 %",
+    "Power one year late": "Power one year late",
+    "Power one year late, IT already bought": "One year late, chips already bought",
+    "Later contracts, 20 % lower": "Second and third contracts 20 % lower",
+}
+
+
+def irr_rows(s: Svg, e: dict, names: list[str], y0: int, pitch: int) -> None:
+    """IRR range per input on a common axis, the 8 to 12 % target shaded, the base case as a line."""
+    x0, low, k = 14, -4.0, 372 / 20
+    x = lambda v: x0 + (v - low) * k
+    base, bottom = 100 * e["base"]["irr"], y0 + pitch * len(names)
+    s.rect(x(8), y0, x(12) - x(8), bottom - y0, "#e6ebee")
+    for v in (0, 4, 8, 12, 16):
+        s.line(x(v), y0, x(v), bottom, "#aebbc3" if v in (8, 12) else GRID, 1)
+        s.text(x(v), bottom + 17, f"{v} %", 13, 400, MUTED, "end" if v == 16 else "middle")
+    for i, name in enumerate(names):
+        y = y0 + i * pitch
+        ends = [100 * c["irr"] for c in e["sensitivity"][name]]
+        a, z = min([base, *ends]), max([base, *ends])
+        s.rect(x(a), y + 21, max(x(z) - x(a), 2), 16, s.hatch, NAVY)
+        s.text(x(a) - 5, y + 34, signed(a), 13, 700, INK, "end")
+        if z > base:
+            s.text(x(z) + 5, y + 34, signed(z), 13, 700)
+    s.line(x(base), y0, x(base), bottom, INK, 3)
+    for i, name in enumerate(names):
+        label, y = SENSITIVITY_LABELS[name], y0 + i * pitch
+        if x0 + 6.9 * len(label) > x(base):
+            s.rect(x0, y + 2, 6.9 * len(label), 17, PAPER)
+        s.text(x0, y + 15, label, 13, 600)
+
+
+def fig_economics(e: dict) -> str:
+    base, newer = e["base"], e["late_2026_prices"]
+    need, have = e["breakeven_revenue_mm_per_mw_year"]["8%"], e["inputs"]["revenue_mm_per_mw_year"]
+    names = list(SENSITIVITY_LABELS)[:4]
+    s = Svg("1b", "Figure 2. Does one gigawatt pay for itself? NPV and IRR",
+            "After tax, no debt. NPV at 2025 contract prices: "
+            + ", ".join(f"USD {signed(base['npv_usd_bn'][r])} billion at {r}" for r in RATES)
+            + ". At late 2026 prices: " + ", ".join(f"USD {signed(newer['npv_usd_bn'][r])} billion at {r}" for r in RATES)
+            + f". IRR {100 * base['irr']:.1f} % and {100 * newer['irr']:.1f} %. IRR range for one change at a time: "
+            + " ".join(f"{SENSITIVITY_LABELS[n]}: " + " to ".join(signed(100 * c["irr"]) for c in e["sensitivity"][n]) + " %." for n in names)
+            + f" Break-even revenue at 8 %: USD {need:.1f} million per MW a year.", 676)
+    s.text(14, 28, "Does one gigawatt pay for itself?", 19, 700, NAVY)
+    s.text(14, 48, "1 GW of IT load, 15 years of service, after tax, no debt", 13, 400, MUTED)
+    s.step(76, 1, "NPV, USD billion, at three discount rates")
+    s.rect(14, 99, 20, 14, NAVY, NAVY)
+    s.text(40, 111, "2025 contract prices", 13, 600)
+    s.rect(200, 99, 20, 14, s.hatch, NAVY)
+    s.text(226, 111, "late 2026 prices", 13, 600)
+    zero, k = 168, 170 / 18.5
+    for i, r in enumerate(RATES):
+        y = 124 + i * 48
+        s.text(14, y + 25, r.replace("%", " %"), 14, 700)
+        a, b = base["npv_usd_bn"][r], newer["npv_usd_bn"][r]
+        s.rect(zero + min(a, 0) * k, y, abs(a) * k, 18, NAVY, NAVY)
+        s.text(zero + 7, y + 14, signed(a), 14, 700)
+        s.rect(zero + min(b, 0) * k, y + 19, abs(b) * k, 18, s.hatch, NAVY)
+        s.text(zero + b * k + 6, y + 33, signed(b), 14, 700)
+    s.line(zero, 118, zero, 262, INK, 2)
+    s.step(304, 2, f"IRR: {100 * base['irr']:.1f} %, against {100 * newer['irr']:.0f} % at late 2026 prices")
+    s.text(14, 336, "2025 prices, one change at a time. Grey: 8 to 12 % target", 13, 400, MUTED)
+    irr_rows(s, e, names, 346, 52)
+    s.step(608, 3, "The rate it needs to earn 8 %")
+    s.text(14, 640, f"USD {need:.1f} million per MW a year", 17, 700)
+    s.text(14, 660, f"The 2025 contract pays {have:.1f}. Late 2026 contracts: about {e['inputs']['revenue_2026_mm_per_mw_year']:.0f}.", 13)
+    return s.done()
+
+
+def fig_npv(e: dict) -> str:
+    cases = [("Base case", e["base"])]
+    for name, ends in e["sensitivity"].items():
+        words = {
+            "Revenue rate, 20 % lower or higher": ("Revenue rate 20 % lower", "Revenue rate 20 % higher"),
+            "All capital, 20 % higher or lower": ("All capital 20 % higher", "All capital 20 % lower"),
+            "Power price, 50 % higher or lower": ("Power price 50 % higher", "Power price 50 % lower"),
+        }.get(name, (SENSITIVITY_LABELS[name],))
+        cases += list(zip(words, ends))
+    order = ["Base case", "Revenue rate 20 % lower", "Revenue rate 20 % higher", "All capital 20 % higher",
+             "All capital 20 % lower", "Power price 50 % higher", "Power price 50 % lower", "Power one year late",
+             "One year late, chips already bought", "Second and third contracts 20 % lower"]
+    lookup = dict(cases)
+    pitch, y0 = 46, 88
+    bottom = y0 + pitch * len(order)
+    s = Svg("a1", "Figure A1. NPV at 8, 10 and 12 %, one change at a time",
+            "USD billion, after tax, at 8, 10 and 12 %. "
+            + " ".join(f"{n}: " + ", ".join(signed(lookup[n]["npv_usd_bn"][r]) for r in RATES) + "." for n in order), bottom + 30)
+    s.text(14, 28, "NPV, USD billion, one change at a time", 19, 700, NAVY)
+    x0, low, k = 22, -18.0, 356 / 27
+    x = lambda v: x0 + (v - low) * k
+
+    def mark(i, cx, cy):
+        if i == 0:
+            s.parts.append(f'<circle cx="{cx:.1f}" cy="{cy}" r="7" fill="{NAVY}" stroke="{PAPER}"/>')
+        elif i == 1:
+            s.rect(cx - 5.5, cy - 5.5, 11, 11, "#b9c7d0", NAVY)
+        else:
+            s.parts.append(f'<path d="M{cx:.1f} {cy - 7} l7 13 h-14 z" fill="{PAPER}" stroke="{NAVY}" stroke-width="2"/>')
+
+    for i, label in enumerate(("at 8 %", "at 10 %", "at 12 %")):
+        mark(i, 22 + i * 100, 52)
+        s.text(36 + i * 100, 57, label, 13, 600)
+    for v in (-15, -10, -5, 0, 5):
+        s.line(x(v), y0 - 12, x(v), bottom, INK if v == 0 else GRID, 2 if v == 0 else 1)
+        s.text(x(v), bottom + 18, signed(v, 0), 13, 400, MUTED, "middle")
+    for i, name in enumerate(order):
+        y = y0 + i * pitch
+        tw = 10 + 6.9 * len(name)
+        s.rect(14, y - 9, tw, 17, PAPER)
+        s.text(14, y + 5, name, 13, 700 if i == 0 else 600)
+        v = [lookup[name]["npv_usd_bn"][r] for r in RATES]
+        s.line(x(min(v)), y + 21, x(max(v)), y + 21, NAVY, 2)
+        for j in (2, 1, 0):
+            mark(j, x(v[j]), y + 21)
+    return s.done()
+
+
+def fig_irr(e: dict) -> str:
+    names = list(SENSITIVITY_LABELS)
+    s = Svg("a2", "Figure A2. IRR, one change at a time",
+            f"Base case {100 * e['base']['irr']:.1f} %. "
+            + " ".join(f"{SENSITIVITY_LABELS[n]}: " + " to ".join(signed(100 * c["irr"]) for c in e["sensitivity"][n]) + " %." for n in names), 424)
+    s.text(14, 28, "IRR after tax, one change at a time", 19, 700, NAVY)
+    s.text(14, 48, f"Black line: base case, {100 * e['base']['irr']:.1f} %. Grey: 8 to 12 % target", 13, 400, MUTED)
+    irr_rows(s, e, names, 62, 54)
+    return s.done()
+
+
+def html_table(head: list[str], rows: list[list[str]], caption: str, ident: str) -> str:
+    cells = lambda tag, row: "".join(f"<{tag}>{escape(c)}</{tag}>" for c in row)
+    return (
+        f'<div class="tablewrap"><table id="{ident}">\n<thead><tr>'
+        + "".join(f'<th scope="col">{escape(h)}</th>' for h in head) + "</tr></thead>\n<tbody>\n"
+        + "\n".join(f"<tr>{cells('td', r)}</tr>" for r in rows)
+        + f"\n</tbody>\n<caption>{caption}</caption>\n</table></div>"
+    )
+
+
+def result_row(name: str, r: dict) -> list[str]:
+    return [name, *(signed(r["npv_usd_bn"][k]) for k in RATES), signed(100 * r["irr"]) + " %"]
+
+
+def table_cash_flow(e: dict) -> str:
+    f = e["cash_flow_usd_bn"]
+    keys = ("facility_capex", "it_capex", "revenue", "power", "other_opex", "tax", "net")
+    sign = {"facility_capex": -1, "it_capex": -1, "power": -1, "other_opex": -1, "tax": -1}
+    show = lambda v: "0" if abs(v) < 0.005 else signed(v, 2)
+    rows, total = [], 0.0
+    for year in range(len(f["net"])):
+        total += f["net"][year]
+        rows.append([str(year + 1), *(show(sign.get(k, 1) * f[k][year]) for k in keys), show(total)])
+    rows.append(["Total", *(show(sign.get(k, 1) * sum(f[k])) for k in keys), ""])
+    return html_table(
+        ["Year", "Facility", "IT equipment", "Revenue", "Power", "Other running cost", "Tax", "Net cash", "Cumulative"], rows,
+        "Table A11. Yearly cash flow of the base case, USD billion in flat money. Year 1 starts at the investment decision. "
+        "A positive tax entry is a loss used against the owner's other income. Rows may not add exactly because of rounding.", "table-a11")
+
+
+def table_results(e: dict) -> str:
+    rows = [result_row("Base case, 2025 contract prices", e["base"])]
+    for name, ends in e["sensitivity"].items():
+        parts = {
+            "Revenue rate, 20 % lower or higher": ("Revenue rate 20 % lower", "Revenue rate 20 % higher"),
+            "All capital, 20 % higher or lower": ("All capital 20 % higher", "All capital 20 % lower"),
+            "Power price, 50 % higher or lower": ("Power price 50 % higher", "Power price 50 % lower"),
+        }.get(name, (SENSITIVITY_LABELS[name],))
+        rows += [result_row(n, r) for n, r in zip(parts, ends)]
+    rows.append(result_row("Late 2026 prices and equipment cost", e["late_2026_prices"]))
+    need, new = e["breakeven_revenue_mm_per_mw_year"], e["late_2026_prices"]["breakeven_revenue_mm_per_mw_year"]
+    return html_table(
+        ["Case", "NPV at 8 %", "NPV at 10 %", "NPV at 12 %", "IRR"], rows,
+        "Table A10. NPV in USD billion and IRR, after tax. Revenue that gives a zero NPV at 8, 10 and 12 %: "
+        f"USD {need['8%']:.1f}, {need['10%']:.1f} and {need['12%']:.1f} million per MW a year in the base case, "
+        f"and {new['8%']:.1f}, {new['10%']:.1f} and {new['12%']:.1f} at the late 2026 equipment cost.", "table-a10")
+
+
 BUILDERS = {1: part_1, 2: part_2, 3: part_3, 4: part_4, 5: part_5}
 MARK = re.compile(r"(<!-- infographic:start -->\n).*?(\n<!-- infographic:end -->)", re.S)
+
+
+# Slot name: (page, builder, file name for a figure or None for a table).
+APPENDIX_A = "ai-data-center-appendix-a-cost-method-sources.html"
+SLOTS = {
+    "economics": (PAGES[1], fig_economics, "part-1-economics.svg"),
+    "npv": (APPENDIX_A, fig_npv, "appendix-a-npv.svg"),
+    "irr": (APPENDIX_A, fig_irr, "appendix-a-irr.svg"),
+    "cash-flow": (APPENDIX_A, table_cash_flow, None),
+    "results": (APPENDIX_A, table_results, None),
+}
 
 
 def main() -> int:
@@ -395,6 +611,8 @@ def main() -> int:
     if args.refresh:
         data = refresh(args.digitalmodel, args.worldenergydata)
         INPUTS.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        economics = refresh_economics(args.digitalmodel, args.worldenergydata)
+        ECONOMICS.write_text(json.dumps(economics, indent=2) + "\n", encoding="utf-8")
     data = json.loads(INPUTS.read_text(encoding="utf-8"))
     SVG_DIR.mkdir(parents=True, exist_ok=True)
     for part, build in BUILDERS.items():
@@ -407,6 +625,18 @@ def main() -> int:
             raise SystemExit(f"{page.name}: expected one infographic slot, found {hits}")
         page.write_text(html, encoding="utf-8")
         print(f"part {part}: {page.name}")
+    economics = json.loads(ECONOMICS.read_text(encoding="utf-8"))
+    for name, (file, build, image) in SLOTS.items():
+        body = build(economics)
+        if image:
+            (SVG_DIR / image).write_text(body + "\n", encoding="utf-8")
+        page = ROOT / "content/blog" / file
+        slot = re.compile(rf"(<!-- slot:{name}:start -->\n).*?(<!-- slot:{name}:end -->)", re.S)
+        html, hits = slot.subn(lambda m: m.group(1) + body + "\n" + m.group(2), page.read_text(encoding="utf-8"))
+        if hits != 1:
+            raise SystemExit(f"{page.name}: expected one slot {name}, found {hits}")
+        page.write_text(html, encoding="utf-8")
+        print(f"{name}: {page.name}")
     return 0
 
 

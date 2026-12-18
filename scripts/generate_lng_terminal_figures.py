@@ -1,4 +1,4 @@
-"""Build the LNG export terminals article's maps, infographics and data tables.
+"""Build the LNG export terminals series: infographics, maps, charts, data tables, road map and reference lists.
 
 Inputs live in ``assets/articles/lng-export-terminals-megaproject-cost-and-constraints/data``:
 
@@ -14,13 +14,17 @@ Inputs live in ``assets/articles/lng-export-terminals-megaproject-cost-and-const
 * ``land_world_110m.json`` and ``land_gulf_50m.json``: simplified Natural Earth
   land (public domain), made by ``--land-source`` from the Natural Earth GeoJSON.
 
-Each generated block replaces the text between ``<!-- gen:NAME -->`` and
-``<!-- /gen:NAME -->`` in the article source. Run::
+The series is five parts and four appendix pages (``PAGES``). Each generated block
+replaces the text between ``<!-- gen:NAME -->`` and ``<!-- /gen:NAME -->`` on the one
+page that carries it. Blocks are written with the series-wide numbers in ``FIGURES``,
+``TABLES`` and ``SECTIONS``; ``relabel`` turns them into the numbers and links of the
+page they land on. Appendix D holds the full source list, and every other page gets
+the entries it cites, under the same numbers. Run::
 
     uv run python scripts/generate_lng_terminal_figures.py
     uv run python scripts/generate_lng_terminal_figures.py --check
 
-``--check`` fails if the article differs from a fresh generation.
+``--check`` fails if any page differs from a fresh generation.
 """
 
 from __future__ import annotations
@@ -34,10 +38,65 @@ import sys
 from html import escape
 from pathlib import Path
 
+import lng_series_infographics as info
+
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = "lng-export-terminals-megaproject-cost-and-constraints"
 DATA = ROOT / "assets" / "articles" / SLUG / "data"
-ARTICLE = ROOT / "content" / "blog" / f"{SLUG}.html"
+BLOG = ROOT / "content" / "blog"
+
+# Page key -> file slug, name used in links from other pages
+PAGES = {
+    "1": (SLUG, "Part 1"),
+    "2": ("what-an-lng-export-terminal-costs", "Part 2"),
+    "3": ("what-gets-an-lng-terminal-built", "Part 3"),
+    "4": ("where-us-lng-goes-and-what-a-cargo-is-worth", "Part 4"),
+    "5": ("how-many-years-of-exports-pay-back-an-lng-terminal", "Part 5"),
+    "A": ("lng-series-appendix-a-construction-cost-and-overruns", "Appendix A"),
+    "B": ("lng-series-appendix-b-projects-maps-and-limits", "Appendix B"),
+    "C": ("lng-series-appendix-c-operating-cost-exports-and-payback", "Appendix C"),
+    "D": ("lng-series-appendix-d-method-limits-and-sources", "Appendix D"),
+}
+PARTS = (
+    ("1", "One LNG export terminal in one picture: what it costs, what it earns and when it pays back"),
+    ("2", "What an LNG export terminal costs per tonne of capacity"),
+    ("3", "What gets an LNG terminal built: buyers, permits, lenders and builders"),
+    ("4", "Where US LNG goes and what one cargo is worth"),
+    ("5", "How many years of exports pay back an LNG terminal?"),
+)
+LATER = (
+    ("6", "Why LNG terminals overrun: a reference class from public projects", "in preparation"),
+    ("7", "What an LNG terminal looks like: typical designs", "in preparation"),
+    ("8", "Choosing the solution: onshore, nearshore or floating; train size; modular or stick-built", "planned"),
+    ("9", "The sanctioned pipeline: what comes online from 2027", "planned"),
+)
+APPENDICES = (
+    ("A", "Construction cost, overruns and the cost tool"),
+    ("B", "Projects, maps and what limits a project"),
+    ("C", "Operating cost, exports and payback"),
+    ("D", "Method, limits and the full source list"),
+)
+# Series-wide number used in the code -> (page key, number on that page)
+FIGURES = {
+    1: ("A", "A1"), 2: ("2", "2"), 3: ("1", "2"), 4: ("B", "B1"), 5: ("B", "B2"), 6: ("B", "B3"), 7: ("A", "A2"),
+    8: ("3", "2"), 9: ("2", "3"), 10: ("5", "2"), 11: ("4", "2"), 12: ("4", "3"), 13: ("C", "C1"), 14: ("5", "3"),
+}
+TABLES = {
+    1: ("A", "A1"), 2: ("A", "A2"), 3: ("B", "B1"), 4: ("B", "B2"), 5: ("A", "A3"), 6: ("A", "A4"),
+    7: ("A", "A5"), 8: ("A", "A6"), 9: ("C", "C1"), 10: ("C", "C2"),
+}
+SECTIONS = {  # anchor -> (page key, section label)
+    "s1": ("A", "A1"), "s2": ("A", "A2"), "s2-data": ("A", "A2"), "s3": ("A", "A3"), "s3-now": ("A", "A3"), "s5": ("A", "A4"),
+    "s2-map": ("B", "B1"), "s2-pipeline": ("B", "B2"), "s4": ("B", "B3"), "s6": ("C", "C1"), "s7": ("C", "C2"), "s8": ("D", "D2"),
+}
+# Generated block -> page that carries it
+PLACEMENT = {
+    "fig-info-1": "1", "fig-overall": "1", "fig-info-2": "2", "fig-tornado": "2", "fig-info-3": "3", "fig-facility": "3",
+    "fig-info-4": "4", "fig-exports": "4", "fig-destinations": "4", "fig-info-5": "5", "fig-opex": "5", "fig-payback": "5",
+    "fig-growth": "A", "tbl-conditioned": "A", "tbl-factors": "A", "tbl-results": "A",
+    "fig-operating": "B", "fig-postfid": "B", "fig-prefid": "B", "tbl-regions": "B", "tbl-pipeline": "B",
+    "tbl-cargo": "C", "fig-delivered": "C", "tbl-payback": "C",
+}
 FONT = 'font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13"'
 
 # ---------------------------------------------------------------------------
@@ -1071,14 +1130,14 @@ def blocks() -> dict[str, str]:
         "Site coordinates are approximate; sources and licences per row are in the data tables <a href=\"#ref-90\">[90]</a>, <a href=\"#ref-115\">[115]</a>. "
         "Map outline: Natural Earth (public domain) <a href=\"#ref-102\">[102]</a>."
     )
-    data_note = "".join(notes.values()) + tail
     out["fig-overall"] = figure(
         3,
         bubble_map("f3", "Figure 3. LNG export capacity worldwide: operating, sanctioned and before FID", _map_desc(layers, all3), layers, all3, define_land=True, labels=12),
         "LNG export capacity worldwide: operating, sanctioned and before FID",
         "Filled blue bubbles are operating plants, orange bubbles with a centre dot are sanctioned projects not yet in full operation, "
         "and dashed green rings are projects in development without an FID. Partly operating projects appear at their full sanctioned capacity. "
-        + data_note,
+        "Sources: IGU plant list <a href=\"#ref-4\">[4]</a> and the worldenergydata project tables, statuses to 17 December 2026 <a href=\"#ref-90\">[90]</a>, with approximate site coordinates <a href=\"#ref-115\">[115]</a>; "
+        "map outline from Natural Earth <a href=\"#ref-102\">[102]</a>. Figure 4, Figure 5 and Figure 6 show each group alone, and Table 4 lists the projects.",
     )
     names = {"operating": (4, "Operating LNG export plants by capacity"),
              "post_fid": (5, "Sanctioned LNG export projects not yet in full operation"),
@@ -1087,7 +1146,7 @@ def blocks() -> dict[str, str]:
         key = {"operating": "fig-operating", "post_fid": "fig-postfid", "pre_fid": "fig-prefid"}[k]
         out[key] = figure(
             n,
-            bubble_map(f"f{n}", f"Figure {n}. {title}", _map_desc(layers, (k,)), layers, (k,), define_land=False, labels=12),
+            bubble_map(f"f{n}", f"Figure {n}. {title}", _map_desc(layers, (k,)), layers, (k,), define_land=k == "operating", labels=12),
             title,
             notes[k] + tail,
         )
@@ -1202,6 +1261,147 @@ def blocks() -> dict[str, str]:
         "brownfield uses its fitted multiplier, whose range includes no change; estimate uncertainty is the 80% prediction range; overrun after FID spans the 10th to 90th percentile of completed North American projects (Figure 7). No floating bar is drawn: one project carries that factor. Bars do not add.",
     )
     out.update(export_blocks(econ, trade))
+    out.update(info_blocks(model, econ, trade))
+    return out
+
+
+def info_blocks(model: dict, econ: dict, trade: dict) -> dict[str, str]:
+    """Figure 1 of each part. Placed after relabelling, so links use page file names."""
+    link = lambda key, text, anchor="": f'<a href="{PAGES[key][0]}.html{anchor}">{text}</a>'  # noqa: E731
+    captions = {
+        1: (info.lead(model, econ),
+            f"A typical 10 mtpa US Gulf Coast plant in 2026 dollars. Build cost: median and 80% range of a cost tool fitted to 34 public projects {R(90)}, {R(101)}. "
+            f"Fixed fee: USD 2.75 per MMBtu {R(121)} on 90% of output {R(128)}. Running cost: operations and maintenance at USD 0.81 per MMBtu {R(128)}. "
+            f"Cargo value: 2025 gas price plus the fee. The buyer pays for the gas, so it is left out of the owner's money. Workings: {link('A', 'Appendix A')} and {link('C', 'Appendix C')}."),
+        2: (info.cost(model),
+            f"Upper part: lowest and highest cost per tonne reported at the decision to build, in the money of the year; Corpus Christi Stage 3 is left out because its cost is inferred. Values and sources: {link('A', 'Table A2', '#table-a2')}. "
+            f"Box: the cost tool's median and 80% range {R(101)}. Lower part: published average shares of plant cost from 2014 {R(3)}."),
+        3: (info.gates(trade),
+            f"Sold share at Rio Grande Phase 1: 16.2 of 17.6 mtpa {R(11)}. Plaquemines financing covers Phases 1 and 2 {R(37)}. Federal approvals: {R(70)}. "
+            f"Build times run from the month of the decision to the month of first LNG, in the worldenergydata project table {R(90)}."),
+        4: (info.cargo(econ),
+            f"Full ship of 4.07 million MMBtu. Gas and fuel: 115% of the 2025 Henry Hub average {R(125)}, {R(128)}. Fee: USD 2.75 per MMBtu {R(121)}. Ship: charter at USD 60,000 a day {R(121)} for an assumed 12-day voyage, with gas boiled off on the way taken out of the sale. "
+            f"Sale: the 2025 average European hub price (TTF) {R(127)}. Calculation: {R(101)}; workings in {link('C', 'Table C1', '#table-c1')}."),
+        5: (info.payback(econ),
+            f"Typical 10 mtpa plant at USD 11.8 billion, with 90% of output under contract and operations and maintenance at USD 0.81 per MMBtu {R(128)}. Fees: the lowest and highest at Sabine Pass {R(129)} and the IGU assumption {R(121)}. "
+            f"The 8% is this article's assumption. No tax, interest or time to build. Calculation: {R(101)}; workings in {link('C', 'Table C2', '#table-c2')}."),
+    }
+    return {
+        f"fig-info-{n}": figure("1", svg, title, caption).replace('<figure id="figure-1">', '<figure id="figure-1" class="info-fig">')
+        for n, ((title, svg), caption) in captions.items()
+    }
+
+
+# ---------------------------------------------------------------------------
+# Page assembly: numbers, links, road map and references
+# ---------------------------------------------------------------------------
+
+
+def _target(page: str, key: str, anchor: str) -> str:
+    return f"#{anchor}" if key == page else f"{PAGES[key][0]}.html#{anchor}"
+
+
+def _numbered(kind: str, table: dict, page: str, number: int) -> tuple[str, str]:
+    """Label and link target of a series-wide figure or table number, seen from ``page``."""
+    key, local = table[number]
+    label = f"{kind} {local}"
+    if key != page and key in "12345":
+        label += f" of {PAGES[key][1]}"
+    return label, _target(page, key, f"{kind.lower()}-{local.lower()}")
+
+
+def relabel(html: str, page: str) -> str:
+    """Turn series-wide figure, table and section numbers into those of ``page``."""
+    kinds = {"figure": ("Figure", FIGURES), "table": ("Table", TABLES)}
+
+    def linked(m):
+        kind, table = kinds[m.group(1)]
+        label, href = _numbered(kind, table, page, int(m.group(2)))
+        return f'<a href="{href}">{label}</a>'
+
+    def section(m):
+        key, label = SECTIONS[m.group(1)]
+        return f'<a href="{_target(page, key, m.group(1))}">Section {label}</a>'
+
+    parts = re.split(r'(<a href="#(?:figure|table)-\d+">[^<]*</a>|<a href="#s\d[^"]*">Section \d</a>|<[^>]+>)', html)
+    out = []
+    for part in parts:
+        if m := re.fullmatch(r'<a href="#(figure|table)-(\d+)">[^<]*</a>', part):
+            out.append(linked(m))
+        elif m := re.fullmatch(r'<a href="#(s\d[^"]*)">Section \d</a>', part):
+            out.append(section(m))
+        elif part.startswith("<"):
+            out.append(re.sub(r'id="(figure|table)-(\d+)"', lambda m: 'id="' + _numbered(*kinds[m.group(1)], page, int(m.group(2)))[1].split("#")[1] + '"', part))
+        else:
+            part = re.sub(r"\b(Figure|Table) (\d+)\b", lambda m: _numbered(m.group(1), kinds[m.group(1).lower()][1], page, int(m.group(2)))[0], part)
+            out.append(re.sub(r"\bSection (\d)\b(?! of the)", lambda m: "Section " + SECTIONS["s" + m.group(1)][1], part))
+    return "".join(out)
+
+
+ICON = '<svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g">{}</g></svg>'
+DOT, ARROW = '<circle class="ic-fill" cx="22" cy="22" r="9"/>', '<path d="M14 22h15M24 17l5 5-5 5"/>'
+
+
+def road_map(page: str) -> str:
+    """The series road map at the foot of each part."""
+    def cell(cls, icon, head, items):
+        return (f'<li class="rm-c {cls}"><div class="rm-h">{ICON.format(icon)}<p class="rm-k"><strong>{head}</strong></p></div>\n<ul>'
+                + "\n".join(items) + "</ul></li>")
+    now = [f'<li aria-current="page">Part {n}: {title}{"" if title.endswith("?") else "."}</li>' for n, title in PARTS if n == page]
+    others = [f'<li><a href="{PAGES[n][0]}.html">Part {n}: {title}</a></li>' for n, title in PARTS if n != page]
+    later = [f"<li>Part {n}: {title}; {state}.</li>" for n, title, state in LATER]
+    apps = " · ".join(f'<a href="{PAGES[k][0]}.html">Appendix {k}: {title}</a>' for k, title in APPENDICES)
+    head = "Next in this series" if page == "1" else "The other parts"
+    return (
+        '<section class="rm smap" id="road" aria-labelledby="road-h">\n'
+        f'<h2 id="road-h">{"Next in this series" if page == "1" else "LNG export terminals: the series"}</h2>\n<ol class="rm-row">\n'
+        + "\n".join((cell("rm-now", DOT, "This part", now), cell("rm-next", ARROW, head, others), cell("rm-next", ARROW, "Later", later)))
+        + f'\n</ol>\n<p class="rm-cat"><strong>The details.</strong> {apps}</p>\n</section>'
+    )
+
+
+def appendix_nav(page: str) -> str:
+    parts = " · ".join(f'<a href="{PAGES[n][0]}.html">Part {n}: {title}</a>' for n, title in PARTS)
+    apps = " · ".join(f"Appendix {k}: {title} (this page)" if k == page else f'<a href="{PAGES[k][0]}.html">Appendix {k}: {title}</a>' for k, title in APPENDICES)
+    return f'<section class="smap" id="road" aria-labelledby="road-h">\n<h2 id="road-h">LNG export terminals: the series</h2>\n<p class="small">{parts}</p>\n<p class="small">{apps}</p>\n</section>'
+
+
+def reference_items() -> dict[int, str]:
+    """The full source list, read from Appendix D."""
+    html = (BLOG / f"{PAGES['D'][0]}.html").read_text(encoding="utf-8")
+    items = re.findall(r'<li id="ref-(\d+)" value="\1">.*?</li>', html, re.S)
+    full = {int(m.group(1)): m.group(0) for m in re.finditer(r'<li id="ref-(\d+)" value="\1">.*?</li>', html, re.S)}
+    if not items or len(items) != len(full):
+        raise ValueError("Appendix D source list is empty or has a repeated number")
+    return full
+
+
+def references(html: str, full: dict[int, str]) -> str:
+    body = re.sub(r"<!-- gen:refs -->.*?<!-- /gen:refs -->", "", html, flags=re.S)
+    cited = sorted({int(n) for n in re.findall(r'href="#ref-(\d+)"', body)})
+    return (
+        '<ol class="refs">\n' + "\n".join(full[n] for n in cited) + "\n</ol>\n"
+        f'<p class="small">Source numbers are the same on every page of the series. The full list of {len(full)} sources is in <a href="{PAGES["D"][0]}.html#references">Appendix D</a>.</p>'
+    )
+
+
+def build_pages() -> dict[Path, tuple[str, str]]:
+    """Each page's current text and its freshly generated text."""
+    made = blocks()
+    if set(made) != set(PLACEMENT):
+        raise ValueError(f"blocks without a page: {sorted(set(made) ^ set(PLACEMENT))}")
+    full = reference_items()
+    out = {}
+    for page, (slug, _) in PAGES.items():
+        path = BLOG / f"{slug}.html"
+        old = new = path.read_text(encoding="utf-8")
+        for name, body in made.items():
+            if PLACEMENT[name] == page:
+                new = replace_block(new, name, body if name.startswith("fig-info") else relabel(body, page))
+        new = replace_block(new, "road", road_map(page) if page in "12345" else appendix_nav(page))
+        if page != "D":
+            new = replace_block(new, "refs", references(new, full))
+        out[path] = (old, new)
     return out
 
 
@@ -1213,7 +1413,7 @@ def blocks() -> dict[str, str]:
 def replace_block(html: str, name: str, body: str) -> str:
     pattern = re.compile(rf"(<!-- gen:{re.escape(name)} -->\n)(.*?)(<!-- /gen:{re.escape(name)} -->)", re.S)
     if not pattern.search(html):
-        raise KeyError(f"marker gen:{name} not found in the article")
+        raise KeyError(f"marker gen:{name} not found on its page")
     return pattern.sub(lambda m: m.group(1) + body + "\n" + m.group(3), html, count=1)
 
 
@@ -1231,16 +1431,17 @@ def main(argv=None) -> int:
         n1 = prep_land(args.land_source / "ne_110m_land.geojson", DATA / "land_world_110m.json", tol=0.35, min_area=2.0)
         n2 = prep_land(args.land_source / "ne_50m_land.geojson", DATA / "land_gulf_50m.json", tol=0.02, min_area=0.002, bbox=(GULF[0] - 0.5, GULF[2] - 0.5, GULF[1] + 0.5, GULF[3] + 0.5))
         print("land rings", n1, n2)
-    html = ARTICLE.read_text(encoding="utf-8")
-    new = html
-    for name, body in blocks().items():
-        new = replace_block(new, name, body)
-    if args.check:
-        if new != html:
-            print("article differs from a fresh generation", file=sys.stderr)
-            return 1
-        return 0
-    ARTICLE.write_text(new, encoding="utf-8")
+    stale = 0
+    for path, (old, new) in build_pages().items():
+        if new == old:
+            continue
+        if args.check:
+            print(f"{path.name} differs from a fresh generation", file=sys.stderr)
+            stale = 1
+        else:
+            path.write_text(new, encoding="utf-8")
+    if stale:
+        return 1
     return 0
 
 

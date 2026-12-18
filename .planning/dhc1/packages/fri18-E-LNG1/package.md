@@ -1,3 +1,5 @@
+Superseded by `../jan27-LNG-series/`: the article is now a five-part series for January 2027. Do not post this package.
+
 Status: draft for owner approval (PR #271 at c4c6221)
 
 # Package: LNG export terminals as megaprojects, overview (Fri 18 Dec)

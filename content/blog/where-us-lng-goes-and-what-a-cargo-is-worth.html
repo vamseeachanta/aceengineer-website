@@ -1,0 +1,480 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How much LNG the United States exports, where the cargoes go, how they are sold, and how the value of one cargo is shared.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Where US LNG goes and what one cargo is worth">
+    <meta property="og:description" content="How much LNG the United States exports, where the cargoes go, how they are sold, and how the value of one cargo is shared.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/where-us-lng-goes-and-what-a-cargo-is-worth.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Where US LNG goes and what one cargo is worth">
+    <meta name="twitter:description" content="How much LNG the United States exports, where the cargoes go, how they are sold, and how the value of one cargo is shared.">
+
+    <title>Where US LNG goes and what one cargo is worth | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": "https://www.aceengineer.com/blog/where-us-lng-goes-and-what-a-cargo-is-worth.html#article",
+    "headline": "Where US LNG goes and what one cargo is worth",
+    "description": "How much LNG the United States exports, where the cargoes go, how they are sold, and how the value of one cargo is shared.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2027-01-05",
+    "dateModified": "2027-01-05",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/where-us-lng-goes-and-what-a-cargo-is-worth.html",
+    "isPartOf": {
+        "@type": "CreativeWorkSeries",
+        "name": "LNG export terminals"
+    },
+    "articleSection": "Energy Street · Megaprojects",
+    "wordCount": "584"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Where US LNG goes and what one cargo is worth",
+            "item": "https://www.aceengineer.com/blog/where-us-lng-goes-and-what-a-cargo-is-worth.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-lng-series-reset">#ae-lng-series :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-lng-series{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-lng-series:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-lng-series[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-lng-series *{box-sizing:border-box}
+#ae-lng-series{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-lng-series a{color:var(--link);text-underline-offset:.13em}
+#ae-lng-series .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-lng-series .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-lng-series .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-lng-series h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-lng-series h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-lng-series h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-lng-series ul,#ae-lng-series ol{padding-left:1.4em}
+#ae-lng-series li{margin:.3em 0}
+#ae-lng-series li ul{margin:.2em 0}
+#ae-lng-series .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-lng-series .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-lng-series .summary h3{margin-top:12px}
+#ae-lng-series figure{margin:22px 0}
+#ae-lng-series .fig-scroll{overflow-x:auto}
+#ae-lng-series svg.chart{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line)}
+#ae-lng-series figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-lng-series .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-lng-series table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-lng-series caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-lng-series th,#ae-lng-series td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-lng-series th:first-child,#ae-lng-series td:first-child{text-align:left}
+#ae-lng-series td.t,#ae-lng-series th.t{text-align:left}
+#ae-lng-series thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-lng-series tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-lng-series .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-lng-series .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-lng-series .masthead-line{margin:2px 0 6px}
+#ae-lng-series .tagline{margin:.4rem 0 1.6rem;text-align:center}
+#ae-lng-series .series-line{margin:.8em 0}
+#ae-lng-series .signoff{margin-top:1.2em}
+#ae-lng-series .rm{--dk-rim:var(--navy);--dk-core:#2BB2A6;--dk-surface:var(--bg);--dk-tint:var(--band);--dk-line:var(--line);--dk-kick:var(--teal);--dk-head:var(--navy);--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+#ae-lng-series .rm h2{margin-bottom:.5em}
+#ae-lng-series .rm-cat{margin:0 0 .4em;font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-lng-series .rm-c{position:relative;margin:0;font-family:system-ui,sans-serif;border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-lng-series .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px;background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-lng-series .rm-c:last-child::before{display:none}
+#ae-lng-series .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-lng-series .rm-h{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+#ae-lng-series .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px;flex:none}
+#ae-lng-series .rm .rm-h .ic{margin:-22px 0 0}
+#ae-lng-series .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-lng-series .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-lng-series .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-lng-series .rm-k{font-weight:700;color:var(--dk-kick);margin:0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em}
+#ae-lng-series .rm-c ul{margin:.2em 0 0;padding-left:1.1em}
+#ae-lng-series .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4}
+#ae-lng-series .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-lng-series .rm-now .rm-k{color:var(--dk-on-now)}
+#ae-lng-series .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-lng-series .rm-now li{font-size:.98em}
+#ae-lng-series .rm-now a{color:var(--dk-on-now)}
+#ae-lng-series .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:640px){
+#ae-lng-series .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-lng-series .rm-c{padding-top:8px}
+#ae-lng-series .rm .ic,#ae-lng-series .rm .rm-h .ic{margin:0}
+#ae-lng-series .rm-c::before,#ae-lng-series .rm-c:not(:first-child)::after{display:none}
+}
+#ae-lng-series .follow{margin-top:28px}
+#ae-lng-series svg .c-bg{fill:var(--bg)}
+#ae-lng-series svg .c-band{fill:var(--band)}
+#ae-lng-series svg .c-ink{fill:var(--ink)}
+#ae-lng-series svg .c-mut{fill:var(--muted)}
+#ae-lng-series svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-lng-series svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-lng-series svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-lng-series svg .hit{fill:transparent}
+#ae-lng-series svg .m-us{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-lng-series svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-lng-series svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-lng-series svg .open{fill:var(--bg);stroke-width:2}
+#ae-lng-series svg .m-us.open{stroke:var(--s1)}
+#ae-lng-series svg .m-au.open{stroke:var(--s2)}
+#ae-lng-series svg .m-ot.open{stroke:var(--s3)}
+#ae-lng-series svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-lng-series svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-lng-series svg .l-us{stroke:var(--s1)}
+#ae-lng-series svg .l-au{stroke:var(--s2)}
+#ae-lng-series svg .l-ot{stroke:var(--s3)}
+#ae-lng-series svg .pt:hover .hit{fill:var(--grid)}
+#ae-lng-series svg .t-lo{fill:var(--s1)}
+#ae-lng-series svg .f-us{fill:var(--s1)}
+#ae-lng-series svg .f-ot{fill:var(--s3)}
+#ae-lng-series svg .t-hi{fill:var(--s2)}
+#ae-lng-series svg .pt:hover .t-lo,#ae-lng-series svg .pt:hover .t-hi{opacity:.85}
+#ae-lng-series svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-lng-series svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-lng-series svg .b-track{fill:var(--track)}
+#ae-lng-series svg .b-bar{fill:var(--teal)}
+#ae-lng-series svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-lng-series svg .c-arrow{fill:var(--ink2)}
+#ae-lng-series svg .m-sea{fill:var(--band)}
+#ae-lng-series svg .m-land{fill:var(--track);stroke:var(--box-line);stroke-width:.5}
+#ae-lng-series svg .m-frame{fill:none;stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 2}
+#ae-lng-series svg .bb-op{fill:var(--s1);fill-opacity:.55;stroke:var(--s1);stroke-width:1.2}
+#ae-lng-series svg .bb-fid{fill:var(--s2);fill-opacity:.5;stroke:var(--s2);stroke-width:2}
+#ae-lng-series svg .bb-pre{fill:none;stroke:var(--s3);stroke-width:2;stroke-dasharray:4 2.5}
+#ae-lng-series svg .bb-dot{fill:var(--ink)}
+#ae-lng-series svg .bb-key{fill:none;stroke:var(--ink2);stroke-width:1.2}
+#ae-lng-series svg .pt:hover .bb-op,#ae-lng-series svg .pt:hover .bb-fid{fill-opacity:.85}
+#ae-lng-series svg .g-dot{fill:var(--s2);stroke:var(--bg);stroke-width:1.5}
+#ae-lng-series svg .q50{stroke:var(--ink);stroke-width:2}
+#ae-lng-series svg .q80{stroke:var(--ink);stroke-width:2;stroke-dasharray:5 3}
+#ae-lng-series svg .gate{fill:var(--note-bg);stroke:var(--teal);stroke-width:1.5}
+#ae-lng-series svg .site{fill:none;stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:6 4}
+#ae-lng-series svg .sea{fill:var(--band);stroke:none}
+#ae-lng-series svg .wall{stroke:var(--navy);stroke-width:4}
+#ae-lng-series svg .tank{fill:var(--box);stroke:var(--box-line);stroke-width:1.5}
+#ae-lng-series svg .jetty{stroke:var(--ink2);stroke-width:4}
+#ae-lng-series svg .ship{fill:var(--box-line)}
+#ae-lng-series svg .stk-a{fill:var(--teal);fill-opacity:.35;stroke:var(--bg);stroke-width:1}
+#ae-lng-series svg .stk-b{fill:var(--s1);fill-opacity:.3;stroke:var(--bg);stroke-width:1}
+#ae-lng-series svg .mk circle{fill:var(--navy)}
+#ae-lng-series svg .mk text{fill:var(--bg);font-weight:700;font-size:12px}
+#ae-lng-series .workflow{border:1px solid var(--line);background:var(--band);padding:4px 18px 10px;margin:18px 0}
+#ae-lng-series .workflow h2{border:0;margin-top:10px;padding-top:0;font-size:19px}
+#ae-lng-series .workflow ol{font:15px/1.5 system-ui,sans-serif}
+#ae-lng-series details.data{margin:8px 0 18px;font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series details.data summary{cursor:pointer;color:var(--link)}
+#ae-lng-series pre.run{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--band);border:1px solid var(--line);padding:10px 12px;overflow-x:auto;white-space:pre}
+@media print{
+#ae-lng-series figure,#ae-lng-series table{break-inside:avoid}
+#ae-lng-series h2{break-after:avoid}
+}
+#ae-lng-series .answer{font:600 19px/1.45 system-ui,sans-serif;border-left:4px solid var(--teal);background:var(--note-bg);padding:12px 16px;margin:14px 0 18px}
+#ae-lng-series svg.info{min-width:0;max-width:560px;margin:0 auto}
+#ae-lng-series svg .i-dark{fill:var(--navy)}
+#ae-lng-series svg .i-mid{fill:var(--teal);fill-opacity:.62}
+#ae-lng-series svg .i-lite{fill:var(--track);stroke:var(--ink2);stroke-width:1}
+#ae-lng-series svg .i-open{fill:var(--bg);stroke:var(--ink2);stroke-width:1}
+#ae-lng-series svg .i-on{fill:var(--bg)}
+#ae-lng-series .rm a{overflow-wrap:break-word}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-lng-series" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Megaprojects · LNG export terminals, Part 4</p>
+<p class="small">5 Jan 2027</p>
+<h1>Where US LNG goes and what one cargo is worth</h1>
+<p class="masthead-line small masthead"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
+
+<p class="tagline label">Make engineering enjoyable again</p>
+
+<p class="series-line">Part 4 of the series LNG export terminals. Each part stands alone; the <a href="#road">series list</a> is at the end.</p>
+
+<p class="answer">Two thirds of US LNG went to Europe in 2025. One full ship was worth about USD 28 million at the terminal and about USD 48 million on arrival.</p>
+
+<!-- gen:fig-info-4 -->
+<figure id="figure-1" class="info-fig">
+<div class="fig-scroll"><svg class="chart info" viewBox="0 0 360 426" role="img" aria-labelledby="i4-t i4-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14">
+<title id="i4-t">Figure 1. Who gets paid when one US cargo is sold in Europe, 2025 prices</title>
+<desc id="i4-d">A full 174,000 cubic metre cargo sold in northwest Europe at 2025 prices brings about 48 million US dollars. US gas and fuel, gas suppliers and pipelines: 16.5 million. Terminal fee, the terminal owner: 11.2 million. Ship, 12 days each way, the ship owner: 1.4 million. Margin, the buyer who resells it: 19.0 million. At the terminal the cargo is worth about 28 million.</desc>
+<rect class="c-bg" width="360" height="426"/>
+<text class="c-ink" x="12.0" y="26.0" font-size="17" font-weight="700">One cargo sells for about USD 48 million</text>
+<text class="c-ink" x="12.0" y="47.0" font-size="17" font-weight="700">in Europe. Who gets the money?</text>
+<text class="c-mut" x="12.0" y="72.0">174,000 m³ ship, 2025 prices, USD million</text>
+<text class="c-ink" x="12.0" y="98.0" font-weight="700">US gas and fuel</text>
+<text class="c-ink" x="12.0" y="115.0">to gas suppliers and pipelines</text>
+<g class="pt"><title>US gas and fuel: USD 16.5 million</title><rect class="i-lite" x="12.0" y="121.0" width="95.9" height="18.0"/></g>
+<text class="c-ink" x="113.9" y="135.0" font-weight="700">16.5</text>
+<text class="c-ink" x="12.0" y="164.0" font-weight="700">Terminal fee</text>
+<text class="c-ink" x="12.0" y="181.0">to the terminal owner</text>
+<g class="pt"><title>Terminal fee: USD 11.2 million</title><rect class="i-dark" x="107.9" y="187.0" width="65.2" height="18.0"/></g>
+<text class="c-ink" x="179.1" y="201.0" font-weight="700">11.2</text>
+<text class="c-ink" x="12.0" y="230.0" font-weight="700">Ship, 12 days each way</text>
+<text class="c-ink" x="12.0" y="247.0">to the ship owner</text>
+<g class="pt"><title>Ship, 12 days each way: USD 1.4 million</title><rect class="i-mid" x="173.1" y="253.0" width="8.4" height="18.0"/></g>
+<text class="c-ink" x="187.5" y="267.0" font-weight="700">1.4</text>
+<text class="c-ink" x="12.0" y="296.0" font-weight="700">Margin</text>
+<text class="c-ink" x="12.0" y="313.0">to the buyer who resells it</text>
+<g class="pt"><title>Margin: USD 19.0 million</title><rect class="i-open" x="181.5" y="319.0" width="110.5" height="18.0"/></g>
+<text class="c-ink" x="298.0" y="333.0" font-weight="700">19.0</text>
+<line class="c-base" x1="12" x2="348" y1="352" y2="352"/>
+<text class="c-ink" x="12.0" y="372.0" font-weight="700">At the terminal gate: USD 28 million</text>
+<text class="c-ink" x="12.0" y="391.0" font-weight="700">At the European price: USD 48 million</text>
+<text class="c-mut" x="12.0" y="411.0">The margin still has to cover regasification.</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. Who gets paid when one US cargo is sold in Europe, 2025 prices</p>
+Full ship of 4.07 million MMBtu. Gas and fuel: 115% of the 2025 Henry Hub average <a href="#ref-125">[125]</a>, <a href="#ref-128">[128]</a>. Fee: USD 2.75 per MMBtu <a href="#ref-121">[121]</a>. Ship: charter at USD 60,000 a day <a href="#ref-121">[121]</a> for an assumed 12-day voyage, with gas boiled off on the way taken out of the sale. Sale: the 2025 average European hub price (TTF) <a href="#ref-127">[127]</a>. Calculation: <a href="#ref-101">[101]</a>; workings in <a href="lng-series-appendix-c-operating-cost-exports-and-payback.html#table-c1">Table C1</a>.</figcaption>
+</figure>
+<!-- /gen:fig-info-4 -->
+
+<h2 id="cargo">One ship, four payments</h2>
+<p>A standard LNG carrier holds 174,000 m³, about 4.1 million MMBtu (million British thermal units, the unit LNG is sold in). At 2025 average prices, the money from one cargo sold in northwest Europe splits like this:</p>
+<ul>
+<li><strong>Gas and fuel, about USD 16.5 million.</strong> US contracts charge 115% of the Henry Hub gas price. The extra 15% covers fuel and transport to the plant <a href="#ref-128">[128]</a>.</li>
+<li><strong>The terminal's fee, about USD 11.2 million,</strong> at USD 2.75 per MMBtu <a href="#ref-121">[121]</a>. The buyer owes this fee even if it cancels the cargo <a href="#ref-128">[128]</a>.</li>
+<li><strong>The ship, about USD 1.4 million,</strong> at USD 60,000 a day for an assumed 12-day voyage each way.</li>
+<li><strong>The margin, about USD 19 million.</strong> It goes to the company that bought the cargo at the terminal and resold it. Turning the LNG back into gas still has to be paid for out of this.</li>
+</ul>
+<p>A cargo to Japan is worth about the same on arrival, but the voyage is longer: 29 days through the Panama Canal and 49 around the Cape of Good Hope <a href="#ref-121">[121]</a>. The margin per MMBtu falls from about USD 4.7 to between 3.5 and 4.1 (<a href="lng-series-appendix-c-operating-cost-exports-and-payback.html#table-c1">Table C1</a>).</p>
+
+<h2 id="volume">Thirty times more in nine years</h2>
+<p>US exports rose from about 0.5 billion cubic feet a day (Bcf/d) in 2016 to 15.1 in 2025 <a href="#ref-117">[117]</a>, <a href="#ref-118">[118]</a>. The Energy Information Administration (EIA) forecasts 19.2 Bcf/d in 2027 <a href="#ref-119">[119]</a>. In tonnes, the United States shipped 110.7 million in 2025, about a quarter of world trade and ahead of Qatar and Australia <a href="#ref-121">[121]</a>.</p>
+
+<!-- gen:fig-exports -->
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 360" role="img" aria-labelledby="fe-t fe-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="fe-t">Figure 2. US LNG exports by year, with EIA's forecast for 2026 and 2027</title>
+<desc id="fe-d">Column chart of US LNG exports in billion cubic feet per day. 2016: 0.5; 2017: 1.9; 2018: 3.0; 2019: 5.0; 2020: 6.5; 2021: 9.8; 2022: 10.6; 2023: 11.9; 2024: 11.9; 2025: 15.1; forecast 2026: 17.7; 2027: 19.2.</desc>
+<rect class="c-bg" width="760" height="360"/>
+<line class="c-grid" x1="60.0" x2="740.0" y1="300.0" y2="300.0"/>
+<text class="c-mut" x="52.0" y="304.0" text-anchor="end">0</text>
+<line class="c-grid" x1="60.0" x2="740.0" y1="237.5" y2="237.5"/>
+<text class="c-mut" x="52.0" y="241.5" text-anchor="end">5</text>
+<line class="c-grid" x1="60.0" x2="740.0" y1="175.0" y2="175.0"/>
+<text class="c-mut" x="52.0" y="179.0" text-anchor="end">10</text>
+<line class="c-grid" x1="60.0" x2="740.0" y1="112.5" y2="112.5"/>
+<text class="c-mut" x="52.0" y="116.5" text-anchor="end">15</text>
+<line class="c-grid" x1="60.0" x2="740.0" y1="50.0" y2="50.0"/>
+<text class="c-mut" x="52.0" y="54.0" text-anchor="end">20</text>
+<text class="c-mut" x="12.0" y="30.0">Bcf/d</text>
+<g class="pt"><title>2016: 0.5 Bcf/d (actual)</title><rect class="bb-op" x="68.5" y="293.6" width="39.7" height="6.4"/></g>
+<text class="c-ink" x="88.3" y="287.6" text-anchor="middle" font-size="12">0.5</text>
+<text class="c-mut" x="88.3" y="318.0" text-anchor="middle" font-size="12">2016</text>
+<g class="pt"><title>2017: 1.9 Bcf/d (actual)</title><rect class="bb-op" x="125.2" y="275.8" width="39.7" height="24.2"/></g>
+<text class="c-ink" x="145.0" y="269.8" text-anchor="middle" font-size="12">1.9</text>
+<text class="c-mut" x="145.0" y="318.0" text-anchor="middle" font-size="12">2017</text>
+<g class="pt"><title>2018: 3.0 Bcf/d (actual)</title><rect class="bb-op" x="181.8" y="262.9" width="39.7" height="37.1"/></g>
+<text class="c-ink" x="201.7" y="256.9" text-anchor="middle" font-size="12">3.0</text>
+<text class="c-mut" x="201.7" y="318.0" text-anchor="middle" font-size="12">2018</text>
+<g class="pt"><title>2019: 5.0 Bcf/d (actual)</title><rect class="bb-op" x="238.5" y="237.7" width="39.7" height="62.3"/></g>
+<text class="c-ink" x="258.3" y="231.7" text-anchor="middle" font-size="12">5.0</text>
+<text class="c-mut" x="258.3" y="318.0" text-anchor="middle" font-size="12">2019</text>
+<g class="pt"><title>2020: 6.5 Bcf/d (actual)</title><rect class="bb-op" x="295.2" y="218.4" width="39.7" height="81.6"/></g>
+<text class="c-ink" x="315.0" y="212.4" text-anchor="middle" font-size="12">6.5</text>
+<text class="c-mut" x="315.0" y="318.0" text-anchor="middle" font-size="12">2020</text>
+<g class="pt"><title>2021: 9.8 Bcf/d (actual)</title><rect class="bb-op" x="351.8" y="178.1" width="39.7" height="121.9"/></g>
+<text class="c-ink" x="371.7" y="172.1" text-anchor="middle" font-size="12">9.8</text>
+<text class="c-mut" x="371.7" y="318.0" text-anchor="middle" font-size="12">2021</text>
+<g class="pt"><title>2022: 10.6 Bcf/d (actual)</title><rect class="bb-op" x="408.5" y="167.6" width="39.7" height="132.4"/></g>
+<text class="c-ink" x="428.3" y="161.6" text-anchor="middle" font-size="12">10.6</text>
+<text class="c-mut" x="428.3" y="318.0" text-anchor="middle" font-size="12">2022</text>
+<g class="pt"><title>2023: 11.9 Bcf/d (actual)</title><rect class="bb-op" x="465.2" y="151.3" width="39.7" height="148.7"/></g>
+<text class="c-ink" x="485.0" y="145.3" text-anchor="middle" font-size="12">11.9</text>
+<text class="c-mut" x="485.0" y="318.0" text-anchor="middle" font-size="12">2023</text>
+<g class="pt"><title>2024: 11.9 Bcf/d (actual)</title><rect class="bb-op" x="521.8" y="150.8" width="39.7" height="149.2"/></g>
+<text class="c-ink" x="541.7" y="144.8" text-anchor="middle" font-size="12">11.9</text>
+<text class="c-mut" x="541.7" y="318.0" text-anchor="middle" font-size="12">2024</text>
+<g class="pt"><title>2025: 15.1 Bcf/d (actual)</title><rect class="bb-op" x="578.5" y="111.3" width="39.7" height="188.7"/></g>
+<text class="c-ink" x="598.3" y="105.3" text-anchor="middle" font-size="12">15.1</text>
+<text class="c-mut" x="598.3" y="318.0" text-anchor="middle" font-size="12">2025</text>
+<g class="pt"><title>2026: 17.7 Bcf/d (EIA forecast)</title><rect class="bb-pre" x="635.2" y="78.8" width="39.7" height="221.2"/></g>
+<text class="c-ink" x="655.0" y="72.8" text-anchor="middle" font-size="12">17.7</text>
+<text class="c-mut" x="655.0" y="318.0" text-anchor="middle" font-size="12">2026</text>
+<g class="pt"><title>2027: 19.2 Bcf/d (EIA forecast)</title><rect class="bb-pre" x="691.8" y="60.0" width="39.7" height="240.0"/></g>
+<text class="c-ink" x="711.7" y="54.0" text-anchor="middle" font-size="12">19.2</text>
+<text class="c-mut" x="711.7" y="318.0" text-anchor="middle" font-size="12">2027</text>
+<line class="c-base" x1="60.0" x2="740.0" y1="300.0" y2="300.0"/>
+<rect class="bb-op" x="70.0" y="40" width="14" height="12"/>
+<text class="c-ink" x="90.0" y="51.0">actual, EIA annual series</text>
+<rect class="bb-pre" x="280.0" y="40" width="14" height="12"/>
+<text class="c-ink" x="300.0" y="51.0">EIA forecast, December 2026</text>
+<text class="c-mut" x="60.0" y="344.0" font-size="12">In 2025, 15.1 Bcf/d was 110.7 million tonnes of LNG (IGU).</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. US LNG exports by year, with EIA's forecast for 2026 and 2027</p>
+Annual exports from EIA's series in million cubic feet, divided by the days in each year <a href="#ref-117">[117]</a>; 2025 matches EIA's stated 15.1 Bcf/d <a href="#ref-118">[118]</a>. Forecasts: EIA Short-Term Energy Outlook, December 2026 <a href="#ref-119">[119]</a>. Conversion to tonnes uses IGU's factors <a href="#ref-121">[121]</a>.</figcaption>
+</figure>
+<!-- /gen:fig-exports -->
+
+<h2 id="buyers">The cargoes follow the price</h2>
+<p>Europe took 53% of US LNG in 2024 and 68% in 2025, while the share going to Asia halved, from 33% to 16%. China bought about 213 billion cubic feet in 2024 and almost none in 2025 <a href="#ref-122">[122]</a>, <a href="#ref-123">[123]</a>.</p>
+
+<!-- gen:fig-destinations -->
+<figure id="figure-3">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 330" role="img" aria-labelledby="fd-t fd-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="fd-t">Figure 3. Where US LNG went: share of exports by region, 2024 and 2025, and the largest buyers in 2025</title>
+<desc id="fd-d">Stacked bars of US LNG exports by destination region. 2024: Europe 53%, Asia 33%, Middle East and Africa 5%, Americas 9%. 2025: Europe 68%, Asia 16%, Middle East and Africa 9%, Americas 6%. Largest buyers in 2025, Bcf/d: Netherlands 1.8, France 1.5, Egypt 1.2, Spain 1.0, United Kingdom 1.0, Turkiye 1.0.</desc>
+<rect class="c-bg" width="760" height="330"/>
+<text class="c-ink" x="80.0" y="62.0" text-anchor="end" font-weight="600">2024</text>
+<g class="pt"><title>2024, Europe: 53.0%</title><rect class="bb-op" x="90.0" y="40" width="344.5" height="32"/></g>
+<text class="c-ink" x="96.0" y="61.0" font-size="12">Europe 53%</text>
+<g class="pt"><title>2024, Asia: 33.2%</title><rect class="bb-fid" x="434.5" y="40" width="215.8" height="32"/></g>
+<text class="c-ink" x="440.5" y="61.0" font-size="12">Asia 33%</text>
+<g class="pt"><title>2024, Middle East and Africa: 4.7%</title><rect class="stk-a" x="650.3" y="40" width="30.6" height="32"/></g>
+<g class="pt"><title>2024, Americas: 9.2%</title><rect class="stk-b" x="680.8" y="40" width="59.8" height="32"/></g>
+<text class="c-ink" x="80.0" y="118.0" text-anchor="end" font-weight="600">2025</text>
+<g class="pt"><title>2025, Europe: 68.4%</title><rect class="bb-op" x="90.0" y="96" width="444.6" height="32"/></g>
+<text class="c-ink" x="96.0" y="117.0" font-size="12">Europe 68%</text>
+<g class="pt"><title>2025, Asia: 16.3%</title><rect class="bb-fid" x="534.6" y="96" width="106.0" height="32"/></g>
+<text class="c-ink" x="540.6" y="117.0" font-size="12">Asia 16%</text>
+<g class="pt"><title>2025, Middle East and Africa: 9.3%</title><rect class="stk-a" x="640.6" y="96" width="60.5" height="32"/></g>
+<g class="pt"><title>2025, Americas: 6.0%</title><rect class="stk-b" x="701.0" y="96" width="39.0" height="32"/></g>
+<rect class="bb-op" x="90.0" y="160" width="14" height="12"/>
+<text class="c-ink" x="110.0" y="171.0" font-size="12">Europe</text>
+<rect class="bb-fid" x="172.0" y="160" width="14" height="12"/>
+<text class="c-ink" x="192.0" y="171.0" font-size="12">Asia</text>
+<rect class="stk-a" x="240.0" y="160" width="14" height="12"/>
+<text class="c-ink" x="260.0" y="171.0" font-size="12">Middle East and Africa</text>
+<rect class="stk-b" x="434.0" y="160" width="14" height="12"/>
+<text class="c-ink" x="454.0" y="171.0" font-size="12">Americas</text>
+<text class="c-ink" x="90.0" y="204.0" font-weight="600">Largest buyers of US LNG in 2025 (Bcf/d)</text>
+<text class="c-ink" x="90.0" y="234.0" font-size="12">Netherlands</text>
+<g class="pt"><title>Netherlands: 1.77 Bcf/d in 2025</title><rect class="b-track" x="90.0" y="240" width="150" height="9" rx="2"/><rect class="b-bar" x="90.0" y="240" width="150.0" height="9" rx="2"/></g>
+<text class="c-ink" x="248.0" y="249.0" font-size="12">1.77</text>
+<text class="c-ink" x="310.0" y="234.0" font-size="12">France</text>
+<g class="pt"><title>France: 1.46 Bcf/d in 2025</title><rect class="b-track" x="310.0" y="240" width="150" height="9" rx="2"/><rect class="b-bar" x="310.0" y="240" width="123.8" height="9" rx="2"/></g>
+<text class="c-ink" x="468.0" y="249.0" font-size="12">1.46</text>
+<text class="c-ink" x="530.0" y="234.0" font-size="12">Egypt</text>
+<g class="pt"><title>Egypt: 1.19 Bcf/d in 2025</title><rect class="b-track" x="530.0" y="240" width="150" height="9" rx="2"/><rect class="b-bar" x="530.0" y="240" width="101.1" height="9" rx="2"/></g>
+<text class="c-ink" x="688.0" y="249.0" font-size="12">1.19</text>
+<text class="c-ink" x="90.0" y="278.0" font-size="12">Spain</text>
+<g class="pt"><title>Spain: 1.02 Bcf/d in 2025</title><rect class="b-track" x="90.0" y="284" width="150" height="9" rx="2"/><rect class="b-bar" x="90.0" y="284" width="86.7" height="9" rx="2"/></g>
+<text class="c-ink" x="248.0" y="293.0" font-size="12">1.02</text>
+<text class="c-ink" x="310.0" y="278.0" font-size="12">United Kingdom</text>
+<g class="pt"><title>United Kingdom: 1.02 Bcf/d in 2025</title><rect class="b-track" x="310.0" y="284" width="150" height="9" rx="2"/><rect class="b-bar" x="310.0" y="284" width="86.4" height="9" rx="2"/></g>
+<text class="c-ink" x="468.0" y="293.0" font-size="12">1.02</text>
+<text class="c-ink" x="530.0" y="278.0" font-size="12">Turkiye</text>
+<g class="pt"><title>Turkiye: 0.99 Bcf/d in 2025</title><rect class="b-track" x="530.0" y="284" width="150" height="9" rx="2"/><rect class="b-bar" x="530.0" y="284" width="84.3" height="9" rx="2"/></g>
+<text class="c-ink" x="688.0" y="293.0" font-size="12">0.99</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. Where US LNG went: share of exports by region, 2024 and 2025, and the largest buyers in 2025</p>
+Smaller shares, 2024 then 2025: Middle East and Africa 4.7% and 9.3%; Americas 9.2% and 6.0%. Shares are this article's sums of EIA's exports by destination country, grouped by region <a href="#ref-123">[123]</a>; EIA states Europe took 68% from January to November 2025 <a href="#ref-124">[124]</a>. Buyers' volumes are EIA's 2025 totals in million cubic feet divided by 365 <a href="#ref-123">[123]</a>.</figcaption>
+</figure>
+<!-- /gen:fig-destinations -->
+
+<p>Cargoes can switch like this because most US LNG is sold free on board: the buyer takes the cargo at the terminal and decides where it goes <a href="#ref-122">[122]</a>, <a href="#ref-128">[128]</a>. When the Strait of Hormuz was disrupted in March 2026, US exports to Asia more than doubled in the first half of the year <a href="#ref-120">[120]</a>.</p>
+
+<h2 id="contract">Long contracts carry the plant, short ones move the market</h2>
+<p>The terminal and the buyer see different risks:</p>
+<ul>
+<li><strong>The terminal owner</strong> earns the same fee wherever the ship goes. About 95% of US contract volume signed in 2025 was on 20-year terms <a href="#ref-68">[68]</a>.</li>
+<li><strong>The buyer</strong> carries the price gap between the United States and the destination. In 2025 Henry Hub gas averaged USD 3.52 per MMBtu <a href="#ref-125">[125]</a>, against USD 11.96 at the European hub <a href="#ref-127">[127]</a>. If the gap falls below the cost of shipping, the buyer cancels and still pays the fee.</li>
+<li><strong>About 35% of world trade</strong> is now spot or on contracts of four years or less <a href="#ref-122">[122]</a>, so prices can move quickly.</li>
+</ul>
+<p>These are average 2025 prices for a full ship. In the first half of 2026 the European price averaged USD 14.74 <a href="#ref-120">[120]</a>, which would widen the margin. The prices, voyages, charter rates and the calculation are in <a href="lng-series-appendix-c-operating-cost-exports-and-payback.html#s7">Appendix C</a>.</p>
+
+<!-- gen:road -->
+<section class="rm smap" id="road" aria-labelledby="road-h">
+<h2 id="road-h">LNG export terminals: the series</h2>
+<ol class="rm-row">
+<li class="rm-c rm-now"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><circle class="ic-fill" cx="22" cy="22" r="9"/></g></svg><p class="rm-k"><strong>This part</strong></p></div>
+<ul><li aria-current="page">Part 4: Where US LNG goes and what one cargo is worth.</li></ul></li>
+<li class="rm-c rm-next"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k"><strong>The other parts</strong></p></div>
+<ul><li><a href="lng-export-terminals-megaproject-cost-and-constraints.html">Part 1: One LNG export terminal in one picture: what it costs, what it earns and when it pays back</a></li>
+<li><a href="what-an-lng-export-terminal-costs.html">Part 2: What an LNG export terminal costs per tonne of capacity</a></li>
+<li><a href="what-gets-an-lng-terminal-built.html">Part 3: What gets an LNG terminal built: buyers, permits, lenders and builders</a></li>
+<li><a href="how-many-years-of-exports-pay-back-an-lng-terminal.html">Part 5: How many years of exports pay back an LNG terminal?</a></li></ul></li>
+<li class="rm-c rm-next"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k"><strong>Later</strong></p></div>
+<ul><li>Part 6: Why LNG terminals overrun: a reference class from public projects; in preparation.</li>
+<li>Part 7: What an LNG terminal looks like: typical designs; in preparation.</li>
+<li>Part 8: Choosing the solution: onshore, nearshore or floating; train size; modular or stick-built; planned.</li>
+<li>Part 9: The sanctioned pipeline: what comes online from 2027; planned.</li></ul></li>
+</ol>
+<p class="rm-cat"><strong>The details.</strong> <a href="lng-series-appendix-a-construction-cost-and-overruns.html">Appendix A: Construction cost, overruns and the cost tool</a> · <a href="lng-series-appendix-b-projects-maps-and-limits.html">Appendix B: Projects, maps and what limits a project</a> · <a href="lng-series-appendix-c-operating-cost-exports-and-payback.html">Appendix C: Operating cost, exports and payback</a> · <a href="lng-series-appendix-d-method-limits-and-sources.html">Appendix D: Method, limits and the full source list</a></p>
+</section>
+<!-- /gen:road -->
+
+<p class="signoff">Revised draft for owner review, 18 Dec 2026</p>
+
+<section aria-labelledby="references">
+<h2 id="references">Sources</h2>
+<!-- gen:refs -->
+<ol class="refs">
+<li id="ref-68" value="68">EIA, Today in Energy on 2025 US LNG final investment decisions and contracts, 3 March 2026. <a href="https://www.eia.gov/todayinenergy/detail.php?id=67264">https://www.eia.gov/todayinenergy/detail.php?id=67264</a>. Accessed 15 December 2026.</li>
+<li id="ref-101" value="101">digitalmodel, LNG terminal cost method (economics/lng_terminal_cost.py), liquefaction train energy balance (field_development/lng_train_energy.py) and LNG export economics (economics/lng_export_economics.py, with cited inputs in tests/field_development/data/lng_export_inputs.json), with tests (commit 5a1924aa). <a href="https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_terminal_cost.py">https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_terminal_cost.py</a>; export economics: <a href="https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_export_economics.py">lng_export_economics.py</a>. Results as run on 17 December 2026 are kept with the article: <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/assets/articles/lng-export-terminals-megaproject-cost-and-constraints/data">data folder</a>.</li>
+<li id="ref-117" value="117">EIA, "Liquefied U.S. natural gas exports", annual series N9133US2, million cubic feet, release of 30 November 2026. <a href="https://www.eia.gov/dnav/ng/hist/n9133us2a.htm">https://www.eia.gov/dnav/ng/hist/n9133us2a.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-118" value="118">EIA, "Global liquefied natural gas trade volumes reached record high in 2025", Today in Energy, 14 July 2026. <a href="https://www.eia.gov/todayinenergy/detail.php?id=67864">https://www.eia.gov/todayinenergy/detail.php?id=67864</a>. Accessed 17 December 2026.</li>
+<li id="ref-119" value="119">EIA, <em>Short-Term Energy Outlook</em>, natural gas section, 8 December 2026. <a href="https://www.eia.gov/outlooks/steo/report/natgas.php">https://www.eia.gov/outlooks/steo/report/natgas.php</a>. Accessed 17 December 2026.</li>
+<li id="ref-120" value="120">EIA, "U.S. LNG exports rose 23% in the first half of 2026 because of higher capacity", Today in Energy, 1 September 2026. <a href="https://www.eia.gov/todayinenergy/detail.php?id=68064">https://www.eia.gov/todayinenergy/detail.php?id=68064</a>. Accessed 17 December 2026.</li>
+<li id="ref-121" value="121">IGU, <em>World LNG Report 2026</em>, July 2026: trade and exporters (chapter 3), prices and contract price assumption (chapter 4, Figure 4.1 note), shipping (chapter 6) and conversion factors (Table 9.1). <a href="https://www.datocms-assets.com/146580/1783403747-igu-world-lng-report-2026.pdf">https://www.datocms-assets.com/146580/1783403747-igu-world-lng-report-2026.pdf</a>. Accessed 17 December 2026.</li>
+<li id="ref-122" value="122">GIIGNL, <em>Annual Report 2026</em>, 2026: trade, contracts, spot share, fleet and orderbook. <a href="https://giignl-documents.s3.fr-par.scw.cloud/public/giignl-2026-annual-report.pdf">https://giignl-documents.s3.fr-par.scw.cloud/public/giignl-2026-annual-report.pdf</a>. Accessed 17 December 2026.</li>
+<li id="ref-123" value="123">EIA, "U.S. liquefied natural gas exports by point of exit", annual exports by destination country, million cubic feet, release of 30 November 2026. <a href="https://www.eia.gov/dnav/ng/ng_move_poe2_a_EPG0_ENG_Mmcf_a.htm">https://www.eia.gov/dnav/ng/ng_move_poe2_a_EPG0_ENG_Mmcf_a.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-124" value="124">EIA, "Ten years after first Sabine Pass cargo", Today in Energy, 24 February 2026. <a href="https://www.eia.gov/todayinenergy/detail.php?id=67224">https://www.eia.gov/todayinenergy/detail.php?id=67224</a>. Accessed 17 December 2026.</li>
+<li id="ref-125" value="125">EIA, "Henry Hub natural gas spot price", annual series RNGWHHD, dollars per million Btu, release of 16 December 2026. <a href="https://www.eia.gov/dnav/ng/hist/rngwhhda.htm">https://www.eia.gov/dnav/ng/hist/rngwhhda.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-127" value="127">World Bank, Commodity Markets "Pink Sheet", January 2026, annual averages for natural gas, Europe, natural gas, US, and LNG, Japan. <a href="https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Pink-Sheet-January-2026.pdf">https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Pink-Sheet-January-2026.pdf</a>. Accessed 17 December 2026.</li>
+<li id="ref-128" value="128">Cheniere Energy, Annual Report on Form 10-K for 2025, filed 26 February 2026: SPA price terms, contracted share, operating and maintenance expense, and LNG volumes loaded. <a href="https://www.sec.gov/Archives/edgar/data/3570/000000357026000005/lng-20251231.htm">https://www.sec.gov/Archives/edgar/data/3570/000000357026000005/lng-20251231.htm</a>. Accessed 17 December 2026.</li>
+</ol>
+<p class="small">Source numbers are the same on every page of the series. The full list of 134 sources is in <a href="lng-series-appendix-d-method-limits-and-sources.html#references">Appendix D</a>.</p>
+<!-- /gen:refs -->
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

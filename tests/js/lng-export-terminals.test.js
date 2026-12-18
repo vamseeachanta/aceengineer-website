@@ -119,7 +119,7 @@ test('the parts quote the cost and payback results as run', () => {
 
 test('source and built page omit editorial notes, planning labels and social drafts', () => {
   for (const raw of Object.values(PAGES).flatMap(slug => [read('content', slug), read('dist', slug)])) {
-    const html = raw.replace('<p class="signoff">Revised draft for owner review, 18 Dec 2026</p>', '');
+    const html = raw.replace('<p class="signoff">Revised 18 Dec 2026</p>', '');
     expect(html).not.toMatch(/owner(?:['’]s)?\s+(?:brief|review|sign.off)|\(planned\)|for\s+LinkedIn|\[link\]/i);
     expect(html).not.toMatch(/\b(?:MP[A-Z]*\d+|MP-[A-Z])/);
   }
@@ -257,9 +257,9 @@ test('house format: masthead line, tagline, one-line answer and sign-off', () =>
   for (const article of Object.values(articles)) {
     expect(article.querySelector('h1 + .masthead-line').textContent).toMatch(/^The Deckhand Chronicles is the AceEngineer newsletter/);
     expect(article.querySelector('.tagline').textContent).toBe('Make engineering enjoyable again');
-    expect(article.querySelector('#road + .signoff').textContent).toBe('Revised draft for owner review, 18 Dec 2026');
+    expect(article.querySelector('#road + .signoff').textContent).toBe('Revised 18 Dec 2026');
   }
-  for (const key of PARTS) expect(articles[key].querySelector('.series-line + .answer')).not.toBeNull();
+  for (const key of PARTS) expect(articles[key].querySelector('.tagline + .answer + .info-fig + .series-line')).not.toBeNull();
 });
 
 test('figures and tables are numbered in page order and every link inside the series resolves', () => {

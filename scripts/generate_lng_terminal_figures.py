@@ -62,7 +62,7 @@ PARTS = (
     ("2", "What an LNG export terminal costs per tonne of capacity"),
     ("3", "What gets an LNG terminal built: buyers, permits, lenders and builders"),
     ("4", "Where US LNG goes and what one cargo is worth"),
-    ("5", "How many years of exports pay back an LNG terminal?"),
+    ("5", "How many years of exports pay back an LNG terminal"),
 )
 LATER = (
     ("6", "Why LNG terminals overrun: a reference class from public projects", "in preparation"),
@@ -1137,7 +1137,7 @@ def blocks() -> dict[str, str]:
         "Filled blue bubbles are operating plants, orange bubbles with a centre dot are sanctioned projects not yet in full operation, "
         "and dashed green rings are projects in development without an FID. Partly operating projects appear at their full sanctioned capacity. "
         "Sources: IGU plant list <a href=\"#ref-4\">[4]</a> and the worldenergydata project tables, statuses to 17 December 2026 <a href=\"#ref-90\">[90]</a>, with approximate site coordinates <a href=\"#ref-115\">[115]</a>; "
-        "map outline from Natural Earth <a href=\"#ref-102\">[102]</a>. Figure 4, Figure 5 and Figure 6 show each group alone, and Table 4 lists the projects.",
+        "map outline from Natural Earth <a href=\"#ref-102\">[102]</a>. <a href=\"lng-series-appendix-b-projects-maps-and-limits.html\">Appendix B</a> maps each group alone and lists the projects.",
     )
     names = {"operating": (4, "Operating LNG export plants by capacity"),
              "post_fid": (5, "Sanctioned LNG export projects not yet in full operation"),

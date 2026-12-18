@@ -228,7 +228,7 @@ def cargo(econ: dict) -> tuple[str, str]:
         + " ".join(f"{n}, {who}: {v:.1f} million." for n, who, v, _ in rows)
         + f" At the terminal the cargo is worth about {c['fob']:.0f} million."
     )
-    o = _open(4, title, desc, (f"One cargo sells for about USD {c['sale']:.0f} million", "in Europe. Who gets the money?"))
+    o = _open(4, title, desc, (f"One cargo sells for about USD {c['sale']:.0f} million", "in Europe, shared four ways"))
     o.append(_t(12, 72, "174,000 m³ ship, 2025 prices, USD million", "c-mut"))
     k = 280 / c["sale"]
     start = 0.0

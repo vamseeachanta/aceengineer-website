@@ -412,7 +412,9 @@ test('source metadata meets the required coverage floors', () => {
   // and run, rerate or repair (fitness-for-service Part 1).
   // plus the engineering calculations inside ChatGPT and Claude article (MCP server report).
   // plus the LNG export terminals series: five parts and four appendix pages (Megaprojects series).
-  expect(sources).toHaveLength(190);
+  // plus the installation weather windows article (Offshore wind Part 6).
+  // plus the fatigue series road map and the first two Governing welds articles.
+  expect(sources).toHaveLength(194);
   // Count matches as we parse so only the built site stays in memory.
   const { DOMParser } = new JSDOM().window;
   const parser = new DOMParser();
@@ -428,6 +430,32 @@ test('source metadata meets the required coverage floors', () => {
     }
   }
   for (const count of Object.values(counts)) expect(count).toBeGreaterThanOrEqual(107);
+});
+
+// Wind and fatigue pages: every site-relative link resolves to a built file,
+// and no review status, sign-off or LinkedIn placeholder reaches the public page.
+test('offshore wind series pages link only to built pages and carry no review notes', () => {
+  for (const page of ['blog/installation-weather-windows-for-offshore-wind-farms.html',
+    'series/fatigue.html',
+    'blog/fatigue-of-welded-details-in-offshore-wind-foundations.html',
+    'blog/governing-welds-in-monopiles-and-transition-pieces.html']) {
+    const doc = documents.get(page);
+    expect(doc).toBeDefined();
+    const broken = [];
+    for (const link of doc.querySelectorAll('a[href]')) {
+      const href = link.getAttribute('href');
+      if (/^(?:[a-z]+:|\/\/)/i.test(href)) continue;
+      const url = new URL(href, 'https://www.aceengineer.com/' + page);
+      const target = url.pathname.slice(1) + (url.pathname.endsWith('/') ? 'index.html' : '');
+      if (!documents.has(target) && !fs.existsSync(path.join(distDir, target))) broken.push(href);
+      else if (url.hash && !documents.get(target)?.getElementById(url.hash.slice(1))) broken.push(href);
+    }
+    expect({ page, broken }).toEqual({ page, broken: [] });
+    const text = doc.body.textContent;
+    for (const marker of ['owner review', '[link]', 'For LinkedIn', 'One part a week']) {
+      expect(text).not.toContain(marker);
+    }
+  }
 });
 
 test('every built page has a nonempty meta description', () => {

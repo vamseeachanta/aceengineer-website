@@ -571,3 +571,33 @@ describe.each(LIFE_PAGES)('%s computes DNV lives with the engine', (relPath) => 
     expect(html).not.toMatch(/k = 0\.25 for t > 25mm/);
   });
 });
+
+describe('Governing welds worked examples', () => {
+  const article = slug => new JSDOM(fs.readFileSync(path.join(ROOT, 'content/blog', slug + '.html'), 'utf8')).window.document;
+  const wind = article('fatigue-of-welded-details-in-offshore-wind-foundations');
+  const pile = article('governing-welds-in-monopiles-and-transition-pieces');
+  // DNV-RP-C203 (2011), Eq. 3.1.1 and Table B-2, balanced axial load at 90 degrees.
+  const offset = 1 + 3 * (7.5 - 0.1 * 50) / 50;
+  const chord = 3.87 * 10 * 0.5 * 0.5 * (1.10 - 0.5 ** 1.8);
+  const brace = 1 + 1.9 * 10 * 0.5 ** 0.5 * 0.5 ** 0.9 * (1.09 - 0.5 ** 1.7);
+
+  test.each([
+    ['girth weld', wind, 'table-2', 0, 'D', 50, offset, 80],
+    ['chord saddle', wind, 'table-3', 0, 'T', 40, chord, 12],
+    ['brace saddle', wind, 'table-3', 2, 'T', 20, brace, 12],
+    ['short plate', pile, 'table-1', 0, 'F1', 50, 1, 60],
+    ['long plate', pile, 'table-1', 2, 'F3', 50, 1, 60],
+  ])('%s ranges, cycles and damage match the S-N calculator', (_, doc, table, start, cls, t, scf, range) => {
+    const rows = doc.getElementById(table).tBodies[0].rows;
+    const { factor } = engine.thicknessCorrection(cls, t, scf);
+    let damage = 0;
+    [50000, 1000000].forEach((n, i) => {
+      const S = range / (i + 1) * scf * factor;
+      const { m, N } = engine.allowableCycles(cls, 'seawater_cp', S);
+      const cells = Array.from(rows[start + i].cells, cell => cell.textContent.replace(/,/g, ''));
+      expect(cells.slice(-4)).toEqual([S.toFixed(2), String(m), N.toFixed(), (n / N).toFixed(5)]);
+      damage += n / N;
+    });
+    expect(doc.querySelector('article').textContent).toContain(damage.toFixed(5));
+  });
+});

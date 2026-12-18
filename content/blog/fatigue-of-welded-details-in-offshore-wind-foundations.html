@@ -1,0 +1,256 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Trace loads from the tower to the seabed, moorings, cables and substation. Work through a monopile girth weld and a jacket joint with DNV-RP-C203.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Which welds govern fatigue in an offshore wind farm?">
+    <meta property="og:description" content="Trace loads from the tower to the seabed, moorings, cables and substation. Work through a monopile girth weld and a jacket joint with DNV-RP-C203.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/fatigue-of-welded-details-in-offshore-wind-foundations.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Which welds govern fatigue in an offshore wind farm?">
+    <meta name="twitter:description" content="Trace loads from the tower to the seabed, moorings, cables and substation. Work through a monopile girth weld and a jacket joint with DNV-RP-C203.">
+
+    <title>Which welds govern fatigue in an offshore wind farm? | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/fatigue-of-welded-details-in-offshore-wind-foundations.html#article",
+    "headline": "Which welds govern fatigue in an offshore wind farm?",
+    "description": "Trace loads from the tower to the seabed, moorings, cables and substation. Work through a monopile girth weld and a jacket joint with DNV-RP-C203.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-16",
+    "dateModified": "2026-12-17",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/fatigue-of-welded-details-in-offshore-wind-foundations.html",
+    "articleSection": "Fatigue series · Governing welds",
+    "isPartOf": {
+        "@id": "https://www.aceengineer.com/series/fatigue.html#series"
+    }
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Which welds govern fatigue in an offshore wind farm?",
+            "item": "https://www.aceengineer.com/blog/fatigue-of-welded-details-in-offshore-wind-foundations.html"
+        }
+    ]
+}
+    </script>
+
+    <include src="partials/fatigue-series-style.html"></include>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-fatigue" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Fatigue series · Governing welds · Part 1</p>
+<h1>Which welds govern fatigue in an offshore wind farm?</h1>
+<nav class="series" aria-label="Series road map">
+<p><a href="../series/fatigue.html#wind">Fatigue series road map</a> · <a href="../series/fatigue.html#general">General fatigue</a></p>
+<p><strong aria-current="page">Part 1 · Offshore wind overview</strong> · <a href="governing-welds-in-monopiles-and-transition-pieces.html">Part 2 · Monopile and transition piece</a></p>
+</nav>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<p>On a monopile, start with the girth welds near the peak bending moment. On a jacket, start where the braces put load into the legs. On a floating turbine, follow tower bending into the hull and line tension back through the fairlead foundations. Each load enters the steel differently.</p>
+<ul>
+<li><strong>A lightly stressed brace can put a high stress into the joint.</strong> In the <a href="#jacket">jacket example</a>, a 12 MPa nominal brace stress range produces 94.37 MPa at the chord weld toe. The <a href="#pile">pile example</a> starts at 80 MPa and reaches 92 MPa before the thickness correction.</li>
+<li><strong>Count the small ranges.</strong> At the pile weld the smaller cycles contribute 0.10205 damage, slightly more than the 0.10161 from the larger cycles. Both blocks matter.</li>
+<li><strong>Check the attachment drawing.</strong> In <a href="governing-welds-in-monopiles-and-transition-pieces.html#comparison">Part 2</a>, a longer attachment on the transition piece overtakes the pile weld under the same applied loads.</li>
+</ul>
+</section>
+
+<nav aria-label="Contents"><p class="small"><a href="#farm">1. Components</a> · <a href="#basis">2. Calculation basis</a> · <a href="#pile">3. Monopile</a> · <a href="#jacket">4. Jacket</a> · <a href="#decision">5. Engineering decision</a> · <a href="#references">References</a></p></nav>
+
+<section aria-labelledby="farm">
+<h2 id="farm">1. Where to look on each component</h2>
+<p>At a weld toe, the weld face meets the parent steel. The root lies at the base of the joint. Mark the face, position around the section and possible crack path on the drawing. A high stress at one toe tells us little about the opposite toe or a buried root.</p>
+<p>The table gives starting points for the steelwork. The governing site has the greatest ratio of accumulated damage to allowable damage over the same service period <a href="#ref-1">[1]</a>. A turbine and a substation each need their own assessment.</p>
+
+<div class="tbl-scroll" role="region" aria-label="Wind farm welds" tabindex="0">
+<table class="details" id="table-1">
+<caption>Table 1. Load paths and candidate welds. Planned links open the relevant entry in the series road map.</caption>
+<thead><tr><th scope="col">Component</th><th scope="col">Where a crack could start</th><th scope="col">Why it matters</th></tr></thead>
+<tbody>
+<tr>
+<th scope="row"><a href="governing-welds-in-monopiles-and-transition-pieces.html">Monopile and transition piece</a></th>
+<td>Girth weld toes near the seabed and attachment ends on the transition piece.</td>
+<td>Tower bending acts across the circular seams. Soil flexibility can put the peak moment below the seabed. A local attachment can govern higher up <a href="#ref-2">[2]</a>, <a href="#ref-3">[3]</a>.</td>
+</tr>
+<tr>
+<th scope="row"><a href="../series/fatigue.html#jacket">Jacket nodes</a> <span class="small">(Planned)</span></th>
+<td>Both sides of the brace weld, at the crown, saddle and positions between them.</td>
+<td>The larger tube, or chord, bends locally under brace force. Axial load and bending can peak at different points around the intersection <a href="#ref-1">[1]</a>.</td>
+</tr>
+<tr>
+<th scope="row"><a href="../series/fatigue.html#floater">Floating hull and tower base</a> <span class="small">(Planned)</span></th>
+<td>Welds at the tower support ring and where the supporting column meets a pontoon or bulkhead.</td>
+<td>Tower overturning enters the column while the waves load the pontoons. The phase between them affects the stress at each connection <a href="#ref-4">[4]</a>.</td>
+</tr>
+<tr>
+<th scope="row"><a href="../series/fatigue.html#flange">Tower flanges</a> <span class="small">(Planned)</span></th>
+<td>The circular weld joining the shell to the flange neck.</td>
+<td>The shell force turns into the bolt circle. Flange rotation bends the shell locally. Check bolt stress separately with the actual preload and contact condition <a href="#ref-5">[5]</a>.</td>
+</tr>
+<tr>
+<th scope="row"><a href="../series/fatigue.html#door">Tower door openings</a> <span class="small">(Planned)</span></th>
+<td>Toes of the frame weld around the curved corners and at changes of reinforcement.</td>
+<td>The opening diverts axial force into the remaining shell and frame. Wind direction determines which edge sees the largest ranges <a href="#ref-5">[5]</a>.</td>
+</tr>
+<tr>
+<th scope="row"><a href="../series/fatigue.html#fairlead">Mooring connections</a> <span class="small">(Planned)</span></th>
+<td>Fairlead bracket toes and the ends of the supporting webs inside the hull.</td>
+<td>A change in line angle alters the moment on the bracket even at constant tension. Check chain links and terminations separately <a href="#ref-6">[6]</a>.</td>
+</tr>
+<tr>
+<th scope="row"><a href="../series/fatigue.html#cable">Cable connections</a> <span class="small">(Planned)</span></th>
+<td>Hang-off support welds and guide tube brackets where they meet the hull or pile.</td>
+<td>The hang-off carries tension and the guide reacts lateral load. On a floater the motions also bend the dynamic cable, which needs its own fatigue check <a href="#ref-6">[6]</a>, <a href="#ref-7">[7]</a>.</td>
+</tr>
+<tr>
+<th scope="row"><a href="../series/fatigue.html#substation">Offshore substation</a> <span class="small">(Planned)</span></th>
+<td>On a jacket, compare the deck support welds at the leg heads with the brace joints below.</td>
+<td>Wave motion of the frame accelerates the equipment mass. Its reactions enter through the deck beams, while waves load the submerged braces directly <a href="#ref-8">[8]</a>, <a href="#ref-1">[1]</a>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section aria-labelledby="basis">
+<h2 id="basis">2. Calculation basis for the worked examples</h2>
+<p>We designed a short load sequence to put a stress range on each side of the bend in the stress range versus cycles to failure (S-N) curve. The geometry and loading below are calculation inputs, independent of any wind farm. Both outer weld toes are submerged in seawater with effective cathodic protection (CP).</p>
+<ul>
+<li><strong>Cycle counts.</strong> Use the CP curve knee of 1,000,000 cycles <a href="#ref-1">[1, Table 2-2]</a> as a convenient count. Apply one twentieth of that count, 50,000 cycles, at the larger range and 1,000,000 at half that range. These are complete cycles in an artificial sequence, with no annual rate attached.</li>
+<li><strong>Stress ranges.</strong> Use the difference between the maximum and minimum nominal stress. Multiply by the stress concentration factor (SCF) for the geometry and then by the thickness factor to get the S-N input S in MPa. The local weld notch is already represented in the curve.</li>
+<li><strong>Cycles and damage.</strong> In the October 2011 edition of DNV-RP-C203, classes D and T share these CP coefficients. Use N = 10<sup>11.764</sup> / S<sup>3</sup> up to 1,000,000 cycles and N = 10<sup>15.606</sup> / S<sup>5</sup> beyond. The change occurs at about 10<sup>(11.764 − 6)/3</sup> = 83.43 MPa. Here m is the exponent on S. For each block divide its count n by N. Add the fractions at that site to get Miner damage <a href="#ref-1">[1, equations 2.2.1 and 2.4.3]</a>.</li>
+</ul>
+<p class="small">The calculations retain unrounded values. The tables round each result separately. This public edition allows a hand check. For design, establish the applicable edition and whether the monopile-specific curve applies <a href="#ref-3">[3]</a>. See the <a href="../series/fatigue.html#examples">general fatigue worked examples plan</a> and the <a href="sn-curves-stress-concentration-girth-weld-fatigue.html#embedded">guide to stress concentration in a detail class</a>.</p>
+</section>
+
+<section aria-labelledby="pile">
+<h2 id="pile">3. Worked example of a monopile girth weld</h2>
+<p>Take the outer toe of a full penetration circumferential butt weld made from both sides in the shop. Assume the as-welded detail meets the class D requirements in Table A-9, detail 4, and Table A-5 <a href="#ref-1">[1]</a>. The pile cans have equal 50 mm walls, the thickness used in the weld tests discussed in <a href="#ref-3">[3]</a>.</p>
+<p>For a fit-up sensitivity check, set the centreline offset to 0.15 times the wall, or 7.5 mm. The large-radius expression in equation 3.1.1 includes only the excess over the offset already in the class, 0.1 × 50 = 5 mm. This trial offset says nothing about fabrication acceptance.</p>
+<ul>
+<li>SCF = 1 + 3 × (7.5 − 5) / 50 = <strong>1.15</strong>.</li>
+<li>Class D thickness factor = (50 / 25)<sup>0.20</sup> = <strong>1.14870</strong> <a href="#ref-1">[1, Section 2.4.3 and Table 2-2]</a>.</li>
+<li>Let bending cycle the nominal axial stress between −40 and +40 MPa in the larger block. Its range is 80 MPa. The smaller range is 40 MPa. For the larger range, S = 80 × 1.15 × 1.14870 = 105.68 MPa.</li>
+</ul>
+
+<div class="tbl-scroll" role="region" aria-label="Monopile calculation" tabindex="0">
+<table id="table-2">
+<caption>Table 2. Class D, outer toe in protected seawater</caption>
+<thead><tr><th scope="col">Cycles n</th><th scope="col">Nominal (MPa)</th><th scope="col">With SCF (MPa)</th><th scope="col">S (MPa)</th><th scope="col">Slope m</th><th scope="col">Cycles N</th><th scope="col">n/N</th></tr></thead>
+<tbody>
+<tr><td>50,000</td><td>80</td><td>92</td><td>105.68</td><td>3</td><td>492,061</td><td>0.10161</td></tr>
+<tr><td>1,000,000</td><td>40</td><td>46</td><td>52.84</td><td>5</td><td>9,798,979</td><td>0.10205</td></tr>
+</tbody>
+<tfoot><tr><th scope="row" colspan="6">Damage at the outer toe</th><td>0.20366</td></tr></tfoot>
+</table>
+</div>
+<p>For the smaller range, N = 10<sup>15.606</sup> / 52.84<sup>5</sup> ≈ 9.80 million cycles. The range halves, but the count rises by a factor of 20. Keeping only the largest range would lose about half the damage.</p>
+</section>
+
+<section aria-labelledby="jacket">
+<h2 id="jacket">4. Worked example of a jacket X-joint</h2>
+<p>At this crossing, opposing braces pass equal axial forces through a continuous chord. That force balance makes this an X-joint for the load case. The saddle lies on the side of the intersection, away from the plane through the member axes. Compare the chord toe with the brace toe there. Both use the tubular <strong>T curve</strong> with structural hot spot stress <a href="#ref-1">[1, Section 2.3.4 and Appendix B]</a>.</p>
+<p>Choose an unstiffened chord of outside diameter 800 mm, wall 40 mm and length 8,000 mm. Set the brace diameter and wall to half those values, 400 mm and 20 mm. The braces meet the chord at 90°. The ratios in Figure B-2 are β = 400 / 800 = 0.5, τ = 20 / 40 = 0.5, γ = 800 / (2 × 40) = 10 and α = 2 × 8,000 / 800 = 20. These are within the Appendix B limits and the chord needs no short chord correction.</p>
+<p>Choose a nominal brace stress cycle from −6 to +6 MPa, giving ranges of 12 and 6 MPa for the two blocks. With sin 90° = 1, Table B-2 gives the following factors for balanced axial loading <a href="#ref-1">[1, equations 12 and 14]</a>.</p>
+<ul>
+<li><strong>Chord saddle.</strong> SCF = 3.87 × 10 × 0.5 × 0.5 × (1.10 − 0.5<sup>1.8</sup>) = 7.86409. The larger hot spot range is 12 × 7.86409 = 94.37 MPa.</li>
+<li><strong>Brace saddle.</strong> SCF = 1 + 1.9 × 10 × 0.5<sup>0.5</sup> × 0.5<sup>0.9</sup> × (1.09 − 0.5<sup>1.7</sup>) = 6.63167. The larger hot spot range is 12 × 6.63167 = 79.58 MPa.</li>
+<li><strong>Thickness.</strong> Both SCFs are below 10, so k = 0.25. On the chord use (40 / 32)<sup>0.25</sup> = 1.05737. The 20 mm brace is thinner than the 32 mm reference, so its factor is 1 <a href="#ref-1">[1, Section 2.4.3 and Table 2-2]</a>.</li>
+</ul>
+
+<div class="tbl-scroll" role="region" aria-label="Jacket calculation" tabindex="0">
+<table id="table-3">
+<caption>Table 3. Class T, saddle toes in protected seawater</caption>
+<thead><tr><th scope="col">Toe</th><th scope="col">Cycles n</th><th scope="col">Brace range (MPa)</th><th scope="col">S (MPa)</th><th scope="col">Slope m</th><th scope="col">Cycles N</th><th scope="col">n/N</th></tr></thead>
+<tbody>
+<tr><th scope="row">Chord</th><td>50,000</td><td>12</td><td>99.78</td><td>3</td><td>584,560</td><td>0.08553</td></tr>
+<tr><th scope="row">Chord</th><td>1,000,000</td><td>6</td><td>49.89</td><td>5</td><td>13,057,649</td><td>0.07658</td></tr>
+<tr><th scope="row">Brace</th><td>50,000</td><td>12</td><td>79.58</td><td>5</td><td>1,264,677</td><td>0.03954</td></tr>
+<tr><th scope="row">Brace</th><td>1,000,000</td><td>6</td><td>39.79</td><td>5</td><td>40,469,653</td><td>0.02471</td></tr>
+</tbody>
+</table>
+</div>
+<p>The chord saddle accumulates 50,000 / 584,560 + 1,000,000 / 13,057,649 = <strong>0.16212</strong>. The brace saddle accumulates 50,000 / 1,264,677 + 1,000,000 / 40,469,653 = <strong>0.06425</strong>. Of these toes the chord governs. Its larger range crosses the curve knee while both brace ranges stay below it.</p>
+<p>Before naming the governing point on the whole node, combine the signed axial and bending histories at each position around the intersection. Check the crown, intermediate positions and root as well. Applying the saddle SCF again to an extrapolated hot spot stress would count the joint geometry twice <a href="#ref-1">[1, Sections 3.3.2 and 4.2]</a>.</p>
+</section>
+
+<section aria-labelledby="decision">
+<h2 id="decision">5. What the comparison decides</h2>
+<p>The examples identify a pile seam worth measuring and a side of a jacket joint worth examining. The loads were chosen independently, so the numbers cannot decide between foundation types. No design life or inspection interval follows from these blocks.</p>
+<p>For a wind farm, keep a record for each candidate with the weld location, exposure, load cases, stress definition, class and damage allowance. Use the complete local history for operation, shutdown, parked conditions and installation. Compare the damage fractions after applying the required design fatigue factors. If the order changes with a credible change in fit-up or protection, obtain that evidence before selecting the inspection location.</p>
+<p>Continue to <a href="governing-welds-in-monopiles-and-transition-pieces.html#comparison">the pile and transition piece comparison</a>. The <a href="../series/fatigue.html#general">general fatigue road map</a> separates cycle counting, class selection and crack growth. The <a href="../calculators/fatigue-sn-curve.html">S-N curve calculator</a> provides a check on cycles at a given stress range.</p>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<ol class="refs">
+<li id="ref-1">DNV, <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2011-10/RP-C203.pdf">DNV-RP-C203, Fatigue Design of Offshore Steel Structures</a>, October 2011. Sections 2.2 to 2.4, 3.1.2, 3.3 and 4.2, Tables 2-2, A-5, A-9 and B-2.</li>
+<li id="ref-2">R. Rezaei, P. Fromme and P. Duffour, <a href="https://discovery.ucl.ac.uk/id/eprint/10045262/1/Paper%20RE%202017%20OWT%20Damping%20Fatigue%20Life%20R2%20-%20Deposit.pdf#page=16">Fatigue life sensitivity of monopile-supported offshore wind turbines to damping</a>, Figure 5.</li>
+<li id="ref-3">A. Mehmanparast and I. Lotsberg, <a href="https://strathprints.strath.ac.uk/92837/1/Mehmanparast-Lotsberg-ES-2025-Advances-in-fatigue-design-of-circumferential-welds-in-offshore-wind.pdf">Advances in fatigue design of circumferential welds in offshore wind turbine monopile support structures</a>, Engineering Structures, 2025. Table 1 and Section 3.1.</li>
+<li id="ref-4">G. Ivanov and colleagues, <a href="https://doi.org/10.3390/jmse14161515">Full-field hull fatigue mapping across environmental bins for a semi-submersible floating offshore wind turbine</a>, Journal of Marine Science and Engineering, 2026.</li>
+<li id="ref-5"><a href="https://doi.org/10.3390/en15134782">Fatigue assessment of wind turbine towers</a>, Energies, 2022. The review identifies shell welds, flange connections and door openings on tubular towers.</li>
+<li id="ref-6">ABS, <a href="https://ww2.eagle.org/content/dam/eagle/rules-and-guides/current/offshore/195-guide-for-building-and-classing-floating-offshore-wind-turbines-2025/195-fowt-guide-aug25.pdf#page=104">Guide for Building and Classing Floating Offshore Wind Turbines</a>, 2025, Section 11.3 on hull interfaces.</li>
+<li id="ref-7">IEA Wind Task 49, <a href="https://docs.nlr.gov/docs/fy24osti/89709.pdf#page=67">Reference Floating Wind Array Design Basis</a>, 2024. Dynamic cable hang-off and bend protection.</li>
+<li id="ref-8">DNV, <a href="https://www.dnv.com/energy/standards-guidelines/dnv-st-0145-offshore-substations/">DNV-ST-0145, Offshore substations</a>. Scope for fixed foundations, supports and topsides.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

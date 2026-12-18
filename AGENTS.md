@@ -17,6 +17,11 @@ Canonical docs entry point: `docs/README.md`.
 
 Operator map: `docs/maps/aceengineer-website-operator-map.md`.
 
+## Engineering reports and articles
+
+- Write plain engineering English. State each result with its criterion and source. No selling, no superlatives, no question-style sentences.
+- The executive summary stands alone. A reader who stops there has the question, the result and the recommendation. It makes no reference to a later section, and carries at most one line that points to the full report.
+
 ## How to verify
 
 Run the routing-surface guard after changing repo navigation or deployment docs:

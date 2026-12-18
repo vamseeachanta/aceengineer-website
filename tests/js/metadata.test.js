@@ -411,7 +411,8 @@ test('source metadata meets the required coverage floors', () => {
   // plus US offshore injury rates and causes (HSE2), wait on weather (offshore installation optimization Part 2)
   // and run, rerate or repair (fitness-for-service Part 1).
   // plus the engineering calculations inside ChatGPT and Claude article (MCP server report).
-  expect(sources).toHaveLength(181);
+  // plus the LNG export terminals series: five parts and four appendix pages (Megaprojects series).
+  expect(sources).toHaveLength(190);
   // Count matches as we parse so only the built site stays in memory.
   const { DOMParser } = new JSDOM().window;
   const parser = new DOMParser();

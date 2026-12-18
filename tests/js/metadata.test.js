@@ -67,8 +67,7 @@ describe('site-wide SEO audit contract', () => {
   });
 });
 
-function addressPropertyHits(html) {
-  const doc = new JSDOM(html).window.document;
+function addressPropertyHits(doc) {
   const hits = [];
   const prohibited = ['streetAddress', 'postalCode'];
   function visit(value) {
@@ -93,7 +92,7 @@ function addressPropertyHits(html) {
 
 test('every built page omits the two address properties', () => {
   for (const page of pages) {
-    const hits = addressPropertyHits(fs.readFileSync(path.join(distDir, page), 'utf8'));
+    const hits = addressPropertyHits(documents.get(page));
     expect({ page, hits }).toEqual({ page, hits: [] });
   }
 });
@@ -103,7 +102,8 @@ test('address property scan rejects nested JSON-LD and microdata fixtures', () =
   try {
     const file = path.join(folder, 'fixture.html');
     fs.writeFileSync(file, '<html><head><script type="application/ld+json">{"@graph":[{"address":{"streetAddress":"synthetic","postalCode":"synthetic"}}]}</script></head><body><span itemprop="streetAddress postalCode">synthetic</span></body></html>');
-    expect(addressPropertyHits(fs.readFileSync(file, 'utf8'))).toEqual([
+    const doc = new JSDOM(fs.readFileSync(file, 'utf8')).window.document;
+    expect(addressPropertyHits(doc)).toEqual([
       'streetAddress', 'postalCode', 'streetAddress', 'postalCode',
     ]);
   } finally {
@@ -428,7 +428,11 @@ test('source metadata meets the required coverage floors', () => {
   // plus the HSE statistics and engineering impact article (HSE road map Part 1).
   // plus the fracture mechanics fundamentals article (fitness-for-service Part 2).
   // plus the /mcp/ page for the public read-only MCP server.
-  expect(sources).toHaveLength(177);
+  // plus US offshore injury rates and causes (HSE2), wait on weather (offshore installation optimization Part 2)
+  // and run, rerate or repair (fitness-for-service Part 1).
+  // plus the engineering calculations inside ChatGPT and Claude article (MCP server report).
+  // plus the LNG export terminals series: five parts and four appendix pages (Megaprojects series).
+  expect(sources).toHaveLength(190);
   // Count matches as we parse so only the built site stays in memory.
   const { DOMParser } = new JSDOM().window;
   const parser = new DOMParser();

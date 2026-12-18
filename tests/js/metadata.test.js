@@ -412,7 +412,8 @@ test('source metadata meets the required coverage floors', () => {
   // and run, rerate or repair (fitness-for-service Part 1).
   // plus the engineering calculations inside ChatGPT and Claude article (MCP server report).
   // plus the LNG export terminals series: five parts and four appendix pages (Megaprojects series).
-  expect(sources).toHaveLength(190);
+  // plus the Landman work road map and the first royalty valuation article.
+  expect(sources).toHaveLength(192);
   // Count matches as we parse so only the built site stays in memory.
   const { DOMParser } = new JSDOM().window;
   const parser = new DOMParser();

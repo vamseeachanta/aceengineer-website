@@ -8,11 +8,11 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   OPTIONS answers 204 with CORS headers. No sessions, no server-sent events.
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
-- The twelve read-only tools use public methods and data. They are `sn_fatigue_life`,
+- The fourteen read-only tools use public methods and data. They are `sn_fatigue_life`,
   `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
   `bsee_production_lookup`, `pipe_burst`, `pipe_collapse`, `corrosion_capacity`,
-  `submerged_pipe_weight`, `mooring_catenary`, `scatter_workability` and `stability_weight`.
-  Eleven calculators adapt digitalmodel functions.
+  `submerged_pipe_weight`, `morison_pipe_loads`, `mooring_catenary`, `scatter_workability`,
+  `stability_weight` and `sling_tension`. Thirteen calculators adapt digitalmodel functions.
   The BSEE tool reads a bundled snapshot.
   Reference cases and the basis for intentional differences from the ports are in
   `tests/js/fixtures/mcp-golden.json`.
@@ -31,6 +31,12 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
 - `submerged_pipe_weight` takes the steel outside diameter and returns net downward weight
   in N/m, the coated diameter for hydrodynamic loads and masses per metre. A negative
   weight indicates buoyancy. Use zero contents density only for an explicitly empty pipe.
+- `morison_pipe_loads` returns instantaneous drag, inertia, their signed horizontal sum
+  and lift in N/m for a fixed pipe. Supply `coated_diameter_m` in metres, `water_density_kg_m3`
+  in kg/m3 and signed `water_velocity_m_s` and `water_acceleration_m_s2` across the pipe
+  at the same instant. The Morison equation uses drag and inertia coefficients `cd` and
+  `cm`. A separate quadratic lift term uses `cl`. Supply all three coefficients.
+  A single sample cannot establish the extreme-cycle peaks required by `stability_weight`.
 - `mooring_catenary` takes horizontal tension `H` in kN, fairlead `height` above touchdown
   and total `length` in m, and submerged `weight` in kg/m. It returns horizontal reach,
   fairlead tension and angle, and suspended and grounded lengths. The line must be
@@ -49,6 +55,11 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `passive_resistance_n_per_m` requires `passive_resistance_basis` of `initial_penetration`
   or `prior_loading`. The governing check sets the required weight. The margin is
   supplied minus required weight in N/m. The ratio is null for zero required weight.
+- `sling_tension` resolves a centered static load on two identical sling legs.
+  Supply the total downward force `load_kn` in kN and each leg's angle
+  `angle_from_vertical_deg` in degrees, from 0 up to but excluding 90.
+  The result gives tension and upward force per leg and the signed left and right
+  horizontal forces on the load in kN. It excludes dynamics and sling capacity checks.
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
   checks. Out-of-range values are refused, never clipped. Error text names the field and
   rule, never the value, and never includes a stack trace.

@@ -1,0 +1,7 @@
+ChatGPT and Claude can now run engineering screening calculations through one public MCP server.
+
+- One public server address gives an assistant ten read-only engineering tools, with no sign-in or API key.
+- Every result carries its method, references, assumptions and validity range, and the notice "Screening result. Verify with a qualified engineer before use."
+- In live runs on 16 December 2026, a 500 m mooring line returned a fairlead tension of 1,962 kN at 60.0° above horizontal, and 12.75 in by 0.5 in X65 pipe returned an unfactored burst pressure of 35.97 MPa.
+
+#EngineeringTools #MCP #AIinEngineering #OffshoreEngineering #PipelineEngineering

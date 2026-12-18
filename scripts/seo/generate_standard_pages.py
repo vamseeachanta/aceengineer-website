@@ -136,7 +136,7 @@ rootPath: "../"
         <div class="container">
             <div class="row">
                 <div class="col-md-9 col-md-offset-1">
-                    <p style="text-transform:uppercase;letter-spacing:.08em;color:#6b7785;font-size:.85em;"><a href="index.html" style="color:#6b7785;">Standards</a> &rsaquo; {discipline}</p>
+                    <p style="text-transform:uppercase;letter-spacing:.08em;color:#5f6b76;font-size:.85em;"><a href="index.html" style="color:#5f6b76;">Standards</a> &rsaquo; {discipline}</p>
                     <h1 class="hero-title" style="text-align:left;">{code}</h1>
                     <p style="font-size:1.05em;color:#52606d;margin:-6px 0 14px;">{name}</p>
                     <p class="hero-subtitle" style="text-align:left;margin-left:0;">{intro}</p>

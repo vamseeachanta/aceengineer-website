@@ -11,12 +11,12 @@
 :root {
   --ace-ink: #2c3e50;          /* headings / primary ink */
   --ace-body: #3a4654;         /* body copy */
-  --ace-muted: #6b7785;        /* eyebrows / secondary */
+  --ace-muted: #5f6b76;        /* eyebrows / secondary */
   --ace-line: #e6e8eb;         /* card borders */
   --ace-surface: #ffffff;      /* card surface */
   --ace-surface-alt: #f8f9fa;  /* section tint */
   --ace-chip: #eef1f4;         /* chip / pill background */
-  --ace-accent: #1f8a4c;       /* runnable / positive accent */
+  --ace-accent: #1a7a42;       /* runnable / positive accent */
   --ace-radius: 10px;
   --ace-radius-sm: 8px;
   --ace-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);

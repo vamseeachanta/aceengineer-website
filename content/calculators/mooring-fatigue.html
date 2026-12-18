@@ -48,7 +48,7 @@ rootPath: "../"
     <include src="partials/head-common.html"></include>
 
     <!-- Plotly for interactive charts -->
-    <script src="{{ rootPath }}assets/js/plotly-2.32.0.min.js"></script>
+    <script defer src="{{ rootPath }}assets/js/plotly-2.32.0.min.js"></script>
 
     <!-- JSON-LD Structured Data - WebApplication -->
     <script type="application/ld+json">
@@ -93,7 +93,7 @@ rootPath: "../"
         }
         .result-box {
             background: #fff;
-            border: 2px solid #428bca;
+            border: 2px solid #2f6fa5;
             border-radius: 8px;
             padding: 20px;
             margin-top: 20px;
@@ -102,7 +102,7 @@ rootPath: "../"
         .result-value {
             font-size: 2.5em;
             font-weight: bold;
-            color: #428bca;
+            color: #2f6fa5;
         }
         .result-label {
             font-size: 1.1em;
@@ -122,7 +122,7 @@ rootPath: "../"
         }
         .standard-tag {
             display: inline-block;
-            background: #428bca;
+            background: #2f6fa5;
             color: white;
             padding: 3px 10px;
             border-radius: 12px;
@@ -132,7 +132,7 @@ rootPath: "../"
         .page-header {
             margin-bottom: 30px;
             padding-bottom: 15px;
-            border-bottom: 2px solid #428bca;
+            border-bottom: 2px solid #2f6fa5;
         }
         .info-section {
             margin-top: 40px;
@@ -323,6 +323,14 @@ rootPath: "../"
 
     <script src="../assets/js/mooring-fatigue-engine.js"></script>
     <script>
+    // The chart library is deferred. Draw now, or as soon as it has run.
+    function plotWhenReady(id, traces, layout, config) {
+        if (window.Plotly) return Plotly.newPlot(id, traces, layout, config);
+        document.addEventListener('DOMContentLoaded', function() {
+            Plotly.newPlot(id, traces, layout, config);
+        });
+    }
+
     var sessionCalculationCount = 0;
     function calculateMooringFatigue() {
         var chainType = document.getElementById('chainType').value;
@@ -424,7 +432,7 @@ rootPath: "../"
             showlegend: true,
             legend: { x: 0.55, y: 0.98 }
         };
-        Plotly.newPlot('fatigueChart', [traceLife, traceDesign], layout, {responsive: true, displayModeBar: false});
+        plotWhenReady('fatigueChart', [traceLife, traceDesign], layout, {responsive: true, displayModeBar: false});
 
         sessionCalculationCount++;
         if (typeof gtag !== 'undefined') {

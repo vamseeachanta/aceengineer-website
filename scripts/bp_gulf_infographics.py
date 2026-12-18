@@ -19,6 +19,24 @@ ROOT = Path(__file__).resolve().parent.parent
 SLUG = "bp-gulf-of-america-value-five-platforms-two-hubs"
 PAGE = ROOT / "content/blog" / f"{SLUG}.html"
 RESULTS = ROOT / "assets/articles" / SLUG / "results.json"
+SCENARIOS = ROOT / "assets/articles" / SLUG / "scenarios.json"
+# BP's new Gulf facilities and expansions, from BP releases (sources in Appendix D, Table D1).
+# (name, decision year as decimal or None, first oil as decimal, label for the right-hand note)
+ROADMAP = (
+    ("Argos Southwest Extension", None, 2025.6, "on line Aug 2025, 20,000 boe/d"),
+    ("Atlantis drill centre and water injection", None, 2025.95, "Dec 2025 and Jul 2026, 25,000 boe/d"),
+    ("Thunder Horse subsea pump", 2026.4, 2028.5, "decided May 2026, 15,000 boe/d"),
+    ("Kaskida, new hub", 2024.6, 2029.5, "decided Jul 2024, 80,000 bbl/d"),
+    ("Tiber-Guadalupe, new hub", 2025.75, 2030.5, "decided Sep 2025, 80,000 bbl/d"),
+)
+ROUTES = (
+    ("plan", "Two new hubs (BP's plan)"),
+    ("defer", "New hubs two years later"),
+    ("selldown", "Sell 40% of both new hubs"),
+    ("hold_by_infill", "Infill only, no limit (upper bound)"),
+    ("brownfield", "Tiebacks, pumps and injection"),
+    ("no_new_hubs", "No new hubs"),
+)
 GROUPS = (
     ("Five operated platforms", "operated base", "i-dark", ("Mad Dog + Argos", "Thunder Horse", "Atlantis", "Na Kika")),
     ("Shell-operated, BP share", "non-operated", "i-mid", ("Mars-Ursa", "Great White")),
@@ -29,6 +47,11 @@ GROUPS = (
 def bn(value: float) -> str:
     """USD million as billion, one decimal, halves rounded up."""
     return f"{math.floor(value / 100 + 0.5 + 1e-6) / 10:.1f}"
+
+
+def whole(value: float) -> str:
+    """Nearest whole number, halves rounded up (as in the article tests)."""
+    return str(math.floor(value + 0.5 + 1e-6))
 
 
 def text(x, y, content, anchor="start", size=14, bold=False, cls="c-ink") -> str:
@@ -155,10 +178,90 @@ def ranges(r: dict) -> str:
     return svg(3, 396, "Range of total value for the three largest uncertainties", desc, head, out)
 
 
+def roadmap(r: dict, sc: dict) -> str:
+    """Timeline of BP's new Gulf facilities: decision to first oil, then the years to each hub's peak."""
+    x0, x1, y0, y1 = 12.0, 348.0, 2024.0, 2035.0
+    px = lambda year: x0 + (x1 - x0) * (year - y0) / (y1 - y0)  # noqa: E731
+    out, parts = [], []
+    peaks = {h: max(v, key=lambda y: v[y]) for h, v in sc["new_hub_gross_bopd"].items()}
+    for i, (name, decided, start, note) in enumerate(ROADMAP):
+        y = 80 + i * 60
+        out.append(text(12, y, name, bold=True))
+        bar = y + 8
+        x = px(2030.99)
+        out.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{bar - 4}" y2="{bar + 18}" stroke="#111418" stroke-width="1.5" stroke-dasharray="4 3"/>')
+        if decided is not None:
+            out.append(rect(px(decided), bar, px(start) - px(decided), 14, "i-open"))
+        hub = next((h for h in peaks if name.startswith(h.split("-")[0])), None)
+        if hub:
+            end = int(peaks[hub]) + 1.0
+            out.append(rect(px(start), bar, px(end) - px(start), 14, "i-dark"))
+        out.append(f'<circle class="c-ink" cx="{px(start):.1f}" cy="{bar + 7:.1f}" r="5"/>')
+        out.append(text(12, bar + 33, note, size=13))
+        parts.append(f"{name}: {note}" + (f", peak in {peaks[hub]}" if hub else ""))
+    axis = 80 + len(ROADMAP) * 60 - 8
+    for year in (2025, 2027, 2029, 2031, 2033):
+        out.append(text(px(year), axis + 16, str(year), "middle", size=13, cls="c-mut"))
+    out.append(f'<line class="c-base" x1="{x0:.0f}" x2="{x1:.0f}" y1="{axis}" y2="{axis}"/>')
+    k = axis + 38
+    out += [
+        rect(12, k - 10, 20, 12, "i-open"), text(38, k, "Decision to first oil", size=13),
+        rect(190, k - 10, 20, 12, "i-dark"), text(216, k, "Ramp-up to peak", size=13),
+        f'<circle class="c-ink" cx="22" cy="{k + 18}" r="5"/>', text(38, k + 23, "First oil", size=13),
+        f'<line x1="190" x2="210" y1="{k + 18}" y2="{k + 18}" stroke="#111418" stroke-width="1.5" stroke-dasharray="4 3"/>',
+        text(216, k + 23, "End 2030: BP aims", size=13), text(216, k + 40, "for 400,000+ boe/d", size=13),
+    ]
+    desc = "Timeline from 2024 to 2035. " + "; ".join(parts) + ". BP aims for more than 400,000 boe per day of capacity by 2030."
+    head = ("Six projects reach first oil", "between 2025 and 2030")
+    return svg(4, k + 54, "Roadmap of BP's new Gulf of America facilities", desc, head, out)
+
+
+def routes(r: dict, sc: dict) -> str:
+    """BP's Gulf output in 2030 and 2035 for each route, against the 2027 level."""
+    years = sc["years"]
+    i30, i35 = years.index(2030), years.index(2035)
+    today = sc["plan"]["kboed"]["total"][0]
+    lo, hi, x0, x1 = 150.0, 400.0, 12.0, 348.0
+    px = lambda v: x0 + (x1 - x0) * (v - lo) / (hi - lo)  # noqa: E731
+    out, parts = [], []
+    top, step = 66, 46
+    for i, (key, label) in enumerate(ROUTES):
+        t = sc[key]["kboed"]["total"]
+        a, b = t[i30], t[i35]
+        y = top + i * step
+        out.append(text(12, y + 12, label, bold=True))
+        dot = y + 28
+        xt = px(today)
+        out.append(f'<line x1="{xt:.1f}" x2="{xt:.1f}" y1="{dot - 13}" y2="{dot + 13}" stroke="#111418" stroke-width="1.5" stroke-dasharray="4 3"/>')
+        out.append(f'<line x1="{px(min(a, b)):.1f}" x2="{px(max(a, b)):.1f}" y1="{dot}" y2="{dot}" stroke="#4a5560" stroke-width="2"/>')
+        out.append(f'<circle cx="{px(a):.1f}" cy="{dot}" r="6" fill="#fff" stroke="#111418" stroke-width="2"/>')
+        out.append(f'<circle class="c-ink" cx="{px(b):.1f}" cy="{dot}" r="6"/>')
+        out.append(text(px(b) + (10 if b >= a else -10), dot + 5, whole(b), "start" if b >= a else "end", size=13, bold=True))
+        parts.append(f"{label}: {whole(a)} in 2030, {whole(b)} in 2035")
+    base = top + len(ROUTES) * step + 4
+    out.append(f'<line class="c-base" x1="{x0:.0f}" x2="{x1:.0f}" y1="{base}" y2="{base}"/>')
+    for v in (200, 250, 300, 350):
+        out.append(text(px(v), base + 16, str(v), "middle", size=13, cls="c-mut"))
+    out += [
+        f'<circle cx="18" cy="{base + 38}" r="6" fill="#fff" stroke="#111418" stroke-width="2"/>', text(30, base + 43, "2030", size=13),
+        f'<circle class="c-ink" cx="84" cy="{base + 38}" r="6"/>', text(96, base + 43, "2035", size=13),
+        f'<line x1="146" x2="166" y1="{base + 38}" y2="{base + 38}" stroke="#111418" stroke-width="1.5" stroke-dasharray="4 3"/>',
+        text(172, base + 43, f"2027 level, {whole(today)}", size=13),
+        text(12, base + 66, "BP net output, thousand boe/d, $70 Brent", size=13, cls="c-mut"),
+    ]
+    desc = (f"Dot chart of BP net Gulf output in thousand boe per day, 2027 level {whole(today)}. " + "; ".join(parts) + ".")
+    head = ("Without the new hubs, output falls", "below today's level by the mid-2030s")
+    return svg(5, base + 80, "BP Gulf output in 2030 and 2035 by route", desc, head, out)
+
+
 def main() -> int:
     results = json.loads(RESULTS.read_text(encoding="utf-8"))
+    results["_scenarios"] = json.loads(SCENARIOS.read_text(encoding="utf-8"))
     page = before = PAGE.read_text(encoding="utf-8")
-    for name, draw in (("answer", answer), ("handover", handover), ("ranges", ranges)):
+    sc = results.pop("_scenarios")
+    draws = (("answer", answer), ("handover", handover), ("ranges", ranges),
+             ("roadmap", lambda r: roadmap(r, sc)), ("routes", lambda r: routes(r, sc)))
+    for name, draw in draws:
         block = f"<!-- gen:{name} -->\n{draw(results)}\n<!-- /gen:{name} -->"
         page, count = re.subn(rf"<!-- gen:{name} -->.*?<!-- /gen:{name} -->", lambda _: block, page, flags=re.S)
         if count != 1:

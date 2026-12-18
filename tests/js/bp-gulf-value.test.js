@@ -1,4 +1,4 @@
-/** The BP Gulf study, one main page and three appendices, must quote the saved results and stay a 2027 draft. */
+/** The BP Gulf study, one main page and four appendices, must quote the saved results and stay a 2027 draft. */
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
@@ -10,9 +10,11 @@ const PAGES = {
   A: 'bp-gulf-appendix-a-hub-by-hub-valuation',
   B: 'bp-gulf-appendix-b-method-assumptions-and-sensitivity',
   C: 'bp-gulf-appendix-c-sources-and-reconciliation',
+  D: 'bp-gulf-appendix-d-roadmap-and-alternatives',
 };
 const assets = path.join(root, 'assets/articles', main);
 const results = JSON.parse(fs.readFileSync(path.join(assets, 'results.json'), 'utf8'));
+const scenarios = JSON.parse(fs.readFileSync(path.join(assets, 'scenarios.json'), 'utf8'));
 const sources = Object.fromEntries(Object.entries(PAGES)
   .map(([key, slug]) => [key, fs.readFileSync(path.join(root, 'content/blog', `${slug}.html`), 'utf8')]));
 const docs = Object.fromEntries(Object.entries(sources).map(([key, html]) => [key, new JSDOM(html).window.document]));
@@ -31,8 +33,8 @@ test('the main article keeps the agreed size and opens with the answer and its i
   copy.querySelectorAll('header, figure, table, #appendices, .follow').forEach((node) => node.remove());
   const words = copy.textContent.split(/\s+/).filter((word) => /\w/.test(word)).length;
   expect(words).toBeGreaterThanOrEqual(500);
-  expect(words).toBeLessThanOrEqual(800);
-  expect(article.querySelectorAll('figure').length).toBeLessThanOrEqual(3);
+  expect(words).toBeLessThanOrEqual(950);
+  expect(article.querySelectorAll('figure').length).toBeLessThanOrEqual(5);
   expect(article.querySelectorAll('table').length).toBeLessThanOrEqual(1);
   expect(article.querySelector('header + .answer + figure svg.info')).not.toBeNull();
   expect(docs.main.querySelectorAll('#conditions li')).toHaveLength(5);
@@ -129,7 +131,7 @@ test('Tables B1 and B2 give the decline fits and volume cases from the study res
 });
 
 test('figures and tables are numbered in order, captioned and described, and every image exists', () => {
-  const counts = { main: [3, 0], A: [3, 3], B: [3, 3], C: [0, 1] };
+  const counts = { main: [5, 0], A: [3, 3], B: [3, 3], C: [0, 1], D: [0, 4] };
   const seen = [];
   for (const [key, doc] of Object.entries(docs)) {
     const prefix = key === 'main' ? '' : key;
@@ -187,4 +189,65 @@ test('the LinkedIn edition is about 1,300 characters, links the main page and ha
   }
   expect(post).toContain(`$${bn(low.total.npv10)} billion at $60 Brent and $${bn(high.total.npv10)} billion at $80`);
   expect(fs.existsSync(path.join(folder, 'post.png'))).toBe(true);
+});
+
+const at = (key, year) => scenarios[key].kboed.total[scenarios.years.indexOf(year)];
+const k = (value) => Math.round(value).toLocaleString('en-US');
+
+test('the summary stands alone: answer first, no links and no pointers to later sections', () => {
+  const answer = docs.main.querySelector('.answer');
+  expect(answer.querySelectorAll('a')).toHaveLength(0);
+  expect(answer.textContent).not.toMatch(/\b(below|appendix|section|figure|table|see)\b/i);
+  expect(answer.textContent).toContain(`about ${k(at('plan', 2027))},000 boe a day`);
+  expect(answer.textContent).toContain(`about ${k(at('no_new_hubs', 2035))},000 by 2035`);
+  expect(answer.textContent).toContain(`about ${k(scenarios.brownfield.kboed.added[scenarios.years.indexOf(2035)])},000 of that`);
+});
+
+test('the roadmap and route infographics show the scenario results', () => {
+  const roadmap = svg('figure-4');
+  for (const label of ['Kaskida', 'Tiber-Guadalupe', 'Thunder Horse subsea pump', 'Argos Southwest Extension']) {
+    expect(roadmap).toContain(label);
+  }
+  const routes = svg('figure-5');
+  for (const key of ['plan', 'defer', 'selldown', 'hold_by_infill', 'brownfield', 'no_new_hubs']) {
+    expect(routes).toContain(`${Math.round(at(key, 2030))} in 2030, ${Math.round(at(key, 2035))} in 2035`);
+  }
+  expect(routes).toContain(`2027 level, ${Math.round(at('plan', 2027))}`);
+});
+
+test('the alternatives text matches the scenario results', () => {
+  const body = text('main');
+  const plan = scenarios.plan;
+  const capital = (key) => round((plan.capex_2027_2035 - scenarios[key].capex_2027_2035) / 1000);
+  for (const phrase of [
+    `falls from about ${k(at('plan', 2027))},000 boe a day in 2027 to about ${k(at('no_new_hubs', 2035))},000 in 2035`,
+    `about ${Math.round(scenarios.hold_by_infill.infill_wells_2027_2035)} wells to 2035, against ${Math.round(plan.infill_wells_2027_2035)}`,
+    `BP spends $${capital('selldown')} billion less`,
+    `2035 output is about ${k(at('selldown', 2035))},000`,
+    `dips to about ${k(at('defer', 2030))},000 in 2030`,
+    `falls by $${round((plan.npv10 - scenarios.defer.npv10) / 1000)} billion, or by $${round((plan.npv10 - scenarios.late.npv10) / 1000)} billion`,
+    `Thunder Horse would be ${scenarios.producing_end_year['Thunder Horse'] - 2008} years old and Na Kika ${scenarios.producing_end_year['Na Kika'] - 2003}`,
+  ]) expect(body).toContain(phrase);
+});
+
+test('Table D2 gives every route from the scenario results', () => {
+  const rows = [...docs.D.querySelectorAll('#table-d2 tbody tr')];
+  const keys = ['plan', 'defer', 'late', 'selldown', 'hold_by_infill', 'brownfield', 'no_new_hubs'];
+  expect(rows).toHaveLength(keys.length);
+  rows.forEach((row, i) => {
+    const v = scenarios[keys[i]];
+    expect(numbers(row)).toEqual([Math.round(at(keys[i], 2030)), Math.round(at(keys[i], 2035)),
+      Number(round(v.capex_2027_2035 / 1000)), Number(round(v.npv10 / 1000))]);
+  });
+  expect(text('D')).toContain(`Atlantis alone would need about ${Math.round(scenarios.hold_by_infill.infill_wells_by_hub.Atlantis)}`);
+});
+
+test('the schema word count of each page matches its text', () => {
+  for (const key of Object.keys(PAGES)) {
+    const copy = docs[key].querySelector('article').cloneNode(true);
+    copy.querySelectorAll('header, figure, table, #appendices, .follow').forEach((node) => node.remove());
+    const words = copy.textContent.split(/\s+/).filter((word) => /\w/.test(word)).length;
+    const stated = Number(sources[key].match(/"wordCount": "(\d+)"/)[1]);
+    expect({ key, stated }).toEqual({ key, stated: words });
+  }
 });

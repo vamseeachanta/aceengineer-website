@@ -1,0 +1,7 @@
+{"title": "Workflow 1. Corroded 12 in export line: burst, collapse, corrosion defect, weight, stability",
+ "steps": [
+  {"id": "burst", "tool": "pipe_burst", "arguments": {"outside_diameter_m": 0.32385, "wall_thickness_m": 0.0127, "smys_mpa": 448.16, "smts_mpa": 530.9}},
+  {"id": "collapse", "tool": "pipe_collapse", "arguments": {"outside_diameter_m": 0.32385, "wall_thickness_m": 0.0127, "smys_mpa": 448.16, "youngs_modulus_mpa": 207000, "poisson_ratio": 0.3}},
+  {"id": "defect", "tool": "corrosion_capacity", "arguments": {"outside_diameter_in": 12.75, "wall_thickness_in": 0.5, "defect_depth_in": 0.2, "defect_length_in": 8, "smts_psi": 77000}},
+  {"id": "weight", "tool": "submerged_pipe_weight", "arguments": {"outside_diameter_m": 0.32385, "wall_thickness_m": 0.0127, "steel_density_kg_m3": 7850, "coating_density_kg_m3": 3040, "coating_thickness_m": 0.05, "contents_density_kg_m3": 100, "water_density_kg_m3": 1025}}
+ ]}

@@ -1,0 +1,22 @@
+One full LNG ship from the US Gulf Coast sold for about USD 48 million in Europe in 2025. Who got the money?
+
+At 2025 average prices, for a 174,000 m³ cargo:
+
+• US gas and fuel: USD 16.5 million
+• The terminal's fee: USD 11.2 million
+• The ship: USD 1.4 million, assuming 12 days each way
+• The margin: USD 19.0 million, to the company that bought the cargo at the terminal and resold it
+
+The margin is the largest slice, and it carries the most risk. The buyer takes the price gap between the US and the destination. If that gap falls below the cost of shipping, the buyer can cancel the cargo, but still owes the terminal its fee.
+
+The buyer also chooses where the ship goes, so cargoes follow the price. Europe took 53% of US LNG in 2024 and 68% in 2025. Asia's share halved, from 33% to 16%.
+
+Volumes have grown about thirtyfold, from 0.5 billion cubic feet a day in 2016 to 15.1 in 2025. That is about a quarter of world LNG trade.
+
+The margin shown is before turning the LNG back into gas, and 2026 prices have already moved it.
+
+Part 4 of five on LNG export terminals, with the prices, voyages and calculation in the appendix.
+
+Read Part 4: https://www.aceengineer.com/blog/where-us-lng-goes-and-what-a-cargo-is-worth.html
+
+#LNG #EnergyMarkets #Shipping #TheDeckhandChronicles

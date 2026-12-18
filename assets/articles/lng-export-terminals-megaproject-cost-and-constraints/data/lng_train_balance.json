@@ -1,0 +1,64 @@
+{
+  "cargoes_per_year": 128.45215157353886,
+  "inputs": {
+    "capacity_mtpa_per_train": {
+      "source": "Worked example: two 5 mtpa trains",
+      "value": 5.0
+    },
+    "cargo_m3": {
+      "source": "Norm LNG carrier 173,000 m3, OIES NG 137, printed p15",
+      "value": 173000
+    },
+    "driver_efficiency": {
+      "source": "Open cycle gas turbine efficiency 41%, OIES NG 137 (2018), chapter 6, printed p24",
+      "value": 0.41
+    },
+    "lng_density_kg_m3": {
+      "source": "About 45% of the density of water, M. M. Foss, Introduction to LNG, UT Center for Energy Economics (2012), p17",
+      "value": 450
+    },
+    "lng_lhv_mj_per_kg": {
+      "source": "Methane lower heating value about 50 MJ/kg, from NIST Chemistry WebBook heat of combustion less water vaporisation",
+      "value": 50.0
+    },
+    "specific_power_kwh_per_t": {
+      "source": "35 MW of shaft power per Mt/a (SPE Gulf Coast Section, KBR presentation, slide 23, https://spegcs.org/files/10086/download); 35 MW x 8,760 h / 1 Mt = 306.6 kWh/t",
+      "value": 306.6
+    },
+    "stream_days": {
+      "source": "Continuous year, so that 35 MW per Mt/a applies as stated (rule of thumb is per annual tonne)",
+      "value": 365
+    },
+    "tank_volume_m3": {
+      "source": "Industry norm 160,000 m3 full containment tank, OIES NG 137, printed p15",
+      "value": 160000
+    },
+    "tanks": {
+      "source": "A two-train 8 to 10 mtpa plant requires 2 tanks and 1 jetty, OIES NG 137, printed p13",
+      "value": 2
+    },
+    "trains": {
+      "source": "Worked example: two 5 mtpa trains",
+      "value": 2
+    }
+  },
+  "method": "digitalmodel.field_development.lng_train_energy",
+  "per_train": {
+    "capacity_mtpa": 5.0,
+    "citations": {
+      "capacity_mtpa": "Worked example: two 5 mtpa trains",
+      "driver_efficiency": "Open cycle gas turbine efficiency 41%, OIES NG 137 (2018), chapter 6, printed p24",
+      "lng_lhv_mj_per_kg": "Methane lower heating value about 50 MJ/kg, from NIST Chemistry WebBook heat of combustion less water vaporisation",
+      "specific_power_kwh_per_t": "35 MW of shaft power per Mt/a (SPE Gulf Coast Section, KBR presentation, slide 23, https://spegcs.org/files/10086/download); 35 MW x 8,760 h / 1 Mt = 306.6 kWh/t",
+      "stream_days": "Continuous year, so that 35 MW per Mt/a applies as stated (rule of thumb is per annual tonne)"
+    },
+    "fuel_heat_mw": 426.82926829268297,
+    "fuel_share_of_feed": 0.05109110636296646,
+    "fuel_t_per_h": 30.731707317073173,
+    "lng_t_per_h": 570.7762557077625,
+    "shaft_power_mw": 175.0
+  },
+  "plant_shaft_power_mw": 350.0,
+  "storage_hours": 126.144,
+  "trains": 2
+}

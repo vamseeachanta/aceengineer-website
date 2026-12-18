@@ -1,0 +1,618 @@
+{
+ "endpoint": "https://www.aceengineer.com/api/mcp",
+ "run_utc": "2026-12-17T19:12:33.284Z",
+ "tolerance": 1e-9,
+ "fixture_generated": "2026-12-11",
+ "server_commit": "845f9699e0e3a16d14aaa0ca84e7965f9f92b30d",
+ "total": 76,
+ "passed": 76,
+ "failed": 0,
+ "tools": {
+  "sn_fatigue_life": {
+   "results": 6,
+   "refusals": 1,
+   "passed": 7,
+   "failed": 0
+  },
+  "weather_window": {
+   "results": 5,
+   "refusals": 0,
+   "passed": 5,
+   "failed": 0
+  },
+  "cathodic_protection_anode_design": {
+   "results": 5,
+   "refusals": 1,
+   "passed": 6,
+   "failed": 0
+  },
+  "decline_and_eur": {
+   "results": 4,
+   "refusals": 1,
+   "passed": 5,
+   "failed": 0
+  },
+  "bsee_production_lookup": {
+   "results": 4,
+   "refusals": 2,
+   "passed": 6,
+   "failed": 0
+  },
+  "pipe_burst": {
+   "results": 5,
+   "refusals": 1,
+   "passed": 6,
+   "failed": 0
+  },
+  "submerged_pipe_weight": {
+   "results": 6,
+   "refusals": 1,
+   "passed": 7,
+   "failed": 0
+  },
+  "mooring_catenary": {
+   "results": 5,
+   "refusals": 1,
+   "passed": 6,
+   "failed": 0
+  },
+  "scatter_workability": {
+   "results": 7,
+   "refusals": 1,
+   "passed": 8,
+   "failed": 0
+  },
+  "stability_weight": {
+   "results": 9,
+   "refusals": 1,
+   "passed": 10,
+   "failed": 0
+  },
+  "pipe_collapse": {
+   "results": 4,
+   "refusals": 1,
+   "passed": 5,
+   "failed": 0
+  },
+  "corrosion_capacity": {
+   "results": 4,
+   "refusals": 1,
+   "passed": 5,
+   "failed": 0
+  }
+ },
+ "cases": [
+  {
+   "tool": "sn_fatigue_life",
+   "label": "reference case, F in air at 25 mm",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "sn_fatigue_life",
+   "label": "D with CP at 40 mm, bins both sides of the knee",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "sn_fatigue_life",
+   "label": "E free corrosion at 50 mm, half-year histogram",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "sn_fatigue_life",
+   "label": "W3 in air, a bin between 1e4 and 1e5 allowable cycles",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "sn_fatigue_life",
+   "label": "B1 at 60 mm (k = 0), FAIL",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "sn_fatigue_life",
+   "label": "C2 with CP at 30 mm",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "sn_fatigue_life",
+   "label": "refused: G at 400 MPa is low-cycle",
+   "kind": "refusal",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "weather_window",
+   "label": "reference case",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "weather_window",
+   "label": "hourly 240 points with a workability target",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "weather_window",
+   "label": "3-hourly 300 points, FAIL on duration",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "weather_window",
+   "label": "no calm point",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "weather_window",
+   "label": "half-hour steps, ties in the statistics",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "cathodic_protection_anode_design",
+   "label": "reference case, stand-off, 2010",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "cathodic_protection_anode_design",
+   "label": "coated structure, 2021, initial breakdown 0",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "cathodic_protection_anode_design",
+   "label": "short stand-off anode (L < 4r)",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "cathodic_protection_anode_design",
+   "label": "long flush-mounted anode",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "cathodic_protection_anode_design",
+   "label": "short flush-mounted anode on a flange",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "cathodic_protection_anode_design",
+   "label": "refused: more alloy than the stand-off holds",
+   "kind": "refusal",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "decline_and_eur",
+   "label": "reference case, exponential",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "decline_and_eur",
+   "label": "harmonic, noisy, with shut-in months",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "decline_and_eur",
+   "label": "exponential, stops at max_forecast_months",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "decline_and_eur",
+   "label": "exponential across a leap year",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "decline_and_eur",
+   "label": "refused: rates rise",
+   "kind": "refusal",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "bsee_production_lookup",
+   "label": "reference case, field GC478 2023 to 2024",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "bsee_production_lookup",
+   "label": "field GC478 2024 only (the worked example)",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "bsee_production_lookup",
+   "label": "field MC807 across the whole file",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "bsee_production_lookup",
+   "label": "lease G35662",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "bsee_production_lookup",
+   "label": "refused: year before the file",
+   "kind": "refusal",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "bsee_production_lookup",
+   "label": "refused: unknown code",
+   "kind": "refusal",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "pipe_burst",
+   "label": "X65, 12.75 in OD, 0.5 in wall",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "pipe_burst",
+   "label": "X65, 12.75 in OD, 1 in wall",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "pipe_burst",
+   "label": "just below D/t = 15",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "pipe_burst",
+   "label": "exactly D/t = 15",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "pipe_burst",
+   "label": "just above D/t = 15",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "pipe_burst",
+   "label": "refused: zero inside diameter",
+   "kind": "refusal",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "submerged_pipe_weight",
+   "label": "empty, single coating",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "submerged_pipe_weight",
+   "label": "flooded with seawater, single coating",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "submerged_pipe_weight",
+   "label": "operating with oil, single coating",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "submerged_pipe_weight",
+   "label": "bare pipe with oil",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "submerged_pipe_weight",
+   "label": "digitalmodel test_weight_geometry_and_reference_gravity",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "submerged_pipe_weight",
+   "label": "buoyant empty pipe",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "submerged_pipe_weight",
+   "label": "refused: coating with zero density",
+   "kind": "refusal",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "mooring_catenary",
+   "label": "digitalmodel closed form A, 60 degree fairlead angle",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "mooring_catenary",
+   "label": "digitalmodel closed form B, 150 m suspended",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "mooring_catenary",
+   "label": "line length equals the suspended arc",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "mooring_catenary",
+   "label": "100 kg/m submerged weight",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "mooring_catenary",
+   "label": "lower weight limit of 1e-6 kN/m",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "mooring_catenary",
+   "label": "refused: line just shorter than the suspended arc",
+   "kind": "refusal",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "unequal counts with Hs equal to the column limit",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "interpolate a rising and falling limit at intermediate periods",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "hold the end limits outside the curve periods",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "constant limit with fractional occurrence weights",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "all sea states operable",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "no sea states operable",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "zero total occurrence",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "scatter_workability",
+   "label": "ragged occurrence matrix",
+   "kind": "refusal",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "stability_weight",
+   "label": "lateral shortfall without passive resistance",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "stability_weight",
+   "label": "factored lift at the lateral limit",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "stability_weight",
+   "label": "qualified passive resistance reduces lateral demand",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "stability_weight",
+   "label": "passive resistance cannot prevent uplift",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "stability_weight",
+   "label": "uplift sets weight despite higher lateral utilisation",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "stability_weight",
+   "label": "uplift governs equal positive weight requirements",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "stability_weight",
+   "label": "no load",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "stability_weight",
+   "label": "zero required weight under nonzero lateral load",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "stability_weight",
+   "label": "fractional peaks with weight from the first submerged_pipe_weight case",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "stability_weight",
+   "label": "unqualified passive resistance",
+   "kind": "refusal",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "pipe_collapse",
+   "label": "X65 reference, 12.75 in OD, 0.5 in wall",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "pipe_collapse",
+   "label": "X65 thicker wall, yield pressure below elastic collapse pressure",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "pipe_collapse",
+   "label": "thin wall, custom modulus and Poisson ratio",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "pipe_collapse",
+   "label": "equal yield and elastic collapse pressures at D/t = 25",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "pipe_collapse",
+   "label": "zero bore",
+   "kind": "refusal",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "corrosion_capacity",
+   "label": "X52 single defect, hand calculation",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "corrosion_capacity",
+   "label": "zero depth gives intact capacity",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "corrosion_capacity",
+   "label": "long axial defect",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "corrosion_capacity",
+   "label": "maximum relative depth of 0.85",
+   "kind": "result",
+   "pass": true,
+   "diffs": []
+  },
+  {
+   "tool": "corrosion_capacity",
+   "label": "first binary64 depth above the limit",
+   "kind": "refusal",
+   "pass": true,
+   "diffs": []
+  }
+ ]
+}

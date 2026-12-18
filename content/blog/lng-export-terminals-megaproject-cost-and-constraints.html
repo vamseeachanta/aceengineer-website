@@ -1,0 +1,609 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="What a typical US Gulf Coast LNG export terminal costs to build, what it earns each year, and how long the export fees take to pay it back.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="One LNG export terminal in one picture: what it costs, what it earns and when it pays back">
+    <meta property="og:description" content="What a typical US Gulf Coast LNG export terminal costs to build, what it earns each year, and how long the export fees take to pay it back.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/lng-export-terminals-megaproject-cost-and-constraints.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="One LNG export terminal in one picture: what it costs, what it earns and when it pays back">
+    <meta name="twitter:description" content="What a typical US Gulf Coast LNG export terminal costs to build, what it earns each year, and how long the export fees take to pay it back.">
+
+    <title>One LNG export terminal in one picture: what it costs, what it earns and when it pays back | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": "https://www.aceengineer.com/blog/lng-export-terminals-megaproject-cost-and-constraints.html#article",
+    "headline": "One LNG export terminal in one picture: what it costs, what it earns and when it pays back",
+    "description": "What a typical US Gulf Coast LNG export terminal costs to build, what it earns each year, and how long the export fees take to pay it back.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-18",
+    "dateModified": "2026-12-18",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/lng-export-terminals-megaproject-cost-and-constraints.html",
+    "isPartOf": {
+        "@type": "CreativeWorkSeries",
+        "name": "LNG export terminals"
+    },
+    "articleSection": "Energy Street · Megaprojects",
+    "wordCount": "526"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "One LNG export terminal in one picture: what it costs, what it earns and when it pays back",
+            "item": "https://www.aceengineer.com/blog/lng-export-terminals-megaproject-cost-and-constraints.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-lng-series-reset">#ae-lng-series :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-lng-series{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-lng-series:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-lng-series[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-lng-series *{box-sizing:border-box}
+#ae-lng-series{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-lng-series a{color:var(--link);text-underline-offset:.13em}
+#ae-lng-series .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-lng-series .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-lng-series .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-lng-series h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-lng-series h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-lng-series h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-lng-series ul,#ae-lng-series ol{padding-left:1.4em}
+#ae-lng-series li{margin:.3em 0}
+#ae-lng-series li ul{margin:.2em 0}
+#ae-lng-series .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-lng-series .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-lng-series .summary h3{margin-top:12px}
+#ae-lng-series figure{margin:22px 0}
+#ae-lng-series .fig-scroll{overflow-x:auto}
+#ae-lng-series svg.chart{display:block;width:100%;min-width:780px;height:auto;border:1px solid var(--line)}
+#ae-lng-series figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-lng-series .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-lng-series table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-lng-series caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-lng-series th,#ae-lng-series td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-lng-series th:first-child,#ae-lng-series td:first-child{text-align:left}
+#ae-lng-series td.t,#ae-lng-series th.t{text-align:left}
+#ae-lng-series thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-lng-series tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-lng-series .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-lng-series .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-lng-series .masthead-line{margin:2px 0 6px}
+#ae-lng-series .tagline{margin:.4rem 0 1.6rem;text-align:center}
+#ae-lng-series .series-line{margin:.8em 0}
+#ae-lng-series .signoff{margin-top:1.2em}
+#ae-lng-series .rm{--dk-rim:var(--navy);--dk-core:#2BB2A6;--dk-surface:var(--bg);--dk-tint:var(--band);--dk-line:var(--line);--dk-kick:var(--teal);--dk-head:var(--navy);--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+#ae-lng-series .rm h2{margin-bottom:.5em}
+#ae-lng-series .rm-cat{margin:0 0 .4em;font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-lng-series .rm-c{position:relative;margin:0;font-family:system-ui,sans-serif;border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-lng-series .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px;background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-lng-series .rm-c:last-child::before{display:none}
+#ae-lng-series .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-lng-series .rm-h{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+#ae-lng-series .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px;flex:none}
+#ae-lng-series .rm .rm-h .ic{margin:-22px 0 0}
+#ae-lng-series .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-lng-series .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-lng-series .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-lng-series .rm-k{font-weight:700;color:var(--dk-kick);margin:0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em}
+#ae-lng-series .rm-c ul{margin:.2em 0 0;padding-left:1.1em}
+#ae-lng-series .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4}
+#ae-lng-series .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-lng-series .rm-now .rm-k{color:var(--dk-on-now)}
+#ae-lng-series .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-lng-series .rm-now li{font-size:.98em}
+#ae-lng-series .rm-now a{color:var(--dk-on-now)}
+#ae-lng-series .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:640px){
+#ae-lng-series .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-lng-series .rm-c{padding-top:8px}
+#ae-lng-series .rm .ic,#ae-lng-series .rm .rm-h .ic{margin:0}
+#ae-lng-series .rm-c::before,#ae-lng-series .rm-c:not(:first-child)::after{display:none}
+}
+#ae-lng-series .follow{margin-top:28px}
+#ae-lng-series svg .c-bg{fill:var(--bg)}
+#ae-lng-series svg .c-band{fill:var(--band)}
+#ae-lng-series svg .c-ink{fill:var(--ink)}
+#ae-lng-series svg .c-mut{fill:var(--muted)}
+#ae-lng-series svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-lng-series svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-lng-series svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-lng-series svg .hit{fill:transparent}
+#ae-lng-series svg .m-us{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-lng-series svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-lng-series svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-lng-series svg .open{fill:var(--bg);stroke-width:2}
+#ae-lng-series svg .m-us.open{stroke:var(--s1)}
+#ae-lng-series svg .m-au.open{stroke:var(--s2)}
+#ae-lng-series svg .m-ot.open{stroke:var(--s3)}
+#ae-lng-series svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-lng-series svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-lng-series svg .l-us{stroke:var(--s1)}
+#ae-lng-series svg .l-au{stroke:var(--s2)}
+#ae-lng-series svg .l-ot{stroke:var(--s3)}
+#ae-lng-series svg .pt:hover .hit{fill:var(--grid)}
+#ae-lng-series svg .t-lo{fill:var(--s1)}
+#ae-lng-series svg .f-us{fill:var(--s1)}
+#ae-lng-series svg .f-ot{fill:var(--s3)}
+#ae-lng-series svg .t-hi{fill:var(--s2)}
+#ae-lng-series svg .pt:hover .t-lo,#ae-lng-series svg .pt:hover .t-hi{opacity:.85}
+#ae-lng-series svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-lng-series svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-lng-series svg .b-track{fill:var(--track)}
+#ae-lng-series svg .b-bar{fill:var(--teal)}
+#ae-lng-series svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-lng-series svg .c-arrow{fill:var(--ink2)}
+#ae-lng-series svg .m-sea{fill:var(--band)}
+#ae-lng-series svg .m-land{fill:var(--track);stroke:var(--box-line);stroke-width:.5}
+#ae-lng-series svg .m-frame{fill:none;stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 2}
+#ae-lng-series svg .bb-op{fill:var(--s1);fill-opacity:.55;stroke:var(--s1);stroke-width:1.2}
+#ae-lng-series svg .bb-fid{fill:var(--s2);fill-opacity:.5;stroke:var(--s2);stroke-width:2}
+#ae-lng-series svg .bb-pre{fill:none;stroke:var(--s3);stroke-width:2;stroke-dasharray:4 2.5}
+#ae-lng-series svg .bb-dot{fill:var(--ink)}
+#ae-lng-series svg .bb-key{fill:none;stroke:var(--ink2);stroke-width:1.2}
+#ae-lng-series svg .pt:hover .bb-op,#ae-lng-series svg .pt:hover .bb-fid{fill-opacity:.85}
+#ae-lng-series svg .g-dot{fill:var(--s2);stroke:var(--bg);stroke-width:1.5}
+#ae-lng-series svg .q50{stroke:var(--ink);stroke-width:2}
+#ae-lng-series svg .q80{stroke:var(--ink);stroke-width:2;stroke-dasharray:5 3}
+#ae-lng-series svg .gate{fill:var(--note-bg);stroke:var(--teal);stroke-width:1.5}
+#ae-lng-series svg .site{fill:none;stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:6 4}
+#ae-lng-series svg .sea{fill:var(--band);stroke:none}
+#ae-lng-series svg .wall{stroke:var(--navy);stroke-width:4}
+#ae-lng-series svg .tank{fill:var(--box);stroke:var(--box-line);stroke-width:1.5}
+#ae-lng-series svg .jetty{stroke:var(--ink2);stroke-width:4}
+#ae-lng-series svg .ship{fill:var(--box-line)}
+#ae-lng-series svg .stk-a{fill:var(--teal);fill-opacity:.35;stroke:var(--bg);stroke-width:1}
+#ae-lng-series svg .stk-b{fill:var(--s1);fill-opacity:.3;stroke:var(--bg);stroke-width:1}
+#ae-lng-series svg .mk circle{fill:var(--navy)}
+#ae-lng-series svg .mk text{fill:var(--bg);font-weight:700;font-size:12px}
+#ae-lng-series .workflow{border:1px solid var(--line);background:var(--band);padding:4px 18px 10px;margin:18px 0}
+#ae-lng-series .workflow h2{border:0;margin-top:10px;padding-top:0;font-size:19px}
+#ae-lng-series .workflow ol{font:15px/1.5 system-ui,sans-serif}
+#ae-lng-series details.data{margin:8px 0 18px;font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series details.data summary{cursor:pointer;color:var(--link)}
+#ae-lng-series pre.run{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--band);border:1px solid var(--line);padding:10px 12px;overflow-x:auto;white-space:pre}
+@media print{
+#ae-lng-series figure,#ae-lng-series table{break-inside:avoid}
+#ae-lng-series h2{break-after:avoid}
+}
+#ae-lng-series .answer{font:600 19px/1.45 system-ui,sans-serif;border-left:4px solid var(--teal);background:var(--note-bg);padding:12px 16px;margin:14px 0 18px}
+#ae-lng-series svg.info{min-width:0;max-width:560px;margin:0 auto}
+#ae-lng-series svg .i-dark{fill:var(--navy)}
+#ae-lng-series svg .i-mid{fill:var(--teal);fill-opacity:.62}
+#ae-lng-series svg .i-lite{fill:var(--track);stroke:var(--ink2);stroke-width:1}
+#ae-lng-series svg .i-open{fill:var(--bg);stroke:var(--ink2);stroke-width:1}
+#ae-lng-series svg .i-on{fill:var(--bg)}
+#ae-lng-series .rm a{overflow-wrap:break-word}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-lng-series" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Megaprojects · LNG export terminals, Part 1</p>
+<p class="small">18 Dec 2026</p>
+<h1>One LNG export terminal in one picture: what it costs, what it earns and when it pays back</h1>
+<p class="masthead-line small masthead"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
+
+<p class="tagline label">Make engineering enjoyable again</p>
+
+<p class="answer">A typical new US Gulf Coast LNG export terminal costs about USD 11.8 billion to build, and about 14 years of export fees pay that back.</p>
+
+<!-- gen:fig-info-1 -->
+<figure id="figure-1" class="info-fig">
+<div class="fig-scroll"><svg class="chart info" viewBox="0 0 360 426" role="img" aria-labelledby="i1-t i1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14">
+<title id="i1-t">Figure 1. One LNG export terminal, from build cost to payback</title>
+<desc id="i1-d">A 10 mtpa US Gulf Coast plant costs about 11.8 billion 2026 US dollars to build, with an 80% range of 8.6 to 16.1 billion. It loads about 128 cargoes a year, each worth about 28 million dollars at the terminal. Each year it earns 1.29 billion dollars of fixed fees, spends 0.42 billion on operations and maintenance and keeps 0.87 billion. That repays the build in about 14 years of a 20 year contract; the range over the public fees is 12 to 19 years.</desc>
+<rect class="c-bg" width="360" height="426"/>
+<text class="c-ink" x="12.0" y="26.0" font-size="17" font-weight="700">One LNG terminal: what it costs,</text>
+<text class="c-ink" x="12.0" y="47.0" font-size="17" font-weight="700">what it earns, when it pays back</text>
+<rect class="i-dark" x="12" y="60" width="336" height="74" rx="6"/>
+<text class="i-on" x="24.0" y="81.0" font-weight="700">BUILD, ONCE</text>
+<text class="i-on" x="24.0" y="115.0" font-size="29" font-weight="700">USD 11.8 bn</text>
+<text class="i-on" x="336.0" y="81.0" text-anchor="end">10 million tonnes a year</text>
+<text class="i-on" x="336.0" y="103.0" text-anchor="end">likely range</text>
+<text class="i-on" x="336.0" y="122.0" text-anchor="end">8.6 to 16.1 bn</text>
+<path class="c-arrow" d="M168 138h24l-12 11z"/>
+<rect class="b-in" x="12" y="153" width="336" height="48" rx="6"/>
+<text class="c-ink" x="24.0" y="173.0" font-weight="700">SELL, EVERY YEAR</text>
+<text class="c-ink" x="24.0" y="192.0">about 128 cargoes, each worth USD 28 million</text>
+<path class="c-arrow" d="M168 205h24l-12 11z"/>
+<text class="c-ink" x="12.0" y="236.0" font-weight="700">WHAT THE OWNER KEEPS, USD billion a year</text>
+<text class="c-ink" x="12.0" y="260.0">Fixed fee in</text>
+<g class="pt"><title>Fixed fee in: USD 1.29 billion a year</title><rect class="i-mid" x="132.0" y="246.0" width="168.0" height="18.0"/></g>
+<text class="c-ink" x="306.0" y="260.0" font-weight="700">1.29</text>
+<text class="c-ink" x="12.0" y="284.0">Running cost</text>
+<g class="pt"><title>Running cost: USD 0.42 billion a year</title><rect class="i-open" x="245.0" y="270.0" width="55.0" height="18.0"/></g>
+<text class="c-ink" x="306.0" y="284.0" font-weight="700">0.42</text>
+<text class="c-ink" x="12.0" y="308.0">Left over</text>
+<g class="pt"><title>Left over: USD 0.87 billion a year</title><rect class="i-dark" x="132.0" y="294.0" width="113.0" height="18.0"/></g>
+<text class="c-ink" x="251.0" y="308.0" font-weight="700">0.87</text>
+<text class="c-ink" x="12.0" y="340.0" font-size="16" font-weight="700">PAID BACK IN ABOUT 14 YEARS</text>
+<text class="c-ink" x="12.0" y="358.0">of a 20-year contract (one box is one year)</text>
+<rect class="i-open" x="13.0" y="366" width="14.8" height="22"/>
+<rect class="i-dark" x="13.0" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="29.8" y="366" width="14.8" height="22"/>
+<rect class="i-dark" x="29.8" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="46.6" y="366" width="14.8" height="22"/>
+<rect class="i-dark" x="46.6" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="63.4" y="366" width="14.8" height="22"/>
+<rect class="i-dark" x="63.4" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="80.2" y="366" width="14.8" height="22"/>
+<rect class="i-dark" x="80.2" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="97.0" y="366" width="14.8" height="22"/>
+<rect class="i-dark" x="97.0" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="113.8" y="366" width="14.8" height="22"/>
+<rect class="i-dark" x="113.8" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="130.6" y="366" width="14.8" height="22"/>
+<rect class="i-dark" x="130.6" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="147.4" y="366" width="14.8" height="22"/>
+<rect class="i-dark" x="147.4" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="164.2" y="366" width="14.8" height="22"/>
+<rect class="i-dark" x="164.2" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="181.0" y="366" width="14.8" height="22"/>
+<rect class="i-dark" x="181.0" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="197.8" y="366" width="14.8" height="22"/>
+<rect class="i-dark" x="197.8" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="214.6" y="366" width="14.8" height="22"/>
+<rect class="i-dark" x="214.6" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="231.4" y="366" width="14.8" height="22"/>
+<rect class="i-dark" x="231.4" y="366" width="9.3" height="22"/>
+<rect class="i-open" x="248.2" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="265.0" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="281.8" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="298.6" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="315.4" y="366" width="14.8" height="22"/>
+<rect class="i-open" x="332.2" y="366" width="14.8" height="22"/>
+<text class="c-mut" x="12.0" y="405.0">12 to 19 years over the range of public fees.</text>
+<text class="c-mut" x="12.0" y="421.0">Before tax, interest and time to build.</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. One LNG export terminal, from build cost to payback</p>
+A typical 10 mtpa US Gulf Coast plant in 2026 dollars. Build cost: median and 80% range of a cost tool fitted to 34 public projects <a href="#ref-90">[90]</a>, <a href="#ref-101">[101]</a>. Fixed fee: USD 2.75 per MMBtu <a href="#ref-121">[121]</a> on 90% of output <a href="#ref-128">[128]</a>. Running cost: operations and maintenance at USD 0.81 per MMBtu <a href="#ref-128">[128]</a>. Cargo value: 2025 gas price plus the fee. The buyer pays for the gas, so it is left out of the owner's money. Workings: <a href="lng-series-appendix-a-construction-cost-and-overruns.html">Appendix A</a> and <a href="lng-series-appendix-c-operating-cost-exports-and-payback.html">Appendix C</a>.</figcaption>
+</figure>
+<!-- /gen:fig-info-1 -->
+
+<p class="series-line">Part 1 of the series LNG export terminals. Each part stands alone; the <a href="#road">series list</a> is at the end.</p>
+
+<h2 id="build">What the money buys</h2>
+<p>An LNG export terminal takes gas from a pipeline, cleans it, cools it to about minus 162 °C so that it turns liquid, stores it and loads it onto ships. The typical plant in <a href="#figure-1">Figure 1</a> makes 10 million tonnes a year (10 mtpa) from two production lines, called trains.</p>
+<p>The USD 11.8 billion comes from a cost model fitted to 34 public projects. Four times in five, a plant like this would land between USD 8.6 and 16.1 billion. That is a screening figure, good for comparing options and too wide for a budget.</p>
+<p>Budgets also move after the final investment decision (FID), the point where the owner commits. Five completed North American projects grew by a median of 8%. Eight completed projects elsewhere grew by a median of 17% (<a href="lng-series-appendix-a-construction-cost-and-overruns.html#s3-now">Appendix A</a>).</p>
+
+<h2 id="earn">What the terminal earns</h2>
+<p>The owner is paid mainly for cooling gas, and takes little risk on the gas price. A US contract usually charges the buyer 115% of the Henry Hub gas price, which covers the gas and the fuel, plus a fixed fee <a href="#ref-128">[128]</a>. The fixed fee pays for the plant.</p>
+<ul>
+<li><strong>Fee in:</strong> at USD 2.75 per million British thermal units (MMBtu), with 90% of output under contract, about USD 1.29 billion a year.</li>
+<li><strong>Running cost out:</strong> operations and maintenance, about USD 0.42 billion a year.</li>
+<li><strong>Left for the owner:</strong> about USD 0.87 billion a year, which repays USD 11.8 billion in about 14 years.</li>
+</ul>
+<p>Over the range of fees in the public record, USD 2.25 to 3.00, the answer runs from 19 years down to 12. Most new US contracts last 20 years <a href="#ref-68">[68]</a>, so the build is repaid inside the contract, but with little left as a return. A return of 8% a year would need a fee of about USD 3.47.</p>
+
+<h2 id="scale">Why so many are still being built</h2>
+<p>US LNG exports grew from about 0.5 billion cubic feet a day in 2016 to 15.1 in 2025 <a href="#ref-117">[117]</a>, <a href="#ref-118">[118]</a>, about a quarter of world trade <a href="#ref-121">[121]</a>. <a href="#figure-2">Figure 2</a> shows what is operating and what comes next:</p>
+<ul>
+<li><strong>Operating:</strong> about 515 mtpa at 52 sites.</li>
+<li><strong>Decided, not yet in full operation:</strong> about 327 mtpa in 36 projects, of which about 141 mtpa is in the United States.</li>
+<li><strong>Proposed, with no decision yet:</strong> about 288 mtpa in 24 projects. Many of these will not be built.</li>
+</ul>
+
+<!-- gen:fig-overall -->
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart map" viewBox="0 0 760 605" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f3-t">Figure 2. LNG export capacity worldwide: operating, sanctioned and before FID</title>
+<desc id="f3-d">World map with one bubble per plant or project, bubble area proportional to nameplate capacity in million tonnes per annum, and an enlarged panel of the US Gulf Coast. Operating: 52 entries, 514.9 mtpa in total; largest: Qatar LNG (Ras Laffan, ex-Qatargas and RasGas) 77.1, Sabine Pass LNG 30, Malaysia LNG (MLNG Bintulu) 29.3, Nigeria LNG (Bonny Island) 22.2, Yamal LNG (Sabetta) 17.4. Sanctioned, not yet in full operation: 36 entries, 326.9 mtpa in total; largest: Qatar North Field East 32, Arctic LNG 2 19.8, Golden Pass LNG 18, Rio Grande LNG Phase 1 (Trains 1 to 3) 17.6, Woodside Louisiana LNG 16.5. Before FID, in development: 24 entries, 287.9 mtpa in total; largest: Plaquemines Expansion 30, Argent LNG 25, Corpus Christi Stage 4 24, Alaska LNG 20, Coastal Bend LNG 19.2. Table B1 gives totals by region and Table B2 lists every sanctioned and pre-FID project.</desc>
+<rect class="c-bg" width="760" height="605"/>
+<defs><clipPath id="f3-cw"><rect x="10" y="46" width="740.0" height="267.8"/></clipPath><clipPath id="f3-cg"><rect x="10" y="341.8095238095238" width="384.0" height="224.0"/></clipPath></defs>
+<rect class="m-sea" x="10" y="46" width="740.0" height="267.8"/>
+<path id="lng-land-world" class="m-land" clip-path="url(#f3-cw)" d="M245.9 403.2L244.5 405.4L234.4 405.2L230.1 403.7L240.5 404.0L243.5 402.2L245.9 403.2ZM11.9 401.9L7.3 402.2L1.3 399.8L7.1 399.3L11.9 401.9ZM279.8 398.5L282.7 399.5L284.1 403.1L267.3 405.5L258.6 404.6L266.1 402.2L271.6 398.5L279.8 398.5ZM153.3 384.1L158.5 384.2L159.9 385.5L149.1 385.5L145.5 384.0L153.3 384.1ZM225.1 381.8L224.3 384.7L218.9 385.5L215.8 385.4L217.0 384.5L211.6 385.2L209.7 383.5L216.6 382.4L217.3 378.4L220.8 377.0L225.1 381.8ZM248.2 365.8L240.2 367.4L238.7 369.0L239.9 370.6L236.1 371.4L231.6 374.8L237.4 377.8L240.7 381.3L243.0 388.3L234.7 391.9L220.0 395.2L204.4 395.4L212.8 398.2L202.8 399.3L202.6 401.2L208.8 403.7L245.6 408.7L249.1 410.6L269.0 407.1L285.3 408.0L290.1 406.3L318.8 403.9L316.1 401.3L302.1 401.8L301.8 399.2L302.9 398.7L318.0 395.3L344.7 391.6L349.0 390.2L349.7 389.2L347.2 388.7L349.6 387.0L357.0 385.2L361.7 382.6L368.4 383.6L369.7 381.8L375.7 383.0L384.3 382.5L385.3 383.4L404.1 379.3L408.3 379.6L411.3 381.5L417.4 379.5L421.4 380.5L431.1 379.3L438.9 381.2L449.5 380.7L461.0 378.8L465.4 376.1L476.7 379.1L514.0 369.8L518.3 370.1L523.9 373.2L530.2 374.8L536.3 373.5L547.7 374.7L549.5 377.8L545.2 380.3L548.1 381.2L545.5 383.9L550.0 384.9L552.7 384.5L559.4 379.3L568.3 378.3L571.7 375.7L580.3 373.0L589.7 372.9L592.6 370.7L596.5 372.9L610.9 373.5L620.1 373.1L627.4 369.2L635.3 372.4L652.7 369.9L657.4 371.8L667.4 373.2L675.3 371.3L688.5 372.0L702.5 370.7L703.2 368.6L708.8 372.4L727.7 372.4L730.4 374.7L735.5 375.8L744.1 376.9L748.3 376.2L765.4 380.9L778.9 381.5L788.1 383.6L783.6 388.2L776.1 389.9L770.1 394.2L769.9 396.2L772.9 398.8L778.2 400.1L765.9 401.1L761.3 405.3L783.8 412.1L808.7 414.1L808.7 426.6L-37.0 426.6L-37.0 414.1L-34.8 412.8L-23.8 413.7L-13.4 412.2L14.5 415.7L36.9 416.3L49.7 414.9L50.2 413.8L25.1 411.7L26.8 407.9L17.4 405.7L32.0 406.2L41.9 403.9L34.6 401.6L21.0 400.9L14.6 398.5L13.8 395.8L30.4 397.0L42.7 394.8L42.4 392.2L45.4 391.8L46.8 392.6L68.2 389.7L104.7 390.1L118.2 388.3L122.1 390.7L149.4 392.0L150.7 391.0L145.0 389.2L142.3 385.7L159.6 388.1L174.2 387.4L176.3 385.6L194.5 388.6L197.2 386.9L209.9 388.7L227.6 385.4L227.9 383.4L224.9 378.9L227.5 375.2L226.7 373.3L237.9 367.0L250.1 363.8L251.5 364.4L248.2 365.8ZM226.7 341.6L233.1 343.6L232.0 344.8L228.6 344.1L225.8 345.8L223.2 345.5L216.1 343.2L210.5 339.3L218.8 342.2L223.0 338.5L224.6 338.8L226.7 341.6ZM248.3 335.2L250.2 336.2L249.5 337.1L243.3 338.0L242.1 336.9L248.3 335.2ZM727.4 311.0L734.2 311.2L733.3 316.7L729.0 317.5L725.9 311.8L725.9 310.8L727.4 311.0ZM792.3 311.3L795.2 312.3L791.6 317.0L792.5 318.2L788.6 319.1L786.7 323.0L783.7 324.7L777.4 323.7L778.3 321.1L786.5 316.2L790.2 311.4L791.8 310.3L792.3 311.3ZM796.1 300.1L797.8 302.6L797.8 301.0L801.1 304.1L805.3 303.7L804.0 307.2L802.2 307.1L799.4 312.1L797.5 313.1L796.2 312.1L797.5 310.2L796.7 308.9L794.2 308.0L796.0 306.3L796.3 303.0L791.4 296.3L795.4 298.0L796.1 300.1ZM778.5 267.2L774.6 266.1L771.2 262.4L778.5 267.2ZM503.5 247.0L504.2 252.0L502.6 252.0L502.8 254.8L496.5 273.7L492.6 275.3L489.3 273.8L487.5 267.0L490.1 262.3L489.1 256.0L490.3 253.2L494.7 252.2L498.0 249.4L501.4 243.4L503.5 247.0ZM723.1 247.5L724.0 249.3L725.5 248.4L727.4 250.3L729.8 259.7L735.6 263.0L737.5 267.6L740.0 267.8L740.4 270.3L745.6 276.4L746.6 281.2L745.0 289.5L739.0 298.9L738.3 303.1L729.6 306.9L726.2 305.4L726.6 304.2L723.2 306.3L716.3 304.5L713.8 300.0L710.3 298.8L710.6 295.9L707.3 298.0L709.8 294.2L709.6 292.4L705.3 297.1L703.5 296.1L701.3 291.8L694.4 289.1L682.2 290.8L677.7 292.6L676.4 294.8L667.5 295.0L663.1 297.5L659.9 297.4L656.1 295.5L657.7 293.3L657.7 289.4L652.1 276.5L653.2 277.5L652.4 275.3L654.2 276.9L652.2 272.4L654.0 266.3L654.2 268.0L660.0 263.8L669.8 261.4L674.8 253.7L675.8 255.7L676.8 255.2L676.0 254.1L676.8 253.0L677.8 253.5L681.1 248.6L684.4 247.6L687.4 250.1L690.4 250.3L689.9 249.0L692.7 244.6L697.3 243.6L695.5 241.6L696.8 241.3L703.7 243.9L706.5 243.0L707.6 244.2L705.3 246.4L704.2 250.4L715.3 256.7L716.8 255.9L718.8 250.5L719.8 241.1L720.7 240.2L721.3 241.4L723.1 247.5ZM678.2 239.0L675.9 239.2L677.1 237.0L685.0 234.9L678.2 239.0ZM641.0 231.1L645.6 231.3L646.1 230.3L657.7 234.8L655.0 235.7L640.2 233.4L633.4 231.2L635.0 229.0L641.0 231.1ZM742.9 228.0L738.8 230.0L734.3 228.7L737.9 228.1L738.6 226.9L738.8 228.1L740.2 228.0L742.1 226.3L741.9 224.9L743.8 225.3L742.9 228.0ZM701.0 217.8L701.7 221.7L704.1 223.1L706.0 220.6L710.8 219.1L725.5 224.2L728.8 228.0L732.7 229.4L733.3 230.7L731.1 230.9L731.7 232.5L739.9 240.0L733.3 238.9L729.0 234.1L725.9 233.1L722.5 234.5L722.8 236.2L720.9 237.1L712.7 234.2L709.1 234.9L711.6 232.3L709.9 227.8L699.9 223.5L698.3 224.8L695.9 221.8L700.0 220.3L696.5 220.3L692.5 217.4L696.9 216.0L701.0 217.8ZM680.1 211.8L676.4 214.6L668.2 214.6L667.9 216.4L670.0 218.5L675.6 216.6L671.3 219.6L675.2 227.7L673.0 227.5L674.2 225.6L671.3 225.9L670.1 221.3L668.5 222.0L668.8 228.1L666.3 227.8L666.6 223.3L664.9 221.7L667.9 213.8L669.9 212.1L674.7 213.1L680.1 211.8ZM688.2 212.5L686.8 217.3L685.6 210.9L686.4 210.0L688.2 212.5ZM634.5 228.9L631.9 228.9L626.9 225.1L617.5 210.9L609.7 202.3L614.9 202.8L622.3 210.2L624.7 210.3L629.8 214.9L628.9 216.8L635.1 222.3L634.5 228.9ZM662.8 210.8L665.4 213.0L662.6 213.3L662.0 217.0L659.7 218.6L658.7 224.6L658.4 223.7L655.7 224.8L651.9 222.5L649.1 223.3L648.3 222.2L644.8 222.0L644.5 218.9L642.1 216.2L642.1 212.0L643.5 210.4L647.0 210.8L647.5 208.8L651.3 207.9L660.1 198.9L665.9 202.4L661.5 207.6L662.8 210.8ZM682.8 195.4L683.1 198.3L682.3 200.4L681.5 198.0L680.4 199.2L680.5 202.0L677.7 200.7L677.7 197.9L676.3 196.7L672.3 198.3L676.0 194.7L676.8 195.8L680.6 194.0L680.5 192.2L682.4 193.3L682.8 195.4ZM576.7 200.6L574.6 201.1L573.5 199.3L574.2 192.1L578.0 197.5L576.7 200.6ZM670.9 171.7L673.1 171.7L673.7 175.0L671.7 177.7L671.8 181.5L677.1 182.8L677.4 185.7L674.7 183.3L674.1 184.2L672.5 182.8L669.3 182.6L670.1 181.0L667.9 180.0L667.5 176.7L668.5 177.5L669.5 171.7L670.9 171.7ZM215.4 168.5L221.5 169.0L225.4 171.4L224.5 172.4L219.9 171.8L218.1 173.8L215.9 172.4L212.2 172.8L211.2 171.3L216.0 171.3L213.4 169.0L215.4 168.5ZM645.1 171.3L643.1 172.4L641.1 171.7L641.1 169.6L646.1 168.0L645.1 171.3ZM198.7 161.7L211.6 167.5L203.2 168.5L204.8 167.2L202.3 166.4L200.9 164.4L193.7 163.0L192.8 162.5L193.7 162.0L186.3 163.7L192.6 160.7L198.7 161.7ZM670.5 161.6L669.5 163.5L668.0 159.8L671.3 155.7L672.4 156.4L670.5 161.6ZM422.3 125.3L421.3 129.1L415.1 126.8L415.4 125.6L422.3 125.3ZM407.5 118.3L408.9 120.0L408.6 123.1L406.6 123.7L405.0 118.9L407.5 118.3ZM717.1 127.9L715.3 132.6L708.2 133.8L704.9 136.5L703.3 135.6L703.2 133.9L693.6 135.5L696.0 137.3L694.4 141.3L692.9 142.2L691.7 141.3L692.3 139.2L689.9 136.9L697.4 131.9L704.6 131.7L707.1 127.5L708.6 128.6L713.4 125.4L715.5 118.4L718.0 117.9L719.2 121.2L717.1 127.9ZM723.9 111.4L727.3 110.9L727.8 113.5L724.3 114.2L722.2 116.5L718.5 114.9L717.3 117.5L714.7 117.5L714.3 115.2L715.5 113.4L718.0 113.2L719.4 108.1L723.9 111.4ZM95.7 101.2L90.7 100.4L85.0 97.7L84.3 95.9L90.4 97.0L95.7 101.2ZM254.0 96.1L252.4 98.1L254.0 97.3L255.6 97.8L254.7 98.6L260.2 99.4L259.5 101.2L261.2 100.8L262.2 103.5L261.2 105.5L258.6 105.2L258.5 103.0L255.7 105.0L254.3 104.9L256.0 103.8L253.7 103.3L246.6 103.3L247.7 101.8L246.7 101.2L251.1 96.0L254.6 93.9L255.7 93.9L254.0 96.1ZM723.3 95.9L725.7 100.1L722.2 99.3L720.8 102.7L723.1 105.1L723.0 106.8L721.2 105.3L719.7 107.1L719.9 95.5L718.5 93.1L718.7 89.9L720.9 88.8L720.0 87.7L721.0 87.4L723.3 95.9ZM369.9 92.4L362.4 93.4L364.3 91.0L363.1 88.6L370.1 85.5L372.6 87.0L369.9 92.4ZM378.8 77.4L376.3 79.9L381.3 79.6L378.5 83.7L381.0 83.8L387.0 90.8L389.8 91.2L388.3 93.4L389.3 94.7L373.5 97.8L372.3 97.3L377.9 94.3L373.5 93.0L376.0 92.3L374.7 91.0L375.1 89.5L378.6 89.7L378.9 88.3L374.5 86.4L374.0 84.1L372.7 85.2L371.4 81.7L374.1 77.4L378.8 77.4ZM185.8 60.9L197.7 65.4L195.6 66.2L190.6 64.6L185.0 67.0L184.1 65.6L181.0 65.9L183.0 64.7L184.1 60.7L185.8 60.9ZM351.8 59.0L351.2 60.5L353.9 62.1L342.0 66.0L332.4 64.9L334.7 63.9L329.6 62.7L333.7 61.6L328.7 61.0L330.3 59.5L333.9 59.1L337.5 60.7L341.1 59.4L351.8 59.0ZM-25.3 58.7L-23.7 59.3L-24.2 57.6L-17.9 58.0L-13.3 60.1L-19.4 61.4L-20.4 64.2L-28.1 61.6L-33.1 61.5L-34.4 60.7L-33.9 59.8L-36.7 60.4L-35.6 61.5L-37.0 62.5L-37.0 53.1L-25.1 57.3L-25.3 58.7ZM161.2 52.8L159.7 53.6L151.4 52.1L155.1 50.4L161.2 52.8ZM173.2 51.9L173.2 54.3L176.3 52.4L179.1 53.9L178.4 55.7L180.7 57.3L184.8 53.6L185.0 51.0L191.8 51.5L194.9 52.7L193.3 55.1L195.0 56.3L194.7 57.5L190.1 59.1L184.4 58.8L180.7 63.0L174.7 64.7L172.8 65.7L172.6 67.2L167.0 69.4L164.5 72.1L163.5 76.7L166.9 77.1L169.0 81.0L172.3 80.6L186.2 85.2L192.6 85.6L193.0 90.0L198.1 94.8L201.2 91.7L198.3 86.7L202.1 85.6L206.1 82.3L204.3 78.8L201.4 77.0L204.2 74.5L202.4 68.7L212.4 68.5L218.2 71.5L222.4 71.7L223.1 76.6L226.9 78.4L230.4 77.1L234.2 73.4L241.6 81.3L240.7 82.8L251.2 86.8L252.1 88.8L254.9 90.0L255.1 92.6L244.9 97.1L229.9 97.1L218.8 105.2L224.6 101.7L233.0 99.5L235.1 100.6L232.9 102.2L234.4 106.5L241.3 107.4L243.7 104.7L245.4 107.3L232.3 112.8L230.5 112.7L230.4 110.7L234.5 108.7L228.1 109.1L228.6 109.9L219.8 114.1L219.5 115.7L221.5 117.3L212.7 119.0L216.8 119.0L212.1 119.4L209.9 123.7L208.4 122.3L209.5 124.9L207.5 127.7L208.0 126.0L206.5 123.2L206.6 125.7L205.1 125.3L206.6 126.1L208.0 131.6L194.8 141.3L194.9 144.6L197.8 152.0L197.0 155.9L195.2 155.9L193.9 154.4L191.2 149.6L191.1 146.8L188.3 144.5L185.9 145.5L182.9 143.7L176.4 143.9L175.4 144.2L176.3 146.3L174.1 146.7L165.4 145.3L159.0 148.6L157.1 150.8L157.7 154.4L156.0 162.4L159.7 169.8L164.0 172.5L169.7 171.2L172.6 169.9L173.8 165.8L181.4 164.5L181.8 166.2L179.5 172.2L178.4 171.7L178.3 176.3L177.0 177.8L186.2 177.6L189.9 179.3L189.0 189.1L192.7 194.0L194.6 194.5L198.9 192.6L205.4 194.8L208.1 193.0L209.9 189.1L213.4 188.8L217.3 185.9L218.8 186.7L216.8 188.3L217.4 193.8L219.0 192.0L218.1 189.4L221.1 188.4L221.6 186.6L225.7 190.4L230.3 190.1L233.4 191.5L234.8 190.1L240.5 190.0L238.5 190.7L239.3 191.8L243.0 193.1L243.3 195.0L247.0 196.3L251.6 201.1L259.1 201.6L265.3 205.3L267.2 210.7L268.5 211.1L266.8 214.6L267.5 215.3L271.7 215.7L271.7 218.1L273.5 216.5L280.4 218.8L281.1 221.5L283.9 220.7L292.0 221.9L298.4 226.5L302.2 227.2L304.3 232.4L303.3 236.3L295.0 245.8L293.6 257.1L289.7 266.7L287.2 269.1L281.0 270.0L273.9 273.6L271.9 275.9L271.0 282.5L259.5 296.0L253.8 297.0L248.6 294.8L248.4 296.0L251.4 298.0L252.5 301.8L250.2 304.8L246.7 306.1L239.4 306.4L239.9 310.7L238.5 311.5L232.9 311.6L233.2 314.0L236.1 313.9L236.8 315.1L232.8 317.3L231.8 321.0L227.8 322.1L227.1 323.9L231.7 326.1L230.8 328.2L223.4 334.3L225.8 338.1L219.4 339.4L219.1 341.6L209.8 337.9L208.2 329.5L211.7 325.4L208.2 324.7L210.4 322.6L211.2 318.7L213.8 319.6L215.0 314.7L213.5 314.1L212.7 317.0L211.3 316.7L213.9 307.4L213.0 302.4L214.0 302.3L218.0 291.3L217.9 282.9L219.3 280.1L221.1 261.6L220.6 258.3L218.0 255.9L207.3 249.6L198.5 232.0L195.0 229.6L195.8 228.5L194.6 226.3L198.5 221.4L195.7 220.4L195.8 217.6L197.7 213.3L200.6 211.9L201.6 209.0L204.7 206.1L202.2 195.6L199.0 194.2L196.8 196.1L197.9 197.4L195.8 198.2L195.4 196.8L189.7 195.3L186.2 191.4L185.9 192.7L184.6 191.8L184.5 189.1L179.9 184.8L180.3 183.9L171.6 182.4L163.4 177.1L159.0 178.4L142.7 172.2L138.1 168.3L138.6 164.8L136.8 161.7L129.2 155.1L129.1 153.0L122.2 147.1L120.1 141.9L118.4 141.0L116.2 140.4L116.5 144.3L123.7 152.5L125.9 158.1L128.8 160.3L127.4 161.5L122.3 157.0L122.1 154.0L115.6 150.0L117.7 148.0L114.5 145.7L110.3 137.5L107.4 135.2L102.5 133.8L93.6 120.4L93.3 114.7L94.8 108.2L93.0 102.0L96.6 102.3L97.9 104.5L97.3 100.0L86.5 95.7L85.5 92.2L82.5 91.2L82.1 89.3L75.8 84.8L70.9 78.6L64.9 78.4L57.3 75.3L40.3 72.1L37.7 72.6L38.1 74.2L29.5 76.2L30.2 72.5L32.7 71.8L32.0 71.2L24.0 75.7L25.8 76.9L23.6 78.5L13.7 83.6L-1.3 87.3L15.4 79.9L17.0 76.7L12.2 77.9L9.2 76.4L5.4 77.3L5.6 75.1L1.0 74.7L-4.4 70.7L-0.7 66.8L8.2 65.3L6.4 63.9L8.2 62.9L-1.7 63.7L-9.1 60.9L-0.5 58.7L1.4 58.7L1.1 59.9L6.1 59.8L-5.9 54.6L-4.6 53.3L2.6 52.2L5.5 49.9L18.0 47.5L23.3 49.1L48.6 50.3L65.2 53.3L81.0 50.3L82.6 51.2L84.8 49.6L90.4 51.9L93.6 50.3L93.9 52.1L100.5 51.2L115.1 53.3L118.3 54.5L115.0 55.6L127.6 55.4L130.1 56.9L132.7 55.7L130.3 54.7L131.8 53.9L136.5 53.5L147.5 56.2L154.6 55.9L154.3 54.5L156.4 54.0L160.1 54.8L160.0 57.1L161.5 55.2L163.5 55.3L164.5 52.9L159.2 50.5L159.4 47.9L162.2 46.2L167.7 47.6L170.9 50.3L168.8 51.4L173.2 51.9ZM117.7 43.4L116.5 44.5L121.7 43.7L125.0 44.9L127.6 43.7L131.7 46.8L132.9 45.8L131.2 43.4L135.6 43.5L138.3 44.4L140.5 48.4L148.7 50.7L148.4 51.7L144.5 51.9L146.0 52.8L145.2 53.6L137.0 52.6L119.7 54.1L113.1 52.6L110.2 50.8L121.8 49.8L108.9 49.4L107.7 48.6L113.1 47.6L105.4 47.0L109.0 44.3L117.7 43.4ZM206.5 43.4L199.1 44.3L195.9 42.9L197.1 41.9L202.5 42.1L206.5 43.4ZM182.5 43.3L184.4 44.8L186.5 42.9L192.5 41.9L196.5 44.3L196.2 45.9L203.1 44.2L211.5 46.5L211.8 47.6L216.2 47.0L226.3 50.4L228.5 52.6L224.2 53.7L240.6 58.1L235.7 62.4L229.1 59.2L226.1 59.5L225.8 60.8L232.4 63.9L233.9 66.2L233.2 67.9L224.3 65.4L230.4 69.7L219.0 67.4L210.1 63.2L203.3 64.3L201.3 63.5L202.9 61.7L212.1 61.4L211.4 60.5L215.2 57.1L214.5 56.0L205.3 53.3L206.8 52.7L200.4 50.3L194.9 51.3L177.5 49.7L175.6 48.9L178.0 47.8L174.7 47.8L174.0 45.4L178.2 42.4L184.2 41.8L182.5 43.3ZM150.1 41.7L157.1 41.9L157.7 42.5L155.5 43.7L159.1 44.7L158.7 46.8L152.5 47.5L145.1 44.8L149.9 44.3L147.3 42.8L150.1 41.7ZM166.9 44.2L164.4 46.0L161.7 45.9L160.3 42.6L163.9 41.0L173.2 41.6L166.9 44.2ZM102.9 47.4L96.7 48.6L90.0 46.3L94.7 42.1L92.4 40.6L109.7 40.9L114.5 42.5L105.8 44.8L102.9 47.4ZM740.0 38.8L737.3 39.7L729.1 38.6L740.0 38.8ZM166.0 39.0L164.7 39.9L158.4 39.1L163.1 37.4L166.0 39.0ZM726.7 37.6L724.9 39.4L712.3 39.9L707.6 38.3L708.9 36.7L712.0 36.3L726.7 37.6ZM154.5 34.9L156.3 36.0L155.3 39.0L145.1 37.6L144.9 35.8L154.5 34.9ZM131.7 36.1L137.1 36.7L137.6 37.8L136.1 38.9L118.7 40.4L118.4 39.6L123.3 38.6L109.3 38.4L114.8 35.5L129.6 37.8L126.3 35.6L128.4 34.7L131.7 36.1ZM521.0 49.0L512.0 48.9L507.1 47.2L506.8 46.0L509.2 45.5L509.1 44.2L513.7 42.2L511.6 41.9L517.2 39.8L516.6 38.8L529.6 36.0L546.0 34.4L547.6 35.3L523.3 40.6L516.1 45.1L516.5 47.1L521.0 49.0ZM163.5 34.0L170.7 34.8L172.7 35.5L172.2 36.4L176.3 37.5L195.3 37.3L198.3 39.1L178.8 40.4L168.8 39.3L167.7 36.9L165.3 35.9L157.7 34.8L158.6 33.9L163.5 34.0ZM112.9 32.7L112.6 34.5L110.8 35.4L97.3 36.3L106.1 33.1L112.9 32.7ZM637.2 34.3L637.8 35.5L646.8 34.9L654.0 37.0L653.4 38.2L642.9 40.9L651.4 41.3L652.6 42.9L657.4 41.9L675.3 43.7L675.4 41.9L684.2 42.3L688.0 43.6L689.0 45.1L687.7 46.0L694.3 48.8L696.6 46.4L700.3 47.4L714.5 47.2L712.8 45.0L715.9 44.0L737.1 45.5L745.2 48.7L759.4 48.7L761.3 49.6L761.1 51.4L764.0 52.0L780.2 51.7L784.3 53.8L787.2 53.0L785.3 51.5L786.3 50.5L805.4 52.1L808.7 53.1L808.7 62.5L802.6 63.4L807.5 68.2L793.9 70.3L786.0 74.5L782.7 72.9L776.5 74.7L775.5 73.8L770.1 74.5L766.5 78.3L769.2 79.8L768.9 83.2L766.7 83.3L765.7 85.3L766.7 86.3L762.6 87.5L761.8 90.2L758.3 90.7L757.6 93.1L754.2 95.3L751.0 85.0L752.1 81.8L754.3 79.3L757.9 78.7L770.4 71.5L772.2 68.2L769.4 68.4L768.0 70.3L762.0 72.9L760.1 70.0L754.0 70.8L748.2 74.8L750.1 76.2L741.2 77.1L741.4 75.4L737.7 75.0L734.8 76.2L719.9 76.4L703.3 86.6L707.0 86.9L710.4 88.8L714.5 87.8L717.9 90.4L718.0 92.4L716.2 94.8L714.9 101.3L710.6 106.4L702.7 113.2L699.6 114.6L696.6 113.5L691.2 116.6L690.6 119.1L685.5 121.7L685.1 123.0L690.0 128.7L689.1 132.7L683.0 134.4L682.2 128.9L683.9 128.5L682.3 126.5L678.8 125.6L680.3 122.2L677.8 121.3L670.2 123.8L672.9 120.2L671.6 118.9L665.5 122.9L663.2 123.1L662.0 124.1L665.2 127.2L667.1 127.8L669.7 126.2L673.3 127.2L673.7 128.4L670.4 129.0L665.8 133.1L668.3 134.4L672.3 140.7L672.2 142.4L670.7 143.1L672.7 145.1L671.7 148.8L670.4 149.0L664.6 157.5L658.1 161.6L646.1 164.9L645.3 167.4L644.0 167.5L644.0 164.9L640.8 164.1L634.6 168.7L634.1 170.4L641.7 179.2L642.7 183.6L642.4 187.7L632.9 194.9L632.7 191.8L629.0 190.2L626.9 186.5L622.7 185.5L623.1 183.6L621.0 183.6L619.0 193.4L620.5 193.5L621.9 197.7L627.7 202.2L630.7 212.1L629.1 212.3L624.1 208.7L621.0 200.0L617.3 195.5L616.9 196.8L617.9 188.3L614.1 175.4L609.9 178.2L607.1 177.5L607.5 172.4L600.6 161.7L598.5 161.6L597.9 163.8L590.2 164.6L589.1 167.8L585.7 169.4L579.0 176.2L574.6 177.8L573.5 190.8L568.0 196.4L565.8 194.2L558.6 177.6L556.5 165.0L551.4 166.1L548.3 163.2L549.5 162.4L548.8 161.5L544.3 158.9L541.8 155.4L530.3 156.2L520.7 154.7L518.6 151.4L514.4 152.9L506.9 149.7L503.6 144.3L498.6 144.7L500.5 150.1L503.7 152.4L505.2 157.0L505.7 154.0L507.1 154.5L507.5 158.7L512.8 158.5L518.3 153.1L519.4 158.2L523.8 159.8L526.4 162.7L521.7 167.6L521.4 170.6L515.7 174.7L508.9 176.7L508.4 178.5L500.2 182.3L488.0 185.4L485.9 179.4L486.1 175.7L477.8 165.1L476.3 159.5L473.9 158.1L468.4 149.2L467.2 149.2L467.9 145.8L465.6 150.2L462.0 145.0L469.7 158.9L469.3 160.9L472.5 163.5L473.9 171.4L476.1 172.9L478.1 177.7L487.6 186.0L486.2 187.6L490.7 190.6L505.9 186.9L505.8 190.1L498.0 205.2L480.5 221.2L478.0 226.1L477.0 230.4L478.5 231.2L477.9 235.1L481.0 240.4L481.7 249.7L478.5 254.4L473.8 256.5L467.6 261.6L469.5 270.8L462.4 275.6L463.2 276.7L461.5 282.7L452.2 292.1L446.4 294.9L438.9 294.7L432.0 296.9L429.1 295.3L428.0 291.8L428.7 289.5L421.6 278.8L419.4 267.1L413.6 257.6L413.5 252.2L417.9 243.4L418.0 240.3L413.9 227.0L406.5 217.8L408.9 207.9L408.0 206.4L405.8 203.9L399.7 205.1L396.0 200.4L390.3 200.7L381.3 204.1L374.9 203.0L368.2 204.9L364.7 203.8L356.7 198.1L351.0 189.6L346.9 186.6L346.6 183.2L344.5 180.5L347.2 177.2L347.9 172.6L346.0 163.7L352.0 153.5L363.4 144.8L362.8 141.9L364.0 138.7L369.6 135.0L371.9 131.1L380.8 132.5L389.3 129.1L408.2 127.4L409.9 127.7L409.8 128.9L411.9 128.5L410.8 129.6L411.6 131.3L410.2 135.8L421.7 139.3L422.8 141.4L430.7 144.0L433.0 142.3L433.2 139.4L436.5 138.0L453.8 142.6L458.7 141.0L461.0 142.5L465.2 142.4L467.1 141.0L470.4 133.8L470.8 129.0L467.4 128.7L462.2 130.3L460.3 129.1L455.6 130.2L450.8 129.0L447.7 125.4L448.8 123.5L447.4 122.4L450.0 120.2L453.6 120.1L454.6 118.3L459.1 118.6L464.6 116.4L468.5 116.4L476.0 118.9L480.7 118.8L483.8 116.6L483.2 114.9L472.0 108.9L475.7 106.5L474.4 105.6L477.8 104.1L468.0 106.4L468.1 107.9L471.7 108.3L471.2 109.2L465.5 110.9L464.2 110.5L464.7 109.4L462.1 108.7L464.8 107.4L464.1 106.9L458.1 105.7L455.5 109.3L453.6 109.6L450.9 115.1L453.6 118.7L450.8 118.8L447.8 120.8L447.1 119.2L444.4 118.9L441.6 119.6L443.2 120.9L442.0 121.3L439.0 120.6L442.3 126.7L440.2 126.1L440.9 127.3L439.4 127.5L440.3 129.6L438.7 129.6L436.8 128.6L435.5 125.1L431.5 120.6L431.8 117.1L423.5 112.9L420.9 109.2L418.6 109.9L418.6 108.0L416.7 107.7L414.8 108.5L415.4 111.6L421.4 116.6L423.3 116.6L423.2 117.6L429.3 120.8L428.8 121.6L425.5 120.1L424.5 121.6L426.2 122.5L425.9 123.8L423.7 125.9L422.7 126.1L423.7 123.6L422.1 121.1L414.3 117.2L410.6 114.3L409.8 112.0L406.8 110.9L401.2 113.8L393.2 113.9L393.0 116.7L387.8 118.8L385.2 122.8L386.1 124.1L380.8 129.0L375.6 129.0L373.2 130.7L370.6 128.4L365.0 128.5L365.1 125.2L363.5 124.1L365.3 119.4L363.8 114.1L367.1 112.4L381.4 113.1L382.6 111.7L383.1 107.1L378.9 103.4L375.3 102.5L375.1 100.8L382.1 100.9L381.3 98.2L383.5 99.2L389.0 97.4L389.7 95.5L394.9 93.9L396.9 90.4L404.9 89.4L406.5 88.2L404.9 84.7L405.9 81.0L410.7 79.5L410.0 81.5L411.5 82.5L408.5 84.8L409.2 86.9L411.6 88.3L415.3 87.2L419.0 88.8L427.3 86.3L432.1 87.3L435.8 85.5L435.4 81.8L436.6 80.3L438.8 79.5L440.7 81.2L442.5 81.2L443.3 78.0L440.9 77.5L440.7 76.1L451.6 75.4L454.3 74.1L451.8 73.0L439.6 74.5L436.0 72.5L436.5 70.2L435.3 68.1L436.5 66.7L445.5 62.2L442.0 60.1L438.0 60.8L435.7 62.4L436.1 63.8L427.8 67.7L426.1 71.0L430.0 74.0L427.9 76.7L425.4 77.2L423.2 83.4L420.3 83.1L419.0 85.0L416.3 85.1L410.2 75.4L405.6 78.2L402.4 78.7L399.2 77.5L397.6 69.6L410.6 63.6L420.5 55.8L430.9 51.1L440.0 50.2L443.5 48.3L452.1 47.9L459.4 49.6L456.4 50.3L458.9 51.7L461.4 50.9L480.5 55.6L482.5 58.2L479.9 59.5L476.0 60.1L463.8 58.6L467.6 60.3L468.0 63.8L472.8 65.1L471.7 63.0L473.2 62.1L478.9 63.6L480.9 63.0L479.3 61.3L484.8 59.0L489.1 59.9L490.5 58.3L488.5 56.9L489.7 55.5L487.9 54.1L494.5 54.8L495.9 56.1L492.9 56.4L492.9 57.7L494.8 58.5L512.1 53.4L513.8 53.5L511.5 54.9L524.0 53.3L526.7 54.7L529.4 53.2L526.9 51.8L528.1 51.1L546.8 55.2L548.4 53.9L543.1 52.0L543.9 50.9L542.5 48.3L546.9 46.2L548.4 44.0L556.4 44.2L556.9 45.5L554.7 47.4L556.9 49.8L556.3 53.0L558.9 54.4L553.3 59.3L556.0 59.7L562.2 56.0L560.8 54.6L561.9 53.1L559.3 52.9L558.8 51.6L560.7 49.2L557.6 47.3L561.8 45.7L561.3 44.1L563.7 45.3L562.7 47.6L565.3 48.0L564.2 46.3L568.1 45.4L577.3 46.6L575.2 44.6L575.0 42.1L589.8 41.4L587.9 40.2L590.7 38.7L622.6 35.6L625.5 33.6L631.0 32.6L635.1 33.4L631.9 33.9L637.2 34.3ZM443.9 32.3L434.6 32.7L436.2 32.0L434.8 31.3L439.6 30.8L443.9 32.3ZM160.7 31.8L155.4 31.7L154.2 29.9L161.4 30.9L160.7 31.8ZM150.8 31.2L151.7 32.1L138.8 31.0L141.1 30.3L138.1 28.9L150.8 31.2ZM632.7 31.2L619.5 32.1L625.7 28.7L633.4 30.2L632.7 31.2ZM428.7 27.9L436.5 29.6L430.6 30.6L426.1 34.7L423.2 34.8L418.2 33.4L420.3 32.5L412.2 29.9L410.4 28.0L425.8 27.1L428.7 27.9ZM445.7 26.2L450.3 27.1L440.0 28.6L426.7 26.5L445.7 26.2ZM506.0 25.9L497.7 27.2L495.1 26.6L496.5 25.9L491.2 25.8L503.4 25.0L506.0 25.9ZM620.7 29.8L609.0 29.5L600.1 26.4L611.3 24.3L621.2 27.7L620.7 29.8ZM181.4 28.0L184.3 28.8L172.6 31.4L167.7 31.1L165.2 30.1L167.0 28.7L162.8 28.7L158.7 26.8L164.3 24.9L163.3 24.4L168.8 24.2L179.6 26.5L181.4 28.0ZM225.0 19.9L240.5 21.7L226.9 23.7L232.0 23.7L218.7 27.7L205.2 28.8L208.4 29.1L206.8 29.5L208.8 30.7L198.5 33.8L202.9 34.8L196.6 36.2L175.6 35.5L175.3 34.4L179.7 33.8L178.5 32.1L186.2 33.0L179.2 31.0L186.0 28.7L181.7 26.6L193.6 26.1L180.1 26.0L170.7 22.8L185.0 21.0L190.5 21.8L192.3 20.5L199.6 19.9L225.0 19.9ZM322.2 18.9L336.9 20.8L312.1 22.5L332.1 22.3L334.0 23.1L331.4 24.5L348.8 22.7L357.2 24.2L338.8 26.8L344.2 26.9L339.6 30.1L339.7 32.8L342.5 34.3L334.9 35.1L339.3 36.4L339.8 38.4L337.3 38.6L340.4 40.6L335.2 40.8L337.9 41.7L337.1 42.6L330.5 42.9L333.5 45.6L327.6 45.2L333.9 47.2L334.8 49.1L330.6 49.6L325.9 47.3L326.7 48.9L323.9 50.2L333.4 50.4L320.7 54.3L311.2 55.1L305.5 58.5L292.4 61.4L289.1 66.0L285.3 67.9L286.2 69.7L284.0 74.0L272.5 72.2L264.6 65.7L263.1 62.0L259.8 59.9L260.7 58.1L259.1 57.3L261.4 54.6L264.9 53.7L266.4 50.9L260.3 52.4L257.4 51.6L258.2 48.8L265.1 49.4L254.7 46.8L257.3 44.6L248.2 37.7L241.9 36.4L225.0 36.5L218.1 34.2L229.0 33.4L213.7 31.8L214.0 30.9L231.5 28.6L232.4 27.8L226.1 26.9L239.7 24.1L238.7 23.0L251.5 22.1L261.3 22.8L267.5 21.5L281.3 23.3L275.7 22.0L276.0 21.0L283.9 19.6L322.2 18.9Z"/>
+<rect class="m-frame" x="155.2" y="142.3" width="22.6" height="13.2"/>
+<g class="pt"><title>Plaquemines Expansion, United States: 30 mtpa, before fid, in development</title><circle class="bb-pre" cx="174.6" cy="145.6" r="16.4"/></g>
+<g class="pt"><title>Argent LNG, United States: 25 mtpa, before fid, in development</title><circle class="bb-pre" cx="174.0" cy="146.8" r="15.0"/></g>
+<g class="pt"><title>Corpus Christi Stage 4, United States: 24 mtpa, before fid, in development</title><circle class="bb-pre" cx="157.4" cy="149.6" r="14.7"/></g>
+<g class="pt"><title>Alaska LNG, United States: 20 mtpa, before fid, in development</title><circle class="bb-pre" cx="30.3" cy="72.6" r="13.4"/></g>
+<g class="pt"><title>Coastal Bend LNG, United States: 19.2 mtpa, before fid, in development</title><circle class="bb-pre" cx="157.3" cy="149.7" r="13.1"/></g>
+<g class="pt"><title>Rovuma LNG, Mozambique: 18.6 mtpa, before fid, in development</title><circle class="bb-pre" cx="481.2" cy="240.6" r="12.9"/></g>
+<g class="pt"><title>Saguaro Energia LNG, Mexico: 14.1 mtpa, before fid, in development</title><circle class="bb-pre" cx="121.1" cy="144.9" r="11.3"/></g>
+<g class="pt"><title>Sabine Pass Expansion Phase 2, United States: 13 mtpa, before fid, in development</title><circle class="bb-pre" cx="165.4" cy="145.3" r="10.8"/></g>
+<g class="pt"><title>Ksi Lisims LNG, Canada: 12 mtpa, before fid, in development</title><circle class="bb-pre" cx="80.1" cy="85.9" r="10.4"/></g>
+<g class="pt"><title>Energia Costa Azul Phase 2, Mexico: 12 mtpa, before fid, in development</title><circle class="bb-pre" cx="111.3" cy="139.9" r="10.4"/></g>
+<g class="pt"><title>CP2 LNG Expansion, United States: 11.7 mtpa, before fid, in development</title><circle class="bb-pre" cx="166.6" cy="145.2" r="10.3"/></g>
+<g class="pt"><title>Browse to North West Shelf, Australia: 11.4 mtpa, before fid, in development</title><circle class="bb-pre" cx="660.2" cy="263.5" r="10.1"/></g>
+<g class="pt"><title>Tanzania LNG, Tanzania: 10 mtpa, before fid, in development</title><circle class="bb-pre" cx="479.2" cy="238.6" r="9.5"/></g>
+<g class="pt"><title>Abadi LNG, Indonesia: 9.5 mtpa, before fid, in development</title><circle class="bb-pre" cx="694.2" cy="233.9" r="9.2"/></g>
+<g class="pt"><title>Magnolia LNG, United States: 8.8 mtpa, before fid, in development</title><circle class="bb-pre" cx="166.7" cy="144.4" r="8.9"/></g>
+<g class="pt"><title>Amigo LNG, Mexico: 8.7 mtpa, before fid, in development</title><circle class="bb-pre" cx="125.4" cy="149.6" r="8.8"/></g>
+<g class="pt"><title>Olokola LNG, Nigeria: 8 mtpa, before fid, in development</title><circle class="bb-pre" cx="396.0" cy="200.2" r="8.5"/></g>
+<g class="pt"><title>Cameron LNG Train 4, United States: 6.75 mtpa, before fid, in development</title><circle class="bb-pre" cx="166.6" cy="144.6" r="7.8"/></g>
+<g class="pt"><title>Rio Grande LNG Train 6, United States: 6 mtpa, before fid, in development</title><circle class="bb-pre" cx="157.4" cy="154.0" r="7.3"/></g>
+<g class="pt"><title>Freeport LNG Train 4, United States: 5 mtpa, before fid, in development</title><circle class="bb-pre" cx="162.0" cy="147.2" r="6.7"/></g>
+<g class="pt"><title>Delfin FLNG 2, United States: 4.4 mtpa, before fid, in development</title><circle class="bb-pre" cx="166.0" cy="146.8" r="6.3"/></g>
+<g class="pt"><title>Texas LNG, United States: 4 mtpa, before fid, in development</title><circle class="bb-pre" cx="157.2" cy="154.1" r="6.0"/></g>
+<g class="pt"><title>Gulfstream LNG, United States: 4 mtpa, before fid, in development</title><circle class="bb-pre" cx="175.0" cy="145.7" r="6.0"/></g>
+<g class="pt"><title>UTM Offshore FLNG (Yoho), Nigeria: 1.8 mtpa, before fid, in development</title><circle class="bb-pre" cx="405.1" cy="205.5" r="4.0"/></g>
+<g class="pt"><title>Qatar North Field East, Qatar: 32 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="507.0" cy="154.3" r="17.0"/><circle class="bb-dot" cx="507.0" cy="154.3" r="1.6"/></g>
+<g class="pt"><title>Arctic LNG 2, Russia: 19.8 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="559.3" cy="48.3" r="13.3"/><circle class="bb-dot" cx="559.3" cy="48.3" r="1.6"/></g>
+<g class="pt"><title>Golden Pass LNG, United States: 18 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="165.2" cy="145.2" r="12.7"/><circle class="bb-dot" cx="165.2" cy="145.2" r="1.6"/></g>
+<g class="pt"><title>Rio Grande LNG Phase 1 (Trains 1 to 3), United States: 17.6 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="157.4" cy="154.0" r="12.6"/><circle class="bb-dot" cx="157.4" cy="154.0" r="1.6"/></g>
+<g class="pt"><title>Woodside Louisiana LNG, United States: 16.5 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="166.6" cy="144.5" r="12.2"/><circle class="bb-dot" cx="166.6" cy="144.5" r="1.6"/></g>
+<g class="pt"><title>Qatar North Field South, Qatar: 16 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="507.0" cy="154.3" r="12.0"/><circle class="bb-dot" cx="507.0" cy="154.3" r="1.6"/></g>
+<g class="pt"><title>Qatar North Field West, Qatar: 16 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="507.0" cy="154.3" r="12.0"/><circle class="bb-dot" cx="507.0" cy="154.3" r="1.6"/></g>
+<g class="pt"><title>CP2 LNG Phase 1, United States: 14.4 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="166.6" cy="145.2" r="11.4"/><circle class="bb-dot" cx="166.6" cy="145.2" r="1.6"/></g>
+<g class="pt"><title>LNG Canada Phase 2, Canada: 14 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="83.6" cy="88.2" r="11.2"/><circle class="bb-dot" cx="83.6" cy="88.2" r="1.6"/></g>
+<g class="pt"><title>Port Arthur LNG Phase 1, United States: 13.5 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="165.1" cy="145.1" r="11.0"/><circle class="bb-dot" cx="165.1" cy="145.1" r="1.6"/></g>
+<g class="pt"><title>Ust-Luga LNG, Russia: 13.1 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="452.7" cy="74.9" r="10.9"/><circle class="bb-dot" cx="452.7" cy="74.9" r="1.6"/></g>
+<g class="pt"><title>Port Arthur LNG Phase 2, United States: 13 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="165.1" cy="145.1" r="10.8"/><circle class="bb-dot" cx="165.1" cy="145.1" r="1.6"/></g>
+<g class="pt"><title>Mozambique LNG, Mozambique: 12.88 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="481.2" cy="240.6" r="10.8"/><circle class="bb-dot" cx="481.2" cy="240.6" r="1.6"/></g>
+<g class="pt"><title>Argentina LNG, Argentina: 12 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="233.3" cy="313.2" r="10.4"/><circle class="bb-dot" cx="233.3" cy="313.2" r="1.6"/></g>
+<g class="pt"><title>Ruwais LNG, United Arab Emirates: 9.6 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="509.7" cy="158.5" r="9.3"/><circle class="bb-dot" cx="509.7" cy="158.5" r="1.6"/></g>
+<g class="pt"><title>Commonwealth LNG, United States: 9.5 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="166.6" cy="145.2" r="9.2"/><circle class="bb-dot" cx="166.6" cy="145.2" r="1.6"/></g>
+<g class="pt"><title>Nigeria LNG Train 7, Nigeria: 8 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="402.7" cy="204.8" r="8.5"/><circle class="bb-dot" cx="402.7" cy="204.8" r="1.6"/></g>
+<g class="pt"><title>Plaquemines LNG Phase 2, United States: 6.67 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="174.7" cy="145.6" r="7.7"/><circle class="bb-dot" cx="174.7" cy="145.6" r="1.6"/></g>
+<g class="pt"><title>Sabine Pass Expansion Phase 1, United States: 6.5 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="165.4" cy="145.3" r="7.6"/><circle class="bb-dot" cx="165.4" cy="145.3" r="1.6"/></g>
+<g class="pt"><title>Rio Grande LNG Train 4, United States: 6 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="157.4" cy="154.0" r="7.3"/><circle class="bb-dot" cx="157.4" cy="154.0" r="1.6"/></g>
+<g class="pt"><title>Rio Grande LNG Train 5, United States: 6 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="157.4" cy="154.0" r="7.3"/><circle class="bb-dot" cx="157.4" cy="154.0" r="1.6"/></g>
+<g class="pt"><title>Southern Energy FLNG, Argentina: 6 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="233.3" cy="311.5" r="7.3"/><circle class="bb-dot" cx="233.3" cy="311.5" r="1.6"/></g>
+<g class="pt"><title>CP2 LNG Phase 2, United States: 5.6 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="166.6" cy="145.2" r="7.1"/><circle class="bb-dot" cx="166.6" cy="145.2" r="1.6"/></g>
+<g class="pt"><title>Scarborough and Pluto Train 2, Australia: 5 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="660.2" cy="263.6" r="6.7"/><circle class="bb-dot" cx="660.2" cy="263.6" r="1.6"/></g>
+<g class="pt"><title>Delfin LNG Vessel 1, United States: 4.4 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="166.3" cy="146.7" r="6.3"/><circle class="bb-dot" cx="166.3" cy="146.7" r="1.6"/></g>
+<g class="pt"><title>Papua LNG, Papua New Guinea: 4 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="731.3" cy="237.1" r="6.0"/><circle class="bb-dot" cx="731.3" cy="237.1" r="1.6"/></g>
+<g class="pt"><title>Coral North FLNG, Mozambique: 3.6 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="482.8" cy="240.9" r="5.7"/><circle class="bb-dot" cx="482.8" cy="240.9" r="1.6"/></g>
+<g class="pt"><title>Cedar LNG, Canada: 3.3 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="83.4" cy="88.5" r="5.4"/><circle class="bb-dot" cx="83.4" cy="88.5" r="1.6"/></g>
+<g class="pt"><title>Corpus Christi Midscale Trains 8 and 9, United States: 3 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="157.4" cy="149.6" r="5.2"/><circle class="bb-dot" cx="157.4" cy="149.6" r="1.6"/></g>
+<g class="pt"><title>Greater Tortue Ahmeyim Phase 1, Mauritania and Senegal: 2.4 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="346.8" cy="177.4" r="4.6"/><circle class="bb-dot" cx="346.8" cy="177.4" r="1.6"/></g>
+<g class="pt"><title>Woodfibre LNG, Canada: 2.1 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="96.3" cy="98.5" r="4.3"/><circle class="bb-dot" cx="96.3" cy="98.5" r="1.6"/></g>
+<g class="pt"><title>Sabah ZLNG, Malaysia: 2 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="657.3" cy="203.2" r="4.2"/><circle class="bb-dot" cx="657.3" cy="203.2" r="1.6"/></g>
+<g class="pt"><title>KrakaWi FLNG, Suriname: 1.5 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="256.2" cy="198.9" r="3.7"/><circle class="bb-dot" cx="256.2" cy="198.9" r="1.6"/></g>
+<g class="pt"><title>Genting FLNG, Indonesia: 1.2 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="698.4" cy="221.0" r="3.3"/><circle class="bb-dot" cx="698.4" cy="221.0" r="1.6"/></g>
+<g class="pt"><title>Marsa LNG, Oman: 1 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="518.8" cy="157.5" r="3.0"/><circle class="bb-dot" cx="518.8" cy="157.5" r="1.6"/></g>
+<g class="pt"><title>Cap Lopez LNG, Gabon: 0.7 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="406.4" cy="216.6" r="2.5"/><circle class="bb-dot" cx="406.4" cy="216.6" r="1.6"/></g>
+<g class="pt"><title>Qatar LNG (Ras Laffan, ex-Qatargas and RasGas), Qatar: 77.1 mtpa, operating</title><circle class="bb-op" cx="507.0" cy="154.3" r="26.3"/></g>
+<g class="pt"><title>Sabine Pass LNG, United States: 30 mtpa, operating</title><circle class="bb-op" cx="165.4" cy="145.3" r="16.4"/></g>
+<g class="pt"><title>Malaysia LNG (MLNG Bintulu), Malaysia: 29.3 mtpa, operating</title><circle class="bb-op" cx="651.5" cy="207.4" r="16.2"/></g>
+<g class="pt"><title>Nigeria LNG (Bonny Island), Nigeria: 22.2 mtpa, operating</title><circle class="bb-op" cx="402.7" cy="204.8" r="14.1"/></g>
+<g class="pt"><title>Yamal LNG (Sabetta), Russia: 17.4 mtpa, operating</title><circle class="bb-op" cx="555.2" cy="47.7" r="12.5"/></g>
+<g class="pt"><title>Bontang LNG, Indonesia: 16.95 mtpa, operating</title><circle class="bb-op" cx="661.8" cy="214.9" r="12.4"/></g>
+<g class="pt"><title>North West Shelf LNG (Karratha Gas Plant), Australia: 16.7 mtpa, operating</title><circle class="bb-op" cx="660.2" cy="263.5" r="12.3"/></g>
+<g class="pt"><title>Gorgon LNG (Barrow Island), Australia: 15.6 mtpa, operating</title><circle class="bb-op" cx="657.1" cy="264.0" r="11.8"/></g>
+<g class="pt"><title>Freeport LNG, United States: 15.3 mtpa, operating</title><circle class="bb-op" cx="161.9" cy="147.2" r="11.7"/></g>
+<g class="pt"><title>Atlantic LNG (Point Fortin), Trinidad and Tobago: 14.8 mtpa, operating</title><circle class="bb-op" cx="241.0" cy="191.2" r="11.5"/></g>
+<g class="pt"><title>LNG Canada Phase 1 (started 2025), Canada: 14 mtpa, operating</title><circle class="bb-op" cx="83.6" cy="88.3" r="11.2"/></g>
+<g class="pt"><title>Corpus Christi LNG, United States: 13.56 mtpa, operating</title><circle class="bb-op" cx="157.3" cy="149.6" r="11.0"/></g>
+<g class="pt"><title>Cameron LNG (Hackberry), United States: 13.5 mtpa, operating</title><circle class="bb-op" cx="166.6" cy="144.6" r="11.0"/></g>
+<g class="pt"><title>Tangguh LNG, Indonesia: 11.4 mtpa, operating</title><circle class="bb-op" cx="698.6" cy="220.9" r="10.1"/></g>
+<g class="pt"><title>Calcasieu Pass LNG, United States: 11.34 mtpa, operating</title><circle class="bb-op" cx="166.6" cy="145.2" r="10.1"/></g>
+<g class="pt"><title>Oman LNG (Qalhat), Oman: 10.4 mtpa, operating</title><circle class="bb-op" cx="525.4" cy="161.9" r="9.7"/></g>
+<g class="pt"><title>Corpus Christi Stage 3 (completed 2026), United States: 10 mtpa, operating</title><circle class="bb-op" cx="157.4" cy="149.6" r="9.5"/></g>
+<g class="pt"><title>Sakhalin-2 LNG (Prigorodnoye), Russia: 9.6 mtpa, operating</title><circle class="bb-op" cx="721.6" cy="105.6" r="9.3"/></g>
+<g class="pt"><title>Australia Pacific LNG (APLNG), Australia: 9 mtpa, operating</title><circle class="bb-op" cx="741.0" cy="271.0" r="9.0"/></g>
+<g class="pt"><title>Wheatstone LNG (Ashburton North), Australia: 8.9 mtpa, operating</title><circle class="bb-op" cx="656.0" cy="266.1" r="8.9"/></g>
+<g class="pt"><title>Ichthys LNG (Bladin Point, Darwin), Australia: 8.9 mtpa, operating</title><circle class="bb-op" cx="693.4" cy="244.5" r="8.9"/></g>
+<g class="pt"><title>Plaquemines Phase 1, capacity added after 2024, United States: 8.88 mtpa, operating</title><circle class="bb-op" cx="174.7" cy="145.6" r="8.9"/></g>
+<g class="pt"><title>Queensland Curtis LNG (QCLNG), Australia: 8.5 mtpa, operating</title><circle class="bb-op" cx="741.1" cy="271.0" r="8.7"/></g>
+<g class="pt"><title>Arzew GL2Z, Algeria: 8.4 mtpa, operating</title><circle class="bb-op" cx="385.3" cy="131.0" r="8.7"/></g>
+<g class="pt"><title>Arzew GL1Z, Algeria: 7.9 mtpa, operating</title><circle class="bb-op" cx="385.3" cy="131.0" r="8.4"/></g>
+<g class="pt"><title>GLNG (Curtis Island), Australia: 7.8 mtpa, operating</title><circle class="bb-op" cx="741.1" cy="271.0" r="8.4"/></g>
+<g class="pt"><title>Brunei LNG (Lumut), Brunei: 7.2 mtpa, operating</title><circle class="bb-op" cx="654.8" cy="204.2" r="8.0"/></g>
+<g class="pt"><title>Egyptian LNG (Idku), Egypt: 7.2 mtpa, operating</title><circle class="bb-op" cx="457.1" cy="141.5" r="8.0"/></g>
+<g class="pt"><title>PNG LNG (Caution Bay, Port Moresby), Papua New Guinea: 6.9 mtpa, operating</title><circle class="bb-op" cx="731.3" cy="237.1" r="7.9"/></g>
+<g class="pt"><title>ADGAS LNG (Das Island), United Arab Emirates: 5.3 mtpa, operating</title><circle class="bb-op" cx="510.1" cy="156.0" r="6.9"/></g>
+<g class="pt"><title>Cove Point LNG, United States: 5.25 mtpa, operating</title><circle class="bb-op" cx="206.4" cy="125.0" r="6.9"/></g>
+<g class="pt"><title>Angola LNG (Soyo), Angola: 5.2 mtpa, operating</title><circle class="bb-op" cx="414.9" cy="229.5" r="6.8"/></g>
+<g class="pt"><title>Damietta LNG (SEGAS), Egypt: 5 mtpa, operating</title><circle class="bb-op" cx="460.5" cy="141.2" r="6.7"/></g>
+<g class="pt"><title>Pluto LNG, Australia: 4.9 mtpa, operating</title><circle class="bb-op" cx="660.2" cy="263.6" r="6.6"/></g>
+<g class="pt"><title>Arzew GL3Z (Gassi Touil), Algeria: 4.7 mtpa, operating</title><circle class="bb-op" cx="385.1" cy="130.9" r="6.5"/></g>
+<g class="pt"><title>Skikda GL1K, Algeria: 4.5 mtpa, operating</title><circle class="bb-op" cx="402.2" cy="128.5" r="6.4"/></g>
+<g class="pt"><title>Peru LNG (Pampa Melchorita), Peru: 4.45 mtpa, operating</title><circle class="bb-op" cx="206.6" cy="246.3" r="6.3"/></g>
+<g class="pt"><title>Plaquemines LNG, United States: 4.45 mtpa, operating</title><circle class="bb-op" cx="174.7" cy="145.6" r="6.3"/></g>
+<g class="pt"><title>Hammerfest LNG (Snohvit, Melkoya), Norway: 4.3 mtpa, operating</title><circle class="bb-op" cx="441.3" cy="49.1" r="6.2"/></g>
+<g class="pt"><title>Darwin LNG (Wickham Point), Australia: 3.7 mtpa, operating</title><circle class="bb-op" cx="693.3" cy="244.6" r="5.8"/></g>
+<g class="pt"><title>EG LNG (Punta Europa, Bioko), Equatorial Guinea: 3.7 mtpa, operating</title><circle class="bb-op" cx="406.3" cy="206.3" r="5.8"/></g>
+<g class="pt"><title>Prelude FLNG, Australia: 3.6 mtpa, operating</title><circle class="bb-op" cx="675.6" cy="247.5" r="5.7"/></g>
+<g class="pt"><title>Coral South FLNG, Mozambique: 3.4 mtpa, operating</title><circle class="bb-op" cx="482.5" cy="241.5" r="5.5"/></g>
+<g class="pt"><title>Elba Island LNG, United States: 2.5 mtpa, operating</title><circle class="bb-op" cx="195.6" cy="139.8" r="4.7"/></g>
+<g class="pt"><title>Cameroon FLNG (Hilli Episeyo, Kribi), Cameroon: 2.4 mtpa, operating</title><circle class="bb-op" cx="408.9" cy="208.4" r="4.6"/></g>
+<g class="pt"><title>Donggi-Senoro LNG, Indonesia: 2 mtpa, operating</title><circle class="bb-op" cx="673.9" cy="218.1" r="4.2"/></g>
+<g class="pt"><title>Petronas FLNG 2 (PFLNG Dua, Rotan), Malaysia: 1.5 mtpa, operating</title><circle class="bb-op" cx="658.0" cy="197.8" r="3.7"/></g>
+<g class="pt"><title>Portovaya LNG, Russia: 1.5 mtpa, operating</title><circle class="bb-op" cx="452.0" cy="73.0" r="3.7"/></g>
+<g class="pt"><title>Altamira LNG (Fast LNG 1), Mexico: 1.4 mtpa, operating</title><circle class="bb-op" cx="156.4" cy="161.9" r="3.5"/></g>
+<g class="pt"><title>Petronas FLNG 1 (PFLNG Satu), Malaysia: 1.2 mtpa, operating</title><circle class="bb-op" cx="657.0" cy="200.1" r="3.3"/></g>
+<g class="pt"><title>Vysotsk LNG, Russia: 0.66 mtpa, operating</title><circle class="bb-op" cx="452.9" cy="72.8" r="2.4"/></g>
+<g class="pt"><title>Congo Marine XII FLNG (ex Tango FLNG), Republic of the Congo: 0.6 mtpa, operating</title><circle class="bb-op" cx="413.8" cy="226.6" r="2.3"/></g>
+<text class="c-ink c-halo" x="536.3" y="158.3" font-size="12">Qatar 141.1</text>
+<text class="c-ink c-halo" x="645.0" y="267.5" text-anchor="end" font-size="12">Australia 104</text>
+<text class="c-ink c-halo" x="559.3" y="74.7" text-anchor="middle" font-size="12">Russia 62.1</text>
+<text class="c-ink c-halo" x="97.8" y="92.3" font-size="12">Canada 45.4</text>
+<text class="c-ink c-halo" x="646.5" y="218.9" text-anchor="end" font-size="12">Indonesia 41</text>
+<text class="c-ink c-halo" x="419.8" y="208.8" font-size="12">Nigeria 40</text>
+<text class="c-ink c-halo" x="497.1" y="244.6" font-size="12">Mozambique 38.5</text>
+<text class="c-ink c-halo" x="106.9" y="148.9" text-anchor="end" font-size="12">Mexico 36.2</text>
+<text class="c-ink c-halo" x="670.8" y="211.4" font-size="12">Malaysia 34</text>
+<text class="c-ink c-halo" x="373.6" y="135.0" text-anchor="end" font-size="12">Algeria 25.5</text>
+<text class="c-ink c-halo" x="233.3" y="298.8" text-anchor="middle" font-size="12">Argentina 18</text>
+<text class="c-ink c-halo" x="497.4" y="162.5" text-anchor="end" font-size="12">United Arab Emirates 14.9</text>
+<rect class="m-sea" x="10" y="341.8095238095238" width="384.0" height="224.0"/>
+<path class="m-land" clip-path="url(#f3-cg)" d="M57.6 465.8L58.8 461.4L63.6 456.6L64.4 458.2L57.6 465.8ZM67.6 455.8L66.0 455.8L67.6 453.8L82.0 446.6L81.6 448.2L67.6 455.8ZM44.0 489.8L42.8 492.2L42.8 488.6L46.0 481.0L52.8 470.6L55.6 469.0L48.0 480.2L44.0 489.8ZM136.4 415.8L134.4 416.2L144.8 408.2L147.2 408.2L136.4 415.8ZM51.2 535.4L50.8 537.4L47.2 528.6L42.0 509.0L42.4 493.8L44.0 509.8L51.2 535.4ZM369.2 378.6L369.2 380.2L364.4 379.4L370.8 375.0L369.2 378.6ZM266.4 401.8L264.8 402.2L258.0 399.0L257.6 397.4L262.8 396.2L268.0 399.0L266.4 401.8ZM384.8 389.4L383.6 390.6L384.8 384.6L383.2 379.4L385.6 384.6L384.8 389.4ZM414.0 321.8L414.0 362.6L412.4 367.0L390.4 367.4L381.6 365.0L369.2 368.6L365.2 367.8L360.4 373.0L354.4 375.0L340.0 371.0L336.0 367.8L328.8 366.6L324.8 370.6L321.6 376.2L330.8 380.6L338.4 379.4L342.4 376.6L345.6 377.0L348.4 375.0L351.2 376.2L351.2 377.0L345.2 381.4L348.4 384.6L352.8 385.8L354.4 385.0L355.6 381.8L358.4 379.4L362.0 379.8L361.6 381.4L363.6 385.0L364.0 389.0L356.8 391.0L354.4 392.6L355.6 393.8L350.8 395.0L349.2 397.0L351.2 400.2L357.6 405.0L370.8 408.2L373.2 411.8L377.2 413.8L377.2 416.2L373.6 417.8L371.6 421.0L368.4 418.6L362.8 422.6L364.0 419.0L360.4 414.2L353.2 409.8L346.4 408.6L345.2 405.0L342.8 403.4L331.6 400.2L332.4 402.6L336.0 404.6L336.0 408.2L332.4 416.2L329.6 417.8L326.0 411.4L322.8 409.8L318.0 409.8L314.4 411.0L310.8 415.8L308.0 416.6L286.4 410.2L286.8 409.0L288.4 408.6L292.0 409.0L288.4 403.4L288.0 399.4L284.8 401.4L277.6 399.4L271.2 391.8L265.2 391.8L262.4 388.2L257.2 389.8L252.4 393.8L255.6 397.0L254.8 398.2L247.6 399.4L231.2 397.8L210.8 390.6L190.4 391.0L184.8 392.6L182.8 389.4L185.6 387.8L187.2 383.8L184.4 382.6L180.0 389.4L182.4 394.2L174.0 395.0L147.6 406.6L148.0 405.0L156.8 399.8L146.8 399.8L149.2 395.4L148.4 391.8L144.8 391.8L142.4 394.6L137.2 393.8L138.4 400.6L142.4 407.0L132.4 415.0L132.0 418.6L127.2 423.4L104.0 436.2L88.8 442.2L97.6 436.6L83.2 435.4L80.0 438.2L74.8 433.0L72.4 433.4L77.2 442.2L81.2 443.4L75.6 447.0L70.8 448.2L67.2 445.0L65.6 453.0L64.4 454.2L62.4 455.4L60.8 453.0L57.2 455.4L51.6 456.2L52.4 459.4L56.8 458.2L55.2 462.2L51.2 466.6L48.0 467.8L43.2 467.0L40.8 468.2L46.4 475.0L40.4 488.6L37.2 489.4L27.2 483.4L30.4 490.2L38.4 492.2L38.8 497.0L36.0 503.0L40.4 522.2L49.6 539.0L52.0 539.0L52.4 540.6L51.6 551.8L49.2 558.2L41.2 572.6L36.4 585.8L-10.0 585.8L-10.0 321.8Z"/>
+<rect class="m-frame" x="10" y="341.8095238095238" width="384.0" height="224.0"/>
+<text class="c-ink" x="10.0" y="333.8" font-weight="600">US Gulf Coast, enlarged (bubbles at the same scale)</text>
+<g class="pt"><title>Plaquemines Expansion: 30 mtpa, before fid, in development</title><circle class="bb-pre" cx="341.2" cy="398.2" r="16.4"/></g>
+<g class="pt"><title>Argent LNG: 25 mtpa, before fid, in development</title><circle class="bb-pre" cx="330.0" cy="417.4" r="15.0"/></g>
+<g class="pt"><title>Corpus Christi Stage 4: 24 mtpa, before fid, in development</title><circle class="bb-pre" cx="47.2" cy="466.6" r="14.7"/></g>
+<g class="pt"><title>Coastal Bend LNG: 19.2 mtpa, before fid, in development</title><circle class="bb-pre" cx="46.0" cy="468.2" r="13.1"/></g>
+<g class="pt"><title>Sabine Pass Expansion Phase 2: 13 mtpa, before fid, in development</title><circle class="bb-pre" cx="183.2" cy="392.2" r="10.8"/></g>
+<g class="pt"><title>CP2 LNG Expansion: 11.7 mtpa, before fid, in development</title><circle class="bb-pre" cx="204.8" cy="390.6" r="10.3"/></g>
+<g class="pt"><title>Magnolia LNG: 8.8 mtpa, before fid, in development</title><circle class="bb-pre" cx="206.0" cy="377.0" r="8.9"/></g>
+<g class="pt"><title>Cameron LNG Train 4: 6.75 mtpa, before fid, in development</title><circle class="bb-pre" cx="204.8" cy="380.2" r="7.8"/></g>
+<g class="pt"><title>Rio Grande LNG Train 6: 6 mtpa, before fid, in development</title><circle class="bb-pre" cx="47.6" cy="541.0" r="7.3"/></g>
+<g class="pt"><title>Freeport LNG Train 4: 5 mtpa, before fid, in development</title><circle class="bb-pre" cx="125.6" cy="424.2" r="6.7"/></g>
+<g class="pt"><title>Delfin FLNG 2: 4.4 mtpa, before fid, in development</title><circle class="bb-pre" cx="194.8" cy="417.8" r="6.3"/></g>
+<g class="pt"><title>Texas LNG: 4 mtpa, before fid, in development</title><circle class="bb-pre" cx="45.2" cy="542.2" r="6.0"/></g>
+<g class="pt"><title>Gulfstream LNG: 4 mtpa, before fid, in development</title><circle class="bb-pre" cx="348.0" cy="399.8" r="6.0"/></g>
+<g class="pt"><title>Golden Pass LNG: 18 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="181.2" cy="391.4" r="12.7"/><circle class="bb-dot" cx="181.2" cy="391.4" r="1.6"/></g>
+<g class="pt"><title>Rio Grande LNG Phase 1 (Trains 1 to 3): 17.6 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="47.6" cy="541.0" r="12.6"/><circle class="bb-dot" cx="47.6" cy="541.0" r="1.6"/></g>
+<g class="pt"><title>Woodside Louisiana LNG: 16.5 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="204.8" cy="378.2" r="12.2"/><circle class="bb-dot" cx="204.8" cy="378.2" r="1.6"/></g>
+<g class="pt"><title>CP2 LNG Phase 1: 14.4 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="205.2" cy="390.6" r="11.4"/><circle class="bb-dot" cx="205.2" cy="390.6" r="1.6"/></g>
+<g class="pt"><title>Port Arthur LNG Phase 1: 13.5 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="179.6" cy="389.4" r="11.0"/><circle class="bb-dot" cx="179.6" cy="389.4" r="1.6"/></g>
+<g class="pt"><title>Port Arthur LNG Phase 2: 13 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="179.6" cy="389.4" r="10.8"/><circle class="bb-dot" cx="179.6" cy="389.4" r="1.6"/></g>
+<g class="pt"><title>Commonwealth LNG: 9.5 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="204.0" cy="391.4" r="9.2"/><circle class="bb-dot" cx="204.0" cy="391.4" r="1.6"/></g>
+<g class="pt"><title>Plaquemines LNG Phase 2: 6.67 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="342.4" cy="397.8" r="7.7"/><circle class="bb-dot" cx="342.4" cy="397.8" r="1.6"/></g>
+<g class="pt"><title>Sabine Pass Expansion Phase 1: 6.5 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="183.2" cy="391.8" r="7.6"/><circle class="bb-dot" cx="183.2" cy="391.8" r="1.6"/></g>
+<g class="pt"><title>Rio Grande LNG Train 4: 6 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="47.6" cy="541.0" r="7.3"/><circle class="bb-dot" cx="47.6" cy="541.0" r="1.6"/></g>
+<g class="pt"><title>Rio Grande LNG Train 5: 6 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="47.6" cy="541.0" r="7.3"/><circle class="bb-dot" cx="47.6" cy="541.0" r="1.6"/></g>
+<g class="pt"><title>CP2 LNG Phase 2: 5.6 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="205.2" cy="390.6" r="7.1"/><circle class="bb-dot" cx="205.2" cy="390.6" r="1.6"/></g>
+<g class="pt"><title>Delfin LNG Vessel 1: 4.4 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="200.0" cy="415.8" r="6.3"/><circle class="bb-dot" cx="200.0" cy="415.8" r="1.6"/></g>
+<g class="pt"><title>Corpus Christi Midscale Trains 8 and 9: 3 mtpa, sanctioned, not yet in full operation</title><circle class="bb-fid" cx="47.2" cy="466.2" r="5.2"/><circle class="bb-dot" cx="47.2" cy="466.2" r="1.6"/></g>
+<g class="pt"><title>Sabine Pass LNG: 30 mtpa, operating</title><circle class="bb-op" cx="183.2" cy="391.8" r="16.4"/></g>
+<g class="pt"><title>Freeport LNG: 15.3 mtpa, operating</title><circle class="bb-op" cx="125.2" cy="424.6" r="11.7"/></g>
+<g class="pt"><title>Corpus Christi LNG: 13.56 mtpa, operating</title><circle class="bb-op" cx="46.4" cy="465.4" r="11.0"/></g>
+<g class="pt"><title>Cameron LNG (Hackberry): 13.5 mtpa, operating</title><circle class="bb-op" cx="204.4" cy="380.2" r="11.0"/></g>
+<g class="pt"><title>Calcasieu Pass LNG: 11.34 mtpa, operating</title><circle class="bb-op" cx="204.8" cy="391.0" r="10.1"/></g>
+<g class="pt"><title>Corpus Christi Stage 3 (completed 2026): 10 mtpa, operating</title><circle class="bb-op" cx="48.0" cy="466.2" r="9.5"/></g>
+<g class="pt"><title>Plaquemines Phase 1, capacity added after 2024: 8.88 mtpa, operating</title><circle class="bb-op" cx="342.4" cy="397.8" r="8.9"/></g>
+<g class="pt"><title>Plaquemines LNG: 4.45 mtpa, operating</title><circle class="bb-op" cx="342.4" cy="397.8" r="6.3"/></g>
+<text class="c-ink c-halo" x="163.8" y="395.8" text-anchor="end" font-size="12">Sabine Pass 30</text>
+<text class="c-ink c-halo" x="312.0" y="421.4" text-anchor="end" font-size="12">Argent 25</text>
+<text class="c-ink c-halo" x="64.9" y="470.6" font-size="12">Corpus Christi Stage 4 24</text>
+<text class="c-ink c-halo" x="61.1" y="455.1" font-size="12">Coastal Bend 19.2</text>
+<text class="c-ink c-halo" x="166.5" y="378.7" text-anchor="end" font-size="12">Golden Pass 18</text>
+<text class="c-ink c-halo" x="63.2" y="545.0" font-size="12">Rio Grande P1 17.6</text>
+<text class="c-ink c-halo" x="220.0" y="382.2" font-size="12">Woodside Louisiana 16.5</text>
+<text class="c-ink c-halo" x="110.5" y="428.6" text-anchor="end" font-size="12">Freeport 15.3</text>
+<text class="c-ink c-halo" x="191.8" y="412.0" text-anchor="end" font-size="12">CP2 P1 14.4</text>
+<text class="c-ink c-halo" x="59.4" y="486.5" font-size="12">Corpus Christi 13.56</text>
+<text class="c-ink c-halo" x="179.6" y="358.4" text-anchor="middle" font-size="12">Port Arthur P1 13.5</text>
+<text class="c-ink c-halo" x="59.5" y="501.7" font-size="12">Corpus Christi Stage 3 (completed 2026) 10</text>
+<text class="c-ink c-halo" x="214.6" y="398.0" font-size="12">Cameron T4 6.75</text>
+<text class="c-ink c-halo" x="56.9" y="517.7" font-size="12">Rio Grande T6 6</text>
+<text class="c-ink c-halo" x="134.3" y="440.9" font-size="12">Freeport T4 5</text>
+<text class="c-ink c-halo" x="45.2" y="561.2" text-anchor="middle" font-size="12">Texas 4</text>
+<text class="c-ink" x="420.0" y="347.8" font-weight="600">Bubble area is nameplate capacity</text>
+<circle class="bb-key" cx="438.0" cy="381.8" r="3.0"/>
+<text class="c-mut" x="438.0" y="413.8" text-anchor="middle">1 mtpa</text>
+<circle class="bb-key" cx="500.0" cy="381.8" r="6.7"/>
+<text class="c-mut" x="500.0" y="413.8" text-anchor="middle">5 mtpa</text>
+<circle class="bb-key" cx="562.0" cy="381.8" r="11.6"/>
+<text class="c-mut" x="562.0" y="413.8" text-anchor="middle">15 mtpa</text>
+<circle class="bb-key" cx="624.0" cy="381.8" r="16.4"/>
+<text class="c-mut" x="624.0" y="413.8" text-anchor="middle">30 mtpa</text>
+<circle class="bb-op" cx="428" cy="438.8095238095238" r="7"/>
+<text class="c-ink" x="442.0" y="443.8">Operating: 514.9 mtpa, 52</text>
+<circle class="bb-fid" cx="428" cy="460.8095238095238" r="7"/>
+<circle class="bb-dot" cx="428" cy="460.8095238095238" r="1.6"/>
+<text class="c-ink" x="442.0" y="465.8">Sanctioned (post-FID): 326.9 mtpa, 36</text>
+<circle class="bb-pre" cx="428" cy="482.8095238095238" r="7"/>
+<text class="c-ink" x="442.0" y="487.8">Before FID: 287.9 mtpa, 24</text>
+<text class="c-mut" x="420.0" y="513.8" font-size="12">Figures: mtpa, then number of entries.</text>
+<text class="c-mut" x="420.0" y="529.8" font-size="12">World labels: country totals outside the US Gulf.</text>
+<text class="c-mut" x="420.0" y="545.8" font-size="12">Map: Natural Earth, equirectangular.</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. LNG export capacity worldwide: operating, sanctioned and before FID</p>
+Filled blue bubbles are operating plants, orange bubbles with a centre dot are sanctioned projects not yet in full operation, and dashed green rings are projects in development without an FID. Partly operating projects appear at their full sanctioned capacity. Sources: IGU plant list <a href="#ref-4">[4]</a> and the worldenergydata project tables, statuses to 17 December 2026 <a href="#ref-90">[90]</a>, with approximate site coordinates <a href="#ref-115">[115]</a>; map outline from Natural Earth <a href="#ref-102">[102]</a>. <a href="lng-series-appendix-b-projects-maps-and-limits.html">Appendix B</a> maps each group alone and lists the projects.</figcaption>
+</figure>
+<!-- /gen:fig-overall -->
+
+<h2 id="point">The point</h2>
+<p>An LNG terminal is a long bet on one number, the fixed fee. Build cost is spent before the first cargo, running cost is small beside it, and the gas price passes through to the buyer. So three things decide whether a project works: the build cost per tonne, how quickly it starts, and the fee its buyers sign for.</p>
+
+<!-- gen:road -->
+<section class="rm smap" id="road" aria-labelledby="road-h">
+<h2 id="road-h">Next in this series</h2>
+<ol class="rm-row">
+<li class="rm-c rm-now"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><circle class="ic-fill" cx="22" cy="22" r="9"/></g></svg><p class="rm-k"><strong>This part</strong></p></div>
+<ul><li aria-current="page">Part 1: One LNG export terminal in one picture: what it costs, what it earns and when it pays back.</li></ul></li>
+<li class="rm-c rm-next"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k"><strong>Next in this series</strong></p></div>
+<ul><li><a href="what-an-lng-export-terminal-costs.html">Part 2: What an LNG export terminal costs per tonne of capacity</a></li>
+<li><a href="what-gets-an-lng-terminal-built.html">Part 3: What gets an LNG terminal built: buyers, permits, lenders and builders</a></li>
+<li><a href="where-us-lng-goes-and-what-a-cargo-is-worth.html">Part 4: Where US LNG goes and what one cargo is worth</a></li>
+<li><a href="how-many-years-of-exports-pay-back-an-lng-terminal.html">Part 5: How many years of exports pay back an LNG terminal</a></li></ul></li>
+<li class="rm-c rm-next"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k"><strong>Later</strong></p></div>
+<ul><li>Part 6: Why LNG terminals overrun: a reference class from public projects; in preparation.</li>
+<li>Part 7: What an LNG terminal looks like: typical designs; in preparation.</li>
+<li>Part 8: Choosing the solution: onshore, nearshore or floating; train size; modular or stick-built; planned.</li>
+<li>Part 9: The sanctioned pipeline: what comes online from 2027; planned.</li></ul></li>
+</ol>
+<p class="rm-cat"><strong>The details.</strong> <a href="lng-series-appendix-a-construction-cost-and-overruns.html">Appendix A: Construction cost, overruns and the cost tool</a> · <a href="lng-series-appendix-b-projects-maps-and-limits.html">Appendix B: Projects, maps and what limits a project</a> · <a href="lng-series-appendix-c-operating-cost-exports-and-payback.html">Appendix C: Operating cost, exports and payback</a> · <a href="lng-series-appendix-d-method-limits-and-sources.html">Appendix D: Method, limits and the full source list</a></p>
+</section>
+<!-- /gen:road -->
+
+<p class="signoff">Revised 18 Dec 2026</p>
+
+<section aria-labelledby="references">
+<h2 id="references">Sources</h2>
+<!-- gen:refs -->
+<ol class="refs">
+<li id="ref-4" value="4">International Gas Union (IGU), <em>World LNG Report 2025</em>, 2025, sections 5.4 and 9 (data on operating capacity at end 2024 from Rystad Energy). Copy read at <a href="https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf">https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf</a>. Accessed 15 December 2026. IGU listing: <a href="https://igu.org/igu-reports/2025-world-lng-report">igu.org/igu-reports/2025-world-lng-report</a>.</li>
+<li id="ref-68" value="68">EIA, Today in Energy on 2025 US LNG final investment decisions and contracts, 3 March 2026. <a href="https://www.eia.gov/todayinenergy/detail.php?id=67264">https://www.eia.gov/todayinenergy/detail.php?id=67264</a>. Accessed 15 December 2026.</li>
+<li id="ref-90" value="90">worldenergydata, "Megaprojects: LNG export terminals": project table megaprojects_lng_export_terminals.csv with its sources file (66 projects), the site, operating-plant and pre-FID tables, and the reference-class and map export module lng_reference_class.py, read 17 December 2026 (commit 91b2b036), and the LNG trade, price, shipping and fee tables lng_trade_observations.csv and lng_trade_sources.csv with their module lng_trade.py (commit a02ee606). <a href="https://github.com/vamseeachanta/worldenergydata/tree/a02ee606dab3c5c4aa330005615741d024df6ea6/data/modules/cost/curated">https://github.com/vamseeachanta/worldenergydata/tree/a02ee606dab3c5c4aa330005615741d024df6ea6/data/modules/cost/curated</a>. Accessed 17 December 2026.</li>
+<li id="ref-101" value="101">digitalmodel, LNG terminal cost method (economics/lng_terminal_cost.py), liquefaction train energy balance (field_development/lng_train_energy.py) and LNG export economics (economics/lng_export_economics.py, with cited inputs in tests/field_development/data/lng_export_inputs.json), with tests (commit 5a1924aa). <a href="https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_terminal_cost.py">https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_terminal_cost.py</a>; export economics: <a href="https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_export_economics.py">lng_export_economics.py</a>. Results as run on 17 December 2026 are kept with the article: <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/assets/articles/lng-export-terminals-megaproject-cost-and-constraints/data">data folder</a>.</li>
+<li id="ref-102" value="102">Natural Earth, 1:110m and 1:50m land polygons, public domain. <a href="https://www.naturalearthdata.com/">https://www.naturalearthdata.com/</a>. Accessed 17 December 2026.</li>
+<li id="ref-115" value="115">Global Energy Monitor, Global Gas Infrastructure Tracker wiki pages for LNG terminals (gem.wiki), CC BY-NC-SA 4.0; site coordinates read 17 December 2026. <a href="https://www.gem.wiki/">https://www.gem.wiki/</a>.</li>
+<li id="ref-117" value="117">EIA, "Liquefied U.S. natural gas exports", annual series N9133US2, million cubic feet, release of 30 November 2026. <a href="https://www.eia.gov/dnav/ng/hist/n9133us2a.htm">https://www.eia.gov/dnav/ng/hist/n9133us2a.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-118" value="118">EIA, "Global liquefied natural gas trade volumes reached record high in 2025", Today in Energy, 14 July 2026. <a href="https://www.eia.gov/todayinenergy/detail.php?id=67864">https://www.eia.gov/todayinenergy/detail.php?id=67864</a>. Accessed 17 December 2026.</li>
+<li id="ref-121" value="121">IGU, <em>World LNG Report 2026</em>, July 2026: trade and exporters (chapter 3), prices and contract price assumption (chapter 4, Figure 4.1 note), shipping (chapter 6) and conversion factors (Table 9.1). <a href="https://www.datocms-assets.com/146580/1783403747-igu-world-lng-report-2026.pdf">https://www.datocms-assets.com/146580/1783403747-igu-world-lng-report-2026.pdf</a>. Accessed 17 December 2026.</li>
+<li id="ref-128" value="128">Cheniere Energy, Annual Report on Form 10-K for 2025, filed 26 February 2026: SPA price terms, contracted share, operating and maintenance expense, and LNG volumes loaded. <a href="https://www.sec.gov/Archives/edgar/data/3570/000000357026000005/lng-20251231.htm">https://www.sec.gov/Archives/edgar/data/3570/000000357026000005/lng-20251231.htm</a>. Accessed 17 December 2026.</li>
+</ol>
+<p class="small">Source numbers are the same on every page of the series. The full list of 134 sources is in <a href="lng-series-appendix-d-method-limits-and-sources.html#references">Appendix D</a>.</p>
+<!-- /gen:refs -->
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

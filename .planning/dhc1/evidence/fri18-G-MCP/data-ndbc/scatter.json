@@ -1,0 +1,134 @@
+{
+ "station": "42040",
+ "year": 2024,
+ "Hs": [
+  0.25,
+  0.75,
+  1.25,
+  1.75,
+  2.25,
+  2.75,
+  3.25,
+  3.75,
+  4.25,
+  4.75
+ ],
+ "Tp": [
+  3.0,
+  5.0,
+  7.0,
+  9.0,
+  11.0,
+  13.0,
+  15.0,
+  17.0
+ ],
+ "counts": [
+  [
+   1026,
+   1700,
+   589,
+   172,
+   2,
+   18,
+   6,
+   4
+  ],
+  [
+   774,
+   3670,
+   1255,
+   97,
+   23,
+   4,
+   1,
+   1
+  ],
+  [
+   8,
+   1900,
+   1293,
+   141,
+   10,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   568,
+   1391,
+   190,
+   12,
+   5,
+   0,
+   0
+  ],
+  [
+   0,
+   57,
+   702,
+   225,
+   35,
+   10,
+   0,
+   0
+  ],
+  [
+   0,
+   5,
+   160,
+   226,
+   45,
+   2,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   41,
+   120,
+   49,
+   6,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   5,
+   54,
+   17,
+   4,
+   2,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   13,
+   13,
+   1,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   1,
+   5,
+   0,
+   0,
+   0
+  ]
+ ],
+ "n_records": 16658,
+ "n_dropped_invalid": 36043,
+ "n_dpd_below_2s_folded_into_first_bin": 0,
+ "bin_edges_note": "Hs bins are [k*0.5, (k+1)*0.5) m; Tp bins are [2+2k, 4+2k) s; centres listed. Only trailing empty rows/columns are absent.",
+ "record_note": "Counts are native NDBC wave records (two per hour in this file, stamped :10 and :40), not hourly averages; percentages are unaffected to first order.",
+ "note": "Tp here is NDBC DPD, dominant wave period: the period with maximum wave energy in the spectrum, i.e. a peak period estimate (band-centre resolution), not a fitted spectral Tp."
+}

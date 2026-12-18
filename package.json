@@ -115,6 +115,11 @@
         "testMatch": ["<rootDir>/tests/js/lng-export-terminals.test.js"]
       },
       {
+        "displayName": "bp-gulf-value",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/bp-gulf-value.test.js"]
+      },
+      {
         "displayName": "node",
         "testMatch": ["<rootDir>/tests/js/build.test.js"]
       },

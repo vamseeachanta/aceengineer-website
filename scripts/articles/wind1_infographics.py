@@ -81,8 +81,8 @@ def part_1a() -> Canvas:
             + "; ".join(f"{n} {fmt(v)}" for n, v in rows)
             + f". Paying that back at 6.76% a year is USD {charge:.0f} per kW a year. Add USD {NREL_OPEX} a year to run it. "
             f"Divide by {mwh:.2f} MWh a year from each kW, a net capacity factor of {NREL_NET_CF:.0f}%. The result is USD {lcoe:.0f} per MWh. "
-            "Four things decide if it gets built: a lease, a buyer, a subsidy and a wire.")
-    c = Canvas("i1a", 640, "What an offshore wind farm costs", desc)
+            "Five things decide if it gets built: a lease, a buyer, a subsidy, a wire and politics that hold still.")
+    c = Canvas("i1a", 686, "What an offshore wind farm costs", desc)
     c.head("What an offshore wind farm costs", "US reference farm, fixed foundations, 600 MW, 2023 USD")
     c.text(16, 94, "To build: USD 5,411 per kW", 21, bold=True)
     for i, (n, v) in enumerate(rows):
@@ -102,13 +102,16 @@ def part_1a() -> Canvas:
     c.down(240, 410, 436)
     c.rect(16, 440, 448, 50, "b-navy")
     c.text(240, 473, f"Power costs USD {lcoe:.0f} per MWh", 23, "c-inv", True, "middle")
-    c.text(16, 524, "Four things decide if it gets built", 18, bold=True)
+    c.text(16, 524, "Five things decide if it gets built", 18, bold=True)
     for i, (a, b) in enumerate([("A lease", "a place to stand"), ("A buyer", "at a fair price"),
                                 ("A subsidy", "or tax credit"), ("A wire", "to the grid")]):
         x, y = 16 + (i % 2) * 228, 536 + (i // 2) * 46
         c.rect(x, y, 220, 38)
         c.text(x + 10, y + 25, a, 17, bold=True)
         c.text(x + 102, y + 25, b, 15, "c-mut")
+    c.rect(16, 628, 448, 38)
+    c.text(26, 653, "Politics that hold still", 17, bold=True)
+    c.text(226, 653, "a change can undo the rest", 15, "c-mut")
     return c
 
 

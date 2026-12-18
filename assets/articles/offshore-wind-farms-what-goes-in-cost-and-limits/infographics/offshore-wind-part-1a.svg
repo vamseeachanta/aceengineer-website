@@ -1,12 +1,12 @@
-<svg width="1200" height="1600" viewBox="0 0 480 640" role="img" aria-labelledby="i1a-t i1a-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<svg width="1200" height="1715" viewBox="0 0 480 686" role="img" aria-labelledby="i1a-t i1a-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
 <title id="i1a-t">What an offshore wind farm costs</title>
-<desc id="i1a-d">A US reference farm costs USD 5,411 per kW to build: Turbine 1,770; Installation 830; Foundation 789; Cables, substation 721; Development, lease 290; Risk and finance 1,012. Paying that back at 6.76% a year is USD 366 per kW a year. Add USD 135 a year to run it. Divide by 4.29 MWh a year from each kW, a net capacity factor of 49%. The result is USD 117 per MWh. Four things decide if it gets built: a lease, a buyer, a subsidy and a wire.</desc>
+<desc id="i1a-d">A US reference farm costs USD 5,411 per kW to build: Turbine 1,770; Installation 830; Foundation 789; Cables, substation 721; Development, lease 290; Risk and finance 1,012. Paying that back at 6.76% a year is USD 366 per kW a year. Add USD 135 a year to run it. Divide by 4.29 MWh a year from each kW, a net capacity factor of 49%. The result is USD 117 per MWh. Five things decide if it gets built: a lease, a buyer, a subsidy, a wire and politics that hold still.</desc>
 <style>
 .c-bg{fill:#ffffff}.c-band{fill:#f5f8fa}.c-ink{fill:#111418}.c-mut{fill:#4a5560}.c-inv{fill:#ffffff}
 .b-in{fill:#f4f8fb;stroke:#9fb3c2;stroke-width:1.2}.b-navy{fill:#173f56}.b-track{fill:#e3e8ed}
 .b-hatch{fill:#ffffff;stroke:#173f56;stroke-width:1.6}
 .c-flow{stroke:#4a5560;stroke-width:2}.c-arrow{fill:#4a5560}
-</style><rect class="c-bg" width="480" height="640"/>
+</style><rect class="c-bg" width="480" height="686"/>
 <text class="c-ink" x="16" y="32" font-size="23" font-weight="700">What an offshore wind farm costs</text>
 <text class="c-mut" x="16" y="56" font-size="15.5">US reference farm, fixed foundations, 600 MW, 2023 USD</text>
 <text class="c-ink" x="16" y="94" font-size="21" font-weight="700">To build: USD 5,411 per kW</text>
@@ -46,7 +46,7 @@
 <path class="c-arrow" d="M240,436 l-6,-9 h12 z"/>
 <rect class="b-navy" x="16" y="440" width="448.0" height="50" rx="4"/>
 <text class="c-inv" x="240" y="473" font-size="23" font-weight="700" text-anchor="middle">Power costs USD 117 per MWh</text>
-<text class="c-ink" x="16" y="524" font-size="18" font-weight="700">Four things decide if it gets built</text>
+<text class="c-ink" x="16" y="524" font-size="18" font-weight="700">Five things decide if it gets built</text>
 <rect class="b-in" x="16" y="536" width="220.0" height="38" rx="4"/>
 <text class="c-ink" x="26" y="561" font-size="17" font-weight="700">A lease</text>
 <text class="c-mut" x="118" y="561" font-size="15">a place to stand</text>
@@ -59,4 +59,7 @@
 <rect class="b-in" x="244" y="582" width="220.0" height="38" rx="4"/>
 <text class="c-ink" x="254" y="607" font-size="17" font-weight="700">A wire</text>
 <text class="c-mut" x="346" y="607" font-size="15">to the grid</text>
+<rect class="b-in" x="16" y="628" width="448.0" height="38" rx="4"/>
+<text class="c-ink" x="26" y="653" font-size="17" font-weight="700">Politics that hold still</text>
+<text class="c-mut" x="226" y="653" font-size="15">a change can undo the rest</text>
 </svg>

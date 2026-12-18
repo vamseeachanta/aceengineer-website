@@ -496,7 +496,7 @@ describe('offshore wind article', () => {
 
   test('every part lists its own sources with the numbers of the full list', () => {
     const full = new Map([...docOf('D').querySelectorAll('.refs li')].map(li => [li.id, li.innerHTML]));
-    expect(full.size).toBe(77);
+    expect(full.size).toBe(92);
     for (const key of Object.keys(PARTS)) {
       const items = [...docOf(key).querySelectorAll('.refs li')];
       expect(items.length).toBeGreaterThan(0);
@@ -604,6 +604,36 @@ describe('offshore wind article', () => {
     expect(Number(last[2])).toBe(1687);
     expect(copy('1B', '#figure-1 svg')).toContain('1,687 MW');
     expect(copy('1A', 'article')).toContain('1,687 MW');
+  });
+
+  test('plots the stored IRENA cost series in Part 1A', () => {
+    const file = 'irena_offshore_installed_cost_2010_2024.csv';
+    expect(docOf('1A').querySelector(`#figure-2 a[href$="${file}"]`)).not.toBeNull();
+    const rows = fs.readFileSync(path.join(dataDir, file), 'utf8').trim().split('\n').slice(1).map(line => line.split(','));
+    const titles = [...docOf('1A').querySelectorAll('#figure-2 .pt title')].map(node => node.textContent);
+    expect(titles).toEqual(rows.map(([year, cost]) => `${year}: USD ${Number(cost).toLocaleString('en-US')} per kW`));
+    const [first, last] = [rows[0], rows[rows.length - 1]].map(row => `USD ${Number(row[1]).toLocaleString('en-US')}`);
+    expect(copy('1A', 'article')).toContain(`from ${first} per kW in 2010 to ${last} in 2024`);
+  });
+
+  test('lists every stored policy event, dated and sourced, and charts ten of them', () => {
+    const lines = fs.readFileSync(path.join(dataDir, 'offshore_wind_policy_events.csv'), 'utf8').trim().split('\n').slice(1);
+    const rows = [...docOf('A').querySelectorAll('#table-a3 tbody tr')];
+    expect(rows).toHaveLength(lines.length);
+    for (const row of rows) {
+      expect(row.cells[0].textContent).toMatch(/^(\d{1,2} )?([A-Z][a-z]{2} )?20\d{2}$/);
+      expect(row.querySelectorAll('a[href*="#ref-"]').length).toBeGreaterThan(0);
+    }
+    const charted = docOf('1A').querySelectorAll('#figure-3 .pt');
+    expect(charted).toHaveLength(10);
+    expect(copy('1A', '#figure-3 figcaption')).toContain(`these and ${rows.length - charted.length} more`);
+    expect(docOf('1D').querySelector('article a[href$="#table-a3"]')).not.toBeNull();
+  });
+
+  test('the images linked from Part 1A are committed files', () => {
+    const images = [...docOf('1A').querySelectorAll('figure a[href$=".png"]')].map(a => path.basename(a.getAttribute('href')));
+    expect(images).toHaveLength(3);
+    for (const name of images) expect(fs.existsSync(path.join(dataDir, '../infographics', name))).toBe(true);
   });
 });
 

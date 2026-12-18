@@ -1,0 +1,474 @@
+{
+  "at_completion": {
+    "all": {
+      "outcomes_usd_bn": {
+        "P10": 11.77600627157051,
+        "P50": 13.613063249935509,
+        "P80": 14.840123103433157,
+        "P90": 15.796334812684686
+      },
+      "reference": "all completed projects",
+      "sanction_usd_bn": 11.77600627157051
+    },
+    "north_america": {
+      "outcomes_usd_bn": {
+        "P10": 11.77600627157051,
+        "P50": 12.718086773296152,
+        "P80": 13.410515942064498,
+        "P90": 14.065261890763816
+      },
+      "reference": "completed North American projects",
+      "sanction_usd_bn": 11.77600627157051
+    },
+    "outside_north_america": {
+      "outcomes_usd_bn": {
+        "P10": 12.95478449935472,
+        "P50": 13.825031362823779,
+        "P80": 15.577301096033471,
+        "P90": 16.36511591560154
+      },
+      "reference": "completed projects outside North America",
+      "sanction_usd_bn": 11.77600627157051
+    }
+  },
+  "basis": "2026 USD, FID costs escalated with the public BLS PPI blend; screening estimate",
+  "factors": [
+    {
+      "confidence": 0.8,
+      "factor": "brownfield",
+      "high": 1.0983526916644373,
+      "label": "Brownfield expansion (against greenfield)",
+      "low": 0.8388695434507808,
+      "multiplier": 0.9598826079289502,
+      "projects": 16,
+      "range_excludes_one": false
+    },
+    {
+      "confidence": 0.8,
+      "factor": "floating",
+      "high": 1.498284567194987,
+      "label": "Floating unit (against onshore or nearshore)",
+      "low": 0.7431213911238396,
+      "multiplier": 1.0551811749047262,
+      "projects": 1,
+      "range_excludes_one": false
+    },
+    {
+      "confidence": 0.8,
+      "factor": "integrated_upstream",
+      "high": 1.2312518527286742,
+      "label": "Cost includes upstream wells and pipeline",
+      "low": 0.7235935333132008,
+      "multiplier": 0.9438887002789926,
+      "projects": 12,
+      "range_excludes_one": false
+    },
+    {
+      "confidence": 0.8,
+      "factor": "scope_unknown",
+      "high": 0.8069582428845143,
+      "label": "Cost scope not stated",
+      "low": 0.6053729387522684,
+      "multiplier": 0.69893539254023,
+      "projects": 11,
+      "range_excludes_one": true
+    },
+    {
+      "confidence": 0.8,
+      "factor": "australia",
+      "high": 3.538126407397708,
+      "label": "Australia (against North America)",
+      "low": 2.050134961468957,
+      "multiplier": 2.6932576270944817,
+      "projects": 7,
+      "range_excludes_one": true
+    },
+    {
+      "confidence": 0.8,
+      "factor": "other_region",
+      "high": 2.181540608006173,
+      "label": "Other regions (against North America)",
+      "low": 1.4612808445537548,
+      "multiplier": 1.78545330437275,
+      "projects": 8,
+      "range_excludes_one": true
+    },
+    {
+      "confidence": 0.8,
+      "factor": "log_capacity",
+      "high": 0.935499933585048,
+      "label": "Scale: ln(capacity / 10 mtpa)",
+      "low": 0.822194536500967,
+      "multiplier": 0.877019346588571,
+      "projects": 34,
+      "range_excludes_one": true
+    }
+  ],
+  "method": "digitalmodel.economics.lng_terminal_cost",
+  "model": {
+    "base_usd_per_tpa": 1177.600627157051,
+    "coefficients": {
+      "australia": 0.9907514747177871,
+      "brownfield": -0.04094428540482409,
+      "floating": 0.053712481951674294,
+      "integrated_upstream": -0.057747022034482454,
+      "intercept": 7.071234280546694,
+      "log_capacity": -0.1893194267674867,
+      "other_region": 0.5796723350207958,
+      "scope_unknown": -0.3581969694317839
+    },
+    "escalated": true,
+    "excluded": {
+      "angola_lng": "no USD cost at FID",
+      "cedar_lng": "development type not stated",
+      "commonwealth_lng": "development type not stated",
+      "delfin_flng_1": "development type not stated",
+      "genting_flng": "EPC contract only, not comparable with plant cost",
+      "krakawi_flng": "development type not stated",
+      "nigeria_lng_t7": "no USD cost at FID",
+      "prelude_flng": "no USD cost at FID",
+      "ruwais_lng": "EPC contract only, not comparable with plant cost"
+    },
+    "multipliers": {
+      "australia": 2.6932576270944817,
+      "brownfield": 0.9598826079289502,
+      "floating": 1.0551811749047262,
+      "integrated_upstream": 0.9438887002789926,
+      "log_capacity": 0.8275221317531954,
+      "other_region": 1.78545330437275,
+      "scope_unknown": 0.69893539254023
+    },
+    "n": 34,
+    "p": 8,
+    "r_squared": 0.8597718979987613,
+    "residual_sd": 0.22300206364526173,
+    "residuals": {
+      "aplng": -0.12639351291348788,
+      "arctic_lng_2": -0.29317939527141323,
+      "cameron_lng_t1_3": 0.05722426255431845,
+      "coral_south_flng": 3.552713678800501e-15,
+      "corpus_christi_stage1": 0.12332268345991704,
+      "cove_point_lng": -0.19877030652645988,
+      "cp2_lng_p1": -0.038712694669426284,
+      "cp2_lng_p2": 0.19668998420815154,
+      "eca_lng_p1": -0.23405855617533344,
+      "elba_island_lng": -0.06005747062231137,
+      "freeport_lng_t1_3": -0.08105410846311756,
+      "glng": -0.2335279902750198,
+      "golden_pass_lng": -0.050968695971161715,
+      "gorgon_lng": 0.09985056749023524,
+      "ichthys_lng": 0.41004963416013673,
+      "louisiana_lng": -0.0015662666776758982,
+      "mozambique_lng": -0.007556507922012123,
+      "nfe_qatar": -0.019263561620554093,
+      "peru_lng": -0.4322656741016049,
+      "plaquemines_p1": -0.02218994962864418,
+      "plaquemines_p2": -0.007717659281388123,
+      "pluto_t2_scarborough": -0.09965904725023744,
+      "png_lng": 0.3116308266040537,
+      "port_arthur_lng_p1": 0.24877423819261324,
+      "port_arthur_p2": 0.00950965256428038,
+      "qclng": -0.3045476724643521,
+      "rio_grande_lng_p1": 0.022978616174624378,
+      "rio_grande_t4": -0.1006301288433562,
+      "rio_grande_t5": -0.1006301288433562,
+      "sabine_pass_t1_4": 0.006327551944345089,
+      "sabine_pass_t5": 0.2315289766039914,
+      "tangguh_t3": 0.45152923572217496,
+      "wheatstone_lng": 0.2542280212527821,
+      "yamal_lng": -0.010894923410593726
+    },
+    "scale_exponent": 0.8106805732325133,
+    "standard_errors": {
+      "australia": 0.2074917770373328,
+      "brownfield": 0.10247807834144855,
+      "floating": 0.2666280240501519,
+      "integrated_upstream": 0.20211720684929335,
+      "intercept": 0.08790213431858106,
+      "log_capacity": 0.07082195859380723,
+      "other_region": 0.15236751336585044,
+      "scope_unknown": 0.10929025756991696
+    },
+    "used": [
+      "sabine_pass_t1_4",
+      "sabine_pass_t5",
+      "cameron_lng_t1_3",
+      "freeport_lng_t1_3",
+      "corpus_christi_stage1",
+      "cove_point_lng",
+      "elba_island_lng",
+      "plaquemines_p1",
+      "golden_pass_lng",
+      "port_arthur_lng_p1",
+      "rio_grande_lng_p1",
+      "eca_lng_p1",
+      "louisiana_lng",
+      "cp2_lng_p1",
+      "gorgon_lng",
+      "wheatstone_lng",
+      "ichthys_lng",
+      "aplng",
+      "qclng",
+      "glng",
+      "pluto_t2_scarborough",
+      "yamal_lng",
+      "arctic_lng_2",
+      "png_lng",
+      "mozambique_lng",
+      "coral_south_flng",
+      "tangguh_t3",
+      "peru_lng",
+      "nfe_qatar",
+      "plaquemines_p2",
+      "rio_grande_t4",
+      "rio_grande_t5",
+      "port_arthur_p2",
+      "cp2_lng_p2"
+    ]
+  },
+  "model_nominal": {
+    "coefficients": {
+      "australia": 0.866095159112161,
+      "brownfield": -0.03266986538182581,
+      "floating": 0.0461453485227819,
+      "integrated_upstream": -0.08404042911533205,
+      "intercept": 7.0202452601519,
+      "log_capacity": -0.16510795956152416,
+      "other_region": 0.46941975491160254,
+      "scope_unknown": -0.4309704678280628
+    },
+    "n": 34,
+    "r_squared": 0.8121026297182952,
+    "residual_sd": 0.24051892224354685
+  },
+  "overrun": {
+    "all": {
+      "growth_pct": {
+        "coral_south_flng": 14.3,
+        "cove_point_lng": 11.1,
+        "eca_lng_p1": 25.0,
+        "freeport_lng_t1_3": 8.0,
+        "glng": 15.6,
+        "gorgon_lng": 45.9,
+        "ichthys_lng": 17.6,
+        "png_lng": 26.7,
+        "qclng": 36.0,
+        "sabine_pass_t1_4": 0.0,
+        "sabine_pass_t5": 0.0,
+        "wheatstone_lng": 17.2,
+        "yamal_lng": 0.0
+      },
+      "mean_pct": 16.72307692307692,
+      "n": 13,
+      "quantiles": {
+        "P10": 0.0,
+        "P50": 15.6,
+        "P80": 26.020000000000003,
+        "P90": 34.14000000000001
+      },
+      "share_over_budget": 0.7692307692307693,
+      "subset": "all completed projects"
+    },
+    "north_america": {
+      "growth_pct": {
+        "cove_point_lng": 11.1,
+        "eca_lng_p1": 25.0,
+        "freeport_lng_t1_3": 8.0,
+        "sabine_pass_t1_4": 0.0,
+        "sabine_pass_t5": 0.0
+      },
+      "mean_pct": 8.82,
+      "n": 5,
+      "quantiles": {
+        "P10": 0.0,
+        "P50": 8.0,
+        "P80": 13.880000000000003,
+        "P90": 19.44
+      },
+      "share_over_budget": 0.6,
+      "subset": "completed North American projects"
+    },
+    "outside_north_america": {
+      "growth_pct": {
+        "coral_south_flng": 14.3,
+        "glng": 15.6,
+        "gorgon_lng": 45.9,
+        "ichthys_lng": 17.6,
+        "png_lng": 26.7,
+        "qclng": 36.0,
+        "wheatstone_lng": 17.2,
+        "yamal_lng": 0.0
+      },
+      "mean_pct": 21.6625,
+      "n": 8,
+      "quantiles": {
+        "P10": 10.010000000000002,
+        "P50": 17.4,
+        "P80": 32.28,
+        "P90": 38.97
+      },
+      "share_over_budget": 0.875,
+      "subset": "completed projects outside North America"
+    }
+  },
+  "sensitivity": [
+    {
+      "factor": "Region: australia",
+      "high_usd_bn": 29.936202898219342,
+      "low_usd_bn": 11.77600627157051,
+      "note": "cost including upstream, as reported there"
+    },
+    {
+      "factor": "Capacity",
+      "high_usd_bn": 20.65557065143137,
+      "low_usd_bn": 6.713652507995865,
+      "note": "5 to 20 mtpa"
+    },
+    {
+      "factor": "Region: other",
+      "high_usd_bn": 19.845740655215728,
+      "low_usd_bn": 11.77600627157051,
+      "note": "cost including upstream, as reported there"
+    },
+    {
+      "factor": "Estimate uncertainty",
+      "high_usd_bn": 16.139416971776527,
+      "low_usd_bn": 8.5922759137193,
+      "note": "80% prediction interval"
+    },
+    {
+      "factor": "Overrun after FID",
+      "high_usd_bn": 14.065261890763816,
+      "low_usd_bn": 11.77600627157051,
+      "note": "P10 to P90 of completed North American projects"
+    },
+    {
+      "factor": "Brownfield",
+      "high_usd_bn": 11.77600627157051,
+      "low_usd_bn": 11.303583610942777,
+      "note": ""
+    }
+  ],
+  "typical": {
+    "confidence": 0.8,
+    "factor_multipliers": {},
+    "high_usd_bn": 16.139416971776527,
+    "high_usd_per_tpa": 1613.9416971776527,
+    "low_usd_bn": 8.5922759137193,
+    "low_usd_per_tpa": 859.2275913719301,
+    "spec": {
+      "brownfield": false,
+      "capacity_mtpa": 10.0,
+      "floating": false,
+      "name": "Typical US Gulf Coast terminal, two 5 mtpa trains",
+      "region": "north_america",
+      "scope": "liquefaction_plant"
+    },
+    "total_usd_bn": 11.77600627157051,
+    "usd_per_tpa": 1177.600627157051
+  },
+  "variants": [
+    {
+      "confidence": 0.8,
+      "factor_multipliers": {
+        "brownfield": 0.9598826079289502
+      },
+      "high_usd_bn": 15.445348425956054,
+      "high_usd_per_tpa": 1544.5348425956054,
+      "low_usd_bn": 8.272458407921297,
+      "low_usd_per_tpa": 827.2458407921297,
+      "spec": {
+        "brownfield": true,
+        "capacity_mtpa": 10.0,
+        "floating": false,
+        "name": "Same plant as a brownfield expansion",
+        "region": "north_america",
+        "scope": "liquefaction_plant"
+      },
+      "total_usd_bn": 11.303583610942777,
+      "usd_per_tpa": 1130.3583610942776
+    },
+    {
+      "confidence": 0.8,
+      "factor_multipliers": {
+        "log_capacity": 1.1402257018500208
+      },
+      "high_usd_bn": 9.305146700936428,
+      "high_usd_per_tpa": 1861.0293401872857,
+      "low_usd_bn": 4.843892465831108,
+      "low_usd_per_tpa": 968.7784931662216,
+      "spec": {
+        "brownfield": false,
+        "capacity_mtpa": 5.0,
+        "floating": false,
+        "name": "One 5 mtpa train",
+        "region": "north_america",
+        "scope": "liquefaction_plant"
+      },
+      "total_usd_bn": 6.713652507995865,
+      "usd_per_tpa": 1342.7305015991728
+    },
+    {
+      "confidence": 0.8,
+      "factor_multipliers": {
+        "log_capacity": 0.877019346588571
+      },
+      "high_usd_bn": 28.359910238012482,
+      "high_usd_per_tpa": 1417.995511900624,
+      "low_usd_bn": 15.044215420837435,
+      "low_usd_per_tpa": 752.2107710418718,
+      "spec": {
+        "brownfield": false,
+        "capacity_mtpa": 20.0,
+        "floating": false,
+        "name": "20 mtpa, four trains",
+        "region": "north_america",
+        "scope": "liquefaction_plant"
+      },
+      "total_usd_bn": 20.65557065143137,
+      "usd_per_tpa": 1032.7785325715683
+    },
+    {
+      "confidence": 0.8,
+      "factor_multipliers": {
+        "australia": 2.6932576270944817,
+        "integrated_upstream": 0.9438887002789926
+      },
+      "high_usd_bn": 40.98572033392026,
+      "high_usd_per_tpa": 4098.572033392026,
+      "low_usd_bn": 21.86557261070437,
+      "low_usd_per_tpa": 2186.557261070437,
+      "spec": {
+        "brownfield": false,
+        "capacity_mtpa": 10.0,
+        "floating": false,
+        "name": "10 mtpa in Australia, cost including upstream (as reported there)",
+        "region": "australia",
+        "scope": "integrated_upstream"
+      },
+      "total_usd_bn": 29.936202898219342,
+      "usd_per_tpa": 2993.620289821934
+    },
+    {
+      "confidence": 0.8,
+      "factor_multipliers": {
+        "integrated_upstream": 0.9438887002789926,
+        "other_region": 1.78545330437275
+      },
+      "high_usd_bn": 27.569351271215464,
+      "high_usd_per_tpa": 2756.9351271215464,
+      "low_usd_bn": 14.28591548199742,
+      "low_usd_per_tpa": 1428.5915481997422,
+      "spec": {
+        "brownfield": false,
+        "capacity_mtpa": 10.0,
+        "floating": false,
+        "name": "10 mtpa elsewhere, cost including upstream (as reported there)",
+        "region": "other",
+        "scope": "integrated_upstream"
+      },
+      "total_usd_bn": 19.845740655215728,
+      "usd_per_tpa": 1984.5740655215727
+    }
+  ]
+}

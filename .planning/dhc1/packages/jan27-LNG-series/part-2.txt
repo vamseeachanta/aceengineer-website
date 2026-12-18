@@ -1,0 +1,26 @@
+What does an LNG export terminal cost? Divide by capacity, and the projects can be compared.
+
+Cost at the decision to build, in USD per tonne of yearly capacity, money of the year:
+
+• US Gulf Coast, 2019: 578 to 710
+• Qatar, 2021: 871 to 898
+• US Gulf Coast, 2022 to 2025: 963 to 1,170
+• Australia, 2009 to 2012: 1,765 to 4,048
+
+Several of the Australian figures include gas fields and long pipelines, so part of that gap is scope. Always ask what an announced number covers.
+
+A cost model fitted to 34 public projects puts a new 10 million tonne US plant at about 1,180 in 2026 dollars, or USD 11.8 billion.
+
+Three findings from the model:
+
+1. Location moves the cost most.
+2. Size helps. Doubling capacity cuts the cost per tonne by about 12%.
+3. Expanding an existing site shows no clear saving in the data. Rio Grande Trains 4 and 5 cost about as much per tonne as new plants.
+
+And the cold process is less than half of the bill: 42% on average. Tanks, jetty and flare take 27%, power and utilities 20%.
+
+Part 2 of five on LNG export terminals, with the project table, the method and the limits in the appendix.
+
+Read Part 2: https://www.aceengineer.com/blog/what-an-lng-export-terminal-costs.html
+
+#LNG #CostEngineering #Megaprojects #TheDeckhandChronicles

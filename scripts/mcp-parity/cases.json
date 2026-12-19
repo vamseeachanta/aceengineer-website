@@ -8,15 +8,11 @@
   "cathodic_protection_anode_design": {
    "issue": "#302",
    "outputs": [
-    "number_of_anodes",
-    "number_of_anodes_by_case.final_current",
     "one_anode.initial_resistance_ohm",
     "one_anode.initial_current_output_a",
-    "one_anode.final_resistance_ohm",
-    "one_anode.final_current_output_a",
     "standard"
    ],
-   "summary": "digitalmodel departs from DNV-RP-B401 (2010) Sec. 7.9.3 to 7.9.6: depleted-anode length (0.9 L in Node, L in digitalmodel), flush-mount resistance shape and area, and the 2010 edition label. Node follows the clauses; the fix is digitalmodel PR #5020. Remove this entry and regenerate after it merges."
+   "summary": "digitalmodel main has the DNV-RP-B401 (2010) Sec. 7.9.3 to 7.9.6 end-of-life geometry (digitalmodel #5019). Two parts remain, both in digitalmodel PR #5020: the fresh short flush plate area with its four sides, L w + 2 (L + w) t (Node follows it), and the 2010 edition label 'amended April 2011'. Remove this entry and regenerate after #5020 merges."
   }
  },
  "tools": {

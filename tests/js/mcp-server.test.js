@@ -157,7 +157,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test('tools/list offers the sixteen read-only tools with schemas and annotations', () => {
+  test('tools/list offers the seventeen read-only tools with schemas and annotations', () => {
     const { json } = post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = json.result.tools;
     expect(tools.map(t => t.name)).toEqual([
@@ -165,6 +165,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
       'pipe_burst', 'submerged_pipe_weight', 'mooring_catenary', 'scatter_workability', 'stability_weight',
       'pipe_collapse', 'corrosion_capacity', 'sling_tension', 'morison_pipe_loads', 'propagating_buckle',
       'current_drag',
+      'pipe_combined_loading',
     ]);
     for (const tool of tools) {
       expect(tool.inputSchema.type).toBe('object');
@@ -276,7 +277,7 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
   test('tools/list and tools/call carry resultType', () => {
     const list = post(request('tools/list'), { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/list' }).json.result;
     expect(list.resultType).toBe('complete');
-    expect(list.tools).toHaveLength(16);
+    expect(list.tools).toHaveLength(17);
     expect(list.tools.map(t => t.name)).toContain('morison_pipe_loads');
     expect(list.tools.map(t => t.name)).toContain('sling_tension');
     expect(list.tools.map(t => t.name)).toContain('corrosion_capacity');
@@ -536,6 +537,18 @@ const BAD_INPUTS = {
     ['text diameter', a => { a.diameter_m = '1.2'; }, /diameter_m: must be a number/],
     ['underflowing drag', a => { a.current_speed_m_s = Number.MIN_VALUE; }, /numeric range/],
   ],
+  pipe_combined_loading: [
+    ['missing tension', a => { delete a.effective_tension_kn; }, /effective_tension_kn: field required/],
+    ['missing load condition', a => { delete a.load_condition; }, /load_condition: field required/],
+    ['unknown load condition', a => { a.load_condition = 'accidental'; }, /load_condition: must be one of/],
+    ['bending moment', a => { a.bending_moment_knm = 100; }, /unknown field/],
+    ['net external pressure', a => { a.external_pressure_mpa = 30; }, /internal_pressure_mpa must be at least external_pressure_mpa/],
+    ['negative pressure', a => { a.internal_pressure_mpa = -1; }, /internal_pressure_mpa: must be at least 0/],
+    ['tension above range', a => { a.effective_tension_kn = SENTINEL * 1000; }, /effective_tension_kn: must be at most 1000000/],
+    ['wall of half the diameter', a => { a.wall_thickness_m = a.outside_diameter_m / 2; }, /must exceed twice wall_thickness_m/],
+    ['tensile below yield', a => { a.smts_mpa = 400; }, /smts_mpa must be at least smys_mpa/],
+    ['text pressure', a => { a.internal_pressure_mpa = '20'; }, /internal_pressure_mpa: must be a number/],
+  ],
 };
 
 describe('tools/call refuses bad input with a clear tool error', () => {
@@ -571,6 +584,7 @@ describe('tools/call refuses bad input with a clear tool error', () => {
     ['sling_tension', 'load_kn'],
     ['sling_tension', 'angle_from_vertical_deg'],
     ['morison_pipe_loads', 'water_velocity_m_s'],
+    ['pipe_combined_loading', 'effective_tension_kn'],
     ['current_drag', 'current_speed_m_s'],
     ['propagating_buckle', 'water_depth_m'],
   ])('%s refuses a JSON number that overflows binary64', (name, field) => {
@@ -821,6 +835,35 @@ describe('result envelope', () => {
     expect(at({ diameter_m: 1, roughness_ratio: 0 }).method.citations[0]).toMatchObject({ code_id: 'dnv-rp-c205', section: '6.7.1.5' });
   });
 
+  test('pipe_combined_loading applies the Equation (8) limit of each load condition', () => {
+    const at = changes => server().call('pipe_combined_loading', {
+      ...TOOLS.find(t => t.name === 'pipe_combined_loading').example, ...changes,
+    }).structuredContent;
+    // Tension alone: yield tension = 448.16 MPa x pi x 0.31115 m x 0.0127 m = 5563.6 kN.
+    const yieldTension = 448160 * Math.PI * 0.31115 * 0.0127;
+    const tension = { internal_pressure_mpa: 0, effective_tension_kn: 0.93 * yieldTension };
+    expect(at({ ...tension, load_condition: 'operational' }).result.pass_fail).toBe('FAIL');
+    for (const condition of ['extreme', 'hydrotest']) {
+      const { result } = at({ ...tension, load_condition: condition });
+      expect(result.pass_fail).toBe('PASS');
+      expect(result.combined_load_limit).toBe(0.96);
+      expect(result.utilisation).toBeCloseTo(0.93 / 0.96, 12);
+    }
+    expect(at({}).result.utilisation).toBeCloseTo(0.6259, 4); // hand check in review_basis
+  });
+
+  test('pipe_combined_loading cites the clause, states what it leaves out and warns on compression', () => {
+    const tool = TOOLS.find(t => t.name === 'pipe_combined_loading');
+    const envelope = server().call(tool.name, tool.example).structuredContent;
+    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'api-rp-1111-4t', revision: '2009', section: '4.3.1.2, equation (8)' });
+    expect(envelope.assumptions.join(' ')).toMatch(/no bending term/);
+    expect(envelope.validity_range.join(' ')).toMatch(/Section 4\.3\.1\).*Section 4\.3\.1\.1\).*apply separately/);
+    const compressed = server().call(tool.name, { ...tool.example, effective_tension_kn: -500 }).structuredContent;
+    expect(compressed.result.utilisation).toBe(envelope.result.utilisation);
+    expect(compressed.warnings.join(' ')).toMatch(/compression/);
+    expect(() => tool.compute({ ...tool.example, internal_pressure_mpa: NaN })).toThrow(/numeric range/);
+  });
+
   test('sling_tension identifies its static basis and centered load restriction', () => {
     const tool = TOOLS.find(t => t.name === 'sling_tension');
     const envelope = server().call(tool.name, tool.example).structuredContent;
@@ -929,7 +972,8 @@ describe('result envelope', () => {
       if (['sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design',
         'pipe_burst', 'pipe_collapse', 'corrosion_capacity', 'submerged_pipe_weight', 'mooring_catenary',
         'scatter_workability', 'stability_weight', 'sling_tension', 'morison_pipe_loads', 'propagating_buckle',
-        'current_drag'].includes(tool.name)) {
+        'current_drag',
+        'pipe_combined_loading'].includes(tool.name)) {
         expect(citations.length).toBeGreaterThan(0);
         expect(method.citations).toEqual(citations);
       } else {
@@ -962,7 +1006,7 @@ describe('HTTP transport', () => {
     expect(reply.headers.Allow).toBe('POST, OPTIONS');
     const body = JSON.parse(reply.body);
     expect(body.endpoint).toBe(ENDPOINT);
-    expect(body.tools).toHaveLength(16);
+    expect(body.tools).toHaveLength(17);
     expect(body.tools).toContain('morison_pipe_loads');
     expect(body.tools).toContain('sling_tension');
     expect(body.tools).toContain('corrosion_capacity');
@@ -1095,7 +1139,7 @@ describe('Node adapter used by the Vercel function', () => {
     const res = fakeResponse();
     await quiet(req, res);
     expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.body).result.tools).toHaveLength(16);
+    expect(JSON.parse(res.body).result.tools).toHaveLength(17);
     expect(res.headers['content-type']).toMatch(/^application\/json/);
   });
 
@@ -1185,7 +1229,7 @@ describe('deployment and client configuration files', () => {
     const plugin = readJson('plugins/aceengineer/.claude-plugin/plugin.json');
     expect(plugin.name).toBe('aceengineer');
     for (const manifest of [entry, plugin]) {
-      expect(manifest.description).toMatch(/sixteen read-only.*wave scatter.*collapse and propagating buckle pressure.*DNV-RP-F101 Part B.*static stability.*mooring catenary/i);
+      expect(manifest.description).toMatch(/seventeen read-only.*wave scatter.*collapse and propagating buckle pressure.*DNV-RP-F101 Part B.*static stability.*mooring catenary/i);
       expect(manifest.description).toContain('instantaneous Morison pipe loads');
       expect(manifest.description).toMatch(/two-leg sling tension/i);
     }
@@ -1215,8 +1259,8 @@ describe('deployment and client configuration files', () => {
     expect(html.indexOf('id="examples"')).toBeGreaterThan(html.indexOf('OpenAI Codex CLI'));
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);
-    expect(html).not.toMatch(/\b(five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen) (read-only )?(AceEngineer )?(MCP )?tools\b/i);
-    expect(html).toContain('All sixteen tools are read-only');
+    expect(html).not.toMatch(/\b(five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen) (read-only )?(AceEngineer )?(MCP )?tools\b/i);
+    expect(html).toContain('All seventeen tools are read-only');
     const [tools, examples] = html.split('id="examples"');
     expect(tools).toMatch(/morison_pipe_loads.*instantaneous.*drag.*inertia.*lift.*N\/m.*Morison/i);
     expect(examples).toMatch(/morison_pipe_loads.*0\.4239 m.*1 m\/s.*0\.5 m\/s.*1025 kg.*0\.7.*3\.29.*0\.9/);

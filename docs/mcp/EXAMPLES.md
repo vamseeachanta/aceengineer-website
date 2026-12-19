@@ -24,6 +24,7 @@ Every reply shows this notice: "Screening result. Verify with a qualified engine
 | `morison_pipe_loads` | [coated pipe from the on-bottom stability test](#morison_pipe_loads) |
 | `propagating_buckle` | [X65, 12.75 in OD, 0.5 in wall, no depth](#propagating_buckle) |
 | `current_drag` | [1.2 m member, roughness ratio 0.001](#current_drag) |
+| `pipe_combined_loading` | [X65, 12.75 in OD, 0.5 in wall, operational](#pipe_combined_loading) |
 
 ## sn_fatigue_life
 
@@ -530,5 +531,41 @@ Result:
   "drag_coefficient_source": "dnv_rp_c205_roughness",
   "reynolds_number": 1512605.0420168065,
   "water_density_kg_m3": 1025.0
+}
+```
+
+## pipe_combined_loading
+
+Prompt:
+
+> Check a pipe for combined internal pressure and tension under operational loads. It has an outside diameter of 0.32385 m, a wall of 0.0127 m, SMYS of 448.16 MPa and SMTS of 530.9 MPa. The internal pressure is 20 MPa, the external pressure is 0 MPa and the effective tension is 500 kN.
+
+Arguments:
+
+```json
+{
+  "outside_diameter_m": 0.32385,
+  "wall_thickness_m": 0.0127,
+  "smys_mpa": 448.16,
+  "smts_mpa": 530.9,
+  "internal_pressure_mpa": 20,
+  "external_pressure_mpa": 0,
+  "effective_tension_kn": 500,
+  "load_condition": "operational"
+}
+```
+
+Result:
+
+```json
+{
+  "pass_fail": "PASS",
+  "utilisation": 0.6258934238571567,
+  "combined_load_ratio": 0.5633040814714411,
+  "combined_load_limit": 0.9,
+  "pressure_ratio": 0.5560889469945095,
+  "tension_ratio": 0.0898697459266545,
+  "burst_pressure_mpa": 35.9654693877551,
+  "yield_tension_kn": 5563.607583892198
 }
 ```

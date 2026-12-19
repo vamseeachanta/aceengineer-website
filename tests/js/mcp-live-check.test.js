@@ -4,7 +4,7 @@
  */
 const { createHandler, TOOLS } = require('../../mcp-server/server');
 const { runCheck, checkCase, compare } = require('../../scripts/mcp-live-check');
-const golden = require('./fixtures/mcp-golden.json');
+const golden = require('./fixtures/mcp-golden');
 
 function localCaller() {
   const handle = createHandler({ env: {} });

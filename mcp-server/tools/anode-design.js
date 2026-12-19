@@ -292,4 +292,33 @@ module.exports = {
     anode_equivalent_radius_m: 0.1076,
     anode_utilisation_factor: 0.9,
   },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 3,
+    instructions: {
+      rank: 4,
+      text: 'DNV-RP-B401 anode design',
+    },
+    label: {
+      rank: 4,
+      text: 'anodes',
+      intro: 'size anodes',
+    },
+    page: {
+      rank: 3,
+      summary:
+        'Sizes stand-off or flush-mounted aluminium anodes for submerged steel. The governing count is '
+        + 'the largest required by mass, initial current or final current. Supply the current densities '
+        + 'and coating breakdown factors. All editions use 2,000 Ah/kg and 0.25 V for Al-Zn-In in '
+        + 'ambient seawater at anode surface temperatures up to 30 °C, with a steel protective potential '
+        + 'of &minus;0.80 V vs Ag/AgCl. Elevated-temperature and sediment derating are outside scope.',
+      basis: 'DNV-RP-B401 galvanic anode sizing with the 2010 depletion model',
+      example:
+        'Size stand-off aluminium anodes for 8,000 m&sup2; of bare surface on a steel structure using '
+        + 'the 2010 B401 basis. Use initial, mean and final current densities of 200, 100 and 130 '
+        + 'mA/m&sup2;, respectively, with all three coating breakdown factors equal to 1. Use a 25-year '
+        + 'life, seawater resistivity of 0.30 &ohm;&middot;m, 200 kg net mass per anode, length 2.0 m, '
+        + 'equivalent radius 0.1076 m and utilisation 0.9.',
+    },
+  },
 };

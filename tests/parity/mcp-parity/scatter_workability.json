@@ -1,0 +1,249 @@
+{
+ "tool": "scatter_workability",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "141aa9fad546739326081a121d16454ac96e5be7",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-19",
+  "python": "3.12.16"
+ },
+ "ported_from": [
+  "digitalmodel.marine_ops.installation.operability.weather_window_operability"
+ ],
+ "outputs": {
+  "operability_pct": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "unequal counts with Hs equal to the column limit",
+   "arguments": {
+    "Hs": [
+     1,
+     2
+    ],
+    "Tp": [
+     6,
+     8,
+     10
+    ],
+    "counts": [
+     [
+      12,
+      3,
+      5
+     ],
+     [
+      1,
+      7,
+      2
+     ]
+    ],
+    "limits": [
+     1,
+     2,
+     1.5
+    ]
+   },
+   "expected": {
+    "operability_pct": 90.0
+   }
+  },
+  {
+   "label": "interpolate a rising and falling limit at intermediate periods",
+   "arguments": {
+    "Hs": [
+     1.5,
+     2
+    ],
+    "Tp": [
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "counts": [
+     [
+      5,
+      7,
+      11,
+      13,
+      17
+     ],
+     [
+      2,
+      3,
+      4,
+      6,
+      9
+     ]
+    ],
+    "limits": {
+     "Tp": [
+      6,
+      8,
+      10
+     ],
+     "Hs": [
+      1,
+      2,
+      1
+     ]
+    }
+   },
+   "expected": {
+    "operability_pct": 45.45454545454545
+   }
+  },
+  {
+   "label": "hold the end limits outside the curve periods",
+   "arguments": {
+    "Hs": [
+     1,
+     1.75
+    ],
+    "Tp": [
+     4,
+     12
+    ],
+    "counts": [
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      11
+     ]
+    ],
+    "limits": {
+     "Tp": [
+      6,
+      10
+     ],
+     "Hs": [
+      1.5,
+      1
+     ]
+    }
+   },
+   "expected": {
+    "operability_pct": 28.0
+   }
+  },
+  {
+   "label": "constant limit with fractional occurrence weights",
+   "arguments": {
+    "Hs": [
+     0.5,
+     1.5,
+     2
+    ],
+    "Tp": [
+     7,
+     9
+    ],
+    "counts": [
+     [
+      0.1,
+      0.25
+     ],
+     [
+      0.3,
+      0.1
+     ],
+     [
+      0.05,
+      0.4
+     ]
+    ],
+    "limits": 1.5
+   },
+   "expected": {
+    "operability_pct": 62.5
+   }
+  },
+  {
+   "label": "all sea states operable",
+   "arguments": {
+    "Hs": [
+     0,
+     3
+    ],
+    "Tp": [
+     8
+    ],
+    "counts": [
+     [
+      11
+     ],
+     [
+      5
+     ]
+    ],
+    "limits": 99
+   },
+   "expected": {
+    "operability_pct": 100.0
+   }
+  },
+  {
+   "label": "no sea states operable",
+   "arguments": {
+    "Hs": [
+     0.5,
+     1
+    ],
+    "Tp": [
+     8
+    ],
+    "counts": [
+     [
+      5
+     ],
+     [
+      3
+     ]
+    ],
+    "limits": 0
+   },
+   "expected": {
+    "operability_pct": 0.0
+   }
+  },
+  {
+   "label": "zero total occurrence",
+   "arguments": {
+    "Hs": [
+     1,
+     2
+    ],
+    "Tp": [
+     6,
+     8
+    ],
+    "counts": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "limits": [
+     5,
+     5
+    ]
+   },
+   "expected": {
+    "operability_pct": 0.0
+   }
+  }
+ ]
+}

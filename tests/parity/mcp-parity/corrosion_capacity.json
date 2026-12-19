@@ -1,0 +1,117 @@
+{
+ "tool": "corrosion_capacity",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "141aa9fad546739326081a121d16454ac96e5be7",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-19",
+  "python": "3.12.16"
+ },
+ "ported_from": [
+  "digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect"
+ ],
+ "outputs": {
+  "capacity_pressure_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "intact_pressure_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "d_over_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "Q": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "X52 single defect, hand calculation",
+   "arguments": {
+    "outside_diameter_in": 30,
+    "wall_thickness_in": 0.375,
+    "defect_depth_in": 0.15,
+    "defect_length_in": 8,
+    "smts_psi": 66700
+   },
+   "expected": {
+    "capacity_pressure_psi": 1334.1940092246919,
+    "intact_pressure_psi": 1688.607594936709,
+    "d_over_t": 0.39999999999999997,
+    "Q": 1.6623945246407532
+   }
+  },
+  {
+   "label": "zero depth gives intact capacity",
+   "arguments": {
+    "outside_diameter_in": 30,
+    "wall_thickness_in": 0.375,
+    "defect_depth_in": 0,
+    "defect_length_in": 8,
+    "smts_psi": 66700
+   },
+   "expected": {
+    "capacity_pressure_psi": 1688.607594936709,
+    "intact_pressure_psi": 1688.607594936709,
+    "d_over_t": 0.0,
+    "Q": 1.6623945246407532
+   }
+  },
+  {
+   "label": "long axial defect",
+   "arguments": {
+    "outside_diameter_in": 24,
+    "wall_thickness_in": 0.625,
+    "defect_depth_in": 0.31,
+    "defect_length_in": 120,
+    "smts_psi": 82700
+   },
+   "expected": {
+    "capacity_pressure_psi": 2294.788539934941,
+    "intact_pressure_psi": 4422.459893048128,
+    "d_over_t": 0.496,
+    "Q": 17.28004629623428
+   }
+  },
+  {
+   "label": "maximum relative depth of 0.85",
+   "arguments": {
+    "outside_diameter_in": 12.75,
+    "wall_thickness_in": 0.5,
+    "defect_depth_in": 0.425,
+    "defect_length_in": 24,
+    "smts_psi": 77600
+   },
+   "expected": {
+    "capacity_pressure_psi": 1128.2610915493135,
+    "intact_pressure_psi": 6334.693877551021,
+    "d_over_t": 0.85,
+    "Q": 5.386038596659504
+   }
+  },
+  {
+   "label": "made-up deep defect, d/t 0.8",
+   "arguments": {
+    "outside_diameter_in": 12.75,
+    "wall_thickness_in": 0.5,
+    "defect_depth_in": 0.4,
+    "defect_length_in": 20,
+    "smts_psi": 77000
+   },
+   "expected": {
+    "capacity_pressure_psi": 1527.3308498055985,
+    "intact_pressure_psi": 6285.714285714285,
+    "d_over_t": 0.8,
+    "Q": 4.522276019014857
+   }
+  }
+ ]
+}

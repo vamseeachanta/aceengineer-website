@@ -1,0 +1,177 @@
+{
+ "tool": "submerged_pipe_weight",
+ "review_basis": "Generated 2026-12-14 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter at 5b20ebaf16 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). Each submerged_weight_n_per_m comes directly from Python. The generator calculated coated diameter and masses separately using annulus area pi * thickness * mean diameter and disk area pi * radius squared. The 0.5 m pipe reproduces test_weight_geometry_and_reference_gravity in test_f109_absolute_clauses.py.",
+ "cases": [
+  {
+   "label": "empty, single coating",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "steel_density_kg_m3": 7850,
+    "coating_density_kg_m3": 2400,
+    "coating_thickness_m": 0.04,
+    "contents_density_kg_m3": 0,
+    "water_density_kg_m3": 1025
+   },
+   "outcome": {
+    "result": {
+     "submerged_weight_n_per_m": 744.4844047975608,
+     "coated_diameter_m": 0.40385000000000004,
+     "steel_mass_kg_per_m": 97.45251591742627,
+     "coating_mass_kg_per_m": 109.73457475283004,
+     "contents_mass_kg_per_m": 0.0,
+     "displaced_water_mass_kg_per_m": 131.29673340241118
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
+    ]
+   }
+  },
+  {
+   "label": "flooded with seawater, single coating",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "steel_density_kg_m3": 7850,
+    "coating_density_kg_m3": 2400,
+    "coating_thickness_m": 0.04,
+    "contents_density_kg_m3": 1025,
+    "water_density_kg_m3": 1025
+   },
+   "outcome": {
+    "result": {
+     "submerged_weight_n_per_m": 1447.9225590251865,
+     "coated_diameter_m": 0.40385000000000004,
+     "steel_mass_kg_per_m": 97.45251591742627,
+     "coating_mass_kg_per_m": 109.73457475283004,
+     "contents_mass_kg_per_m": 71.70623386622074,
+     "displaced_water_mass_kg_per_m": 131.29673340241118
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
+    ]
+   }
+  },
+  {
+   "label": "operating with oil, single coating",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "steel_density_kg_m3": 7850,
+    "coating_density_kg_m3": 2400,
+    "coating_thickness_m": 0.04,
+    "contents_density_kg_m3": 800,
+    "water_density_kg_m3": 1025
+   },
+   "outcome": {
+    "result": {
+     "submerged_weight_n_per_m": 1293.5093056581466,
+     "coated_diameter_m": 0.40385000000000004,
+     "steel_mass_kg_per_m": 97.45251591742627,
+     "coating_mass_kg_per_m": 109.73457475283004,
+     "contents_mass_kg_per_m": 55.96584106631863,
+     "displaced_water_mass_kg_per_m": 131.29673340241118
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
+    ]
+   }
+  },
+  {
+   "label": "bare pipe with oil",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "steel_density_kg_m3": 7850,
+    "coating_density_kg_m3": 0,
+    "coating_thickness_m": 0,
+    "contents_density_kg_m3": 800,
+    "water_density_kg_m3": 1025
+   },
+   "outcome": {
+    "result": {
+     "submerged_weight_n_per_m": 676.7667034926317,
+     "coated_diameter_m": 0.32385,
+     "steel_mass_kg_per_m": 97.45251591742627,
+     "coating_mass_kg_per_m": 0.0,
+     "contents_mass_kg_per_m": 55.96584106631863,
+     "displaced_water_mass_kg_per_m": 84.43092543505668
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
+    ]
+   }
+  },
+  {
+   "label": "digitalmodel test_weight_geometry_and_reference_gravity",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.02,
+    "steel_density_kg_m3": 7800,
+    "coating_density_kg_m3": 2400,
+    "coating_thickness_m": 0.05,
+    "contents_density_kg_m3": 800,
+    "water_density_kg_m3": 1000
+   },
+   "outcome": {
+    "result": {
+     "submerged_weight_n_per_m": 2872.3330304359183,
+     "coated_diameter_m": 0.6,
+     "steel_mass_kg_per_m": 235.24245790080374,
+     "coating_mass_kg_per_m": 207.34511513692638,
+     "contents_mass_kg_per_m": 132.95220109992005,
+     "displaced_water_mass_kg_per_m": 282.7433388230814
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
+    ]
+   }
+  },
+  {
+   "label": "buoyant empty pipe",
+   "arguments": {
+    "outside_diameter_m": 0.61,
+    "wall_thickness_m": 0.01,
+    "steel_density_kg_m3": 7850,
+    "coating_density_kg_m3": 900,
+    "coating_thickness_m": 0.003,
+    "contents_density_kg_m3": 0,
+    "water_density_kg_m3": 1025
+   },
+   "outcome": {
+    "result": {
+     "submerged_weight_n_per_m": -1494.12168972155,
+     "coated_diameter_m": 0.616,
+     "steel_mass_kg_per_m": 147.96901398407925,
+     "coating_mass_kg_per_m": 5.199650000956466,
+     "contents_mass_kg_per_m": 0.0,
+     "displaced_water_mass_kg_per_m": 305.4746466273957
+    },
+    "warnings": [
+     "Buoyancy exceeds the weight of the pipe, coating and contents. The net force is upward."
+    ],
+    "references": [
+     "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
+    ]
+   }
+  },
+  {
+   "label": "refused: coating with zero density",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.02,
+    "steel_density_kg_m3": 7800,
+    "coating_density_kg_m3": 0,
+    "coating_thickness_m": 0.05,
+    "contents_density_kg_m3": 800,
+    "water_density_kg_m3": 1000
+   },
+   "refused": "Input refused. coating_density_kg_m3 must be positive when coating_thickness_m is positive"
+  }
+ ]
+}

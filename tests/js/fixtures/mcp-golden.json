@@ -4827,6 +4827,111 @@
     "temperature_change_c": 1e-300
    },
    "refused": "Input refused. Thermal growth falls outside the numeric range of this screen"
+  },
+  {
+   "tool": "seabed_pressure",
+   "label": "synthetic basis: 1000 kg/m3, 75 m, g = 10, 120000 Pa absolute (digitalmodel test)",
+   "arguments": {
+    "density_kg_m3": 1000.0,
+    "height_m": 75.0,
+    "gravity_m_s2": 10.0,
+    "surface_pressure_pa": 120000.0
+   },
+   "outcome": {
+    "result": {
+     "seabed_pressure_pa": 870000.0,
+     "seabed_pressure_mpa": 0.87,
+     "seabed_pressure_bar": 8.7,
+     "seabed_pressure_psi": 126.18305999999998,
+     "column_pressure_rise_pa": 750000.0
+    },
+    "warnings": [],
+    "references": [
+     "Hydrostatic pressure of a static fluid column, p = p_surface + ρ g h, as implemented by digitalmodel seabed_pressure"
+    ]
+   }
+  },
+  {
+   "tool": "seabed_pressure",
+   "label": "18 ppg mud over 10000 ft with 73.4 MPa at surface, about 20000 psi (digitalmodel worksheet test)",
+   "arguments": {
+    "density_kg_m3": 2156.875679303496,
+    "height_m": 3048.0,
+    "gravity_m_s2": 9.81,
+    "surface_pressure_pa": 73402415.65
+   },
+   "outcome": {
+    "result": {
+     "seabed_pressure_pa": 137894896.51177233,
+     "seabed_pressure_mpa": 137.89489651177234,
+     "seabed_pressure_bar": 1378.9489651177234,
+     "seabed_pressure_psi": 20000.00000027443,
+     "column_pressure_rise_pa": 64492480.86177232
+    },
+    "warnings": [],
+    "references": [
+     "Hydrostatic pressure of a static fluid column, p = p_surface + ρ g h, as implemented by digitalmodel seabed_pressure"
+    ]
+   }
+  },
+  {
+   "tool": "seabed_pressure",
+   "label": "seawater 1025 kg/m3 at 50 m, gauge column only (digitalmodel test)",
+   "arguments": {
+    "density_kg_m3": 1025.0,
+    "height_m": 50.0,
+    "gravity_m_s2": 9.81,
+    "surface_pressure_pa": 0.0
+   },
+   "outcome": {
+    "result": {
+     "seabed_pressure_pa": 502762.5,
+     "seabed_pressure_mpa": 0.5027625,
+     "seabed_pressure_bar": 5.027625,
+     "seabed_pressure_psi": 72.91966747499998,
+     "column_pressure_rise_pa": 502762.5
+    },
+    "warnings": [
+     "Surface pressure is zero, so the result is the column pressure rise only, not absolute pressure."
+    ],
+    "references": [
+     "Hydrostatic pressure of a static fluid column, p = p_surface + ρ g h, as implemented by digitalmodel seabed_pressure"
+    ]
+   }
+  },
+  {
+   "tool": "seabed_pressure",
+   "label": "made-up 1500 m water depth, seawater, atmospheric surface pressure",
+   "arguments": {
+    "density_kg_m3": 1025.0,
+    "height_m": 1500.0,
+    "gravity_m_s2": 9.81,
+    "surface_pressure_pa": 101325.0
+   },
+   "outcome": {
+    "result": {
+     "seabed_pressure_pa": 15184200.0,
+     "seabed_pressure_mpa": 15.1842,
+     "seabed_pressure_bar": 151.842,
+     "seabed_pressure_psi": 2202.2859995999997,
+     "column_pressure_rise_pa": 15082875.0
+    },
+    "warnings": [],
+    "references": [
+     "Hydrostatic pressure of a static fluid column, p = p_surface + ρ g h, as implemented by digitalmodel seabed_pressure"
+    ]
+   }
+  },
+  {
+   "tool": "seabed_pressure",
+   "label": "zero density",
+   "arguments": {
+    "density_kg_m3": 0,
+    "height_m": 1500,
+    "gravity_m_s2": 9.81,
+    "surface_pressure_pa": 101325
+   },
+   "refused": "Input refused. density_kg_m3: must be greater than 0"
   }
  ],
  "review_basis": {
@@ -4847,6 +4952,7 @@
   "pipe_wall_thickness": "Generated 2026-12-19 from digitalmodel.process_piping.b31_wall_thickness.compare_b31_wall_thickness at b99d1ec63996b2241ce764b37d80583d583bc1b2 (digitalmodel PR #5016, not yet on main; module SHA-256 0ac33c766c992aa8336c6736e43eb4860ad4c607fe00fbe39a8e2126ba2cd1ff). B31.3 runs through digitalmodel.process_piping.pressure.pressure_thickness, unchanged from main (module SHA-256 4ddf3c745c9cfc20216bf1a81d2f2a97ebb3e3b99fae7c7469c174c042c5a96e). Python takes Pa and m; arguments are converted from MPa and mm and thicknesses back to mm. Every thickness, stress basis, governing code, mill tolerance flag, basis text and the why_they_differ notes come directly from Python; factors echo the arguments. The NPS 6 case follows tests/process_piping/test_pressure.py::test_nps6_thickness. Allowable stresses 118 and 138 MPa are the SMTS/3.5 and SMTS/3 basis values for 414 MPa SMTS, not values read from a code table. Python refuses the three refused cases; the refusal wording, warnings and references are tool specific. No edition of B31.1, B31.4 or B31.8 was checked.",
   "ovality_collapse": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 cbb83d6a84b02245d53c451f0a54cf6fcf3bd271ab9694d2875ff06eb9ed35c0). The 28 MPa, 20 MPa and NPS 12 cases follow tests/subsea/pipeline/test_dnv_collapse_root.py. collapse_pressure_mpa comes directly from Python with SMTS set equal to SMYS (unused). The generator calculated elastic_collapse_pressure_mpa, plastic_collapse_pressure_mpa and d_over_t with the Python component definitions. Python refuses the refused case; the refusal wording, warning and references are tool specific.",
   "slay_strain": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 4209f291ba500b32cc8949f92fa690b80f153e5930406844b0dec93a152acd8f). The pass and fail cases follow tests/subsea/pipeline/test_api_rp_1111_installation.py. Strains, the 0.005 allowable and both utilisations come directly from Python, with the British spelling utilisation in the keys; pass_fail maps the Python pass boolean to PASS or FAIL. The generator set governing_region by comparing the two Python utilisations, sagbend on a tie. The 10 D radius refusal is a tool check; Python refuses only radii at or below zero.",
-  "thermal_growth": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.thermal_expansion.free_thermal_expansion at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 3628ac26e1485bce830405b72559e02f533e6a9d7a9dfeba00e0c3ad2bba6f2d). The heating, cooling and zero-length cases follow tests/subsea/pipeline/test_thermal_expansion.py. free_growth_m comes directly from Python; the generator calculated free_growth_mm as 1000 times that value and thermal_strain as alpha times delta T. Python refuses both refused cases (negative length; nonzero growth that underflows); the refusal wording, warning and reference are tool specific."
+  "thermal_growth": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.thermal_expansion.free_thermal_expansion at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 3628ac26e1485bce830405b72559e02f533e6a9d7a9dfeba00e0c3ad2bba6f2d). The heating, cooling and zero-length cases follow tests/subsea/pipeline/test_thermal_expansion.py. free_growth_m comes directly from Python; the generator calculated free_growth_mm as 1000 times that value and thermal_strain as alpha times delta T. Python refuses both refused cases (negative length; nonzero growth that underflows); the refusal wording, warning and reference are tool specific.",
+  "seabed_pressure": "Generated 2026-12-19 from digitalmodel.hydrostatics.fluid_column.seabed_pressure at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 e87984fbb7174b76a842783ade992ebf912757f08bc59be1e85e3bb5c63aa076). The synthetic-basis, 18 ppg worksheet and 50 m seawater cases follow tests/hydrostatics/test_fluid_column.py; the worksheet density and height come from ppg_to_kg_m3(18) and ft_to_m(10000). seabed_pressure_pa, column_pressure_rise_pa (hydrostatic_pressure) and seabed_pressure_psi (pa_to_psi) come directly from Python; the generator divided the Pa value by 1e6 and 1e5 for MPa and bar. Python does not refuse zero density; that refusal is a tool check, as are the warning and reference."
  }
 }

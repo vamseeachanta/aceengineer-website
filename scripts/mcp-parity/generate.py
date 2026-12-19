@@ -423,11 +423,24 @@ def thermal_growth(a):
     return {"free_growth_m": g}
 
 
+def seabed_pressure(a):
+    from digitalmodel.hydrostatics.fluid_column import hydrostatic_pressure, pa_to_psi
+    from digitalmodel.hydrostatics.fluid_column import seabed_pressure as dm_seabed_pressure
+
+    rho, h, g = a["density_kg_m3"], a["height_m"], a["gravity_m_s2"]
+    p = dm_seabed_pressure(rho, h, surface_pressure=a["surface_pressure_pa"], gravity=g)
+    return {
+        "seabed_pressure_pa": p,
+        "seabed_pressure_psi": pa_to_psi(p),
+        "column_pressure_rise_pa": hydrostatic_pressure(rho, h, gravity=g),
+    }
+
+
 ADAPTERS = {f.__name__: f for f in (
     sn_fatigue_life, weather_window, cathodic_protection_anode_design, decline_and_eur,
     pipe_burst, pipe_collapse, corrosion_capacity, submerged_pipe_weight,
     morison_pipe_loads, mooring_catenary, scatter_workability, stability_weight,
-    sling_tension, pipe_wall_thickness, ovality_collapse, slay_strain, thermal_growth,
+    sling_tension, pipe_wall_thickness, ovality_collapse, slay_strain, thermal_growth, seabed_pressure,
 )}
 
 

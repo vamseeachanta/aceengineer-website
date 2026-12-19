@@ -8,11 +8,11 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   OPTIONS answers 204 with CORS headers. No sessions, no server-sent events.
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
-- The eighteen read-only tools use public methods and data. They are `sn_fatigue_life`,
+- The nineteen read-only tools use public methods and data. They are `sn_fatigue_life`,
   `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
   `bsee_production_lookup`, `pipe_burst`, `pipe_collapse`, `corrosion_capacity`,
-  `submerged_pipe_weight`, `morison_pipe_loads`, `pipe_wall_thickness`, `ovality_collapse`, `slay_strain`, `thermal_growth`, `mooring_catenary`, `scatter_workability`,
-  `stability_weight` and `sling_tension`. Seventeen calculators adapt digitalmodel functions.
+  `submerged_pipe_weight`, `morison_pipe_loads`, `pipe_wall_thickness`, `ovality_collapse`, `slay_strain`, `thermal_growth`, `seabed_pressure`, `mooring_catenary`, `scatter_workability`,
+  `stability_weight` and `sling_tension`. Eighteen calculators adapt digitalmodel functions.
   The BSEE tool reads a bundled snapshot.
   Reference cases and the basis for intentional differences from the ports are in
   `tests/js/fixtures/mcp-golden.json`.
@@ -56,6 +56,9 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
 - `thermal_growth` returns free growth L α ΔT in m and mm and the thermal strain for an
   unrestrained `length_m`, a constant `expansion_coefficient_per_c` (1/°C) and a signed
   `temperature_change_c`. Negative change gives shortening. No restraint or friction is included.
+- `seabed_pressure` returns p = p_surface + ρ g h in Pa, MPa, bar and psi and the column rise
+  ρ g h for `density_kg_m3`, vertical `height_m`, `gravity_m_s2` and `surface_pressure_pa`, all SI.
+  The result is absolute only when the surface pressure is absolute.
 - `mooring_catenary` takes horizontal tension `H` in kN, fairlead `height` above touchdown
   and total `length` in m, and submerged `weight` in kg/m. It returns horizontal reach,
   fairlead tension and angle, and suspended and grounded lengths. The line must be

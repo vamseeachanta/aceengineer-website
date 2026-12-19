@@ -40,7 +40,15 @@ function number(schema, base, rnd) {
   return schema.type === 'integer' ? Math.round(v) : v;
 }
 
-function value(schema, base, rnd) {
+// A property may allow several types. Keep the one the parity case uses.
+function member(schema, base) {
+  if (!Array.isArray(schema.type)) return schema;
+  const used = Array.isArray(base) ? 'array' : typeof base;
+  return { ...schema, type: schema.type.includes(used) ? used : schema.type[0] };
+}
+
+function value(declared, base, rnd) {
+  const schema = member(declared, base);
   if (schema.enum) return schema.enum[Math.floor(rnd() * schema.enum.length)];
   if (schema.type === 'number' || schema.type === 'integer') return number(schema, base, rnd);
   if (schema.type === 'boolean') return rnd() < 0.5;
@@ -82,10 +90,14 @@ function sweep({ calls = 300, seed = 1, tool } = {}) {
       const body = JSON.parse(reply.body);
       if (body.error) throw new Error(`${name}: JSON-RPC error ${JSON.stringify(body.error)}`);
       const { isError, content, structuredContent } = body.result;
+      const message = isError ? content.map(x => x.text).join(' ') : null;
+      // Any other error text means that the calculation itself failed.
+      const refused = isError && message.startsWith('Input refused.');
       rows.push({
         tool: name,
         arguments: args,
-        refusal: isError ? content.map(x => x.text).join(' ') : null,
+        refusal: refused ? message : null,
+        failure: isError && !refused ? message : null,
         result: isError ? null : structuredContent.result,
       });
     }

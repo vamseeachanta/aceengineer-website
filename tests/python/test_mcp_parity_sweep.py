@@ -75,9 +75,36 @@ def test_fault_in_the_engine_call_is_not_taken_for_a_refusal(rows):
 
 
 def test_tool_that_answers_nothing_fails():
-    row = {"tool": "pipe_burst", "arguments": {}, "refusal": "Input refused", "result": None}
+    row = {"tool": "pipe_burst", "arguments": {}, "refusal": "Input refused.", "failure": None, "result": None}
     _, failures = sweep.compare([row], {"pipe_burst": burst}, TOOLS)
     assert failures == ["pipe_burst: no call was answered by both sides"]
+
+
+def test_failed_node_calculation_is_not_taken_for_a_refusal():
+    failed = "The calculation could not be completed for these inputs."
+    row = {"tool": "pipe_burst", "arguments": {}, "refusal": None, "failure": failed, "result": None}
+    counts, failures = sweep.compare([row], {"pipe_burst": burst}, TOOLS)
+    assert counts["pipe_burst"]["node fails"] == 1
+    assert failed in failures[0]
+
+
+def test_server_still_words_a_refusal_as_the_sweep_expects(rows):
+    assert any(r["refusal"] for r in rows)
+    assert not any(r["failure"] for r in rows)
+
+
+@pytest.mark.parametrize(
+    "tool, name",
+    [
+        ("scatter_workability", "limits"),
+        ("cathodic_protection_anode_design", "anode_equivalent_radius_m"),
+        ("weather_window", "required_workability_pct"),
+    ],
+)
+def test_input_that_allows_several_types_is_sampled(tool, name):
+    committed = {json.dumps(c["arguments"].get(name)) for c in TOOLS[tool]["cases"]}
+    sampled = {json.dumps(r["arguments"].get(name)) for r in sample(tool)}
+    assert len(sampled - committed) >= 5
 
 
 def test_sample_is_repeatable(rows):

@@ -5,7 +5,8 @@ script runs the same arguments through the digitalmodel adapters in generate.py 
 applies the tolerances in tests/parity/mcp-parity.json.
 
 It exits 1 when a value differs, when a tool answers an input that digitalmodel
-refuses, or when a tool has no call that both sides answered. An input that the Node
+refuses, when a tool's calculation fails instead of refusing the input, or when a
+tool has no call that both sides answered. An input that the Node
 tool refuses is counted and not compared, because the tools add input checks.
 
 Usage, from the aceengineer-website root:
@@ -28,7 +29,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import generate  # noqa: E402
 
 FIXTURE = generate.ROOT / "tests" / "parity" / "mcp-parity.json"
-COLUMNS = ("same", "node refuses", "engine refuses", "differs")
+COLUMNS = ("same", "node refuses", "node fails", "engine refuses", "differs")
+FAILURES = ("node fails", "engine refuses", "differs")
 
 
 def is_number(x):
@@ -47,6 +49,8 @@ def classify(row, adapter, outputs):
     """Return (outcome, detail) for one sampled call."""
     if row["refusal"]:
         return "node refuses", ""
+    if row["failure"]:
+        return "node fails", row["failure"]
     try:
         expected = dict(generate.leaves(adapter(row["arguments"])))
     except (ValueError, ArithmeticError) as error:
@@ -69,7 +73,7 @@ def compare(rows, adapters, tools):
         outcome, detail = classify(row, adapters[tool], tools[tool]["outputs"])
         count = counts.setdefault(tool, Counter())
         count[outcome] += 1
-        if outcome in ("differs", "engine refuses") and count[outcome] <= 3:
+        if outcome in FAILURES and count[outcome] <= 3:
             failures.append(f"{tool} {outcome}: {detail} | {json.dumps(row['arguments'])}")
     failures += [f"{t}: no call was answered by both sides" for t, c in counts.items() if not c["same"] + c["differs"]]
     return counts, failures

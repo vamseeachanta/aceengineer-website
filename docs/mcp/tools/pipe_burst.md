@@ -24,3 +24,14 @@ Result:
   "form": "thin_wall"
 }
 ```
+
+## Optional pressure check
+
+Give `burst_design_factor` (above 0, at most 1) and `net_internal_pressure_mpa` (p_i − p_e, 0 to 2000 MPa) together to add the check of digitalmodel `api_internal_pressure_check`: (p_i − p_e) ≤ f_d × p_b. The result then adds `burst_design_factor` (echoed, with `burst_design_factor_source` "supplied by the user"), `net_internal_pressure_mpa`, `allowable_pressure_mpa`, `utilisation` and `pass_fail` (PASS at utilisation ≤ 1).
+
+- There is no default factor. The factor depends on the pipe, for example a pipeline or a riser, and the tool does not state that a factor meets a code.
+- Either input alone is refused, and the refusal names the missing field.
+- Without the pair the result is unchanged.
+- A net internal pressure above the burst pressure adds a warning to check that the pressure is in MPa and not bar or psi.
+
+The same pipe with a factor of 0.72 at 25 MPa (250 bar) gives an allowable pressure of 25.895 MPa, a utilisation of 0.965 and PASS. 250 bar typed as 250 MPa gives FAIL and the unit warning.

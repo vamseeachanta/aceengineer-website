@@ -14,6 +14,26 @@
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "water_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "allowable_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "pass_fail": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "string, must be equal"
   }
  },
  "cases": [
@@ -65,6 +85,42 @@
     "smys_mpa": 413.7,
     "youngs_modulus_mpa": 207000,
     "poisson_ratio": 0.3
+   }
+  },
+  {
+   "label": "check PASS, seamless at 1500 m",
+   "arguments": {
+    "outside_diameter_m": 0.2191,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "manufacturing": "seamless",
+    "water_depth_m": 1500
+   }
+  },
+  {
+   "label": "check FAIL, DSAW at 3200 m",
+   "arguments": {
+    "outside_diameter_m": 0.2191,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "manufacturing": "DSAW",
+    "water_depth_m": 3200
+   }
+  },
+  {
+   "label": "check, ERW at 0 m",
+   "arguments": {
+    "outside_diameter_m": 0.2191,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "manufacturing": "ERW",
+    "water_depth_m": 0
    }
   }
  ]

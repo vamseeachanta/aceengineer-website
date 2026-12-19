@@ -2,7 +2,7 @@
  "tool": "mooring_catenary",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "ae8ad2054fa38b4211fb9f009ca659abe693117a",
+  "commit": "688c861a5597826ff6fee4c31bfead3b9bfd28e3",
   "commit_is_origin_main": true,
   "generated": "2026-12-19",
   "python": "3.12.3"
@@ -55,6 +55,11 @@
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "submerged_weight_kn_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "unit conversion kg/m to kN/m with the engine's g; differences come from operation order only"
   }
  },
  "cases": [
@@ -75,7 +80,8 @@
     "fairlead_angle_deg": 59.99999999999999,
     "catenary_parameter_m": 100.0,
     "grounded_length_m": 326.7949192431123,
-    "vertical_height_m": 100.0
+    "vertical_height_m": 100.0,
+    "submerged_weight_kn_per_m": 9.81
    }
   },
   {
@@ -95,7 +101,8 @@
     "fairlead_angle_deg": 36.86989764584403,
     "catenary_parameter_m": 200.0,
     "grounded_length_m": 350.0,
-    "vertical_height_m": 50.0
+    "vertical_height_m": 50.0,
+    "submerged_weight_kn_per_m": 9.81
    }
   },
   {
@@ -115,7 +122,8 @@
     "fairlead_angle_deg": 36.86989764584403,
     "catenary_parameter_m": 200.0,
     "grounded_length_m": 0.0,
-    "vertical_height_m": 50.0
+    "vertical_height_m": 50.0,
+    "submerged_weight_kn_per_m": 9.81
    }
   },
   {
@@ -135,7 +143,8 @@
     "fairlead_angle_deg": 33.2819159998745,
     "catenary_parameter_m": 509.683995922528,
     "grounded_length_m": 165.43042698938444,
-    "vertical_height_m": 100.0
+    "vertical_height_m": 100.0,
+    "submerged_weight_kn_per_m": 0.981
    }
   },
   {
@@ -155,7 +164,8 @@
     "fairlead_angle_deg": 2.5612782006111927,
     "catenary_parameter_m": 1000.0000000000001,
     "grounded_length_m": 5.267461507309918,
-    "vertical_height_m": 1.0
+    "vertical_height_m": 1.0,
+    "submerged_weight_kn_per_m": 1e-06
    }
   },
   {
@@ -175,7 +185,8 @@
     "fairlead_angle_deg": 67.06038180989044,
     "catenary_parameter_m": 76.64420991316211,
     "grounded_length_m": 718.9071774499085,
-    "vertical_height_m": 120.0
+    "vertical_height_m": 120.0,
+    "submerged_weight_kn_per_m": 11.742569999999999
    }
   },
   {
@@ -195,7 +206,8 @@
     "fairlead_angle_deg": 30.421262579314735,
     "catenary_parameter_m": 751.623130149558,
     "grounded_length_m": 458.65030731188455,
-    "vertical_height_m": 120.0
+    "vertical_height_m": 120.0,
+    "submerged_weight_kn_per_m": 1.1974086
    }
   }
  ]

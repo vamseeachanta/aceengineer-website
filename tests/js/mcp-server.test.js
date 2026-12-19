@@ -804,7 +804,7 @@ describe('result envelope', () => {
 
   test('mooring_catenary warns when the weight looks like N/m typed as kg/m (#372)', () => {
     const warning = 'The submerged weight is above 700 kg/m, heavier than 200 mm studless chain. '
-      + 'Check that it is in kg/m and not N/m.';
+      + 'Check that it is in kg/m and not N/m. submerged_weight_kn_per_m gives the weight the calculation used.';
     const call = weight => server().call('mooring_catenary', { H: 900, height: 120, length: 900, weight });
     const slip = call(1197).structuredContent;
     expect(slip.warnings).toEqual([warning]);

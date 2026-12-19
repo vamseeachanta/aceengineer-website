@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" id="ig-5" class="chart" viewBox="0 0 400 448" role="img" aria-labelledby="ig-5-t" aria-describedby="ig-5-d" font-family="Segoe UI,Arial,sans-serif">
 <title id="ig-5-t">Figure 1. Where an announced budget should fall, USD million per MW</title>
-<desc id="ig-5-d">Scale from 0 to 70 USD million per MW. Middle half of 19 announced budgets: 9.2 to 15.5, median 11.1. Facility estimate 10 to 23.3. Whole campus with IT equipment 30 to 63.3. Below: three questions to ask of an announcement.</desc>
+<desc id="ig-5-d">Scale from 0 to 70 USD million per MW. Middle half of 19 announced budgets: 9.2 to 14.5, median 11.1. Facility estimate 10 to 23.3. Whole campus with IT equipment 30 to 63.3. Below: three questions to ask of an announcement.</desc>
 <defs><pattern id="ig-5-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#cfe3ee"/><line x1="0" y1="0" x2="0" y2="7" stroke="#0b3d5c" stroke-width="2"/></pattern></defs>
 <rect width="400" height="448" fill="#ffffff"/>
 <text x="14" y="28" font-size="19" font-weight="700" fill="#0b3d5c" text-anchor="start">Is the announced budget plausible?</text>
@@ -22,8 +22,8 @@
 <line x1="382.0" y1="60.0" x2="382.0" y2="232.0" stroke="#d5dde5" stroke-width="1"/>
 <text x="382" y="249" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">70</text>
 <text x="22" y="79" font-size="13.5" font-weight="700" fill="#1d2733" text-anchor="start">19 announced budgets, middle half</text>
-<rect x="65.7" y="86.0" width="32.9" height="20.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
-<text x="105.6" y="101" font-size="13.5" font-weight="400" fill="#1d2733" text-anchor="start">9.2 to 15.5</text>
+<rect x="65.7" y="86.0" width="27.7" height="20.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="100.4" y="101" font-size="13.5" font-weight="400" fill="#1d2733" text-anchor="start">9.2 to 14.5</text>
 <text x="22" y="135" font-size="13.5" font-weight="700" fill="#1d2733" text-anchor="start">Facility only, estimate</text>
 <rect x="70.0" y="142.0" width="69.2" height="20.0" fill="url(#ig-5-h)" stroke="#0b3d5c" stroke-width="1.5"/>
 <text x="146.16" y="157" font-size="13.5" font-weight="400" fill="#1d2733" text-anchor="start">10 to 23.3</text>
@@ -31,7 +31,7 @@
 <rect x="174.0" y="198.0" width="173.2" height="20.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
 <text x="167" y="213" font-size="13.5" font-weight="400" fill="#1d2733" text-anchor="end">30 to 63.3</text>
 <line x1="75.8" y1="83.0" x2="75.8" y2="109.0" stroke="#ffffff" stroke-width="3"/>
-<text x="190.6" y="101" font-size="13.5" font-weight="700" fill="#1d2733" text-anchor="start">median 11.1</text>
+<text x="185.4" y="101" font-size="13.5" font-weight="700" fill="#1d2733" text-anchor="start">median 11.1</text>
 <text x="14" y="286" font-size="16" font-weight="700" fill="#0b3d5c" text-anchor="start">Three questions to ask</text>
 <circle cx="29" cy="316" r="14" fill="#0b3d5c"/>
 <text x="29" y="321" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>

@@ -80,6 +80,28 @@ test('headline numbers agree with the cost tool and campus table inputs', () => 
     .toContain(`USD ${d.reference_class.median.toFixed(1)} million per MW`);
 });
 
+test('campus text agrees with the campus figures', () => {
+  const campuses = JSON.parse(fs.readFileSync(path.join(root, 'scripts/articles/ai_data_center_campuses.json'), 'utf8'));
+  const d = JSON.parse(fs.readFileSync(path.join(root, 'scripts/articles/ai_data_center_inputs.json'), 'utf8'));
+  const sized = campuses.filter(c => c.mw);
+  const gw = rows => rows.reduce((sum, c) => sum + c.mw, 0) / 1000;
+  const stage = name => campuses.filter(c => c.stage === name);
+  const compared = campuses.filter(c => c.cost_label);
+  expect(gw(sized)).toBeCloseTo(Object.values(d.stages).reduce((sum, s) => sum + s.mw, 0) / 1000, 6);
+  const map = docs.get(PARTS[3]).querySelector('article').textContent;
+  const itLoad = sized.filter(c => c.basis === 'IT');
+  expect(map).toContain(`${stage('pre_fid').length} of the ${campuses.length} campuses`);
+  expect(map).toContain(`Only ${itLoad.length} campuses give IT load, and those add up to ${gw(itLoad).toFixed(1)} GW`);
+  const check = docs.get(PARTS[4]).querySelector('article').textContent;
+  expect(compared).toHaveLength(d.reference_class.n);
+  expect(check).toContain(`runs from ${d.reference_class.p25.toFixed(1)} to ${d.reference_class.p75.toFixed(1)}`);
+  expect(check).toContain(`only ${compared.filter(c => c.basis === 'IT').length} state IT load; `
+    + `${compared.filter(c => c.basis === 'unspecified').length} give no basis`);
+  const tables = docs.get(APPENDICES[1]).querySelector('article').textContent;
+  expect(tables).toContain(`The ${sized.length} that state a capacity add up to about ${Math.round(gw(sized))} GW`);
+  expect(tables).toContain(`${gw(stage('under_construction').filter(c => c.mw)).toFixed(1)} GW is under construction`);
+});
+
 test('NPV and IRR figures match the generated files and the text matches the model', () => {
   const e = JSON.parse(fs.readFileSync(path.join(root, 'scripts/articles/ai_data_center_economics.json'), 'utf8'));
   for (const [name, file, svg] of [

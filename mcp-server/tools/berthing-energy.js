@@ -77,4 +77,24 @@ module.exports = {
   source: 'mcp-server/tools/berthing-energy.js',
   links: {},
   example: { displacement_t: 50000, approach_speed_m_s: 0.15, fender_rated_energy_kj: 700 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    instructions: {
+      text: 'PIANC WG33 berthing energy against one fender',
+    },
+    label: {
+      text: 'berthing energy',
+      intro: 'check berthing energy against a fender',
+    },
+    page: {
+      summary:
+        'Normal berthing energy in kJ from displacement, approach speed and the added-mass, '
+        + 'eccentricity and softness coefficients, and its ratio to the rated energy of one fender. No '
+        + 'factor for abnormal impact or PIANC WG211 partial factor is applied.',
+      basis: 'PIANC WG33 (2002) as implemented by digitalmodel',
+      example:
+        'A vessel of 50,000 t displacement berths at 0.15 m/s normal to the quay. Use Cm = 1.7, Ce = '
+        + '0.5 and Cs = 0.96. What is the berthing energy, and is a fender rated at 400 kJ adequate?',
+    },
+  },
 };

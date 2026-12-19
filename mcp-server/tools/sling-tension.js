@@ -71,4 +71,28 @@ module.exports = {
   source: 'mcp-server/tools/sling-tension.js',
   links: {},
   example: { load_kn: 100, angle_from_vertical_deg: 30 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 13,
+    instructions: {
+      rank: 14,
+      text: 'two-leg sling tension for a centered load',
+    },
+    label: {
+      rank: 15,
+      text: 'sling tension',
+      intro: 'calculate two-leg sling tension',
+    },
+    page: {
+      rank: 15,
+      summary:
+        'Tension, vertical force and signed horizontal force in each of two identical legs supporting '
+        + 'a centered static load. Enter the total load in kN and each leg\'s angle from vertical, from 0 '
+        + 'up to but excluding 90 degrees. The tool does not check sling capacity.',
+      basis: 'Static equilibrium',
+      example:
+        'Two identical sling legs support a centered 100 kN load at rest. Each leg is 30 degrees from '
+        + 'vertical. Find the tension in each leg and its vertical and horizontal components.',
+    },
+  },
 };

@@ -1,0 +1,92 @@
+{
+ "tool": "berthing_energy",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.tug.fendering.berthing_energy at bb41176db30a370ebfc59edf892e3fd067f7672f (module SHA-256 7827e6c036bc8ea80fe375cf4f164812304abb982529ebe954d992d293ab58eb). Energy, rated energy, utilisation and the flag come directly from Python. Hand checks of E = 0.5 M v^2 Cm Ce Cs with M in t and E in kJ: 0.5 x 50000 x 0.0225 x 1.5 x 0.7 = 590.625; 0.5 x 50000 x 0.0225 x 1.7 x 0.5 x 0.96 = 459; 0.5 x 800 x 0.25 = 100. The echoed coefficients and the default-coefficient warning are tool additions. The zero-displacement refusal is a tool check.",
+ "cases": [
+  {
+   "label": "50000 t at 0.15 m/s with default coefficients",
+   "arguments": {
+    "displacement_t": 50000,
+    "approach_speed_m_s": 0.15,
+    "fender_rated_energy_kj": 700
+   },
+   "outcome": {
+    "result": {
+     "berthing_energy_kj": 590.625,
+     "fender_rated_energy_kj": 700,
+     "utilisation": 0.84375,
+     "adequate": true,
+     "mass_coefficient": 1.5,
+     "eccentricity_coefficient": 0.7,
+     "softness_coefficient": 1
+    },
+    "warnings": [
+     "Default values were used for mass_coefficient, eccentricity_coefficient, softness_coefficient. Supply case-specific coefficients where they are known."
+    ],
+    "references": [
+     "PIANC MarCom WG33, Guidelines for the Design of Fender Systems (2002), berthing energy (as implemented by digitalmodel berthing_energy)"
+    ]
+   }
+  },
+  {
+   "label": "same vessel with supplied coefficients, fender too small",
+   "arguments": {
+    "displacement_t": 50000,
+    "approach_speed_m_s": 0.15,
+    "fender_rated_energy_kj": 400,
+    "mass_coefficient": 1.7,
+    "eccentricity_coefficient": 0.5,
+    "softness_coefficient": 0.96
+   },
+   "outcome": {
+    "result": {
+     "berthing_energy_kj": 459,
+     "fender_rated_energy_kj": 400,
+     "utilisation": 1.1475,
+     "adequate": false,
+     "mass_coefficient": 1.7,
+     "eccentricity_coefficient": 0.5,
+     "softness_coefficient": 0.96
+    },
+    "warnings": [],
+    "references": [
+     "PIANC MarCom WG33, Guidelines for the Design of Fender Systems (2002), berthing energy (as implemented by digitalmodel berthing_energy)"
+    ]
+   }
+  },
+  {
+   "label": "energy equal to the rated energy is adequate",
+   "arguments": {
+    "displacement_t": 800,
+    "approach_speed_m_s": 0.5,
+    "fender_rated_energy_kj": 100,
+    "mass_coefficient": 1,
+    "eccentricity_coefficient": 1,
+    "softness_coefficient": 1
+   },
+   "outcome": {
+    "result": {
+     "berthing_energy_kj": 100,
+     "fender_rated_energy_kj": 100,
+     "utilisation": 1,
+     "adequate": true,
+     "mass_coefficient": 1,
+     "eccentricity_coefficient": 1,
+     "softness_coefficient": 1
+    },
+    "warnings": [],
+    "references": [
+     "PIANC MarCom WG33, Guidelines for the Design of Fender Systems (2002), berthing energy (as implemented by digitalmodel berthing_energy)"
+    ]
+   }
+  },
+  {
+   "label": "refused: zero displacement",
+   "arguments": {
+    "displacement_t": 0,
+    "approach_speed_m_s": 0.15,
+    "fender_rated_energy_kj": 700
+   },
+   "refused": "Input refused. displacement_t: must be at least 1"
+  }
+ ]
+}

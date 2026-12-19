@@ -89,9 +89,11 @@ Never log: IP address, user agent, tool arguments, results, input hash, request 
 
 ### Status line on the /mcp page
 
-- A scheduled GitHub Actions job runs `npm run mcp:smoke` against the live URL every 6 hours.
-- On a change of result (pass to fail or fail to pass) the job writes `assets/data/mcp-status.json` with `status`, `checked_utc`, `tools_passed` and `tools_total`, and opens or closes a GitHub issue. Writing only on change keeps commits rare.
-- The build renders one line under "Server address": "Status: all 14 tools passed the reference check at 06:00 UTC, 12 Jan 2027." On failure: "Status: N of 14 tools failed the last reference check. Results may be unavailable." No uptime percentage until a month of data exists.
+- Built: `.github/workflows/mcp-live-smoke.yml` runs `npm run mcp:smoke` against the live URL every 6 hours and on manual dispatch. A failed run is tried once more after 3 minutes.
+- Each run writes `mcp-status.json` with `status`, `checked_utc`, `tools_passed` and `tools_total` (`scripts/mcp-live-status.js`) and keeps it for 90 days as the workflow artifact `mcp-status`. It commits nothing.
+- When the check starts to fail, the workflow opens one GitHub issue. When it passes again, the workflow closes that issue. The run is red while the server fails.
+- Not built: the status line itself. It changes the /mcp page and needs its own owner-approved issue, which also decides how the page reads the status.
+- Proposed: one line under "Server address": "Status: all 14 tools passed the reference check at 06:00 UTC, 12 Jan 2027." On failure: "Status: N of 14 tools failed the last reference check. Results may be unavailable." No uptime percentage until a month of data exists.
 
 ### Invitations
 

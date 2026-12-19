@@ -1,0 +1,80 @@
+{
+ "tool": "corrosion_capacity",
+ "ported_from": [
+  "digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect"
+ ],
+ "outputs": {
+  "capacity_pressure_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "intact_pressure_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "d_over_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "Q": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "X52 single defect, hand calculation",
+   "arguments": {
+    "outside_diameter_in": 30,
+    "wall_thickness_in": 0.375,
+    "defect_depth_in": 0.15,
+    "defect_length_in": 8,
+    "smts_psi": 66700
+   }
+  },
+  {
+   "label": "zero depth gives intact capacity",
+   "arguments": {
+    "outside_diameter_in": 30,
+    "wall_thickness_in": 0.375,
+    "defect_depth_in": 0,
+    "defect_length_in": 8,
+    "smts_psi": 66700
+   }
+  },
+  {
+   "label": "long axial defect",
+   "arguments": {
+    "outside_diameter_in": 24,
+    "wall_thickness_in": 0.625,
+    "defect_depth_in": 0.31,
+    "defect_length_in": 120,
+    "smts_psi": 82700
+   }
+  },
+  {
+   "label": "maximum relative depth of 0.85",
+   "arguments": {
+    "outside_diameter_in": 12.75,
+    "wall_thickness_in": 0.5,
+    "defect_depth_in": 0.425,
+    "defect_length_in": 24,
+    "smts_psi": 77600
+   }
+  },
+  {
+   "label": "made-up deep defect, d/t 0.8",
+   "arguments": {
+    "outside_diameter_in": 12.75,
+    "wall_thickness_in": 0.5,
+    "defect_depth_in": 0.4,
+    "defect_length_in": 20,
+    "smts_psi": 77000
+   }
+  }
+ ]
+}

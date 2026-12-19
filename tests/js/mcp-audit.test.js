@@ -35,12 +35,34 @@ test.each(['exponential', 'harmonic'])('a nearly flat rising history cannot prod
   expect(() => decline.compute({ ...decline.example, model, monthly_oil_rate_bopd: rates })).toThrow(/does not decline/);
 });
 
-test('a nearly flat exponential decline has a finite log-space R squared between zero and one', () => {
+test('a nearly flat exponential decline still returns a finite R squared no greater than one', () => {
+  // The two rate levels differ by one unit in the last place. R squared is on the
+  // rate scale (as digitalmodel), so its value here is set by rounding in the fitted
+  // rates and is not meaningful; the check is only that it stays a finite number.
   const rates = Array.from({ length: 12 }, (_, i) => i < 6 ? 900000 : 900000 - 2 ** -33);
   const { result } = decline.compute({ ...decline.example, monthly_oil_rate_bopd: rates });
-  // Squared Pearson correlation of the 12 calendar-day offsets with a binary
-  // six-low/six-high step, from Python statistics.correlation.
-  expect(result.r_squared).toBeCloseTo(0.7557508588049447, 12);
+  expect(Number.isFinite(result.r_squared)).toBe(true);
+  expect(result.r_squared).toBeLessThanOrEqual(1);
+});
+
+test('R squared is on the rate scale for both models', () => {
+  // q = 1000, 900, 800, 700, 600, 500 on the first of each month from 2021-01.
+  // Independent check: the exponential fit gives the rates below, and
+  // R squared = 1 - SS_res / SS_tot is evaluated against the measured rates.
+  const rates = [1000, 900, 800, 700, 600, 500];
+  for (const model of ['exponential', 'harmonic']) {
+    const { result } = decline.compute({ ...decline.example, first_month: '2021-01', model, monthly_oil_rate_bopd: rates });
+    const days = [0, 31, 59, 90, 120, 151];
+    const d = result.nominal_decline_di_per_year / 365.25;
+    const fitted = days.map(t => (model === 'exponential'
+      ? result.initial_rate_qi_bopd * Math.exp(-d * t)
+      : result.initial_rate_qi_bopd / (1 + d * t)));
+    const mean = rates.reduce((s, q) => s + q, 0) / rates.length;
+    const ssRes = rates.reduce((s, q, i) => s + (q - fitted[i]) ** 2, 0);
+    const ssTot = rates.reduce((s, q) => s + (q - mean) ** 2, 0);
+    expect(result.r_squared).toBeCloseTo(1 - ssRes / ssTot, 12);
+    expect(result.r_squared_basis).toMatch(/^on the rates/);
+  }
 });
 
 test('a code with no records for the requested years has unknown volumes', () => {

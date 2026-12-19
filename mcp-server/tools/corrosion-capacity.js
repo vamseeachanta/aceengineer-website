@@ -80,4 +80,29 @@ module.exports = {
   source: 'mcp-server/tools/corrosion-capacity.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
   example: { outside_diameter_in: 30, wall_thickness_in: 0.375, defect_depth_in: 0.15, defect_length_in: 8, smts_psi: 66700 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 12,
+    instructions: {
+      rank: 10,
+      text: 'DNV-RP-F101 Part B remaining burst capacity for one isolated corrosion defect',
+    },
+    label: {
+      rank: 10,
+      text: 'corrosion',
+      intro: 'check remaining burst capacity after corrosion',
+    },
+    page: {
+      rank: 9,
+      summary:
+        'Remaining burst capacity in psi for one isolated longitudinal corrosion defect under internal '
+        + 'pressure. The tool also reports intact pressure and refuses depths above 85% of the wall '
+        + 'thickness (d/t &gt; 0.85). It does not calculate allowable pressure.',
+      basis: 'DNV-RP-F101 Part B as implemented by digitalmodel',
+      example:
+        'How much burst capacity remains in a steel pipe with a 30 in outside diameter and a 0.375 in '
+        + 'wall? A single longitudinal corrosion defect is 0.15 in deep and 8 in long. Use an SMTS of '
+        + '66700 psi and compare the result with the intact pipe.',
+    },
+  },
 };

@@ -1,0 +1,105 @@
+{
+ "tool": "pipe_collapse",
+ "review_basis": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check.",
+ "cases": [
+  {
+   "label": "X65 reference, 12.75 in OD, 0.5 in wall",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 21.628178005671646,
+     "yield_pressure_mpa": 35.149803921568626,
+     "elastic_collapse_pressure_mpa": 27.437112721053285,
+     "d_over_t": 25.5
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "label": "X65 thicker wall, yield pressure below elastic collapse pressure",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 66.94967659602251,
+     "yield_pressure_mpa": 70.29960784313725,
+     "elastic_collapse_pressure_mpa": 219.49690176842628,
+     "d_over_t": 12.75
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "label": "thin wall, custom modulus and Poisson ratio",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.01,
+    "smys_mpa": 450,
+    "youngs_modulus_mpa": 195000,
+    "poisson_ratio": 0.27
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 3.308013327336873,
+     "yield_pressure_mpa": 18.0,
+     "elastic_collapse_pressure_mpa": 3.365332758062777,
+     "d_over_t": 50.0
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "label": "equal yield and elastic collapse pressures at D/t = 25",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.02,
+    "smys_mpa": 360,
+    "youngs_modulus_mpa": 204750,
+    "poisson_ratio": 0.3
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 20.36467529817257,
+     "yield_pressure_mpa": 28.8,
+     "elastic_collapse_pressure_mpa": 28.800000000000004,
+     "d_over_t": 25.0
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "label": "zero bore",
+   "arguments": {
+    "outside_diameter_m": 0.1,
+    "wall_thickness_m": 0.05,
+    "smys_mpa": 450,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3
+   },
+   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m"
+  }
+ ]
+}

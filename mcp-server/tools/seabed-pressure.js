@@ -88,4 +88,26 @@ module.exports = {
   source: 'mcp-server/tools/seabed-pressure.js',
   links: {},
   example: { density_kg_m3: 1025, height_m: 1500, gravity_m_s2: 9.81, surface_pressure_pa: 101325 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    instructions: {
+      text: 'seabed or bottom pressure of a static fluid column',
+    },
+    label: {
+      text: 'seabed pressure',
+      intro: 'find the pressure at the bottom of a fluid column',
+    },
+    page: {
+      summary:
+        'Pressure at the bottom of a static column of one fluid, p = p<sub>surface</sub> + &rho; g h, '
+        + 'in Pa, MPa, bar and psi, with the column pressure rise &rho; g h. Use SI inputs. The result '
+        + 'is absolute only when the surface pressure is absolute; zero surface pressure gives the '
+        + 'column rise only.',
+      basis: 'Hydrostatic pressure (Pascal\'s law) as implemented by digitalmodel',
+      example:
+        'What is the absolute pressure at the seabed in 1500 m of seawater? Use a density of 1025 '
+        + 'kg/m&sup3;, g = 9.81 m/s&sup2; and an atmospheric surface pressure of 101325 Pa. Give the '
+        + 'answer in MPa, bar and psi.',
+    },
+  },
 };

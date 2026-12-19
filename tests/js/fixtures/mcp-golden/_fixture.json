@@ -1,0 +1,6 @@
+{
+ "about": "The digitalmodel_main_commit and generated date are defaults. Per-tool sources, overrides and independent reference calculations are recorded in review_basis. Compare numbers, result fields, warnings and references; do not regenerate expected numbers from the JS implementation. One file per tool in this directory: tests/js/fixtures/mcp-golden/<tool>.json; tests/js/fixtures/mcp-golden.js assembles them.",
+ "digitalmodel_main_commit": "3302a9e0a777bee494591d21110e04ae5467fb0e",
+ "generated": "2026-12-11",
+ "notice": "Screening result. Verify with a qualified engineer before use."
+}

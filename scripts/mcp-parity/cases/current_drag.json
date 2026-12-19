@@ -1,0 +1,101 @@
+{
+ "tool": "current_drag",
+ "ported_from": [
+  "digitalmodel.current_loads.loads.drag_per_metre",
+  "digitalmodel.current_loads.loads.reynolds_number",
+  "digitalmodel.current_loads.codes.dnv_cd_steady"
+ ],
+ "outputs": {
+  "drag_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "drag_coefficient": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "reynolds_number": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "1.2 m member, roughness ratio 0.001",
+   "arguments": {
+    "current_speed_m_s": 1.5,
+    "diameter_m": 1.2,
+    "roughness_ratio": 0.001
+   }
+  },
+  {
+   "label": "supplied drag coefficient, digitalmodel hand calculation",
+   "arguments": {
+    "current_speed_m_s": 2,
+    "diameter_m": 0.5,
+    "drag_coefficient": 1.05
+   }
+  },
+  {
+   "label": "smooth member below the range of the relation",
+   "arguments": {
+    "current_speed_m_s": 0.5,
+    "diameter_m": 0.3,
+    "roughness_ratio": 0
+   }
+  },
+  {
+   "label": "rough member in fresh water",
+   "arguments": {
+    "current_speed_m_s": 1,
+    "diameter_m": 2,
+    "roughness_ratio": 0.02,
+    "water_density_kg_m3": 1000,
+    "kinematic_viscosity_m2_s": 1.14e-06
+   }
+  },
+  {
+   "label": "lower branch point",
+   "arguments": {
+    "current_speed_m_s": 2,
+    "diameter_m": 1,
+    "roughness_ratio": 0.0001
+   }
+  },
+  {
+   "label": "upper branch point",
+   "arguments": {
+    "current_speed_m_s": 2,
+    "diameter_m": 1,
+    "roughness_ratio": 0.01
+   }
+  },
+  {
+   "label": "just below the lower branch point",
+   "arguments": {
+    "current_speed_m_s": 2,
+    "diameter_m": 1,
+    "roughness_ratio": 9.9e-05
+   }
+  },
+  {
+   "label": "no current",
+   "arguments": {
+    "current_speed_m_s": 0,
+    "diameter_m": 1,
+    "drag_coefficient": 0.7
+   }
+  },
+  {
+   "label": "made-up large member",
+   "arguments": {
+    "current_speed_m_s": 1.37,
+    "diameter_m": 9.4,
+    "roughness_ratio": 0.0037
+   }
+  }
+ ]
+}

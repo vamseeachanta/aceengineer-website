@@ -109,4 +109,25 @@ module.exports = {
     outside_diameter_m: 0.3239, wall_thickness_m: 0.0159, smys_mpa: 450, youngs_modulus_mpa: 207000,
     poisson_ratio: 0.3, ovality: 0.005,
   },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    instructions: {
+      text: 'unfactored collapse pressure with initial ovality',
+    },
+    label: {
+      text: 'ovality collapse',
+      intro: 'estimate collapse pressure with initial ovality',
+    },
+    page: {
+      summary:
+        'Unfactored characteristic collapse pressure in MPa for steel pipe with initial ovality '
+        + 'f<sub>0</sub>. The tool solves the cubic interaction equation for its first positive root and '
+        + 'reports the elastic and plastic collapse components and D/t. No design factors are applied.',
+      basis: 'EPRG 2022 Equation (3) as implemented by digitalmodel',
+      example:
+        'What is the unfactored collapse pressure in MPa of a steel pipe with a 0.3239 m outside '
+        + 'diameter and a 0.0159 m wall, with SMYS 450 MPa, Young\'s modulus 207000 MPa, Poisson\'s ratio '
+        + '0.3 and an initial ovality of 0.005?',
+    },
+  },
 };

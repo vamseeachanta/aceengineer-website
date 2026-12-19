@@ -228,6 +228,21 @@ def pipe_collapse(a):
     }
 
 
+def propagating_buckle(a):
+    from digitalmodel.subsea.pipeline.pipeline_pressure import (
+        api_propagating_buckle_pressure,
+        api_transition_water_depth,
+    )
+
+    pipe = (a["outside_diameter_m"], a["wall_thickness_m"], a["smys_mpa"])
+    return {
+        "propagating_buckle_pressure_mpa": api_propagating_buckle_pressure(*pipe),
+        "transition_water_depth_m": api_transition_water_depth(
+            *pipe, rho_sw=a["seawater_density_kg_m3"], g=a["gravity_m_s2"],
+        ),
+    }
+
+
 def corrosion_capacity(a):
     from digitalmodel.asset_integrity.dnv_rp_f101 import dnv_f101_single_defect
 
@@ -364,7 +379,7 @@ ADAPTERS = {f.__name__: f for f in (
     sn_fatigue_life, weather_window, cathodic_protection_anode_design, decline_and_eur,
     pipe_burst, pipe_collapse, corrosion_capacity, submerged_pipe_weight,
     morison_pipe_loads, mooring_catenary, scatter_workability, stability_weight,
-    sling_tension,
+    sling_tension, propagating_buckle,
 )}
 
 

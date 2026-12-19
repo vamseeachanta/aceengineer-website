@@ -8,11 +8,11 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   OPTIONS answers 204 with CORS headers. No sessions, no server-sent events.
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
-- The fourteen read-only tools use public methods and data. They are `sn_fatigue_life`,
+- The fifteen read-only tools use public methods and data. They are `sn_fatigue_life`,
   `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
   `bsee_production_lookup`, `pipe_burst`, `pipe_collapse`, `corrosion_capacity`,
-  `submerged_pipe_weight`, `morison_pipe_loads`, `mooring_catenary`, `scatter_workability`,
-  `stability_weight` and `sling_tension`. Thirteen calculators adapt digitalmodel functions.
+  `submerged_pipe_weight`, `morison_pipe_loads`, `propagating_buckle`, `mooring_catenary`, `scatter_workability`,
+  `stability_weight` and `sling_tension`. Fourteen calculators adapt digitalmodel functions.
   The BSEE tool reads a bundled snapshot.
   Reference cases and the basis for intentional differences from the ports are in
   `tests/js/fixtures/mcp-golden.json`.
@@ -39,6 +39,11 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   at the same instant. The Morison equation uses drag and inertia coefficients `cd` and
   `cm`. A separate quadratic lift term uses `cl`. Supply all three coefficients.
   A single sample cannot establish the extreme-cycle peaks required by `stability_weight`.
+- `propagating_buckle` returns the unfactored propagating buckle pressure in MPa,
+  p_p = 24 SMYS (t/D)^2.4 (API RP 1111 Section 4.3.2 as implemented by digitalmodel), the water
+  depth in m where external pressure reaches it, and D/t. Supply `outside_diameter_m`,
+  `wall_thickness_m`, `smys_mpa`, `seawater_density_kg_m3` and `gravity_m_s2`. It assumes zero
+  internal pressure and applies no design factor.
 - `mooring_catenary` takes horizontal tension `H` in kN, fairlead `height` above touchdown
   and total `length` in m, and submerged `weight` in kg/m. It returns horizontal reach,
   fairlead tension and angle, and suspended and grounded lengths. The line must be

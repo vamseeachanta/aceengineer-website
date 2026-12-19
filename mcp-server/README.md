@@ -23,6 +23,9 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
   checks. Out-of-range values are refused, never clipped. Error text names the field and
   rule, never the value, and never includes a stack trace.
+- Review block: every successful result ends with `review`, always `provisional` and with empty reviewer, date, decision
+  and change. `digest.js` hashes the rest of the result for it. The server has no code path that sets another status and
+  stores nothing. `scripts/mcp-review.js` records and checks a decision on the user's computer (`docs/mcp/REVIEW.md`).
 - Values at a limit: `limits.js` holds the one comparison (relative tolerance 1e-9) for every verdict and
   inclusive range check. Do not write `<=` against a limit in a tool. A switch between two formulas, such as
   D/t = 15, is not a limit and follows digitalmodel exactly.

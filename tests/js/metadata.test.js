@@ -1,7 +1,9 @@
+/** @jest-environment ./tests/setup/page-environment.js */
+/* global JSDOM -- supplied by the page environment */
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { JSDOM } = require('jsdom');
+const { hiddenElements } = require('../setup/hidden-elements');
 const yaml = require('js-yaml');
 const { builtPages, SITEMAP_EXCLUDE, PAGE_DESCRIPTION_PATTERNS } = require('../../build');
 const { COPIED_PAGES } = require('../../scripts/copy-digitalmodel-pages');
@@ -480,13 +482,18 @@ test('llms.txt page descriptions omit percentage and currency figures', () => {
 
 // The home copy is bounded by main.home-page; shared navigation and footer
 // cannot supply evidence for a service claim.
+// No test changes a document in place, so each root is read once.
+const visibleCopies = new WeakMap();
 function visibleCopy(root) {
+  if (!visibleCopies.has(root)) visibleCopies.set(root, readVisibleCopy(root));
+  return visibleCopies.get(root);
+}
+function readVisibleCopy(root) {
   const body = root.cloneNode(true);
-  const originals = [...root.querySelectorAll('*')];
+  const hidden = new Set(hiddenElements(root));
   const copies = [...body.querySelectorAll('*')];
-  originals.forEach((node, index) => {
-    const style = root.ownerDocument.defaultView.getComputedStyle(node);
-    if (style.display === 'none' || ['hidden', 'collapse'].includes(style.visibility)) copies[index].remove();
+  [...root.querySelectorAll('*')].forEach((node, index) => {
+    if (hidden.has(node)) copies[index].remove();
   });
   body.querySelectorAll('script, style, template, nav, footer, [hidden], [aria-hidden="true"], input[type="hidden"], .hidden, .sr-only, .visually-hidden')
     .forEach(node => node.remove());

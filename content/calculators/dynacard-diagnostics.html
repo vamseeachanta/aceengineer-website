@@ -137,7 +137,7 @@ rootPath: "../"
             color: #52606d;
             margin: 6px 0 0;
         }
-        .feature-table td { font-size: .9em; }
+        .feature-table td, .feature-table th { font-size: .9em; }
         .feature-table td.num {
             text-align: right;
             font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
@@ -507,7 +507,9 @@ rootPath: "../"
             body.innerHTML = '';
             FEATURE_ROWS.forEach(function (row) {
                 var tr = document.createElement('tr');
-                var td1 = document.createElement('td');
+                var td1 = document.createElement('th');
+                td1.scope = 'row';
+                td1.className = 'row-label';
                 td1.textContent = row[1];
                 var td2 = document.createElement('td');
                 td2.className = 'num';

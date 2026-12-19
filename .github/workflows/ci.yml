@@ -7,6 +7,12 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A new push to a pull request replaces its older run, so runners are not held by
+# results nobody needs. Runs on main always finish.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   javascript:
     name: Build and JS tests

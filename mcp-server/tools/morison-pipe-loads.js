@@ -81,4 +81,32 @@ module.exports = {
     coated_diameter_m: 0.4239, water_velocity_m_s: 1, water_acceleration_m_s2: 0.5, water_density_kg_m3: 1025,
     cd: 0.7, cm: 3.29, cl: 0.9,
   },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 14,
+    instructions: {
+      rank: 12,
+      text: 'instantaneous Morison pipe loads',
+    },
+    label: {
+      rank: 12,
+      text: 'Morison loads',
+      intro: 'estimate instantaneous Morison loads',
+    },
+    page: {
+      rank: 11,
+      summary:
+        'Instantaneous drag, inertia, their signed horizontal sum and lift in N/m on a fixed pipe. Use '
+        + 'the diameter including any coating and supply velocity and acceleration at the same instant. '
+        + 'A single sample cannot establish cycle peaks.',
+      basis:
+        'Morison equation for drag and inertia, with separate quadratic lift as implemented by '
+        + 'digitalmodel',
+      example:
+        'A fixed pipe has a coated diameter of 0.4239 m. At one instant, the water velocity across the '
+        + 'pipe is 1 m/s and acceleration is 0.5 m/s&sup2; in the same direction. Use water density 1025 '
+        + 'kg/m&sup3;, Cd = 0.7, Cm = 3.29 and Cl = 0.9. What are the drag, inertia, total horizontal '
+        + 'force and lift in N/m?',
+    },
+  },
 };

@@ -182,4 +182,27 @@ module.exports = {
     width_b_m: 4, length_l_m: 8, embedment_depth_m: 0.5, condition: 'undrained', submerged_unit_weight_kn_m3: 6,
     undrained_shear_strength_kpa: 10, vertical_load_kn: 800, horizontal_load_kn: 100, moment_knm: 200,
   },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    instructions: {
+      text: 'Brinch Hansen mudmat bearing capacity and sliding resistance',
+    },
+    label: {
+      text: 'mudmat bearing capacity',
+      intro: 'estimate mudmat bearing capacity',
+    },
+    page: {
+      summary:
+        'Ultimate, unfactored vertical and sliding capacity in kN of a rectangular mudmat under '
+        + 'vertical load, horizontal load and moment, for undrained or drained soil. Reports both '
+        + 'utilisations, the governing check and the factors used. Layered soil, skirts and settlement '
+        + 'are not covered.',
+      basis: 'Brinch Hansen (1970) with an effective area, as implemented by digitalmodel',
+      example:
+        'A 4 m by 8 m mudmat sits 0.5 m deep in clay with an undrained shear strength of 10 kPa and a '
+        + 'submerged unit weight of 6 kN/m³. It carries 800 kN vertical load, 100 kN horizontal load at '
+        + 'the base and a 200 kNm moment across the width. What are the bearing and sliding capacities, '
+        + 'and which check governs?',
+    },
+  },
 };

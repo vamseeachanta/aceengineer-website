@@ -1,0 +1,90 @@
+{
+ "tool": "morison_pipe_loads",
+ "ported_from": [
+  "digitalmodel.subsea.on_bottom_stability.simplified.hydrodynamic_loads"
+ ],
+ "outputs": {
+  "drag_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "inertia_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "total_horizontal_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "lift_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "coated pipe from the on-bottom stability test",
+   "arguments": {
+    "coated_diameter_m": 0.4239,
+    "water_velocity_m_s": 1,
+    "water_acceleration_m_s2": 0.5,
+    "water_density_kg_m3": 1025,
+    "cd": 0.7,
+    "cm": 3.29,
+    "cl": 0.9
+   }
+  },
+  {
+   "label": "reverse flow with opposing inertia",
+   "arguments": {
+    "coated_diameter_m": 0.6,
+    "water_velocity_m_s": -1.5,
+    "water_acceleration_m_s2": 0.4,
+    "water_density_kg_m3": 1000,
+    "cd": 1.2,
+    "cm": 2,
+    "cl": 0.8
+   }
+  },
+  {
+   "label": "negative acceleration at zero velocity",
+   "arguments": {
+    "coated_diameter_m": 0.5,
+    "water_velocity_m_s": 0,
+    "water_acceleration_m_s2": -1.25,
+    "water_density_kg_m3": 1025,
+    "cd": 0.9,
+    "cm": 2,
+    "cl": 0.9
+   }
+  },
+  {
+   "label": "steady flow with zero lift coefficient",
+   "arguments": {
+    "coated_diameter_m": 0.5,
+    "water_velocity_m_s": 2,
+    "water_acceleration_m_s2": 0,
+    "water_density_kg_m3": 1000,
+    "cd": 1,
+    "cm": 2,
+    "cl": 0
+   }
+  },
+  {
+   "label": "made-up reversed flow, negative velocity",
+   "arguments": {
+    "coated_diameter_m": 0.5,
+    "water_velocity_m_s": -1.8,
+    "water_acceleration_m_s2": 0.9,
+    "water_density_kg_m3": 1027,
+    "cd": 1.2,
+    "cm": 2.0,
+    "cl": 0.9
+   }
+  }
+ ]
+}

@@ -4061,6 +4061,122 @@
     "cl": -0.1
    },
    "refused": "Input refused. cl: must be at least 0"
+  },
+  {
+   "tool": "pile_axial_capacity_clay",
+   "label": "1 m pile, 30 m in 60 kPa clay",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 30,
+    "undrained_shear_strength_kpa": 60,
+    "effective_overburden_kpa": 150
+   },
+   "outcome": {
+    "result": {
+     "total_capacity_kn": 4894.679727842867,
+     "shaft_friction_kn": 4470.564719608245,
+     "end_bearing_kn": 424.11500823462205,
+     "alpha": 0.7905694150420948,
+     "unit_shaft_friction_kpa": 47.43416490252569,
+     "strength_ratio": 0.4,
+     "unit_end_bearing_kpa": 540
+    },
+    "warnings": [],
+    "references": [
+     "API RP 2GEO Section 7.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+    ]
+   }
+  },
+  {
+   "tool": "pile_axial_capacity_clay",
+   "label": "strength ratio of 2, upper branch",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 30,
+    "undrained_shear_strength_kpa": 200,
+    "effective_overburden_kpa": 100
+   },
+   "outcome": {
+    "result": {
+     "total_capacity_kn": 9338.97869588859,
+     "shaft_friction_kn": 7925.262001773184,
+     "end_bearing_kn": 1413.7166941154069,
+     "alpha": 0.42044820762685725,
+     "unit_shaft_friction_kpa": 84.08964152537145,
+     "strength_ratio": 2.0,
+     "unit_end_bearing_kpa": 1800
+    },
+    "warnings": [],
+    "references": [
+     "API RP 2GEO Section 7.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+    ]
+   }
+  },
+  {
+   "tool": "pile_axial_capacity_clay",
+   "label": "strength ratio of 0.2, alpha capped",
+   "arguments": {
+    "outside_diameter_m": 1.2,
+    "embedded_length_m": 50,
+    "undrained_shear_strength_kpa": 40,
+    "effective_overburden_kpa": 200
+   },
+   "outcome": {
+    "result": {
+     "total_capacity_kn": 7946.972776520741,
+     "shaft_friction_kn": 7539.822368615503,
+     "end_bearing_kn": 407.1504079052372,
+     "alpha": 1.0,
+     "unit_shaft_friction_kpa": 40.0,
+     "strength_ratio": 0.2,
+     "unit_end_bearing_kpa": 360
+    },
+    "warnings": [
+     "alpha is capped at 1.0 because Su/sigma_v' is below 0.25. Check whether the clay is still consolidating."
+    ],
+    "references": [
+     "API RP 2GEO Section 7.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+    ]
+   }
+  },
+  {
+   "tool": "pile_axial_capacity_clay",
+   "label": "strength ratio of 4 with Nc = 8",
+   "arguments": {
+    "outside_diameter_m": 0.762,
+    "embedded_length_m": 20,
+    "undrained_shear_strength_kpa": 120,
+    "effective_overburden_kpa": 30,
+    "bearing_capacity_factor": 8
+   },
+   "outcome": {
+    "result": {
+     "total_capacity_kn": 2469.081341266243,
+     "shaft_friction_kn": 2031.286079326005,
+     "end_bearing_kn": 437.7952619402381,
+     "alpha": 0.3535533905932738,
+     "unit_shaft_friction_kpa": 42.42640687119285,
+     "strength_ratio": 4.0,
+     "unit_end_bearing_kpa": 960
+    },
+    "warnings": [
+     "Su/sigma_v' is above 3. Check alpha against pile load tests in similar strongly overconsolidated clay."
+    ],
+    "references": [
+     "API RP 2GEO Section 7.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+    ]
+   }
+  },
+  {
+   "tool": "pile_axial_capacity_clay",
+   "label": "refused: pile shorter than the method range",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 5,
+    "undrained_shear_strength_kpa": 60,
+    "effective_overburden_kpa": 150
+   },
+   "refused": "Input refused. embedded_length_m: must be at least 10"
   }
  ],
  "review_basis": {
@@ -4077,6 +4193,7 @@
   "mooring_catenary": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans.",
   "scatter_workability": "Generated 2026-12-15 from digitalmodel.marine_ops.installation.operability.weather_window_operability at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 dc7ee0a670c443a35c5e9c3c6fc07bc58bd97a3e2cca9ada87f5338401fc5a25). Each operability_pct comes directly from Python. Counts have Hs rows and Tp columns. Scalar limits use hs_limit_m. For a vector or curve, details[\"tp_range_s\"] holds periods and tp_limits_s holds Hs limits in metres. The code includes equality despite the strict inequality in the docstring. Shape refusals and warnings are tool checks.",
   "stability_weight": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific.",
-  "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check."
+  "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check.",
+  "pile_axial_capacity_clay": "Generated 2026-12-19 from digitalmodel.geotechnical.pile_capacity.alpha_method_capacity at bb41176db30a370ebfc59edf892e3fd067f7672f (module SHA-256 ac5c6bdd979d21f56b8e2ff2dce05b566ed6c133ab61d4883b3634cd44d4d05a; piles.py SHA-256 b90b89cfe326b120b62d9058128c574ca00dafab795649177464ad055b17844c). Total, shaft and end bearing, alpha and unit friction come directly from Python with skin_friction renamed to shaft_friction. The generator calculated the strength ratio as Su / sigma_v' and unit end bearing as Nc Su. The first case is the worked example in tests/geotechnical test_pile_capacity_composite.py (alpha 0.7906, shaft 4470.56 kN, end bearing 424.12 kN, total 4894.68 kN). Hand checks of the others: alpha = 0.5 x 2^-0.25 = 0.420448; alpha capped at 1 gives shaft 2400 pi and tip 129.6 pi kN; alpha = 0.5 x 4^-0.25 = 0.353553. Input limits are the ranges in digitalmodel piles.validate_pile_inputs. Warnings and refusal wording are tool additions."
  }
 }

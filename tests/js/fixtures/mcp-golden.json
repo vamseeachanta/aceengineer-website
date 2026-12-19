@@ -4061,6 +4061,174 @@
     "cl": -0.1
    },
    "refused": "Input refused. cl: must be at least 0"
+  },
+  {
+   "tool": "bollard_pull_required",
+   "label": "barge with raked bow and deck load, g = 9.81 m/s2",
+   "arguments": {
+    "wind_parts": [
+     {
+      "area_m2": 72,
+      "shape_coefficient": 1,
+      "height_coefficient": 1
+     },
+     {
+      "area_m2": 36,
+      "shape_coefficient": 1.5,
+      "height_coefficient": 1.1
+     }
+    ],
+    "wind_speed_m_s": 18,
+    "current_speed_m_s": 1.3,
+    "bow_area_m2": 60,
+    "drag_coefficient": 0.8,
+    "beam_m": 24,
+    "hs_m": 2.4,
+    "reflection_coefficient": 0.67,
+    "tug_efficiency": 0.8,
+    "gravity_m_s2": 9.81
+   },
+   "outcome": {
+    "result": {
+     "wind_force_tf": 2.647288073394495,
+     "current_force_tf": 4.237920489296636,
+     "wave_drift_force_tf": 7.950916800000001,
+     "tow_force_tf": 14.836125362691131,
+     "required_bollard_pull_tf": 18.54515670336391
+    },
+    "warnings": [],
+    "references": [
+     "DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
+     "DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull"
+    ]
+   }
+  },
+  {
+   "tool": "bollard_pull_required",
+   "label": "same barge with default gravity",
+   "arguments": {
+    "wind_parts": [
+     {
+      "area_m2": 72,
+      "shape_coefficient": 1,
+      "height_coefficient": 1
+     },
+     {
+      "area_m2": 36,
+      "shape_coefficient": 1.5,
+      "height_coefficient": 1.1
+     }
+    ],
+    "wind_speed_m_s": 18,
+    "current_speed_m_s": 1.3,
+    "bow_area_m2": 60,
+    "drag_coefficient": 0.8,
+    "beam_m": 24,
+    "hs_m": 2.4,
+    "reflection_coefficient": 0.67,
+    "tug_efficiency": 0.8
+   },
+   "outcome": {
+    "result": {
+     "wind_force_tf": 2.6481924000550645,
+     "current_force_tf": 4.23936818383444,
+     "wave_drift_force_tf": 7.950916800000001,
+     "tow_force_tf": 14.838477383889504,
+     "required_bollard_pull_tf": 18.54809672986188
+    },
+    "warnings": [],
+    "references": [
+     "DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
+     "DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull"
+    ]
+   }
+  },
+  {
+   "tool": "bollard_pull_required",
+   "label": "wave drift only on a square face",
+   "arguments": {
+    "wind_parts": [],
+    "wind_speed_m_s": 0,
+    "current_speed_m_s": 0,
+    "bow_area_m2": 10,
+    "drag_coefficient": 1,
+    "beam_m": 8,
+    "hs_m": 1,
+    "reflection_coefficient": 1,
+    "tug_efficiency": 1
+   },
+   "outcome": {
+    "result": {
+     "wind_force_tf": 0.0,
+     "current_force_tf": 0.0,
+     "wave_drift_force_tf": 1.025,
+     "tow_force_tf": 1.025,
+     "required_bollard_pull_tf": 1.025
+    },
+    "warnings": [],
+    "references": [
+     "DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
+     "DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull"
+    ]
+   }
+  },
+  {
+   "tool": "bollard_pull_required",
+   "label": "wind speed without wind area",
+   "arguments": {
+    "wind_parts": [],
+    "wind_speed_m_s": 20,
+    "current_speed_m_s": 0,
+    "bow_area_m2": 10,
+    "drag_coefficient": 1,
+    "beam_m": 8,
+    "hs_m": 1,
+    "reflection_coefficient": 1,
+    "tug_efficiency": 1
+   },
+   "outcome": {
+    "result": {
+     "wind_force_tf": 0.0,
+     "current_force_tf": 0.0,
+     "wave_drift_force_tf": 1.025,
+     "tow_force_tf": 1.025,
+     "required_bollard_pull_tf": 1.025
+    },
+    "warnings": [
+     "The wind speed is above zero but no wind area is given, so the wind force is zero. Add the exposed parts to wind_parts."
+    ],
+    "references": [
+     "DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
+     "DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull"
+    ]
+   }
+  },
+  {
+   "tool": "bollard_pull_required",
+   "label": "refused: zero tug efficiency",
+   "arguments": {
+    "wind_parts": [
+     {
+      "area_m2": 72,
+      "shape_coefficient": 1,
+      "height_coefficient": 1
+     },
+     {
+      "area_m2": 36,
+      "shape_coefficient": 1.5,
+      "height_coefficient": 1.1
+     }
+    ],
+    "wind_speed_m_s": 18,
+    "current_speed_m_s": 1.3,
+    "bow_area_m2": 60,
+    "drag_coefficient": 0.8,
+    "beam_m": 24,
+    "hs_m": 2.4,
+    "reflection_coefficient": 0.67,
+    "tug_efficiency": 0
+   },
+   "refused": "Input refused. tug_efficiency: must be greater than 0"
   }
  ],
  "review_basis": {
@@ -4077,6 +4245,7 @@
   "mooring_catenary": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans.",
   "scatter_workability": "Generated 2026-12-15 from digitalmodel.marine_ops.installation.operability.weather_window_operability at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 dc7ee0a670c443a35c5e9c3c6fc07bc58bd97a3e2cca9ada87f5338401fc5a25). Each operability_pct comes directly from Python. Counts have Hs rows and Tp columns. Scalar limits use hs_limit_m. For a vector or curve, details[\"tp_range_s\"] holds periods and tp_limits_s holds Hs limits in metres. The code includes equality despite the strict inequality in the docstring. Shape refusals and warnings are tool checks.",
   "stability_weight": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific.",
-  "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check."
+  "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check.",
+  "bollard_pull_required": "Generated 2026-12-19 from digitalmodel.tug.bollard_pull.required_bollard_pull at bb41176db30a370ebfc59edf892e3fd067f7672f (module SHA-256 9dd46b8597325b6ec23c3ebc4af8f6cc26143fa1b5b4360b93380a7b8879e71e). All five forces come directly from Python with _t renamed to _tf and required_bp_t to required_bollard_pull_tf. The first case follows tests/tug/test_required_bollard_pull.py::test_raked_barge_bollard_pull, whose independent arithmetic gives wind 1.45056880734 + 1.19671926606, current 4.23792048930, wave drift 7.9509168, tow force 14.83612536269 and required pull 18.54515670336 tf. The wave-only case is 1.025 x 8 x 1 / 8 = 1.025 tf. The missing-wind-area warning and the refusal wording are tool additions."
  }
 }

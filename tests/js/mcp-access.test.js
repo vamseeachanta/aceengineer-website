@@ -238,12 +238,14 @@ describe('usage log', () => {
     });
     post(PING, { headers: bearer('wrong-key-value-123') });
     expect(lines.length).toBe(golden.cases.length + 1);
-    const text = lines.map(l => JSON.stringify(l)).join('\n');
+    // The tool field holds a listed tool name. An argument value such as "lease" may be part of one, so the rest is searched.
+    const text = lines.map(({ tool, ...rest }) => JSON.stringify(rest)).join('\n');
     for (const line of lines) {
+      if ('tool' in line) expect(TOOLS.map(t => t.name)).toContain(line.tool);
       for (const key of Object.keys(line)) expect(ALLOWED[line.event]).toContain(key);
     }
     for (const value of leaves(golden.cases.map(c => c.arguments))) {
-      if (typeof value === 'string' && value.length >= 3 && !TOOLS.some(t => t.name === value)) {
+      if (typeof value === 'string' && value.length >= 3) {
         expect(text).not.toContain(value);
       }
     }

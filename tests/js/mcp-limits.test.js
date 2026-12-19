@@ -82,6 +82,7 @@ const BEND = toolNamed('pipe_bending_external_pressure').example;
 const DEEP = { outside_diameter_m: 0.2191, wall_thickness_m: 0.0127, smys_mpa: 448.16, youngs_modulus_mpa: 207000, poisson_ratio: 0.3, manufacturing: 'seamless' };
 const DNV = { ...PIPE, safety_class: 'normal' };
 const KICK = toolNamed('casing_kick_tolerance').example;
+const JTUBE = toolNamed('jtube_pull_in').example;
 const FATIGUE = toolNamed('sn_fatigue_life').example;
 const CALM = { hs_series_m: [1, 1, 2.5, 1], time_step_hours: 3, hs_limit_m: 1.5, required_duration_hours: 6 };
 const VERDICTS = [
@@ -114,6 +115,7 @@ const VERDICTS = [
   ['casing_kick_tolerance', 'minimum volume, overall', s => ({ ...KICK, minimum_volume_bbl: s * at('casing_kick_tolerance', KICK, r => r.kick_tolerance_bbl) }), 'pass_fail', 'PASS', 'FAIL'],
   ['casing_kick_tolerance', 'kick margin', s => ({ ...KICK, fracture_emw_at_shoe_ppg: 16 / s }), 'shoe_margin_pass_fail', 'PASS', 'FAIL'],
   ['casing_kick_tolerance', 'kick margin, overall', s => ({ ...KICK, fracture_emw_at_shoe_ppg: 16 / s }), 'pass_fail', 'PASS', 'FAIL'],
+  ['jtube_pull_in', 'bending stress', s => ({ ...JTUBE, allowable_bending_stress_mpa: at('jtube_pull_in', JTUBE, r => r.peak_bending_stress_mpa) / s }), 'bending_pass_fail', 'PASS', 'FAIL'],
   ['towline_load', 'breaking load', s => ({ continuous_bollard_pull_t: 33.2, towing_area: 'other', selected_mbl_t: 99.6 / s }), 'towline_strong_enough', true, false],
 ];
 const PIPE_PB = { outside_diameter_m: 0.403, wall_thickness_m: 0.013, smys_mpa: 415 };

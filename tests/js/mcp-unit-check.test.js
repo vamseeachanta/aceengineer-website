@@ -81,6 +81,8 @@ const SLIPS = [
   ['casing_kick_tolerance', { minimum_volume_bbl: 0.4 }, 'minimum_volume_bbl', 'pass_fail', 'volume in hundreds of barrels'],
   ['casing_kick_tolerance', { kick_intensity_ppg: 0.03 }, 'kick_intensity_ppg', 'volume_pass_fail', 'intensity in specific gravity'],
   ['casing_kick_tolerance', { kick_margin_ppg: 0.06 }, 'kick_margin_ppg', 'shoe_margin_pass_fail', 'margin in specific gravity'],
+  ['jtube_pull_in', { back_tension_kn: 0.02 }, 'back_tension_kn', 'bending_pass_fail', 'tension in MN'],
+  ['jtube_pull_in', { friction_coefficient: 0.0025 }, 'friction_coefficient', 'bending_pass_fail', 'coefficient divided by 100 once too often'],
   ['wind_lcoe', { fixed_charge_rate_percent: 0.0676 }, 'fixed_charge_rate_percent', null, 'rate as a fraction'],
   ['wind_lcoe', { net_energy_mwh_per_mw_yr: 49 }, 'net_energy_mwh_per_mw_yr', null, 'capacity factor in percent'],
   ['morison_pipe_loads', { water_density_kg_m3: 1.025 }, 'water_density_kg_m3', null, 'density in t/m3'],

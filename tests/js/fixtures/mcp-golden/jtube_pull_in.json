@@ -1,0 +1,1514 @@
+{
+ "tool": "jtube_pull_in",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.marine_ops.installation.jtube_pull_in (jtube_pull_in and check_bending) at 0c5c26cb40199ac6a2750e43df27484db35b066a (module SHA-256 6f4cda07e73e9a2a853f284616206c18a3add7ca7896cff3691bff3e4dc526b9). The engine refuses the same inputs. The first case is the hand calculation of digitalmodel docs/domains/installation/j-tube-pull-in.md, redone here: straight 20 + 1 x 10 sin 30 + 0.25 x 10 cos 30 = 20 + 5 + 2.165 = 27.165 kN. Bend: a = 0.25, b = w R = 5, c = -1.25, so A = -(5 - 0.3125) / 1.0625 = -4.412 and B = (-1.25 - 1.25) / 1.0625 = -2.353; Tp(30) = -4.412 x 0.8660 - 2.353 x 0.5 = -4.997; T = -2.353 + (27.165 + 4.997) exp(0.25 pi / 3) = -2.353 + 32.162 x 1.2993 = 39.434 kN. Vertical: 39.434 + 20 = 59.434 kN. Bending: M = 500 / (5 - 0.1) = 102.04 kN m, I = pi (0.3^4 - 0.25^4) / 64 = 2.0586e-4 m4, stress = 102.04 x 0.15 / 2.0586e-4 = 74352 kPa = 74.35 MPa, below 100 MPa. Capstan case: 100 exp(0.2 pi / 2) = 136.91 kN. Warnings and refusal texts are tool outputs, set by hand. All inputs are made up, not project data.",
+ "cases": [
+  {
+   "label": "digitalmodel hand calculation, 100 MPa allowable: passes",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   },
+   "outcome": {
+    "result": {
+     "top_tension_kn": 59.43435221940171,
+     "components_kn": {
+      "back_tension": 20.0,
+      "submerged_weight": 29.33012701892219,
+      "straight_friction": 2.1650635094610973,
+      "bend_friction": 7.9391616910184215
+     },
+     "path_length_m": 35.23598775598299,
+     "rise_m": 29.33012701892219,
+     "max_bend_contact_kn_m": 7.886870443880342,
+     "peak_bending_stress_mpa": 74.35201575143748,
+     "segments": [
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 0.8660254037844387,
+       "segment": 0,
+       "line_section": "product",
+       "length_m": 10.0,
+       "rise_m": 4.999999999999999,
+       "start_tension_kn": 20.0,
+       "end_tension_kn": 27.165063509461095,
+       "weight_kn": 4.999999999999999,
+       "friction_kn": 2.165063509461097
+      },
+      {
+       "kind": "bend",
+       "radius_m": 5,
+       "max_contact_kn_m": 7.886870443880342,
+       "intrados_contact": true,
+       "extrados_contact": false,
+       "product_radius_m": 4.9,
+       "curvature_1_m": 0.2040816326530612,
+       "bending_moment_knm": 102.0408163265306,
+       "bending_stress_mpa": 74.35201575143748,
+       "segment": 1,
+       "line_section": "product",
+       "length_m": 5.23598775598299,
+       "rise_m": 4.330127018922193,
+       "start_tension_kn": 27.165063509461095,
+       "end_tension_kn": 39.43435221940171,
+       "weight_kn": 4.330127018922193,
+       "friction_kn": 7.9391616910184215,
+       "contact_switch_inclinations_deg": []
+      },
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 6.123233995736766e-17,
+       "segment": 2,
+       "line_section": "product",
+       "length_m": 20.0,
+       "rise_m": 20.0,
+       "start_tension_kn": 39.43435221940171,
+       "end_tension_kn": 59.43435221940171,
+       "weight_kn": 20.0,
+       "friction_kn": 3.061616997868383e-16
+      }
+     ],
+     "bending_utilisation": 0.7435201575143747,
+     "bending_pass_fail": "PASS"
+    },
+    "warnings": [],
+    "references": [
+     "Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited"
+    ]
+   }
+  },
+  {
+   "label": "the same pull, 70 MPa allowable: fails",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 70,
+    "allowable_basis": "made-up example value"
+   },
+   "outcome": {
+    "result": {
+     "top_tension_kn": 59.43435221940171,
+     "components_kn": {
+      "back_tension": 20.0,
+      "submerged_weight": 29.33012701892219,
+      "straight_friction": 2.1650635094610973,
+      "bend_friction": 7.9391616910184215
+     },
+     "path_length_m": 35.23598775598299,
+     "rise_m": 29.33012701892219,
+     "max_bend_contact_kn_m": 7.886870443880342,
+     "peak_bending_stress_mpa": 74.35201575143748,
+     "segments": [
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 0.8660254037844387,
+       "segment": 0,
+       "line_section": "product",
+       "length_m": 10.0,
+       "rise_m": 4.999999999999999,
+       "start_tension_kn": 20.0,
+       "end_tension_kn": 27.165063509461095,
+       "weight_kn": 4.999999999999999,
+       "friction_kn": 2.165063509461097
+      },
+      {
+       "kind": "bend",
+       "radius_m": 5,
+       "max_contact_kn_m": 7.886870443880342,
+       "intrados_contact": true,
+       "extrados_contact": false,
+       "product_radius_m": 4.9,
+       "curvature_1_m": 0.2040816326530612,
+       "bending_moment_knm": 102.0408163265306,
+       "bending_stress_mpa": 74.35201575143748,
+       "segment": 1,
+       "line_section": "product",
+       "length_m": 5.23598775598299,
+       "rise_m": 4.330127018922193,
+       "start_tension_kn": 27.165063509461095,
+       "end_tension_kn": 39.43435221940171,
+       "weight_kn": 4.330127018922193,
+       "friction_kn": 7.9391616910184215,
+       "contact_switch_inclinations_deg": []
+      },
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 6.123233995736766e-17,
+       "segment": 2,
+       "line_section": "product",
+       "length_m": 20.0,
+       "rise_m": 20.0,
+       "start_tension_kn": 39.43435221940171,
+       "end_tension_kn": 59.43435221940171,
+       "weight_kn": 20.0,
+       "friction_kn": 3.061616997868383e-16
+      }
+     ],
+     "bending_utilisation": 1.0621716535919639,
+     "bending_pass_fail": "FAIL"
+    },
+    "warnings": [
+     "The bending stress of the product exceeds the allowable: the bending check fails."
+    ],
+    "references": [
+     "Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited"
+    ]
+   }
+  },
+  {
+   "label": "no friction: back tension plus weight times rise",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   },
+   "outcome": {
+    "result": {
+     "top_tension_kn": 49.3301270189222,
+     "components_kn": {
+      "back_tension": 20.0,
+      "submerged_weight": 29.33012701892219,
+      "straight_friction": 0.0,
+      "bend_friction": 1.7763568394002505e-15
+     },
+     "path_length_m": 35.23598775598299,
+     "rise_m": 29.33012701892219,
+     "max_bend_contact_kn_m": 5.866025403784439,
+     "peak_bending_stress_mpa": 74.35201575143748,
+     "segments": [
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 0.8660254037844387,
+       "segment": 0,
+       "line_section": "product",
+       "length_m": 10.0,
+       "rise_m": 4.999999999999999,
+       "start_tension_kn": 20.0,
+       "end_tension_kn": 25.0,
+       "weight_kn": 4.999999999999999,
+       "friction_kn": 0.0
+      },
+      {
+       "kind": "bend",
+       "radius_m": 5,
+       "max_contact_kn_m": 5.866025403784439,
+       "intrados_contact": true,
+       "extrados_contact": false,
+       "product_radius_m": 4.9,
+       "curvature_1_m": 0.2040816326530612,
+       "bending_moment_knm": 102.0408163265306,
+       "bending_stress_mpa": 74.35201575143748,
+       "segment": 1,
+       "line_section": "product",
+       "length_m": 5.23598775598299,
+       "rise_m": 4.330127018922193,
+       "start_tension_kn": 25.0,
+       "end_tension_kn": 29.330127018922195,
+       "weight_kn": 4.330127018922193,
+       "friction_kn": 1.7763568394002505e-15,
+       "contact_switch_inclinations_deg": []
+      },
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 6.123233995736766e-17,
+       "segment": 2,
+       "line_section": "product",
+       "length_m": 20.0,
+       "rise_m": 20.0,
+       "start_tension_kn": 29.330127018922195,
+       "end_tension_kn": 49.3301270189222,
+       "weight_kn": 20.0,
+       "friction_kn": 0.0
+      }
+     ],
+     "bending_utilisation": 0.7435201575143747,
+     "bending_pass_fail": "PASS"
+    },
+    "warnings": [
+     "friction_coefficient is 0, so the pull force holds no friction. It is a lower bound."
+    ],
+    "references": [
+     "Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited"
+    ]
+   }
+  },
+  {
+   "label": "weightless 90 degree wrap: the capstan relation",
+   "arguments": {
+    "path": [
+     {
+      "kind": "bend",
+      "radius_m": 4,
+      "start_inclination_deg": 0,
+      "end_inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 7,
+      "submerged_weight_kn_m": 0,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.2,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 100,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   },
+   "outcome": {
+    "result": {
+     "top_tension_kn": 136.9107770624847,
+     "components_kn": {
+      "back_tension": 100.0,
+      "submerged_weight": 0.0,
+      "straight_friction": 0.0,
+      "bend_friction": 36.9107770624847
+     },
+     "path_length_m": 6.283185307179586,
+     "rise_m": 3.9999999999999996,
+     "max_bend_contact_kn_m": 34.227694265621174,
+     "peak_bending_stress_mpa": 93.416635174883,
+     "segments": [
+      {
+       "kind": "bend",
+       "radius_m": 4,
+       "max_contact_kn_m": 34.227694265621174,
+       "intrados_contact": true,
+       "extrados_contact": false,
+       "product_radius_m": 3.9,
+       "curvature_1_m": 0.25641025641025644,
+       "bending_moment_knm": 128.20512820512823,
+       "bending_stress_mpa": 93.416635174883,
+       "segment": 0,
+       "line_section": "product",
+       "length_m": 6.283185307179586,
+       "rise_m": 3.9999999999999996,
+       "start_tension_kn": 100.0,
+       "end_tension_kn": 136.9107770624847,
+       "weight_kn": 0.0,
+       "friction_kn": 36.9107770624847,
+       "contact_switch_inclinations_deg": []
+      }
+     ],
+     "bending_utilisation": 0.93416635174883,
+     "bending_pass_fail": "PASS"
+    },
+    "warnings": [],
+    "references": [
+     "Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited"
+    ]
+   }
+  },
+  {
+   "label": "product, pull head and wire in a tube with a dogleg",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 5,
+      "inclination_deg": 45
+     },
+     {
+      "kind": "bend",
+      "radius_m": 4,
+      "start_inclination_deg": 45,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 50,
+      "inclination_deg": 90
+     },
+     {
+      "kind": "bend",
+      "radius_m": 6,
+      "start_inclination_deg": 90,
+      "end_inclination_deg": 45
+     },
+     {
+      "kind": "bend",
+      "radius_m": 6,
+      "start_inclination_deg": 45,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "riser",
+      "length_m": 20,
+      "submerged_weight_kn_m": 0.8,
+      "outer_diameter_m": 0.35,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 120
+     },
+     {
+      "name": "pull head",
+      "length_m": 2,
+      "submerged_weight_kn_m": 4.6
+     },
+     {
+      "name": "wire",
+      "length_m": 88,
+      "submerged_weight_kn_m": 0.1
+     }
+    ],
+    "friction_coefficient": 0.2,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 10,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.225,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 12,
+    "allowable_basis": "made-up example value"
+   },
+   "outcome": {
+    "result": {
+     "top_tension_kn": 57.04619070903047,
+     "components_kn": {
+      "back_tension": 10.0,
+      "submerged_weight": 29.24058210445414,
+      "straight_friction": 0.5656854249492383,
+      "bend_friction": 17.23992317962709
+     },
+     "path_length_m": 77.56637061435917,
+     "rise_m": 74.84924240491749,
+     "max_bend_contact_kn_m": 9.341031784838412,
+     "peak_bending_stress_mpa": 10.2096172550806,
+     "segments": [
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 0.5656854249492381,
+       "segment": 0,
+       "line_section": "riser",
+       "length_m": 5.0,
+       "rise_m": 3.5355339059327373,
+       "start_tension_kn": 10.0,
+       "end_tension_kn": 13.394112549695429,
+       "weight_kn": 2.82842712474619,
+       "friction_kn": 0.5656854249492381
+      },
+      {
+       "kind": "bend",
+       "radius_m": 4,
+       "max_contact_kn_m": 4.475947300578647,
+       "intrados_contact": true,
+       "extrados_contact": false,
+       "product_radius_m": 3.775,
+       "curvature_1_m": 0.26490066225165565,
+       "bending_moment_knm": 31.788079470198678,
+       "bending_stress_mpa": 10.2096172550806,
+       "segment": 1,
+       "line_section": "riser",
+       "length_m": 3.141592653589793,
+       "rise_m": 2.82842712474619,
+       "start_tension_kn": 13.394112549695429,
+       "end_tension_kn": 17.903789202314588,
+       "weight_kn": 2.262741699796952,
+       "friction_kn": 2.2469349528222073,
+       "contact_switch_inclinations_deg": []
+      },
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 4.898587196589413e-17,
+       "segment": 2,
+       "line_section": "riser",
+       "length_m": 11.858407346410207,
+       "rise_m": 11.858407346410207,
+       "start_tension_kn": 17.903789202314588,
+       "end_tension_kn": 27.390515079442753,
+       "weight_kn": 9.486725877128166,
+       "friction_kn": 1.1617888479813377e-16
+      },
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 2.816687638038912e-16,
+       "segment": 2,
+       "line_section": "pull head",
+       "length_m": 2.0,
+       "rise_m": 2.0,
+       "start_tension_kn": 27.390515079442753,
+       "end_tension_kn": 36.59051507944275,
+       "weight_kn": 9.2,
+       "friction_kn": 1.126675055215565e-16
+      },
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 6.123233995736766e-18,
+       "segment": 2,
+       "line_section": "wire",
+       "length_m": 36.1415926535898,
+       "rise_m": 36.1415926535898,
+       "start_tension_kn": 36.59051507944275,
+       "end_tension_kn": 40.20467434480173,
+       "weight_kn": 3.61415926535898,
+       "friction_kn": 4.426068575930625e-17
+      },
+      {
+       "kind": "bend",
+       "radius_m": 6,
+       "max_contact_kn_m": 7.99429551618072,
+       "intrados_contact": true,
+       "extrados_contact": false,
+       "segment": 3,
+       "line_section": "wire",
+       "length_m": 4.712388980384688,
+       "rise_m": 4.242640687119284,
+       "start_tension_kn": 40.20467434480173,
+       "end_tension_kn": 47.54150902837239,
+       "weight_kn": 0.4242640687119284,
+       "friction_kn": 6.912570614858729,
+       "contact_switch_inclinations_deg": []
+      },
+      {
+       "kind": "bend",
+       "radius_m": 6,
+       "max_contact_kn_m": 9.341031784838412,
+       "intrados_contact": true,
+       "extrados_contact": false,
+       "segment": 4,
+       "line_section": "wire",
+       "length_m": 4.712388980384687,
+       "rise_m": 4.242640687119282,
+       "start_tension_kn": 47.54150902837239,
+       "end_tension_kn": 56.04619070903047,
+       "weight_kn": 0.42426406871192823,
+       "friction_kn": 8.080417611946153,
+       "contact_switch_inclinations_deg": []
+      },
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 6.123233995736766e-18,
+       "segment": 5,
+       "line_section": "wire",
+       "length_m": 10.0,
+       "rise_m": 10.0,
+       "start_tension_kn": 56.04619070903047,
+       "end_tension_kn": 57.04619070903047,
+       "weight_kn": 1.0,
+       "friction_kn": 1.2246467991473534e-17
+      }
+     ],
+     "bending_utilisation": 0.8508014379233834,
+     "bending_pass_fail": "PASS"
+    },
+    "warnings": [
+     "Not in the bending check: wire, which lies in a bend without diameters and EI."
+    ],
+    "references": [
+     "Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited"
+    ]
+   }
+  },
+  {
+   "label": "the line changes sides inside the bend",
+   "arguments": {
+    "path": [
+     {
+      "kind": "bend",
+      "radius_m": 4,
+      "start_inclination_deg": 45,
+      "end_inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "riser",
+      "length_m": 20,
+      "submerged_weight_kn_m": 0.8,
+      "outer_diameter_m": 0.35,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 120
+     }
+    ],
+    "friction_coefficient": 0.2,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 0.5,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.225,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 12,
+    "allowable_basis": "made-up example value"
+   },
+   "outcome": {
+    "result": {
+     "top_tension_kn": 2.9527486665446347,
+     "components_kn": {
+      "back_tension": 0.5,
+      "submerged_weight": 2.262741699796952,
+      "straight_friction": 0.0,
+      "bend_friction": 0.1900069667476827
+     },
+     "path_length_m": 3.141592653589793,
+     "rise_m": 2.82842712474619,
+     "max_bend_contact_kn_m": 0.7381871666361587,
+     "peak_bending_stress_mpa": 10.2096172550806,
+     "segments": [
+      {
+       "kind": "bend",
+       "radius_m": 4,
+       "max_contact_kn_m": 0.7381871666361587,
+       "intrados_contact": true,
+       "extrados_contact": true,
+       "product_radius_m": 3.775,
+       "curvature_1_m": 0.26490066225165565,
+       "bending_moment_knm": 31.788079470198678,
+       "bending_stress_mpa": 10.2096172550806,
+       "segment": 0,
+       "line_section": "riser",
+       "length_m": 3.141592653589793,
+       "rise_m": 2.82842712474619,
+       "start_tension_kn": 0.5,
+       "end_tension_kn": 2.9527486665446347,
+       "weight_kn": 2.262741699796952,
+       "friction_kn": 0.1900069667476827,
+       "contact_switch_inclinations_deg": [
+        63.833817616329114
+       ]
+      }
+     ],
+     "bending_utilisation": 0.8508014379233834,
+     "bending_pass_fail": "PASS"
+    },
+    "warnings": [],
+    "references": [
+     "Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited"
+    ]
+   }
+  },
+  {
+   "label": "line on the outer side of the bend only",
+   "arguments": {
+    "path": [
+     {
+      "kind": "bend",
+      "radius_m": 50,
+      "start_inclination_deg": 0,
+      "end_inclination_deg": 40
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 3,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.1,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 1,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   },
+   "outcome": {
+    "result": {
+     "top_tension_kn": 44.5091836005663,
+     "components_kn": {
+      "back_tension": 1.0,
+      "submerged_weight": 35.09333353215328,
+      "straight_friction": 0.0,
+      "bend_friction": 8.415850068413022
+     },
+     "path_length_m": 34.906585039886586,
+     "rise_m": 11.697777844051094,
+     "max_bend_contact_kn_m": 2.98,
+     "peak_bending_stress_mpa": 7.271953636368137,
+     "segments": [
+      {
+       "kind": "bend",
+       "radius_m": 50,
+       "max_contact_kn_m": 2.98,
+       "intrados_contact": false,
+       "extrados_contact": true,
+       "product_radius_m": 50.1,
+       "curvature_1_m": 0.01996007984031936,
+       "bending_moment_knm": 9.980039920159681,
+       "bending_stress_mpa": 7.271953636368137,
+       "segment": 0,
+       "line_section": "product",
+       "length_m": 34.906585039886586,
+       "rise_m": 11.697777844051094,
+       "start_tension_kn": 1.0,
+       "end_tension_kn": 44.5091836005663,
+       "weight_kn": 35.09333353215328,
+       "friction_kn": 8.415850068413022,
+       "contact_switch_inclinations_deg": []
+      }
+     ],
+     "bending_utilisation": 0.07271953636368136,
+     "bending_pass_fail": "PASS"
+    },
+    "warnings": [],
+    "references": [
+     "Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited"
+    ]
+   }
+  },
+  {
+   "label": "floating line",
+   "arguments": {
+    "path": [
+     {
+      "kind": "bend",
+      "radius_m": 4,
+      "start_inclination_deg": 0,
+      "end_inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 7,
+      "submerged_weight_kn_m": -0.5,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.3,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 10,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   },
+   "outcome": {
+    "result": {
+     "top_tension_kn": 14.44583217765486,
+     "components_kn": {
+      "back_tension": 10.0,
+      "submerged_weight": -1.9999999999999998,
+      "straight_friction": 0.0,
+      "bend_friction": 6.445832177654861
+     },
+     "path_length_m": 6.283185307179586,
+     "rise_m": 3.9999999999999996,
+     "max_bend_contact_kn_m": 3.611458044413715,
+     "peak_bending_stress_mpa": 93.416635174883,
+     "segments": [
+      {
+       "kind": "bend",
+       "radius_m": 4,
+       "max_contact_kn_m": 3.611458044413715,
+       "intrados_contact": true,
+       "extrados_contact": false,
+       "product_radius_m": 3.9,
+       "curvature_1_m": 0.25641025641025644,
+       "bending_moment_knm": 128.20512820512823,
+       "bending_stress_mpa": 93.416635174883,
+       "segment": 0,
+       "line_section": "product",
+       "length_m": 6.283185307179586,
+       "rise_m": 3.9999999999999996,
+       "start_tension_kn": 10.0,
+       "end_tension_kn": 14.44583217765486,
+       "weight_kn": -1.9999999999999998,
+       "friction_kn": 6.445832177654861,
+       "contact_switch_inclinations_deg": []
+      }
+     ],
+     "bending_utilisation": 0.93416635174883,
+     "bending_pass_fail": "PASS"
+    },
+    "warnings": [],
+    "references": [
+     "Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited"
+    ]
+   }
+  },
+  {
+   "label": "wire only in the bend: bending not evaluated",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "wire",
+      "length_m": 60,
+      "submerged_weight_kn_m": 0.1
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   },
+   "outcome": {
+    "result": {
+     "top_tension_kn": 29.330220840500232,
+     "components_kn": {
+      "back_tension": 20.0,
+      "submerged_weight": 2.933012701892219,
+      "straight_friction": 0.21650635094610973,
+      "bend_friction": 6.180701787661904
+     },
+     "path_length_m": 35.23598775598299,
+     "rise_m": 29.33012701892219,
+     "max_bend_contact_kn_m": 5.466044168100046,
+     "peak_bending_stress_mpa": null,
+     "segments": [
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 0.08660254037844388,
+       "segment": 0,
+       "line_section": "wire",
+       "length_m": 10.0,
+       "rise_m": 4.999999999999999,
+       "start_tension_kn": 20.0,
+       "end_tension_kn": 20.71650635094611,
+       "weight_kn": 0.49999999999999994,
+       "friction_kn": 0.2165063509461097
+      },
+      {
+       "kind": "bend",
+       "radius_m": 5,
+       "max_contact_kn_m": 5.466044168100046,
+       "intrados_contact": true,
+       "extrados_contact": false,
+       "segment": 1,
+       "line_section": "wire",
+       "length_m": 5.23598775598299,
+       "rise_m": 4.330127018922193,
+       "start_tension_kn": 20.71650635094611,
+       "end_tension_kn": 27.330220840500232,
+       "weight_kn": 0.4330127018922193,
+       "friction_kn": 6.180701787661904,
+       "contact_switch_inclinations_deg": []
+      },
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 6.123233995736766e-18,
+       "segment": 2,
+       "line_section": "wire",
+       "length_m": 20.0,
+       "rise_m": 20.0,
+       "start_tension_kn": 27.330220840500232,
+       "end_tension_kn": 29.330220840500232,
+       "weight_kn": 2.0,
+       "friction_kn": 3.061616997868383e-17
+      }
+     ]
+    },
+    "warnings": [
+     "NOT EVALUATED: no line section with diameters and EI lies in a bend, so there is no bending stress and no verdict."
+    ],
+    "references": [
+     "Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited"
+    ]
+   }
+  },
+  {
+   "label": "no allowable given: no verdict",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value"
+   },
+   "outcome": {
+    "result": {
+     "top_tension_kn": 59.43435221940171,
+     "components_kn": {
+      "back_tension": 20.0,
+      "submerged_weight": 29.33012701892219,
+      "straight_friction": 2.1650635094610973,
+      "bend_friction": 7.9391616910184215
+     },
+     "path_length_m": 35.23598775598299,
+     "rise_m": 29.33012701892219,
+     "max_bend_contact_kn_m": 7.886870443880342,
+     "peak_bending_stress_mpa": 74.35201575143748,
+     "segments": [
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 0.8660254037844387,
+       "segment": 0,
+       "line_section": "product",
+       "length_m": 10.0,
+       "rise_m": 4.999999999999999,
+       "start_tension_kn": 20.0,
+       "end_tension_kn": 27.165063509461095,
+       "weight_kn": 4.999999999999999,
+       "friction_kn": 2.165063509461097
+      },
+      {
+       "kind": "bend",
+       "radius_m": 5,
+       "max_contact_kn_m": 7.886870443880342,
+       "intrados_contact": true,
+       "extrados_contact": false,
+       "product_radius_m": 4.9,
+       "curvature_1_m": 0.2040816326530612,
+       "bending_moment_knm": 102.0408163265306,
+       "bending_stress_mpa": 74.35201575143748,
+       "segment": 1,
+       "line_section": "product",
+       "length_m": 5.23598775598299,
+       "rise_m": 4.330127018922193,
+       "start_tension_kn": 27.165063509461095,
+       "end_tension_kn": 39.43435221940171,
+       "weight_kn": 4.330127018922193,
+       "friction_kn": 7.9391616910184215,
+       "contact_switch_inclinations_deg": []
+      },
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 6.123233995736766e-17,
+       "segment": 2,
+       "line_section": "product",
+       "length_m": 20.0,
+       "rise_m": 20.0,
+       "start_tension_kn": 39.43435221940171,
+       "end_tension_kn": 59.43435221940171,
+       "weight_kn": 20.0,
+       "friction_kn": 3.061616997868383e-16
+      }
+     ]
+    },
+    "warnings": [
+     "NOT EVALUATED: no allowable bending stress was given, so there is no verdict. Supply it with its basis."
+    ],
+    "references": [
+     "Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited"
+    ]
+   }
+  },
+  {
+   "label": "allowable less than one part in 1e9 below the stress: at the limit, passes",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 74.35201571426147,
+    "allowable_basis": "made-up example value"
+   },
+   "outcome": {
+    "result": {
+     "top_tension_kn": 59.43435221940171,
+     "components_kn": {
+      "back_tension": 20.0,
+      "submerged_weight": 29.33012701892219,
+      "straight_friction": 2.1650635094610973,
+      "bend_friction": 7.9391616910184215
+     },
+     "path_length_m": 35.23598775598299,
+     "rise_m": 29.33012701892219,
+     "max_bend_contact_kn_m": 7.886870443880342,
+     "peak_bending_stress_mpa": 74.35201575143748,
+     "segments": [
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 0.8660254037844387,
+       "segment": 0,
+       "line_section": "product",
+       "length_m": 10.0,
+       "rise_m": 4.999999999999999,
+       "start_tension_kn": 20.0,
+       "end_tension_kn": 27.165063509461095,
+       "weight_kn": 4.999999999999999,
+       "friction_kn": 2.165063509461097
+      },
+      {
+       "kind": "bend",
+       "radius_m": 5,
+       "max_contact_kn_m": 7.886870443880342,
+       "intrados_contact": true,
+       "extrados_contact": false,
+       "product_radius_m": 4.9,
+       "curvature_1_m": 0.2040816326530612,
+       "bending_moment_knm": 102.0408163265306,
+       "bending_stress_mpa": 74.35201575143748,
+       "segment": 1,
+       "line_section": "product",
+       "length_m": 5.23598775598299,
+       "rise_m": 4.330127018922193,
+       "start_tension_kn": 27.165063509461095,
+       "end_tension_kn": 39.43435221940171,
+       "weight_kn": 4.330127018922193,
+       "friction_kn": 7.9391616910184215,
+       "contact_switch_inclinations_deg": []
+      },
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 6.123233995736766e-17,
+       "segment": 2,
+       "line_section": "product",
+       "length_m": 20.0,
+       "rise_m": 20.0,
+       "start_tension_kn": 39.43435221940171,
+       "end_tension_kn": 59.43435221940171,
+       "weight_kn": 20.0,
+       "friction_kn": 3.061616997868383e-16
+      }
+     ],
+     "bending_utilisation": 1.0000000005,
+     "bending_pass_fail": "PASS"
+    },
+    "warnings": [],
+    "references": [
+     "Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited"
+    ]
+   }
+  },
+  {
+   "label": "allowable one part in 1e6 below the stress: fails",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 74.35194139942172,
+    "allowable_basis": "made-up example value"
+   },
+   "outcome": {
+    "result": {
+     "top_tension_kn": 59.43435221940171,
+     "components_kn": {
+      "back_tension": 20.0,
+      "submerged_weight": 29.33012701892219,
+      "straight_friction": 2.1650635094610973,
+      "bend_friction": 7.9391616910184215
+     },
+     "path_length_m": 35.23598775598299,
+     "rise_m": 29.33012701892219,
+     "max_bend_contact_kn_m": 7.886870443880342,
+     "peak_bending_stress_mpa": 74.35201575143748,
+     "segments": [
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 0.8660254037844387,
+       "segment": 0,
+       "line_section": "product",
+       "length_m": 10.0,
+       "rise_m": 4.999999999999999,
+       "start_tension_kn": 20.0,
+       "end_tension_kn": 27.165063509461095,
+       "weight_kn": 4.999999999999999,
+       "friction_kn": 2.165063509461097
+      },
+      {
+       "kind": "bend",
+       "radius_m": 5,
+       "max_contact_kn_m": 7.886870443880342,
+       "intrados_contact": true,
+       "extrados_contact": false,
+       "product_radius_m": 4.9,
+       "curvature_1_m": 0.2040816326530612,
+       "bending_moment_knm": 102.0408163265306,
+       "bending_stress_mpa": 74.35201575143748,
+       "segment": 1,
+       "line_section": "product",
+       "length_m": 5.23598775598299,
+       "rise_m": 4.330127018922193,
+       "start_tension_kn": 27.165063509461095,
+       "end_tension_kn": 39.43435221940171,
+       "weight_kn": 4.330127018922193,
+       "friction_kn": 7.9391616910184215,
+       "contact_switch_inclinations_deg": []
+      },
+      {
+       "kind": "straight",
+       "max_contact_kn_m": 6.123233995736766e-17,
+       "segment": 2,
+       "line_section": "product",
+       "length_m": 20.0,
+       "rise_m": 20.0,
+       "start_tension_kn": 39.43435221940171,
+       "end_tension_kn": 59.43435221940171,
+       "weight_kn": 20.0,
+       "friction_kn": 3.061616997868383e-16
+      }
+     ],
+     "bending_utilisation": 1.000001000001,
+     "bending_pass_fail": "FAIL"
+    },
+    "warnings": [
+     "The bending stress of the product exceeds the allowable: the bending check fails."
+    ],
+    "references": [
+     "Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited"
+    ]
+   }
+  },
+  {
+   "label": "kink between two pieces",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 35,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   },
+   "refused": "Input refused. path: the inclinations of pieces 0 and 1 differ where they meet. The line is modelled as a string, which cannot carry a point bend"
+  },
+  {
+   "label": "line shorter than the path",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 35,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   },
+   "refused": "Input refused. line: the sections must fill the J-tube path from the bellmouth to the top"
+  },
+  {
+   "label": "floating line that would need compression",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": -5,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 5,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   },
+   "refused": "Input refused. path.0: the line would have to carry compression there. It is modelled as a string, which carries tension only"
+  },
+  {
+   "label": "clearance as large as the bend radius",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 5,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   },
+   "refused": "Input refused. radial_clearance_m must be less than path.1.radius_m"
+  },
+  {
+   "label": "inner diameter equal to the outer diameter",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.3,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   },
+   "refused": "Input refused. line.0.inner_diameter_m must be less than outer_diameter_m"
+  },
+  {
+   "label": "blank basis for the friction coefficient",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": " ",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   },
+   "refused": "Input refused. friction_basis: must match the pattern \\S"
+  }
+ ]
+}

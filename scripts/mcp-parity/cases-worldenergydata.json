@@ -129,6 +129,348 @@
     }
    ]
   },
+  "bsee_lease_history": {
+   "ported_from": [
+    "worldenergydata.bsee.boem_lease_history.mcp_tool",
+    "worldenergydata.bsee.boem_lease_history.lease_history"
+   ],
+   "not_compared": "first_row and the limit of 100 rows in one reply, units, and the layout of source. The engine returns every row at once and repeats the description of the snapshot that it is given. row_count is the number of rows that the engine returns.",
+   "outputs": {
+    "query.lease": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the query as read"
+    },
+    "query.area": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the query as read"
+    },
+    "query.block": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the query as read"
+    },
+    "query.as_of": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the query as read"
+    },
+    "leases[]": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM lease numbers"
+    },
+    "row_count": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: number of rows"
+    },
+    "rows[].lease_number": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].area_code": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].block_number": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].event_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].event": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].assignee": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].company_number": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].share_pct": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].aliquot": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].effective_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].approval_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].end_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].status": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].sale_number": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].sale_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].related_leases": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].field_name_code": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].field_nickname": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].detail": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].source_file": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].source_record": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].source_sha256": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "rows[].joined_records": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].lease_number": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].area_code": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].block_number": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].event_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].event": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].assignee": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].company_number": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].share_pct": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].aliquot": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].effective_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].approval_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].end_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].status": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].sale_number": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].sale_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].related_leases": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].field_name_code": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].field_nickname": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].detail": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].source_file": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].source_record": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].source_sha256": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_as_of[].joined_records": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_message": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: text"
+    }
+   },
+   "cases": [
+    {
+     "label": "one lease in a deepwater field",
+     "arguments": {
+      "lease": "G36780"
+     }
+    },
+    {
+     "label": "lease written with the OCS prefix: expired, with owner-group shares",
+     "arguments": {
+      "lease": "OCS-G 16368"
+     }
+    },
+    {
+     "label": "lease number without a letter is read as a G lease",
+     "arguments": {
+      "lease": "36547"
+     }
+    },
+    {
+     "label": "block with three leases, area in lower case",
+     "arguments": {
+      "area": "gc",
+      "block": 407
+     }
+    },
+    {
+     "label": "block with a lease that BOEM numbers without a letter",
+     "arguments": {
+      "area": "BM",
+      "block": 4
+     }
+    },
+    {
+     "label": "segregation that names another lease",
+     "arguments": {
+      "lease": "G01316"
+     }
+    },
+    {
+     "label": "lease on a block that is numbered with a letter",
+     "arguments": {
+      "lease": "G02756"
+     }
+    },
+    {
+     "label": "date with holders in force",
+     "arguments": {
+      "lease": "G36951",
+      "as_of": "2023-06-30"
+     }
+    },
+    {
+     "label": "date on which no current owner held a share",
+     "arguments": {
+      "lease": "OCS-G16368",
+      "as_of": "2000-01-01"
+     }
+    },
+    {
+     "label": "block and date",
+     "arguments": {
+      "area": "AT",
+      "block": 30,
+      "as_of": "2010-12-31"
+     }
+    }
+   ]
+  },
   "cost_scope_crosscheck": {
    "ported_from": [
     "worldenergydata.cost.scope_crosscheck_mcp.mcp_tool",

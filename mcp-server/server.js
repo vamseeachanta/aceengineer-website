@@ -33,6 +33,7 @@ const TOOLS = [
   require('./tools/sling-tension'),
   require('./tools/morison-pipe-loads'),
   require('./tools/pipe-wall-thickness'),
+  require('./tools/ovality-collapse'),
 ];
 const TOOL_BY_NAME = new Map(TOOLS.map(tool => [tool.name, tool]));
 
@@ -50,6 +51,7 @@ const INSTRUCTIONS = 'Read-only engineering screening tools from AceEngineer: DN
   + 'DNV-RP-F101 Part B remaining burst capacity for one isolated corrosion defect, '
   + 'DNV-RP-F109 submerged pipe weight, instantaneous Morison pipe loads, required submerged weight for static stability, '
   + 'pipe wall thickness compared across ASME B31.1, B31.3, B31.4 and B31.8, '
+  + 'unfactored collapse pressure with initial ovality, '
   + 'two-leg sling tension for a centered load '
   + 'and mooring catenary reach, tension and angle. '
   + 'Ask the user for a missing input. Do not guess it. Report the warnings, assumptions and method references '

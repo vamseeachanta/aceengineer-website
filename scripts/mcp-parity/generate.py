@@ -386,11 +386,25 @@ def pipe_wall_thickness(a):
     }]}
 
 
+def ovality_collapse(a):
+    import digitalmodel.subsea.pipeline.pipeline_pressure  # noqa: F401  (import order, see #282)
+    from digitalmodel.subsea.pipeline.pipeline_pressure import PipeMaterial
+    from digitalmodel.subsea.pipeline.pipeline_pressure_dnv import dnv_collapse_pressure
+
+    # SMTS is not used by the collapse equation; SMYS is passed for both.
+    mat = PipeMaterial("x", a["smys_mpa"], a["smys_mpa"])
+    p = dnv_collapse_pressure(
+        a["outside_diameter_m"], a["wall_thickness_m"], mat,
+        f_0=a["ovality"], E=a["youngs_modulus_mpa"], nu=a["poisson_ratio"],
+    )
+    return {"collapse_pressure_mpa": p}
+
+
 ADAPTERS = {f.__name__: f for f in (
     sn_fatigue_life, weather_window, cathodic_protection_anode_design, decline_and_eur,
     pipe_burst, pipe_collapse, corrosion_capacity, submerged_pipe_weight,
     morison_pipe_loads, mooring_catenary, scatter_workability, stability_weight,
-    sling_tension, pipe_wall_thickness,
+    sling_tension, pipe_wall_thickness, ovality_collapse,
 )}
 
 

@@ -4490,6 +4490,127 @@
     }
    },
    "refused": "Input refused. b31_1.allowable_stress_mpa exceeds SMTS/3.5, the B31.1 tensile basis"
+  },
+  {
+   "tool": "ovality_collapse",
+   "label": "hand root 28 MPa from the digitalmodel collapse root test",
+   "arguments": {
+    "outside_diameter_m": 1.0,
+    "wall_thickness_m": 0.05,
+    "smys_mpa": 350.0,
+    "youngs_modulus_mpa": 144000.0,
+    "poisson_ratio": 0.0,
+    "ovality": 0.005
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 28.0,
+     "elastic_collapse_pressure_mpa": 36.00000000000001,
+     "plastic_collapse_pressure_mpa": 35.0,
+     "d_over_t": 20.0
+    },
+    "warnings": [
+     "Unfactored result. Apply the design factors of the governing code before comparing with external pressure."
+    ],
+    "references": [
+     "EPRG position paper Deeper, Longer and Thicker (2022), section 3.1, Equation (3), as implemented by digitalmodel dnv_collapse_pressure",
+     "TU Delft, Local Buckling and Collapse of Thick Walled Pipe (2016), Equations (3.9) and (3.10) for p_el and p_p"
+    ]
+   }
+  },
+  {
+   "tool": "ovality_collapse",
+   "label": "zero ovality, elastic component governs (20 MPa)",
+   "arguments": {
+    "outside_diameter_m": 1.0,
+    "wall_thickness_m": 0.05,
+    "smys_mpa": 350.0,
+    "youngs_modulus_mpa": 80000.0,
+    "poisson_ratio": 0.0,
+    "ovality": 0.0
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 20.000000000000004,
+     "elastic_collapse_pressure_mpa": 20.000000000000004,
+     "plastic_collapse_pressure_mpa": 35.0,
+     "d_over_t": 20.0
+    },
+    "warnings": [
+     "Unfactored result. Apply the design factors of the governing code before comparing with external pressure."
+    ],
+    "references": [
+     "EPRG position paper Deeper, Longer and Thicker (2022), section 3.1, Equation (3), as implemented by digitalmodel dnv_collapse_pressure",
+     "TU Delft, Local Buckling and Collapse of Thick Walled Pipe (2016), Equations (3.9) and (3.10) for p_el and p_p"
+    ]
+   }
+  },
+  {
+   "tool": "ovality_collapse",
+   "label": "NPS 12, 15.9 mm wall, fy 450 MPa, 0.5 % ovality (digitalmodel issue case)",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.0159,
+    "smys_mpa": 450.0,
+    "youngs_modulus_mpa": 207000.0,
+    "poisson_ratio": 0.3,
+    "ovality": 0.005
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 37.41156344582387,
+     "elastic_collapse_pressure_mpa": 53.816751314388355,
+     "plastic_collapse_pressure_mpa": 44.180302562519294,
+     "d_over_t": 20.371069182389938
+    },
+    "warnings": [
+     "Unfactored result. Apply the design factors of the governing code before comparing with external pressure."
+    ],
+    "references": [
+     "EPRG position paper Deeper, Longer and Thicker (2022), section 3.1, Equation (3), as implemented by digitalmodel dnv_collapse_pressure",
+     "TU Delft, Local Buckling and Collapse of Thick Walled Pipe (2016), Equations (3.9) and (3.10) for p_el and p_p"
+    ]
+   }
+  },
+  {
+   "tool": "ovality_collapse",
+   "label": "X65, 12.75 in OD, 0.5 in wall, 1 % ovality",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000.0,
+    "poisson_ratio": 0.3,
+    "ovality": 0.01
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 20.961842133445977,
+     "elastic_collapse_pressure_mpa": 27.43711272105327,
+     "plastic_collapse_pressure_mpa": 35.149803921568626,
+     "d_over_t": 25.500000000000004
+    },
+    "warnings": [
+     "Unfactored result. Apply the design factors of the governing code before comparing with external pressure."
+    ],
+    "references": [
+     "EPRG position paper Deeper, Longer and Thicker (2022), section 3.1, Equation (3), as implemented by digitalmodel dnv_collapse_pressure",
+     "TU Delft, Local Buckling and Collapse of Thick Walled Pipe (2016), Equations (3.9) and (3.10) for p_el and p_p"
+    ]
+   }
+  },
+  {
+   "tool": "ovality_collapse",
+   "label": "wall equal to half the diameter",
+   "arguments": {
+    "outside_diameter_m": 0.1,
+    "wall_thickness_m": 0.05,
+    "smys_mpa": 450.0,
+    "youngs_modulus_mpa": 207000.0,
+    "poisson_ratio": 0.3,
+    "ovality": 0.005
+   },
+   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m"
   }
  ],
  "review_basis": {
@@ -4507,6 +4628,7 @@
   "scatter_workability": "Generated 2026-12-15 from digitalmodel.marine_ops.installation.operability.weather_window_operability at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 dc7ee0a670c443a35c5e9c3c6fc07bc58bd97a3e2cca9ada87f5338401fc5a25). Each operability_pct comes directly from Python. Counts have Hs rows and Tp columns. Scalar limits use hs_limit_m. For a vector or curve, details[\"tp_range_s\"] holds periods and tp_limits_s holds Hs limits in metres. The code includes equality despite the strict inequality in the docstring. Shape refusals and warnings are tool checks.",
   "stability_weight": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific.",
   "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check.",
-  "pipe_wall_thickness": "Generated 2026-12-19 from digitalmodel.process_piping.b31_wall_thickness.compare_b31_wall_thickness at b99d1ec63996b2241ce764b37d80583d583bc1b2 (digitalmodel PR #5016, not yet on main; module SHA-256 0ac33c766c992aa8336c6736e43eb4860ad4c607fe00fbe39a8e2126ba2cd1ff). B31.3 runs through digitalmodel.process_piping.pressure.pressure_thickness, unchanged from main (module SHA-256 4ddf3c745c9cfc20216bf1a81d2f2a97ebb3e3b99fae7c7469c174c042c5a96e). Python takes Pa and m; arguments are converted from MPa and mm and thicknesses back to mm. Every thickness, stress basis, governing code, mill tolerance flag, basis text and the why_they_differ notes come directly from Python; factors echo the arguments. The NPS 6 case follows tests/process_piping/test_pressure.py::test_nps6_thickness. Allowable stresses 118 and 138 MPa are the SMTS/3.5 and SMTS/3 basis values for 414 MPa SMTS, not values read from a code table. Python refuses the three refused cases; the refusal wording, warnings and references are tool specific. No edition of B31.1, B31.4 or B31.8 was checked."
+  "pipe_wall_thickness": "Generated 2026-12-19 from digitalmodel.process_piping.b31_wall_thickness.compare_b31_wall_thickness at b99d1ec63996b2241ce764b37d80583d583bc1b2 (digitalmodel PR #5016, not yet on main; module SHA-256 0ac33c766c992aa8336c6736e43eb4860ad4c607fe00fbe39a8e2126ba2cd1ff). B31.3 runs through digitalmodel.process_piping.pressure.pressure_thickness, unchanged from main (module SHA-256 4ddf3c745c9cfc20216bf1a81d2f2a97ebb3e3b99fae7c7469c174c042c5a96e). Python takes Pa and m; arguments are converted from MPa and mm and thicknesses back to mm. Every thickness, stress basis, governing code, mill tolerance flag, basis text and the why_they_differ notes come directly from Python; factors echo the arguments. The NPS 6 case follows tests/process_piping/test_pressure.py::test_nps6_thickness. Allowable stresses 118 and 138 MPa are the SMTS/3.5 and SMTS/3 basis values for 414 MPa SMTS, not values read from a code table. Python refuses the three refused cases; the refusal wording, warnings and references are tool specific. No edition of B31.1, B31.4 or B31.8 was checked.",
+  "ovality_collapse": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 cbb83d6a84b02245d53c451f0a54cf6fcf3bd271ab9694d2875ff06eb9ed35c0). The 28 MPa, 20 MPa and NPS 12 cases follow tests/subsea/pipeline/test_dnv_collapse_root.py. collapse_pressure_mpa comes directly from Python with SMTS set equal to SMYS (unused). The generator calculated elastic_collapse_pressure_mpa, plastic_collapse_pressure_mpa and d_over_t with the Python component definitions. Python refuses the refused case; the refusal wording, warning and references are tool specific."
  }
 }

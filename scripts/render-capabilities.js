@@ -462,12 +462,16 @@ function datasetJsonLd(cap) {
     url,
     isAccessibleForFree: true,
     creator: { '@id': `${SITE_ORIGIN}/#organization` },
-    distribution: {
+  };
+  // A pending capability may be registered before its dataset is published. Declare a
+  // download only once there are rows to show for it (#103).
+  if (hasData(cap)) {
+    doc.distribution = {
       '@type': 'DataDownload',
       encodingFormat: 'application/json',
       contentUrl: hfDatasetUrl(cap.hf_dataset),
-    },
-  };
+    };
+  }
   if (variables.length) doc.variableMeasured = variables;
   if (cap.provenance_url) doc.isBasedOn = cap.provenance_url;
 

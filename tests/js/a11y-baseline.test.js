@@ -202,7 +202,9 @@ describe('a11y baseline (dist/)', () => {
       expect(`${rel(p)} has Dataset JSON-LD`).toBe(dataset ? `${rel(p)} has Dataset JSON-LD` : 'missing');
       expect(dataset.url.startsWith('https://www.aceengineer.com/')).toBe(true);
       expect(dataset.description.length).toBeGreaterThan(20);
-      expect(dataset.distribution.contentUrl).toMatch(/^https:\/\/huggingface\.co\/datasets\//);
+      // Absent only while a pending dataset is unpublished; capability-provenance.test.js
+      // requires it on live pages and checks that the dataset is registered.
+      if (dataset.distribution) expect(dataset.distribution.contentUrl).toMatch(/^https:\/\/huggingface\.co\/datasets\//);
     }
   });
 

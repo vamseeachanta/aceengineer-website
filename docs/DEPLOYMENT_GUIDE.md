@@ -38,7 +38,7 @@ a successful site build does not establish an external report's release status.
 Use these commands from the repository root:
 
 ```bash
-npm test -- --runInBand
+npm test
 npm run build
 ```
 
@@ -56,7 +56,7 @@ sanitized, content-addressed snapshot only from a controlled local environment:
 ```bash
 HF_TOKEN=... npm run refresh:sloshing
 SLOSHING_REVIEW_ROOT=/path/to/review_output npm run publish:sloshing-enrichment
-npm test -- --runInBand
+npm test
 npm run build
 ```
 

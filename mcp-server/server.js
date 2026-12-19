@@ -16,25 +16,12 @@ const crypto = require('crypto');
 const { isIP } = require('node:net');
 const { validate } = require('./validate');
 const { RefusedInput } = require('./tools/common');
+const access = require('./access');
+const { loadTools, joinList, instructionPhrases } = require('./catalog');
 
-const TOOLS = [
-  require('./tools/sn-fatigue-life'),
-  require('./tools/weather-window'),
-  require('./tools/anode-design'),
-  require('./tools/decline-eur'),
-  require('./tools/bsee-lookup'),
-  require('./tools/pipe-burst'),
-  require('./tools/submerged-pipe-weight'),
-  require('./tools/mooring-catenary'),
-  require('./tools/scatter-workability'),
-  require('./tools/stability-weight'),
-  require('./tools/pipe-collapse'),
-  require('./tools/corrosion-capacity'),
-  require('./tools/sling-tension'),
-  require('./tools/morison-pipe-loads'),
-  require('./tools/pipe-wall-thickness'),
-  require('./tools/ovality-collapse'),
-];
+// Every module in tools/ is a tool; order and list text come from each tool's
+// `catalog` export (catalog.js). Vercel bundles mcp-server/** (vercel.json).
+const TOOLS = loadTools();
 const TOOL_BY_NAME = new Map(TOOLS.map(tool => [tool.name, tool]));
 
 const SERVER_INFO = {
@@ -44,16 +31,7 @@ const SERVER_INFO = {
   websiteUrl: 'https://www.aceengineer.com/mcp/',
 };
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
-const INSTRUCTIONS = 'Read-only engineering screening tools from AceEngineer: DNV-RP-C203 S-N fatigue, '
-  + 'weather windows, occurrence-weighted workability from wave scatter diagrams, '
-  + 'DNV-RP-B401 anode design, Arps decline and EUR, BSEE Gulf production lookup, '
-  + 'unfactored pipe burst pressure, unfactored pipe collapse pressure without ovality, '
-  + 'DNV-RP-F101 Part B remaining burst capacity for one isolated corrosion defect, '
-  + 'DNV-RP-F109 submerged pipe weight, instantaneous Morison pipe loads, required submerged weight for static stability, '
-  + 'pipe wall thickness compared across ASME B31.1, B31.3, B31.4 and B31.8, '
-  + 'unfactored collapse pressure with initial ovality, '
-  + 'two-leg sling tension for a centered load '
-  + 'and mooring catenary reach, tension and angle. '
+const INSTRUCTIONS = `Read-only engineering screening tools from AceEngineer: ${joinList(instructionPhrases(TOOLS))}. `
   + 'Ask the user for a missing input. Do not guess it. Report the warnings, assumptions and method references '
   + 'with the numbers. For a production lookup give the oil, gas and water totals together, with the source '
   + `file and its retrieval date. Show this notice word for word: "${NOTICE}"`;
@@ -63,9 +41,11 @@ const LEGACY_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const META_VERSION = 'io.modelcontextprotocol/protocolVersion';
 const META_CAPABILITIES = 'io.modelcontextprotocol/clientCapabilities';
 const META_SERVER_INFO = 'io.modelcontextprotocol/serverInfo';
+const META_TIER = 'com.aceengineer/tier';
 
 const MAX_BODY_BYTES = 64 * 1024;
-const CALLS_PER_MINUTE = 300; // per IPv4 address or IPv6 /64 on this instance
+// Anonymous POSTs per minute per IPv4 address or IPv6 /64 on this instance
+// (MCP_RATE_LIMIT_ANON), and per API key (MCP_RATE_LIMIT_KEY). See access.js.
 const MAX_TRACKED_CLIENTS = 4096;
 const OVERFLOW_BUCKETS = 1024;
 const MAX_JSON_DEPTH = 10;
@@ -80,6 +60,8 @@ const ERR = {
   INTERNAL: -32603,
   HEADER_MISMATCH: -32020,
   UNSUPPORTED_VERSION: -32022,
+  UNAUTHORIZED: -32001,
+  RATE_LIMITED: -32029,
 };
 
 // ---------------------------------------------------------------------------
@@ -130,7 +112,7 @@ function buildEnvelope(tool, args, digest, outcome, env) {
       server: `${SERVER_INFO.name} ${SERVER_INFO.version}`,
       commit,
       source: `${REPO}/blob/${commit || 'main'}/${tool.source}`,
-      ported_from: tool.portedFrom.length ? { package: 'digitalmodel', functions: tool.portedFrom } : null,
+      ported_from: tool.portedFrom.length ? { package: tool.portedPackage || 'digitalmodel', functions: tool.portedFrom } : null,
     },
     links: { ...tool.links, server_page: SERVER_INFO.websiteUrl },
   };
@@ -173,13 +155,21 @@ class RateWindow {
   }
 
   allow(clientIp) {
+    return this.allowKey(rateKey(clientIp));
+  }
+
+  /** Seconds until the current one-minute window ends (1 to 60). */
+  retryAfter() {
+    return Math.max(1, Math.ceil((60000 - (this.clock() % 60000)) / 1000));
+  }
+
+  allowKey(key) {
     const minute = Math.floor(this.clock() / 60000);
     if (this.minute !== minute) {
       this.minute = minute;
       this.counts.clear();
       this.overflow.fill(0);
     }
-    const key = rateKey(clientIp);
     const count = this.counts.get(key) || 0;
     if (!count && this.counts.size >= this.maxClients) {
       // Overflow clients share fixed-size buckets. A per-instance key makes the
@@ -237,7 +227,16 @@ function callTool(params, ctx) {
     // The message of an unexpected error may repeat an input value; never return it.
     return { result: textResult('The calculation could not be completed for these inputs.', true) };
   } finally {
-    log({ event: 'mcp_tool_call', tool: tool.name, duration_ms: Date.now() - started, status }, ctx.options);
+    log({
+      event: 'mcp_tool_call',
+      tool: tool.name,
+      tier: ctx.access.tier,
+      ...(ctx.access.keyId ? { key_id: ctx.access.keyId } : {}),
+      ok: status === 'ok',
+      status,
+      duration_ms: Date.now() - started,
+      ip_hash: ctx.access.ipHash,
+    }, ctx.options);
   }
 }
 
@@ -390,8 +389,8 @@ function dispatch(message, headers, ctx) {
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Expose-Headers': 'Allow, Retry-After',
-  'Access-Control-Allow-Headers': 'Content-Type, Accept, MCP-Protocol-Version, Mcp-Method, Mcp-Name, Mcp-Session-Id, Last-Event-ID',
+  'Access-Control-Expose-Headers': 'Allow, Retry-After, WWW-Authenticate',
+  'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, MCP-Protocol-Version, Mcp-Method, Mcp-Name, Mcp-Session-Id, Last-Event-ID',
   'Access-Control-Max-Age': '86400',
 };
 
@@ -450,34 +449,80 @@ function bodyTooLarge() {
 }
 
 function createEndpoint(options) {
+  const env = options.env || process.env;
+  const clock = options.clock || Date.now;
+  const limits = access.limitsFrom(options, env);
+  const keyList = access.parseKeyList(env.MCP_API_KEYS);
+  const hashIp = access.ipHasher(env, clock);
   const ctx = {
     options,
-    env: options.env || process.env,
-    rate: new RateWindow(options.callsPerMinute || CALLS_PER_MINUTE, options.clock || Date.now, options.maxTrackedClients),
+    env,
+    limits,
+    rate: new RateWindow(limits.anon, clock, options.maxTrackedClients),
+    keyRate: new RateWindow(limits.key, clock, options.maxTrackedClients),
   };
+  if (keyList.malformed) log({ event: 'mcp_config', malformed_key_entries: keyList.malformed }, options);
 
+  function rateLimited(who, window, limit) {
+    const seconds = window.retryAfter();
+    log({ event: 'mcp_rate_limited', tier: who.tier, ...(who.keyId ? { key_id: who.keyId } : {}), ip_hash: who.ipHash }, options);
+    return json(429, rpcReply(429, null, {
+      error: {
+        code: ERR.RATE_LIMITED,
+        message: `Too many requests: the ${who.tier} tier allows ${limit} requests per minute. Try again in ${seconds} s.`,
+        data: { tier: who.tier, limit_per_minute: limit, retry_after_s: seconds },
+      },
+    }).body, { 'Retry-After': String(seconds) });
+  }
+
+  // Returns { reply } to answer at once, or { access } to go on and read the body.
   function preflight(request) {
     const headers = request.headers || {};
     const method = (request.method || 'GET').toUpperCase();
-    if (method === 'POST' && !ctx.rate.allow(request.clientIp || 'unknown')) {
-      return json(429, { error: 'Too many requests. Try again in a minute.' }, { 'Retry-After': '60' });
+    let who = { tier: access.FREE_TIER, keyId: null };
+    if (method === 'POST') {
+      const clientKey = rateKey(request.clientIp || 'unknown');
+      const decided = access.resolveAccess(header(headers, 'authorization'), keyList);
+      const ipHash = hashIp(clientKey);
+      if (decided.refused) {
+        // A refused key still spends the address's anonymous allowance.
+        const anon = { tier: access.FREE_TIER, keyId: null, ipHash };
+        if (!ctx.rate.allowKey(clientKey)) return { reply: rateLimited(anon, ctx.rate, limits.anon) };
+        log({ event: 'mcp_auth_failed', reason: decided.refused, ip_hash: ipHash }, options);
+        const message = decided.refused === 'scheme'
+          ? 'Unauthorized: send the API key as "Authorization: Bearer <key>", or omit the header for the free tier'
+          : 'Unauthorized: the API key is not recognised. Check it, or omit the header for the free tier';
+        return {
+          reply: json(401, rpcReply(401, null, { error: { code: ERR.UNAUTHORIZED, message } }).body, {
+            'WWW-Authenticate': 'Bearer realm="aceengineer-mcp", error="invalid_token"',
+          }),
+        };
+      }
+      who = { tier: decided.tier, keyId: decided.keyId, ipHash };
+      const allowed = who.keyId ? ctx.keyRate.allowKey(`key:${who.keyId}`) : ctx.rate.allowKey(clientKey);
+      if (!allowed) {
+        return who.keyId
+          ? { reply: rateLimited(who, ctx.keyRate, limits.key) }
+          : { reply: rateLimited(who, ctx.rate, limits.anon) };
+      }
     }
+    const reject = reply => ({ reply });
     if (!originAllowed(header(headers, 'origin'))) {
-      return json(403, rpcReply(403, null, { error: { code: ERR.INVALID_REQUEST, message: 'Origin not allowed' } }).body);
+      return reject(json(403, rpcReply(403, null, { error: { code: ERR.INVALID_REQUEST, message: 'Origin not allowed' } }).body));
     }
-    if (method === 'OPTIONS') return json(204, null);
+    if (method === 'OPTIONS') return reject(json(204, null));
     if (method !== 'POST') {
-      return json(405, { error: 'Method not allowed. Send MCP JSON-RPC messages with POST.', ...info() }, { Allow: 'POST, OPTIONS' });
+      return reject(json(405, { error: 'Method not allowed. Send MCP JSON-RPC messages with POST.', ...info() }, { Allow: 'POST, OPTIONS' }));
     }
     const contentType = String(header(headers, 'content-type') || '').split(';', 1)[0].trim().toLowerCase();
     if (contentType !== 'application/json') {
-      return json(415, rpcReply(415, null, { error: { code: ERR.INVALID_REQUEST, message: 'Content-Type must be application/json' } }).body);
+      return reject(json(415, rpcReply(415, null, { error: { code: ERR.INVALID_REQUEST, message: 'Content-Type must be application/json' } }).body));
     }
-    if (Number(header(headers, 'content-length')) > MAX_BODY_BYTES) return bodyTooLarge();
-    return null;
+    if (Number(header(headers, 'content-length')) > MAX_BODY_BYTES) return reject(bodyTooLarge());
+    return { access: who };
   }
 
-  function processBody(raw, headers) {
+  function processBody(raw, headers, who = { tier: access.FREE_TIER, keyId: null }) {
     if (Buffer.byteLength(raw) > MAX_BODY_BYTES) return bodyTooLarge();
     let message;
     try {
@@ -509,7 +554,12 @@ function createEndpoint(options) {
       return json(400, rpcReply(400, message.id, { error: { code: ERR.INVALID_PARAMS, message: 'params must be an object' } }).body);
     }
     try {
-      const reply = dispatch(message, headers, ctx);
+      const reply = dispatch(message, headers, { ...ctx, access: who });
+      const result = reply.body.result;
+      if (who.keyId && result && typeof result === 'object') {
+        // Keyed requests learn their tier; anonymous replies stay as they were.
+        result._meta = { ...(result._meta || {}), [META_TIER]: who.tier };
+      }
       return json(reply.status, reply.body);
     } catch {
       return json(500, rpcReply(500, message.id, { error: { code: ERR.INTERNAL, message: 'Internal error' } }).body);
@@ -522,10 +572,10 @@ function createEndpoint(options) {
 function createHandler(options = {}) {
   const endpoint = createEndpoint(options);
   return function handle(request) {
-    const rejection = endpoint.preflight(request);
-    if (rejection) return rejection;
+    const checked = endpoint.preflight(request);
+    if (checked.reply) return checked.reply;
     if (request.bodyTooLarge) return bodyTooLarge();
-    return endpoint.processBody(request.body ?? '', request.headers || {});
+    return endpoint.processBody(request.body ?? '', request.headers || {}, checked.access);
   };
 }
 
@@ -555,10 +605,11 @@ function nodeHandler(options = {}) {
       const headers = req.headers || {};
       const forwarded = header(headers, 'x-vercel-forwarded-for');
       const clientIp = env.VERCEL === '1' && isIP(forwarded) ? forwarded : req.socket?.remoteAddress;
-      reply = endpoint.preflight({ method, headers, clientIp });
+      const checked = endpoint.preflight({ method, headers, clientIp });
+      reply = checked.reply;
       if (!reply) {
         const body = await readRawBody(req);
-        reply = body === null ? bodyTooLarge() : endpoint.processBody(body, headers);
+        reply = body === null ? bodyTooLarge() : endpoint.processBody(body, headers, checked.access);
       }
       // A rejected POST may still be uploading. Close after sending the reply.
       if (method === 'POST' && !req.readableEnded) res.setHeader('Connection', 'close');

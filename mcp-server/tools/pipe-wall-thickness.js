@@ -286,4 +286,32 @@ module.exports = {
     b31_4: { design_factor: 0.72, joint_factor: 1 },
     b31_8: { design_factor: 0.72, joint_factor: 1, temperature_derating_factor: 1 },
   },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    instructions: {
+      text: 'pipe wall thickness compared across ASME B31.1, B31.3, B31.4 and B31.8',
+    },
+    label: {
+      text: 'B31 wall thickness',
+      intro: 'compare the required pipe wall thickness across four ASME B31 codes',
+    },
+    page: {
+      summary:
+        'Required wall thickness in mm for one straight pipe under internal pressure, compared across '
+        + 'ASME B31.1, B31.3, B31.4 and B31.8. For each code the result gives the pressure design '
+        + 'thickness, the nominal wall to order and the allowable stress or design factor basis used, '
+        + 'with the reasons the codes differ. Supply the allowable stresses and factors from the code in '
+        + 'use. No edition of B31.1, B31.4 or B31.8 has been checked.',
+      basis:
+        'ASME B31.1, B31.3 304.1.2, B31.4 and B31.8 pressure design equations as implemented by '
+        + 'digitalmodel',
+      example:
+        'Compare the required wall thickness of an NPS 12 seamless Grade B carbon steel pipe (outside '
+        + 'diameter 323.9 mm, SMYS 241 MPa, SMTS 414 MPa) at 10 MPa and 100 &deg;C with a 3 mm corrosion '
+        + 'allowance and 12.5% mill undertolerance under ASME B31.1, B31.3, B31.4 and B31.8. Use '
+        + 'allowable stresses of 118 MPa for B31.1 and 138 MPa for B31.3 with y = 0.4, design factor '
+        + '0.72 for B31.4 and B31.8, and all joint, weld and temperature factors equal to 1. Which code '
+        + 'governs and why do the results differ?',
+    },
+  },
 };

@@ -8,6 +8,7 @@
     "validate:data-charts": "node scripts/data-charts.js",
     "validate:capabilities": "node scripts/validate-capabilities.js",
     "validate:capabilities:online": "node scripts/verify-capabilities-online.js",
+    "check:provenance": "node scripts/check-capability-provenance.js",
     "build:wordmark": "node scripts/build-wordmark.js",
     "validate:registry": "npm run validate:capabilities && npm run validate:capabilities:online",
     "scaffold:capability": "node scripts/scaffold-capability-entry.js",
@@ -26,6 +27,11 @@
   "jest": {
     "globalSetup": "<rootDir>/tests/setup/build.js",
     "projects": [
+      {
+        "displayName": "capability-provenance",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/capability-provenance.test.js"]
+      },
       {
         "displayName": "case-study-summary",
         "testEnvironment": "node",

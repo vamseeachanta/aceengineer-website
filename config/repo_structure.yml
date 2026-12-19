@@ -66,6 +66,8 @@ allowed_roots:
   - pyproject.toml
   - README.md
   - robots.txt
+  # MCP Registry entry for the public server; not submitted (docs/mcp/EXPOSURE.md).
+  - server.json
   - VERCEL_DEPLOY.md
   - vercel.json
   - .pre-commit-config.yaml

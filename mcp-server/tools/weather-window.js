@@ -26,7 +26,7 @@ const inputSchema = {
       description: 'Operational Hs limit, after any forecast-uncertainty factor [m]',
     },
     required_duration_hours: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: 'Continuous time the operation needs [h]' },
-    required_workability_pct: { type: ['number', 'null'], minimum: 0, maximum: 100, description: 'Optional workability target [%]' },
+    required_workability_pct: { type: ['number', 'null'], minimum: 0, maximum: 100, description: 'Optional target for workability_pct [%]' },
   },
 };
 
@@ -36,6 +36,13 @@ function crossCheck(args) {
   }
   return null;
 }
+
+// Same text as WORKABILITY_BASIS in digitalmodel.weather_window.workflow.
+const WORKABILITY_BASIS = 'workability_pct = 100 x hours in continuous windows at least the required '
+  + 'duration / record hours; calm_hours_pct = 100 x hours with Hs at or below '
+  + 'the limit / record hours; required_workability_pct is judged on workability_pct';
+
+const sumHours = windows => windows.reduce((sum, hours) => sum + hours, 0);
 
 /** Lengths in hours of each unbroken run with Hs at or below the limit. */
 function windowLengths(series, limit, step) {
@@ -57,12 +64,11 @@ function persistence(series, limit, step) {
   if (!windows.length) {
     return { mean: 0, p10: 0, p90: 0, max: 0, count: 0, windows };
   }
-  const sum = windows.reduce((s, w) => s + w, 0);
   return {
-    mean: pyRound(sum / windows.length, 1),
+    mean: pyRound(sumHours(windows) / windows.length, 1),
     p10: pyRound(percentile(windows, 10), 1),
     p90: pyRound(percentile(windows, 90), 1),
-    max: pyRound(Math.max(...windows), 1),
+    max: Math.max(...windows),
     count: windows.length,
     windows,
   };
@@ -76,11 +82,11 @@ function compute(args) {
   const p = persistence(series, args.hs_limit_m, step);
   const viable = p.windows.filter(w => w >= required);
   const recordHours = series.length * step;
-  // Workability: share of record time with Hs at or below the limit, as
-  // digitalmodel.weather_window.workflow.assess_weather_window. Window
-  // length is checked separately (operation_fits_a_window).
-  const calmHours = p.windows.reduce((sum, hours) => sum + hours, 0);
-  const workability = (100 * calmHours) / recordHours;
+  // As digitalmodel.weather_window.workflow.assess_weather_window (#5011):
+  // workability counts only hours in windows long enough for the operation;
+  // calm hours count every hour with Hs at or below the limit.
+  const workability = (100 * sumHours(viable)) / recordHours;
+  const calmHoursPct = (100 * sumHours(p.windows)) / recordHours;
   const hasWindow = viable.length > 0;
   const workabilityOk = target === null || workability >= target;
   return {
@@ -88,6 +94,8 @@ function compute(args) {
       pass_fail: hasWindow && workabilityOk ? 'PASS' : 'FAIL',
       operation_fits_a_window: hasWindow,
       workability_pct: workability,
+      calm_hours_pct: calmHoursPct,
+      workability_basis: WORKABILITY_BASIS,
       record_hours: recordHours,
       number_of_windows: p.count,
       number_of_windows_long_enough: viable.length,
@@ -97,15 +105,16 @@ function compute(args) {
       p90_window_hours: p.p90,
     },
     method: 'A window is an unbroken run with Hs at or below the limit. Workability is the percentage '
-      + 'of record hours with Hs at or below the limit, whatever the window length. PASS '
-      + 'needs one window at least as long as the operation and, when given, the workability target.',
+      + 'of record hours inside windows at least as long as the operation. Calm hours are the percentage of '
+      + 'record hours with Hs at or below the limit, whatever the window length. PASS needs one window at '
+      + 'least as long as the operation and, when given, workability (not calm hours) at or above the target.',
     references: [
       'DNVGL-ST-N001 (June 2016), Marine operations and marine warranty, Sec. 2.6.7.1 (usual duration limits)',
     ],
     citations: [{
       code_id: 'dnvgl-st-n001', publisher: 'DNV GL (now DNV)', revision: '2016-06', section: '2.6.7.1',
       wiki_path: 'wikis/engineering-standards/wiki/standards/dnvgl-st-n001.md', source_sibling: 'generic',
-      note: 'Usual duration limits for weather-restricted operations. Workability as the percentage of hours with Hs at or below the limit is a screening metric.',
+      note: 'Usual duration limits for weather-restricted operations. Workability as the percentage of hours in windows at least as long as the operation is a screening metric.',
     }],
     assumptions: [
       'Each point holds for one time step.',
@@ -133,8 +142,9 @@ module.exports = {
   description:
     'Count the calm windows (unbroken runs with Hs at or below a limit) in a short significant wave height '
     + 'series and check whether a marine operation of a given duration fits one. Takes at most 300 Hs points '
-    + 'at a constant time step. Returns window statistics, workability (percentage of record hours with Hs at or below the limit), '
-    + 'and PASS or FAIL against the duration and optional workability target. No forecast-uncertainty factor or '
+    + 'at a constant time step. Returns window statistics, workability (percentage of record hours inside windows '
+    + 'at least as long as the operation), calm hours (percentage of record hours with Hs at or below the limit, any '
+    + 'window length), and PASS or FAIL against the duration and optional workability target. No forecast-uncertainty factor or '
     + 'contingency is added. Do not shorten, resample or fill in a longer series to make it fit. Show the '
     + 'notice in the result word for word.',
   inputSchema,

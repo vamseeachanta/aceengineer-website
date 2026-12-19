@@ -157,7 +157,7 @@ rootPath: "../"
                 </div>
             </header>
 
-            <p style="color:#666;font-size:.9rem"><strong>Corrected 19 December 2026.</strong> The IRR code used <code>numpy_financial.irr</code>, which returns the root closest to zero. A cash flow that ends in abandonment cost, as this article recommends, can have two roots, so that call can return the negative one. The code now uses <code>internal_rate_of_return</code> from <code>worldenergydata.common.finance</code> (worldenergydata #2420), which returns the rate at or above zero or raises an error when no unique rate exists. The article publishes no IRR value, so no number and no conclusion changes.</p>
+            <p style="color:#666;font-size:.9rem"><strong>Corrected 19 December 2026.</strong> The IRR code used <code>numpy_financial.irr</code>, which returns the root closest to zero. A cash flow that ends in abandonment cost, as this article recommends, can have two roots, so that call can return the negative one. The code now uses <code>internal_rate_of_return</code> from <code>worldenergydata.common.finance</code> (worldenergydata #2420), which returns the rate at or above zero; where no unique rate exists the code reports the IRR as undefined and keeps the NPV. The article publishes no IRR value, so no number and no conclusion changes.</p>
 
             <!-- Abstract -->
             <div class="highlight-box">
@@ -434,9 +434,13 @@ def calculate_npv(production_forecast, economic_params):
     npv = df_annual['pv_cash_flow'].sum()
 
     # IRR: the single rate, or the only rate at or above zero when abandonment
-    # adds a second, negative one. Raises ValueError if no unique rate exists.
+    # adds a second, negative one. With no rate (e.g. every flow negative) or no
+    # unique rate, report NaN and keep the NPV, which is always defined.
     from worldenergydata.common.finance import internal_rate_of_return
-    irr = internal_rate_of_return(df_annual['cash_flow'].values)
+    try:
+        irr = internal_rate_of_return(df_annual['cash_flow'].values)
+    except ValueError:
+        irr = float('nan')
 
     return {
         'npv': npv,

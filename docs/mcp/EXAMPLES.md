@@ -22,6 +22,7 @@ Every reply shows this notice: "Screening result. Verify with a qualified engine
 | `corrosion_capacity` | [X52 single defect, hand calculation](#corrosion_capacity) |
 | `sling_tension` | [vertical legs share the load equally](#sling_tension) |
 | `morison_pipe_loads` | [coated pipe from the on-bottom stability test](#morison_pipe_loads) |
+| `propagating_buckle` | [X65, 12.75 in OD, 0.5 in wall, no depth](#propagating_buckle) |
 | `current_drag` | [1.2 m member, roughness ratio 0.001](#current_drag) |
 
 ## sn_fatigue_life
@@ -477,6 +478,32 @@ Result:
 ```
 
 Warning: The stability_weight tool requires extreme-cycle peaks. A single sample cannot establish them.
+
+## propagating_buckle
+
+Prompt:
+
+> An empty steel pipe has an outside diameter of 0.32385 m, a wall thickness of 0.0127 m and an SMYS of 448.16 MPa. What is the unfactored propagating buckle pressure, and at what water depth does hydrostatic pressure reach it?
+
+Arguments:
+
+```json
+{
+  "outside_diameter_m": 0.32385,
+  "wall_thickness_m": 0.0127,
+  "smys_mpa": 448.16
+}
+```
+
+Result:
+
+```json
+{
+  "propagating_buckle_pressure_mpa": 4.528432516036693,
+  "transition_water_depth_m": 450.35504000762717,
+  "d_over_t": 25.500000000000004
+}
+```
 
 ## current_drag
 

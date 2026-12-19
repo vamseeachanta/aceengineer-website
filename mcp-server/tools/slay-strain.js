@@ -5,7 +5,7 @@
 // Section 4.3.2.2 and is made only when all of its inputs are given: there is no fixed strain limit.
 const { RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition } = require('./common');
 const { atMost, below, exceeds } = require('../limits');
-const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA } = require('../unit-check');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, WATER_DEPTH, kilometreNote } = require('../unit-check');
 
 const E = 207000;
 const NU = 0.3;
@@ -75,11 +75,8 @@ const unitChecks = [
   PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA,
   { field: 'sagbend_radius_m', ...RADIUS_RANGE },
   { field: 'overbend_radius_m', ...RADIUS_RANGE },
-  {
-    field: 'sagbend_water_depth_m', unit: 'm', low: 5, high: 4000,
-    basis: 'S-lay vessels need several metres of water and pipelines have been laid to about 3,000 m',
-    hint: 'A depth in km must be multiplied by 1000.',
-  },
+  { field: 'sagbend_water_depth_m', ...WATER_DEPTH },
+  kilometreNote('sagbend_water_depth_m', compute, ['pass_fail', 'PASS']),
   {
     field: 'ovality_percent', unit: 'percent', low: 0.05, high: 3,
     basis: 'line pipe is delivered with about 0.1 to 1.5 % out-of-roundness',

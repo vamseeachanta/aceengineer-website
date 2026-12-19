@@ -1,5 +1,7 @@
 # `slay_strain`
 
+Units: the sagbend water depth is read in m. Depths from 1 m are ordinary. For 1 to 4 m, the reply states in `assumptions` when the same number in km would not pass.
+
 `slay_strain` returns S-lay bending strain D/(2R) in the overbend and sagbend from `outside_diameter_m`, `sagbend_radius_m` and `overbend_radius_m`. Each radius must be at least 10 D. These strains are geometry and use no code clause.
 
 To add a verdict, give all eight check inputs: `wall_thickness_m`, `smys_mpa`, `sagbend_water_depth_m`, `overbend_water_depth_m`, `ovality_percent`, `manufacturing`, `strain_amplification_factor` and `bending_safety_factor`. The tool then applies API RP 1111 (2009) Section 4.3.2.2, Equations (13), (14) and (17), to an empty pipe with D/t up to 50 and returns the allowable strain, the utilisation and PASS or FAIL. None of the inputs has a default. Part of the set is refused, and the refusal names what is missing. With the radii alone the result holds the two strains and a warning that no verdict is made.

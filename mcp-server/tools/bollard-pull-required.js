@@ -53,8 +53,8 @@ const unitChecks = [
     hint: 'A speed in km/h must be divided by 3.6 and in knots multiplied by 0.514.',
   },
   {
-    field: 'current_speed_m_s', unit: 'm/s', low: 0.05, high: 4,
-    basis: 'the Gulf Stream reaches about 2.5 m/s and few tidal streams exceed 4 m/s',
+    field: 'current_speed_m_s', unit: 'm/s', low: 0.01, high: 4,
+    basis: 'slack water still drifts at about 1 cm/s, the Gulf Stream reaches about 2.5 m/s and few tidal streams exceed 4 m/s',
     hint: 'A speed in cm/s must be divided by 100 and in knots multiplied by 0.514.',
   },
   {

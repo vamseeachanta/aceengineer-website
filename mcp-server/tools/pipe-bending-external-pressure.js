@@ -5,7 +5,7 @@
 // and the Poisson ratio (0.3) are the digitalmodel values.
 const { RefusedInput } = require('./common');
 const { atMost, exceeds } = require('../limits');
-const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, externalPressure } = require('../unit-check');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, externalPressure, otherReading } = require('../unit-check');
 
 const E = 207000;
 const NU = 0.3;
@@ -53,6 +53,10 @@ const unitChecks = [
     basis: 'steel yields near 0.2 %, S-lay stays below about 0.5 % and reeling reaches 2 to 3 %',
     hint: 'A strain given as a fraction must be multiplied by 100: 0.0015 is 0.15 percent.',
   },
+  // 0.02 is an ordinary percentage in service and an ordinary fraction in reeling, where 2 to 3 % is reached.
+  otherReading({
+    field: 'bending_strain_percent', unit: 'percent', other: 'as a fraction', factor: 100, upTo: 0.03, compute, verdict: ['pass_fail', 'PASS'],
+  }),
   {
     field: 'ovality_percent', unit: 'percent', low: 0.05, high: 3,
     basis: 'line pipe is delivered with about 0.1 to 1.5 % out-of-roundness',

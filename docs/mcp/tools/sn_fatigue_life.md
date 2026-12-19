@@ -1,5 +1,7 @@
 # `sn_fatigue_life`
 
+Units: every stress range is read in MPa. `pass_fail` is `CHECK_UNITS` when the check would pass but the histogram looks as if it mixes GPa and MPa: a stress range below 1 MPa is more than 10 times smaller than the next one, or the list is in order only when that value is read in GPa. The reply repeats the largest and the smallest stress range as read.
+
 Prompt:
 
 > Check the fatigue life of a DNV-RP-C203 class F weld in air on 25 mm plate. It sees 10,000 cycles at 90 MPa in every 1 year. Use a design life of 25 years and an allowable damage of 1.

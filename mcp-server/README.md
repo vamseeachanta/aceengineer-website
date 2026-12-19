@@ -28,7 +28,11 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   D/t = 15, is not a limit and follows digitalmodel exactly.
 - Units: `unit-check.js` warns when an input is outside the ordinary range for its quantity and withholds a
   passing verdict. Each tool declares its ranges in `unitChecks`, with the source or physical argument in
-  `basis`, and its verdict fields in `verdicts`.
+  `basis`, and its verdict fields in `verdicts`. Prefer a `relation` between inputs to a narrower range: a load
+  against the other load, the weight or the pipe capacity sees a slip that leaves the value in its range.
+  Ordinary engineering values must pass without a warning. Where a value is ordinary in two units, use
+  `otherReading`: the reply states both readings in `assumptions` and withholds nothing. Every reply repeats the
+  checked values with their units.
 - Limits: 64 KiB per request and a maximum JSON nesting depth of 10. Each function
   instance allows 300 anonymous POSTs per minute per IPv4 address or IPv6 /64
   (`MCP_RATE_LIMIT_ANON`) and 3,000 per minute per API key (`MCP_RATE_LIMIT_KEY`).

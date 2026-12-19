@@ -6,6 +6,7 @@
 
 const { pyRound, percentile } = require('../numeric');
 const { atMost, atLeast, below } = require('../limits');
+const { otherReading, readAs } = require('../unit-check');
 
 const MAX_HS_POINTS = 300;
 
@@ -27,7 +28,7 @@ const inputSchema = {
       description: 'Operational Hs limit, after any forecast-uncertainty factor, in metres [m], not feet',
     },
     required_duration_hours: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: 'Continuous time the operation needs, in hours [h], not days' },
-    required_workability_pct: { type: ['number', 'null'], minimum: 0, maximum: 100, description: 'Optional target for workability_pct [%]' },
+    required_workability_pct: { type: ['number', 'null'], minimum: 0, maximum: 100, description: 'Optional target for workability_pct in percent [%], not a fraction. 80 means 80 percent' },
   },
 };
 
@@ -77,14 +78,27 @@ function persistence(series, limit, step) {
 
 const unitChecks = [
   {
-    field: 'hs_limit_m', unit: 'm', low: 0.25, high: 6,
-    basis: 'operating limits run from a few decimetres for small craft to several metres for large floating units',
+    field: 'hs_limit_m', unit: 'm', low: 0.1, high: 6,
+    basis: 'operating limits run from one or two decimetres for divers and small craft to several metres for large floating units',
     hint: 'A limit in feet must be multiplied by 0.3048.',
   },
   {
-    field: 'required_duration_hours', unit: 'h', low: 1, high: 720,
-    basis: 'weather-restricted operations take hours to days, and 720 h is 30 days',
+    field: 'required_duration_hours', unit: 'h', low: 0.16, high: 720,
+    basis: 'a short lift or transfer takes 10 minutes, 0.167 h, and 720 h is 30 days',
     hint: 'A duration in days must be multiplied by 24 and in minutes divided by 60.',
+  },
+  // Half an hour and half a day are both ordinary. Weather-restricted operations are planned for less than 72 h, 3 days.
+  otherReading({
+    field: 'required_duration_hours', unit: 'h', other: 'days', factor: 24, upTo: 3, compute, verdict: ['pass_fail', 'PASS'],
+  }),
+  {
+    // Every fraction is at most 1, and nobody plans an operation around a target of 1 percent.
+    field: 'required_workability_pct', unit: 'percent', ordinary: 'required_workability_pct above 1 percent',
+    relation: ({ required_workability_pct: target }) => (
+      target > 0 && atMost(target, 1)
+        ? `Check the unit of required_workability_pct. It is read in percent, and the value, ${readAs(target, 'percent')}, is at most 1, as every fraction is. `
+          + 'The ordinary range is above 1 to 100 percent. A target given as a fraction must be multiplied by 100: 0.8 is 80 percent.'
+        : null),
   },
 ];
 

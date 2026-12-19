@@ -7,7 +7,8 @@
 
 const { fsum } = require('../numeric');
 const { SITE, RefusedInput } = require('./common');
-const { atMost, below } = require('../limits');
+const { atMost, below, exceeds } = require('../limits');
+const { readAs } = require('../unit-check');
 
 // DNV-RP-C203 (October 2011) Tables 2-1 and 2-2:
 // m1, log a1 in air, log a1 with CP, m2, log a2, thickness exponent k.
@@ -124,12 +125,44 @@ function crossCheck(args) {
   return null;
 }
 
+// The steps between occupied stress ranges in an ordinary histogram are far smaller than 10 times: bins of
+// equal width with the first one occupied start at 1 : 3 : 5. GPa and MPa are a factor of 1000 apart.
+const MAX_STEP = 10;
+const rises = values => values.every((v, i) => i === 0 || v >= values[i - 1]);
+const inOrder = values => rises(values) || rises([...values].reverse());
+
+/** A stress range below 1 MPa that does not fit the others, and the reason; else null. */
+function mixedUnits({ stress_histogram: histogram }) {
+  const ranges = histogram.filter(bin => bin.cycles > 0).map(bin => bin.stress_range_mpa);
+  const small = ranges.filter(s => below(s, 1));
+  const others = ranges.filter(s => !below(s, 1));
+  if (!small.length || !others.length) return null;
+  const next = Math.min(...others);
+  const suspect = Math.max(...small);
+  if (exceeds(next / suspect, MAX_STEP)) return { suspect, reason: `more than ${MAX_STEP} times smaller than the next stress range, ${readAs(next, 'MPa')}` };
+  if (!inOrder(ranges) && inOrder(ranges.map(s => (below(s, 1) ? s * 1000 : s)))) {
+    return { suspect, reason: 'out of order in a list that is in order when the values below 1 are read in GPa' };
+  }
+  return null;
+}
+
 const unitChecks = [
   {
     field: 'largest stress_range_mpa in stress_histogram', unit: 'MPa', low: 1, high: 800,
     value: args => Math.max(...args.stress_histogram.filter(bin => bin.cycles > 0).map(bin => bin.stress_range_mpa)),
     basis: 'below 1 MPa no welded detail accumulates damage that matters, and 800 MPa is about twice the yield of structural steel',
     hint: 'A stress range in GPa must be multiplied by 1000 and in ksi by 6.895.',
+  },
+  {
+    field: 'smallest stress_range_mpa in stress_histogram', unit: 'MPa',
+    value: args => Math.min(...args.stress_histogram.filter(bin => bin.cycles > 0).map(bin => bin.stress_range_mpa)),
+    ordinary: `each stress_range_mpa below 1 MPa within ${MAX_STEP} times of the next larger one`,
+    relation: args => {
+      const found = mixedUnits(args);
+      return found && `Check the unit of every stress_range_mpa in stress_histogram. All are read in MPa, and one, ${readAs(found.suspect, 'MPa')}, is ${found.reason}. `
+        + `The ordinary range of the step between stress ranges is up to ${MAX_STEP} times. A stress range in GPa must be multiplied by 1000. `
+        + 'If the histogram is in MPa throughout, the damage and the life stand.';
+    },
   },
 ];
 

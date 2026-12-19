@@ -3,9 +3,9 @@
 // Port of digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_internal_check
 // with the bending moment set to zero. Equation (8) of API RP 1111 has no bending term.
 const { RefusedInput } = require('./common');
-const { atMost, below } = require('../limits');
+const { atMost, below, atLeast } = require('../limits');
 const {
-  PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure, externalPressure,
+  PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure, externalPressure, readAs,
 } = require('../unit-check');
 
 // Limits of Equation (8), repeated in Section 4.6.3.
@@ -41,13 +41,28 @@ function crossCheck(args) {
   return null;
 }
 
+// A tension in MN read as kN is 1000 times too small. Below 0.2 % of yield the same number in MN is at most
+// twice the yield tension, so it could be a real load. The limit is this tool's own, not that of API RP 1111.
+const MIN_TENSION_TO_YIELD = 0.002;
+
 const unitChecks = [
   PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA,
   internalPressure('internal_pressure_mpa'), externalPressure('external_pressure_mpa'),
   {
-    field: 'effective_tension_kn', unit: 'kN', low: 1, high: 20000,
-    basis: 'the largest pipelay tensioners hold about 2,000 t, 20,000 kN',
+    field: 'effective_tension_kn', unit: 'kN', low: 0.1, high: 20000,
+    basis: '0.1 kN is 10 kg-force and the largest pipelay tensioners hold about 2,000 t, 20,000 kN',
     hint: 'A tension in N must be divided by 1000 and in MN multiplied by 1000.',
+  },
+  {
+    ordinary: 'effective_tension_kn at least 0.2 % of the yield tension where the same number in MN would fail the check',
+    relation: args => {
+      const tension = args.effective_tension_kn;
+      if (tension === 0 || atLeast(compute(args).result.tension_ratio, MIN_TENSION_TO_YIELD)) return null;
+      if (compute({ ...args, effective_tension_kn: tension * 1000 }).result.pass_fail === 'PASS') return null;
+      return `Check the unit of effective_tension_kn. It is read in kN, and the value, ${readAs(tension, 'kN')}, is below 0.2 % of the yield `
+        + `tension of this pipe. The ordinary range is 0.2 % or more, because a smaller tension does not affect the check. ${tension} MN would fail it. `
+        + 'A tension in MN must be multiplied by 1000. If the tension is this small, enter 0: the utilisation changes by less than 0.0023.';
+    },
   },
 ];
 

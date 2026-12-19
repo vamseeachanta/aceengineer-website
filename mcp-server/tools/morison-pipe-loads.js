@@ -2,6 +2,7 @@
 
 // Port of digitalmodel.subsea.on_bottom_stability.simplified.hydrodynamic_loads.
 const { RefusedInput } = require('./common');
+const { WATER_DENSITY } = require('../unit-check');
 
 const inputSchema = {
   type: 'object',
@@ -23,6 +24,25 @@ const inputSchema = {
     cl: { type: 'number', minimum: 0, maximum: 10, description: 'Instantaneous lift coefficient Cl [dimensionless]' },
   },
 };
+
+const unitChecks = [
+  WATER_DENSITY,
+  {
+    field: 'coated_diameter_m', unit: 'm', low: 0.02, high: 3,
+    basis: 'the largest line pipe is 1.42 m and thick coating or marine growth can double it',
+    hint: 'A diameter in inches must be multiplied by 0.0254.',
+  },
+  {
+    field: 'water_velocity_m_s', unit: 'm/s', low: 0.01, high: 10,
+    basis: 'a wave crest moves water no faster than the wave itself, and large breaking waves reach about 10 m/s',
+    hint: 'A velocity in cm/s must be divided by 100.',
+  },
+  {
+    field: 'water_acceleration_m_s2', unit: 'm/s2', low: 0.001, high: 5,
+    basis: 'linear theory gives 0.45 g, 4.4 m/s2, at the breaking steepness H/L = 1/7',
+    hint: 'An acceleration in cm/s2 must be divided by 100.',
+  },
+];
 
 function compute(args) {
   const {
@@ -76,6 +96,7 @@ module.exports = {
   inputSchema,
   crossCheck: () => null,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.subsea.on_bottom_stability.simplified.hydrodynamic_loads'],
   source: 'mcp-server/tools/morison-pipe-loads.js',
   links: {},

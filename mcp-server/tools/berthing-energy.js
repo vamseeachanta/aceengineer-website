@@ -2,6 +2,7 @@
 
 // Port of digitalmodel.tug.fendering.berthing_energy, with the same order of multiplication.
 const { RefusedInput } = require('./common');
+const { atMost } = require('../limits');
 
 const DEFAULTS = { mass_coefficient: 1.5, eccentricity_coefficient: 0.7, softness_coefficient: 1 };
 
@@ -10,14 +11,32 @@ const inputSchema = {
   additionalProperties: false,
   required: ['displacement_t', 'approach_speed_m_s', 'fender_rated_energy_kj'],
   properties: {
-    displacement_t: { type: 'number', minimum: 1, maximum: 1000000, description: 'Displacement of the berthing vessel [t], not deadweight or gross tonnage' },
+    displacement_t: { type: 'number', minimum: 1, maximum: 1000000, description: 'Displacement of the berthing vessel in tonnes [t], not deadweight or gross tonnage. 50 thousand tonnes is 50000' },
     approach_speed_m_s: { type: 'number', minimum: 0, maximum: 5, description: 'Approach speed normal to the berth [m/s]' },
-    fender_rated_energy_kj: { type: 'number', minimum: 0.001, maximum: 1000000, description: 'Energy the fender can absorb [kJ], after any manufacturer correction factors' },
+    fender_rated_energy_kj: { type: 'number', minimum: 0.001, maximum: 1000000, description: 'Energy the fender can absorb in kilojoules [kJ], not J, after any manufacturer correction factors' },
     mass_coefficient: { type: 'number', minimum: 1, maximum: 5, description: 'Added-mass coefficient Cm. Default 1.5' },
     eccentricity_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Eccentricity coefficient Ce. Default 0.7' },
     softness_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Softness coefficient Cs. Default 1.0' },
   },
 };
+
+const unitChecks = [
+  {
+    field: 'displacement_t', unit: 't', low: 50, high: 700000,
+    basis: 'a small tug displaces some hundred tonnes and the largest tankers about 650,000 t',
+    hint: 'A displacement in thousands of tonnes must be multiplied by 1000.',
+  },
+  {
+    field: 'approach_speed_m_s', unit: 'm/s', low: 0.01, high: 1,
+    basis: 'berthing speeds normal to the quay run from a few cm/s for large ships to about 0.5 m/s for small ones',
+    hint: 'A speed in cm/s must be divided by 100.',
+  },
+  {
+    field: 'fender_rated_energy_kj', unit: 'kJ', low: 1, high: 10000,
+    basis: '10,000 kJ stops a 650,000 t ship at about 0.17 m/s, more than one fender is asked to do',
+    hint: 'An energy in J must be divided by 1000.',
+  },
+];
 
 function compute(args) {
   const c = { ...DEFAULTS, ...args };
@@ -34,7 +53,7 @@ function compute(args) {
       berthing_energy_kj: energy,
       fender_rated_energy_kj: c.fender_rated_energy_kj,
       utilisation,
-      adequate: utilisation <= 1,
+      adequate: atMost(utilisation, 1),
       mass_coefficient: c.mass_coefficient,
       eccentricity_coefficient: c.eccentricity_coefficient,
       softness_coefficient: c.softness_coefficient,
@@ -75,6 +94,8 @@ module.exports = {
   inputSchema,
   crossCheck: () => null,
   compute,
+  unitChecks,
+  verdicts: [{ field: 'adequate', pass: true }],
   portedFrom: ['digitalmodel.tug.fendering.berthing_energy'],
   source: 'mcp-server/tools/berthing-energy.js',
   links: {},

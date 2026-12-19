@@ -3,6 +3,7 @@
 // Port of digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure
 // (re-exported by digitalmodel.subsea.pipeline.pipeline_pressure).
 const { RefusedInput } = require('./common');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA } = require('../unit-check');
 
 const inputSchema = {
   type: 'object',
@@ -42,6 +43,8 @@ function collapseRoot(pEl, pP, coeff) {
   }
   return (lo + hi) / 2;
 }
+
+const unitChecks = [PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA];
 
 function compute(args) {
   const {
@@ -104,6 +107,7 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure'],
   source: 'mcp-server/tools/ovality-collapse.js',
   links: {},

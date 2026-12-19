@@ -2,6 +2,7 @@
 
 // Port of digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin.
 const { SITE, RefusedInput } = require('./common');
+const { atMost, exceeds } = require('../limits');
 
 const MAX_FORCE_N_PER_M = 1e7;
 const inputSchema = {
@@ -11,21 +12,21 @@ const inputSchema = {
   properties: {
     submerged_weight_n_per_m: {
       type: 'number', exclusiveMinimum: 0, maximum: MAX_FORCE_N_PER_M,
-      description: 'Supplied net downward submerged pipe weight [N/m]',
+      description: 'Supplied net downward submerged pipe weight per metre, in newtons [N/m], not kN/m or kg/m. 0.68 kN/m is 680',
     },
     horizontal_peak_n_per_m: {
       type: 'number', minimum: 0, maximum: MAX_FORCE_N_PER_M,
-      description: 'Horizontal peak force H for the extreme cycle [N/m], including inertia',
+      description: 'Horizontal peak force H for the extreme cycle per metre of pipe, in newtons [N/m], not kN/m, including inertia',
     },
     lift_peak_n_per_m: {
       type: 'number', minimum: 0, maximum: MAX_FORCE_N_PER_M,
-      description: 'Upward lift peak L for the same extreme cycle [N/m]',
+      description: 'Upward lift peak L for the same extreme cycle per metre of pipe, in newtons [N/m], not kN/m',
     },
     mu_soil: { type: 'number', exclusiveMinimum: 0, maximum: 2, description: 'Pipe-soil friction coefficient μ [dimensionless]' },
     gamma_sc: { type: 'number', exclusiveMinimum: 0, maximum: 10, description: 'Selected safety factor γ for this case [dimensionless]' },
     passive_resistance_n_per_m: {
       type: 'number', minimum: 0, maximum: MAX_FORCE_N_PER_M,
-      description: 'Fixed passive soil resistance R [N/m]. Omit for zero credit. A positive value requires passive_resistance_basis',
+      description: 'Fixed passive soil resistance R per metre of pipe, in newtons [N/m], not kN/m. Omit for zero credit. A positive value requires passive_resistance_basis',
     },
     passive_resistance_basis: {
       enum: ['initial_penetration', 'prior_loading'],
@@ -43,6 +44,46 @@ function crossCheck(args) {
   }
   return null;
 }
+
+// A load in kN/m read as N/m is 1000 times too small and turns an unstable pipe into a stable one.
+const LOAD_RANGE = {
+  unit: 'N/m', low: 1, high: 50000,
+  basis: 'drag 0.5 ρ C D U² is about 1 N/m for a 0.05 m line at 0.2 m/s and about 50,000 N/m for a 1.5 m line at 5 m/s with C = 2.6',
+  hint: 'A load in kN/m must be multiplied by 1000.',
+};
+const WEIGHT_RANGE = {
+  unit: 'N/m', low: 10, high: 50000,
+  basis: 'a small cable weighs about 10 N/m in water and a 1.4 m pipe with concrete coating less than 20,000 N/m',
+  hint: 'A weight in kN/m must be multiplied by 1000.',
+};
+const MAX_LOAD_RATIO = 100;
+const MIN_LATERAL_UTILISATION = 0.01;
+
+const unitChecks = [
+  { field: 'submerged_weight_n_per_m', ...WEIGHT_RANGE },
+  { field: 'horizontal_peak_n_per_m', ...LOAD_RANGE },
+  { field: 'lift_peak_n_per_m', ...LOAD_RANGE },
+  { field: 'passive_resistance_n_per_m', ...LOAD_RANGE, basis: 'the same order as the peak loads it resists' },
+  {
+    // Drag and lift are both 0.5 ρ C D U² with coefficients of the same order, and inertia adds to H.
+    relation: ({ horizontal_peak_n_per_m: h, lift_peak_n_per_m: l }) => (
+      h > 0 && l > 0 && exceeds(Math.max(h, l) / Math.min(h, l), MAX_LOAD_RATIO)
+        ? `Check the units of horizontal_peak_n_per_m and lift_peak_n_per_m. Both are read in N/m, and one is more than ${MAX_LOAD_RATIO} times `
+          + 'the other. The ordinary range of the ratio is 0.01 to 100, because the same velocity causes both loads. A load in kN/m must be multiplied by 1000.'
+        : null),
+  },
+  {
+    // An extreme cycle that uses less than 1 % of the resistance is 1000 times smaller than one that uses 10 times too much.
+    relation: ({ submerged_weight_n_per_m: w, horizontal_peak_n_per_m: h, lift_peak_n_per_m: l, mu_soil: mu, gamma_sc: gamma,
+      passive_resistance_n_per_m: r = 0 }) => {
+      const utilisation = gamma * (h + mu * l) / (mu * w + r);
+      return utilisation > 0 && utilisation < MIN_LATERAL_UTILISATION
+        ? 'Check the units of the peak loads and the weight. All are read in N/m, and the extreme-cycle loads use less than 1 % of the '
+          + 'sliding resistance. The ordinary range is 1 % or more. A load in kN/m must be multiplied by 1000.'
+        : null;
+    },
+  },
+];
 
 function compute(args) {
   const {
@@ -68,8 +109,8 @@ function compute(args) {
   const governing = noLoad ? 'no_load'
     : requiredVertical > 0 && requiredVertical >= requiredLateral ? 'uplift' : 'absolute_lateral';
   const warnings = [];
-  if (lateral > 1) warnings.push('The supplied submerged weight fails the lateral slip check.');
-  if (vertical > 1) warnings.push('The supplied submerged weight fails the uplift check.');
+  if (exceeds(lateral, 1)) warnings.push('The supplied submerged weight fails the lateral slip check.');
+  if (exceeds(vertical, 1)) warnings.push('The supplied submerged weight fails the uplift check.');
   return {
     result: {
       required_weight_n_per_m: required,
@@ -77,7 +118,7 @@ function compute(args) {
       weight_margin_ratio: ratio,
       weight_margin_n_per_m: weight - required,
       governing_check: governing,
-      is_stable: lateral <= 1 && vertical <= 1,
+      is_stable: atMost(lateral, 1) && atMost(vertical, 1),
       lateral_utilisation: lateral,
       vertical_utilisation: vertical,
       required_lateral_weight_n_per_m: requiredLateral,
@@ -117,6 +158,8 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
+  verdicts: [{ field: 'is_stable', pass: true }],
   portedFrom: ['digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin'],
   source: 'mcp-server/tools/stability-weight.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-f109-on-bottom-stability.html` },

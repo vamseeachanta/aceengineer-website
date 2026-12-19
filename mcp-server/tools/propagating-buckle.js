@@ -4,6 +4,8 @@
 // api_transition_water_depth and api_water_pressure. Gravity is fixed at the
 // digitalmodel default of 9.81 m/s2. No propagation design factor is applied.
 const { SITE, RefusedInput } = require('./common');
+const { exceeds } = require('../limits');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, COLLAPSE_DEPTH_M } = require('../unit-check');
 
 const G = 9.81;
 
@@ -33,6 +35,8 @@ function crossCheck(args) {
   return null;
 }
 
+const unitChecks = [PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, COLLAPSE_DEPTH_M];
+
 function compute(args) {
   const { outside_diameter_m: d, wall_thickness_m: t, smys_mpa: smys } = args;
   const rho = args.seawater_density_kg_m3 === undefined ? 1025 : args.seawater_density_kg_m3;
@@ -48,7 +52,7 @@ function compute(args) {
     const pw = depth <= 0 ? 0.0 : rho * G * depth / 1.0e6;
     result.external_pressure_mpa = pw;
     result.external_to_propagating_ratio = pw / pp;
-    result.depth_exceeds_transition = depth > transition;
+    result.depth_exceeds_transition = exceeds(depth, transition);
   }
   const numbers = Object.values(result).filter(v => typeof v === 'number');
   if (!numbers.every(Number.isFinite) || pp <= 0) {
@@ -93,6 +97,8 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
+  verdicts: [{ field: 'depth_exceeds_transition', pass: false }],
   portedFrom: [
     'digitalmodel.subsea.pipeline.pipeline_pressure.api_propagating_buckle_pressure',
     'digitalmodel.subsea.pipeline.pipeline_pressure.api_transition_water_depth',

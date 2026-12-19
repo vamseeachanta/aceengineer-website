@@ -842,11 +842,11 @@ describe('result envelope', () => {
     expect(envelope.validity_range.join(' ')).toContain('continuous weather window');
   });
 
-  test('scatter_workability includes the interpolated limit and excludes the next higher bin', () => {
+  test('scatter_workability includes the interpolated limit and excludes a bin just above it', () => {
     const { call } = server();
     // numpy.interp gives 0.9 m at 8 s. Computing the period fraction first gives 0.8999999999999999 m.
     const args = {
-      Hs: [0.9, 0.9000000000000001], Tp: [8], counts: [[3], [7]],
+      Hs: [0.9, 0.9000009], Tp: [8], counts: [[3], [7]], // the next bin is 1e-6 (relative) above the limit
       limits: { Tp: [5, 14], Hs: [0.5, 1.7] },
     };
     expect(call('scatter_workability', args).structuredContent.result.operability_pct).toBe(30);

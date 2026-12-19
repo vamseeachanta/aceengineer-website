@@ -23,6 +23,14 @@ const inputSchema = {
   },
 };
 
+const unitChecks = [
+  {
+    field: 'expansion_coefficient_per_c', unit: 'per °C', low: 0.000008, high: 0.00003,
+    basis: 'titanium is 8.6e-6, carbon steel 1.17e-5, stainless steel 1.7e-5 and aluminium 2.4e-5 per °C',
+    hint: 'A coefficient per °F must be multiplied by 1.8. For a low-expansion alloy such as Invar the result stands.',
+  },
+];
+
 function compute(args) {
   const { length_m: L, expansion_coefficient_per_c: alpha, temperature_change_c: dT } = args;
   const growth = L === 0 || alpha === 0 || dT === 0 ? 0 : L * alpha * dT;
@@ -66,6 +74,7 @@ module.exports = {
   inputSchema,
   crossCheck: () => null,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.subsea.pipeline.thermal_expansion.free_thermal_expansion'],
   source: 'mcp-server/tools/thermal-growth.js',
   links: {},

@@ -3,6 +3,7 @@
 // Port of digitalmodel.geotechnical.pile_capacity.alpha_method_capacity.
 // The input limits are the ranges in digitalmodel.geotechnical.piles.validate_pile_inputs.
 const { RefusedInput } = require('./common');
+const { exceeds } = require('../limits');
 
 const DEFAULT_NC = 9;
 
@@ -41,10 +42,10 @@ function compute(args) {
     throw new RefusedInput('Pile capacity falls outside the numeric range of this screen');
   }
   const warnings = [];
-  if (uncapped > 1) {
+  if (exceeds(uncapped, 1)) {
     warnings.push("alpha is capped at 1.0 because Su/sigma_v' is below 0.25. Check whether the clay is still consolidating.");
   }
-  if (psi > 3) {
+  if (exceeds(psi, 3)) {
     warnings.push("Su/sigma_v' is above 3. Check alpha against pile load tests in similar strongly overconsolidated clay.");
   }
   return {

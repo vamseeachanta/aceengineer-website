@@ -65,24 +65,68 @@ test('R squared is on the rate scale for both models', () => {
   }
 });
 
-test('a code with no records for the requested years has unknown volumes', () => {
-  const { result } = bsee.compute({ lookup_by: 'lease', code: 'G35662', first_year: 2020, last_year: 2021 });
+test('a code with no record for the requested years has unknown volumes', () => {
+  const { result, warnings } = bsee.compute({ lookup_by: 'lease', code: 'G35662', first_year: 2005, last_year: 2006 });
   const volumes = { oil_bbl: null, gas_mcf: null, water_bbl: null };
   expect(result.total).toEqual(volumes);
-  expect(result.annual_production).toEqual([2020, 2021].map(year => ({ year, ...volumes, months_covered: 12 })));
+  expect(result.annual_production)
+    .toEqual([2005, 2006].map(year => ({ year, ...volumes, record_status: 'no_record', months_covered: 12 })));
+  expect(result.source).not.toHaveProperty('zero_record_files');
+  expect(warnings).toEqual([
+    'No record for this code in 2005, 2006 in the BSEE files retrieved 2026-11-25 and 2026-12-19. '
+      + 'Null means no record, not zero production. Totals cover only years with records.',
+  ]);
+});
+
+// The independent check counted 33 OGOR-A records for field WR627 in 2015, all zero. The server said "no records".
+test('a year whose records are all zero is reported as zero, with the record count and the retrieval date', () => {
+  const { result, warnings } = bsee.compute({ lookup_by: 'field', code: 'WR627', first_year: 2015, last_year: 2016 });
+  expect(result.annual_production).toEqual([
+    { year: 2015, oil_bbl: 0, gas_mcf: 0, water_bbl: 0, record_status: 'zero_reported', months_covered: 12 },
+    { year: 2016, oil_bbl: 3665204, gas_mcf: 364348, water_bbl: 18829, record_status: 'volumes_reported', months_covered: 12 },
+  ]);
+  expect(result.total).toEqual({ oil_bbl: 3665204, gas_mcf: 364348, water_bbl: 18829 });
+  expect(result.source.zero_record_files).toEqual([expect.objectContaining({
+    year: 2015, source_url: 'https://www.data.bsee.gov/Production/Files/ogora2015delimit.zip', retrieved_utc: '2026-12-19T18:34:07Z',
+  })]);
+  expect(warnings).toEqual([
+    'BSEE has 33 monthly records for this code in 2015, all with zero oil, gas and water (file retrieved 2026-12-19). '
+      + 'This is reported zero production, not missing data.',
+  ]);
+});
+
+test('a lease that only ever reported zero is found, not refused', () => {
+  const { result } = bsee.compute({ lookup_by: 'lease', code: 'G20361', first_year: 2007, last_year: 2007 });
+  expect(result.annual_production[0]).toMatchObject({ oil_bbl: 0, record_status: 'zero_reported' });
+});
+
+test('an altered zero-production table raises', () => {
+  jest.isolateModules(() => {
+    const lookup = require('../../mcp-server/tools/bsee-lookup');
+    const original = fs.readFileSync;
+    const read = jest.spyOn(fs, 'readFileSync')
+      .mockImplementation((file, ...rest) => (String(file).endsWith('bsee_zero_production.csv') ? 'changed' : original(file, ...rest)));
+    try {
+      expect(() => lookup.loadTable()).toThrow(/zero-production table does not match its recorded sha256/);
+    } finally {
+      read.mockRestore();
+    }
+  });
 });
 
 test('reported zeros stay numeric and partial-year coverage belongs to the source file', () => {
   const { result } = bsee.compute({ lookup_by: 'lease', code: '00067', first_year: 2026, last_year: 2026 });
   expect(result.annual_production[0]).toEqual({
-    year: 2026, oil_bbl: 14827, gas_mcf: 29011, water_bbl: 0, months_covered: 9,
+    year: 2026, oil_bbl: 14827, gas_mcf: 29011, water_bbl: 0, record_status: 'volumes_reported', months_covered: 9,
   });
 });
 
 test('mixed BSEE coverage names the missing years and sums only the reported years', () => {
-  const { result, warnings } = bsee.compute({ lookup_by: 'lease', code: 'G35662', first_year: 2020, last_year: 2022 });
+  const { result, warnings } = bsee.compute({ lookup_by: 'lease', code: 'G35662', first_year: 2016, last_year: 2022 });
+  expect(result.annual_production.map(row => row.record_status))
+    .toEqual(['no_record', ...Array(5).fill('zero_reported'), 'volumes_reported']);
   expect(result.total).toEqual({ oil_bbl: 5707181, gas_mcf: 3952799, water_bbl: 123305 });
-  expect(warnings).toContain('No records for this code in 2020, 2021. Totals cover only years with records.');
+  expect(warnings).toContainEqual(expect.stringMatching(/^No record for this code in 2016 in the BSEE files/));
 });
 
 test.each([

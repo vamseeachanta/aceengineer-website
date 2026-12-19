@@ -3,6 +3,7 @@
 // Port of digitalmodel.current_loads.loads.drag_per_metre and reynolds_number,
 // and digitalmodel.current_loads.codes.dnv_cd_steady.
 const { RefusedInput } = require('./common');
+const { atMost } = require('../limits');
 
 const SEAWATER_DENSITY = 1025; // kg/m3, digitalmodel default
 const SEAWATER_VISCOSITY = 1.19e-6; // m2/s, about 15 degC, digitalmodel default
@@ -36,6 +37,14 @@ function steadyCd(roughness) {
   return (29 + 4 * Math.log10(roughness)) / 20;
 }
 
+const unitChecks = [
+  {
+    field: 'current_speed_m_s', unit: 'm/s', low: 0.01, high: 4,
+    basis: 'the Gulf Stream reaches about 2.5 m/s and few tidal streams exceed 4 m/s',
+    hint: 'A speed in cm/s must be divided by 100 and in knots multiplied by 0.514.',
+  },
+];
+
 function compute(args) {
   const { current_speed_m_s: speed, diameter_m: diameter } = args;
   const density = args.water_density_kg_m3 === undefined ? SEAWATER_DENSITY : args.water_density_kg_m3;
@@ -48,7 +57,7 @@ function compute(args) {
     throw new RefusedInput('The drag force falls outside the numeric range of this screen');
   }
   const warnings = [];
-  if (!supplied && reynolds <= POST_CRITICAL_REYNOLDS) {
+  if (!supplied && atMost(reynolds, POST_CRITICAL_REYNOLDS)) {
     warnings.push('The Reynolds number is not above 1,000,000, the range of the DNV-RP-C205 roughness relation. '
       + 'Cd can be higher here, so supply a drag coefficient for this flow.');
   }
@@ -99,6 +108,7 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: [
     'digitalmodel.current_loads.loads.drag_per_metre',
     'digitalmodel.current_loads.loads.reynolds_number',

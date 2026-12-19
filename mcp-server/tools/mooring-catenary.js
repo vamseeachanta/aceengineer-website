@@ -2,6 +2,7 @@
 
 // Port of digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary.
 const { SITE, RefusedInput } = require('./common');
+const { exceeds, below } = require('../limits');
 
 const GRAVITY = 9.81;
 const MIN_WEIGHT_KN_PER_M = 1e-6;
@@ -18,15 +19,15 @@ const inputSchema = {
   additionalProperties: false,
   required: ['H', 'height', 'length', 'weight'],
   properties: {
-    H: { type: 'number', minimum: 0.001, maximum: 100000, description: 'Horizontal tension at touchdown [kN]' },
-    height: { type: 'number', minimum: 0.01, maximum: 12000, description: 'Vertical rise from touchdown to fairlead [m]' },
+    H: { type: 'number', minimum: 0.001, maximum: 100000, description: 'Horizontal tension H at the touchdown point, in kilonewtons [kN], not N or tonnes. It is the same all along the line' },
+    height: { type: 'number', minimum: 0.01, maximum: 12000, description: 'Vertical rise from the touchdown point on the seabed to the fairlead, in metres [m]. This is not the water depth if the fairlead is submerged or above water' },
     length: {
       type: 'number', minimum: 0.01, maximum: 50000,
-      description: 'Total line length [m], at least the suspended arc length',
+      description: 'Total line length from anchor to fairlead, in metres [m], at least the suspended arc length',
     },
     weight: {
       type: 'number', minimum: MIN_WEIGHT_KN_PER_M * 1000 / GRAVITY, maximum: 10000,
-      description: 'Submerged line weight per metre [kg/m], positive downward after buoyancy',
+      description: 'Submerged line weight per metre of line, in kilograms per metre [kg/m], not N/m, kN/m or the weight in air. Positive downward after buoyancy',
     },
   },
 };
@@ -35,6 +36,21 @@ function crossCheck(args) {
   if (args.length <= args.height) return 'length must exceed height for a horizontal touchdown tangent';
   return null;
 }
+
+const unitChecks = [
+  {
+    field: 'H', unit: 'kN', low: 1, high: 20000,
+    basis: 'the strongest mooring chains break at about 35,000 kN and work at less than 60 % of that',
+    hint: 'A tension in N must be divided by 1000 and in tonnes-force multiplied by 9.81.',
+  },
+  {
+    // The upper side has its own warning, above.
+    field: 'weight', unit: 'kg/m', low: 0.5, high: HEAVY_WEIGHT_KG_PER_M,
+    value: ({ weight }) => Math.min(weight, HEAVY_WEIGHT_KG_PER_M),
+    basis: 'polyester rope of 100 mm is about 2 kg/m in water and 200 mm studless chain about 692 kg/m',
+    hint: 'A weight in kN/m must be multiplied by 102 and in t/m by 1000.',
+  },
+];
 
 function compute({ H, height: z, length, weight }) {
   const w = weight * GRAVITY / 1000;
@@ -50,7 +66,7 @@ function compute({ H, height: z, length, weight }) {
     horizontal_distance_m: x,
     fairlead_angle_deg: Math.atan2(vertical, H) * 180 / Math.PI,
     catenary_parameter_m: a,
-    grounded_length_m: length - s,
+    grounded_length_m: Math.max(0, length - s),
     vertical_height_m: z,
     submerged_weight_kn_per_m: w,
   };
@@ -58,7 +74,7 @@ function compute({ H, height: z, length, weight }) {
     throw new RefusedInput('Catenary geometry or tension falls outside the numeric range of this screen');
   }
   // Python assumes sufficient line and floors the grounded length at zero.
-  if (length < s) {
+  if (below(length, s)) {
     throw new RefusedInput('length must be at least the suspended arc length for the given H, height and weight');
   }
   // Adding a tiny z/a to 1 can lose precision. Check the same reach using s = a sinh(x/a).
@@ -89,7 +105,7 @@ function compute({ H, height: z, length, weight }) {
       'Reach from the rise and from the suspended arc must agree within 1e-9 relative tolerance.',
       'A submerged weight above 700 kg/m, heavier than 200 mm studless chain, returns a warning that it may be N/m typed as kg/m.',
     ],
-    warnings: weight > HEAVY_WEIGHT_KG_PER_M ? [HEAVY_WEIGHT_WARNING] : [],
+    warnings: exceeds(weight, HEAVY_WEIGHT_KG_PER_M) ? [HEAVY_WEIGHT_WARNING] : [],
   };
 }
 
@@ -108,6 +124,7 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary'],
   source: 'mcp-server/tools/mooring-catenary.js',
   links: { related_demo: `${SITE}/demos/mooring.html` },

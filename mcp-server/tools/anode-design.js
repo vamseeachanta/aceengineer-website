@@ -6,6 +6,7 @@
 
 const { pyRound } = require('../numeric');
 const { SITE, RefusedInput } = require('./common');
+const { atMost, below, exceeds } = require('../limits');
 
 const HOURS_PER_YEAR = 8760.0;
 const ANODE_DENSITY_ALZNI = 2750.0; // kg/m3, typical Al-Zn-In alloy; not tabulated in B401
@@ -83,8 +84,8 @@ function given(value) {
 }
 
 function crossCheck(args) {
-  if (!(args.initial_coating_breakdown_factor <= args.mean_coating_breakdown_factor
-    && args.mean_coating_breakdown_factor <= args.final_coating_breakdown_factor)) {
+  if (!(atMost(args.initial_coating_breakdown_factor, args.mean_coating_breakdown_factor)
+    && atMost(args.mean_coating_breakdown_factor, args.final_coating_breakdown_factor))) {
     return 'coating breakdown factors must not fall from initial to mean to final';
   }
   const radius = given(args.anode_equivalent_radius_m);
@@ -103,7 +104,7 @@ function crossCheck(args) {
   } else {
     cap = longFlush(args) ? 0.85 : 0.80;
   }
-  if (args.anode_utilisation_factor > cap) {
+  if (exceeds(args.anode_utilisation_factor, cap)) {
     return `anode_utilisation_factor exceeds ${cap.toFixed(2)} for the given anode shape`;
   }
   return null;
@@ -135,7 +136,7 @@ function resistances(args) {
   }
   if (longFlush(args)) {
     const finalWidth = 2 * Math.sqrt(2 * finalVolume / (Math.PI * finalLength));
-    if (finalLength < LENGTH_RATIO * finalWidth) {
+    if (below(finalLength, LENGTH_RATIO * finalWidth)) {
       throw new RefusedInput('the depleted semicylinder is outside the long flush-mounted resistance formula');
     }
     return [rho / (L + w), rho / (finalLength + finalWidth)];
@@ -151,6 +152,13 @@ function governing(nMass, nInitial, nFinal) {
   return 'final';
 }
 
+const CURRENT_DENSITY_RANGE = {
+  unit: 'mA/m2', low: 20, high: 1000,
+  basis: 'DNV-RP-B401 uses 20 mA/m2 for bare steel buried in sediment and more for steel in seawater',
+  hint: 'A density in mA/ft2 must be multiplied by 10.8.',
+};
+const unitChecks = ['initial', 'mean', 'final'].map(phase => ({ field: `${phase}_current_density_ma_m2`, ...CURRENT_DENSITY_RANGE }));
+
 function compute(args) {
   const edition = EDITIONS[args.b401_edition];
   const L = args.anode_length_m;
@@ -159,7 +167,7 @@ function compute(args) {
   const standoff = args.anode_type === 'stand_off';
   const volume = standoff ? Math.PI * args.anode_equivalent_radius_m ** 2 * L
     : L * args.anode_width_m * args.anode_thickness_m;
-  if (mass > volume * MAX_ALLOY_DENSITY) {
+  if (exceeds(mass, volume * MAX_ALLOY_DENSITY)) {
     throw new RefusedInput('anode_net_mass_kg is more aluminium alloy than the anode dimensions hold');
   }
 
@@ -269,6 +277,7 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: [
     'digitalmodel.cathodic_protection.anode_sizing.design_cp_system',
     'digitalmodel.cathodic_protection.b401_tables.anode_capacity',

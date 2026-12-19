@@ -23,6 +23,12 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
   checks. Out-of-range values are refused, never clipped. Error text names the field and
   rule, never the value, and never includes a stack trace.
+- Values at a limit: `limits.js` holds the one comparison (relative tolerance 1e-9) for every verdict and
+  inclusive range check. Do not write `<=` against a limit in a tool. A switch between two formulas, such as
+  D/t = 15, is not a limit and follows digitalmodel exactly.
+- Units: `unit-check.js` warns when an input is outside the ordinary range for its quantity and withholds a
+  passing verdict. Each tool declares its ranges in `unitChecks`, with the source or physical argument in
+  `basis`, and its verdict fields in `verdicts`.
 - Limits: 64 KiB per request and a maximum JSON nesting depth of 10. Each function
   instance allows 300 anonymous POSTs per minute per IPv4 address or IPv6 /64
   (`MCP_RATE_LIMIT_ANON`) and 3,000 per minute per API key (`MCP_RATE_LIMIT_KEY`).
@@ -48,7 +54,9 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   sha256 and retrieval dates in `data/bsee_annual_production.json`. The table is checked
   against its recorded sha256 when first loaded. `data/cost_escalation_ppi_snapshot.csv` holds the two public
   BLS series only, written with its `.json` sidecar by `scripts/mcp/build_cost_escalation_snapshot.py` in
-  worldenergydata, and is checked the same way. No outbound calls are made.
+  worldenergydata, and is checked the same way. `data/bsee_zero_production.csv` lists the lease and field groups whose BSEE records
+  total zero, which the production table leaves out; `scripts/mcp/build_bsee_zero_records.py` writes it and its
+  `.json`. Rebuild it whenever the production table is refreshed. No outbound calls are made.
 - Dependencies: none beyond Node's standard library.
 
 Run `npm test -- --selectProjects mcp-server --runInBand` from the repository root.
@@ -59,7 +67,7 @@ A new tool touches only its own files. No shared list, count or registry is edit
 
 | File | Holds |
 |---|---|
-| `mcp-server/tools/<slug>.js` | `name`, `title`, `description`, `inputSchema`, `compute`, `portedFrom`, `example`, `editionBasis` if it cites a standard (see `tools/common.js` and `editions.js`) and `catalog` (list text and ranks, see `catalog.js`) |
+| `mcp-server/tools/<slug>.js` | `name`, `title`, `description`, `inputSchema`, `compute`, `portedFrom`, `example`, `unitChecks`, `verdicts` if it gives one, `editionBasis` if it cites a standard (see `tools/common.js` and `editions.js`) and `catalog` (list text and ranks, see `catalog.js`) |
 | `docs/mcp/tools/<tool>.md` | Inputs, limits and one worked example; `tests/js/mcp-examples.test.js` checks it against the first golden result case |
 | `tests/js/fixtures/mcp-golden/<tool>.json` | Golden cases from digitalmodel or a hand calculation, and their review basis |
 | `scripts/mcp-parity/cases/<tool>.json`, `scripts/mcp-parity/adapters/<tool>.py`, `tests/parity/mcp-parity/<tool>.json` | Parity cases, the digitalmodel adapter and the generated expected values (`generate.py --tool <tool>`) |

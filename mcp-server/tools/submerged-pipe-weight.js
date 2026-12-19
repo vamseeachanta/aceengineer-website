@@ -2,6 +2,7 @@
 
 // Port of digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter.
 const { SITE, RefusedInput } = require('./common');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, WATER_DENSITY } = require('../unit-check');
 
 const inputSchema = {
   type: 'object',
@@ -34,6 +35,25 @@ function crossCheck(args) {
   }
   return null;
 }
+
+const unitChecks = [
+  PIPE_DIAMETER_M, PIPE_WALL_M, WATER_DENSITY,
+  {
+    field: 'steel_density_kg_m3', unit: 'kg/m3', low: 7000, high: 8500,
+    basis: 'carbon and stainless steels are 7700 to 8000 kg/m3',
+    hint: 'A density in t/m3 must be multiplied by 1000.',
+  },
+  {
+    field: 'coating_density_kg_m3', unit: 'kg/m3', low: 400, high: 4000,
+    basis: 'insulation foam is about 600 kg/m3, polyethylene 950 kg/m3 and iron-ore concrete up to 3800 kg/m3',
+    hint: 'A density in t/m3 must be multiplied by 1000.',
+  },
+  {
+    field: 'contents_density_kg_m3', unit: 'kg/m3', low: 1.2, high: 2500,
+    basis: 'air at atmospheric pressure is 1.2 kg/m3 and weighted mud about 2400 kg/m3',
+    hint: 'A density in t/m3, or a specific gravity, must be multiplied by 1000.',
+  },
+];
 
 function compute(args) {
   const d = args.outside_diameter_m;
@@ -95,6 +115,7 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter'],
   source: 'mcp-server/tools/submerged-pipe-weight.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-f109-on-bottom-stability.html` },

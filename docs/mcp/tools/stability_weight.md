@@ -1,6 +1,6 @@
 # `stability_weight`
 
-`stability_weight` checks lateral slip and uplift for one extreme cycle under DNV-RP-F109 §3.6.2 (static only). Supply positive submerged weight and nonnegative horizontal and lift peaks in N/m, the friction coefficient `mu_soil` and the safety factor `gamma_sc`. Passive resistance defaults to zero. A positive `passive_resistance_n_per_m` requires `passive_resistance_basis` of `initial_penetration` or `prior_loading`. The governing check sets the required weight. The margin is supplied minus required weight in N/m. The ratio is null for zero required weight.
+`stability_weight` checks lateral slip and uplift for one extreme cycle under DNV-RP-F109 §3.6.2 (static only). Supply positive submerged weight and nonnegative horizontal and lift peaks in N/m, the friction coefficient `mu_soil` and the safety factor `gamma_sc`. Passive resistance defaults to zero. A positive `passive_resistance_n_per_m` requires `passive_resistance_basis` of `initial_penetration` or `prior_loading`. The governing check sets the required weight. The margin is supplied minus required weight in N/m. The ratio is null for zero required weight. `is_stable` is null when the pipe would pass but a load or weight looks as if it was entered in another unit, for example kN/m. The warning names the field and its ordinary range.
 
 Prompt:
 

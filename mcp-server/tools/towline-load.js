@@ -2,6 +2,7 @@
 
 // Port of digitalmodel.marine_operations.towing.check_towing_gear, with forces in tonnes-force.
 const { RefusedInput } = require('./common');
+const { atLeast, below, exceeds } = require('../limits');
 
 const inputSchema = {
   type: 'object',
@@ -10,13 +11,35 @@ const inputSchema = {
   properties: {
     continuous_bollard_pull_t: { type: 'number', minimum: 0.1, maximum: 1000, description: 'Certified maximum continuous static bollard pull of the tug [tonnes-force], without an efficiency reduction' },
     towing_area: { type: 'string', enum: ['benign', 'other'], description: 'benign for a benign weather area, other for every other area. Ask the user; use other when the area has not been agreed as benign' },
-    selected_mbl_t: { type: 'number', minimum: 0.1, maximum: 10000, description: 'Optional certified minimum breaking load of the towline to check [tonnes-force]' },
+    selected_mbl_t: { type: 'number', minimum: 0.1, maximum: 10000, description: 'Optional certified minimum breaking load of the towline to check, in tonnes-force [tonnes-force], not kN. 1962 kN is 200' },
   },
 };
 
 function crossCheck() {
   return null;
 }
+
+const MAX_MBL_TO_PULL = 10;
+const unitChecks = [
+  {
+    field: 'continuous_bollard_pull_t', unit: 'tonnes-force', low: 2, high: 500,
+    basis: 'harbour launches pull a few tonnes and the strongest anchor handlers less than 500 t',
+    hint: 'A pull in kN must be divided by 9.81.',
+  },
+  {
+    field: 'selected_mbl_t', unit: 'tonnes-force', low: 5, high: 1000,
+    basis: 'twice the pull of a 500 t tug is 1,000 t',
+    hint: 'A breaking load in kN must be divided by 9.81.',
+  },
+  {
+    // The required factor is 2 to 3. A load in kN raises an ordinary 2 to 6 to 20 to 60.
+    relation: ({ continuous_bollard_pull_t: pull, selected_mbl_t: mbl }) => (
+      mbl !== undefined && exceeds(mbl / pull, MAX_MBL_TO_PULL)
+        ? 'Check the unit of selected_mbl_t. It is read in tonnes-force, and it is more than 10 times the bollard pull. The ordinary range is 2 to 10 '
+          + 'times, because the rule asks for 2 to 3 times. A breaking load in kN must be divided by 9.81.'
+        : null),
+  },
+];
 
 function compute(args) {
   const bp = args.continuous_bollard_pull_t;
@@ -30,7 +53,7 @@ function compute(args) {
     throw new RefusedInput('The required breaking load falls outside the numeric range of this screen');
   }
   const warnings = [];
-  if (checked && selected < required) {
+  if (checked && below(selected, required)) {
     warnings.push('The selected towline is weaker than the required minimum breaking load.');
   }
   return {
@@ -39,7 +62,7 @@ function compute(args) {
       bollard_pull_factor: factor,
       required_bridle_leg_ulc_t: leg,
       towline_utilisation: utilisation,
-      towline_strong_enough: checked ? selected >= required : null,
+      towline_strong_enough: checked ? atLeast(selected, required) : null,
     },
     method: 'Required towline minimum breaking load = factor × continuous bollard pull BP. In a benign area the factor is 2.0. '
       + 'In other areas it is 3.0 up to 40 t, (220 − BP)/60 from 40 t to 100 t and 2.0 above 100 t. '
@@ -77,6 +100,8 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
+  verdicts: [{ field: 'towline_strong_enough', pass: true }],
   portedFrom: ['digitalmodel.marine_operations.towing.check_towing_gear'],
   source: 'mcp-server/tools/towline-load.js',
   links: {},

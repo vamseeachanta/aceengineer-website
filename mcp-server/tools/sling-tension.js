@@ -8,13 +8,21 @@ const inputSchema = {
   additionalProperties: false,
   required: ['load_kn', 'angle_from_vertical_deg'],
   properties: {
-    load_kn: { type: 'number', exclusiveMinimum: 0, description: 'Total centered downward force [kN]' },
+    load_kn: { type: 'number', exclusiveMinimum: 0, description: 'Total centered downward force in kilonewtons [kN], not N, kg or tonnes. A 137,000 N load is 137' },
     angle_from_vertical_deg: {
       type: 'number', minimum: 0, exclusiveMaximum: 90,
       description: 'Angle of each leg from vertical [degrees], half the included angle between legs',
     },
   },
 };
+
+const unitChecks = [
+  {
+    field: 'load_kn', unit: 'kN', low: 1, high: 10000,
+    basis: '1 kN is the weight of 100 kg, and 10,000 kN is 1,020 t, above what a pair of slings ordinarily lifts',
+    hint: 'A force in N must be divided by 1000. A mass in tonnes must be multiplied by 9.81.',
+  },
+];
 
 function compute({ load_kn: load, angle_from_vertical_deg: degrees }) {
   // Check the geometric limit before taking the cosine. Math.cos(Math.PI / 2) is nonzero.
@@ -68,6 +76,7 @@ module.exports = {
   inputSchema,
   crossCheck: () => null,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.specialized.rigging.statics.calculate_two_leg_sling_forces'],
   source: 'mcp-server/tools/sling-tension.js',
   links: {},

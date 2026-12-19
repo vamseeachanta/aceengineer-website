@@ -46,6 +46,29 @@ const inputSchema = {
   },
 };
 
+const unitChecks = [
+  {
+    field: 'wind_speed_m_s', unit: 'm/s', low: 1, high: 70,
+    basis: 'only the strongest hurricanes have sustained winds above 70 m/s',
+    hint: 'A speed in km/h must be divided by 3.6 and in knots multiplied by 0.514.',
+  },
+  {
+    field: 'current_speed_m_s', unit: 'm/s', low: 0.05, high: 4,
+    basis: 'the Gulf Stream reaches about 2.5 m/s and few tidal streams exceed 4 m/s',
+    hint: 'A speed in cm/s must be divided by 100 and in knots multiplied by 0.514.',
+  },
+  {
+    field: 'beam_m', unit: 'm', low: 3, high: 150,
+    basis: 'tows run from small barges to the largest floating platforms',
+    hint: 'A beam in feet must be multiplied by 0.3048.',
+  },
+  {
+    field: 'hs_m', unit: 'm', low: 0.1, high: 15,
+    basis: 'hindcast extreme sea states rarely exceed 15 m',
+    hint: 'A height in feet must be multiplied by 0.3048 and in cm divided by 100.',
+  },
+];
+
 function compute(args) {
   const gravity = args.gravity_m_s2 === undefined ? GRAVITY : args.gravity_m_s2;
   const effectiveArea = args.wind_parts.reduce(
@@ -108,6 +131,7 @@ module.exports = {
   inputSchema,
   crossCheck: () => null,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.tug.bollard_pull.required_bollard_pull'],
   source: 'mcp-server/tools/bollard-pull-required.js',
   links: {},

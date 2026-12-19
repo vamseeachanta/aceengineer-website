@@ -82,7 +82,8 @@ def classify(row, adapter, outputs):
     except (ValueError, ArithmeticError) as error:
         # Any other exception is a fault in the adapter or the engine, not a refusal.
         return "engine refuses", str(error)
-    node = dict(generate.leaves(row["result"]))
+    # A passing verdict that the Node tool withheld because a unit is in doubt.
+    node = dict(generate.leaves(row["result"])) | row.get("withheld", {})
     for path, python in expected.items():
         if path not in node:
             return "differs", f"{path}: missing from the Node result"

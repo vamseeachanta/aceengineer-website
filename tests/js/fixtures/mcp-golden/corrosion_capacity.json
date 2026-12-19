@@ -91,11 +91,11 @@
    }
   },
   {
-   "label": "first binary64 depth above the limit",
+   "label": "depth 1.2e-6 (relative) above the limit",
    "arguments": {
     "outside_diameter_in": 12.75,
     "wall_thickness_in": 0.5,
-    "defect_depth_in": 0.42500000000000004,
+    "defect_depth_in": 0.4250005,
     "defect_length_in": 24,
     "smts_psi": 77600
    },

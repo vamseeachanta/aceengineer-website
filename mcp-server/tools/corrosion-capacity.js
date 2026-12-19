@@ -2,6 +2,7 @@
 
 // Port of digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect.
 const { SITE, RefusedInput } = require('./common');
+const { exceeds } = require('../limits');
 
 const inputSchema = {
   type: 'object',
@@ -26,10 +27,28 @@ function crossCheck(args) {
   return null;
 }
 
+const unitChecks = [
+  {
+    field: 'outside_diameter_in', unit: 'in', low: 2, high: 60,
+    basis: 'pipelines run from NPS 2 to NPS 56',
+    hint: 'A diameter in mm must be divided by 25.4.',
+  },
+  {
+    field: 'wall_thickness_in', unit: 'in', low: 0.08, high: 4,
+    basis: 'line pipe walls run from about 2 mm to 100 mm',
+    hint: 'A wall in mm must be divided by 25.4.',
+  },
+  {
+    field: 'smts_psi', unit: 'psi', low: 45000, high: 190000,
+    basis: 'API 5L Grade A25 is 45,000 psi and the strongest casing about 160,000 psi',
+    hint: 'A strength in MPa must be multiplied by 145 and in ksi by 1000.',
+  },
+];
+
 function compute({ outside_diameter_in: D, wall_thickness_in: t, defect_depth_in: d, defect_length_in: L, smts_psi: smts }) {
   const depthRatio = d / t;
   // Python flags deeper defects but still evaluates the equation. Refuse before calculating pressure.
-  if (depthRatio > 0.85) {
+  if (exceeds(depthRatio, 0.85)) {
     throw new RefusedInput('defect_depth_in / wall_thickness_in (d/t) must be at most 0.85');
   }
   const Q = Math.sqrt(1 + 0.31 * (L / Math.sqrt(D * t)) ** 2);
@@ -79,6 +98,7 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect'],
   source: 'mcp-server/tools/corrosion-capacity.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },

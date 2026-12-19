@@ -3,6 +3,7 @@
 // Port of digitalmodel.tug.towline.snapback_recoil_energy. Gravity is the digitalmodel
 // constant 9.80665 m/s2. The elongation at break is a required input here.
 const { RefusedInput } = require('./common');
+const { exceeds } = require('../limits');
 
 const G = 9.80665;
 
@@ -19,9 +20,22 @@ const inputSchema = {
 };
 
 function crossCheck(args) {
-  if (args.line_load_t > args.line_mbl_t) return 'line_load_t must be at most line_mbl_t';
+  if (exceeds(args.line_load_t, args.line_mbl_t)) return 'line_load_t must be at most line_mbl_t';
   return null;
 }
+
+const unitChecks = [
+  {
+    field: 'line_mbl_t', unit: 'tonnes-force', low: 1, high: 3500,
+    basis: 'the largest offshore mooring chain breaks at about 3,500 t',
+    hint: 'A breaking load in kN must be divided by 9.81. Check line_load_t in the same way.',
+  },
+  {
+    field: 'elongation_at_break_percent', unit: 'percent', low: 1, high: 60,
+    basis: 'steel wire breaks at about 2 to 4 %, HMPE at about 3.5 %, polyester at 12 to 20 % and nylon at 20 to 50 %',
+    hint: 'An elongation given as a fraction must be multiplied by 100: 0.2 is 20 percent.',
+  },
+];
 
 function compute(args) {
   const load = args.line_load_t * 1000 * G;
@@ -71,6 +85,7 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.tug.towline.snapback_recoil_energy'],
   source: 'mcp-server/tools/snapback-energy.js',
   links: {},

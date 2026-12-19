@@ -181,6 +181,7 @@
      "pass_fail": "FAIL"
     },
     "warnings": [
+     "Check the unit of net_internal_pressure_mpa. It is read in MPa, and the value is above the ordinary range of 0.1 to 140 MPa (0.1 MPa is 1 bar and the 20 ksi class of high-pressure equipment is 138 MPa). A pressure in bar must be divided by 10 and in psi by 145.",
      "The stated net internal pressure is above the burst pressure. Check that it is in MPa and not bar or psi."
     ],
     "references": [

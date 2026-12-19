@@ -3,6 +3,10 @@
 // Port of digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_internal_check
 // with the bending moment set to zero. Equation (8) of API RP 1111 has no bending term.
 const { RefusedInput } = require('./common');
+const { atMost, below } = require('../limits');
+const {
+  PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure, externalPressure,
+} = require('../unit-check');
 
 // Limits of Equation (8), repeated in Section 4.6.3.
 const LIMITS = { operational: 0.90, extreme: 0.96, hydrotest: 0.96 };
@@ -30,12 +34,22 @@ function crossCheck(args) {
   if (args.outside_diameter_m <= 2 * args.wall_thickness_m) {
     return 'outside_diameter_m must exceed twice wall_thickness_m';
   }
-  if (args.smts_mpa < args.smys_mpa) return 'smts_mpa must be at least smys_mpa';
-  if (args.internal_pressure_mpa < args.external_pressure_mpa) {
+  if (below(args.smts_mpa, args.smys_mpa)) return 'smts_mpa must be at least smys_mpa';
+  if (below(args.internal_pressure_mpa, args.external_pressure_mpa)) {
     return 'internal_pressure_mpa must be at least external_pressure_mpa. Net external pressure needs a collapse check';
   }
   return null;
 }
+
+const unitChecks = [
+  PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA,
+  internalPressure('internal_pressure_mpa'), externalPressure('external_pressure_mpa'),
+  {
+    field: 'effective_tension_kn', unit: 'kN', low: 1, high: 20000,
+    basis: 'the largest pipelay tensioners hold about 2,000 t, 20,000 kN',
+    hint: 'A tension in N must be divided by 1000 and in MN multiplied by 1000.',
+  },
+];
 
 function compute(args) {
   const { outside_diameter_m: d, wall_thickness_m: t } = args;
@@ -50,7 +64,7 @@ function compute(args) {
   const limit = LIMITS[args.load_condition];
   const utilisation = combined / limit;
   const result = {
-    pass_fail: utilisation <= 1 ? 'PASS' : 'FAIL',
+    pass_fail: atMost(utilisation, 1) ? 'PASS' : 'FAIL',
     utilisation,
     combined_load_ratio: combined,
     combined_load_limit: limit,
@@ -111,6 +125,8 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
+  verdicts: [{ field: 'pass_fail', pass: 'PASS' }],
   portedFrom: ['digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_internal_check'],
   source: 'mcp-server/tools/pipe-combined-loading.js',
   links: {},

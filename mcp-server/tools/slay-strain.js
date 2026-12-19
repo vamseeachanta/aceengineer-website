@@ -2,6 +2,8 @@
 
 // Port of digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check.
 const { RefusedInput } = require('./common');
+const { atMost, below } = require('../limits');
+const { PIPE_DIAMETER_M } = require('../unit-check');
 
 // digitalmodel EPSILON_B_ALLOW_INSTALLATION: an assumed 0.5 % limit, not a value read from API RP 1111.
 const ALLOWABLE_STRAIN = 0.005;
@@ -25,11 +27,22 @@ const inputSchema = {
 
 function crossCheck(args) {
   const tenD = 10 * args.outside_diameter_m;
-  if (args.sagbend_radius_m < tenD || args.overbend_radius_m < tenD) {
+  if (below(args.sagbend_radius_m, tenD) || below(args.overbend_radius_m, tenD)) {
     return 'each radius must be at least 10 times outside_diameter_m (bending strain at most 5 %)';
   }
   return null;
 }
+
+const RADIUS_RANGE = {
+  unit: 'm', low: 10, high: 5000,
+  basis: 'stinger radii are tens to a few hundred metres, and beyond 5,000 m even a 1.5 m pipe strains only 0.015 %',
+  hint: 'A radius in mm must be divided by 1000.',
+};
+const unitChecks = [
+  PIPE_DIAMETER_M,
+  { field: 'sagbend_radius_m', ...RADIUS_RANGE },
+  { field: 'overbend_radius_m', ...RADIUS_RANGE },
+];
 
 function compute(args) {
   const d = args.outside_diameter_m;
@@ -37,7 +50,7 @@ function compute(args) {
   const over = d / (2 * args.overbend_radius_m);
   const utilSag = sag / ALLOWABLE_STRAIN;
   const utilOver = over / ALLOWABLE_STRAIN;
-  const pass = utilSag <= 1 && utilOver <= 1;
+  const pass = atMost(utilSag, 1) && atMost(utilOver, 1);
   const result = {
     pass_fail: pass ? 'PASS' : 'FAIL',
     sagbend_strain: sag,
@@ -85,6 +98,8 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
+  verdicts: [{ field: 'pass_fail', pass: 'PASS' }],
   portedFrom: ['digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check'],
   source: 'mcp-server/tools/slay-strain.js',
   links: {},

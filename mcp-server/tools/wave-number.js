@@ -97,4 +97,24 @@ module.exports = {
   source: 'mcp-server/tools/wave-number.js',
   links: {},
   example: { period_s: 10, water_depth_m: 20 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    instructions: {
+      text: 'linear-wave wavelength in finite depth',
+    },
+    label: {
+      text: 'wavelength',
+      intro: 'find a wavelength in finite water depth',
+    },
+    page: {
+      summary:
+        'Wave number, wavelength and phase speed from wave period and water depth. The result includes '
+        + 'h/L, the deep, intermediate or shallow regime and the ratio to the deep-water wavelength. '
+        + 'Wave height and current are not included.',
+      basis: 'Linear wave theory as implemented by digitalmodel',
+      example:
+        'What are the wavelength and phase speed of a 10 s wave in 20 m of water? How far off is the '
+        + 'deep-water wavelength at that depth?',
+    },
+  },
 };

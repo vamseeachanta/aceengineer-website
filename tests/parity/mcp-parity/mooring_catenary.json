@@ -1,0 +1,162 @@
+{
+ "tool": "mooring_catenary",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "141aa9fad546739326081a121d16454ac96e5be7",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-19",
+  "python": "3.12.16"
+ },
+ "ported_from": [
+  "digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary"
+ ],
+ "outputs": {
+  "horizontal_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fairlead_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "touchdown_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "arc_length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "horizontal_distance_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fairlead_angle_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "catenary_parameter_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "grounded_length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "vertical_height_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "digitalmodel closed form A, 60 degree fairlead angle",
+   "arguments": {
+    "H": 981,
+    "height": 100,
+    "length": 500,
+    "weight": 1000
+   },
+   "expected": {
+    "horizontal_tension_kn": 981.0,
+    "fairlead_tension_kn": 1962.0,
+    "touchdown_tension_kn": 981.0,
+    "arc_length_m": 173.20508075688772,
+    "horizontal_distance_m": 131.69578969248167,
+    "fairlead_angle_deg": 59.99999999999999,
+    "catenary_parameter_m": 100.0,
+    "grounded_length_m": 326.7949192431123,
+    "vertical_height_m": 100.0
+   }
+  },
+  {
+   "label": "digitalmodel closed form B, 150 m suspended",
+   "arguments": {
+    "H": 1962,
+    "height": 50,
+    "length": 500,
+    "weight": 1000
+   },
+   "expected": {
+    "horizontal_tension_kn": 1962.0,
+    "fairlead_tension_kn": 2452.5,
+    "touchdown_tension_kn": 1962.0,
+    "arc_length_m": 150.0,
+    "horizontal_distance_m": 138.62943611198907,
+    "fairlead_angle_deg": 36.86989764584402,
+    "catenary_parameter_m": 200.0,
+    "grounded_length_m": 350.0,
+    "vertical_height_m": 50.0
+   }
+  },
+  {
+   "label": "line length equals the suspended arc",
+   "arguments": {
+    "H": 1962,
+    "height": 50,
+    "length": 150,
+    "weight": 1000
+   },
+   "expected": {
+    "horizontal_tension_kn": 1962.0,
+    "fairlead_tension_kn": 2452.5,
+    "touchdown_tension_kn": 1962.0,
+    "arc_length_m": 150.0,
+    "horizontal_distance_m": 138.62943611198907,
+    "fairlead_angle_deg": 36.86989764584402,
+    "catenary_parameter_m": 200.0,
+    "grounded_length_m": 0.0,
+    "vertical_height_m": 50.0
+   }
+  },
+  {
+   "label": "100 kg/m submerged weight",
+   "arguments": {
+    "H": 500,
+    "height": 100,
+    "length": 500,
+    "weight": 100
+   },
+   "expected": {
+    "horizontal_tension_kn": 500.0,
+    "fairlead_tension_kn": 598.1,
+    "touchdown_tension_kn": 500.0,
+    "arc_length_m": 334.56957301061556,
+    "horizontal_distance_m": 314.2731006090764,
+    "fairlead_angle_deg": 33.2819159998745,
+    "catenary_parameter_m": 509.683995922528,
+    "grounded_length_m": 165.43042698938444,
+    "vertical_height_m": 100.0
+   }
+  },
+  {
+   "label": "lower weight limit of 1e-6 kN/m",
+   "arguments": {
+    "H": 0.001,
+    "height": 1,
+    "length": 50,
+    "weight": 0.00010193679918450561
+   },
+   "expected": {
+    "horizontal_tension_kn": 0.001,
+    "fairlead_tension_kn": 0.001001,
+    "touchdown_tension_kn": 0.001,
+    "arc_length_m": 44.73253849269008,
+    "horizontal_distance_m": 44.71763360830685,
+    "fairlead_angle_deg": 2.5612782006111927,
+    "catenary_parameter_m": 1000.0000000000001,
+    "grounded_length_m": 5.267461507309918,
+    "vertical_height_m": 1.0
+   }
+  }
+ ]
+}

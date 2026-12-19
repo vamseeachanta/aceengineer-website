@@ -10,7 +10,7 @@ The server opens to outside users in three stages. Stage 1 (internal, now) needs
 
 ## Current state (19 Dec 2026)
 
-- Fifteen read-only tools, no authentication, no outbound calls. Every tool declares `title`, `readOnlyHint: true` and `destructiveHint: false`.
+- Read-only tools only (the count is the length of `tools/list`), no authentication, no outbound calls. Every tool declares `title`, `readOnlyHint: true` and `destructiveHint: false`.
 - Rate limit: 300 anonymous POSTs per minute per IPv4 address or IPv6 /64, and 3,000 per minute per API key, counted in memory on each function instance. Counters reset when an instance starts and are not shared between instances or regions, so the limits are per instance, not global. See "Stage 2 access: built" below.
 - The edge rule recommended in `mcp-server/README.md` (Vercel WAF, 300 requests in 60 s per source IP on POST `/api/mcp`) is configured in the Vercel dashboard, not in this repository. Its status is not visible from here.
 - Optional API keys in `Authorization: Bearer <key>`, switched on by the `MCP_API_KEYS` environment variable. Until the owner sets it, every request is anonymous, as before.
@@ -89,9 +89,11 @@ Never log: IP address, user agent, tool arguments, results, input hash, request 
 
 ### Status line on the /mcp page
 
-- A scheduled GitHub Actions job runs `npm run mcp:smoke` against the live URL every 6 hours.
-- On a change of result (pass to fail or fail to pass) the job writes `assets/data/mcp-status.json` with `status`, `checked_utc`, `tools_passed` and `tools_total`, and opens or closes a GitHub issue. Writing only on change keeps commits rare.
-- The build renders one line under "Server address": "Status: all 15 tools passed the reference check at 06:00 UTC, 12 Jan 2027." On failure: "Status: N of 15 tools failed the last reference check. Results may be unavailable." No uptime percentage until a month of data exists.
+- Built: `.github/workflows/mcp-live-smoke.yml` runs `npm run mcp:smoke` against the live URL every 6 hours and on manual dispatch. A failed run is tried once more after 3 minutes.
+- Each run writes `mcp-status.json` with `status`, `checked_utc`, `tools_passed` and `tools_total` (`scripts/mcp-live-status.js`) and keeps it for 90 days as the workflow artifact `mcp-status`. It commits nothing.
+- When the check starts to fail, the workflow opens one GitHub issue. When it passes again, the workflow closes that issue. The run is red while the server fails.
+- Not built: the status line itself. It changes the /mcp page and needs its own owner-approved issue, which also decides how the page reads the status.
+- Proposed: one line under "Server address": "Status: all N tools passed the reference check at 06:00 UTC, 12 Jan 2027." On failure: "Status: M of N tools failed the last reference check. Results may be unavailable." No uptime percentage until a month of data exists.
 
 ### Invitations
 
@@ -115,7 +117,7 @@ Directories, in order of reach:
 | Anthropic directory (connectors and plugins) | The remote server as a connector and `plugins/aceengineer` as a plugin, from <https://claude.ai/directory/manage> | Paid claude.ai plan; remote HTTPS server; tool titles and read-only hints; tested as a custom connector. [Submission guide](https://claude.com/docs/directory/publish) |
 | MCP Registry (registry.modelcontextprotocol.io) | `server.json` with a `remotes` entry of type `streamable-http` and the live URL, published with `mcp-publisher`. The file is ready at the repository root and not submitted. Raise its `version` together with `package.json` | Name `com.aceengineer/mcp` needs DNS or HTTP verification of aceengineer.com. [Remote servers](https://modelcontextprotocol.io/registry/remote-servers) |
 | OpenAI (ChatGPT apps and connectors) | The remote server | Check the current submission route and requirements at the time of stage 3. |
-| Gemini CLI extensions gallery | A `gemini-extension.json` in a public repository | Optional. |
+| Gemini CLI extensions gallery | A `gemini-extension.json` at the root of a public repository and the topic `gemini-cli-extension` | Optional. The manifest is `plugins/aceengineer/gemini-extension.json`; a listing needs it at a repository root. |
 | Community lists (Smithery, PulseMCP, Glama, mcp.so) | The URL and README | Optional. Several index the MCP Registry automatically. |
 
 ## Owner-only steps

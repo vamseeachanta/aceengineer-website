@@ -1,0 +1,121 @@
+{
+ "tool": "wave_number",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.hydrodynamics.diffraction.long_wave_limits.wavenumber at bb41176db30a370ebfc59edf892e3fd067f7672f (module SHA-256 34ce973c6036dc3d7780b28bac6ca7cb4ecf95670132fcadcc0c365d5e82b50e). wave_number_rad_per_m comes directly from Python with omega = 2 pi / T. The generator calculated the wavelength as 2 pi / k, the phase speed as omega / k, the deep-water wavelength as g T^2 / (2 pi), the shallow-water wavelength as T sqrt(g h) and their ratios. Independent check: a 300-step bisection of g k tanh(k h) = omega^2 agrees with every k within 1e-12 relative. The regime label and warning are tool additions. The zero-depth refusal is a tool check.",
+ "cases": [
+  {
+   "label": "intermediate: 10 s wave in 20 m",
+   "arguments": {
+    "period_s": 10,
+    "water_depth_m": 20
+   },
+   "outcome": {
+    "result": {
+     "wave_number_rad_per_m": 0.05183725263394577,
+     "wavelength_m": 121.20984403916933,
+     "phase_speed_m_s": 12.120984403916932,
+     "angular_frequency_rad_s": 0.6283185307179586,
+     "kh": 1.0367450526789155,
+     "depth_to_wavelength": 0.16500309985991682,
+     "deep_water_wavelength_m": 156.07768226721353,
+     "wavelength_to_deep_water_wavelength": 0.7765994617452829,
+     "wavelength_to_shallow_water_wavelength": 0.865491001345697,
+     "depth_regime": "intermediate"
+    },
+    "warnings": [
+     "The depth is not deep water (h/L is at most 1/2). Use wavelength_m, not deep_water_wavelength_m."
+    ],
+    "references": [
+     "Linear (Airy) wave theory, dispersion relation ω² = g k tanh(k h) (digitalmodel wavenumber)"
+    ]
+   }
+  },
+  {
+   "label": "deep: 8 s wave in 500 m",
+   "arguments": {
+    "period_s": 8,
+    "water_depth_m": 500
+   },
+   "outcome": {
+    "result": {
+     "wave_number_rad_per_m": 0.06290122264668209,
+     "wavelength_m": 99.88971665101666,
+     "phase_speed_m_s": 12.486214581377082,
+     "angular_frequency_rad_s": 0.7853981633974483,
+     "kh": 31.450611323341043,
+     "depth_to_wavelength": 5.005520255371663,
+     "deep_water_wavelength_m": 99.88971665101667,
+     "wavelength_to_deep_water_wavelength": 0.9999999999999999,
+     "wavelength_to_shallow_water_wavelength": 0.1783140048849675,
+     "depth_regime": "deep"
+    },
+    "warnings": [],
+    "references": [
+     "Linear (Airy) wave theory, dispersion relation ω² = g k tanh(k h) (digitalmodel wavenumber)"
+    ]
+   }
+  },
+  {
+   "label": "shallow: 600 s long wave in 50 m",
+   "arguments": {
+    "period_s": 600,
+    "water_depth_m": 50
+   },
+   "outcome": {
+    "result": {
+     "wave_number_rad_per_m": 0.0004729592796070732,
+     "wavelength_m": 13284.833553534574,
+     "phase_speed_m_s": 22.141389255890957,
+     "angular_frequency_rad_s": 0.010471975511965976,
+     "kh": 0.02364796398035366,
+     "depth_to_wavelength": 0.0037636903615323775,
+     "deep_water_wavelength_m": 561879.6561619687,
+     "wavelength_to_deep_water_wavelength": 0.023643556779185216,
+     "wavelength_to_shallow_water_wavelength": 0.9999068121354863,
+     "depth_regime": "shallow"
+    },
+    "warnings": [
+     "The depth is not deep water (h/L is at most 1/2). Use wavelength_m, not deep_water_wavelength_m."
+    ],
+    "references": [
+     "Linear (Airy) wave theory, dispersion relation ω² = g k tanh(k h) (digitalmodel wavenumber)"
+    ]
+   }
+  },
+  {
+   "label": "intermediate with g = 9.81 m/s2: 12 s wave in 30 m",
+   "arguments": {
+    "period_s": 12,
+    "water_depth_m": 30,
+    "gravity_m_s2": 9.81
+   },
+   "outcome": {
+    "result": {
+     "wave_number_rad_per_m": 0.03548977881662992,
+     "wavelength_m": 177.042109494224,
+     "phase_speed_m_s": 14.753509124518665,
+     "angular_frequency_rad_s": 0.5235987755982988,
+     "kh": 1.0646933644988976,
+     "depth_to_wavelength": 0.16945121183714063,
+     "deep_water_wavelength_m": 224.82863880933502,
+     "wavelength_to_deep_water_wavelength": 0.7874535487641493,
+     "wavelength_to_shallow_water_wavelength": 0.8600034600900288,
+     "depth_regime": "intermediate"
+    },
+    "warnings": [
+     "The depth is not deep water (h/L is at most 1/2). Use wavelength_m, not deep_water_wavelength_m."
+    ],
+    "references": [
+     "Linear (Airy) wave theory, dispersion relation ω² = g k tanh(k h) (digitalmodel wavenumber)"
+    ]
+   }
+  },
+  {
+   "label": "refused: zero water depth",
+   "arguments": {
+    "period_s": 10,
+    "water_depth_m": 0
+   },
+   "refused": "Input refused. water_depth_m: must be at least 0.01"
+  }
+ ]
+}

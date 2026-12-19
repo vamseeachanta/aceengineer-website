@@ -9,7 +9,7 @@
 //   2. server/discover (2026-07-28, version in params._meta)
 //   3. tools/list: the tool names equal the tools in the golden fixture
 //   4. tools/call once per tool, using the first result case for that tool in
-//      tests/js/fixtures/mcp-golden.json, compared with the rules of
+//      tests/js/fixtures/mcp-golden/<tool>.json, compared with the rules of
 //      scripts/mcp-live-check.js (numbers within 1e-9 relative)
 // Prints one PASS/FAIL line per check and per tool. Exits 1 on any failure,
 // 2 if the endpoint cannot be reached at all.
@@ -20,7 +20,6 @@
 // the initialize line reports the tier the server gives that key.
 
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -28,7 +27,7 @@ const require = createRequire(import.meta.url);
 const { checkCase, DEFAULT_ENDPOINT } = require('./mcp-live-check.js');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const GOLDEN = path.join(here, '..', 'tests', 'js', 'fixtures', 'mcp-golden.json');
+const GOLDEN = path.join(here, '..', 'tests', 'js', 'fixtures', 'mcp-golden.js');
 const LEGACY_VERSION = '2025-11-25';
 const MODERN_VERSION = '2026-07-28';
 const TIMEOUT_MS = 20000;
@@ -36,7 +35,7 @@ const TIMEOUT_MS = 20000;
 const endpoint = process.argv[2] || DEFAULT_ENDPOINT;
 const apiKey = (process.env.MCP_API_KEY || '').trim();
 const auth = apiKey ? { authorization: `Bearer ${apiKey}` } : {};
-const golden = JSON.parse(readFileSync(GOLDEN, 'utf8'));
+const golden = require(GOLDEN);
 
 let nextId = 0;
 async function rpc(method, params, headers = {}) {

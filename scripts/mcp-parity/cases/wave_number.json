@@ -1,0 +1,80 @@
+{
+ "tool": "wave_number",
+ "not_compared": "Outputs computed only by the Node tool: wavelength, phase speed, depth ratios and regime.",
+ "ported_from": [
+  "digitalmodel.hydrodynamics.diffraction.long_wave_limits.wavenumber"
+ ],
+ "outputs": {
+  "wave_number_rad_per_m": {
+   "rel": 1e-9,
+   "abs": 1e-15,
+   "basis": "same Newton iteration in both engines, converged to 1e-15; differences come from the tanh library only"
+  }
+ },
+ "cases": [
+  {
+   "label": "intermediate: 10 s wave in 20 m",
+   "arguments": {
+    "period_s": 10,
+    "water_depth_m": 20
+   }
+  },
+  {
+   "label": "deep: 8 s wave in 500 m",
+   "arguments": {
+    "period_s": 8,
+    "water_depth_m": 500
+   }
+  },
+  {
+   "label": "shallow: 600 s long wave in 50 m",
+   "arguments": {
+    "period_s": 600,
+    "water_depth_m": 50
+   }
+  },
+  {
+   "label": "intermediate with g = 9.81 m/s2: 12 s wave in 30 m",
+   "arguments": {
+    "period_s": 12,
+    "water_depth_m": 30,
+    "gravity_m_s2": 9.81
+   }
+  },
+  {
+   "label": "made-up 3 s wave in 1.5 m",
+   "arguments": {
+    "period_s": 3,
+    "water_depth_m": 1.5
+   }
+  },
+  {
+   "label": "made-up near the Newton start switch, 10 s in 24.84 m",
+   "arguments": {
+    "period_s": 10,
+    "water_depth_m": 24.84
+   }
+  },
+  {
+   "label": "made-up tsunami period in deep ocean",
+   "arguments": {
+    "period_s": 1200,
+    "water_depth_m": 4000
+   }
+  },
+  {
+   "label": "made-up shortest period, deepest water",
+   "arguments": {
+    "period_s": 0.1,
+    "water_depth_m": 12000
+   }
+  },
+  {
+   "label": "made-up longest period, shallowest water",
+   "arguments": {
+    "period_s": 90000,
+    "water_depth_m": 0.01
+   }
+  }
+ ]
+}

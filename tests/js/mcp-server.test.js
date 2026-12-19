@@ -686,10 +686,15 @@ describe('result envelope', () => {
   test('pipe_burst distinguishes burst pressure from the separate design check', () => {
     const args = golden.cases.find(c => c.tool === 'pipe_burst').arguments;
     const envelope = server().call('pipe_burst', args).structuredContent;
-    expect(envelope.code.ported_from.functions).toEqual(['digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure']);
+    expect(envelope.code.ported_from.functions).toEqual([
+      'digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure',
+      'digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_internal_pressure_check',
+    ]);
     expect(envelope.method.description).toContain('D/t <= 15');
     expect(envelope.assumptions.join(' ')).toContain('digitalmodel selects the thick-wall form at D/t = 15');
-    expect(envelope.assumptions.join(' ')).toMatch(/no burst design factor.*api_internal_pressure_check.*0\.72/i);
+    // Issue #373: the result names no default factor, so a client cannot pick one up from it.
+    expect(envelope.assumptions.join(' ')).toMatch(/no burst design factor.*no default factor/i);
+    expect(envelope.assumptions.join(' ')).not.toMatch(/0\.72/);
     expect(envelope.validity_range.join(' ')).toContain('MPa');
   });
 
@@ -799,7 +804,7 @@ describe('result envelope', () => {
 
   test('mooring_catenary warns when the weight looks like N/m typed as kg/m (#372)', () => {
     const warning = 'The submerged weight is above 700 kg/m, heavier than 200 mm studless chain. '
-      + 'Check that it is in kg/m and not N/m.';
+      + 'Check that it is in kg/m and not N/m. submerged_weight_kn_per_m gives the weight the calculation used.';
     const call = weight => server().call('mooring_catenary', { H: 900, height: 120, length: 900, weight });
     const slip = call(1197).structuredContent;
     expect(slip.warnings).toEqual([warning]);

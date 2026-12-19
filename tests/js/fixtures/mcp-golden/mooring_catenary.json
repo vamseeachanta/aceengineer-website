@@ -1,6 +1,6 @@
 {
  "tool": "mooring_catenary",
- "review_basis": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans. submerged_weight_kn_per_m is the weight converted by hand (kg/m x 9.81 / 1000); digitalmodel does not return it. The warning applies above 700 kg/m: studless chain weighs about 0.0199 d^2 kg/m in air (d in mm; digitalmodel data/marine_engineering/aqwa/chain.csv, mass after OrcaFlex help), about 0.0173 d^2 submerged, so 200 mm chain is about 692 kg/m. The two 84 mm chain cases (issue #372, added 2026-12-19) were generated from digitalmodel main ae8ad2054fa38b4211fb9f009ca659abe693117a through scripts/mcp-parity/adapters/mooring_catenary.py.",
+ "review_basis": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans. submerged_weight_kn_per_m is the weight converted by hand (kg/m x 9.81 / 1000); digitalmodel does not return it. The warning applies above 700 kg/m: studless chain weighs about 0.0199 d^2 kg/m in air (d in mm; digitalmodel data/marine_engineering/aqwa/chain.csv, mass after OrcaFlex help), about 0.0173 d^2 submerged, so 200 mm chain is about 692 kg/m. The two 84 mm chain cases (issue #372, added 2026-12-19) were generated from digitalmodel main ae8ad2054fa38b4211fb9f009ca659abe693117a through scripts/mcp-parity/adapters/mooring_catenary.py. The case at exactly 700 kg/m (not warned) was added from the branch for issue #372 at digitalmodel ae8ad2054fa38b4211fb9f009ca659abe693117a; its fields are solve_catenary output, the same as in the other cases.",
  "cases": [
   {
    "label": "84 mm studless chain, 122.06 kg/m submerged (issue #372)",
@@ -51,7 +51,7 @@
      "submerged_weight_kn_per_m": 9.81
     },
     "warnings": [
-     "The submerged weight is above 700 kg/m, heavier than 200 mm studless chain. Check that it is in kg/m and not N/m."
+     "The submerged weight is above 700 kg/m, heavier than 200 mm studless chain. Check that it is in kg/m and not N/m. submerged_weight_kn_per_m gives the weight the calculation used."
     ],
     "references": [
      "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
@@ -80,7 +80,7 @@
      "submerged_weight_kn_per_m": 9.81
     },
     "warnings": [
-     "The submerged weight is above 700 kg/m, heavier than 200 mm studless chain. Check that it is in kg/m and not N/m."
+     "The submerged weight is above 700 kg/m, heavier than 200 mm studless chain. Check that it is in kg/m and not N/m. submerged_weight_kn_per_m gives the weight the calculation used."
     ],
     "references": [
      "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
@@ -109,7 +109,7 @@
      "submerged_weight_kn_per_m": 9.81
     },
     "warnings": [
-     "The submerged weight is above 700 kg/m, heavier than 200 mm studless chain. Check that it is in kg/m and not N/m."
+     "The submerged weight is above 700 kg/m, heavier than 200 mm studless chain. Check that it is in kg/m and not N/m. submerged_weight_kn_per_m gives the weight the calculation used."
     ],
     "references": [
      "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
@@ -192,8 +192,35 @@
      "submerged_weight_kn_per_m": 11.742569999999999
     },
     "warnings": [
-     "The submerged weight is above 700 kg/m, heavier than 200 mm studless chain. Check that it is in kg/m and not N/m."
+     "The submerged weight is above 700 kg/m, heavier than 200 mm studless chain. Check that it is in kg/m and not N/m. submerged_weight_kn_per_m gives the weight the calculation used."
     ],
+    "references": [
+     "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
+    ]
+   }
+  },
+  {
+   "label": "700 kg/m threshold itself, no warning",
+   "arguments": {
+    "H": 500,
+    "height": 100,
+    "length": 500,
+    "weight": 700
+   },
+   "outcome": {
+    "result": {
+     "horizontal_tension_kn": 500.0,
+     "fairlead_tension_kn": 1186.7,
+     "touchdown_tension_kn": 500.0,
+     "arc_length_m": 156.72396078296643,
+     "horizontal_distance_m": 109.93190001933634,
+     "fairlead_angle_deg": 65.08100619676479,
+     "catenary_parameter_m": 72.811999417504,
+     "grounded_length_m": 343.2760392170336,
+     "vertical_height_m": 100.0,
+     "submerged_weight_kn_per_m": 6.867
+    },
+    "warnings": [],
     "references": [
      "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
     ]

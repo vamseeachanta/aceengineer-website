@@ -1,0 +1,117 @@
+{
+ "tool": "pile_axial_capacity_clay",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.geotechnical.pile_capacity.alpha_method_capacity at bb41176db30a370ebfc59edf892e3fd067f7672f (module SHA-256 ac5c6bdd979d21f56b8e2ff2dce05b566ed6c133ab61d4883b3634cd44d4d05a; piles.py SHA-256 b90b89cfe326b120b62d9058128c574ca00dafab795649177464ad055b17844c). Total, shaft and end bearing, alpha and unit friction come directly from Python with skin_friction renamed to shaft_friction. The generator calculated the strength ratio as Su / sigma_v' and unit end bearing as Nc Su. The first case is the worked example in tests/geotechnical test_pile_capacity_composite.py (alpha 0.7906, shaft 4470.56 kN, end bearing 424.12 kN, total 4894.68 kN). Hand checks of the others: alpha = 0.5 x 2^-0.25 = 0.420448; alpha capped at 1 gives shaft 2400 pi and tip 129.6 pi kN; alpha = 0.5 x 4^-0.25 = 0.353553. Input limits are the ranges in digitalmodel piles.validate_pile_inputs. Warnings and refusal wording are tool additions.",
+ "cases": [
+  {
+   "label": "1 m pile, 30 m in 60 kPa clay",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 30,
+    "undrained_shear_strength_kpa": 60,
+    "effective_overburden_kpa": 150
+   },
+   "outcome": {
+    "result": {
+     "total_capacity_kn": 4894.679727842867,
+     "shaft_friction_kn": 4470.564719608245,
+     "end_bearing_kn": 424.11500823462205,
+     "alpha": 0.7905694150420948,
+     "unit_shaft_friction_kpa": 47.43416490252569,
+     "strength_ratio": 0.4,
+     "unit_end_bearing_kpa": 540
+    },
+    "warnings": [],
+    "references": [
+     "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+    ]
+   }
+  },
+  {
+   "label": "strength ratio of 2, upper branch",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 30,
+    "undrained_shear_strength_kpa": 200,
+    "effective_overburden_kpa": 100
+   },
+   "outcome": {
+    "result": {
+     "total_capacity_kn": 9338.97869588859,
+     "shaft_friction_kn": 7925.262001773184,
+     "end_bearing_kn": 1413.7166941154069,
+     "alpha": 0.42044820762685725,
+     "unit_shaft_friction_kpa": 84.08964152537145,
+     "strength_ratio": 2,
+     "unit_end_bearing_kpa": 1800
+    },
+    "warnings": [],
+    "references": [
+     "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+    ]
+   }
+  },
+  {
+   "label": "strength ratio of 0.2, alpha capped",
+   "arguments": {
+    "outside_diameter_m": 1.2,
+    "embedded_length_m": 50,
+    "undrained_shear_strength_kpa": 40,
+    "effective_overburden_kpa": 200
+   },
+   "outcome": {
+    "result": {
+     "total_capacity_kn": 7946.972776520741,
+     "shaft_friction_kn": 7539.822368615503,
+     "end_bearing_kn": 407.1504079052372,
+     "alpha": 1,
+     "unit_shaft_friction_kpa": 40,
+     "strength_ratio": 0.2,
+     "unit_end_bearing_kpa": 360
+    },
+    "warnings": [
+     "alpha is capped at 1.0 because Su/sigma_v' is below 0.25. Check whether the clay is still consolidating."
+    ],
+    "references": [
+     "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+    ]
+   }
+  },
+  {
+   "label": "strength ratio of 4 with Nc = 8",
+   "arguments": {
+    "outside_diameter_m": 0.762,
+    "embedded_length_m": 20,
+    "undrained_shear_strength_kpa": 120,
+    "effective_overburden_kpa": 30,
+    "bearing_capacity_factor": 8
+   },
+   "outcome": {
+    "result": {
+     "total_capacity_kn": 2469.081341266243,
+     "shaft_friction_kn": 2031.286079326005,
+     "end_bearing_kn": 437.7952619402381,
+     "alpha": 0.3535533905932738,
+     "unit_shaft_friction_kpa": 42.42640687119285,
+     "strength_ratio": 4,
+     "unit_end_bearing_kpa": 960
+    },
+    "warnings": [
+     "Su/sigma_v' is above 3. Check alpha against pile load tests in similar strongly overconsolidated clay."
+    ],
+    "references": [
+     "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+    ]
+   }
+  },
+  {
+   "label": "refused: pile shorter than the method range",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 5,
+    "undrained_shear_strength_kpa": 60,
+    "effective_overburden_kpa": 150
+   },
+   "refused": "Input refused. embedded_length_m: must be at least 10"
+  }
+ ]
+}

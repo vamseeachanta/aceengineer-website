@@ -8,10 +8,11 @@ const MIN_WEIGHT_KN_PER_M = 1e-6;
 // Studless chain weighs about 0.0199 d² kg/m in air (d in mm; digitalmodel
 // data/marine_engineering/aqwa/chain.csv, mass after OrcaFlex help, chain properties),
 // about 0.0173 d² in sea water, so 200 mm chain is about 692 kg/m submerged.
-// A heavier input is more likely N/m typed as kg/m: warn, do not refuse.
+// A heavier input is more likely N/m typed as kg/m (issue #372): warn, do not refuse.
+// The warning does not change the result.
 const HEAVY_WEIGHT_KG_PER_M = 700;
 const HEAVY_WEIGHT_WARNING = 'The submerged weight is above 700 kg/m, heavier than 200 mm studless chain. '
-  + 'Check that it is in kg/m and not N/m.';
+  + 'Check that it is in kg/m and not N/m. submerged_weight_kn_per_m gives the weight the calculation used.';
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
@@ -99,6 +100,7 @@ module.exports = {
     'Screen an inextensible mooring line with horizontal touchdown using LibreTexts §19.3. '
     + 'Returns horizontal reach in m, fairlead tension in kN, angle above horizontal in degrees, suspended and grounded lengths '
     + 'and the submerged weight in kN/m used. '
+    + 'Warns when the weight is above 700 kg/m, a likely weight in N/m typed as kg/m. '
     + 'Refuses lines shorter than the suspended arc. Show the notice in the result word for word.',
   inputSchema,
   crossCheck,

@@ -1,6 +1,6 @@
 {
  "tool": "pipe_burst",
- "review_basis": "Generated 2026-12-12 from digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure at a8084d1dd3ab96177d61352a6a006b7909e46519 (module SHA-256 51afde899b0ee7686f017607a673c6fa3c487a50478a6e633bfd445daecb9970). X65 examples from tests/subsea/pipeline/test_api_rp_1111.py and adjacent binary64 diameters around D/t = 15. The function returns only unfactored burst pressure in MPa. The Python fixture generator derived d_over_t and form from D/t and the <= 15 branch condition. Geometry refusal is a tool check.",
+ "review_basis": "Generated 2026-12-12 from digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure at a8084d1dd3ab96177d61352a6a006b7909e46519 (module SHA-256 51afde899b0ee7686f017607a673c6fa3c487a50478a6e633bfd445daecb9970). X65 examples from tests/subsea/pipeline/test_api_rp_1111.py and adjacent binary64 diameters around D/t = 15. The function returns only unfactored burst pressure in MPa. The Python fixture generator derived d_over_t and form from D/t and the <= 15 branch condition. Geometry refusal is a tool check. Issue #373 (19 Dec 2026): the check cases come from digitalmodel api_internal_pressure_check at ae8ad2054fa38b4211fb9f009ca659abe693117a (main); the tool adds no arithmetic beyond the engine function. Net internal pressure is passed as p_i with p_e = 0. The design factor is the value supplied in the case, not a code value.",
  "cases": [
   {
    "label": "X65, 12.75 in OD, 0.5 in wall",
@@ -103,6 +103,92 @@
    }
   },
   {
+   "label": "check PASS: 12.75 in x 0.5 in X65 at 25 MPa (250 bar), user factor 0.72",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "burst_design_factor": 0.72,
+    "net_internal_pressure_mpa": 25
+   },
+   "outcome": {
+    "result": {
+     "burst_pressure_mpa": 35.96546938775511,
+     "d_over_t": 25.5,
+     "form": "thin_wall",
+     "burst_design_factor": 0.72,
+     "burst_design_factor_source": "supplied by the user",
+     "net_internal_pressure_mpa": 25,
+     "allowable_pressure_mpa": 25.895137959183675,
+     "utilisation": 0.9654321996432456,
+     "pass_fail": "PASS"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel api_burst_pressure)"
+    ]
+   }
+  },
+  {
+   "label": "check FAIL: same pipe at 30 MPa, user factor 0.6",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "burst_design_factor": 0.6,
+    "net_internal_pressure_mpa": 30
+   },
+   "outcome": {
+    "result": {
+     "burst_pressure_mpa": 35.96546938775511,
+     "d_over_t": 25.5,
+     "form": "thin_wall",
+     "burst_design_factor": 0.6,
+     "burst_design_factor_source": "supplied by the user",
+     "net_internal_pressure_mpa": 30,
+     "allowable_pressure_mpa": 21.579281632653064,
+     "utilisation": 1.3902223674862735,
+     "pass_fail": "FAIL"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel api_burst_pressure)"
+    ]
+   }
+  },
+  {
+   "label": "check FAIL with unit warning: 250 bar typed as 250 MPa",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "burst_design_factor": 0.72,
+    "net_internal_pressure_mpa": 250
+   },
+   "outcome": {
+    "result": {
+     "burst_pressure_mpa": 35.96546938775511,
+     "d_over_t": 25.5,
+     "form": "thin_wall",
+     "burst_design_factor": 0.72,
+     "burst_design_factor_source": "supplied by the user",
+     "net_internal_pressure_mpa": 250,
+     "allowable_pressure_mpa": 25.895137959183675,
+     "utilisation": 9.654321996432456,
+     "pass_fail": "FAIL"
+    },
+    "warnings": [
+     "The stated net internal pressure is above the burst pressure. Check that it is in MPa and not bar or psi."
+    ],
+    "references": [
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel api_burst_pressure)"
+    ]
+   }
+  },
+  {
    "label": "refused: zero inside diameter",
    "arguments": {
     "outside_diameter_m": 0.0625,
@@ -111,6 +197,28 @@
     "smts_mpa": 530.9
    },
    "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m"
+  },
+  {
+   "label": "refused: design factor without pressure",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "burst_design_factor": 0.72
+   },
+   "refused": "Input refused. net_internal_pressure_mpa is required when burst_design_factor is given; the pressure check has no default"
+  },
+  {
+   "label": "refused: pressure without design factor",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "net_internal_pressure_mpa": 25
+   },
+   "refused": "Input refused. burst_design_factor is required when net_internal_pressure_mpa is given; the pressure check has no default"
   }
  ]
 }

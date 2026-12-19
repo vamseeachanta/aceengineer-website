@@ -1,0 +1,109 @@
+{
+ "tool": "pile_axial_capacity_clay",
+ "not_compared": "Outputs computed only by the Node tool: strength ratio and unit end bearing.",
+ "ported_from": [
+  "digitalmodel.geotechnical.pile_capacity.alpha_method_capacity"
+ ],
+ "outputs": {
+  "total_capacity_kn": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "shaft_friction_kn": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "end_bearing_kn": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "alpha": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "unit_shaft_friction_kpa": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "1 m pile, 30 m in 60 kPa clay",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 30,
+    "undrained_shear_strength_kpa": 60,
+    "effective_overburden_kpa": 150
+   }
+  },
+  {
+   "label": "strength ratio of 2, upper branch",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 30,
+    "undrained_shear_strength_kpa": 200,
+    "effective_overburden_kpa": 100
+   }
+  },
+  {
+   "label": "strength ratio of 0.2, alpha capped",
+   "arguments": {
+    "outside_diameter_m": 1.2,
+    "embedded_length_m": 50,
+    "undrained_shear_strength_kpa": 40,
+    "effective_overburden_kpa": 200
+   }
+  },
+  {
+   "label": "strength ratio of 4 with Nc = 8",
+   "arguments": {
+    "outside_diameter_m": 0.762,
+    "embedded_length_m": 20,
+    "undrained_shear_strength_kpa": 120,
+    "effective_overburden_kpa": 30,
+    "bearing_capacity_factor": 8
+   }
+  },
+  {
+   "label": "branch point, strength ratio of 1",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 30,
+    "undrained_shear_strength_kpa": 100,
+    "effective_overburden_kpa": 100
+   }
+  },
+  {
+   "label": "cap point, strength ratio of 0.25",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 30,
+    "undrained_shear_strength_kpa": 50,
+    "effective_overburden_kpa": 200
+   }
+  },
+  {
+   "label": "made-up 2.134 m pile",
+   "arguments": {
+    "outside_diameter_m": 2.134,
+    "embedded_length_m": 85,
+    "undrained_shear_strength_kpa": 95,
+    "effective_overburden_kpa": 310
+   }
+  },
+  {
+   "label": "smallest pile in the weakest clay",
+   "arguments": {
+    "outside_diameter_m": 0.3,
+    "embedded_length_m": 10,
+    "undrained_shear_strength_kpa": 10,
+    "effective_overburden_kpa": 10
+   }
+  }
+ ]
+}

@@ -76,8 +76,11 @@ function compute(args) {
   const p = persistence(series, args.hs_limit_m, step);
   const viable = p.windows.filter(w => w >= required);
   const recordHours = series.length * step;
-  const viableHours = viable.reduce((sum, hours) => sum + hours, 0);
-  const workability = (100 * viableHours) / recordHours;
+  // Workability: share of record time with Hs at or below the limit, as
+  // digitalmodel.weather_window.workflow.assess_weather_window. Window
+  // length is checked separately (operation_fits_a_window).
+  const calmHours = p.windows.reduce((sum, hours) => sum + hours, 0);
+  const workability = (100 * calmHours) / recordHours;
   const hasWindow = viable.length > 0;
   const workabilityOk = target === null || workability >= target;
   return {
@@ -94,7 +97,7 @@ function compute(args) {
       p90_window_hours: p.p90,
     },
     method: 'A window is an unbroken run with Hs at or below the limit. Workability is the percentage '
-      + 'of all record hours in windows at least as long as the required duration. PASS '
+      + 'of record hours with Hs at or below the limit, whatever the window length. PASS '
       + 'needs one window at least as long as the operation and, when given, the workability target.',
     references: [
       'DNVGL-ST-N001 (June 2016), Marine operations and marine warranty, Sec. 2.6.7.1 (usual duration limits)',
@@ -102,7 +105,7 @@ function compute(args) {
     citations: [{
       code_id: 'dnvgl-st-n001', publisher: 'DNV GL (now DNV)', revision: '2016-06', section: '2.6.7.1',
       wiki_path: 'wikis/engineering-standards/wiki/standards/dnvgl-st-n001.md', source_sibling: 'generic',
-      note: 'Usual duration limits for weather-restricted operations. The percentage of hours in qualifying windows is a screening metric.',
+      note: 'Usual duration limits for weather-restricted operations. Workability as the percentage of hours with Hs at or below the limit is a screening metric.',
     }],
     assumptions: [
       'Each point holds for one time step.',
@@ -130,7 +133,7 @@ module.exports = {
   description:
     'Count the calm windows (unbroken runs with Hs at or below a limit) in a short significant wave height '
     + 'series and check whether a marine operation of a given duration fits one. Takes at most 300 Hs points '
-    + 'at a constant time step. Returns window statistics, percentage of record hours in qualifying windows, '
+    + 'at a constant time step. Returns window statistics, workability (percentage of record hours with Hs at or below the limit), '
     + 'and PASS or FAIL against the duration and optional workability target. No forecast-uncertainty factor or '
     + 'contingency is added. Do not shorten, resample or fill in a longer series to make it fit. Show the '
     + 'notice in the result word for word.',

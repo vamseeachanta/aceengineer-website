@@ -10,7 +10,7 @@
  "generator": "scripts/mcp-parity/generate.py",
  "not_compared": {
   "bsee_production_lookup": "No digitalmodel port; the tool reads a bundled BSEE snapshot.",
-  "outputs computed only by the Node tool": "D/t and wall form (pipe_burst, pipe_collapse), yield pressure (pipe_collapse), coated diameter and masses per metre (submerged_pipe_weight), installed anode mass, fatigue life in years, the decline forecast, EUR and volumes, notices, warnings and references. digitalmodel returns none of these, so a Python value would be adapter arithmetic, not the engine."
+  "outputs computed only by the Node tool": "D/t and wall form (pipe_burst, pipe_collapse), yield pressure (pipe_collapse), coated diameter and masses per metre (submerged_pipe_weight), the echoed coefficients (berthing_energy), installed anode mass, fatigue life in years, the decline forecast, EUR and volumes, notices, warnings and references. digitalmodel returns none of these, so a Python value would be adapter arithmetic, not the engine."
  },
  "known_drift": {},
  "tools": {
@@ -2870,6 +2870,128 @@
       "inertia_n_per_m": 362.97176121413077,
       "total_horizontal_n_per_m": -635.2722387858691,
       "lift_n_per_m": 748.6830000000001
+     }
+    }
+   ]
+  },
+  "berthing_energy": {
+   "ported_from": [
+    "digitalmodel.tug.fendering.berthing_energy"
+   ],
+   "outputs": {
+    "berthing_energy_kj": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+    },
+    "fender_rated_energy_kj": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+    },
+    "utilisation": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+    },
+    "adequate": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "boolean; must be equal"
+    }
+   },
+   "cases": [
+    {
+     "label": "50000 t at 0.15 m/s with default coefficients",
+     "arguments": {
+      "displacement_t": 50000,
+      "approach_speed_m_s": 0.15,
+      "fender_rated_energy_kj": 700
+     },
+     "expected": {
+      "berthing_energy_kj": 590.625,
+      "fender_rated_energy_kj": 700,
+      "utilisation": 0.84375,
+      "adequate": true
+     }
+    },
+    {
+     "label": "same vessel with supplied coefficients, fender too small",
+     "arguments": {
+      "displacement_t": 50000,
+      "approach_speed_m_s": 0.15,
+      "fender_rated_energy_kj": 400,
+      "mass_coefficient": 1.7,
+      "eccentricity_coefficient": 0.5,
+      "softness_coefficient": 0.96
+     },
+     "expected": {
+      "berthing_energy_kj": 459.0,
+      "fender_rated_energy_kj": 400,
+      "utilisation": 1.1475,
+      "adequate": false
+     }
+    },
+    {
+     "label": "energy equal to the rated energy is adequate",
+     "arguments": {
+      "displacement_t": 800,
+      "approach_speed_m_s": 0.5,
+      "fender_rated_energy_kj": 100,
+      "mass_coefficient": 1,
+      "eccentricity_coefficient": 1,
+      "softness_coefficient": 1
+     },
+     "expected": {
+      "berthing_energy_kj": 100.0,
+      "fender_rated_energy_kj": 100,
+      "utilisation": 1.0,
+      "adequate": true
+     }
+    },
+    {
+     "label": "made-up 5000 t tug-assisted vessel",
+     "arguments": {
+      "displacement_t": 5000,
+      "approach_speed_m_s": 0.3,
+      "fender_rated_energy_kj": 150,
+      "mass_coefficient": 1.6
+     },
+     "expected": {
+      "berthing_energy_kj": 251.99999999999997,
+      "fender_rated_energy_kj": 150,
+      "utilisation": 1.6799999999999997,
+      "adequate": false
+     }
+    },
+    {
+     "label": "made-up 320000 t tanker",
+     "arguments": {
+      "displacement_t": 320000,
+      "approach_speed_m_s": 0.1,
+      "fender_rated_energy_kj": 2500,
+      "mass_coefficient": 1.8,
+      "eccentricity_coefficient": 0.6
+     },
+     "expected": {
+      "berthing_energy_kj": 1728.0000000000002,
+      "fender_rated_energy_kj": 2500,
+      "utilisation": 0.6912,
+      "adequate": true
+     }
+    },
+    {
+     "label": "zero approach speed",
+     "arguments": {
+      "displacement_t": 50000,
+      "approach_speed_m_s": 0,
+      "fender_rated_energy_kj": 700
+     },
+     "expected": {
+      "berthing_energy_kj": 0.0,
+      "fender_rated_energy_kj": 700,
+      "utilisation": 0.0,
+      "adequate": true
      }
     }
    ]

@@ -362,11 +362,23 @@ def sling_tension(a):
     }
 
 
+def berthing_energy(a):
+    from digitalmodel.tug.fendering import berthing_energy as engine
+
+    r = engine(**a)
+    return {
+        "berthing_energy_kj": r.berthing_energy_kj,
+        "fender_rated_energy_kj": r.fender_rated_energy_kj,
+        "utilisation": r.utilisation,
+        "adequate": r.adequate,
+    }
+
+
 ADAPTERS = {f.__name__: f for f in (
     sn_fatigue_life, weather_window, cathodic_protection_anode_design, decline_and_eur,
     pipe_burst, pipe_collapse, corrosion_capacity, submerged_pipe_weight,
     morison_pipe_loads, mooring_catenary, scatter_workability, stability_weight,
-    sling_tension,
+    sling_tension, berthing_energy,
 )}
 
 

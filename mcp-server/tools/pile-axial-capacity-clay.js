@@ -86,4 +86,25 @@ module.exports = {
   source: 'mcp-server/tools/pile-axial-capacity-clay.js',
   links: {},
   example: { outside_diameter_m: 1, embedded_length_m: 30, undrained_shear_strength_kpa: 60, effective_overburden_kpa: 150 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    instructions: {
+      text: 'API RP 2GEO axial pile capacity in one clay layer',
+    },
+    label: {
+      text: 'pile capacity in clay',
+      intro: 'estimate the axial capacity of a pile in clay',
+    },
+    page: {
+      summary:
+        'Ultimate, unfactored axial capacity in kN of a driven pile in one clay layer, with shaft '
+        + 'friction, end bearing and alpha. End bearing uses the gross tip area, so the pile must be '
+        + 'closed-ended or fully plugged. Layered soil and sand are not covered.',
+      basis: 'API RP 2GEO Section 7.3 as implemented by digitalmodel',
+      example:
+        'What is the ultimate axial capacity of a 1 m diameter plugged pile embedded 30 m in clay with '
+        + 'an undrained shear strength of 60 kPa and an effective overburden stress of 150 kPa? Split it '
+        + 'into shaft friction and end bearing.',
+    },
+  },
 };

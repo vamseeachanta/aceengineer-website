@@ -7,7 +7,7 @@ This repository builds https://aceengineer.com: the company pages, the blog, cas
 1. Work in a branch. Edit the source in `content/` or `assets/`. Never edit `dist/`.
 2. Build the site: `npm ci && npm run build`.
 3. Preview it: `npm run serve`.
-4. Run the tests: `npm test -- --runInBand`.
+4. Run the tests: `npm test`.
 5. Open a pull request. CI runs the full check (`.github/workflows/ci.yml`).
 6. After the merge, check the live page.
 

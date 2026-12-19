@@ -235,4 +235,31 @@ module.exports = {
     design_life_years: 25,
     allowable_damage: 1,
   },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 1,
+    instructions: {
+      rank: 1,
+      text: 'DNV-RP-C203 S-N fatigue',
+    },
+    label: {
+      rank: 1,
+      text: 'fatigue',
+      intro: 'screen a weld for fatigue',
+    },
+    page: {
+      rank: 1,
+      summary:
+        'Miner damage for a welded steel detail from a stress-range histogram, including the thickness '
+        + 'correction (t<sub>ref</sub> = 25 mm). Fatigue life is the time to reach the specified '
+        + 'allowable damage, which already includes the design fatigue factor. Covers classes B1 to W3 '
+        + 'in air, seawater with cathodic protection, or free corrosion. Excludes tubular joints and '
+        + 'low-cycle fatigue.',
+      basis: 'DNV-RP-C203 (2011), Tables 2-1 to 2-3',
+      example:
+        'Using the AceEngineer tools, check the fatigue life of a DNV-RP-C203 class F weld in air, 25 '
+        + 'mm plate, with 10,000 cycles a year at 90 MPa, for a 25-year design life and an allowable '
+        + 'damage of 1.0.',
+    },
+  },
 };

@@ -1,0 +1,98 @@
+name: MCP live check
+
+# Runs the smoke test against the live MCP server every 6 hours and on demand,
+# keeps the result as the artifact mcp-status, opens one issue when the check
+# starts to fail and closes it when the check passes again. The open issue is the
+# only stored state: nothing is committed and the /mcp page does not change.
+# On a pull request that changes these files it runs the check but writes no issue.
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/mcp-live-status.js
+      - .github/workflows/mcp-live-smoke.yml
+
+# One run at a time, so two runs cannot both open an issue.
+concurrency:
+  group: mcp-live-smoke-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Live MCP check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # A second try after 3 minutes separates a deployment in progress or a short
+      # network fault from a real failure.
+      - name: Run smoke test
+        id: smoke
+        run: |
+          set +e
+          npm run --silent mcp:smoke > smoke.txt 2>&1
+          code=$?
+          if [ "$code" -ne 0 ]; then
+            cat smoke.txt
+            echo "First try failed with exit code $code. Trying again in 3 minutes."
+            sleep 180
+            npm run --silent mcp:smoke > smoke.txt 2>&1
+            code=$?
+          fi
+          cat smoke.txt
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Write status file and decide on the issue
+        id: status
+        env:
+          CODE: ${{ steps.smoke.outputs.code }}
+        run: |
+          set -euo pipefail
+          gh issue list --state open --limit 1000 --json number,title,author > issues.json
+          node scripts/mcp-live-status.js --output smoke.txt --exit-code "$CODE" \
+            --issues issues.json --out mcp-status.json --issue-body issue.md | tee -a "$GITHUB_OUTPUT"
+          cat mcp-status.json
+
+      - name: Upload status file
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-status
+          path: mcp-status.json
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Open the status issue
+        if: github.event_name != 'pull_request' && steps.status.outputs.action == 'open'
+        run: |
+          title="$(node -p "require('./scripts/mcp-live-status.js').ISSUE_TITLE")"
+          gh issue create --title "$title" --body-file issue.md
+
+      - name: Close the status issue
+        if: github.event_name != 'pull_request' && steps.status.outputs.action == 'close'
+        env:
+          ISSUE: ${{ steps.status.outputs.issue }}
+        run: gh issue close "$ISSUE" --comment "The live check passes again."
+
+      # The run is red while the server fails, after the issue step above.
+      - name: Report the result
+        env:
+          STATUS: ${{ steps.status.outputs.status }}
+        run: test "$STATUS" = pass

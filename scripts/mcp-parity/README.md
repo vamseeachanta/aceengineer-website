@@ -10,18 +10,26 @@ same arguments. It runs in pull-request CI as the job "MCP parity with digitalmo
 
 | File | Content |
 |---|---|
-| `scripts/mcp-parity/cases.json` | Case inputs, per-output tolerances with their basis, `not_compared`, `known_drift` |
-| `scripts/mcp-parity/generate.py` | Runs each case through digitalmodel and writes the fixture |
-| `tests/parity/mcp-parity.json` | Generated: cases, expected values, digitalmodel commit |
+| `scripts/mcp-parity/cases/<tool>.json` | One tool: case inputs, per-output tolerances with their basis, optional `not_compared` and `known_drift` |
+| `scripts/mcp-parity/cases/_fixture.json` | Shared header: `about`, `not_compared`, `known_drift` |
+| `scripts/mcp-parity/adapters/<tool>.py` | One tool: the function, named after the tool, that calls digitalmodel |
+| `scripts/mcp-parity/generate.py` | Runs each case through digitalmodel and writes the fixture (`--tool <tool>` for one tool) |
+| `tests/parity/mcp-parity/<tool>.json` | Generated: cases, expected values, digitalmodel commit |
+| `tests/parity/fixture.js` | Assembles a per-tool directory into one fixture |
 | `tests/parity/compare.js` | Runs the cases through the Node server and compares |
 | `tests/parity/mcp-parity.test.js` | The check (`npm run test:mcp-parity`) |
 | `scripts/mcp-parity/report.js` | Per-tool table of values compared and largest difference |
 
+Tools ported from [worldenergydata](https://github.com/vamseeachanta/worldenergydata) use
+`cases-worldenergydata.json`, `generate_worldenergydata.py` and
+`tests/parity/mcp-parity-worldenergydata.json` with the same rules and the same comparison.
+The command to regenerate them is in the script.
+
 ## Rules
 
-- Inputs are public reference cases (from `tests/js/fixtures/mcp-golden.json`) or made up.
+- Inputs are public reference cases (from `tests/js/fixtures/mcp-golden/<tool>.json`) or made up.
 - Expected values come only from digitalmodel main, never from the Node implementation.
-  Each adapter in `generate.py` passes the arguments to the function named in the tool's
+  Each adapter in `adapters/<tool>.py` passes the arguments to the function named in the tool's
   `portedFrom`, then renames fields and converts units. It does no other arithmetic.
   Outputs that digitalmodel does not return are listed under `not_compared`.
 - A numeric output passes when `|node - python| <= max(abs, rel * max(|node|, |python|))`.
@@ -29,7 +37,8 @@ same arguments. It runs in pull-request CI as the job "MCP parity with digitalmo
   closed-form arithmetic (rel 1e-9) or the rounding each engine applies.
 - `known_drift` lists outputs that differ today, each with an open issue. Any other
   difference fails the check. A listed output that stops differing also fails, until the
-  entry is removed from `cases.json` and the fixture is regenerated.
+  entry is removed from `cases/<tool>.json` and the fixture is regenerated.
+- One file per tool keeps tool pull requests from editing a shared file.
 
 ## Regenerate
 
@@ -39,7 +48,7 @@ From the repository root, with a clean checkout of digitalmodel `main` next to t
 git -C ../digitalmodel fetch origin main && git -C ../digitalmodel checkout --detach origin/main
 uv sync --frozen --project ../digitalmodel --python 3.12
 uv run --frozen --project ../digitalmodel --python 3.12 \
-    python scripts/mcp-parity/generate.py --digitalmodel ../digitalmodel
+    python scripts/mcp-parity/generate.py --digitalmodel ../digitalmodel   # add --tool <tool> for one tool
 npm run test:mcp-parity
 node scripts/mcp-parity/report.js --all
 ```

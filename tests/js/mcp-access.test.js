@@ -6,7 +6,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { createHandler, TOOLS } = require('../../mcp-server/server');
 const access = require('../../mcp-server/access');
-const golden = require('./fixtures/mcp-golden.json');
+const golden = require('./fixtures/mcp-golden');
 
 const SCRIPT = path.join(__dirname, '..', '..', 'scripts', 'mcp-keys.mjs');
 const JSON_HEADERS = { 'content-type': 'application/json' };

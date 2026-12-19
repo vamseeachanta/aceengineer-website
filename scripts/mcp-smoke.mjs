@@ -15,6 +15,9 @@
 // 2 if the endpoint cannot be reached at all.
 //
 // Behind an HTTPS proxy, run with NODE_USE_ENV_PROXY=1 (Node 22.21 or later).
+//
+// With MCP_API_KEY set, every request sends "Authorization: Bearer <key>" and
+// the initialize line reports the tier the server gives that key.
 
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -31,6 +34,8 @@ const MODERN_VERSION = '2026-07-28';
 const TIMEOUT_MS = 20000;
 
 const endpoint = process.argv[2] || DEFAULT_ENDPOINT;
+const apiKey = (process.env.MCP_API_KEY || '').trim();
+const auth = apiKey ? { authorization: `Bearer ${apiKey}` } : {};
 const golden = JSON.parse(readFileSync(GOLDEN, 'utf8'));
 
 let nextId = 0;
@@ -42,6 +47,7 @@ async function rpc(method, params, headers = {}) {
     headers: {
       'content-type': 'application/json',
       accept: 'application/json, text/event-stream',
+      ...auth,
       ...headers,
     },
     body: JSON.stringify({ jsonrpc: '2.0', id: nextId, method, ...(params ? { params } : {}) }),
@@ -96,7 +102,10 @@ async function main() {
     if (!result || !result.serverInfo || !result.capabilities || !result.capabilities.tools) {
       throw new Error('reply lacks serverInfo or tools capability');
     }
-    return `protocol ${result.protocolVersion}, server ${result.serverInfo.name} ${result.serverInfo.version}, ${ms} ms`;
+    const tier = result._meta && result._meta['com.aceengineer/tier'];
+    if (apiKey && !tier) throw new Error('MCP_API_KEY is set but the reply names no tier');
+    return `protocol ${result.protocolVersion}, server ${result.serverInfo.name} ${result.serverInfo.version}, `
+      + `tier ${tier || 'free'}, ${ms} ms`;
   });
   if (!reachable) {
     console.log('Endpoint not reachable or not an MCP server. Stopping.');

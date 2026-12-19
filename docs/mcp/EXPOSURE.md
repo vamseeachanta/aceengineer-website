@@ -11,11 +11,37 @@ The server opens to outside users in three stages. Stage 1 (internal, now) needs
 ## Current state (19 Dec 2026)
 
 - Fourteen read-only tools, no authentication, no outbound calls. Every tool declares `title`, `readOnlyHint: true` and `destructiveHint: false`.
-- Rate limit: 300 POSTs per minute per IPv4 address or IPv6 /64, counted in memory on each function instance. Counters reset when an instance starts and are not shared between instances or regions, so the limit is per instance, not global.
+- Rate limit: 300 anonymous POSTs per minute per IPv4 address or IPv6 /64, and 3,000 per minute per API key, counted in memory on each function instance. Counters reset when an instance starts and are not shared between instances or regions, so the limits are per instance, not global. See "Stage 2 access: built" below.
 - The edge rule recommended in `mcp-server/README.md` (Vercel WAF, 300 requests in 60 s per source IP on POST `/api/mcp`) is configured in the Vercel dashboard, not in this repository. Its status is not visible from here.
-- Application log per tool call: tool name, duration and status. The input hash is returned to the caller and not logged. Vercel keeps its own request logs, which include the client IP.
+- Optional API keys in `Authorization: Bearer <key>`, switched on by the `MCP_API_KEYS` environment variable. Until the owner sets it, every request is anonymous, as before.
+- Application log per tool call: tool name, tier, duration, success and status, plus a keyed daily hash of the client network. The input hash is returned to the caller and not logged. Vercel keeps its own request logs, which include the client IP.
 - The /mcp page has no status line.
 - `claude plugin validate --strict` passes for the marketplace and the plugin. The directory profile warns that the plugin has no icon and the repository has no licence file.
+
+## Stage 2 access: built (19 Dec 2026)
+
+The function side of stage 2 access is in `mcp-server/access.js` and `mcp-server/server.js`. Nothing changes for current clients until the owner sets the environment variables below, except that a 429 reply now carries a JSON-RPC error body and a `Retry-After` of the seconds left in the minute (up to 60) instead of a plain JSON message and a fixed 60.
+
+What is built:
+
+- **Per-IP limit for anonymous calls.** 300 POSTs per minute per IPv4 address or IPv6 /64 on each function instance, set by `MCP_RATE_LIMIT_ANON`. Above it: HTTP 429, `Retry-After`, and a JSON-RPC error with code -32029 and `data` giving the tier, limit and seconds to wait.
+- **Optional API key.** `Authorization: Bearer <key>`. Keys look like `ace_7f3a2c_<43 random characters>`, where `7f3a2c` is the key ID. The server holds only `MCP_API_KEYS`, a comma-separated list of `<key_id>:<tier>:<sha256 of the key>`, and compares hashes in constant time. A valid key gets 3,000 POSTs per minute per key on each instance (`MCP_RATE_LIMIT_KEY`), counted per key and not per address, and the reply carries `"_meta": {"com.aceengineer/tier": "<tier>"}`. An unknown or removed key, or a header with another scheme, gets HTTP 401 with JSON-RPC error -32001 and is not downgraded to the free tier. Refused keys spend the address's anonymous allowance. With `MCP_API_KEYS` unset or blank, keys are off and the header is ignored. Anonymous reply bodies have no tier field and are unchanged.
+- **Usage log.** One JSON line per tool call through `console.log`, which Vercel keeps in its function logs: `{"event":"mcp_tool_call","tool":"pipe_burst","tier":"free","ok":true,"status":"ok","duration_ms":1,"ip_hash":"3f9c0a17b2de"}`. Keyed calls add `key_id` (`k_7f3a2c`). `ip_hash` is 12 hex characters of HMAC-SHA256 over the UTC date and the address (IPv4) or /64 (IPv6), keyed with `MCP_LOG_SALT`. It counts distinct clients in a day without holding the address, cannot be reversed without the salt, and changes every day. Refusals log `mcp_rate_limited` and `mcp_auth_failed` lines with the same fields. No inputs, results, input hash, headers or addresses are logged; a test runs every golden case and checks this.
+- **Key script.** `node scripts/mcp-keys.mjs mint --tier paid` prints a new key, its ID and the `MCP_API_KEYS` entry. `node scripts/mcp-keys.mjs hash --tier paid < key.txt` rebuilds the entry for an existing key.
+- **Smoke test with a key.** `MCP_API_KEY=<key> npm run mcp:smoke` sends the key and prints the tier on the `initialize` line.
+- **Tests.** `tests/js/mcp-access.test.js`: anonymous limit, burst of 400, configured limits, no header, valid key in both protocol eras, key limit, unknown key, revoked key, wrong scheme, keys switched off, malformed key list, CORS, log fields and the no-inputs-in-logs check, and the key script.
+
+Not built in this step: the shared counter store (limits stay per instance), the `client`, `method` and `protocol` log fields (the server is stateless and sees `clientInfo` only on `initialize`), daily aggregation, and the status line on the /mcp page. If the server moves to Cloud Run (`docs/mcp/ONE-ENGINE.md`, open in pull request #282), the same environment variables and rules carry over and `access.js` is the reference for the port.
+
+### Owner steps in Vercel
+
+Project settings, Environment Variables, Production. Mark each as Sensitive. A change takes effect on the next deployment.
+
+1. `MCP_LOG_SALT`: a random secret of at least 16 characters, for example the output of `openssl rand -hex 32`. Set it before the first invitation so the log hash is stable across instances for the day. Without it each instance uses its own random salt.
+2. `MCP_API_KEYS`: for each paid user, run `node scripts/mcp-keys.mjs mint --tier paid` on your own machine, send the key to the user by a private channel, and add the printed entry to the list, separated by commas. Record the key ID against the user outside this repository. To revoke a key, delete its entry and redeploy.
+3. `MCP_RATE_LIMIT_ANON` and `MCP_RATE_LIMIT_KEY`: leave unset for 300 and 3,000 per minute, or set whole numbers once prices and tier limits are decided.
+4. Vercel WAF: the edge rule of 300 requests per 60 s per IP would also cap keyed users. Limit the rule to requests without an `Authorization` header, or add a second, higher rule for requests that have one.
+5. After the deployment, run `npm run mcp:smoke` and `MCP_API_KEY=<a test key> npm run mcp:smoke`. The second should show `tier paid` on the initialize line. Then revoke the test key.
 
 ## Stage 1: internal (now)
 

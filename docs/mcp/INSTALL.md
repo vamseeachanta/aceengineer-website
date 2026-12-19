@@ -130,11 +130,11 @@ Sources: [Gemini CLI: MCP servers](https://geminicli.com/docs/tools/mcp-server/)
 |---|---|
 | Transport | Streamable HTTP (not SSE) |
 | URL | `https://www.aceengineer.com/api/mcp` |
-| Authentication | None |
+| Authentication | None for the free tier. Invited users with an API key send `Authorization: Bearer <key>` |
 | Protocol versions | 2026-07-28 (`server/discover`, version in `params._meta`); 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05 through `initialize` |
 | Request | One JSON-RPC message per POST, `Content-Type: application/json`, body up to 64 KiB |
 | Reply | One `application/json` body. No sessions, no `Mcp-Session-Id`, no event stream |
-| Limit | 300 POSTs per minute per IPv4 address or IPv6 /64 on each function instance; HTTP 429 with `Retry-After: 60` above it |
+| Limit | Free tier: 300 POSTs per minute per IPv4 address or IPv6 /64 on each function instance. With a key: 3,000 per minute per key on each instance. Above the limit: HTTP 429, a JSON-RPC error and `Retry-After` in seconds |
 
 Raw check from a terminal:
 

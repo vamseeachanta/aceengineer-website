@@ -1,8 +1,9 @@
 """Compare the Node MCP tools with digitalmodel over their whole input ranges.
 
 sweep.js samples arguments for each tool and runs them through the Node server. This
-script runs the same arguments through the digitalmodel adapters in generate.py and
-applies the tolerances in tests/parity/mcp-parity/<tool>.json.
+script runs the same arguments through the digitalmodel adapters in
+scripts/mcp-parity/adapters/<tool>.py and applies the tolerances in
+tests/parity/mcp-parity/<tool>.json.
 
 It exits 1 when a value differs, when a tool answers an input that digitalmodel
 refuses, when a tool's calculation fails instead of refusing the input, or when a
@@ -52,6 +53,8 @@ class Adapters(dict):
     def __missing__(self, tool):
         self[tool] = generate.load_adapter(tool)
         return self[tool]
+
+
 COLUMNS = ("same", "node refuses", "node fails", "engine refuses", "differs")
 FAILURES = ("node fails", "engine refuses", "differs")
 

@@ -797,6 +797,19 @@ describe('result envelope', () => {
     expect(result.arc_length_m + result.grounded_length_m).toBe(args.length);
   });
 
+  test('mooring_catenary warns when the weight looks like N/m typed as kg/m (#372)', () => {
+    const warning = 'The submerged weight is above 700 kg/m, heavier than 200 mm studless chain. '
+      + 'Check that it is in kg/m and not N/m.';
+    const call = weight => server().call('mooring_catenary', { H: 900, height: 120, length: 900, weight });
+    const slip = call(1197).structuredContent;
+    expect(slip.warnings).toEqual([warning]);
+    expect(slip.result.submerged_weight_kn_per_m).toBeCloseTo(1197 * 9.81 / 1000, 12);
+    expect(slip.result.fairlead_tension_kn).toBeGreaterThan(0);
+    expect(call(700).structuredContent.warnings).toEqual([]);
+    expect(call(700.001).structuredContent.warnings).toEqual([warning]);
+    expect(call(122.06).structuredContent.warnings).toEqual([]);
+  });
+
   test('mooring_catenary refuses non-finite arithmetic even when called directly', () => {
     const tool = TOOLS.find(t => t.name === 'mooring_catenary');
     expect(() => tool.compute({ ...tool.example, H: NaN })).toThrow(/numeric range/);

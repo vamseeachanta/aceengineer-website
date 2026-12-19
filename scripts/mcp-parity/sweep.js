@@ -8,6 +8,7 @@
 
 const { createHandler, TOOLS } = require('../../mcp-server/server');
 const { loadToolDir } = require('../../tests/parity/fixture');
+
 const fixture = loadToolDir(require('node:path').join(__dirname, '..', '..', 'tests', 'parity', 'mcp-parity'));
 
 function generator(seed) { // mulberry32

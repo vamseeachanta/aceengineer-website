@@ -1,6 +1,6 @@
 {
  "tool": "stability_weight",
- "review_basis": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific.",
+ "review_basis": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific. Issue #374 (19 Dec 2026): Equations (3.38) and (3.39) were read in DNV-RP-F109, October 2010 as amended November 2011, Section 3.6.2, with the limits on passive resistance in 3.6.1. The safety factor is an input and is not compared with Tables 3-5 to 3-8. Hand check of the first case: 1.25 x (200 + 0.5 x 100) / (0.5 x 600) = 1.0417, 1.25 x 100 / 600 = 0.2083, required weight 1.25 x 250 / 0.5 = 625 N/m.",
  "cases": [
   {
    "label": "lateral shortfall without passive resistance",

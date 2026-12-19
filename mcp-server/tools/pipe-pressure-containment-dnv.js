@@ -126,4 +126,27 @@ module.exports = {
     outside_diameter_m: 0.3239, wall_thickness_m: 0.01905, smys_mpa: 448, smts_mpa: 531, safety_class: 'normal',
     fabrication_tolerance_pct: 12.5, corrosion_allowance_m: 0.003, design_pressure_mpa: 25,
   },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    instructions: {
+      text: 'DNV-ST-F101 burst resistance and MAOP for pressure containment',
+    },
+    label: {
+      text: 'DNV pressure containment',
+      intro: 'check DNV pressure containment',
+    },
+    page: {
+      summary:
+        'Burst resistance p<sub>b</sub>(t<sub>1</sub>) in MPa after fabrication tolerance, corrosion '
+        + 'allowance and temperature de-rating, and MAOP for the low, normal or high safety class. With '
+        + 'a design pressure, the result adds its ratio to MAOP. No external pressure is credited. Use '
+        + 'it beside <code>pipe_burst</code> to compare the two codes for one pipe.',
+      basis: 'DNV-ST-F101 Section 5 as implemented by digitalmodel',
+      example:
+        'For an X65 pipe with an outside diameter of 0.3239 m and a 0.01905 m wall (SMYS 448 MPa, SMTS '
+        + '531 MPa), what is the DNV-ST-F101 burst resistance and MAOP in the normal safety class with a '
+        + '12.5% fabrication tolerance and a 3 mm corrosion allowance? Is a 25 MPa design pressure '
+        + 'within MAOP?',
+    },
+  },
 };

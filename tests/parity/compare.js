@@ -1,13 +1,15 @@
 'use strict';
 
-// Runs every case in mcp-parity.json through the Node MCP server (tools/call via the
+// Runs every case in mcp-parity/<tool>.json through the Node MCP server (tools/call via the
 // same handler the Vercel function uses) and compares the result with the values the
 // digitalmodel Python engine produced. No dependencies beyond Node's standard library.
 
 const path = require('node:path');
 const { createHandler } = require('../../mcp-server/server');
 
-const FIXTURE = path.join(__dirname, 'mcp-parity.json');
+const { loadToolDir } = require('./fixture');
+
+const FIXTURE = path.join(__dirname, 'mcp-parity');
 
 const pattern = p => p.replace(/\[\d+\]/g, '[]');
 
@@ -44,7 +46,7 @@ function callTool(handle, name, args) {
 
 // rows: one per compared output value. Each row has tool, label, path, node, python,
 // tol, diff (null when within tolerance) and knownDrift (issue reference or null).
-function runParity(fixture = require(FIXTURE)) {
+function runParity(fixture = loadToolDir(FIXTURE)) {
   const handle = createHandler({ env: {} });
   const rows = [];
   const refused = [];

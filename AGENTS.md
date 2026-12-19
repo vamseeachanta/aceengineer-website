@@ -47,7 +47,7 @@ Docs index: `docs/README.md`. Full operator map: `docs/maps/aceengineer-website-
 npm ci && npm run build
 npm run validate:registry && npm run test:claims && npm run test:mcp-parity
 uv run --no-project python scripts/seo/audit.py --check
-NODE_OPTIONS=--max-old-space-size=6144 npm test -- --runInBand
+NODE_OPTIONS=--max-old-space-size=6144 npm test
 uv sync --extra dev
 uv run python scripts/maintenance/verify_repo_structure.py
 uv run pytest tests/python tests/docs

@@ -61,7 +61,7 @@ test('the command writes the status file and the workflow outputs', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-status-'));
   try {
     const file = name => path.join(dir, name);
-    const tools = toolNames(JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'mcp-golden.json'), 'utf8')));
+    const tools = toolNames(require('./fixtures/mcp-golden'));
     fs.writeFileSync(file('smoke.txt'), tools.map(t => `PASS  ${t}  ok`).join('\n'));
     fs.writeFileSync(file('issues.json'), JSON.stringify([bot]));
     const stdout = execFileSync(process.execPath, [

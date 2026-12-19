@@ -1,0 +1,133 @@
+'use strict';
+
+// Port of digitalmodel.current_loads.loads.drag_per_metre and reynolds_number,
+// and digitalmodel.current_loads.codes.dnv_cd_steady.
+const { RefusedInput } = require('./common');
+
+const SEAWATER_DENSITY = 1025; // kg/m3, digitalmodel default
+const SEAWATER_VISCOSITY = 1.19e-6; // m2/s, about 15 degC, digitalmodel default
+const POST_CRITICAL_REYNOLDS = 1e6; // DNV-RP-C205 6.7.1.5
+
+const inputSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['current_speed_m_s', 'diameter_m'],
+  properties: {
+    current_speed_m_s: { type: 'number', minimum: 0, maximum: 10, description: 'Steady current speed normal to the member axis [m/s]' },
+    diameter_m: { type: 'number', minimum: 0.001, maximum: 50, description: 'Outside diameter of the member, including marine growth [m]' },
+    drag_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 10, description: 'Drag coefficient Cd [dimensionless]. Give this or roughness_ratio, not both' },
+    roughness_ratio: { type: 'number', minimum: 0, maximum: 0.1, description: 'Surface roughness height divided by diameter, k/D [dimensionless]. Cd then follows DNV-RP-C205. Give this or drag_coefficient, not both' },
+    water_density_kg_m3: { type: 'number', minimum: 900, maximum: 1100, description: 'Water density [kg/m3]. Default 1025' },
+    kinematic_viscosity_m2_s: { type: 'number', minimum: 5e-7, maximum: 5e-6, description: 'Kinematic viscosity for the Reynolds number [m2/s]. Default 1.19e-6, sea water at about 15 degC' },
+  },
+};
+
+function crossCheck(args) {
+  if ((args.drag_coefficient === undefined) === (args.roughness_ratio === undefined)) {
+    return 'give exactly one of drag_coefficient and roughness_ratio';
+  }
+  return null;
+}
+
+/** DNV-RP-C205 steady-flow drag coefficient for roughness ratio k/D. */
+function steadyCd(roughness) {
+  if (roughness < 1e-4) return 0.65;
+  if (roughness > 1e-2) return 1.05;
+  return (29 + 4 * Math.log10(roughness)) / 20;
+}
+
+function compute(args) {
+  const { current_speed_m_s: speed, diameter_m: diameter } = args;
+  const density = args.water_density_kg_m3 === undefined ? SEAWATER_DENSITY : args.water_density_kg_m3;
+  const viscosity = args.kinematic_viscosity_m2_s === undefined ? SEAWATER_VISCOSITY : args.kinematic_viscosity_m2_s;
+  const supplied = args.drag_coefficient !== undefined;
+  const cd = supplied ? args.drag_coefficient : steadyCd(args.roughness_ratio);
+  const drag = 0.5 * density * cd * diameter * speed * speed;
+  const reynolds = speed * diameter / viscosity;
+  if (![drag, reynolds].every(Number.isFinite) || (speed > 0 && drag === 0)) {
+    throw new RefusedInput('The drag force falls outside the numeric range of this screen');
+  }
+  const warnings = [];
+  if (!supplied && reynolds <= POST_CRITICAL_REYNOLDS) {
+    warnings.push('The Reynolds number is not above 1,000,000, the range of the DNV-RP-C205 roughness relation. '
+      + 'Cd can be higher here, so supply a drag coefficient for this flow.');
+  }
+  return {
+    result: {
+      drag_n_per_m: drag,
+      drag_coefficient: cd,
+      drag_coefficient_source: supplied ? 'supplied' : 'dnv_rp_c205_roughness',
+      reynolds_number: reynolds,
+      water_density_kg_m3: density,
+    },
+    method: 'f = 0.5 ρ Cd D V². Re = V D / ν. With a roughness ratio Δ = k/D, Cd = 0.65 for Δ < 10⁻⁴, '
+      + '(29 + 4 log10 Δ) / 20 for 10⁻⁴ <= Δ <= 10⁻² and 1.05 for Δ > 10⁻².',
+    references: [
+      'DNV-RP-C205 (October 2010) Section 6.7.1.5 (steady drag coefficient against roughness)',
+      'Morison drag term for steady flow (as implemented by digitalmodel drag_per_metre)',
+    ],
+    citations: [{
+      code_id: 'dnv-rp-c205', publisher: 'DNV', revision: '2010-10', section: '6.7.1.5',
+      wiki_path: 'wikis/marine-engineering/wiki/papers/dnv-rp-c205-2010-environmental-conditions-and-environmental-loads.md',
+      source_sibling: 'generic',
+      note: 'Applies to the drag coefficient only when roughness_ratio is given. Later editions were not checked.',
+    }],
+    assumptions: [
+      'Steady uniform current normal to a long circular member, fully submerged.',
+      'The diameter includes marine growth. The tool adds none.',
+      'No waves, shielding, blockage or vortex-induced vibration. Vibration raises the mean drag.',
+    ],
+    validity_range: [
+      'The roughness relation applies for Reynolds numbers above 1,000,000. A supplied Cd is used as given and is not checked against the flow.',
+      'The result is a force per metre at one depth. Integrate over the current profile for a total load.',
+      'Tool limits are 0 to 10 m/s, 0.001 to 50 m diameter, Cd up to 10 and a roughness ratio of 0 to 0.1.',
+    ],
+    warnings,
+  };
+}
+
+module.exports = {
+  name: 'current_drag',
+  title: 'Steady current drag on a cylinder (DNV-RP-C205)',
+  description:
+    'Calculate the steady current drag in N/m on a circular member from speed, diameter and a drag coefficient, or with Cd from the DNV-RP-C205 '
+    + 'roughness relation for Reynolds numbers above 1,000,000. States which Cd was used and the Reynolds number. Waves, shielding and vortex-induced '
+    + 'vibration are not covered. Show the notice in the result word for word.',
+  inputSchema,
+  crossCheck,
+  compute,
+  portedFrom: [
+    'digitalmodel.current_loads.loads.drag_per_metre',
+    'digitalmodel.current_loads.loads.reynolds_number',
+    'digitalmodel.current_loads.codes.dnv_cd_steady',
+  ],
+  source: 'mcp-server/tools/current-drag.js',
+  links: {},
+  example: { current_speed_m_s: 1.5, diameter_m: 1.2, roughness_ratio: 0.001 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 16,
+    instructions: {
+      rank: 15,
+      text:
+        'steady current drag on a circular member with an optional DNV-RP-C205 roughness-based '
+        + 'coefficient',
+    },
+    label: {
+      rank: 16,
+      text: 'current drag',
+      intro: 'calculate steady current drag',
+    },
+    page: {
+      rank: 16,
+      summary:
+        'Steady current drag in N/m on a circular member. Supply a drag coefficient or a surface '
+        + 'roughness ratio, and the result states which coefficient was used and the Reynolds number. '
+        + 'Waves, shielding and vortex-induced vibration are not covered.',
+      basis: 'Morison drag term, with Cd from DNV-RP-C205 (2010) 6.7.1.5 when roughness is given',
+      example:
+        'A steady current of 1.5 m/s flows across a 1.2 m diameter member with a surface roughness '
+        + 'ratio k/D of 0.001. What is the drag per metre, and which drag coefficient was used?',
+    },
+  },
+};

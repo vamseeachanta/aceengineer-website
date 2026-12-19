@@ -233,6 +233,15 @@ function addOnePlaceFlowchart(content) {
     .replace(ladder, () => `${match[1]}${items}${match[3]}\n${figure}`);
 }
 
+let _mcpPageLocals = null;
+function mcpPageLocals() {
+  if (!_mcpPageLocals) {
+    const catalog = require('./mcp-server/catalog');
+    _mcpPageLocals = catalog.pageLocals(catalog.loadTools());
+  }
+  return _mcpPageLocals;
+}
+
 // Process a single HTML file
 async function processFile(filePath) {
   const relativePath = path.relative(srcDir, filePath);
@@ -282,6 +291,10 @@ async function processFile(filePath) {
   // redirect stubs) override it with `canonicalPath` in front matter.
   if (locals.canonicalUrl === undefined) {
     locals.canonicalUrl = canonicalUrlFor(locals.canonicalPath || relativePath);
+  }
+  // The /mcp/ page lists the MCP tools from their own modules (mcp-server/catalog.js).
+  if (locals.mcp === undefined) {
+    locals.mcp = mcpPageLocals();
   }
   if (locals.sloshingAssetPath === undefined && _sloshingRelease) {
     locals.sloshingAssetPath = _sloshingRelease.assetPath;

@@ -1,0 +1,137 @@
+{
+ "tool": "pipe_pressure_containment_dnv",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance and dnv_maop at 4e63963573d18c323fffb586c0ed4a6ff4483414, the head of digitalmodel PR #5088 (issue #4636 item 1); the module is unchanged on main at 316dd3c54dc8403370b6a88fe0ef6d073c74dceb (module SHA-256 fd0660e5ea61e10e0fa5266db4e5b09111b77f6347cafc45343e10bf465e5fef). burst_resistance_mpa and maop_mpa come directly from Python. The generator calculated t1_m as t (1 - tol/100) - t_corr, f_cb_mpa as min((SMYS - f_temp) 0.96, (SMTS - f_temp) 0.96 / 1.15), gamma_sc from the module table, d_over_t as D / t, the ratio as p_d / MAOP and the flag as p_d <= MAOP. Hand check of the first case: f_cb = min(430.08, 443.27) = 430.08 MPa; p_b = 2 x 0.01905 / 0.30485 x 430.08 x 2 / sqrt(3) = 62.0665 MPa; MAOP = 62.0665 / (1.1 x 1.15 x 1.138) = 43.1146 MPa. The same 62.0665 MPa value is pinned in digitalmodel tests/subsea/pipeline/test_pipeline_pressure.py::TestDnvBurstResistance::test_hand_value_x65_12_inch. Refusals are tool checks.",
+ "cases": [
+  {
+   "label": "X65, 0.3239 m OD, 0.01905 m wall, no deductions, normal",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.01905,
+    "smys_mpa": 448,
+    "smts_mpa": 531,
+    "safety_class": "normal"
+   },
+   "outcome": {
+    "result": {
+     "burst_resistance_mpa": 62.06651942761443,
+     "maop_mpa": 43.11462410832015,
+     "t1_m": 0.01905,
+     "f_cb_mpa": 430.08,
+     "gamma_sc": 1.138,
+     "d_over_t": 17.00262467191601
+    },
+    "warnings": [],
+    "references": [
+     "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+    ]
+   }
+  },
+  {
+   "label": "X65 with 12.5 % tolerance, 3 mm corrosion, 25 MPa design pressure",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.01905,
+    "smys_mpa": 448,
+    "smts_mpa": 531,
+    "safety_class": "normal",
+    "fabrication_tolerance_pct": 12.5,
+    "corrosion_allowance_m": 0.003,
+    "design_pressure_mpa": 25
+   },
+   "outcome": {
+    "result": {
+     "burst_resistance_mpa": 43.761466635913806,
+     "maop_mpa": 30.398984860697162,
+     "t1_m": 0.01366875,
+     "f_cb_mpa": 430.08,
+     "gamma_sc": 1.138,
+     "d_over_t": 17.00262467191601,
+     "design_pressure_to_maop": 0.8223958831047181,
+     "design_pressure_within_maop": true
+    },
+    "warnings": [],
+    "references": [
+     "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+    ]
+   }
+  },
+  {
+   "label": "X65 high safety class, 30 MPa de-rating, 40 MPa design pressure",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.01905,
+    "smys_mpa": 448,
+    "smts_mpa": 531,
+    "safety_class": "high",
+    "fabrication_tolerance_pct": 12.5,
+    "corrosion_allowance_m": 0.003,
+    "temperature_derating_mpa": 30,
+    "design_pressure_mpa": 40
+   },
+   "outcome": {
+    "result": {
+     "burst_resistance_mpa": 40.83101128083029,
+     "maop_mpa": 24.676971921547118,
+     "t1_m": 0.01366875,
+     "f_cb_mpa": 401.28,
+     "gamma_sc": 1.308,
+     "d_over_t": 17.00262467191601,
+     "design_pressure_to_maop": 1.6209444224829432,
+     "design_pressure_within_maop": false
+    },
+    "warnings": [],
+    "references": [
+     "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+    ]
+   }
+  },
+  {
+   "label": "made-up SMTS-governed, 0.5 m OD, 0.02 m wall, low",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.02,
+    "smys_mpa": 450,
+    "smts_mpa": 500,
+    "safety_class": "low"
+   },
+   "outcome": {
+    "result": {
+     "burst_resistance_mpa": 40.16349698710441,
+     "maop_mpa": 30.353537275149005,
+     "t1_m": 0.02,
+     "f_cb_mpa": 417.3913043478261,
+     "gamma_sc": 1.046,
+     "d_over_t": 25
+    },
+    "warnings": [],
+    "references": [
+     "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+    ]
+   }
+  },
+  {
+   "label": "refused: wall consumed by allowances",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.005,
+    "smys_mpa": 448,
+    "smts_mpa": 531,
+    "safety_class": "normal",
+    "fabrication_tolerance_pct": 12.5,
+    "corrosion_allowance_m": 0.005
+   },
+   "refused": "Input refused. wall_thickness_m after fabrication_tolerance_pct and corrosion_allowance_m must be positive"
+  },
+  {
+   "label": "refused: SMTS below SMYS",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.01905,
+    "smys_mpa": 448,
+    "smts_mpa": 400,
+    "safety_class": "normal"
+   },
+   "refused": "Input refused. smts_mpa must be at least smys_mpa"
+  }
+ ]
+}

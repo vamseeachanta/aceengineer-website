@@ -15,7 +15,7 @@
 const crypto = require('crypto');
 const { isIP } = require('node:net');
 const { validate } = require('./validate');
-const { RefusedInput } = require('./tools/common');
+const { RefusedInput, editionBasisFor } = require('./tools/common');
 const access = require('./access');
 const { loadTools, joinList, instructionPhrases } = require('./catalog');
 
@@ -103,7 +103,7 @@ function buildEnvelope(tool, args, digest, outcome, env) {
       description: outcome.method,
       references: outcome.references,
       ...(outcome.citations ? { citations: outcome.citations } : {}),
-      ...(tool.editionBasis ? { edition_basis: tool.editionBasis } : {}),
+      ...(tool.editionBasis ? { edition_basis: editionBasisFor(tool, args) } : {}),
     },
     assumptions: outcome.assumptions,
     validity_range: outcome.validity_range,

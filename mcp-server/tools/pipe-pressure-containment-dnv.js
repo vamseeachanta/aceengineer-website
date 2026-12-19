@@ -87,8 +87,15 @@ function compute(args) {
       + 'MAOP = p_b / (gamma_inc gamma_m gamma_SC) with gamma_inc = 1.1, gamma_m = 1.15 and gamma_SC for the safety class.',
     references: ['DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop'],
     citations: [{
+      code_id: 'dnv-os-f101', publisher: 'DNV', revision: '2013-10',
+      section: 'Sec. 5 C300 and D200, equations (5.4), (5.5) and (5.7) to (5.9), Tables 5-2, 5-3, 5-4 and 5-6; Sec. 3, Table 3-1',
+      note: sc === 'low'
+        ? 'Read in the October 2013 edition, where the system pressure test governs the low safety class and lowers the limit by about 3 %. '
+          + 'The tool does not apply that reduction.'
+        : 'Checked against the October 2013 edition of DNV-OS-F101, the earlier number of DNV-ST-F101. That edition calls the normal class medium.',
+    }, {
       code_id: 'dnv-st-f101', publisher: 'DNV', revision: null, section: '5 (pressure containment)',
-      note: 'Burst form follows the ruling on digitalmodel issue #4636. The edition and equation numbers were not checked for this tool.',
+      note: 'The standard now in force. Its text was not checked for this tool.',
     }],
     assumptions: [
       'MAOP credits no external pressure: it is the internal pressure at which gamma_inc p_d equals p_b / (gamma_m gamma_SC) with p_e = 0.',
@@ -124,8 +131,12 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-pressure-containment-dnv.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374: no record shows the cited clause checked against an edition.
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/pipe_pressure_containment_dnv.json.
+  // Section 5 C300 and D200 were read in DNV-OS-F101, October 2013, the earlier number of DNV-ST-F101. The low
+  // safety class omits the pressure test limit of that edition, so a reply for that class does not claim the edition.
+  editionBasis: args => (args.safety_class === 'low'
+    ? require('./common').EDITION_NOT_ESTABLISHED
+    : require('./common').followsEdition('DNV-OS-F101', '2013-10', 'DNV-ST-F101')),
   example: {
     outside_diameter_m: 0.3239, wall_thickness_m: 0.01905, smys_mpa: 448, smts_mpa: 531, safety_class: 'normal',
     fabrication_tolerance_pct: 12.5, corrosion_allowance_m: 0.003, design_pressure_mpa: 25,

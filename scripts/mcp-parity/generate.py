@@ -400,11 +400,27 @@ def ovality_collapse(a):
     return {"collapse_pressure_mpa": p}
 
 
+def slay_strain(a):
+    from digitalmodel.subsea.pipeline.api_rp_1111_installation import slay_bending_check
+
+    r = slay_bending_check(
+        D=a["outside_diameter_m"], R_sagbend=a["sagbend_radius_m"], R_overbend=a["overbend_radius_m"],
+    )
+    return {
+        "pass_fail": "PASS" if r["pass"] else "FAIL",
+        "sagbend_strain": r["sagbend_strain"],
+        "overbend_strain": r["overbend_strain"],
+        "allowable_strain": r["epsilon_b_allow"],
+        "sagbend_utilisation": r["sagbend_utilization"],
+        "overbend_utilisation": r["overbend_utilization"],
+    }
+
+
 ADAPTERS = {f.__name__: f for f in (
     sn_fatigue_life, weather_window, cathodic_protection_anode_design, decline_and_eur,
     pipe_burst, pipe_collapse, corrosion_capacity, submerged_pipe_weight,
     morison_pipe_loads, mooring_catenary, scatter_workability, stability_weight,
-    sling_tension, pipe_wall_thickness, ovality_collapse,
+    sling_tension, pipe_wall_thickness, ovality_collapse, slay_strain,
 )}
 
 

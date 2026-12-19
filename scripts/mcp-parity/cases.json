@@ -4,7 +4,8 @@
   "bsee_production_lookup": "No digitalmodel port; the tool reads a bundled BSEE snapshot.",
   "outputs computed only by the Node tool": "D/t and wall form (pipe_burst, pipe_collapse), yield pressure (pipe_collapse), coated diameter and masses per metre (submerged_pipe_weight), installed anode mass, fatigue life in years, the decline forecast, EUR and volumes, notices, warnings and references. digitalmodel returns none of these, so a Python value would be adapter arithmetic, not the engine.",
   "pipe_wall_thickness B31.1, B31.4 and B31.8": "compare_b31_wall_thickness is in digitalmodel PR #5016 and not yet on main. Until it merges, parity covers the B31.3 path through pressure_thickness, which that engine calls unchanged. The governing code, stress basis and why_they_differ notes are added with the B31.1, B31.4 and B31.8 cases after the merge.",
-  "ovality_collapse": "elastic_collapse_pressure_mpa, plastic_collapse_pressure_mpa and d_over_t: dnv_collapse_pressure returns only p_c."
+  "ovality_collapse": "elastic_collapse_pressure_mpa, plastic_collapse_pressure_mpa and d_over_t: dnv_collapse_pressure returns only p_c.",
+  "slay_strain": "governing_region: slay_bending_check does not name a governing region; the Node tool compares the two utilisations."
  },
  "known_drift": {
   "weather_window": {
@@ -2390,6 +2391,85 @@
       "youngs_modulus_mpa": 207000.0,
       "poisson_ratio": 0.3,
       "ovality": 0.03
+     }
+    }
+   ]
+  },
+  "slay_strain": {
+   "ported_from": [
+    "digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check"
+   ],
+   "outputs": {
+    "pass_fail": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "sagbend_strain": {
+     "rel": 1e-09,
+     "abs": 1e-12,
+     "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+    },
+    "overbend_strain": {
+     "rel": 1e-09,
+     "abs": 1e-12,
+     "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+    },
+    "allowable_strain": {
+     "rel": 1e-09,
+     "abs": 1e-12,
+     "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+    },
+    "sagbend_utilisation": {
+     "rel": 1e-09,
+     "abs": 1e-12,
+     "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+    },
+    "overbend_utilisation": {
+     "rel": 1e-09,
+     "abs": 1e-12,
+     "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+    }
+   },
+   "cases": [
+    {
+     "label": "12.75 in pipe, 200 m sagbend, 150 m stinger (digitalmodel test)",
+     "arguments": {
+      "outside_diameter_m": 0.32385,
+      "sagbend_radius_m": 200.0,
+      "overbend_radius_m": 150.0
+     }
+    },
+    {
+     "label": "12.75 in pipe, 30 m sagbend fails (digitalmodel test)",
+     "arguments": {
+      "outside_diameter_m": 0.32385,
+      "sagbend_radius_m": 30.0,
+      "overbend_radius_m": 150.0
+     }
+    },
+    {
+     "label": "made-up 24 in pipe on a 60 m stinger",
+     "arguments": {
+      "outside_diameter_m": 0.6096,
+      "sagbend_radius_m": 400.0,
+      "overbend_radius_m": 60.0
+     }
+    },
+    {
+     "label": "made-up strain exactly 0.5 %",
+     "arguments": {
+      "outside_diameter_m": 0.5,
+      "sagbend_radius_m": 50.0,
+      "overbend_radius_m": 50.0
+     }
+    },
+    {
+     "label": "made-up 6 in pipe, large radii",
+     "arguments": {
+      "outside_diameter_m": 0.1683,
+      "sagbend_radius_m": 1000.0,
+      "overbend_radius_m": 90.0
      }
     }
    ]

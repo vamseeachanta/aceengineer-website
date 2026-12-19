@@ -8,11 +8,11 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   OPTIONS answers 204 with CORS headers. No sessions, no server-sent events.
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
-- The sixteen read-only tools use public methods and data. They are `sn_fatigue_life`,
+- The seventeen read-only tools use public methods and data. They are `sn_fatigue_life`,
   `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
   `bsee_production_lookup`, `pipe_burst`, `pipe_collapse`, `corrosion_capacity`,
-  `submerged_pipe_weight`, `morison_pipe_loads`, `pipe_wall_thickness`, `ovality_collapse`, `mooring_catenary`, `scatter_workability`,
-  `stability_weight` and `sling_tension`. Fifteen calculators adapt digitalmodel functions.
+  `submerged_pipe_weight`, `morison_pipe_loads`, `pipe_wall_thickness`, `ovality_collapse`, `slay_strain`, `mooring_catenary`, `scatter_workability`,
+  `stability_weight` and `sling_tension`. Sixteen calculators adapt digitalmodel functions.
   The BSEE tool reads a bundled snapshot.
   Reference cases and the basis for intentional differences from the ports are in
   `tests/js/fixtures/mcp-golden.json`.
@@ -50,6 +50,9 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   the unfactored characteristic collapse pressure in MPa. Supply `outside_diameter_m`,
   `wall_thickness_m`, `smys_mpa`, `youngs_modulus_mpa`, `poisson_ratio` and the initial `ovality`
   f0 = (Dmax - Dmin)/D. No design factors are applied.
+- `slay_strain` returns S-lay bending strain D/(2R) in the overbend and sagbend from
+  `outside_diameter_m`, `sagbend_radius_m` and `overbend_radius_m`, each utilisation against an
+  assumed 0.5 % allowable strain, and PASS or FAIL. Each radius must be at least 10 D.
 - `mooring_catenary` takes horizontal tension `H` in kN, fairlead `height` above touchdown
   and total `length` in m, and submerged `weight` in kg/m. It returns horizontal reach,
   fairlead tension and angle, and suspended and grounded lengths. The line must be

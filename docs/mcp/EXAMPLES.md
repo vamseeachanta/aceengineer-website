@@ -23,6 +23,7 @@ Some checks compare inputs with each other, because a value in the wrong unit ca
 | `pipe_combined_loading` | Tension below 0.2 % of the yield tension, where the same number in MN would fail |
 | `weather_window` | A workability target of 1 percent or less, which is the size of a fraction |
 | `towline_load` | Breaking load more than 10 times the bollard pull |
+| `cost_scope_crosscheck` (warning only) | A USD quote per unit of quantity more than 20 times outside the published figures |
 | `pipe_wall_thickness` (warning only) | A diameter that is a whole even number from 22 to 60, which is a pipe size in inches |
 
 Table: comparisons between inputs. The limits are screening limits of these tools, not limits of a standard.

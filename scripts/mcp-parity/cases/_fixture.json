@@ -3,7 +3,8 @@
  "not_compared": {
   "bsee_production_lookup": "No digitalmodel port; the tool reads a bundled BSEE snapshot.",
   "outputs computed only by the Node tool": "D/t and wall form (pipe_burst, pipe_collapse), yield pressure (pipe_collapse), the pressure ratios and depth flags (propagating_buckle), coated diameter and masses per metre (submerged_pipe_weight), the drag coefficient source and the density used (current_drag), Ks and the height to diameter ratio (tank_sloshing_period), the capital and operating parts and the net capacity factor (wind_lcoe), the submerged weight in kN/m (mooring_catenary), installed anode mass, fatigue life in years, the decline forecast, EUR and volumes, notices, warnings and references. digitalmodel returns none of these, so a Python value would be adapter arithmetic, not the engine.",
-  "cost_escalation_factor": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json."
+  "cost_escalation_factor": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",
+  "cost_scope_crosscheck": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json."
  },
  "known_drift": {}
 }

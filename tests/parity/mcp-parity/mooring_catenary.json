@@ -2,7 +2,7 @@
  "tool": "mooring_catenary",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "ae8ad2054fa38b4211fb9f009ca659abe693117a",
+  "commit": "688c861a5597826ff6fee4c31bfead3b9bfd28e3",
   "commit_is_origin_main": true,
   "generated": "2026-12-19",
   "python": "3.12.3"
@@ -169,7 +169,7 @@
    }
   },
   {
-   "label": "issue 372 slip, 1197 N/m typed as kg/m",
+   "label": "84 mm studless chain, 1,197 N/m typed as kg/m (issue #372)",
    "arguments": {
     "H": 900,
     "height": 120,
@@ -190,7 +190,7 @@
    }
   },
   {
-   "label": "issue 372 correct, 84 mm chain 122.06 kg/m",
+   "label": "84 mm studless chain, 122.06 kg/m submerged (issue #372)",
    "arguments": {
     "H": 900,
     "height": 120,

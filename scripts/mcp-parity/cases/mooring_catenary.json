@@ -102,7 +102,7 @@
    }
   },
   {
-   "label": "issue 372 slip, 1197 N/m typed as kg/m",
+   "label": "84 mm studless chain, 1,197 N/m typed as kg/m (issue #372)",
    "arguments": {
     "H": 900,
     "height": 120,
@@ -111,7 +111,7 @@
    }
   },
   {
-   "label": "issue 372 correct, 84 mm chain 122.06 kg/m",
+   "label": "84 mm studless chain, 122.06 kg/m submerged (issue #372)",
    "arguments": {
     "H": 900,
     "height": 120,

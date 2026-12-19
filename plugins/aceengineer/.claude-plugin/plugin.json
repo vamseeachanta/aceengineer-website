@@ -2,7 +2,7 @@
   "name": "aceengineer",
   "displayName": "AceEngineer engineering tools",
   "version": "1.0.0",
-  "description": "Connects Claude Code to https://www.aceengineer.com/api/mcp for fifteen read-only tools covering DNV-RP-C203 S-N fatigue life, weather windows, workability from wave scatter diagrams, DNV-RP-B401 anode design, Arps decline and EUR, BSEE Gulf production lookup, unfactored pipe burst and collapse pressure, DNV-RP-F101 Part B remaining burst capacity after corrosion, DNV-RP-F109 submerged pipe weight, instantaneous Morison pipe loads, required weight for static stability, two-leg sling tension for a centered load, API 650 Annex E tank sloshing period and mooring catenary reach, tension and angle.",
+  "description": "Connects Claude Code to https://www.aceengineer.com/api/mcp for sixteen read-only tools covering DNV-RP-C203 S-N fatigue life, weather windows, workability from wave scatter diagrams, DNV-RP-B401 anode design, Arps decline and EUR, BSEE Gulf production lookup, unfactored pipe burst, collapse and propagating buckle pressure, DNV-RP-F101 Part B remaining burst capacity after corrosion, DNV-RP-F109 submerged pipe weight, instantaneous Morison pipe loads, required weight for static stability, two-leg sling tension for a centered load, API 650 Annex E tank sloshing period and mooring catenary reach, tension and angle.",
   "author": {
     "name": "AceEngineer",
     "url": "https://www.aceengineer.com/"

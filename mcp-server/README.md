@@ -8,12 +8,12 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   OPTIONS answers 204 with CORS headers. No sessions, no server-sent events.
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
-- The fifteen read-only tools use public methods and data. They are `sn_fatigue_life`,
+- The sixteen read-only tools use public methods and data. They are `sn_fatigue_life`,
   `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
-  `bsee_production_lookup`, `pipe_burst`, `pipe_collapse`, `corrosion_capacity`,
+  `bsee_production_lookup`, `pipe_burst`, `pipe_collapse`, `propagating_buckle`, `corrosion_capacity`,
   `submerged_pipe_weight`, `morison_pipe_loads`, `mooring_catenary`, `scatter_workability`,
   `stability_weight`, `sling_tension` and
-  `tank_sloshing_period`. Fourteen calculators adapt digitalmodel functions.
+  `tank_sloshing_period`. Fifteen calculators adapt digitalmodel functions.
   The BSEE tool reads a bundled snapshot.
   Reference cases and the basis for intentional differences from the ports are in
   `tests/js/fixtures/mcp-golden.json`.
@@ -25,6 +25,12 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `wall_thickness_m` in metres, `smys_mpa` and `youngs_modulus_mpa` in MPa and
   dimensionless `poisson_ratio`. The result includes yield and elastic collapse pressures
   and D/t. It excludes ovality, design factors and allowable pressure checks.
+- `propagating_buckle` returns the unfactored propagating buckle pressure in MPa,
+  p_p = 24 SMYS (t/D)^2.4 (API RP 1111 Section 4.3.2 as implemented by digitalmodel), and the
+  transition water depth at which hydrostatic pressure on an empty pipe equals p_p. Supply
+  `outside_diameter_m`, `wall_thickness_m` and `smys_mpa`; optional `water_depth_m` adds the
+  external pressure and its ratio to p_p, and optional `seawater_density_kg_m3` defaults to 1025.
+  No propagation design factor is applied.
 - `corrosion_capacity` estimates remaining burst capacity for one isolated longitudinal
   corrosion defect under internal pressure (DNV-RP-F101 Part B). Supply `outside_diameter_in`,
   `wall_thickness_in`, maximum `defect_depth_in` and axial `defect_length_in` in inches,

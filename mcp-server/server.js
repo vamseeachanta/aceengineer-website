@@ -34,6 +34,7 @@ const TOOLS = [
   require('./tools/sling-tension'),
   require('./tools/morison-pipe-loads'),
   require('./tools/propagating-buckle'),
+  require('./tools/current-drag'),
   require('./tools/pipe-combined-loading'),
 ];
 const TOOL_BY_NAME = new Map(TOOLS.map(tool => [tool.name, tool]));
@@ -53,6 +54,7 @@ const INSTRUCTIONS = 'Read-only engineering screening tools from AceEngineer: DN
   + 'DNV-RP-F101 Part B remaining burst capacity for one isolated corrosion defect, '
   + 'DNV-RP-F109 submerged pipe weight, instantaneous Morison pipe loads, required submerged weight for static stability, '
   + 'two-leg sling tension for a centered load, '
+  + 'steady current drag on a circular member with an optional DNV-RP-C205 roughness-based coefficient, '
   + 'API RP 1111 combined internal pressure and effective tension check '
   + 'and mooring catenary reach, tension and angle. '
   + 'Ask the user for a missing input. Do not guess it. Report the warnings, assumptions and method references '

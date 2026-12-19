@@ -103,6 +103,8 @@ module.exports = {
   ],
   source: 'mcp-server/tools/current-drag.js',
   links: {},
+  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { current_speed_m_s: 1.5, diameter_m: 1.2, roughness_ratio: 0.001 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

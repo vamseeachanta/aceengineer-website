@@ -226,6 +226,8 @@ module.exports = {
     calculator: `${SITE}/calculators/fatigue-life-calculator.html`,
     standards_page: `${SITE}/standards/dnv-rp-c203-fatigue.html`,
   },
+  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     detail_class: 'F',
     environment: 'air',

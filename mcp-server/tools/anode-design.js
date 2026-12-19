@@ -274,6 +274,8 @@ module.exports = {
   ],
   source: 'mcp-server/tools/anode-design.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-b401-cathodic-protection.html` },
+  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     component: 'structure',
     b401_edition: '2010',

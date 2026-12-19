@@ -32,8 +32,8 @@ const SERVER_INFO = {
 };
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
 const INSTRUCTIONS = `Read-only engineering screening tools from AceEngineer: ${joinList(instructionPhrases(TOOLS))}. `
-  + 'Ask the user for a missing input. Do not guess it. Report the warnings, assumptions and method references '
-  + 'with the numbers. For a production lookup give the oil, gas and water totals together, with the source '
+  + 'Ask the user for a missing input. Do not guess it. Report the warnings, assumptions, method references '
+  + 'and edition basis with the numbers. For a production lookup give the oil, gas and water totals together, with the source '
   + `file and its retrieval date. Show this notice word for word: "${NOTICE}"`;
 
 const MODERN_VERSIONS = ['2026-07-28'];
@@ -103,6 +103,7 @@ function buildEnvelope(tool, args, digest, outcome, env) {
       description: outcome.method,
       references: outcome.references,
       ...(outcome.citations ? { citations: outcome.citations } : {}),
+      ...(tool.editionBasis ? { edition_basis: tool.editionBasis } : {}),
     },
     assumptions: outcome.assumptions,
     validity_range: outcome.validity_range,

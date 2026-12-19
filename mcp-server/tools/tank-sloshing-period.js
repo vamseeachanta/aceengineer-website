@@ -60,6 +60,8 @@ module.exports = {
   portedFrom: ['digitalmodel.hydrodynamics.sloshing.api650_convective_period'],
   source: 'mcp-server/tools/tank-sloshing-period.js',
   links: {},
+  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { tank_diameter_m: 40, liquid_height_m: 20 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

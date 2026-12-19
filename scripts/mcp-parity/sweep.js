@@ -7,7 +7,8 @@
 //   node scripts/mcp-parity/sweep.js [--calls 300] [--seed 1] [--tool name]
 
 const { createHandler, TOOLS } = require('../../mcp-server/server');
-const fixture = require('../../tests/parity/mcp-parity.json');
+const { loadToolDir } = require('../../tests/parity/fixture');
+const fixture = loadToolDir(require('node:path').join(__dirname, '..', '..', 'tests', 'parity', 'mcp-parity'));
 
 function generator(seed) { // mulberry32
   let a = seed >>> 0;

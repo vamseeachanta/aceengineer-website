@@ -2,7 +2,7 @@
 
 sweep.js samples arguments for each tool and runs them through the Node server. This
 script runs the same arguments through the digitalmodel adapters in generate.py and
-applies the tolerances in tests/parity/mcp-parity.json.
+applies the tolerances in tests/parity/mcp-parity/<tool>.json.
 
 It exits 1 when a value differs, when a tool answers an input that digitalmodel
 refuses, when a tool's calculation fails instead of refusing the input, or when a
@@ -28,7 +28,30 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import generate  # noqa: E402
 
-FIXTURE = generate.ROOT / "tests" / "parity" / "mcp-parity.json"
+FIXTURE = generate.OUT_DIR
+
+
+def load_tools(directory=FIXTURE):
+    """Per-tool expected values, as tests/parity/fixture.js loadToolDir assembles them."""
+    tools = {}
+    for path in sorted(directory.glob("*.json")):
+        if path.name == generate.HEADER:
+            continue
+        entry = json.loads(path.read_text())
+        tool = entry.pop("tool")
+        if f"{tool}.json" != path.name:
+            raise ValueError(f"{path} names tool {tool}")
+        if "cases" in entry:
+            tools[tool] = entry
+    return tools
+
+
+class Adapters(dict):
+    """Loads scripts/mcp-parity/adapters/<tool>.py on first use."""
+
+    def __missing__(self, tool):
+        self[tool] = generate.load_adapter(tool)
+        return self[tool]
 COLUMNS = ("same", "node refuses", "node fails", "engine refuses", "differs")
 FAILURES = ("node fails", "engine refuses", "differs")
 
@@ -95,8 +118,8 @@ def main(argv=None):
         sys.exit("no calls sampled; check the tool name")
 
     warnings.simplefilter("ignore")  # engine range warnings, repeated for every sampled call
-    tools = json.loads(FIXTURE.read_text())["tools"]
-    counts, failures = compare(rows, generate.ADAPTERS, tools)
+    tools = load_tools()
+    counts, failures = compare(rows, Adapters(), tools)
 
     print("| Tool | " + " | ".join(COLUMNS) + " |")
     print("|---" * (len(COLUMNS) + 1) + "|")

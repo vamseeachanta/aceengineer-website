@@ -42,10 +42,10 @@ rootPath: "../"
         "@id": "https://www.aceengineer.com/#organization"
     },
     "datePublished": "2026-12-15",
-    "dateModified": "2026-12-15",
+    "dateModified": "2026-12-19",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/aceengineer-mcp-server-engineering-calculations.html",
     "articleSection": "Main Street · Working with AI models",
-    "wordCount": "1129"
+    "wordCount": "1710"
 }
     </script>
 
@@ -141,42 +141,68 @@ rootPath: "../"
 <div class="article-meta">
     <strong>Author:</strong> Vamsee Achanta, P.E. |
     <strong>Published:</strong> <time datetime="2026-12-15">15 December 2026</time> |
-    <strong>Reading Time:</strong> 5 minutes
+    <strong>Reading Time:</strong> 8 minutes
 </div>
 </header>
 
 <section aria-labelledby="summary">
 <h2 id="summary">Executive summary</h2>
-<p>The <a href="/mcp/"><em>AceEngineer MCP server</em></a> lets an AI assistant run six engineering calculators and look up public production records. Connect to <code>https://www.aceengineer.com/api/mcp</code> over Streamable HTTP. AceEngineer requires no sign-in or API key. See <a href="#connect"><em>Section 2</em></a> for Claude, ChatGPT and Codex.</p>
+<p>The <a href="/mcp/"><em>AceEngineer MCP server</em></a> lets an AI assistant run thirteen engineering calculators and look up public production records. Connect to <code>https://www.aceengineer.com/api/mcp</code> over Streamable HTTP. AceEngineer requires no sign-in or API key. See <a href="#connect"><em>Section 2</em></a> for Claude, ChatGPT and Codex.</p>
 <p>In the X65 pipe example, the unfactored burst pressure is <strong>35.9655 MPa</strong>. A 40 mm coating adds <strong>616.74 N/m</strong> to the submerged weight of the oil-filled pipe. The extra water displaced by the coating offsets part of its weight.</p>
+<p>Both calculators match the digitalmodel Python functions they were ported from in every compared case. A proposed parity check finds that three other calculators do not yet match. See <a href="#parity"><em>Section 1.1</em></a>.</p>
 </section>
 
 <section aria-labelledby="tools">
 <h2 id="tools">1. Available tools</h2>
 <ul>
-<li><a href="#table-1"><em>Table 1</em></a> lists the seven read-only tools available through the Model Context Protocol (MCP) <a href="#ref-mcp"><em>[1]</em></a>.
+<li><a href="#table-1"><em>Table 1</em></a> lists the fourteen read-only tools available through the Model Context Protocol (MCP) <a href="#ref-mcp"><em>[1]</em></a>.
     <ul>
-    <li>The assistant sends the tool name and inputs. The server checks the inputs and returns the result, method and limits.</li>
-    <li>The calculators use digitalmodel methods. The lookup reads a snapshot of Bureau of Safety and Environmental Enforcement (BSEE) records.</li>
-    <li>AceEngineer adds one new tool every weekday. Check the <a href="/mcp/#tools"><em>server page</em></a> for the current list.</li>
+    <li>The assistant sends the tool name and inputs. The server checks the inputs against a published schema and refuses out-of-range values rather than clipping them. It returns the result with the method, assumptions and limits.</li>
+    <li>The thirteen calculators are JavaScript ports of digitalmodel Python functions. The lookup reads a bundled snapshot of Bureau of Safety and Environmental Enforcement (BSEE) records and makes no outbound calls.</li>
+    <li>Results are unfactored screening values unless a tool takes a design or safety factor as an input. Check the <a href="/mcp/#tools"><em>server page</em></a> for the current list.</li>
     </ul>
 </li>
 </ul>
 <div class="tablewrap">
 <table id="table-1">
-<caption>Table 1. The seven tools available on 15 December 2026</caption>
-<thead><tr><th scope="col">Tool</th><th scope="col">Result</th></tr></thead>
+<caption>Table 1. The fourteen tools on 19 December 2026, with parity against digitalmodel from the proposed check [5]</caption>
+<thead><tr><th scope="col">Tool</th><th scope="col">Result</th><th scope="col">Parity with digitalmodel</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>pipe_burst</code></th><td>Unfactored burst pressure of steel pipe, diameter-to-thickness ratio and formula used.</td></tr>
-<tr><th scope="row"><code>submerged_pipe_weight</code></th><td>Net weight per metre, coated diameter and masses of steel, coating, contents and displaced water.</td></tr>
-<tr><th scope="row"><code>sn_fatigue_life</code></th><td>Fatigue damage and time to reach allowable damage for a welded steel detail.</td></tr>
-<tr><th scope="row"><code>weather_window</code></th><td>Intervals when significant wave height stays within the limit for the required duration.</td></tr>
-<tr><th scope="row"><code>cathodic_protection_anode_design</code></th><td>Number of aluminium anodes needed to meet mass and current requirements for submerged steel.</td></tr>
-<tr><th scope="row"><code>decline_and_eur</code></th><td>Exponential or harmonic decline and estimated ultimate recovery from monthly oil rates.</td></tr>
-<tr><th scope="row"><code>bsee_production_lookup</code></th><td>Annual oil, gas and water totals for a US Gulf field or lease.</td></tr>
+<tr><th scope="row"><code>sn_fatigue_life</code></th><td>Palmgren-Miner damage for a welded steel detail from a stress-range histogram (DNV-RP-C203 S-N curves B1 to W3), fatigue life to the allowable damage and a PASS or FAIL.</td><td>Matches, 6 cases</td></tr>
+<tr><th scope="row"><code>weather_window</code></th><td>Calm windows in a significant wave height series of up to 300 points, the share of record hours in qualifying windows and a PASS or FAIL for the required duration.</td><td>Differs, 5 of 50 values (#301)</td></tr>
+<tr><th scope="row"><code>scatter_workability</code></th><td>Percentage of wave scatter diagram occurrences with significant wave height at or below the limit for each peak period.</td><td>Matches, 7 cases</td></tr>
+<tr><th scope="row"><code>cathodic_protection_anode_design</code></th><td>Current demand, net anode mass, anode resistance and number of aluminium anodes for submerged steel (DNV-RP-B401 screen).</td><td>Differs, 19 of 80 values (#302)</td></tr>
+<tr><th scope="row"><code>decline_and_eur</code></th><td>Exponential or harmonic Arps decline fitted to monthly oil rates, forecast to an economic limit and estimated ultimate recovery. Hyperbolic decline is not offered.</td><td>Differs, R² only (#303)</td></tr>
+<tr><th scope="row"><code>bsee_production_lookup</code></th><td>Annual oil, gas and water totals for a US Gulf federal field or lease from 2005, with each source file and its retrieval date.</td><td>Not compared (no digitalmodel port)</td></tr>
+<tr><th scope="row"><code>pipe_burst</code></th><td>Unfactored burst pressure of steel pipe, diameter-to-thickness ratio and formula used (API RP 1111).</td><td>Matches, 6 cases</td></tr>
+<tr><th scope="row"><code>pipe_collapse</code></th><td>Unfactored external collapse pressure with yield and elastic collapse pressures (API RP 1111). Excludes ovality.</td><td>Matches, 5 cases</td></tr>
+<tr><th scope="row"><code>corrosion_capacity</code></th><td>Remaining burst capacity for one isolated longitudinal corrosion defect, in psi (DNV-RP-F101 Part B).</td><td>Matches, 5 cases</td></tr>
+<tr><th scope="row"><code>submerged_pipe_weight</code></th><td>Net weight per metre, coated diameter and masses of steel, coating, contents and displaced water (DNV-RP-F109).</td><td>Matches, 6 cases</td></tr>
+<tr><th scope="row"><code>morison_pipe_loads</code></th><td>Instantaneous drag, inertia, total horizontal force and lift per metre on a fixed pipe. No cycle peaks.</td><td>Matches, 5 cases</td></tr>
+<tr><th scope="row"><code>stability_weight</code></th><td>Required submerged weight and margin for static lateral and vertical stability under one extreme cycle (DNV-RP-F109).</td><td>Matches, 9 cases</td></tr>
+<tr><th scope="row"><code>mooring_catenary</code></th><td>Horizontal reach, fairlead tension and angle, and suspended and grounded lengths of an inextensible line.</td><td>Matches, 5 cases</td></tr>
+<tr><th scope="row"><code>sling_tension</code></th><td>Tension and force components per leg for a centered static load on two identical sling legs.</td><td>Matches, 6 cases</td></tr>
 </tbody>
 </table>
 </div>
+
+<h3 id="parity">1.1 Parity with digitalmodel</h3>
+<ul>
+<li>A parity check runs 74 fixed cases through the live server code and compares each output with digitalmodel main <a href="#ref-parity"><em>[5]</em></a>. It is proposed in pull request #304 and is not yet merged.
+    <ul>
+    <li>Closed-form outputs must agree within a relative or absolute tolerance of 10⁻⁹. Counts, labels and verdicts must be equal.</li>
+    <li>Ten calculators agree in every compared output. The largest difference is 1.2 × 10⁻¹⁵.</li>
+    <li>Outputs that only the server computes, such as D/t and masses per metre, have no digitalmodel value and are not compared.</li>
+    </ul>
+</li>
+<li>Three calculators differ from digitalmodel main. Until the differences are resolved, treat their results as provisional.
+    <ul>
+    <li><code>weather_window</code>: the server counts only hours inside windows long enough for the operation. digitalmodel counts every hour at or below the wave height limit. Workability therefore differs in four of five cases, and in one case the verdict is FAIL on the server and PASS in digitalmodel (issue #301).</li>
+    <li><code>cathodic_protection_anode_design</code>: the two codes use different depleted-anode lengths and flush-mounted resistance formulas. In one coated case the server requires 61 anodes and digitalmodel 57. Final resistance of a flush-mounted flange anode differs by 46 % (issue #302).</li>
+    <li><code>decline_and_eur</code>: the fitted decline parameters agree. Only the reported goodness of fit, R², differs. digitalmodel reports it on rates for every model. The server reports it on the logarithm of rate for exponential fits and returns none for harmonic fits (issue #303).</li>
+    </ul>
+</li>
+</ul>
 </section>
 
 <section aria-labelledby="connect">
@@ -235,6 +261,7 @@ url = "https://www.aceengineer.com/api/mcp"</code></pre>
     <li>The specified minimum yield strength (SMYS) is 448.16 MPa. The specified minimum tensile strength (SMTS) is 530.9 MPa. Their sum <var>S</var> is 979.06 MPa.</li>
     <li>For <var>D</var>/<var>t</var> above 15, <code>pipe_burst</code> uses the thin-wall formula. At or below 15 it uses the thick-wall formula, following digitalmodel’s implementation of <a href="#ref-api"><em>API RP 1111, Section 4.3.1 [3]</em></a>.</li>
     <li>The tool applies no design factor or corrosion deduction. Check allowable operating pressure separately.</li>
+    <li>Burst pressure matches digitalmodel in all six parity cases, including both rows of <a href="#table-2"><em>Table 2</em></a> and cases on each side of <var>D</var>/<var>t</var> = 15 <a href="#ref-parity"><em>[5]</em></a>. digitalmodel does not return <var>D</var>/<var>t</var> or the formula, so those outputs are not compared.</li>
     </ul>
 </li>
 </ul>
@@ -317,7 +344,8 @@ url = "https://www.aceengineer.com/api/mcp"</code></pre>
     <li>Subtract displaced water from the combined mass of steel, coating and oil per metre. Multiply by 9.81 m/s².<br>
     (97.45252 + 109.73457 + 55.96584 &minus; 131.29673) × 9.81 = <strong>1,293.51 N/m</strong> downward.</li>
     <li>The digitalmodel implementation of <a href="#ref-dnv"><em>DNV-RP-F109, clauses 1.5 and 2.3 [4]</em></a> covers fully submerged steel pipe with at most one uniform coating.</li>
-    <li>A negative weight means an upward force. Positive weight alone cannot establish on-bottom stability.</li>
+    <li>A negative weight means an upward force. Positive weight alone cannot establish on-bottom stability. Use <code>stability_weight</code> with extreme-cycle load peaks for that check.</li>
+    <li>Net weight matches digitalmodel within 10⁻⁹ in all six <code>submerged_pipe_weight</code> parity cases. The coated diameter and masses per metre are not compared because the digitalmodel function returns only the net weight <a href="#ref-parity"><em>[5]</em></a>.</li>
     </ul>
 </li>
 </ul>
@@ -357,6 +385,7 @@ url = "https://www.aceengineer.com/api/mcp"</code></pre>
 <li id="ref-cases">AceEngineer. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/tests/js/fixtures/mcp-golden.json"><em>Calculation reference cases</em></a> and <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/mcp-server/server.js"><em>server source</em></a>.</li>
 <li id="ref-api">American Petroleum Institute. <a href="https://www.api.org/~/media/files/publications/whats%20new/1111_e5%20pa.pdf"><em>API RP 1111, Offshore hydrocarbon pipelines</em></a>. Python implementation in digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/subsea/pipeline/pipeline_pressure_workflow.py#L54"><em><code>api_burst_pressure</code></em></a>.</li>
 <li id="ref-dnv">DNV. <a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-f109-on-bottom-stability-design-of-submarine-pipelines/"><em>DNV-RP-F109, On-bottom stability design of submarine pipelines, cables and umbilicals</em></a>. Python implementation in digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/subsea/on_bottom_stability/dnv_rp_f109.py#L223"><em><code>submerged_weight_per_meter</code></em></a>.</li>
+<li id="ref-parity">AceEngineer. <a href="https://github.com/vamseeachanta/aceengineer-website/pull/304"><em>MCP parity check against digitalmodel, pull request #304</em></a>, compared with digitalmodel main at commit 97aa6a69. Differences are tracked in issues <a href="https://github.com/vamseeachanta/aceengineer-website/issues/301"><em>#301</em></a>, <a href="https://github.com/vamseeachanta/aceengineer-website/issues/302"><em>#302</em></a> and <a href="https://github.com/vamseeachanta/aceengineer-website/issues/303"><em>#303</em></a>.</li>
 </ol>
 </section>
 </article>

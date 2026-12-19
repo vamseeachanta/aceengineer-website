@@ -81,7 +81,9 @@ Result:
 {
   "pass_fail": "PASS",
   "operation_fits_a_window": true,
-  "workability_pct": 75.0,
+  "workability_pct": 50.0,
+  "calm_hours_pct": 75.0,
+  "workability_basis": "workability_pct = 100 x hours in continuous windows at least the required duration / record hours; calm_hours_pct = 100 x hours with Hs at or below the limit / record hours; required_workability_pct is judged on workability_pct",
   "record_hours": 24,
   "number_of_windows": 2,
   "number_of_windows_long_enough": 1,

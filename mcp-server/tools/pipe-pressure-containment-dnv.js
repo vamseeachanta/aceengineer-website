@@ -122,6 +122,8 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-pressure-containment-dnv.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
+  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     outside_diameter_m: 0.3239, wall_thickness_m: 0.01905, smys_mpa: 448, smts_mpa: 531, safety_class: 'normal',
     fabrication_tolerance_pct: 12.5, corrosion_allowance_m: 0.003, design_pressure_mpa: 25,

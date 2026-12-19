@@ -4,7 +4,7 @@ Connects Claude Code to the public, read-only AceEngineer MCP server:
 
     https://www.aceengineer.com/api/mcp
 
-The fourteen tools are `sn_fatigue_life` (DNV-RP-C203), `weather_window`, `cathodic_protection_anode_design`
+The fifteen tools are `sn_fatigue_life` (DNV-RP-C203), `weather_window`, `cathodic_protection_anode_design`
 (DNV-RP-B401), `decline_and_eur` (Arps), `bsee_production_lookup` (BSEE OGOR-A),
 `pipe_burst` (unfactored burst pressure, API RP 1111), `pipe_collapse`
 (unfactored collapse pressure without ovality, API RP 1111 Equation (10)), `corrosion_capacity`
@@ -13,8 +13,9 @@ The fourteen tools are `sn_fatigue_life` (DNV-RP-C203), `weather_window`, `catho
 inertia, total horizontal force and lift in N/m), `mooring_catenary`
 (reach, fairlead tension and angle, LibreTexts §19.3), `scatter_workability`
 (percentage of wave occurrences within the Hs limit for each Tp), `stability_weight`
-(required submerged weight for static stability in N/m, DNV-RP-F109 §3.6.2) and
-`sling_tension` (two-leg tension and reactions in kN for a centered static load). Each successful tool result
+(required submerged weight for static stability in N/m, DNV-RP-F109 §3.6.2),
+`sling_tension` (two-leg tension and reactions in kN for a centered static load) and
+`pipe_combined_loading` (combined net internal pressure and effective tension, API RP 1111 Equation (8)). Each successful tool result
 carries its method, references, assumptions, validity range and the notice "Screening result.
 Verify with a qualified engineer before use."
 

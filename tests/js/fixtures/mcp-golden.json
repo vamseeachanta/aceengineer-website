@@ -4061,6 +4061,147 @@
     "cl": -0.1
    },
    "refused": "Input refused. cl: must be at least 0"
+  },
+  {
+   "tool": "pipe_combined_loading",
+   "label": "X65, 12.75 in OD, 0.5 in wall, operational",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 20,
+    "external_pressure_mpa": 0,
+    "effective_tension_kn": 500,
+    "load_condition": "operational"
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "PASS",
+     "utilisation": 0.6258934238571567,
+     "combined_load_ratio": 0.5633040814714411,
+     "combined_load_limit": 0.9,
+     "pressure_ratio": 0.5560889469945095,
+     "tension_ratio": 0.0898697459266545,
+     "burst_pressure_mpa": 35.9654693877551,
+     "yield_tension_kn": 5563.607583892198
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.1.2, Equation (8) (combined load design); limits also in Section 4.6.3",
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_combined_loading",
+   "label": "extreme load with external pressure, above the limit",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 30,
+    "external_pressure_mpa": 5,
+    "effective_tension_kn": 4200,
+    "load_condition": "extreme"
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "FAIL",
+     "utilisation": 1.068946144261391,
+     "combined_load_ratio": 1.0261882984909354,
+     "combined_load_limit": 0.96,
+     "pressure_ratio": 0.6951111837431369,
+     "tension_ratio": 0.7549058657838978,
+     "burst_pressure_mpa": 35.9654693877551,
+     "yield_tension_kn": 5563.607583892198
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.1.2, Equation (8) (combined load design); limits also in Section 4.6.3",
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_combined_loading",
+   "label": "thick wall, hydrotest",
+   "arguments": {
+    "outside_diameter_m": 0.2731,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 60,
+    "external_pressure_mpa": 10,
+    "effective_tension_kn": 1500,
+    "load_condition": "hydrotest"
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "PASS",
+     "utilisation": 0.6008682078568756,
+     "combined_load_ratio": 0.5768334795426006,
+     "combined_load_limit": 0.96,
+     "pressure_ratio": 0.551418423683956,
+     "tension_ratio": 0.16933571726934932,
+     "burst_pressure_mpa": 90.67524379391676,
+     "yield_tension_kn": 8858.143008388864
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.1.2, Equation (8) (combined load design); limits also in Section 4.6.3",
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_combined_loading",
+   "label": "effective compression",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 15,
+    "external_pressure_mpa": 3,
+    "effective_tension_kn": -800,
+    "load_condition": "operational"
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "PASS",
+     "utilisation": 0.40368761982699797,
+     "combined_load_ratio": 0.3633188578442982,
+     "combined_load_limit": 0.9,
+     "pressure_ratio": 0.3336533681967057,
+     "tension_ratio": 0.1437915934826472,
+     "burst_pressure_mpa": 35.9654693877551,
+     "yield_tension_kn": 5563.607583892198
+    },
+    "warnings": [
+     "Effective tension is negative (compression). Equation (8) squares the term, so the result does not cover global buckling or axial collapse under compression (API RP 1111 Section 4.3.1.3)."
+    ],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.1.2, Equation (8) (combined load design); limits also in Section 4.6.3",
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_combined_loading",
+   "label": "refused: net external pressure",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 5,
+    "external_pressure_mpa": 10,
+    "effective_tension_kn": 500,
+    "load_condition": "operational"
+   },
+   "refused": "Input refused. internal_pressure_mpa must be at least external_pressure_mpa. Net external pressure needs a collapse check"
   }
  ],
  "review_basis": {
@@ -4077,6 +4218,7 @@
   "mooring_catenary": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans.",
   "scatter_workability": "Generated 2026-12-15 from digitalmodel.marine_ops.installation.operability.weather_window_operability at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 dc7ee0a670c443a35c5e9c3c6fc07bc58bd97a3e2cca9ada87f5338401fc5a25). Each operability_pct comes directly from Python. Counts have Hs rows and Tp columns. Scalar limits use hs_limit_m. For a vector or curve, details[\"tp_range_s\"] holds periods and tp_limits_s holds Hs limits in metres. The code includes equality despite the strict inequality in the docstring. Shape refusals and warnings are tool checks.",
   "stability_weight": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific.",
-  "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check."
+  "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check.",
+  "pipe_combined_loading": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_internal_check at 7493996f13a6033c2dc950272aa4a600ea8ab4b3 (module SHA-256 fd0660e5ea61e10e0fa5266db4e5b09111b77f6347cafc45343e10bf465e5fef) with the moment M = 0 and phi = 0.90 (operational) or 0.96 (extreme, hydrotest). Equation (8) and its limits were read in API RP 1111, 2009 edition, Sections 4.3.1.2 and 4.6.3: pressure and effective tension only, no bending term. utilisation, pass_fail, burst pressure and yield tension come from Python (N to kN). The generator calculated the pressure and tension ratios from those values and the combined ratio as utilisation times the limit. Hand check of the first case: Pb = 0.90 x 979.06 x 0.0127 / 0.31115 = 35.965 MPa, Ty = 448.16 x pi x 0.31115 x 0.0127 = 5.5636 MN, sqrt(0.55609^2 + 0.08987^2) / 0.90 = 0.6259. The net external pressure refusal is a tool check."
  }
 }

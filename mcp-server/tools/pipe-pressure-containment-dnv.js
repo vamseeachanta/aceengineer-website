@@ -1,0 +1,129 @@
+'use strict';
+
+// Port of digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance and
+// dnv_maop, in the Section 5 burst form of digitalmodel PR #5088 (issue #4636 item 1).
+// Safety class resistance factors and alpha_U are the digitalmodel module constants.
+const { SITE, RefusedInput } = require('./common');
+
+const GAMMA_SC = { low: 1.046, normal: 1.138, high: 1.308 };
+const GAMMA_M = 1.15;
+const GAMMA_INC = 1.1;
+const ALPHA_U = 0.96;
+
+const inputSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['outside_diameter_m', 'wall_thickness_m', 'smys_mpa', 'smts_mpa', 'safety_class'],
+  properties: {
+    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: 'Steel pipe nominal outside diameter D [m]' },
+    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 'Nominal wall thickness t [m], less than half D' },
+    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'Specified minimum yield strength [MPa]' },
+    smts_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'Specified minimum tensile strength [MPa], at least SMYS' },
+    safety_class: { enum: ['low', 'normal', 'high'], description: 'Safety class: gamma_SC = 1.046, 1.138 or 1.308' },
+    fabrication_tolerance_pct: {
+      type: 'number', minimum: 0, maximum: 50,
+      description: 'Negative fabrication tolerance [% of nominal wall]. Default 0',
+    },
+    corrosion_allowance_m: { type: 'number', minimum: 0, maximum: 0.05, description: 'Corrosion allowance [m]. Default 0' },
+    temperature_derating_mpa: {
+      type: 'number', minimum: 0, maximum: 500,
+      description: 'Temperature de-rating subtracted from SMYS and SMTS [MPa]. Default 0',
+    },
+    design_pressure_mpa: {
+      type: 'number', minimum: 0, maximum: 200,
+      description: 'Optional design pressure p_d [MPa]. When given, the result adds p_d / MAOP and whether p_d <= MAOP',
+    },
+  },
+};
+
+const opt = (v, fallback) => (v === undefined ? fallback : v);
+
+function crossCheck(args) {
+  if (args.outside_diameter_m <= 2 * args.wall_thickness_m) {
+    return 'outside_diameter_m must exceed twice wall_thickness_m';
+  }
+  if (args.smts_mpa < args.smys_mpa) return 'smts_mpa must be at least smys_mpa';
+  const t1 = args.wall_thickness_m * (1 - opt(args.fabrication_tolerance_pct, 0) / 100) - opt(args.corrosion_allowance_m, 0);
+  if (!(t1 > 0)) return 'wall_thickness_m after fabrication_tolerance_pct and corrosion_allowance_m must be positive';
+  if (opt(args.temperature_derating_mpa, 0) >= args.smys_mpa) return 'temperature_derating_mpa must be less than smys_mpa';
+  return null;
+}
+
+function compute(args) {
+  const { outside_diameter_m: d, wall_thickness_m: t, safety_class: sc } = args;
+  const tol = opt(args.fabrication_tolerance_pct, 0);
+  const corr = opt(args.corrosion_allowance_m, 0);
+  const derate = opt(args.temperature_derating_mpa, 0);
+
+  // dnv_burst_resistance
+  const fy = (args.smys_mpa - derate) * ALPHA_U;
+  const fu = (args.smts_mpa - derate) * ALPHA_U;
+  const fcb = Math.min(fy, fu / 1.15);
+  const t1 = t * (1.0 - tol / 100.0) - corr;
+  const pb = 2.0 * t1 / (d - t1) * fcb * 2.0 / Math.sqrt(3.0);
+  // dnv_maop
+  const maop = pb / (GAMMA_INC * GAMMA_M * GAMMA_SC[sc]);
+
+  const result = {
+    burst_resistance_mpa: pb,
+    maop_mpa: maop,
+    t1_m: t1,
+    f_cb_mpa: fcb,
+    gamma_sc: GAMMA_SC[sc],
+    d_over_t: d / t,
+  };
+  if (args.design_pressure_mpa !== undefined) {
+    result.design_pressure_to_maop = args.design_pressure_mpa / maop;
+    result.design_pressure_within_maop = args.design_pressure_mpa <= maop;
+  }
+  const numbers = Object.values(result).filter(v => typeof v === 'number');
+  if (!numbers.every(Number.isFinite) || pb <= 0) {
+    throw new RefusedInput('D/t or burst resistance falls outside the numeric range of this screen');
+  }
+  return {
+    result,
+    method: 'Burst resistance p_b(t1) = 2 t1 / (D - t1) f_cb 2 / sqrt(3), with t1 = t (1 - tol/100) - t_corr, '
+      + 'f_cb = min(f_y, f_u / 1.15), f_y = (SMYS - f_temp) alpha_U, f_u = (SMTS - f_temp) alpha_U and alpha_U = 0.96. '
+      + 'MAOP = p_b / (gamma_inc gamma_m gamma_SC) with gamma_inc = 1.1, gamma_m = 1.15 and gamma_SC for the safety class.',
+    references: ['DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop'],
+    citations: [{
+      code_id: 'dnv-st-f101', publisher: 'DNV', revision: null, section: '5 (pressure containment)',
+      note: 'Burst form follows the ruling on digitalmodel issue #4636. The edition and equation numbers were not checked for this tool.',
+    }],
+    assumptions: [
+      'MAOP credits no external pressure: it is the internal pressure at which gamma_inc p_d equals p_b / (gamma_m gamma_SC) with p_e = 0.',
+      'alpha_U = 0.96 applies to both SMYS and SMTS. The factors are the digitalmodel module constants.',
+      'The tool does not check collapse, propagating buckling, combined loading or the system pressure test.',
+    ],
+    validity_range: [
+      'Steel pipe with D > 2t, SMTS >= SMYS and a positive wall after tolerance and corrosion allowance.',
+      'Tool limits are 0.01 to 5 m outside diameter, 0.001 to 0.25 m wall thickness, 1 to 2000 MPa for each strength, '
+        + '0 to 50 % fabrication tolerance, 0 to 0.05 m corrosion allowance, 0 to 500 MPa de-rating and 0 to 200 MPa design pressure.',
+    ],
+    warnings: [],
+  };
+}
+
+module.exports = {
+  name: 'pipe_pressure_containment_dnv',
+  title: 'Pipe pressure containment (DNV-ST-F101)',
+  description:
+    'Screen the pressure containment of steel pipe using the digitalmodel implementation of DNV-ST-F101 Section 5. '
+    + 'Returns burst resistance p_b(t1) in MPa after fabrication tolerance, corrosion allowance and temperature de-rating, '
+    + 'and MAOP = p_b / (gamma_inc gamma_m gamma_SC) for the low, normal or high safety class. With a design pressure, '
+    + 'also returns p_d / MAOP. No external pressure is credited. Compare with pipe_burst (API RP 1111) for the same pipe. '
+    + 'Show the notice in the result word for word.',
+  inputSchema,
+  crossCheck,
+  compute,
+  portedFrom: [
+    'digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance',
+    'digitalmodel.subsea.pipeline.pipeline_pressure.dnv_maop',
+  ],
+  source: 'mcp-server/tools/pipe-pressure-containment-dnv.js',
+  links: { related_demo: `${SITE}/demos/wall-thickness.html` },
+  example: {
+    outside_diameter_m: 0.3239, wall_thickness_m: 0.01905, smys_mpa: 448, smts_mpa: 531, safety_class: 'normal',
+    fabrication_tolerance_pct: 12.5, corrosion_allowance_m: 0.003, design_pressure_mpa: 25,
+  },
+};

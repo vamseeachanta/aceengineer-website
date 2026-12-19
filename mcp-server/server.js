@@ -34,6 +34,7 @@ const TOOLS = [
   require('./tools/sling-tension'),
   require('./tools/morison-pipe-loads'),
   require('./tools/propagating-buckle'),
+  require('./tools/pipe-pressure-containment-dnv'),
 ];
 const TOOL_BY_NAME = new Map(TOOLS.map(tool => [tool.name, tool]));
 
@@ -49,6 +50,7 @@ const INSTRUCTIONS = 'Read-only engineering screening tools from AceEngineer: DN
   + 'DNV-RP-B401 anode design, Arps decline and EUR, BSEE Gulf production lookup, '
   + 'unfactored pipe burst pressure, unfactored pipe collapse pressure without ovality, '
   + 'unfactored propagating buckle pressure and transition water depth, '
+  + 'DNV-ST-F101 burst resistance and MAOP for pressure containment, '
   + 'DNV-RP-F101 Part B remaining burst capacity for one isolated corrosion defect, '
   + 'DNV-RP-F109 submerged pipe weight, instantaneous Morison pipe loads, required submerged weight for static stability, '
   + 'two-leg sling tension for a centered load '

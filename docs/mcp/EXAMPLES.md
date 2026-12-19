@@ -23,6 +23,7 @@ Every reply shows this notice: "Screening result. Verify with a qualified engine
 | `sling_tension` | [vertical legs share the load equally](#sling_tension) |
 | `morison_pipe_loads` | [coated pipe from the on-bottom stability test](#morison_pipe_loads) |
 | `propagating_buckle` | [X65, 12.75 in OD, 0.5 in wall, no depth](#propagating_buckle) |
+| `pipe_pressure_containment_dnv` | [X65, 0.3239 m OD, 0.01905 m wall, no deductions, normal](#pipe_pressure_containment_dnv) |
 
 ## sn_fatigue_life
 
@@ -501,5 +502,36 @@ Result:
   "propagating_buckle_pressure_mpa": 4.528432516036693,
   "transition_water_depth_m": 450.35504000762717,
   "d_over_t": 25.500000000000004
+}
+```
+
+## pipe_pressure_containment_dnv
+
+Prompt:
+
+> A steel pipe has an outside diameter of 0.3239 m and a nominal wall thickness of 0.01905 m, with an SMYS of 448 MPa and an SMTS of 531 MPa. What are the DNV burst resistance and the MAOP in the normal safety class, with no tolerance or corrosion deductions?
+
+Arguments:
+
+```json
+{
+  "outside_diameter_m": 0.3239,
+  "wall_thickness_m": 0.01905,
+  "smys_mpa": 448,
+  "smts_mpa": 531,
+  "safety_class": "normal"
+}
+```
+
+Result:
+
+```json
+{
+  "burst_resistance_mpa": 62.06651942761443,
+  "maop_mpa": 43.11462410832015,
+  "t1_m": 0.01905,
+  "f_cb_mpa": 430.08,
+  "gamma_sc": 1.138,
+  "d_over_t": 17.00262467191601
 }
 ```

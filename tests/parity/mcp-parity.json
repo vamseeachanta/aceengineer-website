@@ -10,7 +10,7 @@
  "generator": "scripts/mcp-parity/generate.py",
  "not_compared": {
   "bsee_production_lookup": "No digitalmodel port; the tool reads a bundled BSEE snapshot.",
-  "outputs computed only by the Node tool": "D/t and wall form (pipe_burst, pipe_collapse), yield pressure (pipe_collapse), the pressure ratio and depth flag (propagating_buckle), coated diameter and masses per metre (submerged_pipe_weight), installed anode mass, fatigue life in years, the decline forecast, EUR and volumes, notices, warnings and references. digitalmodel returns none of these, so a Python value would be adapter arithmetic, not the engine."
+  "outputs computed only by the Node tool": "D/t and wall form (pipe_burst, pipe_collapse), yield pressure (pipe_collapse), the pressure ratio and depth flag (propagating_buckle), t1, f_cb, gamma_SC, D/t, p_d / MAOP and its flag (pipe_pressure_containment_dnv), coated diameter and masses per metre (submerged_pipe_weight), installed anode mass, fatigue life in years, the decline forecast, EUR and volumes, notices, warnings and references. digitalmodel returns none of these, so a Python value would be adapter arithmetic, not the engine."
  },
  "known_drift": {},
  "tools": {
@@ -2965,6 +2965,89 @@
       "propagating_buckle_pressure_mpa": 10.677854205813066,
       "transition_water_depth_m": 1061.9183218530684,
       "external_pressure_mpa": 0.0
+     }
+    }
+   ]
+  },
+  "pipe_pressure_containment_dnv": {
+   "ported_from": [
+    "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance",
+    "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_maop"
+   ],
+   "outputs": {
+    "burst_resistance_mpa": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+    },
+    "maop_mpa": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+    }
+   },
+   "cases": [
+    {
+     "label": "X65, 0.3239 m OD, 0.01905 m wall, no deductions, normal",
+     "arguments": {
+      "outside_diameter_m": 0.3239,
+      "wall_thickness_m": 0.01905,
+      "smys_mpa": 448,
+      "smts_mpa": 531,
+      "safety_class": "normal"
+     },
+     "expected": {
+      "burst_resistance_mpa": 62.06651942761443,
+      "maop_mpa": 43.11462410832015
+     }
+    },
+    {
+     "label": "X65 with 12.5 % tolerance, 3 mm corrosion, 25 MPa design pressure",
+     "arguments": {
+      "outside_diameter_m": 0.3239,
+      "wall_thickness_m": 0.01905,
+      "smys_mpa": 448,
+      "smts_mpa": 531,
+      "safety_class": "normal",
+      "fabrication_tolerance_pct": 12.5,
+      "corrosion_allowance_m": 0.003,
+      "design_pressure_mpa": 25
+     },
+     "expected": {
+      "burst_resistance_mpa": 43.761466635913806,
+      "maop_mpa": 30.398984860697162
+     }
+    },
+    {
+     "label": "X65 high safety class, 30 MPa de-rating, 40 MPa design pressure",
+     "arguments": {
+      "outside_diameter_m": 0.3239,
+      "wall_thickness_m": 0.01905,
+      "smys_mpa": 448,
+      "smts_mpa": 531,
+      "safety_class": "high",
+      "fabrication_tolerance_pct": 12.5,
+      "corrosion_allowance_m": 0.003,
+      "temperature_derating_mpa": 30,
+      "design_pressure_mpa": 40
+     },
+     "expected": {
+      "burst_resistance_mpa": 40.83101128083029,
+      "maop_mpa": 24.676971921547118
+     }
+    },
+    {
+     "label": "made-up SMTS-governed, 0.5 m OD, 0.02 m wall, low",
+     "arguments": {
+      "outside_diameter_m": 0.5,
+      "wall_thickness_m": 0.02,
+      "smys_mpa": 450,
+      "smts_mpa": 500,
+      "safety_class": "low"
+     },
+     "expected": {
+      "burst_resistance_mpa": 40.16349698710441,
+      "maop_mpa": 30.353537275149005
      }
     }
    ]

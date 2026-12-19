@@ -25,6 +25,7 @@ aceengineer-website issue work.
 | Scripts and generated data | `../scripts/`, `../config/`, and `../assets/data/` |
 | Tests | `../tests/python/` and `../tests/js/` |
 | Public data charts | `data-charts.md`, `../assets/js/data-chart.js` and `../content/data/_example/` |
+| MCP server install and rollout | `mcp/INSTALL.md`, `mcp/EXPOSURE.md` and `../mcp-server/README.md` |
 
 Page metadata rules, audit commands and an authoring example are in
 [the SEO metadata contract](seo-metadata.md).

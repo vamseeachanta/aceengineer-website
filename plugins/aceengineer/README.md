@@ -36,6 +36,9 @@ Add the lines from `codex-config.toml` to your existing `~/.codex/config.toml`, 
 
     codex mcp add aceengineer --url https://www.aceengineer.com/api/mcp
 
-Other clients (claude.ai, ChatGPT) and example prompts: https://www.aceengineer.com/mcp/
+Install steps for every client (claude.ai, Claude Desktop, Gemini CLI, generic clients):
+https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/INSTALL.md
+
+Example prompts: https://www.aceengineer.com/mcp/
 
 Privacy: https://www.aceengineer.com/mcp/#privacy

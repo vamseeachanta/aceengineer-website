@@ -27,7 +27,7 @@ Some checks compare inputs with each other, because a value in the wrong unit ca
 
 Table: comparisons between inputs. The limits are screening limits of these tools, not limits of a standard.
 
-Some values are ordinary in two units. Water 2 m deep is ordinary near shore, and 2 km is ordinary offshore. The verdict is then given, and the first assumption states both readings, for example "water_depth_m is read as 2 m. If 2 km was meant, enter 2000: the verdict is then not a pass." This covers water depths of 1 to 4 m, operations of up to 3 h that could be days, a bending strain of 0.01 to 0.03 percent that could be a fraction, and a horizontal load in `stability_weight` with no lift.
+Some values are ordinary in two units. Water 2 m deep is ordinary near shore, and 2 km is ordinary offshore. The verdict is then given, and the first assumption states both readings, for example "water_depth_m is read as 2 m. If 2 km was meant, enter 2000: the verdict is then not a pass." This covers water depths of 1 to 4 m, operations of up to 3 h that could be days, a bending strain of 0.01 to 0.03 percent that could be a fraction, a horizontal load in `stability_weight` with no lift, and in `casing_kick_tolerance` margins and kick intensities up to 0.2 ppg that could be specific gravity and minimum volumes up to 16 bbl that could be m³.
 
 Every reply from a tool with unit checks repeats the checked values with their units in `assumptions`, for example "horizontal_peak_n_per_m read as 2 N/m". Compare them with the source. A value inside the ordinary range can still be in the wrong unit, and the tools cannot detect that. `cost_escalation_factor` gives no unit warning, because a cost has no physical limit; it states the amount as it was read.
 

@@ -20,10 +20,10 @@ const APPENDICES = [
 const source = file => fs.readFileSync(path.join(blog, file), 'utf8');
 const docs = new Map([...PARTS, ...APPENDICES].map(f => [f, new JSDOM(source(f)).window.document]));
 
-// Story text only: figures, tables, reference marks, masthead, road map and sign-off do not count.
+// Story text only: figures, tables, reference marks, masthead, road map, closing improvement section and sign-off do not count.
 function storyWords(doc) {
   const article = doc.querySelector('article').cloneNode(true);
-  article.querySelectorAll('header, .tagline, figure, table, #next, #deeper, .signoff, .follow, a[href*="#ref-"]')
+  article.querySelectorAll('header, .tagline, figure, table, #next, #deeper, section[aria-labelledby="improve"], .signoff, .follow, a[href*="#ref-"]')
     .forEach(node => node.remove());
   return article.textContent.split(/\s+/).filter(word => /\w/.test(word)).length;
 }
@@ -44,11 +44,20 @@ test.each(PARTS.map((file, i) => [file, i + 1]))('%s keeps to the format', (file
   }
 });
 
+test.each(PARTS)('%s closes with three to five lines on continual improvement', file => {
+  const section = docs.get(file).querySelector('#deeper + section[aria-labelledby="improve"]');
+  expect(section.querySelector('h2').textContent).toBe('Continual improvement');
+  const lines = section.querySelectorAll('li').length;
+  expect(lines).toBeGreaterThanOrEqual(3);
+  expect(lines).toBeLessThanOrEqual(5);
+  expect(section.querySelector('a[href="mailto:support@aceengineer.com"]')).not.toBeNull();
+});
+
 test('every relative link and anchor in the series resolves', () => {
   for (const [file, doc] of docs) {
     for (const a of doc.querySelectorAll('article a[href]')) {
       const href = a.getAttribute('href');
-      if (/^https?:/.test(href)) continue;
+      if (/^(https?|mailto):/.test(href)) continue;
       const [target, anchor] = href.split('#');
       const to = docs.get(target || file);
       expect({ file, href, ok: !!to && (!anchor || !!to.getElementById(anchor)) }).toEqual({ file, href, ok: true });

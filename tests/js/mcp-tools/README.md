@@ -18,4 +18,5 @@ module.exports = {
 };
 ```
 
-Tests of the tool's own behaviour go in `tests/js/mcp-tool-<slug>.test.js`.
+Tests of the tool's own behaviour go in `tests/js/mcp-tool-<slug>.test.js`, which can start with
+`const { server, TOOLS, SENTINEL, golden } = require('./mcp-tools/_helpers');`.

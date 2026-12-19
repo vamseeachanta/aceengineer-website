@@ -16,7 +16,8 @@ def mooring_catenary(a):
         weight_water=a["weight"],
         ea=1.0,
     )
-    r = CatenaryAnalyzer(water_depth=a["height"]).solve_catenary(line, a["H"], a["height"])
+    analyzer = CatenaryAnalyzer(water_depth=a["height"])
+    r = analyzer.solve_catenary(line, a["H"], a["height"])
     return {
         "horizontal_tension_kn": float(r.horizontal_tension),
         "fairlead_tension_kn": float(r.fairlead_tension),
@@ -27,4 +28,6 @@ def mooring_catenary(a):
         "catenary_parameter_m": float(r.catenary_parameter),
         "grounded_length_m": float(r.grounded_length),
         "vertical_height_m": float(r.vertical_height),
+        # Unit conversion only (kg/m to kN/m) with the engine's own g, as solve_catenary does.
+        "submerged_weight_kn_per_m": float(a["weight"] * analyzer.g / 1000.0),
     }

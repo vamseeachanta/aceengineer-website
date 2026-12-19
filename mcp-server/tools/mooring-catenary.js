@@ -5,6 +5,14 @@ const { SITE, RefusedInput } = require('./common');
 
 const GRAVITY = 9.81;
 const MIN_WEIGHT_KN_PER_M = 1e-6;
+// Screening threshold for a likely unit slip: a weight in N/m typed as kg/m is 9.81 times
+// too large (issue #372). The issue bases 700 kg/m on studless chain of about 0.0173 d² kg/m
+// in water (d in mm), about 692 kg/m at 200 mm. That coefficient was not confirmed against a
+// chain maker's catalogue (the publisher pages could not be reached on 19 Dec 2026), so the
+// warning does not name a chain size. The warning does not change the result.
+const HEAVY_WEIGHT_KG_PER_M = 700;
+const HEAVY_WEIGHT_WARNING = 'The submerged weight is above 700 kg/m. Check that it is in kg/m and not N/m. '
+  + 'submerged_weight_kn_per_m gives the weight the calculation used.';
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
@@ -44,6 +52,7 @@ function compute({ H, height: z, length, weight }) {
     catenary_parameter_m: a,
     grounded_length_m: length - s,
     vertical_height_m: z,
+    submerged_weight_kn_per_m: w,
   };
   if (!Object.values(result).every(Number.isFinite)) {
     throw new RefusedInput('Catenary geometry or tension falls outside the numeric range of this screen');
@@ -79,7 +88,7 @@ function compute({ H, height: z, length, weight }) {
         + 'Submerged weight must be at least 1e-6 kN/m after conversion and at most 10000 kg/m.',
       'Reach from the rise and from the suspended arc must agree within 1e-9 relative tolerance.',
     ],
-    warnings: [],
+    warnings: weight > HEAVY_WEIGHT_KG_PER_M ? [HEAVY_WEIGHT_WARNING] : [],
   };
 }
 
@@ -88,7 +97,8 @@ module.exports = {
   title: 'Mooring line catenary (LibreTexts §19.3)',
   description:
     'Screen an inextensible mooring line with horizontal touchdown using LibreTexts §19.3. '
-    + 'Returns horizontal reach in m, fairlead tension in kN, angle above horizontal in degrees and suspended and grounded lengths. '
+    + 'Returns horizontal reach in m, fairlead tension in kN, angle above horizontal in degrees, suspended and grounded lengths, and the submerged weight in kN/m that the calculation used. '
+    + 'Warns when the weight is above 700 kg/m, a likely weight in N/m typed as kg/m. '
     + 'Refuses lines shorter than the suspended arc. Show the notice in the result word for word.',
   inputSchema,
   crossCheck,

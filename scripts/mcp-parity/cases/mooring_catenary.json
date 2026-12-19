@@ -48,6 +48,11 @@
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "submerged_weight_kn_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "unit conversion kg/m to kN/m with the engine's g; differences come from operation order only"
   }
  },
  "cases": [
@@ -94,6 +99,24 @@
     "height": 1,
     "length": 50,
     "weight": 0.00010193679918450561
+   }
+  },
+  {
+   "label": "issue 372 slip, 1197 N/m typed as kg/m",
+   "arguments": {
+    "H": 900,
+    "height": 120,
+    "length": 900,
+    "weight": 1197
+   }
+  },
+  {
+   "label": "issue 372 correct, 84 mm chain 122.06 kg/m",
+   "arguments": {
+    "H": 900,
+    "height": 120,
+    "length": 900,
+    "weight": 122.06
    }
   }
  ]

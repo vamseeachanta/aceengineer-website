@@ -1,6 +1,6 @@
 {
  "tool": "mooring_catenary",
- "review_basis": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans.",
+ "review_basis": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans. Issue #372 (19 Dec 2026): submerged_weight_kn_per_m is weight x CatenaryAnalyzer.g / 1000 with the engine's g (9.81), and the other fields of the three added cases come from solve_catenary at digitalmodel ae8ad2054fa38b4211fb9f009ca659abe693117a. The warning above 700 kg/m follows the issue; cases at 1197 (warned), 122.06 and exactly 700 (not warned) cover the threshold. Existing numbers are kept as generated on 2026-12-14 (within 1e-9 of this commit); the 1000 kg/m cases now carry the warning.",
  "cases": [
   {
    "label": "digitalmodel closed form A, 60 degree fairlead angle",
@@ -20,9 +20,12 @@
      "fairlead_angle_deg": 59.99999999999999,
      "catenary_parameter_m": 100.0,
      "grounded_length_m": 326.7949192431123,
-     "vertical_height_m": 100.0
+     "vertical_height_m": 100.0,
+     "submerged_weight_kn_per_m": 9.81
     },
-    "warnings": [],
+    "warnings": [
+     "The submerged weight is above 700 kg/m. Check that it is in kg/m and not N/m. submerged_weight_kn_per_m gives the weight the calculation used."
+    ],
     "references": [
      "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
     ]
@@ -46,9 +49,12 @@
      "fairlead_angle_deg": 36.86989764584402,
      "catenary_parameter_m": 200.0,
      "grounded_length_m": 350.0,
-     "vertical_height_m": 50.0
+     "vertical_height_m": 50.0,
+     "submerged_weight_kn_per_m": 9.81
     },
-    "warnings": [],
+    "warnings": [
+     "The submerged weight is above 700 kg/m. Check that it is in kg/m and not N/m. submerged_weight_kn_per_m gives the weight the calculation used."
+    ],
     "references": [
      "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
     ]
@@ -72,9 +78,12 @@
      "fairlead_angle_deg": 36.86989764584402,
      "catenary_parameter_m": 200.0,
      "grounded_length_m": 0.0,
-     "vertical_height_m": 50.0
+     "vertical_height_m": 50.0,
+     "submerged_weight_kn_per_m": 9.81
     },
-    "warnings": [],
+    "warnings": [
+     "The submerged weight is above 700 kg/m. Check that it is in kg/m and not N/m. submerged_weight_kn_per_m gives the weight the calculation used."
+    ],
     "references": [
      "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
     ]
@@ -98,7 +107,8 @@
      "fairlead_angle_deg": 33.2819159998745,
      "catenary_parameter_m": 509.683995922528,
      "grounded_length_m": 165.43042698938444,
-     "vertical_height_m": 100.0
+     "vertical_height_m": 100.0,
+     "submerged_weight_kn_per_m": 0.981
     },
     "warnings": [],
     "references": [
@@ -124,7 +134,91 @@
      "fairlead_angle_deg": 2.5612782006111927,
      "catenary_parameter_m": 1000.0000000000001,
      "grounded_length_m": 5.267461507309918,
-     "vertical_height_m": 1.0
+     "vertical_height_m": 1.0,
+     "submerged_weight_kn_per_m": 1e-06
+    },
+    "warnings": [],
+    "references": [
+     "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
+    ]
+   }
+  },
+  {
+   "label": "issue 372 slip: 84 mm chain weight 1197 N/m typed as kg/m, warned",
+   "arguments": {
+    "H": 900,
+    "height": 120,
+    "length": 900,
+    "weight": 1197
+   },
+   "outcome": {
+    "result": {
+     "horizontal_tension_kn": 900.0,
+     "fairlead_tension_kn": 2309.1083999999996,
+     "touchdown_tension_kn": 900.0,
+     "arc_length_m": 181.09282255009143,
+     "horizontal_distance_m": 122.24937029390804,
+     "fairlead_angle_deg": 67.06038180989044,
+     "catenary_parameter_m": 76.64420991316211,
+     "grounded_length_m": 718.9071774499085,
+     "vertical_height_m": 120.0,
+     "submerged_weight_kn_per_m": 11.742569999999999
+    },
+    "warnings": [
+     "The submerged weight is above 700 kg/m. Check that it is in kg/m and not N/m. submerged_weight_kn_per_m gives the weight the calculation used."
+    ],
+    "references": [
+     "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
+    ]
+   }
+  },
+  {
+   "label": "issue 372 correct: 84 mm chain 122.06 kg/m in water, no warning",
+   "arguments": {
+    "H": 900,
+    "height": 120,
+    "length": 900,
+    "weight": 122.06
+   },
+   "outcome": {
+    "result": {
+     "horizontal_tension_kn": 900.0,
+     "fairlead_tension_kn": 1043.689032,
+     "touchdown_tension_kn": 900.0,
+     "arc_length_m": 441.34969268811545,
+     "horizontal_distance_m": 419.26600540230015,
+     "fairlead_angle_deg": 30.421262579314735,
+     "catenary_parameter_m": 751.623130149558,
+     "grounded_length_m": 458.65030731188455,
+     "vertical_height_m": 120.0,
+     "submerged_weight_kn_per_m": 1.1974086
+    },
+    "warnings": [],
+    "references": [
+     "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
+    ]
+   }
+  },
+  {
+   "label": "700 kg/m threshold itself, no warning",
+   "arguments": {
+    "H": 500,
+    "height": 100,
+    "length": 500,
+    "weight": 700
+   },
+   "outcome": {
+    "result": {
+     "horizontal_tension_kn": 500.0,
+     "fairlead_tension_kn": 1186.7,
+     "touchdown_tension_kn": 500.0,
+     "arc_length_m": 156.72396078296643,
+     "horizontal_distance_m": 109.93190001933634,
+     "fairlead_angle_deg": 65.08100619676479,
+     "catenary_parameter_m": 72.811999417504,
+     "grounded_length_m": 343.2760392170336,
+     "vertical_height_m": 100.0,
+     "submerged_weight_kn_per_m": 6.867
     },
     "warnings": [],
     "references": [

@@ -4,7 +4,7 @@ Connects Claude Code to the public, read-only AceEngineer MCP server:
 
     https://www.aceengineer.com/api/mcp
 
-The sixteen tools are `sn_fatigue_life` (DNV-RP-C203), `weather_window`, `cathodic_protection_anode_design`
+The seventeen tools are `sn_fatigue_life` (DNV-RP-C203), `weather_window`, `cathodic_protection_anode_design`
 (DNV-RP-B401), `decline_and_eur` (Arps), `bsee_production_lookup` (BSEE OGOR-A),
 `pipe_burst` (unfactored burst pressure, API RP 1111), `pipe_collapse`
 (unfactored collapse pressure without ovality, API RP 1111 Equation (10)), `propagating_buckle`
@@ -15,8 +15,9 @@ inertia, total horizontal force and lift in N/m), `mooring_catenary`
 (reach, fairlead tension and angle, LibreTexts §19.3), `scatter_workability`
 (percentage of wave occurrences within the Hs limit for each Tp), `stability_weight`
 (required submerged weight for static stability in N/m, DNV-RP-F109 §3.6.2),
-`sling_tension` (two-leg tension and reactions in kN for a centered static load) and
-`current_drag` (steady current drag in N/m, with Cd supplied or from DNV-RP-C205 roughness). Each successful tool result
+`sling_tension` (two-leg tension and reactions in kN for a centered static load),
+`current_drag` (steady current drag in N/m, with Cd supplied or from DNV-RP-C205 roughness) and
+`mudmat_bearing_capacity` (ultimate bearing capacity and sliding resistance of a rectangular mudmat, Brinch Hansen factors). Each successful tool result
 carries its method, references, assumptions, validity range and the notice "Screening result.
 Verify with a qualified engineer before use."
 

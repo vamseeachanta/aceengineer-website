@@ -4295,6 +4295,303 @@
     "roughness_ratio": 0.001
    },
    "refused": "Input refused. give exactly one of drag_coefficient and roughness_ratio"
+  },
+  {
+   "tool": "mudmat_bearing_capacity",
+   "label": "undrained clay with horizontal load and moment",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 100,
+    "moment_knm": 200
+   },
+   "outcome": {
+    "result": {
+     "vertical_capacity_kn": 1575.0469108865736,
+     "bearing_utilisation": 0.5079213796557274,
+     "sliding_capacity_kn": 280.0,
+     "sliding_utilisation": 0.35714285714285715,
+     "governing_check": "bearing",
+     "ultimate_bearing_pressure_kpa": 56.2516753888062,
+     "effective_width_m": 3.5,
+     "effective_length_m": 8.0,
+     "effective_area_m2": 28.0,
+     "bearing_factors": {
+      "nc": 5.141592653589793,
+      "nq": 1.0,
+      "ngamma": 0.0
+     },
+     "shape_factors": {
+      "sc": 1.0875,
+      "sq": 1.0,
+      "sgamma": 1.0
+     },
+     "depth_factors": {
+      "dc": 1.0571428571428572,
+      "dq": 1.0,
+      "dgamma": 1.0
+     },
+     "inclination_factors": {
+      "ic": 0.9008918628686365,
+      "iq": 1.0,
+      "igamma": 1.0
+     }
+    },
+    "warnings": [],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_bearing_capacity",
+   "label": "drained sand with cohesion, digitalmodel hand calculation",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 1,
+    "condition": "drained",
+    "submerged_unit_weight_kn_m3": 9,
+    "friction_angle_deg": 30,
+    "effective_cohesion_kpa": 5,
+    "vertical_load_kn": 2000,
+    "horizontal_load_kn": 300
+   },
+   "outcome": {
+    "result": {
+     "vertical_capacity_kn": 14195.047688224133,
+     "bearing_utilisation": 0.14089420789048504,
+     "sliding_capacity_kn": 1314.7005383792514,
+     "sliding_utilisation": 0.2281888469976872,
+     "governing_check": "sliding",
+     "ultimate_bearing_pressure_kpa": 443.59524025700415,
+     "effective_width_m": 4.0,
+     "effective_length_m": 8.0,
+     "effective_area_m2": 32.0,
+     "bearing_factors": {
+      "nc": 30.139627791519086,
+      "nq": 18.401122218708668,
+      "ngamma": 15.069813895759541
+     },
+     "shape_factors": {
+      "sc": 1.305264589629181,
+      "sq": 1.2886751345948129,
+      "sgamma": 0.8
+     },
+     "depth_factors": {
+      "dc": 1.0763161474072953,
+      "dq": 1.0721687836487033,
+      "dgamma": 1.0
+     },
+     "inclination_factors": {
+      "ic": 0.6946711948296502,
+      "iq": 0.7112641396262408,
+      "igamma": 0.6164525359496442
+     }
+    },
+    "warnings": [],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_bearing_capacity",
+   "label": "NAVFAC SP-2209-OCN Section 4.4 Problem 1 inputs",
+   "arguments": {
+    "width_b_m": 3.9624,
+    "length_l_m": 3.9624,
+    "embedment_depth_m": 0.39624000000000004,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 4.398448972605148,
+    "vertical_load_kn": 300.254958,
+    "moment_knm": 141.43892788469762,
+    "undrained_shear_strength_kpa": 17.18901291497027,
+    "horizontal_load_kn": 88.964432
+   },
+   "outcome": {
+    "result": {
+     "vertical_capacity_kn": 1145.5240438313542,
+     "bearing_utilisation": 0.2621114411494657,
+     "sliding_capacity_kn": 205.71012458648576,
+     "sliding_utilisation": 0.43247473686010574,
+     "governing_check": "sliding",
+     "ultimate_bearing_pressure_kpa": 95.71929249183728,
+     "effective_width_m": 3.020274488888889,
+     "effective_length_m": 3.9624,
+     "effective_area_m2": 11.967535634773334,
+     "bearing_factors": {
+      "nc": 5.141592653589793,
+      "nq": 1.0,
+      "ngamma": 0.0
+     },
+     "shape_factors": {
+      "sc": 1.1524467236467237,
+      "sq": 1.0,
+      "sgamma": 1.0
+     },
+     "depth_factors": {
+      "dc": 1.052477349520079,
+      "dq": 1.0,
+      "dgamma": 1.0
+     },
+     "inclination_factors": {
+      "ic": 0.876671363107117,
+      "iq": 1.0,
+      "igamma": 1.0
+     }
+    },
+    "warnings": [],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_bearing_capacity",
+   "label": "base slides",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 330
+   },
+   "outcome": {
+    "result": {
+     "vertical_capacity_kn": 0.0,
+     "bearing_utilisation": null,
+     "sliding_capacity_kn": 320.0,
+     "sliding_utilisation": 1.03125,
+     "governing_check": "sliding",
+     "ultimate_bearing_pressure_kpa": 0.0,
+     "effective_width_m": 4.0,
+     "effective_length_m": 8.0,
+     "effective_area_m2": 32.0,
+     "bearing_factors": {
+      "nc": 5.141592653589793,
+      "nq": 1.0,
+      "ngamma": 0.0
+     },
+     "shape_factors": {
+      "sc": 1.1,
+      "sq": 1.0,
+      "sgamma": 1.0
+     },
+     "depth_factors": {
+      "dc": 1.05,
+      "dq": 1.0,
+      "dgamma": 1.0
+     },
+     "inclination_factors": {
+      "ic": 0.0,
+      "iq": 0.0,
+      "igamma": 0.0
+     }
+    },
+    "warnings": [
+     "The horizontal load exceeds the sliding resistance of the base. The base slides, so the bearing capacity is given as zero and the bearing utilisation as null."
+    ],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_bearing_capacity",
+   "label": "vertical load above capacity",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 3000
+   },
+   "outcome": {
+    "result": {
+     "vertical_capacity_kn": 1996.3326447667878,
+     "bearing_utilisation": 1.502755569250565,
+     "sliding_capacity_kn": 320.0,
+     "sliding_utilisation": 0.0,
+     "governing_check": "bearing",
+     "ultimate_bearing_pressure_kpa": 62.38539514896212,
+     "effective_width_m": 4.0,
+     "effective_length_m": 8.0,
+     "effective_area_m2": 32.0,
+     "bearing_factors": {
+      "nc": 5.141592653589793,
+      "nq": 1.0,
+      "ngamma": 0.0
+     },
+     "shape_factors": {
+      "sc": 1.1,
+      "sq": 1.0,
+      "sgamma": 1.0
+     },
+     "depth_factors": {
+      "dc": 1.05,
+      "dq": 1.0,
+      "dgamma": 1.0
+     },
+     "inclination_factors": {
+      "ic": 1.0,
+      "iq": 1.0,
+      "igamma": 1.0
+     }
+    },
+    "warnings": [
+     "The vertical load exceeds the ultimate bearing capacity."
+    ],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_bearing_capacity",
+   "label": "refused: overturning",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 100,
+    "moment_knm": 1600
+   },
+   "refused": "Input refused. The load eccentricity (moment_knm divided by vertical_load_kn) must be less than half the plan dimension along eccentricity_axis. Otherwise the foundation overturns"
+  },
+  {
+   "tool": "mudmat_bearing_capacity",
+   "label": "refused: undrained without shear strength",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 100,
+    "moment_knm": 200
+   },
+   "refused": "Input refused. undrained_shear_strength_kpa is required when condition is undrained"
   }
  ],
  "review_basis": {
@@ -4313,6 +4610,7 @@
   "stability_weight": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific.",
   "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check.",
   "propagating_buckle": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure.api_propagating_buckle_pressure, api_transition_water_depth and api_water_pressure at 4f3012b9072661f92afcf6f86ca7c60c75ac5aa4 (module SHA-256 df49468d402d2eadb78b19e426a4930c0f2a6e4325ba2a267e9930f340496ddc). The X65 case follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_propagating_buckle_pressure and test_api_transition_water_depth (p_p about 4.528 MPa, transition depth about 450.4 m). propagating_buckle_pressure_mpa, transition_water_depth_m and external_pressure_mpa come directly from Python. The generator calculated d_over_t as D / t, the ratio as p_e / p_p and depth_exceeds_transition as depth > transition depth. Hand check: 24 x 448.16 x (0.0127 / 0.32385)^2.4 = 4.5284 MPa; 4.5284e6 / (1025 x 9.81) = 450.36 m. The geometry refusal is a tool check. digitalmodel api_propagating_buckle_check divides p_p by DF_PROPAGATION = 1.3; the tool reports unfactored values only.",
-  "current_drag": "Generated 2026-12-19 from digitalmodel.current_loads (drag_per_metre, reynolds_number, dnv_cd_steady) at 6f07cdec1da2308ecb04bd0c4fd0d6269191aef5 (loads.py SHA-256 31721504bead151aeb1f78acaeac7e051006ad0678787fcb7ccea45ef802a86e). Drag, Cd and Reynolds number come from Python with the engine defaults for density and viscosity. Hand checks: 0.5 x 1025 x 1.05 x 0.5 x 2^2 = 1076.25 N/m; Cd at k/D = 0.001 is (29 - 12) / 20 = 0.85. The roughness relation and its Reynolds number range were read in DNV-RP-C205, October 2010, 6.7.1.5. The refusal of two coefficient inputs and the Reynolds number warning are tool checks."
+  "current_drag": "Generated 2026-12-19 from digitalmodel.current_loads (drag_per_metre, reynolds_number, dnv_cd_steady) at 6f07cdec1da2308ecb04bd0c4fd0d6269191aef5 (loads.py SHA-256 31721504bead151aeb1f78acaeac7e051006ad0678787fcb7ccea45ef802a86e). Drag, Cd and Reynolds number come from Python with the engine defaults for density and viscosity. Hand checks: 0.5 x 1025 x 1.05 x 0.5 x 2^2 = 1076.25 N/m; Cd at k/D = 0.001 is (29 - 12) / 20 = 0.85. The roughness relation and its Reynolds number range were read in DNV-RP-C205, October 2010, 6.7.1.5. The refusal of two coefficient inputs and the Reynolds number warning are tool checks.",
+  "mudmat_bearing_capacity": "Generated 2026-12-19 from digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity at 5f209c11fb7975d1d98811203e86c48f1b913d36 (module SHA-256 a3418918f6caeb0e5ca1781f24dd34a01949c541541ee0f3aa8059485e0a9144). Capacities, effective dimensions and factors come from Python. The generator calculated each utilisation as load over ultimate capacity and the governing check as the larger one, or sliding when the base slides. The drained case is the hand calculation in digitalmodel tests/geotechnical/test_mudmat_published_checks.py (147.07 + 162.75 + 133.77 = 443.59 kPa). The same file compares the NAVFAC SP-2209-OCN (2012) Problem 1 inputs with the printed capacity (within 3 %, after removing the side friction the function does not have). The overturning, condition and friction angle refusals are tool checks."
  }
 }

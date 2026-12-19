@@ -26,6 +26,7 @@ Every reply shows this notice: "Screening result. Verify with a qualified engine
 | `current_drag` | [1.2 m member, roughness ratio 0.001](#current_drag) |
 | `tank_sloshing_period` | [40 m tank filled to 20 m](#tank_sloshing_period) |
 | `wind_lcoe` | [NREL 2024 fixed-bottom offshore reference project](#wind_lcoe) |
+| `towline_load` | [60 t tug outside a benign area](#towline_load) |
 
 ## sn_fatigue_life
 
@@ -585,5 +586,33 @@ Result:
   "capital_part_usd_per_mwh": 85.16498253783469,
   "operating_part_usd_per_mwh": 31.431897555296857,
   "net_capacity_factor_percent": 49.0296803652968
+}
+```
+
+## towline_load
+
+Prompt:
+
+> What minimum breaking load does the towline need for a tug with a continuous bollard pull of 60 tonnes, towing outside a benign area, and is a 200 tonne line strong enough?
+
+Arguments:
+
+```json
+{
+  "continuous_bollard_pull_t": 60,
+  "towing_area": "other",
+  "selected_mbl_t": 200
+}
+```
+
+Result:
+
+```json
+{
+  "required_towline_mbl_t": 160,
+  "bollard_pull_factor": 2.6666666666666665,
+  "required_bridle_leg_ulc_t": 200,
+  "towline_utilisation": 0.8,
+  "towline_strong_enough": true
 }
 ```

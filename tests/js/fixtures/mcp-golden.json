@@ -4416,6 +4416,81 @@
     "fixed_charge_rate_percent": 6.76
    },
    "refused": "Input refused. net_energy_mwh_per_mw_yr: must be at most 8760"
+  },
+  {
+   "tool": "towline_load",
+   "label": "60 t tug outside a benign area, 200 t line",
+   "arguments": {
+    "continuous_bollard_pull_t": 60,
+    "towing_area": "other",
+    "selected_mbl_t": 200
+   },
+   "outcome": {
+    "result": {
+     "required_towline_mbl_t": 160,
+     "bollard_pull_factor": 2.6666666666666665,
+     "required_bridle_leg_ulc_t": 200,
+     "towline_utilisation": 0.8,
+     "towline_strong_enough": true
+    },
+    "warnings": [],
+    "references": [
+     "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg)"
+    ]
+   }
+  },
+  {
+   "tool": "towline_load",
+   "label": "30 t tug outside a benign area, 80 t line",
+   "arguments": {
+    "continuous_bollard_pull_t": 30,
+    "towing_area": "other",
+    "selected_mbl_t": 80
+   },
+   "outcome": {
+    "result": {
+     "required_towline_mbl_t": 90,
+     "bollard_pull_factor": 3,
+     "required_bridle_leg_ulc_t": 112.5,
+     "towline_utilisation": 1.125,
+     "towline_strong_enough": false
+    },
+    "warnings": [
+     "The selected towline is weaker than the required minimum breaking load."
+    ],
+    "references": [
+     "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg)"
+    ]
+   }
+  },
+  {
+   "tool": "towline_load",
+   "label": "30 t tug in a benign area, no line chosen",
+   "arguments": {
+    "continuous_bollard_pull_t": 30,
+    "towing_area": "benign"
+   },
+   "outcome": {
+    "result": {
+     "required_towline_mbl_t": 60,
+     "bollard_pull_factor": 2,
+     "required_bridle_leg_ulc_t": 75,
+     "towline_utilisation": null,
+     "towline_strong_enough": null
+    },
+    "warnings": [],
+    "references": [
+     "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg)"
+    ]
+   }
+  },
+  {
+   "tool": "towline_load",
+   "label": "refused: no towing area",
+   "arguments": {
+    "continuous_bollard_pull_t": 60
+   },
+   "refused": "Input refused. towing_area: field required"
   }
  ],
  "review_basis": {
@@ -4436,6 +4511,7 @@
   "propagating_buckle": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure.api_propagating_buckle_pressure, api_transition_water_depth and api_water_pressure at 4f3012b9072661f92afcf6f86ca7c60c75ac5aa4 (module SHA-256 df49468d402d2eadb78b19e426a4930c0f2a6e4325ba2a267e9930f340496ddc). The X65 case follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_propagating_buckle_pressure and test_api_transition_water_depth (p_p about 4.528 MPa, transition depth about 450.4 m). propagating_buckle_pressure_mpa, transition_water_depth_m and external_pressure_mpa come directly from Python. The generator calculated d_over_t as D / t, the ratio as p_e / p_p and depth_exceeds_transition as depth > transition depth. Hand check: 24 x 448.16 x (0.0127 / 0.32385)^2.4 = 4.5284 MPa; 4.5284e6 / (1025 x 9.81) = 450.36 m. The geometry refusal is a tool check. digitalmodel api_propagating_buckle_check divides p_p by DF_PROPAGATION = 1.3; the tool reports unfactored values only.",
   "current_drag": "Generated 2026-12-19 from digitalmodel.current_loads (drag_per_metre, reynolds_number, dnv_cd_steady) at 6f07cdec1da2308ecb04bd0c4fd0d6269191aef5 (loads.py SHA-256 31721504bead151aeb1f78acaeac7e051006ad0678787fcb7ccea45ef802a86e). Drag, Cd and Reynolds number come from Python with the engine defaults for density and viscosity. Hand checks: 0.5 x 1025 x 1.05 x 0.5 x 2^2 = 1076.25 N/m; Cd at k/D = 0.001 is (29 - 12) / 20 = 0.85. The roughness relation and its Reynolds number range were read in DNV-RP-C205, October 2010, 6.7.1.5. The refusal of two coefficient inputs and the Reynolds number warning are tool checks.",
   "tank_sloshing_period": "Generated 2026-12-19 from digitalmodel.hydrodynamics.sloshing.api650_convective_period at 5f209c11fb7975d1d98811203e86c48f1b913d36 (module SHA-256 3f1ea536ea41a8820922094e3cfd9718ae715c50143b3b479e163b74100fb820). The period comes from Python. The generator calculated Ks as Tc / (1.8 sqrt(D)) and the ratio as H / D. Independent check: the API 650 (2007) Annex EC example tank, D = 100 ft and H = 40 ft, has a printed period of 6.08 s. This equation gives 6.05 s in SI units. Clause read in the 11th edition. The fill limit refusal is a tool check.",
-  "wind_lcoe": "Generated 2026-12-19 from digitalmodel.wind_energy.costing.lcoe_fcr at 141aa9fad546739326081a121d16454ac96e5be7 (module SHA-256 0c34daa7a298bbaae471031d08881af807c89a6f656abf9213e9730c417db7e5). The cost comes from Python; the capital and operating parts are the same function with the other cost set to zero. The generator calculated the capacity factor as energy / 8760 h. Independent check: the six reference projects of NREL/PR-5000-91775, slide 7, print 42, 117, 181, 240, 174 and 80 USD/MWh, and a test reproduces each to the printed digit. Hand check of the first case: (0.0676 x 5411 + 135) / 4.295 = 116.6 USD/MWh. The energy limit is a tool check."
+  "wind_lcoe": "Generated 2026-12-19 from digitalmodel.wind_energy.costing.lcoe_fcr at 141aa9fad546739326081a121d16454ac96e5be7 (module SHA-256 0c34daa7a298bbaae471031d08881af807c89a6f656abf9213e9730c417db7e5). The cost comes from Python; the capital and operating parts are the same function with the other cost set to zero. The generator calculated the capacity factor as energy / 8760 h. Independent check: the six reference projects of NREL/PR-5000-91775, slide 7, print 42, 117, 181, 240, 174 and 80 USD/MWh, and a test reproduces each to the printed digit. Hand check of the first case: (0.0676 x 5411 + 135) / 4.295 = 116.6 USD/MWh. The energy limit is a tool check.",
+  "towline_load": "Generated 2026-12-19 from digitalmodel.marine_operations.towing.check_towing_gear at 052064d7c4dc077a7213399ffc7fef9f0aeaa2ac (design_checks.py SHA-256 4c5914c81b02b0af77fc298b890263ac6811fad5ec6f960d96b85c29f6839314). The required towline load, bridle leg capacity and strength check come from Python, with tonnes-force converted at 9806.65 N. The generator calculated the factor as required load / bollard pull and the utilisation as required / selected load. Hand checks against Table 11-18 as cited in digitalmodel tests/marine_ops/marine_engineering/test_towing.py: 60 t gives (220 - 60) / 60 x 60 = 160 t and a leg of 160 + min(40, 40) = 200 t; 30 t in a benign area gives 2 x 30 = 60 t and 75 t. The required towing area and the weak line warning are tool checks."
  }
 }

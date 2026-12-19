@@ -1,0 +1,71 @@
+{
+ "tool": "ovality_collapse",
+ "ported_from": [
+  "digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure"
+ ],
+ "outputs": {
+  "collapse_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same 64-step bisection in both engines; differences come from the last bit of pow() in the component pressures only"
+  }
+ },
+ "cases": [
+  {
+   "label": "hand root 28 MPa (digitalmodel test)",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "wall_thickness_m": 0.05,
+    "smys_mpa": 350,
+    "youngs_modulus_mpa": 144000,
+    "poisson_ratio": 0,
+    "ovality_fraction": 0.005
+   }
+  },
+  {
+   "label": "zero ovality, NPS 12, 15.9 mm wall, fy 450 MPa",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.0159,
+    "smys_mpa": 450,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "ovality_fraction": 0
+   }
+  },
+  {
+   "label": "NPS 12, 15.9 mm wall, fy 450 MPa, 0.5 % ovality",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.0159,
+    "smys_mpa": 450,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "ovality_fraction": 0.005
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall, 1 % ovality",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "ovality_fraction": 0.01
+   }
+  },
+  {
+   "label": "made-up thick wall D/t 10, 3 % ovality",
+   "arguments": {
+    "outside_diameter_m": 0.2,
+    "wall_thickness_m": 0.02,
+    "smys_mpa": 555,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "ovality_fraction": 0.03
+   }
+  }
+ ],
+ "not_compared": "elastic_collapse_pressure_mpa, plastic_collapse_pressure_mpa and d_over_t: dnv_collapse_pressure returns only p_c."
+}

@@ -1,0 +1,218 @@
+{
+ "tool": "sn_fatigue_life",
+ "ported_from": [
+  "digitalmodel.fatigue.weld_fatigue_quickcheck.weld_fatigue_quickcheck"
+ ],
+ "outputs": {
+  "pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string or boolean"
+  },
+  "miner_damage_over_design_life": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "allowable_damage": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bins[].thickness_corrected_stress_range_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bins[].allowable_cycles": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bins[].damage_per_histogram_period": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "reference case, F in air at 25 mm",
+   "arguments": {
+    "detail_class": "F",
+    "environment": "air",
+    "thickness_mm": 25,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 90,
+      "cycles": 10000
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 25,
+    "allowable_damage": 1
+   }
+  },
+  {
+   "label": "D with CP at 40 mm, bins both sides of the knee",
+   "arguments": {
+    "detail_class": "D",
+    "environment": "seawater_cp",
+    "thickness_mm": 40,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 120,
+      "cycles": 2000
+     },
+     {
+      "stress_range_mpa": 80,
+      "cycles": 20000
+     },
+     {
+      "stress_range_mpa": 45,
+      "cycles": 300000
+     },
+     {
+      "stress_range_mpa": 20,
+      "cycles": 4000000
+     },
+     {
+      "stress_range_mpa": 8,
+      "cycles": 10000000
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 25,
+    "allowable_damage": 0.333
+   }
+  },
+  {
+   "label": "E free corrosion at 50 mm, half-year histogram",
+   "arguments": {
+    "detail_class": "E",
+    "environment": "free_corrosion",
+    "thickness_mm": 50,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 60,
+      "cycles": 10000
+     },
+     {
+      "stress_range_mpa": 30,
+      "cycles": 200000
+     },
+     {
+      "stress_range_mpa": 10,
+      "cycles": 0
+     }
+    ],
+    "histogram_period_years": 0.5,
+    "design_life_years": 20,
+    "allowable_damage": 0.5
+   }
+  },
+  {
+   "label": "W3 in air, a bin between 1e4 and 1e5 allowable cycles",
+   "arguments": {
+    "detail_class": "W3",
+    "environment": "air",
+    "thickness_mm": 12,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 150,
+      "cycles": 100
+     },
+     {
+      "stress_range_mpa": 40,
+      "cycles": 50000
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 30,
+    "allowable_damage": 1
+   }
+  },
+  {
+   "label": "B1 at 60 mm (k = 0), FAIL",
+   "arguments": {
+    "detail_class": "B1",
+    "environment": "air",
+    "thickness_mm": 60,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 200,
+      "cycles": 500000
+     },
+     {
+      "stress_range_mpa": 90,
+      "cycles": 5000000
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 25,
+    "allowable_damage": 1
+   }
+  },
+  {
+   "label": "C2 with CP at 30 mm",
+   "arguments": {
+    "detail_class": "C2",
+    "environment": "seawater_cp",
+    "thickness_mm": 30,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 67.7,
+      "cycles": 22193
+     },
+     {
+      "stress_range_mpa": 36.4,
+      "cycles": 163972
+     },
+     {
+      "stress_range_mpa": 39.8,
+      "cycles": 67109
+     },
+     {
+      "stress_range_mpa": 77.7,
+      "cycles": 110314
+     },
+     {
+      "stress_range_mpa": 109.2,
+      "cycles": 166730
+     },
+     {
+      "stress_range_mpa": 15.8,
+      "cycles": 151576
+     },
+     {
+      "stress_range_mpa": 107.7,
+      "cycles": 38045
+     },
+     {
+      "stress_range_mpa": 106.9,
+      "cycles": 118832
+     },
+     {
+      "stress_range_mpa": 30.6,
+      "cycles": 73707
+     },
+     {
+      "stress_range_mpa": 40,
+      "cycles": 40227
+     },
+     {
+      "stress_range_mpa": 40.9,
+      "cycles": 10392
+     },
+     {
+      "stress_range_mpa": 86.3,
+      "cycles": 67623
+     }
+    ],
+    "histogram_period_years": 2,
+    "design_life_years": 40,
+    "allowable_damage": 0.1
+   }
+  }
+ ]
+}

@@ -116,4 +116,27 @@ module.exports = {
     wind_speed_m_s: 18, current_speed_m_s: 1.3, bow_area_m2: 60, drag_coefficient: 0.8, beam_m: 24, hs_m: 2.4,
     reflection_coefficient: 0.67, tug_efficiency: 0.8,
   },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    instructions: {
+      text: 'bollard pull required to hold a stationary tow',
+    },
+    label: {
+      text: 'bollard pull',
+      intro: 'find the bollard pull needed to hold a tow',
+    },
+    page: {
+      summary:
+        'Continuous bollard pull in tonnes-force (tf) needed to hold a stationary tow against head '
+        + 'wind, current and wave drift. Enter the exposed wind areas, the submerged frontal area, the '
+        + 'wave reflection coefficient and the tug efficiency. The tool does not give towing speed or '
+        + 'towline strength.',
+      basis: 'DNV-RP-H103 (2011) and DNV-OS-C301 (2012) as implemented by digitalmodel',
+      example:
+        'What continuous bollard pull holds a 24 m wide barge with a raked bow (reflection coefficient '
+        + '0.67) in 18 m/s head wind, 1.3 m/s current and Hs of 2.4 m? Wind areas are 72 m² (Cs 1.0, Ch '
+        + '1.0) and 36 m² (Cs 1.5, Ch 1.1). The submerged frontal area is 60 m² with a drag coefficient '
+        + 'of 0.8, and the tug efficiency is 0.8.',
+    },
+  },
 };

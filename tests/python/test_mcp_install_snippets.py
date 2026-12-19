@@ -1,4 +1,4 @@
-"""Client snippets in docs/mcp/INSTALL.md parse, name the live URL and state the tool count."""
+"""Client snippets in docs/mcp/INSTALL.md parse, name the live URL and leave the tool count to tools/list."""
 
 import json
 import re
@@ -74,14 +74,17 @@ def test_snippets_parse_and_name_the_live_url(install):
     assert snippet_problems(install, live_url()) == []
 
 
-def test_stated_tool_count_is_the_number_of_listed_tools(install):
+def test_no_hand_kept_tool_count(install):
+    # The count and the tool list are generated from the tool modules
+    # (mcp-server/catalog.js), so a new tool edits no shared file. INSTALL.md
+    # points at tools/list and the /mcp page instead of stating a number.
     listed = subprocess.run(
         ["node", str(ROOT / "tests" / "python" / "mcp_tool_names.js")],
         check=True, capture_output=True, text=True,
     )
-    counts = stated_tool_counts(install)
-    assert counts, "INSTALL.md states no tool count"
-    assert set(counts) == {len(json.loads(listed.stdout))}
+    assert json.loads(listed.stdout), "the server lists no tools"
+    assert stated_tool_counts(install) == [], "INSTALL.md states a tool count by hand"
+    assert "tools/list" in install
 
 
 @pytest.mark.parametrize(

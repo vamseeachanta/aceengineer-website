@@ -162,4 +162,29 @@ module.exports = {
     hs_limit_m: 1.5,
     required_duration_hours: 12,
   },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 2,
+    instructions: {
+      rank: 2,
+      text: 'weather windows',
+    },
+    label: {
+      rank: 2,
+      text: 'weather',
+      intro: 'find a weather window',
+    },
+    page: {
+      rank: 2,
+      summary:
+        'Finds continuous windows when significant wave height (Hs) stays at or below your limit. '
+        + 'Workability is the percentage of the record with Hs at or below the limit; a separate check '
+        + 'says whether one window is long enough for your operation. Supply up to 300 equally spaced Hs '
+        + 'values. No forecast-uncertainty (alpha) factor or contingency time is added.',
+      basis: 'Wave-height persistence in the supplied record',
+      example:
+        'Using the AceEngineer weather window tool, does a 12-hour lift fit in this 3-hourly Hs series '
+        + 'with a 1.5 m limit: 1.0, 1.0, 2.5, 1.0, 1.5, 1.0, 1.0, 3.0 m?',
+    },
+  },
 };

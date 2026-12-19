@@ -17,24 +17,11 @@ const { isIP } = require('node:net');
 const { validate } = require('./validate');
 const { RefusedInput } = require('./tools/common');
 const access = require('./access');
+const { loadTools, joinList, instructionPhrases } = require('./catalog');
 
-const TOOLS = [
-  require('./tools/sn-fatigue-life'),
-  require('./tools/weather-window'),
-  require('./tools/anode-design'),
-  require('./tools/decline-eur'),
-  require('./tools/bsee-lookup'),
-  require('./tools/pipe-burst'),
-  require('./tools/submerged-pipe-weight'),
-  require('./tools/mooring-catenary'),
-  require('./tools/scatter-workability'),
-  require('./tools/stability-weight'),
-  require('./tools/pipe-collapse'),
-  require('./tools/corrosion-capacity'),
-  require('./tools/sling-tension'),
-  require('./tools/morison-pipe-loads'),
-  require('./tools/bollard-pull-required'),
-];
+// Every module in tools/ is a tool; order and list text come from each tool's
+// `catalog` export (catalog.js). Vercel bundles mcp-server/** (vercel.json).
+const TOOLS = loadTools();
 const TOOL_BY_NAME = new Map(TOOLS.map(tool => [tool.name, tool]));
 
 const SERVER_INFO = {
@@ -44,15 +31,7 @@ const SERVER_INFO = {
   websiteUrl: 'https://www.aceengineer.com/mcp/',
 };
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
-const INSTRUCTIONS = 'Read-only engineering screening tools from AceEngineer: DNV-RP-C203 S-N fatigue, '
-  + 'weather windows, occurrence-weighted workability from wave scatter diagrams, '
-  + 'DNV-RP-B401 anode design, Arps decline and EUR, BSEE Gulf production lookup, '
-  + 'unfactored pipe burst pressure, unfactored pipe collapse pressure without ovality, '
-  + 'DNV-RP-F101 Part B remaining burst capacity for one isolated corrosion defect, '
-  + 'DNV-RP-F109 submerged pipe weight, instantaneous Morison pipe loads, required submerged weight for static stability, '
-  + 'two-leg sling tension for a centered load, '
-  + 'bollard pull required to hold a stationary tow '
-  + 'and mooring catenary reach, tension and angle. '
+const INSTRUCTIONS = `Read-only engineering screening tools from AceEngineer: ${joinList(instructionPhrases(TOOLS))}. `
   + 'Ask the user for a missing input. Do not guess it. Report the warnings, assumptions and method references '
   + 'with the numbers. For a production lookup give the oil, gas and water totals together, with the source '
   + `file and its retrieval date. Show this notice word for word: "${NOTICE}"`;
@@ -133,7 +112,7 @@ function buildEnvelope(tool, args, digest, outcome, env) {
       server: `${SERVER_INFO.name} ${SERVER_INFO.version}`,
       commit,
       source: `${REPO}/blob/${commit || 'main'}/${tool.source}`,
-      ported_from: tool.portedFrom.length ? { package: 'digitalmodel', functions: tool.portedFrom } : null,
+      ported_from: tool.portedFrom.length ? { package: tool.portedPackage || 'digitalmodel', functions: tool.portedFrom } : null,
     },
     links: { ...tool.links, server_page: SERVER_INFO.websiteUrl },
   };

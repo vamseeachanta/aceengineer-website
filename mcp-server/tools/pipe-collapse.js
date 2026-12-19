@@ -77,4 +77,28 @@ module.exports = {
   source: 'mcp-server/tools/pipe-collapse.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
   example: { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, youngs_modulus_mpa: 207000, poisson_ratio: 0.3 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 11,
+    instructions: {
+      rank: 8,
+      text: 'unfactored pipe collapse pressure without ovality',
+    },
+    label: {
+      rank: 8,
+      text: 'collapse',
+    },
+    page: {
+      rank: 7,
+      summary:
+        'Unfactored external collapse pressure in MPa for circular steel pipe. The result includes the '
+        + 'yield and elastic collapse pressures and the diameter-to-wall ratio D/t. The calculation '
+        + 'excludes ovality and design factors.',
+      basis: 'API RP 1111 Equation (10) as implemented by digitalmodel',
+      example:
+        'What is the unfactored collapse pressure in MPa for a circular steel pipe with an outside '
+        + 'diameter of 0.32385 m and a wall thickness of 0.0127 m? Use an SMYS of 448.16 MPa, Young\'s '
+        + 'modulus of 207000 MPa and Poisson\'s ratio of 0.3.',
+    },
+  },
 };

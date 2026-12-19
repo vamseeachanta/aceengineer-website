@@ -1,0 +1,49 @@
+# MCP parity suite
+
+The public MCP server (`mcp-server/`, Node) ports calculators whose reference
+implementation is the Python package
+[digitalmodel](https://github.com/vamseeachanta/digitalmodel). The parity suite runs a
+fixed set of cases per tool through the Node server (`tools/call` on the same handler the
+Vercel function uses) and compares each output with the value digitalmodel returns for the
+same arguments. It runs in pull-request CI as the job "MCP parity with digitalmodel"
+(under one second of test time, three-minute job limit) and fails on drift.
+
+| File | Content |
+|---|---|
+| `scripts/mcp-parity/cases.json` | Case inputs, per-output tolerances with their basis, `not_compared`, `known_drift` |
+| `scripts/mcp-parity/generate.py` | Runs each case through digitalmodel and writes the fixture |
+| `tests/parity/mcp-parity.json` | Generated: cases, expected values, digitalmodel commit |
+| `tests/parity/compare.js` | Runs the cases through the Node server and compares |
+| `tests/parity/mcp-parity.test.js` | The check (`npm run test:mcp-parity`) |
+| `scripts/mcp-parity/report.js` | Per-tool table of values compared and largest difference |
+
+## Rules
+
+- Inputs are public reference cases (from `tests/js/fixtures/mcp-golden.json`) or made up.
+- Expected values come only from digitalmodel main, never from the Node implementation.
+  Each adapter in `generate.py` passes the arguments to the function named in the tool's
+  `portedFrom`, then renames fields and converts units. It does no other arithmetic.
+  Outputs that digitalmodel does not return are listed under `not_compared`.
+- A numeric output passes when `|node - python| <= max(abs, rel * max(|node|, |python|))`.
+  Strings, booleans, nulls and counts must be equal. Every output's tolerance states its basis:
+  closed-form arithmetic (rel 1e-9) or the rounding each engine applies.
+- `known_drift` lists outputs that differ today, each with an open issue. Any other
+  difference fails the check. A listed output that stops differing also fails, until the
+  entry is removed from `cases.json` and the fixture is regenerated.
+
+## Regenerate
+
+From the repository root, with a clean checkout of digitalmodel `main` next to this repository:
+
+```bash
+git -C ../digitalmodel fetch origin main && git -C ../digitalmodel checkout --detach origin/main
+uv sync --frozen --project ../digitalmodel --python 3.12
+uv run --frozen --project ../digitalmodel --python 3.12 \
+    python scripts/mcp-parity/generate.py --digitalmodel ../digitalmodel
+npm run test:mcp-parity
+node scripts/mcp-parity/report.js --all
+```
+
+`--frozen` keeps uv from rewriting digitalmodel's `uv.lock`. The generator refuses a dirty
+checkout and records the commit and whether it equals `origin/main`. The test requires
+`commit_is_origin_main` to be true.

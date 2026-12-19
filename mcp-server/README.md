@@ -17,6 +17,8 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   Reference cases and the basis for intentional differences from the ports are in
   `tests/js/fixtures/mcp-golden.json`.
   Numerical comparisons use a relative tolerance of 10⁻⁹.
+  The parity suite in `scripts/mcp-parity/README.md` compares each ported tool with
+  digitalmodel main on every pull request (`npm run test:mcp-parity`).
 - `pipe_collapse` returns unfactored external collapse pressure in MPa using API RP 1111
   Equation (10) as implemented by digitalmodel. Supply `outside_diameter_m` and
   `wall_thickness_m` in metres, `smys_mpa` and `youngs_modulus_mpa` in MPa and

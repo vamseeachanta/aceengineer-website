@@ -16,6 +16,7 @@
     "publish:sloshing-enrichment": "node scripts/publish-sloshing-enrichment.js",
     "test": "jest",
     "test:data-charts": "jest --selectProjects data-chart",
+    "test:mcp-parity": "node --test tests/parity/mcp-parity.test.js",
     "test:claims": "node --test tests/js/phase1-claims.test.js tests/js/retired-agent-copy.test.js",
     "test:coverage": "jest --coverage",
     "test:visual": "playwright test",

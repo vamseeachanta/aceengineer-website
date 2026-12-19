@@ -1,0 +1,138 @@
+{
+ "tool": "pipe_bending_external_pressure",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_external_check and api_ovality_reduction_factor at 141aa9fad546739326081a121d16454ac96e5be7 (module SHA-256 fd0660e5ea61e10e0fa5266db4e5b09111b77f6347cafc45343e10bf465e5fef). Equation (13), its factors and the D/t limit were read in API RP 1111, 2009 edition, Section 4.3.2.2, with the May 2011 errata. utilisation, pass_fail, collapse pressure and buckling strain come from Python. The generator calculated the bending and pressure ratios from those values and the digitalmodel factors. Independent check: Annex D, Table D.4 gives a limit strain of 0.0368 for the first pipe at 1778 psi and 0.5 % ovality; a test sets half that strain in place and expects a utilisation of 1.00. The refusals of net internal pressure and of D/t above 50 are tool checks.",
+ "cases": [
+  {
+   "label": "API RP 1111 Annex D flowline, 8.625 in by 0.875 in, installation",
+   "arguments": {
+    "outside_diameter_m": 0.219075,
+    "wall_thickness_m": 0.022225,
+    "smys_mpa": 482.633,
+    "external_pressure_mpa": 12.2589,
+    "internal_pressure_mpa": 0,
+    "bending_strain_percent": 0.15,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "load_condition": "installation"
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "PASS",
+     "utilisation": 0.30917763945121335,
+     "bending_ratio": 0.09847285714285714,
+     "pressure_ratio": 0.18259772417642775,
+     "ovality_reduction_factor": 0.9090909090909091,
+     "collapse_pressure_mpa": 95.90872156102738,
+     "pure_bending_buckling_strain_percent": 5.072463768115942,
+     "bending_safety_factor": 3.33,
+     "collapse_factor": 0.7
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.2.2, Equations (13) to (15) (bending with external pressure)",
+     "API RP 1111 (2009) Section 4.3.2.1, Equations (10) to (12) (collapse pressure)",
+     "API RP 1111 (2009) Annex D, D.4 (safety factors 3.33 and 2.0 in the worked example)",
+     "API RP 1111 errata, May 2011 (collapse factor of Equation (13))"
+    ]
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, in place, internal pressure, DSAW",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "external_pressure_mpa": 8,
+    "internal_pressure_mpa": 2,
+    "bending_strain_percent": 0.2,
+    "ovality_percent": 1,
+    "manufacturing": "dsaw",
+    "load_condition": "in_place"
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "PASS",
+     "utilisation": 0.7996317568337562,
+     "bending_ratio": 0.20400000000000004,
+     "pressure_ratio": 0.46235979736146354,
+     "ovality_reduction_factor": 0.8333333333333334,
+     "collapse_pressure_mpa": 21.628178005671636,
+     "pure_bending_buckling_strain_percent": 1.96078431372549,
+     "bending_safety_factor": 2,
+     "collapse_factor": 0.6
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.2.2, Equations (13) to (15) (bending with external pressure)",
+     "API RP 1111 (2009) Section 4.3.2.1, Equations (10) to (12) (collapse pressure)",
+     "API RP 1111 (2009) Annex D, D.4 (safety factors 3.33 and 2.0 in the worked example)",
+     "API RP 1111 errata, May 2011 (collapse factor of Equation (13))"
+    ]
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, above the limit",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "external_pressure_mpa": 12,
+    "internal_pressure_mpa": 0,
+    "bending_strain_percent": 0.15,
+    "ovality_percent": 0.5,
+    "manufacturing": "erw",
+    "load_condition": "installation"
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "FAIL",
+     "utilisation": 1.1520979750244742,
+     "bending_ratio": 0.25474500000000005,
+     "pressure_ratio": 0.7926167954767946,
+     "ovality_reduction_factor": 0.9090909090909091,
+     "collapse_pressure_mpa": 21.628178005671636,
+     "pure_bending_buckling_strain_percent": 1.96078431372549,
+     "bending_safety_factor": 3.33,
+     "collapse_factor": 0.7
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.2.2, Equations (13) to (15) (bending with external pressure)",
+     "API RP 1111 (2009) Section 4.3.2.1, Equations (10) to (12) (collapse pressure)",
+     "API RP 1111 (2009) Annex D, D.4 (safety factors 3.33 and 2.0 in the worked example)",
+     "API RP 1111 errata, May 2011 (collapse factor of Equation (13))"
+    ]
+   }
+  },
+  {
+   "label": "refused: net internal pressure",
+   "arguments": {
+    "outside_diameter_m": 0.219075,
+    "wall_thickness_m": 0.022225,
+    "smys_mpa": 482.633,
+    "external_pressure_mpa": 12.2589,
+    "internal_pressure_mpa": 20,
+    "bending_strain_percent": 0.15,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "load_condition": "installation"
+   },
+   "refused": "Input refused. internal_pressure_mpa must be at most external_pressure_mpa. Net internal pressure needs a burst check"
+  },
+  {
+   "label": "refused: D/t above 50",
+   "arguments": {
+    "outside_diameter_m": 0.219075,
+    "wall_thickness_m": 0.004,
+    "smys_mpa": 482.633,
+    "external_pressure_mpa": 12.2589,
+    "internal_pressure_mpa": 0,
+    "bending_strain_percent": 0.15,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "load_condition": "installation"
+   },
+   "refused": "Input refused. outside_diameter_m / wall_thickness_m must not exceed 50, the limit of Equation (13)"
+  }
+ ]
+}

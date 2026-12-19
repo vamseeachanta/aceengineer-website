@@ -128,4 +128,26 @@ module.exports = {
     outside_diameter_m: 0.219075, wall_thickness_m: 0.022225, smys_mpa: 482.633, external_pressure_mpa: 12.2589,
     internal_pressure_mpa: 0, bending_strain_percent: 0.15, ovality_percent: 0.5, manufacturing: 'seamless', load_condition: 'installation',
   },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    instructions: {
+      text: 'API RP 1111 pipe bending with external pressure check',
+    },
+    label: {
+      text: 'pipe bending with external pressure',
+      intro: 'check a pipe for bending with external pressure',
+    },
+    page: {
+      summary:
+        'Utilisation and PASS or FAIL for bending strain combined with net external pressure at one '
+        + 'pipe section, with the collapse pressure. Covers D/t up to 50. Net internal pressure, axial '
+        + 'tension and propagating buckling are not covered.',
+      basis: 'API RP 1111 (2009) Section 4.3.2.2, Equation (13)',
+      example:
+        'Check a seamless pipe for buckling under bending with external pressure during installation. '
+        + 'It has an outside diameter of 0.219075 m, a wall of 0.022225 m, SMYS of 482.633 MPa and '
+        + 'ovality of 0.5 percent. The external pressure is 12.2589 MPa, the internal pressure is 0 MPa '
+        + 'and the bending strain is 0.15 percent. Does it meet API RP 1111?',
+    },
+  },
 };

@@ -5,7 +5,8 @@
   "outputs computed only by the Node tool": "D/t and wall form (pipe_burst, pipe_collapse), yield pressure (pipe_collapse), coated diameter and masses per metre (submerged_pipe_weight), installed anode mass, fatigue life in years, the decline forecast, EUR and volumes, notices, warnings and references. digitalmodel returns none of these, so a Python value would be adapter arithmetic, not the engine.",
   "pipe_wall_thickness B31.1, B31.4 and B31.8": "compare_b31_wall_thickness is in digitalmodel PR #5016 and not yet on main. Until it merges, parity covers the B31.3 path through pressure_thickness, which that engine calls unchanged. The governing code, stress basis and why_they_differ notes are added with the B31.1, B31.4 and B31.8 cases after the merge.",
   "ovality_collapse": "elastic_collapse_pressure_mpa, plastic_collapse_pressure_mpa and d_over_t: dnv_collapse_pressure returns only p_c.",
-  "slay_strain": "governing_region: slay_bending_check does not name a governing region; the Node tool compares the two utilisations."
+  "slay_strain": "governing_region: slay_bending_check does not name a governing region; the Node tool compares the two utilisations.",
+  "thermal_growth": "free_growth_mm and thermal_strain: free_thermal_expansion returns only the growth in the input length unit."
  },
  "known_drift": {
   "weather_window": {
@@ -2470,6 +2471,60 @@
       "outside_diameter_m": 0.1683,
       "sagbend_radius_m": 1000.0,
       "overbend_radius_m": 90.0
+     }
+    }
+   ]
+  },
+  "thermal_growth": {
+   "ported_from": [
+    "digitalmodel.subsea.pipeline.thermal_expansion.free_thermal_expansion"
+   ],
+   "outputs": {
+    "free_growth_m": {
+     "rel": 1e-09,
+     "abs": 1e-12,
+     "basis": "closed-form product in both engines; digitalmodel scales by powers of two, which is exact, so differences come from operation order only"
+    }
+   },
+   "cases": [
+    {
+     "label": "1000 m, 12e-6 per C, +50 C (digitalmodel test)",
+     "arguments": {
+      "length_m": 1000.0,
+      "expansion_coefficient_per_c": 1.2e-05,
+      "temperature_change_c": 50.0
+     }
+    },
+    {
+     "label": "1000 m, 12e-6 per C, -50 C (digitalmodel test)",
+     "arguments": {
+      "length_m": 1000.0,
+      "expansion_coefficient_per_c": 1.2e-05,
+      "temperature_change_c": -50.0
+     }
+    },
+    {
+     "label": "zero length (digitalmodel test)",
+     "arguments": {
+      "length_m": 0.0,
+      "expansion_coefficient_per_c": 1.2e-05,
+      "temperature_change_c": 50.0
+     }
+    },
+    {
+     "label": "made-up 12 km flowline, 1.17e-5 per C, +85 C",
+     "arguments": {
+      "length_m": 12000.0,
+      "expansion_coefficient_per_c": 1.17e-05,
+      "temperature_change_c": 85.0
+     }
+    },
+    {
+     "label": "made-up 250 m stainless spool, 1.6e-5 per C, -196 C",
+     "arguments": {
+      "length_m": 250.0,
+      "expansion_coefficient_per_c": 1.6e-05,
+      "temperature_change_c": -196.0
      }
     }
    ]

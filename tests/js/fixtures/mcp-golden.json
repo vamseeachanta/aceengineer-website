@@ -4725,6 +4725,108 @@
     "overbend_radius_m": 150.0
    },
    "refused": "Input refused. each radius must be at least 10 times outside_diameter_m (bending strain at most 5 %)"
+  },
+  {
+   "tool": "thermal_growth",
+   "label": "1000 m heated by 50 C at 12e-6 per C (digitalmodel heating test)",
+   "arguments": {
+    "length_m": 1000.0,
+    "expansion_coefficient_per_c": 1.2e-05,
+    "temperature_change_c": 50.0
+   },
+   "outcome": {
+    "result": {
+     "free_growth_m": 0.6,
+     "free_growth_mm": 600.0,
+     "thermal_strain": 0.0006000000000000001
+    },
+    "warnings": [],
+    "references": [
+     "OpenStax University Physics Volume 2, section 1.3, Equation 1.2 (linear thermal expansion), as implemented by digitalmodel free_thermal_expansion"
+    ]
+   }
+  },
+  {
+   "tool": "thermal_growth",
+   "label": "1000 m cooled by 50 C (digitalmodel cooling test)",
+   "arguments": {
+    "length_m": 1000.0,
+    "expansion_coefficient_per_c": 1.2e-05,
+    "temperature_change_c": -50.0
+   },
+   "outcome": {
+    "result": {
+     "free_growth_m": -0.6,
+     "free_growth_mm": -600.0,
+     "thermal_strain": -0.0006000000000000001
+    },
+    "warnings": [
+     "The temperature change is negative, so the length shortens."
+    ],
+    "references": [
+     "OpenStax University Physics Volume 2, section 1.3, Equation 1.2 (linear thermal expansion), as implemented by digitalmodel free_thermal_expansion"
+    ]
+   }
+  },
+  {
+   "tool": "thermal_growth",
+   "label": "zero length gives zero growth (digitalmodel test)",
+   "arguments": {
+    "length_m": 0.0,
+    "expansion_coefficient_per_c": 1.2e-05,
+    "temperature_change_c": 50.0
+   },
+   "outcome": {
+    "result": {
+     "free_growth_m": 0.0,
+     "free_growth_mm": 0.0,
+     "thermal_strain": 0.0006000000000000001
+    },
+    "warnings": [],
+    "references": [
+     "OpenStax University Physics Volume 2, section 1.3, Equation 1.2 (linear thermal expansion), as implemented by digitalmodel free_thermal_expansion"
+    ]
+   }
+  },
+  {
+   "tool": "thermal_growth",
+   "label": "made-up 12 km carbon steel flowline, 1.17e-5 per C, 85 C rise",
+   "arguments": {
+    "length_m": 12000.0,
+    "expansion_coefficient_per_c": 1.17e-05,
+    "temperature_change_c": 85.0
+   },
+   "outcome": {
+    "result": {
+     "free_growth_m": 11.934,
+     "free_growth_mm": 11934.0,
+     "thermal_strain": 0.0009945
+    },
+    "warnings": [],
+    "references": [
+     "OpenStax University Physics Volume 2, section 1.3, Equation 1.2 (linear thermal expansion), as implemented by digitalmodel free_thermal_expansion"
+    ]
+   }
+  },
+  {
+   "tool": "thermal_growth",
+   "label": "negative length",
+   "arguments": {
+    "length_m": -1.0,
+    "expansion_coefficient_per_c": 1.2e-05,
+    "temperature_change_c": 50.0
+   },
+   "refused": "Input refused. length_m: must be at least 0"
+  },
+  {
+   "tool": "thermal_growth",
+   "label": "nonzero growth that underflows to zero",
+   "arguments": {
+    "length_m": 1e-300,
+    "expansion_coefficient_per_c": 1e-300,
+    "temperature_change_c": 1e-300
+   },
+   "refused": "Input refused. Thermal growth falls outside the numeric range of this screen"
   }
  ],
  "review_basis": {
@@ -4744,6 +4846,7 @@
   "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check.",
   "pipe_wall_thickness": "Generated 2026-12-19 from digitalmodel.process_piping.b31_wall_thickness.compare_b31_wall_thickness at b99d1ec63996b2241ce764b37d80583d583bc1b2 (digitalmodel PR #5016, not yet on main; module SHA-256 0ac33c766c992aa8336c6736e43eb4860ad4c607fe00fbe39a8e2126ba2cd1ff). B31.3 runs through digitalmodel.process_piping.pressure.pressure_thickness, unchanged from main (module SHA-256 4ddf3c745c9cfc20216bf1a81d2f2a97ebb3e3b99fae7c7469c174c042c5a96e). Python takes Pa and m; arguments are converted from MPa and mm and thicknesses back to mm. Every thickness, stress basis, governing code, mill tolerance flag, basis text and the why_they_differ notes come directly from Python; factors echo the arguments. The NPS 6 case follows tests/process_piping/test_pressure.py::test_nps6_thickness. Allowable stresses 118 and 138 MPa are the SMTS/3.5 and SMTS/3 basis values for 414 MPa SMTS, not values read from a code table. Python refuses the three refused cases; the refusal wording, warnings and references are tool specific. No edition of B31.1, B31.4 or B31.8 was checked.",
   "ovality_collapse": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 cbb83d6a84b02245d53c451f0a54cf6fcf3bd271ab9694d2875ff06eb9ed35c0). The 28 MPa, 20 MPa and NPS 12 cases follow tests/subsea/pipeline/test_dnv_collapse_root.py. collapse_pressure_mpa comes directly from Python with SMTS set equal to SMYS (unused). The generator calculated elastic_collapse_pressure_mpa, plastic_collapse_pressure_mpa and d_over_t with the Python component definitions. Python refuses the refused case; the refusal wording, warning and references are tool specific.",
-  "slay_strain": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 4209f291ba500b32cc8949f92fa690b80f153e5930406844b0dec93a152acd8f). The pass and fail cases follow tests/subsea/pipeline/test_api_rp_1111_installation.py. Strains, the 0.005 allowable and both utilisations come directly from Python, with the British spelling utilisation in the keys; pass_fail maps the Python pass boolean to PASS or FAIL. The generator set governing_region by comparing the two Python utilisations, sagbend on a tie. The 10 D radius refusal is a tool check; Python refuses only radii at or below zero."
+  "slay_strain": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 4209f291ba500b32cc8949f92fa690b80f153e5930406844b0dec93a152acd8f). The pass and fail cases follow tests/subsea/pipeline/test_api_rp_1111_installation.py. Strains, the 0.005 allowable and both utilisations come directly from Python, with the British spelling utilisation in the keys; pass_fail maps the Python pass boolean to PASS or FAIL. The generator set governing_region by comparing the two Python utilisations, sagbend on a tie. The 10 D radius refusal is a tool check; Python refuses only radii at or below zero.",
+  "thermal_growth": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.thermal_expansion.free_thermal_expansion at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 3628ac26e1485bce830405b72559e02f533e6a9d7a9dfeba00e0c3ad2bba6f2d). The heating, cooling and zero-length cases follow tests/subsea/pipeline/test_thermal_expansion.py. free_growth_m comes directly from Python; the generator calculated free_growth_mm as 1000 times that value and thermal_strain as alpha times delta T. Python refuses both refused cases (negative length; nonzero growth that underflows); the refusal wording, warning and reference are tool specific."
  }
 }

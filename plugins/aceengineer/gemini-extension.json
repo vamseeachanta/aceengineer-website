@@ -1,0 +1,10 @@
+{
+  "name": "aceengineer",
+  "version": "1.0.0",
+  "description": "Read-only AceEngineer engineering screening tools over a remote MCP server",
+  "mcpServers": {
+    "aceengineer": {
+      "httpUrl": "https://www.aceengineer.com/api/mcp"
+    }
+  }
+}

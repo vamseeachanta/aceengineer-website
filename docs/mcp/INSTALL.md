@@ -8,7 +8,7 @@ Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, s
 | Claude Code without a claude.ai login, or per project | `/plugin install` or `claude mcp add` | [2](#2-claude-code) |
 | Claude Desktop | The same claude.ai connector | [3](#3-claude-desktop) |
 | OpenAI Codex CLI | `codex mcp add` or `~/.codex/config.toml` | [4](#4-openai-codex-cli) |
-| Gemini CLI | `gemini mcp add` or `~/.gemini/settings.json` | [5](#5-gemini-cli) |
+| Gemini CLI | `gemini mcp add`, `~/.gemini/settings.json` or the extension | [5](#5-gemini-cli) |
 | Any other MCP client | Remote Streamable HTTP URL | [6](#6-generic-mcp-client) |
 
 After any install, ask: "Using the AceEngineer tools, find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical." The expected answer is 57.735 kN per leg. [EXAMPLES.md](EXAMPLES.md) has a worked prompt and result for every tool. To check the server itself, run `npm run mcp:smoke` ([7](#7-check-the-server)).
@@ -118,11 +118,20 @@ Or merge into `~/.gemini/settings.json`:
 }
 ```
 
+Or install the extension in this repository, `plugins/aceengineer/gemini-extension.json`, which declares the same server. Run in a terminal, not inside a Gemini session:
+
+```bash
+git clone --depth 1 https://github.com/vamseeachanta/aceengineer-website
+gemini extensions install ./aceengineer-website/plugins/aceengineer
+```
+
+Install from the cloned folder, not from the GitHub URL: Gemini CLI looks for the manifest at the root of a repository. The install is a copy, so the clone can be deleted afterwards. Use one route only. If `settings.json` also defines `aceengineer`, that entry takes precedence over the extension.
+
 Use `httpUrl`, not `url`. In Gemini CLI `url` selects the older SSE transport, which this server does not serve. Leave `trust` at its default, `false`, so Gemini asks before each tool call.
 
 Check: `gemini mcp list` in a terminal, or `/mcp` in a session, shows `aceengineer` as CONNECTED with nineteen tools.
 
-Sources: [Gemini CLI: MCP servers](https://geminicli.com/docs/tools/mcp-server/), read from its source file [`docs/tools/mcp-server.md`](https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md) because the documentation host was not reachable from the build environment.
+Sources: [Gemini CLI: extension reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/extensions/reference.md), [Gemini CLI: MCP servers](https://geminicli.com/docs/tools/mcp-server/), read from its source file [`docs/tools/mcp-server.md`](https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md) because the documentation host was not reachable from the build environment.
 
 ## 6. Generic MCP client
 

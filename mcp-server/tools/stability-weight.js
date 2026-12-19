@@ -121,4 +121,30 @@ module.exports = {
   example: {
     submerged_weight_n_per_m: 600, horizontal_peak_n_per_m: 200, lift_peak_n_per_m: 100, mu_soil: 0.5, gamma_sc: 1.25,
   },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 10,
+    instructions: {
+      rank: 13,
+      text: 'required submerged weight for static stability',
+    },
+    label: {
+      rank: 13,
+      text: 'stability',
+      intro: 'check static stability',
+    },
+    page: {
+      rank: 14,
+      summary:
+        'Required submerged pipe weight in N/m to resist lateral slip and uplift. Compares the '
+        + 'supplied weight with both requirements and reports the margin and governing check. Supply '
+        + 'extreme-cycle peak forces, soil friction and the safety factor. Static only.',
+      basis: 'DNV-RP-F109 §3.6.2 as implemented by digitalmodel',
+      example:
+        'A pipe weighs 600 N/m in water. For the extreme cycle, the horizontal peak is 200 N/m and the '
+        + 'lift peak is 100 N/m. With a soil friction coefficient of 0.5, a safety factor of 1.25 and no '
+        + 'passive resistance, what submerged weight is required for static stability? Which check '
+        + 'governs?',
+    },
+  },
 };

@@ -15,7 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const GOLDEN = path.join(__dirname, '..', 'tests', 'js', 'fixtures', 'mcp-golden.json');
+const GOLDEN = path.join(__dirname, '..', 'tests', 'js', 'fixtures', 'mcp-golden.js');
 const ISSUE_TITLE = 'MCP live check: the server fails the reference check';
 const BOT_LOGINS = new Set(['app/github-actions', 'github-actions[bot]', 'github-actions']);
 
@@ -84,7 +84,7 @@ function main(argv) {
   const status = buildStatus({
     output,
     exitCode: Number(args['exit-code']),
-    tools: toolNames(JSON.parse(fs.readFileSync(GOLDEN, 'utf8'))),
+    tools: toolNames(require(GOLDEN)),
     checkedUtc: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
   });
   const issue = findStatusIssue(JSON.parse(fs.readFileSync(args.issues, 'utf8')));

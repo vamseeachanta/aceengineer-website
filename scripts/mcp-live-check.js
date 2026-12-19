@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Replays every reference case in tests/js/fixtures/mcp-golden.json against an
+// Replays every reference case in tests/js/fixtures/mcp-golden/ against an
 // MCP endpoint (the live server by default) and reports, per tool, how many
 // results match the reference within a relative tolerance of 1e-9 and how many
 // refusals return the reference text. Used for the engineering quality report.
@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DEFAULT_ENDPOINT = 'https://www.aceengineer.com/api/mcp';
-const GOLDEN = path.join(__dirname, '..', 'tests', 'js', 'fixtures', 'mcp-golden.json');
+const GOLDEN = path.join(__dirname, '..', 'tests', 'js', 'fixtures', 'mcp-golden.js');
 const REL_TOL = 1e-9;
 const EXACT_KEYS = /(oil_bbl|gas_mcf|water_bbl|year|months|number_of|cycles|mass|initial_current|final_current)$/;
 const REWORDED = new Set(['r_squared_basis']);
@@ -125,7 +125,7 @@ async function main(argv) {
   };
   const endpoint = arg('--endpoint') || DEFAULT_ENDPOINT;
   const out = arg('--out');
-  const golden = JSON.parse(fs.readFileSync(GOLDEN, 'utf8'));
+  const golden = require(GOLDEN);
   const report = { endpoint, run_utc: new Date().toISOString(), ...(await runCheck(httpCaller(endpoint), golden)) };
   const text = `${JSON.stringify(report, null, 1)}\n`;
   if (out) fs.writeFileSync(out, text);

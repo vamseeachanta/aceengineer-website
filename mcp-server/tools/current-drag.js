@@ -104,4 +104,30 @@ module.exports = {
   source: 'mcp-server/tools/current-drag.js',
   links: {},
   example: { current_speed_m_s: 1.5, diameter_m: 1.2, roughness_ratio: 0.001 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 16,
+    instructions: {
+      rank: 15,
+      text:
+        'steady current drag on a circular member with an optional DNV-RP-C205 roughness-based '
+        + 'coefficient',
+    },
+    label: {
+      rank: 16,
+      text: 'current drag',
+      intro: 'calculate steady current drag',
+    },
+    page: {
+      rank: 16,
+      summary:
+        'Steady current drag in N/m on a circular member. Supply a drag coefficient or a surface '
+        + 'roughness ratio, and the result states which coefficient was used and the Reynolds number. '
+        + 'Waves, shielding and vortex-induced vibration are not covered.',
+      basis: 'Morison drag term, with Cd from DNV-RP-C205 (2010) 6.7.1.5 when roughness is given',
+      example:
+        'A steady current of 1.5 m/s flows across a 1.2 m diameter member with a surface roughness '
+        + 'ratio k/D of 0.001. What is the drag per metre, and which drag coefficient was used?',
+    },
+  },
 };

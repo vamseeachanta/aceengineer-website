@@ -116,4 +116,25 @@ module.exports = {
     outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, smts_mpa: 530.9,
     internal_pressure_mpa: 20, external_pressure_mpa: 0, effective_tension_kn: 500, load_condition: 'operational',
   },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    instructions: {
+      text: 'API RP 1111 combined internal pressure and effective tension check',
+    },
+    label: {
+      text: 'combined pipe loads',
+      intro: 'check a pipe for combined pressure and tension',
+    },
+    page: {
+      summary:
+        'Utilisation and PASS or FAIL for net internal pressure combined with effective tension at one '
+        + 'pipe section. The limit is 0.90 for operational loads and 0.96 for extreme and hydrotest '
+        + 'loads. Bending moment and net external pressure are not covered.',
+      basis: 'API RP 1111 (2009) Section 4.3.1.2, Equation (8)',
+      example:
+        'A pipe has a 0.32385 m outside diameter, a 0.0127 m wall, SMYS of 448.16 MPa and SMTS of '
+        + '530.9 MPa. The internal pressure is 20 MPa, the external pressure is 0 MPa and the effective '
+        + 'tension is 500 kN. Does it meet the API RP 1111 combined load limit for operational loads?',
+    },
+  },
 };

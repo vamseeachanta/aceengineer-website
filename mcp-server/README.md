@@ -8,77 +8,18 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   OPTIONS answers 204 with CORS headers. No sessions, no server-sent events.
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
-- The seventeen read-only tools use public methods and data. They are `sn_fatigue_life`,
-  `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
-  `bsee_production_lookup`, `pipe_burst`, `pipe_collapse`, `propagating_buckle`, `corrosion_capacity`,
-  `submerged_pipe_weight`, `morison_pipe_loads`, `mooring_catenary`, `scatter_workability`,
-  `stability_weight`, `sling_tension`, `current_drag` and
-  `pipe_combined_loading`. Sixteen calculators adapt digitalmodel functions.
+- Tools: one module per tool in `tools/`. The server loads every module there that exports
+  `name` and `compute` (`catalog.js`), so `tools/list`, the server instructions and the
+  tool tables on the /mcp page are generated from the modules and never edited by hand.
+  Each tool's inputs, limits and worked example are in `docs/mcp/tools/<tool>.md`.
+  Calculators adapt digitalmodel functions, or worldenergydata functions where the tool sets
+  `portedPackage: 'worldenergydata'`; each names its function in `portedFrom`.
   The BSEE tool reads a bundled snapshot.
   Reference cases and the basis for intentional differences from the ports are in
-  `tests/js/fixtures/mcp-golden.json`.
+  `tests/js/fixtures/mcp-golden/<tool>.json`.
   Numerical comparisons use a relative tolerance of 10⁻⁹.
   The parity suite in `scripts/mcp-parity/README.md` compares each ported tool with
   digitalmodel main on every pull request (`npm run test:mcp-parity`).
-- `pipe_collapse` returns unfactored external collapse pressure in MPa using API RP 1111
-  Equation (10) as implemented by digitalmodel. Supply `outside_diameter_m` and
-  `wall_thickness_m` in metres, `smys_mpa` and `youngs_modulus_mpa` in MPa and
-  dimensionless `poisson_ratio`. The result includes yield and elastic collapse pressures
-  and D/t. It excludes ovality, design factors and allowable pressure checks.
-- `propagating_buckle` returns the unfactored propagating buckle pressure in MPa,
-  p_p = 24 SMYS (t/D)^2.4 (API RP 1111 Section 4.3.2 as implemented by digitalmodel), and the
-  transition water depth at which hydrostatic pressure on an empty pipe equals p_p. Supply
-  `outside_diameter_m`, `wall_thickness_m` and `smys_mpa`; optional `water_depth_m` adds the
-  external pressure and its ratio to p_p, and optional `seawater_density_kg_m3` defaults to 1025.
-  No propagation design factor is applied.
-- `corrosion_capacity` estimates remaining burst capacity for one isolated longitudinal
-  corrosion defect under internal pressure (DNV-RP-F101 Part B). Supply `outside_diameter_in`,
-  `wall_thickness_in`, maximum `defect_depth_in` and axial `defect_length_in` in inches,
-  plus `smts_psi` in psi. The tool returns unfactored capacity and intact pressure in psi,
-  relative depth d/t and length correction factor Q. It refuses d/t above 0.85 and
-  excludes the separate allowable pressure calculation.
-- `submerged_pipe_weight` takes the steel outside diameter and returns net downward weight
-  in N/m, the coated diameter for hydrodynamic loads and masses per metre. A negative
-  weight indicates buoyancy. Use zero contents density only for an explicitly empty pipe.
-- `morison_pipe_loads` returns instantaneous drag, inertia, their signed horizontal sum
-  and lift in N/m for a fixed pipe. Supply `coated_diameter_m` in metres, `water_density_kg_m3`
-  in kg/m3 and signed `water_velocity_m_s` and `water_acceleration_m_s2` across the pipe
-  at the same instant. The Morison equation uses drag and inertia coefficients `cd` and
-  `cm`. A separate quadratic lift term uses `cl`. Supply all three coefficients.
-  A single sample cannot establish the extreme-cycle peaks required by `stability_weight`.
-- `mooring_catenary` takes horizontal tension `H` in kN, fairlead `height` above touchdown
-  and total `length` in m, and submerged `weight` in kg/m. It returns horizontal reach,
-  fairlead tension and angle, and suspended and grounded lengths. The line must be
-  uniform, inextensible and long enough for the suspended arc (LibreTexts §19.3).
-- `scatter_workability` returns `operability_pct`, the percentage of occurrences with
-  significant wave height at or below the limit for the peak period. Supply `counts`
-  with `Hs` rows (m) and `Tp` columns (s), using increasing bin centres. For `limits`,
-  supply one height in m, one per column or a curve such as `{"Tp":[6,10],"Hs":[1,2]}`.
-  The tool interpolates linearly between points and uses the nearest end limit beyond
-  the curve. Zero total occurrence gives 0% with a warning. Use `weather_window`
-  to assess continuous durations from a time series.
-- `stability_weight` checks lateral slip and uplift for one extreme cycle under
-  DNV-RP-F109 §3.6.2 (static only). Supply positive submerged weight and nonnegative
-  horizontal and lift peaks in N/m, the friction coefficient `mu_soil` and the safety
-  factor `gamma_sc`. Passive resistance defaults to zero. A positive
-  `passive_resistance_n_per_m` requires `passive_resistance_basis` of `initial_penetration`
-  or `prior_loading`. The governing check sets the required weight. The margin is
-  supplied minus required weight in N/m. The ratio is null for zero required weight.
-- `sling_tension` resolves a centered static load on two identical sling legs.
-  Supply the total downward force `load_kn` in kN and each leg's angle
-  `angle_from_vertical_deg` in degrees, from 0 up to but excluding 90.
-  The result gives tension and upward force per leg and the signed left and right
-  horizontal forces on the load in kN. It excludes dynamics and sling capacity checks.
-- `pipe_combined_loading` checks net internal pressure with effective tension under API RP 1111 (2009)
-  Section 4.3.1.2, Equation (8). Supply `outside_diameter_m`, `wall_thickness_m`, `smys_mpa`, `smts_mpa`,
-  `internal_pressure_mpa`, `external_pressure_mpa`, `effective_tension_kn` and `load_condition`
-  (`operational` 0.90, `extreme` 0.96, `hydrotest` 0.96). The equation has no bending term, so bending is
-  not an input. Net external pressure is refused. The burst and tension limits of Sections 4.3.1 and
-  4.3.1.1 are separate checks.
-- `current_drag` returns the steady drag in N/m on a circular member normal to the current. Supply
-  `current_speed_m_s`, `diameter_m` and exactly one of `drag_coefficient` and `roughness_ratio` (k/D).
-  With a roughness ratio, Cd follows DNV-RP-C205 6.7.1.5, and a warning appears when the Reynolds number
-  is not above 1,000,000. Density defaults to 1025 kg/m3 and viscosity to 1.19e-6 m2/s.
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
   checks. Out-of-range values are refused, never clipped. Error text names the field and
   rule, never the value, and never includes a stack trace.
@@ -105,7 +46,24 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   fields. Inputs, results, the input hash, headers and addresses are never logged.
 - Data: `data/bsee_annual_production.csv`, summed from BSEE OGOR-A files listed with their
   sha256 and retrieval dates in `data/bsee_annual_production.json`. The table is checked
-  against its recorded sha256 when first loaded. No outbound calls are made.
+  against its recorded sha256 when first loaded. `data/cost_escalation_ppi_snapshot.csv` holds the two public
+  BLS series only, written with its `.json` sidecar by `scripts/mcp/build_cost_escalation_snapshot.py` in
+  worldenergydata, and is checked the same way. No outbound calls are made.
 - Dependencies: none beyond Node's standard library.
 
 Run `npm test -- --selectProjects mcp-server --runInBand` from the repository root.
+
+## Adding a tool
+
+A new tool touches only its own files. No shared list, count or registry is edited.
+
+| File | Holds |
+|---|---|
+| `mcp-server/tools/<slug>.js` | `name`, `title`, `description`, `inputSchema`, `compute`, `portedFrom`, `example` and `catalog` (list text and ranks, see `catalog.js`) |
+| `docs/mcp/tools/<tool>.md` | Inputs, limits and one worked example; `tests/js/mcp-examples.test.js` checks it against the first golden result case |
+| `tests/js/fixtures/mcp-golden/<tool>.json` | Golden cases from digitalmodel or a hand calculation, and their review basis |
+| `scripts/mcp-parity/cases/<tool>.json`, `scripts/mcp-parity/adapters/<tool>.py`, `tests/parity/mcp-parity/<tool>.json` | Parity cases, the digitalmodel adapter and the generated expected values (`generate.py --tool <tool>`) |
+| `tests/js/mcp-tools/<tool>.js` | Refused inputs and overflow fields for the shared input tests |
+| `tests/js/mcp-tool-<slug>.test.js` | Tests specific to the tool, if any |
+
+Omit `catalog.order` and the ranks to list the tool after the existing ones, by name.

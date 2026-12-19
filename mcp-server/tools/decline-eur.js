@@ -224,4 +224,29 @@ module.exports = {
     economic_limit_bopd: 50,
     max_forecast_months: 600,
   },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 4,
+    instructions: {
+      rank: 5,
+      text: 'Arps decline and EUR',
+    },
+    label: {
+      rank: 5,
+      text: 'decline',
+      intro: 'fit a production decline',
+    },
+    page: {
+      rank: 4,
+      summary:
+        'Fits exponential or harmonic decline to monthly average oil rates in bbl/day. Estimated '
+        + 'ultimate recovery (EUR) includes production in the supplied history and forecast production '
+        + 'up to the economic limit or forecast horizon. This is a screening forecast.',
+      basis: 'Arps, Trans. AIME 160 (1945)',
+      example:
+        'Fit an exponential decline to these monthly average oil rates (bbl/day) starting in January '
+        + '2020. Estimate EUR to an economic limit of 50 bbl/day with a 600-month forecast cap. The '
+        + 'rates are 1000, 970, 941, 913, 885, 859, 833, 808, 784, 760, 737 and 715.',
+    },
+  },
 };

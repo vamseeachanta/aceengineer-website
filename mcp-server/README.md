@@ -23,6 +23,9 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
   checks. Out-of-range values are refused, never clipped. Error text names the field and
   rule, never the value, and never includes a stack trace.
+- Review block: every successful result ends with `review`, always `provisional` and with empty reviewer, date, decision
+  and change. `digest.js` hashes the rest of the result for it. The server has no code path that sets another status and
+  stores nothing. `scripts/mcp-review.js` records and checks a decision on the user's computer (`docs/mcp/REVIEW.md`).
 - Values at a limit: `limits.js` holds the one comparison (relative tolerance 1e-9) for every verdict and
   inclusive range check. Do not write `<=` against a limit in a tool. A switch between two formulas, such as
   D/t = 15, is not a limit and follows digitalmodel exactly.
@@ -60,7 +63,10 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   BLS series only, written with its `.json` sidecar by `scripts/mcp/build_cost_escalation_snapshot.py` in
   worldenergydata, and is checked the same way. `data/bsee_zero_production.csv` lists the lease and field groups whose BSEE records
   total zero, which the production table leaves out; `scripts/mcp/build_bsee_zero_records.py` writes it and its
-  `.json`. Rebuild it whenever the production table is refreshed. No outbound calls are made.
+  `.json`. Rebuild it whenever the production table is refreshed.
+  `data/cost_scope_crosscheck_rows.json` holds the published cost figures of `cost_scope_crosscheck` with their source addresses, years and money
+  years, pinned by the sha256 in `data/cost_scope_crosscheck.json`; `scripts/mcp/build_cost_crosscheck_snapshot.py` writes both from worldenergydata
+  main. No outbound calls are made.
 - Dependencies: none beyond Node's standard library.
 
 Run `npm test -- --selectProjects mcp-server --runInBand` from the repository root.

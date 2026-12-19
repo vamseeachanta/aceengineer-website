@@ -19,6 +19,7 @@ const { RefusedInput, editionBasisFor } = require('./tools/common');
 const { LIMIT_NOTE } = require('./limits');
 const { applyUnitCheck } = require('./unit-check');
 const access = require('./access');
+const { sha256Of, provisionalReview } = require('./digest');
 const { loadTools, joinList, instructionPhrases } = require('./catalog');
 
 // Every module in tools/ is a tool; order and list text come from each tool's
@@ -36,7 +37,8 @@ const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
 const INSTRUCTIONS = `Read-only engineering screening tools from AceEngineer: ${joinList(instructionPhrases(TOOLS))}. `
   + 'Ask the user for a missing input. Do not guess it. Report the warnings, assumptions, method references '
   + 'and edition basis with the numbers. For a production lookup give the oil, gas and water totals together, with the source '
-  + `file and its retrieval date. Show this notice word for word: "${NOTICE}"`;
+  + 'file and its retrieval date. Never fill in the review block: only a person accepts, changes or rejects a result. '
+  + `Show this notice word for word: "${NOTICE}"`;
 
 const MODERN_VERSIONS = ['2026-07-28'];
 const LEGACY_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
@@ -70,18 +72,6 @@ const ERR = {
 // Tool calls
 // ---------------------------------------------------------------------------
 
-function canonicalJson(value) {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
-  if (value && typeof value === 'object') {
-    return `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(',')}}`;
-  }
-  return JSON.stringify(value);
-}
-
-function inputHash(tool, args) {
-  return crypto.createHash('sha256').update(canonicalJson([tool, args]), 'utf8').digest('hex');
-}
-
 function allFinite(value) {
   if (typeof value === 'number') return Number.isFinite(value);
   if (Array.isArray(value)) return value.every(allFinite);
@@ -94,9 +84,9 @@ function commitSha(env) {
   return typeof sha === 'string' && /^[0-9a-f]{7,40}$/.test(sha) ? sha : null;
 }
 
-function buildEnvelope(tool, args, digest, outcome, env) {
+function buildEnvelope(tool, args, outcome, env) {
   const commit = commitSha(env);
-  return {
+  const envelope = {
     notice: NOTICE,
     tool: tool.name,
     result: outcome.result,
@@ -111,7 +101,7 @@ function buildEnvelope(tool, args, digest, outcome, env) {
     assumptions: outcome.assumptions,
     validity_range: outcome.validity_range,
     inputs: args,
-    input_hash: `sha256:${digest}`,
+    input_hash: sha256Of([tool.name, args]),
     code: {
       server: `${SERVER_INFO.name} ${SERVER_INFO.version}`,
       commit,
@@ -120,6 +110,8 @@ function buildEnvelope(tool, args, digest, outcome, env) {
     },
     links: { ...tool.links, server_page: SERVER_INFO.websiteUrl },
   };
+  if (!allFinite(envelope)) throw new Error('non-finite result');
+  return { ...envelope, review: provisionalReview(envelope) };
 }
 
 function textResult(text, isError) {
@@ -211,10 +203,8 @@ function callTool(params, ctx) {
       status = 'invalid_input';
       return { result: textResult(`Input refused. ${cross}`, true) };
     }
-    const digest = inputHash(tool.name, args);
     const outcome = applyUnitCheck(tool, args, tool.compute(args));
-    const envelope = buildEnvelope(tool, args, digest, outcome, ctx.env);
-    if (!allFinite(envelope)) throw new Error('non-finite result');
+    const envelope = buildEnvelope(tool, args, outcome, ctx.env);
     status = 'ok';
     return {
       result: {

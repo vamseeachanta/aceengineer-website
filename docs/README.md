@@ -15,7 +15,7 @@ Start with the [operator map](maps/aceengineer-website-operator-map.md): it list
 | [Page metadata](seo-metadata.md) | Metadata rules, audit commands and a worked example |
 | [Case-study summary](case-study-summary.md), [figures](case-study-figures.md), [consistency](case-study-consistency.md) | Case-study blocks, figure rules and the audit |
 | [Data charts](data-charts.md) | Public data charts; example in `../content/data/_example/` |
-| [MCP server install](mcp/INSTALL.md), [worked examples](mcp/EXAMPLES.md), [exposure stages](mcp/EXPOSURE.md) | Client set-up and rollout of the public MCP server |
+| [MCP server install](mcp/INSTALL.md), [worked examples](mcp/EXAMPLES.md), [review record](mcp/REVIEW.md), [exposure stages](mcp/EXPOSURE.md) | Client set-up, review of results and rollout of the public MCP server |
 | [Agent-readable site](agent-readable-site.md) and its [baseline](agent-readable-status.md) | `llms.txt`, sitemap dates and the public reports list |
 | [Sloshing corrections](sloshing-corrections-register.md) | Corrections made to the sloshing reports |
 | [Repository structure](standards/repo-structure.md) | Allowed top-level paths and the checker |

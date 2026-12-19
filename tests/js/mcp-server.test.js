@@ -1222,7 +1222,8 @@ describe('HTTP transport', () => {
       expect(limited.call(tool.name, tool.example).structuredContent.input_hash).toMatch(/^sha256:/);
       expect(limited.post({ jsonrpc: '2.0', id: 1, method: 'tools/call',
         params: { name: tool.name, arguments: tool.example } }).status).toBe(429);
-      expect(hash).toHaveBeenCalledTimes(1);
+      // One accepted call: the inputs, then the result for the review block.
+      expect(hash).toHaveBeenCalledTimes(2);
     } finally {
       hash.mockRestore();
     }

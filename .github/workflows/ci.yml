@@ -62,8 +62,7 @@ jobs:
         # Node's default limit is about 2 GB, so it ran out on some runs.
         env:
           NODE_OPTIONS: --max-old-space-size=6144
-        # One worker per core: suites share no files, and the longest takes under a minute.
-        run: npm test -- --maxWorkers=100%
+        run: npm test -- --runInBand
 
   python:
     name: Python and docs tests

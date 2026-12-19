@@ -1,4 +1,4 @@
-:root { --sl-ink:#18252c; --sl-muted:#5b6970; --sl-navy:#173746; --sl-blue:#176f8c; --sl-teal:#16867a; --sl-sand:#f1eee7; --sl-line:#d7e0e3; --sl-white:#fff; }
+:root { --sl-ink:#18252c; --sl-muted:#5b6970; --sl-navy:#173746; --sl-blue:#176f8c; --sl-teal:#13766c; --sl-sand:#f1eee7; --sl-line:#d7e0e3; --sl-white:#fff; }
 .slosh-capability { color:var(--sl-ink); background:#f7f9f9; min-height:70vh; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
 .cap-hero { padding:clamp(3.5rem,8vw,7rem) max(1.5rem,calc((100vw - 1180px)/2)); color:#fff; background:linear-gradient(120deg,rgba(16,45,58,.98),rgba(18,94,105,.92)),radial-gradient(circle at 80% 10%,#25a99a,#153746 60%); }
 .cap-hero.compact { padding-top:3.5rem; padding-bottom:3.5rem; }
@@ -19,3 +19,4 @@
 .response-figure{margin:0 0 1.5rem;padding:1.1rem 1.25rem 1rem;border:1px solid #d7e0e5;border-radius:9px;background:#f7fafb}.response-figure svg{width:100%;height:auto;display:block}.response-figure figcaption{color:#5d6d78;font-size:.85rem;margin-top:.5rem;max-width:70ch}
 .hub-tier{margin-top:1.4rem}.hub-tier-label{display:flex;align-items:center;gap:.75rem;margin:0 0 .7rem;color:var(--sl-teal);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em}.hub-tier-label::after{content:"";flex:1;height:1px;background:var(--sl-line)}.next-paths .surface-grid article{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem}.next-paths .surface-grid article .badge{display:inline-block;margin-bottom:.5rem}.next-paths .surface-grid article h3{margin:.1rem 0 .3rem}.next-paths .surface-grid article a{margin-top:auto;padding-top:.5rem}
 @media(max-width:800px){.summary-intro,.summary-columns,.boundary-grid{grid-template-columns:1fr}.summary-visual-grid{grid-template-columns:1fr}.summary-verdict{display:block}.summary-verdict strong{display:block;margin-bottom:.35rem}.summary-visual-grid figcaption{display:block}.summary-visual-grid figcaption span{display:block;text-align:left;margin-top:.2rem}}
+.slosh-capability code{overflow-wrap:anywhere}

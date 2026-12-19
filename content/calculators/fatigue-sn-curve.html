@@ -46,7 +46,7 @@ rootPath: "../"
     <title>S-N Curve Fatigue Calculator - AceEngineer</title>
 
     <include src="partials/head-common.html"></include>
-    <script src="{{ rootPath }}assets/js/plotly-2.32.0.min.js"></script>
+    <script defer src="{{ rootPath }}assets/js/plotly-2.32.0.min.js"></script>
     <script src="{{ rootPath }}assets/js/dnv-c203-sn-engine.js"></script>
 
     <!-- JSON-LD Structured Data -->
@@ -80,7 +80,7 @@ rootPath: "../"
             margin-bottom: 20px;
             color: #333;
             font-size: 1.3em;
-            border-bottom: 2px solid #e95420;
+            border-bottom: 2px solid #c94a1b;
             padding-bottom: 10px;
         }
         .form-group label {
@@ -94,12 +94,12 @@ rootPath: "../"
             padding: 10px 12px;
         }
         .form-control:focus {
-            border-color: #e95420;
+            border-color: #c94a1b;
             box-shadow: 0 0 0 2px rgba(233, 84, 32, 0.1);
         }
         .btn-calculate {
-            background-color: #e95420;
-            border-color: #e95420;
+            background-color: #c94a1b;
+            border-color: #c94a1b;
             color: white;
             padding: 12px 30px;
             font-size: 1.1em;
@@ -178,7 +178,7 @@ rootPath: "../"
         }
         .standard-tag {
             display: inline-block;
-            background: #e95420;
+            background: #c94a1b;
             color: white;
             padding: 3px 10px;
             border-radius: 12px;
@@ -381,6 +381,14 @@ rootPath: "../"
 
     <!-- Calculator Logic -->
     <script>
+    // The chart library is deferred. Draw now, or as soon as it has run.
+    function plotWhenReady(id, traces, layout, config) {
+        if (window.Plotly) return Plotly.newPlot(id, traces, layout, config);
+        document.addEventListener('DOMContentLoaded', function() {
+            Plotly.newPlot(id, traces, layout, config);
+        });
+    }
+
         // S-N Curve Database
         const snCurves = {
             dnv: {
@@ -448,18 +456,6 @@ rootPath: "../"
                 info: 'Eurocode 3 (EN 1993-1-9) provides detail categories for fatigue assessment of structural steelwork in Europe.'
             }
         };
-
-        // Initialize on page load
-        document.addEventListener('DOMContentLoaded', function() {
-            updateCurveOptions();
-            plotSNCurve();
-
-            // Track calculator usage
-            gtag('event', 'calculator_view', {
-                'event_category': 'calculator',
-                'event_label': 'fatigue_sn_curve'
-            });
-        });
 
         // Update curve dropdown based on selected standard
         function updateCurveOptions() {
@@ -693,7 +689,7 @@ rootPath: "../"
                 modeBarButtonsToRemove: ['lasso2d', 'select2d']
             };
 
-            Plotly.newPlot('sn-chart', traces, layout, config);
+            plotWhenReady('sn-chart', traces, layout, config);
         }
 
         // Helper functions
@@ -712,6 +708,16 @@ rootPath: "../"
             };
             return names[env] || env;
         }
+
+        // The form is above this script, so start now instead of waiting for the chart library.
+        updateCurveOptions();
+        plotSNCurve();
+
+        // Track calculator usage
+        gtag('event', 'calculator_view', {
+            'event_category': 'calculator',
+            'event_label': 'fatigue_sn_curve'
+        });
     </script>
 
 </body>

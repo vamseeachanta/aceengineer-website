@@ -109,7 +109,7 @@ function renderCard(cap) {
     body =
       `<p style="color:#555;margin:12px 0 4px;">${escapeHtml(cap.summary)}</p>` +
       renderStats(releaseStats(cap)) +
-      `<p style="color:#777;font-size:.82rem;margin:6px 0 0;">${escapeHtml(cap.data_limits || '')}</p>`;
+      `<p style="color:#666;font-size:.82rem;margin:6px 0 0;">${escapeHtml(cap.data_limits || '')}</p>`;
     cta =
       `<a href="${escapeHtml(detailHref(cap))}" ` +
       `style="font-weight:600;color:${domainColor};">View capability →</a>` +

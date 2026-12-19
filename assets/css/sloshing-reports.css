@@ -55,7 +55,7 @@
 .qa-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:.75rem; margin:0; }
 .qa-grid>div { border-left:4px solid var(--sr-accent); padding:.55rem .8rem; background:var(--sr-bg); }
 .qa-grid dt { font-weight:700; color:var(--sr-muted); }
-.qa-grid dd { margin:.2rem 0 0; font-variant-numeric:tabular-nums; }
+.qa-grid dd { margin:.2rem 0 0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
 .qa-preview img,.qa-preview video { display:block; width:100%; max-width:900px; max-height:32rem; object-fit:contain; background:#000; }
 .qa-warning td { background:#fff1c7; color:#3c2a00; font-weight:600; }
 [data-theme="contrast"] .qa-warning td { background:#5c3d00; color:#fff; }

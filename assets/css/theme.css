@@ -38,6 +38,17 @@
   font-style: normal;
 }
 
+/* The footer is dark on every page. Page themes colour h3 and links for a white page,
+ * which left the footer headings at 1.11:1 on 38 pages, so the footer sets its own. */
+footer.footer-section h3 { color: #fff; }
+footer.footer-section a { color: rgba(255, 255, 255, .8); }
+footer.footer-section a:hover,
+footer.footer-section a:focus { color: #fff; }
+
+/* Bootstrap's notice text is 3.3:1 (info) and 2.5:1 (warning) on its own tint. */
+.alert-info, .alert-info strong { color: #2c6682; }
+.alert-warning, .alert-warning strong { color: #75581c; }
+
 /* ---- Capabilities-focused surfaces opt in via .theme-page on <body> ---- */
 .theme-page {
   background: var(--bg);

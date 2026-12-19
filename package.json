@@ -222,6 +222,11 @@
         "testMatch": ["<rootDir>/tests/js/a11y-baseline.test.js"]
       },
       {
+        "displayName": "site-health",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/site-health.test.js"]
+      },
+      {
         "displayName": "vendored-assets",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/vendored-assets.test.js"]

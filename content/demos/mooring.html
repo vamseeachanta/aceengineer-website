@@ -59,13 +59,13 @@ rootPath: "../"
 :root {
     --clr-primary: #1a365d;
     --clr-secondary: #2c5282;
-    --clr-accent: #ed8936;
-    --clr-success: #38a169;
-    --clr-warning: #d69e2e;
-    --clr-danger: #e53e3e;
+    --clr-accent: #a85510;
+    --clr-success: #277a46;
+    --clr-warning: #8a6100;
+    --clr-danger: #c53030;
     --clr-bg: #f7fafc;
     --clr-text: #2d3748;
-    --clr-muted: #718096;
+    --clr-muted: #5f6c80;
     --clr-border: #e2e8f0;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -367,10 +367,10 @@ body {
 
     <div class="section demo-media">
         <figure style="margin: 0; text-align: center;">
-            <img src="{{ rootPath }}assets/img/demos/demo_comparison_matrix.gif"
+            <picture><source media="(prefers-reduced-motion: reduce)" srcset="{{ rootPath }}assets/img/demos/demo_comparison_matrix-still.webp" type="image/webp"><source srcset="{{ rootPath }}assets/img/demos/demo_comparison_matrix.webp" type="image/webp"><img src="{{ rootPath }}assets/img/demos/demo_comparison_matrix.gif"
                  alt="Composite walkthrough of the five overnight engineering demos shipped to date — freespan VIV, wall thickness, mudmat installation, shallow pipelay, and jumper installation"
                  style="max-width: 100%; height: auto; border: 1px solid var(--clr-border); border-radius: 8px;"
-                 loading="lazy" />
+                 loading="lazy" width="1024" height="640"></picture>
             <figcaption style="font-size: 0.85rem; color: var(--clr-muted); margin-top: 0.75rem;">
                 Composite of the five shipped overnight runs. The mooring screening above will be replaced with a per-prospect parametric run on submission of vessel and station-keeping data, following the same procedure used for the other demos.
             </figcaption>

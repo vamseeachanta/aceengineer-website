@@ -516,3 +516,8 @@ img {
         overflow-x: auto;
     }
 }
+
+/* Long addresses printed as link text wrap instead of widening the page. */
+main a {
+    overflow-wrap: break-word;
+}

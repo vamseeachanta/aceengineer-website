@@ -18,6 +18,7 @@ same arguments. It runs in pull-request CI as the job "MCP parity with digitalmo
 | `tests/parity/fixture.js` | Assembles a per-tool directory into one fixture |
 | `tests/parity/compare.js` | Runs the cases through the Node server and compares |
 | `tests/parity/mcp-parity.test.js` | The check (`npm run test:mcp-parity`) |
+| `scripts/mcp-parity/sweep.py`, `sweep.js` | Compares random inputs over each tool's whole range (see Sweep) |
 | `scripts/mcp-parity/report.js` | Per-tool table of values compared and largest difference |
 
 Tools ported from [worldenergydata](https://github.com/vamseeachanta/worldenergydata) use
@@ -56,3 +57,25 @@ node scripts/mcp-parity/report.js --all
 `--frozen` keeps uv from rewriting digitalmodel's `uv.lock`. The generator refuses a dirty
 checkout and records the commit and whether it equals `origin/main`. The test requires
 `commit_is_origin_main` to be true.
+
+## Sweep
+
+The committed cases check chosen points. The sweep samples each tool's whole input range and
+compares every answer with digitalmodel, at the tolerances above. Run it when a digitalmodel
+change touches a function in `portedFrom`, against the branch with the change, and before a
+new tool goes live:
+
+```bash
+uv run --frozen --project ../digitalmodel --python 3.12 \
+    python scripts/mcp-parity/sweep.py --calls 300
+```
+
+It exits 1 when a value differs, when a tool answers an input that digitalmodel refuses, when
+a tool's calculation fails instead of refusing the input, or when no call to a tool was
+answered by both sides. `--seed` changes the sample and `--tool`
+limits it to one tool. It covers the tools in `mcp-parity.json`, not those ported from
+worldenergydata. It needs a digitalmodel checkout, so it does not run in pull-request CI.
+`tests/python/test_mcp_parity_sweep.py` tests the comparison itself.
+
+A match shows that the tool and the engine agree. It does not show that the engine meets the
+standard.

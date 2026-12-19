@@ -381,6 +381,35 @@ test('noindex exclusions carry no JSON-LD or Open Graph', () => {
   }
 });
 
+describe.each([
+  'blog/turbine-and-tower-loads-where-the-tools-stop.html',
+  'blog/offshore-wind-decommissioning-and-repowering.html',
+])('offshore wind article %s', page => {
+  const doc = documents.get(page);
+
+  test('omits review notes, release schedules and unfinished social posts', () => {
+    expect(doc.querySelector('.signoff, .li-box, #linkedin')).toBeNull();
+    expect(doc.documentElement.outerHTML).not.toMatch(
+      /owner review|owner brief|publishes the week of|one part a week|\(planned\)|for LinkedIn|\[link\]/i,
+    );
+  });
+
+  test('local article links resolve to built pages and existing fragments', () => {
+    const base = new URL(page, 'https://www.aceengineer.com/');
+    const broken = [];
+    for (const link of doc.querySelector('article').querySelectorAll('a[href]')) {
+      const href = link.getAttribute('href');
+      const url = new URL(href, base);
+      if (url.origin !== base.origin) continue;
+      const target = documents.get(url.pathname.replace(/\/$/, '/index.html').slice(1));
+      if (!target || (url.hash && !target.getElementById(decodeURIComponent(url.hash.slice(1))))) {
+        broken.push(href);
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+});
+
 test('source metadata meets the required coverage floors', () => {
   const { getHtmlFiles } = require('../../build');
   const sources = getHtmlFiles(path.join(__dirname, '../../content'));
@@ -414,7 +443,9 @@ test('source metadata meets the required coverage floors', () => {
   // and run, rerate or repair (fitness-for-service Part 1).
   // plus the engineering calculations inside ChatGPT and Claude article (MCP server report).
   // plus the LNG export terminals series: five parts and four appendix pages (Megaprojects series).
-  expect(sources).toHaveLength(190);
+  // plus the turbine and tower loads article (Offshore wind Part 10).
+  // plus the decommissioning and repowering article (Offshore wind Part 11).
+  expect(sources).toHaveLength(192);
   // Count matches as we parse so only the built site stays in memory.
   const { DOMParser } = new JSDOM().window;
   const parser = new DOMParser();

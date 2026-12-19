@@ -206,6 +206,16 @@ describe('a11y baseline (dist/)', () => {
     }
   });
 
+  test('every filled table names its rows or columns with header cells', () => {
+    // Tables that scripts fill are empty in the build output. The newsletter issue
+    // uses tables for e-mail layout, and its approved source bytes are pinned.
+    const layoutTables = ['newsletter/issue-001-energy-street/index.html'];
+    const bad = chromePages.filter(p => !layoutTables.includes(rel(p))).flatMap(p => [...docFor(p).querySelectorAll('table')]
+      .filter(table => table.textContent.trim() && !table.querySelector('th'))
+      .map(table => [rel(p), table.textContent.trim().replace(/\s+/g, ' ').slice(0, 60)]));
+    expect(bad).toEqual([]);
+  });
+
   test('there is exactly one <main> per page', () => {
     const bad = chromePages
       .map(p => [rel(p), docFor(p).querySelectorAll('main').length])

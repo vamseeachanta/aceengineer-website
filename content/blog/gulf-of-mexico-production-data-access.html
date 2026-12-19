@@ -42,7 +42,7 @@ rootPath: "../"
         },
         "publisher": { "@id": "https://www.aceengineer.com/#organization" },
         "datePublished": "2026-02-13",
-        "dateModified": "2026-02-13",
+        "dateModified": "2026-12-19",
         "mainEntityOfPage": "https://www.aceengineer.com/blog/gulf-of-mexico-production-data-access.html",
         "keywords": ["BSEE", "Gulf of Mexico", "production data", "Python", "data automation", "oil and gas"],
         "articleSection": "Energy Data",
@@ -156,6 +156,8 @@ rootPath: "../"
                     <strong>Category:</strong> Energy Data
                 </div>
             </header>
+
+            <p style="color:#666;font-size:.9rem"><strong>Corrected 19 December 2026.</strong> The decline-fit example fitted every production row of a lease as a separate point. BSEE reports production monthly, per well, so a lease with several wells gave several points per month and a wrong curve. The example now sums the rows of each month before fitting, as the worldenergydata lease grouping does. The article publishes no fitted value, so no number and no conclusion changes.</p>
 
             <!-- Abstract -->
             <div class="highlight-box">
@@ -540,6 +542,7 @@ def incremental_update(existing_db_path, output_path):
                 <div class="code-example">
 from scipy.optimize import curve_fit
 import numpy as np
+import pandas as pd
 
 def arps_hyperbolic(t, qi, Di, b):
     """Arps hyperbolic decline equation."""
@@ -551,10 +554,13 @@ def fit_decline_curve(lease_number, bsee_data):
 
     Returns forecast parameters and EUR estimate.
     """
-    # Filter to specific lease
-    df_lease = bsee_data[
-        bsee_data['LEASE_NUMBER'] == lease_number
-    ].sort_values('PROD_DATE')
+    # Filter to specific lease. BSEE reports production monthly, per well,
+    # so sum the rows of each month before fitting.
+    df_lease = (
+        bsee_data[bsee_data['LEASE_NUMBER'] == lease_number]
+        .groupby('PROD_DATE', as_index=False)['OIL_PROD'].sum()
+        .sort_values('PROD_DATE')
+    )
 
     # Convert to monthly time index
     df_lease['MONTHS'] = (

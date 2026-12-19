@@ -65,13 +65,14 @@ function compute(args) {
     references: ['API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure '
       + 'and api_transition_water_depth'],
     citations: [{
-      code_id: 'api-rp-1111', publisher: 'API', revision: null, section: '4.3.2',
-      note: 'Section numbering follows digitalmodel. The edition of the standard was not checked for this tool.',
+      code_id: 'api-rp-1111', publisher: 'API', revision: '2009', section: '4.3.2.3, equation (18)',
+      note: 'Propagation pressure checked against the 2009 edition. Later editions were not checked.',
     }],
     assumptions: [
       'The pipe is empty: internal pressure is zero, so the full hydrostatic pressure acts across the wall.',
       'No propagation design factor is applied to p_p. The transition depth is the depth at which unfactored '
-        + 'hydrostatic pressure equals p_p. A design check applies a factor that this tool does not apply.',
+        + 'hydrostatic pressure equals p_p. The arrestor check of Equation (18) '
+        + 'applies a factor of 0.80 to p_p, so arrestors can be needed from 0.80 of the transition depth.',
       'The calculation uses the supplied dimensions and strength without deductions for tolerance or corrosion.',
     ],
     validity_range: [
@@ -106,8 +107,9 @@ module.exports = {
   ],
   source: 'mcp-server/tools/propagating-buckle.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374: no record shows the cited clause checked against an edition.
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/propagating_buckle.json.
+  // Section 4.3.2.3 was read in the 2009 edition.
+  editionBasis: require('./common').followsEdition('API RP 1111', '2009'),
   example: { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, water_depth_m: 600 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

@@ -68,16 +68,19 @@ function compute({ outside_diameter_in: D, wall_thickness_in: t, defect_depth_in
       + 'Intact pressure is 2 t SMTS / (D - t). Multiply it by (1 - d/t) / (1 - (d/t) / Q) for remaining burst capacity.',
     references: ['DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)'],
     citations: [{
-      code_id: 'dnv-rp-f101', publisher: 'DNV', revision: null, section: 'Part B',
-      note: 'Single-defect failure pressure under internal pressure alone.',
+      code_id: 'dnv-rp-f101', publisher: 'DNV', revision: '2010-10', section: 'Part B, 8.2, step 1',
+      note: 'Single-defect failure pressure under internal pressure alone. Checked against the October 2010 edition. Later editions were not checked.',
     }],
     assumptions: [
       'One isolated longitudinal corrosion defect in steel pipe under internal pressure alone.',
       'The calculation uses SMTS and the supplied dimensions without adjustments for measurement uncertainty or corrosion growth.',
+      'SMTS is not reduced for temperature. Above 50 °C supply the reduced strength (2.6 of the 2010 edition).',
       'No usage factor is applied. The separate digitalmodel allowable pressure calculation is excluded.',
     ],
     validity_range: [
       'D > 2t and 0 <= d/t <= 0.85. This screen excludes interacting defects, combined loads and allowable pressure checks.',
+      'The 2010 edition (1.8) excludes line pipe grades above X80, cracks, and corrosion combined with mechanical damage. '
+        + 'The tool does not check these.',
       'Tool limits are 0.4 to 200 in outside diameter, 0.04 to 10 in wall thickness and 1000 to 300000 psi SMTS. '
         + 'Axial length is 0 to 1000 in and must be positive for nonzero depth.',
     ],
@@ -102,8 +105,9 @@ module.exports = {
   portedFrom: ['digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect'],
   source: 'mcp-server/tools/corrosion-capacity.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374: no record shows the cited clause checked against an edition.
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/corrosion_capacity.json.
+  // Part B, Section 8.2, was read in the October 2010 edition.
+  editionBasis: require('./common').followsEdition('DNV-RP-F101', '2010-10'),
   example: { outside_diameter_in: 30, wall_thickness_in: 0.375, defect_depth_in: 0.15, defect_length_in: 8, smts_psi: 66700 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

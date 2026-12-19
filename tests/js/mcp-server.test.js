@@ -702,7 +702,7 @@ describe('result envelope', () => {
     const tool = TOOLS.find(t => t.name === 'pipe_collapse');
     const envelope = server().call(tool.name, tool.example).structuredContent;
     expect(envelope.code.ported_from.functions).toContain('digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure');
-    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'api-rp-1111', section: 'Equation (10)', revision: null });
+    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'api-rp-1111', section: '4.3.2.1, equations (9) to (12)', revision: '2009' });
     expect(envelope.method.description).toMatch(/p_y.*p_e.*p_c/);
     expect(envelope.assumptions.join(' ')).toMatch(/ovality.*design factor/i);
     expect(envelope.validity_range.join(' ')).toMatch(/allowable pressure/i);
@@ -723,7 +723,7 @@ describe('result envelope', () => {
     const { call } = server();
     const envelope = call(tool.name, tool.example).structuredContent;
     expect(envelope.code.ported_from.functions).toContain('digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect');
-    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-f101', section: 'Part B', revision: null });
+    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-f101', section: 'Part B, 8.2, step 1', revision: '2010-10' });
     expect(envelope.method.description).toMatch(/Q.*0\.31.*SMTS/);
     expect(envelope.assumptions.join(' ')).toMatch(/isolated.*internal pressure/i);
     expect(envelope.validity_range.join(' ')).toMatch(/d\/t <= 0\.85.*allowable pressure/i);
@@ -751,7 +751,7 @@ describe('result envelope', () => {
     expect(envelope.assumptions.join(' ')).toMatch(/steel outside diameter.*hydrodynamic.*coated diameter/i);
     expect(envelope.assumptions.join(' ')).toMatch(/zero.*empty/i);
     expect(envelope.validity_range.join(' ')).toMatch(/flotation/);
-    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-f109', revision: null });
+    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-f109', revision: '2010-10, amended 2011-11' });
   });
 
   test('submerged_pipe_weight accepts a bare pipe with a supplied coating density', () => {
@@ -870,7 +870,7 @@ describe('result envelope', () => {
     expect(envelope.code.ported_from.functions).toEqual([
       'digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin',
     ]);
-    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-f109', section: '3.6.2', revision: null });
+    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-f109', section: '3.6.2, equations (3.38) and (3.39)', revision: '2010-10, amended 2011-11' });
     expect(envelope.method.description).toMatch(/lateral.*uplift/i);
     expect(envelope.assumptions.join(' ')).toMatch(/extreme.cycle.*passive resistance/i);
     expect(envelope.validity_range.join(' ')).toMatch(/static only.*dynamic/i);

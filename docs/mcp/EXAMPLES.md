@@ -24,13 +24,13 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 |---|---|---|
 | `sn_fatigue_life` | DNV-RP-C203, 2011-10 | Follows DNV-RP-C203 2011-10. A later edition (2024-10, amended 2025-10) exists and was not checked. |
 | `weather_window` | DNVGL-ST-N001, 2016-06 | The edition was not established. Do not cite a clause from this result without checking it. |
-| `cathodic_protection_anode_design` | DNV-RP-B401, the edition chosen in `b401_edition` (2010-10, amended 2011-04, in the example) | The edition was not established. Do not cite a clause from this result without checking it. |
-| `pipe_burst` | API RP 1111, 2009, as a comparison reference only | The edition was not established. Do not cite a clause from this result without checking it. |
-| `submerged_pipe_weight` | DNV-RP-F109, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
-| `stability_weight` | DNV-RP-F109, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
-| `pipe_collapse` | API RP 1111, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
-| `corrosion_capacity` | DNV-RP-F101, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
-| `propagating_buckle` | API RP 1111, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `cathodic_protection_anode_design` | DNV-RP-B401, the edition chosen in `b401_edition` (2010-10, amended 2011-04, in the example) | Follows DNV-RP-B401 2010-10, amended 2011-04. A later edition (2021-05) exists and was not checked. |
+| `pipe_burst` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
+| `submerged_pipe_weight` | DNV-RP-F109, 2010-10, amended 2011-11 | Follows DNV-RP-F109 2010-10, amended 2011-11. A later edition (2021-05, amended 2025-09) exists and was not checked. |
+| `stability_weight` | DNV-RP-F109, 2010-10, amended 2011-11 | Follows DNV-RP-F109 2010-10, amended 2011-11. A later edition (2021-05, amended 2025-09) exists and was not checked. |
+| `pipe_collapse` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
+| `corrosion_capacity` | DNV-RP-F101, 2010-10 | Follows DNV-RP-F101 2010-10. A later edition (2019-09, amended 2025-09) exists and was not checked. |
+| `propagating_buckle` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
 | `current_drag` | DNV-RP-C205, 2010-10 | Follows DNV-RP-C205 2010-10. A later edition (2025-04, amended 2026-03) exists and was not checked. |
 | `tank_sloshing_period` | API STD 650, 11th edition, 2007 | Follows API STD 650 11th edition, 2007. A later edition (14th edition, August 2025) exists and was not checked. |
 | `bollard_pull_required` | DNV-RP-H103, 2011-04, and DNV-OS-C301, 2012 | The edition was not established. Do not cite a clause from this result without checking it. |
@@ -39,12 +39,18 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `pipe_bending_external_pressure` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
 | `pipe_combined_loading` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
 | `towline_load` | DNV-ST-N001, 2023 | The edition was not established. Do not cite a clause from this result without checking it. |
-| `pipe_pressure_containment_dnv` | DNV-ST-F101, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `pipe_pressure_containment_dnv` | DNV-OS-F101, 2013-10, and DNV-ST-F101, no edition | Follows DNV-OS-F101 2013-10. A later edition (DNV-ST-F101 2021-08, amended 2021-12) exists and was not checked. |
 | `slay_strain` | API RP 1111, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pipe_wall_thickness` | ASME B31.1, B31.3, B31.4 and B31.8, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `berthing_energy` | PIANC WG33, 2002 | The edition was not established. Do not cite a clause from this result without checking it. |
 
 Table: `method.edition_basis` by tool on 19 Dec 2026. An edition named in `citations` records the clause numbering the tool uses. It does not show that a later edition gives the same clause or value.
+
+The table shows the line for the worked example. These tools use the second form for some inputs:
+
+- `pipe_burst` with the optional allowable pressure check. In API RP 1111 (2009) 4.3.1 the design factor limits the hydrostatic test pressure, and the design pressure is limited to 0.80 of the test pressure. The tool does not apply the 0.80.
+- `cathodic_protection_anode_design` with `b401_edition` 2017 or 2021. The resistance formulas and depletion clauses were read in the 2005 and 2010 editions only.
+- `pipe_pressure_containment_dnv` with `safety_class` low. The system pressure test limit of DNV-OS-F101 (October 2013), about 3 % lower, is not applied.
 
 The publisher's current edition of each cited standard, from `mcp-server/editions.js`. It shows what is in force. It does not show that a tool follows that edition.
 

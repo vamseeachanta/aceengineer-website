@@ -129,8 +129,8 @@ function compute(args) {
       + 'The margin is supplied weight W minus required weight. The ratio W / required weight is null at zero demand.',
     references: ['DNV-RP-F109 §3.6.2, equations (3.38) and (3.39) as implemented by digitalmodel absolute_stability_margin'],
     citations: [{
-      code_id: 'dnv-rp-f109', publisher: 'DNV', revision: null, section: '3.6.2',
-      note: 'Equation numbers follow digitalmodel. The function does not specify an edition.',
+      code_id: 'dnv-rp-f109', publisher: 'DNV', revision: '2010-10, amended 2011-11', section: '3.6.2, equations (3.38) and (3.39)',
+      note: 'Design criterion checked against the October 2010 edition as amended in November 2011. Later editions were not checked.',
     }],
     assumptions: [
       'Use extreme-cycle peaks, including inertia in H. Supply μ and the applicable safety factor γ explicitly.',
@@ -163,8 +163,9 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin'],
   source: 'mcp-server/tools/stability-weight.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-f109-on-bottom-stability.html` },
-  // Issue #374: no record shows the cited clause checked against an edition.
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/stability_weight.json.
+  // Section 3.6 was read in the October 2010 edition as amended in November 2011.
+  editionBasis: require('./common').followsEdition('DNV-RP-F109', '2010-10, amended 2011-11'),
   example: {
     submerged_weight_n_per_m: 600, horizontal_peak_n_per_m: 200, lift_peak_n_per_m: 100, mu_soil: 0.5, gamma_sc: 1.25,
   },

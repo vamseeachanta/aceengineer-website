@@ -88,7 +88,9 @@ function compute(args) {
       code_id: 'api-rp-1111-4t', publisher: 'API', revision: '2009', section: '4.3.1, equations (4) and (5)',
       wiki_path: 'wikis/pipeline-engineering/wiki/standards/api-rp-1111-4t.md',
       source_sibling: 'generic',
-      note: 'Comparison reference only. The digitalmodel function does not specify an edition.',
+      note: checked
+        ? 'The burst pressure equations were checked against the 2009 edition. The allowable pressure check is not the check of that clause.'
+        : 'Burst pressure equations checked against the 2009 edition. Later editions were not checked.',
     }],
     assumptions: [
       'The calculation uses the supplied wall thickness and strengths without deductions or derating.',
@@ -96,7 +98,9 @@ function compute(args) {
       checked
         ? 'The burst design factor is the value supplied by the user. The tool does not state that it meets a code; '
           + 'the factor depends on the pipe (for example pipeline or riser) and is the user\'s choice. '
-          + 'The check is (p_i - p_e) <= f_d × p_b, with utilisation (p_i - p_e) / (f_d × p_b) and PASS at utilisation <= 1.'
+          + 'The check is (p_i - p_e) <= f_d × p_b, with utilisation (p_i - p_e) / (f_d × p_b) and PASS at utilisation <= 1. '
+          + 'In API RP 1111 (2009) 4.3.1 this factor limits the hydrostatic test pressure, and the design pressure is limited to '
+          + '0.80 of the test pressure. The tool does not apply the 0.80.'
         : 'No burst design factor is applied to p_b. Give burst_design_factor and net_internal_pressure_mpa together '
           + 'to add the allowable pressure check. The tool has no default factor.',
     ],
@@ -132,8 +136,12 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-burst.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374: no record shows the cited clause checked against an edition.
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/pipe_burst.json.
+  // Section 4.3.1, Equations (4) and (5), was read in the 2009 edition. Equations (1) to (3) there differ from the
+  // optional allowable pressure check, so a reply with that check does not claim the edition.
+  editionBasis: args => ('burst_design_factor' in args
+    ? require('./common').EDITION_NOT_ESTABLISHED
+    : require('./common').followsEdition('API RP 1111', '2009')),
   example: { outside_diameter_m: 0.46875, wall_thickness_m: 0.03125, smys_mpa: 448.16, smts_mpa: 530.9 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

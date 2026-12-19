@@ -5,7 +5,7 @@
 // the Table 10-7 resistance formulas in digitalmodel.cathodic_protection._kernels.
 
 const { pyRound } = require('../numeric');
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition } = require('./common');
 const { atMost, below, exceeds } = require('../limits');
 
 const HOURS_PER_YEAR = 8760.0;
@@ -21,12 +21,13 @@ const EDITIONS = {
   2005: {
     standard: 'DNV-RP-B401 (2005, with 2008 amendments)',
     revision: '2005, amended 2008',
+    follows: '2005-01, amended 2008-04',
     wiki: 'wikis/marine-engineering/wiki/papers/dnv-rp-b401-with-2008-amendments-2005-cathodic-protection-design.md',
     prefix: '10', section: '7', potential: '5.4.1',
   },
   2010: {
     standard: 'DNV-RP-B401 (October 2010, amended April 2011)',
-    revision: '2010-10, amended 2011-04', wiki: 'wikis/engineering-standards/wiki/standards/dnv-rp-b401.md',
+    revision: '2010-10, amended 2011-04', follows: '2010-10, amended 2011-04', wiki: 'wikis/engineering-standards/wiki/standards/dnv-rp-b401.md',
     prefix: '10', section: '7', potential: '5.4.1',
   },
   2017: {
@@ -286,9 +287,12 @@ module.exports = {
   ],
   source: 'mcp-server/tools/anode-design.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-b401-cathodic-protection.html` },
-  // Issue #374: digitalmodel b401_tables.py records a check of the value tables against each edition, but no
-  // record covers the resistance formulas and depletion clauses that the tool also cites.
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/cathodic_protection_anode_design.json.
+  // Sections 7.7 to 7.9 and Tables 10-6 to 10-8 were read in the 2005 and 2010 editions. For the 2017 and 2021
+  // editions only the value tables were checked, not the resistance formulas and the depletion clauses.
+  editionBasis: args => (EDITIONS[args.b401_edition].follows
+    ? followsEdition('DNV-RP-B401', EDITIONS[args.b401_edition].follows)
+    : EDITION_NOT_ESTABLISHED),
   example: {
     component: 'structure',
     b401_edition: '2010',

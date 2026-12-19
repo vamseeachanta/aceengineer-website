@@ -84,8 +84,8 @@ function compute(args) {
       + 'Net weight in N/m is positive downward and negative upward.',
     references: ['DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)'],
     citations: [{
-      code_id: 'dnv-rp-f109', publisher: 'DNV', revision: null, section: '1.5 and 2.3',
-      note: 'Clause numbers follow digitalmodel. The function does not specify an edition.',
+      code_id: 'dnv-rp-f109', publisher: 'DNV', revision: '2010-10, amended 2011-11', section: '1.5 and 2.3',
+      note: 'Checked against the October 2010 edition as amended in November 2011. Later editions were not checked.',
     }],
     assumptions: [
       'D is the steel outside diameter. Hydrodynamic load tools and water displacement use the coated diameter, '
@@ -119,8 +119,9 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter'],
   source: 'mcp-server/tools/submerged-pipe-weight.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-f109-on-bottom-stability.html` },
-  // Issue #374: no record shows the cited clause checked against an edition.
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/submerged_pipe_weight.json.
+  // Sections 1.5 and 2.3 were read in the October 2010 edition as amended in November 2011.
+  editionBasis: require('./common').followsEdition('DNV-RP-F109', '2010-10, amended 2011-11'),
   example: {
     outside_diameter_m: 0.5, wall_thickness_m: 0.02, steel_density_kg_m3: 7800,
     coating_density_kg_m3: 2400, coating_thickness_m: 0.05, contents_density_kg_m3: 800, water_density_kg_m3: 1000,

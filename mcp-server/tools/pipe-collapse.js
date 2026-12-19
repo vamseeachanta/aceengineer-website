@@ -94,15 +94,15 @@ function compute(args) {
       + 'to obtain p_c = p_y p_e / sqrt(p_y^2 + p_e^2).',
     references: ['API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure'],
     citations: [{
-      code_id: 'api-rp-1111', publisher: 'API', revision: null, section: 'Equation (10)',
-      note: 'Equation numbering follows digitalmodel.',
+      code_id: 'api-rp-1111', publisher: 'API', revision: '2009', section: '4.3.2.1, equations (9) to (12)',
+      note: 'Equations and collapse factors checked against the 2009 edition. Later editions were not checked.',
     }],
     assumptions: [
       'The pipe is circular with uniform wall thickness. The calculation excludes ovality and applies no design factor.',
       'The calculation uses the supplied dimensions and material properties without deductions or derating.',
       checked
         ? 'The check is p_water <= f_o × p_c with no ovality, as digitalmodel api_external_collapse_check gives it '
-          + '(API RP 1111 Section 4.3.3.1 per digitalmodel; the edition was not established). '
+          + '(API RP 1111, 2009, Section 4.3.2.1, Equation (9)). '
           + 'p_water = 1025 kg/m3 × 9.81 m/s2 × depth, and internal pressure is taken as zero.'
         : 'Give manufacturing and water_depth_m together to add the collapse check at that depth. There is no default.',
     ],
@@ -140,8 +140,9 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-collapse.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374: no record shows the cited clause checked against an edition.
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/pipe_collapse.json.
+  // Section 4.3.2.1 was read in the 2009 edition.
+  editionBasis: require('./common').followsEdition('API RP 1111', '2009'),
   example: { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, youngs_modulus_mpa: 207000, poisson_ratio: 0.3 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

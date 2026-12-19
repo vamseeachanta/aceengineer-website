@@ -14,6 +14,26 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  mcp-parity:
+    # The public MCP server (mcp-server/, Node) against the digitalmodel Python engine.
+    # Expected values are committed in tests/parity/mcp-parity.json with the
+    # digitalmodel commit they came from; no Python and no site build here.
+    name: MCP parity with digitalmodel
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run MCP parity suite
+        run: npm run test:mcp-parity
+
   javascript:
     name: Build and JS tests
     runs-on: ubuntu-latest

@@ -1,6 +1,26 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+const LOCAL_PART = /[a-z0-9.!#$%&'*+/=?^_`{|}~-]/i;
+const DOMAIN = /@(?:[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z0-9-]+|\[[a-z0-9:.]+\])/gi;
+
+// Every mailbox in the text. Starts from each "@" and reads backwards, so a long
+// embedded picture costs one pass; a pattern that starts from the local part
+// rescans the picture from each of its characters and took 20 s on one page.
+function mailboxes(text) {
+  const found = [];
+  for (const { 0: domain, index } of text.matchAll(DOMAIN)) {
+    let start = index;
+    while (start > 0 && LOCAL_PART.test(text[start - 1])) start -= 1;
+    if (start === index && text[index - 1] === '"') {
+      const quoted = text.slice(0, index).match(/"[^"\r\n]+"$/);
+      if (quoted) start = quoted.index;
+    }
+    if (start < index) found.push(text.slice(start, index) + domain);
+  }
+  return found;
+}
+
 function assertNewsletterDeployReady(html, deployCheck) {
   if (deployCheck !== '1') return;
   const token = html.match(/\[\[[^\]]+\]\]|TODO_[A-Z0-9_]+|CONTACT_EMAIL/);
@@ -10,9 +30,8 @@ function assertNewsletterDeployReady(html, deployCheck) {
     const code = numeric[0].toLowerCase() === 'x' ? parseInt(numeric.slice(1), 16) : Number(numeric);
     return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
   });
-  const contacts = decoded.match(/(?:"[^"\r\n]+"|[a-z0-9.!#$%&'*+/=?^_`{|}~-]+)@(?:[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z0-9-]+|\[[a-z0-9:.]+\])/gi) || [];
   const allowed = ['support', 'aceengineer.com'].join('@');
-  if (contacts.some(contact => contact !== allowed)) throw new Error('Unapproved newsletter contact address');
+  if (mailboxes(decoded).some(contact => contact !== allowed)) throw new Error('Unapproved newsletter contact address');
 }
 
 function assertNewsletterSourcesReady(contentRoot, deployCheck) {
@@ -27,4 +46,4 @@ if (require.main === module) {
   console.log('Newsletter deploy check passed');
 }
 
-module.exports = { assertNewsletterDeployReady, assertNewsletterSourcesReady };
+module.exports = { mailboxes, assertNewsletterDeployReady, assertNewsletterSourcesReady };

@@ -1,4 +1,6 @@
 /**
+ * @jest-environment ./tests/setup/page-environment.js
+ *
  * a11y-baseline.test.js — per-page accessibility floor for the built site (#87).
  *
  * The audit behind #80 found these regressing silently: 105/115 pages had no
@@ -12,7 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { JSDOM } = require('jsdom');
+/* global JSDOM -- supplied by the page environment */
 const { COPIED_PAGES } = require('../../scripts/copy-digitalmodel-pages');
 
 const DIST = path.join(__dirname, '..', '..', 'dist');
@@ -200,8 +202,20 @@ describe('a11y baseline (dist/)', () => {
       expect(`${rel(p)} has Dataset JSON-LD`).toBe(dataset ? `${rel(p)} has Dataset JSON-LD` : 'missing');
       expect(dataset.url.startsWith('https://www.aceengineer.com/')).toBe(true);
       expect(dataset.description.length).toBeGreaterThan(20);
-      expect(dataset.distribution.contentUrl).toMatch(/^https:\/\/huggingface\.co\/datasets\//);
+      // Absent only while a pending dataset is unpublished; capability-provenance.test.js
+      // requires it on live pages and checks that the dataset is registered.
+      if (dataset.distribution) expect(dataset.distribution.contentUrl).toMatch(/^https:\/\/huggingface\.co\/datasets\//);
     }
+  });
+
+  test('every filled table names its rows or columns with header cells', () => {
+    // Tables that scripts fill are empty in the build output. The newsletter issue
+    // uses tables for e-mail layout, and its approved source bytes are pinned.
+    const layoutTables = ['newsletter/issue-001-energy-street/index.html'];
+    const bad = chromePages.filter(p => !layoutTables.includes(rel(p))).flatMap(p => [...docFor(p).querySelectorAll('table')]
+      .filter(table => table.textContent.trim() && !table.querySelector('th'))
+      .map(table => [rel(p), table.textContent.trim().replace(/\s+/g, ' ').slice(0, 60)]));
+    expect(bad).toEqual([]);
   });
 
   test('there is exactly one <main> per page', () => {

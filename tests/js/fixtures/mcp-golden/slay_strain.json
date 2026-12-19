@@ -1,0 +1,177 @@
+{
+ "tool": "slay_strain",
+ "review_basis": "Strains, allowable strains, utilisations and pressures come from digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check; the generator set governing_region by comparing the two utilisations, sagbend on a tie. Regenerated 2026-12-19 from digitalmodel 3b8ca5f1de47bd5c99f8dd585f386a49419869e3 after the check against the clauses of 19 Dec 2026. Issue #374 (19 Dec 2026): Equations (13), (14) and (17) were read in API RP 1111, 2009 edition, Section 4.3.2.2, with the May 2011 errata. Section 6.2.1, cited before, is about platform safety systems, and that edition has no fixed strain limit for installation, so the former 0.5 % limit and its verdict are removed. Independent check: Annex D, Table D.4 gives a limit strain of 0.0368 for 8.625 in x 0.875 in pipe at 12.2589 MPa and 0.5 % ovality; digitalmodel tests pin it. Hand check, X65, D/t = 40, 300 m, 0.5 % ovality, safety factor 2: eb = 1/80 = 0.0125, Pc = 6.7757 MPa, Po = 3.0166 MPa, Po / (0.7 Pc) = 0.6360, g = 0.9091, allowable = 0.0125 x (0.9091 - 0.6360) / 2 = 0.001707. With the errata factor fo / g the value is 0.002068; the tool keeps the lower one. The 10 D radius refusal is a tool check.",
+ "cases": [
+  {
+   "label": "X65, D/t 40, 300 m of water, safety factor 2 (digitalmodel hand value)",
+   "arguments": {
+    "outside_diameter_m": 0.508,
+    "sagbend_radius_m": 200,
+    "overbend_radius_m": 150,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "sagbend_water_depth_m": 300,
+    "overbend_water_depth_m": 0,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "strain_amplification_factor": 1,
+    "bending_safety_factor": 2
+   },
+   "outcome": {
+    "result": {
+     "sagbend_strain": 0.00127,
+     "overbend_strain": 0.0016933333333333334,
+     "pass_fail": "PASS",
+     "sagbend_allowable_strain": 0.001706801886519544,
+     "overbend_allowable_strain": 0.005681818181818181,
+     "sagbend_utilisation": 0.9231228679725603,
+     "overbend_utilisation": 0.2980266666666667,
+     "sagbend_external_pressure_mpa": 3.016575,
+     "overbend_external_pressure_mpa": 0.0,
+     "governing_region": "sagbend"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.2.2, Equations (13), (14) and (17) (bending with external pressure, safety factor, strain amplification)",
+     "API RP 1111 (2009) Section 4.3.2.1, Equations (10) to (12) (collapse pressure)",
+     "API RP 1111 errata, May 2011 (collapse factor of Equation (13))"
+    ]
+   }
+  },
+  {
+   "label": "same pipe, 100 m sagbend radius: 0.25 % strain fails",
+   "arguments": {
+    "outside_diameter_m": 0.508,
+    "sagbend_radius_m": 100,
+    "overbend_radius_m": 150,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "sagbend_water_depth_m": 300,
+    "overbend_water_depth_m": 0,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "strain_amplification_factor": 1,
+    "bending_safety_factor": 2
+   },
+   "outcome": {
+    "result": {
+     "sagbend_strain": 0.00254,
+     "overbend_strain": 0.0016933333333333334,
+     "pass_fail": "FAIL",
+     "sagbend_allowable_strain": 0.001706801886519544,
+     "overbend_allowable_strain": 0.005681818181818181,
+     "sagbend_utilisation": 1.1466428679725604,
+     "overbend_utilisation": 0.2980266666666667,
+     "sagbend_external_pressure_mpa": 3.016575,
+     "overbend_external_pressure_mpa": 0.0,
+     "governing_region": "sagbend"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.2.2, Equations (13), (14) and (17) (bending with external pressure, safety factor, strain amplification)",
+     "API RP 1111 (2009) Section 4.3.2.1, Equations (10) to (12) (collapse pressure)",
+     "API RP 1111 errata, May 2011 (collapse factor of Equation (13))"
+    ]
+   }
+  },
+  {
+   "label": "same pipe at 600 m: pressure leaves no bending strain",
+   "arguments": {
+    "outside_diameter_m": 0.508,
+    "sagbend_radius_m": 200,
+    "overbend_radius_m": 150,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "sagbend_water_depth_m": 600,
+    "overbend_water_depth_m": 0,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "strain_amplification_factor": 1,
+    "bending_safety_factor": 2
+   },
+   "outcome": {
+    "result": {
+     "sagbend_strain": 0.00127,
+     "overbend_strain": 0.0016933333333333334,
+     "pass_fail": "FAIL",
+     "sagbend_allowable_strain": 0.0,
+     "overbend_allowable_strain": 0.005681818181818181,
+     "sagbend_utilisation": 1.6227257359451206,
+     "overbend_utilisation": 0.2980266666666667,
+     "sagbend_external_pressure_mpa": 6.03315,
+     "overbend_external_pressure_mpa": 0.0,
+     "governing_region": "sagbend"
+    },
+    "warnings": [
+     "The external pressure alone uses the whole limit in at least one region, so no bending strain is allowed there."
+    ],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.2.2, Equations (13), (14) and (17) (bending with external pressure, safety factor, strain amplification)",
+     "API RP 1111 (2009) Section 4.3.2.1, Equations (10) to (12) (collapse pressure)",
+     "API RP 1111 errata, May 2011 (collapse factor of Equation (13))"
+    ]
+   }
+  },
+  {
+   "label": "12.75 in pipe, radii only: strains without a verdict",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "sagbend_radius_m": 200,
+    "overbend_radius_m": 150
+   },
+   "outcome": {
+    "result": {
+     "sagbend_strain": 0.000809625,
+     "overbend_strain": 0.0010795000000000002
+    },
+    "warnings": [
+     "No verdict: the strains are geometry only. The allowable strain depends on D/t, external pressure, ovality and the safety factor. To check it, give all of these inputs: wall_thickness_m, smys_mpa, sagbend_water_depth_m, overbend_water_depth_m, ovality_percent, manufacturing, strain_amplification_factor, bending_safety_factor."
+    ],
+    "references": [
+     "Geometry of a pipe bent to a radius, as implemented by digitalmodel slay_bending_check. No code clause is used."
+    ]
+   }
+  },
+  {
+   "label": "refused: ovality and safety factor missing",
+   "arguments": {
+    "outside_diameter_m": 0.508,
+    "sagbend_radius_m": 200,
+    "overbend_radius_m": 150,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "sagbend_water_depth_m": 300,
+    "overbend_water_depth_m": 0,
+    "manufacturing": "seamless",
+    "strain_amplification_factor": 1
+   },
+   "refused": "Input refused. the buckling check also needs ovality_percent, bending_safety_factor; it has no defaults"
+  },
+  {
+   "label": "refused: D/t above 50",
+   "arguments": {
+    "outside_diameter_m": 0.508,
+    "sagbend_radius_m": 200,
+    "overbend_radius_m": 150,
+    "wall_thickness_m": 0.01,
+    "smys_mpa": 448.16,
+    "sagbend_water_depth_m": 300,
+    "overbend_water_depth_m": 0,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "strain_amplification_factor": 1,
+    "bending_safety_factor": 2
+   },
+   "refused": "Input refused. outside_diameter_m / wall_thickness_m must not exceed 50, the limit of Equation (13)"
+  },
+  {
+   "label": "sagbend radius below 10 D",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "sagbend_radius_m": 3,
+    "overbend_radius_m": 150
+   },
+   "refused": "Input refused. each radius must be at least 10 times outside_diameter_m (bending strain at most 5 %)"
+  }
+ ]
+}

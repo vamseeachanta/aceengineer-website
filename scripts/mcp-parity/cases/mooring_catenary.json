@@ -1,0 +1,123 @@
+{
+ "tool": "mooring_catenary",
+ "ported_from": [
+  "digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary"
+ ],
+ "outputs": {
+  "horizontal_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fairlead_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "touchdown_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "arc_length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "horizontal_distance_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fairlead_angle_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "catenary_parameter_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "grounded_length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "vertical_height_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "submerged_weight_kn_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "unit conversion kg/m to kN/m with the engine's g; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "digitalmodel closed form A, 60 degree fairlead angle",
+   "arguments": {
+    "H": 981,
+    "height": 100,
+    "length": 500,
+    "weight": 1000
+   }
+  },
+  {
+   "label": "digitalmodel closed form B, 150 m suspended",
+   "arguments": {
+    "H": 1962,
+    "height": 50,
+    "length": 500,
+    "weight": 1000
+   }
+  },
+  {
+   "label": "line length equals the suspended arc",
+   "arguments": {
+    "H": 1962,
+    "height": 50,
+    "length": 150,
+    "weight": 1000
+   }
+  },
+  {
+   "label": "100 kg/m submerged weight",
+   "arguments": {
+    "H": 500,
+    "height": 100,
+    "length": 500,
+    "weight": 100
+   }
+  },
+  {
+   "label": "lower weight limit of 1e-6 kN/m",
+   "arguments": {
+    "H": 0.001,
+    "height": 1,
+    "length": 50,
+    "weight": 0.00010193679918450561
+   }
+  },
+  {
+   "label": "84 mm studless chain, 1,197 N/m typed as kg/m (issue #372)",
+   "arguments": {
+    "H": 900,
+    "height": 120,
+    "length": 900,
+    "weight": 1197
+   }
+  },
+  {
+   "label": "84 mm studless chain, 122.06 kg/m submerged (issue #372)",
+   "arguments": {
+    "H": 900,
+    "height": 120,
+    "length": 900,
+    "weight": 122.06
+   }
+  }
+ ]
+}

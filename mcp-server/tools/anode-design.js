@@ -5,7 +5,8 @@
 // the Table 10-7 resistance formulas in digitalmodel.cathodic_protection._kernels.
 
 const { pyRound } = require('../numeric');
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition } = require('./common');
+const { atMost, below, exceeds } = require('../limits');
 
 const HOURS_PER_YEAR = 8760.0;
 const ANODE_DENSITY_ALZNI = 2750.0; // kg/m3, typical Al-Zn-In alloy; not tabulated in B401
@@ -20,12 +21,13 @@ const EDITIONS = {
   2005: {
     standard: 'DNV-RP-B401 (2005, with 2008 amendments)',
     revision: '2005, amended 2008',
+    follows: '2005-01, amended 2008-04',
     wiki: 'wikis/marine-engineering/wiki/papers/dnv-rp-b401-with-2008-amendments-2005-cathodic-protection-design.md',
     prefix: '10', section: '7', potential: '5.4.1',
   },
   2010: {
     standard: 'DNV-RP-B401 (October 2010, amended April 2011)',
-    revision: '2010-10, amended 2011-04', wiki: 'wikis/engineering-standards/wiki/standards/dnv-rp-b401.md',
+    revision: '2010-10, amended 2011-04', follows: '2010-10, amended 2011-04', wiki: 'wikis/engineering-standards/wiki/standards/dnv-rp-b401.md',
     prefix: '10', section: '7', potential: '5.4.1',
   },
   2017: {
@@ -83,8 +85,8 @@ function given(value) {
 }
 
 function crossCheck(args) {
-  if (!(args.initial_coating_breakdown_factor <= args.mean_coating_breakdown_factor
-    && args.mean_coating_breakdown_factor <= args.final_coating_breakdown_factor)) {
+  if (!(atMost(args.initial_coating_breakdown_factor, args.mean_coating_breakdown_factor)
+    && atMost(args.mean_coating_breakdown_factor, args.final_coating_breakdown_factor))) {
     return 'coating breakdown factors must not fall from initial to mean to final';
   }
   const radius = given(args.anode_equivalent_radius_m);
@@ -103,7 +105,7 @@ function crossCheck(args) {
   } else {
     cap = longFlush(args) ? 0.85 : 0.80;
   }
-  if (args.anode_utilisation_factor > cap) {
+  if (exceeds(args.anode_utilisation_factor, cap)) {
     return `anode_utilisation_factor exceeds ${cap.toFixed(2)} for the given anode shape`;
   }
   return null;
@@ -135,7 +137,7 @@ function resistances(args) {
   }
   if (longFlush(args)) {
     const finalWidth = 2 * Math.sqrt(2 * finalVolume / (Math.PI * finalLength));
-    if (finalLength < LENGTH_RATIO * finalWidth) {
+    if (below(finalLength, LENGTH_RATIO * finalWidth)) {
       throw new RefusedInput('the depleted semicylinder is outside the long flush-mounted resistance formula');
     }
     return [rho / (L + w), rho / (finalLength + finalWidth)];
@@ -151,6 +153,13 @@ function governing(nMass, nInitial, nFinal) {
   return 'final';
 }
 
+const CURRENT_DENSITY_RANGE = {
+  unit: 'mA/m2', low: 20, high: 1000,
+  basis: 'DNV-RP-B401 uses 20 mA/m2 for bare steel buried in sediment and more for steel in seawater',
+  hint: 'A density in mA/ft2 must be multiplied by 10.8.',
+};
+const unitChecks = ['initial', 'mean', 'final'].map(phase => ({ field: `${phase}_current_density_ma_m2`, ...CURRENT_DENSITY_RANGE }));
+
 function compute(args) {
   const edition = EDITIONS[args.b401_edition];
   const L = args.anode_length_m;
@@ -159,7 +168,7 @@ function compute(args) {
   const standoff = args.anode_type === 'stand_off';
   const volume = standoff ? Math.PI * args.anode_equivalent_radius_m ** 2 * L
     : L * args.anode_width_m * args.anode_thickness_m;
-  if (mass > volume * MAX_ALLOY_DENSITY) {
+  if (exceeds(mass, volume * MAX_ALLOY_DENSITY)) {
     throw new RefusedInput('anode_net_mass_kg is more aluminium alloy than the anode dimensions hold');
   }
 
@@ -262,10 +271,14 @@ module.exports = {
     + 'net anode mass, anode resistance and the number of anodes, taken as the largest of '
     + 'the mass, initial-current and final-current cases. Current densities and breakdown factors are '
     + 'inputs, not looked up. For a flange, give the exposed area of both flanges and their bolting. This '
-    + 'is not a flange strength or leak check. Show the notice in the result word for word.',
+    + 'is not a flange strength or leak check. '
+    + 'Supply the area in m2, current densities in mA/m2, design life in years, seawater resistivity in ohm m, the '
+    + 'B401 edition, and the anode mass in kg and dimensions in m. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: [
     'digitalmodel.cathodic_protection.anode_sizing.design_cp_system',
     'digitalmodel.cathodic_protection.b401_tables.anode_capacity',
@@ -274,6 +287,12 @@ module.exports = {
   ],
   source: 'mcp-server/tools/anode-design.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-b401-cathodic-protection.html` },
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/cathodic_protection_anode_design.json.
+  // Sections 7.7 to 7.9 and Tables 10-6 to 10-8 were read in the 2005 and 2010 editions. For the 2017 and 2021
+  // editions only the value tables were checked, not the resistance formulas and the depletion clauses.
+  editionBasis: args => (EDITIONS[args.b401_edition].follows
+    ? followsEdition('DNV-RP-B401', EDITIONS[args.b401_edition].follows)
+    : EDITION_NOT_ESTABLISHED),
   example: {
     component: 'structure',
     b401_edition: '2010',
@@ -291,5 +310,34 @@ module.exports = {
     anode_length_m: 2,
     anode_equivalent_radius_m: 0.1076,
     anode_utilisation_factor: 0.9,
+  },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 3,
+    instructions: {
+      rank: 4,
+      text: 'DNV-RP-B401 anode design',
+    },
+    label: {
+      rank: 4,
+      text: 'anodes',
+      intro: 'size anodes',
+    },
+    page: {
+      rank: 3,
+      summary:
+        'Sizes stand-off or flush-mounted aluminium anodes for submerged steel. The governing count is '
+        + 'the largest required by mass, initial current or final current. Supply the current densities '
+        + 'and coating breakdown factors. All editions use 2,000 Ah/kg and 0.25 V for Al-Zn-In in '
+        + 'ambient seawater at anode surface temperatures up to 30 °C, with a steel protective potential '
+        + 'of &minus;0.80 V vs Ag/AgCl. Elevated-temperature and sediment derating are outside scope.',
+      basis: 'DNV-RP-B401 galvanic anode sizing with the 2010 depletion model',
+      example:
+        'Size stand-off aluminium anodes for 8,000 m&sup2; of bare surface on a steel structure using '
+        + 'the 2010 B401 basis. Use initial, mean and final current densities of 200, 100 and 130 '
+        + 'mA/m&sup2;, respectively, with all three coating breakdown factors equal to 1. Use a 25-year '
+        + 'life, seawater resistivity of 0.30 &ohm;&middot;m, 200 kg net mass per anode, length 2.0 m, '
+        + 'equivalent radius 0.1076 m and utilisation 0.9.',
+    },
   },
 };

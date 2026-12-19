@@ -109,7 +109,7 @@ function absoluteStabilityCheck(W_s, F_H, F_L, mu) {
  *
  * @param {object} params
  * @param {number} params.rho_w         Seawater density (kg/m^3)
- * @param {number} params.D_outer       Pipe outer diameter (m)
+ * @param {number} params.D_outer       Steel pipe outer diameter, without coating (m)
  * @param {number} params.t_wall        Pipe wall thickness (m)
  * @param {number} params.rho_steel     Steel density (kg/m^3)
  * @param {number} params.rho_coat      Coating density (kg/m^3)
@@ -121,13 +121,19 @@ function absoluteStabilityCheck(W_s, F_H, F_L, mu) {
  * @param {number} params.C_M           Inertia coefficient (-)
  * @param {number} params.C_L           Lift coefficient (-)
  * @param {number} params.mu            Soil friction coefficient (-)
- * @returns {object} { utilisation, is_stable, details, F_H, F_L, W_s }
+ * The hydrodynamic and lift forces act on the coated outer diameter,
+ * D_outer + 2 * t_coat, the same diameter that sets the buoyancy.
+ * No safety class factor (gamma_SC) is applied: the utilisation is
+ * F_H / (mu * (W_s - F_L)) with a unit factor.
+ *
+ * @returns {object} { utilisation, is_stable, details, F_H, F_L, W_s, D_hydro }
  */
 function obsPipeline(params) {
+  var D_hydro = params.D_outer + 2 * params.t_coat;
   var F_H = hydrodynamicForcePerMeter(
-    params.rho_w, params.D_outer, params.U, params.a, params.C_D, params.C_M
+    params.rho_w, D_hydro, params.U, params.a, params.C_D, params.C_M
   );
-  var F_L = liftForcePerMeter(params.rho_w, params.D_outer, params.U, params.C_L);
+  var F_L = liftForcePerMeter(params.rho_w, D_hydro, params.U, params.C_L);
   var W_s = submergedWeightPerMeter(
     params.D_outer, params.t_wall, params.rho_steel, params.rho_coat,
     params.t_coat, params.rho_contents, params.rho_w
@@ -141,6 +147,7 @@ function obsPipeline(params) {
     F_H: F_H,
     F_L: F_L,
     W_s: W_s,
+    D_hydro: D_hydro,
   };
 }
 

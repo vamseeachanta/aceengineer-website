@@ -199,7 +199,7 @@ rootPath: "../"
                     <div class="form-group">
                         <label for="safetyFactor">Safety Factor on Damage (-)</label>
                         <input type="number" class="form-control" id="safetyFactor" value="1.0" step="any">
-                        <p class="help-block">Default 1.0. DNV-OS-E301 applies a Design Fatigue Factor (typically 3-10 depending on consequence/inspectability); enter a higher value to reflect it.</p>
+                        <p class="help-block">Default 1.0. DNVGL-OS-E301 (2018) Ch.2 Sec.2 [6.4.2] applies a factor of 5 to 8 to a line not regularly inspected ashore (5 where the adjacent line has at most 0.8 of its damage); API RP 2SK (2005) 7.5 uses 3 with its own curves. Enter that factor here.</p>
                     </div>
 
                     <button type="button" class="btn btn-primary btn-lg btn-block" onclick="calculateMooringFatigue()">Calculate Fatigue Life</button>
@@ -217,27 +217,27 @@ rootPath: "../"
                     <h3 class="h-size-h4">Calculation Details</h3>
                     <table class="table table-bordered">
                         <tr>
-                            <td>Nominal Cross-Section Area</td>
+                            <th scope="row" class="row-label">Nominal Cross-Section Area</th>
                             <td id="areaValue">-- mm2</td>
                         </tr>
                         <tr>
-                            <td>Nominal Stress Range (S)</td>
+                            <th scope="row" class="row-label">Nominal Stress Range (S)</th>
                             <td id="stressValue">-- MPa</td>
                         </tr>
                         <tr>
-                            <td>Cycles to Failure (N)</td>
+                            <th scope="row" class="row-label">Cycles to Failure (N)</th>
                             <td id="nValue">-- cycles</td>
                         </tr>
                         <tr>
-                            <td>Annual Damage</td>
+                            <th scope="row" class="row-label">Annual Damage</th>
                             <td id="damageValue">--</td>
                         </tr>
                         <tr>
-                            <td>Fatigue Life</td>
+                            <th scope="row" class="row-label">Fatigue Life</th>
                             <td id="lifeValue">-- yr</td>
                         </tr>
                         <tr>
-                            <td>Status</td>
+                            <th scope="row" class="row-label">Status</th>
                             <td id="statusValue">--</td>
                         </tr>
                     </table>
@@ -248,6 +248,8 @@ rootPath: "../"
                 <div class="alert alert-info" style="margin-top: 20px;">
                     <strong>Standard Reference:</strong> DNV-OS-E301 "Position Mooring". T-N fatigue curve N = a_D &middot; S<sup>-m</sup>. Studless chain: m = 3.0, a_D = 6.0e10. Studlink chain: m = 3.0, a_D = 1.2e11. (S in MPa.)
                 </div>
+
+                <p style="color:#666;font-size:.9rem"><strong>Corrected 19 December 2026.</strong> The safety factor help text said DNV-OS-E301 applies a design fatigue factor of "typically 3-10". It now states the source: DNVGL-OS-E301 (2018) Ch.2 Sec.2 [6.4.2] applies 5 to 8 to a line not regularly inspected ashore, and API RP 2SK (2005) 7.5 uses 3 with its own curves. No calculated value changes; the default factor stays 1.0, so results with the default are lives before any factor.</p>
             </div>
         </div>
 
@@ -298,7 +300,7 @@ rootPath: "../"
             <ul>
                 <li>Single representative tension range only — real analysis uses a rainflow histogram + Miner summation.</li>
                 <li>No mean-load (mean tension) correction or thickness/size effect.</li>
-                <li>The default safety factor is 1.0; DNV applies higher Design Fatigue Factors based on consequence and inspectability.</li>
+                <li>The default safety factor is 1.0. DNVGL-OS-E301 (2018) Ch.2 Sec.2 [6.4.2] applies 5 to 8 to a line not regularly inspected ashore, and API RP 2SK (2005) 7.5 uses 3 with its own curves; enter the applicable factor.</li>
                 <li>Corrosion, out-of-plane bending (OPB), and proof-load effects are not modelled.</li>
             </ul>
         </div>

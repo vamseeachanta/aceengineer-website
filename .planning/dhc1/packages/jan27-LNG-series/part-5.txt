@@ -1,0 +1,23 @@
+A 10 million tonne LNG export terminal costs about USD 11.8 billion. The fixed fee in its contracts decides whether that is a good idea.
+
+Years of exports needed to repay the build, before any return on the money:
+
+• Fee of USD 2.25 per MMBtu: 18.7 years
+• Fee of USD 2.75: 13.6 years
+• Fee of USD 3.00: 12.0 years
+
+All three fit inside a 20-year contract. But money back is different from a return.
+
+To earn 8% a year within 20 years, the fee would have to be about USD 3.47. The public fees at Sabine Pass run from USD 2.25 to 3.00, and those contracts were signed more than ten years ago.
+
+Older plants had an easier sum. Sabine Pass Trains 1 to 4 cost about USD 670 per tonne of yearly capacity in 2014 money. A new plant is about 1,180 in 2026 dollars.
+
+What closes the gap in practice: running above rated capacity, selling uncontracted cargoes at market prices, and newer fees that are not public.
+
+What widens it: tax, interest, cost growth, and the 2.5 to 7 years US plants took to make their first LNG.
+
+Part 5 of five on LNG export terminals. The inputs, the payback table and the open code are in the appendix.
+
+Read Part 5: https://www.aceengineer.com/blog/how-many-years-of-exports-pay-back-an-lng-terminal.html
+
+#LNG #ProjectFinance #EnergyEconomics #TheDeckhandChronicles

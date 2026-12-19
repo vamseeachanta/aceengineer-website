@@ -42,7 +42,7 @@ rootPath: "../"
         },
         "publisher": { "@id": "https://www.aceengineer.com/#organization" },
         "datePublished": "2026-02-13",
-        "dateModified": "2026-02-13",
+        "dateModified": "2026-12-19",
         "mainEntityOfPage": "https://www.aceengineer.com/blog/npv-analysis-deepwater-field-development.html",
         "keywords": ["NPV", "IRR", "deepwater", "field development", "economics", "Python", "DCF"],
         "articleSection": "Energy Economics",
@@ -157,6 +157,8 @@ rootPath: "../"
                 </div>
             </header>
 
+            <p style="color:#666;font-size:.9rem"><strong>Corrected 19 December 2026.</strong> The IRR code used <code>numpy_financial.irr</code>, which returns the root closest to zero. A cash flow that ends in abandonment cost, as this article recommends, can have two roots, so that call can return the negative one. The code now uses <code>internal_rate_of_return</code> from <code>worldenergydata.common.finance</code> (worldenergydata #2420), which returns the rate at or above zero; where no unique rate exists the code reports the IRR as undefined and keeps the NPV. The article publishes no IRR value, so no number and no conclusion changes.</p>
+
             <!-- Abstract -->
             <div class="highlight-box">
                 <strong>Abstract:</strong> Deepwater field development requires capital investments of $2-10 billion with project lifecycles spanning 20-30 years. Net Present Value (NPV) and Internal Rate of Return (IRR) analysis are fundamental tools for investment decisions, but deepwater projects introduce unique complexities: multi-phase development, production sharing agreements, and high operating cost sensitivity. This article presents practical Python-based approaches for deepwater economics, from production forecasting to probabilistic sensitivity analysis.
@@ -240,7 +242,7 @@ Where:
                     <tr>
                         <td>Multiple Solutions</td>
                         <td>Always unique</td>
-                        <td>Can have multiple values (rare)</td>
+                        <td>Can have several values when the cash flow changes sign more than once, as it does when abandonment cost is included</td>
                     </tr>
                     <tr>
                         <td>Industry Preference</td>
@@ -431,13 +433,14 @@ def calculate_npv(production_forecast, economic_params):
 
     npv = df_annual['pv_cash_flow'].sum()
 
-    # IRR calculation (using numpy_financial if available)
+    # IRR: the single rate, or the only rate at or above zero when abandonment
+    # adds a second, negative one. With no rate (e.g. every flow negative) or no
+    # unique rate, report NaN and keep the NPV, which is always defined.
+    from worldenergydata.common.finance import internal_rate_of_return
     try:
-        import numpy_financial as npf
-        irr = npf.irr(df_annual['cash_flow'].values)
-    except ImportError:
-        # Fallback: manual IRR search
-        irr = find_irr(df_annual['cash_flow'].values)
+        irr = internal_rate_of_return(df_annual['cash_flow'].values)
+    except ValueError:
+        irr = float('nan')
 
     return {
         'npv': npv,
@@ -448,23 +451,6 @@ def calculate_npv(production_forecast, economic_params):
         'total_capex': df_annual['capex'].sum()
     }
 
-def find_irr(cash_flows, max_iter=100, tol=1e-6):
-    """Manual IRR calculation using Newton-Raphson."""
-    irr_guess = 0.1  # Start with 10%
-
-    for _ in range(max_iter):
-        npv = sum(cf / (1 + irr_guess) ** i for i, cf in enumerate(cash_flows))
-        npv_derivative = sum(
-            -i * cf / (1 + irr_guess) ** (i + 1)
-            for i, cf in enumerate(cash_flows)
-        )
-
-        if abs(npv) < tol:
-            return irr_guess
-
-        irr_guess -= npv / npv_derivative
-
-    return None  # Failed to converge
                 </div>
             </section>
 
@@ -655,7 +641,7 @@ def monte_carlo_npv(production_forecast_base, base_params,
                 <h3>Common Pitfalls</h3>
                 <ul>
                     <li><strong>Optimistic decline curves:</strong> Conservative b-factors (0.3-0.5) are more realistic than aggressive (0.8+)</li>
-                    <li><strong>Ignoring abandonment costs:</strong> Deepwater P&A can cost $50-100M; include in cash flow</li>
+                    <li><strong>Ignoring abandonment costs:</strong> Deepwater P&A can cost $50-100M; include in cash flow. An abandonment cost adds a second, usually negative, IRR, so report the rate at or above zero, or judge the project on NPV or MIRR.</li>
                     <li><strong>Static oil prices:</strong> Use forward curves or price scenarios, not single point estimates</li>
                     <li><strong>Underestimating OPEX:</strong> Deepwater operating costs increase over field life due to water handling</li>
                 </ul>

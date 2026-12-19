@@ -51,14 +51,24 @@ test('mass plausibility accepts alloy at 2800 kg/m3 in the cylindrical envelope'
   expect(() => anode.compute({ ...args, anode_net_mass_kg: Math.PI * 0.1 ** 2 * 2800 })).not.toThrow();
 });
 
-test('only hours in sufficiently long windows contribute to the workability target', () => {
+test('workability counts only hours in windows long enough; calm hours count every hour at or below the limit', () => {
+  // 4 of 6 points at or below 1 m: 12 of 18 h calm, 66.7 %. The calm runs are 3, 6 and 3 h,
+  // so a 6 h operation can use 6 of 18 h, 33.3 %.
   const args = {
     hs_series_m: [1, 3, 1, 1, 3, 1], hs_limit_m: 1, time_step_hours: 3,
-    required_duration_hours: 6, required_workability_pct: 50,
+    required_duration_hours: 6, required_workability_pct: 30,
   };
-  expect(weather.compute(args).result.workability_pct).toBeCloseTo(100 / 3);
-  expect(weather.compute(args).result.pass_fail).toBe('FAIL');
-  expect(weather.compute({ ...args, required_duration_hours: 12 }).result.workability_pct).toBe(0);
+  const usable = weather.compute(args).result;
+  expect(usable.workability_pct).toBeCloseTo(100 / 3, 12);
+  expect(usable.calm_hours_pct).toBeCloseTo(200 / 3, 12);
+  expect(usable.pass_fail).toBe('PASS');
+  // The target is judged on workability: 50 % is met by the calm hours but not by the usable ones.
+  expect(weather.compute({ ...args, required_workability_pct: 50 }).result.pass_fail).toBe('FAIL');
+  const tooLong = weather.compute({ ...args, required_duration_hours: 12 }).result;
+  expect(tooLong.workability_pct).toBe(0);
+  expect(tooLong.calm_hours_pct).toBeCloseTo(200 / 3, 12);
+  expect(tooLong.operation_fits_a_window).toBe(false);
+  expect(tooLong.pass_fail).toBe('FAIL');
 });
 
 test('long windows still return statistics with the weather-restricted scope warning', () => {

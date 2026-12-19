@@ -172,7 +172,7 @@ rootPath: "../"
                     <div class="form-group">
                         <label for="D_outer">Pipe Outer Diameter (m)</label>
                         <input type="number" class="form-control" id="D_outer" value="0.3238" step="any">
-                        <p class="help-block">Outer diameter including any concrete coating</p>
+                        <p class="help-block">Steel pipe outer diameter, without coating. The coating thickness below is added for the weight, the buoyancy and the hydrodynamic forces.</p>
                     </div>
 
                     <div class="form-group">
@@ -250,33 +250,35 @@ rootPath: "../"
                     <span class="result-value" id="resultValue">--</span>
                     <br>
                     <span class="result-label">Utilisation Ratio</span>
+                    <br>
+                    <small>No safety class factor (&gamma;<sub>SC</sub>) is applied.</small>
                 </div>
 
                 <div id="additionalResults" style="margin-top: 20px; display: none;">
                     <h3 class="h-size-h4">Calculation Details</h3>
                     <table class="table table-bordered">
                         <tr>
-                            <td>Hydrodynamic Drag Force (F_H)</td>
+                            <th scope="row" class="row-label">Hydrodynamic Force, drag + inertia, on the coated diameter (F_H)</th>
                             <td id="fhValue">-- N/m</td>
                         </tr>
                         <tr>
-                            <td>Lift Force (F_L)</td>
+                            <th scope="row" class="row-label">Lift Force (F_L)</th>
                             <td id="flValue">-- N/m</td>
                         </tr>
                         <tr>
-                            <td>Submerged Weight (W_s)</td>
+                            <th scope="row" class="row-label">Submerged Weight (W_s)</th>
                             <td id="wsValue">-- N/m</td>
                         </tr>
                         <tr>
-                            <td>Lateral Resistance</td>
+                            <th scope="row" class="row-label">Lateral Resistance</th>
                             <td id="resistanceValue">-- N/m</td>
                         </tr>
                         <tr>
-                            <td>Utilisation Ratio</td>
+                            <th scope="row" class="row-label">Utilisation Ratio</th>
                             <td id="utilisationValue">--%</td>
                         </tr>
                         <tr>
-                            <td>Status</td>
+                            <th scope="row" class="row-label">Status</th>
                             <td id="statusValue">--</td>
                         </tr>
                     </table>
@@ -286,7 +288,10 @@ rootPath: "../"
 
                 <div class="alert alert-info" style="margin-top: 20px;">
                     <strong>Standard Reference:</strong> DNV-RP-F109 Rev. 2021, Section 3 (Hydrodynamic Forces) and Section 4 (Absolute Stability). This calculator implements the simplified absolute stability method (Eq 4.1).
+                    No safety class factor &gamma;<sub>SC</sub> is applied: the utilisation is F<sub>H</sub> / (&mu; (W<sub>s</sub> &minus; F<sub>L</sub>)) with a unit factor. Apply the factor for the pipeline's safety class from DNV-RP-F109 before comparing the result with 1.0.
                 </div>
+
+                <p style="color:#666;font-size:.9rem"><strong>Corrected 19 December 2026.</strong> The drag, inertia and lift forces were computed on the steel outer diameter, while the coating was counted in the weight and buoyancy. They now act on the coated diameter (steel diameter + 2 &times; coating thickness). For the default inputs F<sub>H</sub> rises from 120.65 to 124.45 N/m, F<sub>L</sub> from 37.34 to 38.03 N/m, and the utilisation from 31.6 % to 32.7 %. The page also did not say that no safety class factor &gamma;<sub>SC</sub> is applied; it now does. The default case is still below 1.0 with a unit factor, so its conclusion does not change, but results near 1.0 should be rechecked.</p>
             </div>
         </div>
 

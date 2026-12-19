@@ -443,6 +443,7 @@ function loadPage(relPath) {
   w.Plotly = { newPlot: (id, traces) => { w.__traces = traces; } };
   w.alert = () => {};
   w.eval(ENGINE_SRC);
+  w.eval(fs.readFileSync(path.join(ROOT, 'assets/js/sn-design-curves-engine.js'), 'utf8'));
   // One evaluation, so the page's top-level const bindings are visible to the export line.
   w.eval(`${inlineScripts(html).join('\n;\n')}\n;window.__snCurves = typeof snCurves === 'undefined' ? undefined : snCurves;`);
   return { w, html };

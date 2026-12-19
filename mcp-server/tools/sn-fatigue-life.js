@@ -7,6 +7,8 @@
 
 const { fsum } = require('../numeric');
 const { SITE, RefusedInput } = require('./common');
+const { atMost, below, exceeds } = require('../limits');
+const { readAs } = require('../unit-check');
 
 // DNV-RP-C203 (October 2011) Tables 2-1 and 2-2:
 // m1, log a1 in air, log a1 with CP, m2, log a2, thickness exponent k.
@@ -102,7 +104,7 @@ const inputSchema = {
         additionalProperties: false,
         required: ['stress_range_mpa', 'cycles'],
         properties: {
-          stress_range_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'Stress range [MPa]' },
+          stress_range_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'Stress range in megapascals [MPa], not ksi. 1 ksi is 6.895 MPa' },
           cycles: { type: 'number', minimum: 0, maximum: 1e10, description: 'Cycles in the histogram period' },
         },
       },
@@ -123,6 +125,47 @@ function crossCheck(args) {
   return null;
 }
 
+// The steps between occupied stress ranges in an ordinary histogram are far smaller than 10 times: bins of
+// equal width with the first one occupied start at 1 : 3 : 5. GPa and MPa are a factor of 1000 apart.
+const MAX_STEP = 10;
+const rises = values => values.every((v, i) => i === 0 || v >= values[i - 1]);
+const inOrder = values => rises(values) || rises([...values].reverse());
+
+/** A stress range below 1 MPa that does not fit the others, and the reason; else null. */
+function mixedUnits({ stress_histogram: histogram }) {
+  const ranges = histogram.filter(bin => bin.cycles > 0).map(bin => bin.stress_range_mpa);
+  const small = ranges.filter(s => below(s, 1));
+  const others = ranges.filter(s => !below(s, 1));
+  if (!small.length || !others.length) return null;
+  const next = Math.min(...others);
+  const suspect = Math.max(...small);
+  if (exceeds(next / suspect, MAX_STEP)) return { suspect, reason: `more than ${MAX_STEP} times smaller than the next stress range, ${readAs(next, 'MPa')}` };
+  if (!inOrder(ranges) && inOrder(ranges.map(s => (below(s, 1) ? s * 1000 : s)))) {
+    return { suspect, reason: 'out of order in a list that is in order when the values below 1 are read in GPa' };
+  }
+  return null;
+}
+
+const unitChecks = [
+  {
+    field: 'largest stress_range_mpa in stress_histogram', unit: 'MPa', low: 1, high: 800,
+    value: args => Math.max(...args.stress_histogram.filter(bin => bin.cycles > 0).map(bin => bin.stress_range_mpa)),
+    basis: 'below 1 MPa no welded detail accumulates damage that matters, and 800 MPa is about twice the yield of structural steel',
+    hint: 'A stress range in GPa must be multiplied by 1000 and in ksi by 6.895.',
+  },
+  {
+    field: 'smallest stress_range_mpa in stress_histogram', unit: 'MPa',
+    value: args => Math.min(...args.stress_histogram.filter(bin => bin.cycles > 0).map(bin => bin.stress_range_mpa)),
+    ordinary: `each stress_range_mpa below 1 MPa within ${MAX_STEP} times of the next larger one`,
+    relation: args => {
+      const found = mixedUnits(args);
+      return found && `Check the unit of every stress_range_mpa in stress_histogram. All are read in MPa, and one, ${readAs(found.suspect, 'MPa')}, is ${found.reason}. `
+        + `The ordinary range of the step between stress ranges is up to ${MAX_STEP} times. A stress range in GPa must be multiplied by 1000. `
+        + 'If the histogram is in MPa throughout, the damage and the life stand.';
+    },
+  },
+];
+
 function compute(args) {
   const { detail_class: cls, environment: env, thickness_mm: t } = args;
   const k = BILINEAR[cls][5];
@@ -139,13 +182,13 @@ function compute(args) {
     return { s, applied, cycles, allowable, damage: cycles / allowable };
   });
   const smallest = Math.min(...bins.map(b => b.allowable));
-  if (smallest < MIN_ALLOWABLE_CYCLES) {
+  if (below(smallest, MIN_ALLOWABLE_CYCLES)) {
     throw new RefusedInput(
       'a stress range gives fewer than 1e4 allowable cycles; low-cycle fatigue is outside this S-N screen',
     );
   }
   const warnings = [];
-  if (smallest < LOW_CYCLE_CAP_CYCLES) {
+  if (below(smallest, LOW_CYCLE_CAP_CYCLES)) {
     warnings.push(
       'A stress range gives fewer than 1e5 allowable cycles. The low-cycle cap of DNV-RP-C203 in that '
       + 'range is not applied, so its damage may be understated.',
@@ -159,7 +202,7 @@ function compute(args) {
   }
   return {
     result: {
-      pass_fail: total <= args.allowable_damage ? 'PASS' : 'FAIL',
+      pass_fail: atMost(total, args.allowable_damage) ? 'PASS' : 'FAIL',
       miner_damage_over_design_life: total,
       allowable_damage: args.allowable_damage,
       fatigue_life_years: fatigueLife,
@@ -216,16 +259,24 @@ module.exports = {
     + 'seawater with cathodic protection, or free corrosion), thickness correction (t_ref = 25 mm) and '
     + 'Palmgren-Miner damage from a stress-range histogram. Returns damage over the design life, fatigue '
     + 'life to allowable_damage (design fatigue factor already applied), PASS or FAIL, and curve parameters. Not for tubular joints '
-    + '(T curve) or low-cycle fatigue. Show the notice in the result word for word.',
+    + '(T curve) or low-cycle fatigue. '
+    + 'Supply the detail class, the environment, plate thickness in mm, stress ranges in MPa with cycle counts, the '
+    + 'period they cover and the design life in years, and the allowable damage. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
+  verdicts: [{ field: 'pass_fail', pass: 'PASS' }],
   portedFrom: ['digitalmodel.fatigue.weld_fatigue_quickcheck.weld_fatigue_quickcheck'],
   source: 'mcp-server/tools/sn-fatigue-life.js',
   links: {
     calculator: `${SITE}/calculators/fatigue-life-calculator.html`,
     standards_page: `${SITE}/standards/dnv-rp-c203-fatigue.html`,
   },
+  // Issue #374 record: digitalmodel f3534edcb src/digitalmodel/fatigue/c203_sn_tables.py and
+  // tests/fatigue/test_c203_sn_values.py. Section 2.4 and Tables 2-1 to 2-3 were read in the October 2011 edition.
+  editionBasis: require('./common').followsEdition('DNV-RP-C203', '2011-10'),
   example: {
     detail_class: 'F',
     environment: 'air',
@@ -234,5 +285,32 @@ module.exports = {
     histogram_period_years: 1,
     design_life_years: 25,
     allowable_damage: 1,
+  },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 1,
+    instructions: {
+      rank: 1,
+      text: 'DNV-RP-C203 S-N fatigue',
+    },
+    label: {
+      rank: 1,
+      text: 'fatigue',
+      intro: 'screen a weld for fatigue',
+    },
+    page: {
+      rank: 1,
+      summary:
+        'Miner damage for a welded steel detail from a stress-range histogram, including the thickness '
+        + 'correction (t<sub>ref</sub> = 25 mm). Fatigue life is the time to reach the specified '
+        + 'allowable damage, which already includes the design fatigue factor. Covers classes B1 to W3 '
+        + 'in air, seawater with cathodic protection, or free corrosion. Excludes tubular joints and '
+        + 'low-cycle fatigue.',
+      basis: 'DNV-RP-C203 (2011), Tables 2-1 to 2-3',
+      example:
+        'Using the AceEngineer tools, check the fatigue life of a DNV-RP-C203 class F weld in air, 25 '
+        + 'mm plate, with 10,000 cycles a year at 90 MPa, for a 25-year design life and an allowable '
+        + 'damage of 1.0.',
+    },
   },
 };

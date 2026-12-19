@@ -1,0 +1,81 @@
+{
+ "tool": "slay_strain",
+ "ported_from": [
+  "digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check"
+ ],
+ "outputs": {
+  "pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string or boolean"
+  },
+  "sagbend_strain": {
+   "rel": 1e-9,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "overbend_strain": {
+   "rel": 1e-9,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "allowable_strain": {
+   "rel": 1e-9,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sagbend_utilisation": {
+   "rel": 1e-9,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "overbend_utilisation": {
+   "rel": 1e-9,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "12.75 in pipe, 200 m sagbend, 150 m stinger (digitalmodel test)",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "sagbend_radius_m": 200,
+    "overbend_radius_m": 150
+   }
+  },
+  {
+   "label": "12.75 in pipe, 30 m sagbend fails (digitalmodel test)",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "sagbend_radius_m": 30,
+    "overbend_radius_m": 150
+   }
+  },
+  {
+   "label": "made-up 24 in pipe on a 60 m stinger",
+   "arguments": {
+    "outside_diameter_m": 0.6096,
+    "sagbend_radius_m": 400,
+    "overbend_radius_m": 60
+   }
+  },
+  {
+   "label": "made-up strain exactly 0.5 %",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "sagbend_radius_m": 50,
+    "overbend_radius_m": 50
+   }
+  },
+  {
+   "label": "made-up 6 in pipe, large radii",
+   "arguments": {
+    "outside_diameter_m": 0.1683,
+    "sagbend_radius_m": 1000,
+    "overbend_radius_m": 90
+   }
+  }
+ ],
+ "not_compared": "governing_region: slay_bending_check does not name a governing region; the Node tool compares the two utilisations."
+}

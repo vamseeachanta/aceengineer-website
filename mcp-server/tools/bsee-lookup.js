@@ -172,4 +172,28 @@ module.exports = {
   source: 'mcp-server/tools/bsee-lookup.js',
   links: { standards_page: `${SITE}/standards/bsee-gom-production-data.html` },
   example: { lookup_by: 'field', code: 'GC478', first_year: 2024, last_year: 2024 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 5,
+    instructions: {
+      rank: 6,
+      text: 'BSEE Gulf production lookup',
+    },
+    label: {
+      rank: 6,
+      text: 'BSEE',
+      intro: 'look up US Gulf production',
+    },
+    page: {
+      rank: 5,
+      summary:
+        'Annual oil, gas and water totals for a US Gulf federal offshore field or lease, by BOEM field '
+        + 'code or lease number. The bundled snapshot spans January 2005 through September 2026. Each '
+        + 'source year includes a file URL, SHA-256 checksum and retrieval date.',
+      basis: 'BSEE OGOR-A public production files',
+      example:
+        'Using the AceEngineer tools, how much oil, gas and water did Green Canyon 478 (field GC478) '
+        + 'produce in 2024 according to BSEE?',
+    },
+  },
 };

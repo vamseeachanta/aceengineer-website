@@ -87,4 +87,26 @@ module.exports = {
   source: 'mcp-server/tools/slay-strain.js',
   links: {},
   example: { outside_diameter_m: 0.32385, sagbend_radius_m: 200, overbend_radius_m: 150 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    instructions: {
+      text: 'S-lay overbend and sagbend bending strain',
+    },
+    label: {
+      text: 'S-lay strain',
+      intro: 'check S-lay overbend and sagbend strain',
+    },
+    page: {
+      summary:
+        'Bending strain &epsilon; = D/(2R) in the S-lay overbend and sagbend from the outside diameter '
+        + 'and the radius of curvature in each region. Both strains are compared with an assumed '
+        + 'allowable of 0.5% and the result gives each utilisation and PASS or FAIL. Replace the assumed '
+        + 'limit with the installation specification value.',
+      basis: 'API RP 1111 section 6.2.1 as implemented by digitalmodel, with an assumed 0.5% limit',
+      example:
+        'During S-lay of a pipe with a 0.32385 m outside diameter, the sagbend radius is 200 m and the '
+        + 'stinger radius is 150 m. What are the overbend and sagbend bending strains, and do they pass '
+        + 'the 0.5% screening limit?',
+    },
+  },
 };

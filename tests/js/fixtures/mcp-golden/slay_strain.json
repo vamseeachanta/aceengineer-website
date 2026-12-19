@@ -1,0 +1,115 @@
+{
+ "tool": "slay_strain",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 4209f291ba500b32cc8949f92fa690b80f153e5930406844b0dec93a152acd8f). The pass and fail cases follow tests/subsea/pipeline/test_api_rp_1111_installation.py. Strains, the 0.005 allowable and both utilisations come directly from Python, with the British spelling utilisation in the keys; pass_fail maps the Python pass boolean to PASS or FAIL. The generator set governing_region by comparing the two Python utilisations, sagbend on a tie. The 10 D radius refusal is a tool check; Python refuses only radii at or below zero.",
+ "cases": [
+  {
+   "label": "12.75 in pipe, 200 m sagbend and 150 m stinger (digitalmodel pass test)",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "sagbend_radius_m": 200,
+    "overbend_radius_m": 150
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "PASS",
+     "sagbend_strain": 0.000809625,
+     "overbend_strain": 0.0010795000000000002,
+     "allowable_strain": 0.005,
+     "sagbend_utilisation": 0.161925,
+     "overbend_utilisation": 0.21590000000000004,
+     "governing_region": "overbend"
+    },
+    "warnings": [
+     "The 0.5 % allowable strain is assumed. Confirm the limit for the pipe, coating and lay method."
+    ],
+    "references": [
+     "API RP 1111 section 6.2.1 installation bending strain, as implemented by digitalmodel slay_bending_check"
+    ]
+   }
+  },
+  {
+   "label": "12.75 in pipe, 30 m sagbend fails (digitalmodel fail test)",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "sagbend_radius_m": 30,
+    "overbend_radius_m": 150
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "FAIL",
+     "sagbend_strain": 0.0053975,
+     "overbend_strain": 0.0010795000000000002,
+     "allowable_strain": 0.005,
+     "sagbend_utilisation": 1.0795000000000001,
+     "overbend_utilisation": 0.21590000000000004,
+     "governing_region": "sagbend"
+    },
+    "warnings": [
+     "The 0.5 % allowable strain is assumed. Confirm the limit for the pipe, coating and lay method."
+    ],
+    "references": [
+     "API RP 1111 section 6.2.1 installation bending strain, as implemented by digitalmodel slay_bending_check"
+    ]
+   }
+  },
+  {
+   "label": "made-up 24 in pipe on a 60 m stinger, overbend governs and fails",
+   "arguments": {
+    "outside_diameter_m": 0.6096,
+    "sagbend_radius_m": 400,
+    "overbend_radius_m": 60
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "FAIL",
+     "sagbend_strain": 0.0007620000000000001,
+     "overbend_strain": 0.00508,
+     "allowable_strain": 0.005,
+     "sagbend_utilisation": 0.1524,
+     "overbend_utilisation": 1.016,
+     "governing_region": "overbend"
+    },
+    "warnings": [
+     "The 0.5 % allowable strain is assumed. Confirm the limit for the pipe, coating and lay method."
+    ],
+    "references": [
+     "API RP 1111 section 6.2.1 installation bending strain, as implemented by digitalmodel slay_bending_check"
+    ]
+   }
+  },
+  {
+   "label": "made-up strain exactly at 0.5 %, utilisation 1 passes",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "sagbend_radius_m": 50,
+    "overbend_radius_m": 50
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "PASS",
+     "sagbend_strain": 0.005,
+     "overbend_strain": 0.005,
+     "allowable_strain": 0.005,
+     "sagbend_utilisation": 1,
+     "overbend_utilisation": 1,
+     "governing_region": "sagbend"
+    },
+    "warnings": [
+     "The 0.5 % allowable strain is assumed. Confirm the limit for the pipe, coating and lay method."
+    ],
+    "references": [
+     "API RP 1111 section 6.2.1 installation bending strain, as implemented by digitalmodel slay_bending_check"
+    ]
+   }
+  },
+  {
+   "label": "sagbend radius below 10 D",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "sagbend_radius_m": 3,
+    "overbend_radius_m": 150
+   },
+   "refused": "Input refused. each radius must be at least 10 times outside_diameter_m (bending strain at most 5 %)"
+  }
+ ]
+}

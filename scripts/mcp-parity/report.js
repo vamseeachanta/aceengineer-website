@@ -6,13 +6,16 @@
 //   node scripts/mcp-parity/report.js [--all]   (--all lists every value over tolerance)
 
 const { runParity } = require('../../tests/parity/compare');
-const fixture = require('../../tests/parity/mcp-parity.json');
+const { loadToolDir } = require('../../tests/parity/fixture');
+
+const fixture = loadToolDir(require('node:path').join(__dirname, '..', '..', 'tests', 'parity', 'mcp-parity'));
 
 const { rows, refused } = runParity(fixture);
 const all = process.argv.includes('--all');
 const fmt = x => (typeof x === 'number' ? Number(x.toPrecision(8)) : JSON.stringify(x));
 
-console.log(`digitalmodel ${fixture.digitalmodel.commit} (generated ${fixture.digitalmodel.generated})`);
+const commits = [...new Set(Object.values(fixture.tools).map(t => `${t.digitalmodel.commit} (generated ${t.digitalmodel.generated})`))];
+console.log(`digitalmodel ${commits.join(', ')}`);
 console.log('| Tool | Cases | Values | Over tolerance | Cases with drift | Largest relative difference |');
 console.log('|---|---|---|---|---|---|');
 for (const tool of Object.keys(fixture.tools)) {

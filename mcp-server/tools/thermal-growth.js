@@ -69,4 +69,27 @@ module.exports = {
   source: 'mcp-server/tools/thermal-growth.js',
   links: {},
   example: { length_m: 1000, expansion_coefficient_per_c: 1.2e-5, temperature_change_c: 50 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    instructions: {
+      text: 'free thermal growth of an unrestrained length',
+    },
+    label: {
+      text: 'thermal growth',
+      intro: 'calculate free thermal growth',
+    },
+    page: {
+      summary:
+        'Free thermal growth &Delta;L = L &alpha; &Delta;T of an unrestrained length in m and mm, with '
+        + 'the thermal strain. A negative temperature change gives shortening. Supply &alpha; for the '
+        + 'material. Restraint, soil friction and buckling are excluded.',
+      basis:
+        '<a '
+        + 'href="https://openstax.org/books/university-physics-volume-2/pages/1-3-thermal-expansion">OpenStax '
+        + 'University Physics Volume 2, section 1.3</a> as implemented by digitalmodel',
+      example:
+        'How much does a 12 km unrestrained carbon steel flowline grow when it heats up by 85 &deg;C? '
+        + 'Use a thermal expansion coefficient of 1.17e-5 per &deg;C.',
+    },
+  },
 };

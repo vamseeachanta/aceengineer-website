@@ -1,0 +1,64 @@
+{
+ "tool": "tank_sloshing_period",
+ "ported_from": [
+  "digitalmodel.hydrodynamics.sloshing.api650_convective_period"
+ ],
+ "outputs": {
+  "convective_period_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "40 m tank filled to 20 m",
+   "arguments": {
+    "tank_diameter_m": 40,
+    "liquid_height_m": 20
+   }
+  },
+  {
+   "label": "API 650 (2007) example tank, 100 ft by 40 ft",
+   "arguments": {
+    "tank_diameter_m": 30.48,
+    "liquid_height_m": 12.192
+   }
+  },
+  {
+   "label": "shallow liquid in a wide tank",
+   "arguments": {
+    "tank_diameter_m": 80,
+    "liquid_height_m": 2
+   }
+  },
+  {
+   "label": "tall narrow tank",
+   "arguments": {
+    "tank_diameter_m": 10,
+    "liquid_height_m": 30
+   }
+  },
+  {
+   "label": "liquid height equal to diameter",
+   "arguments": {
+    "tank_diameter_m": 25,
+    "liquid_height_m": 25
+   }
+  },
+  {
+   "label": "smallest tank",
+   "arguments": {
+    "tank_diameter_m": 1,
+    "liquid_height_m": 0.1
+   }
+  },
+  {
+   "label": "largest tank",
+   "arguments": {
+    "tank_diameter_m": 200,
+    "liquid_height_m": 100
+   }
+  }
+ ]
+}

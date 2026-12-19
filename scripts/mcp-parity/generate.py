@@ -395,11 +395,17 @@ def current_drag(a):
     }
 
 
+def tank_sloshing_period(a):
+    from digitalmodel.hydrodynamics.sloshing import api650_convective_period
+
+    return {"convective_period_s": api650_convective_period(a["tank_diameter_m"], a["liquid_height_m"])}
+
+
 ADAPTERS = {f.__name__: f for f in (
     sn_fatigue_life, weather_window, cathodic_protection_anode_design, decline_and_eur,
     pipe_burst, pipe_collapse, corrosion_capacity, submerged_pipe_weight,
     morison_pipe_loads, mooring_catenary, scatter_workability, stability_weight,
-    sling_tension, propagating_buckle, current_drag,
+    sling_tension, propagating_buckle, current_drag, tank_sloshing_period,
 )}
 
 

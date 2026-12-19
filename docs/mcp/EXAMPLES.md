@@ -24,6 +24,7 @@ Every reply shows this notice: "Screening result. Verify with a qualified engine
 | `morison_pipe_loads` | [coated pipe from the on-bottom stability test](#morison_pipe_loads) |
 | `propagating_buckle` | [X65, 12.75 in OD, 0.5 in wall, no depth](#propagating_buckle) |
 | `current_drag` | [1.2 m member, roughness ratio 0.001](#current_drag) |
+| `tank_sloshing_period` | [40 m tank filled to 20 m](#tank_sloshing_period) |
 
 ## sn_fatigue_life
 
@@ -530,5 +531,30 @@ Result:
   "drag_coefficient_source": "dnv_rp_c205_roughness",
   "reynolds_number": 1512605.0420168065,
   "water_density_kg_m3": 1025.0
+}
+```
+
+## tank_sloshing_period
+
+Prompt:
+
+> A vertical cylindrical storage tank on the ground is 40 m in diameter and holds liquid to a height of 20 m. What is its first-mode sloshing period?
+
+Arguments:
+
+```json
+{
+  "tank_diameter_m": 40,
+  "liquid_height_m": 20
+}
+```
+
+Result:
+
+```json
+{
+  "convective_period_s": 6.748183161984076,
+  "sloshing_period_coefficient_ks": 0.5927674683296293,
+  "liquid_height_to_diameter": 0.5
 }
 ```

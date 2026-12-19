@@ -78,4 +78,24 @@ module.exports = {
   source: 'mcp-server/tools/towline-load.js',
   links: {},
   example: { continuous_bollard_pull_t: 60, towing_area: 'other', selected_mbl_t: 200 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    instructions: {
+      text: 'required towline breaking load to DNV-ST-N001',
+    },
+    label: {
+      text: 'towline strength',
+      intro: 'find the towline strength a tug needs',
+    },
+    page: {
+      summary:
+        'Minimum towline breaking load in tonnes-force from the tug bollard pull, with the bridle leg '
+        + 'capacity and the utilisation of a chosen line. Towage in ice, towline length and tug class '
+        + 'rules are not covered.',
+      basis: 'DNV-ST-N001, Table 11-18',
+      example:
+        'What minimum breaking load does the towline need for a tug with a continuous bollard pull of '
+        + '60 tonnes, towing outside a benign area, and is a 200 tonne line strong enough?',
+    },
+  },
 };

@@ -1,0 +1,78 @@
+{
+ "tool": "wind_lcoe",
+ "ported_from": [
+  "digitalmodel.wind_energy.costing.lcoe_fcr"
+ ],
+ "outputs": {
+  "lcoe_usd_per_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "NREL 2024 fixed-bottom offshore reference project",
+   "arguments": {
+    "capex_usd_per_kw": 5411,
+    "opex_usd_per_kw_yr": 135,
+    "net_energy_mwh_per_mw_yr": 4295,
+    "fixed_charge_rate_percent": 6.76
+   }
+  },
+  {
+   "label": "NREL 2024 land-based reference project",
+   "arguments": {
+    "capex_usd_per_kw": 1968,
+    "opex_usd_per_kw_yr": 43,
+    "net_energy_mwh_per_mw_yr": 4104,
+    "fixed_charge_rate_percent": 6.5
+   }
+  },
+  {
+   "label": "NREL 2024 floating offshore reference project",
+   "arguments": {
+    "capex_usd_per_kw": 7349,
+    "opex_usd_per_kw_yr": 108,
+    "net_energy_mwh_per_mw_yr": 3346,
+    "fixed_charge_rate_percent": 6.76
+   }
+  },
+  {
+   "label": "NREL 2024 residential reference project",
+   "arguments": {
+    "capex_usd_per_kw": 8665,
+    "opex_usd_per_kw_yr": 41,
+    "net_energy_mwh_per_mw_yr": 2580,
+    "fixed_charge_rate_percent": 6.68
+   }
+  },
+  {
+   "label": "capital cost only",
+   "arguments": {
+    "capex_usd_per_kw": 3000,
+    "opex_usd_per_kw_yr": 0,
+    "net_energy_mwh_per_mw_yr": 3500,
+    "fixed_charge_rate_percent": 7.1
+   }
+  },
+  {
+   "label": "operating cost only",
+   "arguments": {
+    "capex_usd_per_kw": 0,
+    "opex_usd_per_kw_yr": 60,
+    "net_energy_mwh_per_mw_yr": 3500,
+    "fixed_charge_rate_percent": 7.1
+   }
+  },
+  {
+   "label": "full output, high rate",
+   "arguments": {
+    "capex_usd_per_kw": 100000,
+    "opex_usd_per_kw_yr": 10000,
+    "net_energy_mwh_per_mw_yr": 8760,
+    "fixed_charge_rate_percent": 100
+   }
+  }
+ ]
+}

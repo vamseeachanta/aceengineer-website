@@ -1,22 +1,26 @@
 /**
- * docs/mcp/EXAMPLES.md: every listed tool has a worked example, and each example
- * equals the first result case of that tool in mcp-golden.json.
+ * docs/mcp/tools/<tool>.md: every tool has a page with a worked example, and each
+ * example equals the first result case of that tool in mcp-golden/<tool>.json.
  */
 const fs = require('fs');
 const path = require('path');
 const { isDeepStrictEqual } = require('util');
 const { TOOLS } = require('../../mcp-server/server');
-const golden = require('./fixtures/mcp-golden.json');
+const golden = require('./fixtures/mcp-golden');
 
 const DOCS = path.join(__dirname, '..', '..', 'docs', 'mcp');
-const page = fs.readFileSync(path.join(DOCS, 'EXAMPLES.md'), 'utf8');
+const TOOL_DOCS = path.join(DOCS, 'tools');
 const names = TOOLS.map(tool => tool.name);
+// One page per tool; the file name is the tool name.
+const pages = new Map(fs.readdirSync(TOOL_DOCS).filter(f => f.endsWith('.md'))
+  .map(f => [f.slice(0, -3), fs.readFileSync(path.join(TOOL_DOCS, f), 'utf8')]));
 
-function examples(markdown) {
+function examples(docs) {
   const found = new Map();
-  for (const part of markdown.split(/^## /m).slice(1)) {
+  for (const [name, part] of docs) {
     const blocks = [...part.matchAll(/^```json\n([\s\S]*?)^```$/gm)].map(m => JSON.parse(m[1]));
-    found.set(part.slice(0, part.indexOf('\n')).trim(), {
+    found.set(name, {
+      title: (/^# `([a-z0-9_]+)`$/m.exec(part) || [])[1],
       prompt: (/^> (.+)$/m.exec(part) || [])[1] || '',
       args: blocks[0],
       result: blocks[1],
@@ -30,9 +34,9 @@ const leaves = value => (value && typeof value === 'object' ? Object.values(valu
 const numbersIn = text => (text.match(/\d[\d,]*(?:\.\d+)?/g) || []).map(n => Number(n.replace(/,/g, '')));
 const has = (list, n) => list.some(x => Math.abs(x - n) <= 1e-9 * Math.abs(n));
 
-function problems(markdown, tools) {
+function problems(docs, tools) {
   const found = [];
-  const shown = examples(markdown);
+  const shown = examples(docs);
   for (const name of shown.keys()) if (!tools.includes(name)) found.push(`${name}: not a listed tool`);
   for (const name of tools) {
     const example = shown.get(name);
@@ -40,6 +44,7 @@ function problems(markdown, tools) {
       found.push(`${name}: no example`);
       continue;
     }
+    if (example.title !== name) found.push(`${name}: page title differs`);
     const reference = golden.cases.find(c => c.tool === name && c.outcome);
     if (!isDeepStrictEqual(example.args, reference.arguments)) found.push(`${name}: arguments differ`);
     if (!isDeepStrictEqual(example.result, reference.outcome.result)) found.push(`${name}: result differs`);
@@ -56,12 +61,14 @@ function problems(markdown, tools) {
   return found;
 }
 
-test('every tool has an example that equals its reference case', () => {
-  expect(problems(page, names)).toEqual([]);
+const edited = (name, before, after) => new Map([...pages].map(([n, text]) => [n, n === name ? text.replace(before, after) : text]));
+
+test('every tool has a page with an example that equals its reference case', () => {
+  expect(problems(pages, names)).toEqual([]);
 });
 
 test('a tool without an example is reported', () => {
-  expect(problems(page, [...names, 'new_tool'])).toEqual(['new_tool: no example']);
+  expect(problems(pages, [...names, 'new_tool'])).toEqual(['new_tool: no example']);
 });
 
 test.each([
@@ -70,10 +77,11 @@ test.each([
   ['a changed prompt', 'SMTS of 530.9 MPa', 'SMTS of 531 MPa',
     ['pipe_burst: prompt gives 531, not an input', 'pipe_burst: prompt lacks smts_mpa']],
 ])('%s is reported', (_label, before, after, expected) => {
-  expect(page).toContain(before);
-  expect(problems(page.replace(before, after), names)).toEqual(expected);
+  expect(pages.get('pipe_burst')).toContain(before);
+  expect(problems(edited('pipe_burst', before, after), names)).toEqual(expected);
 });
 
-test('INSTALL.md links to the examples', () => {
+test('INSTALL.md links to the examples and EXAMPLES.md to the tool pages', () => {
   expect(fs.readFileSync(path.join(DOCS, 'INSTALL.md'), 'utf8')).toContain('](EXAMPLES.md)');
+  expect(fs.readFileSync(path.join(DOCS, 'EXAMPLES.md'), 'utf8')).toContain('](tools/)');
 });

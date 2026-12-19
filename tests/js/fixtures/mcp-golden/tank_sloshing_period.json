@@ -1,0 +1,68 @@
+{
+ "tool": "tank_sloshing_period",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.hydrodynamics.sloshing.api650_convective_period at 5f209c11fb7975d1d98811203e86c48f1b913d36 (module SHA-256 3f1ea536ea41a8820922094e3cfd9718ae715c50143b3b479e163b74100fb820). The period comes from Python. The generator calculated Ks as Tc / (1.8 sqrt(D)) and the ratio as H / D. Independent check: the API 650 (2007) Annex EC example tank, D = 100 ft and H = 40 ft, has a printed period of 6.08 s. This equation gives 6.05 s in SI units. Clause read in the 11th edition. The fill limit refusal is a tool check.",
+ "cases": [
+  {
+   "label": "40 m tank filled to 20 m",
+   "arguments": {
+    "tank_diameter_m": 40,
+    "liquid_height_m": 20
+   },
+   "outcome": {
+    "result": {
+     "convective_period_s": 6.748183161984076,
+     "sloshing_period_coefficient_ks": 0.5927674683296293,
+     "liquid_height_to_diameter": 0.5
+    },
+    "warnings": [],
+    "references": [
+     "API STD 650 (11th edition, 2007) Annex E, E.4.5.2, Equations (E.4.5.2-a) and (E.4.5.2-c) (convective period)"
+    ]
+   }
+  },
+  {
+   "label": "API 650 (2007) example tank, 100 ft by 40 ft",
+   "arguments": {
+    "tank_diameter_m": 30.48,
+    "liquid_height_m": 12.192
+   },
+   "outcome": {
+    "result": {
+     "convective_period_s": 6.054755832716139,
+     "sloshing_period_coefficient_ks": 0.6092796148117597,
+     "liquid_height_to_diameter": 0.4
+    },
+    "warnings": [],
+    "references": [
+     "API STD 650 (11th edition, 2007) Annex E, E.4.5.2, Equations (E.4.5.2-a) and (E.4.5.2-c) (convective period)"
+    ]
+   }
+  },
+  {
+   "label": "shallow liquid in a wide tank",
+   "arguments": {
+    "tank_diameter_m": 80,
+    "liquid_height_m": 2
+   },
+   "outcome": {
+    "result": {
+     "convective_period_s": 30.722946248365034,
+     "sloshing_period_coefficient_ks": 1.908294341122676,
+     "liquid_height_to_diameter": 0.025
+    },
+    "warnings": [],
+    "references": [
+     "API STD 650 (11th edition, 2007) Annex E, E.4.5.2, Equations (E.4.5.2-a) and (E.4.5.2-c) (convective period)"
+    ]
+   }
+  },
+  {
+   "label": "refused: empty tank",
+   "arguments": {
+    "tank_diameter_m": 40,
+    "liquid_height_m": 0
+   },
+   "refused": "Input refused. liquid_height_m: must be at least 0.1"
+  }
+ ]
+}

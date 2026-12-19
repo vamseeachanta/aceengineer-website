@@ -70,4 +70,29 @@ module.exports = {
   source: 'mcp-server/tools/wind-lcoe.js',
   links: {},
   example: { capex_usd_per_kw: 5411, opex_usd_per_kw_yr: 135, net_energy_mwh_per_mw_yr: 4295, fixed_charge_rate_percent: 6.76 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 18,
+    instructions: {
+      rank: 17,
+      text: 'wind levelised cost of energy by the fixed charge rate method',
+    },
+    label: {
+      rank: 18,
+      text: 'wind levelised cost',
+      intro: 'calculate the levelised cost of wind energy',
+    },
+    page: {
+      rank: 18,
+      summary:
+        'Levelised cost of wind energy in USD/MWh, with its capital and operating parts. Every price '
+        + 'is an input and no default price is built in. Subsidies, curtailment and the sale price are '
+        + 'not covered.',
+      basis: 'Fixed charge rate method, NREL Cost of Wind Energy Review 2024',
+      example:
+        'What is the levelised cost of energy of a wind project with a capital cost of 5411 USD/kW, an '
+        + 'operating cost of 135 USD/kW per year, net energy of 4295 MWh/MW per year and a real fixed '
+        + 'charge rate of 6.76 percent?',
+    },
+  },
 };

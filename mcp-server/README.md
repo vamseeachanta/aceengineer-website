@@ -8,11 +8,12 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   OPTIONS answers 204 with CORS headers. No sessions, no server-sent events.
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
-- The fourteen read-only tools use public methods and data. They are `sn_fatigue_life`,
+- The fifteen read-only tools use public methods and data. They are `sn_fatigue_life`,
   `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
   `bsee_production_lookup`, `pipe_burst`, `pipe_collapse`, `corrosion_capacity`,
   `submerged_pipe_weight`, `morison_pipe_loads`, `mooring_catenary`, `scatter_workability`,
-  `stability_weight` and `sling_tension`. Thirteen calculators adapt digitalmodel functions.
+  `stability_weight`, `sling_tension` and
+  `mudmat_bearing_capacity`. Fourteen calculators adapt digitalmodel functions.
   The BSEE tool reads a bundled snapshot.
   Reference cases and the basis for intentional differences from the ports are in
   `tests/js/fixtures/mcp-golden.json`.
@@ -62,6 +63,11 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `angle_from_vertical_deg` in degrees, from 0 up to but excluding 90.
   The result gives tension and upward force per leg and the signed left and right
   horizontal forces on the load in kN. It excludes dynamics and sling capacity checks.
+- `mudmat_bearing_capacity` returns the ultimate vertical and sliding capacity in kN of a rectangular mudmat
+  with Brinch Hansen (1970) factors on the effective area, both utilisations, the governing check and every
+  factor. Supply the plan size, embedment, submerged unit weight, `vertical_load_kn` and `condition`:
+  `undrained` needs `undrained_shear_strength_kpa`, `drained` needs `friction_angle_deg`. Horizontal load and
+  moment default to zero. No safety factor is applied. Layered soil, skirts and settlement are not covered.
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
   checks. Out-of-range values are refused, never clipped. Error text names the field and
   rule, never the value, and never includes a stack trace.

@@ -1,6 +1,6 @@
 A new AI campus is announced: so many billion dollars, so many megawatts. Is the budget plausible? One division and three questions will tell you a lot.
 
-Divide the budget by the megawatts. Across 19 announced campuses that can be compared, the median is USD 11.1 million per MW, and the middle half runs from 9.2 to 15.5. That is a normal range for a facility without its computers.
+Divide the budget by the megawatts. Across 19 announced campuses that can be compared, the median is USD 11.1 million per MW, and the middle half runs from 9.2 to 14.5. That is a normal range for a facility without its computers.
 
 Then ask:
 

@@ -11,7 +11,7 @@ Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, s
 | Gemini CLI | `gemini mcp add` or `~/.gemini/settings.json` | [5](#5-gemini-cli) |
 | Any other MCP client | Remote Streamable HTTP URL | [6](#6-generic-mcp-client) |
 
-After any install, ask: "Using the AceEngineer tools, find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical." The expected answer is 57.735 kN per leg. To check the server itself, run `npm run mcp:smoke` ([7](#7-check-the-server)).
+After any install, ask: "Using the AceEngineer tools, find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical." The expected answer is 57.735 kN per leg. [EXAMPLES.md](EXAMPLES.md) has a worked prompt and result for every tool. To check the server itself, run `npm run mcp:smoke` ([7](#7-check-the-server)).
 
 Keys and menu paths were checked on 19 Dec 2026 against the documents cited under each section. Re-check them when a client changes its settings screens.
 

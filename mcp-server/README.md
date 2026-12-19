@@ -66,7 +66,9 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `.json`. Rebuild it whenever the production table is refreshed.
   `data/cost_scope_crosscheck_rows.json` holds the published cost figures of `cost_scope_crosscheck` with their source addresses, years and money
   years, pinned by the sha256 in `data/cost_scope_crosscheck.json`; `scripts/mcp/build_cost_crosscheck_snapshot.py` writes both from worldenergydata
-  main. No outbound calls are made.
+  main. `data/bsee_lease_history.jsonl.gz` holds the BOEM records of `bsee_lease_history` for a subset of blocks, pinned by the sha256 in
+  `data/bsee_lease_history.json`, which states the rule; `scripts/mcp/build_bsee_lease_history_snapshot.py` writes both from one retrieval of
+  the BOEM archives and checks them against the full archives. No outbound calls are made.
 - Dependencies: none beyond Node's standard library.
 
 Run `npm test -- --selectProjects mcp-server --runInBand` from the repository root.

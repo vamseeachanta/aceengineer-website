@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import json
 import sys
 from pathlib import Path
@@ -85,7 +86,30 @@ def cost_scope_crosscheck(a):
     }
 
 
-ADAPTERS = {"cost_escalation_factor": cost_escalation_factor, "cost_scope_crosscheck": cost_scope_crosscheck}
+@functools.cache
+def lease_records():
+    """The bundled BOEM records. The build script checks that the engine gets the same rows from them as from the full archives."""
+    sys.path.insert(0, str(ROOT / "scripts" / "mcp"))
+    from build_bsee_lease_history_snapshot import SnapshotSource
+
+    return SnapshotSource()
+
+
+def bsee_lease_history(a):
+    from worldenergydata.bsee.boem_lease_history import mcp_tool
+
+    r = mcp_tool(dict(a), source=lease_records(), provenance={})
+    if "error" in r:
+        raise ValueError(r["error"]["message"])
+    out = {k: r[k] for k in ("query", "leases", "rows", "holders_as_of", "holders_message") if k in r}
+    return out | {"row_count": len(r["rows"])}
+
+
+ADAPTERS = {
+    "cost_escalation_factor": cost_escalation_factor,
+    "bsee_lease_history": bsee_lease_history,
+    "cost_scope_crosscheck": cost_scope_crosscheck,
+}
 
 
 def main(argv=None):

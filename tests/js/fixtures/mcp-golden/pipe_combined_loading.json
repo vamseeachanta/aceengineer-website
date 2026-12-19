@@ -1,0 +1,142 @@
+{
+ "tool": "pipe_combined_loading",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_internal_check at 5f209c11fb7975d1d98811203e86c48f1b913d36 (module SHA-256 fd0660e5ea61e10e0fa5266db4e5b09111b77f6347cafc45343e10bf465e5fef) with the moment M = 0 and phi = 0.90 (operational) or 0.96 (extreme, hydrotest). Equation (8) and its limits were read in API RP 1111, 2009 edition, Sections 4.3.1.2 and 4.6.3: pressure and effective tension only, no bending term. utilisation, pass_fail, burst pressure and yield tension come from Python (N to kN). The generator calculated the pressure and tension ratios from those values and the combined ratio as utilisation times the limit. Hand check of the first case: Pb = 0.90 x 979.06 x 0.0127 / 0.31115 = 35.965 MPa, Ty = 448.16 x pi x 0.31115 x 0.0127 = 5.5636 MN, sqrt(0.55609^2 + 0.08987^2) / 0.90 = 0.6259. The net external pressure refusal is a tool check.",
+ "cases": [
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall, operational",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 20,
+    "external_pressure_mpa": 0,
+    "effective_tension_kn": 500,
+    "load_condition": "operational"
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "PASS",
+     "utilisation": 0.6258934238571567,
+     "combined_load_ratio": 0.5633040814714411,
+     "combined_load_limit": 0.9,
+     "pressure_ratio": 0.5560889469945095,
+     "tension_ratio": 0.0898697459266545,
+     "burst_pressure_mpa": 35.9654693877551,
+     "yield_tension_kn": 5563.607583892198
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.1.2, Equation (8) (combined load design); limits also in Section 4.6.3",
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "label": "extreme load with external pressure, above the limit",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 30,
+    "external_pressure_mpa": 5,
+    "effective_tension_kn": 4200,
+    "load_condition": "extreme"
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "FAIL",
+     "utilisation": 1.068946144261391,
+     "combined_load_ratio": 1.0261882984909354,
+     "combined_load_limit": 0.96,
+     "pressure_ratio": 0.6951111837431369,
+     "tension_ratio": 0.7549058657838978,
+     "burst_pressure_mpa": 35.9654693877551,
+     "yield_tension_kn": 5563.607583892198
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.1.2, Equation (8) (combined load design); limits also in Section 4.6.3",
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "label": "thick wall, hydrotest",
+   "arguments": {
+    "outside_diameter_m": 0.2731,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 60,
+    "external_pressure_mpa": 10,
+    "effective_tension_kn": 1500,
+    "load_condition": "hydrotest"
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "PASS",
+     "utilisation": 0.6008682078568756,
+     "combined_load_ratio": 0.5768334795426006,
+     "combined_load_limit": 0.96,
+     "pressure_ratio": 0.551418423683956,
+     "tension_ratio": 0.16933571726934932,
+     "burst_pressure_mpa": 90.67524379391676,
+     "yield_tension_kn": 8858.143008388864
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.1.2, Equation (8) (combined load design); limits also in Section 4.6.3",
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "label": "effective compression",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 15,
+    "external_pressure_mpa": 3,
+    "effective_tension_kn": -800,
+    "load_condition": "operational"
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "PASS",
+     "utilisation": 0.40368761982699797,
+     "combined_load_ratio": 0.3633188578442982,
+     "combined_load_limit": 0.9,
+     "pressure_ratio": 0.3336533681967057,
+     "tension_ratio": 0.1437915934826472,
+     "burst_pressure_mpa": 35.9654693877551,
+     "yield_tension_kn": 5563.607583892198
+    },
+    "warnings": [
+     "Effective tension is negative (compression). Equation (8) squares the term, so the result does not cover global buckling or axial collapse under compression (API RP 1111 Section 4.3.1.3)."
+    ],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.1.2, Equation (8) (combined load design); limits also in Section 4.6.3",
+     "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "label": "refused: net external pressure",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 5,
+    "external_pressure_mpa": 10,
+    "effective_tension_kn": 500,
+    "load_condition": "operational"
+   },
+   "refused": "Input refused. internal_pressure_mpa must be at least external_pressure_mpa. Net external pressure needs a collapse check"
+  }
+ ]
+}

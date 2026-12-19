@@ -76,6 +76,8 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-collapse.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
+  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, youngs_modulus_mpa: 207000, poisson_ratio: 0.3 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

@@ -156,6 +156,8 @@ module.exports = {
   ],
   source: 'mcp-server/tools/weather-window.js',
   links: {},
+  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     hs_series_m: [1.0, 1.0, 2.5, 1.0, 1.5, 1.0, 1.0, 3.0],
     time_step_hours: 3,

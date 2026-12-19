@@ -78,6 +78,8 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure'],
   source: 'mcp-server/tools/pipe-burst.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
+  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { outside_diameter_m: 0.46875, wall_thickness_m: 0.03125, smys_mpa: 448.16, smts_mpa: 530.9 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

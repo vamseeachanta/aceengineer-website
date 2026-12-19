@@ -23,6 +23,11 @@
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tensile_strength_used_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   }
  },
  "cases": [
@@ -33,7 +38,8 @@
     "wall_thickness_in": 0.375,
     "defect_depth_in": 0.15,
     "defect_length_in": 8,
-    "smts_psi": 66700
+    "smts_psi": 66700,
+    "pipe_temperature_c": 20
    }
   },
   {
@@ -43,7 +49,8 @@
     "wall_thickness_in": 0.375,
     "defect_depth_in": 0,
     "defect_length_in": 8,
-    "smts_psi": 66700
+    "smts_psi": 66700,
+    "pipe_temperature_c": 20
    }
   },
   {
@@ -53,7 +60,8 @@
     "wall_thickness_in": 0.625,
     "defect_depth_in": 0.31,
     "defect_length_in": 120,
-    "smts_psi": 82700
+    "smts_psi": 82700,
+    "pipe_temperature_c": 20
    }
   },
   {
@@ -63,7 +71,8 @@
     "wall_thickness_in": 0.5,
     "defect_depth_in": 0.425,
     "defect_length_in": 24,
-    "smts_psi": 77600
+    "smts_psi": 77600,
+    "pipe_temperature_c": 20
    }
   },
   {
@@ -73,7 +82,31 @@
     "wall_thickness_in": 0.5,
     "defect_depth_in": 0.4,
     "defect_length_in": 20,
-    "smts_psi": 77000
+    "smts_psi": 77000,
+    "pipe_temperature_c": 20
+   }
+  },
+  {
+   "label": "X52 at 100 degC with a 4351 psi (30 MPa) reduction",
+   "arguments": {
+    "outside_diameter_in": 30,
+    "wall_thickness_in": 0.375,
+    "defect_depth_in": 0.15,
+    "defect_length_in": 8,
+    "smts_psi": 66700,
+    "pipe_temperature_c": 100,
+    "smts_reduction_psi": 4351
+   }
+  },
+  {
+   "label": "X80, the highest grade in scope, at 50 degC",
+   "arguments": {
+    "outside_diameter_in": 30,
+    "wall_thickness_in": 0.375,
+    "defect_depth_in": 0.15,
+    "defect_length_in": 8,
+    "smts_psi": 90600,
+    "pipe_temperature_c": 50
    }
   }
  ]

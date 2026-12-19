@@ -1,19 +1,25 @@
 {
  "tool": "pipe_pressure_containment_dnv",
- "not_compared": "Outputs computed only by the Node tool: t1, f_cb, gamma_SC, D/t, p_d / MAOP and its flag.",
+ "not_compared": "Outputs computed only by the Node tool: t1, f_cb, gamma_SC, the name of the governing limit, D/t, p_d / MAOP and its flag.",
  "ported_from": [
   "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance",
-  "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_maop"
+  "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_maop",
+  "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_containment_resistance_factor"
  ],
  "outputs": {
   "burst_resistance_mpa": {
-   "rel": 1e-9,
-   "abs": 1e-9,
+   "rel": 1e-09,
+   "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
   "maop_mpa": {
-   "rel": 1e-9,
-   "abs": 1e-9,
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "resistance_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   }
  },
@@ -63,6 +69,19 @@
     "smys_mpa": 450,
     "smts_mpa": 500,
     "safety_class": "low"
+   }
+  },
+  {
+   "label": "X65 with 12.5 % tolerance, 3 mm corrosion, low, 32.5 MPa design pressure",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.01905,
+    "smys_mpa": 448,
+    "smts_mpa": 531,
+    "safety_class": "low",
+    "fabrication_tolerance_pct": 12.5,
+    "corrosion_allowance_m": 0.003,
+    "design_pressure_mpa": 32.5
    }
   }
  ]

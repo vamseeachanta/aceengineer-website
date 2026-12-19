@@ -2,10 +2,10 @@
  "tool": "slay_strain",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "cb882d8b394d2aad21446148a9f1ff9b221f5002",
-  "commit_is_origin_main": true,
+  "commit": "3b8ca5f1de47bd5c99f8dd585f386a49419869e3",
+  "commit_is_origin_main": false,
   "generated": "2026-12-19",
-  "python": "3.12.3"
+  "python": "3.12.16"
  },
  "ported_from": [
   "digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check"
@@ -26,7 +26,12 @@
    "abs": 1e-12,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
-  "allowable_strain": {
+  "sagbend_allowable_strain": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "overbend_allowable_strain": {
    "rel": 1e-09,
    "abs": 1e-12,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
@@ -40,87 +45,176 @@
    "rel": 1e-09,
    "abs": 1e-12,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sagbend_external_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "overbend_external_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   }
  },
  "cases": [
   {
-   "label": "12.75 in pipe, 200 m sagbend, 150 m stinger (digitalmodel test)",
+   "label": "X65, D/t 40, 300 m, safety factor 2 (digitalmodel hand value)",
+   "arguments": {
+    "outside_diameter_m": 0.508,
+    "sagbend_radius_m": 200,
+    "overbend_radius_m": 150,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "sagbend_water_depth_m": 300,
+    "overbend_water_depth_m": 0,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "strain_amplification_factor": 1,
+    "bending_safety_factor": 2
+   },
+   "expected": {
+    "sagbend_strain": 0.00127,
+    "overbend_strain": 0.0016933333333333334,
+    "pass_fail": "PASS",
+    "sagbend_allowable_strain": 0.001706801886519544,
+    "overbend_allowable_strain": 0.005681818181818181,
+    "sagbend_utilisation": 0.9231228679725603,
+    "overbend_utilisation": 0.2980266666666667,
+    "sagbend_external_pressure_mpa": 3.016575,
+    "overbend_external_pressure_mpa": 0.0
+   }
+  },
+  {
+   "label": "same pipe on a 100 m sagbend: passed at 0.5 %, fails the clause",
+   "arguments": {
+    "outside_diameter_m": 0.508,
+    "sagbend_radius_m": 100,
+    "overbend_radius_m": 150,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "sagbend_water_depth_m": 300,
+    "overbend_water_depth_m": 0,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "strain_amplification_factor": 1,
+    "bending_safety_factor": 2
+   },
+   "expected": {
+    "sagbend_strain": 0.00254,
+    "overbend_strain": 0.0016933333333333334,
+    "pass_fail": "FAIL",
+    "sagbend_allowable_strain": 0.001706801886519544,
+    "overbend_allowable_strain": 0.005681818181818181,
+    "sagbend_utilisation": 1.1466428679725604,
+    "overbend_utilisation": 0.2980266666666667,
+    "sagbend_external_pressure_mpa": 3.016575,
+    "overbend_external_pressure_mpa": 0.0
+   }
+  },
+  {
+   "label": "same pipe with strain amplification 1.5",
+   "arguments": {
+    "outside_diameter_m": 0.508,
+    "sagbend_radius_m": 200,
+    "overbend_radius_m": 150,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "sagbend_water_depth_m": 300,
+    "overbend_water_depth_m": 0,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "strain_amplification_factor": 1.5,
+    "bending_safety_factor": 2
+   },
+   "expected": {
+    "sagbend_strain": 0.00127,
+    "overbend_strain": 0.0016933333333333334,
+    "pass_fail": "FAIL",
+    "sagbend_allowable_strain": 0.001706801886519544,
+    "overbend_allowable_strain": 0.005681818181818181,
+    "sagbend_utilisation": 1.0348828679725601,
+    "overbend_utilisation": 0.44704000000000005,
+    "sagbend_external_pressure_mpa": 3.016575,
+    "overbend_external_pressure_mpa": 0.0
+   }
+  },
+  {
+   "label": "same pipe at 600 m: pressure leaves no bending strain",
+   "arguments": {
+    "outside_diameter_m": 0.508,
+    "sagbend_radius_m": 200,
+    "overbend_radius_m": 150,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "sagbend_water_depth_m": 600,
+    "overbend_water_depth_m": 0,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "strain_amplification_factor": 1,
+    "bending_safety_factor": 2
+   },
+   "expected": {
+    "sagbend_strain": 0.00127,
+    "overbend_strain": 0.0016933333333333334,
+    "pass_fail": "FAIL",
+    "sagbend_allowable_strain": 0.0,
+    "overbend_allowable_strain": 0.005681818181818181,
+    "sagbend_utilisation": 1.6227257359451206,
+    "overbend_utilisation": 0.2980266666666667,
+    "sagbend_external_pressure_mpa": 6.03315,
+    "overbend_external_pressure_mpa": 0.0
+   }
+  },
+  {
+   "label": "12.75 in DSAW pipe, stinger tip at 20 m, safety factor 3.33",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "sagbend_radius_m": 200,
+    "overbend_radius_m": 150,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "sagbend_water_depth_m": 300,
+    "overbend_water_depth_m": 20,
+    "ovality_percent": 0.5,
+    "manufacturing": "dsaw",
+    "strain_amplification_factor": 1,
+    "bending_safety_factor": 3.33
+   },
+   "expected": {
+    "sagbend_strain": 0.000809625,
+    "overbend_strain": 0.0010795000000000002,
+    "pass_fail": "PASS",
+    "sagbend_allowable_strain": 0.003984182661896991,
+    "overbend_allowable_strain": 0.005261695604915775,
+    "sagbend_utilisation": 0.4069513595080372,
+    "overbend_utilisation": 0.21871149245886923,
+    "sagbend_external_pressure_mpa": 3.016575,
+    "overbend_external_pressure_mpa": 0.201105
+   }
+  },
+  {
+   "label": "12.75 in pipe, radii only: strain without a verdict",
    "arguments": {
     "outside_diameter_m": 0.32385,
     "sagbend_radius_m": 200,
     "overbend_radius_m": 150
    },
    "expected": {
-    "pass_fail": "PASS",
     "sagbend_strain": 0.000809625,
-    "overbend_strain": 0.0010795000000000002,
-    "allowable_strain": 0.005,
-    "sagbend_utilisation": 0.161925,
-    "overbend_utilisation": 0.21590000000000004
+    "overbend_strain": 0.0010795000000000002
    }
   },
   {
-   "label": "12.75 in pipe, 30 m sagbend fails (digitalmodel test)",
-   "arguments": {
-    "outside_diameter_m": 0.32385,
-    "sagbend_radius_m": 30,
-    "overbend_radius_m": 150
-   },
-   "expected": {
-    "pass_fail": "FAIL",
-    "sagbend_strain": 0.0053975,
-    "overbend_strain": 0.0010795000000000002,
-    "allowable_strain": 0.005,
-    "sagbend_utilisation": 1.0795000000000001,
-    "overbend_utilisation": 0.21590000000000004
-   }
-  },
-  {
-   "label": "made-up 24 in pipe on a 60 m stinger",
+   "label": "made-up 24 in pipe on a 60 m stinger, radii only",
    "arguments": {
     "outside_diameter_m": 0.6096,
     "sagbend_radius_m": 400,
     "overbend_radius_m": 60
    },
    "expected": {
-    "pass_fail": "FAIL",
     "sagbend_strain": 0.0007620000000000001,
-    "overbend_strain": 0.00508,
-    "allowable_strain": 0.005,
-    "sagbend_utilisation": 0.1524,
-    "overbend_utilisation": 1.016
-   }
-  },
-  {
-   "label": "made-up strain exactly 0.5 %",
-   "arguments": {
-    "outside_diameter_m": 0.5,
-    "sagbend_radius_m": 50,
-    "overbend_radius_m": 50
-   },
-   "expected": {
-    "pass_fail": "PASS",
-    "sagbend_strain": 0.005,
-    "overbend_strain": 0.005,
-    "allowable_strain": 0.005,
-    "sagbend_utilisation": 1.0,
-    "overbend_utilisation": 1.0
-   }
-  },
-  {
-   "label": "made-up 6 in pipe, large radii",
-   "arguments": {
-    "outside_diameter_m": 0.1683,
-    "sagbend_radius_m": 1000,
-    "overbend_radius_m": 90
-   },
-   "expected": {
-    "pass_fail": "PASS",
-    "sagbend_strain": 8.415e-05,
-    "overbend_strain": 0.0009350000000000001,
-    "allowable_strain": 0.005,
-    "sagbend_utilisation": 0.016829999999999998,
-    "overbend_utilisation": 0.187
+    "overbend_strain": 0.00508
    }
   }
  ],

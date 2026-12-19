@@ -40,7 +40,7 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `pipe_combined_loading` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
 | `towline_load` | DNV-ST-N001, 2023 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pipe_pressure_containment_dnv` | DNV-OS-F101, 2013-10, and DNV-ST-F101, no edition | Follows DNV-OS-F101 2013-10. A later edition (DNV-ST-F101 2021-08, amended 2021-12) exists and was not checked. |
-| `slay_strain` | API RP 1111, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `slay_strain` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
 | `pipe_wall_thickness` | ASME B31.1, B31.3, B31.4 and B31.8, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `berthing_energy` | PIANC WG33, 2002 | The edition was not established. Do not cite a clause from this result without checking it. |
 
@@ -48,9 +48,8 @@ Table: `method.edition_basis` by tool on 19 Dec 2026. An edition named in `citat
 
 The table shows the line for the worked example. These tools use the second form for some inputs:
 
-- `pipe_burst` with the optional allowable pressure check. In API RP 1111 (2009) 4.3.1 the design factor limits the hydrostatic test pressure, and the design pressure is limited to 0.80 of the test pressure. The tool does not apply the 0.80.
+- `slay_strain` with the radii alone. The strains are geometry and no clause is used.
 - `cathodic_protection_anode_design` with `b401_edition` 2017 or 2021. The resistance formulas and depletion clauses were read in the 2005 and 2010 editions only.
-- `pipe_pressure_containment_dnv` with `safety_class` low. The system pressure test limit of DNV-OS-F101 (October 2013), about 3 % lower, is not applied.
 
 The publisher's current edition of each cited standard, from `mcp-server/editions.js`. It shows what is in force. It does not show that a tool follows that edition.
 

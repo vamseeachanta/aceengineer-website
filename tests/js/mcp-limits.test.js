@@ -7,6 +7,10 @@ const { LIMIT_REL_TOL, LIMIT_NOTE, atMost, atLeast, exceeds, below } = require('
 const { validate } = require('../../mcp-server/validate');
 
 const PIPE = { outside_diameter_m: 0.403, wall_thickness_m: 0.013, smys_mpa: 415, smts_mpa: 527 };
+// Round pipe, safety factor 2 and no amplification: the allowable strain without pressure is t / (4 D), so R = 2 D^2 / t = 12.7008 m.
+const LAY = { outside_diameter_m: 0.252, wall_thickness_m: 0.01, smys_mpa: 448, sagbend_radius_m: 1000, overbend_radius_m: 1000,
+  sagbend_water_depth_m: 10, overbend_water_depth_m: 0, ovality_percent: 0, manufacturing: 'seamless',
+  strain_amplification_factor: 1, bending_safety_factor: 2 };
 const run = (name, args) => server().call(name, args);
 const resultOf = (name, args) => {
   const reply = run(name, args);
@@ -40,10 +44,10 @@ describe('the shared comparison', () => {
 
 describe('faults reproduced from the independent check', () => {
   test.each([
-    ['pipe_burst', { ...PIPE, burst_design_factor: 0.72, net_internal_pressure_mpa: 20.3472 }, 'pass_fail', 'PASS'],
+    ['pipe_burst', { ...PIPE, burst_design_factor: 0.72, net_internal_pressure_mpa: 20.3472, pressure_type: 'hydrostatic_test' }, 'pass_fail', 'PASS'],
     ['pipe_combined_loading', { ...PIPE, internal_pressure_mpa: 28.434, external_pressure_mpa: 3, effective_tension_kn: 0, load_condition: 'operational' }, 'pass_fail', 'PASS'],
     ['stability_weight', { submerged_weight_n_per_m: 379.6, horizontal_peak_n_per_m: 82, lift_peak_n_per_m: 87, mu_soil: 0.4, gamma_sc: 1.3 }, 'is_stable', true],
-    ['slay_strain', { outside_diameter_m: 0.234, overbend_radius_m: 23.4, sagbend_radius_m: 79 }, 'pass_fail', 'PASS'],
+    ['slay_strain', { ...LAY, overbend_radius_m: 12.7008 }, 'pass_fail', 'PASS'],
     ['berthing_energy', { displacement_t: 10000, approach_speed_m_s: 0.1, fender_rated_energy_kj: 52.5 }, 'adequate', true],
     ['towline_load', { continuous_bollard_pull_t: 33.2, towing_area: 'other', selected_mbl_t: 99.6 }, 'towline_strong_enough', true],
   ])('%s passes at its exact limit', (name, args, field, pass) => {
@@ -65,7 +69,7 @@ describe('faults reproduced from the independent check', () => {
   });
 
   test('corrosion_capacity evaluates d/t = 0.85', () => {
-    const args = { outside_diameter_in: 22, wall_thickness_in: 0.204, defect_depth_in: 0.1734, defect_length_in: 7.3, smts_psi: 70400 };
+    const args = { outside_diameter_in: 22, wall_thickness_in: 0.204, defect_depth_in: 0.1734, defect_length_in: 7.3, smts_psi: 70400, pipe_temperature_c: 20 };
     expect(args.defect_depth_in / args.wall_thickness_in).toBeGreaterThan(0.85);
     expect(resultOf('corrosion_capacity', args).capacity_pressure_psi).toBeCloseTo(325.588, 3);
   });
@@ -85,7 +89,8 @@ const VERDICTS = [
   ['weather_window', 'wave height', s => ({ ...CALM, hs_series_m: [1.5 * s, 1.5 * s, 2.5, 2.5] }), 'pass_fail', 'PASS', 'FAIL'],
   ['weather_window', 'duration', s => ({ ...CALM, required_duration_hours: 6 * s }), 'operation_fits_a_window', true, false],
   ['weather_window', 'workability', s => ({ ...CALM, required_workability_pct: 50 * s }), 'pass_fail', 'PASS', 'FAIL'],
-  ['pipe_burst', 'pressure', s => ({ ...PIPE, burst_design_factor: 0.72, net_internal_pressure_mpa: 20.3472 * s }), 'pass_fail', 'PASS', 'FAIL'],
+  ...[['hydrostatic_test', 1], ['design_pressure', 0.8], ['incidental_pressure', 0.9]].map(([type, share]) => ['pipe_burst', `${type} pressure`,
+    s => ({ ...PIPE, burst_design_factor: 0.72, net_internal_pressure_mpa: 20.3472 * share * s, pressure_type: type }), 'pass_fail', 'PASS', 'FAIL']),
   ['pipe_combined_loading', 'pressure and tension', s => {
     const base = { ...PIPE, internal_pressure_mpa: 20, external_pressure_mpa: 0, effective_tension_kn: 1500, load_condition: 'extreme' };
     const f = s / at('pipe_combined_loading', base, r => r.utilisation);
@@ -96,12 +101,13 @@ const VERDICTS = [
     return { ...BEND, bending_strain_percent: BEND.bending_strain_percent * f, external_pressure_mpa: BEND.external_pressure_mpa * f };
   }, 'pass_fail', 'PASS', 'FAIL'],
   ['pipe_collapse', 'depth', s => ({ ...DEEP, water_depth_m: 1500 * s / at('pipe_collapse', { ...DEEP, water_depth_m: 1500 }, r => r.utilisation) }), 'pass_fail', 'PASS', 'FAIL'],
-  ['propagating_buckle', 'depth', s => ({ ...PIPE_PB, water_depth_m: s * at('propagating_buckle', PIPE_PB, r => r.transition_water_depth_m) }), 'depth_exceeds_transition', false, true],
+  ['propagating_buckle', 'arrestor limit', s => ({ ...PIPE_PB, water_depth_m: s * at('propagating_buckle', PIPE_PB, r => r.arrestor_water_depth_limit_m) }), 'depth_exceeds_arrestor_limit', false, true],
+  ['propagating_buckle', 'transition depth', s => ({ ...PIPE_PB, water_depth_m: s * at('propagating_buckle', PIPE_PB, r => r.transition_water_depth_m) }), 'depth_exceeds_transition', false, true],
   ['pipe_pressure_containment_dnv', 'pressure', s => ({ ...DNV, design_pressure_mpa: s * at('pipe_pressure_containment_dnv', DNV, r => r.maop_mpa) }), 'design_pressure_within_maop', true, false],
   ['stability_weight', 'lateral', s => ({ ...SEABED, submerged_weight_n_per_m: 625 / s }), 'is_stable', true, false],
   ['stability_weight', 'uplift', s => ({ ...SEABED, horizontal_peak_n_per_m: 0, submerged_weight_n_per_m: 125 / s }), 'is_stable', true, false],
-  ['slay_strain', 'overbend', s => ({ outside_diameter_m: 0.234, overbend_radius_m: 23.4 / s, sagbend_radius_m: 79 }), 'pass_fail', 'PASS', 'FAIL'],
-  ['slay_strain', 'sagbend', s => ({ outside_diameter_m: 0.234, overbend_radius_m: 79, sagbend_radius_m: 23.4 / s }), 'pass_fail', 'PASS', 'FAIL'],
+  ['slay_strain', 'overbend', s => ({ ...LAY, overbend_radius_m: 12.7008 / s }), 'pass_fail', 'PASS', 'FAIL'],
+  ['slay_strain', 'sagbend', s => ({ ...LAY, sagbend_water_depth_m: 0, sagbend_radius_m: 12.7008 / s }), 'pass_fail', 'PASS', 'FAIL'],
   ['berthing_energy', 'energy', s => ({ displacement_t: 10000, approach_speed_m_s: 0.1, fender_rated_energy_kj: 52.5 / s }), 'adequate', true, false],
   ['towline_load', 'breaking load', s => ({ continuous_bollard_pull_t: 33.2, towing_area: 'other', selected_mbl_t: 99.6 / s }), 'towline_strong_enough', true, false],
 ];
@@ -141,6 +147,9 @@ const REFUSALS = [
   ['pipe_bending_external_pressure', s => ({ ...BEND, outside_diameter_m: 0.224 * s, wall_thickness_m: 0.00448 }), /must not exceed 50/],
   ['pipe_bending_external_pressure', s => ({ ...BEND, internal_pressure_mpa: BEND.external_pressure_mpa * s }), /internal_pressure_mpa must be at most/],
   ['corrosion_capacity', s => ({ ...example('corrosion_capacity'), wall_thickness_in: 0.204, defect_depth_in: 0.1734 * s }), /at most 0\.85/],
+  ['corrosion_capacity', s => ({ ...example('corrosion_capacity'), smts_psi: 90650 * s }), /grades above X80/],
+  ['corrosion_capacity', s => ({ ...example('corrosion_capacity'), pipe_temperature_c: 50 * s }), /smts_reduction_psi above 0 is required/],
+  ['slay_strain', s => ({ ...LAY, outside_diameter_m: 0.5 * s }), /must not exceed 50/],
   ['slay_strain', s => ({ outside_diameter_m: 0.3, sagbend_radius_m: 3 / s, overbend_radius_m: 100 }), /at least 10 times/],
   ['slay_strain', s => ({ outside_diameter_m: 0.3, sagbend_radius_m: 100, overbend_radius_m: 3 / s }), /at least 10 times/],
   ['snapback_energy', s => ({ ...example('snapback_energy'), line_load_t: 200 * s, line_mbl_t: 200 }), /at most line_mbl_t/],

@@ -7,6 +7,7 @@ def pipe_pressure_containment_dnv(a):
     from digitalmodel.subsea.pipeline.pipeline_pressure import (
         PipeMaterial,
         dnv_burst_resistance,
+        dnv_containment_resistance_factor,
         dnv_maop,
     )
 
@@ -20,4 +21,5 @@ def pipe_pressure_containment_dnv(a):
     return {
         "burst_resistance_mpa": dnv_burst_resistance(d, t, mat, **kw),
         "maop_mpa": dnv_maop(d, t, mat, a["safety_class"], **kw),
+        "resistance_factor": dnv_containment_resistance_factor(a["safety_class"]),
     }

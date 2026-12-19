@@ -31,7 +31,7 @@ Team or Enterprise plan: an Owner adds the connector once at **Organization sett
 
 Claude Code: run `/mcp` in a session. The server appears in the claude.ai section. Connectors load only when Claude Code is logged in with a claude.ai subscription. They do not load when `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `apiKeyHelper`, a cloud provider or a `claude setup-token` token supplies the credential. In those cases use section 2.
 
-From a terminal, Claude Code v2.1.330 or later can create the same account connector: `claude mcp add --web aceengineer https://www.aceengineer.com/api/mcp`. Complete the step it opens in claude.ai.
+From a terminal, Claude Code v2.1.330 or later can create the same account connector: `claude mcp add --web aceengineer https://www.aceengineer.com/api/mcp`. Complete the step it opens in claude.ai. The `--web` flag needs a claude.ai sign-in on a paid plan (`claude mcp add --help`, v2.1.353); on a Free plan add the connector in the browser as above.
 
 Do not also install the plugin from section 2 in an account that has the connector. Claude Code would list the same nineteen tools twice.
 
@@ -100,13 +100,13 @@ Sources: [Codex: Model Context Protocol](https://developers.openai.com/codex/mcp
 
 ## 5. Gemini CLI
 
-Command (`--scope user` writes `~/.gemini/settings.json`; the default, project scope, writes `.gemini/settings.json`):
+Command (`--scope user` writes `~/.gemini/settings.json`; the default, project scope, writes `.gemini/settings.json`). Gemini CLI 0.74.1 writes the entry as `"url"` with `"type": "http"`, which is Streamable HTTP and works with this server:
 
 ```bash
 gemini mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp
 ```
 
-Or merge into `~/.gemini/settings.json`:
+Or merge into `~/.gemini/settings.json`. The `httpUrl` key below works in every Gemini CLI release; 0.74.1 calls it deprecated and prefers `"url": "https://www.aceengineer.com/api/mcp", "type": "http"`, which works too:
 
 ```json
 {
@@ -125,9 +125,9 @@ git clone --depth 1 https://github.com/vamseeachanta/aceengineer-website
 gemini extensions install ./aceengineer-website/plugins/aceengineer
 ```
 
-Install from the cloned folder, not from the GitHub URL: Gemini CLI looks for the manifest at the root of a repository. The install is a copy, so the clone can be deleted afterwards. Use one route only. If `settings.json` also defines `aceengineer`, that entry takes precedence over the extension.
+The installer asks whether to trust the folder; answer `y`. Install from the cloned folder, not from the GitHub URL: Gemini CLI looks for the manifest at the root of a repository. The install is a copy, so the clone can be deleted afterwards. Use one route only. If `settings.json` also defines `aceengineer`, that entry takes precedence over the extension.
 
-Use `httpUrl`, not `url`. In Gemini CLI `url` selects the older SSE transport, which this server does not serve. Leave `trust` at its default, `false`, so Gemini asks before each tool call.
+Do not set `"type": "sse"`: this server does not serve the older SSE transport. Releases before the `type` key read a bare `url` as SSE, so on an older Gemini CLI use `httpUrl`. Gemini CLI 0.74.1 reads a bare `url` as Streamable HTTP. MCP servers are switched off in a folder Gemini does not trust; `gemini mcp list` then shows the server as Disabled. Leave `trust` at its default, `false`, so Gemini asks before each tool call.
 
 Check: `gemini mcp list` in a terminal, or `/mcp` in a session, shows `aceengineer` as CONNECTED with nineteen tools.
 
@@ -176,6 +176,7 @@ For every reference case rather than one per tool, run `node scripts/mcp-live-ch
 |---|---|
 | Tools appear twice in Claude Code | Both the claude.ai connector and the plugin or `claude mcp add` entry are active. Remove one. |
 | Connector missing in Claude Code | Claude Code is not logged in with a claude.ai subscription, or `disableClaudeAiConnectors` is set. Use section 2. |
-| Gemini shows DISCONNECTED | The entry uses `url`. Change it to `httpUrl`. |
+| Gemini shows DISCONNECTED | On an older Gemini CLI, an entry with `url` and no `type` is read as SSE. Change it to `httpUrl`. Also check that the entry does not set `"type": "sse"`. |
+| Gemini shows Disabled | The current folder is not trusted. Run `gemini` in it once and trust the folder, or add it with `/permissions`. |
 | HTTP 429 | More than 300 requests in a minute from one address. Wait 60 seconds. |
 | HTTP 405 in a browser | Expected. MCP clients use POST. |

@@ -17,6 +17,11 @@ same arguments. It runs in pull-request CI as the job "MCP parity with digitalmo
 | `tests/parity/mcp-parity.test.js` | The check (`npm run test:mcp-parity`) |
 | `scripts/mcp-parity/report.js` | Per-tool table of values compared and largest difference |
 
+Tools ported from [worldenergydata](https://github.com/vamseeachanta/worldenergydata) use
+`cases-worldenergydata.json`, `generate_worldenergydata.py` and
+`tests/parity/mcp-parity-worldenergydata.json` with the same rules and the same comparison.
+The command to regenerate them is in the script.
+
 ## Rules
 
 - Inputs are public reference cases (from `tests/js/fixtures/mcp-golden.json`) or made up.

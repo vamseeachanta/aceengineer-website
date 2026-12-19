@@ -8,12 +8,13 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   OPTIONS answers 204 with CORS headers. No sessions, no server-sent events.
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
-- The eighteen read-only tools use public methods and data. They are `sn_fatigue_life`,
+- The nineteen read-only tools use public methods and data. They are `sn_fatigue_life`,
   `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
   `bsee_production_lookup`, `pipe_burst`, `pipe_collapse`, `propagating_buckle`, `corrosion_capacity`,
   `submerged_pipe_weight`, `morison_pipe_loads`, `mooring_catenary`, `scatter_workability`,
-  `stability_weight`, `sling_tension`, `current_drag`, `tank_sloshing_period` and
-  `wind_lcoe`. Seventeen calculators adapt digitalmodel functions.
+  `stability_weight`, `sling_tension`, `current_drag`, `tank_sloshing_period`,
+  `wind_lcoe` and `cost_escalation_factor`. Seventeen calculators adapt digitalmodel functions and
+  `cost_escalation_factor` adapts a worldenergydata function.
   The BSEE tool reads a bundled snapshot.
   Reference cases and the basis for intentional differences from the ports are in
   `tests/js/fixtures/mcp-golden.json`.
@@ -80,6 +81,10 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   Wind Energy Review, 2024 edition). Supply `capex_usd_per_kw`, `opex_usd_per_kw_yr`, `net_energy_mwh_per_mw_yr`
   and `fixed_charge_rate_percent`. No default price is built in. Subsidies, curtailment and the sale price are
   not covered.
+- `cost_escalation_factor` restates a USD amount between money years 1998 to 2026 with two public BLS producer price
+  indices in equal weights: oil and gas field machinery, and drilling oil and gas wells. Supply `amount_usd`,
+  `base_year` and `target_year`. Both years are measured against 2026, whose index values are part-year and
+  provisional. Other years are refused, never extrapolated.
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
   checks. Out-of-range values are refused, never clipped. Error text names the field and
   rule, never the value, and never includes a stack trace.
@@ -106,7 +111,9 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   fields. Inputs, results, the input hash, headers and addresses are never logged.
 - Data: `data/bsee_annual_production.csv`, summed from BSEE OGOR-A files listed with their
   sha256 and retrieval dates in `data/bsee_annual_production.json`. The table is checked
-  against its recorded sha256 when first loaded. No outbound calls are made.
+  against its recorded sha256 when first loaded. `data/cost_escalation_ppi_snapshot.csv` holds the two public
+  BLS series only, written with its `.json` sidecar by `scripts/mcp/build_cost_escalation_snapshot.py` in
+  worldenergydata, and is checked the same way. No outbound calls are made.
 - Dependencies: none beyond Node's standard library.
 
 Run `npm test -- --selectProjects mcp-server --runInBand` from the repository root.

@@ -37,6 +37,7 @@ const TOOLS = [
   require('./tools/current-drag'),
   require('./tools/tank-sloshing-period'),
   require('./tools/wind-lcoe'),
+  require('./tools/cost-escalation-factor'),
 ];
 const TOOL_BY_NAME = new Map(TOOLS.map(tool => [tool.name, tool]));
 
@@ -57,7 +58,8 @@ const INSTRUCTIONS = 'Read-only engineering screening tools from AceEngineer: DN
   + 'two-leg sling tension for a centered load, '
   + 'steady current drag on a circular member with an optional DNV-RP-C205 roughness-based coefficient, '
   + 'API 650 Annex E tank sloshing period, '
-  + 'wind levelised cost of energy by the fixed charge rate method '
+  + 'wind levelised cost of energy by the fixed charge rate method, '
+  + 'cost escalation between money years with BLS producer price indices '
   + 'and mooring catenary reach, tension and angle. '
   + 'Ask the user for a missing input. Do not guess it. Report the warnings, assumptions and method references '
   + 'with the numbers. For a production lookup give the oil, gas and water totals together, with the source '
@@ -139,7 +141,7 @@ function buildEnvelope(tool, args, digest, outcome, env) {
       server: `${SERVER_INFO.name} ${SERVER_INFO.version}`,
       commit,
       source: `${REPO}/blob/${commit || 'main'}/${tool.source}`,
-      ported_from: tool.portedFrom.length ? { package: 'digitalmodel', functions: tool.portedFrom } : null,
+      ported_from: tool.portedFrom.length ? { package: tool.portedPackage || 'digitalmodel', functions: tool.portedFrom } : null,
     },
     links: { ...tool.links, server_page: SERVER_INFO.websiteUrl },
   };

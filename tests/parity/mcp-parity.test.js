@@ -8,6 +8,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { runParity, difference, lookup } = require('./compare');
 const fixture = require('./mcp-parity.json');
+const worldenergydata = require('./mcp-parity-worldenergydata.json');
 const { TOOLS } = require('../../mcp-server/server');
 
 const { rows, refused } = runParity(fixture);
@@ -42,6 +43,21 @@ test('comparison helpers', () => {
   assert.equal(difference('PASS', 'PASS', tol), null);
   assert.deepEqual(lookup({ a: [{ b: 2 }] }, 'a[0].b'), { found: true, value: 2 });
   assert.equal(lookup({ a: 1 }, 'a.b').found, false);
+});
+
+test('tools ported from worldenergydata match the values from its main branch', () => {
+  const source = worldenergydata.worldenergydata;
+  assert.match(source.commit, /^[0-9a-f]{40}$/);
+  assert.equal(source.commit_is_origin_main, true, 'expected values must come from worldenergydata main');
+  const ported = TOOLS.filter(t => t.portedPackage === 'worldenergydata').map(t => t.name);
+  assert.deepEqual(Object.keys(worldenergydata.tools), ported);
+  const run = runParity(worldenergydata);
+  assert.deepEqual(run.refused, [], 'Node refused a parity case');
+  for (const tool of ported) {
+    assert.ok(worldenergydata.tools[tool].cases.length >= 4, `${tool} needs at least 4 cases`);
+    assert.ok(run.rows.some(r => r.tool === tool), `${tool}: no values compared`);
+  }
+  assert.deepEqual(run.rows.filter(r => r.diff).map(describeRow), []);
 });
 
 for (const tool of Object.keys(fixture.tools)) {

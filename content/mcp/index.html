@@ -8,16 +8,16 @@ methodologyLinkText: "Engineering methodology"
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engineering tools for Claude, ChatGPT and Codex (MCP server) | AceEngineer</title>
-<meta name="description" content="Fourteen read-only MCP tools for fatigue, weather, wave scatter, anodes, decline, BSEE, pipe burst, collapse, corrosion, submerged weight, Morison loads, stability, mooring and sling tension.">
+<meta name="description" content="Fifteen read-only MCP tools for fatigue, weather, wave scatter, anodes, decline, BSEE, pipe burst, collapse, corrosion, submerged weight, Morison loads, stability, mooring, sling tension and berthing energy.">
 <meta property="og:title" content="Engineering tools for Claude, ChatGPT and Codex (MCP server) | AceEngineer">
-<meta property="og:description" content="Fourteen read-only MCP tools for fatigue, weather, wave scatter, anodes, decline, BSEE, pipe burst, collapse, corrosion, submerged weight, Morison loads, stability, mooring and sling tension.">
+<meta property="og:description" content="Fifteen read-only MCP tools for fatigue, weather, wave scatter, anodes, decline, BSEE, pipe burst, collapse, corrosion, submerged weight, Morison loads, stability, mooring, sling tension and berthing energy.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.aceengineer.com/mcp/">
 <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Engineering tools for Claude, ChatGPT and Codex (MCP server) | AceEngineer">
-<meta name="twitter:description" content="Fourteen read-only MCP tools for fatigue, weather, wave scatter, anodes, decline, BSEE, pipe burst, collapse, corrosion, submerged weight, Morison loads, stability, mooring and sling tension.">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebPage","name":"Engineering tools for Claude, ChatGPT and Codex (MCP server) | AceEngineer","description":"Fourteen read-only MCP tools for fatigue, weather, wave scatter, anodes, decline, BSEE, pipe burst, collapse, corrosion, submerged weight, Morison loads, stability, mooring and sling tension.","url":"https://www.aceengineer.com/mcp/","inLanguage":"en","publisher":{"@id":"https://www.aceengineer.com/#organization"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.aceengineer.com/"},{"@type":"ListItem","position":2,"name":"Engineering tools for Claude, ChatGPT and Codex","item":"https://www.aceengineer.com/mcp/"}]}]</script>
+<meta name="twitter:description" content="Fifteen read-only MCP tools for fatigue, weather, wave scatter, anodes, decline, BSEE, pipe burst, collapse, corrosion, submerged weight, Morison loads, stability, mooring, sling tension and berthing energy.">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebPage","name":"Engineering tools for Claude, ChatGPT and Codex (MCP server) | AceEngineer","description":"Fifteen read-only MCP tools for fatigue, weather, wave scatter, anodes, decline, BSEE, pipe burst, collapse, corrosion, submerged weight, Morison loads, stability, mooring, sling tension and berthing energy.","url":"https://www.aceengineer.com/mcp/","inLanguage":"en","publisher":{"@id":"https://www.aceengineer.com/#organization"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.aceengineer.com/"},{"@type":"ListItem","position":2,"name":"Engineering tools for Claude, ChatGPT and Codex","item":"https://www.aceengineer.com/mcp/"}]}]</script>
 <include src="partials/head-common.html">
 </include>
 </head>
@@ -27,7 +27,7 @@ methodologyLinkText: "Engineering methodology"
 <main id="main" class="samples-page">
 <div class="container">
 <h1>Engineering tools for Claude, ChatGPT and Codex</h1>
-<p>The Model Context Protocol (MCP) lets an AI assistant call a calculator or look up a dataset when you ask a question. Connect the AceEngineer server to screen a weld for fatigue, find a weather window, estimate workability from a wave scatter diagram, size anodes, fit a production decline, look up US Gulf production, estimate pipe burst or collapse pressure, check remaining burst capacity after corrosion, calculate submerged pipe weight, estimate instantaneous Morison loads, check static stability, analyse a mooring line or calculate two-leg sling tension. All fourteen tools are read-only and require no sign-in or API key.</p>
+<p>The Model Context Protocol (MCP) lets an AI assistant call a calculator or look up a dataset when you ask a question. Connect the AceEngineer server to screen a weld for fatigue, find a weather window, estimate workability from a wave scatter diagram, size anodes, fit a production decline, look up US Gulf production, estimate pipe burst or collapse pressure, check remaining burst capacity after corrosion, calculate submerged pipe weight, estimate instantaneous Morison loads, check static stability, analyse a mooring line, calculate two-leg sling tension or check berthing energy against a fender. All fifteen tools are read-only and require no sign-in or API key.</p>
 
 <h2 id="endpoint">Server address</h2>
 <pre><code>https://www.aceengineer.com/api/mcp</code></pre>
@@ -52,6 +52,7 @@ methodologyLinkText: "Engineering methodology"
 <tr><td><code>scatter_workability</code></td><td>Percentage of occurrences where significant wave height (Hs) is at or below the limit for the peak period (Tp). Supply a table of counts with Hs rows and Tp columns. Use a single Hs limit, one per column or a curve. A scatter diagram cannot show how long conditions persist.</td><td>Weighted occurrence in the supplied wave scatter diagram</td></tr>
 <tr><td><code>stability_weight</code></td><td>Required submerged pipe weight in N/m to resist lateral slip and uplift. Compares the supplied weight with both requirements and reports the margin and governing check. Supply extreme-cycle peak forces, soil friction and the safety factor. Static only.</td><td>DNV-RP-F109 §3.6.2 as implemented by digitalmodel</td></tr>
 <tr><td><code>sling_tension</code></td><td>Tension, vertical force and signed horizontal force in each of two identical legs supporting a centered static load. Enter the total load in kN and each leg's angle from vertical, from 0 up to but excluding 90 degrees. The tool does not check sling capacity.</td><td>Static equilibrium</td></tr>
+<tr><td><code>berthing_energy</code></td><td>Normal berthing energy in kJ from displacement, approach speed and the added-mass, eccentricity and softness coefficients, and its ratio to the rated energy of one fender. No factor for abnormal impact or PIANC WG211 partial factor is applied.</td><td>PIANC WG33 (2002) as implemented by digitalmodel</td></tr>
 </tbody>
 </table>
 </div>
@@ -79,9 +80,9 @@ methodologyLinkText: "Engineering methodology"
 <ol>
 <li>In <strong>Settings</strong>, look for Apps and Connectors. If that section is available, enable <strong>Developer mode</strong> if required and create a custom connector. If you see Plugins instead, add a custom MCP server there. That route does not require Developer mode.</li>
 <li>Name the connection <strong>AceEngineer</strong>, enter <code>https://www.aceengineer.com/api/mcp</code> as the server URL and select <strong>No authentication</strong>.</li>
-<li>Review the trust notice, create the connection, and check that it lists fourteen tools. Select AceEngineer in a chat to use them.</li>
+<li>Review the trust notice, create the connection, and check that it lists fifteen tools. Select AceEngineer in a chat to use them.</li>
 </ol>
-<p>All fourteen tools declare read-only annotations. Clients that honor them can skip write confirmations. Your client and workspace control the prompts you see. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI connection guide</a>.</p>
+<p>All fifteen tools declare read-only annotations. Clients that honor them can skip write confirmations. Your client and workspace control the prompts you see. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI connection guide</a>.</p>
 
 <h3>OpenAI Codex CLI</h3>
 <pre><code>codex mcp add aceengineer --url https://www.aceengineer.com/api/mcp</code></pre>
@@ -108,6 +109,7 @@ url = "https://www.aceengineer.com/api/mcp"</code></pre>
 <tr><td><code>scatter_workability</code></td><td>What percentage of sea states are operable? For Tp columns of 6, 8 and 10 s, the counts are 12, 3 and 5 at Hs = 1 m and 1, 7 and 2 at Hs = 2 m. Use Hs limits of 1, 2 and 1.5 m in that order.</td></tr>
 <tr><td><code>stability_weight</code></td><td>A pipe weighs 600 N/m in water. For the extreme cycle, the horizontal peak is 200 N/m and the lift peak is 100 N/m. With a soil friction coefficient of 0.5, a safety factor of 1.25 and no passive resistance, what submerged weight is required for static stability? Which check governs?</td></tr>
 <tr><td><code>sling_tension</code></td><td>Two identical sling legs support a centered 100 kN load at rest. Each leg is 30 degrees from vertical. Find the tension in each leg and its vertical and horizontal components.</td></tr>
+<tr><td><code>berthing_energy</code></td><td>A vessel of 50,000 t displacement berths at 0.15 m/s normal to the quay. Use Cm = 1.7, Ce = 0.5 and Cs = 0.96. What is the berthing energy, and is a fender rated at 400 kJ adequate?</td></tr>
 </tbody>
 </table>
 </div>

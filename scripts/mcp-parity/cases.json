@@ -5,14 +5,6 @@
   "outputs computed only by the Node tool": "D/t and wall form (pipe_burst, pipe_collapse), yield pressure (pipe_collapse), coated diameter and masses per metre (submerged_pipe_weight), installed anode mass, fatigue life in years, the decline forecast, EUR and volumes, notices, warnings and references. digitalmodel returns none of these, so a Python value would be adapter arithmetic, not the engine."
  },
  "known_drift": {
-  "weather_window": {
-   "issue": "#301",
-   "outputs": [
-    "workability_pct",
-    "pass_fail"
-   ],
-   "summary": "Node counts only hours in windows long enough for the operation; digitalmodel counts every hour at or below the limit."
-  },
   "cathodic_protection_anode_design": {
    "issue": "#302",
    "outputs": [
@@ -24,14 +16,7 @@
     "one_anode.final_current_output_a",
     "standard"
    ],
-   "summary": "Depleted-anode length (0.9 L in Node, L in digitalmodel), flush-mount resistance shape and area, and the 2010 edition label."
-  },
-  "decline_and_eur": {
-   "issue": "#303",
-   "outputs": [
-    "r_squared"
-   ],
-   "summary": "Node reports R² on log rates (null for harmonic and hyperbolic); digitalmodel reports R² on rates for every model."
+   "summary": "digitalmodel departs from DNV-RP-B401 (2010) Sec. 7.9.3 to 7.9.6: depleted-anode length (0.9 L in Node, L in digitalmodel), flush-mount resistance shape and area, and the 2010 edition label. Node follows the clauses; the fix is digitalmodel PR #5020. Remove this entry and regenerate after it merges."
   }
  },
  "tools": {

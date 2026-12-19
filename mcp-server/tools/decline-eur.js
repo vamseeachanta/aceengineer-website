@@ -88,19 +88,40 @@ function fit(model, months, rates) {
       ? Math.log1p((rate - reference) / reference)
       : Math.log(rate) - logReference);
     const { slope, intercept } = linearFit(times, logs);
-    const mean = logs.reduce((s, v) => s + v, 0) / logs.length;
-    let ssRes = 0;
-    let ssTot = 0;
-    logs.forEach((v, i) => {
-      ssRes += (v - (slope * times[i] + intercept)) ** 2;
-      ssTot += (v - mean) ** 2;
-    });
-    return { qi: Math.exp(logReference + intercept), d: -slope, b: 0, rSquared: 1 - ssRes / ssTot };
+    const qi = Math.exp(logReference + intercept);
+    return { qi, d: -slope, b: 0, rSquared: rateRSquared(times, values, qi, -slope, 0) };
   }
   // A common scale keeps reciprocal rates finite even for very small q.
   const reference = Math.min(...values);
   const { slope, intercept } = linearFit(times, values.map(rate => reference / rate));
-  return { qi: reference / intercept, d: slope / intercept, b: 1, rSquared: null };
+  const qi = reference / intercept;
+  const d = slope / intercept;
+  return { qi, d, b: 1, rSquared: rateRSquared(times, values, qi, d, 1) };
+}
+
+/** Arps rate t days from the fit origin, D per day (digitalmodel.marine_ops.arps.arps_rate). */
+function arpsRate(qi, d, b, days) {
+  if (d === 0) return qi;
+  const dt = d * days;
+  const x = b === 0 || b * dt === 0 ? dt : Math.log1p(b * dt) / b;
+  return qi * Math.exp(-x);
+}
+
+/**
+ * Coefficient of determination on the original rate scale:
+ * R² = 1 - sum((q - q_fit)²) / sum((q - mean q)²), over the months used in the fit.
+ * Same definition as ProductionForecast.arps_decline_analysis, so the value
+ * is comparable between the exponential and harmonic fits.
+ */
+function rateRSquared(times, rates, qi, d, b) {
+  const mean = rates.reduce((sum, q) => sum + q, 0) / rates.length;
+  let ssRes = 0;
+  let ssTot = 0;
+  rates.forEach((q, i) => {
+    ssRes += (q - arpsRate(qi, d, b, times[i])) ** 2;
+    ssTot += (q - mean) ** 2;
+  });
+  return ssTot ? 1 - ssRes / ssTot : 1.0;
 }
 
 function compute(args) {
@@ -146,9 +167,7 @@ function compute(args) {
       nominal_decline_di_per_year: diPerDay * DAYS_PER_YEAR,
       b_exponent: b,
       r_squared: rSquared,
-      r_squared_basis: rSquared !== null
-        ? 'on the logarithm of the rates'
-        : 'not available: no r-squared is computed for this model',
+      r_squared_basis: 'on the rates (bbl/day) of the months used in the fit, against the fitted Arps rates',
       eur_bbl: produced + remaining,
       produced_in_history_bbl: produced,
       remaining_bbl: remaining,

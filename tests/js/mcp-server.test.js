@@ -141,6 +141,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(json.result.instructions).toContain('pipe wall thickness compared across ASME B31.1, B31.3, B31.4 and B31.8');
     expect(json.result.instructions).toContain('unfactored collapse pressure with initial ovality');
     expect(json.result.instructions).toContain('S-lay overbend and sagbend bending strain');
+    expect(json.result.instructions).toContain('free thermal growth of an unrestrained length');
     expect(json.result.instructions).toContain('two-leg sling tension for a centered load');
   });
 
@@ -160,13 +161,13 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test('tools/list offers the seventeen read-only tools with schemas and annotations', () => {
+  test('tools/list offers the eighteen read-only tools with schemas and annotations', () => {
     const { json } = post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = json.result.tools;
     expect(tools.map(t => t.name)).toEqual([
       'sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design', 'decline_and_eur', 'bsee_production_lookup',
       'pipe_burst', 'submerged_pipe_weight', 'mooring_catenary', 'scatter_workability', 'stability_weight',
-      'pipe_collapse', 'corrosion_capacity', 'sling_tension', 'morison_pipe_loads', 'pipe_wall_thickness', 'ovality_collapse', 'slay_strain',
+      'pipe_collapse', 'corrosion_capacity', 'sling_tension', 'morison_pipe_loads', 'pipe_wall_thickness', 'ovality_collapse', 'slay_strain', 'thermal_growth',
     ]);
     for (const tool of tools) {
       expect(tool.inputSchema.type).toBe('object');
@@ -237,6 +238,11 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     const slay = tools.find(t => t.name === 'slay_strain').inputSchema;
     expect(slay.required).toEqual(['outside_diameter_m', 'sagbend_radius_m', 'overbend_radius_m']);
     for (const key of slay.required) expect(slay.properties[key].description).toContain('[m]');
+    expect(byName.thermal_growth).toMatch(/free thermal growth.*unrestrained.*L α ΔT/);
+    const growth = tools.find(t => t.name === 'thermal_growth').inputSchema;
+    const growthUnits = { length_m: 'm', expansion_coefficient_per_c: '1/°C', temperature_change_c: '°C' };
+    expect(growth.required).toEqual(Object.keys(growthUnits));
+    for (const [key, unit] of Object.entries(growthUnits)) expect(growth.properties[key].description).toContain(`[${unit}]`);
     expect(byName.sling_tension).toMatch(/centered.*from vertical.*kN/i);
     const sling = tools.find(t => t.name === 'sling_tension').inputSchema;
     expect(sling.required).toEqual(['load_kn', 'angle_from_vertical_deg']);
@@ -297,6 +303,7 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
     expect(json.result.instructions).toContain('pipe wall thickness compared across ASME B31.1, B31.3, B31.4 and B31.8');
     expect(json.result.instructions).toContain('unfactored collapse pressure with initial ovality');
     expect(json.result.instructions).toContain('S-lay overbend and sagbend bending strain');
+    expect(json.result.instructions).toContain('free thermal growth of an unrestrained length');
     expect(json.result.instructions).toContain('mooring catenary');
     expect(json.result.instructions).toContain('two-leg sling tension for a centered load');
     expect(json.result.instructions).toContain('workability from wave scatter diagrams');
@@ -308,7 +315,8 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
   test('tools/list and tools/call carry resultType', () => {
     const list = post(request('tools/list'), { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/list' }).json.result;
     expect(list.resultType).toBe('complete');
-    expect(list.tools).toHaveLength(17);
+    expect(list.tools).toHaveLength(18);
+    expect(list.tools.map(t => t.name)).toContain('thermal_growth');
     expect(list.tools.map(t => t.name)).toContain('slay_strain');
     expect(list.tools.map(t => t.name)).toContain('ovality_collapse');
     expect(list.tools.map(t => t.name)).toContain('pipe_wall_thickness');
@@ -593,6 +601,17 @@ const BAD_INPUTS = {
     ['text radius', a => { a.overbend_radius_m = '150'; }, /overbend_radius_m: must be a number/],
     ['overbend radius below 10 D', a => { a.overbend_radius_m = 3; }, /at least 10 times outside_diameter_m/],
   ],
+  thermal_growth: [
+    ['missing coefficient', a => { delete a.expansion_coefficient_per_c; }, /expansion_coefficient_per_c: field required/],
+    ['unknown restraint field', a => { a.anchored = true; }, /unknown field/],
+    ['negative length', a => { a.length_m = -1; }, /length_m: must be at least 0/],
+    ['length above range', a => { a.length_m = 1e6; }, /length_m: must be at most 100000/],
+    ['negative coefficient', a => { a.expansion_coefficient_per_c = -1e-5; }, /expansion_coefficient_per_c: must be at least 0/],
+    ['coefficient entered in 1e-6 units', a => { a.expansion_coefficient_per_c = 12; }, /expansion_coefficient_per_c: must be at most 0.0001/],
+    ['temperature change above range', a => { a.temperature_change_c = SENTINEL; }, /temperature_change_c: must be at most 500/],
+    ['text temperature change', a => { a.temperature_change_c = '50'; }, /temperature_change_c: must be a number/],
+    ['growth that underflows', a => { a.length_m = 1e-300; a.expansion_coefficient_per_c = 1e-300; a.temperature_change_c = 1e-300; }, /numeric range/],
+  ],
 };
 
 describe('tools/call refuses bad input with a clear tool error', () => {
@@ -631,6 +650,7 @@ describe('tools/call refuses bad input with a clear tool error', () => {
     ['pipe_wall_thickness', 'design_pressure_mpa'],
     ['ovality_collapse', 'ovality'],
     ['slay_strain', 'sagbend_radius_m'],
+    ['thermal_growth', 'length_m'],
   ])('%s refuses a JSON number that overflows binary64', (name, field) => {
     const args = golden.cases.find(c => c.tool === name).arguments;
     const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call',
@@ -974,6 +994,23 @@ describe('result envelope', () => {
     expect(() => tool.compute({ ...tool.example, outside_diameter_m: NaN })).toThrow(/numeric range/);
   });
 
+  test('thermal_growth is signed, linear and zero for zero inputs', () => {
+    const tool = TOOLS.find(t => t.name === 'thermal_growth');
+    const { call } = server();
+    const envelope = call(tool.name, tool.example).structuredContent;
+    expect(envelope.code.ported_from.functions).toEqual(['digitalmodel.subsea.pipeline.thermal_expansion.free_thermal_expansion']);
+    expect(envelope.method.citations[0]).toMatchObject({ publisher: 'OpenStax', section: '1.3, Equation 1.2' });
+    expect(envelope.result.free_growth_m).toBeCloseTo(0.6, 15);
+    expect(envelope.warnings).toEqual([]);
+    const cool = call(tool.name, { ...tool.example, temperature_change_c: -50 }).structuredContent;
+    expect(cool.result.free_growth_m).toBe(-envelope.result.free_growth_m);
+    expect(cool.warnings.join(' ')).toMatch(/shortens/);
+    for (const key of Object.keys(tool.example)) {
+      expect(call(tool.name, { ...tool.example, [key]: 0 }).structuredContent.result.free_growth_m).toBe(0);
+    }
+    expect(() => tool.compute({ ...tool.example, length_m: NaN })).toThrow(/numeric range/);
+  });
+
   test('morison_pipe_loads distinguishes instantaneous forces from extreme-cycle peaks', () => {
     const tool = TOOLS.find(t => t.name === 'morison_pipe_loads');
     const envelope = server().call(tool.name, tool.example).structuredContent;
@@ -1042,7 +1079,7 @@ describe('result envelope', () => {
       if (['sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design',
         'pipe_burst', 'pipe_collapse', 'corrosion_capacity', 'submerged_pipe_weight', 'mooring_catenary',
         'scatter_workability', 'stability_weight', 'sling_tension', 'morison_pipe_loads',
-        'pipe_wall_thickness', 'ovality_collapse', 'slay_strain'].includes(tool.name)) {
+        'pipe_wall_thickness', 'ovality_collapse', 'slay_strain', 'thermal_growth'].includes(tool.name)) {
         expect(citations.length).toBeGreaterThan(0);
         expect(method.citations).toEqual(citations);
       } else {
@@ -1075,7 +1112,8 @@ describe('HTTP transport', () => {
     expect(reply.headers.Allow).toBe('POST, OPTIONS');
     const body = JSON.parse(reply.body);
     expect(body.endpoint).toBe(ENDPOINT);
-    expect(body.tools).toHaveLength(17);
+    expect(body.tools).toHaveLength(18);
+    expect(body.tools).toContain('thermal_growth');
     expect(body.tools).toContain('slay_strain');
     expect(body.tools).toContain('ovality_collapse');
     expect(body.tools).toContain('pipe_wall_thickness');
@@ -1210,7 +1248,7 @@ describe('Node adapter used by the Vercel function', () => {
     const res = fakeResponse();
     await quiet(req, res);
     expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.body).result.tools).toHaveLength(17);
+    expect(JSON.parse(res.body).result.tools).toHaveLength(18);
     expect(res.headers['content-type']).toMatch(/^application\/json/);
   });
 
@@ -1300,11 +1338,12 @@ describe('deployment and client configuration files', () => {
     const plugin = readJson('plugins/aceengineer/.claude-plugin/plugin.json');
     expect(plugin.name).toBe('aceengineer');
     for (const manifest of [entry, plugin]) {
-      expect(manifest.description).toMatch(/seventeen read-only.*wave scatter.*collapse pressure.*DNV-RP-F101 Part B.*static stability.*mooring catenary/i);
+      expect(manifest.description).toMatch(/eighteen read-only.*wave scatter.*collapse pressure.*DNV-RP-F101 Part B.*static stability.*mooring catenary/i);
       expect(manifest.description).toContain('instantaneous Morison pipe loads');
       expect(manifest.description).toContain('pipe wall thickness compared across ASME B31.1, B31.3, B31.4 and B31.8');
       expect(manifest.description).toContain('unfactored collapse pressure with initial ovality');
       expect(manifest.description).toContain('S-lay overbend and sagbend bending strain');
+      expect(manifest.description).toContain('free thermal growth of an unrestrained length');
       expect(manifest.description).toMatch(/two-leg sling tension/i);
     }
     const mcp = readJson('plugins/aceengineer/.mcp.json');
@@ -1333,8 +1372,8 @@ describe('deployment and client configuration files', () => {
     expect(html.indexOf('id="examples"')).toBeGreaterThan(html.indexOf('OpenAI Codex CLI'));
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);
-    expect(html).not.toMatch(/\b(five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen) (read-only )?(AceEngineer )?(MCP )?tools\b/i);
-    expect(html).toContain('All seventeen tools are read-only');
+    expect(html).not.toMatch(/\b(five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen) (read-only )?(AceEngineer )?(MCP )?tools\b/i);
+    expect(html).toContain('All eighteen tools are read-only');
     const [tools, examples] = html.split('id="examples"');
     expect(tools).toMatch(/morison_pipe_loads.*instantaneous.*drag.*inertia.*lift.*N\/m.*Morison/i);
     expect(examples).toMatch(/morison_pipe_loads.*0\.4239 m.*1 m\/s.*0\.5 m\/s.*1025 kg.*0\.7.*3\.29.*0\.9/);
@@ -1344,6 +1383,8 @@ describe('deployment and client configuration files', () => {
     expect(examples).toMatch(/ovality_collapse.*0\.3239 m.*0\.0159 m.*450 MPa.*207000 MPa.*0\.3.*0\.005/);
     expect(tools).toMatch(/slay_strain.*overbend and sagbend.*assumed allowable of 0\.5%.*PASS or FAIL/);
     expect(examples).toMatch(/slay_strain.*0\.32385 m.*200 m.*150 m.*0\.5%/);
+    expect(tools).toMatch(/thermal_growth.*unrestrained length in m and mm.*buckling are excluded.*OpenStax/);
+    expect(examples).toMatch(/thermal_growth.*12 km.*85 &deg;C.*1\.17e-5/);
     expect(tools).toMatch(/sling_tension.*centered.*from vertical.*static equilibrium/i);
     expect(examples).toMatch(/sling_tension.*100 kN.*30 degrees from vertical/);
     expect(tools).toMatch(/corrosion_capacity.*remaining burst capacity.*0\.85.*DNV-RP-F101 Part B/i);

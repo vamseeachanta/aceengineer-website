@@ -416,11 +416,18 @@ def slay_strain(a):
     }
 
 
+def thermal_growth(a):
+    from digitalmodel.subsea.pipeline.thermal_expansion import free_thermal_expansion
+
+    g = free_thermal_expansion(a["length_m"], a["expansion_coefficient_per_c"], a["temperature_change_c"])
+    return {"free_growth_m": g}
+
+
 ADAPTERS = {f.__name__: f for f in (
     sn_fatigue_life, weather_window, cathodic_protection_anode_design, decline_and_eur,
     pipe_burst, pipe_collapse, corrosion_capacity, submerged_pipe_weight,
     morison_pipe_loads, mooring_catenary, scatter_workability, stability_weight,
-    sling_tension, pipe_wall_thickness, ovality_collapse, slay_strain,
+    sling_tension, pipe_wall_thickness, ovality_collapse, slay_strain, thermal_growth,
 )}
 
 

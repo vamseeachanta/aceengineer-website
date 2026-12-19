@@ -380,6 +380,21 @@ def propagating_buckle(a):
     return out
 
 
+def current_drag(a):
+    from digitalmodel.current_loads.codes import dnv_cd_steady
+    from digitalmodel.current_loads.loads import drag_per_metre, reynolds_number
+
+    speed, diameter = a["current_speed_m_s"], a["diameter_m"]
+    cd = a["drag_coefficient"] if "drag_coefficient" in a else dnv_cd_steady(a["roughness_ratio"])
+    rho = {"rho": a["water_density_kg_m3"]} if "water_density_kg_m3" in a else {}
+    nu = {"nu": a["kinematic_viscosity_m2_s"]} if "kinematic_viscosity_m2_s" in a else {}
+    return {
+        "drag_n_per_m": drag_per_metre(speed, diameter, cd, **rho),
+        "drag_coefficient": cd,
+        "reynolds_number": reynolds_number(speed, diameter, **nu),
+    }
+
+
 def mudmat_bearing_capacity(a):
     from digitalmodel.geotechnical.mudmat import mudmat_bearing_capacity as engine
 
@@ -402,7 +417,7 @@ ADAPTERS = {f.__name__: f for f in (
     sn_fatigue_life, weather_window, cathodic_protection_anode_design, decline_and_eur,
     pipe_burst, pipe_collapse, corrosion_capacity, submerged_pipe_weight,
     morison_pipe_loads, mooring_catenary, scatter_workability, stability_weight,
-    sling_tension, propagating_buckle, mudmat_bearing_capacity,
+    sling_tension, propagating_buckle, current_drag, mudmat_bearing_capacity,
 )}
 
 

@@ -23,6 +23,7 @@ Every reply shows this notice: "Screening result. Verify with a qualified engine
 | `sling_tension` | [vertical legs share the load equally](#sling_tension) |
 | `morison_pipe_loads` | [coated pipe from the on-bottom stability test](#morison_pipe_loads) |
 | `propagating_buckle` | [X65, 12.75 in OD, 0.5 in wall, no depth](#propagating_buckle) |
+| `current_drag` | [1.2 m member, roughness ratio 0.001](#current_drag) |
 | `mudmat_bearing_capacity` | [undrained clay with horizontal load and moment](#mudmat_bearing_capacity) |
 
 ## sn_fatigue_life
@@ -502,6 +503,34 @@ Result:
   "propagating_buckle_pressure_mpa": 4.528432516036693,
   "transition_water_depth_m": 450.35504000762717,
   "d_over_t": 25.500000000000004
+}
+```
+
+## current_drag
+
+Prompt:
+
+> A steady current of 1.5 m/s flows across a circular member 1.2 m in diameter with a surface roughness ratio k/D of 0.001. What is the drag per metre, and which drag coefficient was used?
+
+Arguments:
+
+```json
+{
+  "current_speed_m_s": 1.5,
+  "diameter_m": 1.2,
+  "roughness_ratio": 0.001
+}
+```
+
+Result:
+
+```json
+{
+  "drag_n_per_m": 1176.1875,
+  "drag_coefficient": 0.85,
+  "drag_coefficient_source": "dnv_rp_c205_roughness",
+  "reynolds_number": 1512605.0420168065,
+  "water_density_kg_m3": 1025.0
 }
 ```
 

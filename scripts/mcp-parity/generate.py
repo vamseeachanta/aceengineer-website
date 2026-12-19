@@ -401,11 +401,20 @@ def tank_sloshing_period(a):
     return {"convective_period_s": api650_convective_period(a["tank_diameter_m"], a["liquid_height_m"])}
 
 
+def snapback_energy(a):
+    from digitalmodel.tug.towline import snapback_recoil_energy
+
+    return {"stored_energy_kj": snapback_recoil_energy(
+        a["line_load_t"], a["line_length_m"], a["line_mbl_t"],
+        a["elongation_at_break_percent"] / 100)}  # unit: percent to fraction
+
+
 ADAPTERS = {f.__name__: f for f in (
     sn_fatigue_life, weather_window, cathodic_protection_anode_design, decline_and_eur,
     pipe_burst, pipe_collapse, corrosion_capacity, submerged_pipe_weight,
     morison_pipe_loads, mooring_catenary, scatter_workability, stability_weight,
     sling_tension, propagating_buckle, current_drag, tank_sloshing_period,
+    snapback_energy,
 )}
 
 

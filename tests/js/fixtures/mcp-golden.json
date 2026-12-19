@@ -4361,6 +4361,63 @@
     "liquid_height_m": 0
    },
    "refused": "Input refused. liquid_height_m: must be at least 0.1"
+  },
+  {
+   "tool": "snapback_energy",
+   "label": "100 t load in a 50 m line, MBL 200 t, 20 percent",
+   "arguments": {
+    "line_load_t": 100,
+    "line_length_m": 50,
+    "line_mbl_t": 200,
+    "elongation_at_break_percent": 20
+   },
+   "outcome": {
+    "result": {
+     "stored_energy_kj": 2451.6625,
+     "line_stretch_m": 5.0,
+     "load_to_mbl_ratio": 0.5
+    },
+    "warnings": [
+     "A low value does not mean that a line is safe to stand near. Treat every loaded line as a snap-back hazard."
+    ],
+    "references": [
+     "Elastic energy of a linear spring, as implemented by digitalmodel snapback_recoil_energy"
+    ]
+   }
+  },
+  {
+   "tool": "snapback_energy",
+   "label": "stiff line parting at its breaking load",
+   "arguments": {
+    "line_load_t": 120,
+    "line_length_m": 80,
+    "line_mbl_t": 120,
+    "elongation_at_break_percent": 3.5
+   },
+   "outcome": {
+    "result": {
+     "stored_energy_kj": 1647.5172000000002,
+     "line_stretch_m": 2.8,
+     "load_to_mbl_ratio": 1.0
+    },
+    "warnings": [
+     "A low value does not mean that a line is safe to stand near. Treat every loaded line as a snap-back hazard."
+    ],
+    "references": [
+     "Elastic energy of a linear spring, as implemented by digitalmodel snapback_recoil_energy"
+    ]
+   }
+  },
+  {
+   "tool": "snapback_energy",
+   "label": "refused: load above the breaking load",
+   "arguments": {
+    "line_load_t": 210,
+    "line_length_m": 50,
+    "line_mbl_t": 200,
+    "elongation_at_break_percent": 20
+   },
+   "refused": "Input refused. line_load_t must be at most line_mbl_t"
   }
  ],
  "review_basis": {
@@ -4380,6 +4437,7 @@
   "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check.",
   "propagating_buckle": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure.api_propagating_buckle_pressure, api_transition_water_depth and api_water_pressure at 4f3012b9072661f92afcf6f86ca7c60c75ac5aa4 (module SHA-256 df49468d402d2eadb78b19e426a4930c0f2a6e4325ba2a267e9930f340496ddc). The X65 case follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_propagating_buckle_pressure and test_api_transition_water_depth (p_p about 4.528 MPa, transition depth about 450.4 m). propagating_buckle_pressure_mpa, transition_water_depth_m and external_pressure_mpa come directly from Python. The generator calculated d_over_t as D / t, the ratio as p_e / p_p and depth_exceeds_transition as depth > transition depth. Hand check: 24 x 448.16 x (0.0127 / 0.32385)^2.4 = 4.5284 MPa; 4.5284e6 / (1025 x 9.81) = 450.36 m. The geometry refusal is a tool check. digitalmodel api_propagating_buckle_check divides p_p by DF_PROPAGATION = 1.3; the tool reports unfactored values only.",
   "current_drag": "Generated 2026-12-19 from digitalmodel.current_loads (drag_per_metre, reynolds_number, dnv_cd_steady) at 6f07cdec1da2308ecb04bd0c4fd0d6269191aef5 (loads.py SHA-256 31721504bead151aeb1f78acaeac7e051006ad0678787fcb7ccea45ef802a86e). Drag, Cd and Reynolds number come from Python with the engine defaults for density and viscosity. Hand checks: 0.5 x 1025 x 1.05 x 0.5 x 2^2 = 1076.25 N/m; Cd at k/D = 0.001 is (29 - 12) / 20 = 0.85. The roughness relation and its Reynolds number range were read in DNV-RP-C205, October 2010, 6.7.1.5. The refusal of two coefficient inputs and the Reynolds number warning are tool checks.",
-  "tank_sloshing_period": "Generated 2026-12-19 from digitalmodel.hydrodynamics.sloshing.api650_convective_period at 5f209c11fb7975d1d98811203e86c48f1b913d36 (module SHA-256 3f1ea536ea41a8820922094e3cfd9718ae715c50143b3b479e163b74100fb820). The period comes from Python. The generator calculated Ks as Tc / (1.8 sqrt(D)) and the ratio as H / D. Independent check: the API 650 (2007) Annex EC example tank, D = 100 ft and H = 40 ft, has a printed period of 6.08 s. This equation gives 6.05 s in SI units. Clause read in the 11th edition. The fill limit refusal is a tool check."
+  "tank_sloshing_period": "Generated 2026-12-19 from digitalmodel.hydrodynamics.sloshing.api650_convective_period at 5f209c11fb7975d1d98811203e86c48f1b913d36 (module SHA-256 3f1ea536ea41a8820922094e3cfd9718ae715c50143b3b479e163b74100fb820). The period comes from Python. The generator calculated Ks as Tc / (1.8 sqrt(D)) and the ratio as H / D. Independent check: the API 650 (2007) Annex EC example tank, D = 100 ft and H = 40 ft, has a printed period of 6.08 s. This equation gives 6.05 s in SI units. Clause read in the 11th edition. The fill limit refusal is a tool check.",
+  "snapback_energy": "Generated 2026-12-19 from digitalmodel.tug.towline.snapback_recoil_energy at 141aa9fad546739326081a121d16454ac96e5be7 (module SHA-256 2d486c1528b8d58c86281ce39e74c94a565063ac9b5000d0afb057f31cf16202). The energy comes from Python. The generator calculated the stretch as (load / MBL) x length x elongation and the ratio as load / MBL. Hand check of the first case: stretch 0.5 x 50 x 0.20 = 5 m, energy 0.5 x 980.665 kN x 5 m = 2451.66 kJ. The refusal of a load above the breaking load is a tool check."
  }
 }

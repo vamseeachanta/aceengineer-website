@@ -90,6 +90,8 @@ def weather_window(a):
         "pass_fail": str(r["screening_status"]).upper(),
         "operation_fits_a_window": r["operation_fits_window"],
         "workability_pct": r["workability_pct"],
+        "calm_hours_pct": r["calm_hours_pct"],
+        "workability_basis": r["workability_basis"],
         "record_hours": r["record_hours"],
         "number_of_windows": r["num_windows"],
         "number_of_windows_long_enough": r["num_viable_windows"],

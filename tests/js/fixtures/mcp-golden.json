@@ -4611,6 +4611,120 @@
     "ovality": 0.005
    },
    "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m"
+  },
+  {
+   "tool": "slay_strain",
+   "label": "12.75 in pipe, 200 m sagbend and 150 m stinger (digitalmodel pass test)",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "sagbend_radius_m": 200.0,
+    "overbend_radius_m": 150.0
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "PASS",
+     "sagbend_strain": 0.000809625,
+     "overbend_strain": 0.0010795000000000002,
+     "allowable_strain": 0.005,
+     "sagbend_utilisation": 0.161925,
+     "overbend_utilisation": 0.21590000000000004,
+     "governing_region": "overbend"
+    },
+    "warnings": [
+     "The 0.5 % allowable strain is assumed. Confirm the limit for the pipe, coating and lay method."
+    ],
+    "references": [
+     "API RP 1111 section 6.2.1 installation bending strain, as implemented by digitalmodel slay_bending_check"
+    ]
+   }
+  },
+  {
+   "tool": "slay_strain",
+   "label": "12.75 in pipe, 30 m sagbend fails (digitalmodel fail test)",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "sagbend_radius_m": 30.0,
+    "overbend_radius_m": 150.0
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "FAIL",
+     "sagbend_strain": 0.0053975,
+     "overbend_strain": 0.0010795000000000002,
+     "allowable_strain": 0.005,
+     "sagbend_utilisation": 1.0795000000000001,
+     "overbend_utilisation": 0.21590000000000004,
+     "governing_region": "sagbend"
+    },
+    "warnings": [
+     "The 0.5 % allowable strain is assumed. Confirm the limit for the pipe, coating and lay method."
+    ],
+    "references": [
+     "API RP 1111 section 6.2.1 installation bending strain, as implemented by digitalmodel slay_bending_check"
+    ]
+   }
+  },
+  {
+   "tool": "slay_strain",
+   "label": "made-up 24 in pipe on a 60 m stinger, overbend governs and fails",
+   "arguments": {
+    "outside_diameter_m": 0.6096,
+    "sagbend_radius_m": 400.0,
+    "overbend_radius_m": 60.0
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "FAIL",
+     "sagbend_strain": 0.0007620000000000001,
+     "overbend_strain": 0.00508,
+     "allowable_strain": 0.005,
+     "sagbend_utilisation": 0.1524,
+     "overbend_utilisation": 1.016,
+     "governing_region": "overbend"
+    },
+    "warnings": [
+     "The 0.5 % allowable strain is assumed. Confirm the limit for the pipe, coating and lay method."
+    ],
+    "references": [
+     "API RP 1111 section 6.2.1 installation bending strain, as implemented by digitalmodel slay_bending_check"
+    ]
+   }
+  },
+  {
+   "tool": "slay_strain",
+   "label": "made-up strain exactly at 0.5 %, utilisation 1 passes",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "sagbend_radius_m": 50.0,
+    "overbend_radius_m": 50.0
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "PASS",
+     "sagbend_strain": 0.005,
+     "overbend_strain": 0.005,
+     "allowable_strain": 0.005,
+     "sagbend_utilisation": 1.0,
+     "overbend_utilisation": 1.0,
+     "governing_region": "sagbend"
+    },
+    "warnings": [
+     "The 0.5 % allowable strain is assumed. Confirm the limit for the pipe, coating and lay method."
+    ],
+    "references": [
+     "API RP 1111 section 6.2.1 installation bending strain, as implemented by digitalmodel slay_bending_check"
+    ]
+   }
+  },
+  {
+   "tool": "slay_strain",
+   "label": "sagbend radius below 10 D",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "sagbend_radius_m": 3.0,
+    "overbend_radius_m": 150.0
+   },
+   "refused": "Input refused. each radius must be at least 10 times outside_diameter_m (bending strain at most 5 %)"
   }
  ],
  "review_basis": {
@@ -4629,6 +4743,7 @@
   "stability_weight": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific.",
   "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check.",
   "pipe_wall_thickness": "Generated 2026-12-19 from digitalmodel.process_piping.b31_wall_thickness.compare_b31_wall_thickness at b99d1ec63996b2241ce764b37d80583d583bc1b2 (digitalmodel PR #5016, not yet on main; module SHA-256 0ac33c766c992aa8336c6736e43eb4860ad4c607fe00fbe39a8e2126ba2cd1ff). B31.3 runs through digitalmodel.process_piping.pressure.pressure_thickness, unchanged from main (module SHA-256 4ddf3c745c9cfc20216bf1a81d2f2a97ebb3e3b99fae7c7469c174c042c5a96e). Python takes Pa and m; arguments are converted from MPa and mm and thicknesses back to mm. Every thickness, stress basis, governing code, mill tolerance flag, basis text and the why_they_differ notes come directly from Python; factors echo the arguments. The NPS 6 case follows tests/process_piping/test_pressure.py::test_nps6_thickness. Allowable stresses 118 and 138 MPa are the SMTS/3.5 and SMTS/3 basis values for 414 MPa SMTS, not values read from a code table. Python refuses the three refused cases; the refusal wording, warnings and references are tool specific. No edition of B31.1, B31.4 or B31.8 was checked.",
-  "ovality_collapse": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 cbb83d6a84b02245d53c451f0a54cf6fcf3bd271ab9694d2875ff06eb9ed35c0). The 28 MPa, 20 MPa and NPS 12 cases follow tests/subsea/pipeline/test_dnv_collapse_root.py. collapse_pressure_mpa comes directly from Python with SMTS set equal to SMYS (unused). The generator calculated elastic_collapse_pressure_mpa, plastic_collapse_pressure_mpa and d_over_t with the Python component definitions. Python refuses the refused case; the refusal wording, warning and references are tool specific."
+  "ovality_collapse": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 cbb83d6a84b02245d53c451f0a54cf6fcf3bd271ab9694d2875ff06eb9ed35c0). The 28 MPa, 20 MPa and NPS 12 cases follow tests/subsea/pipeline/test_dnv_collapse_root.py. collapse_pressure_mpa comes directly from Python with SMTS set equal to SMYS (unused). The generator calculated elastic_collapse_pressure_mpa, plastic_collapse_pressure_mpa and d_over_t with the Python component definitions. Python refuses the refused case; the refusal wording, warning and references are tool specific.",
+  "slay_strain": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 4209f291ba500b32cc8949f92fa690b80f153e5930406844b0dec93a152acd8f). The pass and fail cases follow tests/subsea/pipeline/test_api_rp_1111_installation.py. Strains, the 0.005 allowable and both utilisations come directly from Python, with the British spelling utilisation in the keys; pass_fail maps the Python pass boolean to PASS or FAIL. The generator set governing_region by comparing the two Python utilisations, sagbend on a tie. The 10 D radius refusal is a tool check; Python refuses only radii at or below zero."
  }
 }

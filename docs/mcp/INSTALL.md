@@ -1,6 +1,6 @@
 # Install the AceEngineer MCP server
 
-Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, stateless, JSON replies. No sign-in, API key or header. Seventeen read-only tools.
+Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, stateless, JSON replies. No sign-in, API key or header. Eighteen read-only tools.
 
 | Client | Fastest route | Section |
 |---|---|---|
@@ -33,7 +33,7 @@ Claude Code: run `/mcp` in a session. The server appears in the claude.ai sectio
 
 From a terminal, Claude Code v2.1.330 or later can create the same account connector: `claude mcp add --web aceengineer https://www.aceengineer.com/api/mcp`. Complete the step it opens in claude.ai.
 
-Do not also install the plugin from section 2 in an account that has the connector. Claude Code would list the same seventeen tools twice.
+Do not also install the plugin from section 2 in an account that has the connector. Claude Code would list the same eighteen tools twice.
 
 Sources: [Add a connector that isn't in the directory](https://claude.com/docs/connectors/custom/remote-mcp), [Claude Code MCP: Use MCP servers from claude.ai](https://code.claude.com/docs/en/mcp#use-mcp-servers-from-claude-ai).
 
@@ -65,7 +65,7 @@ Alternative without the plugin. Run in a terminal. `--scope user` makes the serv
 claude mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp
 ```
 
-Check: `claude mcp list` in a terminal, or `/mcp` in a session, shows `aceengineer` as connected with seventeen tools. A JSON entry with `url` and no `type` is a configuration error. `streamable-http` is accepted as an alias for `http`.
+Check: `claude mcp list` in a terminal, or `/mcp` in a session, shows `aceengineer` as connected with eighteen tools. A JSON entry with `url` and no `type` is a configuration error. `streamable-http` is accepted as an alias for `http`.
 
 Sources: [Claude Code MCP](https://code.claude.com/docs/en/mcp), [Create a marketplace](https://code.claude.com/docs/en/plugin-marketplaces), [Plugin manifest reference](https://code.claude.com/docs/en/plugins-reference).
 
@@ -120,7 +120,7 @@ Or merge into `~/.gemini/settings.json`:
 
 Use `httpUrl`, not `url`. In Gemini CLI `url` selects the older SSE transport, which this server does not serve. Leave `trust` at its default, `false`, so Gemini asks before each tool call.
 
-Check: `gemini mcp list` in a terminal, or `/mcp` in a session, shows `aceengineer` as CONNECTED with seventeen tools.
+Check: `gemini mcp list` in a terminal, or `/mcp` in a session, shows `aceengineer` as CONNECTED with eighteen tools.
 
 Sources: [Gemini CLI: MCP servers](https://geminicli.com/docs/tools/mcp-server/), read from its source file [`docs/tools/mcp-server.md`](https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md) because the documentation host was not reachable from the build environment.
 

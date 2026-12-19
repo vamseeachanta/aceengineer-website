@@ -36,6 +36,7 @@ const TOOLS = [
   require('./tools/propagating-buckle'),
   require('./tools/current-drag'),
   require('./tools/tank-sloshing-period'),
+  require('./tools/wind-lcoe'),
 ];
 const TOOL_BY_NAME = new Map(TOOLS.map(tool => [tool.name, tool]));
 
@@ -55,7 +56,8 @@ const INSTRUCTIONS = 'Read-only engineering screening tools from AceEngineer: DN
   + 'DNV-RP-F109 submerged pipe weight, instantaneous Morison pipe loads, required submerged weight for static stability, '
   + 'two-leg sling tension for a centered load, '
   + 'steady current drag on a circular member with an optional DNV-RP-C205 roughness-based coefficient, '
-  + 'API 650 Annex E tank sloshing period '
+  + 'API 650 Annex E tank sloshing period, '
+  + 'wind levelised cost of energy by the fixed charge rate method '
   + 'and mooring catenary reach, tension and angle. '
   + 'Ask the user for a missing input. Do not guess it. Report the warnings, assumptions and method references '
   + 'with the numbers. For a production lookup give the oil, gas and water totals together, with the source '

@@ -25,6 +25,7 @@ Every reply shows this notice: "Screening result. Verify with a qualified engine
 | `propagating_buckle` | [X65, 12.75 in OD, 0.5 in wall, no depth](#propagating_buckle) |
 | `current_drag` | [1.2 m member, roughness ratio 0.001](#current_drag) |
 | `tank_sloshing_period` | [40 m tank filled to 20 m](#tank_sloshing_period) |
+| `wind_lcoe` | [NREL 2024 fixed-bottom offshore reference project](#wind_lcoe) |
 
 ## sn_fatigue_life
 
@@ -556,5 +557,33 @@ Result:
   "convective_period_s": 6.748183161984076,
   "sloshing_period_coefficient_ks": 0.5927674683296293,
   "liquid_height_to_diameter": 0.5
+}
+```
+
+## wind_lcoe
+
+Prompt:
+
+> What is the levelised cost of energy of a wind project with a capital cost of 5411 USD/kW, an operating cost of 135 USD/kW per year, net energy of 4295 MWh/MW per year and a real fixed charge rate of 6.76 percent?
+
+Arguments:
+
+```json
+{
+  "capex_usd_per_kw": 5411,
+  "opex_usd_per_kw_yr": 135,
+  "net_energy_mwh_per_mw_yr": 4295,
+  "fixed_charge_rate_percent": 6.76
+}
+```
+
+Result:
+
+```json
+{
+  "lcoe_usd_per_mwh": 116.59688009313155,
+  "capital_part_usd_per_mwh": 85.16498253783469,
+  "operating_part_usd_per_mwh": 31.431897555296857,
+  "net_capacity_factor_percent": 49.0296803652968
 }
 ```

@@ -144,3 +144,6 @@ a.domain-chip:focus {
   margin: 0 auto;
   color: var(--ace-body);
 }
+
+/* Names a row for screen readers; looks like the plain cell beside it. */
+.table > tbody > tr > th.row-label { font-weight: inherit; }

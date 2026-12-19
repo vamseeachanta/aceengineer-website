@@ -296,7 +296,7 @@ rootPath: "../"
 
 
 def main() -> None:
-    data = yaml.safe_load(MANIFEST.read_text())
+    data = yaml.safe_load(MANIFEST.read_text(encoding="utf-8"))
     standards = data["standards"]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -307,9 +307,9 @@ def main() -> None:
         if s.get("preserve_authored") and target.exists():
             preserved += 1
             continue
-        target.write_text(render_page(s))
+        target.write_text(render_page(s), encoding="utf-8", newline="\n")
         generated += 1
-    (OUT_DIR / "index.html").write_text(render_index(standards))
+    (OUT_DIR / "index.html").write_text(render_index(standards), encoding="utf-8", newline="\n")
 
     print(f"generated {generated} standard pages + index; preserved {preserved} authored pages into {OUT_DIR.relative_to(ROOT)}")
 

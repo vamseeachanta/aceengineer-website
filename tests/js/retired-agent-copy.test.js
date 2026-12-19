@@ -10,7 +10,9 @@ function files(dir) {
   });
 }
 function prose(text) {
-  return text.replace(/<!--[^]*?-->/g, '').replace(/(?:https?:\/\/|\/?(?:domains\/)?)[^\s<>"']*deckhand[^\s<>"']*/gi, '')
+  // Split into words first: one pattern that finds the word around "deckhand"
+  // rescans every long embedded picture from each of its characters.
+  return text.replace(/<!--[^]*?-->/g, '').replace(/[^\s<>"']+/g, word => (/deckhand/i.test(word) ? '' : word))
     .replace(/(?:href|data-src)="[^"]*"/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 }
 const unsupportedStandardsClaims = [

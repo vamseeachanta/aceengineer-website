@@ -29,19 +29,32 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import generate  # noqa: E402
 
-FIXTURE = generate.ROOT / "tests" / "parity" / "mcp-parity"
+FIXTURE = generate.OUT_DIR
 
 
 def load_tools(directory=FIXTURE):
-    """Tool entries (outputs, cases) keyed by tool, one file per tool."""
+    """Per-tool expected values, as tests/parity/fixture.js loadToolDir assembles them."""
     tools = {}
     for path in sorted(directory.glob("*.json")):
         if path.name == generate.HEADER:
             continue
         entry = json.loads(path.read_text())
+        tool = entry.pop("tool")
+        if f"{tool}.json" != path.name:
+            raise ValueError(f"{path} names tool {tool}")
         if "cases" in entry:
-            tools[entry["tool"]] = entry
+            tools[tool] = entry
     return tools
+
+
+class Adapters(dict):
+    """Loads scripts/mcp-parity/adapters/<tool>.py on first use."""
+
+    def __missing__(self, tool):
+        self[tool] = generate.load_adapter(tool)
+        return self[tool]
+
+
 COLUMNS = ("same", "node refuses", "node fails", "engine refuses", "differs")
 FAILURES = ("node fails", "engine refuses", "differs")
 
@@ -109,8 +122,7 @@ def main(argv=None):
 
     warnings.simplefilter("ignore")  # engine range warnings, repeated for every sampled call
     tools = load_tools()
-    adapters = {tool: generate.load_adapter(tool) for tool in {row["tool"] for row in rows}}
-    counts, failures = compare(rows, adapters, tools)
+    counts, failures = compare(rows, Adapters(), tools)
 
     print("| Tool | " + " | ".join(COLUMNS) + " |")
     print("|---" * (len(COLUMNS) + 1) + "|")

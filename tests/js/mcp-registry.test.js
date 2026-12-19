@@ -1,0 +1,56 @@
+/**
+ * server.json: the MCP Registry entry for the live server. Submission is an owner
+ * step (docs/mcp/EXPOSURE.md). The field rules follow the registry schema named
+ * in the file's $schema, read on 19 Dec 2026.
+ */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..', '..');
+const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const entry = JSON.parse(read('server.json'));
+
+const expected = {
+  version: JSON.parse(read('package.json')).version,
+  pluginUrl: JSON.parse(read('plugins/aceengineer/.mcp.json')).mcpServers.aceengineer.url,
+  installUrl: (/^Server URL: `([^`]+)`/m.exec(read('docs/mcp/INSTALL.md')) || [])[1],
+};
+
+function problems(doc) {
+  const found = [];
+  const need = (ok, message) => { if (!ok) found.push(message); };
+  const text = (value, max) => typeof value === 'string' && value.length > 0 && value.length <= max;
+  need(/^https:\/\/static\.modelcontextprotocol\.io\/schemas\/\d{4}-\d\d-\d\d\/server\.schema\.json$/.test(doc.$schema), '$schema');
+  need(doc.name === 'com.aceengineer/mcp', 'name');
+  need(text(doc.title, 100), 'title');
+  need(text(doc.description, 100), 'description');
+  need(doc.version === expected.version, 'version differs from package.json');
+  need(Array.isArray(doc.remotes) && doc.remotes.length === 1, 'one remote');
+  const remote = (doc.remotes || [])[0] || {};
+  need(remote.type === 'streamable-http', 'remote type');
+  need(remote.url === expected.pluginUrl, 'URL differs from plugins/aceengineer/.mcp.json');
+  need(remote.url === expected.installUrl, 'URL differs from docs/mcp/INSTALL.md');
+  return found;
+}
+
+const changed = edit => {
+  const doc = JSON.parse(JSON.stringify(entry));
+  edit(doc);
+  return problems(doc);
+};
+
+test('server.json has the required fields, the live URL and the package version', () => {
+  expect(expected.installUrl).toBeTruthy();
+  expect(problems(entry)).toEqual([]);
+});
+
+test.each([
+  ['a wrong URL', d => { d.remotes[0].url = 'https://aceengineer.com/mcp'; },
+    ['URL differs from plugins/aceengineer/.mcp.json', 'URL differs from docs/mcp/INSTALL.md']],
+  ['an older version', d => { d.version = '0.9.0'; }, ['version differs from package.json']],
+  ['a missing name', d => { delete d.name; }, ['name']],
+  ['a description over 100 characters', d => { d.description = 'x'.repeat(101); }, ['description']],
+  ['the SSE transport', d => { d.remotes[0].type = 'sse'; }, ['remote type']],
+])('%s is reported', (_label, edit, message) => {
+  expect(changed(edit)).toEqual(message);
+});

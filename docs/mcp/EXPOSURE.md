@@ -115,7 +115,7 @@ Directories, in order of reach:
 | Directory | What to submit | Requirements |
 |---|---|---|
 | Anthropic directory (connectors and plugins) | The remote server as a connector and `plugins/aceengineer` as a plugin, from <https://claude.ai/directory/manage> | Paid claude.ai plan; remote HTTPS server; tool titles and read-only hints; tested as a custom connector. [Submission guide](https://claude.com/docs/directory/publish) |
-| MCP Registry (registry.modelcontextprotocol.io) | `server.json` with a `remotes` entry of type `streamable-http` and the live URL, published with `mcp-publisher` | Name `com.aceengineer/mcp` needs DNS or HTTP verification of aceengineer.com. [Remote servers](https://modelcontextprotocol.io/registry/remote-servers) |
+| MCP Registry (registry.modelcontextprotocol.io) | `server.json` with a `remotes` entry of type `streamable-http` and the live URL, published with `mcp-publisher`. The file is ready at the repository root and not submitted. Raise its `version` together with `package.json` | Name `com.aceengineer/mcp` needs DNS or HTTP verification of aceengineer.com. [Remote servers](https://modelcontextprotocol.io/registry/remote-servers) |
 | OpenAI (ChatGPT apps and connectors) | The remote server | Check the current submission route and requirements at the time of stage 3. |
 | Gemini CLI extensions gallery | A `gemini-extension.json` in a public repository | Optional. |
 | Community lists (Smithery, PulseMCP, Glama, mcp.so) | The URL and README | Optional. Several index the MCP Registry automatically. |

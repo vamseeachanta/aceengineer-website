@@ -1015,13 +1015,14 @@ describe('HTTP transport', () => {
     }
   });
 
-  test('log lines carry tool, timing and status', () => {
+  test('log lines carry tool, tier, timing, status and a hashed client only', () => {
     const lines = [];
     const { call } = server({ log: entry => lines.push(entry) });
     const tool = TOOLS[3];
     call(tool.name, tool.example);
     expect(lines).toHaveLength(1);
-    expect(Object.keys(lines[0]).sort()).toEqual(['duration_ms', 'event', 'status', 'tool']);
+    expect(Object.keys(lines[0]).sort()).toEqual(['duration_ms', 'event', 'ip_hash', 'ok', 'status', 'tier', 'tool']);
+    expect(lines[0]).toMatchObject({ tier: 'free', ok: true });
     expect(lines[0].status).toBe('ok');
     expect(JSON.stringify(lines[0])).not.toContain('monthly_oil_rate_bopd');
   });
@@ -1087,7 +1088,7 @@ describe('Node adapter used by the Vercel function', () => {
 
   test('only Vercel-supplied client addresses are trusted behind its proxy', async () => {
     const ping = Buffer.from(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }));
-    const limit = { callsPerMinute: 1, clock: () => 0 };
+    const limit = { callsPerMinute: 1, clock: () => 0, log: () => {} };
     const local = nodeHandler({ ...limit, env: {} });
     const vercel = nodeHandler({ ...limit, env: { VERCEL: '1' } });
     async function from(handler, forwarded) {

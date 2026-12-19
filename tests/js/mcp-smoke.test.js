@@ -16,9 +16,9 @@ function listen(handler) {
   });
 }
 
-function runSmoke(url) {
+function runSmoke(url, env = {}) {
   return new Promise(resolve => {
-    execFile(process.execPath, [SCRIPT, url], { timeout: 60000 }, (error, stdout) => {
+    execFile(process.execPath, [SCRIPT, url], { timeout: 60000, env: { ...process.env, MCP_API_KEY: '', ...env } }, (error, stdout) => {
       resolve({ code: error ? error.code : 0, stdout });
     });
   });
@@ -69,4 +69,25 @@ test('an unreachable endpoint exits with code 2', async () => {
   const { code, stdout } = await runSmoke(`http://127.0.0.1:${port}/api/mcp`);
   expect(code).toBe(2);
   expect(stdout).toMatch(/^FAIL  initialize /m);
+}, 60000);
+
+test('with MCP_API_KEY the smoke test sends the key and reports the tier', async () => {
+  const { mintKey } = require('../../mcp-server/access');
+  const minted = mintKey('paid');
+  const keyed = nodeHandler({ env: { MCP_API_KEYS: minted.entry }, log: () => {} });
+  const server = await listen(keyed);
+  try {
+    const url = `http://127.0.0.1:${server.address().port}/api/mcp`;
+    const good = await runSmoke(url, { MCP_API_KEY: minted.key });
+    expect(good.code).toBe(0);
+    expect(good.stdout).toMatch(/^PASS  initialize .*tier paid/m);
+    const anon = await runSmoke(url);
+    expect(anon.code).toBe(0);
+    expect(anon.stdout).toMatch(/^PASS  initialize .*tier free/m);
+    const bad = await runSmoke(url, { MCP_API_KEY: mintKey('paid').key });
+    expect(bad.code).toBe(2);
+    expect(bad.stdout).toMatch(/^FAIL  initialize .*HTTP 401/m);
+  } finally {
+    server.close();
+  }
 }, 60000);

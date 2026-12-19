@@ -2,8 +2,8 @@
  "tool": "slay_strain",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "3b8ca5f1de47bd5c99f8dd585f386a49419869e3",
-  "commit_is_origin_main": false,
+  "commit": "94f2007639dbc9d4707a065da2039c870a4a1501",
+  "commit_is_origin_main": true,
   "generated": "2026-12-19",
   "python": "3.12.16"
  },

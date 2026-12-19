@@ -16,6 +16,8 @@ const crypto = require('crypto');
 const { isIP } = require('node:net');
 const { validate } = require('./validate');
 const { RefusedInput, editionBasisFor } = require('./tools/common');
+const { LIMIT_NOTE } = require('./limits');
+const { applyUnitCheck } = require('./unit-check');
 const access = require('./access');
 const { loadTools, joinList, instructionPhrases } = require('./catalog');
 
@@ -101,6 +103,7 @@ function buildEnvelope(tool, args, digest, outcome, env) {
     warnings: outcome.warnings,
     method: {
       description: outcome.method,
+      limit_comparison: LIMIT_NOTE,
       references: outcome.references,
       ...(outcome.citations ? { citations: outcome.citations } : {}),
       ...(tool.editionBasis ? { edition_basis: editionBasisFor(tool, args) } : {}),
@@ -209,7 +212,7 @@ function callTool(params, ctx) {
       return { result: textResult(`Input refused. ${cross}`, true) };
     }
     const digest = inputHash(tool.name, args);
-    const outcome = tool.compute(args);
+    const outcome = applyUnitCheck(tool, args, tool.compute(args));
     const envelope = buildEnvelope(tool, args, digest, outcome, ctx.env);
     if (!allFinite(envelope)) throw new Error('non-finite result');
     status = 'ok';

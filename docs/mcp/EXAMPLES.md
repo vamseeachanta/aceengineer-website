@@ -8,6 +8,14 @@ The numbers are the first reference case of each tool in `tests/js/fixtures/mcp-
 
 Every reply shows this notice: "Screening result. Verify with a qualified engineer before use."
 
+## Values at a limit, and units
+
+A value within 1e-9 (relative) of its limit counts as at the limit, so rounding in the arithmetic does not turn a PASS into a FAIL. A value beyond the limit by 1e-6 (relative) fails. Every reply states this in `method.limit_comparison`.
+
+When an input is outside the ordinary range for its quantity, the reply opens with a warning that names the field, the unit it is read in and the ordinary range. The numbers are still calculated from the value as entered. A passing verdict is then withheld: `pass_fail` becomes `CHECK_UNITS`, and a true-or-false verdict becomes null. A FAIL stays a FAIL. The ranges are listed in `validity_range`.
+
+A value inside the ordinary range can still be in the wrong unit, and the tools cannot detect that. `cost_escalation_factor` gives no unit warning, because a cost has no physical limit; it states the amount as it was read.
+
 ## Edition of each standard
 
 Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard carries `method.edition_basis` in one of two forms: "Follows <standard> <edition>. A later edition (<edition>) exists and was not checked." or "The edition was not established. Do not cite a clause from this result without checking it." The first form is used only where a named record shows that the clause was checked against that edition; the tool module names the record. Every other tool uses the second form. `tests/js/mcp-edition-basis.test.js` fails if a tool that cites a standard has no `edition_basis` or if this table differs from the tools.

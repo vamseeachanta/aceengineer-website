@@ -13,6 +13,19 @@ const inputSchema = {
   },
 };
 
+const unitChecks = [
+  {
+    field: 'tank_diameter_m', unit: 'm', low: 3, high: 120,
+    basis: 'the largest storage tanks are about 110 m across',
+    hint: 'A diameter in feet must be multiplied by 0.3048.',
+  },
+  {
+    field: 'liquid_height_m', unit: 'm', low: 0.3, high: 35,
+    basis: 'storage tank shells are seldom higher than 25 m',
+    hint: 'A height in feet must be multiplied by 0.3048.',
+  },
+];
+
 function compute(args) {
   const { tank_diameter_m: diameter, liquid_height_m: height } = args;
   const ks = 0.578 / Math.sqrt(Math.tanh(3.68 * height / diameter));
@@ -58,6 +71,7 @@ module.exports = {
   inputSchema,
   crossCheck: () => null,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.hydrodynamics.sloshing.api650_convective_period'],
   source: 'mcp-server/tools/tank-sloshing-period.js',
   links: {},

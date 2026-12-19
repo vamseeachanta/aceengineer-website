@@ -4,6 +4,8 @@
 // with api_collapse_pressure and api_ovality_reduction_factor. The elastic modulus (207000 MPa)
 // and the Poisson ratio (0.3) are the digitalmodel values.
 const { RefusedInput } = require('./common');
+const { atMost, exceeds } = require('../limits');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, externalPressure } = require('../unit-check');
 
 const E = 207000;
 const NU = 0.3;
@@ -35,14 +37,28 @@ function crossCheck(args) {
   if (args.outside_diameter_m <= 2 * args.wall_thickness_m) {
     return 'outside_diameter_m must exceed twice wall_thickness_m';
   }
-  if (args.outside_diameter_m / args.wall_thickness_m > MAX_D_OVER_T) {
+  if (exceeds(args.outside_diameter_m / args.wall_thickness_m, MAX_D_OVER_T)) {
     return 'outside_diameter_m / wall_thickness_m must not exceed 50, the limit of Equation (13)';
   }
-  if (args.internal_pressure_mpa > args.external_pressure_mpa) {
+  if (exceeds(args.internal_pressure_mpa, args.external_pressure_mpa)) {
     return 'internal_pressure_mpa must be at most external_pressure_mpa. Net internal pressure needs a burst check';
   }
   return null;
 }
+
+const unitChecks = [
+  PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, externalPressure('external_pressure_mpa'),
+  {
+    field: 'bending_strain_percent', unit: 'percent', low: 0.01, high: 3,
+    basis: 'steel yields near 0.2 %, S-lay stays below about 0.5 % and reeling reaches 2 to 3 %',
+    hint: 'A strain given as a fraction must be multiplied by 100: 0.0015 is 0.15 percent.',
+  },
+  {
+    field: 'ovality_percent', unit: 'percent', low: 0.05, high: 3,
+    basis: 'line pipe is delivered with about 0.1 to 1.5 % out-of-roundness',
+    hint: 'An ovality given as a fraction must be multiplied by 100: 0.005 is 0.5 percent.',
+  },
+];
 
 function compute(args) {
   const { outside_diameter_m: d, wall_thickness_m: t, smys_mpa: smys } = args;
@@ -61,7 +77,7 @@ function compute(args) {
   }
   return {
     result: {
-      pass_fail: utilisation <= 1 ? 'PASS' : 'FAIL',
+      pass_fail: atMost(utilisation, 1) ? 'PASS' : 'FAIL',
       utilisation,
       bending_ratio: bendingRatio,
       pressure_ratio: pressureRatio,
@@ -120,6 +136,8 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
+  verdicts: [{ field: 'pass_fail', pass: 'PASS' }],
   portedFrom: [
     'digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_external_check',
     'digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure',

@@ -3,6 +3,8 @@
 // Port of digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure, and with
 // manufacturing and water_depth_m, of api_external_collapse_check (issue #373).
 const { SITE, RefusedInput } = require('./common');
+const { atMost } = require('../limits');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, COLLAPSE_DEPTH_M } = require('../unit-check');
 
 const inputSchema = {
   type: 'object',
@@ -51,6 +53,8 @@ function crossCheck(args) {
   return null;
 }
 
+const unitChecks = [PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, COLLAPSE_DEPTH_M];
+
 function compute(args) {
   const { outside_diameter_m: d, wall_thickness_m: t, smys_mpa: smys, youngs_modulus_mpa: E, poisson_ratio: nu } = args;
   const tOverD = t / d;
@@ -81,7 +85,7 @@ function compute(args) {
       water_pressure_mpa: water,
       allowable_pressure_mpa: allowable,
       utilisation,
-      pass_fail: utilisation <= 1 ? 'PASS' : 'FAIL',
+      pass_fail: atMost(utilisation, 1) ? 'PASS' : 'FAIL',
     });
   }
   return {
@@ -127,6 +131,8 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
+  verdicts: [{ field: 'pass_fail', pass: 'PASS' }],
   portedFrom: [
     'digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure',
     'digitalmodel.subsea.pipeline.pipeline_pressure.api_elastic_collapse_pressure',

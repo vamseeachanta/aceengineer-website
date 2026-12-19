@@ -4,6 +4,8 @@
 // burst_design_factor and net_internal_pressure_mpa, of api_internal_pressure_check (issue #373).
 // Keep the dimensions in metres and the division order used by Python at D/t = 15.
 const { SITE, RefusedInput } = require('./common');
+const { atMost, exceeds, below } = require('../limits');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure } = require('../unit-check');
 
 const inputSchema = {
   type: 'object',
@@ -34,7 +36,7 @@ function crossCheck(args) {
   if (args.outside_diameter_m <= 2 * args.wall_thickness_m) {
     return 'outside_diameter_m must exceed twice wall_thickness_m';
   }
-  if (args.smts_mpa < args.smys_mpa) return 'smts_mpa must be at least smys_mpa';
+  if (below(args.smts_mpa, args.smys_mpa)) return 'smts_mpa must be at least smys_mpa';
   const given = CHECK_PAIR.filter(k => k in args);
   if (given.length === 1) {
     const missing = CHECK_PAIR.find(k => !(k in args));
@@ -42,6 +44,8 @@ function crossCheck(args) {
   }
   return null;
 }
+
+const unitChecks = [PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure('net_internal_pressure_mpa')];
 
 function compute(args) {
   const { outside_diameter_m: d, wall_thickness_m: t } = args;
@@ -71,9 +75,9 @@ function compute(args) {
       net_internal_pressure_mpa: args.net_internal_pressure_mpa,
       allowable_pressure_mpa: allowable,
       utilisation,
-      pass_fail: utilisation <= 1 ? 'PASS' : 'FAIL',
+      pass_fail: atMost(utilisation, 1) ? 'PASS' : 'FAIL',
     });
-    if (args.net_internal_pressure_mpa > pressure) warnings.push(ABOVE_BURST_WARNING);
+    if (exceeds(args.net_internal_pressure_mpa, pressure)) warnings.push(ABOVE_BURST_WARNING);
   }
   return {
     result,
@@ -124,6 +128,8 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
+  verdicts: [{ field: 'pass_fail', pass: 'PASS' }],
   portedFrom: [
     'digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure',
     'digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_internal_pressure_check',

@@ -164,7 +164,10 @@
      "vertical_height_m": 1.0,
      "submerged_weight_kn_per_m": 1e-06
     },
-    "warnings": [],
+    "warnings": [
+     "Check the unit of H. It is read in kN, and the value is below the ordinary range of 1 to 20000 kN (the strongest mooring chains break at about 35,000 kN and work at less than 60 % of that). A tension in N must be divided by 1000 and in tonnes-force multiplied by 9.81.",
+     "Check the unit of weight. It is read in kg/m, and the value is below the ordinary range of 0.5 to 700 kg/m (polyester rope of 100 mm is about 2 kg/m in water and 200 mm studless chain about 692 kg/m). A weight in kN/m must be multiplied by 102 and in t/m by 1000."
+    ],
     "references": [
      "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
     ]
@@ -227,11 +230,11 @@
    }
   },
   {
-   "label": "refused: line just shorter than the suspended arc",
+   "label": "refused: line 1.3e-6 (relative) shorter than the suspended arc",
    "arguments": {
     "H": 1962,
     "height": 50,
-    "length": 149.99999999999997,
+    "length": 149.9998,
     "weight": 1000
    },
    "refused": "Input refused. length must be at least the suspended arc length for the given H, height and weight"

@@ -32,6 +32,19 @@ const inputSchema = {
   },
 };
 
+const unitChecks = [
+  {
+    field: 'density_kg_m3', unit: 'kg/m3', low: 500, high: 2500,
+    basis: 'liquids run from light condensate to weighted drilling mud',
+    hint: 'A specific gravity must be multiplied by 1000 and a density in ppg by 119.8. For a gas column the result stands.',
+  },
+  {
+    field: 'surface_pressure_pa', unit: 'Pa', low: 10000, high: 200000000,
+    basis: 'atmospheric pressure is 101,325 Pa',
+    hint: 'A pressure in kPa must be multiplied by 1000, in bar by 100,000 and in MPa by 1,000,000.',
+  },
+];
+
 function compute(args) {
   const { density_kg_m3: rho, height_m: h, gravity_m_s2: g, surface_pressure_pa: ps } = args;
   const rise = rho * g * h;
@@ -82,6 +95,7 @@ module.exports = {
   inputSchema,
   crossCheck: () => null,
   compute,
+  unitChecks,
   portedFrom: [
     'digitalmodel.hydrostatics.fluid_column.seabed_pressure',
     'digitalmodel.hydrostatics.fluid_column.hydrostatic_pressure',

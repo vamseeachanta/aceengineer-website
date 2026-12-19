@@ -10,7 +10,7 @@ const inputSchema = {
   additionalProperties: false,
   required: ['capex_usd_per_kw', 'opex_usd_per_kw_yr', 'net_energy_mwh_per_mw_yr', 'fixed_charge_rate_percent'],
   properties: {
-    capex_usd_per_kw: { type: 'number', minimum: 0, maximum: 100000, description: 'Capital expenditure [USD per kW of rated power]' },
+    capex_usd_per_kw: { type: 'number', minimum: 0, maximum: 100000, description: 'Capital expenditure in whole US dollars per kilowatt of rated power [USD/kW], not per MW. 5.4 million USD/MW is 5400' },
     opex_usd_per_kw_yr: { type: 'number', minimum: 0, maximum: 10000, description: 'Operational expenditure [USD per kW per year]' },
     net_energy_mwh_per_mw_yr: { type: 'number', minimum: 1, maximum: HOURS, description: 'Net annual energy production after all losses [MWh per MW of rated power per year]. 8760 is full output all year' },
     fixed_charge_rate_percent: { type: 'number', minimum: 0, maximum: 100, description: 'Fixed charge rate [percent of capital expenditure per year], real or nominal' },
@@ -20,6 +20,29 @@ const inputSchema = {
 function crossCheck() {
   return null;
 }
+
+const unitChecks = [
+  {
+    field: 'capex_usd_per_kw', unit: 'USD/kW', low: 500, high: 20000,
+    basis: 'the six NREL 2024 reference projects run from about 2,000 to about 8,500 USD/kW',
+    hint: 'A cost in million USD per MW must be multiplied by 1000.',
+  },
+  {
+    field: 'opex_usd_per_kw_yr', unit: 'USD/kW per year', low: 5, high: 1000,
+    basis: 'the NREL 2024 reference projects run from about 40 to about 140 USD/kW per year',
+    hint: 'A cost in USD per MW must be divided by 1000.',
+  },
+  {
+    field: 'net_energy_mwh_per_mw_yr', unit: 'MWh/MW per year', low: 500, high: 7000,
+    basis: 'a net capacity factor of 6 to 80 percent',
+    hint: 'A capacity factor in percent must be multiplied by 87.6 and an energy in GWh/MW by 1000.',
+  },
+  {
+    field: 'fixed_charge_rate_percent', unit: 'percent', low: 1, high: 25,
+    basis: 'recovery of capital over 20 to 30 years alone takes 3 to 5 percent a year, and 25 percent repays it in four years',
+    hint: 'A rate given as a fraction must be multiplied by 100: 0.0676 is 6.76 percent.',
+  },
+];
 
 function compute(args) {
   const energy = args.net_energy_mwh_per_mw_yr / 1000;
@@ -69,6 +92,7 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.wind_energy.costing.lcoe_fcr'],
   source: 'mcp-server/tools/wind-lcoe.js',
   links: {},

@@ -5,6 +5,7 @@
 // The Python works in Pa and m; this port works in MPa and mm, which gives the same
 // ratios. No edition of B31.1, B31.4 or B31.8 was checked; the B31.3 edition is not claimed.
 const { RefusedInput } = require('./common');
+const { atLeast, exceeds } = require('../limits');
 
 const B31_1_TENSILE_DIVISOR = 3.5;
 const B31_3_TENSILE_DIVISOR = 3;
@@ -107,25 +108,25 @@ function crossCheck(args) {
   if (!c1 && !c3 && !c4 && !c8) return 'supply at least one of b31_1, b31_3, b31_4 and b31_8';
   if ((c1 || c3) && smts === undefined) return 'smts_mpa is required with b31_1 or b31_3';
   if ((c4 || c8) && smys === undefined) return 'smys_mpa is required with b31_4 or b31_8';
-  if (smys !== undefined && smts !== undefined && smys > smts) return 'smys_mpa must not exceed smts_mpa';
-  if (c1 && c1.allowable_stress_mpa > smts / B31_1_TENSILE_DIVISOR) {
+  if (smys !== undefined && smts !== undefined && exceeds(smys, smts)) return 'smys_mpa must not exceed smts_mpa';
+  if (c1 && exceeds(c1.allowable_stress_mpa, smts / B31_1_TENSILE_DIVISOR)) {
     return 'b31_1.allowable_stress_mpa exceeds SMTS/3.5, the B31.1 tensile basis';
   }
-  if (c3 && c3.allowable_stress_mpa > smts / B31_3_TENSILE_DIVISOR) {
+  if (c3 && exceeds(c3.allowable_stress_mpa, smts / B31_3_TENSILE_DIVISOR)) {
     return 'b31_3.allowable_stress_mpa exceeds SMTS/3, the B31.3 tensile basis';
   }
   return null;
 }
 
 function checkWall(code, nominal, d) {
-  if (nominal >= d / 6) throw new RefusedInput(`${code}: ordered wall at or above D/6 is outside this thin-wall screen`);
+  if (atLeast(nominal, d / 6)) throw new RefusedInput(`${code}: ordered wall at or above D/6 is outside this thin-wall screen`);
 }
 
 function b311(args, c) {
   const p = args.design_pressure_mpa;
   const d = args.outside_diameter_mm;
   const sew = c.allowable_stress_mpa * c.joint_efficiency * c.weld_strength_factor;
-  if (p / (c.allowable_stress_mpa * c.joint_efficiency) > SPECIAL_CONSIDERATION_RATIO) {
+  if (exceeds(p / (c.allowable_stress_mpa * c.joint_efficiency), SPECIAL_CONSIDERATION_RATIO)) {
     throw new RefusedInput('B31.1: P/(SE) above 0.385 requires special consideration outside this screen');
   }
   const t = (p * d) / (2 * (sew + p * c.y));
@@ -144,7 +145,7 @@ function b313(args, c) {
   // pressure_thickness: t = PD/[2(SEW+PY)], tm = t + c, ordered = tm/(1 - mill).
   const p = args.design_pressure_mpa;
   const d = args.outside_diameter_mm;
-  if (p / (c.allowable_stress_mpa * c.quality_factor) > SPECIAL_CONSIDERATION_RATIO) {
+  if (exceeds(p / (c.allowable_stress_mpa * c.quality_factor), SPECIAL_CONSIDERATION_RATIO)) {
     throw new RefusedInput('B31.3: P/(SE) above 0.385 requires special consideration (304.1.2(b)) outside this screen');
   }
   const t = (p * d) / (2 * (c.allowable_stress_mpa * c.quality_factor * c.weld_strength_factor + p * c.y));
@@ -186,6 +187,31 @@ function b318(args, c) {
       temperature_derating_factor: c.temperature_derating_factor },
   };
 }
+
+const ALLOWABLE_STRESS_RANGE = {
+  unit: 'MPa', low: 40, high: 300,
+  basis: 'carbon steel piping is allowed about 100 to 200 MPa, less at creep temperatures',
+  hint: 'A stress in ksi must be multiplied by 6.895.',
+};
+const unitChecks = [
+  {
+    field: 'outside_diameter_mm', unit: 'mm', low: 60, high: 1500,
+    basis: 'NPS 2 is 60.3 mm and NPS 56 is 1422 mm, while every size in inches is a number below 60',
+    hint: 'A diameter in inches must be multiplied by 25.4. For pipe smaller than NPS 2 the result stands.',
+  },
+  {
+    field: 'design_pressure_mpa', unit: 'MPa', low: 0.1, high: 100,
+    basis: '0.1 MPa is 1 bar',
+    hint: 'A pressure in bar must be divided by 10 and in psi by 145.',
+  },
+  {
+    field: 'corrosion_allowance_mm', unit: 'mm', low: 0.5, high: 15,
+    basis: 'allowances are ordinarily 1 to 6 mm',
+    hint: 'An allowance in inches must be multiplied by 25.4 and in m by 1000.',
+  },
+  { field: 'b31_1.allowable_stress_mpa', value: args => args.b31_1?.allowable_stress_mpa, ...ALLOWABLE_STRESS_RANGE },
+  { field: 'b31_3.allowable_stress_mpa', value: args => args.b31_3?.allowable_stress_mpa, ...ALLOWABLE_STRESS_RANGE },
+];
 
 function compute(args) {
   const steps = [[args.b31_1, b311], [args.b31_3, b313], [args.b31_4, b314], [args.b31_8, b318]];
@@ -274,6 +300,7 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: [
     'digitalmodel.process_piping.b31_wall_thickness.compare_b31_wall_thickness',
     'digitalmodel.process_piping.pressure.pressure_thickness',

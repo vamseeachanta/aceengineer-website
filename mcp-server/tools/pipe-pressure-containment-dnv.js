@@ -4,6 +4,8 @@
 // dnv_maop, in the Section 5 burst form of digitalmodel PR #5088 (issue #4636 item 1).
 // Safety class resistance factors and alpha_U are the digitalmodel module constants.
 const { SITE, RefusedInput } = require('./common');
+const { atMost, below } = require('../limits');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure } = require('../unit-check');
 
 const GAMMA_SC = { low: 1.046, normal: 1.138, high: 1.308 };
 const GAMMA_M = 1.15;
@@ -42,12 +44,21 @@ function crossCheck(args) {
   if (args.outside_diameter_m <= 2 * args.wall_thickness_m) {
     return 'outside_diameter_m must exceed twice wall_thickness_m';
   }
-  if (args.smts_mpa < args.smys_mpa) return 'smts_mpa must be at least smys_mpa';
+  if (below(args.smts_mpa, args.smys_mpa)) return 'smts_mpa must be at least smys_mpa';
   const t1 = args.wall_thickness_m * (1 - opt(args.fabrication_tolerance_pct, 0) / 100) - opt(args.corrosion_allowance_m, 0);
   if (!(t1 > 0)) return 'wall_thickness_m after fabrication_tolerance_pct and corrosion_allowance_m must be positive';
   if (opt(args.temperature_derating_mpa, 0) >= args.smys_mpa) return 'temperature_derating_mpa must be less than smys_mpa';
   return null;
 }
+
+const unitChecks = [
+  PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure('design_pressure_mpa'),
+  {
+    field: 'fabrication_tolerance_pct', unit: 'percent', low: 1, high: 20,
+    basis: 'mill tolerances on wall thickness are ordinarily 5 to 15 %',
+    hint: 'A tolerance given as a fraction must be multiplied by 100: 0.125 is 12.5 percent.',
+  },
+];
 
 function compute(args) {
   const { outside_diameter_m: d, wall_thickness_m: t, safety_class: sc } = args;
@@ -74,7 +85,7 @@ function compute(args) {
   };
   if (args.design_pressure_mpa !== undefined) {
     result.design_pressure_to_maop = args.design_pressure_mpa / maop;
-    result.design_pressure_within_maop = args.design_pressure_mpa <= maop;
+    result.design_pressure_within_maop = atMost(args.design_pressure_mpa, maop);
   }
   const numbers = Object.values(result).filter(v => typeof v === 'number');
   if (!numbers.every(Number.isFinite) || pb <= 0) {
@@ -125,6 +136,8 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
+  verdicts: [{ field: 'design_pressure_within_maop', pass: true }],
   portedFrom: [
     'digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance',
     'digitalmodel.subsea.pipeline.pipeline_pressure.dnv_maop',

@@ -2,6 +2,7 @@
 
 // Port of digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity.
 const { RefusedInput } = require('./common');
+const { exceeds } = require('../limits');
 
 const DRAINED_ONLY = ['friction_angle_deg', 'effective_cohesion_kpa', 'interface_friction_angle_deg'];
 const radians = degrees => (degrees * Math.PI) / 180;
@@ -28,7 +29,7 @@ const inputSchema = {
 };
 
 function crossCheck(args) {
-  if (args.width_b_m > args.length_l_m) return 'width_b_m must be at most length_l_m';
+  if (exceeds(args.width_b_m, args.length_l_m)) return 'width_b_m must be at most length_l_m';
   if (args.condition === 'undrained') {
     if (args.undrained_shear_strength_kpa === undefined) return 'undrained_shear_strength_kpa is required when condition is undrained';
     const extra = DRAINED_ONLY.find(key => args[key] !== undefined);
@@ -37,7 +38,8 @@ function crossCheck(args) {
   }
   if (args.friction_angle_deg === undefined) return 'friction_angle_deg is required when condition is drained';
   if (args.undrained_shear_strength_kpa !== undefined) return 'undrained_shear_strength_kpa applies only when condition is undrained';
-  if (args.interface_friction_angle_deg > args.friction_angle_deg) return 'interface_friction_angle_deg must be at most friction_angle_deg';
+  if (args.interface_friction_angle_deg !== undefined
+    && exceeds(args.interface_friction_angle_deg, args.friction_angle_deg)) return 'interface_friction_angle_deg must be at most friction_angle_deg';
   return null;
 }
 
@@ -69,6 +71,20 @@ function drainedFactors(phi, ratio, k, horizontal, vertical, cohesionForce) {
   };
 }
 
+const unitChecks = [
+  {
+    field: 'vertical_load_kn / (width_b_m × length_l_m)', unit: 'kPa', low: 1, high: 1000,
+    value: args => args.vertical_load_kn / (args.width_b_m * args.length_l_m),
+    basis: '1 kPa is the weight of 13 mm of steel plate, and 1,000 kPa is above what seabed soils carry under a mat',
+    hint: 'vertical_load_kn is in kN: a load in N must be divided by 1000 and in MN multiplied by 1000.',
+  },
+  {
+    field: 'undrained_shear_strength_kpa', unit: 'kPa', low: 0.5, high: 500,
+    basis: 'very soft seabed clay has about 1 to 5 kPa and hard clay 200 to 400 kPa',
+    hint: 'A strength in MPa must be multiplied by 1000 and in psf divided by 20.9.',
+  },
+];
+
 function compute(args) {
   const vertical = args.vertical_load_kn;
   const horizontal = args.horizontal_load_kn || 0;
@@ -94,7 +110,7 @@ function compute(args) {
   const factors = undrained
     ? undrainedFactors(ratio, k, horizontal / (area * cohesion))
     : drainedFactors(phi, ratio, k, horizontal, vertical, area * cohesion);
-  const slides = horizontal > sliding;
+  const slides = exceeds(horizontal, sliding);
   if (slides) factors.inclination = { ic: 0, iq: 0, igamma: 0 };
 
   const { bearing, shape, depth, inclination } = factors;
@@ -114,10 +130,10 @@ function compute(args) {
   if (slides) {
     warnings.push('The horizontal load exceeds the sliding resistance of the base. The base slides, so the bearing capacity is '
       + 'given as zero and the bearing utilisation as null.');
-  } else if (bearingUtilisation > 1) {
+  } else if (exceeds(bearingUtilisation, 1)) {
     warnings.push('The vertical load exceeds the ultimate bearing capacity.');
   }
-  if (args.embedment_depth_m > shorter) {
+  if (exceeds(args.embedment_depth_m, shorter)) {
     warnings.push('The embedment exceeds the shorter effective plan dimension. The depth factors are held at their value for a ratio of 1.');
   }
   return {
@@ -177,6 +193,7 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity'],
   source: 'mcp-server/tools/mudmat-bearing-capacity.js',
   links: {},

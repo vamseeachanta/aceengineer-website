@@ -76,7 +76,7 @@ const inputSchema = {
   additionalProperties: false,
   required: ['amount_usd', 'base_year', 'target_year'],
   properties: {
-    amount_usd: { type: 'number', minimum: 0, maximum: 1e12, description: 'Amount to restate [nominal USD of base_year]' },
+    amount_usd: { type: 'number', minimum: 0, maximum: 1e12, description: 'Amount to restate, in whole US dollars of base_year [USD], not cents, thousands or millions. 436,725.00 USD is 436725. The tool cannot detect another unit, because a cost has no physical limit' },
     base_year: yearField('Money year of the amount.'),
     target_year: yearField('Money year to restate the amount into.'),
   },
@@ -122,6 +122,8 @@ function compute(args) {
       + `Both years are measured against ${REFERENCE_YEAR}, so the factor from A to B is the reciprocal of the factor from B to A.`,
     references: description.series.map(s => `${s.publisher}, ${s.title}, ${s.url}`),
     assumptions: [
+      `The amount was read as ${args.amount_usd.toLocaleString('en-US', { maximumFractionDigits: 2 })} whole US dollars. A cost has no physical limit, `
+        + 'so the tool cannot detect an amount entered in cents, thousands or millions. Check it.',
       'The equal weights of the two indices are a method assumption, not measured cost shares.',
       'Each index value is the mean of the monthly values published for that year.',
     ],

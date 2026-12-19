@@ -5,6 +5,11 @@
 // year, each pinned by sha256 in the .json beside it). Nothing is downloaded at
 // run time, and there is no synthetic fallback: a missing or altered table
 // raises.
+//
+// The production table leaves out every lease and field whose records for a year
+// total zero. A second table, cut from the same public files at a later date by
+// scripts/mcp/build_bsee_zero_records.py, lists those, so that "BSEE has records and
+// they are zero" is not reported as "BSEE has no record".
 
 const crypto = require('crypto');
 const fs = require('fs');
@@ -16,6 +21,8 @@ const CODE = /^[A-Z0-9]{4,8}$/;
 const FIRST_YEAR = 2005;
 const LAST_YEAR = 2026;
 let cached = null;
+
+const DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
 function checkSources(sources) {
   if (!sources || Object.keys(sources).length !== LAST_YEAR - FIRST_YEAR + 1) {
@@ -35,6 +42,44 @@ function checkSources(sources) {
       throw new Error('incomplete or inconsistent BSEE source metadata');
     }
   }
+}
+
+/** Monthly records that total zero, by code and year, for groups that are absent from the production table. */
+function loadZeroRecords(sources, production) {
+  const description = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'bsee_zero_production.json'), 'utf8'));
+  const text = fs.readFileSync(path.join(DATA_DIR, 'bsee_zero_production.csv'), 'utf8').replace(/\r\n/g, '\n');
+  if (crypto.createHash('sha256').update(text, 'utf8').digest('hex') !== description.csv_sha256) {
+    throw new Error('the BSEE zero-production table does not match its recorded sha256');
+  }
+  for (const [year, source] of Object.entries(sources)) {
+    const file = description.years[year];
+    if (!file || file.file !== source.file || file.source_url !== source.source_url
+        || !/^[a-f0-9]{64}$/.test(file.sha256) || !DATE.test(file.retrieved_utc)) {
+      throw new Error('incomplete or inconsistent BSEE zero-production metadata');
+    }
+  }
+  const zero = { byField: new Map(), byLease: new Map(), years: description.years };
+  const add = (name, code, year, records) => {
+    // Other leases of a field, or other fields of a lease, can have volumes in the same year.
+    if (!code || production[name].get(code)?.has(year)) return;
+    if (!zero[name].has(code)) zero[name].set(code, new Map());
+    const years = zero[name].get(code);
+    years.set(year, (years.get(year) || 0) + records);
+  };
+  const [header, ...lines] = text.trimEnd().split('\n');
+  if (header !== 'lease,field,year,records' || lines.length !== description.rows) {
+    throw new Error('the BSEE zero-production table header or row count does not match the dataset');
+  }
+  for (const line of lines) {
+    const [lease, field, year, records, ...extra] = line.split(',');
+    if (extra.length || (!lease && !field) || (lease && !CODE.test(lease)) || (field && !CODE.test(field))
+        || !Object.hasOwn(sources, year) || !/^[1-9]\d*$/.test(records)) {
+      throw new Error('invalid identifier, year or record count in the BSEE zero-production table');
+    }
+    add('byField', field, Number(year), Number(records));
+    add('byLease', lease, Number(year), Number(records));
+  }
+  return zero;
 }
 
 function loadTable() {
@@ -71,7 +116,8 @@ function loadTable() {
     add(byField, field, Number(yearText), volumes);
     add(byLease, lease, Number(yearText), volumes);
   }
-  cached = { byField, byLease, sources, publisher: description.publisher, licence: description.licence };
+  const zero = loadZeroRecords(sources, { byField, byLease });
+  cached = { byField, byLease, zero, sources, publisher: description.publisher, licence: description.licence };
   return cached;
 }
 
@@ -103,25 +149,39 @@ function compute(args) {
   if (args.first_year < first || args.last_year > last) {
     throw new RefusedInput(`the data on file covers ${first} to ${last}`);
   }
-  const totals = (args.lookup_by === 'field' ? table.byField : table.byLease).get(args.code);
-  if (!totals) {
+  const index = args.lookup_by === 'field' ? 'byField' : 'byLease';
+  const totals = table[index].get(args.code) || new Map();
+  const zeros = table.zero[index].get(args.code) || new Map();
+  if (!totals.size && !zeros.size) {
     throw new RefusedInput(
-      `no production is on file for this ${args.lookup_by} code from ${first} to ${last}; check the code and lookup_by`,
+      `no BSEE record, with or without production, is on file for this ${args.lookup_by} code from ${first} to ${last}; check the code and lookup_by`,
     );
   }
   const rows = [];
   for (let year = args.first_year; year <= args.last_year; year += 1) {
     if (!table.sources[year]) throw new RefusedInput('the data on file does not cover every requested year');
-    const [oil, gas, water] = totals.get(year) || [null, null, null];
-    rows.push({ year, oil_bbl: oil, gas_mcf: gas, water_bbl: water, months_covered: table.sources[year].months_covered });
+    const status = totals.has(year) ? 'volumes_reported' : zeros.has(year) ? 'zero_reported' : 'no_record';
+    const [oil, gas, water] = totals.get(year) || (zeros.has(year) ? [0, 0, 0] : [null, null, null]);
+    rows.push({
+      year, oil_bbl: oil, gas_mcf: gas, water_bbl: water, record_status: status, months_covered: table.sources[year].months_covered,
+    });
   }
   const reported = rows.filter(row => row.oil_bbl !== null);
   const sum = key => reported.length ? reported.reduce((s, row) => s + row[key], 0) : null;
   const warnings = rows.filter(row => row.months_covered < 12)
     .map(row => `${row.year} is a part year: ${row.months_covered} months are on file.`);
-  const missingYears = rows.filter(row => row.oil_bbl === null).map(row => row.year);
+  const retrieved = (sources, year) => sources[year].retrieved_utc.slice(0, 10);
+  const zeroYears = rows.filter(row => row.record_status === 'zero_reported').map(row => row.year);
+  for (const year of zeroYears) {
+    const count = zeros.get(year);
+    warnings.push(`BSEE has ${count} monthly ${count === 1 ? 'record' : 'records'} for this code in ${year}, all with zero oil, gas and water `
+      + `(file retrieved ${retrieved(table.zero.years, year)}). This is reported zero production, not missing data.`);
+  }
+  const missingYears = rows.filter(row => row.record_status === 'no_record').map(row => row.year);
   if (missingYears.length) {
-    warnings.push(`No records for this code in ${missingYears.join(', ')}. Totals cover only years with records.`);
+    const dates = [...new Set(missingYears.flatMap(year => [retrieved(table.sources, year), retrieved(table.zero.years, year)]))].sort();
+    warnings.push(`No record for this code in ${missingYears.join(', ')} in the BSEE files retrieved ${dates.join(' and ')}. `
+      + 'Null means no record, not zero production. Totals cover only years with records.');
   }
   return {
     result: {
@@ -138,6 +198,14 @@ function compute(args) {
           retrieved_utc: table.sources[year].retrieved_utc,
           sha256: table.sources[year].sha256,
         })),
+        ...(zeroYears.length ? {
+          zero_record_files: zeroYears.map(year => ({
+            year,
+            source_url: table.zero.years[year].source_url,
+            retrieved_utc: table.zero.years[year].retrieved_utc,
+            sha256: table.zero.years[year].sha256,
+          })),
+        } : {}),
       },
     },
     method: "Sum of the monthly volumes in BSEE's OGOR-A files by field or lease and production year.",
@@ -145,8 +213,8 @@ function compute(args) {
     assumptions: [
       'Volumes are as operators reported them to BSEE; later corrections appear only after the data on file '
         + 'is refreshed.',
-      'A null volume means the bundled table has no record for this code and year. Totals cover only years '
-        + 'with records. months_covered describes the source file across all codes.',
+      'record_status is volumes_reported, zero_reported (BSEE has records and they total zero) or no_record '
+        + '(null volumes). Totals cover only years with records. months_covered describes the source file across all codes.',
       'Each total includes rows bearing the requested code. A row with a blank field or lease contributes only '
         + 'to its identified lease or field. A field can span several leases.',
     ],
@@ -162,7 +230,7 @@ module.exports = {
     'Look up annual oil (bbl), gas (Mcf) and water (bbl) production of a US Gulf of America (Gulf of Mexico) '
     + 'federal offshore field or lease, by BOEM field code or lease number and year, summed from the BSEE '
     + 'OGOR-A public production files for 2005 onward (the latest year is a part year). Returns the totals '
-    + 'with each source file, its sha256 and retrieval date. Reads a table shipped with the server; nothing '
+    + 'with each source file, its sha256 and retrieval date, and tells reported zero production from a year without a record. Reads tables shipped with the server; nothing '
     + 'is fetched at run time. '
     + 'Supply a field code such as GC478 or a lease number such as G35662, with the first and last year. Screening '
     + 'result only. '

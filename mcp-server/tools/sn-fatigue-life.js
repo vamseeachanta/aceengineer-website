@@ -7,6 +7,7 @@
 
 const { fsum } = require('../numeric');
 const { SITE, RefusedInput } = require('./common');
+const { atMost, below } = require('../limits');
 
 // DNV-RP-C203 (October 2011) Tables 2-1 and 2-2:
 // m1, log a1 in air, log a1 with CP, m2, log a2, thickness exponent k.
@@ -102,7 +103,7 @@ const inputSchema = {
         additionalProperties: false,
         required: ['stress_range_mpa', 'cycles'],
         properties: {
-          stress_range_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'Stress range [MPa]' },
+          stress_range_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'Stress range in megapascals [MPa], not ksi. 1 ksi is 6.895 MPa' },
           cycles: { type: 'number', minimum: 0, maximum: 1e10, description: 'Cycles in the histogram period' },
         },
       },
@@ -123,6 +124,15 @@ function crossCheck(args) {
   return null;
 }
 
+const unitChecks = [
+  {
+    field: 'largest stress_range_mpa in stress_histogram', unit: 'MPa', low: 1, high: 800,
+    value: args => Math.max(...args.stress_histogram.filter(bin => bin.cycles > 0).map(bin => bin.stress_range_mpa)),
+    basis: 'below 1 MPa no welded detail accumulates damage that matters, and 800 MPa is about twice the yield of structural steel',
+    hint: 'A stress range in GPa must be multiplied by 1000 and in ksi by 6.895.',
+  },
+];
+
 function compute(args) {
   const { detail_class: cls, environment: env, thickness_mm: t } = args;
   const k = BILINEAR[cls][5];
@@ -139,13 +149,13 @@ function compute(args) {
     return { s, applied, cycles, allowable, damage: cycles / allowable };
   });
   const smallest = Math.min(...bins.map(b => b.allowable));
-  if (smallest < MIN_ALLOWABLE_CYCLES) {
+  if (below(smallest, MIN_ALLOWABLE_CYCLES)) {
     throw new RefusedInput(
       'a stress range gives fewer than 1e4 allowable cycles; low-cycle fatigue is outside this S-N screen',
     );
   }
   const warnings = [];
-  if (smallest < LOW_CYCLE_CAP_CYCLES) {
+  if (below(smallest, LOW_CYCLE_CAP_CYCLES)) {
     warnings.push(
       'A stress range gives fewer than 1e5 allowable cycles. The low-cycle cap of DNV-RP-C203 in that '
       + 'range is not applied, so its damage may be understated.',
@@ -159,7 +169,7 @@ function compute(args) {
   }
   return {
     result: {
-      pass_fail: total <= args.allowable_damage ? 'PASS' : 'FAIL',
+      pass_fail: atMost(total, args.allowable_damage) ? 'PASS' : 'FAIL',
       miner_damage_over_design_life: total,
       allowable_damage: args.allowable_damage,
       fatigue_life_years: fatigueLife,
@@ -223,6 +233,8 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
+  verdicts: [{ field: 'pass_fail', pass: 'PASS' }],
   portedFrom: ['digitalmodel.fatigue.weld_fatigue_quickcheck.weld_fatigue_quickcheck'],
   source: 'mcp-server/tools/sn-fatigue-life.js',
   links: {

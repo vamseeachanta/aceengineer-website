@@ -80,9 +80,10 @@ jobs:
       - name: Run Jest suite
         # The metadata test keeps every built page parsed in memory (1.9 GB at 190 pages).
         # Node's default limit is about 2 GB, so it ran out on some runs.
+        # Parallel workers: 53 s instead of 115 s on 4 cores, peak 8.3 GB of the runner's 16 GB.
         env:
           NODE_OPTIONS: --max-old-space-size=6144
-        run: npm test -- --runInBand
+        run: npm test
 
   python:
     name: Python and docs tests

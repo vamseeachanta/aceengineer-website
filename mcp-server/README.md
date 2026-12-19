@@ -63,7 +63,10 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   BLS series only, written with its `.json` sidecar by `scripts/mcp/build_cost_escalation_snapshot.py` in
   worldenergydata, and is checked the same way. `data/bsee_zero_production.csv` lists the lease and field groups whose BSEE records
   total zero, which the production table leaves out; `scripts/mcp/build_bsee_zero_records.py` writes it and its
-  `.json`. Rebuild it whenever the production table is refreshed. No outbound calls are made.
+  `.json`. Rebuild it whenever the production table is refreshed.
+  `data/cost_scope_crosscheck_rows.json` holds the published cost figures of `cost_scope_crosscheck` with their source addresses, years and money
+  years, pinned by the sha256 in `data/cost_scope_crosscheck.json`; `scripts/mcp/build_cost_crosscheck_snapshot.py` writes both from worldenergydata
+  main. No outbound calls are made.
 - Dependencies: none beyond Node's standard library.
 
 Run `npm test -- --selectProjects mcp-server --runInBand` from the repository root.

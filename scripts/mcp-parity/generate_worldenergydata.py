@@ -40,7 +40,52 @@ def cost_escalation_factor(a):
     }
 
 
-ADAPTERS = {"cost_escalation_factor": cost_escalation_factor}
+def cost_scope_crosscheck(a):
+    from worldenergydata.cost.scope_crosscheck_mcp import mcp_tool
+
+    r = mcp_tool(dict(a))
+
+    def number(text):
+        return None if text is None else float(text)  # the engine returns published unit rates as the CSV text
+
+    def quote(q):
+        out = {k: q[k] for k in ("value", "currency", "money_year", "cost_scope", "value_usd_mm_2026", "not_compared") if k in q}
+        if "escalation" in q:
+            out["escalation_factor"] = q["escalation"]["factor"]
+        return out | {"position": q["position"]}
+
+    def row(x):
+        if x["dataset"] == "unit_rates":
+            values = {"restated_usd_2026": x["restated_usd_2026"],
+                      "published": {k: number(x["published"][k]) for k in ("value", "low", "high")}}
+        else:
+            values = {"value": x["value"]}
+            if "published" in x:
+                values["published"] = {k: x["published"][k] for k in ("capex_usd_mm", "well_count", "capex_scope")}
+        if "escalation" in x:
+            values |= {"money_year": x["published"]["money_year"], "escalation_factor": x["escalation"]["factor"]}
+        return {"id": x["id"], "source_url": x["source_url"]} | values
+
+    def block(e, names):
+        out = {k: e[k] for k in names if k in e}
+        if "quote" in e:
+            out["quote"] = quote(e["quote"])
+        if "source_rows" in e:
+            out["source_rows"] = [row(x) for x in e["source_rows"]]
+        return out
+
+    element = ("element", "dataset", "quantity", "rate_unit", "basis", "status", "reason", "range", "scaled_range",
+               "candidate_rows", "pending_sources", "rows_with_capex_left_out")
+    check = ("quantity", "value", "dataset", "register_column", "status", "reason", "range", "position")
+    return {
+        "money_basis": {k: r["money_basis"][k] for k in ("currency", "money_year")},
+        "summary": r["summary"],
+        "elements": [block(e, element) for e in r["elements"]],
+        "quantity_checks": [block(c, check) for c in r["quantity_checks"]],
+    }
+
+
+ADAPTERS = {"cost_escalation_factor": cost_escalation_factor, "cost_scope_crosscheck": cost_scope_crosscheck}
 
 
 def main(argv=None):

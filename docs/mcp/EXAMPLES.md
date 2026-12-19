@@ -25,6 +25,7 @@ Every reply shows this notice: "Screening result. Verify with a qualified engine
 | `propagating_buckle` | [X65, 12.75 in OD, 0.5 in wall, no depth](#propagating_buckle) |
 | `current_drag` | [1.2 m member, roughness ratio 0.001](#current_drag) |
 | `tank_sloshing_period` | [40 m tank filled to 20 m](#tank_sloshing_period) |
+| `snapback_energy` | [100 t load in a 50 m line, MBL 200 t, 20 percent](#snapback_energy) |
 
 ## sn_fatigue_life
 
@@ -558,3 +559,32 @@ Result:
   "liquid_height_to_diameter": 0.5
 }
 ```
+
+## snapback_energy
+
+Prompt:
+
+> A towline parts at a load of 100 t. It is 50 m long, has a minimum breaking load of 200 t and stretches 20 percent at break. How much elastic energy does it release?
+
+Arguments:
+
+```json
+{
+  "line_load_t": 100,
+  "line_length_m": 50,
+  "line_mbl_t": 200,
+  "elongation_at_break_percent": 20
+}
+```
+
+Result:
+
+```json
+{
+  "stored_energy_kj": 2451.6625,
+  "line_stretch_m": 5.0,
+  "load_to_mbl_ratio": 0.5
+}
+```
+
+Warning: A low value does not mean that a line is safe to stand near. Treat every loaded line as a snap-back hazard.

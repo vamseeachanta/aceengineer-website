@@ -100,4 +100,31 @@ module.exports = {
     outside_diameter_m: 0.5, wall_thickness_m: 0.02, steel_density_kg_m3: 7800,
     coating_density_kg_m3: 2400, coating_thickness_m: 0.05, contents_density_kg_m3: 800, water_density_kg_m3: 1000,
   },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 7,
+    instructions: {
+      rank: 11,
+      text: 'DNV-RP-F109 submerged pipe weight',
+    },
+    label: {
+      rank: 11,
+      text: 'submerged weight',
+      intro: 'calculate submerged pipe weight',
+    },
+    page: {
+      rank: 10,
+      summary:
+        'Net downward weight in N/m for bare steel pipe or pipe with one coating. A negative value '
+        + 'means the pipe is buoyant. Enter the steel outside diameter. The result includes the coated '
+        + 'diameter for hydrodynamic loads and the masses per metre of steel, coating, contents and '
+        + 'displaced water.',
+      basis: 'DNV-RP-F109 clauses 1.5 and 2.3 as implemented by digitalmodel',
+      example:
+        'Using AceEngineer, calculate the submerged weight in N/m of an oil-filled pipe with a steel '
+        + 'outside diameter of 0.5 m, a 0.02 m wall and a 0.05 m coating. Use densities of 7800 '
+        + 'kg/m&sup3; for steel, 2400 kg/m&sup3; for coating, 800 kg/m&sup3; for oil and 1000 kg/m&sup3; '
+        + 'for water. What diameter should I use for hydrodynamic loads?',
+    },
+  },
 };

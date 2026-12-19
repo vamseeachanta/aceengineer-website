@@ -131,4 +131,29 @@ module.exports = {
   source: 'mcp-server/tools/scatter-workability.js',
   links: {},
   example: { Hs: [1, 2], Tp: [6, 8, 10], counts: [[12, 3, 5], [1, 7, 2]], limits: [1, 2, 1.5] },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 9,
+    instructions: {
+      rank: 3,
+      text: 'occurrence-weighted workability from wave scatter diagrams',
+    },
+    label: {
+      rank: 3,
+      text: 'wave scatter',
+      intro: 'estimate workability from a wave scatter diagram',
+    },
+    page: {
+      rank: 13,
+      summary:
+        'Percentage of occurrences where significant wave height (Hs) is at or below the limit for the '
+        + 'peak period (Tp). Supply a table of counts with Hs rows and Tp columns. Use a single Hs '
+        + 'limit, one per column or a curve. A scatter diagram cannot show how long conditions persist.',
+      basis: 'Weighted occurrence in the supplied wave scatter diagram',
+      example:
+        'What percentage of sea states are operable? For Tp columns of 6, 8 and 10 s, the counts are '
+        + '12, 3 and 5 at Hs = 1 m and 1, 7 and 2 at Hs = 2 m. Use Hs limits of 1, 2 and 1.5 m in that '
+        + 'order.',
+    },
+  },
 };

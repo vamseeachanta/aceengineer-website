@@ -1,0 +1,165 @@
+{
+ "tool": "decline_and_eur",
+ "ported_from": [
+  "digitalmodel.marine_ops.reservoir.modeling.ProductionForecast.arps_decline_analysis",
+  "digitalmodel.production_engineering.marginal_well_economics.monthly_rate"
+ ],
+ "outputs": {
+  "initial_rate_qi_bopd": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form linear least-squares on transformed rates in both engines; differences come from operation order only"
+  },
+  "nominal_decline_di_per_year": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form linear least-squares on transformed rates in both engines; differences come from operation order only"
+  },
+  "b_exponent": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form linear least-squares on transformed rates in both engines; differences come from operation order only"
+  },
+  "r_squared": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form linear least-squares on transformed rates in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "reference case, exponential",
+   "arguments": {
+    "first_month": "2020-01",
+    "monthly_oil_rate_bopd": [
+     1000,
+     970,
+     940.9,
+     912.673,
+     885.2928099999999,
+     858.7340256999998,
+     832.9720049289998,
+     807.9828447811298,
+     783.7433594376959,
+     760.2310586545651,
+     737.4241268949281,
+     715.3014030880802,
+     693.8423609954377,
+     673.0270901655746,
+     652.8362774606073,
+     633.2511891367891,
+     614.2536534626854,
+     595.8260438588048,
+     577.9512625430408,
+     560.6127246667495,
+     543.794342926747,
+     527.4805126389446,
+     511.65609725977623,
+     496.3064143419829
+    ],
+    "model": "exponential",
+    "economic_limit_bopd": 50,
+    "max_forecast_months": 600
+   }
+  },
+  {
+   "label": "harmonic, noisy, with shut-in months",
+   "arguments": {
+    "first_month": "2019-11",
+    "monthly_oil_rate_bopd": [
+     2469.9,
+     2327.9,
+     2196.8,
+     2191.3,
+     2123.8,
+     0,
+     2023.3,
+     1913.5,
+     1907.5,
+     1762.2,
+     1676.3,
+     1695.2,
+     1600.1,
+     0,
+     1581.8,
+     1492.5,
+     1437.5,
+     1437.8,
+     1440.7,
+     1378,
+     1369.6,
+     1264,
+     1220.1,
+     1222.8,
+     1248.3,
+     1221.7,
+     1118.3,
+     1125.7,
+     1182.3,
+     1059.8,
+     1063.4,
+     1083.9,
+     1039.3,
+     1005.1,
+     967.4,
+     959
+    ],
+    "model": "harmonic",
+    "economic_limit_bopd": 120,
+    "max_forecast_months": 360
+   }
+  },
+  {
+   "label": "exponential, stops at max_forecast_months",
+   "arguments": {
+    "first_month": "2023-06",
+    "monthly_oil_rate_bopd": [
+     800,
+     792.0398669993344,
+     784.1589386454042,
+     776.3564268388066,
+     768.6315513218585,
+     760.9835396005712,
+     753.4116268673989,
+     745.9150559247586,
+     738.4930771093086,
+     731.1449482169826,
+     723.8699344287676,
+     716.6673082372225
+    ],
+    "model": "exponential",
+    "economic_limit_bopd": 10,
+    "max_forecast_months": 24
+   }
+  },
+  {
+   "label": "exponential across a leap year",
+   "arguments": {
+    "first_month": "2023-11",
+    "monthly_oil_rate_bopd": [
+     5137.25,
+     4924.93,
+     4642.78,
+     4377.62,
+     4439.4,
+     4105.84,
+     4053.97,
+     3841.46,
+     3776.42,
+     3737.04,
+     3585.76,
+     3389.92,
+     3309.16,
+     3194.39,
+     3129.37,
+     2939.89,
+     2883.03,
+     2793.44
+    ],
+    "model": "exponential",
+    "economic_limit_bopd": 200,
+    "max_forecast_months": 480
+   }
+  }
+ ]
+}

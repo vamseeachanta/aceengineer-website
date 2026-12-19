@@ -1,0 +1,103 @@
+{
+ "tool": "propagating_buckle",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "141aa9fad546739326081a121d16454ac96e5be7",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-19",
+  "python": "3.12.16"
+ },
+ "ported_from": [
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_propagating_buckle_pressure",
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_transition_water_depth",
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_water_pressure"
+ ],
+ "outputs": {
+  "propagating_buckle_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "transition_water_depth_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "external_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall, no depth",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16
+   },
+   "expected": {
+    "propagating_buckle_pressure_mpa": 4.528432516036693,
+    "transition_water_depth_m": 450.35504000762717
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall, 200 m (below transition)",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "water_depth_m": 200
+   },
+   "expected": {
+    "propagating_buckle_pressure_mpa": 4.528432516036693,
+    "transition_water_depth_m": 450.35504000762717,
+    "external_pressure_mpa": 2.01105
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall, 600 m (beyond transition)",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "water_depth_m": 600
+   },
+   "expected": {
+    "propagating_buckle_pressure_mpa": 4.528432516036693,
+    "transition_water_depth_m": 450.35504000762717,
+    "external_pressure_mpa": 6.03315
+   }
+  },
+  {
+   "label": "made-up X70, 24 in OD, 1 in wall, 1500 m, density 1030",
+   "arguments": {
+    "outside_diameter_m": 0.6096,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 483,
+    "water_depth_m": 1500,
+    "seawater_density_kg_m3": 1030
+   },
+   "expected": {
+    "propagating_buckle_pressure_mpa": 5.644836825526192,
+    "transition_water_depth_m": 558.6568911776363,
+    "external_pressure_mpa": 15.156450000000001
+   }
+  },
+  {
+   "label": "made-up 0 m depth",
+   "arguments": {
+    "outside_diameter_m": 0.2191,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 413.7,
+    "water_depth_m": 0
+   },
+   "expected": {
+    "propagating_buckle_pressure_mpa": 10.677854205813066,
+    "transition_water_depth_m": 1061.9183218530684,
+    "external_pressure_mpa": 0.0
+   }
+  }
+ ]
+}

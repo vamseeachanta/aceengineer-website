@@ -32,5 +32,6 @@ Each reply from a tool that cites an API or DNV standard carries `method.edition
 | `pipe_combined_loading` | API RP 1111, 2009 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `towline_load` | DNV-ST-N001, 2023 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pipe_pressure_containment_dnv` | DNV-ST-F101, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `slay_strain` | API RP 1111, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 
 Table: `method.edition_basis` by tool on 19 Dec 2026. An edition named in `citations` records the clause numbering the tool uses. It does not show that a later edition gives the same clause or value.

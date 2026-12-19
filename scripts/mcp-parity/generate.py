@@ -378,11 +378,31 @@ def propagating_buckle(a):
     return out
 
 
+def pipe_pressure_containment_dnv(a):
+    from digitalmodel.subsea.pipeline.pipeline_pressure import (
+        PipeMaterial,
+        dnv_burst_resistance,
+        dnv_maop,
+    )
+
+    d, t = a["outside_diameter_m"], a["wall_thickness_m"]
+    mat = PipeMaterial("x", a["smys_mpa"], a["smts_mpa"])
+    kw = {
+        "t_fab_neg": a.get("fabrication_tolerance_pct", 0.0),
+        "t_corr": a.get("corrosion_allowance_m", 0.0),
+        "temp_derating": a.get("temperature_derating_mpa", 0.0),
+    }
+    return {
+        "burst_resistance_mpa": dnv_burst_resistance(d, t, mat, **kw),
+        "maop_mpa": dnv_maop(d, t, mat, a["safety_class"], **kw),
+    }
+
+
 ADAPTERS = {f.__name__: f for f in (
     sn_fatigue_life, weather_window, cathodic_protection_anode_design, decline_and_eur,
     pipe_burst, pipe_collapse, corrosion_capacity, submerged_pipe_weight,
     morison_pipe_loads, mooring_catenary, scatter_workability, stability_weight,
-    sling_tension, propagating_buckle,
+    sling_tension, propagating_buckle, pipe_pressure_containment_dnv,
 )}
 
 

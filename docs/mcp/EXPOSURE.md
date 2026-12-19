@@ -10,7 +10,7 @@ The server opens to outside users in three stages. Stage 1 (internal, now) needs
 
 ## Current state (19 Dec 2026)
 
-- Fifteen read-only tools, no authentication, no outbound calls. Every tool declares `title`, `readOnlyHint: true` and `destructiveHint: false`.
+- Sixteen read-only tools, no authentication, no outbound calls. Every tool declares `title`, `readOnlyHint: true` and `destructiveHint: false`.
 - Rate limit: 300 anonymous POSTs per minute per IPv4 address or IPv6 /64, and 3,000 per minute per API key, counted in memory on each function instance. Counters reset when an instance starts and are not shared between instances or regions, so the limits are per instance, not global. See "Stage 2 access: built" below.
 - The edge rule recommended in `mcp-server/README.md` (Vercel WAF, 300 requests in 60 s per source IP on POST `/api/mcp`) is configured in the Vercel dashboard, not in this repository. Its status is not visible from here.
 - Optional API keys in `Authorization: Bearer <key>`, switched on by the `MCP_API_KEYS` environment variable. Until the owner sets it, every request is anonymous, as before.
@@ -91,7 +91,7 @@ Never log: IP address, user agent, tool arguments, results, input hash, request 
 
 - A scheduled GitHub Actions job runs `npm run mcp:smoke` against the live URL every 6 hours.
 - On a change of result (pass to fail or fail to pass) the job writes `assets/data/mcp-status.json` with `status`, `checked_utc`, `tools_passed` and `tools_total`, and opens or closes a GitHub issue. Writing only on change keeps commits rare.
-- The build renders one line under "Server address": "Status: all 15 tools passed the reference check at 06:00 UTC, 12 Jan 2027." On failure: "Status: N of 15 tools failed the last reference check. Results may be unavailable." No uptime percentage until a month of data exists.
+- The build renders one line under "Server address": "Status: all 16 tools passed the reference check at 06:00 UTC, 12 Jan 2027." On failure: "Status: N of 16 tools failed the last reference check. Results may be unavailable." No uptime percentage until a month of data exists.
 
 ### Invitations
 

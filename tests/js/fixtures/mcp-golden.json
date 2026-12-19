@@ -4178,6 +4178,143 @@
     "smys_mpa": 448.16
    },
    "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m"
+  },
+  {
+   "tool": "pipe_pressure_containment_dnv",
+   "label": "X65, 0.3239 m OD, 0.01905 m wall, no deductions, normal",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.01905,
+    "smys_mpa": 448,
+    "smts_mpa": 531,
+    "safety_class": "normal"
+   },
+   "outcome": {
+    "result": {
+     "burst_resistance_mpa": 62.06651942761443,
+     "maop_mpa": 43.11462410832015,
+     "t1_m": 0.01905,
+     "f_cb_mpa": 430.08,
+     "gamma_sc": 1.138,
+     "d_over_t": 17.00262467191601
+    },
+    "warnings": [],
+    "references": [
+     "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_pressure_containment_dnv",
+   "label": "X65 with 12.5 % tolerance, 3 mm corrosion, 25 MPa design pressure",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.01905,
+    "smys_mpa": 448,
+    "smts_mpa": 531,
+    "safety_class": "normal",
+    "fabrication_tolerance_pct": 12.5,
+    "corrosion_allowance_m": 0.003,
+    "design_pressure_mpa": 25
+   },
+   "outcome": {
+    "result": {
+     "burst_resistance_mpa": 43.761466635913806,
+     "maop_mpa": 30.398984860697162,
+     "t1_m": 0.01366875,
+     "f_cb_mpa": 430.08,
+     "gamma_sc": 1.138,
+     "d_over_t": 17.00262467191601,
+     "design_pressure_to_maop": 0.8223958831047181,
+     "design_pressure_within_maop": true
+    },
+    "warnings": [],
+    "references": [
+     "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_pressure_containment_dnv",
+   "label": "X65 high safety class, 30 MPa de-rating, 40 MPa design pressure",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.01905,
+    "smys_mpa": 448,
+    "smts_mpa": 531,
+    "safety_class": "high",
+    "fabrication_tolerance_pct": 12.5,
+    "corrosion_allowance_m": 0.003,
+    "temperature_derating_mpa": 30,
+    "design_pressure_mpa": 40
+   },
+   "outcome": {
+    "result": {
+     "burst_resistance_mpa": 40.83101128083029,
+     "maop_mpa": 24.676971921547118,
+     "t1_m": 0.01366875,
+     "f_cb_mpa": 401.28,
+     "gamma_sc": 1.308,
+     "d_over_t": 17.00262467191601,
+     "design_pressure_to_maop": 1.6209444224829432,
+     "design_pressure_within_maop": false
+    },
+    "warnings": [],
+    "references": [
+     "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_pressure_containment_dnv",
+   "label": "made-up SMTS-governed, 0.5 m OD, 0.02 m wall, low",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.02,
+    "smys_mpa": 450,
+    "smts_mpa": 500,
+    "safety_class": "low"
+   },
+   "outcome": {
+    "result": {
+     "burst_resistance_mpa": 40.16349698710441,
+     "maop_mpa": 30.353537275149005,
+     "t1_m": 0.02,
+     "f_cb_mpa": 417.3913043478261,
+     "gamma_sc": 1.046,
+     "d_over_t": 25.0
+    },
+    "warnings": [],
+    "references": [
+     "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_pressure_containment_dnv",
+   "label": "refused: wall consumed by allowances",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.005,
+    "smys_mpa": 448,
+    "smts_mpa": 531,
+    "safety_class": "normal",
+    "fabrication_tolerance_pct": 12.5,
+    "corrosion_allowance_m": 0.005
+   },
+   "refused": "Input refused. wall_thickness_m after fabrication_tolerance_pct and corrosion_allowance_m must be positive"
+  },
+  {
+   "tool": "pipe_pressure_containment_dnv",
+   "label": "refused: SMTS below SMYS",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.01905,
+    "smys_mpa": 448,
+    "smts_mpa": 400,
+    "safety_class": "normal"
+   },
+   "refused": "Input refused. smts_mpa must be at least smys_mpa"
   }
  ],
  "review_basis": {
@@ -4195,6 +4332,7 @@
   "scatter_workability": "Generated 2026-12-15 from digitalmodel.marine_ops.installation.operability.weather_window_operability at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 dc7ee0a670c443a35c5e9c3c6fc07bc58bd97a3e2cca9ada87f5338401fc5a25). Each operability_pct comes directly from Python. Counts have Hs rows and Tp columns. Scalar limits use hs_limit_m. For a vector or curve, details[\"tp_range_s\"] holds periods and tp_limits_s holds Hs limits in metres. The code includes equality despite the strict inequality in the docstring. Shape refusals and warnings are tool checks.",
   "stability_weight": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific.",
   "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check.",
-  "propagating_buckle": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure.api_propagating_buckle_pressure, api_transition_water_depth and api_water_pressure at 4f3012b9072661f92afcf6f86ca7c60c75ac5aa4 (module SHA-256 df49468d402d2eadb78b19e426a4930c0f2a6e4325ba2a267e9930f340496ddc). The X65 case follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_propagating_buckle_pressure and test_api_transition_water_depth (p_p about 4.528 MPa, transition depth about 450.4 m). propagating_buckle_pressure_mpa, transition_water_depth_m and external_pressure_mpa come directly from Python. The generator calculated d_over_t as D / t, the ratio as p_e / p_p and depth_exceeds_transition as depth > transition depth. Hand check: 24 x 448.16 x (0.0127 / 0.32385)^2.4 = 4.5284 MPa; 4.5284e6 / (1025 x 9.81) = 450.36 m. The geometry refusal is a tool check. digitalmodel api_propagating_buckle_check divides p_p by DF_PROPAGATION = 1.3; the tool reports unfactored values only."
+  "propagating_buckle": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure.api_propagating_buckle_pressure, api_transition_water_depth and api_water_pressure at 4f3012b9072661f92afcf6f86ca7c60c75ac5aa4 (module SHA-256 df49468d402d2eadb78b19e426a4930c0f2a6e4325ba2a267e9930f340496ddc). The X65 case follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_propagating_buckle_pressure and test_api_transition_water_depth (p_p about 4.528 MPa, transition depth about 450.4 m). propagating_buckle_pressure_mpa, transition_water_depth_m and external_pressure_mpa come directly from Python. The generator calculated d_over_t as D / t, the ratio as p_e / p_p and depth_exceeds_transition as depth > transition depth. Hand check: 24 x 448.16 x (0.0127 / 0.32385)^2.4 = 4.5284 MPa; 4.5284e6 / (1025 x 9.81) = 450.36 m. The geometry refusal is a tool check. digitalmodel api_propagating_buckle_check divides p_p by DF_PROPAGATION = 1.3; the tool reports unfactored values only.",
+  "pipe_pressure_containment_dnv": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance and dnv_maop at 4e63963573d18c323fffb586c0ed4a6ff4483414, the head of digitalmodel PR #5088 (issue #4636 item 1), not yet on main (module SHA-256 fd0660e5ea61e10e0fa5266db4e5b09111b77f6347cafc45343e10bf465e5fef). burst_resistance_mpa and maop_mpa come directly from Python. The generator calculated t1_m as t (1 - tol/100) - t_corr, f_cb_mpa as min((SMYS - f_temp) 0.96, (SMTS - f_temp) 0.96 / 1.15), gamma_sc from the module table, d_over_t as D / t, the ratio as p_d / MAOP and the flag as p_d <= MAOP. Hand check of the first case: f_cb = min(430.08, 443.27) = 430.08 MPa; p_b = 2 x 0.01905 / 0.30485 x 430.08 x 2 / sqrt(3) = 62.0665 MPa; MAOP = 62.0665 / (1.1 x 1.15 x 1.138) = 43.1146 MPa. The same 62.0665 MPa value is pinned in digitalmodel tests/subsea/pipeline/test_pipeline_pressure.py::TestDnvBurstResistance::test_hand_value_x65_12_inch. Refusals are tool checks."
  }
 }

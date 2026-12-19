@@ -8,11 +8,12 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   OPTIONS answers 204 with CORS headers. No sessions, no server-sent events.
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
-- The fifteen read-only tools use public methods and data. They are `sn_fatigue_life`,
+- The sixteen read-only tools use public methods and data. They are `sn_fatigue_life`,
   `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
-  `bsee_production_lookup`, `pipe_burst`, `pipe_collapse`, `propagating_buckle`, `corrosion_capacity`,
+  `bsee_production_lookup`, `pipe_burst`, `pipe_collapse`, `propagating_buckle`,
+  `pipe_pressure_containment_dnv`, `corrosion_capacity`,
   `submerged_pipe_weight`, `morison_pipe_loads`, `mooring_catenary`, `scatter_workability`,
-  `stability_weight` and `sling_tension`. Fourteen calculators adapt digitalmodel functions.
+  `stability_weight` and `sling_tension`. Fifteen calculators adapt digitalmodel functions.
   The BSEE tool reads a bundled snapshot.
   Reference cases and the basis for intentional differences from the ports are in
   `tests/js/fixtures/mcp-golden.json`.
@@ -30,6 +31,11 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `outside_diameter_m`, `wall_thickness_m` and `smys_mpa`; optional `water_depth_m` adds the
   external pressure and its ratio to p_p, and optional `seawater_density_kg_m3` defaults to 1025.
   No propagation design factor is applied.
+- `pipe_pressure_containment_dnv` returns DNV-ST-F101 Section 5 burst resistance p_b(t1) in MPa and
+  MAOP = p_b / (gamma_inc gamma_m gamma_SC) for `safety_class` low, normal or high, as implemented by
+  digitalmodel `dnv_burst_resistance` and `dnv_maop`. Optional `fabrication_tolerance_pct`,
+  `corrosion_allowance_m` and `temperature_derating_mpa` reduce p_b; optional `design_pressure_mpa`
+  adds p_d / MAOP. No external pressure is credited.
 - `corrosion_capacity` estimates remaining burst capacity for one isolated longitudinal
   corrosion defect under internal pressure (DNV-RP-F101 Part B). Supply `outside_diameter_in`,
   `wall_thickness_in`, maximum `defect_depth_in` and axial `defect_length_in` in inches,

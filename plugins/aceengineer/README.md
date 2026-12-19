@@ -4,10 +4,11 @@ Connects Claude Code to the public, read-only AceEngineer MCP server:
 
     https://www.aceengineer.com/api/mcp
 
-The fourteen tools are `sn_fatigue_life` (DNV-RP-C203), `weather_window`, `cathodic_protection_anode_design`
+The fifteen tools are `sn_fatigue_life` (DNV-RP-C203), `weather_window`, `cathodic_protection_anode_design`
 (DNV-RP-B401), `decline_and_eur` (Arps), `bsee_production_lookup` (BSEE OGOR-A),
 `pipe_burst` (unfactored burst pressure, API RP 1111), `pipe_collapse`
-(unfactored collapse pressure without ovality, API RP 1111 Equation (10)), `corrosion_capacity`
+(unfactored collapse pressure without ovality, API RP 1111 Equation (10)), `propagating_buckle`
+(unfactored propagating buckle pressure and transition water depth, API RP 1111 Section 4.3.2), `corrosion_capacity`
 (remaining burst capacity in psi for one corrosion defect, DNV-RP-F101 Part B), `submerged_pipe_weight`
 (net downward weight in N/m, DNV-RP-F109), `morison_pipe_loads` (instantaneous drag,
 inertia, total horizontal force and lift in N/m), `mooring_catenary`

@@ -76,6 +76,8 @@ module.exports = {
   description:
     'Calculate the pressure at the bottom of a static fluid column, p = p_surface + ρ g h, in Pa, MPa, bar and psi, '
     + 'with the column pressure rise ρ g h. SI inputs. The result is absolute only when the surface pressure is absolute. '
+    + 'Supply fluid density in kg/m3, column height in m, gravity in m/s2 and surface pressure in Pa. Screening '
+    + 'result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck: () => null,

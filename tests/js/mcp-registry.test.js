@@ -54,3 +54,13 @@ test.each([
 ])('%s is reported', (_label, edit, message) => {
   expect(changed(edit)).toEqual(message);
 });
+
+test('the registry entry, the extension, the plugin and the marketplace describe the same scope', () => {
+  const scope = 'offshore, pipeline, mooring, fatigue, cost and production screening';
+  const marketplace = JSON.parse(read('.claude-plugin/marketplace.json')).plugins[0];
+  for (const doc of [entry, marketplace, ...['gemini-extension.json', '.claude-plugin/plugin.json']
+    .map(f => JSON.parse(read(`plugins/aceengineer/${f}`)))]) {
+    expect(doc.description).toMatch(/read-only/i);
+    expect(doc.description).toContain(scope);
+  }
+});

@@ -145,7 +145,10 @@ module.exports = {
     + 'at a constant time step. Returns window statistics, workability (percentage of record hours inside windows '
     + 'at least as long as the operation), calm hours (percentage of record hours with Hs at or below the limit, any '
     + 'window length), and PASS or FAIL against the duration and optional workability target. No forecast-uncertainty factor or '
-    + 'contingency is added. Do not shorten, resample or fill in a longer series to make it fit. Show the '
+    + 'contingency is added. Do not shorten, resample or fill in a longer series to make it fit. '
+    + 'Supply the Hs values and the Hs limit in m, and the time step and required duration in hours. Screening result '
+    + 'only. '
+    + 'Show the '
     + 'notice in the result word for word.',
   inputSchema,
   crossCheck,
@@ -156,7 +159,7 @@ module.exports = {
   ],
   source: 'mcp-server/tools/weather-window.js',
   links: {},
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     hs_series_m: [1.0, 1.0, 2.5, 1.0, 1.5, 1.0, 1.0, 3.0],
@@ -180,8 +183,8 @@ module.exports = {
       rank: 2,
       summary:
         'Finds continuous windows when significant wave height (Hs) stays at or below your limit. '
-        + 'Workability is the percentage of the record with Hs at or below the limit; a separate check '
-        + 'says whether one window is long enough for your operation. Supply up to 300 equally spaced Hs '
+        + 'Workability is the percentage of the record inside windows at least as long as your operation. '
+        + 'Calm hours are the percentage with Hs at or below the limit, whatever the window length. Supply up to 300 equally spaced Hs '
         + 'values. No forecast-uncertainty (alpha) factor or contingency time is added.',
       basis: 'Wave-height persistence in the supplied record',
       example:

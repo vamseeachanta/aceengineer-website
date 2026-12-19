@@ -9,9 +9,10 @@ Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, s
 | Claude Desktop | The same claude.ai connector | [3](#3-claude-desktop) |
 | OpenAI Codex CLI | `codex mcp add` or `~/.codex/config.toml` | [4](#4-openai-codex-cli) |
 | Gemini CLI | `gemini mcp add`, `~/.gemini/settings.json` or the extension | [5](#5-gemini-cli) |
-| Any other MCP client | Remote Streamable HTTP URL | [6](#6-generic-mcp-client) |
+| ChatGPT on the web (Business, Enterprise, Edu) | Add a custom MCP server under Plugins | [6](#6-chatgpt) |
+| Any other MCP client | Remote Streamable HTTP URL | [7](#7-generic-mcp-client) |
 
-After any install, ask: "Using the AceEngineer tools, find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical." The expected answer is 57.735 kN per leg. [EXAMPLES.md](EXAMPLES.md) has a worked prompt and result for every tool. To check the server itself, run `npm run mcp:smoke` ([7](#7-check-the-server)).
+After any install, ask: "Using the AceEngineer tools, find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical." The expected answer is 57.735 kN per leg. [EXAMPLES.md](EXAMPLES.md) has a worked prompt and result for every tool. To check the server itself, run `npm run mcp:smoke` ([8](#8-check-the-server)).
 
 Keys and menu paths were checked on 19 Dec 2026 against the documents cited under each section. Re-check them when a client changes its settings screens.
 
@@ -133,7 +134,18 @@ Check: `gemini mcp list` in a terminal, or `/mcp` in a session, shows `aceengine
 
 Sources: [Gemini CLI: extension reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/extensions/reference.md), [Gemini CLI: MCP servers](https://geminicli.com/docs/tools/mcp-server/), read from its source file [`docs/tools/mcp-server.md`](https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md) because the documentation host was not reachable from the build environment.
 
-## 6. Generic MCP client
+## 6. ChatGPT
+
+OpenAI offers custom MCP servers in ChatGPT on the web for Business, Enterprise and Edu workspaces, not in the mobile apps. An administrator may have to create the connection. Developer mode is not needed.
+
+1. Open <https://chatgpt.com/plugins>, select the plus button and then **Add custom MCP server**.
+2. Name: `AceEngineer`. Under **Connection**, enter `https://www.aceengineer.com/api/mcp`. The server needs no authentication.
+3. Read the risk notice, confirm it and select **Create as a plugin**. The discovered tools should match the [/mcp page](https://www.aceengineer.com/mcp/) list.
+4. Install the plugin, start a new conversation, type `@` and select AceEngineer.
+
+Source: [Connecting custom MCP servers in ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+
+## 7. Generic MCP client
 
 | Setting | Value |
 |---|---|
@@ -159,7 +171,7 @@ A GET in a browser returns HTTP 405 with a short JSON description. That is expec
 
 Sources: [MCP specification 2025-11-25, Streamable HTTP transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#streamable-http), read from its source file [`transports.mdx`](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-11-25/basic/transports.mdx); server details in `mcp-server/README.md`.
 
-## 7. Check the server
+## 8. Check the server
 
 ```bash
 npm run mcp:smoke                                  # live endpoint

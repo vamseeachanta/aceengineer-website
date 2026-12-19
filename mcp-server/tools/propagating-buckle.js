@@ -87,7 +87,9 @@ module.exports = {
     'Screen the unfactored propagating buckle pressure p_p of steel pipe in MPa using the digitalmodel implementation of '
     + 'API RP 1111 Section 4.3.2, p_p = 24 SMYS (t/D)^2.4, and the water depth at which hydrostatic pressure equals p_p. '
     + 'With a water depth, also returns the external pressure and its ratio to p_p. No design factor is applied, '
-    + 'so the result does not by itself decide arrestor spacing. Show the notice in the result word for word.',
+    + 'so the result does not by itself decide arrestor spacing. '
+    + 'Supply diameter and wall thickness in m and SMYS in MPa. Water depth in m is optional. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
@@ -98,7 +100,7 @@ module.exports = {
   ],
   source: 'mcp-server/tools/propagating-buckle.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, water_depth_m: 600 },
   // Text for the generated tool lists (see mcp-server/catalog.js).

@@ -89,7 +89,9 @@ module.exports = {
     'Solve the linear wave dispersion relation ω² = g k tanh(k h) for a wave period in s and water depth in m. '
     + 'Returns wave number in rad/m, wavelength in m, phase speed in m/s, h/L, the deep, intermediate or shallow regime '
     + 'and the ratios to the deep- and shallow-water wavelengths. Use it instead of g T²/(2π) in finite depth. '
-    + 'Wave height, current and breaking are not included. Show the notice in the result word for word.',
+    + 'Wave height, current and breaking are not included. '
+    + 'Supply the wave period and the water depth. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck: () => null,
   compute,

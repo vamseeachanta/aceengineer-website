@@ -70,7 +70,9 @@ module.exports = {
   description:
     'Calculate instantaneous drag, inertia, total horizontal force and lift in N/m for a fixed pipe. '
     + 'The Morison equation gives the horizontal force. Supply all three coefficients and simultaneous signed velocity '
-    + 'and acceleration. No cycle peaks are calculated. Show the notice in the result word for word.',
+    + 'and acceleration. No cycle peaks are calculated. '
+    + 'Supply diameter in m, velocity in m/s, acceleration in m/s2 and water density in kg/m3. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck: () => null,
   compute,

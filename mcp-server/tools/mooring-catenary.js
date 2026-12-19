@@ -101,7 +101,10 @@ module.exports = {
     + 'Returns horizontal reach in m, fairlead tension in kN, angle above horizontal in degrees, suspended and grounded lengths '
     + 'and the submerged weight in kN/m used. '
     + 'Warns when the weight is above 700 kg/m, a likely weight in N/m typed as kg/m. '
-    + 'Refuses lines shorter than the suspended arc. Show the notice in the result word for word.',
+    + 'Refuses lines shorter than the suspended arc. '
+    + 'Supply horizontal tension at touchdown in kN, fairlead height above touchdown and line length in m, and '
+    + 'submerged line weight in kg/m. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,

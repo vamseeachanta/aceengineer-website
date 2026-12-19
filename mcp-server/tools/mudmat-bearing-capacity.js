@@ -171,6 +171,8 @@ module.exports = {
     'Screen the ultimate, unfactored bearing capacity of a rectangular mudmat under vertical load, horizontal load and moment with the Brinch Hansen (1970) '
     + 'factors and an effective area, for undrained or drained soil. Returns vertical and sliding capacity in kN, both utilisations, the governing check and '
     + 'the factors used. No safety factor is applied. Layered soil, skirts and settlement are not covered. '
+    + 'Supply plan dimensions and embedment in m, submerged soil unit weight in kN/m3, loads in kN and kNm, and shear '
+    + 'strength in kPa or friction angle in degrees. Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
@@ -178,7 +180,7 @@ module.exports = {
   portedFrom: ['digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity'],
   source: 'mcp-server/tools/mudmat-bearing-capacity.js',
   links: {},
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     width_b_m: 4, length_l_m: 8, embedment_depth_m: 0.5, condition: 'undrained', submerged_unit_weight_kn_m3: 6,

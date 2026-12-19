@@ -143,6 +143,7 @@ module.exports = {
     + 'producer price indices: oil and gas field machinery, and drilling oil and gas wells, in equal weights. '
     + `Both years are measured against ${REFERENCE_YEAR}, whose index values are part-year and provisional. Returns the factor, the `
     + 'restated amount and every index value used. Reads a table shipped with the server; nothing is fetched at run time. '
+    + 'Supply the amount in USD, its money year and the year wanted. Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,

@@ -98,6 +98,8 @@ module.exports = {
     'Screen the unfactored characteristic external collapse pressure in MPa of steel pipe with initial ovality. '
     + 'Solves the cubic collapse interaction equation (EPRG 2022 Equation (3)) for its first positive root and '
     + 'returns the elastic and plastic collapse components and D/t. No design factors are applied. '
+    + 'Supply diameter and wall thickness in m, SMYS and elastic modulus in MPa, the Poisson ratio, and ovality as a '
+    + 'fraction (0.005 for 0.5 %). Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,

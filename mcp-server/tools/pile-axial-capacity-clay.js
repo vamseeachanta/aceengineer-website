@@ -78,6 +78,8 @@ module.exports = {
     'Screen the ultimate, unfactored axial capacity of a driven pile in one clay layer with the API RP 2GEO Section 8.1.3 alpha method. '
     + 'Returns shaft friction, end bearing and total capacity in kN, with alpha and the unit values. End bearing uses the gross tip area '
     + '(closed-ended or fully plugged pile). Layered soil, sand and unplugged piles are not covered. '
+    + 'Supply outside diameter and embedded length in m, and undrained shear strength and effective overburden stress '
+    + 'in kPa. Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck: () => null,
@@ -85,7 +87,7 @@ module.exports = {
   portedFrom: ['digitalmodel.geotechnical.pile_capacity.alpha_method_capacity'],
   source: 'mcp-server/tools/pile-axial-capacity-clay.js',
   links: {},
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { outside_diameter_m: 1, embedded_length_m: 30, undrained_shear_strength_kpa: 60, effective_overburden_kpa: 150 },
   // Text for the generated tool lists (see mcp-server/catalog.js).

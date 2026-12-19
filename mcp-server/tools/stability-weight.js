@@ -111,6 +111,8 @@ module.exports = {
   description:
     'Screen DNV-RP-F109 §3.6.2 absolute static stability using extreme-cycle peaks, friction and a safety factor. '
     + 'Returns required submerged weight and margin in N/m, governing check and both utilisations. '
+    + 'Supply the submerged weight and the peak horizontal and lift forces in N/m, the pipe-soil friction coefficient '
+    + 'and the safety factor. Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
@@ -118,7 +120,7 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin'],
   source: 'mcp-server/tools/stability-weight.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-f109-on-bottom-stability.html` },
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     submerged_weight_n_per_m: 600, horizontal_peak_n_per_m: 200, lift_peak_n_per_m: 100, mu_soil: 0.5, gamma_sc: 1.25,

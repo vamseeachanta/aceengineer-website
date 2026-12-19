@@ -42,7 +42,7 @@ methodologyLinkText: "Engineering methodology"
 </tbody>
 </table>
 </div>
-<p>Each successful tool result includes the notice "Screening result. Verify with a qualified engineer before use." The server asks the assistant to display it. If an input falls outside a tool's range, the server returns the validation rule.</p>
+<p>Each successful tool result includes the notice "Screening result. Verify with a qualified engineer before use." The server asks the assistant to display it. A result that cites a design standard also says which edition it follows, or that the edition was not established. If an input falls outside a tool's range, the server returns the validation rule.</p>
 
 <h2 id="add">Add the server to your assistant</h2>
 <p><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/INSTALL.md">Install steps for every client</a>, including Gemini CLI and generic MCP clients.</p>
@@ -62,11 +62,12 @@ methodologyLinkText: "Engineering methodology"
 <p>Availability depends on your plan and workspace permissions. A managed workspace may require an administrator to add the connector. <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude connector guide</a>.</p>
 
 <h3>ChatGPT</h3>
-<p>At the time of writing, the setup steps for ChatGPT on the web depend on your account and workspace permissions.</p>
+<p>OpenAI offers custom MCP servers in ChatGPT on the web for Business, Enterprise and Edu workspaces. An administrator may have to create the connection. Developer mode is not needed.</p>
 <ol>
-<li>In <strong>Settings</strong>, look for Apps and Connectors. If that section is available, enable <strong>Developer mode</strong> if required and create a custom connector. If you see Plugins instead, add a custom MCP server there. That route does not require Developer mode.</li>
-<li>Name the connection <strong>AceEngineer</strong>, enter <code>https://www.aceengineer.com/api/mcp</code> as the server URL and select <strong>No authentication</strong>.</li>
-<li>Review the trust notice, create the connection, and check that it lists {{{ mcp.count }}} tools. Select AceEngineer in a chat to use them.</li>
+<li>Open <a href="https://chatgpt.com/plugins">Plugins</a>, select the plus button and then <strong>Add custom MCP server</strong>.</li>
+<li>Name the connection <strong>AceEngineer</strong> and enter <code>https://www.aceengineer.com/api/mcp</code> under <strong>Connection</strong>. The server needs no authentication.</li>
+<li>Read the risk notice, confirm it and select <strong>Create as a plugin</strong>. Check that it lists {{{ mcp.count }}} tools.</li>
+<li>Install the plugin, start a new conversation, type @ and select AceEngineer.</li>
 </ol>
 <p>All {{{ mcp.count }}} tools declare read-only annotations. Clients that honor them can skip write confirmations. Your client and workspace control the prompts you see. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI connection guide</a>.</p>
 
@@ -90,7 +91,7 @@ url = "https://www.aceengineer.com/api/mcp"</code></pre>
 <p>Calculations run on the server and the BSEE table ships with it. The application log records, for each tool call, the tool name, the access tier, the duration, whether it succeeded and a short keyed hash of the client network address that changes daily and cannot be turned back into the address. It does not record inputs, results or headers. A successful result includes a SHA-256 checksum of the inputs for reproducibility. The server keeps temporary rate-limit counters, and the hosting platform keeps its own request logs. Use public or non-confidential inputs.</p>
 
 <h2 id="source">Source</h2>
-<p>The calculation tools adapt methods from digitalmodel. Numerical reference cases are checked to within 10⁻⁹ relative tolerance. The fixtures identify corrections to the original ports. Production lookups use the bundled BSEE snapshot. <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/mcp-server">Server source</a> · <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/tests/js/fixtures/mcp-golden">Reference cases</a> · <a href="https://github.com/vamseeachanta/digitalmodel">digitalmodel</a></p>
+<p>The calculation tools adapt methods from digitalmodel, and the cost escalation tool from worldenergydata. Numerical reference cases are checked to within 10⁻⁹ relative tolerance. The fixtures identify corrections to the original ports. Production lookups use the bundled BSEE snapshot. <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/mcp-server">Server source</a> · <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/tests/js/fixtures/mcp-golden">Reference cases</a> · <a href="https://github.com/vamseeachanta/digitalmodel">digitalmodel</a></p>
 <include src="partials/scope-invitation.html">
 </include>
 </div>

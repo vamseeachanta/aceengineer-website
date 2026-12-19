@@ -72,14 +72,17 @@ module.exports = {
   description:
     'Screen remaining burst capacity in psi for one isolated longitudinal corrosion defect using the digitalmodel '
     + 'implementation of DNV-RP-F101 Part B. Returns unfactored and intact pressures, relative depth d/t and length '
-    + 'correction factor Q. Refuses d/t > 0.85. Show the notice in the result word for word.',
+    + 'correction factor Q. Refuses d/t > 0.85. '
+    + 'Supply pipe diameter, wall thickness, defect depth and defect length in inches and SMTS in psi. Screening '
+    + 'result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
   portedFrom: ['digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect'],
   source: 'mcp-server/tools/corrosion-capacity.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { outside_diameter_in: 30, wall_thickness_in: 0.375, defect_depth_in: 0.15, defect_length_in: 8, smts_psi: 66700 },
   // Text for the generated tool lists (see mcp-server/catalog.js).

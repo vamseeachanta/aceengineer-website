@@ -61,6 +61,7 @@ module.exports = {
   description:
     'Calculate the free thermal growth of an unrestrained length in m and mm from ΔL = L α ΔT, with the thermal strain. '
     + 'Negative temperature change gives shortening. No restraint, friction or buckling is included. '
+    + 'Supply length in m, expansion coefficient in 1/°C and temperature change in °C. Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck: () => null,

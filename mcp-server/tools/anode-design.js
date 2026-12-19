@@ -262,7 +262,10 @@ module.exports = {
     + 'net anode mass, anode resistance and the number of anodes, taken as the largest of '
     + 'the mass, initial-current and final-current cases. Current densities and breakdown factors are '
     + 'inputs, not looked up. For a flange, give the exposed area of both flanges and their bolting. This '
-    + 'is not a flange strength or leak check. Show the notice in the result word for word.',
+    + 'is not a flange strength or leak check. '
+    + 'Supply the area in m2, current densities in mA/m2, design life in years, seawater resistivity in ohm m, the '
+    + 'B401 edition, and the anode mass in kg and dimensions in m. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
@@ -274,7 +277,8 @@ module.exports = {
   ],
   source: 'mcp-server/tools/anode-design.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-b401-cathodic-protection.html` },
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: digitalmodel b401_tables.py records a check of the value tables against each edition, but no
+  // record covers the resistance formulas and depletion clauses that the tool also cites.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     component: 'structure',

@@ -8,11 +8,11 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   OPTIONS answers 204 with CORS headers. No sessions, no server-sent events.
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
-- The fourteen read-only tools use public methods and data. They are `sn_fatigue_life`,
+- The fifteen read-only tools use public methods and data. They are `sn_fatigue_life`,
   `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
   `bsee_production_lookup`, `pipe_burst`, `pipe_collapse`, `corrosion_capacity`,
-  `submerged_pipe_weight`, `morison_pipe_loads`, `mooring_catenary`, `scatter_workability`,
-  `stability_weight` and `sling_tension`. Thirteen calculators adapt digitalmodel functions.
+  `submerged_pipe_weight`, `morison_pipe_loads`, `pipe_wall_thickness`, `mooring_catenary`, `scatter_workability`,
+  `stability_weight` and `sling_tension`. Fourteen calculators adapt digitalmodel functions.
   The BSEE tool reads a bundled snapshot.
   Reference cases and the basis for intentional differences from the ports are in
   `tests/js/fixtures/mcp-golden.json`.
@@ -39,6 +39,13 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   at the same instant. The Morison equation uses drag and inertia coefficients `cd` and
   `cm`. A separate quadratic lift term uses `cl`. Supply all three coefficients.
   A single sample cannot establish the extreme-cycle peaks required by `stability_weight`.
+- `pipe_wall_thickness` compares the required wall of one straight pipe under internal pressure
+  across ASME B31.1, B31.3, B31.4 and B31.8. Supply `design_pressure_mpa`, `outside_diameter_mm`,
+  `corrosion_allowance_mm`, `mill_undertolerance_fraction` and one block per code: `b31_1` and
+  `b31_3` take the tabulated allowable stress at temperature, E, W and y (with `smts_mpa`);
+  `b31_4` and `b31_8` take the design factor F, joint factor E and, for B31.8, temperature
+  derating T (with `smys_mpa`). Each code returns the pressure design thickness, the nominal
+  wall to order and its stress basis. No edition of B31.1, B31.4 or B31.8 was checked.
 - `mooring_catenary` takes horizontal tension `H` in kN, fairlead `height` above touchdown
   and total `length` in m, and submerged `weight` in kg/m. It returns horizontal reach,
   fairlead tension and angle, and suspended and grounded lengths. The line must be

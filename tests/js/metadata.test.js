@@ -486,6 +486,15 @@ describe('offshore wind article', () => {
       expect(figures[0].querySelector(`a[href$="infographics/offshore-wind-part-${key.toLowerCase()}.png"]`)).not.toBeNull();
     });
 
+  test.each(Object.keys(PARTS))('%s closes with three to five lines on continual improvement', key => {
+    const section = docOf(key).querySelector('section[aria-labelledby="next"] + section[aria-labelledby="improve"]');
+    expect(section.querySelector('h2').textContent).toBe('Continual improvement');
+    const lines = section.querySelectorAll('li').length;
+    expect(lines).toBeGreaterThanOrEqual(3);
+    expect(lines).toBeLessThanOrEqual(5);
+    expect(section.querySelector('a[href="mailto:support@aceengineer.com"]')).not.toBeNull();
+  });
+
   test('the lead post names every other part and every appendix', () => {
     const hrefs = [...docOf('1A').querySelectorAll('section[aria-labelledby="next"] a')].map(a => a.getAttribute('href'));
     expect(hrefs).toEqual([...Object.values(PARTS).slice(1), ...Object.values(APPENDICES)].map(slug => `${slug}.html`));
@@ -495,7 +504,7 @@ describe('offshore wind article', () => {
     const here = pageOf(key);
     for (const a of docOf(key).querySelectorAll('article a[href]')) {
       const href = a.getAttribute('href');
-      if (/^https?:/.test(href)) continue;
+      if (/^(https?|mailto):/.test(href)) continue;
       const [file, hash] = href.split('#');
       const target = file ? path.posix.join(path.posix.dirname(here), file) : here;
       if (!target.endsWith('.html')) {

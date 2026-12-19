@@ -1,0 +1,123 @@
+{
+ "tool": "morison_pipe_loads",
+ "review_basis": "Generated 2026-12-17 from digitalmodel.subsea.on_bottom_stability.simplified.hydrodynamic_loads at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 4cd7fbcfc9862c75b49e4b7677a703ad86ffc4ae34fb47523047bb8faa8aac6b). The coated pipe case follows tests/test_on_bottom_stability.py::TestHydrodynamicLoads::test_drag_and_inertia_forces. All four instantaneous forces in N/m come directly from Python. Lift is separate from the signed Morison sum. Screening bounds, numeric checks, warning and refusal wording are tool specific.",
+ "cases": [
+  {
+   "label": "coated pipe from the on-bottom stability test",
+   "arguments": {
+    "coated_diameter_m": 0.4239,
+    "water_velocity_m_s": 1,
+    "water_acceleration_m_s2": 0.5,
+    "water_density_kg_m3": 1025,
+    "cd": 0.7,
+    "cm": 3.29,
+    "cl": 0.9
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": 152.074125,
+     "inertia_n_per_m": 237.96138182644256,
+     "total_horizontal_n_per_m": 390.03550682644254,
+     "lift_n_per_m": 195.523875
+    },
+    "warnings": [
+     "The stability_weight tool requires extreme-cycle peaks. A single sample cannot establish them."
+    ],
+    "references": [
+     "Morison equation for drag and inertia, with separate quadratic lift (digitalmodel hydrodynamic_loads)"
+    ]
+   }
+  },
+  {
+   "label": "reverse flow with opposing inertia",
+   "arguments": {
+    "coated_diameter_m": 0.6,
+    "water_velocity_m_s": -1.5,
+    "water_acceleration_m_s2": 0.4,
+    "water_density_kg_m3": 1000,
+    "cd": 1.2,
+    "cm": 2,
+    "cl": 0.8
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": -810.0,
+     "inertia_n_per_m": 226.19467105846508,
+     "total_horizontal_n_per_m": -583.805328941535,
+     "lift_n_per_m": 540.0
+    },
+    "warnings": [
+     "The stability_weight tool requires extreme-cycle peaks. A single sample cannot establish them."
+    ],
+    "references": [
+     "Morison equation for drag and inertia, with separate quadratic lift (digitalmodel hydrodynamic_loads)"
+    ]
+   }
+  },
+  {
+   "label": "negative acceleration at zero velocity",
+   "arguments": {
+    "coated_diameter_m": 0.5,
+    "water_velocity_m_s": 0,
+    "water_acceleration_m_s2": -1.25,
+    "water_density_kg_m3": 1025,
+    "cd": 0.9,
+    "cm": 2,
+    "cl": 0.9
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": 0.0,
+     "inertia_n_per_m": -503.1456984264903,
+     "total_horizontal_n_per_m": -503.1456984264903,
+     "lift_n_per_m": 0.0
+    },
+    "warnings": [
+     "The stability_weight tool requires extreme-cycle peaks. A single sample cannot establish them."
+    ],
+    "references": [
+     "Morison equation for drag and inertia, with separate quadratic lift (digitalmodel hydrodynamic_loads)"
+    ]
+   }
+  },
+  {
+   "label": "steady flow with zero lift coefficient",
+   "arguments": {
+    "coated_diameter_m": 0.5,
+    "water_velocity_m_s": 2,
+    "water_acceleration_m_s2": 0,
+    "water_density_kg_m3": 1000,
+    "cd": 1,
+    "cm": 2,
+    "cl": 0
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": 1000.0,
+     "inertia_n_per_m": 0.0,
+     "total_horizontal_n_per_m": 1000.0,
+     "lift_n_per_m": 0.0
+    },
+    "warnings": [
+     "The stability_weight tool requires extreme-cycle peaks. A single sample cannot establish them."
+    ],
+    "references": [
+     "Morison equation for drag and inertia, with separate quadratic lift (digitalmodel hydrodynamic_loads)"
+    ]
+   }
+  },
+  {
+   "label": "negative lift coefficient",
+   "arguments": {
+    "coated_diameter_m": 0.5,
+    "water_velocity_m_s": 1,
+    "water_acceleration_m_s2": 0,
+    "water_density_kg_m3": 1000,
+    "cd": 1,
+    "cm": 2,
+    "cl": -0.1
+   },
+   "refused": "Input refused. cl: must be at least 0"
+  }
+ ]
+}

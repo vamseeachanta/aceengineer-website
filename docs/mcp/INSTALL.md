@@ -1,6 +1,6 @@
 # Install the AceEngineer MCP server
 
-Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, stateless, JSON replies. No sign-in, API key or header. Nineteen read-only tools.
+Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, stateless, JSON replies. No sign-in, API key or header. All tools are read-only; `tools/list` and the [/mcp page](https://www.aceengineer.com/mcp/) give the current list.
 
 | Client | Fastest route | Section |
 |---|---|---|
@@ -33,7 +33,7 @@ Claude Code: run `/mcp` in a session. The server appears in the claude.ai sectio
 
 From a terminal, Claude Code v2.1.330 or later can create the same account connector: `claude mcp add --web aceengineer https://www.aceengineer.com/api/mcp`. Complete the step it opens in claude.ai.
 
-Do not also install the plugin from section 2 in an account that has the connector. Claude Code would list the same nineteen tools twice.
+Do not also install the plugin from section 2 in an account that has the connector. Claude Code would list every tool twice.
 
 Sources: [Add a connector that isn't in the directory](https://claude.com/docs/connectors/custom/remote-mcp), [Claude Code MCP: Use MCP servers from claude.ai](https://code.claude.com/docs/en/mcp#use-mcp-servers-from-claude-ai).
 
@@ -65,7 +65,7 @@ Alternative without the plugin. Run in a terminal. `--scope user` makes the serv
 claude mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp
 ```
 
-Check: `claude mcp list` in a terminal, or `/mcp` in a session, shows `aceengineer` as connected with nineteen tools. A JSON entry with `url` and no `type` is a configuration error. `streamable-http` is accepted as an alias for `http`.
+Check: `claude mcp list` in a terminal, or `/mcp` in a session, shows `aceengineer` as connected with every tool in the [/mcp page](https://www.aceengineer.com/mcp/) list. A JSON entry with `url` and no `type` is a configuration error. `streamable-http` is accepted as an alias for `http`.
 
 Sources: [Claude Code MCP](https://code.claude.com/docs/en/mcp), [Create a marketplace](https://code.claude.com/docs/en/plugin-marketplaces), [Plugin manifest reference](https://code.claude.com/docs/en/plugins-reference).
 
@@ -129,7 +129,7 @@ Install from the cloned folder, not from the GitHub URL: Gemini CLI looks for th
 
 Use `httpUrl`, not `url`. In Gemini CLI `url` selects the older SSE transport, which this server does not serve. Leave `trust` at its default, `false`, so Gemini asks before each tool call.
 
-Check: `gemini mcp list` in a terminal, or `/mcp` in a session, shows `aceengineer` as CONNECTED with nineteen tools.
+Check: `gemini mcp list` in a terminal, or `/mcp` in a session, shows `aceengineer` as CONNECTED with every tool in the [/mcp page](https://www.aceengineer.com/mcp/) list.
 
 Sources: [Gemini CLI: extension reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/extensions/reference.md), [Gemini CLI: MCP servers](https://geminicli.com/docs/tools/mcp-server/), read from its source file [`docs/tools/mcp-server.md`](https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md) because the documentation host was not reachable from the build environment.
 
@@ -166,7 +166,7 @@ npm run mcp:smoke                                  # live endpoint
 npm run mcp:smoke -- http://127.0.0.1:3000/api/mcp # any other endpoint
 ```
 
-The script sends `initialize`, `server/discover` and `tools/list`, then calls each tool once with the first result case for that tool in `tests/js/fixtures/mcp-golden.json`. Results must match the fixture within 10⁻⁹ relative. It prints one PASS or FAIL line per check and per tool and exits 0 when all pass, 1 on any failure and 2 when the endpoint cannot be reached. Behind an HTTPS proxy, run it with `NODE_USE_ENV_PROXY=1` (Node 22.21 or later).
+The script sends `initialize`, `server/discover` and `tools/list`, then calls each tool once with the first result case for that tool in `tests/js/fixtures/mcp-golden/<tool>.json`. Results must match the fixture within 10⁻⁹ relative. It prints one PASS or FAIL line per check and per tool and exits 0 when all pass, 1 on any failure and 2 when the endpoint cannot be reached. Behind an HTTPS proxy, run it with `NODE_USE_ENV_PROXY=1` (Node 22.21 or later).
 
 For every reference case rather than one per tool, run `node scripts/mcp-live-check.js`.
 

@@ -99,4 +99,29 @@ module.exports = {
   source: 'mcp-server/tools/propagating-buckle.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
   example: { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, water_depth_m: 600 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 15,
+    instructions: {
+      rank: 9,
+      text: 'unfactored propagating buckle pressure and transition water depth',
+    },
+    label: {
+      rank: 9,
+      text: 'propagating buckle',
+    },
+    page: {
+      rank: 8,
+      summary:
+        'Unfactored propagating buckle pressure in MPa, p<sub>p</sub> = 24 SMYS (t/D)<sup>2.4</sup>, '
+        + 'and the water depth at which hydrostatic pressure on an empty pipe equals it. With a water '
+        + 'depth, the result adds the external pressure and its ratio to p<sub>p</sub>. No design factor '
+        + 'is applied, so the result does not by itself set arrestor spacing.',
+      basis: 'API RP 1111 Section 4.3.2 as implemented by digitalmodel',
+      example:
+        'For an empty steel pipe with an outside diameter of 0.32385 m, a wall thickness of 0.0127 m '
+        + 'and SMYS of 448.16 MPa, what is the unfactored propagating buckle pressure in MPa? At what '
+        + 'water depth does hydrostatic pressure reach it, and how does 600 m of water compare?',
+    },
+  },
 };

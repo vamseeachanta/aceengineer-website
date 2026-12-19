@@ -6,14 +6,14 @@ time, pulls each dataset from the Hugging Face **datasets-server** `/rows` API, 
 renders one indexable page per capability under `/capabilities/`.
 
 > **The going-forward contract.** Adding a new algorithm to the website is two steps:
-> 1. **Publish** its results as a Hugging Face dataset (use the `hf-dataset-publishing`
->    skill in `workspace-hub`).
+> 1. **Publish** its results as a Hugging Face dataset with the dataset tables
+>    that the Schema section below describes.
 > 2. **Register** it — add one entry to `config/capabilities.yaml`.
 >
 > CI validates every entry (see [C7](https://github.com/vamseeachanta/aceengineer-website/issues/54)).
 > No per-algorithm website code is required.
 >
-> Epic: [workspace-hub#3485](https://github.com/vamseeachanta/workspace-hub/issues/3485).
+> Epic: workspace-hub #3485.
 
 ## Why Hugging Face + build-time
 
@@ -23,7 +23,7 @@ renders one indexable page per capability under `/capabilities/`.
   makes it **resilient to HF downtime** (a committed last-good snapshot survives an
   outage — see [C2](https://github.com/vamseeachanta/aceengineer-website/issues/50)).
 - Freshness comes from **rebuild-on-publish**: publishing a dataset pings a Vercel Deploy
-  Hook ([C5](https://github.com/vamseeachanta/workspace-hub/issues/3488)). An optional
+  Hook (C5, workspace-hub #3488). An optional
   client-side "refresh to latest" is progressive enhancement only
   ([C6](https://github.com/vamseeachanta/aceengineer-website/issues/53)).
 

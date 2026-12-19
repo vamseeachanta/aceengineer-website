@@ -72,4 +72,24 @@ module.exports = {
   source: 'mcp-server/tools/snapback-energy.js',
   links: {},
   example: { line_load_t: 100, line_length_m: 50, line_mbl_t: 200, elongation_at_break_percent: 20 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    instructions: {
+      text: 'elastic snap-back energy of a loaded line',
+    },
+    label: {
+      text: 'line snap-back energy',
+      intro: 'calculate the snap-back energy of a loaded line',
+    },
+    page: {
+      summary:
+        'Elastic energy in kJ stored in a loaded towline or mooring line when it parts, with the line '
+        + 'stretch. For comparing lines and loads. It gives no snap-back zone, recoil speed or safe '
+        + 'distance.',
+      basis: 'Linear spring energy',
+      example:
+        'A towline parts at a load of 100 t. It is 50 m long, has a minimum breaking load of 200 t and '
+        + 'stretches 20 percent at break. How much elastic energy does it release?',
+    },
+  },
 };

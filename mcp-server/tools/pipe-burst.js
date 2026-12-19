@@ -79,4 +79,29 @@ module.exports = {
   source: 'mcp-server/tools/pipe-burst.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
   example: { outside_diameter_m: 0.46875, wall_thickness_m: 0.03125, smys_mpa: 448.16, smts_mpa: 530.9 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 6,
+    instructions: {
+      rank: 7,
+      text: 'unfactored pipe burst pressure',
+    },
+    label: {
+      rank: 7,
+      text: 'pipe burst',
+      intro: 'estimate pipe burst, collapse or propagating buckle pressure',
+    },
+    page: {
+      rank: 6,
+      summary:
+        'Unfactored pipe burst pressure in MPa from outside diameter D, wall thickness t, SMYS and '
+        + 'SMTS. The calculation uses the thick-wall form at D/t &le; 15 and the thin-wall form above '
+        + '15. It does not calculate allowable pressure.',
+      basis: 'API RP 1111 Section 4.3.1 as implemented by digitalmodel',
+      example:
+        'Using AceEngineer, estimate the burst pressure in MPa for a steel pipe with an outside '
+        + 'diameter of 0.46875 m, a wall thickness of 0.03125 m, SMYS of 448.16 MPa and SMTS of 530.9 '
+        + 'MPa. Which formula applies at D/t = 15?',
+    },
+  },
 };

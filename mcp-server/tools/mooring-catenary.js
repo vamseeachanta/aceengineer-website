@@ -97,4 +97,31 @@ module.exports = {
   source: 'mcp-server/tools/mooring-catenary.js',
   links: { related_demo: `${SITE}/demos/mooring.html` },
   example: { H: 500, height: 100, length: 500, weight: 100 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 8,
+    instructions: {
+      rank: 1000,
+      text: 'mooring catenary reach, tension and angle',
+    },
+    label: {
+      rank: 14,
+      text: 'mooring',
+      intro: 'analyse a mooring line',
+    },
+    page: {
+      rank: 12,
+      summary:
+        'Horizontal reach from touchdown to the fairlead, fairlead tension and angle above horizontal '
+        + 'for a uniform, inextensible mooring line. The tool checks that the line is long enough for '
+        + 'the suspended arc and reports how much rests on the seabed.',
+      basis:
+        '<a href="https://phys.libretexts.org/@go/page/92208">Physics LibreTexts §19.3, The '
+        + 'Catenary</a>',
+      example:
+        'A 500 m mooring line weighs 100 kg/m in water. The fairlead is 100 m above touchdown and the '
+        + 'horizontal tension is 500 kN. What are the horizontal reach, fairlead tension and angle above '
+        + 'horizontal? How much line rests on the seabed?',
+    },
+  },
 };

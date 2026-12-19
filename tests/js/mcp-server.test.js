@@ -4,6 +4,7 @@
  * The fixture records the digitalmodel baseline and independent reference
  * calculations for the corrected engineering cases.
  */
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { Readable } = require('stream');
@@ -157,7 +158,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test('tools/list offers the eighteen read-only tools with schemas and annotations', () => {
+  test('tools/list offers the nineteen read-only tools with schemas and annotations', () => {
     const { json } = post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = json.result.tools;
     expect(tools.map(t => t.name)).toEqual([
@@ -167,6 +168,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
       'current_drag',
       'tank_sloshing_period',
       'wind_lcoe',
+      'cost_escalation_factor',
     ]);
     for (const tool of tools) {
       expect(tool.inputSchema.type).toBe('object');
@@ -278,7 +280,7 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
   test('tools/list and tools/call carry resultType', () => {
     const list = post(request('tools/list'), { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/list' }).json.result;
     expect(list.resultType).toBe('complete');
-    expect(list.tools).toHaveLength(18);
+    expect(list.tools).toHaveLength(19);
     expect(list.tools.map(t => t.name)).toContain('morison_pipe_loads');
     expect(list.tools.map(t => t.name)).toContain('sling_tension');
     expect(list.tools.map(t => t.name)).toContain('corrosion_capacity');
@@ -558,6 +560,16 @@ const BAD_INPUTS = {
     ['text capital cost', a => { a.capex_usd_per_kw = '5411'; }, /capex_usd_per_kw: must be a number/],
     ['null operating cost', a => { a.opex_usd_per_kw_yr = null; }, /opex_usd_per_kw_yr: must not be null/],
   ],
+  cost_escalation_factor: [
+    ['missing amount', a => { delete a.amount_usd; }, /amount_usd: field required/],
+    ['missing target year', a => { delete a.target_year; }, /target_year: field required/],
+    ['currency', a => { a.currency = 'GBP'; }, /unknown field/],
+    ['negative amount', a => { a.amount_usd = -1; }, /amount_usd: must be at least 0/],
+    ['year before coverage', a => { a.base_year = 1997; }, /base_year: must be at least 1998/],
+    ['year after coverage', a => { a.target_year = 2027; }, /target_year: must be at most 2026/],
+    ['fraction of a year', a => { a.base_year = 2010.5; }, /base_year: must be a whole number/],
+    ['year as text', a => { a.base_year = '2010'; }, /base_year: must be a whole number/],
+  ],
 };
 
 describe('tools/call refuses bad input with a clear tool error', () => {
@@ -597,6 +609,7 @@ describe('tools/call refuses bad input with a clear tool error', () => {
     ['current_drag', 'current_speed_m_s'],
     ['propagating_buckle', 'water_depth_m'],
     ['wind_lcoe', 'capex_usd_per_kw'],
+    ['cost_escalation_factor', 'amount_usd'],
   ])('%s refuses a JSON number that overflows binary64', (name, field) => {
     const args = golden.cases.find(c => c.tool === name).arguments;
     const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call',
@@ -880,6 +893,41 @@ describe('result envelope', () => {
     expect(() => tool.compute({ ...tool.example, capex_usd_per_kw: NaN })).toThrow(/numeric range/);
   });
 
+  test('cost_escalation_factor is reciprocal, names its engine and uses only the two public series', () => {
+    const { call } = server();
+    const run = (amount_usd, base_year, target_year) => call('cost_escalation_factor', { amount_usd, base_year, target_year }).structuredContent;
+    const forward = run(1000000, 2010, 2020);
+    // Hand check with the 2010, 2020 and 2026 annual means of the machinery and drilling indices.
+    const toReference = (machinery, drilling) => 0.5 * (336.447 / machinery) + 0.5 * (400.1825 / drilling);
+    expect(forward.result.factor).toBeCloseTo(toReference(247.05, 325.9333) / toReference(269.5417, 313.95), 12);
+    expect(forward.result.factor * run(1, 2020, 2010).result.factor).toBeCloseTo(1, 12);
+    expect(forward.code.ported_from).toEqual({
+      package: 'worldenergydata', functions: ['worldenergydata.cost.escalation_mcp.mcp_tool'],
+    });
+    expect(forward.result.source.series.map(s => s.series_id)).toEqual(['PCU333132333132', 'PCU213111213111']);
+    expect(forward.warnings).toEqual([expect.stringMatching(/2026.*provisional/)]);
+    const same = run(5, 2012, 2012);
+    expect(same.result).toMatchObject({ factor: 1, amount_usd: 5 });
+    expect(same.warnings).toEqual([]);
+  });
+
+  test('cost_escalation_factor refuses an altered or incomplete price index table', () => {
+    const tool = TOOLS.find(t => t.name === 'cost_escalation_factor');
+    const data = name => fs.readFileSync(path.join(ROOT, 'mcp-server', 'data', name), 'utf8').replace(/\r\n/g, '\n');
+    const csv = data('cost_escalation_ppi_snapshot.csv');
+    const sidecar = JSON.parse(data('cost_escalation_ppi_snapshot.json'));
+    const hashed = text => ({ ...sidecar, csv_sha256: crypto.createHash('sha256').update(text).digest('hex') });
+    expect(tool.parseTable(csv, sidecar).index.size).toBe(58);
+    expect(csv).not.toMatch(/ucci/i); // licensed index, never bundled
+    expect(() => tool.parseTable(csv.replace('154.6', '154.7'), sidecar)).toThrow(/sha256/);
+    const lines = csv.trimEnd().split('\n');
+    for (const [text, message] of [
+      [lines.slice(0, -1).join('\n'), /cover every year/],
+      [[...lines, lines[1]].join('\n'), /invalid or repeated/],
+      [csv.replace('index_ppi_drilling', 'index_other'), /invalid or repeated/],
+    ]) expect(() => tool.parseTable(text, hashed(text))).toThrow(message);
+  });
+
   test('sling_tension identifies its static basis and centered load restriction', () => {
     const tool = TOOLS.find(t => t.name === 'sling_tension');
     const envelope = server().call(tool.name, tool.example).structuredContent;
@@ -1023,7 +1071,7 @@ describe('HTTP transport', () => {
     expect(reply.headers.Allow).toBe('POST, OPTIONS');
     const body = JSON.parse(reply.body);
     expect(body.endpoint).toBe(ENDPOINT);
-    expect(body.tools).toHaveLength(18);
+    expect(body.tools).toHaveLength(19);
     expect(body.tools).toContain('morison_pipe_loads');
     expect(body.tools).toContain('sling_tension');
     expect(body.tools).toContain('corrosion_capacity');
@@ -1156,7 +1204,7 @@ describe('Node adapter used by the Vercel function', () => {
     const res = fakeResponse();
     await quiet(req, res);
     expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.body).result.tools).toHaveLength(18);
+    expect(JSON.parse(res.body).result.tools).toHaveLength(19);
     expect(res.headers['content-type']).toMatch(/^application\/json/);
   });
 
@@ -1246,7 +1294,7 @@ describe('deployment and client configuration files', () => {
     const plugin = readJson('plugins/aceengineer/.claude-plugin/plugin.json');
     expect(plugin.name).toBe('aceengineer');
     for (const manifest of [entry, plugin]) {
-      expect(manifest.description).toMatch(/eighteen read-only.*wave scatter.*collapse and propagating buckle pressure.*DNV-RP-F101 Part B.*static stability.*mooring catenary/i);
+      expect(manifest.description).toMatch(/nineteen read-only.*wave scatter.*collapse and propagating buckle pressure.*DNV-RP-F101 Part B.*static stability.*mooring catenary/i);
       expect(manifest.description).toContain('instantaneous Morison pipe loads');
       expect(manifest.description).toMatch(/two-leg sling tension/i);
     }
@@ -1276,8 +1324,8 @@ describe('deployment and client configuration files', () => {
     expect(html.indexOf('id="examples"')).toBeGreaterThan(html.indexOf('OpenAI Codex CLI'));
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);
-    expect(html).not.toMatch(/\b(five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen) (read-only )?(AceEngineer )?(MCP )?tools\b/i);
-    expect(html).toContain('All eighteen tools are read-only');
+    expect(html).not.toMatch(/\b(five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen) (read-only )?(AceEngineer )?(MCP )?tools\b/i);
+    expect(html).toContain('All nineteen tools are read-only');
     const [tools, examples] = html.split('id="examples"');
     expect(tools).toMatch(/morison_pipe_loads.*instantaneous.*drag.*inertia.*lift.*N\/m.*Morison/i);
     expect(examples).toMatch(/morison_pipe_loads.*0\.4239 m.*1 m\/s.*0\.5 m\/s.*1025 kg.*0\.7.*3\.29.*0\.9/);

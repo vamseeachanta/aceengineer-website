@@ -1,5 +1,7 @@
 # `pipe_wall_thickness`
 
+Units: the outside diameter is read in mm. Pipe sizes from NPS 1/2 (21.3 mm) are ordinary. A whole even number from 22 to 60 gives a unit warning, because it is a pipe size in inches. The numbers are still calculated as entered.
+
 `pipe_wall_thickness` compares the required wall of one straight pipe under internal pressure across ASME B31.1, B31.3, B31.4 and B31.8. Supply `design_pressure_mpa`, `outside_diameter_mm`, `corrosion_allowance_mm`, `mill_undertolerance_fraction` and one block per code: `b31_1` and `b31_3` take the tabulated allowable stress at temperature, E, W and y (with `smts_mpa`); `b31_4` and `b31_8` take the design factor F, joint factor E and, for B31.8, temperature derating T (with `smys_mpa`). Each code returns the pressure design thickness, the nominal wall to order and its stress basis. No edition of B31.1, B31.4 or B31.8 was checked.
 
 Prompt:

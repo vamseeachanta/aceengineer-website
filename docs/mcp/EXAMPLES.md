@@ -12,9 +12,24 @@ Every reply shows this notice: "Screening result. Verify with a qualified engine
 
 A value within 1e-9 (relative) of its limit counts as at the limit, so rounding in the arithmetic does not turn a PASS into a FAIL. A value beyond the limit by 1e-6 (relative) fails. Every reply states this in `method.limit_comparison`.
 
-When an input is outside the ordinary range for its quantity, the reply opens with a warning that names the field, the unit it is read in and the ordinary range. The numbers are still calculated from the value as entered. A passing verdict is then withheld: `pass_fail` becomes `CHECK_UNITS`, and a true-or-false verdict becomes null. A FAIL stays a FAIL. The ranges are listed in `validity_range`.
+When an input is outside the ordinary range for its quantity, the reply opens with a warning that names the field, the unit it is read in, the value as read and the ordinary range. The numbers are still calculated from the value as entered. A passing verdict is then withheld: `pass_fail` becomes `CHECK_UNITS`, and a true-or-false verdict becomes null. A FAIL stays a FAIL. The ranges are listed in `validity_range`.
 
-A value inside the ordinary range can still be in the wrong unit, and the tools cannot detect that. `cost_escalation_factor` gives no unit warning, because a cost has no physical limit; it states the amount as it was read.
+Some checks compare inputs with each other, because a value in the wrong unit can still have an ordinary size:
+
+| Tool | Comparison that gives `CHECK_UNITS` or null |
+|---|---|
+| `sn_fatigue_life` | A stress range below 1 MPa more than 10 times smaller than the next one, or out of order until it is read in GPa |
+| `stability_weight` | Lift more than 10 times the horizontal load, horizontal load more than 100 times the lift, or loads that use less than 1 % of the sliding resistance |
+| `pipe_combined_loading` | Tension below 0.2 % of the yield tension, where the same number in MN would fail |
+| `weather_window` | A workability target of 1 percent or less, which is the size of a fraction |
+| `towline_load` | Breaking load more than 10 times the bollard pull |
+| `pipe_wall_thickness` (warning only) | A diameter that is a whole even number from 22 to 60, which is a pipe size in inches |
+
+Table: comparisons between inputs. The limits are screening limits of these tools, not limits of a standard.
+
+Some values are ordinary in two units. Water 2 m deep is ordinary near shore, and 2 km is ordinary offshore. The verdict is then given, and the first assumption states both readings, for example "water_depth_m is read as 2 m. If 2 km was meant, enter 2000: the verdict is then not a pass." This covers water depths of 1 to 4 m, operations of up to 3 h that could be days, a bending strain of 0.01 to 0.03 percent that could be a fraction, and a horizontal load in `stability_weight` with no lift.
+
+Every reply from a tool with unit checks repeats the checked values with their units in `assumptions`, for example "horizontal_peak_n_per_m read as 2 N/m". Compare them with the source. A value inside the ordinary range can still be in the wrong unit, and the tools cannot detect that. `cost_escalation_factor` gives no unit warning, because a cost has no physical limit; it states the amount as it was read.
 
 ## Edition of each standard
 

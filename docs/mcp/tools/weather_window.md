@@ -1,5 +1,7 @@
 # `weather_window`
 
+Units: the target is read in percent, so 80 means 80 percent. `pass_fail` is `CHECK_UNITS` when the check would pass with a target of 1 or less, which is the size of a fraction. Operations from 10 minutes (0.167 h) are ordinary. For up to 3 h, the reply states in `assumptions` when the same number in days would not pass.
+
 Prompt:
 
 > Does a 12-hour lift fit in this 3-hourly Hs series with a limit of 1.5 m: 1, 1, 2.5, 1, 1.5, 1, 1 and 3 m?

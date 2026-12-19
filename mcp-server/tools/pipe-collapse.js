@@ -4,7 +4,7 @@
 // manufacturing and water_depth_m, of api_external_collapse_check (issue #373).
 const { SITE, RefusedInput } = require('./common');
 const { atMost } = require('../limits');
-const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, COLLAPSE_DEPTH_M } = require('../unit-check');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, WATER_DEPTH, kilometreNote } = require('../unit-check');
 
 const inputSchema = {
   type: 'object',
@@ -53,7 +53,8 @@ function crossCheck(args) {
   return null;
 }
 
-const unitChecks = [PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, COLLAPSE_DEPTH_M];
+const unitChecks = [PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, { field: 'water_depth_m', ...WATER_DEPTH },
+  kilometreNote('water_depth_m', compute, ['pass_fail', 'PASS'])];
 
 function compute(args) {
   const { outside_diameter_m: d, wall_thickness_m: t, smys_mpa: smys, youngs_modulus_mpa: E, poisson_ratio: nu } = args;

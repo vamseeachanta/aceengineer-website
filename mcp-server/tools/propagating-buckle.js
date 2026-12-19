@@ -5,7 +5,7 @@
 // digitalmodel default of 9.81 m/s2.
 const { SITE, RefusedInput } = require('./common');
 const { exceeds } = require('../limits');
-const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, COLLAPSE_DEPTH_M } = require('../unit-check');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, WATER_DEPTH, kilometreNote } = require('../unit-check');
 
 const G = 9.81;
 // Propagating buckle design factor of API RP 1111 (2009) Equation (18).
@@ -37,7 +37,8 @@ function crossCheck(args) {
   return null;
 }
 
-const unitChecks = [PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, COLLAPSE_DEPTH_M];
+const unitChecks = [PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, { field: 'water_depth_m', ...WATER_DEPTH },
+  kilometreNote('water_depth_m', compute, ['depth_exceeds_arrestor_limit', false])];
 
 function compute(args) {
   const { outside_diameter_m: d, wall_thickness_m: t, smys_mpa: smys } = args;

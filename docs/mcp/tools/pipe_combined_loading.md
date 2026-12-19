@@ -1,5 +1,7 @@
 # `pipe_combined_loading`
 
+Units: the effective tension is read in kN. `pass_fail` is `CHECK_UNITS` when the tension is below 0.2 % of the yield tension and the same number in MN would fail the check. For a correct tension this small enter 0. The utilisation changes by less than 0.0023.
+
 `pipe_combined_loading` checks net internal pressure with effective tension under API RP 1111 (2009) Section 4.3.1.2, Equation (8). Supply `outside_diameter_m`, `wall_thickness_m`, `smys_mpa`, `smts_mpa`, `internal_pressure_mpa`, `external_pressure_mpa`, `effective_tension_kn` and `load_condition` (`operational` 0.90, `extreme` 0.96, `hydrotest` 0.96). The equation has no bending term, so bending is not an input. Net external pressure is refused. The burst and tension limits of Sections 4.3.1 and 4.3.1.1 are separate checks.
 
 Prompt:

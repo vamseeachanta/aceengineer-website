@@ -69,9 +69,9 @@ function limitAt(limits, column, tp) {
 
 const unitChecks = [
   {
-    field: 'limits', unit: 'm', low: 0.25, high: 10,
+    field: 'limits', unit: 'm', low: 0.1, high: 10,
     value: ({ limits }) => limits.Hs || limits,
-    basis: 'operating limits run from a few decimetres for small craft to several metres for large floating units',
+    basis: 'operating limits run from one or two decimetres for divers and small craft to several metres for large floating units',
     hint: 'A limit in feet must be multiplied by 0.3048 and in cm divided by 100.',
   },
   {

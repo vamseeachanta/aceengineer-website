@@ -27,8 +27,8 @@ const unitChecks = [
     hint: 'A pull in kN must be divided by 9.81.',
   },
   {
-    field: 'selected_mbl_t', unit: 'tonnes-force', low: 5, high: 1000,
-    basis: 'twice the pull of a 500 t tug is 1,000 t',
+    field: 'selected_mbl_t', unit: 'tonnes-force', low: 4, high: 1000,
+    basis: 'twice the pull of a 2 t launch is 4 t and twice the pull of a 500 t tug is 1,000 t',
     hint: 'A breaking load in kN must be divided by 9.81.',
   },
   {

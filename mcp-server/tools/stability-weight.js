@@ -2,7 +2,8 @@
 
 // Port of digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin.
 const { SITE, RefusedInput } = require('./common');
-const { atMost, exceeds } = require('../limits');
+const { atMost, below, exceeds } = require('../limits');
+const { otherReading, readAs } = require('../unit-check');
 
 const MAX_FORCE_N_PER_M = 1e7;
 const inputSchema = {
@@ -47,38 +48,54 @@ function crossCheck(args) {
 
 // A load in kN/m read as N/m is 1000 times too small and turns an unstable pipe into a stable one.
 const LOAD_RANGE = {
-  unit: 'N/m', low: 1, high: 50000,
-  basis: 'drag 0.5 ρ C D U² is about 1 N/m for a 0.05 m line at 0.2 m/s and about 50,000 N/m for a 1.5 m line at 5 m/s with C = 2.6',
+  unit: 'N/m', low: 0.1, high: 50000,
+  basis: 'drag 0.5 ρ C D U² is about 0.1 N/m for a 0.0213 m pipe at 0.1 m/s and about 50,000 N/m for a 1.5 m line at 5 m/s with C = 2.6',
   hint: 'A load in kN/m must be multiplied by 1000.',
 };
 const WEIGHT_RANGE = {
-  unit: 'N/m', low: 10, high: 50000,
-  basis: 'a small cable weighs about 10 N/m in water and a 1.4 m pipe with concrete coating less than 20,000 N/m',
+  unit: 'N/m', low: 5, high: 50000,
+  basis: 'an empty NPS 1/2 pipe weighs 6 to 9 N/m in sea water and a 1.4 m pipe with concrete coating less than 20,000 N/m',
   hint: 'A weight in kN/m must be multiplied by 1000.',
 };
-const MAX_LOAD_RATIO = 100;
+// The two limits are a factor of 1000 apart, so one load in kN/m next to the other in N/m leaves the
+// range for every true ratio inside it. The limits are this tool's own, not those of a standard.
+const MAX_HORIZONTAL_TO_LIFT = 100;
+const MAX_LIFT_TO_HORIZONTAL = 10;
 const MIN_LATERAL_UTILISATION = 0.01;
 
 const unitChecks = [
+  // With no lift there is no second load to compare with.
+  otherReading({
+    field: 'horizontal_peak_n_per_m', unit: 'N/m', other: 'kN/m', factor: 1000, upTo: LOAD_RANGE.high / 1000,
+    compute, verdict: ['is_stable', true], when: args => args.lift_peak_n_per_m === 0,
+  }),
   { field: 'submerged_weight_n_per_m', ...WEIGHT_RANGE },
   { field: 'horizontal_peak_n_per_m', ...LOAD_RANGE },
   { field: 'lift_peak_n_per_m', ...LOAD_RANGE },
   { field: 'passive_resistance_n_per_m', ...LOAD_RANGE, basis: 'the same order as the peak loads it resists' },
   {
-    // Drag and lift are both 0.5 ρ C D U² with coefficients of the same order, and inertia adds to H.
-    relation: ({ horizontal_peak_n_per_m: h, lift_peak_n_per_m: l }) => (
-      h > 0 && l > 0 && exceeds(Math.max(h, l) / Math.min(h, l), MAX_LOAD_RATIO)
-        ? `Check the units of horizontal_peak_n_per_m and lift_peak_n_per_m. Both are read in N/m, and one is more than ${MAX_LOAD_RATIO} times `
-          + 'the other. The ordinary range of the ratio is 0.01 to 100, because the same velocity causes both loads. A load in kN/m must be multiplied by 1000.'
-        : null),
+    // Drag and lift are both 0.5 ρ C D U² with coefficients of the same order. Inertia adds to H only,
+    // so H can be many times L, while L is never many times H.
+    ordinary: `lift_peak_n_per_m at most ${MAX_LIFT_TO_HORIZONTAL} times horizontal_peak_n_per_m, and horizontal at most ${MAX_HORIZONTAL_TO_LIFT} times lift`,
+    relation: ({ horizontal_peak_n_per_m: h, lift_peak_n_per_m: l }) => {
+      if (!(h > 0 && l > 0)) return null;
+      const liftLarge = exceeds(l / h, MAX_LIFT_TO_HORIZONTAL);
+      if (!liftLarge && !exceeds(h / l, MAX_HORIZONTAL_TO_LIFT)) return null;
+      return `Check the units of horizontal_peak_n_per_m, ${readAs(h, 'N/m')}, and lift_peak_n_per_m, ${readAs(l, 'N/m')}. `
+        + `${liftLarge ? `The lift is more than ${MAX_LIFT_TO_HORIZONTAL} times the horizontal load` : `The horizontal load is more than ${MAX_HORIZONTAL_TO_LIFT} times the lift`}. `
+        + `The ordinary range is lift up to ${MAX_LIFT_TO_HORIZONTAL} times the horizontal load and horizontal load up to ${MAX_HORIZONTAL_TO_LIFT} times the lift, `
+        + 'because the same velocity causes both and inertia adds to the horizontal load only. A load in kN/m must be multiplied by 1000.';
+    },
   },
   {
     // An extreme cycle that uses less than 1 % of the resistance is 1000 times smaller than one that uses 10 times too much.
+    ordinary: 'peak loads that use at least 1 % of the sliding resistance',
     relation: ({ submerged_weight_n_per_m: w, horizontal_peak_n_per_m: h, lift_peak_n_per_m: l, mu_soil: mu, gamma_sc: gamma,
       passive_resistance_n_per_m: r = 0 }) => {
       const utilisation = gamma * (h + mu * l) / (mu * w + r);
-      return utilisation > 0 && utilisation < MIN_LATERAL_UTILISATION
-        ? 'Check the units of the peak loads and the weight. All are read in N/m, and the extreme-cycle loads use less than 1 % of the '
+      return utilisation > 0 && below(utilisation, MIN_LATERAL_UTILISATION)
+        ? `Check the units of the peak loads, horizontal ${readAs(h, 'N/m')} and lift ${readAs(l, 'N/m')}, and of the weight, ${readAs(w, 'N/m')}. `
+          + 'The extreme-cycle loads use less than 1 % of the '
           + 'sliding resistance. The ordinary range is 1 % or more. A load in kN/m must be multiplied by 1000.'
         : null;
     },

@@ -6,6 +6,7 @@
 // ratios. No edition of B31.1, B31.4 or B31.8 was checked; the B31.3 edition is not claimed.
 const { RefusedInput } = require('./common');
 const { atLeast, exceeds } = require('../limits');
+const { readAs } = require('../unit-check');
 
 const B31_1_TENSILE_DIVISOR = 3.5;
 const B31_3_TENSILE_DIVISOR = 3;
@@ -193,11 +194,15 @@ const ALLOWABLE_STRESS_RANGE = {
   basis: 'carbon steel piping is allowed about 100 to 200 MPa, less at creep temperatures',
   hint: 'A stress in ksi must be multiplied by 6.895.',
 };
+// From NPS 14 the outside diameter in inches is the whole even number of the size. In mm the pipe sizes from
+// NPS 1/2 to NPS 2 are 21.3, 26.7, 33.4, 42.2, 48.3 and 60.3, none of them whole.
+const isLargeInchSize = od => od >= 22 && od <= 60 && od % 2 === 0;
+
 const unitChecks = [
   {
-    field: 'outside_diameter_mm', unit: 'mm', low: 60, high: 1500,
-    basis: 'NPS 2 is 60.3 mm and NPS 56 is 1422 mm, while every size in inches is a number below 60',
-    hint: 'A diameter in inches must be multiplied by 25.4. For pipe smaller than NPS 2 the result stands.',
+    field: 'outside_diameter_mm', unit: 'mm', low: 21, high: 2100,
+    basis: 'ASME B36.10M pipe of NPS 1/2 is 21.3 mm and of NPS 80 is 2032 mm, while NPS 20 and smaller are numbers up to 20 in inches',
+    hint: 'A diameter in inches must be multiplied by 25.4. For tube smaller than NPS 1/2 the result stands.',
   },
   {
     field: 'design_pressure_mpa', unit: 'MPa', low: 0.1, high: 100,
@@ -208,6 +213,14 @@ const unitChecks = [
     field: 'corrosion_allowance_mm', unit: 'mm', low: 0.5, high: 15,
     basis: 'allowances are ordinarily 1 to 6 mm',
     hint: 'An allowance in inches must be multiplied by 25.4 and in m by 1000.',
+  },
+  {
+    ordinary: 'outside_diameter_mm not a whole even number from 22 to 60, which is a pipe size in inches',
+    relation: ({ outside_diameter_mm: od }) => (isLargeInchSize(od)
+      ? `Check the unit of outside_diameter_mm. It is read in mm, and the value, ${readAs(od, 'mm')}, is the diameter of NPS ${od} pipe in inches. `
+        + 'The ordinary range of pipe sizes in mm has no whole number here: NPS 1/2 to NPS 2 are 21.3, 26.7, 33.4, 42.2, 48.3 and 60.3 mm. '
+        + 'A diameter in inches must be multiplied by 25.4. For a metric tube of this size the result stands.'
+      : null),
   },
   { field: 'b31_1.allowable_stress_mpa', value: args => args.b31_1?.allowable_stress_mpa, ...ALLOWABLE_STRESS_RANGE },
   { field: 'b31_3.allowable_stress_mpa', value: args => args.b31_3?.allowable_stress_mpa, ...ALLOWABLE_STRESS_RANGE },

@@ -1,5 +1,7 @@
 # `propagating_buckle`
 
+Units: the water depth is read in m. Depths from 1 m are ordinary. For 1 to 4 m, the reply states in `assumptions` when the same number in km would not pass.
+
 `propagating_buckle` returns the arrestor limit and the unfactored propagating buckle pressure of an empty pipe, p_p = 24 SMYS (t/D)^2.4 (API RP 1111 Section 4.3.2 as implemented by digitalmodel). Supply `outside_diameter_m`, `wall_thickness_m` and `smys_mpa`; optional `water_depth_m` compares that depth with both limits, and optional `seawater_density_kg_m3` defaults to 1025.
 
 - `arrestor_pressure_limit_mpa` and `arrestor_water_depth_limit_m` are the design limit: 0.80 p_p, the factor of API RP 1111 (2009) Equation (18). Buckle arrestors come into question from this depth.

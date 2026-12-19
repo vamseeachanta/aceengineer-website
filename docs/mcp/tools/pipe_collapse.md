@@ -1,5 +1,7 @@
 # `pipe_collapse`
 
+Units: the water depth is read in m. Depths from 1 m are ordinary. For 1 to 4 m, the reply states in `assumptions` when the same number in km would not pass.
+
 `pipe_collapse` returns unfactored external collapse pressure in MPa using API RP 1111 Equation (10) as implemented by digitalmodel. Supply `outside_diameter_m` and `wall_thickness_m` in metres, `smys_mpa` and `youngs_modulus_mpa` in MPa and dimensionless `poisson_ratio`. The result includes yield and elastic collapse pressures and D/t. It excludes ovality. An optional collapse check at a water depth is described below.
 
 Prompt:

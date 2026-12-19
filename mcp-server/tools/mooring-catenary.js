@@ -5,6 +5,13 @@ const { SITE, RefusedInput } = require('./common');
 
 const GRAVITY = 9.81;
 const MIN_WEIGHT_KN_PER_M = 1e-6;
+// Studless chain weighs about 0.0199 d² kg/m in air (d in mm; digitalmodel
+// data/marine_engineering/aqwa/chain.csv, mass after OrcaFlex help, chain properties),
+// about 0.0173 d² in sea water, so 200 mm chain is about 692 kg/m submerged.
+// A heavier input is more likely N/m typed as kg/m: warn, do not refuse.
+const HEAVY_WEIGHT_KG_PER_M = 700;
+const HEAVY_WEIGHT_WARNING = 'The submerged weight is above 700 kg/m, heavier than 200 mm studless chain. '
+  + 'Check that it is in kg/m and not N/m.';
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
@@ -44,6 +51,7 @@ function compute({ H, height: z, length, weight }) {
     catenary_parameter_m: a,
     grounded_length_m: length - s,
     vertical_height_m: z,
+    submerged_weight_kn_per_m: w,
   };
   if (!Object.values(result).every(Number.isFinite)) {
     throw new RefusedInput('Catenary geometry or tension falls outside the numeric range of this screen');
@@ -78,8 +86,9 @@ function compute({ H, height: z, length, weight }) {
       'Tool limits are 0.001 to 100000 kN horizontal tension, 0.01 to 12000 m rise and 0.01 to 50000 m total length. '
         + 'Submerged weight must be at least 1e-6 kN/m after conversion and at most 10000 kg/m.',
       'Reach from the rise and from the suspended arc must agree within 1e-9 relative tolerance.',
+      'A submerged weight above 700 kg/m, heavier than 200 mm studless chain, returns a warning that it may be N/m typed as kg/m.',
     ],
-    warnings: [],
+    warnings: weight > HEAVY_WEIGHT_KG_PER_M ? [HEAVY_WEIGHT_WARNING] : [],
   };
 }
 
@@ -88,7 +97,8 @@ module.exports = {
   title: 'Mooring line catenary (LibreTexts §19.3)',
   description:
     'Screen an inextensible mooring line with horizontal touchdown using LibreTexts §19.3. '
-    + 'Returns horizontal reach in m, fairlead tension in kN, angle above horizontal in degrees and suspended and grounded lengths. '
+    + 'Returns horizontal reach in m, fairlead tension in kN, angle above horizontal in degrees, suspended and grounded lengths '
+    + 'and the submerged weight in kN/m used. '
     + 'Refuses lines shorter than the suspended arc. Show the notice in the result word for word.',
   inputSchema,
   crossCheck,

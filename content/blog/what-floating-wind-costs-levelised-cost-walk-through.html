@@ -1,0 +1,772 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Where a floating offshore wind farm&#x27;s cost per megawatt hour comes from, worked line by line on a public base case with an open levelised cost engine, and which levers move it most.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="What floating wind costs: a levelised cost walk-through">
+    <meta property="og:description" content="Where a floating offshore wind farm&#x27;s cost per megawatt hour comes from, worked line by line on a public base case with an open levelised cost engine, and which levers move it most.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/what-floating-wind-costs-levelised-cost-walk-through.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="What floating wind costs: a levelised cost walk-through">
+    <meta name="twitter:description" content="Where a floating offshore wind farm&#x27;s cost per megawatt hour comes from, worked line by line on a public base case with an open levelised cost engine, and which levers move it most.">
+
+    <title>What floating wind costs: a levelised cost walk-through | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/what-floating-wind-costs-levelised-cost-walk-through.html#article",
+    "headline": "What floating wind costs: a levelised cost walk-through",
+    "description": "Where a floating offshore wind farm's cost per megawatt hour comes from, worked line by line on a public base case with an open levelised cost engine, and which levers move it most.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-15",
+    "dateModified": "2026-12-15",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/what-floating-wind-costs-levelised-cost-walk-through.html",
+    "articleSection": "Energy Street · Offshore wind",
+    "wordCount": "3317"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "What floating wind costs: a levelised cost walk-through",
+            "item": "https://www.aceengineer.com/blog/what-floating-wind-costs-levelised-cost-walk-through.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-what-floating-wind-costs-levelised-cost-walk-through-reset">#ae-what-floating-wind-costs-levelised-cost-walk-through :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-what-floating-wind-costs-levelised-cost-walk-through{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-what-floating-wind-costs-levelised-cost-walk-through:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-what-floating-wind-costs-levelised-cost-walk-through[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-what-floating-wind-costs-levelised-cost-walk-through *{box-sizing:border-box}
+#ae-what-floating-wind-costs-levelised-cost-walk-through{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-what-floating-wind-costs-levelised-cost-walk-through a{color:var(--link);text-underline-offset:.13em}
+#ae-what-floating-wind-costs-levelised-cost-walk-through .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-what-floating-wind-costs-levelised-cost-walk-through .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-what-floating-wind-costs-levelised-cost-walk-through .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-what-floating-wind-costs-levelised-cost-walk-through h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-what-floating-wind-costs-levelised-cost-walk-through h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through ul,#ae-what-floating-wind-costs-levelised-cost-walk-through ol{padding-left:1.4em}
+#ae-what-floating-wind-costs-levelised-cost-walk-through li{margin:.3em 0}
+#ae-what-floating-wind-costs-levelised-cost-walk-through li ul{margin:.2em 0}
+#ae-what-floating-wind-costs-levelised-cost-walk-through .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-what-floating-wind-costs-levelised-cost-walk-through .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-what-floating-wind-costs-levelised-cost-walk-through .series{border:1px solid var(--line);border-top:4px solid var(--teal);padding:8px 16px;margin:18px 0;font:14px/1.5 system-ui,sans-serif}
+#ae-what-floating-wind-costs-levelised-cost-walk-through .series p{margin:4px 0}
+#ae-what-floating-wind-costs-levelised-cost-walk-through .series ul{margin:4px 0}
+#ae-what-floating-wind-costs-levelised-cost-walk-through figure{margin:22px 0}
+#ae-what-floating-wind-costs-levelised-cost-walk-through .fig-scroll{overflow-x:auto}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg.chart{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-what-floating-wind-costs-levelised-cost-walk-through .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-what-floating-wind-costs-levelised-cost-walk-through .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-what-floating-wind-costs-levelised-cost-walk-through table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-what-floating-wind-costs-levelised-cost-walk-through th,#ae-what-floating-wind-costs-levelised-cost-walk-through td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-what-floating-wind-costs-levelised-cost-walk-through th:first-child,#ae-what-floating-wind-costs-levelised-cost-walk-through td:first-child{text-align:left}
+#ae-what-floating-wind-costs-levelised-cost-walk-through td.t,#ae-what-floating-wind-costs-levelised-cost-walk-through th.t{text-align:left}
+#ae-what-floating-wind-costs-levelised-cost-walk-through thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-what-floating-wind-costs-levelised-cost-walk-through tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-what-floating-wind-costs-levelised-cost-walk-through .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-what-floating-wind-costs-levelised-cost-walk-through .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-what-floating-wind-costs-levelised-cost-walk-through .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-what-floating-wind-costs-levelised-cost-walk-through .follow{margin-top:28px}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-bg{fill:var(--bg)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-band{fill:var(--band)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-ink{fill:var(--ink)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-mut{fill:var(--muted)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .hit{fill:transparent}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .m-us{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .open{fill:var(--bg);stroke-width:2}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .m-us.open{stroke:var(--s1)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .m-au.open{stroke:var(--s2)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .m-ot.open{stroke:var(--s3)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .l-us{stroke:var(--s1)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .l-au{stroke:var(--s2)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .l-ot{stroke:var(--s3)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .pt:hover .hit{fill:var(--grid)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .t-lo{fill:var(--s1)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .t-hi{fill:var(--s2)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .pt:hover .t-lo,#ae-what-floating-wind-costs-levelised-cost-walk-through svg .pt:hover .t-hi{opacity:.85}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .b-track{fill:var(--track)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .b-bar{fill:var(--teal)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-arrow{fill:var(--ink2)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .g-tur{fill:var(--s1)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .g-bos{fill:var(--s2)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .g-soft{fill:var(--s3)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .sea{fill:var(--note-bg)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .land{fill:var(--band);stroke:var(--line)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .cab-a{stroke:var(--s1);stroke-width:2;fill:none}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .cab-e{stroke:var(--s2);stroke-width:3;fill:none}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .wtg{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .oss{fill:var(--s2);stroke:var(--ink);stroke-width:1.2}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .tl{stroke:var(--ink2);stroke-width:2}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .ev-c{fill:var(--s2)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .ev-p{fill:var(--s1)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .ev-f{fill:var(--s3)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-ref{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 4}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-line{fill:none;stroke:var(--ink);stroke-width:1.5}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-soil{fill:var(--band);stroke:var(--line)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-steel{fill:var(--box);stroke:var(--ink);stroke-width:1.5}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-buoy{fill:var(--s3);stroke:var(--ink);stroke-width:1}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-load{stroke:var(--s2);stroke-width:3}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .c-loadhead{fill:var(--s2)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through svg .zone{fill:var(--s2);opacity:.18}
+#ae-what-floating-wind-costs-levelised-cost-walk-through pre{overflow-x:auto;background:var(--note-bg);border:1px solid var(--line);padding:10px 12px;margin:12px 0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+#ae-what-floating-wind-costs-levelised-cost-walk-through code{font:0.9em ui-monospace,Menlo,Consolas,monospace}
+@media print{
+#ae-what-floating-wind-costs-levelised-cost-walk-through figure,#ae-what-floating-wind-costs-levelised-cost-walk-through table{break-inside:avoid}
+#ae-what-floating-wind-costs-levelised-cost-walk-through h2{break-after:avoid}
+}
+</style>
+
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-what-floating-wind-costs-levelised-cost-walk-through" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Offshore wind · Part 9</p>
+<h1>What floating wind costs: a levelised cost walk-through</h1>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<ul>
+<li><strong>A public floating wind base case levelises to USD 184 per MWh, and three quarters of that is capital.</strong>
+<ul>
+<li>The case is a 495 MW farm of 33 turbines of 15 MW in 100 m of water, 25 years, 6% discount rate <a href="#ref-1">[1]</a>. The open <code>digitalmodel</code> engine reproduces it at USD 184.00 per MWh.</li>
+<li>CAPEX is USD 140.27 per MWh (76%), OPEX USD 42.69 (23%) and decommissioning USD 1.04 (1%) (<a href="#figure-1">Figure 1</a>).</li>
+<li>The turbine (USD 42.08) and the floating hull (USD 40.69) each cost about as much per MWh as 25 years of operations (USD 42.69).</li>
+</ul></li>
+<li><strong>Money and wind move the number more than any single piece of steel.</strong>
+<ul>
+<li>Two points of discount rate either way span USD 160 to 210 per MWh. A capacity factor of 0.45 or 0.55 spans USD 167 to 204 (<a href="#figure-2">Figure 2</a>).</li>
+<li>Cutting the hull or the turbine cost by a quarter saves about USD 10 per MWh each. Cutting mooring, cables or development by a quarter saves USD 2 to 3 each.</li>
+</ul></li>
+<li><strong>Eight levers stacked take the base case to USD 116 per MWh, 37% lower</strong> (<a href="#figure-4">Figure 4</a>). Reaching the USD 51 per MWh the same public study projects for 2040 needs bigger turbines and farms, which this engine does not model <a href="#ref-1">[1]</a>.</li>
+<li><strong>Public reference points sit close to it or above it.</strong> NREL's 2024 floating reference is USD 181 per MWh in 2023 dollars <a href="#ref-2">[2]</a>, and the UK's January 2026 auction cleared floating wind at GBP 216.49 per MWh in 2024 prices <a href="#ref-3">[3]</a> (<a href="#table-3">Table 3</a>).</li>
+</ul>
+</section>
+
+<aside class="series" aria-label="Series">
+<p><strong>Series: Offshore wind farms.</strong> Each part reuses an engineering tool or article already built and states where the tools stop.</p>
+<ol>
+<li>What goes in, what it costs and what limits them.</li>
+<li>Monopiles and jackets: choosing a fixed foundation by water depth and seabed.</li>
+<li>Floating wind mooring against water depth: catenary, taut and tension leg.</li>
+<li>Anchors and suction caissons for wind.</li>
+<li>Dynamic inter-array cables for floating wind.</li>
+<li>Installation weather windows for wind farms.</li>
+<li>Fatigue of welded details in wind foundations.</li>
+<li>Corrosion and cathodic protection of wind foundations.</li>
+<li>What floating wind costs: a levelised cost walk-through (this article).</li>
+<li>Turbine and tower loads in brief: where the tools stop.</li>
+<li>Decommissioning and repowering.</li>
+</ol>
+<p>This article stands alone. It does not rely on the others being published.</p>
+<p><strong>Megaproject costs · Part 1.</strong> Continue to <a href="what-fixed-offshore-wind-costs-levelised-cost-walk-through.html">fixed offshore wind</a>, see <a href="megaproject-cost-trends.html">trends across projects</a> or explore the <a href="megaproject-cost-trends/series-road-map.html#walk-throughs">series road map</a>.</p>
+</aside>
+
+<nav aria-label="Contents"><p class="small"><a href="#s1">1. What levelised cost is</a> · <a href="#s2">2. The base case</a> · <a href="#s3">3. From USD per kW to USD per MWh</a> · <a href="#s4">4. Which levers matter</a> · <a href="#s5">5. Stacking the levers</a> · <a href="#s6">6. Against public prices</a> · <a href="#s7">7. Where the tools stop</a> · <a href="#s8">8. Limits of this article</a> · <a href="#references">References</a></p></nav>
+
+<section aria-labelledby="s1">
+<h2 id="s1">1. What levelised cost is</h2>
+<p>The levelised cost of energy (LCOE) is the constant price per MWh that pays back every cost of a project over its life at a chosen discount rate. It is the price at which the project's net present value is zero, so it is the same calculation as the field development NPV in <a href="npv-analysis-deepwater-field-development.html">NPV analysis for deepwater field development</a>, turned around to solve for price.</p>
+<ul>
+<li><strong>The formula in the engine.</strong> <code>floating_wind/economics.py</code> computes
+<pre><code>LCOE = [CAPEX + sum OPEX_t / (1+d)^t + DECOMEX / (1+d)^N] / sum AEP / (1+d)^t</code></pre>
+with t from 1 to N years of design life and d the discount rate.
+<ul>
+<li>CAPEX is spent at year 0, decommissioning (DECOMEX) at year N, and OPEX each year, escalated from a year-1 value.</li>
+<li>Annual energy production (AEP) is farm rating times 8,760 hours times net capacity factor, the same every year. Energy is discounted at the same rate as cost, so the ratio is a true unit cost.</li>
+</ul></li>
+<li><strong>What is left out.</strong> No tax, no debt and equity split, no construction period, no degradation of output, and no revenue risk. The discount rate stands in for all of them.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">2. The public base case</h2>
+<p>The engine ships one case, built from a public 2021 study that translated oil and gas cost reduction experience into floating wind <a href="#ref-1">[1]</a>, with the component split taken from NREL and ORE Catapult cost breakdowns <a href="#ref-4">[4]</a>, <a href="#ref-5">[5]</a>. <a href="#table-1">Table 1</a> lists it.</p>
+<div class="tbl-scroll">
+<table id="table-1">
+<caption>Table 1. The packaged floating wind base case</caption>
+<thead><tr><th scope="col" class="t">Input</th><th scope="col">Value</th><th scope="col" class="t">Note</th></tr></thead>
+<tbody>
+<tr class="grp"><th scope="rowgroup" colspan="3">Farm</th></tr>
+<tr><td>Turbines</td><td>33 x 15 MW = 495 MW</td><td class="t">Europe fabrication</td></tr>
+<tr><td>Water depth; distance to shore</td><td>100 m; 100 km</td><td class="t">Carried for record; costs are not derived from them</td></tr>
+<tr><td>Net capacity factor</td><td>0.50</td><td class="t">2,168,100 MWh a year</td></tr>
+<tr class="grp"><th scope="rowgroup" colspan="3">Finance</th></tr>
+<tr><td>Discount rate; OPEX escalation</td><td>6%; 3%</td><td class="t">Nominal</td></tr>
+<tr><td>Design life</td><td>25 years</td><td class="t"></td></tr>
+<tr class="grp"><th scope="rowgroup" colspan="3">CAPEX, USD per kW</th></tr>
+<tr><td>Turbine (rotor, nacelle, tower)</td><td>2,356</td><td class="t">30%</td></tr>
+<tr><td>Floating substructure</td><td>2,278</td><td class="t">29%</td></tr>
+<tr><td>Installation and commissioning</td><td>1,100</td><td class="t">14%</td></tr>
+<tr><td>Mooring lines and anchors</td><td>707</td><td class="t">9%</td></tr>
+<tr><td>Export cable</td><td>628</td><td class="t">8%</td></tr>
+<tr><td>Array cable</td><td>393</td><td class="t">5%</td></tr>
+<tr><td>Development and project management</td><td>392</td><td class="t">5%</td></tr>
+<tr><th scope="row">Total CAPEX</th><th>7,854</th><th class="t">USD 3.89 billion for 495 MW</th></tr>
+<tr class="grp"><th scope="rowgroup" colspan="3">Running and end of life</th></tr>
+<tr><td>OPEX, year 1</td><td>140 per kW a year</td><td class="t">Escalated at 3% a year</td></tr>
+<tr><td>Decommissioning</td><td>250 per kW</td><td class="t">At year 25</td></tr>
+</tbody>
+</table>
+<p class="tnote">Inputs from <code>base_configs/modules/floating_wind_economics/floating_wind_economics.yml</code>; shares are of total CAPEX. Farm, finance and result from the public study <a href="#ref-1">[1]</a>; component split after <a href="#ref-4">[4]</a> and <a href="#ref-5">[5]</a>.</p>
+</div>
+<ul>
+<li><strong>The call.</strong>
+<pre><code>from digitalmodel.floating_wind.economics import base_case, compute_lcoe
+r = compute_lcoe(base_case())
+r.lcoe_usd_per_mwh                                   # 183.999
+r.capex_per_mwh, r.opex_per_mwh, r.decomex_per_mwh   # 140.272, 42.686, 1.040
+r.energy_discounted_mwh                              # 27,715,594</code></pre></li>
+<li><strong>Check against the source.</strong> The study gives USD 184 per MWh for this case <a href="#ref-1">[1]</a>; the engine gives 184.00. The library's own test holds the engine to that value.</li>
+<li><strong>The CAPEX per kW is high next to fixed wind.</strong> USD 7,854 per kW is close to NREL's 2024 floating reference of USD 7,349 per kW, and well above its fixed-bottom USD 5,411 <a href="#ref-2">[2]</a>.</li>
+<li><strong>Cross-check with NREL's inputs.</strong> NREL's floating reference is 50 turbines of 12 MW in 739 m of water: CAPEX USD 7,349 per kW, OPEX USD 108 per kW a year, net capacity factor 38.2%, 25 years and a real WACC of 4.01% <a href="#ref-2">[2]</a>. Put into the engine with no escalation, those inputs give USD 173.0 per MWh against NREL's USD 181.
+<pre><code>from digitalmodel.floating_wind.economics import (
+    ProjectEconomics, FinancialParameters, CapexBreakdown, compute_lcoe)
+n = ProjectEconomics(turbine_rating_mw=12, turbine_count=50, capacity_factor=0.382,
+        financial=FinancialParameters(discount_rate=0.0401, inflation_rate=0.0, design_life_years=25),
+        capex=CapexBreakdown(turbine=1770, substructure=2192, mooring=0, array_cable=0,
+                             export_cable=1428, installation=1959, development=0),
+        opex_per_kw_year=108, decomex_per_kw=0)
+compute_lcoe(n).lcoe_usd_per_mwh   # 173.00</code></pre>
+<ul><li>The 4% gap is consistent with the method: NREL annualises CAPEX with a real fixed charge rate of 6.76%, which carries tax and depreciation effects the engine does not model <a href="#ref-2">[2]</a>. NREL's substructure line includes mooring, and the engine's installation input here is the remainder of NREL's total.</li></ul></li>
+</ul>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">3. From USD per kW to USD per MWh</h2>
+<p>Each CAPEX line turns into USD per MWh by one division: the line in USD per kW, times 495,000 kW, over 27.72 million MWh of discounted energy. One USD per kW of CAPEX is worth USD 0.0179 per MWh.</p>
+<figure id="figure-1">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 354" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f1-t">Figure 1. Where the 184 USD per MWh of the floating base case comes from</title>
+<desc id="f1-d">Horizontal bar chart of each cost line&#x27;s contribution to the levelised cost of 184.00 USD per MWh. OPEX, 25 years discounted 42.69; Turbine 42.08; Floating substructure 40.69; Installation 19.65; Mooring and anchors 12.63; Export cable 11.22; Array cable 7.02; Development 7.00; Decommissioning 1.04.</desc>
+<rect class="c-bg" width="760" height="354"/>
+<rect class="g-bos" x="20" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="38.0" y="25.0">CAPEX 140.27 (76%)</text>
+<rect class="g-tur" x="265" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="283.0" y="25.0">OPEX 42.69 (23%)</text>
+<rect class="g-soft" x="510" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="528.0" y="25.0">DECOMEX 1.04 (1%)</text>
+<text class="c-mut" x="20.0" y="48.0">USD per MWh. Total 184.00. Base case: 495 MW, 6% discount rate, 25 years.</text>
+<line class="c-grid" x1="250.0" x2="250.0" y1="58" y2="298"/>
+<text class="c-mut" x="250.0" y="316.0" text-anchor="middle">0</text>
+<line class="c-grid" x1="340.0" x2="340.0" y1="58" y2="298"/>
+<text class="c-mut" x="340.0" y="316.0" text-anchor="middle">10</text>
+<line class="c-grid" x1="430.0" x2="430.0" y1="58" y2="298"/>
+<text class="c-mut" x="430.0" y="316.0" text-anchor="middle">20</text>
+<line class="c-grid" x1="520.0" x2="520.0" y1="58" y2="298"/>
+<text class="c-mut" x="520.0" y="316.0" text-anchor="middle">30</text>
+<line class="c-grid" x1="610.0" x2="610.0" y1="58" y2="298"/>
+<text class="c-mut" x="610.0" y="316.0" text-anchor="middle">40</text>
+<line class="c-grid" x1="700.0" x2="700.0" y1="58" y2="298"/>
+<text class="c-mut" x="700.0" y="316.0" text-anchor="middle">50</text>
+<rect class="c-band" x="0" y="64" width="760" height="26"/>
+<g class="pt"><title>OPEX: USD 140 per kW per year escalated at 3%, discounted at 6%: 42.69 USD/MWh</title>
+<rect class="hit" x="0" y="64" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="81.0" text-anchor="end">OPEX, 25 years discounted</text>
+<rect class="g-tur" x="250" y="69" width="384.2" height="16" rx="2"/>
+<text class="c-ink" x="640.2" y="81.0">42.69</text>
+</g>
+<g class="pt"><title>Turbine CAPEX USD 2,356 per kW: 42.08 USD/MWh</title>
+<rect class="hit" x="0" y="90" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="107.0" text-anchor="end">Turbine</text>
+<rect class="g-bos" x="250" y="95" width="378.7" height="16" rx="2"/>
+<text class="c-ink" x="634.7" y="107.0">42.08</text>
+</g>
+<rect class="c-band" x="0" y="116" width="760" height="26"/>
+<g class="pt"><title>Substructure CAPEX USD 2,278 per kW: 40.69 USD/MWh</title>
+<rect class="hit" x="0" y="116" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="133.0" text-anchor="end">Floating substructure</text>
+<rect class="g-bos" x="250" y="121" width="366.2" height="16" rx="2"/>
+<text class="c-ink" x="622.2" y="133.0">40.69</text>
+</g>
+<g class="pt"><title>Installation CAPEX USD 1,100 per kW: 19.65 USD/MWh</title>
+<rect class="hit" x="0" y="142" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="159.0" text-anchor="end">Installation</text>
+<rect class="g-bos" x="250" y="147" width="176.9" height="16" rx="2"/>
+<text class="c-ink" x="432.9" y="159.0">19.65</text>
+</g>
+<rect class="c-band" x="0" y="168" width="760" height="26"/>
+<g class="pt"><title>Mooring CAPEX USD 707 per kW: 12.63 USD/MWh</title>
+<rect class="hit" x="0" y="168" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="185.0" text-anchor="end">Mooring and anchors</text>
+<rect class="g-bos" x="250" y="173" width="113.7" height="16" rx="2"/>
+<text class="c-ink" x="369.7" y="185.0">12.63</text>
+</g>
+<g class="pt"><title>Export cable CAPEX USD 628 per kW: 11.22 USD/MWh</title>
+<rect class="hit" x="0" y="194" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="211.0" text-anchor="end">Export cable</text>
+<rect class="g-bos" x="250" y="199" width="101.0" height="16" rx="2"/>
+<text class="c-ink" x="357.0" y="211.0">11.22</text>
+</g>
+<rect class="c-band" x="0" y="220" width="760" height="26"/>
+<g class="pt"><title>Array cable CAPEX USD 393 per kW: 7.02 USD/MWh</title>
+<rect class="hit" x="0" y="220" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="237.0" text-anchor="end">Array cable</text>
+<rect class="g-bos" x="250" y="225" width="63.2" height="16" rx="2"/>
+<text class="c-ink" x="319.2" y="237.0">7.02</text>
+</g>
+<g class="pt"><title>Development CAPEX USD 392 per kW: 7.00 USD/MWh</title>
+<rect class="hit" x="0" y="246" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="263.0" text-anchor="end">Development</text>
+<rect class="g-bos" x="250" y="251" width="63.0" height="16" rx="2"/>
+<text class="c-ink" x="319.0" y="263.0">7.00</text>
+</g>
+<rect class="c-band" x="0" y="272" width="760" height="26"/>
+<g class="pt"><title>DECOMEX USD 250 per kW at year 25: 1.04 USD/MWh</title>
+<rect class="hit" x="0" y="272" width="760" height="26"/>
+<text class="c-ink" x="240.0" y="289.0" text-anchor="end">Decommissioning</text>
+<rect class="g-soft" x="250" y="277" width="9.4" height="16" rx="2"/>
+<text class="c-ink" x="265.4" y="289.0">1.04</text>
+</g>
+<line class="c-base" x1="250" x2="250" y1="58" y2="298"/>
+<text class="c-ink" x="475.0" y="342.0" text-anchor="middle">Contribution to levelised cost (USD per MWh)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. Where the 184 USD per MWh of the floating base case comes from</p>
+From <code>compute_lcoe(base_case())</code>: CAPEX lines are each line in USD per kW times 495,000 kW over 27.72 million MWh of discounted energy. Base case inputs from the packaged public case <a href="#ref-1">[1]</a>.</figcaption>
+</figure>
+
+<ul>
+<li><strong>Turbine, hull and operations are three nearly equal blocks</strong> of USD 41 to 43 per MWh each. Together they are 68% of the total.</li>
+<li><strong>OPEX is a quarter of the cost even after discounting.</strong> Undiscounted, 25 years of OPEX at 3% escalation come to USD 2.53 billion, 65% of the CAPEX. Discounting at 6% shrinks it to USD 1.18 billion.</li>
+<li><strong>Decommissioning hardly registers.</strong> USD 250 per kW, spent 25 years out, is discounted by a factor of 4.3 to USD 1.04 per MWh. Doubling it adds USD 1.0. Part 11 of this series returns to what that line has to cover.</li>
+<li><strong>Floating-only lines.</strong> Hull and mooring together are USD 53.32 per MWh, 29% of the total. A fixed farm replaces them with a foundation that NREL prices at USD 764 per kW against USD 2,192 for floater and mooring <a href="#ref-2">[2]</a>.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s4">
+<h2 id="s4">4. Which levers matter</h2>
+<p><code>floating_wind/sweep.py</code> applies lever changes to any input by its dotted path and recomputes the levelised cost.</p>
+<ul>
+<li><strong>The call.</strong>
+<pre><code>from digitalmodel.floating_wind.sweep import LeverChange, DriverScenario, run_sweep
+s = [DriverScenario(name="hull -25%", changes=[LeverChange(path="capex.substructure", scale=0.75)]),
+     DriverScenario(name="discount 8%", changes=[LeverChange(path="financial.discount_rate", value=0.08)])]
+[(x.name, x.lcoe_usd_per_mwh) for x in run_sweep(base_case(), s)]
+# [('hull -25%', 173.83), ('discount 8%', 210.34)]</code></pre></li>
+<li><strong>Check against the source.</strong> The public study gives single-lever results for the same base case. The engine lands within 2% of every one (<a href="#table-2">Table 2</a>).</li>
+</ul>
+<div class="tbl-scroll">
+<table id="table-2">
+<caption>Table 2. Single levers: public study against the open engine, USD per MWh</caption>
+<thead><tr><th scope="col" class="t">Lever</th><th scope="col">Public study</th><th scope="col">Engine</th><th scope="col">Difference</th></tr></thead>
+<tbody>
+<tr><td>Base case</td><td>184</td><td>184.0</td><td>0.0%</td></tr>
+<tr><td>Design life 25 to 30 years</td><td>178</td><td>175.7</td><td>-1.3%</td></tr>
+<tr><td>Substructure CAPEX -25%</td><td>172</td><td>173.8</td><td>+1.0%</td></tr>
+<tr><td>Substructure CAPEX -50%</td><td>161</td><td>163.7</td><td>+1.7%</td></tr>
+<tr><td>Turbine CAPEX -25%</td><td>173</td><td>173.5</td><td>+0.3%</td></tr>
+<tr><td>Turbine CAPEX -50%</td><td>162</td><td>163.0</td><td>+0.6%</td></tr>
+<tr><td>Installation cost -50%</td><td>177</td><td>174.2</td><td>-1.6%</td></tr>
+</tbody>
+</table>
+<p class="tnote">Public study values as tabulated in the <code>sweep.py</code> module notes from <a href="#ref-1">[1]</a>; engine values from <code>run_sweep</code>. The study's installation lever is vessel rates, a part of the engine's installation line, so the engine overstates that saving.</p>
+</div>
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 458" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f2-t">Figure 2. One lever at a time: the tornado of the floating base case</title>
+<desc id="f2-d">Tornado chart of levelised cost for one lever at a time against the 184.0 USD per MWh base. Discount rate 4% / 8%: 160.1 to 210.3; Capacity factor 0.55 / 0.45: 167.3 to 204.4; Design life 30 / 20 years: 175.7 to 198.5; OPEX -25% / +25%: 173.3 to 194.7; OPEX escalation 0% / 3% (base): 173.3 to 184.0; Turbine -25% / +25%: 173.5 to 194.5; Substructure -25% / +25%: 173.8 to 194.2; Installation -25% / +25%: 179.1 to 188.9; Mooring -25% / +25%: 180.8 to 187.2; Export cable -25% / +25%: 181.2 to 186.8; Array cable -25% / +25%: 182.2 to 185.8; Development -25% / +25%: 182.2 to 185.7; Decommissioning x1 / x2: 184.0 to 185.0. Finance and energy levers outrank every single cost line.</desc>
+<rect class="c-bg" width="760" height="458"/>
+<rect class="t-lo" x="20" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="38.0" y="25.0">Lever in the favourable direction</text>
+<rect class="t-hi" x="320" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="338.0" y="25.0">Lever in the adverse direction</text>
+<text class="c-mut" x="20.0" y="48.0">Levelised cost in USD per MWh; base 184.0 (vertical line).</text>
+<line class="c-grid" x1="260.0" x2="260.0" y1="58" y2="402"/>
+<text class="c-mut" x="260.0" y="420.0" text-anchor="middle">150</text>
+<line class="c-grid" x1="325.7" x2="325.7" y1="58" y2="402"/>
+<text class="c-mut" x="325.7" y="420.0" text-anchor="middle">160</text>
+<line class="c-grid" x1="391.4" x2="391.4" y1="58" y2="402"/>
+<text class="c-mut" x="391.4" y="420.0" text-anchor="middle">170</text>
+<line class="c-grid" x1="457.1" x2="457.1" y1="58" y2="402"/>
+<text class="c-mut" x="457.1" y="420.0" text-anchor="middle">180</text>
+<line class="c-grid" x1="522.9" x2="522.9" y1="58" y2="402"/>
+<text class="c-mut" x="522.9" y="420.0" text-anchor="middle">190</text>
+<line class="c-grid" x1="588.6" x2="588.6" y1="58" y2="402"/>
+<text class="c-mut" x="588.6" y="420.0" text-anchor="middle">200</text>
+<line class="c-grid" x1="654.3" x2="654.3" y1="58" y2="402"/>
+<text class="c-mut" x="654.3" y="420.0" text-anchor="middle">210</text>
+<line class="c-grid" x1="720.0" x2="720.0" y1="58" y2="402"/>
+<text class="c-mut" x="720.0" y="420.0" text-anchor="middle">220</text>
+<rect class="c-band" x="0" y="64" width="760" height="26"/>
+<g class="pt"><title>Discount rate 4% / 8%: 160.1 to 210.3 USD/MWh</title><rect class="hit" x="0" y="64" width="760" height="26"/>
+<text class="c-ink" x="250.0" y="81.0" text-anchor="end">Discount rate 4% / 8%</text>
+<rect class="t-lo" x="326.4" y="69" width="157.1" height="16"/><text class="c-ink" x="322.4" y="81.0" text-anchor="end" font-size="11.5">160.1</text>
+<rect class="t-hi" x="483.4" y="69" width="172.8" height="16"/><text class="c-ink" x="660.3" y="81.0" font-size="11.5">210.3</text>
+</g>
+<g class="pt"><title>Capacity factor 0.55 / 0.45: 167.3 to 204.4 USD/MWh</title><rect class="hit" x="0" y="90" width="760" height="26"/>
+<text class="c-ink" x="250.0" y="107.0" text-anchor="end">Capacity factor 0.55 / 0.45</text>
+<rect class="t-lo" x="373.7" y="95" width="109.7" height="16"/><text class="c-ink" x="369.7" y="107.0" text-anchor="end" font-size="11.5">167.3</text>
+<rect class="t-hi" x="483.4" y="95" width="134.1" height="16"/><text class="c-ink" x="621.5" y="107.0" font-size="11.5">204.4</text>
+</g>
+<rect class="c-band" x="0" y="116" width="760" height="26"/>
+<g class="pt"><title>Design life 30 / 20 years: 175.7 to 198.5 USD/MWh</title><rect class="hit" x="0" y="116" width="760" height="26"/>
+<text class="c-ink" x="250.0" y="133.0" text-anchor="end">Design life 30 / 20 years</text>
+<rect class="t-lo" x="428.9" y="121" width="54.5" height="16"/><text class="c-ink" x="424.9" y="133.0" text-anchor="end" font-size="11.5">175.7</text>
+<rect class="t-hi" x="483.4" y="121" width="95.3" height="16"/><text class="c-ink" x="582.7" y="133.0" font-size="11.5">198.5</text>
+</g>
+<g class="pt"><title>OPEX -25% / +25%: 173.3 to 194.7 USD/MWh</title><rect class="hit" x="0" y="142" width="760" height="26"/>
+<text class="c-ink" x="250.0" y="159.0" text-anchor="end">OPEX -25% / +25%</text>
+<rect class="t-lo" x="413.1" y="147" width="70.3" height="16"/><text class="c-ink" x="409.1" y="159.0" text-anchor="end" font-size="11.5">173.3</text>
+<rect class="t-hi" x="483.4" y="147" width="70.3" height="16"/><text class="c-ink" x="557.7" y="159.0" font-size="11.5">194.7</text>
+</g>
+<rect class="c-band" x="0" y="168" width="760" height="26"/>
+<g class="pt"><title>OPEX escalation 0% / 3% (base): 173.3 to 184.0 USD/MWh</title><rect class="hit" x="0" y="168" width="760" height="26"/>
+<text class="c-ink" x="250.0" y="185.0" text-anchor="end">OPEX escalation 0% / 3% (base)</text>
+<rect class="t-lo" x="413.1" y="173" width="70.3" height="16"/><text class="c-ink" x="409.1" y="185.0" text-anchor="end" font-size="11.5">173.3</text>
+</g>
+<g class="pt"><title>Turbine -25% / +25%: 173.5 to 194.5 USD/MWh</title><rect class="hit" x="0" y="194" width="760" height="26"/>
+<text class="c-ink" x="250.0" y="211.0" text-anchor="end">Turbine -25% / +25%</text>
+<rect class="t-lo" x="414.4" y="199" width="69.0" height="16"/><text class="c-ink" x="410.4" y="211.0" text-anchor="end" font-size="11.5">173.5</text>
+<rect class="t-hi" x="483.4" y="199" width="69.0" height="16"/><text class="c-ink" x="556.4" y="211.0" font-size="11.5">194.5</text>
+</g>
+<rect class="c-band" x="0" y="220" width="760" height="26"/>
+<g class="pt"><title>Substructure -25% / +25%: 173.8 to 194.2 USD/MWh</title><rect class="hit" x="0" y="220" width="760" height="26"/>
+<text class="c-ink" x="250.0" y="237.0" text-anchor="end">Substructure -25% / +25%</text>
+<rect class="t-lo" x="416.4" y="225" width="67.0" height="16"/><text class="c-ink" x="412.4" y="237.0" text-anchor="end" font-size="11.5">173.8</text>
+<rect class="t-hi" x="483.4" y="225" width="67.0" height="16"/><text class="c-ink" x="554.5" y="237.0" font-size="11.5">194.2</text>
+</g>
+<g class="pt"><title>Installation -25% / +25%: 179.1 to 188.9 USD/MWh</title><rect class="hit" x="0" y="246" width="760" height="26"/>
+<text class="c-ink" x="250.0" y="263.0" text-anchor="end">Installation -25% / +25%</text>
+<rect class="t-lo" x="451.2" y="251" width="32.2" height="16"/><text class="c-ink" x="447.2" y="263.0" text-anchor="end" font-size="11.5">179.1</text>
+<rect class="t-hi" x="483.4" y="251" width="32.2" height="16"/><text class="c-ink" x="519.6" y="263.0" font-size="11.5">188.9</text>
+</g>
+<rect class="c-band" x="0" y="272" width="760" height="26"/>
+<g class="pt"><title>Mooring -25% / +25%: 180.8 to 187.2 USD/MWh</title><rect class="hit" x="0" y="272" width="760" height="26"/>
+<text class="c-ink" x="250.0" y="289.0" text-anchor="end">Mooring -25% / +25%</text>
+<rect class="t-lo" x="462.4" y="277" width="21.0" height="16"/><text class="c-ink" x="458.4" y="289.0" text-anchor="end" font-size="11.5">180.8</text>
+<rect class="t-hi" x="483.4" y="277" width="21.0" height="16"/><text class="c-ink" x="508.5" y="289.0" font-size="11.5">187.2</text>
+</g>
+<g class="pt"><title>Export cable -25% / +25%: 181.2 to 186.8 USD/MWh</title><rect class="hit" x="0" y="298" width="760" height="26"/>
+<text class="c-ink" x="250.0" y="315.0" text-anchor="end">Export cable -25% / +25%</text>
+<rect class="t-lo" x="465.0" y="303" width="18.4" height="16"/><text class="c-ink" x="461.0" y="315.0" text-anchor="end" font-size="11.5">181.2</text>
+<rect class="t-hi" x="483.4" y="303" width="18.4" height="16"/><text class="c-ink" x="505.8" y="315.0" font-size="11.5">186.8</text>
+</g>
+<rect class="c-band" x="0" y="324" width="760" height="26"/>
+<g class="pt"><title>Array cable -25% / +25%: 182.2 to 185.8 USD/MWh</title><rect class="hit" x="0" y="324" width="760" height="26"/>
+<text class="c-ink" x="250.0" y="341.0" text-anchor="end">Array cable -25% / +25%</text>
+<rect class="t-lo" x="471.6" y="329" width="11.8" height="16"/><text class="c-ink" x="467.6" y="341.0" text-anchor="end" font-size="11.5">182.2</text>
+<rect class="t-hi" x="483.4" y="329" width="11.8" height="16"/><text class="c-ink" x="499.3" y="341.0" font-size="11.5">185.8</text>
+</g>
+<g class="pt"><title>Development -25% / +25%: 182.2 to 185.7 USD/MWh</title><rect class="hit" x="0" y="350" width="760" height="26"/>
+<text class="c-ink" x="250.0" y="367.0" text-anchor="end">Development -25% / +25%</text>
+<rect class="t-lo" x="471.6" y="355" width="11.8" height="16"/><text class="c-ink" x="467.6" y="367.0" text-anchor="end" font-size="11.5">182.2</text>
+<rect class="t-hi" x="483.4" y="355" width="11.2" height="16"/><text class="c-ink" x="498.6" y="367.0" font-size="11.5">185.7</text>
+</g>
+<rect class="c-band" x="0" y="376" width="760" height="26"/>
+<g class="pt"><title>Decommissioning x1 / x2: 184.0 to 185.0 USD/MWh</title><rect class="hit" x="0" y="376" width="760" height="26"/>
+<text class="c-ink" x="250.0" y="393.0" text-anchor="end">Decommissioning x1 / x2</text>
+<rect class="t-hi" x="483.4" y="381" width="6.6" height="16"/><text class="c-ink" x="494.0" y="393.0" font-size="11.5">185.0</text>
+</g>
+<line class="c-base" x1="483.4" x2="483.4" y1="58" y2="402"/>
+<text class="c-ink" x="490.0" y="446.0" text-anchor="middle">Levelised cost of energy (USD per MWh)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. One lever at a time: the tornado of the floating base case</p>
+From <code>run_sweep</code>, one <code>DriverScenario</code> per bar. Cost lines are moved by 25% each way; finance, life and capacity factor by the stated values. The OPEX escalation bar runs from 0% to the base 3% only.</figcaption>
+</figure>
+
+<ul>
+<li><strong>Finance first.</strong> The discount rate is the largest lever: USD 160.1 at 4% and USD 210.3 at 8%. A floating farm is capital heavy and its costs come first while its energy comes over 25 years, so the rate weighs on every CAPEX dollar.</li>
+<li><strong>Then the wind.</strong> Capacity factor divides everything. 0.45 gives USD 204.4 and 0.55 gives USD 167.3. Site choice, turbine availability and wake losses all act through this one number.</li>
+<li><strong>Then life and OPEX.</strong> 20 years costs USD 14.5 more than 25; 30 years saves 8.3. OPEX at plus or minus 25% moves USD 10.7 either way, as much as the turbine or the hull.</li>
+<li><strong>The hull and the turbine are the cost lines that matter.</strong> At plus or minus 25% each moves about USD 10 per MWh. Mooring, cables and development are USD 2 to 3 each.</li>
+<li><strong>Hull steel mass through the trade space.</strong> <code>tradespace_economics.py</code> attaches this cost to each floater variant by scaling the substructure line with hull steel mass. Taking the 3,914 t steel mass of the public 15 MW reference semi-submersible <a href="#ref-6">[6]</a> as the reference, 20% less steel gives USD 175.9 and 20% more gives USD 192.1 per MWh.
+<code>variant_lcoe(variant, base_case(), reference_steel_mass_t=3914.0)</code> multiplies the substructure line by the variant's steel mass over the reference mass. For a semi-submersible variant with 3,131 t of hull steel, the same scaling through <code>run_sweep</code> is:
+<pre><code>run_sweep(base_case(), [DriverScenario(name="hull steel 3,131 t", changes=[
+    LeverChange(path="capex.substructure", scale=3131.0 / 3914.0)])])[0].lcoe_usd_per_mwh   # 175.86</code></pre></li>
+</ul>
+<figure id="figure-3">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f3-t">Figure 3. Levelised cost against discount rate for three capacity factors</title>
+<desc id="f3-d">Line chart of levelised cost against discount rate from 3% to 10% for capacity factors 0.45, 0.50 and 0.55. capacity factor 0.45: 3% 165.7, 4% 177.8, 5% 190.8, 6% 204.4, 7% 218.8, 8% 233.7, 9% 249.2, 10% 265.2; capacity factor 0.50: 3% 149.1, 4% 160.1, 5% 171.7, 6% 184.0, 7% 196.9, 8% 210.3, 9% 224.3, 10% 238.7; capacity factor 0.55: 3% 135.5, 4% 145.5, 5% 156.1, 6% 167.3, 7% 179.0, 8% 191.2, 9% 203.9, 10% 217.0.</desc>
+<rect class="c-bg" width="760" height="440"/>
+<line class="ln l-au" x1="20" x2="44" y1="20" y2="20"/><text class="c-ink" x="50.0" y="24.0">Capacity factor 0.45</text>
+<line class="ln l-us" x1="230" x2="254" y1="20" y2="20"/><text class="c-ink" x="260.0" y="24.0">0.50 (base)</text>
+<line class="ln l-ot" x1="440" x2="464" y1="20" y2="20"/><text class="c-ink" x="470.0" y="24.0">0.55</text>
+<text class="c-ink" x="622.4" y="94.5">265</text>
+<text class="c-ink" x="622.4" y="149.2">239</text>
+<text class="c-ink" x="622.4" y="193.9">217</text>
+<g class="pt"><title>Base case: 6%, capacity factor 0.50, 184.0 USD/MWh</title><circle class="open m-us" cx="329.4" cy="258.0" r="8"/></g><text class="c-ink c-halo" x="317.4" y="246.0" text-anchor="end">Base 184.0</text>
+<line class="c-grid" x1="80" x2="650" y1="390.0" y2="390.0"/>
+<text class="c-mut" x="72.0" y="394.0" text-anchor="end">120</text>
+<line class="c-grid" x1="80" x2="650" y1="307.5" y2="307.5"/>
+<text class="c-mut" x="72.0" y="311.5" text-anchor="end">160</text>
+<line class="c-grid" x1="80" x2="650" y1="225.0" y2="225.0"/>
+<text class="c-mut" x="72.0" y="229.0" text-anchor="end">200</text>
+<line class="c-grid" x1="80" x2="650" y1="142.5" y2="142.5"/>
+<text class="c-mut" x="72.0" y="146.5" text-anchor="end">240</text>
+<line class="c-grid" x1="80" x2="650" y1="60.0" y2="60.0"/>
+<text class="c-mut" x="72.0" y="64.0" text-anchor="end">280</text>
+<text class="c-mut" x="115.6" y="408.0" text-anchor="middle">3%</text>
+<text class="c-mut" x="186.9" y="408.0" text-anchor="middle">4%</text>
+<text class="c-mut" x="258.1" y="408.0" text-anchor="middle">5%</text>
+<text class="c-mut" x="329.4" y="408.0" text-anchor="middle">6%</text>
+<text class="c-mut" x="400.6" y="408.0" text-anchor="middle">7%</text>
+<text class="c-mut" x="471.9" y="408.0" text-anchor="middle">8%</text>
+<text class="c-mut" x="543.1" y="408.0" text-anchor="middle">9%</text>
+<text class="c-mut" x="614.4" y="408.0" text-anchor="middle">10%</text>
+<line class="c-base" x1="80" x2="650" y1="390" y2="390"/>
+<line class="c-base" x1="80" x2="80" y1="60" y2="390"/>
+<path class="ln l-au" d="M115.6 295.7 L186.9 270.8 L258.1 244.0 L329.4 215.9 L400.6 186.2 L471.9 155.5 L543.1 123.5 L614.4 90.5"/>
+<g class="pt"><title>Capacity factor 0.45, discount rate 3%: 165.7 USD/MWh</title><circle class="m-au" cx="115.6" cy="295.7" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.45, discount rate 4%: 177.8 USD/MWh</title><circle class="m-au" cx="186.9" cy="270.8" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.45, discount rate 5%: 190.8 USD/MWh</title><circle class="m-au" cx="258.1" cy="244.0" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.45, discount rate 6%: 204.4 USD/MWh</title><circle class="m-au" cx="329.4" cy="215.9" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.45, discount rate 7%: 218.8 USD/MWh</title><circle class="m-au" cx="400.6" cy="186.2" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.45, discount rate 8%: 233.7 USD/MWh</title><circle class="m-au" cx="471.9" cy="155.5" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.45, discount rate 9%: 249.2 USD/MWh</title><circle class="m-au" cx="543.1" cy="123.5" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.45, discount rate 10%: 265.2 USD/MWh</title><circle class="m-au" cx="614.4" cy="90.5" r="4.5"/></g>
+<path class="ln l-us" d="M115.6 330.0 L186.9 307.3 L258.1 283.4 L329.4 258.0 L400.6 231.4 L471.9 203.8 L543.1 174.9 L614.4 145.2"/>
+<g class="pt"><title>Capacity factor 0.50, discount rate 3%: 149.1 USD/MWh</title><circle class="m-us" cx="115.6" cy="330.0" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.50, discount rate 4%: 160.1 USD/MWh</title><circle class="m-us" cx="186.9" cy="307.3" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.50, discount rate 5%: 171.7 USD/MWh</title><circle class="m-us" cx="258.1" cy="283.4" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.50, discount rate 6%: 184.0 USD/MWh</title><circle class="m-us" cx="329.4" cy="258.0" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.50, discount rate 7%: 196.9 USD/MWh</title><circle class="m-us" cx="400.6" cy="231.4" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.50, discount rate 8%: 210.3 USD/MWh</title><circle class="m-us" cx="471.9" cy="203.8" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.50, discount rate 9%: 224.3 USD/MWh</title><circle class="m-us" cx="543.1" cy="174.9" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.50, discount rate 10%: 238.7 USD/MWh</title><circle class="m-us" cx="614.4" cy="145.2" r="4.5"/></g>
+<path class="ln l-ot" d="M115.6 358.0 L186.9 337.4 L258.1 315.5 L329.4 292.4 L400.6 268.3 L471.9 243.2 L543.1 217.0 L614.4 189.9"/>
+<g class="pt"><title>Capacity factor 0.55, discount rate 3%: 135.5 USD/MWh</title><circle class="m-ot" cx="115.6" cy="358.0" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.55, discount rate 4%: 145.5 USD/MWh</title><circle class="m-ot" cx="186.9" cy="337.4" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.55, discount rate 5%: 156.1 USD/MWh</title><circle class="m-ot" cx="258.1" cy="315.5" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.55, discount rate 6%: 167.3 USD/MWh</title><circle class="m-ot" cx="329.4" cy="292.4" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.55, discount rate 7%: 179.0 USD/MWh</title><circle class="m-ot" cx="400.6" cy="268.3" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.55, discount rate 8%: 191.2 USD/MWh</title><circle class="m-ot" cx="471.9" cy="243.2" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.55, discount rate 9%: 203.9 USD/MWh</title><circle class="m-ot" cx="543.1" cy="217.0" r="4.5"/></g>
+<g class="pt"><title>Capacity factor 0.55, discount rate 10%: 217.0 USD/MWh</title><circle class="m-ot" cx="614.4" cy="189.9" r="4.5"/></g>
+<text class="c-ink" x="365.0" y="432.0" text-anchor="middle">Discount rate (% a year)</text>
+<text class="c-ink" x="18" y="225.0" text-anchor="middle" transform="rotate(-90 18 225.0)">LCOE (USD per MWh)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. Levelised cost against discount rate for three capacity factors</p>
+From <code>run_sweep</code> with two changes per scenario, <code>financial.discount_rate</code> and <code>capacity_factor</code>. Each point of discount rate moves the base case by about 12 to 14 USD/MWh; each 0.05 of capacity factor by about 17 to 20.</figcaption>
+</figure>
+
+<ul>
+<li><strong>The two strongest levers compound.</strong> At 0.45 capacity factor and 8%, the base case is USD 233.7 per MWh; at 0.55 and 4%, USD 145.5. That 1.6 to 1 spread comes from site and financing alone, with the same hardware.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s5">
+<h2 id="s5">5. Stacking the levers</h2>
+<p>Cost reduction studies usually present a pathway: several improvements at once. <a href="#figure-4">Figure 4</a> adds eight levers in turn.</p>
+<figure id="figure-4">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 372" role="img" aria-labelledby="f4-t f4-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f4-t">Figure 4. Eight levers stacked: from 184 to 116 USD per MWh</title>
+<desc id="f4-d">Waterfall as horizontal bars. Base 184.0 USD per MWh; Design life 25 to 30 years: 175.7 (-8.3); Substructure -25%: 166.2 (-9.4); Turbine -25%: 156.5 (-9.8); Installation -25%: 151.9 (-4.6); Mooring -25%: 149.0 (-2.9); OPEX -25%: 137.8 (-11.2); Capacity factor 0.50 to 0.55: 125.3 (-12.5); Discount rate 6% to 5%: 116.2 (-9.1). Eight levers together take 37% off the base.</desc>
+<rect class="c-bg" width="760" height="372"/>
+<rect class="g-bos" x="20" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="38.0" y="25.0">Level after the step</text>
+<rect class="t-lo" x="280" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="298.0" y="25.0">Reduction from the step</text>
+<text class="c-mut" x="20.0" y="48.0">USD per MWh, levers added one after another in the order shown.</text>
+<line class="c-grid" x1="260.0" x2="260.0" y1="58" y2="316"/>
+<text class="c-mut" x="260.0" y="334.0" text-anchor="middle">0</text>
+<line class="c-grid" x1="370.0" x2="370.0" y1="58" y2="316"/>
+<text class="c-mut" x="370.0" y="334.0" text-anchor="middle">50</text>
+<line class="c-grid" x1="480.0" x2="480.0" y1="58" y2="316"/>
+<text class="c-mut" x="480.0" y="334.0" text-anchor="middle">100</text>
+<line class="c-grid" x1="590.0" x2="590.0" y1="58" y2="316"/>
+<text class="c-mut" x="590.0" y="334.0" text-anchor="middle">150</text>
+<line class="c-grid" x1="700.0" x2="700.0" y1="58" y2="316"/>
+<text class="c-mut" x="700.0" y="334.0" text-anchor="middle">200</text>
+<rect class="c-band" x="0" y="64" width="760" height="28"/>
+<g class="pt"><title>Base case: 184.0 USD/MWh</title><rect class="hit" x="0" y="64" width="760" height="28"/>
+<text class="c-ink" x="250.0" y="82.0" text-anchor="end">Base case</text>
+<rect class="g-bos" x="260" y="70" width="404.8" height="16" rx="2"/><text class="c-ink" x="670.8" y="82.0" font-size="12">184.0</text>
+</g>
+<g class="pt"><title>Design life 25 to 30 years: 175.7 USD/MWh, -8.3 from the step before</title><rect class="hit" x="0" y="92" width="760" height="28"/>
+<text class="c-ink" x="250.0" y="110.0" text-anchor="end">Design life 25 to 30 years</text>
+<rect class="g-bos" x="260" y="98" width="386.5" height="16" rx="2"/><rect class="t-lo" x="646.5" y="98" width="18.3" height="16"/><text class="c-ink" x="670.8" y="110.0" font-size="12">175.7 (-8.3)</text>
+</g>
+<rect class="c-band" x="0" y="120" width="760" height="28"/>
+<g class="pt"><title>Substructure -25%: 166.2 USD/MWh, -9.4 from the step before</title><rect class="hit" x="0" y="120" width="760" height="28"/>
+<text class="c-ink" x="250.0" y="138.0" text-anchor="end">Substructure -25%</text>
+<rect class="g-bos" x="260" y="126" width="365.6" height="16" rx="2"/><rect class="t-lo" x="625.6" y="126" width="20.7" height="16"/><text class="c-ink" x="652.3" y="138.0" font-size="12">166.2 (-9.4)</text>
+</g>
+<g class="pt"><title>Turbine -25%: 156.5 USD/MWh, -9.8 from the step before</title><rect class="hit" x="0" y="148" width="760" height="28"/>
+<text class="c-ink" x="250.0" y="166.0" text-anchor="end">Turbine -25%</text>
+<rect class="g-bos" x="260" y="154" width="344.3" height="16" rx="2"/><rect class="t-lo" x="604.3" y="154" width="21.6" height="16"/><text class="c-ink" x="631.9" y="166.0" font-size="12">156.5 (-9.8)</text>
+</g>
+<rect class="c-band" x="0" y="176" width="760" height="28"/>
+<g class="pt"><title>Installation -25%: 151.9 USD/MWh, -4.6 from the step before</title><rect class="hit" x="0" y="176" width="760" height="28"/>
+<text class="c-ink" x="250.0" y="194.0" text-anchor="end">Installation -25%</text>
+<rect class="g-bos" x="260" y="182" width="334.2" height="16" rx="2"/><rect class="t-lo" x="594.2" y="182" width="10.1" height="16"/><text class="c-ink" x="610.3" y="194.0" font-size="12">151.9 (-4.6)</text>
+</g>
+<g class="pt"><title>Mooring -25%: 149.0 USD/MWh, -2.9 from the step before</title><rect class="hit" x="0" y="204" width="760" height="28"/>
+<text class="c-ink" x="250.0" y="222.0" text-anchor="end">Mooring -25%</text>
+<rect class="g-bos" x="260" y="210" width="327.8" height="16" rx="2"/><rect class="t-lo" x="587.8" y="210" width="6.4" height="16"/><text class="c-ink" x="600.2" y="222.0" font-size="12">149.0 (-2.9)</text>
+</g>
+<rect class="c-band" x="0" y="232" width="760" height="28"/>
+<g class="pt"><title>OPEX -25%: 137.8 USD/MWh, -11.2 from the step before</title><rect class="hit" x="0" y="232" width="760" height="28"/>
+<text class="c-ink" x="250.0" y="250.0" text-anchor="end">OPEX -25%</text>
+<rect class="g-bos" x="260" y="238" width="303.2" height="16" rx="2"/><rect class="t-lo" x="563.2" y="238" width="24.6" height="16"/><text class="c-ink" x="593.8" y="250.0" font-size="12">137.8 (-11.2)</text>
+</g>
+<g class="pt"><title>Capacity factor 0.50 to 0.55: 125.3 USD/MWh, -12.5 from the step before</title><rect class="hit" x="0" y="260" width="760" height="28"/>
+<text class="c-ink" x="250.0" y="278.0" text-anchor="end">Capacity factor 0.50 to 0.55</text>
+<rect class="g-bos" x="260" y="266" width="275.7" height="16" rx="2"/><rect class="t-lo" x="535.7" y="266" width="27.5" height="16"/><text class="c-ink" x="569.2" y="278.0" font-size="12">125.3 (-12.5)</text>
+</g>
+<rect class="c-band" x="0" y="288" width="760" height="28"/>
+<g class="pt"><title>Discount rate 6% to 5%: 116.2 USD/MWh, -9.1 from the step before</title><rect class="hit" x="0" y="288" width="760" height="28"/>
+<text class="c-ink" x="250.0" y="306.0" text-anchor="end">Discount rate 6% to 5%</text>
+<rect class="g-bos" x="260" y="294" width="255.6" height="16" rx="2"/><rect class="t-lo" x="515.6" y="294" width="20.0" height="16"/><text class="c-ink" x="541.7" y="306.0" font-size="12">116.2 (-9.1)</text>
+</g>
+<line class="c-base" x1="260" x2="260" y1="58" y2="316"/>
+<text class="c-ink" x="480.0" y="360.0" text-anchor="middle">Levelised cost of energy (USD per MWh)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 4. Eight levers stacked: from 184 to 116 USD per MWh</p>
+From <code>run_sweep</code>; scenario <em>n</em> holds the first <em>n</em> changes, so each step is measured after the ones above it. The order changes the size of each step but not the end point.</figcaption>
+</figure>
+
+<ul>
+<li><strong>The result.</strong> USD 116.2 per MWh, 37% below the base. CAPEX cuts of 25% on four lines give USD 26.7 of it; OPEX, capacity factor and the discount rate give USD 32.8; a 30 year life gives 8.3.</li>
+<li><strong>Each step depends on the ones before it.</strong> The OPEX cut is worth USD 10.7 alone against the base and 11.2 here, because the 30 year life gives it more years to act. The capex cuts are worth less once the life is longer.</li>
+<li><strong>The public pathways go further.</strong>
+<ul>
+<li>The same study walks the case to 2040: 25 turbines of 20 MW built in the Far East with half the failures and half the vessel, fabrication and installation cost give USD 101 per MWh; a 30 year life 96; a 60% capacity factor 80; 60% lower fabrication cost 59; and a 1 GW farm 51 <a href="#ref-1">[1]</a>. The engine has no turbine-size cost scaling, so it cannot reproduce the first step; <code>sweep.py</code> says so in its own notes.</li>
+<li>ORE Catapult's pathway cuts CAPEX by 65% and OPEX by 36% from 2027 to 2040, with project life rising from 25 to 30 years <a href="#ref-5">[5]</a>. Applied to the base case, those three changes give USD 74.9 per MWh, 59% lower.
+<pre><code>caps = [LeverChange(path=f"capex.{c}", scale=0.35) for c in
+        ("turbine", "substructure", "mooring", "array_cable", "export_cable", "installation", "development")]
+run_sweep(base_case(), [DriverScenario(name="pathway", changes=caps + [
+    LeverChange(path="opex_per_kw_year", scale=0.64),
+    LeverChange(path="financial.design_life_years", value=30)])])[0].lcoe_usd_per_mwh   # 74.92</code></pre></li>
+<li>ORE Catapult's own chart reads about GBP 125 per MWh in 2027 and about GBP 38 to 40 in 2040, in 2020 prices (this article's reading of the chart) <a href="#ref-5">[5]</a>. Its pathway also lowers the real cost of capital to about 4.2%.</li>
+</ul></li>
+</ul>
+</section>
+
+<section aria-labelledby="s6">
+<h2 id="s6">6. Against public prices</h2>
+<div class="tbl-scroll">
+<table id="table-3">
+<caption>Table 3. Floating wind cost and price points from public sources</caption>
+<thead><tr><th scope="col" class="t">Source and case</th><th scope="col">Value</th><th scope="col" class="t">Basis</th></tr></thead>
+<tbody>
+<tr><td>Packaged base case, this article</td><td>USD 184.0 per MWh</td><td class="t">495 MW, 6%, 25 years, nominal escalation 3% <a href="#ref-1">[1]</a></td></tr>
+<tr><td>NREL floating reference, 2024 edition <a href="#ref-2">[2]</a></td><td>USD 181 per MWh</td><td class="t">2023 USD, 600 MW of 12 MW turbines, 739 m water depth, CAPEX USD 7,349 per kW, net capacity factor 38.2%</td></tr>
+<tr><td>DESNZ generation costs 2025, floating, commissioning 2035 <a href="#ref-7">[7]</a></td><td>GBP 91 per MWh</td><td class="t">2024 real; range GBP 65 to 121 on CAPEX sensitivity</td></tr>
+<tr><td>UK CfD AR6, September 2024 <a href="#ref-8">[8]</a></td><td>GBP 139.93 per MWh</td><td class="t">Strike price, 2012 prices, 400 MW</td></tr>
+<tr><td>UK CfD AR7, January 2026 <a href="#ref-3">[3]</a></td><td>GBP 216.49 per MWh</td><td class="t">Strike price, 2024 prices, 192.5 MW</td></tr>
+<tr><td>Stacked levers, this article</td><td>USD 116.2 per MWh</td><td class="t">Base case with eight levers (<a href="#s5">Section 5</a>)</td></tr>
+<tr><td>Public pathway for 2040 <a href="#ref-1">[1]</a></td><td>USD 51 per MWh</td><td class="t">1 GW farm, larger turbines, learning</td></tr>
+</tbody>
+</table>
+<p class="tnote">No currency or inflation conversion is applied. A strike price is a contract price indexed to inflation, not a levelised cost; it is listed to show where the market cleared.</p>
+</div>
+<ul>
+<li><strong>The engine's base case is in the range of the public references</strong>, about USD 180 per MWh, for first commercial floating farms. NREL reaches a similar figure with a much lower capacity factor (38.2% against 50%) and a lower cost of capital.</li>
+<li><strong>The discount rate is the open question.</strong> The UK government's generation cost report lists hurdle rates of 9.6% to 13.3% in its Table 6 <a href="#ref-7">[7]</a>. At 9.6% the base case is USD 232.9 per MWh, and at 13.3% USD 289.0, from the same <code>run_sweep</code> call with <code>financial.discount_rate</code> changed. The bases differ (that report works in real 2024 money), so the comparison shows direction, not a forecast.</li>
+<li><strong>The two UK prices are in different money years</strong> and are not compared with each other or with the engine here. The levers that would bring them down (finance, capacity factor, scale) are the ones the 2023 to 2025 cost cycle pushed the wrong way.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s7">
+<h2 id="s7">7. Where the tools stop</h2>
+<div class="tbl-scroll">
+<table id="table-4">
+<caption>Table 4. What the open economics tools do and do not do</caption>
+<thead><tr><th scope="col" class="t">Question</th><th scope="col" class="t">Tool</th><th scope="col" class="t">Status</th></tr></thead>
+<tbody>
+<tr><td class="t">Levelised cost of a defined case</td><td class="t"><code>economics.compute_lcoe</code></td><td class="t">Done; reproduces the public base case</td></tr>
+<tr><td class="t">One lever or several at once</td><td class="t"><code>sweep.run_sweep</code></td><td class="t">Done; single levers within 2% of the public study</td></tr>
+<tr><td class="t">Cost of a floater variant</td><td class="t"><code>tradespace_economics.variant_lcoe</code></td><td class="t">Hull cost scaled by steel mass only</td></tr>
+<tr><td class="t">Cost from water depth, distance or port</td><td class="t">None</td><td class="t">Fields are carried but do not change cost</td></tr>
+<tr><td class="t">Turbine size and farm scale</td><td class="t">None</td><td class="t">No cost scaling with rating; 2040 pathway not reproducible</td></tr>
+<tr><td class="t">Debt, tax, construction period, revenue</td><td class="t">None</td><td class="t">One discount rate stands in; a project finance model is needed</td></tr>
+<tr><td class="t">Energy yield</td><td class="t">None</td><td class="t">Capacity factor is an input; wake and availability models are needed</td></tr>
+</tbody>
+</table>
+<p class="tnote">Status from the module notes of <code>floating_wind/economics.py</code>, <code>sweep.py</code> and <code>tradespace_economics.py</code>, and this article's runs.</p>
+</div>
+</section>
+
+<section aria-labelledby="s8">
+<h2 id="s8">8. Limits of this article</h2>
+<ul>
+<li><strong>One case, and an old one.</strong> The base case is a 2021 study of a first commercial farm. It predates the 2023 to 2025 cost increases; the costs per kW are not updated here.</li>
+<li><strong>Money of different years.</strong> Engine results are in the study's dollars; NREL is 2023 USD; the UK prices are in 2012 and 2024 pounds. No conversion is applied.</li>
+<li><strong>Lever ranges are this article's choice.</strong> Plus or minus 25% on cost lines and the finance ranges shown are for comparison only; they are not estimates of uncertainty.</li>
+<li><strong>Currency of the public study.</strong> The study states its results in dollars without a money year; this article reads them as US dollars.</li>
+<li><strong>Chart readings.</strong> The ORE Catapult levelised costs are read off a chart; the report gives no table of them.</li>
+<li><strong>Hull steel reference.</strong> The base case does not state the steel mass behind its USD 2,278 per kW. Using the public reference hull's mass as the anchor in <a href="#s4">Section 4</a> is an assumption.</li>
+</ul>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<p class="small">All web pages accessed 15 December 2026. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/floating_wind/economics.py</code>, <code>sweep.py</code> and <code>tradespace_economics.py</code>, as of 15 December 2026.</p>
+<ol class="refs">
+<li id="ref-1">A. Whooley, Wood plc, "Translating Oil &amp; Gas Cost Reduction Experience into Floating Offshore Wind", conference presentation, 8 July 2021, slides 4, 6 and the 2040 cost walk. <a href="https://questfwe.com/wp-content/uploads/2021/07/Wood-Alan-Whooley-FINAL.pdf">https://questfwe.com/wp-content/uploads/2021/07/Wood-Alan-Whooley-FINAL.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-2">T. Stehly, P. Duffy and D. Mulas Hernando, <em>Cost of Wind Energy Review: 2024 Edition</em>, NREL/PR-5000-91775, National Renewable Energy Laboratory, 26 November 2024, slides 7, 36, 41, 43 and 67 to 69 (2023 USD). <a href="https://www.osti.gov/servlets/purl/2479271">https://www.osti.gov/servlets/purl/2479271</a>. Accessed 15 December 2026.</li>
+<li id="ref-3">DESNZ, "Contracts for Difference Allocation Round 7 results", 14 January 2026, pp. 2 and 4 to 5. <a href="https://assets.publishing.service.gov.uk/media/6966861de8c04eb2919f773a/contracts-for-difference-allocation-round-7-results-.pdf">https://assets.publishing.service.gov.uk/media/6966861de8c04eb2919f773a/contracts-for-difference-allocation-round-7-results-.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-4">T. Stehly, P. Beiter and P. Duffy, <em>2019 Cost of Wind Energy Review</em>, NREL/TP-5000-78471, National Renewable Energy Laboratory, December 2020. <a href="https://docs.nlr.gov/docs/fy21osti/78471.pdf">https://docs.nlr.gov/docs/fy21osti/78471.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-5">ORE Catapult, <em>Floating Offshore Wind: Cost Reduction Pathways to Subsidy Free</em>, January 2021, pp. 14 and 16 and Figure 6. <a href="https://cms.ore.catapult.org.uk/wp-content/uploads/2021/01/FOW-Cost-Reduction-Pathways-to-Subsidy-Free-report-.pdf">https://cms.ore.catapult.org.uk/wp-content/uploads/2021/01/FOW-Cost-Reduction-Pathways-to-Subsidy-Free-report-.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-6">C. Allen et al., <em>Definition of the UMaine VolturnUS-S Reference Platform Developed for the IEA Wind 15-Megawatt Offshore Reference Wind Turbine</em>, NREL/TP-5000-76773, July 2020, Table 2, p. 6. <a href="https://docs.nlr.gov/docs/fy20osti/76773.pdf">https://docs.nlr.gov/docs/fy20osti/76773.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-7">DESNZ, <em>Electricity Generation Costs 2025</em>, January 2026, Table 6, p. 35, and Table 8, p. 38 (2024 real prices). <a href="https://assets.publishing.service.gov.uk/media/69ba657326909a14239612e3/electricity-generation-costs-report-2025.pdf">https://assets.publishing.service.gov.uk/media/69ba657326909a14239612e3/electricity-generation-costs-report-2025.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-8">Department for Energy Security and Net Zero (DESNZ), "Contracts for Difference Allocation Round 6 results", 3 September 2024, p. 7. <a href="https://assets.publishing.service.gov.uk/media/66d5c7ee9084b18b95709ed5/contracts-for-difference-allocation-round-6-results.pdf">https://assets.publishing.service.gov.uk/media/66d5c7ee9084b18b95709ed5/contracts-for-difference-allocation-round-6-results.pdf</a>. Accessed 15 December 2026.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

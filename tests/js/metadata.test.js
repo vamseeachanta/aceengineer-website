@@ -386,6 +386,26 @@ test('source metadata meets the required coverage floors', () => {
   const sources = getHtmlFiles(path.join(__dirname, '../../content'));
   // Includes the newsletter archive and both automation pages; retired sources still count.
   // Keep the existing 107 floor: noindex exclusions do not require a reduction.
+
+  // Require all three tags on each wind and cost page. Keep the coverage
+  // floor on the remaining pages independent of these new articles.
+  const windAndCostPages = [
+    'corrosion-and-cathodic-protection-of-wind-foundations.html',
+    'what-floating-wind-costs-levelised-cost-walk-through.html',
+    'what-fixed-offshore-wind-costs-levelised-cost-walk-through.html',
+    'megaproject-cost-trends.html',
+    'megaproject-cost-trends/series-road-map.html',
+  ];
+  for (const page of windAndCostPages) {
+    const file = path.join(__dirname, '../../content/blog', page);
+    expect(sources).toContain(file);
+    const doc = new JSDOM(fs.readFileSync(file, 'utf8')).window.document;
+    expect(doc.querySelector('script[type="application/ld+json"]')).not.toBeNull();
+    expect(doc.querySelector('meta[property="og:title"]')?.content).toBeTruthy();
+    expect(doc.querySelector('meta[property="og:image"]')?.content).toBeTruthy();
+    sources.splice(sources.indexOf(file), 1);
+  }
+
   // Main's hand-counted source set (135) plus the public reports directory index,
   // the rod pump dynamometer card article and the three copied technical pages,
   // minus the deleted newsletter/issue-001/index.html stub (that URL is now a 301 in vercel.json),

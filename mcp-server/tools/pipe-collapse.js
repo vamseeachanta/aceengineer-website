@@ -119,8 +119,11 @@ module.exports = {
     'Screen the unfactored external collapse pressure of steel pipe in MPa using the digitalmodel implementation of '
     + 'API RP 1111 Equation (10). Returns D/t and the yield and elastic collapse pressures. '
     + 'Excludes ovality. Optional: give manufacturing (seamless, ERW or DSAW) and water_depth_m together to add the '
-    + 'allowable pressure, utilisation and PASS or FAIL (api_external_collapse_check). There is no default: ask the user '
-    + 'how the pipe was made. Show the notice in the result word for word.',
+    + 'allowable pressure, utilisation and PASS or FAIL. There is no default: ask the user '
+    + 'how the pipe was made. '
+    + 'Supply diameter and wall thickness in m, SMYS and elastic modulus in MPa, and the Poisson ratio. Screening '
+    + 'result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
@@ -131,7 +134,7 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-collapse.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, youngs_modulus_mpa: 207000, poisson_ratio: 0.3 },
   // Text for the generated tool lists (see mcp-server/catalog.js).

@@ -113,8 +113,10 @@ module.exports = {
     'Screen the unfactored burst pressure of steel pipe in MPa using the digitalmodel implementation of '
     + 'API RP 1111 Section 4.3.1. Returns D/t and the thick-wall or thin-wall form. '
     + 'Optional: give burst_design_factor and net_internal_pressure_mpa together to add the allowable pressure, '
-    + 'utilisation and PASS or FAIL (api_internal_pressure_check). There is no default factor: ask the user for it, '
-    + 'because it depends on whether the pipe is a pipeline or a riser. Show the notice in the result word for word.',
+    + 'utilisation and PASS or FAIL. There is no default factor: ask the user for it, '
+    + 'because it depends on whether the pipe is a pipeline or a riser. '
+    + 'Supply diameter and wall thickness in m, and SMYS and SMTS in MPa. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
@@ -124,7 +126,7 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-burst.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { outside_diameter_m: 0.46875, wall_thickness_m: 0.03125, smys_mpa: 448.16, smts_mpa: 530.9 },
   // Text for the generated tool lists (see mcp-server/catalog.js).

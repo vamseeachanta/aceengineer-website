@@ -105,6 +105,8 @@ module.exports = {
     'Check one pipe section for combined net internal pressure and effective tension with API RP 1111 (2009) Section 4.3.1.2, Equation (8). '
     + 'Returns the utilisation and PASS or FAIL against 0.90 for operational loads or 0.96 for extreme and hydrotest loads, with burst pressure in MPa '
     + 'and yield tension in kN. Bending moment is not covered, because the equation has no bending term. Net external pressure is refused. '
+    + 'Supply diameter and wall thickness in m, SMYS, SMTS and pressures in MPa, effective tension in kN and the load '
+    + 'condition. Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
@@ -112,8 +114,9 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_internal_check'],
   source: 'mcp-server/tools/pipe-combined-loading.js',
   links: {},
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/pipe_combined_loading.json.
+  // Sections 4.3.1.2 and 4.6.3 were read in the 2009 edition.
+  editionBasis: require('./common').followsEdition('API RP 1111', '2009'),
   example: {
     outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, smts_mpa: 530.9,
     internal_pressure_mpa: 20, external_pressure_mpa: 0, effective_tension_kn: 500, load_condition: 'operational',

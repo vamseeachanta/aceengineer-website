@@ -69,13 +69,17 @@ module.exports = {
     'Screen the normal berthing energy of a vessel with the PIANC WG33 (2002) formula E = 0.5 M v² Cm Ce Cs and compare it '
     + 'with the rated energy of one fender. Supply displacement in t, approach speed normal to the berth in m/s and rated energy in kJ. '
     + 'Returns energy in kJ, utilisation and whether the fender is adequate. No factor for abnormal impact and no PIANC WG211 '
-    + 'partial factor is applied. Show the notice in the result word for word.',
+    + 'partial factor is applied. '
+    + 'Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck: () => null,
   compute,
   portedFrom: ['digitalmodel.tug.fendering.berthing_energy'],
   source: 'mcp-server/tools/berthing-energy.js',
   links: {},
+  // Issue #374: no record shows the cited clause checked against an edition.
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { displacement_t: 50000, approach_speed_m_s: 0.15, fender_rated_energy_kj: 700 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

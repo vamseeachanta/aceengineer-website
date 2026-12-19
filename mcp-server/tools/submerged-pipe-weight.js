@@ -89,6 +89,8 @@ module.exports = {
   description:
     'Screen submerged pipe weight using the digitalmodel implementation of DNV-RP-F109 clauses 1.5 and 2.3. '
     + 'Returns net downward weight in N/m, coated diameter and masses per metre for bare or single-coated steel pipe. '
+    + 'Supply diameter, wall thickness and coating thickness in m, and the steel, coating, contents and water '
+    + 'densities in kg/m3. Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
@@ -96,7 +98,7 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter'],
   source: 'mcp-server/tools/submerged-pipe-weight.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-f109-on-bottom-stability.html` },
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     outside_diameter_m: 0.5, wall_thickness_m: 0.02, steel_density_kg_m3: 7800,

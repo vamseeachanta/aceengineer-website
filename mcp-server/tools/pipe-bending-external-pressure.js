@@ -113,7 +113,10 @@ module.exports = {
     'Check one pipe section for buckling under bending strain combined with net external pressure, with API RP 1111 (2009) '
     + 'Section 4.3.2.2, Equation (13). Returns the utilisation and PASS or FAIL, with the collapse pressure in MPa and the buckling '
     + 'strain under pure bending in percent. Covers D/t up to 50. Net internal pressure is refused, and axial tension and propagating '
-    + 'buckling are not covered. Show the notice in the result word for word.',
+    + 'buckling are not covered. '
+    + 'Supply diameter and wall thickness in m, SMYS and pressures in MPa, strain and ovality in percent, how the '
+    + 'pipe was made and the load condition. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
@@ -124,8 +127,9 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-bending-external-pressure.js',
   links: {},
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/pipe_bending_external_pressure.json.
+  // Section 4.3.2.2 was read in the 2009 edition with its May 2011 errata.
+  editionBasis: require('./common').followsEdition('API RP 1111', '2009'),
   example: {
     outside_diameter_m: 0.219075, wall_thickness_m: 0.022225, smys_mpa: 482.633, external_pressure_mpa: 12.2589,
     internal_pressure_mpa: 0, bending_strain_percent: 0.15, ovality_percent: 0.5, manufacturing: 'seamless', load_condition: 'installation',

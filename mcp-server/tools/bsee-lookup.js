@@ -163,7 +163,10 @@ module.exports = {
     + 'federal offshore field or lease, by BOEM field code or lease number and year, summed from the BSEE '
     + 'OGOR-A public production files for 2005 onward (the latest year is a part year). Returns the totals '
     + 'with each source file, its sha256 and retrieval date. Reads a table shipped with the server; nothing '
-    + 'is fetched at run time. Show the notice in the result word for word.',
+    + 'is fetched at run time. '
+    + 'Supply a field code such as GC478 or a lease number such as G35662, with the first and last year. Screening '
+    + 'result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,

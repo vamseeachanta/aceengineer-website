@@ -63,6 +63,7 @@ module.exports = {
   description:
     'Resolve a centered static load on two identical sling legs. Supply the total force in kN and the angle of each leg '
     + 'from vertical in degrees. Returns tension per leg and signed force components in kN. '
+    + 'Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck: () => null,

@@ -216,7 +216,10 @@ module.exports = {
     + 'seawater with cathodic protection, or free corrosion), thickness correction (t_ref = 25 mm) and '
     + 'Palmgren-Miner damage from a stress-range histogram. Returns damage over the design life, fatigue '
     + 'life to allowable_damage (design fatigue factor already applied), PASS or FAIL, and curve parameters. Not for tubular joints '
-    + '(T curve) or low-cycle fatigue. Show the notice in the result word for word.',
+    + '(T curve) or low-cycle fatigue. '
+    + 'Supply the detail class, the environment, plate thickness in mm, stress ranges in MPa with cycle counts, the '
+    + 'period they cover and the design life in years, and the allowable damage. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
@@ -226,8 +229,9 @@ module.exports = {
     calculator: `${SITE}/calculators/fatigue-life-calculator.html`,
     standards_page: `${SITE}/standards/dnv-rp-c203-fatigue.html`,
   },
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: digitalmodel f3534edcb src/digitalmodel/fatigue/c203_sn_tables.py and
+  // tests/fatigue/test_c203_sn_values.py. Section 2.4 and Tables 2-1 to 2-3 were read in the October 2011 edition.
+  editionBasis: require('./common').followsEdition('DNV-RP-C203', '2011-10'),
   example: {
     detail_class: 'F',
     environment: 'air',

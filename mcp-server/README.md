@@ -59,7 +59,7 @@ A new tool touches only its own files. No shared list, count or registry is edit
 
 | File | Holds |
 |---|---|
-| `mcp-server/tools/<slug>.js` | `name`, `title`, `description`, `inputSchema`, `compute`, `portedFrom`, `example` and `catalog` (list text and ranks, see `catalog.js`) |
+| `mcp-server/tools/<slug>.js` | `name`, `title`, `description`, `inputSchema`, `compute`, `portedFrom`, `example`, `editionBasis` if it cites a standard (see `tools/common.js` and `editions.js`) and `catalog` (list text and ranks, see `catalog.js`) |
 | `docs/mcp/tools/<tool>.md` | Inputs, limits and one worked example; `tests/js/mcp-examples.test.js` checks it against the first golden result case |
 | `tests/js/fixtures/mcp-golden/<tool>.json` | Golden cases from digitalmodel or a hand calculation, and their review basis |
 | `scripts/mcp-parity/cases/<tool>.json`, `scripts/mcp-parity/adapters/<tool>.py`, `tests/parity/mcp-parity/<tool>.json` | Parity cases, the digitalmodel adapter and the generated expected values (`generate.py --tool <tool>`) |

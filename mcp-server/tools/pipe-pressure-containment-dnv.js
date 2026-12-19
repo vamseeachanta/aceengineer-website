@@ -112,6 +112,8 @@ module.exports = {
     + 'Returns burst resistance p_b(t1) in MPa after fabrication tolerance, corrosion allowance and temperature de-rating, '
     + 'and MAOP = p_b / (gamma_inc gamma_m gamma_SC) for the low, normal or high safety class. With a design pressure, '
     + 'also returns p_d / MAOP. No external pressure is credited. Compare with pipe_burst (API RP 1111) for the same pipe. '
+    + 'Supply diameter, wall thickness and any corrosion allowance in m, strengths and pressure in MPa, and the '
+    + 'safety class. Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
@@ -122,7 +124,7 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-pressure-containment-dnv.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     outside_diameter_m: 0.3239, wall_thickness_m: 0.01905, smys_mpa: 448, smts_mpa: 531, safety_class: 'normal',

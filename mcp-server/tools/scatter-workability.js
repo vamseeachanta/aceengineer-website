@@ -123,7 +123,10 @@ module.exports = {
   title: 'Workability from a wave scatter diagram',
   description:
     'Calculate the percentage of all occurrences in a wave scatter diagram where Hs is at or below the limit for that Tp. '
-    + 'Use weather_window for continuous durations. Show the notice in the result word for word.',
+    + 'Use weather_window for continuous durations. '
+    + 'Hs is significant wave height and Tp is peak period. Supply Hs bins in m, Tp bins in s, the counts with one '
+    + 'row per Hs and one column per Tp, and the Hs limit in m. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,

@@ -70,14 +70,17 @@ module.exports = {
   description:
     'Find the minimum breaking load a towline needs for a tug of given continuous bollard pull, by DNV-ST-N001 (December 2023) 11.13.3, Table 11-18, '
     + 'with the bridle leg capacity and the utilisation of a chosen line. One tug, outside ice. Towline length, dynamic load and the '
-    + 'classification rules of the tug are not checked. Show the notice in the result word for word.',
+    + 'classification rules of the tug are not checked. '
+    + 'Supply bollard pull in tonnes-force and whether the towing area is benign. The breaking load of a chosen line '
+    + 'in tonnes-force is optional. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
   portedFrom: ['digitalmodel.marine_operations.towing.check_towing_gear'],
   source: 'mcp-server/tools/towline-load.js',
   links: {},
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { continuous_bollard_pull_t: 60, towing_area: 'other', selected_mbl_t: 200 },
   // Text for the generated tool lists (see mcp-server/catalog.js).

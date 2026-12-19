@@ -101,14 +101,17 @@ module.exports = {
     'Screen the continuous bollard pull a tug needs to hold a stationary tow against head wind, current and wave drift, '
     + 'with the DNV-RP-H103 (2011) method. Wave reflection coefficient and tug efficiency are inputs. '
     + 'Returns wind, current and wave drift force, tow force and required bollard pull in tonnes-force (tf). '
-    + 'It does not give towing speed or towline strength. Show the notice in the result word for word.',
+    + 'It does not give towing speed or towline strength. '
+    + 'Supply wind and current speed in m/s, areas in m2, beam and significant wave height in m, and the drag and '
+    + 'wind coefficients. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck: () => null,
   compute,
   portedFrom: ['digitalmodel.tug.bollard_pull.required_bollard_pull'],
   source: 'mcp-server/tools/bollard-pull-required.js',
   links: {},
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     wind_parts: [

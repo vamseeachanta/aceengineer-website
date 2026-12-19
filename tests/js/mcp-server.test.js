@@ -1362,7 +1362,7 @@ describe('deployment and client configuration files', () => {
     expect(html).toContain('/plugin install aceengineer@aceengineer');
     expect(html).toContain('[mcp_servers.aceengineer]');
     expect(html).toContain('Model Context Protocol (MCP)');
-    expect(html).toMatch(/At the time of writing[\s\S]*Settings[\s\S]*Apps and Connectors[\s\S]*Developer mode[\s\S]*No authentication/);
+    expect(html).toMatch(/<h3>ChatGPT<\/h3>[\s\S]*Developer mode is not needed[\s\S]*Add custom MCP server[\s\S]*needs no authentication[\s\S]*Create as a plugin/);
     expect(html).toMatch(/in a terminal/i);
     expect(html).toContain('inside a Claude Code session');
     expect(html).toContain('on a steel structure');

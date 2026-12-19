@@ -62,7 +62,10 @@ module.exports = {
   description:
     'Calculate the levelised cost of energy of a wind project in USD/MWh by the fixed charge rate method of the NREL Cost of Wind Energy Review, '
     + 'with the capital and operating parts. Every price is a user input and no default price is built in. Subsidies, curtailment and the sale '
-    + 'price are not covered. Show the notice in the result word for word.',
+    + 'price are not covered. '
+    + 'Supply capital cost in USD/kW, operating cost in USD/kW per year, net energy in MWh/MW per year and the fixed '
+    + 'charge rate in percent. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,

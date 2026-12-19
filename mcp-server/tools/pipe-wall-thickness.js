@@ -268,6 +268,8 @@ module.exports = {
     'Compare the required wall thickness in mm of one straight pipe under internal pressure across ASME B31.1, B31.3, '
     + 'B31.4 and B31.8. For each code supplied, returns the pressure design thickness, the nominal wall to order and '
     + 'the allowable stress or design factor basis used, with the reasons the codes differ. '
+    + 'Supply pressure, strengths and allowable stresses in MPa, diameter and corrosion allowance in mm, the mill '
+    + 'undertolerance as a fraction, and the factors of each code. Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
@@ -278,6 +280,8 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-wall-thickness.js',
   links: {},
+  // Issue #374: no record shows the cited clause checked against an edition.
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     design_pressure_mpa: 10, outside_diameter_mm: 323.9, corrosion_allowance_mm: 3, mill_undertolerance_fraction: 0.125,
     smys_mpa: 241, smts_mpa: 414,

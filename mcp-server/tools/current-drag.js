@@ -92,7 +92,10 @@ module.exports = {
   description:
     'Calculate the steady current drag in N/m on a circular member from speed, diameter and a drag coefficient, or with Cd from the DNV-RP-C205 '
     + 'roughness relation for Reynolds numbers above 1,000,000. States which Cd was used and the Reynolds number. Waves, shielding and vortex-induced '
-    + 'vibration are not covered. Show the notice in the result word for word.',
+    + 'vibration are not covered. '
+    + 'Supply speed in m/s, diameter in m with marine growth, and either the drag coefficient or the roughness ratio '
+    + 'k/D. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
@@ -103,8 +106,9 @@ module.exports = {
   ],
   source: 'mcp-server/tools/current-drag.js',
   links: {},
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/current_drag.json.
+  // Clause 6.7.1.5 was read in the October 2010 edition.
+  editionBasis: require('./common').followsEdition('DNV-RP-C205', '2010-10'),
   example: { current_speed_m_s: 1.5, diameter_m: 1.2, roughness_ratio: 0.001 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

@@ -53,6 +53,7 @@ module.exports = {
   description:
     'Calculate the first-mode convective (sloshing) period in seconds of liquid in a vertical cylindrical ground-supported tank with API 650 Annex E, '
     + 'E.4.5.2. Returns the coefficient Ks and the ratio of liquid height to diameter. Wave height, freeboard and seismic forces are not calculated. '
+    + 'Supply tank diameter and liquid height in m. Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck: () => null,
@@ -60,8 +61,9 @@ module.exports = {
   portedFrom: ['digitalmodel.hydrodynamics.sloshing.api650_convective_period'],
   source: 'mcp-server/tools/tank-sloshing-period.js',
   links: {},
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/tank_sloshing_period.json.
+  // Clause E.4.5.2 was read in the 11th edition.
+  editionBasis: require('./common').followsEdition('API STD 650', '11th edition, 2007'),
   example: { tank_diameter_m: 40, liquid_height_m: 20 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

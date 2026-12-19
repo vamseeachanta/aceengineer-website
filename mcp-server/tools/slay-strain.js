@@ -79,14 +79,16 @@ module.exports = {
   description:
     'Screen S-lay installation bending strain in the overbend and sagbend from the pipe outside diameter and the '
     + 'radius of curvature in each region (ε = D / 2R). Compares both strains with an assumed 0.5 % allowable and '
-    + 'returns the utilisations and PASS or FAIL. Show the notice in the result word for word.',
+    + 'returns the utilisations and PASS or FAIL. '
+    + 'Supply the outside diameter and both radii in m. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
   portedFrom: ['digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check'],
   source: 'mcp-server/tools/slay-strain.js',
   links: {},
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { outside_diameter_m: 0.32385, sagbend_radius_m: 200, overbend_radius_m: 150 },
   // Text for the generated tool lists (see mcp-server/catalog.js).

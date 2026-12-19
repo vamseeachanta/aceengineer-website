@@ -64,7 +64,10 @@ module.exports = {
   description:
     'Calculate the elastic energy in kJ stored in a loaded towline or mooring line when it parts, with the line as a linear spring, '
     + 'and the line stretch in metres. Use it to compare lines and loads. It does not give a snap-back zone, a recoil speed or a safe '
-    + 'distance. Show the warning and the notice in the result word for word.',
+    + 'distance. '
+    + 'Supply line load and minimum breaking load in tonnes-force, unloaded length in m and elongation at break in '
+    + 'percent. Screening result only. '
+    + 'Show the warning and the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,

@@ -204,7 +204,10 @@ module.exports = {
     'Fit an exponential (b = 0) or harmonic (b = 1) Arps decline (Arps 1945) to monthly oil rates by a '
     + 'least-squares straight line on ln q or 1/q, forecast month by month to an economic limit, and give the '
     + 'estimated ultimate recovery (history given plus forecast). Hyperbolic decline is not offered. Not a '
-    + 'reserves estimate. Show the notice in the result word for word.',
+    + 'reserves estimate. '
+    + 'Supply the first month, the average oil rate of each month and the economic limit in bbl/day, the model and '
+    + 'the longest forecast in months. Screening result only. '
+    + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,

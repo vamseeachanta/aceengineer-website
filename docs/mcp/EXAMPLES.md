@@ -10,11 +10,11 @@ Every reply shows this notice: "Screening result. Verify with a qualified engine
 
 ## Edition of each standard
 
-Each reply from a tool that cites an API or DNV standard carries `method.edition_basis` in one of two forms: "Follows <standard> <edition>. A later edition (<edition>) exists and was not checked." or "The edition was not established. Do not cite a clause from this result without checking it." The first form is used only where the clause was checked against that edition, the record of the check is named, and the later edition was read on the publisher's page. On 19 Dec 2026 no publisher page could be read, so every tool uses the second form. `tests/js/mcp-edition-basis.test.js` fails if a tool that cites API or DNV has no `edition_basis` or if this table differs from the tools.
+Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard carries `method.edition_basis` in one of two forms: "Follows <standard> <edition>. A later edition (<edition>) exists and was not checked." or "The edition was not established. Do not cite a clause from this result without checking it." The first form is used only where a named record shows that the clause was checked against that edition; the tool module names the record. Every other tool uses the second form. `tests/js/mcp-edition-basis.test.js` fails if a tool that cites a standard has no `edition_basis` or if this table differs from the tools.
 
 | Tool | Standard and edition named in `citations` | `edition_basis` |
 |---|---|---|
-| `sn_fatigue_life` | DNV-RP-C203, 2011-10 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `sn_fatigue_life` | DNV-RP-C203, 2011-10 | Follows DNV-RP-C203 2011-10. A later edition (2024-10, amended 2025-10) exists and was not checked. |
 | `weather_window` | DNVGL-ST-N001, 2016-06 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `cathodic_protection_anode_design` | DNV-RP-B401, the edition chosen in `b401_edition` (2010-10, amended 2011-04, in the example) | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pipe_burst` | API RP 1111, 2009, as a comparison reference only | The edition was not established. Do not cite a clause from this result without checking it. |
@@ -23,15 +23,40 @@ Each reply from a tool that cites an API or DNV standard carries `method.edition
 | `pipe_collapse` | API RP 1111, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `corrosion_capacity` | DNV-RP-F101, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `propagating_buckle` | API RP 1111, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
-| `current_drag` | DNV-RP-C205, 2010-10 | The edition was not established. Do not cite a clause from this result without checking it. |
-| `tank_sloshing_period` | API STD 650, 11th edition, 2007 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `current_drag` | DNV-RP-C205, 2010-10 | Follows DNV-RP-C205 2010-10. A later edition (2025-04, amended 2026-03) exists and was not checked. |
+| `tank_sloshing_period` | API STD 650, 11th edition, 2007 | Follows API STD 650 11th edition, 2007. A later edition (14th edition, August 2025) exists and was not checked. |
 | `bollard_pull_required` | DNV-RP-H103, 2011-04, and DNV-OS-C301, 2012 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `mudmat_bearing_capacity` | DNV-RP-C212, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pile_axial_capacity_clay` | API RP 2GEO, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
-| `pipe_bending_external_pressure` | API RP 1111, 2009 | The edition was not established. Do not cite a clause from this result without checking it. |
-| `pipe_combined_loading` | API RP 1111, 2009 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `pipe_bending_external_pressure` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
+| `pipe_combined_loading` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
 | `towline_load` | DNV-ST-N001, 2023 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pipe_pressure_containment_dnv` | DNV-ST-F101, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `slay_strain` | API RP 1111, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `pipe_wall_thickness` | ASME B31.1, B31.3, B31.4 and B31.8, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `berthing_energy` | PIANC WG33, 2002 | The edition was not established. Do not cite a clause from this result without checking it. |
 
 Table: `method.edition_basis` by tool on 19 Dec 2026. An edition named in `citations` records the clause numbering the tool uses. It does not show that a later edition gives the same clause or value.
+
+The publisher's current edition of each cited standard, from `mcp-server/editions.js`. It shows what is in force. It does not show that a tool follows that edition.
+
+| Standard | Current edition on the publisher's page | Page and date checked |
+|---|---|---|
+| API RP 1111 | 5th edition, September 2015, reaffirmed April 2026 | [page](https://www.apiwebstore.org/standards/1111), 2026-12-19 |
+| API RP 2GEO | 2nd edition, August 2026 | [page](https://www.apiwebstore.org/standards/2GEO), 2026-12-19 |
+| API STD 650 | 14th edition, August 2025 | [page](https://www.apiwebstore.org/standards/650), 2026-12-19 |
+| ASME B31.1 | 2026 | [page](https://www.asme.org/codes-standards/find-codes-standards/b31-1-power-piping), 2026-12-19 |
+| ASME B31.3 | 2024 | [page](https://www.asme.org/codes-standards/find-codes-standards/b31-3-process-piping), 2026-12-19 |
+| ASME B31.4 | 2025 | [page](https://www.asme.org/codes-standards/find-codes-standards/b31-4-pipeline-transportation-systems-liquids-slurries), 2026-12-19 |
+| ASME B31.8 | 2025 | [page](https://www.asme.org/codes-standards/find-codes-standards/b31-8-gas-transmission-distribution-piping-systems), 2026-12-19 |
+| DNV-OS-C301 | later edition not checked | no publisher page could be read |
+| DNV-RP-B401 | 2021-05 | [page](https://www.dnv.com/energy/standards-guidelines/dnv-rp-b401-cathodic-protection-design/), 2026-12-19 |
+| DNV-RP-C203 | 2024-10, amended 2025-10 | [page](https://www.dnv.com/energy/standards-guidelines/dnv-rp-c203-fatigue-design-of-offshore-steel-structures/), 2026-12-19 |
+| DNV-RP-C205 | 2025-04, amended 2026-03 | [page](https://www.dnv.com/energy/standards-guidelines/dnv-rp-c205-environmental-conditions-and-environmental-loads/), 2026-12-19 |
+| DNV-RP-C212 | 2026-09 | [page](https://www.dnv.com/energy/standards-guidelines/dnv-rp-c212-offshore-soil-mechanics-and-geotechnical-engineering/), 2026-12-19 |
+| DNV-RP-F101 | 2019-09, amended 2025-09 | [page](https://www.dnv.com/energy/standards-guidelines/dnv-rp-f101-corroded-pipelines/), 2026-12-19 |
+| DNV-RP-F109 | 2021-05, amended 2025-09 | [page](https://www.dnv.com/energy/standards-guidelines/dnv-rp-f109-on-bottom-stability-design-of-submarine-pipelines/), 2026-12-19 |
+| DNV-RP-H103 | later edition not checked | no publisher page could be read |
+| DNV-ST-F101 | 2021-08, amended 2021-12 | [page](https://www.dnv.com/energy/standards-guidelines/dnv-st-f101-submarine-pipeline-systems/), 2026-12-19 |
+| DNV-ST-N001 | 2023-12 | [page](https://www.dnv.com/energy/standards-guidelines/dnv-st-n001-marine-operations-and-marine-warranty/), 2026-12-19 |
+| PIANC WG33 | later edition not checked | no publisher page could be read |

@@ -1,8 +1,9 @@
 """Compare the Node MCP tools with digitalmodel over their whole input ranges.
 
 sweep.js samples arguments for each tool and runs them through the Node server. This
-script runs the same arguments through the digitalmodel adapters in generate.py and
-applies the tolerances in tests/parity/mcp-parity.json.
+script runs the same arguments through the digitalmodel adapters in
+scripts/mcp-parity/adapters/<tool>.py and applies the tolerances in
+tests/parity/mcp-parity/<tool>.json.
 
 It exits 1 when a value differs, when a tool answers an input that digitalmodel
 refuses, when a tool's calculation fails instead of refusing the input, or when a
@@ -28,7 +29,19 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import generate  # noqa: E402
 
-FIXTURE = generate.ROOT / "tests" / "parity" / "mcp-parity.json"
+FIXTURE = generate.ROOT / "tests" / "parity" / "mcp-parity"
+
+
+def load_tools(directory=FIXTURE):
+    """Tool entries (outputs, cases) keyed by tool, one file per tool."""
+    tools = {}
+    for path in sorted(directory.glob("*.json")):
+        if path.name == generate.HEADER:
+            continue
+        entry = json.loads(path.read_text())
+        if "cases" in entry:
+            tools[entry["tool"]] = entry
+    return tools
 COLUMNS = ("same", "node refuses", "node fails", "engine refuses", "differs")
 FAILURES = ("node fails", "engine refuses", "differs")
 
@@ -95,8 +108,9 @@ def main(argv=None):
         sys.exit("no calls sampled; check the tool name")
 
     warnings.simplefilter("ignore")  # engine range warnings, repeated for every sampled call
-    tools = json.loads(FIXTURE.read_text())["tools"]
-    counts, failures = compare(rows, generate.ADAPTERS, tools)
+    tools = load_tools()
+    adapters = {tool: generate.load_adapter(tool) for tool in {row["tool"] for row in rows}}
+    counts, failures = compare(rows, adapters, tools)
 
     print("| Tool | " + " | ".join(COLUMNS) + " |")
     print("|---" * (len(COLUMNS) + 1) + "|")

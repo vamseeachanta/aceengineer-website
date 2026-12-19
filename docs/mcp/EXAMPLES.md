@@ -22,6 +22,7 @@ Every reply shows this notice: "Screening result. Verify with a qualified engine
 | `corrosion_capacity` | [X52 single defect, hand calculation](#corrosion_capacity) |
 | `sling_tension` | [vertical legs share the load equally](#sling_tension) |
 | `morison_pipe_loads` | [coated pipe from the on-bottom stability test](#morison_pipe_loads) |
+| `current_drag` | [1.2 m member, roughness ratio 0.001](#current_drag) |
 
 ## sn_fatigue_life
 
@@ -474,3 +475,31 @@ Result:
 ```
 
 Warning: The stability_weight tool requires extreme-cycle peaks. A single sample cannot establish them.
+
+## current_drag
+
+Prompt:
+
+> A steady current of 1.5 m/s flows across a circular member 1.2 m in diameter with a surface roughness ratio k/D of 0.001. What is the drag per metre, and which drag coefficient was used?
+
+Arguments:
+
+```json
+{
+  "current_speed_m_s": 1.5,
+  "diameter_m": 1.2,
+  "roughness_ratio": 0.001
+}
+```
+
+Result:
+
+```json
+{
+  "drag_n_per_m": 1176.1875,
+  "drag_coefficient": 0.85,
+  "drag_coefficient_source": "dnv_rp_c205_roughness",
+  "reynolds_number": 1512605.0420168065,
+  "water_density_kg_m3": 1025.0
+}
+```

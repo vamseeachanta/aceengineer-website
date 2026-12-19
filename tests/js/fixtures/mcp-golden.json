@@ -4061,6 +4061,113 @@
     "cl": -0.1
    },
    "refused": "Input refused. cl: must be at least 0"
+  },
+  {
+   "tool": "current_drag",
+   "label": "1.2 m member, roughness ratio 0.001",
+   "arguments": {
+    "current_speed_m_s": 1.5,
+    "diameter_m": 1.2,
+    "roughness_ratio": 0.001
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": 1176.1875,
+     "drag_coefficient": 0.85,
+     "drag_coefficient_source": "dnv_rp_c205_roughness",
+     "reynolds_number": 1512605.0420168065,
+     "water_density_kg_m3": 1025.0
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-C205 (October 2010) Section 6.7.1.5 (steady drag coefficient against roughness)",
+     "Morison drag term for steady flow (as implemented by digitalmodel drag_per_metre)"
+    ]
+   }
+  },
+  {
+   "tool": "current_drag",
+   "label": "supplied drag coefficient, digitalmodel hand calculation",
+   "arguments": {
+    "current_speed_m_s": 2,
+    "diameter_m": 0.5,
+    "drag_coefficient": 1.05
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": 1076.25,
+     "drag_coefficient": 1.05,
+     "drag_coefficient_source": "supplied",
+     "reynolds_number": 840336.1344537815,
+     "water_density_kg_m3": 1025.0
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-C205 (October 2010) Section 6.7.1.5 (steady drag coefficient against roughness)",
+     "Morison drag term for steady flow (as implemented by digitalmodel drag_per_metre)"
+    ]
+   }
+  },
+  {
+   "tool": "current_drag",
+   "label": "smooth member below the range of the relation",
+   "arguments": {
+    "current_speed_m_s": 0.5,
+    "diameter_m": 0.3,
+    "roughness_ratio": 0
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": 24.984375,
+     "drag_coefficient": 0.65,
+     "drag_coefficient_source": "dnv_rp_c205_roughness",
+     "reynolds_number": 126050.42016806721,
+     "water_density_kg_m3": 1025.0
+    },
+    "warnings": [
+     "The Reynolds number is not above 1,000,000, the range of the DNV-RP-C205 roughness relation. Cd can be higher here, so supply a drag coefficient for this flow."
+    ],
+    "references": [
+     "DNV-RP-C205 (October 2010) Section 6.7.1.5 (steady drag coefficient against roughness)",
+     "Morison drag term for steady flow (as implemented by digitalmodel drag_per_metre)"
+    ]
+   }
+  },
+  {
+   "tool": "current_drag",
+   "label": "rough member in fresh water",
+   "arguments": {
+    "current_speed_m_s": 1,
+    "diameter_m": 2,
+    "roughness_ratio": 0.02,
+    "water_density_kg_m3": 1000,
+    "kinematic_viscosity_m2_s": 1.14e-06
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": 1050.0,
+     "drag_coefficient": 1.05,
+     "drag_coefficient_source": "dnv_rp_c205_roughness",
+     "reynolds_number": 1754385.9649122804,
+     "water_density_kg_m3": 1000
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-C205 (October 2010) Section 6.7.1.5 (steady drag coefficient against roughness)",
+     "Morison drag term for steady flow (as implemented by digitalmodel drag_per_metre)"
+    ]
+   }
+  },
+  {
+   "tool": "current_drag",
+   "label": "refused: both a coefficient and a roughness",
+   "arguments": {
+    "current_speed_m_s": 1,
+    "diameter_m": 1,
+    "drag_coefficient": 1,
+    "roughness_ratio": 0.001
+   },
+   "refused": "Input refused. give exactly one of drag_coefficient and roughness_ratio"
   }
  ],
  "review_basis": {
@@ -4077,6 +4184,7 @@
   "mooring_catenary": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans.",
   "scatter_workability": "Generated 2026-12-15 from digitalmodel.marine_ops.installation.operability.weather_window_operability at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 dc7ee0a670c443a35c5e9c3c6fc07bc58bd97a3e2cca9ada87f5338401fc5a25). Each operability_pct comes directly from Python. Counts have Hs rows and Tp columns. Scalar limits use hs_limit_m. For a vector or curve, details[\"tp_range_s\"] holds periods and tp_limits_s holds Hs limits in metres. The code includes equality despite the strict inequality in the docstring. Shape refusals and warnings are tool checks.",
   "stability_weight": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific.",
-  "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check."
+  "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check.",
+  "current_drag": "Generated 2026-12-19 from digitalmodel.current_loads (drag_per_metre, reynolds_number, dnv_cd_steady) at 7493996f13a6033c2dc950272aa4a600ea8ab4b3 (loads.py SHA-256 31721504bead151aeb1f78acaeac7e051006ad0678787fcb7ccea45ef802a86e). Drag, Cd and Reynolds number come from Python with the engine defaults for density and viscosity. Hand checks: 0.5 x 1025 x 1.05 x 0.5 x 2^2 = 1076.25 N/m; Cd at k/D = 0.001 is (29 - 12) / 20 = 0.85. The roughness relation and its Reynolds number range were read in DNV-RP-C205, October 2010, 6.7.1.5. The refusal of two coefficient inputs and the Reynolds number warning are tool checks."
  }
 }

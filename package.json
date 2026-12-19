@@ -17,6 +17,7 @@
     "test": "jest",
     "test:data-charts": "jest --selectProjects data-chart",
     "test:mcp-parity": "node --test tests/parity/mcp-parity.test.js",
+    "mcp:smoke": "node scripts/mcp-smoke.mjs",
     "test:claims": "node --test tests/js/phase1-claims.test.js tests/js/retired-agent-copy.test.js",
     "test:coverage": "jest --coverage",
     "test:visual": "playwright test",

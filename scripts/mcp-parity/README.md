@@ -73,7 +73,7 @@ uv run --frozen --project ../digitalmodel --python 3.12 \
 It exits 1 when a value differs, when a tool answers an input that digitalmodel refuses, when
 a tool's calculation fails instead of refusing the input, or when no call to a tool was
 answered by both sides. `--seed` changes the sample and `--tool`
-limits it to one tool. It covers the tools in `mcp-parity.json`, not those ported from
+limits it to one tool. It covers the tools in `tests/parity/mcp-parity/`, not those ported from
 worldenergydata. It needs a digitalmodel checkout, so it does not run in pull-request CI.
 `tests/python/test_mcp_parity_sweep.py` tests the comparison itself.
 

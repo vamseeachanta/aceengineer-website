@@ -85,7 +85,13 @@ function stripReworded(result) {
 }
 
 describe('golden parity with the documented reference calculations', () => {
-  const { call } = server();
+  // One server per tool keeps each tool's calls under the per-client rate limit
+  // however many tools and cases there are.
+  const servers = new Map();
+  const call = (name, args) => {
+    if (!servers.has(name)) servers.set(name, server());
+    return servers.get(name).call(name, args);
+  };
   test('the fixture covers every tool with good and refused inputs', () => {
     expect(golden.notice).toBe(NOTICE);
     for (const tool of TOOLS) {
@@ -596,6 +602,8 @@ describe('tools/call refuses bad input with a clear tool error', () => {
   });
 
   for (const tool of TOOLS) {
+    // A server per tool: each has its own per-client rate budget.
+    const { call } = server();
     test(`${tool.name}: the example input is accepted`, () => {
       const result = call(tool.name, tool.example);
       expect(result.isError).toBe(false);

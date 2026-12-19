@@ -95,6 +95,24 @@
     "length": 50,
     "weight": 0.00010193679918450561
    }
+  },
+  {
+   "label": "84 mm studless chain, 1,197 N/m typed as kg/m (issue #372)",
+   "arguments": {
+    "H": 900,
+    "height": 120,
+    "length": 900,
+    "weight": 1197
+   }
+  },
+  {
+   "label": "84 mm studless chain, 122.06 kg/m submerged (issue #372)",
+   "arguments": {
+    "H": 900,
+    "height": 120,
+    "length": 900,
+    "weight": 122.06
+   }
   }
  ]
 }

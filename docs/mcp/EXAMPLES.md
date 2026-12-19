@@ -25,5 +25,11 @@ Each reply from a tool that cites an API or DNV standard carries `method.edition
 | `propagating_buckle` | API RP 1111, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `current_drag` | DNV-RP-C205, 2010-10 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `tank_sloshing_period` | API STD 650, 11th edition, 2007 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `bollard_pull_required` | DNV-RP-H103, 2011-04, and DNV-OS-C301, 2012 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `mudmat_bearing_capacity` | DNV-RP-C212, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `pile_axial_capacity_clay` | API RP 2GEO, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `pipe_bending_external_pressure` | API RP 1111, 2009 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `pipe_combined_loading` | API RP 1111, 2009 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `towline_load` | DNV-ST-N001, 2023 | The edition was not established. Do not cite a clause from this result without checking it. |
 
 Table: `method.edition_basis` by tool on 19 Dec 2026. An edition named in `citations` records the clause numbering the tool uses. It does not show that a later edition gives the same clause or value.

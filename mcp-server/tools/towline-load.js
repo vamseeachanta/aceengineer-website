@@ -77,6 +77,8 @@ module.exports = {
   portedFrom: ['digitalmodel.marine_operations.towing.check_towing_gear'],
   source: 'mcp-server/tools/towline-load.js',
   links: {},
+  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { continuous_bollard_pull_t: 60, towing_area: 'other', selected_mbl_t: 200 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

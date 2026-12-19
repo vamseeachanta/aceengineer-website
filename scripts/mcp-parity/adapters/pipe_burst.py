@@ -7,11 +7,22 @@ def pipe_burst(a):
     # pipeline_pressure must be imported first (circular import on main, see #282).
     import digitalmodel.subsea.pipeline.pipeline_pressure  # noqa: F401
     from digitalmodel.subsea.pipeline.pipeline_pressure import PipeMaterial
-    from digitalmodel.subsea.pipeline.pipeline_pressure_workflow import api_burst_pressure
-
-    p = api_burst_pressure(
-        a["outside_diameter_m"],
-        a["wall_thickness_m"],
-        PipeMaterial("x", a["smys_mpa"], a["smts_mpa"]),
+    from digitalmodel.subsea.pipeline.pipeline_pressure_workflow import (
+        api_burst_pressure,
+        api_internal_pressure_check,
     )
-    return {"burst_pressure_mpa": p}
+
+    mat = PipeMaterial("x", a["smys_mpa"], a["smts_mpa"])
+    if "burst_design_factor" not in a:
+        return {"burst_pressure_mpa": api_burst_pressure(a["outside_diameter_m"], a["wall_thickness_m"], mat)}
+    # Net internal pressure is p_i with p_e = 0; the design factor is the user's value.
+    r = api_internal_pressure_check(
+        a["net_internal_pressure_mpa"], 0.0, a["outside_diameter_m"], a["wall_thickness_m"], mat,
+        df_burst=a["burst_design_factor"],
+    )
+    return {
+        "burst_pressure_mpa": r["p_b"],
+        "allowable_pressure_mpa": r["p_allowable"],
+        "utilisation": r["utilization"],
+        "pass_fail": "PASS" if r["pass"] else "FAIL",
+    }

@@ -8,6 +8,21 @@
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "allowable_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "pass_fail": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "string, must be equal"
   }
  },
  "cases": [
@@ -63,6 +78,39 @@
     "wall_thickness_m": 0.0254,
     "smys_mpa": 358.5,
     "smts_mpa": 455.1
+   }
+  },
+  {
+   "label": "check PASS, user factor 0.72 at 25 MPa",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "burst_design_factor": 0.72,
+    "net_internal_pressure_mpa": 25
+   }
+  },
+  {
+   "label": "check FAIL, user factor 0.6 at 30 MPa",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "burst_design_factor": 0.6,
+    "net_internal_pressure_mpa": 30
+   }
+  },
+  {
+   "label": "check, thick wall, user factor 0.9 at 100 MPa",
+   "arguments": {
+    "outside_diameter_m": 0.46875,
+    "wall_thickness_m": 0.03125,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "burst_design_factor": 0.9,
+    "net_internal_pressure_mpa": 100
    }
   }
  ]

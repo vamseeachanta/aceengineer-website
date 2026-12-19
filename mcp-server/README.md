@@ -8,12 +8,12 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   OPTIONS answers 204 with CORS headers. No sessions, no server-sent events.
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
-- The eighteen read-only tools use public methods and data. They are `sn_fatigue_life`,
+- The nineteen read-only tools use public methods and data. They are `sn_fatigue_life`,
   `weather_window`, `cathodic_protection_anode_design`, `decline_and_eur`,
   `bsee_production_lookup`, `pipe_burst`, `pipe_collapse`, `propagating_buckle`, `corrosion_capacity`,
   `submerged_pipe_weight`, `morison_pipe_loads`, `mooring_catenary`, `scatter_workability`,
-  `stability_weight`, `sling_tension`, `current_drag`, `tank_sloshing_period` and
-  `wind_lcoe`. Seventeen calculators adapt digitalmodel functions.
+  `stability_weight`, `sling_tension`, `current_drag`, `tank_sloshing_period`,
+  `wind_lcoe` and `towline_load`. Eighteen calculators adapt digitalmodel functions.
   The BSEE tool reads a bundled snapshot.
   Reference cases and the basis for intentional differences from the ports are in
   `tests/js/fixtures/mcp-golden.json`.
@@ -80,6 +80,10 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   Wind Energy Review, 2024 edition). Supply `capex_usd_per_kw`, `opex_usd_per_kw_yr`, `net_energy_mwh_per_mw_yr`
   and `fixed_charge_rate_percent`. No default price is built in. Subsidies, curtailment and the sale price are
   not covered.
+- `towline_load` returns the minimum breaking load of a towline in tonnes-force from the tug bollard pull
+  (DNV-ST-N001, December 2023, 11.13.3, Table 11-18), with the bridle leg capacity (11.13.3.5). Supply
+  `continuous_bollard_pull_t` and `towing_area` (`benign` or `other`). `selected_mbl_t` is optional and adds the
+  utilisation of that line. Towage in ice, towline length and tug class rules are not covered.
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
   checks. Out-of-range values are refused, never clipped. Error text names the field and
   rule, never the value, and never includes a stack trace.

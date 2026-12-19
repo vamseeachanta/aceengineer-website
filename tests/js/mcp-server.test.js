@@ -157,7 +157,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test('tools/list offers the eighteen read-only tools with schemas and annotations', () => {
+  test('tools/list offers the nineteen read-only tools with schemas and annotations', () => {
     const { json } = post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = json.result.tools;
     expect(tools.map(t => t.name)).toEqual([
@@ -167,6 +167,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
       'current_drag',
       'tank_sloshing_period',
       'wind_lcoe',
+      'towline_load',
     ]);
     for (const tool of tools) {
       expect(tool.inputSchema.type).toBe('object');
@@ -278,7 +279,7 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
   test('tools/list and tools/call carry resultType', () => {
     const list = post(request('tools/list'), { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/list' }).json.result;
     expect(list.resultType).toBe('complete');
-    expect(list.tools).toHaveLength(18);
+    expect(list.tools).toHaveLength(19);
     expect(list.tools.map(t => t.name)).toContain('morison_pipe_loads');
     expect(list.tools.map(t => t.name)).toContain('sling_tension');
     expect(list.tools.map(t => t.name)).toContain('corrosion_capacity');
@@ -558,6 +559,16 @@ const BAD_INPUTS = {
     ['text capital cost', a => { a.capex_usd_per_kw = '5411'; }, /capex_usd_per_kw: must be a number/],
     ['null operating cost', a => { a.opex_usd_per_kw_yr = null; }, /opex_usd_per_kw_yr: must not be null/],
   ],
+  towline_load: [
+    ['missing bollard pull', a => { delete a.continuous_bollard_pull_t; }, /continuous_bollard_pull_t: field required/],
+    ['missing towing area', a => { delete a.towing_area; }, /towing_area: field required/],
+    ['unknown towing area', a => { a.towing_area = 'sheltered'; }, /towing_area: must be one of/],
+    ['class society', a => { a.society = 'DNV'; }, /unknown field/],
+    ['zero bollard pull', a => { a.continuous_bollard_pull_t = 0; }, /continuous_bollard_pull_t: must be at least 0.1/],
+    ['bollard pull above the limit', a => { a.continuous_bollard_pull_t = SENTINEL; }, /continuous_bollard_pull_t: must be at most 1000/],
+    ['text breaking load', a => { a.selected_mbl_t = '200'; }, /selected_mbl_t: must be a number/],
+    ['null breaking load', a => { a.selected_mbl_t = null; }, /selected_mbl_t: must not be null/],
+  ],
 };
 
 describe('tools/call refuses bad input with a clear tool error', () => {
@@ -597,6 +608,7 @@ describe('tools/call refuses bad input with a clear tool error', () => {
     ['current_drag', 'current_speed_m_s'],
     ['propagating_buckle', 'water_depth_m'],
     ['wind_lcoe', 'capex_usd_per_kw'],
+    ['towline_load', 'continuous_bollard_pull_t'],
   ])('%s refuses a JSON number that overflows binary64', (name, field) => {
     const args = golden.cases.find(c => c.tool === name).arguments;
     const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call',
@@ -880,6 +892,28 @@ describe('result envelope', () => {
     expect(() => tool.compute({ ...tool.example, capex_usd_per_kw: NaN })).toThrow(/numeric range/);
   });
 
+  test('towline_load follows DNV-ST-N001 Table 11-18 and checks a chosen line only when one is given', () => {
+    const tool = TOOLS.find(t => t.name === 'towline_load');
+    const { call } = server();
+    // Bollard pull, area, towline and bridle leg [t], as in digitalmodel test_towing.py.
+    for (const [bp, area, towline, leg] of [
+      [30, 'other', 90, 112.5], [40, 'other', 120, 150], [60, 'other', 160, 200], [70, 'other', 175, 215],
+      [100, 'other', 200, 240], [120, 'other', 240, 280], [30, 'benign', 60, 75], [70, 'benign', 140, 175],
+    ]) {
+      const { result, warnings } = call(tool.name, { continuous_bollard_pull_t: bp, towing_area: area }).structuredContent;
+      expect(result.required_towline_mbl_t).toBeCloseTo(towline, 9);
+      expect(result.required_bridle_leg_ulc_t).toBeCloseTo(leg, 9);
+      expect(result.towline_strong_enough).toBeNull();
+      expect(result.towline_utilisation).toBeNull();
+      expect(warnings).toEqual([]);
+    }
+    const weak = call(tool.name, { continuous_bollard_pull_t: 30, towing_area: 'other', selected_mbl_t: 60 }).structuredContent;
+    expect(weak.result).toMatchObject({ towline_strong_enough: false, towline_utilisation: 1.5 });
+    expect(weak.warnings).toEqual([expect.stringMatching(/weaker than the required/)]);
+    expect(weak.validity_range.join(' ')).toMatch(/outside ice.*11\.13\.4\.7/);
+    expect(() => tool.compute({ ...tool.example, continuous_bollard_pull_t: NaN })).toThrow(/numeric range/);
+  });
+
   test('sling_tension identifies its static basis and centered load restriction', () => {
     const tool = TOOLS.find(t => t.name === 'sling_tension');
     const envelope = server().call(tool.name, tool.example).structuredContent;
@@ -990,7 +1024,8 @@ describe('result envelope', () => {
         'scatter_workability', 'stability_weight', 'sling_tension', 'morison_pipe_loads', 'propagating_buckle',
         'current_drag',
         'tank_sloshing_period',
-        'wind_lcoe'].includes(tool.name)) {
+        'wind_lcoe',
+        'towline_load'].includes(tool.name)) {
         expect(citations.length).toBeGreaterThan(0);
         expect(method.citations).toEqual(citations);
       } else {
@@ -1023,7 +1058,7 @@ describe('HTTP transport', () => {
     expect(reply.headers.Allow).toBe('POST, OPTIONS');
     const body = JSON.parse(reply.body);
     expect(body.endpoint).toBe(ENDPOINT);
-    expect(body.tools).toHaveLength(18);
+    expect(body.tools).toHaveLength(19);
     expect(body.tools).toContain('morison_pipe_loads');
     expect(body.tools).toContain('sling_tension');
     expect(body.tools).toContain('corrosion_capacity');
@@ -1156,7 +1191,7 @@ describe('Node adapter used by the Vercel function', () => {
     const res = fakeResponse();
     await quiet(req, res);
     expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.body).result.tools).toHaveLength(18);
+    expect(JSON.parse(res.body).result.tools).toHaveLength(19);
     expect(res.headers['content-type']).toMatch(/^application\/json/);
   });
 
@@ -1246,7 +1281,7 @@ describe('deployment and client configuration files', () => {
     const plugin = readJson('plugins/aceengineer/.claude-plugin/plugin.json');
     expect(plugin.name).toBe('aceengineer');
     for (const manifest of [entry, plugin]) {
-      expect(manifest.description).toMatch(/eighteen read-only.*wave scatter.*collapse and propagating buckle pressure.*DNV-RP-F101 Part B.*static stability.*mooring catenary/i);
+      expect(manifest.description).toMatch(/nineteen read-only.*wave scatter.*collapse and propagating buckle pressure.*DNV-RP-F101 Part B.*static stability.*mooring catenary/i);
       expect(manifest.description).toContain('instantaneous Morison pipe loads');
       expect(manifest.description).toMatch(/two-leg sling tension/i);
     }
@@ -1276,8 +1311,8 @@ describe('deployment and client configuration files', () => {
     expect(html.indexOf('id="examples"')).toBeGreaterThan(html.indexOf('OpenAI Codex CLI'));
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);
-    expect(html).not.toMatch(/\b(five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen) (read-only )?(AceEngineer )?(MCP )?tools\b/i);
-    expect(html).toContain('All eighteen tools are read-only');
+    expect(html).not.toMatch(/\b(five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen) (read-only )?(AceEngineer )?(MCP )?tools\b/i);
+    expect(html).toContain('All nineteen tools are read-only');
     const [tools, examples] = html.split('id="examples"');
     expect(tools).toMatch(/morison_pipe_loads.*instantaneous.*drag.*inertia.*lift.*N\/m.*Morison/i);
     expect(examples).toMatch(/morison_pipe_loads.*0\.4239 m.*1 m\/s.*0\.5 m\/s.*1025 kg.*0\.7.*3\.29.*0\.9/);

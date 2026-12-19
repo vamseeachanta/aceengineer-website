@@ -409,12 +409,33 @@ def wind_lcoe(a):
         a["fixed_charge_rate_percent"] / 100)}  # unit: percent to fraction
 
 
+def towline_load(a):
+    from digitalmodel.marine_operations.towing import TowEquipment, check_towing_gear
+    from digitalmodel.tug.constants import GRAVITY_M_S2
+
+    tf = 1000 * GRAVITY_M_S2  # unit: tonnes-force to newtons
+    bp = a["continuous_bollard_pull_t"] * tf
+    selected = a.get("selected_mbl_t")
+    # Efficiency and leg capacity do not enter the returned outputs; without a chosen line, towline_ok is dropped.
+    r = check_towing_gear(
+        TowEquipment(bp, 1.0, (selected or 1.0) * tf, 1.0),
+        benign_area=a["towing_area"] == "benign",
+    )
+    out = {
+        "required_towline_mbl_t": r.required_mbl_n / tf,
+        "required_bridle_leg_ulc_t": r.required_leg_ulc_n / tf,
+    }
+    if selected is not None:
+        out["towline_strong_enough"] = r.towline_ok
+    return out
+
+
 ADAPTERS = {f.__name__: f for f in (
     sn_fatigue_life, weather_window, cathodic_protection_anode_design, decline_and_eur,
     pipe_burst, pipe_collapse, corrosion_capacity, submerged_pipe_weight,
     morison_pipe_loads, mooring_catenary, scatter_workability, stability_weight,
     sling_tension, propagating_buckle, current_drag, tank_sloshing_period,
-    wind_lcoe,
+    wind_lcoe, towline_load,
 )}
 
 

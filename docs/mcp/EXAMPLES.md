@@ -25,6 +25,7 @@ Every reply shows this notice: "Screening result. Verify with a qualified engine
 | `propagating_buckle` | [X65, 12.75 in OD, 0.5 in wall, no depth](#propagating_buckle) |
 | `current_drag` | [1.2 m member, roughness ratio 0.001](#current_drag) |
 | `tank_sloshing_period` | [40 m tank filled to 20 m](#tank_sloshing_period) |
+| `pipe_bending_external_pressure` | [API RP 1111 Annex D flowline, 8.625 in by 0.875 in, installation](#pipe_bending_external_pressure) |
 
 ## sn_fatigue_life
 
@@ -556,5 +557,43 @@ Result:
   "convective_period_s": 6.748183161984076,
   "sloshing_period_coefficient_ks": 0.5927674683296293,
   "liquid_height_to_diameter": 0.5
+}
+```
+
+## pipe_bending_external_pressure
+
+Prompt:
+
+> Check a seamless pipe for buckling under bending with external pressure during installation. It has an outside diameter of 0.219075 m, a wall of 0.022225 m, SMYS of 482.633 MPa and ovality of 0.5 percent. The external pressure is 12.2589 MPa, the internal pressure is 0 MPa and the bending strain is 0.15 percent.
+
+Arguments:
+
+```json
+{
+  "outside_diameter_m": 0.219075,
+  "wall_thickness_m": 0.022225,
+  "smys_mpa": 482.633,
+  "external_pressure_mpa": 12.2589,
+  "internal_pressure_mpa": 0,
+  "bending_strain_percent": 0.15,
+  "ovality_percent": 0.5,
+  "manufacturing": "seamless",
+  "load_condition": "installation"
+}
+```
+
+Result:
+
+```json
+{
+  "pass_fail": "PASS",
+  "utilisation": 0.30917763945121335,
+  "bending_ratio": 0.09847285714285714,
+  "pressure_ratio": 0.18259772417642775,
+  "ovality_reduction_factor": 0.9090909090909091,
+  "collapse_pressure_mpa": 95.90872156102738,
+  "pure_bending_buckling_strain_percent": 5.072463768115942,
+  "bending_safety_factor": 3.33,
+  "collapse_factor": 0.7
 }
 ```

@@ -401,11 +401,39 @@ def tank_sloshing_period(a):
     return {"convective_period_s": api650_convective_period(a["tank_diameter_m"], a["liquid_height_m"])}
 
 
+def pipe_bending_external_pressure(a):
+    from digitalmodel.subsea.pipeline.pipeline_pressure import (
+        api_combined_loading_external_check,
+        api_ovality_reduction_factor,
+    )
+
+    ovality = a["ovality_percent"] / 100  # unit: percent to fraction
+    r = api_combined_loading_external_check(
+        epsilon=a["bending_strain_percent"] / 100,  # unit: percent to fraction
+        p_e=a["external_pressure_mpa"],
+        p_i=a["internal_pressure_mpa"],
+        D=a["outside_diameter_m"],
+        t=a["wall_thickness_m"],
+        SMYS=a["smys_mpa"],
+        ovality=ovality,
+        condition={"installation": "installation", "in_place": "in-place"}[a["load_condition"]],
+        manufacturing=a["manufacturing"],
+    )
+    return {
+        "pass_fail": "PASS" if r["pass"] else "FAIL",
+        "utilisation": r["utilization"],
+        "collapse_pressure_mpa": r["p_c"],
+        "ovality_reduction_factor": api_ovality_reduction_factor(ovality),
+        "pure_bending_buckling_strain_percent": r["epsilon_b"] * 100,  # unit: fraction to percent
+    }
+
+
 ADAPTERS = {f.__name__: f for f in (
     sn_fatigue_life, weather_window, cathodic_protection_anode_design, decline_and_eur,
     pipe_burst, pipe_collapse, corrosion_capacity, submerged_pipe_weight,
     morison_pipe_loads, mooring_catenary, scatter_workability, stability_weight,
     sling_tension, propagating_buckle, current_drag, tank_sloshing_period,
+    pipe_bending_external_pressure,
 )}
 
 

@@ -4361,6 +4361,143 @@
     "liquid_height_m": 0
    },
    "refused": "Input refused. liquid_height_m: must be at least 0.1"
+  },
+  {
+   "tool": "pipe_bending_external_pressure",
+   "label": "API RP 1111 Annex D flowline, 8.625 in by 0.875 in, installation",
+   "arguments": {
+    "outside_diameter_m": 0.219075,
+    "wall_thickness_m": 0.022225,
+    "smys_mpa": 482.633,
+    "external_pressure_mpa": 12.2589,
+    "internal_pressure_mpa": 0,
+    "bending_strain_percent": 0.15,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "load_condition": "installation"
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "PASS",
+     "utilisation": 0.30917763945121335,
+     "bending_ratio": 0.09847285714285714,
+     "pressure_ratio": 0.18259772417642775,
+     "ovality_reduction_factor": 0.9090909090909091,
+     "collapse_pressure_mpa": 95.90872156102738,
+     "pure_bending_buckling_strain_percent": 5.072463768115942,
+     "bending_safety_factor": 3.33,
+     "collapse_factor": 0.7
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.2.2, Equations (13) to (15) (bending with external pressure)",
+     "API RP 1111 (2009) Section 4.3.2.1, Equations (10) to (12) (collapse pressure)",
+     "API RP 1111 (2009) Annex D, D.4 (safety factors 3.33 and 2.0 in the worked example)",
+     "API RP 1111 errata, May 2011 (collapse factor of Equation (13))"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_bending_external_pressure",
+   "label": "X65, 12.75 in OD, in place, internal pressure, DSAW",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "external_pressure_mpa": 8,
+    "internal_pressure_mpa": 2,
+    "bending_strain_percent": 0.2,
+    "ovality_percent": 1.0,
+    "manufacturing": "dsaw",
+    "load_condition": "in_place"
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "PASS",
+     "utilisation": 0.7996317568337562,
+     "bending_ratio": 0.20400000000000004,
+     "pressure_ratio": 0.46235979736146354,
+     "ovality_reduction_factor": 0.8333333333333334,
+     "collapse_pressure_mpa": 21.628178005671636,
+     "pure_bending_buckling_strain_percent": 1.96078431372549,
+     "bending_safety_factor": 2.0,
+     "collapse_factor": 0.6
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.2.2, Equations (13) to (15) (bending with external pressure)",
+     "API RP 1111 (2009) Section 4.3.2.1, Equations (10) to (12) (collapse pressure)",
+     "API RP 1111 (2009) Annex D, D.4 (safety factors 3.33 and 2.0 in the worked example)",
+     "API RP 1111 errata, May 2011 (collapse factor of Equation (13))"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_bending_external_pressure",
+   "label": "X65, 12.75 in OD, above the limit",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "external_pressure_mpa": 12,
+    "internal_pressure_mpa": 0,
+    "bending_strain_percent": 0.15,
+    "ovality_percent": 0.5,
+    "manufacturing": "erw",
+    "load_condition": "installation"
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "FAIL",
+     "utilisation": 1.1520979750244742,
+     "bending_ratio": 0.25474500000000005,
+     "pressure_ratio": 0.7926167954767946,
+     "ovality_reduction_factor": 0.9090909090909091,
+     "collapse_pressure_mpa": 21.628178005671636,
+     "pure_bending_buckling_strain_percent": 1.96078431372549,
+     "bending_safety_factor": 3.33,
+     "collapse_factor": 0.7
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 (2009) Section 4.3.2.2, Equations (13) to (15) (bending with external pressure)",
+     "API RP 1111 (2009) Section 4.3.2.1, Equations (10) to (12) (collapse pressure)",
+     "API RP 1111 (2009) Annex D, D.4 (safety factors 3.33 and 2.0 in the worked example)",
+     "API RP 1111 errata, May 2011 (collapse factor of Equation (13))"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_bending_external_pressure",
+   "label": "refused: net internal pressure",
+   "arguments": {
+    "outside_diameter_m": 0.219075,
+    "wall_thickness_m": 0.022225,
+    "smys_mpa": 482.633,
+    "external_pressure_mpa": 12.2589,
+    "internal_pressure_mpa": 20,
+    "bending_strain_percent": 0.15,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "load_condition": "installation"
+   },
+   "refused": "Input refused. internal_pressure_mpa must be at most external_pressure_mpa. Net internal pressure needs a burst check"
+  },
+  {
+   "tool": "pipe_bending_external_pressure",
+   "label": "refused: D/t above 50",
+   "arguments": {
+    "outside_diameter_m": 0.219075,
+    "wall_thickness_m": 0.004,
+    "smys_mpa": 482.633,
+    "external_pressure_mpa": 12.2589,
+    "internal_pressure_mpa": 0,
+    "bending_strain_percent": 0.15,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "load_condition": "installation"
+   },
+   "refused": "Input refused. outside_diameter_m / wall_thickness_m must not exceed 50, the limit of Equation (13)"
   }
  ],
  "review_basis": {
@@ -4380,6 +4517,7 @@
   "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check.",
   "propagating_buckle": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure.api_propagating_buckle_pressure, api_transition_water_depth and api_water_pressure at 4f3012b9072661f92afcf6f86ca7c60c75ac5aa4 (module SHA-256 df49468d402d2eadb78b19e426a4930c0f2a6e4325ba2a267e9930f340496ddc). The X65 case follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_propagating_buckle_pressure and test_api_transition_water_depth (p_p about 4.528 MPa, transition depth about 450.4 m). propagating_buckle_pressure_mpa, transition_water_depth_m and external_pressure_mpa come directly from Python. The generator calculated d_over_t as D / t, the ratio as p_e / p_p and depth_exceeds_transition as depth > transition depth. Hand check: 24 x 448.16 x (0.0127 / 0.32385)^2.4 = 4.5284 MPa; 4.5284e6 / (1025 x 9.81) = 450.36 m. The geometry refusal is a tool check. digitalmodel api_propagating_buckle_check divides p_p by DF_PROPAGATION = 1.3; the tool reports unfactored values only.",
   "current_drag": "Generated 2026-12-19 from digitalmodel.current_loads (drag_per_metre, reynolds_number, dnv_cd_steady) at 6f07cdec1da2308ecb04bd0c4fd0d6269191aef5 (loads.py SHA-256 31721504bead151aeb1f78acaeac7e051006ad0678787fcb7ccea45ef802a86e). Drag, Cd and Reynolds number come from Python with the engine defaults for density and viscosity. Hand checks: 0.5 x 1025 x 1.05 x 0.5 x 2^2 = 1076.25 N/m; Cd at k/D = 0.001 is (29 - 12) / 20 = 0.85. The roughness relation and its Reynolds number range were read in DNV-RP-C205, October 2010, 6.7.1.5. The refusal of two coefficient inputs and the Reynolds number warning are tool checks.",
-  "tank_sloshing_period": "Generated 2026-12-19 from digitalmodel.hydrodynamics.sloshing.api650_convective_period at 5f209c11fb7975d1d98811203e86c48f1b913d36 (module SHA-256 3f1ea536ea41a8820922094e3cfd9718ae715c50143b3b479e163b74100fb820). The period comes from Python. The generator calculated Ks as Tc / (1.8 sqrt(D)) and the ratio as H / D. Independent check: the API 650 (2007) Annex EC example tank, D = 100 ft and H = 40 ft, has a printed period of 6.08 s. This equation gives 6.05 s in SI units. Clause read in the 11th edition. The fill limit refusal is a tool check."
+  "tank_sloshing_period": "Generated 2026-12-19 from digitalmodel.hydrodynamics.sloshing.api650_convective_period at 5f209c11fb7975d1d98811203e86c48f1b913d36 (module SHA-256 3f1ea536ea41a8820922094e3cfd9718ae715c50143b3b479e163b74100fb820). The period comes from Python. The generator calculated Ks as Tc / (1.8 sqrt(D)) and the ratio as H / D. Independent check: the API 650 (2007) Annex EC example tank, D = 100 ft and H = 40 ft, has a printed period of 6.08 s. This equation gives 6.05 s in SI units. Clause read in the 11th edition. The fill limit refusal is a tool check.",
+  "pipe_bending_external_pressure": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_external_check and api_ovality_reduction_factor at 141aa9fad546739326081a121d16454ac96e5be7 (module SHA-256 fd0660e5ea61e10e0fa5266db4e5b09111b77f6347cafc45343e10bf465e5fef). Equation (13), its factors and the D/t limit were read in API RP 1111, 2009 edition, Section 4.3.2.2, with the May 2011 errata. utilisation, pass_fail, collapse pressure and buckling strain come from Python. The generator calculated the bending and pressure ratios from those values and the digitalmodel factors. Independent check: Annex D, Table D.4 gives a limit strain of 0.0368 for the first pipe at 1778 psi and 0.5 % ovality; a test sets half that strain in place and expects a utilisation of 1.00. The refusals of net internal pressure and of D/t above 50 are tool checks."
  }
 }

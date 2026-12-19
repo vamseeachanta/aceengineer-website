@@ -51,9 +51,9 @@ function compute(args) {
     result,
     method: "Q = α Su π D L + Nc Su π D²/4 with ψ = Su/σv'. α = 0.5 ψ^-0.5 for ψ <= 1 and 0.5 ψ^-0.25 for ψ > 1, "
       + 'capped at 1.0.',
-    references: ['API RP 2GEO Section 7.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)'],
+    references: ['API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)'],
     citations: [{
-      code_id: 'api-rp-2geo', publisher: 'API', revision: null, section: '7.3',
+      code_id: 'api-rp-2geo', publisher: 'API', revision: null, section: '8.1.3',
       note: 'Section number as cited by digitalmodel, which does not state an edition.',
     }],
     assumptions: [
@@ -75,7 +75,7 @@ module.exports = {
   name: 'pile_axial_capacity_clay',
   title: 'Pile axial capacity in clay (API RP 2GEO alpha method)',
   description:
-    'Screen the ultimate, unfactored axial capacity of a driven pile in one clay layer with the API RP 2GEO Section 7.3 alpha method. '
+    'Screen the ultimate, unfactored axial capacity of a driven pile in one clay layer with the API RP 2GEO Section 8.1.3 alpha method. '
     + 'Returns shaft friction, end bearing and total capacity in kN, with alpha and the unit values. End bearing uses the gross tip area '
     + '(closed-ended or fully plugged pile). Layered soil, sand and unplugged piles are not covered. '
     + 'Show the notice in the result word for word.',
@@ -100,7 +100,7 @@ module.exports = {
         'Ultimate, unfactored axial capacity in kN of a driven pile in one clay layer, with shaft '
         + 'friction, end bearing and alpha. End bearing uses the gross tip area, so the pile must be '
         + 'closed-ended or fully plugged. Layered soil and sand are not covered.',
-      basis: 'API RP 2GEO Section 7.3 as implemented by digitalmodel',
+      basis: 'API RP 2GEO Section 8.1.3 as implemented by digitalmodel',
       example:
         'What is the ultimate axial capacity of a 1 m diameter plugged pile embedded 30 m in clay with '
         + 'an undrained shear strength of 60 kPa and an effective overburden stress of 150 kPa? Split it '

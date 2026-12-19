@@ -1,6 +1,6 @@
 # `pile_axial_capacity_clay`
 
-`pile_axial_capacity_clay` returns the ultimate, unfactored axial capacity in kN of a pile in one clay layer (API RP 2GEO Section 7.3 alpha method). Supply `outside_diameter_m`, `embedded_length_m`, `undrained_shear_strength_kpa` and `effective_overburden_kpa`; optional `bearing_capacity_factor` defaults to 9. End bearing uses the gross tip area, so the pile must be closed-ended or fully plugged.
+`pile_axial_capacity_clay` returns the ultimate, unfactored axial capacity in kN of a pile in one clay layer (API RP 2GEO Section 8.1.3 alpha method). Supply `outside_diameter_m`, `embedded_length_m`, `undrained_shear_strength_kpa` and `effective_overburden_kpa`; optional `bearing_capacity_factor` defaults to 9. End bearing uses the gross tip area, so the pile must be closed-ended or fully plugged.
 
 Prompt:
 

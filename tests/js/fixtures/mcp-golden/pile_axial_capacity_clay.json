@@ -22,7 +22,7 @@
     },
     "warnings": [],
     "references": [
-     "API RP 2GEO Section 7.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+     "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
     ]
    }
   },
@@ -46,7 +46,7 @@
     },
     "warnings": [],
     "references": [
-     "API RP 2GEO Section 7.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+     "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
     ]
    }
   },
@@ -72,7 +72,7 @@
      "alpha is capped at 1.0 because Su/sigma_v' is below 0.25. Check whether the clay is still consolidating."
     ],
     "references": [
-     "API RP 2GEO Section 7.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+     "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
     ]
    }
   },
@@ -99,7 +99,7 @@
      "Su/sigma_v' is above 3. Check alpha against pile load tests in similar strongly overconsolidated clay."
     ],
     "references": [
-     "API RP 2GEO Section 7.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+     "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
     ]
    }
   },

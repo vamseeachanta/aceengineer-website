@@ -20,7 +20,7 @@ describe('pile_axial_capacity_clay', () => {
   test('pile_axial_capacity_clay states the plugged tip basis and refuses non-finite arithmetic', () => {
     const tool = TOOLS.find(t => t.name === 'pile_axial_capacity_clay');
     const envelope = server().call(tool.name, tool.example).structuredContent;
-    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'api-rp-2geo', section: '7.3', revision: null });
+    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'api-rp-2geo', section: '8.1.3', revision: null });
     expect(envelope.assumptions.join(' ')).toMatch(/gross tip area.*fully plugged/);
     expect(() => tool.compute({ ...tool.example, embedded_length_m: NaN })).toThrow(/numeric range/);
   });

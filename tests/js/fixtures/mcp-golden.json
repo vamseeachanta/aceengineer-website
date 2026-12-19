@@ -4061,6 +4061,126 @@
     "cl": -0.1
    },
    "refused": "Input refused. cl: must be at least 0"
+  },
+  {
+   "tool": "wave_number",
+   "label": "intermediate: 10 s wave in 20 m",
+   "arguments": {
+    "period_s": 10,
+    "water_depth_m": 20
+   },
+   "outcome": {
+    "result": {
+     "wave_number_rad_per_m": 0.05183725263394577,
+     "wavelength_m": 121.20984403916933,
+     "phase_speed_m_s": 12.120984403916932,
+     "angular_frequency_rad_s": 0.6283185307179586,
+     "kh": 1.0367450526789155,
+     "depth_to_wavelength": 0.16500309985991682,
+     "deep_water_wavelength_m": 156.07768226721353,
+     "wavelength_to_deep_water_wavelength": 0.7765994617452829,
+     "wavelength_to_shallow_water_wavelength": 0.865491001345697,
+     "depth_regime": "intermediate"
+    },
+    "warnings": [
+     "The depth is not deep water (h/L is at most 1/2). Use wavelength_m, not deep_water_wavelength_m."
+    ],
+    "references": [
+     "Linear (Airy) wave theory, dispersion relation ω² = g k tanh(k h) (digitalmodel wavenumber)"
+    ]
+   }
+  },
+  {
+   "tool": "wave_number",
+   "label": "deep: 8 s wave in 500 m",
+   "arguments": {
+    "period_s": 8,
+    "water_depth_m": 500
+   },
+   "outcome": {
+    "result": {
+     "wave_number_rad_per_m": 0.06290122264668209,
+     "wavelength_m": 99.88971665101666,
+     "phase_speed_m_s": 12.486214581377082,
+     "angular_frequency_rad_s": 0.7853981633974483,
+     "kh": 31.450611323341043,
+     "depth_to_wavelength": 5.005520255371663,
+     "deep_water_wavelength_m": 99.88971665101667,
+     "wavelength_to_deep_water_wavelength": 0.9999999999999999,
+     "wavelength_to_shallow_water_wavelength": 0.1783140048849675,
+     "depth_regime": "deep"
+    },
+    "warnings": [],
+    "references": [
+     "Linear (Airy) wave theory, dispersion relation ω² = g k tanh(k h) (digitalmodel wavenumber)"
+    ]
+   }
+  },
+  {
+   "tool": "wave_number",
+   "label": "shallow: 600 s long wave in 50 m",
+   "arguments": {
+    "period_s": 600,
+    "water_depth_m": 50
+   },
+   "outcome": {
+    "result": {
+     "wave_number_rad_per_m": 0.0004729592796070732,
+     "wavelength_m": 13284.833553534574,
+     "phase_speed_m_s": 22.141389255890957,
+     "angular_frequency_rad_s": 0.010471975511965976,
+     "kh": 0.02364796398035366,
+     "depth_to_wavelength": 0.0037636903615323775,
+     "deep_water_wavelength_m": 561879.6561619687,
+     "wavelength_to_deep_water_wavelength": 0.023643556779185216,
+     "wavelength_to_shallow_water_wavelength": 0.9999068121354863,
+     "depth_regime": "shallow"
+    },
+    "warnings": [
+     "The depth is not deep water (h/L is at most 1/2). Use wavelength_m, not deep_water_wavelength_m."
+    ],
+    "references": [
+     "Linear (Airy) wave theory, dispersion relation ω² = g k tanh(k h) (digitalmodel wavenumber)"
+    ]
+   }
+  },
+  {
+   "tool": "wave_number",
+   "label": "intermediate with g = 9.81 m/s2: 12 s wave in 30 m",
+   "arguments": {
+    "period_s": 12,
+    "water_depth_m": 30,
+    "gravity_m_s2": 9.81
+   },
+   "outcome": {
+    "result": {
+     "wave_number_rad_per_m": 0.03548977881662992,
+     "wavelength_m": 177.042109494224,
+     "phase_speed_m_s": 14.753509124518665,
+     "angular_frequency_rad_s": 0.5235987755982988,
+     "kh": 1.0646933644988976,
+     "depth_to_wavelength": 0.16945121183714063,
+     "deep_water_wavelength_m": 224.82863880933502,
+     "wavelength_to_deep_water_wavelength": 0.7874535487641493,
+     "wavelength_to_shallow_water_wavelength": 0.8600034600900288,
+     "depth_regime": "intermediate"
+    },
+    "warnings": [
+     "The depth is not deep water (h/L is at most 1/2). Use wavelength_m, not deep_water_wavelength_m."
+    ],
+    "references": [
+     "Linear (Airy) wave theory, dispersion relation ω² = g k tanh(k h) (digitalmodel wavenumber)"
+    ]
+   }
+  },
+  {
+   "tool": "wave_number",
+   "label": "refused: zero water depth",
+   "arguments": {
+    "period_s": 10,
+    "water_depth_m": 0
+   },
+   "refused": "Input refused. water_depth_m: must be at least 0.01"
   }
  ],
  "review_basis": {
@@ -4077,6 +4197,7 @@
   "mooring_catenary": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans.",
   "scatter_workability": "Generated 2026-12-15 from digitalmodel.marine_ops.installation.operability.weather_window_operability at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 dc7ee0a670c443a35c5e9c3c6fc07bc58bd97a3e2cca9ada87f5338401fc5a25). Each operability_pct comes directly from Python. Counts have Hs rows and Tp columns. Scalar limits use hs_limit_m. For a vector or curve, details[\"tp_range_s\"] holds periods and tp_limits_s holds Hs limits in metres. The code includes equality despite the strict inequality in the docstring. Shape refusals and warnings are tool checks.",
   "stability_weight": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific.",
-  "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check."
+  "pipe_collapse": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check.",
+  "wave_number": "Generated 2026-12-19 from digitalmodel.hydrodynamics.diffraction.long_wave_limits.wavenumber at bb41176db30a370ebfc59edf892e3fd067f7672f (module SHA-256 34ce973c6036dc3d7780b28bac6ca7cb4ecf95670132fcadcc0c365d5e82b50e). wave_number_rad_per_m comes directly from Python with omega = 2 pi / T. The generator calculated the wavelength as 2 pi / k, the phase speed as omega / k, the deep-water wavelength as g T^2 / (2 pi), the shallow-water wavelength as T sqrt(g h) and their ratios. Independent check: a 300-step bisection of g k tanh(k h) = omega^2 agrees with every k within 1e-12 relative. The regime label and warning are tool additions. The zero-depth refusal is a tool check."
  }
 }

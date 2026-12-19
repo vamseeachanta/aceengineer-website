@@ -10,7 +10,7 @@
  "generator": "scripts/mcp-parity/generate.py",
  "not_compared": {
   "bsee_production_lookup": "No digitalmodel port; the tool reads a bundled BSEE snapshot.",
-  "outputs computed only by the Node tool": "D/t and wall form (pipe_burst, pipe_collapse), yield pressure (pipe_collapse), coated diameter and masses per metre (submerged_pipe_weight), installed anode mass, fatigue life in years, the decline forecast, EUR and volumes, notices, warnings and references. digitalmodel returns none of these, so a Python value would be adapter arithmetic, not the engine."
+  "outputs computed only by the Node tool": "D/t and wall form (pipe_burst, pipe_collapse), yield pressure (pipe_collapse), coated diameter and masses per metre (submerged_pipe_weight), wavelength, phase speed, depth ratios and regime (wave_number), installed anode mass, fatigue life in years, the decline forecast, EUR and volumes, notices, warnings and references. digitalmodel returns none of these, so a Python value would be adapter arithmetic, not the engine."
  },
  "known_drift": {},
  "tools": {
@@ -2870,6 +2870,111 @@
       "inertia_n_per_m": 362.97176121413077,
       "total_horizontal_n_per_m": -635.2722387858691,
       "lift_n_per_m": 748.6830000000001
+     }
+    }
+   ]
+  },
+  "wave_number": {
+   "ported_from": [
+    "digitalmodel.hydrodynamics.diffraction.long_wave_limits.wavenumber"
+   ],
+   "outputs": {
+    "wave_number_rad_per_m": {
+     "rel": 1e-09,
+     "abs": 1e-15,
+     "basis": "same Newton iteration in both engines, converged to 1e-15; differences come from the tanh library only"
+    }
+   },
+   "cases": [
+    {
+     "label": "intermediate: 10 s wave in 20 m",
+     "arguments": {
+      "period_s": 10,
+      "water_depth_m": 20
+     },
+     "expected": {
+      "wave_number_rad_per_m": 0.05183725263394577
+     }
+    },
+    {
+     "label": "deep: 8 s wave in 500 m",
+     "arguments": {
+      "period_s": 8,
+      "water_depth_m": 500
+     },
+     "expected": {
+      "wave_number_rad_per_m": 0.06290122264668209
+     }
+    },
+    {
+     "label": "shallow: 600 s long wave in 50 m",
+     "arguments": {
+      "period_s": 600,
+      "water_depth_m": 50
+     },
+     "expected": {
+      "wave_number_rad_per_m": 0.0004729592796070732
+     }
+    },
+    {
+     "label": "intermediate with g = 9.81 m/s2: 12 s wave in 30 m",
+     "arguments": {
+      "period_s": 12,
+      "water_depth_m": 30,
+      "gravity_m_s2": 9.81
+     },
+     "expected": {
+      "wave_number_rad_per_m": 0.03548977881662992
+     }
+    },
+    {
+     "label": "made-up 3 s wave in 1.5 m",
+     "arguments": {
+      "period_s": 3,
+      "water_depth_m": 1.5
+     },
+     "expected": {
+      "wave_number_rad_per_m": 0.6151244842740228
+     }
+    },
+    {
+     "label": "made-up near the Newton start switch, 10 s in 24.84 m",
+     "arguments": {
+      "period_s": 10,
+      "water_depth_m": 24.84
+     },
+     "expected": {
+      "wave_number_rad_per_m": 0.04829551931333246
+     }
+    },
+    {
+     "label": "made-up tsunami period in deep ocean",
+     "arguments": {
+      "period_s": 1200,
+      "water_depth_m": 4000
+     },
+     "expected": {
+      "wave_number_rad_per_m": 2.6486136067893417e-05
+     }
+    },
+    {
+     "label": "made-up shortest period, deepest water",
+     "arguments": {
+      "period_s": 0.1,
+      "water_depth_m": 12000
+     },
+     "expected": {
+      "wave_number_rad_per_m": 402.5678249387654
+     }
+    },
+    {
+     "label": "made-up longest period, shallowest water",
+     "arguments": {
+      "period_s": 90000,
+      "water_depth_m": 0.01
+     },
+     "expected": {
+      "wave_number_rad_per_m": 0.00022293436584341138
      }
     }
    ]

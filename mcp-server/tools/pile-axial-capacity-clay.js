@@ -85,6 +85,8 @@ module.exports = {
   portedFrom: ['digitalmodel.geotechnical.pile_capacity.alpha_method_capacity'],
   source: 'mcp-server/tools/pile-axial-capacity-clay.js',
   links: {},
+  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { outside_diameter_m: 1, embedded_length_m: 30, undrained_shear_strength_kpa: 60, effective_overburden_kpa: 150 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

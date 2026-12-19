@@ -178,6 +178,8 @@ module.exports = {
   portedFrom: ['digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity'],
   source: 'mcp-server/tools/mudmat-bearing-capacity.js',
   links: {},
+  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     width_b_m: 4, length_l_m: 8, embedment_depth_m: 0.5, condition: 'undrained', submerged_unit_weight_kn_m3: 6,
     undrained_shear_strength_kpa: 10, vertical_load_kn: 800, horizontal_load_kn: 100, moment_knm: 200,

@@ -112,6 +112,8 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_internal_check'],
   source: 'mcp-server/tools/pipe-combined-loading.js',
   links: {},
+  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, smts_mpa: 530.9,
     internal_pressure_mpa: 20, external_pressure_mpa: 0, effective_tension_kn: 500, load_condition: 'operational',

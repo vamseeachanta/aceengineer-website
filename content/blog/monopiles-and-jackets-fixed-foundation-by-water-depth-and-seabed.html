@@ -1,0 +1,690 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="When a monopile stops being the answer for an offshore wind turbine: water depth, seabed, pile capacity, drivability and scour, worked with open geotechnical tools, and where those tools stop.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Monopiles and jackets: choosing a fixed foundation by water depth and seabed">
+    <meta property="og:description" content="When a monopile stops being the answer for an offshore wind turbine: water depth, seabed, pile capacity, drivability and scour, worked with open geotechnical tools, and where those tools stop.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Monopiles and jackets: choosing a fixed foundation by water depth and seabed">
+    <meta name="twitter:description" content="When a monopile stops being the answer for an offshore wind turbine: water depth, seabed, pile capacity, drivability and scour, worked with open geotechnical tools, and where those tools stop.">
+
+    <title>Monopiles and jackets: choosing a fixed foundation by water depth and seabed | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed.html#article",
+    "headline": "Monopiles and jackets: choosing a fixed foundation by water depth and seabed",
+    "description": "When a monopile stops being the answer for an offshore wind turbine: water depth, seabed, pile capacity, drivability and scour, worked with open geotechnical tools, and where those tools stop.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-15",
+    "dateModified": "2026-12-16",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed.html",
+    "articleSection": "Energy Street · Offshore wind",
+    "wordCount": "3321"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Monopiles and jackets: choosing a fixed foundation by water depth and seabed",
+            "item": "https://www.aceengineer.com/blog/monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed-reset">#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed *{box-sizing:border-box}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed a{color:var(--link);text-underline-offset:.13em}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed ul,#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed ol{padding-left:1.4em}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed li{margin:.3em 0}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed li ul{margin:.2em 0}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed figure{margin:22px 0}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed .fig-scroll{overflow-x:auto}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg.chart{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed th,#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed th:first-child,#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed td:first-child{text-align:left}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed td.t,#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed th.t{text-align:left}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed .follow{margin-top:28px}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .c-bg{fill:var(--bg)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .c-band{fill:var(--band)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .c-ink{fill:var(--ink)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .c-mut{fill:var(--muted)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .hit{fill:transparent}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .m-us{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .open{fill:var(--bg);stroke-width:2}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .m-us.open{stroke:var(--s1)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .m-au.open{stroke:var(--s2)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .m-ot.open{stroke:var(--s3)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .l-us{stroke:var(--s1)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .l-au{stroke:var(--s2)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .l-ot{stroke:var(--s3)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .pt:hover .hit{fill:var(--grid)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .t-lo{fill:var(--s1)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .t-hi{fill:var(--s2)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .pt:hover .t-lo,#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .pt:hover .t-hi{opacity:.85}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .b-track{fill:var(--track)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .b-bar{fill:var(--teal)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .c-arrow{fill:var(--ink2)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .g-tur{fill:var(--s1)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .g-bos{fill:var(--s2)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .g-soft{fill:var(--s3)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .sea{fill:var(--note-bg)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .land{fill:var(--band);stroke:var(--line)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .cab-a{stroke:var(--s1);stroke-width:2;fill:none}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .cab-e{stroke:var(--s2);stroke-width:3;fill:none}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .wtg{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .oss{fill:var(--s2);stroke:var(--ink);stroke-width:1.2}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .tl{stroke:var(--ink2);stroke-width:2}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .ev-c{fill:var(--s2)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .ev-p{fill:var(--s1)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .ev-f{fill:var(--s3)}
+@media print{
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed figure,#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed table{break-inside:avoid}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed h2{break-after:avoid}
+}
+</style>
+<style>
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed{--s4:#8a5cc7}
+@media (prefers-color-scheme: dark){#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed:not([data-theme="light"]){--s4:#a989e0}}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed[data-theme="dark"]{--s4:#a989e0}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .l-4{stroke:var(--s4)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .m-4{fill:var(--s4);stroke:var(--bg);stroke-width:2}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .m-mut{fill:var(--ink2);stroke:var(--bg);stroke-width:2}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .l-mut{stroke:var(--ink2)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .bed{fill:var(--band);stroke:var(--ink2);stroke-width:1.5}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .soil{fill:var(--track)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .steel{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .steel-f{fill:var(--ink2)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .wl{stroke:var(--s1);stroke-width:1.5;stroke-dasharray:6 4}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .ln1{stroke:var(--s1);stroke-width:2.5;fill:none}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .ln2{stroke:var(--s2);stroke-width:2.5;fill:none}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .ln3{stroke:var(--s3);stroke-width:2.5;fill:none}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .anc{fill:var(--ink)}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed svg .dim{stroke:var(--ink2);stroke-width:1}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed pre{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--note-bg);border:1px solid var(--line);padding:10px 12px;overflow-x:auto;white-space:pre}
+#ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Offshore wind · Part 2</p>
+<h1>Monopiles and jackets: choosing a fixed foundation by water depth and seabed</h1>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<ul>
+<li><strong>Water depth decides first; the seabed decides second.</strong>
+<ul>
+<li>Monopiles carry more than half of operating offshore wind capacity, and are expected to keep about three quarters of announced capacity <a href="#ref-1">[1]</a>.</li>
+<li>Monopiles are proven to about 50 m of water and expected to reach about 60 m by 2030. Jackets become cost competitive from about 40 m and suit a wider range of ground <a href="#ref-2">[2]</a>, <a href="#ref-4">[4]</a>.</li>
+<li>The deepest fixed-bottom turbine in operation stands on a jacket in 58.6 m of water <a href="#ref-1">[1]</a>.</li>
+</ul></li>
+<li><strong>A monopile stops being the answer when it gets too big to make, drive or install, or when the seabed resists driving.</strong>
+<ul>
+<li>For a 15 MW turbine a monopile grows from up to 10 m across and 1,850 t in 40 m of water to up to 11.5 m and 2,700 t in 60 m. At 55 m a jacket weighs 1,500 t plus 600 to 700 t of pin piles <a href="#ref-2">[2]</a>, <a href="#ref-3">[3]</a>.</li>
+<li>Rock, boulders, unsuitable soils and limits on piling noise also push projects off monopiles <a href="#ref-1">[1]</a>.</li>
+</ul></li>
+<li><strong>Axial capacity is not what sizes a monopile.</strong> In the worked sand case, shaft friction alone on an 8 m pile 30 m into the seabed is about 52 MN, against a dead weight of about 31 MN for a 15 MW turbine, tower and monopile (<a href="#figure-2">Figure 2</a>). Lateral stiffness and fatigue size it, and that needs a large-diameter lateral method the open tools do not yet have.</li>
+<li><strong>Drivability and scour can be screened with open tools.</strong> An 8 m pile driven 40 m into dense sand needs about 111 blows per metre at 2 MJ per blow, with a peak driving stress of 101 MPa (<a href="#table-2">Table 2</a>). Screening scour in a 1 m/s current is about 1.03 pile diameters, close to the 1.3 diameters used in guidance (<a href="#figure-4">Figure 4</a>) <a href="#ref-7">[7]</a>.</li>
+</ul>
+</section>
+
+<nav aria-label="Contents"><p class="small"><a href="#s1">1. Fixed foundation types</a> · <a href="#s2">2. The worked case and the tools</a> · <a href="#s3">3. Axial capacity</a> · <a href="#s4">4. Lateral design, and where the tools stop</a> · <a href="#s5">5. Drivability</a> · <a href="#s6">6. Scour</a> · <a href="#s7">7. When a monopile stops being the answer</a> · <a href="#s8">8. Limits of this article</a> · <a href="#references">References</a></p></nav>
+
+<section aria-labelledby="s1">
+<h2 id="s1">1. Fixed foundation types and where they are used</h2>
+<ul>
+<li><strong>Monopile.</strong> One large steel tube driven into the seabed, with the tower on top, either directly or through a transition piece.
+<ul>
+<li>Monopiles carry 55.6% of the 68,258 MW in operation at the end of 2023; jackets carry 13.4%, pile caps 7.6%, tripods 1.6% and gravity bases 1.3%. The rest is unreported <a href="#ref-1">[1]</a>.</li>
+<li>For a 15 MW turbine in 40 m of water a monopile is typically up to 10 m across, 90 m long and 1,850 t <a href="#ref-2">[2]</a>.</li>
+</ul></li>
+<li><strong>Jacket.</strong> A lattice of welded tubes standing on three or four legs, each pinned to the seabed by piles or suction buckets.
+<ul>
+<li>Jackets carry about 15% of installed capacity and are typically used in more than 55 m of water <a href="#ref-3">[3]</a>.</li>
+<li>For comparable conditions a suction bucket may be 11 m across by 10 m long, while a pin pile may be 3 m by 45 m <a href="#ref-3">[3]</a>.</li>
+</ul></li>
+<li><strong>Gravity base.</strong> A heavy concrete base that sits on the seabed. Mostly used by early projects in less than 10 m of water, and since then at 25 to 42 m on a few projects <a href="#ref-4">[4]</a>.</li>
+<li><strong>Floating.</strong> Beyond about 60 m floating foundations may compete, and beyond 100 m they are preferred <a href="#ref-4">[4]</a>.</li>
+</ul>
+
+<figure id="figure-1">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 360" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f1-t">Figure 1. Water depth ranges by foundation type, as published</title>
+<desc id="f1-d">Range chart, water depth 0 to 120 m. Solid bars are ranges in common use; hatched or dashed bars are ranges built once or expected. Gravity base: mostly under 10 m, also built at 25 to 30 m and 36 to 42 m. Monopile: proven to about 50 m, about 60 m expected by the end of the decade. Jacket: cost competitive from about 40 m, deepest fixed-bottom turbine built on a jacket in 58.6 m, fixed-bottom to 65 m expected in coming years. Floating: may compete beyond about 60 m, preferred beyond 100 m.</desc>
+<rect class="c-bg" width="760" height="360"/>
+<rect class="b-in" x="190" y="14" width="22" height="12"/><text class="c-ink" x="218" y="25">Common use</text>
+<rect class="b-out" x="330" y="14" width="22" height="12"/><text class="c-ink" x="358" y="25">Built once or expected</text>
+<line class="c-grid" x1="190.0" x2="190.0" y1="52" y2="308"/>
+<text class="c-mut" x="190.0" y="326" text-anchor="middle">0</text>
+<line class="c-grid" x1="280.0" x2="280.0" y1="52" y2="308"/>
+<text class="c-mut" x="280.0" y="326" text-anchor="middle">20</text>
+<line class="c-grid" x1="370.0" x2="370.0" y1="52" y2="308"/>
+<text class="c-mut" x="370.0" y="326" text-anchor="middle">40</text>
+<line class="c-grid" x1="460.0" x2="460.0" y1="52" y2="308"/>
+<text class="c-mut" x="460.0" y="326" text-anchor="middle">60</text>
+<line class="c-grid" x1="550.0" x2="550.0" y1="52" y2="308"/>
+<text class="c-mut" x="550.0" y="326" text-anchor="middle">80</text>
+<line class="c-grid" x1="640.0" x2="640.0" y1="52" y2="308"/>
+<text class="c-mut" x="640.0" y="326" text-anchor="middle">100</text>
+<line class="c-grid" x1="730.0" x2="730.0" y1="52" y2="308"/>
+<text class="c-mut" x="730.0" y="326" text-anchor="middle">120</text>
+<text class="c-ink" font-weight="600" x="178" y="80" text-anchor="end">Gravity base</text>
+<g class="pt"><title>Gravity base: 0 to 10 m. Mostly early projects, under 10 m</title><rect class="g-tur" x="190.0" y="66" width="45.0" height="20" rx="2"/></g>
+<g class="pt"><title>Gravity base: 10 to 42 m. Built at 25 to 30 m and 36 to 42 m</title><rect class="b-out" x="235.0" y="66" width="144.0" height="20" rx="2"/></g>
+<text class="c-mut" font-size="11.5" x="190" y="104">Mostly early projects, under 10 m · Built at 25 to 30 m and 36 to 42 m</text>
+<text class="c-ink" font-weight="600" x="178" y="142" text-anchor="end">Monopile</text>
+<g class="pt"><title>Monopile: 0 to 50 m. Proven to about 50 m</title><rect class="g-bos" x="190.0" y="128" width="225.0" height="20" rx="2"/></g>
+<g class="pt"><title>Monopile: 50 to 60 m. About 60 m expected by 2030</title><rect class="b-out" x="415.0" y="128" width="45.0" height="20" rx="2"/></g>
+<text class="c-mut" font-size="11.5" x="190" y="166">Proven to about 50 m · About 60 m expected by 2030</text>
+<text class="c-ink" font-weight="600" x="178" y="204" text-anchor="end">Jacket</text>
+<g class="pt"><title>Jacket: 40 to 58.6 m. Competitive from about 40 m; deepest built 58.6 m</title><rect class="g-soft" x="370.0" y="190" width="83.7" height="20" rx="2"/></g>
+<g class="pt"><title>Jacket: 58.6 to 65 m. 65 m expected</title><rect class="b-out" x="453.7" y="190" width="28.8" height="20" rx="2"/></g>
+<text class="c-mut" font-size="11.5" x="190" y="228">Competitive from about 40 m; deepest built 58.6 m · 65 m expected</text>
+<text class="c-ink" font-weight="600" x="178" y="266" text-anchor="end">Floating</text>
+<g class="pt"><title>Floating: 60 to 100 m. May compete beyond about 60 m</title><rect class="b-out" x="460.0" y="252" width="180.0" height="20" rx="2"/></g>
+<g class="pt"><title>Floating: 100 to 120 m. Preferred beyond 100 m</title><rect class="ev-p" x="640.0" y="252" width="90.0" height="20" rx="2"/></g>
+<text class="c-mut" font-size="11.5" x="190" y="290">May compete beyond about 60 m · Preferred beyond 100 m</text>
+<text class="c-ink" x="460.0" y="348" text-anchor="middle">Water depth (m)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. Water depth ranges by foundation type, as published</p>
+Ranges as stated in the BVG Associates guide <a href="#ref-2">[2]</a> to <a href="#ref-4">[4]</a> and the US DOE market report <a href="#ref-1">[1]</a>. Edges are approximate; the guide gives them in words, not as hard limits.</figcaption>
+</figure>
+
+<p>Foundations are a large share of a fixed farm's cost. In NREL's US reference farm (600 MW in 34 m of water) the substructure is USD 764 per kW, 14% of the total, and scour protection a further USD 25 per kW, in 2023 dollars <a href="#ref-10">[10]</a>.</p>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">2. The worked case and the tools</h2>
+<p>The checks below use existing modules of the open <code>digitalmodel</code> library, run at commit <code>2c6fbf0bc</code>. The site is generic: one sand layer, so that each step can be followed.</p>
+<div class="tbl-scroll">
+<table id="table-1">
+<caption>Table 1. Worked case inputs and their basis</caption>
+<thead><tr><th scope="col" class="t">Input</th><th scope="col" class="t">Value</th><th scope="col" class="t">Basis</th></tr></thead>
+<tbody>
+<tr><td class="t">Turbine and reference monopile</td><td class="t">15 MW; 240 m rotor; 150 m hub. Monopile 10 m across, 45 m embedded in 30 m of water, 1,318 t</td><td class="t">IEA 15 MW reference turbine <a href="#ref-5">[5]</a></td></tr>
+<tr><td class="t">Dead weight on the seabed</td><td class="t">3,195 t, about 31.3 MN</td><td class="t">Rotor and nacelle 1,017 t, tower 860 t, monopile 1,318 t <a href="#ref-5">[5]</a></td></tr>
+<tr><td class="t">Seabed</td><td class="t">Dense sand: friction angle 35 degrees, earth pressure coefficient 0.8, submerged unit weight 10 kN/m³</td><td class="t">Assumed. The IEA report also takes dense sand or gravel without a site investigation <a href="#ref-5">[5]</a></td></tr>
+<tr><td class="t">Pile diameters</td><td class="t">6, 8 and 10 m</td><td class="t">Spanning today's monopiles <a href="#ref-2">[2]</a></td></tr>
+<tr><td class="t">Driven pile</td><td class="t">8 m outside diameter, 80 mm wall, 70 m long; steel 210 GPa, 7,850 kg/m³</td><td class="t">Assumed, generic</td></tr>
+<tr><td class="t">Hammer</td><td class="t">200 t ram; 1 to 4 MJ delivered per blow; cushion stiffness 30 GN/m</td><td class="t">Assumed, generic; no hammer maker's data used</td></tr>
+<tr><td class="t">Smith soil model</td><td class="t">Quake 2.5 mm; damping 0.16 s/m shaft, 0.50 s/m toe</td><td class="t">FHWA defaults of 0.10 in, 0.05 s/ft and about 0.15 s/ft <a href="#ref-8">[8]</a></td></tr>
+<tr><td class="t">Current at the site</td><td class="t">0.25 to 2.0 m/s, 30 m of water</td><td class="t">Range for screening</td></tr>
+</tbody>
+</table>
+<p class="tnote">Values marked assumed are this article's choices for a generic case, not design values.</p>
+</div>
+<ul>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/geotechnical/piles.py"><code>geotechnical/piles.py</code></a>: axial pile capacity by the alpha (clay) and beta (sand) methods. For axial pile design see API RP 2GEO, <em>Geotechnical and Foundation Design Considerations</em>, first edition, clauses 8.1 to 8.4.</li>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/geotechnical/pile_drivability.py"><code>geotechnical/pile_drivability.py</code></a>: one hammer blow on a lumped-mass pile with Smith soil springs and dashpots, after FHWA GEC 12 <a href="#ref-8">[8]</a>, with an energy ledger.</li>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/geotechnical/py_curves.py"><code>geotechnical/py_curves.py</code></a>: soft clay p-y curves (Matlock 1970) and a lateral pile solver.</li>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/geotechnical/scour.py"><code>geotechnical/scour.py</code></a>: HEC-18 pier scour, sediment motion threshold and rock armour stability number.</li>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/solvers/orcaflex/fixed_bottom_workflow.py"><code>solvers/orcaflex/fixed_bottom_workflow.py</code></a> and its worked example in <a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/docs/domains/orcaflex/wind/fixed-bottom-worked-example/report.html"><code>docs/domains/orcaflex/wind/fixed-bottom-worked-example/</code></a>: prepares a soil and wind case matrix for a 10 MW turbine on a monopile in 30 m of water, and reduces stored mudline loads. No solver results are held yet, so the example reports its loads as not evaluated.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">3. Axial capacity: large, and not the design driver</h2>
+<pre>from digitalmodel.geotechnical.piles import axial_capacity
+layers = [{"type": "sand", "thickness_m": 1.0, "phi_deg": 35.0, "k0": 0.8,
+           "sigma_v_kpa": 10.0 * (i + 0.5)} for i in range(30)]     # 30 m in 1 m slices
+r = axial_capacity(pile_diameter_m=8.0, pile_length_m=30, layers=layers)
+# r.skin_friction_kn = 52,200   r.end_bearing_kn = 593,100
+
+print(r.skin_friction_kn / 1000 / 31.3)  # ratio to reference weight</pre>
+
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f2-t">Figure 2. Shaft friction capacity against embedment in sand for three monopile diameters</title>
+<desc id="f2-d">Line chart. Embedment 20 to 50 m on the horizontal axis; outside shaft friction capacity in MN on the vertical axis, from the API RP 2GEO beta method as coded, sand with friction angle 35 degrees, K 0.8, submerged unit weight 10 kN per cubic metre. 6 m diameter: 20 m 17 MN, 25 m 27 MN, 30 m 39 MN, 35 m 53 MN, 40 m 70 MN, 45 m 88 MN, 50 m 109 MN. 8 m diameter: 20 m 23 MN, 25 m 36 MN, 30 m 52 MN, 35 m 71 MN, 40 m 93 MN, 45 m 118 MN, 50 m 145 MN. 10 m diameter: 20 m 29 MN, 25 m 45 MN, 30 m 65 MN, 35 m 89 MN, 40 m 116 MN, 45 m 147 MN, 50 m 181 MN. A horizontal line marks the dead weight of a 15 MW turbine, tower and monopile, about 31 MN.</desc>
+<rect class="c-bg" width="760" height="440"/>
+<line class="c-grid" x1="78" x2="734" y1="370.0" y2="370.0"/>
+<text class="c-mut" x="70" y="374.0" text-anchor="end">0</text>
+<line class="c-grid" x1="78" x2="734" y1="292.0" y2="292.0"/>
+<text class="c-mut" x="70" y="296.0" text-anchor="end">50</text>
+<line class="c-grid" x1="78" x2="734" y1="214.0" y2="214.0"/>
+<text class="c-mut" x="70" y="218.0" text-anchor="end">100</text>
+<line class="c-grid" x1="78" x2="734" y1="136.0" y2="136.0"/>
+<text class="c-mut" x="70" y="140.0" text-anchor="end">150</text>
+<line class="c-grid" x1="78" x2="734" y1="58.0" y2="58.0"/>
+<text class="c-mut" x="70" y="62.0" text-anchor="end">200</text>
+<line class="c-grid" x1="116.6" x2="116.6" y1="58" y2="370"/>
+<text class="c-mut" x="116.6" y="388" text-anchor="middle">20</text>
+<line class="c-grid" x1="213.1" x2="213.1" y1="58" y2="370"/>
+<text class="c-mut" x="213.1" y="388" text-anchor="middle">25</text>
+<line class="c-grid" x1="309.5" x2="309.5" y1="58" y2="370"/>
+<text class="c-mut" x="309.5" y="388" text-anchor="middle">30</text>
+<line class="c-grid" x1="406.0" x2="406.0" y1="58" y2="370"/>
+<text class="c-mut" x="406.0" y="388" text-anchor="middle">35</text>
+<line class="c-grid" x1="502.5" x2="502.5" y1="58" y2="370"/>
+<text class="c-mut" x="502.5" y="388" text-anchor="middle">40</text>
+<line class="c-grid" x1="598.9" x2="598.9" y1="58" y2="370"/>
+<text class="c-mut" x="598.9" y="388" text-anchor="middle">45</text>
+<line class="c-grid" x1="695.4" x2="695.4" y1="58" y2="370"/>
+<text class="c-mut" x="695.4" y="388" text-anchor="middle">50</text>
+<line class="c-grow l-mut" x1="78" x2="734" y1="321.1" y2="321.1"/>
+<text class="c-ink c-halo" x="86" y="315.1">15 MW turbine, tower and monopile dead weight, about 31 MN</text>
+<line class="c-base" x1="78" x2="734" y1="370" y2="370"/>
+<line class="c-base" x1="78" x2="78" y1="58" y2="370"/>
+<line class="l-us" x1="78" x2="104" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="110" y="22">6 m diameter</text>
+<line class="l-au" x1="202" x2="228" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="234" y="22">8 m diameter</text>
+<line class="l-ot" x1="326" x2="352" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="358" y="22">10 m diameter</text>
+<polyline class="l-us" fill="none" stroke-width="2.5" points="116.6,342.9 213.1,327.6 309.5,308.8 406.0,286.9 502.5,261.4 598.9,232.4 695.4,200.3"/>
+<g class="pt"><title>6 m diameter, 20 m embedded: 17 MN</title><circle class="m-us" cx="116.6" cy="342.9" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 25 m embedded: 27 MN</title><circle class="m-us" cx="213.1" cy="327.6" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 30 m embedded: 39 MN</title><circle class="m-us" cx="309.5" cy="308.8" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 35 m embedded: 53 MN</title><circle class="m-us" cx="406.0" cy="286.9" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 40 m embedded: 70 MN</title><circle class="m-us" cx="502.5" cy="261.4" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 45 m embedded: 88 MN</title><circle class="m-us" cx="598.9" cy="232.4" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 50 m embedded: 109 MN</title><circle class="m-us" cx="695.4" cy="200.3" r="4.5"/></g>
+<polyline class="l-au" fill="none" stroke-width="2.5" points="116.6,333.8 213.1,313.4 309.5,288.6 406.0,259.1 502.5,225.1 598.9,186.7 695.4,143.6"/>
+<g class="pt"><title>8 m diameter, 20 m embedded: 23 MN</title><circle class="m-au" cx="116.6" cy="333.8" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 25 m embedded: 36 MN</title><circle class="m-au" cx="213.1" cy="313.4" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 30 m embedded: 52 MN</title><circle class="m-au" cx="309.5" cy="288.6" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 35 m embedded: 71 MN</title><circle class="m-au" cx="406.0" cy="259.1" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 40 m embedded: 93 MN</title><circle class="m-au" cx="502.5" cy="225.1" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 45 m embedded: 118 MN</title><circle class="m-au" cx="598.9" cy="186.7" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 50 m embedded: 145 MN</title><circle class="m-au" cx="695.4" cy="143.6" r="4.5"/></g>
+<polyline class="l-ot" fill="none" stroke-width="2.5" points="116.6,324.8 213.1,299.3 309.5,268.1 406.0,231.3 502.5,188.9 598.9,140.8 695.4,87.0"/>
+<g class="pt"><title>10 m diameter, 20 m embedded: 29 MN</title><circle class="m-ot" cx="116.6" cy="324.8" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 25 m embedded: 45 MN</title><circle class="m-ot" cx="213.1" cy="299.3" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 30 m embedded: 65 MN</title><circle class="m-ot" cx="309.5" cy="268.1" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 35 m embedded: 89 MN</title><circle class="m-ot" cx="406.0" cy="231.3" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 40 m embedded: 116 MN</title><circle class="m-ot" cx="502.5" cy="188.9" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 45 m embedded: 147 MN</title><circle class="m-ot" cx="598.9" cy="140.8" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 50 m embedded: 181 MN</title><circle class="m-ot" cx="695.4" cy="87.0" r="4.5"/></g>
+<text class="c-ink" x="406.0" y="418" text-anchor="middle">Embedment below seabed (m)</text>
+<text class="c-ink" transform="translate(18 214.0) rotate(-90)" text-anchor="middle">Shaft friction capacity (MN)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Shaft friction capacity against embedment in sand for three monopile diameters</p>
+Outside shaft friction only, by the beta method as coded (beta = 0.462, no limiting unit friction). End bearing is left out; see the text. Dead weight from <a href="#ref-5">[5]</a>.</figcaption>
+</figure>
+
+<ul>
+<li><strong>Shaft friction alone is about 1.7 times the dead weight.</strong> The 8 m pile embedded 30 m in sand develops 52.2 MN of shaft resistance against a reference weight of 31.3 MN.</li>
+<li><strong>End bearing is the wrong number to quote here.</strong> The code puts Nq = 40 times overburden on the full, plugged base area with no upper limit: 794 MN for an 8 m pile at 40 m, from a unit end bearing of 16 MPa. Large open piles may not plug, and design methods cap unit end bearing, so that term is not used.</li>
+<li><strong>The tool guards its own range.</strong> With <code>validate=True</code> it rejects any diameter outside 0.3 to 3 m, the range set in <code>piles.py</code>. Monopiles are 6 to 11.5 m. The run above uses <code>validate=False</code> to show the scale, not to design.</li>
+<li><strong>So axial capacity rarely governs a monopile.</strong> It matters more for jacket pin piles, which must hold the tension and compression of the overturning moment through each leg. That is where the axial tool fits directly.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s4">
+<h2 id="s4">4. Lateral design, and where the tools stop</h2>
+<ul>
+<li><strong>A monopile is sized by its lateral stiffness.</strong> Wind and wave loads put a large moment on the pile at the seabed. The pile and soil must be stiff enough to keep the whole structure's natural frequency clear of the rotor's, and to limit permanent tilt.</li>
+<li><strong>Standard p-y curves were built for slender oil and gas piles.</strong> The PISA project found that standard p-y curves become increasingly unreliable as diameter grows or length falls. It developed a design model for the large-diameter, low length-to-diameter piles used for wind <a href="#ref-6">[6]</a>.</li>
+<li><strong>The open tools stop before that.</strong>
+<ul>
+<li><code>py_curves.py</code> covers soft clay p-y backbones (Matlock 1970) and a lateral beam solver. It has no sand p-y curves and no PISA model. The module records monopile calibration as not evaluated.</li>
+<li>The fixed-bottom workflow prepares soil spring sensitivity cases for an external solver. It does not produce lateral pile results on its own.</li>
+</ul></li>
+<li><strong>What that means for this article.</strong> No lateral numbers are shown. Embedment and wall thickness for a real monopile come from a PISA-type or finite element analysis with site soil data. The IEA reference uses 45 m of embedment for a 10 m pile <a href="#ref-5">[5]</a>, a length-to-diameter ratio of 4.5.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s5">
+<h2 id="s5">5. Drivability: can the hammer get it down?</h2>
+<p>If the pile stops short of its target depth, installation stalls. The drivability model estimates the advance per blow and the peak stress in the steel.</p>
+<p>At 40 m penetration and 2 MJ per blow, the model gives 9.03 mm of set, or 111 blows per metre. The calculation uses 35 segments of 2 m each. Effective overburden increases by 10 kPa per metre of sand. Each row prints in the units and column order of <a href="#table-2">Table 2</a>.</p>
+<pre>from math import pi
+from digitalmodel.geotechnical.piles import skin_friction_sand, end_bearing_sand
+from digitalmodel.geotechnical.pile_drivability import uniform_pile, Hammer, SoilResistance, simulate
+
+def blow(depth, energy, n=35):
+    steel_area = pi * (8.0 - 0.08) * 0.08
+    pile = uniform_pile(70.0, steel_area, 210e9, 7850.0, segments=n)
+    dt = pile.recommended_time_step_s
+    dz = 70.0 / n  # segment length in metres
+    shaft = []
+    for i in range(n):
+        # Midpoint depth below the seabed in metres, zero above it
+        z = max(0, depth - 70.0 + (i + 0.5) * dz)
+        f = skin_friction_sand(10 * z, 35.0, 0.8).unit_friction_kpa
+        shaft.append(SoilResistance(f * 1000 * pi * 8.0 * dz, 0.0025, 0.16))
+    # Convert toe pressure from kPa to Pa before applying the steel area.
+    q_tip = end_bearing_sand(10 * depth, nq=40).unit_bearing_kpa * 1000
+    toe = SoilResistance(q_tip * steel_area, 0.0025, 0.50)
+    resistance = sum(s.ultimate_resistance_n for s in shaft) + toe.ultimate_resistance_n
+    r = simulate(pile, time_step_s=dt, duration_s=0.3, shaft=shaft, toe=toe,
+                 hammer=Hammer(mass_kg=200e3, energy_j=energy * 1e6, cushion_stiffness_n_m=3e10))
+    return (depth, energy, resistance / 1e6, r.smith_set_estimate_m * 1000,
+            r.smith_blows_per_m_estimate, max(r.max_compressive_stress_pa) / 1e6,
+            max(r.max_tensile_stress_pa) / 1e6)
+
+for depth in (20, 30, 40, 50):
+    for energy in (1, 2, 3, 4):
+        print(*blow(depth, energy))</pre>
+<ul>
+<li><strong>Soil resistance to driving.</strong> Each segment's shaft resistance is the static outside friction from <code>skin_friction_sand</code>. The toe acts on the steel ring only, as an unplugged pile. Real resistance to driving differs from static capacity; the tool needs it as an explicit input and does not derive it.</li>
+<li><strong>Blow count is the Smith estimate.</strong> The tool also reports a settled permanent set only when the whole pile has come to rest within a strict energy bound. None of these blows met it within the run time, so the conventional Smith estimate is used, as the tool labels it.</li>
+<li><strong>Mesh check.</strong> Halving the segment length (70 segments) changes the 40 m, 2 MJ estimate from 9.03 to 9.05 mm of set, and the peak stress from 100.6 to 98.9 MPa. Across all sixteen runs the energy ledger closes to within 0.001 J of the hammer energy.</li>
+</ul>
+
+<figure id="figure-3">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f3-t">Figure 3. Estimated blows per metre against penetration for four hammer energies, 8 m monopile in sand</title>
+<desc id="f3-d">Line chart with a logarithmic vertical axis. Penetration 20 to 50 m; Smith estimated blow count per metre from the drivability model. 1 MJ delivered: 20 m 76, 30 m 136, 40 m 242, 50 m 784. 2 MJ delivered: 20 m 41, 30 m 75, 40 m 111, 50 m 195. 3 MJ delivered: 20 m 29, 30 m 52, 40 m 77, 50 m 118. 4 MJ delivered: 20 m 23, 30 m 40, 40 m 61, 50 m 88. Higher energy lowers the blow count; blow count rises steeply with penetration as shaft resistance builds.</desc>
+<rect class="c-bg" width="760" height="440"/>
+<line class="c-grid" x1="78" x2="734" y1="370.0" y2="370.0"/>
+<text class="c-mut" x="70" y="374.0" text-anchor="end">10</text>
+<line class="c-grid" x1="78" x2="734" y1="323.0" y2="323.0"/>
+<text class="c-mut" x="70" y="327.0" text-anchor="end">20</text>
+<line class="c-grid" x1="78" x2="734" y1="261.0" y2="261.0"/>
+<text class="c-mut" x="70" y="265.0" text-anchor="end">50</text>
+<line class="c-grid" x1="78" x2="734" y1="214.0" y2="214.0"/>
+<text class="c-mut" x="70" y="218.0" text-anchor="end">100</text>
+<line class="c-grid" x1="78" x2="734" y1="167.0" y2="167.0"/>
+<text class="c-mut" x="70" y="171.0" text-anchor="end">200</text>
+<line class="c-grid" x1="78" x2="734" y1="105.0" y2="105.0"/>
+<text class="c-mut" x="70" y="109.0" text-anchor="end">500</text>
+<line class="c-grid" x1="78" x2="734" y1="58.0" y2="58.0"/>
+<text class="c-mut" x="70" y="62.0" text-anchor="end">1,000</text>
+<line class="c-grid" x1="116.6" x2="116.6" y1="58" y2="370"/>
+<text class="c-mut" x="116.6" y="388" text-anchor="middle">20</text>
+<line class="c-grid" x1="309.5" x2="309.5" y1="58" y2="370"/>
+<text class="c-mut" x="309.5" y="388" text-anchor="middle">30</text>
+<line class="c-grid" x1="502.5" x2="502.5" y1="58" y2="370"/>
+<text class="c-mut" x="502.5" y="388" text-anchor="middle">40</text>
+<line class="c-grid" x1="695.4" x2="695.4" y1="58" y2="370"/>
+<text class="c-mut" x="695.4" y="388" text-anchor="middle">50</text>
+<line class="c-base" x1="78" x2="734" y1="370" y2="370"/>
+<line class="c-base" x1="78" x2="78" y1="58" y2="370"/>
+<line class="l-us" x1="78" x2="104" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="110" y="22">1 MJ</text>
+<line class="l-au" x1="146" x2="172" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="178" y="22">2 MJ</text>
+<line class="l-ot" x1="214" x2="240" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="246" y="22">3 MJ</text>
+<line class="l-4" x1="282" x2="308" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="314" y="22">4 MJ</text>
+<polyline class="l-us" fill="none" stroke-width="2.5" points="116.6,232.9 309.5,193.4 502.5,154.2 695.4,74.5"/>
+<g class="pt"><title>1 MJ, 20 m: 76 blows/m</title><circle class="m-us" cx="116.6" cy="232.9" r="4.5"/></g>
+<g class="pt"><title>1 MJ, 30 m: 136 blows/m</title><circle class="m-us" cx="309.5" cy="193.4" r="4.5"/></g>
+<g class="pt"><title>1 MJ, 40 m: 242 blows/m</title><circle class="m-us" cx="502.5" cy="154.2" r="4.5"/></g>
+<g class="pt"><title>1 MJ, 50 m: 784 blows/m</title><circle class="m-us" cx="695.4" cy="74.5" r="4.5"/></g>
+<polyline class="l-au" fill="none" stroke-width="2.5" points="116.6,274.0 309.5,233.3 502.5,207.1 695.4,168.8"/>
+<g class="pt"><title>2 MJ, 20 m: 41 blows/m</title><circle class="m-au" cx="116.6" cy="274.0" r="4.5"/></g>
+<g class="pt"><title>2 MJ, 30 m: 75 blows/m</title><circle class="m-au" cx="309.5" cy="233.3" r="4.5"/></g>
+<g class="pt"><title>2 MJ, 40 m: 111 blows/m</title><circle class="m-au" cx="502.5" cy="207.1" r="4.5"/></g>
+<g class="pt"><title>2 MJ, 50 m: 195 blows/m</title><circle class="m-au" cx="695.4" cy="168.8" r="4.5"/></g>
+<polyline class="l-ot" fill="none" stroke-width="2.5" points="116.6,298.1 309.5,258.9 502.5,231.9 695.4,202.7"/>
+<g class="pt"><title>3 MJ, 20 m: 29 blows/m</title><circle class="m-ot" cx="116.6" cy="298.1" r="4.5"/></g>
+<g class="pt"><title>3 MJ, 30 m: 52 blows/m</title><circle class="m-ot" cx="309.5" cy="258.9" r="4.5"/></g>
+<g class="pt"><title>3 MJ, 40 m: 77 blows/m</title><circle class="m-ot" cx="502.5" cy="231.9" r="4.5"/></g>
+<g class="pt"><title>3 MJ, 50 m: 118 blows/m</title><circle class="m-ot" cx="695.4" cy="202.7" r="4.5"/></g>
+<polyline class="l-4" fill="none" stroke-width="2.5" points="116.6,314.9 309.5,276.0 502.5,247.8 695.4,222.8"/>
+<g class="pt"><title>4 MJ, 20 m: 23 blows/m</title><circle class="m-4" cx="116.6" cy="314.9" r="4.5"/></g>
+<g class="pt"><title>4 MJ, 30 m: 40 blows/m</title><circle class="m-4" cx="309.5" cy="276.0" r="4.5"/></g>
+<g class="pt"><title>4 MJ, 40 m: 61 blows/m</title><circle class="m-4" cx="502.5" cy="247.8" r="4.5"/></g>
+<g class="pt"><title>4 MJ, 50 m: 88 blows/m</title><circle class="m-4" cx="695.4" cy="222.8" r="4.5"/></g>
+<text class="c-ink" x="406.0" y="418" text-anchor="middle">Pile toe penetration below seabed (m)</text>
+<text class="c-ink" transform="translate(18 214.0) rotate(-90)" text-anchor="middle">Estimated blows per metre (log scale)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. Estimated blows per metre against penetration for four hammer energies, 8 m monopile in sand</p>
+Smith estimate from <code>simulate</code>, one blow at each penetration. Resistance to driving taken equal to static shaft friction plus toe resistance on the steel ring.</figcaption>
+</figure>
+
+<div class="tbl-scroll">
+<table id="table-2">
+<caption>Table 2. Drivability results for the 8 m pile, one blow at each penetration and hammer energy</caption>
+<thead><tr><th scope="col">Penetration (m)</th><th scope="col">Energy (MJ)</th><th scope="col">Resistance (MN)</th><th scope="col">Set (mm)</th><th scope="col">Blows per m</th><th scope="col">Peak compression (MPa)</th><th scope="col">Peak tension (MPa)</th></tr></thead>
+<tbody>
+<tr><td>20</td><td>1</td><td>39</td><td>13.2</td><td>76</td><td>71</td><td>40</td></tr>
+<tr><td>20</td><td>2</td><td>39</td><td>24.2</td><td>41</td><td>100</td><td>62</td></tr>
+<tr><td>20</td><td>3</td><td>39</td><td>34.6</td><td>29</td><td>122</td><td>81</td></tr>
+<tr><td>20</td><td>4</td><td>39</td><td>44.3</td><td>23</td><td>141</td><td>96</td></tr>
+<tr><td>30</td><td>1</td><td>76</td><td>7.4</td><td>136</td><td>71</td><td>38</td></tr>
+<tr><td>30</td><td>2</td><td>76</td><td>13.3</td><td>75</td><td>100</td><td>46</td></tr>
+<tr><td>30</td><td>3</td><td>76</td><td>19.4</td><td>52</td><td>122</td><td>56</td></tr>
+<tr><td>30</td><td>4</td><td>76</td><td>25.0</td><td>40</td><td>141</td><td>70</td></tr>
+<tr><td>40</td><td>1</td><td>125</td><td>4.1</td><td>242</td><td>71</td><td>35</td></tr>
+<tr><td>40</td><td>2</td><td>125</td><td>9.0</td><td>111</td><td>101</td><td>40</td></tr>
+<tr><td>40</td><td>3</td><td>125</td><td>13.0</td><td>77</td><td>123</td><td>46</td></tr>
+<tr><td>40</td><td>4</td><td>125</td><td>16.5</td><td>61</td><td>142</td><td>51</td></tr>
+<tr><td>50</td><td>1</td><td>185</td><td>1.3</td><td>784</td><td>71</td><td>44</td></tr>
+<tr><td>50</td><td>2</td><td>185</td><td>5.1</td><td>195</td><td>101</td><td>41</td></tr>
+<tr><td>50</td><td>3</td><td>185</td><td>8.5</td><td>118</td><td>124</td><td>41</td></tr>
+<tr><td>50</td><td>4</td><td>185</td><td>11.4</td><td>88</td><td>143</td><td>44</td></tr>
+</tbody>
+</table>
+<p class="tnote">Set and blows per metre are Smith estimates. Peak stresses are the largest over all segments during the blow.</p>
+</div>
+<ul>
+<li><strong>Resistance builds fast with depth.</strong> From 20 to 50 m it rises from 39 to 185 MN, and at 1 MJ the blow count goes from 76 to 784 per metre.</li>
+<li><strong>Stress follows energy, not depth.</strong> Peak compression is about 71 MPa at 1 MJ and 142 MPa at 4 MJ, about 40% of the 355 MPa nominal yield of a common structural steel grade.</li>
+<li><strong>Every blow is a fatigue cycle.</strong> Thousands of blows at these stresses use up part of the weld fatigue life before the turbine turns. The stress histories from <code>simulate</code> are the input for that count.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s6">
+<h2 id="s6">6. Scour: how deep a hole the current digs</h2>
+<pre>from digitalmodel.geotechnical.scour import monopile_scour_depth_hec18, rock_armour_thickness
+r = monopile_scour_depth_hec18(pile_diameter_m=8.0, current_velocity_ms=1.0,
+                               water_depth_m=30.0, bed_condition="plane_bed")
+# r.scour_depth_m = 8.23, r.scour_to_diameter_ratio = 1.029, status "SCREENING"</pre>
+
+<figure id="figure-4">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f4-t f4-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f4-t">Figure 4. Screening scour depth against current speed, 30 m water depth, HEC-18 pier equation</title>
+<desc id="f4-d">Line chart. Depth-averaged current 0.25 to 2.0 m/s on the horizontal axis; scour depth divided by pile diameter on the vertical axis, plane bed. 6 m diameter: 0.25 m/s 0.63, 0.5 m/s 0.84, 0.75 m/s 1.01, 1.0 m/s 1.14, 1.25 m/s 1.25, 1.5 m/s 1.35, 2.0 m/s 1.53. 8 m diameter: 0.25 m/s 0.57, 0.5 m/s 0.76, 0.75 m/s 0.91, 1.0 m/s 1.03, 1.25 m/s 1.13, 1.5 m/s 1.23, 2.0 m/s 1.39. 10 m diameter: 0.25 m/s 0.52, 0.5 m/s 0.71, 0.75 m/s 0.84, 1.0 m/s 0.95, 1.25 m/s 1.05, 1.5 m/s 1.13, 2.0 m/s 1.28. A dashed line marks 1.3 pile diameters, a commonly used design value for a monopile in current.</desc>
+<rect class="c-bg" width="760" height="440"/>
+<line class="c-grid" x1="78" x2="734" y1="370.0" y2="370.0"/>
+<text class="c-mut" x="70" y="374.0" text-anchor="end">0.0</text>
+<line class="c-grid" x1="78" x2="734" y1="296.6" y2="296.6"/>
+<text class="c-mut" x="70" y="300.6" text-anchor="end">0.4</text>
+<line class="c-grid" x1="78" x2="734" y1="223.2" y2="223.2"/>
+<text class="c-mut" x="70" y="227.2" text-anchor="end">0.8</text>
+<line class="c-grid" x1="78" x2="734" y1="149.8" y2="149.8"/>
+<text class="c-mut" x="70" y="153.8" text-anchor="end">1.2</text>
+<line class="c-grid" x1="78" x2="734" y1="76.4" y2="76.4"/>
+<text class="c-mut" x="70" y="80.4" text-anchor="end">1.6</text>
+<line class="c-grid" x1="78.0" x2="78.0" y1="58" y2="370"/>
+<text class="c-mut" x="78.0" y="388" text-anchor="middle">0</text>
+<line class="c-grid" x1="234.2" x2="234.2" y1="58" y2="370"/>
+<text class="c-mut" x="234.2" y="388" text-anchor="middle">0.5</text>
+<line class="c-grid" x1="390.4" x2="390.4" y1="58" y2="370"/>
+<text class="c-mut" x="390.4" y="388" text-anchor="middle">1</text>
+<line class="c-grid" x1="546.6" x2="546.6" y1="58" y2="370"/>
+<text class="c-mut" x="546.6" y="388" text-anchor="middle">1.5</text>
+<line class="c-grid" x1="702.8" x2="702.8" y1="58" y2="370"/>
+<text class="c-mut" x="702.8" y="388" text-anchor="middle">2</text>
+<line class="c-grow l-mut" x1="78" x2="734" y1="131.4" y2="131.4"/>
+<text class="c-ink c-halo" x="86" y="125.4">1.3 diameters, common design value</text>
+<line class="c-base" x1="78" x2="734" y1="370" y2="370"/>
+<line class="c-base" x1="78" x2="78" y1="58" y2="370"/>
+<line class="l-us" x1="78" x2="104" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="110" y="22">6 m diameter</text>
+<line class="l-au" x1="202" x2="228" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="234" y="22">8 m diameter</text>
+<line class="l-ot" x1="326" x2="352" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="358" y="22">10 m diameter</text>
+<polyline class="l-us" fill="none" stroke-width="2.5" points="156.1,254.9 234.2,214.9 312.3,185.4 390.4,161.1 468.5,140.0 546.6,121.3 702.8,88.5"/>
+<g class="pt"><title>6 m diameter, 0.25 m/s: S/D 0.63</title><circle class="m-us" cx="156.1" cy="254.9" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 0.5 m/s: S/D 0.84</title><circle class="m-us" cx="234.2" cy="214.9" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 0.75 m/s: S/D 1.01</title><circle class="m-us" cx="312.3" cy="185.4" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 1 m/s: S/D 1.14</title><circle class="m-us" cx="390.4" cy="161.1" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 1.25 m/s: S/D 1.25</title><circle class="m-us" cx="468.5" cy="140.0" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 1.5 m/s: S/D 1.35</title><circle class="m-us" cx="546.6" cy="121.3" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 2 m/s: S/D 1.53</title><circle class="m-us" cx="702.8" cy="88.5" r="4.5"/></g>
+<polyline class="l-au" fill="none" stroke-width="2.5" points="156.1,265.9 234.2,229.8 312.3,203.0 390.4,181.1 468.5,162.1 546.6,145.2 702.8,115.4"/>
+<g class="pt"><title>8 m diameter, 0.25 m/s: S/D 0.57</title><circle class="m-au" cx="156.1" cy="265.9" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 0.5 m/s: S/D 0.76</title><circle class="m-au" cx="234.2" cy="229.8" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 0.75 m/s: S/D 0.91</title><circle class="m-au" cx="312.3" cy="203.0" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 1 m/s: S/D 1.03</title><circle class="m-au" cx="390.4" cy="181.1" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 1.25 m/s: S/D 1.13</title><circle class="m-au" cx="468.5" cy="162.1" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 1.5 m/s: S/D 1.23</title><circle class="m-au" cx="546.6" cy="145.2" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 2 m/s: S/D 1.39</title><circle class="m-au" cx="702.8" cy="115.4" r="4.5"/></g>
+<polyline class="l-ot" fill="none" stroke-width="2.5" points="156.1,273.8 234.2,240.2 312.3,215.7 390.4,195.3 468.5,177.7 546.6,162.1 702.8,134.5"/>
+<g class="pt"><title>10 m diameter, 0.25 m/s: S/D 0.52</title><circle class="m-ot" cx="156.1" cy="273.8" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 0.5 m/s: S/D 0.71</title><circle class="m-ot" cx="234.2" cy="240.2" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 0.75 m/s: S/D 0.84</title><circle class="m-ot" cx="312.3" cy="215.7" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 1 m/s: S/D 0.95</title><circle class="m-ot" cx="390.4" cy="195.3" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 1.25 m/s: S/D 1.05</title><circle class="m-ot" cx="468.5" cy="177.7" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 1.5 m/s: S/D 1.13</title><circle class="m-ot" cx="546.6" cy="162.1" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 2 m/s: S/D 1.28</title><circle class="m-ot" cx="702.8" cy="134.5" r="4.5"/></g>
+<text class="c-ink" x="406.0" y="418" text-anchor="middle">Depth-averaged current (m/s)</text>
+<text class="c-ink" transform="translate(18 214.0) rotate(-90)" text-anchor="middle">Scour depth / pile diameter</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 4. Screening scour depth against current speed, 30 m water depth, HEC-18 pier equation</p>
+FHWA HEC-18 local pier scour <a href="#ref-9">[9]</a> as coded, plane bed (K3 = 1.1), steady current only. The dashed line marks the 1.3 diameter benchmark used by Whitehouse et al. <a href="#ref-7">[7]</a>.</figcaption>
+</figure>
+
+<ul>
+<li><strong>Scour depth scales with the pile.</strong> At 1 m/s the 8 m pile gives 8.2 m of scour, 1.03 diameters. At 2 m/s it gives 11.1 m, 1.39 diameters.</li>
+<li><strong>Bigger piles scour less relative to their size, but more in metres.</strong> At 1 m/s the 10 m pile gives 0.95 diameters, 9.5 m.</li>
+<li><strong>Field data sit close to the guidance value.</strong> At sandy wind farm sites only 6 of 115 measured scour depths reached 1.3 diameters, and the deepest was 1.38 <a href="#ref-7">[7]</a>.</li>
+<li><strong>Two smaller screens in the same module.</strong>
+<ul>
+<li><code>critical_current_velocity</code> gives the current at which fine sand (d50 0.2 mm) starts to move in 30 m of water: 0.63 m/s, with a Shields value of 0.039 chosen for this example. Being below it does not rule out local scour at the pile.</li>
+<li><code>rock_armour_thickness</code> gives a stability number of 0.46 for 0.3 m rock in a 1 m/s current, and a two-layer nominal thickness of 0.6 m. It returns NOT_EVALUATED until a qualified stability limit is supplied.</li>
+</ul></li>
+<li><strong>Why it matters.</strong> Lost soil around the pile reduces lateral support and lowers the natural frequency. A design either adds rock protection or adds embedment and steel to allow for the hole.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s7">
+<h2 id="s7">7. When a monopile stops being the answer</h2>
+<div class="tbl-scroll">
+<table id="table-3">
+<caption>Table 3. Monopile against jacket for a 15 MW turbine, as published, with the deciding factors</caption>
+<thead><tr><th scope="col" class="t">Factor</th><th scope="col" class="t">Monopile</th><th scope="col" class="t">Jacket</th></tr></thead>
+<tbody>
+<tr><td class="t">Typical size</td><td class="t">Up to 10 m by 90 m, 1,850 t, in 40 m of water; up to 11.5 m by 120 m, 2,700 t, in 60 m <a href="#ref-2">[2]</a></td><td class="t">40 m footprint, 85 m high, 1,500 t plus 600 to 700 t of pin piles, in 55 m <a href="#ref-3">[3]</a></td></tr>
+<tr><td class="t">Water depth</td><td class="t">Proven to about 50 m; about 60 m expected by 2030 <a href="#ref-2">[2]</a></td><td class="t">Cost competitive from about 40 m; built to 58.6 m <a href="#ref-1">[1]</a>, <a href="#ref-4">[4]</a></td></tr>
+<tr><td class="t">Seabed</td><td class="t">Needs drivable soil; rock and boulders mean drilling or refusal</td><td class="t">Suited to a wider range of ground; legs can use pin piles or suction buckets <a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a></td></tr>
+<tr><td class="t">Fabrication</td><td class="t">Rolled and welded plate; few, long welds</td><td class="t">Many tubular joints; more welding and inspection</td></tr>
+<tr><td class="t">Installation</td><td class="t">One large lift and one long drive per turbine; piling noise</td><td class="t">Smaller piles, or no piling with suction buckets</td></tr>
+<tr><td class="t">Main design check</td><td class="t">Lateral stiffness, natural frequency, fatigue, drivability, scour</td><td class="t">Joint fatigue; pile axial capacity in tension and compression</td></tr>
+</tbody>
+</table>
+<p class="tnote">Sizes and depths as published; the fabrication and installation rows are general engineering practice, not sourced figures.</p>
+</div>
+<ul>
+<li><strong>Depth.</strong> Past about 50 to 60 m the monopile's mass grows quickly, and the jacket's open frame attracts less wave load. Past about 60 m floating foundations start to compete <a href="#ref-4">[4]</a>.</li>
+<li><strong>Seabed.</strong> The DOE report lists deeper water, larger turbines, unsuitable soil types and construction noise limits as the things that could limit monopiles <a href="#ref-1">[1]</a>.</li>
+<li><strong>Turbine size.</strong> A larger rotor raises the moment at the seabed, so the pile grows with the turbine, not only with the water depth.</li>
+<li><strong>Supply chain.</strong> Very large monopiles need rolling mills, vessels and hammers sized for them.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s8">
+<h2 id="s8">8. Limits of this article</h2>
+<ul>
+<li><strong>No lateral design.</strong> PISA-type lateral design, sand p-y curves and cyclic accumulation are outside the open tools (<a href="#s4">Section 4</a>).</li>
+<li><strong>Codes used outside their stated range.</strong> The axial method is run above its 3 m diameter guard to show scale, with no limiting unit friction or end bearing. HEC-18 is a river bridge pier method; for a monopile under waves and tide it is a screen only, as the module itself states.</li>
+<li><strong>Generic site and hammer.</strong> One sand layer, an assumed hammer and cushion, and resistance to driving taken equal to static capacity. A real drivability study uses site CPT data and soil set-up.</li>
+</ul>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<p class="small">NREL report links use the laboratory's current document host.</p>
+<ol class="refs">
+<li id="ref-1">A. McCoy, W. Musial, R. Hammond, D. Mulas Hernando, P. Duffy, P. Beiter, P. Pérez, R. Baranowski, G. Reber and P. Spitsen, <em>Offshore Wind Market Report: 2024 Edition</em>, NREL/TP-5000-90525, US Department of Energy and NREL, August 2024, sections 4.1 and 4.2, pages 47 to 49. <a href="https://www.osti.gov/servlets/purl/2434294">https://www.osti.gov/servlets/purl/2434294</a>. Accessed 15 December 2026.</li>
+<li id="ref-2">BVG Associates, <em>Guide to an offshore wind farm</em>, "B.2.1 Monopile". <a href="https://guidetoanoffshorewindfarm.com/guide/b-balance-of-plant/b-2-turbine-foundation/b-2-1-monopile/">https://guidetoanoffshorewindfarm.com/guide/b-balance-of-plant/b-2-turbine-foundation/b-2-1-monopile/</a>. Accessed 15 December 2026.</li>
+<li id="ref-3">BVG Associates, <em>Guide to an offshore wind farm</em>, "B.2.2 Jacket". <a href="https://guidetoanoffshorewindfarm.com/guide/b-balance-of-plant/b-2-turbine-foundation/b-2-2-jacket/">https://guidetoanoffshorewindfarm.com/guide/b-balance-of-plant/b-2-turbine-foundation/b-2-2-jacket/</a>. Accessed 15 December 2026.</li>
+<li id="ref-4">BVG Associates, <em>Guide to an offshore wind farm</em>, "B.2 Turbine foundation". <a href="https://guidetoanoffshorewindfarm.com/guide/b-balance-of-plant/b-2-turbine-foundation/">https://guidetoanoffshorewindfarm.com/guide/b-balance-of-plant/b-2-turbine-foundation/</a>. Accessed 15 December 2026.</li>
+<li id="ref-5">E. Gaertner, J. Rinker, L. Sethuraman, F. Zahle, B. Anderson, G. Barter, N. Abbas, F. Meng, P. Bortolotti, W. Skrzypinski, G. Scott, R. Feil, H. Bredmose, K. Dykes, M. Shields, C. Allen and A. Viselli, <em>Definition of the IEA 15-Megawatt Offshore Reference Wind Turbine</em>, NREL/TP-5000-75698, National Renewable Energy Laboratory, March 2020, Table 1-1 and section 4. <a href="https://docs.nlr.gov/docs/fy20osti/75698.pdf">https://docs.nlr.gov/docs/fy20osti/75698.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-6">H. J. Burd, D. M. G. Taborda, L. Zdravković et al., "PISA design model for monopiles for offshore wind turbines: application to a marine sand", <em>Géotechnique</em> 70(11), 2020, pages 1048 to 1066. <a href="https://doi.org/10.1680/jgeot.18.P.277">https://doi.org/10.1680/jgeot.18.P.277</a>. Accessed 15 December 2026.</li>
+<li id="ref-7">R. J. S. Whitehouse, J. M. Harris, J. Sutherland and J. Rees, "The nature of scour development and scour protection at offshore windfarm foundations", <em>Marine Pollution Bulletin</em> 62(1), January 2011, pages 73 to 88, author copy. <a href="https://eprints.hrwallingford.com/798/1/HRPP461_The_nature_of_scour_development_and_scour_protection.pdf">https://eprints.hrwallingford.com/798/1/HRPP461_The_nature_of_scour_development_and_scour_protection.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-8">Federal Highway Administration, <em>Design and Construction of Driven Pile Foundations</em>, GEC 12, Volume II, FHWA-NHI-16-010, September 2016, sections 12.5.1 and 12.6.7, archived copy. <a href="https://webarchive.library.unt.edu/web/20161103193637id_/http://www.fhwa.dot.gov/engineering/geotech/pubs/gec12/nhi16009_v2.pdf">https://webarchive.library.unt.edu/web/20161103193637id_/http://www.fhwa.dot.gov/engineering/geotech/pubs/gec12/nhi16009_v2.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-9">L. A. Arneson, L. W. Zevenbergen, P. F. Lagasse and P. E. Clopper, <em>Evaluating Scour at Bridges</em>, fifth edition, HEC-18, FHWA-HIF-12-003, Federal Highway Administration, April 2012, section 7.2, equations 7.1 to 7.3 and Table 7.3. <a href="https://www.fhwa.dot.gov/engineering/hydraulics/pubs/hif12003.pdf#page=169">FHWA report, page 7.3</a>. Accessed 16 December 2026.</li>
+<li id="ref-10">T. Stehly, P. Duffy and D. Mulas Hernando, <em>Cost of Wind Energy Review: 2024 Edition</em>, NREL/PR-5000-91775, National Renewable Energy Laboratory, November 2024, fixed-bottom reference project (2023 USD). <a href="https://www.osti.gov/servlets/purl/2479271">https://www.osti.gov/servlets/purl/2479271</a>. Accessed 15 December 2026.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

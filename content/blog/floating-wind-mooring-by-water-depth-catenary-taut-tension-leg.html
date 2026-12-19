@@ -1,0 +1,797 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Use the design basis and a worked floating wind example to compare catenary chain, taut polyester and tension legs for cable excursion, anchor loads and footprint.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Choosing a floating wind mooring by water depth">
+    <meta property="og:description" content="Use the design basis and a worked floating wind example to compare catenary chain, taut polyester and tension legs for cable excursion, anchor loads and footprint.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/floating-wind-mooring-by-water-depth-catenary-taut-tension-leg.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Choosing a floating wind mooring by water depth">
+    <meta name="twitter:description" content="Use the design basis and a worked floating wind example to compare catenary chain, taut polyester and tension legs for cable excursion, anchor loads and footprint.">
+
+    <title>Choosing a floating wind mooring by water depth | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/floating-wind-mooring-by-water-depth-catenary-taut-tension-leg.html#article",
+    "headline": "Choosing a floating wind mooring by water depth",
+    "description": "Use the design basis and a worked floating wind example to compare catenary chain, taut polyester and tension legs for cable excursion, anchor loads and footprint.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-15",
+    "dateModified": "2026-12-17",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/floating-wind-mooring-by-water-depth-catenary-taut-tension-leg.html",
+    "articleSection": "Energy Street · Mooring guideline",
+    "wordCount": "3597"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Choosing a floating wind mooring by water depth",
+            "item": "https://www.aceengineer.com/blog/floating-wind-mooring-by-water-depth-catenary-taut-tension-leg.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg-reset">#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg *{box-sizing:border-box}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg a{color:var(--link);text-underline-offset:.13em}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg ul,#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg ol{padding-left:1.4em}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg li{margin:.3em 0}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg li ul{margin:.2em 0}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg figure{margin:22px 0}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .fig-scroll{overflow-x:auto}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg.chart{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg th,#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg th:first-child,#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg td:first-child{text-align:left}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg td.t,#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg th.t{text-align:left}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .follow{margin-top:28px}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .c-bg{fill:var(--bg)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .c-band{fill:var(--band)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .c-ink{fill:var(--ink)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .c-mut{fill:var(--muted)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .hit{fill:transparent}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .m-us{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .open{fill:var(--bg);stroke-width:2}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .m-us.open{stroke:var(--s1)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .m-au.open{stroke:var(--s2)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .m-ot.open{stroke:var(--s3)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .l-us{stroke:var(--s1)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .l-au{stroke:var(--s2)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .l-ot{stroke:var(--s3)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .pt:hover .hit{fill:var(--grid)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .t-lo{fill:var(--s1)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .t-hi{fill:var(--s2)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .pt:hover .t-lo,#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .pt:hover .t-hi{opacity:.85}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .b-track{fill:var(--track)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .b-bar{fill:var(--teal)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .c-arrow{fill:var(--ink2)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .g-tur{fill:var(--s1)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .g-bos{fill:var(--s2)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .g-soft{fill:var(--s3)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .sea{fill:var(--note-bg)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .land{fill:var(--band);stroke:var(--line)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .cab-a{stroke:var(--s1);stroke-width:2;fill:none}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .cab-e{stroke:var(--s2);stroke-width:3;fill:none}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .wtg{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .oss{fill:var(--s2);stroke:var(--ink);stroke-width:1.2}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .tl{stroke:var(--ink2);stroke-width:2}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .ev-c{fill:var(--s2)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .ev-p{fill:var(--s1)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .ev-f{fill:var(--s3)}
+@media print{
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg figure,#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg table{break-inside:avoid}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg h2{break-after:avoid}
+}
+</style>
+<style>
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg{--s4:#8a5cc7}
+@media (prefers-color-scheme: dark){#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg:not([data-theme="light"]){--s4:#a989e0}}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg[data-theme="dark"]{--s4:#a989e0}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .l-4{stroke:var(--s4)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .m-4{fill:var(--s4);stroke:var(--bg);stroke-width:2}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .m-mut{fill:var(--ink2);stroke:var(--bg);stroke-width:2}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .l-mut{stroke:var(--ink2)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .bed{fill:var(--band);stroke:var(--ink2);stroke-width:1.5}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .soil{fill:var(--track)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .steel{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .steel-f{fill:var(--ink2)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .wl{stroke:var(--s1);stroke-width:1.5;stroke-dasharray:6 4}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .ln1{stroke:var(--s1);stroke-width:2.5;fill:none}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .ln2{stroke:var(--s2);stroke-width:2.5;fill:none}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .ln3{stroke:var(--s3);stroke-width:2.5;fill:none}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .anc{fill:var(--ink)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg svg .dim{stroke:var(--ink2);stroke-width:1}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg pre{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--note-bg);border:1px solid var(--line);padding:10px 12px;overflow-x:auto;white-space:pre}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .sst{margin:1.1rem 0;color:var(--ink2);font:14px/1.45 system-ui,sans-serif}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .sst ol{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .sst li{background:var(--band);padding:8px 10px;margin:0;border-top:3px solid var(--line)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .sst .now{border-color:var(--teal);background:var(--note-bg)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .sst .n{display:block;font-weight:650;color:var(--navy);font-size:13px}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .sst li a{display:block}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .rm li{margin-bottom:12px;break-inside:avoid}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .rm strong,#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .rm span{display:block}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg details{margin:16px 0}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg summary{cursor:pointer;color:var(--link);font:600 15px/1.5 system-ui,sans-serif}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .map th,#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .map td{text-align:left;padding:9px 7px}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .map tbody th{width:25%;color:var(--navy)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .tbl-scroll:focus-visible,#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .fig-scroll:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg #table-2{min-width:760px;font-size:13px;font-variant-numeric:tabular-nums}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg #table-2 th,#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg #table-2 td{padding:6px 4px}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg #table-2 :is(th,td):nth-child(8),#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg #table-2 tr:first-child th:last-child{border-left:2px solid var(--line)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg #table-2 tr.case,#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg #table-3 tr.case{background:var(--note-bg);font-weight:600}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg #table-3{min-width:590px;font-variant-numeric:tabular-nums}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg :is(h2,h3,figure,table,li[id]){scroll-margin-top:90px}
+@media(max-width:600px){
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .sst ol{grid-template-columns:repeat(2,1fr)}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .map{font-size:13px}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .map tbody th{width:32%}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg dd{margin-inline-start:16px}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .map th,#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg .map td{padding:7px 4px}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg h1{font-size:26px}
+}
+@media print{
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg #table-2{min-width:0;font-size:9px}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg #table-2 th,#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg #table-2 td{padding:4px 2px}
+#ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg pre{white-space:pre-wrap;overflow-wrap:anywhere}
+}
+</style>
+</head>
+<body>
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-floating-wind-mooring-by-water-depth-catenary-taut-tension-leg" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Mooring guideline · Part 1</p>
+<h1>Choosing a floating wind mooring by water depth</h1>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<p><strong>At 200 m depth, taut polyester reduces both the anchor radius and the turbine’s steady movement in this example. The tradeoff is uplift at the anchor.</strong> A tension leg platform needs a separate hull and tendon design.</p>
+<p>The <a href="#table-2">short chain layout</a> puts the anchors 513 m from the turbine. The polyester layout needs 188 m. Under the same steady thrust, the <a href="#table-3">three-line calculation</a> gives 23.2 m with chain and 3.5 m with rope. The upwind rope anchor must then resist 4.15 MN of uplift. The chain anchor sees none in this load case.</p>
+<p>The reference study aimed to keep peak horizontal movement below 25 m in normal operation <a href="#ref-6">[6]</a>. Both layouts still need a dynamic check of peak excursion and cable loads.</p>
+</section>
+
+<nav class="sst" id="series-status" aria-label="Series status">
+<strong>The Deckhand Chronicles · Mooring guideline</strong> · <a href="#roadmap">Series road map</a>
+<ol>
+<li class="now" aria-current="page"><span class="n">Part 1 · This article</span><a href="#s1">Choice by depth</a></li>
+<li><span class="n">Part 2 · Planned</span><a href="#part-2">Storm loads</a></li>
+<li><span class="n">Part 3 · Planned</span><a href="#part-3">Loss of a line</a></li>
+<li><span class="n">Part 4 · Planned</span><a href="#part-4">Anchor capacity</a></li>
+<li><span class="n">Part 5 · Planned</span><a href="#part-5">Fatigue life</a></li>
+<li><span class="n">Part 6 · Planned</span><a href="#part-6">Inspection at sea</a></li>
+</ol>
+</nav>
+
+<nav aria-label="Contents"><p class="small"><a href="#s1">1. Design basis</a> · <a href="#s2">2. Standards map</a> · <a href="#s3">3. Reference check</a> · <a href="#s4">4. Line size and depth</a> · <a href="#s5">5. Cable excursion</a> · <a href="#s6">6. Shallow water</a> · <a href="#s7">7. Tension legs</a> · <a href="#s8">8. Selection</a> · <a href="#references">References</a></p></nav>
+
+<section aria-labelledby="s1">
+<h2 id="s1">1. Set the design basis before choosing a line</h2>
+<p>A designer can shorten a chain until it just stays horizontal at the anchor under a chosen load. That solves a geometry problem. Will the power cable still reach when the turbine moves? Will the anchor hold if the last link lifts off the seabed?</p>
+<h3>What the OTC comparison established</h3>
+<p>William P. Stewart and Vamsee Achanta compared the draft IEC 62600-10 specification for marine energy converters with international offshore mooring practice in <a href="#ref-1">OTC-26035-MS</a> (2015). They traced component, fatigue and foundation provisions to ISO practice and compared how the codes treated environmental return periods, consequences of failure and line strength. For floating wind, use the turbine design requirements in IEC 61400-3-2 <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>.</p>
+<p>The authors found broadly similar strength provisions, yet anchor proof loads and holding times varied. They also explained why a static calculation misses wave frequency tension cycles and why a designer should plan inspection and monitoring while selecting hardware <a href="#ref-1">[1, Tables 8 to 12 and conclusions]</a>. A line strength calculation by itself cannot tell an installer how to prove the anchor or an operator when to inspect a shackle.</p>
+<h3>Worked check · Why a safety factor needs a load case</h3>
+<p>Tables 6 and 7 of the paper compared a single factor with separate factors on mean tension <em>M</em> and dynamic tension <em>D</em>. For the historical DNV high safety class example at the ultimate limit state, the equivalent factor is (1.40<em>M</em> + 2.10<em>D</em>) / (<em>M</em> + <em>D</em>) <a href="#ref-1">[1]</a>.</p>
+<ul>
+<li>With the paper’s <em>D</em> = 0.5<em>M</em>, the factor is (1.40 + 2.10 × 0.5) / 1.5 = <strong>1.63</strong>.</li>
+<li>Set <em>D</em> = <em>M</em> as a sensitivity check. The same arithmetic gives (1.40 + 2.10) / 2 = <strong>1.75</strong>.</li>
+</ul>
+<p>Only the load split changed. Keep the components separate in the calculation record. The historical factors above serve only to reproduce the comparison. Use the agreed project edition for design.</p>
+<h3>What to put on the design sheet</h3>
+<dl>
+<dt><strong>Site and service life</strong></dt>
+<dd>Give depths at each anchor and fairlead against the same datum. Record water levels, seabed slope, soil test coverage, joint wind, wave and current directions, service life and the return period for each design condition. Identify uncertainty in the extreme conditions <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>.</dd>
+<dt><strong>Limits on movement</strong></dt>
+<dd>Obtain the allowable excursion by heading from the cable designer. Record cable tension and bend limits, clearances to adjacent lines and the boundary for anchors. In this example the public VolturnUS-S study aimed to keep peak horizontal offset below 25 m during normal operation to ease cable design <a href="#ref-6">[6, p. 14]</a>.</dd>
+<dt><strong>Loads and consequences</strong></dt>
+<dd>Identify what a drifting turbine could strike. Record the safety class, operating and parked turbine states, intact and damaged layouts, and the response to a line break. For each case name the load model, acceptance rule and evidence needed <a href="#ref-1">[1]</a> to <a href="#ref-5">[5]</a>.</dd>
+<dt><strong>Hardware through life</strong></dt>
+<dd>Specify line weight and stiffness, pretension tolerances, corrosion and wear allowances, and the horizontal and vertical loads the anchor must resist together. Agree how to prove anchor capacity, survey the installed layout and inspect the connections <a href="#ref-1">[1]</a>, <a href="#ref-3">[3]</a>.</dd>
+</dl>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">2. Map each check to a standard</h2>
+<p>Record which document governs each check. Confirm the editions and any class or regulatory additions before running the load cases. The table uses the IEC and ISO division of work for this example. Apply an API or DNV check when the project calls for it, keeping each method’s loads and factors together.</p>
+<table id="table-1" class="map">
+<caption>Table 1. Standards map for the design basis</caption>
+<thead><tr><th scope="col">Document</th><th scope="col">Task and record to keep</th></tr></thead>
+<tbody>
+<tr><th scope="row">IEC 61400-3-2<br>2025 <a href="#ref-2">[2]</a></th><td>Define the floating wind site conditions and turbine load cases. For each case record the turbine state, environmental combination, return period and safety factors. Keep these together when using a separate stationkeeping method <a href="#ref-3">[3]</a>.</td></tr>
+<tr><th scope="row">ISO 19901-7<br>2026 <a href="#ref-3">[3]</a></th><td>Calculate the response of the spread mooring. Report offsets, line tensions and anchor reactions. Check redundancy explicitly. The scope excludes systems without single component redundancy and tension leg platforms restrained by tendons.</td></tr>
+<tr><th scope="row">API RP 2SK<br>4th edition, 2024 <a href="#ref-4">[4]</a></th><td>Where the project adopts API practice, select the provisions for permanent moorings and document operating and survival checks. Identify how each condition corresponds to the wind load cases before comparing results.</td></tr>
+<tr><th scope="row">DNV-OS-E301<br>December 2024 <a href="#ref-5">[5]</a></th><td>Where DNV position mooring rules apply, record the ultimate, accidental and fatigue limit state checks separately. Retain the load definitions, factors and resistance model for each check.</td></tr>
+</tbody>
+</table>
+<p><strong>Example entry for the operating case.</strong> The turbine produces power with all lines intact. Compare peak horizontal excursion with the cable limit. Use the IEC load conditions and the agreed stationkeeping response method. The steady calculation in <a href="#s5">Section 5</a> leaves that check open. A survival strength check or an accidental line loss check cannot close it.</p>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">3. Check the reference line at 200 m</h2>
+<p>Start at the fairlead, where the line meets the hull. The University of Maine VolturnUS-S platform for the IEA 15 MW turbine has three radial lines spaced 120 degrees apart <a href="#ref-6">[6]</a>. The way each line returns the hull towards its original position depends on what carries the load.</p>
+<ul>
+<li><strong>Catenary chain.</strong> As the hull moves away, more chain lifts from the seabed. The suspended weight provides restoring force. As long as chain lies on a level seabed at the anchor, the pull there is horizontal.</li>
+<li><strong>Taut polyester.</strong> Extension of the inclined rope provides restoring force. The anchor carries horizontal load and uplift together <a href="#ref-8">[8]</a>, <a href="#ref-9">[9]</a>.</li>
+<li><strong>Tension legs.</strong> Excess hull buoyancy tensions near vertical tendons. They restrain heave and pitch and apply sustained uplift to the foundations <a href="#ref-8">[8]</a>.</li>
+</ul>
+<figure id="figure-1">
+<div class="fig-scroll" tabindex="0"><svg class="chart" viewBox="0 0 760 400" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f1-t">Figure 1. Three mooring families for a floating wind turbine, side view, not to scale</title>
+<desc id="f1-d">Three panels show a floater at the water line and lines to the seabed. On the left, heavy chain hangs in a curve from the fairlead and lies along the seabed before the anchor, so the anchor sees a horizontal pull while the line remains grounded. In the middle, a light synthetic rope runs straight from the fairlead to the anchor and transfers both horizontal and vertical load. On the right, vertical tendons run straight down from a buoyant hull to anchors under the hull, so the footprint is about the hull size and the anchors see a mainly vertical pull.</desc>
+<rect class="c-bg" width="760" height="400"/>
+<text class="c-ink" font-weight="600" x="130.0" y="30" text-anchor="middle">Catenary (chain)</text>
+<line class="wl" x1="20" x2="240" y1="90" y2="90"/>
+<rect class="bed" x="20" y="330" width="220" height="22"/>
+<text class="c-ink" font-weight="600" x="380.0" y="30" text-anchor="middle">Taut (synthetic rope)</text>
+<line class="wl" x1="270" x2="490" y1="90" y2="90"/>
+<rect class="bed" x="252" y="330" width="238" height="22"/>
+<text class="c-ink" font-weight="600" x="630.0" y="30" text-anchor="middle">Tension leg (tendons)</text>
+<line class="wl" x1="520" x2="740" y1="90" y2="90"/>
+<rect class="bed" x="520" y="330" width="220" height="22"/>
+<rect class="steel" x="172" y="76" width="36" height="34" rx="3"/><line class="c-base" x1="190" x2="190" y1="76" y2="43"/>
+<path class="ln1" d="M172 102 C 130 290, 95 330, 70 330"/>
+<line class="ln1" x1="70" x2="30" y1="330" y2="330"/>
+<rect class="anc" x="26" y="324" width="10" height="8"/>
+<text class="c-mut c-halo" x="33" y="346">chain on seabed</text>
+<text class="c-ink" x="130" y="372" text-anchor="middle">Anchor: horizontal pull</text>
+<text class="c-ink" x="130" y="390" text-anchor="middle">Chain lifts as the hull moves</text>
+<rect class="steel" x="422" y="76" width="36" height="34" rx="3"/><line class="c-base" x1="440" x2="440" y1="76" y2="43"/>
+<line class="ln2" x1="422" y1="102" x2="262.4" y2="330"/>
+<rect class="anc" x="257.4" y="324" width="10" height="8"/>
+<path class="dim" fill="none" d="M302.4 330 A 40 40 0 0 0 285.34 297.23"/>
+<text class="c-mut c-halo" x="307" y="322">55 degrees</text>
+<text class="c-ink" x="380" y="372" text-anchor="middle">Anchor: pull and uplift</text>
+<text class="c-ink" x="380" y="390" text-anchor="middle">Rope stretches</text>
+<rect class="steel" x="580" y="76" width="100" height="40" rx="3"/><line class="c-base" x1="630" x2="630" y1="76" y2="43"/>
+<line class="ln3" x1="586" x2="586" y1="116" y2="330"/>
+<rect class="anc" x="579" y="324" width="14" height="10"/>
+<line class="ln3" x1="674" x2="674" y1="116" y2="330"/>
+<rect class="anc" x="667" y="324" width="14" height="10"/>
+<text class="c-mut c-halo" x="630" y="210.0" text-anchor="middle">tendons</text>
+<text class="c-ink" x="630" y="372" text-anchor="middle">Anchor: vertical pull</text>
+<text class="c-ink" x="630" y="390" text-anchor="middle">Anchors below the hull</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. Three mooring families for a floating wind turbine, side view, not to scale</p>
+The rope chord makes an angle of 55 degrees to the seabed before the rotor applies thrust. Section 4 uses this assumed geometry <a href="#ref-8">[8]</a>.</figcaption>
+</figure>
+
+<h3>Worked check · Fairlead pretension</h3>
+<p>Table 6 of the reference report <a href="#ref-6">[6]</a> gives an unstretched length of 850 m for each 185 mm R3 studless chain. Dry mass is 685 kg/m, axial rigidity <em>EA</em> is 3,270 MN and breaking strength is 22,286 kN. The horizontal span is 837.6 − 58 = 779.6 m. The rise from anchor to fairlead is 200 − 14 = 186 m.</p>
+<p>Use the 0.333 m volume equivalent diameter from the MoorDyn file <a href="#ref-7">[7]</a> for buoyancy. With seawater density 1,025 kg/m³ and standard gravity 9.80665 m/s² <a href="#ref-11">[11]</a>, the submerged weight per metre is (685 − 1,025 × π × 0.333² / 4) × 9.80665 = 5,842 N/m.</p>
+<p>Solve the elastic catenary on a flat, frictionless seabed <a href="#ref-11">[11]</a>. The horizontal and vertical fairlead loads are 1,349.6 and 2,027.5 kN. Their resultant is <strong>2,435.6 kN</strong>, within 0.06% of the published 2,437 kN <a href="#ref-6">[6]</a>. The length on the seabed is 850 − 2,027.5 / 5.842 = 503 m. This checks the still water geometry and tension only.</p>
+<details><summary>Reproduce the reference check in Python [11]</summary>
+<pre>from math import hypot, pi
+from digitalmodel.floating_wind.fowt_static_checks import solve_catenary
+w = (685.0 - 1025.0 * pi * 0.333**2 / 4) * 9.80665        # 5,842.1 N/m
+H, V = solve_catenary(837.6 - 58.0, 200.0 - 14.0, 850.0, w, 3.27e9)
+print(H / 1000, V / 1000, hypot(H, V) / 1000)  # kN
+# grounded chain = 850 - V/w = 503 m</pre>
+</details>
+</section>
+
+<section aria-labelledby="s4">
+<h2 id="s4">4. Size a line at each depth</h2>
+<p>Hold the fairlead position, horizontal pretension and rotor thrust fixed. Change only water depth and the line geometry needed to meet the following rules. The depth points in Table 2 are calculation inputs, with the 200 m reference case highlighted.</p>
+<p><strong>Apply the load to one line.</strong> Add rated thrust of 2,457.229 kN <a href="#ref-7">[7, cell H30]</a> to the unrounded horizontal pretension from Section 3. This gives a horizontal force <em>H</em> of 3,806.783 kN. For now, ignore the other lines. Their contribution is calculated in Section 5.</p>
+<ul>
+<li><strong>Chain.</strong> Find the shortest line with zero uplift at the anchor under this force. At lift-off the vertical fairlead load equals submerged weight times length. At 200 m depth the solver gives 525.91 m, so the vertical load is 5.842 × 525.91 = 3,072 kN. The resultant is about 4,892 kN, or 4,892 / 22,286 = 22% of breaking strength. This ratio has no design factors.</li>
+<li><strong>Polyester.</strong> Use the 55 degree inclination studied by NREL <a href="#ref-8">[8]</a> as the initial straight chord angle here. At 200 m the anchor radius is 58 + 186 / tan(55°) = 188.24 m. Set the breaking strength equal to the chain’s. The polyester coefficients <a href="#ref-9">[9]</a> give a nominal diameter of √(22.286 / 170.5) = 0.362 m and a static <em>EA</em> of 14 × 22.286 = 312 MN. Solve for the unstretched length at the same horizontal pretension. Under load, subtract the submerged weight of the rope from the vertical fairlead force to obtain anchor uplift.</li>
+</ul>
+<details><summary>Reproduce the depth sweep in Python [6 to 9, 11]</summary>
+<p>Use metres, newtons and kilograms. The root search bounds are numerical brackets. The results follow the column order and units in Table 2. Keep the unrounded values for Sections 5 and 6.</p>
+<pre>from math import hypot, pi, radians, tan
+from scipy.optimize import brentq
+from digitalmodel.floating_wind.fowt_static_checks import catenary_endpoint, solve_catenary
+
+def weight(mass, diameter):  # submerged N/m from dry kg/m and volume diameter in m
+    return (mass - 1025 * pi * diameter**2 / 4) * 9.80665
+
+w = weight(685, 0.333)
+EA = 3.27e9
+MBL = 22.286e6  # breaking load in N
+d = (MBL / 170.5e6)**0.5  # nominal polyester diameter in m
+mass = 798 * d**2
+wr = weight(mass, 0.86 * d)
+EAr = 14 * MBL
+H0, _ = solve_catenary(837.6 - 58, 200 - 14, 850, w, EA)
+thrust = 2457229.449
+Hmax = H0 + thrust
+
+def sizes(depth):
+    rise = depth - 14
+
+    # At fixed horizontal load, find the vertical force that gives this rise.
+    def span(H, L, unit_weight, stiffness):
+        def end(V):
+            return catenary_endpoint(H, V, L, unit_weight, stiffness)
+        V = brentq(lambda v: end(v)[1] - rise, 0, unit_weight * L + 10 * H)
+        return end(V)[0], V
+
+    # At rated thrust the chain just lifts off the seabed at the anchor.
+    def lift(L):
+        return catenary_endpoint(Hmax, w * L, L, w, EA)[1] - rise
+    chain = brentq(lift, rise, rise + Hmax / w)
+    chain_span, _ = span(H0, chain, w, EA)
+    loaded_chain_span, V = span(Hmax, chain, w, EA)
+    tension = hypot(Hmax, V)
+
+    # Unloaded rotor, 55 degree chord at horizontal pretension H0
+    rope_span = rise / tan(radians(55))
+    chord = hypot(rope_span, rise)
+    rope = brentq(lambda L: span(H0, L, wr, EAr)[0] - rope_span, 0.95 * chord, chord)
+    loaded_span, Vr = span(Hmax, rope, wr, EAr)
+    return (depth, chain, 58 + chain_span, loaded_chain_span - chain_span,
+            tension / 1000, 100 * tension / MBL, 685 * chain / 1000,
+            rope, 58 + rope_span, loaded_span - rope_span,
+            (Vr - wr * rope) / 1000, mass * rope / 1000)
+
+for depth in (50, 75, 100, 150, 200, 300, 500, 750, 1000, 1500):
+    row = sizes(depth)
+    print(*row)
+    # Secant stiffness in kN/m for Figure 3
+    print(thrust / 1000 / row[3], thrust / 1000 / row[9])</pre>
+</details>
+
+<div class="tbl-scroll" tabindex="0" role="region" aria-label="Line size comparison by depth">
+<table id="table-2">
+<caption>Table 2. One line carrying the full thrust at each water depth</caption>
+<thead>
+<tr><th scope="col"></th><th scope="colgroup" colspan="6" class="t">Catenary chain, 185 mm R3</th><th scope="colgroup" colspan="5" class="t">Taut polyester, 55 degrees</th></tr>
+<tr><th scope="col">Depth (m)</th><th scope="col">Line (m)</th><th scope="col">Anchor radius (m)</th><th scope="col">Span change (m)</th><th scope="col">Fairlead tension (kN)</th><th scope="col">Share of strength</th><th scope="col">Chain (t)</th><th scope="col">Line (m)</th><th scope="col">Anchor radius (m)</th><th scope="col">Span change (m)</th><th scope="col">Anchor uplift (kN)</th><th scope="col">Rope (t)</th></tr>
+</thead>
+<tbody>
+<tr><td>50</td><td>219</td><td>271</td><td>2.8</td><td>4,017</td><td>18%</td><td>150</td><td>44</td><td>83</td><td>1.0</td><td>5,225</td><td>4.5</td></tr>
+<tr><td>75</td><td>288</td><td>332</td><td>5.8</td><td>4,163</td><td>19%</td><td>197</td><td>74</td><td>101</td><td>1.7</td><td>5,221</td><td>7.7</td></tr>
+<tr><td>100</td><td>345</td><td>380</td><td>9.3</td><td>4,309</td><td>19%</td><td>237</td><td>104</td><td>118</td><td>2.4</td><td>5,218</td><td>10.9</td></tr>
+<tr><td>150</td><td>442</td><td>455</td><td>17.4</td><td>4,600</td><td>21%</td><td>303</td><td>165</td><td>153</td><td>3.7</td><td>5,210</td><td>17.2</td></tr>
+<tr class="case"><td>200</td><td>526</td><td>513</td><td>26.3</td><td>4,892</td><td>22%</td><td>360</td><td>225</td><td>188</td><td>5.1</td><td>5,202</td><td>23.5</td></tr>
+<tr><td>300</td><td>674</td><td>603</td><td>45.3</td><td>5,475</td><td>25%</td><td>461</td><td>347</td><td>258</td><td>7.9</td><td>5,186</td><td>36.1</td></tr>
+<tr><td>500</td><td>932</td><td>727</td><td>84.8</td><td>6,642</td><td>30%</td><td>638</td><td>589</td><td>398</td><td>13.4</td><td>5,154</td><td>61.4</td></tr>
+<tr><td>750</td><td>1,224</td><td>831</td><td>132.4</td><td>8,099</td><td>36%</td><td>838</td><td>892</td><td>573</td><td>20.4</td><td>5,114</td><td>93.0</td></tr>
+<tr><td>1,000</td><td>1,500</td><td>907</td><td>176.7</td><td>9,555</td><td>43%</td><td>1,028</td><td>1,195</td><td>748</td><td>27.5</td><td>5,074</td><td>124.6</td></tr>
+<tr><td>1,500</td><td>2,032</td><td>1,014</td><td>255.1</td><td>12,467</td><td>56%</td><td>1,392</td><td>1,801</td><td>1,099</td><td>42.2</td><td>4,993</td><td>187.9</td></tr>
+</tbody>
+</table>
+<p class="tnote">Lengths are unstretched. Radii are measured from the undisplaced turbine centre. Masses are dry. Span change is the increase in horizontal distance from anchor to fairlead. Both anchors take 3,807 kN horizontally. Chain uplift is zero by construction. All results use the equations and inputs above.</p>
+</div>
+
+<figure id="figure-2">
+<div class="fig-scroll" tabindex="0"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f2-t">Figure 2. Anchor radius against water depth for the three mooring families</title>
+<desc id="f2-d">Line chart, water depth 50 to 1,500 m on the horizontal axis, anchor radius from the floater centre in metres on the vertical axis. Shortest catenary chain line: 50 m depth 271 m; 75 m depth 332 m; 100 m depth 380 m; 150 m depth 455 m; 200 m depth 513 m; 300 m depth 603 m; 500 m depth 727 m; 750 m depth 831 m; 1000 m depth 907 m; 1500 m depth 1,014 m. Taut rope at 55 degrees: 50 m depth 83 m; 75 m depth 101 m; 100 m depth 118 m; 150 m depth 153 m; 200 m depth 188 m; 300 m depth 258 m; 500 m depth 398 m; 750 m depth 573 m; 1000 m depth 748 m; 1500 m depth 1,099 m. Tension leg: 30 m, the column radius of the generic hull, at every depth. The published IEA 15 MW reference catenary at 200 m has an anchor radius of 837.6 m, shown as a single point.</desc>
+<rect class="c-bg" width="760" height="440"/>
+<line class="c-grid" x1="78" x2="734" y1="370.0" y2="370.0"/>
+<text class="c-mut" x="70" y="374.0" text-anchor="end">0</text>
+<line class="c-grid" x1="78" x2="734" y1="318.0" y2="318.0"/>
+<text class="c-mut" x="70" y="322.0" text-anchor="end">200</text>
+<line class="c-grid" x1="78" x2="734" y1="266.0" y2="266.0"/>
+<text class="c-mut" x="70" y="270.0" text-anchor="end">400</text>
+<line class="c-grid" x1="78" x2="734" y1="214.0" y2="214.0"/>
+<text class="c-mut" x="70" y="218.0" text-anchor="end">600</text>
+<line class="c-grid" x1="78" x2="734" y1="162.0" y2="162.0"/>
+<text class="c-mut" x="70" y="166.0" text-anchor="end">800</text>
+<line class="c-grid" x1="78" x2="734" y1="110.0" y2="110.0"/>
+<text class="c-mut" x="70" y="114.0" text-anchor="end">1,000</text>
+<line class="c-grid" x1="78" x2="734" y1="58.0" y2="58.0"/>
+<text class="c-mut" x="70" y="62.0" text-anchor="end">1,200</text>
+<line class="c-grid" x1="78.0" x2="78.0" y1="58" y2="370"/>
+<text class="c-mut" x="78.0" y="388" text-anchor="middle">0</text>
+<line class="c-grid" x1="183.8" x2="183.8" y1="58" y2="370"/>
+<text class="c-mut" x="183.8" y="388" text-anchor="middle">250</text>
+<line class="c-grid" x1="289.6" x2="289.6" y1="58" y2="370"/>
+<text class="c-mut" x="289.6" y="388" text-anchor="middle">500</text>
+<line class="c-grid" x1="395.4" x2="395.4" y1="58" y2="370"/>
+<text class="c-mut" x="395.4" y="388" text-anchor="middle">750</text>
+<line class="c-grid" x1="501.2" x2="501.2" y1="58" y2="370"/>
+<text class="c-mut" x="501.2" y="388" text-anchor="middle">1,000</text>
+<line class="c-grid" x1="607.0" x2="607.0" y1="58" y2="370"/>
+<text class="c-mut" x="607.0" y="388" text-anchor="middle">1,250</text>
+<line class="c-grid" x1="712.8" x2="712.8" y1="58" y2="370"/>
+<text class="c-mut" x="712.8" y="388" text-anchor="middle">1,500</text>
+<line class="c-base" x1="78" x2="734" y1="370" y2="370"/>
+<line class="c-base" x1="78" x2="78" y1="58" y2="370"/>
+<line class="l-us" x1="78" x2="104" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="110" y="22">Catenary chain (shortest line)</text>
+<line class="l-au" x1="328" x2="354" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="360" y="22">Taut rope, 55 degrees</text>
+<line class="l-ot" x1="515" x2="541" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="547" y="22">Tension leg</text>
+<polyline class="l-us" fill="none" stroke-width="2.5" points="99.2,299.5 109.7,283.6 120.3,271.2 141.5,251.7 162.6,236.5 205.0,213.2 289.6,181.0 395.4,153.9 501.2,134.2 712.8,106.3"/>
+<g class="pt"><title>Catenary chain (shortest line), 50 m depth: anchor radius 271 m</title><circle class="m-us" cx="99.2" cy="299.5" r="4.5"/></g>
+<g class="pt"><title>Catenary chain (shortest line), 75 m depth: anchor radius 332 m</title><circle class="m-us" cx="109.7" cy="283.6" r="4.5"/></g>
+<g class="pt"><title>Catenary chain (shortest line), 100 m depth: anchor radius 380 m</title><circle class="m-us" cx="120.3" cy="271.2" r="4.5"/></g>
+<g class="pt"><title>Catenary chain (shortest line), 150 m depth: anchor radius 455 m</title><circle class="m-us" cx="141.5" cy="251.7" r="4.5"/></g>
+<g class="pt"><title>Catenary chain (shortest line), 200 m depth: anchor radius 513 m</title><circle class="m-us" cx="162.6" cy="236.5" r="4.5"/></g>
+<g class="pt"><title>Catenary chain (shortest line), 300 m depth: anchor radius 603 m</title><circle class="m-us" cx="205.0" cy="213.2" r="4.5"/></g>
+<g class="pt"><title>Catenary chain (shortest line), 500 m depth: anchor radius 727 m</title><circle class="m-us" cx="289.6" cy="181.0" r="4.5"/></g>
+<g class="pt"><title>Catenary chain (shortest line), 750 m depth: anchor radius 831 m</title><circle class="m-us" cx="395.4" cy="153.9" r="4.5"/></g>
+<g class="pt"><title>Catenary chain (shortest line), 1,000 m depth: anchor radius 907 m</title><circle class="m-us" cx="501.2" cy="134.2" r="4.5"/></g>
+<g class="pt"><title>Catenary chain (shortest line), 1,500 m depth: anchor radius 1,014 m</title><circle class="m-us" cx="712.8" cy="106.3" r="4.5"/></g>
+<polyline class="l-au" fill="none" stroke-width="2.5" points="99.2,348.4 109.7,343.8 120.3,339.3 141.5,330.2 162.6,321.1 205.0,302.9 289.6,266.4 395.4,220.9 501.2,175.4 712.8,84.4"/>
+<g class="pt"><title>Taut rope, 55 degrees, 50 m depth: anchor radius 83 m</title><circle class="m-au" cx="99.2" cy="348.4" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 75 m depth: anchor radius 101 m</title><circle class="m-au" cx="109.7" cy="343.8" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 100 m depth: anchor radius 118 m</title><circle class="m-au" cx="120.3" cy="339.3" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 150 m depth: anchor radius 153 m</title><circle class="m-au" cx="141.5" cy="330.2" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 200 m depth: anchor radius 188 m</title><circle class="m-au" cx="162.6" cy="321.1" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 300 m depth: anchor radius 258 m</title><circle class="m-au" cx="205.0" cy="302.9" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 500 m depth: anchor radius 398 m</title><circle class="m-au" cx="289.6" cy="266.4" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 750 m depth: anchor radius 573 m</title><circle class="m-au" cx="395.4" cy="220.9" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 1,000 m depth: anchor radius 748 m</title><circle class="m-au" cx="501.2" cy="175.4" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 1,500 m depth: anchor radius 1,099 m</title><circle class="m-au" cx="712.8" cy="84.4" r="4.5"/></g>
+<polyline class="l-ot" fill="none" stroke-width="2.5" points="99.2,362.2 109.7,362.2 120.3,362.2 141.5,362.2 162.6,362.2 205.0,362.2 289.6,362.2 395.4,362.2 501.2,362.2 712.8,362.2"/>
+<g class="pt"><title>Tension leg, 50 m depth: anchor radius 30 m</title><circle class="m-ot" cx="99.2" cy="362.2" r="4.5"/></g>
+<g class="pt"><title>Tension leg, 75 m depth: anchor radius 30 m</title><circle class="m-ot" cx="109.7" cy="362.2" r="4.5"/></g>
+<g class="pt"><title>Tension leg, 100 m depth: anchor radius 30 m</title><circle class="m-ot" cx="120.3" cy="362.2" r="4.5"/></g>
+<g class="pt"><title>Tension leg, 150 m depth: anchor radius 30 m</title><circle class="m-ot" cx="141.5" cy="362.2" r="4.5"/></g>
+<g class="pt"><title>Tension leg, 200 m depth: anchor radius 30 m</title><circle class="m-ot" cx="162.6" cy="362.2" r="4.5"/></g>
+<g class="pt"><title>Tension leg, 300 m depth: anchor radius 30 m</title><circle class="m-ot" cx="205.0" cy="362.2" r="4.5"/></g>
+<g class="pt"><title>Tension leg, 500 m depth: anchor radius 30 m</title><circle class="m-ot" cx="289.6" cy="362.2" r="4.5"/></g>
+<g class="pt"><title>Tension leg, 750 m depth: anchor radius 30 m</title><circle class="m-ot" cx="395.4" cy="362.2" r="4.5"/></g>
+<g class="pt"><title>Tension leg, 1,000 m depth: anchor radius 30 m</title><circle class="m-ot" cx="501.2" cy="362.2" r="4.5"/></g>
+<g class="pt"><title>Tension leg, 1,500 m depth: anchor radius 30 m</title><circle class="m-ot" cx="712.8" cy="362.2" r="4.5"/></g>
+<g class="pt"><title>IEA 15 MW reference catenary, 837.6 m</title><path class="m-mut" d="M162.6 145.2L169.6 152.2L162.6 159.2L155.6 152.2Z"/></g>
+<text class="c-ink c-halo" x="172.6" y="143" text-anchor="start">Reference chain, 837.6 m</text>
+<text class="c-ink" x="406.0" y="418" text-anchor="middle">Water depth (m)</text>
+<text class="c-ink" transform="translate(18 214.0) rotate(-90)" text-anchor="middle">Anchor radius from floater centre (m)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Anchor radius against water depth for the three mooring families</p>
+Chain and rope radii come from Table 2. The diamond marks the published chain layout <a href="#ref-6">[6]</a>. Vertical tendons sit at the assumed 30 m column radius in <a href="#s7">Section 7</a>.</figcaption>
+</figure>
+<p><strong>The footprint advantage reverses.</strong> At 1,000 m depth the rope anchor sits 907 − 748 = 159 m closer to the centre. At 1,500 m it sits 1,099 − 1,014 = 85 m farther out. The rope radius grows in direct proportion to the rise above the seabed, plus the fixed fairlead radius. The chain length follows the lift-off condition. The chain now weighs 1,392 t per line and its fairlead tension reaches 56% of breaking strength. The smaller radius alone is a poor reason to choose it.</p>
+<p>The short chain and the published chain have different anchor locations. At 200 m, cutting 850 − 526 = 324 m from a line while leaving the anchor at its original position would leave less line than the horizontal span of 779.6 m.</p>
+</section>
+
+<section aria-labelledby="s5">
+<h2 id="s5">5. Does the cable have enough room?</h2>
+<p>The short chain’s span change of 26.3 m in Table 2 looks too large beside the 25 m cable target <a href="#ref-6">[6]</a>. Before rejecting the layout, put the other lines back. As the turbine moves downwind, the upwind line pulls harder and the other two pull less in the direction of travel.</p>
+<h3>Worked check · Balance all three lines at 200 m</h3>
+<p>Use the radial layout in Section 3. Take the thrust directly away from one anchor. Hold heave, pitch, sway and yaw fixed. If the initial horizontal span is <em>s</em> and the hull translates by <em>x</em>, the upwind span becomes <em>s</em> + <em>x</em>. In plan, each remaining line has a downwind projection <em>a</em> = <em>s</em>/2 − <em>x</em> and a transverse projection of magnitude (√3)<em>s</em>/2 from the 120 degree spacing. Its span is <em>b</em> = √(<em>a</em>² + 3<em>s</em>²/4).</p>
+<p>Solve each catenary at the new span and a rise of 186 m. If the horizontal tensions are <em>H</em><sub>up</sub> and <em>H</em><sub>lee</sub>, increase <em>x</em> until <em>H</em><sub>up</sub> − 2<em>H</em><sub>lee</sub> × <em>a</em>/<em>b</em> equals the rotor thrust. The transverse forces cancel.</p>
+
+<div class="tbl-scroll" tabindex="0" role="region" aria-label="Three-line equilibrium results">
+<table id="table-3">
+<caption>Table 3. Static equilibrium with three intact lines at 200 m depth</caption>
+<thead><tr><th scope="col">Layout</th><th scope="col">Offset<br>(m)</th><th scope="col">Upwind H<br>(kN)</th><th scope="col">Each lee H<br>(kN)</th><th scope="col">Upwind anchor uplift (kN)</th><th scope="col">Upwind length on bed (m)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Reference chain</th><td>23.57</td><td>3,337</td><td>923</td><td>0</td><td>353.2</td></tr>
+<tr class="case"><th scope="row">Short chain</th><td>23.22</td><td>3,316</td><td>932</td><td>0</td><td>30.5</td></tr>
+<tr><th scope="row">Taut polyester</th><td>3.50</td><td>3,008</td><td>574</td><td>4,154</td><td>0</td></tr>
+</tbody>
+</table>
+<p class="tnote">Calculated below with the unrounded lengths and radii from Sections 3 and 4. Each lee tension is the horizontal magnitude before projection. All cases omit waves, current, hull rotation and changes in draft.</p>
+</div>
+
+<details><summary>Reproduce Table 3 after the depth sweep</summary>
+<pre>from math import sqrt
+
+def equilibrium(length, radius, unit_weight, stiffness):
+    s = radius - 58
+    def loads(x):
+        a = s / 2 - x
+        b = hypot(a, sqrt(3) * s / 2)
+        up, vertical = solve_catenary(s + x, 186, length, unit_weight, stiffness)
+        lee, _ = solve_catenary(b, 186, length, unit_weight, stiffness)
+        return up - 2 * lee * a / b - thrust, up, lee, vertical
+
+    # The 25 m reference target brackets the roots for these three cases.
+    x = brentq(lambda dx: loads(dx)[0], 0, 25)
+    _, up, lee, vertical = loads(x)
+    uplift = max(0, vertical - unit_weight * length)
+    grounded = max(0, length - vertical / unit_weight)
+    return x, up / 1000, lee / 1000, uplift / 1000, grounded
+
+row = sizes(200)
+print(equilibrium(850, 837.6, w, EA))
+print(equilibrium(row[1], row[2], w, EA))
+print(equilibrium(row[7], row[8], wr, EAr))</pre>
+</details>
+<p><strong>What changed?</strong> With all lines present, the short chain gives 23.22 m of steady offset. The difference from the peak target is 25 − 23.22 = 1.78 m. The reference and short chains give similar offsets, yet the short chain has only 30.5 m on the bed compared with 353.2 m. That 30.5 m of grounded chain allows very little further movement. With the fairlead height fixed, the last link lifts at the span change computed in Section 4. Using unrounded results, only 26.253 − 23.224 = <strong>3.03 m</strong> of further surge separates the short chain from lift-off.</p>
+<p>The rope reduces steady offset to 3.50 m. Its upwind anchor carries 3,008 kN horizontally and 4,154 kN vertically at the same instant. The larger 5,202 kN uplift in Table 2 came from assigning the entire thrust increment to that line. Send the paired loads for each case to the foundation engineer.</p>
+<p><strong>Next check.</strong> Run the operating cases with wind, waves, current, controller action, hull motions and line dynamics coupled. Check the peak horizontal path against the cable envelope and calculate cable tension and curvature. Only the combined response can establish whether the peak stays inside the limit <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>, <a href="#ref-6">[6]</a>.</p>
+</section>
+
+<section aria-labelledby="s6">
+<h2 id="s6">6. Check stiffness in shallow water</h2>
+<p>Divide the thrust increment by the unrounded span change in Table 2. For the short chain at 200 m, 2,457.229 / 26.253 = 93.6 kN/m. This secant stiffness measures the average slope between the still water and loaded positions of a single line.</p>
+
+<figure id="figure-3">
+<div class="fig-scroll" tabindex="0"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f3-t">Figure 3. Horizontal stiffness of one windward line under rated thrust, against water depth</title>
+<desc id="f3-d">Line chart with a logarithmic vertical axis. Secant stiffness is rated rotor thrust, 2,457 kN, divided by the offset it causes on one windward line, in kN per metre. Catenary chain: 50 m 890; 75 m 426; 100 m 264; 150 m 142; 200 m 94; 300 m 54; 500 m 29; 750 m 19; 1000 m 14; 1500 m 10. Taut rope: 50 m 2,481; 75 m 1,464; 100 m 1,038; 150 m 656; 200 m 480; 300 m 312; 500 m 183; 750 m 120; 1000 m 89; 1500 m 58. Both fall with depth. Both lines are stiffer at 50 m than at 200 m.</desc>
+<rect class="c-bg" width="760" height="440"/>
+<line class="c-grid" x1="78" x2="734" y1="370.0" y2="370.0"/>
+<text class="c-mut" x="70" y="374.0" text-anchor="end">5</text>
+<line class="c-grid" x1="78" x2="734" y1="338.7" y2="338.7"/>
+<text class="c-mut" x="70" y="342.7" text-anchor="end">10</text>
+<line class="c-grid" x1="78" x2="734" y1="266.0" y2="266.0"/>
+<text class="c-mut" x="70" y="270.0" text-anchor="end">50</text>
+<line class="c-grid" x1="78" x2="734" y1="234.7" y2="234.7"/>
+<text class="c-mut" x="70" y="238.7" text-anchor="end">100</text>
+<line class="c-grid" x1="78" x2="734" y1="162.0" y2="162.0"/>
+<text class="c-mut" x="70" y="166.0" text-anchor="end">500</text>
+<line class="c-grid" x1="78" x2="734" y1="130.7" y2="130.7"/>
+<text class="c-mut" x="70" y="134.7" text-anchor="end">1,000</text>
+<line class="c-grid" x1="78" x2="734" y1="58.0" y2="58.0"/>
+<text class="c-mut" x="70" y="62.0" text-anchor="end">5,000</text>
+<line class="c-grid" x1="78.0" x2="78.0" y1="58" y2="370"/>
+<text class="c-mut" x="78.0" y="388" text-anchor="middle">0</text>
+<line class="c-grid" x1="183.8" x2="183.8" y1="58" y2="370"/>
+<text class="c-mut" x="183.8" y="388" text-anchor="middle">250</text>
+<line class="c-grid" x1="289.6" x2="289.6" y1="58" y2="370"/>
+<text class="c-mut" x="289.6" y="388" text-anchor="middle">500</text>
+<line class="c-grid" x1="395.4" x2="395.4" y1="58" y2="370"/>
+<text class="c-mut" x="395.4" y="388" text-anchor="middle">750</text>
+<line class="c-grid" x1="501.2" x2="501.2" y1="58" y2="370"/>
+<text class="c-mut" x="501.2" y="388" text-anchor="middle">1,000</text>
+<line class="c-grid" x1="607.0" x2="607.0" y1="58" y2="370"/>
+<text class="c-mut" x="607.0" y="388" text-anchor="middle">1,250</text>
+<line class="c-grid" x1="712.8" x2="712.8" y1="58" y2="370"/>
+<text class="c-mut" x="712.8" y="388" text-anchor="middle">1,500</text>
+<line class="c-base" x1="78" x2="734" y1="370" y2="370"/>
+<line class="c-base" x1="78" x2="78" y1="58" y2="370"/>
+<line class="l-us" x1="78" x2="104" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="110" y="22">Catenary chain</text>
+<line class="l-au" x1="216" x2="242" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="248" y="22">Taut rope, 55 degrees</text>
+<polyline class="l-us" fill="none" stroke-width="2.5" points="99.2,135.9 109.7,169.3 120.3,190.8 141.5,219.0 162.6,237.7 205.0,262.3 289.6,290.6 395.4,310.8 501.2,323.8 712.8,340.4"/>
+<g class="pt"><title>Catenary chain, 50 m depth: 890 kN/m</title><circle class="m-us" cx="99.2" cy="135.9" r="4.5"/></g>
+<g class="pt"><title>Catenary chain, 75 m depth: 426 kN/m</title><circle class="m-us" cx="109.7" cy="169.3" r="4.5"/></g>
+<g class="pt"><title>Catenary chain, 100 m depth: 264 kN/m</title><circle class="m-us" cx="120.3" cy="190.8" r="4.5"/></g>
+<g class="pt"><title>Catenary chain, 150 m depth: 142 kN/m</title><circle class="m-us" cx="141.5" cy="219.0" r="4.5"/></g>
+<g class="pt"><title>Catenary chain, 200 m depth: 94 kN/m</title><circle class="m-us" cx="162.6" cy="237.7" r="4.5"/></g>
+<g class="pt"><title>Catenary chain, 300 m depth: 54 kN/m</title><circle class="m-us" cx="205.0" cy="262.3" r="4.5"/></g>
+<g class="pt"><title>Catenary chain, 500 m depth: 29 kN/m</title><circle class="m-us" cx="289.6" cy="290.6" r="4.5"/></g>
+<g class="pt"><title>Catenary chain, 750 m depth: 19 kN/m</title><circle class="m-us" cx="395.4" cy="310.8" r="4.5"/></g>
+<g class="pt"><title>Catenary chain, 1,000 m depth: 14 kN/m</title><circle class="m-us" cx="501.2" cy="323.8" r="4.5"/></g>
+<g class="pt"><title>Catenary chain, 1,500 m depth: 10 kN/m</title><circle class="m-us" cx="712.8" cy="340.4" r="4.5"/></g>
+<polyline class="l-au" fill="none" stroke-width="2.5" points="99.2,89.7 109.7,113.5 120.3,129.0 141.5,149.7 162.6,163.9 205.0,183.3 289.6,207.4 395.4,226.3 501.2,239.8 712.8,259.2"/>
+<g class="pt"><title>Taut rope, 55 degrees, 50 m depth: 2,481 kN/m</title><circle class="m-au" cx="99.2" cy="89.7" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 75 m depth: 1,464 kN/m</title><circle class="m-au" cx="109.7" cy="113.5" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 100 m depth: 1,038 kN/m</title><circle class="m-au" cx="120.3" cy="129.0" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 150 m depth: 656 kN/m</title><circle class="m-au" cx="141.5" cy="149.7" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 200 m depth: 480 kN/m</title><circle class="m-au" cx="162.6" cy="163.9" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 300 m depth: 312 kN/m</title><circle class="m-au" cx="205.0" cy="183.3" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 500 m depth: 183 kN/m</title><circle class="m-au" cx="289.6" cy="207.4" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 750 m depth: 120 kN/m</title><circle class="m-au" cx="395.4" cy="226.3" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 1,000 m depth: 89 kN/m</title><circle class="m-au" cx="501.2" cy="239.8" r="4.5"/></g>
+<g class="pt"><title>Taut rope, 55 degrees, 1,500 m depth: 58 kN/m</title><circle class="m-au" cx="712.8" cy="259.2" r="4.5"/></g>
+<text class="c-ink" x="406.0" y="418" text-anchor="middle">Water depth (m)</text>
+<text class="c-ink" transform="translate(18 214.0) rotate(-90)" text-anchor="middle">Secant stiffness, one line (kN/m, log scale)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. Horizontal stiffness of one windward line under rated thrust, against water depth</p>
+The vertical scale is logarithmic. Each value uses the unrounded calculation behind Table 2. A steeper response means more horizontal force for a given displacement over that range.</figcaption>
+</figure>
+<p>At 50 m the chain has only 50 − 14 = 36 m of rise. Its secant stiffness reaches 890 kN/m, about 9.5 times the value at 200 m. The short polyester line is stiffer still at 2,481 kN/m. Check dynamic tension before favouring a layout because it moves less. Lozon and colleagues studied polymer springs to add compliance in their 50 m design <a href="#ref-10">[10]</a>. Rope stiffness also varies with load history and loading rate <a href="#ref-9">[9]</a>.</p>
+</section>
+
+<section aria-labelledby="s7">
+<h2 id="s7">7. Treat tension legs as a different hull design</h2>
+<p>For a tension leg platform, the first questions are whether the tendons stay in tension and whether their stiffness places the heave or pitch periods near the wave periods. The spread mooring assessment in ISO 19901-7 excludes this system <a href="#ref-3">[3]</a>. Agree a tendon design basis before using it as an alternative.</p>
+<h3>Worked check · Change tendon length at fixed axial rigidity</h3>
+<p>Use the public four-column example and turbine mass model <a href="#ref-11">[11]</a>. The hull has a 30 m draft and four tendons, each with <em>EA</em> of 1,200 MN. At 200 m depth each tendon spans 170 m. The total vertical stiffness is 4 × 1,200 / 170 = 28.24 MN/m. At 500 m it falls to 4 × 1,200 / 470 = 10.21 MN/m.</p>
+<p>The model uses 3,000 t of hull steel, 1,017 t of rotor and nacelle and 1,263 t of tower <a href="#ref-11">[11]</a>. Its assumed added mass gives an effective heave mass of 1.30 × (3,000 + 1,017 + 1,263) = 6,864 t. The heave period at 200 m is 2π√(6,864,000 / 28,235,294) = 3.10 s.</p>
+<details><summary>Reproduce the heave and pitch periods in Python [11]</summary>
+<pre>from digitalmodel.floating_wind.floaters import TLP, IEA_15MW_RNA
+
+for depth in (60, 75, 100, 150, 200, 300, 500, 750, 1000):
+    p = TLP(n_columns=4, column_diameter=10.0, column_radius=30.0, draft=30.0,
+            pontoon_height=8.0, pontoon_volume=6000.0, steel_mass_t=3000.0,
+            n_tendons=4, tendon_EA_N=1.2e9,
+            tendon_length_m=depth - 30.0).properties(IEA_15MW_RNA)
+    print(depth, p.heave_natural_period_s, p.pitch_natural_period_s)</pre>
+</details>
+
+<figure id="figure-4">
+<div class="fig-scroll" tabindex="0"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f4-t f4-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f4-t">Figure 4. Tension leg heave and pitch periods against water depth, fixed tendon axial rigidity</title>
+<desc id="f4-d">Line chart. Natural periods in seconds of a generic four-column tension leg hull with four tendons of 1,200 MN axial rigidity each, tendon length equal to water depth less a 30 m draft. Heave: 60 m 1.30 s; 75 m 1.59 s; 100 m 1.99 s; 150 m 2.60 s; 200 m 3.10 s; 300 m 3.90 s; 500 m 5.15 s; 750 m 6.38 s; 1000 m 7.40 s. Pitch: 60 m 1.66 s; 75 m 2.03 s; 100 m 2.53 s; 150 m 3.31 s; 200 m 3.94 s; 300 m 4.97 s; 500 m 6.56 s; 750 m 8.11 s; 1000 m 9.42 s. The shaded region shows the lower portion of the illustrative 5 to 16 s band. Pitch is just below it at 300 m. Both modes lie inside it at 500 m.</desc>
+<rect class="c-bg" width="760" height="440"/>
+<rect class="c-band" x="78" y="58.0" width="656" height="182.0"/>
+<text class="c-mut" x="728" y="74.0" text-anchor="end">Wave band, 5 to 16 s (screening default)</text>
+<line class="c-grid" x1="78" x2="734" y1="370.0" y2="370.0"/>
+<text class="c-mut" x="70" y="374.0" text-anchor="end">0</text>
+<line class="c-grid" x1="78" x2="734" y1="318.0" y2="318.0"/>
+<text class="c-mut" x="70" y="322.0" text-anchor="end">2</text>
+<line class="c-grid" x1="78" x2="734" y1="266.0" y2="266.0"/>
+<text class="c-mut" x="70" y="270.0" text-anchor="end">4</text>
+<line class="c-grid" x1="78" x2="734" y1="214.0" y2="214.0"/>
+<text class="c-mut" x="70" y="218.0" text-anchor="end">6</text>
+<line class="c-grid" x1="78" x2="734" y1="162.0" y2="162.0"/>
+<text class="c-mut" x="70" y="166.0" text-anchor="end">8</text>
+<line class="c-grid" x1="78" x2="734" y1="110.0" y2="110.0"/>
+<text class="c-mut" x="70" y="114.0" text-anchor="end">10</text>
+<line class="c-grid" x1="78" x2="734" y1="58.0" y2="58.0"/>
+<text class="c-mut" x="70" y="62.0" text-anchor="end">12</text>
+<line class="c-grid" x1="78.0" x2="78.0" y1="58" y2="370"/>
+<text class="c-mut" x="78.0" y="388" text-anchor="middle">0</text>
+<line class="c-grid" x1="203.0" x2="203.0" y1="58" y2="370"/>
+<text class="c-mut" x="203.0" y="388" text-anchor="middle">200</text>
+<line class="c-grid" x1="327.9" x2="327.9" y1="58" y2="370"/>
+<text class="c-mut" x="327.9" y="388" text-anchor="middle">400</text>
+<line class="c-grid" x1="452.9" x2="452.9" y1="58" y2="370"/>
+<text class="c-mut" x="452.9" y="388" text-anchor="middle">600</text>
+<line class="c-grid" x1="577.8" x2="577.8" y1="58" y2="370"/>
+<text class="c-mut" x="577.8" y="388" text-anchor="middle">800</text>
+<line class="c-grid" x1="702.8" x2="702.8" y1="58" y2="370"/>
+<text class="c-mut" x="702.8" y="388" text-anchor="middle">1,000</text>
+<line class="c-base" x1="78" x2="734" y1="370" y2="370"/>
+<line class="c-base" x1="78" x2="78" y1="58" y2="370"/>
+<line class="l-us" x1="78" x2="104" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="110" y="22">Heave</text>
+<line class="l-au" x1="153" x2="179" y1="18" y2="18" stroke-width="3"/>
+<text class="c-ink" x="185" y="22">Pitch</text>
+<polyline class="l-us" fill="none" stroke-width="2.5" points="115.5,336.2 124.9,328.6 140.5,318.3 171.7,302.3 203.0,289.5 265.4,268.5 390.4,236.1 546.6,204.2 702.8,177.6"/>
+<g class="pt"><title>Heave, 60 m depth: 1.30 s</title><circle class="m-us" cx="115.5" cy="336.2" r="4.5"/></g>
+<g class="pt"><title>Heave, 75 m depth: 1.59 s</title><circle class="m-us" cx="124.9" cy="328.6" r="4.5"/></g>
+<g class="pt"><title>Heave, 100 m depth: 1.99 s</title><circle class="m-us" cx="140.5" cy="318.3" r="4.5"/></g>
+<g class="pt"><title>Heave, 150 m depth: 2.60 s</title><circle class="m-us" cx="171.7" cy="302.3" r="4.5"/></g>
+<g class="pt"><title>Heave, 200 m depth: 3.10 s</title><circle class="m-us" cx="203.0" cy="289.5" r="4.5"/></g>
+<g class="pt"><title>Heave, 300 m depth: 3.90 s</title><circle class="m-us" cx="265.4" cy="268.5" r="4.5"/></g>
+<g class="pt"><title>Heave, 500 m depth: 5.15 s</title><circle class="m-us" cx="390.4" cy="236.1" r="4.5"/></g>
+<g class="pt"><title>Heave, 750 m depth: 6.38 s</title><circle class="m-us" cx="546.6" cy="204.2" r="4.5"/></g>
+<g class="pt"><title>Heave, 1,000 m depth: 7.40 s</title><circle class="m-us" cx="702.8" cy="177.6" r="4.5"/></g>
+<polyline class="l-au" fill="none" stroke-width="2.5" points="115.5,326.9 124.9,317.3 140.5,304.2 171.7,283.9 203.0,267.5 265.4,240.8 390.4,199.5 546.6,159.0 702.8,125.1"/>
+<g class="pt"><title>Pitch, 60 m depth: 1.66 s</title><circle class="m-au" cx="115.5" cy="326.9" r="4.5"/></g>
+<g class="pt"><title>Pitch, 75 m depth: 2.03 s</title><circle class="m-au" cx="124.9" cy="317.3" r="4.5"/></g>
+<g class="pt"><title>Pitch, 100 m depth: 2.53 s</title><circle class="m-au" cx="140.5" cy="304.2" r="4.5"/></g>
+<g class="pt"><title>Pitch, 150 m depth: 3.31 s</title><circle class="m-au" cx="171.7" cy="283.9" r="4.5"/></g>
+<g class="pt"><title>Pitch, 200 m depth: 3.94 s</title><circle class="m-au" cx="203.0" cy="267.5" r="4.5"/></g>
+<g class="pt"><title>Pitch, 300 m depth: 4.97 s</title><circle class="m-au" cx="265.4" cy="240.8" r="4.5"/></g>
+<g class="pt"><title>Pitch, 500 m depth: 6.56 s</title><circle class="m-au" cx="390.4" cy="199.5" r="4.5"/></g>
+<g class="pt"><title>Pitch, 750 m depth: 8.11 s</title><circle class="m-au" cx="546.6" cy="159.0" r="4.5"/></g>
+<g class="pt"><title>Pitch, 1,000 m depth: 9.42 s</title><circle class="m-au" cx="702.8" cy="125.1" r="4.5"/></g>
+<text class="c-ink" x="406.0" y="418" text-anchor="middle">Water depth (m)</text>
+<text class="c-ink" transform="translate(18 214.0) rotate(-90)" text-anchor="middle">Natural period (s)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 4. Tension leg heave and pitch periods against water depth, fixed tendon axial rigidity</p>
+The shaded interval starts at 5 s. The model uses 5 to 16 s as an illustrative wave band <a href="#ref-11">[11]</a>. The chart shows its lower portion. Use the site spectrum for a project.</figcaption>
+</figure>
+<p>At 300 m, pitch is just below the illustrative band at 4.97 s. At 500 m, both pitch (6.56 s) and heave (5.15 s) fall inside it. Revisit tendon area and hull geometry, then calculate the response in the site sea states.</p>
+<p><strong>Check both sides of the hull.</strong> Assume a horizontal reaction at keel level and a pair of opposite tendons carrying the overturning moment. The 150 m hub height <a href="#ref-6">[6]</a> and 30 m draft give a 180 m lever arm. With a 30 m column radius <a href="#ref-11">[11]</a>, the pair is 60 m apart. The idealised change in each tendon is 2,457.229 × 180 / 60 = 7,372 kN. One gains this load and the other loses it. The period calculation does not establish pretension. Check minimum tension, maximum tension and sustained anchor uplift with the actual buoyancy and weight balance.</p>
+</section>
+
+<section aria-labelledby="s8">
+<h2 id="s8">8. Decide which layouts merit further analysis</h2>
+<ul>
+<li><strong>Where the cable governs,</strong> compare the complete motion envelope for chain and rope. At 200 m the rope gives the smaller steady offset, subject to checking the combined anchor load in Table 3.</li>
+<li><strong>Where the foundation cannot take uplift,</strong> retain a grounded chain option and follow the touchdown point through the extreme and damaged cases. If the line lifts clear, change the layout or the anchor.</li>
+<li><strong>Where line mass or spacing governs,</strong> compare the actual radii and handling weights at the site depth. Test a different rope angle or a mixed chain and rope line if neither layout fits. Consider vertical tendons only with a hull designed for their pretension.</li>
+</ul>
+<p>Carry the unresolved checks into the next design stage. For each candidate, record the controlling case, simultaneous anchor loads, minimum clearance, cable limits and the inspection method. Repeat for a failed line and the transient that follows. Obtain dynamic tension histories for fatigue. The static forces above cannot supply the cycle ranges <a href="#ref-1">[1]</a>.</p>
+</section>
+
+<section class="rm" id="roadmap" aria-labelledby="series-heading">
+<h2 id="series-heading">The Deckhand Chronicles road map · Mooring guideline</h2>
+<p>Each part follows the reference turbine through a design decision. Part 1 is this article. The remaining parts are planned.</p>
+<ol class="rm-row">
+<li class="rm-c rm-now" id="part-1"><strong>Choosing a floating wind mooring by water depth</strong>
+<span>Set the design basis and check the reference pretension.</span>
+<span>Compare chain, rope and tendons against the cable and anchor constraints.</span></li>
+<li class="rm-c" id="part-2"><strong>Which sea state sets the line load?</strong>
+<span>Build a load case table for the operating and parked turbine.</span>
+<span>Compare the headings that produce the largest tension and the largest offset.</span></li>
+<li class="rm-c" id="part-3"><strong>Where does the turbine go after a line breaks?</strong>
+<span>Remove the loaded line and trace the transient drift to a new equilibrium.</span>
+<span>Check the surviving lines and cable against the full swept path.</span></li>
+<li class="rm-c" id="part-4"><strong>Can the anchor take the uplift?</strong>
+<span>Transfer simultaneous horizontal and vertical loads from the seabed to the anchor.</span>
+<span>Check a soil resistance envelope and specify the installation proof test.</span></li>
+<li class="rm-c" id="part-5"><strong>Which connection sets the fatigue life?</strong>
+<span>Count tension cycles from a dynamic record and weight them by sea state.</span>
+<span>Compare damage at the fairlead and touchdown zone as the chain wears.</span></li>
+<li class="rm-c" id="part-6"><strong>When should the operator inspect a line?</strong>
+<span>Establish baseline position and tension from the installation survey.</span>
+<span>Trace a change in offset to a possible fault and choose an inspection trigger.</span></li>
+</ol>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<p class="small">Sources checked on 17 December 2026. The editions below identify the basis of this comparison.</p>
+<ol class="refs">
+<li id="ref-1">W. P. Stewart and V. Achanta, <a href="https://doi.org/10.4043/26035-MS"><em>Mooring of MRE Structures - Comparison of Codes, Including IEC</em></a>, OTC-26035-MS, Offshore Technology Conference, Houston, May 2015. See Tables 1 to 9, the analysis discussion on page 7 and the conclusions on pages 8 and 9.</li>
+<li id="ref-2">IEC, <a href="https://webstore.iec.ch/en/publication/67761">IEC 61400-3-2:2025</a>, design requirements for floating offshore wind turbines. See the scope and changes to site conditions and design load cases.</li>
+<li id="ref-3">ISO, <a href="https://www.iso.org/standard/85482.html">ISO 19901-7:2026</a>, stationkeeping systems, third edition, July 2026. The scope describes the interface with IEC and the exclusions.</li>
+<li id="ref-4">API, <a href="https://www.api.org/-/media/files/publications/2025-catalog/2025_pubs%20catalog.pdf#page=10">API RP 2SK</a>, design and analysis of stationkeeping systems, fourth edition, February 2024. See the API publications catalogue entry for permanent and mobile moorings.</li>
+<li id="ref-5">DNV, <a href="https://rules.dnv.com/">DNV-OS-E301, <em>Position mooring</em></a>, December 2024. See DNV’s <a href="https://www.dnv.com/news/2026/dnv-led-research-results-incorporated-into-international-standard-for-offshore-mooring-systems/">account of the limit state methods and their adoption in ISO 19901-7</a>.</li>
+<li id="ref-6">C. Allen and colleagues, <a href="https://docs.nlr.gov/docs/fy20osti/76773.pdf"><em>Definition of the UMaine VolturnUS-S Reference Platform Developed for the IEA Wind 15-Megawatt Offshore Reference Wind Turbine</em></a>, NREL/TP-5000-76773, July 2020. See Section 2.2, Table 6 and the cable offset target on page 14.</li>
+<li id="ref-7">IEA Wind Task 37, IEA-15-240-RWT, revision <code>e4993d63</code>. See <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT/blob/e4993d63de10f165389534461dd544006750fe60/Documentation/IEA-15-240-RWT_tabular.xlsx">Rotor Performance, cells C30 and H30</a> for power and thrust and <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT/blob/e4993d63de10f165389534461dd544006750fe60/OpenFAST/IEA-15-240-RWT-UMaineSemi/IEA-15-240-RWT-UMaineSemi_MoorDyn.dat">MoorDyn line types</a> for displacement diameter.</li>
+<li id="ref-8">A. Cooperman and colleagues, <a href="https://docs.nlr.gov/docs/fy25osti/90849.pdf"><em>Investigation of the Challenges of Offshore Wind in Ultradeep Water</em></a>, NREL/TP-5000-90849, December 2024. See the executive summary and Tables 12 and 15 for anchors and inclined polyester lines.</li>
+<li id="ref-9">M. Hall, B. Duong and E. Lozon, <a href="https://docs.nlr.gov/docs/fy24osti/87481.pdf"><em>Streamlined Loads Analysis of Floating Wind Turbines With Fiber Rope Mooring Lines</em></a>, NREL/CP-5000-87481, January 2024. Table 1 gives the polyester coefficients.</li>
+<li id="ref-10">E. Lozon and colleagues, <a href="https://docs.nlr.gov/docs/fy23osti/83342.pdf"><em>Design and Analysis of a Floating-Wind Shallow-Water Mooring System Featuring Polymer Springs</em></a>, NREL/CP-5000-83342, October 2022.</li>
+<li id="ref-11">AceEngineer, <code>digitalmodel</code>, revision <code>2c6fbf0bc</code>. The examples use the <a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/floating_wind/fowt_static_checks.py">elastic catenary solver</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/floating_wind/floaters.py">hull model, mass assumptions and physical constants</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/tests/floating_wind/test_floaters.py">tendon example</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/floating_wind/screening.py">wave band setting</a>.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

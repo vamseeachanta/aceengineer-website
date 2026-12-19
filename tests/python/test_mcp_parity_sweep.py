@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "mcp-parity"))
 
 import sweep  # noqa: E402
 
-TOOLS = json.loads(sweep.FIXTURE.read_text())["tools"]
+TOOLS = sweep.load_tools()
 
 
 def sample(tool, calls=60, seed=1):

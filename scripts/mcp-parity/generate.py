@@ -362,11 +362,20 @@ def sling_tension(a):
     }
 
 
+def wave_number(a):
+    from digitalmodel.hydrodynamics.diffraction.long_wave_limits import wavenumber
+
+    # unit: the tool takes the period in s; digitalmodel takes omega in rad/s.
+    omega = 2 * math.pi / a["period_s"]
+    gravity = {"gravity": a["gravity_m_s2"]} if "gravity_m_s2" in a else {}
+    return {"wave_number_rad_per_m": wavenumber(omega, a["water_depth_m"], **gravity)}
+
+
 ADAPTERS = {f.__name__: f for f in (
     sn_fatigue_life, weather_window, cathodic_protection_anode_design, decline_and_eur,
     pipe_burst, pipe_collapse, corrosion_capacity, submerged_pipe_weight,
     morison_pipe_loads, mooring_catenary, scatter_workability, stability_weight,
-    sling_tension,
+    sling_tension, wave_number,
 )}
 
 

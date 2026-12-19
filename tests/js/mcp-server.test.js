@@ -214,10 +214,10 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(byName.corrosion_capacity).toMatch(/remaining burst capacity.*psi.*DNV-RP-F101 Part B.*0\.85/i);
     const corrosion = tools.find(t => t.name === 'corrosion_capacity').inputSchema;
     expect(corrosion.required).toEqual([
-      'outside_diameter_in', 'wall_thickness_in', 'defect_depth_in', 'defect_length_in', 'smts_psi',
+      'outside_diameter_in', 'wall_thickness_in', 'defect_depth_in', 'defect_length_in', 'smts_psi', 'pipe_temperature_c',
     ]);
     for (const key of corrosion.required) {
-      expect(corrosion.properties[key].description).toContain(key === 'smts_psi' ? '[psi]' : '[in]');
+      expect(corrosion.properties[key].description).toContain({ smts_psi: '[psi]', pipe_temperature_c: '[degC]' }[key] || '[in]');
     }
     expect(byName.submerged_pipe_weight).toMatch(/DNV-RP-F109.*N\/m/);
     expect(byName.morison_pipe_loads).toMatch(/instantaneous.*drag.*inertia.*lift.*N\/m.*Morison/i);
@@ -389,6 +389,8 @@ const BAD_INPUTS = {
   pipe_burst: [
     ['missing strength', a => { delete a.smts_mpa; }, /smts_mpa: field required/],
     ['design factor', a => { a.df_burst = 0.72; }, /unknown field/],
+    ['pressure type not stated', a => { a.burst_design_factor = 0.9; a.net_internal_pressure_mpa = 25; }, /also needs pressure_type; it has no defaults/],
+    ['unknown pressure type', a => { a.burst_design_factor = 0.9; a.net_internal_pressure_mpa = 25; a.pressure_type = 'operating'; }, /pressure_type: must be one of/],
     ['diameter above range', a => { a.outside_diameter_m = SENTINEL; }, /outside_diameter_m: must be at most 5/],
     ['zero wall', a => { a.wall_thickness_m = 0; }, /wall_thickness_m: must be at least 0.001/],
     ['negative bore', a => { a.outside_diameter_m = 0.3; a.wall_thickness_m = 0.2; }, /must exceed twice wall_thickness_m/],
@@ -416,6 +418,11 @@ const BAD_INPUTS = {
   corrosion_capacity: [
     ['missing depth', a => { delete a.defect_depth_in; }, /defect_depth_in: field required/],
     ['usage factor', a => { a.usage_factor = 0.72; }, /unknown field/],
+    ['missing temperature', a => { delete a.pipe_temperature_c; }, /pipe_temperature_c: field required/],
+    ['hot pipe without a reduction', a => { a.pipe_temperature_c = 80; }, /smts_reduction_psi above 0 is required/],
+    ['hot pipe with a zero reduction', a => { a.pipe_temperature_c = 80; a.smts_reduction_psi = 0; }, /smts_reduction_psi above 0 is required/],
+    ['reduction above the strength', a => { a.smts_reduction_psi = 70000; }, /smts_reduction_psi must be less than smts_psi/],
+    ['grade X90', a => { a.smts_psi = 100800; }, /grades above X80/],
     ['diameter above range', a => { a.outside_diameter_in = SENTINEL; }, /outside_diameter_in: must be at most/],
     ['zero wall', a => { a.wall_thickness_in = 0; }, /wall_thickness_in: must be at least/],
     ['zero bore', a => { a.outside_diameter_in = 2 * a.wall_thickness_in; }, /must exceed twice wall_thickness_in/],
@@ -692,6 +699,9 @@ describe('result envelope', () => {
     ]);
     expect(envelope.method.description).toContain('D/t <= 15');
     expect(envelope.assumptions.join(' ')).toContain('digitalmodel selects the thick-wall form at D/t = 15');
+    const checked = server().call('pipe_burst', { ...args, burst_design_factor: 0.9, net_internal_pressure_mpa: 28, pressure_type: 'design_pressure' }).structuredContent;
+    expect(checked.method.description).toMatch(/f_d p_b for the hydrostatic test pressure, 0\.80 f_d p_b for the design pressure/);
+    expect(checked.assumptions.join(' ')).toMatch(/weld joint factor.*1\.0.*without the corrosion allowance/);
     // Issue #373: the result names no default factor, so a client cannot pick one up from it.
     expect(envelope.assumptions.join(' ')).toMatch(/no burst design factor.*no default factor/i);
     expect(envelope.assumptions.join(' ')).not.toMatch(/0\.72/);
@@ -723,8 +733,8 @@ describe('result envelope', () => {
     const { call } = server();
     const envelope = call(tool.name, tool.example).structuredContent;
     expect(envelope.code.ported_from.functions).toContain('digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect');
-    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-f101', section: 'Part B, 8.2, step 1', revision: '2010-10' });
-    expect(envelope.method.description).toMatch(/Q.*0\.31.*SMTS/);
+    expect(envelope.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-f101', section: 'Part B, 8.2, step 1; 1.8; 2.6', revision: '2010-10' });
+    expect(envelope.method.description).toMatch(/Q.*0\.31.*SMTS - smts_reduction_psi/);
     expect(envelope.assumptions.join(' ')).toMatch(/isolated.*internal pressure/i);
     expect(envelope.validity_range.join(' ')).toMatch(/d\/t <= 0\.85.*allowable pressure/i);
     expect(envelope.result).not.toHaveProperty('allowable_pressure_psi');

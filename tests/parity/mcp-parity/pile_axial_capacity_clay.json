@@ -1,41 +1,46 @@
 {
  "tool": "pile_axial_capacity_clay",
- "not_compared": "Outputs computed only by the Node tool: strength ratio and unit end bearing.",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "bb41176db30a370ebfc59edf892e3fd067f7672f",
+  "commit": "94f2007639dbc9d4707a065da2039c870a4a1501",
   "commit_is_origin_main": true,
   "generated": "2026-12-19",
   "python": "3.12.16"
  },
  "ported_from": [
-  "digitalmodel.geotechnical.pile_capacity.alpha_method_capacity"
+  "digitalmodel.geotechnical.pile_capacity.alpha_method_capacity",
+  "digitalmodel.geotechnical.piles.tip_resistance"
  ],
  "outputs": {
   "total_capacity_kn": {
-   "rel": 1e-9,
-   "abs": 1e-9,
+   "rel": 1e-09,
+   "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
   "shaft_friction_kn": {
-   "rel": 1e-9,
-   "abs": 1e-9,
+   "rel": 1e-09,
+   "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
   "end_bearing_kn": {
-   "rel": 1e-9,
-   "abs": 1e-9,
+   "rel": 1e-09,
+   "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
   "alpha": {
-   "rel": 1e-9,
-   "abs": 1e-9,
+   "rel": 1e-09,
+   "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
   "unit_shaft_friction_kpa": {
-   "rel": 1e-9,
-   "abs": 1e-9,
+   "rel": 1e-09,
+   "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tip_condition": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string or boolean"
   }
  },
  "cases": [
@@ -45,14 +50,16 @@
     "outside_diameter_m": 1,
     "embedded_length_m": 30,
     "undrained_shear_strength_kpa": 60,
-    "effective_overburden_kpa": 150
+    "effective_overburden_kpa": 150,
+    "tip_condition": "plugged"
    },
    "expected": {
     "total_capacity_kn": 4894.679727842867,
     "shaft_friction_kn": 4470.564719608245,
     "end_bearing_kn": 424.11500823462205,
     "alpha": 0.7905694150420948,
-    "unit_shaft_friction_kpa": 47.43416490252569
+    "unit_shaft_friction_kpa": 47.43416490252569,
+    "tip_condition": "plugged (stated by the caller)"
    }
   },
   {
@@ -61,14 +68,16 @@
     "outside_diameter_m": 1,
     "embedded_length_m": 30,
     "undrained_shear_strength_kpa": 200,
-    "effective_overburden_kpa": 100
+    "effective_overburden_kpa": 100,
+    "tip_condition": "plugged"
    },
    "expected": {
     "total_capacity_kn": 9338.97869588859,
     "shaft_friction_kn": 7925.262001773184,
     "end_bearing_kn": 1413.7166941154069,
     "alpha": 0.42044820762685725,
-    "unit_shaft_friction_kpa": 84.08964152537145
+    "unit_shaft_friction_kpa": 84.08964152537145,
+    "tip_condition": "plugged (stated by the caller)"
    }
   },
   {
@@ -77,14 +86,16 @@
     "outside_diameter_m": 1.2,
     "embedded_length_m": 50,
     "undrained_shear_strength_kpa": 40,
-    "effective_overburden_kpa": 200
+    "effective_overburden_kpa": 200,
+    "tip_condition": "plugged"
    },
    "expected": {
     "total_capacity_kn": 7946.972776520741,
     "shaft_friction_kn": 7539.822368615503,
-    "end_bearing_kn": 407.1504079052372,
-    "alpha": 1,
-    "unit_shaft_friction_kpa": 40
+    "end_bearing_kn": 407.15040790523716,
+    "alpha": 1.0,
+    "unit_shaft_friction_kpa": 40.0,
+    "tip_condition": "plugged (stated by the caller)"
    }
   },
   {
@@ -94,14 +105,16 @@
     "embedded_length_m": 20,
     "undrained_shear_strength_kpa": 120,
     "effective_overburden_kpa": 30,
-    "bearing_capacity_factor": 8
+    "bearing_capacity_factor": 8,
+    "tip_condition": "plugged"
    },
    "expected": {
     "total_capacity_kn": 2469.081341266243,
     "shaft_friction_kn": 2031.286079326005,
-    "end_bearing_kn": 437.7952619402381,
+    "end_bearing_kn": 437.79526194023805,
     "alpha": 0.3535533905932738,
-    "unit_shaft_friction_kpa": 42.42640687119285
+    "unit_shaft_friction_kpa": 42.42640687119285,
+    "tip_condition": "plugged (stated by the caller)"
    }
   },
   {
@@ -110,14 +123,16 @@
     "outside_diameter_m": 1,
     "embedded_length_m": 30,
     "undrained_shear_strength_kpa": 100,
-    "effective_overburden_kpa": 100
+    "effective_overburden_kpa": 100,
+    "tip_condition": "plugged"
    },
    "expected": {
     "total_capacity_kn": 5419.247327442393,
     "shaft_friction_kn": 4712.38898038469,
     "end_bearing_kn": 706.8583470577034,
     "alpha": 0.5,
-    "unit_shaft_friction_kpa": 50
+    "unit_shaft_friction_kpa": 50.0,
+    "tip_condition": "plugged (stated by the caller)"
    }
   },
   {
@@ -126,14 +141,16 @@
     "outside_diameter_m": 1,
     "embedded_length_m": 30,
     "undrained_shear_strength_kpa": 50,
-    "effective_overburden_kpa": 200
+    "effective_overburden_kpa": 200,
+    "tip_condition": "plugged"
    },
    "expected": {
     "total_capacity_kn": 5065.818153913541,
     "shaft_friction_kn": 4712.38898038469,
     "end_bearing_kn": 353.4291735288517,
-    "alpha": 1,
-    "unit_shaft_friction_kpa": 50
+    "alpha": 1.0,
+    "unit_shaft_friction_kpa": 50.0,
+    "tip_condition": "plugged (stated by the caller)"
    }
   },
   {
@@ -142,14 +159,16 @@
     "outside_diameter_m": 2.134,
     "embedded_length_m": 85,
     "undrained_shear_strength_kpa": 95,
-    "effective_overburden_kpa": 310
+    "effective_overburden_kpa": 310,
+    "tip_condition": "plugged"
    },
    "expected": {
     "total_capacity_kn": 51954.33711099304,
     "shaft_friction_kn": 48896.285390796205,
     "end_bearing_kn": 3058.051720196835,
     "alpha": 0.9032106474595007,
-    "unit_shaft_friction_kpa": 85.80501150865257
+    "unit_shaft_friction_kpa": 85.80501150865257,
+    "tip_condition": "plugged (stated by the caller)"
    }
   },
   {
@@ -158,15 +177,108 @@
     "outside_diameter_m": 0.3,
     "embedded_length_m": 10,
     "undrained_shear_strength_kpa": 10,
-    "effective_overburden_kpa": 10
+    "effective_overburden_kpa": 10,
+    "tip_condition": "plugged"
    },
    "expected": {
-    "total_capacity_kn": 53.48561492736623,
+    "total_capacity_kn": 53.48561492736622,
     "shaft_friction_kn": 47.12388980384689,
-    "end_bearing_kn": 6.3617251235193315,
+    "end_bearing_kn": 6.361725123519331,
     "alpha": 0.5,
-    "unit_shaft_friction_kpa": 5
+    "unit_shaft_friction_kpa": 5.0,
+    "tip_condition": "plugged (stated by the caller)"
+   }
+  },
+  {
+   "label": "open-ended, 25 mm wall: the plugged tip governs",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 30,
+    "undrained_shear_strength_kpa": 60,
+    "effective_overburden_kpa": 150,
+    "wall_thickness_m": 0.025
+   },
+   "expected": {
+    "total_capacity_kn": 4894.679727842867,
+    "shaft_friction_kn": 4470.564719608245,
+    "end_bearing_kn": 424.11500823462205,
+    "alpha": 0.7905694150420948,
+    "unit_shaft_friction_kpa": 47.43416490252569,
+    "tip_condition": "plugged"
+   }
+  },
+  {
+   "label": "short wide open-ended pile, 40 mm wall: the unplugged tip governs",
+   "arguments": {
+    "outside_diameter_m": 3,
+    "embedded_length_m": 10,
+    "undrained_shear_strength_kpa": 100,
+    "effective_overburden_kpa": 100,
+    "wall_thickness_m": 0.04
+   },
+   "expected": {
+    "total_capacity_kn": 9633.882367792316,
+    "shaft_friction_kn": 4712.38898038469,
+    "end_bearing_kn": 4921.493387407626,
+    "alpha": 0.5,
+    "unit_shaft_friction_kpa": 50.0,
+    "tip_condition": "unplugged"
+   }
+  },
+  {
+   "label": "open-ended, wall not given: the shaft friction bounds the tip",
+   "arguments": {
+    "outside_diameter_m": 3,
+    "embedded_length_m": 10,
+    "undrained_shear_strength_kpa": 100,
+    "effective_overburden_kpa": 100,
+    "tip_condition": "open_lower_bound"
+   },
+   "expected": {
+    "total_capacity_kn": 9424.77796076938,
+    "shaft_friction_kn": 4712.38898038469,
+    "end_bearing_kn": 4712.38898038469,
+    "alpha": 0.5,
+    "unit_shaft_friction_kpa": 50.0,
+    "tip_condition": "open-ended, wall not given: lower bound for any wall"
+   }
+  },
+  {
+   "label": "open-ended, wall not given: the plugged tip is the bound",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 30,
+    "undrained_shear_strength_kpa": 60,
+    "effective_overburden_kpa": 150,
+    "tip_condition": "open_lower_bound"
+   },
+   "expected": {
+    "total_capacity_kn": 4894.679727842867,
+    "shaft_friction_kn": 4470.564719608245,
+    "end_bearing_kn": 424.11500823462205,
+    "alpha": 0.7905694150420948,
+    "unit_shaft_friction_kpa": 47.43416490252569,
+    "tip_condition": "open-ended, wall not given: lower bound for any wall"
+   }
+  },
+  {
+   "label": "closed-ended pile",
+   "arguments": {
+    "outside_diameter_m": 1.2,
+    "embedded_length_m": 50,
+    "undrained_shear_strength_kpa": 40,
+    "effective_overburden_kpa": 200,
+    "tip_condition": "closed"
+   },
+   "expected": {
+    "total_capacity_kn": 7946.972776520741,
+    "shaft_friction_kn": 7539.822368615503,
+    "end_bearing_kn": 407.15040790523716,
+    "alpha": 1.0,
+    "unit_shaft_friction_kpa": 40.0,
+    "tip_condition": "closed (stated by the caller)"
    }
   }
- ]
+ ],
+ "not_compared": "Outputs computed only by the Node tool: strength ratio and unit end bearing."
 }

@@ -1,26 +1,31 @@
 {
  "tool": "pipe_pressure_containment_dnv",
- "not_compared": "Outputs computed only by the Node tool: t1, f_cb, gamma_SC, D/t, p_d / MAOP and its flag.",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "7493996f13a6033c2dc950272aa4a600ea8ab4b3",
+  "commit": "94f2007639dbc9d4707a065da2039c870a4a1501",
   "commit_is_origin_main": true,
   "generated": "2026-12-19",
-  "python": "3.12.3"
+  "python": "3.12.16"
  },
  "ported_from": [
   "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance",
-  "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_maop"
+  "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_maop",
+  "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_containment_resistance_factor"
  ],
  "outputs": {
   "burst_resistance_mpa": {
-   "rel": 1e-9,
-   "abs": 1e-9,
+   "rel": 1e-09,
+   "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
   "maop_mpa": {
-   "rel": 1e-9,
-   "abs": 1e-9,
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "resistance_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   }
  },
@@ -36,7 +41,8 @@
    },
    "expected": {
     "burst_resistance_mpa": 62.06651942761443,
-    "maop_mpa": 43.11462410832015
+    "maop_mpa": 43.11462410832015,
+    "resistance_factor": 1.138
    }
   },
   {
@@ -53,7 +59,8 @@
    },
    "expected": {
     "burst_resistance_mpa": 43.761466635913806,
-    "maop_mpa": 30.398984860697162
+    "maop_mpa": 30.398984860697162,
+    "resistance_factor": 1.138
    }
   },
   {
@@ -71,7 +78,8 @@
    },
    "expected": {
     "burst_resistance_mpa": 40.83101128083029,
-    "maop_mpa": 24.676971921547118
+    "maop_mpa": 24.676971921547118,
+    "resistance_factor": 1.308
    }
   },
   {
@@ -85,8 +93,28 @@
    },
    "expected": {
     "burst_resistance_mpa": 40.16349698710441,
-    "maop_mpa": 30.353537275149005
+    "maop_mpa": 29.46945366519321,
+    "resistance_factor": 1.07738
+   }
+  },
+  {
+   "label": "X65 with 12.5 % tolerance, 3 mm corrosion, low, 32.5 MPa design pressure",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.01905,
+    "smys_mpa": 448,
+    "smts_mpa": 531,
+    "safety_class": "low",
+    "fabrication_tolerance_pct": 12.5,
+    "corrosion_allowance_m": 0.003,
+    "design_pressure_mpa": 32.5
+   },
+   "expected": {
+    "burst_resistance_mpa": 43.761466635913806,
+    "maop_mpa": 32.10941800615694,
+    "resistance_factor": 1.07738
    }
   }
- ]
+ ],
+ "not_compared": "Outputs computed only by the Node tool: t1, f_cb, gamma_SC, the name of the governing limit, D/t, p_d / MAOP and its flag."
 }

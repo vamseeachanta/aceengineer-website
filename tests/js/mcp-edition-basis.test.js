@@ -73,14 +73,15 @@ test('the two fixed forms', () => {
 
 test.each([
   ['pipe_burst', {}, /^Follows API RP 1111 2009\./],
-  ['pipe_burst', { burst_design_factor: 0.72, net_internal_pressure_mpa: 20 }, null],
+  ['pipe_burst', { burst_design_factor: 0.9, net_internal_pressure_mpa: 20, pressure_type: 'design_pressure' }, /^Follows API RP 1111 2009\./],
+  ['slay_strain', {}, /^Follows API RP 1111 2009\./],
   ['cathodic_protection_anode_design', { b401_edition: '2005' }, /^Follows DNV-RP-B401 2005-01, amended 2008-04\./],
   ['cathodic_protection_anode_design', { b401_edition: '2010' }, /^Follows DNV-RP-B401 2010-10, amended 2011-04\./],
   ['cathodic_protection_anode_design', { b401_edition: '2017' }, null],
   ['cathodic_protection_anode_design', { b401_edition: '2021' }, null],
   ['pipe_pressure_containment_dnv', { safety_class: 'normal' }, /^Follows DNV-OS-F101 2013-10\./],
   ['pipe_pressure_containment_dnv', { safety_class: 'high' }, /^Follows DNV-OS-F101 2013-10\./],
-  ['pipe_pressure_containment_dnv', { safety_class: 'low' }, null],
+  ['pipe_pressure_containment_dnv', { safety_class: 'low' }, /^Follows DNV-OS-F101 2013-10\./],
 ])('%s with %j claims an edition only where the clause was checked', (name, inputs, follows) => {
   const tool = TOOLS.find(t => t.name === name);
   const basis = callerFor()({ name, example: { ...tool.example, ...inputs } }).method.edition_basis;

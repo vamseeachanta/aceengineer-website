@@ -1,6 +1,6 @@
 {
  "tool": "corrosion_capacity",
- "review_basis": "Generated 2026-12-17 from digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 fdb7e0e3d928ba5f9462ae6a6dc40b033dedcfe3c7fb2106e7db65025dcc78bf). The X52 case follows tests/asset_integrity/test_dnv_rp_f101.py::test_hand_calc_golden. All four fields come directly from Python. Length inputs are in inches and pressures are in psi. The tool returns unfactored capacity only and omits the separate allowable pressure with its legacy total usage factor of 0.72. For d/t > 0.85 Python flags the result and still computes capacity. The tool refuses the input. Positive bore and positive length for nonzero depth are tool checks. Issue #374 (19 Dec 2026): step 1 of Part B, Section 8.2, with the length correction factor and the 85 % depth limit, was read in DNV-RP-F101, October 2010. The equation reproduces Example 6 in Appendix B of that edition. Sections 1.8 and 2.6 (exclusions, temperature) are stated in the reply and not checked by the tool. Hand check of the X52 case: Q = sqrt(1 + 0.31 x 64 / 11.25) = 1.6624, intact 2 x 0.375 x 66700 / 29.625 = 1688.6 psi, times 0.6 / (1 - 0.4 / 1.6624) = 1334.2 psi.",
+ "review_basis": "Generated 2026-12-17 from digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 fdb7e0e3d928ba5f9462ae6a6dc40b033dedcfe3c7fb2106e7db65025dcc78bf). The X52 case follows tests/asset_integrity/test_dnv_rp_f101.py::test_hand_calc_golden. All four fields come directly from Python. Length inputs are in inches and pressures are in psi. The tool returns unfactored capacity only and omits the separate allowable pressure with its legacy total usage factor of 0.72. For d/t > 0.85 Python flags the result and still computes capacity. The tool refuses the input. Positive bore and positive length for nonzero depth are tool checks. Issue #374 (19 Dec 2026): step 1 of Part B, Section 8.2, with the length correction factor and the 85 % depth limit, was read in DNV-RP-F101, October 2010. The equation reproduces Example 6 in Appendix B of that edition. Sections 1.8 and 2.6 were read in the same edition: the tool refuses a strength above grade X80 (625 MPa, 90,649 psi in API 5L) and asks for the temperature and, above 50 degC, for the strength reduction. Hand check of the X52 case: Q = sqrt(1 + 0.31 x 64 / 11.25) = 1.6624, intact 2 x 0.375 x 66700 / 29.625 = 1688.6 psi, times 0.6 / (1 - 0.4 / 1.6624) = 1334.2 psi. With a 4351 psi reduction: 1334.2 x 62349 / 66700 = 1247.2 psi. Regenerated 2026-12-19 from digitalmodel 3b8ca5f1de47bd5c99f8dd585f386a49419869e3 after the check against the clauses of 19 Dec 2026.",
  "cases": [
   {
    "label": "X52 single defect, hand calculation",
@@ -9,18 +9,21 @@
     "wall_thickness_in": 0.375,
     "defect_depth_in": 0.15,
     "defect_length_in": 8,
-    "smts_psi": 66700
+    "smts_psi": 66700,
+    "pipe_temperature_c": 20
    },
    "outcome": {
     "result": {
      "capacity_pressure_psi": 1334.1940092246919,
      "intact_pressure_psi": 1688.607594936709,
      "d_over_t": 0.39999999999999997,
-     "Q": 1.6623945246407532
+     "Q": 1.6623945246407532,
+     "tensile_strength_used_psi": 66700
     },
     "warnings": [],
     "references": [
-     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)"
+     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)",
+     "DNV-RP-F101 (October 2010) 1.8 (grade limit) and 2.6 (strength reduction for temperature)"
     ]
    }
   },
@@ -31,18 +34,21 @@
     "wall_thickness_in": 0.375,
     "defect_depth_in": 0,
     "defect_length_in": 8,
-    "smts_psi": 66700
+    "smts_psi": 66700,
+    "pipe_temperature_c": 20
    },
    "outcome": {
     "result": {
      "capacity_pressure_psi": 1688.607594936709,
      "intact_pressure_psi": 1688.607594936709,
      "d_over_t": 0.0,
-     "Q": 1.6623945246407532
+     "Q": 1.6623945246407532,
+     "tensile_strength_used_psi": 66700
     },
     "warnings": [],
     "references": [
-     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)"
+     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)",
+     "DNV-RP-F101 (October 2010) 1.8 (grade limit) and 2.6 (strength reduction for temperature)"
     ]
    }
   },
@@ -53,18 +59,21 @@
     "wall_thickness_in": 0.625,
     "defect_depth_in": 0.31,
     "defect_length_in": 120,
-    "smts_psi": 82700
+    "smts_psi": 82700,
+    "pipe_temperature_c": 20
    },
    "outcome": {
     "result": {
      "capacity_pressure_psi": 2294.788539934941,
      "intact_pressure_psi": 4422.459893048128,
      "d_over_t": 0.496,
-     "Q": 17.28004629623428
+     "Q": 17.28004629623428,
+     "tensile_strength_used_psi": 82700
     },
     "warnings": [],
     "references": [
-     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)"
+     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)",
+     "DNV-RP-F101 (October 2010) 1.8 (grade limit) and 2.6 (strength reduction for temperature)"
     ]
    }
   },
@@ -75,18 +84,47 @@
     "wall_thickness_in": 0.5,
     "defect_depth_in": 0.425,
     "defect_length_in": 24,
-    "smts_psi": 77600
+    "smts_psi": 77600,
+    "pipe_temperature_c": 20
    },
    "outcome": {
     "result": {
      "capacity_pressure_psi": 1128.2610915493135,
      "intact_pressure_psi": 6334.693877551021,
      "d_over_t": 0.85,
-     "Q": 5.386038596659504
+     "Q": 5.386038596659504,
+     "tensile_strength_used_psi": 77600
     },
     "warnings": [],
     "references": [
-     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)"
+     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)",
+     "DNV-RP-F101 (October 2010) 1.8 (grade limit) and 2.6 (strength reduction for temperature)"
+    ]
+   }
+  },
+  {
+   "label": "X52 at 100 degC with a 4351 psi (30 MPa) reduction",
+   "arguments": {
+    "outside_diameter_in": 30,
+    "wall_thickness_in": 0.375,
+    "defect_depth_in": 0.15,
+    "defect_length_in": 8,
+    "smts_psi": 66700,
+    "pipe_temperature_c": 100,
+    "smts_reduction_psi": 4351
+   },
+   "outcome": {
+    "result": {
+     "capacity_pressure_psi": 1247.1613535404845,
+     "intact_pressure_psi": 1578.4556962025317,
+     "d_over_t": 0.39999999999999997,
+     "Q": 1.6623945246407532,
+     "tensile_strength_used_psi": 62349
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)",
+     "DNV-RP-F101 (October 2010) 1.8 (grade limit) and 2.6 (strength reduction for temperature)"
     ]
    }
   },
@@ -97,9 +135,34 @@
     "wall_thickness_in": 0.5,
     "defect_depth_in": 0.4250005,
     "defect_length_in": 24,
-    "smts_psi": 77600
+    "smts_psi": 77600,
+    "pipe_temperature_c": 20
    },
    "refused": "Input refused. defect_depth_in / wall_thickness_in (d/t) must be at most 0.85"
+  },
+  {
+   "label": "refused: 100 degC without a strength reduction",
+   "arguments": {
+    "outside_diameter_in": 30,
+    "wall_thickness_in": 0.375,
+    "defect_depth_in": 0.15,
+    "defect_length_in": 8,
+    "smts_psi": 66700,
+    "pipe_temperature_c": 100
+   },
+   "refused": "Input refused. smts_reduction_psi above 0 is required for a pipe_temperature_c above 50 degC: the tensile strength is reduced for temperature (DNV-RP-F101, 2010, 2.6). Ask for the value for the pipe material; there is no default"
+  },
+  {
+   "label": "refused: grade X100",
+   "arguments": {
+    "outside_diameter_in": 30,
+    "wall_thickness_in": 0.375,
+    "defect_depth_in": 0.15,
+    "defect_length_in": 8,
+    "smts_psi": 110200,
+    "pipe_temperature_c": 20
+   },
+   "refused": "Input refused. smts_psi must be at most 90,650 psi: line pipe grades above X80 are outside the scope of DNV-RP-F101 (2010, 1.8)"
   }
  ]
 }

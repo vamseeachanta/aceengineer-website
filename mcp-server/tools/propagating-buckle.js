@@ -1,13 +1,15 @@
 'use strict';
 
 // Port of digitalmodel.subsea.pipeline.pipeline_pressure.api_propagating_buckle_pressure,
-// api_transition_water_depth and api_water_pressure. Gravity is fixed at the
-// digitalmodel default of 9.81 m/s2. No propagation design factor is applied.
+// api_transition_water_depth, api_arrestor_limit and api_water_pressure. Gravity is fixed at the
+// digitalmodel default of 9.81 m/s2.
 const { SITE, RefusedInput } = require('./common');
 const { exceeds } = require('../limits');
 const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, COLLAPSE_DEPTH_M } = require('../unit-check');
 
 const G = 9.81;
+// Propagating buckle design factor of API RP 1111 (2009) Equation (18).
+const ARRESTOR_FACTOR = 0.8;
 
 const inputSchema = {
   type: 'object',
@@ -19,7 +21,7 @@ const inputSchema = {
     smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'Specified minimum yield strength [MPa]' },
     water_depth_m: {
       type: 'number', minimum: 0, maximum: 4000,
-      description: 'Optional water depth [m]. When given, the result adds the hydrostatic pressure at that depth and its ratio to p_p',
+      description: 'Optional water depth [m]. When given, the result adds the hydrostatic pressure at that depth and compares it with the arrestor limit and with p_p',
     },
     seawater_density_kg_m3: {
       type: 'number', minimum: 1000, maximum: 1100,
@@ -42,7 +44,13 @@ function compute(args) {
   const rho = args.seawater_density_kg_m3 === undefined ? 1025 : args.seawater_density_kg_m3;
   const pp = 24.0 * smys * (t / d) ** 2.4;
   const transition = pp * 1.0e6 / (rho * G);
+  const arrestorPressure = ARRESTOR_FACTOR * pp;
+  const arrestorDepth = arrestorPressure * 1.0e6 / (rho * G);
+  const warnings = [];
   const result = {
+    arrestor_design_factor: ARRESTOR_FACTOR,
+    arrestor_pressure_limit_mpa: arrestorPressure,
+    arrestor_water_depth_limit_m: arrestorDepth,
     propagating_buckle_pressure_mpa: pp,
     transition_water_depth_m: transition,
     d_over_t: d / t,
@@ -51,8 +59,14 @@ function compute(args) {
     const depth = args.water_depth_m;
     const pw = depth <= 0 ? 0.0 : rho * G * depth / 1.0e6;
     result.external_pressure_mpa = pw;
+    result.external_to_arrestor_limit_ratio = pw / arrestorPressure;
+    result.depth_exceeds_arrestor_limit = exceeds(depth, arrestorDepth);
     result.external_to_propagating_ratio = pw / pp;
     result.depth_exceeds_transition = exceeds(depth, transition);
+    if (result.depth_exceeds_arrestor_limit && !result.depth_exceeds_transition) {
+      warnings.push('The water depth is above the arrestor depth limit (0.80 p_p) although it is below the unfactored transition depth. '
+        + 'Use the arrestor limit to decide on buckle arrestors.');
+    }
   }
   const numbers = Object.values(result).filter(v => typeof v === 'number');
   if (!numbers.every(Number.isFinite) || pp <= 0) {
@@ -60,28 +74,30 @@ function compute(args) {
   }
   return {
     result,
-    method: 'Propagating buckle pressure p_p = 24 SMYS (t/D)^2.4. Transition water depth h = p_p / (ρ g) '
-      + 'with g = 9.81 m/s2. With a water depth, external pressure p_e = ρ g h and the ratio p_e / p_p.',
+    method: 'Propagating buckle pressure p_p = 24 SMYS (t/D)^2.4. Arrestor limit = 0.80 p_p, and its water depth 0.80 p_p / (ρ g). '
+      + 'Unfactored transition water depth h = p_p / (ρ g) '
+      + 'with g = 9.81 m/s2. With a water depth, external pressure p_e = ρ g h and the ratios p_e / (0.80 p_p) and p_e / p_p.',
     references: ['API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure '
-      + 'and api_transition_water_depth'],
+      + 'and api_transition_water_depth',
+    'API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit'],
     citations: [{
       code_id: 'api-rp-1111', publisher: 'API', revision: '2009', section: '4.3.2.3, equation (18)',
-      note: 'Propagation pressure checked against the 2009 edition. Later editions were not checked.',
+      note: 'Propagation pressure and the factor 0.80 checked against the 2009 edition. Later editions were not checked.',
     }],
     assumptions: [
       'The pipe is empty: internal pressure is zero, so the full hydrostatic pressure acts across the wall.',
-      'No propagation design factor is applied to p_p. The transition depth is the depth at which unfactored '
-        + 'hydrostatic pressure equals p_p. The arrestor check of Equation (18) '
-        + 'applies a factor of 0.80 to p_p, so arrestors can be needed from 0.80 of the transition depth.',
+      'The arrestor limit is the design limit: arrestors come into question from 0.80 p_p (Equation (18)). '
+        + 'The transition depth has no design factor: it is the depth at which hydrostatic pressure equals p_p, and is not a design limit.',
       'The calculation uses the supplied dimensions and strength without deductions for tolerance or corrosion.',
     ],
     validity_range: [
       'Steel pipe with D > 2t. This screen gives the pressure at which a buckle, once started, can propagate. '
-        + 'It does not give the collapse (initiation) pressure, the arrestor spacing or the arrestor design.',
+        + 'It gives the pressure and depth from which arrestors come into question. It does not give the collapse (initiation) pressure, '
+        + 'the distance between arrestors or the arrestor design.',
       'Tool limits are 0.01 to 5 m outside diameter, 0.001 to 0.25 m wall thickness, 1 to 2000 MPa SMYS, '
         + '0 to 4000 m water depth and 1000 to 1100 kg/m3 seawater density.',
     ],
-    warnings: [],
+    warnings,
   };
 }
 
@@ -90,19 +106,21 @@ module.exports = {
   title: 'Propagating buckle pressure (API RP 1111)',
   description:
     'Screen the unfactored propagating buckle pressure p_p of steel pipe in MPa using the digitalmodel implementation of '
-    + 'API RP 1111 Section 4.3.2, p_p = 24 SMYS (t/D)^2.4, and the water depth at which hydrostatic pressure equals p_p. '
-    + 'With a water depth, also returns the external pressure and its ratio to p_p. No design factor is applied, '
-    + 'so the result does not by itself decide arrestor spacing. '
+    + 'API RP 1111 Section 4.3.2, p_p = 24 SMYS (t/D)^2.4, and the arrestor limit: the pressure 0.80 p_p and the water depth from '
+    + 'which buckle arrestors come into question. Also returns the transition depth at which hydrostatic pressure equals p_p. No design factor is applied '
+    + 'to p_p or the transition depth, so quote the arrestor limit as the design limit. '
+    + 'With a water depth, also compares the external pressure with both. '
     + 'Supply diameter and wall thickness in m and SMYS in MPa. Water depth in m is optional. Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
   unitChecks,
-  verdicts: [{ field: 'depth_exceeds_transition', pass: false }],
+  verdicts: [{ field: 'depth_exceeds_arrestor_limit', pass: false }, { field: 'depth_exceeds_transition', pass: false }],
   portedFrom: [
     'digitalmodel.subsea.pipeline.pipeline_pressure.api_propagating_buckle_pressure',
     'digitalmodel.subsea.pipeline.pipeline_pressure.api_transition_water_depth',
+    'digitalmodel.subsea.pipeline.pipeline_pressure.api_arrestor_limit',
     'digitalmodel.subsea.pipeline.pipeline_pressure.api_water_pressure',
   ],
   source: 'mcp-server/tools/propagating-buckle.js',
@@ -126,14 +144,15 @@ module.exports = {
       rank: 8,
       summary:
         'Unfactored propagating buckle pressure in MPa, p<sub>p</sub> = 24 SMYS (t/D)<sup>2.4</sup>, '
-        + 'and the water depth at which hydrostatic pressure on an empty pipe equals it. With a water '
-        + 'depth, the result adds the external pressure and its ratio to p<sub>p</sub>. No design factor '
-        + 'is applied, so the result does not by itself set arrestor spacing.',
+        + 'and the arrestor limit: 0.80 p<sub>p</sub> and the water depth from which buckle arrestors come '
+        + 'into question. The transition depth, where hydrostatic pressure on an empty pipe equals p<sub>p</sub>, is '
+        + 'given separately. No design factor is applied to it. With a water depth, the result compares the '
+        + 'external pressure with both.',
       basis: 'API RP 1111 Section 4.3.2 as implemented by digitalmodel',
       example:
         'For an empty steel pipe with an outside diameter of 0.32385 m, a wall thickness of 0.0127 m '
-        + 'and SMYS of 448.16 MPa, what is the unfactored propagating buckle pressure in MPa? At what '
-        + 'water depth does hydrostatic pressure reach it, and how does 600 m of water compare?',
+        + 'and SMYS of 448.16 MPa, what is the unfactored propagating buckle pressure in MPa? From what '
+        + 'water depth do buckle arrestors come into question, and how does 600 m of water compare?',
     },
   },
 };

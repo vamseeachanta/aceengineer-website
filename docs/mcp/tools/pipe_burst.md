@@ -27,11 +27,30 @@ Result:
 
 ## Optional pressure check
 
-Give `burst_design_factor` (above 0, at most 1) and `net_internal_pressure_mpa` (p_i − p_e, 0 to 2000 MPa) together to add the check of digitalmodel `api_internal_pressure_check`: (p_i − p_e) ≤ f_d × p_b. The result then adds `burst_design_factor` (echoed, with `burst_design_factor_source` "supplied by the user"), `net_internal_pressure_mpa`, `allowable_pressure_mpa`, `utilisation` and `pass_fail` (PASS at utilisation ≤ 1).
+Give `burst_design_factor` (f_d, above 0, at most 1), `net_internal_pressure_mpa` (p_i − p_e, 0 to 2000 MPa) and `pressure_type` together to add the check of API RP 1111 (2009) Section 4.3.1, Equations (1) to (3), from digitalmodel `api_internal_pressure_check`. The limit depends on which pressure is entered:
 
-- There is no default factor. The factor depends on the pipe, for example a pipeline or a riser, and the tool does not state that a factor meets a code.
-- Either input alone is refused, and the refusal names the missing field.
-- Without the pair the result is unchanged.
+| `pressure_type` | Limit on p_i − p_e |
+|---|---|
+| `hydrostatic_test` | f_d × p_b |
+| `design_pressure` | 0.80 × f_d × p_b |
+| `incidental_pressure` (overpressure) | 0.90 × f_d × p_b |
+
+Table: pressure limits by type. The weld joint factor and the temperature derating factor are taken as 1.0.
+
+The result adds the three limits, `allowable_pressure_mpa` for the type entered, `utilisation` and `pass_fail` (PASS at utilisation ≤ 1).
+
+- There is no default factor. The 2009 edition gives 0.90 for pipelines and 0.75 for pipeline risers. Enter f_d alone: a factor that already contains the 0.80, such as 0.72, would count it twice.
+- There is no default pressure type. One or two of the three inputs are refused, and the refusal names what is missing.
+- Without the three inputs the result holds the burst pressure only.
 - A net internal pressure above the burst pressure adds a warning to check that the pressure is in MPa and not bar or psi.
 
-The same pipe with a factor of 0.72 at 25 MPa (250 bar) gives an allowable pressure of 25.895 MPa, a utilisation of 0.965 and PASS. 250 bar typed as 250 MPa gives FAIL and the unit warning.
+## Changed on 19 December 2026
+
+The tool applied the factor to whatever pressure was entered. That is the limit for the hydrostatic test pressure and is 25 % too high for a design pressure.
+
+| Case: the pipe above, f_d = 0.90, 28 MPa | Before | Now |
+|---|---|---|
+| Design pressure | Allowable 32.37 MPa, PASS | Allowable 25.90 MPa, utilisation 1.08, FAIL |
+| Hydrostatic test pressure | Allowable 32.37 MPa, PASS | Unchanged |
+
+Table: `pipe_burst` pressure check before and after the correction. The burst pressure is unchanged at 35.97 MPa.

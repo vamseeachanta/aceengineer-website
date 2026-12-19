@@ -77,7 +77,7 @@ const SLIPS = [
   ['propagating_buckle', { water_depth_m: 1.5 }, 'water_depth_m', 'depth_exceeds_transition', 'depth in km'],
   ['pipe_pressure_containment_dnv', { fabrication_tolerance_pct: 0.125, design_pressure_mpa: 10 }, 'fabrication_tolerance_pct', 'design_pressure_within_maop', 'tolerance as a fraction'],
   ['sn_fatigue_life', { stress_histogram: [{ stress_range_mpa: 0.08, cycles: 1e6 }] }, 'stress_range_mpa', 'pass_fail', 'stress in GPa'],
-  ['pipe_burst', { net_internal_pressure_mpa: 0.02, burst_design_factor: 0.72 }, 'net_internal_pressure_mpa', 'pass_fail', 'pressure in GPa'],
+  ['pipe_burst', { net_internal_pressure_mpa: 0.02, burst_design_factor: 0.9, pressure_type: 'design_pressure' }, 'net_internal_pressure_mpa', 'pass_fail', 'pressure in GPa'],
   ['wind_lcoe', { fixed_charge_rate_percent: 0.0676 }, 'fixed_charge_rate_percent', null, 'rate as a fraction'],
   ['wind_lcoe', { net_energy_mwh_per_mw_yr: 49 }, 'net_energy_mwh_per_mw_yr', null, 'capacity factor in percent'],
   ['morison_pipe_loads', { water_density_kg_m3: 1.025 }, 'water_density_kg_m3', null, 'density in t/m3'],

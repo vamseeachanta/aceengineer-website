@@ -1,0 +1,69 @@
+{
+ "tool": "pipe_burst",
+ "ported_from": [
+  "digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure"
+ ],
+ "outputs": {
+  "burst_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, 1 in wall",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9
+   }
+  },
+  {
+   "label": "just below D/t = 15",
+   "arguments": {
+    "outside_diameter_m": 0.46874999999999994,
+    "wall_thickness_m": 0.03125,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9
+   }
+  },
+  {
+   "label": "exactly D/t = 15",
+   "arguments": {
+    "outside_diameter_m": 0.46875,
+    "wall_thickness_m": 0.03125,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9
+   }
+  },
+  {
+   "label": "just above D/t = 15",
+   "arguments": {
+    "outside_diameter_m": 0.46875000000000006,
+    "wall_thickness_m": 0.03125,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9
+   }
+  },
+  {
+   "label": "made-up 20 in X52, D/t 20",
+   "arguments": {
+    "outside_diameter_m": 0.508,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 358.5,
+    "smts_mpa": 455.1
+   }
+  }
+ ]
+}

@@ -10,7 +10,7 @@ The server opens to outside users in three stages. Stage 1 (internal, now) needs
 
 ## Current state (19 Dec 2026)
 
-- Nineteen read-only tools, no authentication, no outbound calls. Every tool declares `title`, `readOnlyHint: true` and `destructiveHint: false`.
+- Read-only tools only (the count is the length of `tools/list`), no authentication, no outbound calls. Every tool declares `title`, `readOnlyHint: true` and `destructiveHint: false`.
 - Rate limit: 300 anonymous POSTs per minute per IPv4 address or IPv6 /64, and 3,000 per minute per API key, counted in memory on each function instance. Counters reset when an instance starts and are not shared between instances or regions, so the limits are per instance, not global. See "Stage 2 access: built" below.
 - The edge rule recommended in `mcp-server/README.md` (Vercel WAF, 300 requests in 60 s per source IP on POST `/api/mcp`) is configured in the Vercel dashboard, not in this repository. Its status is not visible from here.
 - Optional API keys in `Authorization: Bearer <key>`, switched on by the `MCP_API_KEYS` environment variable. Until the owner sets it, every request is anonymous, as before.
@@ -93,7 +93,7 @@ Never log: IP address, user agent, tool arguments, results, input hash, request 
 - Each run writes `mcp-status.json` with `status`, `checked_utc`, `tools_passed` and `tools_total` (`scripts/mcp-live-status.js`) and keeps it for 90 days as the workflow artifact `mcp-status`. It commits nothing.
 - When the check starts to fail, the workflow opens one GitHub issue. When it passes again, the workflow closes that issue. The run is red while the server fails.
 - Not built: the status line itself. It changes the /mcp page and needs its own owner-approved issue, which also decides how the page reads the status.
-- Proposed: one line under "Server address": "Status: all 19 tools passed the reference check at 06:00 UTC, 12 Jan 2027." On failure: "Status: N of 19 tools failed the last reference check. Results may be unavailable." No uptime percentage until a month of data exists.
+- Proposed: one line under "Server address": "Status: all N tools passed the reference check at 06:00 UTC, 12 Jan 2027." On failure: "Status: M of N tools failed the last reference check. Results may be unavailable." No uptime percentage until a month of data exists.
 
 ### Invitations
 

@@ -153,4 +153,27 @@ module.exports = {
   source: 'mcp-server/tools/cost-escalation-factor.js',
   links: {},
   example: { amount_usd: 1000000, base_year: 2010, target_year: 2020 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 19,
+    instructions: {
+      rank: 18,
+      text: 'cost escalation between money years with BLS producer price indices',
+    },
+    label: {
+      rank: 19,
+      text: 'cost escalation',
+      intro: 'restate a cost in the money of another year',
+    },
+    page: {
+      rank: 19,
+      summary:
+        'USD amount restated from one money year to another, 1998 to 2026, with the factor and every '
+        + 'index value used. The 2026 index values are part-year and provisional. No currency conversion.',
+      basis: 'US Bureau of Labor Statistics producer price indices, oil and gas machinery and drilling',
+      example:
+        'What is 1,000,000 USD of 2010 worth in 2020 money, using the public oil and gas producer '
+        + 'price indices?',
+    },
+  },
 };

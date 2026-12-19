@@ -61,4 +61,27 @@ module.exports = {
   source: 'mcp-server/tools/tank-sloshing-period.js',
   links: {},
   example: { tank_diameter_m: 40, liquid_height_m: 20 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 17,
+    instructions: {
+      rank: 16,
+      text: 'API 650 Annex E tank sloshing period',
+    },
+    label: {
+      rank: 17,
+      text: 'tank sloshing period',
+      intro: 'find a tank sloshing period',
+    },
+    page: {
+      rank: 17,
+      summary:
+        'First-mode sloshing period in seconds of liquid in a vertical cylindrical tank on the ground, '
+        + 'with the coefficient Ks. Wave height, freeboard and seismic forces are not calculated.',
+      basis: 'API 650 (2007) Annex E, E.4.5.2',
+      example:
+        'A vertical cylindrical storage tank is 40 m in diameter and holds liquid to a height of 20 m. '
+        + 'What is its sloshing period by API 650 Annex E?',
+    },
+  },
 };

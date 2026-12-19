@@ -4,16 +4,7 @@
   "bsee_production_lookup": "No digitalmodel port; the tool reads a bundled BSEE snapshot.",
   "outputs computed only by the Node tool": "D/t and wall form (pipe_burst, pipe_collapse), yield pressure (pipe_collapse), the pressure ratio and depth flag (propagating_buckle), coated diameter and masses per metre (submerged_pipe_weight), installed anode mass, fatigue life in years, the decline forecast, EUR and volumes, notices, warnings and references. digitalmodel returns none of these, so a Python value would be adapter arithmetic, not the engine."
  },
- "known_drift": {
-  "weather_window": {
-   "issue": "#337",
-   "outputs": [
-    "workability_pct",
-    "pass_fail"
-   ],
-   "summary": "digitalmodel #5011 counts only hours in windows at least as long as the operation (ruling on #301) and reports the calm-hour figure as calm_hours_pct. The Node tool still counts calm hours after #308. Remove this entry and regenerate after the Node tool follows #5011."
-  }
- },
+ "known_drift": {},
  "tools": {
   "sn_fatigue_life": {
    "ported_from": [
@@ -252,6 +243,16 @@
      "rel": 1e-09,
      "abs": 1e-09,
      "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+    },
+    "calm_hours_pct": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+    },
+    "workability_basis": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
     },
     "record_hours": {
      "rel": 1e-09,
@@ -907,6 +908,21 @@
       "hs_limit_m": 1,
       "required_duration_hours": 1.5,
       "required_workability_pct": 50
+     }
+    },
+    {
+     "label": "digitalmodel #5011 case: 2 h and 1 h spells, 2 h operation, 60 % target",
+     "arguments": {
+      "hs_series_m": [
+       0.5,
+       1,
+       2,
+       0.5
+      ],
+      "time_step_hours": 1,
+      "hs_limit_m": 1,
+      "required_duration_hours": 2,
+      "required_workability_pct": 60
      }
     }
    ]

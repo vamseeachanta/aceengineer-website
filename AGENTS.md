@@ -15,32 +15,43 @@
 - If an issue turns out to need an owner decision, credentials, paid services or installs, comment on it, remove `agent-ready` and take the next one.
 - Fast check before every PR (64 s on 4 cores on 19 Dec 2026; under 3 minutes): `npm ci && npm test && npm run test:mcp-parity && uv run --extra dev pytest tests/python tests/docs -q`. `npm test` builds the site first.
 
-Edit public copy in `content/`. Run `npm run build` and `npm test` locally. Keep internal plans, client details and unpublished examples out of source and generated assets.
+Standing rules: the 10 rules in fleet-ops `harness/AGENTS.md`. This file adds only what is specific to this repo.
+
+Edit public copy in `content/`. Never edit or commit `dist/`. Keep internal plans, client details and unpublished examples out of source and generated assets.
 
 ## Routing (repo-specific)
 
-| Work type | Primary path | Validation path | Notes |
-|---|---|---|---|
-| Root HTML pages | `content/*.html`, rendered to root `*.html` by `npm run build` | `tests/js/build.test.js` and local preview from `dist/` | Edit `content/` first for generated pages. Root HTML files are checked-in deploy artifacts for this repo. |
-| Blog pages | `content/blog/` and `blog/` | `tests/js/demo-links.test.js` where links/sitemap are affected | Use live site copy and approved issue scope as canonical source. |
-| Case studies | `content/case-studies/` and `case-studies/` | targeted build/link checks | Keep client-facing claims grounded in public evidence. |
-| Calculators | `content/calculators/`, `calculators/`, `assets/js/` | `tests/js/*calculator*.test.js` | Calculator logic belongs in shared JS assets, not inline page-only copies. |
-| Scripts and data refresh | `scripts/`, `config/`, `assets/data/` | `tests/python/` with `uv run pytest` | Python commands use `uv run`; do not use bare `python3` for new validation. |
-| Repo docs and routing | `docs/README.md`, `docs/maps/aceengineer-website-operator-map.md` | `uv run pytest tests/docs -k routing_surfaces` | These are the trusted routing surfaces for issue work. |
+| Work type | Primary path | Tests |
+|---|---|---|
+| Root pages | `content/*.html`, shared parts in `content/partials/` | `tests/js/build.test.js` |
+| Blog pages | `content/blog/` | `tests/js/demo-links.test.js`, `tests/js/metadata.test.js` |
+| Case studies | `content/case-studies/` | `tests/js/case-study-build.test.js` |
+| Calculators | `content/calculators/`; logic in `assets/js/`, never inline page copies | the Jest test named after the calculator, for example `npv-calculator.test.js` |
+| MCP server | `api/mcp.js`, `mcp-server/`, `plugins/aceengineer/` | `tests/js/mcp-server.test.js`, `npm run test:mcp-parity` |
+| Scripts and data refresh | `scripts/`, `config/`, `assets/data/`, `data/` | `tests/python/` with `uv run pytest` |
+| Release packages in progress | `.planning/dhc1/` | `tests/js/lng-export-terminals.test.js` reads part of it |
 
-Canonical docs entry point: `docs/README.md`.
+Docs index: `docs/README.md`. Full operator map: `docs/maps/aceengineer-website-operator-map.md`.
 
-Operator map: `docs/maps/aceengineer-website-operator-map.md`.
+## Writing
 
-## Engineering reports and articles
+- Plain engineering English. State each result with its criterion and source. No selling, no superlatives, no question-style sentences.
+- The executive summary stands alone: the question, the result and the recommendation. It refers to no later section and carries at most one line that points to the full report.
+- Newsletter and article work: read fleet-ops `docs/newsletter-playbook.md` first. Pages follow `docs/seo-metadata.md`.
 
-- Write plain engineering English. State each result with its criterion and source. No selling, no superlatives, no question-style sentences.
-- The executive summary stands alone. A reader who stops there has the question, the result and the recommendation. It makes no reference to a later section, and carries at most one line that points to the full report.
+## PR check
 
-## How to verify
-
-Run the routing-surface guard after changing repo navigation or deployment docs:
+`.github/workflows/ci.yml` runs these on every pull request:
 
 ```bash
-uv run pytest tests/docs -k routing_surfaces
+npm ci && npm run build
+npm run validate:registry && npm run test:claims && npm run test:mcp-parity
+uv run --no-project python scripts/seo/audit.py --check
+NODE_OPTIONS=--max-old-space-size=6144 npm test -- --runInBand
+uv sync --extra dev
+uv run python scripts/maintenance/verify_repo_structure.py
+uv run pytest tests/python tests/docs
 ```
+
+After a change to navigation or deployment docs, `uv run pytest tests/docs -k routing_surfaces` is the quick check.
+New top-level paths must be listed in `config/repo_structure.yml`. Visual baselines are generated in CI only (`README.md`).

@@ -66,14 +66,26 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   checks. Out-of-range values are refused, never clipped. Error text names the field and
   rule, never the value, and never includes a stack trace.
 - Limits: 64 KiB per request and a maximum JSON nesting depth of 10. Each function
-  instance allows 300 POSTs per minute per IPv4 address or IPv6 /64. Once the
+  instance allows 300 anonymous POSTs per minute per IPv4 address or IPv6 /64
+  (`MCP_RATE_LIMIT_ANON`) and 3,000 per minute per API key (`MCP_RATE_LIMIT_KEY`).
+  Above the limit the reply is HTTP 429 with a JSON-RPC error (code -32029) and
+  `Retry-After` set to the seconds left in the current minute. Once the
   exact counter table fills, additional clients share bounded overflow counters.
   For edge enforcement, configure a Vercel WAF rate-limit rule for POST to
   `/api/mcp` and its trailing-slash variant, keyed by source IP, returning HTTP 429
   above 300 requests in 60 seconds per region. The project firewall configuration and its billing
   are managed in Vercel. [Vercel rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting).
-- Tool-call logs contain the tool name, duration and status. The reproducibility
-  hash is returned in successful tool results and is omitted from application logs.
+- API keys (optional, `access.js`): `Authorization: Bearer <key>` is checked against
+  the SHA-256 hashes in `MCP_API_KEYS` (entries `<key_id>:<tier>:<sha256>`, made by
+  `scripts/mcp-keys.mjs`). A valid key gets its own limit and its tier in the result
+  `_meta` under `com.aceengineer/tier`. An unknown key, or another scheme, gets HTTP 401
+  with a JSON-RPC error (code -32001). With `MCP_API_KEYS` unset the header is ignored.
+- Usage log, one JSON line per tool call through `console.log`: `event`, `tool`, `tier`,
+  `key_id` (keyed calls only), `ok`, `status`, `duration_ms` and `ip_hash`. `ip_hash` is
+  the first 12 hex characters of HMAC-SHA256 over the UTC date and the IPv4 address or
+  IPv6 /64, keyed with `MCP_LOG_SALT` (a random per-instance salt if unset). Rate-limit
+  and key refusals log `mcp_rate_limited` and `mcp_auth_failed` lines with the same
+  fields. Inputs, results, the input hash, headers and addresses are never logged.
 - Data: `data/bsee_annual_production.csv`, summed from BSEE OGOR-A files listed with their
   sha256 and retrieval dates in `data/bsee_annual_production.json`. The table is checked
   against its recorded sha256 when first loaded. No outbound calls are made.

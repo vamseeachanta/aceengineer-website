@@ -1,53 +1,28 @@
-# AceEngineer Website Docs
+# AceEngineer website docs
 
-This directory is the canonical documentation entry point for
-aceengineer-website issue work.
+Start with the [operator map](maps/aceengineer-website-operator-map.md): it lists the source files, tests and docs for each kind of change.
 
-## Trusted Routing Surfaces
+## Current documents
 
-| Surface | Purpose |
+| Document | What it covers |
 |---|---|
-| `../AGENTS.md` | Worker entry point plus repo-specific routing hints. |
-| `../README.md` | Human overview, deployment summary, and top-level navigation. |
-| `README.md` | This docs entry point. |
-| `maps/aceengineer-website-operator-map.md` | Canonical operator map for pages, content, calculators, scripts, and tests. |
-| `WEBSITE_ARCHITECTURE.md` | Static-site architecture and change-flow summary. |
-| `DEPLOYMENT_GUIDE.md` | Current Vercel deployment guide. |
+| [`../AGENTS.md`](../AGENTS.md) | Repo rules, routing table and the pull request check |
+| [`../README.md`](../README.md) | How to change, build, preview and release a page |
+| [Operator map](maps/aceengineer-website-operator-map.md) | Pages, content, calculators, scripts and tests |
+| [Architecture](WEBSITE_ARCHITECTURE.md) | Site surfaces and change flow |
+| [Deployment guide](DEPLOYMENT_GUIDE.md) | Vercel build, sloshing data publication and rollback |
+| [Capabilities registry](capabilities-registry.md) | The data behind the capability pages |
+| [Page metadata](seo-metadata.md) | Metadata rules, audit commands and a worked example |
+| [Case-study summary](case-study-summary.md), [figures](case-study-figures.md), [consistency](case-study-consistency.md) | Case-study blocks, figure rules and the audit |
+| [Data charts](data-charts.md) | Public data charts; example in `../content/data/_example/` |
+| [MCP server install](mcp/INSTALL.md), [exposure stages](mcp/EXPOSURE.md) | Client set-up and rollout of the public MCP server |
+| [Agent-readable site](agent-readable-site.md) and its [baseline](agent-readable-status.md) | `llms.txt`, sitemap dates and the public reports list |
+| [Sloshing corrections](sloshing-corrections-register.md) | Corrections made to the sloshing reports |
+| [Repository structure](standards/repo-structure.md) | Allowed top-level paths and the checker |
 
-## Routing Shortcuts
+The site runs on Vercel. `DNS_CONFIGURATION.md` describes the earlier GitHub Pages set-up and is out of date.
 
-| Work type | Start here |
-|---|---|
-| Root pages | `../content/*.html` and `../*.html` |
-| Blog posts | `../content/blog/` and `../blog/` |
-| Case studies | `../content/case-studies/` and `../case-studies/` |
-| Calculators | `../content/calculators/`, `../calculators/`, and `../assets/js/` |
-| Scripts and generated data | `../scripts/`, `../config/`, and `../assets/data/` |
-| Tests | `../tests/python/` and `../tests/js/` |
-| Public data charts | `data-charts.md`, `../assets/js/data-chart.js` and `../content/data/_example/` |
-| MCP server install and rollout | `mcp/INSTALL.md`, `mcp/EXPOSURE.md` and `../mcp-server/README.md` |
-
-Page metadata rules, audit commands and an authoring example are in
-[the SEO metadata contract](seo-metadata.md).
-
-For full routing detail, use `maps/aceengineer-website-operator-map.md`.
-
-For additive case-study blocks and a worked example, use
-[the case-study summary template](case-study-summary.md).
-
-For generated text guides, sitemap dates and the public reports register, see
-[Agent-readable site interface](agent-readable-site.md) and its
-[measured baseline](agent-readable-status.md).
-
-## Retired Navigation
-
-Historical product-doc and earlier deployment references are not active
-routing authority. Current work should route through `AGENTS.md`, `README.md`,
-this file, and the operator map.
-
-## Validation
-
-Run the routing-surface guard after changing trusted docs or navigation:
+## Check after a docs change
 
 ```bash
 uv run pytest tests/docs -k routing_surfaces

@@ -1,0 +1,9 @@
+{
+  "guidance": ["DNV-ST-N001 (Dec 2023) §11.13.3 Table 11-18","One tug outside ice","No length, dynamic or class check","unless agreed benign"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["continuous_bollard_pull_t","towing_area"]},
+    "$.continuous_bollard_pull_t": {"type":"number","minimum":0.1,"maximum":1000,"unit":"tonnes-force"},
+    "$.towing_area": {"type":"string","enum":["benign","other"]},
+    "$.selected_mbl_t": {"type":"number","minimum":0.1,"maximum":10000,"unit":"tonnes-force"}
+  }
+}

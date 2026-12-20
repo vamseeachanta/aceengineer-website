@@ -1,6 +1,10 @@
 # MCP acceptance questions
 
-Give the client only the `question` for each `id` in [questions.json](questions.json). Keep the answer key out of the session. Save one attempt per line in a UTF-8 JSON Lines file. Use anonymous labels for the software and the model. Keep real transcripts outside the public repository.
+Give the client only the `question` for each `id` in the files in [questions/](questions/). Keep the answer key out of the session. Save one attempt per line in a UTF-8 JSON Lines file. Use anonymous labels for the software and the model. Keep real transcripts outside the public repository.
+
+## Question files and ids
+
+Each file in `questions/` holds an array of questions; [questions.js](questions.js) reads the files in sorted file-name order. Q01 to Q43 keep the ids they had in the single file used before: Q01 to Q30 in `00-catalog.json`, Q31 to Q42 in `01-traps.json` and Q43 in `semisub_stability.json`. The two group files take no new questions. A new tool adds `questions/<tool>.json`; each question in it calls that tool and has the id `<tool>-1`, `<tool>-2` and so on in file order, so questions added for different tools cannot collide. A note on how a question is graded goes in its `trap.behavior`, not in this file. `tests/js/mcp-acceptance.test.js` checks the ids, the file names and that every tool has a question.
 
 ## Transcript format
 
@@ -43,7 +47,7 @@ Run the offline tests with `npm test -- --runInBand --runTestsByPath tests/js/mc
 
 ## Discovery check
 
-Run `node tests/mcp-acceptance/discovery.js` from the repository root. Supply another source directory as the first argument to measure that version. The script counts the whole JSON reply to `tools/list` with request ID 1. It adds the instruction string from `initialize` or `server/discover`. The combined limit is 48,000 characters.
+Run `node tests/mcp-acceptance/discovery.js` from the repository root. Supply another source directory as the first argument to measure that version. The script counts the whole JSON reply to `tools/list` with request ID 1. It adds the instruction string from `initialize` or `server/discover`. The combined limit is 48,000 characters plus 1,300 for each tool added after #421 (`ebba42f`); [list-limit.js](list-limit.js) computes it from the tool modules, and the script prints it and fails above it. The table records the measurements made for #421.
 
 | Protocol | Version | List | Instructions | Total |
 | --- | --- | ---: | ---: | ---: |
@@ -52,7 +56,7 @@ Run `node tests/mcp-acceptance/discovery.js` from the repository root. Supply an
 | 2026-07-28 | Main at `d63432a` | 97,428 | 2,480 | 99,908 |
 | 2026-07-28 | Short list | 47,278 | 471 | 47,749 |
 
-The field baseline in [mcp-discovery.json](../js/fixtures/mcp-discovery.json) comes from main. Run the command with the reference directory followed by `--fields` to reproduce it. The test expands local references and compares each input, unit, constraint and stated default. It checks method references and warnings separately.
+The field baselines in [mcp-discovery/](../js/fixtures/mcp-discovery/), one file per tool, come from main at `d63432a` for the tools listed then; a later tool adds its own file. Run the command with the reference directory followed by `--fields` to reproduce them, or `--fields=<tool>` to print the file for one tool, whose `guidance` phrases are written by hand. The test expands local references and compares each input, unit, constraint and stated default. It checks method references and warnings separately.
 
 ## Answer key review against main at `d63432a`
 

@@ -1,0 +1,9 @@
+AceEngineer plugin licence proposal
+Draft for owner approval. This file grants no permission.
+
+The proposed MIT licence (https://opensource.org/license/mit) would cover
+only the files in plugins/aceengineer/ and their packaged copies.
+
+The proposal excludes the website, server, calculation code, data and standards.
+The owner must approve the scope and copyright notice and replace this proposal
+with the approved licence before distribution.

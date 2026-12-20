@@ -154,7 +154,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(json.id).toBe(1);
     expect(json.result.protocolVersion).toBe('2025-06-18');
     expect(json.result.capabilities).toEqual({ tools: { listChanged: false } });
-    expect(json.result.serverInfo).toMatchObject({ name: 'aceengineer', version: '1.0.0' });
+    expect(json.result.serverInfo).toMatchObject({ name: 'aceengineer', version: require('../../package.json').version });
     expect(json.result.instructions).toContain(NOTICE);
     expect(json.result.instructions).toContain('pipe collapse pressure without ovality');
     expect(json.result.instructions).toContain('DNV-RP-F101 Part B remaining burst capacity');
@@ -189,6 +189,8 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     const files = fs.readdirSync(path.join(ROOT, 'mcp-server', 'tools')).filter(f => f.endsWith('.js') && f !== 'common.js');
     expect(tools).toHaveLength(files.length);
     for (const tool of tools) {
+      expect(tool.title).toMatch(/\S/);
+      expect(tool.name.length).toBeLessThanOrEqual(64);
       expect(tool.inputSchema.type).toBe('object');
       expect(tool.inputSchema.additionalProperties).toBe(false);
       expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
@@ -1345,13 +1347,17 @@ describe('deployment and client configuration files', () => {
     expect(marketplace.name).toBe('aceengineer');
     expect(marketplace.owner.name).toBeTruthy();
     const entry = marketplace.plugins.find(p => p.name === 'aceengineer');
-    expect(entry.source).toBe('./plugins/aceengineer');
+    expect(entry.source).toEqual({
+      source: 'git-subdir', url: 'https://github.com/vamseeachanta/aceengineer-website.git',
+      path: 'plugins/aceengineer', ref: 'main',
+    });
     const plugin = readJson('plugins/aceengineer/.claude-plugin/plugin.json');
     expect(plugin.name).toBe('aceengineer');
+    expect(plugin.documentationUrl).toBe('https://www.aceengineer.com/mcp/');
     for (const manifest of [entry, plugin]) {
       // The tool list is generated; the manifests point at it instead of repeating it.
       expect(manifest.description).toMatch(/read-only.*offshore, pipeline, mooring, fatigue, cost and production screening/i);
-      expect(manifest.description).toContain('https://www.aceengineer.com/mcp/');
+      expect(manifest.description).toBe(require('../../package.json').description);
       for (const tool of TOOLS) expect(manifest.description).not.toContain(tool.name);
     }
     const mcp = readJson('plugins/aceengineer/.mcp.json');

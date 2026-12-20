@@ -1,0 +1,37 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "aceengineer",
+  "version": "1.0.0",
+  "description": "Read-only offshore, pipeline, mooring, fatigue, cost and production screening tools.",
+  "author": {
+    "name": "AceEngineer",
+    "url": "https://www.aceengineer.com/"
+  },
+  "homepage": "https://www.aceengineer.com/mcp/",
+  "repository": "https://github.com/vamseeachanta/aceengineer-website",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "AceEngineer",
+        "shortDescription": "Offshore and pipeline checks",
+        "longDescription": "Read-only offshore, pipeline, mooring, fatigue, cost and production screening tools. Engineers can check sling loads, pipe expansion and weather windows. Each result includes the method, references, assumptions and limits. Use public inputs. Verify screening results with a qualified engineer before use.",
+        "developerName": "AceEngineer",
+        "category": "Productivity",
+        "capabilities": [
+          "Read"
+        ],
+        "websiteURL": "https://www.aceengineer.com/mcp/",
+        "supportURL": "https://www.aceengineer.com/contact.html",
+        "privacyPolicyURL": "https://www.aceengineer.com/mcp/#privacy",
+        "termsOfServiceURL": "https://www.aceengineer.com/mcp/terms/",
+        "defaultPrompt": [
+          "Find the tension in each of two identical legs carrying a centered 100 kN load at 30 degrees from vertical.",
+          "Find the free growth of a 1000 m pipe heated by 50 °C with an expansion coefficient of 0.000012 per °C.",
+          "Find drag per metre on a 0.5 m diameter cylinder in a 2 m/s current. Use a drag coefficient of 1.05."
+        ],
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}

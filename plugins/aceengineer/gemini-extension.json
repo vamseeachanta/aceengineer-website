@@ -1,7 +1,7 @@
 {
   "name": "aceengineer",
   "version": "1.0.0",
-  "description": "Read-only offshore, pipeline, mooring, fatigue, cost and production screening tools from AceEngineer. The current tool list is at https://www.aceengineer.com/mcp/.",
+  "description": "Read-only offshore, pipeline, mooring, fatigue, cost and production screening tools.",
   "mcpServers": {
     "aceengineer": {
       "httpUrl": "https://www.aceengineer.com/api/mcp"

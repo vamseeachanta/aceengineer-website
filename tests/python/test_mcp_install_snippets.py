@@ -1,4 +1,4 @@
-"""Client snippets in docs/mcp/INSTALL.md parse, name the live URL and leave the tool count to tools/list."""
+"""INSTALL.md examples match the packages and leave the tool count to tools/list."""
 
 import json
 import re
@@ -30,7 +30,7 @@ def blocks(text):
 def server_urls(config):
     """Return the URL of each server in a client configuration."""
     servers = config.get("mcpServers") or config.get("mcp_servers") or {}
-    return [entry.get("url") or entry.get("httpUrl") for entry in servers.values()]
+    return [entry.get("url") or entry.get("httpUrl") or entry.get("serverUrl") for entry in servers.values()]
 
 
 def live_url():
@@ -48,6 +48,12 @@ def snippet_problems(text, url):
         except ValueError as error:  # both decode errors derive from ValueError
             problems.append(f"{lang} block {number} does not parse: {error}")
             continue
+        if "plugins" in config:
+            # The local OpenAI marketplace points to a folder. Its mcp.json supplies the URL.
+            entries = [(item.get("name"), item.get("source")) for item in config["plugins"]]
+            if entries != [("aceengineer", {"source": "local", "path": "./plugins/aceengineer"})]:
+                problems.append(f"{lang} block {number} has the wrong marketplace source")
+            config = json.loads((PLUGIN / "mcp.json").read_text(encoding="utf-8"))
         found = server_urls(config)
         if not found or any(item != url for item in found):
             problems.append(f"{lang} block {number} names {found}, not {url}")
@@ -74,6 +80,14 @@ def test_snippets_parse_and_name_the_live_url(install):
     assert snippet_problems(install, live_url()) == []
 
 
+def test_antigravity_snippet_matches_the_native_plugin(install):
+    native = json.loads((PLUGIN / "mcp_config.json").read_text(encoding="utf-8"))
+    assert native in [json.loads(body) for lang, body in blocks(install) if lang == "json"]
+    assert f"agy mcp add --type http aceengineer {live_url()}" in install
+    assert "~/.gemini/config/mcp_config.json" in install
+    assert ".agents/mcp_config.json" in install
+
+
 def test_no_hand_kept_tool_count(install):
     # The count and the tool list are generated from the tool modules
     # (mcp-server/catalog.js), so a new tool edits no shared file. INSTALL.md
@@ -90,9 +104,12 @@ def test_no_hand_kept_tool_count(install):
 @pytest.mark.parametrize(
     ("old", "new", "message"),
     [
-        ('"type": "http",', '"type": "http"', "json block 1 does not parse"),
-        ('url = "https', "url = https", "toml block 2 does not parse"),
-        ('"httpUrl": "https://www.', '"httpUrl": "https://', "json block 3 names"),
+        ("./plugins/aceengineer", "./wrong", "json block 1 has the wrong marketplace source"),
+        ('"type": "http",', '"type": "http"', "json block 2 does not parse"),
+        ('url = "https', "url = https", "toml block 3 does not parse"),
+        ('"httpUrl": "https://www.', '"httpUrl": "https://', "json block 5 names"),
+        ('"serverUrl": "https://www.', '"serverUrl": "https://', "json block 4 names"),
+        ("--type http aceengineer https://www.", "--type http aceengineer https://", "text names https://aceengineer.com/api/mcp"),
         ("--url https://www.", "--url https://", "text names https://aceengineer.com/api/mcp"),
     ],
 )

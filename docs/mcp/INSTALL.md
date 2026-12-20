@@ -8,13 +8,38 @@ Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, s
 | Claude Code without a claude.ai login, or per project | `/plugin install` or `claude mcp add` | [2](#2-claude-code) |
 | Claude Desktop | The same claude.ai connector | [3](#3-claude-desktop) |
 | OpenAI Codex CLI | `codex mcp add` or `~/.codex/config.toml` | [4](#4-openai-codex-cli) |
-| Gemini CLI | `gemini mcp add`, `~/.gemini/settings.json` or the extension | [5](#5-gemini-cli) |
+| Antigravity CLI | `agy mcp add` or the Google package | [Antigravity](#antigravity-cli) |
+| Gemini CLI (Code Assist) | `gemini mcp add`, `~/.gemini/settings.json` or the extension | [5](#5-gemini-cli) |
 | ChatGPT on the web (Business, Enterprise, Edu) | Add a custom MCP server under Plugins | [6](#6-chatgpt) |
+| Local package tests | Assemble the three folders | [Packages](#local-package-tests) |
 | Any other MCP client | Remote Streamable HTTP URL | [7](#7-generic-mcp-client) |
 
 After any install, ask: "Using the AceEngineer tools, find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical." The expected answer is 57.735 kN per leg. [EXAMPLES.md](EXAMPLES.md) has a worked prompt and result for every tool. To check the server itself, run `npm run mcp:smoke` from a clone of this repository, with Node 18 or later ([8](#8-check-the-server)).
 
-Keys and menu paths were checked on 19 Dec 2026 against the documents cited under each section. Re-check them when a client changes its settings screens.
+These instructions follow the vendor guides and command help checked on 19 Dec 2026. The directory listings are pending. Choose one connection route per client.
+
+## Local package tests
+
+Run `node scripts/mcp-pack.js "$TMPDIR/aceengineer"` from the repository root with Node 20 or later. Use a new output path. The command creates three independent folders. Preserve the dotfiles when copying them. See [SUBMISSION.md](SUBMISSION.md) for the release checks.
+
+- **Claude Code**. Run `claude --plugin-dir "$TMPDIR/aceengineer/anthropic"` to test the local bundle. The marketplace in section 2 points to `main` and will only fetch these changes after release.
+- **ChatGPT desktop and Codex**. Copy the `openai` folder to `plugins/aceengineer` in a test project. In the project root, merge the entry below into `.agents/plugins/marketplace.json`. Restart the client, select the local marketplace in Plugins and install AceEngineer. The current package uses `plugin.json` and `mcp.json` at its root. Older Codex reads `.codex-plugin/plugin.json` and `.mcp.json`.
+- **Google**. The `google` folder contains both the Gemini extension and the Antigravity plugin. Follow the instructions for your client below.
+
+Use this [local marketplace format](https://developers.openai.com/plugins/build/plugins) for the OpenAI package.
+
+```json
+{
+  "name": "local-engineering",
+  "interface": { "displayName": "Local engineering" },
+  "plugins": [{
+    "name": "aceengineer",
+    "source": { "source": "local", "path": "./plugins/aceengineer" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+    "category": "Productivity"
+  }]
+}
+```
 
 ## 1. claude.ai custom connector
 
@@ -28,26 +53,28 @@ Free, Pro, Max or Ultra plan:
 4. Sign-in: choose **No sign-in**. Leave OAuth client and request headers empty. Leave **Advanced > Transport** unchanged.
 5. Click **Add**. In a chat, open **+**, find AceEngineer under **Connectors** and turn it on.
 
-Team or Enterprise plan: an Owner adds the connector once at **Organization settings > Connectors** (<https://claude.ai/admin-settings/connectors>), with **Add custom connector**, type **Web**, the same URL and **No sign-in**. Members then open <https://claude.ai/customize/connectors/yours> and click **Connect** on the entry labelled custom. Free plans allow one custom connector.
+On Team or Enterprise plans, an Owner adds the connector once at **Organization settings > Connectors** (<https://claude.ai/admin-settings/connectors>), with **Add custom connector**, type **Web**, the same URL and **No sign-in**. Members then open <https://claude.ai/customize/connectors/yours> and click **Connect** on the entry labelled custom. An Enterprise member with permission to manage organization libraries can also add it. Free plans allow one custom connector. Submission to the [public directory](https://claude.com/docs/directory/publish) requires a paid plan.
 
 Claude Code: run `/mcp` in a session. The server appears in the claude.ai section. Connectors load only when Claude Code is logged in with a claude.ai subscription. They do not load when `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `apiKeyHelper`, a cloud provider or a `claude setup-token` token supplies the credential. In those cases use section 2.
 
 From a terminal, Claude Code v2.1.330 or later can create the same account connector: `claude mcp add --web aceengineer https://www.aceengineer.com/api/mcp`. Complete the step it opens in claude.ai. The `--web` flag needs a claude.ai sign-in on a paid plan (`claude mcp add --help`, v2.1.353); on a Free plan add the connector in the browser as above.
 
-Do not also install the plugin from section 2 in an account that has the connector. Claude Code would list every tool twice.
+Use one route. If the tools appear twice, remove the duplicate entry.
 
 Sources: [Add a connector that isn't in the directory](https://claude.com/docs/connectors/custom/remote-mcp), [Claude Code MCP: Use MCP servers from claude.ai](https://code.claude.com/docs/en/mcp#use-mcp-servers-from-claude-ai).
 
 ## 2. Claude Code
 
-Plugin. Run both commands inside a Claude Code session:
+After release, run both commands inside a Claude Code session.
 
 ```text
-/plugin marketplace add vamseeachanta/aceengineer-website
+/plugin marketplace add https://raw.githubusercontent.com/vamseeachanta/aceengineer-website/main/.claude-plugin/marketplace.json
 /plugin install aceengineer@aceengineer
 ```
 
-The plugin contributes `plugins/aceengineer/.mcp.json`:
+The [direct marketplace URL](https://code.claude.com/docs/en/plugins/marketplace-reference#marketplace-sources) fetches only the catalog file. The `git-subdir` entry then fetches `plugins/aceengineer` from `main`. The `owner/repo` shorthand can download the whole website when registering the marketplace.
+
+The plugin contributes `plugins/aceengineer/.mcp.json`.
 
 ```json
 {
@@ -80,7 +107,7 @@ Source: [Add a connector that isn't in the directory](https://claude.com/docs/co
 
 ## 4. OpenAI Codex CLI
 
-Command:
+For the shared ChatGPT and Codex bundle, see [Local package tests](#local-package-tests). To connect directly, run this command.
 
 ```bash
 codex mcp add aceengineer --url https://www.aceengineer.com/api/mcp
@@ -97,7 +124,41 @@ Do not set `bearer_token_env_var`, `http_headers` or `command` for this server. 
 
 Check: `codex mcp list` in a terminal, or `/mcp` in the Codex TUI, lists `aceengineer`.
 
-Sources: [Codex: Model Context Protocol](https://developers.openai.com/codex/mcp). Keys were confirmed against the Codex source, [`codex-rs/config/src/mcp_types.rs`](https://github.com/openai/codex/blob/main/codex-rs/config/src/mcp_types.rs) and [`codex-rs/cli/src/mcp_cmd.rs`](https://github.com/openai/codex/blob/main/codex-rs/cli/src/mcp_cmd.rs), because the documentation host was not reachable from the build environment.
+See [Codex MCP configuration](https://developers.openai.com/codex/mcp) and [OpenAI plugin packaging](https://developers.openai.com/plugins/build/plugins).
+
+## Antigravity CLI
+
+On 18 June 2026, Google moved individual free access and Google AI Pro and Ultra users from Gemini CLI to Antigravity CLI. [Google’s transition notice](https://github.com/google-gemini/gemini-cli#readme) lists the Code Assist users who can still use Gemini CLI.
+
+The direct command adds or updates the user configuration. Put flags before the server name. `agy mcp add --help` also confirms that the CLI detects HTTPS URLs automatically. No header is required.
+
+```bash
+agy mcp add --type http aceengineer https://www.aceengineer.com/api/mcp
+agy mcp list
+```
+
+Alternatively, merge this entry from `plugins/aceengineer/mcp_config.json` into `~/.gemini/config/mcp_config.json` for all projects or `.agents/mcp_config.json` in one trusted workspace.
+
+```json
+{
+  "mcpServers": {
+    "aceengineer": {
+      "serverUrl": "https://www.aceengineer.com/api/mcp"
+    }
+  }
+}
+```
+
+Antigravity reads `serverUrl` or `url` for Streamable HTTP. It rejects Gemini’s `httpUrl` and the old SSE transport. Open `/mcp` to confirm the server is connected and inspect the tools.
+
+To test the packaged plugin instead, use the [assembled folder](#local-package-tests). Antigravity reads `.antigravity-plugin/plugin.json` and the root `mcp_config.json`. Check the plugin section in `/mcp`.
+
+```bash
+agy plugin install "$TMPDIR/aceengineer/google"
+agy plugin list
+```
+
+See Google’s [MCP setup](https://antigravity.google/docs/mcp/), [migration guide](https://antigravity.google/docs/cli/gcli-migration/) and [plugin guide](https://antigravity.google/docs/build-plugins/).
 
 ## 5. Gemini CLI
 
@@ -107,7 +168,7 @@ Command (`--scope user` writes `~/.gemini/settings.json`; the default, project s
 gemini mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp
 ```
 
-Or merge into `~/.gemini/settings.json`. The `httpUrl` key below works in every Gemini CLI release; 0.74.1 calls it deprecated and prefers `"url": "https://www.aceengineer.com/api/mcp", "type": "http"`, which works too:
+Or merge this entry into `~/.gemini/settings.json`. The `httpUrl` key also works with older Gemini CLI releases. Version 0.74.1 deprecates it in favour of `url` with `type` set to `http`.
 
 ```json
 {
@@ -119,24 +180,23 @@ Or merge into `~/.gemini/settings.json`. The `httpUrl` key below works in every 
 }
 ```
 
-Or install the extension in this repository, `plugins/aceengineer/gemini-extension.json`, which declares the same server. Run in a terminal, not inside a Gemini session:
+To test the extension, use the [assembled Google folder](#local-package-tests) from a terminal. Review the folder before accepting the trust prompt.
 
 ```bash
-git clone --depth 1 https://github.com/vamseeachanta/aceengineer-website
-gemini extensions install ./aceengineer-website/plugins/aceengineer
+gemini extensions install "$TMPDIR/aceengineer/google"
 ```
 
-The installer asks whether to trust the folder; answer `y`. Install from the cloned folder, not from the GitHub URL: Gemini CLI looks for the manifest at the root of a repository. The install is a copy, so the clone can be deleted afterwards. Use one route only. If `settings.json` also defines `aceengineer`, that entry takes precedence over the extension.
+If you already have a checkout, `gemini extensions install ./plugins/aceengineer` also works from its root. The website repository URL will not work as an extension source. Gemini looks for `gemini-extension.json` at the repository root. A separate public repository, the `gemini-cli-extension` topic and a versioned release are pending. An entry in `settings.json` takes precedence over the extension.
 
 Do not set `"type": "sse"`: this server does not serve the older SSE transport. Releases before the `type` key read a bare `url` as SSE, so on an older Gemini CLI use `httpUrl`. Gemini CLI 0.74.1 reads a bare `url` as Streamable HTTP. MCP servers are switched off in a folder Gemini does not trust; `gemini mcp list` then shows the server as Disabled. Leave `trust` at its default, `false`, so Gemini asks before each tool call.
 
 Check: `gemini mcp list` in a terminal, or `/mcp` in a session, shows `aceengineer` as CONNECTED with every tool in the [/mcp page](https://www.aceengineer.com/mcp/) list.
 
-Sources: [Gemini CLI: extension reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/extensions/reference.md), [Gemini CLI: MCP servers](https://geminicli.com/docs/tools/mcp-server/), read from its source file [`docs/tools/mcp-server.md`](https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md) because the documentation host was not reachable from the build environment.
+See the [extension reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/extensions/reference.md), [release guide](https://geminicli.com/docs/extensions/releasing/) and [Gemini MCP settings](https://geminicli.com/docs/tools/mcp-server/).
 
 ## 6. ChatGPT
 
-OpenAI offers custom MCP servers in ChatGPT on the web for Business, Enterprise and Edu workspaces, not in the mobile apps. An administrator may have to create the connection. Developer mode is not needed.
+For the desktop package use [Local package tests](#local-package-tests). On the web, Business admins and owners can add a custom server. Enterprise and Edu admins can also authorize selected members to create connections. Developer mode is not needed.
 
 1. Open <https://chatgpt.com/plugins>, select the plus button and then **Add custom MCP server**.
 2. Name: `AceEngineer`. Under **Connection**, enter `https://www.aceengineer.com/api/mcp`. The server needs no authentication.
@@ -192,6 +252,7 @@ For every reference case rather than one per tool, run `node scripts/mcp-live-ch
 |---|---|
 | Tools appear twice in Claude Code | Both the claude.ai connector and the plugin or `claude mcp add` entry are active. Remove one. |
 | Connector missing in Claude Code | Claude Code is not logged in with a claude.ai subscription, or `disableClaudeAiConnectors` is set. Use section 2. |
+| Antigravity does not show the server | Verify the `mcp_config.json` location and `serverUrl`. Restart the server from `/mcp`. |
 | Gemini shows DISCONNECTED | On an older Gemini CLI, an entry with `url` and no `type` is read as SSE. Change it to `httpUrl`. Also check that the entry does not set `"type": "sse"`. |
 | Gemini shows Disabled | The current folder is not trusted. Run `gemini` in it once and trust the folder, or add it with `/permissions`. |
 | HTTP 429 | More than 300 requests in a minute from one address. Wait 60 seconds. |

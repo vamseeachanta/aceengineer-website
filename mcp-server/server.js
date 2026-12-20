@@ -30,7 +30,7 @@ const TOOL_BY_NAME = new Map(TOOLS.map(tool => [tool.name, tool]));
 const SERVER_INFO = {
   name: 'aceengineer',
   title: 'AceEngineer engineering tools',
-  version: '1.0.0',
+  version: require('../package.json').version,
   websiteUrl: 'https://www.aceengineer.com/mcp/',
 };
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';

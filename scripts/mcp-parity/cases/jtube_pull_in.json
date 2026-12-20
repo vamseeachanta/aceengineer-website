@@ -1,0 +1,631 @@
+{
+ "tool": "jtube_pull_in",
+ "ported_from": [
+  "digitalmodel.marine_ops.installation.jtube_pull_in.jtube_pull_in",
+  "digitalmodel.marine_ops.installation.jtube_pull_in.check_bending"
+ ],
+ "not_compared": "warnings. A case without a verdict has no bending_utilisation and no bending_pass_fail: digitalmodel then returns not_evaluated, or check_bending is not called.",
+ "outputs": {
+  "top_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "components_kn.back_tension": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "components_kn.submerged_weight": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "components_kn.straight_friction": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "components_kn.bend_friction": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "path_length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "rise_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "max_bend_contact_kn_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "peak_bending_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "bending_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "bending_pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: digitalmodel within_allowable as PASS and exceeds_allowable as FAIL"
+  },
+  "segments[].length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "segments[].rise_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "segments[].start_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "segments[].end_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "segments[].weight_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "segments[].friction_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "segments[].max_contact_kn_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "segments[].radius_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "segments[].product_radius_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "segments[].curvature_1_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "segments[].bending_moment_knm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "segments[].bending_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "segments[].contact_switch_inclinations_deg[]": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to the last bit on the same closed form, converted from radians"
+  },
+  "segments[].segment": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: index of the path piece"
+  },
+  "segments[].kind": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: straight, and digitalmodel arc as bend"
+  },
+  "segments[].line_section": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: name as given"
+  },
+  "segments[].intrados_contact": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: boolean"
+  },
+  "segments[].extrados_contact": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: boolean"
+  }
+ },
+ "cases": [
+  {
+   "label": "digitalmodel hand calculation, 100 MPa allowable: passes",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   }
+  },
+  {
+   "label": "the same pull, 70 MPa allowable: fails",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 70,
+    "allowable_basis": "made-up example value"
+   }
+  },
+  {
+   "label": "no friction: back tension plus weight times rise",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   }
+  },
+  {
+   "label": "weightless 90 degree wrap: the capstan relation",
+   "arguments": {
+    "path": [
+     {
+      "kind": "bend",
+      "radius_m": 4,
+      "start_inclination_deg": 0,
+      "end_inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 7,
+      "submerged_weight_kn_m": 0,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.2,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 100,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   }
+  },
+  {
+   "label": "product, pull head and wire in a tube with a dogleg",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 5,
+      "inclination_deg": 45
+     },
+     {
+      "kind": "bend",
+      "radius_m": 4,
+      "start_inclination_deg": 45,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 50,
+      "inclination_deg": 90
+     },
+     {
+      "kind": "bend",
+      "radius_m": 6,
+      "start_inclination_deg": 90,
+      "end_inclination_deg": 45
+     },
+     {
+      "kind": "bend",
+      "radius_m": 6,
+      "start_inclination_deg": 45,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "riser",
+      "length_m": 20,
+      "submerged_weight_kn_m": 0.8,
+      "outer_diameter_m": 0.35,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 120
+     },
+     {
+      "name": "pull head",
+      "length_m": 2,
+      "submerged_weight_kn_m": 4.6
+     },
+     {
+      "name": "wire",
+      "length_m": 88,
+      "submerged_weight_kn_m": 0.1
+     }
+    ],
+    "friction_coefficient": 0.2,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 10,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.225,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 12,
+    "allowable_basis": "made-up example value"
+   }
+  },
+  {
+   "label": "the line changes sides inside the bend",
+   "arguments": {
+    "path": [
+     {
+      "kind": "bend",
+      "radius_m": 4,
+      "start_inclination_deg": 45,
+      "end_inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "riser",
+      "length_m": 20,
+      "submerged_weight_kn_m": 0.8,
+      "outer_diameter_m": 0.35,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 120
+     }
+    ],
+    "friction_coefficient": 0.2,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 0.5,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.225,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 12,
+    "allowable_basis": "made-up example value"
+   }
+  },
+  {
+   "label": "line on the outer side of the bend only",
+   "arguments": {
+    "path": [
+     {
+      "kind": "bend",
+      "radius_m": 50,
+      "start_inclination_deg": 0,
+      "end_inclination_deg": 40
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 3,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.1,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 1,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   }
+  },
+  {
+   "label": "floating line",
+   "arguments": {
+    "path": [
+     {
+      "kind": "bend",
+      "radius_m": 4,
+      "start_inclination_deg": 0,
+      "end_inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 7,
+      "submerged_weight_kn_m": -0.5,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.3,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 10,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   }
+  },
+  {
+   "label": "wire only in the bend: bending not evaluated",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "wire",
+      "length_m": 60,
+      "submerged_weight_kn_m": 0.1
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 100,
+    "allowable_basis": "made-up example value"
+   }
+  },
+  {
+   "label": "no allowable given: no verdict",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value"
+   }
+  },
+  {
+   "label": "allowable less than one part in 1e9 below the stress: at the limit, passes",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 74.35201571426147,
+    "allowable_basis": "made-up example value"
+   }
+  },
+  {
+   "label": "allowable one part in 1e6 below the stress: fails",
+   "arguments": {
+    "path": [
+     {
+      "kind": "straight",
+      "length_m": 10,
+      "inclination_deg": 30
+     },
+     {
+      "kind": "bend",
+      "radius_m": 5,
+      "start_inclination_deg": 30,
+      "end_inclination_deg": 90
+     },
+     {
+      "kind": "straight",
+      "length_m": 20,
+      "inclination_deg": 90
+     }
+    ],
+    "line": [
+     {
+      "name": "product",
+      "length_m": 40,
+      "submerged_weight_kn_m": 1,
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.25,
+      "bending_stiffness_kn_m2": 500
+     }
+    ],
+    "friction_coefficient": 0.25,
+    "friction_basis": "made-up example value",
+    "back_tension_kn": 20,
+    "back_tension_basis": "made-up example value",
+    "radial_clearance_m": 0.1,
+    "radial_clearance_basis": "made-up example value",
+    "allowable_bending_stress_mpa": 74.35194139942172,
+    "allowable_basis": "made-up example value"
+   }
+  }
+ ]
+}

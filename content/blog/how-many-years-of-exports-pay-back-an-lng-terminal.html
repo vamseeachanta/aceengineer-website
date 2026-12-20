@@ -1,0 +1,496 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How long the fixed export fee takes to repay the cost of building an LNG export terminal, and what fee a twenty-year contract needs.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="How many years of exports pay back an LNG terminal">
+    <meta property="og:description" content="How long the fixed export fee takes to repay the cost of building an LNG export terminal, and what fee a twenty-year contract needs.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/how-many-years-of-exports-pay-back-an-lng-terminal.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How many years of exports pay back an LNG terminal">
+    <meta name="twitter:description" content="How long the fixed export fee takes to repay the cost of building an LNG export terminal, and what fee a twenty-year contract needs.">
+
+    <title>How many years of exports pay back an LNG terminal | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": "https://www.aceengineer.com/blog/how-many-years-of-exports-pay-back-an-lng-terminal.html#article",
+    "headline": "How many years of exports pay back an LNG terminal",
+    "description": "How long the fixed export fee takes to repay the cost of building an LNG export terminal, and what fee a twenty-year contract needs.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-18",
+    "dateModified": "2026-12-18",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/how-many-years-of-exports-pay-back-an-lng-terminal.html",
+    "isPartOf": {
+        "@type": "CreativeWorkSeries",
+        "name": "LNG export terminals"
+    },
+    "articleSection": "Energy Street · Megaprojects",
+    "wordCount": "623"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "How many years of exports pay back an LNG terminal",
+            "item": "https://www.aceengineer.com/blog/how-many-years-of-exports-pay-back-an-lng-terminal.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-lng-series-reset">#ae-lng-series :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-lng-series{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-lng-series:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-lng-series[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-lng-series *{box-sizing:border-box}
+#ae-lng-series{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-lng-series a{color:var(--link);text-underline-offset:.13em}
+#ae-lng-series .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-lng-series .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-lng-series .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-lng-series h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-lng-series h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-lng-series h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-lng-series ul,#ae-lng-series ol{padding-left:1.4em}
+#ae-lng-series li{margin:.3em 0}
+#ae-lng-series li ul{margin:.2em 0}
+#ae-lng-series .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-lng-series .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-lng-series .summary h3{margin-top:12px}
+#ae-lng-series figure{margin:22px 0}
+#ae-lng-series .fig-scroll{overflow-x:auto}
+#ae-lng-series svg.chart{display:block;width:100%;min-width:780px;height:auto;border:1px solid var(--line)}
+#ae-lng-series figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-lng-series .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-lng-series table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-lng-series caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-lng-series th,#ae-lng-series td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-lng-series th:first-child,#ae-lng-series td:first-child{text-align:left}
+#ae-lng-series td.t,#ae-lng-series th.t{text-align:left}
+#ae-lng-series thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-lng-series tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-lng-series .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-lng-series .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-lng-series .masthead-line{margin:2px 0 6px}
+#ae-lng-series .tagline{margin:.4rem 0 1.6rem;text-align:center}
+#ae-lng-series .series-line{margin:.8em 0}
+#ae-lng-series .signoff{margin-top:1.2em}
+#ae-lng-series .rm{--dk-rim:var(--navy);--dk-core:#2BB2A6;--dk-surface:var(--bg);--dk-tint:var(--band);--dk-line:var(--line);--dk-kick:var(--teal);--dk-head:var(--navy);--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+#ae-lng-series .rm h2{margin-bottom:.5em}
+#ae-lng-series .rm-cat{margin:0 0 .4em;font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-lng-series .rm-c{position:relative;margin:0;font-family:system-ui,sans-serif;border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-lng-series .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px;background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-lng-series .rm-c:last-child::before{display:none}
+#ae-lng-series .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-lng-series .rm-h{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+#ae-lng-series .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px;flex:none}
+#ae-lng-series .rm .rm-h .ic{margin:-22px 0 0}
+#ae-lng-series .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-lng-series .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-lng-series .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-lng-series .rm-k{font-weight:700;color:var(--dk-kick);margin:0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em}
+#ae-lng-series .rm-c ul{margin:.2em 0 0;padding-left:1.1em}
+#ae-lng-series .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4}
+#ae-lng-series .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-lng-series .rm-now .rm-k{color:var(--dk-on-now)}
+#ae-lng-series .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-lng-series .rm-now li{font-size:.98em}
+#ae-lng-series .rm-now a{color:var(--dk-on-now)}
+#ae-lng-series .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:640px){
+#ae-lng-series .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-lng-series .rm-c{padding-top:8px}
+#ae-lng-series .rm .ic,#ae-lng-series .rm .rm-h .ic{margin:0}
+#ae-lng-series .rm-c::before,#ae-lng-series .rm-c:not(:first-child)::after{display:none}
+}
+#ae-lng-series .follow{margin-top:28px}
+#ae-lng-series svg .c-bg{fill:var(--bg)}
+#ae-lng-series svg .c-band{fill:var(--band)}
+#ae-lng-series svg .c-ink{fill:var(--ink)}
+#ae-lng-series svg .c-mut{fill:var(--muted)}
+#ae-lng-series svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-lng-series svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-lng-series svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-lng-series svg .hit{fill:transparent}
+#ae-lng-series svg .m-us{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-lng-series svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-lng-series svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-lng-series svg .open{fill:var(--bg);stroke-width:2}
+#ae-lng-series svg .m-us.open{stroke:var(--s1)}
+#ae-lng-series svg .m-au.open{stroke:var(--s2)}
+#ae-lng-series svg .m-ot.open{stroke:var(--s3)}
+#ae-lng-series svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-lng-series svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-lng-series svg .l-us{stroke:var(--s1)}
+#ae-lng-series svg .l-au{stroke:var(--s2)}
+#ae-lng-series svg .l-ot{stroke:var(--s3)}
+#ae-lng-series svg .pt:hover .hit{fill:var(--grid)}
+#ae-lng-series svg .t-lo{fill:var(--s1)}
+#ae-lng-series svg .f-us{fill:var(--s1)}
+#ae-lng-series svg .f-ot{fill:var(--s3)}
+#ae-lng-series svg .t-hi{fill:var(--s2)}
+#ae-lng-series svg .pt:hover .t-lo,#ae-lng-series svg .pt:hover .t-hi{opacity:.85}
+#ae-lng-series svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-lng-series svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-lng-series svg .b-track{fill:var(--track)}
+#ae-lng-series svg .b-bar{fill:var(--teal)}
+#ae-lng-series svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-lng-series svg .c-arrow{fill:var(--ink2)}
+#ae-lng-series svg .m-sea{fill:var(--band)}
+#ae-lng-series svg .m-land{fill:var(--track);stroke:var(--box-line);stroke-width:.5}
+#ae-lng-series svg .m-frame{fill:none;stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 2}
+#ae-lng-series svg .bb-op{fill:var(--s1);fill-opacity:.55;stroke:var(--s1);stroke-width:1.2}
+#ae-lng-series svg .bb-fid{fill:var(--s2);fill-opacity:.5;stroke:var(--s2);stroke-width:2}
+#ae-lng-series svg .bb-pre{fill:none;stroke:var(--s3);stroke-width:2;stroke-dasharray:4 2.5}
+#ae-lng-series svg .bb-dot{fill:var(--ink)}
+#ae-lng-series svg .bb-key{fill:none;stroke:var(--ink2);stroke-width:1.2}
+#ae-lng-series svg .pt:hover .bb-op,#ae-lng-series svg .pt:hover .bb-fid{fill-opacity:.85}
+#ae-lng-series svg .g-dot{fill:var(--s2);stroke:var(--bg);stroke-width:1.5}
+#ae-lng-series svg .q50{stroke:var(--ink);stroke-width:2}
+#ae-lng-series svg .q80{stroke:var(--ink);stroke-width:2;stroke-dasharray:5 3}
+#ae-lng-series svg .gate{fill:var(--note-bg);stroke:var(--teal);stroke-width:1.5}
+#ae-lng-series svg .site{fill:none;stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:6 4}
+#ae-lng-series svg .sea{fill:var(--band);stroke:none}
+#ae-lng-series svg .wall{stroke:var(--navy);stroke-width:4}
+#ae-lng-series svg .tank{fill:var(--box);stroke:var(--box-line);stroke-width:1.5}
+#ae-lng-series svg .jetty{stroke:var(--ink2);stroke-width:4}
+#ae-lng-series svg .ship{fill:var(--box-line)}
+#ae-lng-series svg .stk-a{fill:var(--teal);fill-opacity:.35;stroke:var(--bg);stroke-width:1}
+#ae-lng-series svg .stk-b{fill:var(--s1);fill-opacity:.3;stroke:var(--bg);stroke-width:1}
+#ae-lng-series svg .mk circle{fill:var(--navy)}
+#ae-lng-series svg .mk text{fill:var(--bg);font-weight:700;font-size:12px}
+#ae-lng-series .workflow{border:1px solid var(--line);background:var(--band);padding:4px 18px 10px;margin:18px 0}
+#ae-lng-series .workflow h2{border:0;margin-top:10px;padding-top:0;font-size:19px}
+#ae-lng-series .workflow ol{font:15px/1.5 system-ui,sans-serif}
+#ae-lng-series details.data{margin:8px 0 18px;font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series details.data summary{cursor:pointer;color:var(--link)}
+#ae-lng-series pre.run{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--band);border:1px solid var(--line);padding:10px 12px;overflow-x:auto;white-space:pre}
+@media print{
+#ae-lng-series figure,#ae-lng-series table{break-inside:avoid}
+#ae-lng-series h2{break-after:avoid}
+}
+#ae-lng-series .answer{font:600 19px/1.45 system-ui,sans-serif;border-left:4px solid var(--teal);background:var(--note-bg);padding:12px 16px;margin:14px 0 18px}
+#ae-lng-series svg.info{min-width:0;max-width:560px;margin:0 auto}
+#ae-lng-series svg .i-dark{fill:var(--navy)}
+#ae-lng-series svg .i-mid{fill:var(--teal);fill-opacity:.62}
+#ae-lng-series svg .i-lite{fill:var(--track);stroke:var(--ink2);stroke-width:1}
+#ae-lng-series svg .i-open{fill:var(--bg);stroke:var(--ink2);stroke-width:1}
+#ae-lng-series svg .i-on{fill:var(--bg)}
+#ae-lng-series .rm a{overflow-wrap:break-word}
+</style>
+</head>
+<body class="theme-page">
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-lng-series" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Megaprojects · LNG export terminals, Part 5</p>
+<p class="small">18 Dec 2026</p>
+<h1>How many years of exports pay back an LNG terminal</h1>
+<p class="masthead-line small masthead"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
+
+<p class="tagline label">Make engineering enjoyable again</p>
+
+<p class="answer">About 12 to 19 years of exports pay back a typical new US terminal at the fees in the public record, before any return on the money. To earn 8% a year within a 20-year contract, the fee would have to be about USD 3.47 per MMBtu.</p>
+
+<!-- gen:fig-info-5 -->
+<figure id="figure-1" class="info-fig">
+<div class="fig-scroll"><svg class="chart info" viewBox="0 0 360 426" role="img" aria-labelledby="i5-t i5-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14">
+<title id="i5-t">Figure 1. The fee decides the payback: years of exports needed at each fixed fee, and the fee a 20-year contract needs</title>
+<desc id="i5-d">Years of exports that repay an 11.8 billion dollar, 10 mtpa plant, before discounting: 18.7 years at a fee of 2.25 dollars per MMBtu, 13.6 years at a fee of 2.75 dollars per MMBtu, 12.0 years at a fee of 3.00 dollars per MMBtu. To repay within a 20 year contract the fee must be 2.16 with no return on the money and 3.47 with 8% a year; the public fees run from 2.25 to 3.00.</desc>
+<rect class="c-bg" width="360" height="426"/>
+<text class="c-ink" x="12.0" y="26.0" font-size="17" font-weight="700">The fee decides how fast an</text>
+<text class="c-ink" x="12.0" y="47.0" font-size="17" font-weight="700">LNG terminal pays back</text>
+<text class="c-ink" x="12.0" y="72.0" font-weight="700">Years to repay USD 11.8 bn, no return</text>
+<line class="q80" x1="300.0" x2="300.0" y1="96" y2="198"/>
+<text class="c-mut" x="348.0" y="91.0" text-anchor="end">20-year contract ends</text>
+<text class="c-ink" x="12.0" y="118.0">USD 2.25</text>
+<g class="pt"><title>Fee USD 2.25 per MMBtu: 18.7 years</title><rect class="i-mid" x="100.0" y="102.0" width="186.8" height="22.0"/></g>
+<text class="c-ink" x="348.0" y="118.0" text-anchor="end" font-weight="700">18.7</text>
+<text class="c-ink" x="12.0" y="150.0">USD 2.75</text>
+<g class="pt"><title>Fee USD 2.75 per MMBtu: 13.6 years</title><rect class="i-dark" x="100.0" y="134.0" width="136.3" height="22.0"/></g>
+<text class="c-ink" x="348.0" y="150.0" text-anchor="end" font-weight="700">13.6</text>
+<text class="c-ink" x="12.0" y="182.0">USD 3.00</text>
+<g class="pt"><title>Fee USD 3.00 per MMBtu: 12.0 years</title><rect class="i-mid" x="100.0" y="166.0" width="120.1" height="22.0"/></g>
+<text class="c-ink" x="348.0" y="182.0" text-anchor="end" font-weight="700">12.0</text>
+<text class="c-mut" x="12.0" y="214.0">Fixed fee per MMBtu of LNG</text>
+<line class="c-grid" x1="12" x2="348" y1="228" y2="228"/>
+<text class="c-ink" x="12.0" y="250.0" font-weight="700">Fee needed to repay in 20 years</text>
+<text class="c-ink" x="145.9" y="274.0" text-anchor="middle">public fees, 2.25 to 3.00</text>
+<g class="pt"><title>Public fixed fees: USD 2.25 to 3.00 per MMBtu</title><rect class="i-lite" x="72.8" y="281.0" width="146.2" height="22.0"/></g>
+<line class="c-base" x1="24" x2="336" y1="303" y2="303"/>
+<g class="pt"><title>Fee needed, money back only: USD 2.16 per MMBtu</title><path class="i-dark" d="M55.3 306l8 14h-16z"/></g>
+<line class="q50" x1="55.3" x2="55.3" y1="320" y2="336"/>
+<text class="c-ink" x="12.0" y="354.0" font-size="17" font-weight="700">USD 2.16</text>
+<text class="c-ink" x="12.0" y="372.0">money back only</text>
+<g class="pt"><title>Fee needed, with 8% a year: USD 3.47 per MMBtu</title><path class="i-dark" d="M310.3 306l8 14h-16z"/></g>
+<line class="q50" x1="310.3" x2="310.3" y1="320" y2="336"/>
+<text class="c-ink" x="348.0" y="354.0" text-anchor="end" font-size="17" font-weight="700">USD 3.47</text>
+<text class="c-ink" x="348.0" y="372.0" text-anchor="end">with 8% a year</text>
+<text class="c-mut" x="12.0" y="400.0">An 8% return needs a higher fee than the</text>
+<text class="c-mut" x="12.0" y="418.0">public Sabine Pass range.</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. The fee decides the payback: years of exports needed at each fixed fee, and the fee a 20-year contract needs</p>
+Typical 10 mtpa plant at USD 11.8 billion, with 90% of output under contract and operations and maintenance at USD 0.81 per MMBtu <a href="#ref-128">[128]</a>. Fees: the lowest and highest at Sabine Pass <a href="#ref-129">[129]</a> and the IGU assumption <a href="#ref-121">[121]</a>. The 8% is this article's assumption. No tax, interest or time to build. Calculation: <a href="#ref-101">[101]</a>; workings in <a href="lng-series-appendix-c-operating-cost-exports-and-payback.html#table-c2">Table C2</a>.</figcaption>
+</figure>
+<!-- /gen:fig-info-5 -->
+
+<p class="series-line">Part 5 of the series LNG export terminals. Each part stands alone; the <a href="#road">series list</a> is at the end.</p>
+
+<h2 id="income">What counts as income</h2>
+<p>A US LNG terminal sells a service: it turns the buyer's gas into liquid. The buyer pays for the gas and fuel, at 115% of the Henry Hub price, and a fixed fee on top <a href="#ref-128">[128]</a>. The gas money passes through, so payback depends on the fixed fee. Public fees at Sabine Pass run from USD 2.25 to 3.00 per MMBtu (million British thermal units) <a href="#ref-129">[129]</a>. The International Gas Union assumes USD 2.75 for current US contracts <a href="#ref-121">[121]</a>.</p>
+
+<h2 id="sum">The sum, step by step</h2>
+<p>Take a plant that makes 10 million tonnes a year and costs USD 11.8 billion, the middle estimate of a cost model fitted to 34 public projects.</p>
+<ol>
+<li>Output is 520 million MMBtu a year. With 90% under contract, 468 million MMBtu earn the fee.</li>
+<li>At USD 2.75, the fee brings in about USD 1.29 billion a year.</li>
+<li>Operations and maintenance take USD 0.81 per MMBtu on all output, about USD 0.42 billion <a href="#ref-128">[128]</a>.</li>
+<li>That leaves about USD 0.87 billion. Divide 11.8 by 0.87, and the answer is 13.6 years.</li>
+</ol>
+<p>At USD 2.25 the same sum gives 18.7 years, and at USD 3.00 it gives 12.0.</p>
+
+<h2 id="running">Running cost is the small part</h2>
+<p>Running the plant costs about USD 1.4 per MMBtu, gas excluded. Of that, about USD 0.57 is fuel, which the buyer's 115% is meant to cover, and the rest is labour, maintenance and insurance. <a href="#figure-2">Figure 2</a> sets this beside the fee. The build costs more than 15 years of running the plant, which is why the fixed fee is mostly a charge for construction.</p>
+
+<!-- gen:fig-opex -->
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 370" role="img" aria-labelledby="fo-t fo-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="fo-t">Figure 2. Operating cost of a US Gulf Coast terminal per MMBtu of LNG, set against the fee that pays for the plant</title>
+<desc id="fo-d">Horizontal bars in US dollars per MMBtu. Fuel and shrink: 0.57; Operations and maintenance: 0.81; Operating cost, gas excluded: 1.38; Check: Cheniere O&amp;M 2024: 0.80; Check: Venture Global O&amp;M 2025: 0.69; Fixed fee in US contracts: 2.25 to 3.00; Levelised cost with capital: 2.56.</desc>
+<rect class="c-bg" width="760" height="370"/>
+<line class="c-grid" x1="300.0" x2="300.0" y1="34" y2="320"/>
+<text class="c-mut" x="300.0" y="338.0" text-anchor="middle">0.0</text>
+<line class="c-grid" x1="360.0" x2="360.0" y1="34" y2="320"/>
+<text class="c-mut" x="360.0" y="338.0" text-anchor="middle">0.5</text>
+<line class="c-grid" x1="420.0" x2="420.0" y1="34" y2="320"/>
+<text class="c-mut" x="420.0" y="338.0" text-anchor="middle">1.0</text>
+<line class="c-grid" x1="480.0" x2="480.0" y1="34" y2="320"/>
+<text class="c-mut" x="480.0" y="338.0" text-anchor="middle">1.5</text>
+<line class="c-grid" x1="540.0" x2="540.0" y1="34" y2="320"/>
+<text class="c-mut" x="540.0" y="338.0" text-anchor="middle">2.0</text>
+<line class="c-grid" x1="600.0" x2="600.0" y1="34" y2="320"/>
+<text class="c-mut" x="600.0" y="338.0" text-anchor="middle">2.5</text>
+<line class="c-grid" x1="660.0" x2="660.0" y1="34" y2="320"/>
+<text class="c-mut" x="660.0" y="338.0" text-anchor="middle">3.0</text>
+<line class="c-grid" x1="720.0" x2="720.0" y1="34" y2="320"/>
+<text class="c-mut" x="720.0" y="338.0" text-anchor="middle">3.5</text>
+<text class="c-ink" x="510.0" y="360.0" text-anchor="middle">USD per MMBtu of LNG loaded</text>
+<text class="c-ink" x="300.0" y="22.0" font-weight="600">Operating cost (gas excluded)</text>
+<rect class="t-lo" x="500.0" y="12" width="14" height="12" rx="2"/>
+<text class="c-ink" x="520.0" y="22.0">fuel</text>
+<rect class="b-bar" x="560.0" y="12" width="14" height="12" rx="2"/>
+<text class="c-ink" x="580.0" y="22.0">O&amp;M</text>
+<rect class="t-hi" x="630.0" y="12" width="14" height="12" rx="2"/>
+<text class="c-ink" x="650.0" y="22.0">capital</text>
+<text class="c-ink" x="288.0" y="55.0" text-anchor="end">Fuel and shrink</text>
+<text class="c-mut" x="288.0" y="70.0" text-anchor="end" font-size="11">14% of feed gas at Henry Hub USD 3.52</text>
+<g class="pt"><title>Fuel and shrink: USD 0.57 per MMBtu</title>
+<rect class="t-lo" x="300.0" y="46" width="68.8" height="20" rx="2"/>
+</g>
+<text class="c-ink" x="374.8" y="61.0">0.57</text>
+<text class="c-ink" x="288.0" y="95.0" text-anchor="end">Operations and maintenance</text>
+<text class="c-mut" x="288.0" y="110.0" text-anchor="end" font-size="11">Cheniere 2025, all its plants</text>
+<g class="pt"><title>Operations and maintenance: USD 0.81 per MMBtu</title>
+<rect class="b-bar" x="300.0" y="86" width="97.2" height="20" rx="2"/>
+</g>
+<text class="c-ink" x="403.2" y="101.0">0.81</text>
+<text class="c-ink" x="288.0" y="135.0" text-anchor="end" font-weight="600">Operating cost, gas excluded</text>
+<text class="c-mut" x="288.0" y="150.0" text-anchor="end" font-size="11">sum of the two above</text>
+<g class="pt"><title>Operating cost, gas excluded: USD 1.38 per MMBtu</title>
+<rect class="t-lo" x="300.0" y="126" width="68.8" height="20" rx="2"/>
+<rect class="b-bar" x="368.8" y="126" width="97.2" height="20" rx="2"/>
+</g>
+<text class="c-ink" x="472.0" y="141.0">1.38</text>
+<text class="c-ink" x="288.0" y="175.0" text-anchor="end">Check: Cheniere O&amp;M 2024</text>
+<text class="c-mut" x="288.0" y="190.0" text-anchor="end" font-size="11">same basis, a year earlier</text>
+<g class="pt"><title>Check: Cheniere O&amp;M 2024: USD 0.80 per MMBtu</title>
+<rect class="b-bar" x="300.0" y="166" width="95.8" height="20" rx="2"/>
+</g>
+<text class="c-ink" x="401.8" y="181.0">0.80</text>
+<text class="c-ink" x="288.0" y="215.0" text-anchor="end">Check: Venture Global O&amp;M 2025</text>
+<text class="c-mut" x="288.0" y="230.0" text-anchor="end" font-size="11">Calcasieu Pass and Plaquemines</text>
+<g class="pt"><title>Check: Venture Global O&amp;M 2025: USD 0.69 per MMBtu</title>
+<rect class="b-bar" x="300.0" y="206" width="82.7" height="20" rx="2"/>
+</g>
+<text class="c-ink" x="388.7" y="221.0">0.69</text>
+<text class="c-ink" x="288.0" y="255.0" text-anchor="end">Fixed fee in US contracts</text>
+<text class="c-mut" x="288.0" y="270.0" text-anchor="end" font-size="11">Sabine Pass SPAs; pays for the plant</text>
+<g class="pt"><title>Fixed fee in US contracts: USD 2.25 to 3.00 per MMBtu</title>
+<rect class="t-hi" x="570.0" y="246" width="90.0" height="20" rx="2"/>
+</g>
+<text class="c-ink" x="666.0" y="261.0">2.25 to 3.00</text>
+<text class="c-ink" x="288.0" y="295.0" text-anchor="end">Levelised cost with capital</text>
+<text class="c-mut" x="288.0" y="310.0" text-anchor="end" font-size="11">North America, operating plants (GECF)</text>
+<g class="pt"><title>Levelised cost with capital: USD 2.56 per MMBtu</title>
+<rect class="t-hi" x="300.0" y="286" width="307.2" height="20" rx="2"/>
+</g>
+<text class="c-ink" x="613.2" y="301.0">2.56</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Operating cost of a US Gulf Coast terminal per MMBtu of LNG, set against the fee that pays for the plant</p>
+Operating cost excludes the gas itself. Fuel and shrink: EIA's estimate that about 14% of feed gas is used in liquefaction <a href="#ref-131">[131]</a>, valued at the 2025 Henry Hub average <a href="#ref-125">[125]</a>. Operations and maintenance: operating and maintenance expense divided by LNG loaded, from Cheniere's 2025 annual report <a href="#ref-128">[128]</a> and Venture Global's 2025 results <a href="#ref-130">[130]</a>; Cheniere's figure covers all its plants, its regas terminal and pipelines. Fixed fees: the Sabine Pass sale and purchase agreements <a href="#ref-129">[129]</a>. Levelised cost: GECF's capacity-weighted median for operating North American plants, which includes the return on capital <a href="#ref-132">[132]</a>. Calculation: digitalmodel export economics <a href="#ref-101">[101]</a>.</figcaption>
+</figure>
+<!-- /gen:fig-opex -->
+
+<h2 id="return">Money back is different from a return</h2>
+<p>Owners and lenders want more than their money back. At 8% a year, a rate assumed here for illustration, none of the three fees repays the build within 20 years. At USD 3.00 it takes 42 years; at the lower fees it never does, because the yearly cash is less than 8% of the build cost. A 20-year contract would need about USD 3.47.</p>
+
+<!-- gen:fig-payback -->
+<figure id="figure-3">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 350" role="img" aria-labelledby="fp-t fp-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="fp-t">Figure 3. How many years of exports pay back the build: cumulative cash to the plant owner from the fixed fee</title>
+<desc id="fp-d">Line chart, cumulative cash in 2026 US dollars, billions, against years of operation, starting at minus 11.8 billion. Not discounted. fee USD 2.25: pays back in 18.7 years; fee USD 2.75: pays back in 13.6 years; fee USD 3.00: pays back in 12.0 years.</desc>
+<rect class="c-bg" width="760" height="350"/>
+<line class="c-grid" x1="70.0" x2="640.0" y1="300.0" y2="300.0"/>
+<text class="c-mut" x="62.0" y="304.0" text-anchor="end">−12</text>
+<line class="c-grid" x1="70.0" x2="640.0" y1="262.9" y2="262.9"/>
+<text class="c-mut" x="62.0" y="266.9" text-anchor="end">−8</text>
+<line class="c-grid" x1="70.0" x2="640.0" y1="225.7" y2="225.7"/>
+<text class="c-mut" x="62.0" y="229.7" text-anchor="end">−4</text>
+<line class="c-base" x1="70.0" x2="640.0" y1="188.6" y2="188.6"/>
+<text class="c-mut" x="62.0" y="192.6" text-anchor="end">0</text>
+<line class="c-grid" x1="70.0" x2="640.0" y1="151.4" y2="151.4"/>
+<text class="c-mut" x="62.0" y="155.4" text-anchor="end">4</text>
+<line class="c-grid" x1="70.0" x2="640.0" y1="114.3" y2="114.3"/>
+<text class="c-mut" x="62.0" y="118.3" text-anchor="end">8</text>
+<line class="c-grid" x1="70.0" x2="640.0" y1="77.1" y2="77.1"/>
+<text class="c-mut" x="62.0" y="81.1" text-anchor="end">12</text>
+<line class="c-grid" x1="70.0" x2="640.0" y1="40.0" y2="40.0"/>
+<text class="c-mut" x="62.0" y="44.0" text-anchor="end">16</text>
+<text class="c-mut" x="70.0" y="318.0" text-anchor="middle">0</text>
+<text class="c-mut" x="184.0" y="318.0" text-anchor="middle">5</text>
+<text class="c-mut" x="298.0" y="318.0" text-anchor="middle">10</text>
+<text class="c-mut" x="412.0" y="318.0" text-anchor="middle">15</text>
+<text class="c-mut" x="526.0" y="318.0" text-anchor="middle">20</text>
+<text class="c-mut" x="640.0" y="318.0" text-anchor="middle">25</text>
+<text class="c-ink" x="355.0" y="340.0" text-anchor="middle">Years of exports after start-up</text>
+<text class="c-mut" x="12.0" y="26.0">Cumulative cash, 2026 USD billion (not discounted)</text>
+<g class="pt"><title>Fee USD 2.25 per MMBtu: pays back in 18.7 years</title><polyline fill="none" class="l-ot" stroke-width="3" points="70.0,298.1 92.8,292.3 115.6,286.4 138.4,280.5 161.2,274.7 184.0,268.8 206.8,262.9 229.6,257.1 252.4,251.2 275.2,245.3 298.0,239.5 320.8,233.6 343.6,227.7 366.4,221.9 389.2,216.0 412.0,210.1 434.8,204.3 457.6,198.4 480.4,192.5 503.2,186.7 526.0,180.8 548.8,174.9 571.6,169.1 594.4,163.2 617.2,157.3 640.0,151.5"/></g>
+<text class="c-ink" x="648.0" y="155.5" font-size="12">USD 2.25 fee</text>
+<circle class="bb-dot" cx="495.8" cy="188.6" r="4"/>
+<text class="c-ink" x="495.8" y="178.6" text-anchor="middle" font-size="12">18.7 y</text>
+<g class="pt"><title>Fee USD 2.75 per MMBtu: pays back in 13.6 years</title><polyline fill="none" class="l-us" stroke-width="3" points="70.0,298.1 92.8,290.1 115.6,282.1 138.4,274.0 161.2,266.0 184.0,257.9 206.8,249.9 229.6,241.9 252.4,233.8 275.2,225.8 298.0,217.7 320.8,209.7 343.6,201.7 366.4,193.6 389.2,185.6 412.0,177.5 434.8,169.5 457.6,161.5 480.4,153.4 503.2,145.4 526.0,137.4 548.8,129.3 571.6,121.3 594.4,113.2 617.2,105.2 640.0,97.2"/></g>
+<text class="c-ink" x="648.0" y="101.2" font-size="12">USD 2.75 fee</text>
+<circle class="bb-dot" cx="380.7" cy="188.6" r="4"/>
+<text class="c-ink" x="380.7" y="164.6" text-anchor="middle" font-size="12">13.6 y</text>
+<g class="pt"><title>Fee USD 3.00 per MMBtu: pays back in 12.0 years</title><polyline fill="none" class="l-au" stroke-width="3" points="70.0,298.1 92.8,289.0 115.6,279.9 138.4,270.8 161.2,261.6 184.0,252.5 206.8,243.4 229.6,234.3 252.4,225.1 275.2,216.0 298.0,206.9 320.8,197.8 343.6,188.6 366.4,179.5 389.2,170.4 412.0,161.3 434.8,152.1 457.6,143.0 480.4,133.9 503.2,124.7 526.0,115.6 548.8,106.5 571.6,97.4 594.4,88.2 617.2,79.1 640.0,70.0"/></g>
+<text class="c-ink" x="648.0" y="74.0" font-size="12">USD 3.00 fee</text>
+<circle class="bb-dot" cx="343.7" cy="188.6" r="4"/>
+<text class="c-ink" x="343.7" y="150.6" text-anchor="middle" font-size="12">12.0 y</text>
+<text class="c-mut" x="383.5" y="292.0" font-size="12">Lines start at minus the build cost, USD 11.8 bn</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. How many years of exports pay back the build: cumulative cash to the plant owner from the fixed fee</p>
+Each line starts at the build cost at start-up and adds the yearly cash in Table C2. Fees are the lowest and highest Sabine Pass fees <a href="#ref-129">[129]</a> and IGU's assumed fee <a href="#ref-121">[121]</a>. Not discounted; discounted values are in Table C2. Calculation: <a href="#ref-101">[101]</a>.</figcaption>
+</figure>
+<!-- /gen:fig-payback -->
+
+<p>Older plants had an easier sum. Sabine Pass Trains 1 to 4 cost about USD 12 billion in 2014 money for 18 million tonnes a year <a href="#ref-90">[90]</a>, and earn about USD 2.3 billion a year in fixed fees <a href="#ref-129">[129]</a>. That is about five years of fees, before running cost. The build cost per tonne has risen from about USD 670 in 2014 money to about 1,180 in 2026 dollars. The fees in the public record have not followed it.</p>
+
+<h2 id="gap">What closes the gap in practice</h2>
+<ul>
+<li><strong>More output.</strong> Plants often run above their rated capacity.</li>
+<li><strong>Uncontracted cargoes.</strong> Selling the remaining 10% in Europe at 2025 average prices would add about USD 0.4 billion a year after gas and shipping.</li>
+<li><strong>Higher fees.</strong> New contracts may carry more than the Sabine Pass range, but their fees are not public.</li>
+</ul>
+<p>Other things push the other way. This sum leaves out tax, interest and the two and a half to seven years US plants took from decision to first LNG. Cost growth counts too: the median growth in North America, 8%, would add about USD 0.9 billion to the build and about one year to the payback.</p>
+<p>So the fee and the build cost have to be read together. A low fee can work on an old, cheap plant and fail on a new one. The inputs, the payback table and the code are in <a href="lng-series-appendix-c-operating-cost-exports-and-payback.html#s7-payback">Appendix C</a>.</p>
+
+<!-- gen:road -->
+<section class="rm smap" id="road" aria-labelledby="road-h">
+<h2 id="road-h">LNG export terminals: the series</h2>
+<ol class="rm-row">
+<li class="rm-c rm-now"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><circle class="ic-fill" cx="22" cy="22" r="9"/></g></svg><p class="rm-k"><strong>This part</strong></p></div>
+<ul><li aria-current="page">Part 5: How many years of exports pay back an LNG terminal.</li></ul></li>
+<li class="rm-c rm-next"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k"><strong>The other parts</strong></p></div>
+<ul><li><a href="lng-export-terminals-megaproject-cost-and-constraints.html">Part 1: One LNG export terminal in one picture: what it costs, what it earns and when it pays back</a></li>
+<li><a href="what-an-lng-export-terminal-costs.html">Part 2: What an LNG export terminal costs per tonne of capacity</a></li>
+<li><a href="what-gets-an-lng-terminal-built.html">Part 3: What gets an LNG terminal built: buyers, permits, lenders and builders</a></li>
+<li><a href="where-us-lng-goes-and-what-a-cargo-is-worth.html">Part 4: Where US LNG goes and what one cargo is worth</a></li></ul></li>
+<li class="rm-c rm-next"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k"><strong>Later</strong></p></div>
+<ul><li>Part 6: Why LNG terminals overrun: a reference class from public projects; in preparation.</li>
+<li>Part 7: What an LNG terminal looks like: typical designs; in preparation.</li>
+<li>Part 8: Choosing the solution: onshore, nearshore or floating; train size; modular or stick-built; planned.</li>
+<li>Part 9: The sanctioned pipeline: what comes online from 2027; planned.</li></ul></li>
+</ol>
+<p class="rm-cat"><strong>The details.</strong> <a href="lng-series-appendix-a-construction-cost-and-overruns.html">Appendix A: Construction cost, overruns and the cost tool</a> · <a href="lng-series-appendix-b-projects-maps-and-limits.html">Appendix B: Projects, maps and what limits a project</a> · <a href="lng-series-appendix-c-operating-cost-exports-and-payback.html">Appendix C: Operating cost, exports and payback</a> · <a href="lng-series-appendix-d-method-limits-and-sources.html">Appendix D: Method, limits and the full source list</a></p>
+</section>
+<!-- /gen:road -->
+
+<p class="signoff">Revised 18 Dec 2026</p>
+
+<section aria-labelledby="references">
+<h2 id="references">Sources</h2>
+<!-- gen:refs -->
+<ol class="refs">
+<li id="ref-90" value="90">worldenergydata, "Megaprojects: LNG export terminals": project table megaprojects_lng_export_terminals.csv with its sources file (66 projects), the site, operating-plant and pre-FID tables, and the reference-class and map export module lng_reference_class.py, read 17 December 2026 (commit 91b2b036), and the LNG trade, price, shipping and fee tables lng_trade_observations.csv and lng_trade_sources.csv with their module lng_trade.py (commit a02ee606). <a href="https://github.com/vamseeachanta/worldenergydata/tree/a02ee606dab3c5c4aa330005615741d024df6ea6/data/modules/cost/curated">https://github.com/vamseeachanta/worldenergydata/tree/a02ee606dab3c5c4aa330005615741d024df6ea6/data/modules/cost/curated</a>. Accessed 17 December 2026.</li>
+<li id="ref-101" value="101">digitalmodel, LNG terminal cost method (economics/lng_terminal_cost.py), liquefaction train energy balance (field_development/lng_train_energy.py) and LNG export economics (economics/lng_export_economics.py, with cited inputs in tests/field_development/data/lng_export_inputs.json), with tests (commit 5a1924aa). <a href="https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_terminal_cost.py">https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_terminal_cost.py</a>; export economics: <a href="https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_export_economics.py">lng_export_economics.py</a>. Results as run on 17 December 2026 are kept with the article: <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/assets/articles/lng-export-terminals-megaproject-cost-and-constraints/data">data folder</a>.</li>
+<li id="ref-121" value="121">IGU, <em>World LNG Report 2026</em>, July 2026: trade and exporters (chapter 3), prices and contract price assumption (chapter 4, Figure 4.1 note), shipping (chapter 6) and conversion factors (Table 9.1). <a href="https://www.datocms-assets.com/146580/1783403747-igu-world-lng-report-2026.pdf">https://www.datocms-assets.com/146580/1783403747-igu-world-lng-report-2026.pdf</a>. Accessed 17 December 2026.</li>
+<li id="ref-125" value="125">EIA, "Henry Hub natural gas spot price", annual series RNGWHHD, dollars per million Btu, release of 16 December 2026. <a href="https://www.eia.gov/dnav/ng/hist/rngwhhda.htm">https://www.eia.gov/dnav/ng/hist/rngwhhda.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-128" value="128">Cheniere Energy, Annual Report on Form 10-K for 2025, filed 26 February 2026: SPA price terms, contracted share, operating and maintenance expense, and LNG volumes loaded. <a href="https://www.sec.gov/Archives/edgar/data/3570/000000357026000005/lng-20251231.htm">https://www.sec.gov/Archives/edgar/data/3570/000000357026000005/lng-20251231.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-129" value="129">Sabine Pass Liquefaction, LLC, Annual Report on Form 10-K for 2014, February 2015: SPA fixed fees and annual fixed-fee revenue for Trains 1 to 4. <a href="https://www.sec.gov/Archives/edgar/data/1499200/000149920015000005/spliq2014form10-k.htm">https://www.sec.gov/Archives/edgar/data/1499200/000149920015000005/spliq2014form10-k.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-130" value="130">Venture Global, "Venture Global reports fourth quarter and full year 2025 results", 2 March 2026. <a href="https://investors.ventureglobal.com/news/news-details/2026/Venture-Global-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx">https://investors.ventureglobal.com/news/news-details/2026/Venture-Global-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx</a>. Accessed 17 December 2026.</li>
+<li id="ref-131" value="131">EIA, "Natural gas deliveries to U.S. LNG export facilities set a record in first-half 2023", Today in Energy, 31 July 2023. <a href="https://www.eia.gov/todayinenergy/detail.php?id=57261">https://www.eia.gov/todayinenergy/detail.php?id=57261</a>. Accessed 17 December 2026.</li>
+<li id="ref-132" value="132">Gas Exporting Countries Forum (GECF), A. Fazeliyanova, "Rising marginal costs in LNG liquefaction", Expert Commentary, May 2026, pp. 6 to 7. <a href="https://www.gecf.org/Portals/0/xBlog/uploads/2026/5/7/2026-05-04MarginalcostliquefactionECFINAL.pdf">https://www.gecf.org/Portals/0/xBlog/uploads/2026/5/7/2026-05-04MarginalcostliquefactionECFINAL.pdf</a>. Accessed 17 December 2026.</li>
+</ol>
+<p class="small">Source numbers are the same on every page of the series. The full list of 134 sources is in <a href="lng-series-appendix-d-method-limits-and-sources.html#references">Appendix D</a>.</p>
+<!-- /gen:refs -->
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

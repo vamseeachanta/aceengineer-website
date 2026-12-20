@@ -48,6 +48,7 @@ rootPath: "../"
     <include src="partials/head-common.html"></include>
     <script src="{{ rootPath }}assets/js/plotly-2.32.0.min.js"></script>
     <script src="{{ rootPath }}assets/js/dnv-c203-sn-engine.js"></script>
+    <script src="{{ rootPath }}assets/js/sn-design-curves-engine.js"></script>
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -80,7 +81,7 @@ rootPath: "../"
             margin-bottom: 20px;
             color: #333;
             font-size: 1.3em;
-            border-bottom: 2px solid #e95420;
+            border-bottom: 2px solid var(--navy);
             padding-bottom: 10px;
         }
         .form-group label {
@@ -94,12 +95,12 @@ rootPath: "../"
             padding: 10px 12px;
         }
         .form-control:focus {
-            border-color: #e95420;
-            box-shadow: 0 0 0 2px rgba(233, 84, 32, 0.1);
+            border-color: var(--navy);
+            box-shadow: 0 0 0 2px var(--tint);
         }
         .btn-calculate {
-            background-color: #e95420;
-            border-color: #e95420;
+            background-color: var(--navy);
+            border-color: var(--navy);
             color: white;
             padding: 12px 30px;
             font-size: 1.1em;
@@ -108,8 +109,8 @@ rootPath: "../"
             margin-top: 10px;
         }
         .btn-calculate:hover {
-            background-color: #c44117;
-            border-color: #c44117;
+            background-color: var(--navy-deep);
+            border-color: var(--navy-deep);
             color: white;
         }
         .result-card {
@@ -178,7 +179,7 @@ rootPath: "../"
         }
         .standard-tag {
             display: inline-block;
-            background: #e95420;
+            background: var(--navy);
             color: white;
             padding: 3px 10px;
             border-radius: 12px;
@@ -199,16 +200,19 @@ rootPath: "../"
             display: block;
             margin-bottom: 5px;
         }
+        .disclaimer li strong {
+            display: inline;
+        }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
     <main id="main">
 
     <!-- Hero Section -->
-    <section class="hero-section" style="padding: 50px 0;">
+    <section class="hero-section calculator-hero">
         <div class="container">
             <div class="row">
                 <div class="col-md-10 col-md-offset-1 text-center">
@@ -231,6 +235,16 @@ rootPath: "../"
     <!-- Calculator Section -->
     <section class="calculator-section">
         <div class="container">
+            <div class="disclaimer" id="correction-note" style="margin-top: 0; margin-bottom: 25px;">
+                <strong>Correction, 19 December 2026</strong>
+                <p>Results taken from this page before this date for BS 7608 and Eurocode 3 should be rerun. The lives were too long, so a pass may become a fail.</p>
+                <ul style="margin-bottom: 0;">
+                    <li><strong>BS 7608.</strong> The page held mean curves in place of the design curves of BS 7608:2014+A1:2015, Table 18. Lives in air were 2.3 to 3.4 times too long, depending on class. Class D at 100 MPa gave 3.99 million cycles; the design curve gives 1.52 million. Lives in seawater were 2.3 to 3.4 times too long with cathodic protection and 1.4 to 2.0 times too long in free corrosion. Class W1 replaces the entry W.</li>
+                    <li><strong>Eurocode 3.</strong> Lives were 4.7 to 5.1 times too long on the m = 3 line. Category 71 at 100 MPa gave 3.49 million cycles; EN 1993-1-9 gives 0.72 million. The seawater options are removed because the standard has no seawater curve.</li>
+                    <li><strong>API RP 2A.</strong> Curve WJ gave lives in air 7.4 times too short at stress ranges of 67 MPa and above, and more than that below. It now follows the 21st edition. Curves X and X' are removed because we hold no source that confirms their values.</li>
+                </ul>
+                <p style="margin: 10px 0 0;">DNV-RP-C203 results are not affected.</p>
+            </div>
             <div class="row">
                 <!-- Input Panel -->
                 <div class="col-md-5">
@@ -261,6 +275,7 @@ rootPath: "../"
                                 <option value="seawater_cp">Seawater with Cathodic Protection</option>
                                 <option value="seawater_fc">Seawater Free Corrosion</option>
                             </select>
+                            <small class="text-muted" id="environment-note" aria-live="polite"></small>
                         </div>
 
                         <hr>
@@ -321,7 +336,7 @@ rootPath: "../"
                         <div class="row">
                             <div class="col-md-6">
                                 <p><strong>Basic S-N Relationship:</strong></p>
-                                <p style="font-size: 1.2em; font-family: monospace; background: #fff; padding: 15px; border-radius: 4px;">
+                                <p class="calculator-equation">
                                     N = a / (S<sup>m</sup>)
                                 </p>
                                 <p class="text-muted">
@@ -334,7 +349,7 @@ rootPath: "../"
                             </div>
                             <div class="col-md-6">
                                 <p><strong>Fatigue Damage (Miner's Rule):</strong></p>
-                                <p style="font-size: 1.2em; font-family: monospace; background: #fff; padding: 15px; border-radius: 4px;">
+                                <p class="calculator-equation">
                                     D = n / N
                                 </p>
                                 <p class="text-muted">
@@ -365,7 +380,7 @@ rootPath: "../"
                 <p style="color: #666; margin-bottom: 20px;">
                     Regression tests cover the 15 DNV-RP-C203 S-N classes in air, seawater with cathodic protection and free corrosion.
                 </p>
-                <a href="../contact.html?vertical=fatigue" class="btn btn-primary btn-lg" style="background-color: #e95420; border-color: #e95420;" onclick="if(typeof gtag!=='undefined'){gtag('event','cta_click',{'event_category':'conversion','cta_text':'Discuss Your Project','cta_location':'calculator_bottom','page_type':'calculator','calculator_name':'fatigue_sn_curve'})}">
+                <a href="../contact.html?vertical=fatigue" class="btn btn-primary btn-lg" onclick="if(typeof gtag!=='undefined'){gtag('event','cta_click',{'event_category':'conversion','cta_text':'Discuss Your Project','cta_location':'calculator_bottom','page_type':'calculator','calculator_name':'fatigue_sn_curve'})}">
                     Discuss Your Project
                 </a>
                 <a href="../case-studies/" class="btn btn-default btn-lg">
@@ -404,48 +419,48 @@ rootPath: "../"
                 },
                 info: 'DNV-RP-C203 provides S-N curves for fatigue analysis of offshore steel structures. The curves account for different weld details, environments, and thickness effects. In air and in seawater with cathodic protection the curves are bilinear: slope m1 up to the knee (10^7 cycles in air, 10^6 with cathodic protection), then m = 5. Free-corrosion curves are single slope, m = 3. Below 10^5 cycles the air and cathodic-protection curves are capped at the B1 curve of the same environment. Parameters: DNV-RP-C203 (2011) Tables 2-1 to 2-3; for these classes the air and cathodic-protection values are unchanged in the 2021 edition.'
             },
+            // Curve values for the sets below are in assets/js/sn-design-curves-engine.js
             api: {
                 name: 'API RP 2A',
                 curves: {
-                    'X': { log_a_air: 14.330, m1: 4.38, log_a_sw: 13.830, m_sw: 4.38, desc: 'Tubular joints, X curve' },
-                    'X-Prime': { log_a_air: 13.480, m1: 3.74, log_a_sw: 12.980, m_sw: 3.74, desc: 'Tubular joints, X\' curve' },
-                    'WJ': { log_a_air: 11.610, m1: 3.0, log_a_sw: 11.210, m_sw: 3.0, desc: 'Weld joints, general' }
+                    'WJ': { desc: 'Tubular joints, hot spot stress' }
                 },
-                info: 'API RP 2A provides guidance for the design of fixed offshore platforms. The X and X\' curves are specifically for tubular welded joints.'
+                info: 'Curve WJ, API RP 2A-WSD, 21st edition with Supplements 1 to 3, Table 5.5.1-1. It applies to welded tubular joints and takes the hot spot stress range. In air the slope is m = 3 to 10^7 cycles, then m = 5. Cathodic protection divides the life on the m = 3 line by 2 and leaves the m = 5 line unchanged. Free corrosion divides the m = 3 life by 3, with no change of slope. Results hold for walls up to 16 mm. For a thicker wall t, multiply the stress range by (t/16)^0.25 first (5.5.2).'
             },
             bs7608: {
                 name: 'BS 7608',
                 curves: {
-                    'B': { log_a_air: 15.3697, m1: 4.0, log_a_sw: 15.0697, m_sw: 4.0, desc: 'Automatic butt welds' },
-                    'C': { log_a_air: 14.0342, m1: 3.5, log_a_sw: 13.7342, m_sw: 3.5, desc: 'Manual butt welds' },
-                    'D': { log_a_air: 12.6007, m1: 3.0, log_a_sw: 12.2007, m_sw: 3.0, desc: 'Cruciform joints' },
-                    'E': { log_a_air: 12.5169, m1: 3.0, log_a_sw: 12.1169, m_sw: 3.0, desc: 'Transverse butt welds' },
-                    'F': { log_a_air: 12.2370, m1: 3.0, log_a_sw: 11.8370, m_sw: 3.0, desc: 'Attachments, non-load-carrying' },
-                    'F2': { log_a_air: 12.1090, m1: 3.0, log_a_sw: 11.7090, m_sw: 3.0, desc: 'Attachments, load-carrying' },
-                    'G': { log_a_air: 11.7525, m1: 3.0, log_a_sw: 11.3525, m_sw: 3.0, desc: 'Fillet welds' },
-                    'W': { log_a_air: 11.5007, m1: 3.0, log_a_sw: 11.1007, m_sw: 3.0, desc: 'Partial penetration welds' }
+                    'B': { desc: 'Automatic butt welds' },
+                    'C': { desc: 'Manual butt welds' },
+                    'D': { desc: 'Cruciform joints' },
+                    'E': { desc: 'Transverse butt welds' },
+                    'F': { desc: 'Attachments, non-load-carrying' },
+                    'F2': { desc: 'Attachments, load-carrying' },
+                    'G': { desc: 'Fillet welds' },
+                    'W1': { desc: 'Partial penetration welds' }
                 },
-                info: 'BS 7608 is a British Standard code of practice for fatigue design and assessment of steel structures.'
+                info: 'Design curves of BS 7608:2014+A1:2015, clause 16.2, Table 18 (mean minus two standard deviations). Free corrosion divides the design life by 3 (clause 16.3.4, Table 20). Cathodic protection divides it by 2.5, the factor for joints other than tubular joints. One slope is used at all lives. Clause 16.4 allows a shallower slope at long life under variable amplitude, so this page gives the shorter life there. No thickness correction is applied; check clause 16.3.2 for thick plates.'
             },
             eurocode: {
                 name: 'Eurocode 3',
                 curves: {
-                    '160': { log_a_air: 13.617, m1: 3.0, log_a_sw: 13.217, m_sw: 3.0, desc: 'Detail category 160' },
-                    '140': { log_a_air: 13.447, m1: 3.0, log_a_sw: 13.047, m_sw: 3.0, desc: 'Detail category 140' },
-                    '125': { log_a_air: 13.294, m1: 3.0, log_a_sw: 12.894, m_sw: 3.0, desc: 'Detail category 125' },
-                    '112': { log_a_air: 13.143, m1: 3.0, log_a_sw: 12.743, m_sw: 3.0, desc: 'Detail category 112' },
-                    '100': { log_a_air: 12.993, m1: 3.0, log_a_sw: 12.593, m_sw: 3.0, desc: 'Detail category 100' },
-                    '90': { log_a_air: 12.843, m1: 3.0, log_a_sw: 12.443, m_sw: 3.0, desc: 'Detail category 90' },
-                    '80': { log_a_air: 12.693, m1: 3.0, log_a_sw: 12.293, m_sw: 3.0, desc: 'Detail category 80' },
-                    '71': { log_a_air: 12.543, m1: 3.0, log_a_sw: 12.143, m_sw: 3.0, desc: 'Detail category 71' },
-                    '63': { log_a_air: 12.393, m1: 3.0, log_a_sw: 11.993, m_sw: 3.0, desc: 'Detail category 63' },
-                    '56': { log_a_air: 12.243, m1: 3.0, log_a_sw: 11.843, m_sw: 3.0, desc: 'Detail category 56' },
-                    '50': { log_a_air: 12.093, m1: 3.0, log_a_sw: 11.693, m_sw: 3.0, desc: 'Detail category 50' },
-                    '45': { log_a_air: 11.943, m1: 3.0, log_a_sw: 11.543, m_sw: 3.0, desc: 'Detail category 45' },
-                    '40': { log_a_air: 11.793, m1: 3.0, log_a_sw: 11.393, m_sw: 3.0, desc: 'Detail category 40' },
-                    '36': { log_a_air: 11.643, m1: 3.0, log_a_sw: 11.243, m_sw: 3.0, desc: 'Detail category 36' }
+                    '160': { desc: 'Detail category 160' },
+                    '140': { desc: 'Detail category 140' },
+                    '125': { desc: 'Detail category 125' },
+                    '112': { desc: 'Detail category 112' },
+                    '100': { desc: 'Detail category 100' },
+                    '90': { desc: 'Detail category 90' },
+                    '80': { desc: 'Detail category 80' },
+                    '71': { desc: 'Detail category 71' },
+                    '63': { desc: 'Detail category 63' },
+                    '56': { desc: 'Detail category 56' },
+                    '50': { desc: 'Detail category 50' },
+                    '45': { desc: 'Detail category 45' },
+                    '40': { desc: 'Detail category 40' },
+                    '36': { desc: 'Detail category 36' }
                 },
-                info: 'Eurocode 3 (EN 1993-1-9) provides detail categories for fatigue assessment of structural steelwork in Europe.'
+                environmentNote: 'EN 1993-1-9 gives no seawater curve, so only air is offered for Eurocode 3.',
+                info: 'EN 1993-1-9: the detail category is the stress range in MPa at 2 x 10^6 cycles. The slope is m = 3 to 5 x 10^6 cycles, then m = 5 for variable amplitude loading. Below the cut-off limit at 10^8 cycles the standard counts no damage; this page still reports the life on the m = 5 line. The values are characteristic: no partial factor is applied. No thickness (size effect) correction is applied; check the detail table. The standard gives no seawater curve, so the seawater options are not offered.'
             }
         };
 
@@ -481,7 +496,31 @@ rootPath: "../"
                 <p>${snCurves[standard].info}</p>
             `;
 
+            updateEnvironmentOptions(standard);
             plotSNCurve();
+        }
+
+        // Offer only the environments the selected standard has curves for
+        function updateEnvironmentOptions(standard) {
+            const select = document.getElementById('environment');
+            const available = standard === 'dnv'
+                ? ['air', 'seawater_cp', 'seawater_fc']
+                : SnDesignCurves.environments(standard);
+            const current = select.value;
+            const labels = {
+                'air': 'In Air',
+                'seawater_cp': 'Seawater with Cathodic Protection',
+                'seawater_fc': 'Seawater Free Corrosion'
+            };
+            select.innerHTML = '';
+            for (const env of available) {
+                const option = document.createElement('option');
+                option.value = env;
+                option.textContent = labels[env];
+                select.appendChild(option);
+            }
+            select.value = available.includes(current) ? current : 'air';
+            document.getElementById('environment-note').textContent = snCurves[standard].environmentNote || '';
         }
 
         // Update environment factor display
@@ -541,24 +580,18 @@ rootPath: "../"
                     curveNote = ' (single slope)';
                 }
             } else {
-                // Get curve parameters
-                const curve = snCurves[standard].curves[curveKey];
-
-                if (environment === 'air') {
-                    log_a = curve.log_a_air;
-                    m = curve.m1;
-                } else if (environment === 'seawater_cp') {
-                    log_a = curve.log_a_sw;
-                    m = curve.m_sw || curve.m1;
+                // API RP 2A, BS 7608 and Eurocode 3 (assets/js/sn-design-curves-engine.js)
+                const r = SnDesignCurves.allowableCycles(standard, curveKey, environment, effectiveStress);
+                log_a = r.log_a;
+                m = r.m;
+                allowableCycles = r.N;
+                if (r.below_cutoff) {
+                    curveNote = ' (segment 2, below the cut-off limit)';
+                } else if (r.bilinear) {
+                    curveNote = r.segment === 1 ? ' (segment 1)' : ' (segment 2)';
                 } else {
-                    // Free corrosion - reduce by additional factor
-                    log_a = curve.log_a_sw - 0.3;
-                    m = curve.m_sw || curve.m1;
+                    curveNote = ' (single slope)';
                 }
-
-                // Calculate allowable cycles: N = 10^(log_a) / S^m
-                const a = Math.pow(10, log_a);
-                allowableCycles = a / Math.pow(effectiveStress, m);
             }
 
             // Calculate damage if cycles provided
@@ -613,34 +646,20 @@ rootPath: "../"
             const standard = document.getElementById('standard').value;
             const curveKey = document.getElementById('curve').value;
             const environment = document.getElementById('environment').value;
-            const curve = snCurves[standard].curves[curveKey];
 
             // Generate S-N curve data
             const stressValues = [];
             const cycleValues = [];
 
-            if (standard === 'dnv') {
-                // Log-spaced stress ranges, 10 to 1000 MPa, so the knee and both segments are drawn
-                for (let i = 0; i <= 240; i += 1) {
-                    const s = Math.pow(10, 1 + i / 120);
-                    const n = DnvC203Sn.allowableCycles(curveKey, environment, s).N;
-                    if (n >= 1e3 && n <= 1e10) {
-                        stressValues.push(s);
-                        cycleValues.push(n);
-                    }
-                }
-            } else {
-                let log_a = environment === 'air' ? curve.log_a_air : curve.log_a_sw;
-                if (environment === 'seawater_fc') log_a -= 0.3;
-                const m = environment === 'air' ? curve.m1 : (curve.m_sw || curve.m1);
-                const a = Math.pow(10, log_a);
-
-                for (let s = 10; s <= 500; s += 5) {
-                    const n = a / Math.pow(s, m);
-                    if (n >= 1e3 && n <= 1e10) {
-                        stressValues.push(s);
-                        cycleValues.push(n);
-                    }
+            // Log-spaced stress ranges, 10 to 1000 MPa, so the knee and both segments are drawn
+            for (let i = 0; i <= 240; i += 1) {
+                const s = Math.pow(10, 1 + i / 120);
+                const n = standard === 'dnv'
+                    ? DnvC203Sn.allowableCycles(curveKey, environment, s).N
+                    : SnDesignCurves.allowableCycles(standard, curveKey, environment, s).N;
+                if (n >= 1e3 && n <= 1e10) {
+                    stressValues.push(s);
+                    cycleValues.push(n);
                 }
             }
 
@@ -649,7 +668,7 @@ rootPath: "../"
                 y: stressValues,
                 mode: 'lines',
                 name: `${curveKey} - ${getEnvironmentName(environment)}`,
-                line: { color: '#e95420', width: 3 }
+                line: { color: 'var(--navy)', width: 3 }
             }];
 
             // Add operating point if provided

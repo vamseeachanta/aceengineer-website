@@ -154,4 +154,22 @@ describe('obsPipeline', () => {
     expect(isFinite(result.utilisation)).toBe(true);
     expect(typeof result.is_stable).toBe('boolean');
   });
+
+  test('forces act on the coated diameter; default case utilisation 0.327 (hand check)', () => {
+    // D = 0.3238 + 2 x 0.003 = 0.3298 m.
+    // Drag 0.5 x 1025 x 0.3298 x 0.9 x 0.5^2 = 38.03 N/m; inertia
+    // pi/4 x 1025 x 0.3298^2 x 3.29 x 0.3 = 86.42 N/m; F_H = 124.45 N/m.
+    // F_L = 38.03 N/m. W_s = 672.91 N/m. U = 124.45 / (0.6 x (672.91 - 38.03)) = 0.3267.
+    // On the steel diameter the same case gave 0.3164 (before 19 Dec 2026).
+    const result = obsPipeline({
+      rho_w: 1025, D_outer: 0.3238, t_wall: 0.0127, rho_steel: 7850,
+      rho_coat: 900, t_coat: 0.003, rho_contents: 800, U: 0.5, a: 0.3,
+      C_D: 0.9, C_M: 3.29, C_L: 0.9, mu: 0.6,
+    });
+    expect(result.D_hydro).toBeCloseTo(0.3298, 6);
+    expect(result.F_H).toBeCloseTo(124.45, 1);
+    expect(result.F_L).toBeCloseTo(38.03, 1);
+    expect(result.W_s).toBeCloseTo(672.91, 1);
+    expect(result.utilisation).toBeCloseTo(0.3267, 3);
+  });
 });

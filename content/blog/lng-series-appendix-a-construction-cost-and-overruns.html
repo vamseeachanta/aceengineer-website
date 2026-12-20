@@ -1,0 +1,769 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Reference page for the LNG export terminals series: plant blocks and cost shares, cost per tonne by project, overruns and build times, and the fitted cost tool.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="LNG export terminals, Appendix A: Construction cost, overruns and the cost tool">
+    <meta property="og:description" content="Reference page for the LNG export terminals series: plant blocks and cost shares, cost per tonne by project, overruns and build times, and the fitted cost tool.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/lng-series-appendix-a-construction-cost-and-overruns.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LNG export terminals, Appendix A: Construction cost, overruns and the cost tool">
+    <meta name="twitter:description" content="Reference page for the LNG export terminals series: plant blocks and cost shares, cost per tonne by project, overruns and build times, and the fitted cost tool.">
+
+    <title>LNG export terminals, Appendix A: Construction cost, overruns and the cost tool | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": "https://www.aceengineer.com/blog/lng-series-appendix-a-construction-cost-and-overruns.html#article",
+    "headline": "LNG export terminals, Appendix A: Construction cost, overruns and the cost tool",
+    "description": "Reference page for the LNG export terminals series: plant blocks and cost shares, cost per tonne by project, overruns and build times, and the fitted cost tool.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-18",
+    "dateModified": "2026-12-18",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/lng-series-appendix-a-construction-cost-and-overruns.html",
+    "isPartOf": {
+        "@type": "CreativeWorkSeries",
+        "name": "LNG export terminals"
+    },
+    "articleSection": "Energy Street · Megaprojects",
+    "wordCount": "4436"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "LNG export terminals, Appendix A: Construction cost, overruns and the cost tool",
+            "item": "https://www.aceengineer.com/blog/lng-series-appendix-a-construction-cost-and-overruns.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-lng-series-reset">#ae-lng-series :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-lng-series{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-lng-series:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-lng-series[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-lng-series *{box-sizing:border-box}
+#ae-lng-series{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-lng-series a{color:var(--link);text-underline-offset:.13em}
+#ae-lng-series .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-lng-series .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-lng-series .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-lng-series h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-lng-series h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-lng-series h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-lng-series ul,#ae-lng-series ol{padding-left:1.4em}
+#ae-lng-series li{margin:.3em 0}
+#ae-lng-series li ul{margin:.2em 0}
+#ae-lng-series .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-lng-series .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-lng-series .summary h3{margin-top:12px}
+#ae-lng-series figure{margin:22px 0}
+#ae-lng-series .fig-scroll{overflow-x:auto}
+#ae-lng-series svg.chart{display:block;width:100%;min-width:780px;height:auto;border:1px solid var(--line)}
+#ae-lng-series figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-lng-series .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-lng-series table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-lng-series caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-lng-series th,#ae-lng-series td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-lng-series th:first-child,#ae-lng-series td:first-child{text-align:left}
+#ae-lng-series td.t,#ae-lng-series th.t{text-align:left}
+#ae-lng-series thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-lng-series tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-lng-series .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-lng-series .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-lng-series .masthead-line{margin:2px 0 6px}
+#ae-lng-series .tagline{margin:.4rem 0 1.6rem;text-align:center}
+#ae-lng-series .series-line{margin:.8em 0}
+#ae-lng-series .signoff{margin-top:1.2em}
+#ae-lng-series .rm{--dk-rim:var(--navy);--dk-core:#2BB2A6;--dk-surface:var(--bg);--dk-tint:var(--band);--dk-line:var(--line);--dk-kick:var(--teal);--dk-head:var(--navy);--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+#ae-lng-series .rm h2{margin-bottom:.5em}
+#ae-lng-series .rm-cat{margin:0 0 .4em;font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-lng-series .rm-c{position:relative;margin:0;font-family:system-ui,sans-serif;border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-lng-series .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px;background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-lng-series .rm-c:last-child::before{display:none}
+#ae-lng-series .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-lng-series .rm-h{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+#ae-lng-series .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px;flex:none}
+#ae-lng-series .rm .rm-h .ic{margin:-22px 0 0}
+#ae-lng-series .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-lng-series .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-lng-series .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-lng-series .rm-k{font-weight:700;color:var(--dk-kick);margin:0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em}
+#ae-lng-series .rm-c ul{margin:.2em 0 0;padding-left:1.1em}
+#ae-lng-series .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4}
+#ae-lng-series .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-lng-series .rm-now .rm-k{color:var(--dk-on-now)}
+#ae-lng-series .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-lng-series .rm-now li{font-size:.98em}
+#ae-lng-series .rm-now a{color:var(--dk-on-now)}
+#ae-lng-series .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:640px){
+#ae-lng-series .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-lng-series .rm-c{padding-top:8px}
+#ae-lng-series .rm .ic,#ae-lng-series .rm .rm-h .ic{margin:0}
+#ae-lng-series .rm-c::before,#ae-lng-series .rm-c:not(:first-child)::after{display:none}
+}
+#ae-lng-series .follow{margin-top:28px}
+#ae-lng-series svg .c-bg{fill:var(--bg)}
+#ae-lng-series svg .c-band{fill:var(--band)}
+#ae-lng-series svg .c-ink{fill:var(--ink)}
+#ae-lng-series svg .c-mut{fill:var(--muted)}
+#ae-lng-series svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-lng-series svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-lng-series svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-lng-series svg .hit{fill:transparent}
+#ae-lng-series svg .m-us{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-lng-series svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-lng-series svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-lng-series svg .open{fill:var(--bg);stroke-width:2}
+#ae-lng-series svg .m-us.open{stroke:var(--s1)}
+#ae-lng-series svg .m-au.open{stroke:var(--s2)}
+#ae-lng-series svg .m-ot.open{stroke:var(--s3)}
+#ae-lng-series svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-lng-series svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-lng-series svg .l-us{stroke:var(--s1)}
+#ae-lng-series svg .l-au{stroke:var(--s2)}
+#ae-lng-series svg .l-ot{stroke:var(--s3)}
+#ae-lng-series svg .pt:hover .hit{fill:var(--grid)}
+#ae-lng-series svg .t-lo{fill:var(--s1)}
+#ae-lng-series svg .f-us{fill:var(--s1)}
+#ae-lng-series svg .f-ot{fill:var(--s3)}
+#ae-lng-series svg .t-hi{fill:var(--s2)}
+#ae-lng-series svg .pt:hover .t-lo,#ae-lng-series svg .pt:hover .t-hi{opacity:.85}
+#ae-lng-series svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-lng-series svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-lng-series svg .b-track{fill:var(--track)}
+#ae-lng-series svg .b-bar{fill:var(--teal)}
+#ae-lng-series svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-lng-series svg .c-arrow{fill:var(--ink2)}
+#ae-lng-series svg .m-sea{fill:var(--band)}
+#ae-lng-series svg .m-land{fill:var(--track);stroke:var(--box-line);stroke-width:.5}
+#ae-lng-series svg .m-frame{fill:none;stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 2}
+#ae-lng-series svg .bb-op{fill:var(--s1);fill-opacity:.55;stroke:var(--s1);stroke-width:1.2}
+#ae-lng-series svg .bb-fid{fill:var(--s2);fill-opacity:.5;stroke:var(--s2);stroke-width:2}
+#ae-lng-series svg .bb-pre{fill:none;stroke:var(--s3);stroke-width:2;stroke-dasharray:4 2.5}
+#ae-lng-series svg .bb-dot{fill:var(--ink)}
+#ae-lng-series svg .bb-key{fill:none;stroke:var(--ink2);stroke-width:1.2}
+#ae-lng-series svg .pt:hover .bb-op,#ae-lng-series svg .pt:hover .bb-fid{fill-opacity:.85}
+#ae-lng-series svg .g-dot{fill:var(--s2);stroke:var(--bg);stroke-width:1.5}
+#ae-lng-series svg .q50{stroke:var(--ink);stroke-width:2}
+#ae-lng-series svg .q80{stroke:var(--ink);stroke-width:2;stroke-dasharray:5 3}
+#ae-lng-series svg .gate{fill:var(--note-bg);stroke:var(--teal);stroke-width:1.5}
+#ae-lng-series svg .site{fill:none;stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:6 4}
+#ae-lng-series svg .sea{fill:var(--band);stroke:none}
+#ae-lng-series svg .wall{stroke:var(--navy);stroke-width:4}
+#ae-lng-series svg .tank{fill:var(--box);stroke:var(--box-line);stroke-width:1.5}
+#ae-lng-series svg .jetty{stroke:var(--ink2);stroke-width:4}
+#ae-lng-series svg .ship{fill:var(--box-line)}
+#ae-lng-series svg .stk-a{fill:var(--teal);fill-opacity:.35;stroke:var(--bg);stroke-width:1}
+#ae-lng-series svg .stk-b{fill:var(--s1);fill-opacity:.3;stroke:var(--bg);stroke-width:1}
+#ae-lng-series svg .mk circle{fill:var(--navy)}
+#ae-lng-series svg .mk text{fill:var(--bg);font-weight:700;font-size:12px}
+#ae-lng-series .workflow{border:1px solid var(--line);background:var(--band);padding:4px 18px 10px;margin:18px 0}
+#ae-lng-series .workflow h2{border:0;margin-top:10px;padding-top:0;font-size:19px}
+#ae-lng-series .workflow ol{font:15px/1.5 system-ui,sans-serif}
+#ae-lng-series details.data{margin:8px 0 18px;font:14px/1.5 system-ui,sans-serif}
+#ae-lng-series details.data summary{cursor:pointer;color:var(--link)}
+#ae-lng-series pre.run{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--band);border:1px solid var(--line);padding:10px 12px;overflow-x:auto;white-space:pre}
+@media print{
+#ae-lng-series figure,#ae-lng-series table{break-inside:avoid}
+#ae-lng-series h2{break-after:avoid}
+}
+#ae-lng-series .answer{font:600 19px/1.45 system-ui,sans-serif;border-left:4px solid var(--teal);background:var(--note-bg);padding:12px 16px;margin:14px 0 18px}
+#ae-lng-series svg.info{min-width:0;max-width:560px;margin:0 auto}
+#ae-lng-series svg .i-dark{fill:var(--navy)}
+#ae-lng-series svg .i-mid{fill:var(--teal);fill-opacity:.62}
+#ae-lng-series svg .i-lite{fill:var(--track);stroke:var(--ink2);stroke-width:1}
+#ae-lng-series svg .i-open{fill:var(--bg);stroke:var(--ink2);stroke-width:1}
+#ae-lng-series svg .i-on{fill:var(--bg)}
+#ae-lng-series .rm a{overflow-wrap:break-word}
+</style>
+</head>
+<body class="theme-page">
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-lng-series" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Megaprojects · LNG export terminals</p>
+<p class="small">18 Dec 2026</p>
+<h1>Appendix A. Construction cost, overruns and the cost tool</h1>
+<p class="masthead-line small masthead"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
+
+<p class="tagline label">Make engineering enjoyable again</p>
+
+<p class="series-line">This page holds the tables and workings behind <a href="lng-export-terminals-megaproject-cost-and-constraints.html">Part 1</a>, <a href="what-an-lng-export-terminal-costs.html">Part 2</a> and <a href="how-many-years-of-exports-pay-back-an-lng-terminal.html">Part 5</a> of the series LNG export terminals. It is written for looking things up.</p>
+
+<nav aria-label="Contents"><p class="small"><a href="#s1">A1. What goes in</a> · <a href="#s2">A2. Cost per tonne</a> · <a href="#s3">A3. Overruns and build times</a> · <a href="#s5">A4. The cost tool</a> · <a href="#references">Sources</a></p></nav>
+
+<section aria-labelledby="s1">
+<h2 id="s1">A1. What goes into an LNG export terminal</h2>
+<p>An export terminal takes pipeline gas, cleans it, cools it to about minus 162 °C so it becomes liquid, stores it and loads it onto ships. <a href="#figure-a1">Figure A1</a> shows the blocks and each block's average share of construction (capital) cost. The cost of running the plant is in <a href="lng-series-appendix-c-operating-cost-exports-and-payback.html#s6">Section C1</a>.</p>
+<ul>
+<li><strong>Gas pre-treatment.</strong> Removes carbon dioxide, hydrogen sulphide, water and mercury, which would freeze or corrode the cold equipment.
+<ul>
+<li>Rich gas also needs fractionation to take out the heavier liquids (natural gas liquids, NGL).</li>
+<li>In one published average, gas treatment is 7% of plant construction cost and fractionation 3% <a href="#ref-3">[3]</a>.</li>
+</ul></li>
+<li><strong>Liquefaction trains.</strong> Each train is a self-contained refrigeration loop that turns gas into LNG. Capacity is stated in million tonnes per annum (mtpa).
+<ul>
+<li>Licensed processes dominate. Air Products technologies held about 66% of operating capacity at the end of 2024, and its C3MR process alone about 55%. ConocoPhillips' Optimized Cascade was second at 22.8% <a href="#ref-4">[4]</a>.</li>
+<li>Train size varies widely. Qatar's AP-X trains are 7.8 mtpa each, and North Field East adds four trains of about 8 mtpa <a href="#ref-4">[4]</a>, <a href="#ref-5">[5]</a>. Golden Pass was sanctioned at around 16 mtpa <a href="#ref-6">[6]</a>. Venture Global's Plaquemines uses 36 modular trains of 0.626 mtpa, in 18 blocks <a href="#ref-7">[7]</a>.</li>
+<li>Liquefaction is 28% of plant cost in the same average <a href="#ref-3">[3]</a>.</li>
+</ul></li>
+<li><strong>Refrigerant compression and drivers.</strong> The compressors are the heart of each train. Gas turbines drive most of them; some plants use electric motors.
+<ul>
+<li>LNG Canada chose GE LMS100 aeroderivative gas turbines <a href="#ref-8">[8]</a>. Woodside Louisiana LNG ordered eight main refrigeration compressors driven by LM6000PF+ gas turbines for its first 11 mtpa <a href="#ref-9">[9]</a>.</li>
+<li>Freeport LNG runs on nine 75 MW electric motors, 675 MW in total, with power from the local grid <a href="#ref-10">[10]</a>.</li>
+<li>Refrigeration is 14% of plant cost <a href="#ref-3">[3]</a>.</li>
+</ul></li>
+<li><strong>Power and utilities.</strong> Power generation, cooling, water, nitrogen and instrument air. Together these are 20% of plant cost <a href="#ref-3">[3]</a>.</li>
+<li><strong>Storage tanks, marine jetty and flare.</strong> Grouped as "offsites", 27% of plant cost <a href="#ref-3">[3]</a>.
+<ul>
+<li>Rio Grande LNG Phase 1, at 17.6 mtpa, has two 180,000 m³ tanks <a href="#ref-11">[11]</a>.</li>
+<li>The most common newbuild carrier holds 174,000 m³. Q-Max ships hold 263,000 to 266,000 m³ <a href="#ref-4">[4]</a>.</li>
+</ul></li>
+<li><strong>Brownfield against greenfield.</strong> An expansion reuses tanks, jetty and utilities already built.
+<ul>
+<li>One analysis found the base liquefaction plant is about 66% of a complete grassroots facility. Put the other way, storage, jetty and utilities add about 50% to the base plant cost <a href="#ref-3">[3]</a>.</li>
+<li>A 2018 review put US expansions at USD 700 per tpa and new US plants at USD 1,050 per tpa for lean gas <a href="#ref-12">[12]</a>.</li>
+</ul></li>
+</ul>
+
+<figure id="figure-a1">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 330" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f1-t">Figure A1. Block flow of an LNG export terminal, with each block's average share of construction (capital) cost</title>
+<desc id="f1-d">Block flow diagram showing shares of construction (capital) cost, not operating cost. Feed gas arrives by pipeline, outside the plant cost. It passes to gas treatment, 7 percent of plant cost, then to liquefaction, 28 percent, driven by refrigerant compression and drivers, 14 percent. Fractionation of natural gas liquids takes 3 percent. LNG goes to offsites: storage tanks, marine jetty and flare, 27 percent, then to an LNG carrier. Utilities and power, 20 percent, serve every block. Site preparation is 1 percent. Shares are averages by plant area from published data on several projects, OIES 2014.</desc>
+<rect class="c-bg" width="760" height="330"/>
+<defs><marker id="f1-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="c-arrow" d="M0 0L10 5L0 10Z"/></marker></defs>
+<rect class="b-out" x="10" y="40" width="110" height="86" rx="6"/>
+<text class="c-ink" font-weight="600" x="65.0" y="62" text-anchor="middle">Feed gas</text>
+<text class="c-mut" font-size="11.5" x="65.0" y="78" text-anchor="middle">pipeline, outside</text>
+<rect class="b-in" x="146" y="40" width="128" height="86" rx="6"/>
+<text class="c-ink" font-weight="600" x="210.0" y="62" text-anchor="middle">Gas treatment</text>
+<text class="c-mut" font-size="11.5" x="210.0" y="78" text-anchor="middle">CO2, H2S, water, Hg</text>
+<rect class="b-track" x="158" y="104" width="104" height="9" rx="2"/>
+<rect class="b-bar" x="158" y="104" width="24.3" height="9" rx="2"/>
+<text class="c-ink" font-weight="700" x="262" y="98" text-anchor="end">7%</text>
+<rect class="b-in" x="300" y="40" width="150" height="86" rx="6"/>
+<text class="c-ink" font-weight="600" x="375.0" y="62" text-anchor="middle">Liquefaction</text>
+<text class="c-mut" font-size="11.5" x="375.0" y="78" text-anchor="middle">cold box, MCHE</text>
+<rect class="b-track" x="312" y="104" width="126" height="9" rx="2"/>
+<rect class="b-bar" x="312" y="104" width="117.6" height="9" rx="2"/>
+<text class="c-ink" font-weight="700" x="438" y="98" text-anchor="end">28%</text>
+<rect class="b-in" x="300" y="150" width="150" height="86" rx="6"/>
+<text class="c-ink" font-weight="600" x="375.0" y="172" text-anchor="middle">Refrigeration</text>
+<text class="c-mut" font-size="11.5" x="375.0" y="188" text-anchor="middle">compressors, drivers</text>
+<rect class="b-track" x="312" y="214" width="126" height="9" rx="2"/>
+<rect class="b-bar" x="312" y="214" width="58.8" height="9" rx="2"/>
+<text class="c-ink" font-weight="700" x="438" y="208" text-anchor="end">14%</text>
+<rect class="b-in" x="476" y="40" width="150" height="86" rx="6"/>
+<text class="c-ink" font-weight="600" x="551.0" y="62" text-anchor="middle">Offsites</text>
+<text class="c-mut" font-size="11.5" x="551.0" y="78" text-anchor="middle">tanks, jetty, flare</text>
+<rect class="b-track" x="488" y="104" width="126" height="9" rx="2"/>
+<rect class="b-bar" x="488" y="104" width="113.4" height="9" rx="2"/>
+<text class="c-ink" font-weight="700" x="614" y="98" text-anchor="end">27%</text>
+<rect class="b-out" x="652" y="40" width="98" height="86" rx="6"/>
+<text class="c-ink" font-weight="600" x="701.0" y="62" text-anchor="middle">LNG carrier</text>
+<text class="c-mut" font-size="11.5" x="701.0" y="78" text-anchor="middle">export</text>
+<rect class="b-in" x="146" y="150" width="128" height="86" rx="6"/>
+<text class="c-ink" font-weight="600" x="210.0" y="172" text-anchor="middle">Fractionation</text>
+<text class="c-mut" font-size="11.5" x="210.0" y="188" text-anchor="middle">NGL from treated gas</text>
+<rect class="b-track" x="158" y="214" width="104" height="9" rx="2"/>
+<rect class="b-bar" x="158" y="214" width="10.4" height="9" rx="2"/>
+<text class="c-ink" font-weight="700" x="262" y="208" text-anchor="end">3%</text>
+<line class="c-flow" x1="120" y1="83" x2="144" y2="83" marker-end="url(#f1-ar)"/>
+<line class="c-flow" x1="274" y1="83" x2="298" y2="83" marker-end="url(#f1-ar)"/>
+<line class="c-flow" x1="450" y1="83" x2="474" y2="83" marker-end="url(#f1-ar)"/>
+<line class="c-flow" x1="626" y1="83" x2="650" y2="83" marker-end="url(#f1-ar)"/>
+<line class="c-flow" x1="375" y1="150" x2="375" y2="128" marker-end="url(#f1-ar)"/>
+<line class="c-flow" x1="210" y1="126" x2="210" y2="148" marker-end="url(#f1-ar)"/>
+<rect class="b-in" x="146" y="258" width="480" height="56" rx="6"/>
+<text class="c-ink" font-weight="600" x="162" y="282">Utilities and power: generation, cooling, water, nitrogen</text>
+<rect class="b-track" x="162" y="293" width="300" height="9" rx="2"/><rect class="b-bar" x="162" y="293" width="200" height="9" rx="2"/>
+<text class="c-ink" font-weight="700" x="610" y="302" text-anchor="end">20%</text>
+<text class="c-mut" font-size="11.5" x="476" y="170">Site preparation: 1%</text>
+<text class="c-mut" font-size="11.5" x="476" y="188">Bars: share of construction cost, full bar = 30%</text>
+<text class="c-mut" font-size="11.5" x="476" y="206">Excludes upstream, pipeline, owner and financing</text>
+<text class="c-mut" font-size="11.5" x="10" y="24">Construction (capital) cost shares, not operating cost. Gas flows left to right. Liquefaction and refrigeration together: 42%.</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure A1. Block flow of an LNG export terminal, with each block's average share of construction (capital) cost</p>
+These are shares of construction (capital) cost, the cost to build the plant, not of the cost to run it; operating cost is in <a href="lng-series-appendix-c-operating-cost-exports-and-payback.html#s6">Section C1</a> (<a href="how-many-years-of-exports-pay-back-an-lng-terminal.html#figure-2">Figure 2 of Part 5</a>). Shares are by plant area, averaged by the author of <a href="#ref-3">[3]</a> from published data on several projects (OIES, February 2014, Fig. 7). They cover the plant: upstream wells, the feed pipeline and financing are outside them. No more recent public split by plant area was found. Source: <a href="#ref-3">[3]</a>.</figcaption>
+</figure>
+
+<p>Cost can also be split by category instead of by block. The same 2014 average gives owner's costs 10%, engineering and project management 8%, equipment 30%, bulk materials 20% and construction 32% <a href="#ref-3">[3]</a>. Its text adds that construction can reach 50 to 60% of project cost where labour is dear, such as Australia <a href="#ref-3">[3]</a>.</p>
+
+<p>Recent US projects rarely publish a split. Rio Grande LNG Phase 1 is an exception (<a href="#table-a1">Table A1</a>).</p>
+
+<div class="tbl-scroll">
+<table id="table-a1">
+<caption>Table A1. Rio Grande LNG Phase 1: how the USD 18.4 billion was reported at FID, July 2023</caption>
+<thead><tr><th scope="col">Item</th><th scope="col">USD billion</th><th scope="col">Share</th><th scope="col">USD per tpa (17.6 mtpa)</th></tr></thead>
+<tbody>
+<tr><td>EPC contracts (Bechtel, lump sum)</td><td>about 12.0</td><td>65%</td><td>682</td></tr>
+<tr><td>Owner's costs and contingency</td><td>about 2.3</td><td>13%</td><td>131</td></tr>
+<tr><td>Interest and financing during construction</td><td>about 3.1</td><td>17%</td><td>176</td></tr>
+<tr><td>Other items</td><td>about 0.6</td><td>3%</td><td>34</td></tr>
+<tr><th scope="row">Total financing</th><th>18.4</th><th>100%</th><th>1,045</th></tr>
+</tbody>
+</table>
+<p class="tnote">Values as reported by LNG Prime, 13 July 2023, nominal 2023 USD <a href="#ref-11">[11]</a>. Shares are this article's division and sum to 98% because the items are rounded in the source. Bank debt was USD 11.6 billion and equity about USD 5.9 billion <a href="#ref-11">[11]</a>.</p>
+</div>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">A2. Construction cost: what terminals cost per tonne of capacity</h2>
+<p>The usual yardstick is capital cost divided by nameplate capacity, in USD per tpa. It is crude, but it lets projects of different size sit on one axis.</p>
+<ul>
+<li><strong>Read the numbers with care.</strong>
+<ul>
+<li>Scopes differ. Some figures are EPC only. Some are total financing, with interest during construction. Some include the feed pipeline or upstream wells.</li>
+<li>All values are nominal, in the money of the year reported. No inflation index is applied, so older figures are not restated in today's money.</li>
+<li>A range can reflect different estimates, capacities or scopes. The basis column in Table A2 identifies what each figure covers.</li>
+</ul></li>
+<li><strong>US Gulf Coast costs rose in nominal terms.</strong>
+<ul>
+<li>In 2019, Golden Pass was about USD 578 to 625 per tpa and Calcasieu Pass about USD 710 on a financing basis <a href="#ref-6">[6]</a>, <a href="#ref-13">[13]</a>, <a href="#ref-14">[14]</a>.</li>
+<li>From 2022 to 2025, the nine US entries in <a href="#table-a2">Table A2</a> span about USD 800 to 1,170 per tpa. The low figure for Corpus Christi Stage 3 assumes a USD 4 billion loan covered half the cost of the expansion and related infrastructure <a href="#ref-34">[34]</a>.</li>
+<li>Using only the eight entries with a reported capital cost or financing total gives USD 963 to about 1,170 per tpa. Port Arthur Phase 1 sets the low end at 13.5 mtpa. Plaquemines Phase 2 sets the high end using the 6.67 mtpa left after Phase 1 <a href="#ref-35">[35]</a>, <a href="#ref-36">[36]</a>, <a href="#ref-38">[38]</a>.</li>
+<li>Before sanction, estimates rose 31% at Louisiana LNG, 29% at Rio Grande and 18% at Port Arthur Phase 1, according to Rapidan Energy Group <a href="#ref-15">[15]</a>. The FID figures already reflect that growth.</li>
+</ul></li>
+<li><strong>Qatar builds big trains on an established site.</strong> North Field East was reported at USD 28.75 billion for 32 to 33 mtpa, about USD 870 to 900 per tpa <a href="#ref-16">[16]</a>.</li>
+<li><strong>Mozambique includes offshore work.</strong> Mozambique LNG was reported at USD 20 billion for 12.88 mtpa, about USD 1,550 per tpa, including subsea gathering <a href="#ref-17">[17]</a>, <a href="#ref-32">[32]</a>. Coral South FLNG was reported at USD 7 billion for about 3.4 mtpa, including six subsea wells <a href="#ref-18">[18]</a>.</li>
+<li><strong>Australia's 2010s wave was the most expensive.</strong> FID figures ran from about USD 1,770 to 4,050 per tpa, and several of the Queensland figures include upstream gas fields and long pipelines (<a href="#table-a2">Table A2</a>).</li>
+</ul>
+
+<div class="tbl-scroll">
+<table id="table-a2">
+<caption>Table A2. Reported capital cost and cost per tpa, by year of FID</caption>
+<thead><tr><th scope="col">Project (FID)</th><th scope="col">mtpa</th><th scope="col">Reported cost</th><th scope="col">USD per tpa at FID</th><th scope="col">Latest USD per tpa</th><th scope="col" class="t">Basis</th><th scope="col">Ref.</th></tr></thead>
+<tbody>
+<tr class="grp"><th colspan="7" scope="rowgroup">Australia</th></tr>
+<tr><td>Gorgon (Sep 2009)</td><td>15.6</td><td>USD 37 bn implied at FID; USD 54 bn latest</td><td>2,372</td><td>3,462</td><td class="t">Whole project; FID announced as AUD 43 bn</td><td><a href="#ref-19">[19]</a>, <a href="#ref-2">[2]</a>, <a href="#ref-1">[1]</a></td></tr>
+<tr><td>Queensland Curtis LNG (Oct 2010)</td><td>8.5</td><td>USD 15 bn; USD 20.4 bn revised 2012</td><td>1,765</td><td>2,400</td><td class="t">Includes coal seam gas fields and pipeline</td><td><a href="#ref-20">[20]</a>, <a href="#ref-21">[21]</a></td></tr>
+<tr><td>Gladstone LNG (Jan 2011)</td><td>7.8</td><td>USD 16 bn; USD 18.5 bn (2012)</td><td>2,051</td><td>2,372</td><td class="t">Includes upstream and 420 km pipeline</td><td><a href="#ref-22">[22]</a>, <a href="#ref-52">[52]</a></td></tr>
+<tr><td>Australia Pacific LNG (Jul 2011)</td><td>9.0</td><td>USD 20 bn, two trains</td><td>2,222</td><td>n/a</td><td class="t">Origin also reports AUD 23 bn at FID (Table A3)</td><td><a href="#ref-23">[23]</a></td></tr>
+<tr><td>Wheatstone (Sep 2011)</td><td>8.9</td><td>USD 29 bn; USD 34 bn latest</td><td>3,258</td><td>3,820</td><td class="t">USD basis from the 2016 cost update</td><td><a href="#ref-24">[24]</a>, <a href="#ref-25">[25]</a></td></tr>
+<tr><td>Prelude FLNG (May 2011)</td><td>3.6</td><td>USD 10.8 to 12.6 bn guidance; about USD 19.3 bn implied later</td><td>3,000 to 3,500</td><td>5,361</td><td class="t">No budget published; guidance of USD 3 to 3.5 bn per mtpa</td><td><a href="#ref-26">[26]</a></td></tr>
+<tr><td>Ichthys (Jan 2012)</td><td>8.4</td><td>USD 34 bn; up to USD 40 bn projected (Feb 2018), USD 45 bn (partner, Dec 2018)</td><td>4,048</td><td>4,762 to 5,357</td><td class="t">Whole project incl. offshore facilities</td><td><a href="#ref-27">[27]</a>, <a href="#ref-28">[28]</a>, <a href="#ref-29">[29]</a></td></tr>
+<tr class="grp"><th colspan="7" scope="rowgroup">Other regions</th></tr>
+<tr><td>Coral South FLNG (Jun 2017)</td><td>3.4</td><td>USD 7 bn</td><td>2,059</td><td>n/a</td><td class="t">FLNG plus six subsea wells</td><td><a href="#ref-18">[18]</a></td></tr>
+<tr><td>LNG Canada Phase 1 (Oct 2018)</td><td>14</td><td>USD 14 bn plant (OGJ); USD 18 bn plant (Wood Mackenzie)</td><td>1,000 to 1,286</td><td>n/a</td><td class="t">Plant only; whole project announced as CAD 40 bn</td><td><a href="#ref-30">[30]</a>, <a href="#ref-31">[31]</a></td></tr>
+<tr><td>Mozambique LNG (Jun 2019)</td><td>12.88</td><td>USD 20 bn</td><td>1,553</td><td>n/a</td><td class="t">Includes subsea gathering</td><td><a href="#ref-17">[17]</a>, <a href="#ref-32">[32]</a></td></tr>
+<tr><td>Qatar North Field East (Feb 2021)</td><td>32 to 33</td><td>USD 28.75 bn</td><td>871 to 898</td><td>n/a</td><td class="t">Onshore trains, gas treatment, NGL, helium</td><td><a href="#ref-16">[16]</a></td></tr>
+<tr><td>Qatar North Field South (EPC May 2023)</td><td>16</td><td>about USD 10 bn EPC</td><td>625 (EPC only)</td><td>n/a</td><td class="t">EPC contract only; not in Figure 2 of Part 2</td><td><a href="#ref-33">[33]</a></td></tr>
+<tr class="grp"><th colspan="7" scope="rowgroup">US Gulf Coast</th></tr>
+<tr><td>Golden Pass (Feb 2019)</td><td>16</td><td>USD 9.25 bn to "10+ bn"; USD 11.6 bn by Aug 2022</td><td>578 to 625</td><td>725</td><td class="t">Integrated facility</td><td><a href="#ref-6">[6]</a>, <a href="#ref-14">[14]</a></td></tr>
+<tr><td>Calcasieu Pass (Aug 2019)</td><td>10</td><td>USD 7.1 bn</td><td>710</td><td>n/a</td><td class="t">Debt plus equity at financial close</td><td><a href="#ref-13">[13]</a></td></tr>
+<tr><td>Corpus Christi Stage 3 (Jun 2022)</td><td>10+</td><td>about USD 8 bn, inferred</td><td>about 800</td><td>n/a</td><td class="t">USD 4 bn loan covers about half of expansion and related costs, including pipeline</td><td><a href="#ref-34">[34]</a></td></tr>
+<tr><td>Plaquemines Phase 1 (May 2022)</td><td>13.33</td><td>USD 13.2 bn</td><td>990</td><td>n/a</td><td class="t">Financing; includes Gator Express pipeline</td><td><a href="#ref-35">[35]</a></td></tr>
+<tr><td>Plaquemines Phase 2 (Mar 2023)</td><td>about 6.67</td><td>USD 7.8 bn</td><td>about 1,170</td><td>n/a</td><td class="t">Financing; phases 1 and 2 together USD 21 bn for 20 mtpa, 1,050</td><td><a href="#ref-36">[36]</a>, <a href="#ref-37">[37]</a></td></tr>
+<tr><td>Port Arthur Phase 1 (Mar 2023)</td><td>13 to 13.5</td><td>USD 13 bn</td><td>963 to 1,000</td><td>n/a</td><td class="t">Total capital expenditure</td><td><a href="#ref-38">[38]</a></td></tr>
+<tr><td>Rio Grande Phase 1 (Jul 2023)</td><td>17.6</td><td>USD 18.4 bn</td><td>1,045</td><td>n/a</td><td class="t">All-in financing; EPC only 682 (Table A1)</td><td><a href="#ref-11">[11]</a></td></tr>
+<tr><td>Woodside Louisiana LNG (Apr 2025)</td><td>16.5</td><td>USD 15.9 bn plant; USD 17.5 bn total</td><td>964 to 1,061</td><td>n/a</td><td class="t">Total includes USD 1.1 bn pipeline and USD 0.5 bn management reserve</td><td><a href="#ref-39">[39]</a></td></tr>
+<tr><td>CP2 Phase 1 (Jul 2025)</td><td>14 to 14.4</td><td>USD 15.1 bn</td><td>1,049 to 1,079</td><td>n/a</td><td class="t">Financing; includes CP Express pipeline</td><td><a href="#ref-40">[40]</a></td></tr>
+<tr><td>Rio Grande Train 4 (Sep 2025)</td><td>about 6</td><td>about USD 6.7 bn</td><td>1,117</td><td>n/a</td><td class="t">Brownfield; incl. owner's costs, contingency, financing</td><td><a href="#ref-41">[41]</a></td></tr>
+<tr><td>Rio Grande Train 5 (Oct 2025)</td><td>about 6</td><td>about USD 6.7 bn</td><td>1,117</td><td>n/a</td><td class="t">Brownfield; same basis, incl. shared-facility payments</td><td><a href="#ref-42">[42]</a></td></tr>
+</tbody>
+</table>
+<p class="tnote">USD per tpa is this article's division of the reported cost by the reported capacity, rounded to the nearest dollar unless marked approximate. For Corpus Christi Stage 3, the calculation uses 10 mtpa as a proxy for the stated 10+ mtpa. Nominal money of each report; no index applied. Australian FID figures follow the per-project sources; a 2018 OIES review gives somewhat different whole-project values (for example Gorgon 3,397 and Ichthys 4,286) and liquefaction-plant-only values near USD 1,900 to 2,100 per tpa for Gorgon, Wheatstone, Ichthys and Prelude <a href="#ref-12">[12]</a>.</p>
+</div>
+
+<p>Reusing a site does not guarantee a low cost per tonne. Rio Grande Trains 4 and 5 each came to about USD 1,117 per tpa including financing <a href="#ref-41">[41]</a>, <a href="#ref-42">[42]</a>. The 2018 expansion benchmark of USD 700 per tpa covers plant costs in a different price year <a href="#ref-12">[12]</a>.</p>
+
+<h3 id="s2-data">Where the figures come from</h3>
+<p>Figure 2 of Part 2 and the maps in Appendix B are drawn from a maintained public table of LNG export projects in the worldenergydata repository <a href="#ref-90">[90]</a>. Each figure in it carries a source row, and it is where corrections and new projects are added.</p>
+<ul>
+<li><strong>Figure 2 of Part 2 uses the same projects and sources, with some values taken directly from the cited releases.</strong> It shows Golden Pass at its 16 mtpa sanctioned capacity, where the table uses 18 mtpa, and it shows Prelude, Ichthys and Coral South on the bases given in Table A2.</li>
+<li><strong>The cost tool in <a href="#s5">Section A4</a> uses the table as it stands,</strong> through an export that keeps US dollar costs only and restates them in 2026 dollars.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">A3. Overruns and schedule slips: the reference class</h2>
+<p>A sanction budget is a forecast. The public record of past LNG projects shows how far that forecast has moved. <a href="#table-a3">Table A3</a> sets out the cases with published FID and later figures.</p>
+
+<div class="tbl-scroll">
+<table id="table-a3">
+<caption>Table A3. LNG projects: budget at FID against latest reported cost, and first cargo against plan</caption>
+<thead><tr><th scope="col">Project (FID)</th><th scope="col">Budget at FID</th><th scope="col">Latest reported</th><th scope="col">Growth</th><th scope="col" class="t">Planned start</th><th scope="col" class="t">First cargo</th><th scope="col">Ref.</th></tr></thead>
+<tbody>
+<tr><td>Snøhvit, Norway (2002)</td><td>NOK 39.5 bn</td><td>NOK 58.3 bn (2005)</td><td>+48% (+29% from NOK 45.3 bn)</td><td class="t">regular deliveries about Apr 2007, moved to 1 Dec 2007 in 2005</td><td class="t">20 Oct 2007</td><td><a href="#ref-43">[43]</a>, <a href="#ref-44">[44]</a>, <a href="#ref-45">[45]</a></td></tr>
+<tr><td>Sakhalin-2, Russia (2003)</td><td>about USD 10 bn</td><td>about USD 20 bn (2005)</td><td>+100%</td><td class="t">plant 2007, deliveries summer 2008</td><td class="t">by 31 Mar 2009</td><td><a href="#ref-46">[46]</a>, <a href="#ref-47">[47]</a></td></tr>
+<tr><td>Pluto, Australia (2007)</td><td>AUD 11.2 bn</td><td>AUD 14.9 bn (2011)</td><td>+33%</td><td class="t">2010</td><td class="t">2012</td><td><a href="#ref-1">[1]</a></td></tr>
+<tr><td>Gorgon, Australia (2009)</td><td>USD 37 bn implied</td><td>USD 54 bn (2013)</td><td>+46%</td><td class="t">2014</td><td class="t">20 Mar 2016</td><td><a href="#ref-2">[2]</a>, <a href="#ref-48">[48]</a></td></tr>
+<tr><td>PNG LNG (2009)</td><td>USD 15 bn</td><td>USD 19 bn (2012)</td><td>+27%</td><td class="t">2014</td><td class="t">May 2014, ahead of schedule</td><td><a href="#ref-49">[49]</a>, <a href="#ref-50">[50]</a>, <a href="#ref-51">[51]</a></td></tr>
+<tr><td>Queensland Curtis LNG (2010)</td><td>USD 15 bn</td><td>USD 20.4 bn (2012)</td><td>+36%</td><td class="t">2014</td><td class="t">28 Dec 2014</td><td><a href="#ref-20">[20]</a>, <a href="#ref-21">[21]</a></td></tr>
+<tr><td>Gladstone LNG (2011)</td><td>USD 16 bn</td><td>USD 18.5 bn (2012)</td><td>+16% (ACCR: +32% with upstream)</td><td class="t">2015</td><td class="t">2015 to 2016, sources differ</td><td><a href="#ref-22">[22]</a>, <a href="#ref-52">[52]</a>, <a href="#ref-1">[1]</a></td></tr>
+<tr><td>Wheatstone, Australia (2011)</td><td>USD 29 bn</td><td>USD 34 bn (2016)</td><td>+17%</td><td class="t">end 2016</td><td class="t">by 1 Nov 2017</td><td><a href="#ref-24">[24]</a>, <a href="#ref-25">[25]</a>, <a href="#ref-53">[53]</a></td></tr>
+<tr><td>Australia Pacific LNG (2011)</td><td>AUD 23 bn</td><td>AUD 24.7 bn (2013)</td><td>+7%</td><td class="t">mid 2015</td><td class="t">Jan 2016</td><td><a href="#ref-23">[23]</a>, <a href="#ref-89">[89]</a>, <a href="#ref-54">[54]</a></td></tr>
+<tr><td>Prelude FLNG, Australia (2011)</td><td>USD 10.8 to 12.6 bn guidance</td><td>about USD 19.3 bn implied</td><td>+53% to +79%</td><td class="t">2016 to 2017</td><td class="t">11 Jun 2019</td><td><a href="#ref-26">[26]</a>, <a href="#ref-55">[55]</a></td></tr>
+<tr><td>Ichthys, Australia (2012)</td><td>USD 34 bn</td><td>USD 40 bn projected to USD 45 bn (2018)</td><td>+18% to +32%</td><td class="t">end 2016</td><td class="t">by 23 Oct 2018</td><td><a href="#ref-27">[27]</a>, <a href="#ref-28">[28]</a>, <a href="#ref-29">[29]</a>, <a href="#ref-56">[56]</a></td></tr>
+<tr><td>Golden Pass, US (2019)</td><td>USD 9.25 bn</td><td>USD 11.6 bn (2022)</td><td>+25%</td><td class="t">2024</td><td class="t">22 Apr 2026</td><td><a href="#ref-14">[14]</a>, <a href="#ref-57">[57]</a>, <a href="#ref-58">[58]</a></td></tr>
+<tr><td>LNG Canada Phase 1 (2018)</td><td>CAD 40 bn project</td><td>not disclosed</td><td>n/a</td><td class="t">by 2024</td><td class="t">30 Jun 2025</td><td><a href="#ref-31">[31]</a>, <a href="#ref-59">[59]</a></td></tr>
+<tr><td>Mozambique LNG (2019)</td><td>USD 20 bn (other reports USD 15.5 bn)</td><td>USD 24.5 bn (Oct 2025)</td><td>+22.5% (+58% from USD 15.5 bn)</td><td class="t">not verified</td><td class="t">target 2029</td><td><a href="#ref-17">[17]</a>, <a href="#ref-60">[60]</a>, <a href="#ref-107">[107]</a></td></tr>
+</tbody>
+</table>
+<p class="tnote">Growth (%) = (latest reported cost / FID budget − 1) × 100. Each comparison uses nominal amounts in the same currency. For Prelude, the implied USD 19.3 bn cost is 53% above the high end of guidance (USD 12.6 bn) and 79% above the low end (USD 10.8 bn) <a href="#ref-26">[26]</a>.</p>
+<p class="tnote">TradeWinds described the Queensland Curtis LNG revision as a 19% rise; the +36% here is the change from its own USD 15 bn and USD 20.4 bn figures <a href="#ref-21">[21]</a>. Origin valued the two-train Australia Pacific LNG project at USD 20 bn, equivalent to AUD 23 bn at first sanction <a href="#ref-23">[23]</a>. The 7% increase is the 2013 estimate revision <a href="#ref-89">[89]</a>. ACCR's later 40% overrun includes brownfield spending <a href="#ref-1">[1]</a>. Gorgon's implied USD 37 bn baseline deducts the reported USD 15 bn and USD 2 bn increases from USD 54 bn <a href="#ref-2">[2]</a>.</p>
+<p class="tnote">Sakhalin-2's USD 10 bn baseline was stated for the whole project and the USD 20 bn revision for Phase 2, so the +100% mixes scopes <a href="#ref-46">[46]</a>. Snøhvit's framework rose from NOK 39.5 bn to NOK 45.3 bn in December 2002, mainly for 30% more capacity; growth from that revision is +29% <a href="#ref-43">[43]</a>, <a href="#ref-44">[44]</a>. Ichthys' USD 40 bn was a projection; the same report gave USD 50 bn as a worst case <a href="#ref-28">[28]</a>. PNG LNG's estimate had already moved to USD 15.7 bn in December 2011; growth is measured from the USD 15 bn confirmed at financial close <a href="#ref-49">[49]</a>, <a href="#ref-50">[50]</a>. First cargo dates marked "by" are the date of the report, not of the sailing.</p>
+</div>
+
+<ul>
+<li><strong>The Australian wave as a class.</strong> An ACCR study of eight projects found FID guidance of USD 173 billion against USD 234 billion of actual greenfield capital spend, 35% over in total. Overruns by project ran from 2% to 82%, and every project started late <a href="#ref-1">[1]</a>.
+<ul>
+<li>Reported causes include labour cost and productivity, logistics, weather, a rising Australian dollar, late module delivery and scope change <a href="#ref-61">[61]</a>, <a href="#ref-1">[1]</a>.</li>
+</ul></li>
+<li><strong>Oil and gas megaprojects as a class.</strong> An EY review of 365 projects above USD 1 billion in upstream, LNG, pipelines and refining found 64% over budget and 73% late. For the 205 projects with cost data, costs averaged 59% above the first estimate <a href="#ref-62">[62]</a>.</li>
+<li><strong>Not every project overruns.</strong> PNG LNG shipped its first cargo ahead of schedule <a href="#ref-51">[51]</a>, although its cost still rose from USD 15 billion to USD 19 billion <a href="#ref-49">[49]</a>, <a href="#ref-50">[50]</a>.</li>
+<li><strong>Operating outages add a second kind of risk.</strong>
+<ul>
+<li>A fire shut Hammerfest LNG from September 2020 until June 2022; about 180 km of cable was replaced <a href="#ref-63">[63]</a>.</li>
+<li>An explosion at Freeport LNG in June 2022 kept the 15 mtpa plant offline until FERC approved a phased commercial restart in February 2023 <a href="#ref-64">[64]</a>, <a href="#ref-65">[65]</a>.</li>
+<li>Prelude was shut for about 11 months from February 2020, then again after a fire in December 2021 <a href="#ref-66">[66]</a>.</li>
+</ul></li>
+</ul>
+
+<h3 id="s3-now">What the record implies for the projects now being built</h3>
+<p>Table A3 is the long record. To use it on the projects being built now, the tool takes the completed projects whose latest reported cost and FID budget can be compared like for like, and reads off how far they moved (<a href="#figure-a2">Figure A2</a>).</p>
+<ul>
+<li><strong>The two groups differ, but the samples are small.</strong> Five completed North American projects grew by a median of about 8%, with an 80th percentile (P80) of about 14%. Eight completed projects elsewhere grew by a median of about 17%, with a P80 of about 32%. With five and eight projects, these percentiles are indicative only.</li>
+<li><strong>Read the North American figure with care.</strong> Two of its five projects show zero growth on the owner's word: Cheniere reported all six Sabine Pass trains complete "within project budgets" <a href="#ref-99">[99]</a>, and the table's baseline for Trains 1 to 4 is a 2014 figure from during construction. Corpus Christi Stage 3, left out of the class because no FID cost was published, also finished "on budget and ahead of schedule" in August 2026 <a href="#ref-100">[100]</a>. Elba is left out because its only cost figure dates from 2019, not from FID <a href="#ref-113">[113]</a>. These are lump-sum turnkey contracts, so an overrun can sit with the contractor rather than the owner. Golden Pass shows it: its contractor said more than USD 2.4 billion of extra funding was needed by mid 2022, and one partner went bankrupt <a href="#ref-114">[114]</a>.</li>
+<li><strong>How long US terminals take to build.</strong> Recent US projects took 29 to 31 months from FID to first LNG: Sabine Pass Train 6 and Calcasieu Pass 29, Corpus Christi Stage 3 30 and Plaquemines Phase 1 31. Cameron LNG took 57 months and Golden Pass 85. Months run from the FID month to the first-LNG month in the project table <a href="#ref-90">[90]</a>. GECF describes a typical lag of four to five years between FID and start-up <a href="#ref-132">[132]</a>.</li>
+<li><strong>Schedule moves too.</strong> Golden Pass shipped its first cargo about two years after its 2024 target <a href="#ref-57">[57]</a>. Mozambique LNG expects first LNG about five years late, after force majeure <a href="#ref-107">[107]</a>.</li>
+<li><strong>The wider record is worse.</strong> Across oil and gas megaprojects, Merrow found that 78% were not successful and that those averaged a 33% real cost overrun and a 30% schedule slip <a href="#ref-105">[105]</a>. EY's review found costs 59% above first estimates on average <a href="#ref-62">[62]</a>.</li>
+</ul>
+<p><a href="#table-a4">Table A4</a> applies the two distributions to the projects being built now, and sets beside them what each project has reported since its FID.</p>
+
+<!-- gen:fig-growth -->
+<figure id="figure-a2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 430" role="img" aria-labelledby="fg-t fg-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="fg-t">Figure A2. Cost growth after FID on completed LNG projects, like for like</title>
+<desc id="fg-d">Strip plot of cost growth from FID budget to latest reported cost, percent. Completed, North America: 5 projects, median 8%, 80th percentile 14%. Sabine Pass T1 to 4 0%, Sabine Pass T5 0%, Freeport T1 to 3 8%, Cove Point Export 11%, Costa Azul P1 25%. Completed, outside North America: 8 projects, median 17%, 80th percentile 32%. Yamal 0%, Coral South FLNG 14%, Gladstone 16%, Wheatstone 17%, Ichthys 18%, PNG 27%, Queensland Curtis 36%, Gorgon 46%.</desc>
+<rect class="c-bg" width="760" height="430"/>
+<line class="c-grid" x1="250.0" x2="250.0" y1="50" y2="350"/>
+<text class="c-mut" x="250.0" y="368.0" text-anchor="middle">-10%</text>
+<line class="c-grid" x1="320.0" x2="320.0" y1="50" y2="350"/>
+<text class="c-mut" x="320.0" y="368.0" text-anchor="middle">0%</text>
+<line class="c-grid" x1="390.0" x2="390.0" y1="50" y2="350"/>
+<text class="c-mut" x="390.0" y="368.0" text-anchor="middle">10%</text>
+<line class="c-grid" x1="460.0" x2="460.0" y1="50" y2="350"/>
+<text class="c-mut" x="460.0" y="368.0" text-anchor="middle">20%</text>
+<line class="c-grid" x1="530.0" x2="530.0" y1="50" y2="350"/>
+<text class="c-mut" x="530.0" y="368.0" text-anchor="middle">30%</text>
+<line class="c-grid" x1="600.0" x2="600.0" y1="50" y2="350"/>
+<text class="c-mut" x="600.0" y="368.0" text-anchor="middle">40%</text>
+<line class="c-grid" x1="670.0" x2="670.0" y1="50" y2="350"/>
+<text class="c-mut" x="670.0" y="368.0" text-anchor="middle">50%</text>
+<line class="c-grid" x1="740.0" x2="740.0" y1="50" y2="350"/>
+<text class="c-mut" x="740.0" y="368.0" text-anchor="middle">60%</text>
+<line class="c-base" x1="320.0" x2="320.0" y1="44" y2="350"/>
+<text class="c-mut" x="320.0" y="38.0" text-anchor="middle">on budget</text>
+<text class="c-ink" x="495.0" y="392.0" text-anchor="middle">Cost growth after FID: latest reported cost against FID budget, same currency and scope</text>
+<rect class="c-band" x="0" y="50" width="760" height="150"/>
+<text class="c-ink" x="16.0" y="80.0" font-weight="600">Completed, North America</text>
+<text class="c-mut" x="16.0" y="100.0">5 projects</text>
+<text class="c-mut" x="16.0" y="118.0">median 8%, P80 14%</text>
+<line class="q50" x1="376.0" x2="376.0" y1="62" y2="188"/>
+<text class="c-mut" x="376.0" y="198.0" text-anchor="middle" font-size="11">P50</text>
+<line class="q80" x1="417.2" x2="417.2" y1="62" y2="188"/>
+<text class="c-mut" x="417.2" y="198.0" text-anchor="middle" font-size="11">P80</text>
+<g class="pt"><title>Sabine Pass T1 to 4: 0.0%</title><circle class="g-dot" cx="320.0" cy="119.5" r="5"/></g>
+<g class="pt"><title>Sabine Pass T5: 0.0%</title><circle class="g-dot" cx="320.0" cy="130.5" r="5"/></g>
+<g class="pt"><title>Freeport T1 to 3: 8.0%</title><circle class="g-dot" cx="376.0" cy="125.0" r="5"/></g>
+<g class="pt"><title>Cove Point Export: 11.1%</title><circle class="g-dot" cx="397.7" cy="125.0" r="5"/></g>
+<g class="pt"><title>Costa Azul P1: 25.0%</title><circle class="g-dot" cx="495.0" cy="125.0" r="5"/></g>
+<text class="c-ink c-halo" x="320.0" y="110.5" text-anchor="middle" font-size="11">Sabine Pass T1 to 4</text>
+<text class="c-ink c-halo" x="320.0" y="148.5" text-anchor="middle" font-size="11">Sabine Pass T5</text>
+<text class="c-ink c-halo" x="383.0" y="104.0" font-size="11">Freeport T1 to 3</text>
+<text class="c-ink c-halo" x="404.7" y="156.0" font-size="11">Cove Point Export</text>
+<text class="c-ink c-halo" x="503.0" y="129.0" font-size="11">Costa Azul P1</text>
+<text class="c-ink" x="16.0" y="230.0" font-weight="600">Completed, outside North America</text>
+<text class="c-mut" x="16.0" y="250.0">8 projects</text>
+<text class="c-mut" x="16.0" y="268.0">median 17%, P80 32%</text>
+<line class="q50" x1="441.8" x2="441.8" y1="212" y2="338"/>
+<text class="c-mut" x="441.8" y="348.0" text-anchor="middle" font-size="11">P50</text>
+<line class="q80" x1="546.0" x2="546.0" y1="212" y2="338"/>
+<text class="c-mut" x="546.0" y="348.0" text-anchor="middle" font-size="11">P80</text>
+<g class="pt"><title>Yamal: 0.0%</title><circle class="g-dot" cx="320.0" cy="275.0" r="5"/></g>
+<g class="pt"><title>Coral South FLNG: 14.3%</title><circle class="g-dot" cx="420.1" cy="269.5" r="5"/></g>
+<g class="pt"><title>Gladstone: 15.6%</title><circle class="g-dot" cx="429.2" cy="280.5" r="5"/></g>
+<g class="pt"><title>Wheatstone: 17.2%</title><circle class="g-dot" cx="440.4" cy="269.5" r="5"/></g>
+<g class="pt"><title>Ichthys: 17.6%</title><circle class="g-dot" cx="443.2" cy="280.5" r="5"/></g>
+<g class="pt"><title>PNG: 26.7%</title><circle class="g-dot" cx="506.9" cy="275.0" r="5"/></g>
+<g class="pt"><title>Queensland Curtis: 36.0%</title><circle class="g-dot" cx="572.0" cy="275.0" r="5"/></g>
+<g class="pt"><title>Gorgon: 45.9%</title><circle class="g-dot" cx="641.3" cy="275.0" r="5"/></g>
+<text class="c-ink c-halo" x="328.0" y="279.0" font-size="11">Yamal</text>
+<text class="c-ink c-halo" x="420.1" y="260.5" text-anchor="middle" font-size="11">Coral South FLNG</text>
+<text class="c-ink c-halo" x="429.2" y="298.5" text-anchor="middle" font-size="11">Gladstone</text>
+<text class="c-ink c-halo" x="440.4" y="244.5" text-anchor="middle" font-size="11">Wheatstone</text>
+<text class="c-ink c-halo" x="451.2" y="284.5" font-size="11">Ichthys</text>
+<text class="c-ink c-halo" x="514.9" y="279.0" font-size="11">PNG</text>
+<text class="c-ink c-halo" x="572.0" y="293.0" text-anchor="middle" font-size="11">Queensland Curtis</text>
+<text class="c-ink c-halo" x="649.3" y="279.0" font-size="11">Gorgon</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure A2. Cost growth after FID on completed LNG projects, like for like</p>
+Each dot is a completed project whose latest reported cost and FID budget are in the same currency and scope, or whose owner reported it on budget (0%). Solid line: median (P50); dashed line: 80th percentile (P80). North America: Sabine Pass T1 to 4 0.0%, Sabine Pass T5 0.0%, Freeport T1 to 3 8.0%, Cove Point Export 11.1%, Costa Azul P1 25.0%. Elsewhere: Yamal 0.0%, Coral South FLNG 14.3%, Gladstone 15.6%, Wheatstone 17.2%, Ichthys 17.6%, PNG 26.7%, Queensland Curtis 36.0%, Gorgon 45.9%. Values from the worldenergydata project table <a href="#ref-90">[90]</a>, computed by the cost tool <a href="#ref-101">[101]</a>.</figcaption>
+</figure>
+<!-- /gen:fig-growth -->
+
+<!-- gen:tbl-conditioned -->
+<div class="tbl-scroll">
+<table id="table-a4">
+<caption>Table A4. Projects being built with a US dollar FID budget: what the completed-project record implies, USD billion, nominal</caption>
+<thead><tr><th scope="col" class="t">Project</th><th scope="col">FID</th><th scope="col">FID budget</th><th scope="col">P50 to P80, matched region</th><th scope="col">P80, all completed</th><th scope="col" class="t">Reported since FID</th></tr></thead>
+<tbody>
+<tr><td class="t">Golden Pass LNG</td><td>2019</td><td>10.0</td><td>10.8 to 11.4</td><td>12.6</td><td class="t">USD 11.6 bn by Aug 2022 <a href="#ref-14">[14]</a>; the contractor said USD 2.4 bn more was needed by mid 2022 and a partner went bankrupt; Train 1 first LNG Mar 2026 against 2024 at FID <a href="#ref-114">[114]</a>, <a href="#ref-57">[57]</a></td></tr>
+<tr><td class="t">Plaquemines LNG Phase 2</td><td>2023</td><td>7.8</td><td>8.4 to 8.9</td><td>9.8</td><td class="t">no update found</td></tr>
+<tr><td class="t">Port Arthur LNG Phase 1</td><td>2023</td><td>13.0</td><td>14.0 to 14.8</td><td>16.4</td><td class="t">Capital cost still about USD 13 bn; first train "remains on schedule" for about end 2027 <a href="#ref-106">[106]</a></td></tr>
+<tr><td class="t">Rio Grande LNG Phase 1 (Trains 1 to 3)</td><td>2023</td><td>18.4</td><td>19.9 to 21.0</td><td>23.2</td><td class="t">Expected capital cost about USD 18.0 bn; Trains 1 and 2 79.7% complete, Train 1 a quarter ahead of its guaranteed schedule (Sep 2026) <a href="#ref-108">[108]</a></td></tr>
+<tr><td class="t">Cedar LNG</td><td>2024</td><td>4.0</td><td>4.3 to 4.6</td><td>5.0</td><td class="t">Owner reports "on time, on budget", in service late 2028 <a href="#ref-111">[111]</a></td></tr>
+<tr><td class="t">CP2 LNG Phase 1</td><td>2025</td><td>15.1</td><td>16.3 to 17.2</td><td>19.0</td><td class="t">Estimate for both phases rose from USD 27 to 28 bn to USD 32.5 to 33.5 bn, partly from added scope <a href="#ref-112">[112]</a></td></tr>
+<tr><td class="t">Port Arthur LNG Phase 2</td><td>2025</td><td>14.0</td><td>15.1 to 15.9</td><td>17.6</td><td class="t">Capital cost still about USD 14 bn; EPC price up from USD 9.2 bn to 10.0 bn by a change order <a href="#ref-106">[106]</a></td></tr>
+<tr><td class="t">Rio Grande LNG Train 4</td><td>2025</td><td>6.7</td><td>7.2 to 7.6</td><td>8.4</td><td class="t">no update found</td></tr>
+<tr><td class="t">Rio Grande LNG Train 5</td><td>2025</td><td>6.7</td><td>7.2 to 7.6</td><td>8.4</td><td class="t">no update found</td></tr>
+<tr><td class="t">Woodside Louisiana LNG</td><td>2025</td><td>17.5</td><td>18.9 to 19.9</td><td>22.1</td><td class="t">"Remains on budget"; 32% complete, first LNG 2029 (Sep 2026) <a href="#ref-109">[109]</a></td></tr>
+<tr><td class="t">CP2 LNG Phase 2</td><td>2026</td><td>8.6</td><td>9.3 to 9.8</td><td>10.8</td><td class="t">As CP2 Phase 1 <a href="#ref-112">[112]</a></td></tr>
+<tr><td class="t">Commonwealth LNG</td><td>2026</td><td>9.8</td><td>10.5 to 11.1</td><td>12.3</td><td class="t">no update found</td></tr>
+<tr><td class="t">Delfin LNG Vessel 1</td><td>2026</td><td>5.0</td><td>5.4 to 5.7</td><td>6.3</td><td class="t">no update found</td></tr>
+<tr><td class="t">Arctic LNG 2</td><td>2019</td><td>21.3</td><td>25.0 to 28.2</td><td>26.8</td><td class="t">no update found</td></tr>
+<tr><td class="t">Mozambique LNG</td><td>2019</td><td>20.0</td><td>23.5 to 26.5</td><td>25.2</td><td class="t">USD 4.5 bn of force majeure costs added to USD 20 bn; first LNG now 2029 against Jul 2024 at FID <a href="#ref-107">[107]</a></td></tr>
+<tr><td class="t">Qatar North Field East</td><td>2021</td><td>28.8</td><td>33.8 to 38.0</td><td>36.2</td><td class="t">No cost update; first train moved from late 2025 to the first half of 2027 <a href="#ref-110">[110]</a></td></tr>
+<tr><td class="t">Scarborough and Pluto Train 2</td><td>2021</td><td>12.0</td><td>14.1 to 15.9</td><td>15.1</td><td class="t">Estimate rose 4% to USD 12.5 bn in 2024; 99% complete and "on budget" (Sep 2026) <a href="#ref-109">[109]</a></td></tr>
+<tr><td class="t">KrakaWi FLNG</td><td>2026</td><td>1.6</td><td>1.9 to 2.1</td><td>2.0</td><td class="t">no update found</td></tr>
+</tbody>
+</table>
+<p class="tnote">Matched region: North American projects use the 5 completed North American projects (P50 8%, P80 14%); others use the 8 completed projects elsewhere (P50 17%, P80 32%). All completed: 13 projects, P80 26%. These are what the record implies, not forecasts of any one project: they ignore how far each project has progressed. Growth in the record is nominal, so it includes inflation during construction. FID budgets are the table's announced cost, which differs in scope between projects (Table A2); Golden Pass is held at the USD 10 bn announced, so its growth is 16% here and 25% against the USD 9.25 bn EPC price in Table A3. EPC-only figures are left out.</p>
+</div>
+<!-- /gen:tbl-conditioned -->
+
+<ul>
+<li><strong>So far the record is mixed.</strong> Port Arthur Phase 1, Rio Grande Phase 1, Woodside Louisiana LNG and Cedar LNG report flat costs, and Rio Grande Train 1 is ahead of its guaranteed date. Golden Pass, at USD 11.6 billion by 2022 against USD 10 billion announced, is already above the North American P80, and CP2's combined estimate rose about 20% between two filings, partly from added scope.</li>
+<li><strong>Outside North America the spread is wide.</strong> Scarborough was 4% over at 99% complete, below the median for its group. Mozambique LNG has added 22.5% from force majeure alone, and North Field East is about 18 months late.</li>
+<li><strong>The P50 and P80 figures are what the record implies, not a forecast for any project.</strong> They take no account of how far each project has progressed; a sponsor's contingency, the contract form and the work already done change the odds for each one. Growth in the record is nominal, so it includes inflation during construction.</li>
+</ul>
+<p><strong>How this compares with Part 6.</strong> The record above keeps only completed projects with like-for-like figures. Part 6 of the series, on why terminals overrun, uses a wider class that also holds older projects, projects still being built and some mixed scopes. Its percentiles are therefore higher. The two answer different questions and should not be averaged.</p>
+</section>
+
+<section aria-labelledby="s5">
+<h2 id="s5">A4. A cost calculation tool built from the project list</h2>
+<p>The calculation tool is real code in two open repositories. The worldenergydata layer exports the project list with each cost restated in 2026 dollars, using a 50:50 blend of two public US producer price indices, for oil and gas field machinery and for drilling <a href="#ref-90">[90]</a>. That blend tracks oilfield equipment more closely than plant construction, which a proprietary plant cost index would follow better. The digitalmodel layer fits a cost model to that list and produces the results below <a href="#ref-101">[101]</a>.</p>
+<ul>
+<li><strong>Method.</strong> For each project with a US dollar cost at FID, the tool takes cost per tpa in 2026 dollars and fits its logarithm against the factors in <a href="#table-a5">Table A5</a> by least squares. Each factor becomes a multiplier. Costs in other currencies, EPC-only figures and rows without a development type are left out, with the reason recorded.</li>
+<li><strong>What drives the cost.</strong> Size is the clearest factor: doubling capacity cuts the cost per tpa by about 12%, so total cost rises with capacity to the power 0.81. Location comes with the way costs were reported. Every Australian project in the list reported its cost including upstream wells and pipelines, mostly in the 2009 to 2012 boom, so the tool quotes Australia on that basis, at about 2.5 times the North American plant cost per tpa; other regions come out at about 1.7 times. Published plant-only location factors are lower, 1.25 to 1.72 <a href="#ref-12">[12]</a>.</li>
+<li><strong>What the data cannot show.</strong> The brownfield multiplier's range includes no change, and only one project carries the floating factor, so the tool draws no floating result. Published benchmarks put a US expansion at about two-thirds of a new plant <a href="#ref-12">[12]</a>, but Rio Grande Trains 4 and 5 and other recent expansions cost as much per tpa as new plants (<a href="#table-a2">Table A2</a>).</li>
+</ul>
+
+<!-- gen:tbl-factors -->
+<div class="tbl-scroll">
+<table id="table-a5">
+<caption>Table A5. What drives the cost per tonne: multipliers fitted to the project list</caption>
+<thead><tr><th scope="col" class="t">Factor</th><th scope="col">Multiplier</th><th scope="col">80% range</th><th scope="col">Projects</th><th scope="col" class="t">Range excludes 1</th><th scope="col" class="t">Published comparison</th></tr></thead>
+<tbody>
+<tr><th scope="row">Australia</th><td>2.69</td><td>2.05 to 3.54</td><td>7</td><td class="t">yes</td><td class="t">1.34 to 1.72, plant only (Queensland, NW Australia) <a href="#ref-12">[12]</a></td></tr>
+<tr><th scope="row">Other regions</th><td>1.79</td><td>1.46 to 2.18</td><td>8</td><td class="t">yes</td><td class="t">1.25 to 1.29, plant only (Yamal, PNG) <a href="#ref-12">[12]</a></td></tr>
+<tr><th scope="row">Scale: doubling capacity</th><td>0.88</td><td>0.82 to 0.94</td><td>34</td><td class="t">yes</td><td class="t">total cost to the power 0.7, a generic rule said not to apply to standard trains <a href="#ref-12">[12]</a></td></tr>
+<tr><th scope="row">Brownfield expansion</th><td>0.96</td><td>0.84 to 1.10</td><td>16</td><td class="t">no</td><td class="t">0.67 (USD 700 against 1,050 per tpa, US) <a href="#ref-12">[12]</a></td></tr>
+<tr><th scope="row">Floating unit</th><td>1.06</td><td>0.74 to 1.50</td><td>1</td><td class="t">no</td><td class="t">0.57 to 1.9 (USD 600 to 2,000 per tpa by design) <a href="#ref-12">[12]</a></td></tr>
+<tr><th scope="row">Cost includes upstream</th><td>0.94</td><td>0.72 to 1.23</td><td>12</td><td class="t">no</td><td class="t">scope-dependent; not given as one factor</td></tr>
+<tr><th scope="row">Cost scope not stated</th><td>0.70</td><td>0.61 to 0.81</td><td>11</td><td class="t">yes</td><td class="t">not applicable</td></tr>
+</tbody>
+</table>
+<p class="tnote">Fitted by least squares on the log of cost per tpa in 2026 dollars, 34 projects, R² 0.86, residual standard deviation 0.22 (a factor of about 1.25). Base: USD 1,178 per tpa for a 10 mtpa North American greenfield onshore plant. The scale row is the multiplier on cost per tpa when capacity doubles; total cost rises with capacity to the power 0.81. Range excludes 1 is a two-sided test at the 20% level, not proof of an effect. Every Australian row reports cost including upstream wells and pipelines, and every other non-North American row reports it with upstream or with scope not stated, so the region multipliers cannot be separated from scope or from the 2009 to 2012 boom; Table A6 therefore quotes those regions on the basis they reported. One project carries the floating factor, so no floating result is drawn from it. Some rows are related phases of one site (for example Rio Grande Trains 4 and 5), so the fit overstates its own precision. Calcasieu Pass and Corpus Christi Stage 3 are not in the fit: the table holds only financing-based figures for them, outside its cost columns. Costs not in US dollars are left out rather than converted; excluded rows and reasons are in the tool output.</p>
+</div>
+<!-- /gen:tbl-factors -->
+
+<!-- gen:tbl-results -->
+<div class="tbl-scroll">
+<table id="table-a6">
+<caption>Table A6. Worked results from the cost tool, 2026 USD at sanction, median and 80% prediction range</caption>
+<thead><tr><th scope="col" class="t">Case</th><th scope="col">mtpa</th><th scope="col">USD per tpa</th><th scope="col">USD billion</th></tr></thead>
+<tbody>
+<tr><th scope="row">Typical US Gulf Coast terminal, two 5 mtpa trains</th><td>10</td><td>1,178 (859 to 1,614)</td><td>11.8 (8.6 to 16.1)</td></tr>
+<tr><th scope="row">Same plant as a brownfield expansion</th><td>10</td><td>1,130 (827 to 1,545)</td><td>11.3 (8.3 to 15.4)</td></tr>
+<tr><th scope="row">One 5 mtpa train</th><td>5</td><td>1,343 (969 to 1,861)</td><td>6.7 (4.8 to 9.3)</td></tr>
+<tr><th scope="row">20 mtpa, four trains</th><td>20</td><td>1,033 (752 to 1,418)</td><td>20.7 (15.0 to 28.4)</td></tr>
+<tr><th scope="row">10 mtpa in Australia, cost including upstream (as reported there)</th><td>10</td><td>2,994 (2,187 to 4,099)</td><td>29.9 (21.9 to 41.0)</td></tr>
+<tr><th scope="row">10 mtpa elsewhere, cost including upstream (as reported there)</th><td>10</td><td>1,985 (1,429 to 2,757)</td><td>19.8 (14.3 to 27.6)</td></tr>
+</tbody>
+</table>
+<p class="tnote">Produced by running the tool on the exported project list <a href="#ref-101">[101]</a>. The range is the 80% prediction interval of the fitted model: it covers the scatter of past projects about the fit and the uncertainty in the fitted factors, but not overruns after FID (Table A4) or scope outside the plant.</p>
+</div>
+<!-- /gen:tbl-results -->
+
+
+<p><strong>The typical case.</strong> A new 10 mtpa North American greenfield plant, sanctioned in 2026, comes to a median of about USD 11.8 billion, or USD 1,178 per tpa, with an 80% range of USD 8.6 to 16.1 billion (<a href="#table-a6">Table A6</a>). The same fit in nominal money gives USD 1,119 per tpa, so restating costs in 2026 dollars adds about 5%.</p>
+<ul>
+<li><strong>After FID.</strong> Applying the North American record gives about USD 12.7 billion at P50 and USD 13.4 billion at P80. The record for all completed projects gives USD 13.6 billion and USD 14.8 billion.</li>
+<li><strong>Pipeline and financing.</strong> Several reference projects reported costs that already include a feed pipeline or financing (Table A2), so none is added. For scale, Louisiana LNG reported USD 1.1 billion of pipeline beside USD 15.9 billion of plant <a href="#ref-39">[39]</a>, and financing was 17% of Rio Grande Phase 1's total (<a href="#table-a1">Table A1</a>).</li>
+<li><strong>The physics layer.</strong> At 35 MW of shaft power per mtpa <a href="#ref-103">[103]</a>, each 5 mtpa train needs about 175 MW of refrigeration compression. With gas turbines at 41% efficiency <a href="#ref-12">[12]</a>, this article's balance gives about 5% of the feed gas burnt to drive them, part of the 7 to 15% that a whole plant uses <a href="#ref-83">[83]</a>. Two 160,000 m³ tanks hold about 126 hours of output by gross volume, and the plant fills about 128 cargoes of 173,000 m³ a year <a href="#ref-12">[12]</a>.</li>
+</ul>
+<p>To run the tool on the current table:</p>
+<pre class="run">python -m worldenergydata.cost.lng_reference_class out/
+python -m digitalmodel.economics.lng_terminal_cost \
+    --reference-class out/lng_cost_reference_class.csv --out out/lng_cost_model.json
+python -m digitalmodel.field_development.lng_train_energy \
+    tests/field_development/data/lng_typical_train_inputs.json --out out/lng_train_balance.json</pre>
+<p class="small">Run the first command in the worldenergydata repository and the others in digitalmodel. The first exports the project list and map layers; the second fits the model and writes the results shown here; the third runs the train balance from cited inputs. This is a screening estimate for comparison and teaching, not a budget. Its 80% range covers only the scatter of past projects about the fit, and is narrower than the ranges usually quoted for estimates made before any design work.</p>
+</section>
+
+<!-- gen:road -->
+<section class="smap" id="road" aria-labelledby="road-h">
+<h2 id="road-h">LNG export terminals: the series</h2>
+<p class="small"><a href="lng-export-terminals-megaproject-cost-and-constraints.html">Part 1: One LNG export terminal in one picture: what it costs, what it earns and when it pays back</a> · <a href="what-an-lng-export-terminal-costs.html">Part 2: What an LNG export terminal costs per tonne of capacity</a> · <a href="what-gets-an-lng-terminal-built.html">Part 3: What gets an LNG terminal built: buyers, permits, lenders and builders</a> · <a href="where-us-lng-goes-and-what-a-cargo-is-worth.html">Part 4: Where US LNG goes and what one cargo is worth</a> · <a href="how-many-years-of-exports-pay-back-an-lng-terminal.html">Part 5: How many years of exports pay back an LNG terminal</a></p>
+<p class="small">Appendix A: Construction cost, overruns and the cost tool (this page) · <a href="lng-series-appendix-b-projects-maps-and-limits.html">Appendix B: Projects, maps and what limits a project</a> · <a href="lng-series-appendix-c-operating-cost-exports-and-payback.html">Appendix C: Operating cost, exports and payback</a> · <a href="lng-series-appendix-d-method-limits-and-sources.html">Appendix D: Method, limits and the full source list</a></p>
+</section>
+<!-- /gen:road -->
+
+<p class="signoff">Revised 18 Dec 2026</p>
+
+<section aria-labelledby="references">
+<h2 id="references">Sources</h2>
+<!-- gen:refs -->
+<ol class="refs">
+<li id="ref-1" value="1">Australasian Centre for Corporate Responsibility (ACCR), "Australia's LNG growth wave: did it wash for shareholders?", 27 November 2023. <a href="https://www.accr.org.au/downloads/accr_lnggrowthwave_271123.pdf">https://www.accr.org.au/downloads/accr_lnggrowthwave_271123.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-2" value="2">The Maritime Executive (Reuters), "Chevron sees cost jump at Australia Gorgon LNG project", 12 December 2013. <a href="https://maritime-executive.com/article/Chevron-Sees-Cost-Jump-at-Australia-Gorgon-LNG-Project-2013-12-12">https://maritime-executive.com/article/Chevron-Sees-Cost-Jump-at-Australia-Gorgon-LNG-Project-2013-12-12</a>. Accessed 15 December 2026. See also IndustryWeek (Bloomberg), "Chevron's $54 billion Gorgon LNG project starts production", 7 March 2016: <a href="https://www.industryweek.com/operations/energy-management/article/21971352/chevrons-54-billion-gorgon-lng-project-starts-production">industryweek.com</a>.</li>
+<li id="ref-3" value="3">B. Songhurst, "LNG plant cost escalation", Oxford Institute for Energy Studies (OIES) paper NG 83, February 2014, Figures 7 and 8 and Section 5. <a href="https://www.oxfordenergy.org/wpcms/wp-content/uploads/2014/02/NG-83.pdf">https://www.oxfordenergy.org/wpcms/wp-content/uploads/2014/02/NG-83.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-4" value="4">International Gas Union (IGU), <em>World LNG Report 2025</em>, 2025, sections 5.4 and 9 (data on operating capacity at end 2024 from Rystad Energy). Copy read at <a href="https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf">https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf</a>. Accessed 15 December 2026. IGU listing: <a href="https://igu.org/igu-reports/2025-world-lng-report">igu.org/igu-reports/2025-world-lng-report</a>.</li>
+<li id="ref-5" value="5">Technip Energies, "QatarEnergy North Field East (NFE)", project case study, undated. <a href="https://www.ten.com/en/case-studies/qatarenergy-north-field-east-nfe">https://www.ten.com/en/case-studies/qatarenergy-north-field-east-nfe</a>. Accessed 15 December 2026.</li>
+<li id="ref-6" value="6">ExxonMobil, "ExxonMobil, Qatar Petroleum to proceed with Golden Pass LNG export project", news release, 5 February 2019. <a href="https://corporate.exxonmobil.com/news/news-releases/2019/0205_exxonmobil-qatar-petroleum-to-proceed-with-golden-pass-lng-export-project">https://corporate.exxonmobil.com/news/news-releases/2019/0205_exxonmobil-qatar-petroleum-to-proceed-with-golden-pass-lng-export-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-7" value="7">Venture Global, Plaquemines LNG project page, undated. <a href="https://ventureglobal.com/?p=323">https://ventureglobal.com/?p=323</a>. Accessed 15 December 2026.</li>
+<li id="ref-8" value="8">GE, "LNG Canada selects GE Oil &amp; Gas high-efficiency LMS100 gas turbine compressor", press release, December 2014. <a href="https://www.ge.com/news/press-releases/lng-canada-selects-ge-oil-gas-high-efficiency-lms100-gas-turbine-compressor-0">https://www.ge.com/news/press-releases/lng-canada-selects-ge-oil-gas-high-efficiency-lms100-gas-turbine-compressor-0</a>. Accessed 15 December 2026.</li>
+<li id="ref-9" value="9">Turbomachinery Magazine, "Baker Hughes supplies compressors, gas turbines for Woodside Louisiana LNG liquefaction", 7 January 2025. <a href="https://www.turbomachinerymag.com/view/baker-hughes-supplies-compressors-gas-turbines-for-woodside-louisiana-lng-liquefaction">https://www.turbomachinerymag.com/view/baker-hughes-supplies-compressors-gas-turbines-for-woodside-louisiana-lng-liquefaction</a>. Accessed 15 December 2026.</li>
+<li id="ref-10" value="10">GE Vernova, "Full electric solution for LNG liquefaction trains", case study, undated. <a href="https://www.gevernova.com/power-conversion/case-study/full-electric-solution-for-LNG-liquefaction-trains">https://www.gevernova.com/power-conversion/case-study/full-electric-solution-for-LNG-liquefaction-trains</a>. Accessed 15 December 2026.</li>
+<li id="ref-11" value="11">LNG Prime, "NextDecade takes Rio Grande LNG FID", 13 July 2023. <a href="https://lngprime.com/americas/nextdecade-takes-rio-grande-lng-fid/85994">https://lngprime.com/americas/nextdecade-takes-rio-grande-lng-fid/85994</a>. Accessed 15 December 2026. See also NextDecade, <a href="https://investors.next-decade.com/news-releases/news-release-details/nextdecade-announces-positive-final-investment-decision-rio/">NextDecade announces positive final investment decision on Rio Grande LNG Phase 1</a>, 12 July 2023. Accessed 16 December 2026.</li>
+<li id="ref-12" value="12">B. Songhurst, "LNG plant cost reduction 2014 to 18", OIES paper NG 137, October 2018, Chapter 4 (Table 3 and Figure 5) and Appendices 1 and 4. <a href="https://www.oxfordenergy.org/wpcms/wp-content/uploads/2018/10/LNG-Plant-Cost-Reduction-2014%E2%80%9318-NG137.pdf">https://www.oxfordenergy.org/wpcms/wp-content/uploads/2018/10/LNG-Plant-Cost-Reduction-2014%E2%80%9318-NG137.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-13" value="13">Venture Global, release on the final investment decision and financial close of Calcasieu Pass, 21 August 2019 (PR Newswire Asia copy). <a href="https://en.prnasia.com/story/255137-0.shtml">https://en.prnasia.com/story/255137-0.shtml</a>. Accessed 15 December 2026.</li>
+<li id="ref-14" value="14">Environment + Energy Leader, "The Golden Pass LNG project: bankruptcy, cost overruns and corporate clash", 25 June 2024. <a href="https://www.environmentenergyleader.com/stories/the-golden-pass-lng-project-bankruptcy-cost-overruns-and-corporate-clash,45045">https://www.environmentenergyleader.com/stories/the-golden-pass-lng-project-bankruptcy-cost-overruns-and-corporate-clash,45045</a>. Accessed 15 December 2026.</li>
+<li id="ref-15" value="15">gCaptain (Reuters), "US LNG exporters push forward new projects despite trade war uncertainty", 16 May 2025. <a href="https://gcaptain.com/us-lng-exporters-push-forward-new-projects-despite-trade-war-uncertainty/">https://gcaptain.com/us-lng-exporters-push-forward-new-projects-despite-trade-war-uncertainty/</a>. Accessed 15 December 2026.</li>
+<li id="ref-16" value="16">Oil &amp; Gas Journal, "Qatar Petroleum takes FID on North Field East", 8 February 2021. <a href="https://www.ogj.com/exploration-development/article/14197042/qatar-petroleum-takes-fid-on-north-field-east">https://www.ogj.com/exploration-development/article/14197042/qatar-petroleum-takes-fid-on-north-field-east</a>. Accessed 15 December 2026.</li>
+<li id="ref-17" value="17">The Maritime Executive, "Anadarko takes Mozambique LNG final investment decision", 18 June 2019. <a href="https://maritime-executive.com/article/anadarko-takes-mozambique-lng-final-investment-decision">https://maritime-executive.com/article/anadarko-takes-mozambique-lng-final-investment-decision</a>. Accessed 15 December 2026.</li>
+<li id="ref-18" value="18">JPT, "Eni finalizes Mozambique FLNG investment, contract rollouts begin", 26 June 2017. <a href="https://jpt.spe.org/eni-finalizes-mozambique-flng-investment-contract-rollouts-begin">https://jpt.spe.org/eni-finalizes-mozambique-flng-investment-contract-rollouts-begin</a>. Accessed 15 December 2026.</li>
+<li id="ref-19" value="19">Oil &amp; Gas Journal, "Gorgon LNG partners given final investment approval", 14 September 2009. <a href="https://www.ogj.com/pipelines-transportation/lng/article/17276551/gorgon-lng-partners-given-final-investment-approval">https://www.ogj.com/pipelines-transportation/lng/article/17276551/gorgon-lng-partners-given-final-investment-approval</a>. Accessed 15 December 2026.</li>
+<li id="ref-20" value="20">gCaptain, "BG Group starts LNG shipments from $20 billion Australian project", 29 December 2014. <a href="https://gcaptain.com/bg-group-starts-lng-shipments-20-billion-australian-project">https://gcaptain.com/bg-group-starts-lng-shipments-20-billion-australian-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-21" value="21">TradeWinds, "Costs rise for BG on Curtis Island", 3 May 2012. <a href="https://tradewindsnews.com/lng-markets/costs-rise-for-bg-on-curtis-island/1-1-309542">https://tradewindsnews.com/lng-markets/costs-rise-for-bg-on-curtis-island/1-1-309542</a>. Accessed 15 December 2026.</li>
+<li id="ref-22" value="22">Oil &amp; Gas Journal, "Santos-led JV gives final nod to Gladstone LNG project", 19 January 2011. <a href="https://www.ogj.com/pipelines-transportation/lng/article/17264883/santos-led-jv-gives-final-nod-to-gladstone-lng-project">https://www.ogj.com/pipelines-transportation/lng/article/17264883/santos-led-jv-gives-final-nod-to-gladstone-lng-project</a>. Accessed 15 December 2026. Currency from Santos, "GLNG Project FID", ASX presentation, 13 January 2011, which gives US$16 billion gross capex from FID to the end of 2015, including US$2 billion of contingencies: <a href="https://announcements.asx.com.au/asxpdf/20110113/pdf/41w57sh316rt34.pdf">asx.com.au</a>.</li>
+<li id="ref-23" value="23">Origin Energy, <a href="https://announcements.asx.com.au/asxpdf/20120704/pdf/427762wkb7v5z6.pdf">Australia Pacific LNG takes FID on second train of two train project</a>, 4 July 2012, pp. 1 to 2 of the release. Accessed 16 December 2026.</li>
+<li id="ref-24" value="24">Enerdata, "Chevron makes FID on Wheatstone LNG project (Australia)", 27 September 2011. <a href="https://www.enerdata.net/publications/daily-energy-news/chevron-makes-fid-wheatstone-lng-project-australia.html">https://www.enerdata.net/publications/daily-energy-news/chevron-makes-fid-wheatstone-lng-project-australia.html</a>. Accessed 15 December 2026.</li>
+<li id="ref-25" value="25">Enerdata, "Wheatstone LNG project costs escalate by US$5bn to US$34bn (Australia)", 3 November 2016. <a href="https://www.enerdata.net/publications/daily-energy-news/wheatstone-lng-project-costs-escalate-us5bn-us34bn-australia.html">https://www.enerdata.net/publications/daily-energy-news/wheatstone-lng-project-costs-escalate-us5bn-us34bn-australia.html</a>. Accessed 15 December 2026.</li>
+<li id="ref-26" value="26">Boiling Cold (P. Milne), "No winners from Shell's US$17B Prelude floating LNG", 15 May 2020. <a href="https://www.boilingcold.com.au/after-prelude-few-win-from-shells-floating-lng/">https://www.boilingcold.com.au/after-prelude-few-win-from-shells-floating-lng/</a>. Accessed 15 December 2026.</li>
+<li id="ref-27" value="27">INPEX, "Final investment decision on Ichthys LNG project", media release, 13 January 2012. <a href="https://inpex.com.au/news-and-updates/media-centre/media-releases/final-investment-decision-on-ichthys-lng-project">https://inpex.com.au/news-and-updates/media-centre/media-releases/final-investment-decision-on-ichthys-lng-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-28" value="28">LNG Industry, "Ichthys LNG project costs blow out further", 8 February 2018. <a href="https://www.lngindustry.com/liquid-natural-gas/08022018/ichthys-lng-project-costs-blow-out-further/">https://www.lngindustry.com/liquid-natural-gas/08022018/ichthys-lng-project-costs-blow-out-further/</a>. Accessed 15 December 2026.</li>
+<li id="ref-29" value="29">Natural Gas World, "Ichthys LNG's cost balloons, admits Total", 13 December 2018. <a href="https://www.naturalgasworld.com/ichthys-cost-balloons-66720">https://www.naturalgasworld.com/ichthys-cost-balloons-66720</a>. Accessed 15 December 2026.</li>
+<li id="ref-30" value="30">Oil &amp; Gas Journal, "Shell makes LNG Canada FID; Coastal GasLink pipeline advances", 2 October 2018. <a href="https://www.ogj.com/articles/2018/10/shell-makes-lng-canada-fid-coastal-gaslink-pipeline-advances.html">https://www.ogj.com/articles/2018/10/shell-makes-lng-canada-fid-coastal-gaslink-pipeline-advances.html</a>. Accessed 15 December 2026.</li>
+<li id="ref-31" value="31">Prime Minister of Canada, "Government of Canada welcomes largest private sector investment project in Canadian history", news release, 2 October 2018. <a href="https://pm.gc.ca/en/news/news-releases/2018/10/02/government-canada-welcomes-largest-private-sector-investment-project">https://pm.gc.ca/en/news/news-releases/2018/10/02/government-canada-welcomes-largest-private-sector-investment-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-32" value="32">Offshore, "Anadarko sanctions Mozambique LNG project", 18 June 2019. <a href="https://offshore-mag.com/field-development/article/14035015/anadarko-sanctions-mozambique-lng-project">https://offshore-mag.com/field-development/article/14035015/anadarko-sanctions-mozambique-lng-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-33" value="33">LNG Prime, "QatarEnergy awards $10 billion NFS LNG contract", 16 May 2023. <a href="https://lngprime.com/contracts-and-tenders/qatarenergy-awards-10-billion-nfs-lng-contract/81712">https://lngprime.com/contracts-and-tenders/qatarenergy-awards-10-billion-nfs-lng-contract/81712</a>. Accessed 15 December 2026.</li>
+<li id="ref-34" value="34">Cheniere Energy, "Cheniere announces positive final investment decision on the Corpus Christi Stage 3 Liquefaction Project", 22 June 2022. <a href="https://lngir.cheniere.com/news-events/press-releases/detail/252/cheniere-announces-positive-final-investment-decision-on">https://lngir.cheniere.com/news-events/press-releases/detail/252/cheniere-announces-positive-final-investment-decision-on</a>. Accessed 15 December 2026.</li>
+<li id="ref-35" value="35">Venture Global, "Venture Global announces final investment decision and financial close for Plaquemines LNG", 25 May 2022 (Newswire copy). <a href="https://www.newswire.ca/news-releases/venture-global-announces-final-investment-decision-and-financial-close-for-plaquemines-lng-858431227.html">https://www.newswire.ca/news-releases/venture-global-announces-final-investment-decision-and-financial-close-for-plaquemines-lng-858431227.html</a>. Accessed 15 December 2026.</li>
+<li id="ref-36" value="36">Journal of Petroleum Technology (JPT), "Venture Global reaches FID on Plaquemines LNG phase two", 14 March 2023. <a href="https://jpt.spe.org/venture-global-reaches-fid-on-plaquemines-lng-phase-two">https://jpt.spe.org/venture-global-reaches-fid-on-plaquemines-lng-phase-two</a>. Accessed 15 December 2026.</li>
+<li id="ref-37" value="37">Venture Global, release on Plaquemines LNG Phase 2 final investment decision and financing, 13 March 2023. <a href="https://ventureglobal.com/?p=5067">https://ventureglobal.com/?p=5067</a>. Accessed 15 December 2026.</li>
+<li id="ref-38" value="38">Sempra, <a href="https://investor.sempra.com/static-files/2fe9d903-1810-4817-8ae7-a098d6fc9b5e">Sempra launches Port Arthur LNG project</a>, p. 3 (about 13 mtpa), and Oil &amp; Gas Journal, <a href="https://www.ogj.com/pipelines-transportation/lng/article/14291263/sempra-reaches-fid-for-port-arthur-lng-phase-1">Sempra reaches FID for Port Arthur LNG Phase 1</a> (13.5 mtpa), both 20 March 2023. Accessed 16 December 2026.</li>
+<li id="ref-39" value="39">Woodside Energy, <a href="https://www.woodside.com/docs/default-source/asx-announcements/2025/028-woodside-approves-louisiana-lng-development.pdf">Woodside approves Louisiana LNG development</a>, 29 April 2025, p. 1, note 3. Accessed 16 December 2026.</li>
+<li id="ref-40" value="40">World Oil, "Venture Global reaches $15.1 billion investment decision for CP2 LNG", 28 July 2025. <a href="https://worldoil.com/news/2025/7/28/venture-global-reaches-15-1-billion-investment-decision-for-cp2-lng/">https://worldoil.com/news/2025/7/28/venture-global-reaches-15-1-billion-investment-decision-for-cp2-lng/</a>. Accessed 15 December 2026.</li>
+<li id="ref-41" value="41">NextDecade, press release on the final investment decision for Train 4 at Rio Grande LNG, 9 September 2025 (SEC filing). <a href="https://www.sec.gov/Archives/edgar/data/1612720/000162828025041869/pressrelease-train4fid.htm">https://www.sec.gov/Archives/edgar/data/1612720/000162828025041869/pressrelease-train4fid.htm</a>. Accessed 15 December 2026.</li>
+<li id="ref-42" value="42">NextDecade, "NextDecade announces positive final investment decision and financial close on Train 5 at Rio Grande LNG", 16 October 2025 (SEC filing). <a href="https://www.sec.gov/Archives/edgar/data/1612720/000161272025000021/a20251016pressrelease.htm">https://www.sec.gov/Archives/edgar/data/1612720/000161272025000021/a20251016pressrelease.htm</a>. Accessed 15 December 2026.</li>
+<li id="ref-43" value="43">Equinor (then Statoil), "Snøhvit cost framework increased", 13 December 2002. <a href="https://www.equinor.com/news/archive/2002/12/13/SnohvitCostFrameworkIncreased">https://www.equinor.com/news/archive/2002/12/13/SnohvitCostFrameworkIncreased</a>. Accessed 15 December 2026.</li>
+<li id="ref-44" value="44">Equinor (then Statoil), "Statoil increased costs and delayed start for Snøhvit", 16 September 2005. <a href="https://www.equinor.com/en/news/archive/2005/09/16/StatoilIncreasedCostsandDelayedStartForSnhvit.html">https://www.equinor.com/en/news/archive/2005/09/16/StatoilIncreasedCostsandDelayedStartForSnhvit.html</a>. Accessed 15 December 2026.</li>
+<li id="ref-45" value="45">Equinor (then StatoilHydro), first LNG ship from Snøhvit, 20 October 2007. <a href="https://www.equinor.com/news/archive/2007/10/20/LngShipSnohvit">https://www.equinor.com/news/archive/2007/10/20/LngShipSnohvit</a>. Accessed 15 December 2026.</li>
+<li id="ref-46" value="46">Oil &amp; Gas Journal, "Sakhalin II phase 2 cost estimate rising", 14 July 2005. <a href="https://www.ogj.com/articles/2005/07/sakhalin-ii-phase-2-cost-estimate-rising.html">https://www.ogj.com/articles/2005/07/sakhalin-ii-phase-2-cost-estimate-rising.html</a>. Accessed 15 December 2026.</li>
+<li id="ref-47" value="47">Oil &amp; Gas Journal, "Sakhalin Energy exports first LNG cargo to Japan", 31 March 2009. <a href="https://www.ogj.com/pipelines-transportation/article/17275594/sakhalin-energy-exports-first-lng-cargo-to-japan">https://www.ogj.com/pipelines-transportation/article/17275594/sakhalin-energy-exports-first-lng-cargo-to-japan</a>. Accessed 15 December 2026.</li>
+<li id="ref-48" value="48">BOE Report (Chevron release via Business Wire), "First Chevron Gorgon LNG cargo departs for Japan", 20 March 2016. <a href="https://boereport.com/2016/03/20/first-chevron-gorgon-lng-cargo-departs-for-japan/">https://boereport.com/2016/03/20/first-chevron-gorgon-lng-cargo-departs-for-japan/</a>. Accessed 15 December 2026.</li>
+<li id="ref-49" value="49">ExxonMobil, "Papua New Guinea LNG project clears final conditions to proceed", 12 March 2010. <a href="https://investor.exxonmobil.com/company-information/press-releases/detail/870/papua-new-guinea-lng-project-clears-final-conditions-to">https://investor.exxonmobil.com/company-information/press-releases/detail/870/papua-new-guinea-lng-project-clears-final-conditions-to</a>. Accessed 15 December 2026.</li>
+<li id="ref-50" value="50">Oil &amp; Gas Journal, "Papua New Guinea LNG project increases capacity, capital cost", 16 November 2012. <a href="https://www.ogj.com/pipelines-transportation/lng/article/17273555/papua-new-guinea-lng-project-increases-capacity-capital-cost">https://www.ogj.com/pipelines-transportation/lng/article/17273555/papua-new-guinea-lng-project-increases-capacity-capital-cost</a>. Accessed 15 December 2026.</li>
+<li id="ref-51" value="51">ExxonMobil, "ExxonMobil ships first cargo from PNG LNG project", 25 May 2014. <a href="https://investor.exxonmobil.com/company-information/press-releases/detail/559/exxonmobil-ships-first-cargo-from-png-lng-project">https://investor.exxonmobil.com/company-information/press-releases/detail/559/exxonmobil-ships-first-cargo-from-png-lng-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-52" value="52">The Star, "Santos LNG project cost blows out to US$18.5bil", 28 June 2012. <a href="https://www.thestar.com.my/business/business-news/2012/06/28/santos-lng-project-cost-blows-out-to-us185bil">https://www.thestar.com.my/business/business-news/2012/06/28/santos-lng-project-cost-blows-out-to-us185bil</a>. Accessed 15 December 2026.</li>
+<li id="ref-53" value="53">Oil &amp; Gas Journal, "Chevron ships first LNG cargo from Wheatstone", 1 November 2017. <a href="https://ogj.com/pipelines-transportation/article/17288761/chevron-ships-first-lng-cargo-from-wheatstone">https://ogj.com/pipelines-transportation/article/17288761/chevron-ships-first-lng-cargo-from-wheatstone</a>. Accessed 15 December 2026.</li>
+<li id="ref-54" value="54">Oil &amp; Gas Journal, "First cargo ships from Australia Pacific LNG project", 11 January 2016. <a href="https://ogj.com/pipelines-transportation/article/17249790/first-cargo-ships-from-australia-pacific-lng-project">https://ogj.com/pipelines-transportation/article/17249790/first-cargo-ships-from-australia-pacific-lng-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-55" value="55">Natural Gas World, report on Shell's Prelude FLNG shipping its first cargo, 11 June 2019. <a href="https://naturalgasworld.com/shells-prelude-flng-ships-first-cargo-70571">https://naturalgasworld.com/shells-prelude-flng-ships-first-cargo-70571</a>. Accessed 15 December 2026.</li>
+<li id="ref-56" value="56">INPEX, "INPEX confirms first LNG cargo from Ichthys LNG project", media release, October 2018. <a href="https://inpex.com.au/news-and-updates/media-centre/media-releases/inpex-confirms-first-lng-cargo-from-ichthys-lng-project">https://inpex.com.au/news-and-updates/media-centre/media-releases/inpex-confirms-first-lng-cargo-from-ichthys-lng-project</a>. Accessed 15 December 2026.</li>
+<li id="ref-57" value="57">EIA, "The 9th U.S. LNG export terminal, Golden Pass, ships first cargo", Today in Energy, 23 April 2026. <a href="https://www.eia.gov/todayinenergy/detail.php?id=67564">https://www.eia.gov/todayinenergy/detail.php?id=67564</a>. Accessed 15 December 2026.</li>
+<li id="ref-58" value="58">Rigzone, "QatarEnergy, ExxonMobil ship 1st cargo from Texas LNG project", 23 April 2026. <a href="https://www.rigzone.com/news/qatarenergy_exxonmobil_ship_1st_cargo_from_texas_lng_project-23-apr-2026-183520-article/">https://www.rigzone.com/news/qatarenergy_exxonmobil_ship_1st_cargo_from_texas_lng_project-23-apr-2026-183520-article/</a>. Accessed 15 December 2026.</li>
+<li id="ref-59" value="59">LNG Canada, "First cargo puts Canada on the map of LNG exporting nations", 30 June 2025 (Newswire copy). <a href="https://www.newswire.ca/news-releases/first-cargo-puts-canada-on-the-map-of-lng-exporting-nations-827062948.html">https://www.newswire.ca/news-releases/first-cargo-puts-canada-on-the-map-of-lng-exporting-nations-827062948.html</a>. Accessed 15 December 2026.</li>
+<li id="ref-60" value="60">JPT, "TotalEnergies lifts force majeure on Mozambique LNG", 6 November 2025. <a href="https://jpt.spe.org/totalenergies-lifts-force-majeure-on-mozambique-lng">https://jpt.spe.org/totalenergies-lifts-force-majeure-on-mozambique-lng</a>. Accessed 15 December 2026.</li>
+<li id="ref-61" value="61">Oil &amp; Gas Journal, "Chevron's Wheatstone project faces 6-month delay", 1 February 2016. <a href="https://www.ogj.com/pipelines-transportation/article/17251609/chevrons-wheatstone-project-faces-6month-delay">https://www.ogj.com/pipelines-transportation/article/17251609/chevrons-wheatstone-project-faces-6month-delay</a>. Accessed 15 December 2026.</li>
+<li id="ref-62" value="62">EY, "Spotlight on oil and gas megaprojects", 2014. <a href="https://cdn-netpr.pl/file/attachment/630599/9d/spotlight_on_oil_and_gas_megaprojects.pdf">https://cdn-netpr.pl/file/attachment/630599/9d/spotlight_on_oil_and_gas_megaprojects.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-63" value="63">Equinor, "Production start-up at Hammerfest LNG", 1 June 2022. <a href="https://www.equinor.com/news/20220601-production-start-up-at-hammerfest-lng">https://www.equinor.com/news/20220601-production-start-up-at-hammerfest-lng</a>. Accessed 15 December 2026.</li>
+<li id="ref-64" value="64">IFO Group for Freeport LNG, root cause failure analysis of the 8 June 2022 incident, November 2022 (published by PHMSA). <a href="https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/2022-11/IFO-Group-RCFA-Report-final-redacted.pdf">https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/2022-11/IFO-Group-RCFA-Report-final-redacted.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-65" value="65">Oil &amp; Gas Journal, "Freeport LNG gets FERC permission for commercial restart", 22 February 2023. <a href="https://www.ogj.com/pipelines-transportation/lng/article/14290131/freeport-lng-gets-ferc-permission-for-commercial-restart">https://www.ogj.com/pipelines-transportation/lng/article/14290131/freeport-lng-gets-ferc-permission-for-commercial-restart</a>. Accessed 15 December 2026.</li>
+<li id="ref-66" value="66">JPT, "The many growing pains of Shell's Prelude FLNG continue", 4 January 2022. <a href="https://jpt.spe.org/the-many-growing-pains-of-shells-prelude-flng-continue">https://jpt.spe.org/the-many-growing-pains-of-shells-prelude-flng-continue</a>. Accessed 15 December 2026.</li>
+<li id="ref-83" value="83">EIA, Energy Explained, "Liquefied natural gas", updated 21 June 2024. <a href="https://www.eia.gov/energyexplained/natural-gas/liquefied-natural-gas.php">https://www.eia.gov/energyexplained/natural-gas/liquefied-natural-gas.php</a>. Accessed 15 December 2026.</li>
+<li id="ref-89" value="89">Origin Energy, <a href="https://announcements.asx.com.au/asxpdf/20130221/pdf/42d50ckh1pj6n0.pdf">Results for the half year ended 31 December 2012</a>, 21 February 2013, half-year financial statements, p. 32, Australia Pacific LNG project update. Accessed 16 December 2026.</li>
+<li id="ref-90" value="90">worldenergydata, "Megaprojects: LNG export terminals": project table megaprojects_lng_export_terminals.csv with its sources file (66 projects), the site, operating-plant and pre-FID tables, and the reference-class and map export module lng_reference_class.py, read 17 December 2026 (commit 91b2b036), and the LNG trade, price, shipping and fee tables lng_trade_observations.csv and lng_trade_sources.csv with their module lng_trade.py (commit a02ee606). <a href="https://github.com/vamseeachanta/worldenergydata/tree/a02ee606dab3c5c4aa330005615741d024df6ea6/data/modules/cost/curated">https://github.com/vamseeachanta/worldenergydata/tree/a02ee606dab3c5c4aa330005615741d024df6ea6/data/modules/cost/curated</a>. Accessed 17 December 2026.</li>
+<li id="ref-99" value="99">Cheniere Energy, "Cheniere announces substantial completion of Train 6 at the Sabine Pass liquefaction project", 7 February 2022. <a href="https://lngir.cheniere.com/news-events/press-releases/detail/238/cheniere-announces-substantial-completion-of-train-6-at-the">https://lngir.cheniere.com/news-events/press-releases/detail/238/cheniere-announces-substantial-completion-of-train-6-at-the</a>. Accessed 17 December 2026.</li>
+<li id="ref-100" value="100">Cheniere Energy, "Cheniere announces substantial completion of CCL Stage 3", August 2026. <a href="https://lngir.cheniere.com/news-events/press-releases/detail/345/cheniere-announces-substantial-completion-of-ccl-stage-3">https://lngir.cheniere.com/news-events/press-releases/detail/345/cheniere-announces-substantial-completion-of-ccl-stage-3</a>. Accessed 17 December 2026.</li>
+<li id="ref-101" value="101">digitalmodel, LNG terminal cost method (economics/lng_terminal_cost.py), liquefaction train energy balance (field_development/lng_train_energy.py) and LNG export economics (economics/lng_export_economics.py, with cited inputs in tests/field_development/data/lng_export_inputs.json), with tests (commit 5a1924aa). <a href="https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_terminal_cost.py">https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_terminal_cost.py</a>; export economics: <a href="https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_export_economics.py">lng_export_economics.py</a>. Results as run on 17 December 2026 are kept with the article: <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/assets/articles/lng-export-terminals-megaproject-cost-and-constraints/data">data folder</a>.</li>
+<li id="ref-103" value="103">SPE Gulf Coast Section, KBR presentation on LNG liquefaction technology, slide 23 ("Rough rule of thumb: 35 MW of shaft power per Mt/a"). <a href="https://spegcs.org/files/10086/download">https://spegcs.org/files/10086/download</a>. Accessed 17 December 2026.</li>
+<li id="ref-105" value="105">E. W. Merrow, "Oil and gas industry megaprojects: our recent track record", <em>Journal of Petroleum Technology</em>, 23 March 2012 (SPE 153695). <a href="https://jpt.spe.org/oil-and-gas-industry-megaprojects-our-recent-track-record">https://jpt.spe.org/oil-and-gas-industry-megaprojects-our-recent-track-record</a>. Accessed 17 December 2026.</li>
+<li id="ref-106" value="106">Sempra, Quarterly Report on Form 10-Q for the quarter ended 30 September 2026 (Port Arthur LNG and Energia Costa Azul). <a href="https://www.sec.gov/Archives/edgar/data/1032208/000103220826000054/sre-20260930.htm">https://www.sec.gov/Archives/edgar/data/1032208/000103220826000054/sre-20260930.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-107" value="107">Offshore Engineer (Reuters), "TotalEnergies seeks extensions as Mozambique LNG's costs soar by $4.5 billion", 27 October 2025. <a href="https://www.oedigital.com/amp/news/531561-totalenergies-seeks-extensions-as-mozambique-lng-s-costs-soar-by-4-5b">https://www.oedigital.com/amp/news/531561-totalenergies-seeks-extensions-as-mozambique-lng-s-costs-soar-by-4-5b</a>. Accessed 17 December 2026.</li>
+<li id="ref-108" value="108">NextDecade, Quarterly Report on Form 10-Q for the quarter ended 30 September 2026. <a href="https://www.sec.gov/Archives/edgar/data/0001612720/000161272026000062/next-20260930.htm">https://www.sec.gov/Archives/edgar/data/0001612720/000161272026000062/next-20260930.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-109" value="109">Woodside Energy, third quarter 2026 report (SEC Form 6-K exhibit). <a href="https://www.sec.gov/Archives/edgar/data/844551/000119312526427148/d166690dex991.htm">https://www.sec.gov/Archives/edgar/data/844551/000119312526427148/d166690dex991.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-110" value="110">Oil &amp; Gas Journal, "QatarEnergy: NFE LNG Train 1 to start 1H 2027", 22 September 2026. <a href="https://www.ogj.com/pipelines-transportation/lng/news/55406923/qatarenergy-nfe-lng-train-1-to-start-1h-2027-ras-laffan-repairs-to-take-3-years">https://www.ogj.com/pipelines-transportation/lng/news/55406923/qatarenergy-nfe-lng-train-1-to-start-1h-2027-ras-laffan-repairs-to-take-3-years</a>. Accessed 17 December 2026.</li>
+<li id="ref-111" value="111">Pembina Pipeline, third quarter 2026 interim report (Cedar LNG). <a href="https://www.sec.gov/Archives/edgar/data/1546066/000154606626000082/q32026interimreport.htm">https://www.sec.gov/Archives/edgar/data/1546066/000154606626000082/q32026interimreport.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-112" value="112">Venture Global, Annual Report on Form 10-K for 2025, filed 2 March 2026 (CP2 total project costs). <a href="https://www.sec.gov/Archives/edgar/data/2007855/000200785526000013/vg-20251231.htm">https://www.sec.gov/Archives/edgar/data/2007855/000200785526000013/vg-20251231.htm</a>. Accessed 17 December 2026. Earlier estimate: Form 10-K for 2024, <a href="https://www.sec.gov/Archives/edgar/data/2007855/000200785525000010/vginc10-kxye2024.htm">sec.gov</a>.</li>
+<li id="ref-113" value="113">Kinder Morgan, release on commercial in-service of the first Elba Liquefaction unit, 4 October 2019. <a href="https://ir.kindermorgan.com/news/news-details/2019/Kinder-Morgan-Announces-Commercial-in-Service-of-the-First-Unit-at-the-Elba-Island-Liquefaction-Facility/default.aspx">https://ir.kindermorgan.com/news/news-details/2019/Kinder-Morgan-Announces-Commercial-in-Service-of-the-First-Unit-at-the-Elba-Island-Liquefaction-Facility/default.aspx</a>. Accessed 17 December 2026.</li>
+<li id="ref-114" value="114">ENR, "Zachry details big Texas LNG project woes in suit against owners", 23 May 2024. <a href="https://enr.com/articles/58703-zachry-details-big-texas-lng-project-woes-in-suit-against-owners-qatar-energy-exxonmobil">https://enr.com/articles/58703-zachry-details-big-texas-lng-project-woes-in-suit-against-owners-qatar-energy-exxonmobil</a>. Accessed 17 December 2026.</li>
+<li id="ref-132" value="132">Gas Exporting Countries Forum (GECF), A. Fazeliyanova, "Rising marginal costs in LNG liquefaction", Expert Commentary, May 2026, pp. 6 to 7. <a href="https://www.gecf.org/Portals/0/xBlog/uploads/2026/5/7/2026-05-04MarginalcostliquefactionECFINAL.pdf">https://www.gecf.org/Portals/0/xBlog/uploads/2026/5/7/2026-05-04MarginalcostliquefactionECFINAL.pdf</a>. Accessed 17 December 2026.</li>
+</ol>
+<p class="small">Source numbers are the same on every page of the series. The full list of 134 sources is in <a href="lng-series-appendix-d-method-limits-and-sources.html#references">Appendix D</a>.</p>
+<!-- /gen:refs -->
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

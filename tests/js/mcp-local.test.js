@@ -241,6 +241,19 @@ test('the results folder holds one JSON file per result, with its digest', async
 });
 
 describe('session details', () => {
+  test('a saved result is read by the review command (review note on #451)', () => {
+    const { readEnvelope } = require('../../scripts/mcp-review');
+    const folder = tempDir('review');
+    const session = local.createSession({ resultsDir: folder });
+    const reply = JSON.parse(session.handleLine(JSON.stringify({
+      jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'sling_tension', arguments: { load_kn: 100, angle_from_vertical_deg: 30 } },
+    })));
+    const [file] = fs.readdirSync(folder);
+    const envelope = readEnvelope(fs.readFileSync(path.join(folder, file), 'utf8'));
+    expect(envelope).toEqual(reply.result.structuredContent);
+    expect(envelope.review.digest).toBe(resultDigest(envelope));
+  });
+
   test('a result that cannot be written is not returned', () => {
     const missing = path.join(tempDir('gone'), 'missing');
     const session = local.createSession({ resultsDir: missing });

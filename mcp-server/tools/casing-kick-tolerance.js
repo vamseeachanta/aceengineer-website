@@ -11,7 +11,6 @@ const PPG_TO_PSI_PER_FT = 0.052; // digitalmodel casing_seats.PPG_TO_PSI_PER_FT
 const ANNULAR_CAPACITY_DIVISOR = 1029.4; // digitalmodel casing_seats.ANNULAR_CAPACITY_DIVISOR
 const PPG_PER_SG = 8.3454; // fresh water at 4 °C, 1000 kg/m3
 const BBL_PER_M3 = 6.2898;
-const NO_DEFAULT = 'Required: there is no default';
 
 const inputSchema = {
   type: 'object',
@@ -19,18 +18,17 @@ const inputSchema = {
   required: ['shoe_depth_ft', 'section_bottom_depth_ft', 'pore_emw_at_bottom_ppg', 'fracture_emw_at_shoe_ppg', 'trip_margin_ppg',
     'kick_margin_ppg', 'kick_intensity_ppg', 'influx_density_ppg', 'hole_diameter_in', 'pipe_diameter_in', 'minimum_volume_bbl'],
   properties: {
-    shoe_depth_ft: { type: 'number', minimum: 1, maximum: 40000, description: 'True vertical depth of the casing shoe at the top of the open hole [ft], from the same datum as the bottom' },
-    section_bottom_depth_ft: { type: 'number', minimum: 1, maximum: 40000, description: 'True vertical depth of the bottom of the open-hole section, where the kick enters [ft]' },
-    pore_emw_at_bottom_ppg: { type: 'number', minimum: 1, maximum: 30, description: 'Pore pressure at the section bottom as equivalent mud weight [ppg]' },
-    fracture_emw_at_shoe_ppg: { type: 'number', minimum: 1, maximum: 30, description: 'Fracture gradient at the shoe as equivalent mud weight [ppg]. It must be the lowest in the open hole' },
-    trip_margin_ppg: { type: 'number', minimum: 0, maximum: 10, description: `Trip margin added to the pore pressure to give the mud weight [ppg]. ${NO_DEFAULT}` },
-    kick_margin_ppg: { type: 'number', minimum: 0, maximum: 10, description: `Kick margin that the shoe fracture gradient must hold above the mud weight [ppg]. ${NO_DEFAULT}` },
-    kick_intensity_ppg: { type: 'number', minimum: 0, maximum: 10, description: 'Design kick intensity: formation pressure in excess of the mud weight, not of the pore pressure [ppg]. '
-      + `0 is a swabbed kick. ${NO_DEFAULT}` },
-    influx_density_ppg: { type: 'number', minimum: 0, maximum: 20, description: `Density of the influx at bottom-hole conditions [ppg]. ${NO_DEFAULT}` },
-    hole_diameter_in: { type: 'number', minimum: 1, maximum: 60, description: 'Open-hole diameter [in]' },
-    pipe_diameter_in: { type: 'number', minimum: 0.5, maximum: 48, description: 'Outside diameter of the pipe opposite the influx [in]. Use the drill collar diameter for an influx beside the collars' },
-    minimum_volume_bbl: { type: 'number', minimum: 0, maximum: 10000, description: `Smallest influx volume that the section must tolerate [bbl]. ${NO_DEFAULT}` },
+    shoe_depth_ft: { type: 'number', minimum: 1, maximum: 40000, description: 'TVD [ft]' },
+    section_bottom_depth_ft: { type: 'number', minimum: 1, maximum: 40000, description: 'TVD, same datum [ft]' },
+    pore_emw_at_bottom_ppg: { type: 'number', minimum: 1, maximum: 30, description: '[ppg]' },
+    fracture_emw_at_shoe_ppg: { type: 'number', minimum: 1, maximum: 30, description: 'Lowest in section [ppg]' },
+    trip_margin_ppg: { type: 'number', minimum: 0, maximum: 10, description: 'Above pore, no default [ppg]' },
+    kick_margin_ppg: { type: 'number', minimum: 0, maximum: 10, description: 'Above mud, no default [ppg]' },
+    kick_intensity_ppg: { type: 'number', minimum: 0, maximum: 10, description: 'Above mud, 0 swabbed, no default [ppg]' },
+    influx_density_ppg: { type: 'number', minimum: 0, maximum: 20, description: 'Downhole, no default [ppg]' },
+    hole_diameter_in: { type: 'number', minimum: 1, maximum: 60, description: '[in]' },
+    pipe_diameter_in: { type: 'number', minimum: 0.5, maximum: 48, description: 'OD beside influx [in]' },
+    minimum_volume_bbl: { type: 'number', minimum: 0, maximum: 10000, description: 'no default [bbl]' },
   },
 };
 
@@ -175,13 +173,7 @@ function compute(args) {
 module.exports = {
   name: 'casing_kick_tolerance',
   title: 'Static kick tolerance of one open-hole section',
-  description:
-    'Screen the static kick tolerance of one open-hole section below a casing shoe: vertical well, single influx bubble at the bit. '
-    + 'Returns the shoe margin in psi, the kick intensity at zero volume in ppg, the influx height in ft and the kick tolerance in bbl, compared with '
-    + 'a minimum volume. A section with no tolerance is a FAIL. Supply shoe and bottom depth in ft, pore and fracture gradients, trip margin, kick margin, '
-    + 'kick intensity and influx density in ppg, hole and pipe diameters in inches, and the minimum volume in bbl. The margins, kick intensity, influx '
-    + 'density and minimum volume have no defaults: ask the user. Not a casing programme or a well-control approval. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Static kick tolerance (bbl), shoe margin (psi) and influx height (ft). One bubble at bit, vertical open hole. No well-control approval.',
   inputSchema,
   crossCheck,
   compute,

@@ -15,12 +15,11 @@ const MAX_SWITCHES = 16;
 const RAD_PER_DEG = Math.PI / 180;
 const DEG_PER_RAD = 180 / Math.PI;
 const SUBMERGED_STEEL_KN_M3 = (7850 - 1025) * 9.80665 / 1000;
-const NO_DEFAULT = 'Required: there is no default';
 const PRODUCT_FIELDS = ['outer_diameter_m', 'inner_diameter_m', 'bending_stiffness_kn_m2'];
 const SEGMENT_FIELDS = { straight: ['length_m', 'inclination_deg'], bend: ['radius_m', 'start_inclination_deg', 'end_inclination_deg'] };
 
-const basisOf = what => ({ type: 'string', maxLength: 200, pattern: '\\S', description: `Where ${what} comes from, in a few words, such as a report or a test. ${NO_DEFAULT}` });
-const inclination = text => ({ type: 'number', minimum: -180, maximum: 180, description: `${text} [degrees above horizontal, in the direction of pull]` });
+const basis = { type: 'string', maxLength: 200, pattern: '\\S' };
+const inclination = { type: 'number', minimum: -180, maximum: 180, description: '[degrees above horizontal, in the direction of pull]' };
 
 const inputSchema = {
   type: 'object',
@@ -29,46 +28,45 @@ const inputSchema = {
   properties: {
     path: {
       type: 'array', minItems: 1, maxItems: 20,
-      description: 'The J-tube centreline from the bellmouth to the top, in the direction of pull. Adjoining pieces must meet at the same inclination',
+      description: 'Bellmouth up. Match end angles',
       items: {
         type: 'object', additionalProperties: false, required: ['kind'],
         properties: {
-          kind: { enum: ['straight', 'bend'], description: 'straight needs length_m and inclination_deg; bend needs radius_m, start_inclination_deg and end_inclination_deg' },
-          length_m: { type: 'number', exclusiveMinimum: 0, maximum: 5000, description: 'Length of a straight [m]' },
-          inclination_deg: inclination('Inclination of a straight'),
-          radius_m: { type: 'number', exclusiveMinimum: 0, maximum: 5000, description: 'Centreline radius of a bend [m]' },
-          start_inclination_deg: inclination('Inclination at the lower end of a bend, nearest the bellmouth'),
-          end_inclination_deg: inclination('Inclination at the far end of a bend'),
+          kind: { enum: ['straight', 'bend'], description: 'Straight needs length and angle. Bend needs radius and both angles' },
+          length_m: { type: 'number', exclusiveMinimum: 0, maximum: 5000, description: '[m]' },
+          inclination_deg: inclination,
+          radius_m: { type: 'number', exclusiveMinimum: 0, maximum: 5000, description: '[m]' },
+          start_inclination_deg: inclination,
+          end_inclination_deg: inclination,
         },
       },
     },
     line: {
       type: 'array', minItems: 1, maxItems: 10,
-      description: 'What lies in the tube at this moment of the pull, from the bellmouth upwards: for example product, pull head and pull wire. '
-        + 'It must fill the path. Line beyond the top is ignored',
+      description: 'Fill path from bellmouth up',
       items: {
         type: 'object', additionalProperties: false, required: ['name', 'length_m', 'submerged_weight_kn_m'],
         properties: {
-          name: { type: 'string', maxLength: 40, pattern: '^[A-Za-z0-9][A-Za-z0-9 _-]*$', description: 'Name of the line section, such as product or wire' },
-          length_m: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: 'Length of the section [m]' },
-          submerged_weight_kn_m: { type: 'number', minimum: -100, maximum: 100, description: 'Submerged weight per length [kN/m]; negative for a section that floats' },
-          outer_diameter_m: { type: 'number', exclusiveMinimum: 0, maximum: 3, description: 'Outer diameter for the bending stress [m]. Give the three section properties together, or none for a wire or pull head' },
-          inner_diameter_m: { type: 'number', minimum: 0, maximum: 3, description: 'Inner diameter for the bending stress [m]' },
-          bending_stiffness_kn_m2: { type: 'number', exclusiveMinimum: 0, maximum: 10000000, description: 'Bending stiffness EI [kN m2]' },
+          name: { type: 'string', maxLength: 40, pattern: '^[A-Za-z0-9][A-Za-z0-9 _-]*$' },
+          length_m: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: '[m]' },
+          submerged_weight_kn_m: { type: 'number', minimum: -100, maximum: 100, description: 'Negative if buoyant [kN/m]' },
+          outer_diameter_m: { type: 'number', exclusiveMinimum: 0, maximum: 3, description: 'Give OD, ID and EI together [m]' },
+          inner_diameter_m: { type: 'number', minimum: 0, maximum: 3, description: '[m]' },
+          bending_stiffness_kn_m2: { type: 'number', exclusiveMinimum: 0, maximum: 10000000, description: '[kN m2]' },
         },
       },
     },
-    friction_coefficient: { type: 'number', minimum: 0, maximum: 2, description: `Sliding friction coefficient between line and tube [-]. ${NO_DEFAULT}` },
-    friction_basis: basisOf('the friction coefficient'),
-    back_tension_kn: { type: 'number', minimum: 0, maximum: 100000, description: `Effective tension in the line at the bellmouth [kN]. ${NO_DEFAULT}` },
-    back_tension_basis: basisOf('the back tension'),
-    radial_clearance_m: { type: 'number', minimum: 0, maximum: 5, description: `Tube inner radius minus product outer radius [m]. ${NO_DEFAULT}` },
-    radial_clearance_basis: basisOf('the clearance'),
+    friction_coefficient: { type: 'number', minimum: 0, maximum: 2, description: '[-]' },
+    friction_basis: basis,
+    back_tension_kn: { type: 'number', minimum: 0, maximum: 100000, description: 'At bellmouth [kN]' },
+    back_tension_basis: basis,
+    radial_clearance_m: { type: 'number', minimum: 0, maximum: 5, description: 'Tube ID minus OD, halved [m]' },
+    radial_clearance_basis: basis,
     allowable_bending_stress_mpa: {
       type: 'number', exclusiveMinimum: 0, maximum: 5000,
-      description: 'Allowable bending stress of the product [MPa]. Give it with allowable_basis. Without it there is no verdict',
+      description: 'Needs basis for verdict [MPa]',
     },
-    allowable_basis: { type: 'string', maxLength: 200, pattern: '\\S', description: 'Where the allowable bending stress comes from, in a few words' },
+    allowable_basis: { type: 'string', maxLength: 200, pattern: '\\S' },
   },
 };
 
@@ -400,13 +398,7 @@ function compute(args) {
 module.exports = {
   name: 'jtube_pull_in',
   title: 'J-tube pull-in force and bending screen',
-  description:
-    'Screen the pull-in of a cable, umbilical or pipe through a J-tube with a quasi-static closed form: the pull force at the top of the tube in kN, split into back '
-    + 'tension, submerged weight and friction, the contact force in the bends and the bending stress of the product against an allowable. Supply the tube path from the '
-    + 'bellmouth up (lengths and radii in m, inclinations in degrees), the line in it (length in m, submerged weight in kN/m, and for the product diameters in m and EI in '
-    + 'kN m2), the friction coefficient, the back tension in kN and the radial clearance in m. Friction, back tension, clearance and the allowable have no defaults and each '
-    + 'needs its basis: ask the user. Leaves out bending stiffness at the bend ends, ovalisation, dynamics and the strength of winch and wire. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'J-tube pull (kN), contact and stress. Quasi-static. Excludes dynamics, ovalisation and winch or wire strength.',
   inputSchema,
   crossCheck,
   compute,

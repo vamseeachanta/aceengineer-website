@@ -14,7 +14,7 @@ A value within 1e-9 (relative) of its limit counts as at the limit, so rounding 
 
 When an input is outside the ordinary range for its quantity, the reply opens with a warning that names the field, the unit it is read in, the value as read and the ordinary range. The numbers are still calculated from the value as entered. A passing verdict is then withheld: `pass_fail` becomes `CHECK_UNITS`, and a true-or-false verdict becomes null. A FAIL stays a FAIL. The ranges are listed in `validity_range`.
 
-Some values outside the ordinary range can be real: small fatigue stresses, a slack mooring line, a flat sling leg or a low pressure. The warning is then a question, such as "Is the list in ksi?", and gives the result for both readings. A pass that holds in both readings is not withheld.
+Some values outside the ordinary range can be real: small fatigue stresses, a slack mooring line, a flat sling leg or a low pressure. The warning is then a question, such as "Is the list in ksi?", and gives the result for both readings. A pass that holds in both readings stands unless another check raises a concern, such as a mix of GPa and MPa in one histogram.
 
 When an input is refused and a pipe dimension, a sling angle or a mooring length is also outside its ordinary range, the refusal names its unit.
 

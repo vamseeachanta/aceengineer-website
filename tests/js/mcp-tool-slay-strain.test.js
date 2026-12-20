@@ -7,7 +7,7 @@ describe('slay_strain', () => {
   test('tools/list asks for the check inputs and gives them no default', () => {
     const { json } = server().post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const listed = json.result.tools.find(t => t.name === 'slay_strain');
-    expect(listed.description).toMatch(/S-lay.*overbend and sagbend.*Section 4\.3\.2\.2.*no verdict: ask the user/);
+    expect(listed.description).toMatch(/S-lay.*overbend and sagbend.*Section 4\.3\.2\.2.*ask the user.*No verdict/);
     expect(listed.description).not.toMatch(/0\.5 %/);
     const { required, properties } = listed.inputSchema;
     expect(required).toEqual(['outside_diameter_m', 'sagbend_radius_m', 'overbend_radius_m']);

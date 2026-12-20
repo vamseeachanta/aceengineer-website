@@ -14,20 +14,19 @@ const inputSchema = {
   properties: {
     density_kg_m3: {
       type: 'number', exclusiveMinimum: 0, maximum: 5000,
-      description: 'Fluid density ρ, for example 1025 for seawater [kg/m3]',
+      description: '[kg/m3]',
     },
     height_m: {
       type: 'number', minimum: 0, maximum: 12000,
-      description: 'Vertical column height h from the top of the column down to the point [m]',
+      description: 'Vertical [m]',
     },
     gravity_m_s2: {
       type: 'number', minimum: 9.7, maximum: 10,
-      description: 'Gravitational acceleration g, for example 9.81 [m/s2]',
+      description: '[m/s2]',
     },
     surface_pressure_pa: {
       type: 'number', minimum: 0, maximum: 200000000,
-      description: 'Pressure at the top of the column [Pa]. Use 0 for the column rise only, atmospheric '
-        + 'pressure (101325) for an absolute result, or a gauge value for a gauge result',
+      description: '0 for rise alone [Pa]',
     },
   },
 };
@@ -86,12 +85,7 @@ function compute(args) {
 module.exports = {
   name: 'seabed_pressure',
   title: 'Seabed or bottom pressure of a fluid column',
-  description:
-    'Calculate the pressure at the bottom of a static fluid column, p = p_surface + ρ g h, in Pa, MPa, bar and psi, '
-    + 'with the column pressure rise ρ g h. SI inputs. The result is absolute only when the surface pressure is absolute. '
-    + 'Supply fluid density in kg/m3, column height in m, gravity in m/s2 and surface pressure in Pa. Screening '
-    + 'result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Pressure at the bottom of a static fluid column in Pa, MPa, bar and psi. SI inputs. Surface sets datum.',
   inputSchema,
   crossCheck: () => null,
   compute,

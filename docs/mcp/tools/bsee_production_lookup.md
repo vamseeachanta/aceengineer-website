@@ -2,6 +2,8 @@
 
 `record_status` says what BSEE holds for each year: `volumes_reported`; `zero_reported`, where BSEE has monthly records and all volumes are zero (the volumes are 0); or `no_record`, where BSEE has no record of the code (the volumes are null). A warning gives the number of zero records and the retrieval date of the file. `source.zero_record_files` names the files behind `zero_reported` years. They were retrieved later than the production files.
 
+BSEE reissues its files. The checksum identifies the file at the retrieval date shown in the reply. A new download from the same URL may have a different checksum.
+
 Prompt:
 
 > How much oil, gas and water did Green Canyon 478 (field GC478) produce in 2023 and 2024 according to BSEE?

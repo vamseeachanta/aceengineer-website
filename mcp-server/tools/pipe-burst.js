@@ -15,24 +15,21 @@ const inputSchema = {
   additionalProperties: false,
   required: ['outside_diameter_m', 'wall_thickness_m', 'smys_mpa', 'smts_mpa'],
   properties: {
-    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: 'Pipe outside diameter D [m]' },
-    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 'Wall thickness t [m], less than half the outside diameter' },
-    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'Specified minimum yield strength [MPa]' },
-    smts_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'Specified minimum tensile strength [MPa], at least SMYS' },
+    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: '[m]' },
+    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 't < D/2 [m]' },
+    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '[MPa]' },
+    smts_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '≥ SMYS [MPa]' },
     burst_design_factor: {
       type: 'number', exclusiveMinimum: 0, maximum: 1,
-      description: 'Optional burst design factor f_d [dimensionless] on the hydrostatic test pressure, chosen by the user for this pipe. No default. '
-        + 'API RP 1111 (2009) gives 0.90 for pipelines and 0.75 for pipeline risers. Enter f_d alone, not multiplied by 0.80. '
-        + 'Give it with net_internal_pressure_mpa and pressure_type',
+      description: 'User test factor before reductions (pipeline 0.90, riser 0.75) [dimensionless]',
     },
     net_internal_pressure_mpa: {
       type: 'number', minimum: 0, maximum: 2000,
-      description: 'Optional net internal pressure p_i - p_e [MPa] to check. No default. Give it with burst_design_factor and pressure_type',
+      description: 'Internal minus external [MPa]',
     },
     pressure_type: {
       enum: Object.keys(PRESSURE_FACTORS),
-      description: 'Which pressure net_internal_pressure_mpa is: hydrostatic_test (limit f_d p_b), design_pressure (limit 0.80 f_d p_b) or '
-        + 'incidental_pressure, the incidental overpressure (limit 0.90 f_d p_b). No default: ask the user. Give it with the other two',
+      description: 'Test 1, design 0.80, incidental 0.90 times factored burst',
     },
   },
 };
@@ -136,15 +133,7 @@ function compute(args) {
 module.exports = {
   name: 'pipe_burst',
   title: 'Pipe burst pressure (API RP 1111)',
-  description:
-    'Screen the unfactored burst pressure of steel pipe in MPa using the digitalmodel implementation of '
-    + 'API RP 1111 Section 4.3.1. Returns D/t and the thick-wall or thin-wall form. '
-    + 'Optional: give burst_design_factor, net_internal_pressure_mpa and pressure_type together to add the allowable pressure, '
-    + 'utilisation and PASS or FAIL. There is no default factor: ask the user for it, '
-    + 'because it depends on whether the pipe is a pipeline or a riser. Ask also whether the pressure is a hydrostatic test, design or '
-    + 'incidental pressure, because the design pressure limit is 0.80 of the test pressure limit. '
-    + 'Supply diameter and wall thickness in m, and SMYS and SMTS in MPa. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'API RP 1111 unfactored burst pressure (MPa). For a verdict ask for factor, net pressure and type.',
   inputSchema,
   crossCheck,
   compute,

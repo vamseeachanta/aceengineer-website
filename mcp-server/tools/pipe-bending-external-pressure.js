@@ -21,15 +21,15 @@ const inputSchema = {
     'bending_strain_percent', 'ovality_percent', 'manufacturing', 'load_condition',
   ],
   properties: {
-    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: 'Pipe outside diameter D [m]' },
-    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 'Wall thickness t [m]. D/t must not exceed 50' },
-    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'Specified minimum yield strength [MPa]' },
-    external_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: 'External hydrostatic pressure Po at the section [MPa]' },
-    internal_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: 'Lowest internal pressure Pi that acts with the external pressure [MPa], at most the external pressure. 0 for an empty pipe' },
-    bending_strain_percent: { type: 'number', minimum: 0, maximum: 10, description: 'Largest bending strain in the pipe [percent], with any strain concentration included. 0.15 means a strain of 0.0015' },
-    ovality_percent: { type: 'number', minimum: 0, maximum: 10, description: 'Ovality (Dmax - Dmin) / (Dmax + Dmin) [percent]. 0.5 means 0.005' },
-    manufacturing: { enum: Object.keys(COLLAPSE_FACTORS), description: 'Pipe manufacture that sets the collapse factor: seamless 0.7, erw 0.7, dsaw (cold expanded) 0.6' },
-    load_condition: { enum: Object.keys(BENDING_FACTORS), description: 'Condition that sets the bending safety factor: installation 3.33, in_place 2.0' },
+    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: '[m]' },
+    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 'D/t ≤ 50 [m]' },
+    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '[MPa]' },
+    external_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: '[MPa]' },
+    internal_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: 'Minimum ≤ external [MPa]' },
+    bending_strain_percent: { type: 'number', minimum: 0, maximum: 10, description: 'Peak incl. concentration [percent]' },
+    ovality_percent: { type: 'number', minimum: 0, maximum: 10, description: '100(Dmax−Dmin)/(Dmax+Dmin) [percent]' },
+    manufacturing: { enum: Object.keys(COLLAPSE_FACTORS), description: 'Seamless/ERW 0.7, DSAW 0.6' },
+    load_condition: { enum: Object.keys(BENDING_FACTORS), description: 'Installation 3.33, in place 2' },
   },
 };
 
@@ -129,14 +129,7 @@ function compute(args) {
 module.exports = {
   name: 'pipe_bending_external_pressure',
   title: 'Pipe bending with external pressure check (API RP 1111)',
-  description:
-    'Check one pipe section for buckling under bending strain combined with net external pressure, with API RP 1111 (2009) '
-    + 'Section 4.3.2.2, Equation (13). Returns the utilisation and PASS or FAIL, with the collapse pressure in MPa and the buckling '
-    + 'strain under pure bending in percent. Covers D/t up to 50. Net internal pressure is refused, and axial tension and propagating '
-    + 'buckling are not covered. '
-    + 'Supply diameter and wall thickness in m, SMYS and pressures in MPa, strain and ovality in percent, how the '
-    + 'pipe was made and the load condition. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'API RP 1111 bending strain (%) with net external pressure (MPa). D/t ≤ 50. Excludes axial tension and propagation.',
   inputSchema,
   crossCheck,
   compute,

@@ -10,10 +10,10 @@ const inputSchema = {
   additionalProperties: false,
   required: ['capex_usd_per_kw', 'opex_usd_per_kw_yr', 'net_energy_mwh_per_mw_yr', 'fixed_charge_rate_percent'],
   properties: {
-    capex_usd_per_kw: { type: 'number', minimum: 0, maximum: 100000, description: 'Capital expenditure in whole US dollars per kilowatt of rated power [USD/kW], not per MW. 5.4 million USD/MW is 5400' },
-    opex_usd_per_kw_yr: { type: 'number', minimum: 0, maximum: 10000, description: 'Operational expenditure [USD per kW per year]' },
-    net_energy_mwh_per_mw_yr: { type: 'number', minimum: 1, maximum: HOURS, description: 'Net annual energy production after all losses [MWh per MW of rated power per year]. 8760 is full output all year' },
-    fixed_charge_rate_percent: { type: 'number', minimum: 0, maximum: 100, description: 'Fixed charge rate [percent of capital expenditure per year], real or nominal' },
+    capex_usd_per_kw: { type: 'number', minimum: 0, maximum: 100000, description: '[USD/kW]' },
+    opex_usd_per_kw_yr: { type: 'number', minimum: 0, maximum: 10000, description: '[USD per kW per year]' },
+    net_energy_mwh_per_mw_yr: { type: 'number', minimum: 1, maximum: HOURS, description: '[MWh per MW of rated power per year]' },
+    fixed_charge_rate_percent: { type: 'number', minimum: 0, maximum: 100, description: '[percent of capital expenditure per year]' },
   },
 };
 
@@ -82,13 +82,7 @@ function compute(args) {
 module.exports = {
   name: 'wind_lcoe',
   title: 'Wind levelised cost of energy (fixed charge rate)',
-  description:
-    'Calculate the levelised cost of energy of a wind project in USD/MWh by the fixed charge rate method of the NREL Cost of Wind Energy Review, '
-    + 'with the capital and operating parts. Every price is a user input and no default price is built in. Subsidies, curtailment and the sale '
-    + 'price are not covered. '
-    + 'Supply capital cost in USD/kW, operating cost in USD/kW per year, net energy in MWh/MW per year and the fixed '
-    + 'charge rate in percent. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Wind LCOE (USD/MWh) by NREL fixed charge rate. Excludes subsidies and curtailment.',
   inputSchema,
   crossCheck,
   compute,

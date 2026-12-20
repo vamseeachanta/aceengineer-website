@@ -21,21 +21,19 @@ const inputSchema = {
       type: 'string',
       maxLength: 7,
       pattern: '^(19[5-9]\\d|20\\d\\d)-(0[1-9]|1[0-2])$',
-      description: 'First month of the history, YYYY-MM',
+      description: 'YYYY-MM',
     },
     monthly_oil_rate_bopd: {
       type: 'array',
       minItems: 6,
       maxItems: 480,
       items: { type: 'number', minimum: 0, maximum: 1e6 },
-      description: 'Average oil rate of each consecutive calendar month [bbl/day]; 0 for a month shut in',
+      description: 'Consecutive averages, 0 if shut in [bbl/day]',
     },
-    model: {
-      enum: ['exponential', 'harmonic'],
-      description: 'Arps model. Hyperbolic is not offered: see the tool description',
-    },
-    economic_limit_bopd: { type: 'number', exclusiveMinimum: 0, maximum: 1e5, description: 'Rate at which production stops [bbl/day]' },
-    max_forecast_months: { type: 'integer', minimum: 1, maximum: 600, description: 'Longest forecast after the history [months]' },
+    model: { enum: ['exponential', 'harmonic'] },
+    compare_models: { type: 'boolean', description: 'Include both EURs and range [bbl]' },
+    economic_limit_bopd: { type: 'number', exclusiveMinimum: 0, maximum: 1e5, description: '[bbl/day]' },
+    max_forecast_months: { type: 'integer', minimum: 1, maximum: 600, description: '[months]' },
   },
 };
 
@@ -124,7 +122,7 @@ function rateRSquared(times, rates, qi, d, b) {
   return ssTot ? 1 - ssRes / ssTot : 1.0;
 }
 
-function compute(args) {
+function forecastModel(args) {
   const rates = args.monthly_oil_rate_bopd;
   const months = monthsFrom(args.first_month, rates.length);
   const { qi, d: diPerDay, b, rSquared } = fit(args.model, months, rates);
@@ -197,17 +195,30 @@ function compute(args) {
   };
 }
 
+// Compare two runs of the same digitalmodel port. Each uses the same
+// history, economic limit and horizon. Never infer a range from one fit.
+function compute(args) {
+  const primary = forecastModel(args);
+  if (!args.compare_models) return primary;
+
+  const other = args.model === 'exponential' ? 'harmonic' : 'exponential';
+  const alternate = forecastModel({ ...args, model: other });
+  const runs = [primary, alternate];
+  const volumes = runs.map(run => run.result.eur_bbl);
+  primary.result.eur_range_bbl = {
+    [args.model]: primary.result.eur_bbl,
+    [other]: alternate.result.eur_bbl,
+    low: Math.min(...volumes),
+    high: Math.max(...volumes),
+  };
+  primary.warnings = runs.flatMap(run => run.warnings.map(w => `${run.result.model} — ${w}`));
+  return primary;
+}
+
 module.exports = {
   name: 'decline_and_eur',
   title: 'Decline fit and EUR (Arps)',
-  description:
-    'Fit an exponential (b = 0) or harmonic (b = 1) Arps decline (Arps 1945) to monthly oil rates by a '
-    + 'least-squares straight line on ln q or 1/q, forecast month by month to an economic limit, and give the '
-    + 'estimated ultimate recovery (history given plus forecast). Hyperbolic decline is not offered. Not a '
-    + 'reserves estimate. '
-    + 'Supply the first month, the average oil rate of each month and the economic limit in bbl/day, the model and '
-    + 'the longest forecast in months. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Fit Arps decline to at least six positive monthly oil rates. EUR (bbl) includes history and forecast to limit or cap. No reserves estimate.',
   inputSchema,
   crossCheck,
   compute,
@@ -244,7 +255,7 @@ module.exports = {
       summary:
         'Fits exponential or harmonic decline to monthly average oil rates in bbl/day. Estimated '
         + 'ultimate recovery (EUR) includes production in the supplied history and forecast production '
-        + 'up to the economic limit or forecast horizon. This is a screening forecast.',
+        + 'up to the economic limit or forecast horizon. Set compare_models to true for the EUR range across both fits.',
       basis: 'Arps, Trans. AIME 160 (1945)',
       example:
         'Fit an exponential decline to these monthly average oil rates (bbl/day) starting in January '

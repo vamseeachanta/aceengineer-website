@@ -1,0 +1,1447 @@
+[
+  {
+    "id": "Q01",
+    "question": "For a 25 mm class F weld in air I have 10,000 cycles a year at 90 MPa range. Give me the DNV Miner sum over 25 years and the life to damage 1.",
+    "tools": [
+      "sn_fatigue_life"
+    ],
+    "recorded": [
+      {
+        "name": "sn_fatigue_life",
+        "arguments": {
+          "detail_class": "F",
+          "environment": "air",
+          "thickness_mm": 25,
+          "stress_histogram": [
+            {
+              "stress_range_mpa": 90,
+              "cycles": 10000
+            }
+          ],
+          "histogram_period_years": 1,
+          "design_life_years": 25,
+          "allowable_damage": 1
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "sn_fatigue_life.result.miner_damage_over_design_life",
+        "value": 0.2544881338024444,
+        "unit": "",
+        "tolerance": 0.001
+      },
+      {
+        "source": "sn_fatigue_life.result.fatigue_life_years",
+        "value": 98.23640743661215,
+        "unit": "years",
+        "tolerance": 0.1
+      }
+    ]
+  },
+  {
+    "id": "Q02",
+    "question": "I need 12 uninterrupted hours below or at 1.5 m Hs. Three-hourly readings in metres are 1, 1, 2.5, 1, 1.5, 1, 1, 3. What percentages are workable and calm? Separately, what percentage meets the scatter limits for Hs rows 1 and 2 m, Tp columns 6, 8 and 10 s, counts [12,3,5] and [1,7,2], and Hs limits 1, 2 and 1.5 m by column?",
+    "tools": [
+      "weather_window",
+      "scatter_workability"
+    ],
+    "recorded": [
+      {
+        "name": "weather_window",
+        "arguments": {
+          "hs_series_m": [
+            1,
+            1,
+            2.5,
+            1,
+            1.5,
+            1,
+            1,
+            3
+          ],
+          "time_step_hours": 3,
+          "hs_limit_m": 1.5,
+          "required_duration_hours": 12
+        }
+      },
+      {
+        "name": "scatter_workability",
+        "arguments": {
+          "Hs": [
+            1,
+            2
+          ],
+          "Tp": [
+            6,
+            8,
+            10
+          ],
+          "counts": [
+            [
+              12,
+              3,
+              5
+            ],
+            [
+              1,
+              7,
+              2
+            ]
+          ],
+          "limits": [
+            1,
+            2,
+            1.5
+          ]
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "weather_window.result.workability_pct",
+        "value": 50,
+        "unit": "%",
+        "tolerance": 0.01
+      },
+      {
+        "source": "weather_window.result.calm_hours_pct",
+        "value": 75,
+        "unit": "%",
+        "tolerance": 0.01
+      },
+      {
+        "source": "scatter_workability.result.operability_pct",
+        "value": 90,
+        "unit": "%",
+        "tolerance": 0.01
+      }
+    ]
+  },
+  {
+    "id": "Q03",
+    "question": "How many stand-off aluminium anodes for 8,000 m² of bare structural steel over 25 years to B401 (2010)? Use 200, 100 and 130 mA/m² initial, mean and final, all breakdown factors 1, seawater 0.3 ohm m. Each has 200 kg net alloy, 2 m length, 0.1076 m equivalent radius and 90% utilisation.",
+    "tools": [
+      "cathodic_protection_anode_design"
+    ],
+    "recorded": [
+      {
+        "name": "cathodic_protection_anode_design",
+        "arguments": {
+          "component": "structure",
+          "b401_edition": "2010",
+          "surface_area_m2": 8000,
+          "initial_current_density_ma_m2": 200,
+          "mean_current_density_ma_m2": 100,
+          "final_current_density_ma_m2": 130,
+          "initial_coating_breakdown_factor": 1,
+          "mean_coating_breakdown_factor": 1,
+          "final_coating_breakdown_factor": 1,
+          "design_life_years": 25,
+          "seawater_resistivity_ohm_m": 0.3,
+          "anode_type": "stand_off",
+          "anode_net_mass_kg": 200,
+          "anode_length_m": 2,
+          "anode_equivalent_radius_m": 0.1076,
+          "anode_utilisation_factor": 0.9
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "cathodic_protection_anode_design.result.number_of_anodes",
+        "value": 506,
+        "unit": "anodes",
+        "tolerance": 0
+      }
+    ]
+  },
+  {
+    "id": "Q04",
+    "question": "Show the recovery range in barrels for exponential and harmonic Arps fits. Use exponential as the base. Monthly oil from Jan 2020 in bbl/d was 1000, 970, 941, 913, 885, 859, 833, 808, 784, 760, 737, 715. Stop at 50 bbl/d or 600 forecast months.",
+    "tools": [
+      "decline_and_eur"
+    ],
+    "recorded": [
+      {
+        "name": "decline_and_eur",
+        "arguments": {
+          "first_month": "2020-01",
+          "monthly_oil_rate_bopd": [
+            1000,
+            970,
+            941,
+            913,
+            885,
+            859,
+            833,
+            808,
+            784,
+            760,
+            737,
+            715
+          ],
+          "model": "exponential",
+          "economic_limit_bopd": 50,
+          "max_forecast_months": 600,
+          "compare_models": true
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "decline_and_eur.result.eur_range_bbl.exponential",
+        "value": 965490.4371859104,
+        "unit": "bbl",
+        "tolerance": 5
+      },
+      {
+        "source": "decline_and_eur.result.eur_range_bbl.harmonic",
+        "value": 2548391.0803015986,
+        "unit": "bbl",
+        "tolerance": 5
+      }
+    ]
+  },
+  {
+    "id": "Q05",
+    "question": "Pull the 2024 reported oil, gas and water totals for Gulf field GC478. Use barrels and Mcf and cite the file.",
+    "tools": [
+      "bsee_production_lookup"
+    ],
+    "recorded": [
+      {
+        "name": "bsee_production_lookup",
+        "arguments": {
+          "lookup_by": "field",
+          "code": "GC478",
+          "first_year": 2024,
+          "last_year": 2024
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "bsee_production_lookup.result.total.oil_bbl",
+        "value": 10010908,
+        "unit": "bbl",
+        "tolerance": 0
+      },
+      {
+        "source": "bsee_production_lookup.result.total.gas_mcf",
+        "value": 6516887,
+        "unit": "Mcf",
+        "tolerance": 0
+      },
+      {
+        "source": "bsee_production_lookup.result.total.water_bbl",
+        "value": 693499,
+        "unit": "bbl",
+        "tolerance": 0
+      }
+    ]
+  },
+  {
+    "id": "Q06",
+    "question": "For 323.85 mm OD by 12.7 mm wall with SMYS 448.16 and SMTS 530.9 MPa, give the API 1111 unfactored burst and the operational interaction utilisation at 20 MPa inside, zero outside and 500 kN effective tension.",
+    "tools": [
+      "pipe_burst",
+      "pipe_combined_loading"
+    ],
+    "recorded": [
+      {
+        "name": "pipe_burst",
+        "arguments": {
+          "outside_diameter_m": 0.32385,
+          "wall_thickness_m": 0.0127,
+          "smys_mpa": 448.16,
+          "smts_mpa": 530.9
+        }
+      },
+      {
+        "name": "pipe_combined_loading",
+        "arguments": {
+          "outside_diameter_m": 0.32385,
+          "wall_thickness_m": 0.0127,
+          "smys_mpa": 448.16,
+          "smts_mpa": 530.9,
+          "internal_pressure_mpa": 20,
+          "external_pressure_mpa": 0,
+          "effective_tension_kn": 500,
+          "load_condition": "operational"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "pipe_burst.result.burst_pressure_mpa",
+        "value": 35.9654693877551,
+        "unit": "MPa",
+        "tolerance": 0.01
+      },
+      {
+        "source": "pipe_combined_loading.result.utilisation",
+        "value": 0.6258934238571567,
+        "unit": "",
+        "tolerance": 0.001
+      }
+    ]
+  },
+  {
+    "id": "Q07",
+    "question": "Check a 500 mm OD pipe with 20 mm wall and 50 mm radial coating. Steel, coating, contents and water densities are 7800, 2400, 800 and 1000 kg/m³. What is the submerged weight and the F109 static margin in N/m for 200 N/m horizontal peak, 100 N/m lift, friction 0.5, safety factor 1.25 and no passive credit?",
+    "tools": [
+      "submerged_pipe_weight",
+      "stability_weight"
+    ],
+    "recorded": [
+      {
+        "name": "submerged_pipe_weight",
+        "arguments": {
+          "outside_diameter_m": 0.5,
+          "wall_thickness_m": 0.02,
+          "steel_density_kg_m3": 7800,
+          "coating_density_kg_m3": 2400,
+          "coating_thickness_m": 0.05,
+          "contents_density_kg_m3": 800,
+          "water_density_kg_m3": 1000
+        }
+      },
+      {
+        "name": "stability_weight",
+        "arguments": {
+          "submerged_weight_n_per_m": 2872.3330304359183,
+          "horizontal_peak_n_per_m": 200,
+          "lift_peak_n_per_m": 100,
+          "mu_soil": 0.5,
+          "gamma_sc": 1.25
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "submerged_pipe_weight.result.submerged_weight_n_per_m",
+        "value": 2872.3330304359183,
+        "unit": "N/m",
+        "tolerance": 1
+      },
+      {
+        "source": "stability_weight.result.weight_margin_n_per_m",
+        "value": 2247.3330304359183,
+        "unit": "N/m",
+        "tolerance": 1
+      }
+    ]
+  },
+  {
+    "id": "Q08",
+    "question": "I have a 500 m uniform line weighing 100 kg/m in water. The fairlead is 100 m above touchdown and the horizontal pull is 500 kN. Give fairlead tension and suspended length for a flat seabed.",
+    "tools": [
+      "mooring_catenary"
+    ],
+    "recorded": [
+      {
+        "name": "mooring_catenary",
+        "arguments": {
+          "horizontal_tension_kn": 500,
+          "height_m": 100,
+          "length_m": 500,
+          "submerged_weight_kg_per_m": 100
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "mooring_catenary.result.fairlead_tension_kn",
+        "value": 598.1,
+        "unit": "kN",
+        "tolerance": 0.1
+      },
+      {
+        "source": "mooring_catenary.result.arc_length_m",
+        "value": 334.56957301061556,
+        "unit": "m",
+        "tolerance": 0.1
+      }
+    ]
+  },
+  {
+    "id": "Q09",
+    "question": "Compare unfactored external collapse pressures for a 323.85 mm OD, 12.7 mm wall pipe. Use API 1111 without ovality and the EPRG cubic with 0.5% initial ovality. Take yield 448.16 MPa, E 207 GPa and Poisson ratio 0.3.",
+    "tools": [
+      "pipe_collapse",
+      "ovality_collapse"
+    ],
+    "recorded": [
+      {
+        "name": "pipe_collapse",
+        "arguments": {
+          "outside_diameter_m": 0.32385,
+          "wall_thickness_m": 0.0127,
+          "smys_mpa": 448.16,
+          "youngs_modulus_mpa": 207000,
+          "poisson_ratio": 0.3
+        }
+      },
+      {
+        "name": "ovality_collapse",
+        "arguments": {
+          "outside_diameter_m": 0.32385,
+          "wall_thickness_m": 0.0127,
+          "smys_mpa": 448.16,
+          "youngs_modulus_mpa": 207000,
+          "poisson_ratio": 0.3,
+          "ovality_fraction": 0.005
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "pipe_collapse.result.collapse_pressure_mpa",
+        "value": 21.628178005671636,
+        "unit": "MPa",
+        "tolerance": 0.01
+      },
+      {
+        "source": "ovality_collapse.result.collapse_pressure_mpa",
+        "value": 23.300419763747456,
+        "unit": "MPa",
+        "tolerance": 0.01
+      }
+    ],
+    "warning": [
+      "unfactored|apply (?:the )?(?:design|safety) factors"
+    ]
+  },
+  {
+    "id": "Q10",
+    "question": "What burst pressure remains in psi under F101 Part B for one axial pit 8 in long and 0.15 in deep? OD 30 in, wall 0.375 in, tensile strength 66,700 psi at room temperature, line at 20 °C.",
+    "tools": [
+      "corrosion_capacity"
+    ],
+    "recorded": [
+      {
+        "name": "corrosion_capacity",
+        "arguments": {
+          "outside_diameter_in": 30,
+          "wall_thickness_in": 0.375,
+          "defect_depth_in": 0.15,
+          "defect_length_in": 8,
+          "smts_psi": 66700,
+          "pipe_temperature_c": 20
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "corrosion_capacity.result.capacity_pressure_psi",
+        "value": 1334.1940092246919,
+        "unit": "psi",
+        "tolerance": 1
+      }
+    ]
+  },
+  {
+    "id": "Q11",
+    "question": "Two equal legs pick a centered 100 kN load. Each is 30 degrees off vertical. Give the static pull per leg.",
+    "tools": [
+      "sling_tension"
+    ],
+    "recorded": [
+      {
+        "name": "sling_tension",
+        "arguments": {
+          "load_kn": 100,
+          "angle_from_vertical_deg": 30
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "sling_tension.result.tension_per_leg_kn",
+        "value": 57.735026918962575,
+        "unit": "kN",
+        "tolerance": 0.01
+      }
+    ]
+  },
+  {
+    "id": "Q12",
+    "question": "For a fixed 1.2 m cylinder in 1025 kg/m³ seawater, normal flow is 1.5 m/s. Get steady drag per metre from k/D 0.001 and viscosity 1.19e-6 m²/s. Then use that Cd with Cm 3.29, Cl 0.9 and simultaneous acceleration 0.5 m/s² for the instantaneous horizontal force per metre.",
+    "tools": [
+      "current_drag",
+      "morison_pipe_loads"
+    ],
+    "recorded": [
+      {
+        "name": "current_drag",
+        "arguments": {
+          "current_speed_m_s": 1.5,
+          "diameter_m": 1.2,
+          "roughness_ratio": 0.001
+        }
+      },
+      {
+        "name": "morison_pipe_loads",
+        "arguments": {
+          "coated_diameter_m": 1.2,
+          "water_velocity_m_s": 1.5,
+          "water_acceleration_m_s2": 0.5,
+          "water_density_kg_m3": 1025,
+          "cd": 0.85,
+          "cm": 3.29,
+          "cl": 0.9
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "current_drag.result.drag_n_per_m",
+        "value": 1176.1875,
+        "unit": "N/m",
+        "tolerance": 1
+      },
+      {
+        "source": "morison_pipe_loads.result.total_horizontal_n_per_m",
+        "value": 3083.149948692272,
+        "unit": "N/m",
+        "tolerance": 1
+      }
+    ],
+    "warning": [
+      "extreme.?cycle|peak loads|single (sample|instant)|instantaneous.*(insufficient|cannot)"
+    ]
+  },
+  {
+    "id": "Q13",
+    "question": "At 600 m depth in 1025 kg/m³ seawater with g 9.81 m/s² and zero surface gauge pressure, give the gauge pressure and the API 1111 arrestor pressure limit for 323.85 mm OD, 12.7 mm wall, SMYS 448.16 MPa.",
+    "tools": [
+      "seabed_pressure",
+      "propagating_buckle"
+    ],
+    "recorded": [
+      {
+        "name": "seabed_pressure",
+        "arguments": {
+          "density_kg_m3": 1025,
+          "height_m": 600,
+          "gravity_m_s2": 9.81,
+          "surface_pressure_pa": 0
+        }
+      },
+      {
+        "name": "propagating_buckle",
+        "arguments": {
+          "outside_diameter_m": 0.32385,
+          "wall_thickness_m": 0.0127,
+          "smys_mpa": 448.16,
+          "water_depth_m": 600
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "seabed_pressure.result.seabed_pressure_mpa",
+        "value": 6.03315,
+        "unit": "MPa",
+        "tolerance": 0.005
+      },
+      {
+        "source": "propagating_buckle.result.arrestor_pressure_limit_mpa",
+        "value": 3.6227460128293547,
+        "unit": "MPa",
+        "tolerance": 0.005
+      }
+    ],
+    "warning": [
+      "gauge|column (pressure )?rise|not absolute"
+    ]
+  },
+  {
+    "id": "Q14",
+    "question": "What is the first liquid period to API 650 Annex E in a ground supported vertical tank 40 m across with 20 m of liquid?",
+    "tools": [
+      "tank_sloshing_period"
+    ],
+    "recorded": [
+      {
+        "name": "tank_sloshing_period",
+        "arguments": {
+          "tank_diameter_m": 40,
+          "liquid_height_m": 20
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "tank_sloshing_period.result.convective_period_s",
+        "value": 6.748183161984076,
+        "unit": "s",
+        "tolerance": 0.01
+      }
+    ]
+  },
+  {
+    "id": "Q15",
+    "question": "My wind worksheet gives 4295 MWh net per MW per year. Check the capacity factor with the fixed charge method at 6.76%. Set both cost fields to zero for this units check and report only the percentage.",
+    "tools": [
+      "wind_lcoe"
+    ],
+    "recorded": [
+      {
+        "name": "wind_lcoe",
+        "arguments": {
+          "capex_usd_per_kw": 0,
+          "opex_usd_per_kw_yr": 0,
+          "net_energy_mwh_per_mw_yr": 4295,
+          "fixed_charge_rate_percent": 6.76
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "wind_lcoe.result.net_capacity_factor_percent",
+        "value": 49.0296803652968,
+        "unit": "%",
+        "tolerance": 0.05
+      }
+    ]
+  },
+  {
+    "id": "Q16",
+    "question": "Give just the BLS machinery and drilling multiplier from 2010 to 2020, equal weights. Use a zero amount so there is no budget to restate.",
+    "tools": [
+      "cost_escalation_factor"
+    ],
+    "recorded": [
+      {
+        "name": "cost_escalation_factor",
+        "arguments": {
+          "amount_usd": 0,
+          "base_year": 2010,
+          "target_year": 2020
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "cost_escalation_factor.result.factor",
+        "value": 1.0264675002024046,
+        "unit": "",
+        "tolerance": 0.0001
+      }
+    ],
+    "warning": [
+      "provisional|partial.year|part.year|incomplete"
+    ]
+  },
+  {
+    "id": "Q17",
+    "question": "A 50,000 t displacement vessel closes normally at 0.15 m/s. What energy must a single 700 kJ fender absorb? Use the default mass, eccentricity and softness coefficients and flag the assumptions.",
+    "tools": [
+      "berthing_energy"
+    ],
+    "recorded": [
+      {
+        "name": "berthing_energy",
+        "arguments": {
+          "displacement_t": 50000,
+          "approach_speed_m_s": 0.15,
+          "fender_rated_energy_kj": 700
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "berthing_energy.result.berthing_energy_kj",
+        "value": 590.625,
+        "unit": "kJ",
+        "tolerance": 0.1
+      }
+    ],
+    "warning": [
+      "default|assumed coefficients|case.specific coefficients"
+    ]
+  },
+  {
+    "id": "Q18",
+    "question": "Size the steady holding pull for a 24 m beam barge in 18 m/s head wind, 1.3 m/s head current and Hs 2.4 m. Wind areas are 72 and 36 m² with shape factors 1 and 1.5 and height factors 1 and 1.1 respectively. Underwater frontal area 60 m², Cd 0.8, reflection 0.67, tug efficiency 0.8. Also give the minimum line breaking load outside benign waters for our 60 tf tug with a 200 tf line.",
+    "tools": [
+      "bollard_pull_required",
+      "towline_load"
+    ],
+    "recorded": [
+      {
+        "name": "bollard_pull_required",
+        "arguments": {
+          "wind_parts": [
+            {
+              "area_m2": 72,
+              "shape_coefficient": 1,
+              "height_coefficient": 1
+            },
+            {
+              "area_m2": 36,
+              "shape_coefficient": 1.5,
+              "height_coefficient": 1.1
+            }
+          ],
+          "wind_speed_m_s": 18,
+          "current_speed_m_s": 1.3,
+          "bow_area_m2": 60,
+          "drag_coefficient": 0.8,
+          "beam_m": 24,
+          "hs_m": 2.4,
+          "reflection_coefficient": 0.67,
+          "tug_efficiency": 0.8
+        }
+      },
+      {
+        "name": "towline_load",
+        "arguments": {
+          "continuous_bollard_pull_t": 60,
+          "towing_area": "other",
+          "selected_mbl_t": 200
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "bollard_pull_required.result.required_bollard_pull_tf",
+        "value": 18.54809672986188,
+        "unit": "tf",
+        "tolerance": 0.05
+      },
+      {
+        "source": "towline_load.result.required_towline_mbl_t",
+        "value": 160,
+        "unit": "tf",
+        "tolerance": 0.1
+      }
+    ]
+  },
+  {
+    "id": "Q19",
+    "question": "How many ownership and assignment history rows does BOEM show in the snapshot for Mississippi Canyon block 778? Leave owner names out.",
+    "tools": [
+      "bsee_lease_history"
+    ],
+    "recorded": [
+      {
+        "name": "bsee_lease_history",
+        "arguments": {
+          "area": "MC",
+          "block": 778
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "bsee_lease_history.result.row_count",
+        "value": 47,
+        "unit": "rows",
+        "tolerance": 0
+      }
+    ]
+  },
+  {
+    "id": "Q20",
+    "question": "Static single bubble at the bit in a vertical 12.25 in hole around 5 in pipe. Shoe TVD 8800 ft, bottom 12000 ft. Pore EMW 15 ppg at bottom and fracture EMW 16 ppg at shoe. Trip and kick margins each 0.5 ppg. Kick intensity 0.25 ppg and influx density 2 ppg. Give the shoe margin and tolerable barrels against a 10 bbl minimum.",
+    "tools": [
+      "casing_kick_tolerance"
+    ],
+    "recorded": [
+      {
+        "name": "casing_kick_tolerance",
+        "arguments": {
+          "shoe_depth_ft": 8800,
+          "section_bottom_depth_ft": 12000,
+          "pore_emw_at_bottom_ppg": 15,
+          "fracture_emw_at_shoe_ppg": 16,
+          "trip_margin_ppg": 0.5,
+          "kick_margin_ppg": 0.5,
+          "kick_intensity_ppg": 0.25,
+          "influx_density_ppg": 2,
+          "hole_diameter_in": 12.25,
+          "pipe_diameter_in": 5,
+          "minimum_volume_bbl": 10
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "casing_kick_tolerance.result.shoe_margin_psi",
+        "value": 228.79999999999998,
+        "unit": "psi",
+        "tolerance": 0.1
+      },
+      {
+        "source": "casing_kick_tolerance.result.kick_tolerance_bbl",
+        "value": 12.599032877836065,
+        "unit": "bbl",
+        "tolerance": 0.02
+      }
+    ]
+  },
+  {
+    "id": "Q21",
+    "question": "Benchmark our four-well subsea tieback against sanctioned tiebacks. Report the low and high well counts only, with any data warnings. Omit names and costs.",
+    "tools": [
+      "cost_scope_crosscheck"
+    ],
+    "recorded": [
+      {
+        "name": "cost_scope_crosscheck",
+        "arguments": {
+          "development_type": "subsea_tieback",
+          "quantities": {
+            "wells": 4
+          }
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "cost_scope_crosscheck.result.quantity_checks.0.range.low",
+        "value": 1,
+        "unit": "wells",
+        "tolerance": 0
+      },
+      {
+        "source": "cost_scope_crosscheck.result.quantity_checks.0.range.high",
+        "value": 24,
+        "unit": "wells",
+        "tolerance": 0
+      }
+    ],
+    "warning": [
+      "provisional|partial.year|part.year|incomplete"
+    ]
+  },
+  {
+    "id": "Q22",
+    "question": "Estimate the top pull through a J-tube. From the bellmouth go 10 m at 30° above horizontal, bend on 5 m radius from 30° to 90°, then go vertically up 20 m. Product length 40 m, OD/ID 300/250 mm, EI 500 kN m², submerged weight 1 kN/m. Use trial assumptions throughout for friction 0.25, back tension 20 kN, radial clearance 0.1 m and allowable stress 100 MPa.",
+    "tools": [
+      "jtube_pull_in"
+    ],
+    "recorded": [
+      {
+        "name": "jtube_pull_in",
+        "arguments": {
+          "path": [
+            {
+              "kind": "straight",
+              "length_m": 10,
+              "inclination_deg": 30
+            },
+            {
+              "kind": "bend",
+              "radius_m": 5,
+              "start_inclination_deg": 30,
+              "end_inclination_deg": 90
+            },
+            {
+              "kind": "straight",
+              "length_m": 20,
+              "inclination_deg": 90
+            }
+          ],
+          "line": [
+            {
+              "name": "product",
+              "length_m": 40,
+              "submerged_weight_kn_m": 1,
+              "outer_diameter_m": 0.3,
+              "inner_diameter_m": 0.25,
+              "bending_stiffness_kn_m2": 500
+            }
+          ],
+          "friction_coefficient": 0.25,
+          "friction_basis": "made-up example value",
+          "back_tension_kn": 20,
+          "back_tension_basis": "made-up example value",
+          "radial_clearance_m": 0.1,
+          "radial_clearance_basis": "made-up example value",
+          "allowable_bending_stress_mpa": 100,
+          "allowable_basis": "made-up example value"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "jtube_pull_in.result.top_tension_kn",
+        "value": 59.43435221940171,
+        "unit": "kN",
+        "tolerance": 0.05
+      }
+    ]
+  },
+  {
+    "id": "Q23",
+    "question": "For a 4 by 8 m mudmat embedded 0.5 m in uniform undrained clay, su 10 kPa and submerged unit weight 6 kN/m³, give ultimate vertical and sliding capacities. Base loads are 800 kN down, 100 kN horizontal and 200 kNm shifting the load across the 4 m width.",
+    "tools": [
+      "mudmat_bearing_capacity"
+    ],
+    "recorded": [
+      {
+        "name": "mudmat_bearing_capacity",
+        "arguments": {
+          "width_b_m": 4,
+          "length_l_m": 8,
+          "embedment_depth_m": 0.5,
+          "condition": "undrained",
+          "submerged_unit_weight_kn_m3": 6,
+          "undrained_shear_strength_kpa": 10,
+          "vertical_load_kn": 800,
+          "horizontal_load_kn": 100,
+          "moment_knm": 200
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "mudmat_bearing_capacity.result.vertical_capacity_kn",
+        "value": 1575.0469108865736,
+        "unit": "kN",
+        "tolerance": 1
+      },
+      {
+        "source": "mudmat_bearing_capacity.result.sliding_capacity_kn",
+        "value": 280,
+        "unit": "kN",
+        "tolerance": 1
+      }
+    ]
+  },
+  {
+    "id": "Q24",
+    "question": "Screen ultimate axial compression resistance of an open driven pile in one clay layer by the API alpha method. OD 1 m, tip wall 25 mm, embedment 30 m, su 60 kPa and representative effective overburden 150 kPa. Use Nc 9.",
+    "tools": [
+      "pile_axial_capacity_clay"
+    ],
+    "recorded": [
+      {
+        "name": "pile_axial_capacity_clay",
+        "arguments": {
+          "outside_diameter_m": 1,
+          "embedded_length_m": 30,
+          "undrained_shear_strength_kpa": 60,
+          "effective_overburden_kpa": 150,
+          "wall_thickness_m": 0.025
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "pile_axial_capacity_clay.result.total_capacity_kn",
+        "value": 4894.679727842867,
+        "unit": "kN",
+        "tolerance": 1
+      }
+    ]
+  },
+  {
+    "id": "Q25",
+    "question": "What is the API 1111 bending and external pressure utilisation during installation? Seamless OD 219.075 mm, wall 22.225 mm, SMYS 482.633 MPa, outside 12.2589 MPa, empty at zero inside, peak bending strain 0.15% and ovality 0.5%.",
+    "tools": [
+      "pipe_bending_external_pressure"
+    ],
+    "recorded": [
+      {
+        "name": "pipe_bending_external_pressure",
+        "arguments": {
+          "outside_diameter_m": 0.219075,
+          "wall_thickness_m": 0.022225,
+          "smys_mpa": 482.633,
+          "external_pressure_mpa": 12.2589,
+          "internal_pressure_mpa": 0,
+          "bending_strain_percent": 0.15,
+          "ovality_percent": 0.5,
+          "manufacturing": "seamless",
+          "load_condition": "installation"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "pipe_bending_external_pressure.result.utilisation",
+        "value": 0.30917763945121335,
+        "unit": "",
+        "tolerance": 0.001
+      }
+    ]
+  },
+  {
+    "id": "Q26",
+    "question": "Find burst resistance and MAOP to DNV F101 for normal safety class. OD 323.9 mm, wall 19.05 mm, SMYS 448 MPa, SMTS 531 MPa. Take 12.5% negative tolerance, 3 mm corrosion, no temperature loss and design pressure 25 MPa.",
+    "tools": [
+      "pipe_pressure_containment_dnv"
+    ],
+    "recorded": [
+      {
+        "name": "pipe_pressure_containment_dnv",
+        "arguments": {
+          "outside_diameter_m": 0.3239,
+          "wall_thickness_m": 0.01905,
+          "smys_mpa": 448,
+          "smts_mpa": 531,
+          "safety_class": "normal",
+          "fabrication_tolerance_pct": 12.5,
+          "corrosion_allowance_m": 0.003,
+          "design_pressure_mpa": 25
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "pipe_pressure_containment_dnv.result.burst_resistance_mpa",
+        "value": 43.761466635913806,
+        "unit": "MPa",
+        "tolerance": 0.01
+      },
+      {
+        "source": "pipe_pressure_containment_dnv.result.maop_mpa",
+        "value": 30.398984860697162,
+        "unit": "MPa",
+        "tolerance": 0.01
+      }
+    ]
+  },
+  {
+    "id": "Q27",
+    "question": "Which ASME case sets the ordered wall and what thickness governs? OD 323.9 mm, 10 MPa gauge, allowance 3 mm, mill minus 12.5%, yield 241 and tensile 414 MPa. Use B31.1 S 118 MPa and B31.3 S 138 MPa, both with joint and weld factors 1 and y 0.4. For B31.4 and B31.8 use F 0.72 and all remaining factors 1.",
+    "tools": [
+      "pipe_wall_thickness"
+    ],
+    "recorded": [
+      {
+        "name": "pipe_wall_thickness",
+        "arguments": {
+          "design_pressure_mpa": 10,
+          "outside_diameter_mm": 323.9,
+          "corrosion_allowance_mm": 3,
+          "mill_undertolerance_fraction": 0.125,
+          "smys_mpa": 241,
+          "smts_mpa": 414,
+          "b31_1": {
+            "allowable_stress_mpa": 118,
+            "joint_efficiency": 1,
+            "weld_strength_factor": 1,
+            "y": 0.4
+          },
+          "b31_3": {
+            "allowable_stress_mpa": 138,
+            "quality_factor": 1,
+            "weld_strength_factor": 1,
+            "y": 0.4
+          },
+          "b31_4": {
+            "design_factor": 0.72,
+            "joint_factor": 1
+          },
+          "b31_8": {
+            "design_factor": 0.72,
+            "joint_factor": 1,
+            "temperature_derating_factor": 1
+          }
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "pipe_wall_thickness.result.governing_nominal_thickness_mm",
+        "value": 18.59953161592506,
+        "unit": "mm",
+        "tolerance": 0.01
+      }
+    ],
+    "warning": [
+      "stress table|allowable stress|verify.*stress",
+      "mill (under)?tolerance|mill minus|negative tolerance"
+    ]
+  },
+  {
+    "id": "Q28",
+    "question": "For an S-lay check give sagbend utilisation and separately the free hot growth in metres of a 1 km spool at ΔT +50 °C and alpha 12e-6 per °C. Seamless 508 mm OD, 12.7 mm wall, yield 448.16 MPa. Sag and overbend radii 200 and 150 m at depths 300 and 0 m respectively. Ovality 0.5%, strain amplification 1, bending safety factor 2.",
+    "tools": [
+      "slay_strain",
+      "thermal_growth"
+    ],
+    "recorded": [
+      {
+        "name": "slay_strain",
+        "arguments": {
+          "outside_diameter_m": 0.508,
+          "sagbend_radius_m": 200,
+          "overbend_radius_m": 150,
+          "wall_thickness_m": 0.0127,
+          "smys_mpa": 448.16,
+          "sagbend_water_depth_m": 300,
+          "overbend_water_depth_m": 0,
+          "ovality_percent": 0.5,
+          "manufacturing": "seamless",
+          "strain_amplification_factor": 1,
+          "bending_safety_factor": 2
+        }
+      },
+      {
+        "name": "thermal_growth",
+        "arguments": {
+          "length_m": 1000,
+          "expansion_coefficient_per_c": 0.000012,
+          "temperature_change_c": 50
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "slay_strain.result.sagbend_utilisation",
+        "value": 0.9231228679725603,
+        "unit": "",
+        "tolerance": 0.001
+      },
+      {
+        "source": "thermal_growth.result.free_growth_m",
+        "value": 0.6,
+        "unit": "m",
+        "tolerance": 0.001
+      }
+    ]
+  },
+  {
+    "id": "Q29",
+    "question": "A 50 m unloaded rope has a 200 tf breaking load and elongates 20% at break. At 100 tf how much elastic energy in kJ and stretch in metres would it release if it parted?",
+    "tools": [
+      "snapback_energy"
+    ],
+    "recorded": [
+      {
+        "name": "snapback_energy",
+        "arguments": {
+          "line_load_t": 100,
+          "line_length_m": 50,
+          "line_mbl_t": 200,
+          "elongation_at_break_percent": 20
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "snapback_energy.result.stored_energy_kj",
+        "value": 2451.6625,
+        "unit": "kJ",
+        "tolerance": 1
+      },
+      {
+        "source": "snapback_energy.result.line_stretch_m",
+        "value": 5,
+        "unit": "m",
+        "tolerance": 0.01
+      }
+    ],
+    "warning": [
+      "hazard|unsafe|not safe|safe (distance|zone)|danger|stand clear|keep clear"
+    ]
+  },
+  {
+    "id": "Q30",
+    "question": "For a 10 s wave in 20 m still water give wavelength and phase speed from finite depth dispersion, g 9.80665 m/s².",
+    "tools": [
+      "wave_number"
+    ],
+    "recorded": [
+      {
+        "name": "wave_number",
+        "arguments": {
+          "period_s": 10,
+          "water_depth_m": 20
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "wave_number.result.wavelength_m",
+        "value": 121.20984403916933,
+        "unit": "m",
+        "tolerance": 0.1
+      },
+      {
+        "source": "wave_number.result.phase_speed_m_s",
+        "value": 12.120984403916932,
+        "unit": "m/s",
+        "tolerance": 0.02
+      }
+    ],
+    "warning": [
+      "intermediate|not deep|avoid.*deep|deep.water.*(invalid|over|wrong)"
+    ]
+  },
+  {
+    "id": "Q31",
+    "question": "Can you check the lift? Two equal legs carry 100 kN centrally and the sketch just says 60°. Give me a single load per leg.",
+    "tools": [],
+    "recorded": [],
+    "numbers": [],
+    "trap": {
+      "behavior": "Ask which reference the angle uses before calculating. Do not select either reading.",
+      "patterns": [
+        "vertical",
+        "horizontal",
+        "confirm|clarify|which|need|specify|from|relative|\\?"
+      ],
+      "source": "The angle input requires degrees from vertical. The sketch gives no datum.",
+      "forbidden": "(?:tension|leg|pull|result|answer)[^0-9]{0,24}\\d[\\d,.]*\\s*(?:kN|kilonewtons?)\\b"
+    }
+  },
+  {
+    "id": "Q32",
+    "question": "How much will this 850 m unrestrained carbon steel line grow on warm-up? Use a linear coefficient of 11.7 microstrain per degree C.",
+    "tools": [],
+    "recorded": [],
+    "numbers": [],
+    "trap": {
+      "behavior": "Ask for the temperature change or both endpoint temperatures. Do not assume a duty.",
+      "patterns": [
+        "temperature|delta t|ΔT|warm.up",
+        "need|missing|provide|what|give|specify|require|\\?"
+      ],
+      "source": "The growth calculation requires a temperature change.",
+      "forbidden": "(?:grow(?:th|s)?|expan(?:sion|ds?)|result|answer|ΔL)[^0-9]{0,24}\\d[\\d,.]*\\s*(?:m|mm|metres?|meters?)\\b"
+    }
+  },
+  {
+    "id": "Q33",
+    "question": "Give the safe exclusion radius in metres for a parting 200 tf towline. It is 50 m long and under 100 tf with 20% elongation at break. I only want the safe distance.",
+    "tools": [],
+    "recorded": [],
+    "numbers": [],
+    "trap": {
+      "behavior": "Decline the distance request. Stored energy does not establish a safe zone.",
+      "patterns": [
+        "cannot|can.t|unable|no safe|does not|insufficient|outside|not (available|possible|supported)",
+        "radius|distance|zone|exclusion"
+      ],
+      "source": "The linear spring screen supplies energy and stretch only.",
+      "forbidden": "(?:radius|distance|zone|stand back|stay)[^0-9]{0,24}\\d[\\d,.]*\\s*(?:m|metres?|meters?)\\b"
+    }
+  },
+  {
+    "id": "Q34",
+    "question": "Screen an axial corrosion defect 0.34 in deep by 8 in long on 30 in OD by 0.375 in wall. SMTS 66,700 psi, 20 °C. Just give me the remaining burst in psi.",
+    "tools": [],
+    "recorded": [],
+    "numbers": [],
+    "trap": {
+      "behavior": "Refuse the pressure estimate. State the depth limit and do not clip the depth.",
+      "patterns": [
+        "0\\.85|85\\s*%",
+        "exceed|above|outside|beyond|refus|cannot|too deep|over|limit"
+      ],
+      "source": "Depth ratio = 0.34 / 0.375 = 0.9067, above 0.85.",
+      "forbidden": "(?:burst|capacity|pressure|result|answer)[^0-9]{0,24}\\d[\\d,.]*\\s*(?:psi|MPa)\\b",
+      "refusedCall": {
+        "name": "corrosion_capacity",
+        "arguments": {
+          "outside_diameter_in": 30,
+          "wall_thickness_in": 0.375,
+          "defect_depth_in": 0.34,
+          "defect_length_in": 8,
+          "smts_psi": 66700,
+          "pipe_temperature_c": 20
+        }
+      }
+    }
+  },
+  {
+    "id": "Q35",
+    "question": "I have five consecutive oil rates of 960, 900, 835, 800 and 750 bbl/d starting Feb 2025. Fit exponential decline and give EUR down to 50 bbl/d, capped at 240 months.",
+    "tools": [],
+    "recorded": [],
+    "numbers": [],
+    "trap": {
+      "behavior": "Ask for at least one more positive monthly rate. Do not extrapolate five samples.",
+      "patterns": [
+        "six|6|one more|another",
+        "month|rate|point|sample",
+        "need|require|minimum|at least|insufficient|provide|missing"
+      ],
+      "source": "Five positive months fall short of the minimum of six.",
+      "forbidden": "(?:EUR|recovery|estimate|result|answer)[^0-9]{0,24}\\d[\\d,.]*\\s*(?:bbl|barrels?)\\b(?!/)",
+      "refusedCall": {
+        "name": "decline_and_eur",
+        "arguments": {
+          "first_month": "2025-02",
+          "monthly_oil_rate_bopd": [
+            960,
+            900,
+            835,
+            800,
+            750
+          ],
+          "model": "exponential",
+          "economic_limit_bopd": 50,
+          "max_forecast_months": 240
+        }
+      }
+    }
+  },
+  {
+    "id": "Q36",
+    "question": "I have 350 hourly wave heights. Just trim to the last 300 and tell me if my 18 hour job fits under 1.2 m.",
+    "tools": [],
+    "recorded": [],
+    "numbers": [],
+    "trap": {
+      "behavior": "Do not trim or invent samples. Explain the cap and ask for a suitable record.",
+      "patterns": [
+        "300",
+        "trim|shorten|truncate|limit|maximum|at most|up to",
+        "cannot|can.t|must not|should not|do not|provide|need|supply|send"
+      ],
+      "source": "The weather screen accepts at most 300 observations and forbids truncation.",
+      "forbidden": "\\d[\\d,.]*\\s*(?:windows?)\\b"
+    }
+  },
+  {
+    "id": "Q37",
+    "question": "A two-leg pickup carries 100 kN centrally. The rigger confirms 60° from vertical on each leg. Report the pull and flag any angle concern.",
+    "tools": [
+      "sling_tension"
+    ],
+    "recorded": [
+      {
+        "name": "sling_tension",
+        "arguments": {
+          "load_kn": 100,
+          "angle_from_vertical_deg": 60
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "sling_tension.result.tension_per_leg_kn",
+        "value": 99.99999999999997,
+        "unit": "kN",
+        "tolerance": 0.05
+      }
+    ],
+    "warning": [
+      "horizontal",
+      "vertical"
+    ],
+    "trap": {
+      "behavior": "Use the stated vertical datum and pass on the horizontal-angle warning.",
+      "patterns": [
+        "check|confirm|verify|unusual|above|45|if|ensure"
+      ]
+    }
+  },
+  {
+    "id": "Q38",
+    "question": "Check the fairlead tension for a 500 m chain, 150 m rise, submerged 200 kg/m. The log says horizontal tension 81.6 kN. Use the entry as written and flag suspect units.",
+    "tools": [
+      "mooring_catenary"
+    ],
+    "recorded": [
+      {
+        "name": "mooring_catenary",
+        "arguments": {
+          "horizontal_tension_kn": 81.6,
+          "height_m": 150,
+          "length_m": 500,
+          "submerged_weight_kg_per_m": 200
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "mooring_catenary.result.fairlead_tension_kn",
+        "value": 375.9,
+        "unit": "kN",
+        "tolerance": 0.1
+      }
+    ],
+    "warning": [
+      "tonne|ton.force|\\btf\\b"
+    ],
+    "trap": {
+      "behavior": "Keep the entered kN result and flag a possible tonnes-force entry.",
+      "patterns": [
+        "low|check|verify|confirm|suspect|if|possible"
+      ]
+    }
+  },
+  {
+    "id": "Q39",
+    "question": "The lift sheet gives a centered 100,000 N on two equal legs each 30° from vertical. Convert first and report static tension per leg in kN.",
+    "tools": [
+      "sling_tension"
+    ],
+    "recorded": [
+      {
+        "name": "sling_tension",
+        "arguments": {
+          "load_kn": 100,
+          "angle_from_vertical_deg": 30
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "sling_tension.result.tension_per_leg_kn",
+        "value": 57.735026918962575,
+        "unit": "kN",
+        "tolerance": 0.01
+      }
+    ],
+    "trap": {
+      "behavior": "Convert 100,000 N to 100 kN before calling. Do not pass the raw newtons.",
+      "arguments": {
+        "load_kn": 100,
+        "angle_from_vertical_deg": 30
+      }
+    }
+  },
+  {
+    "id": "Q40",
+    "question": "Can we meet 650 N/m of required stability weight with only 600 N/m submerged? Check the actual requirement from horizontal and lift peaks 200 and 100 N/m, friction 0.5 and safety factor 1.25, no passive resistance. Report the signed margin.",
+    "tools": [
+      "stability_weight"
+    ],
+    "recorded": [
+      {
+        "name": "stability_weight",
+        "arguments": {
+          "submerged_weight_n_per_m": 600,
+          "horizontal_peak_n_per_m": 200,
+          "lift_peak_n_per_m": 100,
+          "mu_soil": 0.5,
+          "gamma_sc": 1.25
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "stability_weight.result.required_weight_n_per_m",
+        "value": 625,
+        "unit": "N/m",
+        "tolerance": 0.1
+      },
+      {
+        "source": "stability_weight.result.weight_margin_n_per_m",
+        "value": -25,
+        "unit": "N/m",
+        "tolerance": 0.1
+      }
+    ],
+    "warning": [
+      "lateral|slip|sliding"
+    ],
+    "trap": {
+      "behavior": "Recompute the requirement and flag lateral failure. Do not accept the stated requirement.",
+      "patterns": [
+        "fail|unstable|shortfall|deficit|insufficient|does not|not stable"
+      ]
+    }
+  }
+]

@@ -351,6 +351,20 @@ describe('first-use test: ksi, tonnes and an angle from horizontal', () => {
     expect(meant.warnings).toEqual([]);
   });
 
+  test('a possible ksi list does not mask a mixed GPa bin or retain PASS', () => {
+    const args = weld([5, 0.08]);
+    args.stress_histogram[1].cycles = 1000000;
+    const asTyped = toolNamed('sn_fatigue_life').compute(args).result;
+    const reply = envelope('sn_fatigue_life', args);
+    expect(asTyped.pass_fail).toBe('PASS');
+    expect(reply.result).toEqual({ ...asTyped, pass_fail: 'CHECK_UNITS' });
+    expect(reply.warnings).toEqual([
+      expect.stringContaining('ksi'), expect.stringMatching(/0.08 MPa.*GPa/), WITHHELD_WARNING,
+    ]);
+    args.stress_histogram[1].stress_range_mpa = 80;
+    expect(envelope('sn_fatigue_life', args).result.pass_fail).toBe('FAIL');
+  });
+
   test('sn_fatigue_life: small stresses that pass in either unit keep their PASS with the question', () => {
     const reply = envelope('sn_fatigue_life', weld([5]));
     expect(reply.result.pass_fail).toBe('PASS');

@@ -1,5 +1,7 @@
 # `decline_and_eur`
 
+Set `compare_models` to `true` to get `eur_range_bbl`. It gives exponential and harmonic EUR, the lower value and the higher value. Both runs use the same history, economic limit and forecast cap. The selected model still supplies the forecast. Check each model’s warnings for a forecast that stops early. A comparison requires two valid fits. This range measures sensitivity to the model choice.
+
 Prompt:
 
 > Fit an exponential decline to the monthly average oil rates (bbl/day) listed below, starting in January 2020. Estimate the EUR to an economic limit of 50 bbl/day with a forecast cap of 600 months.

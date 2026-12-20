@@ -36,9 +36,14 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   Ordinary engineering values must pass without a warning. Where a value is ordinary in two units, use
   `otherReading`: the reply states both readings in `assumptions` and withholds nothing. Where a value outside the
   range can be real, word the warning as a question and give the result for both readings (`hint` as a function);
-  `holds` keeps a pass that is the same in both. A check with a `rule` also adds the unit to a refusal. Every reply
+  `holds` keeps a pass that is the same in both. Mark a relation `independent` when it must still run after a range warning.
+  A check with a `rule` also adds the unit to a refusal. Every reply
   repeats every number given, with the unit in the square brackets of its schema description, so each numeric input
   needs one (`[dimensionless]` for a plain number).
+- Keep the full `tools/list` JSON reply below 48,000 characters. Describe shared requirements in the server
+  instructions. Keep units on fields and limits in the schema. An optional `listSchema` can share identical
+  objects through local references. The list test expands them and checks equality with `inputSchema`.
+  See the [acceptance questions and transcript scorer](../tests/mcp-acceptance/README.md).
 - Input names: `aliases` maps an earlier input name to the documented one. Both work, and the reply shows the documented name.
 - Limits: 64 KiB per request and a maximum JSON nesting depth of 10. Each function
   instance allows 300 anonymous POSTs per minute per IPv4 address or IPv6 /64

@@ -12,6 +12,8 @@ Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, s
 | ChatGPT on the web (Business, Enterprise, Edu) | Add a custom MCP server under Plugins | [6](#6-chatgpt) |
 | Any other MCP client | Remote Streamable HTTP URL | [7](#7-generic-mcp-client) |
 
+The terminal commands below that end in `mcp list` show the server connection. They show no tool count. Use `tools/list` in section 7 for the full list.
+
 After any install, ask: "Using the AceEngineer tools, find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical." The expected answer is 57.735 kN per leg. [EXAMPLES.md](EXAMPLES.md) has a worked prompt and result for every tool. To check the server itself, run `npm run mcp:smoke` from a clone of this repository, with Node 18 or later ([8](#8-check-the-server)).
 
 Keys and menu paths were checked on 19 Dec 2026 against the documents cited under each section. Re-check them when a client changes its settings screens.
@@ -66,7 +68,7 @@ Alternative without the plugin. Run in a terminal. `--scope user` makes the serv
 claude mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp
 ```
 
-Check: `claude mcp list` in a terminal, or `/mcp` in a session, shows `aceengineer` as connected with every tool in the [/mcp page](https://www.aceengineer.com/mcp/) list. A JSON entry with `url` and no `type` is a configuration error. `streamable-http` is accepted as an alias for `http`.
+Check: `claude mcp list` in a terminal, or `/mcp` in a session, shows `aceengineer` as connected. A JSON entry with `url` and no `type` is a configuration error. `streamable-http` is accepted as an alias for `http`.
 
 Sources: [Claude Code MCP](https://code.claude.com/docs/en/mcp), [Create a marketplace](https://code.claude.com/docs/en/plugin-marketplaces), [Plugin manifest reference](https://code.claude.com/docs/en/plugins-reference).
 
@@ -130,7 +132,7 @@ The installer asks whether to trust the folder; answer `y`. Install from the clo
 
 Do not set `"type": "sse"`: this server does not serve the older SSE transport. Releases before the `type` key read a bare `url` as SSE, so on an older Gemini CLI use `httpUrl`. Gemini CLI 0.74.1 reads a bare `url` as Streamable HTTP. MCP servers are switched off in a folder Gemini does not trust; `gemini mcp list` then shows the server as Disabled. Leave `trust` at its default, `false`, so Gemini asks before each tool call.
 
-Check: `gemini mcp list` in a terminal, or `/mcp` in a session, shows `aceengineer` as CONNECTED with every tool in the [/mcp page](https://www.aceengineer.com/mcp/) list.
+Check: `gemini mcp list` in a terminal, or `/mcp` in a session, shows `aceengineer` as CONNECTED.
 
 Sources: [Gemini CLI: extension reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/extensions/reference.md), [Gemini CLI: MCP servers](https://geminicli.com/docs/tools/mcp-server/), read from its source file [`docs/tools/mcp-server.md`](https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md) because the documentation host was not reachable from the build environment.
 

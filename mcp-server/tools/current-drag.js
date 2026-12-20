@@ -14,12 +14,12 @@ const inputSchema = {
   additionalProperties: false,
   required: ['current_speed_m_s', 'diameter_m'],
   properties: {
-    current_speed_m_s: { type: 'number', minimum: 0, maximum: 10, description: 'Steady current speed normal to the member axis [m/s]' },
-    diameter_m: { type: 'number', minimum: 0.001, maximum: 50, description: 'Outside diameter of the member, including marine growth [m]' },
-    drag_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 10, description: 'Drag coefficient Cd [dimensionless]. Give this or roughness_ratio, not both' },
-    roughness_ratio: { type: 'number', minimum: 0, maximum: 0.1, description: 'Surface roughness height divided by diameter, k/D [dimensionless]. Cd then follows DNV-RP-C205. Give this or drag_coefficient, not both' },
-    water_density_kg_m3: { type: 'number', minimum: 900, maximum: 1100, description: 'Water density [kg/m3]. Default 1025' },
-    kinematic_viscosity_m2_s: { type: 'number', minimum: 5e-7, maximum: 5e-6, description: 'Kinematic viscosity for the Reynolds number [m2/s]. Default 1.19e-6, sea water at about 15 degC' },
+    current_speed_m_s: { type: 'number', minimum: 0, maximum: 10, description: 'Normal [m/s]' },
+    diameter_m: { type: 'number', minimum: 0.001, maximum: 50, description: 'Include growth [m]' },
+    drag_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 10, description: '[dimensionless]' },
+    roughness_ratio: { type: 'number', minimum: 0, maximum: 0.1, description: 'k/D [dimensionless]' },
+    water_density_kg_m3: { type: 'number', minimum: 900, maximum: 1100, description: 'Default 1025 [kg/m3]' },
+    kinematic_viscosity_m2_s: { type: 'number', minimum: 5e-7, maximum: 5e-6, description: 'Default 1.19e-6 [m2/s]' },
   },
 };
 
@@ -98,13 +98,7 @@ function compute(args) {
 module.exports = {
   name: 'current_drag',
   title: 'Steady current drag on a cylinder (DNV-RP-C205)',
-  description:
-    'Calculate the steady current drag in N/m on a circular member from speed, diameter and a drag coefficient, or with Cd from the DNV-RP-C205 '
-    + 'roughness relation for Reynolds numbers above 1,000,000. States which Cd was used and the Reynolds number. Waves, shielding and vortex-induced '
-    + 'vibration are not covered. '
-    + 'Supply speed in m/s, diameter in m with marine growth, and either the drag coefficient or the roughness ratio '
-    + 'k/D. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Steady cylinder drag (N/m). Cd or k/D (DNV-RP-C205, Re > 1e6). Excludes waves, shielding and VIV.',
   inputSchema,
   crossCheck,
   compute,

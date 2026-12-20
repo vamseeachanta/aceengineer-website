@@ -64,21 +64,20 @@ function loadTable() {
   return cached;
 }
 
-const yearField = text => ({
+const yearField = {
   type: 'integer',
   minimum: FIRST_YEAR,
   maximum: LAST_YEAR,
-  description: `${text} Covered years are ${FIRST_YEAR} to ${LAST_YEAR}; other years are refused, not extrapolated`,
-});
+};
 
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['amount_usd', 'base_year', 'target_year'],
   properties: {
-    amount_usd: { type: 'number', minimum: 0, maximum: 1e12, description: 'Amount to restate, in whole US dollars of base_year [USD], not cents, thousands or millions. 436,725.00 USD is 436725. The tool cannot detect another unit, because a cost has no physical limit' },
-    base_year: yearField('Money year of the amount.'),
-    target_year: yearField('Money year to restate the amount into.'),
+    amount_usd: { type: 'number', minimum: 0, maximum: 1e12, description: 'In whole US dollars, not cents, thousands or millions [USD]' },
+    base_year: yearField,
+    target_year: yearField,
   },
 };
 
@@ -144,13 +143,7 @@ module.exports = {
   comparison,
   name: 'cost_escalation_factor',
   title: 'Cost escalation factor (BLS oil and gas producer prices)',
-  description:
-    `Restate a USD amount from one money year to another, ${FIRST_YEAR} to ${LAST_YEAR}, with two public US Bureau of Labor Statistics `
-    + 'producer price indices: oil and gas field machinery, and drilling oil and gas wells, in equal weights. '
-    + `Both years are measured against ${REFERENCE_YEAR}, whose index values are part-year and provisional. Returns the factor, the `
-    + 'restated amount and every index value used. Reads a table shipped with the server; nothing is fetched at run time. '
-    + 'Supply the amount in USD, its money year and the year wanted. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Restate USD using equal BLS machinery and drilling indices. 2026 partial and provisional.',
   inputSchema,
   crossCheck,
   compute,

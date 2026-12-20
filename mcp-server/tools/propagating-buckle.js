@@ -16,16 +16,16 @@ const inputSchema = {
   additionalProperties: false,
   required: ['outside_diameter_m', 'wall_thickness_m', 'smys_mpa'],
   properties: {
-    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: 'Steel pipe outside diameter D [m]' },
-    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 'Wall thickness t [m], less than half D' },
-    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'Specified minimum yield strength [MPa]' },
+    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: '[m]' },
+    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 't < D/2 [m]' },
+    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '[MPa]' },
     water_depth_m: {
       type: 'number', minimum: 0, maximum: 4000,
-      description: 'Optional water depth [m]. When given, the result adds the hydrostatic pressure at that depth and compares it with the arrestor limit and with p_p',
+      description: '[m]',
     },
     seawater_density_kg_m3: {
       type: 'number', minimum: 1000, maximum: 1100,
-      description: 'Seawater density [kg/m3]. Default 1025',
+      description: 'Default 1025 [kg/m3]',
     },
   },
 };
@@ -105,14 +105,7 @@ function compute(args) {
 module.exports = {
   name: 'propagating_buckle',
   title: 'Propagating buckle pressure (API RP 1111)',
-  description:
-    'Screen the unfactored propagating buckle pressure p_p of steel pipe in MPa using the digitalmodel implementation of '
-    + 'API RP 1111 Section 4.3.2, p_p = 24 SMYS (t/D)^2.4, and the arrestor limit: the pressure 0.80 p_p and the water depth from '
-    + 'which buckle arrestors come into question. Also returns the transition depth at which hydrostatic pressure equals p_p. No design factor is applied '
-    + 'to p_p or the transition depth, so quote the arrestor limit as the design limit. '
-    + 'With a water depth, also compares the external pressure with both. '
-    + 'Supply diameter and wall thickness in m and SMYS in MPa. Water depth in m is optional. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Unfactored propagating buckle pressure in MPa, API RP 1111 Section 4.3.2. No design factor. Arrestor limit 80%.',
   inputSchema,
   crossCheck,
   compute,

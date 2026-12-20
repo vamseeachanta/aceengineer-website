@@ -228,17 +228,15 @@ const inputSchema = {
   properties: {
     lease: {
       type: 'string', maxLength: 12, pattern: '^([Oo][Cc][Ss][- ]?)?[A-Za-z]? ?[0-9]{1,6}$',
-      description: 'BOEM lease number, such as G28148 or OCS-G 28148. A number without a letter is read as a G lease. Give either lease, or area with block',
+      description: 'Digits alone imply G',
     },
-    area: { type: 'string', maxLength: 2, pattern: '^[A-Za-z]{2}$', description: 'Two-letter BOEM area code, such as MC, GC or WR. Give it with block' },
-    block: { type: 'integer', minimum: 1, maximum: 9999, description: 'Block number within the area. A block numbered with a letter, such as HI A 573, can be found only by its lease' },
+    area: { type: 'string', maxLength: 2, pattern: '^[A-Za-z]{2}$' },
+    block: { type: 'integer', minimum: 1, maximum: 9999, description: 'Use lease for lettered blocks' },
     as_of: {
       type: 'string', maxLength: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
-      description: 'Optional date, YYYY-MM-DD, not after the retrieval date of the records. Keeps the rows dated up to it and adds holders_by_lease: '
-        + 'the owners of each lease on that date, also those who have since sold, with share and start and end dates. Where the records do not settle the '
-        + 'owners, it gives the reason and no owner. Without a date, holder_periods lists every holding',
+      description: 'YYYY-MM-DD through retrieval. Owners then, also those who have since sold',
     },
-    first_row: { type: 'integer', minimum: 1, maximum: 5000, description: `Number of the first row to return, from 1 (default). A reply holds at most ${ROWS_PER_REPLY} rows. Where holder_periods has more holdings than that, first_row counts them too` },
+    first_row: { type: 'integer', minimum: 1, maximum: 5000, description: 'Default 1. Up to 100 rows including holdings' },
   },
 };
 
@@ -368,13 +366,7 @@ function compute(args, snapshot = loadSnapshot()) {
 module.exports = {
   name: 'bsee_lease_history',
   title: 'BOEM lease ownership and assignment history (US Gulf)',
-  description:
-    'List the ownership and assignment history of a US Gulf of America (Gulf of Mexico) federal offshore lease, or of every lease on a block, from '
-    + 'the BOEM raw lease files: owners with their share in percent and effective and approval dates, operator designations, segregations, remarks, status '
-    + 'and deepwater field. Also gives the owners on a date, or every holding with its start and end. Each row names its BOEM file and record. Covers the blocks that have a lease in force or are in BOEM\'s deepwater field list; '
-    + `others are refused. Returns at most ${ROWS_PER_REPLY} rows in a reply. Reads records shipped with the server; nothing is fetched at run time. `
-    + 'Supply a lease number such as G28148, or an area code and block number such as MC and 252, and an optional date. Not a title opinion. '
-    + 'For production volumes use bsee_production_lookup. Screening result only. Show the notice in the result word for word.',
+  description: 'BOEM Gulf owners (%), transfers and operators. Lease or area + block. Active or deepwater field blocks. No title opinion.',
   inputSchema,
   crossCheck,
   compute,

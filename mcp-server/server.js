@@ -251,11 +251,9 @@ function callTool(params, ctx) {
 function toolList() {
   return TOOLS.map(tool => ({
     name: tool.name,
-    title: tool.title,
     description: tool.description,
-    inputSchema: tool.inputSchema,
+    inputSchema: tool.listSchema || tool.inputSchema,
     annotations: {
-      title: tool.title,
       readOnlyHint: true,
       destructiveHint: false,
       idempotentHint: true,

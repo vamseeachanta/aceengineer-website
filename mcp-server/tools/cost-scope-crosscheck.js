@@ -280,68 +280,65 @@ function quantityCheck(key, args, reference) {
   };
 }
 
-const recordedText = what => ({
+const recordedText = {
   type: 'string', maxLength: 80, pattern: '\\S',
-  description: `${what}, recorded only. It does not select rows. Do not enter a project or company name`,
-});
-const recordedYear = what => ({ type: 'integer', minimum: 1900, maximum: 2200, description: `Year of the ${what}, recorded only` });
-const count = (what, maximum) => ({ type: 'integer', minimum: 0, maximum, description: `Number of ${what} [count]` });
-const size = (what, unit, maximum) => ({ type: 'number', minimum: 0, maximum, description: `${what} [${unit}]` });
+};
+const recordedYear = { type: 'integer', minimum: 1900, maximum: 2200 };
+const count = maximum => ({ type: 'integer', minimum: 0, maximum, description: '[count]' });
+const size = (unit, maximum) => ({ type: 'number', minimum: 0, maximum, description: `[${unit}]` });
 const quoteSchema = (value, maximum, more = {}) => ({
   type: 'object',
   additionalProperties: false,
   required: ['value', 'currency', 'money_year', ...Object.keys(more)],
   properties: {
     value: { type: 'number', exclusiveMinimum: 0, maximum, description: value },
-    currency: { type: 'string', maxLength: 3, pattern: '^[A-Z]{3}$', description: 'ISO 4217 code. Only a USD quote is compared; no exchange rate is applied' },
+    currency: { type: 'string', maxLength: 3, pattern: '^[A-Z]{3}$' },
     money_year: {
       type: 'integer', minimum: FIRST_YEAR, maximum: TARGET_YEAR,
-      description: `Money year of the quote, ${FIRST_YEAR} to ${TARGET_YEAR}, the years of the price indices`,
     },
     ...more,
   },
 });
-const MILLIONS = 'Quoted cost of the whole element in millions of the currency [millions of the currency], not in units or thousands. 250,000,000 USD is 250';
+const capitalQuote = quoteSchema('[millions of the currency]', 100000);
 
-const inputSchema = {
+const scopeSchema = capital => ({
   type: 'object',
   additionalProperties: false,
   required: [],
   properties: {
-    development_type: { enum: DEVELOPMENT_TYPES, description: 'Type of development. Project CAPEX and quantity ranges are matched on it, and are not given without it' },
-    region: recordedText('Region'),
-    host_type: recordedText('Host type'),
-    water_depth_m: size('Water depth, recorded only. It does not select rows', 'm', 11000),
-    fid_year: recordedYear('final investment decision'),
-    award_year: recordedYear('contract award'),
+    development_type: { enum: DEVELOPMENT_TYPES, description: 'Required for project ranges' },
+    region: recordedText,
+    host_type: recordedText,
+    water_depth_m: size('m', 11000),
+    fid_year: recordedYear,
+    award_year: recordedYear,
     quantities: {
       type: 'object',
       additionalProperties: false,
-      description: 'Quantities of the scope',
       properties: {
-        wells: count('wells', 500),
-        trees: count('subsea trees', 500),
-        manifolds: count('manifolds', 100),
-        risers: count('risers', 200),
-        surf_km: size('SURF flowline length', 'km', 1000),
-        umbilical_km: size('Control umbilical length', 'km', 1000),
-        tieback_km: size('Tieback distance to the host', 'km', 1000),
-        host_tonnes: size('Host hull and topsides weight in tonnes', 't', 1000000),
+        wells: count(500),
+        trees: count(500),
+        manifolds: count(100),
+        risers: count(200),
+        surf_km: size('km', 1000),
+        umbilical_km: size('km', 1000),
+        tieback_km: size('km', 1000),
+        host_tonnes: size('t', 1000000),
       },
     },
     quotes: {
       type: 'object',
       additionalProperties: false,
-      description: 'Quoted costs. Each needs the matching quantity, and project_capex needs wells',
+      description: 'Match quantities. CAPEX needs wells. Compare USD only',
       properties: {
-        ...Object.fromEntries(['project_capex', ...RATE_ELEMENTS].map(key => [key, quoteSchema(MILLIONS, 100000)])),
-        opex_per_boe: quoteSchema('Quoted operating cost per barrel of oil equivalent, in units of the currency per boe [currency per boe], not in millions', 1000, {
-          cost_scope: { enum: OPEX_SCOPES, description: 'What the operating cost covers' },
+        ...Object.fromEntries(['project_capex', ...RATE_ELEMENTS].map(key => [key, capital])),
+        opex_per_boe: quoteSchema('[currency per boe]', 1000, {
+          cost_scope: { enum: OPEX_SCOPES },
         }),
       },
     },
   },
-};
+});
 
 function crossCheck({ quantities = {}, quotes = {} }) {
   if (!Object.keys(quantities).length && !Object.keys(quotes).length) return 'at least one quantity or quote is required';
@@ -478,16 +475,11 @@ const unitChecks = [
 module.exports = {
   name: 'cost_scope_crosscheck',
   title: 'Cost cross-check of a subsea or field-development scope',
-  description:
-    'Compare the quantities and quoted costs of a subsea or field-development scope with published unit rates and sanctioned projects. '
-    + 'Returns the low and high of each range in USD of 2026, with P10, P50 and P90 only where five or more point values exist, every source row with '
-    + 'its address, year and money year, and where a quote sits. A range needs two independent sources; otherwise the reply says that there is no '
-    + 'reference range and why, never a number. Supply at least one quantity (wells, trees, manifolds and risers as counts, SURF, umbilical and tieback '
-    + 'lengths in km, host weight in t), any quotes in millions with their currency and money year, and the development type for the project ranges. '
-    + 'Do not add the ranges. Reads tables shipped with the server; nothing is fetched at run time. Do not enter client, project or company names. '
-    + 'Screening result only. '
-    + 'Show the notice in the result word for word.',
-  inputSchema,
+  description: 'Benchmark subsea quantities or quotes (2026 USD). Ranges need 2 sources, percentiles 5 points. Omit private names. Never add ranges.',
+  // Keep the validator and input comparison on plain objects. Publish the
+  // seven identical capital quote schemas once in this tool's JSON Schema.
+  inputSchema: scopeSchema(capitalQuote),
+  listSchema: { ...scopeSchema({ $ref: '#/$defs/quote' }), $defs: { quote: capitalQuote } },
   crossCheck,
   compute,
   unitChecks,

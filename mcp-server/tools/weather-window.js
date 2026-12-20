@@ -20,15 +20,15 @@ const inputSchema = {
       minItems: 2,
       maxItems: MAX_HS_POINTS,
       items: { type: 'number', minimum: 0, maximum: 30 },
-      description: `Significant wave height at a constant time step [m], at most ${MAX_HS_POINTS} points`,
+      description: '[m]',
     },
-    time_step_hours: { type: 'number', minimum: 0.5, maximum: 24, multipleOf: 0.5, description: 'Time step of the series [h]' },
+    time_step_hours: { type: 'number', minimum: 0.5, maximum: 24, multipleOf: 0.5, description: '[h]' },
     hs_limit_m: {
       type: 'number', exclusiveMinimum: 0, maximum: 15,
-      description: 'Operational Hs limit, after any forecast-uncertainty factor, in metres [m], not feet',
+      description: 'Include forecast allowance [m]',
     },
-    required_duration_hours: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: 'Continuous time the operation needs, in hours [h], not days' },
-    required_workability_pct: { type: ['number', 'null'], minimum: 0, maximum: 100, description: 'Optional target for workability_pct in percent [%], not a fraction. 80 means 80 percent' },
+    required_duration_hours: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: 'Include contingency [h]' },
+    required_workability_pct: { type: ['number', 'null'], minimum: 0, maximum: 100, description: '80 means 80% [%]' },
   },
 };
 
@@ -167,17 +167,7 @@ function compute(args) {
 module.exports = {
   name: 'weather_window',
   title: 'Weather window for a marine operation',
-  description:
-    'Count the calm windows (unbroken runs with Hs at or below a limit) in a short significant wave height '
-    + 'series and check whether a marine operation of a given duration fits one. Takes at most 300 Hs points '
-    + 'at a constant time step. Returns window statistics, workability (percentage of record hours inside windows '
-    + 'at least as long as the operation), calm hours (percentage of record hours with Hs at or below the limit, any '
-    + 'window length), and PASS or FAIL against the duration and optional workability target. No forecast-uncertainty factor or '
-    + 'contingency is added. Do not shorten, resample or fill in a longer series to make it fit. '
-    + 'Supply the Hs values and the Hs limit in m, and the time step and required duration in hours. Screening result '
-    + 'only. '
-    + 'Show the '
-    + 'notice in the result word for word.',
+  description: 'Check marine weather windows for up to 300 Hs points at fixed steps. Workability counts hours in runs lasting at least the job duration. Never resample, fill or trim.',
   inputSchema,
   crossCheck,
   compute,

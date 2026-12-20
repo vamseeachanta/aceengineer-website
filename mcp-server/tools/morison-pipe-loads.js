@@ -9,19 +9,19 @@ const inputSchema = {
   additionalProperties: false,
   required: ['coated_diameter_m', 'water_velocity_m_s', 'water_acceleration_m_s2', 'water_density_kg_m3', 'cd', 'cm', 'cl'],
   properties: {
-    coated_diameter_m: { type: 'number', minimum: 0.01, maximum: 6, description: 'Outside diameter D including any coating [m]' },
+    coated_diameter_m: { type: 'number', minimum: 0.01, maximum: 6, description: '[m]' },
     water_velocity_m_s: {
       type: 'number', minimum: -20, maximum: 20,
-      description: 'Signed combined wave and current velocity U normal to the pipe [m/s]',
+      description: 'Signed normal wave + current [m/s]',
     },
     water_acceleration_m_s2: {
       type: 'number', minimum: -100, maximum: 100,
-      description: 'Signed water particle acceleration a along the same axis at the same instant [m/s2]',
+      description: 'Same axis and instant [m/s2]',
     },
-    water_density_kg_m3: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: 'Surrounding water density ρ [kg/m3]' },
-    cd: { type: 'number', minimum: 0, maximum: 10, description: 'Drag coefficient Cd [dimensionless]' },
-    cm: { type: 'number', minimum: 0, maximum: 10, description: 'Inertia coefficient Cm [dimensionless]' },
-    cl: { type: 'number', minimum: 0, maximum: 10, description: 'Instantaneous lift coefficient Cl [dimensionless]' },
+    water_density_kg_m3: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: '[kg/m3]' },
+    cd: { type: 'number', minimum: 0, maximum: 10, description: '[dimensionless]' },
+    cm: { type: 'number', minimum: 0, maximum: 10, description: '[dimensionless]' },
+    cl: { type: 'number', minimum: 0, maximum: 10, description: '[dimensionless]' },
   },
 };
 
@@ -87,12 +87,7 @@ function compute(args) {
 module.exports = {
   name: 'morison_pipe_loads',
   title: 'Instantaneous pipe loads (Morison)',
-  description:
-    'Calculate instantaneous drag, inertia, total horizontal force and lift in N/m for a fixed pipe. '
-    + 'The Morison equation gives the horizontal force. Supply all three coefficients and simultaneous signed velocity '
-    + 'and acceleration. No cycle peaks are calculated. '
-    + 'Supply diameter in m, velocity in m/s, acceleration in m/s2 and water density in kg/m3. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Instantaneous drag, inertia and lift (N/m) on fixed pipe by Morison.',
   inputSchema,
   crossCheck: () => null,
   compute,

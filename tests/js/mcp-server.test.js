@@ -180,6 +180,12 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
+  test.each([{}, { _meta: MODERN_META }])('the complete tools/list reply stays below 48,000 characters (%j)', params => {
+    const response = post({ jsonrpc: '2.0', id: 1, method: 'tools/list', params });
+    expect(response.json.result.tools).toHaveLength(TOOLS.length);
+    expect(response.body.length).toBeLessThan(48000);
+  });
+
   test('tools/list offers every read-only tool with schemas and annotations', () => {
     const { json } = post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = json.result.tools;
@@ -192,7 +198,15 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
       expect(tool.inputSchema.type).toBe('object');
       expect(tool.inputSchema.additionalProperties).toBe(false);
       expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
-      expect(tool.description).toMatch(/notice in the result word for word/);
+      const { $defs, ...schema } = tool.inputSchema;
+      // Expand local quote references and compare every field, unit and
+      // constraint against the schema used for validation and input echoes.
+      const expanded = JSON.parse(JSON.stringify(schema), (_, node) => {
+        if (!node?.$ref) return node;
+        expect(node.$ref).toMatch(/^#\/\$defs\/\w+$/);
+        return $defs[node.$ref.split('/').pop()];
+      });
+      expect(expanded).toEqual(TOOLS.find(t => t.name === tool.name).inputSchema);
     }
     const byName = Object.fromEntries(tools.map(t => [t.name, t.description]));
     expect(byName.sn_fatigue_life).toMatch(/DNV-RP-C203/);

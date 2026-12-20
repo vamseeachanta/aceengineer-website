@@ -525,6 +525,11 @@ const SPECS = {
     },
     dirs: { kg_m: ['-intact.gm_trans_m', '-intact.gm_long_m'], draft_m: ['+intact.displacement_t', '+ballast.required_t'], weight_t: ['-ballast.required_t'] },
   },
+  cash_flow_value: {
+    // An investment followed by returns: the NPV falls as the rate rises and rises with every inflow.
+    cases: r => ({ cash_flows: [-uniform(r, 500, 2000), ...Array.from({ length: 6 }, () => uniform(r, 100, 600))], discount_rate_percent: uniform(r, 0, 25), period: pick(r, ['annual', 'monthly']) }),
+    dirs: { discount_rate_percent: ['-npv'] },
+  },
   cathodic_protection_anode_design: {
     cases: r => {
       const ex = TOOLS.find(t => t.name === 'cathodic_protection_anode_design').example;

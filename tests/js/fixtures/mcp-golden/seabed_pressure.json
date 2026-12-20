@@ -1,6 +1,6 @@
 {
  "tool": "seabed_pressure",
- "review_basis": "Generated 2026-12-19 from digitalmodel.hydrostatics.fluid_column.seabed_pressure at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 e87984fbb7174b76a842783ade992ebf912757f08bc59be1e85e3bb5c63aa076). The synthetic-basis, 18 ppg worksheet and 50 m seawater cases follow tests/hydrostatics/test_fluid_column.py; the worksheet density and height come from ppg_to_kg_m3(18) and ft_to_m(10000). seabed_pressure_pa, column_pressure_rise_pa (hydrostatic_pressure) and seabed_pressure_psi (pa_to_psi) come directly from Python; the generator divided the Pa value by 1e6 and 1e5 for MPa and bar. Python does not refuse zero density; that refusal is a tool check, as are the warning and reference.",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.hydrostatics.fluid_column.seabed_pressure at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 e87984fbb7174b76a842783ade992ebf912757f08bc59be1e85e3bb5c63aa076). seabed_pressure_psi regenerated 2026-12-20 with pa_to_psi at digitalmodel main 4094414a8634288620185c959360fd20be7fbbcd (module SHA-256 4c81c78175a09486861f4e0bd225a29691f5f4d4e4fce840d2d5df47ab6f51fb), which uses the exact 1 psi = 6894.757293168361 Pa since digitalmodel #5344. The synthetic-basis, 18 ppg worksheet and 50 m seawater cases follow tests/hydrostatics/test_fluid_column.py; the worksheet density and height come from ppg_to_kg_m3(18) and ft_to_m(10000). seabed_pressure_pa, column_pressure_rise_pa (hydrostatic_pressure) and seabed_pressure_psi (pa_to_psi) come directly from Python; the generator divided the Pa value by 1e6 and 1e5 for MPa and bar. Python does not refuse zero density; that refusal is a tool check, as are the warning and reference.",
  "cases": [
   {
    "label": "synthetic basis: 1000 kg/m3, 75 m, g = 10, 120000 Pa absolute (digitalmodel test)",
@@ -15,7 +15,7 @@
      "seabed_pressure_pa": 870000,
      "seabed_pressure_mpa": 0.87,
      "seabed_pressure_bar": 8.7,
-     "seabed_pressure_psi": 126.18305999999998,
+     "seabed_pressure_psi": 126.18283182528204,
      "column_pressure_rise_pa": 750000
     },
     "warnings": [],
@@ -37,7 +37,7 @@
      "seabed_pressure_pa": 137894896.51177233,
      "seabed_pressure_mpa": 137.89489651177234,
      "seabed_pressure_bar": 1378.9489651177234,
-     "seabed_pressure_psi": 20000.00000027443,
+     "seabed_pressure_psi": 19999.96383460878,
      "column_pressure_rise_pa": 64492480.86177232
     },
     "warnings": [],
@@ -59,7 +59,7 @@
      "seabed_pressure_pa": 502762.5,
      "seabed_pressure_mpa": 0.5027625,
      "seabed_pressure_bar": 5.027625,
-     "seabed_pressure_psi": 72.91966747499998,
+     "seabed_pressure_psi": 72.91953561558432,
      "column_pressure_rise_pa": 502762.5
     },
     "warnings": [
@@ -83,7 +83,7 @@
      "seabed_pressure_pa": 15184200,
      "seabed_pressure_mpa": 15.1842,
      "seabed_pressure_bar": 151.842,
-     "seabed_pressure_psi": 2202.2859995999997,
+     "seabed_pressure_psi": 2202.282017243043,
      "column_pressure_rise_pa": 15082875
     },
     "warnings": [],

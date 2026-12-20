@@ -10,9 +10,9 @@ The document stays with you. The server receives numbers, units, field names, an
 
 **What is refused:** a missing value, a wrong unit or sign, a value outside its limits, an unknown field, and a name longer than 40 characters. A missing value is never filled from our edition. A value outside its ordinary range is calculated with a warning.
 
-**What cannot be represented:** the tools keep the formulas of the edition we checked, and the reply lists what else stays ours, such as the driving voltage of the anodes. If your edition uses another formula, or needs a value that is not listed, do not use the result for that edition. The tools can see this in some cases only: an extra value, two S-N slopes that do not meet, two slopes in free corrosion, or a system pressure test outside the low safety class.
+**What cannot be represented:** the tools use the formulas of the edition we checked. The reply lists the other assumptions that still apply. If your edition uses another formula, or needs a value that is not listed, do not use the result for that edition. The tools can see this in some cases only: an extra value, two S-N slopes that do not meet, two slopes in free corrosion, or a system pressure test outside the low safety class.
 
-A verdict with supplied values stands in `verdicts`, with what it rests on. For anode design we state only the electrochemical capacity, so the comparison takes the other values from the main inputs.
+A verdict with supplied values stands in `verdicts`, with what it rests on. For anode design, supply the electrochemical capacity [Ah/kg] and the design driving voltage [V] along with the other listed values. To find the voltage, subtract the anode closed-circuit potential from the steel protection potential on the same reference scale. The comparison uses 2,000 Ah/kg and 0.25 V for our edition and takes the other values from the main inputs.
 
 ## Worked example, with made-up values
 
@@ -126,17 +126,3 @@ Part of the result:
 ```
 
 By hand: f_cb = 450 x 0.96 = 432 MPa and p_b = 2 x 0.02 / 0.48 x 432 x 2 / √3 = 41.57 MPa. MAOP = 41.57 / (1.1 x 1.2 x 1.138) = 27.67 MPa with the made-up factor and 41.57 / (1.1 x 1.15 x 1.138) = 28.88 MPa with ours.
-
-## Proposal, not built: adding values to our own set
-
-The server has no step that keeps supplied values, and the calculation tools never collect them. If we add one, it would be a separate and deliberate step:
-
-1. The user chooses to send values and clause numbers, without text of the standard, and states that they may share them.
-2. We check the values against a worked example from an independent source.
-3. A person decides. Accepted values enter by pull request, with their edition and the record of the check.
-
-Open questions:
-
-- **Right to share.** Does the user's licence for the standard allow them to pass on its values, and is the user's statement enough? Do we need the publisher's view before we publish values from an edition that we do not hold?
-- **Checking.** Which worked example counts as independent? Is one enough, and what happens when none has been published for the edition?
-- **Decision.** Who accepts a value, who may withdraw it, and how are users of an earlier result told when a value was wrong?

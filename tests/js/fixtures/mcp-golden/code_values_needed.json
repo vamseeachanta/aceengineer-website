@@ -14,6 +14,7 @@
      "calculation": "sn_fatigue_life",
      "standard_we_checked": "DNV-RP-C203",
      "edition_we_checked": "2011-10",
+     "ordinary_range_basis": "AceEngineer judgement, not from a standard",
      "values": [
       {
        "field": "m1",
@@ -127,6 +128,7 @@
      "calculation": "sn_fatigue_life",
      "standard_we_checked": "DNV-RP-C203",
      "edition_we_checked": "2011-10",
+     "ordinary_range_basis": "AceEngineer judgement, not from a standard",
      "values": [
       {
        "field": "m1",
@@ -203,6 +205,7 @@
      "calculation": "pipe_pressure_containment_dnv",
      "standard_we_checked": "DNV-OS-F101, the earlier number of DNV-ST-F101",
      "edition_we_checked": "2013-10",
+     "ordinary_range_basis": "AceEngineer judgement, not from a standard",
      "values": [
       {
        "field": "gamma_sc",
@@ -290,6 +293,7 @@
      "calculation": "cathodic_protection_anode_design",
      "standard_we_checked": "DNV-RP-B401",
      "edition_we_checked": "2010-10, amended 2011-04",
+     "ordinary_range_basis": "AceEngineer judgement, not from a standard",
      "values": [
       {
        "field": "initial_current_density_ma_m2",
@@ -393,11 +397,22 @@
        "refused_unless": "above 0 and at most 2980",
        "where_it_normally_stands": "Table of design electrochemical capacity by anode material",
        "our_value": 2000
+      },
+      {
+       "field": "design_driving_voltage_v",
+       "unit": "V",
+       "meaning": "Steel protection potential minus anode closed-circuit potential, both on the same reference scale",
+       "ordinary_range": [
+        0.15,
+        0.35
+       ],
+       "refused_unless": "at least 0.01 and at most 1",
+       "where_it_normally_stands": "Sections on steel protection criteria and anode closed-circuit potentials",
+       "our_value": 0.25
       }
      ],
      "formulas": "Current demand is area x current density x breakdown factor for each phase. Net mass is the mean demand x life x 8760 / (capacity x utilisation). The output of one anode is the driving voltage / its resistance, when new and when depleted.",
      "kept_from_our_method": [
-      "The design driving voltage is ours, 0.25 V. Check that your edition gives the same for the case.",
       "The anode resistance formulas, the depleted shape and the alloy density of 2750 kg/m3 are ours."
      ],
      "cannot_represent": "This tool puts the supplied values into the formulas of the edition we checked. If your edition uses another formula, or needs a value that is not listed, this tool cannot represent it and the result must not be used for that edition.",

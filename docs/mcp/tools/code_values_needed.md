@@ -23,6 +23,7 @@ Result:
   "calculation": "sn_fatigue_life",
   "standard_we_checked": "DNV-RP-C203",
   "edition_we_checked": "2011-10",
+  "ordinary_range_basis": "AceEngineer judgement, not from a standard",
   "values": [
     {
       "field": "m1",

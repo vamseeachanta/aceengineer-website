@@ -119,6 +119,28 @@ describe('one changed value against a hand calculation', () => {
     expect(result.summary).toMatch(/^required_total_net_anode_mass_kg is 7\.787e\+4|^required_total_net_anode_mass_kg is 77870/);
   });
 
+  test('cathodic_protection_anode_design: a short flush anode at 0.21 V instead of 0.25 V', () => {
+    const args = {
+      ...toolNamed(ANODE).example, surface_area_m2: 100, design_life_years: 1, seawater_resistivity_ohm_m: 0.4,
+      anode_type: 'flush_mount', anode_net_mass_kg: 50, anode_utilisation_factor: 0.8, anode_equivalent_radius_m: null,
+      anode_length_m: 0.5, anode_width_m: 0.5, anode_thickness_m: 0.12,
+    };
+    const { result } = envelope(ANODE, withValues(ANODE, args, { design_driving_voltage_v: 0.21 }));
+    // Fresh area = 0.25 + 2 x 0.12 = 0.49 m2. Final area = 0.25 m2.
+    // R = 0.315 x 0.4 / sqrt(area) gives 0.18 and 0.252 ohm. At 0.21 V the outputs are 7/6 and 5/6 A.
+    // For 20 and 13 A, round 20 x 6/7 and 13 x 6/5 up to 18 and 16. Mass needs 54.75 kg or two anodes.
+    expect(result.with_supplied_values).toMatchObject({
+      design_driving_voltage_v: 0.21,
+      one_anode: { initial_current_output_a: 1.1667, final_current_output_a: 0.8333 },
+      number_of_anodes_by_case: { mass: 2, initial_current: 18, final_current: 16 },
+    });
+    expect(result.with_our_values).toMatchObject({
+      design_driving_voltage_v: 0.25, number_of_anodes_by_case: { mass: 2, initial_current: 15, final_current: 14 },
+    });
+    expect(difference(result, 'number_of_anodes')).toMatchObject({ difference: 3, main_cause: 'design_driving_voltage_v' });
+    expect(difference(result, 'required_total_net_anode_mass_kg').difference).toBe(0);
+  });
+
   test('the cause is the value that moves the result most, and each effect alone is given', () => {
     const { result } = envelope('pipe_pressure_containment_dnv',
       withValues('pipe_pressure_containment_dnv', PIPE, { gamma_m: 1.16, gamma_sc: 1.3, alpha_u: 1 }));
@@ -140,6 +162,10 @@ const REFUSED = [
   ['a missing value', SN, {}, drop('m2'), /code_values lacks m2\. .*not filled from ours/],
   ['a missing value', DNV, {}, drop('alpha_u'), /code_values lacks alpha_u/],
   ['a missing value', ANODE, {}, drop('anode_capacity_ah_per_kg'), /code_values lacks anode_capacity_ah_per_kg/],
+  ['missing voltage', ANODE, {}, drop('design_driving_voltage_v'), /code_values lacks design_driving_voltage_v/],
+  ['voltage in mV', ANODE, {}, unit('design_driving_voltage_v', 'mV'), /design_driving_voltage_v: the unit must be V/],
+  ['zero voltage', ANODE, {}, set('design_driving_voltage_v', 0), /design_driving_voltage_v: must be at least 0.01/],
+  ['high voltage', ANODE, {}, set('design_driving_voltage_v', 1.1), /design_driving_voltage_v: .*at most 1 /],
   ['no values', SN, {}, c => { c.values = []; }, /values: must have at least 1 items/],
   ['no unit', SN, {}, c => { delete c.values[0].unit; }, /unit: field required/],
   ['no edition', SN, {}, c => { delete c.edition; }, /code_values\.edition: field required/],
@@ -217,6 +243,7 @@ describe('warnings', () => {
     [SN, {}, { reference_thickness_mm: 50 }, /^Check reference_thickness_mm against the document\. The supplied value, 50 \[mm\], is outside the ordinary range of 16 to 32/],
     [DNV, {}, { gamma_sc: 1.5 }, /^Check gamma_sc against the document.*1 to 1\.4/],
     [ANODE, {}, { mean_current_density_ma_m2: 8 }, /^Check mean_current_density_ma_m2 against the document.*20 to 500/],
+    [ANODE, {}, { design_driving_voltage_v: 0.1 }, /^Check design_driving_voltage_v against the document.*0\.15 to 0\.35/],
     [ANODE, {}, { anode_utilisation_factor: 0.92 }, /above 0\.90, the highest that we accept for this anode shape/],
   ])('%s %j %j is calculated with a warning', (name, change, changes, words) => {
     const { warnings } = envelope(name, withValues(name, { ...toolNamed(name).example, ...change }, changes));
@@ -296,10 +323,13 @@ describe('code_values_needed', () => {
     [{ calculation: DNV }, { gamma_sc: null, system_pressure_test_factor: null, gamma_m: 1.15, gamma_inc: 1.1, alpha_u: 0.96 }],
     [{ calculation: ANODE, b401_edition: '2021' }, {
       ...Object.fromEntries(['initial', 'mean', 'final'].flatMap(p => [[`${p}_current_density_ma_m2`, null], [`${p}_coating_breakdown_factor`, null]])),
-      anode_utilisation_factor: null, anode_capacity_ah_per_kg: 2000 }],
+      anode_utilisation_factor: null, anode_capacity_ah_per_kg: 2000, design_driving_voltage_v: 0.25 }],
   ])('%j', (args, expected) => {
     const result = list(args);
     expect(ourValues(result)).toEqual(expected);
+    const basis = 'AceEngineer judgement, not from a standard';
+    expect(result.ordinary_range_basis).toBe(basis);
+    expect(JSON.stringify(result).split(basis)).toHaveLength(2);
     for (const v of result.values) {
       expect([v.field, v.our_value === null]).toEqual([v.field, Boolean(v.our_value_note)]);
       for (const key of ['unit', 'meaning', 'where_it_normally_stands', 'refused_unless']) expect(v[key]).toEqual(expect.stringMatching(/\S/));

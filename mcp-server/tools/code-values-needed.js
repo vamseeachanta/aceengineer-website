@@ -56,6 +56,7 @@ function compute({ calculation, ...args }) {
       calculation,
       standard_we_checked: spec.standard,
       edition_we_checked: spec.edition(args),
+      ordinary_range_basis: 'AceEngineer judgement, not from a standard',
       values: neededFields(spec, args).map(f => ({
         field: f.field,
         unit: f.unit,

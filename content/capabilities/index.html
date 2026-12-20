@@ -62,18 +62,11 @@ rootPath: "../"
 
     <main id="main">
 
-    <!-- Light theme hero, matching the homepage. This deliberately does NOT use
-         marketing.css's .hero-section: that class supplies a dark gradient and sets
-         color:white on the container, but this is a .theme-page, so theme.css's
-         `.theme-page h1,h2,h3 { color: var(--navy) }` targets the heading directly and
-         beats inheritance — navy on near-black (#109). The capabilities index is the
-         site's primary destination and should read like the homepage, not like a
-         marketing splash. Caught by the #101 visual baselines. -->
-    <section style="padding:64px 0 28px;">
-        <div class="container" style="max-width:860px;">
+    <section class="intro-hero">
+        <div class="container">
             <p class="kicker">Live &amp; data-backed</p>
-            <h1 style="font-size:2.6rem;line-height:1.15;margin:0 0 14px;">Capabilities, backed by live data</h1>
-            <p style="font-size:1.15rem;color:var(--ink);max-width:760px;">
+            <h1>Capabilities, backed by live data</h1>
+            <p class="intro-lead">
                 Each capability below is powered by a public
                 <a href="https://huggingface.co/aceengineer" rel="noopener">Hugging Face dataset</a>
                 that we publish from our engineering and energy-data pipelines. The numbers are the
@@ -90,7 +83,7 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:40px 0;background:#f8f9fa;">
+    <section class="section-compact tinted">
         <div class="container" style="max-width:820px;">
             <h2 style="font-size:1.3rem;">How this works</h2>
             <p style="color:#555;">

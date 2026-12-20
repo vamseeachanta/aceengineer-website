@@ -293,7 +293,7 @@ body {
 }
 </style>
 </head>
-<body>
+<body class="theme-page">
 <include src="partials/nav.html"></include>
 
 <main id="main">
@@ -309,24 +309,21 @@ body {
 <div class="report-body">
 
         <div class="section correction-note">
-            <p style="color:#666;font-size:.9rem"><strong>Corrected 19 December 2026.</strong> The tables and charts on this page are regenerated from demo&nbsp;02 on digitalmodel main (commit 7f6e93b). The DNV-ST-F101 collapse check now deducts the fabrication tolerance as DNV-OS-F101 requires, and the API RP 1111 burst check now uses the wall less the corrosion allowance (digitalmodel #5182, #5186 and #5211). At 20 MPa the DNV-ST-F101 minimum wall rises by 0.17 to 0.39 mm: 8.51 to 8.68 mm for 6", and 23.65 to 24.04 mm for 20". DNV-ST-F101 now requires the thickest wall of the three codes, not PD 8010-2, so Chart 4 now reads 403 t of extra steel on a 50 km line, not 363 t. API RP 1111 utilisations at catalogue walls rise by up to 8 %, for example 6" at 20 MPa from 0.254 to 0.274. No case changes between pass and fail. The animation below was recorded before this correction and still shows the earlier values.</p>
+            <p class="reference-note"><strong>Corrected 19 December 2026.</strong> The tables and charts on this page are regenerated from demo&nbsp;02 on digitalmodel main (commit 7f6e93b). The DNV-ST-F101 collapse check now deducts the fabrication tolerance as DNV-OS-F101 requires, and the API RP 1111 burst check now uses the wall less the corrosion allowance (digitalmodel #5182, #5186 and #5211). At 20 MPa the DNV-ST-F101 minimum wall rises by 0.17 to 0.39 mm: 8.51 to 8.68 mm for 6", and 23.65 to 24.04 mm for 20". DNV-ST-F101 now requires the thickest wall of the three codes, not PD 8010-2, so Chart 4 now reads 403 t of extra steel on a 50 km line, not 363 t. API RP 1111 utilisations at catalogue walls rise by up to 8 %, for example 6" at 20 MPa from 0.254 to 0.274. No case changes between pass and fail. The animation below was recorded before this correction and still shows the earlier values.</p>
         </div>
 
         <div class="section demo-media">
-            <figure style="margin: 0; text-align: center;">
+            <figure>
                 <img src="{{ rootPath }}assets/img/demos/demo_02_wall_thickness.gif"
                      alt="Live walkthrough of multi-code pipeline wall thickness screening across 72 parametric cases — DNV-ST-F101, API RP 1111, PD 8010-2"
-                     style="max-width: 100%; height: auto; border: 1px solid var(--clr-border); border-radius: 8px;"
                      loading="eager" />
-                <figcaption style="font-size: 0.85rem; color: var(--clr-muted); margin-top: 0.75rem;">
+                <figcaption>
                     Live walkthrough — pipeline wall thickness across 72 parametric cases under three pressure-design codes simultaneously.
                 </figcaption>
             </figure>
-            <p style="margin-top: 1.5rem; text-align: center;">
+            <p>
                 <a href="{{ rootPath }}assets/capability-summary-v1.pdf"
-                   class="btn btn-info btn-lg"
-                   download
-                   style="display: inline-block; background: var(--clr-secondary); color: white; padding: 0.85rem 2rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 1rem;">
+                   class="btn btn-info btn-lg btn-download" download>
                     Download Capability Summary (PDF, 1 page)
                 </a>
             </p>

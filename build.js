@@ -250,6 +250,11 @@ async function processFile(filePath) {
   const rawContent = fs.readFileSync(filePath, 'utf8');
   const parsed = parseFrontMatter(rawContent);
   const locals = parsed.locals;
+  // The approved newsletter source is byte-locked. Apply site chrome only to
+  // its web edition, leaving the original and the inline email layout intact.
+  if (relativePath === path.join('newsletter', 'issue-001-energy-street', 'index.html')) {
+    parsed.content = parsed.content.replace('<body style=', '<body class="theme-page" style=');
+  }
   const content = relativePath === path.join('newsletter', 'topics', 'one-place-to-work', 'index.html')
     ? addOnePlaceFlowchart(parsed.content)
     : addCaseStudyBlocks(parsed.content, relativePath);

@@ -8,15 +8,8 @@ const { test, expect } = require('@playwright/test');
 // Shared-chrome element shots. A broken nav or footer partial then fails once per page
 // with a small readable diff, instead of showing up as a shifted full-page image.
 //
-// These are declared PER PAGE rather than assumed everywhere, because the site is not
-// currently consistent and this suite's job is to detect *change*, not to assert that
-// today's state is tidy. Captured 2026-07-28 against `main`:
-//   - dc-drilldown.html has NO nav at all, and uses `footer.site` not the shared partial
-//   - 404.html uses an inline-styled footer, not the shared partial
-//   - energy.html has NO <footer> element whatsoever
-// `body > footer` is deliberately generic so it covers all three footer implementations
-// — the question being asked is "does this page's footer still look right", not "is it
-// the shared one". The inconsistency itself is reported on #81/#82, not enforced here.
+// The standalone drilldown has its own footer and omits the site nav.
+// The selector covers both its footer and the shared partial.
 const NAV = { name: 'nav', selector: 'nav.navbar' };
 const FOOTER = { name: 'footer', selector: 'body > footer' };
 const servicePages = require('js-yaml').load(require('fs').readFileSync('brand/copy.yaml', 'utf8')).home.services;
@@ -45,9 +38,7 @@ const PAGES = [
       // Was `main section.hero-section` until #109 replaced the dark marketing hero
       // with a light theme hero matching the homepage. Positional now, like `home`.
       { name: 'hero', selector: 'main section:first-of-type' },
-      // The capability card grid is an inline-styled flex container with no stable
-      // class, so it is addressed by position. If #99 restructures this section the
-      // shot changes — which is the point.
+      // Capture the section heading along with the capability grid.
       { name: 'card-grid', selector: 'main section:nth-of-type(2)' },
     ],
   },
@@ -79,9 +70,10 @@ const PAGES = [
     elements: [NAV, FOOTER],
   },
   {
+    // Keep the existing snapshot filename. The shared footer is checked in theme.test.js.
     id: 'no-footer-page',
     path: '/energy.html',
-    why: 'has a nav but no <footer> at all; <main> placement here was gotten wrong once',
+    why: 'energy page navigation and main content placement',
     elements: [NAV],
   },
 ];

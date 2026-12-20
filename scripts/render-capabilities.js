@@ -220,7 +220,7 @@ function capabilityDetailBody(cap, siblings = [], options = {}) {
 
   const title = escapeHtml(cap.title);
   const experiences = experienceLinks(cap);
-  return `<section class="hero-section">
+  return `<section class="hero-section hero-detail">
     <div class="container"><div class="row"><div class="col-md-9 col-md-offset-1">
       <nav class="section-eyebrow" aria-label="Breadcrumb"><a href="/capabilities/">Capabilities</a> › ${title}</nav>
       <h1 class="hero-title">${title}</h1>
@@ -229,7 +229,7 @@ function capabilityDetailBody(cap, siblings = [], options = {}) {
       ${refresh}
     </div></div></div>
   </section>
-  <div class="theme-page capability-data">
+  <div class="capability-data">
     <div class="container"><div class="row"><div class="col-md-10 col-md-offset-1">
       ${experiences ? `<div class="capability-actions">${experiences}</div>` : ''}
       <div data-capability-detail>${tables}</div>
@@ -307,7 +307,7 @@ function capabilityDetailDocument(cap, siblings = [], options = {}) {
     `<title>${escapeHtml(title)}</title>\n` +
     datasetJsonLd(cap) +
     `<include src="partials/head-common.html"></include>\n` +
-    `</head>\n<body class="capability-detail">\n` +
+    `</head>\n<body class="theme-page capability-detail">\n` +
     `<include src="partials/nav.html"></include>\n` +
     `<main id="main">\n` +
     capabilityDetailBody(cap, siblings, options) +

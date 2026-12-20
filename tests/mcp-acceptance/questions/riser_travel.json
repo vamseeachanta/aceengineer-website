@@ -1,0 +1,42 @@
+[
+  {
+    "id": "riser_travel-1",
+    "question": "An invented 3048 m top-tensioned riser carries 7000 kN at the top, weighs 1.5 kN/m in water and has EA 8,000,000 kN. The platform sits 91.44 m off the well with another 60.96 m of dynamic offset; heave is 1.5 m, tide 0.5 m and draft change 1.0 m. The tensioner has 7.5 m of up stroke and 6.5 m of down stroke, and the riser is untensioned at mid-stroke. Does it stay within the tensioner stops?",
+    "tools": [
+      "riser_travel"
+    ],
+    "recorded": [
+      {
+        "name": "riser_travel",
+        "arguments": {
+          "length_m": 3048,
+          "tension_kn": 7000,
+          "weight_kn_m": 1.5,
+          "ea_kn": 8000000,
+          "offset_mean_m": 91.44,
+          "offset_dyn_m": 60.96,
+          "heave_m": 1.5,
+          "tide_m": 0.5,
+          "draft_m": 1,
+          "up_stroke_m": 7.5,
+          "down_stroke_m": 6.5,
+          "neutral": "untensioned"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "riser_travel.result.down_margin_m",
+        "value": -0.31238423122153414,
+        "unit": "m",
+        "tolerance": 0.001
+      },
+      {
+        "source": "riser_travel.result.up_margin_m",
+        "value": 2.7039660000000003,
+        "unit": "m",
+        "tolerance": 0.001
+      }
+    ]
+  }
+]

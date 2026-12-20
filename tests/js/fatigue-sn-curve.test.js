@@ -180,6 +180,31 @@ describe('page', () => {
     expect(el(w, 'result-content').textContent).toMatch(/Status:\s*FAIL/);
   });
 
+  // PRO-141: below 1e4 cycles the page gives the number with a warning and no verdict, as sn_fatigue_life does.
+  // BS 7608 Table 18 class W1 in air: log N = 10.9699 - 3 log 500 = 2.8730, N = 746.4 cycles (hand).
+  test('BS 7608 W1 at 500 MPa: 746 cycles with the curve-range warning and no PASS', () => {
+    const w = load();
+    choose(w, 'bs7608');
+    el(w, 'curve').value = 'W1';
+    el(w, 'stress_range').value = '500';
+    el(w, 'cycles').value = '10';
+    w.calculateFatigue();
+    const text = el(w, 'result-content').textContent;
+    expect(N('bs7608', 'W1', 'air', 500)).toBeCloseTo(10 ** (10.9699 - 3 * Math.log10(500)), 6);
+    expect(el(w, 'result-content').querySelector('.result-value').textContent).toBe('746');
+    expect(text).toMatch(/Outside the S-N curve range/);
+    expect(text).toMatch(/Status:\s*NO VERDICT/);
+    expect(text).not.toMatch(/Status:\s*PASS/);
+  });
+
+  test('at 100 MPa no curve-range warning is given', () => {
+    const w = load();
+    choose(w, 'bs7608');
+    el(w, 'curve').value = 'D';
+    w.calculateFatigue();
+    expect(el(w, 'result-content').textContent).not.toMatch(/Outside the S-N curve range/);
+  });
+
   test('Eurocode 3 offers air only and says why; other sets restore seawater', () => {
     const w = load();
     const options = () => [...el(w, 'environment').options].map((o) => o.value);

@@ -244,6 +244,13 @@ rootPath: "../"
                     <div id="resultUnit" data-empty="cycles">cycles</div>
                 </div>
 
+                <div class="alert alert-warning" id="curveRangeWarning" role="alert" style="display: none;">
+                    <strong>Outside the S-N curve range:</strong> fewer than 10<sup>4</sup> cycles. The S-N curve covers
+                    10<sup>4</sup> cycles and more; the number above is the curve formula extended below that and is not
+                    established. Check that the input is a stress range (not an amplitude) in MPa. A real stress range this
+                    large needs a low-cycle fatigue method.
+                </div>
+
                 <div id="additionalResults" class="additional-results">
                     <h3 class="h-size-h4">Calculation Details</h3>
                     <table class="table table-bordered">
@@ -284,8 +291,9 @@ rootPath: "../"
                     two-slope S-N curves of DNV-RP-C203: slope m1 changes to m2 = 5 at N = 10^7 cycles in air
                     and N = 10^6 cycles with cathodic protection. Free-corrosion curves are single slope, m = 3.
                     Below 10^5 cycles, air and cathodic-protection lives are capped at the B1 curve of the same environment.
+                    Below 10^4 cycles the curve is outside its range: the life is shown with a warning.
                 </div>
-                <p class="reference-note"><strong>Compared 20 December 2026</strong> with the MCP tool <code>sn_fatigue_life</code> and digitalmodel <code>weld_fatigue_quickcheck</code>. Above 10<sup>5</sup> cycles the three give the same life on both segments: each uses log a<sub>1</sub> at and above the knee stress and the table value of log a<sub>2</sub> below it (the tool since PRO-131, digitalmodel since digitalmodel #5456). They differ in three places. (1) Below 10<sup>5</sup> cycles this page caps the life at the B1 curve; the tool applies no cap and warns. (2) The tool refuses a stress range with fewer than 10<sup>4</sup> allowable cycles as low-cycle fatigue; this page still gives a number. (3) The tool has no T curve.</p>
+                <p class="reference-note"><strong>Compared 20 December 2026</strong> with the MCP tool <code>sn_fatigue_life</code> and digitalmodel <code>weld_fatigue_quickcheck</code>. Above 10<sup>5</sup> cycles the three give the same life on both segments: each uses log a<sub>1</sub> at and above the knee stress and the table value of log a<sub>2</sub> below it (the tool since PRO-131, digitalmodel since digitalmodel #5456). Below 10<sup>4</sup> cycles, outside the range of the curve, the page and the tool both give the number from the curve formula with a warning; the tool gives no PASS (since PRO-141; it refused such a stress range before). They differ in two places. (1) Below 10<sup>5</sup> cycles this page caps the life at the B1 curve; the tool applies no cap and warns. (2) The tool has no T curve.</p>
             </div>
         </div>
 
@@ -408,7 +416,7 @@ rootPath: "../"
     var FATIGUE_RESULTS = {
         textIds: ['resultValue', 'resultUnit', 'thicknessFactor', 'correctedStress', 'curveRegime', 'logN'],
         classIds: ['resultBox'],
-        hideIds: ['additionalResults']
+        hideIds: ['additionalResults', 'curveRangeWarning']
     };
     CalcInputs.watch(FATIGUE_INPUTS, function () { CalcInputs.clear(FATIGUE_RESULTS); });
 
@@ -525,6 +533,9 @@ rootPath: "../"
         } else if (N > 1e7) {
             resultBox.classList.add('result-success');
         }
+
+        // Fewer than 1e4 cycles: the number is shown with a warning, as the MCP tool sn_fatigue_life does
+        document.getElementById('curveRangeWarning').style.display = r.below_curve_range ? 'block' : 'none';
 
         // Update additional results
         document.getElementById('additionalResults').style.display = 'block';

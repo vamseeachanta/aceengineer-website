@@ -102,6 +102,7 @@ function compute({ outside_diameter_in: D, wall_thickness_in: t, defect_depth_in
       note: 'Single-defect failure pressure under internal pressure alone, grade limit and temperature limit. Checked against the October 2010 edition. Later editions were not checked.',
     }],
     assumptions: [
+      'd_over_t is the defect depth divided by the wall thickness (d/t), not the diameter-to-wall ratio D/t of the other pipe tools.',
       'One isolated longitudinal corrosion defect in steel pipe under internal pressure alone.',
       'The calculation uses SMTS and the supplied dimensions without adjustments for measurement uncertainty or corrosion growth.',
       'The strength reduction for temperature is the value supplied by the user. At 50 °C or below none is needed (2.6 of the 2010 edition).',

@@ -38,7 +38,9 @@ const M_FREE_CORROSION = 3.0;
 const N_KNEE_AIR = 1e7;
 const N_KNEE_SEAWATER_CP = 1e6;
 const T_REF_MM = 25.0;
-const MIN_ALLOWABLE_CYCLES = 1e4;
+const MIN_CURVE_CYCLES = 1e4;
+// pass_fail when a bin is below MIN_CURVE_CYCLES and the bins within the curve range do not decide a FAIL.
+const OUTSIDE_CURVE_RANGE = 'OUTSIDE_CURVE_RANGE';
 const LOW_CYCLE_CAP_CYCLES = 1e5;
 
 const C203_LABEL = 'DNV-RP-C203 (2011)';
@@ -211,28 +213,39 @@ function compute(args) {
     return { s, applied, cycles, allowable, damage: cycles / allowable };
   });
   const smallest = Math.min(...bins.map(b => b.allowable));
-  if (below(smallest, MIN_ALLOWABLE_CYCLES)) {
-    throw new RefusedInput(
-      'a stress range gives fewer than 1e4 allowable cycles; low-cycle fatigue is outside this S-N screen. Check that stress_range_mpa holds '
-        + 'stress ranges (not amplitudes) in MPa (a value in ksi must be multiplied by 6.895); a real range this large needs a low-cycle method',
+  const outside = bins.filter(b => below(b.allowable, MIN_CURVE_CYCLES));
+  const warnings = [];
+  if (outside.length) {
+    warnings.push(
+      `${outside.length === 1 ? 'A stress range gives' : `${outside.length} stress ranges give`} fewer than 1e4 allowable cycles `
+      + `(${outside.map(b => Number(b.applied.toPrecision(7))).join(', ')} MPa after the thickness correction). There the S-N curve is outside its range, `
+      + 'which starts at 1e4 cycles: the allowable cycles, damage and life are the curve formula extended below 1e4 cycles and are not '
+      + 'established. No PASS is given; FAIL is given only when the bins within the curve range alone exceed allowable_damage. '
+      + 'Check that stress_range_mpa holds stress ranges (not amplitudes) in MPa (a value in ksi must be multiplied by 6.895). '
+      + 'A real stress range this large needs a low-cycle fatigue method.',
     );
   }
-  const warnings = [];
   if (below(smallest, LOW_CYCLE_CAP_CYCLES)) {
     warnings.push(
       'A stress range gives fewer than 1e5 allowable cycles. The low-cycle cap of DNV-RP-C203 in that '
       + 'range is not applied, so its damage may be understated.',
     );
   }
+  const scale = args.design_life_years / args.histogram_period_years;
   const blockDamage = fsum(bins.map(b => b.damage));
-  const total = blockDamage * (args.design_life_years / args.histogram_period_years);
+  const total = blockDamage * scale;
   const fatigueLife = (args.allowable_damage / blockDamage) * args.histogram_period_years;
   if (!Number.isFinite(total) || total <= 0 || !Number.isFinite(fatigueLife) || fatigueLife <= 0) {
     throw new RefusedInput('fatigue damage or life falls outside the numeric range of this screen');
   }
+  const inRangeDamage = fsum(bins.filter(b => !outside.includes(b)).map(b => b.damage)) * scale;
+  const verdict = () => {
+    if (!outside.length) return atMost(total, args.allowable_damage) ? 'PASS' : 'FAIL';
+    return atMost(inRangeDamage, args.allowable_damage) ? OUTSIDE_CURVE_RANGE : 'FAIL';
+  };
   return {
     result: {
-      pass_fail: atMost(total, args.allowable_damage) ? 'PASS' : 'FAIL',
+      pass_fail: verdict(),
       miner_damage_over_design_life: total,
       allowable_damage: args.allowable_damage,
       fatigue_life_years: fatigueLife,
@@ -270,8 +283,9 @@ function compute(args) {
     validity_range: [
       'Welded steel details other than tubular joints; the T curve and the 32 mm reference thickness are '
         + 'not covered.',
-      'Thickness 3 to 200 mm; stress range up to 1000 MPa; at least 1e4 allowable cycles per bin (input '
-        + 'limits of this tool).',
+      'Thickness 3 to 200 mm; stress range up to 1000 MPa (input limits of this tool).',
+      'S-N curve range: 1e4 allowable cycles and more. A bin below it is calculated with the curve formula and warned about, '
+        + `and pass_fail is then ${OUTSIDE_CURVE_RANGE} unless the bins within the range alone give FAIL.`,
     ],
     warnings,
   };
@@ -330,7 +344,8 @@ const codeValues = {
     + 'and m2 below it, or one slope in free corrosion. Above the reference '
     + 'thickness S is multiplied by (t / t_ref)^k. Damage is the sum of n / N.',
   kept: [
-    'No cap for low-cycle fatigue is applied, and a stress range with fewer than 1e4 allowable cycles is refused.',
+    'No cap for low-cycle fatigue is applied. A stress range with fewer than 1e4 allowable cycles is outside the curve range: it is '
+      + 'calculated and warned about, and no PASS is given.',
     'There is no fatigue limit: the second slope continues to the lowest stress range.',
   ],
   check(v) {

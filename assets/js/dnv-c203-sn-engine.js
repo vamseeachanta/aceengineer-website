@@ -32,6 +32,11 @@
  *   Not covered: k = 0.10 for tubular butt welds made from one side, and
  *   the bolt reference thickness.
  *
+ * Curve range: fewer than 1e4 allowable cycles is outside the range of the
+ * S-N curves (MIN_CURVE_CYCLES). allowableCycles() still returns N from the
+ * curve formula and sets below_curve_range; the pages then show the number
+ * with a warning and give no PASS, as the MCP tool sn_fatigue_life does.
+ *
  * Not applied here: the section 2.11 fatigue-limit conditions and design
  * fatigue factors.
  */
@@ -44,6 +49,12 @@ var DnvC203Sn = (function () {
   var REFERENCE = 'DNV-RP-C203 (October 2011), Tables 2-1, 2-2 and 2-3';
   var KNEE = { air: 1e7, seawater_cp: 1e6 };
   var LOW_CYCLE_CAP_N = 1e5;
+  var MIN_CURVE_CYCLES = 1e4;
+  // Within 1e-9 (relative) of the limit counts as at the limit, as in the MCP
+  // tool (mcp-server/limits.js), so that rounding cannot move a case across it.
+  function belowCurveRange(logN) {
+    return Math.pow(10, logN) < MIN_CURVE_CYCLES * (1 - 1e-9);
+  }
 
   // [m1, log a1, m2, log a2] for air and CP; log a (m = 3) for free corrosion.
   var TABLE = {
@@ -105,7 +116,7 @@ var DnvC203Sn = (function () {
 
   /**
    * Allowable cycles at stress range S (MPa).
-   * Returns { N, logN, segment, m, log_a, capped }.
+   * Returns { N, logN, segment, m, log_a, capped, below_curve_range }.
    */
   function allowableCycles(cls, env, S) {
     if (typeof S !== 'number' || !isFinite(S) || S <= 0) {
@@ -123,7 +134,10 @@ var DnvC203Sn = (function () {
         capped = true;
       }
     }
-    return { N: Math.pow(10, r.logN), logN: r.logN, segment: r.segment, m: r.m, log_a: r.log_a, capped: capped };
+    return {
+      N: Math.pow(10, r.logN), logN: r.logN, segment: r.segment, m: r.m, log_a: r.log_a, capped: capped,
+      below_curve_range: belowCurveRange(r.logN)
+    };
   }
 
   // Thickness exponent k, Tables 2-1, 2-2 and 2-3 (same in all environments).
@@ -170,6 +184,7 @@ var DnvC203Sn = (function () {
   return {
     REFERENCE: REFERENCE,
     LOW_CYCLE_CAP_N: LOW_CYCLE_CAP_N,
+    MIN_CURVE_CYCLES: MIN_CURVE_CYCLES,
     CURVES: CURVES,
     normaliseEnvironment: normaliseEnvironment,
     curveParams: curveParams,

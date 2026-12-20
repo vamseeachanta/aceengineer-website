@@ -2,7 +2,7 @@
  * Values at a limit: every verdict and every inclusive range check uses mcp-server/limits.js.
  * The first block holds the faults that an independent check of the live server found on 18 Dec 2026.
  */
-const { server, TOOLS, golden, toolNamed } = require('./mcp-tools/_helpers');
+const { server, TOOLS, golden, toolNamed, toolRows } = require('./mcp-tools/_helpers');
 const { LIMIT_REL_TOL, LIMIT_NOTE, atMost, atLeast, exceeds, below } = require('../../mcp-server/limits');
 const { validate } = require('../../mcp-server/validate');
 
@@ -76,6 +76,8 @@ describe('faults reproduced from the independent check', () => {
 });
 
 // For each verdict: arguments whose demand is `s` times the limit, the verdict field, and its value on each side.
+// A tool added later puts its rows in tests/js/mcp-tools/<tool>.js as `limitCases`, without the tool name;
+// its function receives (s, tool).
 const at = (name, args, pick) => pick(resultOf(name, args));
 const SEABED = { submerged_weight_n_per_m: 600, horizontal_peak_n_per_m: 200, lift_peak_n_per_m: 100, mu_soil: 0.5, gamma_sc: 1.25 };
 const BEND = toolNamed('pipe_bending_external_pressure').example;
@@ -117,9 +119,7 @@ const VERDICTS = [
   ['casing_kick_tolerance', 'kick margin, overall', s => ({ ...KICK, fracture_emw_at_shoe_ppg: 16 / s }), 'pass_fail', 'PASS', 'FAIL'],
   ['jtube_pull_in', 'bending stress', s => ({ ...JTUBE, allowable_bending_stress_mpa: at('jtube_pull_in', JTUBE, r => r.peak_bending_stress_mpa) / s }), 'bending_pass_fail', 'PASS', 'FAIL'],
   ['towline_load', 'breaking load', s => ({ continuous_bollard_pull_t: 33.2, towing_area: 'other', selected_mbl_t: 99.6 / s }), 'towline_strong_enough', true, false],
-  // Example riser: down-travel 5.28743053873292 m, up-travel 3 m; the stroke shrinks as s grows.
-  ['riser_travel', 'down stop', s => ({ ...toolNamed('riser_travel').example, down_stroke_m: 5.28743053873292 / s }), 'pass_fail', 'PASS', 'FAIL'],
-  ['riser_travel', 'up stop', s => ({ ...toolNamed('riser_travel').example, up_stroke_m: 3 / s }), 'pass_fail', 'PASS', 'FAIL'],
+  ...toolRows('limitCases'),
 ];
 const PIPE_PB = { outside_diameter_m: 0.403, wall_thickness_m: 0.013, smys_mpa: 415 };
 
@@ -136,7 +136,7 @@ describe('both sides of the limit for every verdict', () => {
   });
 
   test.each(VERDICTS)('%s, %s', (name, _label, argsAt, field, pass, fail) => {
-    const verdict = s => resultOf(name, argsAt(s))[field];
+    const verdict = s => resultOf(name, argsAt(s, toolNamed(name)))[field];
     expect([1 - 1e-6, 1, 1 + 1e-10].map(verdict)).toEqual([pass, pass, pass]);
     expect([1 + 1e-6, 1.01].map(verdict)).toEqual([fail, fail]);
   });
@@ -201,12 +201,15 @@ describe('both sides of every inclusive range check', () => {
     expect(resultOf('mudmat_bearing_capacity', args(1 + 1e-6)).vertical_capacity_kn).toBe(0);
   });
 
-  test('sn_fatigue_life refuses fewer than 1e4 allowable cycles, not 1e4', () => {
+  test('sn_fatigue_life withholds the PASS below 1e4 allowable cycles, not at 1e4', () => {
     const one = { ...FATIGUE, detail_class: 'D', environment: 'air', thickness_mm: 25 };
     const stress = 10 ** ((12.164 - 4) / 3);
     const args = s => ({ ...one, stress_histogram: [{ stress_range_mpa: stress * s, cycles: 1 }] });
-    for (const s of [1, 1 + 1e-11]) expect(run('sn_fatigue_life', args(s)).isError).toBe(false);
-    expect(run('sn_fatigue_life', args(1 + 1e-6)).content[0].text).toMatch(/fewer than 1e4/);
+    for (const s of [1, 1 + 1e-11]) expect(resultOf('sn_fatigue_life', args(s)).pass_fail).toBe('PASS');
+    const below = run('sn_fatigue_life', args(1 + 1e-6));
+    expect(below.isError).toBe(false);
+    expect(below.structuredContent.result.pass_fail).toBe('OUTSIDE_CURVE_RANGE');
+    expect(below.structuredContent.warnings[0]).toMatch(/fewer than 1e4 allowable cycles/);
   });
 
   test('scatter_workability counts a sea state at the limit and not one beyond it', () => {

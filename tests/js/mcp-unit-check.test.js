@@ -2,7 +2,7 @@
  * Inputs that look as if they were entered in another unit: mcp-server/unit-check.js.
  */
 const path = require('path');
-const { server, TOOLS, golden, toolNamed, ROOT } = require('./mcp-tools/_helpers');
+const { server, TOOLS, golden, toolNamed, toolRows, ROOT } = require('./mcp-tools/_helpers');
 const { loadToolDir } = require('../parity/fixture');
 const { WITHHELD_WARNING, unitWarnings, declaredUnit } = require('../../mcp-server/unit-check');
 
@@ -63,6 +63,7 @@ describe('faults reproduced from the independent check', () => {
 });
 
 // The same weakness in the other tools: [tool, change to the example, field named, withheld verdict or null].
+// A tool added later puts its rows in tests/js/mcp-tools/<tool>.js as `unitSlips`, without the tool name.
 const PIPE = { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, smts_mpa: 530.9 };
 const SLIPS = [
   ['pipe_bending_external_pressure', { bending_strain_percent: 0.0015, external_pressure_mpa: 5 }, 'bending_strain_percent', 'pass_fail', 'strain as a fraction'],
@@ -70,7 +71,6 @@ const SLIPS = [
   ['berthing_energy', { fender_rated_energy_kj: 400000 }, 'fender_rated_energy_kj', 'adequate', 'energy in J'],
   ['berthing_energy', { displacement_t: 45 }, 'displacement_t', 'adequate', 'thousands of tonnes'],
   ['towline_load', { continuous_bollard_pull_t: 60, selected_mbl_t: 1400 }, 'selected_mbl_t', 'towline_strong_enough', 'breaking load in kN, above the range'],
-  ['riser_travel', { ea_kn: 8000 }, 'ea_kn', 'pass_fail', 'EA in MN'],
   ['towline_load', { continuous_bollard_pull_t: 60, selected_mbl_t: 981 }, 'selected_mbl_t', 'towline_strong_enough', 'breaking load in kN, by its ratio to the pull'],
   ['slay_strain', { overbend_radius_m: 75000 }, 'overbend_radius_m', 'pass_fail', 'radius in mm'],
   ['weather_window', { hs_limit_m: 6.6 }, 'hs_limit_m', 'pass_fail', 'limit in feet'],
@@ -105,6 +105,7 @@ const SLIPS = [
   ['current_drag', { current_speed_m_s: 5 }, 'current_speed_m_s', null, 'speed in cm/s'],
   ['bollard_pull_required', { wind_speed_m_s: 90 }, 'wind_speed_m_s', null, 'speed in km/h'],
   ['mudmat_bearing_capacity', { vertical_load_kn: 0.8, horizontal_load_kn: 0, moment_knm: 0 }, 'vertical_load_kn', null, 'load in MN'],
+  ...toolRows('unitSlips'),
 ];
 
 describe('the other tools', () => {

@@ -264,6 +264,11 @@
         "testMatch": ["<rootDir>/tests/js/decline-curve.test.js"]
       },
       {
+        "displayName": "calculator-parity",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/calculator-parity.test.js"]
+      },
+      {
         "displayName": "dynacard",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/dynacard.test.js"]

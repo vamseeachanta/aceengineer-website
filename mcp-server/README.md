@@ -25,7 +25,7 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   rule, never the value, and never includes a stack trace.
 - Review block: every successful result ends with `review`, always `provisional` and with empty reviewer, date, decision
   and change. `digest.js` hashes the rest of the result for it. The server has no code path that sets another status and
-  stores nothing. `scripts/mcp-review.js` records and checks a decision on the user's computer (`docs/mcp/REVIEW.md`).
+  stores no review data. `scripts/mcp-review.js` records and checks a decision on the user's computer (`docs/mcp/REVIEW.md`).
 - Values at a limit: `limits.js` holds the one comparison (relative tolerance 1e-9) for every verdict and
   inclusive range check. Do not write `<=` against a limit in a tool. A switch between two formulas, such as
   D/t = 15, is not a limit and follows digitalmodel exactly.
@@ -55,6 +55,9 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `scripts/mcp-keys.mjs`). A valid key gets its own limit and its tier in the result
   `_meta` under `com.aceengineer/tier`. An unknown key, or another scheme, gets HTTP 401
   with a JSON-RPC error (code -32001). With `MCP_API_KEYS` unset the header is ignored.
+- Optional allowances are off by default. Each key has monthly call and reply token
+  limits. Anonymous requests share daily limits by network hash. Only the counter
+  store needs network access. See [configuration and privacy](../docs/mcp/EXPOSURE.md#optional-call-and-reply-token-allowances).
 - Usage log, one JSON line per tool call through `console.log`: `event`, `tool`, `tier`,
   `key_id` (keyed calls only), `ok`, `status`, `duration_ms` and `ip_hash`. `ip_hash` is
   the first 12 hex characters of HMAC-SHA256 over the UTC date and the IPv4 address or
@@ -73,7 +76,7 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   main. `data/bsee_lease_history.jsonl.gz` holds the BOEM records of `bsee_lease_history` for a subset of blocks, pinned by the sha256 in
   `data/bsee_lease_history.json`, which states the rule; `scripts/mcp/build_bsee_lease_history_snapshot.py` writes both from one retrieval of
   the BOEM archives and checks them against the full archives. `lease-holders.js` works out the owners on a date from those records;
-  `scripts/mcp/build_bsee_lease_history_golden.py` writes the tool's reference cases from the full archives. No outbound calls are made.
+  `scripts/mcp/build_bsee_lease_history_golden.py` writes the tool's reference cases from the full archives. Tools read these files locally.
 - Dependencies: none beyond Node's standard library.
 
 Run `npm test -- --selectProjects mcp-server --runInBand` from the repository root.

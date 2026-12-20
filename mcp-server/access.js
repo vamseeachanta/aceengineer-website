@@ -94,8 +94,8 @@ function ipHasher(env, clock) {
   const salt = typeof env.MCP_LOG_SALT === 'string' && env.MCP_LOG_SALT.length >= 16
     ? env.MCP_LOG_SALT
     : crypto.randomBytes(32);
-  return rateKey => {
-    const day = new Date(clock()).toISOString().slice(0, 10);
+  return (rateKey, now = clock()) => {
+    const day = new Date(now).toISOString().slice(0, 10);
     return crypto.createHmac('sha256', salt).update(`${day}|${rateKey}`).digest('hex').slice(0, 12);
   };
 }

@@ -1,7 +1,7 @@
 'use strict';
 
 // Stateless MCP server over Streamable HTTP: POST one JSON-RPC message in,
-// one application/json reply out. Only rate counters persist between
+// one application/json reply out. Only usage counters persist between
 // requests. Calculations make no outbound calls.
 //
 // Two protocol eras are served on the same endpoint:
@@ -19,6 +19,7 @@ const { RefusedInput, editionBasisFor } = require('./tools/common');
 const { LIMIT_NOTE } = require('./limits');
 const { applyUnitCheck, refusalAdvice } = require('./unit-check');
 const access = require('./access');
+const { createQuota } = require('./quota');
 const { sha256Of, provisionalReview } = require('./digest');
 const { loadTools, joinList, instructionPhrases } = require('./catalog');
 
@@ -200,13 +201,15 @@ function documentedNames(tool, given) {
   return { args, problem: null };
 }
 
-function callTool(params, ctx) {
-  const tool = typeof params.name === 'string' ? TOOL_BY_NAME.get(params.name) : undefined;
-  if (!tool) return { error: { code: ERR.INVALID_PARAMS, message: 'Unknown tool: use a name from tools/list' } };
+function callTool(tool, params, ctx, refusal) {
   const { args, problem } = documentedNames(tool, params.arguments === undefined ? {} : params.arguments);
   const started = Date.now();
   let status = 'error';
   try {
+    if (refusal) {
+      status = 'quota_reached';
+      return { result: textResult(refusal, true) };
+    }
     const invalid = problem || validate(tool.inputSchema, args);
     if (invalid) {
       status = 'invalid_input';
@@ -248,6 +251,32 @@ function callTool(params, ctx) {
   }
 }
 
+// Admission and counting are separate. Two simultaneous calls can exceed
+// the limit by one. Only count a success after the full reply is built.
+async function callWithQuota(quota, invoke, respond, options) {
+  let used;
+  try {
+    used = await quota.read();
+  } catch {
+    log({ event: 'mcp_quota_unavailable', operation: 'read' }, options);
+    return respond(invoke());
+  }
+  const answer = invoke(quota.refusal(used));
+  const reply = respond(answer);
+  if (!answer.result.isError) {
+    try {
+      used = await quota.add(answer.result.content[0].text);
+    } catch {
+      log({ event: 'mcp_quota_unavailable', operation: 'add' }, options);
+      return reply;
+    }
+  }
+  const remaining = quota.remaining(used);
+  Object.assign(reply.headers, remaining);
+  reply.headers['Access-Control-Expose-Headers'] += ', ' + Object.keys(remaining).join(', ');
+  return reply;
+}
+
 function toolList() {
   return TOOLS.map(tool => ({
     name: tool.name,
@@ -272,7 +301,7 @@ function capabilities() {
   return { tools: { listChanged: false } };
 }
 
-function legacyDispatch(message, ctx) {
+function legacyDispatch(message) {
   const params = message.params && typeof message.params === 'object' ? message.params : {};
   switch (message.method) {
     case 'initialize': {
@@ -291,15 +320,12 @@ function legacyDispatch(message, ctx) {
       return { result: {} };
     case 'tools/list':
       return { result: { tools: toolList() } };
-    case 'tools/call':
-      return callTool(params, ctx);
     default:
       return { error: { code: ERR.METHOD_NOT_FOUND, message: 'Method not found' } };
   }
 }
 
-function modernDispatch(message, ctx) {
-  const params = message.params;
+function modernDispatch(message) {
   const serverMeta = { [META_SERVER_INFO]: SERVER_INFO };
   switch (message.method) {
     case 'server/discover':
@@ -316,11 +342,6 @@ function modernDispatch(message, ctx) {
       };
     case 'tools/list':
       return { result: { resultType: 'complete', tools: toolList(), ttlMs: 3600000, cacheScope: 'public', _meta: serverMeta } };
-    case 'tools/call': {
-      const answer = callTool(params, ctx);
-      if (answer.result) answer.result = { resultType: 'complete', ...answer.result };
-      return answer;
-    }
     case 'ping':
       return { result: { resultType: 'complete' } };
     default:
@@ -337,7 +358,7 @@ function rpcReply(status, id, payload) {
   return { status, body: { jsonrpc: '2.0', id: id === undefined ? null : id, ...payload } };
 }
 
-function dispatch(message, headers, ctx) {
+function checkProtocol(message, headers) {
   const { id } = message;
   const params = message.params;
   const meta = params && typeof params === 'object' && params._meta && typeof params._meta === 'object' ? params._meta : null;
@@ -357,8 +378,7 @@ function dispatch(message, headers, ctx) {
         },
       });
     }
-    const answer = legacyDispatch(message, ctx);
-    return rpcReply(answer.status || 200, id, answer.error ? { error: answer.error } : { result: answer.result });
+    return { modern: false };
   }
 
   const requested = meta[META_VERSION];
@@ -386,8 +406,7 @@ function dispatch(message, headers, ctx) {
   if (!caps || typeof caps !== 'object' || Array.isArray(caps)) {
     return rpcReply(400, id, { error: { code: ERR.INVALID_PARAMS, message: `Missing required _meta field ${META_CAPABILITIES}` } });
   }
-  const answer = modernDispatch(message, ctx);
-  return rpcReply(answer.status || 200, id, answer.error ? { error: answer.error } : { result: answer.result });
+  return { modern: true };
 }
 
 // ---------------------------------------------------------------------------
@@ -462,13 +481,9 @@ function createEndpoint(options) {
   const limits = access.limitsFrom(options, env);
   const keyList = access.parseKeyList(env.MCP_API_KEYS);
   const hashIp = access.ipHasher(env, clock);
-  const ctx = {
-    options,
-    env,
-    limits,
-    rate: new RateWindow(limits.anon, clock, options.maxTrackedClients),
-    keyRate: new RateWindow(limits.key, clock, options.maxTrackedClients),
-  };
+  const allowance = createQuota(env, options.quotaStore, entry => log(entry, options));
+  const rate = new RateWindow(limits.anon, clock, options.maxTrackedClients);
+  const keyRate = new RateWindow(limits.key, clock, options.maxTrackedClients);
   if (keyList.malformed) log({ event: 'mcp_config', malformed_key_entries: keyList.malformed }, options);
 
   function rateLimited(who, window, limit) {
@@ -491,11 +506,12 @@ function createEndpoint(options) {
     if (method === 'POST') {
       const clientKey = rateKey(request.clientIp || 'unknown');
       const decided = access.resolveAccess(header(headers, 'authorization'), keyList);
-      const ipHash = hashIp(clientKey);
+      const startedAt = clock();
+      const ipHash = hashIp(clientKey, startedAt);
       if (decided.refused) {
         // A refused key still spends the address's anonymous allowance.
         const anon = { tier: access.FREE_TIER, keyId: null, ipHash };
-        if (!ctx.rate.allowKey(clientKey)) return { reply: rateLimited(anon, ctx.rate, limits.anon) };
+        if (!rate.allowKey(clientKey)) return { reply: rateLimited(anon, rate, limits.anon) };
         log({ event: 'mcp_auth_failed', reason: decided.refused, ip_hash: ipHash }, options);
         const message = decided.refused === 'scheme'
           ? 'Unauthorized: send the API key as "Authorization: Bearer <key>", or omit the header for the free tier'
@@ -506,12 +522,12 @@ function createEndpoint(options) {
           }),
         };
       }
-      who = { tier: decided.tier, keyId: decided.keyId, ipHash };
-      const allowed = who.keyId ? ctx.keyRate.allowKey(`key:${who.keyId}`) : ctx.rate.allowKey(clientKey);
+      who = { tier: decided.tier, keyId: decided.keyId, ipHash, startedAt };
+      const allowed = who.keyId ? keyRate.allowKey(`key:${who.keyId}`) : rate.allowKey(clientKey);
       if (!allowed) {
         return who.keyId
-          ? { reply: rateLimited(who, ctx.keyRate, limits.key) }
-          : { reply: rateLimited(who, ctx.rate, limits.anon) };
+          ? { reply: rateLimited(who, keyRate, limits.key) }
+          : { reply: rateLimited(who, rate, limits.anon) };
       }
     }
     const reject = reply => ({ reply });
@@ -561,16 +577,32 @@ function createEndpoint(options) {
     if (message.params !== undefined && (message.params === null || typeof message.params !== 'object' || Array.isArray(message.params))) {
       return json(400, rpcReply(400, message.id, { error: { code: ERR.INVALID_PARAMS, message: 'params must be an object' } }).body);
     }
+    const internalError = () => json(500, rpcReply(500, message.id, { error: { code: ERR.INTERNAL, message: 'Internal error' } }).body);
     try {
-      const reply = dispatch(message, headers, { ...ctx, access: who });
-      const result = reply.body.result;
-      if (who.keyId && result && typeof result === 'object') {
-        // Keyed requests learn their tier; anonymous replies stay as they were.
-        result._meta = { ...(result._meta || {}), [META_TIER]: who.tier };
+      const protocol = checkProtocol(message, headers);
+      if (protocol.status) return json(protocol.status, protocol.body);
+      const isCall = message.method === 'tools/call';
+      function respond(answer) {
+        let result = answer.result;
+        if (isCall && protocol.modern && result) result = { resultType: 'complete', ...result };
+        if (who.keyId && result && typeof result === 'object') {
+          result._meta = { ...(result._meta || {}), [META_TIER]: who.tier };
+        }
+        const payload = answer.error ? { error: answer.error } : { result };
+        const reply = rpcReply(answer.status || 200, message.id, payload);
+        return json(reply.status, reply.body);
       }
-      return json(reply.status, reply.body);
+      if (!isCall) return respond(protocol.modern ? modernDispatch(message) : legacyDispatch(message));
+
+      const params = message.params || {};
+      const tool = TOOL_BY_NAME.get(params.name);
+      if (!tool) return respond({ error: { code: ERR.INVALID_PARAMS, message: 'Unknown tool: use a name from tools/list' } });
+      const invoke = refusal => callTool(tool, params, { options, env, access: who }, refusal);
+      const quota = allowance && allowance(who);
+      if (quota) return callWithQuota(quota, invoke, respond, options).catch(internalError);
+      return respond(invoke());
     } catch {
-      return json(500, rpcReply(500, message.id, { error: { code: ERR.INTERNAL, message: 'Internal error' } }).body);
+      return internalError();
     }
   }
 
@@ -617,7 +649,7 @@ function nodeHandler(options = {}) {
       reply = checked.reply;
       if (!reply) {
         const body = await readRawBody(req);
-        reply = body === null ? bodyTooLarge() : endpoint.processBody(body, headers, checked.access);
+        reply = body === null ? bodyTooLarge() : await endpoint.processBody(body, headers, checked.access);
       }
       // A rejected POST may still be uploading. Close after sending the reply.
       if (method === 'POST' && !req.readableEnded) res.setHeader('Connection', 'close');

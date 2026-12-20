@@ -330,11 +330,12 @@ async function buildCapabilityDetailPages(registry) {
   // Release-backed capabilities have no generated detail page — their canonical
   // destination is an existing hub on this site (see render-capabilities detailHref).
   const generated = caps.filter(c => !isReleaseBacked(c));
+  const { standards } = yaml.load(fs.readFileSync('./config/seo/standards.yaml', 'utf8'));
   const outDir = path.join(distDir, 'capabilities');
   ensureDir(outDir);
   const renderedAt = new Date().toISOString().slice(0, 10);
   for (const cap of generated) {
-    const doc = capabilityDetailDocument(cap, caps, { renderedAt });
+    const doc = capabilityDetailDocument(cap, caps, { renderedAt, standards });
     const html = await renderHtml(doc, {
       ..._sampleLocals,
       rootPath: '../',

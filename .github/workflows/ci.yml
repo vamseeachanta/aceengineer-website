@@ -14,6 +14,26 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  mcp-parity:
+    # The public MCP server (mcp-server/, Node) against the digitalmodel Python engine.
+    # Expected values are committed in tests/parity/mcp-parity/<tool>.json with the
+    # digitalmodel commit they came from; no Python and no site build here.
+    name: MCP parity with digitalmodel
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run MCP parity suite
+        run: npm run test:mcp-parity
+
   javascript:
     name: Build and JS tests
     runs-on: ubuntu-latest
@@ -60,9 +80,10 @@ jobs:
       - name: Run Jest suite
         # The metadata test keeps every built page parsed in memory (1.9 GB at 190 pages).
         # Node's default limit is about 2 GB, so it ran out on some runs.
+        # Parallel workers: 53 s instead of 115 s on 4 cores, peak 8.3 GB of the runner's 16 GB.
         env:
           NODE_OPTIONS: --max-old-space-size=6144
-        run: npm test -- --runInBand
+        run: npm test
 
   python:
     name: Python and docs tests

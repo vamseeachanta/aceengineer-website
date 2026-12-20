@@ -2,6 +2,7 @@
 
 // Port of digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter.
 const { SITE, RefusedInput } = require('./common');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, WATER_DENSITY } = require('../unit-check');
 
 const inputSchema = {
   type: 'object',
@@ -35,6 +36,25 @@ function crossCheck(args) {
   return null;
 }
 
+const unitChecks = [
+  PIPE_DIAMETER_M, PIPE_WALL_M, WATER_DENSITY,
+  {
+    field: 'steel_density_kg_m3', unit: 'kg/m3', low: 7000, high: 8500,
+    basis: 'carbon and stainless steels are 7700 to 8000 kg/m3',
+    hint: 'A density in t/m3 must be multiplied by 1000.',
+  },
+  {
+    field: 'coating_density_kg_m3', unit: 'kg/m3', low: 400, high: 4000,
+    basis: 'insulation foam is about 600 kg/m3, polyethylene 950 kg/m3 and iron-ore concrete up to 3800 kg/m3',
+    hint: 'A density in t/m3 must be multiplied by 1000.',
+  },
+  {
+    field: 'contents_density_kg_m3', unit: 'kg/m3', low: 1.2, high: 2500,
+    basis: 'air at atmospheric pressure is 1.2 kg/m3 and weighted mud about 2400 kg/m3',
+    hint: 'A density in t/m3, or a specific gravity, must be multiplied by 1000.',
+  },
+];
+
 function compute(args) {
   const d = args.outside_diameter_m;
   const inner = d - 2 * args.wall_thickness_m;
@@ -64,8 +84,8 @@ function compute(args) {
       + 'Net weight in N/m is positive downward and negative upward.',
     references: ['DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)'],
     citations: [{
-      code_id: 'dnv-rp-f109', publisher: 'DNV', revision: null, section: '1.5 and 2.3',
-      note: 'Clause numbers follow digitalmodel. The function does not specify an edition.',
+      code_id: 'dnv-rp-f109', publisher: 'DNV', revision: '2010-10, amended 2011-11', section: '1.5 and 2.3',
+      note: 'Checked against the October 2010 edition as amended in November 2011. Later editions were not checked.',
     }],
     assumptions: [
       'D is the steel outside diameter. Hydrodynamic load tools and water displacement use the coated diameter, '
@@ -89,15 +109,48 @@ module.exports = {
   description:
     'Screen submerged pipe weight using the digitalmodel implementation of DNV-RP-F109 clauses 1.5 and 2.3. '
     + 'Returns net downward weight in N/m, coated diameter and masses per metre for bare or single-coated steel pipe. '
+    + 'Supply diameter, wall thickness and coating thickness in m, and the steel, coating, contents and water '
+    + 'densities in kg/m3. Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter'],
   source: 'mcp-server/tools/submerged-pipe-weight.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-f109-on-bottom-stability.html` },
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/submerged_pipe_weight.json.
+  // Sections 1.5 and 2.3 were read in the October 2010 edition as amended in November 2011.
+  editionBasis: require('./common').followsEdition('DNV-RP-F109', '2010-10, amended 2011-11'),
   example: {
     outside_diameter_m: 0.5, wall_thickness_m: 0.02, steel_density_kg_m3: 7800,
     coating_density_kg_m3: 2400, coating_thickness_m: 0.05, contents_density_kg_m3: 800, water_density_kg_m3: 1000,
+  },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 7,
+    instructions: {
+      rank: 11,
+      text: 'DNV-RP-F109 submerged pipe weight',
+    },
+    label: {
+      rank: 11,
+      text: 'submerged weight',
+      intro: 'calculate submerged pipe weight',
+    },
+    page: {
+      rank: 10,
+      summary:
+        'Net downward weight in N/m for bare steel pipe or pipe with one coating. A negative value '
+        + 'means the pipe is buoyant. Enter the steel outside diameter. The result includes the coated '
+        + 'diameter for hydrodynamic loads and the masses per metre of steel, coating, contents and '
+        + 'displaced water.',
+      basis: 'DNV-RP-F109 clauses 1.5 and 2.3 as implemented by digitalmodel',
+      example:
+        'Using AceEngineer, calculate the submerged weight in N/m of an oil-filled pipe with a steel '
+        + 'outside diameter of 0.5 m, a 0.02 m wall and a 0.05 m coating. Use densities of 7800 '
+        + 'kg/m&sup3; for steel, 2400 kg/m&sup3; for coating, 800 kg/m&sup3; for oil and 1000 kg/m&sup3; '
+        + 'for water. What diameter should I use for hydrodynamic loads?',
+    },
   },
 };

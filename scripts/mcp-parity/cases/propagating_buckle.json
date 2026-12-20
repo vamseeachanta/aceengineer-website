@@ -1,0 +1,97 @@
+{
+ "tool": "propagating_buckle",
+ "ported_from": [
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_propagating_buckle_pressure",
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_transition_water_depth",
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_water_pressure",
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_arrestor_limit"
+ ],
+ "outputs": {
+  "propagating_buckle_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "transition_water_depth_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "external_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "arrestor_design_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "arrestor_pressure_limit_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "arrestor_water_depth_limit_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall, no depth",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall, 200 m (below transition)",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "water_depth_m": 200
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall, 600 m (beyond transition)",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "water_depth_m": 600
+   }
+  },
+  {
+   "label": "made-up X70, 24 in OD, 1 in wall, 1500 m, density 1030",
+   "arguments": {
+    "outside_diameter_m": 0.6096,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 483,
+    "water_depth_m": 1500,
+    "seawater_density_kg_m3": 1030
+   }
+  },
+  {
+   "label": "made-up 0 m depth",
+   "arguments": {
+    "outside_diameter_m": 0.2191,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 413.7,
+    "water_depth_m": 0
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall, 400 m (between the arrestor limit and the transition)",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "water_depth_m": 400
+   }
+  }
+ ]
+}

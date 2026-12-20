@@ -1,0 +1,86 @@
+{
+ "tool": "towline_load",
+ "not_compared": "Outputs computed only by the Node tool: the bollard pull factor and the utilisation.",
+ "ported_from": [
+  "digitalmodel.marine_operations.towing.check_towing_gear"
+ ],
+ "outputs": {
+  "required_towline_mbl_t": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and the newton conversion only"
+  },
+  "required_bridle_leg_ulc_t": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and the newton conversion only"
+  },
+  "towline_strong_enough": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string or boolean"
+  }
+ },
+ "cases": [
+  {
+   "label": "60 t tug, other area, 200 t line",
+   "arguments": {
+    "continuous_bollard_pull_t": 60,
+    "towing_area": "other",
+    "selected_mbl_t": 200
+   }
+  },
+  {
+   "label": "30 t tug, other area, 80 t line too weak",
+   "arguments": {
+    "continuous_bollard_pull_t": 30,
+    "towing_area": "other",
+    "selected_mbl_t": 80
+   }
+  },
+  {
+   "label": "40 t tug, upper end of factor 3.0",
+   "arguments": {
+    "continuous_bollard_pull_t": 40,
+    "towing_area": "other"
+   }
+  },
+  {
+   "label": "70 t tug, other area",
+   "arguments": {
+    "continuous_bollard_pull_t": 70,
+    "towing_area": "other"
+   }
+  },
+  {
+   "label": "100 t tug, lower end of the sloping range",
+   "arguments": {
+    "continuous_bollard_pull_t": 100,
+    "towing_area": "other"
+   }
+  },
+  {
+   "label": "120 t tug, other area",
+   "arguments": {
+    "continuous_bollard_pull_t": 120,
+    "towing_area": "other",
+    "selected_mbl_t": 250
+   }
+  },
+  {
+   "label": "30 t tug, benign area",
+   "arguments": {
+    "continuous_bollard_pull_t": 30,
+    "towing_area": "benign"
+   }
+  },
+  {
+   "label": "70 t tug, benign area",
+   "arguments": {
+    "continuous_bollard_pull_t": 70,
+    "towing_area": "benign",
+    "selected_mbl_t": 139
+   }
+  }
+ ]
+}

@@ -1,0 +1,438 @@
+{
+ "tool": "pipe_wall_thickness",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.process_piping.b31_wall_thickness.compare_b31_wall_thickness at b99d1ec63996b2241ce764b37d80583d583bc1b2 (digitalmodel PR #5016, not yet on main; module SHA-256 0ac33c766c992aa8336c6736e43eb4860ad4c607fe00fbe39a8e2126ba2cd1ff). B31.3 runs through digitalmodel.process_piping.pressure.pressure_thickness, unchanged from main (module SHA-256 4ddf3c745c9cfc20216bf1a81d2f2a97ebb3e3b99fae7c7469c174c042c5a96e). Python takes Pa and m; arguments are converted from MPa and mm and thicknesses back to mm. Every thickness, stress basis, governing code, mill tolerance flag, basis text and the why_they_differ notes come directly from Python; factors echo the arguments. The NPS 6 case follows tests/process_piping/test_pressure.py::test_nps6_thickness. Allowable stresses 118 and 138 MPa are the SMTS/3.5 and SMTS/3 basis values for 414 MPa SMTS, not values read from a code table. Python refuses the three refused cases; the refusal wording, warnings and references are tool specific. No edition of B31.1, B31.4 or B31.8 was checked.",
+ "cases": [
+  {
+   "label": "NPS 12 Grade B at 10 MPa and 100 C, four codes side by side",
+   "arguments": {
+    "design_pressure_mpa": 10,
+    "outside_diameter_mm": 323.9,
+    "corrosion_allowance_mm": 3,
+    "mill_undertolerance_fraction": 0.125,
+    "smys_mpa": 241,
+    "smts_mpa": 414,
+    "b31_1": {
+     "allowable_stress_mpa": 118,
+     "joint_efficiency": 1,
+     "weld_strength_factor": 1,
+     "y": 0.4
+    },
+    "b31_3": {
+     "allowable_stress_mpa": 138,
+     "quality_factor": 1,
+     "weld_strength_factor": 1,
+     "y": 0.4
+    },
+    "b31_4": {
+     "design_factor": 0.72,
+     "joint_factor": 1
+    },
+    "b31_8": {
+     "design_factor": 0.72,
+     "joint_factor": 1,
+     "temperature_derating_factor": 1
+    }
+   },
+   "outcome": {
+    "result": {
+     "governing_code": "ASME B31.1",
+     "governing_nominal_thickness_mm": 18.599531615925056,
+     "thinnest_nominal_thickness_mm": 12.333218072844625,
+     "codes": [
+      {
+       "code": "ASME B31.1",
+       "pressure_design_thickness_mm": 13.274590163934423,
+       "minimum_thickness_mm": 16.274590163934423,
+       "nominal_thickness_mm": 18.599531615925056,
+       "mill_undertolerance_applied": true,
+       "stress_basis_mpa": 118,
+       "stress_basis": "S E W: tabulated allowable stress at design temperature",
+       "factors": {
+        "allowable_stress_mpa": 118,
+        "joint_efficiency": 1,
+        "weld_strength_factor": 1,
+        "y": 0.4
+       }
+      },
+      {
+       "code": "ASME B31.3",
+       "pressure_design_thickness_mm": 11.404929577464786,
+       "minimum_thickness_mm": 14.404929577464788,
+       "nominal_thickness_mm": 16.462776659959758,
+       "mill_undertolerance_applied": true,
+       "stress_basis_mpa": 138,
+       "stress_basis": "S E W: tabulated allowable stress at design temperature",
+       "factors": {
+        "allowable_stress_mpa": 138,
+        "quality_factor": 1,
+        "weld_strength_factor": 1,
+        "y": 0.4
+       }
+      },
+      {
+       "code": "ASME B31.4",
+       "pressure_design_thickness_mm": 9.333218072844627,
+       "minimum_thickness_mm": 12.333218072844625,
+       "nominal_thickness_mm": 12.333218072844625,
+       "mill_undertolerance_applied": false,
+       "stress_basis_mpa": 173.52,
+       "stress_basis": "F E SMYS: design factor times joint factor times SMYS",
+       "factors": {
+        "smys_mpa": 241,
+        "design_factor": 0.72,
+        "joint_factor": 1
+       }
+      },
+      {
+       "code": "ASME B31.8",
+       "pressure_design_thickness_mm": 9.333218072844627,
+       "minimum_thickness_mm": 12.333218072844625,
+       "nominal_thickness_mm": 12.333218072844625,
+       "mill_undertolerance_applied": false,
+       "stress_basis_mpa": 173.52,
+       "stress_basis": "SMYS F E T: SMYS times design, joint and temperature derating factors",
+       "factors": {
+        "smys_mpa": 241,
+        "design_factor": 0.72,
+        "joint_factor": 1,
+        "temperature_derating_factor": 1
+       }
+      }
+     ],
+     "why_they_differ": [
+      "Allowable stress: B31.1 and B31.3 use a tabulated allowable stress S at design temperature (tensile basis SMTS/3.5 and SMTS/3 respectively); B31.4 and B31.8 use SMYS times a design factor F.",
+      "Location and design factor: B31.8 F depends on location class; B31.4 F is a single pipeline value.",
+      "Temperature: B31.1 and B31.3 derate through S at temperature; B31.8 applies the factor T; B31.4 has no derating factor in this equation.",
+      "Mill tolerance: B31.1 and B31.3 add the negative wall tolerance to the ordered wall; B31.4 and B31.8 as implemented use nominal wall.",
+      "Joint efficiency: each code has its own weld joint factor for the same pipe, and B31.1 and B31.3 add a weld strength reduction factor W; B31.1 and B31.3 also add the term P y to the denominator."
+     ]
+    },
+    "warnings": [
+     "The B31.1 and B31.3 allowable stresses are inputs. Check them against the code stress table for the material, design temperature and edition in use.",
+     "B31.4 and B31.8 nominal walls do not include mill undertolerance. Confirm the ordered wall against the pipe specification."
+    ],
+    "references": [
+     "ASME B31.1 straight pipe minimum wall equation (edition not checked), as implemented by digitalmodel",
+     "ASME B31.3 304.1.2 equation (3a), as implemented by digitalmodel pressure_thickness",
+     "ASME B31.4 steel pipe pressure design equation (edition not checked), as implemented by digitalmodel",
+     "ASME B31.8 steel pipe design formula (edition not checked), as implemented by digitalmodel"
+    ]
+   }
+  },
+  {
+   "label": "same pipe, ERW joint factors, B31.8 location class 3 with T = 0.967",
+   "arguments": {
+    "design_pressure_mpa": 10,
+    "outside_diameter_mm": 323.9,
+    "corrosion_allowance_mm": 3,
+    "mill_undertolerance_fraction": 0.125,
+    "smys_mpa": 241,
+    "smts_mpa": 414,
+    "b31_1": {
+     "allowable_stress_mpa": 118,
+     "joint_efficiency": 0.85,
+     "weld_strength_factor": 1,
+     "y": 0.4
+    },
+    "b31_3": {
+     "allowable_stress_mpa": 138,
+     "quality_factor": 0.85,
+     "weld_strength_factor": 1,
+     "y": 0.4
+    },
+    "b31_4": {
+     "design_factor": 0.72,
+     "joint_factor": 1
+    },
+    "b31_8": {
+     "design_factor": 0.5,
+     "joint_factor": 1,
+     "temperature_derating_factor": 0.967
+    }
+   },
+   "outcome": {
+    "result": {
+     "governing_code": "ASME B31.1",
+     "governing_nominal_thickness_mm": 21.17408574167922,
+     "thinnest_nominal_thickness_mm": 12.333218072844625,
+     "codes": [
+      {
+       "code": "ASME B31.1",
+       "pressure_design_thickness_mm": 15.527325023969317,
+       "minimum_thickness_mm": 18.527325023969315,
+       "nominal_thickness_mm": 21.17408574167922,
+       "mill_undertolerance_applied": true,
+       "stress_basis_mpa": 100.3,
+       "stress_basis": "S E W: tabulated allowable stress at design temperature",
+       "factors": {
+        "allowable_stress_mpa": 118,
+        "joint_efficiency": 0.85,
+        "weld_strength_factor": 1,
+        "y": 0.4
+       }
+      },
+      {
+       "code": "ASME B31.3",
+       "pressure_design_thickness_mm": 13.35119538334707,
+       "minimum_thickness_mm": 16.351195383347072,
+       "nominal_thickness_mm": 18.68708043811094,
+       "mill_undertolerance_applied": true,
+       "stress_basis_mpa": 117.3,
+       "stress_basis": "S E W: tabulated allowable stress at design temperature",
+       "factors": {
+        "allowable_stress_mpa": 138,
+        "quality_factor": 0.85,
+        "weld_strength_factor": 1,
+        "y": 0.4
+       }
+      },
+      {
+       "code": "ASME B31.4",
+       "pressure_design_thickness_mm": 9.333218072844627,
+       "minimum_thickness_mm": 12.333218072844625,
+       "nominal_thickness_mm": 12.333218072844625,
+       "mill_undertolerance_applied": false,
+       "stress_basis_mpa": 173.52,
+       "stress_basis": "F E SMYS: design factor times joint factor times SMYS",
+       "factors": {
+        "smys_mpa": 241,
+        "design_factor": 0.72,
+        "joint_factor": 1
+       }
+      },
+      {
+       "code": "ASME B31.8",
+       "pressure_design_thickness_mm": 13.898483996790343,
+       "minimum_thickness_mm": 16.898483996790343,
+       "nominal_thickness_mm": 16.898483996790343,
+       "mill_undertolerance_applied": false,
+       "stress_basis_mpa": 116.5235,
+       "stress_basis": "SMYS F E T: SMYS times design, joint and temperature derating factors",
+       "factors": {
+        "smys_mpa": 241,
+        "design_factor": 0.5,
+        "joint_factor": 1,
+        "temperature_derating_factor": 0.967
+       }
+      }
+     ],
+     "why_they_differ": [
+      "Allowable stress: B31.1 and B31.3 use a tabulated allowable stress S at design temperature (tensile basis SMTS/3.5 and SMTS/3 respectively); B31.4 and B31.8 use SMYS times a design factor F.",
+      "Location and design factor: B31.8 F depends on location class; B31.4 F is a single pipeline value.",
+      "Temperature: B31.1 and B31.3 derate through S at temperature; B31.8 applies the factor T; B31.4 has no derating factor in this equation.",
+      "Mill tolerance: B31.1 and B31.3 add the negative wall tolerance to the ordered wall; B31.4 and B31.8 as implemented use nominal wall.",
+      "Joint efficiency: each code has its own weld joint factor for the same pipe, and B31.1 and B31.3 add a weld strength reduction factor W; B31.1 and B31.3 also add the term P y to the denominator."
+     ]
+    },
+    "warnings": [
+     "The B31.1 and B31.3 allowable stresses are inputs. Check them against the code stress table for the material, design temperature and edition in use.",
+     "B31.4 and B31.8 nominal walls do not include mill undertolerance. Confirm the ordered wall against the pipe specification."
+    ],
+    "references": [
+     "ASME B31.1 straight pipe minimum wall equation (edition not checked), as implemented by digitalmodel",
+     "ASME B31.3 304.1.2 equation (3a), as implemented by digitalmodel pressure_thickness",
+     "ASME B31.4 steel pipe pressure design equation (edition not checked), as implemented by digitalmodel",
+     "ASME B31.8 steel pipe design formula (edition not checked), as implemented by digitalmodel"
+    ]
+   }
+  },
+  {
+   "label": "NPS 6 B31.3 only, from the digitalmodel pressure_thickness test",
+   "arguments": {
+    "design_pressure_mpa": 4,
+    "outside_diameter_mm": 168.275,
+    "corrosion_allowance_mm": 3,
+    "mill_undertolerance_fraction": 0.125,
+    "smts_mpa": 414,
+    "b31_3": {
+     "allowable_stress_mpa": 138,
+     "quality_factor": 1,
+     "weld_strength_factor": 1,
+     "y": 0.4
+    }
+   },
+   "outcome": {
+    "result": {
+     "governing_code": "ASME B31.3",
+     "governing_nominal_thickness_mm": 6.1837904216127715,
+     "thinnest_nominal_thickness_mm": 6.1837904216127715,
+     "codes": [
+      {
+       "code": "ASME B31.3",
+       "pressure_design_thickness_mm": 2.410816618911175,
+       "minimum_thickness_mm": 5.410816618911174,
+       "nominal_thickness_mm": 6.1837904216127715,
+       "mill_undertolerance_applied": true,
+       "stress_basis_mpa": 138,
+       "stress_basis": "S E W: tabulated allowable stress at design temperature",
+       "factors": {
+        "allowable_stress_mpa": 138,
+        "quality_factor": 1,
+        "weld_strength_factor": 1,
+        "y": 0.4
+       }
+      }
+     ],
+     "why_they_differ": [
+      "Allowable stress: B31.1 and B31.3 use a tabulated allowable stress S at design temperature (tensile basis SMTS/3.5 and SMTS/3 respectively); B31.4 and B31.8 use SMYS times a design factor F.",
+      "Location and design factor: B31.8 F depends on location class; B31.4 F is a single pipeline value.",
+      "Temperature: B31.1 and B31.3 derate through S at temperature; B31.8 applies the factor T; B31.4 has no derating factor in this equation.",
+      "Mill tolerance: B31.1 and B31.3 add the negative wall tolerance to the ordered wall; B31.4 and B31.8 as implemented use nominal wall.",
+      "Joint efficiency: each code has its own weld joint factor for the same pipe, and B31.1 and B31.3 add a weld strength reduction factor W; B31.1 and B31.3 also add the term P y to the denominator."
+     ]
+    },
+    "warnings": [
+     "The B31.1 and B31.3 allowable stresses are inputs. Check them against the code stress table for the material, design temperature and edition in use."
+    ],
+    "references": [
+     "ASME B31.1 straight pipe minimum wall equation (edition not checked), as implemented by digitalmodel",
+     "ASME B31.3 304.1.2 equation (3a), as implemented by digitalmodel pressure_thickness",
+     "ASME B31.4 steel pipe pressure design equation (edition not checked), as implemented by digitalmodel",
+     "ASME B31.8 steel pipe design formula (edition not checked), as implemented by digitalmodel"
+    ]
+   }
+  },
+  {
+   "label": "NPS 24 gas line, B31.8 class 1 division 1 against B31.4, no corrosion allowance",
+   "arguments": {
+    "design_pressure_mpa": 15,
+    "outside_diameter_mm": 610,
+    "corrosion_allowance_mm": 0,
+    "mill_undertolerance_fraction": 0.125,
+    "smys_mpa": 448,
+    "smts_mpa": 531,
+    "b31_4": {
+     "design_factor": 0.72,
+     "joint_factor": 1
+    },
+    "b31_8": {
+     "design_factor": 0.8,
+     "joint_factor": 1,
+     "temperature_derating_factor": 1
+    }
+   },
+   "outcome": {
+    "result": {
+     "governing_code": "ASME B31.4",
+     "governing_nominal_thickness_mm": 14.183407738095237,
+     "thinnest_nominal_thickness_mm": 12.765066964285714,
+     "codes": [
+      {
+       "code": "ASME B31.4",
+       "pressure_design_thickness_mm": 14.183407738095237,
+       "minimum_thickness_mm": 14.183407738095237,
+       "nominal_thickness_mm": 14.183407738095237,
+       "mill_undertolerance_applied": false,
+       "stress_basis_mpa": 322.56,
+       "stress_basis": "F E SMYS: design factor times joint factor times SMYS",
+       "factors": {
+        "smys_mpa": 448,
+        "design_factor": 0.72,
+        "joint_factor": 1
+       }
+      },
+      {
+       "code": "ASME B31.8",
+       "pressure_design_thickness_mm": 12.765066964285714,
+       "minimum_thickness_mm": 12.765066964285714,
+       "nominal_thickness_mm": 12.765066964285714,
+       "mill_undertolerance_applied": false,
+       "stress_basis_mpa": 358.4,
+       "stress_basis": "SMYS F E T: SMYS times design, joint and temperature derating factors",
+       "factors": {
+        "smys_mpa": 448,
+        "design_factor": 0.8,
+        "joint_factor": 1,
+        "temperature_derating_factor": 1
+       }
+      }
+     ],
+     "why_they_differ": [
+      "Allowable stress: B31.1 and B31.3 use a tabulated allowable stress S at design temperature (tensile basis SMTS/3.5 and SMTS/3 respectively); B31.4 and B31.8 use SMYS times a design factor F.",
+      "Location and design factor: B31.8 F depends on location class; B31.4 F is a single pipeline value.",
+      "Temperature: B31.1 and B31.3 derate through S at temperature; B31.8 applies the factor T; B31.4 has no derating factor in this equation.",
+      "Mill tolerance: B31.1 and B31.3 add the negative wall tolerance to the ordered wall; B31.4 and B31.8 as implemented use nominal wall.",
+      "Joint efficiency: each code has its own weld joint factor for the same pipe, and B31.1 and B31.3 add a weld strength reduction factor W; B31.1 and B31.3 also add the term P y to the denominator."
+     ]
+    },
+    "warnings": [
+     "B31.4 and B31.8 nominal walls do not include mill undertolerance. Confirm the ordered wall against the pipe specification."
+    ],
+    "references": [
+     "ASME B31.1 straight pipe minimum wall equation (edition not checked), as implemented by digitalmodel",
+     "ASME B31.3 304.1.2 equation (3a), as implemented by digitalmodel pressure_thickness",
+     "ASME B31.4 steel pipe pressure design equation (edition not checked), as implemented by digitalmodel",
+     "ASME B31.8 steel pipe design formula (edition not checked), as implemented by digitalmodel"
+    ]
+   }
+  },
+  {
+   "label": "B31.3 above the P/(SE) 0.385 boundary",
+   "arguments": {
+    "design_pressure_mpa": 60,
+    "outside_diameter_mm": 323.9,
+    "corrosion_allowance_mm": 3,
+    "mill_undertolerance_fraction": 0.125,
+    "smys_mpa": 241,
+    "smts_mpa": 414,
+    "b31_3": {
+     "allowable_stress_mpa": 138,
+     "quality_factor": 1,
+     "weld_strength_factor": 1,
+     "y": 0.4
+    }
+   },
+   "refused": "Input refused. B31.3: P/(SE) above 0.385 requires special consideration (304.1.2(b)) outside this screen"
+  },
+  {
+   "label": "B31.8 wall at or above D/6",
+   "arguments": {
+    "design_pressure_mpa": 10,
+    "outside_diameter_mm": 168.3,
+    "corrosion_allowance_mm": 25,
+    "mill_undertolerance_fraction": 0.125,
+    "smys_mpa": 241,
+    "smts_mpa": 414,
+    "b31_8": {
+     "design_factor": 0.72,
+     "joint_factor": 1,
+     "temperature_derating_factor": 1
+    }
+   },
+   "refused": "Input refused. B31.8: ordered wall at or above D/6 is outside this thin-wall screen"
+  },
+  {
+   "label": "B31.1 allowable stress above SMTS/3.5 (yield strength entered as S)",
+   "arguments": {
+    "design_pressure_mpa": 10,
+    "outside_diameter_mm": 323.9,
+    "corrosion_allowance_mm": 3,
+    "mill_undertolerance_fraction": 0.125,
+    "smys_mpa": 241,
+    "smts_mpa": 414,
+    "b31_1": {
+     "allowable_stress_mpa": 241,
+     "joint_efficiency": 1,
+     "weld_strength_factor": 1,
+     "y": 0.4
+    },
+    "b31_3": {
+     "allowable_stress_mpa": 138,
+     "quality_factor": 1,
+     "weld_strength_factor": 1,
+     "y": 0.4
+    },
+    "b31_4": {
+     "design_factor": 0.72,
+     "joint_factor": 1
+    },
+    "b31_8": {
+     "design_factor": 0.72,
+     "joint_factor": 1,
+     "temperature_derating_factor": 1
+    }
+   },
+   "refused": "Input refused. b31_1.allowable_stress_mpa exceeds SMTS/3.5, the B31.1 tensile basis"
+  }
+ ]
+}

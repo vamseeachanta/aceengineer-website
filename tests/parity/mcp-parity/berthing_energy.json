@@ -1,0 +1,131 @@
+{
+ "tool": "berthing_energy",
+ "not_compared": "Outputs computed only by the Node tool: the echoed coefficients.",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "bb41176db30a370ebfc59edf892e3fd067f7672f",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-19",
+  "python": "3.12.16"
+ },
+ "ported_from": [
+  "digitalmodel.tug.fendering.berthing_energy"
+ ],
+ "outputs": {
+  "berthing_energy_kj": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fender_rated_energy_kj": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "utilisation": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "adequate": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "boolean; must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "50000 t at 0.15 m/s with default coefficients",
+   "arguments": {
+    "displacement_t": 50000,
+    "approach_speed_m_s": 0.15,
+    "fender_rated_energy_kj": 700
+   },
+   "expected": {
+    "berthing_energy_kj": 590.625,
+    "fender_rated_energy_kj": 700,
+    "utilisation": 0.84375,
+    "adequate": true
+   }
+  },
+  {
+   "label": "same vessel with supplied coefficients, fender too small",
+   "arguments": {
+    "displacement_t": 50000,
+    "approach_speed_m_s": 0.15,
+    "fender_rated_energy_kj": 400,
+    "mass_coefficient": 1.7,
+    "eccentricity_coefficient": 0.5,
+    "softness_coefficient": 0.96
+   },
+   "expected": {
+    "berthing_energy_kj": 459,
+    "fender_rated_energy_kj": 400,
+    "utilisation": 1.1475,
+    "adequate": false
+   }
+  },
+  {
+   "label": "energy equal to the rated energy is adequate",
+   "arguments": {
+    "displacement_t": 800,
+    "approach_speed_m_s": 0.5,
+    "fender_rated_energy_kj": 100,
+    "mass_coefficient": 1,
+    "eccentricity_coefficient": 1,
+    "softness_coefficient": 1
+   },
+   "expected": {
+    "berthing_energy_kj": 100,
+    "fender_rated_energy_kj": 100,
+    "utilisation": 1,
+    "adequate": true
+   }
+  },
+  {
+   "label": "made-up 5000 t tug-assisted vessel",
+   "arguments": {
+    "displacement_t": 5000,
+    "approach_speed_m_s": 0.3,
+    "fender_rated_energy_kj": 150,
+    "mass_coefficient": 1.6
+   },
+   "expected": {
+    "berthing_energy_kj": 251.99999999999997,
+    "fender_rated_energy_kj": 150,
+    "utilisation": 1.6799999999999997,
+    "adequate": false
+   }
+  },
+  {
+   "label": "made-up 320000 t tanker",
+   "arguments": {
+    "displacement_t": 320000,
+    "approach_speed_m_s": 0.1,
+    "fender_rated_energy_kj": 2500,
+    "mass_coefficient": 1.8,
+    "eccentricity_coefficient": 0.6
+   },
+   "expected": {
+    "berthing_energy_kj": 1728.0000000000002,
+    "fender_rated_energy_kj": 2500,
+    "utilisation": 0.6912,
+    "adequate": true
+   }
+  },
+  {
+   "label": "zero approach speed",
+   "arguments": {
+    "displacement_t": 50000,
+    "approach_speed_m_s": 0,
+    "fender_rated_energy_kj": 700
+   },
+   "expected": {
+    "berthing_energy_kj": 0,
+    "fender_rated_energy_kj": 700,
+    "utilisation": 0,
+    "adequate": true
+   }
+  }
+ ]
+}

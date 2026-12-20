@@ -1,0 +1,127 @@
+{
+ "tool": "pipe_collapse",
+ "ported_from": [
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure",
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_elastic_collapse_pressure"
+ ],
+ "outputs": {
+  "collapse_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "elastic_collapse_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "water_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "allowable_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "pass_fail": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "string, must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "X65 reference, 12.75 in OD, 0.5 in wall",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3
+   }
+  },
+  {
+   "label": "X65 thicker wall, yield pressure below elastic collapse pressure",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3
+   }
+  },
+  {
+   "label": "thin wall, custom modulus and Poisson ratio",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.01,
+    "smys_mpa": 450,
+    "youngs_modulus_mpa": 195000,
+    "poisson_ratio": 0.27
+   }
+  },
+  {
+   "label": "equal yield and elastic collapse pressures at D/t = 25",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.02,
+    "smys_mpa": 360,
+    "youngs_modulus_mpa": 204750,
+    "poisson_ratio": 0.3
+   }
+  },
+  {
+   "label": "made-up thick wall, D/t about 8.6",
+   "arguments": {
+    "outside_diameter_m": 0.2191,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 413.7,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3
+   }
+  },
+  {
+   "label": "check PASS, seamless at 1500 m",
+   "arguments": {
+    "outside_diameter_m": 0.2191,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "manufacturing": "seamless",
+    "water_depth_m": 1500
+   }
+  },
+  {
+   "label": "check FAIL, DSAW at 3200 m",
+   "arguments": {
+    "outside_diameter_m": 0.2191,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "manufacturing": "DSAW",
+    "water_depth_m": 3200
+   }
+  },
+  {
+   "label": "check, ERW at 0 m",
+   "arguments": {
+    "outside_diameter_m": 0.2191,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "manufacturing": "ERW",
+    "water_depth_m": 0
+   }
+  }
+ ]
+}

@@ -1,11 +1,13 @@
 'use strict';
 
+const { atLeast, atMost } = require('./limits');
+
 // Checks tool arguments against the same JSON Schema that tools/list publishes.
 // Covers the subset the tools use: object (properties, required,
 // additionalProperties false), array (items, minItems, maxItems), number and
 // integer (minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf),
 // string (maxLength, pattern), enum and null. A value outside its bounds is refused, never
-// clipped. Messages name the field and the rule, never the value given.
+// clipped. An inclusive bound allows for rounding (limits.js). Messages name the field and the rule, never the value given.
 
 const MAX_REPORTED_ERRORS = 10;
 
@@ -25,10 +27,10 @@ function checkNumber(schema, value, where, errors) {
     errors.push(`${where}: must be a finite number`);
     return;
   }
-  if (schema.minimum !== undefined && value < schema.minimum) {
+  if (schema.minimum !== undefined && !atLeast(value, schema.minimum)) {
     errors.push(`${where}: must be at least ${schema.minimum}`);
   }
-  if (schema.maximum !== undefined && value > schema.maximum) {
+  if (schema.maximum !== undefined && !atMost(value, schema.maximum)) {
     errors.push(`${where}: must be at most ${schema.maximum}`);
   }
   if (schema.exclusiveMinimum !== undefined && value <= schema.exclusiveMinimum) {

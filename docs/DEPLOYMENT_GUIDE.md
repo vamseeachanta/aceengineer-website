@@ -19,6 +19,10 @@ Vercel builds the site from committed source files and publishes `dist/`.
 The Vercel project configuration is captured in `vercel.json`, and the
 custom domain value is captured in `CNAME`.
 
+Only `main` is deployed (`git.deploymentEnabled` in `vercel.json`). Pull request
+branches get no preview: the hosting plan allows 100 deployments a day, and branch
+pushes used them all on 19 Dec 2026. Preview locally with `npm run serve`.
+
 The release build enables the newsletter source check before creating output.
 Unfilled placeholders in either the issue or its topic page stop publication.
 Before a newsletter send, confirm that linked reports are final and available;
@@ -38,7 +42,7 @@ a successful site build does not establish an external report's release status.
 Use these commands from the repository root:
 
 ```bash
-npm test -- --runInBand
+npm test
 npm run build
 ```
 
@@ -56,7 +60,7 @@ sanitized, content-addressed snapshot only from a controlled local environment:
 ```bash
 HF_TOKEN=... npm run refresh:sloshing
 SLOSHING_REVIEW_ROOT=/path/to/review_output npm run publish:sloshing-enrichment
-npm test -- --runInBand
+npm test
 npm run build
 ```
 

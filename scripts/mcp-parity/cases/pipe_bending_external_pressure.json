@@ -1,0 +1,136 @@
+{
+ "tool": "pipe_bending_external_pressure",
+ "not_compared": "Outputs computed only by the Node tool: the bending and pressure ratios and the two factors used.",
+ "ported_from": [
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_external_check",
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure",
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_ovality_reduction_factor"
+ ],
+ "outputs": {
+  "pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string or boolean"
+  },
+  "utilisation": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "collapse_pressure_mpa": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "ovality_reduction_factor": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "pure_bending_buckling_strain_percent": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "API RP 1111 Annex D flowline, 8.625 in by 0.875 in, installation",
+   "arguments": {
+    "outside_diameter_m": 0.219075,
+    "wall_thickness_m": 0.022225,
+    "smys_mpa": 482.633,
+    "external_pressure_mpa": 12.2589,
+    "internal_pressure_mpa": 0,
+    "bending_strain_percent": 0.15,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "load_condition": "installation"
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, in place, internal pressure, DSAW",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "external_pressure_mpa": 8,
+    "internal_pressure_mpa": 2,
+    "bending_strain_percent": 0.2,
+    "ovality_percent": 1,
+    "manufacturing": "dsaw",
+    "load_condition": "in_place"
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, above the limit",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "external_pressure_mpa": 12,
+    "internal_pressure_mpa": 0,
+    "bending_strain_percent": 0.15,
+    "ovality_percent": 0.5,
+    "manufacturing": "erw",
+    "load_condition": "installation"
+   }
+  },
+  {
+   "label": "bending only, equal pressures",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "external_pressure_mpa": 10,
+    "internal_pressure_mpa": 10,
+    "bending_strain_percent": 0.3,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "load_condition": "in_place"
+   }
+  },
+  {
+   "label": "pressure only, round pipe",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "external_pressure_mpa": 12,
+    "internal_pressure_mpa": 0,
+    "bending_strain_percent": 0,
+    "ovality_percent": 0,
+    "manufacturing": "seamless",
+    "load_condition": "installation"
+   }
+  },
+  {
+   "label": "D/t of 50",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.01,
+    "smys_mpa": 360,
+    "external_pressure_mpa": 1.5,
+    "internal_pressure_mpa": 0,
+    "bending_strain_percent": 0.1,
+    "ovality_percent": 1.5,
+    "manufacturing": "dsaw",
+    "load_condition": "in_place"
+   }
+  },
+  {
+   "label": "made-up 16 in X70",
+   "arguments": {
+    "outside_diameter_m": 0.4064,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 485,
+    "external_pressure_mpa": 22,
+    "internal_pressure_mpa": 3,
+    "bending_strain_percent": 0.35,
+    "ovality_percent": 0.75,
+    "manufacturing": "dsaw",
+    "load_condition": "installation"
+   }
+  }
+ ]
+}

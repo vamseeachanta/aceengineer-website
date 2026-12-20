@@ -1,0 +1,186 @@
+{
+ "tool": "propagating_buckle",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure.api_propagating_buckle_pressure, api_transition_water_depth and api_water_pressure at 4f3012b9072661f92afcf6f86ca7c60c75ac5aa4 (module SHA-256 df49468d402d2eadb78b19e426a4930c0f2a6e4325ba2a267e9930f340496ddc). The X65 case follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_propagating_buckle_pressure and test_api_transition_water_depth (p_p about 4.528 MPa, transition depth about 450.4 m). propagating_buckle_pressure_mpa, transition_water_depth_m and external_pressure_mpa come directly from Python. The generator calculated d_over_t as D / t, the ratio as p_e / p_p and depth_exceeds_transition as depth > transition depth. Hand check: 24 x 448.16 x (0.0127 / 0.32385)^2.4 = 4.5284 MPa; 4.5284e6 / (1025 x 9.81) = 450.36 m. The geometry refusal is a tool check. digitalmodel api_propagating_buckle_check divides p_p by DF_PROPAGATION = 1.3, which is not the factor of the clause; the tool uses api_arrestor_limit. Issue #374 (19 Dec 2026): Equation (18) and its propagation pressure were read in API RP 1111, 2009 edition, Section 4.3.2.3. Coefficient 24 and exponent 2.4 match. The clause applies a factor of 0.80 to p_p when it decides on arrestors; the tool reports that limit as arrestor_pressure_limit_mpa and arrestor_water_depth_limit_m. Hand check, X65, D/t = 25.5: 24 x 448.16 x 25.5^-2.4 = 4.528 MPa; 4.528e6 / (1025 x 9.81) = 450 m. Arrestor limit 0.80 x 4.528 = 3.623 MPa; 0.80 x 450.36 = 360.3 m. Regenerated 2026-12-19 from digitalmodel 3b8ca5f1de47bd5c99f8dd585f386a49419869e3 after the check against the clauses of 19 Dec 2026.",
+ "cases": [
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall, no depth",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16
+   },
+   "outcome": {
+    "result": {
+     "arrestor_design_factor": 0.8,
+     "arrestor_pressure_limit_mpa": 3.6227460128293547,
+     "arrestor_water_depth_limit_m": 360.2840320061017,
+     "propagating_buckle_pressure_mpa": 4.528432516036693,
+     "transition_water_depth_m": 450.35504000762717,
+     "d_over_t": 25.500000000000004
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
+     "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit"
+    ]
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall, 200 m (below transition)",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "water_depth_m": 200
+   },
+   "outcome": {
+    "result": {
+     "arrestor_design_factor": 0.8,
+     "arrestor_pressure_limit_mpa": 3.6227460128293547,
+     "arrestor_water_depth_limit_m": 360.2840320061017,
+     "propagating_buckle_pressure_mpa": 4.528432516036693,
+     "transition_water_depth_m": 450.35504000762717,
+     "external_pressure_mpa": 2.01105,
+     "d_over_t": 25.500000000000004,
+     "external_to_arrestor_limit_ratio": 0.555117580111385,
+     "external_to_propagating_ratio": 0.44409406408910806,
+     "depth_exceeds_arrestor_limit": false,
+     "depth_exceeds_transition": false
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
+     "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit"
+    ]
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall, 400 m (between the arrestor limit and the transition)",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "water_depth_m": 400
+   },
+   "outcome": {
+    "result": {
+     "arrestor_design_factor": 0.8,
+     "arrestor_pressure_limit_mpa": 3.6227460128293547,
+     "arrestor_water_depth_limit_m": 360.2840320061017,
+     "propagating_buckle_pressure_mpa": 4.528432516036693,
+     "transition_water_depth_m": 450.35504000762717,
+     "external_pressure_mpa": 4.0221,
+     "d_over_t": 25.500000000000004,
+     "external_to_arrestor_limit_ratio": 1.11023516022277,
+     "external_to_propagating_ratio": 0.8881881281782161,
+     "depth_exceeds_arrestor_limit": true,
+     "depth_exceeds_transition": false
+    },
+    "warnings": [
+     "The water depth is above the arrestor depth limit (0.80 p_p) although it is below the unfactored transition depth. Use the arrestor limit to decide on buckle arrestors."
+    ],
+    "references": [
+     "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
+     "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit"
+    ]
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall, 600 m (beyond transition)",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "water_depth_m": 600
+   },
+   "outcome": {
+    "result": {
+     "arrestor_design_factor": 0.8,
+     "arrestor_pressure_limit_mpa": 3.6227460128293547,
+     "arrestor_water_depth_limit_m": 360.2840320061017,
+     "propagating_buckle_pressure_mpa": 4.528432516036693,
+     "transition_water_depth_m": 450.35504000762717,
+     "external_pressure_mpa": 6.03315,
+     "d_over_t": 25.500000000000004,
+     "external_to_arrestor_limit_ratio": 1.665352740334155,
+     "external_to_propagating_ratio": 1.3322821922673243,
+     "depth_exceeds_arrestor_limit": true,
+     "depth_exceeds_transition": true
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
+     "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit"
+    ]
+   }
+  },
+  {
+   "label": "made-up X70, 24 in OD, 1 in wall, 1500 m, density 1030",
+   "arguments": {
+    "outside_diameter_m": 0.6096,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 483,
+    "water_depth_m": 1500,
+    "seawater_density_kg_m3": 1030
+   },
+   "outcome": {
+    "result": {
+     "arrestor_design_factor": 0.8,
+     "arrestor_pressure_limit_mpa": 4.515869460420954,
+     "arrestor_water_depth_limit_m": 446.92551294210915,
+     "propagating_buckle_pressure_mpa": 5.644836825526192,
+     "transition_water_depth_m": 558.6568911776363,
+     "external_pressure_mpa": 15.156450000000001,
+     "d_over_t": 24.000000000000004,
+     "external_to_arrestor_limit_ratio": 3.356263978141469,
+     "external_to_propagating_ratio": 2.6850111825131755,
+     "depth_exceeds_arrestor_limit": true,
+     "depth_exceeds_transition": true
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
+     "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit"
+    ]
+   }
+  },
+  {
+   "label": "made-up 0 m depth",
+   "arguments": {
+    "outside_diameter_m": 0.2191,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 413.7,
+    "water_depth_m": 0
+   },
+   "outcome": {
+    "result": {
+     "arrestor_design_factor": 0.8,
+     "arrestor_pressure_limit_mpa": 8.542283364650453,
+     "arrestor_water_depth_limit_m": 849.5346574824547,
+     "propagating_buckle_pressure_mpa": 10.677854205813066,
+     "transition_water_depth_m": 1061.9183218530684,
+     "external_pressure_mpa": 0.0,
+     "d_over_t": 17.251968503937007,
+     "external_to_arrestor_limit_ratio": 0.0,
+     "external_to_propagating_ratio": 0.0,
+     "depth_exceeds_arrestor_limit": false,
+     "depth_exceeds_transition": false
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
+     "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit"
+    ]
+   }
+  },
+  {
+   "label": "refused: zero inside diameter",
+   "arguments": {
+    "outside_diameter_m": 0.0254,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16
+   },
+   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m"
+  }
+ ]
+}

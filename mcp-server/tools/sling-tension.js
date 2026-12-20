@@ -9,10 +9,10 @@ const inputSchema = {
   additionalProperties: false,
   required: ['load_kn', 'angle_from_vertical_deg'],
   properties: {
-    load_kn: { type: 'number', exclusiveMinimum: 0, description: 'Total centered downward force in kilonewtons [kN], not N, kg or tonnes. A 137,000 N load is 137' },
+    load_kn: { type: 'number', exclusiveMinimum: 0, description: 'Total downward force [kN] (N ÷ 1000)' },
     angle_from_vertical_deg: {
       type: 'number', minimum: 0, exclusiveMaximum: 90,
-      description: 'Angle of each leg from vertical [degrees], half the included angle between legs, not the angle from horizontal. A leg at 60 degrees from horizontal is 30',
+      description: 'Half included angle [degrees]',
     },
   },
 };
@@ -83,11 +83,7 @@ function compute({ load_kn: load, angle_from_vertical_deg: degrees }) {
 module.exports = {
   name: 'sling_tension',
   title: 'Two-leg sling tension (static equilibrium)',
-  description:
-    'Resolve a centered static load on two identical sling legs. Supply the total force in kN and the angle of each leg '
-    + 'from vertical in degrees. Returns tension per leg and signed force components in kN. '
-    + 'Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Two equal legs, centered load. Confirm angle from vertical. Static kN per leg.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -99,10 +95,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 13,
-    instructions: {
-      rank: 14,
-      text: 'two-leg sling tension for a centered load',
-    },
     label: {
       rank: 15,
       text: 'sling tension',

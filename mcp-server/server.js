@@ -21,10 +21,10 @@ const { applyUnitCheck, refusalAdvice, declaredUnit } = require('./unit-check');
 const { codeValuesProblem, outcomeWithCodeValues } = require('./code-values');
 const access = require('./access');
 const { sha256Of, provisionalReview } = require('./digest');
-const { loadTools, joinList, instructionPhrases } = require('./catalog');
+const { loadTools } = require('./catalog');
 
-// Every module in tools/ is a tool; order and list text come from each tool's
-// `catalog` export (catalog.js). Vercel bundles mcp-server/** (vercel.json).
+// The catalog sets tool order. Each module supplies its description and schema.
+// Vercel bundles mcp-server/** (vercel.json).
 const TOOLS = loadTools();
 const TOOL_BY_NAME = new Map(TOOLS.map(tool => [tool.name, tool]));
 
@@ -35,10 +35,11 @@ const SERVER_INFO = {
   websiteUrl: 'https://www.aceengineer.com/mcp/',
 };
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
-const INSTRUCTIONS = `Read-only engineering screening tools from AceEngineer: ${joinList(instructionPhrases(TOOLS))}. `
-  + 'Ask the user for a missing input. Do not guess it. Report the warnings, assumptions, method references '
-  + 'and edition basis with the numbers. For a production lookup give the oil, gas and water totals together, with the source '
-  + 'file and its retrieval date. Never fill in the review block: only a person accepts, changes or rejects a result. '
+const INSTRUCTIONS = 'Read-only engineering screens. See tools/list. Units appear in field titles. '
+  + 'Ask the user for a missing input. Do not guess it. Only stated defaults apply. '
+  + 'Report warnings, assumptions, method references and edition basis with results. '
+  + 'Give oil, gas and water totals together with the source file and retrieval date. '
+  + 'Leave review to a person. Never fill in the review block. '
   + `Show this notice word for word: "${NOTICE}"`;
 
 const MODERN_VERSIONS = ['2026-07-28'];
@@ -292,21 +293,26 @@ function callTool(params, ctx) {
   }
 }
 
-function toolList() {
-  return TOOLS.map(tool => ({
-    name: tool.name,
-    title: tool.title,
-    description: tool.description,
-    inputSchema: tool.inputSchema,
-    annotations: {
-      title: tool.title,
-      readOnlyHint: true,
-      destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: false,
-    },
+// Field labels are short JSON Schema titles on the wire. Keep the descriptions
+// used by validation, refusal messages and input echoes untouched.
+function fieldTitles(schema) {
+  return JSON.parse(JSON.stringify(schema, (_, node) => {
+    if (typeof node?.description !== 'string') return node;
+    const { description, ...field } = node;
+    return { ...field, title: description };
   }));
 }
+
+const TOOL_LIST = TOOLS.map(tool => ({
+  name: tool.name,
+  description: tool.description,
+  inputSchema: fieldTitles(tool.listSchema || tool.inputSchema),
+  annotations: {
+    // Destructive and idempotent hints only apply to tools that can write.
+    readOnlyHint: true,
+    openWorldHint: false,
+  },
+}));
 
 // ---------------------------------------------------------------------------
 // JSON-RPC dispatch
@@ -334,7 +340,7 @@ function legacyDispatch(message, ctx) {
     case 'ping':
       return { result: {} };
     case 'tools/list':
-      return { result: { tools: toolList() } };
+      return { result: { tools: TOOL_LIST } };
     case 'tools/call':
       return callTool(params, ctx);
     default:
@@ -359,7 +365,7 @@ function modernDispatch(message, ctx) {
         },
       };
     case 'tools/list':
-      return { result: { resultType: 'complete', tools: toolList(), ttlMs: 3600000, cacheScope: 'public', _meta: serverMeta } };
+      return { result: { resultType: 'complete', tools: TOOL_LIST, ttlMs: 3600000, cacheScope: 'public', _meta: serverMeta } };
     case 'tools/call': {
       const answer = callTool(params, ctx);
       if (answer.result) answer.result = { resultType: 'complete', ...answer.result };

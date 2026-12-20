@@ -6,7 +6,7 @@
 // changes at the knee stress SD of the first segment: log a1 at and above SD, the tabulated log a2 below it.
 
 const { fsum } = require('../numeric');
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, listSchema } = require('./common');
 const { atMost, below, exceeds } = require('../limits');
 const { readAs, short, resultFor, passesWith, MPA_PER_KSI } = require('../unit-check');
 const { CODE_VALUES_SCHEMA, CANNOT_REPRESENT, suppliedValues } = require('../code-values');
@@ -96,33 +96,30 @@ const inputSchema = {
   properties: {
     detail_class: {
       enum: Object.keys(BILINEAR),
-      description: 'DNV-RP-C203 detail class (non-tubular welded details)',
     },
     environment: {
       enum: ['air', 'seawater_cp', 'free_corrosion'],
-      description: 'In air, seawater with cathodic protection, or free corrosion',
     },
-    thickness_mm: { type: 'number', minimum: 3, maximum: 200, description: 'Plate thickness at the weld [mm]' },
+    thickness_mm: { type: 'number', minimum: 3, maximum: 200, description: 'Plate at weld [mm]' },
     stress_histogram: {
       type: 'array',
       minItems: 1,
       maxItems: 200,
-      description: 'Stress ranges at the detail and their cycle counts',
       items: {
         type: 'object',
         additionalProperties: false,
         required: ['stress_range_mpa', 'cycles'],
         properties: {
-          stress_range_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'Stress range in megapascals [MPa], not ksi. 1 ksi is 6.895 MPa' },
-          cycles: { type: 'number', minimum: 0, maximum: 1e10, description: 'Cycles in the histogram period [count]' },
+          stress_range_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: '[MPa] (ksi × 6.895)' },
+          cycles: { type: 'number', minimum: 0, maximum: 1e10, description: '[count]' },
         },
       },
     },
-    histogram_period_years: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Time the histogram covers [years]' },
-    design_life_years: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Design life [years]' },
+    histogram_period_years: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: '[years]' },
+    design_life_years: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: '[years]' },
     allowable_damage: {
       type: 'number', exclusiveMinimum: 0, maximum: 1,
-      description: 'Miner damage limit: 1 divided by the design fatigue factor [dimensionless]',
+      description: '1/DFF [dimensionless]',
     },
     code_values: CODE_VALUES_SCHEMA,
   },
@@ -356,18 +353,9 @@ const codeValues = {
 module.exports = {
   name: 'sn_fatigue_life',
   title: 'S-N fatigue life (DNV-RP-C203)',
-  description:
-    'Screen the fatigue life of a welded steel detail: DNV-RP-C203 S-N curve (classes B1 to W3; in air, '
-    + 'seawater with cathodic protection, or free corrosion), thickness correction (t_ref = 25 mm) and '
-    + 'Palmgren-Miner damage from a stress-range histogram. Returns damage over the design life, fatigue '
-    + 'life to allowable_damage (design fatigue factor already applied), PASS or FAIL, and curve parameters. Not for tubular joints '
-    + '(T curve) or low-cycle fatigue. '
-    + 'Supply the detail class, the environment, plate thickness in mm, stress ranges in MPa with cycle counts, the '
-    + 'period they cover and the design life in years, and the allowable damage. '
-    + 'For an edition we do not have, call code_values_needed and give code_values. '
-    + 'Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'DNV-RP-C203 S-N life and Miner damage. Welded plate (25 mm ref). No tubular joints or low-cycle fatigue. See code_values_needed.',
   inputSchema,
+  listSchema: listSchema(inputSchema, { id: CODE_VALUES_SCHEMA.properties.standard }),
   crossCheck,
   compute,
   unitChecks,
@@ -394,10 +382,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 1,
-    instructions: {
-      rank: 1,
-      text: 'DNV-RP-C203 S-N fatigue',
-    },
     label: {
       rank: 1,
       text: 'fatigue',

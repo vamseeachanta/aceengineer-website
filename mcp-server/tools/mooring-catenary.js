@@ -20,15 +20,15 @@ const inputSchema = {
   additionalProperties: false,
   required: ['horizontal_tension_kn', 'height_m', 'length_m', 'submerged_weight_kg_per_m'],
   properties: {
-    horizontal_tension_kn: { type: 'number', minimum: 0.001, maximum: 100000, description: 'Horizontal tension at the touchdown point, in kilonewtons [kN], not N or tonnes. It is the same all along the line' },
-    height_m: { type: 'number', minimum: 0.01, maximum: 12000, description: 'Vertical rise from the touchdown point on the seabed to the fairlead, in metres [m]. This is not the water depth if the fairlead is submerged or above water' },
+    horizontal_tension_kn: { type: 'number', minimum: 0.001, maximum: 100000, description: 'Touchdown, kilonewtons [kN]' },
+    height_m: { type: 'number', minimum: 0.01, maximum: 12000, description: 'Rise to fairlead, metres [m]' },
     length_m: {
       type: 'number', minimum: 0.01, maximum: 50000,
-      description: 'Total line length from anchor to fairlead, in metres [m], at least the suspended arc length',
+      description: 'Anchor to fairlead ≥ arc, metres [m]',
     },
     submerged_weight_kg_per_m: {
       type: 'number', minimum: MIN_WEIGHT_KN_PER_M * 1000 / GRAVITY, maximum: 10000,
-      description: 'Submerged line weight per metre of line, in kilograms per metre [kg/m], not N/m, kN/m or the weight in air. Positive downward after buoyancy',
+      description: 'Buoyancy deducted, kilograms per metre [kg/m]',
     },
   },
 };
@@ -166,15 +166,7 @@ function compute({ horizontal_tension_kn: H, height_m: z, length_m: length, subm
 module.exports = {
   name: 'mooring_catenary',
   title: 'Mooring line catenary (LibreTexts §19.3)',
-  description:
-    'Screen an inextensible mooring line with horizontal touchdown using LibreTexts §19.3. '
-    + 'Returns horizontal reach in m, fairlead tension in kN, angle above horizontal in degrees, suspended and grounded lengths '
-    + 'and the submerged weight in kN/m used. '
-    + 'Warns when the weight is above 700 kg/m, a likely weight in N/m typed as kg/m, and when the tension is small for the line, a likely tension in tonnes. '
-    + 'Refuses lines shorter than the suspended arc. '
-    + 'Supply horizontal tension at touchdown in kN, fairlead height above touchdown and line length in m, and '
-    + 'submerged line weight in kg/m. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Uniform inextensible line, horizontal touchdown (LibreTexts §19.3). Fairlead kN, angle above horizontal (°), reach and lengths (m). Check >700 kg/m for N/m and low tension for tonnes.',
   inputSchema,
   aliases,
   crossCheck,
@@ -187,10 +179,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 8,
-    instructions: {
-      rank: 1000,
-      text: 'mooring catenary reach, tension and angle',
-    },
     label: {
       rank: 14,
       text: 'mooring',

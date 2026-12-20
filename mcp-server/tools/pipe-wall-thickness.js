@@ -4,7 +4,7 @@
 // which calls digitalmodel.process_piping.pressure.pressure_thickness for B31.3.
 // The Python works in Pa and m; this port works in MPa and mm, which gives the same
 // ratios. No edition of B31.1, B31.4 or B31.8 was checked; the B31.3 edition is not claimed.
-const { RefusedInput } = require('./common');
+const { RefusedInput, listSchema } = require('./common');
 const { atLeast, atMost, exceeds } = require('../limits');
 const { readAs, short, resultFor, MPA_PER_KSI } = require('../unit-check');
 
@@ -12,81 +12,77 @@ const B31_1_TENSILE_DIVISOR = 3.5;
 const B31_3_TENSILE_DIVISOR = 3;
 const SPECIAL_CONSIDERATION_RATIO = 0.385;
 
-const factor = (description, extra = {}) => ({
-  type: 'number', exclusiveMinimum: 0, maximum: 1, ...extra, description,
+const factor = (maximum = 1) => ({
+  type: 'number', exclusiveMinimum: 0, maximum, description: '[dimensionless]',
 });
-const allowable = code => ({
+const unitFactor = factor();
+const allowable = {
   type: 'number', exclusiveMinimum: 0, maximum: 400,
-  description: `${code} allowable stress S at design temperature from the code stress table [MPa]`,
-});
-const y = code => ({
+  description: 'At design temperature [MPa]',
+};
+const y = {
   type: 'number', minimum: 0, maximum: 1,
-  description: `${code} wall coefficient y (0.4 for ferritic steel below the creep range) [dimensionless]`,
-});
+  description: '0.4 for ferritic steel below creep [dimensionless]',
+};
 
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['design_pressure_mpa', 'outside_diameter_mm', 'corrosion_allowance_mm', 'mill_undertolerance_fraction'],
   properties: {
-    design_pressure_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Internal design pressure P, gauge [MPa]' },
-    outside_diameter_mm: { type: 'number', minimum: 10, maximum: 2500, description: 'Pipe outside diameter D [mm]' },
+    design_pressure_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Gauge [MPa]' },
+    outside_diameter_mm: { type: 'number', minimum: 10, maximum: 2500, description: '[mm]' },
     corrosion_allowance_mm: {
       type: 'number', minimum: 0, maximum: 25,
-      description: 'Corrosion and other allowances A added to the pressure design thickness [mm]',
+      description: 'All allowances [mm]',
     },
     mill_undertolerance_fraction: {
       type: 'number', minimum: 0, maximum: 0.3,
-      description: 'Negative wall tolerance of the ordered pipe, for example 0.125 for 12.5 % [dimensionless]. '
-        + 'Applied to B31.1 and B31.3 only',
+      description: 'B31.1/3 only [dimensionless]',
     },
     smys_mpa: {
       type: 'number', minimum: 100, maximum: 1000,
-      description: 'Specified minimum yield strength SMYS [MPa]. Required with b31_4 or b31_8',
+      description: 'For B31.4 or .8 [MPa]',
     },
     smts_mpa: {
       type: 'number', minimum: 150, maximum: 1200,
-      description: 'Specified minimum tensile strength SMTS [MPa]. Required with b31_1 or b31_3',
+      description: 'For B31.1 or .3 [MPa]',
     },
     b31_1: {
       type: 'object', additionalProperties: false,
       required: ['allowable_stress_mpa', 'joint_efficiency', 'weld_strength_factor', 'y'],
-      description: 'ASME B31.1 power piping inputs. Omit to skip this code',
       properties: {
-        allowable_stress_mpa: allowable('B31.1'),
-        joint_efficiency: factor('B31.1 longitudinal joint efficiency E; use 1 where the tabulated S already includes it [dimensionless]'),
-        weld_strength_factor: factor('B31.1 weld strength reduction factor W [dimensionless]'),
-        y: y('B31.1'),
+        allowable_stress_mpa: allowable,
+        joint_efficiency: unitFactor,
+        weld_strength_factor: unitFactor,
+        y,
       },
     },
     b31_3: {
       type: 'object', additionalProperties: false,
       required: ['allowable_stress_mpa', 'quality_factor', 'weld_strength_factor', 'y'],
-      description: 'ASME B31.3 process piping inputs. Omit to skip this code',
       properties: {
-        allowable_stress_mpa: allowable('B31.3'),
-        quality_factor: factor('B31.3 longitudinal weld joint quality factor Ej [dimensionless]'),
-        weld_strength_factor: factor('B31.3 weld joint strength reduction factor W [dimensionless]'),
-        y: y('B31.3'),
+        allowable_stress_mpa: allowable,
+        quality_factor: unitFactor,
+        weld_strength_factor: unitFactor,
+        y,
       },
     },
     b31_4: {
       type: 'object', additionalProperties: false,
       required: ['design_factor', 'joint_factor'],
-      description: 'ASME B31.4 liquid pipeline inputs. Omit to skip this code',
       properties: {
-        design_factor: factor('B31.4 design factor F, at most 0.72 [dimensionless]', { maximum: 0.72 }),
-        joint_factor: factor('B31.4 longitudinal weld joint factor E [dimensionless]'),
+        design_factor: factor(0.72),
+        joint_factor: unitFactor,
       },
     },
     b31_8: {
       type: 'object', additionalProperties: false,
       required: ['design_factor', 'joint_factor', 'temperature_derating_factor'],
-      description: 'ASME B31.8 gas pipeline inputs. Omit to skip this code',
       properties: {
-        design_factor: factor('B31.8 design factor F for the location class, at most 0.80 [dimensionless]', { maximum: 0.8 }),
-        joint_factor: factor('B31.8 longitudinal joint factor E [dimensionless]'),
-        temperature_derating_factor: factor('B31.8 temperature derating factor T at design temperature [dimensionless]'),
+        design_factor: factor(0.8),
+        joint_factor: unitFactor,
+        temperature_derating_factor: unitFactor,
       },
     },
   },
@@ -328,14 +324,9 @@ function compute(args) {
 module.exports = {
   name: 'pipe_wall_thickness',
   title: 'Pipe wall thickness under ASME B31.1, B31.3, B31.4 and B31.8',
-  description:
-    'Compare the required wall thickness in mm of one straight pipe under internal pressure across ASME B31.1, B31.3, '
-    + 'B31.4 and B31.8. For each code supplied, returns the pressure design thickness, the nominal wall to order and '
-    + 'the allowable stress or design factor basis used, with the reasons the codes differ. '
-    + 'Supply pressure, strengths and allowable stresses in MPa, diameter and corrosion allowance in mm, the mill '
-    + 'undertolerance as a fraction, and the factors of each code. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Straight pipe wall thickness in mm, internal pressure. Any of ASME B31.1, B31.3, B31.4 and B31.8. B31.1 E=1 if S includes it. B31.8 F by location.',
   inputSchema,
+  listSchema: listSchema(inputSchema, { f: unitFactor, S: allowable, y }),
   crossCheck,
   compute,
   unitChecks,
@@ -357,9 +348,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'pipe wall thickness compared across ASME B31.1, B31.3, B31.4 and B31.8',
-    },
     label: {
       text: 'B31 wall thickness',
       intro: 'compare the required pipe wall thickness across four ASME B31 codes',

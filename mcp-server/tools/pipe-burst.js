@@ -21,15 +21,15 @@ const inputSchema = {
     smts_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '≥ SMYS [MPa]' },
     burst_design_factor: {
       type: 'number', exclusiveMinimum: 0, maximum: 1,
-      description: 'User test factor before reductions (pipeline 0.90, riser 0.75) [dimensionless]',
+      description: 'Test factor before reductions (pipeline 0.90, riser 0.75) [dimensionless]',
     },
     net_internal_pressure_mpa: {
       type: 'number', minimum: 0, maximum: 2000,
-      description: 'Internal minus external [MPa]',
+      description: 'Internal − external [MPa]',
     },
     pressure_type: {
       enum: Object.keys(PRESSURE_FACTORS),
-      description: 'Test 1, design 0.80, incidental 0.90 times factored burst',
+      description: 'Factored burst × 1 test, 0.80 design, 0.90 incidental',
     },
   },
 };
@@ -133,7 +133,7 @@ function compute(args) {
 module.exports = {
   name: 'pipe_burst',
   title: 'Pipe burst pressure (API RP 1111)',
-  description: 'API RP 1111 unfactored burst pressure (MPa). For a verdict ask for factor, net pressure and type.',
+  description: 'API RP 1111 unfactored burst pressure (MPa). Verdict needs factor, net pressure and type.',
   inputSchema,
   crossCheck,
   compute,

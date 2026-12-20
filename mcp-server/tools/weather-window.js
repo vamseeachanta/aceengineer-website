@@ -25,10 +25,10 @@ const inputSchema = {
     time_step_hours: { type: 'number', minimum: 0.5, maximum: 24, multipleOf: 0.5, description: '[h]' },
     hs_limit_m: {
       type: 'number', exclusiveMinimum: 0, maximum: 15,
-      description: 'Include forecast allowance [m]',
+      description: 'With forecast margin [m]',
     },
-    required_duration_hours: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: 'Include contingency [h]' },
-    required_workability_pct: { type: ['number', 'null'], minimum: 0, maximum: 100, description: '80 means 80% [%]' },
+    required_duration_hours: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: 'With contingency [h]' },
+    required_workability_pct: { type: ['number', 'null'], minimum: 0, maximum: 100, description: '[%]' },
   },
 };
 
@@ -167,7 +167,7 @@ function compute(args) {
 module.exports = {
   name: 'weather_window',
   title: 'Weather window for a marine operation',
-  description: 'Check marine weather windows for up to 300 Hs points at fixed steps. Workability counts hours in runs lasting at least the job duration. Never resample, fill or trim.',
+  description: 'Weather windows, ≤300 Hs points at fixed steps. Count hours in runs ≥ job duration. Never resample, fill or trim.',
   inputSchema,
   crossCheck,
   compute,

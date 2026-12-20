@@ -75,7 +75,7 @@ function compute(args) {
 module.exports = {
   name: 'snapback_energy',
   title: 'Snap-back energy of a loaded line',
-  description: 'Towline or mooring snap-back energy (kJ) and stretch (m) at line failure. No recoil speed or safe zone.',
+  description: 'Line snap-back energy (kJ) and stretch (m) at failure. No recoil speed or safe zone.',
   inputSchema,
   crossCheck,
   compute,

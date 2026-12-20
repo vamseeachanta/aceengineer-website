@@ -173,7 +173,7 @@ function compute(args) {
 module.exports = {
   name: 'casing_kick_tolerance',
   title: 'Static kick tolerance of one open-hole section',
-  description: 'Static kick tolerance (bbl), shoe margin (psi) and influx height (ft). One bubble at bit, vertical open hole. No well-control approval.',
+  description: 'Static kick tolerance (bbl), shoe margin (psi), influx height (ft). One bubble at bit in vertical open hole. No well-control approval.',
   inputSchema,
   crossCheck,
   compute,

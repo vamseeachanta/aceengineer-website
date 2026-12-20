@@ -44,6 +44,10 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   instructions. Keep units on fields and limits in the schema. An optional `listSchema` can share identical
   objects through local references. The list test expands them and checks equality with `inputSchema`.
   See the [acceptance questions and transcript scorer](../tests/mcp-acceptance/README.md).
+- Values from the user's own edition of a code: `code-values.js` holds the optional input `code_values`, the same in every tool that takes it,
+  its refusals and the reply with both results. Such a tool exports `codeValues` (fields with unit, meaning, ordinary range and limits) and reads
+  `suppliedValues(args)` in `compute`. `code_values_needed` lists the fields. A call without the input does not pass through this module's
+  calculation. The input is not logged or stored, and no refusal repeats it. See `docs/mcp/CODE_VALUES.md`.
 - Input names: `aliases` maps an earlier input name to the documented one. Both work, and the reply shows the documented name.
 - Limits: 64 KiB per request and a maximum JSON nesting depth of 10. Each function
   instance allows 300 anonymous POSTs per minute per IPv4 address or IPv6 /64

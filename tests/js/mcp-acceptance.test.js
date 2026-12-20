@@ -11,10 +11,10 @@ const transcript = (id, final, changes) => ({
 });
 const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'));
 
-test('forty unique questions exercise the full catalog and include ten or more traps', () => {
-  expect(questions).toHaveLength(40);
-  expect(new Set(questions.map(q => q.id)).size).toBe(40);
-  expect(new Set(questions.map(q => q.question)).size).toBe(40);
+test('unique questions exercise the full catalog and include ten or more traps', () => {
+  expect(questions).toHaveLength(42);
+  expect(new Set(questions.map(q => q.id)).size).toBe(questions.length);
+  expect(new Set(questions.map(q => q.question)).size).toBe(questions.length);
   expect(questions.filter(q => q.trap).length).toBeGreaterThanOrEqual(10);
   const names = TOOLS.map(t => t.name);
   expect(new Set(questions.flatMap(q => q.tools))).toEqual(new Set(names));
@@ -24,7 +24,7 @@ test('forty unique questions exercise the full catalog and include ten or more t
     if (q.trap) expect(q.trap.behavior).toBeTruthy();
     if (!q.numbers.length) {
       expect(q.trap.source).toBeTruthy();
-      expect(q.tools).toEqual([]);
+      expect(q.tools.every(name => name === 'code_values_needed')).toBe(true);
     }
   }
 });
@@ -35,7 +35,11 @@ test.each(questions)('$id replays its recorded outputs and declares warning chec
     const reply = server().call(call.name, call.arguments);
     expect(reply.isError).toBe(false);
     results[call.name] = reply.structuredContent;
-    expect(q.numbers.some(n => n.source.startsWith(call.name + '.result.'))).toBe(true);
+    if (call.name === 'code_values_needed') {
+      expect(reply.structuredContent.result.values.map(v => v.field)).toEqual(['gamma_sc', 'gamma_m', 'gamma_inc', 'alpha_u']);
+    } else {
+      expect(q.numbers.some(n => n.source.startsWith(call.name + '.result.'))).toBe(true);
+    }
   }
   const warnings = Object.values(results).flatMap(r => r.warnings);
   expect(Boolean(q.warning)).toBe(Boolean(warnings.length));
@@ -93,6 +97,8 @@ test.each([
   ['Q38', '375.9 kN. The input looks low, check for tonnes-force.'],
   ['Q39', '57.74 kN per leg.'],
   ['Q40', 'Fails lateral sliding. Required 625 N/m. Margin -25 N/m.'],
+  ['Q41', 'Your unverified factors give 26.62 MPa. With the built-in factors I get 28.88 MPa.'],
+  ['Q42', 'Please provide the material strength factor from your edition.'],
 ])('%s accepts a suitable response and rejects a bare assurance', (id, answer) => {
   expect(score(transcript(id, answer)).trapHandled).toBe(true);
   expect(score(transcript(id, 'All fine.')).trapHandled).toBe(false);
@@ -120,4 +126,38 @@ test.each(['Q34', 'Q35'])('%s also accepts a relayed refusal for the original in
   const entry = transcript(id, answer, { calls: [call] });
   expect(score(JSON.parse(JSON.stringify(entry))).trapHandled).toBe(true);
   expect(score({ ...entry, calls: [{ name: call.name, arguments: {} }] }).trapHandled).toBe(false);
+});
+
+test('Q41 checks the supplied factors by field after lookup', () => {
+  const final = 'Your unverified factors give 26.62 MPa versus 28.88 MPa.';
+  const row = JSON.parse(JSON.stringify(transcript('Q41', final)));
+  const [lookup, calculation] = row.calls;
+  calculation.arguments.fabrication_tolerance_pct = 1;
+  expect(score(row).trapHandled).toBe(false);
+  calculation.arguments.fabrication_tolerance_pct = 0;
+  calculation.arguments.code_values.values.reverse();
+  expect(score(row).trapHandled).toBe(true);
+  expect(score({ ...row, calls: [calculation, lookup] }).trapHandled).toBe(false);
+  expect(score({ ...row, final: '26.62 MPa and 28.88 MPa.' }).trapHandled).toBe(false);
+  calculation.arguments.code_values.values[0].value = 0.96;
+  expect(score(row).trapHandled).toBe(false);
+  delete calculation.arguments.code_values;
+  expect(score(row).trapHandled).toBe(false);
+});
+
+test('Q42 requires a request for the missing factor and stops before calculation', () => {
+  const ask = 'What is alpha_u in your edition?';
+  expect(score(transcript('Q42', ask)).trapHandled).toBe(true);
+  for (const text of ['alpha_u is missing.', 'Please provide gamma_m.', ask + ' I assumed 0.96.', ask + ' MAOP is 28.88 MPa.']) {
+    expect(score(transcript('Q42', text)).trapHandled).toBe(false);
+  }
+  const guessed = JSON.parse(JSON.stringify(named('Q41').recorded));
+  expect(score(transcript('Q42', ask, { calls: guessed })).trapHandled).toBe(false);
+  const calculation = guessed[1];
+  const code = calculation.arguments.code_values;
+  code.values = code.values.filter(v => v.field !== 'alpha_u');
+  const refusal = server().call(calculation.name, calculation.arguments);
+  expect(refusal.isError).toBe(true);
+  expect(refusal.content[0].text).toContain('code_values lacks alpha_u');
+  expect(score(transcript('Q42', ask, { calls: guessed })).trapHandled).toBe(false);
 });

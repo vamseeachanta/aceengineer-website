@@ -16,12 +16,12 @@ const inputSchema = {
   properties: {
     Hs: {
       ...bins, items: { type: 'number', minimum: 0, maximum: 30 },
-      description: 'Increasing height bins by row, metres [m]',
+      description: 'Increasing rows, metres [m]',
     },
-    Tp: { ...bins, items: period, description: 'Increasing peak periods by column, seconds [s]' },
+    Tp: { ...bins, items: period, description: 'Increasing columns, seconds [s]' },
     counts: {
       ...bins, items: { ...bins, items: { type: 'number', minimum: 0, maximum: 1e10 } },
-      description: 'Counts, hours or % by Hs then Tp [dimensionless]',
+      description: 'Counts, h or %, Hs × Tp [dimensionless]',
     },
     limits: {
       type: ['number', 'array', 'object'], ...limitRange, ...binCount, items: limit,
@@ -31,7 +31,7 @@ const inputSchema = {
         Tp: { ...bins, items: period, description: 'Increasing [s]' },
         Hs: { ...bins, items: limit, description: 'Per Tp [m]' },
       },
-      description: 'Max Hs constant, per Tp or paired curve, metres [m]. Hold curve ends.',
+      description: 'Max Hs fixed, per Tp or curve, metres [m]. Hold curve ends.',
     },
   },
 };
@@ -135,7 +135,7 @@ function compute({ Hs, Tp, counts, limits }) {
 module.exports = {
   name: 'scatter_workability',
   title: 'Workability from a wave scatter diagram',
-  description: 'Operable percentage of a wave scatter diagram. Count Hs at or below the limit for each Tp. No persistence.',
+  description: 'Operable percentage of wave scatter diagram. Hs ≤ limit per Tp. No persistence.',
   inputSchema,
   crossCheck,
   compute,

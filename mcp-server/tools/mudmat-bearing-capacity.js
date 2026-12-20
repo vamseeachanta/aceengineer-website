@@ -15,7 +15,7 @@ const inputSchema = {
     width_b_m: { type: 'number', minimum: 0.1, maximum: 100, description: '[m]' },
     length_l_m: { type: 'number', minimum: 0.1, maximum: 100, description: '≥ B [m]' },
     embedment_depth_m: { type: 'number', minimum: 0, maximum: 20, description: '[m]' },
-    condition: { enum: ['undrained', 'drained'], description: 'Give su if undrained or friction angle if drained' },
+    condition: { enum: ['undrained', 'drained'], description: 'Undrained needs su, drained needs φ' },
     submerged_unit_weight_kn_m3: { type: 'number', minimum: 1, maximum: 15, description: '[kN/m3]' },
     vertical_load_kn: { type: 'number', exclusiveMinimum: 0, maximum: 1000000, description: 'Downward [kN]' },
     horizontal_load_kn: { type: 'number', minimum: 0, maximum: 1000000, description: 'At base, default 0 [kN]' },
@@ -183,7 +183,7 @@ function compute(args) {
 module.exports = {
   name: 'mudmat_bearing_capacity',
   title: 'Mudmat bearing capacity and sliding (Brinch Hansen)',
-  description: 'Brinch Hansen rectangular mudmat bearing and sliding capacity (kN), unfactored. One layer, no skirts or settlement.',
+  description: 'Brinch Hansen unfactored bearing and sliding (kN). Rectangle, one layer, no skirts or settlement.',
   inputSchema,
   crossCheck,
   compute,

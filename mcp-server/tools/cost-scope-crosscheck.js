@@ -8,7 +8,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { RefusedInput } = require('./common');
+const { RefusedInput, listSchema } = require('./common');
 const { parseTable } = require('./cost-escalation-factor');
 const { atMost, below, exceeds } = require('../limits');
 const { WATER_DEPTH } = require('../unit-check');
@@ -301,7 +301,8 @@ const quoteSchema = (value, maximum, more = {}) => ({
 });
 const capitalQuote = quoteSchema('[millions of the currency]', 100000);
 
-const scopeSchema = capital => ({
+const distance = size('km', 1000);
+const inputSchema = {
   type: 'object',
   additionalProperties: false,
   required: [],
@@ -320,25 +321,25 @@ const scopeSchema = capital => ({
         trees: count(500),
         manifolds: count(100),
         risers: count(200),
-        surf_km: size('km', 1000),
-        umbilical_km: size('km', 1000),
-        tieback_km: size('km', 1000),
+        surf_km: distance,
+        umbilical_km: distance,
+        tieback_km: distance,
         host_tonnes: size('t', 1000000),
       },
     },
     quotes: {
       type: 'object',
       additionalProperties: false,
-      description: 'Match quantities. CAPEX needs wells. Compare USD only',
+      description: 'Match quantities. CAPEX needs wells. USD only',
       properties: {
-        ...Object.fromEntries(['project_capex', ...RATE_ELEMENTS].map(key => [key, capital])),
+        ...Object.fromEntries(['project_capex', ...RATE_ELEMENTS].map(key => [key, capitalQuote])),
         opex_per_boe: quoteSchema('[currency per boe]', 1000, {
           cost_scope: { enum: OPEX_SCOPES },
         }),
       },
     },
   },
-});
+};
 
 function crossCheck({ quantities = {}, quotes = {} }) {
   if (!Object.keys(quantities).length && !Object.keys(quotes).length) return 'at least one quantity or quote is required';
@@ -475,11 +476,9 @@ const unitChecks = [
 module.exports = {
   name: 'cost_scope_crosscheck',
   title: 'Cost cross-check of a subsea or field-development scope',
-  description: 'Benchmark subsea quantities or quotes (2026 USD). Ranges need 2 sources, percentiles 5 points. Omit private names. Never add ranges.',
-  // Keep the validator and input comparison on plain objects. Publish the
-  // seven identical capital quote schemas once in this tool's JSON Schema.
-  inputSchema: scopeSchema(capitalQuote),
-  listSchema: { ...scopeSchema({ $ref: '#/$defs/quote' }), $defs: { quote: capitalQuote } },
+  description: 'Subsea quantities or quotes (2026 USD). Ranges need ≥2 sources, percentiles ≥5 points. No private names. Never sum ranges.',
+  inputSchema,
+  listSchema: listSchema(inputSchema, { quote: capitalQuote, km: distance }),
   crossCheck,
   compute,
   unitChecks,

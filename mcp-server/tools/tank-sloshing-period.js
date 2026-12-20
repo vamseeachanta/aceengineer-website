@@ -63,7 +63,7 @@ function compute(args) {
 module.exports = {
   name: 'tank_sloshing_period',
   title: 'Tank sloshing period (API 650 Annex E)',
-  description: 'API 650 Annex E first sloshing period (s) for a vertical ground-supported cylinder. No freeboard or seismic loads.',
+  description: 'API 650 Annex E first sloshing period (s), vertical ground-supported cylinder. No freeboard or seismic loads.',
   inputSchema,
   crossCheck: () => null,
   compute,

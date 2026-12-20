@@ -182,14 +182,11 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
 
   test.each([{}, { _meta: MODERN_META }])('the complete tools/list reply stays below 48,000 characters (%j)', params => {
     const response = post({ jsonrpc: '2.0', id: 1, method: 'tools/list', params });
-    expect(response.json.result.tools).toHaveLength(TOOLS.length);
+    expect(response.json.result.tools.map(t => t.name)).toEqual(TOOLS.map(t => t.name));
+    expect(response.body).not.toContain('undefined');
     expect(response.body.length).toBeLessThan(48000);
-  });
 
-  test('tools/list offers every read-only tool with schemas and annotations', () => {
-    const { json } = post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
-    const tools = json.result.tools;
-    expect(tools.map(t => t.name)).toEqual(TOOLS.map(t => t.name));
+    const tools = response.json.result.tools;
     // The order published before the list was generated is kept; later tools follow.
     expect(tools.slice(0, FIRST_TOOLS.length).map(t => t.name)).toEqual(FIRST_TOOLS);
     const files = fs.readdirSync(path.join(ROOT, 'mcp-server', 'tools')).filter(f => f.endsWith('.js') && f !== 'common.js');
@@ -197,9 +194,9 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     for (const tool of tools) {
       expect(tool.inputSchema.type).toBe('object');
       expect(tool.inputSchema.additionalProperties).toBe(false);
-      expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+      expect(tool.annotations).toEqual({ readOnlyHint: true, openWorldHint: false });
       const { $defs, ...schema } = tool.inputSchema;
-      // Expand local quote references and compare every field, unit and
+      // Expand local references and compare every field, unit and
       // constraint against the schema used for validation and input echoes.
       const expanded = JSON.parse(JSON.stringify(schema), (_, node) => {
         if (!node?.$ref) return node;
@@ -208,6 +205,11 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
       });
       expect(expanded).toEqual(TOOLS.find(t => t.name === tool.name).inputSchema);
     }
+  });
+
+  test('tools/list states tool limits and units', () => {
+    const { json } = post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+    const tools = json.result.tools;
     const byName = Object.fromEntries(tools.map(t => [t.name, t.description]));
     expect(byName.sn_fatigue_life).toMatch(/DNV-RP-C203/);
     expect(byName.weather_window).toMatch(/300 Hs points/);

@@ -173,7 +173,7 @@ function compute(args) {
 module.exports = {
   name: 'slay_strain',
   title: 'S-lay overbend and sagbend bending strain',
-  description: 'S-lay overbend and sagbend strain (%). API RP 1111 Section 4.3.2.2 needs all optional fields. If any are missing, ask the user. No verdict until supplied.',
+  description: 'S-lay overbend and sagbend strain (%). API RP 1111 Section 4.3.2.2 needs all options. If missing, ask the user. No verdict without them.',
   inputSchema,
   crossCheck,
   compute,

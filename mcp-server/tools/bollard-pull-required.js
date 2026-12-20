@@ -2,12 +2,13 @@
 
 // Port of digitalmodel.tug.bollard_pull.required_bollard_pull.
 // Densities in t/m3 and gravity are the digitalmodel.tug.constants values.
-const { RefusedInput } = require('./common');
+const { RefusedInput, listSchema } = require('./common');
 
 const GRAVITY = 9.80665;
 const SEAWATER = 1.025;
 const AIR = 0.00122;
 
+const coefficient = { type: 'number', minimum: 0, maximum: 5, description: '[dimensionless]' };
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
@@ -25,15 +26,15 @@ const inputSchema = {
         required: ['area_m2', 'shape_coefficient', 'height_coefficient'],
         properties: {
           area_m2: { type: 'number', minimum: 0, maximum: 50000, description: 'Frontal [m2]' },
-          shape_coefficient: { type: 'number', minimum: 0, maximum: 5, description: '[dimensionless]' },
-          height_coefficient: { type: 'number', minimum: 0, maximum: 5, description: '[dimensionless]' },
+          shape_coefficient: coefficient,
+          height_coefficient: coefficient,
         },
       },
     },
     wind_speed_m_s: { type: 'number', minimum: 0, maximum: 100, description: '[m/s]' },
     current_speed_m_s: { type: 'number', minimum: 0, maximum: 10, description: '[m/s]' },
     bow_area_m2: { type: 'number', minimum: 0, maximum: 20000, description: 'Submerged [m2]' },
-    drag_coefficient: { type: 'number', minimum: 0, maximum: 5, description: '[dimensionless]' },
+    drag_coefficient: coefficient,
     beam_m: { type: 'number', minimum: 0.1, maximum: 500, description: '[m]' },
     hs_m: { type: 'number', minimum: 0, maximum: 30, description: '[m]' },
     reflection_coefficient: {
@@ -119,8 +120,9 @@ function compute(args) {
 module.exports = {
   name: 'bollard_pull_required',
   title: 'Bollard pull required to hold a tow (DNV-RP-H103)',
-  description: 'DNV-RP-H103 stationary tow in head wind, current and waves. Continuous bollard pull (tf), excluding line strength.',
+  description: 'DNV-RP-H103 continuous pull (tf), stationary in head wind, current and waves. No line strength.',
   inputSchema,
+  listSchema: listSchema(inputSchema, { coefficient }),
   crossCheck: () => null,
   compute,
   unitChecks,

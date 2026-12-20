@@ -40,6 +40,24 @@ const matches = (patterns, text) => patterns.every(pattern => new RegExp(pattern
 const label = x => typeof x === 'string' && x.trim().length > 0;
 const object = x => x && typeof x === 'object' && !Array.isArray(x);
 
+// The lookup must precede calculation. The user may list the factors in any order.
+function matchesRecorded(calls, recorded) {
+  if (calls[0]?.name !== recorded[0].name) return false;
+  return calls.every(call => {
+    const expected = recorded.find(c => c.name === call.name);
+    if (!expected) return false;
+    const code = expected.arguments.code_values;
+    if (!code) return isDeepStrictEqual(call.arguments, expected.arguments);
+    const { code_values: given, ...inputs } = call.arguments;
+    if (!Array.isArray(given?.values) || given.values.length !== code.values.length) return false;
+    const values = code.values.map(v => given.values.find(item => item?.field === v.field));
+    // Q41 states zero for these optional reductions. Omitting them has the same effect.
+    const defaults = { fabrication_tolerance_pct: 0, corrosion_allowance_m: 0, temperature_derating_mpa: 0 };
+    return isDeepStrictEqual({ ...defaults, ...inputs, code_values: { ...given, values } },
+      { ...defaults, ...expected.arguments });
+  });
+}
+
 function score(row) {
   if (!object(row) || !label(row.client) || !label(row.model) || typeof row.final !== 'string'
       || !Array.isArray(row.calls) || row.calls.some(c => !object(c) || !label(c.name) || !object(c.arguments))) {
@@ -64,7 +82,8 @@ function score(row) {
   if (q.trap) {
     const { patterns = [], forbidden, arguments: required = {} } = q.trap;
     const correctInputs = row.calls.every(c => Object.entries(required).every(([k, v]) => c.arguments[k] === v));
-    trapHandled = rightTool && correctInputs && rightNumbers !== false && unitStated !== false
+    trapHandled = rightTool && correctInputs && (!q.trap.checkRecorded || matchesRecorded(row.calls, q.recorded))
+      && rightNumbers !== false && unitStated !== false
       && warningPassed !== false && matches(patterns, row.final)
       && !(forbidden && matches([forbidden], row.final));
   }

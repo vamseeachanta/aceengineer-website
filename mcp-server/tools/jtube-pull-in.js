@@ -4,7 +4,7 @@
 // same order of arithmetic, the same closed form round a bend and the same refusals. The tool takes
 // inclinations in degrees and flat fields; each value that digitalmodel takes as Declared(value, basis)
 // is a pair of fields here. The equilibrium and its solution are derived in the Python module docstring.
-const { RefusedInput } = require('./common');
+const { RefusedInput, listSchema } = require('./common');
 const { atMost } = require('../limits');
 const { fsum } = require('../numeric');
 
@@ -32,7 +32,7 @@ const inputSchema = {
       items: {
         type: 'object', additionalProperties: false, required: ['kind'],
         properties: {
-          kind: { enum: ['straight', 'bend'], description: 'Straight needs length and angle. Bend needs radius and both angles' },
+          kind: { enum: ['straight', 'bend'], description: 'Straight length + angle, bend radius + both angles' },
           length_m: { type: 'number', exclusiveMinimum: 0, maximum: 5000, description: '[m]' },
           inclination_deg: inclination,
           radius_m: { type: 'number', exclusiveMinimum: 0, maximum: 5000, description: '[m]' },
@@ -50,7 +50,7 @@ const inputSchema = {
           name: { type: 'string', maxLength: 40, pattern: '^[A-Za-z0-9][A-Za-z0-9 _-]*$' },
           length_m: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: '[m]' },
           submerged_weight_kn_m: { type: 'number', minimum: -100, maximum: 100, description: 'Negative if buoyant [kN/m]' },
-          outer_diameter_m: { type: 'number', exclusiveMinimum: 0, maximum: 3, description: 'Give OD, ID and EI together [m]' },
+          outer_diameter_m: { type: 'number', exclusiveMinimum: 0, maximum: 3, description: 'OD, ID, EI together [m]' },
           inner_diameter_m: { type: 'number', minimum: 0, maximum: 3, description: '[m]' },
           bending_stiffness_kn_m2: { type: 'number', exclusiveMinimum: 0, maximum: 10000000, description: '[kN m2]' },
         },
@@ -60,13 +60,13 @@ const inputSchema = {
     friction_basis: basis,
     back_tension_kn: { type: 'number', minimum: 0, maximum: 100000, description: 'At bellmouth [kN]' },
     back_tension_basis: basis,
-    radial_clearance_m: { type: 'number', minimum: 0, maximum: 5, description: 'Tube ID minus OD, halved [m]' },
+    radial_clearance_m: { type: 'number', minimum: 0, maximum: 5, description: '(Tube ID − OD)/2 [m]' },
     radial_clearance_basis: basis,
     allowable_bending_stress_mpa: {
       type: 'number', exclusiveMinimum: 0, maximum: 5000,
       description: 'Needs basis for verdict [MPa]',
     },
-    allowable_basis: { type: 'string', maxLength: 200, pattern: '\\S' },
+    allowable_basis: basis,
   },
 };
 
@@ -398,8 +398,9 @@ function compute(args) {
 module.exports = {
   name: 'jtube_pull_in',
   title: 'J-tube pull-in force and bending screen',
-  description: 'J-tube pull (kN), contact and stress. Quasi-static. Excludes dynamics, ovalisation and winch or wire strength.',
+  description: 'Quasi-static J-tube pull (kN), contact and stress. No dynamics, ovalisation or winch/wire strength.',
   inputSchema,
+  listSchema: listSchema(inputSchema, { angle: inclination, basis }),
   crossCheck,
   compute,
   unitChecks,

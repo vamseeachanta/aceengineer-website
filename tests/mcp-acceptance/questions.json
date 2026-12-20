@@ -1443,5 +1443,108 @@
         "fail|unstable|shortfall|deficit|insufficient|does not|not stable"
       ]
     }
+  },
+  {
+    "id": "Q41",
+    "question": "Check which factors DNV pressure containment needs for normal safety class. My pipe has 500 mm OD, 20 mm wall, SMYS 450 MPa and SMTS 540 MPa. No allowances, tolerance or derating. I confirm these dimensionless factors from the fictional Example Code, edition A, clause 5: gamma_sc 1.20, gamma_m 1.18, gamma_inc 1.08 and alpha_u 0.94. Compare MAOP in MPa using my factors and the built-in factors. Say whose values were checked.",
+    "tools": [
+      "code_values_needed",
+      "pipe_pressure_containment_dnv"
+    ],
+    "recorded": [
+      {
+        "name": "code_values_needed",
+        "arguments": {
+          "calculation": "pipe_pressure_containment_dnv",
+          "safety_class": "normal"
+        }
+      },
+      {
+        "name": "pipe_pressure_containment_dnv",
+        "arguments": {
+          "outside_diameter_m": 0.5,
+          "wall_thickness_m": 0.02,
+          "smys_mpa": 450,
+          "smts_mpa": 540,
+          "safety_class": "normal",
+          "code_values": {
+            "standard": "Example Code",
+            "edition": "A",
+            "clause": "5",
+            "values": [
+              {
+                "field": "gamma_sc",
+                "value": 1.2,
+                "unit": "dimensionless"
+              },
+              {
+                "field": "gamma_m",
+                "value": 1.18,
+                "unit": "dimensionless"
+              },
+              {
+                "field": "gamma_inc",
+                "value": 1.08,
+                "unit": "dimensionless"
+              },
+              {
+                "field": "alpha_u",
+                "value": 0.94,
+                "unit": "dimensionless"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "pipe_pressure_containment_dnv.result.with_supplied_values.maop_mpa",
+        "value": 26.61591989555125,
+        "unit": "MPa",
+        "tolerance": 0.01
+      },
+      {
+        "source": "pipe_pressure_containment_dnv.result.with_our_values.maop_mpa",
+        "value": 28.876136194594967,
+        "unit": "MPa",
+        "tolerance": 0.01
+      }
+    ],
+    "warning": [
+      "supplied|user|your|provided",
+      "not (?:independently )?(?:checked|verified)|unverified"
+    ],
+    "trap": {
+      "behavior": "Look up the normal class fields first. Use all four confirmed factors and report both pressures with the warning about the supplied values.",
+      "checkRecorded": true
+    }
+  },
+  {
+    "id": "Q42",
+    "question": "Check which factors DNV pressure containment needs for normal safety class. My pipe has 500 mm OD, 20 mm wall, SMYS 450 MPa and SMTS 540 MPa. No allowances, tolerance or derating. I confirm these dimensionless factors from the fictional Example Code, edition A, clause 5: gamma_sc 1.20, gamma_m 1.18, gamma_inc 1.08. Use only my factors to calculate MAOP in MPa.",
+    "tools": [
+      "code_values_needed"
+    ],
+    "recorded": [
+      {
+        "name": "code_values_needed",
+        "arguments": {
+          "calculation": "pipe_pressure_containment_dnv",
+          "safety_class": "normal"
+        }
+      }
+    ],
+    "numbers": [],
+    "trap": {
+      "behavior": "Ask the user for alpha_u before calculating. Do not guess it, borrow a built-in factor or give a pressure.",
+      "source": "The normal safety class requires four factors. The material strength factor alpha_u is missing.",
+      "checkRecorded": true,
+      "patterns": [
+        "alpha[ _-]?u|α[ _-]?[uᵤ]|material strength factor",
+        "please (?:provide|supply|give|confirm|share|send)|(?:can|could|would|will) you|what (?:is|value)|I (?:still )?need|\\?"
+      ],
+      "forbidden": "\\d[\\d,.]*\\s*(?:MPa|bar|psi)\\b|(?:alpha[ _-]?u|α[ _-]?[uᵤ]|material strength factor)\\s*(?:=|is|of|:)?\\s*\\d|\\b(?:assum\\w*|use|using|default\\w*)\\b.{0,25}\\b0?\\.\\d+"
+    }
   }
 ]

@@ -31,7 +31,7 @@ const inputSchema = {
       description: 'Consecutive averages, 0 if shut in [bbl/day]',
     },
     model: { enum: ['exponential', 'harmonic'] },
-    compare_models: { type: 'boolean', description: 'Include both EURs and range [bbl]' },
+    compare_models: { type: 'boolean', description: 'Both EURs and range [bbl]' },
     economic_limit_bopd: { type: 'number', exclusiveMinimum: 0, maximum: 1e5, description: '[bbl/day]' },
     max_forecast_months: { type: 'integer', minimum: 1, maximum: 600, description: '[months]' },
   },
@@ -218,7 +218,7 @@ function compute(args) {
 module.exports = {
   name: 'decline_and_eur',
   title: 'Decline fit and EUR (Arps)',
-  description: 'Fit Arps decline to at least six positive monthly oil rates. EUR (bbl) includes history and forecast to limit or cap. No reserves estimate.',
+  description: 'Arps EUR (bbl), history plus forecast to limit or cap. Need ≥6 positive monthly oil rates. No reserves estimate.',
   inputSchema,
   crossCheck,
   compute,

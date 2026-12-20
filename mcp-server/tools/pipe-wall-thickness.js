@@ -4,7 +4,7 @@
 // which calls digitalmodel.process_piping.pressure.pressure_thickness for B31.3.
 // The Python works in Pa and m; this port works in MPa and mm, which gives the same
 // ratios. No edition of B31.1, B31.4 or B31.8 was checked; the B31.3 edition is not claimed.
-const { RefusedInput } = require('./common');
+const { RefusedInput, listSchema } = require('./common');
 const { atLeast, atMost, exceeds } = require('../limits');
 const { readAs, short, resultFor, MPA_PER_KSI } = require('../unit-check');
 
@@ -15,6 +15,7 @@ const SPECIAL_CONSIDERATION_RATIO = 0.385;
 const factor = (maximum = 1) => ({
   type: 'number', exclusiveMinimum: 0, maximum, description: '[dimensionless]',
 });
+const unitFactor = factor();
 const allowable = {
   type: 'number', exclusiveMinimum: 0, maximum: 400,
   description: 'At design temperature [MPa]',
@@ -52,8 +53,8 @@ const inputSchema = {
       required: ['allowable_stress_mpa', 'joint_efficiency', 'weld_strength_factor', 'y'],
       properties: {
         allowable_stress_mpa: allowable,
-        joint_efficiency: factor(),
-        weld_strength_factor: factor(),
+        joint_efficiency: unitFactor,
+        weld_strength_factor: unitFactor,
         y,
       },
     },
@@ -62,8 +63,8 @@ const inputSchema = {
       required: ['allowable_stress_mpa', 'quality_factor', 'weld_strength_factor', 'y'],
       properties: {
         allowable_stress_mpa: allowable,
-        quality_factor: factor(),
-        weld_strength_factor: factor(),
+        quality_factor: unitFactor,
+        weld_strength_factor: unitFactor,
         y,
       },
     },
@@ -72,7 +73,7 @@ const inputSchema = {
       required: ['design_factor', 'joint_factor'],
       properties: {
         design_factor: factor(0.72),
-        joint_factor: factor(),
+        joint_factor: unitFactor,
       },
     },
     b31_8: {
@@ -80,8 +81,8 @@ const inputSchema = {
       required: ['design_factor', 'joint_factor', 'temperature_derating_factor'],
       properties: {
         design_factor: factor(0.8),
-        joint_factor: factor(),
-        temperature_derating_factor: factor(),
+        joint_factor: unitFactor,
+        temperature_derating_factor: unitFactor,
       },
     },
   },
@@ -323,8 +324,9 @@ function compute(args) {
 module.exports = {
   name: 'pipe_wall_thickness',
   title: 'Pipe wall thickness under ASME B31.1, B31.3, B31.4 and B31.8',
-  description: 'Straight pipe wall thickness in mm for internal pressure. Supply any of ASME B31.1, B31.3, B31.4 and B31.8.',
+  description: 'Straight pipe wall thickness in mm, internal pressure. Any of ASME B31.1, B31.3, B31.4 and B31.8.',
   inputSchema,
+  listSchema: listSchema(inputSchema, { factor: unitFactor, allowable, y }),
   crossCheck,
   compute,
   unitChecks,

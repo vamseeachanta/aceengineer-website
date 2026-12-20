@@ -94,7 +94,7 @@ function compute(args) {
 module.exports = {
   name: 'wave_number',
   title: 'Wave number and wavelength in finite depth (linear wave theory)',
-  description: 'Linear dispersion in still water. Wave number (rad/m), length (m), phase speed (m/s) and regime. No breaking.',
+  description: 'Still-water linear wave number (rad/m), length (m), phase speed (m/s), regime. No breaking.',
   inputSchema,
   crossCheck: () => null,
   compute,

@@ -20,7 +20,8 @@ describe('pipe_wall_thickness', () => {
       expect(block.additionalProperties).toBe(false);
       for (const [key, sub] of Object.entries(block.properties)) {
         expect(block.required).toContain(key);
-        expect(sub.description).toContain(key === 'allowable_stress_mpa' ? '[MPa]' : '[dimensionless]');
+        const field = sub.$ref ? wall.$defs[sub.$ref.split('/').pop()] : sub;
+        expect(field.description).toContain(key === 'allowable_stress_mpa' ? '[MPa]' : '[dimensionless]');
       }
     }
   });

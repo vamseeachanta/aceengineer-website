@@ -18,6 +18,7 @@ const { validate } = require('./validate');
 const { RefusedInput, editionBasisFor } = require('./tools/common');
 const { LIMIT_NOTE } = require('./limits');
 const { applyUnitCheck, refusalAdvice } = require('./unit-check');
+const { codeValuesProblem, outcomeWithCodeValues } = require('./code-values');
 const access = require('./access');
 const { sha256Of, provisionalReview } = require('./digest');
 const { loadTools, joinList, instructionPhrases } = require('./catalog');
@@ -212,12 +213,12 @@ function callTool(params, ctx) {
       status = 'invalid_input';
       return { result: textResult(invalid + refusalAdvice(tool, args), true) };
     }
-    const cross = tool.crossCheck(args);
+    const cross = tool.crossCheck(args) || codeValuesProblem(tool, args);
     if (cross) {
       status = 'invalid_input';
       return { result: textResult(`Input refused. ${cross}${refusalAdvice(tool, args)}`, true) };
     }
-    const outcome = applyUnitCheck(tool, args, tool.compute(args));
+    const outcome = args.code_values ? outcomeWithCodeValues(tool, args) : applyUnitCheck(tool, args, tool.compute(args));
     const envelope = buildEnvelope(tool, args, outcome, ctx.env);
     status = 'ok';
     return {
@@ -254,9 +255,8 @@ function toolList() {
     description: tool.description,
     inputSchema: tool.listSchema || tool.inputSchema,
     annotations: {
+      // Destructive and idempotent hints only apply to tools that can write.
       readOnlyHint: true,
-      destructiveHint: false,
-      idempotentHint: true,
       openWorldHint: false,
     },
   }));

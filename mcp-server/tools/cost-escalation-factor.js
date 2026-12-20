@@ -143,7 +143,7 @@ module.exports = {
   comparison,
   name: 'cost_escalation_factor',
   title: 'Cost escalation factor (BLS oil and gas producer prices)',
-  description: 'Restate USD using equal BLS machinery and drilling indices. 2026 partial and provisional.',
+  description: 'USD, equal BLS machinery and drilling weights. 2026 partial and provisional.',
   inputSchema,
   crossCheck,
   compute,

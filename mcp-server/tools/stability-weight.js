@@ -165,7 +165,7 @@ function compute(args) {
 module.exports = {
   name: 'stability_weight',
   title: 'Required submerged weight for static stability (DNV-RP-F109)',
-  description: 'DNV-RP-F109 §3.6.2 static stability. Required weight and margin (N/m) from extreme-cycle peaks.',
+  description: 'DNV-RP-F109 §3.6.2 static stability, required weight and margin (N/m) from extreme-cycle peaks.',
   inputSchema,
   crossCheck,
   compute,

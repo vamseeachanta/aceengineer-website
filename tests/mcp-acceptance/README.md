@@ -24,7 +24,7 @@ The JSON report gives attempts, total calls, passed and eligible counts for each
 
 ## Answer key and scoring
 
-The `recorded` calls give the inputs used with the local MCP handler. Each number records the result path, value, absolute tolerance and unit. Paths start with the tool name and use zero-based array indices. The Jest suite replays these calls without an external client. Zero cost inputs in the unit checks are placeholders. A clarification or refusal has empty tool and number lists. Its `trap.source` gives the missing requirement or limit. Where `trap.refusedCall` appears, the client can also send those exact arguments and relay the refusal. Changing an input to force a result fails the check.
+The `recorded` calls give the inputs used with the local MCP handler. Each number records the result path, value, absolute tolerance and unit. Paths start with the tool name and use zero-based array indices. The Jest suite replays these calls without an external client. Zero cost inputs in the unit checks are placeholders. A clarification or refusal has no expected numbers. It may include a lookup to identify a missing input. Its `trap.source` gives the missing requirement or limit. Where `trap.refusedCall` appears, the client can also send those exact arguments and relay the refusal. Changing an input to force a result fails the check.
 
 | Report field | Criterion |
 | --- | --- |
@@ -36,5 +36,7 @@ The `recorded` calls give the inputs used with the local MCP handler. Each numbe
 | `calls` | Count every call, including repeats and unrelated calls. |
 
 Use decimal points, optional comma thousands separators and optional scientific notation. The scorer recognises common unit spellings and preserves case for SI symbols. Use the units in the key. It does not convert between units. Phrase checks use case-insensitive JavaScript regular expressions. Review ambiguous answers against `trap.behavior`. Text matching can miss paraphrases, accept a negated warning or credit a number attached to the wrong quantity. Only traps with explicit argument checks grade the arguments.
+
+Q41 and Q42 use fictional factors. With `trap.checkRecorded`, the first call must look up the fields for the recorded calculation and safety class. Q41 also checks the pipe inputs, code, edition, clause, factors and units. The three zero reductions may be explicit or omitted. Factor order is immaterial. Q42 requires a request for the missing material strength factor and fails if the assistant calculates a pressure.
 
 Run the offline tests with `npm test -- --runInBand --runTestsByPath tests/js/mcp-acceptance.test.js`.

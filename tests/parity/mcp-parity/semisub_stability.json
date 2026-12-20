@@ -1,0 +1,706 @@
+{
+ "tool": "semisub_stability",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "36b86b68f9e799ffa2854a6c9a841f791c1ef7b3",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-20",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.naval_architecture.semisub_stability.semisub_stability"
+ ],
+ "outputs": {
+  "intact.displacement_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.volume_m3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.waterplane_area_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.kb_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.bm_trans_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.bm_long_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.kg_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.free_surface_correction_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.free_surface_correction_long_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.gm_trans_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.gm_long_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "ballast.required_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "ballast.usable_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "ballast.usable_with_one_unavailable_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "ballast.margin_with_one_unavailable_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "ballast.fill_fraction": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "ballast.worst_unavailable_tank": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string, boolean or null"
+  },
+  "ballast.sufficient_with_one_unavailable": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string, boolean or null"
+  },
+  "flooded[].equilibrium_heel_deg": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "iterative equilibrium: volume to 1e-11 relative, trim lever to 1e-10 of the hull size and heel root to 1e-6 deg in both engines"
+  },
+  "flooded[].draft_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "iterative equilibrium: volume to 1e-11 relative, trim lever to 1e-10 of the hull size and heel root to 1e-6 deg in both engines"
+  },
+  "flooded[].trim_by_stern_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "iterative equilibrium: volume to 1e-11 relative, trim lever to 1e-10 of the hull size and heel root to 1e-6 deg in both engines"
+  },
+  "flooded[].gm_damaged_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "iterative equilibrium: volume to 1e-11 relative, trim lever to 1e-10 of the hull size and heel root to 1e-6 deg in both engines"
+  },
+  "flooded[].flooded_volume_m3": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "iterative equilibrium: volume to 1e-11 relative, trim lever to 1e-10 of the hull size and heel root to 1e-6 deg in both engines"
+  },
+  "flooded[].small_angle_heel_deg": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "iterative equilibrium: volume to 1e-11 relative, trim lever to 1e-10 of the hull size and heel root to 1e-6 deg in both engines"
+  },
+  "flooded[].small_angle_differs_more_than_5pct": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string, boolean or null"
+  },
+  "flooded[].swept_to_deg": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string, boolean or null"
+  }
+ },
+ "cases": [
+  {
+   "label": "invented ring example, mid-length pontoon void",
+   "arguments": {
+    "pontoon": "ring",
+    "columns_m": [
+     12,
+     12,
+     60,
+     60,
+     36
+    ],
+    "pontoon_m": [
+     12,
+     8
+    ],
+    "draft_m": 20,
+    "weight_t": 23000,
+    "kg_m": 24,
+    "lcg_m": 0,
+    "tanks": [
+     {
+      "box_m": [
+       -35,
+       -19,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -35,
+       -19,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     }
+    ],
+    "compartments": [
+     {
+      "box_m": [
+       -1,
+       1,
+       24,
+       36,
+       0,
+       8
+      ],
+      "permeability": 0.95
+     }
+    ]
+   },
+   "expected": {
+    "intact.displacement_t": 30700.799999999996,
+    "intact.volume_m3": 29952.0,
+    "intact.waterplane_area_m2": 575.9999999999998,
+    "intact.kb_m": 6.307692307692306,
+    "intact.bm_trans_m": 17.53846153846154,
+    "intact.bm_long_m": 17.53846153846153,
+    "intact.kg_m": 18.774619132107237,
+    "intact.free_surface_correction_m": 0.474002849002849,
+    "intact.free_surface_correction_long_m": 1.002849002849003,
+    "intact.gm_trans_m": 4.597531865043761,
+    "intact.gm_long_m": 4.068685711197596,
+    "ballast.required_t": 7700.799999999996,
+    "ballast.usable_t": 9900.351999999999,
+    "ballast.worst_unavailable_tank": "tank 1",
+    "ballast.usable_with_one_unavailable_t": 8662.807999999999,
+    "ballast.margin_with_one_unavailable_t": 962.0080000000034,
+    "ballast.fill_fraction": 0.7778309296477536,
+    "ballast.sufficient_with_one_unavailable": true,
+    "flooded[0].equilibrium_heel_deg": -2.2216952740967737,
+    "flooded[0].draft_m": 20.31666666666667,
+    "flooded[0].trim_by_stern_m": -0.0,
+    "flooded[0].gm_damaged_m": 4.73908944791309,
+    "flooded[0].flooded_volume_m3": 182.39999999999998,
+    "flooded[0].small_angle_heel_deg": 2.227933028928642,
+    "flooded[0].small_angle_differs_more_than_5pct": false,
+    "flooded[0].swept_to_deg": 30.0
+   }
+  },
+  {
+   "label": "ring, starboard aft pontoon void (heel and trim)",
+   "arguments": {
+    "pontoon": "ring",
+    "columns_m": [
+     12,
+     12,
+     60,
+     60,
+     36
+    ],
+    "pontoon_m": [
+     12,
+     8
+    ],
+    "draft_m": 20,
+    "weight_t": 23000,
+    "kg_m": 24,
+    "lcg_m": 0,
+    "tanks": [
+     {
+      "box_m": [
+       -35,
+       -19,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -35,
+       -19,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     }
+    ],
+    "compartments": [
+     {
+      "box_m": [
+       -30,
+       -10,
+       -36,
+       -24,
+       0,
+       8
+      ],
+      "permeability": 0.95
+     }
+    ]
+   },
+   "expected": {
+    "intact.displacement_t": 30700.799999999996,
+    "intact.volume_m3": 29952.0,
+    "intact.waterplane_area_m2": 575.9999999999998,
+    "intact.kb_m": 6.307692307692306,
+    "intact.bm_trans_m": 17.53846153846154,
+    "intact.bm_long_m": 17.53846153846153,
+    "intact.kg_m": 18.774619132107237,
+    "intact.free_surface_correction_m": 0.474002849002849,
+    "intact.free_surface_correction_long_m": 1.002849002849003,
+    "intact.gm_trans_m": 4.597531865043761,
+    "intact.gm_long_m": 4.068685711197596,
+    "ballast.required_t": 7700.799999999996,
+    "ballast.usable_t": 9900.351999999999,
+    "ballast.worst_unavailable_tank": "tank 1",
+    "ballast.usable_with_one_unavailable_t": 8662.807999999999,
+    "ballast.margin_with_one_unavailable_t": 962.0080000000034,
+    "ballast.fill_fraction": 0.7778309296477536,
+    "ballast.sufficient_with_one_unavailable": true,
+    "flooded[0].equilibrium_heel_deg": null,
+    "flooded[0].draft_m": null,
+    "flooded[0].trim_by_stern_m": null,
+    "flooded[0].gm_damaged_m": 6.148325368150923,
+    "flooded[0].flooded_volume_m3": 1824.0,
+    "flooded[0].small_angle_heel_deg": 16.54887329717608,
+    "flooded[0].small_angle_differs_more_than_5pct": null,
+    "flooded[0].swept_to_deg": 30.0
+   }
+  },
+  {
+   "label": "ring, column void with a negative damaged GM (not solved)",
+   "arguments": {
+    "pontoon": "ring",
+    "columns_m": [
+     12,
+     12,
+     60,
+     60,
+     36
+    ],
+    "pontoon_m": [
+     12,
+     8
+    ],
+    "draft_m": 20,
+    "weight_t": 23000,
+    "kg_m": 24,
+    "lcg_m": 0,
+    "tanks": [
+     {
+      "box_m": [
+       -35,
+       -19,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -35,
+       -19,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     }
+    ],
+    "compartments": [
+     {
+      "box_m": [
+       24,
+       36,
+       24,
+       36,
+       8,
+       24
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "intact.displacement_t": 30700.799999999996,
+    "intact.volume_m3": 29952.0,
+    "intact.waterplane_area_m2": 575.9999999999998,
+    "intact.kb_m": 6.307692307692306,
+    "intact.bm_trans_m": 17.53846153846154,
+    "intact.bm_long_m": 17.53846153846153,
+    "intact.kg_m": 18.774619132107237,
+    "intact.free_surface_correction_m": 0.474002849002849,
+    "intact.free_surface_correction_long_m": 1.002849002849003,
+    "intact.gm_trans_m": 4.597531865043761,
+    "intact.gm_long_m": 4.068685711197596,
+    "ballast.required_t": 7700.799999999996,
+    "ballast.usable_t": 9900.351999999999,
+    "ballast.worst_unavailable_tank": "tank 1",
+    "ballast.usable_with_one_unavailable_t": 8662.807999999999,
+    "ballast.margin_with_one_unavailable_t": 962.0080000000034,
+    "ballast.fill_fraction": 0.7778309296477536,
+    "ballast.sufficient_with_one_unavailable": true,
+    "flooded[0].equilibrium_heel_deg": null,
+    "flooded[0].draft_m": null,
+    "flooded[0].trim_by_stern_m": null,
+    "flooded[0].gm_damaged_m": -0.4169227377305056,
+    "flooded[0].flooded_volume_m3": 2152.918032786885,
+    "flooded[0].small_angle_heel_deg": null,
+    "flooded[0].small_angle_differs_more_than_5pct": null,
+    "flooded[0].swept_to_deg": 0.0
+   }
+  },
+  {
+   "label": "twin pontoons, LCG forward, four unequal tanks",
+   "arguments": {
+    "pontoon": "twin",
+    "columns_m": [
+     14,
+     12,
+     70,
+     56,
+     34
+    ],
+    "pontoon_m": [
+     14,
+     9
+    ],
+    "draft_m": 18,
+    "weight_t": 20000,
+    "kg_m": 15,
+    "lcg_m": 1.5,
+    "tanks": [
+     {
+      "box_m": [
+       -40,
+       -20,
+       22,
+       34,
+       0.5,
+       8.5
+      ]
+     },
+     {
+      "box_m": [
+       20,
+       40,
+       22,
+       34,
+       0.5,
+       8.5
+      ]
+     },
+     {
+      "box_m": [
+       -40,
+       -20,
+       -34,
+       -22,
+       0.5,
+       8.5
+      ]
+     },
+     {
+      "box_m": [
+       20,
+       40,
+       -34,
+       -22,
+       0.5,
+       8.5
+      ]
+     }
+    ],
+    "compartments": [
+     {
+      "box_m": [
+       -5,
+       5,
+       21,
+       35,
+       0,
+       9
+      ],
+      "permeability": 0.95
+     }
+    ]
+   },
+   "expected": {
+    "intact.displacement_t": 27896.399999999998,
+    "intact.volume_m3": 27215.99999999999,
+    "intact.waterplane_area_m2": 673.529459588997,
+    "intact.kb_m": 6.569838687683416,
+    "intact.bm_trans_m": 19.699053859231405,
+    "intact.bm_long_m": 30.859960342052023,
+    "intact.kg_m": 15,
+    "intact.free_surface_correction_m": 0.0,
+    "intact.free_surface_correction_long_m": 0.0,
+    "intact.gm_trans_m": 11.26889254691482,
+    "intact.gm_long_m": 22.42979902973544,
+    "ballast.required_t": 7896.399999999998,
+    "ballast.usable_t": 7871.999999999999,
+    "ballast.worst_unavailable_tank": "tank 1",
+    "ballast.usable_with_one_unavailable_t": 5903.999999999999,
+    "ballast.margin_with_one_unavailable_t": -1992.3999999999987,
+    "ballast.fill_fraction": 1.0030995934959348,
+    "ballast.sufficient_with_one_unavailable": false,
+    "flooded[0].equilibrium_heel_deg": -5.880335004020889,
+    "flooded[0].draft_m": 19.78125000000001,
+    "flooded[0].trim_by_stern_m": -5.4606360025835174,
+    "flooded[0].gm_damaged_m": 12.256970514870641,
+    "flooded[0].flooded_volume_m3": 1197.0,
+    "flooded[0].small_angle_heel_deg": 5.918739163221815,
+    "flooded[0].small_angle_differs_more_than_5pct": false,
+    "flooded[0].swept_to_deg": 30.0
+   }
+  }
+ ]
+}

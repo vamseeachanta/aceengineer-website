@@ -25,6 +25,7 @@ const guidance = {
   weather_window: ['300 Hs points at fixed steps', 'Never trim, resample or fill', 'forecast margin', 'contingency', 'runs ≥ job duration'],
   cathodic_protection_anode_design: ['DNV-RP-B401', 'ambient seawater', 'breakdown 1 if bare', 'both flanges and bolts', 'No strength or leak check', 'code_values_needed'],
   extreme_wave_height: ['GEV fit to yearly maxima', 'Hs (m)', 'At least 10 years', 'No confidence interval'],
+  semisub_stability: ['Four-column semisub', 'ballast with a tank out', 'flooded heel', 'Weights exclude ballast', 'x0 x1 y0 y1 z0 z1', 'length, width, x and y spacing, top'],
   decline_and_eur: ['Arps (1945)', '≥6 positive months', '0 if shut in', 'No reserves estimate'],
   bsee_production_lookup: ['BSEE OGOR-A', 'bbl', 'Mcf', 'Last year partial', 'zero from no record'],
   pipe_burst: ['API RP 1111 (2009) §4.3.1', 'factor, net pressure and type together', 'No defaults', 'pipeline 0.90, riser 0.75', '0.80 design, 0.90 incidental'],

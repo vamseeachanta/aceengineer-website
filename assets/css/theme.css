@@ -17,8 +17,14 @@
   --teal-deep: #0e7e88;   /* accent rule / worldenergy domain */
   --blue:      #2364aa;   /* emphasis */
   --success-deep: #278537; /* legacy success ground; 4.67:1 with white */
-  --neutral-deep: #79736c; /* legacy neutral ground; 4.69:1 with white */
-  --orange-deep:  #c94a1b; /* legacy brand-orange ground; 4.69:1 with white */
+  --navy-deep: #072c44;
+  --on-navy:   var(--bg);
+  --on-teal:   #063b38;
+  --teal-ink:  #0d7680;  /* small text on tint */
+  --danger:    #9a3b2e;
+  --radius:    10px;
+  --radius-sm: 8px;
+  --shadow:    0 4px 15px rgba(0, 0, 0, .08);
   --warning-deep: #b15b13; /* legacy warning ground; 4.80:1 with white */
   --ink:       #26323a;   /* body text */
   --muted:     #5a6b76;   /* captions / footer */
@@ -30,6 +36,19 @@
   --font-body: Georgia, 'Times New Roman', serif;
   --font-ui:   'Segoe UI', Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Deprecated component names. Keep for one release. */
+  --ace-ink: var(--navy);
+  --ace-body: var(--ink);
+  --ace-muted: var(--muted);
+  --ace-line: var(--hairline);
+  --ace-surface: var(--bg);
+  --ace-surface-alt: var(--tint);
+  --ace-chip: var(--tint);
+  --ace-accent: var(--teal-deep);
+  --ace-radius: var(--radius);
+  --ace-radius-sm: var(--radius-sm);
+  --ace-shadow: var(--shadow);
 }
 
 /* Legal identification inherits the copyright line's type and muted colour. */
@@ -38,15 +57,18 @@
   font-style: normal;
 }
 
-/* ---- Capabilities-focused surfaces opt in via .theme-page ---- */
-.theme-page {
+/* Keep page-specific document and report styles above these defaults.
+ * Bold text inherits the surrounding colour, including on dark backgrounds. */
+body:where(.theme-page) {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
   line-height: 1.55;
 }
-.theme-page h1, .theme-page h2, .theme-page h3 { font-family: var(--font-ui); color: var(--navy); }
-.theme-page b, .theme-page strong { color: var(--navy); }         /* emphasis = navy, not just bold */
+:where(.theme-page) :is(h1, h2, h3) {
+  font-family: var(--font-ui);
+  color: var(--heading-color, var(--navy));
+}
 .theme-page .kicker {
   font-family: var(--font-ui); text-transform: uppercase; letter-spacing: 1.5px;
   font-weight: 700; color: var(--teal-deep); font-size: .8rem; margin: 0 0 6px;
@@ -63,7 +85,7 @@
 .capability-grid::before, .capability-grid::after { display: none; }
 .capability-card {
   display: flex; flex-direction: column; height: 100%; padding: 24px;
-  border: 1px solid var(--hairline); border-radius: var(--ace-radius);
+  border: 1px solid var(--hairline); border-radius: var(--radius);
   background: var(--bg); overflow-wrap: anywhere;
 }
 .capability-card h3 { font-size: 1.4em; margin: 14px 0 10px; }
@@ -77,10 +99,6 @@
 .capability-card code { background: var(--tint); color: var(--ink); }
 .capability-card .capability-warning { color: var(--warning-deep); }
 
-/* Use the standards hero and CTA. Only the light data panel uses .theme-page. */
-.capability-detail .hero-section { padding-bottom: 36px; }
-.capability-detail .section-eyebrow { color: inherit; }
-.capability-detail .hero-subtitle { margin-left: 0; overflow-wrap: anywhere; }
 .capability-detail [data-tone="error"], .callout .capability-warning { font-weight: bold; }
 .capability-data { padding-top: 48px; overflow-wrap: anywhere; }
 .capability-data .capability-actions { margin-bottom: 24px; }
@@ -121,19 +139,6 @@
   color: var(--ink);
 }
 
-/* Prose links inside a theme surface. Without this they fall through to the Bootstrap
- * theme's `a { color: #aea79f }` — a warm tan that lands around 2.3:1 on white, well
- * under WCAG AA's 4.5:1 for body text. Found via the #101 baselines while fixing #109.
- *
- * Scope this to prose. Links with their own treatment (e.g. .btn and .link-quiet)
- * have their own rules. */
-.theme-page main p a:not([class]) {
-  color: var(--navy); text-decoration: underline;
-  text-decoration-color: var(--underline); text-underline-offset: 2px;
-}
-.theme-page main p a:not([class]):hover,
-.theme-page main p a:not([class]):focus { color: var(--teal-deep); }
-
 /* Content links, site-wide.
  *
  * Bootstrap United paints every unscoped link with
@@ -168,7 +173,7 @@ main .cap-hero a:not([class*="btn"]),
 main .report-header a:not([class*="btn"]),
 main .sloshing-header a:not([class*="btn"]),
 main .std-code a:not([class*="btn"]) {
-  color: #fff;
+  color: var(--on-navy);
   text-decoration-color: rgba(255, 255, 255, .5);
 }
 main .hero-section a:not([class*="btn"]):hover,
@@ -179,35 +184,14 @@ main .report-header a:not([class*="btn"]):hover,
 main .sloshing-header a:not([class*="btn"]):hover,
 main .std-code a:not([class*="btn"]):hover { color: var(--teal-lift); }
 
-/* WCAG AA repairs for legacy link and button palettes.
- *
- * `!important` is limited to Bootstrap buttons because two calculator CTAs carry
- * retired-orange inline declarations. The attribute exception keeps the five blog
- * button-links on their intentional white ground and replaces only their retired
- * orange text. Page-local demo/404/rig styles load after the bundle, so those
- * selectors add specificity rather than relying on source order. */
+/* Keep the semantic Bootstrap actions legible on a light surface. */
 .btn-success {
-  color: #fff !important;
+  color: var(--on-navy) !important;
   background-color: var(--success-deep) !important;
   border-color: var(--success-deep) !important;
 }
-.btn-default:not([style*="#e95420" i]) {
-  color: #fff !important;
-  background-color: var(--neutral-deep) !important;
-  border-color: var(--neutral-deep) !important;
-}
-.btn-default[style*="#e95420" i] { color: var(--navy) !important; }
-.btn-primary {
-  color: #fff !important;
-  background-color: var(--orange-deep) !important;
-  border-color: var(--orange-deep) !important;
-}
-main .btn-home {
-  color: #fff;
-  background-color: var(--orange-deep);
-}
 main .live-mode-teaser .cta {
-  color: #fff;
+  color: var(--on-navy);
   background-color: var(--warning-deep);
 }
 main .rig-root td a { color: var(--navy); }
@@ -228,12 +212,12 @@ main .cap-hero a.button.primary {
 
 /* Primary CTA — "Use it for free" */
 .btn-free {
-  display: inline-block; background: var(--teal); color: #063b38;
+  display: inline-block; background: var(--teal); color: var(--on-teal);
   font-family: var(--font-ui); font-weight: 700; letter-spacing: .2px;
   padding: 12px 24px; border-radius: 8px; text-decoration: none;
   border: 1px solid var(--teal-deep);
 }
-.btn-free:hover { background: var(--teal-deep); color: #fff; text-decoration: none; }
+.btn-free:hover { background: var(--teal-deep); color: var(--on-navy); text-decoration: none; }
 .btn-ghost {
   display: inline-block; background: transparent; color: var(--navy);
   font-family: var(--font-ui); font-weight: 600; padding: 12px 22px;
@@ -248,20 +232,20 @@ main .cta-section .scope-invitation a:focus,
 main .demo-cta-section .scope-invitation a,
 main .demo-cta-section .scope-invitation a:hover,
 main .demo-cta-section .scope-invitation a:focus {
-  color: #fff;
+  color: var(--on-navy);
   border-color: rgba(255, 255, 255, .6);
 }
 
 /* Two-layer "lookup on top / rigorous underneath" panel (the iceberg motif) */
 .layers { max-width: 720px; margin: 0 auto; border-radius: 10px; overflow: hidden; border: 1px solid var(--hairline); }
-.layers .surface { background: #f4fbfa; padding: 20px 22px; }
+.layers .surface { background: var(--tint); padding: 20px 22px; }
 .layers .surface .row {
   display: flex; align-items: center; gap: 12px; font-family: var(--font-mono);
   font-size: 1rem; color: var(--navy);
 }
 .layers .surface .row .arrow { color: var(--teal-deep); font-weight: 700; }
 .layers .depth {
-  background: var(--navy); color: #dceaf2; padding: 18px 22px;
+  background: var(--navy); color: var(--on-navy); padding: 18px 22px;
   font-family: var(--font-mono); font-size: .9rem; line-height: 1.5;
 }
 .layers .depth .waterline-note { color: var(--teal-lift); font-family: var(--font-ui); font-size: .78rem;
@@ -269,15 +253,35 @@ main .demo-cta-section .scope-invitation a:focus {
 
 /* Deterministic pipeline strip (monospace flow) */
 .flow {
-  background: #eef5f2; border: 1px solid #cddfd8; border-radius: 6px;
+  background: var(--tint); border: 1px solid var(--hairline); border-radius: 6px;
   padding: 16px 20px; font-family: var(--font-mono); font-size: .95rem;
   line-height: 1.5; color: var(--navy); overflow-x: auto;
 }
 
+.intro-hero { padding: 64px 0 28px; }
+.intro-hero .container { max-width: 860px; }
+.intro-hero h1 { font-size: 2.6em; line-height: 1.15; margin: 0 0 14px; }
+.intro-lead { font-size: 1.15em; max-width: 760px; }
+
+/* Narrow screens need room for long standard names and data labels. */
+@media (max-width: 991px) {
+  .hero-title, .intro-hero h1 { font-size: 2.2em; }
+  .capability-grid { row-gap: 16px; }
+  .capability-card { padding: 18px; }
+}
+@media (max-width: 767px) {
+  .intro-hero { padding-top: 36px; }
+  .hero-title, .intro-hero h1 { font-size: 1.8em; }
+  .hero-subtitle { font-size: 1.1em; }
+  .layers .surface, .layers .depth { padding: 16px; overflow-wrap: anywhere; }
+  .layers .surface .row { margin: 0; flex-wrap: wrap; gap: 6px; }
+  .capability-grid > * { width: 100%; min-width: 0; }
+}
+
 /* Themed nav (navy) */
-.navbar-inverse.theme-nav { background: var(--navy); border: none; }
+.navbar-inverse.theme-nav { background: var(--navy); border: none; font-size: 14px; }
 .navbar-inverse.theme-nav .navbar-nav > li > a { color: #dce7ef; font-family: var(--font-ui); }
-.navbar-inverse.theme-nav .navbar-nav > li > a:hover { color: #fff; }
+.navbar-inverse.theme-nav .navbar-nav > li > a:hover { color: var(--on-navy); }
 /* Keep the full menu behind the existing toggle until it fits beside the logo. */
 @media (min-width: 768px) and (max-width: 1279px) {
   .theme-nav .navbar-header { float: none; }
@@ -288,9 +292,9 @@ main .demo-cta-section .scope-invitation a:focus {
   .theme-nav .navbar-nav > li { float: none; }
 }
 .navbar-inverse.theme-nav .btn-nav-cta {
-  background: var(--teal); color: #063b38; border-radius: 6px; font-weight: 700;
+  background: var(--teal); color: var(--on-teal); border-radius: 6px; font-weight: 700;
 }
-.navbar-inverse.theme-nav .btn-nav-cta:hover { background: #fff; color: var(--navy); }
+.navbar-inverse.theme-nav .btn-nav-cta:hover { background: var(--bg); color: var(--navy); }
 
 /* Home page and samples section */
 .home-page, .samples-page { color: var(--ink); font-family: var(--font-body); }

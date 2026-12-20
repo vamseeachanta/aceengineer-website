@@ -250,10 +250,10 @@ test('About experience wording follows canonical copy without a redundant qualif
   expect(/Over\s+\d+\+\s+years/i.test(story.textContent)).toBe(false);
 });
 
-test('not-found copyright has the shared footer form', () => {
-  const missing = new JSDOM(fs.readFileSync('dist/404.html', 'utf8')).window.document;
-  const canonical = doc.querySelector('footer .text-center p:nth-child(2)').textContent;
-  expect(missing.querySelector('body > footer p').textContent === canonical).toBe(true);
+test.each(['404', 'energy', 'faq'])('%s shares the home footer and copyright', page => {
+  const other = new JSDOM(fs.readFileSync(`dist/${page}.html`, 'utf8')).window.document;
+  const footer = 'body > footer.footer-section';
+  expect(other.querySelector(footer).textContent).toBe(doc.querySelector(footer).textContent);
 });
 
 test.each([

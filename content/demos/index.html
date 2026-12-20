@@ -61,12 +61,6 @@ rootPath: "../"
 
     <style>
         /* Demo Gallery Styles */
-        .demo-hero {
-            background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
-            color: white;
-            padding: 80px 0 60px;
-            margin-top: -20px;
-        }
         .demo-hero h1 {
             font-size: 2.6em;
             font-weight: 700;
@@ -221,36 +215,8 @@ rootPath: "../"
             margin: 0;
         }
 
-        /* CTA */
-        .demo-cta-section {
-            background: linear-gradient(135deg, #2d3436 0%, #4a5568 100%);
-            color: white;
-            padding: 60px 0;
-        }
-        .demo-cta-section h2 {
-            font-size: 2em;
-            font-weight: 700;
-            margin-bottom: 15px;
-        }
-        .demo-cta-section p {
-            font-size: 1.15em;
-            margin-bottom: 25px;
-            opacity: 0.9;
-        }
-        .demo-cta-section .btn-primary {
-            background-color: #b84315;
-            border-color: #b84315;
-            padding: 14px 35px;
-            font-size: 1.1em;
-        }
-        .demo-cta-section .btn-primary:hover {
-            background-color: #a03b12;
-            border-color: #a03b12;
-        }
-
         /* Responsive */
         @media (max-width: 767px) {
-            .demo-hero { padding: 50px 0 40px; }
             .demo-hero h1 { font-size: 1.8em; }
             .demo-hero .lead { font-size: 1.05em; }
             .hero-kpis { gap: 15px; }
@@ -261,14 +227,14 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
     <main id="main">
 
     <!-- Hero -->
-    <section class="demo-hero">
+    <section class="hero-section demo-hero">
         <div class="container">
             <div class="row">
                 <div class="col-md-10 col-md-offset-1 text-center">
@@ -505,7 +471,7 @@ rootPath: "../"
     </section>
 
     <!-- CTA -->
-    <section class="demo-cta-section">
+    <section class="cta-section demo-cta-section">
         <div class="container">
             <div class="row">
                 <div class="col-md-8 col-md-offset-2 text-center">

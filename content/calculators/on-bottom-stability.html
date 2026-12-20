@@ -141,7 +141,7 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -254,7 +254,7 @@ rootPath: "../"
                     <small>No safety class factor (&gamma;<sub>SC</sub>) is applied.</small>
                 </div>
 
-                <div id="additionalResults" style="margin-top: 20px; display: none;">
+                <div id="additionalResults" class="additional-results">
                     <h3 class="h-size-h4">Calculation Details</h3>
                     <table class="table table-bordered">
                         <tr>
@@ -291,7 +291,7 @@ rootPath: "../"
                     No safety class factor &gamma;<sub>SC</sub> is applied: the utilisation is F<sub>H</sub> / (&mu; (W<sub>s</sub> &minus; F<sub>L</sub>)) with a unit factor. Apply the factor for the pipeline's safety class from DNV-RP-F109 before comparing the result with 1.0.
                 </div>
 
-                <p style="color:#666;font-size:.9rem"><strong>Corrected 19 December 2026.</strong> The drag, inertia and lift forces were computed on the steel outer diameter, while the coating was counted in the weight and buoyancy. They now act on the coated diameter (steel diameter + 2 &times; coating thickness). For the default inputs F<sub>H</sub> rises from 120.65 to 124.45 N/m, F<sub>L</sub> from 37.34 to 38.03 N/m, and the utilisation from 31.6 % to 32.7 %. The page also did not say that no safety class factor &gamma;<sub>SC</sub> is applied; it now does. The default case is still below 1.0 with a unit factor, so its conclusion does not change, but results near 1.0 should be rechecked.</p>
+                <p class="reference-note"><strong>Corrected 19 December 2026.</strong> The drag, inertia and lift forces were computed on the steel outer diameter, while the coating was counted in the weight and buoyancy. They now act on the coated diameter (steel diameter + 2 &times; coating thickness). For the default inputs F<sub>H</sub> rises from 120.65 to 124.45 N/m, F<sub>L</sub> from 37.34 to 38.03 N/m, and the utilisation from 31.6 % to 32.7 %. The page also did not say that no safety class factor &gamma;<sub>SC</sub> is applied; it now does. The default case is still below 1.0 with a unit factor, so its conclusion does not change, but results near 1.0 should be rechecked.</p>
             </div>
         </div>
 

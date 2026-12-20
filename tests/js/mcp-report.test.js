@@ -42,7 +42,7 @@ test('every successful recorded case produces a self-contained screening report'
     expect(html).toContain('AceEngineer does not certify this result.');
     expect(html).toContain('Inputs supplied by the user');
     expect(html).toContain('provisional');
-    const lead = html.match(/<h1>.*?<\/h1>\s*<p class="lead">(.+?)<\/p>/)[1];
+    const lead = html.match(/<span class="lead">(.+?)<\/span>/)[1];
     expect(lead).not.toMatch(/NaN|Infinity|—|undefined/);
     const checks = TOOLS.find(t => t.name === e.tool).verdicts || [];
     if (checks.some(v => e.result[v.field] != null)) {
@@ -151,7 +151,7 @@ test.each([
   expect(render(envelope)).toBe(draft);
   expect(document.querySelector('main pre, details')).toBeNull();
   expect(document.querySelectorAll('article')).toHaveLength(2);
-  expect(document.querySelector('h1 + .lead + .edition')).not.toBeNull();
+  expect(document.querySelector('header.title + .summary + .edition')).not.toBeNull();
   expect([...document.querySelectorAll('.signoff b')].map(el => el.textContent))
     .toEqual(['Reviewer name', 'Date', 'Decision', 'Comment']);
   const { inputs, result } = envelope;
@@ -288,15 +288,15 @@ test('a failing ratio that rounds to one shows the extra digit throughout the re
   const main = report('pipe_pressure_containment_dnv', { design_pressure_mpa: 30.405 });
   expect(main.querySelector('.lead').textContent).toContain('ratio 1.0002');
   expect(main.querySelector('ol').textContent).toContain('1.0002 > 1');
-  expect(main.querySelector('.tables').textContent).toContain('1.0002');
+  expect(main.querySelector('.pair').textContent).toContain('1.0002');
   const short = report('weather_window', { required_workability_pct: 50.002 });
   expect(short.querySelector('.lead').textContent).toContain('falls short of the required minimum of 50.002 % (ratio 0.99996)');
 });
 
 test('the containment check gives the limit, edition, dimensions and substituted values', () => {
   const main = report('pipe_pressure_containment_dnv');
-  expect(main.querySelector('h1 + .lead').textContent).toBe(
-    'The 25 MPa design pressure is within the maximum allowable operating pressure of 30.4 MPa (ratio 0.8224).');
+  expect(main.querySelector('.lead').textContent).toBe(
+    'The 25 MPa design pressure is within the MAOP of 30.4 MPa (ratio 0.8224).');
   expect(main.querySelector('.edition').textContent).toContain('DNV-OS-F101 2013-10');
   expect(main.querySelector('.edition strong').textContent).toMatch(/DNV-ST-F101 2021-08.*was not checked/);
   const rows = [...main.querySelectorAll('tr')].map(row => [...row.cells].map(cell => cell.textContent));
@@ -343,4 +343,102 @@ test('sling resolves the forces and a lookup states its method without claiming 
   const lease = report('bsee_lease_history', { area: undefined, block: undefined, lease: 'G02756' });
   expect(lease.querySelector('.lead').textContent).toMatch(/never issued lease G02756/);
   expect(lease.textContent).toContain('Calculation steps are not written out');
+});
+
+const plots = require('../../scripts/mcp/report-plots');
+const { sweepData, entryFor } = require('../../scripts/mcp/report-figures');
+
+test('every tool has one plot entry with a stated reason for each plot it leaves out', () => {
+  expect(Object.keys(plots).sort()).toEqual(TOOLS.map(t => t.name).sort());
+  for (const tool of TOOLS) {
+    const entry = plots[tool.name];
+    expect(typeof entry.checked).toBe('function');
+    expect(entry.still).toMatch(/^[a-z].{10,}[^.]$/);
+    const limit = Array.isArray(entry.limit) ? { rows: entry.limit } : entry.limit;
+    if (limit.none) expect(limit.none).toMatch(/^[A-Z].{10,}\.$/);
+    else for (const row of limit.rows) expect([row.name, row.limitName, typeof row.value, typeof row.limit]).toEqual([expect.any(String), expect.any(String), 'function', 'function']);
+    if (entry.sweep.none) expect(entry.sweep.none).toMatch(/^[A-Z].{10,}\.$/);
+    else {
+      expect(Object.hasOwn(tool.inputSchema.properties, entry.sweep.input) || entry.sweep.vary).toBeTruthy();
+      expect(entry.sweep.range || entry.sweep.span).toHaveLength(2);
+    }
+    // A tool with a verdict always has a limit plot to show it.
+    if (tool.verdicts) expect(limit.none).toBeUndefined();
+  }
+  expect(() => entryFor('no_such_tool')).toThrow(/Missing report plot entry/);
+});
+
+test('the summary stands alone in five lines or fewer and every plot has named axes with units', () => {
+  for (const c of cases.filter(c => c.outcome)) {
+    const e = reply(c.tool, c.arguments).result.structuredContent;
+    const html = render(e);
+    expect(render(e)).toBe(html); // the same result gives the same file
+    const { document } = new JSDOM(html).window;
+    const summary = document.querySelector('article > .summary');
+    expect(document.querySelector('header.title').nextElementSibling).toBe(summary);
+    const terms = [...summary.querySelectorAll('dt')].map(dt => dt.textContent);
+    expect(terms.length).toBeLessThanOrEqual(5);
+    expect(terms[0]).toBe('Checked');
+    expect(terms.at(-1)).toBe('Still to check');
+    expect(terms).toContain('Margin');
+    // The result sentence is the tool's own; the other lines are composed here and refer to nothing later.
+    const text = [...summary.querySelectorAll('dd')].filter(dd => !dd.querySelector('.lead')).map(dd => dd.textContent).join(' ');
+    expect(summary.querySelector('.lead').textContent).not.toMatch(/undefined|NaN|Infinity/);
+    expect(text).not.toMatch(/\b(?:see|section|figure|table|page|appendix)\b|undefined|NaN|Infinity/i);
+    for (const svg of document.querySelectorAll('figure svg')) {
+      const titles = [...svg.querySelectorAll('.axis-title')].map(t => t.textContent);
+      expect(titles.length).toBeGreaterThanOrEqual(1);
+      for (const title of titles) expect(title).toMatch(/\(.+\)$|^Target year$/); // a calendar year has no unit
+      expect(svg.textContent).not.toMatch(/NaN|undefined|Infinity/);
+      expect(svg.innerHTML).not.toMatch(/NaN/);
+    }
+    const verdict = document.querySelector('.verdict');
+    expect(['ok', 'fail', 'warn', 'info'].some(s => verdict.classList.contains(s))).toBe(true);
+    expect(verdict.textContent).toMatch(/^(Within limit|Meets minimum|Limit exceeded|Below minimum|Verdict withheld|No verdict given|No limit checked)$/);
+  }
+});
+
+test('the sensitivity curve is the tool itself: it passes through the checked case and marks it', () => {
+  const examples = TOOLS.map(t => reply(t.name, t.example).result.structuredContent);
+  examples.push(withCodeValues('pipe_pressure_containment_dnv', { gamma_m: 1.2 }));
+  for (const e of examples) {
+    const entry = plots[e.tool];
+    if (entry.sweep.none) continue;
+    const tool = TOOLS.find(t => t.name === e.tool);
+    const flat = e.inputs.code_values ? { ...e, result: (({ code, verdicts = [], ...v }) => ({ ...v, ...Object.fromEntries(verdicts.map(x => [x.field, x.value])) }))(e.result.with_supplied_values) } : e;
+    const data = sweepData(entry, tool, flat);
+    expect(data.points).toBeDefined();
+    const at = data.points.find(p => p.x === data.base);
+    expect(at.y).toBeCloseTo(data.checked, 9);
+    expect(data.points.filter(p => p.y !== undefined).length).toBeGreaterThan(10);
+    const svg = new JSDOM(render(e)).window.document.querySelectorAll('figure svg');
+    const sweep = [...svg].at(-1);
+    expect(sweep.querySelector('circle.marker')).not.toBeNull();
+    expect(sweep.textContent).toContain('Checked case');
+  }
+});
+
+test('pass, fail and withheld differ in words and shape as well as colour', () => {
+  const ok = new JSDOM(render(reply('pipe_pressure_containment_dnv', { ...TOOLS.find(t => t.name === 'pipe_pressure_containment_dnv').example }).result.structuredContent)).window.document;
+  const bad = report('stability_weight');
+  const held = report('pipe_pressure_containment_dnv', { design_pressure_mpa: 0.01 });
+  expect(ok.querySelector('.verdict').textContent).toBe('Within limit');
+  expect(ok.querySelector('.verdict circle')).not.toBeNull();
+  expect(bad.querySelector('.verdict').textContent).toBe('Below minimum');
+  expect(bad.querySelector('.verdict path.fail')).not.toBeNull();
+  expect(bad.querySelector('figure path.hatch')).not.toBeNull();
+  expect(bad.querySelector('figure').textContent).toContain('below minimum');
+  expect(held.querySelector('.verdict').textContent).toBe('Verdict withheld');
+  expect(held.querySelector('figure').textContent).toContain('verdict withheld');
+  expect(held.querySelector('.summary').textContent).toMatch(/withheld/);
+});
+
+test('a lookup and a design calculation say why a plot is left out', () => {
+  const lease = report('bsee_lease_history', { area: undefined, block: undefined, lease: 'G02756' });
+  expect(lease.querySelector('figure')).toBeNull();
+  expect(lease.querySelector('.plot-note').textContent).toMatch(/No limit plot\. Record lookup.*No sensitivity plot\. Record lookup/);
+  const anode = report('cathodic_protection_anode_design');
+  expect(anode.querySelectorAll('figure')).toHaveLength(1);
+  expect(anode.querySelector('.figures .plot-note').textContent).toMatch(/^No limit plot\. /);
+  expect(anode.querySelector('.summary').textContent).toContain('The initial case sets the number of anodes.');
 });

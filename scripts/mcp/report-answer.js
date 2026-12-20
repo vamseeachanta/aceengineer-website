@@ -57,12 +57,12 @@ function answer({ tool, inputs: i, result: r, pass }) {
       return `This check needs ${r.values.length} values from your edition. The tool made no calculation.`;
     case 'pipe_pressure_containment_dnv':
       if (pass !== undefined) return check('design pressure', i.design_pressure_mpa, 'MPa',
-        'maximum allowable operating pressure', r.maop_mpa, r.design_pressure_to_maop);
+        'MAOP', r.maop_mpa, r.design_pressure_to_maop);
       break;
     case 'sn_fatigue_life':
       return `Miner damage of ${n(r.miner_damage_over_design_life, r.allowable_damage)} over ${n(i.design_life_years)} years `
         + `${pass ? 'is within' : 'exceeds'} the limit of ${n(r.allowable_damage, r.miner_damage_over_design_life)} `
-        + `(ratio ${n(r.miner_damage_over_design_life / r.allowable_damage)}), giving a fatigue life of ${n(r.fatigue_life_years)} years.`;
+        + `(ratio ${n(r.miner_damage_over_design_life / r.allowable_damage)}); fatigue life ${n(r.fatigue_life_years)} years.`;
     case 'sling_tension':
       return `Each leg carries ${n(r.tension_per_leg_kn)} kN in tension under a ${n(i.load_kn)} kN load at ${n(i.angle_from_vertical_deg)}° from vertical.`;
     case 'bsee_lease_history': {

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 
-// Build a local, printable report from a saved reply. Never run the calculation here.
+// Build a local, printable report from a saved reply. Numbers and verdicts come
+// from the verified reply; only the sensitivity plot reruns the tool locally.
 const fs = require('node:fs');
 const path = require('node:path');
 const { readEnvelope, provisionalProblem, verifyRecord } = require('./mcp-review');
@@ -10,6 +11,7 @@ const { CHECK_UNITS, WITHHELD_WARNING } = require('../mcp-server/unit-check');
 const labels = require('./mcp/report-labels');
 const { number, answer } = require('./mcp/report-answer');
 const steps = require('./mcp/report-steps');
+const { figures, summary, verdict } = require('./mcp/report-figures');
 
 const catalog = new Map(loadTools().map(tool => [tool.name, tool]));
 const theme = fs.readFileSync(path.join(__dirname, '../assets/css/theme.css'), 'utf8');
@@ -153,10 +155,15 @@ function table(rows, columns = ['Value']) {
   if (showLength) header.push('In mm');
   const style = columns.length > 1 ? 'comparison' : 'quantities';
   return `<table class="${style}"><thead><tr>` + header.map(h => `<th scope="col">${escape(h)}</th>`).join('')
-    + '</tr></thead><tbody>\n' + rows.map(([name, symbol, value, unit, mm]) =>
-      `<tr><th scope="row">${escape(name)}</th><td>${notation(symbol)}</td>`
-      + [value].flat().map(v => `<td>${escape(v)}</td>`).join('') + `<td>${escape(unit)}</td>`
-      + (showLength ? `<td>${escape(mm)}</td>` : '') + '</tr>').join('\n') + '\n</tbody></table>';
+    + '</tr></thead><tbody>\n' + rows.map(([name, symbol, value, unit, mm]) => {
+      // A sentence gets the full width beside its name rather than a narrow number column.
+      if (typeof value === 'string' && value.length > 40 && /\s/.test(value)) {
+        return `<tr class="text"><th scope="row">${escape(name)}</th><td colspan="${header.length - 1}">${escape(value)}</td></tr>`;
+      }
+      return `<tr><th scope="row">${escape(name)}</th><td>${notation(symbol)}</td>`
+        + [value].flat().map(v => `<td>${escape(v)}</td>`).join('') + `<td>${escape(unit)}</td>`
+        + (showLength ? `<td>${escape(mm)}</td>` : '') + '</tr>';
+    }).join('\n') + '\n</tbody></table>';
 }
 
 function series(title, headings, rows, maxRows = 4, introduction = '') {
@@ -247,8 +254,7 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
   }
   const supplied = fields(given);
   const calculated = fields(totals, pass === false);
-  const dense = code_values || supplied.length + calculated.length > 21 || tool === 'cost_scope_crosscheck' || tool === 'pipe_wall_thickness';
-  return `${code_values ? codeValues(code_values) + '\n' : ''}<div class="${dense ? 'pair' : 'tables'}">
+  return `${code_values ? codeValues(code_values) + '\n' : ''}<div class="pair">
 ${section('Inputs supplied by the user', table(supplied))}
 ${section(code_values ? 'Results with supplied values' : 'Results', table(calculated))}
 </div>
@@ -323,9 +329,12 @@ function renderReport(text) {
   const e = reportView(saved, catalog.get(tool));
   const title = catalog.get(tool).title
     .replace(/ \((?:DNV-[^)]+|API RP 1111|PIANC WG33|static equilibrium)\)$/, '');
-  const stamp = page => `<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft</span>
-    <span>${escape(review.digest.slice(7, 19))} &nbsp; / &nbsp; ${page} of 2</span><span>${escape(review.status)}</span></div>`;
+  const stamp = `<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft calculation report</span>
+    <span>${escape(review.digest.slice(7, 19))}</span><span>${escape(review.status)}</span></div>`;
   const compact = e.inputs.code_values || ['sn_fatigue_life', 'pipe_wall_thickness', 'cost_scope_crosscheck'].includes(tool) || e.warnings.length > 1;
+  const plots = figures(e, catalog.get(tool));
+  // Running footer on paper: the digest prefix and the page count. Only fixed words and hexadecimal digits reach the CSS string.
+  const footer = `AceEngineer draft calculation report · ${review.status} · ${review.digest.slice(7, 19)}`.replace(/[^\w ·.-]/g, '');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -336,22 +345,25 @@ function renderReport(text) {
 <title>${escape(title)} · Draft calculation report</title>
 <style>
 ${palette}
-${styles}</style>
+${styles}
+@page { @bottom-left { content: "${footer}"; } @bottom-right { content: "Page " counter(page) " of " counter(pages); } }
+</style>
 </head>
 <body>
 <main>
 <article${compact ? ' class="compact"' : ''}>
-${stamp(1)}
-<h1>${escape(title)}</h1>
-<p class="lead">${escape(answer(e))}${e.inputs.code_values ? ' This result uses the supplied code values.' : ''}</p>
+${stamp}
+<header class="title"><h1>${escape(title)}</h1>${verdict(e, plots.limits)}</header>
+${summary(e, answer(e), plots)}
 ${basis(e)}
 <p class="notice">${escape(e.notice)} AceEngineer does not certify this result.</p>
 ${suppliedNotice(e)}
+${plots.html}
 ${calculation(e)}
 ${e.warnings.length ? section('Warnings', list(e.warnings)) : '<p class="warnings">No additional warnings.</p>'}
 </article>
 <article class="basis">
-${stamp(2)}
+${stamp}
 ${methodBlock(e)}
 ${references(e)}
 ${section('Assumptions', list(e.assumptions))}

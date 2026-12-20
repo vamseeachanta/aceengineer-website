@@ -46,7 +46,9 @@
   --ace-radius-sm: var(--radius-sm);
   --ace-shadow: var(--shadow);
 }
-* { box-sizing: border-box; }
+/* One accent colour. Status colours always come with a word and a shape. */
+:root { --accent: var(--teal-deep); --pass: var(--success-deep); --fail: var(--danger); --warn: var(--warning-deep); }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body {
   margin: 0;
   background: var(--tint);
@@ -97,7 +99,7 @@ sub, sup { line-height: 0; }
 .notice { padding: .55em .8em; border-left: 3px solid var(--navy); background: var(--tint); }
 .reference, .warnings, .notice { font-size: .96em; }
 .warnings { margin-top: 1em; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5em; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5em; }
 section { min-width: 0; }
 table {
   width: 100%;
@@ -114,11 +116,13 @@ thead th { font-weight: bold; color: var(--muted); }
 .quantities :is(th, td):nth-child(4) { width: 12%; padding-left: 1.3em; }
 .quantities :is(th, td):nth-child(5) { width: 13%; }
 .series th, .series td { text-align: left; }
+.quantities tr.text td { text-align: left; font-size: .92em; color: var(--muted); }
 .series th:last-child { width: 37%; }
 .comparison :is(th, td):nth-child(n+3):not(:last-child) { text-align: right; white-space: nowrap; }
 .comparison :is(th, td):last-child { padding-left: 1em; }
 .pair table { font-size: .89em; }
 .pair thead th { white-space: nowrap; }
+.pair td { overflow-wrap: normal; }
 .pair .quantities :is(th, td):nth-child(4) { padding-left: .4em; width: auto; }
 .signoff { display: grid; grid-template-columns: 2fr 1fr 1.5fr; gap: 0 1.4em; }
 .signoff div { min-height: 14mm; border-bottom: 1px solid var(--muted); padding-top: .3em; }
@@ -126,42 +130,144 @@ thead th { font-weight: bold; color: var(--muted); }
 .signoff b { display: block; margin-bottom: .25em; }
 .digest, .source { margin-top: 1em; font-size: .85em; color: var(--muted); }
 code { font: 1em var(--font-mono); }
+header.title { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; }
+header.title h1 { margin-bottom: .3em; }
+.verdict {
+  flex: none;
+  margin: 0;
+  padding: .22em .65em .22em .5em;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  font: bold .95em/1.2 var(--font-ui);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.verdict svg { width: .9em; height: .9em; margin-right: .4em; vertical-align: -.05em; }
+.verdict.ok { color: var(--pass); }
+.verdict.fail { color: var(--fail); background: #f8ecea; }
+.verdict.warn { color: var(--warn); background: #fbf0e6; border-style: dashed; }
+.verdict.info { color: var(--muted); border-style: dotted; }
+.summary { margin: .2em 0 .7em; padding: .45em .8em .5em; border: 1px solid var(--hairline); border-left: 4px solid var(--accent); }
+.summary h2 { margin: 0 0 .25em; border: 0; padding: 0; color: var(--accent); font-size: .85em; text-transform: uppercase; letter-spacing: .1em; }
+.summary dl { margin: 0; font-family: var(--font-ui); font-size: .88em; }
+.summary dl div { display: grid; grid-template-columns: 6.4em 1fr; gap: .5em; padding: .08em 0; }
+.summary dt { color: var(--muted); font-weight: bold; }
+.summary dd { margin: 0; }
+.summary .lead { font: inherit; color: var(--navy); }
+.figures { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2em; margin: .6em 0 .2em; align-items: start; }
+figure { margin: 0; break-inside: avoid; }
+figure svg { display: block; width: 100%; height: auto; font-family: var(--font-ui); }
+figcaption { font: .8em/1.3 var(--font-ui); color: var(--muted); margin-top: .2em; }
+figcaption b { color: var(--ink); }
+.plot-note { font: .85em/1.35 var(--font-ui); color: var(--muted); }
+.figures .plot-note { margin: 2em 0 0; padding: .6em .8em; border: 1px dashed var(--hairline); }
+svg .tick { font-size: 9.5px; fill: var(--muted); }
+svg .label { font-size: 10px; fill: var(--ink); }
+svg .strong { font-weight: bold; }
+svg .muted { fill: var(--muted); }
+svg .halo { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+svg .axis-title { font-size: 10px; font-weight: bold; fill: var(--ink); }
+svg .grid { stroke: var(--hairline); stroke-width: .6; }
+svg .axis, svg .tickmark { stroke: var(--ink); stroke-width: 1; fill: none; }
+svg .curve { stroke: var(--accent); stroke-width: 2.2; fill: none; stroke-linejoin: round; }
+svg .limit-line { stroke: var(--ink); stroke-width: 1.3; stroke-dasharray: 5 3; fill: none; }
+svg .marker { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5; }
+svg .ok, svg .ok-fill { fill: var(--pass); }
+svg .fail, svg .fail-fill { fill: var(--fail); }
+svg .warn, svg .warn-fill { fill: var(--warn); }
+svg .info, svg .info-fill { fill: var(--accent); }
+svg .bar.ok-fill, svg .bar.info-fill { fill-opacity: .8; }
+svg .bar.warn-fill { fill-opacity: .55; }
+svg .hatch { stroke: var(--bg); stroke-width: 1.6; fill: none; }
+svg .bar.fail-fill { fill-opacity: 1; }
+svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink); stroke-width: .8; }
 @media screen and (max-width: 680px) {
+  .figures { display: block; }
+  figure + figure { margin-top: 1em; }
+  header.title { display: block; }
+  .verdict { display: inline-block; margin-bottom: .6em; }
+  .summary dl div { grid-template-columns: 1fr; gap: 0; padding: .2em 0; }
   .pair { display: block; }
   article { margin: 0 0 1em; }
   .stamp { font-size: .73em; }
   table { font-size: .8em; }
   .quantities :is(th, td):nth-child(4) { padding-left: .25em; }
 }
-@page { margin: 13mm 14mm; }
+@page {
+  margin: 12mm 14mm 13mm;
+  @bottom-left { font: 7pt Helvetica, Arial, sans-serif; color: #5a6b76; }
+  @bottom-right { font: 7pt Helvetica, Arial, sans-serif; color: #5a6b76; }
+}
 @media print {
   body { background: white; font-size: 10pt; line-height: 1.24; }
   article { margin: 0; max-width: none; padding: 0; }
-  article + article { break-before: page; }
+  article + article .stamp { display: none; }
+  .summary { break-inside: avoid; }
   tr, li, p, section { break-inside: avoid; }
+  .pair section, section:has(> table.series), section:has(> ol) { break-inside: auto; }
   [hidden] { display: none; }
   .compact :is(td, th) { padding-block: .17em; }
   .compact h2 { margin-top: .8em; }
   .pair .quantities td:is(:nth-child(2), :nth-child(4)) { white-space: nowrap; }
-  .compact .pair { grid-template-columns: 1fr 1.15fr; }
+  .compact .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .pair .quantities tr.text td { white-space: normal; }
   .compact .pair :is(td, th) { padding-block: .12em; }
   .basis { font-size: 9.5pt; line-height: 1.21; }
   .basis h2 { margin: .85em 0 .35em; }
   .basis li { margin-bottom: .18em; }
 }
+
+@page { @bottom-left { content: "AceEngineer draft calculation report · provisional · 28ba35c61348"; } @bottom-right { content: "Page " counter(page) " of " counter(pages); } }
 </style>
 </head>
 <body>
 <main>
 <article>
-<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft</span>
-    <span>28ba35c61348 &nbsp; / &nbsp; 1 of 2</span><span>provisional</span></div>
-<h1>Pipe pressure containment</h1>
-<p class="lead">The 25 MPa design pressure is within the maximum allowable operating pressure of 30.4 MPa (ratio 0.8224).</p>
+<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft calculation report</span>
+    <span>28ba35c61348</span><span>provisional</span></div>
+<header class="title"><h1>Pipe pressure containment</h1><p class="verdict ok"><svg viewBox="0 0 12 12" aria-hidden="true"><circle class="ok" cx="6" cy="6.4" r="4.25"/></svg>Within limit</p></header>
+<section class="summary" aria-labelledby="summary-title"><h2 id="summary-title">Executive summary</h2><dl>
+<div><dt>Checked</dt><dd>Pressure containment of a 323.9 mm × 19.05 mm pipe, safety class normal.</dd></div>
+<div><dt>Result</dt><dd><span class="lead">The 25 MPa design pressure is within the MAOP of 30.4 MPa (ratio 0.8224).</span></dd></div>
+<div><dt>Margin</dt><dd>Design pressure is 5.399 MPa (17.76 %) below the MAOP.</dd></div>
+<div><dt>Governs</dt><dd>The MAOP is the only limit this tool checks.</dd></div>
+<div><dt>Still to check</dt><dd>The later edition and collapse, local buckling and combined loading.</dd></div>
+</dl></section>
 <p class="edition">Follows DNV-OS-F101 2013-10. <strong>A later edition (DNV-ST-F101 2021-08, amended 2021-12) exists and was not checked.</strong></p>
 <p class="notice">Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.</p>
 
-<div class="tables">
+<div class="figures"><figure><svg viewBox="0 0 360 214" role="img" aria-labelledby="figure-1"><title id="figure-1">Result against limit</title>
+<line class="grid" x1="14" y1="22" x2="14" y2="182"/><line class="tickmark" x1="14" y1="182" x2="14" y2="186"/><text class="tick" x="14" y="196" text-anchor="middle">0</text>
+<line class="grid" x1="124.7" y1="22" x2="124.7" y2="182"/><line class="tickmark" x1="124.7" y1="182" x2="124.7" y2="186"/><text class="tick" x="124.7" y="196" text-anchor="middle">0.5</text>
+<line class="grid" x1="235.3" y1="22" x2="235.3" y2="182"/><line class="tickmark" x1="235.3" y1="182" x2="235.3" y2="186"/><text class="tick" x="235.3" y="196" text-anchor="middle">1</text>
+<line class="grid" x1="346" y1="22" x2="346" y2="182"/><line class="tickmark" x1="346" y1="182" x2="346" y2="186"/><text class="tick" x="346" y="196" text-anchor="middle">1.5</text>
+<line class="axis" x1="14" y1="182" x2="346" y2="182"/>
+<line class="limit-line" x1="235.3" y1="16" x2="235.3" y2="182"/><text class="label strong" x="235.3" y="13" text-anchor="middle">Limit</text>
+<text class="label strong halo" x="14" y="83">Design pressure</text>
+<text class="label halo" x="14" y="96">25 MPa against MAOP 30.4 MPa</text>
+<rect class="bar ok-fill" x="14" y="102" width="182" height="14"/>
+<circle class="ok" cx="196" cy="109" r="4.25"/>
+<text class="label halo" x="14" y="129">Ratio 0.8224, within limit</text>
+<text class="axis-title" x="180" y="210" text-anchor="middle">Result divided by its limit (dimensionless)</text></svg><figcaption><b>Figure 1.</b> Saved result against its limit. A hatched bar does not meet its limit.</figcaption></figure>
+<figure><svg viewBox="0 0 360 214" role="img" aria-labelledby="figure-2"><title id="figure-2">Maximum allowable operating pressure against nominal wall thickness</title>
+<line class="grid" x1="50" y1="182" x2="346" y2="182"/><text class="tick" x="46" y="185.5" text-anchor="end">0</text>
+<line class="grid" x1="50" y1="150.8" x2="346" y2="150.8"/><text class="tick" x="46" y="154.3" text-anchor="end">10</text>
+<line class="grid" x1="50" y1="119.6" x2="346" y2="119.6"/><text class="tick" x="46" y="123.1" text-anchor="end">20</text>
+<line class="grid" x1="50" y1="88.4" x2="346" y2="88.4"/><text class="tick" x="46" y="91.9" text-anchor="end">30</text>
+<line class="grid" x1="50" y1="57.2" x2="346" y2="57.2"/><text class="tick" x="46" y="60.7" text-anchor="end">40</text>
+<line class="grid" x1="50" y1="26" x2="346" y2="26"/><text class="tick" x="46" y="29.5" text-anchor="end">50</text>
+<line class="tickmark" x1="119.3" y1="182" x2="119.3" y2="186"/><text class="tick" x="119.3" y="196" text-anchor="middle">15</text>
+<line class="tickmark" x1="216.5" y1="182" x2="216.5" y2="186"/><text class="tick" x="216.5" y="196" text-anchor="middle">20</text>
+<line class="tickmark" x1="313.6" y1="182" x2="313.6" y2="186"/><text class="tick" x="313.6" y="196" text-anchor="middle">25</text>
+<path class="axis" d="M50 22V182H346"/>
+<path class="limit-line" d="M50 104L57.4 104L64.8 104L72.2 104L79.6 104L87 104L94.4 104L101.8 104L109.2 104L116.6 104L124 104L131.4 104L138.8 104L146.2 104L153.6 104L161 104L168.4 104L175.8 104L183.2 104L190.6 104L198 104L205.4 104L212.8 104L220.2 104L227.6 104L235 104L242.4 104L249.8 104L257.2 104L264.6 104L272 104L279.4 104L286.8 104L294.2 104L301.6 104L309 104L316.4 104L323.8 104L331.2 104L338.6 104L346 104"/>
+<text class="label halo" x="346" y="99" text-anchor="end">Design pressure 25 MPa</text>
+<path class="curve" d="M50 134.4L57.4 132.1L64.8 129.8L72.2 127.5L79.6 125.1L87 122.8L94.4 120.5L101.8 118.1L109.2 115.8L116.6 113.4L124 111L131.4 108.7L138.8 106.3L146.2 103.9L153.6 101.6L161 99.2L168.4 96.8L175.8 94.4L183.2 92L190.6 89.6L198 87.2L205.4 84.7L212.8 82.3L220.2 79.9L227.6 77.5L235 75L242.4 72.6L249.8 70.1L257.2 67.7L264.6 65.2L272 62.7L279.4 60.3L286.8 57.8L294.2 55.3L301.6 52.8L309 50.3L316.4 47.8L323.8 45.3L331.2 42.8L338.6 40.3L346 37.8"/>
+<circle class="marker" cx="198" cy="87.2" r="4.5"/>
+<text class="label strong halo" x="191" y="78.2" text-anchor="end">Checked case: 30.4 MPa</text>
+<text class="axis-title" x="6" y="14">Maximum allowable operating pressure (MPa)</text>
+<text class="axis-title" x="198" y="210" text-anchor="middle">Nominal wall thickness (mm)</text></svg><figcaption><b>Figure 2.</b> Recalculated with the same tool; other inputs as checked. The dot marks the checked case.</figcaption></figure></div>
+<div class="pair">
 <section><h2>Inputs supplied by the user</h2>
 <table class="quantities"><thead><tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Value</th><th scope="col">Unit</th><th scope="col">In mm</th></tr></thead><tbody>
 <tr><th scope="row">Outside diameter</th><td>D</td><td>0.3239</td><td>m</td><td>323.9</td></tr>
@@ -191,8 +297,8 @@ code { font: 1em var(--font-mono); }
 <p class="warnings">No additional warnings.</p>
 </article>
 <article class="basis">
-<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft</span>
-    <span>28ba35c61348 &nbsp; / &nbsp; 2 of 2</span><span>provisional</span></div>
+<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft calculation report</span>
+    <span>28ba35c61348</span><span>provisional</span></div>
 <section><h2>Calculation</h2>
 <ol><li><b>Diameter ratio</b><span>D/t = 323.9 / 19.05 = 17</span></li>
 <li><b>Minimum wall</b><span>t₁ = t (1 − δ/100) − t<sub>corr</sub> = 19.05 × (1 − 12.5/100) − 3 = 13.67 mm</span></li>

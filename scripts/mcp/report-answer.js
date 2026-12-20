@@ -145,6 +145,10 @@ function answer({ tool, inputs: i, result: r, pass }) {
       return `${gm} With ${b.worst_unavailable_tank} unavailable, ${n(b.usable_with_one_unavailable_t)} t of ballast is usable `
         + `against ${n(b.required_t)} t required.`;
     }
+    case 'extreme_wave_height': {
+      const levels = r.return_levels.map(l => `${n(l.hs_m)} m at ${l.return_period_years} years`).join(', ');
+      return `The fitted return levels are ${levels}; no confidence interval is given.`;
+    }
     case 'cash_flow_value': {
       const npv = `The net present value is ${n(r.npv)} at ${n(i.discount_rate_percent)} % per year`;
       const irr = Number.isFinite(r.irr_annual) ? `; the rate of return is ${n(r.irr_annual * 100)} % per year` : '';

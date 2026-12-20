@@ -64,7 +64,7 @@ Result:
     {
       "field": "log10_a2",
       "unit": "dimensionless",
-      "meaning": "Base-10 logarithm of the curve constant of the second slope, for stress in MPa. Used only to check that the two slopes meet",
+      "meaning": "Base-10 logarithm of the curve constant of the second slope, for stress in MPa. Used below the knee stress; it must meet the first slope within 0.02",
       "ordinary_range": [
         12,
         20
@@ -110,7 +110,7 @@ Result:
       "our_value": 25
     }
   ],
-  "formulas": "log10 N = log10 a - m log10 S, with one slope change where the two slopes meet, or one slope in free corrosion. Above the reference thickness S is multiplied by (t / t_ref)^k. Damage is the sum of n / N.",
+  "formulas": "log10 N = log10 a - m log10 S: log10_a1 and m1 at and above the knee stress of the first slope at slope_change_cycles, log10_a2 and m2 below it, or one slope in free corrosion. Above the reference thickness S is multiplied by (t / t_ref)^k. Damage is the sum of n / N.",
   "kept_from_our_method": [
     "No cap for low-cycle fatigue is applied, and a stress range with fewer than 1e4 allowable cycles is refused.",
     "There is no fatigue limit: the second slope continues to the lowest stress range."

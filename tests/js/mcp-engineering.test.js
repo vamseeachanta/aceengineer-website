@@ -98,11 +98,42 @@ test('empty bins cannot trigger the low-cycle screen, but one actual cycle can',
   expect(() => withBin(1)).toThrow(/low-cycle/);
 });
 
-test('the reported second slope explains the continuous knee used in the port', () => {
+// PRO-131 (#437): below the knee stress the second segment takes the table value of log a2, as digitalmodel
+// main does since digitalmodel #5456. Anchoring it at the knee of the first segment gave lives up to 0.15 % long.
+test('below the knee the second segment uses the table value of log a2', () => {
   const { result, assumptions } = fatigue.compute({ ...fatigue.example, detail_class: 'D',
     stress_histogram: [{ stress_range_mpa: 30, cycles: 1000 }] });
   expect(result.sn_curve.log10_a2).toBe(15.606);
-  expect(assumptions.join(' ')).toMatch(/continuous.*knee.*log10_a2/i);
-  const knee = 10 ** ((12.164 - 7) / 3);
-  expect(result.bins[0].allowable_cycles / (1e7 * (knee / 30) ** 5)).toBeCloseTo(1, 12);
+  expect(assumptions.join(' ')).toMatch(/knee stress.*log10_a2 - m2 log10 S/i);
+  // DNV-RP-C203 (2011) Table 2-1, class D in air: log N = 15.606 - 5 log S.
+  expect(result.bins[0].allowable_cycles / 10 ** (15.606 - 5 * Math.log10(30))).toBeCloseTo(1, 12);
+  const anchored = 1e7 * (10 ** ((12.164 - 7) / 3) / 30) ** 5;
+  expect(result.bins[0].allowable_cycles).toBeLessThan(anchored);
+});
+
+test.each([
+  ['D', 'seawater_cp', 11.764, 15.606, 6],
+  ['F', 'air', 11.855, 15.091, 7],
+  ['W3', 'seawater_cp', 10.570, 13.617, 6],
+])('class %s in %s: each segment gives its own table value', (cls, env, logA1, logA2, logKnee) => {
+  const knee = 10 ** ((logA1 - logKnee) / 3);
+  const at = s => fatigue.compute({ ...fatigue.example, detail_class: cls, environment: env,
+    stress_histogram: [{ stress_range_mpa: s, cycles: 1000 }] }).result.bins[0].allowable_cycles;
+  expect(at(knee * 1.01) / 10 ** (logA1 - 3 * Math.log10(knee * 1.01))).toBeCloseTo(1, 12);
+  expect(at(knee * 0.99) / 10 ** (logA2 - 5 * Math.log10(knee * 0.99))).toBeCloseTo(1, 12);
+});
+
+test('above the knee nothing changes: class D at 68.95 MPa and 300,000 cycles a year lasts 14.83 years', () => {
+  const { result } = fatigue.compute({ ...fatigue.example, detail_class: 'D',
+    stress_histogram: [{ stress_range_mpa: 68.95, cycles: 300000 }] });
+  expect(result.fatigue_life_years).toBeCloseTo(14.83, 2);
+  expect(result.bins[0].allowable_cycles / (10 ** 12.164 / 68.95 ** 3)).toBeCloseTo(1, 12);
+});
+
+test('a supplied log10_a2 is used below the knee through the same path', () => {
+  const own = { ...fatigue.example, detail_class: 'D', stress_histogram: [{ stress_range_mpa: 30, cycles: 1000 }] };
+  const values = Object.entries({ ...fatigue.codeValues.ours(own), log10_a2: 15.596 })
+    .map(([field, value]) => ({ field, value, unit: fatigue.codeValues.fields.find(f => f.field === field).unit }));
+  const { result } = fatigue.compute({ ...own, code_values: { edition: 'other', values } });
+  expect(result.bins[0].allowable_cycles / 10 ** (15.596 - 5 * Math.log10(30))).toBeCloseTo(1, 12);
 });

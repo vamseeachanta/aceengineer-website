@@ -47,6 +47,8 @@ It compares the full value first, then the value as the page displays it. Where 
 
 For review: the table form is the literal standard, and the knee form is digitalmodel's choice. Bringing all three into line needs a decision in digitalmodel, so this pull request makes no change there.
 
+**Update, 20 December 2026 (PRO-131, #437):** digitalmodel #5456 moved digitalmodel to the table form, and the tool follows it. The first fatigue item above no longer applies: the page, the tool and digitalmodel give the same allowable cycles on both segments (within 1e-12 in `tests/js/calculator-parity.test.js`).
+
 ## Regenerating
 
 ```bash

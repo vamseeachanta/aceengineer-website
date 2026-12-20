@@ -607,8 +607,10 @@ test('page 1 lists only missing, assumed and unusual inputs in full and the othe
   expect(rows).toEqual(expect.arrayContaining([
     ['Strength reduction at temperature', 'Assumed'],
     ['Design pressure', 'Missing'],
-    ['Outside diameter', 'Not standard'],
+    ['Nominal wall thickness', 'Not standard'],
   ]));
+  // 323.9 mm is the NPS 12 outside diameter; only the 19.05 mm wall is off the table.
+  expect(rows.map(r => r[0])).not.toContain('Outside diameter');
   expect(one.querySelector('.inputs-note').textContent).toMatch(/Not supplied; the tool used its stated default\./);
   const others = [...one.querySelectorAll('.inputs-note .others')].at(-1).textContent;
   expect(others).toMatch(/^Other inputs as supplied: .*Specified minimum yield strength 448\.0 MPa.*The appendix lists all inputs\.$/);

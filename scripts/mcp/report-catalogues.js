@@ -101,7 +101,7 @@ function pipeSize(tool, inputs) {
   }
   const nps = (exact || sameOd[0] || nearest).nps;
   const neighbours = SIZES.filter(s => s.nps === nps).sort((a, b) => a.wt - b.wt);
-  return { od, wt, standard, words, given, nps, neighbours, source: PIPE_SOURCE };
+  return { od, wt, standard, odStandard: sameOd.length > 0, words, given, nps, neighbours, source: PIPE_SOURCE };
 }
 
 function logTicks(lo, hi) {
@@ -308,7 +308,9 @@ function catalogues(tool, toolDef, inputs) {
   const size = pipeSize(tool, inputs);
   if (size) {
     found.push({
-      key: 'pipe', mark: 'Not standard', keys: [PIPE_FIELDS[tool].od, PIPE_FIELDS[tool].wt].filter(Boolean), title: size.standard ? (size.wt === null ? 'Standard outside diameter' : 'Standard size') : 'Not a standard size', unusual: !size.standard,
+      key: 'pipe', mark: 'Not standard',
+      // A tabulated outside diameter with an untabulated wall marks the wall only.
+      keys: (size.odStandard ? [PIPE_FIELDS[tool].wt] : [PIPE_FIELDS[tool].od, PIPE_FIELDS[tool].wt]).filter(Boolean), title: size.standard ? (size.wt === null ? 'Standard outside diameter' : 'Standard size') : 'Not a standard size', unusual: !size.standard,
       words: size.words, source: size.source, svg: id => pipePlot(size, id), height: 112,
       appendix: {
         title: `Standard sizes at ${npsText(size.nps)}`,

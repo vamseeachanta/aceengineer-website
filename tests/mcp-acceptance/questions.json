@@ -1571,6 +1571,153 @@
   },
   {
     "id": "Q43",
+    "question": "An invented four-column semisubmersible has 12 m by 12 m columns at 60 m by 60 m centres, 36 m high, on a ring pontoon 12 m wide and 8 m high, floating at 20 m draft with 23000 t at KG 24 m and LCG 0 m before ballast. It has eight 16 m by 11 m by 7 m pontoon tanks, 98 % usable, and a 2 m long void at mid-length of the port pontoon, 95 % permeable. What is the intact GM, and how far does it heel with that void flooded?",
+    "tools": [
+      "semisub_stability"
+    ],
+    "recorded": [
+      {
+        "name": "semisub_stability",
+        "arguments": {
+          "pontoon": "ring",
+          "columns_m": [
+            12,
+            12,
+            60,
+            60,
+            36
+          ],
+          "pontoon_m": [
+            12,
+            8
+          ],
+          "draft_m": 20,
+          "weight_t": 23000,
+          "kg_m": 24,
+          "lcg_m": 0,
+          "tanks": [
+            {
+              "box_m": [
+                -35,
+                -19,
+                24.5,
+                35.5,
+                0.5,
+                7.5
+              ],
+              "usable_fraction": 0.98
+            },
+            {
+              "box_m": [
+                -17,
+                -1,
+                24.5,
+                35.5,
+                0.5,
+                7.5
+              ],
+              "usable_fraction": 0.98
+            },
+            {
+              "box_m": [
+                1,
+                17,
+                24.5,
+                35.5,
+                0.5,
+                7.5
+              ],
+              "usable_fraction": 0.98
+            },
+            {
+              "box_m": [
+                19,
+                35,
+                24.5,
+                35.5,
+                0.5,
+                7.5
+              ],
+              "usable_fraction": 0.98
+            },
+            {
+              "box_m": [
+                -35,
+                -19,
+                -35.5,
+                -24.5,
+                0.5,
+                7.5
+              ],
+              "usable_fraction": 0.98
+            },
+            {
+              "box_m": [
+                -17,
+                -1,
+                -35.5,
+                -24.5,
+                0.5,
+                7.5
+              ],
+              "usable_fraction": 0.98
+            },
+            {
+              "box_m": [
+                1,
+                17,
+                -35.5,
+                -24.5,
+                0.5,
+                7.5
+              ],
+              "usable_fraction": 0.98
+            },
+            {
+              "box_m": [
+                19,
+                35,
+                -35.5,
+                -24.5,
+                0.5,
+                7.5
+              ],
+              "usable_fraction": 0.98
+            }
+          ],
+          "compartments": [
+            {
+              "box_m": [
+                -1,
+                1,
+                24,
+                36,
+                0,
+                8
+              ],
+              "permeability": 0.95
+            }
+          ]
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "semisub_stability.result.intact.gm_trans_m",
+        "value": 4.597531865043761,
+        "unit": "m",
+        "tolerance": 0.01
+      },
+      {
+        "source": "semisub_stability.result.flooded.0.equilibrium_heel_deg",
+        "value": -2.2216952740969065,
+        "unit": "deg",
+        "tolerance": 0.01
+      }
+    ]
+  },
+  {
+    "id": "Q44",
     "question": "An invented semisubmersible in deep water has two side pontoons 72 m by 12 m and two cross pontoons 12 m by 48 m, from 20 m to 12 m below still water, and four 12 m square columns centred 30 m off both centre lines that rise to 16 m above still water. It weighs 30,700.8 t with 12,000 t heave added mass. No damping is known. Give its heave natural period, the period at which the heave force cancels, and the heave RAO at its natural period.",
     "tools": [
       "semisub_heave"

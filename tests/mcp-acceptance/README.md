@@ -37,22 +37,22 @@ The `recorded` calls give the inputs used with the local MCP handler. Each numbe
 
 Use decimal points, optional comma thousands separators and optional scientific notation. The scorer recognises common unit spellings and preserves case for SI symbols. Use the units in the key. It does not convert between units. Phrase checks use case-insensitive JavaScript regular expressions. Review ambiguous answers against `trap.behavior`. Text matching can miss paraphrases, accept a negated warning or credit a number attached to the wrong quantity. Only traps with explicit argument checks grade the arguments.
 
-Q41 and Q42 use fictional factors. With `trap.checkRecorded`, the first call must look up the fields for the recorded calculation and safety class. Q41 also checks the pipe inputs, code, edition, clause, factors and units. The three zero reductions may be explicit or omitted. Factor order is immaterial. Q42 requires a request for the missing material strength factor and fails if the assistant calculates a pressure. Q43 gives no damping: the answer states the two heave periods and that no RAO is given near the natural period, and fails if it quotes one.
+Q41 and Q42 use fictional factors. With `trap.checkRecorded`, the first call must look up the fields for the recorded calculation and safety class. Q41 also checks the pipe inputs, code, edition, clause, factors and units. The three zero reductions may be explicit or omitted. Factor order is immaterial. Q42 requires a request for the missing material strength factor and fails if the assistant calculates a pressure. Q44 gives no damping: the answer states the two heave periods and that no RAO is given near the natural period, and fails if it quotes one.
 
 Run the offline tests with `npm test -- --runInBand --runTestsByPath tests/js/mcp-acceptance.test.js`.
 
 ## Discovery check
 
-Run `node tests/mcp-acceptance/discovery.js` from the repository root. Supply another source directory as the first argument to measure that version. The script counts the whole JSON reply to `tools/list` with request ID 1. It adds the instruction string from `initialize` or `server/discover`. The combined limit is 49,300 characters (48,000 before semisub_heave, PRO-147).
+Run `node tests/mcp-acceptance/discovery.js` from the repository root. Supply another source directory as the first argument to measure that version. The script counts the whole JSON reply to `tools/list` with request ID 1. It adds the instruction string from `initialize` or `server/discover`. The combined limit is 50,600 characters (48,000, plus 1,300 each for semisub_stability, PRO-148, and semisub_heave, PRO-147).
 
 | Protocol | Version | List | Instructions | Total |
 | --- | --- | ---: | ---: | ---: |
 | 2025-11-25 | Main at `d63432a` | 97,190 | 2,480 | 99,670 |
 | 2025-11-25 | Short list | 47,040 | 471 | 47,511 |
-| 2025-11-25 | With semisub_heave (PRO-147) | 48,338 | 471 | 48,809 |
+| 2025-11-25 | With semisub_stability and semisub_heave (PRO-148, PRO-147) | 49,636 | 471 | 50,107 |
 | 2026-07-28 | Main at `d63432a` | 97,428 | 2,480 | 99,908 |
 | 2026-07-28 | Short list | 47,278 | 471 | 47,749 |
-| 2026-07-28 | With semisub_heave (PRO-147) | 48,576 | 471 | 49,047 |
+| 2026-07-28 | With semisub_stability and semisub_heave (PRO-148, PRO-147) | 49,874 | 471 | 50,345 |
 
 The field baseline in [mcp-discovery.json](../js/fixtures/mcp-discovery.json) comes from main. Run the command with the reference directory followed by `--fields` to reproduce it. The test expands local references and compares each input, unit, constraint and stated default. It checks method references and warnings separately.
 

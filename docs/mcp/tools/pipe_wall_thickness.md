@@ -4,6 +4,8 @@ Units: the outside diameter is read in mm. Pipe sizes from NPS 1/2 (21.3 mm) are
 
 `pipe_wall_thickness` compares the required wall of one straight pipe under internal pressure across ASME B31.1, B31.3, B31.4 and B31.8. Supply `design_pressure_mpa`, `outside_diameter_mm`, `corrosion_allowance_mm`, `mill_undertolerance_fraction` and one block per code: `b31_1` and `b31_3` take the tabulated allowable stress at temperature, E, W and y (with `smts_mpa`); `b31_4` and `b31_8` take the design factor F, joint factor E and, for B31.8, temperature derating T (with `smys_mpa`). Each code returns the pressure design thickness, the nominal wall to order and its stress basis. No edition of B31.1, B31.4 or B31.8 was checked.
 
+Pressure in ksi: between 2 MPa (Class 150) and 4 MPa the reply asks whether `design_pressure_mpa` is in ksi and gives the governing wall for both readings. Up to 2 MPa, where a low pressure is ordinary, it states both readings in `assumptions` without a warning.
+
 Prompt:
 
 > Compare the required wall thickness of a seamless carbon steel pipe with an outside diameter of 323.9 mm, SMYS of 241 MPa and SMTS of 414 MPa at a design pressure of 10 MPa, with a 3 mm corrosion allowance and a mill undertolerance fraction of 0.125, under the four ASME pressure piping codes the tool covers. Use allowable stresses of 118 MPa for the power piping code and 138 MPa for the process piping code, both with y = 0.4, a design factor of 0.72 for the liquid and gas pipeline codes, and all joint, weld and temperature factors equal to 1. Which code governs, and why do the results differ?

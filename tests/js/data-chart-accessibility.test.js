@@ -36,7 +36,8 @@ test('chart palette matches house theme and passes WCAG text and graphics contra
   expect(PALETTE).toEqual({ data: token('blue'), limit: token('navy'), ink: token('ink'), background: token('bg') });
   // WCAG 2.2 (2024), 1.4.3: normal text >= 4.5:1; 1.4.11: graphics >= 3:1.
   for (const name of ['ink', 'navy', 'muted']) expect(contrast(token(name), token('bg'))).toBeGreaterThanOrEqual(4.5);
-  for (const name of ['blue', 'navy']) expect(contrast(token(name), token('bg'))).toBeGreaterThanOrEqual(3);
+  // Includes the capability bar fill (navy) and line stroke (deep teal).
+  for (const name of ['blue', 'navy', 'teal-deep']) expect(contrast(token(name), token('bg'))).toBeGreaterThanOrEqual(3);
 });
 
 test('example opts into local deferred scripts and has no executable inline code', () => {

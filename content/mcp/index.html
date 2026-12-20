@@ -44,6 +44,10 @@ methodologyLinkText: "Engineering methodology"
 </div>
 <p>Each successful tool result includes the notice "Screening result. Verify with a qualified engineer before use." The server asks the assistant to display it. A result that cites a design standard also says which edition it follows, or that the edition was not established. If an input falls outside a tool's range, the server returns the validation rule.</p>
 
+<h2 id="own-edition">Use the values of your own edition</h2>
+<p>If you work to an edition of a code that the server does not have, the fatigue, DNV pressure containment and anode design tools can calculate with the values of your copy. Your assistant asks the server which values are needed, reads them in your document in your own chat, and you confirm them. The server receives the numbers, their units, and the names of the standard, the edition and the clause. The document stays with you. The reply shows the result with your values beside the result with the server's values, the difference and the value that causes it. A missing value is refused. If your edition uses another formula, the tool cannot represent it.</p>
+<p>Example with made up values, which belong to no real code: a 0.5 m pipe with a 0.02 m wall, SMYS 450 MPa, SMTS 535 MPa, normal safety class and 28 MPa design pressure. A material resistance factor of 1.20 in place of 1.15 gives a maximum allowable operating pressure (MAOP) of 27.67 MPa in place of 28.88 MPa, so the design pressure is no longer within it. The reply states: "Values supplied by the user from Made-up Code 2030, clause 1.2. Not checked by AceEngineer."</p>
+
 <h2 id="add">Add the server to your assistant</h2>
 <p><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/INSTALL.md">Install steps for every client</a>, including Gemini CLI and generic MCP clients.</p>
 <h3>Claude Code</h3>
@@ -76,6 +80,10 @@ methodologyLinkText: "Engineering methodology"
 <p>Or add these lines to <code>~/.codex/config.toml</code>.</p>
 <pre><code>[mcp_servers.aceengineer]
 url = "https://www.aceengineer.com/api/mcp"</code></pre>
+
+<h2 id="test">Test question</h2>
+<p>After setup, ask: "Using the AceEngineer tools, find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical."</p>
+<p>The expected answer is <strong>57.735 kN</strong> per leg: half the load, 50 kN, divided by cos 30°.</p>
 
 <h2 id="examples">Example prompts</h2>
 <div class="table-responsive">

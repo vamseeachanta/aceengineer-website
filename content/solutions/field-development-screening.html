@@ -68,15 +68,11 @@ rootPath: "../"
 
     <main id="main">
 
-    <!-- Light hero, matching capabilities/index.html. Deliberately NOT .hero-section:
-         that class sets color:white on the container, but theme.css's
-         `.theme-page h1,h2,h3 { color: var(--navy) }` beats inheritance and renders
-         navy on near-black (#109). Same trap documented on the capabilities index. -->
-    <section style="padding:64px 0 28px;">
-        <div class="container" style="max-width:860px;">
+    <section class="intro-hero">
+        <div class="container">
             <p class="kicker">Concept selection &amp; screening</p>
-            <h1 style="font-size:2.6rem;line-height:1.15;margin:0 0 14px;">Field-development screening and layout</h1>
-            <p style="font-size:1.15rem;color:var(--ink);max-width:760px;">
+            <h1>Field-development screening and layout</h1>
+            <p class="intro-lead">
                 A client brings well locations and what they expect from the prospect. We return a laid-out
                 field over the real terrain or bathymetry, engineering-screened, rendered as visuals, with
                 the engineering exposed through a small API. Onshore first, then offshore.

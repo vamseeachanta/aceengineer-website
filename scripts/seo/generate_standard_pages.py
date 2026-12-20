@@ -126,21 +126,21 @@ rootPath: "../"
 
     <!-- shared component styles: assets/css/components.css -->
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
     <main id="main">
 
-    <section class="hero-section" style="padding-bottom:36px;">
+    <section class="hero-section hero-detail">
         <div class="container">
             <div class="row">
                 <div class="col-md-9 col-md-offset-1">
-                    <p style="text-transform:uppercase;letter-spacing:.08em;color:#6b7785;font-size:.85em;"><a href="index.html" style="color:#6b7785;">Standards</a> &rsaquo; {discipline}</p>
-                    <h1 class="hero-title" style="text-align:left;">{code}</h1>
-                    <p style="font-size:1.05em;color:#52606d;margin:-6px 0 14px;">{name}</p>
-                    <p class="hero-subtitle" style="text-align:left;margin-left:0;">{intro}</p>
-                    <div class="hero-cta" style="text-align:left;">
+                    <p class="section-eyebrow"><a href="index.html">Standards</a> &rsaquo; {discipline}</p>
+                    <h1 class="hero-title">{code}</h1>
+                    <p class="hero-description">{name}</p>
+                    <p class="hero-subtitle">{intro}</p>
+                    <div class="hero-cta">
                         <a href="../capabilities/" class="btn btn-primary btn-lg" data-cta="capabilities" data-src="{src_tag}">Published capabilities</a>
                         {calc_btn}
                     </div>
@@ -149,7 +149,7 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:56px 0;background:#f8f9fa;">
+    <section class="topics-section">
         <div class="container">
             <div class="row">
                 <div class="col-md-10 col-md-offset-1">
@@ -162,17 +162,17 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:48px 0;text-align:center;">
+    <section class="related-section">
         <div class="container">
             <h2 class="section-title">Related standards</h2>
-            <div style="margin:18px 0;">
+            <div class="chip-list">
 {chips_html}
             </div>
             <p>Part of <a href="{pillar['href']}">{esc(pillar['label'])}</a> &middot; <a href="../platform.html">see the platform engine</a></p>
         </div>
     </section>
 
-    <section style="padding:40px 0;">
+    <section class="section-compact">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">Questions</h2>
@@ -249,13 +249,13 @@ rootPath: "../"
         .sol-group-title{{margin:34px 0 10px;}}
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
     <main id="main">
 
-    <section class="hero-section" style="padding-bottom:24px;">
+    <section class="hero-section hero-compact">
         <div class="container">
             <div class="row">
                 <div class="col-md-8 col-md-offset-2 text-center">

@@ -17,7 +17,8 @@ const { isIP } = require('node:net');
 const { validate } = require('./validate');
 const { RefusedInput, editionBasisFor } = require('./tools/common');
 const { LIMIT_NOTE } = require('./limits');
-const { applyUnitCheck } = require('./unit-check');
+const { applyUnitCheck, refusalAdvice } = require('./unit-check');
+const { codeValuesProblem, outcomeWithCodeValues } = require('./code-values');
 const access = require('./access');
 const { sha256Of, provisionalReview } = require('./digest');
 const { loadTools, joinList, instructionPhrases } = require('./catalog');
@@ -186,24 +187,38 @@ function log(entry, options) {
   if (options.log) options.log(entry);
 }
 
+/** The arguments under the documented names. tool.aliases maps an earlier input name, which keeps working, to its name now. */
+function documentedNames(tool, given) {
+  const isObject = given && typeof given === 'object' && !Array.isArray(given);
+  const used = isObject ? Object.keys(tool.aliases || {}).filter(name => Object.hasOwn(given, name)) : [];
+  const args = used.length ? { ...given } : given;
+  for (const name of used) {
+    const now = tool.aliases[name];
+    if (Object.hasOwn(given, now)) return { args, problem: `Input refused. ${now}: give it once, not also under its earlier name ${name}` };
+    args[now] = given[name];
+    delete args[name];
+  }
+  return { args, problem: null };
+}
+
 function callTool(params, ctx) {
   const tool = typeof params.name === 'string' ? TOOL_BY_NAME.get(params.name) : undefined;
   if (!tool) return { error: { code: ERR.INVALID_PARAMS, message: 'Unknown tool: use a name from tools/list' } };
-  const args = params.arguments === undefined ? {} : params.arguments;
+  const { args, problem } = documentedNames(tool, params.arguments === undefined ? {} : params.arguments);
   const started = Date.now();
   let status = 'error';
   try {
-    const invalid = validate(tool.inputSchema, args);
+    const invalid = problem || validate(tool.inputSchema, args);
     if (invalid) {
       status = 'invalid_input';
-      return { result: textResult(invalid, true) };
+      return { result: textResult(invalid + refusalAdvice(tool, args), true) };
     }
-    const cross = tool.crossCheck(args);
+    const cross = tool.crossCheck(args) || codeValuesProblem(tool, args);
     if (cross) {
       status = 'invalid_input';
-      return { result: textResult(`Input refused. ${cross}`, true) };
+      return { result: textResult(`Input refused. ${cross}${refusalAdvice(tool, args)}`, true) };
     }
-    const outcome = applyUnitCheck(tool, args, tool.compute(args));
+    const outcome = args.code_values ? outcomeWithCodeValues(tool, args) : applyUnitCheck(tool, args, tool.compute(args));
     const envelope = buildEnvelope(tool, args, outcome, ctx.env);
     status = 'ok';
     return {
@@ -216,7 +231,7 @@ function callTool(params, ctx) {
   } catch (error) {
     if (error instanceof RefusedInput) {
       status = 'refused';
-      return { result: textResult(`Input refused. ${error.message}`, true) };
+      return { result: textResult(`Input refused. ${error.message}${refusalAdvice(tool, args)}`, true) };
     }
     // The message of an unexpected error may repeat an input value; never return it.
     return { result: textResult('The calculation could not be completed for these inputs.', true) };

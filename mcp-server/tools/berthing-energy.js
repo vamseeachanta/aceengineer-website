@@ -14,9 +14,9 @@ const inputSchema = {
     displacement_t: { type: 'number', minimum: 1, maximum: 1000000, description: 'Displacement of the berthing vessel in tonnes [t], not deadweight or gross tonnage. 50 thousand tonnes is 50000' },
     approach_speed_m_s: { type: 'number', minimum: 0, maximum: 5, description: 'Approach speed normal to the berth [m/s]' },
     fender_rated_energy_kj: { type: 'number', minimum: 0.001, maximum: 1000000, description: 'Energy the fender can absorb in kilojoules [kJ], not J, after any manufacturer correction factors' },
-    mass_coefficient: { type: 'number', minimum: 1, maximum: 5, description: 'Added-mass coefficient Cm. Default 1.5' },
-    eccentricity_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Eccentricity coefficient Ce. Default 0.7' },
-    softness_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Softness coefficient Cs. Default 1.0' },
+    mass_coefficient: { type: 'number', minimum: 1, maximum: 5, description: 'Added-mass coefficient Cm [dimensionless]. Default 1.5' },
+    eccentricity_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Eccentricity coefficient Ce [dimensionless]. Default 0.7' },
+    softness_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Softness coefficient Cs [dimensionless]. Default 1.0' },
   },
 };
 

@@ -5,8 +5,8 @@
 // The Python works in Pa and m; this port works in MPa and mm, which gives the same
 // ratios. No edition of B31.1, B31.4 or B31.8 was checked; the B31.3 edition is not claimed.
 const { RefusedInput } = require('./common');
-const { atLeast, exceeds } = require('../limits');
-const { readAs } = require('../unit-check');
+const { atLeast, atMost, exceeds } = require('../limits');
+const { readAs, short, resultFor, MPA_PER_KSI } = require('../unit-check');
 
 const B31_1_TENSILE_DIVISOR = 3.5;
 const B31_3_TENSILE_DIVISOR = 3;
@@ -198,11 +198,16 @@ const ALLOWABLE_STRESS_RANGE = {
 // NPS 1/2 to NPS 2 are 21.3, 26.7, 33.4, 42.2, 48.3 and 60.3, none of them whole.
 const isLargeInchSize = od => od >= 22 && od <= 60 && od % 2 === 0;
 
+const CLASS_150_MPA = 2;
+const ORDINARY_PRESSURE_MPA = 4;
+const wallAt = (args, pressure) => resultFor(compute, { ...args, design_pressure_mpa: pressure }, r => `${short(r.governing_nominal_thickness_mm)} mm`);
+
 const unitChecks = [
   {
     field: 'outside_diameter_mm', unit: 'mm', low: 21, high: 2100,
     basis: 'ASME B36.10M pipe of NPS 1/2 is 21.3 mm and of NPS 80 is 2032 mm, while NPS 20 and smaller are numbers up to 20 in inches',
     hint: 'A diameter in inches must be multiplied by 25.4. For tube smaller than NPS 1/2 the result stands.',
+    rule: 'A diameter in inches must be multiplied by 25.4.',
   },
   {
     field: 'design_pressure_mpa', unit: 'MPa', low: 0.1, high: 100,
@@ -221,6 +226,26 @@ const unitChecks = [
         + 'The ordinary range of pipe sizes in mm has no whole number here: NPS 1/2 to NPS 2 are 21.3, 26.7, 33.4, 42.2, 48.3 and 60.3 mm. '
         + 'A diameter in inches must be multiplied by 25.4. For a metric tube of this size the result stands.'
       : null),
+    rule: 'Check the unit of outside_diameter_mm: it is read in mm, and the number is also a pipe size in inches. A diameter in inches must be multiplied by 25.4.',
+  },
+  {
+    // ASME B16.5 carbon steel is rated 2.0 MPa in Class 150 and 5.1 MPa in Class 300, and cross-country lines run at about 4 to 15 MPa.
+    // A design pressure between Class 150 and 4 MPa is uncommon, while 2 to 4 ksi is 14 to 28 MPa. It can be real, so the warning asks.
+    ordinary: `design_pressure_mpa up to ${CLASS_150_MPA} MPa or from ${ORDINARY_PRESSURE_MPA} MPa`,
+    relation: args => {
+      const p = args.design_pressure_mpa;
+      if (p === undefined || atMost(p, CLASS_150_MPA) || atLeast(p, ORDINARY_PRESSURE_MPA)) return null;
+      return `Check the unit of design_pressure_mpa. It is read in MPa, and the value, ${readAs(p, 'MPa')}, is between the ordinary ranges of low-pressure piping (up to `
+        + `${CLASS_150_MPA} MPa, Class 150) and of pipelines (from ${ORDINARY_PRESSURE_MPA} MPa). Is it in ksi? Then enter ${short(p * MPA_PER_KSI)}: the governing wall is `
+        + `${wallAt(args, p * MPA_PER_KSI)} instead of ${wallAt(args, p)}. If it is in MPa, the result stands.`;
+    },
+  },
+  {
+    note: args => {
+      const p = args.design_pressure_mpa;
+      return atMost(p, CLASS_150_MPA) ? `design_pressure_mpa is ${readAs(p, 'MPa')}. If ${short(p)} ksi was meant, enter ${short(p * MPA_PER_KSI)}: the governing wall is then `
+        + `${wallAt(args, p * MPA_PER_KSI)} instead of ${wallAt(args, p)}. Both readings are ordinary, so no warning is given.` : null;
+    },
   },
   { field: 'b31_1.allowable_stress_mpa', value: args => args.b31_1?.allowable_stress_mpa, ...ALLOWABLE_STRESS_RANGE },
   { field: 'b31_3.allowable_stress_mpa', value: args => args.b31_3?.allowable_stress_mpa, ...ALLOWABLE_STRESS_RANGE },

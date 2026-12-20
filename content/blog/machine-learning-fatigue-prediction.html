@@ -112,18 +112,6 @@ rootPath: "../"
             font-size: 14px;
             margin: 15px 0;
         }
-        .cta-section {
-            background-color: #E95420;
-            color: white;
-            padding: 30px;
-            border-radius: 5px;
-            margin: 30px 0;
-            text-align: center;
-        }
-        .cta-section a {
-            color: white;
-            text-decoration: underline;
-        }
         .key-insight {
             background-color: #d4edda;
             border-left: 4px solid #28a745;
@@ -138,7 +126,7 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -549,7 +537,7 @@ class FatigueNet(nn.Module):
             </section>
 
             <!-- Author Bio -->
-            <section style="background-color: #f8f9fa; padding: 20px; margin-top: 30px; border-radius: 5px;">
+            <section class="author-bio">
                 <h3>About the Author</h3>
                 <p><strong>Vamsee Achanta, P.E.</strong> is the founder of Analytical & Computational Engineering (AceEngineer), specializing in computational methods for structural engineering challenges. With extensive experience in offshore and subsea engineering, Vamsee focuses on applying data-driven methods to improve engineering analysis accuracy while maintaining industry standard compliance.</p>
                 <p><a href="../about.html">Learn more about AceEngineer →</a></p>
@@ -558,12 +546,12 @@ class FatigueNet(nn.Module):
         </article>
 
         <!-- Call to Action -->
-        <div class="cta-section">
+        <div class="cta-section article-cta">
             <h3>Interested in ML-Enhanced Fatigue Assessment?</h3>
             <p>We help engineering teams implement machine learning approaches for fatigue prediction while maintaining compliance with industry standards.</p>
             <p>
-                <a href="../contact.html" class="btn btn-default btn-lg" style="color: #E95420; background: white;">Get in Touch</a>
-                <a href="index.html" class="btn btn-default btn-lg" style="border: 2px solid white;">More Articles</a>
+                <a href="../contact.html" class="btn btn-primary btn-lg">Get in Touch</a>
+                <a href="index.html" class="btn btn-default btn-lg">More Articles</a>
             </p>
         </div>
 

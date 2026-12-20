@@ -122,8 +122,6 @@ function compute(args) {
       + `Both years are measured against ${REFERENCE_YEAR}, so the factor from A to B is the reciprocal of the factor from B to A.`,
     references: description.series.map(s => `${s.publisher}, ${s.title}, ${s.url}`),
     assumptions: [
-      `The amount was read as ${args.amount_usd.toLocaleString('en-US', { maximumFractionDigits: 2 })} whole US dollars. A cost has no physical limit, `
-        + 'so the tool cannot detect an amount entered in cents, thousands or millions. Check it.',
       'The equal weights of the two indices are a method assumption, not measured cost shares.',
       'Each index value is the mean of the monthly values published for that year.',
     ],
@@ -137,7 +135,13 @@ function compute(args) {
   };
 }
 
+// A cost has no ordinary size, so this tool words its own line for unit-check.js.
+const comparison = args => 'Compare this value with the source: amount_usd read as '
+  + `${args.amount_usd.toLocaleString('en-US', { maximumFractionDigits: 2 })} whole US dollars. A cost has no physical limit, `
+  + 'so the tool cannot detect an amount entered in cents, thousands or millions.';
+
 module.exports = {
+  comparison,
   name: 'cost_escalation_factor',
   title: 'Cost escalation factor (BLS oil and gas producer prices)',
   description:

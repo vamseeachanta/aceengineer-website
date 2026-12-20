@@ -34,8 +34,16 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `basis`, and its verdict fields in `verdicts`. Prefer a `relation` between inputs to a narrower range: a load
   against the other load, the weight or the pipe capacity sees a slip that leaves the value in its range.
   Ordinary engineering values must pass without a warning. Where a value is ordinary in two units, use
-  `otherReading`: the reply states both readings in `assumptions` and withholds nothing. Every reply repeats the
-  checked values with their units.
+  `otherReading`: the reply states both readings in `assumptions` and withholds nothing. Where a value outside the
+  range can be real, word the warning as a question and give the result for both readings (`hint` as a function);
+  `holds` keeps a pass that is the same in both. A check with a `rule` also adds the unit to a refusal. Every reply
+  repeats every number given, with the unit in the square brackets of its schema description, so each numeric input
+  needs one (`[dimensionless]` for a plain number).
+- Values from the user's own edition of a code: `code-values.js` holds the optional input `code_values`, the same in every tool that takes it,
+  its refusals and the reply with both results. Such a tool exports `codeValues` (fields with unit, meaning, ordinary range and limits) and reads
+  `suppliedValues(args)` in `compute`. `code_values_needed` lists the fields. A call without the input does not pass through this module's
+  calculation. The input is not logged or stored, and no refusal repeats it. See `docs/mcp/CODE_VALUES.md`.
+- Input names: `aliases` maps an earlier input name to the documented one. Both work, and the reply shows the documented name.
 - Limits: 64 KiB per request and a maximum JSON nesting depth of 10. Each function
   instance allows 300 anonymous POSTs per minute per IPv4 address or IPv6 /64
   (`MCP_RATE_LIMIT_ANON`) and 3,000 per minute per API key (`MCP_RATE_LIMIT_KEY`).
@@ -63,7 +71,13 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   BLS series only, written with its `.json` sidecar by `scripts/mcp/build_cost_escalation_snapshot.py` in
   worldenergydata, and is checked the same way. `data/bsee_zero_production.csv` lists the lease and field groups whose BSEE records
   total zero, which the production table leaves out; `scripts/mcp/build_bsee_zero_records.py` writes it and its
-  `.json`. Rebuild it whenever the production table is refreshed. No outbound calls are made.
+  `.json`. Rebuild it whenever the production table is refreshed.
+  `data/cost_scope_crosscheck_rows.json` holds the published cost figures of `cost_scope_crosscheck` with their source addresses, years and money
+  years, pinned by the sha256 in `data/cost_scope_crosscheck.json`; `scripts/mcp/build_cost_crosscheck_snapshot.py` writes both from worldenergydata
+  main. `data/bsee_lease_history.jsonl.gz` holds the BOEM records of `bsee_lease_history` for a subset of blocks, pinned by the sha256 in
+  `data/bsee_lease_history.json`, which states the rule; `scripts/mcp/build_bsee_lease_history_snapshot.py` writes both from one retrieval of
+  the BOEM archives and checks them against the full archives. `lease-holders.js` works out the owners on a date from those records;
+  `scripts/mcp/build_bsee_lease_history_golden.py` writes the tool's reference cases from the full archives. No outbound calls are made.
 - Dependencies: none beyond Node's standard library.
 
 Run `npm test -- --selectProjects mcp-server --runInBand` from the repository root.

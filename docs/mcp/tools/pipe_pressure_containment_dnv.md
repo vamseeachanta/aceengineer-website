@@ -2,6 +2,8 @@
 
 `pipe_pressure_containment_dnv` returns DNV-ST-F101 Section 5 burst resistance p_b(t1) in MPa and MAOP = p_b / (gamma_inc gamma_m gamma_SC) for `safety_class` low, normal or high, as implemented by digitalmodel `dnv_burst_resistance` and `dnv_maop`. Optional `fabrication_tolerance_pct`, `corrosion_allowance_m` and `temperature_derating_mpa` reduce p_b; optional `design_pressure_mpa` adds p_d / MAOP. In the low class the system pressure test governs, so gamma_SC is multiplied by 1.03 (`resistance_factor` 1.07738, `governing_limit` `system_pressure_test`). No external pressure is credited.
 
+Pressure in ksi: when `design_pressure_mpa` is at most 15 MPa and uses less than 20 % of the limit, the reply asks whether it is in ksi and gives the utilisation for both readings.
+
 Prompt:
 
 > A steel pipe has an outside diameter of 0.3239 m and a nominal wall thickness of 0.01905 m, with an SMYS of 448 MPa and an SMTS of 531 MPa. What are the DNV burst resistance and the MAOP in the normal safety class, with no tolerance or corrosion deductions?

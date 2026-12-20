@@ -56,11 +56,13 @@ const unitChecks = [
     field: 'outside_diameter_in', unit: 'in', low: 0.8, high: 60,
     basis: 'NPS 1/2 is 0.84 in and NPS 60 is 60 in',
     hint: 'A diameter in mm must be divided by 25.4.',
+    rule: true,
   },
   {
     field: 'wall_thickness_in', unit: 'in', low: 0.06, high: 4,
     basis: 'NPS 1/2 Schedule 5 pipe has a 0.065 in wall and the heaviest line pipe about 4 in',
     hint: 'A wall in mm must be divided by 25.4.',
+    rule: true,
   },
   {
     field: 'smts_psi', unit: 'psi', low: 45000, high: MAX_SMTS_PSI,

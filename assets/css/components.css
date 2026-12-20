@@ -8,20 +8,6 @@
    reused on 2+ pages belongs here.
    ========================================================================== */
 
-:root {
-  --ace-ink: #2c3e50;          /* headings / primary ink */
-  --ace-body: #3a4654;         /* body copy */
-  --ace-muted: #6b7785;        /* eyebrows / secondary */
-  --ace-line: #e6e8eb;         /* card borders */
-  --ace-surface: #ffffff;      /* card surface */
-  --ace-surface-alt: #f8f9fa;  /* section tint */
-  --ace-chip: #eef1f4;         /* chip / pill background */
-  --ace-accent: #1f8a4c;       /* runnable / positive accent */
-  --ace-radius: 10px;
-  --ace-radius-sm: 8px;
-  --ace-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-}
-
 /* --- skip link (a11y, #87) -----------------------------------------------
    First focusable element on every page (emitted by partials/nav.html). Off-screen
    until focused, then pinned top-left so keyboard users can jump past the nav.
@@ -32,16 +18,16 @@
   top: 0;
   z-index: 1100;
   padding: 10px 18px;
-  background: var(--ace-surface);
-  color: var(--ace-ink);
-  border: 2px solid var(--ace-ink);
-  border-radius: 0 0 var(--ace-radius-sm) 0;
+  background: var(--bg);
+  color: var(--navy);
+  border: 2px solid var(--navy);
+  border-radius: 0 0 var(--radius-sm) 0;
   font-weight: 600;
   text-decoration: none;
 }
 .skip-link:focus {
   left: 0;
-  outline: 3px solid #2BB2A6;
+  outline: 3px solid var(--teal);
   outline-offset: 2px;
 }
 
@@ -51,7 +37,7 @@
    calculator pages. Overridden to the palette's muted grey (5.53:1). Loaded after
    bootstrap-united.css in the bundle, so this wins without !important. */
 .text-muted {
-  color: #5a6b76;
+  color: var(--muted);
 }
 
 /* --- heading size utilities (a11y, #87) -----------------------------------
@@ -67,18 +53,20 @@
 
 /* --- eyebrow (breadcrumb-style kicker above a page H1) --------------------- */
 .section-eyebrow {
+  font-family: var(--font-ui);
   text-transform: uppercase;
   letter-spacing: .08em;
-  color: var(--ace-muted);
+  color: var(--muted);
   font-size: .85em;
 }
-.section-eyebrow a { color: var(--ace-muted); }
+.section-eyebrow a { color: inherit; }
+.hero-section .section-eyebrow { color: var(--on-navy); }
 
 /* --- chips / pills -------------------------------------------------------- */
 .domain-chip {
   display: inline-block;
-  background: var(--ace-chip);
-  color: var(--ace-ink);
+  background: var(--tint);
+  color: var(--navy);
   border-radius: 16px;
   padding: 6px 14px;
   margin: 5px;
@@ -88,8 +76,8 @@
 }
 a.domain-chip:hover,
 a.domain-chip:focus {
-  background: #dfe5ea;
-  color: var(--ace-ink);
+  background: var(--hairline);
+  color: var(--navy);
   text-decoration: none;
 }
 
@@ -102,8 +90,8 @@ a.domain-chip:focus {
   font-weight: 700;
   letter-spacing: .02em;
 }
-.tier-flag.flag-a { background: #e3f3ea; color: var(--ace-accent); }
-.tier-flag.flag-b { background: var(--ace-chip); color: #52606d; }
+.tier-flag.flag-a { background: var(--tint); color: var(--teal-ink); }
+.tier-flag.flag-b { background: var(--tint); color: var(--muted); }
 
 /* --- "what you can ask it to do" list ------------------------------------ */
 .ask-list {
@@ -113,37 +101,140 @@ a.domain-chip:focus {
   margin: 0 auto;
 }
 .ask-list li {
-  background: var(--ace-surface);
-  border: 1px solid var(--ace-line);
-  border-radius: var(--ace-radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
   padding: 14px 18px;
   margin-bottom: 12px;
-  color: var(--ace-body);
+  color: var(--ink);
 }
-.ask-list li b { color: var(--ace-ink); }
+.ask-list li b { color: var(--navy); }
 
 /* --- FAQ accordion ------------------------------------------------------- */
 .faq {
   max-width: 820px;
   margin: 0 auto 12px;
-  background: var(--ace-surface);
-  border: 1px solid var(--ace-line);
-  border-radius: var(--ace-radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
   padding: 14px 18px;
 }
-.faq summary { font-weight: 600; color: var(--ace-ink); cursor: pointer; }
-.faq p { color: var(--ace-body); margin: 10px 0 0; }
+.faq summary { font-weight: 600; color: var(--navy); cursor: pointer; }
+.faq p { color: var(--ink); margin: 10px 0 0; }
 
 /* --- advisory note (escalate-only channels) ------------------------------ */
 .advisory-note {
-  background: var(--ace-chip);
-  border-left: 4px solid #52606d;
+  background: var(--tint);
+  border-left: 4px solid var(--muted);
   padding: 16px 20px;
   border-radius: 6px;
   max-width: 820px;
   margin: 0 auto;
-  color: var(--ace-body);
+  color: var(--ink);
 }
 
 /* Names a row for screen readers; looks like the plain cell beside it. */
 .table > tbody > tr > th.row-label { font-weight: inherit; }
+
+/* Shared standards and solutions sections */
+.topics-section { padding: 56px 0; background: var(--tint); }
+.related-section { padding: 48px 0; text-align: center; }
+.chip-list { margin: 18px 0; }
+.section-compact { padding: 40px 0; }
+.reference-section { padding: 48px 0; }
+.tinted { background: var(--tint); }
+.formula {
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  padding: 18px 22px;
+  margin: 18px 0;
+  font: .95em/2 var(--font-mono);
+  color: var(--ink);
+  overflow-x: auto;
+}
+.reference-note { font-size: .92em; color: var(--muted); }
+.scope-included, .scope-excluded { font-size: 1.05em; }
+.scope-included { color: var(--teal-ink); }
+.scope-excluded { color: var(--danger); }
+
+.reading-page { max-width: 820px; padding-block: 30px 50px; }
+.faq-list { margin-top: 30px; }
+
+/* Calculator result panels are revealed by their existing click handlers. */
+.calculator-hero { padding: 50px 0; }
+.additional-results { margin-top: 20px; display: none; }
+.calculator-equation {
+  font: 1.2em var(--font-mono);
+  background: var(--bg);
+  padding: 15px;
+  border-radius: 4px;
+}
+.calculator-badge {
+  background: var(--teal-deep);
+  color: var(--on-navy);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: .6em;
+  vertical-align: middle;
+}
+
+.sloshing-report { --heading-color: var(--sr-ink); }
+.report-header, .hub-header, .sloshing-header { --heading-color: var(--on-navy); }
+.demo-media figure { margin: 0; text-align: center; }
+.demo-media img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+}
+.demo-media figcaption { font-size: .85em; color: var(--muted); margin-top: .75em; }
+.demo-media > p { margin-top: 1.5em; text-align: center; }
+.btn-download { padding: .85em 2em; font-weight: 600; }
+
+/* Methodology articles */
+.method-hero .lead { font-size: 1.2em; max-width: 860px; margin: 0 auto 18px; }
+.method-hero .meta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; font-size: .95em; }
+.method-layout { padding: 55px 0; background: var(--tint); }
+.method-shell { background: var(--bg); border-radius: var(--radius); box-shadow: var(--shadow); padding: 40px; }
+.method-shell :is(h2, h3, h4) { margin-top: 28px; }
+.method-shell :is(p, li) { line-height: 1.75; font-size: 1.02em; }
+.method-shell blockquote {
+  border-left: 4px solid var(--navy);
+  padding: 12px 18px;
+  background: var(--tint);
+  margin: 18px 0;
+}
+.method-shell hr { border-top: 1px solid var(--hairline); margin: 28px 0; }
+.method-code {
+  background: var(--ink);
+  color: var(--on-navy);
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  overflow: auto;
+  font-size: .9em;
+}
+.methodology-table { width: 100%; border-collapse: collapse; margin: 18px 0; }
+.methodology-table th, .methodology-table td {
+  border: 1px solid var(--hairline);
+  padding: 10px 12px;
+  vertical-align: top;
+}
+.methodology-table th { background: var(--navy); color: var(--on-navy); }
+.methodology-table tr:nth-child(even) td { background: var(--tint); }
+.method-toc {
+  background: var(--tint);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  padding: 18px;
+  margin-bottom: 26px;
+}
+.method-toc h3, .method-cta h2 { margin-top: 0; }
+.method-toc ul { margin-bottom: 0; }
+.method-cta { margin-top: 30px; border-radius: var(--radius); padding: 28px; }
+@media (max-width: 767px) {
+  .method-shell { padding: 24px; overflow-wrap: anywhere; }
+}
+
+.author-bio { background: var(--tint); padding: 20px; margin-top: 30px; border-radius: var(--radius-sm); }
+.article-cta { padding: 30px; margin: 30px 0; border-radius: var(--radius-sm); text-align: center; }

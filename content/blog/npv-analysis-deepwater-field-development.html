@@ -112,18 +112,6 @@ rootPath: "../"
             font-size: 14px;
             margin: 15px 0;
         }
-        .cta-section {
-            background-color: #E95420;
-            color: white;
-            padding: 30px;
-            border-radius: 5px;
-            margin: 30px 0;
-            text-align: center;
-        }
-        .cta-section a {
-            color: white;
-            text-decoration: underline;
-        }
         .key-insight {
             background-color: #d4edda;
             border-left: 4px solid #28a745;
@@ -138,7 +126,7 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -157,7 +145,7 @@ rootPath: "../"
                 </div>
             </header>
 
-            <p style="color:#666;font-size:.9rem"><strong>Corrected 19 December 2026.</strong> The IRR code used <code>numpy_financial.irr</code>, which returns the root closest to zero. A cash flow that ends in abandonment cost, as this article recommends, can have two roots, so that call can return the negative one. The code now uses <code>internal_rate_of_return</code> from <code>worldenergydata.common.finance</code> (worldenergydata #2420), which returns the rate at or above zero; where no unique rate exists the code reports the IRR as undefined and keeps the NPV. The article publishes no IRR value, so no number and no conclusion changes.</p>
+            <p class="reference-note"><strong>Corrected 19 December 2026.</strong> The IRR code used <code>numpy_financial.irr</code>, which returns the root closest to zero. A cash flow that ends in abandonment cost, as this article recommends, can have two roots, so that call can return the negative one. The code now uses <code>internal_rate_of_return</code> from <code>worldenergydata.common.finance</code> (worldenergydata #2420), which returns the rate at or above zero; where no unique rate exists the code reports the IRR as undefined and keeps the NPV. The article publishes no IRR value, so no number and no conclusion changes.</p>
 
             <!-- Abstract -->
             <div class="highlight-box">
@@ -670,7 +658,7 @@ def monte_carlo_npv(production_forecast_base, base_params,
             </section>
 
             <!-- Author Bio -->
-            <section style="background-color: #f8f9fa; padding: 20px; margin-top: 30px; border-radius: 5px;">
+            <section class="author-bio">
                 <h3>About the Author</h3>
                 <p><strong>Vamsee Achanta, P.E.</strong> is the founder of Analytical & Computational Engineering (AceEngineer), specializing in field development economics and computational reservoir engineering. With experience evaluating multi-billion dollar deepwater projects, Vamsee helps operators and investors assess project economics using reproducible, auditable methodologies.</p>
                 <p><a href="../about.html">Learn more about AceEngineer →</a></p>
@@ -679,12 +667,12 @@ def monte_carlo_npv(production_forecast_base, base_params,
         </article>
 
         <!-- Call to Action -->
-        <div class="cta-section">
+        <div class="cta-section article-cta">
             <h3>Need Help with Field Development Economics?</h3>
             <p>We build comprehensive NPV models for deepwater field development—from production forecasting to fiscal regime compliance, delivering defensible economics for investment decisions and partner negotiations.</p>
             <p>
-                <a href="../contact.html?vertical=energy" class="btn btn-default btn-lg" style="color: #E95420; background: white;">Get in Touch</a>
-                <a href="index.html" class="btn btn-default btn-lg" style="border: 2px solid white;">More Articles</a>
+                <a href="../contact.html?vertical=energy" class="btn btn-primary btn-lg">Get in Touch</a>
+                <a href="index.html" class="btn btn-default btn-lg">More Articles</a>
             </p>
         </div>
 

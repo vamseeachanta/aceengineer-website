@@ -30,7 +30,8 @@ describe('seabed_pressure', () => {
     expect(r.column_pressure_rise_pa).toBe(1025 * 9.81 * 1500);
     expect(r.seabed_pressure_pa).toBe(101325 + r.column_pressure_rise_pa);
     expect(r.seabed_pressure_bar).toBe(r.seabed_pressure_pa / 1e5);
-    expect(r.seabed_pressure_psi).toBeCloseTo(r.seabed_pressure_pa / 6894.74482549401, 9);
+    // 1 psi = 0.45359237 kg x 9.80665 m/s2 / (0.0254 m)^2, exactly 6894.757293168361 Pa.
+    expect(r.seabed_pressure_psi).toBeCloseTo(r.seabed_pressure_pa / 6894.757293168361, 9);
     expect(envelope.warnings).toEqual([]);
     const gauge = call(tool.name, { ...tool.example, surface_pressure_pa: 0 }).structuredContent;
     expect(gauge.result.seabed_pressure_pa).toBe(r.column_pressure_rise_pa);

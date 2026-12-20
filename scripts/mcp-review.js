@@ -44,6 +44,8 @@ function readEnvelope(text) {
       throw new CheckError('The tool refused the call or returned an error. Save a successful reply.');
     }
     if (isObject(value) && isObject(value.result) && Array.isArray(value.result.content)) value = value.result;
+    // A result saved by the local server with --results-dir (mcp-server/local.js).
+    else if (isObject(value) && value.format === 'aceengineer-mcp-local-result/1' && isObject(value.result)) value = value.result;
     if (isObject(value) && isObject(value.structuredContent)) {
       const copy = value.content?.[0]?.text;
       if (copy !== undefined && !isDeepStrictEqual(JSON.parse(copy), value.structuredContent)) {

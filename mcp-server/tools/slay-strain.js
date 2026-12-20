@@ -22,11 +22,11 @@ const CHECK_INPUTS = {
   manufacturing: { enum: Object.keys(COLLAPSE_FACTORS), description: 'For the check: pipe manufacture that sets the collapse factor: seamless 0.7, erw 0.7, dsaw (cold expanded) 0.6' },
   strain_amplification_factor: {
     type: 'number', minimum: 1, maximum: 10,
-    description: 'For the check: strain amplification factor for field joints, coating stiffness and wall or strength mismatch. 1 means none',
+    description: 'For the check: strain amplification factor [dimensionless] for field joints, coating stiffness and wall or strength mismatch. 1 means none',
   },
   bending_safety_factor: {
     type: 'number', minimum: 1, maximum: 10,
-    description: 'For the check: safety factor f1 on installation bending strain, chosen by the designer. API RP 1111 (2009) suggests 2.0 and uses 3.33 in its example. No default',
+    description: 'For the check: safety factor f1 [dimensionless] on installation bending strain, chosen by the designer. API RP 1111 (2009) suggests 2.0 and uses 3.33 in its example. No default',
   },
 };
 const CHECK_FIELDS = Object.keys(CHECK_INPUTS);

@@ -72,7 +72,9 @@
      "left_horizontal_force_kn": -7.915751864380875e+16,
      "right_horizontal_force_kn": 7.915751864380875e+16
     },
-    "warnings": [],
+    "warnings": [
+     "Check the reference line of angle_from_vertical_deg. It is read in degrees from vertical, and the value, read as 90 degrees from vertical, is above the ordinary range of 0 to 45 degrees from vertical (sling legs ordinarily stand at 45 degrees or more from horizontal). Is it the angle from horizontal? Then enter 2.842e-14: the tension is 40 kN per leg instead of 79160000000000000 kN per leg. If it is from vertical, the result stands."
+    ],
     "references": [
      "Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)"
     ]
@@ -84,7 +86,7 @@
     "load_kn": 80,
     "angle_from_vertical_deg": 90
    },
-   "refused": "Input refused. angle_from_vertical_deg: must be less than 90"
+   "refused": "Input refused. angle_from_vertical_deg: must be less than 90. Check the reference line of angle_from_vertical_deg: it is read in degrees from vertical and is ordinarily 0 to 45 degrees from vertical. An angle from horizontal must be subtracted from 90."
   }
  ]
 }

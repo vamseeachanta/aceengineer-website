@@ -5,7 +5,7 @@
 const { RefusedInput } = require('./common');
 const { atMost, below, atLeast } = require('../limits');
 const {
-  PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure, externalPressure, readAs,
+  PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure, externalPressure, readAs, pressureInKsi,
 } = require('../unit-check');
 
 // Limits of Equation (8), repeated in Section 4.6.3.
@@ -48,6 +48,16 @@ const MIN_TENSION_TO_YIELD = 0.002;
 const unitChecks = [
   PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA,
   internalPressure('internal_pressure_mpa'), externalPressure('external_pressure_mpa'),
+  {
+    // The internal pressure against the limit on the pressure term, not the net pressure: a line full at depth has a low net pressure.
+    ...pressureInKsi({
+      field: 'internal_pressure_mpa', others: ['external_pressure_mpa'], use: r => r.internal_pressure_use, of: 'the pressure limit', verdict: ['pass_fail', 'PASS'],
+      compute: args => {
+        const { result } = compute(args);
+        return { result: { ...result, internal_pressure_use: args.internal_pressure_mpa / (result.burst_pressure_mpa * result.combined_load_limit) } };
+      },
+    }),
+  },
   {
     field: 'effective_tension_kn', unit: 'kN', low: 0.1, high: 20000,
     basis: '0.1 kN is 10 kg-force and the largest pipelay tensioners hold about 2,000 t, 20,000 kN',

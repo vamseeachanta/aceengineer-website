@@ -5,7 +5,7 @@
 // Keep the dimensions in metres and the division order used by Python at D/t = 15.
 const { SITE, RefusedInput, followsEdition } = require('./common');
 const { atMost, exceeds, below } = require('../limits');
-const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure } = require('../unit-check');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure, pressureInKsi } = require('../unit-check');
 
 // API RP 1111 (2009) 4.3.1, Equations (1) to (3): the limit on each pressure as a share of the test pressure limit f_d p_b.
 const PRESSURE_FACTORS = { hydrostatic_test: 1, design_pressure: 0.8, incidental_pressure: 0.9 };
@@ -21,7 +21,7 @@ const inputSchema = {
     smts_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'Specified minimum tensile strength [MPa], at least SMYS' },
     burst_design_factor: {
       type: 'number', exclusiveMinimum: 0, maximum: 1,
-      description: 'Optional burst design factor f_d on the hydrostatic test pressure, chosen by the user for this pipe. No default. '
+      description: 'Optional burst design factor f_d [dimensionless] on the hydrostatic test pressure, chosen by the user for this pipe. No default. '
         + 'API RP 1111 (2009) gives 0.90 for pipelines and 0.75 for pipeline risers. Enter f_d alone, not multiplied by 0.80. '
         + 'Give it with net_internal_pressure_mpa and pressure_type',
     },
@@ -53,7 +53,10 @@ function crossCheck(args) {
   return null;
 }
 
-const unitChecks = [PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure('net_internal_pressure_mpa')];
+const unitChecks = [PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure('net_internal_pressure_mpa'),
+  pressureInKsi({
+    field: 'net_internal_pressure_mpa', use: r => r.utilisation, of: 'the allowable pressure', compute, verdict: ['pass_fail', 'PASS'],
+  })];
 
 function compute(args) {
   const { outside_diameter_m: d, wall_thickness_m: t } = args;

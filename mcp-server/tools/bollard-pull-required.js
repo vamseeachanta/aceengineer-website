@@ -25,23 +25,23 @@ const inputSchema = {
         required: ['area_m2', 'shape_coefficient', 'height_coefficient'],
         properties: {
           area_m2: { type: 'number', minimum: 0, maximum: 50000, description: 'Projected frontal area above water [m2]' },
-          shape_coefficient: { type: 'number', minimum: 0, maximum: 5, description: 'Wind shape coefficient Cs' },
-          height_coefficient: { type: 'number', minimum: 0, maximum: 5, description: 'Wind height coefficient Ch' },
+          shape_coefficient: { type: 'number', minimum: 0, maximum: 5, description: 'Wind shape coefficient Cs [dimensionless]' },
+          height_coefficient: { type: 'number', minimum: 0, maximum: 5, description: 'Wind height coefficient Ch [dimensionless]' },
         },
       },
     },
     wind_speed_m_s: { type: 'number', minimum: 0, maximum: 100, description: 'Head wind speed [m/s]' },
     current_speed_m_s: { type: 'number', minimum: 0, maximum: 10, description: 'Head current speed relative to the stationary tow [m/s]' },
     bow_area_m2: { type: 'number', minimum: 0, maximum: 20000, description: 'Submerged frontal area [m2]' },
-    drag_coefficient: { type: 'number', minimum: 0, maximum: 5, description: 'Current drag coefficient on the submerged frontal area' },
+    drag_coefficient: { type: 'number', minimum: 0, maximum: 5, description: 'Current drag coefficient on the submerged frontal area [dimensionless]' },
     beam_m: { type: 'number', minimum: 0.1, maximum: 500, description: 'Breadth of the tow facing the waves [m]' },
     hs_m: { type: 'number', minimum: 0, maximum: 30, description: 'Significant wave height Hs [m]' },
     reflection_coefficient: {
       type: 'number', minimum: 0, maximum: 1,
-      description: 'Wave reflection coefficient R. Typical values in DNV-RP-H103 (2011) Table 7-1: square face 1.00, '
+      description: 'Wave reflection coefficient R [dimensionless]. Typical values in DNV-RP-H103 (2011) Table 7-1: square face 1.00, '
         + 'condeep base 0.97, vertical cylinder 0.88, barge with raked bow 0.67, barge with spoon bow 0.55, ship bow 0.45',
     },
-    tug_efficiency: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Fraction of the rated continuous bollard pull available at the towline' },
+    tug_efficiency: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Fraction of the rated continuous bollard pull available at the towline [dimensionless]' },
     gravity_m_s2: { type: 'number', minimum: 9.7, maximum: 9.9, description: 'Gravitational acceleration g [m/s2]. Default 9.80665' },
   },
 };

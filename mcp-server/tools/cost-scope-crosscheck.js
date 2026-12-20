@@ -301,7 +301,7 @@ const quoteSchema = (value, maximum, more = {}) => ({
     ...more,
   },
 });
-const MILLIONS = 'Quoted cost of the whole element in millions of the currency, not in units or thousands. 250,000,000 USD is 250';
+const MILLIONS = 'Quoted cost of the whole element in millions of the currency [millions of the currency], not in units or thousands. 250,000,000 USD is 250';
 
 const inputSchema = {
   type: 'object',
@@ -335,7 +335,7 @@ const inputSchema = {
       description: 'Quoted costs. Each needs the matching quantity, and project_capex needs wells',
       properties: {
         ...Object.fromEntries(['project_capex', ...RATE_ELEMENTS].map(key => [key, quoteSchema(MILLIONS, 100000)])),
-        opex_per_boe: quoteSchema('Quoted operating cost per barrel of oil equivalent, in units of the currency per boe, not in millions', 1000, {
+        opex_per_boe: quoteSchema('Quoted operating cost per barrel of oil equivalent, in units of the currency per boe [currency per boe], not in millions', 1000, {
           cost_scope: { enum: OPEX_SCOPES, description: 'What the operating cost covers' },
         }),
       },

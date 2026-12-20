@@ -1,8 +1,10 @@
 /**
  * Inputs that look as if they were entered in another unit: mcp-server/unit-check.js.
  */
-const { server, TOOLS, golden, toolNamed } = require('./mcp-tools/_helpers');
-const { WITHHELD_WARNING, unitWarnings } = require('../../mcp-server/unit-check');
+const path = require('path');
+const { server, TOOLS, golden, toolNamed, ROOT } = require('./mcp-tools/_helpers');
+const { loadToolDir } = require('../parity/fixture');
+const { WITHHELD_WARNING, unitWarnings, declaredUnit } = require('../../mcp-server/unit-check');
 
 const envelope = (name, args) => {
   const reply = server().call(name, args);
@@ -92,8 +94,8 @@ const SLIPS = [
   ['snapback_energy', { elongation_at_break_percent: 0.2 }, 'elongation_at_break_percent', null, 'elongation as a fraction'],
   ['thermal_growth', { expansion_coefficient_per_c: 6.5e-6 }, 'expansion_coefficient_per_c', null, 'coefficient per °F'],
   ['pipe_wall_thickness', { outside_diameter_mm: 24, design_pressure_mpa: 2, corrosion_allowance_mm: 0 }, 'outside_diameter_mm', null, 'diameter in inches'],
-  ['mooring_catenary', { H: 50000, weight: 100, length: 4000 }, 'H', null, 'tension in N'],
-  ['mooring_catenary', { H: 5, length: 4000, weight: 0.1 }, 'weight', null, 'weight in t/m'],
+  ['mooring_catenary', { horizontal_tension_kn: 50000, length_m: 4000 }, 'horizontal_tension_kn', null, 'tension in N'],
+  ['mooring_catenary', { horizontal_tension_kn: 5, length_m: 4000, submerged_weight_kg_per_m: 0.1 }, 'submerged_weight_kg_per_m', null, 'weight in t/m'],
   ['scatter_workability', { limits: 15 }, 'limits', null, 'limit in feet or cm'],
   ['cathodic_protection_anode_design', { mean_current_density_ma_m2: 8 }, 'mean_current_density_ma_m2', null, 'density in mA/ft2'],
   ['corrosion_capacity', { smts_psi: 1000 }, 'smts_psi', null, 'strength below any pipe grade'],
@@ -221,10 +223,39 @@ describe('values that are ordinary in two units', () => {
     expect(envelope('pipe_collapse', { ...COLLAPSE, water_depth_m: 5 }).assumptions[0]).toMatch(/^Compare these values.*water_depth_m read as 5 m/);
   });
 
-  test('every tool with unit checks repeats its values with their units', () => {
-    for (const tool of TOOLS.filter(t => t.unitChecks)) {
-      expect([tool.name, envelope(tool.name, tool.example).assumptions.some(a => /^Compare these values with the source: .* read as /.test(a))]).toEqual([tool.name, true]);
+  // Years, block and row numbers are not quantities: they have no declared unit and are not repeated.
+  const NOT_QUANTITIES = /(^|_)year$|^block$|^first_row$/;
+  const numbersIn = (value, path = '') => {
+    if (typeof value === 'number') return [path];
+    if (Array.isArray(value)) return value.flatMap(v => numbersIn(v, path));
+    return value && typeof value === 'object' ? Object.entries(value).flatMap(([k, v]) => numbersIn(v, path ? `${path}.${k}` : k)) : [];
+  };
+
+  test('every number given to every tool is repeated in the line that asks for a comparison', () => {
+    const given = [...TOOLS.map(t => [t.name, t.example]), ...golden.cases.filter(c => c.outcome).map(c => [c.tool, c.arguments])];
+    for (const [name, args] of given) {
+      const wanted = [...new Set(numbersIn(args))].filter(path => !NOT_QUANTITIES.test(path.split('.').at(-1)));
+      const line = envelope(name, args).assumptions.filter(a => /^Compare /.test(a)).join(' ');
+      expect([name, wanted.filter(path => !line.includes(`${path} read as `))]).toEqual([name, []]);
     }
+  });
+
+  test('every numeric input declares its unit, or [dimensionless], in the schema', () => {
+    const missing = [];
+    const walk = (schema, path, inherited) => {
+      const description = schema.description || inherited;
+      const types = [].concat(schema.type || []);
+      const last = path.split('.').at(-1);
+      if ((types.includes('number') || types.includes('integer')) && declaredUnit(description) === null && !NOT_QUANTITIES.test(last)) missing.push(path);
+      for (const [key, sub] of Object.entries(schema.properties || {})) walk(sub, `${path}.${key}`);
+      if (schema.items) walk(schema.items, path, description);
+    };
+    TOOLS.forEach(tool => walk(tool.inputSchema, tool.name));
+    expect(missing).toEqual([]);
+  });
+
+  test('a long list is given by its ends and its number of values', () => {
+    expect(envelope('weather_window', SEA).assumptions.join(' ')).toContain('hs_series_m read as 0.6 to 2.2 m (8 values)');
   });
 });
 
@@ -234,12 +265,37 @@ describe('ordinary inputs', () => {
     'pipe_burst: check FAIL with unit warning: 250 bar typed as 250 MPa',
     'mooring_catenary: lower weight limit of 1e-6 kN/m',
     'scatter_workability: all sea states operable',
+    'sling_tension: two binary64 steps below horizontal',
     'wave_number: shallow: 600 s long wave in 50 m',
   ];
 
   test('no other reference case carries a unit warning', () => {
     const warned = golden.cases.filter(c => c.outcome && unitWarnings(toolNamed(c.tool), c.arguments).length).map(c => `${c.tool}: ${c.label}`);
     expect(warned).toEqual(UNUSUAL);
+  });
+
+  // Parity cases at the ends of the input limits, or with legs close to horizontal.
+  const UNUSUAL_PARITY = [
+    'mooring_catenary: lower weight limit of 1e-6 kN/m',
+    'scatter_workability: all sea states operable',
+    'sling_tension: two binary64 steps below horizontal',
+    'sling_tension: made-up 72.5 degree legs',
+    'snapback_energy: lower limits',
+    'snapback_energy: upper limits',
+    'tank_sloshing_period: smallest tank',
+    'tank_sloshing_period: largest tank',
+    'wave_number: shallow: 600 s long wave in 50 m',
+    'wave_number: made-up tsunami period in deep ocean',
+    'wave_number: made-up shortest period, deepest water',
+    'wave_number: made-up longest period, shallowest water',
+    'wind_lcoe: full output, high rate',
+  ];
+
+  test('no other parity case carries a unit warning', () => {
+    const { tools } = loadToolDir(path.join(ROOT, 'tests', 'parity', 'mcp-parity'));
+    const warned = Object.entries(tools).flatMap(([name, { cases }]) => cases
+      .filter(c => unitWarnings(toolNamed(name), c.arguments).length).map(c => `${name}: ${c.label}`));
+    expect(warned.sort()).toEqual([...UNUSUAL_PARITY].sort());
   });
 
   test('every range has a basis, lies in order and refers to a real input', () => {
@@ -264,10 +320,12 @@ describe('ordinary inputs', () => {
   });
 });
 
-test('mooring_catenary and scatter_workability name the unit of each input in words, with unchanged field names', () => {
+test('mooring_catenary and scatter_workability name the unit of each input in words, under its documented name', () => {
   const mooring = toolNamed('mooring_catenary').inputSchema.properties;
-  expect(Object.keys(mooring)).toEqual(['H', 'height', 'length', 'weight']);
-  for (const [field, unit] of Object.entries({ H: 'kilonewtons [kN]', height: 'metres [m]', length: 'metres [m]', weight: 'kilograms per metre [kg/m]' })) {
+  expect(Object.keys(mooring)).toEqual(['horizontal_tension_kn', 'height_m', 'length_m', 'submerged_weight_kg_per_m']);
+  for (const [field, unit] of Object.entries({
+    horizontal_tension_kn: 'kilonewtons [kN]', height_m: 'metres [m]', length_m: 'metres [m]', submerged_weight_kg_per_m: 'kilograms per metre [kg/m]',
+  })) {
     expect(mooring[field].description).toContain(unit);
   }
   const scatter = toolNamed('scatter_workability').inputSchema.properties;
@@ -275,4 +333,126 @@ test('mooring_catenary and scatter_workability name the unit of each input in wo
   for (const [field, unit] of Object.entries({ Hs: 'metres [m]', Tp: 'seconds [s]', counts: '[dimensionless]', limits: 'metres [m]' })) {
     expect(scatter[field].description).toContain(unit);
   }
+});
+
+// Issue #413: slips found in the first-use test #408. Each is asked about, with the result for both readings.
+describe('first-use test: ksi, tonnes and an angle from horizontal', () => {
+  const WELD = { detail_class: 'D', environment: 'seawater_cp', thickness_mm: 32, histogram_period_years: 1, design_life_years: 20, allowable_damage: 0.5 };
+  const weld = stresses => ({ ...WELD, stress_histogram: stresses.map((s, i) => ({ stress_range_mpa: s, cycles: [29400, 147000, 588000][i] })) });
+
+  test('sn_fatigue_life: 80, 50 and 25 MPa typed as 11.6, 7.25 and 3.63 ksi is no PASS, and the numbers stay', () => {
+    const args = weld([11.6, 7.25, 3.63]);
+    const slip = envelope('sn_fatigue_life', args);
+    const asTyped = toolNamed('sn_fatigue_life').compute(args).result;
+    const meant = envelope('sn_fatigue_life', weld([80, 50, 25]));
+    expect(slip.result).toEqual({ ...asTyped, pass_fail: 'CHECK_UNITS' });
+    expect(slip.warnings[0]).toMatch(/largest stress_range_mpa.*read as 11\.6 MPa.*ordinary range of 20 to 800 MPa.*Is the list in ksi\?.*by 6\.895: the damage is 0\.9[23]\d*, FAIL, instead of 0\.000060\d*, PASS, for an allowable 0\.5/);
+    expect(meant.result.pass_fail).toBe('FAIL');
+    expect(meant.warnings).toEqual([]);
+  });
+
+  test('sn_fatigue_life: small stresses that pass in either unit keep their PASS with the question', () => {
+    const reply = envelope('sn_fatigue_life', weld([5]));
+    expect(reply.result.pass_fail).toBe('PASS');
+    expect(reply.warnings).toEqual([expect.stringMatching(/Is the list in ksi\?.*Small stress ranges can be real/)]);
+    expect(envelope('sn_fatigue_life', weld([20, 10, 5])).warnings).toEqual([]);
+  });
+
+  test('mooring_catenary: 800 kN typed as 81.6 tonnes', () => {
+    const line = { height_m: 200, length_m: 1200, submerged_weight_kg_per_m: 150 };
+    const slip = envelope('mooring_catenary', { horizontal_tension_kn: 81.6, ...line });
+    expect(slip.result.fairlead_tension_kn).toBeCloseTo(375.9, 6);
+    expect(slip.warnings).toEqual([expect.stringMatching(/horizontal_tension_kn.*read as 81\.6 kN, is 1\.2\d* % of the breaking load.*ordinary range of 2 % or more.*tonnes-force\? Then enter 800\.5: the fairlead tension is 1095 kN at 43\.01 degrees instead of 375\.9 kN at 77\.46 degrees.*slack line/)]);
+    const right = envelope('mooring_catenary', { horizontal_tension_kn: 800, ...line });
+    expect(right.warnings).toEqual([]);
+    expect(right.assumptions[0]).toMatch(/^If height and length were meant in ft, the fairlead tension would be 889\.7 kN.*lb\/ft, it would be 1238 kN/);
+    expect(envelope('mooring_catenary', { horizontal_tension_kn: 2500, height_m: 9500, length_m: 30000, submerged_weight_kg_per_m: 8 }).warnings)
+      .toEqual([expect.stringMatching(/height_m.*above.*in feet/), expect.stringMatching(/length_m.*above.*in feet/)]);
+  });
+
+  test.each([50, 100, 300])('mooring_catenary: chain of %i kg/m at 2 to 20 %% of its strength is not questioned, and in tonnes it is', weight => {
+    const d = Math.sqrt(weight / 0.0173);
+    const breaking = 0.0211 * d ** 2 * (44 - 0.08 * d);
+    const warned = tension => unitWarnings(toolNamed('mooring_catenary'),
+      { horizontal_tension_kn: tension, height_m: 100, length_m: 3000, submerged_weight_kg_per_m: weight }).length;
+    expect([0.0201, 0.05, 0.1, 0.2].map(part => warned(part * breaking))).toEqual([0, 0, 0, 0]);
+    expect([0.05, 0.1, 0.19].map(part => warned(part * breaking / 9.81))).toEqual([1, 1, 1]);
+  });
+
+  test('sling_tension: 60 degrees from horizontal typed as from vertical, and the angle used in every reply', () => {
+    const slip = envelope('sling_tension', { load_kn: 100, angle_from_vertical_deg: 60 });
+    expect(slip.result.tension_per_leg_kn).toBeCloseTo(100, 10);
+    expect(slip.warnings).toEqual([expect.stringMatching(/^Check the reference line of angle_from_vertical_deg.*ordinary range of 0 to 45.*Then enter 30: the tension is 57\.74 kN per leg instead of 100 kN per leg/)]);
+    const right = envelope('sling_tension', { load_kn: 100, angle_from_vertical_deg: 30 });
+    expect(right.warnings).toEqual([]);
+    expect(right.result.tension_per_leg_kn).toBeCloseTo(57.735, 3);
+    expect(right.assumptions).toContain('The angle used is 30 degrees from vertical, which is 60 degrees from horizontal.');
+    expect(envelope('sling_tension', { load_kn: 100, angle_from_vertical_deg: 45 }).warnings).toEqual([]);
+  });
+
+  const LINE = { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448, smts_mpa: 531 };
+  test.each([
+    ['pipe_pressure_containment_dnv', 'design_pressure_mpa', { ...LINE, safety_class: 'normal' }, 4.5],
+    ['pipe_burst', 'net_internal_pressure_mpa', { ...LINE, burst_design_factor: 0.9, pressure_type: 'design_pressure' }, 4.5],
+    ['pipe_combined_loading', 'internal_pressure_mpa', { ...LINE, external_pressure_mpa: 0, effective_tension_kn: 500, load_condition: 'operational' }, 5],
+  ])('%s: %s of 20 MPa typed as 2.9 ksi', (name, field, rest, tooHigh) => {
+    const [verdict] = toolNamed(name).verdicts;
+    const slip = envelope(name, { ...rest, [field]: 2.9 });
+    expect(slip.warnings).toEqual([expect.stringMatching(new RegExp(`Check the unit of ${field}.*read as 2\\.9 MPa.*ordinary range of 20 to 100 %.*ksi\\? Then enter ${field} 20:.*\\(a pass\\)`))]);
+    expect(slip.result[verdict.field]).toBe(verdict.pass); // a pass in both units is not withheld
+    const hidden = envelope(name, { ...rest, [field]: tooHigh }); // in ksi this pressure fails
+    expect(String(hidden.result[verdict.field])).toMatch(/^(CHECK_UNITS|null)$/);
+    expect(hidden.warnings).toContain(WITHHELD_WARNING);
+    expect(envelope(name, { ...rest, [field]: 20 }).warnings).toEqual([]);
+    expect(envelope(name, { ...rest, [field]: 8 }).warnings).toEqual([]);
+  });
+
+  test('pipe_wall_thickness: 20 MPa typed as 2.9 ksi', () => {
+    const { example } = toolNamed('pipe_wall_thickness');
+    const slip = envelope('pipe_wall_thickness', { ...example, design_pressure_mpa: 2.9 });
+    expect(slip.warnings[0]).toMatch(/design_pressure_mpa.*between the ordinary ranges.*ksi\? Then enter 20: the governing wall is 32\.8 mm instead of 7\.933 mm/);
+    for (const pressure of [1, 2, 4]) {
+      const reply = envelope('pipe_wall_thickness', { ...example, design_pressure_mpa: pressure });
+      expect([pressure, unitWarning(reply)]).toEqual([pressure, []]);
+      expect([pressure, /ksi was meant/.test(reply.assumptions[0])]).toEqual([pressure, pressure <= 2]);
+    }
+  });
+});
+
+describe('first-use test: wording', () => {
+  const refusal = (name, args) => {
+    const reply = server().call(name, args);
+    expect(reply.isError).toBe(true);
+    return reply.content[0].text;
+  };
+
+  test('a diameter of 12.75 or 24 in inches is refused with the unit named, and without the value', () => {
+    const { example } = toolNamed('pipe_wall_thickness');
+    const text = refusal('pipe_wall_thickness', { ...example, outside_diameter_mm: 12.75 });
+    expect(text).toMatch(/D\/6.*Check the unit of outside_diameter_mm: it is read in mm and is ordinarily 21 to 2100 mm\. A diameter in inches must be multiplied by 25\.4\.$/);
+    expect(text).not.toContain('12.75');
+    expect(refusal('pipe_wall_thickness', { ...example, outside_diameter_mm: 24 })).toMatch(/also a pipe size in inches/);
+    expect(refusal('pipe_collapse', { ...COLLAPSE, outside_diameter_m: 12.75 })).toMatch(/must be at most 5\. Check the unit of outside_diameter_m.*inches must be multiplied by 0\.0254 and in mm divided by 1000/);
+    expect(refusal('corrosion_capacity', { ...toolNamed('corrosion_capacity').example, outside_diameter_in: 323.85 })).toMatch(/in mm must be divided by 25\.4/);
+    expect(refusal('pipe_collapse', { ...COLLAPSE, poisson_ratio: 0.6 })).not.toMatch(/Check the unit/);
+  });
+
+  test('pipe_collapse says that a factor is applied exactly when one is', () => {
+    const plain = envelope('pipe_collapse', toolNamed('pipe_collapse').example);
+    expect(plain.assumptions.concat(plain.validity_range).join(' ')).toMatch(/No design factor is applied.*does not assess combined loads or establish allowable pressure/);
+    const checked = envelope('pipe_collapse', { ...COLLAPSE, water_depth_m: 100 });
+    const text = checked.assumptions.concat(checked.validity_range).join(' ');
+    expect(text).toContain('allowable_pressure_mpa is that pressure times the collapse factor 0.7.');
+    expect(text).not.toMatch(/no design factor is applied|applies no design factor|establish allowable pressure/i);
+  });
+
+  test('mooring_catenary answers its earlier input names as the documented ones', () => {
+    const tool = toolNamed('mooring_catenary');
+    const old = { H: 500, height: 100, length: 500, weight: 100 };
+    expect(envelope(tool.name, old)).toEqual(envelope(tool.name, tool.example));
+    expect(envelope(tool.name, old).inputs).toEqual(tool.example);
+    expect(envelope(tool.name, { ...tool.example, horizontal_tension_kn: undefined, H: 500 }).inputs).toEqual(tool.example);
+    expect(refusal(tool.name, { ...tool.example, H: 500 })).toBe('Input refused. horizontal_tension_kn: give it once, not also under its earlier name H');
+    expect(refusal(tool.name, { ...old, weight: '100' })).toMatch(/submerged_weight_kg_per_m: must be a number/);
+  });
 });

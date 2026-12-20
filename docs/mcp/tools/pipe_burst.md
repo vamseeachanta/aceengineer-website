@@ -1,5 +1,7 @@
 # `pipe_burst`
 
+Pressure in ksi: when `net_internal_pressure_mpa` is at most 15 MPa and uses less than 20 % of the limit, the reply asks whether it is in ksi and gives the utilisation for both readings.
+
 Prompt:
 
 > What is the unfactored burst pressure of a steel pipe with an outside diameter of 0.32385 m, a wall thickness of 0.0127 m, an SMYS of 448.16 MPa and an SMTS of 530.9 MPa?

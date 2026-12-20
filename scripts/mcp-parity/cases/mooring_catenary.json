@@ -59,64 +59,64 @@
   {
    "label": "digitalmodel closed form A, 60 degree fairlead angle",
    "arguments": {
-    "H": 981,
-    "height": 100,
-    "length": 500,
-    "weight": 1000
+    "horizontal_tension_kn": 981,
+    "height_m": 100,
+    "length_m": 500,
+    "submerged_weight_kg_per_m": 1000
    }
   },
   {
    "label": "digitalmodel closed form B, 150 m suspended",
    "arguments": {
-    "H": 1962,
-    "height": 50,
-    "length": 500,
-    "weight": 1000
+    "horizontal_tension_kn": 1962,
+    "height_m": 50,
+    "length_m": 500,
+    "submerged_weight_kg_per_m": 1000
    }
   },
   {
    "label": "line length equals the suspended arc",
    "arguments": {
-    "H": 1962,
-    "height": 50,
-    "length": 150,
-    "weight": 1000
+    "horizontal_tension_kn": 1962,
+    "height_m": 50,
+    "length_m": 150,
+    "submerged_weight_kg_per_m": 1000
    }
   },
   {
    "label": "100 kg/m submerged weight",
    "arguments": {
-    "H": 500,
-    "height": 100,
-    "length": 500,
-    "weight": 100
+    "horizontal_tension_kn": 500,
+    "height_m": 100,
+    "length_m": 500,
+    "submerged_weight_kg_per_m": 100
    }
   },
   {
    "label": "lower weight limit of 1e-6 kN/m",
    "arguments": {
-    "H": 0.001,
-    "height": 1,
-    "length": 50,
-    "weight": 0.00010193679918450561
+    "horizontal_tension_kn": 0.001,
+    "height_m": 1,
+    "length_m": 50,
+    "submerged_weight_kg_per_m": 0.00010193679918450561
    }
   },
   {
    "label": "84 mm studless chain, 1,197 N/m typed as kg/m (issue #372)",
    "arguments": {
-    "H": 900,
-    "height": 120,
-    "length": 900,
-    "weight": 1197
+    "horizontal_tension_kn": 900,
+    "height_m": 120,
+    "length_m": 900,
+    "submerged_weight_kg_per_m": 1197
    }
   },
   {
    "label": "84 mm studless chain, 122.06 kg/m submerged (issue #372)",
    "arguments": {
-    "H": 900,
-    "height": 120,
-    "length": 900,
-    "weight": 122.06
+    "horizontal_tension_kn": 900,
+    "height_m": 120,
+    "length_m": 900,
+    "submerged_weight_kg_per_m": 122.06
    }
   }
  ]

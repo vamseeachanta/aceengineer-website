@@ -12,7 +12,7 @@ Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, s
 | ChatGPT on the web (Business, Enterprise, Edu) | Add a custom MCP server under Plugins | [6](#6-chatgpt) |
 | Any other MCP client | Remote Streamable HTTP URL | [7](#7-generic-mcp-client) |
 
-After any install, ask: "Using the AceEngineer tools, find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical." The expected answer is 57.735 kN per leg. [EXAMPLES.md](EXAMPLES.md) has a worked prompt and result for every tool. To check the server itself, run `npm run mcp:smoke` ([8](#8-check-the-server)).
+After any install, ask: "Using the AceEngineer tools, find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical." The expected answer is 57.735 kN per leg. [EXAMPLES.md](EXAMPLES.md) has a worked prompt and result for every tool. To check the server itself, run `npm run mcp:smoke` from a clone of this repository, with Node 18 or later ([8](#8-check-the-server)).
 
 Keys and menu paths were checked on 19 Dec 2026 against the documents cited under each section. Re-check them when a client changes its settings screens.
 
@@ -173,7 +173,11 @@ Sources: [MCP specification 2025-11-25, Streamable HTTP transport](https://model
 
 ## 8. Check the server
 
+The check needs Node 18 or later and a clone of this repository, because it compares the replies with the reference cases in it. It has no dependencies, so `npm install` is not needed. An MCP client needs neither.
+
 ```bash
+git clone --depth 1 https://github.com/vamseeachanta/aceengineer-website
+cd aceengineer-website
 npm run mcp:smoke                                  # live endpoint
 npm run mcp:smoke -- http://127.0.0.1:3000/api/mcp # any other endpoint
 ```

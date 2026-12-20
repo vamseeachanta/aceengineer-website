@@ -8,7 +8,7 @@
 const { fsum } = require('../numeric');
 const { SITE, RefusedInput } = require('./common');
 const { atMost, below, exceeds } = require('../limits');
-const { readAs } = require('../unit-check');
+const { readAs, short, resultFor, passesWith, MPA_PER_KSI } = require('../unit-check');
 
 // DNV-RP-C203 (October 2011) Tables 2-1 and 2-2:
 // m1, log a1 in air, log a1 with CP, m2, log a2, thickness exponent k.
@@ -105,7 +105,7 @@ const inputSchema = {
         required: ['stress_range_mpa', 'cycles'],
         properties: {
           stress_range_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'Stress range in megapascals [MPa], not ksi. 1 ksi is 6.895 MPa' },
-          cycles: { type: 'number', minimum: 0, maximum: 1e10, description: 'Cycles in the histogram period' },
+          cycles: { type: 'number', minimum: 0, maximum: 1e10, description: 'Cycles in the histogram period [count]' },
         },
       },
     },
@@ -113,7 +113,7 @@ const inputSchema = {
     design_life_years: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Design life [years]' },
     allowable_damage: {
       type: 'number', exclusiveMinimum: 0, maximum: 1,
-      description: 'Miner damage limit: 1 divided by the design fatigue factor',
+      description: 'Miner damage limit: 1 divided by the design fatigue factor [dimensionless]',
     },
   },
 };
@@ -146,16 +146,30 @@ function mixedUnits({ stress_histogram: histogram }) {
   return null;
 }
 
+const largestRange = args => Math.max(...args.stress_histogram.filter(bin => bin.cycles > 0).map(bin => bin.stress_range_mpa));
+const inKsi = args => ({
+  ...args, stress_histogram: args.stress_histogram.map(bin => ({ ...bin, stress_range_mpa: bin.stress_range_mpa * MPA_PER_KSI })),
+});
+const CONVERT = 'A stress range in GPa must be multiplied by 1000 and in ksi by 6.895.';
+
 const unitChecks = [
   {
-    field: 'largest stress_range_mpa in stress_histogram', unit: 'MPa', low: 1, high: 800,
-    value: args => Math.max(...args.stress_histogram.filter(bin => bin.cycles > 0).map(bin => bin.stress_range_mpa)),
-    basis: 'below 1 MPa no welded detail accumulates damage that matters, and 800 MPa is about twice the yield of structural steel',
-    hint: 'A stress range in GPa must be multiplied by 1000 and in ksi by 6.895.',
+    // The low end follows from Table 2-1: the lowest curve, W3 in air, allows 1e7 cycles at 10^((10.970 - 7)/3) = 21 MPa. A histogram
+    // that decides a design ordinarily has some ranges above that, while 20 ksi would be 138 MPa. Small stresses can be real, so a
+    // value from 1 MPa up is asked about. Below 1 MPa no welded detail accumulates damage that matters, and GPa is as likely.
+    field: 'largest stress_range_mpa in stress_histogram', unit: 'MPa', low: 20, high: 800,
+    value: largestRange,
+    basis: 'at 20 MPa even the lowest curve, W3 in air, allows more than 10 million cycles, and 800 MPa is about twice the yield of structural steel',
+    hint: args => {
+      const largest = largestRange(args);
+      if (below(largest, 1) || exceeds(largest, 20)) return CONVERT;
+      const damage = a => resultFor(compute, a, r => `${short(r.miner_damage_over_design_life)}, ${r.pass_fail}`);
+      return `Is the list in ksi? Then multiply every stress range by 6.895: the damage is ${damage(inKsi(args))}, instead of ${damage(args)}, for an allowable `
+        + `${short(args.allowable_damage)}. Small stress ranges can be real: if the list is in MPa, the damage and the life stand.`;
+    },
+    holds: args => !below(largestRange(args), 1) && !exceeds(largestRange(args), 20) && passesWith(compute, inKsi(args), ['pass_fail', 'PASS']),
   },
   {
-    field: 'smallest stress_range_mpa in stress_histogram', unit: 'MPa',
-    value: args => Math.min(...args.stress_histogram.filter(bin => bin.cycles > 0).map(bin => bin.stress_range_mpa)),
     ordinary: `each stress_range_mpa below 1 MPa within ${MAX_STEP} times of the next larger one`,
     relation: args => {
       const found = mixedUnits(args);

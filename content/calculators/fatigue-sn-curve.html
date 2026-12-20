@@ -580,7 +580,7 @@ rootPath: "../"
             // Apply SCF to stress range
             const effectiveStress = stressRange * scf;
 
-            let log_a, m, allowableCycles;
+            let log_a, m, allowableCycles, belowCurveRange;
             let curveNote = '';
             if (standard === 'dnv') {
                 // DNV-RP-C203: bilinear air and CP curves, single-slope free-corrosion
@@ -589,6 +589,7 @@ rootPath: "../"
                 log_a = r.log_a;
                 m = r.m;
                 allowableCycles = r.N;
+                belowCurveRange = r.below_curve_range;
                 if (r.capped) {
                     curveNote = ' (B1 curve: low-cycle cap below 10^5 cycles)';
                 } else if (DnvC203Sn.curveParams(curveKey, environment).knee_cycles) {
@@ -602,6 +603,7 @@ rootPath: "../"
                 log_a = r.log_a;
                 m = r.m;
                 allowableCycles = r.N;
+                belowCurveRange = r.below_curve_range;
                 if (r.below_cutoff) {
                     curveNote = ' (segment 2, below the cut-off limit)';
                 } else if (r.bilinear) {
@@ -630,14 +632,26 @@ rootPath: "../"
                     <p><strong>log(a):</strong> ${log_a.toFixed(3)} | <strong>m:</strong> ${m}${curveNote}</p>
             `;
 
+            // Fewer than 1e4 cycles: the number with a warning and no PASS, as the MCP tool sn_fatigue_life gives
+            if (belowCurveRange) {
+                resultHTML += `
+                    <p class="warning-text" role="alert"><strong>Outside the S-N curve range:</strong> fewer than 10^4 allowable cycles.
+                    The curve covers 10^4 cycles and more; this number is the curve formula extended below that and is not established.
+                    No PASS is given. Check that the input is a stress range (not an amplitude) in MPa. A real stress range this large
+                    needs a low-cycle fatigue method.</p>
+                `;
+            }
+
             if (damage !== null) {
                 const damageClass = damage < 0.5 ? 'success-text' : (damage < 1.0 ? 'warning-text' : 'danger-text');
-                const status = damage < 1.0 ? 'PASS' : 'FAIL';
+                // Below the curve range neither PASS nor FAIL: the one stress range is outside the curve
+                // (sn_fatigue_life gives FAIL there only from bins within the range).
+                const status = belowCurveRange ? 'NO VERDICT: outside the S-N curve range' : (damage < 1.0 ? 'PASS' : 'FAIL');
                 resultHTML += `
                     <p style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.2);">
                         <strong>Fatigue Damage (D):</strong> <span class="${damageClass}">${CalcInputs.ratioText(damage, damage < 1.0, 4, 1)}</span>
                     </p>
-                    <p><strong>Status:</strong> <span class="${damageClass}">${status}</span> (D < 1.0 required)</p>
+                    <p><strong>Status:</strong> <span class="${belowCurveRange ? 'warning-text' : damageClass}">${status}</span> (D < 1.0 required)</p>
                     <p><strong>Life Factor:</strong> ${fatigueLife.toFixed(2)}x</p>
                 `;
             }

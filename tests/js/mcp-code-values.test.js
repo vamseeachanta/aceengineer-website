@@ -226,9 +226,12 @@ describe('refusals', () => {
     }
   });
 
-  test('numbers that the tool refuses are refused with the side named', () => {
+  // PRO-141: fewer than 1e4 allowable cycles is calculated and warned about, no longer refused.
+  test('a warning that only the supplied values raise names the side, and no PASS is given', () => {
     const args = { ...toolNamed(SN).example, stress_histogram: [{ stress_range_mpa: 400, cycles: 1 }] };
-    expect(refusal(SN, withValues(SN, args, { log10_a1: 11.2, log10_a2: 14 }))).toMatch(/With the supplied values: a stress range gives fewer than 1e4/);
+    const { warnings, result } = envelope(SN, withValues(SN, args, { log10_a1: 11.2, log10_a2: 14 }));
+    expect(warnings.join(' ')).toMatch(/With the supplied values: A stress range gives fewer than 1e4/);
+    expect(result.with_supplied_values.verdicts).toEqual([expect.objectContaining({ field: 'pass_fail', value: 'OUTSIDE_CURVE_RANGE' })]);
   });
 
   test('the other tools do not take the input', () => {

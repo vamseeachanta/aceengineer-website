@@ -574,3 +574,65 @@ describe.each(LIFE_PAGES)('%s computes DNV lives with the engine', (relPath) => 
     expect(html).not.toMatch(/k = 0\.25 for t > 25mm/);
   });
 });
+
+// PRO-141: fewer than 1e4 cycles is outside the S-N curve range. The pages give the number from the curve
+// formula with a warning and no PASS, as the MCP tool sn_fatigue_life does. Hand values from Table 2-1:
+// class G in air at 400 MPa, log N = 11.398 - 3 log 400 = 3.5918, N = 3,907 cycles (above the knee stress
+// 10^((11.398 - 7) / 3) = 29.2 MPa, so segment 1; the B1 curve gives 10^(15.117 - 4 log 400) = 5.1e4 cycles, more, so no cap).
+describe('below 1e4 cycles: the number, a warning and no PASS', () => {
+  test('engine: G in air at 400 MPa is 3,907 cycles and below the curve range', () => {
+    const r = engine.allowableCycles('G', 'air', 400);
+    expect(r.N / 10 ** (11.398 - 3 * Math.log10(400))).toBeCloseTo(1, 12);
+    expect(Math.round(r.N)).toBe(3907);
+    expect(r.capped).toBe(false);
+    expect(r.below_curve_range).toBe(true);
+  });
+
+  test('engine: exactly 1e4 cycles is within the range, 1e-6 fewer is not', () => {
+    const atLimit = s => engine.allowableCycles('D', 'air', 10 ** ((12.164 - 4) / 3) * s).below_curve_range;
+    expect(atLimit(1)).toBe(false);
+    expect(atLimit(1 + 1e-11)).toBe(false);
+    expect(atLimit(1 + 1e-6)).toBe(true);
+  });
+
+  test.each(SN_PAGES)('%s: G at 400 MPa shows 3.91 x 10^3, the warning and NO VERDICT', (relPath) => {
+    const { w } = loadPage(relPath);
+    w.document.getElementById('standard').value = 'dnv';
+    w.updateCurveOptions();
+    w.document.getElementById('curve').value = 'G';
+    w.document.getElementById('environment').value = 'air';
+    w.document.getElementById('stress_range').value = '400';
+    w.document.getElementById('scf').value = '1.0';
+    w.document.getElementById('cycles').value = '10';
+    w.calculateFatigue();
+    const box = w.document.getElementById('result-content');
+    expect(box.querySelector('.result-value').textContent).toBe('3.91 x 10^3');
+    expect(box.textContent).toMatch(/Outside the S-N curve range: fewer than 10\^4 allowable cycles/);
+    expect(box.textContent).toMatch(/Status:\s*NO VERDICT/);
+    expect(box.textContent).not.toMatch(/Status:\s*PASS/);
+  });
+
+  test.each(LIFE_PAGES)('%s: G at 400 MPa shows 3.9 thousand cycles and the warning; 100 MPa shows none', (relPath) => {
+    const { w } = loadPage(relPath);
+    const runAt = S => {
+      w.document.getElementById('snCurve').value = 'G';
+      w.document.getElementById('environment').value = 'air';
+      w.document.getElementById('stressRange').value = String(S);
+      w.document.getElementById('thickness').value = '25';
+      w.calculateFatigue();
+      return w.document.getElementById('curveRangeWarning');
+    };
+    const warning = runAt(400);
+    expect(w.document.getElementById('resultValue').textContent).toBe('3.9');
+    expect(w.document.getElementById('resultUnit').textContent).toBe('thousand cycles');
+    expect(warning.style.display).toBe('block');
+    expect(warning.textContent).toMatch(/Outside the S-N curve range/);
+    expect(runAt(100).style.display).toBe('none');
+  });
+
+  test.each(LIFE_PAGES)('%s: the comparison note states the shared behaviour, not the old refusal', (relPath) => {
+    const html = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+    expect(html).toMatch(/Below 10<sup>4<\/sup> cycles, outside the range of the curve, the page and the tool both give the number/);
+    expect(html).not.toMatch(/The tool refuses a stress range with fewer than 10<sup>4<\/sup>/);
+  });
+});

@@ -39,6 +39,10 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `holds` keeps a pass that is the same in both. A check with a `rule` also adds the unit to a refusal. Every reply
   repeats every number given, with the unit in the square brackets of its schema description, so each numeric input
   needs one (`[dimensionless]` for a plain number).
+- Values from the user's own edition of a code: `code-values.js` holds the optional input `code_values`, the same in every tool that takes it,
+  its refusals and the reply with both results. Such a tool exports `codeValues` (fields with unit, meaning, ordinary range and limits) and reads
+  `suppliedValues(args)` in `compute`. `code_values_needed` lists the fields. A call without the input does not pass through this module's
+  calculation. The input is not logged or stored, and no refusal repeats it. See `docs/mcp/CODE_VALUES.md`.
 - Input names: `aliases` maps an earlier input name to the documented one. Both work, and the reply shows the documented name.
 - Limits: 64 KiB per request and a maximum JSON nesting depth of 10. Each function
   instance allows 300 anonymous POSTs per minute per IPv4 address or IPv6 /64

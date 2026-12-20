@@ -19,6 +19,7 @@ const units = {
   m: /^(?:m|met(?:er|re)s?)\b(?!\/|²|³| per second)/,
   psi: /^psi\b/i,
   s: /^(?:s|secs?|seconds?)\b/i,
+  deg: /^(?:°|deg\b|degrees?\b)/i,
   kJ: /^(?:kJ|kilojoules?)\b/,
   tf: /^(?:tf|tonnes?[- ]force)\b/i,
   rows: /^(?:rows?|records?|entries)\b/i,

@@ -107,7 +107,7 @@ test files below that every tool needs.
 | `docs/mcp/tools/<tool>.md` | Inputs, limits and one worked example; `tests/js/mcp-examples.test.js` checks it against the first golden result case |
 | `tests/js/fixtures/mcp-golden/<tool>.json` | Golden cases from digitalmodel or a hand calculation, and their review basis |
 | `scripts/mcp-parity/cases/<tool>.json`, `scripts/mcp-parity/adapters/<tool>.py`, `tests/parity/mcp-parity/<tool>.json` | Parity cases, the digitalmodel adapter and the generated expected values (`generate.py --tool <tool>`) |
-| `tests/js/mcp-tools/<tool>.js` | Refused inputs and overflow fields for the shared input tests; for a tool with `verdicts`, its `limitCases` (both sides of each limit) and `unitSlips` (a unit slip that withholds the verdict); see its `README.md` |
+| `tests/js/mcp-tools/<tool>.js` | Refused inputs and overflow fields for the shared input tests; for a tool with `verdicts`, its `limitCases` (both sides of each limit) and `unitSlips` (a unit slip that withholds the verdict); `uncited: true` for a method with no code clause to cite; see its `README.md` |
 | `tests/mcp-acceptance/questions/<tool>.json` | An array of one or more acceptance questions that call the tool, with ids `<tool>-1`, `<tool>-2`, ... (`tests/mcp-acceptance/questions.js`) |
 | `tests/js/fixtures/mcp-discovery/<tool>.json` | `guidance`: phrases the listed description must keep (method reference, limits, warnings); `fields`: the field baseline, printed by `node tests/mcp-acceptance/discovery.js --fields=<tool>` |
 | `tests/js/mcp-properties/<tool>.js` | The property spec (random cases, directions, scaling, paths; format in `_helpers.js`), or `{ lookup: '<reason>' }` for a tool that looks data up |

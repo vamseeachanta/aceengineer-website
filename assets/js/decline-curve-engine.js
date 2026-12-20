@@ -26,7 +26,7 @@
  *   (e.g. bbl/d), cumulative volume = (per-day formula result) but the
  *   closed forms above are in (rate-units * time-units). With Di per year,
  *   the raw cumulative is in (rate * year). To express EUR in the rate's
- *   own volume unit we multiply a per-day rate by 365 (days/year) so that
+ *   own volume unit we multiply a per-day rate by 365.25 (days/year) so that
  *   Np comes out in (rate-per-day * day) = total volume in barrels/Mscf.
  *   Pass rateUnit:'per-year' to skip that conversion (cumulative in rate*year).
  */
@@ -35,8 +35,11 @@
 
 /**
  * Days per year used to convert annual decline math to a per-day rate volume.
+ * 365.25, as in the MCP tool decline_and_eur and digitalmodel
+ * marginal_well_economics (365.25 / 12 days per month); 365 gave an EUR
+ * 0.068 % lower than both (PRO-100, 20 December 2026).
  */
-var DAYS_PER_YEAR = 365;
+var DAYS_PER_YEAR = 365.25;
 
 /**
  * Arps rate at time t (years).
@@ -86,7 +89,7 @@ function timeToLimit(qi, Di, b, qLim) {
 /**
  * Closed-form cumulative production (EUR) from qi down to q_lim.
  * Result is in (rate * year). If rateUnit is 'per-day', the result is
- * multiplied by 365 to express EUR in the rate's volume unit (e.g. bbl).
+ * multiplied by 365.25 to express EUR in the rate's volume unit (e.g. bbl).
  *
  * @param {number} qi        Initial rate (rate units)
  * @param {number} Di        Nominal annual decline (per year)

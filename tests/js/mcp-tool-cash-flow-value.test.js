@@ -39,6 +39,20 @@ describe('cash_flow_value', () => {
     expect(none.payback_status).toBe('not_applicable');
   });
 
+  test('a double root and leading zero flows give the one rate (review of #468)', () => {
+    // -100 + 400/2 - 400/4 = 0: the root at 100 % touches zero without a sign change.
+    const double = run({ cash_flows: [-100, 400, -400], discount_rate_percent: 10, period: 'annual' }).result;
+    expect(double.irr_per_period).toBeCloseTo(1, 9);
+    expect(double.rates_per_period).toHaveLength(1);
+    // 100 zero flows first: P(x) = x^100 Q(x) underflowed to zero all over the scan.
+    const late = run({ cash_flows: [...Array(100).fill(0), -100, 110], discount_rate_percent: 10, period: 'annual' }).result;
+    expect(late.irr_per_period).toBeCloseTo(0.1, 12);
+    expect(late.rates_per_period).toHaveLength(1);
+    // Two close but distinct roots stay two rates: (x - 1/1.1)(x - 1/1.2) has no touching root.
+    const two = run({ cash_flows: [-100, 230, -132], discount_rate_percent: 10, period: 'annual' }).result;
+    expect(two.rates_per_period.map(r => Number(r.toFixed(9)))).toEqual([0.1, 0.2]);
+  });
+
   test('the result says it is arithmetic, not investment advice', () => {
     expect(run(tool.example).validity_range[0]).toMatch(/not investment advice/);
   });

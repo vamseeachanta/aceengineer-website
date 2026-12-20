@@ -37,36 +37,64 @@ function poly(flows, x) {
   return v;
 }
 
-function bisect(flows, a, b) {
-  let fa = poly(flows, a);
+/** P scaled as in poly() but with |CF|: the size of the terms that cancel at a root. */
+function polyAbs(flows, x) {
+  return poly(flows.map(Math.abs), x);
+}
+
+/** Sign of P'(x) for x > 0, scaled as in poly() (x^-(n-1) P'(x) when x > 1). */
+function dpoly(flows, x) {
+  return poly(flows.slice(1).map((v, i) => (i + 1) * v), x);
+}
+
+function bisect(f, a, b) {
+  let fa = f(a);
   for (let i = 0; i < 200; i++) {
     const m = 0.5 * (a + b);
     if (m <= a || m >= b) break;
-    const fm = poly(flows, m);
+    const fm = f(m);
     if (fm === 0) return m;
     if ((fa < 0) === (fm < 0)) { a = m; fa = fm; } else b = m;
   }
   return 0.5 * (a + b);
 }
 
+// A root of even multiplicity touches zero without a sign change. It is taken where P' changes
+// sign and |P| there is below this share of the cancelling terms; np.roots in the reference keeps
+// such a double root as one real rate (review of #468).
+const TOUCH = 1e-12;
+
 /** Every rate above -100 % per period at which the NPV is zero, ascending (finance.internal_rates_of_return). */
-function internalRates(flows) {
-  if (!(flows.some(v => v > 0) && flows.some(v => v < 0))) return [];
+function internalRates(cashFlows) {
+  if (!(cashFlows.some(v => v > 0) && cashFlows.some(v => v < 0))) return [];
+  // Zero flows at either end give roots x = 0 or none, which are not rates (np.roots strips them);
+  // left in, P underflows to zero far from any root (review of #468).
+  let first = 0, last = cashFlows.length - 1;
+  while (cashFlows[first] === 0) first++;
+  while (cashFlows[last] === 0) last--;
+  const flows = cashFlows.slice(first, last + 1);
+  const P = x => poly(flows, x);
+  const dP = x => dpoly(flows, x);
   // Roots x = 1 / (1 + rate) of P on (0, inf): sign changes on a log grid, refined by bisection.
   const roots = [];
   const lo = Math.log(1e-6), hi = Math.log(1e6);
-  let xPrev = Math.exp(lo), fPrev = poly(flows, xPrev);
+  let xPrev = Math.exp(lo), fPrev = P(xPrev), dPrev = dP(xPrev);
   for (let i = 1; i <= SCAN_POINTS; i++) {
     const x = Math.exp(lo + (hi - lo) * i / SCAN_POINTS);
-    const f = poly(flows, x);
+    const f = P(x);
+    const d = dP(x);
     if (f === 0) roots.push(x);
-    else if (fPrev !== 0 && (f < 0) !== (fPrev < 0)) roots.push(bisect(flows, xPrev, x));
-    xPrev = x; fPrev = f;
+    else if (fPrev !== 0 && (f < 0) !== (fPrev < 0)) roots.push(bisect(P, xPrev, x));
+    else if (d !== 0 && dPrev !== 0 && (d < 0) !== (dPrev < 0)) {
+      const xt = bisect(dP, xPrev, x);
+      if (Math.abs(P(xt)) <= TOUCH * polyAbs(flows, xt)) roots.push(xt);
+    }
+    xPrev = x; fPrev = f; dPrev = d;
   }
   const distinct = [];
   for (const root of roots.sort((p, q) => p - q)) {
-    const last = distinct[distinct.length - 1];
-    if (last && root - last[last.length - 1] <= SAME_ROOT * root) last.push(root);
+    const group = distinct[distinct.length - 1];
+    if (group && root - group[group.length - 1] <= SAME_ROOT * root) group.push(root);
     else distinct.push([root]);
   }
   return distinct.map(g => 1 / (g.reduce((s, r) => s + r, 0) / g.length) - 1).sort((p, q) => p - q);

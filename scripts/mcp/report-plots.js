@@ -346,5 +346,28 @@ module.exports = {
     still: 'the wave period and the water depth',
     limit: { none: 'Dispersion has no limit to compare.' },
     sweep: { input: 'period_s', span: [0.5, 1.5], y: 'wavelength_m' },
+  },  semisub_heave: {
+    checked: i => `Heave of a semisubmersible of ${q(i, 'mass_t')} structural mass and ${i.members.length} hull members`,
+    still: 'the added mass and damping against a diffraction analysis, and the wave periods at the site',
+    limit: { none: 'No wave period or motion limit is an input.' },
+    sweep: { input: 'added_mass_t', span: [0.5, 1.5], y: 'natural_period_s' },
+  },
+  semisub_stability: {
+    checked: i => `Stability of a ${words(i.pontoon)}-pontoon semisubmersible at ${q(i, 'draft_m')} draft and ${q(i, 'weight_t')} weight`,
+    still: 'the stability criteria of the applicable rules, large-angle righting arms and the intact GM at trim',
+    limit: {
+      rows: [{
+        name: 'Usable ballast with one tank unavailable', value: (i, r) => r.ballast?.usable_with_one_unavailable_t,
+        limitName: 'ballast water required', limit: (i, r) => r.ballast?.required_t, unit: 't', minimum: true,
+      }],
+      absent: 'No ballast tanks were given, or the weight needs no ballast.',
+    },
+    sweep: { none: 'The tool returns intact, ballast and flooded conditions separately; no single result is plotted against one input.' },
+  },
+  cash_flow_value: {
+    checked: i => `Net present value of ${i.cash_flows.length} ${words(i.period)} cash flows at ${q(i, 'discount_rate_percent')} per year`,
+    still: 'the cash flow forecast, the basis of the discount rate and the tax treatment',
+    limit: { none: 'No hurdle value is an input; the sign of the net present value is the result.' },
+    sweep: { input: 'discount_rate_percent', span: [0, 2], y: 'npv', absent: 'The checked case has no discount rate, so no curve is drawn.' },
   },
 };

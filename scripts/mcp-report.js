@@ -337,7 +337,7 @@ function renderReport(text, options = {}) {
     .replace(/ \((?:DNV-[^)]+|API RP 1111|PIANC WG33|static equilibrium)\)$/, '');
   const stamp = `<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft calculation report</span>
     <span>${escape(review.digest.slice(7, 19))}</span><span>${escape(review.status)}</span></div>`;
-  const compact = e.inputs.code_values || ['sn_fatigue_life', 'pipe_wall_thickness', 'cost_scope_crosscheck'].includes(tool) || e.warnings.length > 1;
+  const compact = e.inputs.code_values || ['sn_fatigue_life', 'pipe_wall_thickness', 'cost_scope_crosscheck', 'semisub_stability'].includes(tool) || e.warnings.length > 1;
   const plots = figures(e, catalog.get(tool), codeProblem(saved, savedSourceDigest(text), options.local || localCode()));
   // Running footer on paper: the digest prefix and the page count. Only fixed words and hexadecimal digits reach the CSS string.
   const footer = `AceEngineer draft calculation report · ${review.status} · ${review.digest.slice(7, 19)}`.replace(/[^\w ·.-]/g, '');

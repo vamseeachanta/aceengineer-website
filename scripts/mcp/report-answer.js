@@ -135,6 +135,21 @@ function answer({ tool, inputs: i, result: r, pass }) {
       return `The design requires ${r.number_of_anodes} anodes for a total installed net mass of ${n(r.installed_net_anode_mass_kg)} kg.`;
     case 'cost_scope_crosscheck':
       return `Reference ranges cover ${r.summary.with_range.length} of ${r.elements.length} scope items.`;
+    case 'semisub_heave':
+      return `The heave natural period is ${n(r.natural_period_s)} s`
+        + (Number.isFinite(r.cancellation_period_s) ? ` and the cancellation period is ${n(r.cancellation_period_s)} s.` : '; no cancellation period was found below 60 s.');
+    case 'semisub_stability': {
+      const gm = `The intact GM is ${n(r.intact.gm_trans_m)} m transverse and ${n(r.intact.gm_long_m)} m longitudinal.`;
+      const b = r.ballast;
+      if (!b || !Number.isFinite(b.usable_with_one_unavailable_t)) return gm;
+      return `${gm} With ${b.worst_unavailable_tank} unavailable, ${n(b.usable_with_one_unavailable_t)} t of ballast is usable `
+        + `against ${n(b.required_t)} t required.`;
+    }
+    case 'cash_flow_value': {
+      const npv = `The net present value is ${n(r.npv)} at ${n(i.discount_rate_percent)} % per year`;
+      const irr = Number.isFinite(r.irr_annual) ? `; the rate of return is ${n(r.irr_annual * 100)} % per year` : '';
+      return `${npv}${irr}; ${r.payback_note}.`;
+    }
   }
   const key = primary[tool];
   const [name, , unit] = labels[key];

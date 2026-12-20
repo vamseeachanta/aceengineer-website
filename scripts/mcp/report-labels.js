@@ -524,6 +524,51 @@ const labels = {
   results_if_only_this_changes: ['Effect of this change alone'],
   formulas: ['Equations'], kept_from_our_method: ['Unchanged parts of the method'],
   cannot_represent: ['Limits of the method'],
+
+  // semisub_heave
+  members: ['Hull members'], x_m: ['Member centre, x', 'x', 'm'], y_m: ['Member centre, y', 'y', 'm'],
+  z_bottom_m: ['Member bottom elevation', 'z_b', 'm'], z_top_m: ['Member top elevation', 'z_t', 'm'],
+  width_m: ['Member width', 'w', 'm'], mass_t: ['Structural mass', 'M', 't'],
+  added_mass_t: ['Heave added mass', 'A_33', 't'], damping_kn_s_m: ['Linear heave damping', 'B_33', 'kN s/m'],
+  heading_deg: ['Wave heading', 'β', '°'], stiffness_kn_m: ['Heave stiffness', 'C_33', 'kN/m'],
+  natural_period_s: ['Heave natural period', 'T_n', 's'], cancellation_period_s: ['Heave cancellation period', 'T_c', 's'],
+  rao_table: ['Heave response by wave period'], rao_m_m: ['Heave RAO', 'RAO', 'm/m'],
+
+  // semisub_stability
+  pontoon: ['Pontoon arrangement'], columns_m: ['Columns: length, width, x and y spacing, top', '—', 'm'],
+  pontoon_m: ['Pontoon width and height', '—', 'm'], draft_m: ['Draft', 'T', 'm'],
+  weight_t: ['Lightship and variable weight', 'W', 't'], kg_m: ['Centre of gravity above keel', 'KG', 'm'],
+  lcg_m: ['Longitudinal centre of gravity', 'LCG', 'm'], tanks: ['Ballast tanks'],
+  box_m: ['Box limits x0, x1, y0, y1, z0, z1', '—', 'm'], usable_fraction: ['Usable fraction of tank height', 'f_u'],
+  permeability: ['Permeability', 'μ'], compartments: ['Flooded compartments'], intact: ['Intact condition'],
+  volume_m3: ['Displaced volume', '∇', 'm³'], waterplane_area_m2: ['Waterplane area', 'A_w', 'm²'],
+  kb_m: ['Centre of buoyancy above keel', 'KB', 'm'], lcb_m: ['Longitudinal centre of buoyancy', 'LCB', 'm'],
+  bm_trans_m: ['Transverse metacentric radius', 'BM_T', 'm'], bm_long_m: ['Longitudinal metacentric radius', 'BM_L', 'm'],
+  free_surface_correction_m: ['Transverse free-surface correction', 'GG′_T', 'm'],
+  free_surface_correction_long_m: ['Longitudinal free-surface correction', 'GG′_L', 'm'],
+  gm_trans_m: ['Transverse metacentric height', 'GM_T', 'm'], gm_long_m: ['Longitudinal metacentric height', 'GM_L', 'm'],
+  assumptions: ['Assumptions'], ballast: ['Ballast'], required_t: ['Ballast water required', 'W_b', 't'],
+  usable_t: ['Usable ballast capacity', 'W_u', 't'], worst_unavailable_tank: ['Tank whose loss governs'],
+  usable_with_one_unavailable_t: ['Usable capacity with one tank unavailable', 'W_u−1', 't'],
+  margin_with_one_unavailable_t: ['Ballast margin with one tank unavailable', 'ΔW', 't'],
+  fill_fraction: ['Fill fraction of usable height', 'f'], sufficient_with_one_unavailable: ['Ballast sufficient with one tank unavailable'],
+  ballast_kg_m: ['Ballast centre above keel', 'KG_b', 'm'], ballast_lcg_m: ['Ballast longitudinal centre', 'LCG_b', 'm'],
+  ballast_tcg_m: ['Ballast transverse centre', 'TCG_b', 'm'], flooded: ['Flooded conditions'],
+  compartment: ['Compartment'], equilibrium_heel_deg: ['Equilibrium heel', 'φ', '°'],
+  trim_by_stern_m: ['Trim by the stern', 't_s', 'm'], gm_damaged_m: ['Damaged metacentric height', 'GM_d', 'm'],
+  flooded_volume_m3: ['Flooded volume', 'V_f', 'm³'], small_angle_heel_deg: ['Small-angle heel estimate', 'φ_s', '°'],
+  small_angle_differs_more_than_5pct: ['Small-angle estimate differs by more than 5 %'],
+  swept_to_deg: ['Heel range searched', 'φ_max', '°'], note: ['Note'],
+
+  // cash_flow_value
+  cash_flows: ['Cash flows, first at time 0', 'CF', 'currency units'], discount_rate_percent: ['Discount rate per year', 'r', '%'],
+  period: ['Period length'], npv: ['Net present value', 'NPV', 'currency units'],
+  discount_rate_per_period: ['Discount rate per period', 'r_p'], irr_per_period: ['Internal rate of return per period', 'IRR_p'],
+  irr_annual: ['Internal rate of return per year', 'IRR'], irr_note: ['Note on rate of return'],
+  rates_per_period: ['All rates of return per period', 'IRR_p'], payback_status: ['Payback status'],
+  payback_periods: ['Payback', 'n_p', 'periods'], payback_years: ['Payback', 't_p', 'years'],
+  payback_falls_below_zero_again_at: ['Period where the cumulative value falls below zero again', 'n', 'periods'],
+  payback_note: ['Note on payback'],
 };
 
 // Source records are summarised in print, but a recorded change can name

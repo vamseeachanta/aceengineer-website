@@ -55,7 +55,8 @@ test('every successful recorded case produces a self-contained screening report'
       expect(lead).toMatch(/ratio/);
     }
     if (checks.some(v => e.result[v.field] !== v.pass)) {
-      expect(html.match(/<main>([\s\S]+?)<\/main>/)[1]).not.toMatch(/\bPASS\b/i);
+      // The tool's own warning may say that no PASS is given; that is not a pass.
+      expect(html.match(/<main>([\s\S]+?)<\/main>/)[1].replaceAll('No PASS is given', '')).not.toMatch(/\bPASS\b/i);
       expect(lead).not.toMatch(/is within|meets the/);
     }
     if (!['pipe_pressure_containment_dnv', 'sn_fatigue_life', 'sling_tension'].includes(e.tool)) {

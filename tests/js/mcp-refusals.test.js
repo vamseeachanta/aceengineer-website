@@ -138,9 +138,9 @@ describe('the usual slips', () => {
 
   test('diameter for radius: a stand-off anode radius twice too large is asked about, with the radius to enter', () => {
     const anode = toolNamed('cathodic_protection_anode_design').example;
-    expect(envelope('cathodic_protection_anode_design', anode).warnings.join(' ')).not.toMatch(/Is it a diameter/);
+    expect(envelope('cathodic_protection_anode_design', anode).warnings.join(' ')).not.toMatch(/If it is a diameter/);
     const slip = envelope('cathodic_protection_anode_design', { ...anode, anode_equivalent_radius_m: 0.2152 });
-    expect(slip.warnings.join(' ')).toMatch(/Check anode_equivalent_radius_m\. It is read as a radius, 0\.2152 m, and anode_net_mass_kg fills only 2[45]\.\d+ % .*Is it a diameter\? Then enter 0\.1076\./);
+    expect(slip.warnings.join(' ')).toMatch(/Check anode_equivalent_radius_m\. It is read as a radius, 0\.2152 m, and anode_net_mass_kg fills only 2[45]\.\d+ % .*If it is a diameter, enter 0\.1076\./);
   });
 
   test('degrees from the vertical for degrees from the horizontal: a J-tube path that ends flat is asked about', () => {

@@ -370,12 +370,6 @@ const plots = {
     limit: { none: 'No hurdle value is an input; the sign of the net present value is the result.' },
     sweep: { input: 'discount_rate_percent', span: [0, 2], y: 'npv', absent: 'The checked case has no discount rate, so no curve is drawn.' },
   },
-  extreme_wave_height: {
-    checked: i => `GEV fit to ${i.annual_maxima_m.length} yearly maximum wave heights, return levels at ${i.return_periods_years.join(', ')} years`,
-    still: 'that the record holds one height kind per year without a trend, and the uncertainty of each return level, which the tool does not give',
-    limit: { none: 'No design wave height is an input to compare.' },
-    sweep: { none: 'The result already lists the return level against each return period; no single input is varied.' },
-  },
 };
 
 // Tools added later bring their entry in scripts/mcp/report-tools/<tool>.js.

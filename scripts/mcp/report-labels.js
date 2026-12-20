@@ -569,13 +569,6 @@ const labels = {
   payback_periods: ['Payback', 'n_p', 'periods'], payback_years: ['Payback', 't_p', 'years'],
   payback_falls_below_zero_again_at: ['Period where the cumulative value falls below zero again', 'n', 'periods'],
   payback_note: ['Note on payback'],
-
-  // extreme_wave_height
-  annual_maxima_m: ['Yearly maximum wave heights', 'H_max,a', 'm'], return_periods_years: ['Return periods', 'T_R', 'years'],
-  gev_location_m: ['GEV location', 'μ', 'm'], gev_scale_m: ['GEV scale', 'σ', 'm'], gev_shape_xi: ['GEV shape', 'ξ'],
-  years_of_record: ['Years of record', 'n', 'years'], ks_statistic: ['Kolmogorov–Smirnov statistic', 'D'],
-  return_levels: ['Return levels'], return_period_years: ['Return period', 'T_R', 'years'],
-  confidence_interval: ['Confidence interval'],
 };
 
 // Source records are summarised in print, but a recorded change can name

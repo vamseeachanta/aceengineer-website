@@ -12,7 +12,7 @@ const transcript = (id, final, changes) => ({
 const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'));
 
 test('unique questions exercise the full catalog and include ten or more traps', () => {
-  expect(questions).toHaveLength(43);
+  expect(questions).toHaveLength(44);
   expect(new Set(questions.map(q => q.id)).size).toBe(questions.length);
   expect(new Set(questions.map(q => q.question)).size).toBe(questions.length);
   expect(questions.filter(q => q.trap).length).toBeGreaterThanOrEqual(10);

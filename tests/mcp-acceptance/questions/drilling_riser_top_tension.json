@@ -1,0 +1,41 @@
+[
+  {
+    "id": "drilling_riser_top_tension-1",
+    "question": "An invented drilling riser weighs 9,000 kN flooded in water and carries 7,000 kN of net buoyancy. Its bore is 0.4826 m, it is full of 1,500 kg/m3 mud over 1,520 m, and seawater of 1,025 kg/m3 stands 1,500 m above the slip ring. Six tensioners have an efficiency of 0.9 and a fleet-angle factor of 1.02. What minimum top tension does it need with one tensioner lost?",
+    "tools": [
+      "drilling_riser_top_tension"
+    ],
+    "recorded": [
+      {
+        "name": "drilling_riser_top_tension",
+        "arguments": {
+          "riser_type": "drilling",
+          "flooded_weight_kn": 9000,
+          "buoyancy_kn": 7000,
+          "bore_m": 0.4826,
+          "mud_kg_m3": 1500,
+          "mud_column_m": 1520,
+          "seawater_kg_m3": 1025,
+          "sea_column_m": 1500,
+          "tensioners": 6,
+          "efficiency": 0.9,
+          "fleet_factor": 1.02
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "drilling_riser_top_tension.result.top_tension_one_lost_kn",
+        "value": 5524.225839100058,
+        "unit": "kN",
+        "tolerance": 1
+      },
+      {
+        "source": "drilling_riser_top_tension.result.slip_ring_tension_min_kn",
+        "value": 4061.9307640441602,
+        "unit": "kN",
+        "tolerance": 1
+      }
+    ]
+  }
+]

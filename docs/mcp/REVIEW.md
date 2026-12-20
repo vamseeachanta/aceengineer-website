@@ -80,3 +80,19 @@ The check fails if an input, result, assumption or any other field was altered, 
 | Governed rules: retirement | None | A rule has no expiry, review date or retired status. An old record does not show that its method was later corrected |
 
 Table: the server on 19 Dec 2026.
+
+## Print a draft calculation report
+
+Save one complete result or review record. Run this command with Node 18 or later from the repository folder.
+
+```bash
+node scripts/mcp-report.js result.json report.html
+```
+
+The command checks the result digest and any recorded decision before writing a new file. It refuses conflicting text and structured copies. It never overwrites a file. Keep the JSON with the report. The digest covers the saved result, so it cannot detect later edits to the HTML.
+
+Open the HTML locally and print at 100% on A4 or Letter with browser headers and footers off. The first page shows the original result and any reviewer changes. The second gives the method, limits and sources. For long series, the paper copy gives a summary. Expand **Full data for inputs and results** in the HTML for every value. Check the print preview for long review notes.
+
+The report includes the inputs and reviewer details. It sends nothing to a server. Keep the files with the calculation.
+
+To rebuild the three drafts under `docs/mcp`, run `node scripts/mcp/report-drafts.js`. It calls the tools locally and checks each result, warning list and reference list against the recorded case before replacing that draft.

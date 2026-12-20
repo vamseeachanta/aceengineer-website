@@ -1,0 +1,78 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--tint);
+  color: var(--ink);
+  font: 16px/1.38 var(--font-body);
+  overflow-wrap: anywhere;
+}
+article {
+  max-width: 55rem;
+  margin: 1.5rem auto;
+  padding: 4%;
+  background: var(--bg);
+}
+.stamp, h1, h2, table, .id, .source, summary { font-family: var(--font-ui); }
+.stamp {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  flex-wrap: wrap;
+  padding: .55em 0;
+  border-top: 4px solid var(--navy);
+  color: var(--teal-deep);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-size: .85em;
+}
+.stamp span:last-child { color: var(--navy); }
+h1, h2, b { color: var(--navy); }
+h1 { text-wrap: balance; font-size: 1.9em; line-height: 1.1; margin: .3em 0 .6em; }
+h2 {
+  font-size: 1em;
+  margin: 1.05em 0 .45em;
+  border-bottom: 2px solid var(--teal-deep);
+  padding-bottom: .25em;
+  break-after: avoid;
+}
+p, ul { margin: .4em 0; }
+ul { padding-left: 1.25em; }
+li { margin-bottom: .25em; }
+li::marker { color: var(--teal-deep); }
+.notice { padding: .6em .85em; border-left: 4px solid var(--navy); background: var(--tint); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; }
+section { min-width: 0; }
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: .92em;
+  font-variant-numeric: tabular-nums;
+}
+th, td { padding: .33em .15em; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+th { color: var(--muted); text-align: left; font-weight: normal; width: 49%; }
+td { text-align: right; }
+code, pre { font: .87em var(--font-mono); white-space: pre-wrap; }
+.id { font-weight: bold; color: var(--navy); }
+.source { margin-top: 1em; font-size: .85em; color: var(--muted); }
+summary { color: var(--navy); margin-top: 1em; cursor: pointer; }
+.lead { text-wrap: balance; color: var(--navy); font: bold 1.06em/1.4 var(--font-ui); margin: 1em 0 0; }
+.series th, .series td { width: auto; text-align: left; padding-right: .5em; }
+.series th:last-child { width: 27%; }
+@media screen and (max-width: 680px) {
+  .pair { display: block; }
+  article { margin: 0 0 1em; }
+  .stamp { font-size: .73em; }
+}
+@page { margin: 13mm 14mm; }
+@media print {
+  body { background: white; font-size: 10pt; line-height: 1.24; }
+  article { margin: 0; max-width: none; padding: 0; }
+  article + article { break-before: page; }
+  tr, li, p, section { break-inside: avoid; }
+  details { display: none; }
+  .basis { font-size: 9.5pt; line-height: 1.17; }
+  .basis h2 { margin: .8em 0 .3em; }
+  .basis li { margin-bottom: .2em; }
+}

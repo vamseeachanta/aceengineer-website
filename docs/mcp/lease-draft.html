@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>BOEM lease ownership and assignment history (US Gulf) · Draft calculation report</title>
+<style>
+:root {
+  --navy:      #0b3d5c;
+  --navy-2:    #0B3D91;
+  --teal:      #2BB2A6;
+  --teal-lift: #3FC4B8;
+  --teal-deep: #0e7e88;
+  --blue:      #2364aa;
+  --success-deep: #278537;
+  --neutral-deep: #79736c;
+  --orange-deep:  #c94a1b;
+  --warning-deep: #b15b13;
+  --ink:       #26323a;
+  --muted:     #5a6b76;
+  --tint:      #eef4f8;
+  --hairline:  #d0d7de;
+  --underline: #b8c9d4;
+  --bg:        #ffffff;
+
+  --font-body: Georgia, 'Times New Roman', serif;
+  --font-ui:   'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--tint);
+  color: var(--ink);
+  font: 16px/1.38 var(--font-body);
+  overflow-wrap: anywhere;
+}
+article {
+  max-width: 55rem;
+  margin: 1.5rem auto;
+  padding: 4%;
+  background: var(--bg);
+}
+.stamp, h1, h2, table, .id, .source, summary { font-family: var(--font-ui); }
+.stamp {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  flex-wrap: wrap;
+  padding: .55em 0;
+  border-top: 4px solid var(--navy);
+  color: var(--teal-deep);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-size: .85em;
+}
+.stamp span:last-child { color: var(--navy); }
+h1, h2, b { color: var(--navy); }
+h1 { text-wrap: balance; font-size: 1.9em; line-height: 1.1; margin: .3em 0 .6em; }
+h2 {
+  font-size: 1em;
+  margin: 1.05em 0 .45em;
+  border-bottom: 2px solid var(--teal-deep);
+  padding-bottom: .25em;
+  break-after: avoid;
+}
+p, ul { margin: .4em 0; }
+ul { padding-left: 1.25em; }
+li { margin-bottom: .25em; }
+li::marker { color: var(--teal-deep); }
+.notice { padding: .6em .85em; border-left: 4px solid var(--navy); background: var(--tint); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; }
+section { min-width: 0; }
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: .92em;
+  font-variant-numeric: tabular-nums;
+}
+th, td { padding: .33em .15em; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+th { color: var(--muted); text-align: left; font-weight: normal; width: 49%; }
+td { text-align: right; }
+code, pre { font: .87em var(--font-mono); white-space: pre-wrap; }
+.id { font-weight: bold; color: var(--navy); }
+.source { margin-top: 1em; font-size: .85em; color: var(--muted); }
+summary { color: var(--navy); margin-top: 1em; cursor: pointer; }
+.lead { text-wrap: balance; color: var(--navy); font: bold 1.06em/1.4 var(--font-ui); margin: 1em 0 0; }
+.series th, .series td { width: auto; text-align: left; padding-right: .5em; }
+.series th:last-child { width: 27%; }
+@media screen and (max-width: 680px) {
+  .pair { display: block; }
+  article { margin: 0 0 1em; }
+  .stamp { font-size: .73em; }
+}
+@page { margin: 13mm 14mm; }
+@media print {
+  body { background: white; font-size: 10pt; line-height: 1.24; }
+  article { margin: 0; max-width: none; padding: 0; }
+  article + article { break-before: page; }
+  tr, li, p, section { break-inside: avoid; }
+  details { display: none; }
+  .basis { font-size: 9.5pt; line-height: 1.17; }
+  .basis h2 { margin: .8em 0 .3em; }
+  .basis li { margin-bottom: .2em; }
+}
+</style>
+</head>
+<body>
+<main>
+<article>
+<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft</span>
+    <span>d0eee6d92777 &nbsp; / &nbsp; 1 of 2</span><span>provisional</span></div>
+<h1>BOEM lease ownership and assignment history (US Gulf)</h1>
+<p class="notice">Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.</p>
+
+<p class="lead">No holder is given for G02756: the lease was never issued.</p>
+<div class="pair">
+<section><h2>Inputs supplied by the user</h2>
+<table><tbody>
+<tr><th scope="row">Lease</th><td>G02756</td></tr>
+</tbody></table></section>
+<section><h2>Tool result</h2>
+<table><tbody>
+<tr><th scope="row">Leases</th><td>G02756</td></tr>
+<tr><th scope="row">Row count</th><td>2</td></tr>
+<tr><th scope="row">Retrieved UTC</th><td>2026-12-19 22:33:49.352509Z</td></tr>
+<tr><th scope="row">Holdings</th><td>0</td></tr>
+<tr><th scope="row">G02756</th><td>not_in_force</td></tr>
+</tbody></table></section>
+</div>
+<section><h2>Lease records</h2>
+<table class="series"><thead><tr><th scope="col">Lease</th><th scope="col">Event</th><th scope="col">Event date</th><th scope="col">Status</th><th scope="col">Source file and record</th></tr></thead><tbody><tr><td>G02756</td><td>Lease effective</td><td>—</td><td>REJECT</td><td>SerialRegRawData/mv_serreg_leases.txt · 9343</td></tr>
+<tr><td>G02756</td><td>Status</td><td>—</td><td>REJECT</td><td>LABRawData/mv_lease_area_block.txt · 24980</td></tr></tbody></table></section>
+<section><h2>Warnings</h2>
+<p>None reported.</p></section>
+<section><h2>Review</h2>
+<p><b>Decision</b> Pending &nbsp; <b>Reviewer</b> — &nbsp; <b>Date</b> —</p>
+<p>Result digest <code>sha256:d0eee6d927773b129b2dec42f63b7b68a4230bd964a5276f1597dfe604b832e5</code></p></section>
+<details><summary>Full data for inputs and results</summary>
+<pre>{
+  &quot;inputs&quot;: {
+    &quot;lease&quot;: &quot;G02756&quot;
+  },
+  &quot;result&quot;: {
+    &quot;query&quot;: {
+      &quot;lease&quot;: &quot;G02756&quot;
+    },
+    &quot;leases&quot;: [
+      &quot;G02756&quot;
+    ],
+    &quot;row_count&quot;: 2,
+    &quot;first_row&quot;: 1,
+    &quot;rows&quot;: [
+      {
+        &quot;lease_number&quot;: &quot;G02756&quot;,
+        &quot;area_code&quot;: &quot;HI&quot;,
+        &quot;block_number&quot;: null,
+        &quot;event_date&quot;: null,
+        &quot;event&quot;: &quot;lease_effective&quot;,
+        &quot;assignee&quot;: null,
+        &quot;company_number&quot;: null,
+        &quot;share_pct&quot;: null,
+        &quot;aliquot&quot;: null,
+        &quot;effective_date&quot;: null,
+        &quot;approval_date&quot;: null,
+        &quot;end_date&quot;: null,
+        &quot;status&quot;: &quot;REJECT&quot;,
+        &quot;sale_number&quot;: &quot;34&quot;,
+        &quot;sale_date&quot;: &quot;1974-05-29&quot;,
+        &quot;related_leases&quot;: null,
+        &quot;field_name_code&quot;: null,
+        &quot;field_nickname&quot;: null,
+        &quot;detail&quot;: null,
+        &quot;source_file&quot;: &quot;SerialRegRawData/mv_serreg_leases.txt&quot;,
+        &quot;source_record&quot;: 9343,
+        &quot;source_sha256&quot;: &quot;5da6cfd4986fe92826b3681aeadf37a909328b93ad38323069de72552dd5e323&quot;,
+        &quot;joined_records&quot;: null
+      },
+      {
+        &quot;lease_number&quot;: &quot;G02756&quot;,
+        &quot;area_code&quot;: &quot;HI&quot;,
+        &quot;block_number&quot;: null,
+        &quot;event_date&quot;: null,
+        &quot;event&quot;: &quot;status&quot;,
+        &quot;assignee&quot;: null,
+        &quot;company_number&quot;: null,
+        &quot;share_pct&quot;: null,
+        &quot;aliquot&quot;: null,
+        &quot;effective_date&quot;: null,
+        &quot;approval_date&quot;: null,
+        &quot;end_date&quot;: null,
+        &quot;status&quot;: &quot;REJECT&quot;,
+        &quot;sale_number&quot;: null,
+        &quot;sale_date&quot;: null,
+        &quot;related_leases&quot;: null,
+        &quot;field_name_code&quot;: null,
+        &quot;field_nickname&quot;: null,
+        &quot;detail&quot;: &quot;Status at retrieval; the source gives no status date&quot;,
+        &quot;source_file&quot;: &quot;LABRawData/mv_lease_area_block.txt&quot;,
+        &quot;source_record&quot;: 24980,
+        &quot;source_sha256&quot;: &quot;64f35aab4aef81d75c3c585f3ed9f8fc07f64109462f9421794002beab66f064&quot;,
+        &quot;joined_records&quot;: null
+      }
+    ],
+    &quot;holding_count&quot;: 0,
+    &quot;holder_periods&quot;: [
+      {
+        &quot;lease_number&quot;: &quot;G02756&quot;,
+        &quot;status&quot;: &quot;not_in_force&quot;,
+        &quot;message&quot;: &quot;No holder is given for G02756: the lease was never issued.&quot;,
+        &quot;holders&quot;: [],
+        &quot;gaps&quot;: []
+      }
+    ],
+    &quot;holders_source&quot;: [
+      {
+        &quot;source_file&quot;: &quot;SerialRegRawData/mv_serreg_lease_owner_remarks.txt&quot;,
+        &quot;used_for&quot;: &quot;dated owner sets&quot;,
+        &quot;address&quot;: &quot;https://www.data.boem.gov/Leasing/Files/SerialRegRawData.zip&quot;,
+        &quot;retrieved&quot;: &quot;2026-12-19&quot;
+      },
+      {
+        &quot;source_file&quot;: &quot;LeaseOwnerRawData/mv_lease_owners_main.txt&quot;,
+        &quot;used_for&quot;: &quot;check of the present owners&quot;,
+        &quot;address&quot;: &quot;https://www.data.boem.gov/Leasing/Files/LeaseOwnerRawData.zip&quot;,
+        &quot;retrieved&quot;: &quot;2026-12-19&quot;
+      }
+    ],
+    &quot;interest_check&quot;: {
+      &quot;flagged_leases&quot;: [],
+      &quot;failures&quot;: []
+    },
+    &quot;units&quot;: {
+      &quot;share_pct&quot;: &quot;percent&quot;,
+      &quot;dates&quot;: &quot;YYYY-MM-DD&quot;
+    },
+    &quot;source&quot;: {
+      &quot;publisher&quot;: &quot;Bureau of Ocean Energy Management (BOEM), US Department of the Interior&quot;,
+      &quot;dataset&quot;: &quot;BOEM lease owner, serial register, lease area block and deepwater qualified field raw files&quot;,
+      &quot;licence&quot;: &quot;US federal government public data&quot;,
+      &quot;terms_urls&quot;: [
+        &quot;https://www.boem.gov/about-boem/disclaimer-liability-and-endorsement&quot;,
+        &quot;https://www.data.boem.gov/Main/HtmlPage.aspx?page=Disclaimer&quot;
+      ],
+      &quot;retrieved_utc&quot;: &quot;2026-12-19T22:33:49.352509Z&quot;,
+      &quot;archives&quot;: {
+        &quot;LeaseOwnerRawData&quot;: {
+          &quot;source_url&quot;: &quot;https://www.data.boem.gov/Leasing/Files/LeaseOwnerRawData.zip&quot;,
+          &quot;sha256&quot;: &quot;4d4d7d6490a26d01514eafdc8d1de12365b14d1419aeff9291348cb10d41d51a&quot;
+        },
+        &quot;SerialRegRawData&quot;: {
+          &quot;source_url&quot;: &quot;https://www.data.boem.gov/Leasing/Files/SerialRegRawData.zip&quot;,
+          &quot;sha256&quot;: &quot;0c00dc317237196126b2791184f4e264249224603ee2ca6be41bfe6c0635fec1&quot;
+        },
+        &quot;LABRawData&quot;: {
+          &quot;source_url&quot;: &quot;https://www.data.boem.gov/Leasing/Files/LABRawData.zip&quot;,
+          &quot;sha256&quot;: &quot;082f7a22b5f9887e451e4e97ca3b5ca3df7e77f9cfd18ab2b0fab0885dfa805e&quot;
+        },
+        &quot;DeepQualRawData&quot;: {
+          &quot;source_url&quot;: &quot;https://www.data.boem.gov/Other/Files/DeepQualRawData.zip&quot;,
+          &quot;sha256&quot;: &quot;a6efcf3b341c3366937016ea019a746cbac0abdac768215243b120ff23d92ff8&quot;
+        }
+      },
+      &quot;coverage&quot;: {
+        &quot;rule&quot;: &quot;Every lease on a block that has a lease in force, or that is in BOEM&#39;s deepwater qualified field list, on the retrieval date&quot;,
+        &quot;in_force_status_codes&quot;: [
+          &quot;DSO&quot;,
+          &quot;OPERNS&quot;,
+          &quot;PRIMRY&quot;,
+          &quot;PROD&quot;,
+          &quot;SOP&quot;,
+          &quot;UNIT&quot;
+        ],
+        &quot;blocks&quot;: 1997,
+        &quot;numbered_blocks&quot;: 1987,
+        &quot;leases&quot;: 5479,
+        &quot;leases_in_source&quot;: 31721
+      }
+    }
+  }
+}</pre></details>
+</article>
+<article class="basis">
+<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft</span>
+    <span>d0eee6d92777 &nbsp; / &nbsp; 2 of 2</span><span>provisional</span></div>
+<p class="id">bsee_lease_history &nbsp; / &nbsp; Version 1.0.0</p>
+<section><h2>Method</h2>
+<p>Rows are the BOEM records of the lease, one for each dated event, in date order; undated rows (current status) come last. source_file and source_record name the BOEM file and the record number in it, and source_sha256 pins that file. A company name that is not in the record is joined from the BOEM company file by company number and date, and joined_records names that record. Operator designations and segregations are read from the text of BOEM remarks. Holders come from the serial register, which lists the full set of owners after each assignment: the sets are read in order of approval, and the set in force on a date gives its holders. A holder&#39;s end_date is the day the next assignment took effect or, where end_basis is &quot;lease ended&quot;, the last day of the lease. The set still open at retrieval must agree with BOEM&#39;s file of present owners. No holder is given where the records are undated, incomplete or approved out of order. interest_check lists each owner list whose shares do not add up to 100 percent within 0.01. holders_as_of is deprecated and leaves in version 2.0.0: it repeats the holders of holders_by_lease in the layout of rows.</p></section>
+<section><h2>Standard and edition</h2>
+<p>The tool does not specify a standard edition.</p></section>
+<section><h2>Assumptions</h2>
+<ul><li>The rows are BOEM&#39;s records as published on the retrieval date. This is not a title opinion or a legal record: BOEM states that its database may contain errors.</li><li>Owner rows from different BOEM files are not merged. The same assignment can appear in more than one row, so do not add share_pct over rows.</li><li>Rows from lease_owners_main are the owners on the retrieval date, not on an earlier date.</li><li>Holder dates are the effective dates of assignments, which can be earlier than the approval. A changed share or portion starts a new holding.</li><li>share_pct is the record title share as BOEM lists it, within the aliquot of the row. It is not a net revenue interest.</li><li>Event types that come from remarks depend on the wording of the remark. A designation worded another way appears as a remark.</li><li>BOEM uses 1/1/1900 as a placeholder. Such a date is returned as null.</li></ul></section>
+<section><h2>Validity range</h2>
+<ul><li>Every lease on a block that has a lease in force, or that is in BOEM&#39;s deepwater qualified field list, on the retrieval date: 5479 of the 31721 leases in the BOEM files, with every record of each. Other leases and blocks are refused.</li><li>BOEM files retrieved on 2026-12-19. Later assignments are not included.</li><li>At most 100 rows and 100 holdings in one reply. Lease numbers have up to six digits, blocks run from 1 to 9999 and as_of is not after the retrieval date.</li></ul></section>
+<section><h2>References</h2>
+<ul><li>BOEM Data Center, raw lease files (lease owners, serial register, lease area block, deepwater qualified fields), https://www.data.boem.gov/Main/RawData.aspx</li><li>worldenergydata · 689c9f23e18b6b49752656a30f71ff5f2c064902 · bsee.boem_lease_history.mcp_tool · Listing of public records. No standard is claimed.</li></ul></section>
+<p class="source">Calculation source &nbsp; https://github.com/vamseeachanta/aceengineer-website/blob/main/mcp-server/tools/bsee-lease-history.js</p>
+</article>
+</main>
+</body>
+</html>

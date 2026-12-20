@@ -18,6 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
+const { isDeepStrictEqual } = require('node:util');
 const { resultDigest, recordDigest, toolVersion } = require('../mcp-server/digest');
 
 const DECISIONS = ['accepted', 'changed', 'rejected'];
@@ -40,9 +41,15 @@ function readEnvelope(text) {
   try {
     value = JSON.parse(text.replace(/^\uFEFF/, ''));
     if (isObject(value) && isObject(value.result) && Array.isArray(value.result.content)) value = value.result;
-    if (isObject(value) && isObject(value.structuredContent)) value = value.structuredContent;
-    else if (isObject(value) && Array.isArray(value.content) && value.content[0]) value = JSON.parse(value.content[0].text);
-  } catch {
+    if (isObject(value) && isObject(value.structuredContent)) {
+      const copy = value.content?.[0]?.text;
+      if (copy !== undefined && !isDeepStrictEqual(JSON.parse(copy), value.structuredContent)) {
+        throw new CheckError('The text and structured copies of the tool result differ.');
+      }
+      value = value.structuredContent;
+    } else if (isObject(value) && Array.isArray(value.content) && value.content[0]) value = JSON.parse(value.content[0].text);
+  } catch (error) {
+    if (error instanceof CheckError) throw error;
     throw new CheckError('The file does not hold a JSON tool result.');
   }
   if (!isObject(value) || !isObject(value.result) || !isObject(value.review)
@@ -277,7 +284,7 @@ function ask(question) {
   });
 }
 
-module.exports = { main, verifyRecord, readEnvelope };
+module.exports = { main, verifyRecord, readEnvelope, provisionalProblem };
 
 if (require.main === module) {
   main(process.argv.slice(2), {

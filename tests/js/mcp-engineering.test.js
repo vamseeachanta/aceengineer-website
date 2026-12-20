@@ -98,11 +98,23 @@ test('empty bins cannot trigger the low-cycle screen, but one actual cycle can',
   expect(() => withBin(1)).toThrow(/low-cycle/);
 });
 
-test('the reported second slope explains the continuous knee used in the port', () => {
+test('below the knee the second segment uses its tabulated constant (#437)', () => {
+  // D in air at 30 MPa, below the knee stress 10^((12.164 - 7)/3) = 52.6 MPa.
+  // DNV-RP-C203 (2011) Table 2-1: N = 10^(15.606 - 5 log10 30) = 2.2189e8. Anchoring the
+  // second slope at the knee of the first gave 1e7 (52.6/30)^5 = 2.2223e8 (0.1536 % longer).
   const { result, assumptions } = fatigue.compute({ ...fatigue.example, detail_class: 'D',
     stress_histogram: [{ stress_range_mpa: 30, cycles: 1000 }] });
   expect(result.sn_curve.log10_a2).toBe(15.606);
-  expect(assumptions.join(' ')).toMatch(/continuous.*knee.*log10_a2/i);
+  expect(assumptions.join(' ')).toMatch(/second segment uses its tabulated constant.*log10_a2/i);
+  expect(result.bins[0].allowable_cycles / 10 ** (15.606 - 5 * Math.log10(30))).toBeCloseTo(1, 12);
   const knee = 10 ** ((12.164 - 7) / 3);
-  expect(result.bins[0].allowable_cycles / (1e7 * (knee / 30) ** 5)).toBeCloseTo(1, 12);
+  expect(result.bins[0].allowable_cycles).toBeLessThan(1e7 * (knee / 30) ** 5);
+});
+
+test('above the knee the life does not change: D at 68.95 MPa, 300,000 cycles a year (#437)', () => {
+  const { result } = fatigue.compute({ ...fatigue.example, detail_class: 'D', environment: 'air', thickness_mm: 20,
+    stress_histogram: [{ stress_range_mpa: 68.95, cycles: 300000 }], histogram_period_years: 1, allowable_damage: 1 });
+  // N = 10^(12.164 - 3 log10 68.95) = 4.4504e6; life = 4.4504e6 / 3e5 = 14.83 years.
+  expect(result.fatigue_life_years.toFixed(2)).toBe('14.83');
+  expect(result.bins[0].allowable_cycles / 10 ** (12.164 - 3 * Math.log10(68.95))).toBeCloseTo(1, 12);
 });

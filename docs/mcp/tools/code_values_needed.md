@@ -64,7 +64,7 @@ Result:
     {
       "field": "log10_a2",
       "unit": "dimensionless",
-      "meaning": "Base-10 logarithm of the curve constant of the second slope, for stress in MPa. Used only to check that the two slopes meet",
+      "meaning": "Base-10 logarithm of the curve constant of the second slope, for stress in MPa. Used below the slope change, after a check that the two slopes meet",
       "ordinary_range": [
         12,
         20

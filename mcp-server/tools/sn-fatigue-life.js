@@ -2,8 +2,10 @@
 
 // S-N fatigue life of a welded steel detail to DNV-RP-C203.
 // Port of digitalmodel.fatigue.weld_fatigue_quickcheck.weld_fatigue_quickcheck
-// (curve values from digitalmodel.fatigue.c203_sn_tables; pyLife's curve form
-// N = ND (S / SD)^-k with SD anchored on the first segment at the knee).
+// (curve values from digitalmodel.fatigue.c203_sn_tables). The knee stress SD is
+// where the first segment reaches the knee cycles; at and above it N = ND (S / SD)^-m1,
+// below it the tabulated second segment N = 10^log a2 S^-m2, as the shared curve of
+// digitalmodel.fatigue.sn_library (digitalmodel #5456).
 
 const { fsum } = require('../numeric');
 const { SITE, RefusedInput } = require('./common');
@@ -50,6 +52,19 @@ function woehler({ m1: k1, log10_a1: logA1, m2, slope_change_cycles: knee }) {
   const nd = knee ?? N_KNEE_AIR;
   const sd = 10 ** ((logA1 - Math.log10(nd)) / k1);
   return { k1, k2, nd, sd };
+}
+
+/**
+ * Allowable cycles at a thickness-corrected stress range. Below the knee stress the
+ * second segment uses its own constant log10_a2 (DNV-RP-C203 (2011) Tables 2-1 and 2-2):
+ * anchoring it at the knee of the first segment gave up to 0.1536 % more cycles there,
+ * because the tables round log a2 to three decimals (aceengineer-website #437).
+ */
+function allowableCycles(curve, code, applied) {
+  if (applied < curve.sd && code.m2 != null && code.log10_a2 != null) {
+    return 10 ** code.log10_a2 * applied ** -code.m2;
+  }
+  return curve.nd * (applied / curve.sd) ** -curve.k1;
 }
 
 function curveReport(detailClass, environment) {
@@ -199,8 +214,7 @@ function compute(args) {
   const occupied = args.stress_histogram.filter(bin => bin.cycles > 0);
   const bins = occupied.map(({ stress_range_mpa: s, cycles }) => {
     const applied = t > tRef ? s * factor : s;
-    const slope = applied < curve.sd ? curve.k2 : curve.k1;
-    const allowable = curve.nd * (applied / curve.sd) ** -slope;
+    const allowable = allowableCycles(curve, code, applied);
     if (!Number.isFinite(allowable) || allowable <= 0) {
       throw new RefusedInput('allowable cycles fall outside the numeric range of this screen');
     }
@@ -258,8 +272,8 @@ function compute(args) {
       'The histogram repeats unchanged over the design life.',
       'Bins with zero cycles are omitted from the calculation and the low-cycle check.',
       ...(env === 'free_corrosion' ? [] : [
-        'The two slopes are continuous at the knee defined by the first segment. The reported log10_a2 '
-          + 'is the rounded table value. For the second segment use N = N_knee (S / S_knee)^(-m2).',
+        'The slope changes at the knee stress, where the first segment reaches slope_change_cycles. Below it '
+          + 'the second segment uses its tabulated constant: N = 10^log10_a2 S^(-m2).',
       ]),
       'allowable_damage already includes the design fatigue factor.',
     ],
@@ -305,7 +319,7 @@ const codeValues = {
     },
     {
       field: 'log10_a2', unit: 'dimensionless',
-      meaning: 'Base-10 logarithm of the curve constant of the second slope, for stress in MPa. Used only to check that the two slopes meet',
+      meaning: 'Base-10 logarithm of the curve constant of the second slope, for stress in MPa. Used below the slope change, after a check that the two slopes meet',
       stands: CURVE_TABLE, low: 12, high: 20, basis: 'second slope of welded steel curves', min: 5, max: 100, when: TWO_SLOPES, unless: ONE_SLOPE,
     },
     {

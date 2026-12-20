@@ -138,10 +138,10 @@
       "kg_m": 18.774619132107237,
       "free_surface_correction_m": 0.474002849002849,
       "free_surface_correction_long_m": 1.002849002849003,
-      "gm_trans_m": 4.597531865043761,
-      "gm_long_m": 4.068685711197607,
+      "gm_trans_m": 4.597531865043763,
+      "gm_long_m": 4.068685711197609,
       "assumptions": [
-       "Level waterline at draft_m; G on the centreline; ballast in all tanks to the same fraction of usable height."
+       "Displacement from the level waterline at draft_m; GM and BM at the solved waterplane, trimmed when G is off the column centre; G on the centreline; ballast in all tanks to the same fraction of usable height."
       ]
      },
      "ballast": {
@@ -270,10 +270,10 @@
       "kg_m": 15,
       "free_surface_correction_m": 0,
       "free_surface_correction_long_m": 0,
-      "gm_trans_m": 11.268892546914824,
-      "gm_long_m": 22.429799029735456,
+      "gm_trans_m": 11.249705655462563,
+      "gm_long_m": 22.4106121382832,
       "assumptions": [
-       "Level waterline at draft_m; G on the centreline; ballast in all tanks to the same fraction of usable height."
+       "Displacement from the level waterline at draft_m; GM and BM at the solved waterplane, trimmed when G is off the column centre; G on the centreline; ballast in all tanks to the same fraction of usable height."
       ]
      },
      "ballast": {
@@ -307,11 +307,13 @@
       }
      ],
      "notes": [
-      "The tanks cannot hold the ballast needed for the draft."
+      "The tanks cannot hold the ballast needed for the draft.",
+      "The intact condition is trimmed 5.671 m by the head (3.86 deg); GM and BM are taken at that waterplane."
      ]
     },
     "warnings": [
-     "The tanks cannot hold the ballast needed for the draft."
+     "The tanks cannot hold the ballast needed for the draft.",
+     "The intact condition is trimmed 5.671 m by the head (3.86 deg); GM and BM are taken at that waterplane."
     ],
     "references": [
      "SNAME, Principles of Naval Architecture, Vol. I, Ch. II (intact stability) and Ch. III (subdivision and damaged stability)"

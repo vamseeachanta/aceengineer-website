@@ -2,8 +2,8 @@
  "tool": "semisub_stability",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "36b86b68f9e799ffa2854a6c9a841f791c1ef7b3",
-  "commit_is_origin_main": true,
+  "commit": "139b44f34502d0e22f99aa350001d32d2c9092d2",
+  "commit_is_origin_main": false,
   "generated": "2026-12-20",
   "python": "3.12.3"
  },
@@ -683,8 +683,8 @@
     "intact.kg_m": 15,
     "intact.free_surface_correction_m": 0.0,
     "intact.free_surface_correction_long_m": 0.0,
-    "intact.gm_trans_m": 11.26889254691482,
-    "intact.gm_long_m": 22.42979902973544,
+    "intact.gm_trans_m": 11.249705655462561,
+    "intact.gm_long_m": 22.410612138283177,
     "ballast.required_t": 7896.399999999998,
     "ballast.usable_t": 7871.999999999999,
     "ballast.worst_unavailable_tank": "tank 1",
@@ -700,6 +700,49 @@
     "flooded[0].small_angle_heel_deg": 5.918739163221815,
     "flooded[0].small_angle_differs_more_than_5pct": false,
     "flooded[0].swept_to_deg": 30.0
+   }
+  },
+  {
+   "label": "PRO-166 hand case: ring, no tanks, G 1.5 m forward, trimmed about 11.7 deg",
+   "arguments": {
+    "pontoon": "ring",
+    "columns_m": [
+     12,
+     12,
+     60,
+     60,
+     36
+    ],
+    "pontoon_m": [
+     12,
+     8
+    ],
+    "draft_m": 20,
+    "weight_t": 30700.8,
+    "kg_m": 18,
+    "lcg_m": 1.5,
+    "tanks": [],
+    "compartments": []
+   },
+   "expected": {
+    "intact.displacement_t": 30700.799999999996,
+    "intact.volume_m3": 29951.999999999996,
+    "intact.waterplane_area_m2": 591.9144336168802,
+    "intact.kb_m": 6.798960611639519,
+    "intact.bm_trans_m": 18.02303563897552,
+    "intact.bm_long_m": 19.032718971909,
+    "intact.kg_m": 18,
+    "intact.free_surface_correction_m": 0.0,
+    "intact.free_surface_correction_long_m": 0.0,
+    "intact.gm_trans_m": 6.5125202117607,
+    "intact.gm_long_m": 7.522203544694177,
+    "ballast.required_t": -3.637978807091713e-12,
+    "ballast.usable_t": 0,
+    "ballast.worst_unavailable_tank": null,
+    "ballast.usable_with_one_unavailable_t": 0.0,
+    "ballast.margin_with_one_unavailable_t": 3.637978807091713e-12,
+    "ballast.fill_fraction": 0.0,
+    "ballast.sufficient_with_one_unavailable": true
    }
   }
  ]

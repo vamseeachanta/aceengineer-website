@@ -261,7 +261,8 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
   article { margin: 0; max-width: none; padding: 0; }
   .appendix { break-before: page; }
   .appendix .stamp { display: none; }
-  .page-one { font-size: 9.5pt; }
+  /* The A4 text width on Letter too, so that page 1 keeps the layout the budget was set for. */
+  .page-one { font-size: 9.5pt; max-width: 182mm; }
   .page-one h1 { font-size: 1.6em; }
   .where figcaption { font-size: .74em; }
   .page-one .figures { margin: .3em 0 0; }

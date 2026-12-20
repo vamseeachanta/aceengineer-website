@@ -38,7 +38,7 @@
   font-style: normal;
 }
 
-/* ---- Capabilities-focused surfaces opt in via .theme-page on <body> ---- */
+/* ---- Capabilities-focused surfaces opt in via .theme-page ---- */
 .theme-page {
   background: var(--bg);
   color: var(--ink);
@@ -58,6 +58,60 @@
 }
 .theme-page .mantra { font-style: italic; color: var(--navy); font-size: 1.25rem; }
 
+/* Capability cards use Bootstrap column widths, with equal heights within each row. */
+.capability-grid { display: flex; flex-wrap: wrap; row-gap: 24px; }
+.capability-grid::before, .capability-grid::after { display: none; }
+.capability-card {
+  display: flex; flex-direction: column; height: 100%; padding: 24px;
+  border: 1px solid var(--hairline); border-radius: var(--ace-radius);
+  background: var(--bg); overflow-wrap: anywhere;
+}
+.capability-card h3 { font-size: 1.4em; margin: 14px 0 10px; }
+.capability-card .text-muted { font-size: .95em; }
+.capability-domain { color: var(--bg); background: var(--navy); font-family: var(--font-ui); }
+.capability-domain[data-domain="worldenergy"] { background: var(--teal-deep); }
+.capability-stats { color: var(--muted); }
+.capability-stats strong { font: 600 1.25em var(--font-ui); }
+.capability-actions { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.capability-card .capability-actions { margin-top: auto; padding-top: 12px; }
+.capability-card code { background: var(--tint); color: var(--ink); }
+.capability-card .capability-warning { color: var(--warning-deep); }
+
+/* Use the standards hero and CTA. Only the light data panel uses .theme-page. */
+.capability-detail .hero-section { padding-bottom: 36px; }
+.capability-detail .section-eyebrow { color: inherit; }
+.capability-detail .hero-subtitle { margin-left: 0; overflow-wrap: anywhere; }
+.capability-detail [data-tone="error"], .callout .capability-warning { font-weight: bold; }
+.capability-data { padding-top: 48px; overflow-wrap: anywhere; }
+.capability-data .capability-actions { margin-bottom: 24px; }
+.capability-data [data-cap-table] { padding: 0 0 32px; }
+.capability-data .section-label { font-size: 1.2em; }
+/* Let wide datasets scroll instead of squeezing each column to its longest word. */
+.capability-data .table {
+  width: max-content; min-width: 100%; max-width: none;
+  font-family: var(--font-ui); margin: 0;
+}
+.capability-data .table th { background: var(--tint); color: var(--navy); white-space: nowrap; }
+@media (min-width: 768px) {
+  .capability-data td { max-width: 16em; }
+}
+.capability-data td details { width: 14em; white-space: normal; }
+.capability-data td summary { display: list-item; cursor: pointer; color: var(--navy); }
+.capability-data .table-responsive { margin-bottom: 8px; }
+.capability-chart { margin: 0 0 16px; font-family: var(--font-ui); }
+.capability-chart svg { max-width: 100%; height: auto; }
+/* SVG coordinates scale down with the viewBox. Keep the labels legible on phones. */
+@media (max-width: 600px) {
+  .capability-chart text { font-size: 22px; }
+}
+.capability-standards { padding: 32px 0 0; }
+.capability-nav { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--hairline); }
+.capability-nav ul {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 8px 24px; list-style: none; padding: 0; margin-top: 12px;
+}
+.capability-nav [aria-current] { font-weight: bold; text-decoration: none; }
+
 /* Anchor / callout box — the signature takeaway component */
 .callout {
   background: var(--tint);
@@ -71,10 +125,8 @@
  * theme's `a { color: #aea79f }` — a warm tan that lands around 2.3:1 on white, well
  * under WCAG AA's 4.5:1 for body text. Found via the #101 baselines while fixing #109.
  *
- * Scoped to `p a` on purpose. A broader `main a:not([class])` also caught the capability
- * cards' action links ("View capability →"), which carry an inline style but no class —
- * underlining them added noise the card design never had. The baselines caught that too.
- * `:not([class])` still exempts .btn / .link-quiet / anything with its own treatment. */
+ * Scope this to prose. Links with their own treatment (e.g. .btn and .link-quiet)
+ * have their own rules. */
 .theme-page main p a:not([class]) {
   color: var(--navy); text-decoration: underline;
   text-decoration-color: var(--underline); text-underline-offset: 2px;

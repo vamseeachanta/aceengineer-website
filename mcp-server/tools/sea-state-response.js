@@ -13,6 +13,10 @@ const STEP_PER_PEAK = 0.01; // seakeeping.SPECTRUM_STEP_PER_PEAK
 const REFERENCE_PEAK_MULTIPLE = 50; // wave_spectra._REFERENCE_BAND_PEAK_MULTIPLE
 const REFERENCE_POINTS = 20001; // wave_spectra._REFERENCE_BAND_POINTS
 const EULER_GAMMA = 0.5772156649015329;
+// Tool rule (review of #473): mpm + 0.5772 m0 / mpm is an asymptote in N. It falls with N below N = e^(0.5772/2) = 1.33
+// and diverges as N -> 1, so a short exposure would give a larger expected maximum than a long one. digitalmodel
+// refuses only N <= 1; the tool asks for 10 response cycles.
+const MIN_CYCLES = 10;
 // Tool rule: digitalmodel rescales the energy in the table's band to Hs, so the response variance is scaled by
 // 1 / share. Below 95 % that is more than +5.3 % in variance (+2.6 % in amplitude), so the table is refused.
 const MIN_SHARE = 0.95;
@@ -149,8 +153,9 @@ function compute(args) {
   const epsilon = Math.sqrt(Math.max(0, 1 - m2 ** 2 / (m0 * m4)));
   const durationS = args.exposure_hours * 3600;
   const cycles = durationS / tz;
-  if (!(cycles > 1)) {
-    throw new RefusedInput(`exposure_hours: ${plain(args.exposure_hours)} h holds ${plain(cycles)} response cycles of ${plain(tz)} s; the Rayleigh maximum needs more than one. Give a longer duration`);
+  if (!(cycles >= MIN_CYCLES)) {
+    throw new RefusedInput(`exposure_hours: ${plain(args.exposure_hours)} h holds ${plain(cycles)} response cycles of ${plain(tz)} s; the largest-response `
+      + `estimate needs at least ${MIN_CYCLES}. Give a longer exposure`);
   }
   const mpm = sigma * Math.sqrt(2 * Math.log(cycles));
   const expected = mpm + EULER_GAMMA * sigma ** 2 / mpm;
@@ -195,7 +200,7 @@ function compute(args) {
     validity_range: [
       'A screening estimate for one sea state and one response. It approves no design and does not replace a motion analysis '
         + 'with the full RAO set, spreading and the operating limits.',
-      `Tool limits: Hs to 25 m, Tp 2 to 30 s, 3 to 200 RAO rows of 1 to 100 s, duration to 24 h; the table must hold ${MIN_SHARE * 100} % of the spectrum energy.`,
+      `Tool limits: Hs to 25 m, Tp 2 to 30 s, 3 to 200 RAO rows of 1 to 100 s, duration to 24 h; the table must hold ${MIN_SHARE * 100} % of the spectrum energy, and the exposure ${MIN_CYCLES} response cycles.`,
     ],
     warnings,
   };

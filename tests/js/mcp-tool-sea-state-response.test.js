@@ -51,6 +51,14 @@ describe('sea_state_response', () => {
     expect(run(tool.example).assumptions.join(' ')).toMatch(/hold 99\.3 % of the spectrum energy.*raises the response variance by 0\.7 %/);
   });
 
+  test('a longer exposure never gives a smaller expected largest response (review of #473)', () => {
+    const tz = run(tool.example).result.response_period_tz_s;
+    const expected = cycles => run({ ...tool.example, exposure_hours: cycles * tz / 3600 }).result.expected_largest;
+    const values = [10.01, 11, 20, 100, 1000, 8000].map(expected);
+    values.slice(1).forEach((v, i) => expect(v).toBeGreaterThanOrEqual(values[i]));
+    expect(call(tool.name, { ...tool.example, exposure_hours: 9 * tz / 3600 }).isError).toBe(true);
+  });
+
   test('a roll table answers in degrees', () => {
     expect(run({ ...tool.example, rao_unit: 'deg/m' }).result.response_unit).toBe('deg');
   });

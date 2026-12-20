@@ -181,7 +181,65 @@ svg .bar.warn-fill { fill-opacity: .55; }
 svg .hatch { stroke: var(--bg); stroke-width: 1.6; fill: none; }
 svg .bar.fail-fill { fill-opacity: 1; }
 svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink); stroke-width: .8; }
+
+/* Page 1: brand slot, attention, marked inputs, catalogue plots, sign-off. */
+.stamp { align-items: center; }
+.brand { display: inline-flex; align-items: center; gap: .5em; color: var(--navy); }
+.brand .logo { display: inline-flex; height: 1.6em; }
+.brand .logo svg { height: 100%; width: auto; }
+.logo-slot {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 3.4em; height: 1.6em; border: 1px dashed var(--muted); color: var(--muted);
+  font-size: .7em; letter-spacing: .08em; font-weight: normal;
+}
+.edition { margin: .3em 0; font-family: var(--font-ui); font-size: .88em; }
+.mark {
+  display: inline-flex; align-items: center; gap: .3em; padding: 0 .4em; margin-right: .25em;
+  border: 1px solid currentColor; border-radius: 2px; color: var(--warning-deep);
+  font: bold .78em/1.45 var(--font-ui); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap;
+}
+.mark svg { width: .85em; height: .85em; fill: currentColor; }
+.mark.assumed, .mark.missing { color: var(--navy); }
+.attention { margin: .4em 0 .5em; padding: .35em .8em .4em; border: 1px solid var(--hairline); border-left: 4px solid var(--warning-deep); }
+.attention h2, .inputs-row h2, .review h2 { margin: 0 0 .25em; border: 0; padding: 0; font-size: .85em; text-transform: uppercase; letter-spacing: .1em; }
+.attention h2 { color: var(--warning-deep); }
+.attention ul { margin: 0; padding: 0; list-style: none; font: .86em/1.35 var(--font-ui); }
+.attention li { margin: .12em 0; }
+.attention.none { font: .86em var(--font-ui); color: var(--muted); }
+.inputs-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2em; margin: .5em 0; align-items: start; }
+.inputs-row.single { grid-template-columns: minmax(0, 1fr); }
+.inputs-row h2, .review h2 { color: var(--accent); border-bottom: 1px solid var(--hairline); padding-bottom: .15em; }
+table.marked { font: .84em/1.3 var(--font-ui); }
+table.marked th { width: 45%; }
+table.marked td:nth-child(2) { white-space: nowrap; }
+table.marked td:nth-child(3) { text-align: right; width: 1%; }
+table.marked :is(th, td) { padding: .2em .25em 0; border: 0; }
+table.marked tr.why td { padding: 0 .25em .25em; border-bottom: 1px solid var(--hairline); color: var(--muted); font-size: .94em; }
+.others { margin: .3em 0; font: .84em/1.35 var(--font-ui); color: var(--ink); }
+.where figure + figure { margin-top: .4em; }
+.where figcaption { font-size: .78em; }
+.where figcaption b.flag { color: var(--warning-deep); }
+.review { margin-top: .5em; }
+.review .signoff div { min-height: 10mm; }
+.review .signoff div:last-child { min-height: 12mm; }
+.certification { margin: .5em 0 .2em; padding: .4em .7em; border-left: 3px solid var(--navy); background: var(--tint); font: bold .9em/1.35 var(--font-ui); color: var(--navy); }
+.pointer { margin: .2em 0 0; font: .78em/1.3 var(--font-ui); color: var(--muted); }
+.appendix-title { font-size: 1.4em; border: 0; margin: .3em 0 .2em; }
+table.plain { font-size: .86em; }
+table.plain td { white-space: nowrap; }
+table.cases td:first-child { white-space: normal; width: 45%; }
+table.cases td:nth-child(2) { white-space: normal; }
+h3 { font: bold .95em var(--font-ui); color: var(--navy); margin: .9em 0 .3em; }
+.source-note { font: .8em/1.35 var(--font-ui); color: var(--muted); }
+svg .cat { fill: var(--muted); fill-opacity: .45; }
+svg .cat-near { fill: var(--accent); }
+svg .pick { fill: none; stroke: var(--ink); stroke-width: 2; }
+svg .pick-arrow { fill: var(--ink); }
+svg .cat-bar { fill: var(--muted); fill-opacity: .35; }
+svg .pick-bar { fill: var(--accent); }
+svg .strong-tick { font-weight: bold; fill: var(--ink); }
 @media screen and (max-width: 680px) {
+  .inputs-row { display: block; }
   .figures { display: block; }
   figure + figure { margin-top: 1em; }
   header.title { display: block; }
@@ -201,7 +259,12 @@ svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink);
 @media print {
   body { background: white; font-size: 10pt; line-height: 1.24; }
   article { margin: 0; max-width: none; padding: 0; }
-  article + article .stamp { display: none; }
+  .appendix { break-before: page; }
+  .appendix .stamp { display: none; }
+  .page-one { font-size: 9.5pt; }
+  .page-one h1 { font-size: 1.6em; }
+  .where figcaption { font-size: .74em; }
+  .page-one .figures { margin: .3em 0 0; }
   .summary { break-inside: avoid; }
   tr, li, p, section { break-inside: avoid; }
   .pair section, section:has(> table.series), section:has(> ol) { break-inside: auto; }
@@ -222,8 +285,8 @@ svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink);
 </head>
 <body>
 <main>
-<article class="compact">
-<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft calculation report</span>
+<article class="page-one">
+<div class="stamp"><span class="brand" data-brand="scripts/mcp/report-brand.json"><span class="logo"><span class="logo-slot" title="Logo placeholder">Logo</span></span><span class="product">AceEngineer</span></span><span>Draft calculation report</span>
     <span>9e2cdbdecf56</span><span>provisional</span></div>
 <header class="title"><h1>S-N fatigue life</h1><p class="verdict ok"><svg viewBox="0 0 12 12" aria-hidden="true"><circle class="ok" cx="6" cy="6.4" r="4.25"/></svg>Within limit</p></header>
 <section class="summary" aria-labelledby="summary-title"><h2 id="summary-title">Executive summary</h2><dl>
@@ -233,41 +296,76 @@ svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink);
 <div><dt>Governs</dt><dd>The 90 MPa stress range gives 100 % of the damage.</dd></div>
 <div><dt>Still to check</dt><dd>The later edition and the stress histogram, detail class and weld stress concentration.</dd></div>
 </dl></section>
-<p class="edition">Follows DNV-RP-C203 2011-10. <strong>A later edition (2024-10, amended 2025-10) exists and was not checked.</strong></p>
-<p class="notice">Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.</p>
 
-<div class="figures"><figure><svg viewBox="0 0 360 214" role="img" aria-labelledby="figure-1"><title id="figure-1">Result against limit</title>
-<line class="grid" x1="14" y1="22" x2="14" y2="182"/><line class="tickmark" x1="14" y1="182" x2="14" y2="186"/><text class="tick" x="14" y="196" text-anchor="middle">0</text>
-<line class="grid" x1="124.7" y1="22" x2="124.7" y2="182"/><line class="tickmark" x1="124.7" y1="182" x2="124.7" y2="186"/><text class="tick" x="124.7" y="196" text-anchor="middle">0.5</text>
-<line class="grid" x1="235.3" y1="22" x2="235.3" y2="182"/><line class="tickmark" x1="235.3" y1="182" x2="235.3" y2="186"/><text class="tick" x="235.3" y="196" text-anchor="middle">1</text>
-<line class="grid" x1="346" y1="22" x2="346" y2="182"/><line class="tickmark" x1="346" y1="182" x2="346" y2="186"/><text class="tick" x="346" y="196" text-anchor="middle">1.5</text>
-<line class="axis" x1="14" y1="182" x2="346" y2="182"/>
-<line class="limit-line" x1="235.3" y1="16" x2="235.3" y2="182"/><text class="label strong" x="235.3" y="13" text-anchor="middle">Limit</text>
-<text class="label strong halo" x="14" y="83">Miner damage over design life</text>
-<text class="label halo" x="14" y="96">0.2545 against allowable damage 1</text>
-<rect class="bar ok-fill" x="14" y="102" width="56.3" height="14"/>
-<circle class="ok" cx="70.3" cy="109" r="4.25"/>
-<text class="label halo" x="14" y="129">Ratio 0.2545, within limit</text>
-<text class="axis-title" x="180" y="210" text-anchor="middle">Result divided by its limit (dimensionless)</text></svg><figcaption><b>Figure 1.</b> Saved result against its limit. A hatched bar does not meet its limit.</figcaption></figure>
-<figure><svg viewBox="0 0 360 214" role="img" aria-labelledby="figure-2"><title id="figure-2">Fatigue life against largest stress range, all bins scaled</title>
-<line class="grid" x1="50" y1="182" x2="346" y2="182"/><text class="tick" x="46" y="185.5" text-anchor="end">0</text>
-<line class="grid" x1="50" y1="150.8" x2="346" y2="150.8"/><text class="tick" x="46" y="154.3" text-anchor="end">100</text>
-<line class="grid" x1="50" y1="119.6" x2="346" y2="119.6"/><text class="tick" x="46" y="123.1" text-anchor="end">200</text>
-<line class="grid" x1="50" y1="88.4" x2="346" y2="88.4"/><text class="tick" x="46" y="91.9" text-anchor="end">300</text>
-<line class="grid" x1="50" y1="57.2" x2="346" y2="57.2"/><text class="tick" x="46" y="60.7" text-anchor="end">400</text>
+<section class="attention" aria-labelledby="attention-title"><h2 id="attention-title">Needs attention</h2><ul><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Inputs</span> 1 unusual; marked under Inputs below.</li><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Old edition</span> Follows DNV-RP-C203 2011-10; a later edition (2024-10, amended 2025-10) exists and was not checked.</li></ul></section>
+<div class="figures"><figure><svg viewBox="0 0 360 114" role="img" aria-labelledby="figure-1"><title id="figure-1">Result against limit</title>
+<line class="grid" x1="14" y1="20" x2="14" y2="84"/><line class="tickmark" x1="14" y1="84" x2="14" y2="88"/><text class="tick" x="14" y="98" text-anchor="middle">0</text>
+<line class="grid" x1="124.7" y1="20" x2="124.7" y2="84"/><line class="tickmark" x1="124.7" y1="84" x2="124.7" y2="88"/><text class="tick" x="124.7" y="98" text-anchor="middle">0.5</text>
+<line class="grid" x1="235.3" y1="20" x2="235.3" y2="84"/><line class="tickmark" x1="235.3" y1="84" x2="235.3" y2="88"/><text class="tick" x="235.3" y="98" text-anchor="middle">1</text>
+<line class="grid" x1="346" y1="20" x2="346" y2="84"/><line class="tickmark" x1="346" y1="84" x2="346" y2="88"/><text class="tick" x="346" y="98" text-anchor="middle">1.5</text>
+<line class="axis" x1="14" y1="84" x2="346" y2="84"/>
+<line class="limit-line" x1="235.3" y1="14" x2="235.3" y2="84"/><text class="label strong" x="235.3" y="11" text-anchor="middle">Limit</text>
+<text class="label strong halo" x="14" y="34">Miner damage over design life</text>
+<rect class="bar ok-fill" x="14" y="39" width="56.3" height="12"/>
+<circle class="ok" cx="70.3" cy="45" r="4.25"/>
+<text class="label halo" x="14" y="64">0.2545 against allowable damage 1</text>
+<text class="label halo" x="14" y="76">Ratio 0.2545, within limit</text>
+<text class="axis-title" x="180" y="110" text-anchor="middle">Result divided by its limit (dimensionless)</text></svg><figcaption><b>Figure 1.</b> Saved result against its limit. A hatched bar does not meet its limit.</figcaption></figure>
+<figure><svg viewBox="0 0 360 170" role="img" aria-labelledby="figure-2"><title id="figure-2">Fatigue life against largest stress range, all bins scaled</title>
+<line class="grid" x1="50" y1="138" x2="346" y2="138"/><text class="tick" x="46" y="141.5" text-anchor="end">0</text>
+<line class="grid" x1="50" y1="115.6" x2="346" y2="115.6"/><text class="tick" x="46" y="119.1" text-anchor="end">100</text>
+<line class="grid" x1="50" y1="93.2" x2="346" y2="93.2"/><text class="tick" x="46" y="96.7" text-anchor="end">200</text>
+<line class="grid" x1="50" y1="70.8" x2="346" y2="70.8"/><text class="tick" x="46" y="74.3" text-anchor="end">300</text>
+<line class="grid" x1="50" y1="48.4" x2="346" y2="48.4"/><text class="tick" x="46" y="51.9" text-anchor="end">400</text>
 <line class="grid" x1="50" y1="26" x2="346" y2="26"/><text class="tick" x="46" y="29.5" text-anchor="end">500</text>
-<line class="tickmark" x1="74.7" y1="182" x2="74.7" y2="186"/><text class="tick" x="74.7" y="196" text-anchor="middle">60</text>
-<line class="tickmark" x1="156.9" y1="182" x2="156.9" y2="186"/><text class="tick" x="156.9" y="196" text-anchor="middle">80</text>
-<line class="tickmark" x1="239.1" y1="182" x2="239.1" y2="186"/><text class="tick" x="239.1" y="196" text-anchor="middle">100</text>
-<line class="tickmark" x1="321.3" y1="182" x2="321.3" y2="186"/><text class="tick" x="321.3" y="196" text-anchor="middle">120</text>
-<path class="axis" d="M50 22V182H346"/>
-<path class="limit-line" d="M50 174.2L57.4 174.2L64.8 174.2L72.2 174.2L79.6 174.2L87 174.2L94.4 174.2L101.8 174.2L109.2 174.2L116.6 174.2L124 174.2L131.4 174.2L138.8 174.2L146.2 174.2L153.6 174.2L161 174.2L168.4 174.2L175.8 174.2L183.2 174.2L190.6 174.2L198 174.2L205.4 174.2L212.8 174.2L220.2 174.2L227.6 174.2L235 174.2L242.4 174.2L249.8 174.2L257.2 174.2L264.6 174.2L272 174.2L279.4 174.2L286.8 174.2L294.2 174.2L301.6 174.2L309 174.2L316.4 174.2L323.8 174.2L331.2 174.2L338.6 174.2L346 174.2"/>
-<text class="label halo" x="54" y="169.2">Design life 25 years</text>
-<path class="curve" d="M50 40.1L57.4 53.4L64.8 65.1L72.2 75.4L79.6 84.5L87 92.6L94.4 99.9L101.8 106.4L109.2 112.2L116.6 117.4L124 122.1L131.4 126.4L138.8 130.3L146.2 133.8L153.6 137L161 140L168.4 142.6L175.8 145.1L183.2 147.4L190.6 149.4L198 151.4L205.4 153.1L212.8 154.8L220.2 156.3L227.6 157.7L235 159L242.4 160.2L249.8 161.3L257.2 162.4L264.6 163.3L272 164.3L279.4 165.1L286.8 165.9L294.2 166.7L301.6 167.4L309 168L316.4 168.7L323.8 169.3L331.2 169.8L338.6 170.3L346 170.8"/>
-<circle class="marker" cx="198" cy="151.4" r="4.5"/>
-<text class="label strong halo" x="205" y="142.4">Checked case: 98.24 years</text>
+<line class="tickmark" x1="74.7" y1="138" x2="74.7" y2="142"/><text class="tick" x="74.7" y="152" text-anchor="middle">60</text>
+<line class="tickmark" x1="156.9" y1="138" x2="156.9" y2="142"/><text class="tick" x="156.9" y="152" text-anchor="middle">80</text>
+<line class="tickmark" x1="239.1" y1="138" x2="239.1" y2="142"/><text class="tick" x="239.1" y="152" text-anchor="middle">100</text>
+<line class="tickmark" x1="321.3" y1="138" x2="321.3" y2="142"/><text class="tick" x="321.3" y="152" text-anchor="middle">120</text>
+<path class="axis" d="M50 22V138H346"/>
+<path class="limit-line" d="M50 132.4L57.4 132.4L64.8 132.4L72.2 132.4L79.6 132.4L87 132.4L94.4 132.4L101.8 132.4L109.2 132.4L116.6 132.4L124 132.4L131.4 132.4L138.8 132.4L146.2 132.4L153.6 132.4L161 132.4L168.4 132.4L175.8 132.4L183.2 132.4L190.6 132.4L198 132.4L205.4 132.4L212.8 132.4L220.2 132.4L227.6 132.4L235 132.4L242.4 132.4L249.8 132.4L257.2 132.4L264.6 132.4L272 132.4L279.4 132.4L286.8 132.4L294.2 132.4L301.6 132.4L309 132.4L316.4 132.4L323.8 132.4L331.2 132.4L338.6 132.4L346 132.4"/>
+<text class="label halo" x="54" y="127.4">Design life 25 years</text>
+<path class="curve" d="M50 36.1L57.4 45.7L64.8 54.1L72.2 61.5L79.6 68L87 73.8L94.4 79L101.8 83.7L109.2 87.9L116.6 91.6L124 95L131.4 98.1L138.8 100.9L146.2 103.4L153.6 105.7L161 107.8L168.4 109.7L175.8 111.5L183.2 113.1L190.6 114.6L198 116L205.4 117.3L212.8 118.4L220.2 119.5L227.6 120.5L235 121.5L242.4 122.3L249.8 123.1L257.2 123.9L264.6 124.6L272 125.3L279.4 125.9L286.8 126.5L294.2 127L301.6 127.5L309 128L316.4 128.4L323.8 128.9L331.2 129.3L338.6 129.6L346 130"/>
+<circle class="marker" cx="198" cy="116" r="4.5"/>
+<text class="label strong halo" x="205" y="107">Checked case: 98.24 years</text>
 <text class="axis-title" x="6" y="14">Fatigue life (years)</text>
-<text class="axis-title" x="198" y="210" text-anchor="middle">Largest stress range, all bins scaled (MPa)</text></svg><figcaption><b>Figure 2.</b> Recalculated on this computer with tool version 1.0.0, the version of the saved result; other inputs as checked. The dot marks the checked case.</figcaption></figure></div>
+<text class="axis-title" x="198" y="166" text-anchor="middle">Largest stress range, all bins scaled (MPa)</text></svg><figcaption><b>Figure 2.</b> Recalculated on this computer with tool version 1.0.0, the version of the saved result; other inputs as checked. The dot marks the checked case.</figcaption></figure></div>
+<div class="inputs-row">
+<section class="inputs-note" aria-labelledby="inputs-title"><h2 id="inputs-title">Inputs</h2><table class="marked"><tbody>
+<tr><th scope="row">Allowable damage</th><td>1.000</td><td><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>At limit</span></td></tr><tr class="why"><td colspan="3">At the tool limit of 1.</td></tr>
+</tbody></table><p class="others">Other inputs as supplied: Weld detail class F · Exposure environment air · Plate thickness at weld 25.00 mm · Stress histogram 1 entry · Histogram period 1.000 years and 1 more. The appendix lists all inputs.</p></section>
+<section class="where" aria-labelledby="where-title"><h2 id="where-title">Where the inputs lie</h2><figure><svg viewBox="0 0 360 132" role="img" aria-labelledby="where-1"><title id="where-1">Detail class among the DNV-RP-C203 classes</title>
+<line class="grid" x1="34" y1="104" x2="350" y2="104"/><text class="tick" x="30" y="107.5" text-anchor="end">0</text>
+<line class="grid" x1="34" y1="78.4" x2="350" y2="78.4"/><text class="tick" x="30" y="81.9" text-anchor="end">50</text>
+<line class="grid" x1="34" y1="52.8" x2="350" y2="52.8"/><text class="tick" x="30" y="56.3" text-anchor="end">100</text>
+<line class="grid" x1="34" y1="27.3" x2="350" y2="27.3"/><text class="tick" x="30" y="30.8" text-anchor="end">150</text>
+<rect class="cat-bar" x="38.5" y="22.2" width="13.5" height="81.8"/><text class="tick" x="45.3" y="115" text-anchor="middle">B1</text>
+<rect class="cat-bar" x="61.1" y="32.4" width="13.5" height="71.6"/><text class="tick" x="67.9" y="115" text-anchor="middle">B2</text>
+<rect class="cat-bar" x="83.7" y="40" width="13.5" height="64"/><text class="tick" x="90.4" y="115" text-anchor="middle">C</text>
+<rect class="cat-bar" x="106.2" y="46.7" width="13.5" height="57.3"/><text class="tick" x="113" y="115" text-anchor="middle">C1</text>
+<rect class="cat-bar" x="128.8" y="52.8" width="13.5" height="51.2"/><text class="tick" x="135.6" y="115" text-anchor="middle">C2</text>
+<rect class="cat-bar" x="151.4" y="58" width="13.5" height="46"/><text class="tick" x="158.1" y="115" text-anchor="middle">D</text>
+<rect class="cat-bar" x="173.9" y="63.1" width="13.5" height="40.9"/><text class="tick" x="180.7" y="115" text-anchor="middle">E</text>
+<rect class="pick-bar" x="196.5" y="67.7" width="13.5" height="36.3"/><text class="tick strong-tick" x="203.3" y="115" text-anchor="middle">F</text>
+<rect class="cat-bar" x="219.1" y="71.8" width="13.5" height="32.2"/><text class="tick" x="225.9" y="115" text-anchor="middle">F1</text>
+<rect class="cat-bar" x="241.7" y="75.3" width="13.5" height="28.7"/><text class="tick" x="248.4" y="115" text-anchor="middle">F3</text>
+<rect class="cat-bar" x="264.2" y="78.4" width="13.5" height="25.6"/><text class="tick" x="271" y="115" text-anchor="middle">G</text>
+<rect class="cat-bar" x="286.8" y="81" width="13.5" height="23"/><text class="tick" x="293.6" y="115" text-anchor="middle">W1</text>
+<rect class="cat-bar" x="309.4" y="83.5" width="13.5" height="20.5"/><text class="tick" x="316.1" y="115" text-anchor="middle">W2</text>
+<rect class="cat-bar" x="331.9" y="85.6" width="13.5" height="18.4"/><text class="tick" x="338.7" y="115" text-anchor="middle">W3</text>
+<path class="axis" d="M34 14V104H350"/>
+<text class="label strong halo" x="203.3" y="53" text-anchor="middle">Class F, 71.01 MPa</text>
+<text class="axis-title" x="192" y="128" text-anchor="middle">Detail class (stress range at 2 × 10⁶ cycles, MPa)</text></svg><figcaption><b class="">Detail class F.</b> Class F is number 8 of the 14 DNV-RP-C203 (2011) classes, from the highest strength down; stress range at 2 × 10⁶ cycles 71.01 MPa in air. Source: DNV-RP-C203 (2011) Tables 2-1 to 2-3, held by the S-N tool.</figcaption></figure></section>
+</div>
+<section class="review" aria-labelledby="review-title"><h2 id="review-title">Review</h2><div class="signoff"><div><b>Reviewer name</b> </div><div><b>Date</b> </div><div><b>Decision</b> </div><div><b>Comment</b> </div></div></section>
+<p class="certification">Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.</p>
+<p class="pointer">Appendix from page 2: all inputs and results, similar cases, calculation steps, assumptions, validity range, warnings and the review record.</p>
+</article>
+<article class="appendix compact">
+<div class="stamp"><span class="brand" data-brand="scripts/mcp/report-brand.json"><span class="logo"><span class="logo-slot" title="Logo placeholder">Logo</span></span><span class="product">AceEngineer</span></span><span>Draft calculation report</span>
+    <span>9e2cdbdecf56</span><span>provisional</span></div>
+<h2 class="appendix-title">Appendix</h2>
+<section><h2>A. Inputs and results</h2>
 <div class="pair">
 <section><h2>Inputs supplied by the user</h2>
 <table class="quantities"><thead><tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Value</th><th scope="col">Unit</th></tr></thead><tbody>
@@ -299,13 +397,18 @@ svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink);
 <tr><th scope="row">Applied cycles</th><td>n</td><td>1.000 × 10⁴</td><td>cycles</td></tr>
 <tr><th scope="row">Allowable cycles</th><td>N</td><td>9.824 × 10⁵</td><td>cycles</td></tr>
 <tr><th scope="row">Damage per period</th><td>n/N</td><td>0.01018</td><td>1</td></tr>
-</tbody></table></section>
-<p class="warnings">No additional warnings.</p>
-</article>
-<article class="basis">
-<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft calculation report</span>
-    <span>9e2cdbdecf56</span><span>provisional</span></div>
-<section><h2>Calculation</h2>
+</tbody></table></section></section>
+<section><h2>B. Where the inputs lie and similar cases</h2>
+<h3>DNV-RP-C203 detail classes nearby</h3><p><b>Detail class F.</b> Class F is number 8 of the 14 DNV-RP-C203 (2011) classes, from the highest strength down; stress range at 2 × 10⁶ cycles 71.01 MPa in air.</p><table class="plain"><thead><tr><th scope="col">Class</th><th scope="col">Stress range at 2 × 10⁶ cycles (MPa)</th></tr></thead><tbody><tr><td>D</td><td>90.02</td></tr>
+<tr><td>E</td><td>79.98</td></tr>
+<tr><td>F</td><td>71.01</td></tr>
+<tr><td>F1</td><td>63</td></tr>
+<tr><td>F3</td><td>56.02</td></tr></tbody></table><p class="source-note">Source: DNV-RP-C203 (October 2011) Tables 2-1 to 2-3, as held in mcp-server/tools/sn-fatigue-life.js (ported from digitalmodel.fatigue.c203_sn_tables); the 2 × 10⁶ cycle value is calculated from those curve parameters. The class is the one supplied; no tolerance applies.</p><h3>Recorded reference cases</h3><table class="plain cases"><thead><tr><th scope="col">Case</th><th scope="col">Quantity</th><th scope="col">Value</th><th scope="col">Unit</th></tr></thead><tbody><tr><td>reference case, F in air at 25 mm</td><td>Fatigue life</td><td>98.24</td><td>years</td></tr>
+<tr><td>G at 400 MPa: below 1e4 allowable cycles, the number with a warning and no within-limit verdict</td><td>Fatigue life</td><td>390.7</td><td>years</td></tr>
+<tr><td>G at 400 and 100 MPa: failed verdict from the bin within the curve range alone</td><td>Fatigue life</td><td>2.484</td><td>years</td></tr>
+<tr><td>W3 in air, a bin between 1e4 and 1e5 allowable cycles</td><td>Fatigue life</td><td>26.38</td><td>years</td></tr>
+<tr><td>B1 at 60 mm (k = 0), failed verdict</td><td>Fatigue life</td><td>1.217</td><td>years</td></tr></tbody></table><p class="source-note">Reference cases recorded for this tool in tests/js/fixtures/mcp-golden/sn_fatigue_life.json, nearest to the checked inputs. Their values come from digitalmodel or a hand calculation, never from the tool. Curve data and numerical benchmark from digitalmodel.fatigue.c203_sn_tables and weld_fatigue_quickcheck.</p></section>
+<section><h2>C. Calculation steps</h2>
 <ol><li><b>Thickness factor</b><span>F = max(1, 25 / 25)<sup>0.25</sup> = 1</span></li>
 <li><b>Curve coefficient</b><span>Use a₁ ≈ 7.161 × 10¹¹ from the unrounded first intercept for class F (stress in MPa).</span></li>
 <li><b>Slope change</b><span>S<sub>D</sub> = (7.161 × 10¹¹ / (1 × 10⁷))<sup>1/3</sup> = 41.53 MPa. Use m = 5 with log a₂ = 15.091 below this stress and 3 otherwise.</span></li>
@@ -315,13 +418,15 @@ svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink);
 <li><b>Design damage</b><span>D = 0.01018 × 25 / 1 = 0.2545</span></li>
 <li><b>Damage ratio</b><span>D / D<sub>lim</sub> = 0.2545 / 1 = 0.2545 ≤ 1</span></li>
 <li><b>Fatigue life</b><span>L<sub>f</sub> = 1 × 1 / 0.01018 = 98.24 years</span></li></ol><p>Values shown are rounded. The calculation uses full precision.</p></section>
+<p class="edition">Follows DNV-RP-C203 2011-10. <strong>A later edition (2024-10, amended 2025-10) exists and was not checked.</strong></p>
 <p class="reference"><b>Checked sections</b> Sec. 2.4, Table 2-1</p>
-<section><h2>Assumptions</h2>
+<section><h2>D. Assumptions</h2>
 <ul><li>Check the input units against the source. A unit error can still give a plausible value.</li><li>The stress ranges are already those the detail class calls for (nominal or hot-spot); no stress concentration factor is applied.</li><li>The histogram repeats unchanged over the design life.</li><li>Bins with zero cycles are omitted from the calculation and the low-cycle check.</li><li>The slope changes at the knee stress of the first segment, S knee = 10^((first intercept - log10 N knee) / m1). Below it the second segment uses the table value: log10 N = second intercept - m2 log10 S.</li><li>Allowable damage already includes the design fatigue factor.</li></ul></section>
-<section><h2>Validity range</h2>
+<section><h2>E. Validity range</h2>
 <ul><li>Welded steel details other than tubular joints; the T curve and the 32 mm reference thickness are not covered.</li><li>Thickness 3 to 200 mm; stress range up to 1000 MPa (input limits of this tool).</li><li>S-N curve range: 1e4 allowable cycles and more. A bin below it is calculated with the curve formula and warned about, and verdict is then OUTSIDE CURVE RANGE unless the bins within the range alone give FAIL.</li><li>Ordinary ranges, outside which the result carries a unit warning: plate thickness at weld 6 to 200 mm; largest stress range in stress histogram 20 to 800 MPa; each stress range below 1 MPa within 10 times of the next larger one.</li></ul></section>
-<section><h2>Review</h2>
-<div class="signoff"><div><b>Reviewer name</b> </div><div><b>Date</b> </div><div><b>Decision</b> </div><div><b>Comment</b> </div></div>
+<section><h2>F. Warnings</h2>
+<p>No warnings.</p></section>
+<section><h2>G. Review record</h2>
 <p class="digest">Result digest <code>sha256:9e2cdbdecf56b224d0fbd84ecc5a9e195f91611d9c4d127596209189d8410b17</code></p></section>
 <p class="source">Version 1.0.0 &nbsp; / &nbsp; https://github.com/vamseeachanta/aceengineer-website/blob/main/mcp-server/tools/sn-fatigue-life.js</p>
 </article>

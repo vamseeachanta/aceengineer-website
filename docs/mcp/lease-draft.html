@@ -181,7 +181,65 @@ svg .bar.warn-fill { fill-opacity: .55; }
 svg .hatch { stroke: var(--bg); stroke-width: 1.6; fill: none; }
 svg .bar.fail-fill { fill-opacity: 1; }
 svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink); stroke-width: .8; }
+
+/* Page 1: brand slot, attention, marked inputs, catalogue plots, sign-off. */
+.stamp { align-items: center; }
+.brand { display: inline-flex; align-items: center; gap: .5em; color: var(--navy); }
+.brand .logo { display: inline-flex; height: 1.6em; }
+.brand .logo svg { height: 100%; width: auto; }
+.logo-slot {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 3.4em; height: 1.6em; border: 1px dashed var(--muted); color: var(--muted);
+  font-size: .7em; letter-spacing: .08em; font-weight: normal;
+}
+.edition { margin: .3em 0; font-family: var(--font-ui); font-size: .88em; }
+.mark {
+  display: inline-flex; align-items: center; gap: .3em; padding: 0 .4em; margin-right: .25em;
+  border: 1px solid currentColor; border-radius: 2px; color: var(--warning-deep);
+  font: bold .78em/1.45 var(--font-ui); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap;
+}
+.mark svg { width: .85em; height: .85em; fill: currentColor; }
+.mark.assumed, .mark.missing { color: var(--navy); }
+.attention { margin: .4em 0 .5em; padding: .35em .8em .4em; border: 1px solid var(--hairline); border-left: 4px solid var(--warning-deep); }
+.attention h2, .inputs-row h2, .review h2 { margin: 0 0 .25em; border: 0; padding: 0; font-size: .85em; text-transform: uppercase; letter-spacing: .1em; }
+.attention h2 { color: var(--warning-deep); }
+.attention ul { margin: 0; padding: 0; list-style: none; font: .86em/1.35 var(--font-ui); }
+.attention li { margin: .12em 0; }
+.attention.none { font: .86em var(--font-ui); color: var(--muted); }
+.inputs-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2em; margin: .5em 0; align-items: start; }
+.inputs-row.single { grid-template-columns: minmax(0, 1fr); }
+.inputs-row h2, .review h2 { color: var(--accent); border-bottom: 1px solid var(--hairline); padding-bottom: .15em; }
+table.marked { font: .84em/1.3 var(--font-ui); }
+table.marked th { width: 45%; }
+table.marked td:nth-child(2) { white-space: nowrap; }
+table.marked td:nth-child(3) { text-align: right; width: 1%; }
+table.marked :is(th, td) { padding: .2em .25em 0; border: 0; }
+table.marked tr.why td { padding: 0 .25em .25em; border-bottom: 1px solid var(--hairline); color: var(--muted); font-size: .94em; }
+.others { margin: .3em 0; font: .84em/1.35 var(--font-ui); color: var(--ink); }
+.where figure + figure { margin-top: .4em; }
+.where figcaption { font-size: .78em; }
+.where figcaption b.flag { color: var(--warning-deep); }
+.review { margin-top: .5em; }
+.review .signoff div { min-height: 10mm; }
+.review .signoff div:last-child { min-height: 12mm; }
+.certification { margin: .5em 0 .2em; padding: .4em .7em; border-left: 3px solid var(--navy); background: var(--tint); font: bold .9em/1.35 var(--font-ui); color: var(--navy); }
+.pointer { margin: .2em 0 0; font: .78em/1.3 var(--font-ui); color: var(--muted); }
+.appendix-title { font-size: 1.4em; border: 0; margin: .3em 0 .2em; }
+table.plain { font-size: .86em; }
+table.plain td { white-space: nowrap; }
+table.cases td:first-child { white-space: normal; width: 45%; }
+table.cases td:nth-child(2) { white-space: normal; }
+h3 { font: bold .95em var(--font-ui); color: var(--navy); margin: .9em 0 .3em; }
+.source-note { font: .8em/1.35 var(--font-ui); color: var(--muted); }
+svg .cat { fill: var(--muted); fill-opacity: .45; }
+svg .cat-near { fill: var(--accent); }
+svg .pick { fill: none; stroke: var(--ink); stroke-width: 2; }
+svg .pick-arrow { fill: var(--ink); }
+svg .cat-bar { fill: var(--muted); fill-opacity: .35; }
+svg .pick-bar { fill: var(--accent); }
+svg .strong-tick { font-weight: bold; fill: var(--ink); }
 @media screen and (max-width: 680px) {
+  .inputs-row { display: block; }
   .figures { display: block; }
   figure + figure { margin-top: 1em; }
   header.title { display: block; }
@@ -201,7 +259,12 @@ svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink);
 @media print {
   body { background: white; font-size: 10pt; line-height: 1.24; }
   article { margin: 0; max-width: none; padding: 0; }
-  article + article .stamp { display: none; }
+  .appendix { break-before: page; }
+  .appendix .stamp { display: none; }
+  .page-one { font-size: 9.5pt; }
+  .page-one h1 { font-size: 1.6em; }
+  .where figcaption { font-size: .74em; }
+  .page-one .figures { margin: .3em 0 0; }
   .summary { break-inside: avoid; }
   tr, li, p, section { break-inside: avoid; }
   .pair section, section:has(> table.series), section:has(> ol) { break-inside: auto; }
@@ -222,8 +285,8 @@ svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink);
 </head>
 <body>
 <main>
-<article>
-<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft calculation report</span>
+<article class="page-one">
+<div class="stamp"><span class="brand" data-brand="scripts/mcp/report-brand.json"><span class="logo"><span class="logo-slot" title="Logo placeholder">Logo</span></span><span class="product">AceEngineer</span></span><span>Draft calculation report</span>
     <span>d0eee6d92777</span><span>provisional</span></div>
 <header class="title"><h1>BOEM lease ownership and assignment history (US Gulf)</h1><p class="verdict info"><svg viewBox="0 0 12 12" aria-hidden="true"><rect class="info" x="2.3" y="2.7" width="7.5" height="7.5"/></svg>No limit checked</p></header>
 <section class="summary" aria-labelledby="summary-title"><h2 id="summary-title">Executive summary</h2><dl>
@@ -233,9 +296,21 @@ svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink);
 <div><dt>Still to check</dt><dd>The current BOEM records and the title documents.</dd></div>
 </dl></section>
 <p class="edition">BOEM serial register and lease records. No design standard applies.</p>
-<p class="notice">Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.</p>
-
+<p class="attention none">Needs attention: nothing under the rules of this report.</p>
 <p class="plot-note">No limit plot. Record lookup: there is no limit to compare. No sensitivity plot. Record lookup: no input changes the records.</p>
+<div class="inputs-row single">
+<section class="inputs-note" aria-labelledby="inputs-title"><h2 id="inputs-title">Inputs</h2><p class="others">No input is missing, assumed or marked as unusual.</p><p class="others">Inputs as supplied: Lease number G02756. The appendix lists all inputs.</p></section>
+
+</div>
+<section class="review" aria-labelledby="review-title"><h2 id="review-title">Review</h2><div class="signoff"><div><b>Reviewer name</b> </div><div><b>Date</b> </div><div><b>Decision</b> </div><div><b>Comment</b> </div></div></section>
+<p class="certification">Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.</p>
+<p class="pointer">Appendix from page 2: all inputs and results, similar cases, calculation steps, assumptions, validity range, warnings and the review record.</p>
+</article>
+<article class="appendix">
+<div class="stamp"><span class="brand" data-brand="scripts/mcp/report-brand.json"><span class="logo"><span class="logo-slot" title="Logo placeholder">Logo</span></span><span class="product">AceEngineer</span></span><span>Draft calculation report</span>
+    <span>d0eee6d92777</span><span>provisional</span></div>
+<h2 class="appendix-title">Appendix</h2>
+<section><h2>A. Inputs and results</h2>
 <div class="pair">
 <section><h2>Inputs supplied by the user</h2>
 <table class="quantities"><thead><tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Value</th><th scope="col">Unit</th></tr></thead><tbody>
@@ -251,22 +326,24 @@ svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink);
 </div>
 <section><h2>Lease records</h2>
 <table class="series"><thead><tr><th scope="col">Lease</th><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">BOEM file and record</th></tr></thead><tbody><tr><td>G02756</td><td>lease effective</td><td>—</td><td>REJECT</td><td>mv_serreg_leases.txt · 9343</td></tr>
-<tr><td>G02756</td><td>status</td><td>—</td><td>REJECT</td><td>mv_lease_area_block.txt · 24980</td></tr></tbody></table></section>
-<p class="warnings">No additional warnings.</p>
-</article>
-<article class="basis">
-<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft calculation report</span>
-    <span>d0eee6d92777</span><span>provisional</span></div>
-<section><h2>Method</h2>
+<tr><td>G02756</td><td>status</td><td>—</td><td>REJECT</td><td>mv_lease_area_block.txt · 24980</td></tr></tbody></table></section></section>
+<section><h2>B. Where the inputs lie and similar cases</h2>
+<p>No catalogue in the repositories covers the inputs of this tool, so no size, grade or class is compared.</p><h3>Recorded reference cases</h3><table class="plain cases"><thead><tr><th scope="col">Case</th><th scope="col">Quantity</th><th scope="col">Value</th><th scope="col">Unit</th></tr></thead><tbody><tr><td>one lease in a deepwater field</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>lease written with the OCS prefix: expired, with owner-group shares</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>lease number without a letter is read as a G lease</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>block with three leases, area in lower case</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>block with a lease that BOEM numbers without a letter</td><td>—</td><td>—</td><td>—</td></tr></tbody></table><p class="source-note">Reference cases recorded for this tool in tests/js/fixtures/mcp-golden/bsee_lease_history.json, nearest to the checked inputs. Their values come from digitalmodel or a hand calculation, never from the tool. Generated by scripts/mcp/build_bsee_lease_history_golden.py from worldenergydata.bsee.boem_lease_history.mcp_tool at 993e014f2173dd17f62dfcee9bbf0410bb062063, run on the full BOEM archives whose addresses, SHA-256 and retrieval time are in result.source, not …</p></section>
+<section><h2>C. Method</h2>
 <p>Rows are the BOEM records of the lease, one for each dated event, in date order; undated rows (current status) come last. Source file and record number name the BOEM file and the record number in it, and the source checksum pins that file. A company name that is not in the record is joined from the BOEM company file by company number and date, and the linked records names that record. Operator designations and segregations are read from the text of BOEM remarks. Holders come from the serial register, which lists the full set of owners after each assignment: the sets are read in order of approval, and the set in force on a date gives its holders. A holder&#39;s end date is the day the next assignment took effect or, where the reason for closure is &quot;lease ended&quot;, the last day of the lease. The set still open at retrieval must agree with BOEM&#39;s file of present owners. No holder is given where the records are undated, incomplete or approved out of order. Ownership share check lists each owner list whose shares do not add up to 100 percent within 0.01.</p><p>Calculation steps are not written out for this tool.</p></section>
-<section><h2>References</h2>
-<ul><li>BOEM Data Center, raw lease files (lease owners, serial register, lease area block, deepwater qualified fields), https://www.data.boem.gov/Main/RawData.aspx</li></ul></section>
-<section><h2>Assumptions</h2>
+<p class="edition">BOEM serial register and lease records. No design standard applies.</p>
+<h3>References</h3><ul><li>BOEM Data Center, raw lease files (lease owners, serial register, lease area block, deepwater qualified fields), https://www.data.boem.gov/Main/RawData.aspx</li></ul>
+<section><h2>D. Assumptions</h2>
 <ul><li>The rows are BOEM&#39;s records as published on the retrieval date. This is not a title opinion or a legal record: BOEM states that its database may contain errors.</li><li>Owner rows from different BOEM files are not merged. The same assignment can appear in more than one row, so do not add title interest over rows.</li><li>Rows from the current ownership file are the owners on the retrieval date, not on an earlier date.</li><li>Holder dates are the effective dates of assignments, which can be earlier than the approval. A changed share or portion starts a new holding.</li><li>Title interest is the record title share as BOEM lists it, within the aliquot of the row. It is not a net revenue interest.</li><li>Event types that come from remarks depend on the wording of the remark. A designation worded another way appears as a remark.</li><li>BOEM uses 1/1/1900 as a placeholder. Such a date is returned as null.</li></ul></section>
-<section><h2>Validity range</h2>
+<section><h2>E. Validity range</h2>
 <ul><li>Every lease on a block that has a lease in force, or that is in BOEM&#39;s deepwater qualified field list, on the retrieval date: 5479 of the 31721 leases in the BOEM files, with every record of each. Other leases and blocks are refused.</li><li>BOEM files retrieved on 2026-12-19. Later assignments are not included.</li><li>At most 100 rows and 100 holdings in one reply. Lease numbers have up to six digits, blocks run from 1 to 9999 and ownership date is not after the retrieval date.</li></ul></section>
-<section><h2>Review</h2>
-<div class="signoff"><div><b>Reviewer name</b> </div><div><b>Date</b> </div><div><b>Decision</b> </div><div><b>Comment</b> </div></div>
+<section><h2>F. Warnings</h2>
+<p>No warnings.</p></section>
+<section><h2>G. Review record</h2>
 <p class="digest">Result digest <code>sha256:d0eee6d927773b129b2dec42f63b7b68a4230bd964a5276f1597dfe604b832e5</code></p></section>
 <p class="source">Version 1.0.0 &nbsp; / &nbsp; https://github.com/vamseeachanta/aceengineer-website/blob/main/mcp-server/tools/bsee-lease-history.js</p>
 </article>

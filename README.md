@@ -13,6 +13,12 @@ This repository builds https://aceengineer.com: the company pages, the blog, cas
 
 Node 20 is the CI version. Python work uses `uv`: run `uv sync --extra dev`, then `uv run pytest tests/python tests/docs`.
 
+## Navigation and reachability
+
+Link each new page from a related hub using a regular HTML anchor. The shared menu marks the exact current link with `aria-current="page"`. For a page outside its section directory, set a front-matter value such as `navSection: capabilities` to highlight that section.
+
+Run `npm test -- --selectProjects reachability` to build and crawl from the homepage. The [reachability test](tests/js/reachability.test.js) checks every built HTML file and separately follows links in main content. Its `unlisted` allowlist requires an exact path and a reason. It includes the `noindex` exclusions from [build.js](build.js) and four outreach pages intended for direct sharing. The outreach pages remain in the sitemap.
+
 ## Layout
 
 | Path | What it holds |

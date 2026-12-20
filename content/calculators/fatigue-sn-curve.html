@@ -81,7 +81,7 @@ rootPath: "../"
             margin-bottom: 20px;
             color: #333;
             font-size: 1.3em;
-            border-bottom: 2px solid #e95420;
+            border-bottom: 2px solid var(--navy);
             padding-bottom: 10px;
         }
         .form-group label {
@@ -95,12 +95,12 @@ rootPath: "../"
             padding: 10px 12px;
         }
         .form-control:focus {
-            border-color: #e95420;
-            box-shadow: 0 0 0 2px rgba(233, 84, 32, 0.1);
+            border-color: var(--navy);
+            box-shadow: 0 0 0 2px var(--tint);
         }
         .btn-calculate {
-            background-color: #e95420;
-            border-color: #e95420;
+            background-color: var(--navy);
+            border-color: var(--navy);
             color: white;
             padding: 12px 30px;
             font-size: 1.1em;
@@ -109,8 +109,8 @@ rootPath: "../"
             margin-top: 10px;
         }
         .btn-calculate:hover {
-            background-color: #c44117;
-            border-color: #c44117;
+            background-color: var(--navy-deep);
+            border-color: var(--navy-deep);
             color: white;
         }
         .result-card {
@@ -179,7 +179,7 @@ rootPath: "../"
         }
         .standard-tag {
             display: inline-block;
-            background: #e95420;
+            background: var(--navy);
             color: white;
             padding: 3px 10px;
             border-radius: 12px;
@@ -205,14 +205,14 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
     <main id="main">
 
     <!-- Hero Section -->
-    <section class="hero-section" style="padding: 50px 0;">
+    <section class="hero-section calculator-hero">
         <div class="container">
             <div class="row">
                 <div class="col-md-10 col-md-offset-1 text-center">
@@ -336,7 +336,7 @@ rootPath: "../"
                         <div class="row">
                             <div class="col-md-6">
                                 <p><strong>Basic S-N Relationship:</strong></p>
-                                <p style="font-size: 1.2em; font-family: monospace; background: #fff; padding: 15px; border-radius: 4px;">
+                                <p class="calculator-equation">
                                     N = a / (S<sup>m</sup>)
                                 </p>
                                 <p class="text-muted">
@@ -349,7 +349,7 @@ rootPath: "../"
                             </div>
                             <div class="col-md-6">
                                 <p><strong>Fatigue Damage (Miner's Rule):</strong></p>
-                                <p style="font-size: 1.2em; font-family: monospace; background: #fff; padding: 15px; border-radius: 4px;">
+                                <p class="calculator-equation">
                                     D = n / N
                                 </p>
                                 <p class="text-muted">
@@ -380,7 +380,7 @@ rootPath: "../"
                 <p style="color: #666; margin-bottom: 20px;">
                     Regression tests cover the 15 DNV-RP-C203 S-N classes in air, seawater with cathodic protection and free corrosion.
                 </p>
-                <a href="../contact.html?vertical=fatigue" class="btn btn-primary btn-lg" style="background-color: #e95420; border-color: #e95420;" onclick="if(typeof gtag!=='undefined'){gtag('event','cta_click',{'event_category':'conversion','cta_text':'Discuss Your Project','cta_location':'calculator_bottom','page_type':'calculator','calculator_name':'fatigue_sn_curve'})}">
+                <a href="../contact.html?vertical=fatigue" class="btn btn-primary btn-lg" onclick="if(typeof gtag!=='undefined'){gtag('event','cta_click',{'event_category':'conversion','cta_text':'Discuss Your Project','cta_location':'calculator_bottom','page_type':'calculator','calculator_name':'fatigue_sn_curve'})}">
                     Discuss Your Project
                 </a>
                 <a href="../case-studies/" class="btn btn-default btn-lg">
@@ -668,7 +668,7 @@ rootPath: "../"
                 y: stressValues,
                 mode: 'lines',
                 name: `${curveKey} - ${getEnvironmentName(environment)}`,
-                line: { color: '#e95420', width: 3 }
+                line: { color: 'var(--navy)', width: 3 }
             }];
 
             // Add operating point if provided

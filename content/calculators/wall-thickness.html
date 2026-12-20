@@ -141,7 +141,7 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -242,7 +242,7 @@ rootPath: "../"
                     <span class="result-label">Minimum Wall Thickness (mm)</span>
                 </div>
 
-                <div id="additionalResults" style="margin-top: 20px; display: none;">
+                <div id="additionalResults" class="additional-results">
                     <h3 class="h-size-h4">Calculation Details</h3>
                     <table class="table table-bordered">
                         <tr>
@@ -274,7 +274,7 @@ rootPath: "../"
                     <strong>Standard Reference:</strong> ASME B31.4 S403.2.1 (Burst), Timoshenko elastic collapse formula. Design factor per ASME B31.4 Table A403.2.1-1.
                 </div>
 
-                <p style="color:#666;font-size:.9rem"><strong>Corrected 19 December 2026.</strong> The collapse result was labelled "Collapse Utilisation" and "Collapse Pressure" without saying that it is the elastic (Timoshenko) value and not the code collapse resistance. The value is unchanged; the labels now say so. For the default inputs the page gives an elastic collapse pressure of 27.45 MPa (utilisation 0.182). API RP 1111 (2009) 4.3.2.1 gives a collapse pressure of 21.67 MPa for the same pipe, and 15.17 MPa with the collapse factor f<sub>o</sub> = 0.7 for seamless pipe (utilisation 0.33), as computed by digitalmodel <code>api_collapse_pressure</code>. The default case passes on both, so its conclusion does not change, but the elastic value overstates the collapse margin; use a code collapse check for design.</p>
+                <p class="reference-note"><strong>Corrected 19 December 2026.</strong> The collapse result was labelled "Collapse Utilisation" and "Collapse Pressure" without saying that it is the elastic (Timoshenko) value and not the code collapse resistance. The value is unchanged; the labels now say so. For the default inputs the page gives an elastic collapse pressure of 27.45 MPa (utilisation 0.182). API RP 1111 (2009) 4.3.2.1 gives a collapse pressure of 21.67 MPa for the same pipe, and 15.17 MPa with the collapse factor f<sub>o</sub> = 0.7 for seamless pipe (utilisation 0.33), as computed by digitalmodel <code>api_collapse_pressure</code>. The default case passes on both, so its conclusion does not change, but the elastic value overstates the collapse margin; use a code collapse check for design.</p>
             </div>
         </div>
 

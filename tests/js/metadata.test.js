@@ -149,40 +149,6 @@ test('the model topic is indexed with its approved title and preview metadata', 
   });
 });
 
-test('the MCP guide, blog listing and sitemap agree on the publication page', () => {
-  const file = 'aceengineer-mcp-server-engineering-calculations.html';
-  const page = `blog/${file}`;
-  const url = `https://www.aceengineer.com/${page}`;
-  const title = 'How to use our engineering tools in Claude, ChatGPT and Codex';
-  const date = '2026-12-21';
-  const doc = documents.get(page);
-  const entry = documents.get('blog/index.html').querySelector(`.blog-post h2 a[href="${file}"]`);
-  expect(entry.textContent).toBe(title);
-  expect(entry.closest('.blog-post').querySelector('time').dateTime).toBe(date);
-  expect(doc.querySelector('h1').textContent).toBe(title);
-  expect(doc.querySelector('article header time').dateTime).toBe(date);
-  expect(doc.title).toBe(`${title} | AceEngineer`);
-  for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
-    expect(doc.querySelector(selector).content).toBe(title);
-  }
-  expect(nodesFor(page).find(node => node['@type'] === 'BlogPosting')).toMatchObject({
-    headline: title, datePublished: date, dateModified: date, mainEntityOfPage: url,
-    description: doc.querySelector('meta[name="description"]').content,
-  });
-  expect(fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8')).toContain(`<loc>${url}</loc>`);
-});
-
-test('the MCP guide uses the current catalog and the server page log disclosure', () => {
-  const article = documents.get('blog/aceengineer-mcp-server-engineering-calculations.html').querySelector('article');
-  const catalog = require('../../mcp-server/catalog');
-  const { count, labels } = catalog.pageLocals(catalog.loadTools());
-  expect(article.querySelector('summary').textContent).toContain(`${count} read-only tools`);
-  expect(article.querySelector('details p').textContent).toBe(`${labels}.`);
-  const privacy = documents.get('mcp/index.html').querySelector('#privacy + p');
-  expect(article.textContent).toContain(privacy.textContent);
-  expect(article.textContent).not.toMatch(/draft for owner review|parity/i);
-});
-
 test('destinations have one shared Organization with the required display name', () => {
   for (const page of siteDestinations) {
     const full = nodesFor(page).filter(node => node['@type'] === 'Organization' && node.name);
@@ -418,38 +384,10 @@ test('noindex exclusions carry no JSON-LD or Open Graph', () => {
 test('source metadata meets the required coverage floors', () => {
   const { getHtmlFiles } = require('../../build');
   const sources = getHtmlFiles(path.join(__dirname, '../../content'));
-  // Includes the newsletter archive and both automation pages; retired sources still count.
-  // Keep the existing 107 floor: noindex exclusions do not require a reduction.
-  // Main's hand-counted source set (135) plus the public reports directory index,
-  // the rod pump dynamometer card article and the three copied technical pages,
-  // minus the deleted newsletter/issue-001/index.html stub (that URL is now a 301 in vercel.json),
-  // plus the noindex data-chart worked example,
-  // plus the two Energy Street megaproject articles and their 13 companion pages.
-  // plus four Deckhand Chronicles articles (N1, N6, T1, anode design).
-  // plus the 3D printed bridge design and testing article.
-  // plus the One place to work re-release article.
-  // plus the Gulf of America well interventions article.
-  // plus the S-N curves and girth-weld fatigue article (fitness-for-service Part 4).
-  // plus the mudmat installation weather windows article (offshore installation optimization Part 1).
-  // plus the beam pumping unit gearbox torque and counterbalance article (rod pump Part 3).
-  // plus the rule-based P&ID checks with planted errors article (P&IDs and AI Part 2).
-  // plus the API 6A flanges under pressure, tension and bending article (fasteners and flanged joints Part 1).
-  // plus the Macondo engineering analysis road map article (Macondo Part 1).
-  // plus the Macondo drill pipe buckling article (Macondo Part 2).
-  // plus the jack-up failure analysis road map article (Jack-up series Part 2).
-  // plus the Mars tension leg platform in Hurricane Katrina article (Megaprojects Part 3).
-  // plus the tank sloshing CFD verification training exercise article (Working with AI models).
-  // plus the Gulf of America well completions public data article (Life of a Gulf of America well, Part 3).
-  // plus the building confidence in engineering work with AI article (How engineering work changes over the decades Part 2).
-  // plus the HSE statistics and engineering impact article (HSE road map Part 1).
-  // plus the fracture mechanics fundamentals article (fitness-for-service Part 2).
-  // plus the /mcp/ page for the public read-only MCP server.
-  // plus US offshore injury rates and causes (HSE2), wait on weather (offshore installation optimization Part 2)
-  // and run, rerate or repair (fitness-for-service Part 1).
-  // plus the engineering calculations inside ChatGPT and Claude article (MCP server report).
-  // plus the LNG export terminals series: five parts and four appendix pages (Megaprojects series).
-  // plus the guide to using engineering tools in Claude, ChatGPT and Codex.
-  expect(sources).toHaveLength(191);
+  // A floor, not an exact count: every new article changed the exact number, so two
+  // article branches could not merge one after the other. It still catches a page search
+  // that finds too few pages. Main had 190 pages on 20 December 2026.
+  expect(sources.length).toBeGreaterThanOrEqual(190);
   // Count matches as we parse so only the built site stays in memory.
   const { DOMParser } = new JSDOM().window;
   const parser = new DOMParser();

@@ -24,7 +24,7 @@ Result:
   "seabed_pressure_pa": 870000,
   "seabed_pressure_mpa": 0.87,
   "seabed_pressure_bar": 8.7,
-  "seabed_pressure_psi": 126.18305999999998,
+  "seabed_pressure_psi": 126.18283182528204,
   "column_pressure_rise_pa": 750000
 }
 ```

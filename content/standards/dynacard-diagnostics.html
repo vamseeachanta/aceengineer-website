@@ -86,21 +86,21 @@ rootPath: "../"
 
     <!-- shared component styles: assets/css/components.css -->
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
     <main id="main">
 
-    <section class="hero-section" style="padding-bottom:36px;">
+    <section class="hero-section hero-detail">
         <div class="container">
             <div class="row">
                 <div class="col-md-9 col-md-offset-1">
-                    <p style="text-transform:uppercase;letter-spacing:.08em;color:#6b7785;font-size:.85em;"><a href="index.html" style="color:#6b7785;">Standards</a> &rsaquo; Production</p>
-                    <h1 class="hero-title" style="text-align:left;">Dynamometer card</h1>
-                    <p style="font-size:1.05em;color:#52606d;margin:-6px 0 14px;">Sucker-rod pump diagnostics from the dynamometer card</p>
-                    <p class="hero-subtitle" style="text-align:left;margin-left:0;">Load against plunger position over one stroke &mdash; and the twenty pump conditions that draw distinguishable shapes on it.</p>
-                    <div class="hero-cta" style="text-align:left;">
+                    <p class="section-eyebrow"><a href="index.html">Standards</a> &rsaquo; Production</p>
+                    <h1 class="hero-title">Dynamometer card</h1>
+                    <p class="hero-description">Sucker-rod pump diagnostics from the dynamometer card</p>
+                    <p class="hero-subtitle">Load against plunger position over one stroke &mdash; and the twenty pump conditions that draw distinguishable shapes on it.</p>
+                    <div class="hero-cta">
                         <a href="../calculators/dynacard-diagnostics.html" class="btn btn-primary btn-lg">Open the signature screen</a>
                         <a href="../demos/dynacard.html" class="btn btn-info btn-lg">See the twenty signatures</a>
                     </div>
@@ -109,7 +109,7 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:56px 0;background:#f8f9fa;">
+    <section class="topics-section">
         <div class="container">
             <div class="row">
                 <div class="col-md-10 col-md-offset-1">
@@ -126,7 +126,7 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:48px 0;">
+    <section class="reference-section">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">Why it matters</h2>
@@ -137,7 +137,7 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:48px 0;background:#f8f9fa;">
+    <section class="reference-section tinted">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">What a dynamometer card is</h2>
@@ -155,37 +155,37 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:48px 0;">
+    <section class="reference-section">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">The method &mdash; governing equations</h2>
 
                 <h3 style="font-size:1.05em;">1. Surface card to pump card</h3>
                 <p>The rod string is treated as a damped elastic bar. The one-dimensional wave equation with viscous damping governs axial displacement <em>u</em>(<em>x</em>,&nbsp;<em>t</em>) along the string:</p>
-                <div style="background:#fff;border:1px solid #e3e8ee;border-radius:8px;padding:18px 22px;margin:18px 0;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:.95em;line-height:2;color:#1f2933;overflow-x:auto;">
+                <div class="formula">
                     <div>&rho;A &middot; &part;&sup2;u/&part;t&sup2; = EA &middot; &part;&sup2;u/&part;x&sup2; &minus; c &middot; &part;u/&part;t + F<sub>gravity</sub> + F<sub>friction</sub></div>
                     <div style="margin-top:10px;">Wave speed:&nbsp; a = &radic;(E/&rho;) &asymp; 16,300 ft/s for steel rods</div>
                     <div style="margin-top:10px;">Gibbs frequency-domain solution, surface (x&nbsp;=&nbsp;0) to pump (x&nbsp;=&nbsp;L):</div>
                     <div>&nbsp;&nbsp;&gamma;(&omega;) = &radic;(&minus;&omega;&sup2; + i&omega;c) / a</div>
                     <div>&nbsp;&nbsp;U<sub>pump</sub>(&omega;) = U<sub>surf</sub>(&omega;) &middot; cosh(&gamma;L) &minus; F<sub>surf</sub>(&omega;) / (EA&gamma;) &middot; sinh(&gamma;L)</div>
                 </div>
-                <p style="font-size:.92em;color:#52606d;">The surface position and load traces are decomposed by FFT, each frequency component is propagated down the string by the expression above, and the result is transformed back to the time domain. The alternative treatment solves the same PDE directly on a spatial grid by explicit finite difference, marching from the surface to the pump at each time step; it costs more and handles tapered strings and transients better. Both are implementations of the same physics and should be run against each other on any card whose reading matters.</p>
+                <p class="reference-note">The surface position and load traces are decomposed by FFT, each frequency component is propagated down the string by the expression above, and the result is transformed back to the time domain. The alternative treatment solves the same PDE directly on a spatial grid by explicit finite difference, marching from the surface to the pump at each time step; it costs more and handles tapered strings and transients better. Both are implementations of the same physics and should be run against each other on any card whose reading matters.</p>
 
                 <h3 style="font-size:1.05em;margin-top:26px;">2. Fluid load and pump fillage</h3>
-                <div style="background:#fff;border:1px solid #e3e8ee;border-radius:8px;padding:18px 22px;margin:18px 0;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:.95em;line-height:2;color:#1f2933;overflow-x:auto;">
+                <div class="formula">
                     <div>Fluid load:&nbsp; F<sub>0</sub> = (mean load, upstroke branch) &minus; (mean load, downstroke branch)</div>
                     <div style="margin-top:10px;">Gross plunger travel:&nbsp; S<sub>gross</sub> = max(position) &minus; min(position)&nbsp;&nbsp;<em>&mdash; on the pump card</em></div>
                     <div>Net plunger travel:&nbsp; S<sub>net</sub> = position at the bottom-right corner &minus; min(position)</div>
                     <div>Pump fillage:&nbsp; &Phi; = 100 &middot; S<sub>net</sub> / S<sub>gross</sub></div>
                 </div>
-                <div class="callout" style="margin:18px 0;">
+                <div class="callout">
                     <p style="margin:0;"><strong>Fillage is computed on the plunger stroke, never on the surface stroke.</strong> The polished rod and the plunger do not travel the same distance: rod stretch under the fluid load and rod-string overtravel put them apart by feet, not inches, on a deep well. A fillage taken against the surface stroke is wrong by the rod-string deflection, and it is wrong in the unhelpful direction &mdash; it makes a starved pump look better filled than it is, which is exactly the well you did not want to miss.</p>
                 </div>
-                <p style="font-size:.92em;color:#52606d;">The bottom-right corner is the one that matters and the one that moves. It marks where the travelling valve finishes opening on the downstroke, and on a poorly filled pump it sits well below maximum position. It is located as the point on the downstroke branch that maximises (retained stroke &minus; remaining load) in normalised coordinates &mdash; the knee where the plunger has covered ground but the load has already gone.</p>
+                <p class="reference-note">The bottom-right corner is the one that matters and the one that moves. It marks where the travelling valve finishes opening on the downstroke, and on a poorly filled pump it sits well below maximum position. It is located as the point on the downstroke branch that maximises (retained stroke &minus; remaining load) in normalised coordinates &mdash; the knee where the plunger has covered ground but the load has already gone.</p>
 
                 <p style="background:#fff8e6;border-left:3px solid #d9820a;padding:12px 16px;margin:18px 0;"><strong>Read this before the next two formula blocks.</strong> Everything below depends on F<sub>0</sub>, the fluid load, which is an <em>absolute downhole load</em>. In a typical implementation &mdash; including the one behind this method &mdash; downhole load is scaled from surface load by a calibration factor rather than propagated through the wave equation the way position is. So pressures and inferred production inherit that calibration: on a well far from the calibration set, treat them as indicative and trust the card&rsquo;s <em>shape</em> before its absolute load. This is restated under Named limits; it is repeated here because it qualifies the equations that follow.</p>
                 <h3 style="font-size:1.05em;margin-top:26px;">3. Pump pressures</h3>
-                <div style="background:#fff;border:1px solid #e3e8ee;border-radius:8px;padding:18px 22px;margin:18px 0;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:.95em;line-height:2;color:#1f2933;overflow-x:auto;">
+                <div class="formula">
                     <div>Oil specific gravity:&nbsp; SG<sub>o</sub> = 141.5 / (&deg;API + 131.5)</div>
                     <div>Tubing gradient:&nbsp; TG = 0.433 &middot; [SG<sub>w</sub> &middot; WC + SG<sub>o</sub> &middot; (1 &minus; WC)]&nbsp;&nbsp;psi/ft</div>
                     <div style="margin-top:10px;">Pump discharge pressure:&nbsp; PDP = THP + TG &middot; h<sub>pump</sub></div>
@@ -193,25 +193,25 @@ rootPath: "../"
                 </div>
 
                 <h3 style="font-size:1.05em;margin-top:26px;">4. Inferred production</h3>
-                <div style="background:#fff;border:1px solid #e3e8ee;border-radius:8px;padding:18px 22px;margin:18px 0;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:.95em;line-height:2;color:#1f2933;overflow-x:auto;">
+                <div class="formula">
                     <div>Gross displacement:&nbsp; q<sub>gross</sub> = (&pi;/4) &middot; D&sup2; &middot; S<sub>gross</sub> &middot; N &middot; 1440 / 9702&nbsp;&nbsp;bbl/d</div>
                     <div>Net displacement:&nbsp; q<sub>net</sub> = q<sub>gross</sub> &middot; &Phi;/100</div>
                     <div>Inferred production:&nbsp; q = q<sub>net</sub> &middot; (runtime hours / 24)</div>
                 </div>
-                <p style="font-size:.92em;color:#52606d;">D is the plunger diameter in inches, S<sub>gross</sub> the gross plunger travel in inches, N the stroke rate in strokes per minute; 9,702 cubic inches make a barrel. The runtime term is not a detail: <strong>a well that cycles but is assumed to run twenty-four hours is overstated by exactly its duty factor</strong>. Runtime must come from the record taken <em>with the card</em>, not from a well test that may predate it by months, and where it has been assumed rather than measured that assumption belongs on the result.</p>
-                <p style="font-size:.9em;color:#6b7785;"><em>No worked numeric example is shown here on purpose. The <a href="../calculators/dynacard-diagnostics.html">signature screen</a> computes the card measurements from a card you choose or paste, and the <a href="../demos/dynacard.html">worked examples</a> draw each signature with the measurements that identify it, so every figure on this site is reproducible rather than asserted.</em></p>
+                <p class="reference-note">D is the plunger diameter in inches, S<sub>gross</sub> the gross plunger travel in inches, N the stroke rate in strokes per minute; 9,702 cubic inches make a barrel. The runtime term is not a detail: <strong>a well that cycles but is assumed to run twenty-four hours is overstated by exactly its duty factor</strong>. Runtime must come from the record taken <em>with the card</em>, not from a well test that may predate it by months, and where it has been assumed rather than measured that assumption belongs on the result.</p>
+                <p class="reference-note"><em>No worked numeric example is shown here on purpose. The <a href="../calculators/dynacard-diagnostics.html">signature screen</a> computes the card measurements from a card you choose or paste, and the <a href="../demos/dynacard.html">worked examples</a> draw each signature with the measurements that identify it, so every figure on this site is reproducible rather than asserted.</em></p>
             </div></div>
         </div>
     </section>
 
-    <section style="padding:48px 0;background:#f8f9fa;">
+    <section class="reference-section tinted">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">How signatures map to failure modes</h2>
                 <p>Twenty pump conditions are named in this method. They are grouped below by <em>which measurement on the card separates them</em>, because that grouping is the honest one: modes inside a family look alike and are told apart by one number, while modes in different families are rarely confused.</p>
 
                 <h3 style="font-size:1.05em;margin-top:24px;">Family 1 &mdash; fluid load shed late on the downstroke</h3>
-                <p style="font-size:.94em;color:#52606d;">All four gouge the card's lower-right corner: the rods keep carrying fluid load past the top of the stroke and only shed it lower down. <strong>The width of that transfer window is what separates them.</strong></p>
+                <p class="reference-note">All four gouge the card's lower-right corner: the rods keep carrying fluid load past the top of the stroke and only shed it lower down. <strong>The width of that transfer window is what separates them.</strong></p>
                 <div style="overflow-x:auto;"><table class="table table-bordered" style="background:#fff;">
                     <thead><tr><th style="width:22%;">Mode</th><th style="width:39%;">What the card does</th><th>Mechanism, and what separates it</th></tr></thead>
                     <tbody>
@@ -223,7 +223,7 @@ rootPath: "../"
                 </table></div>
 
                 <h3 style="font-size:1.05em;margin-top:24px;">Family 2 &mdash; load picked up late on the upstroke</h3>
-                <p style="font-size:.94em;color:#52606d;">Both round away the card's <em>top-left</em> corner while the lower-right stays square &mdash; the mirror image of family 1.</p>
+                <p class="reference-note">Both round away the card's <em>top-left</em> corner while the lower-right stays square &mdash; the mirror image of family 1.</p>
                 <div style="overflow-x:auto;"><table class="table table-bordered" style="background:#fff;">
                     <thead><tr><th style="width:22%;">Mode</th><th style="width:39%;">What the card does</th><th>Mechanism, and what separates it</th></tr></thead>
                     <tbody>
@@ -242,7 +242,7 @@ rootPath: "../"
                 </table></div>
 
                 <h3 style="font-size:1.05em;margin-top:24px;">Family 4 &mdash; mechanical contact at one end of the stroke</h3>
-                <p style="font-size:.94em;color:#52606d;">These two were one label until it was noticed that they are opposite mechanisms with <strong>opposite repairs</strong>. Collapsing them loses the only thing the diagnosis is for.</p>
+                <p class="reference-note">These two were one label until it was noticed that they are opposite mechanisms with <strong>opposite repairs</strong>. Collapsing them loses the only thing the diagnosis is for.</p>
                 <div style="overflow-x:auto;"><table class="table table-bordered" style="background:#fff;">
                     <thead><tr><th style="width:22%;">Mode</th><th style="width:39%;">What the card does</th><th>Mechanism, and the repair</th></tr></thead>
                     <tbody>
@@ -252,7 +252,7 @@ rootPath: "../"
                 </table></div>
 
                 <h3 style="font-size:1.05em;margin-top:24px;">Family 5 &mdash; the card's scale, not its shape</h3>
-                <p style="font-size:.94em;color:#52606d;">A normalised card shape cannot see these at all. They are read off absolute load and absolute travel, which is why a card must arrive in real units to be screened for them.</p>
+                <p class="reference-note">A normalised card shape cannot see these at all. They are read off absolute load and absolute travel, which is why a card must arrive in real units to be screened for them.</p>
                 <div style="overflow-x:auto;"><table class="table table-bordered" style="background:#fff;">
                     <thead><tr><th style="width:22%;">Mode</th><th style="width:39%;">What the card does</th><th>Mechanism, and what separates it</th></tr></thead>
                     <tbody>
@@ -263,7 +263,7 @@ rootPath: "../"
                 </table></div>
 
                 <h3 style="font-size:1.05em;margin-top:24px;">Family 6 &mdash; stroke length against the expected stroke</h3>
-                <p style="font-size:.94em;color:#52606d;">These three <strong>differ only in absolute plunger travel</strong>. Under a normalised card shape they are literally the same measurement, which is why a screen that works on shape alone cannot separate them and a screen that works on real units can.</p>
+                <p class="reference-note">These three <strong>differ only in absolute plunger travel</strong>. Under a normalised card shape they are literally the same measurement, which is why a screen that works on shape alone cannot separate them and a screen that works on real units can.</p>
                 <div style="overflow-x:auto;"><table class="table table-bordered" style="background:#fff;">
                     <thead><tr><th style="width:22%;">Mode</th><th style="width:39%;">What the card does</th><th>Mechanism, and what separates it</th></tr></thead>
                     <tbody>
@@ -283,7 +283,7 @@ rootPath: "../"
                 </table></div>
 
                 <h3 style="font-size:1.05em;margin-top:24px;">Family 8 &mdash; the texture of the trace</h3>
-                <p style="font-size:.94em;color:#52606d;">Roughness alone cannot separate these: sand and vibration both spoil a clean trace. <strong>Periodicity</strong> does &mdash; vibration is a wave, sand is scatter.</p>
+                <p class="reference-note">Roughness alone cannot separate these: sand and vibration both spoil a clean trace. <strong>Periodicity</strong> does &mdash; vibration is a wave, sand is scatter.</p>
                 <div style="overflow-x:auto;"><table class="table table-bordered" style="background:#fff;">
                     <thead><tr><th style="width:22%;">Mode</th><th style="width:39%;">What the card does</th><th>Mechanism, and what separates it</th></tr></thead>
                     <tbody>
@@ -296,13 +296,13 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:48px 0;">
+    <section class="reference-section">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">Where the method stops being valid</h2>
                 <div class="row">
                     <div class="col-md-6">
-                        <h3 style="font-size:1.05em;color:#1f7a3d;">Covers</h3>
+                        <h3 class="scope-included">Covers</h3>
                         <ul class="ask-list">
                             <li>Vertical or near-vertical sucker-rod (beam) pumped wells with a steel rod string.</li>
                             <li>Surface-to-pump card conversion by the damped wave equation, in the frequency domain or by finite difference.</li>
@@ -312,7 +312,7 @@ rootPath: "../"
                         </ul>
                     </div>
                     <div class="col-md-6">
-                        <h3 style="font-size:1.05em;color:#9a3b2e;">Does not cover</h3>
+                        <h3 class="scope-excluded">Does not cover</h3>
                         <ul class="ask-list">
                             <li>Any lift method that is not rod lift &mdash; ESP, gas lift, PCP and plunger lift are different instruments and different diagnostics.</li>
                             <li>Fibreglass or composite rod strings, and highly deviated or horizontal wellbores, where the rod-string model above no longer describes the string.</li>
@@ -337,7 +337,7 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:48px 0;background:#f8f9fa;">
+    <section class="reference-section tinted">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">References</h2>
@@ -351,10 +351,10 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:48px 0;text-align:center;">
+    <section class="related-section">
         <div class="container">
             <h2 class="section-title">Related standards</h2>
-            <div style="margin:18px 0;">
+            <div class="chip-list">
                 <span class="domain-chip">Dynamometer card</span>
                 <span class="domain-chip">Sucker-rod pump</span>
                 <span class="domain-chip">Fluid pound</span>
@@ -366,7 +366,7 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:40px 0;">
+    <section class="section-compact">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">Questions</h2>

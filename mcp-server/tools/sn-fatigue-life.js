@@ -177,8 +177,6 @@ const unitChecks = [
     holds: args => !below(largestRange(args), 1) && !exceeds(largestRange(args), 20) && passesWith(compute, inKsi(args), ['pass_fail', 'PASS']),
   },
   {
-    // A uniform ksi conversion cannot rule out one bin in GPa.
-    independent: true,
     ordinary: `each stress_range_mpa below 1 MPa within ${MAX_STEP} times of the next larger one`,
     relation: args => {
       const found = mixedUnits(args);

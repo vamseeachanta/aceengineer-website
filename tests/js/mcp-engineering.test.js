@@ -106,19 +106,3 @@ test('the reported second slope explains the continuous knee used in the port', 
   const knee = 10 ** ((12.164 - 7) / 3);
   expect(result.bins[0].allowable_cycles / (1e7 * (knee / 30) ** 5)).toBeCloseTo(1, 12);
 });
-
-test('the EUR range uses both existing forecasts and identifies the capped model', () => {
-  const decline = require('../../mcp-server/tools/decline-eur');
-  const args = { ...decline.example, max_forecast_months: 100 };
-  const base = decline.compute(args);
-  const harmonic = decline.compute({ ...args, model: 'harmonic' });
-  expect(base.result).not.toHaveProperty('eur_range_bbl');
-  for (const model of ['exponential', 'harmonic']) {
-    const both = decline.compute({ ...args, model, compare_models: true });
-    const exponential = base.result.eur_bbl;
-    expect(both.result.eur_range_bbl).toEqual({
-      exponential, harmonic: harmonic.result.eur_bbl, low: exponential, high: harmonic.result.eur_bbl,
-    });
-    expect(both.warnings).toEqual([expect.stringMatching(/^harmonic.*max_forecast_months/)]);
-  }
-});

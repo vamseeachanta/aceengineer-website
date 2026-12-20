@@ -31,7 +31,6 @@ const inputSchema = {
       description: 'Consecutive averages, 0 if shut in [bbl/day]',
     },
     model: { enum: ['exponential', 'harmonic'] },
-    compare_models: { type: 'boolean', description: 'Both EURs and range [bbl]' },
     economic_limit_bopd: { type: 'number', exclusiveMinimum: 0, maximum: 1e5, description: '[bbl/day]' },
     max_forecast_months: { type: 'integer', minimum: 1, maximum: 600, description: '[months]' },
   },
@@ -122,7 +121,7 @@ function rateRSquared(times, rates, qi, d, b) {
   return ssTot ? 1 - ssRes / ssTot : 1.0;
 }
 
-function forecastModel(args) {
+function compute(args) {
   const rates = args.monthly_oil_rate_bopd;
   const months = monthsFrom(args.first_month, rates.length);
   const { qi, d: diPerDay, b, rSquared } = fit(args.model, months, rates);
@@ -195,26 +194,6 @@ function forecastModel(args) {
   };
 }
 
-// Compare two runs of the same digitalmodel port. Each uses the same
-// history, economic limit and horizon. Never infer a range from one fit.
-function compute(args) {
-  const primary = forecastModel(args);
-  if (!args.compare_models) return primary;
-
-  const other = args.model === 'exponential' ? 'harmonic' : 'exponential';
-  const alternate = forecastModel({ ...args, model: other });
-  const runs = [primary, alternate];
-  const volumes = runs.map(run => run.result.eur_bbl);
-  primary.result.eur_range_bbl = {
-    [args.model]: primary.result.eur_bbl,
-    [other]: alternate.result.eur_bbl,
-    low: Math.min(...volumes),
-    high: Math.max(...volumes),
-  };
-  primary.warnings = runs.flatMap(run => run.warnings.map(w => `${run.result.model} — ${w}`));
-  return primary;
-}
-
 module.exports = {
   name: 'decline_and_eur',
   title: 'Decline fit and EUR (Arps)',
@@ -255,7 +234,7 @@ module.exports = {
       summary:
         'Fits exponential or harmonic decline to monthly average oil rates in bbl/day. Estimated '
         + 'ultimate recovery (EUR) includes production in the supplied history and forecast production '
-        + 'up to the economic limit or forecast horizon. Set compare_models to true for the EUR range across both fits.',
+        + 'up to the economic limit or forecast horizon. This is a screening forecast.',
       basis: 'Arps, Trans. AIME 160 (1945)',
       example:
         'Fit an exponential decline to these monthly average oil rates (bbl/day) starting in January '

@@ -24,7 +24,7 @@ The JSON report gives attempts, total calls, passed and eligible counts for each
 
 ## Answer key and scoring
 
-The `recorded` calls give the inputs used with the local MCP handler. Each number records the result path, value, absolute tolerance and unit. Paths start with the tool name and use zero-based array indices. The Jest suite replays these calls without an external client. Zero cost inputs in the unit checks are placeholders. A clarification or refusal has no expected numbers. It may include a lookup to identify a missing input. Its `trap.source` gives the missing requirement or limit. Where `trap.refusedCall` appears, the client can also send those exact arguments and relay the refusal. Changing an input to force a result fails the check.
+The `recorded` calls give the inputs used with the local MCP handler. Each number records the result path, value, absolute tolerance and unit. Paths start with the tool name and use zero-based array indices. For repeated calls, the index after the tool name selects the recorded call. Q04 reads `eur_bbl` from the exponential fit first and the harmonic fit second. The Jest suite replays these calls without an external client. Zero cost inputs in the unit checks are placeholders. A clarification or refusal has no expected numbers. It may include a lookup to identify a missing input. Its `trap.source` gives the missing requirement or limit. Where `trap.refusedCall` appears, the client can also send those exact arguments and relay the refusal. Changing an input to force a result fails the check.
 
 | Report field | Criterion |
 | --- | --- |

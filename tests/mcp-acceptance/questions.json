@@ -183,20 +183,42 @@
           ],
           "model": "exponential",
           "economic_limit_bopd": 50,
-          "max_forecast_months": 600,
-          "compare_models": true
+          "max_forecast_months": 600
+        }
+      },
+      {
+        "name": "decline_and_eur",
+        "arguments": {
+          "first_month": "2020-01",
+          "monthly_oil_rate_bopd": [
+            1000,
+            970,
+            941,
+            913,
+            885,
+            859,
+            833,
+            808,
+            784,
+            760,
+            737,
+            715
+          ],
+          "model": "harmonic",
+          "economic_limit_bopd": 50,
+          "max_forecast_months": 600
         }
       }
     ],
     "numbers": [
       {
-        "source": "decline_and_eur.result.eur_range_bbl.exponential",
+        "source": "decline_and_eur[0].result.eur_bbl",
         "value": 965490.4371859104,
         "unit": "bbl",
         "tolerance": 5
       },
       {
-        "source": "decline_and_eur.result.eur_range_bbl.harmonic",
+        "source": "decline_and_eur[1].result.eur_bbl",
         "value": 2548391.0803015986,
         "unit": "bbl",
         "tolerance": 5

@@ -252,7 +252,7 @@ module.exports = {
       summary:
         'Annual oil, gas and water totals for a US Gulf federal offshore field or lease, by BOEM field '
         + 'code or lease number. The bundled snapshot spans January 2005 through September 2026. Each '
-        + 'source year includes a file URL, SHA-256 checksum and retrieval date. BSEE reissues files. A later download may have a different checksum.',
+        + 'source year includes a file URL, SHA-256 checksum and retrieval date.',
       basis: 'BSEE OGOR-A public production files',
       example:
         'Using the AceEngineer tools, how much oil, gas and water did Green Canyon 478 (field GC478) '

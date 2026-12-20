@@ -154,13 +154,12 @@ const otherReading = ({ field, unit, other, factor, upTo, compute, verdict: [nam
   },
 });
 
-/** [check, warning] for inputs whose size is out of the ordinary. Only independent relations can add findings after a range warning. */
+/** [check, warning] for inputs whose size is out of the ordinary. Relations are read only when every range is met. */
 function unitFindings(tool, args) {
   const checks = tool.unitChecks || [];
   const found = (some, warn) => checks.filter(some).map(c => [c, warn(c)]).filter(([, text]) => text);
   const ranges = found(c => c.low !== undefined, c => rangeWarning(c, args));
-  const relations = found(c => c.relation && (!ranges.length || c.independent), c => c.relation(args));
-  return [...ranges, ...relations];
+  return ranges.length ? ranges : found(c => c.relation, c => c.relation(args));
 }
 
 const unitWarnings = (tool, args) => unitFindings(tool, args).map(([, text]) => text);

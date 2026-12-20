@@ -20,7 +20,7 @@ test('unique questions exercise the full catalog and include ten or more traps',
   expect(new Set(questions.flatMap(q => q.tools))).toEqual(new Set(names));
   for (const q of questions) {
     expect(names.filter(name => q.question.includes(name))).toEqual([]);
-    expect(q.recorded.map(c => c.name)).toEqual(q.tools);
+    expect([...new Set(q.recorded.map(c => c.name))]).toEqual(q.tools);
     if (q.trap) expect(q.trap.behavior).toBeTruthy();
     if (!q.numbers.length) {
       expect(q.trap.source).toBeTruthy();
@@ -31,14 +31,16 @@ test('unique questions exercise the full catalog and include ten or more traps',
 
 test.each(questions)('$id replays its recorded outputs and declares warning checks', q => {
   const results = {};
-  for (const call of q.recorded) {
+  for (const [index, call] of q.recorded.entries()) {
     const reply = server().call(call.name, call.arguments);
     expect(reply.isError).toBe(false);
-    results[call.name] = reply.structuredContent;
+    const repeated = q.recorded.filter(c => c.name === call.name).length > 1;
+    const key = repeated ? `${call.name}[${index}]` : call.name;
+    results[key] = reply.structuredContent;
     if (call.name === 'code_values_needed') {
       expect(reply.structuredContent.result.values.map(v => v.field)).toEqual(['gamma_sc', 'gamma_m', 'gamma_inc', 'alpha_u']);
     } else {
-      expect(q.numbers.some(n => n.source.startsWith(call.name + '.result.'))).toBe(true);
+      expect(q.numbers.some(n => n.source.startsWith(key + '.result.'))).toBe(true);
     }
   }
   const warnings = Object.values(results).flatMap(r => r.warnings);

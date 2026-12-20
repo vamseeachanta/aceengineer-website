@@ -1,6 +1,6 @@
 # `sn_fatigue_life`
 
-Units: every stress range is read in MPa. `pass_fail` is `CHECK_UNITS` when the check would pass but the histogram looks as if it mixes GPa and MPa: a stress range below 1 MPa is more than 10 times smaller than the next one, or the list is in order only when that value is read in GPa. When the largest stress range is below 20 MPa, the reply asks whether the list is in ksi and gives the damage for both readings. A PASS must hold in both readings. A suspected mix of GPa and MPa still gives `CHECK_UNITS` even if both readings pass. A list in ksi with a largest value of 20 or more (138 MPa) is not detected. The reply repeats the stress ranges as read.
+Units: every stress range is read in MPa. `pass_fail` is `CHECK_UNITS` when the check would pass but the histogram looks as if it mixes GPa and MPa: a stress range below 1 MPa is more than 10 times smaller than the next one, or the list is in order only when that value is read in GPa. When the largest stress range is below 20 MPa, the reply asks whether the list is in ksi and gives the damage for both readings. A PASS that holds in both stays; otherwise it becomes `CHECK_UNITS`. A list in ksi with a largest value of 20 or more (138 MPa) is not detected. The reply repeats the stress ranges as read.
 
 Prompt:
 

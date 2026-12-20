@@ -10,7 +10,10 @@
  *     pinned to four decimals in tests/fatigue/test_bs7608_sn_values.py.
  *     Seawater, clause 16.3.4 and Table 20: free corrosion divides the design
  *     life by 3; cathodic protection divides it by 2.5 at high stress ranges
- *     for joints other than tubular joints.
+ *     for joints other than tubular joints. In free corrosion class B (plain
+ *     steel) is first downgraded to class C, so it takes the class C curve
+ *     divided by 3 (Table 20: C2 = 1.41e13, m = 3.5), as digitalmodel
+ *     sn_library.py does since digitalmodel PR #5231.
  *     One slope is used at all lives. Clause 16.4 allows a shallower slope at
  *     long life under variable amplitude; leaving it out gives shorter lives.
  *   API RP 2A-WSD, 21st edition with Supplements 1 to 3, clause 5.5.1,
@@ -47,7 +50,8 @@ var SnDesignCurves = (function () {
   }
 
   function bs7608(cls, env) {
-    var p = BS7608[cls];
+    // Free corrosion: class B is downgraded to class C (clause 16.3.4).
+    var p = BS7608[env === 'seawater_fc' && cls === 'B' ? 'C' : cls];
     var reduction = env === 'air' ? 0 : (env === 'seawater_cp' ? Math.log10(2.5) : LOG_3);
     return single(p[0], p[1] - reduction);
   }

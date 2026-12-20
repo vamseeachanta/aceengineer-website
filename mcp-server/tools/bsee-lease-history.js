@@ -13,19 +13,19 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const { RefusedInput } = require('./common');
+const {
+  DATED: OWNER_REMARKS, PRESENT: MAIN, COMPANIES, parseDate, parsePercent, clean, companyName, LeaseHolders, interestFailures,
+} = require('../lease-holders');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const ROWS_PER_REPLY = 100;
 const LEASES = 'SerialRegRawData/mv_serreg_leases.txt';
 const OWNERS = 'SerialRegRawData/mv_serreg_lease_owners.txt';
-const MAIN = 'LeaseOwnerRawData/mv_lease_owners_main.txt';
-const OWNER_REMARKS = 'SerialRegRawData/mv_serreg_lease_owner_remarks.txt';
 const GROUPS = 'SerialRegRawData/mv_serreg_lease_owner_groups.txt';
 const REMARKS = 'SerialRegRawData/mv_serreg_remarks.txt';
 const LAB = 'LABRawData/mv_lease_area_block.txt';
 const DEEP = 'DeepQualRawData/mv_deep_water_field_leases.txt';
 const ASSIGNS = 'SerialRegRawData/mv_serreg_lease_owner_assigns.txt';
-const COMPANIES = 'SerialRegRawData/mv_serreg_companies.txt';
 
 const COLUMNS = ['lease_number', 'area_code', 'block_number', 'event_date', 'event', 'assignee', 'company_number', 'share_pct', 'aliquot',
   'effective_date', 'approval_date', 'end_date', 'status', 'sale_number', 'sale_date', 'related_leases', 'field_name_code', 'field_nickname',
@@ -64,27 +64,8 @@ function loadSnapshot() {
 
 // --- Field parsing, as the engine does it ----------------------------------
 
-/** M/D/YYYY with an optional time, as an ISO date. Blank and the BOEM placeholder 1/1/1900 are null. */
-function parseDate(raw) {
-  const text = raw.trim();
-  if (!text) return null;
-  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.split(' ', 1)[0]);
-  if (!match) throw new Error('unrecognised BOEM date');
-  const iso = `${match[3]}-${match[1].padStart(2, '0')}-${match[2].padStart(2, '0')}`;
-  return iso === '1900-01-01' ? null : iso;
-}
-
-function parsePercent(raw) {
-  const text = raw.replaceAll('%', '').trim();
-  if (!text) return null;
-  const value = Number(text);
-  if (!(value >= 0 && value <= 100)) throw new Error('BOEM assignment percentage outside 0 to 100');
-  return value;
-}
-
 const blockNumber = raw => (/^\d+$/.test(raw.trim()) ? Number(raw.trim()) : null);
 const orNull = raw => raw.trim() || null;
-const clean = raw => raw.replace(/\s+/g, ' ').trim() || null;
 
 function normalizeLease(value) {
   const [, prefix, number] = /^(?:OCS[- ]?)?([A-Z]?)0*(\d{1,6})$/.exec(value.toUpperCase().replace(/\s+/g, ''));
@@ -92,15 +73,6 @@ function normalizeLease(value) {
 }
 
 // --- Rows ------------------------------------------------------------------
-
-function companyName(snapshot, number, on) {
-  const entries = (snapshot.companies[number] || []).map(([ordinal, start, name]) => ({ ordinal, start: parseDate(start), name }));
-  if (!entries.length) return [null, null];
-  entries.sort((a, b) => (a.start || '').localeCompare(b.start || ''));
-  let chosen = entries[0];
-  for (const entry of entries) if (on === null || entry.start === null || entry.start <= on) chosen = entry;
-  return [chosen.name.trim(), `${COMPANIES}:${chosen.ordinal}`];
-}
 
 /** Every record of one lease as history rows, in the order in which the engine reads the members. */
 function buildLease(snapshot, lease) {
@@ -219,20 +191,33 @@ function leaseHistory(snapshot, leases) {
   return leases.flatMap(lease => buildLease(snapshot, lease)).sort(compareRows);
 }
 
-/** Rows of lease_owners_main in force on a date: effective on or before it, and not ended by it. */
-function holdersOn(rows, on) {
-  return rows.filter(row => row.event === 'owner' && row.source_file === MAIN
-    && row.effective_date !== null && row.effective_date <= on && (row.end_date === null || row.end_date > on));
+/** The holders of holders_by_lease in the layout of rows, for the deprecated field holders_as_of. */
+function oldHolderRows(rows, answers) {
+  const ends = new Map(answers.flatMap(answer => answer.holders).map(holder => [holder.source_record, holder.end_date]));
+  return rows.filter(row => row.source_file === OWNER_REMARKS && ends.has(row.source_record))
+    .map(row => ({ ...row, end_date: ends.get(row.source_record) }));
 }
 
-/** Leases and aliquots whose listed holders do not add up to 100 percent. */
-function partlyHeld(holders) {
-  const sums = new Map();
-  for (const row of holders) {
-    const key = `${row.lease_number} aliquot ${row.aliquot}`;
-    sums.set(key, (sums.get(key) || 0) + (row.share_pct || 0));
-  }
-  return [...sums].filter(([, sum]) => Math.abs(sum - 100) > 0.01).map(([key]) => key);
+/** At most ROWS_PER_REPLY holdings from number first on, counted over the leases in order. A shorter list is always given whole. */
+function holdingsPart(periods, first) {
+  const count = periods.reduce((sum, period) => sum + period.holders.length, 0);
+  if (count <= ROWS_PER_REPLY) return { count, periods, warning: null };
+  const last = Math.min(first - 1 + ROWS_PER_REPLY, count);
+  let number = 0;
+  const part = periods.map(period => ({ ...period, holders: period.holders.filter(() => { number += 1; return number >= first && number <= last; }) }));
+  return {
+    count,
+    periods: part,
+    warning: `${first > count ? 'This reply holds none' : `This reply holds numbers ${first} to ${last}`} of the ${count} holdings in holder_periods, counted over the leases in `
+      + `order. An empty holders list does not mean that a lease had no owner: call again with first_row ${last < count ? last + 1 : 1}.`,
+  };
+}
+
+/** The BOEM files behind the holders, with their address and retrieval date. */
+function holdersSource(about) {
+  return [[OWNER_REMARKS, 'dated owner sets'], [MAIN, 'check of the present owners']].map(([member, use]) => ({
+    source_file: member, used_for: use, address: about.archives[member.split('/')[0]].source_url, retrieved: about.retrieved_utc.slice(0, 10),
+  }));
 }
 
 // --- Tool ------------------------------------------------------------------
@@ -249,10 +234,11 @@ const inputSchema = {
     block: { type: 'integer', minimum: 1, maximum: 9999, description: 'Block number within the area. A block numbered with a letter, such as HI A 573, can be found only by its lease' },
     as_of: {
       type: 'string', maxLength: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
-      description: 'Optional date, YYYY-MM-DD, not after the retrieval date of the records. Keeps the rows dated up to it and adds holders_as_of, '
-        + 'which lists only today\'s owners who already held their share on that date: BOEM\'s owner file does not list owners who have left',
+      description: 'Optional date, YYYY-MM-DD, not after the retrieval date of the records. Keeps the rows dated up to it and adds holders_by_lease: '
+        + 'the owners of each lease on that date, also those who have since sold, with share and start and end dates. Where the records do not settle the '
+        + 'owners, it gives the reason and no owner. Without a date, holder_periods lists every holding',
     },
-    first_row: { type: 'integer', minimum: 1, maximum: 5000, description: `Number of the first row to return, from 1 (default). A reply holds at most ${ROWS_PER_REPLY} rows` },
+    first_row: { type: 'integer', minimum: 1, maximum: 5000, description: `Number of the first row to return, from 1 (default). A reply holds at most ${ROWS_PER_REPLY} rows. Where holder_periods has more holdings than that, first_row counts them too` },
   },
 };
 
@@ -283,8 +269,7 @@ function findLeases(snapshot, args) {
   return leases;
 }
 
-function compute(args) {
-  const snapshot = loadSnapshot();
+function compute(args, snapshot = loadSnapshot()) {
   const { about } = snapshot;
   const retrieved = about.retrieved_utc.slice(0, 10);
   if ('as_of' in args) checkDate(args.as_of, retrieved);
@@ -310,17 +295,29 @@ function compute(args) {
     first_row: first,
     rows,
   };
+  if ('as_of' in args && !kept.length) warnings.push('No record on file is dated on or before as_of.');
+  const timelines = result.leases.map(lease => new LeaseHolders(snapshot, lease));
   if ('as_of' in args) {
-    const holders = holdersOn(all, args.as_of);
-    result.holders_as_of = holders;
-    if (!holders.length) {
-      result.holders_message = `No lease_owners_main row is in force on ${args.as_of}; the owner rows from the serial register are in rows`;
-    }
-    if (!kept.length) warnings.push('No record on file is dated on or before as_of.');
-    warnings.push(`holders_as_of is not the full list of owners on ${args.as_of}. BOEM's owner file lists only the owners on ${retrieved}, so an owner who `
-      + 'left between the two dates is missing. Read the owner rows in rows for earlier assignments.');
-    const partial = partlyHeld(holders);
-    if (partial.length) warnings.push(`The shares in holders_as_of do not add up to 100 percent for ${partial.join(', ')}.`);
+    const answers = timelines.map(timeline => timeline.on(args.as_of));
+    result.holders_by_lease = answers;
+    result.holders_as_of = oldHolderRows(all, answers);
+    const told = answers.filter(answer => answer.message);
+    if (told.length) result.holders_message = told.map(answer => answer.message).join(' ');
+    warnings.push(...told.filter(answer => answer.status !== 'not_in_force').map(answer => answer.message));
+  } else {
+    const periods = timelines.map(timeline => timeline.periods());
+    const part = holdingsPart(periods, first);
+    result.holding_count = part.count;
+    result.holder_periods = part.periods;
+    if (part.warning) warnings.push(part.warning);
+    const open = periods.filter(p => p.gaps.length || p.status === 'not_determinable').map(p => p.lease_number);
+    if (open.length) warnings.push(`The records do not settle the owners of ${open.join(', ')} on every date. Read gaps and message in holder_periods.`);
+  }
+  result.holders_source = holdersSource(about);
+  const failures = result.leases.flatMap(lease => interestFailures(snapshot, lease));
+  result.interest_check = { flagged_leases: [...new Set(failures.map(f => f.lease_number))].sort(), failures };
+  if (failures.length) {
+    warnings.push(`BOEM lists owner shares that do not add up to 100 percent for ${result.interest_check.flagged_leases.join(', ')}. Read interest_check.`);
   }
   result.units = { share_pct: 'percent', dates: 'YYYY-MM-DD' };
   result.source = {
@@ -337,7 +334,12 @@ function compute(args) {
     method: 'Rows are the BOEM records of the lease, one for each dated event, in date order; undated rows (current status) come last. source_file and '
       + 'source_record name the BOEM file and the record number in it, and source_sha256 pins that file. A company name that is not in the record is joined '
       + 'from the BOEM company file by company number and date, and joined_records names that record. Operator designations and segregations are read from '
-      + 'the text of BOEM remarks. holders_as_of holds the rows of lease_owners_main that are effective on or before as_of and have no end date, or a later one.',
+      + 'the text of BOEM remarks. Holders come from the serial register, which lists the full set of '
+      + 'owners after each assignment: the sets are read in order of approval, and the set in force on a date gives its holders. A holder\'s end_date is the day '
+      + 'the next assignment took effect or, where end_basis is "lease ended", the last day of the lease. The set still open at retrieval must agree with BOEM\'s '
+      + 'file of present owners. No holder is given where the records are undated, incomplete or approved out of order. interest_check lists each owner list '
+      + 'whose shares do not add up to 100 percent within 0.01. holders_as_of is deprecated and leaves in version 2.0.0: it repeats the holders of '
+      + 'holders_by_lease in the layout of rows.',
     references: ['BOEM Data Center, raw lease files (lease owners, serial register, lease area block, deepwater qualified fields), https://www.data.boem.gov/Main/RawData.aspx'],
     citations: [{
       code_id: 'worldenergydata', publisher: 'worldenergydata', revision: about.worldenergydata_commit,
@@ -347,6 +349,8 @@ function compute(args) {
     assumptions: [
       'The rows are BOEM\'s records as published on the retrieval date. This is not a title opinion or a legal record: BOEM states that its database may contain errors.',
       'Owner rows from different BOEM files are not merged. The same assignment can appear in more than one row, so do not add share_pct over rows.',
+      'Rows from lease_owners_main are the owners on the retrieval date, not on an earlier date.',
+      'Holder dates are the effective dates of assignments, which can be earlier than the approval. A changed share or portion starts a new holding.',
       'share_pct is the record title share as BOEM lists it, within the aliquot of the row. It is not a net revenue interest.',
       'Event types that come from remarks depend on the wording of the remark. A designation worded another way appears as a remark.',
       'BOEM uses 1/1/1900 as a placeholder. Such a date is returned as null.',
@@ -355,7 +359,7 @@ function compute(args) {
       `${about.coverage.rule}: ${about.coverage.leases} of the ${about.coverage.leases_in_source} leases in the BOEM files, with every record of each. `
         + 'Other leases and blocks are refused.',
       `BOEM files retrieved on ${retrieved}. Later assignments are not included.`,
-      `At most ${ROWS_PER_REPLY} rows in one reply. Lease numbers have up to six digits, blocks run from 1 to 9999 and as_of is not after the retrieval date.`,
+      `At most ${ROWS_PER_REPLY} rows and ${ROWS_PER_REPLY} holdings in one reply. Lease numbers have up to six digits, blocks run from 1 to 9999 and as_of is not after the retrieval date.`,
     ],
     warnings,
   };
@@ -367,7 +371,7 @@ module.exports = {
   description:
     'List the ownership and assignment history of a US Gulf of America (Gulf of Mexico) federal offshore lease, or of every lease on a block, from '
     + 'the BOEM raw lease files: owners with their share in percent and effective and approval dates, operator designations, segregations, remarks, status '
-    + 'and deepwater field. Each row names its BOEM file and record. Covers the blocks that have a lease in force or are in BOEM\'s deepwater field list; '
+    + 'and deepwater field. Also gives the owners on a date, or every holding with its start and end. Each row names its BOEM file and record. Covers the blocks that have a lease in force or are in BOEM\'s deepwater field list; '
     + `others are refused. Returns at most ${ROWS_PER_REPLY} rows in a reply. Reads records shipped with the server; nothing is fetched at run time. `
     + 'Supply a lease number such as G28148, or an area code and block number such as MC and 252, and an optional date. Not a title opinion. '
     + 'For production volumes use bsee_production_lookup. Screening result only. Show the notice in the result word for word.',
@@ -378,7 +382,8 @@ module.exports = {
   loadSnapshot,
   leaseHistory,
   portedPackage: 'worldenergydata',
-  portedFrom: ['worldenergydata.bsee.boem_lease_history.mcp_tool', 'worldenergydata.bsee.boem_lease_history.lease_history'],
+  portedFrom: ['worldenergydata.bsee.boem_lease_history.mcp_tool', 'worldenergydata.bsee.boem_lease_history.lease_history',
+    'worldenergydata.bsee.boem_lease_holders.LeaseHolders', 'worldenergydata.bsee.boem_lease_holders.interest_failures'],
   source: 'mcp-server/tools/bsee-lease-history.js',
   links: {},
   example: { area: 'MC', block: 778 },

@@ -132,9 +132,11 @@
   "bsee_lease_history": {
    "ported_from": [
     "worldenergydata.bsee.boem_lease_history.mcp_tool",
-    "worldenergydata.bsee.boem_lease_history.lease_history"
+    "worldenergydata.bsee.boem_lease_history.lease_history",
+    "worldenergydata.bsee.boem_lease_holders.LeaseHolders",
+    "worldenergydata.bsee.boem_lease_holders.interest_failures"
    ],
-   "not_compared": "first_row and the limit of 100 rows in one reply, units, and the layout of source. The engine returns every row at once and repeats the description of the snapshot that it is given. row_count is the number of rows that the engine returns.",
+   "not_compared": "first_row and the limit of 100 rows in one reply, units, and the layout of source. The engine returns every row at once and repeats the description of the snapshot that it is given. row_count and holding_count are the numbers of rows and holdings that the engine returns.",
    "outputs": {
     "query.lease": {
      "rel": 0,
@@ -400,6 +402,266 @@
      "rel": 0,
      "abs": 0,
      "basis": "exact: text"
+    },
+    "holders_by_lease[].lease_number": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holders_by_lease[].status": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holders_by_lease[].message": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holders_by_lease[].holders[].assignee": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_by_lease[].holders[].company_number": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_by_lease[].holders[].share_pct": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_by_lease[].holders[].aliquot": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_by_lease[].holders[].aliquot_description": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_by_lease[].holders[].effective_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_by_lease[].holders[].approval_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_by_lease[].holders[].source_file": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_by_lease[].holders[].source_record": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_by_lease[].holders[].source_sha256": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_by_lease[].holders[].joined_records": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holders_by_lease[].holders[].start_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holders_by_lease[].holders[].start_basis": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holders_by_lease[].holders[].end_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holders_by_lease[].holders[].end_basis": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holder_periods[].lease_number": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holder_periods[].status": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holder_periods[].message": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holder_periods[].holders[].assignee": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holder_periods[].holders[].company_number": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holder_periods[].holders[].share_pct": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holder_periods[].holders[].aliquot": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holder_periods[].holders[].aliquot_description": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holder_periods[].holders[].effective_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holder_periods[].holders[].approval_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holder_periods[].holders[].source_file": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holder_periods[].holders[].source_record": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holder_periods[].holders[].source_sha256": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holder_periods[].holders[].joined_records": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "holder_periods[].holders[].start_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holder_periods[].holders[].start_basis": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holder_periods[].holders[].end_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holder_periods[].holders[].end_basis": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holder_periods[].gaps[].start_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holder_periods[].gaps[].end_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holder_periods[].gaps[].message": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same choice from the dated owner sets in both engines"
+    },
+    "holding_count": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: number of holdings"
+    },
+    "holders_source[].source_file": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: text"
+    },
+    "holders_source[].used_for": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: text"
+    },
+    "holders_source[].address": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: text"
+    },
+    "holders_source[].retrieved": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: text"
+    },
+    "interest_check.flagged_leases[]": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM lease numbers"
+    },
+    "interest_check.failures[].lease_number": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "interest_check.failures[].source_file": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "interest_check.failures[].aliquot": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "interest_check.failures[].effective_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "interest_check.failures[].approval_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "interest_check.failures[].reason": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+    },
+    "interest_check.failures[].total_pct": {
+     "rel": 0,
+     "abs": 1e-09,
+     "basis": "sum of the same shares, rounded to five decimals by both engines"
     }
    },
    "cases": [
@@ -448,14 +710,14 @@
      }
     },
     {
-     "label": "date with holders in force",
+     "label": "date with one owner set in force",
      "arguments": {
       "lease": "G36951",
       "as_of": "2023-06-30"
      }
     },
     {
-     "label": "date on which no current owner held a share",
+     "label": "date on which the owners had all sold by the retrieval",
      "arguments": {
       "lease": "OCS-G16368",
       "as_of": "2000-01-01"
@@ -467,6 +729,60 @@
       "area": "AT",
       "block": 30,
       "as_of": "2010-12-31"
+     }
+    },
+    {
+     "label": "lease that never changed hands, past date",
+     "arguments": {
+      "lease": "G10505",
+      "as_of": "1995-01-01"
+     }
+    },
+    {
+     "label": "lease that changed hands: past sole owner",
+     "arguments": {
+      "lease": "G28148",
+      "as_of": "2010-01-01"
+     }
+    },
+    {
+     "label": "lease that changed hands: five owners",
+     "arguments": {
+      "lease": "G28148",
+      "as_of": "2015-06-01"
+     }
+    },
+    {
+     "label": "ended lease, date after its end",
+     "arguments": {
+      "lease": "G32306",
+      "as_of": "2018-06-01"
+     }
+    },
+    {
+     "label": "present owners differ from the last dated owner set: no owner given",
+     "arguments": {
+      "lease": "G38079",
+      "as_of": "2026-12-19"
+     }
+    },
+    {
+     "label": "records without a date: no owner given",
+     "arguments": {
+      "lease": "G38223"
+     }
+    },
+    {
+     "label": "owner records repeated in the source: flagged",
+     "arguments": {
+      "lease": "G37175"
+     }
+    },
+    {
+     "label": "shares that do not add up on the date",
+     "arguments": {
+      "lease": "G05277",
+      "as_of": "1985-03-01"
      }
     }
    ]

@@ -24,7 +24,7 @@ const inputSchema = {
     undrained_shear_strength_kpa: { type: 'number', minimum: 0.1, maximum: 1000, description: '[kPa]' },
     friction_angle_deg: { type: 'number', minimum: 1, maximum: 45, description: '[deg]' },
     effective_cohesion_kpa: { type: 'number', minimum: 0, maximum: 500, description: 'Drained, default 0 [kPa]' },
-    interface_friction_angle_deg: { type: 'number', minimum: 1, maximum: 45, description: 'Drained, max and default soil angle [deg]' },
+    interface_friction_angle_deg: { type: 'number', minimum: 1, maximum: 45, description: 'Drained, max and default friction_angle_deg [deg]' },
   },
 };
 
@@ -183,7 +183,7 @@ function compute(args) {
 module.exports = {
   name: 'mudmat_bearing_capacity',
   title: 'Mudmat bearing capacity and sliding (Brinch Hansen)',
-  description: 'Brinch Hansen unfactored bearing and sliding (kN). Rectangle, one layer, no skirts or settlement.',
+  description: 'Brinch Hansen (1970) unfactored bearing and sliding (kN). Rectangle, one layer, no skirts or settlement.',
   inputSchema,
   crossCheck,
   compute,
@@ -199,9 +199,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'Brinch Hansen mudmat bearing capacity and sliding resistance',
-    },
     label: {
       text: 'mudmat bearing capacity',
       intro: 'estimate mudmat bearing capacity',

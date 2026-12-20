@@ -94,7 +94,7 @@ function compute(args) {
 module.exports = {
   name: 'wave_number',
   title: 'Wave number and wavelength in finite depth (linear wave theory)',
-  description: 'Still-water linear wave number (rad/m), length (m), phase speed (m/s), regime. No breaking.',
+  description: 'Linear dispersion ω²=gk tanh(kh). Wave number (rad/m), length (m), speed (m/s), regime. No height, current or breaking.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -105,9 +105,6 @@ module.exports = {
   example: { period_s: 10, water_depth_m: 20 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'linear-wave wavelength in finite depth',
-    },
     label: {
       text: 'wavelength',
       intro: 'find a wavelength in finite water depth',

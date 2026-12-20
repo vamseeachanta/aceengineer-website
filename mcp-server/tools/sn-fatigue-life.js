@@ -345,9 +345,9 @@ const codeValues = {
 module.exports = {
   name: 'sn_fatigue_life',
   title: 'S-N fatigue life (DNV-RP-C203)',
-  description: 'DNV-RP-C203 S-N life and Miner damage. Welded plate (25 mm ref), no tubular joints or low-cycle fatigue. For code_values call code_values_needed first.',
+  description: 'DNV-RP-C203 S-N life and Miner damage. Welded plate (25 mm ref). No tubular joints or low-cycle fatigue. See code_values_needed.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { label: CODE_VALUES_SCHEMA.properties.standard }),
+  listSchema: listSchema(inputSchema, { id: CODE_VALUES_SCHEMA.properties.standard }),
   crossCheck,
   compute,
   unitChecks,
@@ -374,10 +374,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 1,
-    instructions: {
-      rank: 1,
-      text: 'DNV-RP-C203 S-N fatigue',
-    },
     label: {
       rank: 1,
       text: 'fatigue',

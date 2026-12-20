@@ -189,9 +189,9 @@ const codeValues = {
 module.exports = {
   name: 'pipe_pressure_containment_dnv',
   title: 'Pipe pressure containment (DNV-ST-F101)',
-  description: 'DNV-ST-F101 Section 5 burst resistance and MAOP (MPa) by safety class. No external pressure credit. For code_values call code_values_needed first.',
+  description: 'DNV-ST-F101 Section 5 burst resistance and MAOP (MPa) by safety class. No external pressure credit. See code_values_needed.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { label: CODE_VALUES_SCHEMA.properties.standard }),
+  listSchema: listSchema(inputSchema, { id: CODE_VALUES_SCHEMA.properties.standard }),
   crossCheck,
   compute,
   unitChecks,
@@ -213,9 +213,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'DNV-ST-F101 burst resistance and MAOP for pressure containment',
-    },
     label: {
       text: 'DNV pressure containment',
       intro: 'check DNV pressure containment',

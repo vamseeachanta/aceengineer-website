@@ -16,9 +16,9 @@ const inputSchema = {
   properties: {
     Hs: {
       ...bins, items: { type: 'number', minimum: 0, maximum: 30 },
-      description: 'Increasing rows, metres [m]',
+      description: 'Strictly increasing row centres, metres [m]',
     },
-    Tp: { ...bins, items: period, description: 'Increasing columns, seconds [s]' },
+    Tp: { ...bins, items: period, description: 'Strictly increasing column centres, seconds [s]' },
     counts: {
       ...bins, items: { ...bins, items: { type: 'number', minimum: 0, maximum: 1e10 } },
       description: 'Counts, h or %, Hs × Tp [dimensionless]',
@@ -28,7 +28,7 @@ const inputSchema = {
       additionalProperties: false,
       required: ['Tp', 'Hs'],
       properties: {
-        Tp: { ...bins, items: period, description: 'Increasing [s]' },
+        Tp: { ...bins, items: period, description: 'Strictly increasing [s]' },
         Hs: { ...bins, items: limit, description: 'Per Tp [m]' },
       },
       description: 'Max Hs fixed, per Tp or curve, metres [m]. Hold curve ends.',
@@ -135,7 +135,7 @@ function compute({ Hs, Tp, counts, limits }) {
 module.exports = {
   name: 'scatter_workability',
   title: 'Workability from a wave scatter diagram',
-  description: 'Operable percentage of wave scatter diagram. Hs ≤ limit per Tp. No persistence.',
+  description: 'Occurrence-weighted percentage of wave scatter diagram with Hs ≤ limit per Tp. Use weather_window for durations.',
   inputSchema,
   crossCheck,
   compute,
@@ -147,10 +147,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 9,
-    instructions: {
-      rank: 3,
-      text: 'occurrence-weighted workability from wave scatter diagrams',
-    },
     label: {
       rank: 3,
       text: 'wave scatter',

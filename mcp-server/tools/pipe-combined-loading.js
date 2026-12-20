@@ -25,7 +25,7 @@ const inputSchema = {
     smts_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '≥ SMYS [MPa]' },
     internal_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: '≥ external [MPa]' },
     external_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: '[MPa]' },
-    effective_tension_kn: { type: 'number', minimum: -1000000, maximum: 1000000, description: 'Static + dynamic, positive tension [kN]' },
+    effective_tension_kn: { type: 'number', minimum: -1000000, maximum: 1000000, description: 'Static + dynamic, positive effective tension [kN]' },
     load_condition: { enum: Object.keys(LIMITS), description: 'Operational 0.90, others 0.96' },
   },
 };
@@ -140,7 +140,7 @@ function compute(args) {
 module.exports = {
   name: 'pipe_combined_loading',
   title: 'Pipe combined pressure and tension check (API RP 1111)',
-  description: 'API RP 1111 net internal pressure (MPa) and effective tension (kN). No bending.',
+  description: 'API RP 1111 (2009) §4.3.1.2 Eq (8) net internal pressure (MPa) and effective tension (kN). No bending.',
   inputSchema,
   crossCheck,
   compute,
@@ -158,9 +158,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'API RP 1111 combined internal pressure and effective tension check',
-    },
     label: {
       text: 'combined pipe loads',
       intro: 'check a pipe for combined pressure and tension',

@@ -9,8 +9,8 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
 - Tools: one module per tool in `tools/`. The server loads every module there that exports
-  `name` and `compute` (`catalog.js`), so `tools/list`, the server instructions and the
-  tool tables on the /mcp page are generated from the modules and never edited by hand.
+  `name` and `compute` (`catalog.js`). The modules supply `tools/list` and the tool tables on the /mcp page.
+  The instructions give shared rules once.
   Each tool's inputs, limits and worked example are in `docs/mcp/tools/<tool>.md`.
   Calculators adapt digitalmodel functions, or worldenergydata functions where the tool sets
   `portedPackage: 'worldenergydata'`; each names its function in `portedFrom`.
@@ -38,14 +38,14 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   Ordinary engineering values must pass without a warning. Where a value is ordinary in two units, use
   `otherReading`: the reply states both readings in `assumptions` and withholds nothing. Where a value outside the
   range can be real, word the warning as a question and give the result for both readings (`hint` as a function);
-  `holds` keeps a pass that is the same in both. Mark a relation `independent` when it must still run after a range warning.
-  A check with a `rule` also adds the unit to a refusal. Every reply
+  `holds` keeps a pass that is the same in both. A check with a `rule` also adds the unit to a refusal. Every reply
   repeats every number given, with the unit in the square brackets of its schema description, so each numeric input
   needs one (`[dimensionless]` for a plain number).
-- Keep the full `tools/list` JSON reply below 48,000 characters. Describe shared requirements in the server
-  instructions. Keep units on fields and limits in the schema. An optional `listSchema` can share identical
-  objects through local references. The list test expands them and checks equality with `inputSchema`.
-  See the [acceptance questions and transcript scorer](../tests/mcp-acceptance/README.md).
+- Keep the full `tools/list` JSON reply and instructions under 48,000 characters together.
+  The list uses JSON Schema field titles for the short labels and units. Validation and input echoes
+  read the original descriptions. An optional `listSchema` shares repeated objects through local references.
+  The tests expand them and compare each field with main and the validation schema.
+  See the [discovery check, acceptance questions and transcript scorer](../tests/mcp-acceptance/README.md).
 - Values from the user's own edition of a code: `code-values.js` holds the optional input `code_values`, the same in every tool that takes it,
   its refusals and the reply with both results. Such a tool exports `codeValues` (fields with unit, meaning, ordinary range and limits) and reads
   `suppliedValues(args)` in `compute`. `code_values_needed` lists the fields. A call without the input does not pass through this module's

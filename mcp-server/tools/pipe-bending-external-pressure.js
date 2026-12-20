@@ -129,7 +129,7 @@ function compute(args) {
 module.exports = {
   name: 'pipe_bending_external_pressure',
   title: 'Pipe bending with external pressure check (API RP 1111)',
-  description: 'API RP 1111 bending strain (%) with net external pressure (MPa). D/t ≤ 50. Excludes axial tension and propagation.',
+  description: 'API RP 1111 (2009) §4.3.2.2 Eq (13) bending strain (%) and net external pressure (MPa). D/t ≤ 50. No tension or propagation.',
   inputSchema,
   crossCheck,
   compute,
@@ -151,9 +151,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'API RP 1111 pipe bending with external pressure check',
-    },
     label: {
       text: 'pipe bending with external pressure',
       intro: 'check a pipe for bending with external pressure',

@@ -173,7 +173,7 @@ function compute(args) {
 module.exports = {
   name: 'casing_kick_tolerance',
   title: 'Static kick tolerance of one open-hole section',
-  description: 'Static kick tolerance (bbl), shoe margin (psi), influx height (ft). One bubble at bit in vertical open hole. No well-control approval.',
+  description: 'Static kick tolerance (bbl), shoe margin (psi), intensity (ppg), height (ft). One bubble at bit in vertical open hole. Zero tolerance fails. No casing plan or well-control approval.',
   inputSchema,
   crossCheck,
   compute,
@@ -195,9 +195,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'static kick tolerance of one open-hole section',
-    },
     label: {
       text: 'kick tolerance',
       intro: 'screen the kick tolerance below a casing shoe',

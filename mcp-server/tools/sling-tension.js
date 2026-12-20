@@ -9,7 +9,7 @@ const inputSchema = {
   additionalProperties: false,
   required: ['load_kn', 'angle_from_vertical_deg'],
   properties: {
-    load_kn: { type: 'number', exclusiveMinimum: 0, description: 'Total force [kN]' },
+    load_kn: { type: 'number', exclusiveMinimum: 0, description: 'Total downward force [kN] (N ÷ 1000)' },
     angle_from_vertical_deg: {
       type: 'number', minimum: 0, exclusiveMaximum: 90,
       description: 'Half included angle [degrees]',
@@ -95,10 +95,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 13,
-    instructions: {
-      rank: 14,
-      text: 'two-leg sling tension for a centered load',
-    },
     label: {
       rank: 15,
       text: 'sling tension',

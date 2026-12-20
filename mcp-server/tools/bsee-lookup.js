@@ -226,7 +226,7 @@ function compute(args) {
 module.exports = {
   name: 'bsee_production_lookup',
   title: 'BSEE production lookup (US Gulf)',
-  description: 'BSEE OGOR-A annual US Gulf oil/water (bbl), gas (Mcf). Last year partial. Checksums may change.',
+  description: 'BSEE OGOR-A US Gulf annual oil/water (bbl), gas (Mcf). Last year partial. Distinguish zero from no record.',
   inputSchema,
   crossCheck,
   compute,
@@ -238,10 +238,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 5,
-    instructions: {
-      rank: 6,
-      text: 'BSEE Gulf production lookup',
-    },
     label: {
       rank: 6,
       text: 'BSEE',

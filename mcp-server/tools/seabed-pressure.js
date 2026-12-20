@@ -88,7 +88,7 @@ function compute(args) {
 module.exports = {
   name: 'seabed_pressure',
   title: 'Seabed or bottom pressure of a fluid column',
-  description: 'Pressure at the bottom of a static fluid column in Pa, MPa, bar and psi. SI inputs. Surface sets datum.',
+  description: 'Pressure at the bottom of a static fluid column in Pa, MPa, bar and psi. SI inputs. Surface sets gauge or absolute datum.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -103,9 +103,6 @@ module.exports = {
   example: { density_kg_m3: 1025, height_m: 1500, gravity_m_s2: 9.81, surface_pressure_pa: 101325 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'seabed or bottom pressure of a static fluid column',
-    },
     label: {
       text: 'seabed pressure',
       intro: 'find the pressure at the bottom of a fluid column',

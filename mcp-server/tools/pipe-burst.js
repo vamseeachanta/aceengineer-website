@@ -133,7 +133,7 @@ function compute(args) {
 module.exports = {
   name: 'pipe_burst',
   title: 'Pipe burst pressure (API RP 1111)',
-  description: 'API RP 1111 unfactored burst pressure (MPa). Verdict needs factor, net pressure and type.',
+  description: 'API RP 1111 (2009) §4.3.1 unfactored burst pressure (MPa). Ask for factor, net pressure and type together. No defaults.',
   inputSchema,
   crossCheck,
   compute,
@@ -152,10 +152,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 6,
-    instructions: {
-      rank: 7,
-      text: 'unfactored pipe burst pressure',
-    },
     label: {
       rank: 7,
       text: 'pipe burst',

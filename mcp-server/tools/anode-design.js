@@ -61,7 +61,7 @@ const inputSchema = {
     b401_edition: { enum: ['2005', '2010', '2017', '2021'] },
     surface_area_m2: {
       type: 'number', minimum: 0.1, maximum: 1e6,
-      description: 'Both flanges and bolts [m2]',
+      description: 'Exposed steel incl. both flanges and bolts [m2]',
     },
     initial_current_density_ma_m2: density,
     mean_current_density_ma_m2: density,
@@ -334,9 +334,9 @@ const codeValues = {
 module.exports = {
   name: 'cathodic_protection_anode_design',
   title: 'Cathodic protection anode design (DNV-RP-B401)',
-  description: 'DNV-RP-B401 aluminium anodes in ambient seawater. Bare steel current densities, breakdown 1 if bare. For code_values call code_values_needed first.',
+  description: 'DNV-RP-B401 aluminium anodes. Same ambient seawater constants across editions. Bare steel current densities. Breakdown 1 if bare. No strength or leak check. See code_values_needed.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { label: CODE_VALUES_SCHEMA.properties.standard, density }),
+  listSchema: listSchema(inputSchema, { id: CODE_VALUES_SCHEMA.properties.standard, J: density }),
   crossCheck,
   compute,
   unitChecks,
@@ -376,10 +376,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 3,
-    instructions: {
-      rank: 4,
-      text: 'DNV-RP-B401 anode design',
-    },
     label: {
       rank: 4,
       text: 'anodes',

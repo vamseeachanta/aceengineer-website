@@ -25,7 +25,7 @@ const inputSchema = {
     },
     smts_reduction_psi: {
       type: 'number', minimum: 0, maximum: 300000,
-      description: 'Required above 50 degC [psi]',
+      description: 'Required above 50 degC, no default [psi]',
     },
   },
 };
@@ -136,10 +136,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 12,
-    instructions: {
-      rank: 10,
-      text: 'DNV-RP-F101 Part B remaining burst capacity for one isolated corrosion defect',
-    },
     label: {
       rank: 10,
       text: 'corrosion',

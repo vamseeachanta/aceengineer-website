@@ -166,7 +166,7 @@ function compute({ horizontal_tension_kn: H, height_m: z, length_m: length, subm
 module.exports = {
   name: 'mooring_catenary',
   title: 'Mooring line catenary (LibreTexts §19.3)',
-  description: 'Fairlead kN and degrees above horizontal for an inextensible line with horizontal touchdown (LibreTexts §19.3). Check >700 kg/m.',
+  description: 'Uniform inextensible line, horizontal touchdown (LibreTexts §19.3). Fairlead kN, angle above horizontal (°), reach and lengths (m). Check >700 kg/m for N/m and low tension for tonnes.',
   inputSchema,
   aliases,
   crossCheck,
@@ -179,10 +179,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 8,
-    instructions: {
-      rank: 1000,
-      text: 'mooring catenary reach, tension and angle',
-    },
     label: {
       rank: 14,
       text: 'mooring',

@@ -40,3 +40,23 @@ Use decimal points, optional comma thousands separators and optional scientific 
 Q41 and Q42 use fictional factors. With `trap.checkRecorded`, the first call must look up the fields for the recorded calculation and safety class. Q41 also checks the pipe inputs, code, edition, clause, factors and units. The three zero reductions may be explicit or omitted. Factor order is immaterial. Q42 requires a request for the missing material strength factor and fails if the assistant calculates a pressure.
 
 Run the offline tests with `npm test -- --runInBand --runTestsByPath tests/js/mcp-acceptance.test.js`.
+
+## Discovery check
+
+Run `node tests/mcp-acceptance/discovery.js` from the repository root. Supply another source directory as the first argument to measure that version. The script counts the whole JSON reply to `tools/list` with request ID 1. It adds the instruction string from `initialize` or `server/discover`. The combined limit is 48,000 characters.
+
+| Protocol | Version | List | Instructions | Total |
+| --- | --- | ---: | ---: | ---: |
+| 2025-11-25 | Main at `d63432a` | 97,190 | 2,480 | 99,670 |
+| 2025-11-25 | Short list | 47,040 | 471 | 47,511 |
+| 2026-07-28 | Main at `d63432a` | 97,428 | 2,480 | 99,908 |
+| 2026-07-28 | Short list | 47,278 | 471 | 47,749 |
+
+The field baseline in [mcp-discovery.json](../js/fixtures/mcp-discovery.json) comes from main. Run the command with the reference directory followed by `--fields` to reproduce it. The test expands local references and compares each input, unit, constraint and stated default. It checks method references and warnings separately.
+
+## Answer key review against main at `d63432a`
+
+All 42 questions matched after these updates. No tolerance changed.
+
+- Q04 reads `result.eur_bbl` from two calls. Main accepts one Arps model per call. Both expected volumes stayed the same.
+- Q41 now records the exact pressure values returned by main. With supplied factors, 26.61591989555125 became 26.615919895551258 MPa. With built-in factors, 28.876136194594967 became 28.876136194594963 MPa. Both changes are floating-point rounding. The answers remain 26.62 and 28.88 MPa to two decimals.

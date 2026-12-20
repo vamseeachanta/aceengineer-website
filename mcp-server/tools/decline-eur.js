@@ -197,7 +197,7 @@ function compute(args) {
 module.exports = {
   name: 'decline_and_eur',
   title: 'Decline fit and EUR (Arps)',
-  description: 'Arps EUR (bbl), history plus forecast to limit or cap. Need ≥6 positive monthly oil rates. No reserves estimate.',
+  description: 'Arps (1945) least squares on ln q or 1/q. EUR (bbl) includes history and forecast to limit or cap. ≥6 positive months. No reserves estimate.',
   inputSchema,
   crossCheck,
   compute,
@@ -220,10 +220,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 4,
-    instructions: {
-      rank: 5,
-      text: 'Arps decline and EUR',
-    },
     label: {
       rank: 5,
       text: 'decline',

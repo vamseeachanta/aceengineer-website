@@ -170,7 +170,9 @@ function compute(args) {
 module.exports = {
   name: 'weather_window',
   title: 'Weather window for a marine operation',
-  description: 'Weather windows, ≤300 Hs points at fixed steps. Count hours in runs ≥ job duration. Never resample, fill or trim.',
+  description: `≤${MAX_HS_POINTS} Hs points at fixed steps. Never trim, resample or fill. `
+    + `First ${MAX_WINDOWS} runs at or below limit. Starts in hours from zero. `
+    + 'Workability counts hours in runs ≥ job duration. Calm % includes shorter runs.',
   inputSchema,
   crossCheck,
   compute,
@@ -193,10 +195,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 2,
-    instructions: {
-      rank: 2,
-      text: 'weather windows',
-    },
     label: {
       rank: 2,
       text: 'weather',

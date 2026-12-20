@@ -121,7 +121,7 @@ function compute(args) {
 module.exports = {
   name: 'pipe_collapse',
   title: 'Pipe collapse pressure (API RP 1111)',
-  description: 'Unfactored collapse pressure (MPa), API RP 1111 Equation (10). Excludes ovality. Verdict needs manufacture and depth.',
+  description: 'Unfactored collapse pressure (MPa), API RP 1111 Equation (10). Excludes ovality. Ask for manufacture and depth together. No defaults.',
   inputSchema,
   crossCheck,
   compute,
@@ -141,10 +141,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 11,
-    instructions: {
-      rank: 8,
-      text: 'unfactored pipe collapse pressure without ovality',
-    },
     label: {
       rank: 8,
       text: 'collapse',

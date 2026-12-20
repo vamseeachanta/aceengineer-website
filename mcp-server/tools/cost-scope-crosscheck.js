@@ -330,7 +330,7 @@ const inputSchema = {
     quotes: {
       type: 'object',
       additionalProperties: false,
-      description: 'Match quantities. CAPEX needs wells. USD only',
+      description: 'Match quantities except OPEX. CAPEX needs wells. Compare USD only',
       properties: {
         ...Object.fromEntries(['project_capex', ...RATE_ELEMENTS].map(key => [key, capitalQuote])),
         opex_per_boe: quoteSchema('[currency per boe]', 1000, {
@@ -476,9 +476,9 @@ const unitChecks = [
 module.exports = {
   name: 'cost_scope_crosscheck',
   title: 'Cost cross-check of a subsea or field-development scope',
-  description: 'Subsea quantities or quotes (2026 USD). Ranges need ≥2 sources, percentiles ≥5 points. No private names. Never sum ranges.',
+  description: 'Subsea quantities or quotes. 2026 USD ranges need ≥2 independent sources, percentiles ≥5 points. Never sum ranges. No client, project or company names.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { quote: capitalQuote, km: distance }),
+  listSchema: listSchema(inputSchema, { cost: capitalQuote, km: distance }),
   crossCheck,
   compute,
   unitChecks,
@@ -499,9 +499,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'cost cross-check of a subsea or field-development scope against published figures with their sources',
-    },
     label: {
       text: 'cost cross-checks',
       intro: 'compare the quoted costs of a subsea scope with published figures',

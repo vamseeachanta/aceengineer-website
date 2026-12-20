@@ -66,7 +66,7 @@ function compute(args) {
 module.exports = {
   name: 'thermal_growth',
   title: 'Free thermal growth (linear expansion)',
-  description: 'Find free thermal growth (m, mm) of an unrestrained length by L α ΔT.',
+  description: 'Find free thermal growth (m, mm) of an unrestrained length by L α ΔT. No friction or buckling.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -77,9 +77,6 @@ module.exports = {
   example: { length_m: 1000, expansion_coefficient_per_c: 1.2e-5, temperature_change_c: 50 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'free thermal growth of an unrestrained length',
-    },
     label: {
       text: 'thermal growth',
       intro: 'calculate free thermal growth',

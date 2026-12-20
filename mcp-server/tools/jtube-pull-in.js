@@ -412,9 +412,9 @@ function compute(args) {
 module.exports = {
   name: 'jtube_pull_in',
   title: 'J-tube pull-in force and bending screen',
-  description: 'Quasi-static J-tube pull (kN), contact and stress. No dynamics, ovalisation or winch/wire strength.',
+  description: 'Quasi-static J-tube top pull (kN), contact and bending stress. Ask for each basis. No defaults. Excludes bend-end stiffness, dynamics, ovalisation or winch/wire strength.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { angle: inclination, basis }),
+  listSchema: listSchema(inputSchema, { deg: inclination, source: basis }),
   crossCheck,
   compute,
   unitChecks,
@@ -443,9 +443,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'J-tube pull-in force and product bending',
-    },
     label: {
       text: 'J-tube pull-in',
       intro: 'screen a J-tube pull-in',

@@ -63,7 +63,7 @@ function compute(args) {
 module.exports = {
   name: 'tank_sloshing_period',
   title: 'Tank sloshing period (API 650 Annex E)',
-  description: 'API 650 Annex E first sloshing period (s), vertical ground-supported cylinder. No freeboard or seismic loads.',
+  description: 'API 650 Annex E.4.5.2 first sloshing period (s), vertical ground-supported cylinder. No wave height, freeboard or seismic loads.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -78,10 +78,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 17,
-    instructions: {
-      rank: 16,
-      text: 'API 650 Annex E tank sloshing period',
-    },
     label: {
       rank: 17,
       text: 'tank sloshing period',

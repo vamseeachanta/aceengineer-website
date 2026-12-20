@@ -11,7 +11,7 @@ const inputSchema = {
   additionalProperties: false,
   required: ['displacement_t', 'approach_speed_m_s', 'fender_rated_energy_kj'],
   properties: {
-    displacement_t: { type: 'number', minimum: 1, maximum: 1000000, description: 'Vessel displacement [t]' },
+    displacement_t: { type: 'number', minimum: 1, maximum: 1000000, description: 'Displacement only, exclude DWT and GT [t]' },
     approach_speed_m_s: { type: 'number', minimum: 0, maximum: 5, description: 'Normal [m/s]' },
     fender_rated_energy_kj: { type: 'number', minimum: 0.001, maximum: 1000000, description: 'After corrections [kJ]' },
     mass_coefficient: { type: 'number', minimum: 1, maximum: 5, description: 'Default 1.5 [dimensionless]' },
@@ -84,7 +84,7 @@ function compute(args) {
 module.exports = {
   name: 'berthing_energy',
   title: 'Berthing energy and fender check (PIANC WG33)',
-  description: 'PIANC WG33 normal berthing energy (kJ) vs one fender.',
+  description: 'PIANC WG33 (2002) normal berthing energy (kJ) vs one fender. No abnormal impact or WG211 factors.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -98,9 +98,6 @@ module.exports = {
   example: { displacement_t: 50000, approach_speed_m_s: 0.15, fender_rated_energy_kj: 700 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'PIANC WG33 berthing energy against one fender',
-    },
     label: {
       text: 'berthing energy',
       intro: 'check berthing energy against a fender',

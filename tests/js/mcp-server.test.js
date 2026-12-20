@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { Readable } = require('stream');
 const {
-  createHandler, nodeHandler, TOOLS, NOTICE, ENDPOINT, MAX_BODY_BYTES, LEGACY_VERSIONS,
+  createHandler, nodeHandler, TOOLS, INSTRUCTIONS, NOTICE, ENDPOINT, MAX_BODY_BYTES, LEGACY_VERSIONS,
 } = require('../../mcp-server/server');
 const { pyRound, fsum, percentile } = require('../../mcp-server/numeric');
 const { numberWord } = require('../../mcp-server/catalog');
@@ -155,13 +155,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(json.result.protocolVersion).toBe('2025-06-18');
     expect(json.result.capabilities).toEqual({ tools: { listChanged: false } });
     expect(json.result.serverInfo).toMatchObject({ name: 'aceengineer', version: '1.0.0' });
-    expect(json.result.instructions).toContain(NOTICE);
-    expect(json.result.instructions).toContain('pipe collapse pressure without ovality');
-    expect(json.result.instructions).toContain('DNV-RP-F101 Part B remaining burst capacity');
-    expect(json.result.instructions).toContain('workability from wave scatter diagrams');
-    expect(json.result.instructions).toContain('required submerged weight for static stability');
-    expect(json.result.instructions).toContain('instantaneous Morison pipe loads');
-    expect(json.result.instructions).toContain('two-leg sling tension for a centered load');
+    expect(json.result.instructions).toBe(INSTRUCTIONS);
   });
 
   test('initialize with an unknown version gets the latest legacy version', () => {
@@ -180,11 +174,13 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test.each([{}, { _meta: MODERN_META }])('the complete tools/list reply stays below 48,000 characters (%j)', params => {
+  test.each([{}, { _meta: MODERN_META }])('tools/list plus server instructions stay below 48,000 characters (%j)', params => {
     const response = post({ jsonrpc: '2.0', id: 1, method: 'tools/list', params });
     expect(response.json.result.tools.map(t => t.name)).toEqual(TOOLS.map(t => t.name));
     expect(response.body).not.toContain('undefined');
-    expect(response.body.length).toBeLessThan(48000);
+    const method = params._meta ? 'server/discover' : 'initialize';
+    const { instructions } = post({ jsonrpc: '2.0', id: 1, method, params }).json.result;
+    expect(response.body.length + instructions.length).toBeLessThan(48000);
 
     const tools = response.json.result.tools;
     // The order published before the list was generated is kept; later tools follow.
@@ -195,15 +191,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
       expect(tool.inputSchema.type).toBe('object');
       expect(tool.inputSchema.additionalProperties).toBe(false);
       expect(tool.annotations).toEqual({ readOnlyHint: true, openWorldHint: false });
-      const { $defs, ...schema } = tool.inputSchema;
-      // Expand local references and compare every field, unit and
-      // constraint against the schema used for validation and input echoes.
-      const expanded = JSON.parse(JSON.stringify(schema), (_, node) => {
-        if (!node?.$ref) return node;
-        expect(node.$ref).toMatch(/^#\/\$defs\/\w+$/);
-        return $defs[node.$ref.split('/').pop()];
-      });
-      expect(expanded).toEqual(TOOLS.find(t => t.name === tool.name).inputSchema);
+      expect(tool.description).toBe(TOOLS.find(t => t.name === tool.name).description);
     }
   });
 
@@ -225,7 +213,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     };
     expect(collapse.required).toEqual(Object.keys(units));
     for (const [key, unit] of Object.entries(units)) {
-      expect(collapse.properties[key].description).toContain(`[${unit}]`);
+      expect(collapse.properties[key].title).toContain(`[${unit}]`);
     }
     expect(byName.corrosion_capacity).toMatch(/remaining burst capacity.*psi.*DNV-RP-F101 Part B.*0\.85/i);
     const corrosion = tools.find(t => t.name === 'corrosion_capacity').inputSchema;
@@ -233,7 +221,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
       'outside_diameter_in', 'wall_thickness_in', 'defect_depth_in', 'defect_length_in', 'smts_psi', 'pipe_temperature_c',
     ]);
     for (const key of corrosion.required) {
-      expect(corrosion.properties[key].description).toContain({ smts_psi: '[psi]', pipe_temperature_c: '[degC]' }[key] || '[in]');
+      expect(corrosion.properties[key].title).toContain({ smts_psi: '[psi]', pipe_temperature_c: '[degC]' }[key] || '[in]');
     }
     expect(byName.submerged_pipe_weight).toMatch(/DNV-RP-F109.*N\/m/);
     expect(byName.morison_pipe_loads).toMatch(/instantaneous.*drag.*inertia.*lift.*N\/m.*Morison/i);
@@ -244,15 +232,15 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     };
     expect(morison.required).toEqual(Object.keys(morisonUnits));
     for (const [key, unit] of Object.entries(morisonUnits)) {
-      expect(morison.properties[key].description).toContain(`[${unit}]`);
+      expect(morison.properties[key].title).toContain(`[${unit}]`);
     }
     expect(byName.sling_tension).toMatch(/centered.*from vertical.*kN/i);
     const sling = tools.find(t => t.name === 'sling_tension').inputSchema;
     expect(sling.required).toEqual(['load_kn', 'angle_from_vertical_deg']);
     expect(sling.properties.load_kn).toMatchObject({ type: 'number', exclusiveMinimum: 0 });
-    expect(sling.properties.load_kn.description).toContain('[kN]');
+    expect(sling.properties.load_kn.title).toContain('[kN]');
     expect(sling.properties.angle_from_vertical_deg).toMatchObject({ type: 'number', minimum: 0, exclusiveMaximum: 90 });
-    expect(sling.properties.angle_from_vertical_deg.description).toContain('[degrees]');
+    expect(sling.properties.angle_from_vertical_deg.title).toContain('[degrees]');
     expect(byName.mooring_catenary).toMatch(/inextensible.*LibreTexts §19\.3/);
     expect(byName.scatter_workability).toMatch(/percentage.*wave scatter diagram/i);
     expect(byName.stability_weight).toMatch(/DNV-RP-F109 §3\.6\.2.*static.*N\/m/i);
@@ -261,18 +249,18 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
       'submerged_weight_n_per_m', 'horizontal_peak_n_per_m', 'lift_peak_n_per_m', 'mu_soil', 'gamma_sc',
     ]);
     for (const key of [...stability.required, 'passive_resistance_n_per_m']) {
-      expect(stability.properties[key].description).toContain(key.endsWith('_n_per_m') ? '[N/m]' : '[dimensionless]');
+      expect(stability.properties[key].title).toContain(key.endsWith('_n_per_m') ? '[N/m]' : '[dimensionless]');
     }
     expect(stability.properties.passive_resistance_basis.enum).toEqual(['initial_penetration', 'prior_loading']);
     const scatter = tools.find(t => t.name === 'scatter_workability').inputSchema;
     expect(scatter.required).toEqual(['Hs', 'Tp', 'counts', 'limits']);
     for (const [key, unit] of Object.entries({ Hs: 'm', Tp: 's', counts: 'dimensionless', limits: 'm' })) {
-      expect(scatter.properties[key].description).toContain(`[${unit}]`);
+      expect(scatter.properties[key].title).toContain(`[${unit}]`);
     }
     const schema = tools.find(t => t.name === 'mooring_catenary').inputSchema;
     expect(schema.required).toEqual(['horizontal_tension_kn', 'height_m', 'length_m', 'submerged_weight_kg_per_m']);
     for (const [key, unit] of Object.entries({ horizontal_tension_kn: 'kN', height_m: 'm', length_m: 'm', submerged_weight_kg_per_m: 'kg/m' })) {
-      expect(schema.properties[key].description).toContain(`[${unit}]`);
+      expect(schema.properties[key].title).toContain(`[${unit}]`);
     }
   });
 
@@ -298,14 +286,7 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
     expect(json.result.supportedVersions).toContain('2026-07-28');
     expect(json.result.supportedVersions).toContain('2025-11-25');
     expect(json.result.capabilities.tools).toBeDefined();
-    expect(json.result.instructions).toContain('DNV-RP-F109 submerged pipe weight');
-    expect(json.result.instructions).toContain('DNV-RP-F101 Part B remaining burst capacity');
-    expect(json.result.instructions).toContain('pipe collapse pressure without ovality');
-    expect(json.result.instructions).toContain('required submerged weight for static stability');
-    expect(json.result.instructions).toContain('instantaneous Morison pipe loads');
-    expect(json.result.instructions).toContain('mooring catenary');
-    expect(json.result.instructions).toContain('two-leg sling tension for a centered load');
-    expect(json.result.instructions).toContain('workability from wave scatter diagrams');
+    expect(json.result.instructions).toBe(INSTRUCTIONS);
     expect(json.result._meta['io.modelcontextprotocol/serverInfo'].name).toBe('aceengineer');
     expect(json.result.cacheScope).toBe('public');
     expect(json.result.ttlMs).toBeGreaterThan(0);

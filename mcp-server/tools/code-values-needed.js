@@ -85,7 +85,7 @@ function compute({ calculation, ...args }) {
 module.exports = {
   name: 'code_values_needed',
   title: 'Values needed from your own edition of a code',
-  description: 'Fields, units and ranges for other editions. Confirm all code_values with the user. Never guess or send document text.',
+  description: 'Call first for other editions. Lists fields, units and ranges. Confirm every field and unit with the user. Send all via code_values. Never send document text.',
   inputSchema,
   crossCheck,
   compute,
@@ -100,9 +100,6 @@ module.exports = {
   example: { calculation: 'sn_fatigue_life', detail_class: 'F', environment: 'air' },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'the list of code values to supply when a user works to an edition not held here',
-    },
     label: {
       text: 'values from your own code edition',
       intro: 'list the values to supply from your own code edition',

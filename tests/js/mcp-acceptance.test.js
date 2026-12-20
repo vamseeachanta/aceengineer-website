@@ -60,6 +60,24 @@ test.each(questions)('$id replays its recorded outputs and declares warning chec
   }
 });
 
+test('Q31, Q32, Q33 and Q36 stop for the reason in the answer key', () => {
+  const { call } = server();
+  const missing = (name, args) => {
+    const reply = call(name, args);
+    expect(reply.isError).toBe(true);
+    return reply.content[0].text;
+  };
+  expect(missing('sling_tension', { load_kn: 100 })).toContain('angle_from_vertical_deg: field required');
+  expect(missing('thermal_growth', { length_m: 850, expansion_coefficient_per_c: 11.7e-6 }))
+    .toContain('temperature_change_c: field required');
+  // Q29 supplies the same line and load as Q33.
+  const line = named('Q29').recorded[0];
+  expect(call(line.name, line.arguments).structuredContent.validity_range.join(' ')).toContain('does not give the snap-back zone');
+  const weather = TOOLS.find(t => t.name === 'weather_window');
+  expect(weather.inputSchema.properties.hs_series_m.maxItems).toBe(300);
+  expect(weather.description).toContain('Never trim');
+});
+
 test('a retry counts twice and an extra unrelated call misses the tool set', async () => {
   const call = named('Q11').recorded[0];
   const rows = [

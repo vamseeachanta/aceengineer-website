@@ -381,9 +381,6 @@ module.exports = {
   example: { area: 'MC', block: 778 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'BOEM lease ownership and assignment history',
-    },
     label: {
       text: 'lease history',
       intro: 'look up who has owned a US Gulf lease',

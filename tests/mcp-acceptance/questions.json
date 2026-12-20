@@ -1522,13 +1522,13 @@
     "numbers": [
       {
         "source": "pipe_pressure_containment_dnv.result.with_supplied_values.maop_mpa",
-        "value": 26.61591989555125,
+        "value": 26.615919895551258,
         "unit": "MPa",
         "tolerance": 0.01
       },
       {
         "source": "pipe_pressure_containment_dnv.result.with_our_values.maop_mpa",
-        "value": 28.876136194594967,
+        "value": 28.876136194594963,
         "unit": "MPa",
         "tolerance": 0.01
       }

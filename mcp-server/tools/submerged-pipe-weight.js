@@ -106,7 +106,7 @@ function compute(args) {
 module.exports = {
   name: 'submerged_pipe_weight',
   title: 'Submerged pipe weight (DNV-RP-F109)',
-  description: 'DNV-RP-F109 submerged weight (N/m) and coated OD of bare or single-coated pipe.',
+  description: 'DNV-RP-F109 §§1.5, 2.3 net downward weight (N/m) and coated OD. Bare or single coat.',
   inputSchema,
   crossCheck,
   compute,
@@ -124,10 +124,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 7,
-    instructions: {
-      rank: 11,
-      text: 'DNV-RP-F109 submerged pipe weight',
-    },
     label: {
       rank: 11,
       text: 'submerged weight',

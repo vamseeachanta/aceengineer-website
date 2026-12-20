@@ -26,7 +26,7 @@ const CHECK_INPUTS = {
   },
   bending_safety_factor: {
     type: 'number', minimum: 1, maximum: 10,
-    description: 'No default [dimensionless]',
+    description: 'No default. Suggested 2, example 3.33 [dimensionless]',
   },
 };
 const CHECK_FIELDS = Object.keys(CHECK_INPUTS);
@@ -173,7 +173,7 @@ function compute(args) {
 module.exports = {
   name: 'slay_strain',
   title: 'S-lay overbend and sagbend bending strain',
-  description: 'S-lay overbend and sagbend strain (%). API RP 1111 Section 4.3.2.2 needs all options. If missing, ask the user. No verdict without them.',
+  description: 'S-lay overbend and sagbend strain D/2R. API RP 1111 (2009) Section 4.3.2.2 needs all options. If missing, ask the user. No verdict without them.',
   inputSchema,
   crossCheck,
   compute,
@@ -192,9 +192,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'S-lay overbend and sagbend bending strain',
-    },
     label: {
       text: 'S-lay strain',
       intro: 'check S-lay overbend and sagbend strain',

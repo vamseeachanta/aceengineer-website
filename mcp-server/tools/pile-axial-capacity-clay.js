@@ -34,7 +34,7 @@ const inputSchema = {
     },
     tip_condition: {
       enum: TIP_CONDITIONS,
-      description: 'Instead of wall. Lower bound for unknown wall',
+      description: 'No default. Lower bound for unknown wall',
     },
   },
 };
@@ -122,7 +122,7 @@ function compute(args) {
 module.exports = {
   name: 'pile_axial_capacity_clay',
   title: 'Pile axial capacity in clay (API RP 2GEO alpha method)',
-  description: 'API RP 2GEO driven pile axial capacity (kN), unfactored. One clay layer. Give wall or tip condition.',
+  description: 'API RP 2GEO §8.1.3 alpha. Driven pile capacity (kN), unfactored. One clay layer. Ask for tip or tip wall. Open pile uses lower tip resistance.',
   inputSchema,
   crossCheck,
   compute,
@@ -134,9 +134,6 @@ module.exports = {
   example: { outside_diameter_m: 1, embedded_length_m: 30, undrained_shear_strength_kpa: 60, effective_overburden_kpa: 150, wall_thickness_m: 0.025 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'API RP 2GEO axial pile capacity in one clay layer',
-    },
     label: {
       text: 'pile capacity in clay',
       intro: 'estimate the axial capacity of a pile in clay',

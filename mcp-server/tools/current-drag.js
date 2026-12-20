@@ -98,7 +98,7 @@ function compute(args) {
 module.exports = {
   name: 'current_drag',
   title: 'Steady current drag on a cylinder (DNV-RP-C205)',
-  description: 'Steady cylinder drag (N/m). Cd or k/D (DNV-RP-C205, Re > 1e6). Excludes waves, shielding and VIV.',
+  description: 'Steady cylinder drag (N/m). Either Cd or k/D (DNV-RP-C205, Re > 1e6). No waves, shielding or VIV.',
   inputSchema,
   crossCheck,
   compute,
@@ -117,12 +117,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 16,
-    instructions: {
-      rank: 15,
-      text:
-        'steady current drag on a circular member with an optional DNV-RP-C205 roughness-based '
-        + 'coefficient',
-    },
     label: {
       rank: 16,
       text: 'current drag',

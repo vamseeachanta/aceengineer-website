@@ -10,7 +10,7 @@ const inputSchema = {
   additionalProperties: false,
   required: ['capex_usd_per_kw', 'opex_usd_per_kw_yr', 'net_energy_mwh_per_mw_yr', 'fixed_charge_rate_percent'],
   properties: {
-    capex_usd_per_kw: { type: 'number', minimum: 0, maximum: 100000, description: '[USD/kW]' },
+    capex_usd_per_kw: { type: 'number', minimum: 0, maximum: 100000, description: 'Whole [USD/kW]' },
     opex_usd_per_kw_yr: { type: 'number', minimum: 0, maximum: 10000, description: '[USD per kW per year]' },
     net_energy_mwh_per_mw_yr: { type: 'number', minimum: 1, maximum: HOURS, description: '[MWh per MW of rated power per year]' },
     fixed_charge_rate_percent: { type: 'number', minimum: 0, maximum: 100, description: '[percent of capital expenditure per year]' },
@@ -82,7 +82,7 @@ function compute(args) {
 module.exports = {
   name: 'wind_lcoe',
   title: 'Wind levelised cost of energy (fixed charge rate)',
-  description: 'Wind LCOE (USD/MWh) by NREL fixed charge rate. Excludes subsidies and curtailment.',
+  description: 'Wind LCOE (USD/MWh) by NREL fixed charge rate. No defaults, subsidies, curtailment or sale price.',
   inputSchema,
   crossCheck,
   compute,
@@ -94,10 +94,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 18,
-    instructions: {
-      rank: 17,
-      text: 'wind levelised cost of energy by the fixed charge rate method',
-    },
     label: {
       rank: 18,
       text: 'wind levelised cost',

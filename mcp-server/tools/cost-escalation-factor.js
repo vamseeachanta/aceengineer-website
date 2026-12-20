@@ -143,7 +143,7 @@ module.exports = {
   comparison,
   name: 'cost_escalation_factor',
   title: 'Cost escalation factor (BLS oil and gas producer prices)',
-  description: 'USD, equal BLS machinery and drilling weights. 2026 partial and provisional.',
+  description: 'USD, equal BLS oilfield machinery and drilling PPIs. 2026 partial and provisional. No unit detection.',
   inputSchema,
   crossCheck,
   compute,
@@ -156,10 +156,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 19,
-    instructions: {
-      rank: 18,
-      text: 'cost escalation between money years with BLS producer price indices',
-    },
     label: {
       rank: 19,
       text: 'cost escalation',

@@ -183,10 +183,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 10,
-    instructions: {
-      rank: 13,
-      text: 'required submerged weight for static stability',
-    },
     label: {
       rank: 13,
       text: 'stability',

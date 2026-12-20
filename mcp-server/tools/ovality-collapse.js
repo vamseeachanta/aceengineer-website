@@ -97,7 +97,7 @@ function compute(args) {
 module.exports = {
   name: 'ovality_collapse',
   title: 'Collapse pressure with ovality (cubic interaction root)',
-  description: 'Unfactored collapse pressure in MPa with initial ovality (EPRG 2022).',
+  description: 'Unfactored collapse pressure in MPa with initial ovality. EPRG 2022 Eq (3), first positive root.',
   inputSchema,
   crossCheck,
   compute,
@@ -111,9 +111,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'unfactored collapse pressure with initial ovality',
-    },
     label: {
       text: 'ovality collapse',
       intro: 'estimate collapse pressure with initial ovality',

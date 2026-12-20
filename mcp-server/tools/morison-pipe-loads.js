@@ -87,7 +87,7 @@ function compute(args) {
 module.exports = {
   name: 'morison_pipe_loads',
   title: 'Instantaneous pipe loads (Morison)',
-  description: 'Instantaneous drag, inertia and lift (N/m) on fixed pipe by Morison.',
+  description: 'Instantaneous drag, inertia, total horizontal and lift (N/m) on fixed pipe by Morison. No cycle peaks.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -102,10 +102,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 14,
-    instructions: {
-      rank: 12,
-      text: 'instantaneous Morison pipe loads',
-    },
     label: {
       rank: 12,
       text: 'Morison loads',

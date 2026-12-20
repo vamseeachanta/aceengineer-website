@@ -22,7 +22,7 @@ const allowable = {
 };
 const y = {
   type: 'number', minimum: 0, maximum: 1,
-  description: 'Wall coefficient [dimensionless]',
+  description: '0.4 for ferritic steel below creep [dimensionless]',
 };
 
 const inputSchema = {
@@ -324,9 +324,9 @@ function compute(args) {
 module.exports = {
   name: 'pipe_wall_thickness',
   title: 'Pipe wall thickness under ASME B31.1, B31.3, B31.4 and B31.8',
-  description: 'Straight pipe wall thickness in mm, internal pressure. Any of ASME B31.1, B31.3, B31.4 and B31.8.',
+  description: 'Straight pipe wall thickness in mm, internal pressure. Any of ASME B31.1, B31.3, B31.4 and B31.8. B31.1 E=1 if S includes it. B31.8 F by location.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { factor: unitFactor, allowable, y }),
+  listSchema: listSchema(inputSchema, { f: unitFactor, S: allowable, y }),
   crossCheck,
   compute,
   unitChecks,
@@ -348,9 +348,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'pipe wall thickness compared across ASME B31.1, B31.3, B31.4 and B31.8',
-    },
     label: {
       text: 'B31 wall thickness',
       intro: 'compare the required pipe wall thickness across four ASME B31 codes',

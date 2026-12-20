@@ -39,7 +39,7 @@ const inputSchema = {
     hs_m: { type: 'number', minimum: 0, maximum: 30, description: '[m]' },
     reflection_coefficient: {
       type: 'number', minimum: 0, maximum: 1,
-      description: '[dimensionless]',
+      description: 'Table 7-1 square 1, condeep .97, cylinder .88, raked .67, spoon .55, ship .45 [dimensionless]',
     },
     tug_efficiency: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Fraction [dimensionless]' },
     gravity_m_s2: { type: 'number', minimum: 9.7, maximum: 9.9, description: 'Default 9.80665 [m/s2]' },
@@ -120,9 +120,9 @@ function compute(args) {
 module.exports = {
   name: 'bollard_pull_required',
   title: 'Bollard pull required to hold a tow (DNV-RP-H103)',
-  description: 'DNV-RP-H103 continuous pull (tf), stationary in head wind, current and waves. No line strength.',
+  description: 'DNV-RP-H103 (2011) continuous pull (tf), stationary in head wind, current and waves. No tow speed or line strength.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { coefficient }),
+  listSchema: listSchema(inputSchema, { c: coefficient }),
   crossCheck: () => null,
   compute,
   unitChecks,
@@ -141,9 +141,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'bollard pull required to hold a stationary tow',
-    },
     label: {
       text: 'bollard pull',
       intro: 'find the bollard pull needed to hold a tow',

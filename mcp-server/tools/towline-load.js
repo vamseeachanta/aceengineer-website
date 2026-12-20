@@ -90,7 +90,7 @@ function compute(args) {
 module.exports = {
   name: 'towline_load',
   title: 'Required towline breaking load (DNV-ST-N001)',
-  description: 'DNV-ST-N001 minimum towline and bridle capacity (tf). One tug outside ice. No dynamic check.',
+  description: 'DNV-ST-N001 (Dec 2023) §11.13.3 Table 11-18 towline and bridle minimum (tf). One tug outside ice. No length, dynamic or class check.',
   inputSchema,
   crossCheck,
   compute,
@@ -104,9 +104,6 @@ module.exports = {
   example: { continuous_bollard_pull_t: 60, towing_area: 'other', selected_mbl_t: 200 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'required towline breaking load to DNV-ST-N001',
-    },
     label: {
       text: 'towline strength',
       intro: 'find the towline strength a tug needs',

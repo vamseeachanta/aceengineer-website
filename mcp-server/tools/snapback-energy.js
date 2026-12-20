@@ -75,7 +75,7 @@ function compute(args) {
 module.exports = {
   name: 'snapback_energy',
   title: 'Snap-back energy of a loaded line',
-  description: 'Line snap-back energy (kJ) and stretch (m) at failure. No recoil speed or safe zone.',
+  description: 'Linear spring energy (kJ) and stretch (m) at parting. No recoil speed, zone or safe distance. Quote warning verbatim.',
   inputSchema,
   crossCheck,
   compute,
@@ -86,9 +86,6 @@ module.exports = {
   example: { line_load_t: 100, line_length_m: 50, line_mbl_t: 200, elongation_at_break_percent: 20 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'elastic snap-back energy of a loaded line',
-    },
     label: {
       text: 'line snap-back energy',
       intro: 'calculate the snap-back energy of a loaded line',

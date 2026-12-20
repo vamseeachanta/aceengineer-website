@@ -105,7 +105,7 @@ function compute(args) {
 module.exports = {
   name: 'propagating_buckle',
   title: 'Propagating buckle pressure (API RP 1111)',
-  description: 'Unfactored propagating buckle pressure in MPa, API RP 1111 Section 4.3.2. No design factor. Arrestor limit 80%.',
+  description: 'Unfactored propagating buckle pressure (MPa), API RP 1111 Section 4.3.2. No design factor. Design at 80% for arrestors.',
   inputSchema,
   crossCheck,
   compute,
@@ -126,10 +126,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 15,
-    instructions: {
-      rank: 9,
-      text: 'unfactored propagating buckle pressure and transition water depth',
-    },
     label: {
       rank: 9,
       text: 'propagating buckle',

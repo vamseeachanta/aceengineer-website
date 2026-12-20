@@ -11,13 +11,7 @@ describe('thermal_growth', () => {
     const growth = listed.inputSchema;
     const growthUnits = { length_m: 'm', expansion_coefficient_per_c: '1/°C', temperature_change_c: '°C' };
     expect(growth.required).toEqual(Object.keys(growthUnits));
-    for (const [key, unit] of Object.entries(growthUnits)) expect(growth.properties[key].description).toContain(`[${unit}]`);
-  });
-
-  test('the server instructions name the tool', () => {
-    const { json } = server().post({ jsonrpc: '2.0', id: 1, method: 'initialize',
-      params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } });
-    expect(json.result.instructions).toContain('free thermal growth of an unrestrained length');
+    for (const [key, unit] of Object.entries(growthUnits)) expect(growth.properties[key].title).toContain(`[${unit}]`);
   });
 
   test('thermal_growth is signed, linear and zero for zero inputs', () => {

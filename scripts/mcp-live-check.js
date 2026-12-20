@@ -21,14 +21,15 @@ const REL_TOL = 1e-9;
 const EXACT_KEYS = /(oil_bbl|gas_mcf|water_bbl|year|months|number_of|cycles|mass|initial_current|final_current)$/;
 const REWORDED = new Set(['r_squared_basis']);
 
-function compare(actual, expected, where, diffs) {
+// tol: { rel, abs } of a golden case that states one (an iterative tool), else rel 1e-9.
+function compare(actual, expected, where, diffs, tol = { rel: REL_TOL, abs: 0 }) {
   if (typeof expected === 'number') {
     if (typeof actual !== 'number' || !Number.isFinite(actual)) {
       diffs.push(`${where}: expected a finite number`);
     } else if (Number.isInteger(expected) && Number.isInteger(actual) && !where.includes('_bopd')
       && EXACT_KEYS.test(where)) {
       if (actual !== expected) diffs.push(`${where}: ${actual} is not ${expected}`);
-    } else if (Math.abs(actual - expected) > REL_TOL * Math.abs(expected)) {
+    } else if (Math.abs(actual - expected) > Math.max(tol.abs, tol.rel * Math.abs(expected))) {
       diffs.push(`${where}: ${actual} differs from ${expected}`);
     }
     return diffs;
@@ -38,7 +39,7 @@ function compare(actual, expected, where, diffs) {
       diffs.push(`${where}: array length differs`);
       return diffs;
     }
-    expected.forEach((item, i) => compare(actual[i], item, `${where}.${i}`, diffs));
+    expected.forEach((item, i) => compare(actual[i], item, `${where}.${i}`, diffs, tol));
     return diffs;
   }
   if (expected && typeof expected === 'object') {
@@ -49,7 +50,7 @@ function compare(actual, expected, where, diffs) {
     const a = Object.keys(actual).filter(k => !REWORDED.has(k)).sort();
     const e = Object.keys(expected).filter(k => !REWORDED.has(k)).sort();
     if (JSON.stringify(a) !== JSON.stringify(e)) diffs.push(`${where}: keys differ`);
-    for (const key of e) compare(actual[key], expected[key], `${where}.${key}`, diffs);
+    for (const key of e) compare(actual[key], expected[key], `${where}.${key}`, diffs, tol);
     return diffs;
   }
   if (actual !== expected) diffs.push(`${where}: ${JSON.stringify(actual)} is not ${JSON.stringify(expected)}`);
@@ -65,7 +66,7 @@ function checkCase(result, golden) {
   }
   if (result.isError) return [`refused: ${result.content[0].text}`];
   const envelope = result.structuredContent;
-  const diffs = compare(envelope.result, golden.outcome.result, 'result', []);
+  const diffs = compare(envelope.result, golden.outcome.result, 'result', [], golden.tolerance || undefined);
   if (JSON.stringify(envelope.warnings) !== JSON.stringify(golden.outcome.warnings)) diffs.push('warnings differ');
   if (JSON.stringify(envelope.method.references) !== JSON.stringify(golden.outcome.references)) diffs.push('references differ');
   return diffs;

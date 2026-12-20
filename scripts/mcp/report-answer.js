@@ -1,0 +1,141 @@
+'use strict';
+
+const labels = require('./report-labels');
+
+// Keep four significant figures in measurements. Suppress trailing zeroes in prose.
+function number(value, table = false) {
+  if (value == null) return '—';
+  if (value === 0) return '0';
+  const [mantissa, exponent] = value.toPrecision(4).split('e');
+  const digits = table ? mantissa : String(Number(mantissa));
+  if (!exponent) return digits;
+  const power = String(Number(exponent)).replace(/[-0-9]/g, c => c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+  return digits + ' × 10' + power;
+}
+
+const primary = {
+  pipe_pressure_containment_dnv: 'maop_mpa',
+  pipe_burst: 'burst_pressure_mpa',
+  pipe_collapse: 'collapse_pressure_mpa',
+  ovality_collapse: 'collapse_pressure_mpa',
+  corrosion_capacity: 'capacity_pressure_psi',
+  jtube_pull_in: 'top_tension_kn',
+  towline_load: 'required_towline_mbl_t',
+  bollard_pull_required: 'required_bollard_pull_tf',
+  snapback_energy: 'stored_energy_kj',
+  submerged_pipe_weight: 'submerged_weight_n_per_m',
+  mooring_catenary: 'fairlead_tension_kn',
+  current_drag: 'drag_n_per_m',
+  morison_pipe_loads: 'total_horizontal_n_per_m',
+  pile_axial_capacity_clay: 'total_capacity_kn',
+  scatter_workability: 'operability_pct',
+  tank_sloshing_period: 'convective_period_s',
+  seabed_pressure: 'seabed_pressure_mpa',
+  thermal_growth: 'free_growth_mm',
+  wind_lcoe: 'lcoe_usd_per_mwh',
+  cost_escalation_factor: 'factor',
+  decline_and_eur: 'eur_bbl',
+  berthing_energy: 'berthing_energy_kj',
+  propagating_buckle: 'propagating_buckle_pressure_mpa',
+};
+
+const n = number;
+
+function answer({ tool, inputs: i, result: r }) {
+  // Use the saved decision even where rounded numbers appear equal.
+  function check(quantity, value, unit, limit, bound, ratio, passes, minimum = false) {
+    const verb = minimum ? (passes ? 'meets' : 'falls short of') : (passes ? 'is within' : 'exceeds');
+    const suffix = unit ? ' ' + unit : '';
+    const comparison = ratio == null ? 'no ratio at a zero limit' : 'ratio ' + n(ratio);
+    return `The ${n(value)}${suffix} ${quantity} ${verb} the ${limit} of ${n(bound)}${suffix} (${comparison}).`;
+  }
+
+  const pass = r.pass_fail === 'PASS';
+  switch (tool) {
+    case 'pipe_pressure_containment_dnv':
+      if (i.design_pressure_mpa != null) return check('design pressure', i.design_pressure_mpa, 'MPa',
+        'maximum allowable operating pressure', r.maop_mpa, r.design_pressure_to_maop, r.design_pressure_within_maop);
+      break;
+    case 'sn_fatigue_life':
+      return `Miner damage of ${n(r.miner_damage_over_design_life)} over ${n(i.design_life_years)} years `
+        + `${pass ? 'is within' : 'exceeds'} the limit of ${n(r.allowable_damage)} `
+        + `(ratio ${n(r.miner_damage_over_design_life / r.allowable_damage)}), giving a fatigue life of ${n(r.fatigue_life_years)} years.`;
+    case 'sling_tension':
+      return `Each leg carries ${n(r.tension_per_leg_kn)} kN in tension under a ${n(i.load_kn)} kN load at ${n(i.angle_from_vertical_deg)}° from vertical.`;
+    case 'bsee_lease_history': {
+      const periods = r.holder_periods || r.holders_by_lease;
+      if (periods.length === 1 && periods[0].message) {
+        const { message, lease_number } = periods[0];
+        return message.includes('lease was never issued') ? `BOEM never issued lease ${lease_number}, so it lists no holder.` : message;
+      }
+      return `BOEM lists ${r.row_count} records for ${r.leases.length === 1 ? 'lease ' + r.leases[0] : r.leases.length + ' leases'}.`;
+    }
+    case 'bsee_production_lookup':
+      return `BSEE reports ${n(r.total.oil_bbl)} bbl of oil, ${n(r.total.gas_mcf)} Mcf of gas and ${n(r.total.water_bbl)} bbl of water for ${r.code}.`;
+    case 'weather_window':
+      if (r.operation_fits_a_window && i.required_workability_pct > 0) {
+        return check('workability', r.workability_pct, '%', 'required minimum', i.required_workability_pct,
+          r.workability_pct / i.required_workability_pct, pass, true);
+      }
+      return check('longest window', r.longest_window_hours, 'h', 'required duration', i.required_duration_hours,
+        r.longest_window_hours / i.required_duration_hours, pass, true);
+    case 'pipe_burst':
+      if (r.pass_fail) return check('net internal pressure', r.net_internal_pressure_mpa, 'MPa',
+        'allowable pressure', r.allowable_pressure_mpa, r.utilisation, pass);
+      break;
+    case 'pipe_collapse':
+      if (r.pass_fail) return check('water pressure', r.water_pressure_mpa, 'MPa',
+        'allowable pressure', r.allowable_pressure_mpa, r.utilisation, pass);
+      break;
+    case 'pipe_combined_loading':
+      return check('combined load ratio', r.combined_load_ratio, '', 'limit', r.combined_load_limit, r.utilisation, pass);
+    case 'pipe_bending_external_pressure':
+      return `The bending and pressure utilisation ratio of ${n(r.utilisation)} ${pass ? 'is within' : 'exceeds'} the limit of 1.`;
+    case 'slay_strain':
+      if (!r.pass_fail) return `The sagbend strain is ${n(r.sagbend_strain)} and the overbend strain is ${n(r.overbend_strain)}.`;
+      return `The ${r.governing_region} governs with a utilisation ratio of ${n(r[r.governing_region + '_utilisation'])}, `
+        + `${pass ? 'within' : 'above'} the limit of 1.`;
+    case 'propagating_buckle':
+      if (r.depth_exceeds_arrestor_limit != null) return check('external pressure', r.external_pressure_mpa, 'MPa',
+        'arrestor limit', r.arrestor_pressure_limit_mpa, r.external_to_arrestor_limit_ratio, !r.depth_exceeds_arrestor_limit);
+      break;
+    case 'stability_weight':
+      return check('submerged weight', r.supplied_weight_n_per_m, 'N/m', 'required weight',
+        r.required_weight_n_per_m, r.weight_margin_ratio, r.is_stable, true);
+    case 'berthing_energy':
+      if (r.adequate != null) return check('berthing energy', r.berthing_energy_kj, 'kJ',
+        'fender rating', r.fender_rated_energy_kj, r.utilisation, r.adequate);
+      break;
+    case 'jtube_pull_in':
+      if (r.bending_pass_fail) return check('peak bending stress', r.peak_bending_stress_mpa, 'MPa',
+        'allowable stress', i.allowable_bending_stress_mpa, r.bending_utilisation, r.bending_pass_fail === 'PASS');
+      break;
+    case 'towline_load':
+      if (r.towline_strong_enough != null) return check('required breaking load', r.required_towline_mbl_t, 'tf',
+        'selected towline rating', i.selected_mbl_t, r.towline_utilisation, r.towline_strong_enough);
+      break;
+    case 'casing_kick_tolerance':
+      if (r.shoe_margin_pass_fail === 'FAIL' || (pass && !r.minimum_volume_bbl)) {
+        return check('shoe fracture gradient', i.fracture_emw_at_shoe_ppg, 'ppg', 'required gradient',
+          r.required_fracture_emw_ppg, i.fracture_emw_at_shoe_ppg / r.required_fracture_emw_ppg, pass, true);
+      }
+      if (!r.minimum_volume_bbl) return 'The section fails because the kick tolerance is zero and must be positive (no ratio at a zero limit).';
+      return check('kick tolerance', r.kick_tolerance_bbl, 'bbl', 'minimum volume', r.minimum_volume_bbl,
+        r.kick_tolerance_bbl / r.minimum_volume_bbl, pass, true);
+    case 'pipe_wall_thickness':
+      return `${r.governing_code} governs with a required nominal wall thickness of ${n(r.governing_nominal_thickness_mm)} mm.`;
+    case 'wave_number':
+      return `The wave number is ${n(r.wave_number_rad_per_m)} rad/m and the wavelength is ${n(r.wavelength_m)} m.`;
+    case 'mudmat_bearing_capacity':
+      return `The vertical capacity is ${n(r.vertical_capacity_kn)} kN and the sliding capacity is ${n(r.sliding_capacity_kn)} kN.`;
+    case 'cathodic_protection_anode_design':
+      return `The design requires ${r.number_of_anodes} anodes for a total installed net mass of ${n(r.installed_net_anode_mass_kg)} kg.`;
+    case 'cost_scope_crosscheck':
+      return `Reference ranges cover ${r.summary.with_range.length} of ${r.elements.length} scope items.`;
+  }
+  const key = primary[tool];
+  const [name, , unit] = labels[key];
+  return `The ${name.toLowerCase()} is ${n(r[key])}${unit ? ' ' + unit : ''}.`;
+}
+
+module.exports = { number, answer };

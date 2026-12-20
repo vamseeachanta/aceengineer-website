@@ -91,7 +91,11 @@ node scripts/mcp-report.js result.json report.html
 
 The command checks the result digest and any recorded decision before writing a new file. It refuses conflicting text and structured copies. It never overwrites a file. Keep the JSON with the report. The digest covers the saved result, so it cannot detect later edits to the HTML.
 
-Open the HTML locally and print at 100% on A4 or Letter with browser headers and footers off. The first page shows the original result and any reviewer changes. The second gives the method, limits and sources. For long series, the paper copy gives a summary. Expand **Full data for inputs and results** in the HTML for every value. Check the print preview for long review notes.
+Open the HTML locally and print at 100% on A4 or Letter with browser headers and footers off. The first page gives the answer, edition, inputs, results and warnings. The second gives the method, limits, sources and review. It shows any recorded changes beside the original values. Check the print preview for long review notes.
+
+Tables show measurements to four significant figures. The verdict uses the original values. The report works through pressure containment, S–N fatigue and two-leg sling tension. For fatigue it works one stress range on each occupied slope and sums damage across all occupied ranges. Other tools give the method without worked steps.
+
+Long series are summarised on paper. The complete saved result, including the review block, is embedded as hidden text in the HTML element with ID `result-data`. The same digest check applies to the JSON extracted from that element. Handwritten notes stay on the paper copy.
 
 The report includes the inputs and reviewer details. It sends nothing to a server. Keep the files with the calculation.
 

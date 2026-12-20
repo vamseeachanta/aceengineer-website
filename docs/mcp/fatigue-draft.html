@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>S-N fatigue life (DNV-RP-C203) · Draft calculation report</title>
+<title>S-N fatigue life · Draft calculation report</title>
 <style>
 :root {
   --navy:      #0b3d5c;
@@ -40,10 +40,10 @@ body {
 article {
   max-width: 55rem;
   margin: 1.5rem auto;
-  padding: 4%;
+  padding: min(4%, 3rem);
   background: var(--bg);
 }
-.stamp, h1, h2, table, .id, .source, summary { font-family: var(--font-ui); }
+.stamp, h1, h2, table, .edition, .source, .digest, .signoff, ol { font-family: var(--font-ui); }
 .stamp {
   display: flex;
   justify-content: space-between;
@@ -57,44 +57,65 @@ article {
   letter-spacing: .12em;
   font-size: .85em;
 }
-.stamp span:last-child { color: var(--navy); }
-h1, h2, b { color: var(--navy); }
-h1 { text-wrap: balance; font-size: 1.9em; line-height: 1.1; margin: .3em 0 .6em; }
+.stamp span:last-child, h1, h2, b { color: var(--navy); }
+h1 { text-wrap: balance; font-size: 1.9em; line-height: 1.1; margin: .3em 0 .45em; }
 h2 {
-  font-size: 1em;
-  margin: 1.05em 0 .45em;
+  font-size: 1.08em;
+  margin: 1.1em 0 .35em;
   border-bottom: 2px solid var(--teal-deep);
   padding-bottom: .25em;
   break-after: avoid;
 }
-p, ul { margin: .4em 0; }
-ul { padding-left: 1.25em; }
+p, ul, ol { margin: .5em 0; }
+ul, ol { padding-left: 1.25em; }
 li { margin-bottom: .25em; }
 li::marker { color: var(--teal-deep); }
-.notice { padding: .6em .85em; border-left: 4px solid var(--navy); background: var(--tint); }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; }
+ol { font-variant-numeric: tabular-nums; }
+ol li { padding: .25em 0; border-bottom: 1px solid var(--hairline); }
+ol b { display: inline-block; width: 10.8em; }
+sub, sup { line-height: 0; }
+.lead { color: var(--navy); font: bold 1.15em/1.4 var(--font-ui); }
+.edition { line-height: 1.45; }
+.edition strong { display: block; color: var(--warning-deep); }
+.notice { padding: .55em .8em; border-left: 3px solid var(--navy); background: var(--tint); }
+.reference, .warnings, .notice { font-size: .96em; }
+.warnings { margin-top: 1em; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5em; }
 section { min-width: 0; }
 table {
   width: 100%;
-  table-layout: fixed;
   border-collapse: collapse;
-  font-size: .92em;
+  font-size: .94em;
   font-variant-numeric: tabular-nums;
 }
-th, td { padding: .33em .15em; border-bottom: 1px solid var(--hairline); vertical-align: top; }
-th { color: var(--muted); text-align: left; font-weight: normal; width: 49%; }
-td { text-align: right; }
-code, pre { font: .87em var(--font-mono); white-space: pre-wrap; }
-.id { font-weight: bold; color: var(--navy); }
-.source { margin-top: 1em; font-size: .85em; color: var(--muted); }
-summary { color: var(--navy); margin-top: 1em; cursor: pointer; }
-.lead { text-wrap: balance; color: var(--navy); font: bold 1.06em/1.4 var(--font-ui); margin: 1em 0 0; }
-.series th, .series td { width: auto; text-align: left; padding-right: .5em; }
-.series th:last-child { width: 27%; }
+th, td { padding: .37em .3em; border-bottom: 1px solid var(--hairline); vertical-align: top; text-align: left; }
+th { text-align: left; font-weight: normal; }
+thead th { font-weight: bold; color: var(--muted); }
+.quantities th:first-child { width: 42%; }
+.quantities td:nth-child(2) { width: 13%; }
+.quantities :is(th, td):nth-child(3), .quantities :is(th, td):nth-child(5) { text-align: right; }
+.quantities :is(th, td):nth-child(4) { width: 12%; padding-left: 1.3em; }
+.quantities :is(th, td):nth-child(5) { width: 13%; }
+.series th, .series td { text-align: left; }
+.series th:last-child { width: 37%; }
+.comparison :is(th, td):nth-child(n+3):not(:last-child) { text-align: right; white-space: nowrap; }
+.comparison :is(th, td):last-child { padding-left: 1em; }
+.pair table { font-size: .89em; }
+.pair .quantities th:first-child { width: 37%; }
+.pair thead th { white-space: nowrap; }
+.pair .quantities :is(th, td):nth-child(4) { padding-left: .4em; }
+.signoff { display: grid; grid-template-columns: 2fr 1fr 1.5fr; gap: 0 1.4em; }
+.signoff div { min-height: 14mm; border-bottom: 1px solid var(--muted); padding-top: .3em; }
+.signoff div:last-child { grid-column: 1 / -1; min-height: 22mm; }
+.signoff b { display: block; margin-bottom: .25em; }
+.digest, .source { margin-top: 1em; font-size: .85em; color: var(--muted); }
+code { font: 1em var(--font-mono); }
 @media screen and (max-width: 680px) {
   .pair { display: block; }
   article { margin: 0 0 1em; }
   .stamp { font-size: .73em; }
+  table { font-size: .8em; }
+  .quantities :is(th, td):nth-child(4) { padding-left: .25em; }
 }
 @page { margin: 13mm 14mm; }
 @media print {
@@ -102,109 +123,85 @@ summary { color: var(--navy); margin-top: 1em; cursor: pointer; }
   article { margin: 0; max-width: none; padding: 0; }
   article + article { break-before: page; }
   tr, li, p, section { break-inside: avoid; }
-  details { display: none; }
-  .basis { font-size: 9.5pt; line-height: 1.17; }
-  .basis h2 { margin: .8em 0 .3em; }
-  .basis li { margin-bottom: .2em; }
+  [hidden] { display: none; }
+  .compact :is(td, th) { padding-block: .17em; }
+  .compact h2 { margin-top: .8em; }
+  .compact .pair { grid-template-columns: 1.2fr 1fr; }
+  .compact .pair :is(td, th) { padding-block: .12em; }
+  .basis { font-size: 9.5pt; line-height: 1.21; }
+  .basis h2 { margin: .85em 0 .35em; }
+  .basis li { margin-bottom: .18em; }
 }
 </style>
 </head>
 <body>
 <main>
-<article>
+<article class="compact">
 <div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft</span>
     <span>8b49b814748d &nbsp; / &nbsp; 1 of 2</span><span>provisional</span></div>
-<h1>S-N fatigue life (DNV-RP-C203)</h1>
+<h1>S-N fatigue life</h1>
+<p class="lead">Miner damage of 0.2545 over 25 years is within the limit of 1 (ratio 0.2545), giving a fatigue life of 98.24 years.</p>
+<p class="edition">Follows DNV-RP-C203 2011-10. <strong>A later edition (2024-10, amended 2025-10) exists and was not checked.</strong></p>
 <p class="notice">Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.</p>
 
-<p class="lead">PASS · Fatigue life 98.23640743661215 years · Design life 25 years</p>
-<div class="pair">
+<div class="tables">
 <section><h2>Inputs supplied by the user</h2>
-<table><tbody>
-<tr><th scope="row">Detail class</th><td>F</td></tr>
-<tr><th scope="row">Environment</th><td>air</td></tr>
-<tr><th scope="row">Thickness</th><td>25 mm</td></tr>
-<tr><th scope="row">Stress histogram</th><td>1 entry in full data</td></tr>
-<tr><th scope="row">Histogram period</th><td>1 year</td></tr>
-<tr><th scope="row">Design life</th><td>25 years</td></tr>
-<tr><th scope="row">Allowable damage</th><td>1</td></tr>
+<table class="quantities"><thead><tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Value</th><th scope="col">Unit</th></tr></thead><tbody>
+<tr><th scope="row">Weld detail class</th><td>—</td><td>F</td><td>—</td></tr>
+<tr><th scope="row">Exposure environment</th><td>—</td><td>air</td><td>—</td></tr>
+<tr><th scope="row">Plate thickness at weld</th><td>t</td><td>25.00</td><td>mm</td></tr>
+<tr><th scope="row">Histogram period</th><td>T</td><td>1.000</td><td>years</td></tr>
+<tr><th scope="row">Design life</th><td>L<sub>d</sub></td><td>25.00</td><td>years</td></tr>
+<tr><th scope="row">Allowable damage</th><td>D<sub>lim</sub></td><td>1.000</td><td>—</td></tr>
 </tbody></table></section>
-<section><h2>Tool result</h2>
-<table><tbody>
-<tr><th scope="row">Verdict</th><td>PASS</td></tr>
-<tr><th scope="row">Miner damage over design life</th><td>0.2544881338024444</td></tr>
-<tr><th scope="row">Allowable damage</th><td>1</td></tr>
-<tr><th scope="row">Fatigue life years</th><td>98.23640743661215</td></tr>
-<tr><th scope="row">Fatigue life basis</th><td>time for Miner damage to reach allowable_damage</td></tr>
-<tr><th scope="row">S-N curve</th><td>M1 3 · Log10 a1 11.855 · M2 5 · Log10 a2 15.091 · Slope change cycles 10000000 · Thickness exponent k 0.25 · Reference thickness mm 25</td></tr>
+<section><h2>Results</h2>
+<table class="quantities"><thead><tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Value</th><th scope="col">Unit</th></tr></thead><tbody>
+<tr><th scope="row">Verdict</th><td>—</td><td>PASS</td><td>—</td></tr>
+<tr><th scope="row">Miner damage over design life</th><td>D</td><td>0.2545</td><td>—</td></tr>
+<tr><th scope="row">Fatigue life</th><td>L<sub>f</sub></td><td>98.24</td><td>years</td></tr>
+<tr><th scope="row">First slope exponent</th><td>m₁</td><td>3.000</td><td>—</td></tr>
+<tr><th scope="row">First intercept</th><td>log₁₀ a₁</td><td>11.86</td><td>—</td></tr>
+<tr><th scope="row">Second slope exponent</th><td>m₂</td><td>5.000</td><td>—</td></tr>
+<tr><th scope="row">Second intercept</th><td>log₁₀ a₂</td><td>15.09</td><td>—</td></tr>
+<tr><th scope="row">Cycles at slope change</th><td>N<sub>D</sub></td><td>1.000 × 10⁷</td><td>cycles</td></tr>
+<tr><th scope="row">Thickness exponent</th><td>k</td><td>0.2500</td><td>—</td></tr>
+<tr><th scope="row">Reference thickness</th><td>t<sub>ref</sub></td><td>25.00</td><td>mm</td></tr>
 </tbody></table></section>
 </div>
 <section><h2>Stress histogram and damage</h2>
-<table class="series"><thead><tr><th scope="col">Range (MPa)</th><th scope="col">Corrected (MPa)</th><th scope="col">Cycles</th><th scope="col">Allowable cycles</th><th scope="col">Damage per period</th></tr></thead><tbody><tr><td>90</td><td>90</td><td>10000</td><td>982364.0743661216</td><td>0.010179525352097776</td></tr></tbody></table></section>
-<section><h2>Warnings</h2>
-<p>None reported.</p></section>
-<section><h2>Review</h2>
-<p><b>Decision</b> Pending &nbsp; <b>Reviewer</b> — &nbsp; <b>Date</b> —</p>
-<p>Result digest <code>sha256:8b49b814748d4d5166cea9442909fa8de4f518ec6c8727213403e192bb1fd0a3</code></p></section>
-<details><summary>Full data for inputs and results</summary>
-<pre>{
-  &quot;inputs&quot;: {
-    &quot;detail_class&quot;: &quot;F&quot;,
-    &quot;environment&quot;: &quot;air&quot;,
-    &quot;thickness_mm&quot;: 25,
-    &quot;stress_histogram&quot;: [
-      {
-        &quot;stress_range_mpa&quot;: 90,
-        &quot;cycles&quot;: 10000
-      }
-    ],
-    &quot;histogram_period_years&quot;: 1,
-    &quot;design_life_years&quot;: 25,
-    &quot;allowable_damage&quot;: 1
-  },
-  &quot;result&quot;: {
-    &quot;pass_fail&quot;: &quot;PASS&quot;,
-    &quot;miner_damage_over_design_life&quot;: 0.2544881338024444,
-    &quot;allowable_damage&quot;: 1,
-    &quot;fatigue_life_years&quot;: 98.23640743661215,
-    &quot;fatigue_life_basis&quot;: &quot;time for Miner damage to reach allowable_damage&quot;,
-    &quot;sn_curve&quot;: {
-      &quot;m1&quot;: 3,
-      &quot;log10_a1&quot;: 11.855,
-      &quot;m2&quot;: 5,
-      &quot;log10_a2&quot;: 15.091,
-      &quot;slope_change_cycles&quot;: 10000000,
-      &quot;thickness_exponent_k&quot;: 0.25,
-      &quot;reference_thickness_mm&quot;: 25
-    },
-    &quot;bins&quot;: [
-      {
-        &quot;stress_range_mpa&quot;: 90,
-        &quot;thickness_corrected_stress_range_mpa&quot;: 90,
-        &quot;cycles&quot;: 10000,
-        &quot;allowable_cycles&quot;: 982364.0743661216,
-        &quot;damage_per_histogram_period&quot;: 0.010179525352097776
-      }
-    ]
-  }
-}</pre></details>
+<table class="quantities"><thead><tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Bin 1</th><th scope="col">Unit</th></tr></thead><tbody>
+<tr><th scope="row">Stress range</th><td>S</td><td>90.00</td><td>MPa</td></tr>
+<tr><th scope="row">Corrected stress range</th><td>S′</td><td>90.00</td><td>MPa</td></tr>
+<tr><th scope="row">Applied cycles</th><td>n</td><td>1.000 × 10⁴</td><td>cycles</td></tr>
+<tr><th scope="row">Allowable cycles</th><td>N</td><td>9.824 × 10⁵</td><td>cycles</td></tr>
+<tr><th scope="row">Damage per period</th><td>n/N</td><td>0.01018</td><td>—</td></tr>
+</tbody></table></section>
+<p class="warnings">No warnings reported.</p>
 </article>
 <article class="basis">
 <div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft</span>
     <span>8b49b814748d &nbsp; / &nbsp; 2 of 2</span><span>provisional</span></div>
-<p class="id">sn_fatigue_life &nbsp; / &nbsp; Version 1.0.0</p>
-<section><h2>Method</h2>
-<p>log10 N = log10 a - m log10 S with the thickness correction S (t/t_ref)^k for t above t_ref; Palmgren-Miner sum, scaled linearly from the histogram period to the design life.</p></section>
-<section><h2>Standard and edition</h2>
-<p>Follows DNV-RP-C203 2011-10. A later edition (2024-10, amended 2025-10) exists and was not checked.</p></section>
+<section><h2>Calculation</h2>
+<ol><li><b>Thickness factor</b><span>F = max(1, 25 / 25)<sup>0.25</sup> = 1</span></li>
+<li><b>Curve coefficient</b><span>Use a₁ ≈ 7.161 × 10¹¹ from the unrounded first intercept for class F (stress in MPa).</span></li>
+<li><b>Slope change</b><span>S<sub>D</sub> = (7.161 × 10¹¹ / (1 × 10⁷))<sup>1/3</sup> = 41.53 MPa. Use m = 5 below this stress and 3 otherwise.</span></li>
+<li><b>Corrected range</b><span>S′ = 90 × 1 = 90 MPa</span></li>
+<li><b>Allowable cycles</b><span>N = 1 × 10⁷ × (90 / 41.53)<sup>−3</sup> = 9.824 × 10⁵ cycles</span></li>
+<li><b>Damage in bin</b><span>n/N = 1 × 10⁴ / (9.824 × 10⁵) = 0.01018</span></li>
+<li><b>Design damage</b><span>D = 0.01018 × 25 / 1 = 0.2545</span></li>
+<li><b>Damage ratio</b><span>D / D<sub>lim</sub> = 0.2545 / 1 = 0.2545 ≤ 1</span></li>
+<li><b>Fatigue life</b><span>L<sub>f</sub> = 1 × 1 / 0.01018 = 98.24 years</span></li></ol><p>Values shown are rounded. The calculation uses full precision.</p></section>
+<p class="reference"><b>Checked sections</b> Sec. 2.4, Table 2-1</p>
 <section><h2>Assumptions</h2>
-<ul><li>Compare these values with the source: thickness_mm read as 25 mm; stress_histogram.stress_range_mpa read as 90 MPa; stress_histogram.cycles read as 10000; histogram_period_years read as 1 years; design_life_years read as 25 years; allowable_damage read as 1. A wrong unit that still gives an ordinary size is not detected.</li><li>The stress ranges are already those the detail class calls for (nominal or hot-spot); no stress concentration factor is applied.</li><li>The histogram repeats unchanged over the design life.</li><li>Bins with zero cycles are omitted from the calculation and the low-cycle check.</li><li>The two slopes are continuous at the knee defined by the first segment. The reported log10_a2 is the rounded table value. For the second segment use N = N_knee (S / S_knee)^(-m2).</li><li>allowable_damage already includes the design fatigue factor.</li></ul></section>
+<ul><li>Check the input units against the source. A unit error can still give a plausible value.</li><li>The stress ranges are already those the detail class calls for (nominal or hot-spot); no stress concentration factor is applied.</li><li>The histogram repeats unchanged over the design life.</li><li>Bins with zero cycles are omitted from the calculation and the low-cycle check.</li><li>Both slopes meet at the knee set by the first segment. The second intercept is a rounded reference value.</li><li>Allowable damage already includes the design fatigue factor.</li></ul></section>
 <section><h2>Validity range</h2>
-<ul><li>Welded steel details other than tubular joints; the T curve and the 32 mm reference thickness are not covered.</li><li>Thickness 3 to 200 mm; stress range up to 1000 MPa; at least 1e4 allowable cycles per bin (input limits of this tool).</li><li>Ordinary ranges, outside which the result carries a unit warning: largest stress_range_mpa in stress_histogram 20 to 800 MPa; each stress_range_mpa below 1 MPa within 10 times of the next larger one.</li></ul></section>
-<section><h2>References</h2>
-<ul><li>DNV-RP-C203 (2011) Table 2-1 (S-N curve)</li><li>DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)</li><li>dnv-rp-c203 · 2011-10 · Sec. 2.4, Table 2-1</li></ul></section>
-<p class="source">Calculation source &nbsp; https://github.com/vamseeachanta/aceengineer-website/blob/main/mcp-server/tools/sn-fatigue-life.js</p>
+<ul><li>Welded steel details other than tubular joints; the T curve and the 32 mm reference thickness are not covered.</li><li>Thickness 3 to 200 mm; stress range up to 1000 MPa; at least 1e4 allowable cycles per bin (input limits of this tool).</li><li>Ordinary ranges, outside which the result carries a unit warning: largest stress range in stress histogram 20 to 800 MPa; each stress range below 1 MPa within 10 times of the next larger one.</li></ul></section>
+<section><h2>Review</h2>
+<div class="signoff"><div><b>Reviewer name</b> </div><div><b>Date</b> </div><div><b>Decision</b> </div><div><b>Comment</b> </div></div>
+<p class="digest">Result digest <code>sha256:8b49b814748d4d5166cea9442909fa8de4f518ec6c8727213403e192bb1fd0a3</code></p></section>
+<p class="source">Version 1.0.0 &nbsp; / &nbsp; https://github.com/vamseeachanta/aceengineer-website/blob/main/mcp-server/tools/sn-fatigue-life.js</p>
 </article>
 </main>
+<pre hidden id="result-data">{&quot;notice&quot;:&quot;Screening result. Verify with a qualified engineer before use.&quot;,&quot;tool&quot;:&quot;sn_fatigue_life&quot;,&quot;result&quot;:{&quot;pass_fail&quot;:&quot;PASS&quot;,&quot;miner_damage_over_design_life&quot;:0.2544881338024444,&quot;allowable_damage&quot;:1,&quot;fatigue_life_years&quot;:98.23640743661215,&quot;fatigue_life_basis&quot;:&quot;time for Miner damage to reach allowable_damage&quot;,&quot;sn_curve&quot;:{&quot;m1&quot;:3,&quot;log10_a1&quot;:11.855,&quot;m2&quot;:5,&quot;log10_a2&quot;:15.091,&quot;slope_change_cycles&quot;:10000000,&quot;thickness_exponent_k&quot;:0.25,&quot;reference_thickness_mm&quot;:25},&quot;bins&quot;:[{&quot;stress_range_mpa&quot;:90,&quot;thickness_corrected_stress_range_mpa&quot;:90,&quot;cycles&quot;:10000,&quot;allowable_cycles&quot;:982364.0743661216,&quot;damage_per_histogram_period&quot;:0.010179525352097776}]},&quot;warnings&quot;:[],&quot;method&quot;:{&quot;description&quot;:&quot;log10 N = log10 a - m log10 S with the thickness correction S (t/t_ref)^k for t above t_ref; Palmgren-Miner sum, scaled linearly from the histogram period to the design life.&quot;,&quot;limit_comparison&quot;:&quot;Verdicts and inclusive range checks treat a value within 1e-9 (relative) of its limit as at the limit, so that rounding in the arithmetic cannot change the verdict. The numbers themselves are not adjusted.&quot;,&quot;references&quot;:[&quot;DNV-RP-C203 (2011) Table 2-1 (S-N curve)&quot;,&quot;DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)&quot;],&quot;citations&quot;:[{&quot;code_id&quot;:&quot;dnv-rp-c203&quot;,&quot;publisher&quot;:&quot;DNV&quot;,&quot;revision&quot;:&quot;2011-10&quot;,&quot;section&quot;:&quot;Sec. 2.4, Table 2-1&quot;,&quot;wiki_path&quot;:&quot;wikis/engineering-standards/wiki/datasets/dnv-rp-c203-2011-sn/README.md&quot;,&quot;source_sibling&quot;:&quot;generic&quot;}],&quot;edition_basis&quot;:&quot;Follows DNV-RP-C203 2011-10. A later edition (2024-10, amended 2025-10) exists and was not checked.&quot;},&quot;assumptions&quot;:[&quot;Compare these values with the source: thickness_mm read as 25 mm; stress_histogram.stress_range_mpa read as 90 MPa; stress_histogram.cycles read as 10000; histogram_period_years read as 1 years; design_life_years read as 25 years; allowable_damage read as 1. A wrong unit that still gives an ordinary size is not detected.&quot;,&quot;The stress ranges are already those the detail class calls for (nominal or hot-spot); no stress concentration factor is applied.&quot;,&quot;The histogram repeats unchanged over the design life.&quot;,&quot;Bins with zero cycles are omitted from the calculation and the low-cycle check.&quot;,&quot;The two slopes are continuous at the knee defined by the first segment. The reported log10_a2 is the rounded table value. For the second segment use N = N_knee (S / S_knee)^(-m2).&quot;,&quot;allowable_damage already includes the design fatigue factor.&quot;],&quot;validity_range&quot;:[&quot;Welded steel details other than tubular joints; the T curve and the 32 mm reference thickness are not covered.&quot;,&quot;Thickness 3 to 200 mm; stress range up to 1000 MPa; at least 1e4 allowable cycles per bin (input limits of this tool).&quot;,&quot;Ordinary ranges, outside which the result carries a unit warning: largest stress_range_mpa in stress_histogram 20 to 800 MPa; each stress_range_mpa below 1 MPa within 10 times of the next larger one.&quot;],&quot;inputs&quot;:{&quot;detail_class&quot;:&quot;F&quot;,&quot;environment&quot;:&quot;air&quot;,&quot;thickness_mm&quot;:25,&quot;stress_histogram&quot;:[{&quot;stress_range_mpa&quot;:90,&quot;cycles&quot;:10000}],&quot;histogram_period_years&quot;:1,&quot;design_life_years&quot;:25,&quot;allowable_damage&quot;:1},&quot;input_hash&quot;:&quot;sha256:422c3462ed0822683ed6185ca1c94f0357c4c568521e59b167d36cead890aad2&quot;,&quot;code&quot;:{&quot;server&quot;:&quot;aceengineer 1.0.0&quot;,&quot;commit&quot;:null,&quot;source&quot;:&quot;https://github.com/vamseeachanta/aceengineer-website/blob/main/mcp-server/tools/sn-fatigue-life.js&quot;,&quot;ported_from&quot;:{&quot;package&quot;:&quot;digitalmodel&quot;,&quot;functions&quot;:[&quot;digitalmodel.fatigue.weld_fatigue_quickcheck.weld_fatigue_quickcheck&quot;]}},&quot;links&quot;:{&quot;calculator&quot;:&quot;https://www.aceengineer.com/calculators/fatigue-life-calculator.html&quot;,&quot;standards_page&quot;:&quot;https://www.aceengineer.com/standards/dnv-rp-c203-fatigue.html&quot;,&quot;server_page&quot;:&quot;https://www.aceengineer.com/mcp/&quot;},&quot;review&quot;:{&quot;status&quot;:&quot;provisional&quot;,&quot;digest&quot;:&quot;sha256:8b49b814748d4d5166cea9442909fa8de4f518ec6c8727213403e192bb1fd0a3&quot;,&quot;tool_version&quot;:&quot;1.0.0&quot;,&quot;reviewer&quot;:null,&quot;date&quot;:null,&quot;decision&quot;:null,&quot;change&quot;:null}}</pre>
 </body>
 </html>

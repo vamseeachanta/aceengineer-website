@@ -6,7 +6,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { readEnvelope, provisionalProblem, verifyRecord } = require('./mcp-review');
 const { loadTools } = require('../mcp-server/catalog');
-const { declaredUnit } = require('../mcp-server/unit-check');
+const labels = require('./mcp/report-labels');
+const { number, answer } = require('./mcp/report-answer');
+const steps = require('./mcp/report-steps');
 
 const catalog = new Map(loadTools().map(tool => [tool.name, tool]));
 const theme = fs.readFileSync(path.join(__dirname, '../assets/css/theme.css'), 'utf8');
@@ -36,105 +38,170 @@ function escape(value) {
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
 
-function label(key) {
-  return key.replace(/^pass_fail$/, 'Verdict').replaceAll('_', ' ').replace(/\b(smys|smts|maop|dnv|sn|bsee|utc|mpa|kpa|kn|pct)\b/g,
-    word => ({ mpa: 'MPa', kpa: 'kPa', kn: 'kN', pct: '%', sn: 'S-N' })[word] || word.toUpperCase())
-    .replace(/^./, letter => letter.toUpperCase());
-}
-
-function list(items) {
-  return items.length ? '<ul>' + items.map(item => `<li>${escape(item)}</li>`).join('') + '</ul>'
-    : '<p>None reported.</p>';
-}
-
 function section(title, body) {
   return `<section><h2>${escape(title)}</h2>\n${body}</section>`;
 }
 
-function table(rows) {
-  return '<table><tbody>\n' + rows.map(([name, value]) =>
-    `<tr><th scope="row">${escape(name)}</th><td>${escape(value)}</td></tr>`).join('\n') + '\n</tbody></table>';
+function notation(text) {
+  return escape(text).replace(/_([a-zA-Z0-9γ]+(?:,allow)?)/g, '<sub>$1</sub>')
+    .replace(/\^\(([^()]+)\)|\^([\d.]+)/g, '<sup>$1$2</sup>');
 }
 
-// Numeric inputs use the same units as the tool's own input check.
-function field(key, value, schema) {
-  const unit = declaredUnit(schema?.description);
-  const name = label(unit ? key.replace(/_(mpa|kpa|mm|m|kn|pct|years|hours|kg|deg|ft|in|psi|bbl)$/, '') : key);
-  if (value === null) return [name, 'Not reported'];
+// Translate identifiers in the tool's explanatory prose as well as its tables.
+const terms = {
+  alpha_U: 'material strength factor',
+  lease_owners_main: 'the current ownership file', source_sha256: 'the source checksum',
+  joined_records: 'the linked records', end_date: 'end date', end_basis: 'the reason for closure',
+};
+function prose(text) {
+  if (text.startsWith('Compare these values with the source:')) return 'Check the input units against the source. A unit error can still give a plausible value.';
+  if (text.startsWith('MAOP credits no external pressure')) return 'The pressure check takes the external pressure as zero.';
+  if (text.startsWith('The two slopes are continuous')) return 'Both slopes meet at the knee set by the first segment. The second intercept is a rounded reference value.';
+  if (text.startsWith('The 3 % for the system pressure test')) {
+    return 'For low safety class the test pressure must exceed incidental pressure by at least 3 %. Check waived or reduced tests separately. The tool takes no credit for a higher material strength factor during the test.';
+  }
+  return text.replace(/\b\w+_\w+\b/g, key => terms[key] || labels[key]?.[0].toLowerCase() || key.replaceAll('_', ' '))
+    .replace(/(^|\. )([a-z])/g, (_, start, c) => start + c.toUpperCase());
+}
+
+function list(items) {
+  return '<ul>' + items.map(item => `<li>${escape(prose(item))}</li>`).join('') + '</ul>';
+}
+
+function valueText(value, measured = true) {
+  if (value == null) return '—';
+  if (typeof value === 'number') return measured ? number(value, true) : String(value);
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
   if (Array.isArray(value)) {
-    if (value.length > 4 || value.some(item => typeof item === 'object')) {
-      return [unit ? `${name} (${unit})` : name, `${value.length} ${value.length === 1 ? 'entry' : 'entries'} in full data`];
+    if (value.length > 8 || value.some(v => typeof v === 'object')) {
+      return value.length + (value.length === 1 ? ' entry' : ' entries');
     }
-    value = value.join(', ');
+    return value.map(v => valueText(v, measured)).join(', ') || 'None';
   }
-  if (typeof value === 'object') {
-    const parts = Object.entries(value).map(([k, v]) => field(k, v, schema?.properties?.[k]).join(' '));
-    const text = parts.join(' · ');
-    return [name, text.length <= 150 ? text : `${parts.length} fields in full data`];
-  }
-  return [name, unit ? `${value} ${value === 1 && unit === 'years' ? 'year' : unit}` : value];
+  if (value === 'seawater_cp') return 'Seawater with cathodic protection';
+  return String(value).replaceAll('_', ' ');
 }
 
-function fields(data, schema) {
-  return Object.entries(data).map(([key, value]) => field(key, value, schema?.properties?.[key]));
+const lengths = new Set(['outside_diameter_m', 'wall_thickness_m', 'corrosion_allowance_m',
+  'coating_thickness_m', 'coated_diameter_m', 't1_m', 'outside_diameter_in', 'wall_thickness_in', 'pipe_diameter_in']);
+const counts = new Set(['anodes', 'windows', 'records', 'holdings', 'wells', 'trees', 'manifolds', 'risers']);
+
+function fields(data, group = '') {
+  return Object.entries(data).flatMap(([key, value]) => {
+    if (!Object.hasOwn(labels, key)) throw new Error(`Missing report label for ${key}.`);
+    const [name, symbol = '—', unit = '—'] = labels[key];
+    if (key === 'quotes' && value) {
+      return Object.entries(value).map(([item, quote]) => {
+        const unit = item === 'opex_per_boe' ? quote.currency + '/boe' : 'million ' + quote.currency;
+        return [`${labels[item][0]} (${quote.money_year})`, 'C', number(quote.value, true), unit];
+      });
+    }
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      return fields(value, key === 'limits' ? 'Limit curve · ' : '');
+    }
+    if (Array.isArray(value) && value.length > 8 && value.every(Number.isFinite)) {
+      const range = [Math.min(...value), Math.max(...value)].map(v => number(v, true)).join(' to ');
+      return [[group + name + ' (' + value.length + ' values)', symbol, range, unit]];
+    }
+    const mm = lengths.has(key) ? number(value * (unit === 'in' ? 25.4 : 1000), true) : '';
+    const measured = symbol !== '—' && !counts.has(unit);
+    return [[group + name, symbol, valueText(value, measured), unit, mm]];
+  });
 }
 
-// A wide series needs its own table. Keep the first rows on paper and all of them in the HTML.
-function series(title, headings, rows) {
-  const shown = rows.slice(0, 4);
+function table(rows, columns = ['Value']) {
+  const showLength = rows.some(row => row[4]);
+  const header = ['Quantity', 'Symbol', ...columns, 'Unit'];
+  if (showLength) header.push('In mm');
+  const style = columns.length > 1 ? 'comparison' : 'quantities';
+  return `<table class="${style}"><thead><tr>` + header.map(h => `<th scope="col">${escape(h)}</th>`).join('')
+    + '</tr></thead><tbody>\n' + rows.map(([name, symbol, value, unit, mm]) =>
+      `<tr><th scope="row">${escape(name)}</th><td>${notation(symbol)}</td>`
+      + [value].flat().map(v => `<td>${escape(v)}</td>`).join('') + `<td>${escape(unit)}</td>`
+      + (showLength ? `<td>${escape(mm)}</td>` : '') + '</tr>').join('\n') + '\n</tbody></table>';
+}
+
+function series(title, headings, rows, maxRows = 4) {
   const header = headings.map(h => `<th scope="col">${escape(h)}</th>`).join('');
-  const body = shown.map(row => '<tr>' + row.map(v => `<td>${escape(v ?? '—')}</td>`).join('') + '</tr>').join('\n');
-  const note = rows.length > shown.length ? `<p>First ${shown.length} of ${rows.length} rows. See full data in HTML.</p>` : '';
+  const body = rows.slice(0, maxRows).map(row => '<tr>' + row.map(v => `<td>${escape(v)}</td>`).join('') + '</tr>').join('\n');
+  const note = rows.length > maxRows ? `<p>First ${maxRows} of ${rows.length} rows. The saved result contains the full series.</p>` : '';
   return section(title, `<table class="series"><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table>${note}`);
 }
 
-function calculation(e, schema) {
-  const { result, inputs } = e;
-  const inputRows = fields(inputs, schema);
-  let resultRows;
-  let lead = '';
+// Compare like quantities down the page, with one column per bin or design code.
+function comparison(keys, items, headings) {
+  return table(keys.map(key => {
+    const [name, symbol = '—', unit = '—'] = labels[key];
+    return [name, symbol, items.map(item => valueText(item[key])), unit];
+  }), headings);
+}
+
+function calculation({ tool, inputs, result }) {
+  let given = inputs;
+  let totals = result;
   let detail = '';
-  if (e.tool === 'sn_fatigue_life') {
-    const { bins, ...totals } = result;
-    resultRows = fields(totals);
-    const life = result.fatigue_life_years == null ? 'not reported' : `${result.fatigue_life_years} years`;
-    lead = `${result.pass_fail} · Fatigue life ${life} · Design life ${inputs.design_life_years} years`;
-    detail = series('Stress histogram and damage', ['Range (MPa)', 'Corrected (MPa)', 'Cycles', 'Allowable cycles', 'Damage per period'],
-      bins.map(b => [b.stress_range_mpa, b.thickness_corrected_stress_range_mpa, b.cycles, b.allowable_cycles, b.damage_per_histogram_period]));
-  } else if (e.tool === 'bsee_lease_history') {
-    const { rows, holder_periods, holders_by_lease, source } = result;
+  if (tool === 'sn_fatigue_life') {
+    const { stress_histogram, ...settings } = inputs;
+    const { bins, fatigue_life_basis, allowable_damage, ...summary } = result;
+    given = settings;
+    totals = summary;
+    const keys = ['stress_range_mpa', 'thickness_corrected_stress_range_mpa', 'cycles', 'allowable_cycles', 'damage_per_histogram_period'];
+    const shown = bins.slice(0, 4);
+    const note = bins.length > shown.length ? `<p>First four of ${bins.length} occupied bins. Damage includes all bins.</p>` : '';
+    detail = section('Stress histogram and damage', comparison(keys, shown, shown.map((_, index) => 'Bin ' + (index + 1))) + note);
+  } else if (tool === 'bsee_lease_history') {
+    const { rows, holder_periods, holders_by_lease, row_count, holding_count, source } = result;
     const periods = holder_periods || holders_by_lease;
-    lead = (periods.length === 1 && periods[0].message) || `${result.row_count} lease records · Retrieved ${source.retrieved_utc}`;
-    resultRows = fields({ leases: result.leases, row_count: result.row_count, retrieved_utc: source.retrieved_utc.replace('T', ' ') });
-    if (result.holding_count != null) resultRows.push(['Holdings', result.holding_count]);
-    for (const p of periods.slice(0, 3)) resultRows.push([p.lease_number, p.status]);
-    detail = series('Lease records', ['Lease', 'Event', 'Event date', 'Status', 'Source file and record'],
-      rows.map(r => [r.lease_number, label(r.event), r.event_date, r.status, `${r.source_file} · ${r.source_record}`]));
-  } else {
-    resultRows = fields(result);
-    if (e.tool === 'pipe_pressure_containment_dnv' && inputs.design_pressure_mpa != null) {
-      lead = `Design pressure ${inputs.design_pressure_mpa} MPa · Maximum allowable operating pressure ${result.maop_mpa} MPa`;
-    }
+    totals = { row_count, ...(holding_count != null && { holding_count }), retrieved_utc: source.retrieved_utc.slice(0, 19).replace('T', ' ') };
+    if (periods.length === 1) totals.status = periods[0].status;
+    detail = series('Lease records', ['Lease', 'Event', 'Date', 'Status', 'BOEM file and record'],
+      rows.map(r => [r.lease_number, valueText(r.event), valueText(r.event_date), valueText(r.status),
+        `${path.basename(r.source_file)} · ${r.source_record}`]));
+  } else if (tool === 'pipe_wall_thickness') {
+    const { codes, why_they_differ, ...summary } = result;
+    given = Object.fromEntries(Object.entries(inputs).filter(([key]) => !key.startsWith('b31_')));
+    totals = summary;
+    const headings = codes.map(c => c.code);
+    const factors = codes.map(c => c.factors);
+    const keys = [...new Set(factors.flatMap(item => Object.keys(item)))];
+    detail = section('Supplied design factors', comparison(keys, factors, headings))
+      + section('Wall thickness by code', comparison(['pressure_design_thickness_mm', 'minimum_thickness_mm',
+        'nominal_thickness_mm', 'stress_basis_mpa', 'mill_undertolerance_applied'], codes, headings));
+  } else if (tool === 'bsee_production_lookup') {
+    totals = result.total;
+    detail = series('Production by year', ['Year', 'Oil (bbl)', 'Gas (Mcf)', 'Water (bbl)', 'Status'],
+      result.annual_production.map(r => [r.year, ...[r.oil_bbl, r.gas_mcf, r.water_bbl].map(v => number(v, true)), valueText(r.record_status)]));
+  } else if (tool === 'cost_scope_crosscheck') {
+    totals = result.summary;
+  } else if (tool === 'cost_escalation_factor') {
+    const { source, ...summary } = result;
+    totals = summary;
   }
-  return `${lead ? `<p class="lead">${escape(lead)}</p>` : ''}
-<div class="pair">
-${section('Inputs supplied by the user', table(inputRows))}
-${section('Tool result', table(resultRows))}
+  const supplied = fields(given);
+  const calculated = fields(totals);
+  const dense = supplied.length + calculated.length > 21 || tool === 'cost_scope_crosscheck' || tool === 'pipe_wall_thickness';
+  return `<div class="${dense ? 'pair' : 'tables'}">
+${section('Inputs supplied by the user', table(supplied))}
+${section('Results', table(calculated))}
 </div>
 ${detail}`;
 }
 
 function reviewBlock(review) {
-  const lines = [
-    `<p><b>Decision</b> ${escape(review.decision ?? 'Pending')} &nbsp; <b>Reviewer</b> ${escape(review.reviewer ?? '—')} &nbsp; <b>Date</b> ${escape(review.date ?? '—')}</p>`,
-  ];
-  if (review.reason) lines.push(`<p><b>Reason</b> ${escape(review.reason)}</p>`);
+  const lines = ['<div class="signoff">' + [
+    ['Reviewer name', review.reviewer], ['Date', review.date], ['Decision', review.decision], ['Comment', review.reason],
+  ].map(([name, value]) => `<div><b>${name}</b> ${escape(value ?? '')}</div>`).join('') + '</div>'];
   if (review.change) {
     lines.push('<p><b>Changes</b> Original → revised</p>');
-    lines.push(table(review.change.map(({ field, from, to }) => [field, `${from} → ${to}`])));
+    lines.push(table(review.change.map(({ field, from, to }) => {
+      const [, ...path] = field.split('.');
+      const key = path.at(-1);
+      const [name, symbol = '—', unit = '—'] = labels[key] || [prose(field)];
+      return [name, symbol, `${valueText(from)} → ${valueText(to)}`, unit];
+    })));
   }
-  lines.push(`<p>Result digest <code>${escape(review.digest)}</code></p>`);
-  if (review.record_digest) lines.push(`<p>Record digest <code>${escape(review.record_digest)}</code></p>`);
+  lines.push(`<p class="digest">Result digest <code>${escape(review.digest)}</code></p>`);
+  if (review.record_digest) lines.push(`<p class="digest">Record digest <code>${escape(review.record_digest)}</code></p>`);
   return section('Review', lines.join('\n'));
 }
 
@@ -147,17 +214,48 @@ function suppliedNotice({ inputs, result }) {
   return `<p class="notice">This calculation uses values supplied by the user${origin}. AceEngineer has not checked those values.</p>`;
 }
 
+function basis({ tool, method }) {
+  if (method.edition_basis) {
+    const [used, later] = method.edition_basis.split(' A later edition ');
+    const standards = [...new Set((method.citations || []).map(c => c.code_id.toUpperCase()
+      .replace(/^API-RP-/, 'API RP ').replace(/^PIANC-/, 'PIANC ').replace(/^ASME-B31-/, 'ASME B31.')))];
+    const cited = used.startsWith('The edition was not established') && standards.length ? standards.join(', ') + '. ' : '';
+    return `<p class="edition">${escape(cited + used)}${later ? ' <strong>A later edition ' + escape(later) + '</strong>' : ''}</p>`;
+  }
+  if (tool === 'sling_tension') return '<p class="edition">Static equilibrium only. No lifting standard or rating factor is applied.</p>';
+  if (tool === 'bsee_lease_history') return '<p class="edition">BOEM serial register and lease records. No design standard applies.</p>';
+  return '<p class="edition">The tool specifies no standard edition.</p>';
+}
+
+function methodBlock({ tool, inputs, result, method }) {
+  if (!Object.hasOwn(steps, tool)) {
+    const description = method.description.split(' holders_as_of is deprecated')[0];
+    return section('Method', `<p>${escape(prose(description))}</p><p>Calculation steps are not written out for this tool.</p>`);
+  }
+  const rows = steps[tool](inputs, result).map(([name, equation]) =>
+    `<li><b>${escape(name)}</b><span>${notation(equation)}</span></li>`);
+  return section('Calculation', `<ol>${rows.join('\n')}</ol><p>Values shown are rounded. The calculation uses full precision.</p>`);
+}
+
+function references({ tool, method }) {
+  // The worked calculations already name the checked edition beside the verdict.
+  if (tool === 'sling_tension') return '';
+  if (tool === 'sn_fatigue_life' || tool === 'pipe_pressure_containment_dnv') {
+    const cite = method.citations?.find(c => c.revision);
+    if (cite) return `<p class="reference"><b>Checked sections</b> ${escape(cite.section)}</p>`;
+  }
+  return section('References', list([...new Set(method.references)]));
+}
+
 function renderReport(text) {
   const e = checkedResult(text);
-  const { tool, review, method } = e;
-  const definition = catalog.get(tool);
-  const title = definition?.title || label(tool);
-  const references = [...method.references];
-  for (const cite of method.citations || []) {
-    references.push([cite.code_id, cite.revision, cite.section, cite.note].filter(Boolean).join(' · '));
-  }
+  const { tool, review } = e;
+  if (!catalog.has(tool)) throw new Error('The saved tool is not in the report catalog.');
+  const title = catalog.get(tool).title
+    .replace(/ \((?:DNV-[^)]+|API RP 1111|PIANC WG33|static equilibrium)\)$/, '');
   const stamp = page => `<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft</span>
     <span>${escape(review.digest.slice(7, 19))} &nbsp; / &nbsp; ${page} of 2</span><span>${escape(review.status)}</span></div>`;
+  const compact = ['sn_fatigue_life', 'pipe_wall_thickness', 'cost_scope_crosscheck'].includes(tool) || e.warnings.length > 1;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -172,28 +270,27 @@ ${styles}</style>
 </head>
 <body>
 <main>
-<article>
+<article${compact ? ' class="compact"' : ''}>
 ${stamp(1)}
 <h1>${escape(title)}</h1>
+<p class="lead">${escape(answer(e))}</p>
+${basis(e)}
 <p class="notice">${escape(e.notice)} AceEngineer does not certify this result.</p>
 ${suppliedNotice(e)}
-${calculation(e, definition?.inputSchema)}
-${section('Warnings', list(e.warnings))}
-${reviewBlock(review)}
-<details><summary>Full data for inputs and results</summary>
-<pre>${escape(JSON.stringify({ inputs: e.inputs, result: e.result }, null, 2))}</pre></details>
+${calculation(e)}
+${e.warnings.length ? section('Warnings', list(e.warnings)) : '<p class="warnings">No warnings reported.</p>'}
 </article>
 <article class="basis">
 ${stamp(2)}
-<p class="id">${escape(tool)} &nbsp; / &nbsp; Version ${escape(review.tool_version)}</p>
-${section('Method', `<p>${escape(method.description)}</p>`)}
-${section('Standard and edition', `<p>${escape(method.edition_basis || 'The tool does not specify a standard edition.')}</p>`)}
+${methodBlock(e)}
+${references(e)}
 ${section('Assumptions', list(e.assumptions))}
 ${section('Validity range', list(e.validity_range))}
-${section('References', list(references))}
-<p class="source">Calculation source &nbsp; ${escape(e.code.source)}</p>
+${reviewBlock(review)}
+<p class="source">Version ${escape(review.tool_version)} &nbsp; / &nbsp; ${escape(e.code.source)}</p>
 </article>
 </main>
+<pre hidden id="result-data">${escape(JSON.stringify(e))}</pre>
 </body>
 </html>
 `;

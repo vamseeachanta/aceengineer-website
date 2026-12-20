@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>Pipe pressure containment (DNV-ST-F101) · Draft calculation report</title>
+<title>Pipe pressure containment · Draft calculation report</title>
 <style>
 :root {
   --navy:      #0b3d5c;
@@ -40,10 +40,10 @@ body {
 article {
   max-width: 55rem;
   margin: 1.5rem auto;
-  padding: 4%;
+  padding: min(4%, 3rem);
   background: var(--bg);
 }
-.stamp, h1, h2, table, .id, .source, summary { font-family: var(--font-ui); }
+.stamp, h1, h2, table, .edition, .source, .digest, .signoff, ol { font-family: var(--font-ui); }
 .stamp {
   display: flex;
   justify-content: space-between;
@@ -57,44 +57,65 @@ article {
   letter-spacing: .12em;
   font-size: .85em;
 }
-.stamp span:last-child { color: var(--navy); }
-h1, h2, b { color: var(--navy); }
-h1 { text-wrap: balance; font-size: 1.9em; line-height: 1.1; margin: .3em 0 .6em; }
+.stamp span:last-child, h1, h2, b { color: var(--navy); }
+h1 { text-wrap: balance; font-size: 1.9em; line-height: 1.1; margin: .3em 0 .45em; }
 h2 {
-  font-size: 1em;
-  margin: 1.05em 0 .45em;
+  font-size: 1.08em;
+  margin: 1.1em 0 .35em;
   border-bottom: 2px solid var(--teal-deep);
   padding-bottom: .25em;
   break-after: avoid;
 }
-p, ul { margin: .4em 0; }
-ul { padding-left: 1.25em; }
+p, ul, ol { margin: .5em 0; }
+ul, ol { padding-left: 1.25em; }
 li { margin-bottom: .25em; }
 li::marker { color: var(--teal-deep); }
-.notice { padding: .6em .85em; border-left: 4px solid var(--navy); background: var(--tint); }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; }
+ol { font-variant-numeric: tabular-nums; }
+ol li { padding: .25em 0; border-bottom: 1px solid var(--hairline); }
+ol b { display: inline-block; width: 10.8em; }
+sub, sup { line-height: 0; }
+.lead { color: var(--navy); font: bold 1.15em/1.4 var(--font-ui); }
+.edition { line-height: 1.45; }
+.edition strong { display: block; color: var(--warning-deep); }
+.notice { padding: .55em .8em; border-left: 3px solid var(--navy); background: var(--tint); }
+.reference, .warnings, .notice { font-size: .96em; }
+.warnings { margin-top: 1em; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5em; }
 section { min-width: 0; }
 table {
   width: 100%;
-  table-layout: fixed;
   border-collapse: collapse;
-  font-size: .92em;
+  font-size: .94em;
   font-variant-numeric: tabular-nums;
 }
-th, td { padding: .33em .15em; border-bottom: 1px solid var(--hairline); vertical-align: top; }
-th { color: var(--muted); text-align: left; font-weight: normal; width: 49%; }
-td { text-align: right; }
-code, pre { font: .87em var(--font-mono); white-space: pre-wrap; }
-.id { font-weight: bold; color: var(--navy); }
-.source { margin-top: 1em; font-size: .85em; color: var(--muted); }
-summary { color: var(--navy); margin-top: 1em; cursor: pointer; }
-.lead { text-wrap: balance; color: var(--navy); font: bold 1.06em/1.4 var(--font-ui); margin: 1em 0 0; }
-.series th, .series td { width: auto; text-align: left; padding-right: .5em; }
-.series th:last-child { width: 27%; }
+th, td { padding: .37em .3em; border-bottom: 1px solid var(--hairline); vertical-align: top; text-align: left; }
+th { text-align: left; font-weight: normal; }
+thead th { font-weight: bold; color: var(--muted); }
+.quantities th:first-child { width: 42%; }
+.quantities td:nth-child(2) { width: 13%; }
+.quantities :is(th, td):nth-child(3), .quantities :is(th, td):nth-child(5) { text-align: right; }
+.quantities :is(th, td):nth-child(4) { width: 12%; padding-left: 1.3em; }
+.quantities :is(th, td):nth-child(5) { width: 13%; }
+.series th, .series td { text-align: left; }
+.series th:last-child { width: 37%; }
+.comparison :is(th, td):nth-child(n+3):not(:last-child) { text-align: right; white-space: nowrap; }
+.comparison :is(th, td):last-child { padding-left: 1em; }
+.pair table { font-size: .89em; }
+.pair .quantities th:first-child { width: 37%; }
+.pair thead th { white-space: nowrap; }
+.pair .quantities :is(th, td):nth-child(4) { padding-left: .4em; }
+.signoff { display: grid; grid-template-columns: 2fr 1fr 1.5fr; gap: 0 1.4em; }
+.signoff div { min-height: 14mm; border-bottom: 1px solid var(--muted); padding-top: .3em; }
+.signoff div:last-child { grid-column: 1 / -1; min-height: 22mm; }
+.signoff b { display: block; margin-bottom: .25em; }
+.digest, .source { margin-top: 1em; font-size: .85em; color: var(--muted); }
+code { font: 1em var(--font-mono); }
 @media screen and (max-width: 680px) {
   .pair { display: block; }
   article { margin: 0 0 1em; }
   .stamp { font-size: .73em; }
+  table { font-size: .8em; }
+  .quantities :is(th, td):nth-child(4) { padding-left: .25em; }
 }
 @page { margin: 13mm 14mm; }
 @media print {
@@ -102,10 +123,14 @@ summary { color: var(--navy); margin-top: 1em; cursor: pointer; }
   article { margin: 0; max-width: none; padding: 0; }
   article + article { break-before: page; }
   tr, li, p, section { break-inside: avoid; }
-  details { display: none; }
-  .basis { font-size: 9.5pt; line-height: 1.17; }
-  .basis h2 { margin: .8em 0 .3em; }
-  .basis li { margin-bottom: .2em; }
+  [hidden] { display: none; }
+  .compact :is(td, th) { padding-block: .17em; }
+  .compact h2 { margin-top: .8em; }
+  .compact .pair { grid-template-columns: 1.2fr 1fr; }
+  .compact .pair :is(td, th) { padding-block: .12em; }
+  .basis { font-size: 9.5pt; line-height: 1.21; }
+  .basis h2 { margin: .85em 0 .35em; }
+  .basis li { margin-bottom: .18em; }
 }
 </style>
 </head>
@@ -114,84 +139,64 @@ summary { color: var(--navy); margin-top: 1em; cursor: pointer; }
 <article>
 <div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft</span>
     <span>28ba35c61348 &nbsp; / &nbsp; 1 of 2</span><span>provisional</span></div>
-<h1>Pipe pressure containment (DNV-ST-F101)</h1>
+<h1>Pipe pressure containment</h1>
+<p class="lead">The 25 MPa design pressure is within the maximum allowable operating pressure of 30.4 MPa (ratio 0.8224).</p>
+<p class="edition">Follows DNV-OS-F101 2013-10. <strong>A later edition (DNV-ST-F101 2021-08, amended 2021-12) exists and was not checked.</strong></p>
 <p class="notice">Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.</p>
 
-<p class="lead">Design pressure 25 MPa · Maximum allowable operating pressure 30.398984860697162 MPa</p>
-<div class="pair">
+<div class="tables">
 <section><h2>Inputs supplied by the user</h2>
-<table><tbody>
-<tr><th scope="row">Outside diameter</th><td>0.3239 m</td></tr>
-<tr><th scope="row">Wall thickness</th><td>0.01905 m</td></tr>
-<tr><th scope="row">SMYS</th><td>448 MPa</td></tr>
-<tr><th scope="row">SMTS</th><td>531 MPa</td></tr>
-<tr><th scope="row">Safety class</th><td>normal</td></tr>
-<tr><th scope="row">Fabrication tolerance</th><td>12.5 percent of nominal wall</td></tr>
-<tr><th scope="row">Corrosion allowance</th><td>0.003 m</td></tr>
-<tr><th scope="row">Design pressure</th><td>25 MPa</td></tr>
+<table class="quantities"><thead><tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Value</th><th scope="col">Unit</th><th scope="col">In mm</th></tr></thead><tbody>
+<tr><th scope="row">Outside diameter</th><td>D</td><td>0.3239</td><td>m</td><td>323.9</td></tr>
+<tr><th scope="row">Nominal wall thickness</th><td>t</td><td>0.01905</td><td>m</td><td>19.05</td></tr>
+<tr><th scope="row">Specified minimum yield strength</th><td>SMYS</td><td>448.0</td><td>MPa</td><td></td></tr>
+<tr><th scope="row">Specified minimum tensile strength</th><td>SMTS</td><td>531.0</td><td>MPa</td><td></td></tr>
+<tr><th scope="row">Safety class</th><td>—</td><td>normal</td><td>—</td><td></td></tr>
+<tr><th scope="row">Negative wall tolerance</th><td>δ</td><td>12.50</td><td>%</td><td></td></tr>
+<tr><th scope="row">Corrosion allowance</th><td>t<sub>corr</sub></td><td>0.003000</td><td>m</td><td>3.000</td></tr>
+<tr><th scope="row">Design pressure</th><td>p<sub>d</sub></td><td>25.00</td><td>MPa</td><td></td></tr>
 </tbody></table></section>
-<section><h2>Tool result</h2>
-<table><tbody>
-<tr><th scope="row">Burst resistance MPa</th><td>43.761466635913806</td></tr>
-<tr><th scope="row">MAOP MPa</th><td>30.398984860697162</td></tr>
-<tr><th scope="row">T1 m</th><td>0.01366875</td></tr>
-<tr><th scope="row">F cb MPa</th><td>430.08</td></tr>
-<tr><th scope="row">Gamma sc</th><td>1.138</td></tr>
-<tr><th scope="row">Resistance factor</th><td>1.138</td></tr>
-<tr><th scope="row">Governing limit</th><td>pressure_containment</td></tr>
-<tr><th scope="row">D over t</th><td>17.00262467191601</td></tr>
-<tr><th scope="row">Design pressure to MAOP</th><td>0.8223958831047181</td></tr>
-<tr><th scope="row">Design pressure within MAOP</th><td>true</td></tr>
+<section><h2>Results</h2>
+<table class="quantities"><thead><tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Value</th><th scope="col">Unit</th><th scope="col">In mm</th></tr></thead><tbody>
+<tr><th scope="row">Burst resistance</th><td>p<sub>b</sub></td><td>43.76</td><td>MPa</td><td></td></tr>
+<tr><th scope="row">Maximum allowable operating pressure</th><td>MAOP</td><td>30.40</td><td>MPa</td><td></td></tr>
+<tr><th scope="row">Minimum wall after corrosion</th><td>t<sub>1</sub></td><td>0.01367</td><td>m</td><td>13.67</td></tr>
+<tr><th scope="row">Characteristic burst strength</th><td>f<sub>cb</sub></td><td>430.1</td><td>MPa</td><td></td></tr>
+<tr><th scope="row">Safety class factor</th><td>γ<sub>SC</sub></td><td>1.138</td><td>—</td><td></td></tr>
+<tr><th scope="row">Governing resistance factor</th><td>k</td><td>1.138</td><td>—</td><td></td></tr>
+<tr><th scope="row">Governing criterion</th><td>—</td><td>pressure containment</td><td>—</td><td></td></tr>
+<tr><th scope="row">Diameter to wall thickness ratio</th><td>D/t</td><td>17.00</td><td>—</td><td></td></tr>
+<tr><th scope="row">Design pressure ratio</th><td>p<sub>d</sub>/MAOP</td><td>0.8224</td><td>—</td><td></td></tr>
+<tr><th scope="row">Design pressure within limit</th><td>—</td><td>Yes</td><td>—</td><td></td></tr>
 </tbody></table></section>
 </div>
 
-<section><h2>Warnings</h2>
-<p>None reported.</p></section>
-<section><h2>Review</h2>
-<p><b>Decision</b> Pending &nbsp; <b>Reviewer</b> — &nbsp; <b>Date</b> —</p>
-<p>Result digest <code>sha256:28ba35c613487d6a365d20dc9a04b7c6daf7cae904bb0ed5e141e52abe75985d</code></p></section>
-<details><summary>Full data for inputs and results</summary>
-<pre>{
-  &quot;inputs&quot;: {
-    &quot;outside_diameter_m&quot;: 0.3239,
-    &quot;wall_thickness_m&quot;: 0.01905,
-    &quot;smys_mpa&quot;: 448,
-    &quot;smts_mpa&quot;: 531,
-    &quot;safety_class&quot;: &quot;normal&quot;,
-    &quot;fabrication_tolerance_pct&quot;: 12.5,
-    &quot;corrosion_allowance_m&quot;: 0.003,
-    &quot;design_pressure_mpa&quot;: 25
-  },
-  &quot;result&quot;: {
-    &quot;burst_resistance_mpa&quot;: 43.761466635913806,
-    &quot;maop_mpa&quot;: 30.398984860697162,
-    &quot;t1_m&quot;: 0.01366875,
-    &quot;f_cb_mpa&quot;: 430.08,
-    &quot;gamma_sc&quot;: 1.138,
-    &quot;resistance_factor&quot;: 1.138,
-    &quot;governing_limit&quot;: &quot;pressure_containment&quot;,
-    &quot;d_over_t&quot;: 17.00262467191601,
-    &quot;design_pressure_to_maop&quot;: 0.8223958831047181,
-    &quot;design_pressure_within_maop&quot;: true
-  }
-}</pre></details>
+<p class="warnings">No warnings reported.</p>
 </article>
 <article class="basis">
 <div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft</span>
     <span>28ba35c61348 &nbsp; / &nbsp; 2 of 2</span><span>provisional</span></div>
-<p class="id">pipe_pressure_containment_dnv &nbsp; / &nbsp; Version 1.0.0</p>
-<section><h2>Method</h2>
-<p>Burst resistance p_b(t1) = 2 t1 / (D - t1) f_cb 2 / sqrt(3), with t1 = t (1 - tol/100) - t_corr, f_cb = min(f_y, f_u / 1.15), f_y = (SMYS - f_temp) alpha_U, f_u = (SMTS - f_temp) alpha_U and alpha_U = 0.96. MAOP = p_b / (gamma_inc gamma_m k) with gamma_inc = 1.1, gamma_m = 1.15 and k = gamma_SC for the normal and high classes. For the low class k = 1.03 gamma_SC, because the system pressure test governs.</p></section>
-<section><h2>Standard and edition</h2>
-<p>Follows DNV-OS-F101 2013-10. A later edition (DNV-ST-F101 2021-08, amended 2021-12) exists and was not checked.</p></section>
+<section><h2>Calculation</h2>
+<ol><li><b>Diameter ratio</b><span>D/t = 323.9 / 19.05 = 17</span></li>
+<li><b>Minimum wall</b><span>t₁ = t (1 − δ/100) − t<sub>corr</sub> = 19.05 × (1 − 12.5/100) − 3 = 13.67 mm</span></li>
+<li><b>Yield strength</b><span>f<sub>y</sub> = 0.96 × (448 − 0) = 430.1 MPa</span></li>
+<li><b>Tensile strength</b><span>f<sub>u</sub> = 0.96 × (531 − 0) = 509.8 MPa</span></li>
+<li><b>Burst strength</b><span>f<sub>cb</sub> = min(f<sub>y</sub>, f<sub>u</sub> / 1.15) = min(430.1, 509.8 / 1.15) = 430.1 MPa</span></li>
+<li><b>Burst resistance</b><span>p<sub>b</sub> = [2 × 13.67 / (323.9 − 13.67)] × 430.1 × 2/√3 = 43.76 MPa</span></li>
+<li><b>Resistance factor</b><span>k = γ<sub>SC</sub> = 1.138</span></li>
+<li><b>Operating limit</b><span>MAOP = p<sub>b</sub> / (γ<sub>inc</sub> × γ<sub>m</sub> × k) = 43.76 / (1.10 × 1.15 × 1.138) = 30.4 MPa</span></li>
+<li><b>Pressure ratio</b><span>p<sub>d</sub> / MAOP = 25 / 30.4 = 0.8224 ≤ 1</span></li></ol><p>Values shown are rounded. The calculation uses full precision.</p></section>
+<p class="reference"><b>Checked sections</b> Sec. 5 B200, C200, C300 and D200, equations (5.4) to (5.9), Tables 5-2, 5-3, 5-4, 5-6 and 5-9; Sec. 3, Table 3-1</p>
 <section><h2>Assumptions</h2>
-<ul><li>Compare these values with the source: outside_diameter_m read as 0.3239 m; wall_thickness_m read as 0.01905 m; smys_mpa read as 448 MPa; smts_mpa read as 531 MPa; fabrication_tolerance_pct read as 12.5 percent of nominal wall; corrosion_allowance_m read as 0.003 m; design_pressure_mpa read as 25 MPa. A wrong unit that still gives an ordinary size is not detected.</li><li>MAOP credits no external pressure: it is the internal pressure at which gamma_inc p_d equals p_b / (gamma_m k) with p_e = 0.</li><li>alpha_U = 0.96 applies to both SMYS and SMTS. The factors are the digitalmodel module constants.</li><li>The 3 % for the system pressure test is the minimum increase stated for the low class. The material strength factor of 1.00 that the edition allows for the test itself is not credited. A system test that was waived or held at a lower pressure needs its own check.</li><li>The tool does not check collapse, propagating buckling, combined loading or the mill pressure test.</li></ul></section>
+<ul><li>Check the input units against the source. A unit error can still give a plausible value.</li><li>The pressure check takes the external pressure as zero.</li><li>Material strength factor = 0.96 applies to both SMYS and SMTS. The factors are the digitalmodel module constants.</li><li>For low safety class the test pressure must exceed incidental pressure by at least 3 %. Check waived or reduced tests separately. The tool takes no credit for a higher material strength factor during the test.</li><li>The tool does not check collapse, propagating buckling, combined loading or the mill pressure test.</li></ul></section>
 <section><h2>Validity range</h2>
-<ul><li>Steel pipe with D &gt; 2t, SMTS &gt;= SMYS and a positive wall after tolerance and corrosion allowance.</li><li>Tool limits are 0.01 to 5 m outside diameter, 0.001 to 0.25 m wall thickness, 1 to 2000 MPa for each strength, 0 to 50 % fabrication tolerance, 0 to 0.05 m corrosion allowance, 0 to 500 MPa de-rating and 0 to 200 MPa design pressure.</li><li>Ordinary ranges, outside which the result carries a unit warning: outside_diameter_m 0.02 to 2.1 m; wall_thickness_m 0.0015 to 0.1 m; smys_mpa 170 to 1100 MPa; smts_mpa 300 to 1300 MPa; design_pressure_mpa 0.1 to 140 MPa; fabrication_tolerance_pct 1 to 20 percent; design_pressure_mpa zero, above 15 MPa or at least 20 % of the MAOP.</li></ul></section>
-<section><h2>References</h2>
-<ul><li>DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop</li><li>dnv-os-f101 · 2013-10 · Sec. 5 B200, C200, C300 and D200, equations (5.4) to (5.9), Tables 5-2, 5-3, 5-4, 5-6 and 5-9; Sec. 3, Table 3-1 · Checked against the October 2013 edition of DNV-OS-F101, the earlier number of DNV-ST-F101. That edition calls the normal class medium.</li><li>dnv-st-f101 · 5 (pressure containment) · The standard now in force. Its text was not checked for this tool.</li></ul></section>
-<p class="source">Calculation source &nbsp; https://github.com/vamseeachanta/aceengineer-website/blob/main/mcp-server/tools/pipe-pressure-containment-dnv.js</p>
+<ul><li>Steel pipe with D &gt; 2t, SMTS &gt;= SMYS and a positive wall after tolerance and corrosion allowance.</li><li>Tool limits are 0.01 to 5 m outside diameter, 0.001 to 0.25 m wall thickness, 1 to 2000 MPa for each strength, 0 to 50 % fabrication tolerance, 0 to 0.05 m corrosion allowance, 0 to 500 MPa de-rating and 0 to 200 MPa design pressure.</li><li>Ordinary ranges, outside which the result carries a unit warning: outside diameter 0.02 to 2.1 m; nominal wall thickness 0.0015 to 0.1 m; specified minimum yield strength 170 to 1100 MPa; specified minimum tensile strength 300 to 1300 MPa; design pressure 0.1 to 140 MPa; negative wall tolerance 1 to 20 percent; design pressure zero, above 15 MPa or at least 20 % of the MAOP.</li></ul></section>
+<section><h2>Review</h2>
+<div class="signoff"><div><b>Reviewer name</b> </div><div><b>Date</b> </div><div><b>Decision</b> </div><div><b>Comment</b> </div></div>
+<p class="digest">Result digest <code>sha256:28ba35c613487d6a365d20dc9a04b7c6daf7cae904bb0ed5e141e52abe75985d</code></p></section>
+<p class="source">Version 1.0.0 &nbsp; / &nbsp; https://github.com/vamseeachanta/aceengineer-website/blob/main/mcp-server/tools/pipe-pressure-containment-dnv.js</p>
 </article>
 </main>
+<pre hidden id="result-data">{&quot;notice&quot;:&quot;Screening result. Verify with a qualified engineer before use.&quot;,&quot;tool&quot;:&quot;pipe_pressure_containment_dnv&quot;,&quot;result&quot;:{&quot;burst_resistance_mpa&quot;:43.761466635913806,&quot;maop_mpa&quot;:30.398984860697162,&quot;t1_m&quot;:0.01366875,&quot;f_cb_mpa&quot;:430.08,&quot;gamma_sc&quot;:1.138,&quot;resistance_factor&quot;:1.138,&quot;governing_limit&quot;:&quot;pressure_containment&quot;,&quot;d_over_t&quot;:17.00262467191601,&quot;design_pressure_to_maop&quot;:0.8223958831047181,&quot;design_pressure_within_maop&quot;:true},&quot;warnings&quot;:[],&quot;method&quot;:{&quot;description&quot;:&quot;Burst resistance p_b(t1) = 2 t1 / (D - t1) f_cb 2 / sqrt(3), with t1 = t (1 - tol/100) - t_corr, f_cb = min(f_y, f_u / 1.15), f_y = (SMYS - f_temp) alpha_U, f_u = (SMTS - f_temp) alpha_U and alpha_U = 0.96. MAOP = p_b / (gamma_inc gamma_m k) with gamma_inc = 1.1, gamma_m = 1.15 and k = gamma_SC for the normal and high classes. For the low class k = 1.03 gamma_SC, because the system pressure test governs.&quot;,&quot;limit_comparison&quot;:&quot;Verdicts and inclusive range checks treat a value within 1e-9 (relative) of its limit as at the limit, so that rounding in the arithmetic cannot change the verdict. The numbers themselves are not adjusted.&quot;,&quot;references&quot;:[&quot;DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop&quot;],&quot;citations&quot;:[{&quot;code_id&quot;:&quot;dnv-os-f101&quot;,&quot;publisher&quot;:&quot;DNV&quot;,&quot;revision&quot;:&quot;2013-10&quot;,&quot;section&quot;:&quot;Sec. 5 B200, C200, C300 and D200, equations (5.4) to (5.9), Tables 5-2, 5-3, 5-4, 5-6 and 5-9; Sec. 3, Table 3-1&quot;,&quot;note&quot;:&quot;Checked against the October 2013 edition of DNV-OS-F101, the earlier number of DNV-ST-F101. That edition calls the normal class medium.&quot;},{&quot;code_id&quot;:&quot;dnv-st-f101&quot;,&quot;publisher&quot;:&quot;DNV&quot;,&quot;revision&quot;:null,&quot;section&quot;:&quot;5 (pressure containment)&quot;,&quot;note&quot;:&quot;The standard now in force. Its text was not checked for this tool.&quot;}],&quot;edition_basis&quot;:&quot;Follows DNV-OS-F101 2013-10. A later edition (DNV-ST-F101 2021-08, amended 2021-12) exists and was not checked.&quot;},&quot;assumptions&quot;:[&quot;Compare these values with the source: outside_diameter_m read as 0.3239 m; wall_thickness_m read as 0.01905 m; smys_mpa read as 448 MPa; smts_mpa read as 531 MPa; fabrication_tolerance_pct read as 12.5 percent of nominal wall; corrosion_allowance_m read as 0.003 m; design_pressure_mpa read as 25 MPa. A wrong unit that still gives an ordinary size is not detected.&quot;,&quot;MAOP credits no external pressure: it is the internal pressure at which gamma_inc p_d equals p_b / (gamma_m k) with p_e = 0.&quot;,&quot;alpha_U = 0.96 applies to both SMYS and SMTS. The factors are the digitalmodel module constants.&quot;,&quot;The 3 % for the system pressure test is the minimum increase stated for the low class. The material strength factor of 1.00 that the edition allows for the test itself is not credited. A system test that was waived or held at a lower pressure needs its own check.&quot;,&quot;The tool does not check collapse, propagating buckling, combined loading or the mill pressure test.&quot;],&quot;validity_range&quot;:[&quot;Steel pipe with D &gt; 2t, SMTS &gt;= SMYS and a positive wall after tolerance and corrosion allowance.&quot;,&quot;Tool limits are 0.01 to 5 m outside diameter, 0.001 to 0.25 m wall thickness, 1 to 2000 MPa for each strength, 0 to 50 % fabrication tolerance, 0 to 0.05 m corrosion allowance, 0 to 500 MPa de-rating and 0 to 200 MPa design pressure.&quot;,&quot;Ordinary ranges, outside which the result carries a unit warning: outside_diameter_m 0.02 to 2.1 m; wall_thickness_m 0.0015 to 0.1 m; smys_mpa 170 to 1100 MPa; smts_mpa 300 to 1300 MPa; design_pressure_mpa 0.1 to 140 MPa; fabrication_tolerance_pct 1 to 20 percent; design_pressure_mpa zero, above 15 MPa or at least 20 % of the MAOP.&quot;],&quot;inputs&quot;:{&quot;outside_diameter_m&quot;:0.3239,&quot;wall_thickness_m&quot;:0.01905,&quot;smys_mpa&quot;:448,&quot;smts_mpa&quot;:531,&quot;safety_class&quot;:&quot;normal&quot;,&quot;fabrication_tolerance_pct&quot;:12.5,&quot;corrosion_allowance_m&quot;:0.003,&quot;design_pressure_mpa&quot;:25},&quot;input_hash&quot;:&quot;sha256:d7eb2e774d838e374b9b763ce1a459f4845452365b72aa89a07fd7687aa52dae&quot;,&quot;code&quot;:{&quot;server&quot;:&quot;aceengineer 1.0.0&quot;,&quot;commit&quot;:null,&quot;source&quot;:&quot;https://github.com/vamseeachanta/aceengineer-website/blob/main/mcp-server/tools/pipe-pressure-containment-dnv.js&quot;,&quot;ported_from&quot;:{&quot;package&quot;:&quot;digitalmodel&quot;,&quot;functions&quot;:[&quot;digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance&quot;,&quot;digitalmodel.subsea.pipeline.pipeline_pressure.dnv_maop&quot;,&quot;digitalmodel.subsea.pipeline.pipeline_pressure.dnv_containment_resistance_factor&quot;]}},&quot;links&quot;:{&quot;related_demo&quot;:&quot;https://www.aceengineer.com/demos/wall-thickness.html&quot;,&quot;server_page&quot;:&quot;https://www.aceengineer.com/mcp/&quot;},&quot;review&quot;:{&quot;status&quot;:&quot;provisional&quot;,&quot;digest&quot;:&quot;sha256:28ba35c613487d6a365d20dc9a04b7c6daf7cae904bb0ed5e141e52abe75985d&quot;,&quot;tool_version&quot;:&quot;1.0.0&quot;,&quot;reviewer&quot;:null,&quot;date&quot;:null,&quot;decision&quot;:null,&quot;change&quot;:null}}</pre>
 </body>
 </html>

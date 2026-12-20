@@ -12,7 +12,7 @@ describe('semisub_heave', () => {
     const reply = post({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
     const listed = reply.json.result.tools.find(t => t.name === 'semisub_heave');
     expect(JSON.stringify(listed).length + 1).toBeLessThan(1300);
-    expect(listed.description).toMatch(/natural, cancellation periods \(s\), RAO \(m\/m\); z up from still water/);
+    expect(listed.description).toMatch(/natural, cancellation periods \(s\), RAO \(m\/m\), none near Tn undamped; z up from still water/);
     const p = listed.inputSchema.properties;
     expect(listed.inputSchema.required).toEqual(['members', 'mass_t', 'added_mass_t']);
     for (const [key, unit] of Object.entries({ mass_t: 't', added_mass_t: 't', damping_kn_s_m: 'kN s/m', water_depth_m: 'm', heading_deg: 'degrees' })) {

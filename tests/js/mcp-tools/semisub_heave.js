@@ -6,9 +6,10 @@ const { SENTINEL } = require('./_sentinel');
 module.exports = {
   badInputs: [
     ['missing added mass', a => { delete a.added_mass_t; }, /added_mass_t: field required/],
-    ['mass in kg above range', a => { a.mass_t = 30700800; }, /mass_t: must be at most 1000000/],
     ['zero mass', a => { a.mass_t = 0; }, /mass_t: must be greater than 0/],
-    ['negative damping', a => { a.damping_kn_s_m = -1; }, /damping_kn_s_m: must be at least 0/],
+    ['zero damping: omit it instead', a => { a.damping_kn_s_m = 0; }, /damping_kn_s_m: must be greater than 0/],
+    ['added mass without a submerged member', a => { a.members = a.members.slice(4); }, /added_mass_t: no member is fully submerged/],
+    ['mass in kg above range', a => { a.mass_t = 30700800; }, /mass_t: must be at most 500000/],
     ['pontoon coefficient is not offered', a => { a.pontoon_added_mass_coefficient = 1; }, /unknown field/],
     ['no members', a => { a.members = []; }, /members: must have at least 1 items/],
     ['coordinate above range', a => { a.members[0].x_m = SENTINEL; }, /members\.0\.x_m: must be at most 500/],

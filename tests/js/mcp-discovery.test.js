@@ -55,7 +55,7 @@ const guidance = {
   pipe_pressure_containment_dnv: ['DNV-ST-F101 Section 5', 'No external pressure credit', '1.046, 1.138, 1.308', '1.07738', 'code_values_needed'],
   pipe_wall_thickness: ['ASME B31.1, B31.3, B31.4 and B31.8', 'E=1 if S includes it', 'B31.1/3 only'],
   seabed_pressure: ['static fluid column', 'gauge or absolute'],
-  semisub_heave: ['natural, cancellation periods', 'RAO (m/m)', 'z up from still water', 'no RAO near Tn undamped'],
+  semisub_heave: ['natural, cancellation periods', 'RAO (m/m)', 'z up from still water', 'none near Tn undamped'],
   slay_strain: ['D/2R', 'API RP 1111 (2009) Section 4.3.2.2', 'No verdict', '≥ 10D', 'D/t ≤ 50', 'No default'],
   snapback_energy: ['Linear spring', 'No recoil speed, zone or safe distance', 'Quote warning verbatim'],
   thermal_growth: ['unrestrained', 'L α ΔT', 'No friction or buckling'],

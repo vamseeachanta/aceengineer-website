@@ -457,9 +457,9 @@
     "$.members[].diameter_m": {"type":"number","exclusiveMinimum":0,"maximum":200,"unit":"m"},
     "$.members[].length_m": {"type":"number","exclusiveMinimum":0,"maximum":200,"unit":"m"},
     "$.members[].width_m": {"type":"number","exclusiveMinimum":0,"maximum":200,"unit":"m"},
-    "$.mass_t": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"t"},
-    "$.added_mass_t": {"type":"number","minimum":0,"maximum":1000000,"unit":"t"},
-    "$.damping_kn_s_m": {"type":"number","minimum":0,"maximum":1000000,"unit":"kN s/m"},
+    "$.mass_t": {"type":"number","exclusiveMinimum":0,"maximum":500000,"unit":"t"},
+    "$.added_mass_t": {"type":"number","minimum":0,"maximum":500000,"unit":"t"},
+    "$.damping_kn_s_m": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"kN s/m"},
     "$.water_depth_m": {"type":"number","exclusiveMinimum":0,"maximum":12000,"unit":"m"},
     "$.heading_deg": {"type":"number","minimum":-360,"maximum":360,"unit":"degrees"}
   },

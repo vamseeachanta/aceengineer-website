@@ -40,9 +40,10 @@ const inputSchema = {
         },
       },
     },
-    mass_t: { type: 'number', exclusiveMinimum: 0, maximum: 1000000, description: '[t]' },
-    added_mass_t: { type: 'number', minimum: 0, maximum: 1000000, description: 'Sum [t]' },
-    damping_kn_s_m: { type: 'number', minimum: 0, maximum: 1000000, description: '[kN s/m]' },
+    mass_t: { type: 'number', exclusiveMinimum: 0, maximum: 500000, description: '[t]' },
+    added_mass_t: { type: 'number', minimum: 0, maximum: 500000, description: '[t]' },
+    // Zero damping is refused: it would bypass the resonance guard that an omitted damping applies (review of #454).
+    damping_kn_s_m: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: '[kN s/m]' },
     water_depth_m: { type: 'number', exclusiveMinimum: 0, maximum: 12000, description: 'Omit: deep [m]' },
     heading_deg: { type: 'number', minimum: -360, maximum: 360, description: '[degrees]' },
   },
@@ -65,6 +66,11 @@ function crossCheck(args) {
     }
   }
   if (!args.members.some(m => m.z_top_m >= 0)) return 'members: no member pierces the water surface, so there is no waterplane. Give at least one member with z_top_m at or above 0';
+  // digitalmodel shares added mass among the fully submerged members only and drops it without a message when there
+  // are none (review of #454); the tool refuses that input instead.
+  if (args.added_mass_t > 0 && args.members.every(m => m.z_top_m >= 0)) {
+    return 'added_mass_t: no member is fully submerged, so there is no pontoon or plate to carry the added mass. Add the submerged members, or give 0';
+  }
   return null;
 }
 
@@ -248,8 +254,8 @@ function compute(args) {
       'Compare with a diffraction analysis before use. digitalmodel heave_screen refuses the RAO where a diffraction reference differs by more than 20 % between 13 and 17 s; this tool takes no reference.',
       'Braces and members smaller than the wave length are treated in the same strip sense. Not covered: coupling with pitch and roll, '
         + 'wave drift, slow drift, mooring and riser stiffness, and the frequency dependence of added mass and damping.',
-      'Tool limits are 1 to 20 members, coordinates -500 to 500 m, diameters, lengths and widths to 200 m, mass and added mass to 1000000 t, '
-        + 'damping to 1000000 kN s/m and water depth to 12000 m (omit for deep water). The RAO table is 5 to 30 s by 1 s.',
+      'Tool limits are 1 to 20 members, coordinates -500 to 500 m, diameters, lengths and widths to 200 m, mass and added mass to 500000 t, '
+        + 'damping above 0 and to 100000 kN s/m (omit it rather than give 0) and water depth to 12000 m (omit for deep water). The RAO table is 5 to 30 s by 1 s.',
     ],
     warnings,
   };
@@ -266,7 +272,7 @@ const unitChecks = [
 module.exports = {
   name: 'semisub_heave',
   title: 'Semisubmersible heave period and RAO estimate',
-  description: 'Semisub heave natural, cancellation periods (s), RAO (m/m); z up from still water; no RAO near Tn undamped.',
+  description: 'Semisub heave natural, cancellation periods (s), RAO (m/m), none near Tn undamped; z up from still water.',
   inputSchema,
   listSchema: listSchema(inputSchema, { m: coordinate, size }),
   crossCheck,

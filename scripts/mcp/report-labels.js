@@ -638,7 +638,17 @@ for (const field of ['initial_current', 'final_current']) {
   labels['number_of_anodes_by_case.' + field] = labels[field];
 }
 // A dash marks text. The unit of a dimensionless quantity is one.
-for (const [key, [name, symbol, unit]] of Object.entries(labels)) {
-  labels[key] = [name, symbol || '—', unit || (symbol ? '1' : '—')];
+const normal = ([name, symbol, unit]) => [name, symbol || '—', unit || (symbol ? '1' : '—')];
+for (const [key, entry] of Object.entries(labels)) labels[key] = normal(entry);
+
+// Tools added later bring their labels in scripts/mcp/report-tools/<tool>.js; a shared field keeps one meaning.
+for (const [tool, file] of Object.entries(require('./report-tool-files').reportToolFiles())) {
+  for (const [key, entry] of Object.entries(file.labels || {})) {
+    const given = normal(entry);
+    if (Object.hasOwn(labels, key) && labels[key].join('|') !== given.join('|')) {
+      throw new Error(`report-tools/${tool}.js: label ${key} differs from the shared entry ${JSON.stringify(labels[key])}`);
+    }
+    labels[key] = given;
+  }
 }
 module.exports = labels;

@@ -7,6 +7,7 @@
 const { SITE, RefusedInput, followsEdition } = require('./common');
 const { atMost, below } = require('../limits');
 const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure, pressureInKsi } = require('../unit-check');
+const { CODE_VALUES_SCHEMA, CANNOT_REPRESENT, suppliedValues } = require('../code-values');
 
 const GAMMA_SC = { low: 1.046, normal: 1.138, high: 1.308 };
 // DNV-OS-F101 (2013) Table 5-3 note 2: in class low the system pressure test, 3 % above the incidental pressure, governs.
@@ -38,8 +39,18 @@ const inputSchema = {
       type: 'number', minimum: 0, maximum: 200,
       description: 'Optional design pressure p_d [MPa]. When given, the result adds p_d / MAOP and whether p_d <= MAOP',
     },
+    code_values: CODE_VALUES_SCHEMA,
   },
 };
+
+/** Our factors. gamma_sc depends on the safety class, and the factor for the system pressure test is used in class low only. */
+const ourFactors = sc => ({
+  ...(sc ? { gamma_sc: GAMMA_SC[sc] } : {}),
+  ...(sc === 'low' ? { system_pressure_test_factor: ALPHA_SPT_LOW } : {}),
+  gamma_m: GAMMA_M,
+  gamma_inc: GAMMA_INC,
+  alpha_u: ALPHA_U,
+});
 
 const opt = (v, fallback) => (v === undefined ? fallback : v);
 
@@ -71,25 +82,26 @@ function compute(args) {
   const tol = opt(args.fabrication_tolerance_pct, 0);
   const corr = opt(args.corrosion_allowance_m, 0);
   const derate = opt(args.temperature_derating_mpa, 0);
+  const code = { ...ourFactors(sc), ...suppliedValues(args) };
 
   // dnv_burst_resistance
-  const fy = (args.smys_mpa - derate) * ALPHA_U;
-  const fu = (args.smts_mpa - derate) * ALPHA_U;
+  const fy = (args.smys_mpa - derate) * code.alpha_u;
+  const fu = (args.smts_mpa - derate) * code.alpha_u;
   const fcb = Math.min(fy, fu / 1.15);
   const t1 = t * (1.0 - tol / 100.0) - corr;
   const pb = 2.0 * t1 / (d - t1) * fcb * 2.0 / Math.sqrt(3.0);
   // dnv_maop
-  const resistanceFactor = sc === 'low' ? GAMMA_SC.low * ALPHA_SPT_LOW : GAMMA_SC[sc];
-  const maop = pb / (GAMMA_INC * GAMMA_M * resistanceFactor);
+  const resistanceFactor = sc === 'low' ? code.gamma_sc * code.system_pressure_test_factor : code.gamma_sc;
+  const maop = pb / (code.gamma_inc * code.gamma_m * resistanceFactor);
 
   const result = {
     burst_resistance_mpa: pb,
     maop_mpa: maop,
     t1_m: t1,
     f_cb_mpa: fcb,
-    gamma_sc: GAMMA_SC[sc],
+    gamma_sc: code.gamma_sc,
     resistance_factor: resistanceFactor,
-    governing_limit: sc === 'low' ? 'system_pressure_test' : 'pressure_containment',
+    governing_limit: sc === 'low' && code.system_pressure_test_factor > 1 ? 'system_pressure_test' : 'pressure_containment',
     d_over_t: d / t,
   };
   if (args.design_pressure_mpa !== undefined) {
@@ -134,6 +146,46 @@ function compute(args) {
   };
 }
 
+// What a user may supply from another edition (see ../code-values.js).
+const FACTOR = 'partial factors are ordinarily a little above 1';
+const CRITERIA = 'in the chapter on design criteria';
+const codeValues = {
+  standard: 'DNV-OS-F101, the earlier number of DNV-ST-F101',
+  edition: () => '2013-10',
+  ours: ({ safety_class: sc }) => ourFactors(sc),
+  oursNeeds: 'the safety class',
+  fields: [
+    {
+      field: 'gamma_sc', unit: 'dimensionless', meaning: 'Safety class resistance factor for pressure containment, for the safety class of the pipe',
+      stands: `Table of safety class resistance factors, ${CRITERIA}`, low: 1, high: 1.4, basis: FACTOR, min: 1, max: 3,
+    },
+    {
+      field: 'system_pressure_test_factor', unit: 'dimensionless',
+      meaning: 'Factor for the system pressure test that multiplies gamma_sc, in the low safety class only. 1 means that the test adds nothing',
+      stands: 'Notes to the table of safety class resistance factors, or the section on the system pressure test',
+      low: 1, high: 1.1, basis: FACTOR, min: 1, max: 2,
+      when: args => args.safety_class === undefined || args.safety_class === 'low',
+      unless: `used only in safety class low. A test that governs another class is another formula. ${CANNOT_REPRESENT}`,
+    },
+    {
+      field: 'gamma_m', unit: 'dimensionless', meaning: 'Material resistance factor', stands: `Table of material resistance factors, ${CRITERIA}`,
+      low: 1, high: 1.3, basis: FACTOR, min: 1, max: 3,
+    },
+    {
+      field: 'gamma_inc', unit: 'dimensionless', meaning: 'Load factor on pressure: the ratio of incidental pressure to design pressure',
+      stands: 'Section on design and incidental pressure, in the chapter on loads or design principles', low: 1, high: 1.15, basis: FACTOR, min: 1, max: 2,
+    },
+    {
+      field: 'alpha_u', unit: 'dimensionless', meaning: 'Material strength factor that multiplies the yield and the tensile strength',
+      stands: `Table of material strength factors, ${CRITERIA}`, low: 0.9, high: 1, basis: 'strength factors of line pipe', above: 0, max: 1,
+    },
+  ],
+  compared: ['maop_mpa', 'burst_resistance_mpa', 'design_pressure_to_maop'],
+  formulas: 'p_b = 2 t1 / (D - t1) f_cb 2 / sqrt(3) and MAOP = p_b / (gamma_inc gamma_m gamma_sc). In class low the system pressure test factor '
+    + 'multiplies gamma_sc.',
+  kept: ['The tensile strength is divided by 1.15 in f_cb = min(f_y, f_u / 1.15).', 'No external pressure is credited.'],
+};
+
 module.exports = {
   name: 'pipe_pressure_containment_dnv',
   title: 'Pipe pressure containment (DNV-ST-F101)',
@@ -144,12 +196,15 @@ module.exports = {
     + 'system pressure test, which governs. With a design pressure, '
     + 'also returns p_d / MAOP. No external pressure is credited. Compare with pipe_burst (API RP 1111) for the same pipe. '
     + 'Supply diameter, wall thickness and any corrosion allowance in m, strengths and pressure in MPa, and the '
-    + 'safety class. Screening result only. '
+    + 'safety class. '
+    + 'For an edition we do not have, call code_values_needed and give code_values. '
+    + 'Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
   unitChecks,
+  codeValues,
   verdicts: [{ field: 'design_pressure_within_maop', pass: true }],
   portedFrom: [
     'digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance',

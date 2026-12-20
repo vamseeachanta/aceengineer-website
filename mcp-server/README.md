@@ -86,6 +86,9 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   the BOEM archives and checks them against the full archives. `lease-holders.js` works out the owners on a date from those records;
   `scripts/mcp/build_bsee_lease_history_golden.py` writes the tool's reference cases from the full archives. No outbound calls are made.
 - Dependencies: none beyond Node's standard library.
+- Local mode: `npm run mcp:local` (`local.js`) serves the same handler over stdio with no network connection, no usage log
+  and no file written unless `--results-dir` is given. It states the commit and a digest of `mcp-server/` at start.
+  Client settings and the record format: `docs/mcp/LOCAL.md`; tests: `tests/js/mcp-local.test.js`.
 
 Run `npm test -- --selectProjects mcp-server --runInBand` from the repository root.
 

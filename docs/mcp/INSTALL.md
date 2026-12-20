@@ -11,6 +11,7 @@ Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, s
 | Gemini CLI | `gemini mcp add`, `~/.gemini/settings.json` or the extension | [5](#5-gemini-cli) |
 | ChatGPT on the web (Business, Enterprise, Edu) | Add a custom MCP server under Plugins | [6](#6-chatgpt) |
 | Any other MCP client | Remote Streamable HTTP URL | [7](#7-generic-mcp-client) |
+| Claude Code, Codex or Gemini CLI with nothing sent out | Local process over stdio from a clone | [LOCAL.md](LOCAL.md) |
 
 The terminal commands below that end in `mcp list` show the server connection. They show no tool count. Use `tools/list` in section 7 for the full list.
 

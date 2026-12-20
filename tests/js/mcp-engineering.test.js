@@ -90,12 +90,26 @@ test('fatigue refuses damage outside the numeric range of the screen', () => {
   expect(() => fatigue.compute(args)).toThrow(/numeric range/);
 });
 
-test('empty bins cannot trigger the low-cycle screen, but one actual cycle can', () => {
+test('empty bins cannot trigger the curve-range warning, but one actual cycle can (PRO-141)', () => {
   const withBin = cycles => fatigue.compute({ ...fatigue.example, stress_histogram: [
     ...fatigue.example.stress_histogram, { stress_range_mpa: 800, cycles },
   ] });
-  expect(withBin(0).result).toEqual(fatigue.compute(fatigue.example).result);
-  expect(() => withBin(1)).toThrow(/low-cycle/);
+  expect(withBin(0)).toEqual(fatigue.compute(fatigue.example));
+  const one = withBin(1);
+  expect(one.warnings[0]).toMatch(/fewer than 1e4 allowable cycles \(800 MPa .*outside its range.*No PASS is given/);
+  expect(one.result.pass_fail).toBe('OUTSIDE_CURVE_RANGE');
+  // Table 2-1, class F in air at 800 MPa: N = 10^(11.855 - 3 log 800) = 139.1 cycles (hand).
+  expect(one.result.bins[1].allowable_cycles / 10 ** (11.855 - 3 * Math.log10(800))).toBeCloseTo(1, 12);
+});
+
+test('below 1e4 cycles a FAIL stands only when the bins within the curve range alone exceed the allowable damage', () => {
+  const run = (cycles90, allowable) => fatigue.compute({ ...fatigue.example, allowable_damage: allowable, stress_histogram: [
+    { stress_range_mpa: 90, cycles: cycles90 }, { stress_range_mpa: 800, cycles: 1 },
+  ] }).result;
+  // Example bin alone: 25 x 10,000 / 982,364 = 0.2545 (golden reference case).
+  expect(run(10000, 0.3).pass_fail).toBe('OUTSIDE_CURVE_RANGE');
+  expect(run(10000, 0.25).pass_fail).toBe('FAIL');
+  expect(['PASS', 'CHECK_UNITS']).not.toContain(run(10, 1).pass_fail);
 });
 
 // PRO-131 (#437): below the knee stress the second segment takes the table value of log a2, as digitalmodel
@@ -136,4 +150,35 @@ test('a supplied log10_a2 is used below the knee through the same path', () => {
     .map(([field, value]) => ({ field, value, unit: fatigue.codeValues.fields.find(f => f.field === field).unit }));
   const { result } = fatigue.compute({ ...own, code_values: { edition: 'other', values } });
   expect(result.bins[0].allowable_cycles / 10 ** (15.596 - 5 * Math.log10(30))).toBeCloseTo(1, 12);
+});
+
+// PRO-141: three answers from the first-use test re-run that a careful reader could misread.
+describe('wording of results that could be misread (PRO-141)', () => {
+  const pile = require('../../mcp-server/tools/pile-axial-capacity-clay');
+  const corrosion = require('../../mcp-server/tools/corrosion-capacity');
+  const dnv = require('../../mcp-server/tools/pipe-pressure-containment-dnv');
+
+  test('pile: tip_condition from a wall thickness is the outcome of the comparison, not an assumption', () => {
+    const args = { outside_diameter_m: 1.2192, embedded_length_m: 40, undrained_shear_strength_kpa: 50, effective_overburden_kpa: 160, wall_thickness_m: 0.0254 };
+    const { result, assumptions } = pile.compute(args);
+    expect(result.tip_condition).toBe('plugged');
+    expect(assumptions.join(' ')).toMatch(/tip_condition in the result names the smaller tip resistance, which is used: plugged\..*not an assumption that the pile plugs/);
+    const { wall_thickness_m: _wall, ...solid } = args;
+    const stated = pile.compute({ ...solid, tip_condition: 'plugged' });
+    expect(stated.assumptions.join(' ')).not.toMatch(/outcome of the comparison/);
+  });
+
+  test('corrosion: d_over_t is defect depth over wall', () => {
+    const { result, assumptions } = corrosion.compute({ outside_diameter_in: 20, wall_thickness_in: 0.5, defect_depth_in: 0.2,
+      defect_length_in: 6, smts_psi: 77000, pipe_temperature_c: 40 });
+    expect(result.d_over_t).toBeCloseTo(0.4, 12);
+    expect(assumptions[0]).toMatch(/^d_over_t is the defect depth divided by the wall thickness \(d\/t\), not the diameter-to-wall ratio D\/t/);
+  });
+
+  test('DNV containment: MAOP divides by gamma_inc gamma_m k, not by resistance_factor alone', () => {
+    // 16 in x 0.75 in, SMYS 448, SMTS 531 MPa, high class: 1.1 x 1.15 x 1.308 = 1.65462 (hand).
+    const { result, assumptions } = dnv.compute({ outside_diameter_m: 0.4064, wall_thickness_m: 0.01905, smys_mpa: 448, smts_mpa: 531, safety_class: 'high' });
+    expect(result.burst_resistance_mpa / result.maop_mpa).toBeCloseTo(1.1 * 1.15 * 1.308, 12);
+    expect(assumptions.join(' ')).toMatch(/resistance_factor is k\. MAOP is burst_resistance_mpa divided by gamma_inc gamma_m k = 1\.1 × 1\.15 × 1\.308 = 1\.65462/);
+  });
 });

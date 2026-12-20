@@ -1410,4 +1410,26 @@ describe('deployment and client configuration files', () => {
       expect(examples).toContain(tool.name);
     }
   });
+
+  test('the /mcp/terms/ page carries the approved terms, dated, linked from /mcp/ (PRO-150)', () => {
+    // Text of docs/mcp/TERMS.draft.md (branch desk/mcpplug-feed-1), approved by the owner,
+    // without the line that called it a proposal.
+    const html = fs.readFileSync(path.join(ROOT, 'dist/mcp/terms/index.html'), 'utf8');
+    const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    expect(html).toContain('<h1>AceEngineer MCP terms of use</h1>');
+    expect(text).toContain('Dated 20 December 2026.');
+    expect([...html.matchAll(/<h2 id="[a-z-]+">([^<]+)<\/h2>/g)].map(m => m[1]))
+      .toEqual(['Use of results', 'Access', 'Data', 'Responsibility']);
+    for (const sentence of [
+      'A qualified engineer must verify the inputs and calculations against the applicable requirements before you use a result for design, procurement or operations. A passing screen gives no approval to proceed.',
+      'If the server returns HTTP 429, wait the number of seconds in the Retry-After header before trying again. AceEngineer may restrict access to protect the service.',
+      'The application log excludes arguments, results and request headers. The hosting provider keeps separate request logs that may include the IP address.',
+      'To the extent the law permits, AceEngineer excludes liability for losses arising from reliance on a screening result. These terms do not limit rights or remedies that the law protects.',
+      'Use of the service gives no licence to third-party standards or data. Contact support@aceengineer.com to report a problem.',
+    ]) expect(text).toContain(sentence);
+    expect(text).not.toMatch(/proposal|not in force/i);
+    expect(html).toContain('<link rel="canonical" href="https://www.aceengineer.com/mcp/terms/">');
+    const mcp = fs.readFileSync(path.join(ROOT, 'dist/mcp/index.html'), 'utf8');
+    expect(mcp).toContain('<a href="terms/">terms of use</a>');
+  });
 });

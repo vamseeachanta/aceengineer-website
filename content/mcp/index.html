@@ -97,6 +97,7 @@ url = "https://www.aceengineer.com/api/mcp"</code></pre>
 
 <h2 id="privacy">Data and privacy</h2>
 <p>Calculations run on the server and the BSEE table ships with it. The application log records, for each tool call, the tool name, the access tier, the duration, whether it succeeded and a short keyed hash of the client network address that changes daily and cannot be turned back into the address. It does not record inputs, results or headers. A successful result includes a SHA-256 checksum of the inputs for reproducibility. The server keeps temporary rate-limit counters, and the hosting platform keeps its own request logs. Use public or non-confidential inputs.</p>
+<p>Use of the server is subject to the <a href="terms/">terms of use</a>.</p>
 
 <h2 id="source">Source</h2>
 <p>The calculation tools adapt methods from digitalmodel, and the cost escalation tool from worldenergydata. Numerical reference cases are checked to within 10⁻⁹ relative tolerance. The fixtures identify corrections to the original ports. Production lookups use the bundled BSEE snapshot. <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/mcp-server">Server source</a> · <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/tests/js/fixtures/mcp-golden">Reference cases</a> · <a href="https://github.com/vamseeachanta/digitalmodel">digitalmodel</a></p>

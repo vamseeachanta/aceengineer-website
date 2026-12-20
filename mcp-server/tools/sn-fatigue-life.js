@@ -2,8 +2,8 @@
 
 // S-N fatigue life of a welded steel detail to DNV-RP-C203.
 // Port of digitalmodel.fatigue.weld_fatigue_quickcheck.weld_fatigue_quickcheck
-// (curve values from digitalmodel.fatigue.c203_sn_tables; pyLife's curve form
-// N = ND (S / SD)^-k with SD anchored on the first segment at the knee).
+// (curve values from digitalmodel.fatigue.c203_sn_tables). As in digitalmodel.fatigue.sn_library, the slope
+// changes at the knee stress SD of the first segment: log a1 at and above SD, the tabulated log a2 below it.
 
 const { fsum } = require('../numeric');
 const { SITE, RefusedInput } = require('./common');
@@ -44,12 +44,20 @@ const LOW_CYCLE_CAP_CYCLES = 1e5;
 const C203_LABEL = 'DNV-RP-C203 (2011)';
 const TABLE = { air: 'Table 2-1', seawater_cp: 'Table 2-2', free_corrosion: 'Table 2-3' };
 
-/** pyLife curve parameters of a curve in the form of curveReport. A single slope is anchored at the knee in air. */
-function woehler({ m1: k1, log10_a1: logA1, m2, slope_change_cycles: knee }) {
+/** Curve parameters of a curve in the form of curveReport: slopes, knee cycles, knee stress of the first segment
+ * and the second intercept (null for a single slope, which is anchored at the knee in air). */
+function woehler({ m1: k1, log10_a1: logA1, m2, log10_a2: logA2, slope_change_cycles: knee }) {
   const k2 = m2 ?? k1;
   const nd = knee ?? N_KNEE_AIR;
   const sd = 10 ** ((logA1 - Math.log10(nd)) / k1);
-  return { k1, k2, nd, sd };
+  return { k1, k2, nd, sd, logA2: m2 == null ? null : logA2 ?? null };
+}
+
+/** Allowable cycles: log a1 and m1 at and above the knee stress, the tabulated log a2 and m2 below it
+ * (DNV-RP-C203 (2011) Tables 2-1 and 2-2), as digitalmodel.fatigue.sn_library does since digitalmodel #5456. */
+function allowableCycles(curve, s) {
+  if (s < curve.sd && curve.logA2 !== null) return 10 ** (curve.logA2 - curve.k2 * Math.log10(s));
+  return curve.nd * (s / curve.sd) ** -curve.k1;
 }
 
 function curveReport(detailClass, environment) {
@@ -199,8 +207,7 @@ function compute(args) {
   const occupied = args.stress_histogram.filter(bin => bin.cycles > 0);
   const bins = occupied.map(({ stress_range_mpa: s, cycles }) => {
     const applied = t > tRef ? s * factor : s;
-    const slope = applied < curve.sd ? curve.k2 : curve.k1;
-    const allowable = curve.nd * (applied / curve.sd) ** -slope;
+    const allowable = allowableCycles(curve, applied);
     if (!Number.isFinite(allowable) || allowable <= 0) {
       throw new RefusedInput('allowable cycles fall outside the numeric range of this screen');
     }
@@ -258,8 +265,8 @@ function compute(args) {
       'The histogram repeats unchanged over the design life.',
       'Bins with zero cycles are omitted from the calculation and the low-cycle check.',
       ...(env === 'free_corrosion' ? [] : [
-        'The two slopes are continuous at the knee defined by the first segment. The reported log10_a2 '
-          + 'is the rounded table value. For the second segment use N = N_knee (S / S_knee)^(-m2).',
+        'The slope changes at the knee stress of the first segment, S_knee = 10^((log10_a1 - log10 N_knee) / m1). '
+          + 'Below it the second segment uses the table value: log10 N = log10_a2 - m2 log10 S.',
       ]),
       'allowable_damage already includes the design fatigue factor.',
     ],
@@ -305,7 +312,7 @@ const codeValues = {
     },
     {
       field: 'log10_a2', unit: 'dimensionless',
-      meaning: 'Base-10 logarithm of the curve constant of the second slope, for stress in MPa. Used only to check that the two slopes meet',
+      meaning: 'Base-10 logarithm of the curve constant of the second slope, for stress in MPa. Used below the knee stress; it must meet the first slope within 0.02',
       stands: CURVE_TABLE, low: 12, high: 20, basis: 'second slope of welded steel curves', min: 5, max: 100, when: TWO_SLOPES, unless: ONE_SLOPE,
     },
     {
@@ -322,7 +329,8 @@ const codeValues = {
     },
   ],
   compared: ['miner_damage_over_design_life', 'fatigue_life_years'],
-  formulas: 'log10 N = log10 a - m log10 S, with one slope change where the two slopes meet, or one slope in free corrosion. Above the reference '
+  formulas: 'log10 N = log10 a - m log10 S: log10_a1 and m1 at and above the knee stress of the first slope at slope_change_cycles, log10_a2 '
+    + 'and m2 below it, or one slope in free corrosion. Above the reference '
     + 'thickness S is multiplied by (t / t_ref)^k. Damage is the sum of n / N.',
   kept: [
     'No cap for low-cycle fatigue is applied, and a stress range with fewer than 1e4 allowable cycles is refused.',

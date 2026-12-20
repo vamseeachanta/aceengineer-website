@@ -199,6 +199,37 @@
     "$.base_year": {"type":"integer","minimum":1998,"maximum":2026},
     "$.target_year": {"type":"integer","minimum":1998,"maximum":2026}
   },
+  "semisub_stability": {
+    "$": {"type":"object","additionalProperties":false,"required":["pontoon","columns_m","pontoon_m","draft_m","weight_t","kg_m"]},
+    "$.pontoon": {"enum":["ring","twin"]},
+    "$.columns_m": {"type":"array","minItems":5,"maxItems":5,"unit":"m"},
+    "$.columns_m[]": {"type":"number"},
+    "$.pontoon_m": {"type":"array","minItems":2,"maxItems":2,"unit":"m"},
+    "$.pontoon_m[]": {"type":"number"},
+    "$.draft_m": {"type":"number","unit":"m"},
+    "$.weight_t": {"type":"number","minimum":100,"maximum":500000,"unit":"t"},
+    "$.kg_m": {"type":"number","unit":"m"},
+    "$.lcg_m": {"type":"number","unit":"m"},
+    "$.tanks": {"type":"array"},
+    "$.tanks[]": {"type":"object","required":["box_m"]},
+    "$.tanks[].box_m": {"type":"array","minItems":6,"maxItems":6,"unit":"m"},
+    "$.tanks[].box_m[]": {"type":"number"},
+    "$.tanks[].usable_fraction": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"dimensionless"},
+    "$.tanks[].permeability": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"dimensionless"},
+    "$.compartments": {"type":"array"},
+    "$.compartments[]": {"type":"object","required":["box_m"]},
+    "$.compartments[].box_m": {"type":"array","minItems":6,"maxItems":6,"unit":"m"},
+    "$.compartments[].box_m[]": {"type":"number"},
+    "$.compartments[].usable_fraction": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"dimensionless"},
+    "$.compartments[].permeability": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"dimensionless"}
+  },
+  "cash_flow_value": {
+    "$": {"type":"object","additionalProperties":false,"required":["cash_flows","discount_rate_percent","period"]},
+    "$.cash_flows": {"type":"array","minItems":2,"maxItems":600,"unit":"currency"},
+    "$.cash_flows[]": {"type":"number","minimum":-10000000000000,"maximum":10000000000000},
+    "$.discount_rate_percent": {"type":"number","minimum":-99,"maximum":1000,"unit":"%"},
+    "$.period": {"enum":["monthly","annual"]}
+  },
   "berthing_energy": {
     "$": {"type":"object","additionalProperties":false,"required":["displacement_t","approach_speed_m_s","fender_rated_energy_kj"]},
     "$.displacement_t": {"type":"number","minimum":1,"maximum":1000000,"unit":"t"},
@@ -445,6 +476,23 @@
     "$.height_m": {"type":"number","minimum":0,"maximum":12000,"unit":"m"},
     "$.gravity_m_s2": {"type":"number","minimum":9.7,"maximum":10,"unit":"m/s2"},
     "$.surface_pressure_pa": {"type":"number","minimum":0,"maximum":200000000,"unit":"Pa"}
+  },
+  "semisub_heave": {
+    "$": {"type":"object","additionalProperties":false,"required":["members","mass_t","added_mass_t"]},
+    "$.members": {"type":"array","minItems":1,"maxItems":20},
+    "$.members[]": {"type":"object","additionalProperties":false,"required":["x_m","y_m","z_bottom_m","z_top_m"]},
+    "$.members[].x_m": {"type":"number","minimum":-500,"maximum":500,"unit":"m"},
+    "$.members[].y_m": {"type":"number","minimum":-500,"maximum":500,"unit":"m"},
+    "$.members[].z_bottom_m": {"type":"number","minimum":-500,"maximum":500,"unit":"m"},
+    "$.members[].z_top_m": {"type":"number","minimum":-500,"maximum":500,"unit":"m"},
+    "$.members[].diameter_m": {"type":"number","exclusiveMinimum":0,"maximum":200,"unit":"m"},
+    "$.members[].length_m": {"type":"number","exclusiveMinimum":0,"maximum":200,"unit":"m"},
+    "$.members[].width_m": {"type":"number","exclusiveMinimum":0,"maximum":200,"unit":"m"},
+    "$.mass_t": {"type":"number","exclusiveMinimum":0,"maximum":500000,"unit":"t"},
+    "$.added_mass_t": {"type":"number","minimum":0,"maximum":500000,"unit":"t"},
+    "$.damping_kn_s_m": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"kN s/m"},
+    "$.water_depth_m": {"type":"number","exclusiveMinimum":0,"maximum":12000,"unit":"m"},
+    "$.heading_deg": {"type":"number","minimum":-360,"maximum":360,"unit":"degrees"}
   },
   "slay_strain": {
     "$": {"type":"object","additionalProperties":false,"required":["outside_diameter_m","sagbend_radius_m","overbend_radius_m"]},

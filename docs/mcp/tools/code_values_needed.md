@@ -112,7 +112,7 @@ Result:
   ],
   "formulas": "log10 N = log10 a - m log10 S: log10_a1 and m1 at and above the knee stress of the first slope at slope_change_cycles, log10_a2 and m2 below it, or one slope in free corrosion. Above the reference thickness S is multiplied by (t / t_ref)^k. Damage is the sum of n / N.",
   "kept_from_our_method": [
-    "No cap for low-cycle fatigue is applied, and a stress range with fewer than 1e4 allowable cycles is refused.",
+    "No cap for low-cycle fatigue is applied. A stress range with fewer than 1e4 allowable cycles is outside the curve range: it is calculated and warned about, and no PASS is given.",
     "There is no fatigue limit: the second slope continues to the lowest stress range."
   ],
   "cannot_represent": "This tool puts the supplied values into the formulas of the edition we checked. If your edition uses another formula, or needs a value that is not listed, this tool cannot represent it and the result must not be used for that edition.",

@@ -98,17 +98,18 @@ describe('on-bottom stability page and stability_weight (gamma = 1)', () => {
 });
 
 describe('fatigue life page (DNV-RP-C203 2011) and sn_fatigue_life', () => {
-  // Documented differences (stated on the page): the tool refuses fewer than
-  // 1e4 allowable cycles and applies no B1 cap, the page caps lives below 1e5
-  // cycles at the B1 curve. On both segments the page, the tool and digitalmodel
-  // use the table values: log a1 above the knee stress, log a2 below it (PRO-131).
+  // Documented difference (stated on the page): the tool applies no B1 cap, the
+  // page caps lives below 1e5 cycles at the B1 curve. Below 1e4 allowable cycles
+  // the page and the tool both give the number with a warning and no PASS
+  // (PRO-141). On both segments the page, the tool and digitalmodel use the table
+  // values: log a1 above the knee stress, log a2 below it (PRO-131).
   const run = c => {
     const s = server().call('sn_fatigue_life', {
       detail_class: c.cls, environment: c.env, thickness_mm: c.t_mm,
       stress_histogram: [{ stress_range_mpa: c.S, cycles: 1000 }],
       design_life_years: 20, histogram_period_years: 1, allowable_damage: 1,
     });
-    return s.isError ? null : s.structuredContent.result.bins[0];
+    return s.isError ? null : { ...s.structuredContent.result.bins[0], pass_fail: s.structuredContent.result.pass_fail, warnings: s.structuredContent.warnings };
   };
 
   test.each(cases.sn.map((c, i) => [i, c]))('case %i: allowable cycles', (i, c) => {
@@ -117,9 +118,14 @@ describe('fatigue life page (DNV-RP-C203 2011) and sn_fatigue_life', () => {
     const bin = run(c);
     const python = dm.sn[i];
     expect(close(c.S * factor, python.corrected_stress_range_mpa, 1e-12)).toBe(true);
-    if (page.N < 1e4) {
-      expect(bin).toBeNull();
-      return;
+    expect(bin).not.toBeNull();
+    // Below 1e4 cycles: the same curve formula, a warning on both and no PASS (PRO-141).
+    expect(page.below_curve_range).toBe(bin.allowable_cycles < 1e4);
+    if (bin.allowable_cycles < 1e4) {
+      expect(bin.pass_fail).toBe('OUTSIDE_CURVE_RANGE');
+      expect(bin.warnings.join(' ')).toMatch(/fewer than 1e4 allowable cycles/);
+    } else {
+      expect(bin.pass_fail).not.toBe('OUTSIDE_CURVE_RANGE');
     }
     expect(close(c.S * factor, bin.thickness_corrected_stress_range_mpa, 1e-12)).toBe(true);
     expect(close(bin.allowable_cycles, python.allowable_cycles, 1e-9)).toBe(true);

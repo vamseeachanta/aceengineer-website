@@ -198,12 +198,15 @@ describe('both sides of every inclusive range check', () => {
     expect(resultOf('mudmat_bearing_capacity', args(1 + 1e-6)).vertical_capacity_kn).toBe(0);
   });
 
-  test('sn_fatigue_life refuses fewer than 1e4 allowable cycles, not 1e4', () => {
+  test('sn_fatigue_life withholds the PASS below 1e4 allowable cycles, not at 1e4', () => {
     const one = { ...FATIGUE, detail_class: 'D', environment: 'air', thickness_mm: 25 };
     const stress = 10 ** ((12.164 - 4) / 3);
     const args = s => ({ ...one, stress_histogram: [{ stress_range_mpa: stress * s, cycles: 1 }] });
-    for (const s of [1, 1 + 1e-11]) expect(run('sn_fatigue_life', args(s)).isError).toBe(false);
-    expect(run('sn_fatigue_life', args(1 + 1e-6)).content[0].text).toMatch(/fewer than 1e4/);
+    for (const s of [1, 1 + 1e-11]) expect(resultOf('sn_fatigue_life', args(s)).pass_fail).toBe('PASS');
+    const below = run('sn_fatigue_life', args(1 + 1e-6));
+    expect(below.isError).toBe(false);
+    expect(below.structuredContent.result.pass_fail).toBe('OUTSIDE_CURVE_RANGE');
+    expect(below.structuredContent.warnings[0]).toMatch(/fewer than 1e4 allowable cycles/);
   });
 
   test('scatter_workability counts a sea state at the limit and not one beyond it', () => {

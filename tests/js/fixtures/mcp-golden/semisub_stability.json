@@ -1,0 +1,571 @@
+{
+ "tool": "semisub_stability",
+ "review_basis": "Generated 2026-12-20 from digitalmodel.naval_architecture.semisub_stability.semisub_stability at 36b86b68f9e799ffa2854a6c9a841f791c1ef7b3. Every compared number of the two result cases equals the Python engine within the tolerances of scripts/mcp-parity/cases/semisub_stability.json (tests/parity/mcp-parity/semisub_stability.json). Independent checks in digitalmodel tests/naval_architecture/test_semisub_stability.py: the upright ring example by hand (V = 29,952 m3, KB = 6.3077 m, BM = 17.538 m, GM = 4.598 m) and the flooded case against the wall-sided closed solution of a box (13.635 deg). Inputs are invented. The tool takes grouped inputs (columns_m, pontoon_m, box_m); the parity adapter maps them to the named Python fields. The compartment fit and draft refusals are tool checks.",
+ "cases": [
+  {
+   "label": "invented ring example, mid-length pontoon void",
+   "arguments": {
+    "pontoon": "ring",
+    "columns_m": [
+     12,
+     12,
+     60,
+     60,
+     36
+    ],
+    "pontoon_m": [
+     12,
+     8
+    ],
+    "draft_m": 20,
+    "weight_t": 23000,
+    "kg_m": 24,
+    "lcg_m": 0,
+    "tanks": [
+     {
+      "box_m": [
+       -35,
+       -19,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -35,
+       -19,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     }
+    ],
+    "compartments": [
+     {
+      "box_m": [
+       -1,
+       1,
+       24,
+       36,
+       0,
+       8
+      ],
+      "permeability": 0.95
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "intact": {
+      "displacement_t": 30700.799999999996,
+      "volume_m3": 29952,
+      "waterplane_area_m2": 576,
+      "kb_m": 6.307692307692308,
+      "lcb_m": 0,
+      "bm_trans_m": 17.53846153846154,
+      "bm_long_m": 17.53846153846154,
+      "kg_m": 18.774619132107237,
+      "free_surface_correction_m": 0.474002849002849,
+      "free_surface_correction_long_m": 1.002849002849003,
+      "gm_trans_m": 4.597531865043761,
+      "gm_long_m": 4.068685711197607,
+      "assumptions": [
+       "Level waterline at draft_m; G on the centreline; ballast in all tanks to the same fraction of usable height."
+      ]
+     },
+     "ballast": {
+      "required_t": 7700.799999999996,
+      "usable_t": 9900.351999999999,
+      "worst_unavailable_tank": "tank 1",
+      "usable_with_one_unavailable_t": 8662.807999999999,
+      "margin_with_one_unavailable_t": 962.0080000000034,
+      "fill_fraction": 0.7778309296477536,
+      "sufficient_with_one_unavailable": true,
+      "ballast_kg_m": 3.1679600886917947,
+      "ballast_lcg_m": 4.724156979913405e-16,
+      "ballast_tcg_m": 0,
+      "assumptions": [
+       "Water needed = displacement at draft_m - weight_t; each tank in turn taken as unavailable; sea water 1.025 t/m3."
+      ]
+     },
+     "flooded": [
+      {
+       "compartment": "compartment 1",
+       "permeability": 0.95,
+       "equilibrium_heel_deg": -2.2216952740969065,
+       "draft_m": 20.316666666666674,
+       "trim_by_stern_m": 0,
+       "gm_damaged_m": 4.739089447913113,
+       "flooded_volume_m3": 182.39999999999998,
+       "small_angle_heel_deg": 2.2279330289286383,
+       "small_angle_differs_more_than_5pct": false,
+       "swept_to_deg": 30,
+       "note": "the small-angle heel is within 5 % of the solved heel"
+      }
+     ],
+     "notes": []
+    },
+    "warnings": [],
+    "references": [
+     "SNAME, Principles of Naval Architecture, Vol. I, Ch. II (intact stability) and Ch. III (subdivision and damaged stability)"
+    ]
+   }
+  },
+  {
+   "label": "twin pontoons, LCG forward, four unequal tanks",
+   "arguments": {
+    "pontoon": "twin",
+    "columns_m": [
+     14,
+     12,
+     70,
+     56,
+     34
+    ],
+    "pontoon_m": [
+     14,
+     9
+    ],
+    "draft_m": 18,
+    "weight_t": 20000,
+    "kg_m": 15,
+    "lcg_m": 1.5,
+    "tanks": [
+     {
+      "box_m": [
+       -40,
+       -20,
+       22,
+       34,
+       0.5,
+       8.5
+      ]
+     },
+     {
+      "box_m": [
+       20,
+       40,
+       22,
+       34,
+       0.5,
+       8.5
+      ]
+     },
+     {
+      "box_m": [
+       -40,
+       -20,
+       -34,
+       -22,
+       0.5,
+       8.5
+      ]
+     },
+     {
+      "box_m": [
+       20,
+       40,
+       -34,
+       -22,
+       0.5,
+       8.5
+      ]
+     }
+    ],
+    "compartments": [
+     {
+      "box_m": [
+       -5,
+       5,
+       21,
+       35,
+       0,
+       9
+      ],
+      "permeability": 0.95
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "intact": {
+      "displacement_t": 27896.399999999998,
+      "volume_m3": 27216,
+      "waterplane_area_m2": 673.5294595889973,
+      "kb_m": 6.569838687683421,
+      "lcb_m": 2.0690916594473228,
+      "bm_trans_m": 19.6990538592314,
+      "bm_long_m": 30.859960342052037,
+      "kg_m": 15,
+      "free_surface_correction_m": 0,
+      "free_surface_correction_long_m": 0,
+      "gm_trans_m": 11.268892546914824,
+      "gm_long_m": 22.429799029735456,
+      "assumptions": [
+       "Level waterline at draft_m; G on the centreline; ballast in all tanks to the same fraction of usable height."
+      ]
+     },
+     "ballast": {
+      "required_t": 7896.399999999998,
+      "usable_t": 7871.999999999999,
+      "worst_unavailable_tank": "tank 1",
+      "usable_with_one_unavailable_t": 5903.999999999999,
+      "margin_with_one_unavailable_t": -1992.3999999999987,
+      "fill_fraction": 1.0030995934959348,
+      "sufficient_with_one_unavailable": false,
+      "ballast_kg_m": null,
+      "ballast_lcg_m": null,
+      "ballast_tcg_m": null,
+      "assumptions": [
+       "Water needed = displacement at draft_m - weight_t; each tank in turn taken as unavailable; sea water 1.025 t/m3."
+      ]
+     },
+     "flooded": [
+      {
+       "compartment": "compartment 1",
+       "permeability": 0.95,
+       "equilibrium_heel_deg": -5.880335004020859,
+       "draft_m": 19.781250000000007,
+       "trim_by_stern_m": -5.460636002583518,
+       "gm_damaged_m": 12.25697051487065,
+       "flooded_volume_m3": 1197,
+       "small_angle_heel_deg": 5.918739163221807,
+       "small_angle_differs_more_than_5pct": false,
+       "swept_to_deg": 30,
+       "note": "the small-angle heel is within 5 % of the solved heel"
+      }
+     ],
+     "notes": [
+      "The tanks cannot hold the ballast needed for the draft."
+     ]
+    },
+    "warnings": [
+     "The tanks cannot hold the ballast needed for the draft."
+    ],
+    "references": [
+     "SNAME, Principles of Naval Architecture, Vol. I, Ch. II (intact stability) and Ch. III (subdivision and damaged stability)"
+    ]
+   }
+  },
+  {
+   "label": "refused: a compartment outside the hull",
+   "arguments": {
+    "pontoon": "ring",
+    "columns_m": [
+     12,
+     12,
+     60,
+     60,
+     36
+    ],
+    "pontoon_m": [
+     12,
+     8
+    ],
+    "draft_m": 20,
+    "weight_t": 23000,
+    "kg_m": 24,
+    "lcg_m": 0,
+    "tanks": [
+     {
+      "box_m": [
+       -35,
+       -19,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -35,
+       -19,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     }
+    ],
+    "compartments": [
+     {
+      "box_m": [
+       -5,
+       5,
+       -5,
+       5,
+       0,
+       8
+      ]
+     }
+    ]
+   },
+   "refused": "Input refused. compartments.0.box_m does not fit the hull: give a box that lies inside one column or pontoon box (x forward and y to port from the centre of the column pattern, z up from the keel)."
+  },
+  {
+   "label": "refused: draft above the column top",
+   "arguments": {
+    "pontoon": "ring",
+    "columns_m": [
+     12,
+     12,
+     60,
+     60,
+     36
+    ],
+    "pontoon_m": [
+     12,
+     8
+    ],
+    "draft_m": 40,
+    "weight_t": 23000,
+    "kg_m": 24,
+    "lcg_m": 0,
+    "tanks": [
+     {
+      "box_m": [
+       -35,
+       -19,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -35,
+       -19,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     }
+    ],
+    "compartments": [
+     {
+      "box_m": [
+       -1,
+       1,
+       24,
+       36,
+       0,
+       8
+      ],
+      "permeability": 0.95
+     }
+    ]
+   },
+   "refused": "Input refused. draft_m must lie between the pontoon height and the column top. Received: draft_m 40 m. Correct the inputs named above and call again."
+  }
+ ]
+}

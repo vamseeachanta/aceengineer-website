@@ -2,7 +2,7 @@
 
 const { createHandler, TOOLS } = require('../../mcp-server/server');
 const { discover, fields } = require('../mcp-acceptance/discovery');
-// Captured from the tools/list reply on main at d63432a. No Git history needed in CI.
+// Captured from the tools/list reply on main at d63432a; semisub_heave added with its tool (PRO-147). No Git history needed in CI.
 const main = require('./fixtures/mcp-discovery.json');
 const { tools } = discover(createHandler, false);
 
@@ -24,6 +24,8 @@ const guidance = {
   sn_fatigue_life: ['DNV-RP-C203', 'Miner', '25 mm', 'No tubular joints or low-cycle fatigue', 'code_values_needed', 'ksi × 6.895', '1/DFF'],
   weather_window: ['300 Hs points at fixed steps', 'Never trim, resample or fill', 'forecast margin', 'contingency', 'runs ≥ job duration'],
   cathodic_protection_anode_design: ['DNV-RP-B401', 'ambient seawater', 'breakdown 1 if bare', 'both flanges and bolts', 'No strength or leak check', 'code_values_needed'],
+  semisub_stability: ['Four-column semisub', 'ballast with a tank out', 'flooded heel', 'Weights exclude ballast', 'x0 x1 y0 y1 z0 z1', 'length, width, x and y spacing, top'],
+  cash_flow_value: ['NPV, IRR and payback', 'no IRR if none or several', 'not investment advice', 'first at time 0'],
   decline_and_eur: ['Arps (1945)', '≥6 positive months', '0 if shut in', 'No reserves estimate'],
   bsee_production_lookup: ['BSEE OGOR-A', 'bbl', 'Mcf', 'Last year partial', 'zero from no record'],
   pipe_burst: ['API RP 1111 (2009) §4.3.1', 'factor, net pressure and type together', 'No defaults', 'pipeline 0.90, riser 0.75', '0.80 design, 0.90 incidental'],
@@ -55,6 +57,7 @@ const guidance = {
   pipe_pressure_containment_dnv: ['DNV-ST-F101 Section 5', 'No external pressure credit', '1.046, 1.138, 1.308', '1.07738', 'code_values_needed'],
   pipe_wall_thickness: ['ASME B31.1, B31.3, B31.4 and B31.8', 'E=1 if S includes it', 'B31.1/3 only'],
   seabed_pressure: ['static fluid column', 'gauge or absolute'],
+  semisub_heave: ['natural, cancellation periods', 'RAO (m/m)', 'z up from still water', 'none near Tn undamped'],
   slay_strain: ['D/2R', 'API RP 1111 (2009) Section 4.3.2.2', 'No verdict', '≥ 10D', 'D/t ≤ 50', 'No default'],
   snapback_energy: ['Linear spring', 'No recoil speed, zone or safe distance', 'Quote warning verbatim'],
   thermal_growth: ['unrestrained', 'L α ΔT', 'No friction or buckling'],

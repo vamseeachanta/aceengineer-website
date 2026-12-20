@@ -23,6 +23,11 @@
  *   EN 1993-1-9: the detail category is the stress range at 2e6 cycles, m = 3
  *     to 5e6 cycles, then m = 5 for variable amplitude. Cut-off at 1e8 cycles.
  *     The standard gives no seawater curve, so only air is offered.
+ *
+ * Curve range: fewer than 1e4 allowable cycles is outside the range this page
+ * uses the curves for (MIN_CURVE_CYCLES, the same limit as the DNV-RP-C203
+ * engine and the MCP tool sn_fatigue_life). allowableCycles() still returns N
+ * from the curve formula and sets below_curve_range.
  */
 var SnDesignCurves = (function () {
   'use strict';
@@ -44,6 +49,12 @@ var SnDesignCurves = (function () {
   var EC3_CATEGORIES = ['160', '140', '125', '112', '100', '90', '80', '71', '63', '56', '50', '45', '40', '36'];
   var EC3_KNEE_N = 5e6;
   var EC3_CUTOFF_N = 1e8;
+  var MIN_CURVE_CYCLES = 1e4;
+  // Within 1e-9 (relative) of the limit counts as at the limit, as in the MCP
+  // tool (mcp-server/limits.js), so that rounding cannot move a case across it.
+  function belowCurveRange(logN) {
+    return Math.pow(10, logN) < MIN_CURVE_CYCLES * (1 - 1e-9);
+  }
 
   function single(m, logA) {
     return { m1: m, log_a1: logA, m2: null, log_a2: null, switch_stress: null, cutoff_stress: null };
@@ -110,7 +121,8 @@ var SnDesignCurves = (function () {
       N: Math.pow(10, logN), logN: logN, log_a: logA, m: m,
       segment: second ? 2 : 1,
       bilinear: p.switch_stress !== null,
-      below_cutoff: p.cutoff_stress !== null && S < p.cutoff_stress
+      below_cutoff: p.cutoff_stress !== null && S < p.cutoff_stress,
+      below_curve_range: belowCurveRange(logN)
     };
   }
 
@@ -118,6 +130,7 @@ var SnDesignCurves = (function () {
   Object.keys(SETS).forEach(function (set) { CLASSES[set] = SETS[set].classes.slice(); });
 
   return {
+    MIN_CURVE_CYCLES: MIN_CURVE_CYCLES,
     CLASSES: CLASSES,
     environments: environments,
     curveParams: curveParams,

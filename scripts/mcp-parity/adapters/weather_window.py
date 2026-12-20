@@ -21,6 +21,8 @@ def weather_window(a):
         "workability_basis": r["workability_basis"],
         "record_hours": r["record_hours"],
         "number_of_windows": r["num_windows"],
+        # The MCP reply lists the first 20, including short runs.
+        "windows": r["windows"][:20],
         "number_of_windows_long_enough": r["num_viable_windows"],
         "longest_window_hours": r["longest_window_hours"],
         "mean_window_hours": r["mean_window_hours"],

@@ -9,6 +9,7 @@ const { atMost, atLeast, below } = require('../limits');
 const { otherReading, readAs } = require('../unit-check');
 
 const MAX_HS_POINTS = 300;
+const MAX_WINDOWS = 20;
 
 const inputSchema = {
   type: 'object',
@@ -46,33 +47,30 @@ const WORKABILITY_BASIS = 'workability_pct = 100 x hours in continuous windows a
 
 const sumHours = windows => windows.reduce((sum, hours) => sum + hours, 0);
 
-/** Lengths in hours of each unbroken run with Hs at or below the limit. */
-function windowLengths(series, limit, step) {
-  const windows = [];
-  let run = 0;
-  for (const hs of series) {
-    if (atMost(hs, limit)) run += 1;
-    else {
-      if (run > 0) windows.push(run * step);
-      run = 0;
+// digitalmodel.weather_window.workflow.window_spans. The last run may end at the record boundary.
+function windowSpans(series, limit, step) {
+  const spans = [];
+  let start = null;
+  for (let i = 0; i <= series.length; i += 1) {
+    if (i < series.length && atMost(series[i], limit)) {
+      if (start === null) start = i;
+    } else if (start !== null) {
+      spans.push({ start_hours: start * step, duration_hours: (i - start) * step });
+      start = null;
     }
   }
-  if (run > 0) windows.push(run * step);
-  return windows;
+  return spans;
 }
 
-function persistence(series, limit, step) {
-  const windows = windowLengths(series, limit, step);
+function persistence(windows) {
   if (!windows.length) {
-    return { mean: 0, p10: 0, p90: 0, max: 0, count: 0, windows };
+    return { mean: 0, p10: 0, p90: 0, max: 0 };
   }
   return {
     mean: pyRound(sumHours(windows) / windows.length, 1),
     p10: pyRound(percentile(windows, 10), 1),
     p90: pyRound(percentile(windows, 90), 1),
     max: Math.max(...windows),
-    count: windows.length,
-    windows,
   };
 }
 
@@ -107,14 +105,16 @@ function compute(args) {
   const step = args.time_step_hours;
   const required = args.required_duration_hours;
   const target = args.required_workability_pct ?? null;
-  const p = persistence(series, args.hs_limit_m, step);
-  const viable = p.windows.filter(w => atLeast(w, required));
+  const spans = windowSpans(series, args.hs_limit_m, step);
+  const durations = spans.map(w => w.duration_hours);
+  const p = persistence(durations);
+  const viable = durations.filter(w => atLeast(w, required));
   const recordHours = series.length * step;
   // As digitalmodel.weather_window.workflow.assess_weather_window (#5011):
   // workability counts only hours in windows long enough for the operation;
   // calm hours count every hour with Hs at or below the limit.
   const workability = (100 * sumHours(viable)) / recordHours;
-  const calmHoursPct = (100 * sumHours(p.windows)) / recordHours;
+  const calmHoursPct = (100 * sumHours(durations)) / recordHours;
   const hasWindow = viable.length > 0;
   const workabilityOk = target === null || atLeast(workability, target);
   return {
@@ -125,7 +125,10 @@ function compute(args) {
       calm_hours_pct: calmHoursPct,
       workability_basis: WORKABILITY_BASIS,
       record_hours: recordHours,
-      number_of_windows: p.count,
+      number_of_windows: spans.length,
+      windows: spans.slice(0, MAX_WINDOWS),
+      max_windows: MAX_WINDOWS,
+      windows_truncated: spans.length > MAX_WINDOWS,
       number_of_windows_long_enough: viable.length,
       longest_window_hours: p.max,
       mean_window_hours: p.mean,

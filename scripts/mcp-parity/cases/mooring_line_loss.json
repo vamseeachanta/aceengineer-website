@@ -1,0 +1,997 @@
+{
+ "tool": "mooring_line_loss",
+ "ported_from": [
+  "digitalmodel.marine_ops.marine_engineering.mooring_analysis.spread_mooring_screen.screen",
+  "digitalmodel.marine_ops.marine_analysis.catenary.multi_segment.solve_line"
+ ],
+ "outputs": {
+  "worst_case_min_safety_factor": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "largest_offset_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact_stiffness_along_load_kn_per_m": {
+   "rel": 0.0001,
+   "abs": 0.0001,
+   "basis": "central difference with a 0.05 m step around offsets that agree to the solver tolerance above; the difference of two near-equal forces amplifies it"
+  },
+  "worst_line_to_lose": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "largest_offset_line_lost": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "intact.offset_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.offset_x_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.offset_y_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.min_safety_factor": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.stiffness_kn_per_m[][]": {
+   "rel": 0.0001,
+   "abs": 0.0001,
+   "basis": "central difference with a 0.05 m step around offsets that agree to the solver tolerance above; the difference of two near-equal forces amplifies it"
+  },
+  "intact.removed_line": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "intact.governing_line": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "intact.lines[].fairlead_tension_kn": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].horizontal_tension_kn": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].anchor_tension_kn": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].grounded_length_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].min_safety_factor": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].line": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "intact.lines[].slack": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "intact.lines[].governing_segment": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "line_removed[].offset_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].offset_x_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].offset_y_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].min_safety_factor": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].stiffness_kn_per_m[][]": {
+   "rel": 0.0001,
+   "abs": 0.0001,
+   "basis": "central difference with a 0.05 m step around offsets that agree to the solver tolerance above; the difference of two near-equal forces amplifies it"
+  },
+  "line_removed[].removed_line": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "line_removed[].governing_line": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "line_removed[].lines[].fairlead_tension_kn": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].horizontal_tension_kn": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].anchor_tension_kn": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].grounded_length_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].min_safety_factor": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].line": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "line_removed[].lines[].slack": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "line_removed[].lines[].governing_segment": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "anchors_m[][]": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].clearance.point 1.signed_clearance_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].clearance.point 1.out_of_plane_offset_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].clearance.point 1.line_elevation_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].clearance.point 1.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "intact.lines[].clearance.point 1.reason": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "intact.lines[].clearance.point 2.signed_clearance_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].clearance.point 2.out_of_plane_offset_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].clearance.point 2.line_elevation_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].clearance.point 2.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "intact.lines[].clearance.point 2.reason": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "intact.lines[].clearance.point 3.signed_clearance_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].clearance.point 3.out_of_plane_offset_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].clearance.point 3.line_elevation_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].clearance.point 3.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "intact.lines[].clearance.point 3.reason": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "intact.lines[].clearance.point 4.signed_clearance_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].clearance.point 4.out_of_plane_offset_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].clearance.point 4.line_elevation_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "intact.lines[].clearance.point 4.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "intact.lines[].clearance.point 4.reason": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "line_removed[].lines[].clearance.point 1.signed_clearance_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].clearance.point 1.out_of_plane_offset_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].clearance.point 1.line_elevation_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].clearance.point 1.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "line_removed[].lines[].clearance.point 1.reason": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "line_removed[].lines[].clearance.point 2.signed_clearance_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].clearance.point 2.out_of_plane_offset_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].clearance.point 2.line_elevation_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].clearance.point 2.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "line_removed[].lines[].clearance.point 2.reason": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "line_removed[].lines[].clearance.point 3.signed_clearance_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].clearance.point 3.out_of_plane_offset_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].clearance.point 3.line_elevation_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].clearance.point 3.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "line_removed[].lines[].clearance.point 3.reason": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "line_removed[].lines[].clearance.point 4.signed_clearance_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].clearance.point 4.out_of_plane_offset_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].clearance.point 4.line_elevation_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "line_removed[].lines[].clearance.point 4.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  },
+  "line_removed[].lines[].clearance.point 4.reason": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string or boolean; must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "invented four-line chain spread, 400 kN along x (digitalmodel symmetric case geometry)",
+   "arguments": {
+    "depth_m": 200,
+    "lines": [
+     {
+      "xyz_m": [
+       30,
+       0,
+       -10
+      ],
+      "pre_kn": 1000,
+      "segs": [
+       [
+        1000,
+        1.5,
+        700000,
+        8000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       0,
+       30,
+       -10
+      ],
+      "pre_kn": 1000,
+      "segs": [
+       [
+        1000,
+        1.5,
+        700000,
+        8000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       -30,
+       0,
+       -10
+      ],
+      "pre_kn": 1000,
+      "segs": [
+       [
+        1000,
+        1.5,
+        700000,
+        8000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       0,
+       -30,
+       -10
+      ],
+      "pre_kn": 1000,
+      "segs": [
+       [
+        1000,
+        1.5,
+        700000,
+        8000
+       ]
+      ]
+     }
+    ],
+    "load_kn": 400,
+    "load_deg": 0
+   }
+  },
+  {
+   "label": "invented 12-line chain-polyester-chain semisubmersible in 1200 m with a hull point (digitalmodel example)",
+   "arguments": {
+    "depth_m": 1200,
+    "lines": [
+     {
+      "xyz_m": [
+       28.284271247462,
+       28.284271247462,
+       -20
+      ],
+      "az_deg": 40,
+      "pre_kn": 1600,
+      "segs": [
+       [
+        250,
+        1.45,
+        760000,
+        9000
+       ],
+       [
+        1600,
+        0.06,
+        180000,
+        10000
+       ],
+       [
+        120,
+        1.45,
+        760000,
+        9000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       28.284271247462,
+       28.284271247462,
+       -20
+      ],
+      "az_deg": 45,
+      "pre_kn": 1600,
+      "segs": [
+       [
+        250,
+        1.45,
+        760000,
+        9000
+       ],
+       [
+        1600,
+        0.06,
+        180000,
+        10000
+       ],
+       [
+        120,
+        1.45,
+        760000,
+        9000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       28.284271247462,
+       28.284271247462,
+       -20
+      ],
+      "az_deg": 50,
+      "pre_kn": 1600,
+      "segs": [
+       [
+        250,
+        1.45,
+        760000,
+        9000
+       ],
+       [
+        1600,
+        0.06,
+        180000,
+        10000
+       ],
+       [
+        120,
+        1.45,
+        760000,
+        9000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       -28.284271247462,
+       28.284271247462,
+       -20
+      ],
+      "az_deg": 130,
+      "pre_kn": 1600,
+      "segs": [
+       [
+        250,
+        1.45,
+        760000,
+        9000
+       ],
+       [
+        1600,
+        0.06,
+        180000,
+        10000
+       ],
+       [
+        120,
+        1.45,
+        760000,
+        9000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       -28.284271247462,
+       28.284271247462,
+       -20
+      ],
+      "az_deg": 135,
+      "pre_kn": 1600,
+      "segs": [
+       [
+        250,
+        1.45,
+        760000,
+        9000
+       ],
+       [
+        1600,
+        0.06,
+        180000,
+        10000
+       ],
+       [
+        120,
+        1.45,
+        760000,
+        9000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       -28.284271247462,
+       28.284271247462,
+       -20
+      ],
+      "az_deg": 140,
+      "pre_kn": 1600,
+      "segs": [
+       [
+        250,
+        1.45,
+        760000,
+        9000
+       ],
+       [
+        1600,
+        0.06,
+        180000,
+        10000
+       ],
+       [
+        120,
+        1.45,
+        760000,
+        9000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       -28.284271247462,
+       -28.284271247462,
+       -20
+      ],
+      "az_deg": 220,
+      "pre_kn": 1600,
+      "segs": [
+       [
+        250,
+        1.45,
+        760000,
+        9000
+       ],
+       [
+        1600,
+        0.06,
+        180000,
+        10000
+       ],
+       [
+        120,
+        1.45,
+        760000,
+        9000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       -28.284271247462,
+       -28.284271247462,
+       -20
+      ],
+      "az_deg": 225,
+      "pre_kn": 1600,
+      "segs": [
+       [
+        250,
+        1.45,
+        760000,
+        9000
+       ],
+       [
+        1600,
+        0.06,
+        180000,
+        10000
+       ],
+       [
+        120,
+        1.45,
+        760000,
+        9000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       -28.284271247462,
+       -28.284271247462,
+       -20
+      ],
+      "az_deg": 230,
+      "pre_kn": 1600,
+      "segs": [
+       [
+        250,
+        1.45,
+        760000,
+        9000
+       ],
+       [
+        1600,
+        0.06,
+        180000,
+        10000
+       ],
+       [
+        120,
+        1.45,
+        760000,
+        9000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       28.284271247462,
+       -28.284271247462,
+       -20
+      ],
+      "az_deg": 310,
+      "pre_kn": 1600,
+      "segs": [
+       [
+        250,
+        1.45,
+        760000,
+        9000
+       ],
+       [
+        1600,
+        0.06,
+        180000,
+        10000
+       ],
+       [
+        120,
+        1.45,
+        760000,
+        9000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       28.284271247462,
+       -28.284271247462,
+       -20
+      ],
+      "az_deg": 315,
+      "pre_kn": 1600,
+      "segs": [
+       [
+        250,
+        1.45,
+        760000,
+        9000
+       ],
+       [
+        1600,
+        0.06,
+        180000,
+        10000
+       ],
+       [
+        120,
+        1.45,
+        760000,
+        9000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       28.284271247462,
+       -28.284271247462,
+       -20
+      ],
+      "az_deg": 320,
+      "pre_kn": 1600,
+      "segs": [
+       [
+        250,
+        1.45,
+        760000,
+        9000
+       ],
+       [
+        1600,
+        0.06,
+        180000,
+        10000
+       ],
+       [
+        120,
+        1.45,
+        760000,
+        9000
+       ]
+      ]
+     }
+    ],
+    "load_kn": 3000,
+    "load_deg": 30,
+    "hull_m": [
+     [
+      38,
+      38,
+      -24
+     ]
+    ]
+   }
+  },
+  {
+   "label": "invented three-line chain-polyester spread, 250 kN at 200 degrees",
+   "arguments": {
+    "depth_m": 500,
+    "lines": [
+     {
+      "xyz_m": [
+       25.0,
+       0.0,
+       -15
+      ],
+      "pre_kn": 800,
+      "segs": [
+       [
+        400,
+        1.2,
+        600000,
+        7000
+       ],
+       [
+        900,
+        0.05,
+        150000,
+        8000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       -12.499999999999995,
+       21.65063509461097,
+       -15
+      ],
+      "pre_kn": 800,
+      "segs": [
+       [
+        400,
+        1.2,
+        600000,
+        7000
+       ],
+       [
+        900,
+        0.05,
+        150000,
+        8000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       -12.50000000000001,
+       -21.65063509461096,
+       -15
+      ],
+      "pre_kn": 800,
+      "segs": [
+       [
+        400,
+        1.2,
+        600000,
+        7000
+       ],
+       [
+        900,
+        0.05,
+        150000,
+        8000
+       ]
+      ]
+     }
+    ],
+    "load_kn": 250,
+    "load_deg": 200
+   }
+  },
+  {
+   "label": "invented four-line spread, 300 kN at 33 degrees, three hull points",
+   "arguments": {
+    "depth_m": 200,
+    "lines": [
+     {
+      "xyz_m": [
+       30,
+       0,
+       -10
+      ],
+      "pre_kn": 1000,
+      "segs": [
+       [
+        1000,
+        1.5,
+        700000,
+        8000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       0,
+       30,
+       -10
+      ],
+      "pre_kn": 1000,
+      "segs": [
+       [
+        1000,
+        1.5,
+        700000,
+        8000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       -30,
+       0,
+       -10
+      ],
+      "pre_kn": 1000,
+      "segs": [
+       [
+        1000,
+        1.5,
+        700000,
+        8000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       0,
+       -30,
+       -10
+      ],
+      "pre_kn": 1000,
+      "segs": [
+       [
+        1000,
+        1.5,
+        700000,
+        8000
+       ]
+      ]
+     }
+    ],
+    "load_kn": 300,
+    "load_deg": 33,
+    "hull_m": [
+     [
+      50,
+      0,
+      -12
+     ],
+     [
+      50,
+      0,
+      -150
+     ],
+     [
+      -5,
+      0,
+      -15
+     ]
+    ]
+   }
+  }
+ ]
+}

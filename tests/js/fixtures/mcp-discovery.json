@@ -334,6 +334,24 @@
     "$.allowable_bending_stress_mpa": {"type":"number","exclusiveMinimum":0,"maximum":5000,"unit":"MPa"},
     "$.allowable_basis": {"type":"string","maxLength":200,"pattern":"\\S"}
   },
+  "mooring_line_loss": {
+    "$": {"type":"object","additionalProperties":false,"required":["depth_m","lines","load_kn","load_deg"]},
+    "$.depth_m": {"type":"number","minimum":10,"maximum":3000,"unit":"m"},
+    "$.lines": {"type":"array","minItems":3,"maxItems":12},
+    "$.lines[]": {"type":"object","additionalProperties":false,"required":["xyz_m","pre_kn","segs"]},
+    "$.lines[].xyz_m": {"type":"array","minItems":3,"maxItems":3,"unit":"m"},
+    "$.lines[].xyz_m[]": {"type":"number"},
+    "$.lines[].az_deg": {"type":"number","minimum":0,"maximum":360,"unit":"deg"},
+    "$.lines[].pre_kn": {"type":"number","minimum":1,"maximum":100000,"unit":"kN"},
+    "$.lines[].segs": {"type":"array","minItems":1,"maxItems":5,"unit":"m"},
+    "$.lines[].segs[]": {"type":"array","minItems":4,"maxItems":4},
+    "$.lines[].segs[][]": {"type":"number","exclusiveMinimum":0},
+    "$.load_kn": {"type":"number","minimum":0,"maximum":100000,"unit":"kN"},
+    "$.load_deg": {"type":"number","minimum":0,"maximum":360,"unit":"deg"},
+    "$.hull_m": {"type":"array","maxItems":4,"unit":"m"},
+    "$.hull_m[]": {"type":"array","minItems":3,"maxItems":3},
+    "$.hull_m[][]": {"type":"number"}
+  },
   "mudmat_bearing_capacity": {
     "$": {"type":"object","additionalProperties":false,"required":["width_b_m","length_l_m","embedment_depth_m","condition","submerged_unit_weight_kn_m3","vertical_load_kn"]},
     "$.width_b_m": {"type":"number","minimum":0.1,"maximum":100,"unit":"m"},

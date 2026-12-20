@@ -166,7 +166,7 @@ const REFUSALS = [
     friction_angle_deg: 30, interface_friction_angle_deg: 30 * s, vertical_load_kn: 2000 }), /interface_friction_angle_deg must be at most/],
   ['weather_window', s => ({ ...CALM, required_duration_hours: 12 * s }), /series is shorter/],
   ['pipe_wall_thickness', s => ({ ...WALL, b31_1: { ...B311, allowable_stress_mpa: 414 / 3.5 * s } }), /SMTS\/3\.5/],
-  ['pipe_wall_thickness', s => ({ ...WALL, b31_3: { ...B313, allowable_stress_mpa: 138 * s } }), /SMTS\/3,/],
+  ['pipe_wall_thickness', s => ({ ...WALL, b31_3: { ...B313, allowable_stress_mpa: 138 * s } }), /SMTS\/3 = /],
   ['pipe_wall_thickness', s => ({ ...WALL, smys_mpa: 414 * s, b31_4: { design_factor: 0.72, joint_factor: 1 } }), /smys_mpa must not exceed/],
   ['pipe_wall_thickness', s => ({ ...WALL, design_pressure_mpa: 0.385 * 100 * s, b31_1: { ...B311, allowable_stress_mpa: 100, y: 1 } }), /B31\.1: P\/\(SE\) above/],
   ['pipe_wall_thickness', s => ({ ...WALL, design_pressure_mpa: 0.385 * 100 * s, b31_3: { ...B313, allowable_stress_mpa: 100, y: 1 } }), /B31\.3: P\/\(SE\) above/],
@@ -188,7 +188,7 @@ describe('both sides of every inclusive range check', () => {
     // B31.4: t = P D / (2 F E SMYS) = D/6 when P = F SMYS / 3.
     const args = s => ({ ...WALL, smts_mpa: 500, smys_mpa: 200, design_pressure_mpa: 0.72 * 200 / 3 * s, b31_4: { design_factor: 0.72, joint_factor: 1 } });
     expect(run('pipe_wall_thickness', args(1 - 1e-6)).isError).toBe(false);
-    for (const s of [1 - 1e-10, 1, 1 + 1e-6]) expect(run('pipe_wall_thickness', args(s)).content[0].text).toMatch(/at or above D\/6/);
+    for (const s of [1 - 1e-10, 1, 1 + 1e-6]) expect(run('pipe_wall_thickness', args(s)).content[0].text).toMatch(/reaches D\/6/);
   });
 
   test('the mudmat slides only beyond its sliding resistance', () => {

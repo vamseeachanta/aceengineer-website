@@ -21,8 +21,10 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   The parity suite in `scripts/mcp-parity/README.md` compares each ported tool with
   digitalmodel main on every pull request (`npm run test:mcp-parity`).
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
-  checks. Out-of-range values are refused, never clipped. Error text names the field and
-  rule, never the value, and never includes a stack trace.
+  checks. Out-of-range values are refused, never clipped. A refusal names the input, the value
+  received, what is allowed with its unit and the next step (#431), so that the caller can correct
+  the call. A long text is described by its length, not repeated; nothing in `code_values` is repeated;
+  no refusal includes a stack trace, a path or an internal name. Refusal text is never logged.
 - Review block: every successful result ends with `review`, always `provisional` and with empty reviewer, date, decision
   and change. `digest.js` hashes the rest of the result for it. The server has no code path that sets another status and
   stores nothing. `scripts/mcp-review.js` records and checks a decision on the user's computer (`docs/mcp/REVIEW.md`).

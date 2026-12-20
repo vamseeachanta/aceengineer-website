@@ -25,6 +25,8 @@ module.exports = {
   unitSlips: [
     [{ some_field: 8000 }, 'some_field', 'pass_fail', 'value in the wrong unit'],
   ],
+  // Only for a method with no code clause to cite: the result then publishes no citations.
+  uncited: true,
 };
 ```
 

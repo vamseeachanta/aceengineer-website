@@ -26,13 +26,15 @@ const FIRST_TOOLS = [
   'pipe_collapse', 'corrosion_capacity', 'sling_tension', 'morison_pipe_loads', 'propagating_buckle',
   'current_drag', 'tank_sloshing_period', 'wind_lcoe', 'cost_escalation_factor',
 ];
-// Tools whose method has no code clause to cite. Every other tool must publish citations.
-const UNCITED = ['decline_and_eur', 'bsee_production_lookup', 'cost_escalation_factor', 'semisub_stability'];
 // Per-tool input cases for tools added later: tests/js/mcp-tools/<tool>.js exports
-// { badInputs: [[label, mutate, pattern], ...], overflowFields: [field, ...] }.
+// { badInputs: [[label, mutate, pattern], ...], overflowFields: [field, ...] }, and `uncited: true`
+// when the method has no code clause to cite.
 const TOOL_CASES_DIR = path.join(__dirname, 'mcp-tools');
 const TOOL_CASES = Object.fromEntries(fs.readdirSync(TOOL_CASES_DIR).filter(f => f.endsWith('.js'))
   .map(f => [f.slice(0, -3), require(path.join(TOOL_CASES_DIR, f))]));
+// Tools whose method has no code clause to cite. Every other tool must publish citations.
+const UNCITED = ['decline_and_eur', 'bsee_production_lookup', 'cost_escalation_factor', 'semisub_stability',
+  ...Object.keys(TOOL_CASES).filter(name => TOOL_CASES[name].uncited === true)];
 
 const JSON_HEADERS = { 'content-type': 'application/json' };
 const MODERN_META = {

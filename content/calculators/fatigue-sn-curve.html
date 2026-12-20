@@ -235,6 +235,10 @@ rootPath: "../"
     <!-- Calculator Section -->
     <section class="calculator-section">
         <div class="container">
+            <div class="disclaimer" id="correction-note-2026-12-20" style="margin-top: 0; margin-bottom: 15px;">
+                <strong>Correction, 20 December 2026</strong>
+                <p style="margin-bottom: 0;">BS 7608 class B in free corrosion now takes the class C curve divided by 3, because clause 16.3.4 and Table 20 downgrade plain steel to class C in free corrosion; the page divided the class B curve by 3. At 100 MPa the page gave 3,375,816 cycles; the corrected curve gives 1,409,544, as digitalmodel gives since its PR #5231 of 19 December 2026. Lives for class B in free corrosion were 5.4 times too long at 20 MPa, 2.4 times at 100 MPa and 1.4 times at 300 MPa, so results taken before this date for that case should be rerun. No other class or environment changes.</p>
+            </div>
             <div class="disclaimer" id="correction-note" style="margin-top: 0; margin-bottom: 25px;">
                 <strong>Correction, 19 December 2026</strong>
                 <p>Results taken from this page before this date for BS 7608 and Eurocode 3 should be rerun. The lives were too long, so a pass may become a fail.</p>
@@ -439,7 +443,7 @@ rootPath: "../"
                     'G': { desc: 'Fillet welds' },
                     'W1': { desc: 'Partial penetration welds' }
                 },
-                info: 'Design curves of BS 7608:2014+A1:2015, clause 16.2, Table 18 (mean minus two standard deviations). Free corrosion divides the design life by 3 (clause 16.3.4, Table 20). Cathodic protection divides it by 2.5, the factor for joints other than tubular joints. One slope is used at all lives. Clause 16.4 allows a shallower slope at long life under variable amplitude, so this page gives the shorter life there. No thickness correction is applied; check clause 16.3.2 for thick plates.'
+                info: 'Design curves of BS 7608:2014+A1:2015, clause 16.2, Table 18 (mean minus two standard deviations). Free corrosion divides the design life by 3 (clause 16.3.4, Table 20); class B is first downgraded to class C, so it takes the class C curve. Cathodic protection divides it by 2.5, the factor for joints other than tubular joints. One slope is used at all lives. Clause 16.4 allows a shallower slope at long life under variable amplitude, so this page gives the shorter life there. No thickness correction is applied; check clause 16.3.2 for thick plates.'
             },
             eurocode: {
                 name: 'Eurocode 3',

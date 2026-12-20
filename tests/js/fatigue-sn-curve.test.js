@@ -46,10 +46,23 @@ describe('BS 7608 design curves', () => {
   });
 
   test.each(engine.CLASSES.bs7608)('class %s: free corrosion divides life by 3, cathodic protection by 2.5', (cls) => {
+    // Class B is downgraded to class C in free corrosion (clause 16.3.4), so
+    // its free-corrosion life is the class C life divided by 3.
+    const fcBase = cls === 'B' ? 'C' : cls;
     for (const S of [20, 100, 300]) {
-      expect(N('bs7608', cls, 'air', S) / N('bs7608', cls, 'seawater_fc', S)).toBeCloseTo(3, 9);
+      expect(N('bs7608', fcBase, 'air', S) / N('bs7608', cls, 'seawater_fc', S)).toBeCloseTo(3, 9);
       expect(N('bs7608', cls, 'air', S) / N('bs7608', cls, 'seawater_cp', S)).toBeCloseTo(2.5, 9);
     }
+  });
+
+  test('class B free corrosion takes the class C curve: 1,409,544 cycles at 100 MPa (digitalmodel PR #5231)', () => {
+    // Table 20 gives C2 = 1.41e13, m = 3.5 for class B in free corrosion;
+    // digitalmodel tests/fatigue/test_bs7608_sn_values.py pins log a 13.14908
+    // and 1,409,544 cycles at 100 MPa.
+    expect(engine.curveParams('bs7608', 'B', 'seawater_fc')).toMatchObject({ m1: 3.5 });
+    expect(engine.curveParams('bs7608', 'B', 'seawater_fc').log_a1).toBeCloseTo(13.14908, 5);
+    expect(N('bs7608', 'B', 'seawater_fc', 100) / 1409544).toBeCloseTo(1, 6);
+    expect(N('bs7608', 'B', 'seawater_fc', 100) / (1.41e13 / 100 ** 3.5)).toBeCloseTo(1, 2);
   });
 
   test('class D free corrosion constant is 5.07e11 (Table 20)', () => {

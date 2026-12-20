@@ -20,13 +20,18 @@ test('canonical home copy renders with work copy conditional on publication', ()
   expect(doc.querySelector('#work')).toBeNull();
   expect(doc.querySelector('a[href="#work"]')).toBeNull();
 });
-test('home navigation keeps the current destinations in order and matches footer quality links', () => {
+test('home navigation groups destinations by task and matches footer quality links', () => {
   const links = selector => [...doc.querySelectorAll(selector)].map(a => [a.textContent, a.getAttribute('href')]);
+  expect(doc.querySelector('nav .navbar-brand-link[aria-current="page"]').getAttribute('href')).toBe('index.html');
+  expect([...doc.querySelectorAll('.navbar-nav > li > a, .navbar-nav summary')].map(node => node.textContent))
+    .toEqual(['Capabilities', 'Standards', 'Calculators', 'Case Studies', 'Reports', 'Company', 'Contact']);
   const menu = links('nav ul a');
   expect(menu).toEqual([
-    ['Home', 'index.html'], ['Services', 'capabilities/'], ['AI automation', 'ai-automation/'], ['Newsletter', 'newsletter/'],
-    ['Solutions', 'solutions/'], ['Case Studies', 'case-studies/'], ['Calculators', 'calculators/'],
-    ['Platform', 'platform.html'], ['Work so far', 'proof.html'], ['About', 'about.html'], ['Contact', 'contact.html'],
+    ['Services', 'capabilities/'], ['Solutions', 'solutions/'], ['Demos', 'demos/'],
+    ['AI automation', 'ai-automation/'], ['Platform', 'platform.html'], ['Standards', 'standards/'],
+    ['Calculators', 'calculators/'], ['Case Studies', 'case-studies/'], ['Engineering reports', 'reports/'],
+    ['Work so far', 'proof.html'], ['Technical Blog', 'blog/'], ['Newsletter', 'newsletter/'],
+    ['About', 'about.html'], ['FAQ', 'faq.html'], ['Contact', 'contact.html'],
   ]);
   const footer = links('footer .footer-links a');
   for (const target of ['solutions/', 'case-studies/', 'calculators/', 'platform.html', 'proof.html']) {

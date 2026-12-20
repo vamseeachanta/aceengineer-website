@@ -2,7 +2,8 @@
 'use strict';
 
 // Build a local, printable report from a saved reply. Numbers and verdicts come
-// from the verified reply; only the sensitivity plot reruns the tool locally.
+// from the verified reply; only the sensitivity plot reruns the tool locally,
+// and only when the local code is the code that produced the reply.
 const fs = require('node:fs');
 const path = require('node:path');
 const { readEnvelope, provisionalProblem, verifyRecord } = require('./mcp-review');
@@ -12,6 +13,7 @@ const labels = require('./mcp/report-labels');
 const { number, answer } = require('./mcp/report-answer');
 const steps = require('./mcp/report-steps');
 const { figures, summary, verdict } = require('./mcp/report-figures');
+const { localCode, savedSourceDigest, codeProblem } = require('./mcp/report-code');
 
 const catalog = new Map(loadTools().map(tool => [tool.name, tool]));
 const theme = fs.readFileSync(path.join(__dirname, '../assets/css/theme.css'), 'utf8');
@@ -322,7 +324,11 @@ function references({ tool, method }) {
   return section('References', list([...new Set(method.references)]));
 }
 
-function renderReport(text) {
+/**
+ * The report for one saved reply. `options.local` ({ commit, sourceDigest }) states the
+ * code on this computer; by default it is read from this checkout.
+ */
+function renderReport(text, options = {}) {
   const saved = checkedResult(text);
   const { tool, review } = saved;
   if (!catalog.has(tool)) throw new Error('The saved tool is not in the report catalog.');
@@ -332,7 +338,7 @@ function renderReport(text) {
   const stamp = `<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft calculation report</span>
     <span>${escape(review.digest.slice(7, 19))}</span><span>${escape(review.status)}</span></div>`;
   const compact = e.inputs.code_values || ['sn_fatigue_life', 'pipe_wall_thickness', 'cost_scope_crosscheck'].includes(tool) || e.warnings.length > 1;
-  const plots = figures(e, catalog.get(tool));
+  const plots = figures(e, catalog.get(tool), codeProblem(saved, savedSourceDigest(text), options.local || localCode()));
   // Running footer on paper: the digest prefix and the page count. Only fixed words and hexadecimal digits reach the CSS string.
   const footer = `AceEngineer draft calculation report · ${review.status} · ${review.digest.slice(7, 19)}`.replace(/[^\w ·.-]/g, '');
   return `<!doctype html>

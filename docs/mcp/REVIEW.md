@@ -95,7 +95,7 @@ Open the HTML locally and print at 100% on A4 or Letter with browser headers and
 
 The verdict reads without colour: each status has its own word and marker shape, and a bar that does not meet its limit is hatched. A tool without a limit, such as a lease lookup, has no limit plot, and the report states why. `scripts/mcp/report-plots.js` holds one entry per tool: the summary wording, the limit rows and the plotted input with its range. A test fails when a tool has no entry. The same saved result always gives the same file.
 
-The report uses the saved verdict and numbers; the second plot is the only part calculated on your computer. A refused call cannot produce a report. If the tool withholds a verdict, check the input units. Tables normally show four significant figures. A failed ratio close to one shows extra digits so you can see which side of the limit it falls on.
+The report uses the saved verdict and numbers; the second plot is the only part calculated on your computer. The second plot is drawn only when your computer runs the code that produced the saved result, because otherwise the curve need not pass through the dot. A result saved by the local server with `--results-dir` is compared by its source digest, the SHA-256 of every file in `mcp-server/`, so an uncommitted edit is detected. Any other reply is compared by tool version and commit, and an uncommitted edit under `mcp-server/` is not detected. When the code differs, or either side names no commit, the report leaves the second plot out and states both versions; check out the commit it names to draw the plot. A refused call cannot produce a report. If the tool withholds a verdict, check the input units. Tables normally show four significant figures. A failed ratio close to one shows extra digits so you can see which side of the limit it falls on.
 
 If you supplied code values, the first page lists them with their units and the edition you stated. AceEngineer did not check them against the standard. The answer and worked steps use those values. The embedded reply keeps both the supplied and reference results.
 
@@ -105,4 +105,4 @@ Long series are summarised on paper. The complete saved result, including the re
 
 The report includes the inputs and reviewer details. It sends nothing to a server. Keep the files with the calculation.
 
-To rebuild the three drafts under `docs/mcp`, run `node scripts/mcp/report-drafts.js`. It calls the tools locally and checks each result, warning list and reference list against the recorded case before replacing that draft.
+To rebuild the three drafts under `docs/mcp`, run `node scripts/mcp/report-drafts.js`. It calls the tools locally and checks each result, warning list and reference list against the recorded case before replacing that draft. Each draft is saved in the local server's results form with this checkout's source digest, so the second plot is drawn.

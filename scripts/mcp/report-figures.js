@@ -2,8 +2,9 @@
 
 // The executive summary and the two plots of a report, built from the table in
 // report-plots.js. The limit plot uses the saved result only. The sensitivity
-// plot reruns the tool's own calculation locally around the checked case; the
-// report refuses a result from another code version, so both use the same code.
+// plot reruns the tool's own calculation locally around the checked case. It is
+// drawn only when report-code.js finds the local code the same as the code that
+// produced the saved result; otherwise the report says why it is left out.
 const { validate } = require('../../mcp-server/validate');
 const { RefusedInput } = require('../../mcp-server/tools/common');
 const { codeValuesProblem } = require('../../mcp-server/code-values');
@@ -306,10 +307,11 @@ function sweepPlot(data) {
 
 // ---------------------------------------------------------------- page parts
 
-function figures(e, toolDef) {
+function figures(e, toolDef, codeProblem = null) {
   const entry = entryFor(e.tool);
   const limits = limitRows(entry, e);
-  const sweep = sweepData(entry, toolDef, e);
+  // Only a curve drawn by the same code passes through the saved result it marks.
+  const sweep = codeProblem && !entry.sweep.none ? { none: codeProblem } : sweepData(entry, toolDef, e);
   const out = [];
   const notes = [];
   let count = 0;
@@ -324,7 +326,7 @@ function figures(e, toolDef) {
     const { body, height } = sweepPlot(sweep);
     const refused = sweep.excluded ? ` The tool refuses ${sweep.excluded} of ${sweep.points.length} points in the range; the curve has gaps there.` : '';
     out.push(figure(`figure-${count}`, `${sweep.y.name} against ${lower(sweep.x.name)}`, body, height,
-      `<b>Figure ${count}.</b> Recalculated with the same tool; other inputs as checked. The dot marks the checked case.${escape(refused)}`));
+      `<b>Figure ${count}.</b> Recalculated on this computer with tool version ${escape(e.review.tool_version)}, the version of the saved result; other inputs as checked. The dot marks the checked case.${escape(refused)}`));
   } else notes.push(`No sensitivity plot. ${sweep.none}`);
   const note = notes.length ? `<p class="plot-note">${notes.map(escape).join(' ')}</p>` : '';
   const html = out.length ? `<div class="figures">${out.join('\n')}${note}</div>` : note;

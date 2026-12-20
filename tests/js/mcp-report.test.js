@@ -9,17 +9,23 @@ const { createHandler, TOOLS } = require('../../mcp-server/server');
 const { neededFields } = require('../../mcp-server/code-values');
 const { provisionalReview, recordDigest, resultDigest } = require('../../mcp-server/digest');
 const { renderReport } = require('../../scripts/mcp-report');
+const { asLocalResult, localCode } = require('../../scripts/mcp/report-code');
 const labels = require('../../scripts/mcp/report-labels');
 const { cases } = require('./fixtures/mcp-golden');
 
-function reply(name, args) {
+// Replies carry this commit, and render() states it as the commit of this computer,
+// so the sensitivity plot is drawn. The tests near the end change one side.
+const COMMIT = '0123456789abcdef0123456789abcdef01234567';
+const SAME_CODE = { commit: COMMIT, sourceDigest: null };
+
+function reply(name, args, env = { VERCEL_GIT_COMMIT_SHA: COMMIT }) {
   const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } });
-  return JSON.parse(createHandler({ env: {} })({ method: 'POST', headers: { 'content-type': 'application/json' }, body }).body);
+  return JSON.parse(createHandler({ env })({ method: 'POST', headers: { 'content-type': 'application/json' }, body }).body);
 }
 
 const pipe = TOOLS.find(t => t.name === 'pipe_burst');
 const saved = () => reply(pipe.name, pipe.example).result.structuredContent;
-const render = value => renderReport(JSON.stringify(value));
+const render = (value, local = SAME_CODE) => renderReport(JSON.stringify(value), { local });
 
 function withCodeValues(name, changes, overrides = {}) {
   const { example, codeValues } = TOOLS.find(t => t.name === name);
@@ -85,7 +91,7 @@ test('an altered number fails before any output is created and a valid report ne
     expect(fs.existsSync(output)).toBe(false);
     fs.writeFileSync(input, JSON.stringify(saved()));
     expect(run().status).toBe(0);
-    expect(fs.readFileSync(output, 'utf8')).toBe(render(saved()));
+    expect(fs.readFileSync(output, 'utf8')).toBe(renderReport(JSON.stringify(saved())));
     expect(run().status).toBe(1);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -148,7 +154,8 @@ test.each([
   const data = document.querySelector('pre[hidden]#result-data');
   const envelope = JSON.parse(data.textContent);
   expect(resultDigest(envelope)).toBe(envelope.review.digest);
-  expect(render(envelope)).toBe(draft);
+  expect(renderReport(JSON.stringify(asLocalResult(envelope)))).toBe(draft);
+  expect(document.querySelectorAll('figure svg').length).toBe(tool === 'bsee_lease_history' ? 0 : 2);
   expect(document.querySelector('main pre, details')).toBeNull();
   expect(document.querySelectorAll('article')).toHaveLength(2);
   expect(document.querySelector('header.title + .summary + .edition')).not.toBeNull();
@@ -441,4 +448,37 @@ test('a lookup and a design calculation say why a plot is left out', () => {
   expect(anode.querySelectorAll('figure')).toHaveLength(1);
   expect(anode.querySelector('.figures .plot-note').textContent).toMatch(/^No limit plot\. /);
   expect(anode.querySelector('.summary').textContent).toContain('The initial case sets the number of anodes.');
+});
+
+test('the curve is drawn only by the code that produced the saved result, and the report says why not', () => {
+  const tool = TOOLS.find(t => t.name === 'pipe_pressure_containment_dnv');
+  const curve = html => [...new JSDOM(html).window.document.querySelectorAll('figure svg')].some(svg => svg.querySelector('circle.marker'));
+  const note = html => new JSDOM(html).window.document.querySelector('.plot-note')?.textContent || '';
+  const e = reply(tool.name, tool.example).result.structuredContent;
+
+  const same = render(e);
+  expect(curve(same)).toBe(true);
+  expect(same).toContain(`tool version ${e.review.tool_version}, the version of the saved result`);
+
+  // A reply saved with another version gives no curve, and the limit plot stays.
+  const other = render(e, { commit: 'fedcba9876543210fedcba9876543210fedcba98', sourceDigest: null });
+  expect(curve(other)).toBe(false);
+  expect(new JSDOM(other).window.document.querySelectorAll('figure')).toHaveLength(1);
+  expect(note(other)).toMatch(/^No sensitivity plot\. The saved result comes from tool version 1\.0\.0\+0123456, and this computer holds 1\.0\.0\+fedcba9, .*not drawn\. Check out commit 0123456 to draw it\.$/);
+
+  // Neither side's commit known: the code cannot be matched.
+  const anonymous = reply(tool.name, tool.example, {}).result.structuredContent;
+  expect(note(render(anonymous))).toMatch(/names no commit/);
+  expect(curve(render(anonymous))).toBe(false);
+  expect(note(render(e, { commit: null, sourceDigest: null }))).toMatch(/no readable commit/);
+
+  // A result saved by the local server is compared by source digest, which also catches local edits.
+  const local = asLocalResult(e);
+  expect(curve(render(local, { commit: null, sourceDigest: local.source_digest }))).toBe(true);
+  const edited = render(local, { commit: COMMIT, sourceDigest: 'sha256:' + 'f'.repeat(64) });
+  expect(curve(edited)).toBe(false);
+  expect(note(edited)).toContain(`server source ${local.source_digest.slice(7, 19)}, and this computer holds ffffffffffff`);
+  // With no options the report reads this checkout itself.
+  expect(curve(renderReport(JSON.stringify(local)))).toBe(true);
+  expect(localCode().sourceDigest).toBe(local.source_digest);
 });

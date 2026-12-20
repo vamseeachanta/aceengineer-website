@@ -1,13 +1,16 @@
 'use strict';
 
 // Golden cases omit the review and method text. Get those from a local call,
-// then check the complete recorded outcome before using the reply.
+// then check the complete recorded outcome before using the reply. The reply is
+// saved as the local server saves it (--results-dir), with the digest of this
+// checkout's mcp-server/ source, so the report draws the sensitivity curve.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHandler } = require('../../mcp-server/server');
 const { cases } = require('../../tests/js/fixtures/mcp-golden');
 const { renderReport } = require('../mcp-report');
+const { asLocalResult } = require('./report-code');
 
 const examples = [
   ['pipe', 'pipe_pressure_containment_dnv', args => args.design_pressure_mpa === 25],
@@ -21,7 +24,9 @@ for (const [name, tool, match] of examples) {
     jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool, arguments: sample.arguments },
   });
   const reply = createHandler({ env: {} })({ method: 'POST', headers: { 'content-type': 'application/json' }, body });
-  const { result, warnings, method } = JSON.parse(reply.body).result.structuredContent;
+  const structured = JSON.parse(reply.body).result.structuredContent;
+  const { result, warnings, method } = structured;
   assert.deepStrictEqual({ result, warnings, references: method.references }, sample.outcome);
-  fs.writeFileSync(path.join(__dirname, `../../docs/mcp/${name}-draft.html`), renderReport(reply.body));
+  const saved = asLocalResult(structured, sample.arguments);
+  fs.writeFileSync(path.join(__dirname, `../../docs/mcp/${name}-draft.html`), renderReport(JSON.stringify(saved)));
 }

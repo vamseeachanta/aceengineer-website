@@ -2,8 +2,8 @@
  "tool": "semisub_stability",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "139b44f34502d0e22f99aa350001d32d2c9092d2",
-  "commit_is_origin_main": false,
+  "commit": "d28bf0239fae441a7765cf08872ff8d55380aed7",
+  "commit_is_origin_main": true,
   "generated": "2026-12-20",
   "python": "3.12.3"
  },

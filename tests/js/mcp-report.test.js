@@ -336,9 +336,27 @@ test('fatigue shows the occupied slopes, period sum, design damage and time to t
     { stress_range_mpa: 20, cycles: 10000 }, { stress_range_mpa: 90, cycles: 100000 },
   ] });
   expect(both.querySelector('.lead').textContent).toMatch(/exceeds/);
-  expect(both.querySelector('ol').textContent).toMatch(/50 \/ 25.*1.189[\s\S]*−5[\s\S]*−3[\s\S]*Period damage/);
+  expect(both.querySelector('ol').textContent).toMatch(/50 \/ 25.*1.189[\s\S]*log a₂ = 15.091[\s\S]*−3[\s\S]*Period damage/);
+  expect(both.querySelector('ol').innerHTML).toContain('N = 10<sup>15.091</sup> / 23.78<sup>5</sup> = 1.62 × 10⁸ cycles');
   const free = report('sn_fatigue_life', { environment: 'free_corrosion' });
   expect(free.querySelector('ol').textContent).not.toMatch(/Slope change|NaN/);
+});
+
+test('below the knee the worked equation uses the saved second intercept and gives the saved cycles', () => {
+  const tool = TOOLS.find(t => t.name === 'sn_fatigue_life');
+  const inputs = { ...tool.example, stress_histogram: [{ stress_range_mpa: 20, cycles: 10000 }, { stress_range_mpa: 90, cycles: 100000 }] };
+  const ours = tool.codeValues.ours(inputs);
+  for (const offset of [0, 0.019]) {
+    const e = offset ? withCodeValues(tool.name, { log10_a2: ours.log10_a2 + offset }, inputs)
+      : reply(tool.name, inputs).result.structuredContent;
+    const html = render(e);
+    const [, a2, s, m, mantissa, power] = html.match(/N = 10<sup>([\d.]+)<\/sup> \/ ([\d.]+)<sup>(\d+)<\/sup> = ([\d.]+) × 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+) cycles/);
+    const printed = Number(mantissa) * 10 ** Number([...power].map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join(''));
+    expect(Number(a2)).toBeCloseTo(ours.log10_a2 + offset, 9);
+    // The equation as printed gives the printed number, which is the saved value.
+    expect(10 ** Number(a2) / Number(s) ** Number(m) / printed).toBeCloseTo(1, 3);
+    expect(printed / (e.result.with_supplied_values || e.result).bins[0].allowable_cycles).toBeCloseTo(1, 3);
+  }
 });
 
 test('sling resolves the forces and a lookup states its method without claiming a check', () => {

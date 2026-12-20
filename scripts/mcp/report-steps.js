@@ -42,8 +42,11 @@ function divisor(value) {
   return digits.includes('×') ? '(' + digits + ')' : digits;
 }
 
+// A curve intercept as tabulated or supplied: up to six significant figures, never rounded to four.
+const exponent = value => String(Number(value.toPrecision(6)));
+
 function fatigue(i, r, pass) {
-  const { m1, m2, log10_a1: logA, slope_change_cycles: knee, thickness_exponent_k: k, reference_thickness_mm: ref } = r.sn_curve;
+  const { m1, m2, log10_a1: logA, log10_a2: logA2, slope_change_cycles: knee, thickness_exponent_k: k, reference_thickness_mm: ref } = r.sn_curve;
   const factor = Math.max(i.thickness_mm / ref, 1) ** k;
   const a = 10 ** logA;
   const sd = knee && 10 ** ((logA - Math.log10(knee)) / m1);
@@ -52,7 +55,8 @@ function fatigue(i, r, pass) {
     ['Curve coefficient', `Use a₁ ≈ ${n(a)} from the unrounded first intercept for class ${i.detail_class} (stress in MPa).`],
   ];
   if (knee) {
-    steps.push(['Slope change', `S_D = (${n(a)} / ${divisor(knee)})^(1/${n(m1)}) = ${n(sd)} MPa. Use m = ${n(m2)} below this stress and ${n(m1)} otherwise.`]);
+    const second = logA2 != null ? ` with log a₂ = ${exponent(logA2)}` : '';
+    steps.push(['Slope change', `S_D = (${n(a)} / ${divisor(knee)})^(1/${n(m1)}) = ${n(sd)} MPa. Use m = ${n(m2)}${second} below this stress and ${n(m1)} otherwise.`]);
   }
   // Work a bin on each occupied slope. The sum always covers all occupied bins.
   const slopes = new Set();
@@ -62,7 +66,11 @@ function fatigue(i, r, pass) {
     if (slopes.has(m)) continue;
     slopes.add(m);
     const cycles = n(b.allowable_cycles);
-    const equation = knee ? `${n(knee)} × (${s} / ${n(sd)})^(−${m})` : `${n(a)} / ${s}^${m}`;
+    // Below the knee the tool uses the tabulated second intercept, which may differ
+    // slightly from the value that continues the first slope (sn-fatigue-life.js allowableCycles).
+    let equation = `${n(a)} / ${s}^${m}`;
+    if (knee && m === m2 && b.thickness_corrected_stress_range_mpa < sd && logA2 != null) equation = `10^${exponent(logA2)} / ${s}^${m}`;
+    else if (knee) equation = `${n(knee)} × (${s} / ${n(sd)})^(−${m})`;
     steps.push(['Corrected range', `S′ = ${n(b.stress_range_mpa)} × ${n(factor)} = ${s} MPa`],
       ['Allowable cycles', `N = ${equation} = ${cycles} cycles`],
       ['Damage in bin', `n/N = ${n(b.cycles)} / ${divisor(b.allowable_cycles)} = ${n(b.damage_per_histogram_period)}`]);

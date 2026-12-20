@@ -4,7 +4,7 @@
 // Densities in t/m3 and gravity are the digitalmodel.tug.constants values.
 const { RefusedInput, listSchema } = require('./common');
 
-const GRAVITY = 9.80665;
+const STANDARD_GRAVITY = 9.80665; // m/s², also the fixed kN per tonne-force
 const SEAWATER = 1.025;
 const AIR = 0.00122;
 
@@ -70,12 +70,13 @@ const unitChecks = [
 ];
 
 function compute(args) {
-  const gravity = args.gravity_m_s2 === undefined ? GRAVITY : args.gravity_m_s2;
+  const gravity = args.gravity_m_s2 ?? STANDARD_GRAVITY;
   const effectiveArea = args.wind_parts.reduce(
     (sum, part) => sum + part.area_m2 * part.shape_coefficient * part.height_coefficient, 0);
-  const wind = 0.5 * AIR * args.wind_speed_m_s ** 2 * effectiveArea / gravity;
-  const current = 0.5 * SEAWATER * args.current_speed_m_s ** 2 * args.bow_area_m2 * args.drag_coefficient / gravity;
-  const drift = SEAWATER * args.beam_m * (args.reflection_coefficient * args.hs_m) ** 2 / 8;
+  const wind = 0.5 * AIR * args.wind_speed_m_s ** 2 * effectiveArea / STANDARD_GRAVITY;
+  const current = 0.5 * SEAWATER * args.current_speed_m_s ** 2 * args.bow_area_m2 * args.drag_coefficient / STANDARD_GRAVITY;
+  const driftKn = SEAWATER * gravity * args.beam_m * (args.reflection_coefficient * args.hs_m) ** 2 / 8;
+  const drift = driftKn / STANDARD_GRAVITY;
   const tow = wind + current + drift;
   const result = {
     wind_force_tf: wind,
@@ -95,7 +96,7 @@ function compute(args) {
     result,
     method: 'Wind force is 0.5 ρa V² Σ(A Cs Ch), current force is 0.5 ρw U² A Cd and zero-speed wave drift is ρw g B (R Hs)²/8. '
       + 'The tow force is their sum. The required continuous bollard pull is the tow force divided by the tug efficiency. '
-      + 'ρa = 1.22 kg/m3 and ρw = 1025 kg/m3. Forces are in tonnes-force (tf).',
+      + 'ρa = 1.22 kg/m3 and ρw = 1025 kg/m3. Local gravity applies to drift. One tonne-force (tf) is 9.80665 kN.',
     references: [
       'DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull',
       'DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull',

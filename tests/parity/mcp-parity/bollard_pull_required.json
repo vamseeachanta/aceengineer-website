@@ -65,12 +65,13 @@
     "gravity_m_s2": 9.81
    },
    "expected": {
-    "wind_force_tf": 2.647288073394495,
-    "current_force_tf": 4.237920489296636,
-    "wave_drift_force_tf": 7.950916800000001,
-    "tow_force_tf": 14.836125362691131,
-    "required_bollard_pull_tf": 18.54515670336391
-   }
+    "wind_force_tf": 2.6481924000550645,
+    "current_force_tf": 4.239368183834439,
+    "wave_drift_force_tf": 7.953632872387615,
+    "tow_force_tf": 14.841193456277118,
+    "required_bollard_pull_tf": 18.551491820346396
+   },
+   "unit_conversion": "The pinned main revision reports loads in units of local tonne weight. Multiply all five by 9.81/9.80665 to express them in standard tf. Independently checked in scripts/mcp-recalculation/marine.py."
   },
   {
    "label": "same barge with default gravity",

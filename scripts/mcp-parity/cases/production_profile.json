@@ -1,0 +1,128 @@
+{
+ "tool": "production_profile",
+ "ported_from": [
+  "digitalmodel.field_development.production_profile.generate_production_profile",
+  "digitalmodel.field_development.production_profile.cumulative_production",
+  "digitalmodel.field_development.production_schedule.estimated_ultimate_recovery"
+ ],
+ "outputs": {
+  "yearly[].year": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "a count"
+  },
+  "yearly[].oil_bbl": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only; a year's volume is a difference of two cumulatives in both, so abs 1e-6 bbl covers a shut-in year"
+  },
+  "yearly[].average_rate_bopd": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "yearly[].cumulative_oil_bbl": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "yearly_oil_bbl[]": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "as yearly[].oil_bbl"
+  },
+  "total_oil_bbl": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "eur_bbl": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only; null in both where the tail has no finite limit"
+  }
+ },
+ "not_compared": "recoverable_bbl (an input), share_of_recoverable and remaining_after_last_year_bbl (one division or subtraction of compared values), cash_flow_value_arguments (the yearly oil times the netback, after -investment); warnings, method text and references: the tool's wording.",
+ "cases": [
+  {
+   "label": "invented field: one-year build-up, two years at 10,000 bbl/day, rate halves each year (the tool example)",
+   "arguments": {
+    "ramp_years": 1,
+    "plateau_years": 2,
+    "plateau_rate_bopd": 10000,
+    "nominal_decline_di_per_year": 0.6931471805599453,
+    "b_exponent": 0,
+    "economic_limit_bopd": 0,
+    "years": 6,
+    "recoverable_bbl": 15000000,
+    "netback_per_bbl": 30,
+    "investment": 250000000
+   }
+  },
+  {
+   "label": "digitalmodel test_eur_and_economic_limit_agree_with_profile in years: b = 0.5, Di 0.1/yr, shut-in at a quarter of the plateau",
+   "arguments": {
+    "ramp_years": 2,
+    "plateau_years": 3,
+    "plateau_rate_bopd": 10000,
+    "nominal_decline_di_per_year": 0.1,
+    "b_exponent": 0.5,
+    "economic_limit_bopd": 2500,
+    "years": 30,
+    "recoverable_bbl": 60000000
+   }
+  },
+  {
+   "label": "harmonic decline with a shut-in rate reached in year 9",
+   "arguments": {
+    "ramp_years": 0.5,
+    "plateau_years": 1.5,
+    "plateau_rate_bopd": 40000,
+    "nominal_decline_di_per_year": 0.8,
+    "b_exponent": 1,
+    "economic_limit_bopd": 5000,
+    "years": 12,
+    "recoverable_bbl": 200000000
+   }
+  },
+  {
+   "label": "no build-up, no plateau: exponential decline from first oil, no economic limit",
+   "arguments": {
+    "ramp_years": 0,
+    "plateau_years": 0,
+    "plateau_rate_bopd": 2500,
+    "nominal_decline_di_per_year": 0.25,
+    "b_exponent": 0,
+    "economic_limit_bopd": 0,
+    "years": 20,
+    "recoverable_bbl": 5000000
+   }
+  },
+  {
+   "label": "no decline and no limit: no finite EUR",
+   "arguments": {
+    "ramp_years": 1.5,
+    "plateau_years": 4,
+    "plateau_rate_bopd": 1200,
+    "nominal_decline_di_per_year": 0,
+    "b_exponent": 0,
+    "economic_limit_bopd": 0,
+    "years": 8,
+    "recoverable_bbl": 10000000
+   }
+  },
+  {
+   "label": "fractional build-up and plateau ending inside years, hyperbolic b = 0.3",
+   "arguments": {
+    "ramp_years": 2.4,
+    "plateau_years": 1.3,
+    "plateau_rate_bopd": 75000,
+    "nominal_decline_di_per_year": 0.35,
+    "b_exponent": 0.3,
+    "economic_limit_bopd": 1500,
+    "years": 40,
+    "recoverable_bbl": 500000000
+   }
+  }
+ ]
+}

@@ -49,3 +49,16 @@ describe('ratioText', () => {
     expect(C.ratioText(Infinity, false)).toBe('above any finite limit');
   });
 });
+
+describe('ratioText below a limit and nonZeroText', () => {
+  test('a life under the design life never reads as the design life', () => {
+    expect(C.ratioText(19.96, false, 1, 20, 1, true)).toBe('19.96');
+    expect(C.ratioText(19.6, false, 1, 20, 1, true)).toBe('19.6');
+    expect(C.ratioText(20.04, true, 1, 20, 1, true)).toBe('20.0');
+  });
+  test('a value that rounds to zero shows its sign', () => {
+    expect(C.nonZeroText(-0.004, '-0.0', 5)).toBe('-0.004');
+    expect(C.nonZeroText(-245.2, '-245.2', 5)).toBe('-245.2');
+    expect(C.nonZeroText(0, '0.0', 5)).toBe('0.0');
+  });
+});

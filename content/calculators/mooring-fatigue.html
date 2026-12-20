@@ -357,18 +357,6 @@ rootPath: "../"
 
     // A life beside a fail never reads as the design life: when the rounded life would reach the
     // design life, one more digit is shown (up to four more).
-    function lifeText(life, passing, digits, designLife) {
-        var d = digits;
-        var text = life.toFixed(d);
-        if (!passing) {
-            while (Number(text) >= designLife && d < digits + 4) {
-                d += 1;
-                text = life.toFixed(d);
-            }
-        }
-        return text;
-    }
-
     function calculateMooringFatigue() {
         var chainType = document.getElementById('chainType').value;
         var read = CalcInputs.read(MOORING_INPUTS);
@@ -406,7 +394,7 @@ rootPath: "../"
         var resultValueEl = document.getElementById('resultValue');
         resultValueEl.textContent = (result.fatigueLife_yr === Infinity)
             ? '∞'
-            : lifeText(result.fatigueLife_yr, result.is_passing, 1, designLife_yr);
+            : CalcInputs.ratioText(result.fatigueLife_yr, result.is_passing, 1, designLife_yr, 1, true);
         CalcInputs.verdict(document.getElementById('mooringVerdict'), result.is_passing, 'fatigue life at least the design life of ' + designLife_yr + ' years');
 
         resultEl.classList.remove('result-success', 'result-warning');
@@ -427,7 +415,7 @@ rootPath: "../"
         document.getElementById('damageValue').textContent = result.annualDamage.toExponential(3) + ' /yr';
         document.getElementById('lifeValue').textContent = (result.fatigueLife_yr === Infinity)
             ? 'infinite'
-            : lifeText(result.fatigueLife_yr, result.is_passing, 2, designLife_yr) + ' yr';
+            : CalcInputs.ratioText(result.fatigueLife_yr, result.is_passing, 2, designLife_yr, 1, true) + ' yr';
         document.getElementById('statusValue').textContent = result.is_passing ? 'PASS' : 'FAIL';
         document.getElementById('statusValue').style.color = result.is_passing ? '#5cb85c' : '#d9534f';
         document.getElementById('statusValue').style.fontWeight = 'bold';

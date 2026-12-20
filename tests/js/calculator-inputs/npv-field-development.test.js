@@ -90,7 +90,7 @@ test('a viable case reads VIABLE in words, a failing one NOT VIABLE', () => {
 
 test('an NPV that rounds to 0.0 beside NOT VIABLE shows more digits', () => {
   calculate();
-  const npvText = ctx.window.eval('npvText');
+  const npvText = (npv) => ctx.window.eval(`CalcInputs.nonZeroText(${npv}, formatMoney(${npv}), 5)`);
   expect(npvText(-0.04)).toBe('-0.04');
   expect(npvText(-0.004)).toBe('-0.004');
   expect(npvText(0.04)).toBe('0.04');

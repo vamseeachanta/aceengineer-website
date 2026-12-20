@@ -241,20 +241,18 @@
   }
 
   /**
-   * Clears the result as soon as an input is edited to an invalid value, so that an old result
-   * never stands beside an input it was not computed from. `onInvalid` runs on each such edit.
+   * Clears the result as soon as any watched input is edited, so that an old result never stands
+   * beside an input it was not computed from. A per-field check is not enough: an edit can pass
+   * its own range and still break a relation between fields (a corrosion allowance larger than
+   * the wall), which only the page's Calculate checks. `onEdit(id)` runs on each edit.
    */
-  function watch(specs, onInvalid, doc) {
+  function watch(specs, onEdit, doc) {
     doc = doc || root.document;
     specs.forEach(function (spec) {
       var el = doc.getElementById(spec.id);
       if (!el || el.getAttribute('data-calc-watch') === '1') return;
       el.setAttribute('data-calc-watch', '1');
-      el.addEventListener('input', function () {
-        var badInput = !!(el.validity && el.validity.badInput);
-        if (spec.optional && !badInput && String(el.value).trim() === '') return;
-        if (check(el.value, spec, badInput).error) onInvalid(spec.id);
-      });
+      el.addEventListener('input', function () { onEdit(spec.id); });
     });
   }
 
@@ -262,9 +260,11 @@
    * A ratio as text with `digits` decimals. When the check fails but the rounded text does not
    * exceed `limit` (for example 1.004 shown as "1.00"), one more digit is shown, and more up to
    * six decimals, so that a fail never reads as a value at the limit. `scale` turns a ratio into
-   * a percentage (100) for pages that show one.
+   * a percentage (100) for pages that show one. With `below` true the check fails when the value
+   * is below the limit (a fatigue life under the design life), and digits are added while the
+   * rounded text still reaches the limit.
    */
-  function ratioText(ratio, passing, digits, limit, scale) {
+  function ratioText(ratio, passing, digits, limit, scale, below) {
     digits = digits === undefined ? 2 : digits;
     limit = limit === undefined ? 1 : limit;
     scale = scale || 1;
@@ -272,13 +272,32 @@
     var shown = ratio * scale;
     var d = digits;
     var text = shown.toFixed(d);
+    var reads = below
+      ? function () { return Number(text) >= limit * scale; }
+      : function () { return Number(text) <= limit * scale; };
     if (!passing) {
-      while (Number(text) <= limit * scale && d < digits + 4) {
+      while (reads() && d < digits + 4) {
         d += 1;
         text = shown.toFixed(d);
       }
     }
     return text;
+  }
+
+  /**
+   * `text` (a rounded display of `value`), or `value` with more decimals, up to `maxDigits`,
+   * when the rounded text reads zero for a value that is not zero, so that the sign can be read
+   * beside a verdict that depends on it (an NPV of -0.004 $M beside NOT VIABLE).
+   */
+  function nonZeroText(value, text, maxDigits) {
+    if (value === 0 || !Number.isFinite(value) || Number(String(text).replace(/[^0-9.eE+-]/g, '')) !== 0) return text;
+    var d = 1;
+    var shown = value.toFixed(d);
+    while (Number(shown) === 0 && d < maxDigits) {
+      d += 1;
+      shown = value.toFixed(d);
+    }
+    return shown;
   }
 
   /** "PASS" or "FAIL" with the criterion, as text in `el`, so that the verdict does not rest on colour. */
@@ -297,6 +316,7 @@
     watch: watch,
     rangeText: rangeText,
     ratioText: ratioText,
+    nonZeroText: nonZeroText,
     verdict: verdict,
   };
 

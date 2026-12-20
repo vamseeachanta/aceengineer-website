@@ -579,16 +579,6 @@ rootPath: "../"
 
         // An NPV that rounds to 0.0 gets more digits, so that its sign, and with it VIABLE or
         // NOT VIABLE, can be read from the number.
-        function npvText(npv) {
-            let text = formatMoney(npv);
-            let digits = 1;
-            while (npv !== 0 && Number(text.replace('B', '')) === 0 && digits < 5) {
-                digits += 1;
-                text = npv.toFixed(digits);
-            }
-            return text;
-        }
-
         // Display results
         function displayResults(npv, irrResult, payback, profitRatio, discountRate) {
             const npvClass = npv >= 0 ? 'positive' : 'negative';
@@ -598,7 +588,7 @@ rootPath: "../"
             const resultContent = document.getElementById('result-content');
             const resultValue = document.createElement('div');
             resultValue.className = 'result-value ' + npvClass;
-            resultValue.textContent = '$' + npvText(npv) + ' M';
+            resultValue.textContent = '$' + CalcInputs.nonZeroText(npv, formatMoney(npv), 5) + ' M';
 
             const resultLabel = document.createElement('div');
             resultLabel.className = 'result-label';

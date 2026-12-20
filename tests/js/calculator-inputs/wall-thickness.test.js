@@ -82,3 +82,12 @@ test('the message link takes keyboard focus to the refused field', () => {
   link.dispatchEvent(new ctx.window.MouseEvent('click', { bubbles: true, cancelable: true }));
   expect(ctx.document.activeElement.id).toBe('t_wall');
 });
+
+test('an edit that breaks a relation between fields clears the old PASS at once', () => {
+  calculate();
+  expect(text(ctx, 'burstVerdict')).toMatch(/^PASS/);
+  // 0.02 m is inside the corrosion allowance range but leaves no wall of 0.0127 m.
+  setField(ctx, 'ca', '0.02');
+  expect(text(ctx, 'burstValue')).toBe('--');
+  expect(text(ctx, 'burstVerdict')).toBe('');
+});

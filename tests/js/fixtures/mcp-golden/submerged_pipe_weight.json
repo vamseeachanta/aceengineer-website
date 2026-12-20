@@ -171,7 +171,7 @@
     "contents_density_kg_m3": 800,
     "water_density_kg_m3": 1000
    },
-   "refused": "Input refused. coating_density_kg_m3 must be positive when coating_thickness_m is positive"
+   "refused": "Input refused. coating_density_kg_m3 must be positive when coating_thickness_m is positive. Received: coating_density_kg_m3 0 kg/m3; coating_thickness_m 0.05 m. Correct the inputs named above and call again."
   }
  ]
 }

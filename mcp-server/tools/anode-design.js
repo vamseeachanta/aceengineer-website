@@ -7,6 +7,7 @@
 const { pyRound } = require('../numeric');
 const { SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition } = require('./common');
 const { atMost, below, exceeds } = require('../limits');
+const { CODE_VALUES_SCHEMA, suppliedValues } = require('../code-values');
 
 const HOURS_PER_YEAR = 8760.0;
 const ANODE_DENSITY_ALZNI = 2750.0; // kg/m3, typical Al-Zn-In alloy; not tabulated in B401
@@ -77,6 +78,7 @@ const inputSchema = {
     anode_equivalent_radius_m: { type: ['number', 'null'], minimum: 0.01, maximum: 0.5, description: 'Stand-off only: radius [m]' },
     anode_width_m: { type: ['number', 'null'], minimum: 0.02, maximum: 1, description: 'Flush-mounted only: width [m]' },
     anode_thickness_m: { type: ['number', 'null'], minimum: 0.01, maximum: 0.5, description: 'Flush-mounted only: thickness [m]' },
+    code_values: CODE_VALUES_SCHEMA,
   },
 };
 
@@ -84,11 +86,18 @@ function given(value) {
   return value !== undefined && value !== null;
 }
 
+const breakdownRises = v => atMost(v.initial_coating_breakdown_factor, v.mean_coating_breakdown_factor)
+  && atMost(v.mean_coating_breakdown_factor, v.final_coating_breakdown_factor);
+const BREAKDOWN_FALLS = 'coating breakdown factors must not fall from initial to mean to final';
+
+/** Highest utilisation factor for the anode shape. */
+function utilisationCap(args) {
+  if (args.anode_type === 'stand_off') return args.anode_length_m >= LENGTH_RATIO * args.anode_equivalent_radius_m ? 0.90 : 0.85;
+  return longFlush(args) ? 0.85 : 0.80;
+}
+
 function crossCheck(args) {
-  if (!(atMost(args.initial_coating_breakdown_factor, args.mean_coating_breakdown_factor)
-    && atMost(args.mean_coating_breakdown_factor, args.final_coating_breakdown_factor))) {
-    return 'coating breakdown factors must not fall from initial to mean to final';
-  }
+  if (!breakdownRises(args)) return BREAKDOWN_FALLS;
   const radius = given(args.anode_equivalent_radius_m);
   const width = given(args.anode_width_m);
   const thickness = given(args.anode_thickness_m);
@@ -99,12 +108,7 @@ function crossCheck(args) {
   } else if (radius || !width || !thickness) {
     return 'a flush_mount anode needs anode_width_m and anode_thickness_m, without anode_equivalent_radius_m';
   }
-  let cap;
-  if (args.anode_type === 'stand_off') {
-    cap = args.anode_length_m >= LENGTH_RATIO * args.anode_equivalent_radius_m ? 0.90 : 0.85;
-  } else {
-    cap = longFlush(args) ? 0.85 : 0.80;
-  }
+  const cap = utilisationCap(args);
   if (exceeds(args.anode_utilisation_factor, cap)) {
     return `anode_utilisation_factor exceeds ${cap.toFixed(2)} for the given anode shape`;
   }
@@ -138,7 +142,7 @@ function resistances(args) {
   if (longFlush(args)) {
     const finalWidth = 2 * Math.sqrt(2 * finalVolume / (Math.PI * finalLength));
     if (below(finalLength, LENGTH_RATIO * finalWidth)) {
-      throw new RefusedInput('the depleted semicylinder is outside the long flush-mounted resistance formula');
+      throw new RefusedInput('the depleted anode is outside the long flush-mounted resistance formula, which needs an anode much longer than it is wide. Check anode_length_m, anode_width_m and anode_thickness_m and their unit (m)');
     }
     return [rho / (L + w), rho / (finalLength + finalWidth)];
   }
@@ -158,9 +162,29 @@ const CURRENT_DENSITY_RANGE = {
   basis: 'DNV-RP-B401 uses 20 mA/m2 for bare steel buried in sediment and more for steel in seawater',
   hint: 'A density in mA/ft2 must be multiplied by 10.8.',
 };
-const unitChecks = ['initial', 'mean', 'final'].map(phase => ({ field: `${phase}_current_density_ma_m2`, ...CURRENT_DENSITY_RANGE }));
+// A stand-off anode is mostly alloy, so its net mass fills most of a cylinder of its equivalent radius. A diameter entered
+// as the radius gives a cylinder four times too large: the mass then fills a quarter of it, and the resistance is too low.
+const MIN_FILL = 0.4;
+const fillFraction = args => args.anode_net_mass_kg / (ANODE_DENSITY_ALZNI * Math.PI * args.anode_equivalent_radius_m ** 2 * args.anode_length_m);
+const shortValue = value => String(Number(value.toPrecision(4)));
+const unitChecks = [
+  ...['initial', 'mean', 'final'].map(phase => ({ field: `${phase}_current_density_ma_m2`, ...CURRENT_DENSITY_RANGE })),
+  {
+    ordinary: `stand_off anode_net_mass_kg at least ${MIN_FILL * 100} % of the alloy (${ANODE_DENSITY_ALZNI} kg/m3) that a cylinder of anode_equivalent_radius_m and anode_length_m holds`,
+    relation: args => {
+      if (args.anode_type !== 'stand_off' || !(args.anode_equivalent_radius_m > 0) || !(args.anode_length_m > 0) || !(args.anode_net_mass_kg > 0)) return null;
+      const fill = fillFraction(args);
+      if (fill >= MIN_FILL) return null;
+      return `Check anode_equivalent_radius_m. It is read as a radius, ${shortValue(args.anode_equivalent_radius_m)} m, and anode_net_mass_kg fills only `
+        + `${shortValue(fill * 100)} % of a cylinder of that radius and anode_length_m (at ${ANODE_DENSITY_ALZNI} kg/m3), below the ordinary ${MIN_FILL * 100} to 100 %. `
+        + `If it is a diameter, enter ${shortValue(args.anode_equivalent_radius_m / 2)}. A thin anode on a large insert can be real: if it is a radius, the numbers stand.`;
+    },
+  },
+];
 
-function compute(args) {
+function compute(inputs) {
+  const args = { ...codeValues.ours(inputs), ...suppliedValues(inputs) };
+  const { anode_capacity_ah_per_kg: capacity, design_driving_voltage_v: voltage } = args;
   const edition = EDITIONS[args.b401_edition];
   const L = args.anode_length_m;
   const mass = args.anode_net_mass_kg;
@@ -169,7 +193,7 @@ function compute(args) {
   const volume = standoff ? Math.PI * args.anode_equivalent_radius_m ** 2 * L
     : L * args.anode_width_m * args.anode_thickness_m;
   if (exceeds(mass, volume * MAX_ALLOY_DENSITY)) {
-    throw new RefusedInput('anode_net_mass_kg is more aluminium alloy than the anode dimensions hold');
+    throw new RefusedInput('anode_net_mass_kg is more aluminium alloy than the anode dimensions hold. Check the mass (kg, not lb) and the dimensions (m, not mm or inches)');
   }
 
   const area = args.surface_area_m2;
@@ -178,14 +202,14 @@ function compute(args) {
   const iInitial = demand(args.initial_current_density_ma_m2, args.initial_coating_breakdown_factor);
   const iFinal = demand(args.final_current_density_ma_m2, args.final_coating_breakdown_factor);
 
-  const totalMass = (iMean * args.design_life_years * HOURS_PER_YEAR) / (CAPACITY_AH_KG * u);
+  const totalMass = (iMean * args.design_life_years * HOURS_PER_YEAR) / (capacity * u);
   const nMass = Math.ceil(totalMass / mass);
 
   const [rFresh, rFinal] = resistances(args);
-  const iAnode = DRIVING_VOLTAGE_V / rFresh;
+  const iAnode = voltage / rFresh;
   const nInitial = Math.ceil(iInitial / iAnode);
 
-  const iAnodeFinal = DRIVING_VOLTAGE_V / rFinal;
+  const iAnodeFinal = voltage / rFinal;
   const nFinal = Math.ceil(iFinal / iAnodeFinal);
 
   const n = Math.max(1, nMass, nInitial, nFinal);
@@ -230,8 +254,8 @@ function compute(args) {
         final_resistance_ohm: pyRound(rFinal, 6),
         final_current_output_a: pyRound(iAnodeFinal, 4),
       },
-      anode_capacity_ah_per_kg: CAPACITY_AH_KG,
-      design_driving_voltage_v: DRIVING_VOLTAGE_V,
+      anode_capacity_ah_per_kg: capacity,
+      design_driving_voltage_v: voltage,
       standard: edition.standard,
     },
     method: 'Current demand I = A i f for the initial, mean and final phases; net mass from the mean demand, '
@@ -262,6 +286,51 @@ function compute(args) {
   };
 }
 
+// Values a user may supply from another edition (see ../code-values.js).
+const PHASES = [['initial', 'at the start of life'], ['mean', 'averaged over the design life'], ['final', 'at the end of life']];
+const codeValues = {
+  standard: 'DNV-RP-B401',
+  edition: ({ b401_edition: e }) => (e ? EDITIONS[e].follows || `${EDITIONS[e].revision}, value tables only`
+    : '2005-01, amended 2008-04, and 2010-10, amended 2011-04'),
+  ours: args => ({ ...args, anode_capacity_ah_per_kg: CAPACITY_AH_KG, design_driving_voltage_v: DRIVING_VOLTAGE_V }),
+  oursNote: 'We provide the electrochemical capacity and driving voltage. The other comparison values come from the main inputs.',
+  fields: [
+    ...PHASES.map(([phase, when]) => ({
+      field: `${phase}_current_density_ma_m2`, unit: 'mA/m2', meaning: `Design current density for bare steel ${when}`,
+      stands: 'Tables of design current densities by climate and depth, in the chapter on design parameters',
+      low: 20, high: 500, basis: 'bare steel in sediment and in seawater', min: 1, max: 1000,
+    })),
+    ...PHASES.map(([phase, when]) => ({
+      field: `${phase}_coating_breakdown_factor`, unit: 'dimensionless', meaning: `Share of the bare steel current that coated steel needs ${when}. 1 is bare steel`,
+      stands: 'Section on coating breakdown factors, in the chapter on design parameters. It is often calculated from two constants and the design life',
+      low: phase === 'initial' ? 0 : 0.001, high: 1, basis: 'from a sound coating to bare steel', ...(phase === 'initial' ? { min: 0 } : { above: 0 }), max: 1,
+    })),
+    {
+      field: 'anode_utilisation_factor', unit: 'dimensionless', meaning: 'Share of the anode mass that the design may use, for the anode shape',
+      stands: 'Table of anode utilisation factors by anode type', low: 0.75, high: 0.95, basis: 'flush-mounted to long stand-off anodes', above: 0, max: 0.99,
+    },
+    {
+      field: 'anode_capacity_ah_per_kg', unit: 'Ah/kg', meaning: 'Design electrochemical capacity of the aluminium anode alloy in the environment of the anode',
+      stands: 'Table of design electrochemical capacity by anode material', low: 1500, high: 2700, basis: 'aluminium anode alloys in sediment and in seawater',
+      above: 0, max: 2980, // pure aluminium: 3 F / M = 3 x 96485 / 3600 / 0.026982 = 2980 Ah/kg
+    },
+    {
+      field: 'design_driving_voltage_v', unit: 'V', meaning: 'Steel protection potential minus anode closed-circuit potential, both on the same reference scale',
+      stands: 'Sections on steel protection criteria and anode closed-circuit potentials',
+      low: 0.15, high: 0.35, basis: 'aluminium anodes protecting steel in seawater', min: 0.01, max: 1,
+    },
+  ],
+  compared: ['number_of_anodes', 'required_total_net_anode_mass_kg', 'number_of_anodes_by_case.initial_current', 'number_of_anodes_by_case.final_current'],
+  formulas: 'Current demand is area x current density x breakdown factor for each phase. Net mass is the mean demand x life x 8760 / (capacity x '
+    + 'utilisation). The output of one anode is the driving voltage / its resistance, when new and when depleted.',
+  kept: [
+    'The anode resistance formulas, the depleted shape and the alloy density of 2750 kg/m3 are ours.',
+  ],
+  check: values => (breakdownRises(values) ? null : `in code_values the ${BREAKDOWN_FALLS}`),
+  warn: (values, args) => (exceeds(values.anode_utilisation_factor, utilisationCap(args))
+    ? [`The supplied anode_utilisation_factor is above ${utilisationCap(args).toFixed(2)}, the highest that we accept for this anode shape in our edition.`] : []),
+};
+
 module.exports = {
   name: 'cathodic_protection_anode_design',
   title: 'Cathodic protection anode design (DNV-RP-B401)',
@@ -273,12 +342,15 @@ module.exports = {
     + 'inputs, not looked up. For a flange, give the exposed area of both flanges and their bolting. This '
     + 'is not a flange strength or leak check. '
     + 'Supply the area in m2, current densities in mA/m2, design life in years, seawater resistivity in ohm m, the '
-    + 'B401 edition, and the anode mass in kg and dimensions in m. Screening result only. '
+    + 'B401 edition, and the anode mass in kg and dimensions in m. '
+    + 'For an edition we do not have, call code_values_needed and give code_values. '
+    + 'Screening result only. '
     + 'Show the notice in the result word for word.',
   inputSchema,
   crossCheck,
   compute,
   unitChecks,
+  codeValues,
   portedFrom: [
     'digitalmodel.cathodic_protection.anode_sizing.design_cp_system',
     'digitalmodel.cathodic_protection.b401_tables.anode_capacity',
@@ -328,9 +400,10 @@ module.exports = {
       summary:
         'Sizes stand-off or flush-mounted aluminium anodes for submerged steel. The governing count is '
         + 'the largest required by mass, initial current or final current. Supply the current densities '
-        + 'and coating breakdown factors. All editions use 2,000 Ah/kg and 0.25 V for Al-Zn-In in '
+        + 'and coating breakdown factors. The defaults are 2,000 Ah/kg and 0.25 V for Al-Zn-In in '
         + 'ambient seawater at anode surface temperatures up to 30 °C, with a steel protective potential '
-        + 'of &minus;0.80 V vs Ag/AgCl. Elevated-temperature and sediment derating are outside scope.',
+        + 'of &minus;0.80 V vs Ag/AgCl. You can supply the capacity and driving voltage from your edition. '
+        + 'Elevated-temperature and sediment derating are outside scope.',
       basis: 'DNV-RP-B401 galvanic anode sizing with the 2010 depletion model',
       example:
         'Size stand-off aluminium anodes for 8,000 m&sup2; of bare surface on a steel structure using '

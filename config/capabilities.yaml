@@ -20,6 +20,7 @@
 #                    pending  → renders a visible placeholder linking to provenance_url (no silent omission).
 #                    withheld → entry present but not surfaced (e.g. data-correctness hold).
 #   primary_config (required) the config (table) whose headline stat appears on the card.
+#   related_standards (optional) page slugs from config/seo/standards.yaml.
 #   tables         (required) one or more HF configs to render, each:
 #       config           (required) HF dataset config (table) name.
 #       label            (required) tab/section label on the detail page.
@@ -41,6 +42,7 @@ capabilities:
     provenance_url: https://github.com/vamseeachanta/worldenergydata
     status: live
     primary_config: fields
+    related_standards: [bsee-gom-production-data]
     tables:
       - config: fields
         label: Fields
@@ -72,6 +74,7 @@ capabilities:
     provenance_url: https://github.com/vamseeachanta/digitalmodel
     status: live
     primary_config: mooring_fatigue
+    related_standards: [dnv-rp-c203-fatigue, synthetic-rope-mooring, riser-combined-loading]
     tables:
       - config: mooring_fatigue
         label: Mooring Fatigue (DNV-RP-C203 S-N)
@@ -101,6 +104,7 @@ capabilities:
     provenance_url: https://github.com/vamseeachanta/worldenergydata
     status: pending
     primary_config: parametric_economics
+    related_standards: [field-economics-npv, bsee-gom-production-data]
     tables:
       - config: parametric_economics
         label: Price × Discount-Rate Sweep
@@ -212,6 +216,7 @@ capabilities:
     provenance_url: https://github.com/vamseeachanta/digitalmodel/blob/main/scripts/hf/build_capability_datasets.py
     status: live
     primary_config: wall_thickness
+    related_standards: [dnv-st-f101-wall-thickness]
     tables:
       - config: wall_thickness
         label: Utilisation by code
@@ -237,6 +242,7 @@ capabilities:
     provenance_url: https://github.com/vamseeachanta/digitalmodel/blob/main/scripts/hf/build_capability_datasets.py
     status: live
     primary_config: cathodic_protection
+    related_standards: [dnv-rp-b401-cathodic-protection]
     tables:
       - config: cathodic_protection
         label: Anode sizing
@@ -271,6 +277,7 @@ capabilities:
     provenance_url: https://vamseeachanta.github.io/digitalmodel/structural/wall-thickness-3d-explorer.html
     status: live
     primary_config: wall_thickness_tension_moment
+    related_standards: [dnv-st-f101-wall-thickness, riser-combined-loading]
     tables:
       - config: wall_thickness_tension_moment
         label: Utilisation over tension and moment

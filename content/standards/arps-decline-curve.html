@@ -83,21 +83,21 @@ rootPath: "../"
 
     <!-- shared component styles: assets/css/components.css -->
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
     <main id="main">
 
-    <section class="hero-section" style="padding-bottom:36px;">
+    <section class="hero-section hero-detail">
         <div class="container">
             <div class="row">
                 <div class="col-md-9 col-md-offset-1">
-                    <p style="text-transform:uppercase;letter-spacing:.08em;color:#6b7785;font-size:.85em;"><a href="index.html" style="color:#6b7785;">Standards</a> &rsaquo; Production</p>
-                    <h1 class="hero-title" style="text-align:left;">Arps decline</h1>
-                    <p style="font-size:1.05em;color:#52606d;margin:-6px 0 14px;">Production forecasting and decline (Arps)</p>
-                    <p class="hero-subtitle" style="text-align:left;margin-left:0;">This page describes Production forecasting and decline (Arps) and the associated engineering assessment topics. Project use requires qualified inputs and engineering review.</p>
-                    <div class="hero-cta" style="text-align:left;">
+                    <p class="section-eyebrow"><a href="index.html">Standards</a> &rsaquo; Production</p>
+                    <h1 class="hero-title">Arps decline</h1>
+                    <p class="hero-description">Production forecasting and decline (Arps)</p>
+                    <p class="hero-subtitle">This page describes Production forecasting and decline (Arps) and the associated engineering assessment topics. Project use requires qualified inputs and engineering review.</p>
+                    <div class="hero-cta">
                         
                         <a href="../calculators/decline-curve.html" class="btn btn-info btn-lg">Decline curve &amp; EUR calculator</a>
                     </div>
@@ -106,7 +106,7 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:56px 0;background:#f8f9fa;">
+    <section class="topics-section">
         <div class="container">
             <div class="row">
                 <div class="col-md-10 col-md-offset-1">
@@ -121,7 +121,7 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:48px 0;">
+    <section class="reference-section">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">Why it matters</h2>
@@ -130,12 +130,12 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:48px 0;background:#f8f9fa;">
+    <section class="reference-section tinted">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">The method &mdash; governing equations</h2>
                 <p>Arps decline-curve analysis fits the rate history to one of three empirical models and integrates to recovery at the economic rate:</p>
-                <div style="background:#fff;border:1px solid #e3e8ee;border-radius:8px;padding:18px 22px;margin:18px 0;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:.95em;line-height:2;color:#1f2933;overflow-x:auto;">
+                <div class="formula">
                     <div>Rate&ndash;time (general / hyperbolic, 0 &lt; b &lt; 1):</div>
                     <div>&nbsp;&nbsp;q(t) = q<sub>i</sub> / (1 + b &middot; D<sub>i</sub> &middot; t)<sup>1/b</sup></div>
                     <div style="margin-top:10px;">&nbsp;&nbsp;Exponential (b = 0):&nbsp; q(t) = q<sub>i</sub> &middot; e<sup>&minus;D<sub>i</sub>t</sup></div>
@@ -145,19 +145,19 @@ rootPath: "../"
                     <div>&nbsp;&nbsp;Hyperbolic:&nbsp; N<sub>p</sub> = q<sub>i</sub><sup>b</sup> / ((1&minus;b)D<sub>i</sub>) &middot; (q<sub>i</sub><sup>1&minus;b</sup> &minus; q<sub>ab</sub><sup>1&minus;b</sup>)</div>
                     <div>&nbsp;&nbsp;Harmonic:&nbsp; N<sub>p</sub> = (q<sub>i</sub> / D<sub>i</sub>) &middot; ln(q<sub>i</sub> / q<sub>ab</sub>)</div>
                 </div>
-                <p style="font-size:.92em;color:#52606d;">where q<sub>i</sub> is the initial rate, D<sub>i</sub> the initial nominal decline rate, b the decline exponent and q<sub>ab</sub> the economic abandonment rate. The parameters q<sub>i</sub>, D<sub>i</sub> and b are fitted by regression to the history; EUR is the cumulative produced to date plus N<sub>p</sub> from the current rate to q<sub>ab</sub>.</p>
-                <p style="font-size:.9em;color:#6b7785;"><em>These are the standard Arps relationships. No numeric example is shown here.</em></p>
+                <p class="reference-note">where q<sub>i</sub> is the initial rate, D<sub>i</sub> the initial nominal decline rate, b the decline exponent and q<sub>ab</sub> the economic abandonment rate. The parameters q<sub>i</sub>, D<sub>i</sub> and b are fitted by regression to the history; EUR is the cumulative produced to date plus N<sub>p</sub> from the current rate to q<sub>ab</sub>.</p>
+                <p class="reference-note"><em>These are the standard Arps relationships. No numeric example is shown here.</em></p>
             </div></div>
         </div>
     </section>
 
-    <section style="padding:48px 0;">
+    <section class="reference-section">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">What a screening check covers &mdash; and what it does not</h2>
                 <div class="row">
                     <div class="col-md-6">
-                        <h3 style="font-size:1.05em;color:#1f7a3d;">Covers</h3>
+                        <h3 class="scope-included">Covers</h3>
                         <ul class="ask-list">
                             <li>Single-well, single-phase boundary-dominated (depletion) decline fits.</li>
                             <li>Exponential, hyperbolic and harmonic models with fitted q<sub>i</sub>, D<sub>i</sub>, b.</li>
@@ -166,7 +166,7 @@ rootPath: "../"
                         </ul>
                     </div>
                     <div class="col-md-6">
-                        <h3 style="font-size:1.05em;color:#9a3b2e;">Does not cover</h3>
+                        <h3 class="scope-excluded">Does not cover</h3>
                         <ul class="ask-list">
                             <li>Transient / early-time flow before boundary-dominated decline, where Arps over-forecasts.</li>
                             <li>Modified-Arps terminal decline or multi-segment fits unless specified.</li>
@@ -175,15 +175,15 @@ rootPath: "../"
                         </ul>
                     </div>
                 </div>
-                <p style="font-size:.92em;color:#52606d;">The screening assumes the history reflects established decline under roughly constant operating conditions; wells in transient flow or with operational changes need a method-of-record review.</p>
+                <p class="reference-note">The screening assumes the history reflects established decline under roughly constant operating conditions; wells in transient flow or with operational changes need a method-of-record review.</p>
             </div></div>
         </div>
     </section>
 
-    <section style="padding:48px 0;text-align:center;">
+    <section class="related-section">
         <div class="container">
             <h2 class="section-title">Related standards</h2>
-            <div style="margin:18px 0;">
+            <div class="chip-list">
                 <span class="domain-chip">Arps decline</span>
                 <span class="domain-chip">EUR</span>
                 <span class="domain-chip">Exponential / hyperbolic / harmonic</span>
@@ -194,7 +194,7 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:40px 0;">
+    <section class="section-compact">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">Questions</h2>

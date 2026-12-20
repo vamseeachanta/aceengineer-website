@@ -159,7 +159,7 @@
     "fabrication_tolerance_pct": 12.5,
     "corrosion_allowance_m": 0.005
    },
-   "refused": "Input refused. wall_thickness_m after fabrication_tolerance_pct and corrosion_allowance_m must be positive"
+   "refused": "Input refused. wall_thickness_m after fabrication_tolerance_pct and corrosion_allowance_m must be positive. Received: wall_thickness_m 0.005 m; fabrication_tolerance_pct 12.5 percent of nominal wall; corrosion_allowance_m 0.005 m. Correct the inputs named above and call again."
   },
   {
    "label": "refused: SMTS below SMYS",
@@ -170,7 +170,7 @@
     "smts_mpa": 400,
     "safety_class": "normal"
    },
-   "refused": "Input refused. smts_mpa must be at least smys_mpa"
+   "refused": "Input refused. smts_mpa must be at least smys_mpa. Received: smys_mpa 448 MPa; smts_mpa 400 MPa. Correct the inputs named above and call again."
   }
  ]
 }

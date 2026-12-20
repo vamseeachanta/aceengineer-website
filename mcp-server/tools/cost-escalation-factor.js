@@ -95,7 +95,7 @@ function compute(args) {
   const factor = base === target ? 1 : toReference(base) / toReference(target);
   const amount = args.amount_usd * factor;
   if (!Number.isFinite(factor) || !Number.isFinite(amount)) {
-    throw new RefusedInput(`the price indices on file cover ${FIRST_YEAR} to ${LAST_YEAR}`);
+    throw new RefusedInput(`base_year and target_year: the price indices on file cover ${FIRST_YEAR} to ${LAST_YEAR}. Give years in that range`);
   }
   const years = [...new Set([base, target, REFERENCE_YEAR])].sort((a, b) => a - b);
   const provisionalYears = years.filter(year => provisional.has(year));

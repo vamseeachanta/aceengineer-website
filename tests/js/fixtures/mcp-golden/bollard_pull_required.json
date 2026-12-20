@@ -163,7 +163,7 @@
     "reflection_coefficient": 0.67,
     "tug_efficiency": 0
    },
-   "refused": "Input refused. tug_efficiency: must be greater than 0"
+   "refused": "Input refused. tug_efficiency: must be greater than 0, received 0. Enter a value greater than 0 and at most 1."
   }
  ]
 }

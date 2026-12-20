@@ -1,0 +1,439 @@
+{
+ "tool": "code_values_needed",
+ "review_basis": "The tool calculates nothing. The texts are a record of its replies. Our values are compared by hand with the digitalmodel constants already recorded in sn_fatigue_life.json, pipe_pressure_containment_dnv.json and cathodic_protection_anode_design.json; tests/js/mcp-code-values.test.js holds the list of expected values.",
+ "cases": [
+  {
+   "label": "S-N class F in air",
+   "arguments": {
+    "calculation": "sn_fatigue_life",
+    "detail_class": "F",
+    "environment": "air"
+   },
+   "outcome": {
+    "result": {
+     "calculation": "sn_fatigue_life",
+     "standard_we_checked": "DNV-RP-C203",
+     "edition_we_checked": "2011-10",
+     "ordinary_range_basis": "AceEngineer judgement, not from a standard",
+     "values": [
+      {
+       "field": "m1",
+       "unit": "dimensionless",
+       "meaning": "Slope of the S-N curve at the higher stress ranges",
+       "ordinary_range": [
+        3,
+        5
+       ],
+       "refused_unless": "at least 1 and at most 10",
+       "where_it_normally_stands": "Table of S-N curves for the environment, in the chapter on S-N curves",
+       "our_value": 3
+      },
+      {
+       "field": "log10_a1",
+       "unit": "dimensionless",
+       "meaning": "Base-10 logarithm of the curve constant of the first slope, for stress in MPa",
+       "ordinary_range": [
+        10,
+        16
+       ],
+       "refused_unless": "at least 5 and at most 30",
+       "where_it_normally_stands": "Table of S-N curves for the environment, in the chapter on S-N curves",
+       "our_value": 11.855
+      },
+      {
+       "field": "m2",
+       "unit": "dimensionless",
+       "meaning": "Slope of the S-N curve at the lower stress ranges",
+       "ordinary_range": [
+        4,
+        6
+       ],
+       "refused_unless": "at least 1 and at most 25",
+       "where_it_normally_stands": "Table of S-N curves for the environment, in the chapter on S-N curves",
+       "our_value": 5
+      },
+      {
+       "field": "log10_a2",
+       "unit": "dimensionless",
+       "meaning": "Base-10 logarithm of the curve constant of the second slope, for stress in MPa. Used only to check that the two slopes meet",
+       "ordinary_range": [
+        12,
+        20
+       ],
+       "refused_unless": "at least 5 and at most 100",
+       "where_it_normally_stands": "Table of S-N curves for the environment, in the chapter on S-N curves",
+       "our_value": 15.091
+      },
+      {
+       "field": "slope_change_cycles",
+       "unit": "cycles",
+       "meaning": "Number of cycles at which the slope changes",
+       "ordinary_range": [
+        1000000,
+        100000000
+       ],
+       "refused_unless": "at least 10000 and at most 1000000000",
+       "where_it_normally_stands": "Table of S-N curves for the environment, in the chapter on S-N curves",
+       "our_value": 10000000
+      },
+      {
+       "field": "thickness_exponent_k",
+       "unit": "dimensionless",
+       "meaning": "Exponent of the thickness correction for the detail class. Zero is no correction",
+       "ordinary_range": [
+        0,
+        0.3
+       ],
+       "refused_unless": "at least 0 and at most 1",
+       "where_it_normally_stands": "Table of S-N curves, or the section on the thickness effect",
+       "our_value": 0.25
+      },
+      {
+       "field": "reference_thickness_mm",
+       "unit": "mm",
+       "meaning": "Thickness above which the correction applies",
+       "ordinary_range": [
+        16,
+        32
+       ],
+       "refused_unless": "at least 1 and at most 200",
+       "where_it_normally_stands": "Section on the thickness effect",
+       "our_value": 25
+      }
+     ],
+     "formulas": "log10 N = log10 a - m log10 S, with one slope change where the two slopes meet, or one slope in free corrosion. Above the reference thickness S is multiplied by (t / t_ref)^k. Damage is the sum of n / N.",
+     "kept_from_our_method": [
+      "No cap for low-cycle fatigue is applied, and a stress range with fewer than 1e4 allowable cycles is refused.",
+      "There is no fatigue limit: the second slope continues to the lowest stress range."
+     ],
+     "cannot_represent": "This tool puts the supplied values into the formulas of the edition we checked. If your edition uses another formula, or needs a value that is not listed, this tool cannot represent it and the result must not be used for that edition.",
+     "next_step": "Read each value in the user's own document, in the chat with the user, and let the user confirm it. Then call the calculation with code_values: standard, edition, clause and the values, each with field, value and unit. Do not send the document or any of its text. Do not guess a value, and do not use our value in place of one that is missing."
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-C203 (2011) Table 2-1 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
+    ]
+   }
+  },
+  {
+   "label": "S-N class D in free corrosion, one slope",
+   "arguments": {
+    "calculation": "sn_fatigue_life",
+    "detail_class": "D",
+    "environment": "free_corrosion"
+   },
+   "outcome": {
+    "result": {
+     "calculation": "sn_fatigue_life",
+     "standard_we_checked": "DNV-RP-C203",
+     "edition_we_checked": "2011-10",
+     "ordinary_range_basis": "AceEngineer judgement, not from a standard",
+     "values": [
+      {
+       "field": "m1",
+       "unit": "dimensionless",
+       "meaning": "Slope of the S-N curve at the higher stress ranges",
+       "ordinary_range": [
+        3,
+        5
+       ],
+       "refused_unless": "at least 1 and at most 10",
+       "where_it_normally_stands": "Table of S-N curves for the environment, in the chapter on S-N curves",
+       "our_value": 3
+      },
+      {
+       "field": "log10_a1",
+       "unit": "dimensionless",
+       "meaning": "Base-10 logarithm of the curve constant of the first slope, for stress in MPa",
+       "ordinary_range": [
+        10,
+        16
+       ],
+       "refused_unless": "at least 5 and at most 30",
+       "where_it_normally_stands": "Table of S-N curves for the environment, in the chapter on S-N curves",
+       "our_value": 11.687
+      },
+      {
+       "field": "thickness_exponent_k",
+       "unit": "dimensionless",
+       "meaning": "Exponent of the thickness correction for the detail class. Zero is no correction",
+       "ordinary_range": [
+        0,
+        0.3
+       ],
+       "refused_unless": "at least 0 and at most 1",
+       "where_it_normally_stands": "Table of S-N curves, or the section on the thickness effect",
+       "our_value": 0.2
+      },
+      {
+       "field": "reference_thickness_mm",
+       "unit": "mm",
+       "meaning": "Thickness above which the correction applies",
+       "ordinary_range": [
+        16,
+        32
+       ],
+       "refused_unless": "at least 1 and at most 200",
+       "where_it_normally_stands": "Section on the thickness effect",
+       "our_value": 25
+      }
+     ],
+     "formulas": "log10 N = log10 a - m log10 S, with one slope change where the two slopes meet, or one slope in free corrosion. Above the reference thickness S is multiplied by (t / t_ref)^k. Damage is the sum of n / N.",
+     "kept_from_our_method": [
+      "No cap for low-cycle fatigue is applied, and a stress range with fewer than 1e4 allowable cycles is refused.",
+      "There is no fatigue limit: the second slope continues to the lowest stress range."
+     ],
+     "cannot_represent": "This tool puts the supplied values into the formulas of the edition we checked. If your edition uses another formula, or needs a value that is not listed, this tool cannot represent it and the result must not be used for that edition.",
+     "next_step": "Read each value in the user's own document, in the chat with the user, and let the user confirm it. Then call the calculation with code_values: standard, edition, clause and the values, each with field, value and unit. Do not send the document or any of its text. Do not guess a value, and do not use our value in place of one that is missing."
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-C203 (2011) Table 2-3 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
+    ]
+   }
+  },
+  {
+   "label": "pressure containment, low safety class",
+   "arguments": {
+    "calculation": "pipe_pressure_containment_dnv",
+    "safety_class": "low"
+   },
+   "outcome": {
+    "result": {
+     "calculation": "pipe_pressure_containment_dnv",
+     "standard_we_checked": "DNV-OS-F101, the earlier number of DNV-ST-F101",
+     "edition_we_checked": "2013-10",
+     "ordinary_range_basis": "AceEngineer judgement, not from a standard",
+     "values": [
+      {
+       "field": "gamma_sc",
+       "unit": "dimensionless",
+       "meaning": "Safety class resistance factor for pressure containment, for the safety class of the pipe",
+       "ordinary_range": [
+        1,
+        1.4
+       ],
+       "refused_unless": "at least 1 and at most 3",
+       "where_it_normally_stands": "Table of safety class resistance factors, in the chapter on design criteria",
+       "our_value": 1.046
+      },
+      {
+       "field": "system_pressure_test_factor",
+       "unit": "dimensionless",
+       "meaning": "Factor for the system pressure test that multiplies gamma_sc, in the low safety class only. 1 means that the test adds nothing",
+       "ordinary_range": [
+        1,
+        1.1
+       ],
+       "refused_unless": "at least 1 and at most 2",
+       "where_it_normally_stands": "Notes to the table of safety class resistance factors, or the section on the system pressure test",
+       "our_value": 1.03
+      },
+      {
+       "field": "gamma_m",
+       "unit": "dimensionless",
+       "meaning": "Material resistance factor",
+       "ordinary_range": [
+        1,
+        1.3
+       ],
+       "refused_unless": "at least 1 and at most 3",
+       "where_it_normally_stands": "Table of material resistance factors, in the chapter on design criteria",
+       "our_value": 1.15
+      },
+      {
+       "field": "gamma_inc",
+       "unit": "dimensionless",
+       "meaning": "Load factor on pressure: the ratio of incidental pressure to design pressure",
+       "ordinary_range": [
+        1,
+        1.15
+       ],
+       "refused_unless": "at least 1 and at most 2",
+       "where_it_normally_stands": "Section on design and incidental pressure, in the chapter on loads or design principles",
+       "our_value": 1.1
+      },
+      {
+       "field": "alpha_u",
+       "unit": "dimensionless",
+       "meaning": "Material strength factor that multiplies the yield and the tensile strength",
+       "ordinary_range": [
+        0.9,
+        1
+       ],
+       "refused_unless": "above 0 and at most 1",
+       "where_it_normally_stands": "Table of material strength factors, in the chapter on design criteria",
+       "our_value": 0.96
+      }
+     ],
+     "formulas": "p_b = 2 t1 / (D - t1) f_cb 2 / sqrt(3) and MAOP = p_b / (gamma_inc gamma_m gamma_sc). In class low the system pressure test factor multiplies gamma_sc.",
+     "kept_from_our_method": [
+      "The tensile strength is divided by 1.15 in f_cb = min(f_y, f_u / 1.15).",
+      "No external pressure is credited."
+     ],
+     "cannot_represent": "This tool puts the supplied values into the formulas of the edition we checked. If your edition uses another formula, or needs a value that is not listed, this tool cannot represent it and the result must not be used for that edition.",
+     "next_step": "Read each value in the user's own document, in the chat with the user, and let the user confirm it. Then call the calculation with code_values: standard, edition, clause and the values, each with field, value and unit. Do not send the document or any of its text. Do not guess a value, and do not use our value in place of one that is missing."
+    },
+    "warnings": [],
+    "references": [
+     "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+    ]
+   }
+  },
+  {
+   "label": "anode design, 2010 edition",
+   "arguments": {
+    "calculation": "cathodic_protection_anode_design",
+    "b401_edition": "2010"
+   },
+   "outcome": {
+    "result": {
+     "calculation": "cathodic_protection_anode_design",
+     "standard_we_checked": "DNV-RP-B401",
+     "edition_we_checked": "2010-10, amended 2011-04",
+     "ordinary_range_basis": "AceEngineer judgement, not from a standard",
+     "values": [
+      {
+       "field": "initial_current_density_ma_m2",
+       "unit": "mA/m2",
+       "meaning": "Design current density for bare steel at the start of life",
+       "ordinary_range": [
+        20,
+        500
+       ],
+       "refused_unless": "at least 1 and at most 1000",
+       "where_it_normally_stands": "Tables of design current densities by climate and depth, in the chapter on design parameters",
+       "our_value": null,
+       "our_value_note": "Not ours to state: the calculation takes it as an input."
+      },
+      {
+       "field": "mean_current_density_ma_m2",
+       "unit": "mA/m2",
+       "meaning": "Design current density for bare steel averaged over the design life",
+       "ordinary_range": [
+        20,
+        500
+       ],
+       "refused_unless": "at least 1 and at most 1000",
+       "where_it_normally_stands": "Tables of design current densities by climate and depth, in the chapter on design parameters",
+       "our_value": null,
+       "our_value_note": "Not ours to state: the calculation takes it as an input."
+      },
+      {
+       "field": "final_current_density_ma_m2",
+       "unit": "mA/m2",
+       "meaning": "Design current density for bare steel at the end of life",
+       "ordinary_range": [
+        20,
+        500
+       ],
+       "refused_unless": "at least 1 and at most 1000",
+       "where_it_normally_stands": "Tables of design current densities by climate and depth, in the chapter on design parameters",
+       "our_value": null,
+       "our_value_note": "Not ours to state: the calculation takes it as an input."
+      },
+      {
+       "field": "initial_coating_breakdown_factor",
+       "unit": "dimensionless",
+       "meaning": "Share of the bare steel current that coated steel needs at the start of life. 1 is bare steel",
+       "ordinary_range": [
+        0,
+        1
+       ],
+       "refused_unless": "at least 0 and at most 1",
+       "where_it_normally_stands": "Section on coating breakdown factors, in the chapter on design parameters. It is often calculated from two constants and the design life",
+       "our_value": null,
+       "our_value_note": "Not ours to state: the calculation takes it as an input."
+      },
+      {
+       "field": "mean_coating_breakdown_factor",
+       "unit": "dimensionless",
+       "meaning": "Share of the bare steel current that coated steel needs averaged over the design life. 1 is bare steel",
+       "ordinary_range": [
+        0.001,
+        1
+       ],
+       "refused_unless": "above 0 and at most 1",
+       "where_it_normally_stands": "Section on coating breakdown factors, in the chapter on design parameters. It is often calculated from two constants and the design life",
+       "our_value": null,
+       "our_value_note": "Not ours to state: the calculation takes it as an input."
+      },
+      {
+       "field": "final_coating_breakdown_factor",
+       "unit": "dimensionless",
+       "meaning": "Share of the bare steel current that coated steel needs at the end of life. 1 is bare steel",
+       "ordinary_range": [
+        0.001,
+        1
+       ],
+       "refused_unless": "above 0 and at most 1",
+       "where_it_normally_stands": "Section on coating breakdown factors, in the chapter on design parameters. It is often calculated from two constants and the design life",
+       "our_value": null,
+       "our_value_note": "Not ours to state: the calculation takes it as an input."
+      },
+      {
+       "field": "anode_utilisation_factor",
+       "unit": "dimensionless",
+       "meaning": "Share of the anode mass that the design may use, for the anode shape",
+       "ordinary_range": [
+        0.75,
+        0.95
+       ],
+       "refused_unless": "above 0 and at most 0.99",
+       "where_it_normally_stands": "Table of anode utilisation factors by anode type",
+       "our_value": null,
+       "our_value_note": "Not ours to state: the calculation takes it as an input."
+      },
+      {
+       "field": "anode_capacity_ah_per_kg",
+       "unit": "Ah/kg",
+       "meaning": "Design electrochemical capacity of the aluminium anode alloy in the environment of the anode",
+       "ordinary_range": [
+        1500,
+        2700
+       ],
+       "refused_unless": "above 0 and at most 2980",
+       "where_it_normally_stands": "Table of design electrochemical capacity by anode material",
+       "our_value": 2000
+      },
+      {
+       "field": "design_driving_voltage_v",
+       "unit": "V",
+       "meaning": "Steel protection potential minus anode closed-circuit potential, both on the same reference scale",
+       "ordinary_range": [
+        0.15,
+        0.35
+       ],
+       "refused_unless": "at least 0.01 and at most 1",
+       "where_it_normally_stands": "Sections on steel protection criteria and anode closed-circuit potentials",
+       "our_value": 0.25
+      }
+     ],
+     "formulas": "Current demand is area x current density x breakdown factor for each phase. Net mass is the mean demand x life x 8760 / (capacity x utilisation). The output of one anode is the driving voltage / its resistance, when new and when depleted.",
+     "kept_from_our_method": [
+      "The anode resistance formulas, the depleted shape and the alloy density of 2750 kg/m3 are ours."
+     ],
+     "cannot_represent": "This tool puts the supplied values into the formulas of the edition we checked. If your edition uses another formula, or needs a value that is not listed, this tool cannot represent it and the result must not be used for that edition.",
+     "next_step": "Read each value in the user's own document, in the chat with the user, and let the user confirm it. Then call the calculation with code_values: standard, edition, clause and the values, each with field, value and unit. Do not send the document or any of its text. Do not guess a value, and do not use our value in place of one that is missing."
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-B401 (October 2010, amended April 2011), Sec. 7.7 to 7.9 (mass, count and resistance)",
+     "DNV-RP-B401 (October 2010, amended April 2011), Sec. 7.9.3 to 7.9.6 (depleted geometry for all selections)",
+     "DNV-RP-B401 (October 2010, amended April 2011), Table 10-6 and Sec. 5.4.1 (ambient seawater design values)",
+     "DNV-RP-B401 (October 2010, amended April 2011), Tables 10-7 and 10-8 (resistance and utilisation)"
+    ]
+   }
+  },
+  {
+   "label": "refused: an input of another calculation",
+   "arguments": {
+    "calculation": "sn_fatigue_life",
+    "safety_class": "low"
+   },
+   "refused": "Input refused. safety_class: not an input of this calculation; it takes detail_class and environment. Correct the inputs named above and call again."
+  }
+ ]
+}

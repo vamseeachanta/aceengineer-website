@@ -86,7 +86,7 @@
     "approach_speed_m_s": 0.15,
     "fender_rated_energy_kj": 700
    },
-   "refused": "Input refused. displacement_t: must be at least 1"
+   "refused": "Input refused. displacement_t: must be at least 1 t, received 0 t. Enter a value from 1 to 1000000 t."
   }
  ]
 }

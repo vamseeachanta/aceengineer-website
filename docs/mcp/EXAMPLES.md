@@ -16,7 +16,7 @@ When an input is outside the ordinary range for its quantity, the reply opens wi
 
 Some values outside the ordinary range can be real: small fatigue stresses, a slack mooring line, a flat sling leg or a low pressure. The warning is then a question, such as "Is the list in ksi?", and gives the result for both readings. A pass that holds in both readings is not withheld.
 
-When an input is refused and a pipe dimension, a sling angle or a mooring length is also outside its ordinary range, the refusal names its unit.
+When an input is refused, the refusal names the input, the value received with its unit, what is allowed and the next step. When a pipe dimension, a sling angle or a mooring length is also outside its ordinary range, the refusal names the likely unit slip and its conversion.
 
 Some checks compare inputs with each other, because a value in the wrong unit can still have an ordinary size:
 
@@ -40,11 +40,14 @@ Every calculation repeats each number given, with its unit, in `assumptions`, fo
 
 ## Edition of each standard
 
+To calculate with the values of an edition that we do not have, see [CODE_VALUES.md](CODE_VALUES.md).
+
 Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard carries `method.edition_basis` in one of two forms: "Follows <standard> <edition>. A later edition (<edition>) exists and was not checked." or "The edition was not established. Do not cite a clause from this result without checking it." The first form is used only where a named record shows that the clause was checked against that edition; the tool module names the record. Every other tool uses the second form. `tests/js/mcp-edition-basis.test.js` fails if a tool that cites a standard has no `edition_basis` or if this table differs from the tools.
 
 | Tool | Standard and edition named in `citations` | `edition_basis` |
 |---|---|---|
 | `sn_fatigue_life` | DNV-RP-C203, 2011-10 | Follows DNV-RP-C203 2011-10. A later edition (2024-10, amended 2025-10) exists and was not checked. |
+| `code_values_needed` | Those of the calculation named, here DNV-RP-C203, 2011-10 | Follows DNV-RP-C203 2011-10. A later edition (2024-10, amended 2025-10) exists and was not checked. |
 | `weather_window` | DNVGL-ST-N001, 2016-06 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `cathodic_protection_anode_design` | DNV-RP-B401, the edition chosen in `b401_edition` (2010-10, amended 2011-04, in the example) | Follows DNV-RP-B401 2010-10, amended 2011-04. A later edition (2021-05) exists and was not checked. |
 | `pipe_burst` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |

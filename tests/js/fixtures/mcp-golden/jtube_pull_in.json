@@ -1298,7 +1298,7 @@
     "allowable_bending_stress_mpa": 100,
     "allowable_basis": "made-up example value"
    },
-   "refused": "Input refused. path: the inclinations of pieces 0 and 1 differ where they meet. The line is modelled as a string, which cannot carry a point bend"
+   "refused": "Input refused. path: the inclinations of pieces 0 and 1 differ where they meet (30.00 and 35.00 degrees above horizontal). The line is modelled as a string, which cannot carry a point bend. Make them equal, or put a bend between them."
   },
   {
    "label": "line shorter than the path",
@@ -1340,7 +1340,7 @@
     "allowable_bending_stress_mpa": 100,
     "allowable_basis": "made-up example value"
    },
-   "refused": "Input refused. line: the sections must fill the J-tube path from the bellmouth to the top"
+   "refused": "Input refused. line: the sections must fill the J-tube path from the bellmouth to the top: their lengths add to 35 m and the path is 35.236 m long. Lengthen the line sections."
   },
   {
    "label": "floating line that would need compression",
@@ -1382,7 +1382,7 @@
     "allowable_bending_stress_mpa": 100,
     "allowable_basis": "made-up example value"
    },
-   "refused": "Input refused. path.0: the line would have to carry compression there. It is modelled as a string, which carries tension only"
+   "refused": "Input refused. path.0: the line would have to carry compression there. It is modelled as a string, which carries tension only. Increase back_tension_kn, or check the inclinations and submerged weights of the path and line. Received: back_tension_kn 5 kN."
   },
   {
    "label": "clearance as large as the bend radius",
@@ -1424,7 +1424,7 @@
     "allowable_bending_stress_mpa": 100,
     "allowable_basis": "made-up example value"
    },
-   "refused": "Input refused. radial_clearance_m must be less than path.1.radius_m"
+   "refused": "Input refused. radial_clearance_m must be less than path.1.radius_m, 5 m. Check that radius_m is a radius, not a diameter, and that both are in m. Received: radial_clearance_m 5 m."
   },
   {
    "label": "inner diameter equal to the outer diameter",
@@ -1466,7 +1466,7 @@
     "allowable_bending_stress_mpa": 100,
     "allowable_basis": "made-up example value"
    },
-   "refused": "Input refused. line.0.inner_diameter_m must be less than outer_diameter_m"
+   "refused": "Input refused. line.0.inner_diameter_m must be less than outer_diameter_m. Correct the inputs named above and call again."
   },
   {
    "label": "blank basis for the friction coefficient",
@@ -1508,7 +1508,7 @@
     "allowable_bending_stress_mpa": 100,
     "allowable_basis": "made-up example value"
    },
-   "refused": "Input refused. friction_basis: must match the pattern \\S"
+   "refused": "Input refused. friction_basis: must match the pattern \\S, received \" \". Use the format given in the field description."
   }
  ]
 }

@@ -8,14 +8,14 @@ describe('navbar-toggle', () => {
 
   function setupDOM() {
     document.body.innerHTML = `
-      <button data-toggle="collapse" data-target="#navbar-collapse"
+      <button hidden data-toggle="collapse" data-target="#navbar-collapse"
               aria-expanded="false">
         Toggle
       </button>
-      <div id="navbar-collapse" class="collapse">
+      <div id="navbar-collapse">
         <ul>
           <li><a href="/">Home</a></li>
-          <li><a href="/about">About</a></li>
+          <li><details><summary>Company</summary><a href="/about">About</a></details></li>
         </ul>
       </div>
     `;
@@ -43,6 +43,41 @@ describe('navbar-toggle', () => {
   afterEach(() => {
     jest.useRealTimers();
     document.body.innerHTML = '';
+  });
+
+  test('enhances the initially visible menu only when the toggle is available', () => {
+    expect(toggleBtn.hidden).toBe(false);
+    expect(navTarget.classList.contains('collapse')).toBe(true);
+  });
+
+  test('leaving a group by tab or clicking outside dismisses it', () => {
+    const group = navTarget.querySelector('details');
+    group.open = true;
+    group.querySelector('a').focus();
+    expect(group.open).toBe(true);
+    navTarget.querySelector('a').focus();
+    expect(group.open).toBe(false);
+    group.open = true;
+    document.body.click();
+    expect(group.open).toBe(false);
+  });
+
+  test('Escape backs out of the open group, then out of the mobile menu', () => {
+    toggleBtn.click();
+    jest.advanceTimersByTime(350);
+    const group = navTarget.querySelector('details');
+    group.open = true;
+    group.querySelector('a').focus();
+    const escape = () => document.activeElement.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+    );
+    escape();
+    expect(group.open).toBe(false);
+    expect(document.activeElement).toBe(group.querySelector('summary'));
+    expect(toggleBtn.getAttribute('aria-expanded')).toBe('true');
+    escape();
+    expect(document.activeElement).toBe(toggleBtn);
+    expect(toggleBtn.getAttribute('aria-expanded')).toBe('false');
   });
 
   test('click on toggle button starts expand animation', () => {

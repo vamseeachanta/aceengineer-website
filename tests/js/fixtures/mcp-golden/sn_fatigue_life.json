@@ -516,7 +516,7 @@
     "design_life_years": 25,
     "allowable_damage": 1
    },
-   "refused": "Input refused. a stress range gives fewer than 1e4 allowable cycles; low-cycle fatigue is outside this S-N screen"
+   "refused": "Input refused. a stress range gives fewer than 1e4 allowable cycles; low-cycle fatigue is outside this S-N screen. Check that stress_range_mpa holds stress ranges (not amplitudes) in MPa (a value in ksi must be multiplied by 6.895); a real range this large needs a low-cycle method."
   }
  ]
 }

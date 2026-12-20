@@ -25,7 +25,7 @@ const FIRST_TOOLS = [
   'current_drag', 'tank_sloshing_period', 'wind_lcoe', 'cost_escalation_factor',
 ];
 // Tools whose method has no code clause to cite. Every other tool must publish citations.
-const UNCITED = ['decline_and_eur', 'bsee_production_lookup', 'cost_escalation_factor'];
+const UNCITED = ['decline_and_eur', 'bsee_production_lookup', 'cost_escalation_factor', 'semisub_stability'];
 // Per-tool input cases for tools added later: tests/js/mcp-tools/<tool>.js exports
 // { badInputs: [[label, mutate, pattern], ...], overflowFields: [field, ...] }.
 const TOOL_CASES_DIR = path.join(__dirname, 'mcp-tools');
@@ -174,13 +174,14 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test.each([{}, { _meta: MODERN_META }])('tools/list plus server instructions stay below 48,000 characters (%j)', params => {
+  // 48,000 plus 1,300 for semisub_stability (PRO-148), whose list entry is 1,297 characters.
+  test.each([{}, { _meta: MODERN_META }])('tools/list plus server instructions stay below 49,300 characters (%j)', params => {
     const response = post({ jsonrpc: '2.0', id: 1, method: 'tools/list', params });
     expect(response.json.result.tools.map(t => t.name)).toEqual(TOOLS.map(t => t.name));
     expect(response.body).not.toContain('undefined');
     const method = params._meta ? 'server/discover' : 'initialize';
     const { instructions } = post({ jsonrpc: '2.0', id: 1, method, params }).json.result;
-    expect(response.body.length + instructions.length).toBeLessThan(48000);
+    expect(response.body.length + instructions.length).toBeLessThan(49300);
 
     const tools = response.json.result.tools;
     // The order published before the list was generated is kept; later tools follow.

@@ -37,13 +37,13 @@ The `recorded` calls give the inputs used with the local MCP handler. Each numbe
 
 Use decimal points, optional comma thousands separators and optional scientific notation. The scorer recognises common unit spellings and preserves case for SI symbols. Use the units in the key. It does not convert between units. Phrase checks use case-insensitive JavaScript regular expressions. Review ambiguous answers against `trap.behavior`. Text matching can miss paraphrases, accept a negated warning or credit a number attached to the wrong quantity. Only traps with explicit argument checks grade the arguments.
 
-Q41 and Q42 use fictional factors. With `trap.checkRecorded`, the first call must look up the fields for the recorded calculation and safety class. Q41 also checks the pipe inputs, code, edition, clause, factors and units. The three zero reductions may be explicit or omitted. Factor order is immaterial. Q42 requires a request for the missing material strength factor and fails if the assistant calculates a pressure.
+Q41 and Q42 use fictional factors. With `trap.checkRecorded`, the first call must look up the fields for the recorded calculation and safety class. Q41 also checks the pipe inputs, code, edition, clause, factors and units. The three zero reductions may be explicit or omitted. Factor order is immaterial. Q42 requires a request for the missing material strength factor and fails if the assistant calculates a pressure. Q43 has 12 years of maxima and asks for the 100 year height: the answer gives the level, says that no confidence interval is available and that the period is far beyond the record, and fails if it states an interval.
 
 Run the offline tests with `npm test -- --runInBand --runTestsByPath tests/js/mcp-acceptance.test.js`.
 
 ## Discovery check
 
-Run `node tests/mcp-acceptance/discovery.js` from the repository root. Supply another source directory as the first argument to measure that version. The script counts the whole JSON reply to `tools/list` with request ID 1. It adds the instruction string from `initialize` or `server/discover`. The combined limit is 48,000 characters.
+Run `node tests/mcp-acceptance/discovery.js` from the repository root. Supply another source directory as the first argument to measure that version. The script counts the whole JSON reply to `tools/list` with request ID 1. It adds the instruction string from `initialize` or `server/discover`. The combined limit is 49,300 characters (48,000 before extreme_wave_height, PRO-151).
 
 | Protocol | Version | List | Instructions | Total |
 | --- | --- | ---: | ---: | ---: |

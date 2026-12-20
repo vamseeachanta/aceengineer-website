@@ -41,7 +41,7 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `holds` keeps a pass that is the same in both. A check with a `rule` also adds the unit to a refusal. Every reply
   repeats every number given, with the unit in the square brackets of its schema description, so each numeric input
   needs one (`[dimensionless]` for a plain number).
-- Keep the full `tools/list` JSON reply and instructions under 48,000 characters together.
+- Keep the full `tools/list` JSON reply and instructions under 49,300 characters together (48,000 before extreme_wave_height, PRO-151).
   The list uses JSON Schema field titles for the short labels and units. Validation and input echoes
   read the original descriptions. An optional `listSchema` shares repeated objects through local references.
   The tests expand them and compare each field with main and the validation schema.

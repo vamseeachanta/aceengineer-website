@@ -2,7 +2,7 @@
 
 const { createHandler, TOOLS } = require('../../mcp-server/server');
 const { discover, fields } = require('../mcp-acceptance/discovery');
-// Captured from the tools/list reply on main at d63432a. No Git history needed in CI.
+// Captured from the tools/list reply on main at d63432a; extreme_wave_height added with its tool (PRO-151). No Git history needed in CI.
 const main = require('./fixtures/mcp-discovery.json');
 const { tools } = discover(createHandler, false);
 
@@ -24,6 +24,7 @@ const guidance = {
   sn_fatigue_life: ['DNV-RP-C203', 'Miner', '25 mm', 'No tubular joints or low-cycle fatigue', 'code_values_needed', 'ksi × 6.895', '1/DFF'],
   weather_window: ['300 Hs points at fixed steps', 'Never trim, resample or fill', 'forecast margin', 'contingency', 'runs ≥ job duration'],
   cathodic_protection_anode_design: ['DNV-RP-B401', 'ambient seawater', 'breakdown 1 if bare', 'both flanges and bolts', 'No strength or leak check', 'code_values_needed'],
+  extreme_wave_height: ['GEV fit to yearly maxima', 'Hs (m)', 'At least 10 years', 'No confidence interval'],
   decline_and_eur: ['Arps (1945)', '≥6 positive months', '0 if shut in', 'No reserves estimate'],
   bsee_production_lookup: ['BSEE OGOR-A', 'bbl', 'Mcf', 'Last year partial', 'zero from no record'],
   pipe_burst: ['API RP 1111 (2009) §4.3.1', 'factor, net pressure and type together', 'No defaults', 'pipeline 0.90, riser 0.75', '0.80 design, 0.90 incidental'],

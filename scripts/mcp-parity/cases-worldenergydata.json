@@ -129,6 +129,170 @@
     }
    ]
   },
+  "cash_flow_value": {
+   "ported_from": [
+    "worldenergydata.fdas.core.financial.calculate_npv",
+    "worldenergydata.fdas.core.financial.payback_analysis",
+    "worldenergydata.common.finance.internal_rates_of_return"
+   ],
+   "outputs": {
+    "npv": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "same closed-form discounting in both engines; differences come from operation order only"
+    },
+    "discount_rate_per_period": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "same closed-form discounting in both engines; differences come from operation order only"
+    },
+    "irr_per_period": {
+     "rel": 1e-09,
+     "abs": 1e-12,
+     "basis": "roots of the cash-flow polynomial: NumPy companion-matrix eigenvalues in Python, sign scan and bisection to machine precision in Node"
+    },
+    "irr_annual": {
+     "rel": 1e-09,
+     "abs": 1e-12,
+     "basis": "roots of the cash-flow polynomial: NumPy companion-matrix eigenvalues in Python, sign scan and bisection to machine precision in Node"
+    },
+    "rates_per_period[]": {
+     "rel": 1e-09,
+     "abs": 1e-12,
+     "basis": "roots of the cash-flow polynomial: NumPy companion-matrix eigenvalues in Python, sign scan and bisection to machine precision in Node"
+    },
+    "payback_status": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string, boolean or null"
+    },
+    "payback_periods": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string, boolean or null"
+    },
+    "payback_years": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "same closed-form discounting in both engines; differences come from operation order only"
+    },
+    "payback_falls_below_zero_again_at": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string, boolean or null"
+    }
+   },
+   "cases": [
+    {
+     "label": "invented project, annual, one rate",
+     "arguments": {
+      "cash_flows": [
+       -1000,
+       300,
+       400,
+       500,
+       200
+      ],
+      "discount_rate_percent": 10,
+      "period": "annual"
+     }
+    },
+    {
+     "label": "PRO-142 case: abandonment after payback, two rates",
+     "arguments": {
+      "cash_flows": [
+       -1000,
+       5000,
+       -5000
+      ],
+      "discount_rate_percent": 10,
+      "period": "annual"
+     }
+    },
+    {
+     "label": "no investment: payback not applicable, no rate",
+     "arguments": {
+      "cash_flows": [
+       100,
+       200,
+       300
+      ],
+      "discount_rate_percent": 8,
+      "period": "monthly"
+     }
+    },
+    {
+     "label": "two rates of the same sign (10 % and 20 %)",
+     "arguments": {
+      "cash_flows": [
+       -100,
+       230,
+       -132
+      ],
+      "discount_rate_percent": 5,
+      "period": "annual"
+     }
+    },
+    {
+     "label": "monthly, late investment, PRO-142 case",
+     "arguments": {
+      "cash_flows": [
+       0,
+       -1000,
+       2000
+      ],
+      "discount_rate_percent": 12,
+      "period": "monthly"
+     }
+    },
+    {
+     "label": "never paid back",
+     "arguments": {
+      "cash_flows": [
+       -5000,
+       1000,
+       1000,
+       1000
+      ],
+      "discount_rate_percent": 7,
+      "period": "annual"
+     }
+    },
+    {
+     "label": "monthly field, 24 months",
+     "arguments": {
+      "cash_flows": [
+       -12000000,
+       -3000000,
+       1200000,
+       1170000,
+       1140000,
+       1110000,
+       1080000,
+       1050000,
+       1020000,
+       990000,
+       960000,
+       930000,
+       900000,
+       870000,
+       840000,
+       810000,
+       780000,
+       750000,
+       720000,
+       690000,
+       660000,
+       630000,
+       600000,
+       570000
+      ],
+      "discount_rate_percent": 10,
+      "period": "monthly"
+     }
+    }
+   ]
+  },
   "bsee_lease_history": {
    "ported_from": [
     "worldenergydata.bsee.boem_lease_history.mcp_tool",

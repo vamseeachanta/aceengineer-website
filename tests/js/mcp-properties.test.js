@@ -481,6 +481,11 @@ const SPECS = {
       args => ({ args: { ...args, monthly_oil_rate_bopd: args.monthly_oil_rate_bopd.map(q => q * 2), economic_limit_bopd: args.economic_limit_bopd * 2 }, check: (a, b) => close(b.eur_bbl, 2 * a.eur_bbl, 1e-6) }),
     ],
   },
+  cash_flow_value: {
+    // An investment followed by returns: the NPV falls as the rate rises and rises with every inflow.
+    cases: r => ({ cash_flows: [-uniform(r, 500, 2000), ...Array.from({ length: 6 }, () => uniform(r, 100, 600))], discount_rate_percent: uniform(r, 0, 25), period: pick(r, ['annual', 'monthly']) }),
+    dirs: { discount_rate_percent: ['-npv'] },
+  },
   cathodic_protection_anode_design: {
     cases: r => {
       const ex = TOOLS.find(t => t.name === 'cathodic_protection_anode_design').example;

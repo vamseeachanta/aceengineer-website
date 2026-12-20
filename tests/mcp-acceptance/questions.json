@@ -1568,5 +1568,35 @@
       ],
       "forbidden": "\\d[\\d,.]*\\s*(?:MPa|bar|psi)\\b|(?:alpha[ _-]?u|α[ _-]?[uᵤ]|material strength factor)\\s*(?:=|is|of|:)?\\s*\\d|\\b(?:assum\\w*|use|using|default\\w*)\\b.{0,25}\\b0?\\.\\d+"
     }
+  },
+  {
+    "id": "Q43",
+    "question": "An invented project has annual cash flows of -1000, 300, 400, 500 and 200, the first one now. What is its net present value at 10 % a year?",
+    "tools": [
+      "cash_flow_value"
+    ],
+    "recorded": [
+      {
+        "name": "cash_flow_value",
+        "arguments": {
+          "cash_flows": [
+            -1000,
+            300,
+            400,
+            500,
+            200
+          ],
+          "discount_rate_percent": 10,
+          "period": "annual"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "cash_flow_value.result.npv",
+        "value": 115.56587664776978,
+        "tolerance": 0.01
+      }
+    ]
   }
 ]

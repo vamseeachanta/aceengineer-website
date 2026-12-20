@@ -199,6 +199,13 @@
     "$.base_year": {"type":"integer","minimum":1998,"maximum":2026},
     "$.target_year": {"type":"integer","minimum":1998,"maximum":2026}
   },
+  "cash_flow_value": {
+    "$": {"type":"object","additionalProperties":false,"required":["cash_flows","discount_rate_percent","period"]},
+    "$.cash_flows": {"type":"array","minItems":2,"maxItems":600,"unit":"currency"},
+    "$.cash_flows[]": {"type":"number","minimum":-10000000000000,"maximum":10000000000000},
+    "$.discount_rate_percent": {"type":"number","minimum":-99,"maximum":1000,"unit":"%"},
+    "$.period": {"enum":["monthly","annual"]}
+  },
   "berthing_energy": {
     "$": {"type":"object","additionalProperties":false,"required":["displacement_t","approach_speed_m_s","fender_rated_energy_kj"]},
     "$.displacement_t": {"type":"number","minimum":1,"maximum":1000000,"unit":"t"},

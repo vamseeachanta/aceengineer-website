@@ -132,6 +132,8 @@ function compute(args) {
     }],
     assumptions: [
       'MAOP credits no external pressure: it is the internal pressure at which gamma_inc p_d equals p_b / (gamma_m k) with p_e = 0.',
+      `resistance_factor is k. MAOP is burst_resistance_mpa divided by gamma_inc gamma_m k = ${code.gamma_inc} × ${code.gamma_m} × `
+        + `${Number(resistanceFactor.toPrecision(6))} = ${Number((code.gamma_inc * code.gamma_m * resistanceFactor).toPrecision(6))}, not by resistance_factor alone.`,
       'alpha_U = 0.96 applies to both SMYS and SMTS. The factors are the digitalmodel module constants.',
       'The 3 % for the system pressure test is the minimum increase stated for the low class. The material strength factor of 1.00 that the '
         + 'edition allows for the test itself is not credited. A system test that was waived or held at a lower pressure needs its own check.',

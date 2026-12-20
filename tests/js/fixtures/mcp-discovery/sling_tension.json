@@ -1,0 +1,8 @@
+{
+  "guidance": ["centered","from vertical","Half included angle"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["load_kn","angle_from_vertical_deg"]},
+    "$.load_kn": {"type":"number","exclusiveMinimum":0,"unit":"kN"},
+    "$.angle_from_vertical_deg": {"type":"number","minimum":0,"exclusiveMaximum":90,"unit":"degrees"}
+  }
+}

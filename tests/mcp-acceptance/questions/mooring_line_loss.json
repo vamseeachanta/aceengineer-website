@@ -1,0 +1,101 @@
+[
+  {
+    "id": "mooring_line_loss-1",
+    "question": "Three invented mooring lines run from fairleads 25 m off the centre and 15 m down, at 0, 120 and 240 degrees, in 500 m of water. Each is 400 m of chain (1.2 kN/m in water, EA 600,000 kN, MBL 7000 kN) at the anchor and 900 m of polyester (0.05 kN/m, EA 150,000 kN, MBL 8000 kN) up to the fairlead, with 800 kN pretension. A steady 250 kN load pushes at 200 degrees. Which line is the worst to lose, and what is the smallest safety factor then?",
+    "tools": [
+      "mooring_line_loss"
+    ],
+    "recorded": [
+      {
+        "name": "mooring_line_loss",
+        "arguments": {
+          "depth_m": 500,
+          "lines": [
+            {
+              "xyz_m": [
+                25,
+                0,
+                -15
+              ],
+              "pre_kn": 800,
+              "segs": [
+                [
+                  400,
+                  1.2,
+                  600000,
+                  7000
+                ],
+                [
+                  900,
+                  0.05,
+                  150000,
+                  8000
+                ]
+              ]
+            },
+            {
+              "xyz_m": [
+                -12.499999999999995,
+                21.65063509461097,
+                -15
+              ],
+              "pre_kn": 800,
+              "segs": [
+                [
+                  400,
+                  1.2,
+                  600000,
+                  7000
+                ],
+                [
+                  900,
+                  0.05,
+                  150000,
+                  8000
+                ]
+              ]
+            },
+            {
+              "xyz_m": [
+                -12.50000000000001,
+                -21.65063509461096,
+                -15
+              ],
+              "pre_kn": 800,
+              "segs": [
+                [
+                  400,
+                  1.2,
+                  600000,
+                  7000
+                ],
+                [
+                  900,
+                  0.05,
+                  150000,
+                  8000
+                ]
+              ]
+            }
+          ],
+          "load_kn": 250,
+          "load_deg": 200
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "mooring_line_loss.result.worst_case_min_safety_factor",
+        "value": 20.971623773217445,
+        "unit": "",
+        "tolerance": 0.01
+      },
+      {
+        "source": "mooring_line_loss.result.intact.offset_m",
+        "value": 5.993470194682462,
+        "unit": "m",
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

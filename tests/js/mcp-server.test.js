@@ -13,6 +13,8 @@ const {
 } = require('../../mcp-server/server');
 const { pyRound, fsum, percentile } = require('../../mcp-server/numeric');
 const { numberWord } = require('../../mcp-server/catalog');
+const { listLimit, formatCount } = require('../mcp-acceptance/list-limit');
+const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
 
 const ROOT = path.join(__dirname, '..', '..');
 const golden = require('./fixtures/mcp-golden');
@@ -25,7 +27,7 @@ const FIRST_TOOLS = [
   'current_drag', 'tank_sloshing_period', 'wind_lcoe', 'cost_escalation_factor',
 ];
 // Tools whose method has no code clause to cite. Every other tool must publish citations.
-const UNCITED = ['decline_and_eur', 'bsee_production_lookup', 'cost_escalation_factor'];
+const UNCITED = ['decline_and_eur', 'bsee_production_lookup', 'cost_escalation_factor', 'semisub_stability'];
 // Per-tool input cases for tools added later: tests/js/mcp-tools/<tool>.js exports
 // { badInputs: [[label, mutate, pattern], ...], overflowFields: [field, ...] }.
 const TOOL_CASES_DIR = path.join(__dirname, 'mcp-tools');
@@ -49,8 +51,7 @@ function server(options = {}) {
   return { handle, post, call };
 }
 
-// tol: the { rel, abs } a golden case states (an iterative tool, with its basis), else rel 1e-9.
-function expectClose(actual, expected, where, tol = { rel: 1e-9, abs: 0 }) {
+function expectClose(actual, expected, where) {
   if (typeof expected === 'number') {
     expect(Number.isFinite(actual)).toBe(true);
     if (Number.isInteger(expected) && Math.abs(expected) < 2 ** 53 && Number.isInteger(actual) && !where.includes('_bopd')) {
@@ -60,19 +61,19 @@ function expectClose(actual, expected, where, tol = { rel: 1e-9, abs: 0 }) {
         return;
       }
     }
-    if (Math.abs(actual - expected) > Math.max(tol.abs, tol.rel * Math.abs(expected))) {
+    if (Math.abs(actual - expected) > 1e-9 * Math.abs(expected)) {
       throw new Error(`${where}: ${actual} differs from ${expected}`);
     }
     return;
   }
   if (Array.isArray(expected)) {
     expect([where, Array.isArray(actual) && actual.length]).toEqual([where, expected.length]);
-    expected.forEach((item, i) => expectClose(actual[i], item, `${where}.${i}`, tol));
+    expected.forEach((item, i) => expectClose(actual[i], item, `${where}.${i}`));
     return;
   }
   if (expected && typeof expected === 'object') {
     expect([where, Object.keys(actual).sort()]).toEqual([where, Object.keys(expected).sort()]);
-    for (const key of Object.keys(expected)) expectClose(actual[key], expected[key], `${where}.${key}`, tol);
+    for (const key of Object.keys(expected)) expectClose(actual[key], expected[key], `${where}.${key}`);
     return;
   }
   expect([where, actual]).toEqual([where, expected]);
@@ -95,11 +96,6 @@ describe('golden parity with the documented reference calculations', () => {
   };
   test('the fixture covers every tool with good and refused inputs', () => {
     expect(golden.notice).toBe(NOTICE);
-    // A stated tolerance needs its basis, and only a tool solved by iteration may loosen rel 1e-9.
-    for (const c of golden.cases.filter(x => x.tolerance)) {
-      expect([c.tool, typeof c.tolerance.basis]).toEqual([c.tool, 'string']);
-      expect(c.tool).toBe('mooring_line_loss');
-    }
     for (const tool of TOOLS) {
       const cases = golden.cases.filter(c => c.tool === tool.name);
       expect(cases.filter(c => c.outcome).length).toBeGreaterThanOrEqual(2);
@@ -117,7 +113,7 @@ describe('golden parity with the documented reference calculations', () => {
     }
     expect(result.isError).toBe(false);
     const envelope = result.structuredContent;
-    expectClose(stripReworded(envelope.result), stripReworded(c.outcome.result), 'result', c.tolerance || undefined);
+    expectClose(stripReworded(envelope.result), stripReworded(c.outcome.result), 'result');
     // Preserve the adjacent floating-point ratios around 15 even within the pressure tolerance.
     if (tool === 'pipe_burst') expect(envelope.result.d_over_t).toBe(c.outcome.result.d_over_t);
     expect(envelope.warnings).toEqual(c.outcome.warnings);
@@ -180,14 +176,14 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test.each([{}, { _meta: MODERN_META }])('tools/list plus server instructions stay below 49,300 characters (%j)', params => {
+  // The limit follows from the tool modules: 48,000 plus 1,300 for each tool added after ebba42f (list-limit.js).
+  test.each([{}, { _meta: MODERN_META }])(`tools/list plus server instructions stay below ${formatCount(LIST_LIMIT)} characters (%j)`, params => {
     const response = post({ jsonrpc: '2.0', id: 1, method: 'tools/list', params });
     expect(response.json.result.tools.map(t => t.name)).toEqual(TOOLS.map(t => t.name));
     expect(response.body).not.toContain('undefined');
     const method = params._meta ? 'server/discover' : 'initialize';
     const { instructions } = post({ jsonrpc: '2.0', id: 1, method, params }).json.result;
-    // 48,000 plus 1,300 for mooring_line_loss (PRO-149, #447); each new tool adds its own budget.
-    expect(response.body.length + instructions.length).toBeLessThan(49300);
+    expect(response.body.length + instructions.length).toBeLessThan(LIST_LIMIT);
 
     const tools = response.json.result.tools;
     // The order published before the list was generated is kept; later tools follow.

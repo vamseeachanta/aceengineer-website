@@ -2,9 +2,9 @@
  "tool": "seabed_pressure",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "cb882d8b394d2aad21446148a9f1ff9b221f5002",
+  "commit": "4094414a8634288620185c959360fd20be7fbbcd",
   "commit_is_origin_main": true,
-  "generated": "2026-12-19",
+  "generated": "2026-12-20",
   "python": "3.12.3"
  },
  "ported_from": [
@@ -40,7 +40,7 @@
    },
    "expected": {
     "seabed_pressure_pa": 870000,
-    "seabed_pressure_psi": 126.18305999999998,
+    "seabed_pressure_psi": 126.18283182528204,
     "column_pressure_rise_pa": 750000
    }
   },
@@ -54,7 +54,7 @@
    },
    "expected": {
     "seabed_pressure_pa": 137894896.51177233,
-    "seabed_pressure_psi": 20000.00000027443,
+    "seabed_pressure_psi": 19999.96383460878,
     "column_pressure_rise_pa": 64492480.86177232
    }
   },
@@ -68,7 +68,7 @@
    },
    "expected": {
     "seabed_pressure_pa": 502762.5,
-    "seabed_pressure_psi": 72.91966747499998,
+    "seabed_pressure_psi": 72.91953561558432,
     "column_pressure_rise_pa": 502762.5
    }
   },
@@ -82,7 +82,7 @@
    },
    "expected": {
     "seabed_pressure_pa": 15184200.0,
-    "seabed_pressure_psi": 2202.2859995999997,
+    "seabed_pressure_psi": 2202.282017243043,
     "column_pressure_rise_pa": 15082875.0
    }
   },
@@ -96,7 +96,7 @@
    },
    "expected": {
     "seabed_pressure_pa": 40303940.0,
-    "seabed_pressure_psi": 5845.602849719999,
+    "seabed_pressure_psi": 5845.592279214089,
     "column_pressure_rise_pa": 35303940.0
    }
   }

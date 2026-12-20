@@ -70,6 +70,7 @@ const SLIPS = [
   ['berthing_energy', { fender_rated_energy_kj: 400000 }, 'fender_rated_energy_kj', 'adequate', 'energy in J'],
   ['berthing_energy', { displacement_t: 45 }, 'displacement_t', 'adequate', 'thousands of tonnes'],
   ['towline_load', { continuous_bollard_pull_t: 60, selected_mbl_t: 1400 }, 'selected_mbl_t', 'towline_strong_enough', 'breaking load in kN, above the range'],
+  ['riser_travel', { ea_kn: 8000 }, 'ea_kn', 'pass_fail', 'EA in MN'],
   ['towline_load', { continuous_bollard_pull_t: 60, selected_mbl_t: 981 }, 'selected_mbl_t', 'towline_strong_enough', 'breaking load in kN, by its ratio to the pull'],
   ['slay_strain', { overbend_radius_m: 75000 }, 'overbend_radius_m', 'pass_fail', 'radius in mm'],
   ['weather_window', { hs_limit_m: 6.6 }, 'hs_limit_m', 'pass_fail', 'limit in feet'],

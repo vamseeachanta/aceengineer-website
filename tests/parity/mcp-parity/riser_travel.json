@@ -1,0 +1,302 @@
+{
+ "tool": "riser_travel",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "7f64f6c4bdc3a7c30fbbc8a47d94c4d4643a2a60",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-20",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.drilling_riser.heave_response.riser_travel"
+ ],
+ "outputs": {
+  "set_down_steady_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "set_down_total_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "stretch_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "stretch_in_up_travel_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "bottom_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "down_set_down_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "down_heave_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "down_tide_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "down_draft_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "up_heave_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "up_tide_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "up_draft_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "up_stretch_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "down_travel_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "up_travel_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "up_margin_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "down_margin_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string; must be equal"
+  },
+  "verdict": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string with margins to 3 decimals in both engines; must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "invented 6,000 ft riser, tensioned at neutral (digitalmodel hand case)",
+   "arguments": {
+    "length_m": 1828.8,
+    "tension_kn": 4000,
+    "weight_kn_m": 1.5,
+    "ea_kn": 8000000,
+    "offset_mean_m": 54.864,
+    "offset_dyn_m": 36.576,
+    "heave_m": 1.5,
+    "tide_m": 0.5,
+    "draft_m": 1.0,
+    "up_stroke_m": 7.5,
+    "down_stroke_m": 7.5,
+    "neutral": "tensioned"
+   },
+   "expected": {
+    "set_down_steady_m": 0.8231452493715996,
+    "set_down_total_m": 2.28743053873292,
+    "stretch_m": 0.60085224,
+    "stretch_in_up_travel_m": 0.0,
+    "bottom_tension_kn": 1256.8,
+    "down_set_down_m": 2.28743053873292,
+    "down_heave_m": 1.5,
+    "down_tide_m": 0.5,
+    "down_draft_m": 1.0,
+    "up_heave_m": 1.5,
+    "up_tide_m": 0.5,
+    "up_draft_m": 1.0,
+    "up_stretch_m": 0.0,
+    "down_travel_m": 5.28743053873292,
+    "up_travel_m": 3.0,
+    "up_margin_m": 4.5,
+    "down_margin_m": 2.21256946126708,
+    "pass_fail": "PASS",
+    "verdict": "PASS: margin 4.500 m to the up stop and 2.213 m to the down stop"
+   }
+  },
+  {
+   "label": "invented 10,000 ft riser, untensioned at neutral, past the down stop (digitalmodel hand case)",
+   "arguments": {
+    "length_m": 3048,
+    "tension_kn": 7000,
+    "weight_kn_m": 1.5,
+    "ea_kn": 8000000,
+    "offset_mean_m": 91.44,
+    "offset_dyn_m": 60.96,
+    "heave_m": 1.5,
+    "tide_m": 0.5,
+    "draft_m": 1.0,
+    "up_stroke_m": 7.5,
+    "down_stroke_m": 6.5,
+    "neutral": "untensioned"
+   },
+   "expected": {
+    "set_down_steady_m": 1.3719087489526662,
+    "set_down_total_m": 3.8123842312215337,
+    "stretch_m": 1.796034,
+    "stretch_in_up_travel_m": 1.796034,
+    "bottom_tension_kn": 2428.0,
+    "down_set_down_m": 3.8123842312215337,
+    "down_heave_m": 1.5,
+    "down_tide_m": 0.5,
+    "down_draft_m": 1.0,
+    "up_heave_m": 1.5,
+    "up_tide_m": 0.5,
+    "up_draft_m": 1.0,
+    "up_stretch_m": 1.796034,
+    "down_travel_m": 6.812384231221534,
+    "up_travel_m": 4.796034,
+    "up_margin_m": 2.7039660000000003,
+    "down_margin_m": -0.31238423122153414,
+    "pass_fail": "FAIL",
+    "verdict": "FAIL: travel past the down stop by 0.312 m"
+   }
+  },
+  {
+   "label": "invented: stretch alone in up-travel against a 0.5 m up stroke",
+   "arguments": {
+    "length_m": 1828.8,
+    "tension_kn": 4000,
+    "weight_kn_m": 1.5,
+    "ea_kn": 8000000,
+    "offset_mean_m": 0.0,
+    "offset_dyn_m": 0.0,
+    "heave_m": 0.0,
+    "tide_m": 0.0,
+    "draft_m": 0.0,
+    "up_stroke_m": 0.5,
+    "down_stroke_m": 7.5,
+    "neutral": "untensioned"
+   },
+   "expected": {
+    "set_down_steady_m": 0.0,
+    "set_down_total_m": 0.0,
+    "stretch_m": 0.60085224,
+    "stretch_in_up_travel_m": 0.60085224,
+    "bottom_tension_kn": 1256.8,
+    "down_set_down_m": 0.0,
+    "down_heave_m": 0.0,
+    "down_tide_m": 0.0,
+    "down_draft_m": 0.0,
+    "up_heave_m": 0.0,
+    "up_tide_m": 0.0,
+    "up_draft_m": 0.0,
+    "up_stretch_m": 0.60085224,
+    "down_travel_m": 0.0,
+    "up_travel_m": 0.60085224,
+    "up_margin_m": -0.10085224000000004,
+    "down_margin_m": 7.5,
+    "pass_fail": "FAIL",
+    "verdict": "FAIL: travel past the up stop by 0.101 m"
+   }
+  },
+  {
+   "label": "invented: past both stops (2 m stroke each way, untensioned)",
+   "arguments": {
+    "length_m": 1828.8,
+    "tension_kn": 4000,
+    "weight_kn_m": 1.5,
+    "ea_kn": 8000000,
+    "offset_mean_m": 54.864,
+    "offset_dyn_m": 36.576,
+    "heave_m": 1.5,
+    "tide_m": 0.5,
+    "draft_m": 1.0,
+    "up_stroke_m": 2.0,
+    "down_stroke_m": 2.0,
+    "neutral": "untensioned"
+   },
+   "expected": {
+    "set_down_steady_m": 0.8231452493715996,
+    "set_down_total_m": 2.28743053873292,
+    "stretch_m": 0.60085224,
+    "stretch_in_up_travel_m": 0.60085224,
+    "bottom_tension_kn": 1256.8,
+    "down_set_down_m": 2.28743053873292,
+    "down_heave_m": 1.5,
+    "down_tide_m": 0.5,
+    "down_draft_m": 1.0,
+    "up_heave_m": 1.5,
+    "up_tide_m": 0.5,
+    "up_draft_m": 1.0,
+    "up_stretch_m": 0.60085224,
+    "down_travel_m": 5.28743053873292,
+    "up_travel_m": 3.60085224,
+    "up_margin_m": -1.60085224,
+    "down_margin_m": -3.28743053873292,
+    "pass_fail": "FAIL",
+    "verdict": "FAIL: travel past the up stop by 1.601 m; travel past the down stop by 3.287 m"
+   }
+  },
+  {
+   "label": "invented: 500 m riser, 25 m offset, heavy riser",
+   "arguments": {
+    "length_m": 500,
+    "tension_kn": 1200,
+    "weight_kn_m": 2.0,
+    "ea_kn": 3000000,
+    "offset_mean_m": 15,
+    "offset_dyn_m": 10,
+    "heave_m": 1.5,
+    "tide_m": 0.5,
+    "draft_m": 1.0,
+    "up_stroke_m": 7.5,
+    "down_stroke_m": 7.5,
+    "neutral": "tensioned"
+   },
+   "expected": {
+    "set_down_steady_m": 0.22505064779407252,
+    "set_down_total_m": 0.625391114045527,
+    "stretch_m": 0.11666666666666667,
+    "stretch_in_up_travel_m": 0.0,
+    "bottom_tension_kn": 200.0,
+    "down_set_down_m": 0.625391114045527,
+    "down_heave_m": 1.5,
+    "down_tide_m": 0.5,
+    "down_draft_m": 1.0,
+    "up_heave_m": 1.5,
+    "up_tide_m": 0.5,
+    "up_draft_m": 1.0,
+    "up_stretch_m": 0.0,
+    "down_travel_m": 3.6253911140455273,
+    "up_travel_m": 3.0,
+    "up_margin_m": 4.5,
+    "down_margin_m": 3.8746088859544727,
+    "pass_fail": "PASS",
+    "verdict": "PASS: margin 4.500 m to the up stop and 3.875 m to the down stop"
+   }
+  }
+ ]
+}

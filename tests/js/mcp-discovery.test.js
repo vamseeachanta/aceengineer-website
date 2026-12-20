@@ -60,6 +60,7 @@ const guidance = {
   thermal_growth: ['unrestrained', 'L α ΔT', 'No friction or buckling'],
   towline_load: ['DNV-ST-N001 (Dec 2023) §11.13.3 Table 11-18', 'One tug outside ice', 'No length, dynamic or class check', 'unless agreed benign'],
   wave_number: ['ω²=gk tanh(kh)', 'No height, current or breaking'],
+  riser_travel: ['set-down', 'margin to each stop', 'Mid-stroke'],
 };
 
 test.each(tools)('$name retains method references and warnings', tool => {

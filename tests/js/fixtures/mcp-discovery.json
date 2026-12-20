@@ -439,6 +439,21 @@
     "$.b31_8.joint_factor": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"dimensionless"},
     "$.b31_8.temperature_derating_factor": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"dimensionless"}
   },
+  "riser_travel": {
+    "$": {"type":"object","additionalProperties":false,"required":["length_m","tension_kn","weight_kn_m","ea_kn","offset_mean_m","offset_dyn_m","heave_m","tide_m","draft_m","up_stroke_m","down_stroke_m","neutral"]},
+    "$.length_m": {"type":"number","minimum":1,"maximum":5000,"unit":"m"},
+    "$.tension_kn": {"type":"number","minimum":1,"maximum":50000,"unit":"kN"},
+    "$.weight_kn_m": {"type":"number","minimum":0,"maximum":50,"unit":"kN/m"},
+    "$.ea_kn": {"type":"number","minimum":1,"maximum":50000000,"unit":"kN"},
+    "$.offset_mean_m": {"type":"number","minimum":0,"maximum":500,"unit":"m"},
+    "$.offset_dyn_m": {"type":"number","minimum":0,"maximum":500,"unit":"m"},
+    "$.heave_m": {"type":"number","minimum":0,"maximum":30,"unit":"m"},
+    "$.tide_m": {"type":"number","minimum":0,"maximum":10,"unit":"m"},
+    "$.draft_m": {"type":"number","minimum":0,"maximum":30,"unit":"m"},
+    "$.up_stroke_m": {"type":"number","minimum":0,"maximum":50,"unit":"m"},
+    "$.down_stroke_m": {"type":"number","minimum":0,"maximum":50,"unit":"m"},
+    "$.neutral": {"type":"string","enum":["tensioned","untensioned"]}
+  },
   "seabed_pressure": {
     "$": {"type":"object","additionalProperties":false,"required":["density_kg_m3","height_m","gravity_m_s2","surface_pressure_pa"]},
     "$.density_kg_m3": {"type":"number","exclusiveMinimum":0,"maximum":5000,"unit":"kg/m3"},

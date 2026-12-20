@@ -117,6 +117,9 @@ const VERDICTS = [
   ['casing_kick_tolerance', 'kick margin, overall', s => ({ ...KICK, fracture_emw_at_shoe_ppg: 16 / s }), 'pass_fail', 'PASS', 'FAIL'],
   ['jtube_pull_in', 'bending stress', s => ({ ...JTUBE, allowable_bending_stress_mpa: at('jtube_pull_in', JTUBE, r => r.peak_bending_stress_mpa) / s }), 'bending_pass_fail', 'PASS', 'FAIL'],
   ['towline_load', 'breaking load', s => ({ continuous_bollard_pull_t: 33.2, towing_area: 'other', selected_mbl_t: 99.6 / s }), 'towline_strong_enough', true, false],
+  // Example riser: down-travel 5.28743053873292 m, up-travel 3 m; the stroke shrinks as s grows.
+  ['riser_travel', 'down stop', s => ({ ...toolNamed('riser_travel').example, down_stroke_m: 5.28743053873292 / s }), 'pass_fail', 'PASS', 'FAIL'],
+  ['riser_travel', 'up stop', s => ({ ...toolNamed('riser_travel').example, up_stroke_m: 3 / s }), 'pass_fail', 'PASS', 'FAIL'],
 ];
 const PIPE_PB = { outside_diameter_m: 0.403, wall_thickness_m: 0.013, smys_mpa: 415 };
 

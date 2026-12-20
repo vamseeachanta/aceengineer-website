@@ -442,6 +442,8 @@ function loadPage(relPath) {
   w.gtag = () => {};
   w.Plotly = { newPlot: (id, traces) => { w.__traces = traces; } };
   w.alert = () => {};
+  // The pages check their inputs with the shared helper (PRO-124) before they compute.
+  w.eval(fs.readFileSync(path.join(ROOT, 'assets/js/calculator-inputs.js'), 'utf8'));
   w.eval(ENGINE_SRC);
   w.eval(fs.readFileSync(path.join(ROOT, 'assets/js/sn-design-curves-engine.js'), 'utf8'));
   // One evaluation, so the page's top-level const bindings are visible to the export line.

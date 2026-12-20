@@ -178,6 +178,7 @@ function steelGrade(tool, inputs) {
   const parts = [];
   let matched = null;
   let unusual = false;
+  let smtsOff = false; // SMTS is not a listed SI minimum of the grade that SMYS matched
   if (smys !== null) {
     const si = GRADES.find(g => close(smys, g.smys_mpa));
     const ksi = GRADES.find(g => close(smys, g.grade_ksi * apiGrades.mpa_per_ksi));
@@ -203,7 +204,10 @@ function steelGrade(tool, inputs) {
       const listed = [matched.smts_psl1_mpa && `${matched.smts_psl1_mpa} MPa PSL1`, matched.smts_psl2_mpa && `${matched.smts_psl2_mpa} MPa PSL2`]
         .filter(Boolean).filter((v, k, all) => all.indexOf(v) === k);
       const same = matched.smts_psl1_mpa === matched.smts_psl2_mpa ? [`${matched.smts_psl2_mpa} MPa`] : listed;
-      parts.push(`SMTS ${number(smts, false)} MPa differs from its SI minimum (${same.join(', ')}).`);
+      // The catalogue holds only the SI minima, so another value is marked (review of #474).
+      [unusual, smtsOff] = [true, true];
+      parts.push(`SMTS ${number(smts, false)} MPa differs from its SI minimum (${same.join(', ')}); `
+        + 'the catalogue holds no other value to compare with.');
     } else {
       unusual = true;
       parts.push(`SMTS ${number(smts, false)} MPa is not an API 5L minimum either.`);
@@ -217,7 +221,7 @@ function steelGrade(tool, inputs) {
   const lo = Math.max(0, Math.min(at - 2, order.length - 5));
   const neighbours = order.slice(lo, lo + 5);
   return {
-    smys, smts, matched, unusual, words: parts.join(' '), source: GRADE_SOURCE,
+    smys, smts, matched, unusual, smtsOff, words: parts.join(' '), source: GRADE_SOURCE,
     axis: smys !== null ? 'SMYS' : 'SMTS', value, neighbours, ref,
   };
 }
@@ -322,7 +326,12 @@ function catalogues(tool, toolDef, inputs) {
   const grade = steelGrade(tool, inputs);
   if (grade) {
     found.push({
-      key: 'grade', mark: 'Not API 5L', keys: GRADE_FIELDS[tool].filter(Boolean), title: grade.unusual ? 'Not an API 5L grade' : `API 5L ${grade.matched.grade}`, unusual: grade.unusual,
+      key: 'grade', mark: 'Not API 5L',
+      // With SMYS on a grade and SMTS off it, only the tensile strength is marked.
+      keys: (grade.smtsOff ? [GRADE_FIELDS[tool][1]] : GRADE_FIELDS[tool]).filter(Boolean),
+      title: grade.smtsOff ? `SMTS not an API 5L ${grade.matched.grade} minimum`
+        : grade.unusual ? 'Not an API 5L grade' : `API 5L ${grade.matched.grade}`,
+      unusual: grade.unusual,
       words: grade.words, source: grade.source, svg: id => gradePlot(grade, id), height: 64,
       appendix: {
         title: 'API 5L grades nearby',

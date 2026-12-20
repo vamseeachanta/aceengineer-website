@@ -652,10 +652,17 @@ test('a pipe is placed among the standard sizes and API 5L grades held in digita
   expect(steelGrade('pipe_burst', { smys_mpa: 450, smts_mpa: 535 })).toMatchObject({ unusual: false, words: 'SMYS 450 MPa is the API 5L X65 minimum. SMTS 535 MPa is its PSL2 minimum.' });
   expect(steelGrade('pipe_collapse', { smys_mpa: 448.2 }).words).toMatch(/X65 by its grade number \(65 ksi\); the SI minimum is 450 MPa/);
   expect(steelGrade('pipe_collapse', { smys_mpa: 400 })).toMatchObject({ unusual: true });
+  // Review of #474: SMYS on X65 with SMTS off its SI minima is marked on the tensile strength only.
+  const off = steelGrade('pipe_burst', { smys_mpa: 450, smts_mpa: 500 });
+  expect(off).toMatchObject({ unusual: true, smtsOff: true });
+  expect(off.words).toMatch(/SMTS 500 MPa differs from its SI minimum \(535 MPa\); the catalogue holds no other value/);
+  const offPage = page1(render(reply('pipe_burst', { ...TOOLS.find(t => t.name === 'pipe_burst').example, smys_mpa: 450, smts_mpa: 500 }).result.structuredContent));
+  const marked = [...offPage.querySelectorAll('.inputs-note table.marked tr:not(.why)')].map(tr => [tr.cells[0].textContent, tr.cells[2].textContent]);
+  expect(marked.filter(([, m]) => m === 'Not API 5L')).toHaveLength(1);
 
   const one = page1(render(reply('pipe_pressure_containment_dnv', TOOLS.find(t => t.name === 'pipe_pressure_containment_dnv').example).result.structuredContent));
   const where = one.querySelector('.where');
-  expect([...where.querySelectorAll('figcaption b')].map(b => b.textContent)).toEqual(['Not a standard size.', 'API 5L X65.']);
+  expect([...where.querySelectorAll('figcaption b')].map(b => b.textContent)).toEqual(['Not a standard size.', 'SMTS not an API 5L X65 minimum.']);
   expect(where.textContent).toContain('Source: ASME B36.10M, digitalmodel materials/line_pipe.py.');
   expect(where.querySelectorAll('svg circle.pick')).toHaveLength(1);
 });

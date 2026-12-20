@@ -298,7 +298,7 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <div><dt>Still to check</dt><dd>The later edition and collapse, local buckling and combined loading.</dd></div>
 </dl></section>
 
-<section class="attention" aria-labelledby="attention-title"><h2 id="attention-title">Needs attention</h2><ul><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Inputs</span> 1 unusual, 1 assumed; marked under Inputs below.</li><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Old edition</span> Follows DNV-OS-F101 2013-10; a later edition (DNV-ST-F101 2021-08, amended 2021-12) exists and was not checked.</li></ul></section>
+<section class="attention" aria-labelledby="attention-title"><h2 id="attention-title">Needs attention</h2><ul><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Inputs</span> 2 unusual, 1 assumed; marked under Inputs below.</li><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Old edition</span> Follows DNV-OS-F101 2013-10; a later edition (DNV-ST-F101 2021-08, amended 2021-12) exists and was not checked.</li></ul></section>
 <div class="figures"><figure><svg viewBox="0 0 360 102" role="img" aria-labelledby="figure-1"><title id="figure-1">Result against limit</title>
 <line class="grid" x1="14" y1="20" x2="14" y2="72"/><line class="tickmark" x1="14" y1="72" x2="14" y2="76"/><text class="tick" x="14" y="86" text-anchor="middle">0</text>
 <line class="grid" x1="124.7" y1="20" x2="124.7" y2="72"/><line class="tickmark" x1="124.7" y1="72" x2="124.7" y2="76"/><text class="tick" x="124.7" y="86" text-anchor="middle">0.5</text>
@@ -332,8 +332,9 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <div class="inputs-row">
 <section class="inputs-note" aria-labelledby="inputs-title"><h2 id="inputs-title">Inputs</h2><table class="marked"><tbody>
 <tr><th scope="row">Nominal wall thickness</th><td>0.01905 m (19.05 mm)</td><td><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Not standard</span></td></tr><tr class="why"><td colspan="3">Not a standard size.</td></tr>
+<tr><th scope="row">Specified minimum tensile strength</th><td>531.0 MPa</td><td><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Not API 5L</span></td></tr><tr class="why"><td colspan="3">Smts not an api 5l x65 minimum.</td></tr>
 <tr><th scope="row">Strength reduction at temperature</th><td>0 MPa</td><td><span class="mark assumed"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Assumed</span></td></tr><tr class="why"><td colspan="3">Not supplied; the tool used its stated default.</td></tr>
-</tbody></table><p class="others">Other inputs as supplied: Outside diameter 0.3239 m · Specified minimum yield strength 448.0 MPa · Specified minimum tensile strength 531.0 MPa · Safety class normal and 3 more. The appendix lists all inputs.</p></section>
+</tbody></table><p class="others">Other inputs as supplied: Outside diameter 0.3239 m · Specified minimum yield strength 448.0 MPa · Safety class normal · Negative wall tolerance 12.50 % and 2 more. The appendix lists all inputs.</p></section>
 <section class="where" aria-labelledby="where-title"><h2 id="where-title">Where the inputs lie</h2><figure><svg viewBox="0 0 360 112" role="img" aria-labelledby="where-1"><title id="where-1">Pipe size against the standard sizes</title>
 <line class="grid" x1="48.2" y1="12" x2="48.2" y2="86"/><text class="tick" x="48.2" y="98" text-anchor="middle">10</text>
 <line class="grid" x1="90.5" y1="12" x2="90.5" y2="86"/><text class="tick" x="90.5" y="98" text-anchor="middle">20</text>
@@ -540,7 +541,7 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <line class="tickmark" x1="323.1" y1="26" x2="323.1" y2="34"/><circle class="cat" cx="323.1" cy="30" r="2.6"/><text class="tick" x="323.1" y="45" text-anchor="middle">X80 555</text>
 <path class="pick-arrow" d="M137.5 24l-4 -8h8z"/>
 <text class="label strong halo" x="137.5" y="13" text-anchor="middle">This pipe, 448 MPa</text>
-<text class="axis-title" x="180" y="60" text-anchor="middle">SMYS, API 5L grades nearby (MPa)</text></svg><figcaption><b class="">API 5L X65.</b> SMYS 448 MPa is API 5L X65 by its grade number (65 ksi); the SI minimum is 450 MPa. SMTS 531 MPa differs from its SI minimum (535 MPa). Source: API 5L 46th ed. Tables 6 and 7, digitalmodel materials/grades.py.</figcaption></figure></section>
+<text class="axis-title" x="180" y="60" text-anchor="middle">SMYS, API 5L grades nearby (MPa)</text></svg><figcaption><b class="flag">SMTS not an API 5L X65 minimum.</b> SMYS 448 MPa is API 5L X65 by its grade number (65 ksi); the SI minimum is 450 MPa. SMTS 531 MPa differs from its SI minimum (535 MPa); the catalogue holds no other value to compare with. Source: API 5L 46th ed. Tables 6 and 7, digitalmodel materials/grades.py.</figcaption></figure></section>
 </div>
 <section class="review" aria-labelledby="review-title"><h2 id="review-title">Review</h2><div class="signoff"><div><b>Reviewer name</b> </div><div><b>Date</b> </div><div><b>Decision</b> </div><div><b>Comment</b> </div></div></section>
 <p class="certification">Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.</p>
@@ -590,7 +591,7 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <tr><td>SCH 120 / XXS</td><td>323.85</td><td>25.40</td><td>12.75</td></tr>
 <tr><td>SCH 140</td><td>323.85</td><td>28.57</td><td>11.33</td></tr>
 <tr><td>SCH 160</td><td>323.85</td><td>33.32</td><td>9.718</td></tr></tbody></table><p class="source-note">Source: ASME B36.10M schedules (edition not stated in the source), as held in digitalmodel src/digitalmodel/materials/line_pipe.py. A dimension matches when it agrees within 0.051 mm, the rounding of a value given to 0.1 mm; this tolerance is a choice of the report.</p>
-<h3>API 5L grades nearby</h3><p><b>API 5L X65.</b> SMYS 448 MPa is API 5L X65 by its grade number (65 ksi); the SI minimum is 450 MPa. SMTS 531 MPa differs from its SI minimum (535 MPa).</p><table class="plain"><thead><tr><th scope="col">Grade</th><th scope="col">SMYS (MPa)</th><th scope="col">SMTS PSL1 (MPa)</th><th scope="col">SMTS PSL2 (MPa)</th></tr></thead><tbody><tr><td>X56</td><td>390</td><td>490</td><td>490</td></tr>
+<h3>API 5L grades nearby</h3><p><b>SMTS not an API 5L X65 minimum.</b> SMYS 448 MPa is API 5L X65 by its grade number (65 ksi); the SI minimum is 450 MPa. SMTS 531 MPa differs from its SI minimum (535 MPa); the catalogue holds no other value to compare with.</p><table class="plain"><thead><tr><th scope="col">Grade</th><th scope="col">SMYS (MPa)</th><th scope="col">SMTS PSL1 (MPa)</th><th scope="col">SMTS PSL2 (MPa)</th></tr></thead><tbody><tr><td>X56</td><td>390</td><td>490</td><td>490</td></tr>
 <tr><td>X60</td><td>415</td><td>520</td><td>520</td></tr>
 <tr><td>X65</td><td>450</td><td>535</td><td>535</td></tr>
 <tr><td>X70</td><td>485</td><td>570</td><td>570</td></tr>

@@ -98,11 +98,10 @@ describe('on-bottom stability page and stability_weight (gamma = 1)', () => {
 });
 
 describe('fatigue life page (DNV-RP-C203 2011) and sn_fatigue_life', () => {
-  // Documented differences (stated on the page): the tool and digitalmodel
-  // join the second slope to the first at the knee, the page uses the rounded
-  // table log a2; the tool refuses fewer than 1e4 allowable cycles and applies
-  // no B1 cap, the page caps lives below 1e5 cycles at the B1 curve.
-  const continuity = p => Math.log10(p.knee_cycles) + p.m2 * (p.log_a1 - Math.log10(p.knee_cycles)) / p.m1;
+  // Documented differences (stated on the page): the tool refuses fewer than
+  // 1e4 allowable cycles and applies no B1 cap, the page caps lives below 1e5
+  // cycles at the B1 curve. On both segments the page, the tool and digitalmodel
+  // use the table values: log a1 above the knee stress, log a2 below it (PRO-131).
   const run = c => {
     const s = server().call('sn_fatigue_life', {
       detail_class: c.cls, environment: c.env, thickness_mm: c.t_mm,
@@ -126,20 +125,21 @@ describe('fatigue life page (DNV-RP-C203 2011) and sn_fatigue_life', () => {
     expect(close(bin.allowable_cycles, python.allowable_cycles, 1e-9)).toBe(true);
     if (page.capped) {
       expect(page.N).toBeLessThanOrEqual(bin.allowable_cycles);
-    } else if (page.segment === 2) {
-      const p = sn.curveParams(c.cls, c.env);
-      expect(page.N / bin.allowable_cycles).toBeCloseTo(10 ** (p.log_a2 - continuity(p)), 12);
     } else {
       expect(close(page.N, bin.allowable_cycles, 1e-9)).toBe(true);
       expect(page.N.toPrecision(3)).toBe(python.allowable_cycles.toPrecision(3));
     }
   });
 
-  test('the second-segment difference is at most 0.16 % in every class', () => {
+  test('the page and the tool give the same second segment in every class (PRO-131)', () => {
     for (const env of ['air', 'seawater_cp']) {
       for (const cls of ['B1', 'B2', 'C', 'C1', 'C2', 'D', 'E', 'F', 'F1', 'F3', 'G', 'W1', 'W2', 'W3']) {
         const p = sn.curveParams(cls, env);
-        expect(Math.abs(10 ** (p.log_a2 - continuity(p)) - 1)).toBeLessThan(0.0016);
+        const below = 0.9 * 10 ** ((p.log_a1 - Math.log10(p.knee_cycles)) / p.m1);
+        const bin = run({ cls, env, t_mm: 25, S: below });
+        const page = sn.allowableCycles(cls, env, below);
+        expect(page.segment).toBe(2);
+        expect(close(page.N, bin.allowable_cycles, 1e-12)).toBe(true);
       }
     }
   });

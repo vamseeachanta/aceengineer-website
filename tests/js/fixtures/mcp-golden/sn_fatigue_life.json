@@ -1,6 +1,6 @@
 {
  "tool": "sn_fatigue_life",
- "review_basis": "Curve data and numerical benchmark from digitalmodel.fatigue.c203_sn_tables and weld_fatigue_quickcheck. DNV-RP-C203 October 2011, Tables 2-1 to 2-3. The pyLife port joins both segments continuously at the knee from the first slope. The tabulated second intercept is reported for reference. Only occupied bins contribute to damage and low-cycle screening.",
+ "review_basis": "Curve data and numerical benchmark from digitalmodel.fatigue.c203_sn_tables and weld_fatigue_quickcheck. DNV-RP-C203 October 2011, Tables 2-1 to 2-3. The slope changes at the knee stress of the first segment; below it the tabulated second intercept log a2 is used, as digitalmodel.fatigue.sn_library does since digitalmodel #5456 (PRO-131). Where that changed a result, damage, allowable cycles and per-bin damage are digitalmodel main 7156e0b7 values from tests/parity/mcp-parity/sn_fatigue_life.json, and fatigue life is allowable_damage x design_life_years / damage. Only occupied bins contribute to damage and low-cycle screening.",
  "cases": [
   {
    "label": "reference case, F in air at 25 mm",
@@ -86,9 +86,9 @@
    "outcome": {
     "result": {
      "pass_fail": "FAIL",
-     "miner_damage_over_design_life": 1.4592732108612194,
+     "miner_damage_over_design_life": 1.460314217926091,
      "allowable_damage": 0.333,
-     "fatigue_life_years": 5.7048946955497355,
+     "fatigue_life_years": 5.7008278751288195,
      "fatigue_life_basis": "time for Miner damage to reach allowable_damage",
      "sn_curve": {
       "m1": 3,
@@ -118,22 +118,22 @@
        "stress_range_mpa": 45,
        "thickness_corrected_stress_range_mpa": 49.4352244487753,
        "cycles": 300000,
-       "allowable_cycles": 13692543.052798292,
-       "damage_per_histogram_period": 0.021909735747640404
+       "allowable_cycles": 13671540.34674947,
+       "damage_per_histogram_period": 0.021943394262178194
       },
       {
        "stress_range_mpa": 20,
        "thickness_corrected_stress_range_mpa": 21.971210866122355,
        "cycles": 4000000,
-       "allowable_cycles": 789581030.0045764,
-       "damage_per_histogram_period": 0.005065977838875911
+       "allowable_cycles": 788369908.1398531,
+       "damage_per_histogram_period": 0.0050737603740329705
       },
       {
        "stress_range_mpa": 8,
        "thickness_corrected_stress_range_mpa": 8.788484346448943,
        "cycles": 10000000,
-       "allowable_cycles": 77107522461.38443,
-       "damage_per_histogram_period": 0.0001296890326752233
+       "allowable_cycles": 76989248841.7825,
+       "damage_per_histogram_period": 0.0001298882655752441
       }
      ]
     },
@@ -293,9 +293,9 @@
    "outcome": {
     "result": {
      "pass_fail": "FAIL",
-     "miner_damage_over_design_life": 20.54746740431722,
+     "miner_damage_over_design_life": 20.550502366357897,
      "allowable_damage": 1,
-     "fatigue_life_years": 1.2166949584622415,
+     "fatigue_life_years": 1.216515273170457,
      "fatigue_life_basis": "time for Miner damage to reach allowable_damage",
      "sn_curve": {
       "m1": 4,
@@ -318,8 +318,8 @@
        "stress_range_mpa": 90,
        "thickness_corrected_stress_range_mpa": 90,
        "cycles": 5000000,
-       "allowable_cycles": 23715782.176380906,
-       "damage_per_histogram_period": 0.21083006931053766
+       "allowable_cycles": 23702134.203333177,
+       "damage_per_histogram_period": 0.21095146779216453
       }
      ]
     },

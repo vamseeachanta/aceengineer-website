@@ -34,4 +34,12 @@ function editionBasisFor(tool, args) {
   return typeof tool.editionBasis === 'function' ? tool.editionBasis(args) : tool.editionBasis;
 }
 
-module.exports = { SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition, editionBasisFor };
+// Replace shared schema objects by local references only in tools/list.
+// Validation and the input echo still walk the original, expanded schema.
+function listSchema(schema, definitions) {
+  const refs = new Map(Object.entries(definitions).map(([key, value]) => [value, { $ref: `#/$defs/${key}` }]));
+  const listed = JSON.parse(JSON.stringify(schema, (_, node) => refs.get(node) || node));
+  return { ...listed, $defs: definitions };
+}
+
+module.exports = { listSchema, SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition, editionBasisFor };

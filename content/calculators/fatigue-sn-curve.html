@@ -47,6 +47,7 @@ rootPath: "../"
 
     <include src="partials/head-common.html"></include>
     <script src="{{ rootPath }}assets/js/plotly-2.32.0.min.js"></script>
+    <script src="{{ rootPath }}assets/js/calculator-inputs.js"></script>
     <script src="{{ rootPath }}assets/js/dnv-c203-sn-engine.js"></script>
     <script src="{{ rootPath }}assets/js/sn-design-curves-engine.js"></script>
 
@@ -468,6 +469,27 @@ rootPath: "../"
             }
         };
 
+        // Input limits. Stress range and cycles: the MCP tool sn_fatigue_life (stress_range_mpa
+        // greater than 0 and at most 1000 MPa; cycles at most 1e10, and at least one bin with more
+        // than zero cycles). SCF: at least 1 (a factor below 1 is no concentration) and at most 10,
+        // the page's own input limit.
+        const SN_INPUTS = [
+            { id: 'stress_range', label: 'Stress Range', unit: 'MPa', minExclusive: 0, max: 1000, hint: 'If it is in kPa, divide by 1000; if it is in psi, divide by 145.04.' },
+            { id: 'cycles', label: 'Number of Cycles', unit: 'cycles', minExclusive: 0, max: 1e10, optional: true, hint: 'Leave it blank to calculate allowable cycles only.' },
+            { id: 'scf', label: 'Stress Concentration Factor (SCF)', unit: '', min: 1, max: 10 }
+        ];
+        const SN_BOX = { boxId: 'snInputRefusal', before: 'results-card', specs: SN_INPUTS };
+        const SN_RESULTS = { textIds: ['result-content'], hideIds: ['results-card'] };
+        const SN_MAX_STRESS = 1000;
+
+        // Clears the result and redraws the curve without the operating point
+        function clearFatigueResult() {
+            CalcInputs.clear(SN_RESULTS);
+            document.getElementById('result-content').textContent = '';
+            plotSNCurve();
+        }
+        CalcInputs.watch(SN_INPUTS, clearFatigueResult);
+
         // Initialize on page load
         document.addEventListener('DOMContentLoaded', function() {
             updateCurveOptions();
@@ -532,37 +554,28 @@ rootPath: "../"
             plotSNCurve();
         }
 
-        // Show a validation error without computing (textContent — no HTML injection)
-        function showFatigueError(message) {
-            const el = document.getElementById('result-content');
-            el.textContent = '';
-            const p = document.createElement('p');
-            p.className = 'danger-text';
-            p.textContent = message;
-            el.appendChild(p);
-            document.getElementById('results-card').style.display = 'block';
-        }
-
         // Calculate fatigue life
         function calculateFatigue() {
             const standard = document.getElementById('standard').value;
             const curveKey = document.getElementById('curve').value;
             const environment = document.getElementById('environment').value;
-            const stressRange = parseFloat(document.getElementById('stress_range').value);
-            const cyclesRaw = document.getElementById('cycles').value;
-            const cycles = cyclesRaw ? parseFloat(cyclesRaw) : null;
-            const scf = parseFloat(document.getElementById('scf').value);
-
-            // Validate numeric inputs before any computation (avoids NaN propagating into results)
-            if (!Number.isFinite(stressRange) || stressRange <= 0) {
-                return showFatigueError('Enter a positive numeric stress range (MPa).');
+            // Validate numeric inputs before any computation: a refused input shows no result
+            const read = CalcInputs.read(SN_INPUTS);
+            const v = read.values;
+            if (!read.errors.length && v.stress_range * v.scf > SN_MAX_STRESS) {
+                read.errors.push({ id: 'stress_range', message: 'Stress Range: received ' + v.stress_range + ' MPa with SCF ' + v.scf
+                    + ', an effective stress range of ' + Number((v.stress_range * v.scf).toPrecision(7)) + ' MPa. Enter a stress range and SCF whose product is at most '
+                    + SN_MAX_STRESS + ' MPa.' });
             }
-            if (!Number.isFinite(scf) || scf <= 0) {
-                return showFatigueError('Enter a positive numeric stress concentration factor (SCF).');
+            if (read.errors.length) {
+                clearFatigueResult();
+                CalcInputs.refuse(read.errors, SN_BOX);
+                return;
             }
-            if (cyclesRaw && !Number.isFinite(cycles)) {
-                return showFatigueError('Applied cycles must be numeric, or leave the field blank.');
-            }
+            CalcInputs.accept(SN_BOX);
+            const stressRange = v.stress_range;
+            const cycles = v.cycles === undefined ? null : v.cycles;
+            const scf = v.scf;
 
             // Apply SCF to stress range
             const effectiveStress = stressRange * scf;
@@ -622,7 +635,7 @@ rootPath: "../"
                 const status = damage < 1.0 ? 'PASS' : 'FAIL';
                 resultHTML += `
                     <p style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.2);">
-                        <strong>Fatigue Damage (D):</strong> <span class="${damageClass}">${damage.toFixed(4)}</span>
+                        <strong>Fatigue Damage (D):</strong> <span class="${damageClass}">${CalcInputs.ratioText(damage, damage < 1.0, 4, 1)}</span>
                     </p>
                     <p><strong>Status:</strong> <span class="${damageClass}">${status}</span> (D < 1.0 required)</p>
                     <p><strong>Life Factor:</strong> ${fatigueLife.toFixed(2)}x</p>

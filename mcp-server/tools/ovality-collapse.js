@@ -10,14 +10,14 @@ const inputSchema = {
   additionalProperties: false,
   required: ['outside_diameter_m', 'wall_thickness_m', 'smys_mpa', 'youngs_modulus_mpa', 'poisson_ratio', 'ovality_fraction'],
   properties: {
-    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: 'Steel pipe outside diameter D [m]' },
-    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 'Wall thickness t [m], less than half D' },
-    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'Specified minimum yield strength fy [MPa]' },
-    youngs_modulus_mpa: { type: 'number', minimum: 100000, maximum: 300000, description: "Young's modulus E [MPa]" },
-    poisson_ratio: { type: 'number', minimum: 0, exclusiveMaximum: 0.5, description: "Poisson's ratio ν [dimensionless]" },
+    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: '[m]' },
+    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 't < D/2 [m]' },
+    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '[MPa]' },
+    youngs_modulus_mpa: { type: 'number', minimum: 100000, maximum: 300000, description: '[MPa]' },
+    poisson_ratio: { type: 'number', minimum: 0, exclusiveMaximum: 0.5, description: '[dimensionless]' },
     ovality_fraction: {
       type: 'number', minimum: 0, maximum: 0.05,
-      description: 'Initial ovality f0 = (Dmax - Dmin) / D [dimensionless], a fraction, not a percent: 0.005 for 0.5 %',
+      description: '(Dmax−Dmin)/D [dimensionless]',
     },
   },
 };
@@ -97,13 +97,7 @@ function compute(args) {
 module.exports = {
   name: 'ovality_collapse',
   title: 'Collapse pressure with ovality (cubic interaction root)',
-  description:
-    'Screen the unfactored characteristic external collapse pressure in MPa of steel pipe with initial ovality. '
-    + 'Solves the cubic collapse interaction equation (EPRG 2022 Equation (3)) for its first positive root and '
-    + 'returns the elastic and plastic collapse components and D/t. No design factors are applied. '
-    + 'Supply diameter and wall thickness in m, SMYS and elastic modulus in MPa, the Poisson ratio, and ovality as a '
-    + 'fraction (0.005 for 0.5 %). Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Unfactored collapse pressure in MPa with initial ovality. EPRG 2022 Eq (3), first positive root.',
   inputSchema,
   crossCheck,
   compute,
@@ -117,9 +111,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'unfactored collapse pressure with initial ovality',
-    },
     label: {
       text: 'ovality collapse',
       intro: 'estimate collapse pressure with initial ovality',

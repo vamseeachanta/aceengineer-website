@@ -251,6 +251,8 @@ rootPath: "../"
                     <br>
                     <span class="result-label">Utilisation Ratio</span>
                     <br>
+                    <strong class="result-verdict" id="stabilityVerdict"></strong>
+                    <br>
                     <small>No safety class factor (&gamma;<sub>SC</sub>) is applied.</small>
                 </div>
 
@@ -259,23 +261,23 @@ rootPath: "../"
                     <table class="table table-bordered">
                         <tr>
                             <th scope="row" class="row-label">Hydrodynamic Force, drag + inertia, on the coated diameter (F_H)</th>
-                            <td id="fhValue">-- N/m</td>
+                            <td id="fhValue" data-empty="-- N/m">-- N/m</td>
                         </tr>
                         <tr>
                             <th scope="row" class="row-label">Lift Force (F_L)</th>
-                            <td id="flValue">-- N/m</td>
+                            <td id="flValue" data-empty="-- N/m">-- N/m</td>
                         </tr>
                         <tr>
                             <th scope="row" class="row-label">Submerged Weight (W_s)</th>
-                            <td id="wsValue">-- N/m</td>
+                            <td id="wsValue" data-empty="-- N/m">-- N/m</td>
                         </tr>
                         <tr>
                             <th scope="row" class="row-label">Lateral Resistance</th>
-                            <td id="resistanceValue">-- N/m</td>
+                            <td id="resistanceValue" data-empty="-- N/m">-- N/m</td>
                         </tr>
                         <tr>
                             <th scope="row" class="row-label">Utilisation Ratio</th>
-                            <td id="utilisationValue">--%</td>
+                            <td id="utilisationValue" data-empty="--%">--%</td>
                         </tr>
                         <tr>
                             <th scope="row" class="row-label">Status</th>
@@ -380,48 +382,63 @@ rootPath: "../"
 
     <include src="partials/footer.html"></include>
 
+    <script src="../assets/js/calculator-inputs.js"></script>
     <script src="../assets/js/obs-calculator-engine.js"></script>
     <script>
     var sessionCalculationCount = 0;
+    var MM_HINT = 'If it is in millimetres, divide by 1000.';
+    // Limits of the MCP tools submerged_pipe_weight (diameter, wall, densities, coating),
+    // current_drag (seawater density 900-1100 kg/m3, current speed), morison_pipe_loads
+    // (acceleration magnitude, Cd, Cm, Cl) and stability_weight (soil friction).
+    var OBS_INPUTS = [
+        { id: 'rho_w', label: 'Seawater Density', unit: 'kg/m3', min: 900, max: 1100, hint: 'If it is in g/cm3 or t/m3, multiply by 1000.' },
+        { id: 'D_outer', label: 'Pipe Outer Diameter', unit: 'm', min: 0.01, max: 5, hint: MM_HINT },
+        { id: 't_wall', label: 'Wall Thickness', unit: 'm', min: 0.001, max: 0.25, hint: MM_HINT },
+        { id: 'rho_steel', label: 'Steel Density', unit: 'kg/m3', minExclusive: 0, max: 10000 },
+        { id: 'rho_coat', label: 'Coating Density', unit: 'kg/m3', min: 0, max: 10000 },
+        { id: 't_coat', label: 'Coating Thickness', unit: 'm', min: 0, max: 0.5, hint: MM_HINT },
+        { id: 'rho_contents', label: 'Contents Density', unit: 'kg/m3', min: 0, max: 10000 },
+        { id: 'U', label: 'Current Velocity', unit: 'm/s', min: 0, max: 10, hint: 'If it is in knots, multiply by 0.5144.' },
+        { id: 'a', label: 'Wave Acceleration', unit: 'm/s2', min: 0, max: 100 },
+        { id: 'C_D', label: 'Drag Coefficient', unit: '', min: 0, max: 10 },
+        { id: 'C_M', label: 'Inertia Coefficient', unit: '', min: 0, max: 10 },
+        { id: 'C_L', label: 'Lift Coefficient', unit: '', min: 0, max: 10 },
+        { id: 'mu', label: 'Soil Friction Coefficient', unit: '', minExclusive: 0, max: 2 }
+    ];
+    var OBS_BOX = { boxId: 'obsInputRefusal', before: 'mainResult', specs: OBS_INPUTS };
+    var OBS_RESULTS = {
+        textIds: ['resultValue', 'fhValue', 'flValue', 'wsValue', 'resistanceValue', 'utilisationValue', 'statusValue'],
+        classIds: ['mainResult'],
+        verdictIds: ['stabilityVerdict'],
+        hideIds: ['additionalResults'],
+        chartIds: ['stabilityChart']
+    };
+    function clearStability() {
+        CalcInputs.clear(OBS_RESULTS);
+        var status = document.getElementById('statusValue');
+        status.style.color = '';
+        status.style.fontWeight = '';
+    }
+    CalcInputs.watch(OBS_INPUTS, clearStability);
+
     function calculateStability() {
-        // Read input values
-        var rho_w = parseFloat(document.getElementById('rho_w').value);
-        var D_outer = parseFloat(document.getElementById('D_outer').value);
-        var t_wall = parseFloat(document.getElementById('t_wall').value);
-        var rho_steel = parseFloat(document.getElementById('rho_steel').value);
-        var rho_coat = parseFloat(document.getElementById('rho_coat').value);
-        var t_coat = parseFloat(document.getElementById('t_coat').value);
-        var rho_contents = parseFloat(document.getElementById('rho_contents').value);
-        var U = parseFloat(document.getElementById('U').value);
-        var a = parseFloat(document.getElementById('a').value);
-        var C_D = parseFloat(document.getElementById('C_D').value);
-        var C_M = parseFloat(document.getElementById('C_M').value);
-        var C_L = parseFloat(document.getElementById('C_L').value);
-        var mu = parseFloat(document.getElementById('mu').value);
-
-        // Validate inputs
-        var inputs = [
-            { val: rho_w, name: 'Seawater Density' },
-            { val: D_outer, name: 'Pipe Outer Diameter' },
-            { val: t_wall, name: 'Wall Thickness' },
-            { val: rho_steel, name: 'Steel Density' },
-            { val: rho_coat, name: 'Coating Density' },
-            { val: t_coat, name: 'Coating Thickness' },
-            { val: rho_contents, name: 'Contents Density' },
-            { val: U, name: 'Current Velocity' },
-            { val: a, name: 'Wave Acceleration' },
-            { val: C_D, name: 'Drag Coefficient' },
-            { val: C_M, name: 'Inertia Coefficient' },
-            { val: C_L, name: 'Lift Coefficient' },
-            { val: mu, name: 'Soil Friction Coefficient' }
-        ];
-
-        for (var i = 0; i < inputs.length; i++) {
-            if (isNaN(inputs[i].val)) {
-                alert('Please enter a valid ' + inputs[i].name);
-                return;
-            }
+        var read = CalcInputs.read(OBS_INPUTS);
+        var v = read.values;
+        var errors = read.errors;
+        if (!errors.length && v.t_wall >= v.D_outer / 2) {
+            errors.push({ id: 't_wall', message: 'Wall Thickness: received ' + v.t_wall + ' m, which is not less than half the outer diameter (' + (v.D_outer / 2) + ' m). Enter a wall thickness less than half the diameter.' });
         }
+        if (!errors.length && v.t_coat > 0 && v.rho_coat === 0) {
+            errors.push({ id: 'rho_coat', message: 'Coating Density: received 0 kg/m3 with a Coating Thickness of ' + v.t_coat + ' m. Enter a coating density greater than 0 kg/m3, or a coating thickness of 0 m for bare pipe.' });
+        }
+        if (errors.length) {
+            clearStability();
+            CalcInputs.refuse(errors, OBS_BOX);
+            return;
+        }
+        var rho_w = v.rho_w, D_outer = v.D_outer, t_wall = v.t_wall, rho_steel = v.rho_steel;
+        var rho_coat = v.rho_coat, t_coat = v.t_coat, rho_contents = v.rho_contents;
+        var U = v.U, a = v.a, C_D = v.C_D, C_M = v.C_M, C_L = v.C_L, mu = v.mu;
 
         // Calculate using engine
         var result = obsPipeline({
@@ -440,10 +457,20 @@ rootPath: "../"
             mu: mu
         });
 
+        // The absolute stability method (MCP tool stability_weight) needs a positive submerged weight.
+        if (!(result.W_s > 0)) {
+            clearStability();
+            CalcInputs.refuse([{ id: 'rho_contents', message: 'Submerged weight: computed ' + result.W_s.toFixed(2) + ' N/m from these sizes and densities, so the pipe does not sink. The absolute stability method needs a submerged weight greater than 0 N/m. Increase the Wall Thickness, Steel Density, Coating Density or Contents Density, or reduce the Seawater Density.' }], OBS_BOX);
+            return;
+        }
+        CalcInputs.accept(OBS_BOX);
+
         // Update main result
         var resultEl = document.getElementById('mainResult');
         var resultValueEl = document.getElementById('resultValue');
-        resultValueEl.textContent = (result.utilisation * 100).toFixed(1) + '%';
+        var utilisationText = CalcInputs.ratioText(result.utilisation, result.is_stable, 1, 1, 100) + '%';
+        resultValueEl.textContent = utilisationText;
+        CalcInputs.verdict(document.getElementById('stabilityVerdict'), result.is_stable, 'utilisation at most 100%, no safety class factor');
 
         // Apply result styling
         resultEl.classList.remove('result-success', 'result-warning');
@@ -462,7 +489,7 @@ rootPath: "../"
         document.getElementById('flValue').textContent = result.F_L.toFixed(2) + ' N/m';
         document.getElementById('wsValue').textContent = result.W_s.toFixed(2) + ' N/m';
         document.getElementById('resistanceValue').textContent = resistance.toFixed(2) + ' N/m';
-        document.getElementById('utilisationValue').textContent = (result.utilisation * 100).toFixed(1) + '%';
+        document.getElementById('utilisationValue').textContent = utilisationText;
         document.getElementById('statusValue').textContent = result.is_stable ? 'STABLE' : 'UNSTABLE';
         document.getElementById('statusValue').style.color = result.is_stable ? '#5cb85c' : '#d9534f';
         document.getElementById('statusValue').style.fontWeight = 'bold';

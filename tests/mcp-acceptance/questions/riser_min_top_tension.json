@@ -1,0 +1,39 @@
+[
+  {
+    "id": "riser_min_top_tension-1",
+    "question": "An invented drilling riser has a submerged steel weight of 6,000 kN with its bore flooded, 4,500 kN of buoyancy lift and a 0.48 m bore. It holds 1,400 kg/m³ mud over a 1,525 m column, with 1,500 m of seawater above the point of consideration. What is its minimum top tension with one of its 6 tensioners lost, at a tensioner efficiency of 0.9?",
+    "tools": [
+      "riser_min_top_tension"
+    ],
+    "recorded": [
+      {
+        "name": "riser_min_top_tension",
+        "arguments": {
+          "riser_type": "drilling",
+          "steel_submerged_weight_kn": 6000,
+          "buoyancy_uplift_kn": 4500,
+          "internal_diameter_m": 0.48,
+          "mud_density_kg_m3": 1400,
+          "mud_column_m": 1525,
+          "seawater_column_m": 1500,
+          "n_tensioners": 6,
+          "efficiency": 0.9
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "riser_min_top_tension.result.minimum_top_tension_kn",
+        "value": 4053.7404294762227,
+        "unit": "kN",
+        "tolerance": 0.01
+      },
+      {
+        "source": "riser_min_top_tension.result.slip_ring_tension_kn",
+        "value": 3040.3053221071673,
+        "unit": "kN",
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

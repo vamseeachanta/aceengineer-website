@@ -1,0 +1,150 @@
+{
+ "tool": "riser_min_top_tension",
+ "review_basis": "Inputs are invented, except the second case, which carries the values of digitalmodel tests/drilling_riser/test_stackup_doc_verified.py (Ws 2000 kN, Bn 800 kN, Ai 0.15 m2, 14.0 and 10.05 kN/m3 over 1500 m, f_wt 1.05, f_bt 0.96: T_SRmin = 2100 - 768 + 0.15 x 1500 x 3.95 = 2220.75 kN) and of test_assembly.py::test_minimum_top_tension_16q_composition (8 tensioners, 1 lost, Rf 0.9, fleet angle 1.02: x 8 / (0.9 x 7) x 1.02 = 2876.40 kN). The tool fixes seawater at 1025 kg/m3, so the mud density is 1025 + 3950 / 9.80665 kg/m3, which keeps the 3.95 kN/m3 difference over the equal columns; the bore is d = sqrt(4 x 0.15 / pi). Hand check of the first case: Ai = pi 0.48^2 / 4 = 0.180956 m2; contents = 0.180956 x 9.80665e-3 x (1400 x 1525 - 1025 x 1500) = 1060.305 kN; T_SRmin = 6000 x 1.05 - 4500 x 0.96 + 1060.305 = 3040.305 kN; T_min = 3040.305 x 6 / (0.9 x 5) = 4053.740 kN. The slip-ring tension, contents term, tensioner factor and both top tensions equal digitalmodel main d28bf0239fae441a7765cf08872ff8d55380aed7 (stackup.minimum_slip_ring_tension, assembly.tensioner_system_factor and minimum_top_tension_16q, through scripts/mcp-parity/adapters/riser_min_top_tension.py). The other parts are the same terms regrouped. The refusals: a production riser (tool rule asked by aceengineer-website #463) and a slip-ring tension below zero (as minimum_top_tension_16q).",
+ "cases": [
+  {
+   "tool": "riser_min_top_tension",
+   "label": "invented drilling riser, six tensioners, one lost, Rf 0.9 (the tool example)",
+   "arguments": {
+    "riser_type": "drilling",
+    "steel_submerged_weight_kn": 6000,
+    "buoyancy_uplift_kn": 4500,
+    "internal_diameter_m": 0.48,
+    "mud_density_kg_m3": 1400,
+    "mud_column_m": 1525,
+    "seawater_column_m": 1500,
+    "n_tensioners": 6,
+    "efficiency": 0.9
+   },
+   "outcome": {
+    "result": {
+     "minimum_top_tension_kn": 4053.7404294762227,
+     "top_tension_none_lost_kn": 3378.1170245635185,
+     "slip_ring_tension_kn": 3040.3053221071673,
+     "pipe_weight_kn": 6000,
+     "buoyancy_kn": -4500,
+     "contents_kn": 1060.3053221071673,
+     "weight_tolerance_kn": 300,
+     "buoyancy_loss_kn": 180,
+     "tensioner_lost_kn": 1013.4351073690555,
+     "fleet_angle_kn": 0,
+     "tensioner_system_factor": 1.3333333333333333,
+     "internal_area_m2": 0.18095573684677208
+    },
+    "warnings": [],
+    "references": [
+     "API RP 16Q, Design, Selection, Operation and Maintenance of Marine Drilling Riser Systems: minimum top tension, as implemented by digitalmodel (edition and clause not confirmed there)",
+     "ABS Guidance Notes on Drilling Riser Analysis (2017), Section 3, Subsection 3, item iii), Eq. (3.1) and (3.2), as cited by digitalmodel"
+    ]
+   }
+  },
+  {
+   "tool": "riser_min_top_tension",
+   "label": "the digitalmodel test values: Ws 2000 kN, Bn 800 kN, Ai 0.15 m2, mud 3.95 kN/m3 heavier than seawater over 1500 m (T_SRmin 2220.75 kN); 8 tensioners, 1 lost, Rf 0.9, fleet angle 1.02",
+   "arguments": {
+    "riser_type": "drilling",
+    "steel_submerged_weight_kn": 2000,
+    "buoyancy_uplift_kn": 800,
+    "internal_diameter_m": 0.4370193722368316,
+    "mud_density_kg_m3": 1427.7879041262818,
+    "mud_column_m": 1500,
+    "seawater_column_m": 1500,
+    "n_tensioners": 8,
+    "efficiency": 0.9,
+    "fleet_angle_factor": 1.02
+   },
+   "outcome": {
+    "result": {
+     "minimum_top_tension_kn": 2876.4,
+     "top_tension_none_lost_kn": 2516.85,
+     "slip_ring_tension_kn": 2220.75,
+     "pipe_weight_kn": 2000,
+     "buoyancy_kn": -800,
+     "contents_kn": 888.7500000000002,
+     "weight_tolerance_kn": 100,
+     "buoyancy_loss_kn": 32,
+     "tensioner_lost_kn": 599.25,
+     "fleet_angle_kn": 56.40000000000009,
+     "tensioner_system_factor": 1.2698412698412698,
+     "internal_area_m2": 0.15
+    },
+    "warnings": [],
+    "references": [
+     "API RP 16Q, Design, Selection, Operation and Maintenance of Marine Drilling Riser Systems: minimum top tension, as implemented by digitalmodel (edition and clause not confirmed there)",
+     "ABS Guidance Notes on Drilling Riser Analysis (2017), Section 3, Subsection 3, item iii), Eq. (3.1) and (3.2), as cited by digitalmodel"
+    ]
+   }
+  },
+  {
+   "tool": "riser_min_top_tension",
+   "label": "every factor given: eight tensioners, Rf 0.95, fleet angle 1.02, f_wt 1.03, f_bt 0.94",
+   "arguments": {
+    "riser_type": "drilling",
+    "steel_submerged_weight_kn": 9000,
+    "buoyancy_uplift_kn": 7000,
+    "internal_diameter_m": 0.4953,
+    "mud_density_kg_m3": 1700,
+    "mud_column_m": 2530,
+    "seawater_column_m": 2500,
+    "f_wt": 1.03,
+    "f_bt": 0.94,
+    "n_tensioners": 8,
+    "efficiency": 0.95,
+    "fleet_angle_factor": 1.02
+   },
+   "outcome": {
+    "result": {
+     "minimum_top_tension_kn": 7331.604340457425,
+     "top_tension_none_lost_kn": 6415.153797900246,
+     "slip_ring_tension_kn": 5974.8981451031705,
+     "pipe_weight_kn": 9000,
+     "buoyancy_kn": -7000,
+     "contents_kn": 3284.898145103171,
+     "weight_tolerance_kn": 270,
+     "buoyancy_loss_kn": 420,
+     "tensioner_lost_kn": 1212.949247502148,
+     "fleet_angle_kn": 143.75694785210635,
+     "tensioner_system_factor": 1.2030075187969926,
+     "internal_area_m2": 0.19267551892682352
+    },
+    "warnings": [],
+    "references": [
+     "API RP 16Q, Design, Selection, Operation and Maintenance of Marine Drilling Riser Systems: minimum top tension, as implemented by digitalmodel (edition and clause not confirmed there)",
+     "ABS Guidance Notes on Drilling Riser Analysis (2017), Section 3, Subsection 3, item iii), Eq. (3.1) and (3.2), as cited by digitalmodel"
+    ]
+   }
+  },
+  {
+   "tool": "riser_min_top_tension",
+   "label": "a production riser is refused",
+   "arguments": {
+    "riser_type": "production",
+    "steel_submerged_weight_kn": 6000,
+    "buoyancy_uplift_kn": 4500,
+    "internal_diameter_m": 0.48,
+    "mud_density_kg_m3": 1400,
+    "mud_column_m": 1525,
+    "seawater_column_m": 1500,
+    "n_tensioners": 6,
+    "efficiency": 0.9
+   },
+   "refused": "Input refused. riser_type: the tool covers drilling risers only. Its rule is the API RP 16Q minimum tension of a marine drilling riser on a tensioner system, with a mud column inside and an allowance for tensioners lost; the top tension of a production riser follows from its own design basis (API STD 2RD and the riser analysis), not from this rule. Use the tool for a drilling riser only."
+  },
+  {
+   "tool": "riser_min_top_tension",
+   "label": "buoyancy outweighs the steel and the mud: slip-ring tension below zero",
+   "arguments": {
+    "riser_type": "drilling",
+    "steel_submerged_weight_kn": 6000,
+    "buoyancy_uplift_kn": 9000,
+    "internal_diameter_m": 0.48,
+    "mud_density_kg_m3": 1400,
+    "mud_column_m": 1525,
+    "seawater_column_m": 1500,
+    "n_tensioners": 6,
+    "efficiency": 0.9
+   },
+   "refused": "Input refused. steel_submerged_weight_kn, buoyancy_uplift_kn: the slip-ring tension is -1280 kN, below zero. The buoyancy and the seawater column outweigh the pipe and the mud, so the rule gives no minimum. Check the two weights, the two columns and the mud density. Received: steel_submerged_weight_kn 6000 kN; buoyancy_uplift_kn 9000 kN."
+  }
+ ]
+}

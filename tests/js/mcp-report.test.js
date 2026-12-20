@@ -56,13 +56,13 @@ test('every successful recorded case produces a self-contained screening report'
     }
     if (checks.some(v => e.result[v.field] !== v.pass)) {
       // The tool's own warning may say that no PASS is given; that is not a pass.
-      expect(html.match(/<main>([\s\S]+?)<\/main>/)[1].replaceAll('No PASS is given', '')).not.toMatch(/\bPASS\b/i);
+      expect(html.match(/<main id="report">([\s\S]+?)<\/main>/)[1].replaceAll('No PASS is given', '')).not.toMatch(/\bPASS\b/i);
       expect(lead).not.toMatch(/is within|meets the/);
     }
     if (!['pipe_pressure_containment_dnv', 'sn_fatigue_life', 'sling_tension'].includes(e.tool)) {
       expect(html).toContain('Calculation steps are not written out for this tool.');
     }
-    expect(html).not.toMatch(/<script|<link|<img|\b(?:href|src)=|@import|url\(|\bundefined\b/i);
+    expect(html).not.toMatch(/<script|<link|<img|\b(?:href|src)=(?!"#(?:provenance|report)")|@import|url\(|\bundefined\b/i);
     names.add(e.tool);
   }
   expect(names).toEqual(new Set(TOOLS.map(t => t.name)));
@@ -155,7 +155,8 @@ test.each([
   const data = document.querySelector('pre[hidden]#result-data');
   const envelope = JSON.parse(data.textContent);
   expect(resultDigest(envelope)).toBe(envelope.review.digest);
-  expect(renderReport(JSON.stringify(asLocalResult(envelope)))).toBe(draft);
+  const example = { ...asLocalResult(envelope), ...identity(tool, envelope.review.digest, '2026-12-20', 1), written_at: '2026-12-20' };
+  expect(renderReport(JSON.stringify(example))).toBe(draft);
   expect(document.querySelectorAll('.figures figure svg').length).toBe(tool === 'bsee_lease_history' ? 0 : 2);
   expect(document.querySelector('main pre, details')).toBeNull();
   expect(document.querySelectorAll('article')).toHaveLength(2);
@@ -167,8 +168,13 @@ test.each([
   const recorded = cases.filter(c => c.tool === tool && c.outcome)
     .map(c => ({ inputs: c.arguments, result: c.outcome.result }));
   expect(recorded).toContainEqual({ inputs, result });
-  expect(document.querySelector('a, link, script, img')).toBeNull();
-  expect(draft).toContain('Draft calculation report');
+  expect(document.querySelector('a:not([href="#provenance"]):not([href="#report"]), link, script, img')).toBeNull();
+  expect(draft).toContain('Calculation report');
+  expect(draft).not.toMatch(/draft calculation report/i);
+  expect(document.querySelector('.page-one .report-meta a').textContent).toBe(example.report_id);
+  expect(document.querySelector('.page-one .report-meta small').textContent).toContain(example.run_id);
+  expect(document.querySelector('.page-one .report-meta small').textContent).toContain(example.date);
+  expect(JSON.parse(document.querySelector('#provenance pre').textContent)).toEqual(inputs);
   expect(draft).toContain('@media print');
   expect(draft).toContain('break-inside: avoid');
   expect(draft).toContain('noindex,nofollow');
@@ -241,7 +247,7 @@ test.each([
   expect(rows).toEqual([['Name', 'Value', 'Unit', 'Stated edition'],
     ...e.inputs.code_values.values.map(v => [labels[v.field][0], String(v.value), v.unit, '2030'])]);
   expect(JSON.parse(document.querySelector('#result-data').textContent)).toEqual(e);
-  expect(document.querySelector('a, link, script, img')).toBeNull();
+  expect(document.querySelector('a:not([href="#provenance"]):not([href="#report"]), link, script, img')).toBeNull();
 });
 
 test('a supplied failure cannot inherit the reference pass or its calculation factors', () => {
@@ -510,6 +516,7 @@ test('the curve is drawn only by the code that produced the saved result, and th
 
 const { buildReport, CERTIFICATION } = require('../../scripts/mcp-report');
 const { estimate, PAGE_MM } = require('../../scripts/mcp/report-budget');
+const { identity } = require('../../mcp-server/run-register');
 const brand = require('../../scripts/mcp/report-brand.json');
 const { pipeSize, steelGrade, pipeSizes, apiGrades } = require('../../scripts/mcp/report-catalogues');
 
@@ -558,7 +565,7 @@ test('every tool uses the same page 1 and appendix, with the key details on page
     expect([...one.querySelectorAll('.signoff b')].map(b => b.textContent)).toEqual(['Reviewer name', 'Date', 'Decision', 'Comment']);
     const appendix = document.querySelector('article.appendix');
     expect(one.nextElementSibling).toBe(appendix);
-    expect([...appendix.querySelectorAll(':scope > section > h2')].map(h => h.textContent[0]).join('')).toBe('ABCDEFG');
+    expect([...appendix.querySelectorAll(':scope > section > h2')].map(h => h.textContent[0]).join('')).toBe('ABCDEFGHI');
     // The full input table and the method go to the appendix, not page 1.
     expect(appendix.textContent).toContain('Inputs supplied by the user');
     expect(one.textContent).not.toContain('Inputs supplied by the user');
@@ -585,19 +592,10 @@ test('the product name and logo come from one settings file and sit in one marke
   const slots = one.querySelectorAll('[data-brand]');
   expect(slots).toHaveLength(1);
   expect(slots[0].getAttribute('data-brand')).toBe('scripts/mcp/report-brand.json');
-  expect(slots[0].querySelector('.product').textContent).toBe(brand.product_name);
-  expect(brand.product_name).toBe('AceEngineer');
-  expect(slots[0].querySelector('.logo-slot')).not.toBeNull(); // no logo yet: a marked placeholder
-  const before = { ...brand };
-  try {
-    Object.assign(brand, { product_name: 'Example Product', logo_svg: '<svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>' });
-    const changed = page1(render(e));
-    expect(changed.querySelector('[data-brand] .product').textContent).toBe('Example Product');
-    expect(changed.querySelector('[data-brand] .logo svg rect')).not.toBeNull();
-    expect(changed.querySelector('.logo-slot')).toBeNull();
-  } finally {
-    Object.assign(brand, before);
-  }
+  expect(brand.product_name).toBe('Deckhand');
+  expect(slots[0].querySelector('svg').getAttribute('aria-label')).toBe(brand.product_name);
+  expect(slots[0].querySelectorAll('svg path')).toHaveLength(8);
+  expect(slots[0].querySelector('.logo-slot')).toBeNull();
 });
 
 test('page 1 lists only missing, assumed and unusual inputs in full and the others on one line', () => {
@@ -680,13 +678,13 @@ test('tools without a catalogue in the repositories get no catalogue plot; the S
 test('the appendix gives similar recorded cases with their source, the steps, assumptions and validity range', () => {
   const e = reply('pipe_pressure_containment_dnv', TOOLS.find(t => t.name === 'pipe_pressure_containment_dnv').example).result.structuredContent;
   const appendix = new JSDOM(render(e)).window.document.querySelector('article.appendix');
-  const b = [...appendix.querySelectorAll('section')].find(s => s.querySelector('h2').textContent.startsWith('B.'));
+  const b = [...appendix.querySelectorAll('section')].find(s => s.querySelector('h2').textContent.startsWith('D.'));
   expect([...b.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['Standard sizes at NPS 12', 'API 5L grades nearby', 'Recorded reference cases']);
   expect(b.querySelector('table.cases tbody').rows.length).toBeGreaterThan(1);
   expect(b.textContent).toContain('tests/js/fixtures/mcp-golden/pipe_pressure_containment_dnv.json');
   expect(b.textContent).toContain('never from the tool');
   expect(b.textContent).not.toMatch(/\bPASS\b|\bFAIL\b/);
-  for (const title of ['C. Calculation steps', 'D. Assumptions', 'E. Validity range', 'F. Warnings', 'G. Review record']) {
+  for (const title of ['A. Way forward', 'B. Inputs and results', 'C. Input sensitivity', 'E. Calculation steps', 'F. Assumptions', 'G. Validity range', 'H. Warnings', 'I. Review record']) {
     expect(appendix.textContent).toContain(title);
   }
 });
@@ -698,4 +696,79 @@ test('a long review comment is shortened on page 1 and printed in full in the ap
   expect(comment.length).toBeLessThan(200);
   expect(comment).toMatch(/…$/);
   expect(new JSDOM(html).window.document.querySelector('.appendix').textContent).toContain(reason);
+});
+
+test('the report links its register entry to the calculation, code revisions and saved inputs', () => {
+  const e = saved();
+  const result = { ...asLocalResult(e), ...identity(pipe.name, e.review.digest, '2026-12-20', 1), written_at: '2026-12-20T12:00:00Z' };
+  const { document } = new JSDOM(renderReport(JSON.stringify(result))).window;
+  const link = document.querySelector('.page-one .report-meta a');
+  expect(link.textContent).toBe('DH-PIPE-BURST-20261220-0001');
+  const record = document.querySelector(link.hash);
+  expect(record.textContent).toContain(e.code.server);
+  expect(record.textContent).toContain(e.code.commit);
+  expect(record.textContent).toContain(pipe.source);
+  expect(record.textContent).toContain('digitalmodel');
+  expect(record.textContent).toMatch(/Library revision for parity tests[a-f0-9]{40}/);
+  expect(record.textContent).toMatch(/Module revisionsha256:[a-f0-9]{64}/);
+  expect(record.textContent).toMatch(/scripts\/mcp-report\.jssha256:[a-f0-9]{64}/);
+  expect(JSON.parse(record.querySelector('pre').textContent)).toEqual(e.inputs);
+  expect(() => renderReport(JSON.stringify({ ...result, date: '2026-12-19' }))).toThrow(/register/);
+});
+
+test('pipe MAOP sensitivity follows the hand ratios for all ten perturbations and the saved point', () => {
+  const main = report('pipe_pressure_containment_dnv');
+  const summary = main.querySelector('.summary').textContent;
+  expect(summary).toContain('Governs: MAOP.');
+  expect(summary).toContain('This is the only limit checked in this calculation.');
+  for (const text of ['later edition', 'collapse', 'local buckling', 'propagating buckling', 'combined loading', 'mill and system pressure tests']) {
+    expect(summary).toContain(text);
+  }
+  expect(main.querySelector('.appendix section').textContent).toMatch(/Way forward.*latest edition.*another code.*support@aceengineer\.com/s);
+  const section = main.querySelector('.sensitivity');
+  const rows = [...section.querySelectorAll('.response-table tbody tr')];
+  const panels = [...section.querySelectorAll('.responses figure')];
+  expect(rows).toHaveLength(7);
+  expect(panels).toHaveLength(rows.length);
+  // Independently cancel the common MAOP factors. Wall lengths in mm.
+  const d = 323.9, t = 19.05 * 0.875 - 3;
+  const wall = w => w / t * (d - t) / (d - w);
+  const ratios = [
+    f => (d - t) / (d * f - t), f => wall(19.05 * f * .875 - 3),
+    f => Math.min(f, 531 / (1.15 * 448)), f => Math.min(1, 531 * f / (1.15 * 448)),
+    f => wall(19.05 * (1 - .125 * f) - 3), f => wall(19.05 * .875 - 3 * f), () => 1,
+  ];
+  rows.forEach((row, i) => {
+    expect(panels[i].querySelector('figcaption').textContent).toBe(row.cells[0].textContent);
+    expect(panels[i].querySelectorAll('circle')).toHaveLength(11);
+    [-10, -4, -3, -2, -1, 0, 1, 2, 3, 4, 10].forEach((step, j) => {
+      expect(Number(row.cells[j + 1].textContent)).toBeCloseTo(100 * (ratios[i](1 + step / 100) - 1), 2);
+    });
+  });
+  expect(section.textContent).toContain('Safety class (normal)');
+  // Only the resistance factor changes, including the low-class system test.
+  expect(section.textContent).toContain((100 * (1.138 / (1.046 * 1.03) - 1)).toFixed(2) + '%');
+  expect(section.textContent).toContain((100 * (1.138 / 1.308 - 1)).toFixed(2) + '%');
+  expect(section.textContent).toMatch(/US: not established.*Canada: not established/);
+  // Independent digitalmodel Python calculations, revision d28bf02:
+  // api_burst_pressure(D, t1, mat) and Iso13623Strategy with PipeGeometry.t2.
+  const codes = section.querySelector('.codes');
+  expect(codes.rows[2].cells[1].textContent).toBe('38.82 MPa');
+  expect(codes.rows[2].cells[2].textContent).toBe('not established');
+  expect(codes.rows[3].cells[2].textContent).toBe('31.94 MPa');
+  const high = report('pipe_pressure_containment_dnv', { safety_class: 'high' });
+  expect(high.querySelector('.codes').rows[3].cells[2].textContent).toBe('not established');
+});
+
+test('sensitivity respects supplied factors, validation and the code match', () => {
+  const e = withCodeValues('pipe_pressure_containment_dnv', { gamma_m: 1.2, alpha_u: 1 });
+  const { document } = new JSDOM(render(e)).window;
+  const rows = [...document.querySelectorAll('.response-table tbody tr')];
+  const row = label => rows.find(r => r.cells[0].textContent === label);
+  expect(Number(row('Material resistance factor').cells[11].textContent)).toBeCloseTo(100 * (1 / 1.1 - 1), 2);
+  expect(row('Material strength factor').cells[11].textContent).toBe('not established');
+  const other = new JSDOM(render(e, { commit: null })).window.document;
+  expect(other.querySelector('.responses')).toBeNull();
+  expect(other.querySelector('.codes').rows[2].cells[1].textContent).toBe('not established');
+  expect(other.querySelector('.codes').rows[3].cells[2].textContent).toBe('not established');
 });

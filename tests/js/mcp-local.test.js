@@ -221,13 +221,16 @@ test('the results folder holds one JSON file per result, with its digest', async
 
   const files = fs.readdirSync(out).sort();
   expect(files).toHaveLength(2);
-  expect(files[0]).toMatch(/^\d{4}-\d\d-\d\dT[\d-]+Z-0001-sling_tension\.json$/);
-  expect(files[1]).toMatch(/-0002-wave_number\.json$/);
+  expect(files[0]).toMatch(/^DH-SLING-TENSION-\d{8}-0001\.json$/);
+  expect(files[1]).toMatch(/^DH-WAVE-NUMBER-\d{8}-0001\.json$/);
   const records = files.map(file => JSON.parse(fs.readFileSync(path.join(out, file), 'utf8')));
   const replies = [sling, wave];
   records.forEach((record, i) => {
     const envelope = replies[i].result.structuredContent;
     expect(record.format).toBe('aceengineer-mcp-local-result/1');
+    expect(record.report_id + '.json').toBe(files[i]);
+    expect(record.date).toBe(record.written_at.slice(0, 10));
+    expect(record.run_id).toBe(envelope.review.digest.slice(7, 19));
     expect(record.result).toEqual(envelope);
     expect(record.digest).toBe(resultDigest(record.result));
     expect(record.digest).toBe(envelope.review.digest);
@@ -252,6 +255,22 @@ describe('session details', () => {
     const envelope = readEnvelope(fs.readFileSync(path.join(folder, file), 'utf8'));
     expect(envelope).toEqual(reply.result.structuredContent);
     expect(envelope.review.digest).toBe(resultDigest(envelope));
+  });
+
+  test('the register counts across restarts and starts again each UTC day', () => {
+    const resultsDir = tempDir('register');
+    const message = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call',
+      params: { name: 'sling_tension', arguments: { load_kn: 100, angle_from_vertical_deg: 30 } } });
+    try {
+      for (const day of [20, 20, 21]) {
+        const clock = () => new Date(Date.UTC(2026, 11, day));
+        const session = local.createSession({ resultsDir, clock });
+        expect(JSON.parse(session.handleLine(message)).result.isError).toBe(false);
+      }
+      expect(fs.readdirSync(resultsDir).sort()).toEqual([
+        'DH-SLING-TENSION-20261220-0001.json', 'DH-SLING-TENSION-20261220-0002.json', 'DH-SLING-TENSION-20261221-0001.json',
+      ]);
+    } finally { fs.rmSync(resultsDir, { recursive: true, force: true }); }
   });
 
   test('a result that cannot be written is not returned', () => {

@@ -81,7 +81,7 @@ The check fails if an input, result, assumption or any other field was altered, 
 
 Table: the server on 19 Dec 2026.
 
-## Print a draft calculation report
+## Print a calculation report
 
 Save one complete result or review record. Run this command with Node 18 or later from the repository folder.
 
@@ -93,7 +93,7 @@ The command checks the result digest and any recorded decision before writing a 
 
 Open the HTML locally and print at 100% on A4 or Letter with browser headers and footers off. Every tool uses the same layout. Page 1 holds the key details:
 
-1. The product name and a place for the logo, both taken from `scripts/mcp/report-brand.json`. The name is not decided; the file gives AceEngineer until it is.
+1. The Deckhand wordmark, report ID, run ID, UTC date and review status. Select the report ID to read the saved inputs, program version, source revisions and library used for parity tests. The link stays inside the file.
 2. An executive summary of at most five lines: what was checked, the result against its limit, the margin, what governs and what the engineer must still check.
 3. **Needs attention**: the items marked under the rules below.
 4. Two plots drawn from the result. The first shows each result divided by its limit, at most three on page 1. The second shows how the result changes with one input; the tool is run again on this computer for each point, with the other inputs as saved, and a dot marks the checked case.
@@ -101,7 +101,15 @@ Open the HTML locally and print at 100% on A4 or Letter with browser headers and
 6. **Where the inputs lie**, for tools whose inputs the repositories hold a catalogue for (see below).
 7. The review sign-off (reviewer name, date, decision, comment) and below it one sentence: "Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result."
 
-The appendix starts on a new page: all inputs and results, the catalogue neighbours and the recorded reference cases nearest to the checked inputs with their source, the calculation steps, the edition statement, assumptions, validity range, warnings and the review record (recorded changes beside the original values, digests and code version). A comment longer than 180 characters is shortened on page 1 and printed in full in the appendix.
+The appendix starts on a new page with **Way forward**, all inputs and results, input sensitivity, the catalogue neighbours and the recorded reference cases nearest to the checked inputs with their source, the calculation steps, the edition statement, assumptions, validity range, warnings and the review record (recorded changes beside the original values, digests and code version). A comment longer than 180 characters is shortened on page 1 and printed in full in the appendix.
+
+### Report identity and sensitivity
+
+Use the [local results folder](LOCAL.md#results-folder) to register runs. A review of a registered result keeps its original ID and date. A reply without a register entry gets a copy ID with an R suffix derived from the digest. Its date comes from the saved timestamp when available, otherwise from the day the copy is made. The examples use 20 December 2026 and the first sequence number per tool for reproducibility.
+
+Appendix C reruns each numeric input at ±1, ±2, ±3, ±4 and ±10 percent. The table and plots share the same runs, including the unchanged case. The result is the quantity on the vertical axis of the page 1 sensitivity plot. A numeric series scales as a whole. A refused input leaves a gap. A zero result, missing method or code mismatch gives no percentage comparison.
+
+The pipe report compares burst pressure with the API tool on the same reduced wall. An API design limit needs a supplied factor. The ISO 13623 scenario uses the normal-class seamless-pipe method in digitalmodel, with the corrosion allowance deducted and no fabrication deduction. The edition and applicability of that method require review. Neither scenario supplies regulatory values for the US or Canada.
 
 ### What page 1 marks
 
@@ -132,11 +140,11 @@ A dimension matches a standard size when it agrees within 0.051 mm (a value give
 
 ### Page fit
 
-`scripts/mcp/report-budget.js` estimates the height of page 1 from its line counts and plot heights. A test fails when the estimate exceeds 272 mm, the A4 height inside the report's page margins, for any recorded case, tool example, long review comment or set of supplied code values. The constants were set against Chromium's print layout and are at least the measured height for every recorded case. `tests/visual/report-page-one.spec.js` measures the print layout itself in the Playwright container of the visual job. Page 1 keeps the A4 text width on Letter paper; the longest recorded page 1 measured 252.7 mm on 20 Dec 2026, inside the 254.4 mm of Letter, but no test enforces Letter.
+`scripts/mcp/report-budget.js` estimates the height of page 1 from its line counts and plot heights. A test fails when the estimate exceeds 272 mm, the A4 height inside the report's page margins, for any recorded case, tool example, long review comment or set of supplied code values. The constants were set against Chromium's print layout and are at least the measured height for every recorded case. `tests/visual/report-page-one.spec.js` measures the print layout itself in the Playwright container of the visual job. Page 1 keeps the A4 text width on Letter paper. Check the print preview for Letter.
 
-The report uses the saved verdict and numbers; the second plot is the only part calculated on your computer. The second plot is drawn only when your computer runs the code that produced the saved result, because otherwise the curve need not pass through the dot. A result saved by the local server with `--results-dir` is compared by its source digest, the SHA-256 of every file in `mcp-server/`, so an uncommitted edit is detected. Any other reply is compared by tool version and commit, and an uncommitted edit under `mcp-server/` is not detected. When the code differs, or either side names no commit, the report leaves the second plot out and states both versions; check out the commit it names to draw the plot. A refused call cannot produce a report. If the tool withholds a verdict, check the input units. Tables normally show four significant figures. A failed ratio close to one shows extra digits so you can see which side of the limit it falls on.
+The verdict and calculation come from the saved result. The sensitivity plots and comparison runs require matching tool code on your computer. A result saved by the local server with `--results-dir` is compared by its source digest, the SHA-256 of every file in `mcp-server/`, so an uncommitted edit is detected. Any other reply is compared by tool version and commit, and an uncommitted edit under `mcp-server/` is not detected. When the code differs, or either side names no commit, the report omits the reruns and explains why. A refused call cannot produce a report. If the tool withholds a verdict, check the input units. Tables normally show four significant figures. A failed ratio close to one shows extra digits so you can see which side of the limit it falls on.
 
-If you supplied code values, page 1 marks them for attention, and appendix A lists them with their units and the edition you stated. AceEngineer did not check them against the standard. The answer and worked steps use those values. The embedded reply keeps both the supplied and reference results.
+If you supplied code values, page 1 marks them for attention, and appendix B lists them with their units and the edition you stated. AceEngineer did not check them against the standard. The answer and worked steps use those values. The embedded reply keeps both the supplied and reference results.
 
 The report works through pressure containment, S–N fatigue and two-leg sling tension. For fatigue it works one stress range on each occupied slope and sums damage across all occupied ranges. Other tools give the method without worked steps.
 

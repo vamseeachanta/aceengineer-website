@@ -18,6 +18,7 @@
 // docs/mcp/LOCAL.md gives the client settings.
 
 const crypto = require('crypto');
+const { register } = require('./run-register');
 const fs = require('fs');
 const path = require('path');
 const { createHandler, TOOLS, SERVER_INFO, LEGACY_VERSIONS, MODERN_VERSIONS } = require('./server');
@@ -181,10 +182,6 @@ function parseArgs(argv) {
   return options;
 }
 
-function safeName(text) {
-  return String(text).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80);
-}
-
 /**
  * One local session. handleLine(text) returns the reply line, or null for a notification.
  * The handler is the hosted one; only its environment differs: no API keys, no usage log, no rate limit.
@@ -195,14 +192,9 @@ function createSession({ commit = null, digest = null, resultsDir = null, clock 
     callsPerMinute: NO_LIMIT,
     keyCallsPerMinute: NO_LIMIT,
   });
-  let sequence = 0;
 
   function record(message, structured) {
-    sequence += 1;
-    const now = clock();
-    const stamp = now.toISOString().replace(/[:.]/g, '-');
-    const file = path.join(resultsDir, `${stamp}-${String(sequence).padStart(4, '0')}-${safeName(structured.tool)}.json`);
-    const entry = {
+    register(resultsDir, {
       format: 'aceengineer-mcp-local-result/1',
       tool: structured.tool,
       arguments: message.params.arguments === undefined ? {} : message.params.arguments,
@@ -210,10 +202,9 @@ function createSession({ commit = null, digest = null, resultsDir = null, clock 
       digest_basis: 'sha256 of the canonical JSON of result without its review block (mcp-server/digest.js resultDigest)',
       commit: commit || 'unknown',
       source_digest: digest,
-      written_at: now.toISOString(),
+      written_at: clock().toISOString(),
       result: structured,
-    };
-    fs.writeFileSync(file, `${JSON.stringify(entry, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
+    });
   }
 
   function handleLine(line) {

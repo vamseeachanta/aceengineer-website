@@ -2,7 +2,7 @@
 'use strict';
 
 // Build a local, printable report from a saved reply. Numbers and verdicts come
-// from the verified reply; only the sensitivity plot reruns the tool locally,
+// from the verified reply; the sensitivity plots and comparisons run locally,
 // and only when the local code is the code that produced the reply.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -17,6 +17,9 @@ const { catalogues, SIZE_TOLERANCE_MM, STRENGTH_TOLERANCE_MPA } = require('./mcp
 const { classifyInputs, resultMarks, clip, nameOf } = require('./mcp/report-attention');
 const golden = require('../tests/js/fixtures/mcp-golden');
 const brand = require('./mcp/report-brand.json');
+const logo = fs.readFileSync(path.join(__dirname, 'mcp', brand.logo_svg), 'utf8').trim();
+const { reportIdentity, provenance } = require('./mcp/report-provenance');
+const { sensitivity, codeSensitivity } = require('./mcp/report-sensitivity');
 
 // Word for word, below the sign-off on page 1 and nowhere else.
 const CERTIFICATION = 'Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.';
@@ -329,11 +332,11 @@ function basis({ tool, method, inputs }) {
 function methodBlock({ tool, inputs, result, method, pass }) {
   if (!Object.hasOwn(steps, tool)) {
     const description = method.description.split(' holders_as_of is deprecated')[0];
-    return section('C. Method', `<p>${escape(prose(description))}</p><p>Calculation steps are not written out for this tool.</p>`);
+    return section('E. Method', `<p>${escape(prose(description))}</p><p>Calculation steps are not written out for this tool.</p>`);
   }
   const rows = steps[tool](inputs, result, pass).map(([name, equation]) =>
     `<li><b>${escape(name)}</b><span>${notation(equation)}</span></li>`);
-  return section('C. Calculation steps', `<ol>${rows.join('\n')}</ol><p>Values shown are rounded. The calculation uses full precision.</p>`);
+  return section('E. Calculation steps', `<ol>${rows.join('\n')}</ol><p>Values shown are rounded. The calculation uses full precision.</p>`);
 }
 
 function references({ tool, method }) {
@@ -471,12 +474,6 @@ function catalogueAppendix(findings) {
 
 // ---------------------------------------------------------------- the report
 
-function brandMark() {
-  // Product name and logo come from scripts/mcp/report-brand.json and nowhere else.
-  const logo = brand.logo_svg ? brand.logo_svg : '<span class="logo-slot" title="Logo placeholder">Logo</span>';
-  return `<span class="brand" data-brand="scripts/mcp/report-brand.json"><span class="logo">${logo}</span><span class="product">${escape(brand.product_name)}</span></span>`;
-}
-
 /**
  * The report for one saved reply. `options.local` ({ commit, sourceDigest }) states the
  * code on this computer; by default it is read from this checkout.
@@ -493,9 +490,15 @@ function buildReport(text, options = {}) {
   const e = reportView(saved, toolDef);
   const title = toolDef.title
     .replace(/ \((?:DNV-[^)]+|API RP 1111|PIANC WG33|static equilibrium)\)$/, '');
-  const stamp = `<div class="stamp">${brandMark()}<span>Draft calculation report</span>
-    <span>${escape(review.digest.slice(7, 19))}</span><span>${escape(review.status)}</span></div>`;
-  const plots = figures(e, toolDef, codeProblem(saved, savedSourceDigest(text), options.local || localCode()), { maxRows: MAX_LIMIT_ROWS });
+  const run = reportIdentity(text, saved);
+  const stamp = `<div class="stamp">
+    <span class="brand" data-brand="scripts/mcp/report-brand.json">${logo}</span>
+    <span class="report-title">Calculation report<small>${escape(review.status)}</small></span>
+    <span class="report-meta"><a href="#provenance" title="View report provenance">${escape(run.report_id)}</a>
+    <small>Run ID ${escape(run.run_id)} · ${run.registered ? '' : 'Copy '}${escape(run.date)}</small></span></div>`;
+  const digest = savedSourceDigest(text);
+  const problem = codeProblem(saved, digest, options.local || localCode());
+  const plots = figures(e, toolDef, problem, { maxRows: MAX_LIMIT_ROWS });
   const findings = catalogues(tool, toolDef, e.inputs).map(f => ({ ...f, short: shortSource(f), tolerance: tolerance(f) }));
   const answerText = answer(e);
   const summaryHtml = summary(e, answerText, plots);
@@ -518,8 +521,8 @@ function buildReport(text, options = {}) {
     review: { comment: review.reason == null ? '' : clip(String(review.reason), COMMENT_CHARS) },
   };
   const compact = e.inputs.code_values || ['sn_fatigue_life', 'pipe_wall_thickness', 'cost_scope_crosscheck', 'semisub_stability'].includes(tool) || e.warnings.length > 1;
-  // Running footer on paper: the digest prefix and the page count. Only fixed words and hexadecimal digits reach the CSS string.
-  const footer = `${brand.product_name} draft calculation report · ${review.status} · ${review.digest.slice(7, 19)}`.replace(/[^\w ·.-]/g, '');
+  // Running footer on paper: the report ID and the page count.
+  const footer = `${brand.product_name} · ${run.report_id} · ${review.status}`.replace(/[^\w ·.-]/g, '');
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -527,7 +530,7 @@ function buildReport(text, options = {}) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>${escape(title)} · Draft calculation report</title>
+<title>${escape(title)} · Calculation report</title>
 <style>
 ${palette}
 ${styles}
@@ -535,7 +538,7 @@ ${styles}
 </style>
 </head>
 <body>
-<main>
+<main id="report">
 <article class="page-one">
 ${stamp}
 <header class="title"><h1>${escape(title)}</h1>${verdict(e, plots.limits)}</header>
@@ -549,23 +552,26 @@ ${where}
 </div>
 ${signoff(review)}
 <p class="certification">${escape(CERTIFICATION)}</p>
-<p class="pointer">Appendix from page 2: all inputs and results, similar cases, calculation steps, assumptions, validity range, warnings and the review record.</p>
+<p class="pointer">Page 2 starts the appendix with the way forward, full results, sensitivity, references and review record.</p>
 </article>
 <article class="appendix${compact ? ' compact' : ''}">
 ${stamp}
 <h2 class="appendix-title">Appendix</h2>
-${section('A. Inputs and results', `${supplied ? `<p class="notice">${escape(supplied)}</p>` : ''}${calculation(e)}${plots.appendix}`)}
-${section('B. Where the inputs lie and similar cases', `${catalogueAppendix(findings) || '<p>No catalogue in the repositories covers the inputs of this tool, so no size, grade or class is compared.</p>'}${similarCases(e, entryFor(tool))}`)}
+${section('A. Way forward', '<p>If you need a check against the latest edition or another code, send the code and edition to support@aceengineer.com.</p>')}
+${section('B. Inputs and results', `${supplied ? `<p class="notice">${escape(supplied)}</p>` : ''}${calculation(e)}${plots.appendix}`)}
+<section class="sensitivity"><h2>C. Input sensitivity</h2>
+${sensitivity(e, toolDef, problem)}${codeSensitivity(e, problem)}</section>
+${section('D. Where the inputs lie and similar cases', `${catalogueAppendix(findings) || '<p>No catalogue in the repositories covers the inputs of this tool, so no size, grade or class is compared.</p>'}${similarCases(e, entryFor(tool))}`)}
 ${methodBlock(e)}
 ${basis(e)}
 ${references(e)}
-${section('D. Assumptions', list(e.assumptions))}
-${section('E. Validity range', list(e.validity_range))}
-${section('F. Warnings', e.warnings.length ? list(e.warnings) : '<p>No warnings.</p>')}
-${section('G. Review record', reviewRecord(review))}
-<p class="source">Version ${escape(review.tool_version)} &nbsp; / &nbsp; ${escape(e.code.source)}</p>
+${section('F. Assumptions', list(e.assumptions))}
+${section('G. Validity range', list(e.validity_range))}
+${section('H. Warnings', e.warnings.length ? list(e.warnings) : '<p>No warnings.</p>')}
+${section('I. Review record', reviewRecord(review))}
 </article>
 </main>
+${provenance(run, saved, toolDef, !problem, digest)}
 <pre hidden id="result-data">${escape(JSON.stringify(saved))}</pre>
 </body>
 </html>

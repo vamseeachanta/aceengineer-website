@@ -20,6 +20,8 @@ const { JSDOM } = require('jsdom');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PAGE = path.join(ROOT, 'content/calculators/fatigue-sn-curve.html');
 const ENGINES = ['assets/js/dnv-c203-sn-engine.js', 'assets/js/sn-design-curves-engine.js'];
+// The page checks its inputs with the shared helper (PRO-124) before it computes.
+const PAGE_SCRIPTS = ['assets/js/calculator-inputs.js', ...ENGINES];
 const engine = require(path.join(ROOT, 'assets/js/sn-design-curves-engine.js'));
 const html = fs.readFileSync(PAGE, 'utf8');
 const N = (set, cls, env, S) => engine.allowableCycles(set, cls, env, S).N;
@@ -131,7 +133,7 @@ describe('page', () => {
     const w = dom.window;
     w.gtag = () => {};
     w.Plotly = { newPlot: (id, traces) => { w.__traces = traces; } };
-    for (const file of ENGINES) w.eval(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    for (const file of PAGE_SCRIPTS) w.eval(fs.readFileSync(path.join(ROOT, file), 'utf8'));
     const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n;\n');
     w.eval(`${inline}\n;window.__snCurves = snCurves;`);
     return w;

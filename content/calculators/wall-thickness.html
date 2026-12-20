@@ -226,12 +226,16 @@ rootPath: "../"
                     <span class="result-value" id="burstValue">--</span>
                     <br>
                     <span class="result-label">Burst Utilisation</span>
+                    <br>
+                    <strong class="result-verdict" id="burstVerdict"></strong>
                 </div>
 
                 <div class="result-box" id="collapseResult">
                     <span class="result-value" id="collapseValue">--</span>
                     <br>
                     <span class="result-label">Elastic Collapse Utilisation</span>
+                    <br>
+                    <strong class="result-verdict" id="collapseVerdict"></strong>
                     <br>
                     <small>Elastic (Timoshenko) collapse only. This is not the code collapse resistance, which is lower.</small>
                 </div>
@@ -372,40 +376,53 @@ rootPath: "../"
 
     <include src="partials/footer.html"></include>
 
+    <script src="../assets/js/calculator-inputs.js"></script>
     <script src="../assets/js/wall-thickness-engine.js"></script>
     <script>
     var sessionCalculationCount = 0;
+    var MM_HINT = 'If it is in millimetres, divide by 1000.';
+    var BAR_HINT = 'If it is in bar, divide by 10.';
+    // Limits of the MCP tools pipe_wall_thickness (diameter, SMYS, pressure, corrosion allowance,
+    // B31.4 design factor) and pipe_collapse (wall thickness, modulus, Poisson's ratio).
+    var WALL_INPUTS = [
+        { id: 'D_outer', label: 'Pipe Outer Diameter', unit: 'm', min: 0.01, max: 2.5, hint: MM_HINT },
+        { id: 't_wall', label: 'Wall Thickness', unit: 'm', min: 0.001, max: 0.25, hint: MM_HINT },
+        { id: 'SMYS', label: 'Specified Min Yield Strength', unit: 'MPa', min: 100, max: 1000, hint: 'If it is in ksi, multiply by 6.895.' },
+        { id: 'P_i', label: 'Internal Pressure', unit: 'MPa', minExclusive: 0, max: 100, hint: BAR_HINT },
+        { id: 'P_e', label: 'External Pressure', unit: 'MPa', min: 0, max: 100, hint: BAR_HINT },
+        { id: 'ca', label: 'Corrosion Allowance', unit: 'm', min: 0, max: 0.025, hint: MM_HINT },
+        { id: 'df', label: 'Design Factor', unit: '', minExclusive: 0, max: 0.72, hint: 'ASME B31.4 allows at most 0.72.' },
+        { id: 'E', label: "Young's Modulus", unit: 'MPa', min: 100000, max: 300000, hint: 'If it is in GPa, multiply by 1000.' },
+        { id: 'nu', label: "Poisson's Ratio", unit: '', min: 0, maxExclusive: 0.5 }
+    ];
+    var WALL_BOX = { boxId: 'wallInputRefusal', before: 'burstResult', specs: WALL_INPUTS };
+    var WALL_RESULTS = {
+        textIds: ['burstValue', 'collapseValue', 'minWallValue', 'tEffValue', 'pBurstValue', 'deltaPValue', 'pCollapseValue', 'tMinValue'],
+        classIds: ['burstResult', 'collapseResult'],
+        verdictIds: ['burstVerdict', 'collapseVerdict'],
+        hideIds: ['additionalResults'],
+        chartIds: ['wallThicknessChart']
+    };
+    CalcInputs.watch(WALL_INPUTS, function () { CalcInputs.clear(WALL_RESULTS); });
+
     function calculateWallThickness() {
-        // Read input values
-        var D_outer = parseFloat(document.getElementById('D_outer').value);
-        var t_wall = parseFloat(document.getElementById('t_wall').value);
-        var SMYS = parseFloat(document.getElementById('SMYS').value);
-        var P_i = parseFloat(document.getElementById('P_i').value);
-        var P_e = parseFloat(document.getElementById('P_e').value);
-        var ca = parseFloat(document.getElementById('ca').value);
-        var df = parseFloat(document.getElementById('df').value);
-        var E = parseFloat(document.getElementById('E').value);
-        var nu = parseFloat(document.getElementById('nu').value);
-
-        // Validate inputs
-        var inputs = [
-            { val: D_outer, name: 'Pipe Outer Diameter' },
-            { val: t_wall, name: 'Wall Thickness' },
-            { val: SMYS, name: 'Specified Min Yield Strength' },
-            { val: P_i, name: 'Internal Pressure' },
-            { val: P_e, name: 'External Pressure' },
-            { val: ca, name: 'Corrosion Allowance' },
-            { val: df, name: 'Design Factor' },
-            { val: E, name: "Young's Modulus" },
-            { val: nu, name: "Poisson's Ratio" }
-        ];
-
-        for (var i = 0; i < inputs.length; i++) {
-            if (isNaN(inputs[i].val)) {
-                alert('Please enter a valid ' + inputs[i].name);
-                return;
-            }
+        var read = CalcInputs.read(WALL_INPUTS);
+        var v = read.values;
+        var errors = read.errors;
+        if (!errors.length && v.t_wall >= v.D_outer / 2) {
+            errors.push({ id: 't_wall', message: 'Wall Thickness: received ' + v.t_wall + ' m, which is not less than half the outer diameter (' + (v.D_outer / 2) + ' m). Enter a wall thickness less than half the diameter.' });
         }
+        if (!errors.length && v.ca >= v.t_wall) {
+            errors.push({ id: 'ca', message: 'Corrosion Allowance: received ' + v.ca + ' m, which leaves no wall (Wall Thickness ' + v.t_wall + ' m). Enter a corrosion allowance less than the wall thickness.' });
+        }
+        if (errors.length) {
+            CalcInputs.clear(WALL_RESULTS);
+            CalcInputs.refuse(errors, WALL_BOX);
+            return;
+        }
+        CalcInputs.accept(WALL_BOX);
+        var D_outer = v.D_outer, t_wall = v.t_wall, SMYS = v.SMYS, P_i = v.P_i, P_e = v.P_e;
+        var ca = v.ca, df = v.df, E = v.E, nu = v.nu;
 
         // Calculate using engine
         var burstResult = burstCheck(D_outer, t_wall, SMYS, P_i, P_e, ca, df);
@@ -415,7 +432,8 @@ rootPath: "../"
         // Update burst result box
         var burstEl = document.getElementById('burstResult');
         var burstValueEl = document.getElementById('burstValue');
-        burstValueEl.textContent = (burstResult.utilisation * 100).toFixed(1) + '%';
+        burstValueEl.textContent = CalcInputs.ratioText(burstResult.utilisation, burstResult.is_passing, 1, 1, 100) + '%';
+        CalcInputs.verdict(document.getElementById('burstVerdict'), burstResult.is_passing, 'utilisation at most 100%');
         burstEl.classList.remove('result-success', 'result-warning');
         if (burstResult.is_passing) {
             burstEl.classList.add('result-success');
@@ -426,7 +444,8 @@ rootPath: "../"
         // Update collapse result box
         var collapseEl = document.getElementById('collapseResult');
         var collapseValueEl = document.getElementById('collapseValue');
-        collapseValueEl.textContent = (collapseResult.utilisation * 100).toFixed(1) + '%';
+        collapseValueEl.textContent = CalcInputs.ratioText(collapseResult.utilisation, collapseResult.is_passing, 1, 1, 100) + '%';
+        CalcInputs.verdict(document.getElementById('collapseVerdict'), collapseResult.is_passing, 'utilisation at most 100%');
         collapseEl.classList.remove('result-success', 'result-warning');
         if (collapseResult.is_passing) {
             collapseEl.classList.add('result-success');
@@ -460,8 +479,8 @@ rootPath: "../"
                 color: [burstColor, collapseColor]
             },
             text: [
-                (burstResult.utilisation * 100).toFixed(1) + '%',
-                (collapseResult.utilisation * 100).toFixed(1) + '%'
+                CalcInputs.ratioText(burstResult.utilisation, burstResult.is_passing, 1, 1, 100) + '% ' + (burstResult.is_passing ? 'PASS' : 'FAIL'),
+                CalcInputs.ratioText(collapseResult.utilisation, collapseResult.is_passing, 1, 1, 100) + '% ' + (collapseResult.is_passing ? 'PASS' : 'FAIL')
             ],
             textposition: 'auto'
         };

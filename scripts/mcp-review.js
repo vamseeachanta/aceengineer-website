@@ -40,6 +40,8 @@ function readEnvelope(text) {
   try {
     value = JSON.parse(text.replace(/^\uFEFF/, ''));
     if (isObject(value) && isObject(value.result) && Array.isArray(value.result.content)) value = value.result;
+    // A result saved by the local server with --results-dir (mcp-server/local.js).
+    else if (isObject(value) && value.format === 'aceengineer-mcp-local-result/1' && isObject(value.result)) value = value.result;
     if (isObject(value) && isObject(value.structuredContent)) value = value.structuredContent;
     else if (isObject(value) && Array.isArray(value.content) && value.content[0]) value = JSON.parse(value.content[0].text);
   } catch {

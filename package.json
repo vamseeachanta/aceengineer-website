@@ -297,6 +297,11 @@
         "displayName": "mcp-server",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/mcp-*.test.js"]
+      },
+      {
+        "displayName": "calculator-inputs",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/calculator-inputs/*.test.js"]
       }
     ],
     "collectCoverageFrom": [

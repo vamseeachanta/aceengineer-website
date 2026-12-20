@@ -219,7 +219,7 @@ rootPath: "../"
                         </tr>
                         <tr>
                             <th scope="row" class="row-label">Time to Economic Limit</th>
-                            <td id="timeValue">-- yr</td>
+                            <td id="timeValue" data-empty="-- yr">-- yr</td>
                         </tr>
                         <tr>
                             <th scope="row" class="row-label">Economic Limit Rate Used</th>
@@ -302,14 +302,44 @@ rootPath: "../"
 
     <include src="partials/footer.html"></include>
 
+    <script src="../assets/js/calculator-inputs.js"></script>
     <script src="../assets/js/decline-curve-engine.js"></script>
     <script>
     var sessionCalculationCount = 0;
+    // Limits: the MCP tool decline_and_eur (economic limit greater than 0; forecast at most
+    // 600 months = 50 years). The rates are in generic units here, so they are bounded only
+    // physically (greater than 0); the b-exponent keeps this page's own 0 to 1 range.
+    var DECLINE_INPUTS = [
+        { id: 'qi', label: 'Initial Rate qi', unit: '', minExclusive: 0 },
+        { id: 'Di_pct', label: 'Initial Nominal Decline Di', unit: '% per year', minExclusive: 0 },
+        { id: 'b', label: 'b-exponent', unit: '', min: 0, max: 1, hint: 'The Arps method on this page covers 0 (exponential) to 1 (harmonic).' },
+        { id: 'qLim', label: 'Economic Limit Rate qlim', unit: '', minExclusive: 0, hint: 'Use the same rate unit as the initial rate.' },
+        { id: 'tHorizon', label: 'Forecast Horizon', unit: 'years', minExclusive: 0, max: 50, hint: 'If it is in months, divide by 12.' }
+    ];
+    var DECLINE_BOX = { boxId: 'declineInputRefusal', before: 'mainResult', specs: DECLINE_INPUTS };
+    var DECLINE_RESULTS = {
+        textIds: ['resultValue', 'regimeValue', 'timeValue', 'qlimValue', 'eurValue'],
+        hideIds: ['additionalResults'],
+        chartIds: ['declineChart']
+    };
+
+    // The inputs that the chosen forecast limit uses: the economic limit rate or the horizon.
+    function activeDeclineInputs() {
+        var skip = document.getElementById('limitMode').value === 'rate' ? 'tHorizon' : 'qLim';
+        return DECLINE_INPUTS.filter(function (spec) { return spec.id !== skip; });
+    }
+
+    CalcInputs.watch(DECLINE_INPUTS, function (id) {
+        var active = activeDeclineInputs().some(function (spec) { return spec.id === id; });
+        if (active) { CalcInputs.clear(DECLINE_RESULTS); }
+    });
 
     function toggleLimitMode() {
         var mode = document.getElementById('limitMode').value;
         document.getElementById('qLimGroup').style.display = (mode === 'rate') ? 'block' : 'none';
         document.getElementById('horizonGroup').style.display = (mode === 'horizon') ? 'block' : 'none';
+        // An old result must not stand beside a limit input that is now shown and invalid.
+        if (CalcInputs.read(activeDeclineInputs()).errors.length) { CalcInputs.clear(DECLINE_RESULTS); }
     }
 
     function fmtVol(v) {
@@ -319,29 +349,34 @@ rootPath: "../"
     }
 
     function calculateDecline() {
-        var qi = parseFloat(document.getElementById('qi').value);
-        var rateUnit = document.getElementById('rateUnit').value;
-        var Di = parseFloat(document.getElementById('Di_pct').value) / 100;
-        var b = parseFloat(document.getElementById('b').value);
+        var specs = activeDeclineInputs();
+        var read = CalcInputs.read(specs);
+        var v = read.values;
+        var errors = read.errors;
         var mode = document.getElementById('limitMode').value;
-        var qLim = parseFloat(document.getElementById('qLim').value);
-        var tHorizon = parseFloat(document.getElementById('tHorizon').value);
+        // The engine gives no decline to a limit at or above the initial rate (timeToLimit and
+        // cumulativeProduction treat qLim >= qi as never reached, EUR 0).
+        if (!errors.length && mode === 'rate' && v.qLim >= v.qi) {
+            errors.push({ id: 'qLim', message: 'Economic Limit Rate qlim: received ' + v.qLim + ', which is not below the Initial Rate qi (' + v.qi + '). Enter an economic limit rate less than the initial rate, in the same unit.' });
+        }
+        if (errors.length) {
+            CalcInputs.clear(DECLINE_RESULTS);
+            CalcInputs.refuse(errors, DECLINE_BOX);
+            return;
+        }
+        CalcInputs.accept(DECLINE_BOX);
 
-        if (isNaN(qi) || isNaN(Di) || isNaN(b)) {
-            alert('Please enter valid initial rate, decline, and b-exponent.');
-            return;
-        }
-        if (b < 0 || b > 1) {
-            alert('b-exponent must be between 0 and 1.');
-            return;
-        }
+        var qi = v.qi;
+        var rateUnit = document.getElementById('rateUnit').value;
+        var Di = v.Di_pct / 100;
+        var b = v.b;
+        var qLim = v.qLim;
+        var tHorizon = v.tHorizon;
 
         var params = { qi: qi, Di: Di, b: b, rateUnit: rateUnit, steps: 60 };
         if (mode === 'rate') {
-            if (isNaN(qLim)) { alert('Please enter a valid economic limit rate.'); return; }
             params.qLim = qLim;
         } else {
-            if (isNaN(tHorizon)) { alert('Please enter a valid forecast horizon.'); return; }
             params.tHorizon = tHorizon;
         }
 

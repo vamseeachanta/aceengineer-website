@@ -212,7 +212,7 @@ rootPath: "../"
 
                     <div class="form-group">
                         <label for="thickness">Plate Thickness (mm)</label>
-                        <input type="number" class="form-control" id="thickness" value="25" min="1" max="200" step="1">
+                        <input type="number" class="form-control" id="thickness" value="25" min="3" max="200" step="1">
                         <p class="help-block">Reference thickness t<sub>ref</sub> is 25 mm (32 mm for the T curve). Correction applied for t &gt; t<sub>ref</sub> with the class exponent k</p>
                     </div>
 
@@ -241,7 +241,7 @@ rootPath: "../"
                 <div class="result-box" id="resultBox">
                     <div class="result-label">Calculated Fatigue Life</div>
                     <div class="result-value" id="resultValue">--</div>
-                    <div id="resultUnit">cycles</div>
+                    <div id="resultUnit" data-empty="cycles">cycles</div>
                 </div>
 
                 <div id="additionalResults" class="additional-results">
@@ -249,7 +249,7 @@ rootPath: "../"
                     <table class="table table-bordered">
                         <tr>
                             <th scope="row" class="row-label">Thickness Correction Factor</th>
-                            <td id="thicknessFactor">1.000</td>
+                            <td id="thicknessFactor" data-empty="--">1.000</td>
                         </tr>
                         <tr>
                             <th scope="row" class="row-label">Environment Curve</th>
@@ -257,7 +257,7 @@ rootPath: "../"
                         </tr>
                         <tr>
                             <th scope="row" class="row-label">Corrected Stress Range</th>
-                            <td id="correctedStress">-- MPa</td>
+                            <td id="correctedStress" data-empty="-- MPa">-- MPa</td>
                         </tr>
                         <tr>
                             <th scope="row" class="row-label">S-N Curve Regime</th>
@@ -394,9 +394,23 @@ rootPath: "../"
 
     <include src="partials/footer.html"></include>
 
+    <script src="{{ rootPath }}assets/js/calculator-inputs.js"></script>
     <script src="{{ rootPath }}assets/js/dnv-c203-sn-engine.js"></script>
     <script>
     var sessionCalculationCount = 0;
+    // Limits of the MCP tool sn_fatigue_life (stress_range_mpa greater than 0 and at most
+    // 1000 MPa; thickness_mm from 3 to 200 mm, with its unit hint for inches and metres).
+    var FATIGUE_INPUTS = [
+        { id: 'stressRange', label: 'Stress Range', unit: 'MPa', minExclusive: 0, max: 1000, hint: 'If it is in kPa, divide by 1000; if it is in psi, divide by 145.04.' },
+        { id: 'thickness', label: 'Plate Thickness', unit: 'mm', min: 3, max: 200, hint: 'A thickness in inches must be multiplied by 25.4 and in m by 1000.' }
+    ];
+    var FATIGUE_BOX = { boxId: 'fatigueInputRefusal', before: 'resultBox', specs: FATIGUE_INPUTS };
+    var FATIGUE_RESULTS = {
+        textIds: ['resultValue', 'resultUnit', 'thicknessFactor', 'correctedStress', 'curveRegime', 'logN'],
+        classIds: ['resultBox'],
+        hideIds: ['additionalResults']
+    };
+    CalcInputs.watch(FATIGUE_INPUTS, function () { CalcInputs.clear(FATIGUE_RESULTS); });
 
     // DNV-RP-C203 curve parameters and life come from the shared engine
     // (assets/js/dnv-c203-sn-engine.js): DNV-RP-C203 (2011) Tables 2-1, 2-2, 2-3.
@@ -441,20 +455,18 @@ rootPath: "../"
     function calculateFatigue() {
         // Get inputs
         const curve = document.getElementById('snCurve').value;
-        const stressRange = parseFloat(document.getElementById('stressRange').value);
-        const thickness = parseFloat(document.getElementById('thickness').value);
         const environment = document.getElementById('environment').value;
 
-        // Validate inputs
-        if (isNaN(stressRange) || stressRange <= 0) {
-            alert('Please enter a valid stress range');
+        // Validate inputs: a refused input shows no result
+        const read = CalcInputs.read(FATIGUE_INPUTS);
+        if (read.errors.length) {
+            CalcInputs.clear(FATIGUE_RESULTS);
+            CalcInputs.refuse(read.errors, FATIGUE_BOX);
             return;
         }
-
-        if (isNaN(thickness) || thickness <= 0) {
-            alert('Please enter a valid thickness');
-            return;
-        }
+        CalcInputs.accept(FATIGUE_BOX);
+        const stressRange = read.values.stressRange;
+        const thickness = read.values.thickness;
 
         // Thickness correction, DNV-RP-C203 section 2.4.3: class-specific k,
         // t_ref = 25 mm (32 mm for the T curve), applied only for t > t_ref.

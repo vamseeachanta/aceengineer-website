@@ -107,6 +107,8 @@ function compute(args) {
     assumptions: [
       'One uniform clay layer along the whole shaft and below the tip.',
       TIP_ASSUMPTIONS[args.tip_condition || 'wall'],
+      ...(args.tip_condition === undefined ? [`tip_condition in the result names the smaller tip resistance, which is used: ${tipBasis}. `
+        + 'It is the outcome of the comparison, not an assumption that the pile plugs.'] : []),
       'The capacity is ultimate and unfactored. The pile weight is not deducted.',
     ],
     validity_range: [

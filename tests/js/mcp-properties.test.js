@@ -481,6 +481,15 @@ const SPECS = {
       args => ({ args: { ...args, monthly_oil_rate_bopd: args.monthly_oil_rate_bopd.map(q => q * 2), economic_limit_bopd: args.economic_limit_bopd * 2 }, check: (a, b) => close(b.eur_bbl, 2 * a.eur_bbl, 1e-6) }),
     ],
   },
+  semisub_stability: {
+    // Invented four-column ring semisubmersibles, no tanks or compartments (those run in the golden cases).
+    cases: r => {
+      const c = uniform(r, 8, 16);
+      const s = uniform(r, 50, 80);
+      return { pontoon: pick(r, ['ring', 'twin']), columns_m: [c, c, s, s, 36], pontoon_m: [c, 8], draft_m: uniform(r, 14, 26), weight_t: uniform(r, 15000, 25000), kg_m: uniform(r, 10, 25), lcg_m: 0 };
+    },
+    dirs: { kg_m: ['-intact.gm_trans_m', '-intact.gm_long_m'], draft_m: ['+intact.displacement_t', '+ballast.required_t'], weight_t: ['-ballast.required_t'] },
+  },
   cash_flow_value: {
     // An investment followed by returns: the NPV falls as the rate rises and rises with every inflow.
     cases: r => ({ cash_flows: [-uniform(r, 500, 2000), ...Array.from({ length: 6 }, () => uniform(r, 100, 600))], discount_rate_percent: uniform(r, 0, 25), period: pick(r, ['annual', 'monthly']) }),

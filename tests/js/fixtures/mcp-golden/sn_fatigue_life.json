@@ -1,6 +1,6 @@
 {
  "tool": "sn_fatigue_life",
- "review_basis": "Curve data and numerical benchmark from digitalmodel.fatigue.c203_sn_tables and weld_fatigue_quickcheck. DNV-RP-C203 October 2011, Tables 2-1 to 2-3. The slope changes at the knee stress of the first segment; below it the tabulated second intercept log a2 is used, as digitalmodel.fatigue.sn_library does since digitalmodel #5456 (PRO-131). Where that changed a result, damage, allowable cycles and per-bin damage are digitalmodel main 7156e0b7 values from tests/parity/mcp-parity/sn_fatigue_life.json, and fatigue life is allowable_damage x design_life_years / damage. Only occupied bins contribute to damage and low-cycle screening.",
+ "review_basis": "Curve data and numerical benchmark from digitalmodel.fatigue.c203_sn_tables and weld_fatigue_quickcheck. DNV-RP-C203 October 2011, Tables 2-1 to 2-3. The slope changes at the knee stress of the first segment; below it the tabulated second intercept log a2 is used, as digitalmodel.fatigue.sn_library does since digitalmodel #5456 (PRO-131). Where that changed a result, damage, allowable cycles and per-bin damage are digitalmodel main 7156e0b7 values from tests/parity/mcp-parity/sn_fatigue_life.json, and fatigue life is allowable_damage x design_life_years / damage. Only occupied bins contribute to damage and low-cycle screening. Below 1e4 allowable cycles (PRO-141) the allowable cycles are the same Table 2-1 formula, worked by hand: class G in air at 400 MPa, log N = 11.398 - 3 log 400 = 3.5918, N = 3,906.8; at 100 MPa N = 10^5.398 = 250,034.5; no thickness correction at 20 mm. pass_fail is OUTSIDE_CURVE_RANGE when only the out-of-range bin could decide, and FAIL when the bins within the range alone exceed allowable_damage.",
  "cases": [
   {
    "label": "reference case, F in air at 25 mm",
@@ -501,7 +501,7 @@
    }
   },
   {
-   "label": "refused: G at 400 MPa is low-cycle",
+   "label": "G at 400 MPa: below 1e4 allowable cycles, the number with a warning and no PASS",
    "arguments": {
     "detail_class": "G",
     "environment": "air",
@@ -516,7 +516,122 @@
     "design_life_years": 25,
     "allowable_damage": 1
    },
-   "refused": "Input refused. a stress range gives fewer than 1e4 allowable cycles; low-cycle fatigue is outside this S-N screen. Check that stress_range_mpa holds stress ranges (not amplitudes) in MPa (a value in ksi must be multiplied by 6.895); a real range this large needs a low-cycle method."
+   "outcome": {
+    "result": {
+     "pass_fail": "OUTSIDE_CURVE_RANGE",
+     "miner_damage_over_design_life": 0.06399115996177569,
+     "allowable_damage": 1,
+     "fatigue_life_years": 390.6789627650668,
+     "fatigue_life_basis": "time for Miner damage to reach allowable_damage",
+     "sn_curve": {
+      "m1": 3,
+      "log10_a1": 11.398,
+      "m2": 5,
+      "log10_a2": 14.33,
+      "slope_change_cycles": 10000000,
+      "thickness_exponent_k": 0.25,
+      "reference_thickness_mm": 25
+     },
+     "bins": [
+      {
+       "stress_range_mpa": 400,
+       "thickness_corrected_stress_range_mpa": 400,
+       "cycles": 10,
+       "allowable_cycles": 3906.789627650668,
+       "damage_per_histogram_period": 0.002559646398471028
+      }
+     ]
+    },
+    "warnings": [
+     "A stress range gives fewer than 1e4 allowable cycles (400 MPa after the thickness correction). There the S-N curve is outside its range, which starts at 1e4 cycles: the allowable cycles, damage and life are the curve formula extended below 1e4 cycles and are not established. No PASS is given; FAIL is given only when the bins within the curve range alone exceed allowable_damage. Check that stress_range_mpa holds stress ranges (not amplitudes) in MPa (a value in ksi must be multiplied by 6.895). A real stress range this large needs a low-cycle fatigue method.",
+     "A stress range gives fewer than 1e5 allowable cycles. The low-cycle cap of DNV-RP-C203 in that range is not applied, so its damage may be understated."
+    ],
+    "references": [
+     "DNV-RP-C203 (2011) Table 2-1 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
+    ]
+   }
+  },
+  {
+   "label": "G at 400 and 100 MPa: FAIL from the bin within the curve range alone",
+   "arguments": {
+    "detail_class": "G",
+    "environment": "air",
+    "thickness_mm": 20,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 400,
+      "cycles": 10
+     },
+     {
+      "stress_range_mpa": 100,
+      "cycles": 100000
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 25,
+    "allowable_damage": 1
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "FAIL",
+     "miner_damage_over_design_life": 10.06260990398922,
+     "allowable_damage": 1,
+     "fatigue_life_years": 2.48444491424526,
+     "fatigue_life_basis": "time for Miner damage to reach allowable_damage",
+     "sn_curve": {
+      "m1": 3,
+      "log10_a1": 11.398,
+      "m2": 5,
+      "log10_a2": 14.33,
+      "slope_change_cycles": 10000000,
+      "thickness_exponent_k": 0.25,
+      "reference_thickness_mm": 25
+     },
+     "bins": [
+      {
+       "stress_range_mpa": 400,
+       "thickness_corrected_stress_range_mpa": 400,
+       "cycles": 10,
+       "allowable_cycles": 3906.789627650668,
+       "damage_per_histogram_period": 0.002559646398471028
+      },
+      {
+       "stress_range_mpa": 100,
+       "thickness_corrected_stress_range_mpa": 100,
+       "cycles": 100000,
+       "allowable_cycles": 250034.53616964296,
+       "damage_per_histogram_period": 0.3999447497610978
+      }
+     ]
+    },
+    "warnings": [
+     "A stress range gives fewer than 1e4 allowable cycles (400 MPa after the thickness correction). There the S-N curve is outside its range, which starts at 1e4 cycles: the allowable cycles, damage and life are the curve formula extended below 1e4 cycles and are not established. No PASS is given; FAIL is given only when the bins within the curve range alone exceed allowable_damage. Check that stress_range_mpa holds stress ranges (not amplitudes) in MPa (a value in ksi must be multiplied by 6.895). A real stress range this large needs a low-cycle fatigue method.",
+     "A stress range gives fewer than 1e5 allowable cycles. The low-cycle cap of DNV-RP-C203 in that range is not applied, so its damage may be understated."
+    ],
+    "references": [
+     "DNV-RP-C203 (2011) Table 2-1 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
+    ]
+   }
+  },
+  {
+   "label": "refused: no bin has a cycle",
+   "arguments": {
+    "detail_class": "G",
+    "environment": "air",
+    "thickness_mm": 20,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 400,
+      "cycles": 0
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 25,
+    "allowable_damage": 1
+   },
+   "refused": "Input refused. at least one bin must have more than zero cycles. Correct the inputs named above and call again."
   }
  ]
 }

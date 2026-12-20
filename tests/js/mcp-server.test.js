@@ -347,7 +347,7 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
   });
 });
 
-// One bad input of each kind per tool. SENTINEL never appears in a reply.
+// One bad input of each kind per tool. An out-of-range SENTINEL is named back in the refusal.
 const { SENTINEL } = require('./mcp-tools/_sentinel');
 const BAD_INPUTS = {
   sn_fatigue_life: [
@@ -371,7 +371,7 @@ const BAD_INPUTS = {
     ['resistivity out of range', a => { a.seawater_resistivity_ohm_m = SENTINEL; }, /seawater_resistivity_ohm_m: must be at most 1/],
     ['breakdown factors fall', a => { a.final_coating_breakdown_factor = 0.5; }, /must not fall from initial to mean to final/],
     ['flush dimensions on a stand-off', a => { a.anode_width_m = 0.2; }, /a stand_off anode needs anode_equivalent_radius_m/],
-    ['unknown field', a => { a.client = 'x'; }, /unknown field: use only the fields in the tool's schema/],
+    ['unknown field', a => { a.client = 'x'; }, /unknown field "client": use only the fields in the tool's schema \(component, b401_edition, /],
   ],
   decline_and_eur: [
     ['bad month', a => { a.first_month = '2020-13'; }, /first_month: must match the pattern/],
@@ -625,7 +625,10 @@ describe('tools/call refuses bad input with a clear tool error', () => {
       const text = result.content[0].text;
       expect(text.startsWith('Input refused. ')).toBe(true);
       expect(text).toMatch(pattern);
-      expect(text).not.toContain(String(SENTINEL));
+      // A number refused at the schema is named back with its unit, so that the caller can see what was read.
+      if (/: must be (at least|at most|greater than|less than)/.test(text) && JSON.stringify(args).includes(String(SENTINEL))) {
+        expect(text).toMatch(/received -?98765\.43\b/);
+      }
       expect(text).not.toMatch(/\bat \S+:\d+:\d+/); // no stack frames
     });
   }

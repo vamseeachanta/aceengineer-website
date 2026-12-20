@@ -382,7 +382,7 @@
      "y": 0.4
     }
    },
-   "refused": "Input refused. B31.3: P/(SE) above 0.385 requires special consideration (304.1.2(b)) outside this screen"
+   "refused": "Input refused. B31.3: P/(SE) above 0.385 requires special consideration (304.1.2(b)) outside this screen. Check design_pressure_mpa and b31_3.allowable_stress_mpa; a design at this ratio needs a thick-wall method. Received: design_pressure_mpa 60 MPa."
   },
   {
    "label": "B31.8 wall at or above D/6",
@@ -399,7 +399,7 @@
      "temperature_derating_factor": 1
     }
    },
-   "refused": "Input refused. B31.8: ordered wall at or above D/6 is outside this thin-wall screen"
+   "refused": "Input refused. B31.8: the ordered wall, 29.85 mm, reaches D/6 = outside_diameter_mm / 6 = 28.05 mm, which is outside this thin-wall screen. Check outside_diameter_mm, design_pressure_mpa and corrosion_allowance_mm; a real wall this thick needs a thick-wall design under the code, which this tool does not give. Received: design_pressure_mpa 10 MPa; outside_diameter_mm 168.3 mm; corrosion_allowance_mm 25 mm."
   },
   {
    "label": "B31.1 allowable stress above SMTS/3.5 (yield strength entered as S)",
@@ -432,7 +432,7 @@
      "temperature_derating_factor": 1
     }
    },
-   "refused": "Input refused. b31_1.allowable_stress_mpa exceeds SMTS/3.5, the B31.1 tensile basis"
+   "refused": "Input refused. b31_1.allowable_stress_mpa must be at most SMTS/3.5 = 118.3 MPa, the B31.1 tensile basis, received 241 MPa. Use the allowable stress from the B31.1 table for the material and temperature."
   }
  ]
 }

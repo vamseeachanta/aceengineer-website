@@ -109,18 +109,18 @@ function crossCheck(args) {
   if (!c1 && !c3 && !c4 && !c8) return 'supply at least one of b31_1, b31_3, b31_4 and b31_8';
   if ((c1 || c3) && smts === undefined) return 'smts_mpa is required with b31_1 or b31_3';
   if ((c4 || c8) && smys === undefined) return 'smys_mpa is required with b31_4 or b31_8';
-  if (smys !== undefined && smts !== undefined && exceeds(smys, smts)) return 'smys_mpa must not exceed smts_mpa';
+  if (smys !== undefined && smts !== undefined && exceeds(smys, smts)) return 'smys_mpa must not exceed smts_mpa. Check that the two strengths are not swapped and are both in MPa';
   if (c1 && exceeds(c1.allowable_stress_mpa, smts / B31_1_TENSILE_DIVISOR)) {
-    return 'b31_1.allowable_stress_mpa exceeds SMTS/3.5, the B31.1 tensile basis';
+    return `b31_1.allowable_stress_mpa must be at most SMTS/3.5 = ${(smts / B31_1_TENSILE_DIVISOR).toPrecision(4)} MPa, the B31.1 tensile basis, received ${c1.allowable_stress_mpa} MPa. Use the allowable stress from the B31.1 table for the material and temperature`;
   }
   if (c3 && exceeds(c3.allowable_stress_mpa, smts / B31_3_TENSILE_DIVISOR)) {
-    return 'b31_3.allowable_stress_mpa exceeds SMTS/3, the B31.3 tensile basis';
+    return `b31_3.allowable_stress_mpa must be at most SMTS/3 = ${(smts / B31_3_TENSILE_DIVISOR).toPrecision(4)} MPa, the B31.3 tensile basis, received ${c3.allowable_stress_mpa} MPa. Use the allowable stress from the B31.3 table for the material and temperature`;
   }
   return null;
 }
 
 function checkWall(code, nominal, d) {
-  if (atLeast(nominal, d / 6)) throw new RefusedInput(`${code}: ordered wall at or above D/6 is outside this thin-wall screen`);
+  if (atLeast(nominal, d / 6)) throw new RefusedInput(`${code}: the ordered wall, ${Number(nominal.toPrecision(4))} mm, reaches D/6 = outside_diameter_mm / 6 = ${Number((d / 6).toPrecision(4))} mm, which is outside this thin-wall screen. Check outside_diameter_mm, design_pressure_mpa and corrosion_allowance_mm; a real wall this thick needs a thick-wall design under the code, which this tool does not give`);
 }
 
 function b311(args, c) {
@@ -128,7 +128,7 @@ function b311(args, c) {
   const d = args.outside_diameter_mm;
   const sew = c.allowable_stress_mpa * c.joint_efficiency * c.weld_strength_factor;
   if (exceeds(p / (c.allowable_stress_mpa * c.joint_efficiency), SPECIAL_CONSIDERATION_RATIO)) {
-    throw new RefusedInput('B31.1: P/(SE) above 0.385 requires special consideration outside this screen');
+    throw new RefusedInput('B31.1: P/(SE) above 0.385 requires special consideration outside this screen. Check design_pressure_mpa and b31_1.allowable_stress_mpa; a design at this ratio needs a thick-wall method');
   }
   const t = (p * d) / (2 * (sew + p * c.y));
   const minimum = t + args.corrosion_allowance_mm;
@@ -147,7 +147,7 @@ function b313(args, c) {
   const p = args.design_pressure_mpa;
   const d = args.outside_diameter_mm;
   if (exceeds(p / (c.allowable_stress_mpa * c.quality_factor), SPECIAL_CONSIDERATION_RATIO)) {
-    throw new RefusedInput('B31.3: P/(SE) above 0.385 requires special consideration (304.1.2(b)) outside this screen');
+    throw new RefusedInput('B31.3: P/(SE) above 0.385 requires special consideration (304.1.2(b)) outside this screen. Check design_pressure_mpa and b31_3.allowable_stress_mpa; a design at this ratio needs a thick-wall method');
   }
   const t = (p * d) / (2 * (c.allowable_stress_mpa * c.quality_factor * c.weld_strength_factor + p * c.y));
   const minimum = t + args.corrosion_allowance_mm;

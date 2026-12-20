@@ -180,7 +180,7 @@
     "wall_thickness_m": 0.0127,
     "smys_mpa": 448.16
    },
-   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m"
+   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m. Received: outside_diameter_m 0.0254 m; wall_thickness_m 0.0127 m. Correct the inputs named above and call again."
   }
  ]
 }

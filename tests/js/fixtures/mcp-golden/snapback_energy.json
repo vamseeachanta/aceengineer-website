@@ -54,7 +54,7 @@
     "line_mbl_t": 200,
     "elongation_at_break_percent": 20
    },
-   "refused": "Input refused. line_load_t must be at most line_mbl_t"
+   "refused": "Input refused. line_load_t must be at most line_mbl_t. Received: line_load_t 210 tonnes-force; line_mbl_t 200 tonnes-force. Correct the inputs named above and call again."
   }
  ]
 }

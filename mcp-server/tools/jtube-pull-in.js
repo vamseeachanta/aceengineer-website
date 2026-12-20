@@ -111,6 +111,20 @@ const unitChecks = [
     hint: 'A stress in ksi must be multiplied by 6.895 and in psi divided by 145.',
   },
   {
+    // Inclinations are read from the horizontal. A J-tube rises from a bellmouth near the seabed to a vertical top, so a path that
+    // ends far flatter than it starts suggests angles measured from the vertical.
+    ordinary: 'the last inclination of the path at least the first, or at least 45 degrees',
+    relation: args => {
+      const all = angles(args);
+      const [first, last] = [all[0], all[all.length - 1]];
+      return last < 45 && first - last > 45
+        ? `Check the reference line of path inclinations. They are read in degrees above horizontal, and the path ends at ${plain(last)} degrees, `
+          + `${plain(first - last)} degrees flatter than it starts (${plain(first)} degrees); a J-tube ordinarily rises from the bellmouth to about 90 degrees at the top. `
+          + 'An angle from vertical must be subtracted from 90.'
+        : null;
+    },
+  },
+  {
     ordinary: 'at least one inclination above 3.2 degrees',
     relation: args => {
       const largest = Math.max(...angles(args).map(Math.abs));
@@ -147,7 +161,7 @@ function crossCheck(args) {
     const extra = Object.keys(segment).find(field => field !== 'kind' && !wanted.includes(field));
     if (extra) return `path.${i}.${extra}: not a field of a ${segment.kind}`;
     if (segment.kind === 'bend' && segment.start_inclination_deg === segment.end_inclination_deg) return `path.${i}: a bend must turn through an angle`;
-    if (segment.kind === 'bend' && args.radial_clearance_m >= segment.radius_m) return `radial_clearance_m must be less than path.${i}.radius_m`;
+    if (segment.kind === 'bend' && args.radial_clearance_m >= segment.radius_m) return `radial_clearance_m must be less than path.${i}.radius_m, ${segment.radius_m} m. Check that radius_m is a radius, not a diameter, and that both are in m`;
   }
   for (const [i, section] of args.line.entries()) {
     const given = PRODUCT_FIELDS.filter(field => field in section);
@@ -169,7 +183,7 @@ function readPath(path) {
   });
   for (let i = 1; i < segments.length; i += 1) {
     if (Math.abs(segments[i].start - segments[i - 1].end) > KINK_TOLERANCE_RAD) {
-      throw new RefusedInput(`path: the inclinations of pieces ${i - 1} and ${i} differ where they meet. The line is modelled as a string, which cannot carry a point bend`);
+      throw new RefusedInput(`path: the inclinations of pieces ${i - 1} and ${i} differ where they meet (${(segments[i - 1].end * DEG_PER_RAD).toPrecision(4)} and ${(segments[i].start * DEG_PER_RAD).toPrecision(4)} degrees above horizontal). The line is modelled as a string, which cannot carry a point bend. Make them equal, or put a bend between them`);
     }
   }
   return segments;
@@ -291,7 +305,7 @@ function compute(args) {
   const segments = readPath(args.path);
   const pathLength = fsum(segments.map(s => s.length));
   if (fsum(args.line.map(s => s.length_m)) < pathLength * (1 - 1e-12)) {
-    throw new RefusedInput('line: the sections must fill the J-tube path from the bellmouth to the top');
+    throw new RefusedInput(`line: the sections must fill the J-tube path from the bellmouth to the top: their lengths add to ${Number(fsum(args.line.map(s => s.length_m)).toPrecision(6))} m and the path is ${Number(pathLength.toPrecision(6))} m long. Lengthen the line sections`);
   }
   let tension = args.back_tension_kn;
   let weightTotal = 0;
@@ -331,7 +345,7 @@ function compute(args) {
       };
     }
     if (low < -1e-9) {
-      throw new RefusedInput(`path.${index}: the line would have to carry compression there. It is modelled as a string, which carries tension only`);
+      throw new RefusedInput(`path.${index}: the line would have to carry compression there. It is modelled as a string, which carries tension only. Increase back_tension_kn, or check the inclinations and submerged weights of the path and line`);
     }
     weightTotal += weight * rise;
     riseTotal += rise;

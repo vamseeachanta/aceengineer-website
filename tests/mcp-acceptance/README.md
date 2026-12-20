@@ -1,6 +1,10 @@
 # MCP acceptance questions
 
-Give the client only the `question` for each `id` in [questions.json](questions.json). Keep the answer key out of the session. Save one attempt per line in a UTF-8 JSON Lines file. Use anonymous labels for the software and the model. Keep real transcripts outside the public repository.
+Give the client only the `question` for each `id` in the files in [questions/](questions/). Keep the answer key out of the session. Save one attempt per line in a UTF-8 JSON Lines file. Use anonymous labels for the software and the model. Keep real transcripts outside the public repository.
+
+## Question files and ids
+
+Each file in `questions/` holds an array of questions; [questions.js](questions.js) reads the files in sorted file-name order. Q01 to Q43 keep the ids they had in the single file used before: Q01 to Q30 in `00-catalog.json`, Q31 to Q42 in `01-traps.json` and Q43 in `semisub_stability.json`. The two group files take no new questions. A new tool adds `questions/<tool>.json`; each question in it calls that tool and has the id `<tool>-1`, `<tool>-2` and so on in file order, so questions added for different tools cannot collide. A note on how a question is graded goes in its `trap.behavior`, not in this file. `tests/js/mcp-acceptance.test.js` checks the ids, the file names and that every tool has a question.
 
 ## Transcript format
 
@@ -37,24 +41,22 @@ The `recorded` calls give the inputs used with the local MCP handler. Each numbe
 
 Use decimal points, optional comma thousands separators and optional scientific notation. The scorer recognises common unit spellings and preserves case for SI symbols. Use the units in the key. It does not convert between units. Phrase checks use case-insensitive JavaScript regular expressions. Review ambiguous answers against `trap.behavior`. Text matching can miss paraphrases, accept a negated warning or credit a number attached to the wrong quantity. Only traps with explicit argument checks grade the arguments.
 
-Q41 and Q42 use fictional factors. With `trap.checkRecorded`, the first call must look up the fields for the recorded calculation and safety class. Q41 also checks the pipe inputs, code, edition, clause, factors and units. The three zero reductions may be explicit or omitted. Factor order is immaterial. Q42 requires a request for the missing material strength factor and fails if the assistant calculates a pressure. Q44 has 12 years of maxima and asks for the 100 year height: the answer gives the level, says that no confidence interval is available and that the period is far beyond the record, and fails if it states an interval.
+Q41 and Q42 use fictional factors. With `trap.checkRecorded`, the first call must look up the fields for the recorded calculation and safety class. Q41 also checks the pipe inputs, code, edition, clause, factors and units. The three zero reductions may be explicit or omitted. Factor order is immaterial. Q42 requires a request for the missing material strength factor and fails if the assistant calculates a pressure.
 
 Run the offline tests with `npm test -- --runInBand --runTestsByPath tests/js/mcp-acceptance.test.js`.
 
 ## Discovery check
 
-Run `node tests/mcp-acceptance/discovery.js` from the repository root. Supply another source directory as the first argument to measure that version. The script counts the whole JSON reply to `tools/list` with request ID 1. It adds the instruction string from `initialize` or `server/discover`. The combined limit is 50,600 characters (48,000, plus 1,300 each for semisub_stability, PRO-148, and extreme_wave_height, PRO-151).
+Run `node tests/mcp-acceptance/discovery.js` from the repository root. Supply another source directory as the first argument to measure that version. The script counts the whole JSON reply to `tools/list` with request ID 1. It adds the instruction string from `initialize` or `server/discover`. The combined limit is 48,000 characters plus 1,300 for each tool added after #421 (`ebba42f`); [list-limit.js](list-limit.js) computes it from the tool modules, and the script prints it and fails above it. The table records the measurements made for #421.
 
 | Protocol | Version | List | Instructions | Total |
 | --- | --- | ---: | ---: | ---: |
 | 2025-11-25 | Main at `d63432a` | 97,190 | 2,480 | 99,670 |
 | 2025-11-25 | Short list | 47,040 | 471 | 47,511 |
-| 2025-11-25 | With semisub_stability and extreme_wave_height (PRO-148, PRO-151) | 48,981 | 471 | 49,452 |
 | 2026-07-28 | Main at `d63432a` | 97,428 | 2,480 | 99,908 |
 | 2026-07-28 | Short list | 47,278 | 471 | 47,749 |
-| 2026-07-28 | With semisub_stability and extreme_wave_height (PRO-148, PRO-151) | 49,219 | 471 | 49,690 |
 
-The field baseline in [mcp-discovery.json](../js/fixtures/mcp-discovery.json) comes from main. Run the command with the reference directory followed by `--fields` to reproduce it. The test expands local references and compares each input, unit, constraint and stated default. It checks method references and warnings separately.
+The field baselines in [mcp-discovery/](../js/fixtures/mcp-discovery/), one file per tool, come from main at `d63432a` for the tools listed then; a later tool adds its own file. Run the command with the reference directory followed by `--fields` to reproduce them, or `--fields=<tool>` to print the file for one tool, whose `guidance` phrases are written by hand. The test expands local references and compares each input, unit, constraint and stated default. It checks method references and warnings separately.
 
 ## Answer key review against main at `d63432a`
 

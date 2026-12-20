@@ -1,0 +1,57 @@
+"""Parity adapter for the `sea_state_response` MCP tool: tool arguments -> digitalmodel -> Node result keys."""
+
+from __future__ import annotations
+
+import math
+
+
+def sea_state_response(a):
+    import numpy as np
+
+    from digitalmodel.hydrodynamics.seakeeping import (
+        SPECTRUM_STEP_PER_PEAK,
+        compute_response_spectrum,
+        significant_amplitude,
+        spectral_moments,
+    )
+    from digitalmodel.hydrodynamics.wave_spectra import WaveSpectra
+    from digitalmodel.orcawave.motion_statistics import ResponseSpectrum, short_term_statistics
+
+    # unit: the table gives periods (s); digitalmodel reads frequencies (rad/s), ascending.
+    rows = sorted(a["rao"], key=lambda r: -r["period_s"])
+    rao_freqs = np.array([2.0 * math.pi / r["period_s"] for r in rows])
+    rao_amps = np.array([float(r["amplitude"]) for r in rows])
+    hs, tp = a["hs_m"], a["tp_s"]
+
+    # The spectrum grid of seakeeping.operability_analysis for one sea state: the RAO band, a step of at most
+    # SPECTRUM_STEP_PER_PEAK of the peak frequency (lines copied from that function, not arithmetic on a result).
+    freq_min, freq_max = float(rao_freqs[0]), float(rao_freqs[-1])
+    step = SPECTRUM_STEP_PER_PEAK * 2.0 * math.pi / tp
+    n_points = max(len(rao_freqs), math.ceil((freq_max - freq_min) / step) + 1)
+    ws = WaveSpectra()
+    if a["spectrum"] == "jonswap":
+        omega, s_wave = ws.jonswap(hs=hs, tp=tp, gamma=a["gamma"], freq_min=freq_min, freq_max=freq_max, n_points=n_points)
+    else:
+        omega, s_wave = ws.pierson_moskowitz(hs=hs, tp=tp, freq_min=freq_min, freq_max=freq_max, n_points=n_points)
+    # Union of both grids, both factors interpolated linearly by frequency (operability_analysis).
+    grid = np.union1d(omega, rao_freqs)
+    rao_on_grid = np.interp(grid, rao_freqs, rao_amps)
+    s_on_grid = np.interp(grid, omega, s_wave)
+
+    s_resp = compute_response_spectrum(rao_on_grid, s_on_grid)
+    m = spectral_moments(grid, s_resp, orders=[0, 2, 4])
+    stats = short_term_statistics(
+        ResponseSpectrum(frequencies=grid.tolist(), spectral_density=s_resp.tolist(), m0=m[0], m2=m[2], m4=m[4]),
+        duration_s=a["exposure_hours"] * 3600.0,
+    )
+    return {
+        "response_m0": m[0],
+        "response_m2": m[2],
+        "significant_amplitude": significant_amplitude(m[0]),
+        "significant_double_amplitude": stats.significant_double_amplitude,
+        "rms": stats.rms,
+        "response_period_tz_s": stats.mean_zero_crossing_period,
+        "most_probable_largest": stats.most_probable_maximum,
+        "expected_largest": stats.expected_maximum,
+        "bandwidth_epsilon": stats.spectral_bandwidth,
+    }

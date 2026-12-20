@@ -34,8 +34,12 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `basis`, and its verdict fields in `verdicts`. Prefer a `relation` between inputs to a narrower range: a load
   against the other load, the weight or the pipe capacity sees a slip that leaves the value in its range.
   Ordinary engineering values must pass without a warning. Where a value is ordinary in two units, use
-  `otherReading`: the reply states both readings in `assumptions` and withholds nothing. Every reply repeats the
-  checked values with their units.
+  `otherReading`: the reply states both readings in `assumptions` and withholds nothing. Where a value outside the
+  range can be real, word the warning as a question and give the result for both readings (`hint` as a function);
+  `holds` keeps a pass that is the same in both. A check with a `rule` also adds the unit to a refusal. Every reply
+  repeats every number given, with the unit in the square brackets of its schema description, so each numeric input
+  needs one (`[dimensionless]` for a plain number).
+- Input names: `aliases` maps an earlier input name to the documented one. Both work, and the reply shows the documented name.
 - Limits: 64 KiB per request and a maximum JSON nesting depth of 10. Each function
   instance allows 300 anonymous POSTs per minute per IPv4 address or IPv6 /64
   (`MCP_RATE_LIMIT_ANON`) and 3,000 per minute per API key (`MCP_RATE_LIMIT_KEY`).

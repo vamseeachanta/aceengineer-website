@@ -27,7 +27,7 @@ const inputSchema = {
     embedded_length_m: { type: 'number', minimum: 10, maximum: 100, description: 'Embedded length L [m]' },
     undrained_shear_strength_kpa: { type: 'number', minimum: 10, maximum: 200, description: 'Undrained shear strength Su of the clay layer [kPa], one value for shaft and tip' },
     effective_overburden_kpa: { type: 'number', minimum: 10, maximum: 500, description: "Effective vertical overburden stress sigma_v' representative of the shaft [kPa], for example at mid-depth" },
-    bearing_capacity_factor: { type: 'number', minimum: 5, maximum: 12, description: 'End bearing factor Nc. Default 9' },
+    bearing_capacity_factor: { type: 'number', minimum: 5, maximum: 12, description: 'End bearing factor Nc [dimensionless]. Default 9' },
     wall_thickness_m: {
       type: 'number', minimum: 0.001, maximum: 0.25,
       description: 'Wall thickness at the tip of an open-ended pile [m], less than half the diameter. The tool then compares the '

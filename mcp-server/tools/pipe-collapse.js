@@ -99,7 +99,9 @@ function compute(args) {
       note: 'Equations and collapse factors checked against the 2009 edition. Later editions were not checked.',
     }],
     assumptions: [
-      'The pipe is circular with uniform wall thickness. The calculation excludes ovality and applies no design factor.',
+      'The pipe is circular with uniform wall thickness. The calculation excludes ovality. '
+        + (checked ? `collapse_pressure_mpa has no design factor. allowable_pressure_mpa is that pressure times the collapse factor ${COLLAPSE_FACTORS[args.manufacturing]}.`
+          : 'No design factor is applied.'),
       'The calculation uses the supplied dimensions and material properties without deductions or derating.',
       checked
         ? 'The check is p_water <= f_o × p_c with no ovality, as digitalmodel api_external_collapse_check gives it '
@@ -108,7 +110,7 @@ function compute(args) {
         : 'Give manufacturing and water_depth_m together to add the collapse check at that depth. There is no default.',
     ],
     validity_range: [
-      'Steel pipe with D > 2t under external pressure alone. This screen does not establish allowable pressure or assess combined loads.',
+      `Steel pipe with D > 2t under external pressure alone. This screen does not assess combined loads${checked ? '' : ' or establish allowable pressure'}.`,
       'Tool limits are 0.01 to 5 m outside diameter, 0.001 to 0.25 m wall thickness, '
         + '1 to 2000 MPa SMYS, 100000 to 300000 MPa for E and 0 <= ν < 0.5. '
         + 'The optional check accepts 0 to 4000 m water depth and only E = 207000 MPa with ν = 0.3.',
@@ -124,7 +126,7 @@ module.exports = {
     'Screen the unfactored external collapse pressure of steel pipe in MPa using the digitalmodel implementation of '
     + 'API RP 1111 Equation (10). Returns D/t and the yield and elastic collapse pressures. '
     + 'Excludes ovality. Optional: give manufacturing (seamless, ERW or DSAW) and water_depth_m together to add the '
-    + 'allowable pressure, utilisation and PASS or FAIL. There is no default: ask the user '
+    + 'allowable pressure (collapse factor 0.7 or 0.6), utilisation and PASS or FAIL. There is no default: ask the user '
     + 'how the pipe was made. '
     + 'Supply diameter and wall thickness in m, SMYS and elastic modulus in MPa, and the Poisson ratio. Screening '
     + 'result only. '

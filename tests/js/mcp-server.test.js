@@ -254,8 +254,8 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
       expect(scatter.properties[key].description).toContain(`[${unit}]`);
     }
     const schema = tools.find(t => t.name === 'mooring_catenary').inputSchema;
-    expect(schema.required).toEqual(['H', 'height', 'length', 'weight']);
-    for (const [key, unit] of Object.entries({ H: 'kN', height: 'm', length: 'm', weight: 'kg/m' })) {
+    expect(schema.required).toEqual(['horizontal_tension_kn', 'height_m', 'length_m', 'submerged_weight_kg_per_m']);
+    for (const [key, unit] of Object.entries({ horizontal_tension_kn: 'kN', height_m: 'm', length_m: 'm', submerged_weight_kg_per_m: 'kg/m' })) {
       expect(schema.properties[key].description).toContain(`[${unit}]`);
     }
   });
@@ -452,20 +452,20 @@ const BAD_INPUTS = {
     ['text density', a => { a.water_density_kg_m3 = '1025'; }, /water_density_kg_m3: must be a number/],
   ],
   mooring_catenary: [
-    ['missing length', a => { delete a.length; }, /length: field required/],
+    ['missing length', a => { delete a.length_m; }, /length_m: field required/],
     ['extra field', a => { a.stiffness = 1; }, /unknown field/],
-    ['text tension', a => { a.H = '500'; }, /H: must be a number/],
-    ['zero tension', a => { a.H = 0; }, /H: must be at least/],
-    ['excessive tension', a => { a.H = 1e6; }, /H: must be at most/],
-    ['zero span', a => { a.height = 0; }, /height: must be at least/],
-    ['excessive span', a => { a.height = SENTINEL; }, /height: must be at most/],
-    ['negative length', a => { a.length = -1; }, /length: must be at least/],
-    ['excessive length', a => { a.length = SENTINEL; }, /length: must be at most/],
-    ['length equals height', a => { a.length = a.height; }, /length must exceed height/],
-    ['too short for touchdown', a => { a.length = 125; }, /length must be at least the suspended arc length/],
-    ['buoyant line', a => { a.weight = -10; }, /weight: must be at least/],
-    ['weight below 1e-6 kN/m', a => { a.weight = 0.0001; }, /weight: must be at least/],
-    ['excessive weight', a => { a.weight = SENTINEL; }, /weight: must be at most/],
+    ['text tension', a => { a.horizontal_tension_kn = '500'; }, /horizontal_tension_kn: must be a number/],
+    ['zero tension', a => { a.horizontal_tension_kn = 0; }, /horizontal_tension_kn: must be at least/],
+    ['excessive tension', a => { a.horizontal_tension_kn = 1e6; }, /horizontal_tension_kn: must be at most/],
+    ['zero span', a => { a.height_m = 0; }, /height_m: must be at least/],
+    ['excessive span', a => { a.height_m = SENTINEL; }, /height_m: must be at most/],
+    ['negative length', a => { a.length_m = -1; }, /length_m: must be at least/],
+    ['excessive length', a => { a.length_m = SENTINEL; }, /length_m: must be at most/],
+    ['length equals height', a => { a.length_m = a.height_m; }, /length_m must exceed height_m/],
+    ['too short for touchdown', a => { a.length_m = 125; }, /length_m must be at least the suspended arc length/],
+    ['buoyant line', a => { a.submerged_weight_kg_per_m = -10; }, /submerged_weight_kg_per_m: must be at least/],
+    ['weight below 1e-6 kN/m', a => { a.submerged_weight_kg_per_m = 0.0001; }, /submerged_weight_kg_per_m: must be at least/],
+    ['excessive weight', a => { a.submerged_weight_kg_per_m = SENTINEL; }, /submerged_weight_kg_per_m: must be at most/],
   ],
   scatter_workability: [
     ['missing limits', a => { delete a.limits; }, /limits: field required/],
@@ -635,7 +635,7 @@ describe('tools/call refuses bad input with a clear tool error', () => {
     ['pipe_collapse', 'youngs_modulus_mpa'],
     ['corrosion_capacity', 'defect_depth_in'],
     ['submerged_pipe_weight', 'outside_diameter_m'],
-    ['mooring_catenary', 'H'],
+    ['mooring_catenary', 'horizontal_tension_kn'],
     ['scatter_workability', 'limits'],
     ['stability_weight', 'gamma_sc'],
     ['sling_tension', 'load_kn'],
@@ -827,8 +827,8 @@ describe('result envelope', () => {
 
   test('mooring_catenary refuses non-finite arithmetic even when called directly', () => {
     const tool = TOOLS.find(t => t.name === 'mooring_catenary');
-    expect(() => tool.compute({ ...tool.example, H: NaN })).toThrow(/numeric range/);
-    expect(() => tool.compute({ ...tool.example, height: 1e200 })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, horizontal_tension_kn: NaN })).toThrow(/numeric range/);
+    expect(() => tool.compute({ ...tool.example, height_m: 1e200 })).toThrow(/numeric range/);
   });
 
   test.each([500, 5000])('mooring_catenary refuses loss of reach precision at %i kN', H => {
@@ -1379,6 +1379,14 @@ describe('deployment and client configuration files', () => {
     expect(html).toContain('on a steel structure');
     expect(html).toContain('monthly average oil rates (bbl/day)');
     expect(html.indexOf('id="examples"')).toBeGreaterThan(html.indexOf('OpenAI Codex CLI'));
+    // The test question and its answer are the sling example (issue #413).
+    expect(html).toMatch(/id="test">Test question<\/h2>[\s\S]*centered 100 kN load at 30 degrees from vertical[\s\S]*<strong>57\.735 kN<\/strong>/);
+    const sling = TOOLS.find(t => t.name === 'sling_tension');
+    expect(sling.example).toEqual({ load_kn: 100, angle_from_vertical_deg: 30 });
+    expect(sling.compute(sling.example).result.tension_per_leg_kn.toFixed(3)).toBe('57.735');
+    for (const [page, href] of [['index.html', 'mcp/'], ['engineering.html', 'mcp/'], ['calculators/index.html', '../mcp/']]) {
+      expect(fs.readFileSync(path.join(ROOT, 'content', page), 'utf8')).toContain(`<a href="${href}">Engineering tools for Claude, ChatGPT and Codex</a>`);
+    }
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);
     const count = numberWord(TOOLS.length);

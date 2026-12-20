@@ -4,6 +4,8 @@ Units: the effective tension is read in kN. `pass_fail` is `CHECK_UNITS` when th
 
 `pipe_combined_loading` checks net internal pressure with effective tension under API RP 1111 (2009) Section 4.3.1.2, Equation (8). Supply `outside_diameter_m`, `wall_thickness_m`, `smys_mpa`, `smts_mpa`, `internal_pressure_mpa`, `external_pressure_mpa`, `effective_tension_kn` and `load_condition` (`operational` 0.90, `extreme` 0.96, `hydrotest` 0.96). The equation has no bending term, so bending is not an input. Net external pressure is refused. The burst and tension limits of Sections 4.3.1 and 4.3.1.1 are separate checks.
 
+Pressure in ksi: when `internal_pressure_mpa` is at most 15 MPa and uses less than 20 % of the limit, the reply asks whether it is in ksi and gives the utilisation for both readings.
+
 Prompt:
 
 > Check a pipe for combined internal pressure and tension under operational loads. It has an outside diameter of 0.32385 m, a wall of 0.0127 m, SMYS of 448.16 MPa and SMTS of 530.9 MPa. The internal pressure is 20 MPa, the external pressure is 0 MPa and the effective tension is 500 kN.

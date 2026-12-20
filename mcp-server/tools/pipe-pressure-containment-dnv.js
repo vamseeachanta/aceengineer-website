@@ -6,7 +6,7 @@
 // The system pressure test in class low is digitalmodel dnv_containment_resistance_factor.
 const { SITE, RefusedInput, followsEdition } = require('./common');
 const { atMost, below } = require('../limits');
-const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure } = require('../unit-check');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure, pressureInKsi } = require('../unit-check');
 
 const GAMMA_SC = { low: 1.046, normal: 1.138, high: 1.308 };
 // DNV-OS-F101 (2013) Table 5-3 note 2: in class low the system pressure test, 3 % above the incidental pressure, governs.
@@ -56,6 +56,9 @@ function crossCheck(args) {
 
 const unitChecks = [
   PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure('design_pressure_mpa'),
+  pressureInKsi({
+    field: 'design_pressure_mpa', use: r => r.design_pressure_to_maop, of: 'the MAOP', compute, verdict: ['design_pressure_within_maop', true],
+  }),
   {
     field: 'fabrication_tolerance_pct', unit: 'percent', low: 1, high: 20,
     basis: 'mill tolerances on wall thickness are ordinarily 5 to 15 %',

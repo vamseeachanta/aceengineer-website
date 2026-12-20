@@ -1,14 +1,14 @@
 {
  "tool": "mooring_catenary",
- "review_basis": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans. submerged_weight_kn_per_m is the weight converted by hand (kg/m x 9.81 / 1000); digitalmodel does not return it. The warning applies above 700 kg/m: studless chain weighs about 0.0199 d^2 kg/m in air (d in mm; digitalmodel data/marine_engineering/aqwa/chain.csv, mass after OrcaFlex help), about 0.0173 d^2 submerged, so 200 mm chain is about 692 kg/m. The two 84 mm chain cases (issue #372, added 2026-12-19) were generated from digitalmodel main ae8ad2054fa38b4211fb9f009ca659abe693117a through scripts/mcp-parity/adapters/mooring_catenary.py. The case at exactly 700 kg/m (not warned) was added from the branch for issue #372 at digitalmodel ae8ad2054fa38b4211fb9f009ca659abe693117a; its fields are solve_catenary output, the same as in the other cases.",
+ "review_basis": "Generated 2026-12-14 from digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 74f0549c19b9aaae60619e021151ea3b3c68b1da957580a3c242a4ae5c0fcb1c). The input names carry their units since issue #413; the earlier names H, height, length and weight give the same results. All nine result fields come directly from Python with units added to the keys. Cases A and B follow tests/subsea/mooring_analysis/test_catenary_geometry.py. LibreTexts §19.3 gives the geometry from the lowest point. The solver uses that point as touchdown and converts submerged weight from kg/m to kN/m with g = 9.81 m/s2. The tool refuses a line shorter than the suspended arc. Python reports zero grounded length in that case. The tool also checks reach against a * asinh(s/a) to detect loss of precision in acosh(1 + z/a) for very shallow spans. submerged_weight_kn_per_m is the weight converted by hand (kg/m x 9.81 / 1000); digitalmodel does not return it. The warning applies above 700 kg/m: studless chain weighs about 0.0199 d^2 kg/m in air (d in mm; digitalmodel data/marine_engineering/aqwa/chain.csv, mass after OrcaFlex help), about 0.0173 d^2 submerged, so 200 mm chain is about 692 kg/m. The two 84 mm chain cases (issue #372, added 2026-12-19) were generated from digitalmodel main ae8ad2054fa38b4211fb9f009ca659abe693117a through scripts/mcp-parity/adapters/mooring_catenary.py. The case at exactly 700 kg/m (not warned) was added from the branch for issue #372 at digitalmodel ae8ad2054fa38b4211fb9f009ca659abe693117a; its fields are solve_catenary output, the same as in the other cases.",
  "cases": [
   {
    "label": "84 mm studless chain, 122.06 kg/m submerged (issue #372)",
    "arguments": {
-    "H": 900,
-    "height": 120,
-    "length": 900,
-    "weight": 122.06
+    "horizontal_tension_kn": 900,
+    "height_m": 120,
+    "length_m": 900,
+    "submerged_weight_kg_per_m": 122.06
    },
    "outcome": {
     "result": {
@@ -32,10 +32,10 @@
   {
    "label": "digitalmodel closed form A, 60 degree fairlead angle",
    "arguments": {
-    "H": 981,
-    "height": 100,
-    "length": 500,
-    "weight": 1000
+    "horizontal_tension_kn": 981,
+    "height_m": 100,
+    "length_m": 500,
+    "submerged_weight_kg_per_m": 1000
    },
    "outcome": {
     "result": {
@@ -61,10 +61,10 @@
   {
    "label": "digitalmodel closed form B, 150 m suspended",
    "arguments": {
-    "H": 1962,
-    "height": 50,
-    "length": 500,
-    "weight": 1000
+    "horizontal_tension_kn": 1962,
+    "height_m": 50,
+    "length_m": 500,
+    "submerged_weight_kg_per_m": 1000
    },
    "outcome": {
     "result": {
@@ -90,10 +90,10 @@
   {
    "label": "line length equals the suspended arc",
    "arguments": {
-    "H": 1962,
-    "height": 50,
-    "length": 150,
-    "weight": 1000
+    "horizontal_tension_kn": 1962,
+    "height_m": 50,
+    "length_m": 150,
+    "submerged_weight_kg_per_m": 1000
    },
    "outcome": {
     "result": {
@@ -119,10 +119,10 @@
   {
    "label": "100 kg/m submerged weight",
    "arguments": {
-    "H": 500,
-    "height": 100,
-    "length": 500,
-    "weight": 100
+    "horizontal_tension_kn": 500,
+    "height_m": 100,
+    "length_m": 500,
+    "submerged_weight_kg_per_m": 100
    },
    "outcome": {
     "result": {
@@ -146,10 +146,10 @@
   {
    "label": "lower weight limit of 1e-6 kN/m",
    "arguments": {
-    "H": 0.001,
-    "height": 1,
-    "length": 50,
-    "weight": 0.00010193679918450561
+    "horizontal_tension_kn": 0.001,
+    "height_m": 1,
+    "length_m": 50,
+    "submerged_weight_kg_per_m": 0.00010193679918450561
    },
    "outcome": {
     "result": {
@@ -165,8 +165,8 @@
      "submerged_weight_kn_per_m": 1e-06
     },
     "warnings": [
-     "Check the unit of H. It is read in kN, and the value, read as 0.001 kN, is below the ordinary range of 1 to 20000 kN (the strongest mooring chains break at about 35,000 kN and work at less than 60 % of that). A tension in N must be divided by 1000 and in tonnes-force multiplied by 9.81.",
-     "Check the unit of weight. It is read in kg/m, and the value, read as 0.0001019368 kg/m, is below the ordinary range of 0.5 to 700 kg/m (polyester rope of 100 mm is about 2 kg/m in water and 200 mm studless chain about 692 kg/m). A weight in kN/m must be multiplied by 102 and in t/m by 1000."
+     "Check the unit of horizontal_tension_kn. It is read in kN, and the value, read as 0.001 kN, is below the ordinary range of 1 to 20000 kN (the strongest mooring chains break at about 35,000 kN and work at less than 60 % of that). A tension in N must be divided by 1000 and in tonnes-force multiplied by 9.81.",
+     "Check the unit of submerged_weight_kg_per_m. It is read in kg/m, and the value, read as 0.0001019368 kg/m, is below the ordinary range of 0.5 to 700 kg/m (polyester rope of 100 mm is about 2 kg/m in water and 200 mm studless chain about 692 kg/m). A weight in kN/m must be multiplied by 102 and in t/m by 1000."
     ],
     "references": [
      "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
@@ -176,10 +176,10 @@
   {
    "label": "84 mm studless chain, 1,197 N/m typed as kg/m (issue #372)",
    "arguments": {
-    "H": 900,
-    "height": 120,
-    "length": 900,
-    "weight": 1197
+    "horizontal_tension_kn": 900,
+    "height_m": 120,
+    "length_m": 900,
+    "submerged_weight_kg_per_m": 1197
    },
    "outcome": {
     "result": {
@@ -205,10 +205,10 @@
   {
    "label": "700 kg/m threshold itself, no warning",
    "arguments": {
-    "H": 500,
-    "height": 100,
-    "length": 500,
-    "weight": 700
+    "horizontal_tension_kn": 500,
+    "height_m": 100,
+    "length_m": 500,
+    "submerged_weight_kg_per_m": 700
    },
    "outcome": {
     "result": {
@@ -232,12 +232,12 @@
   {
    "label": "refused: line 1.3e-6 (relative) shorter than the suspended arc",
    "arguments": {
-    "H": 1962,
-    "height": 50,
-    "length": 149.9998,
-    "weight": 1000
+    "horizontal_tension_kn": 1962,
+    "height_m": 50,
+    "length_m": 149.9998,
+    "submerged_weight_kg_per_m": 1000
    },
-   "refused": "Input refused. length must be at least the suspended arc length for the given H, height and weight"
+   "refused": "Input refused. length_m must be at least the suspended arc length for the given tension, height and weight"
   }
  ]
 }

@@ -93,7 +93,11 @@ The command checks the result digest and any recorded decision before writing a 
 
 Open the HTML locally and print at 100% on A4 or Letter with browser headers and footers off. The first page gives the answer, edition, inputs, results and warnings. The second gives the method, limits, sources and review. It shows any recorded changes beside the original values. Check the print preview for long review notes.
 
-Tables show measurements to four significant figures. The verdict uses the original values. The report works through pressure containment, S–N fatigue and two-leg sling tension. For fatigue it works one stress range on each occupied slope and sums damage across all occupied ranges. Other tools give the method without worked steps.
+The report uses the saved verdict. A refused call cannot produce a report. If the tool withholds a verdict, check the input units. Tables normally show four significant figures. A failed ratio close to one shows extra digits so you can see which side of the limit it falls on.
+
+If you supplied code values, the first page lists them with their units and the edition you stated. AceEngineer did not check them against the standard. The answer and worked steps use those values. The embedded reply keeps both the supplied and reference results.
+
+The report works through pressure containment, S–N fatigue and two-leg sling tension. For fatigue it works one stress range on each occupied slope and sums damage across all occupied ranges. Other tools give the method without worked steps.
 
 Long series are summarised on paper. The complete saved result, including the review block, is embedded as hidden text in the HTML element with ID `result-data`. The same digest check applies to the JSON extracted from that element. Handwritten notes stay on the paper copy.
 

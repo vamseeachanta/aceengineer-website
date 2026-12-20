@@ -40,6 +40,9 @@ function readEnvelope(text) {
   let value;
   try {
     value = JSON.parse(text.replace(/^\uFEFF/, ''));
+    if (value?.error || value?.isError || value?.result?.isError) {
+      throw new CheckError('The tool refused the call or returned an error. Save a successful reply.');
+    }
     if (isObject(value) && isObject(value.result) && Array.isArray(value.result.content)) value = value.result;
     if (isObject(value) && isObject(value.structuredContent)) {
       const copy = value.content?.[0]?.text;

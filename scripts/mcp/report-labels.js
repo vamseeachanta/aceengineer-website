@@ -22,6 +22,10 @@ const labels = {
   t1_m: ['Minimum wall after corrosion', 't_1', 'm'],
   f_cb_mpa: ['Characteristic burst strength', 'f_cb', 'MPa'],
   gamma_sc: ['Safety class factor', 'γ_SC'],
+  gamma_m: ['Material resistance factor', 'γ_m'],
+  gamma_inc: ['Incidental pressure factor', 'γ_inc'],
+  alpha_u: ['Material strength factor', 'α_U'],
+  system_pressure_test_factor: ['System pressure test factor', 'k_test'],
   resistance_factor: ['Governing resistance factor', 'k'],
   governing_limit: ['Governing criterion'],
   design_pressure_to_maop: ['Design pressure ratio', 'p_d/MAOP'],
@@ -449,7 +453,7 @@ const labels = {
   remaining_bbl: ['Remaining oil recovery', 'N_r', 'bbl'],
   economic_limit_reached: ['Economic limit reached'],
   months_to_economic_limit: ['Time to economic limit', 'T_lim', 'months'],
-  forecast: ['Production forecast'], forecast_month: ['Forecast month'],
+  forecast: ['Production forecast'], forecast_month: ['Forecast month', 'n', 'months'],
   oil_rate_bopd: ['Oil rate', 'q', 'bbl/d'],
   cumulative_forecast_oil_bbl: ['Cumulative forecast oil', 'N_f', 'bbl'],
   lookup_by: ['Search category'], code: ['Reference code'],
@@ -489,7 +493,7 @@ const labels = {
   surf_km: ['SURF length', 'L_s', 'km'], umbilical_km: ['Umbilical length', 'L_u', 'km'],
   tieback_km: ['Tieback length', 'L_t', 'km'], host_tonnes: ['Host mass', 'M', 't'],
   project_capex: ['Project capital cost'], opex_per_boe: ['Operating cost per barrel equivalent'],
-  value: ['Value'], currency: ['Currency'], money_year: ['Value year'], cost_scope: ['Cost scope'],
+  value: ['Value', '—', 'as stated'], currency: ['Currency'], money_year: ['Value year'], cost_scope: ['Cost scope'],
   money_basis: ['Currency basis'], summary: ['Coverage'],
   with_range: ['Items with a reference range'], no_reference_range: ['Items without a reference range'],
   quantities_with_range: ['Quantities with a range'], quantities_without_range: ['Quantities without a range'],
@@ -497,6 +501,24 @@ const labels = {
 
   user_values: ['User values'], supplied_values: ['Supplied values'], user_supplied_values: ['User values'],
   edition: ['Edition'], clause: ['Clause'],
+  code_values: ['Code values supplied by the user'],
+  code_values_needed: ['Code values needed'],
+  calculation: ['Calculation'],
+  standard_we_checked: ['Standard checked'], edition_we_checked: ['Edition checked'],
+  values: ['Code values'], field: ['Field name'], meaning: ['Meaning'],
+  ordinary_range: ['Ordinary range', '—', 'as stated'], ordinary_range_basis: ['Basis of ordinary range'],
+  refused_unless: ['Input limits'], where_it_normally_stands: ['Location in the standard'],
+  our_value: ['Reference value', '—', 'as stated'], our_value_note: ['Note on reference value'],
+  our_values_note: ['Note on reference values'], next_step: ['Next step'],
+  statement: ['Source of values'], edition_basis: ['Basis of the edition'],
+  with_supplied_values: ['Result with supplied values'], with_our_values: ['Reference result'],
+  verdicts: ['Verdicts'], rests_on: ['Basis of verdict'],
+  differences: ['Comparison of results'], difference: ['Difference', 'Δ', 'as stated'],
+  difference_percent: ['Relative difference', 'Δ', '%'], main_cause: ['Main cause'],
+  changed_values: ['Changed values'], supplied: ['Supplied value', '—', 'as stated'], ours: ['Reference value', '—', 'as stated'],
+  results_if_only_this_changes: ['Effect of this change alone'],
+  formulas: ['Equations'], kept_from_our_method: ['Unchanged parts of the method'],
+  cannot_represent: ['Limits of the method'],
 };
 
 // Source records are summarised in print, but a recorded change can name
@@ -525,7 +547,7 @@ const recordFields = {
   p10: '10th percentile', p50: 'Median', p90: '90th percentile', percentile_basis: 'Percentile basis',
   point_rows: 'Single-value records', unit: 'Unit', source_years: 'Source years',
   source_money_years: 'Original value years', scaled_range: 'Scaled range', pending_sources: 'Pending sources',
-  quote: 'Supplied estimate', value_usd_mm_2026: 'Restated amount', escalation_factor: 'Escalation factor',
+  quote: 'Supplied estimate',
   position: 'Position in range', row_positions: 'Position by record', above: 'Above range',
   below: 'Below range', within: 'Within range', span_position: 'Position across span',
   unit_value: 'Unit value', source_rows: 'Source records', id: 'Record identifier',
@@ -537,12 +559,16 @@ const recordFields = {
   tables: 'Reference tables', table: 'Reference table', addresses: 'Source addresses',
   licence_note: 'Licence note', price_indices: 'Cost indices', candidate_rows: 'Candidate records',
   rows_with_capex_left_out: 'Excluded capital cost records', percentile_position: 'Percentile rank',
-  capex_usd_mm: 'Capital cost', well_count: 'Well count', capex_scope: 'Capital cost scope',
+  capex_scope: 'Capital cost scope',
   capex: 'Capital cost basis', excluded_terms: 'Excluded terms', price_basis: 'Value basis',
   rows_without_source_year: 'Undated records',
 };
 for (const [key, name] of Object.entries(recordFields)) labels[key] = [name];
 labels.total_pct = ['Total title interest', 'ΣI', '%'];
+labels.value_usd_mm_2026 = ['Restated amount', 'C', 'million USD (2026)'];
+labels.capex_usd_mm = ['Capital cost', 'C', 'million USD'];
+labels.well_count = ['Well count', 'n', 'wells'];
+labels.escalation_factor = ['Escalation factor', 'F'];
 
 for (const [prefix, type] of Object.entries({ n: 'Bearing', s: 'Shape', d: 'Depth', i: 'Inclination' })) {
   for (const [suffix, symbol] of Object.entries({ c: 'c', q: 'q', gamma: 'γ' })) {
@@ -550,4 +576,12 @@ for (const [prefix, type] of Object.entries({ n: 'Bearing', s: 'Shape', d: 'Dept
   }
 }
 
+// The comparison uses dotted paths for these two anode counts.
+for (const field of ['initial_current', 'final_current']) {
+  labels['number_of_anodes_by_case.' + field] = labels[field];
+}
+// A dash marks text. The unit of a dimensionless quantity is one.
+for (const [key, [name, symbol, unit]] of Object.entries(labels)) {
+  labels[key] = [name, symbol || '—', unit || (symbol ? '1' : '—')];
+}
 module.exports = labels;

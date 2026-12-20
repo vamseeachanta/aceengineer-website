@@ -2,36 +2,39 @@
 
 const { number: n } = require('./report-answer');
 const { fsum } = require('../../mcp-server/numeric');
+const { suppliedValues } = require('../../mcp-server/code-values');
 
 // Only derive intermediate quantities needed to explain the saved result.
 // Keep every reported output and verdict from the verified reply.
-function pipe(i, r) {
+function pipe(i, r, pass) {
   const { outside_diameter_m: d, wall_thickness_m: t, fabrication_tolerance_pct: tol = 0,
     corrosion_allowance_m: c = 0, temperature_derating_mpa: loss = 0 } = i;
   const wall = n(r.t1_m * 1000);
   const strength = n(r.f_cb_mpa);
   const factor = n(r.resistance_factor);
-  const fy = n((i.smys_mpa - loss) * 0.96);
-  const fu = n((i.smts_mpa - loss) * 0.96);
+  const { alpha_u = 0.96, gamma_inc = '1.10', gamma_m = 1.15, system_pressure_test_factor = 1.03 } = suppliedValues(i);
+  const fy = n((i.smys_mpa - loss) * alpha_u);
+  const fu = n((i.smts_mpa - loss) * alpha_u);
   const steps = [
     ['Diameter ratio', `D/t = ${n(d * 1000)} / ${n(t * 1000)} = ${n(r.d_over_t)}`],
     ['Minimum wall', `t₁ = t (1 − δ/100) − t_corr = ${n(t * 1000)} × (1 − ${n(tol)}/100) − ${n(c * 1000)} = ${wall} mm`],
-    ['Yield strength', `f_y = 0.96 × (${n(i.smys_mpa)} − ${n(loss)}) = ${fy} MPa`],
-    ['Tensile strength', `f_u = 0.96 × (${n(i.smts_mpa)} − ${n(loss)}) = ${fu} MPa`],
+    ['Yield strength', `f_y = ${alpha_u} × (${n(i.smys_mpa)} − ${n(loss)}) = ${fy} MPa`],
+    ['Tensile strength', `f_u = ${alpha_u} × (${n(i.smts_mpa)} − ${n(loss)}) = ${fu} MPa`],
     ['Burst strength', `f_cb = min(f_y, f_u / 1.15) = min(${fy}, ${fu} / 1.15) = ${strength} MPa`],
     ['Burst resistance', `p_b = [2 × ${wall} / (${n(d * 1000)} − ${wall})] × ${strength} × 2/√3 = ${n(r.burst_resistance_mpa)} MPa`],
-    ['Resistance factor', i.safety_class === 'low' ? `k = 1.03 × ${n(r.gamma_sc)} = ${factor} (system pressure test)` : `k = γ_SC = ${factor}`],
-    ['Operating limit', `MAOP = p_b / (γ_inc × γ_m × k) = ${n(r.burst_resistance_mpa)} / (1.10 × 1.15 × ${factor}) = ${n(r.maop_mpa)} MPa`],
+    ['Resistance factor', i.safety_class === 'low' ? `k = ${system_pressure_test_factor} × ${n(r.gamma_sc)} = ${factor} (system pressure test)` : `k = γ_SC = ${factor}`],
+    ['Operating limit', `MAOP = p_b / (γ_inc × γ_m × k) = ${n(r.burst_resistance_mpa)} / (${gamma_inc} × ${gamma_m} × ${factor}) = ${n(r.maop_mpa)} MPa`],
   ];
   if (i.design_pressure_mpa != null) {
-    steps.push(['Pressure ratio', `p_d / MAOP = ${n(i.design_pressure_mpa)} / ${n(r.maop_mpa)} = ${ratio(r.design_pressure_to_maop, r.design_pressure_within_maop)}`]);
+    steps.push(['Pressure ratio', `p_d / MAOP = ${n(i.design_pressure_mpa)} / ${n(r.maop_mpa)} = ${ratio(r.design_pressure_to_maop, pass)}`]);
   }
   return steps;
 }
 
 function ratio(value, passes) {
-  if (!passes && n(value) === '1') return '1 rounded (above the limit before rounding)';
-  return n(value) + (passes ? ' ≤ 1' : ' > 1');
+  if (passes == null) return n(value) + ' (no verdict)';
+  const note = !passes && n(value) === '1' ? ' (above the limit before rounding)' : '';
+  return n(value, false, !passes) + (passes ? ' ≤ 1' : ' > 1') + note;
 }
 
 function divisor(value) {
@@ -39,7 +42,7 @@ function divisor(value) {
   return digits.includes('×') ? '(' + digits + ')' : digits;
 }
 
-function fatigue(i, r) {
+function fatigue(i, r, pass) {
   const { m1, m2, log10_a1: logA, slope_change_cycles: knee, thickness_exponent_k: k, reference_thickness_mm: ref } = r.sn_curve;
   const factor = Math.max(i.thickness_mm / ref, 1) ** k;
   const a = 10 ** logA;
@@ -68,13 +71,13 @@ function fatigue(i, r) {
   const block = divisor(fsum(damage));
   const period = divisor(i.histogram_period_years);
   const limit = n(r.allowable_damage);
-  const total = n(r.miner_damage_over_design_life);
+  const total = n(r.miner_damage_over_design_life, false, pass === false);
   if (damage.length > 1) {
     const sum = damage.length <= 5 ? damage.map(v => n(v)).join(' + ') : `Σ(n/N) over all ${damage.length} bins`;
     steps.push(['Period damage', `${sum} = ${block}`]);
   }
   steps.push(['Design damage', `D = ${block} × ${n(i.design_life_years)} / ${period} = ${total}`],
-    ['Damage ratio', `D / D_lim = ${total} / ${divisor(r.allowable_damage)} = ${ratio(r.miner_damage_over_design_life / r.allowable_damage, r.pass_fail === 'PASS')}`],
+    ['Damage ratio', `D / D_lim = ${total} / ${divisor(r.allowable_damage)} = ${ratio(r.miner_damage_over_design_life / r.allowable_damage, pass)}`],
     ['Fatigue life', `L_f = ${limit} × ${period} / ${block} = ${n(r.fatigue_life_years)} years`]);
   return steps;
 }

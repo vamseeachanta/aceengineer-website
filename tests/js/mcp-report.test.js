@@ -6,6 +6,7 @@ const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const { spawnSync } = require('node:child_process');
 const { createHandler, TOOLS } = require('../../mcp-server/server');
+const { neededFields } = require('../../mcp-server/code-values');
 const { provisionalReview, recordDigest, resultDigest } = require('../../mcp-server/digest');
 const { renderReport } = require('../../scripts/mcp-report');
 const labels = require('../../scripts/mcp/report-labels');
@@ -20,6 +21,17 @@ const pipe = TOOLS.find(t => t.name === 'pipe_burst');
 const saved = () => reply(pipe.name, pipe.example).result.structuredContent;
 const render = value => renderReport(JSON.stringify(value));
 
+function withCodeValues(name, changes, overrides = {}) {
+  const { example, codeValues } = TOOLS.find(t => t.name === name);
+  const inputs = { ...example, ...overrides };
+  const values = { ...codeValues.ours(inputs), ...changes };
+  const code_values = {
+    standard: 'Example Code', edition: '2030', clause: '1.2',
+    values: neededFields(codeValues, inputs).map(({ field, unit }) => ({ field, unit, value: values[field] })),
+  };
+  return reply(name, { ...inputs, code_values }).result.structuredContent;
+}
+
 test('every successful recorded case produces a self-contained screening report', () => {
   const names = new Set();
   for (const c of cases.filter(c => c.outcome)) {
@@ -32,8 +44,13 @@ test('every successful recorded case produces a self-contained screening report'
     expect(html).toContain('provisional');
     const lead = html.match(/<h1>.*?<\/h1>\s*<p class="lead">(.+?)<\/p>/)[1];
     expect(lead).not.toMatch(/NaN|Infinity|—|undefined/);
-    if (TOOLS.find(t => t.name === e.tool).verdicts?.some(v => e.result[v.field] != null)) {
+    const checks = TOOLS.find(t => t.name === e.tool).verdicts || [];
+    if (checks.some(v => e.result[v.field] != null)) {
       expect(lead).toMatch(/ratio/);
+    }
+    if (checks.some(v => e.result[v.field] !== v.pass)) {
+      expect(html.match(/<main>([\s\S]+?)<\/main>/)[1]).not.toMatch(/\bPASS\b/i);
+      expect(lead).not.toMatch(/is within|meets the/);
     }
     if (!['pipe_pressure_containment_dnv', 'sn_fatigue_life', 'sling_tension'].includes(e.tool)) {
       expect(html).toContain('Calculation steps are not written out for this tool.');
@@ -149,9 +166,11 @@ test.each([
   expect(fs.existsSync(path.resolve(__dirname, '../../dist/mcp', file))).toBe(false);
 });
 
-test('every schema and recorded calculation has named quantities, including optional fields', () => {
+test('every schema and recorded calculation has names and units, including optional fields', () => {
   function named(key) {
-    if (!Object.hasOwn(labels, key) || !labels[key][0].trim()) throw new Error(`Missing label for ${key}`);
+    if (!Object.hasOwn(labels, key) || !labels[key][0]?.trim() || !labels[key][2]?.trim()) {
+      throw new Error(`Missing name or unit for ${key}`);
+    }
   }
   function schema(s) {
     for (const [key, child] of Object.entries(s.properties || {})) {
@@ -169,7 +188,14 @@ test('every schema and recorded calculation has named quantities, including opti
       } else fields(value);
     }
   }
-  for (const tool of TOOLS) schema(tool.inputSchema);
+  for (const tool of TOOLS) {
+    schema(tool.inputSchema);
+    if (tool.codeValues) {
+      for (const { field } of tool.codeValues.fields) named(field);
+      const change = { gamma_m: 1.2, thickness_exponent_k: 0.3, anode_capacity_ah_per_kg: 2500 };
+      fields(withCodeValues(tool.name, change).result);
+    }
+  }
   for (const { outcome } of cases) if (outcome) fields(outcome.result);
 });
 
@@ -179,6 +205,93 @@ function report(name, overrides = {}) {
   const { document } = new JSDOM(render(e)).window;
   return document.querySelector('main');
 }
+
+test('the list of needed values gives each quantity and unit without a verdict', () => {
+  const main = report('code_values_needed');
+  expect(main.querySelector('.lead').textContent).toMatch(/7 values.*no calculation/i);
+  expect(main.textContent).toContain('DNV-RP-C203');
+  expect(main.textContent).toContain('2011-10');
+  expect(main.textContent).toMatch(/Reference thickness.*25.*mm/);
+  expect(main.textContent).toContain('11.855');
+  expect(main.textContent).not.toMatch(/\bPASS\b|\[object Object\]/);
+});
+
+test.each([
+  ['sn_fatigue_life', { thickness_exponent_k: 0.3 }, 'Thickness exponent'],
+  ['cathodic_protection_anode_design', { anode_capacity_ah_per_kg: 2500 }, 'Anode capacity'],
+  ['pipe_pressure_containment_dnv', { gamma_m: 1.2 }, 'Material resistance factor'],
+])('%s lists every supplied code value and keeps the original reply', (name, changes, quantity) => {
+  const e = withCodeValues(name, changes);
+  const { document } = new JSDOM(render(e)).window;
+  const section = [...document.querySelectorAll('section')].find(s => s.querySelector('h2').textContent === 'Code values supplied by the user');
+  expect(section.textContent).toContain('The user supplied these values. AceEngineer did not check them against the standard.');
+  expect(section.textContent).toContain('Example Code');
+  expect(section.textContent).toContain('1.2');
+  expect(section.textContent).toContain(quantity);
+  const rows = [...section.querySelectorAll('tr')].map(row => [...row.cells].map(cell => cell.textContent));
+  expect(rows).toEqual([['Name', 'Value', 'Unit', 'Stated edition'],
+    ...e.inputs.code_values.values.map(v => [labels[v.field][0], String(v.value), v.unit, '2030'])]);
+  expect(JSON.parse(document.querySelector('#result-data').textContent)).toEqual(e);
+  expect(document.querySelector('a, link, script, img')).toBeNull();
+});
+
+test('a supplied failure cannot inherit the reference pass or its calculation factors', () => {
+  const e = withCodeValues('pipe_pressure_containment_dnv', { gamma_m: 1.2, alpha_u: 0.95 }, { design_pressure_mpa: 30 });
+  expect(e.result.with_our_values.design_pressure_within_maop).toBe(true);
+  expect(e.result.with_supplied_values.verdicts[0].value).toBe(false);
+  const main = new JSDOM(render(e)).window.document.querySelector('main');
+  expect(main.querySelector('.lead').textContent).toMatch(/exceeds.*ratio 1\./);
+  expect(main.querySelector('ol').textContent).toContain('1.1 × 1.2 × 1.138');
+  expect(main.querySelector('ol').textContent).toContain('0.95 ×');
+  expect(main.textContent).not.toMatch(/\bPASS\b|≤ 1/);
+});
+
+test('a failed section cannot display a passing subcheck as a pass', () => {
+  const c = cases.find(c => c.outcome?.result.pass_fail === 'FAIL' && c.outcome.result.volume_pass_fail === 'PASS');
+  const main = report(c.tool, c.arguments);
+  expect(main.querySelector('.lead').textContent).toContain('falls short');
+  expect(main.textContent).toContain('FAIL');
+  expect(main.textContent).not.toMatch(/\bPASS\b/);
+});
+
+test('a long enough window does not hide a missed workability target', () => {
+  const main = report('weather_window', { required_workability_pct: 60 });
+  expect(main.querySelector('.lead').textContent).toContain('50 % workability falls short of the required minimum of 60 %');
+});
+
+test('a refused reply cannot produce a report, even with a successful result attached', () => {
+  const refused = reply(pipe.name, {});
+  expect(refused.result.isError).toBe(true);
+  expect(() => render(refused)).toThrow(/refused/i);
+  expect(() => render({ ...reply(pipe.name, pipe.example).result, isError: true })).toThrow(/refused/i);
+});
+
+test('an unevaluated bending check does not display a pass', () => {
+  const main = report('jtube_pull_in', { allowable_bending_stress_mpa: undefined, allowable_basis: undefined });
+  expect(main.textContent).toMatch(/not evaluated/i);
+  expect(main.textContent).not.toMatch(/\bPASS\b|is within/);
+});
+
+test('withheld verdicts make no comparison in the headline or the calculation', () => {
+  const fatigue = withCodeValues('sn_fatigue_life', {}, { stress_histogram: [{ stress_range_mpa: 15, cycles: 1e6 }] });
+  expect(fatigue.result.with_supplied_values.verdicts[0].value).toBe('CHECK_UNITS');
+  const pipe = report('pipe_pressure_containment_dnv', { design_pressure_mpa: 0.01 });
+  for (const main of [pipe, new JSDOM(render(fatigue)).window.document.querySelector('main')]) {
+    expect(main.querySelector('.lead').textContent).toMatch(/withheld/i);
+    expect(main.querySelector('.lead').textContent).not.toMatch(/within|exceeds/);
+    expect(main.textContent).not.toMatch(/\bPASS\b/i);
+    expect(main.querySelector('ol').textContent).not.toMatch(/≤ 1|> 1/);
+  }
+});
+
+test('a failing ratio that rounds to one shows the extra digit throughout the report', () => {
+  const main = report('pipe_pressure_containment_dnv', { design_pressure_mpa: 30.405 });
+  expect(main.querySelector('.lead').textContent).toContain('ratio 1.0002');
+  expect(main.querySelector('ol').textContent).toContain('1.0002 > 1');
+  expect(main.querySelector('.tables').textContent).toContain('1.0002');
+  const short = report('weather_window', { required_workability_pct: 50.002 });
+  expect(short.querySelector('.lead').textContent).toContain('falls short of the required minimum of 50.002 % (ratio 0.99996)');
+});
 
 test('the containment check gives the limit, edition, dimensions and substituted values', () => {
   const main = report('pipe_pressure_containment_dnv');

@@ -15,8 +15,14 @@
   --teal-deep: #0e7e88;
   --blue:      #2364aa;
   --success-deep: #278537;
-  --neutral-deep: #79736c;
-  --orange-deep:  #c94a1b;
+  --navy-deep: #072c44;
+  --on-navy:   var(--bg);
+  --on-teal:   #063b38;
+  --teal-ink:  #0d7680;
+  --danger:    #9a3b2e;
+  --radius:    10px;
+  --radius-sm: 8px;
+  --shadow:    0 4px 15px rgba(0, 0, 0, .08);
   --warning-deep: #b15b13;
   --ink:       #26323a;
   --muted:     #5a6b76;
@@ -28,6 +34,17 @@
   --font-body: Georgia, 'Times New Roman', serif;
   --font-ui:   'Segoe UI', Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ace-ink: var(--navy);
+  --ace-body: var(--ink);
+  --ace-muted: var(--muted);
+  --ace-line: var(--hairline);
+  --ace-surface: var(--bg);
+  --ace-surface-alt: var(--tint);
+  --ace-chip: var(--tint);
+  --ace-accent: var(--teal-deep);
+  --ace-radius: var(--radius);
+  --ace-radius-sm: var(--radius-sm);
+  --ace-shadow: var(--shadow);
 }
 * { box-sizing: border-box; }
 body {
@@ -101,9 +118,8 @@ thead th { font-weight: bold; color: var(--muted); }
 .comparison :is(th, td):nth-child(n+3):not(:last-child) { text-align: right; white-space: nowrap; }
 .comparison :is(th, td):last-child { padding-left: 1em; }
 .pair table { font-size: .89em; }
-.pair .quantities th:first-child { width: 37%; }
 .pair thead th { white-space: nowrap; }
-.pair .quantities :is(th, td):nth-child(4) { padding-left: .4em; }
+.pair .quantities :is(th, td):nth-child(4) { padding-left: .4em; width: auto; }
 .signoff { display: grid; grid-template-columns: 2fr 1fr 1.5fr; gap: 0 1.4em; }
 .signoff div { min-height: 14mm; border-bottom: 1px solid var(--muted); padding-top: .3em; }
 .signoff div:last-child { grid-column: 1 / -1; min-height: 22mm; }
@@ -126,7 +142,8 @@ code { font: 1em var(--font-mono); }
   [hidden] { display: none; }
   .compact :is(td, th) { padding-block: .17em; }
   .compact h2 { margin-top: .8em; }
-  .compact .pair { grid-template-columns: 1.2fr 1fr; }
+  .pair .quantities td:is(:nth-child(2), :nth-child(4)) { white-space: nowrap; }
+  .compact .pair { grid-template-columns: 1fr 1.15fr; }
   .compact .pair :is(td, th) { padding-block: .12em; }
   .basis { font-size: 9.5pt; line-height: 1.21; }
   .basis h2 { margin: .85em 0 .35em; }
@@ -160,7 +177,7 @@ code { font: 1em var(--font-mono); }
 <section><h2>Lease records</h2>
 <table class="series"><thead><tr><th scope="col">Lease</th><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">BOEM file and record</th></tr></thead><tbody><tr><td>G02756</td><td>lease effective</td><td>—</td><td>REJECT</td><td>mv_serreg_leases.txt · 9343</td></tr>
 <tr><td>G02756</td><td>status</td><td>—</td><td>REJECT</td><td>mv_lease_area_block.txt · 24980</td></tr></tbody></table></section>
-<p class="warnings">No warnings reported.</p>
+<p class="warnings">No additional warnings.</p>
 </article>
 <article class="basis">
 <div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft</span>

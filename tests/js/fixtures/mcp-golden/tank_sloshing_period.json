@@ -62,7 +62,7 @@
     "tank_diameter_m": 40,
     "liquid_height_m": 0
    },
-   "refused": "Input refused. liquid_height_m: must be at least 0.1"
+   "refused": "Input refused. liquid_height_m: must be at least 0.1 m, received 0 m. Enter a value from 0.1 to 100 m."
   }
  ]
 }

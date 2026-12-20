@@ -127,10 +127,10 @@ function forecastModel(args) {
   const months = monthsFrom(args.first_month, rates.length);
   const { qi, d: diPerDay, b, rSquared } = fit(args.model, months, rates);
   if (!(Number.isFinite(qi) && Number.isFinite(diPerDay) && qi > 0)) {
-    throw new RefusedInput('the model does not fit these rates');
+    throw new RefusedInput('the model does not fit these rates. Check that monthly_oil_rate_bopd holds positive rates in bbl/day, one per month in time order, or try another model');
   }
   if (diPerDay <= 0) {
-    throw new RefusedInput('the fitted rate does not decline, so it never reaches an economic limit');
+    throw new RefusedInput('the rate fitted to monthly_oil_rate_bopd does not decline, so it never reaches an economic limit. Give the months after the peak, in time order, or check that the rates are not reversed');
   }
 
   let produced = 0;

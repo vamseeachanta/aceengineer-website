@@ -17,7 +17,7 @@ const { isIP } = require('node:net');
 const { validate } = require('./validate');
 const { RefusedInput, editionBasisFor } = require('./tools/common');
 const { LIMIT_NOTE } = require('./limits');
-const { applyUnitCheck, refusalAdvice } = require('./unit-check');
+const { applyUnitCheck, refusalAdvice, declaredUnit } = require('./unit-check');
 const { codeValuesProblem, outcomeWithCodeValues } = require('./code-values');
 const access = require('./access');
 const { sha256Of, provisionalReview } = require('./digest');
@@ -201,6 +201,49 @@ function documentedNames(tool, given) {
   return { args, problem: null };
 }
 
+
+const OVERFLOW = /numeric range of this screen/;
+const OVERFLOW_STEP = 'The inputs give a number too large or too small to represent. Check each input for a unit slip '
+  + '(for example millimetres entered as metres, or kN entered as N), correct it and call again.';
+// A refusal that already says what to do next; any other gets a general next step.
+const NEXT_STEP = /\b(give|enter|add|use|omit|check|ask|divide|insert|increase|lengthen|shorten|split|leave|look|supply|correct|change|make|try|needs? an?|needs? a surface)\b/i;
+const plainValue = value => String(Number(value.toPrecision(7)));
+
+/**
+ * "Received: name value unit; ..." for the top-level inputs that a refusal names, so that a refusal from a
+ * calculation states what it was given. A refusal that names no input, such as an overflow, lists every number.
+ * Text inputs and code_values are not repeated.
+ */
+function receivedLine(tool, args, refusal) {
+  if (!args || typeof args !== 'object' || Array.isArray(args)) return '';
+  const props = (tool.inputSchema && tool.inputSchema.properties) || {};
+  const numeric = Object.keys(props).filter(key => key !== 'code_values' && typeof args[key] === 'number');
+  const named = numeric.filter(key => new RegExp(`(^|[^\\w.])${key}([^\\w]|$)`).test(refusal));
+  const keys = named.length ? named : (OVERFLOW.test(refusal) ? numeric : []);
+  if (!keys.length) return '';
+  const parts = keys.map(key => {
+    const unit = declaredUnit(props[key].description);
+    return `${key} ${plainValue(args[key])}${unit ? ` ${unit}` : ''}`;
+  });
+  return ` Received: ${parts.join('; ')}.`;
+}
+
+/** A refusal from a cross-check or a calculation, with the values it concerns and a next step. */
+function calculationRefusal(tool, args, message) {
+  let text = `Input refused. ${message}`;
+  if (!/[.!?]$/.test(text)) text += '.';
+  text += receivedLine(tool, args, message);
+  if (OVERFLOW.test(message)) text += ` ${OVERFLOW_STEP}`;
+  else if (!NEXT_STEP.test(message)) text += ' Correct the inputs named above and call again.';
+  return sentence(text, refusalAdvice(tool, args));
+}
+
+/** A refusal and the advice that follows it, as sentences: the refusal ends with a full stop when advice follows. */
+function sentence(refusal, advice) {
+  if (!advice) return refusal;
+  return `${/[.!?]$/.test(refusal) ? refusal : `${refusal}.`}${advice}`;
+}
+
 function callTool(params, ctx) {
   const tool = typeof params.name === 'string' ? TOOL_BY_NAME.get(params.name) : undefined;
   if (!tool) return { error: { code: ERR.INVALID_PARAMS, message: 'Unknown tool: use a name from tools/list' } };
@@ -211,12 +254,12 @@ function callTool(params, ctx) {
     const invalid = problem || validate(tool.inputSchema, args);
     if (invalid) {
       status = 'invalid_input';
-      return { result: textResult(invalid + refusalAdvice(tool, args), true) };
+      return { result: textResult(sentence(invalid, refusalAdvice(tool, args)), true) };
     }
     const cross = tool.crossCheck(args) || codeValuesProblem(tool, args);
     if (cross) {
       status = 'invalid_input';
-      return { result: textResult(`Input refused. ${cross}${refusalAdvice(tool, args)}`, true) };
+      return { result: textResult(calculationRefusal(tool, args, cross), true) };
     }
     const outcome = args.code_values ? outcomeWithCodeValues(tool, args) : applyUnitCheck(tool, args, tool.compute(args));
     const envelope = buildEnvelope(tool, args, outcome, ctx.env);
@@ -231,7 +274,7 @@ function callTool(params, ctx) {
   } catch (error) {
     if (error instanceof RefusedInput) {
       status = 'refused';
-      return { result: textResult(`Input refused. ${error.message}${refusalAdvice(tool, args)}`, true) };
+      return { result: textResult(calculationRefusal(tool, args, error.message), true) };
     }
     // The message of an unexpected error may repeat an input value; never return it.
     return { result: textResult('The calculation could not be completed for these inputs.', true) };

@@ -342,7 +342,7 @@ const inputSchema = {
 };
 
 function crossCheck({ quantities = {}, quotes = {} }) {
-  if (!Object.keys(quantities).length && !Object.keys(quotes).length) return 'at least one quantity or quote is required';
+  if (!Object.keys(quantities).length && !Object.keys(quotes).length) return 'quantities and quotes: at least one quantity or quote is required. Give a quantity, for example quantities.surf_km, or a quote';
   for (const key of Object.keys(quotes)) {
     const needed = key === 'project_capex' ? 'wells' : key;
     if (key !== 'opex_per_boe' && !quantities[needed]) return `quotes.${key} needs quantities.${needed} above 0`;

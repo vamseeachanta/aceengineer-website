@@ -5,8 +5,10 @@ const { PUBLISHER_EDITIONS } = require('../editions');
 const SITE = 'https://www.aceengineer.com';
 
 /**
- * The inputs are well formed but outside what the method covers. The message
- * goes back to the caller and must not repeat input values.
+ * The inputs are well formed but outside what the method covers. The message goes back to the
+ * caller only (it is never logged). It names the inputs concerned and says what to change; the
+ * server adds the values received for the top-level inputs it names (server.js, receivedLine).
+ * It must not repeat code_values or long texts.
  */
 class RefusedInput extends Error {}
 

@@ -113,7 +113,7 @@ function compute(args) {
   if (atLeast(height, open)) {
     throw new RefusedInput('The influx height limit reaches the casing shoe. Once the influx fills the open hole, the static shoe pressure no '
       + 'longer rises with volume, so this method has no volume limit to report. This is neither a pass nor a fail: such a section needs a '
-      + 'surface or casing pressure criterion');
+      + 'surface or casing pressure criterion. If this is not expected, check shoe_depth_ft, section_bottom_depth_ft and fracture_emw_at_shoe_ppg');
   }
   // Nothing left at the shoe after the kick intensity, or no more than rounding, is no tolerance, whatever the minimum volume.
   const noTolerance = height === 0 || !exceeds(margin, demand);

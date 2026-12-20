@@ -158,7 +158,7 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -244,7 +244,7 @@ rootPath: "../"
                     <div id="resultUnit">cycles</div>
                 </div>
 
-                <div id="additionalResults" style="margin-top: 20px; display: none;">
+                <div id="additionalResults" class="additional-results">
                     <h3 class="h-size-h4">Calculation Details</h3>
                     <table class="table table-bordered">
                         <tr>
@@ -285,6 +285,7 @@ rootPath: "../"
                     and N = 10^6 cycles with cathodic protection. Free-corrosion curves are single slope, m = 3.
                     Below 10^5 cycles, air and cathodic-protection lives are capped at the B1 curve of the same environment.
                 </div>
+                <p class="reference-note"><strong>Compared 20 December 2026</strong> with the MCP tool <code>sn_fatigue_life</code> and digitalmodel <code>weld_fatigue_quickcheck</code>. Below the knee and above 10<sup>5</sup> cycles the three give the same life. They differ in four places. (1) Above the knee this page uses the rounded table value of log a<sub>2</sub>; the tool and digitalmodel start the second slope where the first meets the knee. This page's life is 0.15 % shorter for C1, D, F, F3 and W1, 0.06 % shorter for B1 and B2, equal for C, C2, E, G and W2, and 0.08 % longer for F1 and W3. (2) Below 10<sup>5</sup> cycles this page caps the life at the B1 curve; the tool applies no cap and warns. (3) The tool refuses a stress range with fewer than 10<sup>4</sup> allowable cycles as low-cycle fatigue; this page still gives a number. (4) The tool has no T curve.</p>
             </div>
         </div>
 

@@ -141,7 +141,7 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -254,7 +254,7 @@ rootPath: "../"
                     <small>No safety class factor (&gamma;<sub>SC</sub>) is applied.</small>
                 </div>
 
-                <div id="additionalResults" style="margin-top: 20px; display: none;">
+                <div id="additionalResults" class="additional-results">
                     <h3 class="h-size-h4">Calculation Details</h3>
                     <table class="table table-bordered">
                         <tr>
@@ -288,10 +288,11 @@ rootPath: "../"
 
                 <div class="alert alert-info" style="margin-top: 20px;">
                     <strong>Standard Reference:</strong> DNV-RP-F109 Rev. 2021, Section 3 (Hydrodynamic Forces) and Section 4 (Absolute Stability). This calculator implements the simplified absolute stability method (Eq 4.1).
-                    No safety class factor &gamma;<sub>SC</sub> is applied: the utilisation is F<sub>H</sub> / (&mu; (W<sub>s</sub> &minus; F<sub>L</sub>)) with a unit factor. Apply the factor for the pipeline's safety class from DNV-RP-F109 before comparing the result with 1.0.
+                    No safety class factor &gamma;<sub>SC</sub> is applied: the utilisation is (F<sub>H</sub> + &mu; F<sub>L</sub>) / (&mu; W<sub>s</sub>) with a unit factor, the form of the MCP tool <code>stability_weight</code> and digitalmodel <code>absolute_stability_margin</code> (DNV-RP-F109, October 2010 as amended November 2011, Eqs. 3.38 and 3.39). Apply the factor for the pipeline's safety class from DNV-RP-F109 before comparing the result with 1.0.
                 </div>
 
-                <p style="color:#666;font-size:.9rem"><strong>Corrected 19 December 2026.</strong> The drag, inertia and lift forces were computed on the steel outer diameter, while the coating was counted in the weight and buoyancy. They now act on the coated diameter (steel diameter + 2 &times; coating thickness). For the default inputs F<sub>H</sub> rises from 120.65 to 124.45 N/m, F<sub>L</sub> from 37.34 to 38.03 N/m, and the utilisation from 31.6 % to 32.7 %. The page also did not say that no safety class factor &gamma;<sub>SC</sub> is applied; it now does. The default case is still below 1.0 with a unit factor, so its conclusion does not change, but results near 1.0 should be rechecked.</p>
+                <p class="reference-note"><strong>Corrected 19 December 2026.</strong> The drag, inertia and lift forces were computed on the steel outer diameter, while the coating was counted in the weight and buoyancy. They now act on the coated diameter (steel diameter + 2 &times; coating thickness). For the default inputs F<sub>H</sub> rises from 120.65 to 124.45 N/m, F<sub>L</sub> from 37.34 to 38.03 N/m, and the utilisation from 31.6 % to 32.7 %. The page also did not say that no safety class factor &gamma;<sub>SC</sub> is applied; it now does. The default case is still below 1.0 with a unit factor, so its conclusion does not change, but results near 1.0 should be rechecked.</p>
+                <p class="reference-note"><strong>Corrected 20 December 2026.</strong> The utilisation was F<sub>H</sub> / (&mu; (W<sub>s</sub> &minus; F<sub>L</sub>)). It is now (F<sub>H</sub> + &mu; F<sub>L</sub>) / (&mu; W<sub>s</sub>), as in the MCP tool <code>stability_weight</code> and digitalmodel <code>absolute_stability_margin</code> at &gamma; = 1. Both forms pass and fail at the same point, but below 1.0 the former one read lower: by up to 0.30 in 24 compared cases (0.264 against 0.567). The default case rises from 32.7 % to 36.5 %. The lateral resistance shown is now &mu; W<sub>s</sub>.</p>
             </div>
         </div>
 
@@ -334,10 +335,10 @@ rootPath: "../"
             <h3>Utilisation Ratio</h3>
             <p>
                 The utilisation ratio is the key output of an absolute stability check. It compares the
-                horizontal hydrodynamic force demand to the available lateral resistance:
+                horizontal force plus the friction lost to lift with the friction of the full submerged weight:
             </p>
             <p style="text-align: center; font-size: 1.2em;">
-                <strong>Utilisation = F_H / [mu x (W_s - F_L)]</strong>
+                <strong>Utilisation = (F_H + mu x F_L) / (mu x W_s)</strong>
             </p>
             <p>
                 Where F_H is the combined horizontal force (drag + inertia), mu is the soil friction
@@ -456,7 +457,7 @@ rootPath: "../"
         var additionalDiv = document.getElementById('additionalResults');
         additionalDiv.style.display = 'block';
 
-        var resistance = mu * (result.W_s - result.F_L);
+        var resistance = mu * result.W_s;
         document.getElementById('fhValue').textContent = result.F_H.toFixed(2) + ' N/m';
         document.getElementById('flValue').textContent = result.F_L.toFixed(2) + ' N/m';
         document.getElementById('wsValue').textContent = result.W_s.toFixed(2) + ' N/m';

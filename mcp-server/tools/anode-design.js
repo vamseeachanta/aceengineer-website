@@ -142,7 +142,7 @@ function resistances(args) {
   if (longFlush(args)) {
     const finalWidth = 2 * Math.sqrt(2 * finalVolume / (Math.PI * finalLength));
     if (below(finalLength, LENGTH_RATIO * finalWidth)) {
-      throw new RefusedInput('the depleted semicylinder is outside the long flush-mounted resistance formula');
+      throw new RefusedInput('the depleted anode is outside the long flush-mounted resistance formula, which needs an anode much longer than it is wide. Check anode_length_m, anode_width_m and anode_thickness_m and their unit (m)');
     }
     return [rho / (L + w), rho / (finalLength + finalWidth)];
   }
@@ -162,7 +162,25 @@ const CURRENT_DENSITY_RANGE = {
   basis: 'DNV-RP-B401 uses 20 mA/m2 for bare steel buried in sediment and more for steel in seawater',
   hint: 'A density in mA/ft2 must be multiplied by 10.8.',
 };
-const unitChecks = ['initial', 'mean', 'final'].map(phase => ({ field: `${phase}_current_density_ma_m2`, ...CURRENT_DENSITY_RANGE }));
+// A stand-off anode is mostly alloy, so its net mass fills most of a cylinder of its equivalent radius. A diameter entered
+// as the radius gives a cylinder four times too large: the mass then fills a quarter of it, and the resistance is too low.
+const MIN_FILL = 0.4;
+const fillFraction = args => args.anode_net_mass_kg / (ANODE_DENSITY_ALZNI * Math.PI * args.anode_equivalent_radius_m ** 2 * args.anode_length_m);
+const shortValue = value => String(Number(value.toPrecision(4)));
+const unitChecks = [
+  ...['initial', 'mean', 'final'].map(phase => ({ field: `${phase}_current_density_ma_m2`, ...CURRENT_DENSITY_RANGE })),
+  {
+    ordinary: `stand_off anode_net_mass_kg at least ${MIN_FILL * 100} % of the alloy (${ANODE_DENSITY_ALZNI} kg/m3) that a cylinder of anode_equivalent_radius_m and anode_length_m holds`,
+    relation: args => {
+      if (args.anode_type !== 'stand_off' || !(args.anode_equivalent_radius_m > 0) || !(args.anode_length_m > 0) || !(args.anode_net_mass_kg > 0)) return null;
+      const fill = fillFraction(args);
+      if (fill >= MIN_FILL) return null;
+      return `Check anode_equivalent_radius_m. It is read as a radius, ${shortValue(args.anode_equivalent_radius_m)} m, and anode_net_mass_kg fills only `
+        + `${shortValue(fill * 100)} % of a cylinder of that radius and anode_length_m (at ${ANODE_DENSITY_ALZNI} kg/m3), below the ordinary ${MIN_FILL * 100} to 100 %. `
+        + `If it is a diameter, enter ${shortValue(args.anode_equivalent_radius_m / 2)}. A thin anode on a large insert can be real: if it is a radius, the numbers stand.`;
+    },
+  },
+];
 
 function compute(inputs) {
   const args = { ...codeValues.ours(inputs), ...suppliedValues(inputs) };
@@ -175,7 +193,7 @@ function compute(inputs) {
   const volume = standoff ? Math.PI * args.anode_equivalent_radius_m ** 2 * L
     : L * args.anode_width_m * args.anode_thickness_m;
   if (exceeds(mass, volume * MAX_ALLOY_DENSITY)) {
-    throw new RefusedInput('anode_net_mass_kg is more aluminium alloy than the anode dimensions hold');
+    throw new RefusedInput('anode_net_mass_kg is more aluminium alloy than the anode dimensions hold. Check the mass (kg, not lb) and the dimensions (m, not mm or inches)');
   }
 
   const area = args.surface_area_m2;

@@ -440,13 +440,13 @@ describe('first-use test: wording', () => {
     return reply.content[0].text;
   };
 
-  test('a diameter of 12.75 or 24 in inches is refused with the unit named, and without the value', () => {
+  test('a diameter of 12.75 or 24 in inches is refused with the unit named and the value received', () => {
     const { example } = toolNamed('pipe_wall_thickness');
     const text = refusal('pipe_wall_thickness', { ...example, outside_diameter_mm: 12.75 });
     expect(text).toMatch(/D\/6.*Check the unit of outside_diameter_mm: it is read in mm and is ordinarily 21 to 2100 mm\. A diameter in inches must be multiplied by 25\.4\.$/);
-    expect(text).not.toContain('12.75');
+    expect(text).toContain('Received: design_pressure_mpa 10 MPa; outside_diameter_mm 12.75 mm; corrosion_allowance_mm 3 mm.');
     expect(refusal('pipe_wall_thickness', { ...example, outside_diameter_mm: 24 })).toMatch(/also a pipe size in inches/);
-    expect(refusal('pipe_collapse', { ...COLLAPSE, outside_diameter_m: 12.75 })).toMatch(/must be at most 5\. Check the unit of outside_diameter_m.*inches must be multiplied by 0\.0254 and in mm divided by 1000/);
+    expect(refusal('pipe_collapse', { ...COLLAPSE, outside_diameter_m: 12.75 })).toMatch(/must be at most 5 m, received 12\.75 m\. Enter a value from 0\.01 to 5 m\. Check the unit of outside_diameter_m.*inches must be multiplied by 0\.0254 and in mm divided by 1000/);
     expect(refusal('corrosion_capacity', { ...toolNamed('corrosion_capacity').example, outside_diameter_in: 323.85 })).toMatch(/in mm must be divided by 25\.4/);
     expect(refusal('pipe_collapse', { ...COLLAPSE, poisson_ratio: 0.6 })).not.toMatch(/Check the unit/);
   });

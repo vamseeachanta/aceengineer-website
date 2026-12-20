@@ -16,7 +16,7 @@ When an input is outside the ordinary range for its quantity, the reply opens wi
 
 Some values outside the ordinary range can be real: small fatigue stresses, a slack mooring line, a flat sling leg or a low pressure. The warning is then a question, such as "Is the list in ksi?", and gives the result for both readings. A pass that holds in both readings stands unless another check raises a concern, such as a mix of GPa and MPa in one histogram.
 
-When an input is refused and a pipe dimension, a sling angle or a mooring length is also outside its ordinary range, the refusal names its unit.
+When an input is refused, the refusal names the input, the value received with its unit, what is allowed and the next step. When a pipe dimension, a sling angle or a mooring length is also outside its ordinary range, the refusal names the likely unit slip and its conversion.
 
 Some checks compare inputs with each other, because a value in the wrong unit can still have an ordinary size:
 

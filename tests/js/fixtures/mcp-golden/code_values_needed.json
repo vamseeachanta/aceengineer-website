@@ -433,7 +433,7 @@
     "calculation": "sn_fatigue_life",
     "safety_class": "low"
    },
-   "refused": "Input refused. safety_class: not an input of this calculation; it takes detail_class and environment"
+   "refused": "Input refused. safety_class: not an input of this calculation; it takes detail_class and environment. Correct the inputs named above and call again."
   }
  ]
 }

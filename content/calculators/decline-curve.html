@@ -129,7 +129,7 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -160,10 +160,10 @@ rootPath: "../"
                     <div class="form-group">
                         <label for="rateUnit">Rate Unit</label>
                         <select class="form-control" id="rateUnit">
-                            <option value="per-day" selected>Per day (rate x 365 for annual volume)</option>
+                            <option value="per-day" selected>Per day (rate x 365.25 for annual volume)</option>
                             <option value="per-year">Per year (cumulative in rate &times; year)</option>
                         </select>
-                        <p class="help-block">D<sub>i</sub> is always a nominal ANNUAL decline. Per-day rates are multiplied by 365 so EUR is in the rate's own volume unit.</p>
+                        <p class="help-block">D<sub>i</sub> is always a nominal ANNUAL decline. Per-day rates are multiplied by 365.25 so EUR is in the rate's own volume unit.</p>
                     </div>
 
                     <div class="form-group">
@@ -210,7 +210,7 @@ rootPath: "../"
                     <span class="result-label">EUR (cumulative production)</span>
                 </div>
 
-                <div id="additionalResults" style="margin-top: 20px; display: none;">
+                <div id="additionalResults" class="additional-results">
                     <h3 class="h-size-h4">Calculation Details</h3>
                     <table class="table table-bordered">
                         <tr>
@@ -235,8 +235,9 @@ rootPath: "../"
                 <div id="declineChart" style="width:100%; height:400px;"></div>
 
                 <div class="alert alert-info" style="margin-top: 20px;">
-                    <strong>Method:</strong> Arps (1945) decline. Cumulative (EUR) uses the closed-form integral of the rate equation for each regime. Units: D<sub>i</sub> is per year; per-day rates are converted with 365 days/year.
+                    <strong>Method:</strong> Arps (1945) decline. Cumulative (EUR) uses the closed-form integral of the rate equation for each regime. Units: D<sub>i</sub> is per year; per-day rates are converted with 365.25 days/year, as in the MCP tool <code>decline_and_eur</code> and digitalmodel. The tool fits a monthly history and sums monthly volumes, so its EUR for the same rates differs from this closed-form integral.
                 </div>
+                <p class="reference-note"><strong>Corrected 20 December 2026.</strong> Per-day rates were converted with 365 days/year, while the MCP tool <code>decline_and_eur</code> and digitalmodel use 365.25. Every per-day EUR on this page rises by 0.068 %, for example from 3,285,000 to 3,287,250 bbl for q<sub>i</sub> = 1000 bbl/d, D<sub>i</sub> = 0.10 per year, exponential, q<sub>lim</sub> = 100 bbl/d.</p>
             </div>
         </div>
 
@@ -272,7 +273,7 @@ rootPath: "../"
             <p>
                 The nominal decline D<sub>i</sub> is always entered per year, so the closed-form cumulative
                 comes out in (rate &times; year). When the rate is a per-day rate (e.g. bbl/d), the result is
-                multiplied by 365 days/year so that EUR is expressed in the rate's own volume unit
+                multiplied by 365.25 days/year so that EUR is expressed in the rate's own volume unit
                 (barrels, Mscf, etc.). Choose "per-year" to skip that conversion.
             </p>
             <h3>Limitations</h3>

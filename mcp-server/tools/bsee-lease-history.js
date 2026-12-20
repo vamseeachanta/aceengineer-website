@@ -248,8 +248,8 @@ function crossCheck(args) {
 
 function checkDate(asOf, retrieved) {
   const day = new Date(`${asOf}T00:00:00Z`);
-  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== asOf) throw new RefusedInput('as_of is not a calendar date');
-  if (asOf > retrieved) throw new RefusedInput(`as_of must not be after ${retrieved}, the date on which the BOEM files were retrieved`);
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== asOf) throw new RefusedInput(`as_of: ${JSON.stringify(asOf)} is not a calendar date. Give a date that exists, as YYYY-MM-DD`);
+  if (asOf > retrieved) throw new RefusedInput(`as_of must not be after ${retrieved}, the date on which the BOEM files were retrieved, received ${asOf}. Give a date on or before ${retrieved}, or leave as_of out`);
 }
 
 function findLeases(snapshot, args) {
@@ -260,10 +260,10 @@ function findLeases(snapshot, args) {
     const lease = normalizeLease(args.lease);
     if (snapshot.leases.has(lease)) return [lease];
     const hint = /[A-Za-z] ?[0-9]+$/.test(args.lease) ? '' : '. A number without a letter is read as a G lease; find an old lease that has no letter by area and block';
-    throw new RefusedInput(`lease: not in the records on file. ${outside}${hint}`);
+    throw new RefusedInput(`lease: not in the records on file, received ${JSON.stringify(args.lease)}. ${outside}${hint}. Check the lease number, or look the lease up by area and block`);
   }
   const leases = snapshot.blocks.get(`${args.area.toUpperCase()} ${args.block}`);
-  if (!leases) throw new RefusedInput(`block: not in the records on file for this area. ${outside}`);
+  if (!leases) throw new RefusedInput(`block: not in the records on file for this area. ${outside}. Check the area code and block number`);
   return leases;
 }
 
@@ -275,7 +275,7 @@ function compute(args, snapshot = loadSnapshot()) {
   const all = leaseHistory(snapshot, leases);
   const kept = 'as_of' in args ? all.filter(row => row.event_date !== null && row.event_date <= args.as_of) : all;
   const first = args.first_row ?? 1;
-  if (first > 1 && first > kept.length) throw new RefusedInput('first_row must not be greater than the number of rows, row_count');
+  if (first > 1 && first > kept.length) throw new RefusedInput(`first_row must not be greater than the number of rows, ${kept.length}. Give a first_row from 1 to ${kept.length}`);
   const rows = kept.slice(first - 1, first - 1 + ROWS_PER_REPLY);
   const last = first - 1 + rows.length;
 

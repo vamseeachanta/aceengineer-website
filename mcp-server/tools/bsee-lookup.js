@@ -147,7 +147,7 @@ function compute(args) {
   const first = FIRST_YEAR;
   const last = LAST_YEAR;
   if (args.first_year < first || args.last_year > last) {
-    throw new RefusedInput(`the data on file covers ${first} to ${last}`);
+    throw new RefusedInput(`first_year and last_year: the data on file covers ${first} to ${last}. Give years in that range`);
   }
   const index = args.lookup_by === 'field' ? 'byField' : 'byLease';
   const totals = table[index].get(args.code) || new Map();

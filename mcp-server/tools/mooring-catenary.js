@@ -129,7 +129,7 @@ function compute({ horizontal_tension_kn: H, height_m: z, length_m: length, subm
   }
   // Python assumes sufficient line and floors the grounded length at zero.
   if (below(length, s)) {
-    throw new RefusedInput('length_m must be at least the suspended arc length for the given tension, height and weight');
+    throw new RefusedInput(`length_m must be at least the suspended arc length for the given tension, height and weight, ${Number(s.toPrecision(6))} m. Give a longer line, or check horizontal_tension_kn (kN) and submerged_weight_kg_per_m (kg/m)`);
   }
   // Adding a tiny z/a to 1 can lose precision. Check the same reach using s = a sinh(x/a).
   const reachFromArc = a * Math.asinh(s / a);

@@ -76,7 +76,7 @@ const unitChecks = [
     field: 'vertical_load_kn / (width_b_m × length_l_m)', unit: 'kPa', low: 1, high: 1000,
     value: args => args.vertical_load_kn / (args.width_b_m * args.length_l_m),
     basis: '1 kPa is the weight of 13 mm of steel plate, and 1,000 kPa is above what seabed soils carry under a mat',
-    hint: 'vertical_load_kn is in kN: a load in N must be divided by 1000 and in MN multiplied by 1000.',
+    hint: 'vertical_load_kn is in kN: a load in N must be divided by 1000, in MN multiplied by 1000 and in tonnes-force multiplied by 9.81.',
   },
   {
     field: 'undrained_shear_strength_kpa', unit: 'kPa', low: 0.5, high: 500,

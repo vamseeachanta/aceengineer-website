@@ -4,7 +4,10 @@
 // hydrostatic_pressure for the column rise and pa_to_psi for the psi value.
 const { RefusedInput } = require('./common');
 
-const PSI_TO_PA = 6894.74482549401; // digitalmodel fluid_column.PSI_TO_PA
+// digitalmodel common.units.PA_PER_PSI, used by fluid_column since digitalmodel #5344: the exact definition,
+// 1 lb = 0.45359237 kg, g_n = 9.80665 m/s2 and 1 in = 0.0254 m, so 1 psi = 6894.757293168361 Pa.
+// The earlier factor 6894.74482549401 was 1.8 ppm low (found by the PRO-88 unit check).
+const PSI_TO_PA = 0.45359237 * 9.80665 / 0.0254 ** 2;
 const PA_TO_PSI = 1.0 / PSI_TO_PA;
 
 const inputSchema = {
@@ -63,10 +66,10 @@ function compute(args) {
   return {
     result,
     method: 'p = p_surface + ρ g h. The column rise ρ g h is gauge pressure relative to the top of the column. '
-      + 'The result is absolute only when the surface pressure is absolute. psi uses 1 psi = 6894.74482549401 Pa.',
+      + 'The result is absolute only when the surface pressure is absolute. psi uses the exact 1 psi = 6894.757293168361 Pa.',
     references: ['Hydrostatic pressure of a static fluid column, p = p_surface + ρ g h, as implemented by digitalmodel seabed_pressure'],
     citations: [{
-      code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6',
+      code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '4094414a8634288620185c959360fd20be7fbbcd',
       section: 'hydrostatics.fluid_column.seabed_pressure',
       note: 'Pascal\'s law for a static column of one uniform fluid. No pipeline-code acceptance is evaluated.',
     }],

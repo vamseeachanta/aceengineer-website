@@ -141,7 +141,7 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -213,7 +213,7 @@ rootPath: "../"
                     <span class="result-label">Fatigue Life (years)</span>
                 </div>
 
-                <div id="additionalResults" style="margin-top: 20px; display: none;">
+                <div id="additionalResults" class="additional-results">
                     <h3 class="h-size-h4">Calculation Details</h3>
                     <table class="table table-bordered">
                         <tr>
@@ -249,7 +249,7 @@ rootPath: "../"
                     <strong>Standard Reference:</strong> DNV-OS-E301 "Position Mooring". T-N fatigue curve N = a_D &middot; S<sup>-m</sup>. Studless chain: m = 3.0, a_D = 6.0e10. Studlink chain: m = 3.0, a_D = 1.2e11. (S in MPa.)
                 </div>
 
-                <p style="color:#666;font-size:.9rem"><strong>Corrected 19 December 2026.</strong> The safety factor help text said DNV-OS-E301 applies a design fatigue factor of "typically 3-10". It now states the source: DNVGL-OS-E301 (2018) Ch.2 Sec.2 [6.4.2] applies 5 to 8 to a line not regularly inspected ashore, and API RP 2SK (2005) 7.5 uses 3 with its own curves. No calculated value changes; the default factor stays 1.0, so results with the default are lives before any factor.</p>
+                <p class="reference-note"><strong>Corrected 19 December 2026.</strong> The safety factor help text said DNV-OS-E301 applies a design fatigue factor of "typically 3-10". It now states the source: DNVGL-OS-E301 (2018) Ch.2 Sec.2 [6.4.2] applies 5 to 8 to a line not regularly inspected ashore, and API RP 2SK (2005) 7.5 uses 3 with its own curves. No calculated value changes; the default factor stays 1.0, so results with the default are lives before any factor.</p>
             </div>
         </div>
 

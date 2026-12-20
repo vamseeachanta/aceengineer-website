@@ -61,7 +61,7 @@ const unitChecks = [
   {
     field: 'effective_tension_kn', unit: 'kN', low: 0.1, high: 20000,
     basis: '0.1 kN is 10 kg-force and the largest pipelay tensioners hold about 2,000 t, 20,000 kN',
-    hint: 'A tension in N must be divided by 1000 and in MN multiplied by 1000.',
+    hint: 'A tension in N must be divided by 1000, in MN multiplied by 1000 and in tonnes-force multiplied by 9.81.',
   },
   {
     ordinary: 'effective_tension_kn at least 0.2 % of the yield tension where the same number in MN would fail the check',

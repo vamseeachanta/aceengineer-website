@@ -145,6 +145,9 @@ describe('refreshSection (client fetch + re-render)', () => {
     expect(target.innerHTML).not.toContain('BAKED PLACEHOLDER');
     expect(target.innerHTML).toContain('B1');
     expect(target.innerHTML).toContain('<svg'); // chart re-rendered too
+    expect(target.querySelector('rect').getAttribute('fill')).toBe('var(--navy)');
+    expect(target.querySelector('.table-responsive table.table')).not.toBeNull();
+    expect(target.querySelector('td[style]')).toBeNull();
     // requested the right dataset/config
     expect(fetchImpl.mock.calls[0][0]).toContain('config=mooring_fatigue');
   });

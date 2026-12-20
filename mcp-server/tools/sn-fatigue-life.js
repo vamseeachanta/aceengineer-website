@@ -153,6 +153,14 @@ const CONVERT = 'A stress range in GPa must be multiplied by 1000 and in ksi by 
 
 const unitChecks = [
   {
+    // A thickness in inches reads 25.4 times too thin. Below the 25 mm reference the thickness correction is 1, so
+    // the slip removes the correction without any other sign.
+    field: 'thickness_mm', unit: 'mm', low: 6, high: 200,
+    basis: 'welded offshore steel plate and tubular walls are ordinarily 6 mm or thicker; the thickness correction of DNV-RP-C203 starts at its 25 mm reference',
+    hint: 'A thickness in inches must be multiplied by 25.4 and in m by 1000.',
+    rule: true,
+  },
+  {
     // The low end follows from Table 2-1: the lowest curve, W3 in air, allows 1e7 cycles at 10^((10.970 - 7)/3) = 21 MPa. A histogram
     // that decides a design ordinarily has some ranges above that, while 20 ksi would be 138 MPa. Small stresses can be real, so a
     // value from 1 MPa up is asked about. Below 1 MPa no welded detail accumulates damage that matters, and GPa is as likely.
@@ -200,7 +208,8 @@ function compute(args) {
   const smallest = Math.min(...bins.map(b => b.allowable));
   if (below(smallest, MIN_ALLOWABLE_CYCLES)) {
     throw new RefusedInput(
-      'a stress range gives fewer than 1e4 allowable cycles; low-cycle fatigue is outside this S-N screen',
+      'a stress range gives fewer than 1e4 allowable cycles; low-cycle fatigue is outside this S-N screen. Check that stress_range_mpa holds '
+        + 'stress ranges (not amplitudes) in MPa (a value in ksi must be multiplied by 6.895); a real range this large needs a low-cycle method',
     );
   }
   const warnings = [];

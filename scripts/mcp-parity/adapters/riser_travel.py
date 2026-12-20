@@ -41,5 +41,6 @@ def riser_travel(a):
         "up_margin_m": out.up_margin_m,
         "down_margin_m": out.down_margin_m,
         "pass_fail": out.verdict.split(":", 1)[0],
-        "verdict": out.verdict,
+        # Node words a pass without "PASS: " (the verdict is pass_fail); digitalmodel's text otherwise.
+        "summary": out.verdict.removeprefix("PASS: "),
     }

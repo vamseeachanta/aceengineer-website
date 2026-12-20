@@ -31,6 +31,10 @@ describe('riser_travel', () => {
     const fail = call(tool.name, { ...tool.example, down_stroke_m: 5 }).structuredContent.result;
     expect(fail.down_margin_m).toBeLessThan(0);
     expect(fail.pass_fail).toBe('FAIL');
-    expect(fail.verdict).toBe('FAIL: travel past the down stop by 0.287 m');
+    expect(fail.summary).toBe('FAIL: travel past the down stop by 0.287 m');
+    // A unit check withholds the passing verdict, and the words do not say PASS (#452 review).
+    const doubt = call(tool.name, { ...tool.example, tension_kn: 40000 }).structuredContent.result;
+    expect(doubt.pass_fail).toBe('CHECK_UNITS');
+    expect(doubt.summary).not.toMatch(/PASS/);
   });
 });

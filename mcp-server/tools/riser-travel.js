@@ -99,9 +99,11 @@ function compute(args) {
   if (exceeds(up, args.up_stroke_m)) failures.push(`travel past the up stop by ${(-upMargin).toFixed(3)} m`);
   if (exceeds(down, args.down_stroke_m)) failures.push(`travel past the down stop by ${(-downMargin).toFixed(3)} m`);
   result.pass_fail = failures.length ? 'FAIL' : 'PASS';
-  result.verdict = failures.length
+  // The words carry no PASS, so a passing verdict withheld for a unit check (CHECK_UNITS) is not
+  // contradicted here; a FAIL is never withheld (#452 review).
+  result.summary = failures.length
     ? `FAIL: ${failures.join('; ')}`
-    : `PASS: margin ${upMargin.toFixed(3)} m to the up stop and ${downMargin.toFixed(3)} m to the down stop`;
+    : `margin ${upMargin.toFixed(3)} m to the up stop and ${downMargin.toFixed(3)} m to the down stop`;
   return {
     result,
     method: 'Down-travel = set-down(X_steady + X_dynamic) + heave + tide + draft change, with set-down(X) = L − √(L² − X²) '

@@ -94,10 +94,10 @@
    "abs": 0,
    "basis": "string; must be equal"
   },
-  "verdict": {
+  "summary": {
    "rel": 0,
    "abs": 0,
-   "basis": "string with margins to 3 decimals in both engines; must be equal"
+   "basis": "string with margins to 3 decimals in both engines; digitalmodel's verdict text without its PASS prefix; must be equal"
   }
  },
  "cases": [

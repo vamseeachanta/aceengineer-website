@@ -47,6 +47,6 @@ Result:
   "up_margin_m": 4.5,
   "down_margin_m": 2.21256946126708,
   "pass_fail": "PASS",
-  "verdict": "PASS: margin 4.500 m to the up stop and 2.213 m to the down stop"
+  "summary": "margin 4.500 m to the up stop and 2.213 m to the down stop"
 }
 ```

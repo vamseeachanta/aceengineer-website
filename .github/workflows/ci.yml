@@ -20,13 +20,19 @@ permissions:
 env:
   UV_PYTHON: "3.12"
 
+# Only the nightly caller on main can use the Linux x64 pool. Set
+# NIGHTLY_RUNNER to self-hosted-x64 after qualifying Docker and Playwright.
+# Direct runs, pull requests and unconfigured repositories stay hosted.
 jobs:
   mcp-parity:
     # The public MCP server (mcp-server/, Node) against the digitalmodel Python engine.
     # Expected values are committed in tests/parity/mcp-parity/<tool>.json with the
     # digitalmodel commit they came from; no Python and no site build here.
     name: MCP parity with digitalmodel
-    runs-on: ubuntu-latest
+    runs-on: &checks >-
+      ${{ github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+          && vars.NIGHTLY_RUNNER == 'self-hosted-x64'
+          && fromJSON('["self-hosted","Linux","X64"]') || 'ubuntu-latest' }}
     timeout-minutes: 3
 
     steps:
@@ -46,7 +52,7 @@ jobs:
   build:
     timeout-minutes: 15
     name: Build site
-    runs-on: ubuntu-latest
+    runs-on: *checks
 
     steps:
       - name: Check out repository
@@ -103,7 +109,7 @@ jobs:
     needs: build
     timeout-minutes: 15
     name: Build and JS tests
-    runs-on: ubuntu-latest
+    runs-on: *checks
 
     steps:
       - name: Check out repository
@@ -168,7 +174,7 @@ jobs:
     needs: build
     timeout-minutes: 15
     name: Python and docs tests
-    runs-on: ubuntu-latest
+    runs-on: *checks
 
     steps:
       - name: Check out repository
@@ -229,7 +235,7 @@ jobs:
     # trust — a flaky screenshot must not gate a green build. Promote to blocking by
     # deleting `continue-on-error` once it has run clean for a while.
     name: Visual regression
-    runs-on: ubuntu-latest
+    runs-on: *checks
     continue-on-error: true
     # Cache the official image as a unit. The browser, libraries and fonts
     # must all match the environment that produced the baselines.

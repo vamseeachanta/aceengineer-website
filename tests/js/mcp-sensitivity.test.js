@@ -2,32 +2,33 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { server, TOOLS, golden, toolNamed, ROOT } = require('./mcp-tools/_helpers');
+const { server, TOOLS, golden, ROOT } = require('./mcp-tools/_helpers');
+const { argumentsFor } = require('./mcp-tools/check-sensitivity');
 const { resultDigest } = require('../../mcp-server/digest');
 
 // Qualitative drivers in digitalmodel #5513, docs/domains/sensitivity-map.yaml.
 // Check the engineering quantity, independently of the precise wording.
 const qualitative = {
-  pipe_burst: /wall thickness/,
-  pipe_pressure_containment_dnv: /effective wall/,
+  pipe_burst: /wall thickness relative to outside diameter/,
+  pipe_pressure_containment_dnv: /effective wall thickness after tolerance and corrosion/,
   pipe_wall_thickness: /design pressure/,
-  pipe_collapse: /wall thickness/,
+  pipe_collapse: /wall thickness relative to outside diameter/,
   ovality_collapse: /ovality/,
-  propagating_buckle: /wall thickness/,
-  pipe_bending_external_pressure: /bending strain/,
-  pipe_combined_loading: /net internal pressure/,
+  propagating_buckle: /wall thickness relative to outside diameter/,
+  pipe_bending_external_pressure: /bending strain and net external pressure/,
+  pipe_combined_loading: /net internal pressure relative to burst and absolute effective tension relative to yield/,
   slay_strain: /bend radi/,
-  corrosion_capacity: /defect depth/,
+  corrosion_capacity: /defect depth relative to wall thickness/,
   thermal_growth: /temperature change/,
-  submerged_pipe_weight: /wall thickness/,
-  morison_pipe_loads: /water velocity/,
+  submerged_pipe_weight: /wall thickness at fixed outside diameter/,
+  morison_pipe_loads: /water velocity for drag and acceleration for inertia/,
   current_drag: /current speed/,
   seabed_pressure: /water column height/,
   wave_number: /wave period/,
-  tank_sloshing_period: /liquid depth/,
-  mooring_catenary: /horizontal tension/,
+  tank_sloshing_period: /liquid depth relative to tank diameter/,
+  mooring_catenary: /horizontal tension relative to submerged weight per length/,
   pile_axial_capacity_clay: /undrained shear strength/,
-  berthing_energy: /approach speed/,
+  berthing_energy: /normal approach speed/,
   bollard_pull_required: /tug efficiency/,
   towline_load: /continuous bollard pull/,
   snapback_energy: /line load/,
@@ -90,31 +91,34 @@ const sweeps = [
   ['cash_flow_value', 'annual', 'cash_flows[0]', 120 - 100, 120 - 90, 120 - 110],
 ];
 
-function argumentsFor(name, scenario) {
-  const cases = golden.cases.filter(c => c.tool === name && c.outcome).map(c => c.arguments);
-  if (name === 'mudmat_bearing_capacity') return cases.find(a => a.condition === scenario);
-  if (name === 'decline_and_eur') return cases.find(a => a.model === scenario);
-  if (name === 'cathodic_protection_anode_design') {
-    return cases.find(a => a.anode_type === (scenario === 'flush' ? 'flush_mount' : 'stand_off'));
-  }
-  if (scenario === 'synthetic curve') {
-    const { fields, ours } = toolNamed(name).codeValues;
-    const own = ours(cases[0]);
-    const values = fields.filter(f => !f.when || f.when(cases[0]))
-      .map(({ field, unit }) => ({ field, unit, value: own[field] }));
-    return { ...cases[0], code_values: { standard: 'Example', edition: 'A', clause: 'B', values } };
-  }
-  return cases[0];
-}
+// Primary result labels from the #5517 summary table, without the unit suffix.
+const metrics = {
+  stability_weight: 'Supplied / required weight',
+  cathodic_protection_anode_design: 'Anode count',
+  sn_fatigue_life: 'Life factor',
+  semisub_heave: 'Peak heave RAO',
+  semisub_stability: 'Damaged GM',
+  mudmat_bearing_capacity: 'Vertical capacity',
+  jtube_pull_in: 'Top tension',
+  scatter_workability: 'Operable share',
+  weather_window: 'Usable time',
+  casing_kick_tolerance: 'Influx volume',
+  decline_and_eur: 'Recovery',
+  cash_flow_value: 'NPV',
+};
 
 test.each(sweeps)('%s, %s example, %s changes the primary result', (name, scenario, input, base, low, high) => {
   const line = answer(name, argumentsFor(name, scenario));
   const percent = x => (100 * (x - base) / base).toLocaleString('en-US', {
     minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'always',
   }) + '%';
-  expect(line).toContain(`${scenario} example`);
-  expect(line).toContain(`${input} ${percent(low)}/${percent(high)}`);
+  const prefix = `Sensitivity: ${metrics[name]} change (${scenario} example, -10%/+10% input) — `;
+  expect(line.startsWith(prefix)).toBe(true);
+  expect(line.endsWith('.')).toBe(true);
+  const pairs = line.slice(prefix.length, -1).split(', ');
+  expect(pairs).toContain(`${input} ${percent(low)}/${percent(high)}`);
   const leaders = sweeps.filter(([tool, example]) => tool === name && example === scenario);
+  expect(pairs).toHaveLength(leaders.length);
   expect(line.match(/[+-]\d+\.\d\d%/g)).toHaveLength(2 * leaders.length);
 });
 

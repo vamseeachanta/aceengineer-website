@@ -1,8 +1,10 @@
 """Hand-worked sweeps for the website's digitalmodel CSV importer."""
 
+import json
+
 import pytest
 
-from scripts.mcp.build_sensitivity import read_sweep
+from scripts.mcp.build_sensitivity import CLASS_DRIVERS, OUTPUT, class_driver, read_sweep
 
 
 def sample():
@@ -43,3 +45,14 @@ def test_missing_or_repeated_steps_cannot_change_the_winner_silently():
         read_sweep(table.rsplit("\n", 1)[0])
     with pytest.raises(ValueError):
         read_sweep(table + "\n" + table.splitlines()[1])
+
+
+def test_changed_class_guidance_needs_review_even_if_the_tool_stays_in_class():
+    assert class_driver("current_drag", "Speed enters quadratically.") == "current speed"
+    with pytest.raises(ValueError, match="current_drag"):
+        class_driver("current_drag", "Diameter scales force.")
+
+
+def test_class_labels_in_the_bundle_match_the_reviewed_map_phrases():
+    labels = {name: label for name, (_, label) in CLASS_DRIVERS.items()}
+    assert json.loads(OUTPUT.read_text(encoding="utf-8"))["class_drivers"] == labels

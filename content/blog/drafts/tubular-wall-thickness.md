@@ -1,6 +1,6 @@
 ---
 title: "Choosing a riser tubular wall for burst, collapse and tension"
-description: "Size a steel riser wall under operating pressure, axial tension and empty-bore collapse. Compare API STD 2RD and DNV F201 on the same section."
+description: "Size a steel riser wall under operating pressure, axial tension and empty-bore collapse. Compare two software screens based on API STD 2RD and DNV F201 on the same section."
 draft: true
 series: The Deckhand Chronicles
 month: January 2027
@@ -12,17 +12,17 @@ month: January 2027
 
 <!-- decision -->
 
-**Carry 17.000 mm nominal wall into detailed design** if both riser screens must pass. API STD 2RD first passes at 17.000 mm and DNV F201 at 15.000 mm, a spread of 2.000 mm. At 16.000 mm, burst, collapse and a pull at zero pressure each pass. With 24 MPa internal overpressure, the same 2.8 MN pull takes the API interaction index to 1.110, above the limit of 1.000. The next wall brings it down to 0.943.
+**Carry 17.000 mm nominal wall into detailed design** if both riser screens must pass. The API STD 2RD model first passes at 17.000 mm and the DNV F201 model at 15.000 mm, a spread of 2.000 mm. At 16.000 mm, burst, collapse and a pull at zero pressure each pass. With 24 MPa internal overpressure, the same 2.8 MN pull takes the API pull-to-capacity ratio to 1.110, above the limit of 1.000. The next wall brings it down to 0.943.
 
 <!-- /decision -->
 
-This is a preliminary choice for a straight steel tube. The governing project code, purchase thickness and fitness for service are not established.
+This preliminary choice for a straight steel tube uses the software factors below. The DNV screen combines methods from different editions. The governing project code, purchase thickness and fitness for service are not established.
 
 ## Design basis
 
 Consider a riser joint during operation and again after draining. The steel carries axial tension while the bore is pressurised. With the bore empty, the sea loads the wall from outside. Combining the two pressure extremes into a single differential would hide the empty-bore case.
 
-The example uses assumed dimensions, material properties and loads.
+The dimensions, material properties, deductions and loads in both tables are illustrative assumptions. Their suitability for a particular riser is not established.
 
 <!-- inputs -->
 
@@ -62,7 +62,9 @@ To check the thinner wall by hand, multiply the steel area by the yield strength
 
 <!-- /tension -->
 
-Collapse sets the DNV wall. The thinner candidate fails when drained. External pressure can buckle a thin wall before the steel reaches yield. The elastic part of collapse resistance varies with the cube of the wall-to-diameter ratio. That explains why a small change in wall can move the collapse index so far.
+An independent check uses [Orcina’s API Method 1 equation](https://www.orcina.com/webhelp/OrcaFlex/Content/html/Codechecks%2CAPISTD2RD.htm). With no bending, square the burst and pull-alone indices, add them and take the square root. Using unrounded inputs gives **1.045 at 16.000 mm** and **0.973 at 17.000 mm**. Table 1 instead divides pull by the capacity left after pressure. Both forms cross unity at the same load.
+
+Collapse sets the DNV wall. The thinner candidate fails when drained. External pressure can buckle a thin wall before the steel reaches yield. The elastic pressure varies with the cube of the wall-to-diameter ratio. Solving the [collapse equation](https://www.orcina.com/webhelp/OrcaFlex/Content/html/Codechecks%2CDNVOSF201.htm) for the smallest positive root gives 17.613 and 21.762 MPa at 14.000 and 15.000 mm nominal respectively. With no pull or bending, square the ratio of factored external pressure (1.15 × 1.14 × 14 MPa) to that resistance. This gives the two drained indices in Table 1.
 
 ## Sensitivity to the design basis
 
@@ -88,8 +90,11 @@ A change that leaves the DNV wall unchanged can still consume margin within a tr
 
 ## Calculation record and public sources
 
-- [API STD 2RD implementation](https://github.com/vamseeachanta/digitalmodel/blob/d28bf0239fae441a7765cf08872ff8d55380aed7/src/digitalmodel/structural/analysis/wall_thickness_codes/api_std_2rd.py). The 2013 model uses a logarithmic burst relation with coefficient 0.45, an internal design factor of 0.80 and an external factor of 0.60. Collapse blends elastic and yield pressures. [Orcina’s public API notes](https://www.orcina.com/webhelp/OrcaFlex/Content/html/Codechecks%2CAPISTD2RD.htm) describe burst (§5.3.2), collapse (§5.3.3.1) and Method 1 (§5.4.3.2). The reduced-pull and combined-load forms give the same pass boundary here.
-- [DNV F201 implementation](https://github.com/vamseeachanta/digitalmodel/blob/d28bf0239fae441a7765cf08872ff8d55380aed7/src/digitalmodel/structural/analysis/wall_thickness_codes/dnv_st_f201.py). The model pairs ST-F201 (2021) section 5 containment with OS-F201 (2010) section 5D interaction. Normal safety class uses 1.138 for containment and 1.14 for interaction. The material resistance factor is 1.15, strength multiplier 0.96 and pressure amplification 1.00. The drained index is the external interaction at zero mechanical load, a squared pressure ratio using [F101 collapse resistance](https://github.com/vamseeachanta/digitalmodel/blob/d28bf0239fae441a7765cf08872ff8d55380aed7/src/digitalmodel/structural/analysis/wall_thickness_codes/dnv_st_f101.py) with 0.5% ovality and fabrication factor 1.00. [Orcina’s public F201 notes](https://www.orcina.com/webhelp/OrcaFlex/Content/html/Codechecks%2CDNVOSF201.htm) describe the interaction.
+- [API STD 2RD implementation](https://github.com/vamseeachanta/digitalmodel/blob/d28bf0239fae441a7765cf08872ff8d55380aed7/src/digitalmodel/structural/analysis/wall_thickness_codes/api_std_2rd.py). For the [2013 edition](https://www.api.org/~/media/files/publications/whats%20new/2rd%20e2%20pa.pdf), Orcina describes logarithmic burst (§5.3.2), two collapse options (§5.3.3.1) and Method 1 (§5.4.3.2). The software uses a burst coefficient of 0.45 and the API RP 1111 blend of elastic and yield pressures. It uses 0.80 for burst and Method 1, and 0.60 for the separate collapse check. The applicability of those choices to a project load case is not established.
+- [DNV F201 implementation](https://github.com/vamseeachanta/digitalmodel/blob/d28bf0239fae441a7765cf08872ff8d55380aed7/src/digitalmodel/structural/analysis/wall_thickness_codes/dnv_st_f201.py). The software labels containment as ST-F201 section 5. [DNV lists the January 2020 edition with an October 2021 amendment](https://www.dnv.com/energy/standards-guidelines/dnv-st-f201-riser-systems/). The precise containment clause and the use of 1.138 as a normal-class factor in that edition are not established by the public listing.
+- **DNV interaction.** [Orcina’s references](https://www.orcina.com/webhelp/OrcaFlex/Content/html/Referencesandlinks.htm) identify OS-F201 (October 2010). Its section 5 D 500 load and resistance factor design equations are the basis for the [interaction calculation](https://github.com/vamseeachanta/digitalmodel/blob/d28bf0239fae441a7765cf08872ff8d55380aed7/src/digitalmodel/structural/pipe_capacity/custom/DNV_OS_F201/dnv_os_f201_lrfd_wsd.py). The interaction uses a normal-class factor of 1.14 and an implicit condition factor of 1.00. The pressure amplification factor of 1.00 applies only to containment. Both calculations use a material resistance factor of 1.15 and a strength multiplier of 0.96. It uses [F101 collapse resistance](https://github.com/vamseeachanta/digitalmodel/blob/d28bf0239fae441a7765cf08872ff8d55380aed7/src/digitalmodel/structural/analysis/wall_thickness_codes/dnv_st_f101.py) with 0.5% ovality and a [seamless fabrication factor](https://github.com/vamseeachanta/digitalmodel/blob/d28bf0239fae441a7765cf08872ff8d55380aed7/src/digitalmodel/structural/analysis/wall_thickness.py) of 1.00.
+- **Containment cross-check.** [Keprate, Tables 6.6 and 6.7 and the bursting check](https://uis.brage.unit.no/uis-xmlui/bitstream/handle/11250/219655/Keprate_Arvind.pdf?isAllowed=y&sequence=1#page=98) gives 1.14 for normal class and 1.15 for ultimate limit state resistance under OS-F201 (2010). Substituting 1.14 for 1.138 in containment alone gives burst indices of **0.861 and 0.791** at 14.000 and 15.000 mm respectively. The first passing wall stays at 15.000 mm. Both tables retain the software defaults.
+- **Independent check.** From the website repository, run `python3.12 -m pytest tests/python/test_tubular_wall.py`. The tests use millimetres, megapascals and newtons. They check the collapse polynomial at the required pressure and bracket its root using the displayed precision. They do not call the article script or digitalmodel.
 - **Reproduction.** With the linked digitalmodel revision on the Python import path, run `python3.12 scripts/articles/tubular_wall.py --check` from the website repository. Omit `--check` to refresh the figures. The script calls `ApiStd2rdStrategy.run_checks` and `DnvStF201Strategy.run_checks` in metres, pascals and newtons. The factors above describe the software assumptions. Compliance with a project edition is not established.
 
 ## Continual improvement

@@ -76,11 +76,11 @@ def blocks():
         raise ValueError("Review the article conclusion before regenerating")
     yield "decision", (
         f"**Carry {api:.3f} mm nominal wall into detailed design** if both riser screens "
-        f"must pass. API STD 2RD first passes at {api:.3f} mm and DNV F201 at "
+        f"must pass. The API STD 2RD model first passes at {api:.3f} mm and the DNV F201 model at "
         f"{dnv:.3f} mm, a spread of {api - dnv:.3f} mm. At {previous:.3f} mm, burst, "
         f"collapse and a pull at zero pressure each pass. With {BASE.pressure} MPa "
         f"internal overpressure, the same {BASE.tension} MN pull takes the API "
-        f"interaction index to {failed[3]:.3f}, above the limit of 1.000. "
+        f"pull-to-capacity ratio to {failed[3]:.3f}, above the limit of 1.000. "
         f"The next wall brings it down to {passed[3]:.3f}."
     )
 

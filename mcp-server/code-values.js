@@ -21,31 +21,28 @@ const { RefusedInput, editionBasisFor } = require('./tools/common');
 
 const MAX_NAME = 40;
 const NAME = '^[A-Za-z0-9][A-Za-z0-9 .,:/()&+-]*$';
-const name = description => ({ type: 'string', maxLength: MAX_NAME, pattern: NAME, description });
+const codeLabel = { type: 'string', maxLength: MAX_NAME, pattern: NAME };
 
 const CODE_VALUES_SCHEMA = {
   type: 'object',
   additionalProperties: false,
   required: ['standard', 'edition', 'clause', 'values'],
-  description: 'Optional. Values that the user read in their own edition of the code, and confirmed. Call code_values_needed first for the '
-    + 'fields and units. Send names and numbers only, never text of the document',
   properties: {
-    standard: name('Short name of the standard'),
-    edition: name('Edition, for example year and month'),
-    clause: name('Clause or table number where the values stand'),
+    standard: codeLabel,
+    edition: codeLabel,
+    clause: codeLabel,
     values: {
       type: 'array',
       minItems: 1,
       maxItems: 20,
-      description: 'Every field that code_values_needed lists for the case. A missing one is refused, not filled from our edition',
       items: {
         type: 'object',
         additionalProperties: false,
         required: ['field', 'value', 'unit'],
         properties: {
-          field: { type: 'string', maxLength: MAX_NAME, description: 'Field name from code_values_needed' },
-          value: { type: 'number', description: 'The value [in the unit stated beside it]' },
-          unit: { type: 'string', maxLength: 20, description: 'Unit of the value, written as in code_values_needed' },
+          field: { type: 'string', maxLength: MAX_NAME },
+          value: { type: 'number', description: '[in the unit stated beside it]' },
+          unit: { type: 'string', maxLength: 20 },
         },
       },
     },

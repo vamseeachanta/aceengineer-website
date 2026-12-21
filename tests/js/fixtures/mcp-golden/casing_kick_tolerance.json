@@ -370,7 +370,7 @@
     "pipe_diameter_in": 5,
     "minimum_volume_bbl": 10
    },
-   "refused": "Input refused. The influx height limit reaches the casing shoe. Once the influx fills the open hole, the static shoe pressure no longer rises with volume, so this method has no volume limit to report. This is neither a pass nor a fail: such a section needs a surface or casing pressure criterion"
+   "refused": "Input refused. The influx height limit reaches the casing shoe. Once the influx fills the open hole, the static shoe pressure no longer rises with volume, so this method has no volume limit to report. This is neither a pass nor a fail: such a section needs a surface or casing pressure criterion. If this is not expected, check shoe_depth_ft, section_bottom_depth_ft and fracture_emw_at_shoe_ppg. Received: shoe_depth_ft 11900 ft; section_bottom_depth_ft 12000 ft; fracture_emw_at_shoe_ppg 16 ppg."
   },
   {
    "label": "refused: no kick intensity given",
@@ -386,7 +386,7 @@
     "pipe_diameter_in": 5,
     "minimum_volume_bbl": 10
    },
-   "refused": "Input refused. kick_intensity_ppg: field required"
+   "refused": "Input refused. kick_intensity_ppg: field required, not given. Add it as a number from 0 to 10 ppg."
   }
  ]
 }

@@ -9,9 +9,9 @@ const inputSchema = {
   additionalProperties: false,
   required: ['continuous_bollard_pull_t', 'towing_area'],
   properties: {
-    continuous_bollard_pull_t: { type: 'number', minimum: 0.1, maximum: 1000, description: 'Certified maximum continuous static bollard pull of the tug [tonnes-force], without an efficiency reduction' },
-    towing_area: { type: 'string', enum: ['benign', 'other'], description: 'benign for a benign weather area, other for every other area. Ask the user; use other when the area has not been agreed as benign' },
-    selected_mbl_t: { type: 'number', minimum: 0.1, maximum: 10000, description: 'Optional certified minimum breaking load of the towline to check, in tonnes-force [tonnes-force], not kN. 1962 kN is 200' },
+    continuous_bollard_pull_t: { type: 'number', minimum: 0.1, maximum: 1000, description: 'Certified, unreduced [tonnes-force]' },
+    towing_area: { type: 'string', enum: ['benign', 'other'], description: 'Use other unless agreed benign' },
+    selected_mbl_t: { type: 'number', minimum: 0.1, maximum: 10000, description: '[tonnes-force]' },
   },
 };
 
@@ -90,13 +90,7 @@ function compute(args) {
 module.exports = {
   name: 'towline_load',
   title: 'Required towline breaking load (DNV-ST-N001)',
-  description:
-    'Find the minimum breaking load a towline needs for a tug of given continuous bollard pull, by DNV-ST-N001 (December 2023) 11.13.3, Table 11-18, '
-    + 'with the bridle leg capacity and the utilisation of a chosen line. One tug, outside ice. Towline length, dynamic load and the '
-    + 'classification rules of the tug are not checked. '
-    + 'Supply bollard pull in tonnes-force and whether the towing area is benign. The breaking load of a chosen line '
-    + 'in tonnes-force is optional. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'DNV-ST-N001 (Dec 2023) §11.13.3 Table 11-18 towline and bridle minimum (tf). One tug outside ice. No length, dynamic or class check.',
   inputSchema,
   crossCheck,
   compute,
@@ -110,9 +104,6 @@ module.exports = {
   example: { continuous_bollard_pull_t: 60, towing_area: 'other', selected_mbl_t: 200 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'required towline breaking load to DNV-ST-N001',
-    },
     label: {
       text: 'towline strength',
       intro: 'find the towline strength a tug needs',

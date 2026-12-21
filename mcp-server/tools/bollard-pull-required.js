@@ -2,12 +2,13 @@
 
 // Port of digitalmodel.tug.bollard_pull.required_bollard_pull.
 // Densities in t/m3 and gravity are the digitalmodel.tug.constants values.
-const { RefusedInput } = require('./common');
+const { RefusedInput, listSchema } = require('./common');
 
 const GRAVITY = 9.80665;
 const SEAWATER = 1.025;
 const AIR = 0.00122;
 
+const coefficient = { type: 'number', minimum: 0, maximum: 5, description: '[dimensionless]' };
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
@@ -18,31 +19,30 @@ const inputSchema = {
       type: 'array',
       minItems: 0,
       maxItems: 50,
-      description: 'Parts of the tow exposed to head wind, at most 50. Use an empty list for no wind area',
+      description: 'Empty for no area',
       items: {
         type: 'object',
         additionalProperties: false,
         required: ['area_m2', 'shape_coefficient', 'height_coefficient'],
         properties: {
-          area_m2: { type: 'number', minimum: 0, maximum: 50000, description: 'Projected frontal area above water [m2]' },
-          shape_coefficient: { type: 'number', minimum: 0, maximum: 5, description: 'Wind shape coefficient Cs [dimensionless]' },
-          height_coefficient: { type: 'number', minimum: 0, maximum: 5, description: 'Wind height coefficient Ch [dimensionless]' },
+          area_m2: { type: 'number', minimum: 0, maximum: 50000, description: 'Frontal [m2]' },
+          shape_coefficient: coefficient,
+          height_coefficient: coefficient,
         },
       },
     },
-    wind_speed_m_s: { type: 'number', minimum: 0, maximum: 100, description: 'Head wind speed [m/s]' },
-    current_speed_m_s: { type: 'number', minimum: 0, maximum: 10, description: 'Head current speed relative to the stationary tow [m/s]' },
-    bow_area_m2: { type: 'number', minimum: 0, maximum: 20000, description: 'Submerged frontal area [m2]' },
-    drag_coefficient: { type: 'number', minimum: 0, maximum: 5, description: 'Current drag coefficient on the submerged frontal area [dimensionless]' },
-    beam_m: { type: 'number', minimum: 0.1, maximum: 500, description: 'Breadth of the tow facing the waves [m]' },
-    hs_m: { type: 'number', minimum: 0, maximum: 30, description: 'Significant wave height Hs [m]' },
+    wind_speed_m_s: { type: 'number', minimum: 0, maximum: 100, description: '[m/s]' },
+    current_speed_m_s: { type: 'number', minimum: 0, maximum: 10, description: '[m/s]' },
+    bow_area_m2: { type: 'number', minimum: 0, maximum: 20000, description: 'Submerged [m2]' },
+    drag_coefficient: coefficient,
+    beam_m: { type: 'number', minimum: 0.1, maximum: 500, description: '[m]' },
+    hs_m: { type: 'number', minimum: 0, maximum: 30, description: '[m]' },
     reflection_coefficient: {
       type: 'number', minimum: 0, maximum: 1,
-      description: 'Wave reflection coefficient R [dimensionless]. Typical values in DNV-RP-H103 (2011) Table 7-1: square face 1.00, '
-        + 'condeep base 0.97, vertical cylinder 0.88, barge with raked bow 0.67, barge with spoon bow 0.55, ship bow 0.45',
+      description: 'Table 7-1 square 1, condeep .97, cylinder .88, raked .67, spoon .55, ship .45 [dimensionless]',
     },
-    tug_efficiency: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Fraction of the rated continuous bollard pull available at the towline [dimensionless]' },
-    gravity_m_s2: { type: 'number', minimum: 9.7, maximum: 9.9, description: 'Gravitational acceleration g [m/s2]. Default 9.80665' },
+    tug_efficiency: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Fraction [dimensionless]' },
+    gravity_m_s2: { type: 'number', minimum: 9.7, maximum: 9.9, description: 'Default 9.80665 [m/s2]' },
   },
 };
 
@@ -120,15 +120,9 @@ function compute(args) {
 module.exports = {
   name: 'bollard_pull_required',
   title: 'Bollard pull required to hold a tow (DNV-RP-H103)',
-  description:
-    'Screen the continuous bollard pull a tug needs to hold a stationary tow against head wind, current and wave drift, '
-    + 'with the DNV-RP-H103 (2011) method. Wave reflection coefficient and tug efficiency are inputs. '
-    + 'Returns wind, current and wave drift force, tow force and required bollard pull in tonnes-force (tf). '
-    + 'It does not give towing speed or towline strength. '
-    + 'Supply wind and current speed in m/s, areas in m2, beam and significant wave height in m, and the drag and '
-    + 'wind coefficients. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'DNV-RP-H103 (2011) continuous pull (tf), stationary in head wind, current and waves. No tow speed or line strength.',
   inputSchema,
+  listSchema: listSchema(inputSchema, { c: coefficient }),
   crossCheck: () => null,
   compute,
   unitChecks,
@@ -147,9 +141,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'bollard pull required to hold a stationary tow',
-    },
     label: {
       text: 'bollard pull',
       intro: 'find the bollard pull needed to hold a tow',

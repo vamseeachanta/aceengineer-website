@@ -178,7 +178,7 @@
     "effective_overburden_kpa": 150,
     "tip_condition": "plugged"
    },
-   "refused": "Input refused. embedded_length_m: must be at least 10"
+   "refused": "Input refused. embedded_length_m: must be at least 10 m, received 5 m. Enter a value from 10 to 100 m."
   },
   {
    "label": "refused: neither wall nor tip condition",
@@ -188,7 +188,7 @@
     "undrained_shear_strength_kpa": 60,
     "effective_overburden_kpa": 150
    },
-   "refused": "Input refused. give either wall_thickness_m for an open-ended pile, or tip_condition (closed, plugged or open_lower_bound). An open-ended pile is not taken as plugged by default (API RP 2GEO Section 8.1.2)"
+   "refused": "Input refused. give either wall_thickness_m for an open-ended pile, or tip_condition (closed, plugged or open_lower_bound). An open-ended pile is not taken as plugged by default (API RP 2GEO Section 8.1.2)."
   }
  ]
 }

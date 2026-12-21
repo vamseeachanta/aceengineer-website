@@ -9,8 +9,8 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
 - Tools: one module per tool in `tools/`. The server loads every module there that exports
-  `name` and `compute` (`catalog.js`), so `tools/list`, the server instructions and the
-  tool tables on the /mcp page are generated from the modules and never edited by hand.
+  `name` and `compute` (`catalog.js`). The modules supply `tools/list` and the tool tables on the /mcp page.
+  The instructions give shared rules once.
   Each tool's inputs, limits and worked example are in `docs/mcp/tools/<tool>.md`.
   Calculators adapt digitalmodel functions, or worldenergydata functions where the tool sets
   `portedPackage: 'worldenergydata'`; each names its function in `portedFrom`.
@@ -21,8 +21,10 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   The parity suite in `scripts/mcp-parity/README.md` compares each ported tool with
   digitalmodel main on every pull request (`npm run test:mcp-parity`).
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
-  checks. Out-of-range values are refused, never clipped. Error text names the field and
-  rule, never the value, and never includes a stack trace.
+  checks. Out-of-range values are refused, never clipped. A refusal names the input, the value
+  received, what is allowed with its unit and the next step (#431), so that the caller can correct
+  the call. A long text is described by its length, not repeated; nothing in `code_values` is repeated;
+  no refusal includes a stack trace, a path or an internal name. Refusal text is never logged.
 - Review block: every successful result ends with `review`, always `provisional` and with empty reviewer, date, decision
   and change. `digest.js` hashes the rest of the result for it. The server has no code path that sets another status and
   stores nothing. `scripts/mcp-review.js` records and checks a decision on the user's computer (`docs/mcp/REVIEW.md`).
@@ -39,6 +41,11 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `holds` keeps a pass that is the same in both. A check with a `rule` also adds the unit to a refusal. Every reply
   repeats every number given, with the unit in the square brackets of its schema description, so each numeric input
   needs one (`[dimensionless]` for a plain number).
+- Keep the full `tools/list` JSON reply and instructions under 50,600 characters together (48,000, plus 1,300 each for semisub_stability, PRO-148, and semisub_heave, PRO-147).
+  The list uses JSON Schema field titles for the short labels and units. Validation and input echoes
+  read the original descriptions. An optional `listSchema` shares repeated objects through local references.
+  The tests expand them and compare each field with main and the validation schema.
+  See the [discovery check, acceptance questions and transcript scorer](../tests/mcp-acceptance/README.md).
 - Values from the user's own edition of a code: `code-values.js` holds the optional input `code_values`, the same in every tool that takes it,
   its refusals and the reply with both results. Such a tool exports `codeValues` (fields with unit, meaning, ordinary range and limits) and reads
   `suppliedValues(args)` in `compute`. `code_values_needed` lists the fields. A call without the input does not pass through this module's
@@ -79,6 +86,9 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   the BOEM archives and checks them against the full archives. `lease-holders.js` works out the owners on a date from those records;
   `scripts/mcp/build_bsee_lease_history_golden.py` writes the tool's reference cases from the full archives. No outbound calls are made.
 - Dependencies: none beyond Node's standard library.
+- Local mode: `npm run mcp:local` (`local.js`) serves the same handler over stdio with no network connection, no usage log
+  and no file written unless `--results-dir` is given. It states the commit and a digest of `mcp-server/` at start.
+  Client settings and the record format: `docs/mcp/LOCAL.md`; tests: `tests/js/mcp-local.test.js`.
 
 Run `npm test -- --selectProjects mcp-server --runInBand` from the repository root.
 

@@ -12,10 +12,10 @@ const inputSchema = {
   additionalProperties: false,
   required: ['line_load_t', 'line_length_m', 'line_mbl_t', 'elongation_at_break_percent'],
   properties: {
-    line_load_t: { type: 'number', minimum: 0.001, maximum: 5000, description: 'Line load when the line parts [tonnes-force], at most the minimum breaking load' },
-    line_length_m: { type: 'number', minimum: 1, maximum: 5000, description: 'Unloaded length of the line between its fixed points [m]' },
-    line_mbl_t: { type: 'number', minimum: 0.001, maximum: 5000, description: 'Minimum breaking load of the line [tonnes-force]' },
-    elongation_at_break_percent: { type: 'number', minimum: 0.1, maximum: 100, description: 'Elongation of the line at its breaking load, from the line certificate or data sheet [percent of the unloaded length]' },
+    line_load_t: { type: 'number', minimum: 0.001, maximum: 5000, description: '≤ MBL [tonnes-force]' },
+    line_length_m: { type: 'number', minimum: 1, maximum: 5000, description: 'Unloaded [m]' },
+    line_mbl_t: { type: 'number', minimum: 0.001, maximum: 5000, description: '[tonnes-force]' },
+    elongation_at_break_percent: { type: 'number', minimum: 0.1, maximum: 100, description: '[percent of the unloaded length]' },
   },
 };
 
@@ -75,13 +75,7 @@ function compute(args) {
 module.exports = {
   name: 'snapback_energy',
   title: 'Snap-back energy of a loaded line',
-  description:
-    'Calculate the elastic energy in kJ stored in a loaded towline or mooring line when it parts, with the line as a linear spring, '
-    + 'and the line stretch in metres. Use it to compare lines and loads. It does not give a snap-back zone, a recoil speed or a safe '
-    + 'distance. '
-    + 'Supply line load and minimum breaking load in tonnes-force, unloaded length in m and elongation at break in '
-    + 'percent. Screening result only. '
-    + 'Show the warning and the notice in the result word for word.',
+  description: 'Linear spring energy (kJ) and stretch (m) at parting. No recoil speed, zone or safe distance. Quote warning verbatim.',
   inputSchema,
   crossCheck,
   compute,
@@ -92,9 +86,6 @@ module.exports = {
   example: { line_load_t: 100, line_length_m: 50, line_mbl_t: 200, elongation_at_break_percent: 20 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'elastic snap-back energy of a loaded line',
-    },
     label: {
       text: 'line snap-back energy',
       intro: 'calculate the snap-back energy of a loaded line',

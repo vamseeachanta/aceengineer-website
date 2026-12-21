@@ -14,19 +14,18 @@ const inputSchema = {
   additionalProperties: false,
   required: ['outside_diameter_in', 'wall_thickness_in', 'defect_depth_in', 'defect_length_in', 'smts_psi', 'pipe_temperature_c'],
   properties: {
-    outside_diameter_in: { type: 'number', minimum: 0.4, maximum: 200, description: 'Pipe outside diameter D [in]' },
-    wall_thickness_in: { type: 'number', minimum: 0.04, maximum: 10, description: 'Nominal wall thickness t [in], less than half D' },
-    defect_depth_in: { type: 'number', minimum: 0, maximum: 8.5, description: 'Maximum corrosion depth d [in], at most 0.85 t' },
-    defect_length_in: { type: 'number', minimum: 0, maximum: 1000, description: 'Axial defect length L [in], positive for nonzero depth' },
-    smts_psi: { type: 'number', minimum: 1000, maximum: 300000, description: 'Specified minimum tensile strength of the grade at room temperature [psi]. Grades above X80 (90,650 psi) are refused' },
+    outside_diameter_in: { type: 'number', minimum: 0.4, maximum: 200, description: '[in]' },
+    wall_thickness_in: { type: 'number', minimum: 0.04, maximum: 10, description: 't < D/2 [in]' },
+    defect_depth_in: { type: 'number', minimum: 0, maximum: 8.5, description: 'Max 0.85 t [in]' },
+    defect_length_in: { type: 'number', minimum: 0, maximum: 1000, description: 'Axial, positive if depth > 0 [in]' },
+    smts_psi: { type: 'number', minimum: 1000, maximum: 300000, description: 'Ambient, max 90650 [psi]' },
     pipe_temperature_c: {
       type: 'number', minimum: -50, maximum: 200,
-      description: 'Highest pipe temperature at the defect [degC]. Above 50 degC smts_reduction_psi is required',
+      description: 'Peak [degC]',
     },
     smts_reduction_psi: {
       type: 'number', minimum: 0, maximum: 300000,
-      description: 'Reduction of the tensile strength at that temperature [psi], from data for the pipe material. '
-        + 'Required above 50 degC, with no default. The tool subtracts it from smts_psi',
+      description: 'Required above 50 degC, no default [psi]',
     },
   },
 };
@@ -103,6 +102,7 @@ function compute({ outside_diameter_in: D, wall_thickness_in: t, defect_depth_in
       note: 'Single-defect failure pressure under internal pressure alone, grade limit and temperature limit. Checked against the October 2010 edition. Later editions were not checked.',
     }],
     assumptions: [
+      'd_over_t is the defect depth divided by the wall thickness (d/t), not the diameter-to-wall ratio D/t of the other pipe tools.',
       'One isolated longitudinal corrosion defect in steel pipe under internal pressure alone.',
       'The calculation uses SMTS and the supplied dimensions without adjustments for measurement uncertainty or corrosion growth.',
       'The strength reduction for temperature is the value supplied by the user. At 50 °C or below none is needed (2.6 of the 2010 edition).',
@@ -122,14 +122,7 @@ function compute({ outside_diameter_in: D, wall_thickness_in: t, defect_depth_in
 module.exports = {
   name: 'corrosion_capacity',
   title: 'Remaining burst capacity of corroded pipe (DNV-RP-F101 Part B)',
-  description:
-    'Screen remaining burst capacity in psi for one isolated longitudinal corrosion defect using the digitalmodel '
-    + 'implementation of DNV-RP-F101 Part B. Returns unfactored and intact pressures, relative depth d/t and length '
-    + 'correction factor Q. Refuses d/t > 0.85 and grades above X80. Ask for the pipe temperature: above 50 degC the tensile strength must be '
-    + 'reduced and the user supplies the reduction. '
-    + 'Supply pipe diameter, wall thickness, defect depth and defect length in inches, SMTS in psi and temperature in degC. Screening '
-    + 'result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Unfactored remaining burst capacity (psi), DNV-RP-F101 Part B. One axial defect, d/t ≤ 0.85, up to X80.',
   inputSchema,
   crossCheck,
   compute,
@@ -144,10 +137,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 12,
-    instructions: {
-      rank: 10,
-      text: 'DNV-RP-F101 Part B remaining burst capacity for one isolated corrosion defect',
-    },
     label: {
       rank: 10,
       text: 'corrosion',

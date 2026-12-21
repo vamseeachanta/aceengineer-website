@@ -14,19 +14,19 @@ const COLLAPSE_FACTORS = { seamless: 0.7, erw: 0.7, dsaw: 0.6 };
 const MAX_D_OVER_T = 50;
 
 const CHECK_INPUTS = {
-  wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 'For the check: wall thickness t [m]. D/t must not exceed 50' },
-  smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'For the check: specified minimum yield strength [MPa]' },
-  sagbend_water_depth_m: { type: 'number', minimum: 0, maximum: 4000, description: 'For the check: largest water depth of the sagbend [m], normally the depth at touchdown' },
-  overbend_water_depth_m: { type: 'number', minimum: 0, maximum: 4000, description: 'For the check: largest water depth of the overbend [m]. 0 when the stinger is above water' },
-  ovality_percent: { type: 'number', minimum: 0, maximum: 10, description: 'For the check: ovality (Dmax - Dmin) / (Dmax + Dmin) [percent]. 0.5 means 0.005' },
-  manufacturing: { enum: Object.keys(COLLAPSE_FACTORS), description: 'For the check: pipe manufacture that sets the collapse factor: seamless 0.7, erw 0.7, dsaw (cold expanded) 0.6' },
+  wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 'D/t ≤ 50 [m]' },
+  smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '[MPa]' },
+  sagbend_water_depth_m: { type: 'number', minimum: 0, maximum: 4000, description: 'Max [m]' },
+  overbend_water_depth_m: { type: 'number', minimum: 0, maximum: 4000, description: 'Max [m]' },
+  ovality_percent: { type: 'number', minimum: 0, maximum: 10, description: '100(Dmax−Dmin)/(Dmax+Dmin) [percent]' },
+  manufacturing: { enum: Object.keys(COLLAPSE_FACTORS), description: 'Seamless/ERW 0.7, DSAW 0.6' },
   strain_amplification_factor: {
     type: 'number', minimum: 1, maximum: 10,
-    description: 'For the check: strain amplification factor [dimensionless] for field joints, coating stiffness and wall or strength mismatch. 1 means none',
+    description: '[dimensionless]',
   },
   bending_safety_factor: {
     type: 'number', minimum: 1, maximum: 10,
-    description: 'For the check: safety factor f1 [dimensionless] on installation bending strain, chosen by the designer. API RP 1111 (2009) suggests 2.0 and uses 3.33 in its example. No default',
+    description: 'No default. Suggested 2, example 3.33 [dimensionless]',
   },
 };
 const CHECK_FIELDS = Object.keys(CHECK_INPUTS);
@@ -36,14 +36,14 @@ const inputSchema = {
   additionalProperties: false,
   required: ['outside_diameter_m', 'sagbend_radius_m', 'overbend_radius_m'],
   properties: {
-    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: 'Steel pipe outside diameter D [m]' },
+    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: '[m]' },
     sagbend_radius_m: {
       type: 'number', minimum: 0.1, maximum: 100000,
-      description: 'Minimum radius of curvature in the sagbend R_sag [m], at least 10 D',
+      description: 'Min ≥ 10D [m]',
     },
     overbend_radius_m: {
       type: 'number', minimum: 0.1, maximum: 100000,
-      description: 'Radius of curvature over the stinger in the overbend R_over [m], at least 10 D',
+      description: '≥ 10D [m]',
     },
     ...CHECK_INPUTS,
   },
@@ -173,13 +173,7 @@ function compute(args) {
 module.exports = {
   name: 'slay_strain',
   title: 'S-lay overbend and sagbend bending strain',
-  description:
-    'Calculate S-lay installation bending strain in the overbend and sagbend from the pipe outside diameter and the '
-    + 'radius of curvature in each region (ε = D / 2R). With the wall thickness, SMYS, water depths, ovality, manufacture, strain '
-    + 'amplification factor and bending safety factor, also checks both strains against API RP 1111 (2009) Section 4.3.2.2 and returns the '
-    + 'allowable strains, utilisations and PASS or FAIL. Without all of those inputs there is no allowable strain and no verdict: ask the user for them. '
-    + 'Supply diameter, wall thickness, radii and water depths in m, SMYS in MPa and ovality in percent. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'S-lay overbend and sagbend strain D/2R. API RP 1111 (2009) Section 4.3.2.2 needs all options. If missing, ask the user. No verdict without them.',
   inputSchema,
   crossCheck,
   compute,
@@ -198,9 +192,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'S-lay overbend and sagbend bending strain',
-    },
     label: {
       text: 'S-lay strain',
       intro: 'check S-lay overbend and sagbend strain',

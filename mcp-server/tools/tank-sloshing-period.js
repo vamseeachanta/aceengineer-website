@@ -8,8 +8,8 @@ const inputSchema = {
   additionalProperties: false,
   required: ['tank_diameter_m', 'liquid_height_m'],
   properties: {
-    tank_diameter_m: { type: 'number', minimum: 1, maximum: 200, description: 'Nominal tank diameter D [m]' },
-    liquid_height_m: { type: 'number', minimum: 0.1, maximum: 100, description: 'Liquid height H above the tank bottom [m]' },
+    tank_diameter_m: { type: 'number', minimum: 1, maximum: 200, description: '[m]' },
+    liquid_height_m: { type: 'number', minimum: 0.1, maximum: 100, description: '[m]' },
   },
 };
 
@@ -63,11 +63,7 @@ function compute(args) {
 module.exports = {
   name: 'tank_sloshing_period',
   title: 'Tank sloshing period (API 650 Annex E)',
-  description:
-    'Calculate the first-mode convective (sloshing) period in seconds of liquid in a vertical cylindrical ground-supported tank with API 650 Annex E, '
-    + 'E.4.5.2. Returns the coefficient Ks and the ratio of liquid height to diameter. Wave height, freeboard and seismic forces are not calculated. '
-    + 'Supply tank diameter and liquid height in m. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'API 650 Annex E.4.5.2 first sloshing period (s), vertical ground-supported cylinder. No wave height, freeboard or seismic loads.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -82,10 +78,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 17,
-    instructions: {
-      rank: 16,
-      text: 'API 650 Annex E tank sloshing period',
-    },
     label: {
       rank: 17,
       text: 'tank sloshing period',

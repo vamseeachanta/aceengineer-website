@@ -5,7 +5,7 @@
 // the Table 10-7 resistance formulas in digitalmodel.cathodic_protection._kernels.
 
 const { pyRound } = require('../numeric');
-const { SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition } = require('./common');
+const { SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition, listSchema } = require('./common');
 const { atMost, below, exceeds } = require('../limits');
 const { CODE_VALUES_SCHEMA, suppliedValues } = require('../code-values');
 
@@ -45,6 +45,7 @@ const EDITIONS = {
 const CAPACITY_AH_KG = 2000.0;
 const DRIVING_VOLTAGE_V = 0.25;
 
+const density = { type: 'number', minimum: 1, maximum: 1000, description: '[mA/m2]' };
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
@@ -56,28 +57,27 @@ const inputSchema = {
   properties: {
     component: {
       enum: ['flange', 'pipework', 'structure', 'other'],
-      description: 'What the area belongs to; a flange adds flange-specific notes',
     },
-    b401_edition: { enum: ['2005', '2010', '2017', '2021'], description: 'B401 reference edition. All choices use the same ambient seawater constants and depletion model.' },
+    b401_edition: { enum: ['2005', '2010', '2017', '2021'] },
     surface_area_m2: {
       type: 'number', minimum: 0.1, maximum: 1e6,
-      description: 'Seawater-exposed steel area to protect [m2]. For a flanged joint: both flanges with their bolting',
+      description: 'Exposed steel incl. both flanges and bolts [m2]',
     },
-    initial_current_density_ma_m2: { type: 'number', minimum: 1, maximum: 1000, description: 'Design initial current density, bare steel [mA/m2]' },
-    mean_current_density_ma_m2: { type: 'number', minimum: 1, maximum: 1000, description: 'Design mean current density, bare steel [mA/m2]' },
-    final_current_density_ma_m2: { type: 'number', minimum: 1, maximum: 1000, description: 'Design final current density, bare steel [mA/m2]' },
-    initial_coating_breakdown_factor: { type: 'number', minimum: 0, maximum: 1, description: 'Initial coating breakdown factor [dimensionless]; 1 is bare steel' },
-    mean_coating_breakdown_factor: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Mean coating breakdown factor [dimensionless]; 1 is bare steel' },
-    final_coating_breakdown_factor: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Final coating breakdown factor [dimensionless]; 1 is bare steel' },
-    design_life_years: { type: 'number', minimum: 1, maximum: 100, description: 'Design life [years]' },
-    seawater_resistivity_ohm_m: { type: 'number', minimum: 0.1, maximum: 1.0, description: 'Seawater resistivity [ohm m]' },
-    anode_type: { enum: ['stand_off', 'flush_mount'], description: 'Aluminium anode mounting' },
-    anode_net_mass_kg: { type: 'number', minimum: 0.5, maximum: 2000, description: 'Net alloy mass of one anode [kg]' },
-    anode_length_m: { type: 'number', minimum: 0.05, maximum: 5, description: 'Anode length [m]' },
-    anode_utilisation_factor: { type: 'number', minimum: 0.5, maximum: 0.9, description: 'Anode utilisation factor for the anode shape [dimensionless]' },
-    anode_equivalent_radius_m: { type: ['number', 'null'], minimum: 0.01, maximum: 0.5, description: 'Stand-off only: radius [m]' },
-    anode_width_m: { type: ['number', 'null'], minimum: 0.02, maximum: 1, description: 'Flush-mounted only: width [m]' },
-    anode_thickness_m: { type: ['number', 'null'], minimum: 0.01, maximum: 0.5, description: 'Flush-mounted only: thickness [m]' },
+    initial_current_density_ma_m2: density,
+    mean_current_density_ma_m2: density,
+    final_current_density_ma_m2: density,
+    initial_coating_breakdown_factor: { type: 'number', minimum: 0, maximum: 1, description: '[dimensionless]' },
+    mean_coating_breakdown_factor: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: '[dimensionless]' },
+    final_coating_breakdown_factor: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: '[dimensionless]' },
+    design_life_years: { type: 'number', minimum: 1, maximum: 100, description: '[years]' },
+    seawater_resistivity_ohm_m: { type: 'number', minimum: 0.1, maximum: 1.0, description: '[ohm m]' },
+    anode_type: { enum: ['stand_off', 'flush_mount'] },
+    anode_net_mass_kg: { type: 'number', minimum: 0.5, maximum: 2000, description: 'Per anode [kg]' },
+    anode_length_m: { type: 'number', minimum: 0.05, maximum: 5, description: '[m]' },
+    anode_utilisation_factor: { type: 'number', minimum: 0.5, maximum: 0.9, description: '[dimensionless]' },
+    anode_equivalent_radius_m: { type: ['number', 'null'], minimum: 0.01, maximum: 0.5, description: 'Stand-off only [m]' },
+    anode_width_m: { type: ['number', 'null'], minimum: 0.02, maximum: 1, description: 'Flush only [m]' },
+    anode_thickness_m: { type: ['number', 'null'], minimum: 0.01, maximum: 0.5, description: 'Flush only [m]' },
     code_values: CODE_VALUES_SCHEMA,
   },
 };
@@ -142,7 +142,7 @@ function resistances(args) {
   if (longFlush(args)) {
     const finalWidth = 2 * Math.sqrt(2 * finalVolume / (Math.PI * finalLength));
     if (below(finalLength, LENGTH_RATIO * finalWidth)) {
-      throw new RefusedInput('the depleted semicylinder is outside the long flush-mounted resistance formula');
+      throw new RefusedInput('the depleted anode is outside the long flush-mounted resistance formula, which needs an anode much longer than it is wide. Check anode_length_m, anode_width_m and anode_thickness_m and their unit (m)');
     }
     return [rho / (L + w), rho / (finalLength + finalWidth)];
   }
@@ -162,7 +162,25 @@ const CURRENT_DENSITY_RANGE = {
   basis: 'DNV-RP-B401 uses 20 mA/m2 for bare steel buried in sediment and more for steel in seawater',
   hint: 'A density in mA/ft2 must be multiplied by 10.8.',
 };
-const unitChecks = ['initial', 'mean', 'final'].map(phase => ({ field: `${phase}_current_density_ma_m2`, ...CURRENT_DENSITY_RANGE }));
+// A stand-off anode is mostly alloy, so its net mass fills most of a cylinder of its equivalent radius. A diameter entered
+// as the radius gives a cylinder four times too large: the mass then fills a quarter of it, and the resistance is too low.
+const MIN_FILL = 0.4;
+const fillFraction = args => args.anode_net_mass_kg / (ANODE_DENSITY_ALZNI * Math.PI * args.anode_equivalent_radius_m ** 2 * args.anode_length_m);
+const shortValue = value => String(Number(value.toPrecision(4)));
+const unitChecks = [
+  ...['initial', 'mean', 'final'].map(phase => ({ field: `${phase}_current_density_ma_m2`, ...CURRENT_DENSITY_RANGE })),
+  {
+    ordinary: `stand_off anode_net_mass_kg at least ${MIN_FILL * 100} % of the alloy (${ANODE_DENSITY_ALZNI} kg/m3) that a cylinder of anode_equivalent_radius_m and anode_length_m holds`,
+    relation: args => {
+      if (args.anode_type !== 'stand_off' || !(args.anode_equivalent_radius_m > 0) || !(args.anode_length_m > 0) || !(args.anode_net_mass_kg > 0)) return null;
+      const fill = fillFraction(args);
+      if (fill >= MIN_FILL) return null;
+      return `Check anode_equivalent_radius_m. It is read as a radius, ${shortValue(args.anode_equivalent_radius_m)} m, and anode_net_mass_kg fills only `
+        + `${shortValue(fill * 100)} % of a cylinder of that radius and anode_length_m (at ${ANODE_DENSITY_ALZNI} kg/m3), below the ordinary ${MIN_FILL * 100} to 100 %. `
+        + `If it is a diameter, enter ${shortValue(args.anode_equivalent_radius_m / 2)}. A thin anode on a large insert can be real: if it is a radius, the numbers stand.`;
+    },
+  },
+];
 
 function compute(inputs) {
   const args = { ...codeValues.ours(inputs), ...suppliedValues(inputs) };
@@ -175,7 +193,7 @@ function compute(inputs) {
   const volume = standoff ? Math.PI * args.anode_equivalent_radius_m ** 2 * L
     : L * args.anode_width_m * args.anode_thickness_m;
   if (exceeds(mass, volume * MAX_ALLOY_DENSITY)) {
-    throw new RefusedInput('anode_net_mass_kg is more aluminium alloy than the anode dimensions hold');
+    throw new RefusedInput('anode_net_mass_kg is more aluminium alloy than the anode dimensions hold. Check the mass (kg, not lb) and the dimensions (m, not mm or inches)');
   }
 
   const area = args.surface_area_m2;
@@ -316,19 +334,9 @@ const codeValues = {
 module.exports = {
   name: 'cathodic_protection_anode_design',
   title: 'Cathodic protection anode design (DNV-RP-B401)',
-  description:
-    'Size aluminium galvanic anodes (stand-off or flush-mounted) for submerged steel, including flanged '
-    + 'joints, using the DNV-RP-B401 ambient seawater screen: initial, mean and final current demand, '
-    + 'net anode mass, anode resistance and the number of anodes, taken as the largest of '
-    + 'the mass, initial-current and final-current cases. Current densities and breakdown factors are '
-    + 'inputs, not looked up. For a flange, give the exposed area of both flanges and their bolting. This '
-    + 'is not a flange strength or leak check. '
-    + 'Supply the area in m2, current densities in mA/m2, design life in years, seawater resistivity in ohm m, the '
-    + 'B401 edition, and the anode mass in kg and dimensions in m. '
-    + 'For an edition we do not have, call code_values_needed and give code_values. '
-    + 'Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'DNV-RP-B401 aluminium anodes. Same ambient seawater constants across editions. Bare steel current densities. Breakdown 1 if bare. No strength or leak check. See code_values_needed.',
   inputSchema,
+  listSchema: listSchema(inputSchema, { id: CODE_VALUES_SCHEMA.properties.standard, J: density }),
   crossCheck,
   compute,
   unitChecks,
@@ -368,10 +376,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 3,
-    instructions: {
-      rank: 4,
-      text: 'DNV-RP-B401 anode design',
-    },
     label: {
       rank: 4,
       text: 'anodes',

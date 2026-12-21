@@ -1,0 +1,587 @@
+{
+ "tool": "semisub_stability",
+ "ported_from": [
+  "digitalmodel.naval_architecture.semisub_stability.semisub_stability"
+ ],
+ "outputs": {
+  "intact.displacement_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.volume_m3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.waterplane_area_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.kb_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.bm_trans_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.bm_long_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.kg_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.free_surface_correction_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.free_surface_correction_long_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.gm_trans_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "intact.gm_long_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "ballast.required_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "ballast.usable_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "ballast.usable_with_one_unavailable_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "ballast.margin_with_one_unavailable_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "ballast.fill_fraction": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form box hydrostatics in both engines; differences come from operation order only"
+  },
+  "ballast.worst_unavailable_tank": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string, boolean or null"
+  },
+  "ballast.sufficient_with_one_unavailable": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string, boolean or null"
+  },
+  "flooded[].equilibrium_heel_deg": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "iterative equilibrium: volume to 1e-11 relative, trim lever to 1e-10 of the hull size and heel root to 1e-6 deg in both engines"
+  },
+  "flooded[].draft_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "iterative equilibrium: volume to 1e-11 relative, trim lever to 1e-10 of the hull size and heel root to 1e-6 deg in both engines"
+  },
+  "flooded[].trim_by_stern_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "iterative equilibrium: volume to 1e-11 relative, trim lever to 1e-10 of the hull size and heel root to 1e-6 deg in both engines"
+  },
+  "flooded[].gm_damaged_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "iterative equilibrium: volume to 1e-11 relative, trim lever to 1e-10 of the hull size and heel root to 1e-6 deg in both engines"
+  },
+  "flooded[].flooded_volume_m3": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "iterative equilibrium: volume to 1e-11 relative, trim lever to 1e-10 of the hull size and heel root to 1e-6 deg in both engines"
+  },
+  "flooded[].small_angle_heel_deg": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "iterative equilibrium: volume to 1e-11 relative, trim lever to 1e-10 of the hull size and heel root to 1e-6 deg in both engines"
+  },
+  "flooded[].small_angle_differs_more_than_5pct": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string, boolean or null"
+  },
+  "flooded[].swept_to_deg": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string, boolean or null"
+  }
+ },
+ "cases": [
+  {
+   "label": "invented ring example, mid-length pontoon void",
+   "arguments": {
+    "pontoon": "ring",
+    "columns_m": [
+     12,
+     12,
+     60,
+     60,
+     36
+    ],
+    "pontoon_m": [
+     12,
+     8
+    ],
+    "draft_m": 20,
+    "weight_t": 23000,
+    "kg_m": 24,
+    "lcg_m": 0,
+    "tanks": [
+     {
+      "box_m": [
+       -35,
+       -19,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -35,
+       -19,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     }
+    ],
+    "compartments": [
+     {
+      "box_m": [
+       -1,
+       1,
+       24,
+       36,
+       0,
+       8
+      ],
+      "permeability": 0.95
+     }
+    ]
+   }
+  },
+  {
+   "label": "ring, starboard aft pontoon void (heel and trim)",
+   "arguments": {
+    "pontoon": "ring",
+    "columns_m": [
+     12,
+     12,
+     60,
+     60,
+     36
+    ],
+    "pontoon_m": [
+     12,
+     8
+    ],
+    "draft_m": 20,
+    "weight_t": 23000,
+    "kg_m": 24,
+    "lcg_m": 0,
+    "tanks": [
+     {
+      "box_m": [
+       -35,
+       -19,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -35,
+       -19,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     }
+    ],
+    "compartments": [
+     {
+      "box_m": [
+       -30,
+       -10,
+       -36,
+       -24,
+       0,
+       8
+      ],
+      "permeability": 0.95
+     }
+    ]
+   }
+  },
+  {
+   "label": "ring, column void with a negative damaged GM (not solved)",
+   "arguments": {
+    "pontoon": "ring",
+    "columns_m": [
+     12,
+     12,
+     60,
+     60,
+     36
+    ],
+    "pontoon_m": [
+     12,
+     8
+    ],
+    "draft_m": 20,
+    "weight_t": 23000,
+    "kg_m": 24,
+    "lcg_m": 0,
+    "tanks": [
+     {
+      "box_m": [
+       -35,
+       -19,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       24.5,
+       35.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -35,
+       -19,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       -17,
+       -1,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       1,
+       17,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     },
+     {
+      "box_m": [
+       19,
+       35,
+       -35.5,
+       -24.5,
+       0.5,
+       7.5
+      ],
+      "usable_fraction": 0.98
+     }
+    ],
+    "compartments": [
+     {
+      "box_m": [
+       24,
+       36,
+       24,
+       36,
+       8,
+       24
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "twin pontoons, LCG forward, four unequal tanks",
+   "arguments": {
+    "pontoon": "twin",
+    "columns_m": [
+     14,
+     12,
+     70,
+     56,
+     34
+    ],
+    "pontoon_m": [
+     14,
+     9
+    ],
+    "draft_m": 18,
+    "weight_t": 20000,
+    "kg_m": 15,
+    "lcg_m": 1.5,
+    "tanks": [
+     {
+      "box_m": [
+       -40,
+       -20,
+       22,
+       34,
+       0.5,
+       8.5
+      ]
+     },
+     {
+      "box_m": [
+       20,
+       40,
+       22,
+       34,
+       0.5,
+       8.5
+      ]
+     },
+     {
+      "box_m": [
+       -40,
+       -20,
+       -34,
+       -22,
+       0.5,
+       8.5
+      ]
+     },
+     {
+      "box_m": [
+       20,
+       40,
+       -34,
+       -22,
+       0.5,
+       8.5
+      ]
+     }
+    ],
+    "compartments": [
+     {
+      "box_m": [
+       -5,
+       5,
+       21,
+       35,
+       0,
+       9
+      ],
+      "permeability": 0.95
+     }
+    ]
+   }
+  }
+ ]
+}

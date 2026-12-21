@@ -126,10 +126,13 @@ test('docs/mcp/EXAMPLES.md shows the publisher edition, page and date of each st
   }
 });
 
-test('every description says what to supply, names a unit and says the result is a screening result', () => {
-  const UNIT = /\b(in|and|or) (m|m2|mm|s|kN|MPa|psi|kg\/m3?|degrees|inches|hours|percent|tonnes-force|bbl\/day|years|USD(\/kW)?|N\/m|kJ|t|1\/°C)(?![\w/])|\((bbl|Mcf)\)/;
+test('the common instructions cover screening and missing inputs for every tool', () => {
+  const { INSTRUCTIONS, NOTICE } = require('../../mcp-server/server');
+  expect(INSTRUCTIONS).toContain('Ask the user for a missing input. Do not guess it.');
+  expect(INSTRUCTIONS).toContain(`Show this notice word for word: "${NOTICE}"`);
+  expect(NOTICE).toContain('Screening result');
   for (const tool of TOOLS) {
-    expect([tool.name, /\bSupply /.test(tool.description), /Screening result only\./.test(tool.description), UNIT.test(tool.description)])
-      .toEqual([tool.name, true, true, true]);
+    expect(tool.description.trim()).not.toBe('');
+    expect(Object.keys(tool.inputSchema.properties).length).toBeGreaterThan(0);
   }
 });

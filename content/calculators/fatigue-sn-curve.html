@@ -47,6 +47,7 @@ rootPath: "../"
 
     <include src="partials/head-common.html"></include>
     <script src="{{ rootPath }}assets/js/plotly-2.32.0.min.js"></script>
+    <script src="{{ rootPath }}assets/js/calculator-inputs.js"></script>
     <script src="{{ rootPath }}assets/js/dnv-c203-sn-engine.js"></script>
     <script src="{{ rootPath }}assets/js/sn-design-curves-engine.js"></script>
 
@@ -235,6 +236,10 @@ rootPath: "../"
     <!-- Calculator Section -->
     <section class="calculator-section">
         <div class="container">
+            <div class="disclaimer" id="correction-note-2026-12-20" style="margin-top: 0; margin-bottom: 15px;">
+                <strong>Correction, 20 December 2026</strong>
+                <p style="margin-bottom: 0;">BS 7608 class B in free corrosion now takes the class C curve divided by 3, because clause 16.3.4 and Table 20 downgrade plain steel to class C in free corrosion; the page divided the class B curve by 3. At 100 MPa the page gave 3,375,816 cycles; the corrected curve gives 1,409,544, as digitalmodel gives since its PR #5231 of 19 December 2026. Lives for class B in free corrosion were 5.4 times too long at 20 MPa, 2.4 times at 100 MPa and 1.4 times at 300 MPa, so results taken before this date for that case should be rerun. No other class or environment changes.</p>
+            </div>
             <div class="disclaimer" id="correction-note" style="margin-top: 0; margin-bottom: 25px;">
                 <strong>Correction, 19 December 2026</strong>
                 <p>Results taken from this page before this date for BS 7608 and Eurocode 3 should be rerun. The lives were too long, so a pass may become a fail.</p>
@@ -439,7 +444,7 @@ rootPath: "../"
                     'G': { desc: 'Fillet welds' },
                     'W1': { desc: 'Partial penetration welds' }
                 },
-                info: 'Design curves of BS 7608:2014+A1:2015, clause 16.2, Table 18 (mean minus two standard deviations). Free corrosion divides the design life by 3 (clause 16.3.4, Table 20). Cathodic protection divides it by 2.5, the factor for joints other than tubular joints. One slope is used at all lives. Clause 16.4 allows a shallower slope at long life under variable amplitude, so this page gives the shorter life there. No thickness correction is applied; check clause 16.3.2 for thick plates.'
+                info: 'Design curves of BS 7608:2014+A1:2015, clause 16.2, Table 18 (mean minus two standard deviations). Free corrosion divides the design life by 3 (clause 16.3.4, Table 20); class B is first downgraded to class C, so it takes the class C curve. Cathodic protection divides it by 2.5, the factor for joints other than tubular joints. One slope is used at all lives. Clause 16.4 allows a shallower slope at long life under variable amplitude, so this page gives the shorter life there. No thickness correction is applied; check clause 16.3.2 for thick plates.'
             },
             eurocode: {
                 name: 'Eurocode 3',
@@ -463,6 +468,27 @@ rootPath: "../"
                 info: 'EN 1993-1-9: the detail category is the stress range in MPa at 2 x 10^6 cycles. The slope is m = 3 to 5 x 10^6 cycles, then m = 5 for variable amplitude loading. Below the cut-off limit at 10^8 cycles the standard counts no damage; this page still reports the life on the m = 5 line. The values are characteristic: no partial factor is applied. No thickness (size effect) correction is applied; check the detail table. The standard gives no seawater curve, so the seawater options are not offered.'
             }
         };
+
+        // Input limits. Stress range and cycles: the MCP tool sn_fatigue_life (stress_range_mpa
+        // greater than 0 and at most 1000 MPa; cycles at most 1e10, and at least one bin with more
+        // than zero cycles). SCF: at least 1 (a factor below 1 is no concentration) and at most 10,
+        // the page's own input limit.
+        const SN_INPUTS = [
+            { id: 'stress_range', label: 'Stress Range', unit: 'MPa', minExclusive: 0, max: 1000, hint: 'If it is in kPa, divide by 1000; if it is in psi, divide by 145.04.' },
+            { id: 'cycles', label: 'Number of Cycles', unit: 'cycles', minExclusive: 0, max: 1e10, optional: true, hint: 'Leave it blank to calculate allowable cycles only.' },
+            { id: 'scf', label: 'Stress Concentration Factor (SCF)', unit: '', min: 1, max: 10 }
+        ];
+        const SN_BOX = { boxId: 'snInputRefusal', before: 'results-card', specs: SN_INPUTS };
+        const SN_RESULTS = { textIds: ['result-content'], hideIds: ['results-card'] };
+        const SN_MAX_STRESS = 1000;
+
+        // Clears the result and redraws the curve without the operating point
+        function clearFatigueResult() {
+            CalcInputs.clear(SN_RESULTS);
+            document.getElementById('result-content').textContent = '';
+            plotSNCurve();
+        }
+        CalcInputs.watch(SN_INPUTS, clearFatigueResult);
 
         // Initialize on page load
         document.addEventListener('DOMContentLoaded', function() {
@@ -528,42 +554,33 @@ rootPath: "../"
             plotSNCurve();
         }
 
-        // Show a validation error without computing (textContent — no HTML injection)
-        function showFatigueError(message) {
-            const el = document.getElementById('result-content');
-            el.textContent = '';
-            const p = document.createElement('p');
-            p.className = 'danger-text';
-            p.textContent = message;
-            el.appendChild(p);
-            document.getElementById('results-card').style.display = 'block';
-        }
-
         // Calculate fatigue life
         function calculateFatigue() {
             const standard = document.getElementById('standard').value;
             const curveKey = document.getElementById('curve').value;
             const environment = document.getElementById('environment').value;
-            const stressRange = parseFloat(document.getElementById('stress_range').value);
-            const cyclesRaw = document.getElementById('cycles').value;
-            const cycles = cyclesRaw ? parseFloat(cyclesRaw) : null;
-            const scf = parseFloat(document.getElementById('scf').value);
-
-            // Validate numeric inputs before any computation (avoids NaN propagating into results)
-            if (!Number.isFinite(stressRange) || stressRange <= 0) {
-                return showFatigueError('Enter a positive numeric stress range (MPa).');
+            // Validate numeric inputs before any computation: a refused input shows no result
+            const read = CalcInputs.read(SN_INPUTS);
+            const v = read.values;
+            if (!read.errors.length && v.stress_range * v.scf > SN_MAX_STRESS) {
+                read.errors.push({ id: 'stress_range', message: 'Stress Range: received ' + v.stress_range + ' MPa with SCF ' + v.scf
+                    + ', an effective stress range of ' + Number((v.stress_range * v.scf).toPrecision(7)) + ' MPa. Enter a stress range and SCF whose product is at most '
+                    + SN_MAX_STRESS + ' MPa.' });
             }
-            if (!Number.isFinite(scf) || scf <= 0) {
-                return showFatigueError('Enter a positive numeric stress concentration factor (SCF).');
+            if (read.errors.length) {
+                clearFatigueResult();
+                CalcInputs.refuse(read.errors, SN_BOX);
+                return;
             }
-            if (cyclesRaw && !Number.isFinite(cycles)) {
-                return showFatigueError('Applied cycles must be numeric, or leave the field blank.');
-            }
+            CalcInputs.accept(SN_BOX);
+            const stressRange = v.stress_range;
+            const cycles = v.cycles === undefined ? null : v.cycles;
+            const scf = v.scf;
 
             // Apply SCF to stress range
             const effectiveStress = stressRange * scf;
 
-            let log_a, m, allowableCycles;
+            let log_a, m, allowableCycles, belowCurveRange;
             let curveNote = '';
             if (standard === 'dnv') {
                 // DNV-RP-C203: bilinear air and CP curves, single-slope free-corrosion
@@ -572,6 +589,7 @@ rootPath: "../"
                 log_a = r.log_a;
                 m = r.m;
                 allowableCycles = r.N;
+                belowCurveRange = r.below_curve_range;
                 if (r.capped) {
                     curveNote = ' (B1 curve: low-cycle cap below 10^5 cycles)';
                 } else if (DnvC203Sn.curveParams(curveKey, environment).knee_cycles) {
@@ -585,6 +603,7 @@ rootPath: "../"
                 log_a = r.log_a;
                 m = r.m;
                 allowableCycles = r.N;
+                belowCurveRange = r.below_curve_range;
                 if (r.below_cutoff) {
                     curveNote = ' (segment 2, below the cut-off limit)';
                 } else if (r.bilinear) {
@@ -613,14 +632,26 @@ rootPath: "../"
                     <p><strong>log(a):</strong> ${log_a.toFixed(3)} | <strong>m:</strong> ${m}${curveNote}</p>
             `;
 
+            // Fewer than 1e4 cycles: the number with a warning and no PASS, as the MCP tool sn_fatigue_life gives
+            if (belowCurveRange) {
+                resultHTML += `
+                    <p class="warning-text" role="alert"><strong>Outside the S-N curve range:</strong> fewer than 10^4 allowable cycles.
+                    The curve covers 10^4 cycles and more; this number is the curve formula extended below that and is not established.
+                    No PASS is given. Check that the input is a stress range (not an amplitude) in MPa. A real stress range this large
+                    needs a low-cycle fatigue method.</p>
+                `;
+            }
+
             if (damage !== null) {
                 const damageClass = damage < 0.5 ? 'success-text' : (damage < 1.0 ? 'warning-text' : 'danger-text');
-                const status = damage < 1.0 ? 'PASS' : 'FAIL';
+                // Below the curve range neither PASS nor FAIL: the one stress range is outside the curve
+                // (sn_fatigue_life gives FAIL there only from bins within the range).
+                const status = belowCurveRange ? 'NO VERDICT: outside the S-N curve range' : (damage < 1.0 ? 'PASS' : 'FAIL');
                 resultHTML += `
                     <p style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.2);">
-                        <strong>Fatigue Damage (D):</strong> <span class="${damageClass}">${damage.toFixed(4)}</span>
+                        <strong>Fatigue Damage (D):</strong> <span class="${damageClass}">${CalcInputs.ratioText(damage, damage < 1.0, 4, 1)}</span>
                     </p>
-                    <p><strong>Status:</strong> <span class="${damageClass}">${status}</span> (D < 1.0 required)</p>
+                    <p><strong>Status:</strong> <span class="${belowCurveRange ? 'warning-text' : damageClass}">${status}</span> (D < 1.0 required)</p>
                     <p><strong>Life Factor:</strong> ${fatigueLife.toFixed(2)}x</p>
                 `;
             }

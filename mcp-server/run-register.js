@@ -17,21 +17,26 @@ function identity(tool, digest, date, sequence) {
   };
 }
 
+// A result without a register number is a copy, even when attached to a reply.
+function copyIdentity(tool, digest, date) {
+  return identity(tool, digest, date, 'R' + parseInt(digest.slice(7, 15), 16));
+}
+
 function register(dir, entry) {
   const date = entry.written_at.slice(0, 10);
   const prefix = prefixFor(entry.tool, date);
   let sequence = 1;
   for (const name of fs.readdirSync(dir)) {
     if (!name.startsWith(prefix)) continue;
-    const match = /^(\d+)\.json$/.exec(name.slice(prefix.length));
+    const match = /^(\d+)\.(?:json|html)$/.exec(name.slice(prefix.length));
     if (match && Number.isSafeInteger(+match[1])) sequence = Math.max(sequence, +match[1] + 1);
   }
   for (; Number.isSafeInteger(sequence); sequence++) {
     const run = identity(entry.tool, entry.digest, date, sequence);
+    const text = JSON.stringify({ ...entry, ...run }, null, 2) + '\n';
     try {
-      fs.writeFileSync(path.join(dir, run.report_id + '.json'),
-        JSON.stringify({ ...entry, ...run }, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
-      return;
+      fs.writeFileSync(path.join(dir, run.report_id + '.json'), text, { flag: 'wx', mode: 0o600 });
+      return { ...run, text };
     } catch (error) {
       if (error.code !== 'EEXIST') throw error;
     }
@@ -39,4 +44,4 @@ function register(dir, entry) {
   throw new Error('No report numbers available.');
 }
 
-module.exports = { identity, register };
+module.exports = { identity, copyIdentity, register };

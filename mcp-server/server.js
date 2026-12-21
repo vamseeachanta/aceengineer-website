@@ -22,6 +22,7 @@ const { codeValuesProblem, outcomeWithCodeValues } = require('./code-values');
 const access = require('./access');
 const { sha256Of, provisionalReview } = require('./digest');
 const { loadTools } = require('./catalog');
+const { reportContent, REPORT } = require('./reports');
 
 // The catalog sets tool order. Each module supplies its description and schema.
 // Vercel bundles mcp-server/** (vercel.json).
@@ -40,6 +41,7 @@ const INSTRUCTIONS = 'Read-only engineering screens. See tools/list. Units appea
   + 'Report warnings, assumptions, method references and edition basis with results. '
   + 'Give oil, gas and water totals together with the source file and retrieval date. '
   + 'Leave review to a person. Never fill in the review block. '
+  + `For a one-page report set params._meta["${REPORT}"] to true. End the answer with the report link or attachment name. `
   + `Show this notice word for word: "${NOTICE}"`;
 
 const MODERN_VERSIONS = ['2026-07-28'];
@@ -64,6 +66,7 @@ const ERR = {
   METHOD_NOT_FOUND: -32601,
   INVALID_PARAMS: -32602,
   INTERNAL: -32603,
+  RESOURCE_NOT_FOUND: -32002,
   HEADER_MISMATCH: -32020,
   UNSUPPORTED_VERSION: -32022,
   UNAUTHORIZED: -32001,
@@ -264,10 +267,17 @@ function callTool(params, ctx) {
     }
     const outcome = args.code_values ? outcomeWithCodeValues(tool, args) : applyUnitCheck(tool, args, tool.compute(args));
     const envelope = buildEnvelope(tool, args, outcome, ctx.env);
+    let report;
+    try {
+      report = reportContent(envelope, params, ctx.options);
+    } catch (error) {
+      const code = typeof error.code === 'string' ? ` (${error.code})` : '';
+      return { error: { code: ERR.INTERNAL, message: `The result could not be written to the results folder${code}. No result is returned.` } };
+    }
     status = 'ok';
     return {
       result: {
-        content: [{ type: 'text', text: JSON.stringify(envelope) }],
+        content: [{ type: 'text', text: JSON.stringify(envelope) }, report],
         structuredContent: envelope,
         isError: false,
       },
@@ -318,8 +328,26 @@ const TOOL_LIST = TOOLS.map(tool => ({
 // JSON-RPC dispatch
 // ---------------------------------------------------------------------------
 
-function capabilities() {
-  return { tools: { listChanged: false } };
+function capabilities(ctx) {
+  return { tools: { listChanged: false }, ...(ctx.options.reports && { resources: {} }) };
+}
+
+function reportRequest(method, params, reports, modern = false) {
+  if (!reports) return null;
+  const result = modern ? { resultType: 'complete' } : {};
+  // Report links are private to the calls that returned them. Never list the folder.
+  if (method === 'resources/list') return { result: { ...result, resources: [] } };
+  if (method === 'resources/templates/list') return { result: { ...result, resourceTemplates: [] } };
+  if (method === 'resources/read') {
+    try {
+      const report = reports.read(params.uri);
+      if (report) return { result: { ...result, contents: [report] } };
+    } catch {
+      return { error: { code: ERR.INTERNAL, message: 'The one-page report could not be prepared.' } };
+    }
+    return { error: { code: ERR.RESOURCE_NOT_FOUND, message: 'Report unavailable in this session.' } };
+  }
+  return null;
 }
 
 function legacyDispatch(message, ctx) {
@@ -331,7 +359,7 @@ function legacyDispatch(message, ctx) {
       return {
         result: {
           protocolVersion: version,
-          capabilities: capabilities(),
+          capabilities: capabilities(ctx),
           serverInfo: SERVER_INFO,
           instructions: INSTRUCTIONS,
         },
@@ -344,7 +372,8 @@ function legacyDispatch(message, ctx) {
     case 'tools/call':
       return callTool(params, ctx);
     default:
-      return { error: { code: ERR.METHOD_NOT_FOUND, message: 'Method not found' } };
+      return reportRequest(message.method, params, ctx.options.reports)
+        || { error: { code: ERR.METHOD_NOT_FOUND, message: 'Method not found' } };
   }
 }
 
@@ -357,7 +386,7 @@ function modernDispatch(message, ctx) {
         result: {
           resultType: 'complete',
           supportedVersions: [...MODERN_VERSIONS, ...LEGACY_VERSIONS],
-          capabilities: capabilities(),
+          capabilities: capabilities(ctx),
           instructions: INSTRUCTIONS,
           ttlMs: 3600000,
           cacheScope: 'public',
@@ -374,7 +403,8 @@ function modernDispatch(message, ctx) {
     case 'ping':
       return { result: { resultType: 'complete' } };
     default:
-      return { error: { code: ERR.METHOD_NOT_FOUND, message: 'Method not found' }, status: 404 };
+      return reportRequest(message.method, params, ctx.options.reports, true)
+        || { error: { code: ERR.METHOD_NOT_FOUND, message: 'Method not found' }, status: 404 };
   }
 }
 

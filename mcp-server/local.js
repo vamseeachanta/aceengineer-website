@@ -13,16 +13,16 @@
 //   input or result. The start banner on stderr states the commit, a digest of
 //   the server source and data, and each tool with its version and edition basis.
 // - --results-dir <folder> writes each successful tool result to that folder as
-//   one JSON file with its digest. Off by default; without it nothing is written.
+//   a JSON file with its digest, plus HTML on request. Off by default.
 //
 // docs/mcp/LOCAL.md gives the client settings.
 
 const crypto = require('crypto');
-const { register } = require('./run-register');
+const { createReportRegister } = require('./reports');
 const fs = require('fs');
 const path = require('path');
 const { createHandler, TOOLS, SERVER_INFO, LEGACY_VERSIONS, MODERN_VERSIONS } = require('./server');
-const { resultDigest, toolVersion } = require('./digest');
+const { toolVersion } = require('./digest');
 
 const REPO_ROOT = path.join(__dirname, '..');
 const SOURCE_DIR = __dirname;
@@ -189,47 +189,16 @@ function parseArgs(argv) {
 function createSession({ commit = null, digest = null, resultsDir = null, clock = () => new Date() } = {}) {
   const handle = createHandler({
     env: commit ? { VERCEL_GIT_COMMIT_SHA: commit } : {},
+    reports: resultsDir && createReportRegister(resultsDir, { commit, digest: digest || sourceDigest(), clock }),
     callsPerMinute: NO_LIMIT,
     keyCallsPerMinute: NO_LIMIT,
   });
-
-  function record(message, structured) {
-    register(resultsDir, {
-      format: 'aceengineer-mcp-local-result/1',
-      tool: structured.tool,
-      arguments: message.params.arguments === undefined ? {} : message.params.arguments,
-      digest: resultDigest(structured),
-      digest_basis: 'sha256 of the canonical JSON of result without its review block (mcp-server/digest.js resultDigest)',
-      commit: commit || 'unknown',
-      source_digest: digest,
-      written_at: clock().toISOString(),
-      result: structured,
-    });
-  }
 
   function handleLine(line) {
     const text = String(line).trim();
     if (!text) return null;
     const reply = handle({ method: 'POST', headers: { 'content-type': 'application/json' }, body: text, clientIp: '127.0.0.1' });
-    if (!reply.body) return null;
-    if (resultsDir) {
-      const body = JSON.parse(reply.body);
-      const structured = body.result && body.result.isError === false ? body.result.structuredContent : null;
-      if (structured) {
-        try {
-          record(JSON.parse(text), structured);
-        } catch (error) {
-          // The user asked for a record of every result: refuse to return one that was not written.
-          const code = typeof error.code === 'string' ? ` (${error.code})` : '';
-          return JSON.stringify({
-            jsonrpc: '2.0',
-            id: body.id,
-            error: { code: -32603, message: `The result could not be written to the results folder${code}. No result is returned.` },
-          });
-        }
-      }
-    }
-    return reply.body;
+    return reply.body || null;
   }
 
   return { handleLine };

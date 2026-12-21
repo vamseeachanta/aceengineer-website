@@ -613,6 +613,7 @@ describe('tools/call refuses bad input with a clear tool error', () => {
       const result = call(tool.name, tool.example);
       expect(result.isError).toBe(false);
       expect(result.structuredContent.notice).toBe(NOTICE);
+      expect(result.content.at(-1).text).toContain('DH-' + tool.name.toUpperCase().replaceAll('_', '-') + '-');
     });
     test.each(BAD_INPUTS[tool.name])(`${tool.name}: %s`, (label, mutate, pattern) => {
       const args = JSON.parse(JSON.stringify(tool.example));
@@ -1335,9 +1336,16 @@ describe('Node adapter used by the Vercel function', () => {
 describe('deployment and client configuration files', () => {
   const readJson = file => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
 
-  test('vercel.json bundles the data file with the function', () => {
+  test('vercel.json bundles the server, report assets and reference cases with the function', () => {
     const vercel = readJson('vercel.json');
-    expect(vercel.functions['api/mcp.js'].includeFiles).toBe('mcp-server/**');
+    const files = vercel.functions['api/mcp.js'].includeFiles;
+    expect(files).toMatch(/^\{.+\}$/);
+    expect(files.slice(1, -1).split(',')).toEqual(expect.arrayContaining([
+      'mcp-server/**', 'scripts/mcp-report.js', 'scripts/mcp-review.js', 'scripts/mcp/report*',
+      'scripts/mcp/catalogues/**', 'scripts/mcp/deckhand-logo.svg', 'assets/css/theme.css',
+      'tests/js/fixtures/mcp-golden.js', 'tests/js/fixtures/mcp-golden/**',
+      'tests/parity/mcp-parity/**', 'tests/parity/mcp-parity-worldenergydata.json',
+    ]));
     expect(vercel.build.env.NODEJS_HELPERS).toBe('0');
   });
 

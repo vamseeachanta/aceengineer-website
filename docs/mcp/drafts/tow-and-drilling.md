@@ -3,8 +3,8 @@
 Start with [free drift to a hazard](drift_to_hazard.md). The time available
 after a line parts can rule out a recovery plan even when the tugs have enough
 pull. The inputs are observable or explicitly supplied, and the result can be
-checked by vector addition. The next candidates are circulation time and
-equivalent circulating density (ECD).
+checked by vector addition. The [circulation time and equivalent circulating
+density (ECD) draft](circulation_time_and_ecd.md) covers the first drilling screen.
 
 Each tool should require a consistent unit system, name the units on every
 numeric field, refuse missing or nonfinite inputs, and return the method,
@@ -38,10 +38,10 @@ Keep field and SI cases separate. The paired units below follow that draft.
 
 | Calculation | Recommendation and reason | Inputs, checks and limits |
 |---|---|---|
-| `circulation_times` | Next. Distinguish bottoms-up from arrival at the sample point, in strokes and minutes. | Positive pipe and annulus volumes, delivery per stroke and strokes/min, nonnegative return volume. Use bbl or m³ throughout. Warn that fluid transit excludes losses and cuttings slip. |
+| `circulation_times` | Draft with `ecd`. Distinguish bottoms-up from arrival at the sample point, in strokes and minutes. | Positive pipe and annulus volumes, delivery per stroke and strokes/min, nonnegative return volume. Use bbl or m³ throughout. Warn that fluid transit excludes losses and cuttings slip. |
 | `pump_output`, `flow_from_spm` | Add as a pump tool feeding circulation. Allow known delivered volume per stroke in place of geometry. | Liner, stroke and duplex rod in in or mm, pump type, efficiency fraction and strokes/min. Check rod fits and matches type. Zero rate gives no flow. Actual efficiency is not established without pump data. |
 | `system_volumes`, pipe, open-hole and annular capacity, open/closed displacement | Group by section to catch geometry errors before lag calculations. | Positive measured lengths in ft or m. Require hole diameter > pipe OD > ID in in or mm, washout multiplier ≥ 1 and nonnegative surface volume. Nominal diameters do not establish actual washout. |
-| `ecd`, `hydrostatic_pressure`, `pressure_gradient`, `equivalent_mud_weight` | Add one pressure tool with static, circulating and inverse modes. The same true vertical depth governs each. | Positive TVD in ft or m, density in ppg or kg/m³ and annular loss or gauge pressure in psi or kPa as applicable. Refuse negative losses. State the rounded field coefficient 0.052 versus SI gravity 9.80665 m/s². No fracture or well-control verdict. |
+| `ecd`, `hydrostatic_pressure`, `pressure_gradient`, `equivalent_mud_weight` | The circulation draft covers ECD. Defer static and inverse pressure calculations. The same true vertical depth governs each. | Positive TVD in ft or m, density in ppg or kg/m³ and annular loss or gauge pressure in psi or kPa as applicable. Refuse negative losses. State the rounded field coefficient 0.052 versus SI gravity 9.80665 m/s². No fracture or well-control verdict. |
 | `bit_rpm`, `motor_torque` | Defer until callers can supply motor data. The example curve cannot establish performance. | Rotary rpm, flow and rev per matching volume, differential pressure and a strictly ordered pressure–torque table. Refuse extrapolation. Warn that motor slip is unmodelled. |
 | `project_slide`, `inverse_slide` | Defer together. Single-arc geometry is useful for checking a plan, but motor yield and directional uncertainty dominate field use. | Survey station, angle conventions, yield in degrees per 100 ft or 30 m, toolface and length or target direction. Reject ambiguous half turns. No steering or collision clearance. |
 | `to_si`, `from_si` | Keep as conversion helpers. They add no independent engineering decision. | Require the named unit and preserve the distinction between unit conversion and a rounded field formula. |

@@ -42,7 +42,7 @@ rootPath: "../../"
         "@id": "https://www.aceengineer.com/#organization"
     },
     "datePublished": "2026-12-18",
-    "dateModified": "2026-12-18",
+    "dateModified": "2026-12-20",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/offshore-wind-farms-what-goes-in-cost-and-limits/bottom-up-model-method-and-results.html",
     "articleSection": "Energy Street · Offshore wind",
     "wordCount": "3510",
@@ -89,7 +89,7 @@ rootPath: "../../"
 <div class="page"><main id="main">
 
 <article id="article">
-<p class="label">Energy Street · Offshore wind · Part 1 · Appendix C</p>
+<p class="label">January 2027 draft · Energy Street · Offshore wind · Part 1 · Appendix C</p>
 <h1>Appendix C. The bottom-up farm model: method, inputs and results</h1>
 <nav class="crumb" aria-label="Appendices"><p class="small"><a href="history-land-deals-and-drivers.html">Appendix A</a> · <a href="farm-elements-costs-and-constraints.html">Appendix B</a> · <strong aria-current="page">Appendix C</strong> · <a href="sources-limits-and-series-map.html">Appendix D</a></p></nav>
 <p>This page is reference material for <a href="../building-an-offshore-wind-farm-model-from-the-bottom-up.html">Part 1E, Building an offshore wind farm model from the bottom up</a>. Source numbers point to the <a href="sources-limits-and-series-map.html#references">full source list in Appendix D</a>.</p>
@@ -478,7 +478,7 @@ Workflow: hourly 2023 buoy record, IEA 15 MW turbine, Gaussian wake model, 8.8% 
 <ul>
 <li>The three vessels spend 519 days on the job, 146 of them waiting on weather. The programme runs 415 days.</li>
 <li>The cable lay vessel is the long pole. At ORBIT's 0.0625 km/h lay and bury rate, three 50 km export circuits take 2,400 hours of laying, and they fall in the winter sea states (after 31 December the simulation reuses the 2023 records from January).</li>
-<li>Vessel time, plus 7 days of mobilisation per vessel, costs USD 178 million, or USD 296 per kW. NREL's installation line is USD 830 per kW <a href="sources-limits-and-series-map.html#ref-1">[1]</a>. This layer prices only vessel days; ports, crews and onshore works are not yet included.</li>
+<li>Vessel time, plus 7 days of mobilisation per vessel, costs USD 178 million, or USD 296 per kW. NREL's installation line is USD 830 per kW in 2023 dollars <a href="sources-limits-and-series-map.html#ref-1">[1]</a>. This layer prices only vessel days; ports, crews and onshore works are not yet included.</li>
 </ul>
 
 <div class="tbl-scroll">
@@ -496,7 +496,7 @@ Workflow: hourly 2023 buoy record, IEA 15 MW turbine, Gaussian wake model, 8.8% 
 </div>
 
 <h2 id="c6">C6. Cost from quantities</h2>
-<p>The cost layer multiplies the quantities from the layers above by unit rates, and marks every line as bottom-up, allowance or fraction (<a href="#table-c5">Table C5</a>, <a href="../building-an-offshore-wind-farm-model-from-the-bottom-up.html#figure-3">Figure 3 of Part 1E</a>).</p>
+<p>The model and NREL comparison retain the full 2023 cost basis, including the lease, construction financing and decommissioning. The <a href="farm-elements-costs-and-constraints.html#cost-basis">January construction subtotal</a> omits these costs. The cost layer multiplies the quantities from the layers above by unit rates, and marks every line as bottom-up, allowance or fraction (<a href="#table-c5">Table C5</a>, <a href="../building-an-offshore-wind-farm-model-from-the-bottom-up.html#figure-3">Figure 3 of Part 1E</a>).</p>
 <ul>
 <li>The workflow total is USD 4,447 per kW against NREL's 5,411 <a href="sources-limits-and-series-map.html#ref-1">[1]</a>. 29% of it is built from quantities so far.</li>
 <li>Cables and substation land close to NREL (690 against 721). The 3 export circuits of 294 MW each cost more than NREL's line; the 79 km of array cable in 10 strings of 4 turbines cost less.</li>
@@ -563,30 +563,30 @@ Workflow: hourly 2023 buoy record, IEA 15 MW turbine, Gaussian wake model, 8.8% 
 </ul>
 
 <h2 id="c9">C9. Where the engineering tools fit</h2>
-<p>Foundations, scour protection, installation, cables and the offshore substation account for USD 2,340 per kW, or 43% of NREL's fixed-bottom capital cost (<a href="../what-goes-into-an-offshore-wind-farm-piece-by-piece.html#figure-3">Figure 3 of Part 1C</a>). <a href="#table-c7">Table C7</a> pairs engineering questions with checks in the <code>digitalmodel</code> library and examples on this site.</p>
+<p>Foundations, scour protection, installation, cables and the offshore substation account for USD 2,409.0 per kW, or 48% of NREL’s fixed-bottom construction cost in 2024 dollars (<a href="../what-goes-into-an-offshore-wind-farm-piece-by-piece.html#figure-3">Figure 3 of Part 1C</a>). <a href="#table-c7">Table C7</a> pairs engineering questions with checks in the <code>digitalmodel</code> library and examples on this site.</p>
 <div class="tbl-scroll">
 <table id="table-c7">
 <caption>Table C7. Engineering checks and examples by farm element</caption>
-<thead><tr><th scope="col" class="t">Farm element (share of NREL fixed capex)</th><th scope="col" class="t">Engineering question</th><th scope="col" class="t">Existing tool or article</th></tr></thead>
+<thead><tr><th scope="col" class="t">Farm element (share of fixed-bottom construction)</th><th scope="col" class="t">Engineering question</th><th scope="col" class="t">Existing tool or article</th></tr></thead>
 <tbody>
-<tr><td class="t">Substructure and scour (15%)</td><td class="t">Pile capacity, drivability and scour depth for a monopile or jacket</td><td class="t">Geotechnical pile capacity, drivability and scour screens</td></tr>
+<tr><td class="t">Substructure and scour (16%)</td><td class="t">Pile capacity, drivability and scour depth for a monopile or jacket</td><td class="t">Geotechnical pile capacity, drivability and scour screens</td></tr>
 <tr><td class="t">Floater and mooring (floating case)</td><td class="t">Line tension and platform offset for a specified mooring</td><td class="t">Catenary solver and steady offset check</td></tr>
 <tr><td class="t">Anchors (floating case)</td><td class="t">Drag anchor, pile or suction caisson capacity</td><td class="t">Anchor capacity checks against published tests</td></tr>
 <tr><td class="t">Array cables (5%)</td><td class="t">Dynamic cable bend radius, VIV and fatigue</td><td class="t">Watch circle check against cable bend radius and VIV screening</td></tr>
-<tr><td class="t">Installation (15%)</td><td class="t">Workable days and waiting on weather</td><td class="t"><a href="../mudmat-installation-weather-windows.html">Mudmat installation weather windows</a>, weather window analysis and scatter diagram workability checks</td></tr>
+<tr><td class="t">Installation (17%)</td><td class="t">Workable days and waiting on weather</td><td class="t"><a href="../mudmat-installation-weather-windows.html">Mudmat installation weather windows</a>, weather window analysis and scatter diagram workability checks</td></tr>
 <tr><td class="t">Foundation welds</td><td class="t">Fatigue life of welded details and inspection intervals</td><td class="t"><a href="../sn-curves-stress-concentration-girth-weld-fatigue.html">S-N curves and girth weld fatigue</a>, <a href="../fracture-mechanics-fundamentals.html">Fracture mechanics fundamentals</a> and <a href="../../calculators/fatigue-sn-curve.html">S-N curve calculator</a></td></tr>
 <tr><td class="t">Corrosion protection</td><td class="t">Anode mass and number for a monopile</td><td class="t"><a href="../anode-design-for-offshore-assets.html">Anode design for offshore assets</a></td></tr>
 <tr><td class="t">Whole farm, fixed-bottom</td><td class="t">Energy yield, wake losses, monopile screen, installation time and capital cost from site data</td><td class="t">Bottom-up <code>wind_energy</code> workflow (<a href="#main">Appendix C</a>)</td></tr>
 <tr><td class="t">Whole farm, floating</td><td class="t">Levelised cost and its levers</td><td class="t">Floating wind levelised cost engine (public base case)</td></tr>
-<tr><td class="t">Turbine (33%)</td><td class="t">Rotor, tower and foundation loads</td><td class="t">Reference turbine data and quasi-static floating checks</td></tr>
-<tr><td class="t">Decommissioning (3%)</td><td class="t">Remove, leave or repower</td><td class="t">Decommissioning cost lines in the economics models</td></tr>
+<tr><td class="t">Turbine (36%)</td><td class="t">Rotor, tower and foundation loads</td><td class="t">Reference turbine data and quasi-static floating checks</td></tr>
+<tr><td class="t">Decommissioning (excluded)</td><td class="t">Remove, leave or repower</td><td class="t">Decommissioning cost lines in the economics models</td></tr>
 </tbody>
 </table>
-<p class="tnote">Shares use the fixed-bottom capital cost in <a href="sources-limits-and-series-map.html#ref-1">[1]</a>. The array cable share covers only the array system.</p>
+<p class="tnote">Table C7 uses <a href="farm-elements-costs-and-constraints.html#cost-basis">the January construction basis</a> with the lease, construction financing and decommissioning excluded <a href="sources-limits-and-series-map.html#ref-94">[94]</a>. The array cable share covers only the array system.</p>
 </div>
 <p>Rotor aerodynamics, turbine controls and coupled tower and foundation loads require an aero-servo-elastic solver. The static checks in Table C7 cannot predict those loads. <a href="#main">Appendix C</a> chains the first of these checks into one working model.</p>
 
-<p class="signoff">Revised draft for owner review, 18 Dec 2026</p>
+<p class="signoff">January 2027 draft for review · prepared 20 December 2026</p>
 
 <p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
 </article>

@@ -1,12 +1,19 @@
 {
- "about": "Standard line-pipe sizes: outside diameter against wall thickness for each tabulated Nominal Pipe Size and schedule. Copied without change from NPS_OD_IN and SCHEDULE_WT_IN.",
+ "about": "Line-pipe dimensions from NPS_OD_IN, SCHEDULE_WT_IN and UNSCHEDULED_WT_IN. A null schedule means both distributors list the wall without a schedule or weight class.",
  "source": {
   "module": "digitalmodel src/digitalmodel/materials/line_pipe.py",
-  "commit": "d1def9a3194ef7010804d378eb0dda3dccea5e1b",
-  "standard": "ASME B36.10M (Welded and Seamless Wrought Steel Pipe)",
-  "edition": "not stated in the module",
+  "commit": "87bda4143f9e947681d4441ddb24a337dad77f36",
+  "standard": "ASME B36.10M (named sizes)",
+  "edition": "not established",
   "product_standard": "API 5L / ISO 3183 (line pipe)",
-  "note": "The module states that not every NPS and schedule combination exists in its table; sizes it does not tabulate are not listed here."
+  "note": "Unnamed walls are listed by both distributors. Conformity to a particular ASME B36.10M edition is not established.",
+  "unnamed_walls": {
+   "evidence": "digitalmodel docs/domains/materials/line-pipe-walls.md",
+   "charts": {
+    "ENIPROM": "https://www.eniprom.com/public/www/images/products/carbon-steel-pipe-weight-chart2019-05-17-11-27-02.pdf",
+    "Southwest Pipe Services": "https://southwestpipeservices.com/wp-content/uploads/2024/01/SW-pipe-size-chart.pdf"
+   }
+  }
  },
  "units": {
   "od_in": "in",
@@ -1432,6 +1439,888 @@
    "schedule": "XS",
    "od_in": 48.0,
    "wt_in": 0.5
+  },
+  {
+   "nps": 2.0,
+   "schedule": null,
+   "od_in": 2.375,
+   "wt_in": 0.172
+  },
+  {
+   "nps": 2.0,
+   "schedule": null,
+   "od_in": 2.375,
+   "wt_in": 0.188
+  },
+  {
+   "nps": 2.0,
+   "schedule": null,
+   "od_in": 2.375,
+   "wt_in": 0.281
+  },
+  {
+   "nps": 2.5,
+   "schedule": null,
+   "od_in": 2.875,
+   "wt_in": 0.216
+  },
+  {
+   "nps": 2.5,
+   "schedule": null,
+   "od_in": 2.875,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 3.0,
+   "schedule": null,
+   "od_in": 3.5,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 3.0,
+   "schedule": null,
+   "od_in": 3.5,
+   "wt_in": 0.281
+  },
+  {
+   "nps": 3.5,
+   "schedule": null,
+   "od_in": 4.0,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 3.5,
+   "schedule": null,
+   "od_in": 4.0,
+   "wt_in": 0.281
+  },
+  {
+   "nps": 4.0,
+   "schedule": null,
+   "od_in": 4.5,
+   "wt_in": 0.203
+  },
+  {
+   "nps": 4.0,
+   "schedule": null,
+   "od_in": 4.5,
+   "wt_in": 0.219
+  },
+  {
+   "nps": 4.0,
+   "schedule": null,
+   "od_in": 4.5,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 4.0,
+   "schedule": null,
+   "od_in": 4.5,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 5.0,
+   "schedule": null,
+   "od_in": 5.563,
+   "wt_in": 0.219
+  },
+  {
+   "nps": 5.0,
+   "schedule": null,
+   "od_in": 5.563,
+   "wt_in": 0.281
+  },
+  {
+   "nps": 5.0,
+   "schedule": null,
+   "od_in": 5.563,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 5.0,
+   "schedule": null,
+   "od_in": 5.563,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 6.0,
+   "schedule": null,
+   "od_in": 6.625,
+   "wt_in": 0.083
+  },
+  {
+   "nps": 6.0,
+   "schedule": null,
+   "od_in": 6.625,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 6.0,
+   "schedule": null,
+   "od_in": 6.625,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 6.0,
+   "schedule": null,
+   "od_in": 6.625,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 6.0,
+   "schedule": null,
+   "od_in": 6.625,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 6.0,
+   "schedule": null,
+   "od_in": 6.625,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 6.0,
+   "schedule": null,
+   "od_in": 6.625,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 8.0,
+   "schedule": null,
+   "od_in": 8.625,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 8.0,
+   "schedule": null,
+   "od_in": 8.625,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 8.0,
+   "schedule": null,
+   "od_in": 8.625,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 8.0,
+   "schedule": null,
+   "od_in": 8.625,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 10.0,
+   "schedule": null,
+   "od_in": 10.75,
+   "wt_in": 0.279
+  },
+  {
+   "nps": 10.0,
+   "schedule": null,
+   "od_in": 10.75,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 10.0,
+   "schedule": null,
+   "od_in": 10.75,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 10.0,
+   "schedule": null,
+   "od_in": 10.75,
+   "wt_in": 0.562
+  },
+  {
+   "nps": 10.0,
+   "schedule": null,
+   "od_in": 10.75,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 10.0,
+   "schedule": null,
+   "od_in": 10.75,
+   "wt_in": 0.812
+  },
+  {
+   "nps": 12.0,
+   "schedule": null,
+   "od_in": 12.75,
+   "wt_in": 0.281
+  },
+  {
+   "nps": 12.0,
+   "schedule": null,
+   "od_in": 12.75,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 12.0,
+   "schedule": null,
+   "od_in": 12.75,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 12.0,
+   "schedule": null,
+   "od_in": 12.75,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 12.0,
+   "schedule": null,
+   "od_in": 12.75,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 12.0,
+   "schedule": null,
+   "od_in": 12.75,
+   "wt_in": 0.75
+  },
+  {
+   "nps": 14.0,
+   "schedule": null,
+   "od_in": 14.0,
+   "wt_in": 0.281
+  },
+  {
+   "nps": 14.0,
+   "schedule": null,
+   "od_in": 14.0,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 14.0,
+   "schedule": null,
+   "od_in": 14.0,
+   "wt_in": 0.406
+  },
+  {
+   "nps": 14.0,
+   "schedule": null,
+   "od_in": 14.0,
+   "wt_in": 0.562
+  },
+  {
+   "nps": 14.0,
+   "schedule": null,
+   "od_in": 14.0,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 14.0,
+   "schedule": null,
+   "od_in": 14.0,
+   "wt_in": 0.688
+  },
+  {
+   "nps": 14.0,
+   "schedule": null,
+   "od_in": 14.0,
+   "wt_in": 0.812
+  },
+  {
+   "nps": 16.0,
+   "schedule": null,
+   "od_in": 16.0,
+   "wt_in": 0.188
+  },
+  {
+   "nps": 16.0,
+   "schedule": null,
+   "od_in": 16.0,
+   "wt_in": 0.203
+  },
+  {
+   "nps": 16.0,
+   "schedule": null,
+   "od_in": 16.0,
+   "wt_in": 0.219
+  },
+  {
+   "nps": 16.0,
+   "schedule": null,
+   "od_in": 16.0,
+   "wt_in": 0.281
+  },
+  {
+   "nps": 16.0,
+   "schedule": null,
+   "od_in": 16.0,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 16.0,
+   "schedule": null,
+   "od_in": 16.0,
+   "wt_in": 0.406
+  },
+  {
+   "nps": 16.0,
+   "schedule": null,
+   "od_in": 16.0,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 16.0,
+   "schedule": null,
+   "od_in": 16.0,
+   "wt_in": 0.469
+  },
+  {
+   "nps": 16.0,
+   "schedule": null,
+   "od_in": 16.0,
+   "wt_in": 0.562
+  },
+  {
+   "nps": 16.0,
+   "schedule": null,
+   "od_in": 16.0,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 16.0,
+   "schedule": null,
+   "od_in": 16.0,
+   "wt_in": 0.688
+  },
+  {
+   "nps": 16.0,
+   "schedule": null,
+   "od_in": 16.0,
+   "wt_in": 0.75
+  },
+  {
+   "nps": 18.0,
+   "schedule": null,
+   "od_in": 18.0,
+   "wt_in": 0.188
+  },
+  {
+   "nps": 18.0,
+   "schedule": null,
+   "od_in": 18.0,
+   "wt_in": 0.219
+  },
+  {
+   "nps": 18.0,
+   "schedule": null,
+   "od_in": 18.0,
+   "wt_in": 0.281
+  },
+  {
+   "nps": 18.0,
+   "schedule": null,
+   "od_in": 18.0,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 18.0,
+   "schedule": null,
+   "od_in": 18.0,
+   "wt_in": 0.406
+  },
+  {
+   "nps": 18.0,
+   "schedule": null,
+   "od_in": 18.0,
+   "wt_in": 0.469
+  },
+  {
+   "nps": 18.0,
+   "schedule": null,
+   "od_in": 18.0,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 18.0,
+   "schedule": null,
+   "od_in": 18.0,
+   "wt_in": 0.812
+  },
+  {
+   "nps": 20.0,
+   "schedule": null,
+   "od_in": 20.0,
+   "wt_in": 0.281
+  },
+  {
+   "nps": 20.0,
+   "schedule": null,
+   "od_in": 20.0,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 20.0,
+   "schedule": null,
+   "od_in": 20.0,
+   "wt_in": 0.406
+  },
+  {
+   "nps": 20.0,
+   "schedule": null,
+   "od_in": 20.0,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 20.0,
+   "schedule": null,
+   "od_in": 20.0,
+   "wt_in": 0.469
+  },
+  {
+   "nps": 20.0,
+   "schedule": null,
+   "od_in": 20.0,
+   "wt_in": 0.562
+  },
+  {
+   "nps": 20.0,
+   "schedule": null,
+   "od_in": 20.0,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 20.0,
+   "schedule": null,
+   "od_in": 20.0,
+   "wt_in": 0.688
+  },
+  {
+   "nps": 20.0,
+   "schedule": null,
+   "od_in": 20.0,
+   "wt_in": 0.75
+  },
+  {
+   "nps": 22.0,
+   "schedule": null,
+   "od_in": 22.0,
+   "wt_in": 0.281
+  },
+  {
+   "nps": 22.0,
+   "schedule": null,
+   "od_in": 22.0,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 22.0,
+   "schedule": null,
+   "od_in": 22.0,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 22.0,
+   "schedule": null,
+   "od_in": 22.0,
+   "wt_in": 0.406
+  },
+  {
+   "nps": 22.0,
+   "schedule": null,
+   "od_in": 22.0,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 22.0,
+   "schedule": null,
+   "od_in": 22.0,
+   "wt_in": 0.469
+  },
+  {
+   "nps": 22.0,
+   "schedule": null,
+   "od_in": 22.0,
+   "wt_in": 0.562
+  },
+  {
+   "nps": 22.0,
+   "schedule": null,
+   "od_in": 22.0,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 22.0,
+   "schedule": null,
+   "od_in": 22.0,
+   "wt_in": 0.688
+  },
+  {
+   "nps": 22.0,
+   "schedule": null,
+   "od_in": 22.0,
+   "wt_in": 0.75
+  },
+  {
+   "nps": 22.0,
+   "schedule": null,
+   "od_in": 22.0,
+   "wt_in": 0.812
+  },
+  {
+   "nps": 24.0,
+   "schedule": null,
+   "od_in": 24.0,
+   "wt_in": 0.281
+  },
+  {
+   "nps": 24.0,
+   "schedule": null,
+   "od_in": 24.0,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 24.0,
+   "schedule": null,
+   "od_in": 24.0,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 24.0,
+   "schedule": null,
+   "od_in": 24.0,
+   "wt_in": 0.406
+  },
+  {
+   "nps": 24.0,
+   "schedule": null,
+   "od_in": 24.0,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 24.0,
+   "schedule": null,
+   "od_in": 24.0,
+   "wt_in": 0.469
+  },
+  {
+   "nps": 24.0,
+   "schedule": null,
+   "od_in": 24.0,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 24.0,
+   "schedule": null,
+   "od_in": 24.0,
+   "wt_in": 0.75
+  },
+  {
+   "nps": 24.0,
+   "schedule": null,
+   "od_in": 24.0,
+   "wt_in": 0.812
+  },
+  {
+   "nps": 24.0,
+   "schedule": null,
+   "od_in": 24.0,
+   "wt_in": 0.875
+  },
+  {
+   "nps": 24.0,
+   "schedule": null,
+   "od_in": 24.0,
+   "wt_in": 0.938
+  },
+  {
+   "nps": 26.0,
+   "schedule": null,
+   "od_in": 26.0,
+   "wt_in": 0.281
+  },
+  {
+   "nps": 26.0,
+   "schedule": null,
+   "od_in": 26.0,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 26.0,
+   "schedule": null,
+   "od_in": 26.0,
+   "wt_in": 0.406
+  },
+  {
+   "nps": 26.0,
+   "schedule": null,
+   "od_in": 26.0,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 26.0,
+   "schedule": null,
+   "od_in": 26.0,
+   "wt_in": 0.469
+  },
+  {
+   "nps": 26.0,
+   "schedule": null,
+   "od_in": 26.0,
+   "wt_in": 0.562
+  },
+  {
+   "nps": 26.0,
+   "schedule": null,
+   "od_in": 26.0,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 26.0,
+   "schedule": null,
+   "od_in": 26.0,
+   "wt_in": 0.688
+  },
+  {
+   "nps": 26.0,
+   "schedule": null,
+   "od_in": 26.0,
+   "wt_in": 0.75
+  },
+  {
+   "nps": 26.0,
+   "schedule": null,
+   "od_in": 26.0,
+   "wt_in": 0.938
+  },
+  {
+   "nps": 28.0,
+   "schedule": null,
+   "od_in": 28.0,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 28.0,
+   "schedule": null,
+   "od_in": 28.0,
+   "wt_in": 0.406
+  },
+  {
+   "nps": 28.0,
+   "schedule": null,
+   "od_in": 28.0,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 28.0,
+   "schedule": null,
+   "od_in": 28.0,
+   "wt_in": 0.469
+  },
+  {
+   "nps": 28.0,
+   "schedule": null,
+   "od_in": 28.0,
+   "wt_in": 0.562
+  },
+  {
+   "nps": 28.0,
+   "schedule": null,
+   "od_in": 28.0,
+   "wt_in": 0.688
+  },
+  {
+   "nps": 28.0,
+   "schedule": null,
+   "od_in": 28.0,
+   "wt_in": 0.75
+  },
+  {
+   "nps": 30.0,
+   "schedule": null,
+   "od_in": 30.0,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 30.0,
+   "schedule": null,
+   "od_in": 30.0,
+   "wt_in": 0.406
+  },
+  {
+   "nps": 30.0,
+   "schedule": null,
+   "od_in": 30.0,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 30.0,
+   "schedule": null,
+   "od_in": 30.0,
+   "wt_in": 0.469
+  },
+  {
+   "nps": 30.0,
+   "schedule": null,
+   "od_in": 30.0,
+   "wt_in": 0.562
+  },
+  {
+   "nps": 30.0,
+   "schedule": null,
+   "od_in": 30.0,
+   "wt_in": 0.688
+  },
+  {
+   "nps": 30.0,
+   "schedule": null,
+   "od_in": 30.0,
+   "wt_in": 0.75
+  },
+  {
+   "nps": 30.0,
+   "schedule": null,
+   "od_in": 30.0,
+   "wt_in": 0.875
+  },
+  {
+   "nps": 30.0,
+   "schedule": null,
+   "od_in": 30.0,
+   "wt_in": 1.0
+  },
+  {
+   "nps": 32.0,
+   "schedule": null,
+   "od_in": 32.0,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 32.0,
+   "schedule": null,
+   "od_in": 32.0,
+   "wt_in": 0.406
+  },
+  {
+   "nps": 32.0,
+   "schedule": null,
+   "od_in": 32.0,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 32.0,
+   "schedule": null,
+   "od_in": 32.0,
+   "wt_in": 0.469
+  },
+  {
+   "nps": 32.0,
+   "schedule": null,
+   "od_in": 32.0,
+   "wt_in": 0.562
+  },
+  {
+   "nps": 32.0,
+   "schedule": null,
+   "od_in": 32.0,
+   "wt_in": 0.75
+  },
+  {
+   "nps": 32.0,
+   "schedule": null,
+   "od_in": 32.0,
+   "wt_in": 0.875
+  },
+  {
+   "nps": 32.0,
+   "schedule": null,
+   "od_in": 32.0,
+   "wt_in": 1.0
+  },
+  {
+   "nps": 34.0,
+   "schedule": null,
+   "od_in": 34.0,
+   "wt_in": 0.406
+  },
+  {
+   "nps": 34.0,
+   "schedule": null,
+   "od_in": 34.0,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 34.0,
+   "schedule": null,
+   "od_in": 34.0,
+   "wt_in": 0.469
+  },
+  {
+   "nps": 34.0,
+   "schedule": null,
+   "od_in": 34.0,
+   "wt_in": 0.562
+  },
+  {
+   "nps": 34.0,
+   "schedule": null,
+   "od_in": 34.0,
+   "wt_in": 0.75
+  },
+  {
+   "nps": 34.0,
+   "schedule": null,
+   "od_in": 34.0,
+   "wt_in": 0.875
+  },
+  {
+   "nps": 34.0,
+   "schedule": null,
+   "od_in": 34.0,
+   "wt_in": 1.0
+  },
+  {
+   "nps": 36.0,
+   "schedule": null,
+   "od_in": 36.0,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 36.0,
+   "schedule": null,
+   "od_in": 36.0,
+   "wt_in": 0.406
+  },
+  {
+   "nps": 36.0,
+   "schedule": null,
+   "od_in": 36.0,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 36.0,
+   "schedule": null,
+   "od_in": 36.0,
+   "wt_in": 0.469
+  },
+  {
+   "nps": 36.0,
+   "schedule": null,
+   "od_in": 36.0,
+   "wt_in": 0.562
+  },
+  {
+   "nps": 36.0,
+   "schedule": null,
+   "od_in": 36.0,
+   "wt_in": 0.688
+  },
+  {
+   "nps": 36.0,
+   "schedule": null,
+   "od_in": 36.0,
+   "wt_in": 0.875
+  },
+  {
+   "nps": 36.0,
+   "schedule": null,
+   "od_in": 36.0,
+   "wt_in": 1.0
   }
  ]
 }

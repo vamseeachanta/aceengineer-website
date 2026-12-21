@@ -606,7 +606,7 @@ function editionLine({ tool, method, inputs }) {
 }
 
 function shortSource(f) {
-  if (f.key === 'pipe') return 'ASME B36.10M, digitalmodel materials/line_pipe.py';
+  if (f.key === 'pipe') return 'digitalmodel line_pipe.py (Appendix D)';
   if (f.key === 'grade') return 'API 5L 46th ed. Tables 6 and 7, digitalmodel materials/grades.py';
   return 'DNV-RP-C203 (2011) Tables 2-1 to 2-3, held by the S-N tool';
 }

@@ -626,12 +626,13 @@ test('page 1 lists only missing, assumed and unusual inputs in full and the othe
   expect(rows).toEqual(expect.arrayContaining([
     ['Strength reduction at temperature', 'Assumed'],
     ['Design pressure', 'Missing'],
-    ['Nominal wall thickness', 'Not standard'],
+    ['Specified minimum tensile strength', 'Not API 5L'],
   ]));
-  // 323.9 mm is the NPS 12 outside diameter; only the 19.05 mm wall is off the table.
   expect(rows.map(r => r[0])).not.toContain('Outside diameter');
+  expect(rows.map(r => r[0])).not.toContain('Nominal wall thickness');
   expect(one.querySelector('.inputs-note').textContent).toMatch(/Not supplied; the tool used its stated default\./);
   const others = [...one.querySelectorAll('.inputs-note .others')].at(-1).textContent;
+  expect(others).toContain('Nominal wall thickness 0.01905 m');
   expect(others).toMatch(/^Other inputs as supplied: .*Specified minimum yield strength 448\.0 MPa.*The appendix lists all inputs\.$/);
   expect(others.length).toBeLessThan(260);
 });
@@ -652,6 +653,35 @@ test('attention marks name a small margin, an old edition, an input near the edg
   expect(zero.querySelector('.inputs-note').textContent).not.toMatch(/Contents density[^·]*Outside range/);
 });
 
+test('the pipe catalogue includes the unnamed walls in digitalmodel #5504 alongside named sizes and aliases', () => {
+  // Counts from digitalmodel docs/domains/materials/line-pipe-walls.md at 87bda4143.
+  expect(pipeSizes.source.commit).toBe('87bda4143f9e947681d4441ddb24a337dad77f36');
+  expect(Object.keys(pipeSizes.outside_diameters_in)).toHaveLength(44);
+  const unnamed = pipeSizes.sizes.filter(s => s.schedule === null);
+  expect(unnamed).toHaveLength(147);
+  expect(pipeSizes.sizes).toHaveLength(229 + 147);
+  expect(unnamed.filter(s => s.nps === 12).map(s => s.wt_in)).toEqual([0.281, 0.312, 0.344, 0.438, 0.625, 0.750]);
+  for (const s of unnamed) {
+    expect(s.od_in).toBe(pipeSizes.outside_diameters_in[s.nps]);
+    const match = pipeSize('corrosion_capacity', { outside_diameter_in: s.od_in, wall_thickness_in: s.wt_in });
+    expect(match.standard).toBe(true);
+    expect(match.words).toContain('no schedule');
+  }
+});
+
+test('an unlisted wall still marks only the wall, even when its nearest neighbour has no schedule', () => {
+  const tool = TOOLS.find(t => t.name === 'pipe_pressure_containment_dnv');
+  // 19.11 mm is 0.06 mm above the 0.750 in wall, outside the 0.051 mm tolerance.
+  const args = { ...tool.example, wall_thickness_m: 0.01911 };
+  const one = page1(render(reply(tool.name, args).result.structuredContent));
+  const marked = [...one.querySelectorAll('.inputs-note table.marked tr:not(.why)')];
+  expect(marked.filter(tr => tr.cells[2].textContent === 'Not standard').map(tr => tr.cells[0].textContent))
+    .toEqual(['Nominal wall thickness']);
+  expect(one.querySelector('.where figcaption').textContent).toContain(
+    'Not a standard size. The 19.11 mm wall is not in the catalogue for NPS 12 (nearest no schedule, 19.05 mm).');
+  expect(pipeSize('pipe_wall_thickness', { outside_diameter_mm: 323.9 })).toMatchObject({ standard: true, wt: null, nps: 12 });
+});
+
 test('a pipe is placed among the standard sizes and API 5L grades held in digitalmodel, with the source named', () => {
   expect(pipeSizes.source.module).toBe('digitalmodel src/digitalmodel/materials/line_pipe.py');
   expect(pipeSizes.source.standard).toMatch(/^ASME B36\.10M/);
@@ -661,10 +691,11 @@ test('a pipe is placed among the standard sizes and API 5L grades held in digita
 
   const sch80 = pipeSize('pipe_burst', { outside_diameter_m: 0.32385, wall_thickness_m: 0.0174752 });
   expect(sch80).toMatchObject({ standard: true, nps: 12 });
-  expect(sch80.words).toBe('NPS 12 SCH 80, 323.8 × 17.48 mm.');
-  const odd = pipeSize('pipe_pressure_containment_dnv', { outside_diameter_m: 0.3239, wall_thickness_m: 0.01905 });
-  expect(odd.standard).toBe(false);
-  expect(odd.words).toMatch(/NPS 12; no tabulated schedule has a 19\.05 mm wall \(nearest SCH 80, 17\.48 mm\)/);
+  expect(sch80.words).toBe('NPS 12 SCH 80, 323.85 × 17.48 mm.');
+  // 12.75 × 25.4 = 323.85 mm, within 0.05 mm of the input. 0.750 × 25.4 = 19.05 mm.
+  const listed = pipeSize('pipe_pressure_containment_dnv', { outside_diameter_m: 0.3239, wall_thickness_m: 0.01905 });
+  expect(listed).toMatchObject({ standard: true, nps: 12 });
+  expect(listed.words).toBe('NPS 12 no schedule, 323.85 × 19.05 mm.');
   expect(pipeSize('pipe_burst', { outside_diameter_m: 0.4, wall_thickness_m: 0.01 }).words).toMatch(/^No tabulated outside diameter matches 400 mm/);
   expect(pipeSize('pile_axial_capacity_clay', { outside_diameter_m: 0.32385, wall_thickness_m: 0.0174752 })).toBeNull();
 
@@ -681,9 +712,12 @@ test('a pipe is placed among the standard sizes and API 5L grades held in digita
 
   const one = page1(render(reply('pipe_pressure_containment_dnv', TOOLS.find(t => t.name === 'pipe_pressure_containment_dnv').example).result.structuredContent));
   const where = one.querySelector('.where');
-  expect([...where.querySelectorAll('figcaption b')].map(b => b.textContent)).toEqual(['Not a standard size.', 'SMTS not an API 5L X65 minimum.']);
-  expect(where.textContent).toContain('Source: ASME B36.10M, digitalmodel materials/line_pipe.py.');
-  expect(where.querySelectorAll('svg circle.pick')).toHaveLength(1);
+  expect([...where.querySelectorAll('figcaption b')].map(b => b.textContent)).toEqual(['Standard size.', 'SMTS not an API 5L X65 minimum.']);
+  expect(where.textContent).toContain('Source: digitalmodel line_pipe.py (Appendix D).');
+  const plot = where.querySelector('svg');
+  expect(plot.querySelectorAll('circle.cat-near')).toHaveLength(17);
+  expect(plot.querySelectorAll('circle.cat, circle.cat-near')).toHaveLength(326);
+  expect(plot.querySelectorAll('circle.pick')).toHaveLength(1);
 });
 
 test('tools without a catalogue in the repositories get no catalogue plot; the S-N tool shows its detail class', () => {
@@ -701,6 +735,12 @@ test('the appendix gives similar recorded cases with their source, the steps, as
   const appendix = new JSDOM(render(e)).window.document.querySelector('article.appendix');
   const b = [...appendix.querySelectorAll('section')].find(s => s.querySelector('h2').textContent.startsWith('D.'));
   expect([...b.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['Standard sizes at NPS 12', 'API 5L grades nearby', 'Recorded reference cases']);
+  const sizes = [...b.querySelector('table tbody').rows].map(row => [...row.cells].map(cell => cell.textContent));
+  expect(sizes).toHaveLength(17);
+  expect(sizes).toContainEqual(['no schedule', '323.85', '19.05', '17']);
+  expect(sizes).toContainEqual(['SCH 120 / XXS', '323.85', '25.40', '12.75']);
+  expect(b.textContent).toContain('ENIPROM and Southwest Pipe Services');
+  expect(b.textContent).toContain('Conformity to a particular ASME edition is not established');
   expect(b.querySelector('table.cases tbody').rows.length).toBeGreaterThan(1);
   expect(b.textContent).toContain('tests/js/fixtures/mcp-golden/pipe_pressure_containment_dnv.json');
   expect(b.textContent).toContain('never from the tool');

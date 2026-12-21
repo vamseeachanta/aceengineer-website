@@ -132,11 +132,13 @@ The rules use only what the tool declares or returns. The two thresholds are cho
 
 | Inputs | Catalogue | Source |
 |---|---|---|
-| Pipe outside diameter and wall (11 pipe tools) | ASME B36.10M schedules, `scripts/mcp/catalogues/line-pipe-sizes.json` | digitalmodel `src/digitalmodel/materials/line_pipe.py`, which cites ASME B36.10M without an edition |
+| Pipe outside diameter and wall (11 pipe tools) | Named sizes and walls without a schedule, `scripts/mcp/catalogues/line-pipe-sizes.json` | digitalmodel [line_pipe.py](https://github.com/vamseeachanta/digitalmodel/blob/87bda4143f9e947681d4441ddb24a337dad77f36/src/digitalmodel/materials/line_pipe.py) |
 | SMYS and SMTS of 10 of those tools | API 5L grades, `scripts/mcp/catalogues/api-5l-grades.json` | digitalmodel `src/digitalmodel/materials/grades.py`, which cites API 5L 46th edition, Table 6 (PSL1) and Table 7 (PSL2), SI |
 | Weld detail class of `sn_fatigue_life` | The tool's own curve parameters | DNV-RP-C203 (October 2011) Tables 2-1 to 2-3, ported from digitalmodel `fatigue.c203_sn_tables` |
 
 Table: catalogues used to place an input.
+
+Named pipe sizes follow ASME B36.10M. For NPS 2 through 36, [both distributor charts](https://github.com/vamseeachanta/digitalmodel/blob/87bda4143f9e947681d4441ddb24a337dad77f36/docs/domains/materials/line-pipe-walls.md) list 147 additional walls without a schedule or weight class. The catalogue stores these with `schedule: null` and the report shows “no schedule”. A match confirms a catalogue listing. Conformity to a particular ASME edition is not established.
 
 A dimension matches a standard size when it agrees within 0.051 mm (a value given to 0.1 mm); a strength matches when it agrees within 0.5 MPa. Both tolerances are choices of this report. The repositories hold no chain or sling catalogue that cites a public standard, and no tool takes a chain or sling size, so those tools have no such plot.
 

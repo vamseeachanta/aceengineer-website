@@ -58,3 +58,34 @@ No new cache of generated build output or installed dependencies is introduced.
 
 Inspect a run with `python scripts/ci/fast_gate.py python --dry-run` (or `jest`).
 Only `GITHUB_EVENT_NAME=pull_request` with a resolvable `BASE` enables selection.
+
+### Local fast-gate measurements
+
+Both modes ran on commit `158010d`, Python 3.12.10 and Node 26.14.0,
+without installing packages. The representative changed-module input was
+`scripts/seo/audit.py`; the working tree and application code were identical.
+Elapsed seconds include process startup; these are single runs, not medians.
+
+| Mode | Python elapsed | Result |
+|---|---:|---|
+| Before: full Python/docs suite | 15.364 s | 479 passed, 13 failed, 1 skipped |
+| After: SEO module plus routing smoke | 0.474 s | 61 passed |
+
+The full run has local build/dependency and platform failures, including missing
+Jest/Playwright and the main-health subprocess fixture. These timings therefore
+do **not** establish a passing end-to-end speedup. Jest could not run in either
+mode because this fresh checkout has no node_modules; no installs were allowed.
+Hosted CI must supply the full passing comparison and cache-hit measurements.
+The selector's 25 contract tests and all 41 MCP parity tests passed locally.
+
+Reproduce the paired Python command generation on one commit:
+
+```python
+from scripts.ci.fast_gate import command, select
+# Execute each command with subprocess.run and time.perf_counter.
+before = command("python", None, "1/1")
+after = command("python", select(["scripts/seo/audit.py"]), "1/1")
+```
+
+The corresponding Jest comparison uses `command("jest", ..., "1/1")` and the
+same prebuilt offline site in both modes. Keep raw logs out of the repository.

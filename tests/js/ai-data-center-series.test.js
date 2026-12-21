@@ -44,7 +44,7 @@ test.each(PARTS.map((file, i) => [file, i + 1]))('%s keeps to the format', (file
   }
 });
 
-test.each(PARTS)('%s closes with three to five lines on continual improvement', file => {
+test.each([...PARTS, ...APPENDICES])('%s closes with three to five lines on continual improvement', file => {
   const section = docs.get(file).querySelector('#deeper + section[aria-labelledby="improve"]');
   expect(section.querySelector('h2').textContent).toBe('Continual improvement');
   const lines = section.querySelectorAll('li').length;
@@ -104,11 +104,63 @@ test('campus text agrees with the campus figures', () => {
   const check = docs.get(PARTS[4]).querySelector('article').textContent;
   expect(compared).toHaveLength(d.reference_class.n);
   expect(check).toContain(`runs from ${d.reference_class.p25.toFixed(1)} to ${d.reference_class.p75.toFixed(1)}`);
-  expect(check).toContain(`only ${compared.filter(c => c.basis === 'IT').length} state IT load; `
-    + `${compared.filter(c => c.basis === 'unspecified').length} give no basis`);
+  expect(check).toContain(`only ${compared.filter(c => c.basis === 'IT').length} state IT load. `
+    + `Another ${compared.filter(c => c.basis === 'facility').length} give facility demand or supply. `
+    + `For ${compared.filter(c => c.basis === 'unspecified').length} the basis is not established`);
   const tables = docs.get(APPENDICES[1]).querySelector('article').textContent;
   expect(tables).toContain(`The ${sized.length} that state a capacity add up to about ${Math.round(gw(sized))} GW`);
   expect(tables).toContain(`${gw(stage('under_construction').filter(c => c.mw)).toFixed(1)} GW is under construction`);
+});
+
+test('January changes are marked draft and both samples trace to the 20 December source rows', () => {
+  for (const file of [PARTS[0], PARTS[3], PARTS[4], ...APPENDICES]) {
+    expect(docs.get(file).querySelector('article header').textContent).toContain('January 2027 draft');
+  }
+  const base = 'https://github.com/vamseeachanta/worldenergydata/blob/2d20e15c9fa73fa907bbecab5934bfc7f36cf35b/'
+    + 'data/modules/cost/curated/megaprojects_data_center_campuses';
+  const costs = [...docs.get(APPENDICES[0]).querySelectorAll('#table-a7a tbody tr')];
+  const sites = [...docs.get(APPENDICES[1]).querySelectorAll('#table-b6 tbody tr')];
+  expect(sites).toHaveLength(104);
+  expect(new Set(sites.map(r => r.querySelector('th a').href)).size).toBe(104);
+  const loads = sites.filter(r => r.cells[2].textContent === 'IT load');
+  expect(loads).toHaveLength(27);
+  expect(loads.reduce((sum, r) => sum + Number(r.cells[1].textContent.replaceAll(',', '')), 0)).toBe(32816);
+  expect(costs).toHaveLength(19);
+  const it = costs.filter(r => r.cells[4].textContent === 'IT load');
+  expect(it).toHaveLength(7);
+  // Independently read from the campus CSV and source register, including the corrected building scope.
+  for (const [row, line, budget, mw, rate] of [
+    [costs[9], 5, 102, 345, '11.57'], [it[3], 21, 289, 359, '15.00'], [costs[17], 75, 352, 351, '44.00'],
+  ]) {
+    expect([...row.querySelectorAll('a')].map(a => a.href)).toEqual([
+      `${base}.csv?plain=1#L${line}`, `${base}_sources.csv?plain=1#L${budget}`, `${base}_sources.csv?plain=1#L${mw}`,
+    ]);
+    expect(row.cells[5].textContent).toBe(rate);
+  }
+  expect(docs.get(PARTS[4]).querySelector('.answer').textContent).toContain('USD 15.0 million per MW');
+  const estimate = docs.get(APPENDICES[0]).querySelector('#table-a7 tbody tr:last-child');
+  expect([...estimate.cells].slice(1, 4).map(c => c.textContent)).toEqual(['30.0', '41.6', '55.8']);
+});
+
+test('stage counts, capacity and basis agree with the 20 December register', () => {
+  const doc = docs.get(APPENDICES[1]);
+  const stages = [...doc.querySelectorAll('#table-b1 tbody tr')];
+  expect(stages.map(r => [r.cells[2].textContent, r.cells[3].textContent])).toEqual([
+    ['38 (29)', '86.8 GW'], ['8 (6)', '20.5 GW'], ['40 (34)', '31.0 GW'], ['12 (11)', '10.0 GW'], ['6 (5)', '3.0 GW'],
+  ]);
+  const rows = [...doc.querySelectorAll('#table-b6 tbody tr')];
+  const count = basis => rows.filter(r => r.cells[2].textContent === basis).length;
+  expect(count('facility or grid supply')).toBe(23);
+  expect(count('power generation')).toBe(9);
+  expect(count('basis not established')).toBe(26);
+  expect(rows.filter(r => r.cells[1].textContent === 'not established')).toHaveLength(19);
+  for (const row of doc.querySelectorAll('#table-b2 tbody tr, #table-b4 tbody tr, #table-b5 tbody tr')) {
+    const entry = doc.getElementById(row.querySelector('th a').hash.slice(1));
+    const capacity = row.cells[row.closest('table').id === 'table-b2' ? 4 : 2].textContent;
+    const [mw, basis] = [entry.cells[1].textContent, entry.cells[2].textContent];
+    const label = { 'facility or grid supply': 'facility or grid', 'IT load': 'IT' }[basis] || basis;
+    expect(capacity).toBe(mw === 'not established' ? mw : `${mw} (${label})`);
+  }
 });
 
 test('NPV and IRR figures match the generated files and the text matches the model', () => {

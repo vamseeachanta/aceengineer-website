@@ -1,10 +1,14 @@
 {
   "campuses": 104,
+  "it_load": {
+    "campuses": 27,
+    "mw": 32816.0
+  },
   "stages": {
     "building": {
-      "campuses": 39,
-      "with_mw": 32,
-      "mw": 29829.0
+      "campuses": 40,
+      "with_mw": 34,
+      "mw": 30979.0
     },
     "running": {
       "campuses": 12,
@@ -13,18 +17,18 @@
     },
     "sanctioned": {
       "campuses": 8,
-      "with_mw": 5,
-      "mw": 19904.0
+      "with_mw": 6,
+      "mw": 20516.93
     },
     "pre_fid": {
-      "campuses": 39,
-      "with_mw": 30,
-      "mw": 87110.0
+      "campuses": 38,
+      "with_mw": 29,
+      "mw": 86750.0
     },
     "stopped": {
       "campuses": 6,
-      "with_mw": 4,
-      "mw": 2932.0
+      "with_mw": 5,
+      "mw": 3032.0
     }
   },
   "bottom_up_usd_bn": {
@@ -55,14 +59,39 @@
   "reference_class": {
     "n": 19,
     "min": 6.0,
-    "p25": 9.17,
-    "median": 11.11,
-    "p75": 14.5,
+    "p25": 10.0,
+    "median": 11.57,
+    "p75": 15.81,
     "max": 50.0
   },
+  "reference_class_it": {
+    "n": 7,
+    "median": 15.0
+  },
+  "compared": {
+    "vantage_frontier_shackelford_tx": 17.86,
+    "stargate_saline_mi": 11.57,
+    "meta_hyperion_richland_la": 10.0,
+    "meta_el_paso_tx": 14.0,
+    "aws_richmond_county_nc": 10.0,
+    "vantage_lighthouse_port_washington_wi": 16.63,
+    "google_visakhapatnam_ai_hub": 15.0,
+    "meta_lebanon": 10.0,
+    "vantage_nv1": 13.39,
+    "openai_project_camellia_ga": 6.25,
+    "spacex_colossus_3_cochise_az": 8.33,
+    "anthropic_hut8_river_bend_la": 40.82,
+    "coreweave_kenilworth_nj": 44.0,
+    "prometheus_evanston_wy": 12.8,
+    "tract_buckeye_az": 11.11,
+    "uae_us_ai_campus_abu_dhabi": 6.0,
+    "digital_connexion_visakhapatnam": 11.0,
+    "cloudhq_queretaro": 6.67,
+    "stargate_argentina_patagonia": 50.0
+  },
   "reference_class_total_usd_bn": {
-    "low": 29.2,
-    "central": 41.1,
-    "high": 54.5
+    "low": 30.0,
+    "central": 41.6,
+    "high": 55.8
   }
 }

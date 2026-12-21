@@ -1,21 +1,44 @@
 # Main health and workflow times
 
-Main already had independent runs. The deployed endpoint can fail even when the proposed code passes. The hook refreshed production without running the test suite nightly. Three jobs built separate copies and Jest built again. The jobs now share one offline build. The existing nightly schedule also runs CI. Changes to the damping page or its generator require reproducible public inputs. The LNG article test already checks its generated blocks.
+The seven-day PR check median was 158.5 seconds across 186 pull requests against a target of 120 seconds. Visual regression ran longest on 106 PRs that exceeded the target. The hosted median after this change is not established. Repeat the seven-day measurement from the first check start to the last check finish for each completed PR.
 
-Expect about 2–3 minutes per PR or nightly check. Artifact transfer and the browser job can dominate elapsed time. The live check retains its retry on the scheduled run.
+## Visual checks on 21 December 2026
+
+PRs compare the merge commit with its base. The diff includes both names after a rename. [The selector](../../tests/visual/selection.js) matches pages and shared inputs to screenshots and link contrast checks. Shared navigation, global styles and unknown inputs select all pages. Missing or invalid diffs run the full suite. Main, nightly and manual runs also run every check.
+
+Navigation, chart, newsletter, theme and focused contrast tests still run on every PR. Playwright discovery on the offline build gave these counts across both viewports. Before selection, Playwright listed 140 tests including 92 screenshots for each row.
+
+| Change | Tests after | Screenshots after |
+|---|---:|---:|
+| Documentation only | 46 | 0 |
+| Home page | 56 | 8 |
+| Shared service template | 96 | 48 |
+| Shared navigation or full run | 140 | 92 |
+
+Run `npm run build` and `npm run test:visual -- --list --reporter=list` for the full inventory. To reproduce a PR selection, set `VISUAL_CHANGED_FILES` to a file containing the NUL-separated output of `git diff --name-only --no-renames -z BASE HEAD`.
+
+## Caches
+
+Main saves the official Playwright image with its browsers and fonts. Runners pull the image on a cache miss. The offline site cache uses the runner platform, Node version, UTC day and last commit affecting build inputs. The date covers capability timestamps and the revision covers sitemap history. The JavaScript, Python and visual jobs share one build artifact. MCP parity runs independently.
+
+Across three local trials, the median offline build took 3.07 seconds. Restoring the same files from a local Zstandard tar archive took 0.06 seconds. Directory comparisons matched in every trial. These times exclude dependency setup and network transfer. Hosted cache savings are not established.
+
+## Main health
+
+The nightly rebuild runs CI alongside the deployment hook. The scheduled live check retains its retry. Changes to the damping page or its generator require reproducible public inputs. The LNG article test checks its generated blocks.
 
 Run `python3.12 scripts/ci/main_health.py` with GitHub CLI access. The command prints one JSON record. Exit 0 requires successful push workflows at the current main commit and a successful scheduled run started within 36 hours. This allows 12 hours for scheduling delays. Exit 1 includes incomplete checks and lookup errors. Both normal and `--dry-run` modes are read-only. The log lists test identifiers found in failed job logs, which can be incomplete after a timeout or log expiry. The nightly commit may differ from the current commit.
 
 ## Before the changes on 20 December 2026
 
-Sampled up to 30 latest runs per workflow with `gh api repos/{owner}/{repo}/actions/workflows/FILE/runs?per_page=30`. Times in seconds include queueing, from `created_at` to `updated_at` for completed runs excluding skips and cancellations. Shares use all sampled runs. Failed job steps and selected logs identify causes. Cancellation events show which trigger was affected. Forecasts above have yet to be measured on hosted runners.
+Sampled up to 30 latest runs per workflow with `gh api repos/{owner}/{repo}/actions/workflows/FILE/runs?per_page=30`. Times in seconds include queueing, from `created_at` to `updated_at` for completed runs excluding skips and cancellations. Shares use all sampled runs. Failed job steps and selected logs identify causes. Cancellation events show which trigger was affected.
 
 | Workflow | Runs | Median (s) | Slowest (s) | Cancelled | Failed | Observations |
 |---|---:|---:|---:|---:|---:|---|
 | `ci.yml` | 30 | 150.5 | 249 | 0 (0.0%) | 1 (3.3%) | Jest mooring line loss test. |
 | `mcp-live-smoke.yml` | 22 | 119.5 | 253 | 0 (0.0%) | 11 (50.0%) | Live endpoint smoke test still failed after retry. |
 | `mcp-smoke.yml` | 16 | 21 | 90 | 0 (0.0%) | 11 (68.8%) | Live tool list and tool calls failed. |
-| `nightly-rebuild.yml` | 30 | 6 | 373 | 0 (0.0%) | 0 (0.0%) | — |
+| `nightly-rebuild.yml` | 30 | 6 | 373 | 0 (0.0%) | 0 (0.0%) | No failures recorded. |
 
 For pull requests alone, `ci.yml` finished 22 runs with a median of 149 seconds and a maximum of 249 seconds.
 

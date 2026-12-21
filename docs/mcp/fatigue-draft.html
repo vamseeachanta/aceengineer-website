@@ -200,6 +200,7 @@ a { color: var(--navy); text-underline-offset: .18em; }
 }
 .response-table table { font-size: .79em; }
 .response-table td { min-width: 3.6em; }
+.response-table .unavailable { padding-inline: .12em; overflow-wrap: normal; font-size: .9em; color: var(--muted); }
 .response-table :is(th,td):not(:first-child) { text-align: right; }
 .response-table tr > :nth-child(7) { background: var(--tint); font-weight: bold; }
 .responses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6em 1em; }
@@ -333,8 +334,8 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <div><dt>Checked</dt> <dd>S–N fatigue of a class F detail, 25 mm thick, in air, over 25 years.</dd></div>
 <div><dt>Result</dt> <dd><span class="lead">Miner damage of 0.2545 over 25 years is within the limit of 1 (ratio 0.2545); fatigue life 98.24 years.</span></dd></div>
 <div><dt>Margin</dt> <dd>Miner damage over design life is 0.7455 (74.55 %) below the allowable damage.</dd></div>
-<div><dt>Governs</dt> <dd>The 90 MPa stress range gives 100 % of the damage.</dd></div>
-<div><dt>Still to check</dt> <dd><a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-c203-fatigue-design-of-offshore-steel-structures/">DNV-RP-C203 2024-10, amended 2025-10</a> and the stress histogram, detail class and weld stress concentration. See <a href="#way-forward">Way forward (Appendix A)</a>.</dd></div>
+<div><dt>Governs:</dt> <dd>The 90 MPa stress range gives 100 % of the damage.</dd></div>
+<div><dt>Still to check</dt> <dd><a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-c203-fatigue-design-of-offshore-steel-structures/">DNV-RP-C203 2024-10, amended 2025-10</a>, the stress histogram, the detail class and weld stress concentration. See <a href="#way-forward">Way forward (Appendix A)</a>.</dd></div>
 </dl></section>
 
 <section class="attention" aria-labelledby="attention-title"><h2 id="attention-title">Needs attention</h2><ul><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Inputs</span> 1 unusual; marked under Inputs below.</li><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Old edition</span> Follows DNV-RP-C203 2011-10. <a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-c203-fatigue-design-of-offshore-steel-structures/">DNV-RP-C203 2024-10, amended 2025-10</a> was not checked.</li></ul></section>
@@ -424,7 +425,9 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
     <small>Run ID 9e2cdbdecf56 · 2026-12-20</small></span></div>
 <h2 class="appendix-title">Appendix</h2>
 <section id="way-forward"><h2>A. Way forward</h2>
-<ul><li>Check the stress histogram, detail class and weld stress concentration.</li>
+<ul><li>Check the stress histogram.</li>
+<li>Check the detail class.</li>
+<li>Check weld stress concentration.</li>
 <li>Repeat the calculation against <a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-c203-fatigue-design-of-offshore-steel-structures/">DNV-RP-C203 2024-10, amended 2025-10</a>.</li>
 <li>Confirm the governing edition, any other applicable codes and the regulator’s requirements.</li></ul>
 <p>If you need a check against the latest edition or another code, send the code and edition to support@aceengineer.com.</p></section>
@@ -468,9 +471,9 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <tr><th scope="row">Stress histogram 1 · Applied cycles</th><td>+11.11</td><td>+4.17</td><td>+3.09</td><td>+2.04</td><td>+1.01</td><td>0.00</td><td>-0.99</td><td>-1.96</td><td>-2.91</td><td>-3.85</td><td>-9.09</td></tr>
 <tr><th scope="row">Histogram period</th><td>-10.00</td><td>-4.00</td><td>-3.00</td><td>-2.00</td><td>-1.00</td><td>0.00</td><td>+1.00</td><td>+2.00</td><td>+3.00</td><td>+4.00</td><td>+10.00</td></tr>
 <tr><th scope="row">Design life</th><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td></tr>
-<tr><th scope="row">Allowable damage</th><td>-10.00</td><td>-4.00</td><td>-3.00</td><td>-2.00</td><td>-1.00</td><td>0.00</td><td>not established</td><td>not established</td><td>not established</td><td>not established</td><td>not established</td></tr></tbody></table></div>
+<tr><th scope="row">Allowable damage</th><td>-10.00</td><td>-4.00</td><td>-3.00</td><td>-2.00</td><td>-1.00</td><td>0.00</td><td class="unavailable">not established</td><td class="unavailable">not established</td><td class="unavailable">not established</td><td class="unavailable">not established</td><td class="unavailable">not established</td></tr></tbody></table></div>
 <p class="source-note">The percentage runs hold Weld detail class (F), Exposure environment (air) fixed. “Not established” marks a refused case or an unavailable result.</p>
-<div class="responses"><figure><figcaption><b>Plate thickness at weld</b></figcaption>
+<h3 id="response-title">Change in Fatigue life (%) · S–N fatigue of a class F detail, 25 mm thick, in air, over 25 years<br> Base case 98.24 years</h3><div class="responses" role="group" aria-labelledby="response-title"><figure><figcaption><b>Plate thickness at weld</b></figcaption>
 <svg viewBox="0 0 212 119" role="img" aria-label="Plate thickness at weld sensitivity">
 <text class="axis-title" x="3" y="10">Result change (%)</text>
 <path class="grid" d="M39 21H199M39 89H199M119 21V89"/><path class="axis" d="M39 21V89M39 55H199"/>
@@ -564,9 +567,19 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <dt>Library</dt><dd>digitalmodel</dd>
 <dt>Library revision for parity tests</dt><dd>7156e0b71fd80c1f36ace062ead37dd55689f623</dd>
 <dt>Ported functions</dt><dd>digitalmodel.fatigue.weld_fatigue_quickcheck.weld_fatigue_quickcheck</dd>
-<dt>scripts/mcp-report.js</dt><dd>sha256:d16406a0adea890ab031fadf230726c48327d9fd42761c39debe620529dd4f34</dd>
-<dt>scripts/mcp/report-sensitivity.js</dt><dd>sha256:b40f20ae6ae79abe7476555a49fe39e59252291f1d9944cba54c74736fa1eaa1</dd>
-<dt>scripts/mcp/report-provenance.js</dt><dd>sha256:22c2d610d774588d6b37fd53caed9198d9759a4d78cae2746a05f93206c995b3</dd>
+<dt>scripts/mcp-report.js</dt><dd>sha256:12f667af85d4256b48dc839f742e74cd44547695e2c1c12141b4f8719d4914e3</dd>
+<dt>scripts/mcp/report.css</dt><dd>sha256:932ac2630d32ef8de8b6fcec09e5871ee9d05e14bbb38f5db28057e6036abc97</dd>
+<dt>scripts/mcp/report-answer.js</dt><dd>sha256:7559f393ede0f206ab33129686086a3d41f901cfa8525b5831e39eed990905b9</dd>
+<dt>scripts/mcp/report-attention.js</dt><dd>sha256:cacb1978b3fe94c4d31fec17a6aafcb240eebdb32d2a50a99ab8a19a7c3d03a8</dd>
+<dt>scripts/mcp/report-catalogues.js</dt><dd>sha256:296f7cd53de35bf73559ffed2af16afee03dbac9262309f5e7514c2b7481fb60</dd>
+<dt>scripts/mcp/report-code.js</dt><dd>sha256:ebf3e1bef7fc7ff6dc3694ac22eb8e36965ca84ceb6bb555191825daee9de38c</dd>
+<dt>scripts/mcp/report-figures.js</dt><dd>sha256:5fe65ebb947da043a25aa46812a4bc9a6f4bedd18e9d24ae4c396d76fa3a7b44</dd>
+<dt>scripts/mcp/report-html.js</dt><dd>sha256:443648c7b605006e2cdf75b7c4c51554726569239e4ebfc941ca06a02d709bb1</dd>
+<dt>scripts/mcp/report-labels.js</dt><dd>sha256:51b1e8f8c76ff7ce213ff81e5d3dea88f302e492263ef8443a2cca1e93175445</dd>
+<dt>scripts/mcp/report-plots.js</dt><dd>sha256:d1d094d33b333571978ce82e4b1516fd42fe5700e484302778f4fb05043654d4</dd>
+<dt>scripts/mcp/report-provenance.js</dt><dd>sha256:1fe23532e5dca6a15afa5ee55645e16e3148ce5549743c7f96dd3f43d54b6889</dd>
+<dt>scripts/mcp/report-sensitivity.js</dt><dd>sha256:55520fc90a2d0c368b1d3693c7885ae44feb3610386e77a481fb534ab057bdbb</dd>
+<dt>scripts/mcp/report-steps.js</dt><dd>sha256:7e311d3c5cddcbf10a08abd5255c51a093de362d26a538d6eaa02f5ded6e94bf</dd>
 <dt>Result digest</dt><dd>sha256:9e2cdbdecf56b224d0fbd84ecc5a9e195f91611d9c4d127596209189d8410b17</dd></dl>
 <h3>Saved inputs</h3><pre>{
   &quot;detail_class&quot;: &quot;F&quot;,

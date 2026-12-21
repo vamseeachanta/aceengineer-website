@@ -152,6 +152,7 @@ a { color: var(--navy); text-underline-offset: .18em; }
 }
 .response-table table { font-size: .79em; }
 .response-table td { min-width: 3.6em; }
+.response-table .unavailable { padding-inline: .12em; overflow-wrap: normal; font-size: .9em; color: var(--muted); }
 .response-table :is(th,td):not(:first-child) { text-align: right; }
 .response-table tr > :nth-child(7) { background: var(--tint); font-weight: bold; }
 .responses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6em 1em; }

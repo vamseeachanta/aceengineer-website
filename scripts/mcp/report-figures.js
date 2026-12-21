@@ -5,10 +5,9 @@
 // plot reruns the tool's own calculation locally around the checked case. It is
 // drawn only when report-code.js finds the local code the same as the code that
 // produced the saved result; otherwise the report says why it is left out.
-const { validate } = require('../../mcp-server/validate');
-const { RefusedInput } = require('../../mcp-server/tools/common');
-const { codeValuesProblem } = require('../../mcp-server/code-values');
-const { number } = require('./report-answer');
+const { rerun } = require('./report-code');
+const { joinList } = require('../../mcp-server/catalog');
+const { number, responseFor } = require('./report-answer');
 const labels = require('./report-labels');
 const plots = require('./report-plots');
 const { escape, uncheckedEdition, linkedEdition } = require('./report-html');
@@ -54,16 +53,6 @@ function axisOf(entry) {
   return { name: entry.xName || name, unit: entry.unit ?? unit, scale: entry.scale || 1 };
 }
 
-function rerun(toolDef, args) {
-  if (validate(toolDef.inputSchema, args) || toolDef.crossCheck(args) || codeValuesProblem(toolDef, args)) return null;
-  try {
-    return toolDef.compute(args).result;
-  } catch (error) {
-    if (error instanceof RefusedInput) return null;
-    throw error;
-  }
-}
-
 function sweepData(entry, toolDef, e) {
   if (entry.sweep.none) return { none: entry.sweep.none };
   const spec = entry.sweep;
@@ -82,28 +71,27 @@ function sweepData(entry, toolDef, e) {
   let xs = Array.from({ length: POINTS }, (_, k) => lo + (hi - lo) * k / (POINTS - 1));
   if (prop.type === 'integer') xs = xs.map(Math.round);
   xs = [...new Set([...xs, base])].sort((a, b) => a - b);
-  const yKey = typeof spec.y === 'function' ? spec.y(i) : spec.y;
+  const target = responseFor(entry, i);
   const lineKey = spec.line && (typeof spec.line.key === 'function' ? spec.line.key(i) : spec.line.key);
   const lineValue = spec.line && (spec.line.value || ((args, r) => r[lineKey] ?? args[lineKey]));
   const points = xs.map(x => {
-    const args = spec.vary ? spec.vary(i, x, base) : { ...i, [spec.input]: x };
-    const r = rerun(toolDef, args);
+    const args = x === base ? i : (spec.vary ? spec.vary(i, x, base) : { ...i, [spec.input]: x });
+    const r = x === base ? e.result : rerun(toolDef, args);
     if (!r) return { x };
-    const y = r[yKey];
+    const y = target.read(r);
     const line = lineValue ? lineValue(args, r) : undefined;
     return { x, y: Number.isFinite(y) ? y : undefined, line: Number.isFinite(line) ? line : undefined };
   });
   if (points.filter(p => p.y !== undefined).length < 2) {
     return { none: `The tool refuses the inputs around the checked ${lower(axis.name)}, so no curve is drawn.` };
   }
-  if (!Number.isFinite(e.result[yKey])) return { none: 'The saved result has no value to mark on a curve.' };
-  const [yName, , yUnit] = labels[yKey];
+  if (!Number.isFinite(target.read(e.result))) return { none: 'The saved result has no value to mark on a curve.' };
   const line = spec.line && points.some(p => p.line !== undefined) && {
     name: spec.line.name || labels[lineKey][0], unit: spec.line.unit || labels[lineKey][2],
   };
   return {
-    points, base, yKey, checked: e.result[yKey], line,
-    x: axis, y: { name: yName, unit: yUnit },
+    points, base, yKey: target.key, checked: target.read(e.result), line,
+    x: axis, y: { name: target.name, unit: target.unit },
     excluded: points.filter(p => p.y === undefined).length,
   };
 }
@@ -376,17 +364,18 @@ function figures(e, toolDef, codeProblem = null, { maxRows = 3 } = {}) {
 function margin(limits, e) {
   if (!limits.rows) return `Not applicable. ${limits.none}`;
   if (e.pass === null) return 'Not stated while the verdict is withheld; check the input units first.';
+  if (e.result.pass_fail === 'OUTSIDE_CURVE_RANGE') return 'Margin not established outside the curve range.';
   const g = limits.governing;
   const diff = g.value - g.limit;
   if (diff === 0) return `${g.name} equals the ${g.limitName}; there is no margin.`;
   const amount = withUnit(number(Math.abs(diff), false), g.unit);
   const pct = number(Math.abs(diff / g.limit) * 100, false);
   const side = diff > 0 ? 'above' : 'below';
-  const tail = g.status === 'info' ? '; the tool applies no safety factor' : '';
+  const tail = g.status === 'info' ? '. The tool gives no verdict' : '';
   return `${g.name} is ${amount} (${pct} %) ${side} the ${g.limitName}${tail}.`;
 }
 
-function governs(entry, limits, sweep, e) {
+function governs(entry, limits, e) {
   const own = entry.governs?.(e.inputs, e.result);
   if (own) return own;
   if (limits.rows?.length > 1) {
@@ -394,53 +383,52 @@ function governs(entry, limits, sweep, e) {
     return `The ${g.limitName} governs (ratio ${number(g.ratio, false, g.status === 'fail')}).`;
   }
   if (limits.rows) return `The ${limits.governing.limitName} is the only limit this tool checks.`;
-  if (sweep.points) {
-    const ys = sweep.points.filter(p => p.y !== undefined);
-    const [a, b] = [ys[0], ys.at(-1)];
-    const x = v => withUnit(number(v * sweep.x.scale), sweep.x.unit);
-    return `${sweep.x.name} from ${x(a.x)} to ${x(b.x)} moves the result from ${number(a.y)} to ${withUnit(number(b.y), sweep.y.unit)}.`;
-  }
-  return `Not applicable. ${sweep.none}`;
+  // A curve shows a response to a chosen input, not a governing criterion.
+  return 'Governing criterion not established.';
 }
 
 const wayForward = 'Way forward (Appendix A)';
 
-/** The summary lines as [term, plain text]. */
-function summaryItems(e, answerText, parts) {
-  const entry = entryFor(e.tool);
+/** One list feeds the summary, its print budget and the actions in Appendix A. */
+function reviewPlan(e, entry) {
   const checks = [];
-  if (e.warnings.length) checks.push(e.warnings.length === 1 ? 'the warning' : `the ${e.warnings.length} warnings`);
-  if (e.inputs.code_values) checks.push('the supplied code values');
+  const actions = [];
+  if (e.warnings.length) {
+    checks.push(e.warnings.length === 1 ? 'the warning' : `the ${e.warnings.length} warnings`);
+    actions.push('Resolve the warnings in Appendix H.');
+  }
+  if (e.inputs.code_values) {
+    checks.push('the supplied code values');
+    actions.push('Verify the supplied code values against the stated edition.');
+  }
   const edition = uncheckedEdition(e.method);
   if (edition) checks.push(edition.label);
-  const containment = e.tool === 'pipe_pressure_containment_dnv';
-  checks.push(entry.still);
-  // Containment already ends in a list with its own conjunction.
-  const still = containment || checks.length === 1
-    ? checks.join(', ') : `${checks.slice(0, -1).join(', ')} and ${checks.at(-1)}`;
-  const items = [
-    ['Checked', `${entry.checked(e.inputs)}${e.inputs.code_values ? ', with supplied code values' : ''}.`],
-    ['Result', answerText],
-  ];
-  // A lookup has neither a limit nor a governing input: say so once and leave room for a long result.
-  if (parts.limits.none && parts.sweep.none && !entry.governs) {
-    items.push(['Margin', `Not applicable. ${parts.limits.none}`]);
-  } else {
-    const term = containment && parts.limits.rows ? 'Governs:' : 'Governs';
-    items.push(['Margin', margin(parts.limits, e)], [term, governs(entry, parts.limits, parts.sweep, e)]);
-  }
-  items.push(['Still to check', still[0].toUpperCase() + still.slice(1) + '. See ' + wayForward + '.']);
-  return items;
+  checks.push(...entry.checks);
+  for (const check of entry.checks) actions.push(`Check ${escape(check)}.`);
+  if (edition) actions.push(`Repeat the calculation against ${linkedEdition(edition.label, edition)}.`);
+  if (entry.supplement) actions.push(...entry.supplement.actions);
+  else if (e.method.edition_basis) actions.push('Confirm the governing edition, any other applicable codes and the regulator’s requirements.');
+  const still = joinList(checks);
+  return { edition, actions, still: still[0].toUpperCase() + still.slice(1) + '. See ' + wayForward + '.' };
 }
 
-function summary(e, answerText, parts) {
-  const items = summaryItems(e, answerText, parts);
+function summaryItems(e, entry, answerText, limits, plan) {
+  return [
+    ['Checked', `${entry.checked(e.inputs)}${e.inputs.code_values ? ', with supplied code values' : ''}.`],
+    ['Result', answerText],
+    ['Margin', margin(limits, e)],
+    ['Governs:', governs(entry, limits, e)],
+    ['Still to check', plan.still],
+  ];
+}
+
+function summary(items, plan) {
   return `<section class="summary" aria-labelledby="summary-title"><h2 id="summary-title">Executive summary</h2><dl>\n`
     + items.map(([term, text]) => {
       let body = escape(text);
       if (term === 'Result') body = `<span class="lead">${body}</span>`;
       if (term === 'Still to check') {
-        body = linkedEdition(text, uncheckedEdition(e.method)).replace(wayForward, `<a href="#way-forward">${wayForward}</a>`);
+        body = linkedEdition(text, plan.edition).replace(wayForward, `<a href="#way-forward">${wayForward}</a>`);
       }
       return `<div><dt>${term}</dt> <dd>${body}</dd></div>`;
     }).join('\n')
@@ -458,4 +446,4 @@ function verdict(e, limits) {
   return `<p class="verdict ${status}"><svg viewBox="0 0 12 12" aria-hidden="true">${shape(status, 6, 6.4, 5)}</svg>${text}</p>`;
 }
 
-module.exports = { rerun, figures, summary, summaryItems, verdict, entryFor, sweepData, shape, escape, figure };
+module.exports = { figures, reviewPlan, summary, summaryItems, verdict, entryFor, sweepData, shape, escape, figure };

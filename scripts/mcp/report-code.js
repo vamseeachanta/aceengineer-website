@@ -11,6 +11,9 @@
 // - Any other reply carries only the tool version and the commit. Both are
 //   compared with this checkout. An uncommitted edit under mcp-server/ is not
 //   detected on this path.
+const { validate } = require('../../mcp-server/validate');
+const { RefusedInput } = require('../../mcp-server/tools/common');
+const { codeValuesProblem } = require('../../mcp-server/code-values');
 const { SERVER_INFO } = require('../../mcp-server/server');
 const { toolVersion, resultDigest } = require('../../mcp-server/digest');
 const { readCommit, sourceDigest } = require('../../mcp-server/local');
@@ -83,4 +86,14 @@ function codeProblem(envelope, savedDigest, local) {
   return null;
 }
 
-module.exports = { localCode, savedSourceDigest, codeProblem, asLocalResult, LOCAL_FORMAT };
+function rerun(toolDef, args) {
+  if (validate(toolDef.inputSchema, args) || toolDef.crossCheck(args) || codeValuesProblem(toolDef, args)) return null;
+  try {
+    return toolDef.compute(args).result;
+  } catch (error) {
+    if (error instanceof RefusedInput) return null;
+    throw error;
+  }
+}
+
+module.exports = { rerun, localCode, savedSourceDigest, codeProblem, asLocalResult, LOCAL_FORMAT };

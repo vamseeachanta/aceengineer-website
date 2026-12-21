@@ -9,7 +9,7 @@ const { createHandler, TOOLS } = require('../../mcp-server/server');
 const { PUBLISHER_EDITIONS } = require('../../mcp-server/editions');
 const { neededFields } = require('../../mcp-server/code-values');
 const { provisionalReview, recordDigest, resultDigest } = require('../../mcp-server/digest');
-const { renderReport } = require('../../scripts/mcp-report');
+const { buildReport, renderReport, CERTIFICATION } = require('../../scripts/mcp-report');
 const { asLocalResult, localCode } = require('../../scripts/mcp/report-code');
 const labels = require('../../scripts/mcp/report-labels');
 const { cases } = require('./fixtures/mcp-golden');
@@ -27,6 +27,19 @@ function reply(name, args, env = { VERCEL_GIT_COMMIT_SHA: COMMIT }) {
 const pipe = TOOLS.find(t => t.name === 'pipe_burst');
 const saved = () => reply(pipe.name, pipe.example).result.structuredContent;
 const render = (value, local = SAME_CODE) => renderReport(JSON.stringify(value), { local });
+
+// Several catalogue-wide checks inspect the same reports. Share the expensive
+// sensitivity runs only for identical fixtures with SAME_CODE. The determinism
+// test below renders each one again through the public entry point.
+const reports = new Map();
+function fixtureReport(value) {
+  const text = JSON.stringify(value);
+  if (!reports.has(text)) {
+    const { html, layout } = buildReport(text, { local: SAME_CODE });
+    reports.set(text, { html, layout });
+  }
+  return reports.get(text);
+}
 
 function withCodeValues(name, changes, overrides = {}) {
   const { example, codeValues } = TOOLS.find(t => t.name === name);
@@ -55,7 +68,7 @@ test('every successful recorded case produces a self-contained screening report'
   const names = new Set();
   for (const c of cases.filter(c => c.outcome)) {
     const e = reply(c.tool, c.arguments).result.structuredContent;
-    const html = render(e);
+    const { html } = fixtureReport(e);
     expect(html).toContain(e.review.digest);
     expect(html).toContain(e.notice);
     expect(html).toContain('AceEngineer does not certify this result.');
@@ -160,10 +173,12 @@ test('marks supplied values, preserves the edition and escapes text even with a 
 });
 
 test.each([
-  ['pipe', 'pipe_pressure_containment_dnv'],
-  ['fatigue', 'sn_fatigue_life'],
-  ['lease', 'bsee_lease_history'],
-])('the %s draft uses a recorded result and stays outside the build', (name, tool) => {
+  ['pipe', 'pipe_pressure_containment_dnv', 2],
+  ['fatigue', 'sn_fatigue_life', 2],
+  ['anode', 'cathodic_protection_anode_design', 1],
+  ['mooring', 'mooring_catenary', 1],
+  ['lease', 'bsee_lease_history', 0],
+])('the %s draft uses a recorded result and stays outside the build', (name, tool, plots) => {
   const file = `${name}-draft.html`;
   const draft = fs.readFileSync(path.resolve(__dirname, '../../docs/mcp', file), 'utf8');
   const { document } = new JSDOM(draft).window;
@@ -172,7 +187,7 @@ test.each([
   expect(resultDigest(envelope)).toBe(envelope.review.digest);
   const example = { ...asLocalResult(envelope), ...identity(tool, envelope.review.digest, '2026-12-20', 1), written_at: '2026-12-20' };
   expect(renderReport(JSON.stringify(example))).toBe(draft);
-  expect(document.querySelectorAll('.figures figure svg').length).toBe(tool === 'bsee_lease_history' ? 0 : 2);
+  expect(document.querySelectorAll('.figures figure svg')).toHaveLength(plots);
   expect(document.querySelector('main pre, details')).toBeNull();
   expect(document.querySelectorAll('article')).toHaveLength(2);
   // The edition stands under the summary, or in the attention list when it is old or not established.
@@ -367,6 +382,14 @@ test('fatigue shows the occupied slopes, period sum, design damage and time to t
   expect(free.querySelector('ol').textContent).not.toMatch(/Slope change|NaN/);
 });
 
+test('a stress bin outside the curve gives no verdict or margin', () => {
+  const c = cases.find(c => c.outcome?.result.pass_fail === 'OUTSIDE_CURVE_RANGE');
+  const summary = report(c.tool, c.arguments).querySelector('.summary');
+  expect(summary.querySelector('.lead').textContent).toContain('No verdict is given.');
+  expect(summary.textContent).toContain('Margin not established');
+  expect(summary.textContent).not.toMatch(/is within|exceeds the limit/);
+});
+
 test('below the knee the worked equation uses the saved second intercept and gives the saved cycles', () => {
   const tool = TOOLS.find(t => t.name === 'sn_fatigue_life');
   const inputs = { ...tool.example, stress_histogram: [{ stress_range_mpa: 20, cycles: 10000 }, { stress_range_mpa: 90, cycles: 100000 }] };
@@ -404,7 +427,8 @@ test('every tool has one plot entry with a stated reason for each plot it leaves
   for (const tool of TOOLS) {
     const entry = plots[tool.name];
     expect(typeof entry.checked).toBe('function');
-    expect(entry.still).toMatch(/^[a-z].{10,}[^.]$/);
+    expect(entry.checks.length).toBeGreaterThan(0);
+    for (const check of entry.checks) expect(check).toMatch(/^[a-z].*[^.]$/);
     const limit = Array.isArray(entry.limit) ? { rows: entry.limit } : entry.limit;
     if (limit.none) expect(limit.none).toMatch(/^[A-Z].{10,}\.$/);
     else for (const row of limit.rows) expect([row.name, row.limitName, typeof row.value, typeof row.limit]).toEqual([expect.any(String), expect.any(String), 'function', 'function']);
@@ -422,22 +446,30 @@ test('every tool has one plot entry with a stated reason for each plot it leaves
 test('the summary stands alone in five lines or fewer and every plot has named axes with units', () => {
   for (const c of cases.filter(c => c.outcome)) {
     const e = reply(c.tool, c.arguments).result.structuredContent;
-    const html = render(e);
+    const { html } = fixtureReport(e);
     expect(render(e)).toBe(html); // the same result gives the same file
     const { document } = new JSDOM(html).window;
     const summary = document.querySelector('article > .summary');
     expect(document.querySelector('header.title').nextElementSibling).toBe(summary);
     const terms = [...summary.querySelectorAll('dt')].map(dt => dt.textContent);
-    expect(terms.length).toBeLessThanOrEqual(5);
-    expect(terms[0]).toBe('Checked');
-    expect(terms.at(-1)).toBe('Still to check');
-    expect(terms).toContain('Margin');
+    expect(terms).toEqual(['Checked', 'Result', 'Margin', 'Governs:', 'Still to check']);
     checkLinks(document);
     expect(document.querySelector('main').textContent).not.toMatch(/later edition/i);
     const pointer = summary.querySelector('div:last-child dd a:last-child');
     expect(pointer.getAttribute('href')).toBe('#way-forward');
     expect(document.querySelector(pointer.hash + ' h2').textContent).toBe('A. Way forward');
     expect(pointer.parentElement.textContent).toMatch(/See Way forward \(Appendix A\)\.$/);
+    for (const check of plots[c.tool].checks) {
+      expect(pointer.parentElement.textContent.toLowerCase()).toContain(check.toLowerCase());
+      expect(document.querySelector('#way-forward ul').textContent).toContain(check);
+    }
+    const sensitivity = document.querySelector('.sensitivity');
+    if (sensitivity.querySelector('table:not(.codes)')) {
+      const group = sensitivity.querySelector('.responses');
+      const title = document.getElementById(group.getAttribute('aria-labelledby'));
+      expect(title.textContent).toMatch(/Change in .+ \(%\).*Base case /s);
+      expect(title.textContent).not.toMatch(/NaN|undefined|Infinity/);
+    } else expect(sensitivity.textContent).toContain('not established');
     // Only the final pointer can refer to another part of the report.
     const text = [...summary.querySelectorAll('dd')].filter(dd => !dd.querySelector('.lead')).map(dd => dd.textContent).join(' ');
     expect(summary.querySelector('.lead').textContent).not.toMatch(/undefined|NaN|Infinity/);
@@ -468,7 +500,7 @@ test('the sensitivity curve is the tool itself: it passes through the checked ca
     const at = data.points.find(p => p.x === data.base);
     expect(at.y).toBeCloseTo(data.checked, 9);
     expect(data.points.filter(p => p.y !== undefined).length).toBeGreaterThan(10);
-    const svg = new JSDOM(render(e)).window.document.querySelectorAll('.figures figure svg');
+    const svg = new JSDOM(fixtureReport(e).html).window.document.querySelectorAll('.figures figure svg');
     const sweep = [...svg].at(-1);
     expect(sweep.querySelector('circle.marker')).not.toBeNull();
     expect(sweep.textContent).toContain('Checked case');
@@ -535,13 +567,11 @@ test('the curve is drawn only by the code that produced the saved result, and th
 
 // ---------------------------------------------------------------- one page and an appendix (PRO-164)
 
-const { buildReport, CERTIFICATION } = require('../../scripts/mcp-report');
 const { estimate, PAGE_MM } = require('../../scripts/mcp/report-budget');
 const { identity } = require('../../mcp-server/run-register');
 const brand = require('../../scripts/mcp/report-brand.json');
 const { pipeSize, steelGrade, pipeSizes, apiGrades } = require('../../scripts/mcp/report-catalogues');
 
-const build = (value, local = SAME_CODE) => buildReport(JSON.stringify(value), { local });
 const page1 = html => new JSDOM(html).window.document.querySelector('article.page-one');
 
 function signed(e, reason) {
@@ -559,14 +589,14 @@ test('page 1 of every recorded case, tool example and long review fits one A4 pa
   replies.push(withCodeValues('sn_fatigue_life', { thickness_exponent_k: 0.3 }));
   const over = [];
   for (const e of replies) {
-    const { total } = estimate(build(e).layout);
+    const { total } = estimate(fixtureReport(e).layout);
     if (total > PAGE_MM) over.push(`${e.tool}: ${total.toFixed(1)} mm`);
   }
   expect(over).toEqual([]);
 });
 
 test('the layout budget fails a page 1 that runs over', () => {
-  const { layout } = build(reply(pipe.name, pipe.example).result.structuredContent);
+  const { layout } = fixtureReport(reply(pipe.name, pipe.example).result.structuredContent);
   expect(estimate(layout).total).toBeLessThanOrEqual(PAGE_MM);
   const long = { ...layout, attention: [...layout.attention, ...Array(12).fill('Warning '.repeat(30))] };
   expect(estimate(long).total).toBeGreaterThan(PAGE_MM);
@@ -577,9 +607,19 @@ test('the layout budget fails a page 1 that runs over', () => {
 test('every tool uses the same page 1 and appendix, with the key details on page 1', () => {
   const order = ['stamp', 'title', 'summary', 'attention', 'figures', 'inputs-row', 'review', 'certification', 'pointer'];
   for (const tool of TOOLS) {
-    const html = render(reply(tool.name, tool.example).result.structuredContent);
+    const { html } = fixtureReport(reply(tool.name, tool.example).result.structuredContent);
     const { document } = new JSDOM(html).window;
     const one = document.querySelector('article.page-one');
+    const link = one.querySelector('.report-meta a');
+    const provenance = document.querySelector(link.hash);
+    expect(link.textContent).toContain(tool.name.toUpperCase().replaceAll('_', '-'));
+    expect(provenance.textContent).toContain(tool.source);
+    expect(JSON.parse(provenance.querySelector('pre').textContent)).toEqual(tool.example);
+    expect(one.querySelector('.summary a[href="#way-forward"]')).not.toBeNull();
+    if (tool.name === 'semisub_stability') {
+      // Upright ring calculation in mcp-golden/semisub_stability.json.
+      expect(document.querySelector('.sensitivity h3').textContent).toMatch(/Intact condition.*Transverse metacentric height.*Base case 4\.598 m/s);
+    }
     const blocks = [...one.children].map(el => el.className.split(' ')[0] || el.tagName.toLowerCase())
       .map(name => (name === 'plot-note' ? 'figures' : name)).filter(name => name !== 'edition');
     expect([tool.name, blocks]).toEqual([tool.name, order]);
@@ -599,7 +639,7 @@ test('the certification sentence stands word for word below the sign-off and now
   expect(CERTIFICATION).toBe('Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.');
   for (const tool of TOOLS) {
     const e = reply(tool.name, tool.example).result.structuredContent;
-    const html = render(e);
+    const { html } = fixtureReport(e);
     const one = page1(html);
     expect(one.querySelector('.review + .certification').textContent).toBe(CERTIFICATION);
     const main = new JSDOM(html).window.document.querySelector('main').textContent;
@@ -803,6 +843,53 @@ test('pipe MAOP sensitivity follows the hand ratios for all ten perturbations an
   expect(codes.rows[3].cells[2].textContent).toBe('31.94 MPa');
   const high = report('pipe_pressure_containment_dnv', { safety_class: 'high' });
   expect(high.querySelector('.codes').rows[3].cells[2].textContent).toBe('not established');
+});
+
+test.each([
+  // The single F bin stays on slope 3. Life = 10^11.855 / (90^3 × 10,000).
+  ['sn_fatigue_life', '90 MPa stress range gives 100 %', '98.24 years',
+    'Stress histogram 1 · Stress range', f => f ** -3],
+  // The independent reference in mcp-golden has 506 initial, 475 final.
+  // Mass demand becomes decisive as life increases.
+  ['cathodic_protection_anode_design', 'initial case', '506 anodes',
+    'Design life', f => Math.max(506, Math.ceil(800 * 25 * f * 8760 / (2000 * .9 * 200))) / 506],
+  // Static catenary identity T = H + wz, with w = 100 × 9.81 / 1000 kN/m.
+  ['mooring_catenary', 'touchdown tension of 500 kN', '598.1 kN',
+    'Horizontal tension', f => (500 * f + 98.1) / 598.1],
+])('%s reports the saved case and independently checked responses', (tool, governing, base, input, ratio) => {
+  const main = report(tool);
+  const summary = main.querySelector('.summary');
+  expect(summary.querySelector('div:nth-child(4) dd').textContent).toContain(governing);
+  expect(main.querySelector('.sensitivity h3').textContent).toContain('Base case ' + base);
+  expect(main.querySelector('#way-forward ul').children.length).toBeGreaterThanOrEqual(3);
+  expect(main.textContent).not.toMatch(/MAOP|API RP 1111|ISO 13623|Regulatory pressure/);
+  const rows = [...main.querySelectorAll('.response-table tbody tr')];
+  const panels = [...main.querySelectorAll('.responses figure')];
+  expect(panels.map(p => p.querySelector('figcaption').textContent)).toEqual(rows.map(r => r.cells[0].textContent));
+  const row = rows.find(r => r.cells[0].textContent === input);
+  [-10, -4, -3, -2, -1, 0, 1, 2, 3, 4, 10].forEach((step, j) => {
+    expect(Number(row.cells[j + 1].textContent)).toBeCloseTo(100 * (ratio(1 + step / 100) - 1), 2);
+  });
+});
+
+test('the governing result survives a code mismatch without rerunning the calculation', () => {
+  const tool = TOOLS.find(t => t.name === 'mooring_catenary');
+  const e = reply(tool.name, { ...tool.example, horizontal_tension_kn: 400 }).result.structuredContent;
+  const { document } = new JSDOM(render(e, { commit: null })).window;
+  expect(document.querySelector('.summary').textContent).toContain('Governs:');
+  expect(document.querySelector('.summary').textContent).toContain('touchdown tension of 400 kN');
+  expect(document.querySelector('.sensitivity').textContent).toContain('not established');
+  expect(document.querySelector('.response-table')).toBeNull();
+});
+
+test('supplied values replace the corresponding anode inputs in the sensitivity table', () => {
+  const e = withCodeValues('cathodic_protection_anode_design', { initial_current_density_ma_m2: 220 });
+  const { document } = new JSDOM(render(e)).window;
+  const rows = [...document.querySelectorAll('.response-table tbody tr')];
+  const initial = rows.filter(r => r.cells[0].textContent === 'Initial current density');
+  expect(initial).toHaveLength(1);
+  const count = i => Math.ceil(8 * i * .3 / (4 * Math.PI) * (Math.log(8 / .1076) - 1) / .25);
+  expect(Number(initial[0].cells[11].textContent)).toBeCloseTo(100 * (count(242) / count(220) - 1), 2);
 });
 
 test('the MAOP title follows the saved dimensions and leaves an unmatched grade unconfirmed', () => {

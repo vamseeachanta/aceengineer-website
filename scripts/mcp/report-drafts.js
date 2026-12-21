@@ -16,6 +16,8 @@ const { identity } = require('../../mcp-server/run-register');
 const examples = [
   ['pipe', 'pipe_pressure_containment_dnv', args => args.design_pressure_mpa === 25],
   ['fatigue', 'sn_fatigue_life', args => args.detail_class === 'F' && args.thickness_mm === 25],
+  ['anode', 'cathodic_protection_anode_design', args => args.anode_type === 'stand_off' && args.surface_area_m2 === 8000],
+  ['mooring', 'mooring_catenary', args => args.horizontal_tension_kn === 500 && args.submerged_weight_kg_per_m === 100],
   ['lease', 'bsee_lease_history', args => args.lease === 'G02756'],
 ];
 

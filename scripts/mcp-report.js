@@ -11,17 +11,16 @@ const { loadTools } = require('../mcp-server/catalog');
 const { CHECK_UNITS, WITHHELD_WARNING } = require('../mcp-server/unit-check');
 const labels = require('./mcp/report-labels');
 const { escape, uncheckedEdition, linkedEdition } = require('./mcp/report-html');
-const { PUBLISHER_EDITIONS } = require('../mcp-server/editions');
-const { number, answer } = require('./mcp/report-answer');
+const { number, answer, responseFor } = require('./mcp/report-answer');
 const steps = require('./mcp/report-steps');
-const { figures, summary, summaryItems, verdict, entryFor } = require('./mcp/report-figures');
+const { figures, reviewPlan, summary, summaryItems, verdict, entryFor } = require('./mcp/report-figures');
 const { catalogues, SIZE_TOLERANCE_MM, STRENGTH_TOLERANCE_MPA } = require('./mcp/report-catalogues');
 const { classifyInputs, resultMarks, clip, nameOf } = require('./mcp/report-attention');
 const golden = require('../tests/js/fixtures/mcp-golden');
 const brand = require('./mcp/report-brand.json');
 const logo = fs.readFileSync(path.join(__dirname, 'mcp', brand.logo_svg), 'utf8').trim();
 const { reportIdentity, provenance } = require('./mcp/report-provenance');
-const { sensitivity, codeSensitivity } = require('./mcp/report-sensitivity');
+const { sensitivity } = require('./mcp/report-sensitivity');
 
 // Word for word, below the sign-off on page 1 and nowhere else.
 const CERTIFICATION = 'Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.';
@@ -327,24 +326,9 @@ function basis({ tool, method, inputs }) {
   return '<p class="edition">The tool specifies no standard edition.</p>';
 }
 
-function wayForward(e) {
-  const entry = entryFor(e.tool);
-  const edition = uncheckedEdition(e.method);
-  const work = [];
-  if (e.warnings.length) work.push('Resolve the warnings in Appendix H.');
-  if (e.inputs.code_values) work.push('Verify the supplied code values against the stated edition.');
-  for (const check of entry.checks || [entry.still]) work.push(`Check ${escape(check)}.`);
-  if (edition) work.push(`Repeat the calculation against ${linkedEdition(edition.label, edition)}.`);
-  if (e.tool === 'pipe_pressure_containment_dnv') {
-    const api = PUBLISHER_EDITIONS['API RP 1111'];
-    work.push(`Check whether other codes apply, including <a href="${escape(api.url)}">API RP 1111 ${escape(api.edition)}</a>`
-      + ' and <a href="https://www.iso.org/standard/61251.html">ISO 13623:2017</a>.');
-    work.push('Confirm the regulator’s requirements for the pipeline location, including pressure limits and testing.');
-  } else if (e.method.edition_basis) {
-    work.push('Confirm the governing edition, any other applicable codes and the regulator’s requirements.');
-  }
+function wayForward({ actions }) {
   return `<section id="way-forward"><h2>A. Way forward</h2>
-<ul>${work.map(item => `<li>${item}</li>`).join('\n')}</ul>
+<ul>${actions.map(item => `<li>${item}</li>`).join('\n')}</ul>
 <p>If you need a check against the latest edition or another code, send the code and edition to support@aceengineer.com.</p></section>`;
 }
 
@@ -379,6 +363,9 @@ function mark(kind, word = MARK_WORDS[kind]) {
 /** Page-1 inputs: the missing, assumed and unusual ones in full, the others on one line. */
 function inputsNote(e, toolDef, findings) {
   const { code_values, ...inputs } = e.inputs;
+  for (const { field, value } of code_values?.values || []) {
+    if (Object.hasOwn(inputs, field)) inputs[field] = value;
+  }
   const { missing, assumed, unusual, words } = classifyInputs({ ...e, inputs }, toolDef, findings);
   const rows = [];
   for (const [key, why] of unusual) {
@@ -460,10 +447,12 @@ function similarCases(e, entry) {
     return sum + ((v - e.inputs[key]) / scale) ** 2;
   }, 0);
   const nearest = recorded.map(c => ({ c, d: distance(c) })).sort((a, b) => a.d - b.d).slice(0, MAX_CASES).map(x => x.c);
-  const yKey = typeof entry.sweep?.y === 'string' ? entry.sweep.y : null;
+
   const value = c => {
     const result = c.outcome.result;
-    if (yKey && Number.isFinite(result[yKey])) return [labels[yKey][0], number(result[yKey], true), labels[yKey][2]];
+    const target = responseFor(entry, c.arguments);
+    const v = target?.read(result);
+    if (Number.isFinite(v)) return [target.name, number(v, true), target.unit];
     const row = Array.isArray(entry.limit) ? entry.limit[0] : entry.limit?.rows?.[0];
     if (row) {
       try {
@@ -519,8 +508,9 @@ function buildReport(text, options = {}) {
   const problem = codeProblem(saved, digest, options.local || localCode());
   const plots = figures(e, toolDef, problem, { maxRows: MAX_LIMIT_ROWS });
   const findings = catalogues(tool, toolDef, e.inputs).map(f => ({ ...f, short: shortSource(f), tolerance: tolerance(f) }));
-  const answerText = answer(e);
-  const summaryHtml = summary(e, answerText, plots);
+  const entry = entryFor(tool);
+  const plan = reviewPlan(e, entry);
+  const items = summaryItems(e, entry, answer(e, entry), plots.limits, plan);
   const note = inputsNote(e, toolDef, findings);
   const supplied = suppliedNotice(e);
   const marks = resultMarks(e, plots.limits, prose, { warningLength: 140 });
@@ -531,7 +521,7 @@ function buildReport(text, options = {}) {
   const edition = marks.some(m => m.mark === 'Old edition' || m.mark === 'Edition') ? { html: '', text: '' } : editionLine(e);
   const layout = {
     title, verdict: true,
-    summary: summaryItems(e, answerText, plots),
+    summary: items,
     edition: edition.text,
     attention: attention.items.map(item => `${item.mark} ${item.text}`),
     figures: plots.layout.figures, plotNote: plots.layout.note,
@@ -539,7 +529,8 @@ function buildReport(text, options = {}) {
     where: findings.map(f => ({ height: f.height, caption: `${f.title}. ${f.words} Source: ${f.short}.` })),
     review: { comment: review.reason == null ? '' : clip(String(review.reason), COMMENT_CHARS) },
   };
-  const compact = e.inputs.code_values || ['sn_fatigue_life', 'pipe_wall_thickness', 'cost_scope_crosscheck', 'semisub_stability'].includes(tool) || e.warnings.length > 1;
+  const compact = e.inputs.code_values || e.warnings.length > 1
+    || Object.values(e.result).some(value => value && typeof value === 'object');
   // Running footer on paper: the report ID and the page count.
   const footer = `${brand.product_name} · ${run.report_id} · ${review.status}`.replace(/[^\w ·.-]/g, '');
   const html = `<!doctype html>
@@ -561,7 +552,7 @@ ${styles}
 <article class="page-one">
 ${stamp}
 <header class="title"><h1>${escape(title)}</h1>${verdict(e, plots.limits)}</header>
-${summaryHtml}
+${summary(items, plan)}
 ${edition.html}
 ${attention.html}
 ${plots.html}
@@ -576,11 +567,11 @@ ${signoff(review)}
 <article class="appendix${compact ? ' compact' : ''}">
 ${stamp}
 <h2 class="appendix-title">Appendix</h2>
-${wayForward(e)}
+${wayForward(plan)}
 ${section('B. Inputs and results', `${supplied ? `<p class="notice">${escape(supplied)}</p>` : ''}${calculation(e)}${plots.appendix}`)}
 <section class="sensitivity"><h2>C. Input sensitivity</h2>
-${sensitivity(e, toolDef, problem, findings.find(f => f.key === 'grade')?.yieldGrade)}${codeSensitivity(e, problem)}</section>
-${section('D. Where the inputs lie and similar cases', `${catalogueAppendix(findings) || '<p>No catalogue in the repositories covers the inputs of this tool, so no size, grade or class is compared.</p>'}${similarCases(e, entryFor(tool))}`)}
+${sensitivity(e, toolDef, entry, problem, findings.find(f => f.key === 'grade')?.yieldGrade)}</section>
+${section('D. Where the inputs lie and similar cases', `${catalogueAppendix(findings) || '<p>No catalogue in the repositories covers the inputs of this tool, so no size, grade or class is compared.</p>'}${similarCases(e, entry)}`)}
 ${methodBlock(e)}
 ${basis(e)}
 ${references(e)}
@@ -590,7 +581,7 @@ ${section('H. Warnings', e.warnings.length ? list(e.warnings) : '<p>No warnings.
 ${section('I. Review record', reviewRecord(review))}
 </article>
 </main>
-${provenance(run, saved, toolDef, !problem, digest)}
+${provenance(run, saved, toolDef, !problem, digest, entry.supplement)}
 <pre hidden id="result-data">${escape(JSON.stringify(saved))}</pre>
 </body>
 </html>

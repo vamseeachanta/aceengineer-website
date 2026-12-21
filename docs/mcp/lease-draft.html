@@ -200,6 +200,7 @@ a { color: var(--navy); text-underline-offset: .18em; }
 }
 .response-table table { font-size: .79em; }
 .response-table td { min-width: 3.6em; }
+.response-table .unavailable { padding-inline: .12em; overflow-wrap: normal; font-size: .9em; color: var(--muted); }
 .response-table :is(th,td):not(:first-child) { text-align: right; }
 .response-table tr > :nth-child(7) { background: var(--tint); font-weight: bold; }
 .responses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6em 1em; }
@@ -333,6 +334,7 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <div><dt>Checked</dt> <dd>BOEM lease records for lease G02756.</dd></div>
 <div><dt>Result</dt> <dd><span class="lead">BOEM never issued lease G02756, so it lists no holder.</span></dd></div>
 <div><dt>Margin</dt> <dd>Not applicable. Record lookup: there is no limit to compare.</dd></div>
+<div><dt>Governs:</dt> <dd>Governing criterion not established.</dd></div>
 <div><dt>Still to check</dt> <dd>The current BOEM records and the title documents. See <a href="#way-forward">Way forward (Appendix A)</a>.</dd></div>
 </dl></section>
 <p class="edition">BOEM serial register and lease records. No design standard applies.</p>
@@ -346,7 +348,7 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <p class="certification">Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.</p>
 <p class="pointer">Page 2 starts the appendix with the way forward, full results, sensitivity, references and review record.</p>
 </article>
-<article class="appendix">
+<article class="appendix compact">
 <div class="stamp">
     <span class="brand" data-brand="scripts/mcp/report-brand.json"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1197.7 220" role="img" aria-label="Deckhand">
 <!-- W2 wordmark "Deckhand" | Montserrat — SIL Open Font License 1.1 (Google Fonts), variable instance wght=600 | "Deck"=#0B3D91 "hand"=#2BB2A6 | text converted to outlines (paths only) -->
@@ -369,7 +371,8 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
     <small>Run ID d0eee6d92777 · 2026-12-20</small></span></div>
 <h2 class="appendix-title">Appendix</h2>
 <section id="way-forward"><h2>A. Way forward</h2>
-<ul><li>Check the current BOEM records and the title documents.</li></ul>
+<ul><li>Check the current BOEM records.</li>
+<li>Check the title documents.</li></ul>
 <p>If you need a check against the latest edition or another code, send the code and edition to support@aceengineer.com.</p></section>
 <section><h2>B. Inputs and results</h2>
 <div class="pair">
@@ -424,9 +427,19 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <dt>Library</dt><dd>worldenergydata</dd>
 <dt>Library revision for parity tests</dt><dd>a7f670f283606964a81e57863e084abcb5c02398</dd>
 <dt>Ported functions</dt><dd>worldenergydata.bsee.boem_lease_history.mcp_tool, worldenergydata.bsee.boem_lease_history.lease_history, worldenergydata.bsee.boem_lease_holders.LeaseHolders, worldenergydata.bsee.boem_lease_holders.interest_failures</dd>
-<dt>scripts/mcp-report.js</dt><dd>sha256:d16406a0adea890ab031fadf230726c48327d9fd42761c39debe620529dd4f34</dd>
-<dt>scripts/mcp/report-sensitivity.js</dt><dd>sha256:b40f20ae6ae79abe7476555a49fe39e59252291f1d9944cba54c74736fa1eaa1</dd>
-<dt>scripts/mcp/report-provenance.js</dt><dd>sha256:22c2d610d774588d6b37fd53caed9198d9759a4d78cae2746a05f93206c995b3</dd>
+<dt>scripts/mcp-report.js</dt><dd>sha256:12f667af85d4256b48dc839f742e74cd44547695e2c1c12141b4f8719d4914e3</dd>
+<dt>scripts/mcp/report.css</dt><dd>sha256:932ac2630d32ef8de8b6fcec09e5871ee9d05e14bbb38f5db28057e6036abc97</dd>
+<dt>scripts/mcp/report-answer.js</dt><dd>sha256:7559f393ede0f206ab33129686086a3d41f901cfa8525b5831e39eed990905b9</dd>
+<dt>scripts/mcp/report-attention.js</dt><dd>sha256:cacb1978b3fe94c4d31fec17a6aafcb240eebdb32d2a50a99ab8a19a7c3d03a8</dd>
+<dt>scripts/mcp/report-catalogues.js</dt><dd>sha256:296f7cd53de35bf73559ffed2af16afee03dbac9262309f5e7514c2b7481fb60</dd>
+<dt>scripts/mcp/report-code.js</dt><dd>sha256:ebf3e1bef7fc7ff6dc3694ac22eb8e36965ca84ceb6bb555191825daee9de38c</dd>
+<dt>scripts/mcp/report-figures.js</dt><dd>sha256:5fe65ebb947da043a25aa46812a4bc9a6f4bedd18e9d24ae4c396d76fa3a7b44</dd>
+<dt>scripts/mcp/report-html.js</dt><dd>sha256:443648c7b605006e2cdf75b7c4c51554726569239e4ebfc941ca06a02d709bb1</dd>
+<dt>scripts/mcp/report-labels.js</dt><dd>sha256:51b1e8f8c76ff7ce213ff81e5d3dea88f302e492263ef8443a2cca1e93175445</dd>
+<dt>scripts/mcp/report-plots.js</dt><dd>sha256:d1d094d33b333571978ce82e4b1516fd42fe5700e484302778f4fb05043654d4</dd>
+<dt>scripts/mcp/report-provenance.js</dt><dd>sha256:1fe23532e5dca6a15afa5ee55645e16e3148ce5549743c7f96dd3f43d54b6889</dd>
+<dt>scripts/mcp/report-sensitivity.js</dt><dd>sha256:55520fc90a2d0c368b1d3693c7885ae44feb3610386e77a481fb534ab057bdbb</dd>
+<dt>scripts/mcp/report-steps.js</dt><dd>sha256:7e311d3c5cddcbf10a08abd5255c51a093de362d26a538d6eaa02f5ded6e94bf</dd>
 <dt>Result digest</dt><dd>sha256:d0eee6d927773b129b2dec42f63b7b68a4230bd964a5276f1597dfe604b832e5</dd></dl>
 <h3>Saved inputs</h3><pre>{
   &quot;lease&quot;: &quot;G02756&quot;

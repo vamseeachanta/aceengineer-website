@@ -94,9 +94,9 @@ The command checks the result digest and any recorded decision before writing a 
 Open the HTML locally and print at 100% on A4 or Letter with browser headers and footers off. Every tool uses the same layout. Page 1 holds the key details:
 
 1. The Deckhand wordmark, report ID, run ID, UTC date and review status. Select the report ID to read the saved inputs, program version, source revisions and library used for parity tests. The link stays inside the file.
-2. An executive summary of at most five lines: what was checked, the result against its limit, the margin, what governs and what the engineer must still check. **Still to check** links to **Way forward** in Appendix A.
+2. Five summary entries give the check, result, margin, governing case and remaining checks. **Governs** uses the saved case or the most restrictive reported comparison. It says “not established” when neither identifies a governing criterion. **Still to check** links to the same checks in **Way forward** in Appendix A.
 3. **Needs attention**: the items marked under the rules below.
-4. Two plots drawn from the result. The first shows each result divided by its limit, at most three on page 1. The second shows how the result changes with one input; the tool is run again on this computer for each point, with the other inputs as saved, and a dot marks the checked case.
+4. Two plots drawn from the result. The first shows each result divided by its limit, at most three on page 1. The second shows how the result changes with one input. The dot uses the saved result and the tool reruns locally at the other points. If a plot is unavailable the report explains why.
 5. **Inputs**: the missing, assumed and unusual inputs in full; the others on one line.
 6. **Where the inputs lie**, for tools whose inputs the repositories hold a catalogue for (see below).
 7. The review sign-off (reviewer name, date, decision, comment) and below it one sentence: "Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result."
@@ -109,7 +109,7 @@ The remaining sections give all inputs and results, input sensitivity, the catal
 
 Use the [local results folder](LOCAL.md#results-folder) to register runs. A review of a registered result keeps its original ID and date. A reply without a register entry gets a copy ID with an R suffix derived from the digest. Its date comes from the saved timestamp when available, otherwise from the day the copy is made. The examples use 20 December 2026 and the first sequence number per tool for reproducibility.
 
-Appendix C reruns each numeric input at ±1, ±2, ±3, ±4 and ±10 percent. The table and plots share the same runs and use the saved result at zero change. The pipe plot names the dimensions, grade by yield strength and base MAOP. The curves use the saved pipe properties, even when the tensile strength differs from the catalogue minimum. The result is the quantity on the vertical axis of the page 1 sensitivity plot. A numeric series scales as a whole. A refused input leaves a gap. A zero result, missing method or code mismatch gives no percentage comparison.
+Appendix C reruns each numeric input at ±1, ±2, ±3, ±4 and ±10 percent. The table and plots share the same runs and use the saved result at zero change. The plot heading identifies the quantity and its base value. When a supplied code value replaces an ordinary input, only the supplied value is varied. The pipe plot names the dimensions, grade by yield strength and base MAOP. The curves use the saved pipe properties, even when the tensile strength differs from the catalogue minimum. The result is the quantity on the vertical axis of the page 1 sensitivity plot. A numeric series scales as a whole. A refused input leaves a gap. A zero result, missing method or code mismatch gives no percentage comparison. The section states “not established” and gives the reason. The stability report shows the sensitivity of intact transverse GM. That plot describes the intact condition only.
 
 The pipe report compares burst pressure with the API tool on the same reduced wall. An API design limit needs a supplied factor. The ISO 13623 scenario uses the normal-class seamless-pipe method in digitalmodel, with the corrosion allowance deducted and no fabrication deduction. The edition and applicability of that method require review. Neither scenario supplies regulatory values for the US or Canada.
 
@@ -154,4 +154,20 @@ Long series are summarised on paper. The complete saved result, including the re
 
 The report includes the inputs and reviewer details. It sends nothing to a server. Keep the files with the calculation.
 
-To rebuild the three drafts under `docs/mcp`, run `node scripts/mcp/report-drafts.js`. It calls the tools locally and checks each result, warning list and reference list against the recorded case before replacing that draft. Each draft is saved in the local server's results form with this checkout's source digest, so the second plot is drawn.
+### Local examples
+
+Run `node scripts/mcp/report-drafts.js` to rebuild the five drafts in this folder. The script checks each local result, warning list and reference list against its recorded case before writing the file. The examples carry the local server source digest and stay outside the site build.
+
+| Draft | What governs | Quantity varied in the page 1 plot |
+|---|---|---|
+| [Pressure containment](pipe-draft.html) | Maximum allowable operating pressure | Wall thickness |
+| [S–N fatigue](fatigue-draft.html) | The stress range contributing the most damage | Stress ranges scaled together |
+| [Anode design](anode-draft.html) | Initial current demand in this case | Design life |
+| [Mooring catenary](mooring-draft.html) | Static tension peaks at the fairlead. Breaking load is not supplied. | Horizontal tension |
+| [Lease history](lease-draft.html) | No engineering limit applies to a record lookup. | No sensitivity calculation |
+
+### Connecting a calculation to the report
+
+Use the tool name as the key in `scripts/mcp/report-plots.js`. The entry supplies `checked`, a list of `checks`, `limit` comparisons and a `sweep`. A tool may also identify a specific governing case with `governs`. Give a reason in `none` when a comparison or a sweep has no basis.
+
+Set `sweep.input` to the input to vary and `sweep.y` to the result path, for example `fairlead_tension_kn` or `intact.gm_trans_m`. The report reads the names and units from `report-labels.js`. The same result path feeds the default headline, the page 1 curve, Appendix C and the recorded comparisons. A calculation with a more specific verdict can supply its own wording in `report-answer.js`. The layout, identity, review and print rules are shared. Only pressure containment requests the extra code comparisons in `report-containment.js`.

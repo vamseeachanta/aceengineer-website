@@ -16,32 +16,21 @@ function number(value, table = false, failed = false, limit = 1) {
   return digits + ' × 10' + power;
 }
 
-const primary = {
-  pipe_pressure_containment_dnv: 'maop_mpa',
-  pipe_burst: 'burst_pressure_mpa',
-  pipe_collapse: 'collapse_pressure_mpa',
-  ovality_collapse: 'collapse_pressure_mpa',
-  corrosion_capacity: 'capacity_pressure_psi',
-  towline_load: 'required_towline_mbl_t',
-  bollard_pull_required: 'required_bollard_pull_tf',
-  snapback_energy: 'stored_energy_kj',
-  submerged_pipe_weight: 'submerged_weight_n_per_m',
-  mooring_catenary: 'fairlead_tension_kn',
-  current_drag: 'drag_n_per_m',
-  morison_pipe_loads: 'total_horizontal_n_per_m',
-  pile_axial_capacity_clay: 'total_capacity_kn',
-  scatter_workability: 'operability_pct',
-  tank_sloshing_period: 'convective_period_s',
-  seabed_pressure: 'seabed_pressure_mpa',
-  thermal_growth: 'free_growth_mm',
-  wind_lcoe: 'lcoe_usd_per_mwh',
-  cost_escalation_factor: 'factor',
-  decline_and_eur: 'eur_bbl',
-  berthing_energy: 'berthing_energy_kj',
-  propagating_buckle: 'propagating_buckle_pressure_mpa',
-};
+// Read the same quantity in the saved reply and in every rerun. The path is
+// supplied by the report catalogue, never inferred from field order or units.
+function responseFor(entry, inputs) {
+  const { y } = entry.sweep;
+  if (!y) return null;
+  const key = typeof y === 'function' ? y(inputs) : y;
+  const path = key.split('.');
+  const unit = labels[path.at(-1)][2];
+  return {
+    key, unit, name: path.map(field => labels[field][0]).join(' · '),
+    read: result => path.reduce((value, field) => value?.[field], result),
+  };
+}
 
-function answer({ tool, inputs: i, result: r, pass }) {
+function answer({ tool, inputs: i, result: r, pass }, entry) {
   const n = (value, limit) => number(value, false, pass === false, limit);
   if (pass === null) return 'The verdict is withheld. Check the input units.';
   // Use the saved decision even where rounded numbers appear equal.
@@ -60,6 +49,10 @@ function answer({ tool, inputs: i, result: r, pass }) {
         'MAOP', r.maop_mpa, r.design_pressure_to_maop);
       break;
     case 'sn_fatigue_life':
+      if (r.pass_fail === 'OUTSIDE_CURVE_RANGE') {
+        return `Miner damage of ${n(r.miner_damage_over_design_life)} over ${n(i.design_life_years)} years `
+          + `(ratio ${n(r.miner_damage_over_design_life / r.allowable_damage)}). A stress bin lies outside the curve range. No verdict is given.`;
+      }
       return `Miner damage of ${n(r.miner_damage_over_design_life, r.allowable_damage)} over ${n(i.design_life_years)} years `
         + `${pass ? 'is within' : 'exceeds'} the limit of ${n(r.allowable_damage, r.miner_damage_over_design_life)} `
         + `(ratio ${n(r.miner_damage_over_design_life / r.allowable_damage)}); fatigue life ${n(r.fatigue_life_years)} years.`;
@@ -101,7 +94,7 @@ function answer({ tool, inputs: i, result: r, pass }) {
     case 'propagating_buckle':
       if (r.depth_exceeds_arrestor_limit != null) return check('external pressure', r.external_pressure_mpa, 'MPa',
         'arrestor limit', r.arrestor_pressure_limit_mpa, r.external_to_arrestor_limit_ratio);
-      break;
+      return `The buckle propagation pressure is ${n(r.propagating_buckle_pressure_mpa)} MPa.`;
     case 'stability_weight':
       return check('submerged weight', r.supplied_weight_n_per_m, 'N/m', 'required weight',
         r.required_weight_n_per_m, r.weight_margin_ratio, true);
@@ -151,9 +144,8 @@ function answer({ tool, inputs: i, result: r, pass }) {
       return `${npv}${irr}; ${r.payback_note}.`;
     }
   }
-  const key = primary[tool];
-  const [name, , unit] = labels[key];
-  return `The ${name.toLowerCase()} is ${n(r[key])}${unit === '1' ? '' : ' ' + unit}.`;
+  const { name, unit, read } = responseFor(entry, i);
+  return `The ${name.toLowerCase()} is ${n(read(r))}${unit === '1' ? '' : ' ' + unit}.`;
 }
 
-module.exports = { number, answer };
+module.exports = { number, answer, responseFor };

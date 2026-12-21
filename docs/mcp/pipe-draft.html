@@ -200,6 +200,7 @@ a { color: var(--navy); text-underline-offset: .18em; }
 }
 .response-table table { font-size: .79em; }
 .response-table td { min-width: 3.6em; }
+.response-table .unavailable { padding-inline: .12em; overflow-wrap: normal; font-size: .9em; color: var(--muted); }
 .response-table :is(th,td):not(:first-child) { text-align: right; }
 .response-table tr > :nth-child(7) { background: var(--tint); font-weight: bold; }
 .responses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6em 1em; }
@@ -617,6 +618,7 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <li>Check fatigue.</li>
 <li>Check fracture.</li>
 <li>Check mill and system pressure tests.</li>
+<li>Check applicable regulations.</li>
 <li>Repeat the calculation against <a href="https://www.dnv.com/energy/standards-guidelines/dnv-st-f101-submarine-pipeline-systems/">DNV-ST-F101 2021-08, amended 2021-12</a>.</li>
 <li>Check whether other codes apply, including <a href="https://www.apiwebstore.org/standards/1111">API RP 1111 5th edition, September 2015, reaffirmed April 2026</a> and <a href="https://www.iso.org/standard/61251.html">ISO 13623:2017</a>.</li>
 <li>Confirm the regulator’s requirements for the pipeline location, including pressure limits and testing.</li></ul>
@@ -659,8 +661,7 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <tr><th scope="row">Corrosion allowance</th><td>+2.29</td><td>+0.92</td><td>+0.69</td><td>+0.46</td><td>+0.23</td><td>0.00</td><td>-0.23</td><td>-0.46</td><td>-0.69</td><td>-0.92</td><td>-2.29</td></tr>
 <tr><th scope="row">Design pressure</th><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td></tr></tbody></table></div>
 <p class="source-note">The percentage runs hold Safety class (normal) fixed. Separate safety class runs give low 32.11 MPa (+5.63%) and high 26.45 MPa (-13.00%). The default temperature reduction is zero. Design pressure changes the pressure ratio but leaves MAOP unchanged.</p>
-<h3 id="maop-title">Change in MAOP (%) for 323.9 mm OD × 19.05 mm wall, API 5L X65 by SMYS<br> Base case MAOP 30.4 MPa, design pressure 25 MPa, normal safety class</h3>
-<p>These curves are specific to this pipe. The base case uses the supplied strengths of 448 MPa (SMYS) and 531 MPa (SMTS). Each run changes one input at a time.</p><div class="responses" role="group" aria-labelledby="maop-title"><figure><figcaption><b>Outside diameter</b></figcaption>
+<h3 id="maop-title">Change in MAOP (%) for 323.9 mm OD × 19.05 mm wall, API 5L X65 by SMYS<br> Base case MAOP 30.4 MPa, design pressure 25 MPa, normal safety class</h3><p>These curves are specific to this pipe. The base case uses the supplied strengths of 448 MPa (SMYS) and 531 MPa (SMTS). Each run changes one input at a time.</p><div class="responses" role="group" aria-labelledby="maop-title"><figure><figcaption><b>Outside diameter</b></figcaption>
 <svg viewBox="0 0 212 119" role="img" aria-label="Outside diameter sensitivity">
 <text class="axis-title" x="3" y="10">Result change (%)</text>
 <path class="grid" d="M39 21H199M39 89H199M119 21V89"/><path class="axis" d="M39 21V89M39 55H199"/>
@@ -781,11 +782,22 @@ Neither comparison covers temperature derating. These scenarios do not set the g
 <dt>Library</dt><dd>digitalmodel</dd>
 <dt>Library revision for parity tests</dt><dd>94f2007639dbc9d4707a065da2039c870a4a1501</dd>
 <dt>Ported functions</dt><dd>digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance, digitalmodel.subsea.pipeline.pipeline_pressure.dnv_maop, digitalmodel.subsea.pipeline.pipeline_pressure.dnv_containment_resistance_factor</dd>
+<dt>scripts/mcp/report-containment.js</dt><dd>sha256:800c8f363da0703069ef68df7c46a8b81bcdb4a82a7601f20fc80f9cb264705f</dd>
 <dt>API comparison module</dt><dd>mcp-server/tools/pipe-burst.js sha256:0e983c7c54425b0e7d010740233f3fb73a69260041223b08596465201da9c4ff</dd>
 <dt>ISO comparison source</dt><dd>digitalmodel.structural.analysis.wall_thickness_codes.iso_13623 at d28bf0239fae441a7765cf08872ff8d55380aed7</dd>
-<dt>scripts/mcp-report.js</dt><dd>sha256:d16406a0adea890ab031fadf230726c48327d9fd42761c39debe620529dd4f34</dd>
-<dt>scripts/mcp/report-sensitivity.js</dt><dd>sha256:b40f20ae6ae79abe7476555a49fe39e59252291f1d9944cba54c74736fa1eaa1</dd>
-<dt>scripts/mcp/report-provenance.js</dt><dd>sha256:22c2d610d774588d6b37fd53caed9198d9759a4d78cae2746a05f93206c995b3</dd>
+<dt>scripts/mcp-report.js</dt><dd>sha256:12f667af85d4256b48dc839f742e74cd44547695e2c1c12141b4f8719d4914e3</dd>
+<dt>scripts/mcp/report.css</dt><dd>sha256:932ac2630d32ef8de8b6fcec09e5871ee9d05e14bbb38f5db28057e6036abc97</dd>
+<dt>scripts/mcp/report-answer.js</dt><dd>sha256:7559f393ede0f206ab33129686086a3d41f901cfa8525b5831e39eed990905b9</dd>
+<dt>scripts/mcp/report-attention.js</dt><dd>sha256:cacb1978b3fe94c4d31fec17a6aafcb240eebdb32d2a50a99ab8a19a7c3d03a8</dd>
+<dt>scripts/mcp/report-catalogues.js</dt><dd>sha256:296f7cd53de35bf73559ffed2af16afee03dbac9262309f5e7514c2b7481fb60</dd>
+<dt>scripts/mcp/report-code.js</dt><dd>sha256:ebf3e1bef7fc7ff6dc3694ac22eb8e36965ca84ceb6bb555191825daee9de38c</dd>
+<dt>scripts/mcp/report-figures.js</dt><dd>sha256:5fe65ebb947da043a25aa46812a4bc9a6f4bedd18e9d24ae4c396d76fa3a7b44</dd>
+<dt>scripts/mcp/report-html.js</dt><dd>sha256:443648c7b605006e2cdf75b7c4c51554726569239e4ebfc941ca06a02d709bb1</dd>
+<dt>scripts/mcp/report-labels.js</dt><dd>sha256:51b1e8f8c76ff7ce213ff81e5d3dea88f302e492263ef8443a2cca1e93175445</dd>
+<dt>scripts/mcp/report-plots.js</dt><dd>sha256:d1d094d33b333571978ce82e4b1516fd42fe5700e484302778f4fb05043654d4</dd>
+<dt>scripts/mcp/report-provenance.js</dt><dd>sha256:1fe23532e5dca6a15afa5ee55645e16e3148ce5549743c7f96dd3f43d54b6889</dd>
+<dt>scripts/mcp/report-sensitivity.js</dt><dd>sha256:55520fc90a2d0c368b1d3693c7885ae44feb3610386e77a481fb534ab057bdbb</dd>
+<dt>scripts/mcp/report-steps.js</dt><dd>sha256:7e311d3c5cddcbf10a08abd5255c51a093de362d26a538d6eaa02f5ded6e94bf</dd>
 <dt>Result digest</dt><dd>sha256:40754de4bf22c59297aee4c510b83d9bbb4d48823a23e35f6e16d407bf9d0a32</dd></dl>
 <h3>Saved inputs</h3><pre>{
   &quot;outside_diameter_m&quot;: 0.3239,

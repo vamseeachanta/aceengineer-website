@@ -5,12 +5,13 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { identity } = require('../../mcp-server/run-register');
 const { LOCAL_FORMAT } = require('./report-code');
-const { isoRevision } = require('./report-sensitivity');
-const { escape } = require('./report-figures');
+const { escape } = require('./report-html');
 
 const root = path.resolve(__dirname, '../..');
 const revision = file => 'sha256:' + createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex');
-const reportFiles = ['scripts/mcp-report.js', 'scripts/mcp/report-sensitivity.js', 'scripts/mcp/report-provenance.js'];
+const reportFiles = ['scripts/mcp-report.js', 'scripts/mcp/report.css',
+  ...['answer', 'attention', 'catalogues', 'code', 'figures', 'html', 'labels', 'plots', 'provenance', 'sensitivity', 'steps']
+    .map(name => `scripts/mcp/report-${name}.js`)];
 const scripts = reportFiles.map(file => [file, revision(file)]);
 
 function reportIdentity(text, saved) {
@@ -39,7 +40,7 @@ function libraryRevision(name) {
 }
 
 // Keep the record in the portable file. Only the internal link reveals it.
-function provenance(run, saved, tool, matches, sourceDigest) {
+function provenance(run, saved, tool, matches, sourceDigest, supplement) {
   const { code, inputs, review } = saved;
   const rows = [
     ['Report ID', run.report_id], ['Run ID', run.run_id],
@@ -49,10 +50,7 @@ function provenance(run, saved, tool, matches, sourceDigest) {
     ['Module', tool.source], ['Module revision', matches ? revision(tool.source) : code.commit],
     ['Library', code.ported_from?.package], ['Library revision for parity tests', libraryRevision(tool.name)],
     ['Ported functions', code.ported_from?.functions.join(', ')],
-    ...(matches && tool.name === 'pipe_pressure_containment_dnv' ? [
-      ['API comparison module', 'mcp-server/tools/pipe-burst.js ' + revision('mcp-server/tools/pipe-burst.js')],
-      ['ISO comparison source', 'digitalmodel.structural.analysis.wall_thickness_codes.iso_13623 at ' + isoRevision],
-    ] : []),
+    ...(matches && supplement ? supplement.sources(revision) : []),
     ...scripts,
     ['Result digest', review.digest],
   ];

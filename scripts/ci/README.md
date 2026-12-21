@@ -43,3 +43,21 @@ Sampled up to 30 latest runs per workflow with `gh api repos/{owner}/{repo}/acti
 For pull requests alone, `ci.yml` finished 22 runs with a median of 149 seconds and a maximum of 249 seconds.
 
 [Reusable workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations) set timeouts on each executing job.
+
+## Jest duration balancing
+
+CI uses two duration-balanced shards and the full discovery from package.json.
+The CI configuration removes only the local build prerequisite, since CI shares
+one offline build. Registry, claims and SEO gates run once on the first shard.
+The coverage guard compares normal Jest discovery with both shard listings and
+fails for missing, extra or duplicate files. Python and docs selection is unchanged.
+
+`jest-times.json` retains historical millisecond estimates from the proposed
+sharding change; these are scheduling hints, not current performance claims.
+New suites receive a one-second estimate and still run. Refresh estimates from
+passing Jest JSON results using repository-relative paths and endTime minus
+startTime. Never commit raw results containing absolute paths.
+
+Run `node scripts/ci/check-jest-shards.cjs 2` with dependencies present to check
+the partition, and `node --test scripts/ci/check-jest-shards.test.cjs` for the
+standalone guard and assignment regressions. No hosted speedup is claimed yet.

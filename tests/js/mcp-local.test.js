@@ -121,6 +121,10 @@ describe('local mode with no results folder', () => {
     const cases = [];
     for (const c of golden.cases) cases.push([c, await call(client, c.tool, c.arguments)]);
     const marked = await call(client, 'sling_tension', { load_kn: Number(MARKER), angle_from_vertical_deg: 30 });
+    const attached = await client.request('tools/call', {
+      name: 'sling_tension', arguments: { load_kn: Number(MARKER), angle_from_vertical_deg: 30 },
+      _meta: { 'com.aceengineer/report': true },
+    });
     const modern = await client.request('tools/list', {
       _meta: {
         'io.modelcontextprotocol/protocolVersion': '2026-07-28',
@@ -128,7 +132,7 @@ describe('local mode with no results folder', () => {
       },
     });
     const closed = await client.close();
-    session = { init, list, examples, cases, marked, modern, ...closed };
+    session = { init, list, examples, cases, marked, attached, modern, ...closed };
   });
 
   afterAll(() => {
@@ -143,6 +147,13 @@ describe('local mode with no results folder', () => {
   test('no file is written in the working or home folder', () => {
     expect(listFiles(work)).toEqual([]);
     expect(listFiles(home)).toEqual([]);
+  });
+
+  test('an attachment without a results folder is a portable copy of the same calculation', () => {
+    expect(session.attached.result.structuredContent).toEqual(session.marked.result.structuredContent);
+    const { resource } = session.attached.result.content.at(-1);
+    expect(resource.text).toContain('Unregistered copy');
+    expect(resource.text).toContain(session.marked.result.structuredContent.review.digest);
   });
 
   test('stdout carries only JSON-RPC replies, one per request', () => {

@@ -1,6 +1,6 @@
 # Review record for an MCP result
 
-Every successful result from the AceEngineer MCP server is provisional. It carries an empty `review` block. An engineer can accept, change or reject the result with a small command, and somebody else can check later that nothing was altered after the decision. The command runs on your computer. The server stores no result and no decision.
+Every successful result from the AceEngineer MCP server is provisional. It carries an empty `review` block. An engineer can accept, change or reject the result with a small command, and somebody else can check later that nothing was altered after the decision. The command runs on your computer. The hosted server stores no result and no decision.
 
 ## What the server returns
 
@@ -80,6 +80,27 @@ The check fails if an input, result, assumption or any other field was altered, 
 | Governed rules: retirement | None | A rule has no expiry, review date or retired status. An old record does not show that its method was later corrected |
 
 Table: the server on 19 Dec 2026.
+
+## Request the report with the calculation
+
+Set `com.aceengineer/report` to `true` in the tool call's `params._meta`. Use the same setting for every tool. Keep it outside the calculation arguments.
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "sling_tension",
+    "arguments": { "load_kn": 100, "angle_from_vertical_deg": 30 },
+    "_meta": { "com.aceengineer/report": true }
+  }
+}
+```
+
+The first content item and `structuredContent` carry the same calculation. The last item is an embedded MCP resource. Save `resource.text` as HTML using the filename at the end of `resource.uri`. Page 1 gives the result and links to its provenance. The appendix follows. The attachment leaves the review digest unchanged.
+
+With a [local run register](LOCAL.md#results-folder), the server saves both files. Omit the flag to receive a link and generate the report later. Hosted calls and local calls without a register return the proposed attachment name by default and an unregistered copy on request. These copies stay with the caller. Their URIs identify attachments and have no public download address.
 
 ## Print a calculation report
 

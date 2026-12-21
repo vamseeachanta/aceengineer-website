@@ -47,6 +47,10 @@ Keep this statement with the results. To repeat a result, check out the commit, 
 
 The folder doubles as a run register. Each successful call creates one private JSON file named for the report ID, for example `DH-PIPE-BURST-20261220-0001.json`. The sequence starts at 0001 for each tool and UTC date. The server reads the highest existing number, creates the next file exclusively and retries if another session took that number. Keep all entries together to avoid reusing a number. Different folders have independent sequences.
 
+The last item in the reply is a `resource_link` to the one-page report. Send its `uri` to `resources/read` in the same session to generate the HTML from the recorded result. The first read saves it beside the JSON under the same report ID. Later reads return the saved HTML. The server checks both files for changes and never lists the contents of the folder. After restarting, open the HTML directly or [print a report from the saved JSON](REVIEW.md#print-a-calculation-report).
+
+To get the calculation and report together, [request the attachment](REVIEW.md#request-the-report-with-the-calculation) in the tool call. This saves the HTML immediately. Without `--results-dir` the server can still attach a copy and writes no files.
+
 Use a private folder outside the website. Keep the original JSON alongside any review and HTML copies. The result digest covers the calculation. It does not authenticate the register fields.
 
 | Field | Holds |
@@ -62,7 +66,7 @@ Use a private folder outside the website. Keep the original JSON alongside any r
 | `written_at` | UTC time of the call |
 | `result` | The full result envelope: result values, warnings, method, references, edition basis, assumptions, validity range, inputs and the provisional review block |
 
-A refused input writes no file. If a file cannot be written, the call returns a JSON-RPC error and no result, so that the folder holds every result the client received. `scripts/mcp-review.js` and [REVIEW.md](REVIEW.md) describe how a person records a review decision against the digest.
+A refused input writes no file. If the JSON cannot be written, the call returns a JSON-RPC error and no result, so that the folder holds every result the client received. If only the attachment fails, the reply keeps the calculation and explains that the report is unavailable. `scripts/mcp-review.js` and [REVIEW.md](REVIEW.md) describe how a person records a review decision against the digest.
 
 ## Claude Code
 

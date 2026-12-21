@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { identity } = require('../../mcp-server/run-register');
+const { identity, copyIdentity } = require('../../mcp-server/run-register');
 const { LOCAL_FORMAT } = require('./report-code');
 const { escape } = require('./report-html');
 
@@ -29,7 +29,7 @@ function reportIdentity(text, saved) {
   // A bare reply has no run timestamp or register sequence. Mark its report
   // explicitly as a copy and never present the rendering date as a run date.
   const date = new Date(local.written_at || Date.now()).toISOString().slice(0, 10);
-  return identity(tool, digest, date, 'R' + parseInt(digest.slice(7, 15), 16));
+  return copyIdentity(tool, digest, date);
 }
 
 function libraryRevision(name) {

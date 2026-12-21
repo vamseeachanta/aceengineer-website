@@ -17,8 +17,8 @@ const CASE_INPUTS = {
 
 /** An input of a calculation, as an optional input here. */
 const caseInput = (calculation, field) => {
-  const { enum: options, description } = BY_NAME.get(calculation).inputSchema.properties[field];
-  return { enum: options, description: `Optional, for ${calculation} only. ${description}` };
+  const { enum: options } = BY_NAME.get(calculation).inputSchema.properties[field];
+  return { enum: options, description: calculation };
 };
 
 const inputSchema = {
@@ -26,7 +26,7 @@ const inputSchema = {
   additionalProperties: false,
   required: ['calculation'],
   properties: {
-    calculation: { enum: [...BY_NAME.keys()], description: 'The calculation that is to use values from the user\'s edition' },
+    calculation: { enum: [...BY_NAME.keys()] },
     ...Object.fromEntries(Object.entries(CASE_INPUTS).flatMap(([name, fields]) => fields.map(field => [field, caseInput(name, field)]))),
   },
 };
@@ -85,13 +85,7 @@ function compute({ calculation, ...args }) {
 module.exports = {
   name: 'code_values_needed',
   title: 'Values needed from your own edition of a code',
-  description:
-    'Use this when the user names an edition or year of a standard that we do not have, for example a newer DNV-RP-C203, DNV-ST-F101 or '
-    + 'DNV-RP-B401, or wants a calculation with the values of their own copy of the code. Lists the values the calculation needs from the code: '
-    + 'name, unit (a reference thickness is in mm), meaning, ordinary range, the chapter subject where it normally stands, the edition we '
-    + 'checked and our value. Then read the values in the user\'s document in the chat, let the user confirm them, and call the calculation with '
-    + 'code_values. The document stays with the user. Supply the name of the calculation. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Call first for other editions. Lists fields, units and ranges. Confirm every field and unit with the user. Send all via code_values. Never send document text.',
   inputSchema,
   crossCheck,
   compute,
@@ -106,9 +100,6 @@ module.exports = {
   example: { calculation: 'sn_fatigue_life', detail_class: 'F', environment: 'air' },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'the list of code values to supply when a user works to an edition not held here',
-    },
     label: {
       text: 'values from your own code edition',
       intro: 'list the values to supply from your own code edition',

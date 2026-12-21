@@ -126,15 +126,15 @@ const inputSchema = {
   additionalProperties: false,
   required: ['lookup_by', 'code', 'first_year', 'last_year'],
   properties: {
-    lookup_by: { enum: ['field', 'lease'], description: 'Kind of code given' },
+    lookup_by: { enum: ['field', 'lease'] },
     code: {
       type: 'string',
       maxLength: 8,
       pattern: CODE.source,
-      description: 'BOEM field code (e.g. GC478) or lease number (e.g. G35662)',
+      description: 'BOEM field or lease',
     },
-    first_year: { type: 'integer', minimum: FIRST_YEAR, maximum: LAST_YEAR, description: 'First production year' },
-    last_year: { type: 'integer', minimum: FIRST_YEAR, maximum: LAST_YEAR, description: 'Last production year' },
+    first_year: { type: 'integer', minimum: FIRST_YEAR, maximum: LAST_YEAR },
+    last_year: { type: 'integer', minimum: FIRST_YEAR, maximum: LAST_YEAR },
   },
 };
 
@@ -147,7 +147,7 @@ function compute(args) {
   const first = FIRST_YEAR;
   const last = LAST_YEAR;
   if (args.first_year < first || args.last_year > last) {
-    throw new RefusedInput(`the data on file covers ${first} to ${last}`);
+    throw new RefusedInput(`first_year and last_year: the data on file covers ${first} to ${last}. Give years in that range`);
   }
   const index = args.lookup_by === 'field' ? 'byField' : 'byLease';
   const totals = table[index].get(args.code) || new Map();
@@ -226,15 +226,7 @@ function compute(args) {
 module.exports = {
   name: 'bsee_production_lookup',
   title: 'BSEE production lookup (US Gulf)',
-  description:
-    'Look up annual oil (bbl), gas (Mcf) and water (bbl) production of a US Gulf of America (Gulf of Mexico) '
-    + 'federal offshore field or lease, by BOEM field code or lease number and year, summed from the BSEE '
-    + 'OGOR-A public production files for 2005 onward (the latest year is a part year). Returns the totals '
-    + 'with each source file, its sha256 and retrieval date, and tells reported zero production from a year without a record. Reads tables shipped with the server; nothing '
-    + 'is fetched at run time. '
-    + 'Supply a field code such as GC478 or a lease number such as G35662, with the first and last year. Screening '
-    + 'result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'BSEE OGOR-A US Gulf annual oil/water (bbl), gas (Mcf). Last year partial. Distinguish zero from no record.',
   inputSchema,
   crossCheck,
   compute,
@@ -246,10 +238,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 5,
-    instructions: {
-      rank: 6,
-      text: 'BSEE Gulf production lookup',
-    },
     label: {
       rank: 6,
       text: 'BSEE',

@@ -116,7 +116,7 @@
     "period_s": 10,
     "water_depth_m": 0
    },
-   "refused": "Input refused. water_depth_m: must be at least 0.01"
+   "refused": "Input refused. water_depth_m: must be at least 0.01 m, received 0 m. Enter a value from 0.01 to 12000 m."
   }
  ]
 }

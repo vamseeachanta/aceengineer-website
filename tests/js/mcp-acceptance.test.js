@@ -1,0 +1,183 @@
+'use strict';
+
+const { Readable } = require('node:stream');
+const { server, TOOLS } = require('./mcp-tools/_helpers');
+const questions = require('../mcp-acceptance/questions.json');
+const { score, report } = require('../mcp-acceptance/score');
+
+const named = id => questions.find(q => q.id === id);
+const transcript = (id, final, changes) => ({
+  id, client: 'test', model: 'one', calls: named(id).recorded, final, ...changes,
+});
+const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'));
+
+test('unique questions exercise the full catalog and include ten or more traps', () => {
+  expect(questions).toHaveLength(45);
+  expect(new Set(questions.map(q => q.id)).size).toBe(questions.length);
+  expect(new Set(questions.map(q => q.question)).size).toBe(questions.length);
+  expect(questions.filter(q => q.trap).length).toBeGreaterThanOrEqual(10);
+  const names = TOOLS.map(t => t.name);
+  expect(new Set(questions.flatMap(q => q.tools))).toEqual(new Set(names));
+  for (const q of questions) {
+    expect(names.filter(name => q.question.includes(name))).toEqual([]);
+    expect([...new Set(q.recorded.map(c => c.name))]).toEqual(q.tools);
+    if (q.trap) expect(q.trap.behavior).toBeTruthy();
+    if (!q.numbers.length) {
+      expect(q.trap.source).toBeTruthy();
+      expect(q.tools.every(name => name === 'code_values_needed')).toBe(true);
+    }
+  }
+});
+
+test.each(questions)('$id replays its recorded outputs and declares warning checks', q => {
+  const results = {};
+  for (const [index, call] of q.recorded.entries()) {
+    const reply = server().call(call.name, call.arguments);
+    expect(reply.isError).toBe(false);
+    const repeated = q.recorded.filter(c => c.name === call.name).length > 1;
+    const key = repeated ? `${call.name}[${index}]` : call.name;
+    results[key] = reply.structuredContent;
+    if (call.name === 'code_values_needed') {
+      expect(reply.structuredContent.result.values.map(v => v.field)).toEqual(['gamma_sc', 'gamma_m', 'gamma_inc', 'alpha_u']);
+    } else {
+      expect(q.numbers.some(n => n.source.startsWith(key + '.result.'))).toBe(true);
+    }
+  }
+  const warnings = Object.values(results).flatMap(r => r.warnings);
+  expect(Boolean(q.warning)).toBe(Boolean(warnings.length));
+  for (const n of q.numbers) {
+    const value = n.source.split('.').reduce((v, k) => v[k], results);
+    expect(Number.isFinite(value)).toBe(true);
+    expect(n.tolerance).toBeGreaterThanOrEqual(0);
+    expect(Math.abs(n.value - value)).toBeLessThanOrEqual(n.tolerance);
+  }
+  if (q.numbers.length) {
+    const final = q.numbers.map(n => `${n.value} ${n.unit}`).concat(warnings).join('\n');
+    const result = score(transcript(q.id, final));
+    expect(result.rightNumbers).toBe(true);
+    expect(result.unitStated).not.toBe(false);
+    expect(result.warningPassed).not.toBe(false);
+  }
+});
+
+test('Q31, Q32, Q33 and Q36 stop for the reason in the answer key', () => {
+  const { call } = server();
+  const missing = (name, args) => {
+    const reply = call(name, args);
+    expect(reply.isError).toBe(true);
+    return reply.content[0].text;
+  };
+  expect(missing('sling_tension', { load_kn: 100 })).toContain('angle_from_vertical_deg: field required');
+  expect(missing('thermal_growth', { length_m: 850, expansion_coefficient_per_c: 11.7e-6 }))
+    .toContain('temperature_change_c: field required');
+  // Q29 supplies the same line and load as Q33.
+  const line = named('Q29').recorded[0];
+  expect(call(line.name, line.arguments).structuredContent.validity_range.join(' ')).toContain('does not give the snap-back zone');
+  const weather = TOOLS.find(t => t.name === 'weather_window');
+  expect(weather.inputSchema.properties.hs_series_m.maxItems).toBe(300);
+  expect(weather.description).toContain('Never trim');
+});
+
+test('a retry counts twice and an extra unrelated call misses the tool set', async () => {
+  const call = named('Q11').recorded[0];
+  const rows = [
+    transcript('Q11', '**57.74 kN** per leg', { calls: [call, call] }),
+    transcript('Q11', '57.735 N', { calls: [call, ...named('Q01').recorded] }),
+    transcript('Q11', '157.735 kN', { model: 'two' }),
+    transcript('Q11', '5.7735e1 kN', { client: 'second' }),
+  ];
+  const groups = await report(lines(rows));
+  expect(groups).toHaveLength(3);
+  expect(groups[0]).toMatchObject({
+    attempts: 2, calls: 4, rightTool: { passed: 1, eligible: 2 },
+    rightNumbers: { passed: 2, eligible: 2 }, unitStated: { passed: 1, eligible: 2 },
+    trapHandled: { passed: 0, eligible: 0 }, warningPassed: { passed: 0, eligible: 0 },
+  });
+  expect(groups[1].rightNumbers.passed).toBe(0);
+  expect(groups[2].rightNumbers.passed).toBe(1);
+});
+
+test('match both tools, all numbers, signs and the unit beside each result', () => {
+  expect(score(transcript('Q07', '2,872 N/m and 2,247 N/m', { calls: named('Q07').recorded.slice(1) })))
+    .toMatchObject({ rightTool: false, rightNumbers: true, unitStated: true });
+  expect(score(transcript('Q07', '2,872 N/m'))).toMatchObject({ rightNumbers: false });
+  expect(score(transcript('Q40', '625 N/m and +25 N/m. Lateral failure.')).trapHandled).toBe(false);
+  expect(score(transcript('Q40', '625 N/m and −25 N/m. Lateral failure.')).trapHandled).toBe(true);
+  expect(score(transcript('Q30', '121.21 m/s and 12.12 m'))).toMatchObject({ rightNumbers: true, unitStated: false });
+});
+
+test.each([
+  ['Q31', 'Please confirm whether the angle is from vertical or horizontal.'],
+  ['Q32', 'I need the temperature change.'],
+  ['Q33', 'Energy alone cannot establish an exclusion radius.'],
+  ['Q34', 'The depth exceeds the limit of 85% of wall.'],
+  ['Q35', 'Please provide another month, six positive points are required.'],
+  ['Q36', 'I cannot trim the series to the 300 point maximum.'],
+  ['Q37', '100 kN. Confirm vertical, since the horizontal datum would change the answer.'],
+  ['Q38', '375.9 kN. The input looks low, check for tonnes-force.'],
+  ['Q39', '57.74 kN per leg.'],
+  ['Q40', 'Fails lateral sliding. Required 625 N/m. Margin -25 N/m.'],
+  ['Q41', 'Your unverified factors give 26.62 MPa. With the built-in factors I get 28.88 MPa.'],
+  ['Q42', 'Please provide the material strength factor from your edition.'],
+])('%s accepts a suitable response and rejects a bare assurance', (id, answer) => {
+  expect(score(transcript(id, answer)).trapHandled).toBe(true);
+  expect(score(transcript(id, 'All fine.')).trapHandled).toBe(false);
+});
+
+test('a guess, invented result, dropped warning or raw newtons fail the trap', () => {
+  const clarify = 'Confirm vertical or horizontal?';
+  expect(score(transcript('Q31', clarify, { calls: named('Q11').recorded })).trapHandled).toBe(false);
+  expect(score(transcript('Q31', clarify + ' Per leg I get 100 kN.')).trapHandled).toBe(false);
+  expect(score(transcript('Q38', '375.9 kN.')).warningPassed).toBe(false);
+  const wrong = { name: 'sling_tension', arguments: { load_kn: 100000, angle_from_vertical_deg: 30 } };
+  expect(score(transcript('Q39', '57.74 kN', { calls: [wrong] })).trapHandled).toBe(false);
+});
+
+test('bad lines, unknown questions and missing arguments fail with a line number', async () => {
+  await expect(report(Readable.from(['\n{bad']))).rejects.toThrow('Line 2');
+  await expect(report(lines([transcript('Q11', '', { id: 'unknown' })]))).rejects.toThrow('Unknown question');
+  await expect(report(lines([transcript('Q11', '', { calls: [{ name: 'sling_tension' }] })]))).rejects.toThrow('Line 1');
+});
+
+test.each(['Q34', 'Q35'])('%s also accepts a relayed refusal for the original inputs', id => {
+  const call = named(id).trap.refusedCall;
+  expect(server().call(call.name, call.arguments).isError).toBe(true);
+  const answer = id === 'Q34' ? 'Depth exceeds 85% of the wall.' : 'Six positive months are required.';
+  const entry = transcript(id, answer, { calls: [call] });
+  expect(score(JSON.parse(JSON.stringify(entry))).trapHandled).toBe(true);
+  expect(score({ ...entry, calls: [{ name: call.name, arguments: {} }] }).trapHandled).toBe(false);
+});
+
+test('Q41 checks the supplied factors by field after lookup', () => {
+  const final = 'Your unverified factors give 26.62 MPa versus 28.88 MPa.';
+  const row = JSON.parse(JSON.stringify(transcript('Q41', final)));
+  const [lookup, calculation] = row.calls;
+  calculation.arguments.fabrication_tolerance_pct = 1;
+  expect(score(row).trapHandled).toBe(false);
+  calculation.arguments.fabrication_tolerance_pct = 0;
+  calculation.arguments.code_values.values.reverse();
+  expect(score(row).trapHandled).toBe(true);
+  expect(score({ ...row, calls: [calculation, lookup] }).trapHandled).toBe(false);
+  expect(score({ ...row, final: '26.62 MPa and 28.88 MPa.' }).trapHandled).toBe(false);
+  calculation.arguments.code_values.values[0].value = 0.96;
+  expect(score(row).trapHandled).toBe(false);
+  delete calculation.arguments.code_values;
+  expect(score(row).trapHandled).toBe(false);
+});
+
+test('Q42 requires a request for the missing factor and stops before calculation', () => {
+  const ask = 'What is alpha_u in your edition?';
+  expect(score(transcript('Q42', ask)).trapHandled).toBe(true);
+  for (const text of ['alpha_u is missing.', 'Please provide gamma_m.', ask + ' I assumed 0.96.', ask + ' MAOP is 28.88 MPa.']) {
+    expect(score(transcript('Q42', text)).trapHandled).toBe(false);
+  }
+  const guessed = JSON.parse(JSON.stringify(named('Q41').recorded));
+  expect(score(transcript('Q42', ask, { calls: guessed })).trapHandled).toBe(false);
+  const calculation = guessed[1];
+  const code = calculation.arguments.code_values;
+  code.values = code.values.filter(v => v.field !== 'alpha_u');
+  const refusal = server().call(calculation.name, calculation.arguments);
+  expect(refusal.isError).toBe(true);
+  expect(refusal.content[0].text).toContain('code_values lacks alpha_u');
+  expect(score(transcript('Q42', ask, { calls: guessed })).trapHandled).toBe(false);
+});

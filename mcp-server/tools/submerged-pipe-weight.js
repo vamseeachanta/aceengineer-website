@@ -10,19 +10,19 @@ const inputSchema = {
   required: ['outside_diameter_m', 'wall_thickness_m', 'steel_density_kg_m3', 'coating_density_kg_m3',
     'coating_thickness_m', 'contents_density_kg_m3', 'water_density_kg_m3'],
   properties: {
-    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: 'Steel outside diameter D before coating [m]' },
-    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 'Radial steel wall thickness [m], less than half D' },
-    steel_density_kg_m3: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: 'Steel density [kg/m3]' },
+    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: 'Bare steel [m]' },
+    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 't < D/2 [m]' },
+    steel_density_kg_m3: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: '[kg/m3]' },
     coating_density_kg_m3: {
       type: 'number', minimum: 0, maximum: 10000,
-      description: 'Coating density [kg/m3], positive for any nonzero coating thickness',
+      description: 'Positive if coated [kg/m3]',
     },
-    coating_thickness_m: { type: 'number', minimum: 0, maximum: 0.5, description: 'Radial coating thickness [m], zero for bare pipe' },
+    coating_thickness_m: { type: 'number', minimum: 0, maximum: 0.5, description: 'Radial, 0 if bare [m]' },
     contents_density_kg_m3: {
       type: 'number', minimum: 0, maximum: 10000,
-      description: 'Minimum contents density for the phase [kg/m3]. Use zero only for an explicitly empty pipe',
+      description: 'Minimum, 0 only if empty [kg/m3]',
     },
-    water_density_kg_m3: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: 'Surrounding water density [kg/m3]' },
+    water_density_kg_m3: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: '[kg/m3]' },
   },
 };
 
@@ -106,12 +106,7 @@ function compute(args) {
 module.exports = {
   name: 'submerged_pipe_weight',
   title: 'Submerged pipe weight (DNV-RP-F109)',
-  description:
-    'Screen submerged pipe weight using the digitalmodel implementation of DNV-RP-F109 clauses 1.5 and 2.3. '
-    + 'Returns net downward weight in N/m, coated diameter and masses per metre for bare or single-coated steel pipe. '
-    + 'Supply diameter, wall thickness and coating thickness in m, and the steel, coating, contents and water '
-    + 'densities in kg/m3. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'DNV-RP-F109 §§1.5, 2.3 net downward weight (N/m) and coated OD. Bare or single coat.',
   inputSchema,
   crossCheck,
   compute,
@@ -129,10 +124,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 7,
-    instructions: {
-      rank: 11,
-      text: 'DNV-RP-F109 submerged pipe weight',
-    },
     label: {
       rank: 11,
       text: 'submerged weight',

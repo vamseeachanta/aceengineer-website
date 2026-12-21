@@ -5,8 +5,10 @@ const { PUBLISHER_EDITIONS } = require('../editions');
 const SITE = 'https://www.aceengineer.com';
 
 /**
- * The inputs are well formed but outside what the method covers. The message
- * goes back to the caller and must not repeat input values.
+ * The inputs are well formed but outside what the method covers. The message goes back to the
+ * caller only (it is never logged). It names the inputs concerned and says what to change; the
+ * server adds the values received for the top-level inputs it names (server.js, receivedLine).
+ * It must not repeat code_values or long texts.
  */
 class RefusedInput extends Error {}
 
@@ -32,4 +34,12 @@ function editionBasisFor(tool, args) {
   return typeof tool.editionBasis === 'function' ? tool.editionBasis(args) : tool.editionBasis;
 }
 
-module.exports = { SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition, editionBasisFor };
+// Replace shared schema objects by local references only in tools/list.
+// Validation and the input echo still walk the original, expanded schema.
+function listSchema(schema, definitions) {
+  const refs = new Map(Object.entries(definitions).map(([key, value]) => [value, { $ref: `#/$defs/${key}` }]));
+  const listed = JSON.parse(JSON.stringify(schema, (_, node) => refs.get(node) || node));
+  return { ...listed, $defs: definitions };
+}
+
+module.exports = { listSchema, SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition, editionBasisFor };

@@ -138,7 +138,7 @@
     "smts_psi": 77600,
     "pipe_temperature_c": 20
    },
-   "refused": "Input refused. defect_depth_in / wall_thickness_in (d/t) must be at most 0.85"
+   "refused": "Input refused. defect_depth_in / wall_thickness_in (d/t) must be at most 0.85. Received: wall_thickness_in 0.5 in; defect_depth_in 0.4250005 in. Correct the inputs named above and call again."
   },
   {
    "label": "refused: 100 degC without a strength reduction",
@@ -150,7 +150,7 @@
     "smts_psi": 66700,
     "pipe_temperature_c": 100
    },
-   "refused": "Input refused. smts_reduction_psi above 0 is required for a pipe_temperature_c above 50 degC: the tensile strength is reduced for temperature (DNV-RP-F101, 2010, 2.6). Ask for the value for the pipe material; there is no default"
+   "refused": "Input refused. smts_reduction_psi above 0 is required for a pipe_temperature_c above 50 degC: the tensile strength is reduced for temperature (DNV-RP-F101, 2010, 2.6). Ask for the value for the pipe material; there is no default. Received: pipe_temperature_c 100 degC."
   },
   {
    "label": "refused: grade X100",
@@ -162,7 +162,7 @@
     "smts_psi": 110200,
     "pipe_temperature_c": 20
    },
-   "refused": "Input refused. smts_psi must be at most 90,650 psi: line pipe grades above X80 are outside the scope of DNV-RP-F101 (2010, 1.8)"
+   "refused": "Input refused. smts_psi must be at most 90,650 psi: line pipe grades above X80 are outside the scope of DNV-RP-F101 (2010, 1.8). Received: smts_psi 110200 psi. Correct the inputs named above and call again."
   }
  ]
 }

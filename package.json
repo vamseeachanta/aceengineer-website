@@ -20,6 +20,7 @@
     "test:data-charts": "jest --selectProjects data-chart",
     "test:mcp-parity": "node --test tests/parity/mcp-parity.test.js",
     "mcp:smoke": "node scripts/mcp-smoke.mjs",
+    "mcp:local": "node mcp-server/local.js",
     "mcp:review": "node scripts/mcp-review.js",
     "test:claims": "node --test tests/js/phase1-claims.test.js tests/js/retired-agent-copy.test.js",
     "test:coverage": "jest --coverage",
@@ -264,6 +265,11 @@
         "testMatch": ["<rootDir>/tests/js/decline-curve.test.js"]
       },
       {
+        "displayName": "calculator-parity",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/calculator-parity.test.js"]
+      },
+      {
         "displayName": "dynacard",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/dynacard.test.js"]
@@ -292,6 +298,11 @@
         "displayName": "mcp-server",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/mcp-*.test.js"]
+      },
+      {
+        "displayName": "calculator-inputs",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/calculator-inputs/*.test.js"]
       }
     ],
     "collectCoverageFrom": [

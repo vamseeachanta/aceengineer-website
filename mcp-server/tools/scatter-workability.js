@@ -16,23 +16,22 @@ const inputSchema = {
   properties: {
     Hs: {
       ...bins, items: { type: 'number', minimum: 0, maximum: 30 },
-      description: 'Significant wave height Hs, bin centres in metres [m], not feet, strictly increasing. One entry per row of counts',
+      description: 'Strictly increasing row centres, metres [m]',
     },
-    Tp: { ...bins, items: period, description: 'Peak wave period Tp, bin centres in seconds [s], strictly increasing. One entry per column of counts' },
+    Tp: { ...bins, items: period, description: 'Strictly increasing column centres, seconds [s]' },
     counts: {
       ...bins, items: { ...bins, items: { type: 'number', minimum: 0, maximum: 1e10 } },
-      description: 'Occurrences of each sea state, as counts, hours or percent [dimensionless], all on the same basis. One row per Hs and one column per Tp',
+      description: 'Counts, h or %, Hs × Tp [dimensionless]',
     },
     limits: {
       type: ['number', 'array', 'object'], ...limitRange, ...binCount, items: limit,
       additionalProperties: false,
       required: ['Tp', 'Hs'],
       properties: {
-        Tp: { ...bins, items: period, description: 'Peak wave periods of the limit curve in seconds [s], strictly increasing' },
-        Hs: { ...bins, items: limit, description: 'Maximum operable significant wave height in metres [m] at each curve period' },
+        Tp: { ...bins, items: period, description: 'Strictly increasing [s]' },
+        Hs: { ...bins, items: limit, description: 'Per Tp [m]' },
       },
-      description: 'Maximum operable significant wave height Hs in metres [m], not feet. Supply one constant, one value per Tp column, '
-        + 'or a curve with paired arrays Tp in seconds [s] and Hs in metres [m]. End limits apply beyond the curve.',
+      description: 'Max Hs fixed, per Tp or curve, metres [m]. Hold curve ends.',
     },
   },
 };
@@ -136,12 +135,7 @@ function compute({ Hs, Tp, counts, limits }) {
 module.exports = {
   name: 'scatter_workability',
   title: 'Workability from a wave scatter diagram',
-  description:
-    'Calculate the percentage of all occurrences in a wave scatter diagram where Hs is at or below the limit for that Tp. '
-    + 'Use weather_window for continuous durations. '
-    + 'Hs is significant wave height and Tp is peak period. Supply Hs bins in m, Tp bins in s, the counts with one '
-    + 'row per Hs and one column per Tp, and the Hs limit in m. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Occurrence-weighted percentage of wave scatter diagram with Hs ≤ limit per Tp. Use weather_window for durations.',
   inputSchema,
   crossCheck,
   compute,
@@ -153,10 +147,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 9,
-    instructions: {
-      rank: 3,
-      text: 'occurrence-weighted workability from wave scatter diagrams',
-    },
     label: {
       rank: 3,
       text: 'wave scatter',

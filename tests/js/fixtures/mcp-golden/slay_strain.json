@@ -145,7 +145,7 @@
     "manufacturing": "seamless",
     "strain_amplification_factor": 1
    },
-   "refused": "Input refused. the buckling check also needs ovality_percent, bending_safety_factor; it has no defaults"
+   "refused": "Input refused. the buckling check also needs ovality_percent, bending_safety_factor; it has no defaults."
   },
   {
    "label": "refused: D/t above 50",
@@ -162,7 +162,7 @@
     "strain_amplification_factor": 1,
     "bending_safety_factor": 2
    },
-   "refused": "Input refused. outside_diameter_m / wall_thickness_m must not exceed 50, the limit of Equation (13)"
+   "refused": "Input refused. outside_diameter_m / wall_thickness_m must not exceed 50, the limit of Equation (13). Received: outside_diameter_m 0.508 m; wall_thickness_m 0.01 m. Correct the inputs named above and call again."
   },
   {
    "label": "sagbend radius below 10 D",
@@ -171,7 +171,7 @@
     "sagbend_radius_m": 3,
     "overbend_radius_m": 150
    },
-   "refused": "Input refused. each radius must be at least 10 times outside_diameter_m (bending strain at most 5 %)"
+   "refused": "Input refused. each radius must be at least 10 times outside_diameter_m (bending strain at most 5 %). Received: outside_diameter_m 0.32385 m. Correct the inputs named above and call again."
   }
  ]
 }

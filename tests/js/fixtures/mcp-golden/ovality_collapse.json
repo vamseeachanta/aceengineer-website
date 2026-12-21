@@ -38,7 +38,7 @@
     "poisson_ratio": 0,
     "ovality_fraction": 0
    },
-   "refused": "Input refused. youngs_modulus_mpa: must be at least 100000"
+   "refused": "Input refused. youngs_modulus_mpa: must be at least 100000 MPa, received 80000 MPa. Enter a value from 100000 to 300000 MPa. Check the unit of youngs_modulus_mpa: it is read in MPa and is ordinarily 100000 to 300000 MPa. A modulus in ksi must be multiplied by 6.895 and in GPa by 1000."
   },
   {
    "label": "NPS 12, 15.9 mm wall, fy 450 MPa, 0.5 % ovality (digitalmodel issue case)",
@@ -102,7 +102,7 @@
     "poisson_ratio": 0.3,
     "ovality_fraction": 0.005
    },
-   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m"
+   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m. Received: outside_diameter_m 0.1 m; wall_thickness_m 0.05 m. Correct the inputs named above and call again."
   }
  ]
 }

@@ -23,20 +23,18 @@ const inputSchema = {
   additionalProperties: false,
   required: ['outside_diameter_m', 'embedded_length_m', 'undrained_shear_strength_kpa', 'effective_overburden_kpa'],
   properties: {
-    outside_diameter_m: { type: 'number', minimum: 0.3, maximum: 3, description: 'Pile outside diameter D [m]' },
-    embedded_length_m: { type: 'number', minimum: 10, maximum: 100, description: 'Embedded length L [m]' },
-    undrained_shear_strength_kpa: { type: 'number', minimum: 10, maximum: 200, description: 'Undrained shear strength Su of the clay layer [kPa], one value for shaft and tip' },
-    effective_overburden_kpa: { type: 'number', minimum: 10, maximum: 500, description: "Effective vertical overburden stress sigma_v' representative of the shaft [kPa], for example at mid-depth" },
-    bearing_capacity_factor: { type: 'number', minimum: 5, maximum: 12, description: 'End bearing factor Nc [dimensionless]. Default 9' },
+    outside_diameter_m: { type: 'number', minimum: 0.3, maximum: 3, description: '[m]' },
+    embedded_length_m: { type: 'number', minimum: 10, maximum: 100, description: '[m]' },
+    undrained_shear_strength_kpa: { type: 'number', minimum: 10, maximum: 200, description: '[kPa]' },
+    effective_overburden_kpa: { type: 'number', minimum: 10, maximum: 500, description: 'Shaft average [kPa]' },
+    bearing_capacity_factor: { type: 'number', minimum: 5, maximum: 12, description: 'Default 9 [dimensionless]' },
     wall_thickness_m: {
       type: 'number', minimum: 0.001, maximum: 0.25,
-      description: 'Wall thickness at the tip of an open-ended pile [m], less than half the diameter. The tool then compares the '
-        + 'plugged and unplugged tip. Give either this or tip_condition, not both',
+      description: 'Open only, t < D/2 [m]',
     },
     tip_condition: {
       enum: TIP_CONDITIONS,
-      description: 'Use instead of wall_thickness_m. closed: closed-ended pile. plugged: open-ended pile shown to plug. '
-        + 'open_lower_bound: open-ended pile with unknown wall, gives the lowest tip resistance for any wall. No default',
+      description: 'No default. Lower bound for unknown wall',
     },
   },
 };
@@ -109,6 +107,8 @@ function compute(args) {
     assumptions: [
       'One uniform clay layer along the whole shaft and below the tip.',
       TIP_ASSUMPTIONS[args.tip_condition || 'wall'],
+      ...(args.tip_condition === undefined ? [`tip_condition in the result names the smaller tip resistance, which is used: ${tipBasis}. `
+        + 'It is the outcome of the comparison, not an assumption that the pile plugs.'] : []),
       'The capacity is ultimate and unfactored. The pile weight is not deducted.',
     ],
     validity_range: [
@@ -124,14 +124,7 @@ function compute(args) {
 module.exports = {
   name: 'pile_axial_capacity_clay',
   title: 'Pile axial capacity in clay (API RP 2GEO alpha method)',
-  description:
-    'Screen the ultimate, unfactored axial capacity of a driven pile in one clay layer with the API RP 2GEO Section 8.1.3 alpha method. '
-    + 'Returns shaft friction, end bearing and total capacity in kN, with alpha and the unit values. Layered soil and sand are not covered. '
-    + 'For an open-ended pile give wall_thickness_m: the tool uses the lesser of the plugged and unplugged tip resistance. '
-    + 'Otherwise give tip_condition: closed, plugged, or open_lower_bound when the wall is unknown. Ask the user which applies. '
-    + 'Supply outside diameter and embedded length in m, and undrained shear strength and effective overburden stress '
-    + 'in kPa. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'API RP 2GEO §8.1.3 alpha. Driven pile capacity (kN), unfactored. One clay layer. Ask for tip or tip wall. Open pile uses lower tip resistance.',
   inputSchema,
   crossCheck,
   compute,
@@ -143,9 +136,6 @@ module.exports = {
   example: { outside_diameter_m: 1, embedded_length_m: 30, undrained_shear_strength_kpa: 60, effective_overburden_kpa: 150, wall_thickness_m: 0.025 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'API RP 2GEO axial pile capacity in one clay layer',
-    },
     label: {
       text: 'pile capacity in clay',
       intro: 'estimate the axial capacity of a pile in clay',

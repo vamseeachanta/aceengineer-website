@@ -39,3 +39,53 @@ Sampled up to 30 latest runs per workflow with `gh api repos/{owner}/{repo}/acti
 For pull requests alone, `ci.yml` finished 22 runs with a median of 149 seconds and a maximum of 249 seconds.
 
 [Reusable workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations) set timeouts on each executing job.
+
+## Touched-module PR gate
+
+`fast_gate.py` compares the PR merge commit to its base with NUL-separated paths
+and both sides of renames. Reviewed routes cover competitor analysis, content
+sync, SEO audit/config and the NPV engine (including browser/render/parity tests).
+Direct Python/Jest test edits run those tests. Each selective run adds routing
+and theme smoke tests; MCP parity, build, registry, claims and SEO checks remain
+unconditional. Jest retains the duration-balanced shards from #488.
+
+Shared inputs, unreviewed modules, deleted paths and missing history run both
+full suites. Add an explicit route and regression coverage when extending the
+map: import-only discovery misses filesystem reads and browser-loaded scripts.
+Main, nightly and manual runs always select the full suites. PR cancellation is
+inherited from #488. npm uses package-lock.json; uv uses uv.lock and frozen sync.
+No new cache of generated build output or installed dependencies is introduced.
+
+Inspect a run with `python scripts/ci/fast_gate.py python --dry-run` (or `jest`).
+Only `GITHUB_EVENT_NAME=pull_request` with a resolvable `BASE` enables selection.
+
+### Local fast-gate measurements
+
+Both modes ran on commit `158010d`, Python 3.12.10 and Node 26.14.0,
+without installing packages. The representative changed-module input was
+`scripts/seo/audit.py`; the working tree and application code were identical.
+Elapsed seconds include process startup; these are single runs, not medians.
+
+| Mode | Python elapsed | Result |
+|---|---:|---|
+| Before: full Python/docs suite | 15.364 s | 479 passed, 13 failed, 1 skipped |
+| After: SEO module plus routing smoke | 0.474 s | 61 passed |
+
+The full run has local build/dependency and platform failures, including missing
+Jest/Playwright and the main-health subprocess fixture. These timings therefore
+do **not** establish a passing end-to-end speedup. Jest could not run in either
+mode because this fresh checkout has no node_modules; no installs were allowed.
+Hosted CI must supply the full passing comparison and cache-hit measurements.
+The selector's 25 contract tests and all 41 MCP parity tests passed locally.
+
+Reproduce the paired Python command generation on one commit:
+
+```python
+from scripts.ci.fast_gate import command, select
+# Execute each command with subprocess.run and time.perf_counter.
+before = command("python", None, "1/1")
+after = command("python", select(["scripts/seo/audit.py"]), "1/1")
+```
+
+The corresponding Jest comparison uses `command("jest", ..., "1/1")` and the
+same prebuilt offline site in both modes. Keep raw logs out of the repository.

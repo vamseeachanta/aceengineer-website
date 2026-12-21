@@ -63,6 +63,7 @@ jobs:
         with:
           node-version: 20
           cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Install Node dependencies
         run: npm ci
@@ -96,12 +97,14 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
           cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Install Node dependencies
         run: npm ci
@@ -116,12 +119,15 @@ jobs:
         uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           version: "0.11.28"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
 
       - name: Run Jest shard ${{ matrix.shard }}/${{ strategy.job-total }}
         env:
           # The metadata test holds all parsed pages in memory.
           NODE_OPTIONS: --max-old-space-size=6144
-        run: npm test -- --config scripts/ci/jest.config.cjs --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: uv run --no-project --python 3.12 python scripts/ci/fast_gate.py jest --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
   python:
     needs: build
@@ -146,6 +152,7 @@ jobs:
         with:
           node-version: 20
           cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Install Node dependencies
         run: npm ci
@@ -160,6 +167,8 @@ jobs:
         uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           version: "0.11.28"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
 
       # C7 going-forward gate (#54): the registry must be structurally valid AND true
       # against Hugging Face — every live capability's dataset/config/columns resolve, no
@@ -175,7 +184,7 @@ jobs:
         run: uv run --no-project python scripts/seo/audit.py --check
 
       - name: Install Python dependencies
-        run: uv sync --extra dev
+        run: uv sync --frozen --extra dev
 
       - name: Verify changes to the generated damping page
         if: github.event_name == 'push' || github.event_name == 'pull_request'
@@ -192,7 +201,9 @@ jobs:
         run: uv run python scripts/maintenance/verify_repo_structure.py
 
       - name: Run docs and Python tests
-        run: uv run pytest tests/python tests/docs
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: uv run --frozen python scripts/ci/fast_gate.py python
 
   visual:
     # The nightly workflow calls CI too. Only PR merge commits use a diff.
@@ -222,6 +233,7 @@ jobs:
         with:
           node-version: 20
           cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Install Node dependencies
         run: npm ci

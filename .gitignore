@@ -36,7 +36,6 @@ __pycache__/
 coverage.xml
 
 # Package manager
-uv.lock
 specs/
 
 # Playwright visual-regression (#101) — run output only; the committed baselines

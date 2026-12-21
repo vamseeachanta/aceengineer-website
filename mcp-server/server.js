@@ -30,12 +30,13 @@ const TOOL_BY_NAME = new Map(TOOLS.map(tool => [tool.name, tool]));
 
 const SERVER_INFO = {
   name: 'aceengineer',
-  title: 'AceEngineer engineering tools',
+  title: 'Deckhand by AceEngineer',
+  description: 'Read-only offshore, pipeline, mooring, fatigue, cost and production screening with sources.',
   version: '1.0.0',
   websiteUrl: 'https://www.aceengineer.com/mcp/',
 };
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
-const INSTRUCTIONS = 'Read-only engineering screens. See tools/list. Units appear in field titles. '
+const INSTRUCTIONS = `${SERVER_INFO.title} provides read-only engineering screens. See tools/list. Units appear in field titles. `
   + 'Ask the user for a missing input. Do not guess it. Only stated defaults apply. '
   + 'Report warnings, assumptions, method references and edition basis with results. '
   + 'Give oil, gas and water totals together with the source file and retrieval date. '
@@ -487,12 +488,15 @@ function originAllowed(origin) {
 function info() {
   return {
     name: SERVER_INFO.title,
+    description: SERVER_INFO.description,
     endpoint: ENDPOINT,
     transport: 'MCP Streamable HTTP, stateless: POST one JSON-RPC message, application/json reply',
     protocol_versions: [...MODERN_VERSIONS, ...LEGACY_VERSIONS],
     tools: TOOLS.map(tool => tool.name),
     read_only: true,
     documentation: SERVER_INFO.websiteUrl,
+    terms: `${SERVER_INFO.websiteUrl}terms/`,
+    support: 'support@aceengineer.com',
   };
 }
 

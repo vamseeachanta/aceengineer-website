@@ -242,18 +242,39 @@ rootPath: "../"
 
 <p class="series-line">This page explains how the numbers in the series LNG export terminals were made, where they are weak, and where they come from.</p>
 
-<nav aria-label="Contents"><p class="small"><a href="#wf">D1. How the series is built</a> · <a href="#s8">D2. Limits</a> · <a href="#references">D3. Full source list</a></p></nav>
+<nav aria-label="Contents"><p class="small"><a href="#wf">D1. How the series is built</a> · <a href="#s8">D2. Limits</a> · <a href="#references">Sources</a></p></nav>
 
 <section aria-labelledby="wf">
-<h2 id="wf">D1. How the series is built: data and engineering from the bottom up</h2>
-<p>The numbers here come out of a workflow built in layers, so that each layer can be checked on its own and reused by other studies. The same physics and cost layers can serve an emissions study, a layout study or another series without being rewritten.</p>
+<h2 id="wf">D1. From project records to cost and export estimates</h2>
+<p>Each estimate starts with a published record. The diagram traces the data through the calculations to the charts.</p>
+<svg viewBox="0 0 360 194" width="100%" style="max-width:32rem;display:block;margin:auto" role="img" aria-labelledby="flow-title flow-description" xmlns="http://www.w3.org/2000/svg">
+<title id="flow-title">How the LNG series uses project and trade data</title>
+<desc id="flow-description">Project records feed the engineering and cost models that produce capacity maps, cost ranges and payback estimates.</desc>
+<g transform="translate(0 0)">
+<rect x="2" y="1" width="356" height="52" rx="6" fill="#eef5f7" stroke="#27627a"/>
+<text x="180" y="21" text-anchor="middle" fill="#163e54" font-size="15" font-weight="600">Project and trade records</text>
+<text x="180" y="41" text-anchor="middle" fill="#25465a" font-size="14">Source, date, licence and reported scope</text>
+</g>
+<path transform="translate(180 54)" d="M0 0v14m-5-5 5 5 5-5" fill="none" stroke="#27627a" stroke-width="2"/>
+<g transform="translate(0 70)">
+<rect x="2" y="1" width="356" height="52" rx="6" fill="#eef5f7" stroke="#27627a"/>
+<text x="180" y="21" text-anchor="middle" fill="#163e54" font-size="15" font-weight="600">Engineering and cost models</text>
+<text x="180" y="41" text-anchor="middle" fill="#25465a" font-size="14">Train balance, capital cost and export revenue</text>
+</g>
+<path transform="translate(180 124)" d="M0 0v14m-5-5 5 5 5-5" fill="none" stroke="#27627a" stroke-width="2"/>
+<g transform="translate(0 140)">
+<rect x="2" y="1" width="356" height="52" rx="6" fill="#eef5f7" stroke="#27627a"/>
+<text x="180" y="21" text-anchor="middle" fill="#163e54" font-size="15" font-weight="600">Terminal comparisons</text>
+<text x="180" y="41" text-anchor="middle" fill="#25465a" font-size="14">Capacity maps, cost ranges and payback</text>
+</g>
+</svg>
 <ol>
-<li><strong>Data.</strong> Every project, operating plant and site, and every export, price, shipping and fee figure, is a row in the public <a href="#ref-90">worldenergydata</a> tables, with its source, the date it was read and the licence of the source. A blank means the figure was not found; nothing is filled by assumption. Rows that could not be confirmed against their source are flagged.</li>
-<li><strong>Physics.</strong> An energy and mass balance of a liquefaction train in <a href="#ref-101">digitalmodel</a> turns capacity into compression power, driver fuel, storage time and ship loadings, from cited inputs.</li>
-<li><strong>Cost.</strong> A cost model in digitalmodel is fitted to the project list, after restating each cost in 2026 dollars with a public price index from the data layer. It estimates a typical project and ranks the factors that drive its cost (<a href="lng-series-appendix-a-construction-cost-and-overruns.html#s5">Section A4</a>).</li>
-<li><strong>Risk.</strong> The record of cost growth after FID on completed projects conditions what a sanction estimate may become (<a href="lng-series-appendix-a-construction-cost-and-overruns.html#s3-now">Section A3</a>).</li>
-<li><strong>Exports.</strong> An export economics layer in digitalmodel turns cited prices, fees, O&amp;M and shipping inputs into operating cost, cargo value and payback (<a href="lng-series-appendix-c-operating-cost-exports-and-payback.html#s6">Section C1</a> and <a href="lng-series-appendix-c-operating-cost-exports-and-payback.html#s7">Section C2</a>).</li>
-<li><strong>Pages.</strong> A script in the website repository draws the maps, infographics and data tables from the outputs of the layers above, and tests check that the text agrees with them.</li>
+<li>Data. Every project, operating plant and site, and every export, price, shipping and fee figure, is a row in the public <a href="#ref-90">worldenergydata</a> tables, with its source, the date it was read and the licence of the source. A blank means the figure was not found; nothing is filled by assumption. Rows that could not be confirmed against their source are flagged.</li>
+<li>Physics. An energy and mass balance of a liquefaction train in <a href="#ref-101">digitalmodel</a> turns capacity into compression power, driver fuel, storage time and ship loadings, from cited inputs.</li>
+<li>Cost. A cost model in digitalmodel is fitted to the project list, after restating each cost in 2026 dollars with a public price index from the data layer. It estimates a typical project and ranks the factors that drive its cost (<a href="lng-series-appendix-a-construction-cost-and-overruns.html#s5">Section A4</a>).</li>
+<li>Risk. The record of cost growth after FID on completed projects conditions what a sanction estimate may become (<a href="lng-series-appendix-a-construction-cost-and-overruns.html#s3-now">Section A3</a>).</li>
+<li>Exports. An export economics layer in digitalmodel turns cited prices, fees, O&amp;M and shipping inputs into operating cost, cargo value and payback (<a href="lng-series-appendix-c-operating-cost-exports-and-payback.html#s6">Section C1</a> and <a href="lng-series-appendix-c-operating-cost-exports-and-payback.html#s7">Section C2</a>).</li>
+<li>Pages. A script in the website repository draws the maps, infographics and data tables from the outputs of the layers above, and tests check that the text agrees with them.</li>
 </ol>
 <p class="small">Where a layer rests on a rule of thumb or an unverified figure, the text says so. Corrections go into the data layer first, and the figures are then drawn again.</p>
 </section>
@@ -261,22 +282,22 @@ rootPath: "../"
 <section aria-labelledby="s8">
 <h2 id="s8">D2. Limits of the data and the tools</h2>
 <ul>
-<li><strong>Limits of the cost and schedule data.</strong>
+<li>Limits of the cost and schedule data.
 <ul>
 <li>The sources below give no total project cost for Sabine Pass Train 6, Corpus Christi Midscale Trains 8 and 9, North Field South, Nigeria LNG Train 7 or Rovuma LNG.</li>
 <li>The comparison lacks final costs for Golden Pass, LNG Canada's terminal and Mozambique LNG.</li>
 <li>No public lead time for main cryogenic heat exchangers or refrigeration compressors, and no FERC or EIA statement of a typical approval time, were found.</li>
 </ul></li>
-<li><strong>Where sources disagree.</strong> The 2011 Wheatstone report omits the currency. The 2016 update puts both estimates in USD <a href="#ref-25">[25]</a>. Mozambique LNG's baseline is reported as USD 20 billion and as USD 15.5 billion <a href="#ref-17">[17]</a>, <a href="#ref-60">[60]</a>. Gladstone LNG and Gorgon start-up years differ between first-cargo reports and the ACCR dataset. Each is shown as a range or noted.</li>
-<li><strong>Limits of the project and map data.</strong> The operating list is IGU's end-2024 table plus three start-ups taken from the project table; up to about 1.5 mtpa at Corpus Christi may be counted twice. Pre-FID capacities are developer figures, some of them peak ratings or first phases, and several were confirmed only as a status. Site coordinates are approximate, and the operating-plant coordinates come from a wiki licensed for non-commercial use, used here as geographic facts.</li>
-<li><strong>Limits of the cost tool.</strong> The fit rests on 34 projects whose reported costs differ in scope, some of them related phases of one site, and on one blended price index for all of them. Floating and brownfield effects are not established from the data. The scale effect is fitted across whole projects, not train by train. The 35 MW per mtpa shaft power is a rule of thumb, not a process-specific figure. The North American overrun record has five projects, two of them on owners' own statements. Golden Pass enters the fit at the table's 18 mtpa and USD 10 billion, which lowers its cost per tpa against the 16 mtpa in Figure 2 of Part 2.</li>
-<li><strong>Limits of the operating cost and export figures.</strong> O&amp;M per MMBtu comes from company totals that include regas terminals, pipelines and major maintenance; no public split into labour, maintenance and insurance was found. Region shares are this article's sums of EIA's country rows. The public fixed fees date from contracts signed from 2011 to 2014; fees in newer contracts are not public. The 12-day Europe voyage and the 8% discount rate are assumptions, not cited figures. Cargo energy assumes a full ship. The payback leaves out tax, financing, time to build, output above nameplate and income from uncontracted cargoes. Prices are 2025 averages, and 2026 shows how fast they move.</li>
-<li><strong>Money of the day.</strong> Table A1, Table A2, Table A3, Table A4 and Figure 2 of Part 2 are nominal. The cost tool restates costs in 2026 dollars with one public US index blend; no single index fits plant costs in several countries over 16 years, so the restated figures carry that error too.</li>
+<li>Where sources disagree. The 2011 Wheatstone report omits the currency. The 2016 update puts both estimates in USD <a href="#ref-25">[25]</a>. Mozambique LNG's baseline is reported as USD 20 billion and as USD 15.5 billion <a href="#ref-17">[17]</a>, <a href="#ref-60">[60]</a>. Gladstone LNG and Gorgon start-up years differ between first-cargo reports and the ACCR dataset. Each is shown as a range or noted.</li>
+<li>Limits of the project and map data. The operating list is IGU's end-2024 table plus three start-ups taken from the project table; up to about 1.5 mtpa at Corpus Christi may be counted twice. Pre-FID capacities are developer figures, some of them peak ratings or first phases, and several were confirmed only as a status. Site coordinates are approximate, and the operating-plant coordinates come from a wiki licensed for non-commercial use, used here as geographic facts.</li>
+<li>Limits of the cost tool. The fit rests on 34 projects whose reported costs differ in scope, some of them related phases of one site, and on one blended price index for all of them. Floating and brownfield effects are not established from the data. The scale effect is fitted across whole projects, not train by train. The 35 MW per mtpa shaft power is a rule of thumb, not a process-specific figure. The North American overrun record has five projects, two of them on owners' own statements. Golden Pass enters the fit at the table's 18 mtpa and USD 10 billion, which lowers its cost per tpa against the 16 mtpa in Figure 2 of Part 2.</li>
+<li>Limits of the operating cost and export figures. O&amp;M per MMBtu comes from company totals that include regas terminals, pipelines and major maintenance; no public split into labour, maintenance and insurance was found. Region shares are this article's sums of EIA's country rows. The public fixed fees date from contracts signed from 2011 to 2014; fees in newer contracts are not public. The 12-day Europe voyage and the 8% discount rate are assumptions, not cited figures. Cargo energy assumes a full ship. The payback leaves out tax, financing, time to build, output above nameplate and income from uncontracted cargoes. Prices are 2025 averages, and 2026 shows how fast they move.</li>
+<li>Money of the day. Table A1, Table A2, Table A3, Table A4 and Figure 2 of Part 2 are nominal. The cost tool restates costs in 2026 dollars with one public US index blend; no single index fits plant costs in several countries over 16 years, so the restated figures carry that error too.</li>
 </ul>
 </section>
 
 <section aria-labelledby="references">
-<h2 id="references">D3. Full source list</h2>
+<h2 id="references">Sources</h2>
 <p class="small">All web pages accessed 15 December 2026 unless noted. Press figures are as announced or reported, in nominal money of the date shown.</p>
 <ol class="refs">
 <li id="ref-1" value="1">Australasian Centre for Corporate Responsibility (ACCR), "Australia's LNG growth wave: did it wash for shareholders?", 27 November 2023. <a href="https://www.accr.org.au/downloads/accr_lnggrowthwave_271123.pdf">https://www.accr.org.au/downloads/accr_lnggrowthwave_271123.pdf</a>. Accessed 15 December 2026.</li>
@@ -368,7 +389,7 @@ rootPath: "../"
 <li id="ref-87" value="87">IGU, press release, "World LNG Report 2026", 7 July 2026. <a href="https://igu.org/press-releases/world-lng-report-2026">https://igu.org/press-releases/world-lng-report-2026</a>. Accessed 15 December 2026.</li>
 <li id="ref-88" value="88">US Energy Information Administration (EIA), "North America's LNG export capacity could more than double by 2029", Today in Energy, 16 October 2025. <a href="https://www.eia.gov/todayinenergy/detail.php?id=66384">https://www.eia.gov/todayinenergy/detail.php?id=66384</a>. Accessed 15 December 2026.</li>
 <li id="ref-89" value="89">Origin Energy, <a href="https://announcements.asx.com.au/asxpdf/20130221/pdf/42d50ckh1pj6n0.pdf">Results for the half year ended 31 December 2012</a>, 21 February 2013, half-year financial statements, p. 32, Australia Pacific LNG project update. Accessed 16 December 2026.</li>
-<li id="ref-90" value="90">worldenergydata, "Megaprojects: LNG export terminals": project table megaprojects_lng_export_terminals.csv with its sources file (66 projects), the site, operating-plant and pre-FID tables, and the reference-class and map export module lng_reference_class.py, read 17 December 2026 (commit 91b2b036), and the LNG trade, price, shipping and fee tables lng_trade_observations.csv and lng_trade_sources.csv with their module lng_trade.py (commit a02ee606). <a href="https://github.com/vamseeachanta/worldenergydata/tree/a02ee606dab3c5c4aa330005615741d024df6ea6/data/modules/cost/curated">https://github.com/vamseeachanta/worldenergydata/tree/a02ee606dab3c5c4aa330005615741d024df6ea6/data/modules/cost/curated</a>. Accessed 17 December 2026.</li>
+<li id="ref-90" value="90">worldenergydata, "Megaprojects: LNG export terminals": project data set megaprojects_lng_export_terminals.csv with its sources file (66 projects), the site, operating-plant and pre-FID tables, and the reference-class and map export module lng_reference_class.py, read 17 December 2026 (commit 91b2b036), and the LNG trade, price, shipping and fee tables lng_trade_observations.csv and lng_trade_sources.csv with their module lng_trade.py (commit a02ee606). <a href="https://github.com/vamseeachanta/worldenergydata/tree/a02ee606dab3c5c4aa330005615741d024df6ea6/data/modules/cost/curated">https://github.com/vamseeachanta/worldenergydata/tree/a02ee606dab3c5c4aa330005615741d024df6ea6/data/modules/cost/curated</a>. Accessed 17 December 2026.</li>
 <li id="ref-91" value="91">Baird Maritime (Reuters), "Second train at Texas Golden Pass LNG misses completion target in latest project delay", 30 November 2026. <a href="https://www.bairdmaritime.com/shipping/tankers/gas/second-train-at-texas-golden-pass-lng-misses-completion-target-in-latest-project-delay">https://www.bairdmaritime.com/shipping/tankers/gas/second-train-at-texas-golden-pass-lng-misses-completion-target-in-latest-project-delay</a>. Accessed 16 December 2026.</li>
 <li id="ref-92" value="92">gCaptain, "$13 billion Commonwealth LNG project gets green light in Louisiana", 15 May 2026. <a href="https://gcaptain.com/13-billion-commonwealth-lng-project-gets-green-light-in-louisiana/">https://gcaptain.com/13-billion-commonwealth-lng-project-gets-green-light-in-louisiana/</a>. Accessed 16 December 2026.</li>
 <li id="ref-93" value="93">E&amp;E News, "Delfin gives green light to offshore LNG export terminal off Louisiana", 4 June 2026. <a href="https://www.eenews.net/articles/delfin-gives-green-light-to-offshore-lng-export-terminal-off-louisiana/">https://www.eenews.net/articles/delfin-gives-green-light-to-offshore-lng-export-terminal-off-louisiana/</a>. Accessed 16 December 2026.</li>
@@ -401,7 +422,7 @@ rootPath: "../"
 <li id="ref-120" value="120">EIA, "U.S. LNG exports rose 23% in the first half of 2026 because of higher capacity", Today in Energy, 1 September 2026. <a href="https://www.eia.gov/todayinenergy/detail.php?id=68064">https://www.eia.gov/todayinenergy/detail.php?id=68064</a>. Accessed 17 December 2026.</li>
 <li id="ref-121" value="121">IGU, <em>World LNG Report 2026</em>, July 2026: trade and exporters (chapter 3), prices and contract price assumption (chapter 4, Figure 4.1 note), shipping (chapter 6) and conversion factors (Table 9.1). <a href="https://www.datocms-assets.com/146580/1783403747-igu-world-lng-report-2026.pdf">https://www.datocms-assets.com/146580/1783403747-igu-world-lng-report-2026.pdf</a>. Accessed 17 December 2026.</li>
 <li id="ref-122" value="122">GIIGNL, <em>Annual Report 2026</em>, 2026: trade, contracts, spot share, fleet and orderbook. <a href="https://giignl-documents.s3.fr-par.scw.cloud/public/giignl-2026-annual-report.pdf">https://giignl-documents.s3.fr-par.scw.cloud/public/giignl-2026-annual-report.pdf</a>. Accessed 17 December 2026.</li>
-<li id="ref-123" value="123">EIA, "U.S. liquefied natural gas exports by point of exit", annual exports by destination country, million cubic feet, release of 30 November 2026. <a href="https://www.eia.gov/dnav/ng/ng_move_poe2_a_EPG0_ENG_Mmcf_a.htm">https://www.eia.gov/dnav/ng/ng_move_poe2_a_EPG0_ENG_Mmcf_a.htm</a>. Accessed 17 December 2026.</li>
+<li id="ref-123" value="123">EIA, "U.S. liquefied natural gas exports by point of exit", annual data set by destination country, million cubic feet, release of 30 November 2026. <a href="https://www.eia.gov/dnav/ng/ng_move_poe2_a_EPG0_ENG_Mmcf_a.htm">https://www.eia.gov/dnav/ng/ng_move_poe2_a_EPG0_ENG_Mmcf_a.htm</a>. Accessed 17 December 2026.</li>
 <li id="ref-124" value="124">EIA, "Ten years after first Sabine Pass cargo", Today in Energy, 24 February 2026. <a href="https://www.eia.gov/todayinenergy/detail.php?id=67224">https://www.eia.gov/todayinenergy/detail.php?id=67224</a>. Accessed 17 December 2026.</li>
 <li id="ref-125" value="125">EIA, "Henry Hub natural gas spot price", annual series RNGWHHD, dollars per million Btu, release of 16 December 2026. <a href="https://www.eia.gov/dnav/ng/hist/rngwhhda.htm">https://www.eia.gov/dnav/ng/hist/rngwhhda.htm</a>. Accessed 17 December 2026.</li>
 <li id="ref-126" value="126">EIA, "Price of liquefied U.S. natural gas exports", annual series N9133US3, dollars per thousand cubic feet, release of 30 November 2026. <a href="https://www.eia.gov/dnav/ng/hist/n9133us3a.htm">https://www.eia.gov/dnav/ng/hist/n9133us3a.htm</a>. Accessed 17 December 2026.</li>

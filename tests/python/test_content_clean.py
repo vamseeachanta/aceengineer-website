@@ -63,3 +63,11 @@ def test_blog_paths_use_head_structure():
     assert "modules/config" not in body, (
         "Stale origin/main path modules/config present — conflict not fully resolved"
     )
+
+
+def test_calculations_article_keeps_review_notes_out_of_public_html():
+    # Check the raw source too. HTML comments ship with the page.
+    article = CONTENT_DIR / "blog" / "engineering-calculations-inside-chatgpt-and-claude.html"
+    html = article.read_text(encoding="utf-8")
+    assert not re.search(r"owner review|review-comments|handled at:|draft for review", html, re.I)
+    assert html.index("Appendix A.") < html.index('id="prompt-h"')

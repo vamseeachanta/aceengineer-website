@@ -2,8 +2,8 @@
 
 // Where an input lies in a catalogue that the repositories already hold.
 //
-// - Pipe size: outside diameter against wall thickness for the ASME B36.10M
-//   schedules held in digitalmodel src/digitalmodel/materials/line_pipe.py,
+// - Pipe size: named schedules and walls listed by both distributors in
+//   digitalmodel src/digitalmodel/materials/line_pipe.py,
 //   copied into catalogues/line-pipe-sizes.json.
 // - Steel grade: API 5L (46th edition) SI minima held in digitalmodel
 //   src/digitalmodel/materials/grades.py, copied into catalogues/api-5l-grades.json.
@@ -69,13 +69,17 @@ const SIZES = (() => {
   for (const s of pipeSizes.sizes) {
     const key = `${s.nps}|${s.wt_in}`;
     if (!byKey.has(key)) byKey.set(key, { nps: s.nps, od: s.od_in * MM_PER_IN, wt: s.wt_in * MM_PER_IN, schedules: [] });
-    byKey.get(key).schedules.push(s.schedule);
+    if (s.schedule !== null) byKey.get(key).schedules.push(s.schedule);
   }
   return [...byKey.values()];
 })();
 const npsText = nps => `NPS ${String(nps).replace(/^0\./, '.')}`;
-const sizeName = s => `${npsText(s.nps)} ${s.schedules.join(' / ')}`;
-const PIPE_SOURCE = `ASME B36.10M schedules (edition not stated in the source), as held in ${pipeSizes.source.module}`;
+const scheduleText = s => s.schedules.join(' / ') || 'no schedule';
+const sizeName = s => `${npsText(s.nps)} ${scheduleText(s)}`;
+const distributors = Object.keys(pipeSizes.source.unnamed_walls.charts).join(' and ');
+const PIPE_SOURCE = `${pipeSizes.source.module} at ${pipeSizes.source.commit.slice(0, 9)}. `
+  + `Named sizes follow ASME B36.10M. ${distributors} list the walls without a schedule. `
+  + 'Conformity to a particular ASME edition is not established';
 
 function pipeSize(tool, inputs) {
   const fields = PIPE_FIELDS[tool];
@@ -90,12 +94,12 @@ function pipeSize(tool, inputs) {
   const standard = wt === null ? sameOd.length > 0 : Boolean(exact);
   const given = wt === null ? `${mm(od)} mm outside diameter` : `${mm(od)} × ${mm(wt)} mm`;
   let words;
-  if (exact) words = `${sizeName(exact)}, ${mm(exact.od)} × ${mm(exact.wt)} mm.`;
+  if (exact) words = `${sizeName(exact)}, ${Number(exact.od.toFixed(2))} × ${mm(exact.wt)} mm.`;
   else if (wt === null && sameOd.length) words = `The outside diameter is ${npsText(sameOd[0].nps)}, ${mm(sameOd[0].od)} mm.`;
   else if (sameOd.length) {
     const walls = sameOd.slice().sort((a, b) => Math.abs(a.wt - wt) - Math.abs(b.wt - wt));
-    words = `The outside diameter is ${npsText(sameOd[0].nps)}; no tabulated schedule has a ${mm(wt)} mm wall `
-      + `(nearest ${walls[0].schedules.join(' / ')}, ${mm(walls[0].wt)} mm).`;
+    words = `The ${mm(wt)} mm wall is not in the catalogue for ${npsText(sameOd[0].nps)} `
+      + `(nearest ${scheduleText(walls[0])}, ${mm(walls[0].wt)} mm).`;
   } else {
     words = `No tabulated outside diameter matches ${mm(od)} mm (nearest ${sizeName(nearest)}, ${mm(nearest.od)} × ${mm(nearest.wt)} mm).`;
   }
@@ -320,7 +324,7 @@ function catalogues(tool, toolDef, inputs) {
       appendix: {
         title: `Standard sizes at ${npsText(size.nps)}`,
         headings: ['Schedule', 'Outside diameter (mm)', 'Wall (mm)', 'D/t'],
-        rows: size.neighbours.map(s => [s.schedules.join(' / '), s.od.toFixed(2), s.wt.toFixed(2), number(s.od / s.wt, false)]),
+        rows: size.neighbours.map(s => [scheduleText(s), s.od.toFixed(2), s.wt.toFixed(2), number(s.od / s.wt, false)]),
       },
     });
   }

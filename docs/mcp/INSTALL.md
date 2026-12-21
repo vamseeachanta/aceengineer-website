@@ -1,6 +1,6 @@
 # Install the AceEngineer MCP server
 
-Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, stateless, JSON replies. No sign-in, API key or header. All tools are read-only; `tools/list` and the [/mcp page](https://www.aceengineer.com/mcp/) give the current list.
+Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, stateless, JSON replies. The public endpoint requires no sign-in or API key. All tools are read-only; `tools/list` and the [/mcp page](https://www.aceengineer.com/mcp/) give the current list.
 
 | Client | Fastest route | Section |
 |---|---|---|
@@ -11,7 +11,7 @@ Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, s
 | Gemini CLI | `gemini mcp add`, `~/.gemini/settings.json` or the extension | [5](#5-gemini-cli) |
 | ChatGPT on the web (Business, Enterprise, Edu) | Add a custom MCP server under Plugins | [6](#6-chatgpt) |
 | Any other MCP client | Remote Streamable HTTP URL | [7](#7-generic-mcp-client) |
-| Claude Code, Codex or Gemini CLI with nothing sent out | Local process over stdio from a clone | [LOCAL.md](LOCAL.md) |
+| Claude Code, Codex or Gemini CLI using the same tools locally | Local process over stdio from a clone | [LOCAL.md](LOCAL.md) |
 
 The terminal commands below that end in `mcp list` show the server connection. They show no tool count. Use `tools/list` in section 7 for the full list.
 
@@ -154,11 +154,11 @@ Source: [Connecting custom MCP servers in ChatGPT](https://help.openai.com/en/ar
 |---|---|
 | Transport | Streamable HTTP (not SSE) |
 | URL | `https://www.aceengineer.com/api/mcp` |
-| Authentication | None for the free tier. Invited users with an API key send `Authorization: Bearer <key>` |
+| Authentication | None required. If keys are enabled, clients with a key can send `Authorization: Bearer <key>` |
 | Protocol versions | 2026-07-28 (`server/discover`, version in `params._meta`); 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05 through `initialize` |
 | Request | One JSON-RPC message per POST, `Content-Type: application/json`, body up to 64 KiB |
 | Reply | One `application/json` body. No sessions, no `Mcp-Session-Id`, no event stream |
-| Limit | Free tier: 300 POSTs per minute per IPv4 address or IPv6 /64 on each function instance. With a key: 3,000 per minute per key on each instance. Above the limit: HTTP 429, a JSON-RPC error and `Retry-After` in seconds |
+| Limit | Without a key, 300 POSTs per minute per IPv4 address or IPv6 /64 on each function instance. With a key: 3,000 per minute per key on each instance. Above the limit: HTTP 429, a JSON-RPC error and `Retry-After` in seconds |
 
 Raw check from a terminal:
 

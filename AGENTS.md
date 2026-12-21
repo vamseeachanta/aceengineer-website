@@ -47,11 +47,13 @@ Docs index: `docs/README.md`. Full operator map: `docs/maps/aceengineer-website-
 npm ci && npm run build
 npm run validate:registry && npm run test:claims && npm run test:mcp-parity
 uv run --no-project python scripts/seo/audit.py --check
-NODE_OPTIONS=--max-old-space-size=6144 npm test
+uv run --no-project python scripts/ci/jest_shards.py check
+NODE_OPTIONS=--max-old-space-size=6144 uv run --no-project python scripts/ci/jest_shards.py fast
 uv sync --extra dev
 uv run python scripts/maintenance/verify_repo_structure.py
 uv run pytest tests/python tests/docs
 ```
 
+Main and nightly run the full Jest suite. See [CI notes](scripts/ci/README.md) for the split.
 After a change to navigation or deployment docs, `uv run pytest tests/docs -k routing_surfaces` is the quick check.
 New top-level paths must be listed in `config/repo_structure.yml`. Visual baselines are generated in CI only (`README.md`).

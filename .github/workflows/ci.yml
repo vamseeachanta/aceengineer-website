@@ -126,25 +126,13 @@ jobs:
       - name: Audit built-page SEO metadata
         run: uv run --no-project python scripts/seo/audit.py --check
 
-      - name: Run Jest suite
-        # The metadata test keeps every built page parsed in memory (1.9 GB at 190 pages).
-        # Node's default limit is about 2 GB, so it ran out on some runs.
-        # Parallel workers: 53 s instead of 115 s on 4 cores, peak 8.3 GB of the runner's 16 GB.
+      - name: Run Jest against the offline build
         env:
+          # The nightly rebuild calls this workflow. Only PRs defer slow suites.
+          JEST_SUITE: ${{ github.event_name == 'pull_request' && 'fast' || 'full' }}
+          # The metadata test keeps every built page parsed in memory.
           NODE_OPTIONS: --max-old-space-size=6144
-        # The local Jest prerequisite runs npm run build. CI already did
-        # that once, with full history and the same offline inputs.
-        run: |
-          config=$(uv run --no-project python - <<'PY'
-          import json
-          from pathlib import Path
-          config = json.loads(Path("package.json").read_text())["jest"]
-          if config.pop("globalSetup") != "<rootDir>/tests/setup/build.js":
-              raise SystemExit("Review the new Jest prerequisite before reusing dist")
-          print(json.dumps(config))
-          PY
-          )
-          npm test -- --config "$config"
+        run: uv run --no-project python scripts/ci/jest_shards.py "$JEST_SUITE"
 
   python:
     needs: build
@@ -183,6 +171,9 @@ jobs:
         uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           version: "0.11.28"
+
+      - name: Verify both Jest shards against full discovery
+        run: uv run --no-project python scripts/ci/jest_shards.py check
 
       - name: Install Python dependencies
         run: uv sync --extra dev

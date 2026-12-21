@@ -2,7 +2,28 @@
 
 Main already had independent runs. The deployed endpoint can fail even when the proposed code passes. The hook refreshed production without running the test suite nightly. Three jobs built separate copies and Jest built again. The jobs now share one offline build. The existing nightly schedule also runs CI. Changes to the damping page or its generator require reproducible public inputs. The LNG article test already checks its generated blocks.
 
-Expect about 2–3 minutes per PR or nightly check. Artifact transfer and the browser job can dominate elapsed time. The live check retains its retry on the scheduled run.
+The PR target is two minutes. Hosted wall time after the Jest split is not established. Artifact transfer and the browser job can dominate elapsed time. The live check retains its retry on the scheduled run.
+
+## Jest split
+
+PRs run every discovered Jest file except the slow files listed in [jest_shards.py](jest_shards.py). New suites start in the fast shard. Pushes to main, the nightly workflow and manual runs use unfiltered Jest. Local `npm test` still builds the site and runs everything.
+
+The Python job runs `check` in parallel with the JS job. It compares the files listed by Jest for both shard commands with the default `jest --listTests` inventory. Empty shards, missing or unexpected files, repeated selections and stale slow paths fail the check.
+
+Run from the repo root with the locked dependencies available. Only the test runs need the offline build.
+
+```bash
+export UV_PYTHON=3.12 NODE_OPTIONS=--max-old-space-size=6144
+uv run --no-project python scripts/ci/jest_shards.py check
+HF_FETCH=0 npm run build
+time uv run --no-project python scripts/ci/jest_shards.py fast
+time uv run --no-project python scripts/ci/jest_shards.py slow
+time uv run --no-project python scripts/ci/jest_shards.py full
+```
+
+The four deferred files each took over ten seconds in the local full run on 21 December 2026. They cover metadata, MCP properties, MCP reports and commercial copy. The PR still runs the SEO audit, MCP parity and public claim checks.
+
+## Main health
 
 Run `python3.12 scripts/ci/main_health.py` with GitHub CLI access. The command prints one JSON record. Exit 0 requires successful push workflows at the current main commit and a successful scheduled run started within 36 hours. This allows 12 hours for scheduling delays. Exit 1 includes incomplete checks and lookup errors. Both normal and `--dry-run` modes are read-only. The log lists test identifiers found in failed job logs, which can be incomplete after a timeout or log expiry. The nightly commit may differ from the current commit.
 

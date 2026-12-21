@@ -9,8 +9,9 @@
   "plugins": [
     {
       "name": "aceengineer",
+      "displayName": "Deckhand by AceEngineer",
       "source": "./plugins/aceengineer",
-      "description": "Read-only MCP tools for offshore, pipeline, mooring, fatigue, cost and production screening. Each result states its method, references and validity range. The current tool list is at https://www.aceengineer.com/mcp/.",
+      "description": "Deckhand by AceEngineer provides read-only MCP tools for offshore, pipeline, mooring, fatigue, cost and production screening. Each result states its method, references and validity range. See https://www.aceengineer.com/mcp/ for the tool list.",
       "version": "1.0.0",
       "category": "engineering"
     }

@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "com.aceengineer/mcp",
-  "title": "AceEngineer engineering tools",
-  "description": "Read-only offshore, pipeline, mooring, fatigue, cost and production screening tools.",
+  "name": "io.github.vamseeachanta/deckhand",
+  "title": "Deckhand by AceEngineer",
+  "description": "Read-only offshore, pipeline, mooring, fatigue, cost and production screening with sources.",
   "version": "1.0.0",
   "websiteUrl": "https://www.aceengineer.com/mcp/",
   "repository": {

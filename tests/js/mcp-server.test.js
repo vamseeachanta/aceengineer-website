@@ -154,7 +154,10 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(json.id).toBe(1);
     expect(json.result.protocolVersion).toBe('2025-06-18');
     expect(json.result.capabilities).toEqual({ tools: { listChanged: false } });
-    expect(json.result.serverInfo).toMatchObject({ name: 'aceengineer', version: '1.0.0' });
+    expect(json.result.serverInfo).toMatchObject({
+      name: 'aceengineer', version: '1.0.0', title: 'Deckhand by AceEngineer',
+      description: expect.stringMatching(/read-only.*screening/i),
+    });
     expect(json.result.instructions).toBe(INSTRUCTIONS);
   });
 
@@ -288,7 +291,9 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
     expect(json.result.supportedVersions).toContain('2025-11-25');
     expect(json.result.capabilities.tools).toBeDefined();
     expect(json.result.instructions).toBe(INSTRUCTIONS);
-    expect(json.result._meta['io.modelcontextprotocol/serverInfo'].name).toBe('aceengineer');
+    expect(json.result._meta['io.modelcontextprotocol/serverInfo']).toMatchObject({
+      name: 'aceengineer', title: 'Deckhand by AceEngineer', description: expect.stringMatching(/read-only.*screening/i),
+    });
     expect(json.result.cacheScope).toBe('public');
     expect(json.result.ttlMs).toBeGreaterThan(0);
   });
@@ -1126,6 +1131,10 @@ describe('HTTP transport', () => {
     expect(reply.headers.Allow).toBe('POST, OPTIONS');
     const body = JSON.parse(reply.body);
     expect(body.endpoint).toBe(ENDPOINT);
+    expect(body.name).toBe('Deckhand by AceEngineer');
+    expect(body.description).toMatch(/read-only.*screening/i);
+    expect(body.support).toBe('support@aceengineer.com');
+    expect(body.terms).toBe('https://www.aceengineer.com/mcp/terms/');
     expect(body.tools).toHaveLength(TOOLS.length);
     expect(body.tools).toContain('morison_pipe_loads');
     expect(body.tools).toContain('sling_tension');
@@ -1365,6 +1374,39 @@ describe('deployment and client configuration files', () => {
     expect(toml).toContain(`url = "${ENDPOINT}"`);
   });
 
+  test('the Deckhand page and setup guide give the same connector steps and checks', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'dist/mcp/index.html'), 'utf8');
+    const guide = fs.readFileSync(path.join(ROOT, 'docs/mcp/INSTALL.md'), 'utf8');
+    expect(html).toContain('<h1>Deckhand by AceEngineer</h1>');
+    expect(html).toContain('id="add"');
+    expect(html).toContain('id="support"');
+    for (const text of [html, guide]) {
+      expect(text).toMatch(/claude\.ai\/customize\/connectors[\s\S]*Add custom connector[\s\S]*https:\/\/www\.aceengineer\.com\/api\/mcp[\s\S]*Deckhand by AceEngineer[\s\S]*No sign-in/);
+      for (const [client, command] of [
+        ['claude', 'claude mcp add --scope user --transport http aceengineer'],
+        ['codex', 'codex mcp add aceengineer --url'],
+        ['gemini', 'gemini mcp add --scope user --transport http aceengineer'],
+      ]) {
+        expect(text).toContain(`${command} ${ENDPOINT}`);
+        expect(text).toContain(`${client} mcp list`);
+      }
+      expect(text).toContain('mailto:support@aceengineer.com');
+    }
+    expect(guide).toContain('https://www.aceengineer.com/mcp/terms/');
+    expect(html).toContain('href="terms/"');
+  });
+
+  test('the MCP terms link the MIT licence and carry the screening and mutual notices', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'dist/mcp/terms/index.html'), 'utf8');
+    expect(html).toContain('<link rel="canonical" href="https://www.aceengineer.com/mcp/terms/">');
+    expect(html).toContain('<a href="https://opensource.org/license/mit">MIT licence</a>');
+    expect(html).toContain('mailto:support@aceengineer.com');
+    const text = html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+    expect(text).toContain('The MIT licence applies to the code. Keep the copyright and permission notices in all copies or substantial portions.');
+    expect(text).toContain('The service and results are provided “as is” without warranty. Results are for screening only. Verify the inputs, assumptions and results with a qualified engineer before relying on them. Use at your own risk.');
+    expect(text).toContain('To the extent permitted by law, you and AceEngineer agree to hold each other harmless from claims arising from use of the service or its results. Neither party is liable to the other for resulting losses or damages.');
+  });
+
   test('the /mcp/ page gives the endpoint and the add commands for each client', () => {
     // The tool tables and counts are generated at build time (mcp-server/catalog.js).
     const html = fs.readFileSync(path.join(ROOT, 'dist/mcp/index.html'), 'utf8');
@@ -1386,7 +1428,7 @@ describe('deployment and client configuration files', () => {
     expect(sling.example).toEqual({ load_kn: 100, angle_from_vertical_deg: 30 });
     expect(sling.compute(sling.example).result.tension_per_leg_kn.toFixed(3)).toBe('57.735');
     for (const [page, href] of [['index.html', 'mcp/'], ['engineering.html', 'mcp/'], ['calculators/index.html', '../mcp/']]) {
-      expect(fs.readFileSync(path.join(ROOT, 'content', page), 'utf8')).toContain(`<a href="${href}">Engineering tools for Claude, ChatGPT and Codex</a>`);
+      expect(fs.readFileSync(path.join(ROOT, 'content', page), 'utf8')).toContain(`<a href="${href}">Deckhand by AceEngineer</a>`);
     }
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);

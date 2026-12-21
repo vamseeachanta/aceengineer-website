@@ -100,7 +100,10 @@ def main(argv=None):
     ap.add_argument("--digitalmodel", required=True, type=Path, help="digitalmodel checkout")
     ap.add_argument("--allow-dirty", action="store_true", help="for local experiments only")
     ap.add_argument("--tool", action="append", help="regenerate only this tool (repeatable)")
+    ap.add_argument("--draft", action="store_true", help="read and write only drafts/ fixtures for an unmerged engine")
     args = ap.parse_args(argv)
+    cases_dir = CASES_DIR / "drafts" if args.draft else CASES_DIR
+    out_dir = OUT_DIR / "drafts" if args.draft else OUT_DIR
 
     repo = args.digitalmodel.resolve()
     if git(repo, "status", "--porcelain", "--untracked-files=no") and not args.allow_dirty:
@@ -119,10 +122,10 @@ def main(argv=None):
 
     header = json.loads((CASES_DIR / HEADER).read_text())
     wanted = set(args.tool or [])
-    case_files = sorted(p for p in CASES_DIR.glob("*.json") if p.name != HEADER)
+    case_files = sorted(p for p in cases_dir.glob("*.json") if p.name != HEADER)
     known = {p.stem for p in case_files}
     if wanted - known:
-        sys.exit(f"no cases for {sorted(wanted - known)} in {CASES_DIR.relative_to(ROOT)}")
+        sys.exit(f"no cases for {sorted(wanted - known)} in {cases_dir.relative_to(ROOT)}")
     digitalmodel_block = {
         "repository": "https://github.com/vamseeachanta/digitalmodel",
         "commit": commit,
@@ -157,11 +160,12 @@ def main(argv=None):
         for key in ("not_compared", "known_drift"):
             if key in entry:
                 doc[key] = entry[key]
-        (OUT_DIR / f"{tool}.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+        output = out_dir / f"{tool}.json"
+        output.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
         written += 1
-        print(f"wrote tests/parity/mcp-parity/{tool}.json: {len(cases)} cases")
+        print(f"wrote {output.relative_to(ROOT)}: {len(cases)} cases")
 
-    if not wanted:
+    if not wanted and not args.draft:
         out_header = {
             "about": header["about"],
             "generator": "scripts/mcp-parity/generate.py",

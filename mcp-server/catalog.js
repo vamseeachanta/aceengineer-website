@@ -31,6 +31,10 @@ function loadTools(dir = TOOLS_DIR) {
     .sort()
     .map(file => require(path.join(dir, file)))
     .filter(mod => mod && typeof mod.name === 'string' && typeof mod.compute === 'function');
+  // Drafts depend on unmerged engine code. Only an explicit server-side opt-in lists or calls them.
+  if (dir === TOOLS_DIR && process.env.MCP_DRAFT_TOOLS === '1') {
+    tools.push(...loadTools(path.join(__dirname, 'drafts')));
+  }
   const seen = new Set();
   for (const tool of tools) {
     if (seen.has(tool.name)) throw new Error(`Duplicate MCP tool name ${tool.name}`);

@@ -1,0 +1,122 @@
+{
+ "tool": "drift_to_hazard",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "97f6c5e7e9bf3afb08e83b1afb46a57dbc4a83d4",
+  "commit_is_origin_main": false,
+  "generated": "2026-12-20",
+  "python": "3.12.15"
+ },
+ "ported_from": [
+  "digitalmodel.tug.jackup_wet_tow.drift_to_hazard"
+ ],
+ "outputs": {
+  "east_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "Floating-point vector arithmetic and angle conversion. Nulls match exactly."
+  },
+  "north_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "Floating-point vector arithmetic and angle conversion. Nulls match exactly."
+  },
+  "speed_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "Floating-point vector arithmetic and angle conversion. Nulls match exactly."
+  },
+  "bearing_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "Floating-point vector arithmetic and angle conversion. Nulls match exactly."
+  },
+  "hazard_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "Floating-point vector arithmetic and angle conversion. Nulls match exactly."
+  }
+ },
+ "cases": [
+  {
+   "label": "East, all contributions aligned",
+   "arguments": {
+    "current_east_m_s": 0.5,
+    "current_north_m_s": 0,
+    "wind_east_m_s": 15,
+    "wind_north_m_s": 0,
+    "wind_drift_factor": 0.02,
+    "wave_east_m_s": 0.2,
+    "wave_north_m_s": 0,
+    "hazard_distance_m": 1800
+   },
+   "expected": {
+    "east_m_s": 1.0,
+    "north_m_s": 0.0,
+    "speed_m_s": 1.0,
+    "bearing_deg": 90.0,
+    "hazard_min": 30.0
+   }
+  },
+  {
+   "label": "West, current exceeds wind drift",
+   "arguments": {
+    "current_east_m_s": -0.75,
+    "current_north_m_s": 0,
+    "wind_east_m_s": 10,
+    "wind_north_m_s": 0,
+    "wind_drift_factor": 0.025,
+    "wave_east_m_s": 0,
+    "wave_north_m_s": 0,
+    "hazard_distance_m": 300
+   },
+   "expected": {
+    "east_m_s": -0.5,
+    "north_m_s": 0.0,
+    "speed_m_s": 0.5,
+    "bearing_deg": 270.0,
+    "hazard_min": 10.0
+   }
+  },
+  {
+   "label": "Cancellation",
+   "arguments": {
+    "current_east_m_s": 0,
+    "current_north_m_s": 0.5,
+    "wind_east_m_s": 0,
+    "wind_north_m_s": -10,
+    "wind_drift_factor": 0.025,
+    "wave_east_m_s": 0,
+    "wave_north_m_s": -0.25,
+    "hazard_distance_m": 600
+   },
+   "expected": {
+    "east_m_s": 0.0,
+    "north_m_s": 0.0,
+    "speed_m_s": 0.0,
+    "bearing_deg": null,
+    "hazard_min": null
+   }
+  },
+  {
+   "label": "Northwest, three-four-five triangle",
+   "arguments": {
+    "current_east_m_s": -0.5,
+    "current_north_m_s": 0.25,
+    "wind_east_m_s": 10,
+    "wind_north_m_s": 5,
+    "wind_drift_factor": 0.02,
+    "wave_east_m_s": 0,
+    "wave_north_m_s": 0.05,
+    "hazard_distance_m": 900
+   },
+   "expected": {
+    "east_m_s": -0.3,
+    "north_m_s": 0.39999999999999997,
+    "speed_m_s": 0.49999999999999994,
+    "bearing_deg": 323.13010235415595,
+    "hazard_min": 30.000000000000004
+   }
+  }
+ ]
+}

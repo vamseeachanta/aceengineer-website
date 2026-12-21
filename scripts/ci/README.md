@@ -1,8 +1,27 @@
 # Main health and workflow times
 
-Main already had independent runs. The deployed endpoint can fail even when the proposed code passes. The hook refreshed production without running the test suite nightly. Three jobs built separate copies and Jest built again. The jobs now share one offline build. The existing nightly schedule also runs CI. Changes to the damping page or its generator require reproducible public inputs. The LNG article test already checks its generated blocks.
+The PR target is two minutes. Visual regression and two Jest jobs run in parallel after one offline build. Python, docs, registry, claims and SEO checks use the same artifact. MCP parity runs independently. The nightly rebuild calls the same workflow. Changes to the damping page or its generator require reproducible public inputs.
 
-Expect about 2–3 minutes per PR or nightly check. Artifact transfer and the browser job can dominate elapsed time. The live check retains its retry on the scheduled run.
+## Test selection
+
+Jest discovers files from the normal project configuration. Each runner assigns the longest remaining file to the job with the lowest total duration. New files get one second until measured. The CI configuration skips only the local build prerequisite.
+
+`jest-times.json` records milliseconds for 104 files at `4bb065f`. Timings come from a local three-worker run and, for the nine slow files timed in [the hosted Jest log](https://github.com/vamseeachanta/aceengineer-website/actions/runs/50661430119/job/156325054877), from that log. To refresh, run `npm test -- --maxWorkers=3 --json --outputFile="$TMPDIR/jest.json"`. For each passing suite in `testResults`, use its repository-relative name and subtract `startTime` from `endTime`. Keep absolute paths and raw results out of Git.
+
+On PRs, compare the merge commit with its base, including both names of renamed files. `tests/visual/selection.js` maps changes to the screenshot pages. Shared or unknown inputs select all pages. A missing diff runs the full suite. Navigation, chart, newsletter, theme and focused contrast checks run on every PR. Main, nightly and manual runs also compare all baselines and crawl every built page for link contrast. Editing the contrast test or its baseline runs the crawl on the PR too.
+
+## Paired local runs on 20 December 2026
+
+Each comparison used the same offline build, Node 26, three workers per Jest process and fresh caches. Seconds include startup. The two jobs ran concurrently, so the slower job determines elapsed time.
+
+| Commit | Passing suites | One job (s) | Job 1 (s) | Job 2 (s) |
+|---|---:|---:|---:|---:|
+| `c96635a` | 101 | 56.2 | 49.9 | 26.7 |
+| `4bb065f` | 102 | 68.2 | 52.2 | 30.4 |
+
+The local environment blocked subprocess or socket operations in 12 suites. Both timings exclude those suites. CI includes them. Jest discovery verified all 113 and 114 files respectively, with no duplicates. Playwright listed 46 checks for each PR diff and 140 for each full run. Neither diff touched a screenshot page. Browser and end-to-end timings require hosted runs.
+
+## Main health
 
 Run `python3.12 scripts/ci/main_health.py` with GitHub CLI access. The command prints one JSON record. Exit 0 requires successful push workflows at the current main commit and a successful scheduled run started within 36 hours. This allows 12 hours for scheduling delays. Exit 1 includes incomplete checks and lookup errors. Both normal and `--dry-run` modes are read-only. The log lists test identifiers found in failed job logs, which can be incomplete after a timeout or log expiry. The nightly commit may differ from the current commit.
 

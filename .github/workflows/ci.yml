@@ -84,7 +84,11 @@ jobs:
   javascript:
     needs: build
     timeout-minutes: 15
-    name: Build and JS tests
+    name: Jest ${{ matrix.shard }}/${{ strategy.job-total }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     runs-on: ubuntu-latest
 
     steps:
@@ -108,43 +112,16 @@ jobs:
           name: site
           path: dist
 
-      # C7 going-forward gate (#54): the registry must be structurally valid AND true
-      # against Hugging Face — every live capability's dataset/config/columns resolve, no
-      # withheld column is surfaced. Genuine "not found" fails here; a transient HF outage
-      # only warns (see scripts/verify-capabilities-online.js), so this never flakes a PR.
-      - name: Validate capabilities registry (schema + live HF resolution)
-        run: npm run validate:registry
-
-      - name: Check public claim boundaries
-        run: npm run test:claims
-
       - name: Set up uv for the metadata audit
         uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           version: "0.11.28"
 
-      - name: Audit built-page SEO metadata
-        run: uv run --no-project python scripts/seo/audit.py --check
-
       - name: Run Jest suite
-        # The metadata test keeps every built page parsed in memory (1.9 GB at 190 pages).
-        # Node's default limit is about 2 GB, so it ran out on some runs.
-        # Parallel workers: 53 s instead of 115 s on 4 cores, peak 8.3 GB of the runner's 16 GB.
         env:
+          # The metadata test holds all parsed pages in memory.
           NODE_OPTIONS: --max-old-space-size=6144
-        # The local Jest prerequisite runs npm run build. CI already did
-        # that once, with full history and the same offline inputs.
-        run: |
-          config=$(uv run --no-project python - <<'PY'
-          import json
-          from pathlib import Path
-          config = json.loads(Path("package.json").read_text())["jest"]
-          if config.pop("globalSetup") != "<rootDir>/tests/setup/build.js":
-              raise SystemExit("Review the new Jest prerequisite before reusing dist")
-          print(json.dumps(config))
-          PY
-          )
-          npm test -- --config "$config"
+        run: npm test -- --config scripts/ci/jest.config.cjs --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
   python:
     needs: build
@@ -184,6 +161,19 @@ jobs:
         with:
           version: "0.11.28"
 
+      # C7 going-forward gate (#54): the registry must be structurally valid AND true
+      # against Hugging Face — every live capability's dataset/config/columns resolve, no
+      # withheld column is surfaced. Genuine "not found" fails here; a transient HF outage
+      # only warns (see scripts/verify-capabilities-online.js), so this never flakes a PR.
+      - name: Validate capabilities registry (schema + live HF resolution)
+        run: npm run validate:registry
+
+      - name: Check public claim boundaries
+        run: npm run test:claims
+
+      - name: Audit built-page SEO metadata
+        run: uv run --no-project python scripts/seo/audit.py --check
+
       - name: Install Python dependencies
         run: uv sync --extra dev
 
@@ -205,6 +195,7 @@ jobs:
         run: uv run pytest tests/python tests/docs
 
   visual:
+    # The nightly workflow calls CI too. Only PR merge commits use a diff.
     needs: build
     timeout-minutes: 15
     # Visual-regression suite (#101). DELIBERATELY non-blocking while the suite earns
@@ -224,6 +215,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -241,7 +233,20 @@ jobs:
           path: dist
 
       - name: Run visual regression suite
-        run: npm run test:visual
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # The PR merge commit has the base as its first parent. Include
+          # both sides of renames. Missing history runs the full suite.
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ -n "$BASE" ]; then
+            if git -c safe.directory="$GITHUB_WORKSPACE" diff --name-only --no-renames -z \
+                "$BASE" HEAD -- > "$RUNNER_TEMP/visual-files"; then
+              export VISUAL_CHANGED_FILES="$RUNNER_TEMP/visual-files"
+            else
+              echo "::warning::Cannot read PR diff, checking all visual baselines"
+            fi
+          fi
+          npm run test:visual
 
       - name: Upload diffs and report
         # `always()` matters: the artifact is the only way to see what changed, and it

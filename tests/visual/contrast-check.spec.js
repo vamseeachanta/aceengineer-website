@@ -93,7 +93,10 @@ const PAGES = walk(DIST);
 
 test.setTimeout(180_000);
 
-test('content links meet WCAG AA on every built page', async ({ page }) => {
+// Main and the nightly workflow crawl every page in both viewports.
+const changes = require('./selection').changedFiles();
+const runCrawl = !changes || changes.some(file => file.startsWith('tests/visual/contrast-'));
+if (runCrawl) test('content links meet WCAG AA on every built page', async ({ page }) => {
   const failures = [];
   let indeterminate = 0;
   for (const p of PAGES) {

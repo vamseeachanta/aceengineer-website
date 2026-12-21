@@ -39,3 +39,22 @@ Sampled up to 30 latest runs per workflow with `gh api repos/{owner}/{repo}/acti
 For pull requests alone, `ci.yml` finished 22 runs with a median of 149 seconds and a maximum of 249 seconds.
 
 [Reusable workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations) set timeouts on each executing job.
+
+## Touched-module PR gate
+
+`fast_gate.py` compares the PR merge commit to its base with NUL-separated paths
+and both sides of renames. Reviewed routes cover competitor analysis, content
+sync, SEO audit/config and the NPV engine (including browser/render/parity tests).
+Direct Python/Jest test edits run those tests. Each selective run adds routing
+and theme smoke tests; MCP parity, build, registry, claims and SEO checks remain
+unconditional. Jest retains the duration-balanced shards from #488.
+
+Shared inputs, unreviewed modules, deleted paths and missing history run both
+full suites. Add an explicit route and regression coverage when extending the
+map: import-only discovery misses filesystem reads and browser-loaded scripts.
+Main, nightly and manual runs always select the full suites. PR cancellation is
+inherited from #488. npm uses package-lock.json; uv uses uv.lock and frozen sync.
+No new cache of generated build output or installed dependencies is introduced.
+
+Inspect a run with `python scripts/ci/fast_gate.py python --dry-run` (or `jest`).
+Only `GITHUB_EVENT_NAME=pull_request` with a resolvable `BASE` enables selection.

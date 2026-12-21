@@ -7,6 +7,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { readEnvelope, provisionalProblem, verifyRecord } = require('./mcp-review');
+const { reportStamp } = require('../mcp-server/digest');
 const { loadTools } = require('../mcp-server/catalog');
 const { CHECK_UNITS, WITHHELD_WARNING } = require('../mcp-server/unit-check');
 const labels = require('./mcp/report-labels');
@@ -189,7 +190,39 @@ function comparison(keys, items, headings) {
   }), headings);
 }
 
+// This draft uses the same quantity names in both unit systems. Read units from the saved case.
+function pumpTables(inputs, r) {
+  const { pump, volume_per_stroke, spm, sections, surface_volume } = inputs.field || inputs.si;
+  const [diameter, length] = inputs.field ? ['in', 'ft'] : ['mm', 'm'];
+  const v = r.volume_unit;
+  const row = (name, symbol, value, unit) => [name, symbol, number(value, true), unit];
+  const given = pump ? [
+    ['Pump type', '—', pump.kind, '—'],
+    row('Liner bore', 'D', pump.liner, diameter),
+    row('Stroke', 'S', pump.stroke, diameter),
+    row('Volumetric efficiency', 'η', pump.efficiency, '1'),
+  ] : [row('Known delivery', 'V_s', volume_per_stroke, r.volume_per_stroke_unit)];
+  if (pump?.kind === 'duplex') given.push(row('Rod diameter', 'd', pump.rod_diameter, diameter));
+  given.push(row('Stroke rate', 'N', spm, 'strokes/min'), row('Active surface volume', 'V_surf', surface_volume, v));
+  const results = [
+    row('Delivery', 'V_s', r.volume_per_stroke, r.volume_per_stroke_unit),
+    row('Flow', 'Q', r.flow_rate, r.flow_rate_unit),
+    row('Gross hole', 'V_h', r.hole_volume, v),
+    row('Pipe bore', 'V_p', r.pipe_volume, v),
+    row('Annulus', 'V_a', r.annular_volume, v),
+    row('Open-end displacement', 'V_o', r.open_end_displacement, v),
+    row('Closed-end displacement', 'V_c', r.closed_end_displacement, v),
+    row('Active system', 'V_t', r.total_volume, v),
+  ];
+  return '<div class="pair">' + section('Inputs supplied by the user', table(given)) + section('Results', table(results)) + '</div>'
+    + series('Well sections', ['Section', `Length (${length})`, `Hole (${diameter})`, `OD (${diameter})`, `ID (${diameter})`, 'Washout factor'],
+      sections.map((s, i) => [i + 1, s.length, s.hole_diameter, s.pipe_od, s.pipe_id, s.washout_factor]))
+    + series(`Capacities and displacements (${r.capacity_unit})`, ['Section', 'Hole', 'Pipe bore', 'Annulus', 'Open end', 'Closed end'],
+      r.section_capacities.map((s, i) => [i + 1, ...[s.hole, s.pipe, s.annulus, s.open_end, s.closed_end].map(x => number(x, true))]));
+}
+
 function calculation({ tool, inputs: { code_values, ...inputs }, result, pass }) {
+  if (tool === 'pump_output_and_system_volumes') return pumpTables(inputs, result);
   let given = inputs;
   let totals = result;
   let detail = '';
@@ -336,11 +369,11 @@ function renderReport(text, options = {}) {
   const title = catalog.get(tool).title
     .replace(/ \((?:DNV-[^)]+|API RP 1111|PIANC WG33|static equilibrium)\)$/, '');
   const stamp = `<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft calculation report</span>
-    <span>${escape(review.digest.slice(7, 19))}</span><span>${escape(review.status)}</span></div>`;
+    <span>${escape(reportStamp(review))}</span><span>${escape(review.status)}</span></div>`;
   const compact = e.inputs.code_values || ['sn_fatigue_life', 'pipe_wall_thickness', 'cost_scope_crosscheck', 'semisub_stability'].includes(tool) || e.warnings.length > 1;
   const plots = figures(e, catalog.get(tool), codeProblem(saved, savedSourceDigest(text), options.local || localCode()));
   // Running footer on paper: the digest prefix and the page count. Only fixed words and hexadecimal digits reach the CSS string.
-  const footer = `AceEngineer draft calculation report · ${review.status} · ${review.digest.slice(7, 19)}`.replace(/[^\w ·.-]/g, '');
+  const footer = `AceEngineer draft calculation report · ${review.status} · ${reportStamp(review)}`.replace(/[^\w ·.-]/g, '');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -364,7 +397,7 @@ ${summary(e, answer(e), plots)}
 ${basis(e)}
 <p class="notice">${escape(e.notice)} AceEngineer does not certify this result.</p>
 ${suppliedNotice(e)}
-${plots.html}
+${e.sensitivity ? '<p>' + escape(e.sensitivity) + '</p>' : ''}${plots.html}
 ${calculation(e)}
 ${e.warnings.length ? section('Warnings', list(e.warnings)) : '<p class="warnings">No additional warnings.</p>'}
 </article>

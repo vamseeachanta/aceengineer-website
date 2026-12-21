@@ -20,7 +20,7 @@ const { LIMIT_NOTE } = require('./limits');
 const { applyUnitCheck, refusalAdvice, declaredUnit } = require('./unit-check');
 const { codeValuesProblem, outcomeWithCodeValues } = require('./code-values');
 const access = require('./access');
-const { sha256Of, provisionalReview } = require('./digest');
+const { sha256Of, provisionalReview, reportStamp } = require('./digest');
 const { loadTools } = require('./catalog');
 
 // The catalog sets tool order. Each module supplies its description and schema.
@@ -92,6 +92,7 @@ function buildEnvelope(tool, args, outcome, env) {
     notice: NOTICE,
     tool: tool.name,
     result: outcome.result,
+    ...(outcome.sensitivity && { sensitivity: outcome.sensitivity }),
     warnings: outcome.warnings,
     method: {
       description: outcome.method,
@@ -264,10 +265,18 @@ function callTool(params, ctx) {
     }
     const outcome = args.code_values ? outcomeWithCodeValues(tool, args) : applyUnitCheck(tool, args, tool.compute(args));
     const envelope = buildEnvelope(tool, args, outcome, ctx.env);
+    const content = [{ type: 'text', text: JSON.stringify(envelope) }];
+    if (tool.reportReference) {
+      // Keep the report reference outside its own digest.
+      content.push({
+        type: 'text',
+        text: `Draft calculation report reference ${reportStamp(envelope.review)}. Save this reply to render the report locally.`,
+      });
+    }
     status = 'ok';
     return {
       result: {
-        content: [{ type: 'text', text: JSON.stringify(envelope) }],
+        content,
         structuredContent: envelope,
         isError: false,
       },

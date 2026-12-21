@@ -1,0 +1,244 @@
+{
+ "tool": "pump_output_and_system_volumes",
+ "ported_from": [
+  "digitalmodel.well.drilling.rig_calcs.pump_output",
+  "digitalmodel.well.drilling.rig_calcs.flow_from_spm",
+  "digitalmodel.well.drilling.rig_calcs.system_volumes",
+  "digitalmodel.well.drilling.rig_calcs.open_hole_capacity",
+  "digitalmodel.well.drilling.rig_calcs.pipe_capacity",
+  "digitalmodel.well.drilling.rig_calcs.annular_capacity",
+  "digitalmodel.well.drilling.rig_calcs.pipe_displacement"
+ ],
+ "outputs": {
+  "volume_per_stroke": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "flow_rate": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "hole_volume": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "pipe_volume": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "annular_volume": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "open_end_displacement": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "closed_end_displacement": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "total_volume": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "volume_unit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "Exact unit label."
+  },
+  "volume_per_stroke_unit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "Exact unit label."
+  },
+  "flow_rate_unit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "Exact unit label."
+  },
+  "capacity_unit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "Exact unit label."
+  },
+  "section_capacities[].hole": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "section_capacities[].pipe": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "section_capacities[].annulus": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "section_capacities[].open_end": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "section_capacities[].closed_end": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  }
+ },
+ "cases": [
+  {
+   "label": "Field triplex, two sections and gross washout",
+   "arguments": {
+    "field": {
+     "pump": {
+      "kind": "triplex",
+      "liner": 6,
+      "stroke": 12,
+      "efficiency": 0.9
+     },
+     "spm": 100,
+     "sections": [
+      {
+       "length": 100,
+       "hole_diameter": 10,
+       "pipe_od": 5,
+       "pipe_id": 4,
+       "washout_factor": 1
+      },
+      {
+       "length": 50,
+       "hole_diameter": 8,
+       "pipe_od": 6,
+       "pipe_id": 2,
+       "washout_factor": 1.125
+      }
+     ],
+     "surface_volume": 20
+    }
+   }
+  },
+  {
+   "label": "SI duplex, rod displacement on the return stroke",
+   "arguments": {
+    "si": {
+     "pump": {
+      "kind": "duplex",
+      "liner": 200,
+      "stroke": 300,
+      "efficiency": 0.8,
+      "rod_diameter": 100
+     },
+     "spm": 50,
+     "sections": [
+      {
+       "length": 100,
+       "hole_diameter": 200,
+       "pipe_od": 100,
+       "pipe_id": 80,
+       "washout_factor": 1.2
+      }
+     ],
+     "surface_volume": 3
+    }
+   }
+  },
+  {
+   "label": "Field measured delivery, gauge hole",
+   "arguments": {
+    "field": {
+     "volume_per_stroke": 0.1,
+     "spm": 50,
+     "sections": [
+      {
+       "length": 100,
+       "hole_diameter": 10,
+       "pipe_od": 5,
+       "pipe_id": 4,
+       "washout_factor": 1
+      }
+     ],
+     "surface_volume": 0
+    }
+   }
+  },
+  {
+   "label": "SI measured delivery, stopped pump",
+   "arguments": {
+    "si": {
+     "volume_per_stroke": 0.01,
+     "spm": 0,
+     "sections": [
+      {
+       "length": 100,
+       "hole_diameter": 200,
+       "pipe_od": 100,
+       "pipe_id": 80,
+       "washout_factor": 1
+      }
+     ],
+     "surface_volume": 0
+    }
+   }
+  },
+  {
+   "label": "Field duplex, stopped pump",
+   "arguments": {
+    "field": {
+     "pump": {
+      "kind": "duplex",
+      "liner": 6,
+      "stroke": 12,
+      "efficiency": 0.9,
+      "rod_diameter": 2
+     },
+     "spm": 0,
+     "sections": [
+      {
+       "length": 50,
+       "hole_diameter": 8,
+       "pipe_od": 6,
+       "pipe_id": 2,
+       "washout_factor": 1.125
+      }
+     ],
+     "surface_volume": 8
+    }
+   }
+  },
+  {
+   "label": "SI triplex, ideal efficiency",
+   "arguments": {
+    "si": {
+     "pump": {
+      "kind": "triplex",
+      "liner": 200,
+      "stroke": 300,
+      "efficiency": 1
+     },
+     "spm": 50,
+     "sections": [
+      {
+       "length": 100,
+       "hole_diameter": 200,
+       "pipe_od": 100,
+       "pipe_id": 80,
+       "washout_factor": 1.2
+      }
+     ],
+     "surface_volume": 0
+    }
+   }
+  }
+ ]
+}

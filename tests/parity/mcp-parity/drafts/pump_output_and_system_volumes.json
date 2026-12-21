@@ -1,0 +1,370 @@
+{
+ "tool": "pump_output_and_system_volumes",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "59d4a817607bc91fb3e852a58356cd2cd69dc93b",
+  "commit_is_origin_main": false,
+  "generated": "2026-12-20",
+  "python": "3.12.16"
+ },
+ "ported_from": [
+  "digitalmodel.well.drilling.rig_calcs.pump_output",
+  "digitalmodel.well.drilling.rig_calcs.flow_from_spm",
+  "digitalmodel.well.drilling.rig_calcs.system_volumes",
+  "digitalmodel.well.drilling.rig_calcs.open_hole_capacity",
+  "digitalmodel.well.drilling.rig_calcs.pipe_capacity",
+  "digitalmodel.well.drilling.rig_calcs.annular_capacity",
+  "digitalmodel.well.drilling.rig_calcs.pipe_displacement"
+ ],
+ "outputs": {
+  "volume_per_stroke": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "flow_rate": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "hole_volume": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "pipe_volume": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "annular_volume": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "open_end_displacement": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "closed_end_displacement": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "total_volume": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "volume_unit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "Exact unit label."
+  },
+  "volume_per_stroke_unit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "Exact unit label."
+  },
+  "flow_rate_unit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "Exact unit label."
+  },
+  "capacity_unit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "Exact unit label."
+  },
+  "section_capacities[].hole": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "section_capacities[].pipe": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "section_capacities[].annulus": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "section_capacities[].open_end": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  },
+  "section_capacities[].closed_end": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Circular areas, unit conversions and sums over measured intervals."
+  }
+ },
+ "cases": [
+  {
+   "label": "Field triplex, two sections and gross washout",
+   "arguments": {
+    "field": {
+     "pump": {
+      "kind": "triplex",
+      "liner": 6,
+      "stroke": 12,
+      "efficiency": 0.9
+     },
+     "spm": 100,
+     "sections": [
+      {
+       "length": 100,
+       "hole_diameter": 10,
+       "pipe_od": 5,
+       "pipe_id": 4,
+       "washout_factor": 1
+      },
+      {
+       "length": 50,
+       "hole_diameter": 8,
+       "pipe_od": 6,
+       "pipe_id": 2,
+       "washout_factor": 1.125
+      }
+     ],
+     "surface_volume": 20
+    }
+   },
+   "expected": {
+    "volume_per_stroke": 0.09442263634165983,
+    "flow_rate": 396.57507263497126,
+    "hole_volume": 13.211397677433888,
+    "pipe_volume": 1.7485673396603674,
+    "annular_volume": 9.034264588245232,
+    "open_end_displacement": 2.428565749528288,
+    "closed_end_displacement": 4.177133089188656,
+    "total_volume": 30.782831927905598,
+    "volume_unit": "bbl",
+    "volume_per_stroke_unit": "bbl/stroke",
+    "flow_rate_unit": "US gal/min",
+    "capacity_unit": "bbl/ft",
+    "section_capacities[0].hole": 0.09714262998113152,
+    "section_capacities[0].pipe": 0.015542820796981043,
+    "section_capacities[0].annulus": 0.07285697248584865,
+    "section_capacities[0].open_end": 0.008742836698301837,
+    "section_capacities[0].closed_end": 0.02428565749528288,
+    "section_capacities[1].hole": 0.0699426935864147,
+    "section_capacities[1].pipe": 0.0038857051992452606,
+    "section_capacities[1].annulus": 0.03497134679320735,
+    "section_capacities[1].open_end": 0.031085641593962085,
+    "section_capacities[1].closed_end": 0.03497134679320735
+   }
+  },
+  {
+   "label": "SI duplex, rod displacement on the return stroke",
+   "arguments": {
+    "si": {
+     "pump": {
+      "kind": "duplex",
+      "liner": 200,
+      "stroke": 300,
+      "efficiency": 0.8,
+      "rod_diameter": 100
+     },
+     "spm": 50,
+     "sections": [
+      {
+       "length": 100,
+       "hole_diameter": 200,
+       "pipe_od": 100,
+       "pipe_id": 80,
+       "washout_factor": 1.2
+      }
+     ],
+     "surface_volume": 3
+    }
+   },
+   "expected": {
+    "volume_per_stroke": 0.026389378290154263,
+    "flow_rate": 1319.4689145077132,
+    "hole_volume": 3.7699111843077517,
+    "pipe_volume": 0.5026548245743669,
+    "annular_volume": 2.984513020910303,
+    "open_end_displacement": 0.2827433388230814,
+    "closed_end_displacement": 0.7853981633974483,
+    "total_volume": 6.48716784548467,
+    "volume_unit": "m³",
+    "volume_per_stroke_unit": "m³/stroke",
+    "flow_rate_unit": "L/min",
+    "capacity_unit": "m³/m",
+    "section_capacities[0].hole": 0.03769911184307752,
+    "section_capacities[0].pipe": 0.005026548245743669,
+    "section_capacities[0].annulus": 0.02984513020910303,
+    "section_capacities[0].open_end": 0.0028274333882308137,
+    "section_capacities[0].closed_end": 0.007853981633974483
+   }
+  },
+  {
+   "label": "Field measured delivery, gauge hole",
+   "arguments": {
+    "field": {
+     "volume_per_stroke": 0.1,
+     "spm": 50,
+     "sections": [
+      {
+       "length": 100,
+       "hole_diameter": 10,
+       "pipe_od": 5,
+       "pipe_id": 4,
+       "washout_factor": 1
+      }
+     ],
+     "surface_volume": 0
+    }
+   },
+   "expected": {
+    "volume_per_stroke": 0.1,
+    "flow_rate": 210.0,
+    "hole_volume": 9.714262998113153,
+    "pipe_volume": 1.5542820796981043,
+    "annular_volume": 7.285697248584865,
+    "open_end_displacement": 0.8742836698301837,
+    "closed_end_displacement": 2.428565749528288,
+    "total_volume": 8.839979328282968,
+    "volume_unit": "bbl",
+    "volume_per_stroke_unit": "bbl/stroke",
+    "flow_rate_unit": "US gal/min",
+    "capacity_unit": "bbl/ft",
+    "section_capacities[0].hole": 0.09714262998113152,
+    "section_capacities[0].pipe": 0.015542820796981043,
+    "section_capacities[0].annulus": 0.07285697248584865,
+    "section_capacities[0].open_end": 0.008742836698301837,
+    "section_capacities[0].closed_end": 0.02428565749528288
+   }
+  },
+  {
+   "label": "SI measured delivery, stopped pump",
+   "arguments": {
+    "si": {
+     "volume_per_stroke": 0.01,
+     "spm": 0,
+     "sections": [
+      {
+       "length": 100,
+       "hole_diameter": 200,
+       "pipe_od": 100,
+       "pipe_id": 80,
+       "washout_factor": 1
+      }
+     ],
+     "surface_volume": 0
+    }
+   },
+   "expected": {
+    "volume_per_stroke": 0.01,
+    "flow_rate": 0.0,
+    "hole_volume": 3.141592653589793,
+    "pipe_volume": 0.5026548245743669,
+    "annular_volume": 2.356194490192345,
+    "open_end_displacement": 0.2827433388230814,
+    "closed_end_displacement": 0.7853981633974483,
+    "total_volume": 2.8588493147667116,
+    "volume_unit": "m³",
+    "volume_per_stroke_unit": "m³/stroke",
+    "flow_rate_unit": "L/min",
+    "capacity_unit": "m³/m",
+    "section_capacities[0].hole": 0.031415926535897934,
+    "section_capacities[0].pipe": 0.005026548245743669,
+    "section_capacities[0].annulus": 0.023561944901923447,
+    "section_capacities[0].open_end": 0.0028274333882308137,
+    "section_capacities[0].closed_end": 0.007853981633974483
+   }
+  },
+  {
+   "label": "Field duplex, stopped pump",
+   "arguments": {
+    "field": {
+     "pump": {
+      "kind": "duplex",
+      "liner": 6,
+      "stroke": 12,
+      "efficiency": 0.9,
+      "rod_diameter": 2
+     },
+     "spm": 0,
+     "sections": [
+      {
+       "length": 50,
+       "hole_diameter": 8,
+       "pipe_od": 6,
+       "pipe_id": 2,
+       "washout_factor": 1.125
+      }
+     ],
+     "surface_volume": 8
+    }
+   },
+   "expected": {
+    "volume_per_stroke": 0.11890257909690499,
+    "flow_rate": 0.0,
+    "hole_volume": 3.4971346793207347,
+    "pipe_volume": 0.19428525996226303,
+    "annular_volume": 1.7485673396603674,
+    "open_end_displacement": 1.5542820796981043,
+    "closed_end_displacement": 1.7485673396603674,
+    "total_volume": 9.942852599622631,
+    "volume_unit": "bbl",
+    "volume_per_stroke_unit": "bbl/stroke",
+    "flow_rate_unit": "US gal/min",
+    "capacity_unit": "bbl/ft",
+    "section_capacities[0].hole": 0.0699426935864147,
+    "section_capacities[0].pipe": 0.0038857051992452606,
+    "section_capacities[0].annulus": 0.03497134679320735,
+    "section_capacities[0].open_end": 0.031085641593962085,
+    "section_capacities[0].closed_end": 0.03497134679320735
+   }
+  },
+  {
+   "label": "SI triplex, ideal efficiency",
+   "arguments": {
+    "si": {
+     "pump": {
+      "kind": "triplex",
+      "liner": 200,
+      "stroke": 300,
+      "efficiency": 1
+     },
+     "spm": 50,
+     "sections": [
+      {
+       "length": 100,
+       "hole_diameter": 200,
+       "pipe_od": 100,
+       "pipe_id": 80,
+       "washout_factor": 1.2
+      }
+     ],
+     "surface_volume": 0
+    }
+   },
+   "expected": {
+    "volume_per_stroke": 0.028274333882308142,
+    "flow_rate": 1413.716694115407,
+    "hole_volume": 3.7699111843077517,
+    "pipe_volume": 0.5026548245743669,
+    "annular_volume": 2.984513020910303,
+    "open_end_displacement": 0.2827433388230814,
+    "closed_end_displacement": 0.7853981633974483,
+    "total_volume": 3.48716784548467,
+    "volume_unit": "m³",
+    "volume_per_stroke_unit": "m³/stroke",
+    "flow_rate_unit": "L/min",
+    "capacity_unit": "m³/m",
+    "section_capacities[0].hole": 0.03769911184307752,
+    "section_capacities[0].pipe": 0.005026548245743669,
+    "section_capacities[0].annulus": 0.02984513020910303,
+    "section_capacities[0].open_end": 0.0028274333882308137,
+    "section_capacities[0].closed_end": 0.007853981633974483
+   }
+  }
+ ]
+}

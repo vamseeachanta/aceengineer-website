@@ -97,7 +97,7 @@ function sweepData(entry, toolDef, e) {
     return { none: `The tool refuses the inputs around the checked ${lower(axis.name)}, so no curve is drawn.` };
   }
   if (!Number.isFinite(e.result[yKey])) return { none: 'The saved result has no value to mark on a curve.' };
-  const [yName, , yUnit] = labels[yKey];
+  const [yName, , yUnit] = spec.yLabel ? spec.yLabel(i) : labels[yKey];
   const line = spec.line && points.some(p => p.line !== undefined) && {
     name: spec.line.name || labels[lineKey][0], unit: spec.line.unit || labels[lineKey][2],
   };

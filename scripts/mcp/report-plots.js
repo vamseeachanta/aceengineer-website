@@ -13,6 +13,7 @@
 //   input       the varied input; x name and unit come from report-labels.
 //   span        [low, high] multiples of the checked value, or range [low, high].
 //   y           the plotted result key, or (i) => key.
+//   yLabel      optional (i) => [name, symbol, unit] when units depend on the input group.
 //   line        optional { key } or { name, unit, value(i, r) } drawn as a limit line.
 //   scale, unit optional display conversion of the varied input (m → mm); xName replaces its label.
 //   vary, base  optional custom variation for inputs that are not one number.
@@ -371,3 +372,17 @@ module.exports = {
     sweep: { input: 'discount_rate_percent', span: [0, 2], y: 'npv', absent: 'The checked case has no discount rate, so no curve is drawn.' },
   },
 };
+
+if (process.env.MCP_DRAFT_TOOLS === '1') {
+  module.exports.pump_output_and_system_volumes = {
+    checked: i => `Pump delivery and active volume at ${n((i.field || i.si).spm)} strokes/min`,
+    still: 'the pump calibration, hole sizes and active surface inventory',
+    limit: { none: NO_DESIGN_LIMIT },
+    sweep: {
+      input: 'spm', xName: 'Stroke rate', unit: 'strokes/min', span: [0.9, 1.1],
+      base: i => (i.field || i.si).spm,
+      vary: (i, spm) => i.field ? { field: { ...i.field, spm } } : { si: { ...i.si, spm } },
+      y: 'flow_rate', yLabel: i => ['Pump flow', 'Q', i.field ? 'US gal/min' : 'L/min'],
+    },
+  };
+}

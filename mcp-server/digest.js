@@ -35,6 +35,11 @@ function toolVersion(code) {
   return code.commit ? `${version}+${code.commit.slice(0, 7)}` : version;
 }
 
+/** The printed report stamp uses the first 12 hexadecimal digits of the result digest. */
+function reportStamp(review) {
+  return review.digest.slice(7, 19);
+}
+
 /** The empty review block. A person fills it in with scripts/mcp-review.js; the server never does. */
 function provisionalReview(envelope) {
   return {
@@ -48,4 +53,4 @@ function provisionalReview(envelope) {
   };
 }
 
-module.exports = { sha256Of, resultDigest, recordDigest, toolVersion, provisionalReview };
+module.exports = { sha256Of, resultDigest, recordDigest, toolVersion, reportStamp, provisionalReview };

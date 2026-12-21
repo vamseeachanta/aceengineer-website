@@ -8,7 +8,7 @@ const fs = require('node:fs');
 
 process.env.MCP_DRAFT_TOOLS = '1';
 const { TOOLS } = require('../../mcp-server/server');
-const { runParity, FIXTURE } = require('./compare');
+const { runParity, FIXTURE, pattern } = require('./compare');
 const casesDir = path.join(__dirname, '../../scripts/mcp-parity/cases/drafts');
 const drafts = TOOLS.filter(t => t.source.startsWith('mcp-server/drafts/'));
 
@@ -30,7 +30,9 @@ for (const tool of drafts) {
     assert.ok(entry.cases.length >= 4);
     assert.deepEqual(entry.cases.map(({ expected, ...c }) => c), cases.cases);
     for (const c of entry.cases) {
-      assert.deepEqual(Object.keys(c.expected).sort(), Object.keys(entry.outputs).sort());
+      // One tolerance per quantity covers all indexed rows, as in runParity.
+      const paths = new Set(Object.keys(c.expected).map(pattern));
+      assert.deepEqual([...paths].sort(), Object.keys(entry.outputs).sort());
     }
     const { rows, refused } = runParity({ tools: { [tool.name]: entry }, known_drift: {} });
     assert.deepEqual(refused, []);

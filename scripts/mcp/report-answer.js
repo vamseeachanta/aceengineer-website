@@ -53,6 +53,9 @@ function answer({ tool, inputs: i, result: r, pass }) {
   }
 
   switch (tool) {
+    case 'pump_output_and_system_volumes':
+      return `The pump delivers ${n(r.volume_per_stroke)} ${r.volume_per_stroke_unit} at ${n(r.flow_rate)} ${r.flow_rate_unit}. `
+        + `The pipe holds ${n(r.pipe_volume)} ${r.volume_unit} and the annulus holds ${n(r.annular_volume)} ${r.volume_unit}.`;
     case 'code_values_needed':
       return `This check needs ${r.values.length} values from your edition. The tool made no calculation.`;
     case 'pipe_pressure_containment_dnv':

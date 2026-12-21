@@ -1,0 +1,244 @@
+{
+ "tool": "pump_output_and_system_volumes",
+ "review_basis": "Hand reductions use hole, bore, annulus, open and closed displacement in that order. Field capacities in bbl/ft are (100,16,75,9,25) and (72,4,36,32,36) times K = 3π/9702. The second gross square is 64 × 1.125. Weight by 100 and 50 ft to give (13600,1800,9300,2500,4300)K and 20 + 11100K active. Triplex delivery is 3 × 9π × 12 × 0.9 = 291.6π in³, divided by 9702 for bbl or multiplied by 100/231 for US gal/min. The first section alone holds 9100K fluid, with 0.1 × 50 × 42 = 210 US gal/min. SI radii 10, 5 and 4 cm give (120,16,95,9,25)π cm² after 20% gross enlargement. For 100 m divide these coefficients by 100 and add 3 m³ only to the active volume. Two duplex pistons sweep 2 × (100 + 75)π cm² times 30 cm × 0.8 = 8400π cm³ per stroke, or 420π L/min at 50 strokes/min. At gauge the gross and annular areas fall to 100π and 75π cm², leaving 0.91π m³ active. A stopped pump delivers zero flow.",
+ "cases": [
+  {
+   "label": "Field triplex, two sections and gross washout",
+   "arguments": {
+    "field": {
+     "pump": {
+      "kind": "triplex",
+      "liner": 6,
+      "stroke": 12,
+      "efficiency": 0.9
+     },
+     "spm": 100,
+     "sections": [
+      {
+       "length": 100,
+       "hole_diameter": 10,
+       "pipe_od": 5,
+       "pipe_id": 4,
+       "washout_factor": 1
+      },
+      {
+       "length": 50,
+       "hole_diameter": 8,
+       "pipe_od": 6,
+       "pipe_id": 2,
+       "washout_factor": 1.125
+      }
+     ],
+     "surface_volume": 20
+    }
+   },
+   "outcome": {
+    "result": {
+     "volume_per_stroke": 0.0944226363417,
+     "flow_rate": 396.5750726349713,
+     "hole_volume": 13.2113976774339,
+     "pipe_volume": 1.7485673396604,
+     "annular_volume": 9.0342645882452,
+     "open_end_displacement": 2.4285657495283,
+     "closed_end_displacement": 4.1771330891887,
+     "total_volume": 30.7828319279056,
+     "volume_unit": "bbl",
+     "volume_per_stroke_unit": "bbl/stroke",
+     "flow_rate_unit": "US gal/min",
+     "capacity_unit": "bbl/ft",
+     "section_capacities": [
+      {
+       "hole": 0.09714262998113,
+       "pipe": 0.01554282079698,
+       "annulus": 0.07285697248585,
+       "open_end": 0.0087428366983,
+       "closed_end": 0.02428565749528
+      },
+      {
+       "hole": 0.06994269358641,
+       "pipe": 0.00388570519925,
+       "annulus": 0.03497134679321,
+       "open_end": 0.03108564159396,
+       "closed_end": 0.03497134679321
+      }
+     ]
+    },
+    "warnings": [
+     "Actual pump efficiency is not established without pump data. Check delivered volume per stroke under operating conditions.",
+     "Actual washout is not established by nominal diameters. Check each measured interval against caliper or casing data.",
+     "Use pipe and annular volumes for circulation time. Surface volume and tripping displacements are separate."
+    ],
+    "references": [
+     "Fluid Facts Engineering Handbook, chapter 5, equations 5-8 to 5-14 (pump displacement and well volumes)",
+     "NIST Handbook 44, Appendix C (volume and length units)"
+    ]
+   }
+  },
+  {
+   "label": "SI duplex, rod displacement on the return stroke",
+   "arguments": {
+    "si": {
+     "pump": {
+      "kind": "duplex",
+      "liner": 200,
+      "stroke": 300,
+      "efficiency": 0.8,
+      "rod_diameter": 100
+     },
+     "spm": 50,
+     "sections": [
+      {
+       "length": 100,
+       "hole_diameter": 200,
+       "pipe_od": 100,
+       "pipe_id": 80,
+       "washout_factor": 1.2
+      }
+     ],
+     "surface_volume": 3
+    }
+   },
+   "outcome": {
+    "result": {
+     "volume_per_stroke": 0.0263893782902,
+     "flow_rate": 1319.4689145077132,
+     "hole_volume": 3.7699111843078,
+     "pipe_volume": 0.5026548245744,
+     "annular_volume": 2.9845130209103,
+     "open_end_displacement": 0.2827433388231,
+     "closed_end_displacement": 0.7853981633974,
+     "total_volume": 6.4871678454847,
+     "volume_unit": "m³",
+     "volume_per_stroke_unit": "m³/stroke",
+     "flow_rate_unit": "L/min",
+     "capacity_unit": "m³/m",
+     "section_capacities": [
+      {
+       "hole": 0.03769911184308,
+       "pipe": 0.00502654824574,
+       "annulus": 0.0298451302091,
+       "open_end": 0.00282743338823,
+       "closed_end": 0.00785398163397
+      }
+     ]
+    },
+    "warnings": [
+     "Actual pump efficiency is not established without pump data. Check delivered volume per stroke under operating conditions.",
+     "Actual washout is not established by nominal diameters. Check each measured interval against caliper or casing data.",
+     "Use pipe and annular volumes for circulation time. Surface volume and tripping displacements are separate."
+    ],
+    "references": [
+     "Fluid Facts Engineering Handbook, chapter 5, equations 5-8 to 5-14 (pump displacement and well volumes)",
+     "NIST Handbook 44, Appendix C (volume and length units)"
+    ]
+   }
+  },
+  {
+   "label": "Field measured delivery, gauge hole",
+   "arguments": {
+    "field": {
+     "volume_per_stroke": 0.1,
+     "spm": 50,
+     "sections": [
+      {
+       "length": 100,
+       "hole_diameter": 10,
+       "pipe_od": 5,
+       "pipe_id": 4,
+       "washout_factor": 1
+      }
+     ],
+     "surface_volume": 0
+    }
+   },
+   "outcome": {
+    "result": {
+     "volume_per_stroke": 0.1,
+     "flow_rate": 210,
+     "hole_volume": 9.7142629981132,
+     "pipe_volume": 1.5542820796981,
+     "annular_volume": 7.2856972485849,
+     "open_end_displacement": 0.8742836698302,
+     "closed_end_displacement": 2.4285657495283,
+     "total_volume": 8.839979328283,
+     "volume_unit": "bbl",
+     "volume_per_stroke_unit": "bbl/stroke",
+     "flow_rate_unit": "US gal/min",
+     "capacity_unit": "bbl/ft",
+     "section_capacities": [
+      {
+       "hole": 0.09714262998113,
+       "pipe": 0.01554282079698,
+       "annulus": 0.07285697248585,
+       "open_end": 0.0087428366983,
+       "closed_end": 0.02428565749528
+      }
+     ]
+    },
+    "warnings": [
+     "Actual pump efficiency is not established without pump data. Check delivered volume per stroke under operating conditions.",
+     "Actual washout is not established by nominal diameters. Check each measured interval against caliper or casing data.",
+     "Use pipe and annular volumes for circulation time. Surface volume and tripping displacements are separate."
+    ],
+    "references": [
+     "Fluid Facts Engineering Handbook, chapter 5, equations 5-8 to 5-14 (pump displacement and well volumes)",
+     "NIST Handbook 44, Appendix C (volume and length units)"
+    ]
+   }
+  },
+  {
+   "label": "SI measured delivery, stopped pump",
+   "arguments": {
+    "si": {
+     "volume_per_stroke": 0.01,
+     "spm": 0,
+     "sections": [
+      {
+       "length": 100,
+       "hole_diameter": 200,
+       "pipe_od": 100,
+       "pipe_id": 80,
+       "washout_factor": 1
+      }
+     ],
+     "surface_volume": 0
+    }
+   },
+   "outcome": {
+    "result": {
+     "volume_per_stroke": 0.01,
+     "flow_rate": 0,
+     "hole_volume": 3.1415926535898,
+     "pipe_volume": 0.5026548245744,
+     "annular_volume": 2.3561944901923,
+     "open_end_displacement": 0.2827433388231,
+     "closed_end_displacement": 0.7853981633974,
+     "total_volume": 2.8588493147667,
+     "volume_unit": "m³",
+     "volume_per_stroke_unit": "m³/stroke",
+     "flow_rate_unit": "L/min",
+     "capacity_unit": "m³/m",
+     "section_capacities": [
+      {
+       "hole": 0.0314159265359,
+       "pipe": 0.00502654824574,
+       "annulus": 0.02356194490192,
+       "open_end": 0.00282743338823,
+       "closed_end": 0.00785398163397
+      }
+     ]
+    },
+    "warnings": [
+     "Actual pump efficiency is not established without pump data. Check delivered volume per stroke under operating conditions.",
+     "Actual washout is not established by nominal diameters. Check each measured interval against caliper or casing data.",
+     "Use pipe and annular volumes for circulation time. Surface volume and tripping displacements are separate.",
+     "Zero strokes/min gives zero flow. Circulation time is not established until the pump runs."
+    ],
+    "references": [
+     "Fluid Facts Engineering Handbook, chapter 5, equations 5-8 to 5-14 (pump displacement and well volumes)",
+     "NIST Handbook 44, Appendix C (volume and length units)"
+    ]
+   }
+  }
+ ]
+}

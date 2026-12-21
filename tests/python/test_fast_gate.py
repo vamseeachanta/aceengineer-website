@@ -83,5 +83,6 @@ def test_workflow_preserves_full_nightly_and_lockfile_caches():
             if "setup-uv@" in step.get("uses", ""):
                 assert options["enable-cache"] is True
                 assert options["cache-dependency-glob"] == "uv.lock"
+                assert (ROOT / options["cache-dependency-glob"]).is_file()
     nightly = yaml.safe_load((ROOT / ".github/workflows/nightly-rebuild.yml").read_text())
     assert nightly["jobs"]["checks"]["uses"] == "./.github/workflows/ci.yml"

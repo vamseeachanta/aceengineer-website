@@ -83,13 +83,13 @@ jobs:
           retention-days: 1
 
   javascript:
-    needs: build
-    timeout-minutes: 15
-    name: Jest ${{ matrix.shard }}/${{ strategy.job-total }}
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2]
+    needs: build
+    timeout-minutes: 15
+    name: Build and JS tests
     runs-on: ubuntu-latest
 
     steps:
@@ -122,7 +122,7 @@ jobs:
           enable-cache: true
           cache-dependency-glob: uv.lock
 
-      - name: Run Jest suite
+      - name: Run Jest shard ${{ matrix.shard }}/${{ strategy.job-total }}
         env:
           # The metadata test holds all parsed pages in memory.
           NODE_OPTIONS: --max-old-space-size=6144

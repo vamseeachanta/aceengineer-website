@@ -64,6 +64,7 @@ allowed_roots:
   - playwright.config.js
   - posthtml.config.js
   - pyproject.toml
+  - uv.lock
   - README.md
   - robots.txt
   # MCP Registry entry for the public server; not submitted (docs/mcp/EXPOSURE.md).

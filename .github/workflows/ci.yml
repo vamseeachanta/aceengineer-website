@@ -49,7 +49,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out repository
+      - &checkout-site
+        name: Check out repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -58,21 +59,24 @@ jobs:
           # rather than emitting a misleading partial set (#85).
           fetch-depth: 0
 
-      - name: Set up Node.js
+      - &setup-site-node
+        name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
           cache: npm
 
-      - name: Install Node dependencies
+      - &install-site
+        name: Install Node dependencies
         run: npm ci
 
-      - name: Build site
+      - &build-site
+        name: Build site
         env:
           HF_FETCH: "0"
         run: npm run build
 
-      - name: Share the offline build with all test jobs
+      - name: Share the offline build with Python and Playwright
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: site
@@ -82,31 +86,17 @@ jobs:
           retention-days: 1
 
   javascript:
-    needs: build
     timeout-minutes: 15
     name: Build and JS tests
     runs-on: ubuntu-latest
 
+    # Building locally takes less time than waiting for the artifact and
+    # a second runner. Use the same history, lockfile and offline inputs.
     steps:
-      - name: Check out repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 20
-          cache: npm
-
-      - name: Install Node dependencies
-        run: npm ci
-
-      - name: Use this run's site
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: site
-          path: dist
+      - *checkout-site
+      - *setup-site-node
+      - *install-site
+      - *build-site
 
       # C7 going-forward gate (#54): the registry must be structurally valid AND true
       # against Hugging Face — every live capability's dataset/config/columns resolve, no
@@ -205,6 +195,8 @@ jobs:
         run: uv run pytest tests/python tests/docs
 
   visual:
+    # Keep the full browser suite on main, nightly and manual runs.
+    if: github.event_name != 'pull_request'
     needs: build
     timeout-minutes: 15
     # Visual-regression suite (#101). DELIBERATELY non-blocking while the suite earns

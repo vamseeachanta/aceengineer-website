@@ -1,6 +1,6 @@
 # Main health and workflow times
 
-Main already had independent runs. The deployed endpoint can fail even when the proposed code passes. The hook refreshed production without running the test suite nightly. Three jobs built separate copies and Jest built again. The jobs now share one offline build. The existing nightly schedule also runs CI. Changes to the damping page or its generator require reproducible public inputs. The LNG article test already checks its generated blocks.
+JavaScript builds the site alongside the job that supplies Python and Playwright. Both use full Git history for sitemap dates and the same offline inputs. Jest reuses its job's build. Playwright runs on main, nightly and on [manual CI runs](../../README.md#visual-regression-tests). Changes to the damping page or its generator require reproducible public inputs. The LNG article test checks its generated blocks.
 
 Expect about 2–3 minutes per PR or nightly check. Artifact transfer and the browser job can dominate elapsed time. The live check retains its retry on the scheduled run.
 
@@ -20,3 +20,19 @@ Sampled up to 30 latest runs per workflow with `gh api repos/{owner}/{repo}/acti
 For pull requests alone, `ci.yml` finished 22 runs with a median of 149 seconds and a maximum of 249 seconds.
 
 [Reusable workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations) set timeouts on each executing job.
+
+## Pull request timing estimate, 21 December 2026
+
+The projected CI median is **152.5 s** with full Jest and **107 s** with [#499](https://github.com/vamseeachanta/aceengineer-website/pull/499). The target is 120 s. The hosted median after these changes is not established.
+
+The sample covers 30 distinct PR heads with the single full Jest job, from [run 50663399094](https://github.com/vamseeachanta/aceengineer-website/actions/runs/50663399094) through [run 50732232295](https://github.com/vamseeachanta/aceengineer-website/actions/runs/50732232295). It excludes the two runs with parallel Jest jobs. The median offline build step took 4.5 s. JavaScript waited 35.5 s to start. Playwright took 136.5 s including container setup and finished 176 s after workflow creation.
+
+| PR jobs | Full Jest | With #499 |
+|---|---:|---:|
+| Original schedule | 187.5 s measured | 177 s estimated |
+| Defer Playwright only | 184.5 s | 134.5 s |
+| Also start JavaScript immediately | 152.5 s | 107 s |
+
+For each run, use the Actions job and step timestamps. Count from workflow creation through the end of the offline build step, then add the time from the end of the JavaScript artifact download to job completion. This assumes the parallel runner has the same queue and setup time as the build runner. Take the latest finish among the remaining jobs, including this new JavaScript time. Add the original delay from the last job to workflow completion. Sort the 30 results and average the middle two.
+
+The #499 estimates replace each Jest step with 72 s and add 12 s for discovery to the Python job, both from [one draft run](https://github.com/vamseeachanta/aceengineer-website/actions/runs/50734364807). In that run Playwright finished at 170 s, JavaScript at 129 s and Python at 74 s. Replaying the new schedule gives 20 s through the build plus 83 s after download plus 1 s to close the workflow, or 104 s. Queue times and Jest duration can vary.

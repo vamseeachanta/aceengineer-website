@@ -8,7 +8,7 @@ This repository builds https://aceengineer.com: the company pages, the blog, cas
 2. Build the site: `npm ci && npm run build`.
 3. Preview it: `npm run serve`.
 4. Run the tests: `npm test`.
-5. Open a pull request. CI runs the full check (`.github/workflows/ci.yml`).
+5. Open a draft pull request. [CI](.github/workflows/ci.yml) checks the build, JavaScript, Python, docs and MCP parity. For a visual change, run the browser checks below.
 6. After the merge, check the live page.
 
 Node 20 is the CI version. Python work uses `uv`: run `uv sync --extra dev`, then `uv run pytest tests/python tests/docs`.
@@ -52,11 +52,11 @@ Documentation:
 
 Jest shows that the site builds and validates. It does not show that a page looks right. `npm run test:visual` compares screenshots of the built site with baselines in `tests/visual/__screenshots__/`, at 1280 × 900 and 375 × 812 pixels.
 
-Baselines come from CI only. Fonts differ between a local machine and the CI container, so a local failure is a reason to look at the CI result, not evidence of a fault. The `visual` job does not block a merge (`continue-on-error: true`).
+The full Playwright suite runs on pushes to main, nightly and on manual CI runs. Pull requests skip the non-blocking `visual` job. Baselines come from the CI container because local fonts can differ.
 
 To update a baseline for an intended change:
 
-1. Push the branch. The `visual` job uploads a `visual-regression-report` artifact with the differences and the new screenshots.
+1. In GitHub Actions, select **CI**, choose **Run workflow** and select the branch. The `visual` job uploads a `visual-regression-report` artifact with the differences and the new screenshots.
 2. Check that every difference is intended.
 3. Copy the new PNG files from the artifact over `tests/visual/__screenshots__/`. Commit them with the reason for the change.
 

@@ -94,20 +94,22 @@ The command checks the result digest and any recorded decision before writing a 
 Open the HTML locally and print at 100% on A4 or Letter with browser headers and footers off. Every tool uses the same layout. Page 1 holds the key details:
 
 1. The Deckhand wordmark, report ID, run ID, UTC date and review status. Select the report ID to read the saved inputs, program version, source revisions and library used for parity tests. The link stays inside the file.
-2. An executive summary of at most five lines: what was checked, the result against its limit, the margin, what governs and what the engineer must still check.
+2. An executive summary of at most five lines: what was checked, the result against its limit, the margin, what governs and what the engineer must still check. **Still to check** links to **Way forward** in Appendix A.
 3. **Needs attention**: the items marked under the rules below.
 4. Two plots drawn from the result. The first shows each result divided by its limit, at most three on page 1. The second shows how the result changes with one input; the tool is run again on this computer for each point, with the other inputs as saved, and a dot marks the checked case.
 5. **Inputs**: the missing, assumed and unusual inputs in full; the others on one line.
 6. **Where the inputs lie**, for tools whose inputs the repositories hold a catalogue for (see below).
 7. The review sign-off (reviewer name, date, decision, comment) and below it one sentence: "Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result."
 
-The appendix starts on a new page with **Way forward**, all inputs and results, input sensitivity, the catalogue neighbours and the recorded reference cases nearest to the checked inputs with their source, the calculation steps, the edition statement, assumptions, validity range, warnings and the review record (recorded changes beside the original values, digests and code version). A comment longer than 180 characters is shortened on page 1 and printed in full in the appendix.
+The appendix starts on a new page. **Way forward** lists the outstanding checks before the support address. Where the saved method identifies an unchecked edition, the report names the document and links an exact edition match to its publisher. The links use a local catalogue and require no network access to generate the report.
+
+The remaining sections give all inputs and results, input sensitivity, the catalogue neighbours and the recorded reference cases nearest to the checked inputs with their source, the calculation steps, the edition statement, assumptions, validity range, warnings and the review record (recorded changes beside the original values, digests and code version). A comment longer than 180 characters is shortened on page 1 and printed in full in the appendix.
 
 ### Report identity and sensitivity
 
 Use the [local results folder](LOCAL.md#results-folder) to register runs. A review of a registered result keeps its original ID and date. A reply without a register entry gets a copy ID with an R suffix derived from the digest. Its date comes from the saved timestamp when available, otherwise from the day the copy is made. The examples use 20 December 2026 and the first sequence number per tool for reproducibility.
 
-Appendix C reruns each numeric input at ±1, ±2, ±3, ±4 and ±10 percent. The table and plots share the same runs, including the unchanged case. The result is the quantity on the vertical axis of the page 1 sensitivity plot. A numeric series scales as a whole. A refused input leaves a gap. A zero result, missing method or code mismatch gives no percentage comparison.
+Appendix C reruns each numeric input at ±1, ±2, ±3, ±4 and ±10 percent. The table and plots share the same runs and use the saved result at zero change. The pipe plot names the dimensions, grade by yield strength and base MAOP. The curves use the saved pipe properties, even when the tensile strength differs from the catalogue minimum. The result is the quantity on the vertical axis of the page 1 sensitivity plot. A numeric series scales as a whole. A refused input leaves a gap. A zero result, missing method or code mismatch gives no percentage comparison.
 
 The pipe report compares burst pressure with the API tool on the same reduced wall. An API design limit needs a supplied factor. The ISO 13623 scenario uses the normal-class seamless-pipe method in digitalmodel, with the corrosion allowance deducted and no fabrication deduction. The edition and applicability of that method require review. Neither scenario supplies regulatory values for the US or Canada.
 

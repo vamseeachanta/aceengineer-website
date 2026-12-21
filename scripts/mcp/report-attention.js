@@ -25,6 +25,7 @@
 //   checked, or that the edition was not established.
 // - Warnings from the tool and values supplied by the user.
 const labels = require('./report-labels');
+const { uncheckedEdition } = require('./report-html');
 
 const NEAR_FRACTION = 0.1;
 
@@ -134,9 +135,9 @@ function classifyInputs(e, toolDef, catalogueFindings = []) {
 function editionMark(method) {
   const basis = method.edition_basis;
   if (!basis) return null;
-  if (basis.includes(' A later edition ')) {
-    const [used, later] = basis.split(' A later edition ');
-    return { mark: 'Old edition', text: `${used.replace(/\.$/, '')}; a later edition ${later.replace(/ exists and was not checked\.?$/, '')} exists and was not checked.` };
+  const edition = uncheckedEdition(method);
+  if (edition) {
+    return { mark: 'Old edition', text: `${edition.used} ${edition.label} was not checked.`, edition };
   }
   if (basis.startsWith('The edition was not established')) return { mark: 'Edition', text: 'The code edition was not established. Do not cite a clause from this result without checking it.' };
   return null;

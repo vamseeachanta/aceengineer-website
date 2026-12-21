@@ -10,6 +10,8 @@ const { readEnvelope, provisionalProblem, verifyRecord } = require('./mcp-review
 const { loadTools } = require('../mcp-server/catalog');
 const { CHECK_UNITS, WITHHELD_WARNING } = require('../mcp-server/unit-check');
 const labels = require('./mcp/report-labels');
+const { escape, uncheckedEdition, linkedEdition } = require('./mcp/report-html');
+const { PUBLISHER_EDITIONS } = require('../mcp-server/editions');
 const { number, answer } = require('./mcp/report-answer');
 const steps = require('./mcp/report-steps');
 const { figures, summary, summaryItems, verdict, entryFor } = require('./mcp/report-figures');
@@ -76,11 +78,6 @@ function reportView(envelope, tool) {
   else if (withheld) pass = null;
   else if (checks.length && checks.every(v => result[v.field] === v.pass)) pass = true;
   return { ...envelope, result, warnings, pass };
-}
-
-function escape(value) {
-  return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
 
 function section(title, body) {
@@ -317,16 +314,38 @@ function suppliedNotice({ inputs, result }) {
 
 function basis({ tool, method, inputs }) {
   if (method.edition_basis) {
-    const [used, later] = method.edition_basis.split(' A later edition ');
+    const edition = uncheckedEdition(method);
+    const used = edition?.used || method.edition_basis;
     const standards = [...new Set((method.citations || []).map(c => c.code_id.toUpperCase()
       .replace(/^API-RP-/, 'API RP ').replace(/^PIANC-/, 'PIANC ').replace(/^ASME-B31-/, 'ASME B31.')))];
     const cited = used.startsWith('The edition was not established') && standards.length ? standards.join(', ') + '. ' : '';
     const basis = inputs.code_values ? used.replace(/^Follows /, 'The method follows ') : used;
-    return `<p class="edition">${escape(cited + basis)}${later ? ' <strong>A later edition ' + escape(later) + '</strong>' : ''}</p>`;
+    return `<p class="edition">${escape(cited + basis)}${edition ? ` <strong>${linkedEdition(edition.label, edition)} was not checked.</strong>` : ''}</p>`;
   }
   if (tool === 'sling_tension') return '<p class="edition">Static equilibrium only. No lifting standard or rating factor is applied.</p>';
   if (tool === 'bsee_lease_history') return '<p class="edition">BOEM serial register and lease records. No design standard applies.</p>';
   return '<p class="edition">The tool specifies no standard edition.</p>';
+}
+
+function wayForward(e) {
+  const entry = entryFor(e.tool);
+  const edition = uncheckedEdition(e.method);
+  const work = [];
+  if (e.warnings.length) work.push('Resolve the warnings in Appendix H.');
+  if (e.inputs.code_values) work.push('Verify the supplied code values against the stated edition.');
+  for (const check of entry.checks || [entry.still]) work.push(`Check ${escape(check)}.`);
+  if (edition) work.push(`Repeat the calculation against ${linkedEdition(edition.label, edition)}.`);
+  if (e.tool === 'pipe_pressure_containment_dnv') {
+    const api = PUBLISHER_EDITIONS['API RP 1111'];
+    work.push(`Check whether other codes apply, including <a href="${escape(api.url)}">API RP 1111 ${escape(api.edition)}</a>`
+      + ' and <a href="https://www.iso.org/standard/61251.html">ISO 13623:2017</a>.');
+    work.push('Confirm the regulator’s requirements for the pipeline location, including pressure limits and testing.');
+  } else if (e.method.edition_basis) {
+    work.push('Confirm the governing edition, any other applicable codes and the regulator’s requirements.');
+  }
+  return `<section id="way-forward"><h2>A. Way forward</h2>
+<ul>${work.map(item => `<li>${item}</li>`).join('\n')}</ul>
+<p>If you need a check against the latest edition or another code, send the code and edition to support@aceengineer.com.</p></section>`;
 }
 
 function methodBlock({ tool, inputs, result, method, pass }) {
@@ -424,7 +443,7 @@ function attentionBlock(items, counts) {
   if (!all.length) return { html: '<p class="attention none">Needs attention: nothing under the rules of this report.</p>', items: [] };
   const shown = all.slice(0, MAX_ATTENTION);
   const html = '<section class="attention" aria-labelledby="attention-title"><h2 id="attention-title">Needs attention</h2><ul>'
-    + shown.map(item => `<li>${mark('unusual', item.mark)} ${escape(item.text)}</li>`).join('') + '</ul></section>';
+    + shown.map(item => `<li>${mark('unusual', item.mark)} ${linkedEdition(item.text, item.edition)}</li>`).join('') + '</ul></section>';
   return { html, items: shown };
 }
 
@@ -557,10 +576,10 @@ ${signoff(review)}
 <article class="appendix${compact ? ' compact' : ''}">
 ${stamp}
 <h2 class="appendix-title">Appendix</h2>
-${section('A. Way forward', '<p>If you need a check against the latest edition or another code, send the code and edition to support@aceengineer.com.</p>')}
+${wayForward(e)}
 ${section('B. Inputs and results', `${supplied ? `<p class="notice">${escape(supplied)}</p>` : ''}${calculation(e)}${plots.appendix}`)}
 <section class="sensitivity"><h2>C. Input sensitivity</h2>
-${sensitivity(e, toolDef, problem)}${codeSensitivity(e, problem)}</section>
+${sensitivity(e, toolDef, problem, findings.find(f => f.key === 'grade')?.yieldGrade)}${codeSensitivity(e, problem)}</section>
 ${section('D. Where the inputs lie and similar cases', `${catalogueAppendix(findings) || '<p>No catalogue in the repositories covers the inputs of this tool, so no size, grade or class is compared.</p>'}${similarCases(e, entryFor(tool))}`)}
 ${methodBlock(e)}
 ${basis(e)}

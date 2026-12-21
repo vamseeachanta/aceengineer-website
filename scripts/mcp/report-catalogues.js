@@ -192,6 +192,7 @@ function steelGrade(tool, inputs) {
       parts[0] = `SMYS ${number(smys, false)} MPa is not an API 5L grade minimum (nearest ${near.grade}, ${near.smys_mpa} MPa).`;
     }
   }
+  const yieldGrade = matched?.grade; // A tensile strength alone cannot identify the yield grade.
   if (smts !== null) {
     const level = g => (close(smts, g.smts_psl2_mpa) ? 'PSL2' : close(smts, g.smts_psl1_mpa) ? 'PSL1' : null);
     const own = matched && level(matched);
@@ -221,7 +222,7 @@ function steelGrade(tool, inputs) {
   const lo = Math.max(0, Math.min(at - 2, order.length - 5));
   const neighbours = order.slice(lo, lo + 5);
   return {
-    smys, smts, matched, unusual, smtsOff, words: parts.join(' '), source: GRADE_SOURCE,
+    smys, smts, matched, yieldGrade, unusual, smtsOff, words: parts.join(' '), source: GRADE_SOURCE,
     axis: smys !== null ? 'SMYS' : 'SMTS', value, neighbours, ref,
   };
 }
@@ -327,6 +328,7 @@ function catalogues(tool, toolDef, inputs) {
   if (grade) {
     found.push({
       key: 'grade', mark: 'Not API 5L',
+      yieldGrade: grade.yieldGrade,
       // With SMYS on a grade and SMTS off it, only the tensile strength is marked.
       keys: (grade.smtsOff ? [GRADE_FIELDS[tool][1]] : GRADE_FIELDS[tool]).filter(Boolean),
       title: grade.smtsOff ? `SMTS not an API 5L ${grade.matched.grade} minimum`

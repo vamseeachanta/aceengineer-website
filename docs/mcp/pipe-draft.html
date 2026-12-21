@@ -288,7 +288,7 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
   .stamp { font-size: .79em; padding-block: .2em; }
   .sensitivity { break-inside: auto; }
   .codes { break-inside: avoid; }
-  h3 { break-after: avoid; }
+  h3, .sensitivity h3 + p { break-after: avoid; }
   .pair section, section:has(> table.series), section:has(> ol) { break-inside: auto; }
   [hidden] { display: none; }
   .compact :is(td, th) { padding-block: .17em; }
@@ -334,10 +334,10 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <div><dt>Result</dt> <dd><span class="lead">The 25 MPa design pressure is within the MAOP of 30.4 MPa (ratio 0.8224).</span></dd></div>
 <div><dt>Margin</dt> <dd>Design pressure is 5.399 MPa (17.76 %) below the MAOP.</dd></div>
 <div><dt>Governs:</dt> <dd>MAOP. This is the only limit checked in this calculation.</dd></div>
-<div><dt>Still to check</dt> <dd>The later edition, external pressure, collapse, local buckling, propagating buckling, combined loading, fatigue, fracture, mill and system pressure tests and applicable regulations.</dd></div>
+<div><dt>Still to check</dt> <dd><a href="https://www.dnv.com/energy/standards-guidelines/dnv-st-f101-submarine-pipeline-systems/">DNV-ST-F101 2021-08, amended 2021-12</a>, external pressure, collapse, local buckling, propagating buckling, combined loading, fatigue, fracture, mill and system pressure tests and applicable regulations. See <a href="#way-forward">Way forward (Appendix A)</a>.</dd></div>
 </dl></section>
 
-<section class="attention" aria-labelledby="attention-title"><h2 id="attention-title">Needs attention</h2><ul><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Inputs</span> 2 unusual, 1 assumed; marked under Inputs below.</li><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Old edition</span> Follows DNV-OS-F101 2013-10; a later edition (DNV-ST-F101 2021-08, amended 2021-12) exists and was not checked.</li></ul></section>
+<section class="attention" aria-labelledby="attention-title"><h2 id="attention-title">Needs attention</h2><ul><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Inputs</span> 2 unusual, 1 assumed; marked under Inputs below.</li><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Old edition</span> Follows DNV-OS-F101 2013-10. <a href="https://www.dnv.com/energy/standards-guidelines/dnv-st-f101-submarine-pipeline-systems/">DNV-ST-F101 2021-08, amended 2021-12</a> was not checked.</li></ul></section>
 <div class="figures"><figure><svg viewBox="0 0 360 102" role="img" aria-labelledby="figure-1"><title id="figure-1">Result against limit</title>
 <line class="grid" x1="14" y1="20" x2="14" y2="72"/><line class="tickmark" x1="14" y1="72" x2="14" y2="76"/><text class="tick" x="14" y="86" text-anchor="middle">0</text>
 <line class="grid" x1="124.7" y1="20" x2="124.7" y2="72"/><line class="tickmark" x1="124.7" y1="72" x2="124.7" y2="76"/><text class="tick" x="124.7" y="86" text-anchor="middle">0.5</text>
@@ -608,7 +608,18 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
     <span class="report-meta"><a href="#provenance" title="View report provenance">DH-PIPE-PRESSURE-CONTAINMENT-DNV-20261220-0001</a>
     <small>Run ID 40754de4bf22 · 2026-12-20</small></span></div>
 <h2 class="appendix-title">Appendix</h2>
-<section><h2>A. Way forward</h2>
+<section id="way-forward"><h2>A. Way forward</h2>
+<ul><li>Check external pressure.</li>
+<li>Check collapse.</li>
+<li>Check local buckling.</li>
+<li>Check propagating buckling.</li>
+<li>Check combined loading.</li>
+<li>Check fatigue.</li>
+<li>Check fracture.</li>
+<li>Check mill and system pressure tests.</li>
+<li>Repeat the calculation against <a href="https://www.dnv.com/energy/standards-guidelines/dnv-st-f101-submarine-pipeline-systems/">DNV-ST-F101 2021-08, amended 2021-12</a>.</li>
+<li>Check whether other codes apply, including <a href="https://www.apiwebstore.org/standards/1111">API RP 1111 5th edition, September 2015, reaffirmed April 2026</a> and <a href="https://www.iso.org/standard/61251.html">ISO 13623:2017</a>.</li>
+<li>Confirm the regulator’s requirements for the pipeline location, including pressure limits and testing.</li></ul>
 <p>If you need a check against the latest edition or another code, send the code and edition to support@aceengineer.com.</p></section>
 <section><h2>B. Inputs and results</h2>
 <div class="pair">
@@ -648,7 +659,8 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <tr><th scope="row">Corrosion allowance</th><td>+2.29</td><td>+0.92</td><td>+0.69</td><td>+0.46</td><td>+0.23</td><td>0.00</td><td>-0.23</td><td>-0.46</td><td>-0.69</td><td>-0.92</td><td>-2.29</td></tr>
 <tr><th scope="row">Design pressure</th><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td></tr></tbody></table></div>
 <p class="source-note">The percentage runs hold Safety class (normal) fixed. Separate safety class runs give low 32.11 MPa (+5.63%) and high 26.45 MPa (-13.00%). The default temperature reduction is zero. Design pressure changes the pressure ratio but leaves MAOP unchanged.</p>
-<div class="responses"><figure><figcaption><b>Outside diameter</b></figcaption>
+<h3 id="maop-title">Change in MAOP (%) for 323.9 mm OD × 19.05 mm wall, API 5L X65 by SMYS<br> Base case MAOP 30.4 MPa, design pressure 25 MPa, normal safety class</h3>
+<p>These curves are specific to this pipe. The base case uses the supplied strengths of 448 MPa (SMYS) and 531 MPa (SMTS). Each run changes one input at a time.</p><div class="responses" role="group" aria-labelledby="maop-title"><figure><figcaption><b>Outside diameter</b></figcaption>
 <svg viewBox="0 0 212 119" role="img" aria-label="Outside diameter sensitivity">
 <text class="axis-title" x="3" y="10">Result change (%)</text>
 <path class="grid" d="M39 21H199M39 89H199M119 21V89"/><path class="axis" d="M39 21V89M39 55H199"/>
@@ -743,7 +755,7 @@ Neither comparison covers temperature derating. These scenarios do not set the g
 <li><b>Resistance factor</b><span>k = γ<sub>SC</sub> = 1.138</span></li>
 <li><b>Operating limit</b><span>MAOP = p<sub>b</sub> / (γ<sub>inc</sub> × γ<sub>m</sub> × k) = 43.76 / (1.10 × 1.15 × 1.138) = 30.4 MPa</span></li>
 <li><b>Pressure ratio</b><span>p<sub>d</sub> / MAOP = 25 / 30.4 = 0.8224 ≤ 1</span></li></ol><p>Values shown are rounded. The calculation uses full precision.</p></section>
-<p class="edition">Follows DNV-OS-F101 2013-10. <strong>A later edition (DNV-ST-F101 2021-08, amended 2021-12) exists and was not checked.</strong></p>
+<p class="edition">Follows DNV-OS-F101 2013-10. <strong><a href="https://www.dnv.com/energy/standards-guidelines/dnv-st-f101-submarine-pipeline-systems/">DNV-ST-F101 2021-08, amended 2021-12</a> was not checked.</strong></p>
 <p class="reference"><b>Checked sections</b> Sec. 5 B200, C200, C300 and D200, equations (5.4) to (5.9), Tables 5-2, 5-3, 5-4, 5-6 and 5-9; Sec. 3, Table 3-1</p>
 <section><h2>F. Assumptions</h2>
 <ul><li>Check the input units against the source. A unit error can still give a plausible value.</li><li>The pressure check takes the external pressure as zero.</li><li>Governing resistance factor is k. MAOP is burst resistance divided by incidental pressure factor material resistance factor k = 1.1 × 1.15 × 1.138 = 1.43957, not by governing resistance factor alone.</li><li>Material strength factor = 0.96 applies to both SMYS and SMTS. The factors are the digitalmodel module constants.</li><li>For low safety class the test pressure must exceed incidental pressure by at least 3 %. Check waived or reduced tests separately. The tool takes no credit for a higher material strength factor during the test.</li><li>The tool does not check collapse, propagating buckling, combined loading or the mill pressure test.</li></ul></section>
@@ -771,8 +783,8 @@ Neither comparison covers temperature derating. These scenarios do not set the g
 <dt>Ported functions</dt><dd>digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance, digitalmodel.subsea.pipeline.pipeline_pressure.dnv_maop, digitalmodel.subsea.pipeline.pipeline_pressure.dnv_containment_resistance_factor</dd>
 <dt>API comparison module</dt><dd>mcp-server/tools/pipe-burst.js sha256:0e983c7c54425b0e7d010740233f3fb73a69260041223b08596465201da9c4ff</dd>
 <dt>ISO comparison source</dt><dd>digitalmodel.structural.analysis.wall_thickness_codes.iso_13623 at d28bf0239fae441a7765cf08872ff8d55380aed7</dd>
-<dt>scripts/mcp-report.js</dt><dd>sha256:6dbd633534b0d4f2e2496e8b9335ce0ec0b4a5f41fb72231e0e8d9a26e395796</dd>
-<dt>scripts/mcp/report-sensitivity.js</dt><dd>sha256:bd38555403671476c2b2ab0be70f63ece8f9c6113d4226ea98dae7f8fa1f222c</dd>
+<dt>scripts/mcp-report.js</dt><dd>sha256:d16406a0adea890ab031fadf230726c48327d9fd42761c39debe620529dd4f34</dd>
+<dt>scripts/mcp/report-sensitivity.js</dt><dd>sha256:b40f20ae6ae79abe7476555a49fe39e59252291f1d9944cba54c74736fa1eaa1</dd>
 <dt>scripts/mcp/report-provenance.js</dt><dd>sha256:22c2d610d774588d6b37fd53caed9198d9759a4d78cae2746a05f93206c995b3</dd>
 <dt>Result digest</dt><dd>sha256:40754de4bf22c59297aee4c510b83d9bbb4d48823a23e35f6e16d407bf9d0a32</dd></dl>
 <h3>Saved inputs</h3><pre>{

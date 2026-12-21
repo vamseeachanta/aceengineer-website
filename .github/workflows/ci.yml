@@ -64,10 +64,28 @@ jobs:
           node-version: 20
           cache: npm
 
+      # The sitemap reads Git history. Capability pages carry today's UTC
+      # date. Ignore only paths outside the offline build's inputs.
+      - name: Identify offline build
+        id: inputs
+        run: |
+          revision=$(git log -1 --format=%H -- . ':!docs' ':!tests' ':!.github')
+          test -n "$revision"
+          echo "key=site-v1-${{ runner.os }}-${{ runner.arch }}-$(node -v)-$(date -u +%F)-$revision" >> "$GITHUB_OUTPUT"
+
+      - name: Cache offline build
+        id: site
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: dist/
+          key: ${{ steps.inputs.outputs.key }}
+
       - name: Install Node dependencies
+        if: steps.site.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Build site
+        if: steps.site.outputs.cache-hit != 'true'
         env:
           HF_FETCH: "0"
         run: npm run build
@@ -213,17 +231,41 @@ jobs:
     name: Visual regression
     runs-on: ubuntu-latest
     continue-on-error: true
-    # Baselines are generated and compared INSIDE Playwright's official image. Font
-    # rendering differs between a dev machine and a bare runner, so a baseline captured
-    # anywhere else fails here for reasons that have nothing to do with the change.
-    # This container is the single place a baseline is allowed to come from.
-    container:
-      image: mcr.microsoft.com/playwright:v1.62.0-noble
+    # Cache the official image as a unit. The browser, libraries and fonts
+    # must all match the environment that produced the baselines.
+    env:
+      PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.62.0-noble
     steps:
       - name: Check out repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 2
+
+      - name: Restore Playwright browsers and fonts
+        id: browsers
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ runner.temp }}/playwright.tar
+          key: browsers-${{ runner.arch }}-${{ env.PLAYWRIGHT_IMAGE }}
+
+      - name: Load Playwright image
+        run: |
+          archive="$RUNNER_TEMP/playwright.tar"
+          if [[ -f "$archive" ]] && docker load -i "$archive"; then
+            exit 0
+          fi
+          docker pull "$PLAYWRIGHT_IMAGE"
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            docker save -o "$archive" "$PLAYWRIGHT_IMAGE"
+          fi
+
+      - name: Save Playwright browsers and fonts on main
+        if: github.ref == 'refs/heads/main' && steps.browsers.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ runner.temp }}/playwright.tar
+          key: ${{ steps.browsers.outputs.cache-primary-key }}
 
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -241,7 +283,23 @@ jobs:
           path: dist
 
       - name: Run visual regression suite
-        run: npm run test:visual
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # The merge commit's first parent is the PR base. Keep both
+          # paths of a rename. Without a reliable diff, run everything.
+          diff_dir=$(mktemp -d "$RUNNER_TEMP/visual.XXXXXXXX")
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && -n "$BASE" ]]; then
+            if git diff --name-only --no-renames -z "$BASE" HEAD -- > "$diff_dir/files"; then
+              export VISUAL_CHANGED_FILES=/changes/files
+            else
+              echo "::warning::Cannot read PR diff, running all visual checks"
+            fi
+          fi
+          docker run --rm --init --user "$(id -u):$(id -g)" \
+            -v "$GITHUB_WORKSPACE:/work" -w /work -v "$diff_dir:/changes:ro" \
+            -e HOME=/work -e CI=true -e VISUAL_CHANGED_FILES \
+            "$PLAYWRIGHT_IMAGE" npm run test:visual
 
       - name: Upload diffs and report
         # `always()` matters: the artifact is the only way to see what changed, and it

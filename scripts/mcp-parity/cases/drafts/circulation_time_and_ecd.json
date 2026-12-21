@@ -1,0 +1,111 @@
+{
+ "tool": "circulation_time_and_ecd",
+ "ported_from": [
+  "digitalmodel.well.drilling.rig_calcs.circulation_times",
+  "digitalmodel.well.drilling.rig_calcs.ecd"
+ ],
+ "outputs": {
+  "surface_to_bit_strokes": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Floating-point division of volumes and pump rates."
+  },
+  "surface_to_bit_min": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Floating-point division of volumes and pump rates."
+  },
+  "bottoms_up_strokes": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Floating-point division of volumes and pump rates."
+  },
+  "bottoms_up_min": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Floating-point division of volumes and pump rates."
+  },
+  "lag_strokes": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Floating-point division of volumes and pump rates."
+  },
+  "lag_min": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Floating-point division of volumes and pump rates."
+  },
+  "ecd": {
+   "rel": 1e-12,
+   "abs": 0,
+   "basis": "Identical gradient convention in each unit system."
+  },
+  "ecd_unit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "Exact unit label."
+  }
+ },
+ "cases": [
+  {
+   "label": "Field, return line adds 25 strokes",
+   "arguments": {
+    "field": {
+     "pipe_volume": 20,
+     "annular_volume": 75,
+     "return_line_volume": 2.5,
+     "volume_per_stroke": 0.1,
+     "spm": 50,
+     "mud_weight": 10,
+     "tvd": 5000,
+     "annular_pressure_loss": 260
+    }
+   }
+  },
+  {
+   "label": "SI, fractional strokes through the return line",
+   "arguments": {
+    "si": {
+     "pipe_volume": 1.25,
+     "annular_volume": 5,
+     "return_line_volume": 0.25,
+     "volume_per_stroke": 0.02,
+     "spm": 25,
+     "mud_weight": 1000,
+     "tvd": 100,
+     "annular_pressure_loss": 98.0665
+    }
+   }
+  },
+  {
+   "label": "Field, sample at wellhead and zero loss",
+   "arguments": {
+    "field": {
+     "pipe_volume": 12.5,
+     "annular_volume": 25,
+     "return_line_volume": 0,
+     "volume_per_stroke": 0.2,
+     "spm": 25,
+     "mud_weight": 9.5,
+     "tvd": 3000,
+     "annular_pressure_loss": 0
+    }
+   }
+  },
+  {
+   "label": "SI, sample at wellhead and zero loss",
+   "arguments": {
+    "si": {
+     "pipe_volume": 6,
+     "annular_volume": 18,
+     "return_line_volume": 0,
+     "volume_per_stroke": 0.015,
+     "spm": 80,
+     "mud_weight": 1200,
+     "tvd": 1500,
+     "annular_pressure_loss": 0
+    }
+   }
+  }
+ ]
+}

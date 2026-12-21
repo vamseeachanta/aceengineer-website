@@ -1,0 +1,148 @@
+{
+ "tool": "circulation_time_and_ecd",
+ "review_basis": "Hand calculations in leg order (pipe, annulus, annulus plus return line). For field units, divide 20, 75 and 77.5 bbl by 0.1 bbl/stroke and then 50 strokes/min. 10 + 260/(0.052 × 5000) = 11 ppg. For SI, divide 1.25, 5 and 5.25 m³ by 0.02 m³/stroke and then 25 strokes/min. 1000 + 98.0665/(9.80665 × 100/1000) = 1100 kg/m³. With zero return volume the last two legs coincide. In field units, 12.5 and 25 bbl at 0.2 bbl/stroke give 62.5 and 125 strokes at 25 strokes/min. In SI, 6 and 18 m³ at 0.015 m³/stroke give 400 and 1200 strokes at 80 strokes/min. Zero loss leaves the respective mud weights unchanged.",
+ "cases": [
+  {
+   "label": "Field, return line adds 25 strokes",
+   "arguments": {
+    "field": {
+     "pipe_volume": 20,
+     "annular_volume": 75,
+     "return_line_volume": 2.5,
+     "volume_per_stroke": 0.1,
+     "spm": 50,
+     "mud_weight": 10,
+     "tvd": 5000,
+     "annular_pressure_loss": 260
+    }
+   },
+   "outcome": {
+    "result": {
+     "surface_to_bit_strokes": 200,
+     "surface_to_bit_min": 4,
+     "bottoms_up_strokes": 750,
+     "bottoms_up_min": 15,
+     "lag_strokes": 775,
+     "lag_min": 15.5,
+     "ecd": 11,
+     "ecd_unit": "ppg"
+    },
+    "warnings": [
+     "Fluid transit excludes losses and cuttings slip. Cuttings arrival is not established.",
+     "Use only annular friction loss at the stated pump rate. Fracture margin and well control are not established."
+    ],
+    "references": [
+     "Fluid Facts Engineering Handbook, chapter 5, equations 5-8 to 5-14 (volumes and circulation)",
+     "Bourgoyne et al., Applied Drilling Engineering, chapter 4 (circulating pressure)"
+    ]
+   }
+  },
+  {
+   "label": "SI, fractional strokes through the return line",
+   "arguments": {
+    "si": {
+     "pipe_volume": 1.25,
+     "annular_volume": 5,
+     "return_line_volume": 0.25,
+     "volume_per_stroke": 0.02,
+     "spm": 25,
+     "mud_weight": 1000,
+     "tvd": 100,
+     "annular_pressure_loss": 98.0665
+    }
+   },
+   "outcome": {
+    "result": {
+     "surface_to_bit_strokes": 62.5,
+     "surface_to_bit_min": 2.5,
+     "bottoms_up_strokes": 250,
+     "bottoms_up_min": 10,
+     "lag_strokes": 262.5,
+     "lag_min": 10.5,
+     "ecd": 1100,
+     "ecd_unit": "kg/m³"
+    },
+    "warnings": [
+     "Fluid transit excludes losses and cuttings slip. Cuttings arrival is not established.",
+     "Use only annular friction loss at the stated pump rate. Fracture margin and well control are not established."
+    ],
+    "references": [
+     "Fluid Facts Engineering Handbook, chapter 5, equations 5-8 to 5-14 (volumes and circulation)",
+     "Bourgoyne et al., Applied Drilling Engineering, chapter 4 (circulating pressure)"
+    ]
+   }
+  },
+  {
+   "label": "Field, sample at wellhead and zero loss",
+   "arguments": {
+    "field": {
+     "pipe_volume": 12.5,
+     "annular_volume": 25,
+     "return_line_volume": 0,
+     "volume_per_stroke": 0.2,
+     "spm": 25,
+     "mud_weight": 9.5,
+     "tvd": 3000,
+     "annular_pressure_loss": 0
+    }
+   },
+   "outcome": {
+    "result": {
+     "surface_to_bit_strokes": 62.5,
+     "surface_to_bit_min": 2.5,
+     "bottoms_up_strokes": 125,
+     "bottoms_up_min": 5,
+     "lag_strokes": 125,
+     "lag_min": 5,
+     "ecd": 9.5,
+     "ecd_unit": "ppg"
+    },
+    "warnings": [
+     "Fluid transit excludes losses and cuttings slip. Cuttings arrival is not established.",
+     "Use only annular friction loss at the stated pump rate. Fracture margin and well control are not established.",
+     "Zero annular pressure loss makes ECD equal to mud weight. Verify the zero loss at this pump rate."
+    ],
+    "references": [
+     "Fluid Facts Engineering Handbook, chapter 5, equations 5-8 to 5-14 (volumes and circulation)",
+     "Bourgoyne et al., Applied Drilling Engineering, chapter 4 (circulating pressure)"
+    ]
+   }
+  },
+  {
+   "label": "SI, sample at wellhead and zero loss",
+   "arguments": {
+    "si": {
+     "pipe_volume": 6,
+     "annular_volume": 18,
+     "return_line_volume": 0,
+     "volume_per_stroke": 0.015,
+     "spm": 80,
+     "mud_weight": 1200,
+     "tvd": 1500,
+     "annular_pressure_loss": 0
+    }
+   },
+   "outcome": {
+    "result": {
+     "surface_to_bit_strokes": 400,
+     "surface_to_bit_min": 5,
+     "bottoms_up_strokes": 1200,
+     "bottoms_up_min": 15,
+     "lag_strokes": 1200,
+     "lag_min": 15,
+     "ecd": 1200,
+     "ecd_unit": "kg/m³"
+    },
+    "warnings": [
+     "Fluid transit excludes losses and cuttings slip. Cuttings arrival is not established.",
+     "Use only annular friction loss at the stated pump rate. Fracture margin and well control are not established.",
+     "Zero annular pressure loss makes ECD equal to mud weight. Verify the zero loss at this pump rate."
+    ],
+    "references": [
+     "Fluid Facts Engineering Handbook, chapter 5, equations 5-8 to 5-14 (volumes and circulation)",
+     "Bourgoyne et al., Applied Drilling Engineering, chapter 4 (circulating pressure)"
+    ]
+   }
+  }
+ ]
+}

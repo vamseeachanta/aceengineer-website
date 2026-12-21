@@ -7,19 +7,7 @@ const { server: released } = require('./mcp-tools/_helpers');
 const fixture = require('./fixtures/mcp-golden/drafts/drift_to_hazard.json');
 const { tool: name, cases } = fixture;
 
-function loadDraft() {
-  const previous = process.env.MCP_DRAFT_TOOLS;
-  let helpers;
-  try {
-    process.env.MCP_DRAFT_TOOLS = '1';
-    jest.isolateModules(() => { helpers = require('./mcp-tools/_helpers'); });
-  } finally {
-    if (previous === undefined) delete process.env.MCP_DRAFT_TOOLS;
-    else process.env.MCP_DRAFT_TOOLS = previous;
-  }
-  return helpers;
-}
-
+const loadDraft = require('./mcp-tools/_draft');
 const { server, toolNamed, golden } = loadDraft();
 const { example } = toolNamed(name);
 const { post, call } = server();

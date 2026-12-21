@@ -8,7 +8,7 @@
     "ovality_collapse": "initial ovality",
     "propagating_buckle": "wall thickness relative to outside diameter",
     "pipe_bending_external_pressure": "bending strain and net external pressure",
-    "pipe_combined_loading": "net internal pressure and effective tension",
+    "pipe_combined_loading": "net internal pressure relative to burst and absolute effective tension relative to yield",
     "slay_strain": "bend radius",
     "corrosion_capacity": "defect depth relative to wall thickness",
     "thermal_growth": "temperature change",

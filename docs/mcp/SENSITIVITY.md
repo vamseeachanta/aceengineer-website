@@ -41,19 +41,27 @@ at the caller's particular operating point is **not established**.
 
 ## Rebuild and verify
 
-Use Python 3.12 with the website's existing dependencies and a digitalmodel
+Use Node and Python 3.12 with the website's existing dependencies and a digitalmodel
 repository containing the commit from [#5517](https://github.com/vamseeachanta/digitalmodel/pull/5517).
 It includes the map from [#5513](https://github.com/vamseeachanta/digitalmodel/pull/5513).
 From the website root run
 
 ```sh
-uv run --python 3.12 python scripts/mcp/build_sensitivity.py --digitalmodel ../digitalmodel
 uv run --python 3.12 python scripts/mcp/build_sensitivity.py --digitalmodel ../digitalmodel --check
 ```
 
-The script reads the pinned map and CSV files with `git show`. It checks
-the class list, ranks each case independently and writes the two result
-changes in input order to [sensitivity.json](../../mcp-server/data/sensitivity.json).
+The script reads the pinned map and CSV files with `git show`. It verifies
+the source phrase behind each class label and ranks the inputs in each case.
+With `--check`, it uses Node to call
+every tool locally and checks both forms of each reply, including the metric,
+all tied inputs and the signed changes rounded to two decimal places.
+
+To check an export of the same revision, use `--check --domains DIR` where
+`DIR` contains `sensitivity-map.yaml` and the `sensitivity/` CSV directory.
+This mode reads the files directly and cannot regenerate the snapshot.
+
 When updating the revision, review the short class descriptions against
-the map's drivers and reasons. The tests check the displayed changes against
-raw reference results or hand calculations.
+the map's drivers and reasons. Omit `--check` to rebuild
+[sensitivity.json](../../mcp-server/data/sensitivity.json), then run the check
+again. The Jest tests compare the displayed changes with raw reference
+results or hand calculations.

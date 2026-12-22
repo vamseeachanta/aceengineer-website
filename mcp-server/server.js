@@ -30,7 +30,7 @@ const TOOL_BY_NAME = new Map(TOOLS.map(tool => [tool.name, tool]));
 
 const SERVER_INFO = {
   name: 'aceengineer',
-  title: 'Deckhand by AceEngineer',
+  title: 'Deckhand',
   description: 'Read-only offshore, pipeline, mooring, fatigue, cost and production screening with sources.',
   version: '1.0.0',
   websiteUrl: 'https://www.aceengineer.com/mcp/',

@@ -1,4 +1,4 @@
-# Worked examples for Deckhand by AceEngineer
+# Worked examples for Deckhand
 
 One worked example for each tool: a prompt to type, the `tools/call` arguments the assistant should send, and the result the server returns. Install the server first with [INSTALL.md](INSTALL.md).
 

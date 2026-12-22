@@ -230,7 +230,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(json.result.protocolVersion).toBe('2025-06-18');
     expect(json.result.capabilities).toEqual({ tools: { listChanged: false } });
     expect(json.result.serverInfo).toMatchObject({
-      name: 'aceengineer', version: '1.0.0', title: 'Deckhand by AceEngineer',
+      name: 'aceengineer', version: '1.0.0', title: 'Deckhand',
       description: expect.stringMatching(/read-only.*screening/i),
     });
     expect(json.result.instructions).toBe(INSTRUCTIONS);
@@ -367,7 +367,7 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
     expect(json.result.capabilities.tools).toBeDefined();
     expect(json.result.instructions).toBe(INSTRUCTIONS);
     expect(json.result._meta['io.modelcontextprotocol/serverInfo']).toMatchObject({
-      name: 'aceengineer', title: 'Deckhand by AceEngineer', description: expect.stringMatching(/read-only.*screening/i),
+      name: 'aceengineer', title: 'Deckhand', description: expect.stringMatching(/read-only.*screening/i),
     });
     expect(json.result.cacheScope).toBe('public');
     expect(json.result.ttlMs).toBeGreaterThan(0);
@@ -1206,7 +1206,7 @@ describe('HTTP transport', () => {
     expect(reply.headers.Allow).toBe('POST, OPTIONS');
     const body = JSON.parse(reply.body);
     expect(body.endpoint).toBe(ENDPOINT);
-    expect(body.name).toBe('Deckhand by AceEngineer');
+    expect(body.name).toBe('Deckhand');
     expect(body.description).toMatch(/read-only.*screening/i);
     expect(body.support).toBe('support@aceengineer.com');
     expect(body.terms).toBe('https://www.aceengineer.com/mcp/terms/');
@@ -1452,11 +1452,11 @@ describe('deployment and client configuration files', () => {
   test('the Deckhand page and setup guide give the same connector steps and checks', () => {
     const html = fs.readFileSync(path.join(ROOT, 'dist/mcp/index.html'), 'utf8');
     const guide = fs.readFileSync(path.join(ROOT, 'docs/mcp/INSTALL.md'), 'utf8');
-    expect(html).toContain('<h1>Deckhand by AceEngineer</h1>');
+    expect(html).toContain('<h1>Deckhand</h1>');
     expect(html).toContain('id="add"');
     expect(html).toContain('id="support"');
     for (const text of [html, guide]) {
-      expect(text).toMatch(/claude\.ai\/customize\/connectors[\s\S]*Add custom connector[\s\S]*https:\/\/www\.aceengineer\.com\/api\/mcp[\s\S]*Deckhand by AceEngineer[\s\S]*No sign-in/);
+      expect(text).toMatch(/claude\.ai\/customize\/connectors[\s\S]*Add custom connector[\s\S]*https:\/\/www\.aceengineer\.com\/api\/mcp[\s\S]*Deckhand[\s\S]*No sign-in/);
       for (const [client, command] of [
         ['claude', 'claude mcp add --scope user --transport http aceengineer'],
         ['codex', 'codex mcp add aceengineer --url'],
@@ -1503,7 +1503,7 @@ describe('deployment and client configuration files', () => {
     expect(sling.example).toEqual({ load_kn: 100, angle_from_vertical_deg: 30 });
     expect(sling.compute(sling.example).result.tension_per_leg_kn.toFixed(3)).toBe('57.735');
     for (const [page, href] of [['index.html', 'mcp/'], ['engineering.html', 'mcp/'], ['calculators/index.html', '../mcp/']]) {
-      expect(fs.readFileSync(path.join(ROOT, 'content', page), 'utf8')).toContain(`<a href="${href}">Deckhand by AceEngineer</a>`);
+      expect(fs.readFileSync(path.join(ROOT, 'content', page), 'utf8')).toContain(`<a href="${href}">Deckhand</a>`);
     }
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);

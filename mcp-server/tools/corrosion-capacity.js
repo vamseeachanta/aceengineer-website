@@ -1,7 +1,7 @@
 'use strict';
 
 // Port of digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect.
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, digitalmodelExample } = require('./common');
 const { atLeast, exceeds } = require('../limits');
 
 // DNV-RP-F101 (October 2010) 1.8 excludes grades above X80, whose SMTS is 625 MPa = 90,649 psi (API 5L).
@@ -100,7 +100,7 @@ function compute({ outside_diameter_in: D, wall_thickness_in: t, defect_depth_in
     citations: [{
       code_id: 'dnv-rp-f101', publisher: 'DNV', revision: '2010-10', section: 'Part B, 8.2, step 1; 1.8; 2.6',
       note: 'Single-defect failure pressure under internal pressure alone, grade limit and temperature limit. Checked against the October 2010 edition. Later editions were not checked.',
-    }],
+    }, digitalmodelExample('corrosion_capacity')],
     assumptions: [
       'd_over_t is the defect depth divided by the wall thickness (d/t), not the diameter-to-wall ratio D/t of the other pipe tools.',
       'One isolated longitudinal corrosion defect in steel pipe under internal pressure alone.',

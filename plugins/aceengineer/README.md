@@ -1,4 +1,4 @@
-# Deckhand by AceEngineer
+# Deckhand
 
 This plugin connects Claude Code to Deckhand, a public, read-only MCP server at
 

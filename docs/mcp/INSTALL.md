@@ -1,4 +1,4 @@
-# Connect to Deckhand by AceEngineer
+# Connect to Deckhand
 
 Deckhand is an MCP server for engineering screening. The commands use `aceengineer` as the connection name. Keep that name if you already have a connection.
 
@@ -21,7 +21,7 @@ The terminal commands below that end in `mcp list` show the server connection. T
 
 After setup, start a new chat and check that the assistant calls the sling tool for this request.
 
-> Use Deckhand by AceEngineer to find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical.
+> Use Deckhand to find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical.
 
 Each leg carries half the load vertically, so the expected tension is 50 kN divided by cos 30°, or 57.735 kN per leg. [EXAMPLES.md](EXAMPLES.md) has a worked prompt and result for every tool. To check the server itself, run `npm run mcp:smoke` from a clone of this repository, with Node 18 or later ([8](#8-check-the-server)).
 
@@ -35,7 +35,7 @@ Free, Pro, Max or Ultra plan:
 
 1. Open <https://claude.ai/customize/connectors>.
 2. Select **Add**, then **Add custom connector**. Choose **Web** if prompted.
-3. Enter `https://www.aceengineer.com/api/mcp` as the remote MCP server URL. Use `Deckhand by AceEngineer` for the name. Select **Continue** if shown.
+3. Enter `https://www.aceengineer.com/api/mcp` as the remote MCP server URL. Use `Deckhand` for the name. Select **Continue** if shown.
 4. Choose **No sign-in**. Leave OAuth client and request headers empty. Leave **Advanced > Transport** unchanged.
 5. Click **Add**. In a chat, open **+**, find Deckhand under **Connectors** or **Plugins** and turn it on.
 
@@ -150,9 +150,9 @@ Sources: [Gemini CLI: extension reference](https://github.com/google-gemini/gemi
 OpenAI offers custom MCP servers in ChatGPT on the web for Business, Enterprise and Edu workspaces, not in the mobile apps. An administrator may have to create the connection. Developer mode is not needed.
 
 1. Open <https://chatgpt.com/plugins>, select the plus button and then **Add custom MCP server**.
-2. Name the connection `Deckhand by AceEngineer`. Under **Connection**, enter `https://www.aceengineer.com/api/mcp`. The server needs no authentication.
+2. Name the connection `Deckhand`. Under **Connection**, enter `https://www.aceengineer.com/api/mcp`. The server needs no authentication.
 3. Read the risk notice, confirm it and select **Create as a plugin**. The discovered tools should match the [/mcp page](https://www.aceengineer.com/mcp/) list.
-4. Install the plugin, start a new conversation, type `@` and select Deckhand by AceEngineer.
+4. Install the plugin, start a new conversation, type `@` and select Deckhand.
 
 Source: [Connecting custom MCP servers in ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
 

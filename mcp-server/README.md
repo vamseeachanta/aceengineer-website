@@ -1,4 +1,4 @@
-# Deckhand by AceEngineer
+# Deckhand
 
 Deckhand is a public, read-only MCP server for engineering screening.
 [Connector setup](../docs/mcp/INSTALL.md) · [Terms of use](https://www.aceengineer.com/mcp/terms/) · [support@aceengineer.com](mailto:support@aceengineer.com)

@@ -7,17 +7,17 @@ methodologyLinkText: "Engineering methodology"
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deckhand by AceEngineer | Engineering tools for MCP</title>
+<title>Deckhand | Engineering tools for MCP</title>
 <meta name="description" content="{{{ mcp.Count }}} read-only MCP tools for {{{ mcp.labels }}}.">
-<meta property="og:title" content="Deckhand by AceEngineer | Engineering tools for MCP">
+<meta property="og:title" content="Deckhand | Engineering tools for MCP">
 <meta property="og:description" content="{{{ mcp.Count }}} read-only MCP tools for {{{ mcp.labels }}}.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.aceengineer.com/mcp/">
 <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Deckhand by AceEngineer | Engineering tools for MCP">
+<meta name="twitter:title" content="Deckhand | Engineering tools for MCP">
 <meta name="twitter:description" content="{{{ mcp.Count }}} read-only MCP tools for {{{ mcp.labels }}}.">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebPage","name":"Deckhand by AceEngineer | Engineering tools for MCP","description":"{{{ mcp.Count }}} read-only MCP tools for {{{ mcp.labels }}}.","url":"https://www.aceengineer.com/mcp/","inLanguage":"en","publisher":{"@id":"https://www.aceengineer.com/#organization"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.aceengineer.com/"},{"@type":"ListItem","position":2,"name":"Deckhand by AceEngineer","item":"https://www.aceengineer.com/mcp/"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebPage","name":"Deckhand | Engineering tools for MCP","description":"{{{ mcp.Count }}} read-only MCP tools for {{{ mcp.labels }}}.","url":"https://www.aceengineer.com/mcp/","inLanguage":"en","publisher":{"@id":"https://www.aceengineer.com/#organization"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.aceengineer.com/"},{"@type":"ListItem","position":2,"name":"Deckhand","item":"https://www.aceengineer.com/mcp/"}]}]</script>
 <include src="partials/head-common.html">
 </include>
 </head>
@@ -26,7 +26,7 @@ methodologyLinkText: "Engineering methodology"
 </include>
 <main id="main" class="samples-page">
 <div class="container">
-<h1>Deckhand by AceEngineer</h1>
+<h1>Deckhand</h1>
 <p>Deckhand connects your AI assistant to engineering calculators and public data through the Model Context Protocol (MCP). Each result includes the method, assumptions and limits. All {{{ mcp.count }}} tools are read-only and require no sign-in or API key.</p>
 <p>Use public or non-confidential inputs. Results are for screening only. <a href="terms/">Terms of use</a> · <a href="#support">Support</a> · <a href="#tools">Tool list</a> · <a href="#examples">Example prompts</a></p>
 
@@ -40,7 +40,7 @@ methodologyLinkText: "Engineering methodology"
 <h3>Claude on the web and Claude Desktop</h3>
 <ol>
 <li>Open <a href="https://claude.ai/customize/connectors">Connectors</a> in Claude. Select <strong>Add</strong>, then <strong>Add custom connector</strong>. Choose <strong>Web</strong> if prompted.</li>
-<li>Enter <code>https://www.aceengineer.com/api/mcp</code> as the remote MCP server URL. Use <strong>Deckhand by AceEngineer</strong> for the name. Select <strong>Continue</strong> if shown.</li>
+<li>Enter <code>https://www.aceengineer.com/api/mcp</code> as the remote MCP server URL. Use <strong>Deckhand</strong> for the name. Select <strong>Continue</strong> if shown.</li>
 <li>Choose <strong>No sign-in</strong>, leave request headers empty and select <strong>Add</strong>.</li>
 <li>In a chat, open <strong>+</strong> and turn on Deckhand under <strong>Connectors</strong> or <strong>Plugins</strong>.</li>
 </ol>
@@ -72,15 +72,15 @@ gemini mcp list</code></pre>
 <p>OpenAI offers custom MCP servers in ChatGPT on the web for Business, Enterprise and Edu workspaces. An administrator may have to create the connection. Developer mode is not needed.</p>
 <ol>
 <li>Open <a href="https://chatgpt.com/plugins">Plugins</a>, select the plus button and then <strong>Add custom MCP server</strong>.</li>
-<li>Name the connection <strong>Deckhand by AceEngineer</strong> and enter <code>https://www.aceengineer.com/api/mcp</code> under <strong>Connection</strong>. The server needs no authentication.</li>
+<li>Name the connection <strong>Deckhand</strong> and enter <code>https://www.aceengineer.com/api/mcp</code> under <strong>Connection</strong>. The server needs no authentication.</li>
 <li>Read the risk notice, confirm it and select <strong>Create as a plugin</strong>. Check that it lists {{{ mcp.count }}} tools.</li>
-<li>Install the plugin, start a new conversation, type @ and select Deckhand by AceEngineer.</li>
+<li>Install the plugin, start a new conversation, type @ and select Deckhand.</li>
 </ol>
 <p>All {{{ mcp.count }}} tools declare read-only annotations. Clients that honor them can skip write confirmations. Your client and workspace control the prompts you see. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI connection guide</a>.</p>
 
 <h2 id="test">Test question</h2>
 <p>Start a new chat and ask the assistant to use Deckhand.</p>
-<blockquote>Use Deckhand by AceEngineer to find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical.</blockquote>
+<blockquote>Use Deckhand to find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical.</blockquote>
 <p>Check that the assistant called the sling tool. Each leg carries half the load vertically, so the tension is 50 kN divided by cos 30°, or <strong>57.735 kN</strong> per leg.</p>
 
 <h2 id="tools">Tools</h2>

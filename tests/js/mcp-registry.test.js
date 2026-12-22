@@ -43,7 +43,7 @@ test('server.json has the required fields, the live URL and the package version'
   expect(expected.installUrl).toBeTruthy();
   expect(problems(entry)).toEqual([]);
   expect(entry.$schema).toBe('https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json');
-  expect(entry.title).toBe('Deckhand by AceEngineer');
+  expect(entry.title).toBe('Deckhand');
   expect(entry.websiteUrl).toBe('https://www.aceengineer.com/mcp/');
   expect(entry.repository).toMatchObject({ source: 'github', url: 'https://github.com/vamseeachanta/aceengineer-website' });
   expect(entry.remotes).toEqual([{ type: 'streamable-http', url: 'https://www.aceengineer.com/api/mcp' }]);

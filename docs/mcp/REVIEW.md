@@ -1,6 +1,6 @@
 # Review record for an MCP result
 
-Every successful result from Deckhand by AceEngineer is provisional. It carries an empty `review` block. An engineer can accept, change or reject the result with a small command, and somebody else can check later that nothing was altered after the decision. The command runs on your computer. The server stores no result and no decision.
+Every successful result from Deckhand is provisional. It carries an empty `review` block. An engineer can accept, change or reject the result with a small command, and somebody else can check later that nothing was altered after the decision. The command runs on your computer. The server stores no result and no decision.
 
 ## What the server returns
 

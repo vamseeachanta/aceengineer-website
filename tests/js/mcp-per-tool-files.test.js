@@ -34,6 +34,7 @@ describe('each tool has its own test files', () => {
       ['tests/js/fixtures/mcp-discovery', '.json', () => true],
       ['tests/js/mcp-properties', '.js', f => !f.startsWith('_')],
       ['tests/js/mcp-tools', '.js', f => !f.startsWith('_')],
+      ['scripts/mcp/report-tools', '.js', f => !f.startsWith('_')],
     ].flatMap(([dir, ext, keep]) => fs.readdirSync(path.join(ROOT, dir)).filter(f => f.endsWith(ext) && keep(f))
       .filter(f => !names.includes(f.slice(0, -ext.length))).map(f => `${dir}/${f}`));
     expect(strays).toEqual([]);
@@ -63,5 +64,43 @@ describe('the list limit', () => {
     const limits = [...text.matchAll(/(?:under|limit is|below) (?:the list limit: )?(\d{2},\d{3}) characters/g)].map(m => m[1]);
     expect(limits.filter(n => n !== formatCount(BASE_LIMIT))).toEqual([]);
     expect(text).not.toMatch(/questions\.json|mcp-discovery\.json/);
+  });
+});
+
+describe('report entries of a tool added later', () => {
+  const later = extra => ({
+    a_new_tool: {
+      labels: { a_new_input_m: ['A new input', 'x', 'm'], a_new_result_kn: ['A new result', 'F', 'kN'], ...extra },
+      plot: ({ q }) => ({ checked: i => `A check for ${q(i, 'a_new_input_m')}`, still: 's', limit: { none: 'n' }, sweep: { none: 'n' } }),
+      primary: 'a_new_result_kn',
+    },
+  });
+  const load = files => {
+    jest.resetModules();
+    jest.doMock('../../scripts/mcp/report-tool-files', () => ({ reportToolFiles: () => files }));
+    return {
+      labels: require('../../scripts/mcp/report-labels'),
+      plots: require('../../scripts/mcp/report-plots'),
+      answer: require('../../scripts/mcp/report-answer').answer,
+    };
+  };
+  afterEach(() => {
+    jest.dontMock('../../scripts/mcp/report-tool-files');
+    jest.resetModules();
+  });
+
+  test('come from scripts/mcp/report-tools/<tool>.js, not the shared tables', () => {
+    const { labels, plots, answer } = load(later({ utilisation: ['Utilisation', 'U'] }));
+    expect(labels.a_new_input_m).toEqual(['A new input', 'x', 'm']);
+    expect(plots.a_new_tool.checked({ a_new_input_m: 2 })).toBe('A check for 2 m');
+    expect(answer({ tool: 'a_new_tool', inputs: {}, result: { a_new_result_kn: 12.5 } })).toBe('The a new result is 12.5 kN.');
+  });
+
+  test('a label that gives a shared field another meaning is refused', () => {
+    expect(() => load(later({ utilisation: ['Usage', 'U', '%'] }))).toThrow(/report-tools\/a_new_tool\.js: label utilisation differs/);
+  });
+
+  test('a second plot entry for a tool in the shared table is refused', () => {
+    expect(() => load({ cash_flow_value: later().a_new_tool })).toThrow(/cash_flow_value already has a plot entry/);
   });
 });

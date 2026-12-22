@@ -1,7 +1,7 @@
 'use strict';
 
 // Port of digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin.
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, digitalmodelExample } = require('./common');
 const { atMost, below, exceeds } = require('../limits');
 const { otherReading, readAs } = require('../unit-check');
 
@@ -147,7 +147,7 @@ function compute(args) {
     citations: [{
       code_id: 'dnv-rp-f109', publisher: 'DNV', revision: '2010-10, amended 2011-11', section: '3.6.2, equations (3.38) and (3.39)',
       note: 'Design criterion checked against the October 2010 edition as amended in November 2011. Later editions were not checked.',
-    }],
+    }, digitalmodelExample('stability_weight')],
     assumptions: [
       'Use extreme-cycle peaks, including inertia in H. Supply μ and the applicable safety factor γ explicitly.',
       'Passive resistance is zero unless qualified by initial penetration or prior loading. Use zero on rock. '

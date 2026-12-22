@@ -26,13 +26,15 @@ const FIRST_TOOLS = [
   'pipe_collapse', 'corrosion_capacity', 'sling_tension', 'morison_pipe_loads', 'propagating_buckle',
   'current_drag', 'tank_sloshing_period', 'wind_lcoe', 'cost_escalation_factor',
 ];
-// Tools whose method has no code clause to cite. Every other tool must publish citations.
-const UNCITED = ['decline_and_eur', 'bsee_production_lookup', 'cost_escalation_factor', 'semisub_stability'];
 // Per-tool input cases for tools added later: tests/js/mcp-tools/<tool>.js exports
-// { badInputs: [[label, mutate, pattern], ...], overflowFields: [field, ...] }.
+// { badInputs: [[label, mutate, pattern], ...], overflowFields: [field, ...] }, and `uncited: true`
+// when the method has no code clause to cite.
 const TOOL_CASES_DIR = path.join(__dirname, 'mcp-tools');
 const TOOL_CASES = Object.fromEntries(fs.readdirSync(TOOL_CASES_DIR).filter(f => f.endsWith('.js'))
   .map(f => [f.slice(0, -3), require(path.join(TOOL_CASES_DIR, f))]));
+// Tools whose method has no code clause to cite. Every other tool must publish citations.
+const UNCITED = ['cost_escalation_factor', 'semisub_stability',
+  ...Object.keys(TOOL_CASES).filter(name => TOOL_CASES[name].uncited === true)];
 
 const JSON_HEADERS = { 'content-type': 'application/json' };
 const MODERN_META = {
@@ -122,6 +124,81 @@ describe('golden parity with the documented reference calculations', () => {
   });
 });
 
+describe('wiki citations in tools/call', () => {
+  // Public identity fields from llm-wiki #1143, including the edition fixes in #1142.
+  // The pinned values keep this check independent of the server in public CI.
+  const digitalmodel = {
+    code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '5b20ebaf1636a11b0093d25e7dba196b20ca1df6',
+    wiki_path: 'wikis/engineering/wiki/sources/digitalmodel-examples.md',
+  };
+  const website = {
+    code_id: 'aceengineer-website', publisher: 'aceengineer-website', revision: '12e8cbbab535bcf4321e11b54e4619237cbd2b5e',
+    wiki_path: 'wikis/engineering/wiki/sources/aceengineer-website-examples.md',
+  };
+  const api = {
+    code_id: 'api-rp-1111-4t', publisher: 'API', revision: '2009',
+    wiki_path: 'wikis/pipeline-engineering/wiki/standards/api-rp-1111-4t.md',
+  };
+  const b401 = {
+    code_id: 'dnv-rp-b401', publisher: 'DNV', revision: '2010-10, amended 2011-04',
+    wiki_path: 'wikis/engineering-standards/wiki/standards/dnv-rp-b401.md',
+  };
+  const c203 = {
+    code_id: 'dnv-rp-c203', publisher: 'DNV', revision: '2011-10',
+    wiki_path: 'wikis/engineering-standards/wiki/datasets/dnv-rp-c203-2011-sn/README.md',
+  };
+  const n001 = {
+    code_id: 'dnvgl-st-n001', publisher: 'DNV GL (now DNV)', revision: '2016-06',
+    wiki_path: 'wikis/engineering-standards/wiki/standards/dnvgl-st-n001.md',
+  };
+
+  // With LLM_WIKI_PATH set, also compare the three flat fields checked by
+  // digitalmodel.citations.validate_citation and confirm each software heading.
+  function checkPage(page, section) {
+    const text = fs.readFileSync(path.join(process.env.LLM_WIKI_PATH, page.wiki_path), 'utf8');
+    const header = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(text);
+    expect(header).not.toBeNull();
+    const lines = header[1].split(/\r?\n/);
+    for (const field of ['code_id', 'publisher', 'revision']) {
+      const line = lines.find(s => s.startsWith(field + ':'));
+      expect(line?.slice(field.length + 1).trim().replace(/^"(.*)"$/, '$1')).toBe(page[field]);
+    }
+    if (page === digitalmodel || page === website) {
+      expect(text.split(/\r?\n/).includes('## ' + section)).toBe(true);
+    }
+  }
+
+  // The software pages use the tool name as their section heading.
+  test.each([
+    ['submerged_pipe_weight', digitalmodel],
+    ['stability_weight', digitalmodel],
+    ['pipe_collapse', { ...api, section: '4.3.2.1, equation (10)' }, digitalmodel],
+    ['corrosion_capacity', digitalmodel],
+    ['mooring_catenary', digitalmodel],
+    ['scatter_workability', digitalmodel],
+    ['sling_tension', digitalmodel],
+    ['morison_pipe_loads', digitalmodel],
+    ['decline_and_eur', website],
+    ['bsee_production_lookup', website],
+    ['pipe_burst', { ...api, section: '4.3.1, equations (4) and (5)' }],
+    ['sn_fatigue_life', { ...c203, section: 'Sec. 2.4, Table 2-1' }],
+    ['weather_window', { ...n001, section: '2.6.7.1' }],
+    ['cathodic_protection_anode_design',
+      { ...b401, section: 'Sec. 7.7 to 7.9, 5.4.1; Tables 10-6 to 10-8' },
+      { ...b401, section: 'Sec. 7.9.3 to 7.9.6 (depleted geometry)' }],
+  ])('%s cites the expected pages and sections', (name, ...expected) => {
+    const tool = TOOLS.find(t => t.name === name);
+    const { method } = server().call(name, tool.example).structuredContent;
+    const records = (method.citations || []).filter(c => 'wiki_path' in c);
+    expect(records).toHaveLength(expected.length);
+    expected.forEach((page, i) => {
+      const section = page.section ?? name;
+      expect(records[i]).toMatchObject({ ...page, section, source_sibling: 'generic' });
+      if (process.env.LLM_WIKI_PATH) checkPage(page, section);
+    });
+  });
+});
+
 describe('numeric helpers reproduce Python and numpy', () => {
   test('round half to even on exact ties, exact binary value otherwise', () => {
     expect(pyRound(2.25, 1)).toBe(2.2);
@@ -156,7 +233,10 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(json.id).toBe(1);
     expect(json.result.protocolVersion).toBe('2025-06-18');
     expect(json.result.capabilities).toEqual({ tools: { listChanged: false } });
-    expect(json.result.serverInfo).toMatchObject({ name: 'aceengineer', version: '1.0.0' });
+    expect(json.result.serverInfo).toMatchObject({
+      name: 'aceengineer', version: '1.0.0', title: 'Deckhand',
+      description: expect.stringMatching(/read-only.*screening/i),
+    });
     expect(json.result.instructions).toBe(INSTRUCTIONS);
   });
 
@@ -290,7 +370,9 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
     expect(json.result.supportedVersions).toContain('2025-11-25');
     expect(json.result.capabilities.tools).toBeDefined();
     expect(json.result.instructions).toBe(INSTRUCTIONS);
-    expect(json.result._meta['io.modelcontextprotocol/serverInfo'].name).toBe('aceengineer');
+    expect(json.result._meta['io.modelcontextprotocol/serverInfo']).toMatchObject({
+      name: 'aceengineer', title: 'Deckhand', description: expect.stringMatching(/read-only.*screening/i),
+    });
     expect(json.result.cacheScope).toBe('public');
     expect(json.result.ttlMs).toBeGreaterThan(0);
   });
@@ -1128,6 +1210,10 @@ describe('HTTP transport', () => {
     expect(reply.headers.Allow).toBe('POST, OPTIONS');
     const body = JSON.parse(reply.body);
     expect(body.endpoint).toBe(ENDPOINT);
+    expect(body.name).toBe('Deckhand');
+    expect(body.description).toMatch(/read-only.*screening/i);
+    expect(body.support).toBe('support@aceengineer.com');
+    expect(body.terms).toBe('https://www.aceengineer.com/mcp/terms/');
     expect(body.tools).toHaveLength(TOOLS.length);
     expect(body.tools).toContain('morison_pipe_loads');
     expect(body.tools).toContain('sling_tension');
@@ -1367,6 +1453,39 @@ describe('deployment and client configuration files', () => {
     expect(toml).toContain(`url = "${ENDPOINT}"`);
   });
 
+  test('the Deckhand page and setup guide give the same connector steps and checks', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'dist/mcp/index.html'), 'utf8');
+    const guide = fs.readFileSync(path.join(ROOT, 'docs/mcp/INSTALL.md'), 'utf8');
+    expect(html).toContain('<h1>Deckhand</h1>');
+    expect(html).toContain('id="add"');
+    expect(html).toContain('id="support"');
+    for (const text of [html, guide]) {
+      expect(text).toMatch(/claude\.ai\/customize\/connectors[\s\S]*Add custom connector[\s\S]*https:\/\/www\.aceengineer\.com\/api\/mcp[\s\S]*Deckhand[\s\S]*No sign-in/);
+      for (const [client, command] of [
+        ['claude', 'claude mcp add --scope user --transport http aceengineer'],
+        ['codex', 'codex mcp add aceengineer --url'],
+        ['gemini', 'gemini mcp add --scope user --transport http aceengineer'],
+      ]) {
+        expect(text).toContain(`${command} ${ENDPOINT}`);
+        expect(text).toContain(`${client} mcp list`);
+      }
+      expect(text).toContain('mailto:support@aceengineer.com');
+    }
+    expect(guide).toContain('https://www.aceengineer.com/mcp/terms/');
+    expect(html).toContain('href="terms/"');
+  });
+
+  test('the MCP terms link the MIT licence and carry the screening and mutual notices', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'dist/mcp/terms/index.html'), 'utf8');
+    expect(html).toContain('<link rel="canonical" href="https://www.aceengineer.com/mcp/terms/">');
+    expect(html).toContain('<a href="https://opensource.org/license/mit">MIT licence</a>');
+    expect(html).toContain('mailto:support@aceengineer.com');
+    const text = html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+    expect(text).toContain('The MIT licence applies to the code. Keep the copyright and permission notices in all copies or substantial portions.');
+    expect(text).toContain('The service and results are provided “as is” without warranty. Results are for screening only. Verify the inputs, assumptions and results with a qualified engineer before relying on them. Use at your own risk.');
+    expect(text).toContain('To the extent permitted by law, you and AceEngineer agree to hold each other harmless from claims arising from use of the service or its results. Neither party is liable to the other for resulting losses or damages.');
+  });
+
   test('the /mcp/ page gives the endpoint and the add commands for each client', () => {
     // The tool tables and counts are generated at build time (mcp-server/catalog.js).
     const html = fs.readFileSync(path.join(ROOT, 'dist/mcp/index.html'), 'utf8');
@@ -1388,7 +1507,7 @@ describe('deployment and client configuration files', () => {
     expect(sling.example).toEqual({ load_kn: 100, angle_from_vertical_deg: 30 });
     expect(sling.compute(sling.example).result.tension_per_leg_kn.toFixed(3)).toBe('57.735');
     for (const [page, href] of [['index.html', 'mcp/'], ['engineering.html', 'mcp/'], ['calculators/index.html', '../mcp/']]) {
-      expect(fs.readFileSync(path.join(ROOT, 'content', page), 'utf8')).toContain(`<a href="${href}">Engineering tools for Claude, ChatGPT and Codex</a>`);
+      expect(fs.readFileSync(path.join(ROOT, 'content', page), 'utf8')).toContain(`<a href="${href}">Deckhand</a>`);
     }
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);

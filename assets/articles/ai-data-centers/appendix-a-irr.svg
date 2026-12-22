@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="ig-a2" class="chart" viewBox="0 0 400 424" role="img" aria-labelledby="ig-a2-t" aria-describedby="ig-a2-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="ig-a2-t">Figure A2. IRR, one change at a time</title>
+<desc id="ig-a2-d">Base case 5.6 %. Revenue rate, ± 20 %: −1.0 to 11.3 %. All capital, ± 20 %: 0.8 to 12.0 %. Power price, ± 50 %: 4.5 to 6.8 %. Power one year late: 5.4 %. One year late, chips already bought: 3.3 %. Second and third contracts 20 % lower: 1.5 %.</desc>
+<defs><pattern id="ig-a2-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#cfe3ee"/><line x1="0" y1="0" x2="0" y2="7" stroke="#0b3d5c" stroke-width="2"/></pattern></defs>
+<rect width="400" height="424" fill="#ffffff"/>
+<text x="14" y="28" font-size="19" font-weight="700" fill="#0b3d5c" text-anchor="start">IRR after tax, one change at a time</text>
+<text x="14" y="48" font-size="13" font-weight="400" fill="#49616d" text-anchor="start">Black line: base case, 5.6 %. Grey: 8 to 12 % target</text>
+<rect x="237.2" y="62.0" width="74.4" height="324.0" fill="#e6ebee" stroke="none" stroke-width="1.5"/>
+<line x1="88.4" y1="62.0" x2="88.4" y2="386.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="88.4" y="403" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">0 %</text>
+<line x1="162.8" y1="62.0" x2="162.8" y2="386.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="162.8" y="403" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">4 %</text>
+<line x1="237.2" y1="62.0" x2="237.2" y2="386.0" stroke="#aebbc3" stroke-width="1"/>
+<text x="237.2" y="403" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">8 %</text>
+<line x1="311.6" y1="62.0" x2="311.6" y2="386.0" stroke="#aebbc3" stroke-width="1"/>
+<text x="311.6" y="403" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">12 %</text>
+<line x1="386.0" y1="62.0" x2="386.0" y2="386.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="386" y="403" font-size="13" font-weight="400" fill="#49616d" text-anchor="end">16 %</text>
+<rect x="70.2" y="83.0" width="229.2" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="65.2185" y="96" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">−1.0</text>
+<text x="304.376" y="96" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">11.3</text>
+<rect x="103.8" y="137.0" width="207.3" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="98.7617" y="150" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">0.8</text>
+<text x="316.064" y="150" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">12.0</text>
+<rect x="172.2" y="191.0" width="41.8" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="167.243" y="204" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">4.5</text>
+<text x="219.013" y="204" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">6.8</text>
+<rect x="188.5" y="245.0" width="4.9" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="183.494" y="258" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">5.4</text>
+<rect x="150.2" y="299.0" width="43.2" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="145.191" y="312" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">3.3</text>
+<rect x="117.0" y="353.0" width="76.4" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="112.033" y="366" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">1.5</text>
+<line x1="193.4" y1="62.0" x2="193.4" y2="386.0" stroke="#1d2733" stroke-width="3"/>
+<text x="14" y="77" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Revenue rate, ± 20 %</text>
+<text x="14" y="131" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">All capital, ± 20 %</text>
+<text x="14" y="185" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power price, ± 50 %</text>
+<text x="14" y="239" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power one year late</text>
+<rect x="14.0" y="280.0" width="241.5" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="293" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">One year late, chips already bought</text>
+<rect x="14.0" y="334.0" width="255.3" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="347" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Second and third contracts 20 % lower</text>
+</svg>

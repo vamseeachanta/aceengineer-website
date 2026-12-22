@@ -7,17 +7,17 @@ methodologyLinkText: "Engineering methodology"
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Engineering tools for Claude, ChatGPT and Codex (MCP server) | AceEngineer</title>
+<title>Deckhand | Engineering tools for MCP</title>
 <meta name="description" content="{{{ mcp.Count }}} read-only MCP tools for {{{ mcp.labels }}}.">
-<meta property="og:title" content="Engineering tools for Claude, ChatGPT and Codex (MCP server) | AceEngineer">
+<meta property="og:title" content="Deckhand | Engineering tools for MCP">
 <meta property="og:description" content="{{{ mcp.Count }}} read-only MCP tools for {{{ mcp.labels }}}.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.aceengineer.com/mcp/">
 <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Engineering tools for Claude, ChatGPT and Codex (MCP server) | AceEngineer">
+<meta name="twitter:title" content="Deckhand | Engineering tools for MCP">
 <meta name="twitter:description" content="{{{ mcp.Count }}} read-only MCP tools for {{{ mcp.labels }}}.">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebPage","name":"Engineering tools for Claude, ChatGPT and Codex (MCP server) | AceEngineer","description":"{{{ mcp.Count }}} read-only MCP tools for {{{ mcp.labels }}}.","url":"https://www.aceengineer.com/mcp/","inLanguage":"en","publisher":{"@id":"https://www.aceengineer.com/#organization"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.aceengineer.com/"},{"@type":"ListItem","position":2,"name":"Engineering tools for Claude, ChatGPT and Codex","item":"https://www.aceengineer.com/mcp/"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebPage","name":"Deckhand | Engineering tools for MCP","description":"{{{ mcp.Count }}} read-only MCP tools for {{{ mcp.labels }}}.","url":"https://www.aceengineer.com/mcp/","inLanguage":"en","publisher":{"@id":"https://www.aceengineer.com/#organization"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.aceengineer.com/"},{"@type":"ListItem","position":2,"name":"Deckhand","item":"https://www.aceengineer.com/mcp/"}]}]</script>
 <include src="partials/head-common.html">
 </include>
 </head>
@@ -26,14 +26,68 @@ methodologyLinkText: "Engineering methodology"
 </include>
 <main id="main" class="samples-page">
 <div class="container">
-<h1>Engineering tools for Claude, ChatGPT and Codex</h1>
-<p>The Model Context Protocol (MCP) lets an AI assistant call a calculator or look up a dataset when you ask a question. Connect the AceEngineer server to {{{ mcp.intro }}}. All {{{ mcp.count }}} tools are read-only and require no sign-in or API key.</p>
+<h1>Deckhand</h1>
+<p>Deckhand connects your AI assistant to engineering calculators and public data through the Model Context Protocol (MCP). Each result includes the method, assumptions and limits. All {{{ mcp.count }}} tools are read-only and require no sign-in or API key.</p>
+<p>Use public or non-confidential inputs. Results are for screening only. <a href="terms/">Terms of use</a> · <a href="#support">Support</a> · <a href="#tools">Tool list</a> · <a href="#examples">Example prompts</a></p>
 
 <h2 id="endpoint">Server address</h2>
 <pre><code>https://www.aceengineer.com/api/mcp</code></pre>
 <p>Paste this address into your assistant during setup. Opening it in a browser sends a GET request and returns HTTP 405 with a short JSON explanation. MCP clients send POST requests over Streamable HTTP and receive JSON replies.</p>
 
+<h2 id="add">Connect Deckhand to your assistant</h2>
+<p>Choose one setup method for your client. The terminal commands use <code>aceengineer</code> as the connection name. If you already have that connection, go straight to the <a href="#test">test question</a>.</p>
+
+<h3>Claude on the web and Claude Desktop</h3>
+<ol>
+<li>Open <a href="https://claude.ai/customize/connectors">Connectors</a> in Claude. Select <strong>Add</strong>, then <strong>Add custom connector</strong>. Choose <strong>Web</strong> if prompted.</li>
+<li>Enter <code>https://www.aceengineer.com/api/mcp</code> as the remote MCP server URL. Use <strong>Deckhand</strong> for the name. Select <strong>Continue</strong> if shown.</li>
+<li>Choose <strong>No sign-in</strong>, leave request headers empty and select <strong>Add</strong>.</li>
+<li>In a chat, open <strong>+</strong> and turn on Deckhand under <strong>Connectors</strong> or <strong>Plugins</strong>.</li>
+</ol>
+<p>On Team or Enterprise, an owner adds Deckhand in <a href="https://claude.ai/admin-settings/connectors">Organization settings, Connectors</a>. Members then select <strong>Connect</strong> in <a href="https://claude.ai/customize/connectors/yours">their connectors</a> if prompted. See the <a href="https://claude.com/docs/connectors/custom/add-unlisted">Claude connector guide</a>.</p>
+
+<h3>Claude Code</h3>
+<p>Run <code>/mcp</code> in Claude Code first. If Deckhand appears under claude.ai, use that connection. Otherwise, run these commands in a terminal to add it across projects and check that <code>aceengineer</code> is connected.</p>
+<pre><code>claude mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp
+claude mcp list</code></pre>
+<p>Alternatively, install the plugin by running both commands inside a Claude Code session. Use <code>/mcp</code> to check the connection.</p>
+<pre><code>/plugin marketplace add vamseeachanta/aceengineer-website
+/plugin install aceengineer@aceengineer</code></pre>
+
+<h3>OpenAI Codex CLI</h3>
+<p>Run these commands in a terminal. Check that the list shows <code>aceengineer</code> with the server URL.</p>
+<pre><code>codex mcp add aceengineer --url https://www.aceengineer.com/api/mcp
+codex mcp list</code></pre>
+<p>Alternatively, add these lines to <code>~/.codex/config.toml</code> and check the connection with <code>/mcp</code> in Codex.</p>
+<pre><code>[mcp_servers.aceengineer]
+url = "https://www.aceengineer.com/api/mcp"</code></pre>
+
+<h3>Gemini CLI</h3>
+<p>In a terminal, open a project folder you trust. Add Deckhand to your user settings and check that <code>aceengineer</code> is connected.</p>
+<pre><code>gemini mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp
+gemini mcp list</code></pre>
+<p>If Gemini reports <strong>Disabled</strong>, check folder trust with <code>/permissions</code>. The <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/INSTALL.md">setup guide</a> also covers Gemini settings, the extension and other MCP clients.</p>
+
+<h3>ChatGPT</h3>
+<p>OpenAI offers custom MCP servers in ChatGPT on the web for Business, Enterprise and Edu workspaces. An administrator may have to create the connection. Developer mode is not needed.</p>
+<ol>
+<li>Open <a href="https://chatgpt.com/plugins">Plugins</a>, select the plus button and then <strong>Add custom MCP server</strong>.</li>
+<li>Name the connection <strong>Deckhand</strong> and enter <code>https://www.aceengineer.com/api/mcp</code> under <strong>Connection</strong>. The server needs no authentication.</li>
+<li>Read the risk notice, confirm it and select <strong>Create as a plugin</strong>. Check that it lists {{{ mcp.count }}} tools.</li>
+<li>Install the plugin, start a new conversation, type @ and select Deckhand.</li>
+</ol>
+<p>All {{{ mcp.count }}} tools declare read-only annotations. Clients that honor them can skip write confirmations. Your client and workspace control the prompts you see. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI connection guide</a>.</p>
+
+<h2 id="test">Test question</h2>
+<p>Start a new chat and ask the assistant to use Deckhand.</p>
+<blockquote>Use Deckhand to find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical.</blockquote>
+<p>Check that the assistant called the sling tool. Each leg carries half the load vertically, so the tension is 50 kN divided by cos 30°, or <strong>57.735 kN</strong> per leg.</p>
+
 <h2 id="tools">Tools</h2>
+<details>
+<summary>Tasks Deckhand can help with</summary>
+<p>Ask Deckhand to {{{ mcp.intro }}}.</p>
+</details>
 <div class="table-responsive">
 <table class="table">
 <thead><tr><th>Tool</th><th>What it computes</th><th>Standard or source</th></tr></thead>
@@ -47,43 +101,6 @@ methodologyLinkText: "Engineering methodology"
 <h2 id="own-edition">Use the values of your own edition</h2>
 <p>If you work to an edition of a code that the server does not have, the fatigue, DNV pressure containment and anode design tools can calculate with the values of your copy. Your assistant asks the server which values are needed, reads them in your document in your own chat, and you confirm them. The server receives the numbers, their units, and the names of the standard, the edition and the clause. The document stays with you. The reply shows the result with your values beside the result with the server's values, the difference and the value that causes it. A missing value is refused. If your edition uses another formula, the tool cannot represent it.</p>
 <p>Example with made up values, which belong to no real code: a 0.5 m pipe with a 0.02 m wall, SMYS 450 MPa, SMTS 535 MPa, normal safety class and 28 MPa design pressure. A material resistance factor of 1.20 in place of 1.15 gives a maximum allowable operating pressure (MAOP) of 27.67 MPa in place of 28.88 MPa, so the design pressure is no longer within it. The reply states: "Values supplied by the user from Made-up Code 2030, clause 1.2. Not checked by AceEngineer."</p>
-
-<h2 id="add">Add the server to your assistant</h2>
-<p><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/INSTALL.md">Install steps for every client</a>, including Gemini CLI and generic MCP clients.</p>
-<h3>Claude Code</h3>
-<p>In a terminal, run this command to add the server across your projects. Omit <code>--scope user</code> to keep it local to your current project.</p>
-<pre><code>claude mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp</code></pre>
-<p>Alternatively, install the plugin by running both commands inside a Claude Code session.</p>
-<pre><code>/plugin marketplace add vamseeachanta/aceengineer-website
-/plugin install aceengineer@aceengineer</code></pre>
-
-<h3>Claude on the web and Claude Desktop (claude.ai)</h3>
-<ol>
-<li>Open <a href="https://claude.ai/customize/connectors">Customize, Connectors</a>.</li>
-<li>Add a custom web connector. Use <strong>AceEngineer</strong> for its name and <code>https://www.aceengineer.com/api/mcp</code> for its server URL.</li>
-<li>Choose the option for no sign-in, save the connector and enable it in the conversation.</li>
-</ol>
-<p>Availability depends on your plan and workspace permissions. A managed workspace may require an administrator to add the connector. <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude connector guide</a>.</p>
-
-<h3>ChatGPT</h3>
-<p>OpenAI offers custom MCP servers in ChatGPT on the web for Business, Enterprise and Edu workspaces. An administrator may have to create the connection. Developer mode is not needed.</p>
-<ol>
-<li>Open <a href="https://chatgpt.com/plugins">Plugins</a>, select the plus button and then <strong>Add custom MCP server</strong>.</li>
-<li>Name the connection <strong>AceEngineer</strong> and enter <code>https://www.aceengineer.com/api/mcp</code> under <strong>Connection</strong>. The server needs no authentication.</li>
-<li>Read the risk notice, confirm it and select <strong>Create as a plugin</strong>. Check that it lists {{{ mcp.count }}} tools.</li>
-<li>Install the plugin, start a new conversation, type @ and select AceEngineer.</li>
-</ol>
-<p>All {{{ mcp.count }}} tools declare read-only annotations. Clients that honor them can skip write confirmations. Your client and workspace control the prompts you see. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI connection guide</a>.</p>
-
-<h3>OpenAI Codex CLI</h3>
-<pre><code>codex mcp add aceengineer --url https://www.aceengineer.com/api/mcp</code></pre>
-<p>Or add these lines to <code>~/.codex/config.toml</code>.</p>
-<pre><code>[mcp_servers.aceengineer]
-url = "https://www.aceengineer.com/api/mcp"</code></pre>
-
-<h2 id="test">Test question</h2>
-<p>After setup, ask: "Using the AceEngineer tools, find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical."</p>
-<p>The expected answer is <strong>57.735 kN</strong> per leg: half the load, 50 kN, divided by cos 30°.</p>
 
 <h2 id="examples">Example prompts</h2>
 <div class="table-responsive">
@@ -100,8 +117,8 @@ url = "https://www.aceengineer.com/api/mcp"</code></pre>
 
 <h2 id="source">Source</h2>
 <p>The calculation tools adapt methods from digitalmodel, and the cost escalation tool from worldenergydata. Numerical reference cases are checked to within 10⁻⁹ relative tolerance. The fixtures identify corrections to the original ports. Production lookups use the bundled BSEE snapshot. <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/mcp-server">Server source</a> · <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/tests/js/fixtures/mcp-golden">Reference cases</a> · <a href="https://github.com/vamseeachanta/digitalmodel">digitalmodel</a></p>
-<include src="partials/scope-invitation.html">
-</include>
+<h2 id="support">Support</h2>
+<p>Email <a href="mailto:support@aceengineer.com">support@aceengineer.com</a> with the name of your assistant, the tool and any error message. Leave out confidential data and credentials.</p>
 </div>
 </main>
 <include src="partials/footer.html">

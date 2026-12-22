@@ -2,7 +2,7 @@
 
 // Port of digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure, and with
 // manufacturing and water_depth_m, of api_external_collapse_check (issue #373).
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, digitalmodelExample } = require('./common');
 const { atMost } = require('../limits');
 const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, STEEL_MODULUS_MPA, WATER_DEPTH, kilometreNote } = require('../unit-check');
 
@@ -96,7 +96,10 @@ function compute(args) {
     citations: [{
       code_id: 'api-rp-1111', publisher: 'API', revision: '2009', section: '4.3.2.1, equations (9) to (12)',
       note: 'Equations and collapse factors checked against the 2009 edition. Later editions were not checked.',
-    }],
+    }, {
+      code_id: 'api-rp-1111-4t', publisher: 'API', revision: '2009', section: '4.3.2.1, equation (10)',
+      wiki_path: 'wikis/pipeline-engineering/wiki/standards/api-rp-1111-4t.md', source_sibling: 'generic',
+    }, digitalmodelExample('pipe_collapse')],
     assumptions: [
       'The pipe is circular with uniform wall thickness. The calculation excludes ovality. '
         + (checked ? `collapse_pressure_mpa has no design factor. allowable_pressure_mpa is that pressure times the collapse factor ${COLLAPSE_FACTORS[args.manufacturing]}.`

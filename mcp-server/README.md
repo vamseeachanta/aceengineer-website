@@ -1,7 +1,197 @@
 # Deckhand
 
-Deckhand is a public, read-only MCP server for engineering screening.
-[Connector setup](../docs/mcp/INSTALL.md) · [Terms of use](https://www.aceengineer.com/mcp/terms/) · [support@aceengineer.com](mailto:support@aceengineer.com)
+**Make engineering easy again.** Deckhand lets your AI assistant run engineering calculations. You ask one question, the assistant runs one calculation, and the reply gives the number with its method, units, code edition, warnings and limits. An engineer decides. There is no sign-in, no API key and no form to fill in, so it adds no engineering overhead or bureaucracy.
+
+**Install in Claude Code with one command:**
+
+```bash
+claude mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp
+```
+
+Run `claude mcp list` first. If `aceengineer` is already there, skip the install, so that the tools do not appear twice. Other assistants: [Other clients](#other-clients).
+
+**Try it.** Start a new chat and ask:
+
+> Use Deckhand to find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical.
+
+<!-- readme-example: sling_tension -->
+The assistant calls `sling_tension` with these arguments:
+
+```json
+{"load_kn": 100, "angle_from_vertical_deg": 30}
+```
+
+The server replies with this, shown here without the method, assumptions, validity range, checksum and review block that follow it:
+
+```json
+{
+  "notice": "Screening result. Verify with a qualified engineer before use.",
+  "result": {
+    "tension_per_leg_kn": 57.735026918962575,
+    "vertical_force_per_leg_kn": 50,
+    "left_horizontal_force_kn": -28.867513459481284,
+    "right_horizontal_force_kn": 28.867513459481284
+  }
+}
+```
+
+By hand: each leg carries 50 kN vertically, so the tension is 50 / cos 30° = 57.735 kN per leg. If the assistant answers without calling the tool, Deckhand is not switched on in that chat.
+
+**What it is not.** Deckhand is a screening tool, not a design approval. Verify every result with a qualified engineer before use. It does not replace your copy of the code. It keeps no inputs or results. Use public or non-confidential inputs, or [run it on your own computer](#run-it-on-your-own-computer).
+
+## Other clients
+
+Server address: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP. No sign-in, API key or header. Every tool is read-only.
+
+| Client | Add Deckhand | Check the connection |
+|---|---|---|
+| Claude on the web, Desktop and mobile | Connectors, **Add custom connector**, the address above, **No sign-in** | Turn Deckhand on under **+** in a chat |
+| OpenAI Codex CLI | `codex mcp add aceengineer --url https://www.aceengineer.com/api/mcp` | `codex mcp list` |
+| Gemini CLI | `gemini mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp` | `gemini mcp list` |
+| ChatGPT (Business, Enterprise, Edu) | Plugins, **Add custom MCP server**, the address above, no authentication | Type `@` and select Deckhand |
+| Any other MCP client | Remote Streamable HTTP, the address above | `tools/list` |
+
+Each step in full, with troubleshooting: [docs/mcp/INSTALL.md](../docs/mcp/INSTALL.md). Three checks tell you that it works: the client lists `aceengineer` (configured), shows it as connected, and calls a tool in a chat (the test question above).
+
+## Tools by discipline
+
+Every tool states its inputs with units, refuses values outside its range and says what to change. The live list is `tools/list` and the [/mcp page](https://www.aceengineer.com/mcp/). Inputs, limits and one worked example for each tool: [docs/mcp/tools/](../docs/mcp/tools/).
+
+| Discipline | Tools | Basis |
+|---|---|---|
+| Pipe and pipeline strength | `pipe_wall_thickness`, `pipe_burst`, `pipe_collapse`, `ovality_collapse`, `propagating_buckle`, `pipe_pressure_containment_dnv`, `pipe_combined_loading`, `pipe_bending_external_pressure`, `slay_strain`, `corrosion_capacity`, `thermal_growth` | ASME B31.1, B31.3, B31.4 and B31.8; API RP 1111; DNV-ST-F101; DNV-RP-F101; EPRG |
+| Pipeline stability and current loads | `submerged_pipe_weight`, `stability_weight`, `morison_pipe_loads`, `current_drag` | DNV-RP-F109; DNV-RP-C205; Morison equation |
+| Mooring, towing, lifting and marine operations | `mooring_catenary`, `snapback_energy`, `towline_load`, `bollard_pull_required`, `berthing_energy`, `sling_tension`, `jtube_pull_in`, `weather_window`, `scatter_workability` | Catenary; DNV-ST-N001; DNV-RP-H103; PIANC WG33; static equilibrium; your wave record or scatter table |
+| Floating structures and waves | `semisub_stability`, `semisub_heave`, `wave_number`, `tank_sloshing_period`, `seabed_pressure` | SNAME PNA; Faltinsen; linear wave theory; API 650 Annex E |
+| Fatigue and corrosion protection | `sn_fatigue_life`, `cathodic_protection_anode_design` | DNV-RP-C203; DNV-RP-B401 |
+| Geotechnics | `pile_axial_capacity_clay`, `mudmat_bearing_capacity` | API RP 2GEO alpha method; Brinch Hansen |
+| Wells, production and public records | `casing_kick_tolerance`, `decline_and_eur`, `bsee_production_lookup`, `bsee_lease_history` | Static kick tolerance; Arps; BSEE and BOEM public files |
+| Cost and economics | `cost_scope_crosscheck`, `cost_escalation_factor`, `cash_flow_value`, `wind_lcoe` | Published awards; BLS producer price indices; NPV and IRR; fixed charge rate |
+| Your own code edition | `code_values_needed` | The edition checked for each calculation |
+
+Each result that cites a standard states the edition it follows, or says that the edition was not established. Each calculation adapts a function of the open-source [digitalmodel](https://github.com/vamseeachanta/digitalmodel) or [worldenergydata](https://github.com/vamseeachanta/worldenergydata) library and names it in the reply. The record lookups read public snapshots that ship with the server and name the source of each figure.
+
+## The code is an input too
+
+The same pipe can need a different wall under another code. A result for one code is only half the answer, so where a tool holds more than one code it gives the result for each code, which one governs and why they differ. More tools gain this as they grow.
+
+<!-- readme-example: pipe_wall_thickness -->
+Example: one straight pipe, 323.9 mm outside diameter, 10 MPa design pressure, 3 mm corrosion allowance, under four ASME codes. The allowable stresses and design factors are example inputs.
+
+```json
+{
+  "design_pressure_mpa": 10,
+  "outside_diameter_mm": 323.9,
+  "corrosion_allowance_mm": 3,
+  "mill_undertolerance_fraction": 0.125,
+  "smys_mpa": 241,
+  "smts_mpa": 414,
+  "b31_1": {"allowable_stress_mpa": 118, "joint_efficiency": 1, "weld_strength_factor": 1, "y": 0.4},
+  "b31_3": {"allowable_stress_mpa": 138, "quality_factor": 1, "weld_strength_factor": 1, "y": 0.4},
+  "b31_4": {"design_factor": 0.72, "joint_factor": 1},
+  "b31_8": {"design_factor": 0.72, "joint_factor": 1, "temperature_derating_factor": 1}
+}
+```
+
+Part of the reply:
+
+```json
+{
+  "result": {
+    "governing_code": "ASME B31.1",
+    "governing_nominal_thickness_mm": 18.599531615925056,
+    "thinnest_nominal_thickness_mm": 12.333218072844625
+  }
+}
+```
+
+| Code | Pressure design wall (mm) | Nominal wall to order (mm) |
+|---|---:|---:|
+| ASME B31.1 | 13.27 | 18.60 |
+| ASME B31.3 | 11.40 | 16.46 |
+| ASME B31.4 | 9.33 | 12.33 |
+| ASME B31.8 | 9.33 | 12.33 |
+
+The reply also says why they differ. B31.1 and B31.3 use a tabulated allowable stress at the design temperature and add the mill undertolerance. B31.4 and B31.8 use SMYS times a design factor and, as implemented, the nominal wall. Check the allowable stresses against the stress table of your code for the material, temperature and edition.
+
+## Bring your own code edition
+
+If you work to an edition that Deckhand does not hold, use the values from your own copy. Today the fatigue, DNV pressure containment and anode design tools take them.
+
+1. Ask for the check and name your edition. The assistant calls `code_values_needed`, which lists each value with its unit, meaning and ordinary range.
+2. The assistant reads the values in your document, in your own chat, and you confirm them.
+3. The assistant calls the calculation with `code_values`. The reply gives the result with your values beside the result with ours, the difference and the value that causes it.
+
+The server receives numbers, units, field names and the short names of the standard, the edition and the clause. Your document stays with you. The server stores nothing and logs none of it. A missing value is refused, never filled in from our edition. Full rules: [docs/mcp/CODE_VALUES.md](../docs/mcp/CODE_VALUES.md).
+
+<!-- readme-example: pipe_pressure_containment_dnv -->
+Example with made-up values. The code, its edition and the factor 1.2 belong to no real standard.
+
+```json
+{
+  "outside_diameter_m": 0.5,
+  "wall_thickness_m": 0.02,
+  "smys_mpa": 450,
+  "smts_mpa": 535,
+  "safety_class": "normal",
+  "design_pressure_mpa": 28,
+  "code_values": {
+    "standard": "Made-up Code",
+    "edition": "2030",
+    "clause": "1.2",
+    "values": [
+      {"field": "gamma_sc", "value": 1.138, "unit": "dimensionless"},
+      {"field": "gamma_m", "value": 1.2, "unit": "dimensionless"},
+      {"field": "gamma_inc", "value": 1.1, "unit": "dimensionless"},
+      {"field": "alpha_u", "value": 0.96, "unit": "dimensionless"}
+    ]
+  }
+}
+```
+
+Part of the reply:
+
+```json
+{
+  "result": {
+    "statement": "Values supplied by the user from Made-up Code 2030, clause 1.2. Not checked by AceEngineer.",
+    "summary": "maop_mpa is 27.67 with the supplied values and 28.88 with ours (-4.167 %). Main cause: gamma_m. Values that differ: gamma_m."
+  }
+}
+```
+
+## Run it on your own computer
+
+For confidential inputs, run the same tools as a local process. It opens no network connection, starts no other process and writes nothing unless you ask it to. It needs Node 18 or later and no `npm install`.
+
+```bash
+git clone --depth 1 https://github.com/vamseeachanta/aceengineer-website
+claude mcp add --transport stdio --scope user aceengineer-local -- node /path/to/aceengineer-website/mcp-server/local.js
+```
+
+Codex and Gemini settings, and the record of each result: [docs/mcp/LOCAL.md](../docs/mcp/LOCAL.md).
+
+## Privacy
+
+- Calculations run on the server. It stores no inputs and no results.
+- The log records, for each tool call, the tool name, the access tier, the duration, whether it succeeded and a keyed hash of the client network that changes daily and cannot be turned back into the address. It does not record inputs, results or headers.
+- The hosting platform keeps its own request logs.
+- Each result carries a SHA-256 checksum of its inputs, so that you can repeat it.
+
+## Check and sign off a result
+
+Every result ends with a review block that is always provisional. The server never fills it in. `npm run mcp:review` records an engineer's decision against the result's checksum on your own computer: [docs/mcp/REVIEW.md](../docs/mcp/REVIEW.md).
+
+## Report a problem
+
+- A wrong number, a refusal you think is wrong or a missing input: open an issue in this repository with the tool name, the arguments (public values only) and the `input_hash` from the reply.
+- Or email [support@aceengineer.com](mailto:support@aceengineer.com) with the name of your assistant, the tool and any error message.
+- Leave out confidential data and credentials.
+- Connection problems: [Troubleshooting](../docs/mcp/INSTALL.md#troubleshooting).
+
+[Terms of use](https://www.aceengineer.com/mcp/terms/) · [Worked example for every tool](../docs/mcp/EXAMPLES.md)
+
+## For developers
 
 Endpoint: `https://www.aceengineer.com/api/mcp` (Vercel function `api/mcp.js`).
 Public page with client set-up: `content/mcp/index.html` (https://www.aceengineer.com/mcp/).
@@ -95,7 +285,9 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
 
 Run `npm test -- --selectProjects mcp-server --runInBand` from the repository root.
 
-## Adding a tool
+README check: `npm run mcp:readme` runs the first screen, the install lines and the worked examples of this file against the in-process handler. Add `-- --local` for the local process or `-- --url <endpoint>` for a hosted endpoint. It prints one line per check and the pass rate (`scripts/mcp-readme-check.js`, `tests/js/mcp-readme.test.js`).
+
+### Adding a tool
 
 A new tool touches only its own files. No shared list, count or registry is edited.
 

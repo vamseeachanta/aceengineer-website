@@ -103,7 +103,10 @@ function compute(args) {
   const demand = bottom * intensity;
   let available = margin - demand;
   if (Math.abs(available) <= 1e-9) available = 0; // as digitalmodel: cancellation at the limit is zero
-  const height = Math.max(0, available / (mud - args.influx_density_ppg));
+  // Nothing left at the shoe after the kick intensity, or no more than rounding, is no tolerance, whatever the minimum volume.
+  // Such a section reports a height and a volume of 0, so that the result never reads as no tolerance with a positive volume.
+  const roundingOnly = !exceeds(margin, demand);
+  const height = roundingOnly ? 0 : Math.max(0, available / (mud - args.influx_density_ppg));
   const capacity = (args.hole_diameter_in ** 2 - args.pipe_diameter_in ** 2) / ANNULAR_CAPACITY_DIVISOR;
   const volume = height * capacity;
   const open = bottom - shoe;
@@ -115,8 +118,7 @@ function compute(args) {
       + 'longer rises with volume, so this method has no volume limit to report. This is neither a pass nor a fail: such a section needs a '
       + 'surface or casing pressure criterion. If this is not expected, check shoe_depth_ft, section_bottom_depth_ft and fracture_emw_at_shoe_ppg');
   }
-  // Nothing left at the shoe after the kick intensity, or no more than rounding, is no tolerance, whatever the minimum volume.
-  const noTolerance = height === 0 || !exceeds(margin, demand);
+  const noTolerance = height === 0;
   const volumeHolds = !noTolerance && atLeast(volume, minimum);
   const marginHolds = atLeast(fracture, required);
   const warnings = [];
@@ -145,7 +147,7 @@ function compute(args) {
       pass_fail: marginHolds && volumeHolds ? 'PASS' : 'FAIL',
     },
     method: 'Mud weight MW = pore + trip margin. Shoe margin = 0.052 D_shoe (FG - MW) psi. Kick intensity at zero volume = D_shoe (FG - MW) / D_bottom. '
-      + 'Influx height H = (D_shoe (FG - MW) - D_bottom KI) / (MW - ρ_influx) ft, and no tolerance when H <= 0. Kick tolerance = H (D_hole² - D_pipe²) / 1029.4 bbl. '
+      + 'Influx height H = (D_shoe (FG - MW) - D_bottom KI) / (MW - ρ_influx) ft, and no tolerance, with H and the kick tolerance reported as 0, when H <= 0 or D_shoe (FG - MW) is within 1e-9 relative of D_bottom KI. Kick tolerance = H (D_hole² - D_pipe²) / 1029.4 bbl. '
       + 'pass_fail is PASS only when FG at the shoe is at least MW + kick margin and the kick tolerance is above zero and at least the minimum volume.',
     references: ['Static single-bubble kick tolerance of a vertical well, as implemented by digitalmodel kick_tolerance. No standard or clause is cited: digitalmodel lists the citation as still to be confirmed'],
     citations: [{

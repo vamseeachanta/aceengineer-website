@@ -1,6 +1,10 @@
-# Install the AceEngineer MCP server
+# Connect to Deckhand
+
+Deckhand is an MCP server for engineering screening. The commands use `aceengineer` as the connection name. Keep that name if you already have a connection.
 
 Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, stateless, JSON replies. No sign-in, API key or header. All tools are read-only; `tools/list` and the [/mcp page](https://www.aceengineer.com/mcp/) give the current list.
+
+Use public or non-confidential inputs. Review the [terms of use](https://www.aceengineer.com/mcp/terms/) and contact [support@aceengineer.com](mailto:support@aceengineer.com) for help.
 
 | Client | Fastest route | Section |
 |---|---|---|
@@ -15,7 +19,11 @@ Server URL: `https://www.aceengineer.com/api/mcp`. Transport: Streamable HTTP, s
 
 The terminal commands below that end in `mcp list` show the server connection. They show no tool count. Use `tools/list` in section 7 for the full list.
 
-After any install, ask: "Using the AceEngineer tools, find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical." The expected answer is 57.735 kN per leg. [EXAMPLES.md](EXAMPLES.md) has a worked prompt and result for every tool. To check the server itself, run `npm run mcp:smoke` from a clone of this repository, with Node 18 or later ([8](#8-check-the-server)).
+After setup, start a new chat and check that the assistant calls the sling tool for this request.
+
+> Use Deckhand to find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical.
+
+Each leg carries half the load vertically, so the expected tension is 50 kN divided by cos 30°, or 57.735 kN per leg. [EXAMPLES.md](EXAMPLES.md) has a worked prompt and result for every tool. To check the server itself, run `npm run mcp:smoke` from a clone of this repository, with Node 18 or later ([8](#8-check-the-server)).
 
 Keys and menu paths were checked on 19 Dec 2026 against the documents cited under each section. Re-check them when a client changes its settings screens.
 
@@ -26,10 +34,10 @@ One connector per Claude account covers Claude on the web, Claude Desktop, the m
 Free, Pro, Max or Ultra plan:
 
 1. Open <https://claude.ai/customize/connectors>.
-2. Select **Add**, then **Add custom connector**.
-3. Name: `AceEngineer`. Remote MCP server URL: `https://www.aceengineer.com/api/mcp`. Click **Continue**.
-4. Sign-in: choose **No sign-in**. Leave OAuth client and request headers empty. Leave **Advanced > Transport** unchanged.
-5. Click **Add**. In a chat, open **+**, find AceEngineer under **Connectors** and turn it on.
+2. Select **Add**, then **Add custom connector**. Choose **Web** if prompted.
+3. Enter `https://www.aceengineer.com/api/mcp` as the remote MCP server URL. Use `Deckhand` for the name. Select **Continue** if shown.
+4. Choose **No sign-in**. Leave OAuth client and request headers empty. Leave **Advanced > Transport** unchanged.
+5. Click **Add**. In a chat, open **+**, find Deckhand under **Connectors** or **Plugins** and turn it on.
 
 Team or Enterprise plan: an Owner adds the connector once at **Organization settings > Connectors** (<https://claude.ai/admin-settings/connectors>), with **Add custom connector**, type **Web**, the same URL and **No sign-in**. Members then open <https://claude.ai/customize/connectors/yours> and click **Connect** on the entry labelled custom. Free plans allow one custom connector.
 
@@ -37,9 +45,9 @@ Claude Code: run `/mcp` in a session. The server appears in the claude.ai sectio
 
 From a terminal, Claude Code v2.1.330 or later can create the same account connector: `claude mcp add --web aceengineer https://www.aceengineer.com/api/mcp`. Complete the step it opens in claude.ai. The `--web` flag needs a claude.ai sign-in on a paid plan (`claude mcp add --help`, v2.1.353); on a Free plan add the connector in the browser as above.
 
-Do not also install the plugin from section 2 in an account that has the connector. Claude Code would list every tool twice.
+If Deckhand already appears in `/mcp`, skip section 2 to avoid duplicate tools.
 
-Sources: [Add a connector that isn't in the directory](https://claude.com/docs/connectors/custom/remote-mcp), [Claude Code MCP: Use MCP servers from claude.ai](https://code.claude.com/docs/en/mcp#use-mcp-servers-from-claude-ai).
+Sources: [Add a connector that isn't in the directory](https://claude.com/docs/connectors/custom/add-unlisted), [Claude Code MCP: Use MCP servers from claude.ai](https://code.claude.com/docs/en/mcp#use-mcp-servers-from-claude-ai).
 
 ## 2. Claude Code
 
@@ -142,9 +150,9 @@ Sources: [Gemini CLI: extension reference](https://github.com/google-gemini/gemi
 OpenAI offers custom MCP servers in ChatGPT on the web for Business, Enterprise and Edu workspaces, not in the mobile apps. An administrator may have to create the connection. Developer mode is not needed.
 
 1. Open <https://chatgpt.com/plugins>, select the plus button and then **Add custom MCP server**.
-2. Name: `AceEngineer`. Under **Connection**, enter `https://www.aceengineer.com/api/mcp`. The server needs no authentication.
+2. Name the connection `Deckhand`. Under **Connection**, enter `https://www.aceengineer.com/api/mcp`. The server needs no authentication.
 3. Read the risk notice, confirm it and select **Create as a plugin**. The discovered tools should match the [/mcp page](https://www.aceengineer.com/mcp/) list.
-4. Install the plugin, start a new conversation, type `@` and select AceEngineer.
+4. Install the plugin, start a new conversation, type `@` and select Deckhand.
 
 Source: [Connecting custom MCP servers in ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
 
@@ -154,7 +162,7 @@ Source: [Connecting custom MCP servers in ChatGPT](https://help.openai.com/en/ar
 |---|---|
 | Transport | Streamable HTTP (not SSE) |
 | URL | `https://www.aceengineer.com/api/mcp` |
-| Authentication | None for the free tier. Invited users with an API key send `Authorization: Bearer <key>` |
+| Authentication | None required. Leave credentials and custom headers empty. |
 | Protocol versions | 2026-07-28 (`server/discover`, version in `params._meta`); 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05 through `initialize` |
 | Request | One JSON-RPC message per POST, `Content-Type: application/json`, body up to 64 KiB |
 | Reply | One `application/json` body. No sessions, no `Mcp-Session-Id`, no event stream |

@@ -7,6 +7,7 @@
 // with the same solver steps and tolerances as the Python engine.
 
 const { RefusedInput } = require('./common');
+const { fsum, ulp } = require('../numeric');
 
 const RHO = 1.025; // sea water, t/m3 (heeled_hydrostatics.RHO_SEAWATER_T_M3)
 const SWEEP_LIMITS_DEG = [30, 20, 15, 10, 6, 3];
@@ -402,14 +403,19 @@ function compute(args) {
   // Ballast balance (semisub_stability.ballast_balance).
   const tanks = a.tanks.map(t => ({ ...t, usable: t.usable_fraction ?? 1 }));
   const usable = tanks.map(t => (t.x_m[1] - t.x_m[0]) * (t.y_m[1] - t.y_m[0]) * (t.z_m[1] - t.z_m[0]) * t.usable * RHO);
-  const total = usable.reduce((s, u) => s + u, 0);
-  const required = disp - a.weight_t;
+  const total = fsum(usable);
+  let required = disp - a.weight_t;
   let remaining = 0, worst = null;
   if (tanks.length) {
     const without = tanks.map((t, i) => [total - usable[i], t.name]);
     without.sort((p, q) => p[0] - q[0] || (p[1] < q[1] ? -1 : p[1] > q[1] ? 1 : 0));
     [remaining, worst] = without[0];
   }
+  // Subtracting the light weight from the displacement loses a few ulps, which can switch a full
+  // or empty tank to slack. As the module does, snap the ballast within 4 ulps of the
+  // displacement onto 0, the reserve or the total (the first of the nearest, as Python's min).
+  const boundary = [0, remaining, total].reduce((best, m) => (Math.abs(required - m) < Math.abs(required - best) ? m : best));
+  if (Math.abs(required - boundary) <= 4 * ulp(disp)) required = boundary;
   const fill = total > 0 && required > 0 ? required / total : 0;
   let bKg = null, bLcg = null, bTcg = null;
   if (required > 0 && fill > 0 && fill <= 1) {

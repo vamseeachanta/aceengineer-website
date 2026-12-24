@@ -48,4 +48,29 @@ describe('semisub_stability', () => {
     const envelope = call(tool.name, tool.example).structuredContent;
     expect(envelope.validity_range[0]).toMatch(/approves no design and applies or claims no class rule/);
   });
+  // Issue #512: the module snaps the needed ballast onto 0, the reserve or the tank total when it lies
+  // within 4 ulps of the displacement. Expected values from
+  // digitalmodel.naval_architecture.semisub_stability (independent marine check, cases
+  // tanks_pressed_full and twin_weight_equals_displacement).
+  test('ballast that exactly fills the tanks reads as full, with no free-surface correction', () => {
+    const args = JSON.parse(JSON.stringify(tool.example));
+    args.weight_t = 20598.399999999998;
+    args.tanks.forEach(t => { t.usable_fraction = 1; });
+    delete args.compartments;
+    const { intact, ballast } = call(tool.name, args).structuredContent.result;
+    expect(ballast.required_t).toBe(ballast.usable_t);
+    expect(ballast.fill_fraction).toBe(1);
+    expect(intact.free_surface_correction_m).toBe(0);
+    expect(intact.free_surface_correction_long_m).toBe(0);
+    expect(intact.gm_trans_m).toBeCloseTo(6.4274, 4);
+    expect(intact.gm_long_m).toBeCloseTo(6.4274, 4);
+  });
+
+  test('a weight equal to the displacement needs no ballast and gives no overweight note', () => {
+    const args = { pontoon: 'twin', columns_m: [10, 10, 50, 40, 30], pontoon_m: [10, 6], draft_m: 15,
+      weight_t: 11070, kg_m: 12, lcg_m: 0, tanks: [] };
+    const { result } = call(tool.name, args).structuredContent;
+    expect(result.ballast.required_t).toBe(0);
+    expect(result.notes.join(' ')).not.toMatch(/exceeds the displacement/);
+  });
 });

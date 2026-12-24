@@ -1,8 +1,9 @@
 {
   "guidance": ["Call first","Confirm every field and unit","Never send document text"],
   "fields": {
-    "$": {"type":"object","additionalProperties":false,"required":["calculation"]},
+    "$": {"type":"object","additionalProperties":false,"required":[]},
     "$.calculation": {"enum":["sn_fatigue_life","pipe_pressure_containment_dnv","cathodic_protection_anode_design"]},
+    "$.code_id": {"type":"string","maxLength":40,"pattern":"^[A-Za-z0-9][A-Za-z0-9 .-]*$"},
     "$.detail_class": {"enum":["B1","B2","C","C1","C2","D","E","F","F1","F3","G","W1","W2","W3"]},
     "$.environment": {"enum":["air","seawater_cp","free_corrosion"]},
     "$.safety_class": {"enum":["low","normal","high"]},

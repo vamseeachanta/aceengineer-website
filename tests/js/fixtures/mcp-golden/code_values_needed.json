@@ -434,6 +434,13 @@
     "safety_class": "low"
    },
    "refused": "Input refused. safety_class: not an input of this calculation; it takes detail_class and environment. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: a code that no calculation here takes values from (issue #509)",
+   "arguments": {
+    "code_id": "ASME B31.3"
+   },
+   "refused": "Input refused. code_id: no calculation here takes values from that code yet. Codes covered: DNV-RP-C203, DNV-ST-F101, DNV-OS-F101, DNV-RP-B401. Do not guess values for another code. Correct the inputs named above and call again."
   }
  ]
 }

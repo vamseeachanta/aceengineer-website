@@ -1,9 +1,9 @@
 {
  "tool": "ovality_collapse",
- "review_basis": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 cbb83d6a84b02245d53c451f0a54cf6fcf3bd271ab9694d2875ff06eb9ed35c0). The 28 MPa and NPS 12 cases and the arguments of the refused 80000 MPa case follow tests/subsea/pipeline/test_dnv_collapse_root.py. collapse_pressure_mpa comes directly from Python with SMTS set equal to SMYS (unused). The generator calculated elastic_collapse_pressure_mpa, plastic_collapse_pressure_mpa and d_over_t with the Python component definitions. Python refuses the refused case; the refusal wording, warning and references are tool specific.",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6. collapse_pressure_mpa and plastic_collapse_pressure_mpa regenerated 2026-12-24 at digitalmodel main 43322f48dc1eef9e043911f5050f77fa26cdad91 (module SHA-256 22af55b9507b7746a5e700ded66e8e22d0c34dd3d5081d237877b50f44242237), where the plastic term uses f_y = 0.96 SMYS (alpha_U, digitalmodel #5792; tool issue #510); before, it used SMYS and every collapse pressure here was 1.7 to 4.2 % high. The hand root case (28 MPa when f_y was SMYS) and the NPS 12 case and the arguments of the refused 80000 MPa case follow tests/subsea/pipeline/test_dnv_collapse_root.py. collapse_pressure_mpa comes directly from Python with SMTS set equal to SMYS (unused). The generator calculated elastic_collapse_pressure_mpa, plastic_collapse_pressure_mpa (f_y alpha_fab 2t/D with alpha_fab 1.0) and d_over_t with the Python component definitions. The 80000 MPa refusal is a tool limit (steel modulus range); Python at 43322f48 returns a value for it. The refusal wording, warning and references are tool specific.",
  "cases": [
   {
-   "label": "hand root 28 MPa from the digitalmodel collapse root test",
+   "label": "hand root case from the digitalmodel collapse root test (28 MPa when f_y was SMYS)",
    "arguments": {
     "outside_diameter_m": 1,
     "wall_thickness_m": 0.05,
@@ -14,9 +14,9 @@
    },
    "outcome": {
     "result": {
-     "collapse_pressure_mpa": 28,
+     "collapse_pressure_mpa": 27.33652558030562,
      "elastic_collapse_pressure_mpa": 36.00000000000001,
-     "plastic_collapse_pressure_mpa": 35,
+     "plastic_collapse_pressure_mpa": 33.6,
      "d_over_t": 20
     },
     "warnings": [
@@ -41,7 +41,7 @@
    "refused": "Input refused. youngs_modulus_mpa: must be at least 100000 MPa, received 80000 MPa. Enter a value from 100000 to 300000 MPa. Check the unit of youngs_modulus_mpa: it is read in MPa and is ordinarily 100000 to 300000 MPa. A modulus in ksi must be multiplied by 6.895 and in GPa by 1000."
   },
   {
-   "label": "NPS 12, 15.9 mm wall, fy 450 MPa, 0.5 % ovality (digitalmodel issue case)",
+   "label": "NPS 12, 15.9 mm wall, SMYS 450 MPa, 0.5 % ovality (digitalmodel issue case)",
    "arguments": {
     "outside_diameter_m": 0.3239,
     "wall_thickness_m": 0.0159,
@@ -52,9 +52,9 @@
    },
    "outcome": {
     "result": {
-     "collapse_pressure_mpa": 37.41156344582387,
+     "collapse_pressure_mpa": 36.29465521344676,
      "elastic_collapse_pressure_mpa": 53.816751314388355,
-     "plastic_collapse_pressure_mpa": 44.180302562519294,
+     "plastic_collapse_pressure_mpa": 42.41309046001852,
      "d_over_t": 20.371069182389938
     },
     "warnings": [
@@ -78,9 +78,9 @@
    },
    "outcome": {
     "result": {
-     "collapse_pressure_mpa": 20.961842133445977,
+     "collapse_pressure_mpa": 20.616440482658128,
      "elastic_collapse_pressure_mpa": 27.43711272105327,
-     "plastic_collapse_pressure_mpa": 35.149803921568626,
+     "plastic_collapse_pressure_mpa": 33.74381176470588,
      "d_over_t": 25.500000000000004
     },
     "warnings": [

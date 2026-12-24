@@ -447,6 +447,12 @@ function compute(args) {
     notes.push(`The condition floats at ${pos.draftMid.toFixed(3)} m at the column centre, trimmed ${pos.trimByStern.toFixed(3)} m by the stern.`);
   }
   const v = pos.volume, kb = pos.b[2], bmT = pos.iTrans / v, bmL = pos.iLong / v;
+  // GM at the solved waterplane, I / V + n . (B - G), as digitalmodel since PRO-166: when the intact
+  // float trims, the level-trim KB - KG is n . (B - G) cos(trim) and overstated GM (review of #455).
+  const bMinusG = dot(pos.n, sub(pos.b, g));
+  if (Math.abs(pos.thetaDeg) > 0.01) {
+    notes.push(`The intact condition is trimmed ${Math.abs(pos.trimByStern).toFixed(3)} m by the ${pos.trimByStern > 0 ? 'stern' : 'head'} (${Math.abs(pos.thetaDeg).toFixed(2)} deg); GM and BM are taken at that waterplane.`);
+  }
 
   // Each compartment flooded.
   const flooded = a.compartments.map(sp => floodedCase(geo, sp, disp, g, kg + fsc));
@@ -456,8 +462,8 @@ function compute(args) {
       intact: {
         displacement_t: disp, volume_m3: v, waterplane_area_m2: pos.area, kb_m: kb, lcb_m: pos.b[0],
         bm_trans_m: bmT, bm_long_m: bmL, kg_m: kg, free_surface_correction_m: fsc,
-        free_surface_correction_long_m: fscLong, gm_trans_m: kb + bmT - kg - fsc, gm_long_m: kb + bmL - kg - fscLong,
-        assumptions: ['Level waterline at draft_m; G on the centreline; ballast in all tanks to the same fraction of usable height.'],
+        free_surface_correction_long_m: fscLong, gm_trans_m: bmT + bMinusG - fsc, gm_long_m: bmL + bMinusG - fscLong,
+        assumptions: ['Displacement from the level waterline at draft_m; GM and BM at the solved waterplane, trimmed when G is off the column centre; G on the centreline; ballast in all tanks to the same fraction of usable height.'],
       },
       ballast: {
         required_t: required, usable_t: total, worst_unavailable_tank: worst, usable_with_one_unavailable_t: remaining,

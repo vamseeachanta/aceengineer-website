@@ -1,7 +1,7 @@
 'use strict';
 
 // Port of digitalmodel.specialized.rigging.statics.calculate_two_leg_sling_forces.
-const { RefusedInput } = require('./common');
+const { RefusedInput, digitalmodelExample } = require('./common');
 const { short, resultFor } = require('../unit-check');
 
 const inputSchema = {
@@ -66,7 +66,7 @@ function compute({ load_kn: load, angle_from_vertical_deg: degrees }) {
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '5b20ebaf1636a11b0093d25e7dba196b20ca1df6',
       section: 'calculate_two_leg_sling_forces',
       note: 'Static equilibrium only. No lifting standard or rating factor is applied.',
-    }],
+    }, digitalmodelExample('sling_tension')],
     assumptions: [
       `The angle used is ${short(degrees)} degrees from vertical, which is ${short(90 - degrees)} degrees from horizontal.`,
       'The load is centered and static. Two identical legs make equal angles from vertical.',

@@ -2,7 +2,7 @@
  * Values at a limit: every verdict and every inclusive range check uses mcp-server/limits.js.
  * The first block holds the faults that an independent check of the live server found on 18 Dec 2026.
  */
-const { server, TOOLS, golden, toolNamed } = require('./mcp-tools/_helpers');
+const { server, TOOLS, golden, toolNamed, toolRows } = require('./mcp-tools/_helpers');
 const { LIMIT_REL_TOL, LIMIT_NOTE, atMost, atLeast, exceeds, below } = require('../../mcp-server/limits');
 const { validate } = require('../../mcp-server/validate');
 
@@ -76,6 +76,8 @@ describe('faults reproduced from the independent check', () => {
 });
 
 // For each verdict: arguments whose demand is `s` times the limit, the verdict field, and its value on each side.
+// A tool added later puts its rows in tests/js/mcp-tools/<tool>.js as `limitCases`, without the tool name;
+// its function receives (s, tool).
 const at = (name, args, pick) => pick(resultOf(name, args));
 const SEABED = { submerged_weight_n_per_m: 600, horizontal_peak_n_per_m: 200, lift_peak_n_per_m: 100, mu_soil: 0.5, gamma_sc: 1.25 };
 const BEND = toolNamed('pipe_bending_external_pressure').example;
@@ -117,6 +119,7 @@ const VERDICTS = [
   ['casing_kick_tolerance', 'kick margin, overall', s => ({ ...KICK, fracture_emw_at_shoe_ppg: 16 / s }), 'pass_fail', 'PASS', 'FAIL'],
   ['jtube_pull_in', 'bending stress', s => ({ ...JTUBE, allowable_bending_stress_mpa: at('jtube_pull_in', JTUBE, r => r.peak_bending_stress_mpa) / s }), 'bending_pass_fail', 'PASS', 'FAIL'],
   ['towline_load', 'breaking load', s => ({ continuous_bollard_pull_t: 33.2, towing_area: 'other', selected_mbl_t: 99.6 / s }), 'towline_strong_enough', true, false],
+  ...toolRows('limitCases'),
 ];
 const PIPE_PB = { outside_diameter_m: 0.403, wall_thickness_m: 0.013, smys_mpa: 415 };
 
@@ -133,7 +136,7 @@ describe('both sides of the limit for every verdict', () => {
   });
 
   test.each(VERDICTS)('%s, %s', (name, _label, argsAt, field, pass, fail) => {
-    const verdict = s => resultOf(name, argsAt(s))[field];
+    const verdict = s => resultOf(name, argsAt(s, toolNamed(name)))[field];
     expect([1 - 1e-6, 1, 1 + 1e-10].map(verdict)).toEqual([pass, pass, pass]);
     expect([1 + 1e-6, 1.01].map(verdict)).toEqual([fail, fail]);
   });

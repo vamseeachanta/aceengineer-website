@@ -13,6 +13,8 @@ const {
 } = require('../../mcp-server/server');
 const { pyRound, fsum, percentile } = require('../../mcp-server/numeric');
 const { numberWord } = require('../../mcp-server/catalog');
+const { listLimit, formatCount } = require('../mcp-acceptance/list-limit');
+const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
 
 const ROOT = path.join(__dirname, '..', '..');
 const golden = require('./fixtures/mcp-golden');
@@ -24,13 +26,15 @@ const FIRST_TOOLS = [
   'pipe_collapse', 'corrosion_capacity', 'sling_tension', 'morison_pipe_loads', 'propagating_buckle',
   'current_drag', 'tank_sloshing_period', 'wind_lcoe', 'cost_escalation_factor',
 ];
-// These methods have prose references only. Every other tool must publish citations.
-const UNCITED = ['cost_escalation_factor', 'semisub_stability', 'cash_flow_value'];
 // Per-tool input cases for tools added later: tests/js/mcp-tools/<tool>.js exports
-// { badInputs: [[label, mutate, pattern], ...], overflowFields: [field, ...] }.
+// { badInputs: [[label, mutate, pattern], ...], overflowFields: [field, ...] }, and `uncited: true`
+// when the method has no code clause to cite.
 const TOOL_CASES_DIR = path.join(__dirname, 'mcp-tools');
 const TOOL_CASES = Object.fromEntries(fs.readdirSync(TOOL_CASES_DIR).filter(f => f.endsWith('.js'))
   .map(f => [f.slice(0, -3), require(path.join(TOOL_CASES_DIR, f))]));
+// Tools whose method has no code clause to cite. Every other tool must publish citations.
+const UNCITED = ['cost_escalation_factor', 'semisub_stability',
+  ...Object.keys(TOOL_CASES).filter(name => TOOL_CASES[name].uncited === true)];
 
 const JSON_HEADERS = { 'content-type': 'application/json' };
 const MODERN_META = {
@@ -252,14 +256,14 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  // 48,000 plus 1,300 each for semisub_stability (PRO-148, entry 1,297 characters) and semisub_heave (PRO-147, entry 1,298), and 653 for cash_flow_value (PRO-152, entry 653 characters).
-  test.each([{}, { _meta: MODERN_META }])('tools/list plus server instructions stay below 51,253 characters (%j)', params => {
+  // The limit follows from the tool modules: 48,000 plus 1,300 for each tool added after ebba42f (list-limit.js).
+  test.each([{}, { _meta: MODERN_META }])(`tools/list plus server instructions stay below ${formatCount(LIST_LIMIT)} characters (%j)`, params => {
     const response = post({ jsonrpc: '2.0', id: 1, method: 'tools/list', params });
     expect(response.json.result.tools.map(t => t.name)).toEqual(TOOLS.map(t => t.name));
     expect(response.body).not.toContain('undefined');
     const method = params._meta ? 'server/discover' : 'initialize';
     const { instructions } = post({ jsonrpc: '2.0', id: 1, method, params }).json.result;
-    expect(response.body.length + instructions.length).toBeLessThan(51253);
+    expect(response.body.length + instructions.length).toBeLessThan(LIST_LIMIT);
 
     const tools = response.json.result.tools;
     // The order published before the list was generated is kept; later tools follow.

@@ -1,0 +1,13 @@
+{
+  "guidance": ["Morison","No cycle peaks","Same axis and instant"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["coated_diameter_m","water_velocity_m_s","water_acceleration_m_s2","water_density_kg_m3","cd","cm","cl"]},
+    "$.coated_diameter_m": {"type":"number","minimum":0.01,"maximum":6,"unit":"m"},
+    "$.water_velocity_m_s": {"type":"number","minimum":-20,"maximum":20,"unit":"m/s"},
+    "$.water_acceleration_m_s2": {"type":"number","minimum":-100,"maximum":100,"unit":"m/s2"},
+    "$.water_density_kg_m3": {"type":"number","exclusiveMinimum":0,"maximum":2000,"unit":"kg/m3"},
+    "$.cd": {"type":"number","minimum":0,"maximum":10,"unit":"dimensionless"},
+    "$.cm": {"type":"number","minimum":0,"maximum":10,"unit":"dimensionless"},
+    "$.cl": {"type":"number","minimum":0,"maximum":10,"unit":"dimensionless"}
+  }
+}

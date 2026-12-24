@@ -156,10 +156,11 @@ test.each([
   const envelope = JSON.parse(data.textContent);
   expect(resultDigest(envelope)).toBe(envelope.review.digest);
   expect(renderReport(JSON.stringify(asLocalResult(envelope)))).toBe(draft);
-  expect(document.querySelectorAll('figure svg').length).toBe(tool === 'bsee_lease_history' ? 0 : 2);
+  expect(document.querySelectorAll('.figures figure svg').length).toBe(tool === 'bsee_lease_history' ? 0 : 2);
   expect(document.querySelector('main pre, details')).toBeNull();
   expect(document.querySelectorAll('article')).toHaveLength(2);
-  expect(document.querySelector('header.title + .summary + .edition')).not.toBeNull();
+  // The edition stands under the summary, or in the attention list when it is old or not established.
+  expect(document.querySelector('header.title + .summary + :is(.edition, .attention)')).not.toBeNull();
   expect([...document.querySelectorAll('.signoff b')].map(el => el.textContent))
     .toEqual(['Reviewer name', 'Date', 'Decision', 'Comment']);
   const { inputs, result } = envelope;
@@ -314,7 +315,10 @@ test('the containment check gives the limit, edition, dimensions and substituted
   expect(rows).toContainEqual(['Corrosion allowance', 'tcorr', '0.003000', 'm', '3.000']);
   expect(rows).toContainEqual(['Minimum wall after corrosion', 't1', '0.01367', 'm', '13.67']);
   expect(rows).toContainEqual(['Characteristic burst strength', 'fcb', '430.1', 'MPa', '']);
-  expect(main.textContent).not.toMatch(/30\.39898|43\.76146|pressure_containment|F cb MPa|T1 m/);
+  // Source notes name files and modules; the report's own text names no identifier.
+  const prose = main.cloneNode(true);
+  for (const note of prose.querySelectorAll('.source-note')) note.remove();
+  expect(prose.textContent).not.toMatch(/30\.39898|43\.76146|pressure_containment|F cb MPa|T1 m/);
   expect(main.querySelector('ol').textContent).toContain('43.76 / (1.10 × 1.15 × 1.138)');
   const low = report('pipe_pressure_containment_dnv', { safety_class: 'low', design_pressure_mpa: 50 });
   expect(low.querySelector('.lead').textContent).toMatch(/exceeds.*ratio/);
@@ -437,7 +441,7 @@ test('the sensitivity curve is the tool itself: it passes through the checked ca
     const at = data.points.find(p => p.x === data.base);
     expect(at.y).toBeCloseTo(data.checked, 9);
     expect(data.points.filter(p => p.y !== undefined).length).toBeGreaterThan(10);
-    const svg = new JSDOM(render(e)).window.document.querySelectorAll('figure svg');
+    const svg = new JSDOM(render(e)).window.document.querySelectorAll('.figures figure svg');
     const sweep = [...svg].at(-1);
     expect(sweep.querySelector('circle.marker')).not.toBeNull();
     expect(sweep.textContent).toContain('Checked case');
@@ -464,7 +468,7 @@ test('a lookup and a design calculation say why a plot is left out', () => {
   expect(lease.querySelector('figure')).toBeNull();
   expect(lease.querySelector('.plot-note').textContent).toMatch(/No limit plot\. Record lookup.*No sensitivity plot\. Record lookup/);
   const anode = report('cathodic_protection_anode_design');
-  expect(anode.querySelectorAll('figure')).toHaveLength(1);
+  expect(anode.querySelectorAll('.figures figure')).toHaveLength(1);
   expect(anode.querySelector('.figures .plot-note').textContent).toMatch(/^No limit plot\. /);
   expect(anode.querySelector('.summary').textContent).toContain('The initial case sets the number of anodes.');
 });
@@ -482,7 +486,7 @@ test('the curve is drawn only by the code that produced the saved result, and th
   // A reply saved with another version gives no curve, and the limit plot stays.
   const other = render(e, { commit: 'fedcba9876543210fedcba9876543210fedcba98', sourceDigest: null });
   expect(curve(other)).toBe(false);
-  expect(new JSDOM(other).window.document.querySelectorAll('figure')).toHaveLength(1);
+  expect(new JSDOM(other).window.document.querySelectorAll('.figures figure')).toHaveLength(1);
   expect(note(other)).toMatch(/^No sensitivity plot\. The saved result comes from tool version 1\.0\.0\+0123456, and this computer holds 1\.0\.0\+fedcba9, .*not drawn\. Check out commit 0123456 to draw it\.$/);
 
   // Neither side's commit known: the code cannot be matched.
@@ -500,4 +504,198 @@ test('the curve is drawn only by the code that produced the saved result, and th
   // With no options the report reads this checkout itself.
   expect(curve(renderReport(JSON.stringify(local)))).toBe(true);
   expect(localCode().sourceDigest).toBe(local.source_digest);
+});
+
+// ---------------------------------------------------------------- one page and an appendix (PRO-164)
+
+const { buildReport, CERTIFICATION } = require('../../scripts/mcp-report');
+const { estimate, PAGE_MM } = require('../../scripts/mcp/report-budget');
+const brand = require('../../scripts/mcp/report-brand.json');
+const { pipeSize, steelGrade, pipeSizes, apiGrades } = require('../../scripts/mcp/report-catalogues');
+
+const build = (value, local = SAME_CODE) => buildReport(JSON.stringify(value), { local });
+const page1 = html => new JSDOM(html).window.document.querySelector('article.page-one');
+
+function signed(e, reason) {
+  Object.assign(e.review, { decision: 'rejected', status: 'rejected', reviewer: 'Reviewer A', date: '2026-12-01', reason });
+  e.review.record_digest = recordDigest(e);
+  return e;
+}
+
+test('page 1 of every recorded case, tool example and long review fits one A4 page by the layout budget', () => {
+  const replies = cases.filter(c => c.outcome).map(c => reply(c.tool, c.arguments).result.structuredContent)
+    .concat(TOOLS.map(t => reply(t.name, t.example).result.structuredContent));
+  // The longest page-1 content: a long comment, and supplied code values with a failure.
+  replies.push(signed(reply(pipe.name, pipe.example).result.structuredContent, 'Wall measurement disagrees with the mill certificate. '.repeat(12)));
+  replies.push(withCodeValues('pipe_pressure_containment_dnv', { gamma_m: 1.2, alpha_u: 0.95 }, { design_pressure_mpa: 30 }));
+  replies.push(withCodeValues('sn_fatigue_life', { thickness_exponent_k: 0.3 }));
+  const over = [];
+  for (const e of replies) {
+    const { total } = estimate(build(e).layout);
+    if (total > PAGE_MM) over.push(`${e.tool}: ${total.toFixed(1)} mm`);
+  }
+  expect(over).toEqual([]);
+});
+
+test('the layout budget fails a page 1 that runs over', () => {
+  const { layout } = build(reply(pipe.name, pipe.example).result.structuredContent);
+  expect(estimate(layout).total).toBeLessThanOrEqual(PAGE_MM);
+  const long = { ...layout, attention: [...layout.attention, ...Array(12).fill('Warning '.repeat(30))] };
+  expect(estimate(long).total).toBeGreaterThan(PAGE_MM);
+  const tall = { ...layout, figures: layout.figures.map(f => ({ ...f, height: f.height * 3 })) };
+  expect(estimate(tall).total).toBeGreaterThan(PAGE_MM);
+});
+
+test('every tool uses the same page 1 and appendix, with the key details on page 1', () => {
+  const order = ['stamp', 'title', 'summary', 'attention', 'figures', 'inputs-row', 'review', 'certification', 'pointer'];
+  for (const tool of TOOLS) {
+    const html = render(reply(tool.name, tool.example).result.structuredContent);
+    const { document } = new JSDOM(html).window;
+    const one = document.querySelector('article.page-one');
+    const blocks = [...one.children].map(el => el.className.split(' ')[0] || el.tagName.toLowerCase())
+      .map(name => (name === 'plot-note' ? 'figures' : name)).filter(name => name !== 'edition');
+    expect([tool.name, blocks]).toEqual([tool.name, order]);
+    expect([...one.querySelectorAll('.signoff b')].map(b => b.textContent)).toEqual(['Reviewer name', 'Date', 'Decision', 'Comment']);
+    const appendix = document.querySelector('article.appendix');
+    expect(one.nextElementSibling).toBe(appendix);
+    expect([...appendix.querySelectorAll(':scope > section > h2')].map(h => h.textContent[0]).join('')).toBe('ABCDEFG');
+    // The full input table and the method go to the appendix, not page 1.
+    expect(appendix.textContent).toContain('Inputs supplied by the user');
+    expect(one.textContent).not.toContain('Inputs supplied by the user');
+    expect(one.querySelector('ol, .pair')).toBeNull();
+  }
+  expect(fs.readFileSync(path.resolve(__dirname, '../../scripts/mcp/report.css'), 'utf8')).toMatch(/\.appendix \{ break-before: page; \}/);
+});
+
+test('the certification sentence stands word for word below the sign-off and nowhere else', () => {
+  expect(CERTIFICATION).toBe('Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.');
+  for (const tool of TOOLS) {
+    const e = reply(tool.name, tool.example).result.structuredContent;
+    const html = render(e);
+    const one = page1(html);
+    expect(one.querySelector('.review + .certification').textContent).toBe(CERTIFICATION);
+    const main = new JSDOM(html).window.document.querySelector('main').textContent;
+    expect(main.split(e.notice).length - 1).toBe(1);
+  }
+});
+
+test('the product name and logo come from one settings file and sit in one marked place', () => {
+  const e = reply(pipe.name, pipe.example).result.structuredContent;
+  const one = page1(render(e));
+  const slots = one.querySelectorAll('[data-brand]');
+  expect(slots).toHaveLength(1);
+  expect(slots[0].getAttribute('data-brand')).toBe('scripts/mcp/report-brand.json');
+  expect(slots[0].querySelector('.product').textContent).toBe(brand.product_name);
+  expect(brand.product_name).toBe('AceEngineer');
+  expect(slots[0].querySelector('.logo-slot')).not.toBeNull(); // no logo yet: a marked placeholder
+  const before = { ...brand };
+  try {
+    Object.assign(brand, { product_name: 'Example Product', logo_svg: '<svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>' });
+    const changed = page1(render(e));
+    expect(changed.querySelector('[data-brand] .product').textContent).toBe('Example Product');
+    expect(changed.querySelector('[data-brand] .logo svg rect')).not.toBeNull();
+    expect(changed.querySelector('.logo-slot')).toBeNull();
+  } finally {
+    Object.assign(brand, before);
+  }
+});
+
+test('page 1 lists only missing, assumed and unusual inputs in full and the others on one line', () => {
+  const tool = TOOLS.find(t => t.name === 'pipe_pressure_containment_dnv');
+  const one = page1(render(reply(tool.name, { ...tool.example, design_pressure_mpa: undefined }).result.structuredContent));
+  const rows = [...one.querySelectorAll('.inputs-note table.marked tr:not(.why)')].map(tr => [tr.cells[0].textContent, tr.cells[2].textContent]);
+  expect(rows).toEqual(expect.arrayContaining([
+    ['Strength reduction at temperature', 'Assumed'],
+    ['Design pressure', 'Missing'],
+    ['Nominal wall thickness', 'Not standard'],
+  ]));
+  // 323.9 mm is the NPS 12 outside diameter; only the 19.05 mm wall is off the table.
+  expect(rows.map(r => r[0])).not.toContain('Outside diameter');
+  expect(one.querySelector('.inputs-note').textContent).toMatch(/Not supplied; the tool used its stated default\./);
+  const others = [...one.querySelectorAll('.inputs-note .others')].at(-1).textContent;
+  expect(others).toMatch(/^Other inputs as supplied: .*Specified minimum yield strength 448\.0 MPa.*The appendix lists all inputs\.$/);
+  expect(others.length).toBeLessThan(260);
+});
+
+test('attention marks name a small margin, an old edition, an input near the edge and a failure', () => {
+  const marks = main => [...main.querySelectorAll('.attention li')].map(li => li.querySelector('.mark').textContent);
+  const tool = TOOLS.find(t => t.name === 'pipe_pressure_containment_dnv');
+  const close = page1(render(reply(tool.name, { ...tool.example, design_pressure_mpa: 29 }).result.structuredContent));
+  expect(marks(close)).toEqual(expect.arrayContaining(['Inputs', 'Small margin', 'Old edition']));
+  expect(close.querySelector('.attention').textContent).toMatch(/uses 95\.\d % of the MAOP; this report marks 90 % or more\./);
+  const roomy = page1(render(reply(tool.name, tool.example).result.structuredContent));
+  expect(marks(roomy)).not.toContain('Small margin');
+  const failed = page1(render(reply(tool.name, { ...tool.example, design_pressure_mpa: 40 }).result.structuredContent));
+  expect(marks(failed)[1]).toBe('Fails');
+  const edge = page1(render(reply('sling_tension', { load_kn: 50, angle_from_vertical_deg: 43 }).result.structuredContent));
+  expect(edge.querySelector('.inputs-note').textContent).toMatch(/Near edge[\s\S]*Near the high end of the ordinary range 0 to 45/);
+  const zero = page1(render(reply('submerged_pipe_weight', { ...TOOLS.find(t => t.name === 'submerged_pipe_weight').example, contents_density_kg_m3: 0 }).result.structuredContent));
+  expect(zero.querySelector('.inputs-note').textContent).not.toMatch(/Contents density[^·]*Outside range/);
+});
+
+test('a pipe is placed among the standard sizes and API 5L grades held in digitalmodel, with the source named', () => {
+  expect(pipeSizes.source.module).toBe('digitalmodel src/digitalmodel/materials/line_pipe.py');
+  expect(pipeSizes.source.standard).toMatch(/^ASME B36\.10M/);
+  expect(pipeSizes.sizes).toContainEqual({ nps: 12, schedule: 'SCH 80', od_in: 12.75, wt_in: 0.688 });
+  expect(apiGrades.source.tables).toEqual(['API 5L (46th ed.), 9.3.1 Table 6 (PSL1), SI', 'API 5L (46th ed.), 9.3.2 Table 7 (PSL2), SI']);
+  expect(apiGrades.grades.find(g => g.grade === 'X65')).toMatchObject({ smys_mpa: 450, smts_psl2_mpa: 535 });
+
+  const sch80 = pipeSize('pipe_burst', { outside_diameter_m: 0.32385, wall_thickness_m: 0.0174752 });
+  expect(sch80).toMatchObject({ standard: true, nps: 12 });
+  expect(sch80.words).toBe('NPS 12 SCH 80, 323.8 × 17.48 mm.');
+  const odd = pipeSize('pipe_pressure_containment_dnv', { outside_diameter_m: 0.3239, wall_thickness_m: 0.01905 });
+  expect(odd.standard).toBe(false);
+  expect(odd.words).toMatch(/NPS 12; no tabulated schedule has a 19\.05 mm wall \(nearest SCH 80, 17\.48 mm\)/);
+  expect(pipeSize('pipe_burst', { outside_diameter_m: 0.4, wall_thickness_m: 0.01 }).words).toMatch(/^No tabulated outside diameter matches 400 mm/);
+  expect(pipeSize('pile_axial_capacity_clay', { outside_diameter_m: 0.32385, wall_thickness_m: 0.0174752 })).toBeNull();
+
+  expect(steelGrade('pipe_burst', { smys_mpa: 450, smts_mpa: 535 })).toMatchObject({ unusual: false, words: 'SMYS 450 MPa is the API 5L X65 minimum. SMTS 535 MPa is its PSL2 minimum.' });
+  expect(steelGrade('pipe_collapse', { smys_mpa: 448.2 }).words).toMatch(/X65 by its grade number \(65 ksi\); the SI minimum is 450 MPa/);
+  expect(steelGrade('pipe_collapse', { smys_mpa: 400 })).toMatchObject({ unusual: true });
+  // Review of #474: SMYS on X65 with SMTS off its SI minima is marked on the tensile strength only.
+  const off = steelGrade('pipe_burst', { smys_mpa: 450, smts_mpa: 500 });
+  expect(off).toMatchObject({ unusual: true, smtsOff: true });
+  expect(off.words).toMatch(/SMTS 500 MPa differs from its SI minimum \(535 MPa\); the catalogue holds no other value/);
+  const offPage = page1(render(reply('pipe_burst', { ...TOOLS.find(t => t.name === 'pipe_burst').example, smys_mpa: 450, smts_mpa: 500 }).result.structuredContent));
+  const marked = [...offPage.querySelectorAll('.inputs-note table.marked tr:not(.why)')].map(tr => [tr.cells[0].textContent, tr.cells[2].textContent]);
+  expect(marked.filter(([, m]) => m === 'Not API 5L')).toHaveLength(1);
+
+  const one = page1(render(reply('pipe_pressure_containment_dnv', TOOLS.find(t => t.name === 'pipe_pressure_containment_dnv').example).result.structuredContent));
+  const where = one.querySelector('.where');
+  expect([...where.querySelectorAll('figcaption b')].map(b => b.textContent)).toEqual(['Not a standard size.', 'SMTS not an API 5L X65 minimum.']);
+  expect(where.textContent).toContain('Source: ASME B36.10M, digitalmodel materials/line_pipe.py.');
+  expect(where.querySelectorAll('svg circle.pick')).toHaveLength(1);
+});
+
+test('tools without a catalogue in the repositories get no catalogue plot; the S-N tool shows its detail class', () => {
+  for (const name of ['sling_tension', 'mooring_catenary', 'snapback_energy', 'towline_load', 'pile_axial_capacity_clay', 'weather_window']) {
+    const html = render(reply(name, TOOLS.find(t => t.name === name).example).result.structuredContent);
+    expect([name, page1(html).querySelector('.where')]).toEqual([name, null]);
+    expect(new JSDOM(html).window.document.querySelector('.appendix').textContent).toContain('No catalogue in the repositories covers the inputs of this tool');
+  }
+  const fatigue = page1(render(reply('sn_fatigue_life', TOOLS.find(t => t.name === 'sn_fatigue_life').example).result.structuredContent));
+  expect(fatigue.querySelector('.where figcaption').textContent).toMatch(/^Detail class F\. Class F is number 8 of the 14 DNV-RP-C203 \(2011\) classes.*71\.01 MPa in air\./);
+});
+
+test('the appendix gives similar recorded cases with their source, the steps, assumptions and validity range', () => {
+  const e = reply('pipe_pressure_containment_dnv', TOOLS.find(t => t.name === 'pipe_pressure_containment_dnv').example).result.structuredContent;
+  const appendix = new JSDOM(render(e)).window.document.querySelector('article.appendix');
+  const b = [...appendix.querySelectorAll('section')].find(s => s.querySelector('h2').textContent.startsWith('B.'));
+  expect([...b.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['Standard sizes at NPS 12', 'API 5L grades nearby', 'Recorded reference cases']);
+  expect(b.querySelector('table.cases tbody').rows.length).toBeGreaterThan(1);
+  expect(b.textContent).toContain('tests/js/fixtures/mcp-golden/pipe_pressure_containment_dnv.json');
+  expect(b.textContent).toContain('never from the tool');
+  expect(b.textContent).not.toMatch(/\bPASS\b|\bFAIL\b/);
+  for (const title of ['C. Calculation steps', 'D. Assumptions', 'E. Validity range', 'F. Warnings', 'G. Review record']) {
+    expect(appendix.textContent).toContain(title);
+  }
+});
+
+test('a long review comment is shortened on page 1 and printed in full in the appendix', () => {
+  const reason = 'Wall measurement disagrees with the mill certificate. '.repeat(6).trim();
+  const html = render(signed(saved(), reason));
+  const comment = page1(html).querySelector('.signoff div:last-child').textContent;
+  expect(comment.length).toBeLessThan(200);
+  expect(comment).toMatch(/…$/);
+  expect(new JSDOM(html).window.document.querySelector('.appendix').textContent).toContain(reason);
 });

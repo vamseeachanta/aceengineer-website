@@ -91,13 +91,52 @@ node scripts/mcp-report.js result.json report.html
 
 The command checks the result digest and any recorded decision before writing a new file. It refuses conflicting text and structured copies. It never overwrites a file. Keep the JSON with the report. The digest covers the saved result, so it cannot detect later edits to the HTML.
 
-Open the HTML locally and print at 100% on A4 or Letter with browser headers and footers off. The report prints on two pages, or three for a long input list. The first page opens with an executive summary of at most five lines: what was checked, the result against its limit, the margin, what governs and what the engineer must still check. Two plots follow, drawn from the result. The first shows each result divided by its limit. The second shows how the result changes with one input; the tool is run again on this computer for each point, with the other inputs as saved, and a dot marks the checked case. The inputs, results, warnings, method, limits, sources and review follow. The report shows any recorded changes beside the original values. Check the print preview for long review notes.
+Open the HTML locally and print at 100% on A4 or Letter with browser headers and footers off. Every tool uses the same layout. Page 1 holds the key details:
 
-The verdict reads without colour: each status has its own word and marker shape, and a bar that does not meet its limit is hatched. A tool without a limit, such as a lease lookup, has no limit plot, and the report states why. `scripts/mcp/report-plots.js` holds one entry per tool: the summary wording, the limit rows and the plotted input with its range. A test fails when a tool has no entry. The same saved result always gives the same file.
+1. The product name and a place for the logo, both taken from `scripts/mcp/report-brand.json`. The name is not decided; the file gives AceEngineer until it is.
+2. An executive summary of at most five lines: what was checked, the result against its limit, the margin, what governs and what the engineer must still check.
+3. **Needs attention**: the items marked under the rules below.
+4. Two plots drawn from the result. The first shows each result divided by its limit, at most three on page 1. The second shows how the result changes with one input; the tool is run again on this computer for each point, with the other inputs as saved, and a dot marks the checked case.
+5. **Inputs**: the missing, assumed and unusual inputs in full; the others on one line.
+6. **Where the inputs lie**, for tools whose inputs the repositories hold a catalogue for (see below).
+7. The review sign-off (reviewer name, date, decision, comment) and below it one sentence: "Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result."
+
+The appendix starts on a new page: all inputs and results, the catalogue neighbours and the recorded reference cases nearest to the checked inputs with their source, the calculation steps, the edition statement, assumptions, validity range, warnings and the review record (recorded changes beside the original values, digests and code version). A comment longer than 180 characters is shortened on page 1 and printed in full in the appendix.
+
+### What page 1 marks
+
+The rules use only what the tool declares or returns. The two thresholds are choices of this report, not code rules.
+
+| Mark | Rule |
+|---|---|
+| Missing | An optional input that was not supplied and has no stated default. Inputs the tool does not use for the case given are not marked |
+| Assumed | An optional input that was not supplied and whose description states a default; the tool used that default |
+| Outside range, Near edge, At limit | A value outside the tool's ordinary range (its unit checks), in the outer 10 % of that range, or in the outer 5 % of the tool limits or at a limit. The fraction is taken on a log scale for a range that spans a factor of ten or more. Zero is never marked |
+| Not standard, Not API 5L | A pipe size or strength that is not in the catalogue |
+| Fails, Withheld | The saved verdict |
+| Small margin | The governing result uses 90 % or more of its limit and passes |
+| Old edition, Edition | The tool states that a later edition exists and was not checked, or that the edition was not established |
+| Supplied, Warning | Code values supplied by the user, and the tool's warnings (two on page 1, the rest in the appendix) |
+
+### Where the inputs lie
+
+| Inputs | Catalogue | Source |
+|---|---|---|
+| Pipe outside diameter and wall (11 pipe tools) | ASME B36.10M schedules, `scripts/mcp/catalogues/line-pipe-sizes.json` | digitalmodel `src/digitalmodel/materials/line_pipe.py`, which cites ASME B36.10M without an edition |
+| SMYS and SMTS of 10 of those tools | API 5L grades, `scripts/mcp/catalogues/api-5l-grades.json` | digitalmodel `src/digitalmodel/materials/grades.py`, which cites API 5L 46th edition, Table 6 (PSL1) and Table 7 (PSL2), SI |
+| Weld detail class of `sn_fatigue_life` | The tool's own curve parameters | DNV-RP-C203 (October 2011) Tables 2-1 to 2-3, ported from digitalmodel `fatigue.c203_sn_tables` |
+
+Table: catalogues used to place an input.
+
+A dimension matches a standard size when it agrees within 0.051 mm (a value given to 0.1 mm); a strength matches when it agrees within 0.5 MPa. Both tolerances are choices of this report. The repositories hold no chain or sling catalogue that cites a public standard, and no tool takes a chain or sling size, so those tools have no such plot.
+
+### Page fit
+
+`scripts/mcp/report-budget.js` estimates the height of page 1 from its line counts and plot heights. A test fails when the estimate exceeds 272 mm, the A4 height inside the report's page margins, for any recorded case, tool example, long review comment or set of supplied code values. The constants were set against Chromium's print layout and are at least the measured height for every recorded case. `tests/visual/report-page-one.spec.js` measures the print layout itself in the Playwright container of the visual job. Page 1 keeps the A4 text width on Letter paper; the longest recorded page 1 measured 252.7 mm on 20 Dec 2026, inside the 254.4 mm of Letter, but no test enforces Letter.
 
 The report uses the saved verdict and numbers; the second plot is the only part calculated on your computer. The second plot is drawn only when your computer runs the code that produced the saved result, because otherwise the curve need not pass through the dot. A result saved by the local server with `--results-dir` is compared by its source digest, the SHA-256 of every file in `mcp-server/`, so an uncommitted edit is detected. Any other reply is compared by tool version and commit, and an uncommitted edit under `mcp-server/` is not detected. When the code differs, or either side names no commit, the report leaves the second plot out and states both versions; check out the commit it names to draw the plot. A refused call cannot produce a report. If the tool withholds a verdict, check the input units. Tables normally show four significant figures. A failed ratio close to one shows extra digits so you can see which side of the limit it falls on.
 
-If you supplied code values, the first page lists them with their units and the edition you stated. AceEngineer did not check them against the standard. The answer and worked steps use those values. The embedded reply keeps both the supplied and reference results.
+If you supplied code values, page 1 marks them for attention, and appendix A lists them with their units and the edition you stated. AceEngineer did not check them against the standard. The answer and worked steps use those values. The embedded reply keeps both the supplied and reference results.
 
 The report works through pressure containment, S–N fatigue and two-leg sling tension. For fatigue it works one stress range on each occupied slope and sums damage across all occupied ranges. Other tools give the method without worked steps.
 

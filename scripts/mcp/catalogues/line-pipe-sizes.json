@@ -1,0 +1,1437 @@
+{
+ "about": "Standard line-pipe sizes: outside diameter against wall thickness for each tabulated Nominal Pipe Size and schedule. Copied without change from NPS_OD_IN and SCHEDULE_WT_IN.",
+ "source": {
+  "module": "digitalmodel src/digitalmodel/materials/line_pipe.py",
+  "commit": "d1def9a3194ef7010804d378eb0dda3dccea5e1b",
+  "standard": "ASME B36.10M (Welded and Seamless Wrought Steel Pipe)",
+  "edition": "not stated in the module",
+  "product_standard": "API 5L / ISO 3183 (line pipe)",
+  "note": "The module states that not every NPS and schedule combination exists in its table; sizes it does not tabulate are not listed here."
+ },
+ "units": {
+  "od_in": "in",
+  "wt_in": "in"
+ },
+ "outside_diameters_in": {
+  "0.125": 0.405,
+  "0.25": 0.54,
+  "0.375": 0.675,
+  "0.5": 0.84,
+  "0.75": 1.05,
+  "1": 1.315,
+  "1.25": 1.66,
+  "1.5": 1.9,
+  "2": 2.375,
+  "2.5": 2.875,
+  "3": 3.5,
+  "3.5": 4.0,
+  "4": 4.5,
+  "5": 5.563,
+  "6": 6.625,
+  "8": 8.625,
+  "10": 10.75,
+  "12": 12.75,
+  "14": 14.0,
+  "16": 16.0,
+  "18": 18.0,
+  "20": 20.0,
+  "22": 22.0,
+  "24": 24.0,
+  "26": 26.0,
+  "28": 28.0,
+  "30": 30.0,
+  "32": 32.0,
+  "34": 34.0,
+  "36": 36.0,
+  "38": 38.0,
+  "40": 40.0,
+  "42": 42.0,
+  "44": 44.0,
+  "46": 46.0,
+  "48": 48.0,
+  "52": 52.0,
+  "56": 56.0,
+  "60": 60.0,
+  "64": 64.0,
+  "68": 68.0,
+  "72": 72.0,
+  "76": 76.0,
+  "80": 80.0
+ },
+ "sizes": [
+  {
+   "nps": 0.125,
+   "schedule": "SCH 40",
+   "od_in": 0.405,
+   "wt_in": 0.068
+  },
+  {
+   "nps": 0.125,
+   "schedule": "STD",
+   "od_in": 0.405,
+   "wt_in": 0.068
+  },
+  {
+   "nps": 0.125,
+   "schedule": "SCH 80",
+   "od_in": 0.405,
+   "wt_in": 0.095
+  },
+  {
+   "nps": 0.125,
+   "schedule": "XS",
+   "od_in": 0.405,
+   "wt_in": 0.095
+  },
+  {
+   "nps": 0.25,
+   "schedule": "SCH 40",
+   "od_in": 0.54,
+   "wt_in": 0.088
+  },
+  {
+   "nps": 0.25,
+   "schedule": "STD",
+   "od_in": 0.54,
+   "wt_in": 0.088
+  },
+  {
+   "nps": 0.25,
+   "schedule": "SCH 80",
+   "od_in": 0.54,
+   "wt_in": 0.119
+  },
+  {
+   "nps": 0.25,
+   "schedule": "XS",
+   "od_in": 0.54,
+   "wt_in": 0.119
+  },
+  {
+   "nps": 0.375,
+   "schedule": "SCH 40",
+   "od_in": 0.675,
+   "wt_in": 0.091
+  },
+  {
+   "nps": 0.375,
+   "schedule": "STD",
+   "od_in": 0.675,
+   "wt_in": 0.091
+  },
+  {
+   "nps": 0.375,
+   "schedule": "SCH 80",
+   "od_in": 0.675,
+   "wt_in": 0.126
+  },
+  {
+   "nps": 0.375,
+   "schedule": "XS",
+   "od_in": 0.675,
+   "wt_in": 0.126
+  },
+  {
+   "nps": 0.5,
+   "schedule": "SCH 40",
+   "od_in": 0.84,
+   "wt_in": 0.109
+  },
+  {
+   "nps": 0.5,
+   "schedule": "STD",
+   "od_in": 0.84,
+   "wt_in": 0.109
+  },
+  {
+   "nps": 0.5,
+   "schedule": "SCH 80",
+   "od_in": 0.84,
+   "wt_in": 0.147
+  },
+  {
+   "nps": 0.5,
+   "schedule": "XS",
+   "od_in": 0.84,
+   "wt_in": 0.147
+  },
+  {
+   "nps": 0.5,
+   "schedule": "SCH 160",
+   "od_in": 0.84,
+   "wt_in": 0.188
+  },
+  {
+   "nps": 0.5,
+   "schedule": "XXS",
+   "od_in": 0.84,
+   "wt_in": 0.294
+  },
+  {
+   "nps": 0.75,
+   "schedule": "SCH 40",
+   "od_in": 1.05,
+   "wt_in": 0.113
+  },
+  {
+   "nps": 0.75,
+   "schedule": "STD",
+   "od_in": 1.05,
+   "wt_in": 0.113
+  },
+  {
+   "nps": 0.75,
+   "schedule": "SCH 80",
+   "od_in": 1.05,
+   "wt_in": 0.154
+  },
+  {
+   "nps": 0.75,
+   "schedule": "XS",
+   "od_in": 1.05,
+   "wt_in": 0.154
+  },
+  {
+   "nps": 0.75,
+   "schedule": "SCH 160",
+   "od_in": 1.05,
+   "wt_in": 0.219
+  },
+  {
+   "nps": 0.75,
+   "schedule": "XXS",
+   "od_in": 1.05,
+   "wt_in": 0.308
+  },
+  {
+   "nps": 1.0,
+   "schedule": "SCH 40",
+   "od_in": 1.315,
+   "wt_in": 0.133
+  },
+  {
+   "nps": 1.0,
+   "schedule": "STD",
+   "od_in": 1.315,
+   "wt_in": 0.133
+  },
+  {
+   "nps": 1.0,
+   "schedule": "SCH 80",
+   "od_in": 1.315,
+   "wt_in": 0.179
+  },
+  {
+   "nps": 1.0,
+   "schedule": "XS",
+   "od_in": 1.315,
+   "wt_in": 0.179
+  },
+  {
+   "nps": 1.0,
+   "schedule": "SCH 160",
+   "od_in": 1.315,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 1.0,
+   "schedule": "XXS",
+   "od_in": 1.315,
+   "wt_in": 0.358
+  },
+  {
+   "nps": 1.25,
+   "schedule": "SCH 40",
+   "od_in": 1.66,
+   "wt_in": 0.14
+  },
+  {
+   "nps": 1.25,
+   "schedule": "STD",
+   "od_in": 1.66,
+   "wt_in": 0.14
+  },
+  {
+   "nps": 1.25,
+   "schedule": "SCH 80",
+   "od_in": 1.66,
+   "wt_in": 0.191
+  },
+  {
+   "nps": 1.25,
+   "schedule": "XS",
+   "od_in": 1.66,
+   "wt_in": 0.191
+  },
+  {
+   "nps": 1.25,
+   "schedule": "SCH 160",
+   "od_in": 1.66,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 1.25,
+   "schedule": "XXS",
+   "od_in": 1.66,
+   "wt_in": 0.382
+  },
+  {
+   "nps": 1.5,
+   "schedule": "SCH 40",
+   "od_in": 1.9,
+   "wt_in": 0.145
+  },
+  {
+   "nps": 1.5,
+   "schedule": "STD",
+   "od_in": 1.9,
+   "wt_in": 0.145
+  },
+  {
+   "nps": 1.5,
+   "schedule": "SCH 80",
+   "od_in": 1.9,
+   "wt_in": 0.2
+  },
+  {
+   "nps": 1.5,
+   "schedule": "XS",
+   "od_in": 1.9,
+   "wt_in": 0.2
+  },
+  {
+   "nps": 1.5,
+   "schedule": "SCH 160",
+   "od_in": 1.9,
+   "wt_in": 0.281
+  },
+  {
+   "nps": 1.5,
+   "schedule": "XXS",
+   "od_in": 1.9,
+   "wt_in": 0.4
+  },
+  {
+   "nps": 2.0,
+   "schedule": "SCH 40",
+   "od_in": 2.375,
+   "wt_in": 0.154
+  },
+  {
+   "nps": 2.0,
+   "schedule": "STD",
+   "od_in": 2.375,
+   "wt_in": 0.154
+  },
+  {
+   "nps": 2.0,
+   "schedule": "SCH 80",
+   "od_in": 2.375,
+   "wt_in": 0.218
+  },
+  {
+   "nps": 2.0,
+   "schedule": "XS",
+   "od_in": 2.375,
+   "wt_in": 0.218
+  },
+  {
+   "nps": 2.0,
+   "schedule": "SCH 160",
+   "od_in": 2.375,
+   "wt_in": 0.344
+  },
+  {
+   "nps": 2.0,
+   "schedule": "XXS",
+   "od_in": 2.375,
+   "wt_in": 0.436
+  },
+  {
+   "nps": 2.5,
+   "schedule": "SCH 40",
+   "od_in": 2.875,
+   "wt_in": 0.203
+  },
+  {
+   "nps": 2.5,
+   "schedule": "STD",
+   "od_in": 2.875,
+   "wt_in": 0.203
+  },
+  {
+   "nps": 2.5,
+   "schedule": "SCH 80",
+   "od_in": 2.875,
+   "wt_in": 0.276
+  },
+  {
+   "nps": 2.5,
+   "schedule": "XS",
+   "od_in": 2.875,
+   "wt_in": 0.276
+  },
+  {
+   "nps": 2.5,
+   "schedule": "SCH 160",
+   "od_in": 2.875,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 2.5,
+   "schedule": "XXS",
+   "od_in": 2.875,
+   "wt_in": 0.552
+  },
+  {
+   "nps": 3.0,
+   "schedule": "SCH 40",
+   "od_in": 3.5,
+   "wt_in": 0.216
+  },
+  {
+   "nps": 3.0,
+   "schedule": "STD",
+   "od_in": 3.5,
+   "wt_in": 0.216
+  },
+  {
+   "nps": 3.0,
+   "schedule": "SCH 80",
+   "od_in": 3.5,
+   "wt_in": 0.3
+  },
+  {
+   "nps": 3.0,
+   "schedule": "XS",
+   "od_in": 3.5,
+   "wt_in": 0.3
+  },
+  {
+   "nps": 3.0,
+   "schedule": "SCH 160",
+   "od_in": 3.5,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 3.0,
+   "schedule": "XXS",
+   "od_in": 3.5,
+   "wt_in": 0.6
+  },
+  {
+   "nps": 3.5,
+   "schedule": "SCH 40",
+   "od_in": 4.0,
+   "wt_in": 0.226
+  },
+  {
+   "nps": 3.5,
+   "schedule": "STD",
+   "od_in": 4.0,
+   "wt_in": 0.226
+  },
+  {
+   "nps": 3.5,
+   "schedule": "SCH 80",
+   "od_in": 4.0,
+   "wt_in": 0.318
+  },
+  {
+   "nps": 3.5,
+   "schedule": "XS",
+   "od_in": 4.0,
+   "wt_in": 0.318
+  },
+  {
+   "nps": 3.5,
+   "schedule": "XXS",
+   "od_in": 4.0,
+   "wt_in": 0.636
+  },
+  {
+   "nps": 4.0,
+   "schedule": "SCH 40",
+   "od_in": 4.5,
+   "wt_in": 0.237
+  },
+  {
+   "nps": 4.0,
+   "schedule": "STD",
+   "od_in": 4.5,
+   "wt_in": 0.237
+  },
+  {
+   "nps": 4.0,
+   "schedule": "SCH 80",
+   "od_in": 4.5,
+   "wt_in": 0.337
+  },
+  {
+   "nps": 4.0,
+   "schedule": "XS",
+   "od_in": 4.5,
+   "wt_in": 0.337
+  },
+  {
+   "nps": 4.0,
+   "schedule": "SCH 120",
+   "od_in": 4.5,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 4.0,
+   "schedule": "SCH 160",
+   "od_in": 4.5,
+   "wt_in": 0.531
+  },
+  {
+   "nps": 4.0,
+   "schedule": "XXS",
+   "od_in": 4.5,
+   "wt_in": 0.674
+  },
+  {
+   "nps": 5.0,
+   "schedule": "SCH 40",
+   "od_in": 5.563,
+   "wt_in": 0.258
+  },
+  {
+   "nps": 5.0,
+   "schedule": "STD",
+   "od_in": 5.563,
+   "wt_in": 0.258
+  },
+  {
+   "nps": 5.0,
+   "schedule": "SCH 80",
+   "od_in": 5.563,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 5.0,
+   "schedule": "XS",
+   "od_in": 5.563,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 5.0,
+   "schedule": "SCH 120",
+   "od_in": 5.563,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 5.0,
+   "schedule": "SCH 160",
+   "od_in": 5.563,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 5.0,
+   "schedule": "XXS",
+   "od_in": 5.563,
+   "wt_in": 0.75
+  },
+  {
+   "nps": 6.0,
+   "schedule": "SCH 40",
+   "od_in": 6.625,
+   "wt_in": 0.28
+  },
+  {
+   "nps": 6.0,
+   "schedule": "STD",
+   "od_in": 6.625,
+   "wt_in": 0.28
+  },
+  {
+   "nps": 6.0,
+   "schedule": "SCH 80",
+   "od_in": 6.625,
+   "wt_in": 0.432
+  },
+  {
+   "nps": 6.0,
+   "schedule": "XS",
+   "od_in": 6.625,
+   "wt_in": 0.432
+  },
+  {
+   "nps": 6.0,
+   "schedule": "SCH 120",
+   "od_in": 6.625,
+   "wt_in": 0.562
+  },
+  {
+   "nps": 6.0,
+   "schedule": "SCH 160",
+   "od_in": 6.625,
+   "wt_in": 0.719
+  },
+  {
+   "nps": 6.0,
+   "schedule": "XXS",
+   "od_in": 6.625,
+   "wt_in": 0.864
+  },
+  {
+   "nps": 8.0,
+   "schedule": "SCH 20",
+   "od_in": 8.625,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 8.0,
+   "schedule": "SCH 30",
+   "od_in": 8.625,
+   "wt_in": 0.277
+  },
+  {
+   "nps": 8.0,
+   "schedule": "SCH 40",
+   "od_in": 8.625,
+   "wt_in": 0.322
+  },
+  {
+   "nps": 8.0,
+   "schedule": "STD",
+   "od_in": 8.625,
+   "wt_in": 0.322
+  },
+  {
+   "nps": 8.0,
+   "schedule": "SCH 60",
+   "od_in": 8.625,
+   "wt_in": 0.406
+  },
+  {
+   "nps": 8.0,
+   "schedule": "SCH 80",
+   "od_in": 8.625,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 8.0,
+   "schedule": "XS",
+   "od_in": 8.625,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 8.0,
+   "schedule": "SCH 100",
+   "od_in": 8.625,
+   "wt_in": 0.594
+  },
+  {
+   "nps": 8.0,
+   "schedule": "SCH 120",
+   "od_in": 8.625,
+   "wt_in": 0.719
+  },
+  {
+   "nps": 8.0,
+   "schedule": "SCH 140",
+   "od_in": 8.625,
+   "wt_in": 0.812
+  },
+  {
+   "nps": 8.0,
+   "schedule": "XXS",
+   "od_in": 8.625,
+   "wt_in": 0.875
+  },
+  {
+   "nps": 8.0,
+   "schedule": "SCH 160",
+   "od_in": 8.625,
+   "wt_in": 0.906
+  },
+  {
+   "nps": 10.0,
+   "schedule": "SCH 20",
+   "od_in": 10.75,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 10.0,
+   "schedule": "SCH 30",
+   "od_in": 10.75,
+   "wt_in": 0.307
+  },
+  {
+   "nps": 10.0,
+   "schedule": "SCH 40",
+   "od_in": 10.75,
+   "wt_in": 0.365
+  },
+  {
+   "nps": 10.0,
+   "schedule": "STD",
+   "od_in": 10.75,
+   "wt_in": 0.365
+  },
+  {
+   "nps": 10.0,
+   "schedule": "SCH 60",
+   "od_in": 10.75,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 10.0,
+   "schedule": "XS",
+   "od_in": 10.75,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 10.0,
+   "schedule": "SCH 80",
+   "od_in": 10.75,
+   "wt_in": 0.594
+  },
+  {
+   "nps": 10.0,
+   "schedule": "SCH 100",
+   "od_in": 10.75,
+   "wt_in": 0.719
+  },
+  {
+   "nps": 10.0,
+   "schedule": "SCH 120",
+   "od_in": 10.75,
+   "wt_in": 0.844
+  },
+  {
+   "nps": 10.0,
+   "schedule": "SCH 140",
+   "od_in": 10.75,
+   "wt_in": 1.0
+  },
+  {
+   "nps": 10.0,
+   "schedule": "XXS",
+   "od_in": 10.75,
+   "wt_in": 1.0
+  },
+  {
+   "nps": 10.0,
+   "schedule": "SCH 160",
+   "od_in": 10.75,
+   "wt_in": 1.125
+  },
+  {
+   "nps": 12.0,
+   "schedule": "SCH 20",
+   "od_in": 12.75,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 12.0,
+   "schedule": "SCH 30",
+   "od_in": 12.75,
+   "wt_in": 0.33
+  },
+  {
+   "nps": 12.0,
+   "schedule": "STD",
+   "od_in": 12.75,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 12.0,
+   "schedule": "SCH 40",
+   "od_in": 12.75,
+   "wt_in": 0.406
+  },
+  {
+   "nps": 12.0,
+   "schedule": "XS",
+   "od_in": 12.75,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 12.0,
+   "schedule": "SCH 60",
+   "od_in": 12.75,
+   "wt_in": 0.562
+  },
+  {
+   "nps": 12.0,
+   "schedule": "SCH 80",
+   "od_in": 12.75,
+   "wt_in": 0.688
+  },
+  {
+   "nps": 12.0,
+   "schedule": "SCH 100",
+   "od_in": 12.75,
+   "wt_in": 0.844
+  },
+  {
+   "nps": 12.0,
+   "schedule": "SCH 120",
+   "od_in": 12.75,
+   "wt_in": 1.0
+  },
+  {
+   "nps": 12.0,
+   "schedule": "XXS",
+   "od_in": 12.75,
+   "wt_in": 1.0
+  },
+  {
+   "nps": 12.0,
+   "schedule": "SCH 140",
+   "od_in": 12.75,
+   "wt_in": 1.125
+  },
+  {
+   "nps": 12.0,
+   "schedule": "SCH 160",
+   "od_in": 12.75,
+   "wt_in": 1.312
+  },
+  {
+   "nps": 14.0,
+   "schedule": "SCH 10",
+   "od_in": 14.0,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 14.0,
+   "schedule": "SCH 20",
+   "od_in": 14.0,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 14.0,
+   "schedule": "SCH 30",
+   "od_in": 14.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 14.0,
+   "schedule": "STD",
+   "od_in": 14.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 14.0,
+   "schedule": "SCH 40",
+   "od_in": 14.0,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 14.0,
+   "schedule": "XS",
+   "od_in": 14.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 14.0,
+   "schedule": "SCH 60",
+   "od_in": 14.0,
+   "wt_in": 0.594
+  },
+  {
+   "nps": 14.0,
+   "schedule": "SCH 80",
+   "od_in": 14.0,
+   "wt_in": 0.75
+  },
+  {
+   "nps": 14.0,
+   "schedule": "SCH 100",
+   "od_in": 14.0,
+   "wt_in": 0.938
+  },
+  {
+   "nps": 14.0,
+   "schedule": "SCH 120",
+   "od_in": 14.0,
+   "wt_in": 1.094
+  },
+  {
+   "nps": 14.0,
+   "schedule": "SCH 140",
+   "od_in": 14.0,
+   "wt_in": 1.25
+  },
+  {
+   "nps": 14.0,
+   "schedule": "SCH 160",
+   "od_in": 14.0,
+   "wt_in": 1.406
+  },
+  {
+   "nps": 16.0,
+   "schedule": "SCH 10",
+   "od_in": 16.0,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 16.0,
+   "schedule": "SCH 20",
+   "od_in": 16.0,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 16.0,
+   "schedule": "SCH 30",
+   "od_in": 16.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 16.0,
+   "schedule": "STD",
+   "od_in": 16.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 16.0,
+   "schedule": "SCH 40",
+   "od_in": 16.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 16.0,
+   "schedule": "XS",
+   "od_in": 16.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 16.0,
+   "schedule": "SCH 60",
+   "od_in": 16.0,
+   "wt_in": 0.656
+  },
+  {
+   "nps": 16.0,
+   "schedule": "SCH 80",
+   "od_in": 16.0,
+   "wt_in": 0.844
+  },
+  {
+   "nps": 16.0,
+   "schedule": "SCH 100",
+   "od_in": 16.0,
+   "wt_in": 1.031
+  },
+  {
+   "nps": 16.0,
+   "schedule": "SCH 120",
+   "od_in": 16.0,
+   "wt_in": 1.219
+  },
+  {
+   "nps": 16.0,
+   "schedule": "SCH 140",
+   "od_in": 16.0,
+   "wt_in": 1.438
+  },
+  {
+   "nps": 16.0,
+   "schedule": "SCH 160",
+   "od_in": 16.0,
+   "wt_in": 1.594
+  },
+  {
+   "nps": 18.0,
+   "schedule": "SCH 10",
+   "od_in": 18.0,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 18.0,
+   "schedule": "SCH 20",
+   "od_in": 18.0,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 18.0,
+   "schedule": "STD",
+   "od_in": 18.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 18.0,
+   "schedule": "SCH 30",
+   "od_in": 18.0,
+   "wt_in": 0.438
+  },
+  {
+   "nps": 18.0,
+   "schedule": "XS",
+   "od_in": 18.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 18.0,
+   "schedule": "SCH 40",
+   "od_in": 18.0,
+   "wt_in": 0.562
+  },
+  {
+   "nps": 18.0,
+   "schedule": "SCH 60",
+   "od_in": 18.0,
+   "wt_in": 0.75
+  },
+  {
+   "nps": 18.0,
+   "schedule": "SCH 80",
+   "od_in": 18.0,
+   "wt_in": 0.938
+  },
+  {
+   "nps": 18.0,
+   "schedule": "SCH 100",
+   "od_in": 18.0,
+   "wt_in": 1.156
+  },
+  {
+   "nps": 18.0,
+   "schedule": "SCH 120",
+   "od_in": 18.0,
+   "wt_in": 1.375
+  },
+  {
+   "nps": 18.0,
+   "schedule": "SCH 140",
+   "od_in": 18.0,
+   "wt_in": 1.562
+  },
+  {
+   "nps": 18.0,
+   "schedule": "SCH 160",
+   "od_in": 18.0,
+   "wt_in": 1.781
+  },
+  {
+   "nps": 20.0,
+   "schedule": "SCH 10",
+   "od_in": 20.0,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 20.0,
+   "schedule": "SCH 20",
+   "od_in": 20.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 20.0,
+   "schedule": "STD",
+   "od_in": 20.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 20.0,
+   "schedule": "SCH 30",
+   "od_in": 20.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 20.0,
+   "schedule": "XS",
+   "od_in": 20.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 20.0,
+   "schedule": "SCH 40",
+   "od_in": 20.0,
+   "wt_in": 0.594
+  },
+  {
+   "nps": 20.0,
+   "schedule": "SCH 60",
+   "od_in": 20.0,
+   "wt_in": 0.812
+  },
+  {
+   "nps": 20.0,
+   "schedule": "SCH 80",
+   "od_in": 20.0,
+   "wt_in": 1.031
+  },
+  {
+   "nps": 20.0,
+   "schedule": "SCH 100",
+   "od_in": 20.0,
+   "wt_in": 1.281
+  },
+  {
+   "nps": 20.0,
+   "schedule": "SCH 120",
+   "od_in": 20.0,
+   "wt_in": 1.5
+  },
+  {
+   "nps": 20.0,
+   "schedule": "SCH 140",
+   "od_in": 20.0,
+   "wt_in": 1.75
+  },
+  {
+   "nps": 20.0,
+   "schedule": "SCH 160",
+   "od_in": 20.0,
+   "wt_in": 1.969
+  },
+  {
+   "nps": 22.0,
+   "schedule": "SCH 10",
+   "od_in": 22.0,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 22.0,
+   "schedule": "SCH 20",
+   "od_in": 22.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 22.0,
+   "schedule": "STD",
+   "od_in": 22.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 22.0,
+   "schedule": "SCH 30",
+   "od_in": 22.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 22.0,
+   "schedule": "XS",
+   "od_in": 22.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 22.0,
+   "schedule": "SCH 60",
+   "od_in": 22.0,
+   "wt_in": 0.875
+  },
+  {
+   "nps": 22.0,
+   "schedule": "SCH 80",
+   "od_in": 22.0,
+   "wt_in": 1.125
+  },
+  {
+   "nps": 22.0,
+   "schedule": "SCH 100",
+   "od_in": 22.0,
+   "wt_in": 1.375
+  },
+  {
+   "nps": 22.0,
+   "schedule": "SCH 120",
+   "od_in": 22.0,
+   "wt_in": 1.625
+  },
+  {
+   "nps": 22.0,
+   "schedule": "SCH 140",
+   "od_in": 22.0,
+   "wt_in": 1.875
+  },
+  {
+   "nps": 22.0,
+   "schedule": "SCH 160",
+   "od_in": 22.0,
+   "wt_in": 2.125
+  },
+  {
+   "nps": 24.0,
+   "schedule": "SCH 10",
+   "od_in": 24.0,
+   "wt_in": 0.25
+  },
+  {
+   "nps": 24.0,
+   "schedule": "SCH 20",
+   "od_in": 24.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 24.0,
+   "schedule": "STD",
+   "od_in": 24.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 24.0,
+   "schedule": "XS",
+   "od_in": 24.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 24.0,
+   "schedule": "SCH 30",
+   "od_in": 24.0,
+   "wt_in": 0.562
+  },
+  {
+   "nps": 24.0,
+   "schedule": "SCH 40",
+   "od_in": 24.0,
+   "wt_in": 0.688
+  },
+  {
+   "nps": 24.0,
+   "schedule": "SCH 60",
+   "od_in": 24.0,
+   "wt_in": 0.969
+  },
+  {
+   "nps": 24.0,
+   "schedule": "SCH 80",
+   "od_in": 24.0,
+   "wt_in": 1.219
+  },
+  {
+   "nps": 24.0,
+   "schedule": "SCH 100",
+   "od_in": 24.0,
+   "wt_in": 1.531
+  },
+  {
+   "nps": 24.0,
+   "schedule": "SCH 120",
+   "od_in": 24.0,
+   "wt_in": 1.812
+  },
+  {
+   "nps": 24.0,
+   "schedule": "SCH 140",
+   "od_in": 24.0,
+   "wt_in": 2.062
+  },
+  {
+   "nps": 24.0,
+   "schedule": "SCH 160",
+   "od_in": 24.0,
+   "wt_in": 2.344
+  },
+  {
+   "nps": 26.0,
+   "schedule": "SCH 10",
+   "od_in": 26.0,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 26.0,
+   "schedule": "STD",
+   "od_in": 26.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 26.0,
+   "schedule": "SCH 20",
+   "od_in": 26.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 26.0,
+   "schedule": "XS",
+   "od_in": 26.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 28.0,
+   "schedule": "SCH 10",
+   "od_in": 28.0,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 28.0,
+   "schedule": "STD",
+   "od_in": 28.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 28.0,
+   "schedule": "SCH 20",
+   "od_in": 28.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 28.0,
+   "schedule": "XS",
+   "od_in": 28.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 28.0,
+   "schedule": "SCH 30",
+   "od_in": 28.0,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 30.0,
+   "schedule": "SCH 10",
+   "od_in": 30.0,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 30.0,
+   "schedule": "STD",
+   "od_in": 30.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 30.0,
+   "schedule": "SCH 20",
+   "od_in": 30.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 30.0,
+   "schedule": "XS",
+   "od_in": 30.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 30.0,
+   "schedule": "SCH 30",
+   "od_in": 30.0,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 32.0,
+   "schedule": "SCH 10",
+   "od_in": 32.0,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 32.0,
+   "schedule": "STD",
+   "od_in": 32.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 32.0,
+   "schedule": "SCH 20",
+   "od_in": 32.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 32.0,
+   "schedule": "XS",
+   "od_in": 32.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 32.0,
+   "schedule": "SCH 30",
+   "od_in": 32.0,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 32.0,
+   "schedule": "SCH 40",
+   "od_in": 32.0,
+   "wt_in": 0.688
+  },
+  {
+   "nps": 34.0,
+   "schedule": "SCH 10",
+   "od_in": 34.0,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 34.0,
+   "schedule": "STD",
+   "od_in": 34.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 34.0,
+   "schedule": "SCH 20",
+   "od_in": 34.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 34.0,
+   "schedule": "XS",
+   "od_in": 34.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 34.0,
+   "schedule": "SCH 30",
+   "od_in": 34.0,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 34.0,
+   "schedule": "SCH 40",
+   "od_in": 34.0,
+   "wt_in": 0.688
+  },
+  {
+   "nps": 36.0,
+   "schedule": "SCH 10",
+   "od_in": 36.0,
+   "wt_in": 0.312
+  },
+  {
+   "nps": 36.0,
+   "schedule": "STD",
+   "od_in": 36.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 36.0,
+   "schedule": "SCH 20",
+   "od_in": 36.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 36.0,
+   "schedule": "XS",
+   "od_in": 36.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 36.0,
+   "schedule": "SCH 30",
+   "od_in": 36.0,
+   "wt_in": 0.625
+  },
+  {
+   "nps": 36.0,
+   "schedule": "SCH 40",
+   "od_in": 36.0,
+   "wt_in": 0.75
+  },
+  {
+   "nps": 42.0,
+   "schedule": "STD",
+   "od_in": 42.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 42.0,
+   "schedule": "XS",
+   "od_in": 42.0,
+   "wt_in": 0.5
+  },
+  {
+   "nps": 48.0,
+   "schedule": "STD",
+   "od_in": 48.0,
+   "wt_in": 0.375
+  },
+  {
+   "nps": 48.0,
+   "schedule": "XS",
+   "od_in": 48.0,
+   "wt_in": 0.5
+  }
+ ]
+}

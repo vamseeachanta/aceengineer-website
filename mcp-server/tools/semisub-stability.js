@@ -58,6 +58,14 @@ function dims(args) {
   };
 }
 
+/** Spacing of doubles at a positive finite x, as Python math.ulp. */
+function ulp(x) {
+  let e = Math.floor(Math.log2(x));
+  if (2 ** e > x) e -= 1;
+  else if (2 ** (e + 1) <= x) e += 1;
+  return 2 ** Math.max(e - 52, -1074);
+}
+
 // -- geometry ---------------------------------------------------------------------------------
 
 function boxes(a) {
@@ -403,13 +411,19 @@ function compute(args) {
   const tanks = a.tanks.map(t => ({ ...t, usable: t.usable_fraction ?? 1 }));
   const usable = tanks.map(t => (t.x_m[1] - t.x_m[0]) * (t.y_m[1] - t.y_m[0]) * (t.z_m[1] - t.z_m[0]) * t.usable * RHO);
   const total = usable.reduce((s, u) => s + u, 0);
-  const required = disp - a.weight_t;
+  let required = disp - a.weight_t;
   let remaining = 0, worst = null;
   if (tanks.length) {
     const without = tanks.map((t, i) => [total - usable[i], t.name]);
     without.sort((p, q) => p[0] - q[0] || (p[1] < q[1] ? -1 : p[1] > q[1] ? 1 : 0));
     [remaining, worst] = without[0];
   }
+  // Subtracting the weight from the displacement loses a few ulps of the displacement; within
+  // 4 ulps, required snaps to 0, the one-unavailable or the total usable mass (as ballast_balance).
+  const boundary = [0, remaining, total].reduce((b, m) => (Math.abs(required - m) < Math.abs(required - b) ? m : b));
+  if (Math.abs(required - boundary) <= 4 * ulp(disp)) required = boundary;
+  // A weight above the displacement is a deficit no ballast removes: it is the margin (ballast_balance, #513).
+  const margin = required >= 0 ? remaining - required : required;
   const fill = total > 0 && required > 0 ? required / total : 0;
   let bKg = null, bLcg = null, bTcg = null;
   if (required > 0 && fill > 0 && fill <= 1) {
@@ -467,7 +481,7 @@ function compute(args) {
       },
       ballast: {
         required_t: required, usable_t: total, worst_unavailable_tank: worst, usable_with_one_unavailable_t: remaining,
-        margin_with_one_unavailable_t: remaining - required, fill_fraction: fill, sufficient_with_one_unavailable: remaining >= required,
+        margin_with_one_unavailable_t: margin, fill_fraction: fill, sufficient_with_one_unavailable: margin >= 0,
         ballast_kg_m: bKg, ballast_lcg_m: bLcg, ballast_tcg_m: bTcg,
         assumptions: ['Water needed = displacement at draft_m - weight_t; each tank in turn taken as unavailable; sea water 1.025 t/m3.'],
       },

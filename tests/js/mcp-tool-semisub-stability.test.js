@@ -44,6 +44,37 @@ describe('semisub_stability', () => {
     expect(f.gm_damaged_m).toBeLessThan(0);
   });
 
+  test('a hull heavier than its displacement at the draft has the deficit as its margin (#513)', () => {
+    // Twin pontoons 2 x 60 x 10 x 6 m and four 10 x 10 m columns from 6 m to the 15 m draft:
+    // 7200 + 3600 = 10800 m3, 11070 t, so 12000 t is 930 t too heavy to float there.
+    const args = {
+      pontoon: 'twin', columns_m: [10, 10, 50, 40, 30], pontoon_m: [10, 6], draft_m: 15, weight_t: 12000, kg_m: 12,
+    };
+    const { result } = call(tool.name, args).structuredContent;
+    expect(result.intact.displacement_t).toBeCloseTo(RHO * 10800, 9);
+    expect(result.ballast.required_t).toBeCloseTo(-930, 9);
+    expect(result.ballast.margin_with_one_unavailable_t).toBeCloseTo(-930, 9);
+    expect(result.ballast.sufficient_with_one_unavailable).toBe(false);
+    expect(result.notes.join(' ')).toMatch(/exceeds the displacement at the draft by 930\.0 t/);
+    // With tanks the deficit is still the margin: no tank can take water off.
+    args.tanks = [{ box_m: [-30, -20, -25, -15, 0, 6] }, { box_m: [20, 30, 15, 25, 0, 6] }];
+    const withTanks = call(tool.name, args).structuredContent.result.ballast;
+    expect(withTanks.usable_with_one_unavailable_t).toBeCloseTo(RHO * 600, 9);
+    expect(withTanks.margin_with_one_unavailable_t).toBeCloseTo(-930, 9);
+    expect(withTanks.sufficient_with_one_unavailable).toBe(false);
+  });
+
+  test('a weight equal to the displacement up to rounding needs no ballast and has zero margin', () => {
+    // 29952 m3 x 1.025 = 30700.8 t; the subtraction leaves -3.6e-12 t, one ulp of the displacement.
+    const args = {
+      pontoon: 'ring', columns_m: [12, 12, 60, 60, 36], pontoon_m: [12, 8], draft_m: 20, weight_t: 30700.8, kg_m: 18,
+    };
+    const { ballast } = call(tool.name, args).structuredContent.result;
+    expect(ballast.required_t).toBe(0);
+    expect(ballast.margin_with_one_unavailable_t).toBe(0);
+    expect(ballast.sufficient_with_one_unavailable).toBe(true);
+  });
+
   test('the result names no class rule and approves no design', () => {
     const envelope = call(tool.name, tool.example).structuredContent;
     expect(envelope.validity_range[0]).toMatch(/approves no design and applies or claims no class rule/);

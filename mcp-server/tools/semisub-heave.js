@@ -138,6 +138,13 @@ function depthFactor(k, z, h) {
   return Math.exp(k * z) * (1 + Math.exp(-2 * k * (z + h))) / (1 + Math.exp(-2 * k * h));
 }
 
+// sinh k(z + h) / sinh kh, zero at the bed: the fluid's vertical acceleration, which drives the added-mass force
+// (digitalmodel _vertical_motion_factor, #514). exp(kh) is scaled out before dividing; e^{kz} in deep water.
+function verticalMotionFactor(k, z, h) {
+  if (h === Infinity) return Math.exp(k * z);
+  return Math.exp(k * z) * Math.expm1(-2 * k * (z + h)) / Math.expm1(-2 * k * h);
+}
+
 function memberAddedMass(inp) {
   // added_mass_t shared among the submerged members in proportion to plan area, keyed by list position.
   const sub = inp.members.map((m, i) => [m, i]).filter(([m]) => !pierces(m));
@@ -161,7 +168,7 @@ function heaveForce(inp, a33, omega, planPhase = true) {
     let f = rhoG * area(m) * depthFactor(k, m.z_bottom_m, h);
     if (!pierces(m)) {
       f -= rhoG * area(m) * depthFactor(k, m.z_top_m, h);
-      f -= a33[i] * omega ** 2 * depthFactor(k, 0.5 * (m.z_bottom_m + m.z_top_m), h);
+      f -= a33[i] * omega ** 2 * verticalMotionFactor(k, 0.5 * (m.z_bottom_m + m.z_top_m), h);
     }
     re += f * pr;
     im += f * pi;
@@ -235,12 +242,12 @@ function compute(args) {
   return {
     result,
     method: 'Froude-Krylov pressure on the wetted horizontal faces (finite-depth Airy wave, plane-wave phase averaged over each face: '
-      + '2 J1(kR)/(kR) for a circle, sinc in x and y for a rectangle) minus a33 ω² P(z_c) on the submerged members. '
+      + '2 J1(kR)/(kR) for a circle, sinc in x and y for a rectangle) minus a33 ω² sinh k(z_c + h) / sinh kh on the submerged members (the vertical acceleration; the pressure takes cosh). '
       + 'z/ζ = F / (C - (M + A) ω² + i ω B), C = ρ g A_w, T_n = 2π √((M + A) / C). The cancellation period is the longest period '
       + 'at which the column and pontoon forces, taken in phase at one plan point, cancel. Seawater 1.025 t/m3, g = 9.80665 m/s2.',
     references: ['Linear wave theory with Froude-Krylov integration and a strip added-mass correction; Faltinsen, Sea Loads on Ships and Offshore Structures (1990), Ch. 3 and 4'],
     citations: [{
-      code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '7f64f6c4bdc3a7c30fbbc8a47d94c4d4643a2a60',
+      code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '651689458ed698b2596d50a25da32b499c384924',
       section: 'naval_architecture.semisub_heave.heave_screen',
       note: 'Screening estimate from first principles. No class rule or code clause is claimed. It approves no design.',
     }],

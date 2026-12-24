@@ -47,6 +47,39 @@ describe('semisub_heave', () => {
     expect(tool.compute(args).result.cancellation_period_s).toBeCloseTo(2 * Math.PI / Math.sqrt(9.80665 * k), 6);
   });
 
+  test('in finite depth the added-mass term follows the vertical acceleration, sinh k(z+h) / sinh kh (#514)', () => {
+    // One 10 m square column on a 20 m square plate at the origin, head seas, 40 m of water, 30 s. Both plan
+    // factors are sinc(kL / 2 pi) = sin(kL / 2) / (kL / 2). The pressure on the faces takes cosh; the added-mass
+    // force a33 w^2 takes sinh at the plate centre z_c = -19 m (digitalmodel _vertical_motion_factor).
+    const [h, t, a33, mass, damping] = [40, 30, 2000, 3000, 200];
+    const args = {
+      members: [
+        { x_m: 0, y_m: 0, z_bottom_m: -18, z_top_m: 10, length_m: 10, width_m: 10 },
+        { x_m: 0, y_m: 0, z_bottom_m: -20, z_top_m: -18, length_m: 20, width_m: 20 },
+      ],
+      mass_t: mass, added_mass_t: a33, damping_kn_s_m: damping, water_depth_m: h,
+    };
+    const w = 2 * Math.PI / t;
+    let kh = w * w * h / 9.80665;
+    for (let i = 0; i < 200; i += 1) kh = w * w * h / 9.80665 / Math.tanh(kh);
+    const k = kh / h;
+    const plan = L => Math.sin(k * L / 2) / (k * L / 2);
+    const cosh = z => Math.cosh(k * (z + h)) / Math.cosh(k * h);
+    const sinh = z => Math.sinh(k * (z + h)) / Math.sinh(k * h);
+    const force = RHO_G * 100 * cosh(-18) * plan(10)
+      + (RHO_G * 400 * (cosh(-20) - cosh(-18)) - a33 * w * w * sinh(-19)) * plan(20);
+    const c = RHO_G * 100;
+    const expected = Math.abs(force) / Math.hypot(c - (mass + a33) * w * w, w * damping);
+    const row = tool.compute(args).result.rao_table.find(r => r.period_s === t);
+    expect(row.rao_m_m).toBeCloseTo(expected, 10);
+  });
+
+  test('the invented hull at 30 s in 1000 m matches digitalmodel heave_screen to 1e-9 (#514)', () => {
+    // digitalmodel naval_architecture.semisub_heave at 651689458: 1.018826702344 m/m (the tool gave 1.018821729897).
+    const row = tool.compute(tool.example).result.rao_table.find(r => r.period_s === 30);
+    expect(Math.abs(row.rao_m_m / 1.018826702344 - 1)).toBeLessThan(1e-9);
+  });
+
   test('without damping there is no RAO within 15 % of the natural period, and a warning says so', () => {
     const { damping_kn_s_m: _, ...args } = tool.example;
     const out = tool.compute(args);

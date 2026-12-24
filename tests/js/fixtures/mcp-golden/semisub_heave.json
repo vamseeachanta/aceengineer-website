@@ -1,6 +1,6 @@
 {
  "tool": "semisub_heave",
- "review_basis": "Generated 2026-12-20 from digitalmodel.naval_architecture.semisub_heave.heave_screen at digitalmodel main 7f64f6c4bdc3a7c30fbbc8a47d94c4d4643a2a60 (module SHA-256 63ae708c0c754ea74fb5a551b80e0229a03ee274e7cb677f1676c1ba8b9be791) through scripts/mcp-parity/adapters/semisub_heave.py with the tool's period grid of 5 to 30 s by 1 s. The hull is the invented EXAMPLE_INPUT of the module, also the case of tests/naval_architecture/test_semisub_heave.py: A_w = 4 x 144 = 576 m2, C = 1.025 x 9.80665 x 576 = 5789.846 kN/m and T_n = 2 pi sqrt(42700.8 / 5789.846) = 17.063 s by hand. Every result value comes from Python. The member checks (one plan shape, bottom below still water, bottom above the seabed, a member through the waterplane) are Python refusals except the seabed check, which is a tool check; the warnings and references are tool text.",
+ "review_basis": "Generated 2026-12-24 from digitalmodel.naval_architecture.semisub_heave.heave_screen at digitalmodel main 651689458ed698b2596d50a25da32b499c384924 (module SHA-256 a48cf273faa15c6e62d114a68627b773d7f14772e18ff3bfa1d4b4cf6cfb0ea9) through scripts/mcp-parity/adapters/semisub_heave.py with the tool's period grid of 5 to 30 s by 1 s. The hull is the invented EXAMPLE_INPUT of the module, also the case of tests/naval_architecture/test_semisub_heave.py: A_w = 4 x 144 = 576 m2, C = 1.025 x 9.80665 x 576 = 5789.846 kN/m and T_n = 2 pi sqrt(42700.8 / 5789.846) = 17.063 s by hand. Every result value comes from Python. Regenerated for #514: digitalmodel #5498 scales the added-mass force a33 w^2 by the vertical-acceleration factor sinh k(z_c + h) / sinh kh instead of the pressure factor cosh k(z_c + h) / cosh kh, so in 1000 m of water the RAO rises by 2.4e-7 (relative) at 25 s and 4.88e-6 at 30 s; the cancellation period moves by one unit in the last place and the deep-water case does not change. The member checks (one plan shape, bottom below still water, bottom above the seabed, a member through the waterplane) are Python refusals except the seabed check, which is a tool check; the warnings and references are tool text.",
  "cases": [
   {
    "label": "invented four-column semisubmersible: 72 m ring pontoon, four 12 m columns, 20 m draft, 1000 m water, 500 kN s/m damping (digitalmodel EXAMPLE_INPUT)",
@@ -82,7 +82,7 @@
      "stiffness_kn_m": 5789.846159999999,
      "added_mass_t": 12000,
      "natural_period_s": 17.063352472894902,
-     "cancellation_period_s": 15.043148646947834,
+     "cancellation_period_s": 15.04314864694783,
      "rao_table": [
       {
        "period_s": 5,
@@ -126,67 +126,67 @@
       },
       {
        "period_s": 15,
-       "rao_m_m": 0.13497922709475133
+       "rao_m_m": 0.1349792270947508
       },
       {
        "period_s": 16,
-       "rao_m_m": 0.38500927299894383
+       "rao_m_m": 0.38500927299899046
       },
       {
        "period_s": 17,
-       "rao_m_m": 4.266202320057744
+       "rao_m_m": 4.2662023200635515
       },
       {
        "period_s": 18,
-       "rao_m_m": 2.045127963527843
+       "rao_m_m": 2.0451279635572224
       },
       {
        "period_s": 19,
-       "rao_m_m": 1.4540963355315957
+       "rao_m_m": 1.4540963356963463
       },
       {
        "period_s": 20,
-       "rao_m_m": 1.2613816654650079
+       "rao_m_m": 1.261381666314724
       },
       {
        "period_s": 21,
-       "rao_m_m": 1.1703136134700804
+       "rao_m_m": 1.1703136171328397
       },
       {
        "period_s": 22,
-       "rao_m_m": 1.119153390701121
+       "rao_m_m": 1.1191534038947535
       },
       {
        "period_s": 23,
-       "rao_m_m": 1.0873668966611432
+       "rao_m_m": 1.0873669370995256
       },
       {
        "period_s": 24,
-       "rao_m_m": 1.0662603672416366
+       "rao_m_m": 1.0662604749062463
       },
       {
        "period_s": 25,
-       "rao_m_m": 1.051563584218167
+       "rao_m_m": 1.0515638380578791
       },
       {
        "period_s": 26,
-       "rao_m_m": 1.040956006561116
+       "rao_m_m": 1.0409565455408138
       },
       {
        "period_s": 27,
-       "rao_m_m": 1.0330805546018698
+       "rao_m_m": 1.0330816002188106
       },
       {
        "period_s": 28,
-       "rao_m_m": 1.0270980247312018
+       "rao_m_m": 1.0270999008766069
       },
       {
        "period_s": 29,
-       "rao_m_m": 1.0224661281184215
+       "rao_m_m": 1.02246927395953
       },
       {
        "period_s": 30,
-       "rao_m_m": 1.018821729897214
+       "rao_m_m": 1.0188267023439828
       }
      ]
     },

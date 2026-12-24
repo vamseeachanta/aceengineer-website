@@ -1,0 +1,99 @@
+{
+ "tool": "riser_min_top_tension",
+ "ported_from": [
+  "digitalmodel.drilling_riser.stackup.minimum_slip_ring_tension",
+  "digitalmodel.drilling_riser.assembly.tensioner_system_factor",
+  "digitalmodel.drilling_riser.assembly.minimum_top_tension_16q"
+ ],
+ "outputs": {
+  "slip_ring_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "contents_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "tensioner_system_factor": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "minimum_top_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "top_tension_none_lost_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  }
+ },
+ "not_compared": "pipe_weight_kn and buoyancy_kn (inputs); internal_area_m2 (the unit conversion of the adapter); weight_tolerance_kn, buoyancy_loss_kn, tensioner_lost_kn and fleet_angle_kn (differences of inputs and compared values; the tool test checks that the parts add up to the minimum top tension); warnings, method text and references: the tool's wording.",
+ "cases": [
+  {
+   "label": "invented drilling riser, six tensioners, one lost, Rf 0.9 (the tool example)",
+   "arguments": {
+    "riser_type": "drilling",
+    "steel_submerged_weight_kn": 6000,
+    "buoyancy_uplift_kn": 4500,
+    "internal_diameter_m": 0.48,
+    "mud_density_kg_m3": 1400,
+    "mud_column_m": 1525,
+    "seawater_column_m": 1500,
+    "n_tensioners": 6,
+    "efficiency": 0.9
+   }
+  },
+  {
+   "label": "every factor given: eight tensioners, Rf 0.95, fleet angle 1.02, f_wt 1.03, f_bt 0.94",
+   "arguments": {
+    "riser_type": "drilling",
+    "steel_submerged_weight_kn": 9000,
+    "buoyancy_uplift_kn": 7000,
+    "internal_diameter_m": 0.4953,
+    "mud_density_kg_m3": 1700,
+    "mud_column_m": 2530,
+    "seawater_column_m": 2500,
+    "f_wt": 1.03,
+    "f_bt": 0.94,
+    "n_tensioners": 8,
+    "efficiency": 0.95,
+    "fleet_angle_factor": 1.02
+   }
+  },
+  {
+   "label": "no buoyancy, shallow water, mud lighter than seawater: the contents term is below zero",
+   "arguments": {
+    "riser_type": "drilling",
+    "steel_submerged_weight_kn": 1500,
+    "buoyancy_uplift_kn": 0,
+    "internal_diameter_m": 0.48,
+    "mud_density_kg_m3": 900,
+    "mud_column_m": 320,
+    "seawater_column_m": 300,
+    "n_tensioners": 4,
+    "efficiency": 0.85
+   }
+  },
+  {
+   "label": "complete loss of buoyancy (f_bt 0), sixteen tensioners, fleet angle 1.05",
+   "arguments": {
+    "riser_type": "drilling",
+    "steel_submerged_weight_kn": 12000,
+    "buoyancy_uplift_kn": 9000,
+    "internal_diameter_m": 0.4826,
+    "mud_density_kg_m3": 2000,
+    "mud_column_m": 3030,
+    "seawater_column_m": 3000,
+    "f_bt": 0,
+    "n_tensioners": 16,
+    "efficiency": 0.9,
+    "fleet_angle_factor": 1.05
+   }
+  }
+ ]
+}

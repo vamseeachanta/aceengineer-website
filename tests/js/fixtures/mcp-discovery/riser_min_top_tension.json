@@ -1,0 +1,18 @@
+{
+  "guidance": ["API RP 16Q drilling riser minimum top tension","one tensioner lost","each part of the sum","Refuses production risers"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["riser_type","steel_submerged_weight_kn","buoyancy_uplift_kn","internal_diameter_m","mud_density_kg_m3","mud_column_m","seawater_column_m","n_tensioners","efficiency"]},
+    "$.riser_type": {"enum":["drilling","production"]},
+    "$.steel_submerged_weight_kn": {"type":"number","minimum":0,"maximum":50000,"unit":"kN"},
+    "$.buoyancy_uplift_kn": {"type":"number","minimum":0,"maximum":50000,"unit":"kN"},
+    "$.internal_diameter_m": {"type":"number","minimum":0.1,"maximum":1.5,"unit":"m"},
+    "$.mud_density_kg_m3": {"type":"number","minimum":800,"maximum":2600,"unit":"kg/m3"},
+    "$.mud_column_m": {"type":"number","minimum":0,"maximum":4000,"unit":"m"},
+    "$.seawater_column_m": {"type":"number","minimum":0,"maximum":4000,"unit":"m"},
+    "$.f_wt": {"type":"number","minimum":1,"maximum":1.2,"unit":"-"},
+    "$.f_bt": {"type":"number","minimum":0,"maximum":1,"unit":"-"},
+    "$.n_tensioners": {"type":"integer","minimum":2,"maximum":24,"unit":"count"},
+    "$.efficiency": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.fleet_angle_factor": {"type":"number","minimum":1,"maximum":1.5,"unit":"-"}
+  }
+}

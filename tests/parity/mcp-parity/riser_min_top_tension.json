@@ -1,0 +1,134 @@
+{
+ "tool": "riser_min_top_tension",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "d28bf0239fae441a7765cf08872ff8d55380aed7",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-20",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.drilling_riser.stackup.minimum_slip_ring_tension",
+  "digitalmodel.drilling_riser.assembly.tensioner_system_factor",
+  "digitalmodel.drilling_riser.assembly.minimum_top_tension_16q"
+ ],
+ "outputs": {
+  "slip_ring_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "contents_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "tensioner_system_factor": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "minimum_top_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "top_tension_none_lost_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  }
+ },
+ "cases": [
+  {
+   "label": "invented drilling riser, six tensioners, one lost, Rf 0.9 (the tool example)",
+   "arguments": {
+    "riser_type": "drilling",
+    "steel_submerged_weight_kn": 6000,
+    "buoyancy_uplift_kn": 4500,
+    "internal_diameter_m": 0.48,
+    "mud_density_kg_m3": 1400,
+    "mud_column_m": 1525,
+    "seawater_column_m": 1500,
+    "n_tensioners": 6,
+    "efficiency": 0.9
+   },
+   "expected": {
+    "slip_ring_tension_kn": 3040.3053221071673,
+    "contents_kn": 1060.3053221071673,
+    "tensioner_system_factor": 1.3333333333333333,
+    "minimum_top_tension_kn": 4053.7404294762227,
+    "top_tension_none_lost_kn": 3378.1170245635185
+   }
+  },
+  {
+   "label": "every factor given: eight tensioners, Rf 0.95, fleet angle 1.02, f_wt 1.03, f_bt 0.94",
+   "arguments": {
+    "riser_type": "drilling",
+    "steel_submerged_weight_kn": 9000,
+    "buoyancy_uplift_kn": 7000,
+    "internal_diameter_m": 0.4953,
+    "mud_density_kg_m3": 1700,
+    "mud_column_m": 2530,
+    "seawater_column_m": 2500,
+    "f_wt": 1.03,
+    "f_bt": 0.94,
+    "n_tensioners": 8,
+    "efficiency": 0.95,
+    "fleet_angle_factor": 1.02
+   },
+   "expected": {
+    "slip_ring_tension_kn": 5974.8981451031705,
+    "contents_kn": 3284.898145103171,
+    "tensioner_system_factor": 1.2030075187969926,
+    "minimum_top_tension_kn": 7331.604340457425,
+    "top_tension_none_lost_kn": 6415.153797900246
+   }
+  },
+  {
+   "label": "no buoyancy, shallow water, mud lighter than seawater: the contents term is below zero",
+   "arguments": {
+    "riser_type": "drilling",
+    "steel_submerged_weight_kn": 1500,
+    "buoyancy_uplift_kn": 0,
+    "internal_diameter_m": 0.48,
+    "mud_density_kg_m3": 900,
+    "mud_column_m": 320,
+    "seawater_column_m": 300,
+    "n_tensioners": 4,
+    "efficiency": 0.85
+   },
+   "expected": {
+    "slip_ring_tension_kn": 1540.3958932534063,
+    "contents_kn": -34.60410674659376,
+    "tensioner_system_factor": 1.5686274509803924,
+    "minimum_top_tension_kn": 2416.3072835347552,
+    "top_tension_none_lost_kn": 1812.2304626510663
+   }
+  },
+  {
+   "label": "complete loss of buoyancy (f_bt 0), sixteen tensioners, fleet angle 1.05",
+   "arguments": {
+    "riser_type": "drilling",
+    "steel_submerged_weight_kn": 12000,
+    "buoyancy_uplift_kn": 9000,
+    "internal_diameter_m": 0.4826,
+    "mud_density_kg_m3": 2000,
+    "mud_column_m": 3030,
+    "seawater_column_m": 3000,
+    "f_bt": 0,
+    "n_tensioners": 16,
+    "efficiency": 0.9,
+    "fleet_angle_factor": 1.05
+   },
+   "expected": {
+    "slip_ring_tension_kn": 17954.630748379557,
+    "contents_kn": 5354.630748379556,
+    "tensioner_system_factor": 1.1851851851851851,
+    "minimum_top_tension_kn": 22343.540486872338,
+    "top_tension_none_lost_kn": 20947.06920644282
+   }
+  }
+ ],
+ "not_compared": "pipe_weight_kn and buoyancy_kn (inputs); internal_area_m2 (the unit conversion of the adapter); weight_tolerance_kn, buoyancy_loss_kn, tensioner_lost_kn and fleet_angle_kn (differences of inputs and compared values; the tool test checks that the parts add up to the minimum top tension); warnings, method text and references: the tool's wording."
+}

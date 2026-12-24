@@ -1,0 +1,149 @@
+{
+ "about": "API 5L line-pipe grades: specified minimum yield strength and minimum tensile strength in SI units. Copied without change from the _API_5L rows.",
+ "source": {
+  "module": "digitalmodel src/digitalmodel/materials/grades.py",
+  "commit": "d1def9a3194ef7010804d378eb0dda3dccea5e1b",
+  "standard": "API 5L, 46th edition",
+  "tables": [
+   "API 5L (46th ed.), 9.3.1 Table 6 (PSL1), SI",
+   "API 5L (46th ed.), 9.3.2 Table 7 (PSL2), SI"
+  ],
+  "note": "grade_ksi is the grade designation in ksi that the module keeps; the module states that the US-customary yield values differ from the SI minima by about 1 to 2 % on the low grades. mpa_per_ksi is 1000 / PSI_PER_MPA (145.0377) of the same module."
+ },
+ "units": {
+  "smys_mpa": "MPa",
+  "smts_psl1_mpa": "MPa",
+  "smts_psl2_mpa": "MPa",
+  "grade_ksi": "ksi",
+  "mpa_per_ksi": "MPa"
+ },
+ "grades": [
+  {
+   "grade": "A25",
+   "grade_ksi": 25,
+   "smys_mpa": 175.0,
+   "smts_psl2_mpa": null,
+   "smts_psl1_mpa": 310.0,
+   "iso_designation": "L175",
+   "note": "PSL1 only; D <= 141.3 mm. US 25 ksi = 172 MPa."
+  },
+  {
+   "grade": "A",
+   "grade_ksi": 30,
+   "smys_mpa": 210.0,
+   "smts_psl2_mpa": null,
+   "smts_psl1_mpa": 335.0,
+   "iso_designation": "L210",
+   "note": "PSL1 only. US 30 ksi = 207 MPa."
+  },
+  {
+   "grade": "B",
+   "grade_ksi": 35,
+   "smys_mpa": 245.0,
+   "smts_psl2_mpa": 415.0,
+   "smts_psl1_mpa": 415.0,
+   "iso_designation": "L245",
+   "note": "US 35 ksi = 241 MPa."
+  },
+  {
+   "grade": "X42",
+   "grade_ksi": 42,
+   "smys_mpa": 290.0,
+   "smts_psl2_mpa": 415.0,
+   "smts_psl1_mpa": 415.0,
+   "iso_designation": "L290",
+   "note": ""
+  },
+  {
+   "grade": "X46",
+   "grade_ksi": 46,
+   "smys_mpa": 320.0,
+   "smts_psl2_mpa": 435.0,
+   "smts_psl1_mpa": 435.0,
+   "iso_designation": "L320",
+   "note": ""
+  },
+  {
+   "grade": "X52",
+   "grade_ksi": 52,
+   "smys_mpa": 360.0,
+   "smts_psl2_mpa": 460.0,
+   "smts_psl1_mpa": 460.0,
+   "iso_designation": "L360",
+   "note": "Legacy converted ksi values are not the 46th-edition SI minima."
+  },
+  {
+   "grade": "X56",
+   "grade_ksi": 56,
+   "smys_mpa": 390.0,
+   "smts_psl2_mpa": 490.0,
+   "smts_psl1_mpa": 490.0,
+   "iso_designation": "L390",
+   "note": ""
+  },
+  {
+   "grade": "X60",
+   "grade_ksi": 60,
+   "smys_mpa": 415.0,
+   "smts_psl2_mpa": 520.0,
+   "smts_psl1_mpa": 520.0,
+   "iso_designation": "L415",
+   "note": ""
+  },
+  {
+   "grade": "X65",
+   "grade_ksi": 65,
+   "smys_mpa": 450.0,
+   "smts_psl2_mpa": 535.0,
+   "smts_psl1_mpa": 535.0,
+   "iso_designation": "L450",
+   "note": ""
+  },
+  {
+   "grade": "X70",
+   "grade_ksi": 70,
+   "smys_mpa": 485.0,
+   "smts_psl2_mpa": 570.0,
+   "smts_psl1_mpa": 570.0,
+   "iso_designation": "L485",
+   "note": ""
+  },
+  {
+   "grade": "X80",
+   "grade_ksi": 80,
+   "smys_mpa": 555.0,
+   "smts_psl2_mpa": 625.0,
+   "smts_psl1_mpa": null,
+   "iso_designation": "L555",
+   "note": "PSL2 only."
+  },
+  {
+   "grade": "X90",
+   "grade_ksi": 90,
+   "smys_mpa": 625.0,
+   "smts_psl2_mpa": 695.0,
+   "smts_psl1_mpa": null,
+   "iso_designation": "L625",
+   "note": "PSL2 only."
+  },
+  {
+   "grade": "X100",
+   "grade_ksi": 100,
+   "smys_mpa": 690.0,
+   "smts_psl2_mpa": 760.0,
+   "smts_psl1_mpa": null,
+   "iso_designation": "L690",
+   "note": "PSL2 only."
+  },
+  {
+   "grade": "X120",
+   "grade_ksi": 120,
+   "smys_mpa": 830.0,
+   "smts_psl2_mpa": 915.0,
+   "smts_psl1_mpa": null,
+   "iso_designation": "L830",
+   "note": "PSL2 only."
+  }
+ ],
+ "mpa_per_ksi": 6.894759
+}

@@ -229,27 +229,40 @@ describe('usage log', () => {
   });
 
   test('every golden case logs only the allowed fields and no argument value', () => {
-    const { post, lines } = client({ env: { MCP_API_KEYS: KEYS_ENV } });
-    golden.cases.forEach((c, i) => {
-      post({ jsonrpc: '2.0', id: i, method: 'tools/call', params: { name: c.tool, arguments: c.arguments } }, {
-        ip: '203.0.113.77',
-        headers: i % 2 ? bearer(paid.key) : {},
+    // Public synthetic fixture: random identifiers can contain an input year
+    // by chance. Freeze identifiers and time without changing any assertions.
+    const key = `ace_abcdef_${'a'.repeat(43)}`;
+    const paid = { key, hash: access.sha256Hex(key) };
+    const now = Date.UTC(2027, 0, 5, 10);
+    const dateNow = jest.spyOn(Date, 'now').mockReturnValue(now);
+    try {
+      const { post, lines } = client({ clock: () => now, env: {
+        MCP_API_KEYS: `k_abcdef:paid:${paid.hash}`,
+        MCP_LOG_SALT: 'usage-log-public-test-fixture',
+      } });
+      golden.cases.forEach((c, i) => {
+        post({ jsonrpc: '2.0', id: i, method: 'tools/call', params: { name: c.tool, arguments: c.arguments } }, {
+          ip: '203.0.113.77',
+          headers: i % 2 ? bearer(paid.key) : {},
+        });
       });
-    });
-    post(PING, { headers: bearer('wrong-key-value-123') });
-    expect(lines.length).toBe(golden.cases.length + 1);
-    // The tool field holds a listed tool name. An argument value such as "lease" may be part of one, so the rest is searched.
-    const text = lines.map(({ tool, ...rest }) => JSON.stringify(rest)).join('\n');
-    for (const line of lines) {
-      if ('tool' in line) expect(TOOLS.map(t => t.name)).toContain(line.tool);
-      for (const key of Object.keys(line)) expect(ALLOWED[line.event]).toContain(key);
-    }
-    for (const value of leaves(golden.cases.map(c => c.arguments))) {
-      if (typeof value === 'string' && value.length >= 3) {
-        expect(text).not.toContain(value);
+      post(PING, { headers: bearer('wrong-key-value-123') });
+      expect(lines.length).toBe(golden.cases.length + 1);
+      // The tool field holds a listed tool name. An argument value such as "lease" may be part of one, so the rest is searched.
+      const text = lines.map(({ tool, ...rest }) => JSON.stringify(rest)).join('\n');
+      for (const line of lines) {
+        if ('tool' in line) expect(TOOLS.map(t => t.name)).toContain(line.tool);
+        for (const key of Object.keys(line)) expect(ALLOWED[line.event]).toContain(key);
       }
+      for (const value of leaves(golden.cases.map(c => c.arguments))) {
+        if (typeof value === 'string' && value.length >= 3) {
+          expect(text).not.toContain(value);
+        }
+      }
+      for (const secret of ['203.0.113.77', paid.key, paid.hash, 'wrong-key-value-123']) expect(text).not.toContain(secret);
+    } finally {
+      dateNow.mockRestore();
     }
-    for (const secret of ['203.0.113.77', paid.key, paid.hash, 'wrong-key-value-123']) expect(text).not.toContain(secret);
   });
 
   test('the hashed client is stable within a day and salt, and differs across days and salts', () => {

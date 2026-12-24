@@ -582,6 +582,29 @@
      }
     ]
    }
+  },
+  {
+   "label": "PRO-166 hand case: ring, no tanks, G 1.5 m forward, trimmed about 11.7 deg",
+   "arguments": {
+    "pontoon": "ring",
+    "columns_m": [
+     12,
+     12,
+     60,
+     60,
+     36
+    ],
+    "pontoon_m": [
+     12,
+     8
+    ],
+    "draft_m": 20,
+    "weight_t": 30700.8,
+    "kg_m": 18,
+    "lcg_m": 1.5,
+    "tanks": [],
+    "compartments": []
+   }
   }
  ]
 }

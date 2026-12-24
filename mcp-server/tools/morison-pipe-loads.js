@@ -1,7 +1,7 @@
 'use strict';
 
 // Port of digitalmodel.subsea.on_bottom_stability.simplified.hydrodynamic_loads.
-const { RefusedInput } = require('./common');
+const { RefusedInput, digitalmodelExample } = require('./common');
 const { WATER_DENSITY } = require('../unit-check');
 
 const inputSchema = {
@@ -71,7 +71,7 @@ function compute(args) {
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '5b20ebaf1636a11b0093d25e7dba196b20ca1df6',
       section: 'hydrodynamic_loads',
       note: 'The caller supplies all three coefficients. No peak-load tables are used.',
-    }],
+    }, digitalmodelExample('morison_pipe_loads')],
     assumptions: [
       'The pipe is fixed. Use the outside diameter including any coating.',
       'Velocity and acceleration act normal to the pipe. Give both at the same instant with the same positive direction.',

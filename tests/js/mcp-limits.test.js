@@ -105,7 +105,8 @@ const VERDICTS = [
     return { ...BEND, bending_strain_percent: BEND.bending_strain_percent * f, external_pressure_mpa: BEND.external_pressure_mpa * f };
   }, 'pass_fail', 'PASS', 'FAIL'],
   ['pipe_collapse', 'depth', s => ({ ...DEEP, water_depth_m: 1500 * s / at('pipe_collapse', { ...DEEP, water_depth_m: 1500 }, r => r.utilisation) }), 'pass_fail', 'PASS', 'FAIL'],
-  ['propagating_buckle', 'arrestor limit', s => ({ ...PIPE_PB, water_depth_m: s * at('propagating_buckle', PIPE_PB, r => r.arrestor_water_depth_limit_m) }), 'depth_exceeds_arrestor_limit', false, true],
+  // depth_exceeds_arrestor_limit is flagged at the limit itself (Equation (18) includes equality, issue #515);
+  // its sides are tested in tests/js/mcp-tool-propagating-buckle.test.js.
   ['propagating_buckle', 'transition depth', s => ({ ...PIPE_PB, water_depth_m: s * at('propagating_buckle', PIPE_PB, r => r.transition_water_depth_m) }), 'depth_exceeds_transition', false, true],
   ['pipe_pressure_containment_dnv', 'pressure', s => ({ ...DNV, design_pressure_mpa: s * at('pipe_pressure_containment_dnv', DNV, r => r.maop_mpa) }), 'design_pressure_within_maop', true, false],
   ['stability_weight', 'lateral', s => ({ ...SEABED, submerged_weight_n_per_m: 625 / s }), 'is_stable', true, false],

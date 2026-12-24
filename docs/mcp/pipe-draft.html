@@ -181,7 +181,65 @@ svg .bar.warn-fill { fill-opacity: .55; }
 svg .hatch { stroke: var(--bg); stroke-width: 1.6; fill: none; }
 svg .bar.fail-fill { fill-opacity: 1; }
 svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink); stroke-width: .8; }
+
+/* Page 1: brand slot, attention, marked inputs, catalogue plots, sign-off. */
+.stamp { align-items: center; }
+.brand { display: inline-flex; align-items: center; gap: .5em; color: var(--navy); }
+.brand .logo { display: inline-flex; height: 1.6em; }
+.brand .logo svg { height: 100%; width: auto; }
+.logo-slot {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 3.4em; height: 1.6em; border: 1px dashed var(--muted); color: var(--muted);
+  font-size: .7em; letter-spacing: .08em; font-weight: normal;
+}
+.edition { margin: .3em 0; font-family: var(--font-ui); font-size: .88em; }
+.mark {
+  display: inline-flex; align-items: center; gap: .3em; padding: 0 .4em; margin-right: .25em;
+  border: 1px solid currentColor; border-radius: 2px; color: var(--warning-deep);
+  font: bold .78em/1.45 var(--font-ui); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap;
+}
+.mark svg { width: .85em; height: .85em; fill: currentColor; }
+.mark.assumed, .mark.missing { color: var(--navy); }
+.attention { margin: .4em 0 .5em; padding: .35em .8em .4em; border: 1px solid var(--hairline); border-left: 4px solid var(--warning-deep); }
+.attention h2, .inputs-row h2, .review h2 { margin: 0 0 .25em; border: 0; padding: 0; font-size: .85em; text-transform: uppercase; letter-spacing: .1em; }
+.attention h2 { color: var(--warning-deep); }
+.attention ul { margin: 0; padding: 0; list-style: none; font: .86em/1.35 var(--font-ui); }
+.attention li { margin: .12em 0; }
+.attention.none { font: .86em var(--font-ui); color: var(--muted); }
+.inputs-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2em; margin: .5em 0; align-items: start; }
+.inputs-row.single { grid-template-columns: minmax(0, 1fr); }
+.inputs-row h2, .review h2 { color: var(--accent); border-bottom: 1px solid var(--hairline); padding-bottom: .15em; }
+table.marked { font: .84em/1.3 var(--font-ui); }
+table.marked th { width: 45%; }
+table.marked td:nth-child(2) { white-space: nowrap; }
+table.marked td:nth-child(3) { text-align: right; width: 1%; }
+table.marked :is(th, td) { padding: .2em .25em 0; border: 0; }
+table.marked tr.why td { padding: 0 .25em .25em; border-bottom: 1px solid var(--hairline); color: var(--muted); font-size: .94em; }
+.others { margin: .3em 0; font: .84em/1.35 var(--font-ui); color: var(--ink); }
+.where figure + figure { margin-top: .4em; }
+.where figcaption { font-size: .78em; }
+.where figcaption b.flag { color: var(--warning-deep); }
+.review { margin-top: .5em; }
+.review .signoff div { min-height: 10mm; }
+.review .signoff div:last-child { min-height: 12mm; }
+.certification { margin: .5em 0 .2em; padding: .4em .7em; border-left: 3px solid var(--navy); background: var(--tint); font: bold .9em/1.35 var(--font-ui); color: var(--navy); }
+.pointer { margin: .2em 0 0; font: .78em/1.3 var(--font-ui); color: var(--muted); }
+.appendix-title { font-size: 1.4em; border: 0; margin: .3em 0 .2em; }
+table.plain { font-size: .86em; }
+table.plain td { white-space: nowrap; }
+table.cases td:first-child { white-space: normal; width: 45%; }
+table.cases td:nth-child(2) { white-space: normal; }
+h3 { font: bold .95em var(--font-ui); color: var(--navy); margin: .9em 0 .3em; }
+.source-note { font: .8em/1.35 var(--font-ui); color: var(--muted); }
+svg .cat { fill: var(--muted); fill-opacity: .45; }
+svg .cat-near { fill: var(--accent); }
+svg .pick { fill: none; stroke: var(--ink); stroke-width: 2; }
+svg .pick-arrow { fill: var(--ink); }
+svg .cat-bar { fill: var(--muted); fill-opacity: .35; }
+svg .pick-bar { fill: var(--accent); }
+svg .strong-tick { font-weight: bold; fill: var(--ink); }
 @media screen and (max-width: 680px) {
+  .inputs-row { display: block; }
   .figures { display: block; }
   figure + figure { margin-top: 1em; }
   header.title { display: block; }
@@ -201,7 +259,13 @@ svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink);
 @media print {
   body { background: white; font-size: 10pt; line-height: 1.24; }
   article { margin: 0; max-width: none; padding: 0; }
-  article + article .stamp { display: none; }
+  .appendix { break-before: page; }
+  .appendix .stamp { display: none; }
+  /* The A4 text width on Letter too, so that page 1 keeps the layout the budget was set for. */
+  .page-one { font-size: 9.5pt; max-width: 182mm; }
+  .page-one h1 { font-size: 1.6em; }
+  .where figcaption { font-size: .74em; }
+  .page-one .figures { margin: .3em 0 0; }
   .summary { break-inside: avoid; }
   tr, li, p, section { break-inside: avoid; }
   .pair section, section:has(> table.series), section:has(> ol) { break-inside: auto; }
@@ -222,8 +286,8 @@ svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink);
 </head>
 <body>
 <main>
-<article>
-<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft calculation report</span>
+<article class="page-one">
+<div class="stamp"><span class="brand" data-brand="scripts/mcp/report-brand.json"><span class="logo"><span class="logo-slot" title="Logo placeholder">Logo</span></span><span class="product">AceEngineer</span></span><span>Draft calculation report</span>
     <span>40754de4bf22</span><span>provisional</span></div>
 <header class="title"><h1>Pipe pressure containment</h1><p class="verdict ok"><svg viewBox="0 0 12 12" aria-hidden="true"><circle class="ok" cx="6" cy="6.4" r="4.25"/></svg>Within limit</p></header>
 <section class="summary" aria-labelledby="summary-title"><h2 id="summary-title">Executive summary</h2><dl>
@@ -233,40 +297,261 @@ svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink);
 <div><dt>Governs</dt><dd>The MAOP is the only limit this tool checks.</dd></div>
 <div><dt>Still to check</dt><dd>The later edition and collapse, local buckling and combined loading.</dd></div>
 </dl></section>
-<p class="edition">Follows DNV-OS-F101 2013-10. <strong>A later edition (DNV-ST-F101 2021-08, amended 2021-12) exists and was not checked.</strong></p>
-<p class="notice">Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.</p>
 
-<div class="figures"><figure><svg viewBox="0 0 360 214" role="img" aria-labelledby="figure-1"><title id="figure-1">Result against limit</title>
-<line class="grid" x1="14" y1="22" x2="14" y2="182"/><line class="tickmark" x1="14" y1="182" x2="14" y2="186"/><text class="tick" x="14" y="196" text-anchor="middle">0</text>
-<line class="grid" x1="124.7" y1="22" x2="124.7" y2="182"/><line class="tickmark" x1="124.7" y1="182" x2="124.7" y2="186"/><text class="tick" x="124.7" y="196" text-anchor="middle">0.5</text>
-<line class="grid" x1="235.3" y1="22" x2="235.3" y2="182"/><line class="tickmark" x1="235.3" y1="182" x2="235.3" y2="186"/><text class="tick" x="235.3" y="196" text-anchor="middle">1</text>
-<line class="grid" x1="346" y1="22" x2="346" y2="182"/><line class="tickmark" x1="346" y1="182" x2="346" y2="186"/><text class="tick" x="346" y="196" text-anchor="middle">1.5</text>
-<line class="axis" x1="14" y1="182" x2="346" y2="182"/>
-<line class="limit-line" x1="235.3" y1="16" x2="235.3" y2="182"/><text class="label strong" x="235.3" y="13" text-anchor="middle">Limit</text>
-<text class="label strong halo" x="14" y="83">Design pressure</text>
-<text class="label halo" x="14" y="96">25 MPa against MAOP 30.4 MPa</text>
-<rect class="bar ok-fill" x="14" y="102" width="182" height="14"/>
-<circle class="ok" cx="196" cy="109" r="4.25"/>
-<text class="label halo" x="14" y="129">Ratio 0.8224, within limit</text>
-<text class="axis-title" x="180" y="210" text-anchor="middle">Result divided by its limit (dimensionless)</text></svg><figcaption><b>Figure 1.</b> Saved result against its limit. A hatched bar does not meet its limit.</figcaption></figure>
-<figure><svg viewBox="0 0 360 214" role="img" aria-labelledby="figure-2"><title id="figure-2">Maximum allowable operating pressure against nominal wall thickness</title>
-<line class="grid" x1="50" y1="182" x2="346" y2="182"/><text class="tick" x="46" y="185.5" text-anchor="end">0</text>
-<line class="grid" x1="50" y1="150.8" x2="346" y2="150.8"/><text class="tick" x="46" y="154.3" text-anchor="end">10</text>
-<line class="grid" x1="50" y1="119.6" x2="346" y2="119.6"/><text class="tick" x="46" y="123.1" text-anchor="end">20</text>
-<line class="grid" x1="50" y1="88.4" x2="346" y2="88.4"/><text class="tick" x="46" y="91.9" text-anchor="end">30</text>
-<line class="grid" x1="50" y1="57.2" x2="346" y2="57.2"/><text class="tick" x="46" y="60.7" text-anchor="end">40</text>
+<section class="attention" aria-labelledby="attention-title"><h2 id="attention-title">Needs attention</h2><ul><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Inputs</span> 2 unusual, 1 assumed; marked under Inputs below.</li><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Old edition</span> Follows DNV-OS-F101 2013-10; a later edition (DNV-ST-F101 2021-08, amended 2021-12) exists and was not checked.</li></ul></section>
+<div class="figures"><figure><svg viewBox="0 0 360 102" role="img" aria-labelledby="figure-1"><title id="figure-1">Result against limit</title>
+<line class="grid" x1="14" y1="20" x2="14" y2="72"/><line class="tickmark" x1="14" y1="72" x2="14" y2="76"/><text class="tick" x="14" y="86" text-anchor="middle">0</text>
+<line class="grid" x1="124.7" y1="20" x2="124.7" y2="72"/><line class="tickmark" x1="124.7" y1="72" x2="124.7" y2="76"/><text class="tick" x="124.7" y="86" text-anchor="middle">0.5</text>
+<line class="grid" x1="235.3" y1="20" x2="235.3" y2="72"/><line class="tickmark" x1="235.3" y1="72" x2="235.3" y2="76"/><text class="tick" x="235.3" y="86" text-anchor="middle">1</text>
+<line class="grid" x1="346" y1="20" x2="346" y2="72"/><line class="tickmark" x1="346" y1="72" x2="346" y2="76"/><text class="tick" x="346" y="86" text-anchor="middle">1.5</text>
+<line class="axis" x1="14" y1="72" x2="346" y2="72"/>
+<line class="limit-line" x1="235.3" y1="14" x2="235.3" y2="72"/><text class="label strong" x="235.3" y="11" text-anchor="middle">Limit</text>
+<text class="label strong halo" x="14" y="34">Design pressure</text>
+<rect class="bar ok-fill" x="14" y="39" width="182" height="12"/>
+<circle class="ok" cx="196" cy="45" r="4.25"/>
+<text class="label halo" x="14" y="64">25 MPa against MAOP 30.4 MPa; ratio 0.8224, within limit</text>
+<text class="axis-title" x="180" y="98" text-anchor="middle">Result divided by its limit (dimensionless)</text></svg><figcaption><b>Figure 1.</b> Saved result against its limit. A hatched bar does not meet its limit.</figcaption></figure>
+<figure><svg viewBox="0 0 360 170" role="img" aria-labelledby="figure-2"><title id="figure-2">Maximum allowable operating pressure against nominal wall thickness</title>
+<line class="grid" x1="50" y1="138" x2="346" y2="138"/><text class="tick" x="46" y="141.5" text-anchor="end">0</text>
+<line class="grid" x1="50" y1="115.6" x2="346" y2="115.6"/><text class="tick" x="46" y="119.1" text-anchor="end">10</text>
+<line class="grid" x1="50" y1="93.2" x2="346" y2="93.2"/><text class="tick" x="46" y="96.7" text-anchor="end">20</text>
+<line class="grid" x1="50" y1="70.8" x2="346" y2="70.8"/><text class="tick" x="46" y="74.3" text-anchor="end">30</text>
+<line class="grid" x1="50" y1="48.4" x2="346" y2="48.4"/><text class="tick" x="46" y="51.9" text-anchor="end">40</text>
 <line class="grid" x1="50" y1="26" x2="346" y2="26"/><text class="tick" x="46" y="29.5" text-anchor="end">50</text>
-<line class="tickmark" x1="119.3" y1="182" x2="119.3" y2="186"/><text class="tick" x="119.3" y="196" text-anchor="middle">15</text>
-<line class="tickmark" x1="216.5" y1="182" x2="216.5" y2="186"/><text class="tick" x="216.5" y="196" text-anchor="middle">20</text>
-<line class="tickmark" x1="313.6" y1="182" x2="313.6" y2="186"/><text class="tick" x="313.6" y="196" text-anchor="middle">25</text>
-<path class="axis" d="M50 22V182H346"/>
-<path class="limit-line" d="M50 104L57.4 104L64.8 104L72.2 104L79.6 104L87 104L94.4 104L101.8 104L109.2 104L116.6 104L124 104L131.4 104L138.8 104L146.2 104L153.6 104L161 104L168.4 104L175.8 104L183.2 104L190.6 104L198 104L205.4 104L212.8 104L220.2 104L227.6 104L235 104L242.4 104L249.8 104L257.2 104L264.6 104L272 104L279.4 104L286.8 104L294.2 104L301.6 104L309 104L316.4 104L323.8 104L331.2 104L338.6 104L346 104"/>
-<text class="label halo" x="346" y="99" text-anchor="end">Design pressure 25 MPa</text>
-<path class="curve" d="M50 134.4L57.4 132.1L64.8 129.8L72.2 127.5L79.6 125.1L87 122.8L94.4 120.5L101.8 118.1L109.2 115.8L116.6 113.4L124 111L131.4 108.7L138.8 106.3L146.2 103.9L153.6 101.6L161 99.2L168.4 96.8L175.8 94.4L183.2 92L190.6 89.6L198 87.2L205.4 84.7L212.8 82.3L220.2 79.9L227.6 77.5L235 75L242.4 72.6L249.8 70.1L257.2 67.7L264.6 65.2L272 62.7L279.4 60.3L286.8 57.8L294.2 55.3L301.6 52.8L309 50.3L316.4 47.8L323.8 45.3L331.2 42.8L338.6 40.3L346 37.8"/>
-<circle class="marker" cx="198" cy="87.2" r="4.5"/>
-<text class="label strong halo" x="191" y="78.2" text-anchor="end">Checked case: 30.4 MPa</text>
+<line class="tickmark" x1="119.3" y1="138" x2="119.3" y2="142"/><text class="tick" x="119.3" y="152" text-anchor="middle">15</text>
+<line class="tickmark" x1="216.5" y1="138" x2="216.5" y2="142"/><text class="tick" x="216.5" y="152" text-anchor="middle">20</text>
+<line class="tickmark" x1="313.6" y1="138" x2="313.6" y2="142"/><text class="tick" x="313.6" y="152" text-anchor="middle">25</text>
+<path class="axis" d="M50 22V138H346"/>
+<path class="limit-line" d="M50 82L57.4 82L64.8 82L72.2 82L79.6 82L87 82L94.4 82L101.8 82L109.2 82L116.6 82L124 82L131.4 82L138.8 82L146.2 82L153.6 82L161 82L168.4 82L175.8 82L183.2 82L190.6 82L198 82L205.4 82L212.8 82L220.2 82L227.6 82L235 82L242.4 82L249.8 82L257.2 82L264.6 82L272 82L279.4 82L286.8 82L294.2 82L301.6 82L309 82L316.4 82L323.8 82L331.2 82L338.6 82L346 82"/>
+<text class="label halo" x="346" y="77" text-anchor="end">Design pressure 25 MPa</text>
+<path class="curve" d="M50 103.9L57.4 102.2L64.8 100.5L72.2 98.9L79.6 97.2L87 95.5L94.4 93.8L101.8 92.1L109.2 90.4L116.6 88.8L124 87.1L131.4 85.4L138.8 83.7L146.2 82L153.6 80.2L161 78.5L168.4 76.8L175.8 75.1L183.2 73.4L190.6 71.6L198 69.9L205.4 68.2L212.8 66.4L220.2 64.7L227.6 62.9L235 61.2L242.4 59.4L249.8 57.7L257.2 55.9L264.6 54.1L272 52.4L279.4 50.6L286.8 48.8L294.2 47L301.6 45.3L309 43.5L316.4 41.7L323.8 39.9L331.2 38.1L338.6 36.3L346 34.5"/>
+<circle class="marker" cx="198" cy="69.9" r="4.5"/>
+<text class="label strong halo" x="191" y="60.9" text-anchor="end">Checked case: 30.4 MPa</text>
 <text class="axis-title" x="6" y="14">Maximum allowable operating pressure (MPa)</text>
-<text class="axis-title" x="198" y="210" text-anchor="middle">Nominal wall thickness (mm)</text></svg><figcaption><b>Figure 2.</b> Recalculated on this computer with tool version 1.0.0, the version of the saved result; other inputs as checked. The dot marks the checked case.</figcaption></figure></div>
+<text class="axis-title" x="198" y="166" text-anchor="middle">Nominal wall thickness (mm)</text></svg><figcaption><b>Figure 2.</b> Recalculated on this computer with tool version 1.0.0, the version of the saved result; other inputs as checked. The dot marks the checked case.</figcaption></figure></div>
+<div class="inputs-row">
+<section class="inputs-note" aria-labelledby="inputs-title"><h2 id="inputs-title">Inputs</h2><table class="marked"><tbody>
+<tr><th scope="row">Nominal wall thickness</th><td>0.01905 m (19.05 mm)</td><td><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Not standard</span></td></tr><tr class="why"><td colspan="3">Not a standard size.</td></tr>
+<tr><th scope="row">Specified minimum tensile strength</th><td>531.0 MPa</td><td><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Not API 5L</span></td></tr><tr class="why"><td colspan="3">Smts not an api 5l x65 minimum.</td></tr>
+<tr><th scope="row">Strength reduction at temperature</th><td>0 MPa</td><td><span class="mark assumed"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Assumed</span></td></tr><tr class="why"><td colspan="3">Not supplied; the tool used its stated default.</td></tr>
+</tbody></table><p class="others">Other inputs as supplied: Outside diameter 0.3239 m · Specified minimum yield strength 448.0 MPa · Safety class normal · Negative wall tolerance 12.50 % and 2 more. The appendix lists all inputs.</p></section>
+<section class="where" aria-labelledby="where-title"><h2 id="where-title">Where the inputs lie</h2><figure><svg viewBox="0 0 360 112" role="img" aria-labelledby="where-1"><title id="where-1">Pipe size against the standard sizes</title>
+<line class="grid" x1="48.2" y1="12" x2="48.2" y2="86"/><text class="tick" x="48.2" y="98" text-anchor="middle">10</text>
+<line class="grid" x1="90.5" y1="12" x2="90.5" y2="86"/><text class="tick" x="90.5" y="98" text-anchor="middle">20</text>
+<line class="grid" x1="146.5" y1="12" x2="146.5" y2="86"/><text class="tick" x="146.5" y="98" text-anchor="middle">50</text>
+<line class="grid" x1="188.8" y1="12" x2="188.8" y2="86"/><text class="tick" x="188.8" y="98" text-anchor="middle">100</text>
+<line class="grid" x1="231.1" y1="12" x2="231.1" y2="86"/><text class="tick" x="231.1" y="98" text-anchor="middle">200</text>
+<line class="grid" x1="287" y1="12" x2="287" y2="86"/><text class="tick" x="287" y="98" text-anchor="middle">500</text>
+<line class="grid" x1="329.4" y1="12" x2="329.4" y2="86"/><text class="tick" x="329.4" y="98" text-anchor="middle">1000</text>
+<line class="grid" x1="40" y1="80" x2="350" y2="80"/><text class="tick" x="36" y="83.5" text-anchor="end">2</text>
+<line class="grid" x1="40" y1="62.4" x2="350" y2="62.4"/><text class="tick" x="36" y="65.9" text-anchor="end">5</text>
+<line class="grid" x1="40" y1="49" x2="350" y2="49"/><text class="tick" x="36" y="52.5" text-anchor="end">10</text>
+<line class="grid" x1="40" y1="35.7" x2="350" y2="35.7"/><text class="tick" x="36" y="39.2" text-anchor="end">20</text>
+<line class="grid" x1="40" y1="18.1" x2="350" y2="18.1"/><text class="tick" x="36" y="21.6" text-anchor="end">50</text>
+<path class="axis" d="M40 12V86H350"/>
+<circle class="cat" cx="49.9" cy="82.9" r="1.6"/>
+<circle class="cat" cx="49.9" cy="76.4" r="1.6"/>
+<circle class="cat" cx="67.5" cy="77.9" r="1.6"/>
+<circle class="cat" cx="67.5" cy="72.1" r="1.6"/>
+<circle class="cat" cx="81.1" cy="77.3" r="1.6"/>
+<circle class="cat" cx="81.1" cy="71" r="1.6"/>
+<circle class="cat" cx="94.5" cy="73.8" r="1.6"/>
+<circle class="cat" cx="94.5" cy="68" r="1.6"/>
+<circle class="cat" cx="94.5" cy="63.3" r="1.6"/>
+<circle class="cat" cx="94.5" cy="54.7" r="1.6"/>
+<circle class="cat" cx="108.1" cy="73.1" r="1.6"/>
+<circle class="cat" cx="108.1" cy="67.1" r="1.6"/>
+<circle class="cat" cx="108.1" cy="60.3" r="1.6"/>
+<circle class="cat" cx="108.1" cy="53.8" r="1.6"/>
+<circle class="cat" cx="121.8" cy="70" r="1.6"/>
+<circle class="cat" cx="121.8" cy="64.2" r="1.6"/>
+<circle class="cat" cx="121.8" cy="57.8" r="1.6"/>
+<circle class="cat" cx="121.8" cy="50.9" r="1.6"/>
+<circle class="cat" cx="136.1" cy="69" r="1.6"/>
+<circle class="cat" cx="136.1" cy="63" r="1.6"/>
+<circle class="cat" cx="136.1" cy="57.8" r="1.6"/>
+<circle class="cat" cx="136.1" cy="49.6" r="1.6"/>
+<circle class="cat" cx="144.3" cy="68.3" r="1.6"/>
+<circle class="cat" cx="144.3" cy="62.1" r="1.6"/>
+<circle class="cat" cx="144.3" cy="55.5" r="1.6"/>
+<circle class="cat" cx="144.3" cy="48.7" r="1.6"/>
+<circle class="cat" cx="157.9" cy="67.1" r="1.6"/>
+<circle class="cat" cx="157.9" cy="60.4" r="1.6"/>
+<circle class="cat" cx="157.9" cy="51.6" r="1.6"/>
+<circle class="cat" cx="157.9" cy="47.1" r="1.6"/>
+<circle class="cat" cx="169.6" cy="61.8" r="1.6"/>
+<circle class="cat" cx="169.6" cy="55.9" r="1.6"/>
+<circle class="cat" cx="169.6" cy="50" r="1.6"/>
+<circle class="cat" cx="169.6" cy="42.5" r="1.6"/>
+<circle class="cat" cx="181.6" cy="60.6" r="1.6"/>
+<circle class="cat" cx="181.6" cy="54.3" r="1.6"/>
+<circle class="cat" cx="181.6" cy="47" r="1.6"/>
+<circle class="cat" cx="181.6" cy="40.9" r="1.6"/>
+<circle class="cat" cx="189.7" cy="59.7" r="1.6"/>
+<circle class="cat" cx="189.7" cy="53.2" r="1.6"/>
+<circle class="cat" cx="189.7" cy="39.8" r="1.6"/>
+<circle class="cat" cx="196.9" cy="58.8" r="1.6"/>
+<circle class="cat" cx="196.9" cy="52" r="1.6"/>
+<circle class="cat" cx="196.9" cy="47" r="1.6"/>
+<circle class="cat" cx="196.9" cy="43.3" r="1.6"/>
+<circle class="cat" cx="196.9" cy="38.7" r="1.6"/>
+<circle class="cat" cx="209.9" cy="57.2" r="1.6"/>
+<circle class="cat" cx="209.9" cy="50" r="1.6"/>
+<circle class="cat" cx="209.9" cy="44.4" r="1.6"/>
+<circle class="cat" cx="209.9" cy="40.1" r="1.6"/>
+<circle class="cat" cx="209.9" cy="36.6" r="1.6"/>
+<circle class="cat" cx="220.6" cy="55.6" r="1.6"/>
+<circle class="cat" cx="220.6" cy="47.3" r="1.6"/>
+<circle class="cat" cx="220.6" cy="42.2" r="1.6"/>
+<circle class="cat" cx="220.6" cy="37.5" r="1.6"/>
+<circle class="cat" cx="220.6" cy="33.9" r="1.6"/>
+<circle class="cat" cx="236.7" cy="57.8" r="1.6"/>
+<circle class="cat" cx="236.7" cy="55.8" r="1.6"/>
+<circle class="cat" cx="236.7" cy="52.9" r="1.6"/>
+<circle class="cat" cx="236.7" cy="48.5" r="1.6"/>
+<circle class="cat" cx="236.7" cy="44.4" r="1.6"/>
+<circle class="cat" cx="236.7" cy="41.1" r="1.6"/>
+<circle class="cat" cx="236.7" cy="37.5" r="1.6"/>
+<circle class="cat" cx="236.7" cy="35.1" r="1.6"/>
+<circle class="cat" cx="236.7" cy="33.7" r="1.6"/>
+<circle class="cat" cx="236.7" cy="33" r="1.6"/>
+<circle class="cat" cx="250.1" cy="57.8" r="1.6"/>
+<circle class="cat" cx="250.1" cy="53.8" r="1.6"/>
+<circle class="cat" cx="250.1" cy="50.5" r="1.6"/>
+<circle class="cat" cx="250.1" cy="44.4" r="1.6"/>
+<circle class="cat" cx="250.1" cy="41.1" r="1.6"/>
+<circle class="cat" cx="250.1" cy="37.5" r="1.6"/>
+<circle class="cat" cx="250.1" cy="34.4" r="1.6"/>
+<circle class="cat" cx="250.1" cy="31.1" r="1.6"/>
+<circle class="cat" cx="250.1" cy="28.8" r="1.6"/>
+<circle class="cat-near" cx="260.5" cy="57.8" r="2.2"/>
+<circle class="cat-near" cx="260.5" cy="52.4" r="2.2"/>
+<circle class="cat-near" cx="260.5" cy="50" r="2.2"/>
+<circle class="cat-near" cx="260.5" cy="48.5" r="2.2"/>
+<circle class="cat-near" cx="260.5" cy="44.4" r="2.2"/>
+<circle class="cat-near" cx="260.5" cy="42.2" r="2.2"/>
+<circle class="cat-near" cx="260.5" cy="38.3" r="2.2"/>
+<circle class="cat-near" cx="260.5" cy="34.4" r="2.2"/>
+<circle class="cat-near" cx="260.5" cy="31.1" r="2.2"/>
+<circle class="cat-near" cx="260.5" cy="28.8" r="2.2"/>
+<circle class="cat-near" cx="260.5" cy="25.9" r="2.2"/>
+<circle class="cat" cx="266.2" cy="57.8" r="1.6"/>
+<circle class="cat" cx="266.2" cy="53.5" r="1.6"/>
+<circle class="cat" cx="266.2" cy="50" r="1.6"/>
+<circle class="cat" cx="266.2" cy="47" r="1.6"/>
+<circle class="cat" cx="266.2" cy="44.4" r="1.6"/>
+<circle class="cat" cx="266.2" cy="41.1" r="1.6"/>
+<circle class="cat" cx="266.2" cy="36.6" r="1.6"/>
+<circle class="cat" cx="266.2" cy="32.3" r="1.6"/>
+<circle class="cat" cx="266.2" cy="29.4" r="1.6"/>
+<circle class="cat" cx="266.2" cy="26.8" r="1.6"/>
+<circle class="cat" cx="266.2" cy="24.5" r="1.6"/>
+<circle class="cat" cx="274.4" cy="57.8" r="1.6"/>
+<circle class="cat" cx="274.4" cy="53.5" r="1.6"/>
+<circle class="cat" cx="274.4" cy="50" r="1.6"/>
+<circle class="cat" cx="274.4" cy="44.4" r="1.6"/>
+<circle class="cat" cx="274.4" cy="39.2" r="1.6"/>
+<circle class="cat" cx="274.4" cy="34.4" r="1.6"/>
+<circle class="cat" cx="274.4" cy="30.5" r="1.6"/>
+<circle class="cat" cx="274.4" cy="27.3" r="1.6"/>
+<circle class="cat" cx="274.4" cy="24.1" r="1.6"/>
+<circle class="cat" cx="274.4" cy="22.1" r="1.6"/>
+<circle class="cat" cx="281.6" cy="57.8" r="1.6"/>
+<circle class="cat" cx="281.6" cy="53.5" r="1.6"/>
+<circle class="cat" cx="281.6" cy="50" r="1.6"/>
+<circle class="cat" cx="281.6" cy="47" r="1.6"/>
+<circle class="cat" cx="281.6" cy="44.4" r="1.6"/>
+<circle class="cat" cx="281.6" cy="42.2" r="1.6"/>
+<circle class="cat" cx="281.6" cy="36.6" r="1.6"/>
+<circle class="cat" cx="281.6" cy="32.3" r="1.6"/>
+<circle class="cat" cx="281.6" cy="28.3" r="1.6"/>
+<circle class="cat" cx="281.6" cy="25" r="1.6"/>
+<circle class="cat" cx="281.6" cy="22.5" r="1.6"/>
+<circle class="cat" cx="281.6" cy="20" r="1.6"/>
+<circle class="cat" cx="288" cy="57.8" r="1.6"/>
+<circle class="cat" cx="288" cy="50" r="1.6"/>
+<circle class="cat" cx="288" cy="44.4" r="1.6"/>
+<circle class="cat" cx="288" cy="41.1" r="1.6"/>
+<circle class="cat" cx="288" cy="35.1" r="1.6"/>
+<circle class="cat" cx="288" cy="30.5" r="1.6"/>
+<circle class="cat" cx="288" cy="26.3" r="1.6"/>
+<circle class="cat" cx="288" cy="23.3" r="1.6"/>
+<circle class="cat" cx="288" cy="20.3" r="1.6"/>
+<circle class="cat" cx="288" cy="18" r="1.6"/>
+<circle class="cat" cx="293.8" cy="57.8" r="1.6"/>
+<circle class="cat" cx="293.8" cy="50" r="1.6"/>
+<circle class="cat" cx="293.8" cy="44.4" r="1.6"/>
+<circle class="cat" cx="293.8" cy="33.7" r="1.6"/>
+<circle class="cat" cx="293.8" cy="28.8" r="1.6"/>
+<circle class="cat" cx="293.8" cy="25" r="1.6"/>
+<circle class="cat" cx="293.8" cy="21.7" r="1.6"/>
+<circle class="cat" cx="293.8" cy="19" r="1.6"/>
+<circle class="cat" cx="293.8" cy="16.6" r="1.6"/>
+<circle class="cat" cx="299.1" cy="57.8" r="1.6"/>
+<circle class="cat" cx="299.1" cy="50" r="1.6"/>
+<circle class="cat" cx="299.1" cy="44.4" r="1.6"/>
+<circle class="cat" cx="299.1" cy="42.2" r="1.6"/>
+<circle class="cat" cx="299.1" cy="38.3" r="1.6"/>
+<circle class="cat" cx="299.1" cy="31.7" r="1.6"/>
+<circle class="cat" cx="299.1" cy="27.3" r="1.6"/>
+<circle class="cat" cx="299.1" cy="22.9" r="1.6"/>
+<circle class="cat" cx="299.1" cy="19.6" r="1.6"/>
+<circle class="cat" cx="299.1" cy="17.2" r="1.6"/>
+<circle class="cat" cx="299.1" cy="14.7" r="1.6"/>
+<circle class="cat" cx="304" cy="53.5" r="1.6"/>
+<circle class="cat" cx="304" cy="50" r="1.6"/>
+<circle class="cat" cx="304" cy="44.4" r="1.6"/>
+<circle class="cat" cx="308.6" cy="53.5" r="1.6"/>
+<circle class="cat" cx="308.6" cy="50" r="1.6"/>
+<circle class="cat" cx="308.6" cy="44.4" r="1.6"/>
+<circle class="cat" cx="308.6" cy="40.1" r="1.6"/>
+<circle class="cat" cx="312.8" cy="53.5" r="1.6"/>
+<circle class="cat" cx="312.8" cy="50" r="1.6"/>
+<circle class="cat" cx="312.8" cy="44.4" r="1.6"/>
+<circle class="cat" cx="312.8" cy="40.1" r="1.6"/>
+<circle class="cat" cx="316.7" cy="53.5" r="1.6"/>
+<circle class="cat" cx="316.7" cy="50" r="1.6"/>
+<circle class="cat" cx="316.7" cy="44.4" r="1.6"/>
+<circle class="cat" cx="316.7" cy="40.1" r="1.6"/>
+<circle class="cat" cx="316.7" cy="38.3" r="1.6"/>
+<circle class="cat" cx="320.4" cy="53.5" r="1.6"/>
+<circle class="cat" cx="320.4" cy="50" r="1.6"/>
+<circle class="cat" cx="320.4" cy="44.4" r="1.6"/>
+<circle class="cat" cx="320.4" cy="40.1" r="1.6"/>
+<circle class="cat" cx="320.4" cy="38.3" r="1.6"/>
+<circle class="cat" cx="323.9" cy="53.5" r="1.6"/>
+<circle class="cat" cx="323.9" cy="50" r="1.6"/>
+<circle class="cat" cx="323.9" cy="44.4" r="1.6"/>
+<circle class="cat" cx="323.9" cy="40.1" r="1.6"/>
+<circle class="cat" cx="323.9" cy="36.6" r="1.6"/>
+<circle class="cat" cx="333.3" cy="50" r="1.6"/>
+<circle class="cat" cx="333.3" cy="44.4" r="1.6"/>
+<circle class="cat" cx="341.5" cy="50" r="1.6"/>
+<circle class="cat" cx="341.5" cy="44.4" r="1.6"/>
+<circle class="pick" cx="260.5" cy="36.6" r="5"/>
+<text class="label strong halo" x="252.5" y="27.6" text-anchor="end">This pipe, 323.9 × 19.05 mm</text>
+<text class="axis-title" x="195" y="108" text-anchor="middle">Outside diameter (mm, log scale)</text>
+<text class="axis-title" x="4" y="10">Wall (mm)</text></svg><figcaption><b class="flag">Not a standard size.</b> The outside diameter is NPS 12; no tabulated schedule has a 19.05 mm wall (nearest SCH 80, 17.48 mm). Source: ASME B36.10M, digitalmodel materials/line_pipe.py.</figcaption></figure>
+<figure><svg viewBox="0 0 360 64" role="img" aria-labelledby="where-2"><title id="where-2">SMYS against API 5L grades</title>
+<line class="axis" x1="14" y1="30" x2="346" y2="30"/>
+<line class="tickmark" x1="36.9" y1="26" x2="36.9" y2="34"/><circle class="cat" cx="36.9" cy="30" r="2.6"/><text class="tick" x="36.9" y="45" text-anchor="middle">X56 390</text>
+<line class="tickmark" x1="80.3" y1="26" x2="80.3" y2="34"/><circle class="cat" cx="80.3" cy="30" r="2.6"/><text class="tick" x="80.3" y="45" text-anchor="middle">X60 415</text>
+<line class="tickmark" x1="141" y1="26" x2="141" y2="34"/><circle class="cat-near" cx="141" cy="30" r="2.6"/><text class="tick" x="141" y="45" text-anchor="middle">X65 450</text>
+<line class="tickmark" x1="201.7" y1="26" x2="201.7" y2="34"/><circle class="cat" cx="201.7" cy="30" r="2.6"/><text class="tick" x="201.7" y="45" text-anchor="middle">X70 485</text>
+<line class="tickmark" x1="323.1" y1="26" x2="323.1" y2="34"/><circle class="cat" cx="323.1" cy="30" r="2.6"/><text class="tick" x="323.1" y="45" text-anchor="middle">X80 555</text>
+<path class="pick-arrow" d="M137.5 24l-4 -8h8z"/>
+<text class="label strong halo" x="137.5" y="13" text-anchor="middle">This pipe, 448 MPa</text>
+<text class="axis-title" x="180" y="60" text-anchor="middle">SMYS, API 5L grades nearby (MPa)</text></svg><figcaption><b class="flag">SMTS not an API 5L X65 minimum.</b> SMYS 448 MPa is API 5L X65 by its grade number (65 ksi); the SI minimum is 450 MPa. SMTS 531 MPa differs from its SI minimum (535 MPa); the catalogue holds no other value to compare with. Source: API 5L 46th ed. Tables 6 and 7, digitalmodel materials/grades.py.</figcaption></figure></section>
+</div>
+<section class="review" aria-labelledby="review-title"><h2 id="review-title">Review</h2><div class="signoff"><div><b>Reviewer name</b> </div><div><b>Date</b> </div><div><b>Decision</b> </div><div><b>Comment</b> </div></div></section>
+<p class="certification">Screening result. Verify with a qualified engineer before use. AceEngineer does not certify this result.</p>
+<p class="pointer">Appendix from page 2: all inputs and results, similar cases, calculation steps, assumptions, validity range, warnings and the review record.</p>
+</article>
+<article class="appendix">
+<div class="stamp"><span class="brand" data-brand="scripts/mcp/report-brand.json"><span class="logo"><span class="logo-slot" title="Logo placeholder">Logo</span></span><span class="product">AceEngineer</span></span><span>Draft calculation report</span>
+    <span>40754de4bf22</span><span>provisional</span></div>
+<h2 class="appendix-title">Appendix</h2>
+<section><h2>A. Inputs and results</h2>
 <div class="pair">
 <section><h2>Inputs supplied by the user</h2>
 <table class="quantities"><thead><tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Value</th><th scope="col">Unit</th><th scope="col">In mm</th></tr></thead><tbody>
@@ -293,13 +578,29 @@ svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink);
 <tr><th scope="row">Design pressure within limit</th><td>—</td><td>Yes</td><td>—</td><td></td></tr>
 </tbody></table></section>
 </div>
-
-<p class="warnings">No additional warnings.</p>
-</article>
-<article class="basis">
-<div class="stamp"><span>AceEngineer &nbsp; / &nbsp; Draft calculation report</span>
-    <span>40754de4bf22</span><span>provisional</span></div>
-<section><h2>Calculation</h2>
+</section>
+<section><h2>B. Where the inputs lie and similar cases</h2>
+<h3>Standard sizes at NPS 12</h3><p><b>Not a standard size.</b> The outside diameter is NPS 12; no tabulated schedule has a 19.05 mm wall (nearest SCH 80, 17.48 mm).</p><table class="plain"><thead><tr><th scope="col">Schedule</th><th scope="col">Outside diameter (mm)</th><th scope="col">Wall (mm)</th><th scope="col">D/t</th></tr></thead><tbody><tr><td>SCH 20</td><td>323.85</td><td>6.35</td><td>51</td></tr>
+<tr><td>SCH 30</td><td>323.85</td><td>8.38</td><td>38.64</td></tr>
+<tr><td>STD</td><td>323.85</td><td>9.52</td><td>34</td></tr>
+<tr><td>SCH 40</td><td>323.85</td><td>10.31</td><td>31.4</td></tr>
+<tr><td>XS</td><td>323.85</td><td>12.70</td><td>25.5</td></tr>
+<tr><td>SCH 60</td><td>323.85</td><td>14.27</td><td>22.69</td></tr>
+<tr><td>SCH 80</td><td>323.85</td><td>17.48</td><td>18.53</td></tr>
+<tr><td>SCH 100</td><td>323.85</td><td>21.44</td><td>15.11</td></tr>
+<tr><td>SCH 120 / XXS</td><td>323.85</td><td>25.40</td><td>12.75</td></tr>
+<tr><td>SCH 140</td><td>323.85</td><td>28.57</td><td>11.33</td></tr>
+<tr><td>SCH 160</td><td>323.85</td><td>33.32</td><td>9.718</td></tr></tbody></table><p class="source-note">Source: ASME B36.10M schedules (edition not stated in the source), as held in digitalmodel src/digitalmodel/materials/line_pipe.py. A dimension matches when it agrees within 0.051 mm, the rounding of a value given to 0.1 mm; this tolerance is a choice of the report.</p>
+<h3>API 5L grades nearby</h3><p><b>SMTS not an API 5L X65 minimum.</b> SMYS 448 MPa is API 5L X65 by its grade number (65 ksi); the SI minimum is 450 MPa. SMTS 531 MPa differs from its SI minimum (535 MPa); the catalogue holds no other value to compare with.</p><table class="plain"><thead><tr><th scope="col">Grade</th><th scope="col">SMYS (MPa)</th><th scope="col">SMTS PSL1 (MPa)</th><th scope="col">SMTS PSL2 (MPa)</th></tr></thead><tbody><tr><td>X56</td><td>390</td><td>490</td><td>490</td></tr>
+<tr><td>X60</td><td>415</td><td>520</td><td>520</td></tr>
+<tr><td>X65</td><td>450</td><td>535</td><td>535</td></tr>
+<tr><td>X70</td><td>485</td><td>570</td><td>570</td></tr>
+<tr><td>X80</td><td>555</td><td>Not listed</td><td>625</td></tr></tbody></table><p class="source-note">Source: API 5L 46th edition, Table 6 (PSL1) and Table 7 (PSL2), SI minima, as held in digitalmodel src/digitalmodel/materials/grades.py. A strength matches when it agrees within 0.5 MPa; this tolerance is a choice of the report.</p><h3>Recorded reference cases</h3><table class="plain cases"><thead><tr><th scope="col">Case</th><th scope="col">Quantity</th><th scope="col">Value</th><th scope="col">Unit</th></tr></thead><tbody><tr><td>X65 with 12.5 % tolerance, 3 mm corrosion, 25 MPa design pressure</td><td>Maximum allowable operating pressure</td><td>30.40</td><td>MPa</td></tr>
+<tr><td>X65 low class, 32.5 MPa: above MAOP with the system pressure test, below it without</td><td>Maximum allowable operating pressure</td><td>32.11</td><td>MPa</td></tr>
+<tr><td>X65 high safety class, 30 MPa de-rating, 40 MPa design pressure</td><td>Maximum allowable operating pressure</td><td>24.68</td><td>MPa</td></tr>
+<tr><td>X65, 0.3239 m OD, 0.01905 m wall, no deductions, normal</td><td>Maximum allowable operating pressure</td><td>43.11</td><td>MPa</td></tr>
+<tr><td>made-up SMTS-governed, 0.5 m OD, 0.02 m wall, low</td><td>Maximum allowable operating pressure</td><td>29.47</td><td>MPa</td></tr></tbody></table><p class="source-note">Reference cases recorded for this tool in tests/js/fixtures/mcp-golden/pipe_pressure_containment_dnv.json, nearest to the checked inputs. Their values come from digitalmodel or a hand calculation, never from the tool. Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance and dnv_maop at 4e63963573d18c323fffb586c0ed4a6ff4483414, the head of digitalmodel PR #5088 (issue #4636 item 1); the module is unchanged on main at …</p></section>
+<section><h2>C. Calculation steps</h2>
 <ol><li><b>Diameter ratio</b><span>D/t = 323.9 / 19.05 = 17</span></li>
 <li><b>Minimum wall</b><span>t₁ = t (1 − δ/100) − t<sub>corr</sub> = 19.05 × (1 − 12.5/100) − 3 = 13.67 mm</span></li>
 <li><b>Yield strength</b><span>f<sub>y</sub> = 0.96 × (448 − 0) = 430.1 MPa</span></li>
@@ -309,13 +610,15 @@ svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink);
 <li><b>Resistance factor</b><span>k = γ<sub>SC</sub> = 1.138</span></li>
 <li><b>Operating limit</b><span>MAOP = p<sub>b</sub> / (γ<sub>inc</sub> × γ<sub>m</sub> × k) = 43.76 / (1.10 × 1.15 × 1.138) = 30.4 MPa</span></li>
 <li><b>Pressure ratio</b><span>p<sub>d</sub> / MAOP = 25 / 30.4 = 0.8224 ≤ 1</span></li></ol><p>Values shown are rounded. The calculation uses full precision.</p></section>
+<p class="edition">Follows DNV-OS-F101 2013-10. <strong>A later edition (DNV-ST-F101 2021-08, amended 2021-12) exists and was not checked.</strong></p>
 <p class="reference"><b>Checked sections</b> Sec. 5 B200, C200, C300 and D200, equations (5.4) to (5.9), Tables 5-2, 5-3, 5-4, 5-6 and 5-9; Sec. 3, Table 3-1</p>
-<section><h2>Assumptions</h2>
+<section><h2>D. Assumptions</h2>
 <ul><li>Check the input units against the source. A unit error can still give a plausible value.</li><li>The pressure check takes the external pressure as zero.</li><li>Governing resistance factor is k. MAOP is burst resistance divided by incidental pressure factor material resistance factor k = 1.1 × 1.15 × 1.138 = 1.43957, not by governing resistance factor alone.</li><li>Material strength factor = 0.96 applies to both SMYS and SMTS. The factors are the digitalmodel module constants.</li><li>For low safety class the test pressure must exceed incidental pressure by at least 3 %. Check waived or reduced tests separately. The tool takes no credit for a higher material strength factor during the test.</li><li>The tool does not check collapse, propagating buckling, combined loading or the mill pressure test.</li></ul></section>
-<section><h2>Validity range</h2>
+<section><h2>E. Validity range</h2>
 <ul><li>Steel pipe with D &gt; 2t, SMTS &gt;= SMYS and a positive wall after tolerance and corrosion allowance.</li><li>Tool limits are 0.01 to 5 m outside diameter, 0.001 to 0.25 m wall thickness, 1 to 2000 MPa for each strength, 0 to 50 % fabrication tolerance, 0 to 0.05 m corrosion allowance, 0 to 500 MPa de-rating and 0 to 200 MPa design pressure.</li><li>Ordinary ranges, outside which the result carries a unit warning: outside diameter 0.02 to 2.1 m; nominal wall thickness 0.0015 to 0.1 m; specified minimum yield strength 170 to 1100 MPa; specified minimum tensile strength 300 to 1300 MPa; design pressure 0.1 to 140 MPa; negative wall tolerance 1 to 20 percent; design pressure zero, above 15 MPa or at least 20 % of the MAOP.</li></ul></section>
-<section><h2>Review</h2>
-<div class="signoff"><div><b>Reviewer name</b> </div><div><b>Date</b> </div><div><b>Decision</b> </div><div><b>Comment</b> </div></div>
+<section><h2>F. Warnings</h2>
+<p>No warnings.</p></section>
+<section><h2>G. Review record</h2>
 <p class="digest">Result digest <code>sha256:40754de4bf22c59297aee4c510b83d9bbb4d48823a23e35f6e16d407bf9d0a32</code></p></section>
 <p class="source">Version 1.0.0 &nbsp; / &nbsp; https://github.com/vamseeachanta/aceengineer-website/blob/main/mcp-server/tools/pipe-pressure-containment-dnv.js</p>
 </article>

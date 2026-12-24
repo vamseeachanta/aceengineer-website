@@ -1,4 +1,7 @@
-# Public read-only MCP server
+# Deckhand
+
+Deckhand is a public, read-only MCP server for engineering screening.
+[Connector setup](../docs/mcp/INSTALL.md) · [Terms of use](https://www.aceengineer.com/mcp/terms/) · [support@aceengineer.com](mailto:support@aceengineer.com)
 
 Endpoint: `https://www.aceengineer.com/api/mcp` (Vercel function `api/mcp.js`).
 Public page with client set-up: `content/mcp/index.html` (https://www.aceengineer.com/mcp/).

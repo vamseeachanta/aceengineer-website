@@ -24,7 +24,7 @@ Result:
       "rank": 1,
       "tool": "pipe_burst",
       "title": "Pipe burst pressure (API RP 1111)",
-      "score": 23.946,
+      "score": 23.894,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -68,7 +68,7 @@ Result:
       "rank": 2,
       "tool": "pipeline_wall_check",
       "title": "Pipeline wall check (burst, collapse, propagating buckle, specific gravity)",
-      "score": 22.852,
+      "score": 22.894,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -137,7 +137,7 @@ Result:
       "rank": 3,
       "tool": "pipe_pressure_containment_dnv",
       "title": "Pipe pressure containment (DNV-ST-F101)",
-      "score": 20.37,
+      "score": 20.241,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -193,7 +193,7 @@ Result:
       "reason": "Matched burst (purpose), pressure (name), pipeline as pipe (name)."
     }
   ],
-  "catalogue_tools": 71,
+  "catalogue_tools": 72,
   "server_version": "1.0.0"
 }
 ```

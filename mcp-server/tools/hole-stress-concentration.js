@@ -167,7 +167,7 @@ const unitChecks = [
   },
 ];
 
-// Invented inputs: the a/b = 2 golden case of digitalmodel tests/structural/stress/test_hole_stress_concentration.py.
+// Invented inputs: the a/b = 2 golden case of digitalmodel test test_hole_stress_concentration.py.
 const EXAMPLE = {
   shape: 'ellipse',
   semi_axis_a_mm: 20,

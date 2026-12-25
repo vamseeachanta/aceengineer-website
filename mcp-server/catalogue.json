@@ -4407,6 +4407,43 @@
       ]
     },
     {
+      "name": "spudcan_punch_through_risk_zone",
+      "title": "Spudcan punch-through risk zone (Fs and Rp)",
+      "domain": "geotechnical",
+      "purpose": "Spudcan punch-through Fs, Rp and risk zone 1 to 4 from Qmax, Qmin and preload, Hossain et al. (2025).",
+      "inputs": [
+        {
+          "name": "q_max_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Peak Qmax, strong layer [kN]"
+        },
+        {
+          "name": "q_min_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Minimum Qmin, weak layer [kN]"
+        },
+        {
+          "name": "preload_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Maximum preload VLo [kN]"
+        }
+      ],
+      "method_references": [
+        "Hossain, Menzies, Bhardwaj and Wong (2025), Jack-up conference 2025, Paper 13, Table 1 (zones) and Table 2 (29 case histories)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.geotechnical.spudcan_punch_through_risk.punch_through_risk_zone"
+      ]
+    },
+    {
       "name": "spudcan_stiff_over_soft_zheng_2016",
       "title": "Spudcan peak in stiff over soft clay (Zheng 2016 fit)",
       "domain": "geotechnical",

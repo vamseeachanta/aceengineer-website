@@ -1,0 +1,124 @@
+{
+ "tool": "spudcan_punch_through_risk_zone",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "a21ee9dc6e55086c1d523461bc4e0aa1c1a49df2",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.geotechnical.spudcan_punch_through_risk.punch_through_risk_zone"
+ ],
+ "outputs": {
+  "fs": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "rp": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "zone": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "zone number (an integer or null): must be equal"
+  },
+  "risk": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "strong_over_weak": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "notes[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "note texts: must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "the tool example: Hossain et al. (2025) Table 2, case history 1, Qmax 27 MN, Qmin 21 MN, VLo 35.5 MN (published Fs 0.76, Rp 0.59)",
+   "arguments": {
+    "q_max_kn": 27000,
+    "q_min_kn": 21000,
+    "preload_kn": 35500
+   },
+   "expected": {
+    "fs": 0.7605633802816901,
+    "rp": 0.5915492957746479,
+    "zone": 1,
+    "risk": "High",
+    "strong_over_weak": true
+   }
+  },
+  {
+   "label": "Table 2, case history 5: Qmax 34 MN, Qmin 18 MN, VLo 30.5 MN (published Fs 1.11, Rp 0.59), zone 2",
+   "arguments": {
+    "q_max_kn": 34000,
+    "q_min_kn": 18000,
+    "preload_kn": 30500
+   },
+   "expected": {
+    "fs": 1.1147540983606556,
+    "rp": 0.5901639344262295,
+    "zone": 2,
+    "risk": "Moderate to High",
+    "strong_over_weak": true
+   }
+  },
+  {
+   "label": "Table 2, case history 6: Qmax 120 MN, Qmin 72 MN, VLo 72.8 MN (published Fs 1.65, Rp 0.99), zone 4",
+   "arguments": {
+    "q_max_kn": 120000,
+    "q_min_kn": 72000,
+    "preload_kn": 72800
+   },
+   "expected": {
+    "fs": 1.6483516483516483,
+    "rp": 0.989010989010989,
+    "zone": 4,
+    "risk": "Low",
+    "strong_over_weak": true
+   }
+  },
+  {
+   "label": "Table 2, case history 24: Qmax 39.22 MN, Qmin 23.53 MN, VLo 77.47 MN (published Fs 0.51, Rp 0.30), zone 1",
+   "arguments": {
+    "q_max_kn": 39220,
+    "q_min_kn": 23530,
+    "preload_kn": 77470
+   },
+   "expected": {
+    "fs": 0.5062604879308119,
+    "rp": 0.30373047631341166,
+    "zone": 1,
+    "risk": "High",
+    "strong_over_weak": true
+   }
+  },
+  {
+   "label": "Fig. 5h point: Qmin above Qmax (Fs 1.00, Rp 1.2) is not strong over weak, zone not established",
+   "arguments": {
+    "q_max_kn": 100,
+    "q_min_kn": 120,
+    "preload_kn": 100
+   },
+   "expected": {
+    "fs": 1.0,
+    "rp": 1.2,
+    "zone": null,
+    "risk": "not established",
+    "strong_over_weak": false,
+    "notes[0]": "Qmin > Qmax: not strong over weak; outside the chart (Fig. 5h)."
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, references and method (text the tool writes); the engine's tool, source, status, limits and inputs fields."
+}

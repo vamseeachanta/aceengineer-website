@@ -77,6 +77,17 @@ function pageLocals(tools) {
   };
 }
 
+const NO_ENGINE = 'deckhand';
+
+/** Engine module of a tool: package and first sub-package of its first ported function. */
+function engineModule(tool) {
+  const first = tool.portedFrom && tool.portedFrom[0];
+  return first ? first.split('.').slice(0, 2).join('.') : null;
+}
+
+/** Engine domain of a tool, for example tug or geotechnical; deckhand when it ports no engine function. */
+const domainOf = tool => (engineModule(tool) || `${NO_ENGINE}.`).split('.')[1] || NO_ENGINE;
+
 /** Fields each tool must supply; returns a list of problems. */
 function catalogProblems(tools) {
   const problems = [];
@@ -95,4 +106,4 @@ function catalogProblems(tools) {
   return problems;
 }
 
-module.exports = { loadTools, joinList, numberWord, pageLocals, catalogProblems };
+module.exports = { loadTools, joinList, numberWord, pageLocals, catalogProblems, engineModule, domainOf };

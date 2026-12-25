@@ -1,0 +1,214 @@
+{
+ "tool": "mooring_catenary",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "688c861a5597826ff6fee4c31bfead3b9bfd28e3",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-19",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary"
+ ],
+ "outputs": {
+  "horizontal_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fairlead_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "touchdown_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "arc_length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "horizontal_distance_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fairlead_angle_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "catenary_parameter_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "grounded_length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "vertical_height_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "submerged_weight_kn_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "unit conversion kg/m to kN/m with the engine's g; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "digitalmodel closed form A, 60 degree fairlead angle",
+   "arguments": {
+    "horizontal_tension_kn": 981,
+    "height_m": 100,
+    "length_m": 500,
+    "submerged_weight_kg_per_m": 1000
+   },
+   "expected": {
+    "horizontal_tension_kn": 981.0,
+    "fairlead_tension_kn": 1962.0,
+    "touchdown_tension_kn": 981.0,
+    "arc_length_m": 173.20508075688772,
+    "horizontal_distance_m": 131.69578969248167,
+    "fairlead_angle_deg": 59.99999999999999,
+    "catenary_parameter_m": 100.0,
+    "grounded_length_m": 326.7949192431123,
+    "vertical_height_m": 100.0,
+    "submerged_weight_kn_per_m": 9.81
+   }
+  },
+  {
+   "label": "digitalmodel closed form B, 150 m suspended",
+   "arguments": {
+    "horizontal_tension_kn": 1962,
+    "height_m": 50,
+    "length_m": 500,
+    "submerged_weight_kg_per_m": 1000
+   },
+   "expected": {
+    "horizontal_tension_kn": 1962.0,
+    "fairlead_tension_kn": 2452.5,
+    "touchdown_tension_kn": 1962.0,
+    "arc_length_m": 150.0,
+    "horizontal_distance_m": 138.62943611198907,
+    "fairlead_angle_deg": 36.86989764584403,
+    "catenary_parameter_m": 200.0,
+    "grounded_length_m": 350.0,
+    "vertical_height_m": 50.0,
+    "submerged_weight_kn_per_m": 9.81
+   }
+  },
+  {
+   "label": "line length equals the suspended arc",
+   "arguments": {
+    "horizontal_tension_kn": 1962,
+    "height_m": 50,
+    "length_m": 150,
+    "submerged_weight_kg_per_m": 1000
+   },
+   "expected": {
+    "horizontal_tension_kn": 1962.0,
+    "fairlead_tension_kn": 2452.5,
+    "touchdown_tension_kn": 1962.0,
+    "arc_length_m": 150.0,
+    "horizontal_distance_m": 138.62943611198907,
+    "fairlead_angle_deg": 36.86989764584403,
+    "catenary_parameter_m": 200.0,
+    "grounded_length_m": 0.0,
+    "vertical_height_m": 50.0,
+    "submerged_weight_kn_per_m": 9.81
+   }
+  },
+  {
+   "label": "100 kg/m submerged weight",
+   "arguments": {
+    "horizontal_tension_kn": 500,
+    "height_m": 100,
+    "length_m": 500,
+    "submerged_weight_kg_per_m": 100
+   },
+   "expected": {
+    "horizontal_tension_kn": 500.0,
+    "fairlead_tension_kn": 598.1,
+    "touchdown_tension_kn": 500.0,
+    "arc_length_m": 334.56957301061556,
+    "horizontal_distance_m": 314.2731006090764,
+    "fairlead_angle_deg": 33.2819159998745,
+    "catenary_parameter_m": 509.683995922528,
+    "grounded_length_m": 165.43042698938444,
+    "vertical_height_m": 100.0,
+    "submerged_weight_kn_per_m": 0.981
+   }
+  },
+  {
+   "label": "lower weight limit of 1e-6 kN/m",
+   "arguments": {
+    "horizontal_tension_kn": 0.001,
+    "height_m": 1,
+    "length_m": 50,
+    "submerged_weight_kg_per_m": 0.00010193679918450561
+   },
+   "expected": {
+    "horizontal_tension_kn": 0.001,
+    "fairlead_tension_kn": 0.001001,
+    "touchdown_tension_kn": 0.001,
+    "arc_length_m": 44.73253849269008,
+    "horizontal_distance_m": 44.71763360830685,
+    "fairlead_angle_deg": 2.5612782006111927,
+    "catenary_parameter_m": 1000.0000000000001,
+    "grounded_length_m": 5.267461507309918,
+    "vertical_height_m": 1.0,
+    "submerged_weight_kn_per_m": 1e-06
+   }
+  },
+  {
+   "label": "84 mm studless chain, 1,197 N/m typed as kg/m (issue #372)",
+   "arguments": {
+    "horizontal_tension_kn": 900,
+    "height_m": 120,
+    "length_m": 900,
+    "submerged_weight_kg_per_m": 1197
+   },
+   "expected": {
+    "horizontal_tension_kn": 900.0,
+    "fairlead_tension_kn": 2309.1083999999996,
+    "touchdown_tension_kn": 900.0,
+    "arc_length_m": 181.09282255009143,
+    "horizontal_distance_m": 122.24937029390804,
+    "fairlead_angle_deg": 67.06038180989044,
+    "catenary_parameter_m": 76.64420991316211,
+    "grounded_length_m": 718.9071774499085,
+    "vertical_height_m": 120.0,
+    "submerged_weight_kn_per_m": 11.742569999999999
+   }
+  },
+  {
+   "label": "84 mm studless chain, 122.06 kg/m submerged (issue #372)",
+   "arguments": {
+    "horizontal_tension_kn": 900,
+    "height_m": 120,
+    "length_m": 900,
+    "submerged_weight_kg_per_m": 122.06
+   },
+   "expected": {
+    "horizontal_tension_kn": 900.0,
+    "fairlead_tension_kn": 1043.689032,
+    "touchdown_tension_kn": 900.0,
+    "arc_length_m": 441.34969268811545,
+    "horizontal_distance_m": 419.26600540230015,
+    "fairlead_angle_deg": 30.421262579314735,
+    "catenary_parameter_m": 751.623130149558,
+    "grounded_length_m": 458.65030731188455,
+    "vertical_height_m": 120.0,
+    "submerged_weight_kn_per_m": 1.1974086
+   }
+  }
+ ]
+}

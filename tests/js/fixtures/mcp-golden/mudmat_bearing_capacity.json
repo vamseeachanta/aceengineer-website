@@ -1,0 +1,296 @@
+{
+ "tool": "mudmat_bearing_capacity",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity at 5f209c11fb7975d1d98811203e86c48f1b913d36 (module SHA-256 a3418918f6caeb0e5ca1781f24dd34a01949c541541ee0f3aa8059485e0a9144). Capacities, effective dimensions and factors come from Python. The generator calculated each utilisation as load over ultimate capacity and the governing check as the larger one, or sliding when the base slides. The drained case is the hand calculation in digitalmodel tests/geotechnical/test_mudmat_published_checks.py (147.07 + 162.75 + 133.77 = 443.59 kPa). The same file compares the NAVFAC SP-2209-OCN (2012) Problem 1 inputs with the printed capacity (within 3 %, after removing the side friction the function does not have). The overturning, condition and friction angle refusals are tool checks.",
+ "cases": [
+  {
+   "label": "undrained clay with horizontal load and moment",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 100,
+    "moment_knm": 200
+   },
+   "outcome": {
+    "result": {
+     "vertical_capacity_kn": 1575.0469108865736,
+     "bearing_utilisation": 0.5079213796557274,
+     "sliding_capacity_kn": 280,
+     "sliding_utilisation": 0.35714285714285715,
+     "governing_check": "bearing",
+     "ultimate_bearing_pressure_kpa": 56.2516753888062,
+     "effective_width_m": 3.5,
+     "effective_length_m": 8,
+     "effective_area_m2": 28,
+     "bearing_factors": {
+      "nc": 5.141592653589793,
+      "nq": 1,
+      "ngamma": 0
+     },
+     "shape_factors": {
+      "sc": 1.0875,
+      "sq": 1,
+      "sgamma": 1
+     },
+     "depth_factors": {
+      "dc": 1.0571428571428572,
+      "dq": 1,
+      "dgamma": 1
+     },
+     "inclination_factors": {
+      "ic": 0.9008918628686365,
+      "iq": 1,
+      "igamma": 1
+     }
+    },
+    "warnings": [],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "label": "drained sand with cohesion, digitalmodel hand calculation",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 1,
+    "condition": "drained",
+    "submerged_unit_weight_kn_m3": 9,
+    "friction_angle_deg": 30,
+    "effective_cohesion_kpa": 5,
+    "vertical_load_kn": 2000,
+    "horizontal_load_kn": 300
+   },
+   "outcome": {
+    "result": {
+     "vertical_capacity_kn": 14195.047688224133,
+     "bearing_utilisation": 0.14089420789048504,
+     "sliding_capacity_kn": 1314.7005383792514,
+     "sliding_utilisation": 0.2281888469976872,
+     "governing_check": "sliding",
+     "ultimate_bearing_pressure_kpa": 443.59524025700415,
+     "effective_width_m": 4,
+     "effective_length_m": 8,
+     "effective_area_m2": 32,
+     "bearing_factors": {
+      "nc": 30.139627791519086,
+      "nq": 18.401122218708668,
+      "ngamma": 15.069813895759541
+     },
+     "shape_factors": {
+      "sc": 1.305264589629181,
+      "sq": 1.2886751345948129,
+      "sgamma": 0.8
+     },
+     "depth_factors": {
+      "dc": 1.0763161474072953,
+      "dq": 1.0721687836487033,
+      "dgamma": 1
+     },
+     "inclination_factors": {
+      "ic": 0.6946711948296502,
+      "iq": 0.7112641396262408,
+      "igamma": 0.6164525359496442
+     }
+    },
+    "warnings": [],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "label": "NAVFAC SP-2209-OCN Section 4.4 Problem 1 inputs",
+   "arguments": {
+    "width_b_m": 3.9624,
+    "length_l_m": 3.9624,
+    "embedment_depth_m": 0.39624000000000004,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 4.398448972605148,
+    "vertical_load_kn": 300.254958,
+    "moment_knm": 141.43892788469762,
+    "undrained_shear_strength_kpa": 17.18901291497027,
+    "horizontal_load_kn": 88.964432
+   },
+   "outcome": {
+    "result": {
+     "vertical_capacity_kn": 1145.5240438313542,
+     "bearing_utilisation": 0.2621114411494657,
+     "sliding_capacity_kn": 205.71012458648576,
+     "sliding_utilisation": 0.43247473686010574,
+     "governing_check": "sliding",
+     "ultimate_bearing_pressure_kpa": 95.71929249183728,
+     "effective_width_m": 3.020274488888889,
+     "effective_length_m": 3.9624,
+     "effective_area_m2": 11.967535634773334,
+     "bearing_factors": {
+      "nc": 5.141592653589793,
+      "nq": 1,
+      "ngamma": 0
+     },
+     "shape_factors": {
+      "sc": 1.1524467236467237,
+      "sq": 1,
+      "sgamma": 1
+     },
+     "depth_factors": {
+      "dc": 1.052477349520079,
+      "dq": 1,
+      "dgamma": 1
+     },
+     "inclination_factors": {
+      "ic": 0.876671363107117,
+      "iq": 1,
+      "igamma": 1
+     }
+    },
+    "warnings": [],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "label": "base slides",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 330
+   },
+   "outcome": {
+    "result": {
+     "vertical_capacity_kn": 0,
+     "bearing_utilisation": null,
+     "sliding_capacity_kn": 320,
+     "sliding_utilisation": 1.03125,
+     "governing_check": "sliding",
+     "ultimate_bearing_pressure_kpa": 0,
+     "effective_width_m": 4,
+     "effective_length_m": 8,
+     "effective_area_m2": 32,
+     "bearing_factors": {
+      "nc": 5.141592653589793,
+      "nq": 1,
+      "ngamma": 0
+     },
+     "shape_factors": {
+      "sc": 1.1,
+      "sq": 1,
+      "sgamma": 1
+     },
+     "depth_factors": {
+      "dc": 1.05,
+      "dq": 1,
+      "dgamma": 1
+     },
+     "inclination_factors": {
+      "ic": 0,
+      "iq": 0,
+      "igamma": 0
+     }
+    },
+    "warnings": [
+     "The horizontal load exceeds the sliding resistance of the base. The base slides, so the bearing capacity is given as zero and the bearing utilisation as null."
+    ],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "label": "vertical load above capacity",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 3000
+   },
+   "outcome": {
+    "result": {
+     "vertical_capacity_kn": 1996.3326447667878,
+     "bearing_utilisation": 1.502755569250565,
+     "sliding_capacity_kn": 320,
+     "sliding_utilisation": 0,
+     "governing_check": "bearing",
+     "ultimate_bearing_pressure_kpa": 62.38539514896212,
+     "effective_width_m": 4,
+     "effective_length_m": 8,
+     "effective_area_m2": 32,
+     "bearing_factors": {
+      "nc": 5.141592653589793,
+      "nq": 1,
+      "ngamma": 0
+     },
+     "shape_factors": {
+      "sc": 1.1,
+      "sq": 1,
+      "sgamma": 1
+     },
+     "depth_factors": {
+      "dc": 1.05,
+      "dq": 1,
+      "dgamma": 1
+     },
+     "inclination_factors": {
+      "ic": 1,
+      "iq": 1,
+      "igamma": 1
+     }
+    },
+    "warnings": [
+     "The vertical load exceeds the ultimate bearing capacity."
+    ],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "label": "refused: overturning",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 100,
+    "moment_knm": 1600
+   },
+   "refused": "Input refused. The load eccentricity (moment_knm divided by vertical_load_kn) must be less than half the plan dimension along eccentricity_axis. Otherwise the foundation overturns. Received: vertical_load_kn 800 kN; moment_knm 1600 kNm. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: undrained without shear strength",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 100,
+    "moment_knm": 200
+   },
+   "refused": "Input refused. undrained_shear_strength_kpa is required when condition is undrained. Correct the inputs named above and call again."
+  }
+ ]
+}

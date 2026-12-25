@@ -1,0 +1,108 @@
+{
+ "tool": "current_drag",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.current_loads (drag_per_metre, reynolds_number, dnv_cd_steady) at 6f07cdec1da2308ecb04bd0c4fd0d6269191aef5 (loads.py SHA-256 31721504bead151aeb1f78acaeac7e051006ad0678787fcb7ccea45ef802a86e). Drag, Cd and Reynolds number come from Python with the engine defaults for density and viscosity. Hand checks: 0.5 x 1025 x 1.05 x 0.5 x 2^2 = 1076.25 N/m; Cd at k/D = 0.001 is (29 - 12) / 20 = 0.85. The roughness relation and its Reynolds number range were read in DNV-RP-C205, October 2010, 6.7.1.5. The refusal of two coefficient inputs and the Reynolds number warning are tool checks.",
+ "cases": [
+  {
+   "label": "1.2 m member, roughness ratio 0.001",
+   "arguments": {
+    "current_speed_m_s": 1.5,
+    "diameter_m": 1.2,
+    "roughness_ratio": 0.001
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": 1176.1875,
+     "drag_coefficient": 0.85,
+     "drag_coefficient_source": "dnv_rp_c205_roughness",
+     "reynolds_number": 1512605.0420168065,
+     "water_density_kg_m3": 1025.0
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-C205 (October 2010) Section 6.7.1.5 (steady drag coefficient against roughness)",
+     "Morison drag term for steady flow (as implemented by digitalmodel drag_per_metre)"
+    ]
+   }
+  },
+  {
+   "label": "supplied drag coefficient, digitalmodel hand calculation",
+   "arguments": {
+    "current_speed_m_s": 2,
+    "diameter_m": 0.5,
+    "drag_coefficient": 1.05
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": 1076.25,
+     "drag_coefficient": 1.05,
+     "drag_coefficient_source": "supplied",
+     "reynolds_number": 840336.1344537815,
+     "water_density_kg_m3": 1025.0
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-C205 (October 2010) Section 6.7.1.5 (steady drag coefficient against roughness)",
+     "Morison drag term for steady flow (as implemented by digitalmodel drag_per_metre)"
+    ]
+   }
+  },
+  {
+   "label": "smooth member below the range of the relation",
+   "arguments": {
+    "current_speed_m_s": 0.5,
+    "diameter_m": 0.3,
+    "roughness_ratio": 0
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": 24.984375,
+     "drag_coefficient": 0.65,
+     "drag_coefficient_source": "dnv_rp_c205_roughness",
+     "reynolds_number": 126050.42016806721,
+     "water_density_kg_m3": 1025.0
+    },
+    "warnings": [
+     "The Reynolds number is not above 1,000,000, the range of the DNV-RP-C205 roughness relation. Cd can be higher here, so supply a drag coefficient for this flow."
+    ],
+    "references": [
+     "DNV-RP-C205 (October 2010) Section 6.7.1.5 (steady drag coefficient against roughness)",
+     "Morison drag term for steady flow (as implemented by digitalmodel drag_per_metre)"
+    ]
+   }
+  },
+  {
+   "label": "rough member in fresh water",
+   "arguments": {
+    "current_speed_m_s": 1,
+    "diameter_m": 2,
+    "roughness_ratio": 0.02,
+    "water_density_kg_m3": 1000,
+    "kinematic_viscosity_m2_s": 1.14e-06
+   },
+   "outcome": {
+    "result": {
+     "drag_n_per_m": 1050.0,
+     "drag_coefficient": 1.05,
+     "drag_coefficient_source": "dnv_rp_c205_roughness",
+     "reynolds_number": 1754385.9649122804,
+     "water_density_kg_m3": 1000
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-C205 (October 2010) Section 6.7.1.5 (steady drag coefficient against roughness)",
+     "Morison drag term for steady flow (as implemented by digitalmodel drag_per_metre)"
+    ]
+   }
+  },
+  {
+   "label": "refused: both a coefficient and a roughness",
+   "arguments": {
+    "current_speed_m_s": 1,
+    "diameter_m": 1,
+    "drag_coefficient": 1,
+    "roughness_ratio": 0.001
+   },
+   "refused": "Input refused. give exactly one of drag_coefficient and roughness_ratio. Received: drag_coefficient 1; roughness_ratio 0.001."
+  }
+ ]
+}

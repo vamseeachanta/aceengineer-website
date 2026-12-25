@@ -1,0 +1,20 @@
+{
+  "guidance": ["DNV-RP-H103 (2011)","Table 7-1","No tow speed or line strength"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["wind_parts","wind_speed_m_s","current_speed_m_s","bow_area_m2","drag_coefficient","beam_m","hs_m","reflection_coefficient","tug_efficiency"]},
+    "$.wind_parts": {"type":"array","minItems":0,"maxItems":50},
+    "$.wind_parts[]": {"type":"object","additionalProperties":false,"required":["area_m2","shape_coefficient","height_coefficient"]},
+    "$.wind_parts[].area_m2": {"type":"number","minimum":0,"maximum":50000,"unit":"m2"},
+    "$.wind_parts[].shape_coefficient": {"type":"number","minimum":0,"maximum":5,"unit":"dimensionless"},
+    "$.wind_parts[].height_coefficient": {"type":"number","minimum":0,"maximum":5,"unit":"dimensionless"},
+    "$.wind_speed_m_s": {"type":"number","minimum":0,"maximum":100,"unit":"m/s"},
+    "$.current_speed_m_s": {"type":"number","minimum":0,"maximum":10,"unit":"m/s"},
+    "$.bow_area_m2": {"type":"number","minimum":0,"maximum":20000,"unit":"m2"},
+    "$.drag_coefficient": {"type":"number","minimum":0,"maximum":5,"unit":"dimensionless"},
+    "$.beam_m": {"type":"number","minimum":0.1,"maximum":500,"unit":"m"},
+    "$.hs_m": {"type":"number","minimum":0,"maximum":30,"unit":"m"},
+    "$.reflection_coefficient": {"type":"number","minimum":0,"maximum":1,"unit":"dimensionless"},
+    "$.tug_efficiency": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"dimensionless"},
+    "$.gravity_m_s2": {"type":"number","minimum":9.7,"maximum":9.9,"unit":"m/s2","statedDefault":9.80665}
+  }
+}

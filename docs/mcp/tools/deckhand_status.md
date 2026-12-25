@@ -18,7 +18,7 @@ Result:
 
 ```json
 {
-  "snapshot_utc": "2026-12-25T12:56Z",
+  "snapshot_utc": "2026-12-25T13:04Z",
   "domain": "tug",
   "counts": {
     "live": {

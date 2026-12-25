@@ -28,10 +28,13 @@ describe('deckhand_status', () => {
     const { result } = envelope();
     expect(result.live.map(t => t.tool).sort()).toEqual(TOOLS.map(t => t.name).sort());
     const totals = parityTotals();
+    const inSnapshot = new Set(JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8')).live.map(([name]) => name));
     for (const row of result.live) {
       expect(typeof row.method_reference).toBe('string');
       expect(row).toHaveProperty('edition_basis');
-      if (row.tool in totals) expect(row.parity).toEqual({ pass: totals[row.tool], total_cases: totals[row.tool] });
+      // A tool newer than the snapshot has no parity or date here; the release check (--strict) rebuilds it.
+      if (!inSnapshot.has(row.tool)) expect([row.tool, row.parity, row.live_since]).toEqual([row.tool, null, null]);
+      else if (row.tool in totals) expect(row.parity).toEqual({ pass: totals[row.tool], total_cases: totals[row.tool] });
       else expect(row.parity).toBeNull();
     }
     const burst = result.live.find(t => t.tool === 'pipe_burst');
@@ -50,6 +53,22 @@ describe('deckhand_status', () => {
     }
     for (const row of result.in_build) expect(row.issue).toMatch(/^[a-z0-9-]+#\d+$/);
     for (const row of result.promised) expect(row.issue).toMatch(/^digitalmodel#\d+$/);
+  });
+
+  test('a tool newer than the snapshot is listed with parity and date not established, and a warning', () => {
+    const { checkSnapshot } = require('../../scripts/mcp/build-deckhand-status');
+    const snap = require(SNAPSHOT);
+    const saved = snap.live;
+    snap.live = saved.filter(([name]) => name !== 'pipe_burst');
+    try {
+      expect(checkSnapshot(snap)).toEqual([]);
+      const reply = call('deckhand_status', { domain: 'subsea' }).structuredContent;
+      const burst = reply.result.live.find(t => t.tool === 'pipe_burst');
+      expect([burst.parity, burst.live_since]).toEqual([null, null]);
+      expect(reply.warnings.join(' ')).toMatch(/pipe_burst: newer than the snapshot/);
+    } finally {
+      snap.live = saved;
+    }
   });
 
   test('says the call allowance is not counted yet', () => {

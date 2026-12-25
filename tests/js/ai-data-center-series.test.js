@@ -17,8 +17,11 @@ const APPENDICES = [
   'ai-data-center-appendix-a-cost-method-sources.html',
   'ai-data-center-appendix-b-campus-tables.html',
 ];
+// Part 6 is a long-form article outside the short-part format; it is here so links to it resolve.
+const PART_6 = 'powering-ai-data-centers-grid-gas-turbines-nuclear.html';
 const source = file => fs.readFileSync(path.join(blog, file), 'utf8');
 const docs = new Map([...PARTS, ...APPENDICES].map(f => [f, new JSDOM(source(f)).window.document]));
+const linkTargets = new Map([...docs, [PART_6, new JSDOM(source(PART_6)).window.document]]);
 
 // Story text only: figures, tables, reference marks, masthead, road map, closing improvement section and sign-off do not count.
 function storyWords(doc) {
@@ -38,7 +41,7 @@ test.each(PARTS.map((file, i) => [file, i + 1]))('%s keeps to the format', (file
   expect(doc.querySelectorAll('table').length).toBeLessThanOrEqual(1);
   const opener = doc.querySelector('.tagline + p.answer + figure.infographic');
   expect(opener).not.toBeNull();
-  for (const other of [...PARTS.filter(p => p !== file), ...APPENDICES]) {
+  for (const other of [...PARTS.filter(p => p !== file), ...APPENDICES, PART_6]) {
     expect({ other, linked: !!doc.querySelector(`#next a[href="${other}"], #deeper a[href="${other}"]`) })
       .toEqual({ other, linked: true });
   }
@@ -59,7 +62,7 @@ test('every relative link and anchor in the series resolves', () => {
       const href = a.getAttribute('href');
       if (/^(https?|mailto):/.test(href)) continue;
       const [target, anchor] = href.split('#');
-      const to = docs.get(target || file);
+      const to = linkTargets.get(target || file);
       expect({ file, href, ok: !!to && (!anchor || !!to.getElementById(anchor)) }).toEqual({ file, href, ok: true });
     }
   }

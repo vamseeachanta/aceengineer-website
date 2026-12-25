@@ -130,11 +130,95 @@ describe('selection and strategy (Section 11)', () => {
 });
 
 describe('series map', () => {
-  test('lists six parts and marks this one', () => {
-    const box = html.slice(html.indexOf('aria-label="Series map"'), html.indexOf('</aside>'));
+  const blog = path.join(__dirname, '..', '..', 'content', 'blog');
+  const PUBLISHED = [
+    ['ai-data-center-megaproject-cost-and-constraints.html', 1],
+    ['ai-data-center-cost-per-gigawatt.html', 2],
+    ['ai-data-center-power-and-long-lead-equipment.html', 3],
+    ['ai-data-center-campus-map-stages-and-sponsors.html', 4],
+    ['ai-data-center-announcement-cost-check.html', 5],
+  ];
+  const APPENDICES = ['ai-data-center-appendix-a-cost-method-sources.html', 'ai-data-center-appendix-b-campus-tables.html'];
+  const box = html.slice(html.indexOf('aria-label="Series map"'), html.indexOf('</aside>'));
+  const SELF = 'powering-ai-data-centers-grid-gas-turbines-nuclear.html';
+
+  test('is Part 6 and links each published part under its own number', () => {
     expect((box.match(/<li>/g) || []).length).toBe(6);
-    expect(box).toContain('You are here.');
-    expect(box).toMatch(/economics, strategy, engineering and solution selection/);
+    expect(box).toContain('<strong>Part 6: Powering AI data centers: grid, gas turbines and nuclear. You are here.</strong>');
+    for (const [file, n] of PUBLISHED) {
+      const own = fs.readFileSync(path.join(blog, file), 'utf8');
+      expect(own).toContain(`<p class="part">Part ${n} of the series`);
+      expect(box).toContain(`<li><a href="${file}">Part ${n}: `);
+    }
+    for (const file of APPENDICES) expect(box).toContain(`href="${file}"`);
+    expect(html).toContain('<p class="part">Part 6 of the series');
+  });
+
+  test('names no part number beyond the published plan', () => {
+    const text = html.replace(/<[^>]+>/g, ' ');
+    const cited = [...text.matchAll(/\bParts? (\d+)/g)].map(m => Number(m[1]));
+    expect(cited.length).toBeGreaterThan(0);
+    expect(Math.max(...cited)).toBeLessThanOrEqual(6);
+    expect(text).not.toMatch(/Part 3 of this series designs|Part 6 extends|four lenses/);
+  });
+
+  test('every published part and appendix links here from its road map', () => {
+    for (const file of [...PUBLISHED.map(([f]) => f), ...APPENDICES]) {
+      const own = fs.readFileSync(path.join(blog, file), 'utf8');
+      const next = own.slice(own.indexOf('id="next"'));
+      expect({ file, linked: next.includes(`<a href="${SELF}">Part 6: `) }).toEqual({ file, linked: true });
+      expect({ file, stale: own.includes('Parts 6 to 9') }).toEqual({ file, stale: false });
+    }
+    expect(fs.readFileSync(path.join(blog, 'index.html'), 'utf8')).toContain(`href="${SELF}"`);
+  });
+
+  test('every relative link on the page resolves to a file in content/blog', () => {
+    const hrefs = [...html.matchAll(/href="([^"#:]+\.html)(#[^"]*)?"/g)].map(m => m[1]);
+    expect(hrefs.length).toBeGreaterThan(7);
+    for (const href of hrefs) {
+      expect({ href, ok: fs.existsSync(path.join(blog, href)) }).toEqual({ href, ok: true });
+    }
+  });
+
+  test('page body carries the site theme class', () => {
+    expect(html).toContain('<body class="theme-page">');
+  });
+});
+
+describe('sources and wording from the second review', () => {
+  const crfOf = r => crf(r, 20);
+  test('reference 102 points at the pinned campus table, not the closed pull request', () => {
+    const ref = html.slice(html.indexOf('<li id="ref-102">'), html.indexOf('<li id="ref-103">'));
+    expect(ref).not.toMatch(/pull\/2255/);
+    expect(ref).toContain('worldenergydata/blob/80457d71a86012befc82439541c295a41e383835/data/modules/cost/curated/megaprojects_data_center_campuses.csv');
+  });
+
+  test('the USD 89 step separates spare units (84) from smaller blocks and heat rate', () => {
+    const marketNoSpare = lcoe({ capex: 2700, ...CC, heatRate: 6226, gas: 4.0, rate: 0.09, spare: 0 });
+    const spareOnly = lcoe({ capex: 2700, ...CC, heatRate: 6226, gas: 4.0, rate: 0.09 });
+    expect(crfOf(0.09)).toBeCloseTo(0.10955, 5);
+    expect(Math.round(marketNoSpare)).toBe(73);
+    expect(Math.round(spareOnly)).toBe(84);
+    expect(html).toContain('With 25 % spare units for an off-grid campus it is about USD 84.');
+  });
+
+  test('fuel cells cost about 2.0 times an aeroderivative and 3.4 times combined cycle at EIA cost', () => {
+    expect(Math.round((161.5 / 80.7) * 10) / 10).toBe(2.0);
+    expect(Math.round((161.5 / 47.7) * 10) / 10).toBe(3.4);
+    expect(html).toContain('about twice as much per MWh as an aeroderivative plant, and about three and a half times');
+    expect(html).not.toContain('two to three times as much per MWh');
+  });
+
+  test('grid-only CO2 is about 2.9 million t at the US eGRID average', () => {
+    const t = (MWH_PER_YEAR * 767.2) / 2204.62 / 1e6;
+    expect(t).toBeCloseTo(2.93, 2);
+    expect(html).toContain('about 2.9 million t at the US average');
+  });
+
+  test('the gas plant figure of Part 2 is reconciled', () => {
+    expect(Math.round(1.5 * 2800) / 1000).toBeCloseTo(4.2, 6);
+    expect(Math.round(1.3 * 3300) / 1000).toBeCloseTo(4.29, 6);
+    expect(html).toContain('Part 2 uses USD 4.3 billion, for a 1.3 GW plant at USD 3.3 million per MW');
   });
 });
 

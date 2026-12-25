@@ -206,7 +206,7 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-pressure-containment-dnv.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/pipe_pressure_containment_dnv.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture pipe_pressure_containment_dnv.json.
   // Section 5 B200, C200, C300 and D200 were read in DNV-OS-F101, October 2013, the earlier number of DNV-ST-F101.
   editionBasis: followsEdition('DNV-OS-F101', '2013-10', 'DNV-ST-F101'),
   example: {

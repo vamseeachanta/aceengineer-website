@@ -1,0 +1,4 @@
+{
+ "tool": "tool_details",
+ "not_compared": "No engine: the tool returns an entry of mcp-server/catalogue.json and the reply of the named tool to its own example, and calculates nothing new. Every tool of this release is checked in tests/js/mcp-tool-tool-details.test.js."
+}

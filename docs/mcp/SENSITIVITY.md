@@ -43,7 +43,8 @@ longer meet within 0.02), and `anode_utilisation_factor` in both anode
 examples (1.10 x 0.82 = 0.902 exceeds the maximum of 0.9; for the flush
 anode 1.04 x 0.82 = 0.8528 also exceeds its shape limit of 0.85). The fatigue
 synthetic curve is then led by `stress_histogram[1].stress_range_mpa`. The
-anode and weather leaders are unchanged.
+weather line keeps `hs_limit_m` and `required_duration_hours`, which tied
+with `time_step_hours`. The anode leaders are unchanged.
 
 The server selects the matching anode type, soil drainage condition or
 decline model where the tables offer alternatives. Fatigue uses the library

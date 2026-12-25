@@ -24,7 +24,7 @@ Result:
       "rank": 1,
       "tool": "pipe_burst",
       "title": "Pipe burst pressure (API RP 1111)",
-      "score": 24.207,
+      "score": 23.3,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -66,9 +66,78 @@ Result:
     },
     {
       "rank": 2,
+      "tool": "pipeline_wall_check",
+      "title": "Pipeline wall check (burst, collapse, propagating buckle, specific gravity)",
+      "score": 22.26,
+      "inputs": [
+        {
+          "input": "outside_diameter_m",
+          "unit": "m",
+          "required": true
+        },
+        {
+          "input": "wall_thickness_m",
+          "unit": "m",
+          "required": true
+        },
+        {
+          "input": "smys_mpa",
+          "unit": "MPa",
+          "required": true
+        },
+        {
+          "input": "smts_mpa",
+          "unit": "MPa",
+          "required": true
+        },
+        {
+          "input": "safety_class",
+          "unit": null,
+          "required": true
+        },
+        {
+          "input": "design_pressure_mpa",
+          "unit": "MPa",
+          "required": true
+        },
+        {
+          "input": "manufacturing",
+          "unit": null,
+          "required": true
+        },
+        {
+          "input": "water_depth_m",
+          "unit": "m",
+          "required": true
+        },
+        {
+          "input": "steel_density_kg_m3",
+          "unit": "kg/m3",
+          "required": true
+        },
+        {
+          "input": "coating_density_kg_m3",
+          "unit": "kg/m3",
+          "required": true
+        },
+        {
+          "input": "coating_thickness_m",
+          "unit": "m",
+          "required": true
+        },
+        {
+          "input": "contents_density_kg_m3",
+          "unit": "kg/m3",
+          "required": true
+        }
+      ],
+      "reason": "Matched burst (title), pressure (method), pipeline (name)."
+    },
+    {
+      "rank": 3,
       "tool": "pipe_pressure_containment_dnv",
       "title": "Pipe pressure containment (DNV-ST-F101)",
-      "score": 20.46,
+      "score": 19.881,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -122,58 +191,9 @@ Result:
         }
       ],
       "reason": "Matched burst (purpose), pressure (name), pipeline as pipe (name)."
-    },
-    {
-      "rank": 3,
-      "tool": "pipe_combined_loading",
-      "title": "Pipe combined pressure and tension check (API RP 1111)",
-      "score": 15.707,
-      "inputs": [
-        {
-          "input": "outside_diameter_m",
-          "unit": "m",
-          "required": true
-        },
-        {
-          "input": "wall_thickness_m",
-          "unit": "m",
-          "required": true
-        },
-        {
-          "input": "smys_mpa",
-          "unit": "MPa",
-          "required": true
-        },
-        {
-          "input": "smts_mpa",
-          "unit": "MPa",
-          "required": true
-        },
-        {
-          "input": "internal_pressure_mpa",
-          "unit": "MPa",
-          "required": true
-        },
-        {
-          "input": "external_pressure_mpa",
-          "unit": "MPa",
-          "required": true
-        },
-        {
-          "input": "effective_tension_kn",
-          "unit": "kN",
-          "required": true
-        },
-        {
-          "input": "load_condition",
-          "unit": null,
-          "required": true
-        }
-      ],
-      "reason": "Matched burst (method), pressure (title), pipeline as pipe (name)."
     }
   ],
-  "catalogue_tools": 64,
+  "catalogue_tools": 65,
   "server_version": "1.0.0"
 }
 ```

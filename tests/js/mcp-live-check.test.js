@@ -8,8 +8,10 @@ const golden = require('./fixtures/mcp-golden');
 
 function localCaller() {
   // One call per reference case, all within the same minute: the per-client limit (300 a minute) must not refuse
-  // the cases after the 300th, so the limit is set to the number of cases.
-  const handle = createHandler({ env: {}, callsPerMinute: golden.cases.length });
+  // the cases after the 300th, so the limit is set to the number of calls the cases count as (a workflow counts one per step).
+  const { TOOLS } = require('../../mcp-server/server');
+  const counts = c => (TOOLS.find(t => t.name === c.tool) || {}).stepCount || 1;
+  const handle = createHandler({ env: {}, callsPerMinute: golden.cases.reduce((n, c) => n + counts(c), 0) });
   let id = 0;
   return async (name, args) => {
     id += 1;

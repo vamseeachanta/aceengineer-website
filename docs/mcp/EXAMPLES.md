@@ -56,6 +56,7 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `pipe_collapse` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
 | `corrosion_capacity` | DNV-RP-F101, 2010-10 | Follows DNV-RP-F101 2010-10. A later edition (2019-09, amended 2025-09) exists and was not checked. |
 | `propagating_buckle` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
+| `pipeline_wall_check` | DNV-OS-F101, 2013-10, API RP 1111, 2009, and DNV-RP-F109, 2010-10, through its four steps | Follows DNV-OS-F101 2013-10; API RP 1111 2009; DNV-RP-F109 2010-10, amended 2011-11. A later edition (DNV-ST-F101 2021-08, amended 2021-12; 5th edition, September 2015, reaffirmed April 2026; 2021-05, amended 2025-09) exists and was not checked. |
 | `current_drag` | DNV-RP-C205, 2010-10 | Follows DNV-RP-C205 2010-10. A later edition (2025-04, amended 2026-03) exists and was not checked. |
 | `tank_sloshing_period` | API STD 650, 11th edition, 2007 | Follows API STD 650 11th edition, 2007. A later edition (14th edition, August 2025) exists and was not checked. |
 | `bollard_pull_required` | DNV-RP-H103, 2011-04, and DNV-OS-C301, 2012 | The edition was not established. Do not cite a clause from this result without checking it. |

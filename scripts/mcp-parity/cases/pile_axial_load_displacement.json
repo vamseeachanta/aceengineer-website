@@ -1,0 +1,293 @@
+{
+ "tool": "pile_axial_load_displacement",
+ "not_compared": "Nothing: every result value is compared.",
+ "ported_from": [
+  "digitalmodel.geotechnical.pile_load_displacement.load_displacement_curve",
+  "digitalmodel.geotechnical.pile_load_displacement.head_displacement_at_load",
+  "digitalmodel.geotechnical.pile_load_transfer.tz_curve",
+  "digitalmodel.geotechnical.pile_load_transfer.qz_curve"
+ ],
+ "outputs": {
+  "peak_head_load_kn": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "same element marching and fixed-point iteration in both engines; differences come from operation order and the last bit of pow"
+  },
+  "points[].tip_displacement_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "same element marching and fixed-point iteration in both engines; differences come from operation order and the last bit of pow"
+  },
+  "points[].tip_kn": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "same element marching and fixed-point iteration in both engines; differences come from operation order and the last bit of pow"
+  },
+  "points[].shaft_kn": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "same element marching and fixed-point iteration in both engines; differences come from operation order and the last bit of pow"
+  },
+  "points[].head_load_kn": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "same element marching and fixed-point iteration in both engines; differences come from operation order and the last bit of pow"
+  },
+  "points[].mudline_displacement_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "same element marching and fixed-point iteration in both engines; differences come from operation order and the last bit of pow"
+  },
+  "points[].head_displacement_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "same element marching and fixed-point iteration in both engines; differences come from operation order and the last bit of pow"
+  },
+  "at_head_load.head_load_kn": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "same element marching and fixed-point iteration in both engines; differences come from operation order and the last bit of pow"
+  },
+  "at_head_load.head_displacement_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "same element marching and fixed-point iteration in both engines; differences come from operation order and the last bit of pow; bisection to 1e-13 of the tip displacement"
+  },
+  "at_head_load.tip_displacement_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "same element marching and fixed-point iteration in both engines; differences come from operation order and the last bit of pow"
+  },
+  "at_head_load.tip_kn": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "same element marching and fixed-point iteration in both engines; differences come from operation order and the last bit of pow"
+  },
+  "at_head_load.shaft_kn": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "same element marching and fixed-point iteration in both engines; differences come from operation order and the last bit of pow"
+  },
+  "at_head_load.mudline_displacement_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "same element marching and fixed-point iteration in both engines; differences come from operation order and the last bit of pow"
+  },
+  "element_count": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string or boolean"
+  },
+  "at_head_load.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string or boolean"
+  }
+ },
+ "cases": [
+  {
+   "label": "digitalmodel worked example: D 1.5 m, 20 m dense sand, EA 1.0e7 kN, half the static capacity",
+   "arguments": {
+    "ea_kn": 10000000.0,
+    "diameter_m": 1.5,
+    "tip_area_m2": 1.7671458676442586,
+    "end_bearing_kpa": 8000,
+    "layers": [
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 2.3000000000000003
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 6.9
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 11.5
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 16.1
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 20.7
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 25.3
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 29.900000000000002
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 34.5
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 39.1
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 43.7
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 48.300000000000004
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 52.900000000000006
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 57.5
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 62.1
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 66.7
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 71.3
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 75.9
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 80.5
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 85.10000000000001
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 92.0
+     }
+    ],
+    "head_load_kn": 9241.701648881433
+   }
+  },
+  {
+   "label": "the tool example: made-up clay over sand at 5,000 kN",
+   "arguments": {
+    "ea_kn": 15000000.0,
+    "diameter_m": 1.2,
+    "tip_area_m2": 1.131,
+    "end_bearing_kpa": 3000,
+    "layers": [
+     {
+      "thickness_m": 5,
+      "soil_type": "clay",
+      "tmax_kpa": 15,
+      "residual_ratio": 0.8
+     },
+     {
+      "thickness_m": 10,
+      "soil_type": "clay",
+      "tmax_kpa": 35,
+      "residual_ratio": 0.8
+     },
+     {
+      "thickness_m": 10,
+      "soil_type": "sand",
+      "tmax_kpa": 60
+     }
+    ],
+    "head_load_kn": 5000
+   }
+  },
+  {
+   "label": "made-up clay pile with 60 m free length, softening after the peak",
+   "arguments": {
+    "ea_kn": 24000000.0,
+    "diameter_m": 2.0,
+    "tip_area_m2": 3.1416,
+    "end_bearing_kpa": 900,
+    "layers": [
+     {
+      "thickness_m": 12.3,
+      "soil_type": "clay",
+      "tmax_kpa": 20,
+      "residual_ratio": 0.7
+     },
+     {
+      "thickness_m": 30,
+      "soil_type": "clay",
+      "tmax_kpa": 55,
+      "residual_ratio": 0.9
+     }
+    ],
+    "free_length_m": 60,
+    "head_load_kn": 8000
+   }
+  },
+  {
+   "label": "made-up load above the peak: not established",
+   "arguments": {
+    "ea_kn": 5000000.0,
+    "diameter_m": 0.762,
+    "tip_area_m2": 0.456,
+    "end_bearing_kpa": 2000,
+    "layers": [
+     {
+      "thickness_m": 15,
+      "soil_type": "sand",
+      "tmax_kpa": 40
+     }
+    ],
+    "head_load_kn": 50000
+   }
+  },
+  {
+   "label": "made-up short sand pile, no head load",
+   "arguments": {
+    "ea_kn": 3000000.0,
+    "diameter_m": 0.5,
+    "tip_area_m2": 0.19635,
+    "end_bearing_kpa": 5000,
+    "layers": [
+     {
+      "thickness_m": 0.3,
+      "soil_type": "sand",
+      "tmax_kpa": 5
+     },
+     {
+      "thickness_m": 7.7,
+      "soil_type": "sand",
+      "tmax_kpa": 30
+     }
+    ]
+   }
+  }
+ ]
+}

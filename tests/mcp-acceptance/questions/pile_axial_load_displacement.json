@@ -1,0 +1,40 @@
+[
+  {
+    "id": "pile_axial_load_displacement-1",
+    "question": "A 1.2 m diameter pile with an axial stiffness EA of 1.5e7 kN is embedded 25 m: 5 m of clay with a peak unit shaft friction of 15 kPa, then 10 m of clay at 35 kPa (both with a residual ratio of 0.8), then 10 m of sand at 60 kPa. The unit end bearing is 3,000 kPa on 1.131 m2. Using API RP 2GEO t-z and Q-z curves, how far does the head settle under 5,000 kN, and what is the peak head load?",
+    "tools": [
+      "pile_axial_load_displacement"
+    ],
+    "recorded": [
+      {
+        "name": "pile_axial_load_displacement",
+        "arguments": {
+          "ea_kn": 15000000,
+          "diameter_m": 1.2,
+          "tip_area_m2": 1.131,
+          "end_bearing_kpa": 3000,
+          "layers": [
+            { "thickness_m": 5, "soil_type": "clay", "tmax_kpa": 15, "residual_ratio": 0.8 },
+            { "thickness_m": 10, "soil_type": "clay", "tmax_kpa": 35, "residual_ratio": 0.8 },
+            { "thickness_m": 10, "soil_type": "sand", "tmax_kpa": 60 }
+          ],
+          "head_load_kn": 5000
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "pile_axial_load_displacement.result.at_head_load.head_displacement_m",
+        "value": 0.013873,
+        "unit": "m",
+        "tolerance": 0.000001
+      },
+      {
+        "source": "pile_axial_load_displacement.result.peak_head_load_kn",
+        "value": 6936.717,
+        "unit": "kN",
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

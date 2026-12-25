@@ -494,6 +494,36 @@ describe('offshore wind worked examples', () => {
     expect(layouts[2]).toEqual([3.50, 3008, 574, 4154, 0]);
   });
 
+  test('the axial example pins the 8 m, 30 m point and the unplugged end bearing', () => {
+    const doc = documents.get(fixed);
+    expect(pointTitles(fixed, 'figure-2')).toContain('8 m diameter, 30 m embedded: 47 MN');
+    // Unplugged: ring 10,000 kPa x pi (4^2 - 3.92^2) = 19,905 kN; inner friction 47,207 x 0.98 = 46,263 kN.
+    const ring = 10000 * Math.PI * (4 ** 2 - 3.92 ** 2) / 1000;
+    const inner = 47.2068 * 0.98;
+    expect(doc.querySelector('article').textContent).toContain(
+      `${Math.round(ring)} MN on the steel ring plus ${Math.round(inner)} MN of internal friction, `
+      + `${Math.round(ring + inner)} MN in all`);
+  });
+
+  // Sources that were not opened for the article must say so where they are cited.
+  test.each([
+    [floating, '#table-1 th', /DNV-OS-E301/, /2024 revision \(FLS\), per DNV/],
+    [floating, '#ref-5', /DNV-OS-E301/, /edition itself was not opened/],
+    [floating, '#ref-1', /OTC-26035-MS/, /paper itself was not re-opened/],
+    [floating, 'article p', /compared a single factor/, /not re-opened for this article/],
+    [fixed, 'article li', /API RP 2GEO, <em>Geotechnical/, /as cited in <code>piles\.py<\/code>; the paid standard was not opened/],
+    [fixed, 'article li', /driven unplugged/, /stated in <code>piles\.py<\/code>/],
+    [fixed, 'article li', /PISA project found/, /\[6, Model overview\]/],
+  ])('%s marks the basis of each citation (%s, %s)', (page, selector, finds, mark) => {
+    const hits = Array.from(documents.get(page).querySelectorAll(selector))
+      .map(node => node.innerHTML).filter(html => finds.test(html));
+    expect(hits.length).toBeGreaterThan(0);
+    for (const html of hits) {
+      expect(html).toMatch(mark);
+      expect(html).not.toMatch(/December 2024|clauses 8\.1 to 8\.4|Tables [68] (and|to)/);
+    }
+  });
+
   test('the mooring guideline links the paper, standards and series to the worked case', () => {
     const article = documents.get(floating).querySelector('article');
     expect(article.querySelector('#ref-1 a').href).toBe('https://doi.org/10.4043/26035-MS');

@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2026-12-17",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/floating-wind-mooring-by-water-depth-catenary-taut-tension-leg.html",
     "articleSection": "Energy Street · Mooring guideline",
-    "wordCount": "3597"
+    "wordCount": "3637"
 }
     </script>
 
@@ -252,11 +252,11 @@ rootPath: "../"
 <p>A designer can shorten a chain until it just stays horizontal at the anchor under a chosen load. That solves a geometry problem. Will the power cable still reach when the turbine moves? Will the anchor hold if the last link lifts off the seabed?</p>
 <h3>What the OTC comparison established</h3>
 <p>William P. Stewart and Vamsee Achanta compared the draft IEC 62600-10 specification for marine energy converters with international offshore mooring practice in <a href="#ref-1">OTC-26035-MS</a> (2015). They traced component, fatigue and foundation provisions to ISO practice and compared how the codes treated environmental return periods, consequences of failure and line strength. For floating wind, use the turbine design requirements in IEC 61400-3-2 <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>.</p>
-<p>The authors found broadly similar strength provisions, yet anchor proof loads and holding times varied. They also explained why a static calculation misses wave frequency tension cycles and why a designer should plan inspection and monitoring while selecting hardware <a href="#ref-1">[1, Tables 8 to 12 and conclusions]</a>. A line strength calculation by itself cannot tell an installer how to prove the anchor or an operator when to inspect a shackle.</p>
+<p>The authors found broadly similar strength provisions, yet anchor proof loads and holding times varied. They also explained why a static calculation misses wave frequency tension cycles and why a designer should plan inspection and monitoring while selecting hardware <a href="#ref-1">[1]</a>. A line strength calculation by itself cannot tell an installer how to prove the anchor or an operator when to inspect a shackle.</p>
 <h3>Worked check · Why a safety factor needs a load case</h3>
-<p>Tables 6 and 7 of the paper compared a single factor with separate factors on mean tension <em>M</em> and dynamic tension <em>D</em>. For the historical DNV high safety class example at the ultimate limit state, the equivalent factor is (1.40<em>M</em> + 2.10<em>D</em>) / (<em>M</em> + <em>D</em>) <a href="#ref-1">[1]</a>.</p>
+<p>As the writer recorded it from the paper, which was not re-opened for this article, the paper compared a single factor with separate factors on mean tension <em>M</em> and dynamic tension <em>D</em>. For the historical DNV high safety class example at the ultimate limit state, the equivalent factor is (1.40<em>M</em> + 2.10<em>D</em>) / (<em>M</em> + <em>D</em>) <a href="#ref-1">[1]</a>.</p>
 <ul>
-<li>With the paper’s <em>D</em> = 0.5<em>M</em>, the factor is (1.40 + 2.10 × 0.5) / 1.5 = <strong>1.63</strong>.</li>
+<li>With <em>D</em> = 0.5<em>M</em>, the ratio recorded from the paper and not re-checked, the factor is (1.40 + 2.10 × 0.5) / 1.5 = <strong>1.63</strong>.</li>
 <li>Set <em>D</em> = <em>M</em> as a sensitivity check. The same arithmetic gives (1.40 + 2.10) / 2 = <strong>1.75</strong>.</li>
 </ul>
 <p>Only the load split changed. Keep the components separate in the calculation record. The historical factors above serve only to reproduce the comparison. Use the agreed project edition for design.</p>
@@ -283,7 +283,7 @@ rootPath: "../"
 <tr><th scope="row">IEC 61400-3-2<br>2025 <a href="#ref-2">[2]</a></th><td>Define the floating wind site conditions and turbine load cases. For each case record the turbine state, environmental combination, return period and safety factors. Keep these together when using a separate stationkeeping method <a href="#ref-3">[3]</a>.</td></tr>
 <tr><th scope="row">ISO 19901-7<br>2026 <a href="#ref-3">[3]</a></th><td>Calculate the response of the spread mooring. Report offsets, line tensions and anchor reactions. Check redundancy explicitly. The scope excludes systems without single component redundancy and tension leg platforms restrained by tendons.</td></tr>
 <tr><th scope="row">API RP 2SK<br>4th edition, 2024 <a href="#ref-4">[4]</a></th><td>Where the project adopts API practice, select the provisions for permanent moorings and document operating and survival checks. Identify how each condition corresponds to the wind load cases before comparing results.</td></tr>
-<tr><th scope="row">DNV-OS-E301<br>December 2024 <a href="#ref-5">[5]</a></th><td>Where DNV position mooring rules apply, record the ultimate, accidental and fatigue limit state checks separately. Retain the load definitions, factors and resistance model for each check.</td></tr>
+<tr><th scope="row">DNV-OS-E301<br>2024 revision (FLS), per DNV <a href="#ref-5">[5]</a></th><td>Where DNV position mooring rules apply, record the ultimate, accidental and fatigue limit state checks separately. Retain the load definitions, factors and resistance model for each check.</td></tr>
 </tbody>
 </table>
 <p><strong>Example entry for the operating case.</strong> The turbine produces power with all lines intact. Compare peak horizontal excursion with the cable limit. Use the IEC load conditions and the agreed stationkeeping response method. The steady calculation in <a href="#s5">Section 5</a> leaves that check open. A survival strength check or an accidental line loss check cannot close it.</p>
@@ -772,11 +772,11 @@ The shaded interval starts at 5 s. The model uses 5 to 16 s as an illustrative w
 <h2 id="references">References</h2>
 <p class="small">Sources checked on 17 December 2026. The editions below identify the basis of this comparison.</p>
 <ol class="refs">
-<li id="ref-1">W. P. Stewart and V. Achanta, <a href="https://doi.org/10.4043/26035-MS"><em>Mooring of MRE Structures - Comparison of Codes, Including IEC</em></a>, OTC-26035-MS, Offshore Technology Conference, Houston, May 2015. See Tables 1 to 9, the analysis discussion on page 7 and the conclusions on pages 8 and 9.</li>
+<li id="ref-1">W. P. Stewart and V. Achanta, <a href="https://doi.org/10.4043/26035-MS"><em>Mooring of MRE Structures - Comparison of Codes, Including IEC</em></a>, OTC-26035-MS, Offshore Technology Conference, Houston, May 2015. Only the bibliographic record was checked for this article (Crossref); the paper itself was not re-opened, so its content as described here is unconfirmed.</li>
 <li id="ref-2">IEC, <a href="https://webstore.iec.ch/en/publication/67761">IEC 61400-3-2:2025</a>, design requirements for floating offshore wind turbines. See the scope and changes to site conditions and design load cases.</li>
 <li id="ref-3">ISO, <a href="https://www.iso.org/standard/85482.html">ISO 19901-7:2026</a>, stationkeeping systems, third edition, July 2026. The scope describes the interface with IEC and the exclusions.</li>
 <li id="ref-4">API, <a href="https://www.api.org/-/media/files/publications/2025-catalog/2025_pubs%20catalog.pdf#page=10">API RP 2SK</a>, design and analysis of stationkeeping systems, fourth edition, February 2024. See the API publications catalogue entry for permanent and mobile moorings.</li>
-<li id="ref-5">DNV, <a href="https://rules.dnv.com/">DNV-OS-E301, <em>Position mooring</em></a>, December 2024. See DNV’s <a href="https://www.dnv.com/news/2026/dnv-led-research-results-incorporated-into-international-standard-for-offshore-mooring-systems/">account of the limit state methods and their adoption in ISO 19901-7</a>.</li>
+<li id="ref-5">DNV, <a href="https://rules.dnv.com/">DNV-OS-E301, <em>Position mooring</em></a>. DNV states that its fatigue limit state method was incorporated in 2024; the edition itself was not opened, and no month is given. See DNV’s <a href="https://www.dnv.com/news/2026/dnv-led-research-results-incorporated-into-international-standard-for-offshore-mooring-systems/">account of the limit state methods and their adoption in ISO 19901-7</a>.</li>
 <li id="ref-6">C. Allen and colleagues, <a href="https://docs.nlr.gov/docs/fy20osti/76773.pdf"><em>Definition of the UMaine VolturnUS-S Reference Platform Developed for the IEA Wind 15-Megawatt Offshore Reference Wind Turbine</em></a>, NREL/TP-5000-76773, July 2020. See Section 2.2, Table 6 and the cable offset target on page 14.</li>
 <li id="ref-7">IEA Wind Task 37, IEA-15-240-RWT, revision <code>e4993d63</code>. See <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT/blob/e4993d63de10f165389534461dd544006750fe60/Documentation/IEA-15-240-RWT_tabular.xlsx">Rotor Performance, cells C30 and H30</a> for power and thrust and <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT/blob/e4993d63de10f165389534461dd544006750fe60/OpenFAST/IEA-15-240-RWT-UMaineSemi/IEA-15-240-RWT-UMaineSemi_MoorDyn.dat">MoorDyn line types</a> for displacement diameter.</li>
 <li id="ref-8">A. Cooperman and colleagues, <a href="https://docs.nlr.gov/docs/fy25osti/90849.pdf"><em>Investigation of the Challenges of Offshore Wind in Ultradeep Water</em></a>, NREL/TP-5000-90849, December 2024. See the executive summary and Tables 12 and 15 for anchors and inclined polyester lines.</li>

@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2026-12-25",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed.html",
     "articleSection": "Energy Street · Offshore wind",
-    "wordCount": "3692"
+    "wordCount": "3760"
 }
     </script>
 
@@ -291,14 +291,14 @@ Ranges as stated in the BVG Associates guide <a href="#ref-2">[2]</a> to <a href
 <tr><td class="t">Pile diameters</td><td class="t">6, 8 and 10 m</td><td class="t">Spanning today's monopiles <a href="#ref-2">[2]</a></td></tr>
 <tr><td class="t">Driven pile</td><td class="t">8 m outside diameter, 80 mm wall, 70 m long; steel 210 GPa, 7,850 kg/m³</td><td class="t">Assumed, generic</td></tr>
 <tr><td class="t">Hammer</td><td class="t">200 t ram; 1 to 4 MJ delivered per blow; cushion stiffness 30 GN/m</td><td class="t">Assumed, generic; no hammer maker's data used</td></tr>
-<tr><td class="t">Smith soil model</td><td class="t">Quake 2.5 mm; damping 0.16 s/m shaft, 0.50 s/m toe</td><td class="t">FHWA defaults of 0.10 in, 0.05 s/ft and about 0.15 s/ft <a href="#ref-8">[8]</a></td></tr>
+<tr><td class="t">Smith soil model</td><td class="t">Quake 2.5 mm; damping 0.16 s/m shaft, 0.50 s/m toe</td><td class="t">FHWA shaft quake default of 0.10 in, used here at the toe too; 0.05 s/ft shaft damping in cohesionless soil; toe damping about 0.15 s/ft <a href="#ref-8">[8]</a></td></tr>
 <tr><td class="t">Current at the site</td><td class="t">0.25 to 2.0 m/s, 30 m of water</td><td class="t">Range for screening</td></tr>
 </tbody>
 </table>
 <p class="tnote">Values marked assumed are this article's choices for a generic case, not design values.</p>
 </div>
 <ul>
-<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/72f2c703f934129d89f0281807bfac5f20466424/src/digitalmodel/geotechnical/piles.py"><code>geotechnical/piles.py</code></a>: axial pile capacity by the alpha (clay) and beta (sand) methods, with the limiting values of API RP 2GEO Table 1 for sand, and a plugged or unplugged tip. For axial pile design see API RP 2GEO, <em>Geotechnical and Foundation Design Considerations</em>, first edition, clauses 8.1 to 8.4.</li>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/72f2c703f934129d89f0281807bfac5f20466424/src/digitalmodel/geotechnical/piles.py"><code>geotechnical/piles.py</code></a>: axial pile capacity by the alpha (clay) and beta (sand) methods, with the limiting values of API RP 2GEO Table 1 for sand, and a plugged or unplugged tip. For axial pile design see API RP 2GEO, <em>Geotechnical and Foundation Design Considerations</em>, first edition, Sections 8.1.2 to 8.1.4, as cited in <code>piles.py</code>; the paid standard was not opened.</li>
 <li><a href="https://github.com/vamseeachanta/digitalmodel/blob/72f2c703f934129d89f0281807bfac5f20466424/src/digitalmodel/geotechnical/pile_drivability.py"><code>geotechnical/pile_drivability.py</code></a>: one hammer blow on a lumped-mass pile with Smith soil springs and dashpots, after FHWA GEC 12 <a href="#ref-8">[8]</a>, with an energy ledger.</li>
 <li><a href="https://github.com/vamseeachanta/digitalmodel/blob/72f2c703f934129d89f0281807bfac5f20466424/src/digitalmodel/geotechnical/py_curves.py"><code>geotechnical/py_curves.py</code></a>: soft clay p-y curves (Matlock 1970) and a lateral pile solver.</li>
 <li><a href="https://github.com/vamseeachanta/digitalmodel/blob/72f2c703f934129d89f0281807bfac5f20466424/src/digitalmodel/geotechnical/lateral_pile_cases.py"><code>geotechnical/lateral_pile_cases.py</code></a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/72f2c703f934129d89f0281807bfac5f20466424/src/digitalmodel/geotechnical/pisa_py.py"><code>geotechnical/pisa_py.py</code></a>: lateral pile cases with API sand p-y curves (<code>api_sand</code>) and PISA springs, including the General Dunkirk Sand Model (<code>pisa_dunkirk_sand_py</code>).</li>
@@ -400,7 +400,7 @@ Outside shaft friction only, by the beta method as coded (beta 0.46, unit fricti
 <h2 id="s4">4. Lateral design, and where the tools stop</h2>
 <ul>
 <li><strong>A monopile is sized by its lateral stiffness.</strong> Wind and wave loads put a large moment on the pile at the seabed. The pile and soil must be stiff enough to keep the whole structure's natural frequency clear of the rotor's, and to limit permanent tilt.</li>
-<li><strong>Standard p-y curves were built for slender oil and gas piles.</strong> The PISA project found that standard p-y curves become increasingly unreliable as diameter grows or length falls. It developed a design model for the large-diameter, low length-to-diameter piles used for wind <a href="#ref-6">[6]</a>.</li>
+<li><strong>Standard p-y curves were built for slender oil and gas piles.</strong> The PISA project found that standard p-y curves become increasingly unreliable as diameter grows or length falls <a href="#ref-6">[6, Model overview]</a>. It developed a design model for the large-diameter, low length-to-diameter piles used for wind <a href="#ref-6">[6]</a>.</li>
 <li><strong>What the open tools now hold.</strong>
 <ul>
 <li><code>lateral_pile_cases.py</code> solves a lateral pile case with API sand p-y curves (<code>api_sand</code>), soft clay (Matlock 1970) or PISA springs. The caller gives the sand p-y coefficients C1, C2, C3 and the subgrade modulus for each layer; the module has no built-in fits for them.</li>
@@ -542,7 +542,7 @@ Smith estimate from <code>simulate</code>, one blow at each penetration. Resista
 <p class="tnote">Set and blows per metre are Smith estimates. Peak stresses are the largest over all segments during the blow.</p>
 </div>
 <ul>
-<li><strong>Resistance builds fast with depth.</strong> From 20 to 50 m it rises from 39 to 115 MN, and at 1 MJ the blow count goes from 76 to 198 per metre. Below about 21 m the shaft friction is at its limit, so the resistance grows by a fixed 2.4 MN per metre.</li>
+<li><strong>Resistance builds fast with depth.</strong> From 20 to 50 m it rises from 39 to 115 MN, and at 1 MJ the blow count goes from 76 to 198 per metre. Below about 21 m the shaft friction is at its limit and grows by a fixed 2.4 MN per metre; the toe term on the steel ring adds about 0.8 MN per metre more until it reaches its 10 MPa limit at 25 m.</li>
 <li><strong>Stress follows energy, not depth.</strong> Peak compression is about 71 MPa at 1 MJ and 142 MPa at 4 MJ, about 40% of the 355 MPa nominal yield of a common structural steel grade.</li>
 <li><strong>Every blow is a fatigue cycle.</strong> Thousands of blows at these stresses use up part of the weld fatigue life before the turbine turns. The stress histories from <code>simulate</code> are the input for that count.</li>
 </ul>
@@ -663,7 +663,7 @@ FHWA HEC-18 local pier scour <a href="#ref-9">[9]</a> as coded, plane bed (K3 = 
 <h2 id="s8">8. Limits of this article</h2>
 <ul>
 <li><strong>No lateral design.</strong> The open tools now have sand p-y curves and PISA springs, but they are not yet compared with field tests, and cyclic accumulation is not covered, so this article shows no lateral results (<a href="#s4">Section 4</a>).</li>
-<li><strong>Codes used outside their stated range.</strong> The axial method is run above its typical 3 m diameter range to show scale. Its API RP 2GEO Table 1 values are stated for open-ended pipe piles driven unplugged, and the code gives no larger-diameter correction. HEC-18 is a river bridge pier method; for a monopile under waves and tide it is a screen only, as the module itself states.</li>
+<li><strong>Codes used outside their stated range.</strong> The axial method is run above its typical 3 m diameter range to show scale. Its API RP 2GEO Table 1 values are stated in <code>piles.py</code> to be for open-ended pipe piles driven unplugged, and the code gives no larger-diameter correction. HEC-18 is a river bridge pier method; for a monopile under waves and tide it is a screen only, as the module itself states.</li>
 <li><strong>Generic site and hammer.</strong> One sand layer, an assumed hammer and cushion, and resistance to driving taken equal to static capacity. A real drivability study uses site CPT data and soil set-up.</li>
 </ul>
 </section>
@@ -677,9 +677,9 @@ FHWA HEC-18 local pier scour <a href="#ref-9">[9]</a> as coded, plane bed (K3 = 
 <li id="ref-3">BVG Associates, <em>Guide to an offshore wind farm</em>, "B.2.2 Jacket". <a href="https://guidetoanoffshorewindfarm.com/guide/b-balance-of-plant/b-2-turbine-foundation/b-2-2-jacket/">https://guidetoanoffshorewindfarm.com/guide/b-balance-of-plant/b-2-turbine-foundation/b-2-2-jacket/</a>. Accessed 15 December 2026.</li>
 <li id="ref-4">BVG Associates, <em>Guide to an offshore wind farm</em>, "B.2 Turbine foundation". <a href="https://guidetoanoffshorewindfarm.com/guide/b-balance-of-plant/b-2-turbine-foundation/">https://guidetoanoffshorewindfarm.com/guide/b-balance-of-plant/b-2-turbine-foundation/</a>. Accessed 15 December 2026.</li>
 <li id="ref-5">E. Gaertner, J. Rinker, L. Sethuraman, F. Zahle, B. Anderson, G. Barter, N. Abbas, F. Meng, P. Bortolotti, W. Skrzypinski, G. Scott, R. Feil, H. Bredmose, K. Dykes, M. Shields, C. Allen and A. Viselli, <em>Definition of the IEA 15-Megawatt Offshore Reference Wind Turbine</em>, NREL/TP-5000-75698, National Renewable Energy Laboratory, March 2020, Table 1-1 and section 4. <a href="https://docs.nlr.gov/docs/fy20osti/75698.pdf">https://docs.nlr.gov/docs/fy20osti/75698.pdf</a>. Accessed 15 December 2026.</li>
-<li id="ref-6">H. J. Burd, D. M. G. Taborda, L. Zdravković et al., "PISA design model for monopiles for offshore wind turbines: application to a marine sand", <em>Géotechnique</em> 70(11), 2020, pages 1048 to 1066. <a href="https://doi.org/10.1680/jgeot.18.P.277">https://doi.org/10.1680/jgeot.18.P.277</a>. Accessed 15 December 2026.</li>
+<li id="ref-6">H. J. Burd, D. M. G. Taborda, L. Zdravković et al., "PISA design model for monopiles for offshore wind turbines: application to a marine sand", <em>Géotechnique</em> 70(11), 2020, pages 1048 to 1066. <a href="https://doi.org/10.1680/jgeot.18.P.277">https://doi.org/10.1680/jgeot.18.P.277</a>, open access; see the Introduction and Model overview. Accessed 25 December 2026.</li>
 <li id="ref-7">R. J. S. Whitehouse, J. M. Harris, J. Sutherland and J. Rees, "The nature of scour development and scour protection at offshore windfarm foundations", <em>Marine Pollution Bulletin</em> 62(1), January 2011, pages 73 to 88, author copy. <a href="https://eprints.hrwallingford.com/798/1/HRPP461_The_nature_of_scour_development_and_scour_protection.pdf">https://eprints.hrwallingford.com/798/1/HRPP461_The_nature_of_scour_development_and_scour_protection.pdf</a>. Accessed 15 December 2026.</li>
-<li id="ref-8">Federal Highway Administration, <em>Design and Construction of Driven Pile Foundations</em>, GEC 12, Volume II, FHWA-NHI-16-010, September 2016, sections 12.5.1 and 12.6.7, archived copy. <a href="https://webarchive.library.unt.edu/web/20161103193637id_/http://www.fhwa.dot.gov/engineering/geotech/pubs/gec12/nhi16009_v2.pdf">https://webarchive.library.unt.edu/web/20161103193637id_/http://www.fhwa.dot.gov/engineering/geotech/pubs/gec12/nhi16009_v2.pdf</a>. Accessed 15 December 2026.</li>
+<li id="ref-8">Federal Highway Administration, <em>Design and Construction of Driven Pile Foundations</em>, GEC 12, Volume II, FHWA-NHI-16-010, September 2016, sections 12.5.1 (printed pages 162 and 163) and 12.6.7, archived copy. <a href="https://webarchive.library.unt.edu/web/20161103193637id_/http://www.fhwa.dot.gov/engineering/geotech/pubs/gec12/nhi16009_v2.pdf">https://webarchive.library.unt.edu/web/20161103193637id_/http://www.fhwa.dot.gov/engineering/geotech/pubs/gec12/nhi16009_v2.pdf</a>. Accessed 25 December 2026.</li>
 <li id="ref-9">L. A. Arneson, L. W. Zevenbergen, P. F. Lagasse and P. E. Clopper, <em>Evaluating Scour at Bridges</em>, fifth edition, HEC-18, FHWA-HIF-12-003, Federal Highway Administration, April 2012, section 7.2, equations 7.1 to 7.3 and Table 7.3. <a href="https://www.fhwa.dot.gov/engineering/hydraulics/pubs/hif12003.pdf#page=169">FHWA report, page 7.3</a>. Accessed 16 December 2026.</li>
 <li id="ref-10">T. Stehly, P. Duffy and D. Mulas Hernando, <em>Cost of Wind Energy Review: 2024 Edition</em>, NREL/PR-5000-91775, National Renewable Energy Laboratory, November 2024, fixed-bottom reference project (2023 USD). <a href="https://www.osti.gov/servlets/purl/2479271">https://www.osti.gov/servlets/purl/2479271</a>. Accessed 15 December 2026.</li>
 </ol>

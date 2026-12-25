@@ -30,3 +30,23 @@ def test_mcp_access_instructions_do_not_offer_a_plan():
             text,
             re.I,
         ), filename
+
+
+def test_exposure_and_local_docs_match_main_decisions():
+    """Owner rows and product name follow main (#503, #508) after the merge."""
+    exposure = (ROOT / "docs/mcp/EXPOSURE.md").read_text(encoding="utf-8")
+    local = (ROOT / "docs/mcp/LOCAL.md").read_text(encoding="utf-8")
+    for stale in (
+        "Legal review recommended",
+        "An address that will be answered",
+        "DNS TXT record",
+        "choose the licence for the repository",
+        "Publish the terms and privacy notice",
+    ):
+        assert stale not in exposure, stale
+    assert "use GitHub authentication with `mcp-publisher`" in exposure
+    assert "Confirm delivery to `support@aceengineer.com`" in exposure
+    for text in (exposure, local):
+        assert "AceEngineer MCP" not in text
+    assert exposure.splitlines()[2].startswith("Deckhand is a public")
+    assert "runs the public Deckhand tools" in local

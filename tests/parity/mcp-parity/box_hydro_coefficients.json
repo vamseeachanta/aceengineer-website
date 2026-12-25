@@ -1,0 +1,429 @@
+{
+ "tool": "box_hydro_coefficients",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "3c267090ebbd4d309fc224be5c5ab738663b65e5",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.infrastructure.base_solvers.hydrodynamics.box_hydro_coefficients.box_hydro_coefficients"
+ ],
+ "outputs": {
+  "ad_x_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "cds_x": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "cd_splash_x": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ca_plate_x": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "lambda_x": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "added_mass_x_te": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ca_x": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "added_inertia_x_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "carot_x": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "i_centre_x_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "i_cog_x_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ad_y_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "cds_y": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "cd_splash_y": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ca_plate_y": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "lambda_y": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "added_mass_y_te": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ca_y": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "added_inertia_y_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "carot_y": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "i_centre_y_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "i_cog_y_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ad_z_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "cds_z": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "cd_splash_z": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ca_plate_z": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "lambda_z": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "added_mass_z_te": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ca_z": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "added_inertia_z_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "carot_z": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "i_centre_z_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "i_cog_z_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "digitalmodel #7737 golden case 1: 6 x 4 x 0.5 m box, solid (the tool example)",
+   "arguments": {
+    "weight_air_te": 6,
+    "weight_water_te": 5.2,
+    "length_m": 6,
+    "width_m": 4,
+    "height_m": 0.5,
+    "perforation_pct": 0,
+    "xg_m": 0,
+    "yg_m": 0,
+    "zg_m": 0.25
+   },
+   "expected": {
+    "ad_x_m2": 2.0,
+    "cds_x": 0.95,
+    "cd_splash_x": 2.8499999999999996,
+    "ca_plate_x": 0.934,
+    "lambda_x": 0.1907435698305462,
+    "added_mass_x_te": 1.2645706476761793,
+    "ca_x": 1.5807133095952246,
+    "added_inertia_x_te_m2": 1.083333333333333,
+    "carot_x": 0.5889049708807096,
+    "i_centre_x_te_m2": 8.125,
+    "i_cog_x_te_m2": 9.625,
+    "ad_y_m2": 3.0,
+    "cds_y": 0.8885640646055102,
+    "cd_splash_y": 2.6656921938165308,
+    "ca_plate_y": 0.9471070707070707,
+    "lambda_y": 0.30216947925196225,
+    "added_mass_y_te": 1.8816246496212417,
+    "ca_y": 2.3520308120265527,
+    "added_inertia_y_te_m2": 2.416666666666666,
+    "carot_y": 0.2514727931455867,
+    "i_centre_y_te_m2": 18.125,
+    "i_cog_y_te_m2": 19.625,
+    "ad_z_m2": 24.0,
+    "cds_z": 1.165,
+    "cd_splash_z": 3.495,
+    "ca_plate_z": 0.69,
+    "lambda_z": 0.907389905567024,
+    "added_mass_z_te": 65.06172035169753,
+    "ca_z": 81.32715043962193,
+    "added_inertia_z_te_m2": 3.4666666666666663,
+    "carot_z": 4.545145043026393,
+    "i_centre_z_te_m2": 26.0,
+    "i_cog_z_te_m2": 26.0
+   }
+  },
+  {
+   "label": "digitalmodel #7737 golden case 2: 3 x 3 x 0.3 m box, 20 % perforation, CoG offset",
+   "arguments": {
+    "weight_air_te": 2,
+    "weight_water_te": 1.74,
+    "length_m": 3,
+    "width_m": 3,
+    "height_m": 0.3,
+    "perforation_pct": 20,
+    "xg_m": 0.1,
+    "yg_m": -0.1,
+    "zg_m": 0.15
+   },
+   "expected": {
+    "ad_x_m2": 0.8999999999999999,
+    "cds_x": 0.9332455532033677,
+    "cd_splash_x": 2.7997366596101028,
+    "ca_plate_x": 0.947,
+    "lambda_x": 0.24025307335204213,
+    "added_mass_x_te": 0.34321668384486975,
+    "ca_x": 1.3200641686341144,
+    "added_inertia_x_te_m2": 0.19695,
+    "carot_x": 0.4349788532920932,
+    "i_centre_x_te_m2": 1.515,
+    "i_cog_x_te_m2": 1.7149999999999999,
+    "ad_y_m2": 0.8999999999999999,
+    "cds_y": 0.9332455532033677,
+    "cd_splash_y": 2.7997366596101028,
+    "ca_plate_y": 0.947,
+    "lambda_y": 0.24025307335204213,
+    "added_mass_y_te": 0.34321668384486975,
+    "ca_y": 1.3200641686341144,
+    "added_inertia_y_te_m2": 0.19695,
+    "carot_y": 0.4349788532920932,
+    "i_centre_y_te_m2": 1.515,
+    "i_cog_y_te_m2": 1.7149999999999999,
+    "ad_z_m2": 7.2,
+    "cds_z": 1.16,
+    "cd_splash_z": 3.4799999999999995,
+    "ca_plate_z": 0.579,
+    "lambda_z": 0.9090909090909092,
+    "added_mass_z_te": 11.574753516387517,
+    "ca_z": 44.5182827553366,
+    "added_inertia_z_te_m2": 0.38999999999999996,
+    "carot_z": 4.645059941939766,
+    "i_centre_z_te_m2": 3.0,
+    "i_cog_z_te_m2": 3.04
+   }
+  },
+  {
+   "label": "digitalmodel #7737 golden case 4: 2 x 2 x 1.8 m box",
+   "arguments": {
+    "weight_air_te": 4,
+    "weight_water_te": 3.4,
+    "length_m": 2,
+    "width_m": 2,
+    "height_m": 1.8,
+    "perforation_pct": 0,
+    "xg_m": 0,
+    "yg_m": 0,
+    "zg_m": 0.9
+   },
+   "expected": {
+    "ad_x_m2": 3.6,
+    "cds_x": 1.1305266807797945,
+    "cd_splash_x": 3.3915800423393834,
+    "ca_plate_x": 0.607,
+    "lambda_x": 0.486832980505138,
+    "added_mass_x_te": 4.9249630768103385,
+    "ca_x": 8.208271794683895,
+    "added_inertia_x_te_m2": 0.3620000000000001,
+    "carot_x": 0.006321139197098868,
+    "i_centre_x_te_m2": 2.4133333333333336,
+    "i_cog_x_te_m2": 15.373333333333335,
+    "ad_y_m2": 3.6,
+    "cds_y": 1.1305266807797945,
+    "cd_splash_y": 3.3915800423393834,
+    "ca_plate_y": 0.607,
+    "lambda_y": 0.486832980505138,
+    "added_mass_y_te": 4.9249630768103385,
+    "ca_y": 8.208271794683895,
+    "added_inertia_y_te_m2": 0.3620000000000001,
+    "carot_y": 0.006321139197098868,
+    "i_centre_y_te_m2": 2.4133333333333336,
+    "i_cog_y_te_m2": 15.373333333333335,
+    "ad_z_m2": 4.0,
+    "cds_z": 1.16,
+    "cd_splash_z": 3.4799999999999995,
+    "ca_plate_z": 0.579,
+    "lambda_z": 0.5263157894736842,
+    "added_mass_z_te": 5.712892490140706,
+    "ca_z": 9.521487483567842,
+    "added_inertia_z_te_m2": 0.4000000000000001,
+    "carot_z": 0.03532474857077472,
+    "i_centre_z_te_m2": 2.6666666666666665,
+    "i_cog_z_te_m2": 2.6666666666666665
+   }
+  },
+  {
+   "label": "invented: 8 x 5 x 1 m mudmat, 40 % perforation (exponential reduction branch)",
+   "arguments": {
+    "weight_air_te": 20,
+    "weight_water_te": 17.4,
+    "length_m": 8,
+    "width_m": 5,
+    "height_m": 1,
+    "perforation_pct": 40,
+    "xg_m": 0.2,
+    "yg_m": 0.1,
+    "zg_m": 0.1
+   },
+   "expected": {
+    "ad_x_m2": 5.0,
+    "cds_x": 0.9415541752799933,
+    "cd_splash_x": 2.82466252583998,
+    "ca_plate_x": 0.897,
+    "lambda_x": 0.21844989525420877,
+    "added_mass_x_te": 6.0445745498716015,
+    "ca_x": 2.32483636533523,
+    "added_inertia_x_te_m2": 5.633333333333336,
+    "carot_x": 0.5030276803315008,
+    "i_centre_x_te_m2": 43.333333333333336,
+    "i_cog_x_te_m2": 50.733333333333334,
+    "ad_y_m2": 8.0,
+    "cds_y": 0.9164466094067263,
+    "cd_splash_y": 2.7493398282201786,
+    "ca_plate_y": 0.934,
+    "lambda_y": 0.3613020955135854,
+    "added_mass_y_te": 9.74528448544123,
+    "ca_y": 3.748186340554317,
+    "added_inertia_y_te_m2": 14.083333333333341,
+    "carot_y": 0.11105503012614115,
+    "i_centre_y_te_m2": 108.33333333333333,
+    "i_cog_y_te_m2": 116.33333333333333,
+    "ad_z_m2": 24.0,
+    "cds_z": 1.166,
+    "cd_splash_z": 3.4979999999999998,
+    "ca_plate_z": 0.7052926829268292,
+    "lambda_z": 0.8634729405041857,
+    "added_mass_z_te": 49.39518950080516,
+    "ca_z": 18.998149808001973,
+    "added_inertia_z_te_m2": 19.283333333333342,
+    "carot_z": 2.794166819297518,
+    "i_centre_z_te_m2": 148.33333333333334,
+    "i_cog_z_te_m2": 149.33333333333334
+   }
+  },
+  {
+   "label": "invented: golden case 1 with the rotational branch threshold 0.5",
+   "arguments": {
+    "weight_air_te": 6,
+    "weight_water_te": 5.2,
+    "length_m": 6,
+    "width_m": 4,
+    "height_m": 0.5,
+    "perforation_pct": 0,
+    "xg_m": 0,
+    "yg_m": 0,
+    "zg_m": 0.25,
+    "rotation_branch_ratio": 0.5
+   },
+   "expected": {
+    "ad_x_m2": 2.0,
+    "cds_x": 0.95,
+    "cd_splash_x": 2.8499999999999996,
+    "ca_plate_x": 0.934,
+    "lambda_x": 0.1907435698305462,
+    "added_mass_x_te": 1.2645706476761793,
+    "ca_x": 1.5807133095952246,
+    "added_inertia_x_te_m2": 1.083333333333333,
+    "carot_x": 0.5889049708807096,
+    "i_centre_x_te_m2": 8.125,
+    "i_cog_x_te_m2": 9.625,
+    "ad_y_m2": 3.0,
+    "cds_y": 0.8885640646055102,
+    "cd_splash_y": 2.6656921938165308,
+    "ca_plate_y": 0.9471070707070707,
+    "lambda_y": 0.30216947925196225,
+    "added_mass_y_te": 1.8816246496212417,
+    "ca_y": 2.3520308120265527,
+    "added_inertia_y_te_m2": 2.416666666666666,
+    "carot_y": 0.2514727931455867,
+    "i_centre_y_te_m2": 18.125,
+    "i_cog_y_te_m2": 19.625,
+    "ad_z_m2": 24.0,
+    "cds_z": 1.165,
+    "cd_splash_z": 3.495,
+    "ca_plate_z": 0.69,
+    "lambda_z": 0.907389905567024,
+    "added_mass_z_te": 65.06172035169753,
+    "ca_z": 81.32715043962193,
+    "added_inertia_z_te_m2": 3.4666666666666663,
+    "carot_z": 4.545145043026393,
+    "i_centre_z_te_m2": 26.0,
+    "i_cog_z_te_m2": 26.0
+   }
+  }
+ ],
+ "not_compared": "rotation_branch_ratio (echo of the input or its default); warnings, assumptions and references (text the tool writes)."
+}

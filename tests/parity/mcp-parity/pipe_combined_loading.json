@@ -1,0 +1,190 @@
+{
+ "tool": "pipe_combined_loading",
+ "not_compared": "Outputs computed only by the Node tool: the combined, pressure and tension ratios.",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "5f209c11fb7975d1d98811203e86c48f1b913d36",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-19",
+  "python": "3.12.16"
+ },
+ "ported_from": [
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_internal_check"
+ ],
+ "outputs": {
+  "pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string or boolean"
+  },
+  "utilisation": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "burst_pressure_mpa": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "yield_tension_kn": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall, operational",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 20,
+    "external_pressure_mpa": 0,
+    "effective_tension_kn": 500,
+    "load_condition": "operational"
+   },
+   "expected": {
+    "pass_fail": "PASS",
+    "utilisation": 0.6258934238571567,
+    "burst_pressure_mpa": 35.9654693877551,
+    "yield_tension_kn": 5563.607583892198
+   }
+  },
+  {
+   "label": "extreme load with external pressure, above the limit",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 30,
+    "external_pressure_mpa": 5,
+    "effective_tension_kn": 4200,
+    "load_condition": "extreme"
+   },
+   "expected": {
+    "pass_fail": "FAIL",
+    "utilisation": 1.068946144261391,
+    "burst_pressure_mpa": 35.9654693877551,
+    "yield_tension_kn": 5563.607583892198
+   }
+  },
+  {
+   "label": "thick wall, hydrotest",
+   "arguments": {
+    "outside_diameter_m": 0.2731,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 60,
+    "external_pressure_mpa": 10,
+    "effective_tension_kn": 1500,
+    "load_condition": "hydrotest"
+   },
+   "expected": {
+    "pass_fail": "PASS",
+    "utilisation": 0.6008682078568756,
+    "burst_pressure_mpa": 90.67524379391676,
+    "yield_tension_kn": 8858.143008388864
+   }
+  },
+  {
+   "label": "effective compression",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 15,
+    "external_pressure_mpa": 3,
+    "effective_tension_kn": -800,
+    "load_condition": "operational"
+   },
+   "expected": {
+    "pass_fail": "PASS",
+    "utilisation": 0.40368761982699797,
+    "burst_pressure_mpa": 35.9654693877551,
+    "yield_tension_kn": 5563.607583892198
+   }
+  },
+  {
+   "label": "pressure only",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 20,
+    "external_pressure_mpa": 0,
+    "effective_tension_kn": 0,
+    "load_condition": "operational"
+   },
+   "expected": {
+    "pass_fail": "PASS",
+    "utilisation": 0.6178766077716772,
+    "burst_pressure_mpa": 35.9654693877551,
+    "yield_tension_kn": 5563.607583892198
+   }
+  },
+  {
+   "label": "tension only, equal pressures",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 10,
+    "external_pressure_mpa": 10,
+    "effective_tension_kn": 3000,
+    "load_condition": "operational"
+   },
+   "expected": {
+    "pass_fail": "PASS",
+    "utilisation": 0.5991316395110301,
+    "burst_pressure_mpa": 35.9654693877551,
+    "yield_tension_kn": 5563.607583892198
+   }
+  },
+  {
+   "label": "exactly D/t = 15",
+   "arguments": {
+    "outside_diameter_m": 0.46875,
+    "wall_thickness_m": 0.03125,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "internal_pressure_mpa": 20,
+    "external_pressure_mpa": 0,
+    "effective_tension_kn": 2500,
+    "load_condition": "extreme"
+   },
+   "expected": {
+    "pass_fail": "PASS",
+    "utilisation": 0.35706355075738927,
+    "burst_pressure_mpa": 63.046940388676894,
+    "yield_tension_kn": 19249.127237167213
+   }
+  },
+  {
+   "label": "made-up 20 in X52, D/t 20",
+   "arguments": {
+    "outside_diameter_m": 0.508,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 358.5,
+    "smts_mpa": 455.1,
+    "internal_pressure_mpa": 12.5,
+    "external_pressure_mpa": 2.5,
+    "effective_tension_kn": 6500,
+    "load_condition": "operational"
+   },
+   "expected": {
+    "pass_fail": "PASS",
+    "utilisation": 0.59731760173203,
+    "burst_pressure_mpa": 38.53894736842105,
+    "yield_tension_kn": 13805.751975490424
+   }
+  }
+ ]
+}

@@ -54,22 +54,22 @@
     <include src="partials/head-common.html"></include>
 
     <style>
-        .cap-card { background:#fff; border:1px solid #e6e8eb; border-radius:10px; padding:26px; margin-bottom:24px; height:100%; }
-        .cap-card h3 { margin-top:0; color:#2c3e50; }
+        .cap-card { background:#fff; border:1px solid var(--hairline); border-radius:10px; padding:26px; margin-bottom:24px; height:100%; }
+        .cap-card h3 { margin-top:0; color:var(--navy); }
         .cap-card ul { padding-left:18px; margin-bottom:0; }
-        .tier-bar { background:#f8f9fa; padding:48px 0; }
+        .tier-bar { background:var(--tint); padding:48px 0; }
         .tier-step { text-align:center; padding:18px; }
-        .tier-step .tier-now { color:#1f8a4c; font-weight:700; }
-        .tier-step .tier-next { color:#6b7785; }
+        .tier-step .tier-now { color:var(--teal-ink); font-weight:700; }
+        .tier-step .tier-next { color:var(--muted); }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
     <main id="main">
 
-    <section class="hero-section" style="padding-bottom:40px;">
+    <section class="hero-section hero-compact">
         <div class="container">
             <div class="row">
                 <div class="col-md-8 col-md-offset-2 text-center">
@@ -116,7 +116,7 @@
         </div>
     </section>
 
-    <section style="padding:48px 0; text-align:center;">
+    <section class="related-section">
         <div class="container">
             <h2 class="section-title">Library-first, not locked in a UI</h2>
             <p class="section-subtitle" style="max-width:720px; margin:0 auto 24px;">The calculations are functions, not a SaaS login. The library can be imported directly; project use requires qualified inputs and review of the applicable method.</p>

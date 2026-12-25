@@ -1,0 +1,192 @@
+{
+ "tool": "pipe_bending_external_pressure",
+ "not_compared": "Outputs computed only by the Node tool: the bending and pressure ratios and the two factors used.",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "141aa9fad546739326081a121d16454ac96e5be7",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-19",
+  "python": "3.12.16"
+ },
+ "ported_from": [
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_external_check",
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure",
+  "digitalmodel.subsea.pipeline.pipeline_pressure.api_ovality_reduction_factor"
+ ],
+ "outputs": {
+  "pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string or boolean"
+  },
+  "utilisation": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "collapse_pressure_mpa": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "ovality_reduction_factor": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "pure_bending_buckling_strain_percent": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "API RP 1111 Annex D flowline, 8.625 in by 0.875 in, installation",
+   "arguments": {
+    "outside_diameter_m": 0.219075,
+    "wall_thickness_m": 0.022225,
+    "smys_mpa": 482.633,
+    "external_pressure_mpa": 12.2589,
+    "internal_pressure_mpa": 0,
+    "bending_strain_percent": 0.15,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "load_condition": "installation"
+   },
+   "expected": {
+    "pass_fail": "PASS",
+    "utilisation": 0.30917763945121335,
+    "collapse_pressure_mpa": 95.90872156102738,
+    "ovality_reduction_factor": 0.9090909090909091,
+    "pure_bending_buckling_strain_percent": 5.072463768115942
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, in place, internal pressure, DSAW",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "external_pressure_mpa": 8,
+    "internal_pressure_mpa": 2,
+    "bending_strain_percent": 0.2,
+    "ovality_percent": 1,
+    "manufacturing": "dsaw",
+    "load_condition": "in_place"
+   },
+   "expected": {
+    "pass_fail": "PASS",
+    "utilisation": 0.7996317568337562,
+    "collapse_pressure_mpa": 21.628178005671636,
+    "ovality_reduction_factor": 0.8333333333333334,
+    "pure_bending_buckling_strain_percent": 1.96078431372549
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, above the limit",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "external_pressure_mpa": 12,
+    "internal_pressure_mpa": 0,
+    "bending_strain_percent": 0.15,
+    "ovality_percent": 0.5,
+    "manufacturing": "erw",
+    "load_condition": "installation"
+   },
+   "expected": {
+    "pass_fail": "FAIL",
+    "utilisation": 1.1520979750244742,
+    "collapse_pressure_mpa": 21.628178005671636,
+    "ovality_reduction_factor": 0.9090909090909091,
+    "pure_bending_buckling_strain_percent": 1.96078431372549
+   }
+  },
+  {
+   "label": "bending only, equal pressures",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "external_pressure_mpa": 10,
+    "internal_pressure_mpa": 10,
+    "bending_strain_percent": 0.3,
+    "ovality_percent": 0.5,
+    "manufacturing": "seamless",
+    "load_condition": "in_place"
+   },
+   "expected": {
+    "pass_fail": "PASS",
+    "utilisation": 0.33660000000000007,
+    "collapse_pressure_mpa": 21.628178005671636,
+    "ovality_reduction_factor": 0.9090909090909091,
+    "pure_bending_buckling_strain_percent": 1.96078431372549
+   }
+  },
+  {
+   "label": "pressure only, round pipe",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "external_pressure_mpa": 12,
+    "internal_pressure_mpa": 0,
+    "bending_strain_percent": 0,
+    "ovality_percent": 0,
+    "manufacturing": "seamless",
+    "load_condition": "installation"
+   },
+   "expected": {
+    "pass_fail": "PASS",
+    "utilisation": 0.7926167954767946,
+    "collapse_pressure_mpa": 21.628178005671636,
+    "ovality_reduction_factor": 1,
+    "pure_bending_buckling_strain_percent": 1.96078431372549
+   }
+  },
+  {
+   "label": "D/t of 50",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.01,
+    "smys_mpa": 360,
+    "external_pressure_mpa": 1.5,
+    "internal_pressure_mpa": 0,
+    "bending_strain_percent": 0.1,
+    "ovality_percent": 1.5,
+    "manufacturing": "dsaw",
+    "load_condition": "in_place"
+   },
+   "expected": {
+    "pass_fail": "FAIL",
+    "utilisation": 1.1810452922303447,
+    "collapse_pressure_mpa": 3.5285995459897603,
+    "ovality_reduction_factor": 0.7692307692307692,
+    "pure_bending_buckling_strain_percent": 1
+   }
+  },
+  {
+   "label": "made-up 16 in X70",
+   "arguments": {
+    "outside_diameter_m": 0.4064,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 485,
+    "external_pressure_mpa": 22,
+    "internal_pressure_mpa": 3,
+    "bending_strain_percent": 0.35,
+    "ovality_percent": 0.75,
+    "manufacturing": "dsaw",
+    "load_condition": "installation"
+   },
+   "expected": {
+    "pass_fail": "FAIL",
+    "utilisation": 1.1132458068936675,
+    "collapse_pressure_mpa": 53.214148689771704,
+    "ovality_reduction_factor": 0.8695652173913044,
+    "pure_bending_buckling_strain_percent": 3.125
+   }
+  }
+ ]
+}

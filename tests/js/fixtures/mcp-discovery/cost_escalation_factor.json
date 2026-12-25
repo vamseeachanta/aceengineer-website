@@ -1,0 +1,9 @@
+{
+  "guidance": ["equal BLS","partial and provisional","whole US dollars"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["amount_usd","base_year","target_year"]},
+    "$.amount_usd": {"type":"number","minimum":0,"maximum":1000000000000,"unit":"USD"},
+    "$.base_year": {"type":"integer","minimum":1998,"maximum":2026},
+    "$.target_year": {"type":"integer","minimum":1998,"maximum":2026}
+  }
+}

@@ -1,0 +1,276 @@
+#!/usr/bin/env node
+/**
+ * check-capability-provenance.js — the numbers on a capability page must come from the
+ * registry and its Hugging Face snapshots, not from the page source (#103).
+ *
+ * Reads the built pages under dist/capabilities/ and fails when:
+ *   - a table, chart or inline script carries a block of figures that does not match
+ *     what the committed snapshot (data/hf-cache/) renders to;
+ *   - a Dataset `distribution.contentUrl` names a dataset that is not in the registry,
+ *     is not the one registered for that page, or has no committed snapshot;
+ *   - a live, dataset-backed capability has no page, or its page has no contentUrl.
+ *
+ * Offline: a snapshot is written only from a successful datasets-server response, so it
+ * is the evidence that the dataset exists. `npm run validate:capabilities:online`
+ * resolves the registered datasets against Hugging Face itself.
+ *
+ * Run it on a snapshot build (the default). A build made with HF_FETCH=1 can carry newer
+ * rows than the snapshots and is not a valid input.
+ *
+ *   npm run build && npm run check:provenance
+ */
+const fs = require('fs');
+const path = require('path');
+const { parseDocument, DomUtils } = require('htmlparser2');
+const { loadRegistry, isDatasetBacked } = require('./validate-capabilities');
+const { hydrateRegistry, readSnapshot } = require('./hf-fetch');
+const {
+  renderTable, renderChartFor, hfDatasetUrl, detailFileName,
+} = require('./render-capabilities');
+const { toPayload, SNAPSHOT: DRILLDOWN_SNAPSHOT } = require('./build-drilldown');
+
+const repoRoot = path.resolve(__dirname, '..');
+const SNAPSHOT_DIR = path.join(repoRoot, 'data', 'hf-cache');
+
+// A block with this many figures or more is data and needs a source. Below it are
+// things like a two-row legend or the analytics tag, which holds six numbers.
+const MAX_UNSOURCED_FIGURES = 10;
+
+const NUMBER = /(?<![\w.#])[-+]?(?:\d[\d,]*\.?\d*|\.\d+)(?:e[-+]?\d+)?(?![\w#])/gi;
+const countNumbers = text => (text.match(NUMBER) || []).length;
+const collapse = text => text.replace(/\s+/g, ' ').trim();
+const elements = (dom, name) => DomUtils.getElementsByTagName(name, dom, true);
+const textOf = node => collapse(DomUtils.textContent(node));
+
+// Cell text by row, so markup and styling changes do not matter but any changed figure does.
+function tableSignature(table) {
+  return JSON.stringify(elements(table, 'tr').map(tr =>
+    DomUtils.getChildren(tr).filter(n => n.name === 'td' || n.name === 'th').map(textOf)));
+}
+
+// What a chart states: its labels, bar lengths and plotted points.
+function chartFigures(svg) {
+  return [
+    ...elements(svg, 'text').map(textOf),
+    ...elements(svg, 'rect').map(r => r.attribs.width || ''),
+    ...['polyline', 'polygon'].flatMap(n => elements(svg, n)).map(p => p.attribs.points || ''),
+    ...elements(svg, 'circle').map(c => `${c.attribs.cx || ''} ${c.attribs.cy || ''}`),
+    ...elements(svg, 'path').map(p => p.attribs.d || ''),
+  ];
+}
+
+// Tables and charts the registry is entitled to put on a capability's page.
+function expectedBlocks(cap) {
+  const tables = new Set();
+  const charts = new Set();
+  for (const table of (cap && cap.tables) || []) {
+    if (!table.data) continue;
+    const dom = parseDocument(renderChartFor(table) + renderTable(table));
+    elements(dom, 'table').forEach(t => tables.add(tableSignature(t)));
+    elements(dom, 'svg').forEach(s => charts.add(JSON.stringify(chartFigures(s))));
+  }
+  return { tables, charts };
+}
+
+function jsonLdDatasets(dom, page, errors) {
+  const datasets = [];
+  for (const script of elements(dom, 'script')) {
+    if (script.attribs.type !== 'application/ld+json') continue;
+    let doc;
+    try {
+      doc = JSON.parse(DomUtils.textContent(script));
+    } catch (err) {
+      errors.push(`${page}: JSON-LD does not parse (${err.message})`);
+      continue;
+    }
+    const nodes = Array.isArray(doc) ? doc : (doc && doc['@graph']) || [doc];
+    datasets.push(...nodes.filter(n => n && [].concat(n['@type']).includes('Dataset')));
+  }
+  return datasets;
+}
+
+/**
+ * Check one built page. `registry` is hydrated from snapshots; `page` is its path below
+ * dist/capabilities/. `sourcedScriptData` lists exact strings an inline script may embed
+ * because they were generated from a snapshot. `isSourcedChart(svg)` accepts a hand-drawn
+ * chart that agrees with a snapshot. Returns an array of error strings.
+ */
+function checkPage({ page, html, registry, sourcedScriptData = [], isSourcedChart = () => false }) {
+  const errors = [];
+  const dom = parseDocument(html);
+  const caps = (registry.capabilities || []).filter(isDatasetBacked);
+  const cap = caps.find(c => c.status !== 'withheld' && detailFileName(c) === page);
+  const expected = expectedBlocks(cap);
+  const fix = 'publish the data to Hugging Face and register it in config/capabilities.yaml';
+
+  for (const table of elements(dom, 'table')) {
+    const figures = elements(table, 'td').concat(elements(table, 'th'))
+      .filter(cell => countNumbers(textOf(cell))).length;
+    if (figures >= MAX_UNSOURCED_FIGURES && !expected.tables.has(tableSignature(table))) {
+      errors.push(`${page}: table "${textOf(table).slice(0, 60)}" has ${figures} figures ` +
+        `that do not match a registered snapshot; ${fix}`);
+    }
+  }
+
+  for (const svg of elements(dom, 'svg')) {
+    const parts = chartFigures(svg);
+    const figures = countNumbers(parts.slice(0, elements(svg, 'text').length).join(' '));
+    const points = ['polyline', 'polygon'].flatMap(n => elements(svg, n))
+      .reduce((n, p) => n + countNumbers((p.attribs.points || '').replace(/,/g, ' ')), 0);
+    if (Math.max(figures, points) >= MAX_UNSOURCED_FIGURES &&
+        !expected.charts.has(JSON.stringify(parts)) && !isSourcedChart(svg)) {
+      errors.push(`${page}: chart with ${Math.max(figures, points)} figures does not match ` +
+        `a registered snapshot; ${fix}`);
+    }
+  }
+
+  for (const script of elements(dom, 'script')) {
+    if (script.attribs.type === 'application/ld+json') continue;
+    let code = DomUtils.textContent(script);
+    for (const data of sourcedScriptData) code = code.replace(data, () => '');
+    // Only bracketed data counts: a page's own code may use numbers freely.
+    for (const block of dataLiterals(code)) {
+      const figures = countNumbers(block.replace(/,/g, ' '));
+      if (figures >= MAX_UNSOURCED_FIGURES) {
+        errors.push(`${page}: inline script embeds ${figures} figures ` +
+          `("${collapse(block).slice(0, 50)}"); ${fix}`);
+      }
+    }
+  }
+
+  const datasets = jsonLdDatasets(dom, page, errors);
+  const urls = datasets.flatMap(d => [].concat(d.distribution || []))
+    .map(d => d.contentUrl).filter(u => u !== undefined);
+  if (cap && cap.status === 'live' && !urls.length) {
+    errors.push(`${page}: live capability declares no Dataset distribution.contentUrl`);
+  }
+  for (const url of urls) {
+    const owners = caps.filter(c => hfDatasetUrl(c.hf_dataset) === url);
+    if (!owners.length) {
+      errors.push(`${page}: contentUrl ${url} is not a dataset in config/capabilities.yaml`);
+    } else if (cap && !owners.includes(cap)) {
+      errors.push(`${page}: contentUrl ${url} is not this page's dataset (${cap.hf_dataset})`);
+    } else if (!owners.some(c => (c.tables || []).some(t => t.data))) {
+      errors.push(`${page}: contentUrl ${url} has no snapshot in data/hf-cache, so nothing ` +
+        `shows the dataset exists; run npm run refresh:hf`);
+    }
+  }
+  return errors;
+}
+
+// Outermost [...] and {...} literals made of data only: numbers, strings, keys, true,
+// false, null and nested literals. Code blocks contain other characters and do not match.
+function dataLiterals(code) {
+  const blocks = [];
+  const token = /\s+|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?|[A-Za-z_$][\w$]*(?=\s*:)|true|false|null|[[\]{},:]/iy;
+  for (let start = 0; start < code.length; start++) {
+    if (code[start] !== '[' && code[start] !== '{') continue;
+    let depth = 0;
+    let at = start;
+    while (at < code.length) {
+      token.lastIndex = at;
+      const match = token.exec(code);
+      if (!match) break;
+      at = token.lastIndex;
+      if (match[0] === '[' || match[0] === '{') depth++;
+      if ((match[0] === ']' || match[0] === '}') && --depth === 0) {
+        blocks.push(code.slice(start, at));
+        start = at - 1;
+        break;
+      }
+    }
+  }
+  return blocks;
+}
+
+// The drill-down is not a registry table page. Its script data is the dc_bores snapshot
+// passed through toPayload, serialised exactly as build-drilldown.js writes it.
+function drilldownData(snapshotFile = DRILLDOWN_SNAPSHOT) {
+  if (!fs.existsSync(snapshotFile)) return [];
+  const payload = toPayload(JSON.parse(fs.readFileSync(snapshotFile, 'utf8')));
+  return [JSON.stringify(payload).replace(/<\//g, '<\\/')];
+}
+
+// The QA/QC hub draws its delta chart by hand in scripts/templates/dc-qaqc-hub.html. Each
+// row is a development name, a bar and a "+N" or "0" label on one line; "N others" stands
+// for the rest, all zero. Compare every row with delta_days in the snapshot.
+function hubChartMatches(svg, rows) {
+  const PX_PER_DAY = 3; // bar scale used by the template
+  const ZERO_BAR_PX = 3; // a zero delta is drawn as a stub
+  const deltas = new Map(rows.filter(r => r.delta_days !== null).map(r => [r.development, r.delta_days]));
+  const lines = new Map();
+  for (const text of elements(svg, 'text')) {
+    const y = Number(text.attribs.y);
+    lines.set(y, [...(lines.get(y) || []), textOf(text)]);
+  }
+  const bars = elements(svg, 'rect').map(b => ({
+    middle: Number(b.attribs.y) + Number(b.attribs.height) / 2, width: Number(b.attribs.width),
+  }));
+  const seen = new Set();
+  let others = 0;
+  for (const [y, [name, label]] of lines) {
+    if (name === '0') continue; // axis line
+    const bar = bars.find(b => Math.abs(b.middle - y) < 8); // text baseline to bar centre
+    const value = label && label.match(/^\+?(-?\d+) ·/);
+    if (!bar || !value) return false;
+    const delta = Number(value[1]);
+    if (bar.width !== (delta === 0 ? ZERO_BAR_PX : delta * PX_PER_DAY)) return false;
+    const rest = name.match(/^(\d+) others$/);
+    if (rest) {
+      if (delta !== 0) return false;
+      others = Number(rest[1]);
+    } else {
+      if (deltas.get(name) !== delta) return false;
+      seen.add(name);
+    }
+  }
+  const unnamed = [...deltas].filter(([name]) => !seen.has(name));
+  return seen.size > 0 && unnamed.length === others && unnamed.every(([, delta]) => delta === 0);
+}
+
+function hubChartCheck(dir = SNAPSHOT_DIR) {
+  const snapshot = readSnapshot(dir, 'aceengineer/worldenergydata-explorer', 'dc_development_summary');
+  return svg => Boolean(snapshot) && hubChartMatches(svg, snapshot.rows);
+}
+
+function htmlFiles(dir, base = dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) return htmlFiles(file, base);
+    return entry.name.endsWith('.html') ? [path.relative(base, file).split(path.sep).join('/')] : [];
+  }).sort();
+}
+
+async function checkDist(distDir = path.join(repoRoot, 'dist')) {
+  const dir = path.join(distDir, 'capabilities');
+  if (!fs.existsSync(dir)) throw new Error(`${dir} is absent; run npm run build first`);
+  const registry = await hydrateRegistry(loadRegistry(), { snapshotDir: SNAPSHOT_DIR });
+  const pages = htmlFiles(dir);
+  const errors = pages.flatMap(page => checkPage({
+    page,
+    html: fs.readFileSync(path.join(dir, page), 'utf8'),
+    registry,
+    ...(page === 'dc-drilldown.html' && { sourcedScriptData: drilldownData() }),
+    ...(page === 'dc-qaqc-hub.html' && { isSourcedChart: hubChartCheck() }),
+  }));
+  for (const cap of registry.capabilities.filter(c => c.status === 'live' && isDatasetBacked(c))) {
+    if (!pages.includes(detailFileName(cap))) errors.push(`${detailFileName(cap)}: live capability has no built page`);
+  }
+  return { pages, errors };
+}
+
+async function main() {
+  const { pages, errors } = await checkDist(process.argv[2]);
+  if (errors.length) {
+    console.error('check:provenance FAIL');
+    errors.forEach(e => console.error(`  - ${e}`));
+    process.exit(1);
+  }
+  console.log(`check:provenance PASS — ${pages.length} capability pages`);
+}
+
+if (require.main === module) {
+  main().catch(err => { console.error(`check:provenance FAIL — ${err.message}`); process.exit(1); });
+}
+
+module.exports = { checkPage, checkDist, dataLiterals, drilldownData, hubChartCheck, MAX_UNSOURCED_FIGURES, SNAPSHOT_DIR };

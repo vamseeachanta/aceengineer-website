@@ -1,0 +1,357 @@
+{
+ "tool": "semisub_heave",
+ "ported_from": [
+  "digitalmodel.naval_architecture.semisub_heave.heave_screen",
+  "digitalmodel.naval_architecture.semisub_heave.heave_force_per_amplitude",
+  "digitalmodel.hydrodynamics.diffraction.long_wave_limits.wavenumber"
+ ],
+ "outputs": {
+  "waterplane_area_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "stiffness_kn_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "added_mass_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "natural_period_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cancellation_period_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to the same root from the same 600-step geometric bracket; the bracket periods may differ in the last bit"
+  },
+  "rao_table[].period_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the period grid itself, passed unchanged"
+  },
+  "rao_table[].rao_m_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "sums of Froude-Krylov and added-mass terms in the same order; J1 by downward recurrence in Node and scipy.special.j1 in Python, both to about 1e-11 relative; the absolute floor covers RAO values near the cancellation period, where the terms cancel"
+  }
+ },
+ "not_compared": "warnings, method text and references: the tool's wording. digitalmodel notes state the same facts in other words.",
+ "cases": [
+  {
+   "label": "invented four-column semisubmersible, 1000 m water, 500 kN s/m damping (digitalmodel EXAMPLE_INPUT)",
+   "arguments": {
+    "members": [
+     {
+      "x_m": 0,
+      "y_m": -30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": 0,
+      "y_m": 30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": 30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": -30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     }
+    ],
+    "mass_t": 30700.8,
+    "added_mass_t": 12000,
+    "damping_kn_s_m": 500,
+    "water_depth_m": 1000
+   }
+  },
+  {
+   "label": "same hull, deep water, no damping: no RAO within 15 % of the natural period (digitalmodel test)",
+   "arguments": {
+    "members": [
+     {
+      "x_m": 0,
+      "y_m": -30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": 0,
+      "y_m": 30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": 30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": -30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     }
+    ],
+    "mass_t": 30700.8,
+    "added_mass_t": 12000
+   }
+  },
+  {
+   "label": "made-up: same hull, 45 degree heading, 60 m water, 1000 kN s/m damping",
+   "arguments": {
+    "members": [
+     {
+      "x_m": 0,
+      "y_m": -30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": 0,
+      "y_m": 30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": 30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": -30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     }
+    ],
+    "mass_t": 30700.8,
+    "added_mass_t": 12000,
+    "damping_kn_s_m": 1000,
+    "water_depth_m": 60,
+    "heading_deg": 45
+   }
+  },
+  {
+   "label": "one 12 m column on a 24 m plate, deep, no added mass: cancellation at 9.163 s by hand (digitalmodel test)",
+   "arguments": {
+    "members": [
+     {
+      "x_m": 0,
+      "y_m": 0,
+      "z_bottom_m": -14,
+      "z_top_m": 10,
+      "diameter_m": 12
+     },
+     {
+      "x_m": 0,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -14,
+      "diameter_m": 24
+     }
+    ],
+    "mass_t": 5000,
+    "added_mass_t": 0,
+    "damping_kn_s_m": 100
+   }
+  },
+  {
+   "label": "OC4 semi-sub geometry and mass of the public L02 model, 200 m water, 14772 t added mass, made-up 300 kN s/m damping, 30 degree heading",
+   "arguments": {
+    "members": [
+     {
+      "x_m": 14.43,
+      "y_m": -25.0,
+      "z_bottom_m": -14,
+      "z_top_m": 12,
+      "diameter_m": 12
+     },
+     {
+      "x_m": 14.43,
+      "y_m": -25.0,
+      "z_bottom_m": -20,
+      "z_top_m": -14,
+      "diameter_m": 24
+     },
+     {
+      "x_m": -28.87,
+      "y_m": 0.0,
+      "z_bottom_m": -14,
+      "z_top_m": 12,
+      "diameter_m": 12
+     },
+     {
+      "x_m": -28.87,
+      "y_m": 0.0,
+      "z_bottom_m": -20,
+      "z_top_m": -14,
+      "diameter_m": 24
+     },
+     {
+      "x_m": 14.43,
+      "y_m": 25.0,
+      "z_bottom_m": -14,
+      "z_top_m": 12,
+      "diameter_m": 12
+     },
+     {
+      "x_m": 14.43,
+      "y_m": 25.0,
+      "z_bottom_m": -20,
+      "z_top_m": -14,
+      "diameter_m": 24
+     },
+     {
+      "x_m": 0,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": 10,
+      "diameter_m": 6.5
+     }
+    ],
+    "mass_t": 14072.718,
+    "added_mass_t": 14772,
+    "damping_kn_s_m": 300,
+    "water_depth_m": 200,
+    "heading_deg": 30
+   }
+  }
+ ]
+}

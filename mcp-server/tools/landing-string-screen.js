@@ -170,7 +170,7 @@ const unitChecks = [
   },
 ];
 
-// Invented two-section string, from digitalmodel tests/drilling_riser/test_landing_string.py (pressure-area march).
+// Invented two-section string, from digitalmodel test test_landing_string.py (pressure-area march).
 const EXAMPLE = {
   sections: [
     { od_m: 0.168275, wall_m: 0.0127, length_m: 1200, steel_kg_m3: 7850, modulus_pa: 2.07e11 },

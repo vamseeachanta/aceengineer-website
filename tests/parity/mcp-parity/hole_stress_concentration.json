@@ -1,0 +1,298 @@
+{
+ "tool": "hole_stress_concentration",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "ae027c439826e8e6f9d1b6ac1b45928f73906243",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.structural.stress.hole_stress_concentration.hole_stress_concentration"
+ ],
+ "outputs": {
+  "kt": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same 3600-cell grid, golden-section refinement and grid-point rule in both engines; differences come from operation order only"
+  },
+  "kt_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same 3600-cell grid, golden-section refinement and grid-point rule in both engines; differences come from operation order only"
+  },
+  "peak_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same 3600-cell grid, golden-section refinement and grid-point rule in both engines; differences come from operation order only"
+  },
+  "max_tensile_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same 3600-cell grid, golden-section refinement and grid-point rule in both engines; differences come from operation order only"
+  },
+  "max_compressive_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same 3600-cell grid, golden-section refinement and grid-point rule in both engines; differences come from operation order only"
+  },
+  "peak_eccentric_angle_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same 3600-cell grid, golden-section refinement and grid-point rule in both engines; differences come from operation order only"
+  },
+  "peak_point_x_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same 3600-cell grid, golden-section refinement and grid-point rule in both engines; differences come from operation order only"
+  },
+  "peak_point_y_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same 3600-cell grid, golden-section refinement and grid-point rule in both engines; differences come from operation order only"
+  },
+  "peak_polar_angle_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same 3600-cell grid, golden-section refinement and grid-point rule in both engines; differences come from operation order only"
+  },
+  "hole_width_across_load_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "width_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "kt_finite_width": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (Heywood fit, digitalmodel #7691); differences come from operation order only"
+  },
+  "kt_net_finite_width": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (Heywood fit, digitalmodel #7691); differences come from operation order only"
+  },
+  "peak_stress_finite_width_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (Heywood fit, digitalmodel #7691); differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "ellipse a/b = 2, load normal to the a-axis, the tool example (Inglis Kt = 5, digitalmodel #7641 golden case)",
+   "arguments": {
+    "shape": "ellipse",
+    "semi_axis_a_mm": 20,
+    "semi_axis_b_mm": 10,
+    "load_angle_deg": 90,
+    "remote_stress_mpa": 100,
+    "plate_width_mm": 400
+   },
+   "expected": {
+    "kt": 4.999999999999999,
+    "kt_min": -1.0,
+    "peak_stress_mpa": 499.9999999999999,
+    "max_tensile_stress_mpa": 499.9999999999999,
+    "max_compressive_stress_mpa": -100.0,
+    "peak_eccentric_angle_deg": 0.0,
+    "peak_point_x_mm": 20.0,
+    "peak_point_y_mm": 0.0,
+    "peak_polar_angle_deg": 0.0,
+    "hole_width_across_load_mm": 40.0,
+    "width_ratio": 10.0,
+    "kt_finite_width": null,
+    "kt_net_finite_width": null,
+    "peak_stress_finite_width_mpa": null
+   }
+  },
+  {
+   "label": "circle, Kirsch Kt = 3 (digitalmodel #7641 golden case)",
+   "arguments": {
+    "shape": "circle",
+    "semi_axis_a_mm": 10,
+    "load_angle_deg": 90,
+    "remote_stress_mpa": 100
+   },
+   "expected": {
+    "kt": 3.0,
+    "kt_min": -1.0,
+    "peak_stress_mpa": 300.0,
+    "max_tensile_stress_mpa": 300.0,
+    "max_compressive_stress_mpa": -100.0,
+    "peak_eccentric_angle_deg": 0.0,
+    "peak_point_x_mm": 10.0,
+    "peak_point_y_mm": 0.0,
+    "peak_polar_angle_deg": 0.0,
+    "hole_width_across_load_mm": 20.0,
+    "width_ratio": null,
+    "kt_finite_width": null,
+    "kt_net_finite_width": null,
+    "peak_stress_finite_width_mpa": null
+   }
+  },
+  {
+   "label": "ellipse a/b = 0.5, load normal to the a-axis (Inglis Kt = 2, digitalmodel #7641 golden case)",
+   "arguments": {
+    "shape": "ellipse",
+    "semi_axis_a_mm": 5,
+    "semi_axis_b_mm": 10,
+    "load_angle_deg": 90,
+    "remote_stress_mpa": 100
+   },
+   "expected": {
+    "kt": 2.0,
+    "kt_min": -1.0000000000000002,
+    "peak_stress_mpa": 200.0,
+    "max_tensile_stress_mpa": 200.0,
+    "max_compressive_stress_mpa": -100.00000000000003,
+    "peak_eccentric_angle_deg": 0.0,
+    "peak_point_x_mm": 5.0,
+    "peak_point_y_mm": 0.0,
+    "peak_polar_angle_deg": 0.0,
+    "hole_width_across_load_mm": 10.0,
+    "width_ratio": null,
+    "kt_finite_width": null,
+    "kt_net_finite_width": null,
+    "peak_stress_finite_width_mpa": null
+   }
+  },
+  {
+   "label": "ellipse a/b = 2, load along the a-axis (Inglis 1 + 2b/a = 2)",
+   "arguments": {
+    "shape": "ellipse",
+    "semi_axis_a_mm": 20,
+    "semi_axis_b_mm": 10,
+    "load_angle_deg": 0,
+    "remote_stress_mpa": 50
+   },
+   "expected": {
+    "kt": 2.0,
+    "kt_min": -1.0000000000000002,
+    "peak_stress_mpa": 100.0,
+    "max_tensile_stress_mpa": 100.0,
+    "max_compressive_stress_mpa": -50.000000000000014,
+    "peak_eccentric_angle_deg": 90.0,
+    "peak_point_x_mm": 1.2246467991473533e-15,
+    "peak_point_y_mm": 10.0,
+    "peak_polar_angle_deg": 90.0,
+    "hole_width_across_load_mm": 20.0,
+    "width_ratio": null,
+    "kt_finite_width": null,
+    "kt_net_finite_width": null,
+    "peak_stress_finite_width_mpa": null
+   }
+  },
+  {
+   "label": "ellipse a/b = 3 at 30 deg in compression, narrow plate warned (invented inputs)",
+   "arguments": {
+    "shape": "ellipse",
+    "semi_axis_a_mm": 15,
+    "semi_axis_b_mm": 5,
+    "load_angle_deg": 30,
+    "remote_stress_mpa": -80,
+    "plate_width_mm": 60
+   },
+   "expected": {
+    "kt": 3.309401076758502,
+    "kt_min": -1.3094010767585036,
+    "peak_stress_mpa": -264.75208614068015,
+    "max_tensile_stress_mpa": 104.75208614068029,
+    "max_compressive_stress_mpa": -264.75208614068015,
+    "peak_eccentric_angle_deg": 161.56505102237773,
+    "peak_point_x_mm": -14.230249457950345,
+    "peak_point_y_mm": 1.5811388428915523,
+    "peak_polar_angle_deg": 173.65980819749242,
+    "hole_width_across_load_mm": 17.32050807568877,
+    "width_ratio": 3.464101615137755,
+    "kt_finite_width": null,
+    "kt_net_finite_width": null,
+    "peak_stress_finite_width_mpa": null
+   }
+  },
+  {
+   "label": "circle at 45 deg with a plate of 10 hole widths (invented inputs)",
+   "arguments": {
+    "shape": "circle",
+    "semi_axis_a_mm": 12.5,
+    "semi_axis_b_mm": 12.5,
+    "load_angle_deg": 45,
+    "remote_stress_mpa": 150,
+    "plate_width_mm": 250
+   },
+   "expected": {
+    "kt": 3.0,
+    "kt_min": -1.0,
+    "peak_stress_mpa": 450.0,
+    "max_tensile_stress_mpa": 450.0,
+    "max_compressive_stress_mpa": -150.0,
+    "peak_eccentric_angle_deg": 135.0,
+    "peak_point_x_mm": -8.838834764831843,
+    "peak_point_y_mm": 8.838834764831844,
+    "peak_polar_angle_deg": 135.0,
+    "hole_width_across_load_mm": 24.999999999999996,
+    "width_ratio": 10.000000000000002,
+    "kt_finite_width": 3.0322222222222224,
+    "kt_net_finite_width": 2.729,
+    "peak_stress_finite_width_mpa": 454.83333333333337
+   }
+  },
+  {
+   "label": "circle at d/W = 0.5, Heywood Kt,net = 2.125 and Kt = 4.25 (digitalmodel #7691 case)",
+   "arguments": {
+    "shape": "circle",
+    "semi_axis_a_mm": 10,
+    "load_angle_deg": 90,
+    "remote_stress_mpa": 100,
+    "plate_width_mm": 40
+   },
+   "expected": {
+    "kt": 3.0,
+    "kt_min": -1.0,
+    "peak_stress_mpa": 300.0,
+    "max_tensile_stress_mpa": 300.0,
+    "max_compressive_stress_mpa": -100.0,
+    "peak_eccentric_angle_deg": 0.0,
+    "peak_point_x_mm": 10.0,
+    "peak_point_y_mm": 0.0,
+    "peak_polar_angle_deg": 0.0,
+    "hole_width_across_load_mm": 20.0,
+    "width_ratio": 2.0,
+    "kt_finite_width": 4.25,
+    "kt_net_finite_width": 2.125,
+    "peak_stress_finite_width_mpa": 425.0
+   }
+  },
+  {
+   "label": "circle at d/W = 0.8, above the 0.7 limit of the stated Heywood agreement (invented inputs)",
+   "arguments": {
+    "shape": "circle",
+    "semi_axis_a_mm": 10,
+    "load_angle_deg": 0,
+    "remote_stress_mpa": -60,
+    "plate_width_mm": 25
+   },
+   "expected": {
+    "kt": 3.0,
+    "kt_min": -1.0,
+    "peak_stress_mpa": -180.0,
+    "max_tensile_stress_mpa": 60.0,
+    "max_compressive_stress_mpa": -180.0,
+    "peak_eccentric_angle_deg": 90.0,
+    "peak_point_x_mm": 6.123233995736766e-16,
+    "peak_point_y_mm": 10.0,
+    "peak_polar_angle_deg": 90.0,
+    "hole_width_across_load_mm": 20.0,
+    "width_ratio": 1.25,
+    "kt_finite_width": 10.040000000000003,
+    "kt_net_finite_width": 2.008,
+    "peak_stress_finite_width_mpa": -602.4000000000002
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions and references (text the tool writes)."
+}

@@ -16,7 +16,9 @@ function percentile(values, p) {
   return i + 1 >= v.length ? v[i] : v[i] + (h - i) * (v[i + 1] - v[i]);
 }
 const round1 = x => Math.round(x * 10) / 10;
-const numbers = text => (text.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+// Numbers in a cell, keeping a leading minus (ASCII or U+2212) so an underrun reads as negative.
+// A hyphen right after a digit or a decimal point is a range dash, not a sign.
+const numbers = text => (text.match(/(?<![\d.])[-\u2212]?\d+(?:\.\d+)?/g) || []).map(t => Number(t.replace('\u2212', '-')));
 
 function rows(id) {
   return [...doc.querySelectorAll(`#${id} tbody tr`)].map(tr => [...tr.cells].map(td => td.textContent.trim()));
@@ -88,4 +90,43 @@ test('no internal or unfinished material in the public page', () => {
     expect(text).not.toMatch(banned);
   }
   expect(doc.querySelector('.li-box, .signoff')).toBeNull();
+});
+
+test('the number reader keeps signs and ranges', () => {
+  expect(numbers('+15.6% to +32%')).toEqual([15.6, 32]);
+  expect(numbers('\u22125%')).toEqual([-5]);
+  expect(numbers('-5% to +3%')).toEqual([-5, 3]);
+  expect(numbers('12-18')).toEqual([12, 18]);
+  expect(numbers('n/a')).toEqual([]);
+});
+
+// The series map and cross-references follow the published road map on Part 1.
+test('series label, series map and part numbers match the published series', () => {
+  const part1 = new JSDOM(fs.readFileSync(path.resolve(__dirname, '../../content/blog/lng-export-terminals-megaproject-cost-and-constraints.html'), 'utf8')).window.document;
+  // Part 1's road map: "Part N: title." when published, "Part N: title; in preparation." or "; planned." when not.
+  const road = new Map([...part1.querySelectorAll('#road li li')].map(li => {
+    const m = li.textContent.trim().match(/^Part (\d+): (.*?)(; (?:in preparation|planned))?\.?$/);
+    return [Number(m[1]), { title: m[2], published: !m[3] }];
+  }));
+  const title = doc.querySelector('h1').textContent.trim();
+  const own = [...road].find(([, r]) => r.title === title)[0];
+  expect(own).toBe(6);
+  expect(doc.querySelector('.label').textContent.trim()).toBe(`Energy Street \u00b7 Megaprojects \u00b7 LNG export terminals, Part ${own}`);
+
+  const map = [...doc.querySelectorAll('aside.series li')].map(li => {
+    const m = li.textContent.trim().match(/^Part (\d+): (.*?)(; (?:in preparation|planned))?\.?( You are here\.)?$/);
+    return { n: Number(m[1]), title: m[2], link: li.querySelector('a') };
+  });
+  expect(map.map(r => r.n)).toEqual([...road.keys()].sort((x, y) => x - y));
+  for (const { n, title: t, link } of map) {
+    expect(t).toBe(road.get(n).title);
+    // Every other published part is linked; this part and unpublished parts are not.
+    expect(Boolean(link)).toBe(n !== own && road.get(n).published);
+  }
+  const partNo = start => [...road].find(([, r]) => r.title.startsWith(start))[0];
+  const s8 = doc.querySelector('#s8').closest('section').textContent;
+  expect(s8).toContain(`Part ${partNo('Choosing the solution')} of the series will cover solution selection`);
+  expect(s8).toContain(`Part ${partNo('The sanctioned pipeline')} of the series, on the sanctioned pipeline`);
+  // Every "Part N" the page names exists in the published series.
+  for (const m of doc.body.textContent.matchAll(/\bPart (\d+)\b/g)) expect(road.has(Number(m[1]))).toBe(true);
 });

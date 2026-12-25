@@ -2,7 +2,7 @@
  "tool": "tug_push_alongside",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "46d9eedf4a797900b2abbf6c2585df0d3fa6322c",
+  "commit": "ae139fbdc56f8338c825829fdb1587c95753ea56",
   "commit_is_origin_main": true,
   "generated": "2026-12-25",
   "python": "3.12.3"
@@ -106,18 +106,18 @@
     "push_frac": 0.8
    },
    "expected": {
-    "lateral_force_kn": 815.2500000000001,
-    "yaw_moment_kn_m": 7350.000000000002,
-    "wind_force_kn": 661.5000000000001,
+    "lateral_force_kn": 813.63,
+    "yaw_moment_kn_m": 7332.0,
+    "wind_force_kn": 659.88,
     "current_force_kn": 153.75,
     "push_capacity_per_tug_tf": 40.0,
-    "push_required_forward_tf": 47.81194393600262,
+    "push_required_forward_tf": 47.71405117955673,
     "tugs_needed_forward": 2,
-    "utilisation_forward": 0.5976492992000327,
+    "utilisation_forward": 0.5964256397444592,
     "status_forward": "sized",
-    "push_required_aft_tf": 35.320420327022994,
+    "push_required_aft_tf": 35.25311905696645,
     "tugs_needed_aft": 1,
-    "utilisation_aft": 0.8830105081755748,
+    "utilisation_aft": 0.8813279764241612,
     "status_aft": "sized",
     "tugs_needed_total": 3,
     "limiting_wind_speed_m_s": null
@@ -143,21 +143,21 @@
     "n_aft": 1
    },
    "expected": {
-    "lateral_force_kn": 815.2500000000001,
-    "yaw_moment_kn_m": 7350.000000000002,
-    "wind_force_kn": 661.5000000000001,
+    "lateral_force_kn": 813.63,
+    "yaw_moment_kn_m": 7332.0,
+    "wind_force_kn": 659.88,
     "current_force_kn": 153.75,
     "push_capacity_per_tug_tf": 40.0,
-    "push_required_forward_tf": 47.81194393600262,
+    "push_required_forward_tf": 47.71405117955673,
     "tugs_needed_forward": 2,
-    "utilisation_forward": 1.1952985984000655,
+    "utilisation_forward": 1.1928512794889183,
     "status_forward": "fail",
-    "push_required_aft_tf": 35.320420327022994,
+    "push_required_aft_tf": 35.25311905696645,
     "tugs_needed_aft": 1,
-    "utilisation_aft": 0.8830105081755748,
+    "utilisation_aft": 0.8813279764241612,
     "status_aft": "pass",
     "tugs_needed_total": 3,
-    "limiting_wind_speed_m_s": 17.939552698448423
+    "limiting_wind_speed_m_s": 17.961559927371283
    }
   },
   {
@@ -180,21 +180,21 @@
     "n_aft": 1
    },
    "expected": {
-    "lateral_force_kn": 815.2500000000001,
-    "yaw_moment_kn_m": 7350.000000000002,
-    "wind_force_kn": 661.5000000000001,
+    "lateral_force_kn": 813.63,
+    "yaw_moment_kn_m": 7332.0,
+    "wind_force_kn": 659.88,
     "current_force_kn": 153.75,
     "push_capacity_per_tug_tf": 40.0,
-    "push_required_forward_tf": 47.81194393600262,
+    "push_required_forward_tf": 47.71405117955673,
     "tugs_needed_forward": 2,
-    "utilisation_forward": 0.5976492992000327,
+    "utilisation_forward": 0.5964256397444592,
     "status_forward": "pass",
-    "push_required_aft_tf": 35.320420327022994,
+    "push_required_aft_tf": 35.25311905696645,
     "tugs_needed_aft": 1,
-    "utilisation_aft": 0.8830105081755748,
+    "utilisation_aft": 0.8813279764241612,
     "status_aft": "pass",
     "tugs_needed_total": 3,
-    "limiting_wind_speed_m_s": 21.635914620931327
+    "limiting_wind_speed_m_s": 21.662456337663176
    }
   },
   {
@@ -217,21 +217,21 @@
     "n_aft": 1
    },
    "expected": {
-    "lateral_force_kn": 815.2500000000001,
-    "yaw_moment_kn_m": 73500.00000000001,
-    "wind_force_kn": 661.5000000000001,
+    "lateral_force_kn": 813.63,
+    "yaw_moment_kn_m": 73320.0,
+    "wind_force_kn": 659.88,
     "current_force_kn": 153.75,
     "push_capacity_per_tug_tf": 40.0,
-    "push_required_forward_tf": 104.02380017641093,
+    "push_required_forward_tf": 103.78824573121301,
     "tugs_needed_forward": 3,
-    "utilisation_forward": 0.866865001470091,
+    "utilisation_forward": 0.8649020477601084,
     "status_forward": "pass",
-    "push_required_aft_tf": -20.89143591338532,
+    "push_required_aft_tf": -20.82107549468983,
     "tugs_needed_aft": null,
     "utilisation_aft": null,
     "status_aft": "not established",
     "tugs_needed_total": null,
-    "limiting_wind_speed_m_s": 21.597213944066315
+    "limiting_wind_speed_m_s": 21.62370818499598
    }
   },
   {
@@ -326,18 +326,18 @@
     "n_aft": 2
    },
    "expected": {
-    "lateral_force_kn": 3121.5,
-    "yaw_moment_kn_m": 48350.0,
-    "wind_force_kn": 661.5000000000001,
+    "lateral_force_kn": 3119.88,
+    "yaw_moment_kn_m": 48332.0,
+    "wind_force_kn": 659.88,
     "current_force_kn": 2460.0,
     "push_capacity_per_tug_tf": 40.0,
-    "push_required_forward_tf": 200.2382736884325,
+    "push_required_forward_tf": 200.14038093198664,
     "tugs_needed_forward": 6,
-    "utilisation_forward": 5.0059568422108125,
+    "utilisation_forward": 5.003509523299666,
     "status_forward": "fail",
-    "push_required_aft_tf": 118.0661421926278,
+    "push_required_aft_tf": 117.99884092257125,
     "tugs_needed_aft": 3,
-    "utilisation_aft": 1.4758267774078475,
+    "utilisation_aft": 1.4749855115321406,
     "status_aft": "fail",
     "tugs_needed_total": 9,
     "limiting_wind_speed_m_s": 0.0
@@ -363,21 +363,21 @@
     "n_aft": 2
    },
    "expected": {
-    "lateral_force_kn": 1668.9375000000002,
-    "yaw_moment_kn_m": 22050.000000000007,
-    "wind_force_kn": 1323.0000000000002,
+    "lateral_force_kn": 1665.6975,
+    "yaw_moment_kn_m": 21996.0,
+    "wind_force_kn": 1319.76,
     "current_force_kn": 345.9375,
     "push_capacity_per_tug_tf": 72.0,
-    "push_required_forward_tf": 92.44767312835788,
+    "push_required_forward_tf": 92.2621921161446,
     "tugs_needed_forward": 2,
-    "utilisation_forward": 0.6419977300580408,
+    "utilisation_forward": 0.6407096674732264,
     "status_forward": "pass",
-    "push_required_aft_tf": 77.73658959132727,
+    "push_required_aft_tf": 77.59168255053567,
     "tugs_needed_aft": 2,
-    "utilisation_aft": 0.5398374277175505,
+    "utilisation_aft": 0.5388311288231643,
     "status_aft": "pass",
     "tugs_needed_total": 4,
-    "limiting_wind_speed_m_s": 25.92809966119415
+    "limiting_wind_speed_m_s": 25.9599067878472
    }
   }
  ],

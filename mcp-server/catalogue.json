@@ -1587,8 +1587,14 @@
         }
       ],
       "method_references": [
-        "DNV-RP-H103 (April 2011), Modelling and analysis of marine operations: plate added mass, the λ three-dimensional correction and the perforation reduction; section numbers TO CONFIRM (replaced by DNV-RP-N103, 2017)",
-        "Rotational added-inertia polynomials: legacy workbook fit; published source not established"
+        "DNV-RP-H103 (April 2011) Table B-2, square rod parallel to flow (T1; L/D = 1000 point is a workbook extension)",
+        "DNV-RP-H103 (April 2011) Table B-2, rectangular plate normal to flow direction (T2)",
+        "DNV-RP-H103 (April 2011) Table A-2, rectangular plates, vertical motion (T3, VR = π/4 a² b)",
+        "DNV-RP-H103 (April 2011) 4.6.2.4 (CD >= 2.5) and 4.6.2.2 (CD two to three times CDS)",
+        "DNV-RP-H103 (April 2011) 4.6.3.3: three-dimensional correction λ",
+        "DNV-RP-H103 (April 2011) 4.6.4.1: perforation reduction of the heave added mass",
+        "DNV-RP-H103 was replaced by DNV-RP-N103 (2017); check the edition on the project basis",
+        "Rotational added-inertia polynomials: legacy workbook fit, not in Table A-2; published source not established"
       ],
       "status": "live",
       "version": "1.0.0",
@@ -2046,6 +2052,27 @@
         "digitalmodel.hydrodynamics.extreme_value.fit_gev",
         "digitalmodel.hydrodynamics.extreme_value.gev_return_level"
       ]
+    },
+    {
+      "name": "find_tool",
+      "title": "Find the Deckhand tool for a job",
+      "domain": "deckhand",
+      "purpose": "Up to 3 Deckhand tools for a job in plain words, ranked, with inputs and reason. Keyword scoring over the catalogue; no model call.",
+      "inputs": [
+        {
+          "name": "job",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "The job in plain language, for example: burst pressure of a subsea pipeline"
+        }
+      ],
+      "method_references": [
+        "mcp-server/catalogue.json (Deckhand tool catalogue of this release)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": []
     },
     {
       "name": "hole_stress_concentration",
@@ -4429,7 +4456,7 @@
       ],
       "method_references": [
         "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
-        "ISO 2533:1975 International Standard Atmosphere, sea-level air density 1.225 kg/m^3 (the default)"
+        "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
       ],
       "status": "live",
       "version": "1.0.0",
@@ -4645,6 +4672,41 @@
       "digitalmodel_source": [
         "digitalmodel.materials.weld_preheat.weld_preheat"
       ]
+    },
+    {
+      "name": "write_report",
+      "title": "One-page calculation report from earlier Deckhand results",
+      "domain": "deckhand",
+      "purpose": "Markdown and print-ready HTML report from earlier Deckhand results: answer, inputs, method, references, warnings, assumptions and a blank review block. Each result is recomputed; an edited result is refused. Stores nothing.",
+      "inputs": [
+        {
+          "name": "results",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Whole result objects of earlier Deckhand calls, unchanged, one per step in report order (1 to 8)"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "description": "Report title typed by the user (optional)"
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "description": "Project label typed by the user (optional)"
+        }
+      ],
+      "method_references": [
+        "The method references of each step, listed in the report"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": []
     }
   ]
 }

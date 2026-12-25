@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2026-12-25",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/vortex-induced-vibration-screening-risers-free-spans.html",
     "articleSection": "Energy Street · Offshore engineering",
-    "wordCount": "2535"
+    "wordCount": "2616"
 }
     </script>
 
@@ -448,7 +448,8 @@ rootPath: "../"
 <ul>
 <li><a href="#profile">Table 2</a> and the mode ranges in <a href="#modes">Table 4</a> can be checked with the Python standard library.
 <ul>
-<li>The script uses full precision for frequency comparisons. It prints reduced velocities at each station and the two cross-flow boundaries for mode 10.</li>
+<li>The script uses full precision for frequency comparisons. It prints reduced velocities at each station and the two cross-flow boundaries for mode 10, in depth order.</li>
+<li>The crossing test includes both ends of each segment and keeps each depth once, so a profile that only touches an edge, or reverses on it, reports that depth once. A segment with no change in speed is skipped.</li>
 <li>It also prints the first and last candidate modes in each direction and the last mode checked.</li>
 </ul></li>
 </ul>
@@ -470,12 +471,15 @@ def vr(n, u):
 for z, u in profile:
     print(z, round(vr(10, u), 2), round(vr(20, u), 2))
 
+hits = set()
 for (z0, u0), (z1, u1) in zip(profile, profile[1:]):
     a, b = vr(10, u0), vr(10, u1)
     for edge in (8, 4):
-        if min(a, b) &lt;= edge &lt; max(a, b):
+        if a != b and min(a, b) &lt;= edge &lt;= max(a, b):
             z = z0 + (z1 - z0)*(edge - a)/(b - a)
-            print("Mode 10, edge", edge, round(z), "m")
+            hits.add((round(z, 6), edge))
+for z, edge in sorted(hits):
+    print("Mode 10, edge", edge, round(z), "m")
 
 speeds = [u for z, u in profile]
 il, cf = [], []
@@ -511,7 +515,7 @@ print("Last mode checked", n)</code></pre>
 
 <section class="appendix" aria-labelledby="sA"><h2 id="sA">Appendix A. Revision history</h2>
 <p>r1.0, 15 December 2026. Initial calculation for a tensioned riser and a pinned free span.</p>
-<p>r1.1, 25 December 2026. Labelled 1 to 3.5 and 4 to 8 as the workflow’s lock-in bands and added the DNV-RP-C205 riser ranges, their crossing depths and mode count. Stated the onset factors.</p>
+<p>r1.1, 25 December 2026. Labelled 1 to 3.5 and 4 to 8 as the workflow’s lock-in bands and added the DNV-RP-C205 riser ranges, their crossing depths and mode count. Stated the onset factors. The script now reports an edge touched at a station once, and Table B1 no longer points to the free-span demonstration for Table 3.</p>
 </section>
 
 <section class="appendix" aria-labelledby="sB"><h2 id="sB">Appendix B. Calculation inputs and tools</h2>
@@ -535,7 +539,7 @@ print("Last mode checked", n)</code></pre>
 <li>Set <code>mass_ratio</code> to <i>m</i> / (ρ<sub>w</sub>π<i>D</i>²/4). Remove <code>unit_modal_stress_MPa</code> because it belongs to a different pipe.</li>
 <li>The workflow <a href="#ref1">[1]</a> reports <code>escalate</code>.</li>
 </ul></td></tr>
-<tr><th scope="row">Free-span onset</th><td>Pass the wet mass and frequencies from <code>SpanNaturalFrequency</code> to <code>SpanOnsetScreening</code> <a href="#ref3">[3]</a>. Vary span length and gap in the <a href="../demos/freespan.html">free-span demonstration</a>.</td></tr>
+<tr><th scope="row">Free-span onset</th><td>Pass the wet mass and frequencies from <code>SpanNaturalFrequency</code> to <code>SpanOnsetScreening</code> <a href="#ref3">[3]</a>. The <a href="../demos/freespan.html">free-span demonstration</a> cannot reproduce Table 3: it has no gap control, uses other onset thresholds and its results are withdrawn until it is regenerated.</td></tr>
 </tbody></table></div>
 </section>
 

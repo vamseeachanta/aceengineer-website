@@ -1,0 +1,373 @@
+{
+ "tool": "static_dynamic_joint_rotation",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "69cf8e376813194c8f80fa7e0feb7f9c108bcc7a",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.riser.flex_joint_profile.static_dynamic_joint_rotation"
+ ],
+ "outputs": {
+  "k_riser_knm_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "k_s_knm_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "theta_s_mod_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "m_s_knm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "theta_d_mod_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "k_d_knm_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "m_d_knm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "theta_fj_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "m_fj_knm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "k_sec_knm_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "pipe_rotation_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "theta_total_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "profile_k_sj_knm_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "profile_m_0_knm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "profile_theta_fj_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "profile_m_l_knm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  },
+  "profile_phi_0_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic, the same fixed-point iteration and the same secant shooting solve in both engines, converged to 1e-9 deg; differences come from operation order and unit conversion only"
+  }
+ },
+ "cases": [
+  {
+   "label": "golden case 4 with the 24 kNm/deg pre-run (the tool example)",
+   "arguments": {
+    "od_m": 0.254,
+    "wt_m": 0.02,
+    "wt_top_m": 0.035,
+    "l1_m": 0.3,
+    "l_m": 3,
+    "taper_k_per_m": 0,
+    "e_gpa": 207,
+    "tension_kn": 1500,
+    "k_0_knm_deg": 40,
+    "theta_s_deg": 5,
+    "theta_d_deg": 3,
+    "table_deg": [
+     0.02,
+     0.05,
+     0.1,
+     0.2,
+     0.5,
+     1,
+     2,
+     3,
+     4,
+     6,
+     8,
+     10,
+     12,
+     15
+    ],
+    "table_knm_deg": [
+     81.2252,
+     61.7034,
+     50.1187,
+     40.7091,
+     30.9249,
+     25.1189,
+     20.4029,
+     18.0661,
+     16.5723,
+     14.6742,
+     13.4609,
+     12.5893,
+     11.9192,
+     11.1474
+    ],
+    "k_pre_knm_deg": 24
+   },
+   "expected": {
+    "k_riser_knm_deg": 117.41494553309093,
+    "k_s_knm_deg": 11.147399999999998,
+    "theta_s_mod_deg": 6.122124829022102,
+    "m_s_knm": 68.24577431904096,
+    "theta_d_mod_deg": 3.5052149604169616,
+    "k_d_knm_deg": 17.31140989212914,
+    "m_d_knm": 60.68021293980124,
+    "theta_fj_deg": 9.627339789439064,
+    "m_fj_knm": 128.9259872588422,
+    "k_sec_knm_deg": 13.391652323341761,
+    "pipe_rotation_deg": 1.098037278589097,
+    "theta_total_deg": 10.725377068028163,
+    "profile_k_sj_knm_deg": 117.41809476358739,
+    "profile_m_0_knm": 128.9263412688933,
+    "profile_theta_fj_deg": 9.627366224567647,
+    "profile_m_l_knm": 61.131934536518564,
+    "profile_phi_0_deg": 1.0980108434605151
+   }
+  },
+  {
+   "label": "golden case 5 with the 77 kNm/deg pre-run",
+   "arguments": {
+    "od_m": 0.324,
+    "wt_m": 0.025,
+    "wt_top_m": 0.045,
+    "l1_m": 0.5,
+    "l_m": 4,
+    "taper_k_per_m": 0.001,
+    "e_gpa": 207,
+    "tension_kn": 2500,
+    "k_0_knm_deg": 60,
+    "theta_s_deg": 8,
+    "theta_d_deg": 2,
+    "table_deg": [
+     0.02,
+     0.05,
+     0.1,
+     0.2,
+     0.5,
+     1,
+     2,
+     3,
+     4,
+     6,
+     8,
+     10,
+     12,
+     15
+    ],
+    "table_knm_deg": [
+     126.1345,
+     100.311,
+     84.3512,
+     70.9306,
+     56.409,
+     47.4342,
+     39.8872,
+     36.0422,
+     33.541,
+     30.3077,
+     28.2045,
+     26.6742,
+     25.4857,
+     24.1029
+    ],
+    "k_pre_knm_deg": 77
+   },
+   "expected": {
+    "k_riser_knm_deg": 243.97610088949853,
+    "k_s_knm_deg": 24.1029,
+    "theta_s_mod_deg": 9.07123944451872,
+    "m_s_knm": 218.64317720729028,
+    "theta_d_mod_deg": 2.1459500386367623,
+    "k_d_knm_deg": 39.32602210144165,
+    "m_d_knm": 84.39167864801888,
+    "theta_fj_deg": 11.217189483155483,
+    "m_fj_knm": 303.03485585530916,
+    "k_sec_knm_deg": 27.01522126468199,
+    "pipe_rotation_deg": 1.2420677875844877,
+    "theta_total_deg": 12.45925727073997,
+    "profile_k_sj_knm_deg": 243.99269205752597,
+    "profile_m_0_knm": 303.03691008412534,
+    "profile_theta_fj_deg": 11.217265522836806,
+    "profile_m_l_knm": 135.72677260172378,
+    "profile_phi_0_deg": 1.241991747903165
+   }
+  },
+  {
+   "label": "golden case 4, default pre-run at k_0",
+   "arguments": {
+    "od_m": 0.254,
+    "wt_m": 0.02,
+    "wt_top_m": 0.035,
+    "l1_m": 0.3,
+    "l_m": 3,
+    "taper_k_per_m": 0,
+    "e_gpa": 207,
+    "tension_kn": 1500,
+    "k_0_knm_deg": 40,
+    "theta_s_deg": 5,
+    "theta_d_deg": 3,
+    "table_deg": [
+     0.02,
+     0.05,
+     0.1,
+     0.2,
+     0.5,
+     1,
+     2,
+     3,
+     4,
+     6,
+     8,
+     10,
+     12,
+     15
+    ],
+    "table_knm_deg": [
+     81.2252,
+     61.7034,
+     50.1187,
+     40.7091,
+     30.9249,
+     25.1189,
+     20.4029,
+     18.0661,
+     16.5723,
+     14.6742,
+     13.4609,
+     12.5893,
+     11.9192,
+     11.1474
+    ]
+   },
+   "expected": {
+    "k_riser_knm_deg": 117.40821848679865,
+    "k_s_knm_deg": 11.147399999999998,
+    "theta_s_mod_deg": 6.122183547464433,
+    "m_s_knm": 68.246428877005,
+    "theta_d_mod_deg": 3.5052412078110367,
+    "k_d_knm_deg": 17.31137068377187,
+    "m_d_knm": 60.68052988444908,
+    "theta_fj_deg": 9.627424755275468,
+    "m_fj_knm": 128.9269587614541,
+    "k_sec_knm_deg": 13.391635046621055,
+    "pipe_rotation_deg": 1.098108466537635,
+    "theta_total_deg": 10.725533221813105,
+    "profile_k_sj_knm_deg": 117.41809470281689,
+    "profile_m_0_knm": 128.9280690334284,
+    "profile_theta_fj_deg": 9.627507663148206,
+    "profile_m_l_knm": 61.13275380951119,
+    "profile_phi_0_deg": 1.0980255586648977
+   }
+  },
+  {
+   "label": "made up: case 5 geometry, 4 deg static and 6 deg dynamic",
+   "arguments": {
+    "od_m": 0.324,
+    "wt_m": 0.025,
+    "wt_top_m": 0.045,
+    "l1_m": 0.5,
+    "l_m": 4,
+    "taper_k_per_m": 0.001,
+    "e_gpa": 207,
+    "tension_kn": 2500,
+    "k_0_knm_deg": 60,
+    "theta_s_deg": 4,
+    "theta_d_deg": 6,
+    "table_deg": [
+     0.02,
+     0.05,
+     0.1,
+     0.2,
+     0.5,
+     1,
+     2,
+     3,
+     4,
+     6,
+     8,
+     10,
+     12,
+     15
+    ],
+    "table_knm_deg": [
+     126.1345,
+     100.311,
+     84.3512,
+     70.9306,
+     56.409,
+     47.4342,
+     39.8872,
+     36.0422,
+     33.541,
+     30.3077,
+     28.2045,
+     26.6742,
+     25.4857,
+     24.1029
+    ]
+   },
+   "expected": {
+    "k_riser_knm_deg": 243.98342296807346,
+    "k_s_knm_deg": 24.1029,
+    "theta_s_mod_deg": 4.535605093203879,
+    "m_s_knm": 109.32123600098379,
+    "theta_d_mod_deg": 6.666542235244369,
+    "k_d_knm_deg": 29.606764185417024,
+    "m_d_knm": 197.3747438910029,
+    "theta_fj_deg": 11.202147328448246,
+    "m_fj_knm": 306.6959798919867,
+    "k_sec_knm_deg": 27.378320504062774,
+    "pipe_rotation_deg": 1.2570361386073328,
+    "theta_total_deg": 12.45918346705558,
+    "profile_k_sj_knm_deg": 243.9925443919653,
+    "profile_m_0_knm": 306.69713668055107,
+    "profile_theta_fj_deg": 11.202189580439713,
+    "profile_m_l_knm": 137.36623692341536,
+    "profile_phi_0_deg": 1.2569938866158674
+   }
+  }
+ ],
+ "not_compared": "the inputs echoed by the envelope; warnings, assumptions, method and references (text the tool writes)."
+}

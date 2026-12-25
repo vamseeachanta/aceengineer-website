@@ -130,3 +130,14 @@ test('series label, series map and part numbers match the published series', () 
   // Every "Part N" the page names exists in the published series.
   for (const m of doc.body.textContent.matchAll(/\bPart (\d+)\b/g)) expect(road.has(Number(m[1]))).toBe(true);
 });
+
+test('Woodfibre currency is marked assumed, not stated as fact', () => {
+  const ref = doc.getElementById('ref-52').textContent;
+  expect(ref).not.toMatch(/owner's statement/);
+  expect(ref).toContain('Currency not stated; assumed US dollars');
+  expect(ref).toContain('US$');
+  expect(doc.querySelector('a[href="https://www.enbridge.com/media-center/news/details?id=123859"]')).not.toBeNull();
+  const body = doc.body.textContent;
+  expect(body).toContain('the source gives no currency, and US dollars are assumed');
+  expect(body).toContain('fixed-price (lump-sum) EPC contract');
+});

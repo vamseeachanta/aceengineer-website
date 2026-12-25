@@ -4100,14 +4100,14 @@
       "name": "spudcan_clay_crust_punch_through",
       "title": "Spudcan punch-through, stiff clay over soft clay",
       "domain": "geotechnical",
-      "purpose": "Spudcan punch-through flag and peak (kN), stiff clay crust over soft clay, two-factor spread, static.",
+      "purpose": "Spudcan punch-through flag, peak kN, stiff clay crust over soft clay, two-factor spread.",
       "inputs": [
         {
           "name": "diameter_m",
           "type": "number",
           "unit": "m",
           "required": true,
-          "description": "Spudcan [m]"
+          "description": "[m]"
         },
         {
           "name": "crust_thickness_m",
@@ -4121,35 +4121,35 @@
           "type": "number",
           "unit": "kPa",
           "required": true,
-          "description": "Measured crust su [kPa]"
+          "description": "Crust su [kPa]"
         },
         {
           "name": "su_soft_kpa",
           "type": "number",
           "unit": "kPa",
           "required": true,
-          "description": "Soft clay su [kPa]"
+          "description": "Soft su [kPa]"
         },
         {
           "name": "soft_bottom_m",
           "type": "number",
           "unit": "m",
           "required": true,
-          "description": "Soft clay base [m]"
+          "description": "Soft base [m]"
         },
         {
           "name": "crust_weight_kn_m3",
           "type": "number",
           "unit": "kN/m3",
           "required": true,
-          "description": "Submerged [kN/m3]"
+          "description": "Buoyant [kN/m3]"
         },
         {
           "name": "soft_weight_kn_m3",
           "type": "number",
           "unit": "kN/m3",
           "required": true,
-          "description": "Submerged [kN/m3]"
+          "description": "Buoyant [kN/m3]"
         },
         {
           "name": "preload_kn",
@@ -4161,14 +4161,21 @@
         {
           "name": "crust_cone_factor",
           "type": "number",
-          "unit": null,
+          "unit": "-",
           "required": false,
-          "description": "On crust su [-]; off if omitted"
+          "description": "On crust su [-]"
+        },
+        {
+          "name": "soft_gradient_kpa_m",
+          "type": "number",
+          "unit": "kPa/m",
+          "required": false,
+          "description": "[kPa/m]"
         }
       ],
       "method_references": [
         "Theoretical Study on the Effect of a Weak Layer on the Vertical Bearing Capacity of Spudcans in Clay (2015), equation 6: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-19.pdf",
-        "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor (as inherited by digitalmodel spudcan.LayeredProfile)"
+        "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)"
       ],
       "status": "live",
       "version": "1.0.0",

@@ -11,6 +11,7 @@ module.exports = {
     soft_weight_kn_m3: ['Soft clay submerged unit weight', "γ'_b", 'kN/m³'],
     preload_kn: ['Leg preload', 'V_p', 'kN'],
     crust_cone_factor: ['Thin-crust cone factor on the crust strength', 'f_c', '—'],
+    soft_gradient_kpa_m: ['Soft clay strength gradient below the crust', 'k', 'kPa/m'],
     governing_method: ['Governing general-shear factor', 'N', '—'],
     peak_reaction_kn: ['Governing peak reaction in the clay crust', 'V_peak', 'kN'],
     peak_reaction_depth_m: ['Depth of the governing peak in the clay crust', 'z_peak', 'm'],

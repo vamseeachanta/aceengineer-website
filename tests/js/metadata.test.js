@@ -433,6 +433,31 @@ describe('offshore wind part 0, geotechnics', () => {
     expect(text).not.toMatch(/No MCP tool yet covers a geotechnical/);
     expect(text).toContain('pile_axial_capacity_clay');
   });
+
+  test('states the uncapped clay gain from the Table 3 cells', () => {
+    const doc = documents.get(page);
+    const clay = Array.from(doc.querySelectorAll('#table-3 tbody tr'), row =>
+      Array.from(row.cells, cell => cell.textContent.trim())).filter(row => row[0] === 'Clay');
+    const num = s => Number(s.replace(/,/g, ''));
+    const capped = clay.find(r => r[1] === 'groundhog, alpha capped at 1.0');
+    const uncapped = clay.find(r => r[1].startsWith('groundhog 0.15.0'));
+    const gain = col => ((num(uncapped[col]) / num(capped[col]) - 1) * 100).toFixed(0);
+    expect(uncapped[5]).toBe(`+${gain(4)}%`);
+    const s5 = doc.querySelector('[aria-labelledby="s5"]').textContent;
+    expect(s5).toContain(`${gain(2)}% more shaft capacity and ${gain(4)}% more total capacity`);
+  });
+
+  test('names every geotechnical Deckhand tool in the catalogue', () => {
+    const { loadTools, numberWord } = require('../../mcp-server/catalog');
+    const geo = /^(pile_|lateral_pile|mudmat_|spudcan_|pipe_embedment|suction_|anchor_capacity|caisson)/;
+    const names = loadTools().map(t => t.name).filter(n => geo.test(n));
+    const text = documents.get(page).querySelector('article').textContent;
+    const sentence = text.match(/As of 25 December 2026, (\w+) Deckhand tools cover geotechnical screens:[^.]*\./);
+    expect(sentence).not.toBeNull();
+    expect(sentence[1]).toBe(numberWord(names.length));
+    names.forEach(name => expect(sentence[0]).toContain(name));
+    expect(text).not.toMatch(/p-y curves[^.]*not yet covered/);
+  });
 });
 
 test('source metadata meets the required coverage floors', () => {

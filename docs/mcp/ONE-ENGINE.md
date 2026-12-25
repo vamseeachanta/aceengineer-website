@@ -45,13 +45,20 @@ per cold start, no overlapping calls, responses of about 4 KB.
   memory 2.78 GB-h x $0.0106 = $0.03; invocations 0.1M x $0.60 = $0.06 [V2].
   About $0.45, inside the $20 included credit of Pro [V3]. Cold starts are
   not counted; memory is billed while a request is in flight [V2].
-- (c) Cloud Run, request billing: $0 typical. Worst case, every call cold:
+- (c) Cloud Run, request billing: $0 typical. Every call cold, boost off:
   100,000 x 5.1 s = 510,000 vCPU-s, so
   (510,000 - 180,000) x $0.000024 + (510,000 - 360,000) x $0.0000025 = $8.30
-  [G1]. This leaves out startup CPU boost; whether boost time is billed was
-  not confirmed on [G1]. One instance kept warm instead costs
-  (2,592,000 - 240,000) x $0.000018 + (2,592,000 - 450,000) x $0.0000025
-  = $47.70, about $48.
+  [G1]. This assumes startup CPU boost off. With boost on, Google bills the
+  boosted CPU (2 vCPU at a 1 vCPU limit) for start-up and the 10 s after it
+  [G4]. Start-up only: 100,000 x (5 x 2 + 0.1) = 1,010,000 vCPU-s, so
+  (1,010,000 - 180,000) x $0.000024 + $0.375 memory = about $20. Including the
+  10 s after start: 100,000 x 15 x 2 = 3,000,000 vCPU-s, so
+  (3,000,000 - 180,000) x $0.000024 + $0.375 = about $68, with memory taken
+  as in the boost-off case. The every-call-cold month is therefore about $20
+  to $68 with boost on. One instance kept warm
+  instead, on instance billing, costs
+  (2,592,000 - 240,000) x $0.000018 + (2,592,000 - 450,000) x $0.000002
+  = $46.62, about $47 [G1].
 
 ## Drift check of 16 Dec 2026, and what changed since
 
@@ -76,7 +83,9 @@ of that day:
    adapters compare.
 3. **decline_and_eur `r_squared`.** digitalmodel returned a fixed 0.8 for
    harmonic and hyperbolic fits; the port returns null. Rates, volumes and
-   EUR agreed.
+   EUR agreed. Fixed in digitalmodel by
+   [#4814](https://github.com/vamseeachanta/digitalmodel/pull/4814) (merged
+   18 Dec): `r_squared` is now computed from the fit residuals.
 4. **Guards only in the port.** Line shorter than the suspended arc in the
    catenary, and D = 2t in burst. The S-N low-cycle case is no longer a
    refusal: since [#453](https://github.com/vamseeachanta/aceengineer-website/pull/453)
@@ -85,7 +94,7 @@ of that day:
 
 ## Sources
 
-V1, V2, V3, G1 and G2 were read on 25 Dec 2026. G3 was read on 16 Dec 2026 and not re-read (assumed unchanged).
+All sources were read on 25 Dec 2026.
 
 - [V1] Vercel Functions limitations: https://vercel.com/docs/functions/limitations
 - [V2] Vercel Functions usage and pricing: https://vercel.com/docs/functions/usage-and-pricing
@@ -93,3 +102,4 @@ V1, V2, V3, G1 and G2 were read on 25 Dec 2026. G3 was read on 16 Dec 2026 and n
 - [G1] Cloud Run pricing: https://cloud.google.com/run/pricing
 - [G2] Cloud Run quotas: https://docs.cloud.google.com/run/quotas
 - [G3] Google Cloud free tier: https://docs.cloud.google.com/free/docs/free-cloud-features
+- [G4] Cloud Run CPU limits and startup CPU boost: https://docs.cloud.google.com/run/docs/configuring/services/cpu

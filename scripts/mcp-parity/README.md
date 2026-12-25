@@ -25,6 +25,8 @@ Tools ported from [worldenergydata](https://github.com/vamseeachanta/worldenergy
 `cases-worldenergydata.json`, `generate_worldenergydata.py` and
 `tests/parity/mcp-parity-worldenergydata.json` with the same rules and the same comparison.
 The command to regenerate them is in the script.
+Tools ported from [assethold](https://github.com/vamseeachanta/assethold) (`portedPackage: 'assethold'`)
+use `cases-assethold.json`, `generate_assethold.py` and `tests/parity/mcp-parity-assethold.json` in the same way.
 
 ## Rules
 

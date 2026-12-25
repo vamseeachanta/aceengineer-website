@@ -1,0 +1,200 @@
+{
+ "tool": "gas_well_flowing_bhp",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "e0161057e85cc044c559e530e0b22702a069544b",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.production_engineering.gas_well_bhp.gas_bhp_average_tz",
+  "digitalmodel.production_engineering.gas_well_bhp.gas_bhp_cullender_smith"
+ ],
+ "outputs": {
+  "pwf_atz_psia": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "pwf_cs_psia": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "pmf_cs_psia": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "ppc_psia": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "tpc_r": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "f_moody": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "t_avg_r": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "z_avg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "i_hf": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "i_mf": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "i_wf": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "z_wf": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "the tool example: digitalmodel #7836 golden case 1 (synthetic), vertical 8000 ft of 2.441 in tubing, 1000 psia, 3 MMscf/d",
+   "arguments": {
+    "gas_sg": 0.65,
+    "tubing_id_in": 2.441,
+    "rel_roughness": 0.0007,
+    "md_ft": 8000,
+    "inclination_deg": 0,
+    "whp_psia": 1000,
+    "wht_f": 120,
+    "bht_f": 180,
+    "rate_mmscfd": 3
+   },
+   "expected": {
+    "pwf_atz_psia": 1261.6202136832158,
+    "pwf_cs_psia": 1261.2009364843957,
+    "pmf_cs_psia": 1128.6352372862325,
+    "ppc_psia": 670.90625,
+    "tpc_r": 373.96875,
+    "f_moody": 0.018028123633461273,
+    "t_avg_r": 610.0,
+    "z_avg": 0.8889229504475958,
+    "s": 0.3596173672719078,
+    "i_hf": 384.9205285904531,
+    "i_mf": 373.03663817959495,
+    "i_wf": 362.44773364204775,
+    "z_wf": 0.9003023671618826
+   }
+  },
+  {
+   "label": "digitalmodel #7836 golden case 2 (synthetic), 20 deg from vertical, 12000 ft of 1.995 in tubing, 1500 psia, 5 MMscf/d",
+   "arguments": {
+    "gas_sg": 0.7,
+    "tubing_id_in": 1.995,
+    "rel_roughness": 0.0005,
+    "md_ft": 12000,
+    "inclination_deg": 20,
+    "whp_psia": 1500,
+    "wht_f": 100,
+    "bht_f": 240,
+    "rate_mmscfd": 5
+   },
+   "expected": {
+    "pwf_atz_psia": 2431.817739494846,
+    "pwf_cs_psia": 2423.651165993754,
+    "pmf_cs_psia": 1959.1591289232183,
+    "ppc_psia": 669.125,
+    "tpc_r": 389.375,
+    "f_moody": 0.01669237292096495,
+    "t_avg_r": 630.0,
+    "z_avg": 0.830473027732984,
+    "s": 0.5657574595475249,
+    "i_hf": 172.63571337450787,
+    "i_mf": 170.3826218360155,
+    "i_wf": 168.69746443105677,
+    "z_wf": 0.8841009251740996
+   }
+  },
+  {
+   "label": "digitalmodel #7836 golden case 3 (synthetic), vertical 6000 ft of 2.992 in tubing, 500 psia, 1.5 MMscf/d",
+   "arguments": {
+    "gas_sg": 0.6,
+    "tubing_id_in": 2.992,
+    "rel_roughness": 0.0004,
+    "md_ft": 6000,
+    "inclination_deg": 0,
+    "whp_psia": 500,
+    "wht_f": 80,
+    "bht_f": 160,
+    "rate_mmscfd": 1.5
+   },
+   "expected": {
+    "pwf_atz_psia": 572.860850163849,
+    "pwf_cs_psia": 572.9713960894389,
+    "pmf_cs_psia": 536.6716134156989,
+    "ppc_psia": 672.5,
+    "tpc_r": 358.5,
+    "f_moody": 0.015886759128767105,
+    "t_avg_r": 580.0,
+    "z_avg": 0.9449443615214688,
+    "s": 0.24631992122254387,
+    "i_hf": 915.3476910277827,
+    "i_mf": 925.3130738728211,
+    "i_wf": 934.2021911926842,
+    "z_wf": 0.954948892387489
+   }
+  },
+  {
+   "label": "golden case 1 shut in (zero rate): the static gas column",
+   "arguments": {
+    "gas_sg": 0.65,
+    "tubing_id_in": 2.441,
+    "rel_roughness": 0.0007,
+    "md_ft": 8000,
+    "inclination_deg": 0,
+    "whp_psia": 1000,
+    "wht_f": 120,
+    "bht_f": 180,
+    "rate_mmscfd": 0
+   },
+   "expected": {
+    "pwf_atz_psia": 1196.2974062794842,
+    "pwf_cs_psia": 1196.4466006200823,
+    "pmf_cs_psia": 1096.945916499692,
+    "ppc_psia": 670.90625,
+    "tpc_r": 373.96875,
+    "f_moody": 0.018028123633461273,
+    "t_avg_r": 610.0,
+    "z_avg": 0.8917866055908015,
+    "s": 0.3584625841467542,
+    "i_hf": 509.7431616472596,
+    "i_mf": 495.9722260700172,
+    "i_wf": 483.9205340858716,
+    "z_wf": 0.9046641843395246
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions and references (text the tool writes)."
+}

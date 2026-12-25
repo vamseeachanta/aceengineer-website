@@ -11,6 +11,11 @@
 //   flotation in water (DNV-RP-F109, Oct 2010, Sec. 3.2, Eq. 3.1): 1.1 / SG_pipe <= 1.00
 //   sinking (F109 Sec. 3.3): pass when SG_pipe < SG_soil, otherwise not established
 //   available download: pipe submerged weight + block overburden
+//   sand uplift resistance (DNV-RP-F110, Oct 2007, App. B.3), port of uplift_resistance.sand_uplift_spread, given a
+//   friction angle and only for one sand layer from below the springline to the top of the cover:
+//     Eq. (B.1) R = g H D + g D^2 (1/2 - pi/8) + f g (H + D/2)^2; Eq. (B.3) Rmax = (1 + f Hc/D) g Hc D, Hc = H + D/2
+//     f by K0 (B.5), KP (B.6, roughness r), lower bound (B.8), upper bound fLB + 0.38 (B.10), mean fLB + 0.19 (B.9),
+//     Schaminee lower bound 1.4 (tan phi - 0.5) (B.7); the lowest resistance governs (lower-tail f is unfavourable)
 // The engine's berm above the seabed is not offered here (the stack must stay in the trench); berm is always none.
 // The tool returns the quantities as a list of { item, volume_m3 } in the engine's order; the engine returns a map.
 
@@ -23,11 +28,16 @@ const FINE = ['silt', 'clay'];
 const RESERVED = ['trench', 'bedding', 'pipe', 'open trench'];
 const MAX_LAYERS = 8;
 const LENGTH = 1000.0;
-// digitalmodel main holding buried_pipe_cover_screen after digitalmodel #7749.
-const DIGITALMODEL_REVISION = 'bfbace6274bf618d4352494183a1779aedadf56b';
+// digitalmodel main holding buried_pipe_cover_screen after digitalmodel #7808 (F110 App. B.3 sand uplift).
+const DIGITALMODEL_REVISION = 'e0161057e85cc044c559e530e0b22702a069544b';
 // cover_screen.F109 and F109_GAMMA_W: edition label and the Sec. 3.2 water flotation factor.
 const F109 = 'DNV-RP-F109 (October 2010)';
 const F109_GAMMA_W = 1.1;
+// uplift_resistance.F110, F_RANGE, F_MEAN_OFFSET and MOBILISATION_FRACTION.
+const F110 = 'DNV-RP-F110 (October 2007)';
+const F_RANGE = 0.38;
+const F_MEAN_OFFSET = 0.19;
+const MOBILISATION_FRACTION = [0.005, 0.010];
 
 // buried_pipe_cover_screen refuses these below zero, or at zero for POSITIVE (_finite_positive), and an empty stack;
 // checked in crossCheck, not in the schema, to keep the tool list short.
@@ -65,6 +75,8 @@ const inputSchema = {
     layers: { type: 'array', items: layerSchema },
     flotation_safety_factor: { type: 'number', description: '[-]' },
     required_download_n_per_m: { type: 'number', description: '[N/m]' },
+    uplift_friction_angle_deg: { type: 'number', description: '[deg] sand friction angle for the F110 uplift term' },
+    uplift_roughness: { type: 'number', description: '[-] KP-model roughness r, -1 to 0' },
   },
 };
 
@@ -108,11 +120,88 @@ function crossCheck(a) {
   if (top < crown) {
     return `layers: cover stack top ${top.toFixed(3)} m is below the pipe crown ${crown.toFixed(3)} m: pipe not covered`;
   }
+  const phi = a.uplift_friction_angle_deg;
+  if (phi !== undefined && !(phi > 0 && phi < 90)) {
+    return `uplift_friction_angle_deg: must lie between 0 and 90, got ${phi}`;
+  }
+  const r = a.uplift_roughness;
+  if (r !== undefined && !(r >= -1 && r <= 0)) return `uplift_roughness: must lie between -1 and 0, got ${r}`;
   if (top > a.trench_depth_m + 1e-12) {
     return `layers: cover stack top ${top.toFixed(3)} m is above the seabed at ${a.trench_depth_m.toFixed(3)} m: `
       + 'a berm is not offered by this tool';
   }
   return null;
+}
+
+// uplift_resistance._flb: F110 Eq. (B.8).
+const fLowerBound = phi => (phi <= 30.0 ? 0.1 : phi <= 45.0 ? 0.1 + (phi - 30.0) / 30.0 : 0.6);
+
+// uplift_resistance.sand_uplift_factors, in the engine's key order.
+function sandUpliftFactors(phi, roughness) {
+  const t = Math.tan(phi * Math.PI / 180);
+  const flb = fLowerBound(phi);
+  const out = {
+    k0: { status: 'established', value: (1.0 - Math.sin(phi * Math.PI / 180)) * t, basis: `${F110} App. B.3.3, Eq. (B.5)` },
+    lower_bound: { status: 'established', value: flb, basis: `${F110} App. B.3.3, Eq. (B.8)` },
+    upper_bound: { status: 'established', value: flb + F_RANGE, basis: `${F110} App. B.3.3, fUB = fLB + 0.38, Eq. (B.10)` },
+    schaminee_lower_bound: { status: 'established', value: 1.4 * (t - 0.5),
+      basis: `Schaminee et al. (1990), as quoted in ${F110} App. B.3.3, Eq. (B.7)` },
+  };
+  out.kp = roughness === undefined
+    ? { status: 'not established', basis: `${F110} App. B.3.3, Eq. (B.6)`,
+      reason: 'no roughness r supplied (Table B-1 uses -1.00 and -0.97)' }
+    : { status: 'established', value: t / (Math.sqrt(1.0 + t * t) - t * Math.sqrt(1.0 + roughness)) ** 2,
+      roughness, basis: `${F110} App. B.3.3, Eq. (B.6)` };
+  out.mean = phi >= 30.0 && phi <= 45.0
+    ? { status: 'established', value: flb + F_MEAN_OFFSET, basis: `${F110} App. B.3.3, Eq. (B.9)` }
+    : { status: 'not established', basis: `${F110} App. B.3.3, Eq. (B.9)`,
+      reason: 'Eq. (B.9) holds for 30 <= phi <= 45 deg only' };
+  if (phi > 40.0) {
+    out.schaminee_lower_bound.note = 'F110 assesses Eq. (B.7) may give too large values above about 40 deg';
+  }
+  return out;
+}
+
+// uplift_resistance.sand_uplift_resistance: Eq. (B.1) and (B.3) for one f.
+function sandUpliftResistance(d, h, g, f) {
+  const hc = h + d / 2.0;
+  const weight = g * h * d + g * d * d * (0.5 - Math.PI / 8.0);
+  const shear = f * g * hc * hc;
+  return {
+    weight_term_n_per_m: weight,
+    shear_term_n_per_m: shear,
+    eq_b1_n_per_m: weight + shear,
+    eq_b3_n_per_m: (1.0 + f * hc / d) * g * hc * d,
+    mobilisation_displacement_m: [MOBILISATION_FRACTION[0] * h, MOBILISATION_FRACTION[1] * h],
+    basis: `${F110} App. B.3.2 Eq. (B.1), App. B.3.3 Eq. (B.3)`,
+  };
+}
+
+// uplift_resistance.sand_uplift_spread: every f model and the spread between them.
+function sandUpliftSpread(d, h, g, phi, roughness) {
+  const models = {};
+  for (const [name, fac] of Object.entries(sandUpliftFactors(phi, roughness))) {
+    let entry = { ...fac };
+    if (fac.status === 'established') {
+      entry = fac.value < 0.0
+        ? { ...entry, status: 'not established', reason: 'negative f: the model is outside its range at this angle' }
+        : { ...entry, ...sandUpliftResistance(d, h, g, fac.value) };
+    }
+    models[name] = entry;
+  }
+  const ok = Object.entries(models).filter(([, v]) => v.status === 'established');
+  let gov = ok[0];
+  for (const m of ok) if (m[1].eq_b1_n_per_m < gov[1].eq_b1_n_per_m) gov = m;
+  const hi = Math.max(...ok.map(([, v]) => v.eq_b1_n_per_m));
+  const lo = gov[1].eq_b1_n_per_m;
+  return {
+    friction_angle_deg: phi,
+    models,
+    governing: { model: gov[0], uplift_factor: gov[1].value, eq_b1_n_per_m: lo,
+      reason: 'lower-tail f is unfavourable for uplift (F110 App. B.3.3)' },
+    max_over_min: hi / lo,
+    safety_factor: 'none applied; F110 Sec. 8.3 gamma_UR is not part of this screen',
+  };
 }
 
 function compute(a) {
@@ -194,6 +283,22 @@ function compute(a) {
       : { ...liquefied, required_ratio: sf, status: ratio >= sf ? 'pass' : 'fail' };
   }
 
+  // The berm is always none here, so the engine's berm condition drops out.
+  const top = parsed[parsed.length - 1];
+  let uplift;
+  if (a.uplift_friction_angle_deg === undefined) {
+    uplift = { status: 'not established',
+      reason: 'no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only '
+        + '(DNV-RP-F110, October 2007, App. B.3)' };
+  } else if (springline === null || springline[0] !== top[0] || top[1] !== 'sand') {
+    uplift = { status: 'not established',
+      reason: 'the DNV-RP-F110 App. B.3 sand model is applied to one sand layer from below the springline to the '
+        + 'top of the cover, without a berm; layered covers are not established' };
+  } else {
+    uplift = { ...sandUpliftSpread(d, cover, top[4], a.uplift_friction_angle_deg, a.uplift_roughness),
+      status: 'established', layer: top[0] };
+  }
+
   const available = wSub + overburden;
   const download = a.required_download_n_per_m === undefined
     ? { available_n_per_m: available, status: 'not established', reason: 'no required download supplied' }
@@ -210,9 +315,7 @@ function compute(a) {
       liquefied_backfill: liquefied,
       vertical_stability_in_water: inWater,
       sinking,
-      uplift_shear_resistance: { status: 'not established',
-        reason: 'the shear term of the vertical slip model (uplift factor, DNV-RP-F110 2007 Sec. 8.3, TO CONFIRM) '
-          + 'has not been checked against public sources; the overburden is the zero-shear term only' },
+      uplift_shear_resistance: uplift,
       download,
     },
     method: 'Nominal trapezoidal trench and cover stack per km; overburden of the vertical soil block of pipe width '
@@ -221,18 +324,24 @@ function compute(a) {
       + 'the DNV-RP-F109 Sec. 3.3 minimum of 1.00; flotation in water by F109 Sec. 3.2, Eq. (3.1), gamma_W / s_g '
       + '<= 1.00 with gamma_W = 1.1; sinking passes (F109 Sec. 3.3) for a pipe lighter than the saturated '
       + 'springline layer and is not established otherwise; available '
-      + 'download, pipe submerged weight plus block overburden, against a demand the caller gives.',
+      + 'download, pipe submerged weight plus block overburden, against a demand the caller gives; with a friction '
+      + 'angle, the DNV-RP-F110 (October 2007) App. B.3 sand uplift resistance, Eq. (B.1) and (B.3), for every '
+      + 'uplift factor model (Eq. (B.5) to (B.10)), the lowest governing, for one sand layer from below the '
+      + 'springline to the top of the cover; no gamma_UR factor is applied.',
     references: [
       'Trapezoidal trench and circular segment areas, closed form',
       'Archimedes: specific gravity of saturated soil (gamma\' + rho_w g)/(rho_w g)',
       'DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), '
         + 'flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil',
+      'DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, '
+        + 'Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7)',
     ],
     citations: [{
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: DIGITALMODEL_REVISION,
       section: 'subsea.pipeline.cover_screen.buried_pipe_cover_screen',
-      note: 'Closed-form geometry and Archimedes, and the DNV-RP-F109 (October 2010) Sec. 3.2 and 3.3 vertical '
-        + 'stability checks, as implemented in digitalmodel (#7785).',
+      note: 'Closed-form geometry and Archimedes, the DNV-RP-F109 (October 2010) Sec. 3.2 and 3.3 vertical '
+        + 'stability checks (#7785) and the DNV-RP-F110 (October 2007) App. B.3 sand uplift resistance '
+        + '(subsea.pipeline.uplift_resistance.sand_uplift_spread, #7808), as implemented in digitalmodel.',
     }],
     assumptions: [
       `seawater density ${rhoW} kg/m^3, g = ${G} m/s^2`,
@@ -245,7 +354,10 @@ function compute(a) {
       'Sea water is 1025 kg/m3, the default of the engine; the required download is in N/m. The cover stack must '
         + 'stay inside the trench: the berm option of the engine is not offered.',
       'A screen of a nominal cross-section: as-built profiles, over-dig and settlement are not represented.',
-      'Not established: the uplift shear term and the spread between methods (DNV-RP-F110, DNV-RP-F114), the '
+      'The F110 App. B.3 uplift resistance is for one sand layer from below the springline to the top of the '
+        + 'cover; the values are characteristic, without the F110 Sec. 8.3 gamma_UR factor, and the download '
+        + 'check keeps the zero-shear overburden.',
+      'Not established: uplift in clay, rock and layered covers, the DNV-RP-F114 comparison, the '
         + 'sinking depth (bearing check) of a pipe heavier than the liquefied layer and a calculated required '
         + 'download (digitalmodel #7717).',
       'The flotation factor and the required download are the caller\'s inputs; beside them the screen applies '
@@ -284,8 +396,8 @@ const EXAMPLE = {
 module.exports = {
   name: 'buried_pipe_cover_screen',
   title: 'Buried pipe cover screen',
-  description: 'Pipe cover: quantities, overburden, liquefied-backfill flotation, F109 vertical stability, download '
-    + 'margin. No uplift shear term.',
+  description: 'Pipe cover: quantities, overburden, liquefied-backfill flotation, F109 vertical stability, F110 sand '
+    + 'uplift, download margin.',
   inputSchema,
   crossCheck,
   compute,
@@ -301,10 +413,12 @@ module.exports = {
       summary: 'Screen of the cover over a buried pipeline: trench, bedding and cover quantities per km, the '
         + 'overburden of the soil block over the pipe, flotation in water and in liquefied backfill and sinking '
         + '(DNV-RP-F109, October 2010, Sec. 3.2 and 3.3), and the available download against a demand the user '
-        + 'gives. The uplift shear term and the sinking depth of a pipe heavier than the liquefied layer are not '
-        + 'established.',
-      basis: 'closed-form trench geometry and Archimedes, and DNV-RP-F109 (October 2010) Sec. 3.2 and 3.3, as '
-        + 'implemented by digitalmodel; the required download is an input (DNV-RP-F110, 2007, Sec. 8.3)',
+        + 'gives. Given a friction angle, it adds the DNV-RP-F110 (October 2007) App. B.3 uplift resistance of one '
+        + 'sand cover layer for every uplift factor model and the spread between them. Uplift in clay, rock and '
+        + 'layered covers and the sinking depth of a pipe heavier than the liquefied layer are not established.',
+      basis: 'closed-form trench geometry and Archimedes, DNV-RP-F109 (October 2010) Sec. 3.2 and 3.3 and '
+        + 'DNV-RP-F110 (October 2007) App. B.3, as implemented by digitalmodel; the required download is an input '
+        + '(DNV-RP-F110, 2007, Sec. 8.3)',
       example: 'A 0.5 m pipe of 1.5 kN/m submerged weight and specific gravity 2.2 lies on 0.2 m of bedding in a '
         + '2 m deep trench, 1 m wide at the bottom with 1.5:1 side slopes, under 0.8 m of sand and 1 m of rock. '
         + 'Give the quantities per km, the overburden and the download margin against 6 kN/m.',

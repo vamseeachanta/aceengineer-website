@@ -42,10 +42,10 @@ rootPath: "../"
         "@id": "https://www.aceengineer.com/#organization"
     },
     "datePublished": "2026-12-15",
-    "dateModified": "2026-12-16",
+    "dateModified": "2026-12-25",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/monopiles-and-jackets-fixed-foundation-by-water-depth-and-seabed.html",
     "articleSection": "Energy Street · Offshore wind",
-    "wordCount": "3321"
+    "wordCount": "3692"
 }
     </script>
 
@@ -207,8 +207,8 @@ rootPath: "../"
 <li>For a 15 MW turbine a monopile grows from up to 10 m across and 1,850 t in 40 m of water to up to 11.5 m and 2,700 t in 60 m. At 55 m a jacket weighs 1,500 t plus 600 to 700 t of pin piles <a href="#ref-2">[2]</a>, <a href="#ref-3">[3]</a>.</li>
 <li>Rock, boulders, unsuitable soils and limits on piling noise also push projects off monopiles <a href="#ref-1">[1]</a>.</li>
 </ul></li>
-<li><strong>Axial capacity is not what sizes a monopile.</strong> In the worked sand case, shaft friction alone on an 8 m pile 30 m into the seabed is about 52 MN, against a dead weight of about 31 MN for a 15 MW turbine, tower and monopile (<a href="#figure-2">Figure 2</a>). Lateral stiffness and fatigue size it, and that needs a large-diameter lateral method the open tools do not yet have.</li>
-<li><strong>Drivability and scour can be screened with open tools.</strong> An 8 m pile driven 40 m into dense sand needs about 111 blows per metre at 2 MJ per blow, with a peak driving stress of 101 MPa (<a href="#table-2">Table 2</a>). Screening scour in a 1 m/s current is about 1.03 pile diameters, close to the 1.3 diameters used in guidance (<a href="#figure-4">Figure 4</a>) <a href="#ref-7">[7]</a>.</li>
+<li><strong>Axial capacity is not what sizes a monopile.</strong> In the worked dense sand case, shaft friction alone on an 8 m pile 30 m into the seabed is about 47 MN, against a dead weight of about 31 MN for a 15 MW turbine, tower and monopile (<a href="#figure-2">Figure 2</a>). Lateral stiffness and fatigue size it. The open tools now hold PISA springs for monopiles, but they are not yet compared with field tests, so no lateral numbers are shown.</li>
+<li><strong>Drivability and scour can be screened with open tools.</strong> An 8 m pile driven 40 m into dense sand needs about 82 blows per metre at 2 MJ per blow, with a peak driving stress of 101 MPa (<a href="#table-2">Table 2</a>). Screening scour in a 1 m/s current is about 1.03 pile diameters, below the 1.3 diameters used in guidance (<a href="#figure-4">Figure 4</a>) <a href="#ref-7">[7]</a>.</li>
 </ul>
 </section>
 
@@ -279,7 +279,7 @@ Ranges as stated in the BVG Associates guide <a href="#ref-2">[2]</a> to <a href
 
 <section aria-labelledby="s2">
 <h2 id="s2">2. The worked case and the tools</h2>
-<p>The checks below use existing modules of the open <code>digitalmodel</code> library, run at commit <code>2c6fbf0bc</code>. The site is generic: one sand layer, so that each step can be followed.</p>
+<p>The checks below use existing modules of the open <code>digitalmodel</code> library, run at commit <code>72f2c703f</code> (25 December 2026). The site is generic: one sand layer, so that each step can be followed.</p>
 <div class="tbl-scroll">
 <table id="table-1">
 <caption>Table 1. Worked case inputs and their basis</caption>
@@ -287,7 +287,7 @@ Ranges as stated in the BVG Associates guide <a href="#ref-2">[2]</a> to <a href
 <tbody>
 <tr><td class="t">Turbine and reference monopile</td><td class="t">15 MW; 240 m rotor; 150 m hub. Monopile 10 m across, 45 m embedded in 30 m of water, 1,318 t</td><td class="t">IEA 15 MW reference turbine <a href="#ref-5">[5]</a></td></tr>
 <tr><td class="t">Dead weight on the seabed</td><td class="t">3,195 t, about 31.3 MN</td><td class="t">Rotor and nacelle 1,017 t, tower 860 t, monopile 1,318 t <a href="#ref-5">[5]</a></td></tr>
-<tr><td class="t">Seabed</td><td class="t">Dense sand: friction angle 35 degrees, earth pressure coefficient 0.8, submerged unit weight 10 kN/m³</td><td class="t">Assumed. The IEA report also takes dense sand or gravel without a site investigation <a href="#ref-5">[5]</a></td></tr>
+<tr><td class="t">Seabed</td><td class="t">Dense sand, submerged unit weight 10 kN/m³. API RP 2GEO Table 1 values for dense sand as coded: shaft friction factor beta 0.46 up to 96 kPa, end bearing factor Nq 40 up to 10 MPa</td><td class="t">Density class assumed. The IEA report also takes dense sand or gravel without a site investigation <a href="#ref-5">[5]</a>. Table 1 values as held in <code>piles.py</code>; the paid standard was not opened</td></tr>
 <tr><td class="t">Pile diameters</td><td class="t">6, 8 and 10 m</td><td class="t">Spanning today's monopiles <a href="#ref-2">[2]</a></td></tr>
 <tr><td class="t">Driven pile</td><td class="t">8 m outside diameter, 80 mm wall, 70 m long; steel 210 GPa, 7,850 kg/m³</td><td class="t">Assumed, generic</td></tr>
 <tr><td class="t">Hammer</td><td class="t">200 t ram; 1 to 4 MJ delivered per blow; cushion stiffness 30 GN/m</td><td class="t">Assumed, generic; no hammer maker's data used</td></tr>
@@ -298,28 +298,30 @@ Ranges as stated in the BVG Associates guide <a href="#ref-2">[2]</a> to <a href
 <p class="tnote">Values marked assumed are this article's choices for a generic case, not design values.</p>
 </div>
 <ul>
-<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/geotechnical/piles.py"><code>geotechnical/piles.py</code></a>: axial pile capacity by the alpha (clay) and beta (sand) methods. For axial pile design see API RP 2GEO, <em>Geotechnical and Foundation Design Considerations</em>, first edition, clauses 8.1 to 8.4.</li>
-<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/geotechnical/pile_drivability.py"><code>geotechnical/pile_drivability.py</code></a>: one hammer blow on a lumped-mass pile with Smith soil springs and dashpots, after FHWA GEC 12 <a href="#ref-8">[8]</a>, with an energy ledger.</li>
-<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/geotechnical/py_curves.py"><code>geotechnical/py_curves.py</code></a>: soft clay p-y curves (Matlock 1970) and a lateral pile solver.</li>
-<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/geotechnical/scour.py"><code>geotechnical/scour.py</code></a>: HEC-18 pier scour, sediment motion threshold and rock armour stability number.</li>
-<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/src/digitalmodel/solvers/orcaflex/fixed_bottom_workflow.py"><code>solvers/orcaflex/fixed_bottom_workflow.py</code></a> and its worked example in <a href="https://github.com/vamseeachanta/digitalmodel/blob/2c6fbf0bced0d2a4513fee12a211ee5746fc5738/docs/domains/orcaflex/wind/fixed-bottom-worked-example/report.html"><code>docs/domains/orcaflex/wind/fixed-bottom-worked-example/</code></a>: prepares a soil and wind case matrix for a 10 MW turbine on a monopile in 30 m of water, and reduces stored mudline loads. No solver results are held yet, so the example reports its loads as not evaluated.</li>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/72f2c703f934129d89f0281807bfac5f20466424/src/digitalmodel/geotechnical/piles.py"><code>geotechnical/piles.py</code></a>: axial pile capacity by the alpha (clay) and beta (sand) methods, with the limiting values of API RP 2GEO Table 1 for sand, and a plugged or unplugged tip. For axial pile design see API RP 2GEO, <em>Geotechnical and Foundation Design Considerations</em>, first edition, clauses 8.1 to 8.4.</li>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/72f2c703f934129d89f0281807bfac5f20466424/src/digitalmodel/geotechnical/pile_drivability.py"><code>geotechnical/pile_drivability.py</code></a>: one hammer blow on a lumped-mass pile with Smith soil springs and dashpots, after FHWA GEC 12 <a href="#ref-8">[8]</a>, with an energy ledger.</li>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/72f2c703f934129d89f0281807bfac5f20466424/src/digitalmodel/geotechnical/py_curves.py"><code>geotechnical/py_curves.py</code></a>: soft clay p-y curves (Matlock 1970) and a lateral pile solver.</li>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/72f2c703f934129d89f0281807bfac5f20466424/src/digitalmodel/geotechnical/lateral_pile_cases.py"><code>geotechnical/lateral_pile_cases.py</code></a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/72f2c703f934129d89f0281807bfac5f20466424/src/digitalmodel/geotechnical/pisa_py.py"><code>geotechnical/pisa_py.py</code></a>: lateral pile cases with API sand p-y curves (<code>api_sand</code>) and PISA springs, including the General Dunkirk Sand Model (<code>pisa_dunkirk_sand_py</code>).</li>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/72f2c703f934129d89f0281807bfac5f20466424/src/digitalmodel/geotechnical/scour.py"><code>geotechnical/scour.py</code></a>: HEC-18 pier scour, sediment motion threshold and rock armour stability number.</li>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/72f2c703f934129d89f0281807bfac5f20466424/src/digitalmodel/solvers/orcaflex/fixed_bottom_workflow.py"><code>solvers/orcaflex/fixed_bottom_workflow.py</code></a> and its worked example in <a href="https://github.com/vamseeachanta/digitalmodel/blob/72f2c703f934129d89f0281807bfac5f20466424/docs/domains/orcaflex/wind/fixed-bottom-worked-example/report.html"><code>docs/domains/orcaflex/wind/fixed-bottom-worked-example/</code></a>: prepares a soil and wind case matrix for a 10 MW turbine on a monopile in 30 m of water, and reduces stored mudline loads. No solver results are held yet, so the example reports its loads as not evaluated.</li>
 </ul>
 </section>
 
 <section aria-labelledby="s3">
 <h2 id="s3">3. Axial capacity: large, and not the design driver</h2>
 <pre>from digitalmodel.geotechnical.piles import axial_capacity
-layers = [{"type": "sand", "thickness_m": 1.0, "phi_deg": 35.0, "k0": 0.8,
+layers = [{"type": "sand", "thickness_m": 1.0, "relative_density": "dense",
            "sigma_v_kpa": 10.0 * (i + 0.5)} for i in range(30)]     # 30 m in 1 m slices
-r = axial_capacity(pile_diameter_m=8.0, pile_length_m=30, layers=layers)
-# r.skin_friction_kn = 52,200   r.end_bearing_kn = 593,100
+r = axial_capacity(pile_diameter_m=8.0, pile_length_m=30, layers=layers,
+                   wall_thickness_m=0.08)
+# r.skin_friction_kn = 47,207   r.end_bearing_kn = 66,168   r.tip_condition = "unplugged"
 
 print(r.skin_friction_kn / 1000 / 31.3)  # ratio to reference weight</pre>
 
 <figure id="figure-2">
 <div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
 <title id="f2-t">Figure 2. Shaft friction capacity against embedment in sand for three monopile diameters</title>
-<desc id="f2-d">Line chart. Embedment 20 to 50 m on the horizontal axis; outside shaft friction capacity in MN on the vertical axis, from the API RP 2GEO beta method as coded, sand with friction angle 35 degrees, K 0.8, submerged unit weight 10 kN per cubic metre. 6 m diameter: 20 m 17 MN, 25 m 27 MN, 30 m 39 MN, 35 m 53 MN, 40 m 70 MN, 45 m 88 MN, 50 m 109 MN. 8 m diameter: 20 m 23 MN, 25 m 36 MN, 30 m 52 MN, 35 m 71 MN, 40 m 93 MN, 45 m 118 MN, 50 m 145 MN. 10 m diameter: 20 m 29 MN, 25 m 45 MN, 30 m 65 MN, 35 m 89 MN, 40 m 116 MN, 45 m 147 MN, 50 m 181 MN. A horizontal line marks the dead weight of a 15 MW turbine, tower and monopile, about 31 MN.</desc>
+<desc id="f2-d">Line chart. Embedment 20 to 50 m on the horizontal axis; outside shaft friction capacity in MN on the vertical axis, from the API RP 2GEO beta method as coded, dense sand with beta 0.46 and a limiting unit friction of 96 kPa, submerged unit weight 10 kN per cubic metre. 6 m diameter: 20 m 17 MN, 25 m 26 MN, 30 m 35 MN, 35 m 44 MN, 40 m 54 MN, 45 m 63 MN, 50 m 72 MN. 8 m diameter: 20 m 23 MN, 25 m 35 MN, 30 m 47 MN, 35 m 59 MN, 40 m 71 MN, 45 m 83 MN, 50 m 95 MN. 10 m diameter: 20 m 29 MN, 25 m 44 MN, 30 m 59 MN, 35 m 74 MN, 40 m 89 MN, 45 m 104 MN, 50 m 119 MN. A horizontal line marks the dead weight of a 15 MW turbine, tower and monopile, about 31 MN.</desc>
 <rect class="c-bg" width="760" height="440"/>
 <line class="c-grid" x1="78" x2="734" y1="370.0" y2="370.0"/>
 <text class="c-mut" x="70" y="374.0" text-anchor="end">0</text>
@@ -355,41 +357,41 @@ print(r.skin_friction_kn / 1000 / 31.3)  # ratio to reference weight</pre>
 <text class="c-ink" x="234" y="22">8 m diameter</text>
 <line class="l-ot" x1="326" x2="352" y1="18" y2="18" stroke-width="3"/>
 <text class="c-ink" x="358" y="22">10 m diameter</text>
-<polyline class="l-us" fill="none" stroke-width="2.5" points="116.6,342.9 213.1,327.6 309.5,308.8 406.0,286.9 502.5,261.4 598.9,232.4 695.4,200.3"/>
+<polyline class="l-us" fill="none" stroke-width="2.5" points="116.6,342.9 213.1,328.9 309.5,314.8 406.0,300.7 502.5,286.5 598.9,272.4 695.4,258.3"/>
 <g class="pt"><title>6 m diameter, 20 m embedded: 17 MN</title><circle class="m-us" cx="116.6" cy="342.9" r="4.5"/></g>
-<g class="pt"><title>6 m diameter, 25 m embedded: 27 MN</title><circle class="m-us" cx="213.1" cy="327.6" r="4.5"/></g>
-<g class="pt"><title>6 m diameter, 30 m embedded: 39 MN</title><circle class="m-us" cx="309.5" cy="308.8" r="4.5"/></g>
-<g class="pt"><title>6 m diameter, 35 m embedded: 53 MN</title><circle class="m-us" cx="406.0" cy="286.9" r="4.5"/></g>
-<g class="pt"><title>6 m diameter, 40 m embedded: 70 MN</title><circle class="m-us" cx="502.5" cy="261.4" r="4.5"/></g>
-<g class="pt"><title>6 m diameter, 45 m embedded: 88 MN</title><circle class="m-us" cx="598.9" cy="232.4" r="4.5"/></g>
-<g class="pt"><title>6 m diameter, 50 m embedded: 109 MN</title><circle class="m-us" cx="695.4" cy="200.3" r="4.5"/></g>
-<polyline class="l-au" fill="none" stroke-width="2.5" points="116.6,333.8 213.1,313.4 309.5,288.6 406.0,259.1 502.5,225.1 598.9,186.7 695.4,143.6"/>
-<g class="pt"><title>8 m diameter, 20 m embedded: 23 MN</title><circle class="m-au" cx="116.6" cy="333.8" r="4.5"/></g>
-<g class="pt"><title>8 m diameter, 25 m embedded: 36 MN</title><circle class="m-au" cx="213.1" cy="313.4" r="4.5"/></g>
-<g class="pt"><title>8 m diameter, 30 m embedded: 52 MN</title><circle class="m-au" cx="309.5" cy="288.6" r="4.5"/></g>
-<g class="pt"><title>8 m diameter, 35 m embedded: 71 MN</title><circle class="m-au" cx="406.0" cy="259.1" r="4.5"/></g>
-<g class="pt"><title>8 m diameter, 40 m embedded: 93 MN</title><circle class="m-au" cx="502.5" cy="225.1" r="4.5"/></g>
-<g class="pt"><title>8 m diameter, 45 m embedded: 118 MN</title><circle class="m-au" cx="598.9" cy="186.7" r="4.5"/></g>
-<g class="pt"><title>8 m diameter, 50 m embedded: 145 MN</title><circle class="m-au" cx="695.4" cy="143.6" r="4.5"/></g>
-<polyline class="l-ot" fill="none" stroke-width="2.5" points="116.6,324.8 213.1,299.3 309.5,268.1 406.0,231.3 502.5,188.9 598.9,140.8 695.4,87.0"/>
-<g class="pt"><title>10 m diameter, 20 m embedded: 29 MN</title><circle class="m-ot" cx="116.6" cy="324.8" r="4.5"/></g>
-<g class="pt"><title>10 m diameter, 25 m embedded: 45 MN</title><circle class="m-ot" cx="213.1" cy="299.3" r="4.5"/></g>
-<g class="pt"><title>10 m diameter, 30 m embedded: 65 MN</title><circle class="m-ot" cx="309.5" cy="268.1" r="4.5"/></g>
-<g class="pt"><title>10 m diameter, 35 m embedded: 89 MN</title><circle class="m-ot" cx="406.0" cy="231.3" r="4.5"/></g>
-<g class="pt"><title>10 m diameter, 40 m embedded: 116 MN</title><circle class="m-ot" cx="502.5" cy="188.9" r="4.5"/></g>
-<g class="pt"><title>10 m diameter, 45 m embedded: 147 MN</title><circle class="m-ot" cx="598.9" cy="140.8" r="4.5"/></g>
-<g class="pt"><title>10 m diameter, 50 m embedded: 181 MN</title><circle class="m-ot" cx="695.4" cy="87.0" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 25 m embedded: 26 MN</title><circle class="m-us" cx="213.1" cy="328.9" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 30 m embedded: 35 MN</title><circle class="m-us" cx="309.5" cy="314.8" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 35 m embedded: 44 MN</title><circle class="m-us" cx="406.0" cy="300.7" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 40 m embedded: 54 MN</title><circle class="m-us" cx="502.5" cy="286.5" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 45 m embedded: 63 MN</title><circle class="m-us" cx="598.9" cy="272.4" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 50 m embedded: 72 MN</title><circle class="m-us" cx="695.4" cy="258.3" r="4.5"/></g>
+<polyline class="l-au" fill="none" stroke-width="2.5" points="116.6,333.9 213.1,315.2 309.5,296.4 406.0,277.5 502.5,258.7 598.9,239.9 695.4,221.1"/>
+<g class="pt"><title>8 m diameter, 20 m embedded: 23 MN</title><circle class="m-au" cx="116.6" cy="333.9" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 25 m embedded: 35 MN</title><circle class="m-au" cx="213.1" cy="315.2" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 30 m embedded: 47 MN</title><circle class="m-au" cx="309.5" cy="296.4" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 35 m embedded: 59 MN</title><circle class="m-au" cx="406.0" cy="277.5" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 40 m embedded: 71 MN</title><circle class="m-au" cx="502.5" cy="258.7" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 45 m embedded: 83 MN</title><circle class="m-au" cx="598.9" cy="239.9" r="4.5"/></g>
+<g class="pt"><title>8 m diameter, 50 m embedded: 95 MN</title><circle class="m-au" cx="695.4" cy="221.1" r="4.5"/></g>
+<polyline class="l-ot" fill="none" stroke-width="2.5" points="116.6,324.9 213.1,301.5 309.5,277.9 406.0,254.4 502.5,230.9 598.9,207.4 695.4,183.8"/>
+<g class="pt"><title>10 m diameter, 20 m embedded: 29 MN</title><circle class="m-ot" cx="116.6" cy="324.9" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 25 m embedded: 44 MN</title><circle class="m-ot" cx="213.1" cy="301.5" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 30 m embedded: 59 MN</title><circle class="m-ot" cx="309.5" cy="277.9" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 35 m embedded: 74 MN</title><circle class="m-ot" cx="406.0" cy="254.4" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 40 m embedded: 89 MN</title><circle class="m-ot" cx="502.5" cy="230.9" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 45 m embedded: 104 MN</title><circle class="m-ot" cx="598.9" cy="207.4" r="4.5"/></g>
+<g class="pt"><title>10 m diameter, 50 m embedded: 119 MN</title><circle class="m-ot" cx="695.4" cy="183.8" r="4.5"/></g>
 <text class="c-ink" x="406.0" y="418" text-anchor="middle">Embedment below seabed (m)</text>
 <text class="c-ink" transform="translate(18 214.0) rotate(-90)" text-anchor="middle">Shaft friction capacity (MN)</text>
 </svg></div>
 <figcaption><p class="fig-title">Figure 2. Shaft friction capacity against embedment in sand for three monopile diameters</p>
-Outside shaft friction only, by the beta method as coded (beta = 0.462, no limiting unit friction). End bearing is left out; see the text. Dead weight from <a href="#ref-5">[5]</a>.</figcaption>
+Outside shaft friction only, by the beta method as coded (beta 0.46, unit friction limited to 96 kPa, reached about 21 m below the seabed). End bearing is left out; see the text. Dead weight from <a href="#ref-5">[5]</a>.</figcaption>
 </figure>
 
 <ul>
-<li><strong>Shaft friction alone is about 1.7 times the dead weight.</strong> The 8 m pile embedded 30 m in sand develops 52.2 MN of shaft resistance against a reference weight of 31.3 MN.</li>
-<li><strong>End bearing is the wrong number to quote here.</strong> The code puts Nq = 40 times overburden on the full, plugged base area with no upper limit: 794 MN for an 8 m pile at 40 m, from a unit end bearing of 16 MPa. Large open piles may not plug, and design methods cap unit end bearing, so that term is not used.</li>
-<li><strong>The tool guards its own range.</strong> With <code>validate=True</code> it rejects any diameter outside 0.3 to 3 m, the range set in <code>piles.py</code>. Monopiles are 6 to 11.5 m. The run above uses <code>validate=False</code> to show the scale, not to design.</li>
+<li><strong>Shaft friction alone is about 1.5 times the dead weight.</strong> The 8 m pile embedded 30 m in dense sand develops 47.2 MN of shaft resistance against a reference weight of 31.3 MN. Below about 21 m the unit friction stays at its 96 kPa limit.</li>
+<li><strong>End bearing is left out of the comparison.</strong> Unit end bearing reaches its 10 MPa limit, which on the full 8 m base would be 503 MN. With an 80 mm wall the code finds the pile unplugged: 20 MN on the steel ring plus 46 MN of internal friction, 66 MN in all. Large open piles may not plug, and the internal friction of a monopile is not well established, so the end bearing is not relied on here.</li>
+<li><strong>The tool guards its own range.</strong> With <code>validate=True</code> it rejects any diameter outside 0.3 to 3 m, the typical range set in <code>piles.py</code>. Monopiles are 6 to 11.5 m. The run above uses the default, <code>validate=False</code>, to show the scale, not to design.</li>
 <li><strong>So axial capacity rarely governs a monopile.</strong> It matters more for jacket pin piles, which must hold the tension and compression of the overturning moment through each leg. That is where the axial tool fits directly.</li>
 </ul>
 </section>
@@ -399,22 +401,26 @@ Outside shaft friction only, by the beta method as coded (beta = 0.462, no limit
 <ul>
 <li><strong>A monopile is sized by its lateral stiffness.</strong> Wind and wave loads put a large moment on the pile at the seabed. The pile and soil must be stiff enough to keep the whole structure's natural frequency clear of the rotor's, and to limit permanent tilt.</li>
 <li><strong>Standard p-y curves were built for slender oil and gas piles.</strong> The PISA project found that standard p-y curves become increasingly unreliable as diameter grows or length falls. It developed a design model for the large-diameter, low length-to-diameter piles used for wind <a href="#ref-6">[6]</a>.</li>
-<li><strong>The open tools stop before that.</strong>
+<li><strong>What the open tools now hold.</strong>
 <ul>
-<li><code>py_curves.py</code> covers soft clay p-y backbones (Matlock 1970) and a lateral beam solver. It has no sand p-y curves and no PISA model. The module records monopile calibration as not evaluated.</li>
+<li><code>lateral_pile_cases.py</code> solves a lateral pile case with API sand p-y curves (<code>api_sand</code>), soft clay (Matlock 1970) or PISA springs. The caller gives the sand p-y coefficients C1, C2, C3 and the subgrade modulus for each layer; the module has no built-in fits for them.</li>
+<li><code>pisa_py.py</code> holds the four PISA soil reaction springs (distributed load, distributed moment, base shear and base moment) for the General Dunkirk Sand Model and two clay calibrations. The relative density and small-strain shear modulus are inputs with no defaults.</li>
+<li>Their limits are stated in the library. The PISA calibrations were taken through the open-source OpenPile 1.0.3 code, not read from the papers; the relative density range of the sand model is not established; no published field test or finite element benchmark is compared; and design acceptance, scour and group effects are not evaluated.</li>
 <li>The fixed-bottom workflow prepares soil spring sensitivity cases for an external solver. It does not produce lateral pile results on its own.</li>
 </ul></li>
-<li><strong>What that means for this article.</strong> No lateral numbers are shown. Embedment and wall thickness for a real monopile come from a PISA-type or finite element analysis with site soil data. The IEA reference uses 45 m of embedment for a 10 m pile <a href="#ref-5">[5]</a>, a length-to-diameter ratio of 4.5.</li>
+<li><strong>What that means for this article.</strong> No lateral numbers are shown, because the new springs are not yet checked against a field test. Embedment and wall thickness for a real monopile come from a checked PISA-type or finite element analysis with site soil data. The IEA reference uses 45 m of embedment for a 10 m pile <a href="#ref-5">[5]</a>, a length-to-diameter ratio of 4.5.</li>
 </ul>
 </section>
 
 <section aria-labelledby="s5">
 <h2 id="s5">5. Drivability: can the hammer get it down?</h2>
 <p>If the pile stops short of its target depth, installation stalls. The drivability model estimates the advance per blow and the peak stress in the steel.</p>
-<p>At 40 m penetration and 2 MJ per blow, the model gives 9.03 mm of set, or 111 blows per metre. The calculation uses 35 segments of 2 m each. Effective overburden increases by 10 kPa per metre of sand. Each row prints in the units and column order of <a href="#table-2">Table 2</a>.</p>
+<p>At 40 m penetration and 2 MJ per blow, the model gives 12.24 mm of set, or 82 blows per metre. The calculation uses 35 segments of 2 m each. Effective overburden increases by 10 kPa per metre of sand. Each row prints in the units and column order of <a href="#table-2">Table 2</a>.</p>
 <pre>from math import pi
-from digitalmodel.geotechnical.piles import skin_friction_sand, end_bearing_sand
+from digitalmodel.geotechnical.piles import sand_design_parameters, skin_friction_sand, end_bearing_sand
 from digitalmodel.geotechnical.pile_drivability import uniform_pile, Hammer, SoilResistance, simulate
+
+dense = sand_design_parameters("dense")  # API RP 2GEO Table 1 limits, as coded
 
 def blow(depth, energy, n=35):
     steel_area = pi * (8.0 - 0.08) * 0.08
@@ -425,10 +431,10 @@ def blow(depth, energy, n=35):
     for i in range(n):
         # Midpoint depth below the seabed in metres, zero above it
         z = max(0, depth - 70.0 + (i + 0.5) * dz)
-        f = skin_friction_sand(10 * z, 35.0, 0.8).unit_friction_kpa
+        f = skin_friction_sand(10 * z, dense).unit_friction_kpa
         shaft.append(SoilResistance(f * 1000 * pi * 8.0 * dz, 0.0025, 0.16))
     # Convert toe pressure from kPa to Pa before applying the steel area.
-    q_tip = end_bearing_sand(10 * depth, nq=40).unit_bearing_kpa * 1000
+    q_tip = end_bearing_sand(10 * depth, dense).unit_bearing_kpa * 1000
     toe = SoilResistance(q_tip * steel_area, 0.0025, 0.50)
     resistance = sum(s.ultimate_resistance_n for s in shaft) + toe.ultimate_resistance_n
     r = simulate(pile, time_step_s=dt, duration_s=0.3, shaft=shaft, toe=toe,
@@ -441,15 +447,15 @@ for depth in (20, 30, 40, 50):
     for energy in (1, 2, 3, 4):
         print(*blow(depth, energy))</pre>
 <ul>
-<li><strong>Soil resistance to driving.</strong> Each segment's shaft resistance is the static outside friction from <code>skin_friction_sand</code>. The toe acts on the steel ring only, as an unplugged pile. Real resistance to driving differs from static capacity; the tool needs it as an explicit input and does not derive it.</li>
+<li><strong>Soil resistance to driving.</strong> Each segment's shaft resistance is the static outside friction from <code>skin_friction_sand</code>, limited to 96 kPa. The toe resistance is the unit end bearing, limited to 10 MPa, on the steel ring only, as an unplugged pile. Real resistance to driving differs from static capacity; the tool needs it as an explicit input and does not derive it.</li>
 <li><strong>Blow count is the Smith estimate.</strong> The tool also reports a settled permanent set only when the whole pile has come to rest within a strict energy bound. None of these blows met it within the run time, so the conventional Smith estimate is used, as the tool labels it.</li>
-<li><strong>Mesh check.</strong> Halving the segment length (70 segments) changes the 40 m, 2 MJ estimate from 9.03 to 9.05 mm of set, and the peak stress from 100.6 to 98.9 MPa. Across all sixteen runs the energy ledger closes to within 0.001 J of the hammer energy.</li>
+<li><strong>Mesh check.</strong> Halving the segment length (70 segments) changes the 40 m, 2 MJ set by less than 0.01 mm (12.241 to 12.239 mm), and the peak stress from 100.6 to 98.9 MPa. Across all sixteen runs the energy ledger closes to within 0.001 J of the hammer energy.</li>
 </ul>
 
 <figure id="figure-3">
 <div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
 <title id="f3-t">Figure 3. Estimated blows per metre against penetration for four hammer energies, 8 m monopile in sand</title>
-<desc id="f3-d">Line chart with a logarithmic vertical axis. Penetration 20 to 50 m; Smith estimated blow count per metre from the drivability model. 1 MJ delivered: 20 m 76, 30 m 136, 40 m 242, 50 m 784. 2 MJ delivered: 20 m 41, 30 m 75, 40 m 111, 50 m 195. 3 MJ delivered: 20 m 29, 30 m 52, 40 m 77, 50 m 118. 4 MJ delivered: 20 m 23, 30 m 40, 40 m 61, 50 m 88. Higher energy lowers the blow count; blow count rises steeply with penetration as shaft resistance builds.</desc>
+<desc id="f3-d">Line chart with a logarithmic vertical axis. Penetration 20 to 50 m; Smith estimated blow count per metre from the drivability model. 1 MJ delivered: 20 m 76, 30 m 122, 40 m 153, 50 m 198. 2 MJ delivered: 20 m 41, 30 m 65, 40 m 82, 50 m 97. 3 MJ delivered: 20 m 29, 30 m 45, 40 m 57, 50 m 68. 4 MJ delivered: 20 m 23, 30 m 35, 40 m 44, 50 m 54. Higher energy lowers the blow count; blow count rises steeply with penetration as shaft resistance builds.</desc>
 <rect class="c-bg" width="760" height="440"/>
 <line class="c-grid" x1="78" x2="734" y1="370.0" y2="370.0"/>
 <text class="c-mut" x="70" y="374.0" text-anchor="end">10</text>
@@ -483,31 +489,31 @@ for depth in (20, 30, 40, 50):
 <text class="c-ink" x="246" y="22">3 MJ</text>
 <line class="l-4" x1="282" x2="308" y1="18" y2="18" stroke-width="3"/>
 <text class="c-ink" x="314" y="22">4 MJ</text>
-<polyline class="l-us" fill="none" stroke-width="2.5" points="116.6,232.9 309.5,193.4 502.5,154.2 695.4,74.5"/>
-<g class="pt"><title>1 MJ, 20 m: 76 blows/m</title><circle class="m-us" cx="116.6" cy="232.9" r="4.5"/></g>
-<g class="pt"><title>1 MJ, 30 m: 136 blows/m</title><circle class="m-us" cx="309.5" cy="193.4" r="4.5"/></g>
-<g class="pt"><title>1 MJ, 40 m: 242 blows/m</title><circle class="m-us" cx="502.5" cy="154.2" r="4.5"/></g>
-<g class="pt"><title>1 MJ, 50 m: 784 blows/m</title><circle class="m-us" cx="695.4" cy="74.5" r="4.5"/></g>
-<polyline class="l-au" fill="none" stroke-width="2.5" points="116.6,274.0 309.5,233.3 502.5,207.1 695.4,168.8"/>
-<g class="pt"><title>2 MJ, 20 m: 41 blows/m</title><circle class="m-au" cx="116.6" cy="274.0" r="4.5"/></g>
-<g class="pt"><title>2 MJ, 30 m: 75 blows/m</title><circle class="m-au" cx="309.5" cy="233.3" r="4.5"/></g>
-<g class="pt"><title>2 MJ, 40 m: 111 blows/m</title><circle class="m-au" cx="502.5" cy="207.1" r="4.5"/></g>
-<g class="pt"><title>2 MJ, 50 m: 195 blows/m</title><circle class="m-au" cx="695.4" cy="168.8" r="4.5"/></g>
-<polyline class="l-ot" fill="none" stroke-width="2.5" points="116.6,298.1 309.5,258.9 502.5,231.9 695.4,202.7"/>
-<g class="pt"><title>3 MJ, 20 m: 29 blows/m</title><circle class="m-ot" cx="116.6" cy="298.1" r="4.5"/></g>
-<g class="pt"><title>3 MJ, 30 m: 52 blows/m</title><circle class="m-ot" cx="309.5" cy="258.9" r="4.5"/></g>
-<g class="pt"><title>3 MJ, 40 m: 77 blows/m</title><circle class="m-ot" cx="502.5" cy="231.9" r="4.5"/></g>
-<g class="pt"><title>3 MJ, 50 m: 118 blows/m</title><circle class="m-ot" cx="695.4" cy="202.7" r="4.5"/></g>
-<polyline class="l-4" fill="none" stroke-width="2.5" points="116.6,314.9 309.5,276.0 502.5,247.8 695.4,222.8"/>
-<g class="pt"><title>4 MJ, 20 m: 23 blows/m</title><circle class="m-4" cx="116.6" cy="314.9" r="4.5"/></g>
-<g class="pt"><title>4 MJ, 30 m: 40 blows/m</title><circle class="m-4" cx="309.5" cy="276.0" r="4.5"/></g>
-<g class="pt"><title>4 MJ, 40 m: 61 blows/m</title><circle class="m-4" cx="502.5" cy="247.8" r="4.5"/></g>
-<g class="pt"><title>4 MJ, 50 m: 88 blows/m</title><circle class="m-4" cx="695.4" cy="222.8" r="4.5"/></g>
+<polyline class="l-us" fill="none" stroke-width="2.5" points="116.6,233.0 309.5,200.8 502.5,185.1 695.4,167.7"/>
+<g class="pt"><title>1 MJ, 20 m: 76 blows/m</title><circle class="m-us" cx="116.6" cy="233.0" r="4.5"/></g>
+<g class="pt"><title>1 MJ, 30 m: 122 blows/m</title><circle class="m-us" cx="309.5" cy="200.8" r="4.5"/></g>
+<g class="pt"><title>1 MJ, 40 m: 153 blows/m</title><circle class="m-us" cx="502.5" cy="185.1" r="4.5"/></g>
+<g class="pt"><title>1 MJ, 50 m: 198 blows/m</title><circle class="m-us" cx="695.4" cy="167.7" r="4.5"/></g>
+<polyline class="l-au" fill="none" stroke-width="2.5" points="116.6,274.1 309.5,243.3 502.5,227.7 695.4,216.4"/>
+<g class="pt"><title>2 MJ, 20 m: 41 blows/m</title><circle class="m-au" cx="116.6" cy="274.1" r="4.5"/></g>
+<g class="pt"><title>2 MJ, 30 m: 65 blows/m</title><circle class="m-au" cx="309.5" cy="243.3" r="4.5"/></g>
+<g class="pt"><title>2 MJ, 40 m: 82 blows/m</title><circle class="m-au" cx="502.5" cy="227.7" r="4.5"/></g>
+<g class="pt"><title>2 MJ, 50 m: 97 blows/m</title><circle class="m-au" cx="695.4" cy="216.4" r="4.5"/></g>
+<polyline class="l-ot" fill="none" stroke-width="2.5" points="116.6,298.3 309.5,268.3 502.5,252.0 695.4,240.0"/>
+<g class="pt"><title>3 MJ, 20 m: 29 blows/m</title><circle class="m-ot" cx="116.6" cy="298.3" r="4.5"/></g>
+<g class="pt"><title>3 MJ, 30 m: 45 blows/m</title><circle class="m-ot" cx="309.5" cy="268.3" r="4.5"/></g>
+<g class="pt"><title>3 MJ, 40 m: 57 blows/m</title><circle class="m-ot" cx="502.5" cy="252.0" r="4.5"/></g>
+<g class="pt"><title>3 MJ, 50 m: 68 blows/m</title><circle class="m-ot" cx="695.4" cy="240.0" r="4.5"/></g>
+<polyline class="l-4" fill="none" stroke-width="2.5" points="116.6,315.0 309.5,284.7 502.5,269.5 695.4,255.3"/>
+<g class="pt"><title>4 MJ, 20 m: 23 blows/m</title><circle class="m-4" cx="116.6" cy="315.0" r="4.5"/></g>
+<g class="pt"><title>4 MJ, 30 m: 35 blows/m</title><circle class="m-4" cx="309.5" cy="284.7" r="4.5"/></g>
+<g class="pt"><title>4 MJ, 40 m: 44 blows/m</title><circle class="m-4" cx="502.5" cy="269.5" r="4.5"/></g>
+<g class="pt"><title>4 MJ, 50 m: 54 blows/m</title><circle class="m-4" cx="695.4" cy="255.3" r="4.5"/></g>
 <text class="c-ink" x="406.0" y="418" text-anchor="middle">Pile toe penetration below seabed (m)</text>
 <text class="c-ink" transform="translate(18 214.0) rotate(-90)" text-anchor="middle">Estimated blows per metre (log scale)</text>
 </svg></div>
 <figcaption><p class="fig-title">Figure 3. Estimated blows per metre against penetration for four hammer energies, 8 m monopile in sand</p>
-Smith estimate from <code>simulate</code>, one blow at each penetration. Resistance to driving taken equal to static shaft friction plus toe resistance on the steel ring.</figcaption>
+Smith estimate from <code>simulate</code>, one blow at each penetration. Resistance to driving taken equal to static shaft friction plus toe resistance on the steel ring, both with the API RP 2GEO Table 1 limits for dense sand as coded.</figcaption>
 </figure>
 
 <div class="tbl-scroll">
@@ -516,27 +522,27 @@ Smith estimate from <code>simulate</code>, one blow at each penetration. Resista
 <thead><tr><th scope="col">Penetration (m)</th><th scope="col">Energy (MJ)</th><th scope="col">Resistance (MN)</th><th scope="col">Set (mm)</th><th scope="col">Blows per m</th><th scope="col">Peak compression (MPa)</th><th scope="col">Peak tension (MPa)</th></tr></thead>
 <tbody>
 <tr><td>20</td><td>1</td><td>39</td><td>13.2</td><td>76</td><td>71</td><td>40</td></tr>
-<tr><td>20</td><td>2</td><td>39</td><td>24.2</td><td>41</td><td>100</td><td>62</td></tr>
-<tr><td>20</td><td>3</td><td>39</td><td>34.6</td><td>29</td><td>122</td><td>81</td></tr>
-<tr><td>20</td><td>4</td><td>39</td><td>44.3</td><td>23</td><td>141</td><td>96</td></tr>
-<tr><td>30</td><td>1</td><td>76</td><td>7.4</td><td>136</td><td>71</td><td>38</td></tr>
-<tr><td>30</td><td>2</td><td>76</td><td>13.3</td><td>75</td><td>100</td><td>46</td></tr>
-<tr><td>30</td><td>3</td><td>76</td><td>19.4</td><td>52</td><td>122</td><td>56</td></tr>
-<tr><td>30</td><td>4</td><td>76</td><td>25.0</td><td>40</td><td>141</td><td>70</td></tr>
-<tr><td>40</td><td>1</td><td>125</td><td>4.1</td><td>242</td><td>71</td><td>35</td></tr>
-<tr><td>40</td><td>2</td><td>125</td><td>9.0</td><td>111</td><td>101</td><td>40</td></tr>
-<tr><td>40</td><td>3</td><td>125</td><td>13.0</td><td>77</td><td>123</td><td>46</td></tr>
-<tr><td>40</td><td>4</td><td>125</td><td>16.5</td><td>61</td><td>142</td><td>51</td></tr>
-<tr><td>50</td><td>1</td><td>185</td><td>1.3</td><td>784</td><td>71</td><td>44</td></tr>
-<tr><td>50</td><td>2</td><td>185</td><td>5.1</td><td>195</td><td>101</td><td>41</td></tr>
-<tr><td>50</td><td>3</td><td>185</td><td>8.5</td><td>118</td><td>124</td><td>41</td></tr>
-<tr><td>50</td><td>4</td><td>185</td><td>11.4</td><td>88</td><td>143</td><td>44</td></tr>
+<tr><td>20</td><td>2</td><td>39</td><td>24.3</td><td>41</td><td>100</td><td>62</td></tr>
+<tr><td>20</td><td>3</td><td>39</td><td>34.7</td><td>29</td><td>122</td><td>81</td></tr>
+<tr><td>20</td><td>4</td><td>39</td><td>44.4</td><td>23</td><td>141</td><td>96</td></tr>
+<tr><td>30</td><td>1</td><td>67</td><td>8.2</td><td>122</td><td>71</td><td>40</td></tr>
+<tr><td>30</td><td>2</td><td>67</td><td>15.4</td><td>65</td><td>100</td><td>49</td></tr>
+<tr><td>30</td><td>3</td><td>67</td><td>22.3</td><td>45</td><td>122</td><td>65</td></tr>
+<tr><td>30</td><td>4</td><td>67</td><td>28.4</td><td>35</td><td>141</td><td>80</td></tr>
+<tr><td>40</td><td>1</td><td>91</td><td>6.5</td><td>153</td><td>71</td><td>40</td></tr>
+<tr><td>40</td><td>2</td><td>91</td><td>12.2</td><td>82</td><td>101</td><td>52</td></tr>
+<tr><td>40</td><td>3</td><td>91</td><td>17.5</td><td>57</td><td>123</td><td>60</td></tr>
+<tr><td>40</td><td>4</td><td>91</td><td>22.7</td><td>44</td><td>142</td><td>72</td></tr>
+<tr><td>50</td><td>1</td><td>115</td><td>5.0</td><td>198</td><td>71</td><td>33</td></tr>
+<tr><td>50</td><td>2</td><td>115</td><td>10.4</td><td>97</td><td>101</td><td>45</td></tr>
+<tr><td>50</td><td>3</td><td>115</td><td>14.7</td><td>68</td><td>124</td><td>59</td></tr>
+<tr><td>50</td><td>4</td><td>115</td><td>18.4</td><td>54</td><td>143</td><td>71</td></tr>
 </tbody>
 </table>
 <p class="tnote">Set and blows per metre are Smith estimates. Peak stresses are the largest over all segments during the blow.</p>
 </div>
 <ul>
-<li><strong>Resistance builds fast with depth.</strong> From 20 to 50 m it rises from 39 to 185 MN, and at 1 MJ the blow count goes from 76 to 784 per metre.</li>
+<li><strong>Resistance builds fast with depth.</strong> From 20 to 50 m it rises from 39 to 115 MN, and at 1 MJ the blow count goes from 76 to 198 per metre. Below about 21 m the shaft friction is at its limit, so the resistance grows by a fixed 2.4 MN per metre.</li>
 <li><strong>Stress follows energy, not depth.</strong> Peak compression is about 71 MPa at 1 MJ and 142 MPa at 4 MJ, about 40% of the 355 MPa nominal yield of a common structural steel grade.</li>
 <li><strong>Every blow is a fatigue cycle.</strong> Thousands of blows at these stresses use up part of the weld fatigue life before the turbine turns. The stress histories from <code>simulate</code> are the input for that count.</li>
 </ul>
@@ -552,7 +558,7 @@ r = monopile_scour_depth_hec18(pile_diameter_m=8.0, current_velocity_ms=1.0,
 <figure id="figure-4">
 <div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f4-t f4-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
 <title id="f4-t">Figure 4. Screening scour depth against current speed, 30 m water depth, HEC-18 pier equation</title>
-<desc id="f4-d">Line chart. Depth-averaged current 0.25 to 2.0 m/s on the horizontal axis; scour depth divided by pile diameter on the vertical axis, plane bed. 6 m diameter: 0.25 m/s 0.63, 0.5 m/s 0.84, 0.75 m/s 1.01, 1.0 m/s 1.14, 1.25 m/s 1.25, 1.5 m/s 1.35, 2.0 m/s 1.53. 8 m diameter: 0.25 m/s 0.57, 0.5 m/s 0.76, 0.75 m/s 0.91, 1.0 m/s 1.03, 1.25 m/s 1.13, 1.5 m/s 1.23, 2.0 m/s 1.39. 10 m diameter: 0.25 m/s 0.52, 0.5 m/s 0.71, 0.75 m/s 0.84, 1.0 m/s 0.95, 1.25 m/s 1.05, 1.5 m/s 1.13, 2.0 m/s 1.28. A dashed line marks 1.3 pile diameters, a commonly used design value for a monopile in current.</desc>
+<desc id="f4-d">Line chart. Depth-averaged current 0.25 to 2.0 m/s on the horizontal axis; scour depth divided by pile diameter on the vertical axis, plane bed. 6 m diameter: 0.25 m/s 0.63, 0.5 m/s 0.84, 0.75 m/s 1.01, 1.0 m/s 1.14, 1.25 m/s 1.25, 1.5 m/s 1.36, 2.0 m/s 1.53. 8 m diameter: 0.25 m/s 0.57, 0.5 m/s 0.76, 0.75 m/s 0.91, 1.0 m/s 1.03, 1.25 m/s 1.13, 1.5 m/s 1.23, 2.0 m/s 1.39. 10 m diameter: 0.25 m/s 0.52, 0.5 m/s 0.71, 0.75 m/s 0.84, 1.0 m/s 0.95, 1.25 m/s 1.05, 1.5 m/s 1.13, 2.0 m/s 1.28. A dashed line marks 1.3 pile diameters, a commonly used design value for a monopile in current.</desc>
 <rect class="c-bg" width="760" height="440"/>
 <line class="c-grid" x1="78" x2="734" y1="370.0" y2="370.0"/>
 <text class="c-mut" x="70" y="374.0" text-anchor="end">0.0</text>
@@ -590,7 +596,7 @@ r = monopile_scour_depth_hec18(pile_diameter_m=8.0, current_velocity_ms=1.0,
 <g class="pt"><title>6 m diameter, 0.75 m/s: S/D 1.01</title><circle class="m-us" cx="312.3" cy="185.4" r="4.5"/></g>
 <g class="pt"><title>6 m diameter, 1 m/s: S/D 1.14</title><circle class="m-us" cx="390.4" cy="161.1" r="4.5"/></g>
 <g class="pt"><title>6 m diameter, 1.25 m/s: S/D 1.25</title><circle class="m-us" cx="468.5" cy="140.0" r="4.5"/></g>
-<g class="pt"><title>6 m diameter, 1.5 m/s: S/D 1.35</title><circle class="m-us" cx="546.6" cy="121.3" r="4.5"/></g>
+<g class="pt"><title>6 m diameter, 1.5 m/s: S/D 1.36</title><circle class="m-us" cx="546.6" cy="121.3" r="4.5"/></g>
 <g class="pt"><title>6 m diameter, 2 m/s: S/D 1.53</title><circle class="m-us" cx="702.8" cy="88.5" r="4.5"/></g>
 <polyline class="l-au" fill="none" stroke-width="2.5" points="156.1,265.9 234.2,229.8 312.3,203.0 390.4,181.1 468.5,162.1 546.6,145.2 702.8,115.4"/>
 <g class="pt"><title>8 m diameter, 0.25 m/s: S/D 0.57</title><circle class="m-au" cx="156.1" cy="265.9" r="4.5"/></g>
@@ -618,11 +624,11 @@ FHWA HEC-18 local pier scour <a href="#ref-9">[9]</a> as coded, plane bed (K3 = 
 <ul>
 <li><strong>Scour depth scales with the pile.</strong> At 1 m/s the 8 m pile gives 8.2 m of scour, 1.03 diameters. At 2 m/s it gives 11.1 m, 1.39 diameters.</li>
 <li><strong>Bigger piles scour less relative to their size, but more in metres.</strong> At 1 m/s the 10 m pile gives 0.95 diameters, 9.5 m.</li>
-<li><strong>Field data sit close to the guidance value.</strong> At sandy wind farm sites only 6 of 115 measured scour depths reached 1.3 diameters, and the deepest was 1.38 <a href="#ref-7">[7]</a>.</li>
+<li><strong>Field data sit close to the guidance value.</strong> Across the wind farm foundations in the dataset, only 6 of 115 measured scour depths reached 1.3 diameters, and the deepest was 1.38 <a href="#ref-7">[7]</a>.</li>
 <li><strong>Two smaller screens in the same module.</strong>
 <ul>
 <li><code>critical_current_velocity</code> gives the current at which fine sand (d50 0.2 mm) starts to move in 30 m of water: 0.63 m/s, with a Shields value of 0.039 chosen for this example. Being below it does not rule out local scour at the pile.</li>
-<li><code>rock_armour_thickness</code> gives a stability number of 0.46 for 0.3 m rock in a 1 m/s current, and a two-layer nominal thickness of 0.6 m. It returns NOT_EVALUATED until a qualified stability limit is supplied.</li>
+<li><code>rock_armour_thickness</code> gives a stability number of 0.46 for 0.3 m rock in a 1 m/s current, with rock density 2,650 kg/m³, seawater 1,025 kg/m³ and gravity 9.81 m/s², and a two-layer nominal thickness of 0.6 m. It returns NOT_EVALUATED until a qualified stability limit is supplied.</li>
 </ul></li>
 <li><strong>Why it matters.</strong> Lost soil around the pile reduces lateral support and lowers the natural frequency. A design either adds rock protection or adds embedment and steel to allow for the hole.</li>
 </ul>
@@ -656,8 +662,8 @@ FHWA HEC-18 local pier scour <a href="#ref-9">[9]</a> as coded, plane bed (K3 = 
 <section aria-labelledby="s8">
 <h2 id="s8">8. Limits of this article</h2>
 <ul>
-<li><strong>No lateral design.</strong> PISA-type lateral design, sand p-y curves and cyclic accumulation are outside the open tools (<a href="#s4">Section 4</a>).</li>
-<li><strong>Codes used outside their stated range.</strong> The axial method is run above its 3 m diameter guard to show scale, with no limiting unit friction or end bearing. HEC-18 is a river bridge pier method; for a monopile under waves and tide it is a screen only, as the module itself states.</li>
+<li><strong>No lateral design.</strong> The open tools now have sand p-y curves and PISA springs, but they are not yet compared with field tests, and cyclic accumulation is not covered, so this article shows no lateral results (<a href="#s4">Section 4</a>).</li>
+<li><strong>Codes used outside their stated range.</strong> The axial method is run above its typical 3 m diameter range to show scale. Its API RP 2GEO Table 1 values are stated for open-ended pipe piles driven unplugged, and the code gives no larger-diameter correction. HEC-18 is a river bridge pier method; for a monopile under waves and tide it is a screen only, as the module itself states.</li>
 <li><strong>Generic site and hammer.</strong> One sand layer, an assumed hammer and cushion, and resistance to driving taken equal to static capacity. A real drivability study uses site CPT data and soil set-up.</li>
 </ul>
 </section>

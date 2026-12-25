@@ -405,32 +405,68 @@ describe('offshore wind worked examples', () => {
     });
   });
 
-  function results(page) {
-    return Array.from(documents.get(page).querySelectorAll('#table-2 tbody tr'), row =>
-      Array.from(row.cells, cell => Number(cell.textContent.replace(/[,%]/g, ''))));
+  // A table cell must hold one plain number: a blank cell would read as 0 and
+  // pass a zero check, and NaN, hex or other text must not reach the checks.
+  function cellNumber(cell) {
+    const text = cell.textContent.trim();
+    expect(text).toMatch(/^-?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?%?$/);
+    const value = Number(text.replace(/[,%]/g, ''));
+    expect(Number.isFinite(value)).toBe(true);
+    return value;
   }
 
-  // Reference rows from the article examples run with digitalmodel 2c6fbf0bc.
+  function results(page) {
+    return Array.from(documents.get(page).querySelectorAll('#table-2 tbody tr'), row =>
+      Array.from(row.cells, cellNumber));
+  }
+
+  function pointTitles(page, figure) {
+    return Array.from(documents.get(page).querySelectorAll(`#${figure} .pt title`), p => p.textContent);
+  }
+
+  // Monopile rows from the article examples run with digitalmodel 72f2c703f;
+  // mooring rows with digitalmodel 2c6fbf0bc (unchanged on 72f2c703f).
   test('drivability rows agree with the hammer plot and the 40 m, 2 MJ example', () => {
     const doc = documents.get(fixed);
     const rows = results(fixed);
     expect(rows).toHaveLength(16);
-    expect(rows).toContainEqual([40, 2, 125, 9.0, 111, 101, 40]);
-    const points = Array.from(doc.querySelectorAll('#figure-3 .pt title'), p => p.textContent);
+    expect(rows[0]).toEqual([20, 1, 39, 13.2, 76, 71, 40]);
+    expect(rows).toContainEqual([40, 2, 91, 12.2, 82, 101, 52]);
+    expect(rows[15]).toEqual([50, 4, 115, 18.4, 54, 143, 71]);
+    const points = pointTitles(fixed, 'figure-3');
+    expect(points).toHaveLength(16);
     for (const [depth, energy, , , blows] of rows) {
       expect(points).toContain(`${energy} MJ, ${depth} m: ${blows} blows/m`);
     }
     const scour = 2 * 1.1 * (30 / 8) ** 0.35 * (1 / Math.sqrt(9.81 * 30)) ** 0.43;
     expect(doc.querySelector('#figure-4 svg').textContent)
       .toContain(`8 m diameter, 1 m/s: S/D ${scour.toFixed(2)}`);
+    // HEC-18 closed form, plane bed: S/D = 2 K1 K2 K3 (y1/D)^0.35 Fr^0.43 with K3 = 1.1.
+    const scourPoints = pointTitles(fixed, 'figure-4');
+    expect(scourPoints).toHaveLength(21);
+    for (const title of scourPoints) {
+      const [, d, v, label] = title.match(/^(\d+) m diameter, ([\d.]+) m\/s: S\/D (\d\.\d\d)$/);
+      const ratio = 2 * 1.1 * (30 / Number(d)) ** 0.35 * (Number(v) / Math.sqrt(9.81 * 30)) ** 0.43;
+      expect(label).toBe(ratio.toFixed(2));
+    }
+    expect(scourPoints).toContain('6 m diameter, 1.5 m/s: S/D 1.36');
+    // Shaft friction 47.2 MN against 31.3 MN dead weight.
     expect(doc.querySelector('[aria-labelledby="s3"]').textContent)
-      .toContain(`${(52.2 / 31.3).toFixed(1)} times the dead weight`);
+      .toContain(`${(47.2 / 31.3).toFixed(1)} times the dead weight`);
   });
 
   test('mooring sizes reproduce the 200 m case and the 55 degree rope footprint', () => {
     const rows = results(floating);
     expect(rows).toHaveLength(10);
+    expect(rows[0]).toEqual([50, 219, 271, 2.8, 4017, 18, 150, 44, 83, 1.0, 5225, 4.5]);
     expect(rows).toContainEqual([200, 526, 513, 26.3, 4892, 22, 360, 225, 188, 5.1, 5202, 23.5]);
+    expect(rows[9]).toEqual([1500, 2032, 1014, 255.1, 12467, 56, 1392, 1801, 1099, 42.2, 4993, 187.9]);
+    const stiffness = pointTitles(floating, 'figure-3');
+    expect(stiffness).toHaveLength(20);
+    for (const point of ['Catenary chain, 50 m depth: 890 kN/m', 'Catenary chain, 1,500 m depth: 10 kN/m',
+      'Taut rope, 55 degrees, 50 m depth: 2,481 kN/m', 'Taut rope, 55 degrees, 1,500 m depth: 58 kN/m']) {
+      expect(stiffness).toContain(point);
+    }
     for (const row of rows) {
       const [depth, , , , peak, percent, , , ropeRadius] = row;
       expect(percent).toBe(Math.round(100 * peak / 22286));
@@ -443,7 +479,7 @@ describe('offshore wind worked examples', () => {
     const depthCase = results(floating).find(row => row[0] === 200);
     const radii = [837.6, depthCase[2], depthCase[8]];
     const layouts = Array.from(doc.querySelectorAll('#table-3 tbody tr'), row =>
-      Array.from(row.cells).slice(1).map(cell => Number(cell.textContent.replace(/,/g, ''))));
+      Array.from(row.cells).slice(1).map(cellNumber));
     expect(layouts).toHaveLength(radii.length);
     layouts.forEach(([offset, upwind, lee, uplift, grounded], i) => {
       const span = radii[i] - 58;

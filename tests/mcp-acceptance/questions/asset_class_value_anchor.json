@@ -1,0 +1,55 @@
+[
+  {
+    "id": "asset_class_value_anchor-1",
+    "question": "With invented inputs, equities trade at a CAPE of 30 against a long-run mean of 17, with a dividend yield of 0.015 and real earnings growth of 0.015 a year, a real bond yield of 0.02, and 10 years for the CAPE to return to its mean. What real return a year follows, with the real bond yield at 0.03 or the CAPE at 25 as the other scenarios?",
+    "tools": [
+      "asset_class_value_anchor"
+    ],
+    "recorded": [
+      {
+        "name": "asset_class_value_anchor",
+        "arguments": {
+          "asset_class": "equities",
+          "inputs": {
+            "cape": 30,
+            "cape_long_run_mean": 17,
+            "real_bond_yield": 0.02,
+            "dividend_yield": 0.015,
+            "real_earnings_growth": 0.015
+          },
+          "horizon_years": 10,
+          "scenarios": [
+            {
+              "name": "base",
+              "basis": "invented inputs for a worked example"
+            },
+            {
+              "name": "higher_inflation",
+              "basis": "invented: higher inflation",
+              "overrides": {
+                "real_bond_yield": 0.03
+              }
+            },
+            {
+              "name": "policy_normalised",
+              "basis": "invented: policy normalised",
+              "overrides": {
+                "cape": 25
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "asset_class_value_anchor.result.base_pct_per_yr",
+        "value": -2.665937285424047,
+        "tolerance": 0.01
+      }
+    ],
+    "warning": [
+      "more than 50 % above its anchor"
+    ]
+  }
+]

@@ -271,8 +271,8 @@ Schematic. Anchor families from the floating wind design envelope <a href="#ref-
 <ul>
 <li><strong>The tool.</strong> <code>digitalmodel</code> <code>geotechnical/anchors.py</code>, function <code>drag_anchor_capacity</code>, uses the power law H = m W<sup>b</sup> from the US Navy marine geotechnical handbook, with m and b for 23 anchor models in soft soil and in sand or stiff clay <a href="#ref-15">[15]</a>.
 <ul>
-<li>The test file <code>tests/geotechnical/test_anchor_published_checks.py</code> checks the law against the handbook's printed curves at 100 kips (45.4 t), within 8% for 15 model and soil pairs. It passes in the current library.</li>
-<li>Capacity per tonne falls as the anchor gets heavier. The handbook warns that a fixed ratio "may produce unsafe holding capacity predictions for large anchors" <a href="#ref-15">[15]</a>.</li>
+<li>The test file <code>tests/geotechnical/test_anchor_published_checks.py</code> checks the law against the library's transcription of the handbook curves at 100 kips (45.4 t), within 8% for 15 model and soil pairs. It passes in the current library.</li>
+<li>Capacity per tonne falls as the anchor gets heavier. The library's docstring, citing the handbook, warns that a fixed ratio "may produce unsafe holding capacity predictions for large anchors" <a href="#ref-15">[15]</a>; this wording is as transcribed in the library and was not checked against the handbook.</li>
 </ul></li>
 <li><strong>The call.</strong>
 <pre><code>from digitalmodel.geotechnical.anchors import drag_anchor_capacity, check_anchor_fos
@@ -566,7 +566,7 @@ r.skin_friction_kn, r.end_bearing_kn   # 6264, 2043</code></pre></li>
 <li><strong>Inclined load on a caisson.</strong> The real line pulls at an angle and from a padeye partway down the wall. The tool omits the capacity envelope for combined horizontal and vertical load. DNV-RP-E303 covers suction anchor design in clay <a href="#ref-17">[17]</a>.</li>
 <li><strong>Clay that gets stronger with depth.</strong> <code>suction_anchor_capacity</code> takes one strength. Layered or increasing profiles need a depth-averaged input at best, or a proper method.</li>
 <li><strong>Sand.</strong> No suction caisson or bucket capacity in sand, drained or partially drained. For piles in sand, <code>axial_capacity</code> applies the beta method with the limiting unit friction and end bearing of API RP 2GEO Table 1, as the library states <a href="#ref-18">[18]</a>; no sand case is run here.</li>
-<li><strong>Drag anchors above 45.4 t, and modern models.</strong> The handbook curves end at 100 kips. Newer anchors (Mk6 and others) are sized with maker or class relations that are not in the tool; the DNV fluke anchor practice, DNV-RP-E301 <a href="#ref-16">[16]</a>, is named but not implemented.</li>
+<li><strong>Drag anchors above 45.4 t, and modern models.</strong> As transcribed in the library (not checked against the handbook), the handbook curves end at 100 kips. Newer anchors (Mk6 and others) are sized with maker or class relations that are not in the tool; the DNV fluke anchor practice, DNV-RP-E301 <a href="#ref-16">[16]</a>, is named but not implemented.</li>
 <li><strong>Cyclic and long-term loading.</strong> Wind and waves load an anchor millions of times. Cyclic strength reduction of clay, and set-up after installation, are not modelled.</li>
 <li><strong>Installation.</strong> The suction needed to install a caisson, the drag distance to set an anchor, and pile drivability for anchor piles are separate checks; drivability is in <code>geotechnical/pile_drivability.py</code>.</li>
 <li><strong>Safety factors.</strong> <code>check_anchor_fos</code> compares capacity with demand against a ratio the caller chooses. It does not carry the factors of any standard.</li>

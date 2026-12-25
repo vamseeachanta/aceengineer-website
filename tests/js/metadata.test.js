@@ -480,7 +480,14 @@ describe('offshore wind articles', () => {
       const straight = Math.sqrt(length ** 2 - 185 ** 2) - 200;
       expect(cells[6]).toBe(straight.toFixed(1));
       const largest = Number(cells[5]);
-      expect(largest).toBeLessThanOrEqual(Number(straight.toFixed(1)));
+      // Exact limits, found by bisection on digitalmodel check_watch_circle_vs_cable (26ff572f4):
+      // 300 m is set by the far side going straight, 330 m and 360 m by the 2.8 m near-side limit.
+      const limit = { 300: straight, 330: 44.0623, 360: 14.0623 }[length];
+      expect(largest).toBeLessThanOrEqual(limit);
+      expect(largest).toBe(Math.floor(limit * 10) / 10);
+      const figure = doc.querySelector('#f2-d').textContent;
+      expect(figure).toContain(`${largest.toFixed(1)} m ${length === 300 ? '26.9' : '2.8'} m`);
+      expect(doc.querySelector('[aria-labelledby="s2"]').textContent).toContain(`${largest.toFixed(1)} m`);
       [25, 40, 70].forEach((offset, i) => {
         const cell = cells[2 + i];
         if (offset > straight) expect(cell).toMatch(/far side straight/);
@@ -489,6 +496,17 @@ describe('offshore wind articles', () => {
         else expect(Number(cell) >= 2.8).toBe(offset <= largest);
       });
     }
+  });
+
+  test('claims say what their sources support', () => {
+    // Ref [2] analyses the lazy-wave cable to a 30% excursion; 35% is its mooring offset limit.
+    const cablesText = documents.get(cables).querySelector('#article').textContent;
+    expect(cablesText).not.toMatch(/reaches it with a lazy wave/);
+    expect(cablesText).toContain('analysed to a 30% excursion, with mooring offsets kept within 35%');
+    // The NAVFAC SP-2209 wording was transcribed by the library, not read in the handbook.
+    const anchorsText = documents.get(anchors).querySelector('#article').textContent;
+    expect(anchorsText).not.toMatch(/The handbook warns|The handbook curves end|handbook's printed curves/);
+    expect(anchorsText.match(/not checked against the handbook/g)).toHaveLength(2);
   });
 
   test('the pile call states the tip condition the library requires', () => {

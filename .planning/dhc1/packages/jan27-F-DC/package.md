@@ -1,4 +1,4 @@
-Status: for owner approval (PR #272). Nothing is posted. Part 1 is proposed for Fri 18 Dec 2026 from `../fri18-F-DC1/`; `part-1-post.txt` is the same text. Parts 2 to 5 keep the January dates below.
+Status: for owner approval (PR #272). Nothing is posted. Part 1 is proposed for Fri 18 Dec 2026 from `../fri18-F-DC1/`; `part-1-post.txt` carries the 20 December 2026 figures (151 GW, 41 GW); `../fri18-F-DC1/post.txt` keeps the 18 Dec text (150 GW, 40 GW) as that slot's record. Parts 2 to 5 keep the January dates below.
 
 # Package: AI data centers as megaprojects, Parts 1 to 5 (January 2027)
 
@@ -22,8 +22,8 @@ Story words leave out tables, figures, captions and reference marks.
 | 1 | AI data centers as megaprojects: what one gigawatt costs and what limits it | 656 | 2 | 1 | Fri 18 Dec 2026 | `part-1-*` |
 | 2 | What a gigawatt of AI costs: two estimates, not one | 512 | 3 | 0 | Thu 7 Jan 2027 | `part-2-*` |
 | 3 | Why the power equipment sets the opening date of an AI campus | 547 | 2 | 0 | Tue 12 Jan 2027 | `part-3-*` |
-| 4 | Who is building the AI campuses, and how much of it is real | 511 | 3 | 0 | Thu 14 Jan 2027 | `part-4-*` |
-| 5 | How to check the budget of an announced AI campus | 511 | 2 | 0 | Tue 19 Jan 2027 | `part-5-*` |
+| 4 | Who is building the AI campuses, and how much of it is real | 536 | 3 | 0 | Thu 14 Jan 2027 | `part-4-*` |
+| 5 | How to check the budget of an announced AI campus | 524 | 2 | 0 | Tue 19 Jan 2027 | `part-5-*` |
 | A | Appendix A: cost data, method, assumptions and sources | reference | 2 | 12 | with Part 1 | |
 | B | Appendix B: the campus tables | reference | 1 | 5 | with Part 1 | |
 

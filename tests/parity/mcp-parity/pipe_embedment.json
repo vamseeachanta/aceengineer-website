@@ -1,0 +1,166 @@
+{
+ "tool": "pipe_embedment",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "017700131f9ae2be8b1a0b13ebb2ed5babbbc68c",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.geotechnical.pipe_embedment.static_embedment",
+  "digitalmodel.geotechnical.pipe_embedment.touchdown_embedment"
+ ],
+ "outputs": {
+  "static_embedment_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-12 D in both engines with the same bracket, test and stopping rule; differences come from operation order only"
+  },
+  "static_z_over_d": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-12 D in both engines with the same bracket, test and stopping rule; differences come from operation order only"
+  },
+  "static_resistance_kn_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-12 D in both engines with the same bracket, test and stopping rule; differences come from operation order only"
+  },
+  "as_laid_embedment_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-12 D in both engines with the same bracket, test and stopping rule; differences come from operation order only"
+  },
+  "as_laid_z_over_d": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-12 D in both engines with the same bracket, test and stopping rule; differences come from operation order only"
+  },
+  "as_laid_resistance_kn_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-12 D in both engines with the same bracket, test and stopping rule; differences come from operation order only"
+  },
+  "lay_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-12 D in both engines with the same bracket, test and stopping rule; differences come from operation order only"
+  },
+  "minimum_lay_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "soft clay with touchdown, the tool example (digitalmodel test_pipe_touchdown_7322.py)",
+   "arguments": {
+    "diameter_m": 0.5,
+    "submerged_weight_kn_per_m": 2,
+    "gamma_submerged_kn_per_m3": 6,
+    "drainage": "undrained",
+    "su_mudline_kpa": 1,
+    "su_gradient_kpa_per_m": 1.5,
+    "bending_stiffness_knm2": 30000,
+    "lay_tension_kn": 200
+   },
+   "expected": {
+    "static_embedment_m": 0.05673272689978148,
+    "static_z_over_d": 0.11346545379956297,
+    "static_resistance_kn_per_m": 2.0000000000005014,
+    "as_laid_embedment_m": 0.12239491216271647,
+    "as_laid_z_over_d": 0.24478982432543295,
+    "as_laid_resistance_kn_per_m": 2.8329557192731074,
+    "lay_factor": 1.4164778596365537,
+    "minimum_lay_tension_kn": 102.5985568006018
+   }
+  },
+  {
+   "label": "soft clay, static only (digitalmodel test_pipe_embedment_7322.py)",
+   "arguments": {
+    "diameter_m": 0.5,
+    "submerged_weight_kn_per_m": 2,
+    "gamma_submerged_kn_per_m3": 6,
+    "drainage": "undrained",
+    "su_mudline_kpa": 1,
+    "su_gradient_kpa_per_m": 1.5
+   },
+   "expected": {
+    "static_embedment_m": 0.05673272689978148,
+    "static_z_over_d": 0.11346545379956297,
+    "static_resistance_kn_per_m": 2.0000000000005014,
+    "as_laid_embedment_m": null,
+    "as_laid_z_over_d": null,
+    "as_laid_resistance_kn_per_m": null,
+    "lay_factor": null,
+    "minimum_lay_tension_kn": null
+   }
+  },
+  {
+   "label": "drained sand, static only (digitalmodel test_pipe_embedment_7322.py)",
+   "arguments": {
+    "diameter_m": 0.5,
+    "submerged_weight_kn_per_m": 15,
+    "gamma_submerged_kn_per_m3": 10,
+    "drainage": "drained",
+    "friction_angle_deg": 35
+   },
+   "expected": {
+    "static_embedment_m": 0.03347203982070823,
+    "static_z_over_d": 0.06694407964141647,
+    "static_resistance_kn_per_m": 14.999999999928548,
+    "as_laid_embedment_m": null,
+    "as_laid_z_over_d": null,
+    "as_laid_resistance_kn_per_m": null,
+    "lay_factor": null,
+    "minimum_lay_tension_kn": null
+   }
+  },
+  {
+   "label": "drained sand with touchdown, invented inputs",
+   "arguments": {
+    "diameter_m": 0.5,
+    "submerged_weight_kn_per_m": 15,
+    "gamma_submerged_kn_per_m3": 10,
+    "drainage": "drained",
+    "friction_angle_deg": 35,
+    "bending_stiffness_knm2": 100000,
+    "lay_tension_kn": 1000
+   },
+   "expected": {
+    "static_embedment_m": 0.03347203982070823,
+    "static_z_over_d": 0.06694407964141647,
+    "static_resistance_kn_per_m": 14.999999999928548,
+    "as_laid_embedment_m": 0.05718185200771364,
+    "as_laid_z_over_d": 0.11436370401542728,
+    "as_laid_resistance_kn_per_m": 24.32288188135739,
+    "lay_factor": 1.6215254587571593,
+    "minimum_lay_tension_kn": 587.2301461753294
+   }
+  },
+  {
+   "label": "uniform clay (zero gradient), heavier pipe, invented inputs",
+   "arguments": {
+    "diameter_m": 0.8,
+    "submerged_weight_kn_per_m": 3,
+    "gamma_submerged_kn_per_m3": 6,
+    "drainage": "undrained",
+    "su_mudline_kpa": 5,
+    "su_gradient_kpa_per_m": 0
+   },
+   "expected": {
+    "static_embedment_m": 0.0038859988086187517,
+    "static_z_over_d": 0.004857498510773439,
+    "static_resistance_kn_per_m": 2.9999999998608313,
+    "as_laid_embedment_m": null,
+    "as_laid_z_over_d": null,
+    "as_laid_resistance_kn_per_m": null,
+    "lay_factor": null,
+    "minimum_lay_tension_kn": null
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions and references (text the tool writes)."
+}

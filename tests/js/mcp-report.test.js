@@ -827,3 +827,27 @@ test('sensitivity respects supplied factors, validation and the code match', () 
   expect(other.querySelector('.codes').rows[2].cells[1].textContent).toBe('not established');
   expect(other.querySelector('.codes').rows[3].cells[2].textContent).toBe('not established');
 });
+
+test('a negative saved result keeps the sign of each change: NPV falls when the rate rises', () => {
+  // Hand values. The tool example [-1000, 300, 400, 500, 200] has NPV +115.566 at 10 %;
+  // with 300 in year 3 the NPV is negative: -1000 + 272.727 + 330.579 + 225.394 + 136.603 = -34.697.
+  const npv = (flows, rate) => flows.reduce((s, c, k) => s + c / (1 + rate) ** k, 0);
+  const flows = [-1000, 300, 400, 300, 200];
+  const base = npv(flows, 0.10);
+  expect(base).toBeCloseTo(-34.697, 3);
+  const main = report('cash_flow_value', { cash_flows: flows });
+  const rows = [...main.querySelectorAll('.sensitivity .response-table tbody tr')];
+  const row = name => rows.find(r => r.cells[0].textContent.startsWith(name));
+  const rate = row(labels.discount_rate_percent[0]);
+  const series = row(labels.cash_flows[0]);
+  // +10 % rate is 11 %: NPV -53.977, a fall of 55.57 % of |NPV|.
+  expect(npv(flows, 0.11)).toBeCloseTo(-53.977, 3);
+  expect(rate.cells[11].textContent).toBe('-55.57');
+  // Scaling the series by 0.9 gives -31.227, a rise of 10 % of |NPV|.
+  expect(series.cells[1].textContent).toBe('+10.00');
+  expect(main.querySelector('.sensitivity').textContent).toContain('The saved result is negative, so each change is a percentage of its size: a rise is positive.');
+  // A rise plots above the zero line (y < 55).
+  const panel = [...main.querySelectorAll('.sensitivity .responses figure')]
+    .find(f => f.querySelector('figcaption').textContent.startsWith(labels.cash_flows[0]));
+  expect(Number(panel.querySelectorAll('circle')[0].getAttribute('cy'))).toBeLessThan(55);
+});

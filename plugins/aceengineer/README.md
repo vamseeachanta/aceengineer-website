@@ -1,6 +1,6 @@
-# AceEngineer plugin for Claude Code
+# Deckhand
 
-Connects Claude Code to the public, read-only AceEngineer MCP server:
+This plugin connects Claude Code to Deckhand, a public, read-only MCP server at
 
     https://www.aceengineer.com/api/mcp
 
@@ -34,3 +34,5 @@ https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/INSTALL.
 Example prompts: https://www.aceengineer.com/mcp/
 
 Privacy: https://www.aceengineer.com/mcp/#privacy
+
+[Terms of use](https://www.aceengineer.com/mcp/terms/) · [support@aceengineer.com](mailto:support@aceengineer.com)

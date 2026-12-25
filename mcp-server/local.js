@@ -147,7 +147,7 @@ function startInfo({ commit, digest, resultsDir }) {
 
 function bannerText(info) {
   const lines = [
-    `AceEngineer MCP server, local mode: ${info.server}`,
+    `${SERVER_INFO.title}, local mode: ${info.server}`,
     `commit ${info.commit}`,
     `source ${info.source_digest} (all files in mcp-server/)`,
     `node ${info.node}; protocol ${info.protocol_versions.join(', ')}`,

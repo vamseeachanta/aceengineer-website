@@ -1,0 +1,172 @@
+{
+ "tool": "landing_string_screen",
+ "ported_from": [
+  "digitalmodel.drilling_riser.landing_string.analyse_landing_string"
+ ],
+ "outputs": {
+  "hook_load_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "axial_stretch_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].name": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and names: equal"
+  },
+  "sections[].depth_top_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].depth_bottom_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].effective_tension_top_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].effective_tension_bottom_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].wall_tension_top_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].wall_tension_bottom_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].axial_stress_top_pa": {
+   "rel": 1e-09,
+   "abs": 0.001,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].axial_stress_bottom_pa": {
+   "rel": 1e-09,
+   "abs": 0.001,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].stretch_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "not_compared": "sections[].effective_weight_n_per_m and sections[].wall_area_m2 (one product of inputs each; digitalmodel uses them inside analyse_landing_string without returning them); warnings, method text and references: the tool's wording.",
+ "cases": [
+  {
+   "label": "two-section string in fluid from digitalmodel tests/drilling_riser/test_landing_string.py (pressure-area march): 1,200 m of 168.275 x 12.7 mm over 800 m of 139.7 x 9.2 mm, 1,100 kg/m3 inside, 1,300 kg/m3 outside, 20 MPa surface pressure, 120 kN payload (the tool example)",
+   "arguments": {
+    "sections": [
+     {
+      "od_m": 0.168275,
+      "wall_m": 0.0127,
+      "length_m": 1200,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     },
+     {
+      "od_m": 0.1397,
+      "wall_m": 0.0092,
+      "length_m": 800,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     }
+    ],
+    "payload_n": 120000,
+    "g_m_s2": 9.80665,
+    "bore_kg_m3": 1100,
+    "annulus_kg_m3": 1300,
+    "bore_pressure_pa": 20000000.0,
+    "overpull_n": 0
+   }
+  },
+  {
+   "label": "one section hanging in air under a 200 kN end load (digitalmodel hanging-bar closed form)",
+   "arguments": {
+    "sections": [
+     {
+      "od_m": 0.168275,
+      "wall_m": 0.0127,
+      "length_m": 1500,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     }
+    ],
+    "payload_n": 200000,
+    "g_m_s2": 9.80665,
+    "bore_kg_m3": 0,
+    "annulus_kg_m3": 0,
+    "bore_pressure_pa": 0,
+    "overpull_n": 0
+   }
+  },
+  {
+   "label": "one section in fluid with 400 kN overpull and 30 MPa surface pressure (digitalmodel Archimedes hook-load case)",
+   "arguments": {
+    "sections": [
+     {
+      "od_m": 0.168275,
+      "wall_m": 0.0127,
+      "length_m": 2000,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     }
+    ],
+    "payload_n": 150000,
+    "g_m_s2": 9.80665,
+    "bore_kg_m3": 1030,
+    "annulus_kg_m3": 1250,
+    "bore_pressure_pa": 30000000.0,
+    "overpull_n": 400000
+   }
+  },
+  {
+   "label": "invented three-section string in seawater-filled riser, heavier mud inside, 50 kN overpull",
+   "arguments": {
+    "sections": [
+     {
+      "od_m": 0.1683,
+      "wall_m": 0.0168,
+      "length_m": 300,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     },
+     {
+      "od_m": 0.1683,
+      "wall_m": 0.0127,
+      "length_m": 1400,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     },
+     {
+      "od_m": 0.127,
+      "wall_m": 0.0092,
+      "length_m": 600,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     }
+    ],
+    "payload_n": 250000,
+    "g_m_s2": 9.80665,
+    "bore_kg_m3": 1500,
+    "annulus_kg_m3": 1025,
+    "bore_pressure_pa": 5000000.0,
+    "overpull_n": 50000
+   }
+  }
+ ]
+}

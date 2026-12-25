@@ -1,0 +1,45 @@
+[
+  {
+    "id": "lateral_pile_response-1",
+    "question": "A 1 m diameter pile with a bending stiffness of 2,000,000 kN m2 is embedded 30 m in soft clay (undrained shear strength 20 kPa, effective unit weight 6 kN/m3, strain at half the peak stress 0.02, J 0.5). Using Matlock soft-clay p-y curves, what are the head displacement and the peak bending moment under 100 kN horizontal load at the mudline?",
+    "tools": [
+      "lateral_pile_response"
+    ],
+    "recorded": [
+      {
+        "name": "lateral_pile_response",
+        "arguments": {
+          "embedded_length_m": 30,
+          "diameter_m": 1,
+          "ei_kn_m2": 2000000,
+          "head_shear_kn": 100,
+          "soil_method": "matlock_1970_soft_clay",
+          "layers": [
+            {
+              "top_m": 0,
+              "bottom_m": 30,
+              "su_kpa": 20,
+              "gamma_kn_m3": 6,
+              "eps50": 0.02,
+              "j": 0.5
+            }
+          ]
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "lateral_pile_response.result.head_displacement_m",
+        "value": 0.00552,
+        "unit": "m",
+        "tolerance": 1e-05
+      },
+      {
+        "source": "lateral_pile_response.result.max_moment_kn_m",
+        "value": 276.28,
+        "unit": "kN",
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

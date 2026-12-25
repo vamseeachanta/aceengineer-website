@@ -63,7 +63,7 @@ describe('buried_pipe_cover_screen', () => {
     expect(fail.status).toBe('fail');
   });
 
-  test('the uplift shear term is not established; sinking of a pipe heavier than the springline layer is not established', () => {
+  test('without a friction angle the uplift shear term is not established; sinking of a pipe heavier than the springline layer is not established', () => {
     const { result: r } = ok(tool.example);
     expect(r.uplift_shear_resistance.status).toBe('not established');
     expect(r.sinking.status).toBe('not established');
@@ -91,6 +91,50 @@ describe('buried_pipe_cover_screen', () => {
     expect(light.liquefied_backfill.status).toBe('fail');
     expect(light.sinking.status).toBe('pass');
     expect(light.sinking.reason).toMatch(/no further sinking analysis is required/);
+  });
+
+  // digitalmodel #7808: DNV-RP-F110 (October 2007) App. B.3 sand uplift, Eq. (B.1) with f from Eq. (B.5) to (B.10).
+  const sandOnly = {
+    ...tool.example,
+    layers: [{ name: 'sand backfill', material: 'sand', thickness_m: 1.8, submerged_unit_weight_n_per_m3: 9000 }],
+    uplift_friction_angle_deg: 35,
+  };
+
+  test('sand uplift: Eq. (B.1) for every f model, the lowest resistance governs (F110 App. B.3)', () => {
+    const u = ok(sandOnly).result.uplift_shear_resistance;
+    expect(u.status).toBe('established');
+    expect(u.layer).toBe('sand backfill');
+    const t = Math.tan(35 * Math.PI / 180);
+    const H = 1.3;
+    const Hc = H + 0.25;
+    const weight = 9000 * H * 0.5 + 9000 * 0.25 * (0.5 - Math.PI / 8);
+    const f = { k0: (1 - Math.sin(35 * Math.PI / 180)) * t, lower_bound: 0.1 + 5 / 30,
+      upper_bound: 0.1 + 5 / 30 + 0.38, schaminee_lower_bound: 1.4 * (t - 0.5), mean: 0.1 + 5 / 30 + 0.19 };
+    for (const [k, v] of Object.entries(f)) {
+      expect(u.models[k].value).toBeCloseTo(v, 12);
+      expect(u.models[k].eq_b1_n_per_m).toBeCloseTo(weight + v * 9000 * Hc * Hc, 6);
+      expect(u.models[k].eq_b3_n_per_m).toBeCloseTo((1 + v * Hc / 0.5) * 9000 * Hc * 0.5, 6);
+    }
+    // Hand check: 9000 x 1.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + (1/6 + 0.1) x 9000 x 1.55^2 = 11857.4 N/m.
+    expect(Math.abs(u.governing.eq_b1_n_per_m - 11857.4)).toBeLessThan(0.1);
+    expect(u.governing.model).toBe('lower_bound');
+    expect(u.models.kp.status).toBe('not established');
+    expect(u.models.k0.mobilisation_displacement_m).toEqual([0.005 * H, 0.010 * H]);
+    expect(u.max_over_min).toBeCloseTo(u.models.upper_bound.eq_b1_n_per_m / u.governing.eq_b1_n_per_m, 12);
+    const kp = ok({ ...sandOnly, uplift_roughness: -1 }).result.uplift_shear_resistance.models.kp;
+    expect(kp.value).toBeCloseTo(t / (Math.sqrt(1 + t * t)) ** 2, 12);
+  });
+
+  test('sand uplift is not established without an angle or for a layered or rock top; bad angles are refused', () => {
+    expect(ok(tool.example).result.uplift_shear_resistance.reason).toMatch(/no uplift_friction_angle_deg/);
+    const layered = ok({ ...tool.example, uplift_friction_angle_deg: 35 }).result.uplift_shear_resistance;
+    expect(layered.status).toBe('not established');
+    expect(layered.reason).toMatch(/layered covers are not established/);
+    const low = ok({ ...sandOnly, uplift_friction_angle_deg: 15 }).result.uplift_shear_resistance;
+    expect(low.models.schaminee_lower_bound.status).toBe('not established');
+    expect(low.models.mean.status).toBe('not established');
+    expect(run({ ...sandOnly, uplift_friction_angle_deg: 90 }).isError).toBe(true);
+    expect(run({ ...sandOnly, uplift_roughness: 0.5 }).isError).toBe(true);
   });
 
   test('cover thinner than D and clay backfill are warned; a berm is not offered', () => {

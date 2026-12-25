@@ -1,6 +1,6 @@
 {
  "tool": "buried_pipe_cover_screen",
- "review_basis": "Generated 2026-12-25 from digitalmodel main ae139fbdc56f8338c825829fdb1587c95753ea56: subsea.pipeline.cover_screen.buried_pipe_cover_screen through scripts/mcp-parity/adapters/buried_pipe_cover_screen.py. Every result value and the warnings are the Python values (the tool agrees within 1e-9 relative, tests/parity/mcp-parity/buried_pipe_cover_screen.json); the references are the tool's. Hand check of the first case: overburden 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 = 7091.427 N/m, trench 1000 x (2.0 + 1.5 x 4.0) = 8000 m3/km, SG of saturated sand (9000 + 1025 g)/(1025 g) = 1.895, ratio 2.2/1.895 = 1.161 (tests/js/mcp-tool-buried-pipe-cover-screen.test.js). The refusals are cross checks of the tool, in the engine's wording. The inputs are the digitalmodel #7717 test case and variations of it, invented.",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main e0161057e85cc044c559e530e0b22702a069544b: subsea.pipeline.cover_screen.buried_pipe_cover_screen through scripts/mcp-parity/adapters/buried_pipe_cover_screen.py. Every result value and the warnings are the Python values (the tool agrees within 1e-9 relative, tests/parity/mcp-parity/buried_pipe_cover_screen.json); the references are the tool's. Hand check of the first case: overburden 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 = 7091.427 N/m, trench 1000 x (2.0 + 1.5 x 4.0) = 8000 m3/km, SG of saturated sand (9000 + 1025 g)/(1025 g) = 1.895, ratio 2.2/1.895 = 1.161; hand check of the 35 deg sand case, DNV-RP-F110 (October 2007) App. B.3 Eq. (B.1) with the Eq. (B.8) lower bound f = 0.1 + 5/30: 9000 x 1.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 0.2667 x 9000 x 1.55^2 = 11857.4 N/m (tests/js/mcp-tool-buried-pipe-cover-screen.test.js). The refusals are cross checks of the tool, in the engine's wording. The inputs are the digitalmodel #7717 test case, a single 1.8 m sand cover for the uplift term and variations of it, invented.",
  "cases": [
   {
    "label": "digitalmodel #7717 test case with a factor of 1.0 and a 6 kN/m demand (the tool example)",
@@ -61,7 +61,7 @@
      },
      "uplift_shear_resistance": {
       "status": "not established",
-      "reason": "the shear term of the vertical slip model (uplift factor, DNV-RP-F110 2007 Sec. 8.3, TO CONFIRM) has not been checked against public sources; the overburden is the zero-shear term only"
+      "reason": "no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only (DNV-RP-F110, October 2007, App. B.3)"
      },
      "download": {
       "available_n_per_m": 8591.427066177872,
@@ -100,7 +100,8 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7)"
     ]
    }
   },
@@ -163,7 +164,7 @@
      },
      "uplift_shear_resistance": {
       "status": "not established",
-      "reason": "the shear term of the vertical slip model (uplift factor, DNV-RP-F110 2007 Sec. 8.3, TO CONFIRM) has not been checked against public sources; the overburden is the zero-shear term only"
+      "reason": "no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only (DNV-RP-F110, October 2007, App. B.3)"
      },
      "download": {
       "available_n_per_m": 8591.427066177872,
@@ -202,7 +203,8 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7)"
     ]
    }
   },
@@ -263,7 +265,7 @@
      },
      "uplift_shear_resistance": {
       "status": "not established",
-      "reason": "the shear term of the vertical slip model (uplift factor, DNV-RP-F110 2007 Sec. 8.3, TO CONFIRM) has not been checked against public sources; the overburden is the zero-shear term only"
+      "reason": "no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only (DNV-RP-F110, October 2007, App. B.3)"
      },
      "download": {
       "available_n_per_m": 8591.427066177872,
@@ -301,7 +303,8 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7)"
     ]
    }
   },
@@ -364,7 +367,7 @@
      },
      "uplift_shear_resistance": {
       "status": "not established",
-      "reason": "the shear term of the vertical slip model (uplift factor, DNV-RP-F110 2007 Sec. 8.3, TO CONFIRM) has not been checked against public sources; the overburden is the zero-shear term only"
+      "reason": "no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only (DNV-RP-F110, October 2007, App. B.3)"
      },
      "download": {
       "available_n_per_m": 8591.427066177872,
@@ -403,7 +406,8 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7)"
     ]
    }
   },
@@ -466,7 +470,7 @@
      },
      "uplift_shear_resistance": {
       "status": "not established",
-      "reason": "the shear term of the vertical slip model (uplift factor, DNV-RP-F110 2007 Sec. 8.3, TO CONFIRM) has not been checked against public sources; the overburden is the zero-shear term only"
+      "reason": "no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only (DNV-RP-F110, October 2007, App. B.3)"
      },
      "download": {
       "available_n_per_m": 8920.989427578712,
@@ -505,7 +509,8 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7)"
     ]
    }
   },
@@ -562,7 +567,7 @@
      },
      "uplift_shear_resistance": {
       "status": "not established",
-      "reason": "the shear term of the vertical slip model (uplift factor, DNV-RP-F110 2007 Sec. 8.3, TO CONFIRM) has not been checked against public sources; the overburden is the zero-shear term only"
+      "reason": "no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only (DNV-RP-F110, October 2007, App. B.3)"
      },
      "download": {
       "available_n_per_m": 2737.776607027233,
@@ -600,7 +605,8 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7)"
     ]
    }
   },
@@ -657,7 +663,7 @@
      },
      "uplift_shear_resistance": {
       "status": "not established",
-      "reason": "the shear term of the vertical slip model (uplift factor, DNV-RP-F110 2007 Sec. 8.3, TO CONFIRM) has not been checked against public sources; the overburden is the zero-shear term only"
+      "reason": "no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only (DNV-RP-F110, October 2007, App. B.3)"
      },
      "download": {
       "available_n_per_m": 6326.3993677947055,
@@ -692,7 +698,473 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7)"
+    ]
+   }
+  },
+  {
+   "label": "one sand layer of 1.8 m, friction angle 35 deg: DNV-RP-F110 App. B.3 uplift for every f model, lower bound governs",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2,
+    "trench_bottom_width_m": 1,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "sand backfill",
+      "material": "sand",
+      "thickness_m": 1.8,
+      "submerged_unit_weight_n_per_m3": 9000
+     }
+    ],
+    "flotation_safety_factor": 1,
+    "required_download_n_per_m": 6000,
+    "uplift_friction_angle_deg": 35
+   },
+   "outcome": {
+    "result": {
+     "cover_over_crown_m": 1.3,
+     "overburden_block_n_per_m": 6091.427066177871,
+     "berm": {
+      "status": "none",
+      "height_m": 0
+     },
+     "liquefied_backfill": {
+      "layer": "sand backfill",
+      "soil_specific_gravity": 1.8953605772489126,
+      "ratio": 1.160729006611115,
+      "f109_minimum_ratio": 1,
+      "f109_status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "required_ratio": 1,
+      "status": "pass"
+     },
+     "vertical_stability_in_water": {
+      "safety_factor": 1.1,
+      "utilisation": 0.5,
+      "status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+     },
+     "sinking": {
+      "status": "not established",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+      "soil_specific_gravity": 1.8953605772489126
+     },
+     "uplift_shear_resistance": {
+      "friction_angle_deg": 35,
+      "models": {
+       "k0": {
+        "status": "established",
+        "value": 0.2985849937372455,
+        "basis": "DNV-RP-F110 (October 2007) App. B.3.2 Eq. (B.1), App. B.3.3 Eq. (B.3)",
+        "weight_term_n_per_m": 6091.427066177871,
+        "shear_term_n_per_m": 6456.154027083591,
+        "eq_b1_n_per_m": 12547.581093261462,
+        "eq_b3_n_per_m": 13431.154027083592,
+        "mobilisation_displacement_m": [
+         0.006500000000000001,
+         0.013000000000000001
+        ]
+       },
+       "lower_bound": {
+        "status": "established",
+        "value": 0.26666666666666666,
+        "basis": "DNV-RP-F110 (October 2007) App. B.3.2 Eq. (B.1), App. B.3.3 Eq. (B.3)",
+        "weight_term_n_per_m": 6091.427066177871,
+        "shear_term_n_per_m": 5766,
+        "eq_b1_n_per_m": 11857.427066177872,
+        "eq_b3_n_per_m": 12741,
+        "mobilisation_displacement_m": [
+         0.006500000000000001,
+         0.013000000000000001
+        ]
+       },
+       "upper_bound": {
+        "status": "established",
+        "value": 0.6466666666666667,
+        "basis": "DNV-RP-F110 (October 2007) App. B.3.2 Eq. (B.1), App. B.3.3 Eq. (B.3)",
+        "weight_term_n_per_m": 6091.427066177871,
+        "shear_term_n_per_m": 13982.550000000003,
+        "eq_b1_n_per_m": 20073.977066177875,
+        "eq_b3_n_per_m": 20957.550000000003,
+        "mobilisation_displacement_m": [
+         0.006500000000000001,
+         0.013000000000000001
+        ]
+       },
+       "schaminee_lower_bound": {
+        "status": "established",
+        "value": 0.28029055349359355,
+        "basis": "DNV-RP-F110 (October 2007) App. B.3.2 Eq. (B.1), App. B.3.3 Eq. (B.3)",
+        "weight_term_n_per_m": 6091.427066177871,
+        "shear_term_n_per_m": 6060.582492915227,
+        "eq_b1_n_per_m": 12152.009559093098,
+        "eq_b3_n_per_m": 13035.582492915228,
+        "mobilisation_displacement_m": [
+         0.006500000000000001,
+         0.013000000000000001
+        ]
+       },
+       "kp": {
+        "status": "not established",
+        "basis": "DNV-RP-F110 (October 2007) App. B.3.3, Eq. (B.6)",
+        "reason": "no roughness r supplied (Table B-1 uses -1.00 and -0.97)"
+       },
+       "mean": {
+        "status": "established",
+        "value": 0.45666666666666667,
+        "basis": "DNV-RP-F110 (October 2007) App. B.3.2 Eq. (B.1), App. B.3.3 Eq. (B.3)",
+        "weight_term_n_per_m": 6091.427066177871,
+        "shear_term_n_per_m": 9874.275,
+        "eq_b1_n_per_m": 15965.70206617787,
+        "eq_b3_n_per_m": 16849.275,
+        "mobilisation_displacement_m": [
+         0.006500000000000001,
+         0.013000000000000001
+        ]
+       }
+      },
+      "governing": {
+       "model": "lower_bound",
+       "uplift_factor": 0.26666666666666666,
+       "eq_b1_n_per_m": 11857.427066177872,
+       "reason": "lower-tail f is unfavourable for uplift (F110 App. B.3.3)"
+      },
+      "max_over_min": 1.6929454386809506,
+      "safety_factor": "none applied; F110 Sec. 8.3 gamma_UR is not part of this screen",
+      "status": "established",
+      "layer": "sand backfill"
+     },
+     "download": {
+      "available_n_per_m": 7591.427066177871,
+      "required_n_per_m": 6000,
+      "margin_n_per_m": 1591.427066177871,
+      "status": "pass"
+     },
+     "quantities_per_km": [
+      {
+       "item": "trench",
+       "volume_per_km_m3": 8000
+      },
+      {
+       "item": "bedding",
+       "volume_per_km_m3": 260
+      },
+      {
+       "item": "pipe",
+       "volume_per_km_m3": 196.34954084936206
+      },
+      {
+       "item": "sand backfill",
+       "volume_per_km_m3": 7543.650459150637
+      },
+      {
+       "item": "open trench",
+       "volume_per_km_m3": 0
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Trapezoidal trench and circular segment areas, closed form",
+     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7)"
+    ]
+   }
+  },
+  {
+   "label": "one sand layer, 42 deg with KP roughness -0.97 (F110 Table B-1 value): Schaminee note above 40 deg",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2,
+    "trench_bottom_width_m": 1,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "sand backfill",
+      "material": "sand",
+      "thickness_m": 1.8,
+      "submerged_unit_weight_n_per_m3": 9000
+     }
+    ],
+    "flotation_safety_factor": 1,
+    "required_download_n_per_m": 6000,
+    "uplift_friction_angle_deg": 42,
+    "uplift_roughness": -0.97
+   },
+   "outcome": {
+    "result": {
+     "cover_over_crown_m": 1.3,
+     "overburden_block_n_per_m": 6091.427066177871,
+     "berm": {
+      "status": "none",
+      "height_m": 0
+     },
+     "liquefied_backfill": {
+      "layer": "sand backfill",
+      "soil_specific_gravity": 1.8953605772489126,
+      "ratio": 1.160729006611115,
+      "f109_minimum_ratio": 1,
+      "f109_status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "required_ratio": 1,
+      "status": "pass"
+     },
+     "vertical_stability_in_water": {
+      "safety_factor": 1.1,
+      "utilisation": 0.5,
+      "status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+     },
+     "sinking": {
+      "status": "not established",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+      "soil_specific_gravity": 1.8953605772489126
+     },
+     "uplift_shear_resistance": {
+      "friction_angle_deg": 42,
+      "models": {
+       "k0": {
+        "status": "established",
+        "value": 0.29791614016885803,
+        "basis": "DNV-RP-F110 (October 2007) App. B.3.2 Eq. (B.1), App. B.3.3 Eq. (B.3)",
+        "weight_term_n_per_m": 6091.427066177871,
+        "shear_term_n_per_m": 6441.691740801133,
+        "eq_b1_n_per_m": 12533.118806979004,
+        "eq_b3_n_per_m": 13416.691740801132,
+        "mobilisation_displacement_m": [
+         0.006500000000000001,
+         0.013000000000000001
+        ]
+       },
+       "lower_bound": {
+        "status": "established",
+        "value": 0.5,
+        "basis": "DNV-RP-F110 (October 2007) App. B.3.2 Eq. (B.1), App. B.3.3 Eq. (B.3)",
+        "weight_term_n_per_m": 6091.427066177871,
+        "shear_term_n_per_m": 10811.25,
+        "eq_b1_n_per_m": 16902.677066177872,
+        "eq_b3_n_per_m": 17786.25,
+        "mobilisation_displacement_m": [
+         0.006500000000000001,
+         0.013000000000000001
+        ]
+       },
+       "upper_bound": {
+        "status": "established",
+        "value": 0.88,
+        "basis": "DNV-RP-F110 (October 2007) App. B.3.2 Eq. (B.1), App. B.3.3 Eq. (B.3)",
+        "weight_term_n_per_m": 6091.427066177871,
+        "shear_term_n_per_m": 19027.8,
+        "eq_b1_n_per_m": 25119.22706617787,
+        "eq_b3_n_per_m": 26002.8,
+        "mobilisation_displacement_m": [
+         0.006500000000000001,
+         0.013000000000000001
+        ]
+       },
+       "schaminee_lower_bound": {
+        "status": "established",
+        "value": 0.5605656620169759,
+        "basis": "DNV-RP-F110 (October 2007) App. B.3.2 Eq. (B.1), App. B.3.3 Eq. (B.3)",
+        "note": "F110 assesses Eq. (B.7) may give too large values above about 40 deg",
+        "weight_term_n_per_m": 6091.427066177871,
+        "shear_term_n_per_m": 12120.831026962063,
+        "eq_b1_n_per_m": 18212.258093139935,
+        "eq_b3_n_per_m": 19095.831026962063,
+        "mobilisation_displacement_m": [
+         0.006500000000000001,
+         0.013000000000000001
+        ]
+       },
+       "kp": {
+        "status": "established",
+        "value": 0.6361777102594395,
+        "roughness": -0.97,
+        "basis": "DNV-RP-F110 (October 2007) App. B.3.2 Eq. (B.1), App. B.3.3 Eq. (B.3)",
+        "weight_term_n_per_m": 6091.427066177871,
+        "shear_term_n_per_m": 13755.75254008473,
+        "eq_b1_n_per_m": 19847.1796062626,
+        "eq_b3_n_per_m": 20730.752540084733,
+        "mobilisation_displacement_m": [
+         0.006500000000000001,
+         0.013000000000000001
+        ]
+       },
+       "mean": {
+        "status": "established",
+        "value": 0.69,
+        "basis": "DNV-RP-F110 (October 2007) App. B.3.2 Eq. (B.1), App. B.3.3 Eq. (B.3)",
+        "weight_term_n_per_m": 6091.427066177871,
+        "shear_term_n_per_m": 14919.524999999998,
+        "eq_b1_n_per_m": 21010.95206617787,
+        "eq_b3_n_per_m": 21894.524999999998,
+        "mobilisation_displacement_m": [
+         0.006500000000000001,
+         0.013000000000000001
+        ]
+       }
+      },
+      "governing": {
+       "model": "k0",
+       "uplift_factor": 0.29791614016885803,
+       "eq_b1_n_per_m": 12533.118806979004,
+       "reason": "lower-tail f is unfavourable for uplift (F110 App. B.3.3)"
+      },
+      "max_over_min": 2.0042279541936807,
+      "safety_factor": "none applied; F110 Sec. 8.3 gamma_UR is not part of this screen",
+      "status": "established",
+      "layer": "sand backfill"
+     },
+     "download": {
+      "available_n_per_m": 7591.427066177871,
+      "required_n_per_m": 6000,
+      "margin_n_per_m": 1591.427066177871,
+      "status": "pass"
+     },
+     "quantities_per_km": [
+      {
+       "item": "trench",
+       "volume_per_km_m3": 8000
+      },
+      {
+       "item": "bedding",
+       "volume_per_km_m3": 260
+      },
+      {
+       "item": "pipe",
+       "volume_per_km_m3": 196.34954084936206
+      },
+      {
+       "item": "sand backfill",
+       "volume_per_km_m3": 7543.650459150637
+      },
+      {
+       "item": "open trench",
+       "volume_per_km_m3": 0
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Trapezoidal trench and circular segment areas, closed form",
+     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7)"
+    ]
+   }
+  },
+  {
+   "label": "sand under rock with a friction angle: layered cover, uplift not established",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2,
+    "trench_bottom_width_m": 1,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "sand backfill",
+      "material": "sand",
+      "thickness_m": 0.8,
+      "submerged_unit_weight_n_per_m3": 9000
+     },
+     {
+      "name": "rock cover",
+      "material": "rock",
+      "thickness_m": 1,
+      "submerged_unit_weight_n_per_m3": 11000
+     }
+    ],
+    "flotation_safety_factor": 1,
+    "required_download_n_per_m": 6000,
+    "uplift_friction_angle_deg": 35
+   },
+   "outcome": {
+    "result": {
+     "cover_over_crown_m": 1.3,
+     "overburden_block_n_per_m": 7091.427066177871,
+     "berm": {
+      "status": "none",
+      "height_m": 0
+     },
+     "liquefied_backfill": {
+      "layer": "sand backfill",
+      "soil_specific_gravity": 1.8953605772489126,
+      "ratio": 1.160729006611115,
+      "f109_minimum_ratio": 1,
+      "f109_status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "required_ratio": 1,
+      "status": "pass"
+     },
+     "vertical_stability_in_water": {
+      "safety_factor": 1.1,
+      "utilisation": 0.5,
+      "status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+     },
+     "sinking": {
+      "status": "not established",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+      "soil_specific_gravity": 1.8953605772489126
+     },
+     "uplift_shear_resistance": {
+      "status": "not established",
+      "reason": "the DNV-RP-F110 App. B.3 sand model is applied to one sand layer from below the springline to the top of the cover, without a berm; layered covers are not established"
+     },
+     "download": {
+      "available_n_per_m": 8591.427066177872,
+      "required_n_per_m": 6000,
+      "margin_n_per_m": 2591.427066177872,
+      "status": "pass"
+     },
+     "quantities_per_km": [
+      {
+       "item": "trench",
+       "volume_per_km_m3": 8000
+      },
+      {
+       "item": "bedding",
+       "volume_per_km_m3": 260
+      },
+      {
+       "item": "pipe",
+       "volume_per_km_m3": 196.34954084936206
+      },
+      {
+       "item": "sand backfill",
+       "volume_per_km_m3": 2043.650459150638
+      },
+      {
+       "item": "rock cover",
+       "volume_per_km_m3": 5500
+      },
+      {
+       "item": "open trench",
+       "volume_per_km_m3": 0
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Trapezoidal trench and circular segment areas, closed form",
+     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7)"
     ]
    }
   },
@@ -821,6 +1293,30 @@
     "required_download_n_per_m": 6000
    },
    "refused": "Input refused. layers: must hold 1 to 8 layers. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: a friction angle of 90 deg",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2,
+    "trench_bottom_width_m": 1,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "sand backfill",
+      "material": "sand",
+      "thickness_m": 1.8,
+      "submerged_unit_weight_n_per_m3": 9000
+     }
+    ],
+    "flotation_safety_factor": 1,
+    "required_download_n_per_m": 6000,
+    "uplift_friction_angle_deg": 90
+   },
+   "refused": "Input refused. uplift_friction_angle_deg: must lie between 0 and 90, got 90. Received: uplift_friction_angle_deg 90 deg. Correct the inputs named above and call again."
   }
  ]
 }

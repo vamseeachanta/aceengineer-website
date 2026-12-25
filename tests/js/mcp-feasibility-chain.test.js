@@ -26,3 +26,15 @@ test('the hand-carried values are listed on the page', () => {
     expect(page).toContain(field);
   }
 });
+
+// PR #477 review r2: the page's towing numbers follow the tools' replies, so a
+// change of a constant (air density 1.22 -> 1.222 kg/m3) cannot leave them stale.
+test('the towing numbers on the page are the ones the chain computes', () => {
+  const page = require('fs').readFileSync(require('path').join(__dirname, '../../docs/mcp/FEASIBILITY.md'), 'utf8');
+  const { steps } = runChain();
+  const pull = steps.find(s => s.tool === 'bollard_pull_required').result.required_bollard_pull_tf;
+  const mbl = steps.find(s => s.tool === 'towline_load').result.required_towline_mbl_t;
+  expect(page).toContain(`| Installation | \`bollard_pull_required\` | ${pull.toFixed(2)} t |`);
+  expect(page).toContain(`| Installation | \`towline_load\` | towline MBL ${mbl} t |`);
+  expect(page).toContain(`The required bollard pull, ${pull.toFixed(2)} t, ${Math.ceil(pull)} t rounded up to a tug,`);
+});

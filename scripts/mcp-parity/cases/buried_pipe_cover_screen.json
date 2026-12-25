@@ -108,6 +108,51 @@
    "rel": 0,
    "abs": 0,
    "basis": "strings and statuses are equal"
+  },
+  "liquefied_backfill.f109_minimum_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "vertical_stability_in_water.safety_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "vertical_stability_in_water.utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sinking.soil_specific_gravity": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "liquefied_backfill.f109_status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "liquefied_backfill.basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "vertical_stability_in_water.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "vertical_stability_in_water.basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "sinking.basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
   }
  },
  "cases": [
@@ -259,6 +304,62 @@
       "material": "gravel",
       "thickness_m": 1.8,
       "submerged_unit_weight_n_per_m3": 10500
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000
+   }
+  },
+  {
+   "label": "the tool example with a pipe of specific gravity 1.5, lighter than the saturated sand: F109 Sec. 3.3 sinking pass, liquefied flotation fail",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 1.5,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "sand backfill",
+      "material": "sand",
+      "thickness_m": 0.8,
+      "submerged_unit_weight_n_per_m3": 9000
+     },
+     {
+      "name": "rock cover",
+      "material": "rock",
+      "thickness_m": 1.0,
+      "submerged_unit_weight_n_per_m3": 11000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000
+   }
+  },
+  {
+   "label": "the tool example with a pipe of specific gravity 1.05: F109 Sec. 3.2 flotation in water fails",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 1.05,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "sand backfill",
+      "material": "sand",
+      "thickness_m": 0.8,
+      "submerged_unit_weight_n_per_m3": 9000
+     },
+     {
+      "name": "rock cover",
+      "material": "rock",
+      "thickness_m": 1.0,
+      "submerged_unit_weight_n_per_m3": 11000
      }
     ],
     "flotation_safety_factor": 1.0,

@@ -42,7 +42,7 @@ rootPath: "../"
         },
         "publisher": { "@id": "https://www.aceengineer.com/#organization" },
         "datePublished": "2026-02-13",
-        "dateModified": "2026-02-13",
+        "dateModified": "2026-12-19",
         "mainEntityOfPage": "https://www.aceengineer.com/blog/gulf-of-mexico-production-data-access.html",
         "keywords": ["BSEE", "Gulf of Mexico", "production data", "Python", "data automation", "oil and gas"],
         "articleSection": "Energy Data",
@@ -112,18 +112,6 @@ rootPath: "../"
             font-size: 14px;
             margin: 15px 0;
         }
-        .cta-section {
-            background-color: #E95420;
-            color: white;
-            padding: 30px;
-            border-radius: 5px;
-            margin: 30px 0;
-            text-align: center;
-        }
-        .cta-section a {
-            color: white;
-            text-decoration: underline;
-        }
         .key-insight {
             background-color: #d4edda;
             border-left: 4px solid #28a745;
@@ -138,7 +126,7 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -156,6 +144,8 @@ rootPath: "../"
                     <strong>Category:</strong> Energy Data
                 </div>
             </header>
+
+            <p class="reference-note"><strong>Corrected 19 December 2026.</strong> The decline-fit example fitted every production row of a lease as a separate point. BSEE reports production monthly, per well, so a lease with several wells gave several points per month and a wrong curve. The example now sums the rows of each month before fitting, as the worldenergydata lease grouping does. The article publishes no fitted value, so no number and no conclusion changes.</p>
 
             <!-- Abstract -->
             <div class="highlight-box">
@@ -540,6 +530,7 @@ def incremental_update(existing_db_path, output_path):
                 <div class="code-example">
 from scipy.optimize import curve_fit
 import numpy as np
+import pandas as pd
 
 def arps_hyperbolic(t, qi, Di, b):
     """Arps hyperbolic decline equation."""
@@ -551,10 +542,13 @@ def fit_decline_curve(lease_number, bsee_data):
 
     Returns forecast parameters and EUR estimate.
     """
-    # Filter to specific lease
-    df_lease = bsee_data[
-        bsee_data['LEASE_NUMBER'] == lease_number
-    ].sort_values('PROD_DATE')
+    # Filter to specific lease. BSEE reports production monthly, per well,
+    # so sum the rows of each month before fitting.
+    df_lease = (
+        bsee_data[bsee_data['LEASE_NUMBER'] == lease_number]
+        .groupby('PROD_DATE', as_index=False)['OIL_PROD'].sum()
+        .sort_values('PROD_DATE')
+    )
 
     # Convert to monthly time index
     df_lease['MONTHS'] = (
@@ -645,7 +639,7 @@ def fit_decline_curve(lease_number, bsee_data):
             </section>
 
             <!-- Author Bio -->
-            <section style="background-color: #f8f9fa; padding: 20px; margin-top: 30px; border-radius: 5px;">
+            <section class="author-bio">
                 <h3>About the Author</h3>
                 <p><strong>Vamsee Achanta, P.E.</strong> is the founder of Analytical & Computational Engineering (AceEngineer), specializing in energy data automation and offshore engineering analytics. With experience processing multi-terabyte energy datasets, Vamsee helps organizations transition from manual data workflows to automated, reproducible pipelines.</p>
                 <p><a href="../about.html">Learn more about AceEngineer →</a></p>
@@ -654,12 +648,12 @@ def fit_decline_curve(lease_number, bsee_data):
         </article>
 
         <!-- Call to Action -->
-        <div class="cta-section">
+        <div class="cta-section article-cta">
             <h3>Need Help with Energy Data Automation?</h3>
             <p>We build production-grade ETL pipelines for BSEE, state regulatory data, and proprietary energy datasets—transforming manual workflows into automated, reproducible analysis infrastructure.</p>
             <p>
-                <a href="../contact.html?vertical=energy" class="btn btn-default btn-lg" style="color: #E95420; background: white;">Get in Touch</a>
-                <a href="index.html" class="btn btn-default btn-lg" style="border: 2px solid white;">More Articles</a>
+                <a href="../contact.html?vertical=energy" class="btn btn-primary btn-lg">Get in Touch</a>
+                <a href="index.html" class="btn btn-default btn-lg">More Articles</a>
             </p>
         </div>
 

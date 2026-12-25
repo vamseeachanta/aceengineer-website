@@ -19,6 +19,8 @@ const fs = require('fs');
 const path = require('path');
 
 const engine = require('../../assets/js/npv-calculator-engine');
+// The page loads the shared input checks (PRO-124) as a classic script before the engine.
+const calcInputs = require('../../assets/js/calculator-inputs');
 
 const PAGE = path.join(
   __dirname,
@@ -78,6 +80,7 @@ function runPage(inputs) {
   window.Plotly = { newPlot: function () {} };
   // A classic <script src> exposes the engine's declarations as globals.
   Object.assign(window, engine);
+  window.CalcInputs = calcInputs;
   window.eval(calculatorScript());
   return window.calculateNPV();
 }

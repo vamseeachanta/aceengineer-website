@@ -1,0 +1,659 @@
+{
+ "tool": "semisub_heave",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "7f64f6c4bdc3a7c30fbbc8a47d94c4d4643a2a60",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-20",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.naval_architecture.semisub_heave.heave_screen",
+  "digitalmodel.naval_architecture.semisub_heave.heave_force_per_amplitude",
+  "digitalmodel.hydrodynamics.diffraction.long_wave_limits.wavenumber"
+ ],
+ "outputs": {
+  "waterplane_area_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "stiffness_kn_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "added_mass_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "natural_period_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cancellation_period_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to the same root from the same 600-step geometric bracket; the bracket periods may differ in the last bit"
+  },
+  "rao_table[].period_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the period grid itself, passed unchanged"
+  },
+  "rao_table[].rao_m_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "sums of Froude-Krylov and added-mass terms in the same order; J1 by downward recurrence in Node and scipy.special.j1 in Python, both to about 1e-11 relative; the absolute floor covers RAO values near the cancellation period, where the terms cancel"
+  }
+ },
+ "cases": [
+  {
+   "label": "invented four-column semisubmersible, 1000 m water, 500 kN s/m damping (digitalmodel EXAMPLE_INPUT)",
+   "arguments": {
+    "members": [
+     {
+      "x_m": 0,
+      "y_m": -30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": 0,
+      "y_m": 30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": 30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": -30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     }
+    ],
+    "mass_t": 30700.8,
+    "added_mass_t": 12000,
+    "damping_kn_s_m": 500,
+    "water_depth_m": 1000
+   },
+   "expected": {
+    "waterplane_area_m2": 576,
+    "stiffness_kn_m": 5789.846159999999,
+    "added_mass_t": 12000.0,
+    "natural_period_s": 17.063352472894902,
+    "cancellation_period_s": 15.043148646947834,
+    "rao_table[0].period_s": 5.0,
+    "rao_table[0].rao_m_m": 0.001958252519652779,
+    "rao_table[1].period_s": 6.0,
+    "rao_table[1].rao_m_m": 0.04424098109855111,
+    "rao_table[2].period_s": 7.0,
+    "rao_table[2].rao_m_m": 0.014985189383135769,
+    "rao_table[3].period_s": 8.0,
+    "rao_table[3].rao_m_m": 0.07258126433817637,
+    "rao_table[4].period_s": 9.0,
+    "rao_table[4].rao_m_m": 0.1712939669683159,
+    "rao_table[5].period_s": 10.0,
+    "rao_table[5].rao_m_m": 0.25546932447030846,
+    "rao_table[6].period_s": 11.0,
+    "rao_table[6].rao_m_m": 0.31557274071416047,
+    "rao_table[7].period_s": 12.0,
+    "rao_table[7].rao_m_m": 0.34755909431119714,
+    "rao_table[8].period_s": 13.0,
+    "rao_table[8].rao_m_m": 0.34548465665434086,
+    "rao_table[9].period_s": 14.0,
+    "rao_table[9].rao_m_m": 0.29270042028756893,
+    "rao_table[10].period_s": 15.0,
+    "rao_table[10].rao_m_m": 0.13497922709475133,
+    "rao_table[11].period_s": 16.0,
+    "rao_table[11].rao_m_m": 0.38500927299894383,
+    "rao_table[12].period_s": 17.0,
+    "rao_table[12].rao_m_m": 4.266202320057744,
+    "rao_table[13].period_s": 18.0,
+    "rao_table[13].rao_m_m": 2.045127963527843,
+    "rao_table[14].period_s": 19.0,
+    "rao_table[14].rao_m_m": 1.4540963355315957,
+    "rao_table[15].period_s": 20.0,
+    "rao_table[15].rao_m_m": 1.2613816654650079,
+    "rao_table[16].period_s": 21.0,
+    "rao_table[16].rao_m_m": 1.1703136134700804,
+    "rao_table[17].period_s": 22.0,
+    "rao_table[17].rao_m_m": 1.119153390701121,
+    "rao_table[18].period_s": 23.0,
+    "rao_table[18].rao_m_m": 1.0873668966611432,
+    "rao_table[19].period_s": 24.0,
+    "rao_table[19].rao_m_m": 1.0662603672416366,
+    "rao_table[20].period_s": 25.0,
+    "rao_table[20].rao_m_m": 1.051563584218167,
+    "rao_table[21].period_s": 26.0,
+    "rao_table[21].rao_m_m": 1.040956006561116,
+    "rao_table[22].period_s": 27.0,
+    "rao_table[22].rao_m_m": 1.0330805546018698,
+    "rao_table[23].period_s": 28.0,
+    "rao_table[23].rao_m_m": 1.0270980247312018,
+    "rao_table[24].period_s": 29.0,
+    "rao_table[24].rao_m_m": 1.0224661281184215,
+    "rao_table[25].period_s": 30.0,
+    "rao_table[25].rao_m_m": 1.018821729897214
+   }
+  },
+  {
+   "label": "same hull, deep water, no damping: no RAO within 15 % of the natural period (digitalmodel test)",
+   "arguments": {
+    "members": [
+     {
+      "x_m": 0,
+      "y_m": -30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": 0,
+      "y_m": 30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": 30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": -30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     }
+    ],
+    "mass_t": 30700.8,
+    "added_mass_t": 12000
+   },
+   "expected": {
+    "waterplane_area_m2": 576,
+    "stiffness_kn_m": 5789.846159999999,
+    "added_mass_t": 12000.0,
+    "natural_period_s": 17.063352472894902,
+    "cancellation_period_s": 15.04314864694783,
+    "rao_table[0].period_s": 5.0,
+    "rao_table[0].rao_m_m": 0.0019583542508327537,
+    "rao_table[1].period_s": 6.0,
+    "rao_table[1].rao_m_m": 0.044244582129931834,
+    "rao_table[2].period_s": 7.0,
+    "rao_table[2].rao_m_m": 0.014987032571307854,
+    "rao_table[3].period_s": 8.0,
+    "rao_table[3].rao_m_m": 0.07259451521139323,
+    "rao_table[4].period_s": 9.0,
+    "rao_table[4].rao_m_m": 0.1713402063832356,
+    "rao_table[5].period_s": 10.0,
+    "rao_table[5].rao_m_m": 0.25557222131619317,
+    "rao_table[6].period_s": 11.0,
+    "rao_table[6].rao_m_m": 0.31576682138874573,
+    "rao_table[7].period_s": 12.0,
+    "rao_table[7].rao_m_m": 0.3478991473848807,
+    "rao_table[8].period_s": 13.0,
+    "rao_table[8].rao_m_m": 0.3460601572682408,
+    "rao_table[9].period_s": 14.0,
+    "rao_table[9].rao_m_m": 0.29363160161192925,
+    "rao_table[10].period_s": 15.0,
+    "rao_table[10].rao_m_m": null,
+    "rao_table[11].period_s": 16.0,
+    "rao_table[11].rao_m_m": null,
+    "rao_table[12].period_s": 17.0,
+    "rao_table[12].rao_m_m": null,
+    "rao_table[13].period_s": 18.0,
+    "rao_table[13].rao_m_m": null,
+    "rao_table[14].period_s": 19.0,
+    "rao_table[14].rao_m_m": null,
+    "rao_table[15].period_s": 20.0,
+    "rao_table[15].rao_m_m": 1.2676358941119583,
+    "rao_table[16].period_s": 21.0,
+    "rao_table[16].rao_m_m": 1.1736925681072063,
+    "rao_table[17].period_s": 22.0,
+    "rao_table[17].rao_m_m": 1.1212955360243213,
+    "rao_table[18].period_s": 23.0,
+    "rao_table[18].rao_m_m": 1.08886271448291,
+    "rao_table[19].period_s": 24.0,
+    "rao_table[19].rao_m_m": 1.0673739972559442,
+    "rao_table[20].period_s": 25.0,
+    "rao_table[20].rao_m_m": 1.052431054211401,
+    "rao_table[21].period_s": 26.0,
+    "rao_table[21].rao_m_m": 1.0416546452374984,
+    "rao_table[22].period_s": 27.0,
+    "rao_table[22].rao_m_m": 1.0336576260008032,
+    "rao_table[23].period_s": 28.0,
+    "rao_table[23].rao_m_m": 1.0275840330879618,
+    "rao_table[24].period_s": 29.0,
+    "rao_table[24].rao_m_m": 1.022881589719335,
+    "rao_table[25].period_s": 30.0,
+    "rao_table[25].rao_m_m": 1.0191808816369636
+   }
+  },
+  {
+   "label": "made-up: same hull, 45 degree heading, 60 m water, 1000 kN s/m damping",
+   "arguments": {
+    "members": [
+     {
+      "x_m": 0,
+      "y_m": -30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": 0,
+      "y_m": 30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": 30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": -30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     }
+    ],
+    "mass_t": 30700.8,
+    "added_mass_t": 12000,
+    "damping_kn_s_m": 1000,
+    "water_depth_m": 60,
+    "heading_deg": 45
+   },
+   "expected": {
+    "waterplane_area_m2": 576,
+    "stiffness_kn_m": 5789.846159999999,
+    "added_mass_t": 12000.0,
+    "natural_period_s": 17.063352472894902,
+    "cancellation_period_s": 14.372834953045096,
+    "rao_table[0].period_s": 5.0,
+    "rao_table[0].rao_m_m": 0.006786311695127848,
+    "rao_table[1].period_s": 6.0,
+    "rao_table[1].rao_m_m": 0.046963506174918866,
+    "rao_table[2].period_s": 7.0,
+    "rao_table[2].rao_m_m": 0.026421359074846672,
+    "rao_table[3].period_s": 8.0,
+    "rao_table[3].rao_m_m": 0.05639756102958812,
+    "rao_table[4].period_s": 9.0,
+    "rao_table[4].rao_m_m": 0.15293158785566366,
+    "rao_table[5].period_s": 10.0,
+    "rao_table[5].rao_m_m": 0.2323301703521224,
+    "rao_table[6].period_s": 11.0,
+    "rao_table[6].rao_m_m": 0.28227675852219497,
+    "rao_table[7].period_s": 12.0,
+    "rao_table[7].rao_m_m": 0.297733083337071,
+    "rao_table[8].period_s": 13.0,
+    "rao_table[8].rao_m_m": 0.27113965409475754,
+    "rao_table[9].period_s": 14.0,
+    "rao_table[9].rao_m_m": 0.18069505416669357,
+    "rao_table[10].period_s": 15.0,
+    "rao_table[10].rao_m_m": 0.04274702395748639,
+    "rao_table[11].period_s": 16.0,
+    "rao_table[11].rao_m_m": 0.688542844263137,
+    "rao_table[12].period_s": 17.0,
+    "rao_table[12].rao_m_m": 2.9288927104813305,
+    "rao_table[13].period_s": 18.0,
+    "rao_table[13].rao_m_m": 2.219351928457008,
+    "rao_table[14].period_s": 19.0,
+    "rao_table[14].rao_m_m": 1.6201640193298772,
+    "rao_table[15].period_s": 20.0,
+    "rao_table[15].rao_m_m": 1.3854907369258023,
+    "rao_table[16].period_s": 21.0,
+    "rao_table[16].rao_m_m": 1.2670283508723363,
+    "rao_table[17].period_s": 22.0,
+    "rao_table[17].rao_m_m": 1.197525059920976,
+    "rao_table[18].period_s": 23.0,
+    "rao_table[18].rao_m_m": 1.152731420830593,
+    "rao_table[19].period_s": 24.0,
+    "rao_table[19].rao_m_m": 1.1219559642060053,
+    "rao_table[20].period_s": 25.0,
+    "rao_table[20].rao_m_m": 1.099805451220692,
+    "rao_table[21].period_s": 26.0,
+    "rao_table[21].rao_m_m": 1.083287173865943,
+    "rao_table[22].period_s": 27.0,
+    "rao_table[22].rao_m_m": 1.0706185117228026,
+    "rao_table[23].period_s": 28.0,
+    "rao_table[23].rao_m_m": 1.060677882346038,
+    "rao_table[24].period_s": 29.0,
+    "rao_table[24].rao_m_m": 1.0527281655375302,
+    "rao_table[25].period_s": 30.0,
+    "rao_table[25].rao_m_m": 1.0462673689399897
+   }
+  },
+  {
+   "label": "one 12 m column on a 24 m plate, deep, no added mass: cancellation at 9.163 s by hand (digitalmodel test)",
+   "arguments": {
+    "members": [
+     {
+      "x_m": 0,
+      "y_m": 0,
+      "z_bottom_m": -14,
+      "z_top_m": 10,
+      "diameter_m": 12
+     },
+     {
+      "x_m": 0,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -14,
+      "diameter_m": 24
+     }
+    ],
+    "mass_t": 5000,
+    "added_mass_t": 0,
+    "damping_kn_s_m": 100
+   },
+   "expected": {
+    "waterplane_area_m2": 113.09733552923255,
+    "stiffness_kn_m": 1136.833635104442,
+    "added_mass_t": 0.0,
+    "natural_period_s": 13.176995975963633,
+    "cancellation_period_s": 9.163022572199694,
+    "rao_table[0].period_s": 5.0,
+    "rao_table[0].rao_m_m": 0.010590982858538179,
+    "rao_table[1].period_s": 6.0,
+    "rao_table[1].rao_m_m": 0.03289987569721211,
+    "rao_table[2].period_s": 7.0,
+    "rao_table[2].rao_m_m": 0.05039968061371481,
+    "rao_table[3].period_s": 8.0,
+    "rao_table[3].rao_m_m": 0.0453838379063608,
+    "rao_table[4].period_s": 9.0,
+    "rao_table[4].rao_m_m": 0.0011861291194679136,
+    "rao_table[5].period_s": 10.0,
+    "rao_table[5].rao_m_m": 0.12270196751071055,
+    "rao_table[6].period_s": 11.0,
+    "rao_table[6].rao_m_m": 0.4092584177882932,
+    "rao_table[7].period_s": 12.0,
+    "rao_table[7].rao_m_m": 1.2422252055969096,
+    "rao_table[8].period_s": 13.0,
+    "rao_table[8].rao_m_m": 6.658280793109869,
+    "rao_table[9].period_s": 14.0,
+    "rao_table[9].rao_m_m": 3.3410086929740674,
+    "rao_table[10].period_s": 15.0,
+    "rao_table[10].rao_m_m": 1.998613360488868,
+    "rao_table[11].period_s": 16.0,
+    "rao_table[11].rao_m_m": 1.587804690731791,
+    "rao_table[12].period_s": 17.0,
+    "rao_table[12].rao_m_m": 1.3960194988783068,
+    "rao_table[13].period_s": 18.0,
+    "rao_table[13].rao_m_m": 1.2877636401212513,
+    "rao_table[14].period_s": 19.0,
+    "rao_table[14].rao_m_m": 1.2196424140416007,
+    "rao_table[15].period_s": 20.0,
+    "rao_table[15].rao_m_m": 1.1736226448956373,
+    "rao_table[16].period_s": 21.0,
+    "rao_table[16].rao_m_m": 1.140926224038051,
+    "rao_table[17].period_s": 22.0,
+    "rao_table[17].rao_m_m": 1.116798138289366,
+    "rao_table[18].period_s": 23.0,
+    "rao_table[18].rao_m_m": 1.0984556111255301,
+    "rao_table[19].period_s": 24.0,
+    "rao_table[19].rao_m_m": 1.084171700732525,
+    "rao_table[20].period_s": 25.0,
+    "rao_table[20].rao_m_m": 1.0728241108063432,
+    "rao_table[21].period_s": 26.0,
+    "rao_table[21].rao_m_m": 1.063655770870368,
+    "rao_table[22].period_s": 27.0,
+    "rao_table[22].rao_m_m": 1.0561399791391863,
+    "rao_table[23].period_s": 28.0,
+    "rao_table[23].rao_m_m": 1.0499006512440023,
+    "rao_table[24].period_s": 29.0,
+    "rao_table[24].rao_m_m": 1.0446632062547114,
+    "rao_table[25].period_s": 30.0,
+    "rao_table[25].rao_m_m": 1.0402232651531853
+   }
+  },
+  {
+   "label": "OC4 semi-sub geometry and mass of the public L02 model, 200 m water, 14772 t added mass, made-up 300 kN s/m damping, 30 degree heading",
+   "arguments": {
+    "members": [
+     {
+      "x_m": 14.43,
+      "y_m": -25.0,
+      "z_bottom_m": -14,
+      "z_top_m": 12,
+      "diameter_m": 12
+     },
+     {
+      "x_m": 14.43,
+      "y_m": -25.0,
+      "z_bottom_m": -20,
+      "z_top_m": -14,
+      "diameter_m": 24
+     },
+     {
+      "x_m": -28.87,
+      "y_m": 0.0,
+      "z_bottom_m": -14,
+      "z_top_m": 12,
+      "diameter_m": 12
+     },
+     {
+      "x_m": -28.87,
+      "y_m": 0.0,
+      "z_bottom_m": -20,
+      "z_top_m": -14,
+      "diameter_m": 24
+     },
+     {
+      "x_m": 14.43,
+      "y_m": 25.0,
+      "z_bottom_m": -14,
+      "z_top_m": 12,
+      "diameter_m": 12
+     },
+     {
+      "x_m": 14.43,
+      "y_m": 25.0,
+      "z_bottom_m": -20,
+      "z_top_m": -14,
+      "diameter_m": 24
+     },
+     {
+      "x_m": 0,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": 10,
+      "diameter_m": 6.5
+     }
+    ],
+    "mass_t": 14072.718,
+    "added_mass_t": 14772,
+    "damping_kn_s_m": 300,
+    "water_depth_m": 200,
+    "heading_deg": 30
+   },
+   "expected": {
+    "waterplane_area_m2": 372.47507899123985,
+    "stiffness_kn_m": 3744.051051724178,
+    "added_mass_t": 14772.0,
+    "natural_period_s": 17.439825539785172,
+    "cancellation_period_s": 15.278780998388502,
+    "rao_table[0].period_s": 5.0,
+    "rao_table[0].rao_m_m": 0.002705506950800985,
+    "rao_table[1].period_s": 6.0,
+    "rao_table[1].rao_m_m": 0.02595193313892832,
+    "rao_table[2].period_s": 7.0,
+    "rao_table[2].rao_m_m": 0.0004090240974035775,
+    "rao_table[3].period_s": 8.0,
+    "rao_table[3].rao_m_m": 0.06836584276925683,
+    "rao_table[4].period_s": 9.0,
+    "rao_table[4].rao_m_m": 0.1450127601418018,
+    "rao_table[5].period_s": 10.0,
+    "rao_table[5].rao_m_m": 0.2104328860215522,
+    "rao_table[6].period_s": 11.0,
+    "rao_table[6].rao_m_m": 0.2557723901580661,
+    "rao_table[7].period_s": 12.0,
+    "rao_table[7].rao_m_m": 0.27605740686029606,
+    "rao_table[8].period_s": 13.0,
+    "rao_table[8].rao_m_m": 0.26444590676322943,
+    "rao_table[9].period_s": 14.0,
+    "rao_table[9].rao_m_m": 0.20493957038401292,
+    "rao_table[10].period_s": 15.0,
+    "rao_table[10].rao_m_m": 0.0523055891873631,
+    "rao_table[11].period_s": 16.0,
+    "rao_table[11].rao_m_m": 0.3660457022781744,
+    "rao_table[12].period_s": 17.0,
+    "rao_table[12].rao_m_m": 2.4987777587476643,
+    "rao_table[13].period_s": 18.0,
+    "rao_table[13].rao_m_m": 3.315005468033726,
+    "rao_table[14].period_s": 19.0,
+    "rao_table[14].rao_m_m": 1.8078969753895162,
+    "rao_table[15].period_s": 20.0,
+    "rao_table[15].rao_m_m": 1.4414946156250732,
+    "rao_table[16].period_s": 21.0,
+    "rao_table[16].rao_m_m": 1.2843871277277006,
+    "rao_table[17].period_s": 22.0,
+    "rao_table[17].rao_m_m": 1.1998020776387843,
+    "rao_table[18].period_s": 23.0,
+    "rao_table[18].rao_m_m": 1.1482767317466924,
+    "rao_table[19].period_s": 24.0,
+    "rao_table[19].rao_m_m": 1.1143342386246422,
+    "rao_table[20].period_s": 25.0,
+    "rao_table[20].rao_m_m": 1.0907214458118393,
+    "rao_table[21].period_s": 26.0,
+    "rao_table[21].rao_m_m": 1.0736163616890855,
+    "rao_table[22].period_s": 27.0,
+    "rao_table[22].rao_m_m": 1.060829926039821,
+    "rao_table[23].period_s": 28.0,
+    "rao_table[23].rao_m_m": 1.0510274771486454,
+    "rao_table[24].period_s": 29.0,
+    "rao_table[24].rao_m_m": 1.0433546371828892,
+    "rao_table[25].period_s": 30.0,
+    "rao_table[25].rao_m_m": 1.0372426368875938
+   }
+  }
+ ],
+ "not_compared": "warnings, method text and references: the tool's wording. digitalmodel notes state the same facts in other words."
+}

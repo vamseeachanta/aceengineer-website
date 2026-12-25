@@ -4,19 +4,14 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
+const { changedFiles, selectShot } = require('./selection');
+const changes = changedFiles();
 
 // Shared-chrome element shots. A broken nav or footer partial then fails once per page
 // with a small readable diff, instead of showing up as a shifted full-page image.
 //
-// These are declared PER PAGE rather than assumed everywhere, because the site is not
-// currently consistent and this suite's job is to detect *change*, not to assert that
-// today's state is tidy. Captured 2026-07-28 against `main`:
-//   - dc-drilldown.html has NO nav at all, and uses `footer.site` not the shared partial
-//   - 404.html uses an inline-styled footer, not the shared partial
-//   - energy.html has NO <footer> element whatsoever
-// `body > footer` is deliberately generic so it covers all three footer implementations
-// — the question being asked is "does this page's footer still look right", not "is it
-// the shared one". The inconsistency itself is reported on #81/#82, not enforced here.
+// The standalone drilldown has its own footer and omits the site nav.
+// The selector covers both its footer and the shared partial.
 const NAV = { name: 'nav', selector: 'nav.navbar' };
 const FOOTER = { name: 'footer', selector: 'body > footer' };
 const servicePages = require('js-yaml').load(require('fs').readFileSync('brand/copy.yaml', 'utf8')).home.services;
@@ -45,9 +40,7 @@ const PAGES = [
       // Was `main section.hero-section` until #109 replaced the dark marketing hero
       // with a light theme hero matching the homepage. Positional now, like `home`.
       { name: 'hero', selector: 'main section:first-of-type' },
-      // The capability card grid is an inline-styled flex container with no stable
-      // class, so it is addressed by position. If #99 restructures this section the
-      // shot changes — which is the point.
+      // Capture the section heading along with the capability grid.
       { name: 'card-grid', selector: 'main section:nth-of-type(2)' },
     ],
   },
@@ -79,9 +72,10 @@ const PAGES = [
     elements: [NAV, FOOTER],
   },
   {
+    // Keep the existing snapshot filename. The shared footer is checked in theme.test.js.
     id: 'no-footer-page',
     path: '/energy.html',
-    why: 'has a nav but no <footer> at all; <main> placement here was gotten wrong once',
+    why: 'energy page navigation and main content placement',
     elements: [NAV],
   },
 ];
@@ -102,27 +96,33 @@ async function settle(page) {
 
 for (const p of PAGES) {
   test.describe(`${p.id} — ${p.why}`, () => {
-    test.beforeEach(async ({ page }) => {
-      const res = await page.goto(p.path);
-      // 404.html is expected to be served with a 404; everything else must be 200.
-      const expected = p.id === 'not-found' ? 404 : 200;
-      expect(res.status(), `${p.path} should return ${expected}`).toBe(expected);
-      await settle(page);
-    });
+    function screenshot(title, name, check) {
+      const selected = selectShot(changes, p, name);
+      if (!selected) return;
+      test(title, async ({ page }, info) => {
+        test.skip(!selected(info.project.name));
+        const res = await page.goto(p.path);
+        // Exercise the real missing URL rather than requesting 404.html directly.
+        const expected = p.id === 'not-found' ? 404 : 200;
+        expect(res.status(), `${p.path} should return ${expected}`).toBe(expected);
+        await settle(page);
+        await check(page, `${name}.png`);
+      });
+    }
 
-    test('viewport', async ({ page }) => {
+    screenshot('viewport', p.id, async (page, png) => {
       // Viewport-height, not fullPage: bounded PNG weight (#101 decision B).
-      await expect(page).toHaveScreenshot(`${p.id}.png`);
+      await expect(page).toHaveScreenshot(png);
     });
 
     for (const el of p.elements) {
-      test(`element: ${el.name}`, async ({ page }) => {
+      screenshot(`element: ${el.name}`, `${p.id}-${el.name}`, async (page, png) => {
         const locator = page.locator(el.selector).first();
         await expect(
           locator,
           `${p.path} is missing ${el.name} (${el.selector}) — that is itself the regression`
         ).toBeVisible();
-        await expect(locator).toHaveScreenshot(`${p.id}-${el.name}.png`);
+        await expect(locator).toHaveScreenshot(png);
       });
     }
   });

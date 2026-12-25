@@ -1,0 +1,829 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="The inputs, cost sources, lead times, cost tool, LNG comparison, limitations and full reference list behind the series on AI data centers as megaprojects.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="AI data centers, Appendix A: cost data, method, assumptions and sources">
+    <meta property="og:description" content="The inputs, cost sources, lead times, cost tool, LNG comparison, limitations and full reference list behind the series on AI data centers as megaprojects.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/ai-data-center-appendix-a-cost-method-sources.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AI data centers, Appendix A: cost data, method, assumptions and sources">
+    <meta name="twitter:description" content="The inputs, cost sources, lead times, cost tool, LNG comparison, limitations and full reference list behind the series on AI data centers as megaprojects.">
+
+    <title>AI data centers, Appendix A: cost data, method, assumptions and sources | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/ai-data-center-appendix-a-cost-method-sources.html#article",
+    "headline": "AI data centers, Appendix A: cost data, method, assumptions and sources",
+    "description": "The inputs, cost sources, lead times, cost tool, LNG comparison, limitations and full reference list behind the series on AI data centers as megaprojects.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-18",
+    "dateModified": "2026-12-18",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/ai-data-center-appendix-a-cost-method-sources.html",
+    "articleSection": "Energy Street · Megaprojects",
+    "wordCount": "7128"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.aceengineer.com/"},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://www.aceengineer.com/blog/"},
+        {"@type": "ListItem", "position": 3, "name": "AI data centers, Appendix A: cost data, method, assumptions and sources", "item": "https://www.aceengineer.com/blog/ai-data-center-appendix-a-cost-method-sources.html"}
+    ]
+}
+    </script>
+
+<style id="ae-ai-data-center-appendix-a-cost-method-sources-reset">#ae-ai-data-center-appendix-a-cost-method-sources :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-ai-data-center-appendix-a-cost-method-sources *{box-sizing:border-box}
+#ae-ai-data-center-appendix-a-cost-method-sources{font:1.664rem/1.5 Georgia,"Times New Roman",serif;color:#1d2733;background:#fff;max-width:860px;margin:3.2rem auto;padding:0 1.6rem}
+#ae-ai-data-center-appendix-a-cost-method-sources h1,#ae-ai-data-center-appendix-a-cost-method-sources h2,#ae-ai-data-center-appendix-a-cost-method-sources .label,#ae-ai-data-center-appendix-a-cost-method-sources .masthead,#ae-ai-data-center-appendix-a-cost-method-sources .part,#ae-ai-data-center-appendix-a-cost-method-sources .facts,#ae-ai-data-center-appendix-a-cost-method-sources .appx{font-family:"Segoe UI",Arial,sans-serif}
+#ae-ai-data-center-appendix-a-cost-method-sources h1{font-size:3.4rem;line-height:1.14;color:#0b3d5c;margin:0.4rem 0 1.04rem}
+#ae-ai-data-center-appendix-a-cost-method-sources h2{font-size:1.952rem;line-height:1.22;border-top:1px solid #d5dde5;padding-top:1.04rem;margin:2.08rem 0 0.72rem;color:#173f56}
+#ae-ai-data-center-appendix-a-cost-method-sources p{margin:0.8rem 0}
+#ae-ai-data-center-appendix-a-cost-method-sources ul,#ae-ai-data-center-appendix-a-cost-method-sources ol{padding-left:1.3em}
+#ae-ai-data-center-appendix-a-cost-method-sources li{margin:.3em 0}
+#ae-ai-data-center-appendix-a-cost-method-sources a{color:#1d5fa8;text-underline-offset:.13em}
+#ae-ai-data-center-appendix-a-cost-method-sources .label{font-size:1.36rem;letter-spacing:.055em;text-transform:uppercase;color:#245476;margin:1.92rem 0 0.4rem}
+#ae-ai-data-center-appendix-a-cost-method-sources .part{font-size:1.6rem;color:#245476;margin:-.3rem 0 0.96rem}
+#ae-ai-data-center-appendix-a-cost-method-sources .masthead{font-size:1.456rem;color:#49616d;margin:0.16rem 0}
+#ae-ai-data-center-appendix-a-cost-method-sources .facts{background:#f4f8fb;border-left:4px solid #245476;padding:.5em .9em .5em 2em}
+#ae-ai-data-center-appendix-a-cost-method-sources .chartfig{margin:1.6rem 0}
+#ae-ai-data-center-appendix-a-cost-method-sources .chartfig svg.chart{display:block;width:100%;height:auto;border:1px solid #d5dde5;background:#fff}
+#ae-ai-data-center-appendix-a-cost-method-sources figcaption,#ae-ai-data-center-appendix-a-cost-method-sources caption{font:600 1.44rem/1.4 "Segoe UI",Arial,sans-serif;color:#415d69;margin:0.64rem 0;text-align:left}
+#ae-ai-data-center-appendix-a-cost-method-sources caption{caption-side:bottom}
+#ae-ai-data-center-appendix-a-cost-method-sources .fignote{font:1.408rem/1.4 "Segoe UI",Arial,sans-serif;color:#415d69;margin:0.64rem 0 0.32rem}
+#ae-ai-data-center-appendix-a-cost-method-sources table{border-collapse:collapse;width:100%;margin:1.28rem 0;font:1.44rem/1.35 "Segoe UI",Arial,sans-serif}
+#ae-ai-data-center-appendix-a-cost-method-sources th,#ae-ai-data-center-appendix-a-cost-method-sources td{border-bottom:1px solid #d5dde5;padding:.3em .5em;text-align:right}
+#ae-ai-data-center-appendix-a-cost-method-sources th:first-child,#ae-ai-data-center-appendix-a-cost-method-sources td:first-child{text-align:left}
+#ae-ai-data-center-appendix-a-cost-method-sources thead th{border-bottom:2px solid #245476;color:#173f56;vertical-align:bottom}
+#ae-ai-data-center-appendix-a-cost-method-sources table.text th,#ae-ai-data-center-appendix-a-cost-method-sources table.text td{text-align:left;vertical-align:top}
+#ae-ai-data-center-appendix-a-cost-method-sources table.text tbody th{font-weight:600}
+#ae-ai-data-center-appendix-a-cost-method-sources .sidebar{border:1px solid #d5dde5;background:#fafcfd;padding:0 1.6rem 0.64rem;margin:1.92rem 0}
+#ae-ai-data-center-appendix-a-cost-method-sources .sidebar h2{border:0}
+#ae-ai-data-center-appendix-a-cost-method-sources .appx{font-size:1.472rem}
+#ae-ai-data-center-appendix-a-cost-method-sources .refs ol{font:1.36rem/1.4 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+#ae-ai-data-center-appendix-a-cost-method-sources .follow{margin-top:28px}
+#ae-ai-data-center-appendix-a-cost-method-sources .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#ae-ai-data-center-appendix-a-cost-method-sources .chartfig.scrollfig{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#ae-ai-data-center-appendix-a-cost-method-sources .chartfig.scrollfig svg.chart{min-width:600px}
+#ae-ai-data-center-appendix-a-cost-method-sources .tablewrap table{min-width:560px}
+#ae-ai-data-center-appendix-a-cost-method-sources .revisions{font:1.36rem/1.4 "Segoe UI",Arial,sans-serif}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm{--dk-rim:#0b3d5c;--dk-core:#2BB2A6;--dk-surface:var(--hs-surface,#fff);--dk-tint:var(--hs-surface-2,#eef4f8); --dk-line:var(--hs-line,#d0d7de);--dk-kick:var(--hs-kicker,#0d7680);--dk-head:var(--hs-heading,#0b3d5c); --dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm h2{font-size:1.1em;margin:.6em 0 .5em}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-cat{margin:0 0 .4em;font-size:.92em;max-width:none}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-c{position:relative;margin:0;max-width:none;font-family:var(--hs-font-ui,"Segoe UI",Helvetica,Arial,sans-serif); border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px; background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-c:last-child::before{display:none}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core); border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-k{font-weight:700;color:var(--dk-kick);margin:.1em 0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em;max-width:none}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-c ul{margin:.2em 0 0;padding-left:1.1em}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4;max-width:none}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-done{background:var(--dk-tint)}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-now .rm-k{color:var(--dk-on-now)}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-now li{font-size:.98em}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-now a{color:var(--dk-on-now)}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:600px){
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-c{padding-top:8px}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm .ic{margin:0 0 4px}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-c::before,#ae-ai-data-center-appendix-a-cost-method-sources .rm-c:not(:first-child)::after{display:none}
+}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-h{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm .rm-h .ic{margin:0;flex:none}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-h .rm-k{margin:0}
+#ae-ai-data-center-appendix-a-cost-method-sources .masthead-line{margin:0.16rem 0 0.8rem}
+#ae-ai-data-center-appendix-a-cost-method-sources .tagline{margin:.4rem 0 2.4rem;text-align:center;font-size:1.36rem;letter-spacing:.055em;text-transform:uppercase;color:#245476}
+#ae-ai-data-center-appendix-a-cost-method-sources .series-line{margin:.8em 0}
+#ae-ai-data-center-appendix-a-cost-method-sources .signoff{margin-top:1.2em}
+#ae-ai-data-center-appendix-a-cost-method-sources .nil{color:#5b6f79;font-style:italic}
+@media(max-width:600px){
+#ae-ai-data-center-appendix-a-cost-method-sources{margin:1.6rem auto}
+#ae-ai-data-center-appendix-a-cost-method-sources h1{font-size:2.8rem}
+#ae-ai-data-center-appendix-a-cost-method-sources table{font-size:1.3rem}
+#ae-ai-data-center-appendix-a-cost-method-sources th,#ae-ai-data-center-appendix-a-cost-method-sources td{padding:.3em .25em}
+}
+/* Dark: navy ground and light text. Figures keep their white chart card so every mark and label reads the same in both modes. */
+@media (prefers-color-scheme: dark){
+#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]){color-scheme:dark;color:#e4edf2;background:#061a28}
+#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) h1,#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) h2{color:#ffffff;border-color:#33607a}
+#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) a{color:#8cc8ff}
+#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) .label,#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) .part,#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) .tagline{color:#7fd3cc}
+#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) .rm{--dk-surface:#0b2638;--dk-tint:#0b2638;--dk-line:#33607a;--dk-rim:#7fd3cc;--dk-head:#e4edf2;--dk-kick:#7fd3cc}
+#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) .masthead,#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) .fignote,#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) figcaption,#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) caption{color:#b7c8d3}
+#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) .nil{color:#b7c8d3}
+#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) .facts,#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) .sidebar{background:#0b2638;border-color:#33607a}
+#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) th,#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) td{border-color:#33607a}
+#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) thead th{color:#e4edf2;border-color:#7fd3cc}
+}
+@page {size:letter;margin:.62in .72in}
+@media print{
+#ae-ai-data-center-appendix-a-cost-method-sources{margin:0;max-width:none;padding:0;font-size:10.5pt;line-height:1.32}
+#ae-ai-data-center-appendix-a-cost-method-sources h1{font-size:20pt}
+#ae-ai-data-center-appendix-a-cost-method-sources h2{font-size:13pt;break-after:avoid}
+#ae-ai-data-center-appendix-a-cost-method-sources .chartfig,#ae-ai-data-center-appendix-a-cost-method-sources table{break-inside:avoid}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm{break-inside:avoid}
+}
+</style>
+<style>
+#ae-ai-data-center-appendix-a-cost-method-sources .answer{font-size:1.15em;border-left:4px solid #245476;padding:.2em 0 .2em .8em;margin:1.2em 0}
+#ae-ai-data-center-appendix-a-cost-method-sources .infographic svg.chart{max-width:560px;margin:0 auto}
+#ae-ai-data-center-appendix-a-cost-method-sources .infographic figcaption,#ae-ai-data-center-appendix-a-cost-method-sources .infographic .fignote{max-width:560px;margin-left:auto;margin-right:auto}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm .rm-row{grid-template-columns:1fr 1.5fr 1.2fr}
+#ae-ai-data-center-appendix-a-cost-method-sources .rm-now li a{color:var(--dk-on-now)}
+#ae-ai-data-center-appendix-a-cost-method-sources .figref{margin:.8em 0}
+#ae-ai-data-center-appendix-a-cost-method-sources code{overflow-wrap:anywhere}
+@media (max-width:600px){#ae-ai-data-center-appendix-a-cost-method-sources .rm .rm-row{grid-template-columns:1fr}}
+@media (prefers-color-scheme: dark){#ae-ai-data-center-appendix-a-cost-method-sources:not([data-theme="light"]) .answer{border-color:#7fd3cc}}
+</style>
+</head>
+<body class="theme-page">
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-ai-data-center-appendix-a-cost-method-sources" class="hs-doc ae-article-scope">
+<main id="main" class="art"><article>
+<header>
+<p class="label">Energy Street · Megaprojects · AI data centers as megaprojects</p>
+<h1 id="title">AI data centers, Appendix A: cost data, method, assumptions and sources</h1>
+<p class="part">Reference page for the series</p>
+<p class="masthead">Vamsee Achanta, P.E. · 18 December 2026</p>
+<p class="masthead-line hs-small masthead"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
+</header>
+<p class="tagline hs-kicker">Make engineering enjoyable again</p>
+
+<p class="answer"><strong>What this is.</strong> The reference page for the series: the cost data by source, the limits with their evidence, the inputs and results of the cost estimate, the cost tool, the comparison with LNG terminals, the limitations and the full source list. Every number in the five parts traces to this page or to <a href="ai-data-center-appendix-b-campus-tables.html">Appendix B</a>.</p>
+<p><strong>On this page.</strong> <a href="#terms">Terms</a> · <a href="#s1">What goes in</a> · <a href="#s2">What it costs</a> · <a href="#s3">What limits it</a> · <a href="#s4">Cost estimate</a> · <a href="#s6">Cost tool</a> · <a href="#lng-box">LNG comparison</a> · <a href="#economics">NPV and IRR</a> · <a href="#limits">Limitations</a> · <a href="#revisions">Revisions</a> · <a href="#references">References</a></p>
+<section id="terms" aria-labelledby="terms-h">
+<h2 id="terms-h">A1. Terms used</h2>
+<div class="tablewrap"><table class="text">
+<thead><tr><th scope="col">Term</th><th scope="col">Meaning in this article</th></tr></thead>
+<tbody>
+<tr><th scope="row">IT load</th><td>The power drawn by the servers, accelerators, storage and network. The worked estimate uses IT load. Table A3 gives each project’s reported capacity, which may include cooling and electrical losses.</td></tr>
+<tr><th scope="row">PUE</th><td>Power usage effectiveness: total facility power divided by IT power. A PUE of 1.2 means 0.2 MW of cooling and losses for each MW of IT.</td></tr>
+<tr><th scope="row">Shell and core</th><td>Land works, structure, envelope and base building services.</td></tr>
+<tr><th scope="row">M&amp;E fit-out</th><td>Mechanical and electrical plant: substations, switchgear, UPS, generators, cooling plant and distribution.</td></tr>
+<tr><th scope="row">MV, LV</th><td>Medium voltage and low voltage.</td></tr>
+<tr><th scope="row">GSU</th><td>Generator step-up transformer.</td></tr>
+<tr><th scope="row">UPS, PDU, CDU</th><td>Uninterruptible power supply; power distribution unit; coolant distribution unit for liquid cooling.</td></tr>
+<tr><th scope="row">EPC, FID</th><td>Engineering, procurement and construction; final investment decision.</td></tr>
+<tr><th scope="row">Mtpa</th><td>Million tonnes of LNG a year.</td></tr>
+</tbody>
+<caption>Table A1. Terms and abbreviations.</caption>
+</table></div>
+</section>
+<h2 id="s1">A2. What goes in</h2>
+<p>An AI campus is a power plant in reverse. Almost every watt that enters leaves as heat. The project is four systems built in step: land and shell, the electrical chain, cooling and the IT load.</p>
+<ul>
+<li><strong>Land and shell.</strong> Large, flat, powered sites near transmission lines.
+<ul><li>Crusoe planned eight buildings totalling about 4 million square feet at Stargate Abilene in Texas, with 1.2 GW of total power capacity <a href="#ref-18">[18]</a>.</li>
+<li>Cushman &amp; Wakefield reported powered land at about USD 584,000 per MW in primary US markets, 2026 year to date <a href="#ref-3">[3]</a>.</li></ul></li>
+<li><strong>The electrical chain.</strong> Grid interconnection, a high-voltage substation, MV switchgear, MV/LV transformers, UPS, backup generators and distribution to the racks (<a href="ai-data-center-power-and-long-lead-equipment.html#figure-2">Figure 2 of Part 3</a>).
+<ul><li>Power infrastructure is about 21 % of the all-in facility cost <a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a>.</li>
+<li>The electrical trade takes a larger share: the IBEW says 45 to 70 % of a data center construction budget goes to the electrical subcontractor <a href="#ref-63">[63]</a>.</li></ul></li>
+<li><strong>Cooling.</strong> Air cooling with chillers or evaporative towers serves the older, lower-density halls. AI racks move to direct liquid cooling, with coolant piped to cold plates on the chips.
+<ul><li>Abilene uses direct-to-chip liquid cooling in a closed loop with no evaporation <a href="#ref-18">[18]</a>.</li>
+<li>Microsoft's Fairwater site in Wisconsin puts more than 90 % of the facility on closed-loop liquid cooling <a href="#ref-23">[23]</a>.</li>
+<li>TrendForce reported liquid cooling on about 33 % of AI chips in 2025 and 53 % in 2026 <a href="#ref-38">[38]</a>. That is a share of chips, not of racks.</li></ul></li>
+<li><strong>The IT load.</strong> Accelerators, CPUs, memory, storage and the network that ties tens of thousands of accelerators into one machine.
+<ul><li>Bernstein's breakdown, as reported, puts GPUs at 39 % of the cost of a gigawatt and networking at about 13 % <a href="#ref-13">[13]</a>.</li></ul></li>
+</ul>
+
+<p><strong>Power per rack.</strong> The density per rack drives every system above it. Table A2 shows the move.</p>
+<div class="tablewrap"><table class="text">
+<thead><tr><th scope="col">Rack type or survey</th><th scope="col">Power per rack</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><th scope="row">Uptime Institute survey, typical rack, 2024</th><td>8.3 kW average of modal densities; 6.8 kW without high-density outliers</td><td><a href="#ref-30">[30]</a></td></tr>
+<tr><th scope="row">Uptime Institute survey, 2025</th><td>almost 9 kW; 7.5 kW without outliers</td><td><a href="#ref-30">[30]</a></td></tr>
+<tr><th scope="row">Uptime Institute survey, 2026</th><td>above 11 kW; 7.8 kW without outliers. 24 % of operators have some racks at 30 kW or more</td><td><a href="#ref-31">[31]</a></td></tr>
+<tr><th scope="row">Older data centers, as Nvidia describes them</th><td>20 kW</td><td><a href="#ref-32">[32]</a></td></tr>
+<tr><th scope="row">Nvidia GB200 NVL72 rack</th><td>about 120 kW (eight power shelves of 33 kW)</td><td><a href="#ref-28">[28]</a></td></tr>
+<tr><th scope="row">Hyperscale sites, 2025</th><td>over 135 kW per rack supported</td><td><a href="#ref-32">[32]</a></td></tr>
+<tr><th scope="row">Nvidia 800 V DC architecture</th><td>planned to support 1 MW racks and beyond, from 2027</td><td><a href="#ref-29">[29]</a></td></tr>
+</tbody>
+<caption>Table A2. Power per rack, from the industry average to current and planned AI racks.</caption>
+</table></div>
+<p>A jump from 10 kW to 120 kW per rack is a factor of twelve. The floor area per MW shrinks. The copper, the coolant flow and the heat per square metre grow. Nvidia notes that at more than 200 kW per rack, today's 54 V distribution reaches its limits, and that a 1 GW site could need up to 200,000 kg of copper busbar <a href="#ref-29">[29]</a>.</p>
+
+<p class="figref">Figure: <a href="ai-data-center-power-and-long-lead-equipment.html#figure-2">The power chain of an AI campus, from the grid to the rack</a> (Figure 2 of Part 3).</p>
+
+<h2 id="s2">A3. What it costs</h2>
+<p>Public costs come in three layers. Each source defines its layer differently, so the layers must be read with their scope.</p>
+<ul>
+<li><strong>Shell and core.</strong> JLL reported the global average construction cost of shell and core at USD 7.7 million per MW in 2020 and USD 10.7 million per MW in 2025, with a 2026 forecast of USD 11.3 million <a href="#ref-1">[1]</a>.</li>
+<li><strong>The whole facility without IT.</strong> Cushman &amp; Wakefield's 2026 guide reported an all-in greenfield average of USD 17.6 million per MW, excluding chips and GPUs <a href="#ref-2">[2]</a>, <a href="#ref-3">[3]</a>.
+<ul><li>The reported range is USD 8.9 to 23.3 million per MW <a href="#ref-4">[4]</a>.</li>
+<li>Of that cost, power infrastructure is 21 % <a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a>; core and shell with sitework 17 %, contingency 16 % and site acquisition 7 % <a href="#ref-4">[4]</a>.</li>
+<li>Turner &amp; Townsend's 2026 to 2027 index, for a typical design with 60 MW of IT load, gives a US average of USD 12.08 per watt and USD 14 to 16 per watt for AI-focused facilities <a href="#ref-6">[6]</a>. Two examples are Dallas at USD 10.51 per watt and Tokyo at USD 18.28 per watt.</li>
+<li>KPMG's base-build benchmark for 2025 pricing, which leaves out tenant fit-out and substations, runs from USD 6.7 million per MW in Spain to 8.5 million in the United Kingdom <a href="#ref-10">[10]</a>.</li></ul></li>
+<li><strong>The IT equipment.</strong> This layer dominates for AI. JLL notes tenant fit-out "can cost as much as USD 25 million per MW for AI infrastructure" <a href="#ref-1">[1]</a>.
+<ul><li>Nvidia's chief executive, August 2025: a gigawatt AI factory costs about USD 50 to 60 billion, of which Nvidia's share is about USD 35 billion <a href="#ref-11">[11]</a>.</li>
+<li>Bernstein, as reported: about USD 35 billion per GW in total, with GPUs at 39 % and networking at about 13 % <a href="#ref-13">[13]</a>. Adding the CPU and storage shares in the same breakdown gives about 56 %, or about USD 20 billion of IT per GW.</li>
+<li>Epoch AI estimated USD 38 billion of up-front capital per GW <a href="#ref-15">[15]</a>. Its cost table puts servers and network at USD 26.1 billion of USD 37.9 billion, about 69 %.</li>
+<li>Morgan Stanley, as reported: about USD 35 billion per GW for GB200, 39 billion for GB300 and 49 billion for Vera Rubin <a href="#ref-14">[14]</a>.</li></ul></li>
+</ul>
+
+<p class="figref">Figure: <a href="ai-data-center-cost-per-gigawatt.html#figure-2">Capital cost per MW of IT load by component</a> (Figure 2 of Part 2).</p>
+
+<p><strong>Announced campuses.</strong> Table A3 uses the capacity each source reports. At Abilene, the grid connection also supplies cooling and other building loads. Dividing the budget by that capacity understates the cost per MW of IT load. <a href="ai-data-center-cost-per-gigawatt.html#figure-2">Figure 2 of Part 2</a> therefore keeps the campus announcements separate from the IT benchmarks.</p>
+<div class="tablewrap"><table class="text">
+<thead><tr><th scope="col">Campus and date</th><th scope="col">Reported capacity</th><th scope="col">Stated budget (announced, nominal)</th><th scope="col">Scope and ratio</th></tr></thead>
+<tbody>
+<tr><th scope="row">Stargate programme, OpenAI, Oracle, SoftBank, Sep 2025 <a href="#ref-17">[17]</a></th><td>nearly 7 GW planned; 10 GW committed</td><td>over USD 400 billion over three years; USD 500 billion commitment</td><td>Not split. About USD 50 to 57 billion per GW</td></tr>
+<tr><th scope="row">Stargate Abilene, Texas, Crusoe, 2025 <a href="#ref-18">[18]</a>, <a href="#ref-19">[19]</a></th><td>1.2 GW total power capacity</td><td>second phase of a USD 15 billion joint venture</td><td>Financing, not a stated build cost. Eight buildings. Oracle said in December 2026 that the campus is fully delivered with 832 MW of IT load <a href="#ref-83">[83]</a></td></tr>
+<tr><th scope="row">Meta Hyperion, Louisiana, Oct 2025 <a href="#ref-20">[20]</a></th><td>2,064 MW of IT power projected for the end of 2029 <a href="#ref-80">[80]</a></td><td>about USD 27 billion in development costs</td><td>Buildings, power, cooling and connectivity. About USD 13.1 million per MW of IT power</td></tr>
+<tr><th scope="row">Meta Hyperion expansion, Jul 2026 <a href="#ref-21">[21]</a></th><td>5 GW</td><td>more than USD 50 billion</td><td>5 GW of IT capacity <a href="#ref-81">[81]</a>. About USD 10 million per MW</td></tr>
+<tr><th scope="row">Meta Lebanon, Indiana, Feb 2026 <a href="#ref-22">[22]</a></th><td>1 GW of campus capacity</td><td>over USD 10 billion</td><td>Data center infrastructure and community investment</td></tr>
+<tr><th scope="row">Microsoft Fairwater, Wisconsin, Sep 2025 <a href="#ref-23">[23]</a></th><td>not stated</td><td>USD 3.3 billion, plus USD 4 billion for a second site</td><td>No MW stated</td></tr>
+<tr><th scope="row">Amazon, New Carlisle, Indiana, Apr 2024 <a href="#ref-24">[24]</a></th><td>not stated</td><td>USD 11 billion</td><td>Campus build</td></tr>
+<tr><th scope="row">Anthropic with Fluidstack, Nov 2025 <a href="#ref-25">[25]</a></th><td>"gigawatts"</td><td>USD 50 billion</td><td>Texas and New York; no GW figure</td></tr>
+<tr><th scope="row">Google, Texas, Nov 2025 <a href="#ref-26">[26]</a></th><td>more than 6,200 MW of new generation and capacity contracted</td><td>USD 40 billion through 2027</td><td>Several campuses</td></tr>
+<tr><th scope="row">xAI, Southaven, Mississippi, Jan 2026 <a href="#ref-27">[27]</a></th><td>nearly 2 GW for xAI in total</td><td>more than USD 20 billion</td><td>Scope not stated</td></tr>
+</tbody>
+<caption>Table A3. Announced gigawatt-scale AI campuses; Appendix B and Table B2 give the full public list. Ratios use the reported capacity for each project. For Hyperion, USD 27 billion divided by 2,064 MW gives about USD 13.1 million per MW.</caption>
+</table></div>
+
+<p><strong>How the cost per MW has moved since 2020.</strong> Table A4 brings the series that exist side by side. No public source gives one series on one basis for every year.</p>
+<div class="tablewrap"><table class="text">
+<thead><tr><th scope="col">Series</th><th scope="col">What it shows</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><th scope="row">JLL shell and core, global average</th><td>USD 7.7 million per MW in 2020; 10.7 in 2025; 11.3 forecast for 2026. About 7 % a year</td><td><a href="#ref-1">[1]</a></td></tr>
+<tr><th scope="row">The 2020 figure in 2025 money</th><td>7.7 × 194.89 / 139.44 = USD 10.8 million per MW. The index is the US PPI for new industrial building construction, annual averages for 2020 and 2025</td><td><a href="#ref-16">[16]</a></td></tr>
+<tr><th scope="row">Turner &amp; Townsend, yearly cost change, global</th><td>8 % in 2022; 6 % in 2023; 9 % in 2024; 5.5 % in 2025 for traditional data centers; 6 % in the 2026 to 2027 index, with 13 % in North America and Europe</td><td><a href="#ref-6">[6]</a>, <a href="#ref-7">[7]</a>, <a href="#ref-8">[8]</a>, <a href="#ref-9">[9]</a></td></tr>
+<tr><th scope="row">Cushman &amp; Wakefield, United States</th><td>USD 11.7 million per MW average in the 2025 guide, without land, soft costs and owner equipment. USD 17.6 million all-in in the 2026 guide, which reports a 21 % rise per MW since the previous edition</td><td><a href="#ref-2">[2]</a>, <a href="#ref-5">[5]</a></td></tr>
+<tr><th scope="row">Equipment prices since Q3 2021</th><td>switchgear +50 %, UPS +48 %, generators +45 %, transformers +44 %, chillers +40 %</td><td><a href="#ref-5">[5]</a></td></tr>
+<tr><th scope="row">Large power transformers since January 2020</th><td>+60 to 80 %</td><td><a href="#ref-46">[46]</a></td></tr>
+<tr><th scope="row">Whole gigawatt, Nvidia's view</th><td>"from, say, USD 30 billion about 5 years ago to now USD 60 billion today" (August 2026, reported transcript)</td><td><a href="#ref-12">[12]</a></td></tr>
+</tbody>
+<caption>Table A4. Cost per MW since 2020. Nominal money unless stated.</caption>
+</table></div>
+<p>The reading is plain. In 2025 money the JLL shell and core cost moved little from 2020 to 2025: the rise matches the construction price index. The real growth is in what goes inside: denser power, liquid cooling and, above all, the IT equipment. Cushman's 2025 and 2026 averages have different scopes, so they should not be chained as a trend.</p>
+
+<h2 id="s3">A4. What limits it</h2>
+<ul>
+<li><strong>Grid interconnection and utility capacity.</strong>
+<ul><li>JLL reported grid waits of more than four years in primary markets <a href="#ref-1">[1]</a>. In Turner &amp; Townsend's survey, 53 % reported one to two years for a utility connection and 32 % more than two <a href="#ref-6">[6]</a>.</li>
+<li>Generation also queues. About 2,061 GW of generation and storage sought interconnection at the end of 2025, and the median project built in 2025 took 61 months from request to operation <a href="#ref-39">[39]</a>. Large loads are not in that count.</li>
+<li>Load requests dwarf what utilities plan to serve. AEP expects 28 GW of load additions by 2030, with 190 GW more of requests behind them <a href="#ref-40">[40]</a>. ERCOT had more than 233 GW of large-load requests at the end of 2025, over 70 % from data centers <a href="#ref-41">[41]</a>.</li>
+<li>Prices show the strain. PJM's 2026 to 2027 capacity auction cleared at the cap of USD 329.17 per MW-day, with forecast peak load up by more than 5,400 MW, largely from data centers <a href="#ref-42">[42]</a>. The 2028 to 2029 auction also cleared at its cap, about 6.8 GW short of PJM's 20 % installed reserve margin target <a href="#ref-47">[47]</a>.</li>
+<li>Regulators are still writing the rules. FERC rejected the amended Susquehanna co-location agreement for an Amazon campus in November 2024 <a href="#ref-48">[48]</a>. In June 2026 it ordered six grid operators to justify or revise their rules for loads above 50 MW <a href="#ref-49">[49]</a>.</li></ul></li>
+<li><strong>Transformers and switchgear.</strong>
+<ul><li>Power transformer lead times rose from about 50 weeks in 2021 to 120 weeks in 2024; large units and GSUs ran 80 to 210 weeks <a href="#ref-46">[46]</a>.</li>
+<li>In Q2 2025 the averages were about 128 weeks for power transformers, 143 for GSUs and 44 for switchgear <a href="#ref-43">[43]</a>.</li></ul></li>
+<li><strong>On-site generation.</strong> When the grid cannot come in time, the campus builds its own plant.
+<ul><li>Gas turbines: GE Vernova put its lead time at about three years in April 2026, with about 20 % of contracted capacity explicitly for data centers <a href="#ref-44">[44]</a>. Its gas backlog and slot reservations reached 122 GW in Q3 2026 <a href="#ref-45">[45]</a>. Wood Mackenzie expects turbine prices about 195 % above 2019 by the end of 2027 <a href="#ref-50">[50]</a>.</li>
+<li>Reciprocating engines: Wärtsilä booked a 507 MW order of 27 engines for a US data center <a href="#ref-52">[52]</a>. Joule and Caterpillar agreed about 4 GW of power from Caterpillar gas generator sets, with 1.1 GWh of batteries <a href="#ref-53">[53]</a>.</li>
+<li>Fuel cells: AEP plans up to 1 GW of Bloom fuel cells <a href="#ref-54">[54]</a>. Brookfield will invest up to USD 5 billion in Bloom deployments <a href="#ref-55">[55]</a>.</li>
+<li>Nuclear: Microsoft's 20-year agreement supports the restart of Crane, formerly Three Mile Island Unit 1, about 835 MW <a href="#ref-56">[56]</a>. Talen and Amazon signed 1,920 MW from Susquehanna through 2042 <a href="#ref-57">[57]</a>. Meta signed 1,121 MW from Clinton for 20 years from June 2027 <a href="#ref-58">[58]</a>.</li>
+<li>Permits bite here too. In Memphis, xAI received a permit for 15 turbines of up to 247 MW, while a legal group said it had run as many as 35 without permits <a href="#ref-59">[59]</a>.</li></ul></li>
+<li><strong>Water for cooling.</strong>
+<ul><li>US data centers used about 66 billion litres of water directly in 2023, and about 800 billion litres indirectly through the electricity they drew <a href="#ref-34">[34]</a>.</li>
+<li>Closed-loop liquid cooling cuts the direct use. Microsoft says its zero-evaporation design avoids more than 125 million litres a year per data center, at the cost of a slightly higher PUE <a href="#ref-37">[37]</a>.</li></ul></li>
+<li><strong>Permitting and community pushback.</strong>
+<ul><li>Data Center Watch counted USD 64 billion of projects blocked or delayed over about two years to 2025 <a href="#ref-60">[60]</a>, then about USD 130 billion in Q1 2026 alone <a href="#ref-61">[61]</a>.</li>
+<li>The IEA notes that 19 of the 21 large AI data centers under construction in the US are within 65 km of a city of 100,000 people or more <a href="#ref-36">[36]</a>.</li></ul></li>
+<li><strong>Skilled trades.</strong>
+<ul><li>Associated Builders and Contractors estimates that US construction needs about 349,000 more workers in 2026, mostly to replace retirements <a href="#ref-62">[62]</a>.</li>
+<li>Meta expected its Louisiana site to reach a peak of 5,000 construction workers by June 2026 <a href="#ref-64">[64]</a>. IBEW locals face single projects that need two to four times their membership <a href="#ref-63">[63]</a>.</li></ul></li>
+<li><strong>The overlap with oil and gas.</strong>
+<ul><li>Gas supply: RBC expects gas use by data centers to reach about 6.1 Bcf/d by 2030, measured against 2024 levels <a href="#ref-65">[65]</a>. EQT agreed in principle to supply up to 665,000 MMBtu a day to the 4.4 GW Homer City gas plant for a data center campus <a href="#ref-66">[66]</a>.</li>
+<li>Producers become power developers. Chevron's West Texas project with Microsoft is about 2.67 GW, with first power targeted for 2028 <a href="#ref-68">[68]</a>.</li>
+<li>Same contractors: Bechtel and Kiewit are to build about 10 GW of power, 9.2 GW of it gas, in Ohio for a data center <a href="#ref-67">[67]</a>. Bechtel is also the EPC contractor for Rio Grande LNG and Louisiana LNG <a href="#ref-69">[69]</a>, <a href="#ref-73">[73]</a>. Kiewit is the EPC contractor at Homer City <a href="#ref-66">[66]</a>.</li>
+<li>Same turbines: the Frame 7 and aeroderivative units that drive LNG compressors <a href="#ref-71">[71]</a> come from the same makers, whose order books data centers now help fill. About 20 % of GE Vernova's contracted gas capacity is for data centers <a href="#ref-44">[44]</a>; at Siemens Energy, data center customers are under 10 % of the backlog <a href="#ref-51">[51]</a>. No source read for this article shows an LNG project losing a turbine slot to a data center.</li></ul></li>
+</ul>
+
+<h2 id="s4">A5. Cost estimate for a 1 GW AI campus</h2>
+<p>The figures in this section are produced by the cost tool described in <a href="#s6">Section A6</a>. The base case assumes 1 GW of IT load, liquid cooling and a grid connection. The estimate treats on-site generation and a one-year delay as separate additions. All costs are in nominal 2025 to 2026 US dollars.</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Input</th><th scope="col">Low</th><th scope="col">Central</th><th scope="col">High</th><th scope="col">Basis</th></tr></thead>
+<tbody>
+<tr><td>Facility, USD million per MW</td><td>10</td><td>15</td><td>23.3</td><td style="text-align:left">The low case assumes USD 10 million within Cushman’s range. The high case uses its upper limit <a href="#ref-4">[4]</a>. The central case uses the midpoint of Turner &amp; Townsend’s AI range <a href="#ref-6">[6]</a></td></tr>
+<tr><td>IT equipment, USD million per MW</td><td>20</td><td>30</td><td>40</td><td style="text-align:left">Low: Bernstein shares <a href="#ref-13">[13]</a>. Central: between Epoch <a href="#ref-15">[15]</a> and Nvidia <a href="#ref-11">[11]</a>. High: Nvidia share of a GW <a href="#ref-11">[11]</a> plus other IT</td></tr>
+<tr><td>Gas plant, USD million per MW of generation</td><td>0</td><td>0</td><td>3.3</td><td style="text-align:left">A 1.3 GW plant covers the 1.2 GW peak at the central PUE with about 8 % margin. The rate is the USD 33 billion that the US Commerce Secretary put on the 10 GW Ohio power project, divided by 10 GW <a href="#ref-67">[67]</a></td></tr>
+<tr><td>Cost growth for a one-year slip, facility</td><td>0</td><td>0</td><td>6 to 13 %</td><td style="text-align:left">Turner &amp; Townsend global and North American rates <a href="#ref-6">[6]</a></td></tr>
+<tr><td>PUE</td><td>1.15</td><td>1.2</td><td>1.5</td><td style="text-align:left">Google fleet, 1.09 in 2025 <a href="#ref-33">[33]</a>; LBNL AI facilities, 1.145 in 2024 <a href="#ref-35">[35]</a>; Uptime average, 1.52 in 2026 <a href="#ref-31">[31]</a></td></tr>
+<tr><th scope="row">Facility plus IT, USD billion</th><th>30</th><th>45</th><th>63.3</th><th style="text-align:left">Sum of the first two rates × 1,000 MW of IT load</th></tr>
+</tbody>
+<caption>Table A5. Inputs and the budget for a generic 1 GW IT-load AI campus.</caption>
+</table></div>
+<ul>
+<li><strong>Base budget.</strong> The central estimate includes USD 15 billion for the facility and USD 30 billion for IT equipment. The USD 45 billion total falls within the published range of USD 35 to 60 billion per GW <a href="#ref-11">[11]</a>, <a href="#ref-13">[13]</a> to <a href="#ref-15">[15]</a>.</li>
+<li><strong>High case with generation and delay.</strong> The 1,300 MW gas plant adds USD 4.29 billion at USD 3.3 million per MW. A one-year delay adds USD 3.03 billion at 13 % of the USD 23.3 billion facility cost. Together they add USD 7.32 billion to the USD 63.3 billion high case, bringing the total to about USD 70.62 billion. The 1.3 GW plant is sized for the central peak of 1.2 GW; sized for the high-case peak of 1.5 GW with the same 8 % margin it would be 1.7 GW and add a further USD 1.32 billion.</li>
+<li><strong>Sensitivity.</strong> <a href="ai-data-center-cost-per-gigawatt.html#figure-3">Figure 3 of Part 2</a> varies one input at a time. IT equipment moves the total from USD 35 billion to USD 55 billion, a spread of USD 20 billion. With IT equipment fixed at USD 30 billion, facility costs move the total from USD 40 billion to USD 53.3 billion, a spread of USD 13.3 billion.</li>
+</ul>
+
+<p class="figref">Figure: <a href="ai-data-center-cost-per-gigawatt.html#figure-3">What moves the budget of a generic 1 GW AI campus</a> (Figure 3 of Part 2).</p>
+
+<p><strong>The power it needs.</strong> At full IT load the campus draws 1 GW × PUE: about 1.15 GW at a PUE of 1.15 and 1.5 GW at 1.5. Table A6 gives the yearly energy.</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">PUE</th><th scope="col">Peak draw, GW</th><th scope="col">TWh a year, IT at 50 % average</th><th scope="col">TWh a year, IT at 80 % average</th></tr></thead>
+<tbody>
+<tr><td>1.15</td><td>1.15</td><td>5.0</td><td>8.1</td></tr>
+<tr><td>1.2</td><td>1.2</td><td>5.3</td><td>8.4</td></tr>
+<tr><td>1.5</td><td>1.5</td><td>6.6</td><td>10.5</td></tr>
+</tbody>
+<caption>Table A6. Power and energy of a 1 GW IT-load campus. Energy = 1 GW × PUE × 8,760 h × average IT utilisation. LBNL uses 50 % utilisation to turn energy into capacity <a href="#ref-34">[34]</a>; 80 % is this article's assumption for a busy AI campus.</caption>
+</table></div>
+<ul>
+<li>At about 8 TWh a year, one campus would use about 5 % of the 176 TWh that all US data centers used in 2023 <a href="#ref-34">[34]</a>.</li>
+<li>If a gas plant of 1.15 to 1.5 GW took gas at the Homer City contract rate, about 151,000 MMBtu a day per GW <a href="#ref-66">[66]</a>, it would need about 174,000 to 227,000 MMBtu a day. That scales one contract; it is not a heat-rate calculation.</li>
+</ul>
+
+<h2 id="s6">A6. A cost tool built on the public list</h2>
+<p><strong>Answer.</strong> The 19 US dollar campuses whose budget and capacity can be compared give a median of <strong>USD 11.1 million per MW</strong>, with the middle half between 9.2 and 14.5. The tool treats it as a facility number: it sits at the low end of the facility band of Section A5 and far below the cost with IT, though most budgets do not say whether they include IT equipment. Adding IT equipment at USD 20 to 40 million per MW gives <strong>USD 41.1 billion</strong> for 1 GW of IT load, with a band of 29.2 to 54.5, against USD 45.0 billion bottom up.</p>
+<ul>
+<li><strong>Real code, open to rerun.</strong> The tool is <code>digitalmodel.power.datacenter.campus_cost</code> in the public digitalmodel repository, with 16 tests and a worked doctest <a href="#ref-105">[105]</a>. It reads the worldenergydata campus table directly. Every number in this section and in Section A5 comes from one run of it: <code>python -m digitalmodel.power.datacenter.campus_cost --campuses worldenergydata/data/modules/cost/curated/megaprojects_data_center_campuses.csv --it-mw 1000</code>, run from a folder that holds both repositories.</li>
+<li><strong>Two methods.</strong> Bottom up, it adds a facility rate and an IT rate per MW of IT load, an optional gas plant and a slip that escalates the facility cost (Table A5, Figure 3 of Part 2, Table A6). From the public list, it divides each announced budget by the stated capacity and takes the quartiles.</li>
+<li><strong>What it keeps.</strong> A row counts when it is one campus with both a budget and a capacity, in US dollars, and its budget does not include the IT equipment. Of the 104 campuses, 56 state no budget and 13 no capacity. The rest lose 11 rows in other currencies (no conversion is made), one whose budget includes the IT equipment (CoreWeave Lancaster), and four whose budget and capacity describe different things: Homer City and Project Star, whose only stated budgets are for the power plant, and third-party full-build capacity projections at Fairwater, Wisconsin <a href="#ref-104">[104]</a> and New Carlisle. The tool lists every dropped row with its reason.</li>
+</ul>
+
+<p class="figref">Figure: <a href="ai-data-center-announcement-cost-check.html#figure-2">Announced investment per MW of the comparable US dollar campuses</a> (Figure 2 of Part 5).</p>
+
+<div class="tablewrap"><table id="table-a7">
+<thead><tr><th scope="col">1 GW of IT load, USD billion</th><th scope="col">Low</th><th scope="col">Central</th><th scope="col">High</th><th scope="col">Basis</th></tr></thead>
+<tbody>
+<tr><td>Facility, bottom up</td><td>10.0</td><td>15.0</td><td>23.3</td><td style="text-align:left">Table A5 rates × 1,000 MW</td></tr>
+<tr><td>Facility, from the public list</td><td>9.2</td><td>11.1</td><td>14.5</td><td style="text-align:left">25th percentile, median and 75th percentile of the 19 campuses × 1,000 MW</td></tr>
+<tr><td>IT equipment</td><td>20.0</td><td>30.0</td><td>40.0</td><td style="text-align:left">Table A5</td></tr>
+<tr><th scope="row">Total, bottom up</th><th>30.0</th><th>45.0</th><th>63.3</th><th style="text-align:left">70.6 with a 1.3 GW gas plant and a one-year slip</th></tr>
+<tr><th scope="row">Total, from the public list</th><th>29.2</th><th>41.1</th><th>54.5</th><th style="text-align:left">Facility from the list plus IT equipment</th></tr>
+</tbody>
+<caption>Table A7. Worked results of the tool for a 1 GW IT-load campus, nominal 2025 to 2026 US dollars.</caption>
+</table></div>
+<ul>
+<li><strong>The two methods agree within about 10 %.</strong> The central totals differ by USD 3.9 billion, all of it in the facility: the public budgets are lower than the cost guides' AI facility rate. Two reasons are likely. Only 5 of the 19 state IT load; 5 state facility or grid supply, which is larger than the IT load it serves, and 9 give no basis. And 18 of the 19 budgets are rounded or bounded figures such as "more than USD 50 billion". Stargate Michigan's USD 16 billion is the project value stated with its financing; it is kept because the source calls it the cost of the campus.</li>
+<li><strong>Two outliers sit far above the rest.</strong> Hut 8's River Bend (USD 10 billion for 245 MW of IT load in phase one, with the split between building and tenant equipment not stated) and Stargate Argentina (a USD 25 billion letter of intent for up to 500 MW). Both probably include more than the building. The median and the quartiles hardly move with them.</li>
+<li><strong>What moves the cost of a campus.</strong> In order of effect: how much IT equipment the budget includes; the facility rate, which follows rack density, cooling and location; whether the campus builds its own power plant; schedule slip in a market where equipment prices rise 6 to 13 % a year; and, for comparisons, the basis of the stated capacity.</li>
+</ul>
+
+<section class="sidebar" id="lng-box" aria-labelledby="lng-h">
+<h2 id="lng-h">A7. A 1 GW AI campus against an LNG export terminal</h2>
+<p>The facility part of a 1 GW campus, USD 10 to 23 billion, is close to the capital of one large US LNG terminal. With the IT, USD 30 to 63 billion, the campus costs 1.6 to 3.6 terminals of USD 17.5 to 18.4 billion, or about two and a half at the central USD 45 billion.</p>
+<div class="tablewrap"><table class="text">
+<thead><tr><th scope="col">Item</th><th scope="col">1 GW IT-load AI campus</th><th scope="col">Rio Grande LNG Phase 1</th><th scope="col">Louisiana LNG (Woodside)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Capital (announced or estimated)</th><td>Facility USD 10 to 23 billion; with IT about USD 30 to 63 billion (Section A5)</td><td>USD 18.4 billion project financing, of which USD 12 billion EPC <a href="#ref-69">[69]</a></td><td>USD 17.5 billion with pipeline and reserve <a href="#ref-72">[72]</a></td></tr>
+<tr><th scope="row">Output</th><td>1 GW of IT load</td><td>17.6 Mtpa <a href="#ref-69">[69]</a></td><td>16.5 Mtpa, three trains <a href="#ref-72">[72]</a></td></tr>
+<tr><th scope="row">Power</th><td>Takes 1.15 to 1.5 GW from the grid or its own plant</td><td>Mechanical drive: six Frame 7 gas turbines on 18 compressors <a href="#ref-71">[71]</a></td><td>Not in the sources read. For an electric-drive comparison: Plaquemines has two 720 MW (peak) combined-cycle plants <a href="#ref-74">[74]</a>; Freeport has 675 MW of installed electric power, three 75 MW motors per train, for 15.3 Mtpa <a href="#ref-78">[78]</a></td></tr>
+<tr><th scope="row">Schedule</th><td>In March 2025, Crusoe targeted mid-2026 for the second phase at Abilene <a href="#ref-18">[18]</a>. Meta targeted 2 GW of campus capacity at Hyperion by 2030 <a href="#ref-79">[79]</a></td><td>FID July 2023; first LNG targeted Q2 2027 <a href="#ref-69">[69]</a>, <a href="#ref-70">[70]</a></td><td>FID April 2025; first LNG 2029 <a href="#ref-72">[72]</a></td></tr>
+<tr><th scope="row">Peak labour</th><td>5,000 at Hyperion by June 2026 <a href="#ref-64">[64]</a></td><td>about 7,500 construction jobs at peak <a href="#ref-70">[70]</a></td><td>about 5,000 <a href="#ref-73">[73]</a></td></tr>
+<tr><th scope="row">Long-lead items</th><td>Transformers about 128 to 143 weeks; switchgear about 44 weeks <a href="#ref-43">[43]</a>; gas turbines about 3 years <a href="#ref-44">[44]</a>; accelerators</td><td>Gas turbines and compressors <a href="#ref-71">[71]</a></td><td>Two 235,000 m³ LNG tanks <a href="#ref-73">[73]</a></td></tr>
+</tbody>
+<caption>Table A8. A 1 GW AI campus beside two US LNG terminals of similar facility capital.</caption>
+</table></div>
+<ul>
+<li>LNG schedules vary too. Plaquemines reached first LNG in December 2024, about 31 months after its May 2022 financial close <a href="#ref-75">[75]</a>. Golden Pass took about seven years from FID in 2019 to first LNG in March 2026 <a href="#ref-76">[76]</a>, on a USD 9.25 billion lump-sum EPC contract that one of its contractors said needed more than USD 2.4 billion more <a href="#ref-77">[77]</a>.</li>
+<li>The difference is in the equipment. An LNG terminal is built for a long life. Most of an AI campus's capital is IT equipment that later generations of chips will replace.</li>
+</ul>
+</section>
+
+<section id="economics" aria-labelledby="econ-h">
+<h2 id="econ-h">A8. Project economics: NPV and IRR of a 1 GW campus</h2>
+<p><strong>Answer.</strong> At 2025 contract prices the central campus returns <strong>5.6 %</strong> a year after tax. Its NPV is minus USD 4.1, 6.6 and 8.4 billion at 8, 10 and 12 %. It needs USD 10.5 million per MW a year to earn 8 %, against 9.7 in the contract. At late 2026 prices, with dearer equipment, it returns <strong>15.0 %</strong>.</p>
+<p><strong>The basis.</strong> It is the one used for the BP Gulf of America valuation in this series <a href="#ref-117">[117]</a>: yearly cash flows in flat money, discounted from mid-year, after federal tax, with no debt. BP was valued at 8 and 10 %, and the LNG payback at 8 %. The 12 % is added here as a harder test. The same cash flows put through the BP code give the same NPV and IRR.</p>
+<p><strong>The income is compute revenue.</strong> The owner of this campus buys the chips and rents them out. A landlord who owns only the building is a different business and is shown in Table A12.</p>
+<div class="tablewrap"><table id="table-a9" class="text">
+<thead><tr><th scope="col">Input</th><th scope="col">Base case</th><th scope="col">Basis</th></tr></thead>
+<tbody>
+<tr><td>Facility capital</td><td style="text-align:left">USD 15 million per MW</td><td style="text-align:left">Central case of Table A5 <a href="#ref-6">[6]</a></td></tr>
+<tr><td>IT equipment capital</td><td style="text-align:left">USD 30 million per MW, bought three times</td><td style="text-align:left">Central case of Table A5. IREN paid about USD 5.8 billion for 200 MW, or 29 <a href="#ref-111">[111]</a></td></tr>
+<tr><td>Compute revenue</td><td style="text-align:left">USD 9.7 million per MW a year</td><td style="text-align:left">IREN and Microsoft: USD 9.7 billion over five years for 200 MW of IT load <a href="#ref-111">[111]</a>. The same contract and chips as the equipment cost. Paid on the contracted load, whatever the use</td></tr>
+<tr><td>Power price</td><td style="text-align:left">USD 85.1 per MWh</td><td style="text-align:left">US industrial average, 2025 <a href="#ref-113">[113]</a></td></tr>
+<tr><td>Power use</td><td style="text-align:left">8.4 TWh a year</td><td style="text-align:left">PUE of 1.2 and 80 % average use, Table A6</td></tr>
+<tr><td>Other running cost</td><td style="text-align:left">USD 309 million a year</td><td style="text-align:left">Property tax, maintenance, labour and water <a href="#ref-15">[15]</a>. Insurance and overheads are not in the source and are left out</td></tr>
+<tr><td>Facility spend, years 1 to 4</td><td style="text-align:left">15, 30, 35 and 20 %</td><td style="text-align:left">Judgement</td></tr>
+<tr><td>First power</td><td style="text-align:left">start of year 4, 500 MW; the rest a year later</td><td style="text-align:left">Transformers at 128 weeks <a href="#ref-43">[43]</a> plus 28 weeks to install and test (judgement) is three years. Gas turbines also take about three years <a href="#ref-44">[44]</a></td></tr>
+<tr><td>Life</td><td style="text-align:left">five years for IT equipment, 15 for the campus</td><td style="text-align:left">Epoch AI uses 5 and 14 <a href="#ref-15">[15]</a>. Three five-year terms are judgement. No value is left at the end</td></tr>
+<tr><td>Tax</td><td style="text-align:left">21 % federal</td><td style="text-align:left">Rate <a href="#ref-114">[114]</a>. 85 % of capital is deducted at once and the rest over five years, and losses offset other income, as in the BP valuation <a href="#ref-117">[117]</a></td></tr>
+</tbody>
+<caption>Table A9. Inputs of the base case. The full list, with each source or the word judgement, is in the public input table <a href="#ref-116">[116]</a>.</caption>
+</table></div>
+
+<figure class="chartfig infographic" id="figure-a1">
+<!-- slot:npv:start -->
+<svg xmlns="http://www.w3.org/2000/svg" id="ig-a1" class="chart" viewBox="0 0 400 578" role="img" aria-labelledby="ig-a1-t" aria-describedby="ig-a1-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="ig-a1-t">Figure A1. NPV at 8, 10 and 12 %, one change at a time</title>
+<desc id="ig-a1-d">USD billion, after tax, at 8, 10 and 12 %. Base case: −4.1, −6.6, −8.4. Revenue rate 20 % lower: −14.6, −15.4, −15.8. Revenue rate 20 % higher: 6.3, 2.2, −0.9. All capital 20 % higher: −14.3, −15.8, −16.7. All capital 20 % lower: 6.0, 2.6, 0.0. Power price 50 % higher: −6.1, −8.2, −9.7. Power price 50 % lower: −2.2, −5.0, −7.0. Power one year late: −4.6, −6.9, −8.5. One year late, chips already bought: −9.2, −11.3, −12.7. Second and third contracts 20 % lower: −9.7, −11.0, −11.9.</desc>
+<defs><pattern id="ig-a1-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#cfe3ee"/><line x1="0" y1="0" x2="0" y2="7" stroke="#0b3d5c" stroke-width="2"/></pattern></defs>
+<rect width="400" height="578" fill="#ffffff"/>
+<text x="14" y="28" font-size="19" font-weight="700" fill="#0b3d5c" text-anchor="start">NPV, USD billion, one change at a time</text>
+<circle cx="22.0" cy="52" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<text x="36" y="57" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">at 8 %</text>
+<rect x="116.5" y="46.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="136" y="57" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">at 10 %</text>
+<path d="M222.0 45 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<text x="236" y="57" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">at 12 %</text>
+<line x1="61.6" y1="76.0" x2="61.6" y2="548.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="61.5556" y="566" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">−15</text>
+<line x1="127.5" y1="76.0" x2="127.5" y2="548.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="127.481" y="566" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">−10</text>
+<line x1="193.4" y1="76.0" x2="193.4" y2="548.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="193.407" y="566" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">−5</text>
+<line x1="259.3" y1="76.0" x2="259.3" y2="548.0" stroke="#1d2733" stroke-width="2"/>
+<text x="259.333" y="566" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">0</text>
+<line x1="325.3" y1="76.0" x2="325.3" y2="548.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="325.259" y="566" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">5</text>
+<rect x="14.0" y="79.0" width="72.1" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="93" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">Base case</text>
+<line x1="149.1" y1="109.0" x2="204.7" y2="109.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M149.1 102 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="166.8" y="103.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="204.7" cy="109" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="125.0" width="168.7" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="139" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Revenue rate 20 % lower</text>
+<line x1="51.0" y1="155.0" x2="67.3" y2="155.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M51.0 148 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="51.2" y="149.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="67.3" cy="155" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="171.0" width="175.6" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="185" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Revenue rate 20 % higher</text>
+<line x1="247.2" y1="201.0" x2="342.1" y2="201.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M247.2 194 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="282.4" y="195.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="342.1" cy="201" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="217.0" width="168.7" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="231" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">All capital 20 % higher</text>
+<line x1="39.3" y1="247.0" x2="70.8" y2="247.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M39.3 240 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="46.0" y="241.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="70.8" cy="247" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="263.0" width="161.8" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="277" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">All capital 20 % lower</text>
+<line x1="258.9" y1="293.0" x2="338.5" y2="293.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M258.9 286 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="287.6" y="287.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="338.5" cy="293" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="309.0" width="168.7" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="323" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power price 50 % higher</text>
+<line x1="131.0" y1="339.0" x2="179.3" y2="339.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M131.0 332 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="145.5" y="333.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="179.3" cy="339" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="355.0" width="161.8" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="369" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power price 50 % lower</text>
+<line x1="167.2" y1="385.0" x2="230.0" y2="385.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M167.2 378 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="188.1" y="379.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="230.0" cy="385" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="401.0" width="141.1" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="415" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power one year late</text>
+<line x1="147.5" y1="431.0" x2="198.8" y2="431.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M147.5 424 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="162.9" y="425.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="198.8" cy="431" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="447.0" width="251.5" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="461" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">One year late, chips already bought</text>
+<line x1="91.6" y1="477.0" x2="138.2" y2="477.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M91.6 470 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="105.0" y="471.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="138.2" cy="477" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+<rect x="14.0" y="493.0" width="265.3" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="507" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Second and third contracts 20 % lower</text>
+<line x1="102.9" y1="523.0" x2="131.4" y2="523.0" stroke="#0b3d5c" stroke-width="2"/>
+<path d="M102.9 516 l7 13 h-14 z" fill="#ffffff" stroke="#0b3d5c" stroke-width="2"/>
+<rect x="108.8" y="517.5" width="11.0" height="11.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<circle cx="131.4" cy="523" r="7" fill="#0b3d5c" stroke="#ffffff"/>
+</svg>
+<!-- slot:npv:end -->
+<p class="fignote">After tax, no debt, from the investment decision. Values are in Table A10. Calculation <a href="#ref-115">[115]</a>.</p>
+<figcaption>Figure A1. NPV at 8, 10 and 12 %, one change at a time</figcaption>
+</figure>
+
+<figure class="chartfig infographic" id="figure-a2">
+<!-- slot:irr:start -->
+<svg xmlns="http://www.w3.org/2000/svg" id="ig-a2" class="chart" viewBox="0 0 400 424" role="img" aria-labelledby="ig-a2-t" aria-describedby="ig-a2-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="ig-a2-t">Figure A2. IRR, one change at a time</title>
+<desc id="ig-a2-d">Base case 5.6 %. Revenue rate, ± 20 %: −1.0 to 11.3 %. All capital, ± 20 %: 0.8 to 12.0 %. Power price, ± 50 %: 4.5 to 6.8 %. Power one year late: 5.4 %. One year late, chips already bought: 3.3 %. Second and third contracts 20 % lower: 1.5 %.</desc>
+<defs><pattern id="ig-a2-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#cfe3ee"/><line x1="0" y1="0" x2="0" y2="7" stroke="#0b3d5c" stroke-width="2"/></pattern></defs>
+<rect width="400" height="424" fill="#ffffff"/>
+<text x="14" y="28" font-size="19" font-weight="700" fill="#0b3d5c" text-anchor="start">IRR after tax, one change at a time</text>
+<text x="14" y="48" font-size="13" font-weight="400" fill="#49616d" text-anchor="start">Black line: base case, 5.6 %. Grey: 8 to 12 % target</text>
+<rect x="237.2" y="62.0" width="74.4" height="324.0" fill="#e6ebee" stroke="none" stroke-width="1.5"/>
+<line x1="88.4" y1="62.0" x2="88.4" y2="386.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="88.4" y="403" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">0 %</text>
+<line x1="162.8" y1="62.0" x2="162.8" y2="386.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="162.8" y="403" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">4 %</text>
+<line x1="237.2" y1="62.0" x2="237.2" y2="386.0" stroke="#aebbc3" stroke-width="1"/>
+<text x="237.2" y="403" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">8 %</text>
+<line x1="311.6" y1="62.0" x2="311.6" y2="386.0" stroke="#aebbc3" stroke-width="1"/>
+<text x="311.6" y="403" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">12 %</text>
+<line x1="386.0" y1="62.0" x2="386.0" y2="386.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="386" y="403" font-size="13" font-weight="400" fill="#49616d" text-anchor="end">16 %</text>
+<rect x="70.2" y="83.0" width="229.2" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="65.2185" y="96" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">−1.0</text>
+<text x="304.376" y="96" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">11.3</text>
+<rect x="103.8" y="137.0" width="207.3" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="98.7617" y="150" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">0.8</text>
+<text x="316.064" y="150" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">12.0</text>
+<rect x="172.2" y="191.0" width="41.8" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="167.243" y="204" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">4.5</text>
+<text x="219.013" y="204" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">6.8</text>
+<rect x="188.5" y="245.0" width="4.9" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="183.494" y="258" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">5.4</text>
+<rect x="150.2" y="299.0" width="43.2" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="145.191" y="312" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">3.3</text>
+<rect x="117.0" y="353.0" width="76.4" height="16.0" fill="url(#ig-a2-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="112.033" y="366" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">1.5</text>
+<line x1="193.4" y1="62.0" x2="193.4" y2="386.0" stroke="#1d2733" stroke-width="3"/>
+<text x="14" y="77" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Revenue rate, ± 20 %</text>
+<text x="14" y="131" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">All capital, ± 20 %</text>
+<text x="14" y="185" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power price, ± 50 %</text>
+<text x="14" y="239" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power one year late</text>
+<rect x="14.0" y="280.0" width="241.5" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="293" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">One year late, chips already bought</text>
+<rect x="14.0" y="334.0" width="255.3" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="14" y="347" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Second and third contracts 20 % lower</text>
+</svg>
+<!-- slot:irr:end -->
+<p class="fignote">Each bar runs from the base case to the changed case, or between the two changed cases. Values are in Table A10. Calculation <a href="#ref-115">[115]</a>.</p>
+<figcaption>Figure A2. IRR, one change at a time</figcaption>
+</figure>
+
+<!-- slot:results:start -->
+<div class="tablewrap"><table id="table-a10">
+<thead><tr><th scope="col">Case</th><th scope="col">NPV at 8 %</th><th scope="col">NPV at 10 %</th><th scope="col">NPV at 12 %</th><th scope="col">IRR</th></tr></thead>
+<tbody>
+<tr><td>Base case, 2025 contract prices</td><td>−4.1</td><td>−6.6</td><td>−8.4</td><td>5.6 %</td></tr>
+<tr><td>Revenue rate 20 % lower</td><td>−14.6</td><td>−15.4</td><td>−15.8</td><td>−1.0 %</td></tr>
+<tr><td>Revenue rate 20 % higher</td><td>6.3</td><td>2.2</td><td>−0.9</td><td>11.3 %</td></tr>
+<tr><td>All capital 20 % higher</td><td>−14.3</td><td>−15.8</td><td>−16.7</td><td>0.8 %</td></tr>
+<tr><td>All capital 20 % lower</td><td>6.0</td><td>2.6</td><td>0.0</td><td>12.0 %</td></tr>
+<tr><td>Second and third contracts 20 % lower</td><td>−9.7</td><td>−11.0</td><td>−11.9</td><td>1.5 %</td></tr>
+<tr><td>Power price 50 % higher</td><td>−6.1</td><td>−8.2</td><td>−9.7</td><td>4.5 %</td></tr>
+<tr><td>Power price 50 % lower</td><td>−2.2</td><td>−5.0</td><td>−7.0</td><td>6.8 %</td></tr>
+<tr><td>Power one year late</td><td>−4.6</td><td>−6.9</td><td>−8.5</td><td>5.4 %</td></tr>
+<tr><td>One year late, chips already bought</td><td>−9.2</td><td>−11.3</td><td>−12.7</td><td>3.3 %</td></tr>
+<tr><td>Late 2026 prices and equipment cost</td><td>18.2</td><td>11.1</td><td>5.8</td><td>15.0 %</td></tr>
+</tbody>
+<caption>Table A10. NPV in USD billion and IRR, after tax. Revenue that gives a zero NPV at 8, 10 and 12 %: USD 10.5, 11.2 and 11.9 million per MW a year in the base case, and 13.6, 14.5 and 15.5 at the late 2026 equipment cost.</caption>
+</table></div>
+<!-- slot:results:end -->
+<ul>
+<li><strong>Revenue and capital decide it.</strong> A 20 % change in either moves the NPV at 8 % by about USD 10 billion. The capital change covers all three purchases of IT equipment.</li>
+<li><strong>Power is a small part.</strong> It costs about USD 0.7 billion a year, 7 % of revenue. A price 50 % higher takes about one point off the IRR.</li>
+<li><strong>Delay depends on the chips.</strong> Facility spending keeps its dates, as in the BP delay case. If the chips are bought when the power arrives, a year's delay costs USD 0.4 billion of NPV at 8 %. If they are already bought, they lose a year of their five and it costs USD 5.0 billion.</li>
+<li><strong>The second and third contracts matter.</strong> If they pay 20 % less for the same equipment cost, the IRR falls to 1.5 %.</li>
+</ul>
+<p><strong>The late 2026 case.</strong> In November 2026 IREN put its five-year contracts of the quarter at about USD 17 million per MW a year, and gave an example of USD 60 million of capital per MW, one third of it for the data center <a href="#ref-112">[112]</a>. Both replace the base values together, and all other inputs stay. The case assumes that the price holds for 15 years. A later contract was put at USD 22 million, with about 90 % of the chip cost prepaid. Other operators quoted higher prices in November 2026: CoreWeave USD 20 to 25 million per MW a year for four and five year contracts, and Nebius more than USD 25 million (<a href="https://github.com/vamseeachanta/worldenergydata/blob/80457d71a86012befc82439541c295a41e383835/data/modules/cost/curated/ai_compute_contracts_sources.csv">source lines</a>); they are not in this case.</p>
+
+<p><strong>The cash flow.</strong> Table A11 gives the base case year by year.</p>
+<!-- slot:cash-flow:start -->
+<div class="tablewrap"><table id="table-a11">
+<thead><tr><th scope="col">Year</th><th scope="col">Facility</th><th scope="col">IT equipment</th><th scope="col">Revenue</th><th scope="col">Power</th><th scope="col">Other running cost</th><th scope="col">Tax</th><th scope="col">Net cash</th><th scope="col">Cumulative</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>−2.25</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.42</td><td>−1.83</td><td>−1.83</td></tr>
+<tr><td>2</td><td>−4.50</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.85</td><td>−3.65</td><td>−5.49</td></tr>
+<tr><td>3</td><td>−5.25</td><td>−15.00</td><td>0</td><td>0</td><td>0</td><td>3.78</td><td>−16.47</td><td>−21.95</td></tr>
+<tr><td>4</td><td>−3.00</td><td>−15.00</td><td>4.85</td><td>−0.36</td><td>−0.15</td><td>2.59</td><td>−11.08</td><td>−33.03</td></tr>
+<tr><td>5</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.54</td><td>7.14</td><td>−25.89</td></tr>
+<tr><td>6</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.55</td><td>7.12</td><td>−18.77</td></tr>
+<tr><td>7</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.58</td><td>7.09</td><td>−11.68</td></tr>
+<tr><td>8</td><td>0</td><td>−15.00</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>1.06</td><td>−5.26</td><td>−16.94</td></tr>
+<tr><td>9</td><td>0</td><td>−15.00</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>1.04</td><td>−5.28</td><td>−22.22</td></tr>
+<tr><td>10</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.63</td><td>7.04</td><td>−15.17</td></tr>
+<tr><td>11</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.63</td><td>7.04</td><td>−8.13</td></tr>
+<tr><td>12</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.63</td><td>7.04</td><td>−1.09</td></tr>
+<tr><td>13</td><td>0</td><td>−15.00</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>1.04</td><td>−5.28</td><td>−6.37</td></tr>
+<tr><td>14</td><td>0</td><td>−15.00</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>1.04</td><td>−5.28</td><td>−11.65</td></tr>
+<tr><td>15</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.63</td><td>7.04</td><td>−4.61</td></tr>
+<tr><td>16</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.63</td><td>7.04</td><td>2.44</td></tr>
+<tr><td>17</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.63</td><td>7.04</td><td>9.48</td></tr>
+<tr><td>18</td><td>0</td><td>0</td><td>9.70</td><td>−0.72</td><td>−0.31</td><td>−1.73</td><td>6.95</td><td>16.43</td></tr>
+<tr><td>19</td><td>0</td><td>0</td><td>4.85</td><td>−0.36</td><td>−0.15</td><td>−0.91</td><td>3.43</td><td>19.85</td></tr>
+<tr><td>Total</td><td>−15.00</td><td>−90.00</td><td>145.50</td><td>−10.73</td><td>−4.63</td><td>−5.28</td><td>19.85</td><td></td></tr>
+</tbody>
+<caption>Table A11. Yearly cash flow of the base case, USD billion in flat money. Year 1 starts at the investment decision. A positive tax entry is a loss used against the owner's other income. Rows may not add exactly because of rounding.</caption>
+</table></div>
+<!-- slot:cash-flow:end -->
+
+<div class="tablewrap"><table id="table-a12">
+<thead><tr><th scope="col">Project</th><th scope="col">NPV at 8 %, USD billion</th><th scope="col">IRR after tax</th><th scope="col">Basis</th></tr></thead>
+<tbody>
+<tr><td>AI campus, 2025 prices</td><td>−4.1</td><td>5.6 %</td><td style="text-align:left">Base case</td></tr>
+<tr><td>AI campus, late 2026 prices</td><td>18.2</td><td>15.0 %</td><td style="text-align:left">USD 60 million of capital and USD 17 million of revenue per MW</td></tr>
+<tr><td>Landlord, facility only</td><td>−1.2</td><td>6.3 %</td><td style="text-align:left">USD 15 billion; rent of USD 165 per kW a month with power billed on top, as reported from CBRE <a href="#ref-119">[119]</a>; same other running cost</td></tr>
+<tr><td>LNG terminal, 10 mtpa</td><td>−2.9</td><td>3.4 %</td><td style="text-align:left">USD 11.8 billion; fee of USD 2.75 per MMBtu on 90 % of output for 20 years; USD 0.81 operating cost <a href="#ref-118">[118]</a>; capital phased as the facility here, first LNG after four years</td></tr>
+<tr><td>BP Kaskida, first phase</td><td>not comparable</td><td>7.8 %</td><td style="text-align:left">USD 70 Brent, all spending counted <a href="#ref-117">[117]</a></td></tr>
+<tr><td>BP Tiber-Guadalupe, first phase</td><td>not comparable</td><td>11.9 %</td><td style="text-align:left">USD 70 Brent, all spending counted <a href="#ref-117">[117]</a></td></tr>
+</tbody>
+<caption>Table A12. The projects of this series side by side. The LNG result differs from the LNG part, which gives payback before tax and leaves out the time to build; uncontracted cargoes and running above nameplate would raise it. BP's NPV counts only the money still to be spent, so it is not set beside the others.</caption>
+</table></div>
+<p><strong>What this leaves out.</strong> Debt, customer prepayments, inflation, state income tax, insurance, overheads and any value at the end of life. Debt and prepayments raise the return on the owner's own money, and the contracts quoted here have them. One operator supplies both price points, so they are examples and not a market average. This is a screening study of a generic campus, not investment advice.</p>
+</section>
+
+<section class="appx" id="limits">
+<h2 id="s9">A9. Sources and limitations</h2>
+<ul>
+<li>Every money figure is nominal, in the year of its source, unless stated. The only conversion is the 2020 JLL figure, using the PPI in Table A4 <a href="#ref-16">[16]</a>.</li>
+<li>The figures for announced projects are estimates. Press coverage provides the analyst estimates <a href="#ref-13">[13]</a>, <a href="#ref-14">[14]</a>.</li>
+<li>Cost guides differ in scope and coverage over time. The rack surveys measure power density, while the cooling figures describe a share of chips. Equipment lead times cover multiple industries.</li>
+<li>The Cushman &amp; Wakefield 2025 digital guide <a href="#ref-5">[5]</a> could not be reopened for the review on 16 Dec 2026: it renders only in a browser. Its figures (the USD 11.7 million per MW average, the equipment price rises since 2021 and the lead times in Figure 2 of Part 3) could not be rechecked against it.</li>
+<li>The campus table <a href="#ref-82">[82]</a> records what owners and governments announced. Announced capacity and investment are plans, not as-built figures, and several rows rest on trade press where the primary page refused automated access. Of 345 source lines, 17 could not be opened on 19 Dec 2026. Figures that no opened source confirmed were removed from the table.</li>
+<li>The stage of a campus is this article's reading of the public evidence, by the test in Table B1. Owners do not announce a final investment decision for a data center, so a sanctioned or pre-FID label can be wrong in either direction.</li>
+<li>Map points are town or county locations, not sites. Capacity sums mix IT load, facility or grid supply and power generation.</li>
+<li>The cost tool's reference class is 19 campuses in nominal US dollars of 2024 to 2026, with no currency conversion or escalation. It is a screening method, not an estimate for a project.</li>
+<li>The IREN call <a href="#ref-112">[112]</a> was read as a published transcript; the company's own page refused automated access. The rent in Table A12 comes from a site that reproduces a CBRE chart <a href="#ref-119">[119]</a>; CBRE's page confirms the rise of 6.7 %, not the amount.</li>
+</ul>
+</section>
+
+<section class="revisions" id="revisions" aria-labelledby="rev-h">
+<h2 id="rev-h">A10. Revision history</h2>
+<ul>
+<li><strong>19 December 2026.</strong> Campus table corrected. Stargate Michigan is 1,383 MW of utility supply (was 1,000 MW), so its budget is USD 11.6 million per MW (was 16.0). The Microsoft campus at Abilene is 672 MW of IT load (was 900 MW, basis not stated). The Jamnagar (1,000 MW) and Kenya (100 MW) capacities were removed, because no source that could be opened gives them. The Batam campus moved from under construction to pre-FID. The total went from 151 to 150 GW, the part being built or running from 41 to 40 GW, and the upper quartile of the announced budgets from USD 15.5 to 14.5 million per MW. The median did not change.</li>
+<li><strong>18 December 2026.</strong> NPV and IRR added: Figure 2 of Part 1, and Section A8 here with Figures A1 and A2, Tables A9 to A12 and references 111 to 119. No earlier result or input changed.</li>
+<li><strong>17 December 2026.</strong> The single article became five parts and two appendices. The public campus table grew from 29 to 104 campuses. The stage test, the campus map, the sponsor and builder tables and the cost tool were added, with references 83 to 110. The cost estimate and the limits did not change.</li>
+<li><strong>16 December 2026.</strong> First version.</li>
+</ul>
+</section>
+
+<section class="refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h">A11. References</h2>
+<ol>
+<li id="ref-1">JLL. <a href="https://www.jll.com/en-us/insights/market-outlook/data-center-outlook">2026 Global Data Center Outlook</a>. 5 Jan 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-2">Cushman &amp; Wakefield. <a href="https://www.cushmanwakefield.com/en/united-states/insights/data-center-development-cost-guide">2026 Data Center Development Cost Guide (landing page)</a>. 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-3">Cushman &amp; Wakefield via Business Wire (Finviz reprint). <a href="https://finviz.com/news/388803/cushman-wakefield-releases-2026-data-center-development-cost-guide-citing-21-rise-in-per-mw-construction-costs">Cushman &amp; Wakefield releases 2026 Data Center Development Cost Guide citing 21 % rise in per-MW construction costs</a>. 3 Sep 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-4">CRE Daily. <a href="https://www.credaily.com/briefs/data-center-construction-costs-jump-21-since-2024/">Data center construction costs jump 21 % since 2024</a>. 27 Aug 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-5">Cushman &amp; Wakefield. <a href="https://digital.cushmanwakefield.com/Data-Center-Development-Cost-Guide-2025/8-9/">Data Center Development Cost Guide 2025 (digital edition, pp. 5 to 9)</a>. Q4 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-6">Turner &amp; Townsend. <a href="https://www.turnerandtownsend.com/en-us/insights/us-data-center-construction-trends-from-our-2026-27-index/">US data center construction trends from the 2026-27 Data Centre Construction Cost Index</a>. 23 Nov 2026. See also <a href="https://reports.turnerandtownsend.com/data-centre-construction-cost-index-2026-us/cost-trends">Cost trends</a>, <a href="https://reports.turnerandtownsend.com/data-centre-construction-cost-index-2026-us/industry-challenges">Industry challenges</a> (the utility connection survey) and <a href="https://reports.turnerandtownsend.com/data-centre-construction-cost-index-2026-us/methodology">Methodology</a>. Accessed 16 Dec 2026.</li>
+<li id="ref-7">Turner &amp; Townsend. <a href="https://www.turnerandtownsend.com/news/ai-data-centre-rush-raises-alarm-over-construction-supply-chain">AI data centre rush raises alarm over construction supply chain (Data Centre Construction Cost Index 2025-26)</a>. 5 Nov 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-8">Turner &amp; Townsend. <a href="https://assets.foleon.com/eu-central-1/de-uploads-7e3kk3/48604/turner__townsend_data_centre_cost_index_2024_asia.63981117e0e6.pdf">Data Centre Cost Index 2024, Asia edition (PDF)</a>. 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-9">Global Construction Review. <a href="https://globalconstructionreview.com/why-data-centre-construction-costs-are-rising-around-the-world">Why data centre construction costs are rising around the world (Turner &amp; Townsend 2023 index)</a>. 2 Nov 2023. Accessed 15 Dec 2026.</li>
+<li id="ref-10">KPMG Ireland. <a href="https://assets.kpmg.com/content/dam/kpmgsites/ie/pdf/insights/strategy/ie-global-data-centre-cost-benchmarks.pdf.coredownload.inline.pdf">Global data centre cost benchmarks (PDF)</a>. May 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-11">NVIDIA (FactSet transcript). <a href="https://s201.q4cdn.com/141608511/files/doc_financials/2026/q2/NVDA-Q2-2026-Earnings-Call-27-August-2025-5_00-PM-ET.pdf">Q2 fiscal 2026 earnings call (PDF)</a>. 27 Aug 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-12">Webull (reported transcript). <a href="https://www.webull.com/news/15497781742806016">NVIDIA Q2 fiscal 2027 earnings call</a>. 26 Aug 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-13">Investing.com, reporting Bernstein. <a href="https://www.investing.com/news/stock-market-news/how-much-does-a-gw-of-data-center-capacity-actually-cost-4314046">How much does a GW of data center capacity actually cost?</a>. 1 Nov 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-14">24/7 Wall St., reporting Morgan Stanley. <a href="https://247wallst.com/investing/2026/07/15/morgan-stanley-drops-a-50-billion-bombshell-can-big-tech-still-afford-to-build-the-ai-factories-of-the-future/">Morgan Stanley drops a USD 50 billion bombshell</a>. 15 Jul 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-15">Epoch AI. <a href="https://epoch.ai/data-insights/ai-datacenter-cost-breakdown">AI data center cost breakdown</a>. 14 May 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-16">US Bureau of Labor Statistics via FRED. <a href="https://fred.stlouisfed.org/series/PCU236211236211">Producer Price Index: New Industrial Building Construction (PCU236211236211), annual averages 2020 139.44 and 2025 194.89</a>. series to Nov 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-17">OpenAI. <a href="https://openai.com/index/five-new-stargate-sites/">Five new Stargate sites</a>. 23 Sep 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-18">Crusoe. <a href="https://www.crusoe.ai/resources/newsroom/crusoe-expands-ai-data-center-campus-in-abilene-to-1-2-gigawatts">Crusoe expands AI data center campus in Abilene to 1.2 gigawatts</a>. 18 Mar 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-19">Crusoe. <a href="https://www.crusoe.ai/resources/newsroom/crusoe-blue-owl-capital-and-primary-digital-infrastructure-enter-joint-venture">Crusoe, Blue Owl Capital and Primary Digital Infrastructure enter joint venture</a>. 21 May 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-20">Meta. <a href="https://about.fb.com/news/2025/10/meta-blue-owl-capital-develop-hyperion-data-center/">Meta and Blue Owl Capital to develop Hyperion data center</a>. 21 Oct 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-21">Fortune. <a href="https://fortune.com/2026/07/13/meta-hyperion-louisiana-50-billion-tax-breaks-locals/">Meta Hyperion Louisiana: USD 50 billion</a>. 13 Jul 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-22">Meta. <a href="https://about.fb.com/news/2026/02/metas-new-data-center-lebanon-indiana/">Meta's new data center in Lebanon, Indiana</a>. 11 Feb 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-23">Microsoft. <a href="https://blogs.microsoft.com/on-the-issues/2025/09/18/made-in-wisconsin-the-worlds-most-powerful-ai-datacenter/">Made in Wisconsin: the world's most powerful AI datacenter</a>. 18 Sep 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-24">Indiana Economic Development Corporation. <a href="https://www.iedc.in.gov/events/news/details/2024/04/25/gov.-holcomb-announces-amazon-web-services-plans-to-invest-11b-to-create-a-new-data-center-campus-in-northern-indiana">Amazon Web Services plans to invest USD 11B in a new data center campus in northern Indiana</a>. 25 Apr 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-25">Anthropic. <a href="https://www.anthropic.com/news/anthropic-invests-50-billion-in-american-ai-infrastructure">Anthropic invests USD 50 billion in American AI infrastructure</a>. 12 Nov 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-26">Google. <a href="https://blog.google/inside-google/company-announcements/google-american-innovation-texas/">Google's investment in Texas</a>. 14 Nov 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-27">Office of the Governor of Mississippi. <a href="https://governorreeves.ms.gov/tech-leader-xai-investing-more-than-20-billion-in-southaven/">xAI investing more than USD 20 billion in Southaven</a>. 8 Jan 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-28">NVIDIA. <a href="https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html">DGX GB200 user guide: hardware</a>. accessed version. Accessed 15 Dec 2026.</li>
+<li id="ref-29">NVIDIA Technical Blog. <a href="https://developer.nvidia.com/blog/nvidia-800-v-hvdc-architecture-will-power-the-next-generation-of-ai-factories/">NVIDIA 800 V HVDC architecture will power the next generation of AI factories</a>. 20 May 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-30">Uptime Institute. <a href="https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/2025.Annual.Survey.Report.pdf">Global Data Center Survey 2025 (PDF)</a>. Jul 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-31">Uptime Institute. <a href="https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/UptimeInstitute.GlobalDataCenterSurvey.2026.pdf">Global Data Center Survey 2026 (PDF)</a>. Jul 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-32">NVIDIA Blog. <a href="https://blogs.nvidia.com/blog/blackwell-platform-water-efficiency-liquid-cooling-data-centers-ai-factories/">Blackwell platform water efficiency and liquid cooling</a>. 22 Apr 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-33">Google. <a href="https://www.datacenters.google/operating-sustainably">Operating sustainably: power usage effectiveness</a>. 2025 data. Accessed 15 Dec 2026.</li>
+<li id="ref-34">Lawrence Berkeley National Laboratory. <a href="https://eta-publications.lbl.gov/sites/default/files/2024-12/us_data_center_energy_usage_report_lbnl-2001637.pdf">2024 United States Data Center Energy Usage Report, LBNL-2001637 (PDF)</a>. Dec 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-35">Lawrence Berkeley National Laboratory for US DOE. <a href="https://www.energy.gov/documents/united-states-data-center-energy-usage-report-2025-update">United States Data Center Energy Usage Report, 2025 Update</a>. Jun 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-36">International Energy Agency. <a href="https://asiacleanenergyforum.adb.org/wp-content/uploads/2026/06/Key-questions-on-energy-and-AI.pdf">Key questions on energy and AI (slides, hosted by ADB)</a>. 11 Jun 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-37">Microsoft. <a href="https://microsoft.com/en-us/microsoft-cloud/blog/2024/12/09/sustainable-by-design-next-generation-datacenters-consume-zero-water-for-cooling">Sustainable by design: next-generation datacenters consume zero water for cooling</a>. 9 Dec 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-38">TrendForce. <a href="https://www.trendforce.com/presscenter/news/20260817-13183.html">Liquid cooling penetration in AI chips</a>. 17 Aug 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-39">Lawrence Berkeley National Laboratory. <a href="https://eta-publications.lbl.gov/sites/default/files/2026-06/queued_up_2026_edition.pdf">Queued Up: 2026 Edition (PDF)</a>. Jun 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-40">American Electric Power. <a href="https://www.aep.com/news/stories/view/10534/">Third-quarter 2025 earnings release</a>. 29 Oct 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-41">Utility Dive. <a href="https://www.utilitydive.com/news/ercots-large-load-queue-jumped-almost-300-last-year/808820/">ERCOT's large load queue jumped almost 300 % last year</a>. 6 Jan 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-42">PJM Inside Lines. <a href="https://insidelines.pjm.com/pjm-auction-procures-134311-mw-of-generation-resources-supply-responds-to-price-signal/">PJM auction procures 134,311 MW of generation resources</a>. 22 Jul 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-43">Wood Mackenzie. <a href="https://www.woodmac.com/news/opinion/mind-the-gap-tackling-supply-chain-challenges-in-the-electric-td-sector/">Mind the gap: tackling supply chain challenges in the electric T&amp;D sector</a>. 15 Oct 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-44">GE Vernova. <a href="https://www.gevernova.com/sites/default/files/gev_webcast_transcript_04222026.pdf">First-quarter 2026 earnings webcast transcript (PDF)</a>. 22 Apr 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-45">GE Vernova (SEC Form 8-K exhibit). <a href="https://www.sec.gov/Archives/edgar/data/0001996810/000199681026000162/gevpressrelease3q26.htm">Third-quarter 2026 results</a>. 28 Oct 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-46">Wood Mackenzie. <a href="https://woodmac.com/news/opinion/supply-shortages-and-an-inflexible-market-give-rise-to-high-power-transformer-lead-times/">Supply shortages and an inflexible market give rise to high power transformer lead times</a>. 2 Apr 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-47">Utility Dive. <a href="https://www.utilitydive.com/news/pjm-capacity-prices-hit-price-cap-reserve-shortfall/825282/">PJM capacity prices hit price cap; reserve shortfall</a>. 15 Jul 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-48">Power Engineering. <a href="https://www.power-eng.com/policy-regulation/ferc-rejects-amended-interconnection-agreement-for-amazon-data-center-at-susquehanna-nuclear-plant/">FERC rejects amended interconnection agreement for Amazon data center at Susquehanna nuclear plant</a>. 4 Nov 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-49">Willkie Farr &amp; Gallagher. <a href="https://www.willkie.com/publications/2026/06/ferc-directs-grid-operators-to-reform-procedures-for-large-loads-connecting-to-the-bulk-transmission">FERC directs grid operators to reform procedures for large loads</a>. 30 Jun 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-50">Utility Dive. <a href="https://www.utilitydive.com/news/gas-turbine-supply-crunch-set-to-raise-prices-195-by-2027-woodmac/816904/">Gas turbine supply crunch set to raise prices 195 % by 2027: Wood Mackenzie</a>. 9 Apr 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-51">Utility Dive. <a href="https://www.utilitydive.com/news/elevated-demand-for-gas-turbines-could-persist-through-2035-siemens-energy/874839/">Elevated demand for gas turbines could persist through 2035: Siemens Energy</a>. 17 Nov 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-52">Wärtsilä. <a href="https://www.wartsila.com/media/news/20-11-2025-wartsila-continues-growth-in-the-data-center-segment-with-a-507-mw-order-in-the-us-offering-engines-as-a-reliable-power-solution-3686573">Wärtsilä continues growth in the data center segment with a 507 MW order in the US</a>. 20 Nov 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-53">Caterpillar. <a href="https://investors.caterpillar.com/news/news-details/2025/Joule-Caterpillar-and-Wheeler-Announce-an-Agreement-to-Power-Americas-Growing-Data-Center-Energy-Needs/default.aspx">Joule, Caterpillar and Wheeler announce an agreement to power data center energy needs</a>. 7 Aug 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-54">Utility Dive. <a href="https://www.utilitydive.com/news/aep-bloom-energy-fuel-cell-data-center/733150/">AEP, Bloom Energy fuel cell deal for data centers</a>. 18 Nov 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-55">Bloom Energy. <a href="https://www.bloomenergy.com/news/brookfield-and-bloom-energy-announce-5-billion-strategic-ai-infrastructure-partnership/">Brookfield and Bloom Energy announce USD 5 billion strategic AI infrastructure partnership</a>. 13 Oct 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-56">Constellation Energy. <a href="https://www.constellationenergy.com/news/2024/Constellation-to-Launch-Crane-Clean-Energy-Center-Restoring-Jobs-and-Carbon-Free-Power-to-The-Grid.html">Constellation to launch Crane Clean Energy Center</a>. 20 Sep 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-57">Utility Dive. <a href="https://www.utilitydive.com/news/talen-amazon-aws-susquehanna-nuclear-data-center-t/750440/">Talen, Amazon sign 1,920-MW Susquehanna nuclear PPA</a>. 11 Jun 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-58">Constellation Energy. <a href="https://www.constellationenergy.com/news/2025/constellation-meta-sign-20-year-deal-for-clean-reliable-nuclear-energy-in-illinois.html">Constellation, Meta sign 20-year deal for nuclear energy in Illinois</a>. 3 Jun 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-59">TechCrunch. <a href="https://techcrunch.com/2025/07/03/xai-gets-permits-for-15-natural-gas-generators-at-memphis-data-center">xAI gets permits for 15 natural gas generators at Memphis data center</a>. 3 Jul 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-60">Data Center Watch. <a href="https://static1.squarespace.com/static/67819031da098341c45ac84a/t/6849bcfe640a951f79e00715/1749662975141/Data+Center+Watch+Report+.pdf">USD 64 billion of data center projects blocked or delayed (PDF)</a>. Jun 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-61">Data Center Watch. <a href="https://datacenterwatch.org/q1-2026">Q1 2026 report</a>. 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-62">Construction Dive, reporting Associated Builders and Contractors. <a href="https://www.constructiondive.com/news/labor-demand-gap-shrinks-abc-construction-staff/810681">Labor demand gap shrinks</a>. 28 Jan 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-63">IBEW. <a href="https://ibew.org/the-data-center-surge-a-new-generation-of-ibew-jobs/">The data center surge: a new generation of IBEW jobs</a>. 1 May 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-64">Meta. <a href="https://about.fb.com/news/2025/12/metas-richland-parish-data-center-supports-louisiana-economy-875-million-in-contracts/">Meta's Richland Parish data center supports Louisiana economy</a>. 19 Dec 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-65">RBC Capital Markets. <a href="https://www.rbccm.com/en/insights/2026/05/natural-gas-powers-the-data-center-boom">Natural gas powers the data center boom</a>. 14 May 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-66">Homer City Redevelopment via Business Wire. <a href="https://www.financialcontent.com/article/bizwire-2025-7-15-homer-city-redevelopment-announces-agreement-in-principle-for-eqt-corporation-to-supply-nations-largest-natural-gas-powered-data-center-campus">Agreement in principle for EQT to supply natural gas to Homer City data center campus</a>. 15 Jul 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-67">Construction Dive. <a href="https://www.constructiondive.com/news/bechtel-kiewit-japan-ohio-power-generation-ai/815768/">Bechtel, Kiewit to build Ohio power plants</a>. 26 Mar 2026. Accessed 16 Dec 2026.</li>
+<li id="ref-68">World Oil. <a href="https://worldoil.com/news/2026/6/22/chevron-signs-20-year-microsoft-power-deal-for-west-texas-ai-project/">Chevron signs 20-year Microsoft power deal for West Texas AI project</a>. 22 Jun 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-69">Oil &amp; Gas Journal. <a href="https://www.ogj.com/pipelines-transportation/lng/article/14296358/rio-grande-lng-takes-fid-targeting-2027-commissioning">Rio Grande LNG takes FID, targeting 2027 commissioning</a>. 13 Jul 2023. Accessed 15 Dec 2026.</li>
+<li id="ref-70">NextDecade. <a href="https://www.next-decade.com/our-business/rio-grande-lng/">Rio Grande LNG</a>. project page. Accessed 15 Dec 2026.</li>
+<li id="ref-71">Baker Hughes. <a href="https://investors.bakerhughes.com/news-releases/news-release-details/baker-hughes-supply-3-liquefaction-trains-nextdecades-rio-grande">Baker Hughes to supply three liquefaction trains for NextDecade's Rio Grande LNG</a>. 6 Jul 2023. Accessed 15 Dec 2026.</li>
+<li id="ref-72">Journal of Petroleum Technology. <a href="https://jpt.spe.org/woodside-greenlights-17-5-billion-louisiana-lng-project">Woodside greenlights USD 17.5 billion Louisiana LNG project</a>. 30 Apr 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-73">Bechtel. <a href="https://www.bechtel.com/projects/louisiana-lng/">Louisiana LNG</a>. project page. Accessed 15 Dec 2026.</li>
+<li id="ref-74">Venture Global. <a href="https://ventureglobal.com/venture-global-plaquemines/plaquemines-facility/">Plaquemines facility</a>. project page. Accessed 15 Dec 2026.</li>
+<li id="ref-75">Oil &amp; Gas Journal. <a href="https://www.ogj.com/pipelines-transportation/lng/news/55417012/venture-global-begins-commercial-operations-for-plaquemines-lng-phase-1">Venture Global begins commercial operations for Plaquemines LNG Phase 1</a>. 5 Nov 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-76">US Energy Information Administration. <a href="https://www.eia.gov/todayinenergy/detail.php?id=67564">Today in Energy: Golden Pass LNG</a>. 23 Apr 2026. Accessed 15 Dec 2026.</li>
+<li id="ref-77">ENR. <a href="https://enr.com/articles/58703-zachry-details-big-texas-lng-project-woes-in-suit-against-owners-qatar-energy-exxonmobil">Zachry details big Texas LNG project woes in suit against owners</a>. 23 May 2024. Accessed 15 Dec 2026.</li>
+<li id="ref-78">GE Vernova. <a href="https://www.gevernova.com/power-conversion/sites/default/files/2022-09/GEA34891_OG_CS_Full-electrical-solution-for-LNG-plant-%5BFreeport%5D_EN_20220919_LR.pdf">Full electrical solution for LNG plant: Freeport case study (PDF)</a>. 2022. Accessed 15 Dec 2026.</li>
+<li id="ref-79">TechCrunch. <a href="https://techcrunch.com/2025/07/14/mark-zuckerberg-says-meta-is-building-a-5gw-ai-data-center">Mark Zuckerberg says Meta is building a 5 GW AI data center</a>. 14 Jul 2025. Accessed 15 Dec 2026.</li>
+<li id="ref-80">Epoch AI. <a href="https://epoch.ai/data/ai-data-centers/directory/meta-hyperion">Meta Hyperion, AI data centers directory</a>. Updated 27 Nov 2026; the 2,064 MW figure is credited to S&amp;P Global Ratings research. Accessed 16 Dec 2026.</li>
+<li id="ref-81">Louisiana Economic Development. <a href="https://www.opportunitylouisiana.gov/news/meta-commits-more-than-50-billion-for-north-louisiana-project-becoming-one-of-the-largest-data-centers-in-history">Meta commits more than USD 50 billion for north Louisiana project</a>. 13 Jul 2026. Accessed 16 Dec 2026.</li>
+<li id="ref-82">worldenergydata (public GitHub repository, MIT licence). <a href="https://github.com/vamseeachanta/worldenergydata/blob/80457d71a86012befc82439541c295a41e383835/data/modules/cost/curated/MEGAPROJECTS_DATA_CENTER_CAMPUSES.md">Megaprojects: AI and large data center campuses</a>, with the <a href="https://github.com/vamseeachanta/worldenergydata/blob/80457d71a86012befc82439541c295a41e383835/data/modules/cost/curated/megaprojects_data_center_campuses.csv">campus table</a> and its <a href="https://github.com/vamseeachanta/worldenergydata/blob/80457d71a86012befc82439541c295a41e383835/data/modules/cost/curated/megaprojects_data_center_campuses_sources.csv">source table</a>. 104 campuses and 4 programmes, 345 source lines, sources accessed 15 to 19 Dec 2026. Accessed 19 Dec 2026.</li>
+<li id="ref-83">The Motley Fool. <a href="https://fool.com/earnings/call-transcripts/2026/12/15/oracle-orcl-q2-2027-earnings-call-transcript">Oracle (ORCL) Q2 fiscal 2027 earnings call transcript</a>. 15 Dec 2026. Abilene "fully delivered" across 832 MW of IT load. Accessed 17 Dec 2026.</li>
+<li id="ref-84">SB Energy. <a href="https://www.sec.gov/Archives/edgar/data/2133037/000162828026075026/sbenergy-sx1a3.htm">Form S-1/A, Amendment No. 3</a>. US SEC, 19 Nov 2026. Milam County 753 MW of IT load; PORTS-Pike 8,024 MW of IT load, construction not started. Accessed 17 Dec 2026.</li>
+<li id="ref-85">OpenAI. <a href="https://openai.com/index/openai-joins-ports-pike-project/">OpenAI joins the PORTS-Pike project</a>. 17 Aug 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-86">Fermi America. <a href="https://finance.yahoo.com/energy/articles/fermi-announces-agreements-investment-grade-120000077.html">Fermi announces agreements with investment-grade tenant</a> (release via Yahoo Finance). 12 Nov 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-87">KJZZ. <a href="https://www.kjzz.org/business/2026-12-10/spacexs-colossus-3-data-center-clears-1st-cochise-county-hurdle-despite-fierce-community-pushback">SpaceX's Colossus 3 data center clears first Cochise County hurdle</a>. 10 Dec 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-88">KJZZ. <a href="https://www.kjzz.org/business/2026-11-27/planned-mega-data-center-in-cochise-county-revealed-as-spacexs-colossus-3">Planned mega data center in Cochise County revealed as SpaceX's Colossus 3</a>. 27 Nov 2026. Up to 6 GW of requested energy. Accessed 17 Dec 2026.</li>
+<li id="ref-89">Arizona Republic. <a href="https://www.yahoo.com/news/us/articles/musk-reveals-name-ai-supercomputer-202742957.html">Musk reveals name of AI supercomputer</a> (via Yahoo News). 26 Nov 2026. USD 50 billion project. Accessed 17 Dec 2026.</li>
+<li id="ref-90">WTOC. <a href="https://www.wtoc.com/2026/11/18/effingham-county-commissioners-vote-approve-project-camellia-site-plan/">Effingham County commissioners vote to approve Project Camellia site plan</a>. 18 Nov 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-91">OpenAI. <a href="https://openai.com/index/building-ai-infrastructure-with-the-effingham-county-community/">Building AI infrastructure with the Effingham County community</a>. 22 Jul 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-92">MEED. <a href="https://guest.meed.com/contractor-wins-6gw-data-centre-campus-infrastructure/">Contractor wins 6GW data centre campus infrastructure</a>. 24 Sep 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-93">The National. <a href="https://www.thenationalnews.com/future/technology/2026/12/08/uaeus-ai-campus-completes-two-buildings-for-first-200-megawatts/">UAE-US AI campus completes two buildings for first 200 megawatts</a>. 8 Dec 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-94">Indiana County Office of Planning and Development. <a href="https://www.icopd.org/assets/pit100_project-narrative_082726.pdf">Project narrative, Amazon data center campus at Homer City</a> (PDF). Aug 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-95">European Commission. <a href="https://digital-strategy.ec.europa.eu/en/news/eu-launches-ai-gigafactories-call-boost-europes-computing-capacity-and-unlock-more-eu30-billion">EU launches AI gigafactories call</a>. 30 Jul 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-96">EuroHPC Joint Undertaking. <a href="https://eurohpc-ju.europa.eu/call-tenders-selection-artificial-intelligence-gigafactory-consortia-and-establishment-ai_en">Call for tenders: selection of AI gigafactory consortia</a>. Updated 25 Nov 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-97">Structure Research. <a href="https://www.structureresearch.net/2026/04/08/fluidstack-withdraws-from-france-ai-factory-as-it-prioritises-the-us/">Fluidstack withdraws from France AI factory as it prioritises the US</a>. 8 Apr 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-98">WFMJ. <a href="https://www.wfmj.com/news/local-news/lordstown/softbank-issues-cease-and-desist-on-data-center-project-at-foxconn-site/article_29b506f2-53fc-4726-9f6d-f9f75c88c185.html">SoftBank on its Lordstown data center project</a>. 16 Dec 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-99">Office of the Texas Governor. <a href="https://gov.texas.gov/news/post/governor-abbott-announces-spacex-expansion-in-grimes-county">Governor Abbott announces SpaceX expansion in Grimes County</a>. 6 Aug 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-100">Space Exploration Technologies Corp. <a href="https://www.sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm">Form S-1/A, Amendment No. 2</a>. US SEC, Jun 2026. Terafab definition; Colossus II compute online and planned. Accessed 17 Dec 2026.</li>
+<li id="ref-101">Manufacturing Dive. <a href="https://www.manufacturingdive.com/news/spacex-to-invest-16b-first-phase-terafab-project-grimes-county-texas/827422/">SpaceX to invest USD 16 billion in first phase of Terafab project</a>. 10 Aug 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-102">The Motley Fool. <a href="https://www.fool.com/earnings/call-transcripts/2026/10/22/tesla-tsla-q3-2026-earnings-call-transcript/">Tesla (TSLA) Q3 2026 earnings call transcript</a>. 22 Oct 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-103">Meta. <a href="https://about.fb.com/news/2025/12/metas-richland-parish-data-center-supports-louisiana-economy-875-million-in-contracts/">Meta's Richland Parish data center supports Louisiana economy</a>. 19 Dec 2025. Accessed 17 Dec 2026.</li>
+<li id="ref-104">Epoch AI. <a href="https://epoch.ai/data/ai-data-centers/directory/microsoft-fairwater-wisconsin">Microsoft Fairwater Wisconsin, AI data centers directory</a> (CC BY 4.0). Updated 11 Dec 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-105">digitalmodel (public GitHub repository, MIT licence). <a href="https://github.com/vamseeachanta/digitalmodel/blob/6a3526ca535a8dfb72a28c30bea420e60c7e6008/src/digitalmodel/power/datacenter/campus_cost.py">power/datacenter/campus_cost.py</a>, the AI campus screening cost tool, with its <a href="https://github.com/vamseeachanta/digitalmodel/blob/6a3526ca535a8dfb72a28c30bea420e60c7e6008/tests/power/datacenter/test_campus_cost.py">tests</a>. Run 19 Dec 2026.</li>
+<li id="ref-106">US Census Bureau. <a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">Gazetteer files</a> (public domain), 2023 and 2024; and the Wikipedia page of each town outside the United States (CC BY-SA). Accessed 17 Dec 2026.</li>
+<li id="ref-107">Natural Earth. <a href="https://www.naturalearthdata.com/">1:110m admin 0 countries and admin 1 states and provinces</a> (public domain). Accessed 17 Dec 2026.</li>
+<li id="ref-108">Tesla. <a href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm">Form 10-Q for the quarter ended 30 September 2026</a>. US SEC, Oct 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-109">Memphis Light, Gas and Water. <a href="https://www.mlgw.com/images/content/files/pdf/new/5-5-25%20xAI%20Update.pdf">xAI update</a> (PDF). 5 May 2025. Accessed 17 Dec 2026.</li>
+<li id="ref-110">Space Exploration Technologies Corp. <a href="https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm">Form 10-Q for the quarter ended 30 September 2026</a>. US SEC, Oct 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-111">IREN (release as carried by Seeking Alpha). <a href="https://seekingalpha.com/pr/20289163-iren-secures-9_7bn-ai-cloud-contract-with-microsoft">IREN secures USD 9.7bn AI cloud contract with Microsoft</a>. 3 Nov 2025. Accessed 17 Dec 2026.</li>
+<li id="ref-112">The Motley Fool via AOL. <a href="https://www.aol.com/articles/iren-iren-q1-2027-earnings-080500000.html">IREN Q1 fiscal 2027 earnings call transcript</a>. 6 Nov 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-113">US Energy Information Administration. <a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_03">Electric Power Monthly, Table 5.3</a>, industrial sector, 8.51 cents per kWh in 2025. 24 Nov 2026. Accessed 17 Dec 2026.</li>
+<li id="ref-114">Legal Information Institute. <a href="https://www.law.cornell.edu/uscode/text/26/11">26 US Code section 11, tax imposed on corporations</a>. Accessed 17 Dec 2026.</li>
+<li id="ref-115">digitalmodel (public GitHub repository, MIT licence). <a href="https://github.com/vamseeachanta/digitalmodel/blob/fe575fe9f49ed362cd5f524870b2eb52dd501a41/src/digitalmodel/power/datacenter/campus_economics.py">power/datacenter/campus_economics.py</a>, the NPV and IRR model, with its <a href="https://github.com/vamseeachanta/digitalmodel/blob/fe575fe9f49ed362cd5f524870b2eb52dd501a41/tests/power/datacenter/test_campus_economics.py">tests</a>. Run 17 Dec 2026.</li>
+<li id="ref-116">worldenergydata (public GitHub repository, MIT licence). <a href="https://github.com/vamseeachanta/worldenergydata/blob/094a60720b386d780b49fbca0366448fc2c75454/data/modules/cost/curated/ai_campus_economics_inputs.csv">AI campus economics inputs</a>, with the <a href="https://github.com/vamseeachanta/worldenergydata/blob/094a60720b386d780b49fbca0366448fc2c75454/data/modules/cost/curated/ai_campus_economics_sources.csv">source table</a>. Accessed 17 Dec 2026.</li>
+<li id="ref-117">worldenergydata. <a href="https://github.com/vamseeachanta/worldenergydata/blob/48391c507e99cbc86f263445728cbd6304d9ddf4/data/economics/bp_gulf/README.md">BP Gulf of America valuation</a>: method, assumptions and results. Accessed 17 Dec 2026.</li>
+<li id="ref-118">digitalmodel. <a href="https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/src/digitalmodel/economics/lng_export_economics.py">economics/lng_export_economics.py</a>, the payback of a typical LNG terminal in this series. Accessed 17 Dec 2026.</li>
+<li id="ref-119">Data Center Scouts, citing CBRE. <a href="https://datacenterscouts.com/data-center-lease-rates/">Wholesale data center lease rates 2026</a>. 3 Dec 2026. See also CBRE, <a href="https://www.cbre.com/insights/books/north-america-data-center-trends-h1-2026">North America Data Center Trends H1 2026</a>, 27 Aug 2026. Accessed 17 Dec 2026.</li>
+</ol>
+</section>
+
+<section class="rm" id="next" aria-label="The Deckhand Chronicles road map">
+<h2>The series</h2>
+<p class="rm-cat">The Deckhand Chronicles road map · AI data centers as megaprojects. Each part stands on its own.</p>
+<ol class="rm-row">
+<li class="rm-c rm-now"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><circle class="ic-fill" cx="22" cy="22" r="9"/></g></svg><p class="rm-k"><strong>This appendix</strong></p></div>
+<ul><li>Appendix A: cost data, method, assumptions and sources</li></ul></li>
+<li class="rm-c rm-next"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k"><strong>The five parts</strong></p></div>
+<ul><li><a href="ai-data-center-megaproject-cost-and-constraints.html">Part 1: AI data centers as megaprojects: what one gigawatt costs and what limits it</a></li><li><a href="ai-data-center-cost-per-gigawatt.html">Part 2: What a gigawatt of AI costs: two estimates, not one</a></li><li><a href="ai-data-center-power-and-long-lead-equipment.html">Part 3: Why the power equipment sets the opening date of an AI campus</a></li><li><a href="ai-data-center-campus-map-stages-and-sponsors.html">Part 4: Who is building the AI campuses, and how much of it is real</a></li><li><a href="ai-data-center-announcement-cost-check.html">Part 5: How to check the budget of an announced AI campus</a></li></ul></li>
+<li class="rm-c rm-next"><div class="rm-h"><svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g"><path d="M14 22h15M24 17l5 5-5 5"/></g></svg><p class="rm-k"><strong>After that</strong></p></div>
+<ul><li>Parts 6 to 9: powering an AI campus. Grid, gas turbines, fuel cells and nuclear: what each costs, how long it takes and which to choose.</li><li>Later: a typical design, choosing the site, and strategy and finance.</li></ul></li>
+</ol>
+</section>
+
+<section id="deeper">
+<h2>The detail behind it</h2>
+<ul>
+<li><a href="ai-data-center-appendix-a-cost-method-sources.html">Appendix A: cost data, method, assumptions and sources</a>. Every input, the cost tool, the NPV and IRR tables, the LNG comparison and all 119 references.</li>
+<li><a href="ai-data-center-appendix-b-campus-tables.html">Appendix B: the campus tables</a>. The largest campuses, the builders, and the evidence for each stage.</li>
+</ul>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article></main>
+
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

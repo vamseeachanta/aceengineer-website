@@ -90,16 +90,16 @@
     }
     </script>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
     <main id="main">
 
-    <div class="container" style="max-width: 800px; padding-top: 30px; padding-bottom: 50px;">
+    <div class="container reading-page">
         <h1>Frequently Asked Questions</h1>
 
-        <div style="margin-top: 30px;">
+        <div class="faq-list">
             <p><b>How does AceEngineer automate engineering workflows?</b></p>
             <p>We replace manual, repetitive engineering workflows with automated pipelines. The workflow can include model setup, batch execution, results extraction and report compilation. Inputs, checks and engineering review are agreed for the stated scope.</p>
 
@@ -142,14 +142,16 @@
             </ul>
         </div>
 
-        <div style="margin-top: 40px; text-align: center;">
+        <div class="related-section">
             <p>Have a question not answered here?</p>
             <a href="contact.html" class="btn btn-primary btn-lg">Contact Us</a>
-            <p style="margin-top: 10px; color: #5a6b76;">Contact us for help: <a href="mailto:support@aceengineer.com">support@aceengineer.com</a></p>
+            <p class="text-muted">Contact us for help: <a href="mailto:support@aceengineer.com">support@aceengineer.com</a></p>
         </div>
     </div>
 
-</main>
+    </main>
+
+    <include src="partials/footer.html"></include>
 
 </body>
 </html>

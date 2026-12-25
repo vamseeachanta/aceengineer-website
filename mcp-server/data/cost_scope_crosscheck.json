@@ -1,0 +1,65 @@
+{
+  "schema": "cost_scope_crosscheck_snapshot.v1",
+  "rows_file": "cost_scope_crosscheck_rows.json",
+  "rows_sha256": "f0d89c26bdcef55d481d1fa6b5190b18bbe4b780ac4d89417e89bdceb0f92d3b",
+  "counts": {
+    "unit_rates": 22,
+    "register": 165,
+    "opex_pending": 8
+  },
+  "worldenergydata_commit": "41d710845441af6063df05b2a3336661af91d279",
+  "tables": [
+    {
+      "table": "unit_rates",
+      "files": [
+        {
+          "path": "data/modules/cost/curated/unit_rates.csv",
+          "sha256": "c1fc05ca680d427fc048c7e8aa0313c83949b4643beace0dcf9a4a1facc0ffb3",
+          "address": "https://github.com/vamseeachanta/worldenergydata/blob/41d710845441af6063df05b2a3336661af91d279/data/modules/cost/curated/unit_rates.csv"
+        }
+      ],
+      "licence": null,
+      "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use')."
+    },
+    {
+      "table": "sanctioned_register",
+      "files": [
+        {
+          "path": "data/modules/cost/staging/africa-middle-east-2016-2026.csv",
+          "sha256": "f9a772b0c492d41e889d9acdc7effde525a99e603aa98c0cf3ce114a58aa5ce6",
+          "address": "https://github.com/vamseeachanta/worldenergydata/blob/41d710845441af6063df05b2a3336661af91d279/data/modules/cost/staging/africa-middle-east-2016-2026.csv"
+        },
+        {
+          "path": "data/modules/cost/staging/americas-2016-2026.csv",
+          "sha256": "7a8775fb1a4cd5e32d53ca8728a611695a64c6257819a0d971df830b10cb00b4",
+          "address": "https://github.com/vamseeachanta/worldenergydata/blob/41d710845441af6063df05b2a3336661af91d279/data/modules/cost/staging/americas-2016-2026.csv"
+        },
+        {
+          "path": "data/modules/cost/staging/asia-pacific-caspian-2016-2026.csv",
+          "sha256": "0e66d03576a5045ea0e786d55ea5c1d8656a76c93e52c58d5d9e82d1136aae59",
+          "address": "https://github.com/vamseeachanta/worldenergydata/blob/41d710845441af6063df05b2a3336661af91d279/data/modules/cost/staging/asia-pacific-caspian-2016-2026.csv"
+        },
+        {
+          "path": "data/modules/cost/staging/europe-2016-2026.csv",
+          "sha256": "321b52a9df6d4e18350c0c63bc97bd5917a52e9211ab5b6addfa2a3eb11a748c",
+          "address": "https://github.com/vamseeachanta/worldenergydata/blob/41d710845441af6063df05b2a3336661af91d279/data/modules/cost/staging/europe-2016-2026.csv"
+        }
+      ],
+      "licence": null,
+      "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use')."
+    },
+    {
+      "table": "field_opex",
+      "files": [
+        {
+          "path": "data/modules/cost/curated/field_opex_observations.csv",
+          "sha256": "ba275cd2bb6fbee11811a676182549af378efcfea6b3e4c525e616a57c4ece77",
+          "address": "https://github.com/vamseeachanta/worldenergydata/blob/41d710845441af6063df05b2a3336661af91d279/data/modules/cost/curated/field_opex_observations.csv"
+        }
+      ],
+      "licence": null,
+      "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use'). FIELD_OPEX.md 'Terms of use': not yet checked for the candidate sources."
+    }
+  ],
+  "left_out": "QUOTED_TEXT, OPERATOR, PARTNERS and every column that the tool does not show"
+}

@@ -51,7 +51,7 @@ activeNav: "report-qa"
   <link rel="stylesheet" href="{{ rootPath }}assets/css/sloshing-reports.css">
   <script src="{{ rootPath }}assets/js/plotly-2.32.0.min.js"></script>
   <script defer src="{{ rootPath }}assets/js/sloshing-reports.js"></script>
-</head><body>
+</head><body class="theme-page">
   <include src="partials/nav.html"></include>
   <main id="main" class="sloshing-report" data-sloshing-report data-report-kind="analysis" data-manifest-url="../{{ sloshingAssetPath }}/manifest.json" aria-busy="true">
     <header class="sloshing-header"><p class="report-kicker">Numerical assurance · model inputs · field evidence</p><h1>Tank Sloshing CFD QA Analysis</h1><p>Can the selected result be trusted for its stated purpose? This report connects setup, mesh, solver behavior, visual evidence, and an explicit disposition.</p></header><div class="sloshing-nav-wrap"><include src="partials/sloshing-capability-nav.html"></include></div>

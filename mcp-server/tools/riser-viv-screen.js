@@ -548,7 +548,7 @@ const unitChecks = [
   },
 ];
 
-// Invented 1,000 m riser with buoyancy, the digitalmodel long-riser test case (tests/riser_capability/test_viv_long_riser_4868.py).
+// Invented 1,000 m riser with buoyancy, the digitalmodel long-riser test case (test_viv_long_riser_4868.py).
 const EXAMPLE = {
   length_m: 1000,
   od_m: 0.5334,

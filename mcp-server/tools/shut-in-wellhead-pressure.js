@@ -36,9 +36,9 @@ const inputSchema = {
       type: 'object',
       additionalProperties: false,
       properties: Object.fromEntries(NAMES.map(n => [n, {
-        type: 'number', minimum: 0, maximum: 100, description: `${n} mole fraction or percent [-]`,
+        type: 'number', minimum: 0, maximum: 100, description: '[-]',
       }])),
-      description: 'Gas composition by component, normalised to 1; C7+ is refused',
+      description: 'Mole fraction or percent by component, normalised to 1; C7+ is refused',
     },
     p_bh_psia: { type: 'number', minimum: 14.7, maximum: 30000, description: 'Bottom-hole pressure [psia]' },
     t_bh_f: { type: 'number', minimum: -40, maximum: 600, description: 'Bottom-hole temperature [degF]' },

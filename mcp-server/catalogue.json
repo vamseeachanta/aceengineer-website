@@ -4106,7 +4106,7 @@
           "type": "object",
           "unit": null,
           "required": true,
-          "description": "Gas composition by component, normalised to 1; C7+ is refused"
+          "description": "Mole fraction or percent by component, normalised to 1; C7+ is refused"
         },
         {
           "name": "p_bh_psia",

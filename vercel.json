@@ -1,7 +1,7 @@
 {
   "version": 2,
   "git": {
-    "deploymentEnabled": { "main": true, "**": false }
+    "deploymentEnabled": { "main": true, "release": true, "**": false }
   },
   "build": {
     "env": { "NODEJS_HELPERS": "0" }
@@ -10,7 +10,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/mcp.js": {
-      "includeFiles": "{mcp-server/**,scripts/mcp-report.js,scripts/mcp-review.js,scripts/mcp/report*,scripts/mcp/catalogues/**,scripts/mcp/deckhand-logo.svg,assets/css/theme.css,tests/js/fixtures/mcp-golden.js,tests/js/fixtures/mcp-golden/**,tests/parity/mcp-parity/**,tests/parity/mcp-parity-worldenergydata.json}",
+      "includeFiles": "{mcp-server/**,scripts/mcp-report.js,scripts/mcp-review.js,scripts/mcp/report*,scripts/mcp/report-tools/**,scripts/mcp/catalogues/**,scripts/mcp/deckhand-logo.svg,assets/css/theme.css,tests/js/fixtures/mcp-golden.js,tests/js/fixtures/mcp-golden/**,tests/parity/mcp-parity/**,tests/parity/mcp-parity-worldenergydata.json}",
       "maxDuration": 10,
       "memory": 1024
     }

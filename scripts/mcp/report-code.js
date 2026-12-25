@@ -86,7 +86,42 @@ function codeProblem(envelope, savedDigest, local) {
   return null;
 }
 
+// A hosted copy is built inside a public call with a function time limit
+// (vercel.json maxDuration). While a budget is set, every rerun first reads the
+// clock and, once the budget is spent, stops: the sweep and the sensitivity
+// table are then left out with the reason, and the calculation is kept.
+class RerunsStopped extends Error {}
+const BUDGET_SCHEMA = {
+  type: 'object', required: ['budget_ms', 'start_ms'], additionalProperties: false,
+  properties: {
+    budget_ms: { type: 'number', exclusiveMinimum: 0, maximum: 60000, description: 'Rerun budget (ms)' },
+    start_ms: { type: 'number', description: 'Clock reading at the start (ms)' },
+  },
+};
+let budget = null;
+
+/** Run fn() with reruns limited to `ms` milliseconds of wall time (0 < ms ≤ 60000). */
+function withRerunBudget(ms, fn, now = Date.now) {
+  if (typeof fn !== 'function' || typeof now !== 'function') throw new TypeError('Rerun budget refused: fn and now must be functions.');
+  const start = now();
+  const problem = validate(BUDGET_SCHEMA, { budget_ms: ms, start_ms: start });
+  if (problem) throw new TypeError(`Rerun budget refused. ${problem.replace(/^Input refused\. /, '')}`);
+  const previous = budget;
+  budget = { until: start + ms, now, ms };
+  try {
+    return fn();
+  } finally {
+    budget = previous;
+  }
+}
+
+function stoppedText() {
+  return `An unregistered copy stops its reruns after ${budget.ms / 1000} s so that the call returns inside the hosted time limit; `
+    + 'this part is left out. Save the result and run scripts/mcp-report.js on it for the full report.';
+}
+
 function rerun(toolDef, args) {
+  if (budget && !(budget.now() <= budget.until)) throw new RerunsStopped(stoppedText());
   if (validate(toolDef.inputSchema, args) || toolDef.crossCheck(args) || codeValuesProblem(toolDef, args)) return null;
   try {
     return toolDef.compute(args).result;
@@ -96,4 +131,4 @@ function rerun(toolDef, args) {
   }
 }
 
-module.exports = { rerun, localCode, savedSourceDigest, codeProblem, asLocalResult, LOCAL_FORMAT };
+module.exports = { rerun, withRerunBudget, RerunsStopped, localCode, savedSourceDigest, codeProblem, asLocalResult, LOCAL_FORMAT };

@@ -1,7 +1,7 @@
 'use strict';
 
 const { escape } = require('./report-html');
-const { rerun } = require('./report-code');
+const { rerun, RerunsStopped } = require('./report-code');
 const labels = require('./report-labels');
 const { number, responseFor } = require('./report-answer');
 
@@ -96,7 +96,14 @@ function panel({ name, values }, range) {
 }
 
 function sensitivity(e, tool, entry, problem, yieldGrade) {
-  const { none, rows, fixed, target, base } = problem ? { none: problem } : responses(e, tool, entry);
+  let answer;
+  try {
+    answer = problem ? { none: problem } : responses(e, tool, entry);
+  } catch (error) {
+    if (!(error instanceof RerunsStopped)) throw error;
+    answer = { none: error.message };
+  }
+  const { none, rows, fixed, target, base } = answer;
   const comparison = entry.supplement?.codeSensitivity(e, problem) || '';
   if (none) return `<p>Input sensitivity ${unknown}. ${escape(none)}</p>${comparison}`;
   const range = Math.ceil(Math.max(1, ...rows.flatMap(row => row.values.map(Math.abs))));

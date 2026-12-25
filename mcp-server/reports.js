@@ -8,6 +8,16 @@ const { createHash } = require('node:crypto');
 const { copyIdentity, register } = require('./run-register');
 
 const REPORT = 'com.aceengineer/report';
+// The hosted function stops at 10 s (vercel.json maxDuration). Forwarding may
+// use 2 s (forward.js TIMEOUT_MS) before the local calculation, and loading the
+// renderer about 0.3 s. The reruns of a hosted copy (plot sweep, Appendix C and
+// the code comparisons) get 5 s; the last one starts inside it, and the rest of
+// the page takes under 0.1 s, so the call ends near 7.5 s at most.
+const HOSTED_RERUN_MS = 5000;
+// ResourceLink content first appears in protocol 2025-06-18; older clients
+// validate content against Text, Image, Audio and EmbeddedResource only.
+const LINK_SINCE = '2025-06-18';
+const takesLinks = version => typeof version === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(version) && version >= LINK_SINCE;
 const uriFor = id => `deckhand://reports/${id}.html`;
 const checksum = text => createHash('sha256').update(text).digest('hex');
 const resource = (uri, text) => ({ uri, mimeType: 'text/html', text });
@@ -55,7 +65,7 @@ function createReportRegister(dir, { commit, digest, clock }) {
 
 // HTTP and local sessions without --results-dir have no persistent store.
 // Name the attachment, and embed the portable copy when requested.
-function reportCopy(envelope, requested, clock) {
+function reportCopy(envelope, requested, clock, now) {
   const written_at = new Date(clock()).toISOString();
   const { report_id: id } = copyIdentity(envelope.tool, envelope.review.digest, written_at.slice(0, 10));
   if (!requested) {
@@ -63,18 +73,29 @@ function reportCopy(envelope, requested, clock) {
   }
   const { asLocalResult } = require('../scripts/mcp/report-code');
   const saved = { ...asLocalResult(envelope), written_at, commit: envelope.code.commit || 'unknown' };
-  const html = require('../scripts/mcp-report').renderReport(JSON.stringify(saved));
+  const { withRerunBudget } = require('../scripts/mcp/report-code');
+  // Load the renderer before the budget starts, so a cold start does not spend it.
+  const { renderReport } = require('../scripts/mcp-report');
+  const html = withRerunBudget(HOSTED_RERUN_MS, () => renderReport(JSON.stringify(saved)), now);
   return { type: 'resource', resource: resource(uriFor(id), html) };
 }
 
-function reportContent(envelope, params, { reports, clock = Date.now }) {
+/**
+ * The report item that follows the calculation text. `version` is the protocol
+ * the client agreed; a link is sent only from 2025-06-18 on, and otherwise a
+ * text item names the same URI. `now` is the clock of the hosted rerun budget.
+ */
+function reportContent(envelope, params, { reports, clock = Date.now, version, now = Date.now }) {
   // A failed register write must stop the call. Once recorded, the calculation
   // is still useful if the optional HTML cannot be prepared.
   const link = reports?.save(envelope, params.arguments ?? {});
   const requested = params._meta?.[REPORT] === true;
   try {
-    if (!link) return reportCopy(envelope, requested, clock);
-    if (!requested) return link;
+    if (!link) return reportCopy(envelope, requested, clock, now);
+    if (!requested) {
+      if (takesLinks(version)) return link;
+      return { type: 'text', text: `One-page report ${link.name}: read ${link.uri} with resources/read.` };
+    }
     const attachment = reports.read(link.uri);
     if (attachment) return { type: 'resource', resource: attachment };
   } catch {
@@ -83,4 +104,4 @@ function reportContent(envelope, params, { reports, clock = Date.now }) {
   return { type: 'text', text: 'The one-page report could not be attached. Keep the calculation for review.' };
 }
 
-module.exports = { createReportRegister, reportContent, REPORT };
+module.exports = { createReportRegister, reportContent, REPORT, HOSTED_RERUN_MS, LINK_SINCE };

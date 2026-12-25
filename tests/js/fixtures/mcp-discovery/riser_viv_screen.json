@@ -1,0 +1,30 @@
+{
+  "guidance": ["DNV-RP-C205","C203","power-in","not a fatigue analysis"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["length_m","od_m","bore_m","youngs_modulus_mpa","mass_kg_m","tension_kn","boundary","nu_m2_s","mass_ratio","damping","exposure","design_life_years","dff","sn_class","sn_env"]},
+    "$.length_m": {"type":"number","exclusiveMinimum":0,"unit":"m"},
+    "$.od_m": {"type":"number","exclusiveMinimum":0,"unit":"m"},
+    "$.bore_m": {"type":"number","minimum":0,"unit":"m"},
+    "$.hydro_diameter_m": {"type":"number","exclusiveMinimum":0,"unit":"m"},
+    "$.youngs_modulus_mpa": {"type":"number","exclusiveMinimum":0,"unit":"MPa"},
+    "$.mass_kg_m": {"type":"number","exclusiveMinimum":0,"unit":"kg/m"},
+    "$.tension_kn": {"type":"number","minimum":0,"unit":"kN"},
+    "$.boundary": {"enum":["pinned_pinned","fixed_fixed","fixed_free","fixed_pinned"]},
+    "$.current_speed_m_s": {"type":"number","minimum":0,"unit":"m/s"},
+    "$.current_profile": {"type":"array"},
+    "$.current_profile[]": {"type":"object","additionalProperties":false,"required":["depth_m","speed_m_s"]},
+    "$.current_profile[].depth_m": {"type":"number","minimum":0,"unit":"m"},
+    "$.current_profile[].speed_m_s": {"type":"number","minimum":0,"unit":"m/s"},
+    "$.nu_m2_s": {"type":"number","exclusiveMinimum":0,"maximum":0.001,"unit":"m2/s"},
+    "$.mass_ratio": {"type":"number","exclusiveMinimum":0,"unit":"-"},
+    "$.damping": {"type":"number","minimum":0,"maximum":1,"unit":"-"},
+    "$.exposure": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.design_life_years": {"type":"number","exclusiveMinimum":0,"unit":"years"},
+    "$.dff": {"type":"number","exclusiveMinimum":0,"unit":"-"},
+    "$.n_modes": {"type":"integer","minimum":1,"maximum":200,"unit":"count"},
+    "$.modal_stress_mpa": {"type":"number","exclusiveMinimum":0,"unit":"MPa"},
+    "$.sn_class": {"enum":["B1","B2","C","C1","C2","D","E","F","F1","F3","G","W1","W2","W3"]},
+    "$.sn_env": {"enum":["air","seawater_cp","free_corrosion"]},
+    "$.power_in": {"type":"number","exclusiveMinimum":0,"exclusiveMaximum":1,"unit":"-"}
+  }
+}

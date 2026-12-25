@@ -6,7 +6,17 @@ const { PUBLISHER_EDITIONS } = require('../../mcp-server/editions');
 const api = require('../../mcp-server/tools/pipe-burst');
 const { escape } = require('./report-html');
 const { number } = require('./report-answer');
-const { rerun } = require('./report-code');
+const { rerun: run, RerunsStopped } = require('./report-code');
+
+// Past the hosted rerun budget a comparison reads as not established.
+function rerun(tool, args) {
+  try {
+    return run(tool, args);
+  } catch (error) {
+    if (error instanceof RerunsStopped) return null;
+    throw error;
+  }
+}
 const { percent, unknown } = require('./report-sensitivity');
 
 const isoRevision = 'd28bf0239fae441a7765cf08872ff8d55380aed7';

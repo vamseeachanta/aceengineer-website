@@ -35,7 +35,7 @@ const containmentChecks = [
 const NO_DATA_LIMIT = 'Record lookup: there is no limit to compare.';
 const NO_DESIGN_LIMIT = 'The tool gives a design quantity without a limit to compare.';
 
-module.exports = {
+const plots = {
   sn_fatigue_life: {
     checked: i => `S–N fatigue of a class ${i.detail_class} detail, ${q(i, 'thickness_mm')} thick, in ${words(i.environment)}, over ${q(i, 'design_life_years')}`,
     checks: ['the stress histogram', 'the detail class', 'weld stress concentration'],
@@ -380,3 +380,22 @@ module.exports = {
     sweep: { input: 'discount_rate_percent', span: [0, 2], y: 'npv', absent: 'The checked case has no discount rate, so no curve is drawn.' },
   },
 };
+
+// Tools added later bring their entry in scripts/mcp/report-tools/<tool>.js.
+for (const [tool, file] of Object.entries(require('./report-tool-files').reportToolFiles())) {
+  if (!file.plot) continue;
+  if (Object.hasOwn(plots, tool)) throw new Error(`report-tools/${tool}.js: ${tool} already has a plot entry in report-plots.js`);
+  const entry = file.plot({ n, q, words });
+  const where = `report-tools/${tool}.js`;
+  // The shared report reads `checks` (summary and Appendix A) and states the result from
+  // `answer` or the field `sweep.y`; the earlier `still` and `primary` keys are not read.
+  if (Object.hasOwn(entry, 'still')) throw new Error(`${where}: give the outstanding checks as checks: [...], not still`);
+  if (!Array.isArray(entry.checks) || !entry.checks.length || !entry.checks.every(c => typeof c === 'string' && c.trim())) {
+    throw new Error(`${where}: checks must list at least one outstanding check as text`);
+  }
+  if (Object.hasOwn(file, 'primary')) throw new Error(`${where}: name the stated result in sweep.y, or give answer(); primary is not read`);
+  if (typeof file.answer !== 'function' && !entry.sweep?.y) throw new Error(`${where}: give answer() or a sweep.y for the result sentence`);
+  plots[tool] = entry;
+}
+
+module.exports = plots;

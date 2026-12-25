@@ -1,4 +1,4 @@
-# Run the MCP server locally
+# Run Deckhand locally
 
 Local mode runs the AceEngineer tools on your own computer, over standard input and output (MCP stdio transport). The process opens no network connection, starts no other process and keeps no log of inputs or results. It uses the same tool handler as the hosted server at `https://www.aceengineer.com/api/mcp` (`createHandler` in `mcp-server/server.js`); there is no second copy of any tool. Use it to try the tools before the server is announced, or to run them on confidential inputs.
 
@@ -47,7 +47,7 @@ Keep this statement with the results. To repeat a result, check out the commit, 
 
 The folder doubles as a run register. Each successful call creates one private JSON file named for the report ID, for example `DH-PIPE-BURST-20261220-0001.json`. The sequence starts at 0001 for each tool and UTC date. The server reads the highest existing number, creates the next file exclusively and retries if another session took that number. Keep all entries together to avoid reusing a number. Different folders have independent sequences.
 
-The last item in the reply is a `resource_link` to the one-page report. Send its `uri` to `resources/read` in the same session to generate the HTML from the recorded result. The first read saves it beside the JSON under the same report ID. Later reads return the saved HTML. The server checks both files for changes and never lists the contents of the folder. After restarting, open the HTML directly or [print a report from the saved JSON](REVIEW.md#print-a-calculation-report).
+The last item in the reply names the one-page report. A client that agreed protocol 2025-06-18 or later at `initialize`, or sends 2026-07-28 in `params._meta`, gets a `resource_link`. Earlier versions (2025-03-26 and 2024-11-05) have no such content type, so they get a text item that gives the same `uri`. Send the `uri` to `resources/read` in the same session to generate the HTML from the recorded result. The first read saves it beside the JSON under the same report ID. Later reads return the saved HTML. The server checks both files for changes and never lists the contents of the folder. After restarting, open the HTML directly or [print a report from the saved JSON](REVIEW.md#print-a-calculation-report).
 
 To get the calculation and report together, [request the attachment](REVIEW.md#request-the-report-with-the-calculation) in the tool call. This saves the HTML immediately. Without `--results-dir` the server can still attach a copy and writes no files.
 

@@ -5,7 +5,17 @@
 // plot reruns the tool's own calculation locally around the checked case. It is
 // drawn only when report-code.js finds the local code the same as the code that
 // produced the saved result; otherwise the report says why it is left out.
-const { rerun } = require('./report-code');
+const { rerun, RerunsStopped } = require('./report-code');
+
+// A part whose reruns ran out of the hosted time budget is left out with the reason.
+function stopped(build) {
+  try {
+    return build();
+  } catch (error) {
+    if (error instanceof RerunsStopped) return { none: error.message };
+    throw error;
+  }
+}
 const { joinList } = require('../../mcp-server/catalog');
 const { number, responseFor } = require('./report-answer');
 const labels = require('./report-labels');
@@ -323,7 +333,7 @@ function figures(e, toolDef, codeProblem = null, { maxRows = 3 } = {}) {
   const entry = entryFor(e.tool);
   const limits = limitRows(entry, e);
   // Only a curve drawn by the same code passes through the saved result it marks.
-  const sweep = codeProblem && !entry.sweep.none ? { none: codeProblem } : sweepData(entry, toolDef, e);
+  const sweep = codeProblem && !entry.sweep.none ? { none: codeProblem } : stopped(() => sweepData(entry, toolDef, e));
   const out = [];
   const notes = [];
   const layout = { figures: [], note: '' };
@@ -446,4 +456,4 @@ function verdict(e, limits) {
   return `<p class="verdict ${status}"><svg viewBox="0 0 12 12" aria-hidden="true">${shape(status, 6, 6.4, 5)}</svg>${text}</p>`;
 }
 
-module.exports = { figures, reviewPlan, summary, summaryItems, verdict, entryFor, sweepData, shape, escape, figure };
+module.exports = { stopped, figures, reviewPlan, summary, summaryItems, verdict, entryFor, sweepData, shape, escape, figure };

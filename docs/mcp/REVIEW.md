@@ -1,6 +1,6 @@
 # Review record for an MCP result
 
-Every successful result from the AceEngineer MCP server is provisional. It carries an empty `review` block. An engineer can accept, change or reject the result with a small command, and somebody else can check later that nothing was altered after the decision. The command runs on your computer. The hosted server stores no result and no decision.
+Every successful result from Deckhand is provisional. It carries an empty `review` block. An engineer can accept, change or reject the result with a small command, and somebody else can check later that nothing was altered after the decision. The command runs on your computer. The hosted server stores no result and no decision.
 
 ## What the server returns
 
@@ -100,7 +100,7 @@ Set `com.aceengineer/report` to `true` in the tool call's `params._meta`. Use th
 
 The first content item and `structuredContent` carry the same calculation. The last item is an embedded MCP resource. Save `resource.text` as HTML using the filename at the end of `resource.uri`. Page 1 gives the result and links to its provenance. The appendix follows. The attachment leaves the review digest unchanged.
 
-With a [local run register](LOCAL.md#results-folder), the server saves both files. Omit the flag to receive a link and generate the report later. Hosted calls and local calls without a register return the proposed attachment name by default and an unregistered copy on request. These copies stay with the caller. Their URIs identify attachments and have no public download address.
+With a [local run register](LOCAL.md#results-folder), the server saves both files. Omit the flag to receive a link and generate the report later. Hosted calls and local calls without a register return the proposed attachment name by default and an unregistered copy on request. These copies stay with the caller. Their URIs identify attachments and have no public download address. An unregistered copy is built inside the call, so its reruns (the page 1 curve, Appendix C and the code comparisons) stop after 5 s, which keeps a hosted call inside its 10 s limit. A part that the budget stops is left out and the report says so. The calculation is always returned. For the full report, save the result and print it with `scripts/mcp-report.js`.
 
 ## Print a calculation report
 
@@ -189,6 +189,6 @@ Run `node scripts/mcp/report-drafts.js` to rebuild the five drafts in this folde
 
 ### Connecting a calculation to the report
 
-Use the tool name as the key in `scripts/mcp/report-plots.js`. The entry supplies `checked`, a list of `checks`, `limit` comparisons and a `sweep`. A tool may also identify a specific governing case with `governs`. Give a reason in `none` when a comparison or a sweep has no basis.
+Use the tool name as the key in `scripts/mcp/report-plots.js`. The entry supplies `checked`, a list of `checks`, `limit` comparisons and a `sweep`. A tool may also identify a specific governing case with `governs`. Give a reason in `none` when a comparison or a sweep has no basis. A tool added after #457 gives the same entry in `scripts/mcp/report-tools/<tool>.js` instead (its README shows the form); `report-plots.js` refuses a file without a `checks` list.
 
 Set `sweep.input` to the input to vary and `sweep.y` to the result path, for example `fairlead_tension_kn` or `intact.gm_trans_m`. The report reads the names and units from `report-labels.js`. The same result path feeds the default headline, the page 1 curve, Appendix C and the recorded comparisons. A calculation with a more specific verdict can supply its own wording in `report-answer.js`. The layout, identity, review and print rules are shared. Only pressure containment requests the extra code comparisons in `report-containment.js`.

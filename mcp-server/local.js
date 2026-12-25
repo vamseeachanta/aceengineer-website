@@ -147,7 +147,7 @@ function startInfo({ commit, digest, resultsDir }) {
 
 function bannerText(info) {
   const lines = [
-    `AceEngineer MCP server, local mode: ${info.server}`,
+    `${SERVER_INFO.title}, local mode: ${info.server}`,
     `commit ${info.commit}`,
     `source ${info.source_digest} (all files in mcp-server/)`,
     `node ${info.node}; protocol ${info.protocol_versions.join(', ')}`,
@@ -187,7 +187,11 @@ function parseArgs(argv) {
  * The handler is the hosted one; only its environment differs: no API keys, no usage log, no rate limit.
  */
 function createSession({ commit = null, digest = null, resultsDir = null, clock = () => new Date() } = {}) {
+  // stdio is one session: the version agreed at initialize decides which content
+  // types a reply may carry (a resource_link needs 2025-06-18 or later).
+  let agreed;
   const handle = createHandler({
+    protocolVersion: () => agreed,
     env: commit ? { VERCEL_GIT_COMMIT_SHA: commit } : {},
     reports: resultsDir && createReportRegister(resultsDir, { commit, digest: digest || sourceDigest(), clock }),
     callsPerMinute: NO_LIMIT,
@@ -198,6 +202,12 @@ function createSession({ commit = null, digest = null, resultsDir = null, clock 
     const text = String(line).trim();
     if (!text) return null;
     const reply = handle({ method: 'POST', headers: { 'content-type': 'application/json' }, body: text, clientIp: '127.0.0.1' });
+    if (reply.body && reply.status === 200) {
+      const answer = JSON.parse(reply.body);
+      const version = answer.result?.protocolVersion;
+      // Only an initialize reply carries protocolVersion; a tool result never does.
+      if (typeof version === 'string' && answer.result.serverInfo) agreed = version;
+    }
     return reply.body || null;
   }
 

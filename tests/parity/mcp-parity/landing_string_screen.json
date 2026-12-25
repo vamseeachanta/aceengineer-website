@@ -1,0 +1,265 @@
+{
+ "tool": "landing_string_screen",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "e5f5779e627731d546b28b7ef8cf9f84c7649948",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.drilling_riser.landing_string.analyse_landing_string"
+ ],
+ "outputs": {
+  "hook_load_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "axial_stretch_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].name": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and names: equal"
+  },
+  "sections[].depth_top_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].depth_bottom_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].effective_tension_top_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].effective_tension_bottom_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].wall_tension_top_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].wall_tension_bottom_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].axial_stress_top_pa": {
+   "rel": 1e-09,
+   "abs": 0.001,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].axial_stress_bottom_pa": {
+   "rel": 1e-09,
+   "abs": 0.001,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sections[].stretch_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "two-section string in fluid from digitalmodel tests/drilling_riser/test_landing_string.py (pressure-area march): 1,200 m of 168.275 x 12.7 mm over 800 m of 139.7 x 9.2 mm, 1,100 kg/m3 inside, 1,300 kg/m3 outside, 20 MPa surface pressure, 120 kN payload (the tool example)",
+   "arguments": {
+    "sections": [
+     {
+      "od_m": 0.168275,
+      "wall_m": 0.0127,
+      "length_m": 1200,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     },
+     {
+      "od_m": 0.1397,
+      "wall_m": 0.0092,
+      "length_m": 800,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     }
+    ],
+    "payload_n": 120000,
+    "g_m_s2": 9.80665,
+    "bore_kg_m3": 1100,
+    "annulus_kg_m3": 1300,
+    "bore_pressure_pa": 20000000.0,
+    "overpull_n": 0
+   },
+   "expected": {
+    "sections[0].name": "S1",
+    "sections[0].depth_top_m": 0.0,
+    "sections[0].depth_bottom_m": 1200.0,
+    "sections[0].effective_tension_top_n": 736404.3864574123,
+    "sections[0].effective_tension_bottom_n": 295688.43888741196,
+    "sections[0].wall_tension_top_n": 1057055.2130737975,
+    "sections[0].wall_tension_bottom_n": 483645.5839408203,
+    "sections[0].axial_stress_top_pa": 170295930.16685772,
+    "sections[0].axial_stress_bottom_pa": 77917287.16685772,
+    "sections[0].stretch_m": 0.7194586009672911,
+    "sections[1].name": "S2",
+    "sections[1].depth_top_m": 1200.0,
+    "sections[1].depth_bottom_m": 2000.0,
+    "sections[1].effective_tension_top_n": 295688.43888741196,
+    "sections[1].effective_tension_bottom_n": 120000.0,
+    "sections[1].wall_tension_top_n": 441909.7901979267,
+    "sections[1].wall_tension_bottom_n": 209620.85081353254,
+    "sections[1].axial_stress_top_pa": 117161631.70198646,
+    "sections[1].axial_stress_bottom_pa": 55575869.70198646,
+    "sections[1].stretch_m": 0.33379227324439215,
+    "hook_load_n": 736404.3864574123,
+    "axial_stretch_m": 1.0532508742116833
+   }
+  },
+  {
+   "label": "one section hanging in air under a 200 kN end load (digitalmodel hanging-bar closed form)",
+   "arguments": {
+    "sections": [
+     {
+      "od_m": 0.168275,
+      "wall_m": 0.0127,
+      "length_m": 1500,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     }
+    ],
+    "payload_n": 200000,
+    "g_m_s2": 9.80665,
+    "bore_kg_m3": 0,
+    "annulus_kg_m3": 0,
+    "bore_pressure_pa": 0,
+    "overpull_n": 0
+   },
+   "expected": {
+    "sections[0].name": "S1",
+    "sections[0].depth_top_m": 0.0,
+    "sections[0].depth_bottom_m": 1500.0,
+    "sections[0].effective_tension_top_n": 916762.0364162215,
+    "sections[0].effective_tension_bottom_n": 200000.0,
+    "sections[0].wall_tension_top_n": 916762.0364162215,
+    "sections[0].wall_tension_bottom_n": 200000.0,
+    "sections[0].axial_stress_top_pa": 147694124.01759157,
+    "sections[0].axial_stress_bottom_pa": 32220820.267591573,
+    "sections[0].stretch_m": 0.651865740163707,
+    "hook_load_n": 916762.0364162215,
+    "axial_stretch_m": 0.651865740163707
+   }
+  },
+  {
+   "label": "one section in fluid with 400 kN overpull and 30 MPa surface pressure (digitalmodel Archimedes hook-load case)",
+   "arguments": {
+    "sections": [
+     {
+      "od_m": 0.168275,
+      "wall_m": 0.0127,
+      "length_m": 2000,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     }
+    ],
+    "payload_n": 150000,
+    "g_m_s2": 9.80665,
+    "bore_kg_m3": 1030,
+    "annulus_kg_m3": 1250,
+    "bore_pressure_pa": 30000000.0,
+    "overpull_n": 400000
+   },
+   "expected": {
+    "sections[0].name": "S1",
+    "sections[0].depth_top_m": 0.0,
+    "sections[0].depth_bottom_m": 2000.0,
+    "sections[0].effective_tension_top_n": 1284324.7094780258,
+    "sections[0].effective_tension_bottom_n": 550000.0,
+    "sections[0].wall_tension_top_n": 1765300.9494026038,
+    "sections[0].wall_tension_bottom_n": 809618.2341809748,
+    "sections[0].axial_stress_top_pa": 284397223.0445503,
+    "sections[0].axial_stress_bottom_pa": 130432818.04455027,
+    "sections[0].stretch_m": 2.0040098603338192,
+    "hook_load_n": 1284324.7094780258,
+    "axial_stretch_m": 2.0040098603338192
+   }
+  },
+  {
+   "label": "invented three-section string in seawater-filled riser, heavier mud inside, 50 kN overpull",
+   "arguments": {
+    "sections": [
+     {
+      "od_m": 0.1683,
+      "wall_m": 0.0168,
+      "length_m": 300,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     },
+     {
+      "od_m": 0.1683,
+      "wall_m": 0.0127,
+      "length_m": 1400,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     },
+     {
+      "od_m": 0.127,
+      "wall_m": 0.0092,
+      "length_m": 600,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     }
+    ],
+    "payload_n": 250000,
+    "g_m_s2": 9.80665,
+    "bore_kg_m3": 1500,
+    "annulus_kg_m3": 1025,
+    "bore_pressure_pa": 5000000.0,
+    "overpull_n": 50000
+   },
+   "expected": {
+    "sections[0].name": "S1",
+    "sections[0].depth_top_m": 0.0,
+    "sections[0].depth_bottom_m": 300.0,
+    "sections[0].effective_tension_top_n": 1329395.672622626,
+    "sections[0].effective_tension_bottom_n": 1148929.334352964,
+    "sections[0].wall_tension_top_n": 1400647.347435216,
+    "sections[0].wall_tension_bottom_n": 1215982.864513814,
+    "sections[0].axial_stress_top_pa": 175168905.29063812,
+    "sections[0].axial_stress_bottom_pa": 152074244.5406381,
+    "sections[0].stretch_m": 0.23713271726904073,
+    "sections[1].name": "S2",
+    "sections[1].depth_top_m": 300.0,
+    "sections[1].depth_bottom_m": 1700.0,
+    "sections[1].effective_tension_top_n": 1148929.334352964,
+    "sections[1].effective_tension_bottom_n": 462617.02254250756,
+    "sections[1].wall_tension_top_n": 1232811.5776779633,
+    "sections[1].wall_tension_bottom_n": 563726.1761549695,
+    "sections[1].axial_stress_top_pa": 198579090.83291087,
+    "sections[1].axial_stress_bottom_pa": 90804007.33291087,
+    "sections[1].stretch_m": 0.9785901870341798,
+    "sections[2].name": "S3",
+    "sections[2].depth_top_m": 1700.0,
+    "sections[2].depth_bottom_m": 2300.0,
+    "sections[2].effective_tension_top_n": 462617.02254250756,
+    "sections[2].effective_tension_bottom_n": 300000.0,
+    "sections[2].wall_tension_top_n": 524103.5601675692,
+    "sections[2].wall_tension_bottom_n": 366841.2782165253,
+    "sections[2].axial_stress_top_pa": 153933845.67197388,
+    "sections[2].axial_stress_bottom_pa": 107744524.1719739,
+    "sections[2].stretch_m": 0.37924401426659093,
+    "hook_load_n": 1329395.672622626,
+    "axial_stretch_m": 1.5949669185698114
+   }
+  }
+ ],
+ "not_compared": "sections[].effective_weight_n_per_m and sections[].wall_area_m2 (one product of inputs each; digitalmodel uses them inside analyse_landing_string without returning them); warnings, method text and references: the tool's wording."
+}

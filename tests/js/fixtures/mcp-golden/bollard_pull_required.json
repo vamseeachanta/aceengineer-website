@@ -1,0 +1,169 @@
+{
+ "tool": "bollard_pull_required",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.tug.bollard_pull.required_bollard_pull at bb41176db30a370ebfc59edf892e3fd067f7672f (module SHA-256 9dd46b8597325b6ec23c3ebc4af8f6cc26143fa1b5b4360b93380a7b8879e71e); the first case regenerated 2026-12-24 at f4ca43c800b0cb9617fa952642d3eb551c9786e6 (module SHA-256 e16418196520331bab54cf37ab83b992f513fece996d325fad87543d8b46a366), where local gravity scales the wave drift in kN and every force divides by 9.80665 kN per tf (#511). All five forces come directly from Python with _t renamed to _tf and required_bp_t to required_bollard_pull_tf. The first case follows tests/tug/test_required_bollard_pull.py::test_raked_barge_bollard_pull, whose independent arithmetic gives wind 1.45106432880 + 1.19712807126, current 4.23936818383, wave drift 7.95363287239, tow force 14.84119345628 and required pull 18.55149182035 tf. The wave-only case is 1.025 x 8 x 1 / 8 = 1.025 tf. The missing-wind-area warning and the refusal wording are tool additions.",
+ "cases": [
+  {
+   "label": "barge with raked bow and deck load, g = 9.81 m/s2",
+   "arguments": {
+    "wind_parts": [
+     {
+      "area_m2": 72,
+      "shape_coefficient": 1,
+      "height_coefficient": 1
+     },
+     {
+      "area_m2": 36,
+      "shape_coefficient": 1.5,
+      "height_coefficient": 1.1
+     }
+    ],
+    "wind_speed_m_s": 18,
+    "current_speed_m_s": 1.3,
+    "bow_area_m2": 60,
+    "drag_coefficient": 0.8,
+    "beam_m": 24,
+    "hs_m": 2.4,
+    "reflection_coefficient": 0.67,
+    "tug_efficiency": 0.8,
+    "gravity_m_s2": 9.81
+   },
+   "outcome": {
+    "result": {
+     "wind_force_tf": 2.6481924000550645,
+     "current_force_tf": 4.23936818383444,
+     "wave_drift_force_tf": 7.953632872387615,
+     "tow_force_tf": 14.84119345627712,
+     "required_bollard_pull_tf": 18.5514918203464
+    },
+    "warnings": [],
+    "references": [
+     "DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
+     "DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull"
+    ]
+   }
+  },
+  {
+   "label": "same barge with default gravity",
+   "arguments": {
+    "wind_parts": [
+     {
+      "area_m2": 72,
+      "shape_coefficient": 1,
+      "height_coefficient": 1
+     },
+     {
+      "area_m2": 36,
+      "shape_coefficient": 1.5,
+      "height_coefficient": 1.1
+     }
+    ],
+    "wind_speed_m_s": 18,
+    "current_speed_m_s": 1.3,
+    "bow_area_m2": 60,
+    "drag_coefficient": 0.8,
+    "beam_m": 24,
+    "hs_m": 2.4,
+    "reflection_coefficient": 0.67,
+    "tug_efficiency": 0.8
+   },
+   "outcome": {
+    "result": {
+     "wind_force_tf": 2.6481924000550645,
+     "current_force_tf": 4.23936818383444,
+     "wave_drift_force_tf": 7.950916800000001,
+     "tow_force_tf": 14.838477383889504,
+     "required_bollard_pull_tf": 18.54809672986188
+    },
+    "warnings": [],
+    "references": [
+     "DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
+     "DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull"
+    ]
+   }
+  },
+  {
+   "label": "wave drift only on a square face",
+   "arguments": {
+    "wind_parts": [],
+    "wind_speed_m_s": 0,
+    "current_speed_m_s": 0,
+    "bow_area_m2": 10,
+    "drag_coefficient": 1,
+    "beam_m": 8,
+    "hs_m": 1,
+    "reflection_coefficient": 1,
+    "tug_efficiency": 1
+   },
+   "outcome": {
+    "result": {
+     "wind_force_tf": 0,
+     "current_force_tf": 0,
+     "wave_drift_force_tf": 1.025,
+     "tow_force_tf": 1.025,
+     "required_bollard_pull_tf": 1.025
+    },
+    "warnings": [],
+    "references": [
+     "DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
+     "DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull"
+    ]
+   }
+  },
+  {
+   "label": "wind speed without wind area",
+   "arguments": {
+    "wind_parts": [],
+    "wind_speed_m_s": 20,
+    "current_speed_m_s": 0,
+    "bow_area_m2": 10,
+    "drag_coefficient": 1,
+    "beam_m": 8,
+    "hs_m": 1,
+    "reflection_coefficient": 1,
+    "tug_efficiency": 1
+   },
+   "outcome": {
+    "result": {
+     "wind_force_tf": 0,
+     "current_force_tf": 0,
+     "wave_drift_force_tf": 1.025,
+     "tow_force_tf": 1.025,
+     "required_bollard_pull_tf": 1.025
+    },
+    "warnings": [
+     "The wind speed is above zero but no wind area is given, so the wind force is zero. Add the exposed parts to wind_parts."
+    ],
+    "references": [
+     "DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
+     "DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull"
+    ]
+   }
+  },
+  {
+   "label": "refused: zero tug efficiency",
+   "arguments": {
+    "wind_parts": [
+     {
+      "area_m2": 72,
+      "shape_coefficient": 1,
+      "height_coefficient": 1
+     },
+     {
+      "area_m2": 36,
+      "shape_coefficient": 1.5,
+      "height_coefficient": 1.1
+     }
+    ],
+    "wind_speed_m_s": 18,
+    "current_speed_m_s": 1.3,
+    "bow_area_m2": 60,
+    "drag_coefficient": 0.8,
+    "beam_m": 24,
+    "hs_m": 2.4,
+    "reflection_coefficient": 0.67,
+    "tug_efficiency": 0
+   },
+   "refused": "Input refused. tug_efficiency: must be greater than 0, received 0. Enter a value greater than 0 and at most 1."
+  }
+ ]
+}

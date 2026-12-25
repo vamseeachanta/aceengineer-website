@@ -1,0 +1,10 @@
+{
+  "name": "aceengineer",
+  "version": "1.0.0",
+  "description": "Deckhand provides read-only offshore, pipeline, mooring, fatigue, cost and production screening. See https://www.aceengineer.com/mcp/ for the tool list.",
+  "mcpServers": {
+    "aceengineer": {
+      "httpUrl": "https://www.aceengineer.com/api/mcp"
+    }
+  }
+}

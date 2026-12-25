@@ -6,7 +6,7 @@
 // digitalmodel.production_engineering.marginal_well_economics.monthly_rate.
 
 const { linearFit } = require('../numeric');
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, websiteExample } = require('./common');
 
 const DAYS_PER_YEAR = 365.25;
 const DAYS_PER_MONTH = DAYS_PER_YEAR / 12.0;
@@ -21,21 +21,18 @@ const inputSchema = {
       type: 'string',
       maxLength: 7,
       pattern: '^(19[5-9]\\d|20\\d\\d)-(0[1-9]|1[0-2])$',
-      description: 'First month of the history, YYYY-MM',
+      description: 'YYYY-MM',
     },
     monthly_oil_rate_bopd: {
       type: 'array',
       minItems: 6,
       maxItems: 480,
       items: { type: 'number', minimum: 0, maximum: 1e6 },
-      description: 'Average oil rate of each consecutive calendar month [bbl/day]; 0 for a month shut in',
+      description: 'Consecutive averages, 0 if shut in [bbl/day]',
     },
-    model: {
-      enum: ['exponential', 'harmonic'],
-      description: 'Arps model. Hyperbolic is not offered: see the tool description',
-    },
-    economic_limit_bopd: { type: 'number', exclusiveMinimum: 0, maximum: 1e5, description: 'Rate at which production stops [bbl/day]' },
-    max_forecast_months: { type: 'integer', minimum: 1, maximum: 600, description: 'Longest forecast after the history [months]' },
+    model: { enum: ['exponential', 'harmonic'] },
+    economic_limit_bopd: { type: 'number', exclusiveMinimum: 0, maximum: 1e5, description: '[bbl/day]' },
+    max_forecast_months: { type: 'integer', minimum: 1, maximum: 600, description: '[months]' },
   },
 };
 
@@ -88,19 +85,40 @@ function fit(model, months, rates) {
       ? Math.log1p((rate - reference) / reference)
       : Math.log(rate) - logReference);
     const { slope, intercept } = linearFit(times, logs);
-    const mean = logs.reduce((s, v) => s + v, 0) / logs.length;
-    let ssRes = 0;
-    let ssTot = 0;
-    logs.forEach((v, i) => {
-      ssRes += (v - (slope * times[i] + intercept)) ** 2;
-      ssTot += (v - mean) ** 2;
-    });
-    return { qi: Math.exp(logReference + intercept), d: -slope, b: 0, rSquared: 1 - ssRes / ssTot };
+    const qi = Math.exp(logReference + intercept);
+    return { qi, d: -slope, b: 0, rSquared: rateRSquared(times, values, qi, -slope, 0) };
   }
   // A common scale keeps reciprocal rates finite even for very small q.
   const reference = Math.min(...values);
   const { slope, intercept } = linearFit(times, values.map(rate => reference / rate));
-  return { qi: reference / intercept, d: slope / intercept, b: 1, rSquared: null };
+  const qi = reference / intercept;
+  const d = slope / intercept;
+  return { qi, d, b: 1, rSquared: rateRSquared(times, values, qi, d, 1) };
+}
+
+/** Arps rate t days from the fit origin, D per day (digitalmodel.marine_ops.arps.arps_rate). */
+function arpsRate(qi, d, b, days) {
+  if (d === 0) return qi;
+  const dt = d * days;
+  const x = b === 0 || b * dt === 0 ? dt : Math.log1p(b * dt) / b;
+  return qi * Math.exp(-x);
+}
+
+/**
+ * Coefficient of determination on the original rate scale:
+ * R² = 1 - sum((q - q_fit)²) / sum((q - mean q)²), over the months used in the fit.
+ * Same definition as ProductionForecast.arps_decline_analysis, so the value
+ * is comparable between the exponential and harmonic fits.
+ */
+function rateRSquared(times, rates, qi, d, b) {
+  const mean = rates.reduce((sum, q) => sum + q, 0) / rates.length;
+  let ssRes = 0;
+  let ssTot = 0;
+  rates.forEach((q, i) => {
+    ssRes += (q - arpsRate(qi, d, b, times[i])) ** 2;
+    ssTot += (q - mean) ** 2;
+  });
+  return ssTot ? 1 - ssRes / ssTot : 1.0;
 }
 
 function compute(args) {
@@ -108,10 +126,10 @@ function compute(args) {
   const months = monthsFrom(args.first_month, rates.length);
   const { qi, d: diPerDay, b, rSquared } = fit(args.model, months, rates);
   if (!(Number.isFinite(qi) && Number.isFinite(diPerDay) && qi > 0)) {
-    throw new RefusedInput('the model does not fit these rates');
+    throw new RefusedInput('the model does not fit these rates. Check that monthly_oil_rate_bopd holds positive rates in bbl/day, one per month in time order, or try another model');
   }
   if (diPerDay <= 0) {
-    throw new RefusedInput('the fitted rate does not decline, so it never reaches an economic limit');
+    throw new RefusedInput('the rate fitted to monthly_oil_rate_bopd does not decline, so it never reaches an economic limit. Give the months after the peak, in time order, or check that the rates are not reversed');
   }
 
   let produced = 0;
@@ -146,9 +164,7 @@ function compute(args) {
       nominal_decline_di_per_year: diPerDay * DAYS_PER_YEAR,
       b_exponent: b,
       r_squared: rSquared,
-      r_squared_basis: rSquared !== null
-        ? 'on the logarithm of the rates'
-        : 'not available: no r-squared is computed for this model',
+      r_squared_basis: 'on the rates (bbl/day) of the months used in the fit, against the fitted Arps rates',
       eur_bbl: produced + remaining,
       produced_in_history_bbl: produced,
       remaining_bbl: remaining,
@@ -160,6 +176,7 @@ function compute(args) {
       + 'month-by-month Arps rates from the fit, summed while the rate exceeds the economic limit. EUR is '
       + 'the history given plus that sum.',
     references: ['Arps, J.J., Analysis of Decline Curves, Trans. AIME 160, 1945'],
+    citations: [websiteExample('decline_and_eur')],
     assumptions: [
       'Each monthly rate is placed on the first day of its month; qi is the fitted rate on the first day of '
         + 'first_month.',
@@ -181,11 +198,7 @@ function compute(args) {
 module.exports = {
   name: 'decline_and_eur',
   title: 'Decline fit and EUR (Arps)',
-  description:
-    'Fit an exponential (b = 0) or harmonic (b = 1) Arps decline (Arps 1945) to monthly oil rates by a '
-    + 'least-squares straight line on ln q or 1/q, forecast month by month to an economic limit, and give the '
-    + 'estimated ultimate recovery (history given plus forecast). Hyperbolic decline is not offered. Not a '
-    + 'reserves estimate. Show the notice in the result word for word.',
+  description: 'Arps (1945) least squares on ln q or 1/q. EUR (bbl) includes history and forecast to limit or cap. ≥6 positive months. No reserves estimate.',
   inputSchema,
   crossCheck,
   compute,
@@ -204,5 +217,26 @@ module.exports = {
     model: 'exponential',
     economic_limit_bopd: 50,
     max_forecast_months: 600,
+  },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 4,
+    label: {
+      rank: 5,
+      text: 'decline',
+      intro: 'fit a production decline',
+    },
+    page: {
+      rank: 4,
+      summary:
+        'Fits exponential or harmonic decline to monthly average oil rates in bbl/day. Estimated '
+        + 'ultimate recovery (EUR) includes production in the supplied history and forecast production '
+        + 'up to the economic limit or forecast horizon. This is a screening forecast.',
+      basis: 'Arps, Trans. AIME 160 (1945)',
+      example:
+        'Fit an exponential decline to these monthly average oil rates (bbl/day) starting in January '
+        + '2020. Estimate EUR to an economic limit of 50 bbl/day with a 600-month forecast cap. The '
+        + 'rates are 1000, 970, 941, 913, 885, 859, 833, 808, 784, 760, 737 and 715.',
+    },
   },
 };

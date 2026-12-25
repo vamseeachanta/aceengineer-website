@@ -47,6 +47,7 @@ rootPath: "../"
 
     <include src="partials/head-common.html"></include>
     <script src="{{ rootPath }}assets/js/plotly-2.32.0.min.js"></script>
+    <script src="{{ rootPath }}assets/js/calculator-inputs.js"></script>
     <script src="{{ rootPath }}assets/js/npv-calculator-engine.js"></script>
 
     <!-- JSON-LD Structured Data -->
@@ -80,7 +81,7 @@ rootPath: "../"
             margin-bottom: 20px;
             color: #333;
             font-size: 1.3em;
-            border-bottom: 2px solid #e95420;
+            border-bottom: 2px solid var(--navy);
             padding-bottom: 10px;
         }
         .form-group label {
@@ -94,12 +95,12 @@ rootPath: "../"
             padding: 10px 12px;
         }
         .form-control:focus {
-            border-color: #e95420;
-            box-shadow: 0 0 0 2px rgba(233, 84, 32, 0.1);
+            border-color: var(--navy);
+            box-shadow: 0 0 0 2px var(--tint);
         }
         .btn-calculate {
-            background-color: #e95420;
-            border-color: #e95420;
+            background-color: var(--navy);
+            border-color: var(--navy);
             color: white;
             padding: 12px 30px;
             font-size: 1.1em;
@@ -108,8 +109,8 @@ rootPath: "../"
             margin-top: 10px;
         }
         .btn-calculate:hover {
-            background-color: #c44117;
-            border-color: #c44117;
+            background-color: var(--navy-deep);
+            border-color: var(--navy-deep);
             color: white;
         }
         .result-card {
@@ -201,14 +202,14 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
     <main id="main">
 
     <!-- Hero Section -->
-    <section class="hero-section" style="padding: 50px 0;">
+    <section class="hero-section calculator-hero">
         <div class="container">
             <div class="row">
                 <div class="col-md-10 col-md-offset-1 text-center">
@@ -342,7 +343,7 @@ rootPath: "../"
                         <div class="row">
                             <div class="col-md-6">
                                 <p><strong>Production Decline:</strong></p>
-                                <p style="font-size: 1.2em; font-family: monospace; background: #fff; padding: 15px; border-radius: 4px;">
+                                <p class="calculator-equation">
                                     Q(t) = Q<sub>0</sub> × (1 - D)<sup>t</sup>
                                 </p>
                                 <p class="text-muted">
@@ -355,7 +356,7 @@ rootPath: "../"
                             </div>
                             <div class="col-md-6">
                                 <p><strong>Net Present Value:</strong></p>
-                                <p style="font-size: 1.2em; font-family: monospace; background: #fff; padding: 15px; border-radius: 4px;">
+                                <p class="calculator-equation">
                                     NPV = Σ [CF<sub>t</sub> / (1 + r)<sup>t</sup>]
                                 </p>
                                 <p class="text-muted">
@@ -370,7 +371,7 @@ rootPath: "../"
                         <div class="row" style="margin-top: 20px;">
                             <div class="col-md-6">
                                 <p><strong>Revenue Calculation:</strong></p>
-                                <p style="font-size: 1.2em; font-family: monospace; background: #fff; padding: 15px; border-radius: 4px;">
+                                <p class="calculator-equation">
                                     R<sub>t</sub> = Q(t) × P<sub>t</sub> × 365 × (1 - Royalty)
                                 </p>
                                 <p class="text-muted">
@@ -382,7 +383,7 @@ rootPath: "../"
                             </div>
                             <div class="col-md-6">
                                 <p><strong>Internal Rate of Return:</strong></p>
-                                <p style="font-size: 1.2em; font-family: monospace; background: #fff; padding: 15px; border-radius: 4px;">
+                                <p class="calculator-equation">
                                     NPV = 0 when r = IRR
                                 </p>
                                 <p class="text-muted">
@@ -413,7 +414,7 @@ rootPath: "../"
                     Our field development analysis includes reservoir simulation integration, probabilistic
                     economics, multi-phase development planning, and automated BSEE data integration.
                 </p>
-                <a href="../contact.html?vertical=energy" class="btn btn-primary btn-lg" style="background-color: #e95420; border-color: #e95420;" onclick="if(typeof gtag!=='undefined'){gtag('event','cta_click',{'event_category':'conversion','cta_text':'Discuss Your Project','cta_location':'calculator_bottom','page_type':'calculator','calculator_name':'npv_field_development'})}">
+                <a href="../contact.html?vertical=energy" class="btn btn-primary btn-lg" onclick="if(typeof gtag!=='undefined'){gtag('event','cta_click',{'event_category':'conversion','cta_text':'Discuss Your Project','cta_location':'calculator_bottom','page_type':'calculator','calculator_name':'npv_field_development'})}">
                     Discuss Your Project
                 </a>
                 <a href="../case-studies/bsee-field-economics.html" class="btn btn-default btn-lg">
@@ -438,34 +439,55 @@ rootPath: "../"
             });
         });
 
+        // No MCP tool or engine guard covers this model, so each input is held to the range
+        // that its own field already declares (the min and max attributes of the input).
+        const DOLLAR_HINT = 'If it is in dollars, divide by 1,000,000.';
+        // Physical bounds only: no MCP tool or engine guard sets limits for these inputs, and the
+        // fields' min/max attributes are typical ranges, not limits of the method. A CAPEX or OPEX of a
+        // million $M or more can only be a value entered in dollars.
+        const NPV_INPUTS = [
+            { id: 'initial_rate', label: 'Initial Production Rate', unit: 'bbl/day', minExclusive: 0 },
+            { id: 'decline_rate', label: 'Annual Decline Rate', unit: '%/year', min: 0, maxExclusive: 100 },
+            { id: 'project_years', label: 'Project Duration', unit: 'years', min: 1, integer: true },
+            { id: 'oil_price', label: 'Oil Price', unit: '$/bbl', minExclusive: 0 },
+            { id: 'price_escalation', label: 'Price Escalation', unit: '%/year', min: 0 },
+            { id: 'capex', label: 'Total CAPEX', unit: '$M', minExclusive: 0, max: DOLLARS_PER_MILLION, hint: DOLLAR_HINT },
+            { id: 'opex', label: 'Annual OPEX', unit: '$M', min: 0, max: DOLLARS_PER_MILLION, hint: DOLLAR_HINT },
+            { id: 'opex_escalation', label: 'OPEX Escalation', unit: '%/year', min: 0 },
+            { id: 'discount_rate', label: 'Discount Rate', unit: '%', min: 0 },
+            { id: 'tax_rate', label: 'Tax Rate', unit: '%', min: 0, maxExclusive: 100 },
+            { id: 'royalty_rate', label: 'Royalty Rate', unit: '%', min: 0, maxExclusive: 100 }
+        ];
+        const NPV_BOX = { boxId: 'npvInputRefusal', before: 'results-card', specs: NPV_INPUTS };
+
+        // No result, verdict or chart may stand beside an input it was not computed from.
+        function clearNPVResults() {
+            CalcInputs.clear({ hideIds: ['results-card'], chartIds: ['cashflow-chart'] });
+            document.getElementById('result-content').replaceChildren();
+        }
+        CalcInputs.watch(NPV_INPUTS, clearNPVResults);
+
         // Calculate NPV and economics
         function calculateNPV() {
-            // Get input values
-            const initialRate = parseFloat(document.getElementById('initial_rate').value);
-            const declineRate = parseFloat(document.getElementById('decline_rate').value) / 100;
-            const projectYears = parseInt(document.getElementById('project_years').value);
-            const oilPrice = parseFloat(document.getElementById('oil_price').value);
-            const priceEscalation = parseFloat(document.getElementById('price_escalation').value) / 100;
-            const capex = parseFloat(document.getElementById('capex').value);
-            const opex = parseFloat(document.getElementById('opex').value);
-            const opexEscalation = parseFloat(document.getElementById('opex_escalation').value) / 100;
-            const discountRate = parseFloat(document.getElementById('discount_rate').value) / 100;
-            const taxRate = parseFloat(document.getElementById('tax_rate').value) / 100;
-            const royaltyRate = parseFloat(document.getElementById('royalty_rate').value) / 100;
-
-            const inputs = [
-                initialRate, declineRate, projectYears, oilPrice, priceEscalation,
-                capex, opex, opexEscalation, discountRate, taxRate, royaltyRate
-            ];
-            if (!inputs.every(Number.isFinite) || projectYears < 1) {
-                const resultContent = document.getElementById('result-content');
-                const errorMessage = document.createElement('p');
-                errorMessage.className = 'danger-text';
-                errorMessage.textContent = 'Please enter a valid number in every field.';
-                resultContent.replaceChildren(errorMessage);
-                document.getElementById('results-card').style.display = 'block';
+            const read = CalcInputs.read(NPV_INPUTS);
+            if (read.errors.length) {
+                clearNPVResults();
+                CalcInputs.refuse(read.errors, NPV_BOX);
                 return;
             }
+            CalcInputs.accept(NPV_BOX);
+            const v = read.values;
+            const initialRate = v.initial_rate;
+            const declineRate = v.decline_rate / 100;
+            const projectYears = v.project_years;
+            const oilPrice = v.oil_price;
+            const priceEscalation = v.price_escalation / 100;
+            const capex = v.capex;
+            const opex = v.opex;
+            const opexEscalation = v.opex_escalation / 100;
+            const discountRate = v.discount_rate / 100;
+            const taxRate = v.tax_rate / 100;
+            const royaltyRate = v.royalty_rate / 100;
 
             // EVERYTHING BELOW THIS LINE IS IN $M.
             //
@@ -555,6 +577,8 @@ rootPath: "../"
             return 'Not calculable (did not converge)';
         }
 
+        // An NPV that rounds to 0.0 gets more digits, so that its sign, and with it VIABLE or
+        // NOT VIABLE, can be read from the number.
         // Display results
         function displayResults(npv, irrResult, payback, profitRatio, discountRate) {
             const npvClass = npv >= 0 ? 'positive' : 'negative';
@@ -564,7 +588,7 @@ rootPath: "../"
             const resultContent = document.getElementById('result-content');
             const resultValue = document.createElement('div');
             resultValue.className = 'result-value ' + npvClass;
-            resultValue.textContent = '$' + formatMoney(npv) + ' M';
+            resultValue.textContent = '$' + CalcInputs.nonZeroText(npv, formatMoney(npv), 5) + ' M';
 
             const resultLabel = document.createElement('div');
             resultLabel.className = 'result-label';

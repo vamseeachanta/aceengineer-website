@@ -60,6 +60,7 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `tank_sloshing_period` | API STD 650, 11th edition, 2007 | Follows API STD 650 11th edition, 2007. A later edition (14th edition, August 2025) exists and was not checked. |
 | `bollard_pull_required` | DNV-RP-H103, 2011-04, and DNV-OS-C301, 2012 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `box_hydro_coefficients` | DNV-RP-H103, 2011-04 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `buried_pipe_cover_screen` | DNV-RP-F109, 2010-10 (in `references`) | The edition was not established. Do not cite a clause from this result without checking it. |
 | `lateral_pile_response` | API RP 2A-WSD, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `mudmat_bearing_capacity` | DNV-RP-C212, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `mudmat_vhm_capacity` | DNV-RP-C212, no edition, and API RP 2GEO, 2011 | The edition was not established. Do not cite a clause from this result without checking it. |

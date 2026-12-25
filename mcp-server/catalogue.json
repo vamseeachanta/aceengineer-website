@@ -1653,7 +1653,7 @@
       "name": "buried_pipe_cover_screen",
       "title": "Buried pipe cover screen",
       "domain": "subsea",
-      "purpose": "Pipe cover: quantities, overburden, liquefied-backfill flotation, download margin. No uplift shear term.",
+      "purpose": "Pipe cover: quantities, overburden, liquefied-backfill flotation, F109 vertical stability, download margin. No uplift shear term.",
       "inputs": [
         {
           "name": "pipe_outer_diameter_m",
@@ -1727,7 +1727,8 @@
       ],
       "method_references": [
         "Trapezoidal trench and circular segment areas, closed form",
-        "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)"
+        "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
+        "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
       ],
       "status": "live",
       "version": "1.0.0",

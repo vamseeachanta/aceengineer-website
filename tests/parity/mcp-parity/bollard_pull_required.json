@@ -3,10 +3,10 @@
  "not_compared": "Outputs computed only by the Node tool: the missing-wind-area warning.",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "bb41176db30a370ebfc59edf892e3fd067f7672f",
+  "commit": "f4ca43c800b0cb9617fa952642d3eb551c9786e6",
   "commit_is_origin_main": true,
-  "generated": "2026-12-19",
-  "python": "3.12.16"
+  "generated": "2026-12-24",
+  "python": "3.12.3"
  },
  "ported_from": [
   "digitalmodel.tug.bollard_pull.required_bollard_pull"
@@ -65,11 +65,11 @@
     "gravity_m_s2": 9.81
    },
    "expected": {
-    "wind_force_tf": 2.647288073394495,
-    "current_force_tf": 4.237920489296636,
-    "wave_drift_force_tf": 7.950916800000001,
-    "tow_force_tf": 14.836125362691131,
-    "required_bollard_pull_tf": 18.54515670336391
+    "wind_force_tf": 2.6481924000550645,
+    "current_force_tf": 4.23936818383444,
+    "wave_drift_force_tf": 7.953632872387615,
+    "tow_force_tf": 14.84119345627712,
+    "required_bollard_pull_tf": 18.5514918203464
    }
   },
   {

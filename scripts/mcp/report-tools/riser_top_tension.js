@@ -4,7 +4,7 @@
 module.exports = {
   labels: {
     riser_type: ['Riser type'],
-    submerged_weight_kn: ['Riser weight in water above the slip ring', 'W_s', 'kN'],
+    submerged_weight_kn: ['Riser weight in water below the slip ring, to the point of consideration', 'W_s', 'kN'],
     buoyancy_kn: ['Net buoyancy lift', 'B_n', 'kN'],
     buoyancy_uplift_kn: ['Net buoyancy lift', 'B_n', 'kN'],
     bore_area_m2: ['Bore area', 'A_i', 'm²'],

@@ -4,7 +4,7 @@
 
 Prompt:
 
-> An invented marine drilling riser weighs 4,000 kN in water above the slip ring, and its buoyancy lifts 2,500 kN net. The bore area is 0.19 square metres, full of 14 kN per cubic metre mud over a column of 1,520 m, against 1,500 m of seawater at 10.05 kN per cubic metre. The rig has 6 tensioners at an efficiency of 0.9 and a fleet-angle factor of 1.02, and 1 unit is lost. Use a weight tolerance factor of 1.05 and a buoyancy factor of 0.96. Give the minimum top tension and each part of it.
+> An invented marine drilling riser weighs 4,000 kN in water below the slip ring, down to the lower marine riser package, and its buoyancy lifts 2,500 kN net. The bore area is 0.19 square metres, full of 14 kN per cubic metre mud over a column of 1,520 m, against 1,500 m of seawater at 10.05 kN per cubic metre. The rig has 6 tensioners at an efficiency of 0.9 and a fleet-angle factor of 1.02, and 1 unit is lost. Use a weight tolerance factor of 1.05 and a buoyancy factor of 0.96. Give the minimum top tension and each part of it.
 
 Arguments:
 

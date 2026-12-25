@@ -212,7 +212,7 @@ body {
 }
     </style>
 </head>
-<body>
+<body class="theme-page">
 <include src="partials/nav.html"></include>
 
 <main id="main">
@@ -366,12 +366,11 @@ body {
     </div>
 
     <div class="section demo-media">
-        <figure style="margin: 0; text-align: center;">
+        <figure>
             <img src="{{ rootPath }}assets/img/demos/demo_comparison_matrix.gif"
                  alt="Composite walkthrough of the five overnight engineering demos shipped to date — freespan VIV, wall thickness, mudmat installation, shallow pipelay, and jumper installation"
-                 style="max-width: 100%; height: auto; border: 1px solid var(--clr-border); border-radius: 8px;"
                  loading="lazy" />
-            <figcaption style="font-size: 0.85rem; color: var(--clr-muted); margin-top: 0.75rem;">
+            <figcaption>
                 Composite of the five shipped overnight runs. The mooring screening above will be replaced with a per-prospect parametric run on submission of vessel and station-keeping data, following the same procedure used for the other demos.
             </figcaption>
         </figure>
@@ -380,9 +379,7 @@ body {
     <div class="cta-block">
         <p style="margin-bottom: 1rem; font-weight: 600; color: var(--clr-primary);">Reviewing ACE for early-stage mooring or station-keeping work? Start with the one-page capability summary.</p>
         <a href="{{ rootPath }}assets/capability-summary-v1.pdf"
-           class="btn btn-info btn-lg"
-           download
-           style="display: inline-block; background: var(--clr-secondary); color: white; padding: 0.85rem 2rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 1rem;">
+           class="btn btn-info btn-lg btn-download" download>
             Download Capability Summary (PDF, 1 page)
         </a>
     </div>

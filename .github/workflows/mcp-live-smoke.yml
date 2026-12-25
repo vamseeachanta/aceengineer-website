@@ -1,0 +1,121 @@
+name: MCP live check
+
+# Runs the smoke test against the live MCP server every 6 hours and on demand,
+# keeps the result as the artifact mcp-status, opens one issue when the check
+# starts to fail and closes it when the check passes again. The open issue is the
+# only stored state: nothing is committed and the /mcp page does not change.
+# On a pull request that changes these files it runs the check but writes no issue.
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/mcp-live-status.js
+      - .github/workflows/mcp-live-smoke.yml
+
+# One run at a time, so two runs cannot both open an issue.
+concurrency:
+  group: mcp-live-smoke-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  check:
+    name: Live MCP check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      action: ${{ steps.status.outputs.action }}
+      issue: ${{ steps.status.outputs.issue }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+
+      # A second try after 3 minutes separates a deployment in progress or a short
+      # network fault from a real failure.
+      - name: Run smoke test
+        id: smoke
+        run: |
+          set +e
+          npm run --silent mcp:smoke > smoke.txt 2>&1
+          code=$?
+          if [ "$code" -ne 0 ] && [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            cat smoke.txt
+            echo "First try failed with exit code $code. Trying again in 3 minutes."
+            sleep 180
+            npm run --silent mcp:smoke > smoke.txt 2>&1
+            code=$?
+          fi
+          cat smoke.txt
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Write status file and decide on the issue
+        id: status
+        env:
+          GH_TOKEN: ${{ github.event_name != 'pull_request' && github.token || '' }}
+          GH_REPO: ${{ github.repository }}
+          CODE: ${{ steps.smoke.outputs.code }}
+        run: |
+          set -euo pipefail
+          echo '[]' > issues.json
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            gh issue list --state open --limit 1000 --json number,title,author > issues.json
+          fi
+          node scripts/mcp-live-status.js --output smoke.txt --exit-code "$CODE" \
+            --issues issues.json --out mcp-status.json --issue-body issue.md | tee -a "$GITHUB_OUTPUT"
+          node -p "require('./scripts/mcp-live-status.js').ISSUE_TITLE" > title.txt
+          cat mcp-status.json
+
+      - name: Upload status file
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: mcp-status
+          path: |
+            mcp-status.json
+            issue.md
+            title.txt
+          retention-days: 90
+          if-no-files-found: error
+
+      # The run is red while the server fails.
+      - name: Report the result
+        env:
+          STATUS: ${{ steps.status.outputs.status }}
+        run: test "$STATUS" = pass
+
+  report:
+    timeout-minutes: 10
+    if: always() && github.event_name != 'pull_request' && (needs.check.outputs.action == 'open' || needs.check.outputs.action == 'close')
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: mcp-status
+      - name: Update the status issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ needs.check.outputs.issue }}
+          ACTION: ${{ needs.check.outputs.action }}
+        run: |
+          if [ "$ACTION" = open ]; then
+            gh issue create --title "$(cat title.txt)" --body-file issue.md
+          else
+            gh issue close "$ISSUE" --comment "The live check passes again."
+          fi

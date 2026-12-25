@@ -35,32 +35,98 @@ test.each(['exponential', 'harmonic'])('a nearly flat rising history cannot prod
   expect(() => decline.compute({ ...decline.example, model, monthly_oil_rate_bopd: rates })).toThrow(/does not decline/);
 });
 
-test('a nearly flat exponential decline has a finite log-space R squared between zero and one', () => {
+test('a nearly flat exponential decline still returns a finite R squared no greater than one', () => {
+  // The two rate levels differ by one unit in the last place. R squared is on the
+  // rate scale (as digitalmodel), so its value here is set by rounding in the fitted
+  // rates and is not meaningful; the check is only that it stays a finite number.
   const rates = Array.from({ length: 12 }, (_, i) => i < 6 ? 900000 : 900000 - 2 ** -33);
   const { result } = decline.compute({ ...decline.example, monthly_oil_rate_bopd: rates });
-  // Squared Pearson correlation of the 12 calendar-day offsets with a binary
-  // six-low/six-high step, from Python statistics.correlation.
-  expect(result.r_squared).toBeCloseTo(0.7557508588049447, 12);
+  expect(Number.isFinite(result.r_squared)).toBe(true);
+  expect(result.r_squared).toBeLessThanOrEqual(1);
 });
 
-test('a code with no records for the requested years has unknown volumes', () => {
-  const { result } = bsee.compute({ lookup_by: 'lease', code: 'G35662', first_year: 2020, last_year: 2021 });
+test('R squared is on the rate scale for both models', () => {
+  // q = 1000, 900, 800, 700, 600, 500 on the first of each month from 2021-01.
+  // Independent check: the exponential fit gives the rates below, and
+  // R squared = 1 - SS_res / SS_tot is evaluated against the measured rates.
+  const rates = [1000, 900, 800, 700, 600, 500];
+  for (const model of ['exponential', 'harmonic']) {
+    const { result } = decline.compute({ ...decline.example, first_month: '2021-01', model, monthly_oil_rate_bopd: rates });
+    const days = [0, 31, 59, 90, 120, 151];
+    const d = result.nominal_decline_di_per_year / 365.25;
+    const fitted = days.map(t => (model === 'exponential'
+      ? result.initial_rate_qi_bopd * Math.exp(-d * t)
+      : result.initial_rate_qi_bopd / (1 + d * t)));
+    const mean = rates.reduce((s, q) => s + q, 0) / rates.length;
+    const ssRes = rates.reduce((s, q, i) => s + (q - fitted[i]) ** 2, 0);
+    const ssTot = rates.reduce((s, q) => s + (q - mean) ** 2, 0);
+    expect(result.r_squared).toBeCloseTo(1 - ssRes / ssTot, 12);
+    expect(result.r_squared_basis).toMatch(/^on the rates/);
+  }
+});
+
+test('a code with no record for the requested years has unknown volumes', () => {
+  const { result, warnings } = bsee.compute({ lookup_by: 'lease', code: 'G35662', first_year: 2005, last_year: 2006 });
   const volumes = { oil_bbl: null, gas_mcf: null, water_bbl: null };
   expect(result.total).toEqual(volumes);
-  expect(result.annual_production).toEqual([2020, 2021].map(year => ({ year, ...volumes, months_covered: 12 })));
+  expect(result.annual_production)
+    .toEqual([2005, 2006].map(year => ({ year, ...volumes, record_status: 'no_record', months_covered: 12 })));
+  expect(result.source).not.toHaveProperty('zero_record_files');
+  expect(warnings).toEqual([
+    'No record for this code in 2005, 2006 in the BSEE files retrieved 2026-11-25 and 2026-12-19. '
+      + 'Null means no record, not zero production. Totals cover only years with records.',
+  ]);
+});
+
+// The independent check counted 33 OGOR-A records for field WR627 in 2015, all zero. The server said "no records".
+test('a year whose records are all zero is reported as zero, with the record count and the retrieval date', () => {
+  const { result, warnings } = bsee.compute({ lookup_by: 'field', code: 'WR627', first_year: 2015, last_year: 2016 });
+  expect(result.annual_production).toEqual([
+    { year: 2015, oil_bbl: 0, gas_mcf: 0, water_bbl: 0, record_status: 'zero_reported', months_covered: 12 },
+    { year: 2016, oil_bbl: 3665204, gas_mcf: 364348, water_bbl: 18829, record_status: 'volumes_reported', months_covered: 12 },
+  ]);
+  expect(result.total).toEqual({ oil_bbl: 3665204, gas_mcf: 364348, water_bbl: 18829 });
+  expect(result.source.zero_record_files).toEqual([expect.objectContaining({
+    year: 2015, source_url: 'https://www.data.bsee.gov/Production/Files/ogora2015delimit.zip', retrieved_utc: '2026-12-19T18:34:07Z',
+  })]);
+  expect(warnings).toEqual([
+    'BSEE has 33 monthly records for this code in 2015, all with zero oil, gas and water (file retrieved 2026-12-19). '
+      + 'This is reported zero production, not missing data.',
+  ]);
+});
+
+test('a lease that only ever reported zero is found, not refused', () => {
+  const { result } = bsee.compute({ lookup_by: 'lease', code: 'G20361', first_year: 2007, last_year: 2007 });
+  expect(result.annual_production[0]).toMatchObject({ oil_bbl: 0, record_status: 'zero_reported' });
+});
+
+test('an altered zero-production table raises', () => {
+  jest.isolateModules(() => {
+    const lookup = require('../../mcp-server/tools/bsee-lookup');
+    const original = fs.readFileSync;
+    const read = jest.spyOn(fs, 'readFileSync')
+      .mockImplementation((file, ...rest) => (String(file).endsWith('bsee_zero_production.csv') ? 'changed' : original(file, ...rest)));
+    try {
+      expect(() => lookup.loadTable()).toThrow(/zero-production table does not match its recorded sha256/);
+    } finally {
+      read.mockRestore();
+    }
+  });
 });
 
 test('reported zeros stay numeric and partial-year coverage belongs to the source file', () => {
   const { result } = bsee.compute({ lookup_by: 'lease', code: '00067', first_year: 2026, last_year: 2026 });
   expect(result.annual_production[0]).toEqual({
-    year: 2026, oil_bbl: 14827, gas_mcf: 29011, water_bbl: 0, months_covered: 9,
+    year: 2026, oil_bbl: 14827, gas_mcf: 29011, water_bbl: 0, record_status: 'volumes_reported', months_covered: 9,
   });
 });
 
 test('mixed BSEE coverage names the missing years and sums only the reported years', () => {
-  const { result, warnings } = bsee.compute({ lookup_by: 'lease', code: 'G35662', first_year: 2020, last_year: 2022 });
+  const { result, warnings } = bsee.compute({ lookup_by: 'lease', code: 'G35662', first_year: 2016, last_year: 2022 });
+  expect(result.annual_production.map(row => row.record_status))
+    .toEqual(['no_record', ...Array(5).fill('zero_reported'), 'volumes_reported']);
   expect(result.total).toEqual({ oil_bbl: 5707181, gas_mcf: 3952799, water_bbl: 123305 });
-  expect(warnings).toContain('No records for this code in 2020, 2021. Totals cover only years with records.');
+  expect(warnings).toContainEqual(expect.stringMatching(/^No record for this code in 2016 in the BSEE files/));
 });
 
 test.each([

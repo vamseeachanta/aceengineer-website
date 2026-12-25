@@ -1,0 +1,481 @@
+{
+ "tool": "mudmat_bearing_capacity",
+ "not_compared": "Outputs computed only by the Node tool: the two utilisations and the governing check.",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "5f209c11fb7975d1d98811203e86c48f1b913d36",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-19",
+  "python": "3.12.16"
+ },
+ "ported_from": [
+  "digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity"
+ ],
+ "outputs": {
+  "vertical_capacity_kn": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sliding_capacity_kn": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "ultimate_bearing_pressure_kpa": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "effective_width_m": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "effective_length_m": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "effective_area_m2": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bearing_factors.nc": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bearing_factors.nq": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bearing_factors.ngamma": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "shape_factors.sc": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "shape_factors.sq": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "shape_factors.sgamma": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "depth_factors.dc": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "depth_factors.dq": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "depth_factors.dgamma": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "inclination_factors.ic": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "inclination_factors.iq": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "inclination_factors.igamma": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "undrained clay with horizontal load and moment",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 100,
+    "moment_knm": 200
+   },
+   "expected": {
+    "vertical_capacity_kn": 1575.0469108865736,
+    "sliding_capacity_kn": 280,
+    "ultimate_bearing_pressure_kpa": 56.2516753888062,
+    "effective_width_m": 3.5,
+    "effective_length_m": 8,
+    "effective_area_m2": 28,
+    "bearing_factors.nc": 5.141592653589793,
+    "bearing_factors.nq": 1,
+    "bearing_factors.ngamma": 0,
+    "shape_factors.sc": 1.0875,
+    "shape_factors.sq": 1,
+    "shape_factors.sgamma": 1,
+    "depth_factors.dc": 1.0571428571428572,
+    "depth_factors.dq": 1,
+    "depth_factors.dgamma": 1,
+    "inclination_factors.ic": 0.9008918628686365,
+    "inclination_factors.iq": 1,
+    "inclination_factors.igamma": 1
+   }
+  },
+  {
+   "label": "drained sand with cohesion, digitalmodel hand calculation",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 1,
+    "condition": "drained",
+    "submerged_unit_weight_kn_m3": 9,
+    "friction_angle_deg": 30,
+    "effective_cohesion_kpa": 5,
+    "vertical_load_kn": 2000,
+    "horizontal_load_kn": 300
+   },
+   "expected": {
+    "vertical_capacity_kn": 14195.047688224133,
+    "sliding_capacity_kn": 1314.7005383792514,
+    "ultimate_bearing_pressure_kpa": 443.59524025700415,
+    "effective_width_m": 4,
+    "effective_length_m": 8,
+    "effective_area_m2": 32,
+    "bearing_factors.nc": 30.139627791519086,
+    "bearing_factors.nq": 18.401122218708668,
+    "bearing_factors.ngamma": 15.069813895759541,
+    "shape_factors.sc": 1.305264589629181,
+    "shape_factors.sq": 1.2886751345948129,
+    "shape_factors.sgamma": 0.8,
+    "depth_factors.dc": 1.0763161474072953,
+    "depth_factors.dq": 1.0721687836487033,
+    "depth_factors.dgamma": 1,
+    "inclination_factors.ic": 0.6946711948296502,
+    "inclination_factors.iq": 0.7112641396262408,
+    "inclination_factors.igamma": 0.6164525359496442
+   }
+  },
+  {
+   "label": "NAVFAC SP-2209-OCN Section 4.4 Problem 1 inputs",
+   "arguments": {
+    "width_b_m": 3.9624,
+    "length_l_m": 3.9624,
+    "embedment_depth_m": 0.39624000000000004,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 4.398448972605148,
+    "vertical_load_kn": 300.254958,
+    "moment_knm": 141.43892788469762,
+    "undrained_shear_strength_kpa": 17.18901291497027,
+    "horizontal_load_kn": 88.964432
+   },
+   "expected": {
+    "vertical_capacity_kn": 1145.5240438313542,
+    "sliding_capacity_kn": 205.71012458648576,
+    "ultimate_bearing_pressure_kpa": 95.71929249183728,
+    "effective_width_m": 3.020274488888889,
+    "effective_length_m": 3.9624,
+    "effective_area_m2": 11.967535634773334,
+    "bearing_factors.nc": 5.141592653589793,
+    "bearing_factors.nq": 1,
+    "bearing_factors.ngamma": 0,
+    "shape_factors.sc": 1.1524467236467237,
+    "shape_factors.sq": 1,
+    "shape_factors.sgamma": 1,
+    "depth_factors.dc": 1.052477349520079,
+    "depth_factors.dq": 1,
+    "depth_factors.dgamma": 1,
+    "inclination_factors.ic": 0.876671363107117,
+    "inclination_factors.iq": 1,
+    "inclination_factors.igamma": 1
+   }
+  },
+  {
+   "label": "base slides",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 330
+   },
+   "expected": {
+    "vertical_capacity_kn": 0,
+    "sliding_capacity_kn": 320,
+    "ultimate_bearing_pressure_kpa": 0,
+    "effective_width_m": 4,
+    "effective_length_m": 8,
+    "effective_area_m2": 32,
+    "bearing_factors.nc": 5.141592653589793,
+    "bearing_factors.nq": 1,
+    "bearing_factors.ngamma": 0,
+    "shape_factors.sc": 1.1,
+    "shape_factors.sq": 1,
+    "shape_factors.sgamma": 1,
+    "depth_factors.dc": 1.05,
+    "depth_factors.dq": 1,
+    "depth_factors.dgamma": 1,
+    "inclination_factors.ic": 0,
+    "inclination_factors.iq": 0,
+    "inclination_factors.igamma": 0
+   }
+  },
+  {
+   "label": "vertical load above capacity",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 3000
+   },
+   "expected": {
+    "vertical_capacity_kn": 1996.3326447667878,
+    "sliding_capacity_kn": 320,
+    "ultimate_bearing_pressure_kpa": 62.38539514896212,
+    "effective_width_m": 4,
+    "effective_length_m": 8,
+    "effective_area_m2": 32,
+    "bearing_factors.nc": 5.141592653589793,
+    "bearing_factors.nq": 1,
+    "bearing_factors.ngamma": 0,
+    "shape_factors.sc": 1.1,
+    "shape_factors.sq": 1,
+    "shape_factors.sgamma": 1,
+    "depth_factors.dc": 1.05,
+    "depth_factors.dq": 1,
+    "depth_factors.dgamma": 1,
+    "inclination_factors.ic": 1,
+    "inclination_factors.iq": 1,
+    "inclination_factors.igamma": 1
+   }
+  },
+  {
+   "label": "eccentricity along the length",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 100,
+    "moment_knm": -900,
+    "eccentricity_axis": "L"
+   },
+   "expected": {
+    "vertical_capacity_kn": 1307.9252846501727,
+    "sliding_capacity_kn": 230,
+    "ultimate_bearing_pressure_kpa": 56.866316723920555,
+    "effective_width_m": 4,
+    "effective_length_m": 5.75,
+    "effective_area_m2": 23,
+    "bearing_factors.nc": 5.141592653589793,
+    "bearing_factors.nq": 1,
+    "bearing_factors.ngamma": 0,
+    "shape_factors.sc": 1.1391304347826088,
+    "shape_factors.sq": 1,
+    "shape_factors.sgamma": 1,
+    "depth_factors.dc": 1.05,
+    "depth_factors.dq": 1,
+    "depth_factors.dgamma": 1,
+    "inclination_factors.ic": 0.8759047057780562,
+    "inclination_factors.iq": 1,
+    "inclination_factors.igamma": 1
+   }
+  },
+  {
+   "label": "width stays shorter axis after eccentricity swap",
+   "arguments": {
+    "width_b_m": 7.5,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 100,
+    "moment_knm": 1200,
+    "eccentricity_axis": "L"
+   },
+   "expected": {
+    "vertical_capacity_kn": 2221.8542907557335,
+    "sliding_capacity_kn": 375,
+    "ultimate_bearing_pressure_kpa": 59.24944775348623,
+    "effective_width_m": 7.5,
+    "effective_length_m": 5,
+    "effective_area_m2": 37.5,
+    "bearing_factors.nc": 5.141592653589793,
+    "bearing_factors.nq": 1,
+    "bearing_factors.ngamma": 0,
+    "shape_factors.sc": 1.1333333333333333,
+    "shape_factors.sq": 1,
+    "shape_factors.sgamma": 1,
+    "depth_factors.dc": 1.04,
+    "depth_factors.dq": 1,
+    "depth_factors.dgamma": 1,
+    "inclination_factors.ic": 0.9281744192888377,
+    "inclination_factors.iq": 1,
+    "inclination_factors.igamma": 1
+   }
+  },
+  {
+   "label": "drained, smoother base, surface mat",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0,
+    "condition": "drained",
+    "submerged_unit_weight_kn_m3": 9,
+    "friction_angle_deg": 30,
+    "vertical_load_kn": 2000,
+    "horizontal_load_kn": 300,
+    "interface_friction_angle_deg": 20,
+    "moment_knm": 500
+   },
+   "expected": {
+    "vertical_capacity_kn": 3148.586315979237,
+    "sliding_capacity_kn": 727.9404685324047,
+    "ultimate_bearing_pressure_kpa": 112.44951128497276,
+    "effective_width_m": 3.5,
+    "effective_length_m": 8,
+    "effective_area_m2": 28,
+    "bearing_factors.nc": 30.139627791519086,
+    "bearing_factors.nq": 18.401122218708668,
+    "bearing_factors.ngamma": 15.069813895759541,
+    "shape_factors.sc": 1.2671065159255335,
+    "shape_factors.sq": 1.2525907427704612,
+    "shape_factors.sgamma": 0.825,
+    "depth_factors.dc": 1,
+    "depth_factors.dq": 1,
+    "depth_factors.dgamma": 1,
+    "inclination_factors.ic": 0.6586358098862058,
+    "inclination_factors.iq": 0.6771870800781251,
+    "inclination_factors.igamma": 0.574268740309375
+   }
+  },
+  {
+   "label": "drained, 1 degree friction angle",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 1,
+    "condition": "drained",
+    "submerged_unit_weight_kn_m3": 9,
+    "friction_angle_deg": 1,
+    "effective_cohesion_kpa": 5,
+    "vertical_load_kn": 2000,
+    "horizontal_load_kn": 50
+   },
+   "expected": {
+    "vertical_capacity_kn": 1224.089596437316,
+    "sliding_capacity_kn": 194.91012985643516,
+    "ultimate_bearing_pressure_kpa": 38.252799888666125,
+    "effective_width_m": 4,
+    "effective_length_m": 8,
+    "effective_area_m2": 32,
+    "bearing_factors.nc": 5.37926224120003,
+    "bearing_factors.nq": 1.0938953716860558,
+    "bearing_factors.ngamma": 0.00245842471385884,
+    "shape_factors.sc": 1.1016770815993928,
+    "shape_factors.sq": 1.0087275324641087,
+    "shape_factors.sgamma": 0.8,
+    "depth_factors.dc": 1.0981590315579766,
+    "depth_factors.dq": 1.0084255578650758,
+    "depth_factors.dgamma": 1,
+    "inclination_factors.ic": 0.8701673199229798,
+    "inclination_factors.iq": 0.988855709541911,
+    "inclination_factors.igamma": 0.9844259128213676
+   }
+  },
+  {
+   "label": "drained, 45 degrees, deep base",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 6,
+    "condition": "drained",
+    "submerged_unit_weight_kn_m3": 9,
+    "friction_angle_deg": 45,
+    "effective_cohesion_kpa": 5,
+    "vertical_load_kn": 2000,
+    "horizontal_load_kn": 300
+   },
+   "expected": {
+    "vertical_capacity_kn": 367550.8629342144,
+    "sliding_capacity_kn": 2160,
+    "ultimate_bearing_pressure_kpa": 11485.9644666942,
+    "effective_width_m": 4,
+    "effective_length_m": 8,
+    "effective_area_m2": 32,
+    "bearing_factors.nc": 133.87384062630497,
+    "bearing_factors.nq": 134.87384062630494,
+    "bearing_factors.ngamma": 200.81076093945737,
+    "shape_factors.sc": 1.503734859608575,
+    "shape_factors.sq": 1.5,
+    "shape_factors.sgamma": 0.8,
+    "depth_factors.dc": 1.172854476457235,
+    "depth_factors.dq": 1.17157287525381,
+    "depth_factors.dgamma": 1,
+    "inclination_factors.ic": 0.6955111932320032,
+    "inclination_factors.iq": 0.6977687756168012,
+    "inclination_factors.igamma": 0.599658923879195
+   }
+  },
+  {
+   "label": "horizontal load equal to sliding resistance",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 0.5,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 320
+   },
+   "expected": {
+    "vertical_capacity_kn": 1046.166322383394,
+    "sliding_capacity_kn": 320,
+    "ultimate_bearing_pressure_kpa": 32.69269757448106,
+    "effective_width_m": 4,
+    "effective_length_m": 8,
+    "effective_area_m2": 32,
+    "bearing_factors.nc": 5.141592653589793,
+    "bearing_factors.nq": 1,
+    "bearing_factors.ngamma": 0,
+    "shape_factors.sc": 1.1,
+    "shape_factors.sq": 1,
+    "shape_factors.sgamma": 1,
+    "depth_factors.dc": 1.05,
+    "depth_factors.dq": 1,
+    "depth_factors.dgamma": 1,
+    "inclination_factors.ic": 0.5,
+    "inclination_factors.iq": 1,
+    "inclination_factors.igamma": 1
+   }
+  }
+ ]
+}

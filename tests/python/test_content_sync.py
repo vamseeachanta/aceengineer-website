@@ -729,6 +729,12 @@ class TestProcessSyncRules:
 class TestMain:
     """Tests for main() CLI entry point."""
 
+    @pytest.fixture(autouse=True)
+    def project_root(self, tmp_path, monkeypatch):
+        # main() writes its statistics file under the project root; without this
+        # every test run rewrote the tracked stats.json.
+        monkeypatch.setitem(main.__globals__, "PROJECT_ROOT", tmp_path)
+
     def test_main_with_valid_config_returns_zero(self, tmp_path, monkeypatch):
         # Arrange - create a valid config
         config_file = tmp_path / "config.yaml"

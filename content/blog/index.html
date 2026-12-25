@@ -83,9 +83,16 @@ rootPath: "../"
         .read-more {
             margin-top: 10px;
         }
+        .article-topics { margin-bottom: 32px; }
+        .article-topics details { border-bottom: 1px solid var(--hairline); }
+        .article-topics summary {
+            display: list-item; cursor: pointer; padding: 12px 0;
+            color: var(--navy); font: 600 1em var(--font-ui);
+        }
+        .article-topics li { padding: 5px 0; }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -95,7 +102,59 @@ rootPath: "../"
         <h1>Engineering Blog</h1>
         <p class="lead">Technical articles on computational engineering methods, automated workflows, and industry insights.</p>
 
-        <p><a href="../series/landman-work.html">Landman work series road map</a> · Start with <a href="mineral-royalty-and-working-interests.html">mineral, royalty and working interests</a> and a worked Bakken royalty valuation.</p>
+        <section class="article-topics">
+            <h2>Articles by topic</h2>
+            <details>
+                <summary>Structural integrity and corrosion</summary>
+                <ul>
+                    <li><a href="anode-design-for-offshore-assets.html">Anode design for offshore assets</a></li>
+                    <li><a href="api-6a-flanges-pressure-tension-bending.html">API 6A flanges under pressure, tension and bending</a></li>
+                    <li><a href="fracture-mechanics-fundamentals.html">Fracture mechanics fundamentals</a></li>
+                    <li><a href="sn-curves-stress-concentration-girth-weld-fatigue.html">S-N curves and girth-weld fatigue life</a></li>
+                    <li><a href="run-rerate-or-repair-api-579-pressure-vessel.html">API 579-1 assessment of a corroded pressure vessel</a></li>
+                </ul>
+            </details>
+            <details>
+                <summary>Offshore installation, incidents and safety</summary>
+                <ul>
+                    <li><a href="wait-on-weather-wave-persistence-monthly-windows.html">Wave persistence and monthly weather windows</a></li>
+                    <li><a href="mudmat-installation-weather-windows.html">Mudmat installation and vessel standby</a></li>
+                    <li><a href="jackup-failure-analysis-road-map.html">Jack-up failure analysis</a></li>
+                    <li><a href="macondo-blowout-engineering-analysis-road-map.html">Macondo blowout analysis</a> and <a href="macondo-drill-pipe-buckling-inside-bop.html">drill pipe buckling</a></li>
+                    <li><a href="mars-tension-leg-platform-hurricane-katrina.html">Mars tension leg platform in Hurricane Katrina</a></li>
+                    <li><a href="typhoon-tension-leg-platform-hurricane-rita.html">Typhoon tension leg platform in Hurricane Rita</a></li>
+                    <li><a href="hse-statistics-reading-an-incident.html">HSE statistics and engineering impact</a></li>
+                    <li><a href="us-offshore-injury-rates-and-causes-2013-to-2024.html">US offshore injury rates and causes, 2013 to 2024</a></li>
+                </ul>
+            </details>
+            <details>
+                <summary>Production, field economics and LNG</summary>
+                <ul>
+                    <li><a href="offshore-wind-farms-what-goes-in-cost-and-limits.html">Offshore wind farm series, what goes in, cost and limits</a></li>
+                    <li>Gulf well data on <a href="gulf-of-america-well-completions-public-data.html">completions</a> and <a href="gulf-of-america-well-interventions-public-data.html">interventions</a></li>
+                    <li><a href="rod-pump-pumping-unit-gearbox-torque-counterbalance.html">Beam pumping unit gearbox torque and counterbalance</a></li>
+                    <li><a href="shenandoah-intrinsic-value-handover-value.html">Shenandoah intrinsic value and handover value</a></li>
+                    <li><a href="lng-export-terminals-megaproject-cost-and-constraints.html">LNG export terminal series, costs, earnings and payback</a></li>
+                    <li><a href="ai-data-center-megaproject-cost-and-constraints.html">AI data center series, cost, power and constraints</a></li>
+                    <li><a href="../series/landman-work.html">Landman work series road map</a> and Part 1, <a href="mineral-royalty-and-working-interests.html">mineral, royalty and working interests</a></li>
+                </ul>
+            </details>
+            <details>
+                <summary>Engineering checks and AI-assisted work</summary>
+                <ul>
+                    <li><a href="pid-rule-checks-planted-errors.html">Testing P&amp;ID checks with planted errors</a></li>
+                    <li><a href="building-confidence-in-engineering-work-with-ai.html">Building confidence in engineering work with AI</a></li>
+                    <li><a href="engineering-calculations-inside-chatgpt-and-claude.html">Engineering calculations in ChatGPT and Claude</a></li>
+                    <li><a href="3d-printed-bridge-design-and-testing.html">Structural review of three AI-designed 3D-printed bridges</a></li>
+                    <li><a href="tank-sloshing-cfd-verification-ai-training-exercise.html">Tank sloshing CFD verification exercise</a></li>
+                    <li><a href="tapered-cantilever-benchmark-manual-versus-ai-assisted-work.html">Tapered cantilever benchmark</a></li>
+                    <li><a href="one-engineering-task-timed-with-and-without-an-ai-assistant.html">One engineering task timed with and without an AI assistant</a></li>
+                    <li><a href="deckhand-studies-published-with-data-code-and-prompt.html">Study data, code and prompts</a></li>
+                    <li><a href="one-place-to-work.html">One place to work</a></li>
+                    <li><a href="../newsletter/topics/why-the-model-you-use-matters/">Why the model you use matters</a></li>
+                </ul>
+            </details>
+        </section>
 
         <!-- Blog Post 12 -->
         <div class="blog-post">

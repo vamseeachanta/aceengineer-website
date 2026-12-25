@@ -1,0 +1,355 @@
+{
+ "tool": "mudmat_vhm_capacity",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "017700131f9ae2be8b1a0b13ebb2ed5babbbc68c",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.geotechnical.mudmat_vhm.evaluate_case",
+  "digitalmodel.geotechnical.mudmat_vhm._capacity"
+ ],
+ "outputs": {
+  "bearing_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sliding_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "vertical_capacity_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sliding_capacity_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "skirt_resistance_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "eccentricity_ratio_b": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "eccentricity_ratio_l": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bearing_utilisation_factored": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sliding_utilisation_factored": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "governing_check": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "text from the same branch in both engines"
+  },
+  "resistance_factor_source": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "text from the same branch in both engines"
+  },
+  "factored_pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "text from the same branch in both engines"
+  }
+ },
+ "cases": [
+  {
+   "label": "su gradient, two-way moment: the tool example (base and soil of digitalmodel test_mudmat_resistance_factors_7319.py)",
+   "arguments": {
+    "width_b_m": 6,
+    "length_l_m": 10,
+    "embedment_depth_m": 0,
+    "su_gradient_kpa_per_m": 1.5,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 120,
+    "moment_knm": 300,
+    "moment_other_axis_knm": 200,
+    "undrained_shear_strength_kpa": 5
+   },
+   "expected": {
+    "bearing_utilisation": 0.5385783790248201,
+    "sliding_utilisation": 0.48120300751879697,
+    "governing_check": "bearing",
+    "vertical_capacity_kn": 1485.3919710786095,
+    "sliding_capacity_kn": 249.375,
+    "skirt_resistance_kn": 0.0,
+    "eccentricity_ratio_b": 0.0625,
+    "eccentricity_ratio_l": 0.025
+   }
+  },
+  {
+   "label": "uniform clay, central load (digitalmodel test_mudmat_vhm_7319.py hand check)",
+   "arguments": {
+    "width_b_m": 5,
+    "length_l_m": 5,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 1000
+   },
+   "expected": {
+    "bearing_utilisation": 0.3241537747069523,
+    "sliding_utilisation": 0.0,
+    "governing_check": "bearing",
+    "vertical_capacity_kn": 3084.955592153876,
+    "sliding_capacity_kn": 500.0,
+    "skirt_resistance_kn": 0.0,
+    "eccentricity_ratio_b": 0.0,
+    "eccentricity_ratio_l": 0.0
+   }
+  },
+  {
+   "label": "uniform clay, two-way eccentricity B' 4.0 m, L' 4.5 m (test_mudmat_vhm_7319.py)",
+   "arguments": {
+    "width_b_m": 5,
+    "length_l_m": 5,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 1000,
+    "moment_knm": 500,
+    "moment_other_axis_knm": 250
+   },
+   "expected": {
+    "bearing_utilisation": 0.45870817175512113,
+    "sliding_utilisation": 0.0,
+    "governing_check": "bearing",
+    "vertical_capacity_kn": 2180.0352851220723,
+    "sliding_capacity_kn": 360.0,
+    "skirt_resistance_kn": 0.0,
+    "eccentricity_ratio_b": 0.1,
+    "eccentricity_ratio_l": 0.05
+   }
+  },
+  {
+   "label": "su gradient, surface base, H = 0: groundhog 2133.19 kN (test_mudmat_groundhog_benchmark_7319.py)",
+   "arguments": {
+    "width_b_m": 6,
+    "length_l_m": 10,
+    "embedment_depth_m": 0,
+    "su_gradient_kpa_per_m": 1.5,
+    "vertical_load_kn": 1000,
+    "undrained_shear_strength_kpa": 5
+   },
+   "expected": {
+    "bearing_utilisation": 0.46878221502306167,
+    "sliding_utilisation": 0.0,
+    "governing_check": "bearing",
+    "vertical_capacity_kn": 2133.186729259354,
+    "sliding_capacity_kn": 300.0,
+    "skirt_resistance_kn": 0.0,
+    "eccentricity_ratio_b": 0.0,
+    "eccentricity_ratio_l": 0.0
+   }
+  },
+  {
+   "label": "su gradient with caller factors (test_mudmat_resistance_factors_7319.py)",
+   "arguments": {
+    "width_b_m": 6,
+    "length_l_m": 10,
+    "embedment_depth_m": 0,
+    "su_gradient_kpa_per_m": 1.5,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 120,
+    "resistance_factors": {
+     "bearing": 2,
+     "sliding": 1.5,
+     "source": "caller example, not a code value"
+    },
+    "undrained_shear_strength_kpa": 5
+   },
+   "expected": {
+    "bearing_utilisation": 0.4229758020740436,
+    "sliding_utilisation": 0.4,
+    "governing_check": "bearing",
+    "vertical_capacity_kn": 1891.3611513406547,
+    "sliding_capacity_kn": 300.0,
+    "skirt_resistance_kn": 0.0,
+    "eccentricity_ratio_b": 0.0,
+    "eccentricity_ratio_l": 0.0,
+    "bearing_utilisation_factored": 0.8459516041480872,
+    "sliding_utilisation_factored": 0.6000000000000001,
+    "factored_pass_fail": "pass",
+    "resistance_factor_source": "caller example, not a code value"
+   }
+  },
+  {
+   "label": "uniform clay with skirts, K_ru 4: 480 + 240 kN (test_mudmat_skirt_sliding_7319.py)",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 6,
+    "embedment_depth_m": 0.5,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 1500,
+    "horizontal_load_kn": 600,
+    "skirt_side_resistance": true
+   },
+   "expected": {
+    "bearing_utilisation": 0.6594397078230925,
+    "sliding_utilisation": 0.8333333333333334,
+    "governing_check": "sliding",
+    "vertical_capacity_kn": 2274.6582927978675,
+    "sliding_capacity_kn": 720.0,
+    "skirt_resistance_kn": 240.0,
+    "eccentricity_ratio_b": 0.0,
+    "eccentricity_ratio_l": 0.0
+   }
+  },
+  {
+   "label": "skirted base on su gradient, invented inputs",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 6,
+    "embedment_depth_m": 0.5,
+    "su_gradient_kpa_per_m": 4,
+    "vertical_load_kn": 1500,
+    "horizontal_load_kn": 210,
+    "moment_knm": 200,
+    "skirt_side_resistance": true,
+    "undrained_shear_strength_kpa": 10
+   },
+   "expected": {
+    "bearing_utilisation": 0.8802346299481358,
+    "sliding_utilisation": 0.5239520958083833,
+    "governing_check": "bearing",
+    "vertical_capacity_kn": 1704.0911013559887,
+    "sliding_capacity_kn": 400.79999999999995,
+    "skirt_resistance_kn": 132.0,
+    "eccentricity_ratio_b": 0.03333333333333333,
+    "eccentricity_ratio_l": 0.0
+   }
+  },
+  {
+   "label": "drained sand with skirts and two-way moment, invented inputs",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 6,
+    "embedment_depth_m": 1,
+    "submerged_unit_weight_kn_m3": 8,
+    "friction_angle_deg": 30,
+    "vertical_load_kn": 500,
+    "horizontal_load_kn": 200,
+    "moment_knm": 100,
+    "moment_other_axis_knm": 80,
+    "skirt_side_resistance": true
+   },
+   "expected": {
+    "bearing_utilisation": 0.15195443779578668,
+    "sliding_utilisation": 0.5670941338968489,
+    "governing_check": "sliding",
+    "vertical_capacity_kn": 3290.460004017492,
+    "sliding_capacity_kn": 352.6751345948128,
+    "skirt_resistance_kn": 63.99999999999996,
+    "eccentricity_ratio_b": 0.05,
+    "eccentricity_ratio_l": 0.02666666666666667
+   }
+  },
+  {
+   "label": "drained sand, embedment deeper than B' (arctan depth factor), invented inputs",
+   "arguments": {
+    "width_b_m": 2,
+    "length_l_m": 3,
+    "embedment_depth_m": 3,
+    "submerged_unit_weight_kn_m3": 9,
+    "friction_angle_deg": 32,
+    "vertical_load_kn": 900,
+    "horizontal_load_kn": 50
+   },
+   "expected": {
+    "bearing_utilisation": 0.13742756048580348,
+    "sliding_utilisation": 0.08890747383561393,
+    "governing_check": "bearing",
+    "vertical_capacity_kn": 6548.904723466816,
+    "sliding_capacity_kn": 562.3824167183947,
+    "skirt_resistance_kn": 0.0,
+    "eccentricity_ratio_b": 0.0,
+    "eccentricity_ratio_l": 0.0
+   }
+  },
+  {
+   "label": "su gradient base that slides: H above A' su_base",
+   "arguments": {
+    "width_b_m": 6,
+    "length_l_m": 10,
+    "embedment_depth_m": 0,
+    "su_gradient_kpa_per_m": 1.5,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 400,
+    "resistance_factors": {
+     "bearing": 2,
+     "sliding": 1.5,
+     "source": "caller example, not a code value"
+    },
+    "undrained_shear_strength_kpa": 5
+   },
+   "expected": {
+    "bearing_utilisation": null,
+    "sliding_utilisation": 1.3333333333333333,
+    "governing_check": "bearing",
+    "vertical_capacity_kn": 0.0,
+    "sliding_capacity_kn": 300.0,
+    "skirt_resistance_kn": 0.0,
+    "eccentricity_ratio_b": 0.0,
+    "eccentricity_ratio_l": 0.0,
+    "bearing_utilisation_factored": null,
+    "sliding_utilisation_factored": 2.0,
+    "factored_pass_fail": "fail",
+    "resistance_factor_source": "caller example, not a code value"
+   }
+  },
+  {
+   "label": "overturning about the other axis, with factors (test_mudmat_vhm_7319.py)",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 6,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 100,
+    "moment_other_axis_knm": 350,
+    "resistance_factors": {
+     "bearing": 2,
+     "sliding": 1.5,
+     "source": "caller example, not a code value"
+    }
+   },
+   "expected": {
+    "bearing_utilisation": null,
+    "sliding_utilisation": null,
+    "governing_check": "overturning: L - 2e <= 0",
+    "vertical_capacity_kn": null,
+    "sliding_capacity_kn": null,
+    "skirt_resistance_kn": 0.0,
+    "eccentricity_ratio_b": 0.0,
+    "eccentricity_ratio_l": 0.5833333333333334,
+    "bearing_utilisation_factored": null,
+    "sliding_utilisation_factored": null,
+    "factored_pass_fail": "fail",
+    "resistance_factor_source": "caller example, not a code value"
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions and references (text the tool writes)."
+}

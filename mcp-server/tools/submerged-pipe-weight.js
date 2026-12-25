@@ -114,7 +114,7 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter'],
   source: 'mcp-server/tools/submerged-pipe-weight.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-f109-on-bottom-stability.html` },
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/submerged_pipe_weight.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture submerged_pipe_weight.json.
   // Sections 1.5 and 2.3 were read in the October 2010 edition as amended in November 2011.
   editionBasis: require('./common').followsEdition('DNV-RP-F109', '2010-10, amended 2011-11'),
   example: {

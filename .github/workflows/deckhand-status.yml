@@ -1,0 +1,76 @@
+name: Deckhand status snapshot
+
+# Issue #543: builds mcp-server/data/deckhand_status.json, the release-time snapshot read by the
+# deckhand_status tool, from public GitHub state with the job token, then runs the strict release check.
+# The new snapshot is kept as the artifact deckhand-status. Nothing is committed: a pull request that
+# adds the artifact's file also regenerates the golden replies (tests/js/fixtures/mcp-golden/deckhand_status.json)
+# and the tool page example (docs/mcp/tools/deckhand_status.md).
+
+on:
+  schedule:
+    - cron: '41 6 * * *'   # 06:41 UTC daily
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/mcp/build-deckhand-status.js
+      - .github/workflows/deckhand-status.yml
+
+concurrency:
+  group: deckhand-status-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    name: Build and check the snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      # Read calls only. A repository the token cannot read is left out as not public.
+      - name: Build the snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/mcp/build-deckhand-status.js
+
+      - name: Strict release check
+        run: |
+          node scripts/mcp/build-deckhand-status.js --check --strict
+
+      - name: Summary
+        run: |
+          {
+            echo "### Deckhand status snapshot"
+            echo
+            node -e "const s=require('./mcp-server/data/deckhand_status.json');console.log('Snapshot '+s.snapshot_utc+': '+s.live.length+' live, '+s.in_proof.length+' in proof, '+s.in_build.length+' in build, '+s.promised.length+' promised; '+Buffer.byteLength(JSON.stringify(s))+' bytes.')"
+            echo
+            # Compare the stages only: the snapshot time changes on every build.
+            git show HEAD:mcp-server/data/deckhand_status.json > committed.json
+            if node -e "const f=p=>{const s=JSON.parse(require('fs').readFileSync(p,'utf8'));delete s.snapshot_utc;return JSON.stringify(s)};process.exit(f('committed.json')===f('mcp-server/data/deckhand_status.json')?0:1)"; then
+              echo "The stages match the committed snapshot."
+            else
+              echo "The stages differ from the committed snapshot. Commit the artifact deckhand-status and regenerate the golden replies."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the snapshot
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: deckhand-status
+          path: mcp-server/data/deckhand_status.json
+          retention-days: 14

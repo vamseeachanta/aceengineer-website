@@ -214,3 +214,34 @@ test('DNV collapse and propagation use gamma_SC = 1.14, not the containment 1.13
   expect(html).toContain('16.263 / (1.14 &times; 1.15) = 12.405 MPa');
   expect(html).not.toMatch(/1\.138 (&times;|×) 1\.15/);
 });
+
+test('round 3: theme class, the t2 collapse aside, the basis entry and unchecked clauses', () => {
+  const html = read(slug);
+  const doc = new JSDOM(html).window.document;
+  expect(doc.body.classList.contains('theme-page')).toBe(true);
+  // DNV collapse on t2 = 12.700 mm with SMYS (no alpha_U) at gamma_SC 1.14:
+  // p_c = 23.300 MPa, u = 15.083 x 1.14 x 1.15 / 23.300 = 0.849 (0.847 was at 1.138).
+  const pel = 2 * 207e3 * (12.7 / 323.85) ** 3 / (1 - 0.09);
+  const pp = 448.16 * 2 * 12.7 / 323.85;
+  let lo = 0;
+  let hi = Math.min(pel, pp);
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    const g = (mid - pel) * (mid ** 2 - pp ** 2) - mid * pel * pp * 0.005 * 323.85 / 12.7;
+    if (g > 0) lo = mid; else hi = mid;
+  }
+  const u = waterPressure(1500) * GAMMA_SC_OTHER * 1.15 / lo;
+  expect(u).toBeCloseTo(0.84864, 5);
+  expect(html).toContain(`would give ${u.toFixed(3)} at this wall`);
+  // The basis entry holds four values; the sentence must not claim gamma_SC is among them.
+  expect(Object.keys(table.basis).sort()).toEqual(['api_collapse_factor', 'dnv_alpha_u', 'dnv_collapse_wall', 'dnv_propagation_d_over_t2']);
+  expect(html).not.toContain('The <code>basis</code> entry in the JSON records these values.');
+  expect(html).toMatch(/<code>basis<\/code> entry in the JSON records four of these values.*does not record &gamma;<sub>SC<\/sub>/s);
+  // Clauses that have not been checked against the edition text carry "(assumed)".
+  const assumed = [...doc.querySelectorAll('.assumed')].map(el => el.closest('li, tr, p').textContent);
+  for (const clause of [/4\.3\.2/, /− pe ≤ 0\.72 pb/, /24 SMYS/, /F = 0\.72/, /gross internal pressure/,
+    /PSL 2/, /B36\.10M/, /DNV-ST-F101 \(2021\)/]) {
+    expect([clause, assumed.some(text => clause.test(text))]).toEqual([clause, true]);
+  }
+  expect(doc.querySelector('#refs').closest('section').textContent).toMatch(/DNV-OS-F101.*October 2013.*D401.*D402.*D501.*Table 5-3/s);
+});

@@ -152,7 +152,7 @@ rootPath: "../"
 </style>
 <script defer src="../assets/js/line-pipe-walls-v2.js"></script>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -179,7 +179,7 @@ rootPath: "../"
 <li>At 1,500 m, that same SCH 80 wall reaches 1.935 utilisation for API propagation. A value above 1 fails.</li>
 </ul></li>
 </ul>
-<p class="note">Screening comparison of implemented checks [1 to 5]. A qualified engineer must confirm the applicable code, load cases, manufacturing route and design factors before use.</p>
+<p class="note">Screening comparison of implemented checks [1 to 5]. A qualified engineer must confirm the applicable code, load cases, manufacturing route and design factors before use.<br>Items marked <span class="assumed">(assumed)</span> follow the digitalmodel engine or commonly published values and have not been checked against the edition text, which is paywalled or needs a sign-in. The DNV equations and factors have been checked against DNV-OS-F101 (October 2013) [2].</p>
 </section>
 
 <section aria-labelledby="s1">
@@ -248,12 +248,12 @@ rootPath: "../"
 <li><b>Grade can change which code governs.</b>
 <ul>
 <li>Try NPS 12 at 30 MPa and 10 m. Of the checks with a result, ASME B31.4 and B31.8 tie at 27.538 mm for grade B. For X80, DNV pressure containment requires 12.807 mm and SCH 60 (14.275 mm) is the lightest passing wall.</li>
-<li>API 5L grades B, X42, X46, X52, X56, X60, X65, X70 and X80 use the catalogue minimum yield and tensile strengths for product specification level 2 (PSL 2) [6]. The extra worked profile is excluded from Table 2.</li>
+<li>API 5L grades B, X42, X46, X52, X56, X60, X65, X70 and X80 use the catalogue minimum yield and tensile strengths for product specification level 2 (PSL 2) [6] <span class="assumed">(assumed)</span>. The extra worked profile is excluded from Table 2.</li>
 </ul></li>
 <li><b>Schedule availability depends on size.</b>
 <ul>
 <li>The digitalmodel catalogue [7] lists 134 distinct size and wall combinations for NPS 4, 5, 6, 8, 10, 12 and every even size from 14 through 36. Schedule names with the same thickness share a row.</li>
-<li>The dimensions come from the ASME B36.10M schedules in that catalogue. The grade comes from API 5L. A listed combination does not establish mill availability or qualification for seamless production.</li>
+<li>The dimensions come from the ASME B36.10M schedules in that catalogue <span class="assumed">(assumed)</span>. The grade comes from API 5L. A listed combination does not establish mill availability or qualification for seamless production.</li>
 <li>For each size the lightest passing wall is the thinnest listed wall with every utilisation at or below 1, provided every thinner wall fails a check that has a result. A wall that fails any check fails. A check outside its range, or a failed calculation, leaves the wall open. Decisions use unrounded results.</li>
 </ul></li>
 </ul>
@@ -274,10 +274,10 @@ rootPath: "../"
 <caption>Table 3. Required nominal wall thickness (mm) and utilisation of the 12.700 mm wall, by code and limit state. Bold marks the governing value when propagation is excluded and when the wall alone resists it.</caption>
 <thead><tr><th scope="col">Code (edition)</th><th scope="col">Pressure containment</th><th scope="col">Collapse</th><th scope="col">Propagating buckle</th><th scope="col">Excluding propagation</th><th scope="col">All three checks</th></tr></thead>
 <tbody>
-<tr><th scope="row">API RP 1111 (2015)</th><td>14.622 (1.159)</td><td>12.679 (0.996)</td><td>23.009 (4.163)</td><td><strong>14.622</strong></td><td><strong>23.009</strong></td></tr>
-<tr><th scope="row">DNV-ST-F101 (2021)</th><td>15.417 (1.223)</td><td>13.670 (1.216)</td><td>Out of range&dagger; (4.312)</td><td><strong>15.417</strong></td><td>Open&dagger;</td></tr>
-<tr><th scope="row">ASME B31.4 (2019)</th><td>15.055 (1.185)</td><td>12.679* (0.996)</td><td>23.009* (4.163)</td><td><strong>15.055</strong></td><td><strong>23.009</strong></td></tr>
-<tr><th scope="row">ASME B31.8 (2020)</th><td>15.055 (1.185)</td><td>12.679* (0.996)</td><td>23.009* (4.163)</td><td><strong>15.055</strong></td><td><strong>23.009</strong></td></tr>
+<tr><th scope="row">API RP 1111 (2015) <span class="assumed">(assumed)</span></th><td>14.622 (1.159)</td><td>12.679 (0.996)</td><td>23.009 (4.163)</td><td><strong>14.622</strong></td><td><strong>23.009</strong></td></tr>
+<tr><th scope="row">DNV-ST-F101 (2021) <span class="assumed">(assumed)</span></th><td>15.417 (1.223)</td><td>13.670 (1.216)</td><td>Out of range&dagger; (4.312)</td><td><strong>15.417</strong></td><td>Open&dagger;</td></tr>
+<tr><th scope="row">ASME B31.4 (2019) <span class="assumed">(assumed)</span></th><td>15.055 (1.185)</td><td>12.679* (0.996)</td><td>23.009* (4.163)</td><td><strong>15.055</strong></td><td><strong>23.009</strong></td></tr>
+<tr><th scope="row">ASME B31.8 (2020) <span class="assumed">(assumed)</span></th><td>15.055 (1.185)</td><td>12.679* (0.996)</td><td>23.009* (4.163)</td><td><strong>15.055</strong></td><td><strong>23.009</strong></td></tr>
 </tbody>
 </table>
 </div>
@@ -289,7 +289,7 @@ rootPath: "../"
 <h3 id="s3-1">4.1 API RP 1111 burst pressure</h3>
 <p class="equation"><i>p</i><sub>b</sub> = 0.90 (SMYS + SMTS) <i>t</i> / (<i>D</i> &minus; <i>t</i>) &nbsp;for D/t &gt; 15<br>
 <i>p</i><sub>b</sub> = 0.45 (SMYS + SMTS) ln[<i>D</i> / (<i>D</i> &minus; 2<i>t</i>)] &nbsp;for D/t &le; 15 (equality as implemented in digitalmodel)<br>
-<i>p</i><sub>i</sub> &minus; <i>p</i><sub>e</sub> &le; 0.72 <i>p</i><sub>b</sub></p>
+<i>p</i><sub>i</sub> &minus; <i>p</i><sub>e</sub> &le; 0.72 <i>p</i><sub>b</sub> &nbsp;<span class="assumed">(assumed)</span></p>
 <ul>
 <li><b>At 12.700 mm the check fails.</b> D/t = 25.5, <i>p</i><sub>b</sub> = 35.965 MPa and the allowable is 25.895 MPa. Utilisation is 30 / 25.895 = 1.159.</li>
 <li><b>The required wall is 14.622 mm.</b> D/t = 22.1, still on the thin-wall form.</li>
@@ -317,14 +317,14 @@ rootPath: "../"
 </ul>
 
 <h3 id="s3-4">4.4 Barlow hoop stress under ASME B31.4 and B31.8</h3>
-<p class="equation"><i>p</i> = 2 SMYS <i>t</i> <i>F</i> <i>E</i> <i>T</i> / <i>D</i>, &nbsp; <i>F</i> = 0.72, <i>E</i> = 1.0, <i>T</i> = 1.0</p>
+<p class="equation"><i>p</i> = 2 SMYS <i>t</i> <i>F</i> <i>E</i> <i>T</i> / <i>D</i>, &nbsp; <i>F</i> = 0.72, <i>E</i> = 1.0, <i>T</i> = 1.0 &nbsp;<span class="assumed">(assumed)</span></p>
 <ul>
 <li><b>At 12.700 mm the check fails.</b> The allowable pressure is 25.308 MPa. Utilisation is 30 / 25.308 = 1.185.</li>
 <li><b>The required wall is 15.055 mm</b> under both codes for this case.</li>
 <li><b>How the two strategies differ.</b> The equation is the same. The inputs differ.
 <ul>
-<li>B31.4 compares gross internal pressure and deducts corrosion allowance from the wall.</li>
-<li>B31.8 compares net pressure (internal minus external) on the nominal wall.</li>
+<li>B31.4 compares gross internal pressure and deducts corrosion allowance from the wall <span class="assumed">(assumed)</span>.</li>
+<li>B31.8 compares net pressure (internal minus external) on the nominal wall <span class="assumed">(assumed)</span>.</li>
 <li>With no external pressure and no corrosion allowance in this case, both give 15.055 mm.</li>
 </ul></li>
 </ul>
@@ -337,31 +337,31 @@ rootPath: "../"
 <li><b>API RP 1111, ASME B31.4 and ASME B31.8 strategies.</b> One equation and one factor for all three.
 <ul>
 <li>Elastic collapse <i>p</i><sub>el</sub> = 2<i>E</i>(<i>t</i>/<i>D</i>)<sup>3</sup> / (1 &minus; &nu;<sup>2</sup>) = 27.437 MPa and yield collapse <i>p</i><sub>y</sub> = 2 SMYS <i>t</i>/<i>D</i> = 35.150 MPa at 12.700 mm.</li>
-<li><i>p</i><sub>c</sub> = <i>p</i><sub>el</sub> <i>p</i><sub>y</sub> / &radic;(<i>p</i><sub>el</sub><sup>2</sup> + <i>p</i><sub>y</sub><sup>2</sup>) = 21.628 MPa. API RP 1111 sets the collapse factor <i>f</i><sub>o</sub> at 0.7 for seamless or electric resistance welded pipe and 0.6 for cold expanded pipe [1, 4.3.2]. The design value is 0.70 &times; 21.628 = 15.140 MPa.</li>
+<li><i>p</i><sub>c</sub> = <i>p</i><sub>el</sub> <i>p</i><sub>y</sub> / &radic;(<i>p</i><sub>el</sub><sup>2</sup> + <i>p</i><sub>y</sub><sup>2</sup>) = 21.628 MPa. API RP 1111 sets the collapse factor <i>f</i><sub>o</sub> at 0.7 for seamless or electric resistance welded pipe and 0.6 for cold expanded pipe [1, 4.3.2] <span class="assumed">(assumed)</span>. The design value is 0.70 &times; 21.628 = 15.140 MPa.</li>
 <li>Utilisation 15.083 / 15.140 = 0.996. The required wall is <strong>12.679 mm</strong>.</li>
 <li>The digitalmodel API RP 1111 strategy uses 0.70 for seamless pipe. The B31.4 and B31.8 strategies use 0.80, so the sweep rescales their collapse results to 0.70 (Appendix A.1).</li>
 <li>The B31.4 and B31.8 modules label this check "API-like". Whether these clauses exist in the ASME editions cited is not verified in the code base [8].</li>
 </ul></li>
-<li><b>DNV-ST-F101.</b> A cubic that blends elastic and plastic collapse with an initial ovality <i>f</i><sub>0</sub> = 0.5%. System collapse is checked on <i>t</i><sub>1</sub>, the wall less fabrication tolerance and corrosion [2, 5.4.4].
+<li><b>DNV-ST-F101.</b> A cubic that blends elastic and plastic collapse with an initial ovality <i>f</i><sub>0</sub> = 0.5%. System collapse is checked on <i>t</i><sub>1</sub>, the wall less fabrication tolerance and corrosion [2, Sec. 5 D401 to D402].
 <ul>
 <li>(<i>p</i><sub>c</sub> &minus; <i>p</i><sub>el</sub>)(<i>p</i><sub>c</sub><sup>2</sup> &minus; <i>p</i><sub>p</sub><sup>2</sup>) = <i>p</i><sub>c</sub> <i>p</i><sub>el</sub> <i>p</i><sub>p</sub> <i>f</i><sub>0</sub> <i>D</i>/<i>t</i><sub>1</sub>, with <i>p</i><sub>el</sub> = 2<i>E</i>(<i>t</i><sub>1</sub>/<i>D</i>)<sup>3</sup> / (1 &minus; &nu;<sup>2</sup>), <i>p</i><sub>p</sub> = <i>f</i><sub>y</sub> &alpha;<sub>fab</sub> 2<i>t</i><sub>1</sub>/<i>D</i> and &alpha;<sub>fab</sub> = 1.00 for seamless pipe.</li>
 <li>The characteristic yield strength is <i>f</i><sub>y</sub> = &alpha;<sub>U</sub> SMYS = 0.96 &times; 448.16 = 430.234 MPa, the same basis as pressure containment.</li>
 <li>At 12.700 mm, <i>t</i><sub>1</sub> = 11.113 mm, <i>p</i><sub>el</sub> = 18.381 MPa, <i>p</i><sub>p</sub> = 29.526 MPa and <i>p</i><sub>c</sub> = 16.263 MPa. The design value is 16.263 / (1.14 &times; 1.15) = 12.405 MPa.</li>
 <li>Medium safety class uses &gamma;<sub>SC</sub> = 1.14 for collapse and propagation. The value 1.138 applies to pressure containment only (DNV-OS-F101, October 2013, Table 5-3).</li>
 <li>Utilisation 15.083 / 12.405 = 1.216, a fail. The required wall is <strong>13.670 mm</strong>.</li>
-<li>The digitalmodel DNV strategy applies <i>t</i><sub>1</sub>, <i>f</i><sub>y</sub> and both factors itself. On <i>t</i><sub>2</sub> with SMYS, the check would give 0.847 at this wall and pass.</li>
+<li>The digitalmodel DNV strategy applies <i>t</i><sub>1</sub>, <i>f</i><sub>y</sub> and both factors itself. On <i>t</i><sub>2</sub> with SMYS, the check would give 0.849 at this wall and pass.</li>
 </ul></li>
 <li><b>Collapse does not govern.</b> Every code's collapse wall sits about 2 mm below its pressure containment wall.</li>
 </ul>
 <h3>5.2 Buckle propagation</h3>
 <ul>
 <li><b>What it checks.</b> Once a local buckle forms, it runs along the line if external pressure exceeds the propagation pressure, which is far below the collapse pressure.</li>
-<li><b>API RP 1111, ASME B31.4 and ASME B31.8 strategies.</b> <i>p</i><sub>pr</sub> = 24 SMYS (<i>t</i>/<i>D</i>)<sup>2.4</sup> with a factor of 0.80.
+<li><b>API RP 1111, ASME B31.4 and ASME B31.8 strategies.</b> <i>p</i><sub>pr</sub> = 24 SMYS (<i>t</i>/<i>D</i>)<sup>2.4</sup> with a factor of 0.80 <span class="assumed">(assumed)</span>.
 <ul>
 <li>At 12.700 mm, <i>p</i><sub>pr</sub> = 4.528 MPa and the design value is 3.623 MPa. Utilisation is 4.163.</li>
 <li>The required wall is <strong>23.009 mm</strong>.</li>
 </ul></li>
-<li><b>DNV-ST-F101.</b> <i>p</i><sub>pr</sub> = 35 <i>f</i><sub>y</sub> &alpha;<sub>fab</sub> (<i>t</i><sub>2</sub>/<i>D</i>)<sup>2.5</sup> with <i>f</i><sub>y</sub> = &alpha;<sub>U</sub> SMYS, divided by &gamma;<sub>SC</sub>&gamma;<sub>m</sub> = 1.14 &times; 1.15. The equation applies only for 15 &lt; D/t<sub>2</sub> &lt; 45 [2, Eq. 5.21].
+<li><b>DNV-ST-F101.</b> <i>p</i><sub>pr</sub> = 35 <i>f</i><sub>y</sub> &alpha;<sub>fab</sub> (<i>t</i><sub>2</sub>/<i>D</i>)<sup>2.5</sup> with <i>f</i><sub>y</sub> = &alpha;<sub>U</sub> SMYS, divided by &gamma;<sub>SC</sub>&gamma;<sub>m</sub> = 1.14 &times; 1.15. The equation applies only for 15 &lt; D/t<sub>2</sub> &lt; 45 [2, Sec. 5 D501, Eq. 5.15 and 5.16].
 <ul>
 <li>At 12.700 mm (D/t<sub>2</sub> = 25.5), <i>p</i><sub>pr</sub> = 4.586 MPa and the design value is 3.498 MPa. Utilisation is 4.312.</li>
 <li>The equation solves to 22.786 mm, where D/t<sub>2</sub> = 14.21. That is outside the range, so the comparison reports no DNV propagation wall for this case.</li>
@@ -399,7 +399,7 @@ rootPath: "../"
 <h2 id="refs">References</h2>
 <ol class="refs">
 <li>API RP 1111, <i>Design, Construction, Operation and Maintenance of Offshore Hydrocarbon Pipelines (Limit State Design)</i>, <a href="https://www.api.org/~/media/files/publications/whats%20new/1111_e5%20pa.pdf">5th edition, 2015</a>.</li>
-<li>DNV-ST-F101, <i>Submarine Pipeline Systems</i>, 2021. Section 5: pressure containment, system collapse (5.4.4) and propagation buckling (Eq. 5.21).</li>
+<li>DNV-OS-F101, <i>Submarine Pipeline Systems</i>, October 2013. Section 5: system collapse on <i>t</i><sub>1</sub> (D401, D402, Eq. 5.11 to 5.14), propagation buckling for 15 &lt; D/t<sub>2</sub> &lt; 45 (D501, Eq. 5.15 and 5.16) and safety class resistance factors (Table 5-3). Its successor, <a href="https://www.dnv.com/energy/standards-guidelines/dnv-st-f101-submarine-pipeline-systems/">DNV-ST-F101, edition 2021-08</a>, is assumed to keep these equations and factors. Its clause numbers have not been checked.</li>
 <li>ASME B31.4, <i>Pipeline Transportation Systems for Liquids and Slurries</i>, 2019.</li>
 <li>ASME B31.8, <i>Gas Transmission and Distribution Piping Systems</i>, 2020.</li>
 <li>digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/tree/main/src/digitalmodel/structural/analysis/wall_thickness_codes">wall thickness code strategies</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/main/src/digitalmodel/subsea/pipeline/pipeline_pressure.py">subsea pipeline pressure functions</a> and the <a href="https://github.com/vamseeachanta/digitalmodel/blob/4261ff6c6847bf245a3ebc3de69a052df0169459/scripts/capabilities/build_line_pipe_sweep.py">sweep export script</a> at commit 4261ff6c.</li>
@@ -417,7 +417,7 @@ rootPath: "../"
 git checkout 4261ff6c6847bf245a3ebc3de69a052df0169459
 PYTHONPATH=src python scripts/capabilities/build_line_pipe_sweep.py line-pipe-walls.json</code></pre>
 <p>Each JSON row identifies one size, grade profile, design pressure and depth. The <code>checks</code> list gives the code and limit state for each position in <code>required_mm</code>. The zero-based indices in <code>governing</code> identify the largest independent requirements, including ties. In <code>utilisation</code> the first index selects the check and the second selects a wall in ascending order for that NPS. A null result has an entry in <code>errors</code>. All 1,620 rows completed without calculation errors.</p>
-<p>The strategy engine already evaluates DNV collapse on <i>t</i><sub>1</sub> with <i>f</i><sub>y</sub> = 0.96 SMYS, uses <i>f</i><sub>y</sub> for DNV propagation, applies &gamma;<sub>SC</sub> = 1.14 to both and uses <i>f</i><sub>o</sub> = 0.70 for API collapse. The script applies none of these again. It changes one engine default: the ASME collapse checks, which repeat the API equation, use <i>f</i><sub>o</sub> = 0.70 in place of 0.80. The <code>basis</code> entry in the JSON records these values.</p>
+<p>The strategy engine already evaluates DNV collapse on <i>t</i><sub>1</sub> with <i>f</i><sub>y</sub> = 0.96 SMYS, uses <i>f</i><sub>y</sub> for DNV propagation, applies &gamma;<sub>SC</sub> = 1.14 to both and uses <i>f</i><sub>o</sub> = 0.70 for API collapse. The script applies none of these again. It changes one engine default: the ASME collapse checks, which repeat the API equation, use <i>f</i><sub>o</sub> = 0.70 in place of 0.80. The <code>basis</code> entry in the JSON records four of these values: the API collapse factor 0.70, &alpha;<sub>U</sub> = 0.96, collapse on <i>t</i><sub>1</sub> and the propagation range 15 to 45. It does not record &gamma;<sub>SC</sub>, which the engine sets for each limit state.</p>
 <p>A DNV propagation result outside 15 &lt; D/t<sub>2</sub> &lt; 45 is null with an entry in <code>unsupported</code>. In <code>passing</code>, a wall is false if any check with a result fails, true if every check passes, and null otherwise. <code>lightest</code> gives the index of the recommended wall, or null. <code>governing</code> is null when any independent required wall has no result. <code>governing_supported</code> ranks the checks that have one.</p>
 <h3 id="s7">A.2 Worked pipe</h3>
 <p>The standalone calculation below repeats Table 3 at the original strengths. It uses medium safety class for DNV: γ<sub>m</sub> = 1.15, with γ<sub>SC</sub> = 1.138 for pressure containment and 1.14 for collapse and propagation. The engine applies these factors, <i>t</i><sub>1</sub> and α<sub>U</sub> itself. The code applies only the ASME collapse correction in A.1. It runs on digitalmodel main or on commit 4261ff6c. Main also warns that DNV propagation is extrapolated while the bisection tries walls outside 15 &lt; D/t<sub>2</sub> &lt; 45.</p>

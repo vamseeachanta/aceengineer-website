@@ -1,6 +1,6 @@
 # `buried_pipe_cover_screen`
 
-`buried_pipe_cover_screen` screens the trench and cover stack over a buried pipeline. A pipe rests on a bedding layer at the bottom of a trapezoidal trench and a stack of cover layers (sand, gravel, rock, silt or clay, each with a thickness and a submerged unit weight) is placed from the top of the bedding upward. The tool reports the quantities per km of the trench, the bedding, the pipe, each layer and any open trench, from the nominal trench geometry w (b - a) + s (b^2 - a^2); the overburden of the soil in the vertical block of pipe width above the springline, which for one layer is gamma' H D + gamma' D^2 (1/2 - pi/8), H being the cover over the crown; flotation in liquefied backfill as the pipe specific gravity over that of the saturated layer at the springline, (gamma' + rho_w g)/(rho_w g), against a ratio the user gives; and the available download, pipe submerged weight plus block overburden, against a required download the user gives in N/m. Sea water is 1025 kg/m3, the default of the engine. A cover stack above the seabed is refused: the berm option of the engine is not offered by this tool. A cover thinner than the pipe diameter and a silt or clay layer above the springline are warned. The uplift shear term is not established: the uplift factor of the vertical slip model (DNV-RP-F110, 2007, Sec. 8.3) has not been checked against public sources, so the overburden is the zero-shear term only. The sinking (bearing) check, the DNV-RP-F109 vertical-stability clause and a calculated required download are not established either (digitalmodel #7717). The engine is digitalmodel `subsea.pipeline.cover_screen.buried_pipe_cover_screen`. The example is the first test case of digitalmodel #7717, with a ratio of 1.0 and a demand of 6000 N/m added.
+`buried_pipe_cover_screen` screens the trench and cover stack over a buried pipeline. A pipe rests on a bedding layer at the bottom of a trapezoidal trench and a stack of cover layers (sand, gravel, rock, silt or clay, each with a thickness and a submerged unit weight) is placed from the top of the bedding upward. The tool reports the quantities per km of the trench, the bedding, the pipe, each layer and any open trench, from the nominal trench geometry w (b - a) + s (b^2 - a^2); the overburden of the soil in the vertical block of pipe width above the springline, which for one layer is gamma' H D + gamma' D^2 (1/2 - pi/8), H being the cover over the crown; flotation in liquefied backfill as the pipe specific gravity over that of the saturated layer at the springline, (gamma' + rho_w g)/(rho_w g), against a ratio the user gives; and the available download, pipe submerged weight plus block overburden, against a required download the user gives in N/m. Sea water is 1025 kg/m3, the default of the engine. A cover stack above the seabed is refused: the berm option of the engine is not offered by this tool. A cover thinner than the pipe diameter and a silt or clay layer above the springline are warned. The uplift shear term is not established: the uplift factor of the vertical slip model (DNV-RP-F110, 2007, Sec. 8.3) has not been checked against public sources, so the overburden is the zero-shear term only. Vertical stability follows DNV-RP-F109 (October 2010): flotation in water by Sec. 3.2, Eq. (3.1), gamma_W / s_g <= 1.00 with gamma_W = 1.1; in liquefied backfill the pipe should not be lighter than the soil, a minimum ratio of 1.00 (Sec. 3.3), reported beside the ratio the user gives; and sinking passes (Sec. 3.3) for a pipe lighter than the saturated springline layer. The sinking depth of a heavier pipe (a bearing check of the liquefied layer) and a calculated required download are not established (digitalmodel #7717). F109 checks sinking with maximum and flotation with minimum content density; the tool takes one specific gravity, so run it once for each. The engine is digitalmodel `subsea.pipeline.cover_screen.buried_pipe_cover_screen`. The example is the first test case of digitalmodel #7717, with a ratio of 1.0 and a demand of 6000 N/m added.
 
 Prompt:
 
@@ -50,12 +50,23 @@ Result:
     "layer": "sand backfill",
     "soil_specific_gravity": 1.8953605772489126,
     "ratio": 1.160729006611115,
+    "f109_minimum_ratio": 1,
+    "f109_status": "pass",
+    "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
     "required_ratio": 1,
     "status": "pass"
   },
+  "vertical_stability_in_water": {
+    "safety_factor": 1.1,
+    "utilisation": 0.5,
+    "status": "pass",
+    "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+  },
   "sinking": {
     "status": "not established",
-    "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make"
+    "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+    "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+    "soil_specific_gravity": 1.8953605772489126
   },
   "uplift_shear_resistance": {
     "status": "not established",

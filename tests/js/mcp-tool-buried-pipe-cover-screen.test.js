@@ -63,10 +63,34 @@ describe('buried_pipe_cover_screen', () => {
     expect(fail.status).toBe('fail');
   });
 
-  test('the uplift shear term and sinking are not established', () => {
+  test('the uplift shear term is not established; sinking of a pipe heavier than the springline layer is not established', () => {
     const { result: r } = ok(tool.example);
     expect(r.uplift_shear_resistance.status).toBe('not established');
     expect(r.sinking.status).toBe('not established');
+    expect(r.sinking.basis).toBe('DNV-RP-F109 (October 2010) Sec. 3.3');
+    expect(r.sinking.soil_specific_gravity).toBeCloseTo((9000 + 1025 * G) / (1025 * G), 12);
+  });
+
+  // digitalmodel #7785: DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1) with gamma_W = 1.1, and Sec. 3.3.
+  test('flotation in water is gamma_W / s_g against 1.00 with gamma_W = 1.1 (F109 Sec. 3.2)', () => {
+    const water = ok(tool.example).result.vertical_stability_in_water;
+    expect(water.safety_factor).toBe(1.1);
+    expect(water.utilisation).toBeCloseTo(1.1 / 2.2, 12);
+    expect(water.status).toBe('pass');
+    expect(water.basis).toBe('DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)');
+    expect(ok({ ...tool.example, pipe_specific_gravity: 1.05 }).result.vertical_stability_in_water.status).toBe('fail');
+  });
+
+  test('liquefied backfill: F109 Sec. 3.3 minimum ratio 1.00; a lighter pipe passes sinking and fails flotation', () => {
+    const heavy = ok(tool.example).result.liquefied_backfill;
+    expect(heavy.f109_minimum_ratio).toBe(1.0);
+    expect(heavy.f109_status).toBe('pass');
+    expect(heavy.basis).toBe('DNV-RP-F109 (October 2010) Sec. 3.3');
+    const light = ok({ ...tool.example, pipe_specific_gravity: 1.5 }).result;
+    expect(light.liquefied_backfill.f109_status).toBe('fail');
+    expect(light.liquefied_backfill.status).toBe('fail');
+    expect(light.sinking.status).toBe('pass');
+    expect(light.sinking.reason).toMatch(/no further sinking analysis is required/);
   });
 
   test('cover thinner than D and clay backfill are warned; a berm is not offered', () => {

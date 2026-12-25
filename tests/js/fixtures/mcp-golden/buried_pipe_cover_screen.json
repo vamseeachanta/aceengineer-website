@@ -1,6 +1,6 @@
 {
  "tool": "buried_pipe_cover_screen",
- "review_basis": "Generated 2026-12-25 from digitalmodel main 46d9eedf4a797900b2abbf6c2585df0d3fa6322c: subsea.pipeline.cover_screen.buried_pipe_cover_screen through scripts/mcp-parity/adapters/buried_pipe_cover_screen.py. Every result value and the warnings are the Python values (the tool agrees within 1e-9 relative, tests/parity/mcp-parity/buried_pipe_cover_screen.json); the references are the tool's. Hand check of the first case: overburden 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 = 7091.427 N/m, trench 1000 x (2.0 + 1.5 x 4.0) = 8000 m3/km, SG of saturated sand (9000 + 1025 g)/(1025 g) = 1.895, ratio 2.2/1.895 = 1.161 (tests/js/mcp-tool-buried-pipe-cover-screen.test.js). The refusals are cross checks of the tool, in the engine's wording. The inputs are the digitalmodel #7717 test case and variations of it, invented.",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main ae139fbdc56f8338c825829fdb1587c95753ea56: subsea.pipeline.cover_screen.buried_pipe_cover_screen through scripts/mcp-parity/adapters/buried_pipe_cover_screen.py. Every result value and the warnings are the Python values (the tool agrees within 1e-9 relative, tests/parity/mcp-parity/buried_pipe_cover_screen.json); the references are the tool's. Hand check of the first case: overburden 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 = 7091.427 N/m, trench 1000 x (2.0 + 1.5 x 4.0) = 8000 m3/km, SG of saturated sand (9000 + 1025 g)/(1025 g) = 1.895, ratio 2.2/1.895 = 1.161 (tests/js/mcp-tool-buried-pipe-cover-screen.test.js). The refusals are cross checks of the tool, in the engine's wording. The inputs are the digitalmodel #7717 test case and variations of it, invented.",
  "cases": [
   {
    "label": "digitalmodel #7717 test case with a factor of 1.0 and a 6 kN/m demand (the tool example)",
@@ -41,12 +41,23 @@
       "layer": "sand backfill",
       "soil_specific_gravity": 1.8953605772489126,
       "ratio": 1.160729006611115,
+      "f109_minimum_ratio": 1,
+      "f109_status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
       "required_ratio": 1,
       "status": "pass"
      },
+     "vertical_stability_in_water": {
+      "safety_factor": 1.1,
+      "utilisation": 0.5,
+      "status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+     },
      "sinking": {
       "status": "not established",
-      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+      "soil_specific_gravity": 1.8953605772489126
      },
      "uplift_shear_resistance": {
       "status": "not established",
@@ -88,7 +99,110 @@
     "warnings": [],
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
-     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)"
+     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
+    ]
+   }
+  },
+  {
+   "label": "the tool example with a pipe of specific gravity 1.5, lighter than the saturated sand: DNV-RP-F109 Sec. 3.3 sinking pass and liquefied flotation fail",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 1.5,
+    "trench_depth_m": 2,
+    "trench_bottom_width_m": 1,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "sand backfill",
+      "material": "sand",
+      "thickness_m": 0.8,
+      "submerged_unit_weight_n_per_m3": 9000
+     },
+     {
+      "name": "rock cover",
+      "material": "rock",
+      "thickness_m": 1,
+      "submerged_unit_weight_n_per_m3": 11000
+     }
+    ],
+    "flotation_safety_factor": 1,
+    "required_download_n_per_m": 6000
+   },
+   "outcome": {
+    "result": {
+     "cover_over_crown_m": 1.3,
+     "overburden_block_n_per_m": 7091.427066177871,
+     "berm": {
+      "status": "none",
+      "height_m": 0
+     },
+     "liquefied_backfill": {
+      "layer": "sand backfill",
+      "soil_specific_gravity": 1.8953605772489126,
+      "ratio": 0.7914061408712149,
+      "f109_minimum_ratio": 1,
+      "f109_status": "fail",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "required_ratio": 1,
+      "status": "fail"
+     },
+     "vertical_stability_in_water": {
+      "safety_factor": 1.1,
+      "utilisation": 0.7333333333333334,
+      "status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+     },
+     "sinking": {
+      "status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "reason": "pipe lighter than the saturated springline layer: no further sinking analysis is required",
+      "soil_specific_gravity": 1.8953605772489126
+     },
+     "uplift_shear_resistance": {
+      "status": "not established",
+      "reason": "the shear term of the vertical slip model (uplift factor, DNV-RP-F110 2007 Sec. 8.3, TO CONFIRM) has not been checked against public sources; the overburden is the zero-shear term only"
+     },
+     "download": {
+      "available_n_per_m": 8591.427066177872,
+      "required_n_per_m": 6000,
+      "margin_n_per_m": 2591.427066177872,
+      "status": "pass"
+     },
+     "quantities_per_km": [
+      {
+       "item": "trench",
+       "volume_per_km_m3": 8000
+      },
+      {
+       "item": "bedding",
+       "volume_per_km_m3": 260
+      },
+      {
+       "item": "pipe",
+       "volume_per_km_m3": 196.34954084936206
+      },
+      {
+       "item": "sand backfill",
+       "volume_per_km_m3": 2043.650459150638
+      },
+      {
+       "item": "rock cover",
+       "volume_per_km_m3": 5500
+      },
+      {
+       "item": "open trench",
+       "volume_per_km_m3": 0
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Trapezoidal trench and circular segment areas, closed form",
+     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
     ]
    }
   },
@@ -129,12 +243,23 @@
       "layer": "sand backfill",
       "soil_specific_gravity": 1.8953605772489126,
       "ratio": 1.160729006611115,
+      "f109_minimum_ratio": 1,
+      "f109_status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
       "status": "not established",
       "reason": "no flotation safety factor supplied"
      },
+     "vertical_stability_in_water": {
+      "safety_factor": 1.1,
+      "utilisation": 0.5,
+      "status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+     },
      "sinking": {
       "status": "not established",
-      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+      "soil_specific_gravity": 1.8953605772489126
      },
      "uplift_shear_resistance": {
       "status": "not established",
@@ -175,7 +300,8 @@
     "warnings": [],
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
-     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)"
+     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
     ]
    }
   },
@@ -218,12 +344,23 @@
       "layer": "sand backfill",
       "soil_specific_gravity": 1.8953605772489126,
       "ratio": 1.160729006611115,
+      "f109_minimum_ratio": 1,
+      "f109_status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
       "required_ratio": 1,
       "status": "pass"
      },
+     "vertical_stability_in_water": {
+      "safety_factor": 1.1,
+      "utilisation": 0.5,
+      "status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+     },
      "sinking": {
       "status": "not established",
-      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+      "soil_specific_gravity": 1.8953605772489126
      },
      "uplift_shear_resistance": {
       "status": "not established",
@@ -265,7 +402,8 @@
     "warnings": [],
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
-     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)"
+     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
     ]
    }
   },
@@ -308,12 +446,23 @@
       "layer": "sand backfill",
       "soil_specific_gravity": 1.8953605772489126,
       "ratio": 1.160729006611115,
+      "f109_minimum_ratio": 1,
+      "f109_status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
       "required_ratio": 1,
       "status": "pass"
      },
+     "vertical_stability_in_water": {
+      "safety_factor": 1.1,
+      "utilisation": 0.5,
+      "status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+     },
      "sinking": {
       "status": "not established",
-      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+      "soil_specific_gravity": 1.8953605772489126
      },
      "uplift_shear_resistance": {
       "status": "not established",
@@ -355,7 +504,8 @@
     "warnings": [],
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
-     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)"
+     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
     ]
    }
   },
@@ -392,12 +542,23 @@
       "layer": "clay backfill",
       "soil_specific_gravity": 1.6963915600824875,
       "ratio": 1.2968703993628834,
+      "f109_minimum_ratio": 1,
+      "f109_status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
       "required_ratio": 1.3,
       "status": "fail"
      },
+     "vertical_stability_in_water": {
+      "safety_factor": 1.1,
+      "utilisation": 0.5,
+      "status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+     },
      "sinking": {
       "status": "not established",
-      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+      "soil_specific_gravity": 1.6963915600824875
      },
      "uplift_shear_resistance": {
       "status": "not established",
@@ -438,7 +599,8 @@
     ],
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
-     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)"
+     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
     ]
    }
   },
@@ -475,12 +637,23 @@
       "layer": "gravel",
       "soil_specific_gravity": 2.0445873401237313,
       "ratio": 1.0760117490832473,
+      "f109_minimum_ratio": 1,
+      "f109_status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
       "required_ratio": 1,
       "status": "pass"
      },
+     "vertical_stability_in_water": {
+      "safety_factor": 1.1,
+      "utilisation": 0.5,
+      "status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+     },
      "sinking": {
       "status": "not established",
-      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+      "soil_specific_gravity": 2.0445873401237313
      },
      "uplift_shear_resistance": {
       "status": "not established",
@@ -518,7 +691,8 @@
     "warnings": [],
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
-     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)"
+     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
     ]
    }
   },

@@ -1,6 +1,6 @@
 {
  "tool": "box_hydro_coefficients",
- "review_basis": "Generated 2026-12-25 from the tool; every compared result value equals the value of digitalmodel main 3c267090 infrastructure.base_solvers.hydrodynamics.box_hydro_coefficients (scripts/mcp-parity/adapters/box_hydro_coefficients.py, 5 cases, 165 values, no difference). Independent check: the golden cases of digitalmodel #7737, computed from the legacy workbook formulas with synthetic inputs (Python formulas 1.3.4), agree to 1e-6 absolute on every listed output (tests/js/mcp-tool-box-hydro-coefficients.test.js). Case 1: A_x 1.264571 te, Ca_z 81.32715, CArot_z 4.545145, I_cog 9.625, 19.625 and 26.0 te m2. Case 3 is #N/A in the workbook for the y drag and refused here.",
+ "review_basis": "Generated 2026-12-25 from the tool; every compared result value equals the value of digitalmodel main ae139fbd infrastructure.base_solvers.hydrodynamics.box_hydro_coefficients (scripts/mcp-parity/adapters/box_hydro_coefficients.py, 5 cases, 165 values, no difference). Independent check: the golden cases of digitalmodel #7737, computed from the legacy workbook formulas with synthetic inputs (Python formulas 1.3.4), agree to 1e-6 absolute on every listed output (tests/js/mcp-tool-box-hydro-coefficients.test.js). Case 1: A_x 1.264571 te, Ca_z 81.32715, CArot_z 4.545145, I_cog 9.625, 19.625 and 26.0 te m2. Case 3 is #N/A in the workbook for the y drag and refused here.",
  "cases": [
   {
    "tool": "box_hydro_coefficients",
@@ -55,8 +55,14 @@
     },
     "warnings": [],
     "references": [
-     "DNV-RP-H103 (April 2011), Modelling and analysis of marine operations: plate added mass, the λ three-dimensional correction and the perforation reduction; section numbers TO CONFIRM (replaced by DNV-RP-N103, 2017)",
-     "Rotational added-inertia polynomials: legacy workbook fit; published source not established"
+     "DNV-RP-H103 (April 2011) Table B-2, square rod parallel to flow (T1; L/D = 1000 point is a workbook extension)",
+     "DNV-RP-H103 (April 2011) Table B-2, rectangular plate normal to flow direction (T2)",
+     "DNV-RP-H103 (April 2011) Table A-2, rectangular plates, vertical motion (T3, VR = π/4 a² b)",
+     "DNV-RP-H103 (April 2011) 4.6.2.4 (CD >= 2.5) and 4.6.2.2 (CD two to three times CDS)",
+     "DNV-RP-H103 (April 2011) 4.6.3.3: three-dimensional correction λ",
+     "DNV-RP-H103 (April 2011) 4.6.4.1: perforation reduction of the heave added mass",
+     "DNV-RP-H103 was replaced by DNV-RP-N103 (2017); check the edition on the project basis",
+     "Rotational added-inertia polynomials: legacy workbook fit, not in Table A-2; published source not established"
     ]
    }
   },
@@ -113,8 +119,14 @@
     },
     "warnings": [],
     "references": [
-     "DNV-RP-H103 (April 2011), Modelling and analysis of marine operations: plate added mass, the λ three-dimensional correction and the perforation reduction; section numbers TO CONFIRM (replaced by DNV-RP-N103, 2017)",
-     "Rotational added-inertia polynomials: legacy workbook fit; published source not established"
+     "DNV-RP-H103 (April 2011) Table B-2, square rod parallel to flow (T1; L/D = 1000 point is a workbook extension)",
+     "DNV-RP-H103 (April 2011) Table B-2, rectangular plate normal to flow direction (T2)",
+     "DNV-RP-H103 (April 2011) Table A-2, rectangular plates, vertical motion (T3, VR = π/4 a² b)",
+     "DNV-RP-H103 (April 2011) 4.6.2.4 (CD >= 2.5) and 4.6.2.2 (CD two to three times CDS)",
+     "DNV-RP-H103 (April 2011) 4.6.3.3: three-dimensional correction λ",
+     "DNV-RP-H103 (April 2011) 4.6.4.1: perforation reduction of the heave added mass",
+     "DNV-RP-H103 was replaced by DNV-RP-N103 (2017); check the edition on the project basis",
+     "Rotational added-inertia polynomials: legacy workbook fit, not in Table A-2; published source not established"
     ]
    }
   },

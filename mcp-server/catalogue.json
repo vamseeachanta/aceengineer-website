@@ -1587,8 +1587,14 @@
         }
       ],
       "method_references": [
-        "DNV-RP-H103 (April 2011), Modelling and analysis of marine operations: plate added mass, the λ three-dimensional correction and the perforation reduction; section numbers TO CONFIRM (replaced by DNV-RP-N103, 2017)",
-        "Rotational added-inertia polynomials: legacy workbook fit; published source not established"
+        "DNV-RP-H103 (April 2011) Table B-2, square rod parallel to flow (T1; L/D = 1000 point is a workbook extension)",
+        "DNV-RP-H103 (April 2011) Table B-2, rectangular plate normal to flow direction (T2)",
+        "DNV-RP-H103 (April 2011) Table A-2, rectangular plates, vertical motion (T3, VR = π/4 a² b)",
+        "DNV-RP-H103 (April 2011) 4.6.2.4 (CD >= 2.5) and 4.6.2.2 (CD two to three times CDS)",
+        "DNV-RP-H103 (April 2011) 4.6.3.3: three-dimensional correction λ",
+        "DNV-RP-H103 (April 2011) 4.6.4.1: perforation reduction of the heave added mass",
+        "DNV-RP-H103 was replaced by DNV-RP-N103 (2017); check the edition on the project basis",
+        "Rotational added-inertia polynomials: legacy workbook fit, not in Table A-2; published source not established"
       ],
       "status": "live",
       "version": "1.0.0",

@@ -4,10 +4,12 @@
   "scripts": {
     "build": "node build.js",
     "serve": "npx serve dist",
+    "lint:theme": "node scripts/lint-theme.js",
     "lint:copy": "node scripts/lint-copy.js",
     "validate:data-charts": "node scripts/data-charts.js",
     "validate:capabilities": "node scripts/validate-capabilities.js",
     "validate:capabilities:online": "node scripts/verify-capabilities-online.js",
+    "check:provenance": "node scripts/check-capability-provenance.js",
     "build:wordmark": "node scripts/build-wordmark.js",
     "validate:registry": "npm run validate:capabilities && npm run validate:capabilities:online",
     "scaffold:capability": "node scripts/scaffold-capability-entry.js",
@@ -16,6 +18,10 @@
     "publish:sloshing-enrichment": "node scripts/publish-sloshing-enrichment.js",
     "test": "jest",
     "test:data-charts": "jest --selectProjects data-chart",
+    "test:mcp-parity": "node --test tests/parity/mcp-parity.test.js",
+    "mcp:smoke": "node scripts/mcp-smoke.mjs",
+    "mcp:local": "node mcp-server/local.js",
+    "mcp:review": "node scripts/mcp-review.js",
     "test:claims": "node --test tests/js/phase1-claims.test.js tests/js/retired-agent-copy.test.js",
     "test:coverage": "jest --coverage",
     "test:visual": "playwright test",
@@ -24,6 +30,11 @@
   "jest": {
     "globalSetup": "<rootDir>/tests/setup/build.js",
     "projects": [
+      {
+        "displayName": "capability-provenance",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/capability-provenance.test.js"]
+      },
       {
         "displayName": "case-study-summary",
         "testEnvironment": "node",
@@ -85,9 +96,19 @@
         "testMatch": ["<rootDir>/tests/js/diffraction-provenance.test.js"]
       },
       {
+        "displayName": "ai-data-center-series",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/ai-data-center-series.test.js"]
+      },
+      {
         "displayName": "home-page",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/home-page.test.js"]
+      },
+      {
+        "displayName": "reachability",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/reachability.test.js"]
       },
       {
         "displayName": "samples-build",
@@ -116,7 +137,7 @@
       },
       {
         "displayName": "node",
-        "testMatch": ["<rootDir>/tests/js/build.test.js"]
+        "testMatch": ["<rootDir>/tests/js/build.test.js", "<rootDir>/tests/js/theme.test.js"]
       },
       {
         "displayName": "copy-lint",
@@ -239,9 +260,19 @@
         "testMatch": ["<rootDir>/tests/js/fatigue-sn-dnv-curves.test.js"]
       },
       {
+        "displayName": "fatigue-sn-curve",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/fatigue-sn-curve.test.js"]
+      },
+      {
         "displayName": "decline-curve",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/decline-curve.test.js"]
+      },
+      {
+        "displayName": "calculator-parity",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/calculator-parity.test.js"]
       },
       {
         "displayName": "dynacard",
@@ -277,6 +308,11 @@
         "displayName": "mcp-server",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/mcp-*.test.js"]
+      },
+      {
+        "displayName": "calculator-inputs",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/calculator-inputs/*.test.js"]
       }
     ],
     "collectCoverageFrom": [
@@ -292,6 +328,7 @@
       "assets/js/npv-calculator-engine.js",
       "assets/js/mooring-fatigue-engine.js",
       "assets/js/dnv-c203-sn-engine.js",
+      "assets/js/sn-design-curves-engine.js",
       "assets/js/decline-curve-engine.js",
       "assets/js/dynacard-engine.js",
       "demos/hse-risk-dashboard-data.js",
@@ -304,6 +341,7 @@
     "htmlparser2": "^7.2.0",
     "jest": "^30.2.0",
     "jest-environment-jsdom": "^30.2.0",
+    "postcss": "^8.5.6",
     "posthtml": "^0.16.6",
     "posthtml-expressions": "^1.11.3",
     "posthtml-include": "^2.0.1",

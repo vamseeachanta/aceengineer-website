@@ -77,29 +77,40 @@ function submergedWeightPerMeter(D_outer, t_wall, rho_steel, rho_coat, t_coat, r
 }
 
 /**
- * Absolute stability check per DNV-RP-F109 Eq 4.1.
- * Criterion: F_H <= mu * (W_s - F_L)
- * Utilisation = F_H / (mu * (W_s - F_L))
- *
+ * Absolute stability check in the form of the MCP tool stability_weight and
+ * digitalmodel absolute_stability_margin (DNV-RP-F109, October 2010 as
+ * amended November 2011, Eqs. 3.38 and 3.39), with gamma = 1 by default:
+ *   lateral  = gamma * (F_H + mu * F_L) / (mu * W_s)
+ *   vertical = gamma * F_L / W_s
+ * Stable when both are at most 1.0. With no passive resistance the lateral
+ * value is never below the vertical one, so it is the reported utilisation.
+ * The earlier form F_H / (mu * (W_s - F_L)) passed and failed at the same
+ * point but read lower below 1.0 (PRO-100, 20 December 2026).
  * @param {number} W_s   Submerged weight per meter (N/m)
  * @param {number} F_H   Hydrodynamic force per meter (N/m)
  * @param {number} F_L   Lift force per meter (N/m)
  * @param {number} mu    Soil friction coefficient (-)
- * @returns {object} { utilisation, is_stable, details }
+ * @param {number} [gamma=1] Safety factor gamma for the case (-)
+ * @returns {object} { utilisation, lateral_utilisation, vertical_utilisation, is_stable, details }
  */
-function absoluteStabilityCheck(W_s, F_H, F_L, mu) {
+function absoluteStabilityCheck(W_s, F_H, F_L, mu, gamma) {
+  if (gamma === undefined || gamma === null) { gamma = 1; }
   if (W_s <= 0) {
-    return { utilisation: Infinity, is_stable: false, details: 'Negative/zero submerged weight' };
+    return {
+      utilisation: Infinity, lateral_utilisation: Infinity, vertical_utilisation: Infinity,
+      is_stable: false, details: 'Negative/zero submerged weight',
+    };
   }
-  var resistance = mu * (W_s - F_L);
-  if (resistance <= 0) {
-    return { utilisation: Infinity, is_stable: false, details: 'Insufficient weight for stability' };
-  }
-  var utilisation = F_H / resistance;
+  var lateral = gamma * (F_H + mu * F_L) / (mu * W_s);
+  var vertical = gamma * F_L / W_s;
+  var isStable = lateral <= 1.0 && vertical <= 1.0;
   return {
-    utilisation: utilisation,
-    is_stable: utilisation <= 1.0,
-    details: 'Utilisation: ' + (utilisation * 100).toFixed(1) + '%',
+    utilisation: lateral,
+    lateral_utilisation: lateral,
+    vertical_utilisation: vertical,
+    is_stable: isStable,
+    details: 'Utilisation: ' + (lateral * 100).toFixed(1) + '%'
+      + (vertical > 1.0 ? '; lift exceeds the submerged weight' : ''),
   };
 }
 
@@ -109,7 +120,7 @@ function absoluteStabilityCheck(W_s, F_H, F_L, mu) {
  *
  * @param {object} params
  * @param {number} params.rho_w         Seawater density (kg/m^3)
- * @param {number} params.D_outer       Pipe outer diameter (m)
+ * @param {number} params.D_outer       Steel pipe outer diameter, without coating (m)
  * @param {number} params.t_wall        Pipe wall thickness (m)
  * @param {number} params.rho_steel     Steel density (kg/m^3)
  * @param {number} params.rho_coat      Coating density (kg/m^3)
@@ -121,13 +132,19 @@ function absoluteStabilityCheck(W_s, F_H, F_L, mu) {
  * @param {number} params.C_M           Inertia coefficient (-)
  * @param {number} params.C_L           Lift coefficient (-)
  * @param {number} params.mu            Soil friction coefficient (-)
- * @returns {object} { utilisation, is_stable, details, F_H, F_L, W_s }
+ * The hydrodynamic and lift forces act on the coated outer diameter,
+ * D_outer + 2 * t_coat, the same diameter that sets the buoyancy.
+ * No safety class factor (gamma_SC) is applied: the utilisation is
+ * (F_H + mu * F_L) / (mu * W_s) with a unit factor.
+ *
+ * @returns {object} { utilisation, is_stable, details, F_H, F_L, W_s, D_hydro }
  */
 function obsPipeline(params) {
+  var D_hydro = params.D_outer + 2 * params.t_coat;
   var F_H = hydrodynamicForcePerMeter(
-    params.rho_w, params.D_outer, params.U, params.a, params.C_D, params.C_M
+    params.rho_w, D_hydro, params.U, params.a, params.C_D, params.C_M
   );
-  var F_L = liftForcePerMeter(params.rho_w, params.D_outer, params.U, params.C_L);
+  var F_L = liftForcePerMeter(params.rho_w, D_hydro, params.U, params.C_L);
   var W_s = submergedWeightPerMeter(
     params.D_outer, params.t_wall, params.rho_steel, params.rho_coat,
     params.t_coat, params.rho_contents, params.rho_w
@@ -141,6 +158,7 @@ function obsPipeline(params) {
     F_H: F_H,
     F_L: F_L,
     W_s: W_s,
+    D_hydro: D_hydro,
   };
 }
 

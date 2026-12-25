@@ -762,7 +762,7 @@ class TestPrintSummary:
 
         # Assert
         captured = capsys.readouterr()
-        assert "/tmp/my-report.html" in captured.out
+        assert str(report_path) in captured.out
 
     def test_handles_empty_results(self, capsys):
         # Arrange

@@ -9,19 +9,15 @@ const { editionBasisFor } = require('./common');
 
 const SNAPSHOT_FILE = path.join(__dirname, '..', 'data', 'deckhand_status.json');
 const DAY_MS = 24 * 3600 * 1000;
-const NO_ENGINE = 'deckhand';
 
 let snapshotCache = null;
 const snapshot = () => (snapshotCache ||= require(SNAPSHOT_FILE));
 // Read on call: the registry loads this module, so it cannot be read while this module loads.
 const releaseTools = () => require('../catalog').loadTools();
 
-/** Engine module of a tool: package and first sub-package of its first ported function. */
-function engineModule(tool) {
-  const first = tool.portedFrom && tool.portedFrom[0];
-  return first ? first.split('.').slice(0, 2).join('.') : null;
-}
-const domainOf = tool => (engineModule(tool) || `${NO_ENGINE}.`).split('.')[1] || NO_ENGINE;
+// The registry loads this module, so the helpers are read from catalog.js on call, not at load.
+const engineModule = tool => require('../catalog').engineModule(tool);
+const domainOf = tool => require('../catalog').domainOf(tool);
 
 const inputSchema = {
   type: 'object',

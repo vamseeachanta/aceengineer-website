@@ -2,7 +2,7 @@
  "tool": "hole_stress_concentration",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "841517eab49d53b723c9326eb186fc1aa8c70938",
+  "commit": "ae027c439826e8e6f9d1b6ac1b45928f73906243",
   "commit_is_origin_main": true,
   "generated": "2026-12-25",
   "python": "3.12.3"
@@ -65,6 +65,21 @@
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "kt_finite_width": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (Heywood fit, digitalmodel #7691); differences come from operation order only"
+  },
+  "kt_net_finite_width": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (Heywood fit, digitalmodel #7691); differences come from operation order only"
+  },
+  "peak_stress_finite_width_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (Heywood fit, digitalmodel #7691); differences come from operation order only"
   }
  },
  "cases": [
@@ -89,7 +104,10 @@
     "peak_point_y_mm": 0.0,
     "peak_polar_angle_deg": 0.0,
     "hole_width_across_load_mm": 40.0,
-    "width_ratio": 10.0
+    "width_ratio": 10.0,
+    "kt_finite_width": null,
+    "kt_net_finite_width": null,
+    "peak_stress_finite_width_mpa": null
    }
   },
   {
@@ -111,7 +129,10 @@
     "peak_point_y_mm": 0.0,
     "peak_polar_angle_deg": 0.0,
     "hole_width_across_load_mm": 20.0,
-    "width_ratio": null
+    "width_ratio": null,
+    "kt_finite_width": null,
+    "kt_net_finite_width": null,
+    "peak_stress_finite_width_mpa": null
    }
   },
   {
@@ -134,7 +155,10 @@
     "peak_point_y_mm": 0.0,
     "peak_polar_angle_deg": 0.0,
     "hole_width_across_load_mm": 10.0,
-    "width_ratio": null
+    "width_ratio": null,
+    "kt_finite_width": null,
+    "kt_net_finite_width": null,
+    "peak_stress_finite_width_mpa": null
    }
   },
   {
@@ -157,7 +181,10 @@
     "peak_point_y_mm": 10.0,
     "peak_polar_angle_deg": 90.0,
     "hole_width_across_load_mm": 20.0,
-    "width_ratio": null
+    "width_ratio": null,
+    "kt_finite_width": null,
+    "kt_net_finite_width": null,
+    "peak_stress_finite_width_mpa": null
    }
   },
   {
@@ -181,7 +208,10 @@
     "peak_point_y_mm": 1.5811388428915523,
     "peak_polar_angle_deg": 173.65980819749242,
     "hole_width_across_load_mm": 17.32050807568877,
-    "width_ratio": 3.464101615137755
+    "width_ratio": 3.464101615137755,
+    "kt_finite_width": null,
+    "kt_net_finite_width": null,
+    "peak_stress_finite_width_mpa": null
    }
   },
   {
@@ -205,7 +235,62 @@
     "peak_point_y_mm": 8.838834764831844,
     "peak_polar_angle_deg": 135.0,
     "hole_width_across_load_mm": 24.999999999999996,
-    "width_ratio": 10.000000000000002
+    "width_ratio": 10.000000000000002,
+    "kt_finite_width": 3.0322222222222224,
+    "kt_net_finite_width": 2.729,
+    "peak_stress_finite_width_mpa": 454.83333333333337
+   }
+  },
+  {
+   "label": "circle at d/W = 0.5, Heywood Kt,net = 2.125 and Kt = 4.25 (digitalmodel #7691 case)",
+   "arguments": {
+    "shape": "circle",
+    "semi_axis_a_mm": 10,
+    "load_angle_deg": 90,
+    "remote_stress_mpa": 100,
+    "plate_width_mm": 40
+   },
+   "expected": {
+    "kt": 3.0,
+    "kt_min": -1.0,
+    "peak_stress_mpa": 300.0,
+    "max_tensile_stress_mpa": 300.0,
+    "max_compressive_stress_mpa": -100.0,
+    "peak_eccentric_angle_deg": 0.0,
+    "peak_point_x_mm": 10.0,
+    "peak_point_y_mm": 0.0,
+    "peak_polar_angle_deg": 0.0,
+    "hole_width_across_load_mm": 20.0,
+    "width_ratio": 2.0,
+    "kt_finite_width": 4.25,
+    "kt_net_finite_width": 2.125,
+    "peak_stress_finite_width_mpa": 425.0
+   }
+  },
+  {
+   "label": "circle at d/W = 0.8, above the 0.7 limit of the stated Heywood agreement (invented inputs)",
+   "arguments": {
+    "shape": "circle",
+    "semi_axis_a_mm": 10,
+    "load_angle_deg": 0,
+    "remote_stress_mpa": -60,
+    "plate_width_mm": 25
+   },
+   "expected": {
+    "kt": 3.0,
+    "kt_min": -1.0,
+    "peak_stress_mpa": -180.0,
+    "max_tensile_stress_mpa": 60.0,
+    "max_compressive_stress_mpa": -180.0,
+    "peak_eccentric_angle_deg": 90.0,
+    "peak_point_x_mm": 6.123233995736766e-16,
+    "peak_point_y_mm": 10.0,
+    "peak_polar_angle_deg": 90.0,
+    "hole_width_across_load_mm": 20.0,
+    "width_ratio": 1.25,
+    "kt_finite_width": 10.040000000000003,
+    "kt_net_finite_width": 2.008,
+    "peak_stress_finite_width_mpa": -602.4000000000002
    }
   }
  ],

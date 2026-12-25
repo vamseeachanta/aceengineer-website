@@ -42,7 +42,7 @@ rootPath: "../"
         "@id": "https://www.aceengineer.com/#organization"
     },
     "datePublished": "2026-12-16",
-    "dateModified": "2026-12-16",
+    "dateModified": "2026-12-25",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/offshore-wind-foundations-start-with-the-soil.html",
     "articleSection": "Energy Street · Offshore wind",
     "wordCount": "4469"
@@ -182,7 +182,7 @@ rootPath: "../"
 #ae-offshore-wind-foundations-start-with-the-soil code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
 </style>
 </head>
-<body>
+<body class="theme-page">
     <include src="partials/nav.html"></include>
 
     <div id="ae-offshore-wind-foundations-start-with-the-soil" class="ae-article-scope">
@@ -197,7 +197,7 @@ rootPath: "../"
 <ul>
 <li><strong>The soil decides what can be built, how it goes in and how much it carries.</strong> Every later part of this series (monopiles, jackets, anchors, fatigue, installation) rests on a soil profile and a capacity method. This part sets out that base first (<a href="#figure-1">Figure 1</a>).</li>
 <li><strong>What is installed.</strong> A new public dataset lists 150 commissioned offshore wind farms in 17 countries, with a source for every value. Monopiles carry 97 of the farms and 73% of the 43,512 MW listed. Published monopile diameters grew from 3.5 m (median, to 2005) to 8.2 m (median, 2022 to 2026), with 11.9 m approved for one 2026 farm (<a href="#figure-3">Figure 3</a>). Soil and hammer data are rarely published: soil summaries exist for 18 farms and hammer energy for 12.</li>
-<li><strong>Axial capacity methods agree when they mean the same thing.</strong> The API RP 2GEO alpha method in <code>digitalmodel</code> matches the open groundhog library to the last digit on a published clay profile once both cap alpha at 1.0, as the standard requires. In sand, the <code>digitalmodel</code> beta method has no limiting friction or end bearing and gives 73% more capacity than API RP 2GEO for a medium dense sand (<a href="#table-3">Table 3</a>).</li>
+<li><strong>Axial capacity methods agree when they mean the same thing.</strong> The API RP 2GEO alpha method in <code>digitalmodel</code> matches the open groundhog library to the last digit on a published clay profile once both cap alpha at 1.0, as the standard requires. In sand, the <code>digitalmodel</code> method had no limiting friction or end bearing until 19 December 2026 and gave 73% more capacity than API RP 2GEO for a medium dense sand. It now takes the API RP 2GEO Table 1 limits and matches groundhog (<a href="#table-3">Table 3</a>).</li>
 <li><strong>Lateral response is where the method matters most.</strong> On a published soft clay pile test case the code agrees with LPILE and with openpile within about 2%. On an 8 m monopile the two common forms of the same clay curve differ by a factor of three in mudline deflection at working load (<a href="#figure-4">Figure 4</a>). That gap is why large monopiles are designed with PISA-type or finite element models calibrated to the site.</li>
 <li><strong>The soil picks the foundation.</strong> Drivable sand and clay suit monopiles; rock means drilling or a jacket on drilled or drive-drill-drive pin piles; soft clay over deep water suits suction anchors and drag anchors for floating units. Each method has a range outside which it is a screen, not a design (<a href="#table-6">Table 6</a>).</li>
 </ul>
@@ -509,21 +509,23 @@ rows = correct_cpt(cpt, total_stress_pa=[16.5e3 * z for z in (5, 10, 15)],
 <div class="tbl-scroll">
 <table id="table-3">
 <caption>Table 3. Axial compression capacity, digitalmodel against groundhog</caption>
-<thead><tr><th scope="col" class="t">Case</th><th scope="col" class="t">Method</th><th scope="col">Shaft (kN)</th><th scope="col">Base (kN)</th><th scope="col">Total (kN)</th><th scope="col">Against digitalmodel</th></tr></thead>
+<thead><tr><th scope="col" class="t">Case</th><th scope="col" class="t">Method</th><th scope="col">Shaft (kN)</th><th scope="col">Base (kN)</th><th scope="col">Total (kN)</th><th scope="col">Against digitalmodel, same class</th></tr></thead>
 <tbody>
 <tr><td class="t">Clay</td><td class="t">digitalmodel, alpha capped at 1.0</td><td>556.2</td><td>45.9</td><td>602.0</td><td></td></tr>
 <tr><td class="t">Clay</td><td class="t">groundhog, alpha capped at 1.0</td><td>556.2</td><td>45.9</td><td>602.0</td><td>0.0%</td></tr>
 <tr><td class="t">Clay</td><td class="t">groundhog 0.15.0 as released (no cap)</td><td>799.3</td><td>45.9</td><td>845.2</td><td>+40%</td></tr>
-<tr><td class="t">Sand</td><td class="t">digitalmodel, K 0.8, &delta; = &phi; &minus; 5, N<sub>q</sub> 40, no limits</td><td>1,923.5</td><td>3,178.9</td><td>5,102.4</td><td></td></tr>
-<tr><td class="t">Sand</td><td class="t">API RP 2GEO medium dense (groundhog)</td><td>1,621.6</td><td>1,330.6</td><td>2,952.2</td><td>&minus;42%</td></tr>
-<tr><td class="t">Sand</td><td class="t">API RP 2GEO dense (groundhog)</td><td>1,973.8</td><td>2,661.2</td><td>4,635.1</td><td>&minus;9%</td></tr>
+<tr><td class="t">Sand</td><td class="t">digitalmodel, API RP 2GEO medium dense</td><td>1,621.6</td><td>1,330.6</td><td>2,952.2</td><td></td></tr>
+<tr><td class="t">Sand</td><td class="t">groundhog, API RP 2GEO medium dense</td><td>1,621.6</td><td>1,330.6</td><td>2,952.2</td><td>0.0%</td></tr>
+<tr><td class="t">Sand</td><td class="t">digitalmodel, API RP 2GEO dense</td><td>1,973.8</td><td>2,661.2</td><td>4,635.1</td><td></td></tr>
+<tr><td class="t">Sand</td><td class="t">groundhog, API RP 2GEO dense</td><td>1,973.8</td><td>2,661.2</td><td>4,635.1</td><td>0.0%</td></tr>
+<tr><td class="t">Sand</td><td class="t">digitalmodel to 19 December 2026: K 0.8, &delta; = &phi; &minus; 5, N<sub>q</sub> 40, no limits</td><td>1,923.5</td><td>3,178.9</td><td>5,102.4</td><td>+73%</td></tr>
 </tbody>
 </table>
-<p class="tnote">Unfactored, plugged, compression. Midpoint integration in 200 slices. The source report publishes lateral results only, so this is a cross-check between codes on published soil inputs. Assigning &phi; = 32 degrees to the medium dense class is a judgement.</p>
+<p class="tnote">Unfactored, plugged, compression. Midpoint integration in 200 slices. The source report publishes lateral results only, so this is a cross-check between codes on published soil inputs. Assigning &phi; = 32 degrees to the medium dense class is a judgement. The last row is the <code>digitalmodel</code> sand method before 19 December 2026, compared with the medium dense row; it is kept to show the size of that change.</p>
 </div>
 <ul>
 <li><strong>Finding 1.</strong> In clay the two codes agree exactly. groundhog 0.15.0 does not apply the &alpha; &le; 1.0 limit, and in this soft clay returns &alpha; up to about 2, 40% more shaft capacity.</li>
-<li><strong>Finding 2.</strong> The <code>digitalmodel</code> sand method follows the older K tan&delta; form without limits. For a medium dense sand it gives 73% more total capacity than API RP 2GEO, and 2.4 times the end bearing. It needs the API RP 2GEO table before it is used for design.</li>
+<li><strong>Finding 2.</strong> Until 19 December 2026 the <code>digitalmodel</code> sand method followed the older K tan&delta; form without limits. For a medium dense sand it gave 73% more total capacity than API RP 2GEO, and 2.4 times the end bearing. It now takes &beta;, the limiting friction, N<sub>q</sub> and the limiting end bearing from API RP 2GEO Table 1 by density class, and matches groundhog for both classes.</li>
 </ul>
 </section>
 
@@ -631,7 +633,7 @@ Illustrative case, not a design. Matlock and API table curves from <code>digital
 </table>
 <p class="tnote">General practice, with the dataset rows in <a href="#table-1">Table 1</a> as public examples of rock leading to drilled piles or jackets.</p>
 </div>
-<p>Worked case: a floating unit on a catenary chain in 100 m of water, horizontal tension 1,500 kN, submerged chain weight 150 kg/m, 900 m of chain. The AceEngineer MCP tool <code>mooring_catenary</code> returns:</p>
+<p>Worked case: a floating unit on a catenary chain in 100 m of water, horizontal tension 1,500 kN, submerged chain weight 150 kg/m, 900 m of chain. The <a href="/mcp/">Deckhand</a> MCP tool <code>mooring_catenary</code> returns:</p>
 <pre>fairlead tension 1,647 kN at 24.4 degrees above horizontal
 touchdown tension 1,500 kN, 437.5 m of chain on the seabed
 Screening result. Verify with a qualified engineer before use.</pre>
@@ -657,9 +659,9 @@ Screening result. Verify with a qualified engineer before use.</pre>
 <h2 id="s9">9. Data, code and tools used</h2>
 <ul>
 <li><a href="https://github.com/vamseeachanta/worldenergydata/blob/main/data/modules/wind/offshore_foundations/offshore_wind_farm_foundations.csv"><code>worldenergydata: offshore_wind_farm_foundations.csv</code></a> with <code>sources.csv</code>, schema, loader <code>wind/offshore_foundations.py</code> and tests <a href="#ref-12">[12]</a>.</li>
-<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/main/src/digitalmodel/geotechnical/crosscheck.py"><code>digitalmodel: geotechnical/crosscheck.py</code></a>: runs the same case through <code>digitalmodel</code>, openpile and groundhog; its tests hold every number in Tables 3 and 5.</li>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/main/src/digitalmodel/geotechnical/crosscheck.py"><code>digitalmodel: geotechnical/crosscheck.py</code></a>: runs the same case through <code>digitalmodel</code>, openpile and groundhog; its tests hold the clay and current sand results in Table 3 and the <code>digitalmodel</code> results in Table 5. The pre-fix sand row is from the code before 19 December 2026.</li>
 <li><a href="https://github.com/vamseeachanta/digitalmodel/blob/main/docs/domains/offshore-wind/foundations-roadmap.md"><code>digitalmodel: docs/domains/offshore-wind/</code></a>: road map, inventory of geotechnical functions with the standard each follows, open-source survey, and an OrcaFlex benchmark plan for a monopile on nonlinear soil springs.</li>
-<li><strong>MCP findings.</strong> Of the ten AceEngineer MCP tools, <code>mooring_catenary</code> covered the anchor demand in <a href="#s7">Section 7</a>. No MCP tool yet covers a geotechnical calculation: pile axial capacity, p-y curves and anchor capacity are candidates. The catenary tool reports the horizontal load at touchdown but not the load at the anchor after seabed friction.</li>
+<li><strong>MCP findings.</strong> Of the <a href="/mcp/">Deckhand</a> MCP tools, <code>mooring_catenary</code> covered the anchor demand in <a href="#s7">Section 7</a>. As of 25 December 2026, three Deckhand tools cover geotechnical screens: <code>pile_axial_capacity_clay</code> (API RP 2GEO alpha method), <code>mudmat_bearing_capacity</code> and <code>spudcan_punch_through</code>. Pile capacity in sand, p-y curves and anchor capacity are not yet covered. The catenary tool reports the horizontal load at touchdown but not the load at the anchor after seabed friction.</li>
 </ul>
 </section>
 
@@ -673,7 +675,7 @@ Screening result. Verify with a qualified engineer before use.</pre>
 <li id="ref-5">H. Matlock, "Correlations for design of laterally loaded piles in soft clay", Offshore Technology Conference, OTC 1204, 1970.</li>
 <li id="ref-6">B. W. Byrne, G. T. Houlsby, H. J. Burd et al., "PISA design model for monopiles for offshore wind turbines: application to a stiff glacial clay till", <em>G&eacute;otechnique</em> 70(11), 2020, pages 1030 to 1047. <a href="https://doi.org/10.1680/jgeot.18.P.255">https://doi.org/10.1680/jgeot.18.P.255</a>.</li>
 <li id="ref-7">H. J. Burd, D. M. G. Taborda, L. Zdravkovi&cacute; et al., "PISA design model for monopiles for offshore wind turbines: application to a marine sand", <em>G&eacute;otechnique</em> 70(11), 2020, pages 1048 to 1066. <a href="https://doi.org/10.1680/jgeot.18.P.277">https://doi.org/10.1680/jgeot.18.P.277</a>.</li>
-<li id="ref-8">P. K. Robertson and K. L. Cabal, <em>Guide to Cone Penetration Testing</em>, seventh edition, Gregg Drilling, 2022.</li>
+<li id="ref-8">P. K. Robertson and K. L. Cabal, <a href="https://www.cpt-robertson.com/wp-content/uploads/2024/09/cpt-guide-7th-2024.pdf"><em>Guide to Cone Penetration Testing</em></a>, seventh edition, P.K. Robertson Consulting, 2022.</li>
 <li id="ref-9">Bridge Software Institute, University of Florida, <em>FB-MultiPier p-y Modeling Comparison: FB-MultiPier vs LPILE</em>, Examples 2-2 and 2-3, Figure 2.3. <a href="https://bsi.ce.ufl.edu/support/validation_files/p-y%20Modeling%20Comparison%20FBMP%20vs%20LPile.pdf">bsi.ce.ufl.edu validation file</a>. Accessed 16 December 2026.</li>
 <li id="ref-10">openpile 1.0.3, GPL-3.0. <a href="https://github.com/TchilDill/openpile">https://github.com/TchilDill/openpile</a>. Accessed 16 December 2026.</li>
 <li id="ref-11">groundhog 0.15.0, GPL-3.0. <a href="https://github.com/snakesonabrain/groundhog">https://github.com/snakesonabrain/groundhog</a>. Accessed 16 December 2026.</li>

@@ -413,8 +413,25 @@ describe('offshore wind part 0, geotechnics', () => {
     expect(cells('table-3')).toContainEqual(
       ['Clay', 'groundhog, alpha capped at 1.0', '556.2', '45.9', '602.0', '0.0%']);
     expect(cells('table-5')[0]).toEqual(['Head deflection (in)', '1.99', '2.03', '2.0 to 2.1']);
-    const ratio = (5102.4 / 2952.2 - 1) * 100;
-    expect(doc.querySelector('[aria-labelledby="s5"]').textContent).toContain(`${ratio.toFixed(0)}% more total capacity`);
+    // Since digitalmodel #5183 (19 Dec 2026) the sand method uses the API RP 2GEO limits
+    // and matches groundhog; the pre-fix row is kept as history.
+    const sand = cells('table-3').filter(row => row[0] === 'Sand');
+    const row = method => sand.find(r => r[1].startsWith(method));
+    const current = row('digitalmodel, API RP 2GEO medium dense');
+    expect(current.slice(2, 5)).toEqual(['1,621.6', '1,330.6', '2,952.2']);
+    expect(row('groundhog, API RP 2GEO medium dense').slice(2)).toEqual([...current.slice(2, 5), '0.0%']);
+    const total = r => Number(r[4].replace(/,/g, ''));
+    const old = row('digitalmodel to 19 December 2026');
+    const ratio = ((total(old) / total(current) - 1) * 100).toFixed(0);
+    expect(old[5]).toBe(`+${ratio}%`);
+    expect(doc.querySelector('[aria-labelledby="s5"]').textContent).toContain(`${ratio}% more total capacity`);
+  });
+
+  test('names the MCP product Deckhand and its geotechnical tools', () => {
+    const text = documents.get(page).querySelector('article').textContent;
+    expect(text).not.toMatch(/AceEngineer MCP/);
+    expect(text).not.toMatch(/No MCP tool yet covers a geotechnical/);
+    expect(text).toContain('pile_axial_capacity_clay');
   });
 });
 

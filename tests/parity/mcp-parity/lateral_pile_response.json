@@ -1,0 +1,190 @@
+{
+ "tool": "lateral_pile_response",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "a815437f821ddabc60cea16d1d26f3f3b2512426",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case"
+ ],
+ "outputs": {
+  "head_displacement_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "secant iteration in both engines with the same grid, operations and stopping test; differences come from libm (pow, tanh) rounding only"
+  },
+  "max_moment_kn_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "secant iteration in both engines with the same grid, operations and stopping test; differences come from libm (pow, tanh) rounding only"
+  },
+  "max_moment_depth_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "secant iteration in both engines with the same grid, operations and stopping test; differences come from libm (pow, tanh) rounding only"
+  },
+  "residual_kn": {
+   "rel": 1e-06,
+   "abs": 1e-07,
+   "basis": "equilibrium residual at convergence (order 1e-5 kN or less): a difference of nodal bending forces of order 1e3 to 1e5 kN, so the last-bit differences of libm pow and tanh between the engines appear here; compared absolutely at 1e-7 kN, below the 1e-5 kN stopping tolerance; sums use math.fsum in both engines"
+  },
+  "force_balance_kn": {
+   "rel": 1e-06,
+   "abs": 1e-07,
+   "basis": "equilibrium residual at convergence (order 1e-5 kN or less): a difference of nodal bending forces of order 1e3 to 1e5 kN, so the last-bit differences of libm pow and tanh between the engines appear here; compared absolutely at 1e-7 kN, below the 1e-5 kN stopping tolerance; sums use math.fsum in both engines"
+  },
+  "moment_balance_kn_m": {
+   "rel": 1e-06,
+   "abs": 1e-07,
+   "basis": "equilibrium residual at convergence (order 1e-5 kN or less): a difference of nodal bending forces of order 1e3 to 1e5 kN, so the last-bit differences of libm pow and tanh between the engines appear here; compared absolutely at 1e-7 kN, below the 1e-5 kN stopping tolerance; sums use math.fsum in both engines"
+  },
+  "iterations": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "iteration count of the same stopping test in both engines; must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Soft clay, 1 m pile, 30 m, 100 kN at the mudline (the tool example; digitalmodel test_lateral_pile_cases_7317 base case)",
+   "arguments": {
+    "embedded_length_m": 30,
+    "diameter_m": 1,
+    "ei_kn_m2": 2000000,
+    "head_shear_kn": 100,
+    "soil_method": "matlock_1970_soft_clay",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 30,
+      "su_kpa": 20,
+      "gamma_kn_m3": 6,
+      "eps50": 0.02,
+      "j": 0.5
+     }
+    ]
+   },
+   "expected": {
+    "head_displacement_m": 0.005521512137519518,
+    "max_moment_kn_m": 276.2803928966495,
+    "max_moment_depth_m": 5.25,
+    "iterations": 78,
+    "residual_kn": 9.032468584191378e-07,
+    "force_balance_kn": -9.864879629617462e-06,
+    "moment_balance_kn_m": -7.77874905915632e-05
+   }
+  },
+  {
+   "label": "Two soft-clay layers with the interface on a node (5.25 m), 100 kN and 500 kN m at the mudline (invented)",
+   "arguments": {
+    "embedded_length_m": 30,
+    "diameter_m": 1,
+    "ei_kn_m2": 2000000,
+    "head_shear_kn": 100,
+    "head_moment_kn_m": 500,
+    "soil_method": "matlock_1970_soft_clay",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 5.25,
+      "su_kpa": 20,
+      "gamma_kn_m3": 6,
+      "eps50": 0.02,
+      "j": 0.5
+     },
+     {
+      "top_m": 5.25,
+      "bottom_m": 30,
+      "su_kpa": 40,
+      "gamma_kn_m3": 7,
+      "eps50": 0.02,
+      "j": 0.5
+     }
+    ]
+   },
+   "expected": {
+    "head_displacement_m": -0.0004197418913279461,
+    "max_moment_kn_m": 474.8095448211566,
+    "max_moment_depth_m": 0.25,
+    "iterations": 79,
+    "residual_kn": 8.72460444001355e-07,
+    "force_balance_kn": -9.654517597823542e-06,
+    "moment_balance_kn_m": -4.720557893733712e-05
+   }
+  },
+  {
+   "label": "API sand, 1 m pile, 10 kN (digitalmodel test_lateral_pile_sand_7317 case; C1 3, C2 3.5, C3 50, k 10,000 kN/m3 assumed)",
+   "arguments": {
+    "embedded_length_m": 30,
+    "diameter_m": 1,
+    "ei_kn_m2": 1000000,
+    "head_shear_kn": 10,
+    "soil_method": "api_sand",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 30,
+      "gamma_kn_m3": 10,
+      "c1": 3,
+      "c2": 3.5,
+      "c3": 50,
+      "k_kn_m3": 10000
+     }
+    ]
+   },
+   "expected": {
+    "head_displacement_m": 0.00038601560224302815,
+    "max_moment_kn_m": 19.426964894295228,
+    "max_moment_depth_m": 3.25,
+    "iterations": 20,
+    "residual_kn": 9.536732921588964e-06,
+    "force_balance_kn": -9.56825138409556e-06,
+    "moment_balance_kn_m": -4.8793788306295775e-08
+   }
+  },
+  {
+   "label": "API sand in two layers, 2 m pile, 1,500 kN and -2,000 kN m (invented coefficients)",
+   "arguments": {
+    "embedded_length_m": 40,
+    "diameter_m": 2,
+    "ei_kn_m2": 40000000,
+    "head_shear_kn": 1500,
+    "head_moment_kn_m": -2000,
+    "soil_method": "api_sand",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 10,
+      "gamma_kn_m3": 9,
+      "c1": 2.5,
+      "c2": 3.2,
+      "c3": 45,
+      "k_kn_m3": 15000
+     },
+     {
+      "top_m": 10,
+      "bottom_m": 45,
+      "gamma_kn_m3": 10.5,
+      "c1": 3.5,
+      "c2": 4,
+      "c3": 70,
+      "k_kn_m3": 30000
+     }
+    ]
+   },
+   "expected": {
+    "head_displacement_m": 0.012754756261755418,
+    "max_moment_kn_m": 7331.815949987754,
+    "max_moment_depth_m": 6.0,
+    "iterations": 32,
+    "residual_kn": 1.7419315554434434e-06,
+    "force_balance_kn": -9.114721478908905e-06,
+    "moment_balance_kn_m": -2.8605296847672435e-05
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions and references (text the tool writes)."
+}

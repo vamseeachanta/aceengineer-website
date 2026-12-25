@@ -17,17 +17,17 @@
     <style>
         .catalog-table { width:100%; border-collapse:collapse; margin:8px 0 16px; background:#fff; }
         .catalog-table th, .catalog-table td { text-align:left; padding:12px 12px; border-bottom:1px solid #eceff2; vertical-align:top; font-size:0.93em; }
-        .catalog-table th { color:#2c3e50; background:#f8f9fa; }
+        .catalog-table th { color:var(--navy); background:var(--tint); }
         .catalog-table code { background:rgba(0,0,0,0.06); padding:1px 5px; border-radius:4px; font-size:0.92em; }
         .catalog-table .inputs code { display:inline-block; margin:1px 2px; }
-        .table-wrap { overflow-x:auto; border:1px solid #e6e8eb; border-radius:10px; }
+        .table-wrap { overflow-x:auto; border:1px solid var(--hairline); border-radius:10px; }
         .status-badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:0.8em; font-weight:700; }
-        .status-live { background:#e3f4ea; color:#1f8a4c; }
+        .status-live { background:#e3f4ea; color:var(--teal-ink); }
         .status-onboarding { background:#fdf3e0; color:#b3791a; }
-        .catalog-note { background:#f8f9fa; border-left:4px solid #2c3e50; padding:14px 18px; margin:18px 0; color:#52606d; }
-        .roadmap-row { background:#f8f9fa; padding:56px 0; }
+        .catalog-note { background:var(--tint); border-left:4px solid var(--navy); padding:14px 18px; margin:18px 0; color:#52606d; }
+        .roadmap-row { background:var(--tint); padding:56px 0; }
         .domain-block { margin:0 0 40px; }
-        .domain-block h3 { color:#2c3e50; margin:0 0 4px; }
+        .domain-block h3 { color:var(--navy); margin:0 0 4px; }
         .domain-block .domain-blurb { color:#52606d; margin:0 0 14px; }
         .workflow-chips { margin:6px 0 4px; line-height:2.1; }
         .workflow-chips code { background:rgba(0,0,0,0.06); padding:2px 7px; border-radius:5px; font-size:0.85em; margin:1px 3px 1px 0; display:inline-block; color:#3a4756; }
@@ -36,13 +36,13 @@
         details.workflows summary { cursor:pointer; color:#2c5aa0; font-weight:600; font-size:0.95em; padding:6px 0; }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
     <main id="main">
 
-    <section class="hero-section" style="padding-bottom:36px;">
+    <section class="hero-section hero-compact">
         <div class="container">
             <div class="row">
                 <div class="col-md-9 col-md-offset-1 text-center">
@@ -57,12 +57,12 @@
     </section>
 
     <!-- Historical paths -->
-    <section style="padding:48px 0;">
+    <section class="reference-section">
         <div class="container">
             <div class="row">
                 <div class="col-md-11 col-md-offset-1">
                     <h2 class="section-title">Historical paths <span class="status-badge status-live">HISTORICAL</span></h2>
-                    <p class="section-subtitle" style="text-align:left;">Historical records are retained for reference; availability and project-use qualification are not established by this catalog.</p>
+                    <p class="section-subtitle text-left">Historical records are retained for reference; availability and project-use qualification are not established by this catalog.</p>
 
                     <!-- floating-marine -->
                     <div class="domain-block">
@@ -224,7 +224,7 @@
 
                     <div class="catalog-note">Historical reference only. Current availability, input qualification and project acceptance require separate verification.</div>
 
-                    <p style="color:#6b7785;">For current project enquiries, <a href="contact.html">contact AceEngineer</a>.</p>
+                    <p class="text-muted">For current project enquiries, <a href="contact.html">contact AceEngineer</a>.</p>
                 </div>
             </div>
         </div>
@@ -236,7 +236,7 @@
             <div class="row">
                 <div class="col-md-11 col-md-offset-1">
                     <h2 class="section-title">Historical domain records <span class="status-badge status-onboarding">HISTORICAL</span></h2>
-                    <p class="section-subtitle" style="text-align:left;">Historical records are retained for reference; availability and project-use qualification are not established by this catalog.</p>
+                    <p class="section-subtitle text-left">Historical records are retained for reference; availability and project-use qualification are not established by this catalog.</p>
 
                     <div class="table-wrap">
                         <table class="catalog-table">
@@ -263,12 +263,12 @@
     </section>
 
     <!-- Machine-readable -->
-    <section style="padding:48px 0;">
+    <section class="reference-section">
         <div class="container">
             <div class="row">
                 <div class="col-md-11 col-md-offset-1">
                     <h2 class="section-title">Machine-readable</h2>
-                    <p class="section-subtitle" style="text-align:left;">Historical records are retained for reference; availability and project-use qualification are not established by this catalog.</p>
+                    <p class="section-subtitle text-left">Historical records are retained for reference; availability and project-use qualification are not established by this catalog.</p>
 
                     <ul style="line-height:2; font-size:1.02em;">
                         <li>

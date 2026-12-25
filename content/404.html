@@ -1,3 +1,6 @@
+---
+rootPath: "/"
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,18 +28,18 @@
         .error-code {
             font-size: 120px;
             font-weight: bold;
-            color: #DD4814;
+            color: var(--navy);
             line-height: 1;
             margin-bottom: 20px;
         }
         .error-message {
             font-size: 24px;
-            color: #333;
+            color: var(--ink);
             margin-bottom: 20px;
         }
         .error-description {
             font-size: 16px;
-            color: #666;
+            color: var(--muted);
             margin-bottom: 30px;
         }
         .helpful-links {
@@ -49,30 +52,15 @@
         }
         .helpful-links a {
             font-size: 16px;
-            color: #DD4814;
+            color: var(--navy);
             text-decoration: none;
         }
         .helpful-links a:hover {
             text-decoration: underline;
         }
-        .btn-home {
-            background-color: #DD4814;
-            color: white;
-            padding: 12px 30px;
-            font-size: 16px;
-            border-radius: 4px;
-            text-decoration: none;
-            display: inline-block;
-            margin-top: 20px;
-        }
-        .btn-home:hover {
-            background-color: #C03A11;
-            color: white;
-            text-decoration: none;
-        }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -89,32 +77,22 @@
                 Please check the URL or use the navigation menu to find what you're looking for.
             </div>
 
-            <a href="index.html" class="btn-home">Return to Homepage</a>
+            <a href="/index.html" class="btn-free">Return to Homepage</a>
 
             <ul class="helpful-links">
                 <li><strong>Helpful Links:</strong></li>
-                <li><a href="about.html">→ About AceEngineer</a></li>
-                <li><a href="engineering.html">→ Engineering Services</a></li>
-                <li><a href="energy.html">→ Energy Solutions</a></li>
-                <li><a href="faq.html">→ Frequently Asked Questions</a></li>
-                <li><a href="contact.html">→ Contact Us</a></li>
+                <li><a href="/about.html">→ About AceEngineer</a></li>
+                <li><a href="/engineering.html">→ Engineering Services</a></li>
+                <li><a href="/energy.html">→ Energy Solutions</a></li>
+                <li><a href="/faq.html">→ Frequently Asked Questions</a></li>
+                <li><a href="/contact.html">→ Contact Us</a></li>
             </ul>
         </div>
     </div>
 
     </main>
 
-    <!-- Footer -->
-    <footer style="background-color: #222; color: #999; padding: 20px 0; text-align: center; margin-top: 40px;">
-        <div class="container">
-            <p>&copy; 2026 AceEngineer</p>
-            <p>
-                <a href="index.html" style="color: #DD4814;">Home</a> |
-                <a href="about.html" style="color: #DD4814;">About</a> |
-                <a href="contact.html" style="color: #DD4814;">Contact</a>
-            </p>
-        </div>
-    </footer>
+    <include src="partials/footer.html"></include>
 
     <script>
         // Log 404 error for analytics (if Google Analytics is configured)

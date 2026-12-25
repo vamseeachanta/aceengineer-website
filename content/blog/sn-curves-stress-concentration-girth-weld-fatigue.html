@@ -42,7 +42,7 @@ rootPath: "../"
         "@id": "https://www.aceengineer.com/#organization"
     },
     "datePublished": "2026-12-09",
-    "dateModified": "2026-12-09",
+    "dateModified": "2026-12-20",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/sn-curves-stress-concentration-girth-weld-fatigue.html",
     "articleSection": "Energy Street · Fitness for service",
     "wordCount": "9263"
@@ -1129,7 +1129,7 @@ border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-siz
 #ae-sn-curves-girth-weld .follow{margin-top:28px}
 </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -2019,17 +2019,17 @@ Each step cites the clause that allows it, and public test data are used as work
 <ul>
 <li><a href="#fig-7">Figure 7</a> sweeps T/t from 1.0 to 2.0 with the 3.0 mm misalignment:
 <ul>
-<li>at T/t = 1.2, the library's function gives 1.35, the plate formula Eq. (3.1.2) 1.31, and the tubular formula Eq. (3.3.4) 1.21;</li>
-<li>at T/t = 1.5 they give 1.44, 1.57 and 1.26;</li>
+<li>at T/t = 1.2, the library's function on digitalmodel main gives 1.57, the plate formula Eq. (3.1.2) 1.31, and the tubular formula Eq. (3.3.4) 1.21;</li>
+<li>at T/t = 1.5 they give 1.78, 1.57 and 1.26;</li>
 <li>the tubular formula peaks at 1.26 near T/t = 1.52, because the thicker wall takes a growing share of the bending (the (T/t)<sup>β</sup> term); the 1:4 transition lowers the curve but does not set the peak (<a href="#appendix-d">Appendix D</a>).</li>
 </ul></li>
-<li>The tubular formula stays the lowest of the three over the whole range; how the library's function and the plate formula cross is in <a href="#appendix-d">Appendix D</a>.</li>
+<li>The tubular formula stays the lowest of the three over the whole range. The library's function is Eq. (3.1.2) without the δ0 credit, so it stays above the plate formula over the whole range (<a href="#appendix-d">Appendix D</a>).</li>
 <li>At T/t = 1 the walls are equal, and Section 3.3.7 of [<a href="#ref-1">1</a>] refers the weld to Eq. (2.10.1), 1.26.</li>
 </ul>
 <figure id="fig-7">
 <svg class="ix" data-kind="fixed" role="group" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 430" aria-labelledby="wt-t wt-d" font-family="Arial, Helvetica, sans-serif">
 <title id="wt-t">SCF of a girth weld at a wall step, such as an upset end, by three formulas and two fixed defaults</title>
-<desc id="wt-d">With a 3.0 mm misalignment and the wall stepping from t to T, the library&#x27;s function gives 1.35 at T/t = 1.2 and 1.44 at 1.5; DNV-RP-C203 Eq. (3.1.2) for plates gives 1.31 and 1.57; Eq. (3.3.4) for tubulars gives 1.21 and 1.26.</desc>
+<desc id="wt-d">With a 3.0 mm misalignment and the wall stepping from t to T, the library&#x27;s function on digitalmodel main gives 1.57 at T/t = 1.2 and 1.78 at 1.5; DNV-RP-C203 Eq. (3.1.2) for plates gives 1.31 and 1.57; Eq. (3.3.4) for tubulars gives 1.21 and 1.26.</desc>
 <rect x="0" y="0" width="820" height="430" fill="#ffffff"/>
 <line x1="96.0" y1="50" x2="96.0" y2="350" stroke="#e3e3e3" stroke-width="1"/>
 <text x="96.0" y="370" font-size="12" text-anchor="middle" fill="#333333">1.0</text>
@@ -2045,180 +2045,182 @@ Each step cites the clause that allows it, and public test data are used as work
 <text x="792.0" y="370" font-size="12" text-anchor="middle" fill="#333333">2.0</text>
 <line x1="96" y1="350.0" x2="792" y2="350.0" stroke="#e3e3e3" stroke-width="1"/>
 <text x="88" y="354.0" font-size="12" text-anchor="end" fill="#333333">0.9</text>
-<line x1="96" y1="290.0" x2="792" y2="290.0" stroke="#e3e3e3" stroke-width="1"/>
-<text x="88" y="294.0" font-size="12" text-anchor="end" fill="#333333">1.1</text>
-<line x1="96" y1="230.0" x2="792" y2="230.0" stroke="#e3e3e3" stroke-width="1"/>
-<text x="88" y="234.0" font-size="12" text-anchor="end" fill="#333333">1.3</text>
-<line x1="96" y1="170.0" x2="792" y2="170.0" stroke="#e3e3e3" stroke-width="1"/>
-<text x="88" y="174.0" font-size="12" text-anchor="end" fill="#333333">1.5</text>
-<line x1="96" y1="110.0" x2="792" y2="110.0" stroke="#e3e3e3" stroke-width="1"/>
-<text x="88" y="114.0" font-size="12" text-anchor="end" fill="#333333">1.7</text>
+<line x1="96" y1="300.0" x2="792" y2="300.0" stroke="#e3e3e3" stroke-width="1"/>
+<text x="88" y="304.0" font-size="12" text-anchor="end" fill="#333333">1.1</text>
+<line x1="96" y1="250.0" x2="792" y2="250.0" stroke="#e3e3e3" stroke-width="1"/>
+<text x="88" y="254.0" font-size="12" text-anchor="end" fill="#333333">1.3</text>
+<line x1="96" y1="200.0" x2="792" y2="200.0" stroke="#e3e3e3" stroke-width="1"/>
+<text x="88" y="204.0" font-size="12" text-anchor="end" fill="#333333">1.5</text>
+<line x1="96" y1="150.0" x2="792" y2="150.0" stroke="#e3e3e3" stroke-width="1"/>
+<text x="88" y="154.0" font-size="12" text-anchor="end" fill="#333333">1.7</text>
+<line x1="96" y1="100.0" x2="792" y2="100.0" stroke="#e3e3e3" stroke-width="1"/>
+<text x="88" y="104.0" font-size="12" text-anchor="end" fill="#333333">1.9</text>
 <line x1="96" y1="50.0" x2="792" y2="50.0" stroke="#e3e3e3" stroke-width="1"/>
-<text x="88" y="54.0" font-size="12" text-anchor="end" fill="#333333">1.9</text>
+<text x="88" y="54.0" font-size="12" text-anchor="end" fill="#333333">2.1</text>
 <rect x="96" y="50" width="696" height="300" fill="none" stroke="#555555" stroke-width="1"/>
 <g class="sr" id="fig-7-s1" data-band="Library butt-weld function">
-<polyline points="96.0,213.7 109.9,213.7 123.8,213.7 137.8,213.7 151.7,213.7 165.6,213.7 179.5,213.7 193.4,213.7 207.4,213.7 221.3,213.7 235.2,213.7 249.1,213.7 263.0,213.7 277.0,213.7 290.9,213.7 304.8,213.7 318.7,213.7 332.6,213.7 346.6,213.7 360.5,211.3 374.4,207.1 388.3,203.0 402.2,199.0 416.2,195.2 430.1,191.4 444.0,187.8 457.9,184.3 471.8,180.9 485.8,177.6 499.7,174.3 513.6,171.2 527.5,168.1 541.4,165.2 555.4,162.3 569.3,159.5 583.2,156.8 597.1,154.1 611.0,151.6 625.0,149.1 638.9,146.7 652.8,144.3 666.7,142.0 680.6,139.8 694.6,137.6 708.5,135.5 722.4,133.5 736.3,131.5 750.2,129.6 764.2,127.7 778.1,125.9 792.0,124.1" fill="none" stroke="#e69f00" stroke-width="2.2"/>
-<circle cx="96.0" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.00, SCF 1.354</title></circle>
-<circle cx="109.9" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.02, SCF 1.354</title></circle>
-<circle cx="123.8" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.04, SCF 1.354</title></circle>
-<circle cx="137.8" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.06, SCF 1.354</title></circle>
-<circle cx="151.7" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.08, SCF 1.354</title></circle>
-<circle cx="165.6" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.10, SCF 1.354</title></circle>
-<circle cx="179.5" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.12, SCF 1.354</title></circle>
-<circle cx="193.4" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.14, SCF 1.354</title></circle>
-<circle cx="207.4" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.16, SCF 1.354</title></circle>
-<circle cx="221.3" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.18, SCF 1.354</title></circle>
-<circle cx="235.2" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.20, SCF 1.354</title></circle>
-<circle cx="249.1" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.22, SCF 1.354</title></circle>
-<circle cx="263.0" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.24, SCF 1.354</title></circle>
-<circle cx="277.0" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.26, SCF 1.354</title></circle>
-<circle cx="290.9" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.28, SCF 1.354</title></circle>
-<circle cx="304.8" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.30, SCF 1.354</title></circle>
-<circle cx="318.7" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.32, SCF 1.354</title></circle>
-<circle cx="332.6" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.34, SCF 1.354</title></circle>
-<circle cx="346.6" cy="213.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.36, SCF 1.354</title></circle>
-<circle cx="360.5" cy="211.3" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.38, SCF 1.362</title></circle>
-<circle cx="374.4" cy="207.1" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.40, SCF 1.376</title></circle>
-<circle cx="388.3" cy="203.0" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.42, SCF 1.390</title></circle>
-<circle cx="402.2" cy="199.0" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.44, SCF 1.403</title></circle>
-<circle cx="416.2" cy="195.2" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.46, SCF 1.416</title></circle>
-<circle cx="430.1" cy="191.4" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.48, SCF 1.429</title></circle>
-<circle cx="444.0" cy="187.8" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.50, SCF 1.441</title></circle>
-<circle cx="457.9" cy="184.3" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.52, SCF 1.452</title></circle>
-<circle cx="471.8" cy="180.9" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.54, SCF 1.464</title></circle>
-<circle cx="485.8" cy="177.6" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.56, SCF 1.475</title></circle>
-<circle cx="499.7" cy="174.3" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.58, SCF 1.486</title></circle>
-<circle cx="513.6" cy="171.2" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.60, SCF 1.496</title></circle>
-<circle cx="527.5" cy="168.1" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.62, SCF 1.506</title></circle>
-<circle cx="541.4" cy="165.2" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.64, SCF 1.516</title></circle>
-<circle cx="555.4" cy="162.3" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.66, SCF 1.526</title></circle>
-<circle cx="569.3" cy="159.5" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.68, SCF 1.535</title></circle>
-<circle cx="583.2" cy="156.8" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.70, SCF 1.544</title></circle>
-<circle cx="597.1" cy="154.1" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.72, SCF 1.553</title></circle>
-<circle cx="611.0" cy="151.6" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.74, SCF 1.561</title></circle>
-<circle cx="625.0" cy="149.1" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.76, SCF 1.570</title></circle>
-<circle cx="638.9" cy="146.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.78, SCF 1.578</title></circle>
-<circle cx="652.8" cy="144.3" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.80, SCF 1.586</title></circle>
-<circle cx="666.7" cy="142.0" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.82, SCF 1.593</title></circle>
-<circle cx="680.6" cy="139.8" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.84, SCF 1.601</title></circle>
-<circle cx="694.6" cy="137.6" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.86, SCF 1.608</title></circle>
-<circle cx="708.5" cy="135.5" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.88, SCF 1.615</title></circle>
-<circle cx="722.4" cy="133.5" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.90, SCF 1.622</title></circle>
-<circle cx="736.3" cy="131.5" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.92, SCF 1.628</title></circle>
-<circle cx="750.2" cy="129.6" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.94, SCF 1.635</title></circle>
-<circle cx="764.2" cy="127.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.96, SCF 1.641</title></circle>
-<circle cx="778.1" cy="125.9" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.98, SCF 1.647</title></circle>
-<circle cx="792.0" cy="124.1" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 2.00, SCF 1.653</title></circle>
+<polyline points="96.0,236.4 109.9,230.3 123.8,224.5 137.8,218.8 151.7,213.2 165.6,207.9 179.5,202.7 193.4,197.7 207.4,192.9 221.3,188.2 235.2,183.7 249.1,179.3 263.0,175.0 277.0,170.8 290.9,166.8 304.8,163.0 318.7,159.2 332.6,155.6 346.6,152.1 360.5,148.7 374.4,145.4 388.3,142.2 402.2,139.1 416.2,136.1 430.1,133.2 444.0,130.4 457.9,127.6 471.8,125.0 485.8,122.5 499.7,120.0 513.6,117.6 527.5,115.3 541.4,113.0 555.4,110.8 569.3,108.8 583.2,106.7 597.1,104.7 611.0,102.8 625.0,100.9 638.9,99.1 652.8,97.4 666.7,95.8 680.6,94.1 694.6,92.5 708.5,91.0 722.4,89.5 736.3,88.1 750.2,86.7 764.2,85.4 778.1,84.1 792.0,82.8" fill="none" stroke="#e69f00" stroke-width="2.2"/>
+<circle cx="96.0" cy="236.4" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.00, SCF 1.354</title></circle>
+<circle cx="109.9" cy="230.3" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.02, SCF 1.379</title></circle>
+<circle cx="123.8" cy="224.5" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.04, SCF 1.402</title></circle>
+<circle cx="137.8" cy="218.8" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.06, SCF 1.425</title></circle>
+<circle cx="151.7" cy="213.2" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.08, SCF 1.447</title></circle>
+<circle cx="165.6" cy="207.9" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.10, SCF 1.468</title></circle>
+<circle cx="179.5" cy="202.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.12, SCF 1.489</title></circle>
+<circle cx="193.4" cy="197.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.14, SCF 1.509</title></circle>
+<circle cx="207.4" cy="192.9" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.16, SCF 1.528</title></circle>
+<circle cx="221.3" cy="188.2" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.18, SCF 1.547</title></circle>
+<circle cx="235.2" cy="183.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.20, SCF 1.565</title></circle>
+<circle cx="249.1" cy="179.3" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.22, SCF 1.583</title></circle>
+<circle cx="263.0" cy="175.0" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.24, SCF 1.600</title></circle>
+<circle cx="277.0" cy="170.8" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.26, SCF 1.617</title></circle>
+<circle cx="290.9" cy="166.8" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.28, SCF 1.633</title></circle>
+<circle cx="304.8" cy="163.0" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.30, SCF 1.648</title></circle>
+<circle cx="318.7" cy="159.2" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.32, SCF 1.663</title></circle>
+<circle cx="332.6" cy="155.6" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.34, SCF 1.678</title></circle>
+<circle cx="346.6" cy="152.1" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.36, SCF 1.692</title></circle>
+<circle cx="360.5" cy="148.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.38, SCF 1.705</title></circle>
+<circle cx="374.4" cy="145.4" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.40, SCF 1.718</title></circle>
+<circle cx="388.3" cy="142.2" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.42, SCF 1.731</title></circle>
+<circle cx="402.2" cy="139.1" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.44, SCF 1.744</title></circle>
+<circle cx="416.2" cy="136.1" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.46, SCF 1.756</title></circle>
+<circle cx="430.1" cy="133.2" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.48, SCF 1.767</title></circle>
+<circle cx="444.0" cy="130.4" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.50, SCF 1.778</title></circle>
+<circle cx="457.9" cy="127.6" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.52, SCF 1.789</title></circle>
+<circle cx="471.8" cy="125.0" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.54, SCF 1.800</title></circle>
+<circle cx="485.8" cy="122.5" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.56, SCF 1.810</title></circle>
+<circle cx="499.7" cy="120.0" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.58, SCF 1.820</title></circle>
+<circle cx="513.6" cy="117.6" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.60, SCF 1.830</title></circle>
+<circle cx="527.5" cy="115.3" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.62, SCF 1.839</title></circle>
+<circle cx="541.4" cy="113.0" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.64, SCF 1.848</title></circle>
+<circle cx="555.4" cy="110.8" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.66, SCF 1.857</title></circle>
+<circle cx="569.3" cy="108.8" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.68, SCF 1.865</title></circle>
+<circle cx="583.2" cy="106.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.70, SCF 1.873</title></circle>
+<circle cx="597.1" cy="104.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.72, SCF 1.881</title></circle>
+<circle cx="611.0" cy="102.8" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.74, SCF 1.889</title></circle>
+<circle cx="625.0" cy="100.9" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.76, SCF 1.896</title></circle>
+<circle cx="638.9" cy="99.1" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.78, SCF 1.903</title></circle>
+<circle cx="652.8" cy="97.4" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.80, SCF 1.910</title></circle>
+<circle cx="666.7" cy="95.8" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.82, SCF 1.917</title></circle>
+<circle cx="680.6" cy="94.1" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.84, SCF 1.924</title></circle>
+<circle cx="694.6" cy="92.5" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.86, SCF 1.930</title></circle>
+<circle cx="708.5" cy="91.0" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.88, SCF 1.936</title></circle>
+<circle cx="722.4" cy="89.5" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.90, SCF 1.942</title></circle>
+<circle cx="736.3" cy="88.1" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.92, SCF 1.948</title></circle>
+<circle cx="750.2" cy="86.7" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.94, SCF 1.953</title></circle>
+<circle cx="764.2" cy="85.4" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.96, SCF 1.958</title></circle>
+<circle cx="778.1" cy="84.1" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 1.98, SCF 1.964</title></circle>
+<circle cx="792.0" cy="82.8" r="5" fill="#e69f00" fill-opacity="0"><title>Library butt-weld function: T/t 2.00, SCF 1.969</title></circle>
 </g>
 <g class="sr" id="fig-7-s2" data-band="C203 Eq. (3.1.2), plates">
-<polyline points="96.0,303.7 109.9,295.1 123.8,286.7 137.8,278.6 151.7,270.7 165.6,263.1 179.5,255.7 193.4,248.5 207.4,241.5 221.3,234.7 235.2,228.1 249.1,221.8 263.0,215.6 277.0,209.6 290.9,203.7 304.8,198.1 318.7,192.6 332.6,187.3 346.6,182.1 360.5,177.1 374.4,172.2 388.3,167.5 402.2,162.9 416.2,158.4 430.1,154.1 444.0,149.9 457.9,145.8 471.8,141.9 485.8,138.0 499.7,134.3 513.6,130.6 527.5,127.1 541.4,123.7 555.4,120.4 569.3,117.1 583.2,114.0 597.1,111.0 611.0,108.0 625.0,105.1 638.9,102.3 652.8,99.6 666.7,97.0 680.6,94.4 694.6,91.9 708.5,89.5 722.4,87.2 736.3,84.9 750.2,82.7 764.2,80.5 778.1,78.4 792.0,76.4" fill="none" stroke="#0072b2" stroke-width="2.2"/>
-<circle cx="96.0" cy="303.7" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.00, SCF 1.054</title></circle>
-<circle cx="109.9" cy="295.1" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.02, SCF 1.083</title></circle>
-<circle cx="123.8" cy="286.7" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.04, SCF 1.111</title></circle>
-<circle cx="137.8" cy="278.6" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.06, SCF 1.138</title></circle>
-<circle cx="151.7" cy="270.7" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.08, SCF 1.164</title></circle>
-<circle cx="165.6" cy="263.1" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.10, SCF 1.190</title></circle>
-<circle cx="179.5" cy="255.7" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.12, SCF 1.214</title></circle>
-<circle cx="193.4" cy="248.5" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.14, SCF 1.238</title></circle>
-<circle cx="207.4" cy="241.5" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.16, SCF 1.262</title></circle>
-<circle cx="221.3" cy="234.7" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.18, SCF 1.284</title></circle>
-<circle cx="235.2" cy="228.1" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.20, SCF 1.306</title></circle>
-<circle cx="249.1" cy="221.8" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.22, SCF 1.327</title></circle>
-<circle cx="263.0" cy="215.6" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.24, SCF 1.348</title></circle>
-<circle cx="277.0" cy="209.6" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.26, SCF 1.368</title></circle>
-<circle cx="290.9" cy="203.7" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.28, SCF 1.388</title></circle>
-<circle cx="304.8" cy="198.1" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.30, SCF 1.406</title></circle>
-<circle cx="318.7" cy="192.6" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.32, SCF 1.425</title></circle>
-<circle cx="332.6" cy="187.3" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.34, SCF 1.442</title></circle>
-<circle cx="346.6" cy="182.1" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.36, SCF 1.460</title></circle>
-<circle cx="360.5" cy="177.1" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.38, SCF 1.476</title></circle>
-<circle cx="374.4" cy="172.2" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.40, SCF 1.493</title></circle>
-<circle cx="388.3" cy="167.5" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.42, SCF 1.508</title></circle>
-<circle cx="402.2" cy="162.9" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.44, SCF 1.524</title></circle>
-<circle cx="416.2" cy="158.4" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.46, SCF 1.539</title></circle>
-<circle cx="430.1" cy="154.1" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.48, SCF 1.553</title></circle>
-<circle cx="444.0" cy="149.9" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.50, SCF 1.567</title></circle>
-<circle cx="457.9" cy="145.8" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.52, SCF 1.581</title></circle>
-<circle cx="471.8" cy="141.9" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.54, SCF 1.594</title></circle>
-<circle cx="485.8" cy="138.0" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.56, SCF 1.607</title></circle>
-<circle cx="499.7" cy="134.3" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.58, SCF 1.619</title></circle>
-<circle cx="513.6" cy="130.6" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.60, SCF 1.631</title></circle>
-<circle cx="527.5" cy="127.1" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.62, SCF 1.643</title></circle>
-<circle cx="541.4" cy="123.7" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.64, SCF 1.654</title></circle>
-<circle cx="555.4" cy="120.4" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.66, SCF 1.665</title></circle>
-<circle cx="569.3" cy="117.1" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.68, SCF 1.676</title></circle>
-<circle cx="583.2" cy="114.0" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.70, SCF 1.687</title></circle>
-<circle cx="597.1" cy="111.0" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.72, SCF 1.697</title></circle>
-<circle cx="611.0" cy="108.0" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.74, SCF 1.707</title></circle>
-<circle cx="625.0" cy="105.1" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.76, SCF 1.716</title></circle>
-<circle cx="638.9" cy="102.3" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.78, SCF 1.726</title></circle>
-<circle cx="652.8" cy="99.6" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.80, SCF 1.735</title></circle>
-<circle cx="666.7" cy="97.0" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.82, SCF 1.743</title></circle>
-<circle cx="680.6" cy="94.4" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.84, SCF 1.752</title></circle>
-<circle cx="694.6" cy="91.9" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.86, SCF 1.760</title></circle>
-<circle cx="708.5" cy="89.5" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.88, SCF 1.768</title></circle>
-<circle cx="722.4" cy="87.2" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.90, SCF 1.776</title></circle>
-<circle cx="736.3" cy="84.9" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.92, SCF 1.784</title></circle>
-<circle cx="750.2" cy="82.7" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.94, SCF 1.791</title></circle>
-<circle cx="764.2" cy="80.5" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.96, SCF 1.798</title></circle>
-<circle cx="778.1" cy="78.4" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.98, SCF 1.805</title></circle>
-<circle cx="792.0" cy="76.4" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 2.00, SCF 1.812</title></circle>
+<polyline points="96.0,311.4 109.9,304.2 123.8,297.2 137.8,290.5 151.7,283.9 165.6,277.6 179.5,271.4 193.4,265.4 207.4,259.6 221.3,253.9 235.2,248.4 249.1,243.2 263.0,238.0 277.0,233.0 290.9,228.1 304.8,223.4 318.7,218.8 332.6,214.4 346.6,210.1 360.5,205.9 374.4,201.8 388.3,197.9 402.2,194.1 416.2,190.3 430.1,186.8 444.0,183.2 457.9,179.8 471.8,176.6 485.8,173.3 499.7,170.2 513.6,167.2 527.5,164.2 541.4,161.4 555.4,158.7 569.3,155.9 583.2,153.3 597.1,150.8 611.0,148.3 625.0,145.9 638.9,143.6 652.8,141.3 666.7,139.2 680.6,137.0 694.6,134.9 708.5,132.9 722.4,131.0 736.3,129.1 750.2,127.2 764.2,125.4 778.1,123.7 792.0,122.0" fill="none" stroke="#0072b2" stroke-width="2.2"/>
+<circle cx="96.0" cy="311.4" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.00, SCF 1.054</title></circle>
+<circle cx="109.9" cy="304.2" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.02, SCF 1.083</title></circle>
+<circle cx="123.8" cy="297.2" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.04, SCF 1.111</title></circle>
+<circle cx="137.8" cy="290.5" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.06, SCF 1.138</title></circle>
+<circle cx="151.7" cy="283.9" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.08, SCF 1.164</title></circle>
+<circle cx="165.6" cy="277.6" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.10, SCF 1.190</title></circle>
+<circle cx="179.5" cy="271.4" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.12, SCF 1.214</title></circle>
+<circle cx="193.4" cy="265.4" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.14, SCF 1.238</title></circle>
+<circle cx="207.4" cy="259.6" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.16, SCF 1.262</title></circle>
+<circle cx="221.3" cy="253.9" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.18, SCF 1.284</title></circle>
+<circle cx="235.2" cy="248.4" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.20, SCF 1.306</title></circle>
+<circle cx="249.1" cy="243.2" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.22, SCF 1.327</title></circle>
+<circle cx="263.0" cy="238.0" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.24, SCF 1.348</title></circle>
+<circle cx="277.0" cy="233.0" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.26, SCF 1.368</title></circle>
+<circle cx="290.9" cy="228.1" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.28, SCF 1.388</title></circle>
+<circle cx="304.8" cy="223.4" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.30, SCF 1.406</title></circle>
+<circle cx="318.7" cy="218.8" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.32, SCF 1.425</title></circle>
+<circle cx="332.6" cy="214.4" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.34, SCF 1.442</title></circle>
+<circle cx="346.6" cy="210.1" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.36, SCF 1.460</title></circle>
+<circle cx="360.5" cy="205.9" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.38, SCF 1.476</title></circle>
+<circle cx="374.4" cy="201.8" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.40, SCF 1.493</title></circle>
+<circle cx="388.3" cy="197.9" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.42, SCF 1.508</title></circle>
+<circle cx="402.2" cy="194.1" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.44, SCF 1.524</title></circle>
+<circle cx="416.2" cy="190.3" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.46, SCF 1.539</title></circle>
+<circle cx="430.1" cy="186.8" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.48, SCF 1.553</title></circle>
+<circle cx="444.0" cy="183.2" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.50, SCF 1.567</title></circle>
+<circle cx="457.9" cy="179.8" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.52, SCF 1.581</title></circle>
+<circle cx="471.8" cy="176.6" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.54, SCF 1.594</title></circle>
+<circle cx="485.8" cy="173.3" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.56, SCF 1.607</title></circle>
+<circle cx="499.7" cy="170.2" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.58, SCF 1.619</title></circle>
+<circle cx="513.6" cy="167.2" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.60, SCF 1.631</title></circle>
+<circle cx="527.5" cy="164.2" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.62, SCF 1.643</title></circle>
+<circle cx="541.4" cy="161.4" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.64, SCF 1.654</title></circle>
+<circle cx="555.4" cy="158.7" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.66, SCF 1.665</title></circle>
+<circle cx="569.3" cy="155.9" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.68, SCF 1.676</title></circle>
+<circle cx="583.2" cy="153.3" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.70, SCF 1.687</title></circle>
+<circle cx="597.1" cy="150.8" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.72, SCF 1.697</title></circle>
+<circle cx="611.0" cy="148.3" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.74, SCF 1.707</title></circle>
+<circle cx="625.0" cy="145.9" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.76, SCF 1.716</title></circle>
+<circle cx="638.9" cy="143.6" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.78, SCF 1.726</title></circle>
+<circle cx="652.8" cy="141.3" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.80, SCF 1.735</title></circle>
+<circle cx="666.7" cy="139.2" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.82, SCF 1.743</title></circle>
+<circle cx="680.6" cy="137.0" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.84, SCF 1.752</title></circle>
+<circle cx="694.6" cy="134.9" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.86, SCF 1.760</title></circle>
+<circle cx="708.5" cy="132.9" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.88, SCF 1.768</title></circle>
+<circle cx="722.4" cy="131.0" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.90, SCF 1.776</title></circle>
+<circle cx="736.3" cy="129.1" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.92, SCF 1.784</title></circle>
+<circle cx="750.2" cy="127.2" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.94, SCF 1.791</title></circle>
+<circle cx="764.2" cy="125.4" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.96, SCF 1.798</title></circle>
+<circle cx="778.1" cy="123.7" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 1.98, SCF 1.805</title></circle>
+<circle cx="792.0" cy="122.0" r="5" fill="#0072b2" fill-opacity="0"><title>C203 Eq. (3.1.2), plates: T/t 2.00, SCF 1.812</title></circle>
 </g>
 <g class="sr" id="fig-7-s3" data-band="C203 Eq. (3.3.4), tubulars">
-<polyline points="96.0,303.7 109.9,296.1 123.8,289.3 137.8,283.2 151.7,277.8 165.6,273.0 179.5,268.7 193.4,265.0 207.4,261.6 221.3,258.6 235.2,256.0 249.1,253.7 263.0,251.7 277.0,249.9 290.9,248.3 304.8,247.0 318.7,245.8 332.6,244.8 346.6,244.0 360.5,243.3 374.4,242.7 388.3,242.2 402.2,241.9 416.2,241.6 430.1,241.4 444.0,241.4 457.9,241.3 471.8,241.4 485.8,241.5 499.7,241.6 513.6,241.8 527.5,242.1 541.4,242.4 555.4,242.7 569.3,243.1 583.2,243.5 597.1,243.9 611.0,244.4 625.0,244.8 638.9,245.3 652.8,245.8 666.7,246.4 680.6,246.9 694.6,247.5 708.5,248.1 722.4,248.6 736.3,249.2 750.2,249.8 764.2,250.5 778.1,251.1 792.0,251.7" fill="none" stroke="#009e73" stroke-width="2.2"/>
-<circle cx="96.0" cy="303.7" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.00, SCF 1.054</title></circle>
-<circle cx="109.9" cy="296.1" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.02, SCF 1.080</title></circle>
-<circle cx="123.8" cy="289.3" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.04, SCF 1.102</title></circle>
-<circle cx="137.8" cy="283.2" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.06, SCF 1.123</title></circle>
-<circle cx="151.7" cy="277.8" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.08, SCF 1.141</title></circle>
-<circle cx="165.6" cy="273.0" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.10, SCF 1.157</title></circle>
-<circle cx="179.5" cy="268.7" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.12, SCF 1.171</title></circle>
-<circle cx="193.4" cy="265.0" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.14, SCF 1.183</title></circle>
-<circle cx="207.4" cy="261.6" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.16, SCF 1.195</title></circle>
-<circle cx="221.3" cy="258.6" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.18, SCF 1.205</title></circle>
-<circle cx="235.2" cy="256.0" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.20, SCF 1.213</title></circle>
-<circle cx="249.1" cy="253.7" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.22, SCF 1.221</title></circle>
-<circle cx="263.0" cy="251.7" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.24, SCF 1.228</title></circle>
-<circle cx="277.0" cy="249.9" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.26, SCF 1.234</title></circle>
-<circle cx="290.9" cy="248.3" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.28, SCF 1.239</title></circle>
-<circle cx="304.8" cy="247.0" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.30, SCF 1.243</title></circle>
-<circle cx="318.7" cy="245.8" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.32, SCF 1.247</title></circle>
-<circle cx="332.6" cy="244.8" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.34, SCF 1.251</title></circle>
-<circle cx="346.6" cy="244.0" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.36, SCF 1.253</title></circle>
-<circle cx="360.5" cy="243.3" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.38, SCF 1.256</title></circle>
-<circle cx="374.4" cy="242.7" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.40, SCF 1.258</title></circle>
-<circle cx="388.3" cy="242.2" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.42, SCF 1.259</title></circle>
-<circle cx="402.2" cy="241.9" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.44, SCF 1.260</title></circle>
-<circle cx="416.2" cy="241.6" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.46, SCF 1.261</title></circle>
-<circle cx="430.1" cy="241.4" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.48, SCF 1.262</title></circle>
-<circle cx="444.0" cy="241.4" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.50, SCF 1.262</title></circle>
-<circle cx="457.9" cy="241.3" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.52, SCF 1.262</title></circle>
-<circle cx="471.8" cy="241.4" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.54, SCF 1.262</title></circle>
-<circle cx="485.8" cy="241.5" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.56, SCF 1.262</title></circle>
-<circle cx="499.7" cy="241.6" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.58, SCF 1.261</title></circle>
-<circle cx="513.6" cy="241.8" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.60, SCF 1.261</title></circle>
-<circle cx="527.5" cy="242.1" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.62, SCF 1.260</title></circle>
-<circle cx="541.4" cy="242.4" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.64, SCF 1.259</title></circle>
-<circle cx="555.4" cy="242.7" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.66, SCF 1.258</title></circle>
-<circle cx="569.3" cy="243.1" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.68, SCF 1.256</title></circle>
-<circle cx="583.2" cy="243.5" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.70, SCF 1.255</title></circle>
-<circle cx="597.1" cy="243.9" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.72, SCF 1.254</title></circle>
-<circle cx="611.0" cy="244.4" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.74, SCF 1.252</title></circle>
-<circle cx="625.0" cy="244.8" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.76, SCF 1.251</title></circle>
-<circle cx="638.9" cy="245.3" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.78, SCF 1.249</title></circle>
-<circle cx="652.8" cy="245.8" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.80, SCF 1.247</title></circle>
-<circle cx="666.7" cy="246.4" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.82, SCF 1.245</title></circle>
-<circle cx="680.6" cy="246.9" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.84, SCF 1.244</title></circle>
-<circle cx="694.6" cy="247.5" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.86, SCF 1.242</title></circle>
-<circle cx="708.5" cy="248.1" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.88, SCF 1.240</title></circle>
-<circle cx="722.4" cy="248.6" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.90, SCF 1.238</title></circle>
-<circle cx="736.3" cy="249.2" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.92, SCF 1.236</title></circle>
-<circle cx="750.2" cy="249.8" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.94, SCF 1.234</title></circle>
-<circle cx="764.2" cy="250.5" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.96, SCF 1.232</title></circle>
-<circle cx="778.1" cy="251.1" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.98, SCF 1.230</title></circle>
-<circle cx="792.0" cy="251.7" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 2.00, SCF 1.228</title></circle>
+<polyline points="96.0,311.4 109.9,305.1 123.8,299.4 137.8,294.3 151.7,289.8 165.6,285.8 179.5,282.2 193.4,279.2 207.4,276.3 221.3,273.8 235.2,271.7 249.1,269.8 263.0,268.1 277.0,266.6 290.9,265.2 304.8,264.2 318.7,263.2 332.6,262.3 346.6,261.7 360.5,261.1 374.4,260.6 388.3,260.2 402.2,259.9 416.2,259.7 430.1,259.5 444.0,259.5 457.9,259.4 471.8,259.5 485.8,259.6 499.7,259.7 513.6,259.8 527.5,260.1 541.4,260.3 555.4,260.6 569.3,260.9 583.2,261.2 597.1,261.6 611.0,262.0 625.0,262.3 638.9,262.8 652.8,263.2 666.7,263.7 680.6,264.1 694.6,264.6 708.5,265.1 722.4,265.5 736.3,266.0 750.2,266.5 764.2,267.1 778.1,267.6 792.0,268.1" fill="none" stroke="#009e73" stroke-width="2.2"/>
+<circle cx="96.0" cy="311.4" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.00, SCF 1.054</title></circle>
+<circle cx="109.9" cy="305.1" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.02, SCF 1.080</title></circle>
+<circle cx="123.8" cy="299.4" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.04, SCF 1.102</title></circle>
+<circle cx="137.8" cy="294.3" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.06, SCF 1.123</title></circle>
+<circle cx="151.7" cy="289.8" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.08, SCF 1.141</title></circle>
+<circle cx="165.6" cy="285.8" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.10, SCF 1.157</title></circle>
+<circle cx="179.5" cy="282.2" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.12, SCF 1.171</title></circle>
+<circle cx="193.4" cy="279.2" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.14, SCF 1.183</title></circle>
+<circle cx="207.4" cy="276.3" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.16, SCF 1.195</title></circle>
+<circle cx="221.3" cy="273.8" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.18, SCF 1.205</title></circle>
+<circle cx="235.2" cy="271.7" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.20, SCF 1.213</title></circle>
+<circle cx="249.1" cy="269.8" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.22, SCF 1.221</title></circle>
+<circle cx="263.0" cy="268.1" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.24, SCF 1.228</title></circle>
+<circle cx="277.0" cy="266.6" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.26, SCF 1.234</title></circle>
+<circle cx="290.9" cy="265.2" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.28, SCF 1.239</title></circle>
+<circle cx="304.8" cy="264.2" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.30, SCF 1.243</title></circle>
+<circle cx="318.7" cy="263.2" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.32, SCF 1.247</title></circle>
+<circle cx="332.6" cy="262.3" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.34, SCF 1.251</title></circle>
+<circle cx="346.6" cy="261.7" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.36, SCF 1.253</title></circle>
+<circle cx="360.5" cy="261.1" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.38, SCF 1.256</title></circle>
+<circle cx="374.4" cy="260.6" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.40, SCF 1.258</title></circle>
+<circle cx="388.3" cy="260.2" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.42, SCF 1.259</title></circle>
+<circle cx="402.2" cy="259.9" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.44, SCF 1.260</title></circle>
+<circle cx="416.2" cy="259.7" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.46, SCF 1.261</title></circle>
+<circle cx="430.1" cy="259.5" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.48, SCF 1.262</title></circle>
+<circle cx="444.0" cy="259.5" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.50, SCF 1.262</title></circle>
+<circle cx="457.9" cy="259.4" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.52, SCF 1.262</title></circle>
+<circle cx="471.8" cy="259.5" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.54, SCF 1.262</title></circle>
+<circle cx="485.8" cy="259.6" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.56, SCF 1.262</title></circle>
+<circle cx="499.7" cy="259.7" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.58, SCF 1.261</title></circle>
+<circle cx="513.6" cy="259.8" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.60, SCF 1.261</title></circle>
+<circle cx="527.5" cy="260.1" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.62, SCF 1.260</title></circle>
+<circle cx="541.4" cy="260.3" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.64, SCF 1.259</title></circle>
+<circle cx="555.4" cy="260.6" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.66, SCF 1.258</title></circle>
+<circle cx="569.3" cy="260.9" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.68, SCF 1.256</title></circle>
+<circle cx="583.2" cy="261.2" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.70, SCF 1.255</title></circle>
+<circle cx="597.1" cy="261.6" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.72, SCF 1.254</title></circle>
+<circle cx="611.0" cy="262.0" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.74, SCF 1.252</title></circle>
+<circle cx="625.0" cy="262.3" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.76, SCF 1.251</title></circle>
+<circle cx="638.9" cy="262.8" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.78, SCF 1.249</title></circle>
+<circle cx="652.8" cy="263.2" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.80, SCF 1.247</title></circle>
+<circle cx="666.7" cy="263.7" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.82, SCF 1.245</title></circle>
+<circle cx="680.6" cy="264.1" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.84, SCF 1.244</title></circle>
+<circle cx="694.6" cy="264.6" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.86, SCF 1.242</title></circle>
+<circle cx="708.5" cy="265.1" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.88, SCF 1.240</title></circle>
+<circle cx="722.4" cy="265.5" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.90, SCF 1.238</title></circle>
+<circle cx="736.3" cy="266.0" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.92, SCF 1.236</title></circle>
+<circle cx="750.2" cy="266.5" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.94, SCF 1.234</title></circle>
+<circle cx="764.2" cy="267.1" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.96, SCF 1.232</title></circle>
+<circle cx="778.1" cy="267.6" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 1.98, SCF 1.230</title></circle>
+<circle cx="792.0" cy="268.1" r="5" fill="#009e73" fill-opacity="0"><title>C203 Eq. (3.3.4), tubulars: T/t 2.00, SCF 1.228</title></circle>
 </g>
-<g class="sr" id="fig-7-s4" data-band="Fixed library defaults"><path d="M96 320.0 H792" stroke="#6b6b6b" stroke-width="2" stroke-dasharray="2 4" fill="none"><title>Riser default in the library: SCF 1.00 at any geometry</title></path><path d="M96 170.0 H792" stroke="#6b6b6b" stroke-width="2" stroke-dasharray="2 4" fill="none"><title>Pipeline example default in the library: SCF 1.50 at any geometry</title></path><text x="786" y="314.0" font-size="12" text-anchor="end" fill="#1b1b1b">Riser default 1.00</text><text x="786" y="164.0" font-size="12" text-anchor="end" fill="#1b1b1b">Pipeline example default 1.50</text></g>
+<g class="sr" id="fig-7-s4" data-band="Fixed library defaults"><path d="M96 325.0 H792" stroke="#6b6b6b" stroke-width="2" stroke-dasharray="2 4" fill="none"><title>Riser default in the library: SCF 1.00 at any geometry</title></path><path d="M96 200.0 H792" stroke="#6b6b6b" stroke-width="2" stroke-dasharray="2 4" fill="none"><title>Pipeline example default in the library: SCF 1.50 at any geometry</title></path><text x="786" y="319.0" font-size="12" text-anchor="end" fill="#1b1b1b">Riser default 1.00</text><text x="786" y="194.0" font-size="12" text-anchor="end" fill="#1b1b1b">Pipeline example default 1.50</text></g>
 <g class="lg" data-band="Library butt-weld function">
 <path d="M60 19 h22" stroke="#e69f00" stroke-width="2.5" fill="none"/><text x="88" y="24" font-size="12.5" fill="#1b1b1b">Library function</text>
 </g>
@@ -2236,8 +2238,8 @@ Each step cites the clause that allows it, and public test data are used as work
 </svg>
 <figcaption>Figure 7. Girth-weld SCF at a wall step such as an upset end</figcaption>
 <ol class="notes">
-<li>Thinner wall t = 25.40 mm, outside diameter D = 273.1 mm, misalignment δm = 3.0 mm and δ0 = 0.1 t. Orange: the library's function [<a href="#ref-2">2</a>]. Blue: Eq. (3.1.2) of [<a href="#ref-1">1</a>], for plates. Green: Eq. (3.3.4) of [<a href="#ref-1">1</a>], for tubulars, valid for T/t up to 2. The three formulas in full: <a href="#appendix-d">Appendix D</a>.</li>
-<li>The library's function returns its misalignment term alone until T/t = 1.37, because it takes the larger of the two terms instead of combining them.</li>
+<li>Thinner wall t = 25.40 mm, outside diameter D = 273.1 mm, misalignment δm = 3.0 mm and δ0 = 0.1 t. Orange: the library's function on digitalmodel main [<a href="#ref-2">2</a>] (<a href="https://github.com/vamseeachanta/digitalmodel/blob/43a44d0112b19ef51ca6e8261e94cdc8cd59e2ba/src/digitalmodel/fatigue/_scf_details.py">commit 43a44d011</a>, 20 December 2026). Blue: Eq. (3.1.2) of [<a href="#ref-1">1</a>], for plates. Green: Eq. (3.3.4) of [<a href="#ref-1">1</a>], for tubulars, valid for T/t up to 2. The three formulas in full: <a href="#appendix-d">Appendix D</a>.</li>
+<li>The library's function adds the two eccentricities as Eq. (3.1.2) does, but does not deduct δ0 = 0.1 t; it is higher than the plate formula by 6 δ0 / (t (1 + (T/t)<sup>1.5</sup>)), 0.26 at T/t = 1.2. Before digitalmodel PR #4948 (18 December 2026) it took the larger of a thickness term and a misalignment term and gave 1.35 at T/t = 1.2 and 1.44 at 1.5.</li>
 <li>At T/t = 1.0 the two C203 formulas give 1.05; for equal walls Section 3.3.7 of [<a href="#ref-1">1</a>] refers the weld to Eq. (2.10.1), which gives 1.26 (<a href="#table-3">Table 3</a>).</li>
 <li class="ix-hint">Interactive: legend entries hide or show series, as described under <a href="#fig-1">Figure 1</a>.</li>
 </ol>
@@ -2378,7 +2380,7 @@ Otherwise F3.</li>
 <ul>
 <li>record the hi-lo, the wall, the ovality and the root profile at fit-up and after welding, and state the class, SCF and clause for root and toe in the fatigue report;</li>
 <li>check the clauses against the current edition of DNV-RP-C203 before relying on them, and replace the example spectrum with the project spectrum;</li>
-<li>in the AceEngineer fatigue library, correct the butt-weld function to credit δ0 and to add the eccentricities.</li>
+<li>in the AceEngineer fatigue library, correct the butt-weld function to credit δ0; it adds the eccentricities since digitalmodel PR #4948.</li>
 </ul></li>
 </ul>
 <p>Send analysis feedback, improvements, or topic ideas to support@aceengineer.com. AceEngineer reads every reply, credits the ideas it uses and shares the results.</p>
@@ -2393,7 +2395,7 @@ Otherwise F3.</li>
 <p id="scope-edition">Scope note: DNV-RP-C203 has a later edition, Edition 2024-10, amended 2025-10 (<a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-c203-fatigue-design-of-offshore-steel-structures/">publisher's page</a>). It was not read for this article. Every clause, table and equation number on this page is from the October 2011 edition [<a href="#ref-1">1</a>], and whether the later edition keeps them was not checked.</p>
 <h3>9.2. External references</h3>
 <ol class="refs" start="2">
-<li id="ref-2">AceEngineer, digitalmodel, commit 75afa4cdd, 2026: <a href="https://github.com/vamseeachanta/digitalmodel/blob/75afa4cdd7d335d83671236833d8c0ad60224320/src/digitalmodel/fatigue/c203_sn_tables.py">c203_sn_tables.py</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/75afa4cdd7d335d83671236833d8c0ad60224320/src/digitalmodel/structural/fatigue/worked_examples.py">worked_examples.py</a> (pipeline_girth_weld), <a href="https://github.com/vamseeachanta/digitalmodel/blob/75afa4cdd7d335d83671236833d8c0ad60224320/src/digitalmodel/fatigue/_scf_details.py">_scf_details.py</a> (scf_butt_weld_misalignment) and <a href="https://github.com/vamseeachanta/digitalmodel/blob/75afa4cdd7d335d83671236833d8c0ad60224320/src/digitalmodel/riser_database/getters.py">getters.py</a> (riser SCF and DFF defaults), with <a href="https://github.com/vamseeachanta/digitalmodel/blob/75afa4cdd7d335d83671236833d8c0ad60224320/data/riser_database/material_sn_scf_dff.csv">material_sn_scf_dff.csv</a>.</li>
+<li id="ref-2">AceEngineer, digitalmodel, commit 75afa4cdd, 2026: <a href="https://github.com/vamseeachanta/digitalmodel/blob/75afa4cdd7d335d83671236833d8c0ad60224320/src/digitalmodel/fatigue/c203_sn_tables.py">c203_sn_tables.py</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/75afa4cdd7d335d83671236833d8c0ad60224320/src/digitalmodel/structural/fatigue/worked_examples.py">worked_examples.py</a> (pipeline_girth_weld), <a href="https://github.com/vamseeachanta/digitalmodel/blob/75afa4cdd7d335d83671236833d8c0ad60224320/src/digitalmodel/fatigue/_scf_details.py">_scf_details.py</a> (scf_butt_weld_misalignment) and <a href="https://github.com/vamseeachanta/digitalmodel/blob/75afa4cdd7d335d83671236833d8c0ad60224320/src/digitalmodel/riser_database/getters.py">getters.py</a> (riser SCF and DFF defaults), with <a href="https://github.com/vamseeachanta/digitalmodel/blob/75afa4cdd7d335d83671236833d8c0ad60224320/data/riser_database/material_sn_scf_dff.csv">material_sn_scf_dff.csv</a>. The wall-step curve of Figure 7: <a href="https://github.com/vamseeachanta/digitalmodel/blob/43a44d0112b19ef51ca6e8261e94cdc8cd59e2ba/src/digitalmodel/fatigue/_scf_details.py">_scf_details.py</a> at commit 43a44d011 (main, 20 December 2026).</li>
 <li id="ref-3">AceEngineer, Crack growth scatter and the inspection interval of a girth weld, fitness-for-service series Part 3, 2026: the NPS 10 weld geometry.</li>
 <li id="ref-4">Zhang N, Deng C, Zhang W, Li S, Gong B, Steel catenary riser fatigue assessment: fracture mechanics approach versus S-N curve method, Materials 17(22), 5677, 2024, open access under CC BY 4.0: Tables 3 and 7, Figures 8 and 9, Section 4.1. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11595802">Full text</a>, accessed 9 December 2026.</li>
 <li id="ref-5">Zhang Y-H, Maddox S J, Estimating long-endurance fatigue strength of girth-welded pipes using local stress approach, OMAE2014, San Francisco, 2014: pipe, welding, hi-lo statistics, test results. <a href="https://www.twi-global.com/technical-knowledge/published-papers/estimating-long-endurance-fatigue-strength-of-girth-welded-pipes-using-local-stress-approach">Published paper, TWI</a>, accessed 9 December 2026.</li>
@@ -2405,6 +2407,7 @@ Otherwise F3.</li>
 <li><strong>r1, 6 and 7 Dec 2026.</strong> First draft and its independent audit: S-N curve form, the mean-to-design margin, the stress concentration built into each class, the pipeline and riser girth-weld routes, one weld under five SCF readings, and the SCF of a known misalignment and wall step.</li>
 <li><strong>r1.1, 8 Dec 2026.</strong> Review fixes: title, summary graphic and opening; spectrum inputs and toe and root checks in Section 5; 2011 edition scope; Figure 2 (now Figure 3) on the slope-3 part; headings, definitions and series numbering.</li>
 <li><strong>r1.2, 9 Dec 2026.</strong> Practical use added, from the owner's review: a new Section 7 on what the fabrication record allows (procedure only, measured fit-up, toe grinding, root treatment), with the clauses of DNV-RP-C203 and two worked examples on public data. Executive summary, terms table, compact road map and flow chart added; details moved from Sections 1 to 6 to Appendices D and E. No published value changed.</li>
+<li><strong>r1.4, 20 Dec 2026.</strong> Correction. The library's butt-weld function changed on digitalmodel main in PR #4948 (18 December 2026): at a wall step it now adds the two eccentricities as Eq. (3.1.2) of [<a href="#ref-1">1</a>] does, without the δ0 credit. Rerun on main at commit 43a44d011, it gives 1.57 at T/t = 1.2 and 1.78 at T/t = 1.5, where this page gave 1.35 and 1.44. Figure 7, its notes, Section 6.2, Appendix C and the way forward now give the main values. The page understated the library's SCF at a wall step, so lives taken from that curve were too long. Equal walls are not affected: the function still gives 1.35 at 3.0 mm. Table 3 (and so Figure 4) and the equal-wall values of Figure 6 were rerun on main and are unchanged; the curve table, riser defaults, worked example and damage sum used elsewhere on this page carry no change of value since commit 75afa4cdd.</li>
 <li><strong>r1.3, 9 Dec 2026.</strong> Shorter sections, from the owner's review: each section now opens with one sentence, followed by short bullets. The objective and the practical-use summary are now bullets. Derivations, the full formulas of Figure 7 and the details of the toe treatments and of the two worked examples moved to Appendices D and E. Tables 3 and 5 are now summary tables, with the full tables in Appendices D and E (Tables D2 and E3). No value changed, and nothing was removed.</li>
 </ul>
 <h2 id="appendix-b">Appendix B. How the work was done</h2>
@@ -2433,7 +2436,7 @@ Otherwise F3.</li>
 <ul>
 <li>Method:
 <ul>
-<li>every curve, damage sum and library SCF on this page comes from the library at commit 75afa4cdd [<a href="#ref-2">2</a>], run without changes;</li>
+<li>every curve, damage sum and library SCF on this page comes from the library at commit 75afa4cdd [<a href="#ref-2">2</a>], run without changes, except the library's wall-step curve in Figure 7, which is from digitalmodel main at commit 43a44d011 (20 December 2026); Table 3 and the equal-wall SCFs were rerun on that commit and are unchanged (<a href="#appendix-a">Appendix A</a>, r1.4);</li>
 <li>the four DNV-RP-C203 equations (2.10.1), (3.1.1), (3.1.2) and (3.3.4) and the mean curve were coded for this article from the October 2011 edition [<a href="#ref-1">1</a>], and were checked against the printed equations of that edition.</li>
 </ul></li>
 <li>Checks:
@@ -2498,13 +2501,13 @@ Otherwise F3.</li>
 <li>Section 6.2:
 <ul>
 <li>Section 3.3.7 of [<a href="#ref-1">1</a>] notes that the plate formula is conservative for tubular butt welds;</li>
-<li>the library's function takes the larger of a thickness term and a misalignment term instead of adding the two eccentricities, so for small steps it gives the highest SCF of the three and stays flat up to T/t = 1.37; the plate formula passes it at T/t = 1.25;</li>
+<li>the library's function adds the two eccentricities but does not deduct δ0, so it gives the highest SCF of the three over the whole range, 1.35 at T/t = 1 rising to 1.97 at T/t = 2; at commit 75afa4cdd it took the larger of a thickness term and a misalignment term and stayed flat at 1.35 up to T/t = 1.37;</li>
 <li>the tubular formula also accounts for the diameter and the transition length;</li>
 <li>for this weld (β = 3.35) the transition factor exp(−α) of Eq. (3.3.4) falls to 0.80 near T/t = 1.57 and rises to 0.82 at T/t = 2; without it the SCF still peaks near T/t = 1.5, so the peak and the fall beyond it come from the 1 + (T/t)<sup>β</sup> term;</li>
 <li>at T/t = 1, Eq. (3.1.2) and Eq. (3.3.4) reduce to 1.05; the curves of Figure 7 apply to a real wall step, T/t above 1;</li>
 <li>the formulas of Figure 7:
 <ul>
-<li>the library's function [<a href="#ref-2">2</a>] (<a href="https://github.com/vamseeachanta/digitalmodel/blob/75afa4cdd7d335d83671236833d8c0ad60224320/src/digitalmodel/fatigue/_scf_details.py">_scf_details.py</a>): the larger of its thickness-transition term, 1 + 2.5 (T − t) / t / (1 + (T/t)<sup>1.5</sup>), and its misalignment term, 1 + 3 δm / t;</li>
+<li>the library's function [<a href="#ref-2">2</a>] (<a href="https://github.com/vamseeachanta/digitalmodel/blob/43a44d0112b19ef51ca6e8261e94cdc8cd59e2ba/src/digitalmodel/fatigue/_scf_details.py">_scf_details.py</a>, digitalmodel main): 1 + 6 (δt + δm) / t / (1 + (T/t)<sup>1.5</sup>), Eq. (3.1.2) without δ0; at commit 75afa4cdd (<a href="https://github.com/vamseeachanta/digitalmodel/blob/75afa4cdd7d335d83671236833d8c0ad60224320/src/digitalmodel/fatigue/_scf_details.py">_scf_details.py</a>) it was the larger of 1 + 2.5 (T − t) / t / (1 + (T/t)<sup>1.5</sup>) and 1 + 3 δm / t;</li>
 <li>Eq. (3.1.2) of [<a href="#ref-1">1</a>]: 1 + 6 (δt + δm − δ0) / t / (1 + (T/t)<sup>1.5</sup>) with δt = (T − t) / 2;</li>
 <li>Eq. (3.3.4) of [<a href="#ref-1">1</a>]: the same form with the exponent β in place of 1.5 and the factor exp(−α), where β = 1.5 − 1 / log(D/t) + 3 / (log(D/t))<sup>2</sup>, α = 1.82 L / √(D t) / (1 + (T/t)<sup>β</sup>) and L = 4 (T − t) is the length of a 1:4 transition on the outside; valid for T/t up to 2.</li>
 </ul></li>

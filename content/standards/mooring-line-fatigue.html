@@ -83,21 +83,21 @@ rootPath: "../"
 
     <!-- shared component styles: assets/css/components.css -->
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
     <main id="main">
 
-    <section class="hero-section" style="padding-bottom:36px;">
+    <section class="hero-section hero-detail">
         <div class="container">
             <div class="row">
                 <div class="col-md-9 col-md-offset-1">
-                    <p style="text-transform:uppercase;letter-spacing:.08em;color:#6b7785;font-size:.85em;"><a href="index.html" style="color:#6b7785;">Standards</a> &rsaquo; Mooring</p>
-                    <h1 class="hero-title" style="text-align:left;">Mooring line fatigue</h1>
-                    <p style="font-size:1.05em;color:#52606d;margin:-6px 0 14px;">Mooring line fatigue (API RP 2SK / DNV-OS-E301)</p>
-                    <p class="hero-subtitle" style="text-align:left;margin-left:0;">This page describes Mooring line fatigue (API RP 2SK / DNV-OS-E301) and the associated engineering assessment topics. Project use requires qualified inputs and engineering review.</p>
-                    <div class="hero-cta" style="text-align:left;">
+                    <p class="section-eyebrow"><a href="index.html">Standards</a> &rsaquo; Mooring</p>
+                    <h1 class="hero-title">Mooring line fatigue</h1>
+                    <p class="hero-description">Mooring line fatigue (API RP 2SK / DNV-OS-E301)</p>
+                    <p class="hero-subtitle">This page describes Mooring line fatigue (API RP 2SK / DNV-OS-E301) and the associated engineering assessment topics. Project use requires qualified inputs and engineering review.</p>
+                    <div class="hero-cta">
                         
                         <a href="../calculators/mooring-fatigue.html" class="btn btn-info btn-lg">Mooring fatigue calculator</a>
                     </div>
@@ -106,7 +106,7 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:56px 0;background:#f8f9fa;">
+    <section class="topics-section">
         <div class="container">
             <div class="row">
                 <div class="col-md-10 col-md-offset-1">
@@ -121,7 +121,7 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:48px 0;">
+    <section class="reference-section">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">Why it matters</h2>
@@ -130,12 +130,12 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:48px 0;background:#f8f9fa;">
+    <section class="reference-section tinted">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">The method &mdash; governing relationships</h2>
                 <p>API RP 2SK and DNV-OS-E301 accumulate fatigue from the tension-range spectrum of each line against component T-N (tension&ndash;cycles-to-failure) data using Miner's rule:</p>
-                <div style="background:#fff;border:1px solid #e3e8ee;border-radius:8px;padding:18px 22px;margin:18px 0;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:.95em;line-height:2;color:#1f2933;overflow-x:auto;">
+                <div class="formula">
                     <div>Tension-range counting (rainflow, per sea state):</div>
                     <div>&nbsp;&nbsp;n<sub>i</sub> at tension range &Delta;T<sub>i</sub>, weighted by sea-state probability p<sub>j</sub></div>
                     <div style="margin-top:10px;">T-N curve (tension normalised by reference breaking strength):</div>
@@ -143,19 +143,19 @@ rootPath: "../"
                     <div style="margin-top:10px;">Miner's-rule damage, life and acceptance:</div>
                     <div>&nbsp;&nbsp;D<sub>fat</sub> = &Sigma;<sub>i</sub> n<sub>i</sub> / N<sub>i</sub>&nbsp;&nbsp;&middot;&nbsp;&nbsp;life = T<sub>service</sub> / D<sub>fat</sub>&nbsp;&nbsp;&middot;&nbsp;&nbsp;accept if D<sub>fat</sub> &middot; FDF &le; 1</div>
                 </div>
-                <p style="font-size:.92em;color:#52606d;">where a<sub>D</sub> and m are the component-specific T-N intercept and slope (chain, wire rope or connector), RBS the reference breaking strength, T<sub>service</sub> the design service life and FDF the fatigue design factor set by the code according to component type and inspectability. The governing line or segment is the one with the highest accumulated damage.</p>
-                <p style="font-size:.9em;color:#6b7785;"><em>Symbols and notation follow API RP 2SK / DNV-OS-E301. No numeric example is shown here.</em></p>
+                <p class="reference-note">where a<sub>D</sub> and m are the component-specific T-N intercept and slope (chain, wire rope or connector), RBS the reference breaking strength, T<sub>service</sub> the design service life and FDF the fatigue design factor set by the code according to component type and inspectability. The governing line or segment is the one with the highest accumulated damage.</p>
+                <p class="reference-note"><em>Symbols and notation follow API RP 2SK / DNV-OS-E301. No numeric example is shown here.</em></p>
             </div></div>
         </div>
     </section>
 
-    <section style="padding:48px 0;">
+    <section class="reference-section">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">What a screening check covers &mdash; and what it does not</h2>
                 <div class="row">
                     <div class="col-md-6">
-                        <h3 style="font-size:1.05em;color:#1f7a3d;">Covers</h3>
+                        <h3 class="scope-included">Covers</h3>
                         <ul class="ask-list">
                             <li>Damage and implied life per segment from a supplied tension-cycle histogram or time series.</li>
                             <li>Component T-N data for chain, wire and connectors with Miner summation.</li>
@@ -164,7 +164,7 @@ rootPath: "../"
                         </ul>
                     </div>
                     <div class="col-md-6">
-                        <h3 style="font-size:1.05em;color:#9a3b2e;">Does not cover</h3>
+                        <h3 class="scope-excluded">Does not cover</h3>
                         <ul class="ask-list">
                             <li>The global hydrodynamic / mooring time-domain analysis that produces the tensions (upstream).</li>
                             <li>Out-of-plane bending of chain at fairleads and connectors unless an OPB model and contact data are supplied.</li>
@@ -173,15 +173,15 @@ rootPath: "../"
                         </ul>
                     </div>
                 </div>
-                <p style="font-size:.92em;color:#52606d;">The screening assumes the tension input represents the design environment; lines flagged near a limit warrant a full code fatigue analysis with the upstream model.</p>
+                <p class="reference-note">The screening assumes the tension input represents the design environment; lines flagged near a limit warrant a full code fatigue analysis with the upstream model.</p>
             </div></div>
         </div>
     </section>
 
-    <section style="padding:48px 0;text-align:center;">
+    <section class="related-section">
         <div class="container">
             <h2 class="section-title">Related standards</h2>
-            <div style="margin:18px 0;">
+            <div class="chip-list">
                 <span class="domain-chip">API RP 2SK</span>
                 <span class="domain-chip">DNV-OS-E301</span>
                 <span class="domain-chip">Mooring fatigue</span>
@@ -192,7 +192,7 @@ rootPath: "../"
         </div>
     </section>
 
-    <section style="padding:40px 0;">
+    <section class="section-compact">
         <div class="container">
             <div class="row"><div class="col-md-10 col-md-offset-1">
                 <h2 class="section-title text-center">Questions</h2>

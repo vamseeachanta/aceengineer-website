@@ -66,7 +66,7 @@
             padding: 60px 0;
         }
         .contact-form-card {
-            background: #f8f9fa;
+            background: var(--tint);
             border-radius: 8px;
             padding: 40px;
             box-shadow: 0 2px 15px rgba(0,0,0,0.08);
@@ -74,7 +74,7 @@
         .contact-form-card h2 {
             margin-top: 0;
             margin-bottom: 25px;
-            color: #333;
+            color: var(--ink);
         }
         .contact-form-card .form-group {
             margin-bottom: 20px;
@@ -86,15 +86,15 @@
             font-size: 1em;
         }
         .contact-form-card .form-control:focus {
-            border-color: #e95420;
+            border-color: var(--navy);
             box-shadow: 0 0 0 2px rgba(233, 84, 32, 0.1);
         }
         .contact-form-card textarea.form-control {
             min-height: 150px;
         }
         .contact-form-card .btn-submit {
-            background-color: #e95420;
-            border-color: #e95420;
+            background-color: var(--navy);
+            border-color: var(--navy);
             color: white;
             padding: 14px 35px;
             font-size: 1.1em;
@@ -103,11 +103,11 @@
             width: 100%;
         }
         .contact-form-card .btn-submit:hover {
-            background-color: #c44117;
-            border-color: #c44117;
+            background-color: var(--navy-deep);
+            border-color: var(--navy-deep);
         }
         .contact-info-card {
-            background: #2d3436;
+            background: var(--navy-deep);
             color: white;
             border-radius: 8px;
             padding: 40px;
@@ -123,7 +123,7 @@
             margin-bottom: 25px;
         }
         .contact-info-item h4 {
-            color: #e95420;
+            color: var(--teal-lift);
             font-size: 1.1em;
             margin-bottom: 8px;
         }
@@ -183,11 +183,11 @@
         }
         .vertical-option h4 {
             margin: 0 0 10px 0;
-            color: #333;
+            color: var(--ink);
         }
         .vertical-option p {
             margin: 0;
-            color: #666;
+            color: var(--muted);
             font-size: 0.95em;
         }
         .alert-success {
@@ -200,7 +200,7 @@
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 

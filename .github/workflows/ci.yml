@@ -6,23 +6,123 @@ on:
       - main
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
+# A new push to a pull request replaces its older run, so runners are not held by
+# results nobody needs. Runs on main always finish.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  UV_PYTHON: "3.12"
+
+# Only the nightly caller on main can use the Linux x64 pool. Set
+# NIGHTLY_RUNNER to self-hosted-x64 after qualifying Docker and Playwright.
+# Direct runs, pull requests and unconfigured repositories stay hosted.
 jobs:
-  javascript:
-    name: Build and JS tests
-    runs-on: ubuntu-latest
+  mcp-parity:
+    # The public MCP server (mcp-server/, Node) against the digitalmodel Python engine.
+    # Expected values are committed in tests/parity/mcp-parity/<tool>.json with the
+    # digitalmodel commit they came from; no Python and no site build here.
+    name: MCP parity with digitalmodel
+    runs-on: &checks >-
+      ${{ github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+          && vars.NIGHTLY_RUNNER == 'self-hosted-x64'
+          && fromJSON('["self-hosted","Linux","X64"]') || 'ubuntu-latest' }}
+    timeout-minutes: 3
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+
+      - name: Run MCP parity suite
+        run: npm run test:mcp-parity
+
+  build:
+    timeout-minutes: 15
+    name: Build site
+    runs-on: *checks
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
           # Full history so the generated sitemap's <lastmod> reflects when each page
           # actually changed. On a shallow clone build.js omits lastmod entirely
           # rather than emitting a misleading partial set (#85).
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # The sitemap reads Git history. Capability pages carry today's UTC
+      # date. Ignore only paths outside the offline build's inputs.
+      - name: Identify offline build
+        id: inputs
+        run: |
+          revision=$(git log -1 --format=%H -- . ':!docs' ':!tests' ':!.github')
+          test -n "$revision"
+          echo "key=site-v1-${{ runner.os }}-${{ runner.arch }}-$(node -v)-$(date -u +%F)-$revision" >> "$GITHUB_OUTPUT"
+
+      - name: Cache offline build
+        id: site
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: dist/
+          key: ${{ steps.inputs.outputs.key }}
+
+      - name: Install Node dependencies
+        if: steps.site.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Build site
+        if: steps.site.outputs.cache-hit != 'true'
+        env:
+          HF_FETCH: "0"
+        run: npm run build
+
+      - name: Share the offline build with all test jobs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: site
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  javascript:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    needs: build
+    timeout-minutes: 15
+    name: Build and JS tests
+    runs-on: *checks
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
           cache: npm
@@ -30,54 +130,63 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
-      - name: Build site
-        run: npm run build
+      - name: Use this run's site
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: site
+          path: dist
 
       # C7 going-forward gate (#54): the registry must be structurally valid AND true
       # against Hugging Face — every live capability's dataset/config/columns resolve, no
       # withheld column is surfaced. Genuine "not found" fails here; a transient HF outage
       # only warns (see scripts/verify-capabilities-online.js), so this never flakes a PR.
       - name: Validate capabilities registry (schema + live HF resolution)
+        if: matrix.shard == 1
         run: npm run validate:registry
 
       - name: Check public claim boundaries
+        if: matrix.shard == 1
         run: npm run test:claims
 
       - name: Set up uv for the metadata audit
-        uses: astral-sh/setup-uv@v6
+        if: matrix.shard == 1
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           version: "0.11.28"
 
       - name: Audit built-page SEO metadata
+        if: matrix.shard == 1
         run: uv run --no-project python scripts/seo/audit.py --check
 
-      - name: Run Jest suite
-        # The metadata test keeps every built page parsed in memory (1.9 GB at 190 pages).
-        # Node's default limit is about 2 GB, so it ran out on some runs.
+      - name: Check Jest shard coverage
+        if: matrix.shard == 1
+        run: node scripts/ci/check-jest-shards.cjs ${{ strategy.job-total }}
+
+      - name: Run Jest shard
         env:
           NODE_OPTIONS: --max-old-space-size=6144
-        run: npm test -- --runInBand
+        run: npm test -- --config scripts/ci/jest.config.cjs --shard=${{ matrix.shard }}/${{ strategy.job-total }} --maxWorkers=3
 
   python:
+    needs: build
+    timeout-minutes: 15
     name: Python and docs tests
-    runs-on: ubuntu-latest
+    runs-on: *checks
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          # Full history so the generated sitemap's <lastmod> reflects when each page
-          # actually changed. On a shallow clone build.js omits lastmod entirely
-          # rather than emitting a misleading partial set (#85).
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
           cache: npm
@@ -85,16 +194,30 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
-      - name: Build site for dist-backed tests
-        run: npm run build
+      - name: Use this run's site
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: site
+          path: dist
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           version: "0.11.28"
 
       - name: Install Python dependencies
         run: uv sync --extra dev
+
+      - name: Verify changes to the generated damping page
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if ! git diff --quiet "$BASE" HEAD -- scripts/generate_sloshing_damping_page.py \
+              content/reports/sloshing/damping-and-sizing.html review-data; then
+            test -d review-data || { echo "::error::Cannot verify the damping page without public review inputs"; exit 1; }
+            uv run python scripts/generate_sloshing_damping_page.py --check
+          fi
 
       - name: Run repo-structure contract checker
         run: uv run python scripts/maintenance/verify_repo_structure.py
@@ -103,24 +226,52 @@ jobs:
         run: uv run pytest tests/python tests/docs
 
   visual:
+    needs: build
+    timeout-minutes: 15
     # Visual-regression suite (#101). DELIBERATELY non-blocking while the suite earns
     # trust — a flaky screenshot must not gate a green build. Promote to blocking by
     # deleting `continue-on-error` once it has run clean for a while.
     name: Visual regression
-    runs-on: ubuntu-latest
+    runs-on: *checks
     continue-on-error: true
-    # Baselines are generated and compared INSIDE Playwright's official image. Font
-    # rendering differs between a dev machine and a bare runner, so a baseline captured
-    # anywhere else fails here for reasons that have nothing to do with the change.
-    # This container is the single place a baseline is allowed to come from.
-    container:
-      image: mcr.microsoft.com/playwright:v1.62.0-noble
+    # Cache the official image as a unit. The browser, libraries and fonts
+    # must all match the environment that produced the baselines.
+    env:
+      PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.62.0-noble
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Restore Playwright browsers and fonts
+        id: browsers
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ runner.temp }}/playwright.tar
+          key: browsers-${{ runner.arch }}-${{ env.PLAYWRIGHT_IMAGE }}
+
+      - name: Load Playwright image
+        run: |
+          archive="$RUNNER_TEMP/playwright.tar"
+          if [[ -f "$archive" ]] && docker load -i "$archive"; then
+            exit 0
+          fi
+          docker pull "$PLAYWRIGHT_IMAGE"
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            docker save -o "$archive" "$PLAYWRIGHT_IMAGE"
+          fi
+
+      - name: Save Playwright browsers and fonts on main
+        if: github.ref == 'refs/heads/main' && steps.browsers.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ runner.temp }}/playwright.tar
+          key: ${{ steps.browsers.outputs.cache-primary-key }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
           cache: npm
@@ -128,17 +279,36 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
-      - name: Build site
-        run: npm run build
+      - name: Use this run's site
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: site
+          path: dist
 
       - name: Run visual regression suite
-        run: npm run test:visual
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # The merge commit's first parent is the PR base. Keep both
+          # paths of a rename. Without a reliable diff, run everything.
+          diff_dir=$(mktemp -d "$RUNNER_TEMP/visual.XXXXXXXX")
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && -n "$BASE" ]]; then
+            if git diff --name-only --no-renames -z "$BASE" HEAD -- > "$diff_dir/files"; then
+              export VISUAL_CHANGED_FILES=/changes/files
+            else
+              echo "::warning::Cannot read PR diff, running all visual checks"
+            fi
+          fi
+          docker run --rm --init --user "$(id -u):$(id -g)" \
+            -v "$GITHUB_WORKSPACE:/work" -w /work -v "$diff_dir:/changes:ro" \
+            -e HOME=/work -e CI=true -e VISUAL_CHANGED_FILES \
+            "$PLAYWRIGHT_IMAGE" npm run test:visual
 
       - name: Upload diffs and report
         # `always()` matters: the artifact is the only way to see what changed, and it
         # is needed precisely when the step above failed.
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: visual-regression-report
           path: |

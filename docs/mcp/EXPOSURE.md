@@ -35,7 +35,7 @@ The per-minute limits stay local to each instance. The `client`, `method` and `p
 
 ### Optional call and reply token allowances
 
-The allowance is off by default. With it off, the handler stays synchronous and replies keep the same bytes and headers. The owner controls these environment variables.
+The allowance is off by default. With it off, the handler behaves as before: replies keep the same bytes and headers, and local calculations still return synchronously. The owner controls these environment variables.
 
 - `MCP_QUOTA_ENABLED` must equal `1` to check the allowance.
 - `MCP_QUOTA_REDIS_URL` and `MCP_QUOTA_REDIS_TOKEN` select the HTTPS Redis REST endpoint and its bearer token. All instances need the same store and the same `MCP_LOG_SALT` so anonymous counts agree.
@@ -54,7 +54,7 @@ Replace the placeholders with the configured identifiers, UTC month and whole nu
 
 The request start time selects the UTC calendar month for a key or the UTC day for a network hash. Only successful `tools/call` replies count. After building the reply, the server divides the character count of its text by four and rounds up. It counts that text once, excludes the structured copy and cannot see tokens used by the caller's AI program.
 
-Forwarded calls are admitted and counted the same way as calls calculated in the function. Once either limit is reached, the next call returns an ordinary tool error with the allowance and the UTC renewal date. The final reply can use more tokens than remain. Calls that arrive while earlier calls are still running can all pass the check, across all instances. Every success is counted, so a burst can exceed the call limit by the number of calls in flight. The HTTP headers `MCP-Calls-Remaining` and `MCP-Tokens-Remaining` show the balance, with a minimum of zero. The server omits the balance from the result.
+Forwarded calls are admitted and counted the same way as calls calculated in the function. Once either limit is reached, the next call returns an ordinary tool error with the allowance and the UTC renewal date. The final reply can use more tokens than remain. Calls that arrive while earlier calls are still running can all pass both checks, across all instances. Every success is counted, so a burst can exceed the call limit by the number of calls in flight, and the token limit by the reply tokens of those calls. The HTTP headers `MCP-Calls-Remaining` and `MCP-Tokens-Remaining` show the balance, with a minimum of zero. The server omits the balance from the result.
 
 Redis receives one `GET` before calculation and one `EVAL` after success. The script reads the latest totals and writes them together with expiry at renewal. Each request has a 500 ms timeout. If the store fails, the server returns the calculation, omits the balance headers and logs `mcp_quota_unavailable` with the failed operation. It skips retries because a timed-out write may have succeeded. The `EVAL` script uses the Lua `cjson` library. Before switching the allowance on, run one `EVAL` against the chosen store; if it fails, every call is logged as `mcp_quota_unavailable` with operation `add` and nothing is counted.
 

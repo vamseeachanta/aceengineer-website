@@ -166,6 +166,31 @@ test('forwarded calls are admitted and counted from the worker reply text', asyn
   expect(log).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'quota_reached', ok: false }));
 });
 
+test('a burst of forwarded replies can exceed the token limit by their reply tokens', async () => {
+  const quotaStore = memoryStore();
+  const add = jest.spyOn(quotaStore, 'add');
+  const tight = { ...env, MCP_QUOTA_LIMITS: JSON.stringify({ ...limits, daily: { calls: 100, tokens: 10 } }) };
+  const forward = jest.fn().mockResolvedValue(workerReply('x'.repeat(44)));
+  const handle = server({ env: tight, quotaStore, forward });
+  const replies = await Promise.all(Array.from({ length: 5 }, () => handle(request(null))));
+  for (const reply of replies) expect(result(reply).isError).toBe(false);
+  // ceil(44 / 4) = 11 tokens each; 5 x 11 = 55, which is 55 - 10 = 45 over the limit.
+  expect(await quotaStore.read(add.mock.calls[0][0])).toEqual({ calls: 5, tokens: 55 });
+  expect(result(await handle(request(null))).isError).toBe(true);
+  expect(forward).toHaveBeenCalledTimes(5);
+});
+
+test('with the allowance off, forwarded calls return a Promise and local calls do not', async () => {
+  const off = { ...env, MCP_QUOTA_ENABLED: '' };
+  const forward = jest.fn().mockResolvedValue(workerReply('y'));
+  const forwarded = server({ env: off, forward })(request());
+  expect(forwarded).toBeInstanceOf(Promise);
+  expect(result(await forwarded).content[0].text).toBe('y');
+  const local = server({ env: off })(request());
+  expect(local).not.toBeInstanceOf(Promise);
+  expect(result(local).isError).toBe(false);
+});
+
 test('only known tool calls read the store and only successful replies count', async () => {
   const quotaStore = memoryStore();
   const read = jest.spyOn(quotaStore, 'read');

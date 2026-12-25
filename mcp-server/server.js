@@ -294,8 +294,9 @@ function recordCall(name, status, started, ctx) {
 }
 
 // Admission (one read) and counting (one write) are separate store requests.
-// Every call that starts before an earlier call is counted passes the check,
-// so a burst can exceed the call limit by the number of calls in flight.
+// Every call that starts before an earlier call is counted passes both checks,
+// so a burst can exceed the call limit by the number of calls in flight, and
+// the token limit by the reply tokens of those calls.
 // Only a success is counted, after its full reply is built. run() calculates
 // locally or on the worker; both paths are admitted and counted here.
 async function callWithQuota(quota, run, complete, options) {

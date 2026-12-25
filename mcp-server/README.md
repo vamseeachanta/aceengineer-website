@@ -72,8 +72,8 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `scripts/mcp-keys.mjs`). A valid key gets its own limit and its tier in the result
   `_meta` under `com.aceengineer/tier`. An unknown key, or another scheme, gets HTTP 401
   with a JSON-RPC error (code -32001). With `MCP_API_KEYS` unset the header is ignored.
-- Optional allowances are off by default. Each key has monthly call and reply token
-  limits. Anonymous requests share daily limits by network hash. The counter store
+- Optional allowances are off by default. Keys in a configured tier have monthly call
+  and reply token limits. Anonymous requests share daily limits by network hash. The counter store
   and, when forwarding is configured, the self-hosted worker are the only network calls. See [configuration and privacy](../docs/mcp/EXPOSURE.md#optional-call-and-reply-token-allowances).
 - Usage log, one JSON line per tool call through `console.log`: `event`, `tool`, `tier`,
   `key_id` (keyed calls only), `ok`, `status`, `duration_ms` and `ip_hash`. `ip_hash` is

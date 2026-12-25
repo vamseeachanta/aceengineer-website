@@ -28,7 +28,7 @@ methodologyLinkText: "Engineering methodology"
 <div class="container">
 <h1>Deckhand</h1>
 <p>Deckhand connects your AI assistant to engineering calculators and public data through the Model Context Protocol (MCP). Each result includes the method, assumptions and limits. All tools are read-only and require no sign-in or API key; <code>tools/list</code> gives the current list.</p>
-<p>Use public or non-confidential inputs. Results are for screening only. <a href="terms/">Terms of use</a> · <a href="#support">Support</a> · <a href="#tools">Tool list</a> · <a href="#examples">Example prompts</a></p>
+<p>Use public or non-confidential inputs. Results are for screening only. <a href="terms/">Terms of use</a> · <a href="#support">Support</a> · <a href="#tools">Tool list</a> · <a href="#examples">Example prompts</a> · <a href="#ask">Ask for a tool</a></p>
 
 <h2 id="endpoint">Server address</h2>
 <pre><code>https://www.aceengineer.com/api/mcp</code></pre>
@@ -112,6 +112,47 @@ gemini mcp list</code></pre>
 </table>
 </div>
 
+<h2 id="ask">Ask for a tool</h2>
+<p>If Deckhand lacks a calculation or data lookup you need, describe it here. No account or sign-in is needed. Every idea gets a reply by email within 24 hours. The reply says one of three things:</p>
+<ul>
+<li>the idea is accepted;</li>
+<li>the tool already exists, with a link to it;</li>
+<li>the idea is declined, with the reason.</li>
+</ul>
+<div class="row">
+<div class="col-md-8">
+<div id="idea-status" role="status" tabindex="-1"></div>
+<form action="https://api.web3forms.com/submit" method="POST" id="idea-form">
+<input type="hidden" name="access_key" value="aa894486-1c36-44e5-a8e5-fb95dbc5d10f">
+<input type="hidden" name="redirect" value="https://www.aceengineer.com/mcp/?idea=sent">
+<input type="hidden" name="from_name" value="Deckhand tool idea form">
+<input type="hidden" name="subject" value="Deckhand tool idea">
+<!-- Anti-abuse honeypot, as on the contact form: Web3Forms drops a submission with this field filled. -->
+<input type="checkbox" name="botcheck" class="hidden" style="display:none;" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="form-group">
+<label for="idea">What should the tool calculate or look up? (required)</label>
+<textarea id="idea" name="idea" class="form-control" rows="4" maxlength="4000" required></textarea>
+</div>
+<div class="form-group">
+<label for="idea-inputs">Typical inputs and units (required)</label>
+<textarea id="idea-inputs" name="typical_inputs_and_units" class="form-control" rows="3" maxlength="2000" aria-describedby="idea-inputs-help" required></textarea>
+<p id="idea-inputs-help" class="help-block">Example: pipe outside diameter 0.5 m, wall thickness 20 mm, water depth 300 m.</p>
+</div>
+<div class="form-group">
+<label for="idea-reference">Public reference (optional)</label>
+<input type="text" id="idea-reference" name="public_reference" class="form-control" maxlength="500" aria-describedby="idea-reference-help">
+<p id="idea-reference-help" class="help-block">A standard and clause, a paper or a web address that gives the method.</p>
+</div>
+<div class="form-group">
+<label for="idea-email">Email address for the reply (required)</label>
+<input type="email" id="idea-email" name="email" class="form-control" maxlength="254" autocomplete="email" required>
+</div>
+<p>Leave out confidential data. The form is delivered through Web3Forms to the AceEngineer support mailbox. Your idea and email address are not published.</p>
+<button type="submit" class="btn btn-primary">Send idea</button>
+</form>
+</div>
+</div>
+
 <h2 id="privacy">Data and privacy</h2>
 <p>Calculations run on the server and the BSEE table ships with it. The application log records, for each tool call, the tool name, the access tier, the duration, whether it succeeded and a short keyed hash of the client network address that changes daily and cannot be turned back into the address. It does not record inputs, results or headers. A successful result includes a SHA-256 checksum of the inputs for reproducibility. The server keeps temporary rate-limit counters, and the hosting platform keeps its own request logs. Use public or non-confidential inputs.</p>
 
@@ -123,5 +164,6 @@ gemini mcp list</code></pre>
 </main>
 <include src="partials/footer.html">
 </include>
+<script src="../assets/js/mcp-idea-form.js"></script>
 </body>
 </html>

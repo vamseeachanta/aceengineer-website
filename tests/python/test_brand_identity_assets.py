@@ -77,8 +77,8 @@ def test_nav_footer_visible_brand_uses_aceengineer():
                for name in ("logo.svg", "logo-inverse.svg", "logo.png"))
     assert "alt=\"AceEngineer" in nav or "aria-label=\"AceEngineer" in nav
     assert "A&CE" not in nav and "A&amp;CE" not in nav
-    assert "<h3>AceEngineer</h3>" in footer
-    assert "<h3>A&CE</h3>" not in footer and "<h3>A&amp;CE</h3>" not in footer
+    assert "<h2>AceEngineer</h2>" in footer
+    assert "A&CE" not in footer and "A&amp;CE" not in footer
 
 
 def test_content_visible_metadata_schema_do_not_use_retired_acronym():

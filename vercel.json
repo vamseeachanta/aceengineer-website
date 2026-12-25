@@ -1,5 +1,8 @@
 {
   "version": 2,
+  "git": {
+    "deploymentEnabled": { "main": true, "release": true, "**": false }
+  },
   "build": {
     "env": { "NODEJS_HELPERS": "0" }
   },

@@ -137,7 +137,7 @@ rootPath: "../"
             color: #52606d;
             margin: 6px 0 0;
         }
-        .feature-table td { font-size: .9em; }
+        .feature-table td, .feature-table th { font-size: .9em; }
         .feature-table td.num {
             text-align: right;
             font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
@@ -150,7 +150,7 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -210,7 +210,7 @@ rootPath: "../"
                     </div>
 
                     <button type="button" class="btn btn-primary btn-lg btn-block" id="screenBtn">Screen this card</button>
-                    <p class="help-block" id="inputError" style="color:#a94442;margin-top:10px;"></p>
+                    <div id="dynacardInputRefusal" role="alert" style="display:none;margin-top:10px;"></div>
                 </div>
 
                 <div class="calculator-container">
@@ -334,6 +334,7 @@ rootPath: "../"
 
     <include src="partials/footer.html"></include>
 
+    <script src="{{ rootPath }}assets/js/calculator-inputs.js"></script>
     <script src="{{ rootPath }}assets/js/dynacard-engine.js"></script>
     <script>
     (function () {
@@ -365,8 +366,11 @@ rootPath: "../"
         var modeEl = document.getElementById('modeSelect');
         var seedEl = document.getElementById('seedInput');
         var pasteEl = document.getElementById('cardData');
-        var errEl = document.getElementById('inputError');
         var screened = 0;
+        // Draw: a whole number from 0 to 9999, the min and max the field already carried.
+        var SEED_SPEC = { id: 'seedInput', label: 'Draw', unit: '', min: 0, max: 9999, integer: true };
+        var CARD_LABEL = 'Pump card data';
+        var DYN_BOX = { boxId: 'dynacardInputRefusal', specs: [SEED_SPEC, { id: 'cardData', label: CARD_LABEL }] };
 
         Dynacard.MODES.forEach(function (mode) {
             var opt = document.createElement('option');
@@ -381,7 +385,15 @@ rootPath: "../"
             document.getElementById('seedGroup').style.display = paste ? 'none' : 'block';
             document.getElementById('pasteGroup').style.display = paste ? 'block' : 'none';
         }
-        sourceEl.addEventListener('change', toggleSource);
+
+        var NUMBER = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
+        var CARD_NEXT = ' Enter one position, load pair per line, at least twelve pairs over one complete stroke.';
+
+        function cardRefusal(text) {
+            var error = new Error(CARD_LABEL + ': ' + text + CARD_NEXT);
+            error.field = 'cardData';
+            return error;
+        }
 
         function parseCard(text) {
             var position = [];
@@ -391,23 +403,53 @@ rootPath: "../"
                 var line = lines[i].trim();
                 if (!line) continue;
                 var parts = line.split(/[,\t;\s]+/);
-                if (parts.length < 2) continue;
-                var p = parseFloat(parts[0]);
-                var l = parseFloat(parts[1]);
-                if (!isFinite(p) || !isFinite(l)) continue;   // header lines land here
+                var numeric = parts.length >= 2 && NUMBER.test(parts[0]) && NUMBER.test(parts[1]);
+                var p = numeric ? Number(parts[0]) : NaN;
+                var l = numeric ? Number(parts[1]) : NaN;
+                if (!isFinite(p) || !isFinite(l)) {
+                    // A header line before the first pair is ignored; any other line is refused.
+                    if (!position.length) continue;
+                    var shown = line.length <= 40 ? JSON.stringify(line) : 'a line of ' + line.length + ' characters';
+                    throw cardRefusal('line ' + (i + 1) + ' reads ' + shown + ', which is not a position, load pair of numbers.');
+                }
                 position.push(p);
                 load.push(l);
             }
             if (position.length < 12) {
-                throw new Error('Need at least twelve position, load pairs — found ' + position.length + '.');
+                throw cardRefusal(position.length ? 'received ' + position.length + ' position, load pairs; at least twelve are needed.' : 'no position, load pairs were found.');
             }
             var spanP = Math.max.apply(null, position) - Math.min.apply(null, position);
             var spanL = Math.max.apply(null, load) - Math.min.apply(null, load);
             if (spanP <= 0 || spanL <= 0) {
-                throw new Error('The card has no extent: position and load must both vary over the stroke.');
+                throw cardRefusal('the card has no extent; position and load must both vary over the stroke.');
             }
             return { position: position, load: load };
         }
+
+        function clearResults() {
+            var svg = document.getElementById('cardSvg');
+            Array.prototype.slice.call(svg.childNodes).forEach(function (node) {
+                var name = (node.nodeName || '').toLowerCase();
+                if (name !== 'title' && name !== 'desc') svg.removeChild(node);
+            });
+            document.querySelector('#featureTable tbody').innerHTML = '';
+            document.getElementById('shortlist').innerHTML = '';
+            document.getElementById('fullRanking').innerHTML = '';
+        }
+
+        // An old screen never stands beside an input it was not computed from.
+        CalcInputs.watch([SEED_SPEC], function () {
+            if (sourceEl.value !== 'paste') clearResults();
+        });
+        pasteEl.addEventListener('input', function () {
+            if (sourceEl.value !== 'paste') return;
+            try { parseCard(pasteEl.value); } catch (e) { clearResults(); }
+        });
+        sourceEl.addEventListener('change', function () {
+            toggleSource();
+            clearResults();
+            CalcInputs.accept(DYN_BOX);
+        });
 
         function fmt(v, dp) {
             if (!isFinite(v)) return '--';
@@ -507,7 +549,9 @@ rootPath: "../"
             body.innerHTML = '';
             FEATURE_ROWS.forEach(function (row) {
                 var tr = document.createElement('tr');
-                var td1 = document.createElement('td');
+                var td1 = document.createElement('th');
+                td1.scope = 'row';
+                td1.className = 'row-label';
                 td1.textContent = row[1];
                 var td2 = document.createElement('td');
                 td2.className = 'num';
@@ -585,19 +629,26 @@ rootPath: "../"
         });
 
         function run() {
-            errEl.textContent = '';
             var card;
             try {
                 if (sourceEl.value === 'paste') {
                     card = parseCard(pasteEl.value);
                 } else {
-                    var seed = parseInt(seedEl.value, 10);
+                    var read = CalcInputs.read([SEED_SPEC]);
+                    if (read.errors.length) {
+                        clearResults();
+                        CalcInputs.refuse(read.errors, DYN_BOX);
+                        return;
+                    }
+                    var seed = read.values.seedInput;
                     card = Dynacard.generateCard(modeEl.value, (!seed || seed <= 0) ? null : seed);
                 }
             } catch (e) {
-                errEl.textContent = e.message;
+                clearResults();
+                CalcInputs.refuse([{ id: e.field || 'cardData', message: e.field ? e.message : CARD_LABEL + ': ' + e.message }], DYN_BOX);
                 return;
             }
+            CalcInputs.accept(DYN_BOX);
             var result = Dynacard.screenCard(card.position, card.load);
             drawCard(card);
             renderFeatures(result.features);

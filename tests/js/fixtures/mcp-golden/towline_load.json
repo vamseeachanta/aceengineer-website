@@ -1,0 +1,77 @@
+{
+ "tool": "towline_load",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.marine_operations.towing.check_towing_gear at 052064d7c4dc077a7213399ffc7fef9f0aeaa2ac (design_checks.py SHA-256 4c5914c81b02b0af77fc298b890263ac6811fad5ec6f960d96b85c29f6839314). The required towline load, bridle leg capacity and strength check come from Python, with tonnes-force converted at 9806.65 N. The generator calculated the factor as required load / bollard pull and the utilisation as required / selected load. Hand checks against Table 11-18 as cited in digitalmodel tests/marine_ops/marine_engineering/test_towing.py: 60 t gives (220 - 60) / 60 x 60 = 160 t and a leg of 160 + min(40, 40) = 200 t; 30 t in a benign area gives 2 x 30 = 60 t and 75 t. The required towing area and the weak line warning are tool checks.",
+ "cases": [
+  {
+   "label": "60 t tug outside a benign area, 200 t line",
+   "arguments": {
+    "continuous_bollard_pull_t": 60,
+    "towing_area": "other",
+    "selected_mbl_t": 200
+   },
+   "outcome": {
+    "result": {
+     "required_towline_mbl_t": 160,
+     "bollard_pull_factor": 2.6666666666666665,
+     "required_bridle_leg_ulc_t": 200,
+     "towline_utilisation": 0.8,
+     "towline_strong_enough": true
+    },
+    "warnings": [],
+    "references": [
+     "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg)"
+    ]
+   }
+  },
+  {
+   "label": "30 t tug outside a benign area, 80 t line",
+   "arguments": {
+    "continuous_bollard_pull_t": 30,
+    "towing_area": "other",
+    "selected_mbl_t": 80
+   },
+   "outcome": {
+    "result": {
+     "required_towline_mbl_t": 90,
+     "bollard_pull_factor": 3,
+     "required_bridle_leg_ulc_t": 112.5,
+     "towline_utilisation": 1.125,
+     "towline_strong_enough": false
+    },
+    "warnings": [
+     "The selected towline is weaker than the required minimum breaking load."
+    ],
+    "references": [
+     "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg)"
+    ]
+   }
+  },
+  {
+   "label": "30 t tug in a benign area, no line chosen",
+   "arguments": {
+    "continuous_bollard_pull_t": 30,
+    "towing_area": "benign"
+   },
+   "outcome": {
+    "result": {
+     "required_towline_mbl_t": 60,
+     "bollard_pull_factor": 2,
+     "required_bridle_leg_ulc_t": 75,
+     "towline_utilisation": null,
+     "towline_strong_enough": null
+    },
+    "warnings": [],
+    "references": [
+     "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg)"
+    ]
+   }
+  },
+  {
+   "label": "refused: no towing area",
+   "arguments": {
+    "continuous_bollard_pull_t": 60
+   },
+   "refused": "Input refused. towing_area: field required, not given. Add it as one of \"benign\", \"other\"."
+  }
+ ]
+}

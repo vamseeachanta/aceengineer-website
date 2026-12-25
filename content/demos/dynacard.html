@@ -76,7 +76,7 @@ rootPath: "../"
         .sig h3 { margin-top: 0; }
         .sig-plot { background: #fff; width: 100%; height: auto; }
         .sig p { margin-bottom: 8px; font-size: .94em; }
-        .sig-measures td { font-size: .86em; }
+        .sig-measures td, .sig-measures th { font-size: .86em; }
         .sig-measures td.num {
             text-align: right;
             font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
@@ -91,7 +91,7 @@ rootPath: "../"
         .info-section { margin-top: 36px; padding-top: 26px; border-top: 1px solid #e0e0e0; }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -558,7 +558,9 @@ rootPath: "../"
             var body = block.querySelector('.sig-measures tbody');
             ROWS.forEach(function (row) {
                 var tr = document.createElement('tr');
-                var a = document.createElement('td');
+                var a = document.createElement('th');
+                a.scope = 'row';
+                a.className = 'row-label';
                 a.textContent = row[1];
                 var b = document.createElement('td');
                 b.className = 'num';

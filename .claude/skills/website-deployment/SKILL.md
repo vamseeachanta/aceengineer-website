@@ -17,7 +17,7 @@ type: skill
 1. inspect changed HTML/CSS/JS/data files
 2. run local preview if needed (`npx http-server` or equivalent)
 3. run targeted tests in `tests/python/` and `tests/js/` when affected
-4. push to `main` for Vercel deployment
+4. open a pull request; merging it to `main` on green checks starts the Vercel deployment
 5. verify the live site pages and key assets
 
 ## Validation

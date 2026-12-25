@@ -40,6 +40,7 @@ capabilities:
     provenance_url: <url>     # required · source repo/report
     status: live|pending|withheld      # required
     primary_config: <config>  # required · table whose headline stat is on the card
+    related_standards: [<slug>...]    # optional · page slugs from config/seo/standards.yaml
     tables:                   # required · one or more
       - config: <config>              # required · HF dataset config (table) name
         label: <string>               # required · section label
@@ -71,6 +72,28 @@ npm run validate:capabilities
 datasets-server `/splits` API, and that no `withheld_columns` leak into rendered output —
 is enforced in CI by [C7](https://github.com/vamseeachanta/aceengineer-website/issues/54).
 
+### Figures must come from the registry
+
+`npm run check:provenance` (`scripts/check-capability-provenance.js`) reads the built pages
+under `dist/capabilities/`. CI runs it through the `capability-provenance` Jest project. It
+works offline from the committed snapshots. A page fails when:
+
+- a table, SVG chart or inline script holds 10 or more figures that differ from what the
+  registered snapshot renders to. One changed cell is enough to fail a registered table;
+- a Dataset `distribution.contentUrl` is not a registered dataset, is not that page's
+  dataset, or has no snapshot under `data/hf-cache/`;
+- a live, dataset-backed capability has no page, or its page has no `contentUrl`.
+
+To fix a failure, publish the data to Hugging Face and register it. Do not paste it into the
+page. Two pages are built outside the registry tables, and each is compared with its own
+snapshot: `dc-drilldown.html` (`dc_bores`) and the chart on `dc-qaqc-hub.html`
+(`dc_development_summary`). After a refresh changes `delta_days`, update that chart in
+`scripts/templates/dc-qaqc-hub.html`.
+
+The check does not cover figures in sentences and tiles, blocks of fewer than 10 figures,
+figures in a separate `.js` file, or pages outside `/capabilities/`. Run it on a default
+build: with `HF_FETCH=1` the pages can be newer than the snapshots.
+
 ## Data refresh (C2)
 
 Data flows through a **snapshot layer** so builds are deterministic and outage-proof:
@@ -85,8 +108,8 @@ Data flows through a **snapshot layer** so builds are deterministic and outage-p
   production does this via the deploy hook); the snapshot remains the fallback, so a build
   never fails because Hugging Face is slow or down.
 
-Only `DEFAULT_MAX_ROWS` (100) rows are materialized per table for display; truncation is
-surfaced and the full dataset stays linkable on Hugging Face — never a silent cap.
+The default fetch limit is 100 rows per table. Charts use the available rows.
+Tables preview up to 50 rows and link to the full dataset on Hugging Face.
 
 ## Adding a capability (checklist)
 
@@ -95,5 +118,6 @@ surfaced and the full dataset stays linkable on Hugging Face — never a silent 
    (lesson from worldenergydata#971).
 3. Add an entry here with accurate `highlight_columns` (copy real column names from the
    dataset's `/rows` response).
-4. `npm run validate:capabilities` → green.
+4. `npm run validate:capabilities` → green. Run `npm run refresh:hf`, commit the snapshot,
+   then `npm run build && npm run check:provenance` → green.
 5. Open the PR; CI resolves the dataset and blocks withheld columns.

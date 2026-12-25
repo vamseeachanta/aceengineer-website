@@ -2,7 +2,7 @@
  "tool": "box_hydro_coefficients",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "3c267090ebbd4d309fc224be5c5ab738663b65e5",
+  "commit": "ae139fbdc56f8338c825829fdb1587c95753ea56",
   "commit_is_origin_main": true,
   "generated": "2026-12-25",
   "python": "3.12.3"

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "find_tool-1",
+    "question": "Which Deckhand tool gives the burst pressure of a subsea pipeline, and what inputs does it need?",
+    "tools": [
+      "find_tool"
+    ],
+    "recorded": [
+      {
+        "name": "find_tool",
+        "arguments": {
+          "job": "Burst pressure of a subsea pipeline"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "find_tool.result.matches.0.rank",
+        "value": 1,
+        "tolerance": 0
+      }
+    ]
+  }
+]

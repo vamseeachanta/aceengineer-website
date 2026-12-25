@@ -7,11 +7,11 @@
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 const TF_N = 9806.65;
-const WIND_F = 0.5 * 1.225 * 20 ** 2 * 3000 * 0.9; // 661 500 N
-const WIND_M = 0.5 * 1.225 * 20 ** 2 * 3000 * 200 * 0.05; // 7 350 000 N m
+const WIND_F = 0.5 * 1.222 * 20 ** 2 * 3000 * 0.9; // 659 880 N
+const WIND_M = 0.5 * 1.222 * 20 ** 2 * 3000 * 200 * 0.05; // 7 332 000 N m
 const CURR_F = 0.5 * 1025 * 0.5 ** 2 * 2000 * 0.6; // 153 750 N
 const F = WIND_F + CURR_F;
-const F_FWD = (WIND_M - F * -60) / 120; // 468 875 N
+const F_FWD = (WIND_M - F * -60) / 120; // 467 915 N
 const F_AFT = F - F_FWD;
 
 describe('tug_push_alongside', () => {
@@ -28,13 +28,13 @@ describe('tug_push_alongside', () => {
     const { result: r } = ok(tool.example);
     expect(r.lateral_force_kn).toBeCloseTo(F / 1000, 9);
     expect(r.yaw_moment_kn_m).toBeCloseTo(WIND_M / 1000, 9);
-    expect(r.wind_force_kn).toBeCloseTo(661.5, 9);
+    expect(r.wind_force_kn).toBeCloseTo(659.88, 9);
     expect(r.current_force_kn).toBeCloseTo(153.75, 9);
   });
 
-  test('the forward and aft push and the tugs needed: 468.875 kN forward needs 2 tugs of 40 tf push', () => {
+  test('the forward and aft push and the tugs needed: 467.915 kN forward needs 2 tugs of 40 tf push', () => {
     const { result: r } = ok(tool.example);
-    expect(F_FWD).toBeCloseTo(468875, 6);
+    expect(F_FWD).toBeCloseTo(467915, 6);
     expect(r.push_required_forward_tf).toBeCloseTo(F_FWD / TF_N, 9);
     expect(r.push_required_aft_tf).toBeCloseTo(F_AFT / TF_N, 9);
     expect(r.push_capacity_per_tug_tf).toBeCloseTo(40, 12);
@@ -48,7 +48,7 @@ describe('tug_push_alongside', () => {
     const fleet = { ...tool.example, n_fwd: 1, n_aft: 1 };
     const v = ok(fleet).result.limiting_wind_speed_m_s;
     const cap = 40 * TF_N;
-    const expected = Math.sqrt((cap - CURR_F * 0.5) / (0.5 * 1.225 * 3000 * (54 + 10) / 120));
+    const expected = Math.sqrt((cap - CURR_F * 0.5) / (0.5 * 1.222 * 3000 * (54 + 10) / 120));
     expect(v).toBeCloseTo(expected, 9);
     const atLimit = ok({ ...fleet, wind_m_s: v }).result;
     expect(Math.max(atLimit.utilisation_forward, atLimit.utilisation_aft)).toBeCloseTo(1, 9);

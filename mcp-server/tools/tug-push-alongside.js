@@ -6,9 +6,10 @@
 // values (ROM 3.1, tug push-mode papers) are not established in digitalmodel, so the tool names them as gaps.
 const { EDITION_NOT_ESTABLISHED, listSchema } = require('./common');
 
-// push_alongside.G and TF_N: 1 tf = 9.80665 kN (exact); RHO_AIR_ISA, ISO 2533:1975 sea level.
+// push_alongside.G and TF_N: 1 tf = 9.80665 kN (exact). push_alongside.DEFAULT_AIR_DENSITY_KG_M3: the tug toolkit
+// value 1.222 kg/m^3 (DNV-OS-C301 Ch. 2 Sec. 1 B101), shared with required_bollard_pull since digitalmodel #7752.
 const TF_N = 1000 * 9.80665;
-const RHO_AIR_ISA = 1.225;
+const RHO_AIR = 1.222;
 const RHO_WATER = 1025;
 
 // Shared field objects: tools/list shows each once (listSchema).
@@ -58,7 +59,7 @@ function compute(args) {
   // The engine's x_aft is forward positive.
   const xA = -args.aft_m;
   // The engine defaults; the tool takes no density input, to keep its tools/list entry in its budget.
-  const rhoA = RHO_AIR_ISA;
+  const rhoA = RHO_AIR;
   const rhoW = RHO_WATER;
   const counts = { forward: args.n_fwd, aft: args.n_aft };
 
@@ -146,7 +147,7 @@ function compute(args) {
     references: [
       'digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads '
         + 'and two-support statics',
-      'ISO 2533:1975 International Standard Atmosphere, sea-level air density 1.225 kg/m^3 (the default)',
+      'DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)',
     ],
     assumptions: [
       'Steady beam wind and current act in the same lateral direction, away from the pushing tugs.',

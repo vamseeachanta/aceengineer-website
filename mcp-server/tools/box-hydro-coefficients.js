@@ -9,7 +9,10 @@ const { RefusedInput } = require('./common');
 // box_hydro_coefficients.RHO_TE_PER_M3: sea-water density fixed in the workbook [te/m3].
 const RHO = 1.025;
 // T1 axial flow on a flat-faced prism (L/D -> CDS), T2 flat plate normal to the flow (B/H -> CDS),
-// T3 rectangular plate added mass (b/a -> CA): the workbook values held by digitalmodel.
+// T3 rectangular plate added mass (b/a -> CA): the workbook values held by digitalmodel. Locators from
+// box_hydro_coefficients.TABLE_SOURCES (digitalmodel #7782, checked against the free DNV-RP-H103 April 2011 edition):
+// T1 Table B-2 square rod parallel to flow (the L/D = 1000 point is the workbook's own extension), T2 Table B-2
+// rectangular plate normal to flow direction, T3 Table A-2 rectangular plates, vertical motion.
 const T1 = [[1, 1.15], [1.5, 0.97], [2, 0.87], [2.5, 0.9], [3, 0.93], [4, 0.95], [5, 0.95], [1000, 1]];
 const T2 = [[1, 1.16], [5, 1.2], [10, 1.5], [1000, 1.9]];
 const T3 = [[1, 0.579], [1.25, 0.642], [1.5, 0.69], [1.59, 0.704], [2, 0.757], [2.5, 0.801], [3, 0.83], [3.17, 0.84],
@@ -18,7 +21,8 @@ const T3 = [[1, 0.579], [1.25, 0.642], [1.5, 0.69], [1.59, 0.704], [2, 0.757], [
 const P_UP = [-0.8958, 5.1304, -11.616, 12.599, -5.3891, -0.8306, 1.0056];
 const P_LO = [-0.2602, 1.3492, -2.5645, 2.6105, -1.4314, 0.086, 0.2094];
 const AXES = ['x', 'y', 'z'];
-const DIGITALMODEL_REVISION = '3c267090';
+const DIGITALMODEL_REVISION = 'ae139fbd';
+const H103 = 'DNV-RP-H103 (April 2011)';
 
 const positive = (max, description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, description });
 const offset = { type: 'number', minimum: -100, maximum: 100, description: '[m]' };
@@ -129,19 +133,25 @@ function compute(a) {
       + 'inertia dI = (W_air - W_wat)(a² + b²)/12 with the CArot polynomial fit. Mass inertia W_air (d_j² + d_k²)/12 plus the '
       + 'parallel-axis term to (xg, yg, zg + H/2). Tables are interpolated linearly; a ratio outside a table is refused.',
     references: [
-      'DNV-RP-H103 (April 2011), Modelling and analysis of marine operations: plate added mass, the λ three-dimensional correction '
-        + 'and the perforation reduction; section numbers TO CONFIRM (replaced by DNV-RP-N103, 2017)',
-      'Rotational added-inertia polynomials: legacy workbook fit; published source not established',
+      `${H103} Table B-2, square rod parallel to flow (T1; L/D = 1000 point is a workbook extension)`,
+      `${H103} Table B-2, rectangular plate normal to flow direction (T2)`,
+      `${H103} Table A-2, rectangular plates, vertical motion (T3, VR = π/4 a² b)`,
+      `${H103} 4.6.2.4 (CD >= 2.5) and 4.6.2.2 (CD two to three times CDS)`,
+      `${H103} 4.6.3.3: three-dimensional correction λ`,
+      `${H103} 4.6.4.1: perforation reduction of the heave added mass`,
+      'DNV-RP-H103 was replaced by DNV-RP-N103 (2017); check the edition on the project basis',
+      'Rotational added-inertia polynomials: legacy workbook fit, not in Table A-2; published source not established',
     ],
     citations: [{
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: DIGITALMODEL_REVISION,
       section: 'infrastructure.base_solvers.hydrodynamics.box_hydro_coefficients.box_hydro_coefficients',
-      note: 'Port of a legacy workbook method; the DNV-RP-H103 section numbers are TO CONFIRM and the CArot source is not established.',
+      note: 'Port of a legacy workbook method; DNV-RP-H103 (April 2011) locators as in digitalmodel #7782; the CArot source is not established.',
     }],
     assumptions: [
       `Sea-water density ${RHO} te/m3 (workbook value). Cd_deep equals CDS for each face.`,
       'zg_m is measured from the box mid-height; the inertia axes pass through (xg, yg, zg + H/2), as in the workbook.',
       `Rotational branch threshold r < ${threshold}: the workbook formula tests 1.6 although its label reads 1/6; not corrected.`,
+      'The λ correction of DNV-RP-H103 4.6.3.3 is stated for heave; the workbook also applies it in x and y.',
     ],
     validity_range: [
       'One closed or perforated box; the box is idealised, appurtenances and openings other than the z-face perforation are not modelled.',

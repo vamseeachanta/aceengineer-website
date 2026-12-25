@@ -1587,8 +1587,14 @@
         }
       ],
       "method_references": [
-        "DNV-RP-H103 (April 2011), Modelling and analysis of marine operations: plate added mass, the λ three-dimensional correction and the perforation reduction; section numbers TO CONFIRM (replaced by DNV-RP-N103, 2017)",
-        "Rotational added-inertia polynomials: legacy workbook fit; published source not established"
+        "DNV-RP-H103 (April 2011) Table B-2, square rod parallel to flow (T1; L/D = 1000 point is a workbook extension)",
+        "DNV-RP-H103 (April 2011) Table B-2, rectangular plate normal to flow direction (T2)",
+        "DNV-RP-H103 (April 2011) Table A-2, rectangular plates, vertical motion (T3, VR = π/4 a² b)",
+        "DNV-RP-H103 (April 2011) 4.6.2.4 (CD >= 2.5) and 4.6.2.2 (CD two to three times CDS)",
+        "DNV-RP-H103 (April 2011) 4.6.3.3: three-dimensional correction λ",
+        "DNV-RP-H103 (April 2011) 4.6.4.1: perforation reduction of the heave added mass",
+        "DNV-RP-H103 was replaced by DNV-RP-N103 (2017); check the edition on the project basis",
+        "Rotational added-inertia polynomials: legacy workbook fit, not in Table A-2; published source not established"
       ],
       "status": "live",
       "version": "1.0.0",
@@ -2046,6 +2052,27 @@
         "digitalmodel.hydrodynamics.extreme_value.fit_gev",
         "digitalmodel.hydrodynamics.extreme_value.gev_return_level"
       ]
+    },
+    {
+      "name": "find_tool",
+      "title": "Find the Deckhand tool for a job",
+      "domain": "deckhand",
+      "purpose": "Up to 3 Deckhand tools for a job in plain words, ranked, with inputs and reason. Keyword scoring over the catalogue; no model call.",
+      "inputs": [
+        {
+          "name": "job",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "The job in plain language, for example: burst pressure of a subsea pipeline"
+        }
+      ],
+      "method_references": [
+        "mcp-server/catalogue.json (Deckhand tool catalogue of this release)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": []
     },
     {
       "name": "hole_stress_concentration",
@@ -3303,6 +3330,128 @@
       ]
     },
     {
+      "name": "pipeline_wall_check",
+      "title": "Pipeline wall check (burst, collapse, propagating buckle, specific gravity)",
+      "domain": "subsea",
+      "purpose": "Burst, collapse, buckle, SG: governing check, wall needed. Counts as 4 calls.",
+      "inputs": [
+        {
+          "name": "outside_diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "wall_thickness_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "smys_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "[MPa]"
+        },
+        {
+          "name": "smts_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "[MPa]"
+        },
+        {
+          "name": "safety_class",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "low",
+            "normal",
+            "high"
+          ]
+        },
+        {
+          "name": "design_pressure_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "[MPa]"
+        },
+        {
+          "name": "manufacturing",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "seamless",
+            "ERW",
+            "DSAW"
+          ]
+        },
+        {
+          "name": "water_depth_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "steel_density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": true,
+          "description": "[kg/m3]"
+        },
+        {
+          "name": "coating_density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": true,
+          "description": "[kg/m3]"
+        },
+        {
+          "name": "coating_thickness_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "contents_density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": true,
+          "description": "[kg/m3]"
+        }
+      ],
+      "method_references": [
+        "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop",
+        "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure",
+        "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
+        "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit",
+        "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance",
+        "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_maop",
+        "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_containment_resistance_factor",
+        "digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure",
+        "digitalmodel.subsea.pipeline.pipeline_pressure.api_elastic_collapse_pressure",
+        "digitalmodel.subsea.pipeline.pipeline_pressure.api_external_collapse_check",
+        "digitalmodel.subsea.pipeline.pipeline_pressure.api_propagating_buckle_pressure",
+        "digitalmodel.subsea.pipeline.pipeline_pressure.api_transition_water_depth",
+        "digitalmodel.subsea.pipeline.pipeline_pressure.api_arrestor_limit",
+        "digitalmodel.subsea.pipeline.pipeline_pressure.api_water_pressure",
+        "digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter"
+      ]
+    },
+    {
       "name": "production_profile",
       "title": "Field production profile: build-up, plateau and decline",
       "domain": "field_development",
@@ -3951,14 +4100,14 @@
       "name": "spudcan_clay_crust_punch_through",
       "title": "Spudcan punch-through, stiff clay over soft clay",
       "domain": "geotechnical",
-      "purpose": "Spudcan punch-through flag and peak (kN), stiff clay crust over soft clay, two-factor spread, static.",
+      "purpose": "Spudcan punch-through flag, peak kN, stiff clay crust over soft clay, two-factor spread.",
       "inputs": [
         {
           "name": "diameter_m",
           "type": "number",
           "unit": "m",
           "required": true,
-          "description": "Spudcan [m]"
+          "description": "[m]"
         },
         {
           "name": "crust_thickness_m",
@@ -3972,35 +4121,35 @@
           "type": "number",
           "unit": "kPa",
           "required": true,
-          "description": "Measured crust su [kPa]"
+          "description": "Crust su [kPa]"
         },
         {
           "name": "su_soft_kpa",
           "type": "number",
           "unit": "kPa",
           "required": true,
-          "description": "Soft clay su [kPa]"
+          "description": "Soft su [kPa]"
         },
         {
           "name": "soft_bottom_m",
           "type": "number",
           "unit": "m",
           "required": true,
-          "description": "Soft clay base [m]"
+          "description": "Soft base [m]"
         },
         {
           "name": "crust_weight_kn_m3",
           "type": "number",
           "unit": "kN/m3",
           "required": true,
-          "description": "Submerged [kN/m3]"
+          "description": "Buoyant [kN/m3]"
         },
         {
           "name": "soft_weight_kn_m3",
           "type": "number",
           "unit": "kN/m3",
           "required": true,
-          "description": "Submerged [kN/m3]"
+          "description": "Buoyant [kN/m3]"
         },
         {
           "name": "preload_kn",
@@ -4012,14 +4161,21 @@
         {
           "name": "crust_cone_factor",
           "type": "number",
-          "unit": null,
+          "unit": "-",
           "required": false,
-          "description": "On crust su [-]; off if omitted"
+          "description": "On crust su [-]"
+        },
+        {
+          "name": "soft_gradient_kpa_m",
+          "type": "number",
+          "unit": "kPa/m",
+          "required": false,
+          "description": "[kPa/m]"
         }
       ],
       "method_references": [
         "Theoretical Study on the Effect of a Weak Layer on the Vertical Bearing Capacity of Spudcans in Clay (2015), equation 6: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-19.pdf",
-        "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor (as inherited by digitalmodel spudcan.LayeredProfile)"
+        "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)"
       ],
       "status": "live",
       "version": "1.0.0",
@@ -4422,7 +4578,7 @@
       ],
       "method_references": [
         "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
-        "ISO 2533:1975 International Standard Atmosphere, sea-level air density 1.225 kg/m^3 (the default)"
+        "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
       ],
       "status": "live",
       "version": "1.0.0",
@@ -4638,6 +4794,41 @@
       "digitalmodel_source": [
         "digitalmodel.materials.weld_preheat.weld_preheat"
       ]
+    },
+    {
+      "name": "write_report",
+      "title": "One-page calculation report from earlier Deckhand results",
+      "domain": "deckhand",
+      "purpose": "Markdown and print-ready HTML report from earlier Deckhand results: answer, inputs, method, references, warnings, assumptions and a blank review block. Each result is recomputed; an edited result is refused. Stores nothing.",
+      "inputs": [
+        {
+          "name": "results",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Whole result objects of earlier Deckhand calls, unchanged, one per step in report order (1 to 8)"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "description": "Report title typed by the user (optional)"
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "description": "Project label typed by the user (optional)"
+        }
+      ],
+      "method_references": [
+        "The method references of each step, listed in the report"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": []
     }
   ]
 }

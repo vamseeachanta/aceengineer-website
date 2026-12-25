@@ -256,6 +256,10 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
   } else if (tool === 'cost_escalation_factor') {
     const { source, ...summary } = result;
     totals = summary;
+  } else if (tool === 'write_report') {
+    // The Markdown and HTML texts are the report itself; this report lists what they cover.
+    const { markdown, html, ...summary } = result;
+    totals = summary;
   }
   // Show each supplied quantity once. On the anode tool these values also
   // replace ordinary inputs used for the reference calculation.

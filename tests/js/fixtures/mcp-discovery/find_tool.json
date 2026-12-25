@@ -1,0 +1,7 @@
+{
+  "guidance": ["Up to 3 Deckhand tools for a job in plain words","Keyword scoring over the catalogue","no model call"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["job"]},
+    "$.job": {"type":"string","maxLength":500}
+  }
+}

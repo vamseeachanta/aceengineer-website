@@ -7,12 +7,12 @@ methodologyLinkText: "Engineering methodology"
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Calculate horizontal reach, suspended length, top tension and angle for a mooring line by hand. Plot tension against offset and repeat the example in Python.">
+    <meta name="description" content="Calculate horizontal reach, suspended length, top tension and angle for a mooring line by hand. Plot tension against reach and repeat the example in Python.">
     <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
 
     <!-- Open Graph meta tags -->
     <meta property="og:title" content="The catenary mooring line by hand">
-    <meta property="og:description" content="Calculate horizontal reach, suspended length, top tension and angle for a mooring line by hand. Plot tension against offset and repeat the example in Python.">
+    <meta property="og:description" content="Calculate horizontal reach, suspended length, top tension and angle for a mooring line by hand. Plot tension against reach and repeat the example in Python.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://www.aceengineer.com/blog/catenary-mooring-line-by-hand.html">
     <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
@@ -20,7 +20,7 @@ methodologyLinkText: "Engineering methodology"
     <!-- Twitter Card meta tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="The catenary mooring line by hand">
-    <meta name="twitter:description" content="Calculate horizontal reach, suspended length, top tension and angle for a mooring line by hand. Plot tension against offset and repeat the example in Python.">
+    <meta name="twitter:description" content="Calculate horizontal reach, suspended length, top tension and angle for a mooring line by hand. Plot tension against reach and repeat the example in Python.">
 
     <title>The catenary mooring line by hand | AceEngineer</title>
 
@@ -32,7 +32,7 @@ methodologyLinkText: "Engineering methodology"
     "@type": "BlogPosting",
     "@id": "https://www.aceengineer.com/blog/catenary-mooring-line-by-hand.html#article",
     "headline": "The catenary mooring line by hand",
-    "description": "Calculate horizontal reach, suspended length, top tension and angle for a mooring line by hand. Plot tension against offset and repeat the example in Python.",
+    "description": "Calculate horizontal reach, suspended length, top tension and angle for a mooring line by hand. Plot tension against reach and repeat the example in Python.",
     "author": {
         "@type": "Person",
         "name": "Vamsee Achanta",
@@ -46,7 +46,7 @@ methodologyLinkText: "Engineering methodology"
     "dateModified": "2026-12-15",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/catenary-mooring-line-by-hand.html",
     "articleSection": "Energy Street · Mooring analysis",
-    "wordCount": "951"
+    "wordCount": "1125"
 }
     </script>
 
@@ -128,7 +128,7 @@ methodologyLinkText: "Engineering methodology"
 }
 </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -224,7 +224,7 @@ methodologyLinkText: "Engineering methodology"
 </section>
 
 <section aria-labelledby="offset">
-<h2 id="offset">3. Top tension and horizontal offset</h2>
+<h2 id="offset">3. Top tension and reach from touchdown</h2>
 <ul>
 <li><em><a href="#fig2">Figure 2</a></em> plots top tension <em>T</em> against the horizontal reach <em>x</em> from touchdown to the fairlead.
     <ul>
@@ -237,7 +237,7 @@ methodologyLinkText: "Engineering methodology"
 <figure id="fig2">
 <div class="plot">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 390" role="img" aria-labelledby="tension-title tension-desc">
-<title id="tension-title">Top tension versus horizontal offset from touchdown</title>
+<title id="tension-title">Top tension versus reach from touchdown</title>
 <desc id="tension-desc">Top tension rises from 198.1 kN at 133.12 m to 598.1 kN at 314.27 m and reaches 1275.3 kN at 486.56 m. The curve gets steeper as the line lifts off the seabed.</desc>
 <text x="64" y="27" font-weight="bold">Top tension (kN)</text>
 <g stroke="#cfd6e0" fill="none">
@@ -255,7 +255,7 @@ methodologyLinkText: "Engineering methodology"
 <text x="64" y="349">100</text><text x="178" y="349">200</text>
 <text x="292" y="349">300</text><text x="406" y="349">400</text>
 <text x="520" y="349">500</text>
-<text x="292" y="378" font-weight="bold">Horizontal offset from touchdown (m)</text>
+<text x="292" y="378" font-weight="bold">Reach from touchdown (m)</text>
 </g>
 <polyline points="101.76,284.38 121.80,279.38 139.84,274.38 156.36,269.38 171.70,264.38 186.06,259.38 199.62,254.38 212.49,249.38 224.77,244.38 236.52,239.38 247.82,234.38 258.71,229.38 269.24,224.38 279.43,219.38 289.31,214.38 298.92,209.38 308.27,204.38 317.39,199.38 326.28,194.38 334.97,189.38 343.47,184.38 351.79,179.38 359.94,174.38 367.94,169.38 375.78,164.38 383.49,159.38 391.05,154.38 398.50,149.38 405.82,144.38 413.02,139.38 420.11,134.38 427.10,129.38 433.99,124.38 440.78,119.38 447.48,114.38 454.09,109.38 460.62,104.38 467.06,99.38 473.43,94.38 479.71,89.38 485.93,84.38 492.07,79.38 498.14,74.38 504.15,69.38 504.68,68.94" fill="none" stroke="#096b70" stroke-width="4" stroke-linejoin="round"/>
 <path d="M308.27 204.38V324 M308.27 204.38L278 177 M505 69H461" fill="none" stroke="#2f5d8a" stroke-dasharray="5 4" stroke-width="2"/>
@@ -300,7 +300,7 @@ methodologyLinkText: "Engineering methodology"
 <section aria-labelledby="try">
 <h2 id="try">4. Try it with MCP and Python</h2>
 <ul>
-<li>To reproduce <em><a href="#table1">Table 1</a></em>, use the commands or server URL in the <em><a href="/mcp/">AceEngineer MCP server guide</a> <a href="#ref2">[2]</a></em>.
+<li>To reproduce <em><a href="#table1">Table 1</a></em>, use the commands or server URL in the <em><a href="/mcp/">Deckhand MCP server guide</a> <a href="#ref2">[2]</a></em>.
     <ul>
     <li>In Anthropic’s Claude Code, use <code>claude mcp add</code>. In Claude Desktop or claude.ai, add a custom connector.</li>
     <li>In OpenAI’s ChatGPT, add a custom MCP server. In Codex CLI, use <code>codex mcp add</code>.</li>
@@ -308,7 +308,7 @@ methodologyLinkText: "Engineering methodology"
 </li>
 </ul>
 <p>Call <code>mooring_catenary</code> with the following inputs. The tool converts the submerged weight from kg/m to kN/m.</p>
-<pre><code>{"H": 500, "height": 100, "length": 500, "weight": 100}</code></pre>
+<pre><code>{"horizontal_tension_kn": 500, "height_m": 100, "length_m": 500, "submerged_weight_kg_per_m": 100}</code></pre>
 <p>In Python, use <code>CatenaryAnalyzer.solve_catenary</code> from digitalmodel <em><a href="#ref3">[3]</a></em>. The solver reads only the length and weight in water from the line properties. The other fields are placeholders.</p>
 <pre><code>from digitalmodel.subsea.mooring_analysis import (
     CatenaryAnalyzer, LineType, MooringLineProperties,
@@ -347,7 +347,7 @@ print(r.arc_length, r.grounded_length)</code></pre>
 <tr><th scope="row">Top angle</th><td>36.87°</td><td>36.87°</td></tr>
 </tbody>
 </table>
-<p>Below 150 m, <code>mooring_catenary</code> rejects this case. The Python solver reports zero grounded length even when the line is too short. Check that <code>r.arc_length &lt;= line.length</code> before using the result.</p>
+<p>Below 150 m, the suspended arc no longer fits on the line and the line would lift off the anchor. <code>mooring_catenary</code> refuses this case, and the digitalmodel solver raises <code>LiftOffError</code>. A submerged weight of 1000 kg/m is heavier than 200 mm studless chain, so <code>mooring_catenary</code> also warns that the weight may be N/m typed as kg/m. The result does not change.</p>
 <p><em>Screening result. Verify with a qualified engineer before use.</em></p>
 </section>
 
@@ -355,8 +355,8 @@ print(r.arc_length, r.grounded_length)</code></pre>
 <h2 id="references">6. References</h2>
 <ol>
 <li id="ref1">Physics LibreTexts. <em><a href="https://phys.libretexts.org/@go/page/92208">Section 19.3, The Catenary</a></em>.</li>
-<li id="ref2">AceEngineer. <em><a href="/mcp/">MCP server and client setup</a></em>.</li>
-<li id="ref3">digitalmodel. <em><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/subsea/mooring_analysis/catenary.py#L38">CatenaryAnalyzer.solve_catenary</a></em>.</li>
+<li id="ref2">AceEngineer. <em><a href="/mcp/">Deckhand MCP server and client setup</a></em>.</li>
+<li id="ref3">digitalmodel. <em><a href="https://github.com/vamseeachanta/digitalmodel/blob/26ff572f404554978c3f28c440513d017cd00838/src/digitalmodel/subsea/mooring_analysis/catenary.py#L70">CatenaryAnalyzer.solve_catenary</a></em>.</li>
 </ol>
 </section>
 </article>

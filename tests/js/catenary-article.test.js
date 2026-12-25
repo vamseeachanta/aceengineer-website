@@ -32,3 +32,15 @@ test('the article says digitalmodel refuses a line shorter than the suspended ar
   expect(article).toContain('<code>LiftOffError</code>');
   expect(article).not.toContain('5b20ebaf1636a11b0093d25e7dba196b20ca1df6');
 });
+
+test('Table 3: the tool accepts the 150 m line and refuses a shorter one', () => {
+  const base = { horizontal_tension_kn: 1962, height_m: 50, submerged_weight_kg_per_m: 1000 };
+  const exact = tool.compute({ ...base, length_m: 150 });
+  expect(exact.result.arc_length_m).toBeCloseTo(150, 9);
+  expect(exact.result.grounded_length_m).toBeCloseTo(0, 9);
+  expect(exact.result.horizontal_distance_m.toFixed(2)).toBe('138.63');
+  expect(exact.result.fairlead_tension_kn.toFixed(1)).toBe('2452.5');
+  expect(exact.result.fairlead_angle_deg.toFixed(2)).toBe('36.87');
+  expect(exact.warnings.join(' ')).toMatch(/above 700 kg\/m/);
+  expect(() => tool.compute({ ...base, length_m: 149.99 })).toThrow(/at least the suspended arc length.*150 m/);
+});

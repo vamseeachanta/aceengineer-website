@@ -506,7 +506,17 @@ describe('offshore wind articles', () => {
     // The NAVFAC SP-2209 wording was transcribed by the library, not read in the handbook.
     const anchorsText = documents.get(anchors).querySelector('#article').textContent;
     expect(anchorsText).not.toMatch(/The handbook warns|The handbook curves end|handbook's printed curves/);
-    expect(anchorsText.match(/not checked against the handbook/g)).toHaveLength(2);
+    expect((anchorsText.match(/not checked against the handbook/g) || []).length).toBeGreaterThanOrEqual(1);
+    // Every handbook scope fact (100-kip end, horizontal pull, soil groups) rests on the library's
+    // transcription; Section 8 says so, and no sentence states one as the handbook's own.
+    const limit = documents.get(anchors).querySelector('#lim-handbook');
+    expect(limit).not.toBeNull();
+    expect(limit.textContent).toContain(
+      'the end of the curves at 100 kips (45.4 t), the horizontal-pull condition and the soil groups are as transcribed in the library'
+    );
+    expect(anchorsText).not.toMatch(
+      /published curves|handbook curves (end|assume|up to)|end of the handbook curves|The handbook groups|The handbook curves group|within the handbook curves/
+    );
   });
 
   test('the pile call states the tip condition the library requires', () => {

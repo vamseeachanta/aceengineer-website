@@ -2,7 +2,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
 
-// The LNG export terminals series: five parts and four appendix pages.
+// The LNG export terminals series: five parts in the house format and four appendix pages.
+// Part 7 (typical designs) has its own layout; it shares the road map and the source list.
 const PAGES = {
   1: 'lng-export-terminals-megaproject-cost-and-constraints',
   2: 'what-an-lng-export-terminal-costs',
@@ -15,9 +16,11 @@ const PAGES = {
   D: 'lng-series-appendix-d-method-limits-and-sources',
 };
 const PARTS = ['1', '2', '3', '4', '5'];
+const PART7 = 'what-an-lng-terminal-looks-like-typical-designs';
 const read = (dir, slug) => fs.readFileSync(path.resolve(__dirname, '../..', dir, 'blog', `${slug}.html`), 'utf8');
 const articles = Object.fromEntries(Object.entries(PAGES)
   .map(([key, slug]) => [key, new JSDOM(read('dist', slug)).window.document.querySelector('article')]));
+const part7 = new JSDOM(read('dist', PART7)).window.document.querySelector('article');
 const dataDir = path.resolve(__dirname, '../../assets/articles/lng-export-terminals-megaproject-cost-and-constraints/data');
 const model = JSON.parse(fs.readFileSync(path.join(dataDir, 'lng_cost_model.json'), 'utf8'));
 const train = JSON.parse(fs.readFileSync(path.join(dataDir, 'lng_train_balance.json'), 'utf8'));
@@ -248,7 +251,7 @@ test('each part lists the series, marks itself and links the other parts and eve
     const parts = Array.from(map.querySelectorAll('.rm-c li'), li => Number(li.textContent.match(/^Part (\d):/)[1]));
     expect(parts.sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     const links = Array.from(map.querySelectorAll('a'), a => a.getAttribute('href'));
-    expect(links.sort()).toEqual(Object.entries(PAGES).filter(([k]) => k !== key).map(([, slug]) => `${slug}.html`).sort());
+    expect(links.sort()).toEqual([...Object.entries(PAGES).filter(([k]) => k !== key).map(([, slug]) => `${slug}.html`), `${PART7}.html`].sort());
   }
   expect(articles['1'].querySelector('#road h2').textContent).toBe('Next in this series');
 });
@@ -290,9 +293,9 @@ test('figures and tables are numbered in page order and every link inside the se
 
 test('every source cited is listed, every listed source is cited, and Appendix D holds them all', () => {
   const full = new Map(Array.from(articles.D.querySelectorAll('.refs li'), li => [li.id, li.textContent]));
-  expect([...full.keys()]).toEqual(Array.from({ length: 134 }, (_, i) => `ref-${i + 1}`));
+  expect([...full.keys()]).toEqual(Array.from({ length: 178 }, (_, i) => `ref-${i + 1}`));
   const used = new Set();
-  for (const [key, article] of Object.entries(articles)) {
+  for (const [key, article] of [...Object.entries(articles), ['7', part7]]) {
     const cited = new Set(Array.from(article.querySelectorAll('a[href^="#ref-"]'), a => a.getAttribute('href').slice(1)));
     cited.forEach(id => used.add(id));
     if (key === 'D') continue;

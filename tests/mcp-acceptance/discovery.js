@@ -46,19 +46,38 @@ function fields(schema, { includeLabels = false } = {}) {
   return rows;
 }
 
+// One baseline file per tool, tests/js/fixtures/mcp-discovery/<tool>.json: the method references and
+// warnings the description must keep (`guidance`) and one line per schema field (`fields`).
+function format(guidance, rows) {
+  const lines = Object.entries(rows).map(([key, rules]) => `    ${JSON.stringify(key)}: ${JSON.stringify(rules)}`);
+  return `{\n  "guidance": ${JSON.stringify(guidance)},\n  "fields": {\n${lines.join(',\n')}\n  }\n}\n`;
+}
+
 if (require.main === module) {
-  const { createHandler } = require(path.resolve(process.argv[2] || '.', 'mcp-server/server'));
+  const args = process.argv.slice(2);
+  const source = args[0] && !args[0].startsWith('--') ? args[0] : '.';
+  const { createHandler } = require(path.resolve(source, 'mcp-server/server'));
   const legacy = discover(createHandler, false);
-  if (process.argv.includes('--fields')) {
-    const tools = legacy.tools.map(tool => {
-      const rows = Object.entries(fields(tool.inputSchema)).map(([key, rules]) =>
-        `    "${key}": ${JSON.stringify(rules)}`);
-      return `  "${tool.name}": {\n${rows.join(',\n')}\n  }`;
-    });
-    console.log(`{\n${tools.join(',\n')}\n}`);
+  const only = args.find(a => a.startsWith('--fields'));
+  if (only) {
+    // --fields prints every tool's field lines; --fields=<tool> prints the file for one tool with empty guidance.
+    const name = only.split('=')[1];
+    const tools = legacy.tools.filter(tool => !name || tool.name === name);
+    if (!tools.length) throw new Error(`No tool ${name}`);
+    for (const tool of tools) process.stdout.write(name ? format([], fields(tool.inputSchema)) : `${tool.name}\n${format([], fields(tool.inputSchema))}`);
   } else {
-    console.table({ legacy: legacy.sizes, modern: discover(createHandler, true).sizes });
+    const { listLimit, addedTools, formatCount, BASE_COMMIT } = require('./list-limit');
+    const names = legacy.tools.map(tool => tool.name);
+    const limit = listLimit(names);
+    const modern = discover(createHandler, true);
+    console.table({ legacy: legacy.sizes, modern: modern.sizes });
+    console.log(`${names.length} tools, ${addedTools(names).length} added after ${BASE_COMMIT}: limit ${formatCount(limit)} characters.`);
+    const over = [legacy, modern].filter(d => d.sizes.total >= limit);
+    if (over.length) {
+      console.error(`Over the limit: ${over.map(d => formatCount(d.sizes.total)).join(', ')}`);
+      process.exitCode = 1;
+    }
   }
 }
 
-module.exports = { discover, fields };
+module.exports = { discover, fields, format };

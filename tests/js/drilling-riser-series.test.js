@@ -173,3 +173,11 @@ test('the text names no company, vessel or person, and no unfinished marks', () 
   expect(article.innerHTML).not.toMatch(/@@|FIG\d|\[[a-z]{2,}\d*\]/);
   expect(copy.textContent).not.toMatch(/\?/);
 });
+
+test('source facts the references do not confirm are stated as what was checked', () => {
+  // Reference [17] quotes API Standard 53 tables 6 and 7 without naming the edition.
+  expect(text).toMatch(/API Standard 53, in the edition quoted at a 2015 BSEE workshop, requires less than 90 s/);
+  // Reference [6] says the report went to the group's participants; no source says it is unpublished.
+  expect(text).toMatch(/We found no public copy, so its values are not repeated/);
+  expect(text).not.toMatch(/not openly published|API Standard 53 requires/);
+});

@@ -1,6 +1,6 @@
 # `find_tool`
 
-`find_tool` ranks up to three Deckhand tools for a job described in plain words. Each match gives the tool name and title, its rank and score, the inputs the tool needs with their units, and a one-line reason naming the job words that matched and the catalogue field each matched in. The ranking is deterministic keyword and synonym scoring over `mcp-server/catalogue.json`, the tool catalogue of this release: each job word scores the weight of the best field it appears in (name 4, title 3, purpose 2, method references 1, input names 1) times log(1 + N/df), where N is the number of tools and df the number of tools whose fields hold the word. No model is called and no input is stored. A job that matches no catalogue word returns no match and a warning. On the 30 hand-written requests in `tests/js/fixtures/find-tool-requests.json` (issue #582, pilot P198) the first tool is the expected one for 27 (hit@1 90.0 %) and the expected tool is in the first three for 30 (hit@3 100.0 %).
+`find_tool` ranks up to three Deckhand tools for a job described in plain words. Each match gives the tool name and title, its rank and score, the inputs the tool needs with their units, and a one-line reason naming the job words that matched and the catalogue field each matched in. The ranking is deterministic keyword and synonym scoring over `mcp-server/catalogue.json`, the tool catalogue of this release: each job word scores the weight of the best field it appears in (name 4, title 3, purpose 2, method references 1, input names 1) times log(1 + N/df), where N is the number of tools and df the number of tools whose fields hold the word. No model is called and no input is stored. A job that matches no catalogue word returns no match and a warning. On the 30 hand-written requests in `tests/js/fixtures/find-tool-requests.json` (issue #582, pilot P198) the first tool is the expected one for 27 (hit@1 90.0 %) and the expected tool is in the first three for 29 (hit@3 96.7 %).
 
 Prompt:
 
@@ -24,7 +24,7 @@ Result:
       "rank": 1,
       "tool": "pipe_burst",
       "title": "Pipe burst pressure (API RP 1111)",
-      "score": 24.357,
+      "score": 23.446,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -66,9 +66,78 @@ Result:
     },
     {
       "rank": 2,
+      "tool": "pipeline_wall_check",
+      "title": "Pipeline wall check (burst, collapse, propagating buckle, specific gravity)",
+      "score": 22.374,
+      "inputs": [
+        {
+          "input": "outside_diameter_m",
+          "unit": "m",
+          "required": true
+        },
+        {
+          "input": "wall_thickness_m",
+          "unit": "m",
+          "required": true
+        },
+        {
+          "input": "smys_mpa",
+          "unit": "MPa",
+          "required": true
+        },
+        {
+          "input": "smts_mpa",
+          "unit": "MPa",
+          "required": true
+        },
+        {
+          "input": "safety_class",
+          "unit": null,
+          "required": true
+        },
+        {
+          "input": "design_pressure_mpa",
+          "unit": "MPa",
+          "required": true
+        },
+        {
+          "input": "manufacturing",
+          "unit": null,
+          "required": true
+        },
+        {
+          "input": "water_depth_m",
+          "unit": "m",
+          "required": true
+        },
+        {
+          "input": "steel_density_kg_m3",
+          "unit": "kg/m3",
+          "required": true
+        },
+        {
+          "input": "coating_density_kg_m3",
+          "unit": "kg/m3",
+          "required": true
+        },
+        {
+          "input": "coating_thickness_m",
+          "unit": "m",
+          "required": true
+        },
+        {
+          "input": "contents_density_kg_m3",
+          "unit": "kg/m3",
+          "required": true
+        }
+      ],
+      "reason": "Matched burst (title), pressure (method), pipeline (name)."
+    },
+    {
+      "rank": 3,
       "tool": "pipe_pressure_containment_dnv",
       "title": "Pipe pressure containment (DNV-ST-F101)",
-      "score": 20.594,
+      "score": 20.012,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -122,58 +191,9 @@ Result:
         }
       ],
       "reason": "Matched burst (purpose), pressure (name), pipeline as pipe (name)."
-    },
-    {
-      "rank": 3,
-      "tool": "pipe_combined_loading",
-      "title": "Pipe combined pressure and tension check (API RP 1111)",
-      "score": 15.813,
-      "inputs": [
-        {
-          "input": "outside_diameter_m",
-          "unit": "m",
-          "required": true
-        },
-        {
-          "input": "wall_thickness_m",
-          "unit": "m",
-          "required": true
-        },
-        {
-          "input": "smys_mpa",
-          "unit": "MPa",
-          "required": true
-        },
-        {
-          "input": "smts_mpa",
-          "unit": "MPa",
-          "required": true
-        },
-        {
-          "input": "internal_pressure_mpa",
-          "unit": "MPa",
-          "required": true
-        },
-        {
-          "input": "external_pressure_mpa",
-          "unit": "MPa",
-          "required": true
-        },
-        {
-          "input": "effective_tension_kn",
-          "unit": "kN",
-          "required": true
-        },
-        {
-          "input": "load_condition",
-          "unit": null,
-          "required": true
-        }
-      ],
-      "reason": "Matched burst (method), pressure (title), pipeline as pipe (name)."
     }
   ],
-  "catalogue_tools": 65,
+  "catalogue_tools": 66,
   "server_version": "1.0.0"
 }
 ```

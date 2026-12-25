@@ -241,7 +241,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(status).toBe(200);
     expect(json.id).toBe(1);
     expect(json.result.protocolVersion).toBe('2025-06-18');
-    expect(json.result.capabilities).toEqual({ tools: { listChanged: false } });
+    expect(json.result.capabilities).toEqual({ tools: { listChanged: false }, prompts: { listChanged: false } });
     expect(json.result.serverInfo).toMatchObject({
       name: 'aceengineer', version: '1.0.0', title: 'Deckhand',
       description: expect.stringMatching(/read-only.*screening/i),
@@ -630,6 +630,12 @@ const BAD_INPUTS = {
     ['negative inertia coefficient', a => { a.cm = -1; }, /cm: must be at least 0/],
     ['high lift coefficient', a => { a.cl = SENTINEL; }, /cl: must be at most 10/],
     ['underflowing drag and lift', a => { a.water_velocity_m_s = Number.MIN_VALUE; }, /numeric range/],
+  ],
+  pipeline_wall_check: [
+    ['missing contents density', a => { delete a.contents_density_kg_m3; }, /contents_density_kg_m3: field required/],
+    ['negative bore', a => { a.outside_diameter_m = 0.3; a.wall_thickness_m = 0.2; }, /must exceed twice wall_thickness_m/],
+    ['SMTS below SMYS', a => { a.smts_mpa = 400; }, /smts_mpa must be at least smys_mpa/],
+    ['steel density beyond the weight step', a => { a.steel_density_kg_m3 = 20000; }, /step submerged_pipe_weight: steel_density_kg_m3: must be at most 10000/],
   ],
   propagating_buckle: [
     ['missing strength', a => { delete a.smys_mpa; }, /smys_mpa: field required/],

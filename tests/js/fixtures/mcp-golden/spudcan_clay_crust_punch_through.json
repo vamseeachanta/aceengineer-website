@@ -1,6 +1,6 @@
 {
  "tool": "spudcan_clay_crust_punch_through",
- "review_basis": "Generated 2026-12-25 from the tool; every compared result value equals the value of digitalmodel main 3c267090 geotechnical.spudcan_clay_crust.stiff_over_soft_clay_screen (scripts/mcp-parity/adapters/spudcan_clay_crust_punch_through.py, 315 values, no difference). Independent hand check of the example (weak-layer paper 2015 equation 6, 4 alpha = 3): area = pi / 4 x 12^2 = 113.097 m2; governing N = 6.05: peak at the mudline (6.05 x 15 + 3 x 80 x 3 / 12) = 150.75 kPa, 17,049.423 kN; crust base (6.05 x 15 + 7 x 3) = 111.75 kPa, 12,638.627 kN; N = 6.34 peak 155.1 kPa, spread 155.1 / 150.75 = 1.0289; preload 30,000 kN is 1.7596 of the peak, so punch-through is flagged. Cone factor 1.7: crust 136 kPa, peak (90.75 + 3 x 136 x 3 / 12) = 192.75 kPa, 21,799.5 kN.",
+ "review_basis": "Generated 2026-12-25 from the tool; every compared result value equals the value of digitalmodel main 3c267090 (soft_gradient_kpa_m, added with the gradient port, equals main 302017e4) geotechnical.spudcan_clay_crust.stiff_over_soft_clay_screen (scripts/mcp-parity/adapters/spudcan_clay_crust_punch_through.py, 315 values, no difference). Independent hand check of the example (weak-layer paper 2015 equation 6, 4 alpha = 3): area = pi / 4 x 12^2 = 113.097 m2; governing N = 6.05: peak at the mudline (6.05 x 15 + 3 x 80 x 3 / 12) = 150.75 kPa, 17,049.423 kN; crust base (6.05 x 15 + 7 x 3) = 111.75 kPa, 12,638.627 kN; N = 6.34 peak 155.1 kPa, spread 155.1 / 150.75 = 1.0289; preload 30,000 kN is 1.7596 of the peak, so punch-through is flagged. Cone factor 1.7: crust 136 kPa, peak (90.75 + 3 x 136 x 3 / 12) = 192.75 kPa, 21,799.5 kN.",
  "cases": [
   {
    "tool": "spudcan_clay_crust_punch_through",
@@ -32,6 +32,7 @@
      "punch_through_flag": true,
      "crust_cone_factor": null,
      "su_crust_used_kpa": 80,
+     "soft_gradient_kpa_m": 0,
      "not_established": [
       "iso_19905_1_2016",
       "sname_5_5a_brown_meyerhof"
@@ -116,7 +117,7 @@
     ],
     "references": [
      "Theoretical Study on the Effect of a Weak Layer on the Vertical Bearing Capacity of Spudcans in Clay (2015), equation 6: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-19.pdf",
-     "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor (as inherited by digitalmodel spudcan.LayeredProfile)"
+     "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)"
     ]
    }
   },
@@ -151,6 +152,7 @@
      "punch_through_flag": true,
      "crust_cone_factor": 1.7,
      "su_crust_used_kpa": 136,
+     "soft_gradient_kpa_m": 0,
      "not_established": [
       "iso_19905_1_2016",
       "sname_5_5a_brown_meyerhof"
@@ -235,7 +237,7 @@
     ],
     "references": [
      "Theoretical Study on the Effect of a Weak Layer on the Vertical Bearing Capacity of Spudcans in Clay (2015), equation 6: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-19.pdf",
-     "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor (as inherited by digitalmodel spudcan.LayeredProfile)"
+     "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)"
     ]
    }
   },

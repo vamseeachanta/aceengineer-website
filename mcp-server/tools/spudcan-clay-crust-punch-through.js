@@ -4,6 +4,8 @@
 // (2015) equation 6 with 4 alpha = 3, for two general-shear factors (6.34 and 6.05); the lower peak governs.
 // Port of digitalmodel.geotechnical.spudcan_clay_crust.stiff_over_soft_clay_screen (#7713), which runs
 // clay_crust_screen and net_pressure_kpa on a StiffOverSoftClay profile. The order of operations follows them.
+// An optional soft-clay gradient k (digitalmodel #7790) gives su_b(z) = su_b + k (z - H) and the soft-clay net pressure
+// 6.34 su_b(z) + 0.56 k D (Hu et al. 2015 equation 5, spudcan.clay_resistance_kpa); with k > 0 only the 6.34 factor runs.
 const { RefusedInput } = require('./common');
 
 // spudcan_clay_crust.FACTORS, WEAK_LAYER_URL, CONE_FACTOR_RANGE (range quoted in digitalmodel #7713: TO CONFIRM).
@@ -11,11 +13,11 @@ const FACTORS = [['punching_6.34', 6.34], ['punching_6.05', 6.05]];
 const WEAK_LAYER_URL = 'https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-19.pdf';
 const CONE_FACTOR_RANGE = [1.5, 1.9];
 const NOT_ESTABLISHED = ['iso_19905_1_2016', 'sname_5_5a_brown_meyerhof'];
-const DIGITALMODEL_REVISION = '3c267090';
+const DIGITALMODEL_REVISION = '302017e4';
 
 const kpa = description => ({ type: 'number', exclusiveMinimum: 0, maximum: 500, description });
 const metres = (max, description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, description });
-const weight = { type: 'number', minimum: 0, maximum: 15, description: 'Submerged [kN/m3]' };
+const weight = { type: 'number', minimum: 0, maximum: 15, description: 'Buoyant [kN/m3]' };
 
 const inputSchema = {
   type: 'object',
@@ -23,19 +25,21 @@ const inputSchema = {
   required: ['diameter_m', 'crust_thickness_m', 'su_crust_kpa', 'su_soft_kpa', 'soft_bottom_m',
     'crust_weight_kn_m3', 'soft_weight_kn_m3', 'preload_kn'],
   properties: {
-    diameter_m: metres(30, 'Spudcan [m]'),
+    diameter_m: metres(30, '[m]'),
     crust_thickness_m: metres(30, '[m]'),
-    su_crust_kpa: kpa('Measured crust su [kPa]'),
-    su_soft_kpa: kpa('Soft clay su [kPa]'),
-    soft_bottom_m: metres(100, 'Soft clay base [m]'),
+    su_crust_kpa: kpa('Crust su [kPa]'),
+    su_soft_kpa: kpa('Soft su [kPa]'),
+    soft_bottom_m: metres(100, 'Soft base [m]'),
     crust_weight_kn_m3: weight,
     soft_weight_kn_m3: weight,
     preload_kn: metres(2000000, '[kN]'),
-    crust_cone_factor: { type: 'number', exclusiveMinimum: 0, maximum: 5, description: 'On crust su [-]; off if omitted' },
+    crust_cone_factor: { type: 'number', exclusiveMinimum: 0, maximum: 5, description: 'On crust su [-]' },
+    soft_gradient_kpa_m: { type: 'number', minimum: 0, maximum: 20, description: '[kPa/m]' },
   },
 };
 
 const suCrustUsed = a => a.su_crust_kpa * (a.crust_cone_factor ?? 1);
+const gradient = a => a.soft_gradient_kpa_m ?? 0;
 
 // StiffOverSoftClay.validate, after the schema has refused non-finite and non-positive values.
 function crossCheck(a) {
@@ -53,7 +57,11 @@ function overburden(a, depth) {
 
 // spudcan_clay_crust.net_pressure_kpa.
 function netPressure(a, depth, factor) {
-  const lower = factor * a.su_soft_kpa;
+  const k = gradient(a);
+  // spudcan.clay_resistance_kpa (Hu 2015 eq. 5) at su_b(z); the engine runs only the 6.34 factor when k > 0.
+  const lower = k > 0
+    ? 6.34 * (a.su_soft_kpa + k * Math.max(0, depth - a.crust_thickness_m)) + 0.56 * k * a.diameter_m
+    : factor * a.su_soft_kpa;
   if (depth >= a.crust_thickness_m) return [lower, 'soft_clay_general_shear'];
   const su = suCrustUsed(a);
   const general = factor * su;
@@ -72,7 +80,9 @@ function grid(a) {
 function compute(a) {
   const area = (Math.PI / 4) * a.diameter_m * a.diameter_m;
   const depths = grid(a);
-  const methods = FACTORS.map(([name, factor]) => {
+  const k = gradient(a);
+  const factors = k > 0 ? FACTORS.filter(([name]) => name === 'punching_6.34') : FACTORS;
+  const methods = factors.map(([name, factor]) => {
     const curve = depths.map(depth => {
       const [net, branch] = netPressure(a, depth, factor);
       const gross = net + overburden(a, depth);
@@ -98,7 +108,7 @@ function compute(a) {
     interface_depth_m: a.crust_thickness_m,
     capacity_drop: gov.drop,
     peak_load_6_34_kn: methods[0].peak.load_kn,
-    peak_load_6_05_kn: methods[1].peak.load_kn,
+    peak_load_6_05_kn: k > 0 ? null : methods[1].peak.load_kn,
     spread_ratio: Math.max(...peaks) / Math.min(...peaks),
     preload_kn: a.preload_kn,
     preload_to_peak_ratio: a.preload_kn / gov.peak.load_kn,
@@ -106,7 +116,9 @@ function compute(a) {
     punch_through_flag: flag,
     crust_cone_factor: factor,
     su_crust_used_kpa: suCrustUsed(a),
-    not_established: NOT_ESTABLISHED,
+    soft_gradient_kpa_m: k,
+    // Engine method order: the 6.05 factor (not established with a gradient), then ISO 19905-1 and SNAME 5-5A.
+    not_established: k > 0 ? ['punching_6.05', ...NOT_ESTABLISHED] : NOT_ESTABLISHED,
     curve: gov.curve,
   };
   const numbers = [...peaks, gov.interface_.load_kn, result.preload_to_peak_ratio, ...gov.curve.map(p => p.load_kn)];
@@ -127,12 +139,13 @@ function compute(a) {
   return {
     result,
     method: 'Net pressure q_net(z) = min(N su_t, N su_b + 3 su_t (H - z) / D) in the crust and N su_b below it (weak-layer paper '
-      + '2015, equation 6, 4 alpha = 3); gross pressure adds the effective overburden; loads are gross pressure times pi D^2 / 4. '
+      + '2015, equation 6, 4 alpha = 3); with a soft-clay gradient k, N su_b becomes 6.34 su_b(z) + 0.56 k D (Hu et al. 2015, '
+      + 'equation 5) and only N = 6.34 runs; gross pressure adds the effective overburden; loads are gross pressure times pi D^2 / 4. '
       + 'N = 6.34 and N = 6.05 give the method spread; the lower crust peak governs. Punch-through is flagged when the load at the '
       + 'crust base is below the peak and the preload reaches the peak.',
     references: [
       `Theoretical Study on the Effect of a Weak Layer on the Vertical Bearing Capacity of Spudcans in Clay (2015), equation 6: ${WEAK_LAYER_URL}`,
-      'Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor (as inherited by digitalmodel spudcan.LayeredProfile)',
+      'Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)',
     ],
     citations: [{
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: DIGITALMODEL_REVISION,
@@ -144,13 +157,18 @@ function compute(a) {
       factor === null
         ? 'No thin-crust cone factor is applied: the crust strength is used as measured.'
         : `Thin-crust cone factor ${factor} multiplies the measured crust strength ${a.su_crust_kpa} kPa to ${suCrustUsed(a)} kPa.`,
-      'Depths are bearing-plane depths below mudline with a flat base; constant strength in each layer.',
+      k > 0
+        ? `Depths are bearing-plane depths below mudline with a flat base; constant crust strength; soft-clay gradient ${k} kPa/m, `
+          + `su_b(z) = ${a.su_soft_kpa} + ${k} (z - ${a.crust_thickness_m}) kPa, with the Hu et al. (2015) equation 5 reference `
+          + '6.34 su_b(z) + 0.56 k D. The 6.05 factor has no published gradient term in this screen and is not established.'
+        : 'Depths are bearing-plane depths below mudline with a flat base; constant strength in each layer.',
       'Published mitigations for punch-through in a stiff crust over soft clay include preloading one leg at a time and '
         + 'perforation drilling just outside the spudcan perimeter. Education only; site measures need an investigated soil '
         + 'profile and a qualified installation assessment.',
     ],
     validity_range: [
-      'Static, vertical, full circular-area screen of one stiff clay crust over soft clay; no strength gradient in the soft clay.',
+      'Static, vertical, full circular-area screen of one stiff clay crust over soft clay; constant crust strength; soft-clay '
+        + 'strength constant or linear in depth (Hu et al. 2015 equation 5 reference).',
       'Excludes dynamics, soil backflow, remoulding, cyclic loading, scour and leg interaction.',
       'No safety factor is applied; a false flag is not an installation acceptance criterion.',
       'The curve holds the mudline, nine crust points, the crust base and the soft-clay bottom; no extrapolation below it.',
@@ -188,7 +206,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'spudcan_clay_crust_punch_through',
   title: 'Spudcan punch-through, stiff clay over soft clay',
-  description: 'Spudcan punch-through flag and peak (kN), stiff clay crust over soft clay, two-factor spread, static.',
+  description: 'Spudcan punch-through flag, peak kN, stiff clay crust over soft clay, two-factor spread.',
   inputSchema,
   crossCheck,
   compute,

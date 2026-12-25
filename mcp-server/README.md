@@ -1,4 +1,7 @@
-# Public read-only MCP server
+# Deckhand
+
+Deckhand is a public, read-only MCP server for engineering screening.
+[Connector setup](../docs/mcp/INSTALL.md) · [Terms of use](https://www.aceengineer.com/mcp/terms/) · [support@aceengineer.com](mailto:support@aceengineer.com)
 
 Endpoint: `https://www.aceengineer.com/api/mcp` (Vercel function `api/mcp.js`).
 Public page with client set-up: `content/mcp/index.html` (https://www.aceengineer.com/mcp/).
@@ -44,7 +47,10 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `holds` keeps a pass that is the same in both. A check with a `rule` also adds the unit to a refusal. Every reply
   repeats every number given, with the unit in the square brackets of its schema description, so each numeric input
   needs one (`[dimensionless]` for a plain number).
-- Keep the full `tools/list` JSON reply and instructions under 50,600 characters together (48,000, plus 1,300 each for semisub_stability, PRO-148, and semisub_heave, PRO-147).
+- Keep the full `tools/list` JSON reply and instructions together under the list limit: 48,000 characters plus 1,300
+  for each tool added after #421 (`ebba42f`). `tests/mcp-acceptance/list-limit.js` holds the rule and the tools listed at
+  `ebba42f`, and computes the limit from the tool modules; `node tests/mcp-acceptance/discovery.js` prints it with the
+  current sizes. A new tool edits no limit.
   The list uses JSON Schema field titles for the short labels and units. Validation and input echoes
   read the original descriptions. An optional `listSchema` shares repeated objects through local references.
   The tests expand them and compare each field with main and the validation schema.
@@ -97,7 +103,9 @@ Run `npm test -- --selectProjects mcp-server --runInBand` from the repository ro
 
 ## Adding a tool
 
-A new tool touches only its own files. No shared list, count or registry is edited.
+A new tool touches only its own files. No shared list, count, limit, question number or registry is edited,
+and this README is not edited. `tests/js/mcp-per-tool-files.test.js` fails when a tool lacks one of the
+test files below that every tool needs.
 
 | File | Holds |
 |---|---|
@@ -105,7 +113,11 @@ A new tool touches only its own files. No shared list, count or registry is edit
 | `docs/mcp/tools/<tool>.md` | Inputs, limits and one worked example; `tests/js/mcp-examples.test.js` checks it against the first golden result case |
 | `tests/js/fixtures/mcp-golden/<tool>.json` | Golden cases from digitalmodel or a hand calculation, and their review basis |
 | `scripts/mcp-parity/cases/<tool>.json`, `scripts/mcp-parity/adapters/<tool>.py`, `tests/parity/mcp-parity/<tool>.json` | Parity cases, the digitalmodel adapter and the generated expected values (`generate.py --tool <tool>`) |
-| `tests/js/mcp-tools/<tool>.js` | Refused inputs and overflow fields for the shared input tests |
+| `tests/js/mcp-tools/<tool>.js` | Refused inputs and overflow fields for the shared input tests; for a tool with `verdicts`, its `limitCases` (both sides of each limit) and `unitSlips` (a unit slip that withholds the verdict); `uncited: true` for a method with no code clause to cite; see its `README.md` |
+| `tests/mcp-acceptance/questions/<tool>.json` | An array of one or more acceptance questions that call the tool, with ids `<tool>-1`, `<tool>-2`, ... (`tests/mcp-acceptance/questions.js`) |
+| `tests/js/fixtures/mcp-discovery/<tool>.json` | `guidance`: phrases the listed description must keep (method reference, limits, warnings); `fields`: the field baseline, printed by `node tests/mcp-acceptance/discovery.js --fields=<tool>` |
+| `scripts/mcp/report-tools/<tool>.js` | Labels, plot entry and result sentence for the calculation report (`scripts/mcp-report.js`); see its `README.md` |
+| `tests/js/mcp-properties/<tool>.js` | The property spec (random cases, directions, scaling, paths; format in `_helpers.js`), or `{ lookup: '<reason>' }` for a tool that looks data up |
 | `tests/js/mcp-tool-<slug>.test.js` | Tests specific to the tool, if any |
 
 Omit `catalog.order` and the ranks to list the tool after the existing ones, by name.

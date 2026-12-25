@@ -1,0 +1,75 @@
+<svg width="1200" height="1600" viewBox="0 0 480 640" role="img" aria-labelledby="i1b-t i1b-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="i1b-t">How wind got here</title>
+<desc id="i1b-d">Two columns of dates. On land: 1999 2,000 MW ordered by Texas law; 2001 278 MW King Mountain, Texas; 2009 17% curtailed Texas wind with no wire; 2014 0.5% curtailed after USD 6.9 bn of lines; 2026 166 GW on land in the US. At sea: 1991 5 MW first farm, Denmark; 2002 158 MW Horns Rev 1, Denmark; 2016 30 MW first US farm; 2025 92.5 GW at sea worldwide; 2026 1,687 MW at sea in the US. Each farm needed four things: a lease, a buyer, a subsidy and a wire.</desc>
+<style>
+.c-bg{fill:#ffffff}.c-band{fill:#f5f8fa}.c-ink{fill:#111418}.c-mut{fill:#4a5560}.c-inv{fill:#ffffff}
+.b-in{fill:#f4f8fb;stroke:#9fb3c2;stroke-width:1.2}.b-navy{fill:#173f56}.b-track{fill:#e3e8ed}
+.b-hatch{fill:#ffffff;stroke:#173f56;stroke-width:1.6}
+.c-flow{stroke:#4a5560;stroke-width:2}.c-arrow{fill:#4a5560}
+</style><rect class="c-bg" width="480" height="640"/>
+<text class="c-ink" x="16" y="32" font-size="23" font-weight="700">How wind got here</text>
+<text class="c-mut" x="16" y="56" font-size="15.5">West Texas to the open sea, 1991 to 2026</text>
+<rect class="b-navy" x="16" y="72" width="220.0" height="34" rx="4"/>
+<text class="c-inv" x="126" y="95" font-size="18" font-weight="700" text-anchor="middle">On land</text>
+<rect class="b-in" x="16" y="116" width="220.0" height="70" rx="4"/>
+<text class="c-mut" x="26" y="143" font-size="16" font-weight="700">1999</text>
+<text class="c-ink" x="72" y="144" font-size="18" font-weight="700">2,000 MW ordered</text>
+<text class="c-ink" x="26" y="170" font-size="16">by Texas law</text>
+<line class="c-flow" x1="40" x2="40" y1="186" y2="194"/>
+<path class="c-arrow" d="M40,200 l-6,-9 h12 z"/>
+<rect class="b-in" x="16" y="200" width="220.0" height="70" rx="4"/>
+<text class="c-mut" x="26" y="227" font-size="16" font-weight="700">2001</text>
+<text class="c-ink" x="72" y="228" font-size="18" font-weight="700">278 MW</text>
+<text class="c-ink" x="26" y="254" font-size="16">King Mountain, Texas</text>
+<line class="c-flow" x1="40" x2="40" y1="270" y2="278"/>
+<path class="c-arrow" d="M40,284 l-6,-9 h12 z"/>
+<rect class="b-in" x="16" y="284" width="220.0" height="70" rx="4"/>
+<text class="c-mut" x="26" y="311" font-size="16" font-weight="700">2009</text>
+<text class="c-ink" x="72" y="312" font-size="18" font-weight="700">17% curtailed</text>
+<text class="c-ink" x="26" y="338" font-size="16">Texas wind with no wire</text>
+<line class="c-flow" x1="40" x2="40" y1="354" y2="362"/>
+<path class="c-arrow" d="M40,368 l-6,-9 h12 z"/>
+<rect class="b-in" x="16" y="368" width="220.0" height="70" rx="4"/>
+<text class="c-mut" x="26" y="395" font-size="16" font-weight="700">2014</text>
+<text class="c-ink" x="72" y="396" font-size="18" font-weight="700">0.5% curtailed</text>
+<text class="c-ink" x="26" y="422" font-size="16">after USD 6.9 bn of lines</text>
+<line class="c-flow" x1="40" x2="40" y1="438" y2="446"/>
+<path class="c-arrow" d="M40,452 l-6,-9 h12 z"/>
+<rect class="b-in" x="16" y="452" width="220.0" height="70" rx="4"/>
+<text class="c-mut" x="26" y="479" font-size="16" font-weight="700">2026</text>
+<text class="c-ink" x="72" y="480" font-size="18" font-weight="700">166 GW</text>
+<text class="c-ink" x="26" y="506" font-size="16">on land in the US</text>
+<rect class="b-navy" x="244" y="72" width="220.0" height="34" rx="4"/>
+<text class="c-inv" x="354" y="95" font-size="18" font-weight="700" text-anchor="middle">At sea</text>
+<rect class="b-in" x="244" y="116" width="220.0" height="70" rx="4"/>
+<text class="c-mut" x="254" y="143" font-size="16" font-weight="700">1991</text>
+<text class="c-ink" x="300" y="144" font-size="18" font-weight="700">5 MW</text>
+<text class="c-ink" x="254" y="170" font-size="16">first farm, Denmark</text>
+<line class="c-flow" x1="268" x2="268" y1="186" y2="194"/>
+<path class="c-arrow" d="M268,200 l-6,-9 h12 z"/>
+<rect class="b-in" x="244" y="200" width="220.0" height="70" rx="4"/>
+<text class="c-mut" x="254" y="227" font-size="16" font-weight="700">2002</text>
+<text class="c-ink" x="300" y="228" font-size="18" font-weight="700">158 MW</text>
+<text class="c-ink" x="254" y="254" font-size="16">Horns Rev 1, Denmark</text>
+<line class="c-flow" x1="268" x2="268" y1="270" y2="278"/>
+<path class="c-arrow" d="M268,284 l-6,-9 h12 z"/>
+<rect class="b-in" x="244" y="284" width="220.0" height="70" rx="4"/>
+<text class="c-mut" x="254" y="311" font-size="16" font-weight="700">2016</text>
+<text class="c-ink" x="300" y="312" font-size="18" font-weight="700">30 MW</text>
+<text class="c-ink" x="254" y="338" font-size="16">first US farm</text>
+<line class="c-flow" x1="268" x2="268" y1="354" y2="362"/>
+<path class="c-arrow" d="M268,368 l-6,-9 h12 z"/>
+<rect class="b-in" x="244" y="368" width="220.0" height="70" rx="4"/>
+<text class="c-mut" x="254" y="395" font-size="16" font-weight="700">2025</text>
+<text class="c-ink" x="300" y="396" font-size="18" font-weight="700">92.5 GW</text>
+<text class="c-ink" x="254" y="422" font-size="16">at sea worldwide</text>
+<line class="c-flow" x1="268" x2="268" y1="438" y2="446"/>
+<path class="c-arrow" d="M268,452 l-6,-9 h12 z"/>
+<rect class="b-in" x="244" y="452" width="220.0" height="70" rx="4"/>
+<text class="c-mut" x="254" y="479" font-size="16" font-weight="700">2026</text>
+<text class="c-ink" x="300" y="480" font-size="18" font-weight="700">1,687 MW</text>
+<text class="c-ink" x="254" y="506" font-size="16">at sea in the US</text>
+<rect class="b-navy" x="16" y="546" width="448.0" height="78" rx="4"/>
+<text class="c-inv" x="240" y="576" font-size="18" font-weight="700" text-anchor="middle">Every farm needed four things:</text>
+<text class="c-inv" x="240" y="604" font-size="18" text-anchor="middle">a lease, a buyer, a subsidy and a wire</text>
+</svg>

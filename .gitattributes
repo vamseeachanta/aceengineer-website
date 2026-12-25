@@ -11,3 +11,6 @@ assets/data/topojson/world_*.json -text
 # The MCP server checks this table against the sha256 of its LF text.
 mcp-server/data/*.csv text eol=lf
 mcp-server/data/*.gz binary
+
+# The landman article tests split this table on LF.
+assets/data/landman-royalty.csv text eol=lf

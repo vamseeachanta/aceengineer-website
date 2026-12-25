@@ -55,8 +55,6 @@ Analytical & Computational Engineering (A&CE) has developed a comprehensive engi
 
 **Export Formats:** OrcaFlex YAML, CSV, Excel, JSON, HTML (Plotly interactive reports)
 
-**Brochure:** [Diffraction Analysis Brochure](../../digitalmodel/docs/marketing/diffraction-analysis-brochure.md)
-
 ### 3. DynaCard AI Rod Pump Diagnostics (digitalmodel)
 
 **Primary Capabilities:**
@@ -69,8 +67,6 @@ Analytical & Computational Engineering (A&CE) has developed a comprehensive engi
 **Industry Standards:** API 11E, API RP 11AR
 
 **Software Integrations:** scikit-learn (training), Plotly (interactive reports), SVG (GitHub-compatible schematics)
-
-**Brochure:** [DynaCard AI Diagnostics Brochure](../../digitalmodel/docs/marketing/dynacard-ai-diagnostics-brochure.md)
 
 ### 4. Vessel Motion Analysis
 

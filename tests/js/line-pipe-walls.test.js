@@ -30,7 +30,9 @@ const findRow = (nps, grade, pressure, depth) => table.rows.find(row => row.nps 
   row.grade === grade && row.pressure_mpa === pressure && row.depth_m === depth);
 
 // Independent restatements of the published equations (MPa, mm). DNV uses
-// medium safety class: gamma_SC = 1.138 and gamma_m = 1.15.
+// medium safety class with gamma_m = 1.15. DNV-OS-F101 (2013) Table 5-3 gives
+// gamma_SC = 1.138 for pressure containment and 1.14 for the other limit states.
+const GAMMA_SC_OTHER = 1.14;
 const waterPressure = depth => 1025 * 9.81 * depth / 1e6;
 function apiCollapse(D, t, smys, pe, fo = 0.70) {
   const pel = 2 * 207e3 * (t / D) ** 3 / (1 - 0.09);
@@ -48,9 +50,9 @@ function dnvCollapse(D, t, smys, pe) {
     const g = (mid - pel) * (mid ** 2 - pp ** 2) - mid * pel * pp * 0.005 * D / t1;
     if (g > 0) lo = mid; else hi = mid;
   }
-  return pe * 1.138 * 1.15 / lo;
+  return pe * GAMMA_SC_OTHER * 1.15 / lo;
 }
-const dnvPropagation = (D, t, smys, pe) => pe * 1.138 * 1.15 / (35 * 0.96 * smys * (t / D) ** 2.5);
+const dnvPropagation = (D, t, smys, pe) => pe * GAMMA_SC_OTHER * 1.15 / (35 * 0.96 * smys * (t / D) ** 2.5);
 
 test('the built article loads the versioned asset and withholds the worked pipe recommendation', async () => {
   const { get, window } = await article();
@@ -58,7 +60,7 @@ test('the built article loads the versioned asset and withholds the worked pipe 
   expect(html).not.toMatch(/line-pipe-walls\.(json|js)"/);
   expect(get('interactive').hidden).toBe(false);
   expect(['nps', 'grade', 'pressure', 'depth'].map(id => get(id).options.length)).toEqual([18, 10, 3, 3]);
-  expect(get('answer').textContent).toMatch(/Governing check not established: DNV-ST-F101 propagation \(D\/t2 = 14\.22 outside 15 < D\/t2 < 45\)/);
+  expect(get('answer').textContent).toMatch(/Governing check not established: DNV-ST-F101 propagation \(D\/t2 = 14\.21 outside 15 < D\/t2 < 45\)/);
   expect(get('answer').textContent).toMatch(/Buckle propagation under API RP 1111.*23\.009 mm.*No wall recommended.*SCH 120 \/ XXS at 25\.400 mm/);
   expect(get('answer').classList.contains('wt-incomplete')).toBe(true);
   expect(get('bars').querySelectorAll('.wt-fill')).toHaveLength(11);
@@ -77,7 +79,7 @@ test('controls switch grade basis, governing state, ties and schedule availabili
   const { get, choose, window } = await article();
   choose('state', 'collapse');
   expect(get('walls').rows[4].cells[2].textContent).toBe('0.996');
-  expect(get('walls').rows[4].cells[3].textContent).toBe('1.214');
+  expect(get('walls').rows[4].cells[3].textContent).toBe('1.216');
   expect(get('walls').rows[4].cells[6].textContent).toBe('Fail');
   choose('grade', 'X65');
   expect(get('answer').textContent).toContain('22.970 mm');
@@ -136,11 +138,11 @@ test('shipped utilisations match independent formulas and the corrected factors'
 });
 
 test('regressions: the previous false passes now fail or stay open', () => {
-  // DNV propagation without alpha_U gave 0.971 for NPS 10 X60 SCH 60 at 500 m.
+  // DNV propagation without alpha_U would give 0.973 for NPS 10 X60 SCH 60 at 500 m.
   const nps10 = findRow(10, 'X60', 30, 500);
   const j = table.pipes[10].walls.findIndex(wall => wall.mm === 12.7);
-  expect(nps10.utilisation[5][j]).toBeCloseTo(1.011, 3);
-  expect(nps10.utilisation[5][j] * 0.96).toBeCloseTo(0.971, 3);
+  expect(nps10.utilisation[5][j]).toBeCloseTo(1.013, 3);
+  expect(nps10.utilisation[5][j] * 0.96).toBeCloseTo(0.973, 3);
   expect(nps10.passing[j]).toBe(false);
   // API collapse with 0.80, and DNV collapse on t2 with SMYS, passed the worked 12.7 mm wall.
   const worked = findRow(12, 'X65 (worked)', 30, 1500);
@@ -183,4 +185,32 @@ test('published case counts match the shipped grid', () => {
   });
   expect(counts).toEqual([[0, 0, 486, 215, 103, 168], [144, 342, 0, 257, 162, 67], [0, 54, 432, 6, 162, 318]]);
   expect(standard.filter(row => row.governing_supported.some(i => table.checks[i].state === 'collapse'))).toEqual([]);
+});
+
+test('DNV collapse and propagation use gamma_SC = 1.14, not the containment 1.138', () => {
+  // Worked pipe at 1,500 m: 15.083 / (16.263 / (1.14 x 1.15)) = 1.216; propagation 4.312.
+  const worked = findRow(12, 'X65 (worked)', 30, 1500);
+  expect(worked.utilisation[4][4]).toBeCloseTo(1.2159, 4);
+  expect(worked.utilisation[5][4]).toBeCloseTo(4.3119, 4);
+  expect(worked.required_mm[4]).toBeCloseTo(13.670, 3);
+  expect(worked.unsupported.find(u => u.check === 5 && u.wall_mm === null).reason).toMatch(/D\/t2 = 14\.21 /);
+  // Containment keeps 1.138: 33 / (35.305 / (1.138 x 1.15)) = 1.223.
+  expect(worked.utilisation[3][4]).toBeCloseTo(1.22326, 5);
+  // NPS 12 X42 at 500 m: SCH 80 (17.475 mm) gave 0.99832 at 1.138 and fails at 1.14.
+  const sch80 = table.pipes[12].walls.findIndex(wall => wall.mm === 17.4752);
+  for (const pressure of [5, 15]) {
+    const row = findRow(12, 'X42', pressure, 500);
+    expect(row.utilisation[5][sch80]).toBeCloseTo(0.99832 * GAMMA_SC_OTHER / 1.138, 5);
+    expect(row.utilisation[5][sch80]).toBeGreaterThan(1);
+    expect(row.required_mm[5]).toBeCloseTo(17.4757, 4);
+    expect(row.passing[sch80]).toBe(false);
+    expect(table.pipes[12].walls[row.lightest].labels).toEqual(['SCH 100']);
+  }
+  // The article's A.2 output and DNV text agree with the shipped data.
+  const html = read(slug);
+  const req = i => worked.required_mm[i].toFixed(3);
+  expect(html).toContain(`collapse              u(12.700 mm) = ${worked.utilisation[4][4].toFixed(3)}  t_req = ${req(4)} mm`);
+  expect(html).toContain(`propagation_buckling  u(12.700 mm) = ${worked.utilisation[5][4].toFixed(3)}  t_req = 22.786 mm`);
+  expect(html).toContain('16.263 / (1.14 &times; 1.15) = 12.405 MPa');
+  expect(html).not.toMatch(/1\.138 (&times;|×) 1\.15/);
 });

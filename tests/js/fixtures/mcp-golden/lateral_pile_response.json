@@ -1,0 +1,201 @@
+{
+ "tool": "lateral_pile_response",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main a815437f821ddabc60cea16d1d26f3f3b2512426: geotechnical.lateral_pile_cases.run_lateral_pile_case through scripts/mcp-parity/adapters/lateral_pile_response.py. Every compared result value is the Python value within the parity tolerances (head displacement, peak moment and its depth agree to 1e-9 relative; iteration counts are equal). Independent check: the API sand case at 10 kN gives y0 = 3.8602e-4 m against the Matlock and Reese linear-modulus closed form 2.435 H T^3 / EI = 3.8593e-4 m with T = (EI / k)^(1/5) = 2.5119 m (0.02 %); digitalmodel tests/geotechnical/test_lateral_pile_cases_7317.py checks the beam solver against Hetényi (1946) equation 19a. All inputs are invented or taken from the digitalmodel tests; none is site data.",
+ "cases": [
+  {
+   "tool": "lateral_pile_response",
+   "label": "Soft clay, 1 m pile, 30 m, 100 kN at the mudline (the tool example; digitalmodel test_lateral_pile_cases_7317 base case)",
+   "arguments": {
+    "embedded_length_m": 30,
+    "diameter_m": 1,
+    "ei_kn_m2": 2000000,
+    "head_shear_kn": 100,
+    "soil_method": "matlock_1970_soft_clay",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 30,
+      "su_kpa": 20,
+      "gamma_kn_m3": 6,
+      "eps50": 0.02,
+      "j": 0.5
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "head_displacement_m": 0.005521512137519688,
+     "max_moment_kn_m": 276.28039289663565,
+     "max_moment_depth_m": 5.25,
+     "iterations": 78,
+     "residual_kn": 9.032474062031781e-7,
+     "force_balance_kn": -0.000009864868758313605,
+     "moment_balance_kn_m": -0.00007778747419091153
+    },
+    "warnings": [],
+    "references": [
+     "Matlock H. (1970), Correlations for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)",
+     "API RP 2A-WSD, 21st edition (2000) with Supplement 3, 6.8.2 and 6.8.3: soft-clay constants checked by digitalmodel (py_curves docstring); sand C1, C2, C3 and k are inputs",
+     "Hetényi M. (1946), Beams on Elastic Foundation, equation 19a: the independent check of the beam solver in digitalmodel"
+    ]
+   }
+  },
+  {
+   "tool": "lateral_pile_response",
+   "label": "Two soft-clay layers with the interface on a node (5.25 m), 100 kN and 500 kN m at the mudline (invented)",
+   "arguments": {
+    "embedded_length_m": 30,
+    "diameter_m": 1,
+    "ei_kn_m2": 2000000,
+    "head_shear_kn": 100,
+    "head_moment_kn_m": 500,
+    "soil_method": "matlock_1970_soft_clay",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 5.25,
+      "su_kpa": 20,
+      "gamma_kn_m3": 6,
+      "eps50": 0.02,
+      "j": 0.5
+     },
+     {
+      "top_m": 5.25,
+      "bottom_m": 30,
+      "su_kpa": 40,
+      "gamma_kn_m3": 7,
+      "eps50": 0.02,
+      "j": 0.5
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "head_displacement_m": -0.0004197418913279438,
+     "max_moment_kn_m": 474.8095448211549,
+     "max_moment_depth_m": 0.25,
+     "iterations": 79,
+     "residual_kn": 8.724549693805983e-7,
+     "force_balance_kn": -0.000009654517796775508,
+     "moment_balance_kn_m": -0.00004720557848258977
+    },
+    "warnings": [],
+    "references": [
+     "Matlock H. (1970), Correlations for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)",
+     "API RP 2A-WSD, 21st edition (2000) with Supplement 3, 6.8.2 and 6.8.3: soft-clay constants checked by digitalmodel (py_curves docstring); sand C1, C2, C3 and k are inputs",
+     "Hetényi M. (1946), Beams on Elastic Foundation, equation 19a: the independent check of the beam solver in digitalmodel"
+    ]
+   }
+  },
+  {
+   "tool": "lateral_pile_response",
+   "label": "API sand, 1 m pile, 10 kN (digitalmodel test_lateral_pile_sand_7317 case; C1 3, C2 3.5, C3 50, k 10,000 kN/m3 assumed)",
+   "arguments": {
+    "embedded_length_m": 30,
+    "diameter_m": 1,
+    "ei_kn_m2": 1000000,
+    "head_shear_kn": 10,
+    "soil_method": "api_sand",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 30,
+      "gamma_kn_m3": 10,
+      "c1": 3,
+      "c2": 3.5,
+      "c3": 50,
+      "k_kn_m3": 10000
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "head_displacement_m": 0.00038601560224302815,
+     "max_moment_kn_m": 19.426964894295228,
+     "max_moment_depth_m": 3.25,
+     "iterations": 20,
+     "residual_kn": 0.000009536732921588964,
+     "force_balance_kn": -0.00000956825138409556,
+     "moment_balance_kn_m": -4.879378808425117e-8
+    },
+    "warnings": [],
+    "references": [
+     "Matlock H. (1970), Correlations for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)",
+     "API RP 2A-WSD, 21st edition (2000) with Supplement 3, 6.8.2 and 6.8.3: soft-clay constants checked by digitalmodel (py_curves docstring); sand C1, C2, C3 and k are inputs",
+     "Hetényi M. (1946), Beams on Elastic Foundation, equation 19a: the independent check of the beam solver in digitalmodel"
+    ]
+   }
+  },
+  {
+   "tool": "lateral_pile_response",
+   "label": "API sand in two layers, 2 m pile, 1,500 kN and -2,000 kN m (invented coefficients)",
+   "arguments": {
+    "embedded_length_m": 40,
+    "diameter_m": 2,
+    "ei_kn_m2": 40000000,
+    "head_shear_kn": 1500,
+    "head_moment_kn_m": -2000,
+    "soil_method": "api_sand",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 10,
+      "gamma_kn_m3": 9,
+      "c1": 2.5,
+      "c2": 3.2,
+      "c3": 45,
+      "k_kn_m3": 15000
+     },
+     {
+      "top_m": 10,
+      "bottom_m": 45,
+      "gamma_kn_m3": 10.5,
+      "c1": 3.5,
+      "c2": 4,
+      "c3": 70,
+      "k_kn_m3": 30000
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "head_displacement_m": 0.012754756261755415,
+     "max_moment_kn_m": 7331.815949987598,
+     "max_moment_depth_m": 6,
+     "iterations": 32,
+     "residual_kn": 0.0000017494257917860523,
+     "force_balance_kn": -0.000009114722388403607,
+     "moment_balance_kn_m": -0.000028605305260498426
+    },
+    "warnings": [],
+    "references": [
+     "Matlock H. (1970), Correlations for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)",
+     "API RP 2A-WSD, 21st edition (2000) with Supplement 3, 6.8.2 and 6.8.3: soft-clay constants checked by digitalmodel (py_curves docstring); sand C1, C2, C3 and k are inputs",
+     "Hetényi M. (1946), Beams on Elastic Foundation, equation 19a: the independent check of the beam solver in digitalmodel"
+    ]
+   }
+  },
+  {
+   "tool": "lateral_pile_response",
+   "label": "Soft clay layer ending at 20 m above a 30 m toe: refused",
+   "arguments": {
+    "embedded_length_m": 30,
+    "diameter_m": 1,
+    "ei_kn_m2": 2000000,
+    "head_shear_kn": 100,
+    "soil_method": "matlock_1970_soft_clay",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 20,
+      "su_kpa": 20,
+      "gamma_kn_m3": 6,
+      "eps50": 0.02,
+      "j": 0.5
+     }
+    ]
+   },
+   "refused": "Input refused. layers: the layers must cover the embedded length; extend the last layer to embedded_length_m or below. Received: embedded_length_m 30 m. Correct the inputs named above and call again."
+  }
+ ]
+}

@@ -202,7 +202,7 @@ const unitChecks = [
   },
 ];
 
-// Invented inputs: the soft-clay case of digitalmodel tests/geotechnical/test_pipe_touchdown_7322.py.
+// Invented inputs: the soft-clay case of digitalmodel test test_pipe_touchdown_7322.py.
 const EXAMPLE = {
   diameter_m: 0.5,
   submerged_weight_kn_per_m: 2,

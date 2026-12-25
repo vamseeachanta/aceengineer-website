@@ -805,6 +805,9 @@ test('pipe MAOP sensitivity follows the hand ratios for all ten perturbations an
   expect(codes.rows[2].cells[1].textContent).toBe('38.82 MPa');
   expect(codes.rows[2].cells[2].textContent).toBe('not established');
   expect(codes.rows[3].cells[2].textContent).toBe('31.94 MPa');
+  // The ISO formula and 1.39 come from the digitalmodel port, not from the standard itself.
+  expect(codes.rows[3].cells[0].textContent).toBe('ISO 13623 (assumed)');
+  expect(section.textContent).toContain('The ISO formula p = 2·t·SMYS / (1.39·D) and the factor 1.39 are taken from the digitalmodel port and are not checked against ISO 13623 (assumed).');
   const high = report('pipe_pressure_containment_dnv', { safety_class: 'high' });
   expect(high.querySelector('.codes').rows[3].cells[2].textContent).toBe('not established');
 });
@@ -898,4 +901,17 @@ test('sensitivity refuses a saved result that is not a finite nonzero number and
       expect(cells.filter((_, j) => j !== 5).every(c => c === 'not established')).toBe(true);
     }
   }
+});
+
+test('a tool whose parity file holds only not_compared reports its library revision as not established', () => {
+  // deckhand_status has no engine: its parity file has "tool" and "not_compared" and no digitalmodel key.
+  const parity = require('../../tests/parity/mcp-parity/deckhand_status.json');
+  expect(parity.digitalmodel).toBeUndefined();
+  expect(typeof parity.not_compared).toBe('string');
+  const tool = TOOLS.find(t => t.name === 'deckhand_status');
+  const { document } = new JSDOM(render(reply(tool.name, tool.example).result.structuredContent)).window;
+  const names = [...document.querySelectorAll('#provenance dt')].map(dt => dt.textContent);
+  const row = names.indexOf('Library revision for parity tests');
+  expect(row).toBeGreaterThan(-1);
+  expect(document.querySelectorAll('#provenance dd')[row].textContent).toBe('not established');
 });

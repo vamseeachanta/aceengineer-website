@@ -161,9 +161,10 @@ function codeSensitivity(e, problem) {
 <table class="codes"><thead><tr><th>Method</th><th>Burst</th><th>Design limit</th><th>Change from saved case</th></tr></thead>
 <tbody><tr><th>${i.code_values ? 'Supplied factors' : 'DNV-OS-F101 (2013)'}</th><td>${pressure(r.burst_resistance_mpa)}</td><td>${pressure(r.maop_mpa)} MAOP</td><td>Saved case</td></tr>
 <tr><th>API RP 1111 (2009)</th><td>${pressure(burst)}</td><td>${unknown}</td><td>Burst ${versus(burst, r.burst_resistance_mpa)}</td></tr>
-<tr><th>ISO 13623</th><td>${unknown}</td><td>${pressure(iso)}</td><td>Design limit ${versus(iso, r.maop_mpa)}</td></tr></tbody></table>
+<tr><th>ISO 13623 (assumed)</th><td>${unknown}</td><td>${pressure(iso)}</td><td>Design limit ${versus(iso, r.maop_mpa)}</td></tr></tbody></table>
 <p class="source-note">The API burst tool uses the same minimum wall and strengths. No burst design factor was supplied.
 The ISO 13623 comparison assumes seamless pipe in normal safety class and uses the corroded wall without a tolerance deduction. ISO edition not established.
+The ISO formula p = 2·t·SMYS / (1.39·D) and the factor 1.39 are taken from the digitalmodel port and are not checked against ISO 13623 (assumed).
 Neither comparison covers temperature derating. These scenarios do not set the governing limit.</p>
 <h3>Regulatory setting</h3><p>Regulatory pressure limit for this case</p><ul><li>US: not established</li><li>Canada: not established</li></ul>`;
 }

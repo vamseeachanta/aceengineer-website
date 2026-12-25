@@ -33,7 +33,8 @@ function reportIdentity(text, saved) {
 
 function libraryRevision(name) {
   const file = path.join(root, 'tests/parity/mcp-parity', name + '.json');
-  if (fs.existsSync(file)) return require(file).digitalmodel.commit;
+  // A tool with no engine has a parity file with only "tool" and "not_compared".
+  if (fs.existsSync(file)) return require(file).digitalmodel?.commit;
   const other = require('../../tests/parity/mcp-parity-worldenergydata.json');
   return other.tools[name] && other.worldenergydata.commit;
 }

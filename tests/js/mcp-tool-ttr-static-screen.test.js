@@ -62,6 +62,29 @@ describe('ttr_static_screen', () => {
     expect(r.warnings.join(' ')).toMatch(/small-angle limit/);
   });
 
+  test('tools/list keeps the entry under 1,300 characters and states the units', () => {
+    const reply = server().post({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+    const listed = reply.json.result.tools.find(t => t.name === 'ttr_static_screen');
+    expect(JSON.stringify(listed).length + 1).toBeLessThan(1300);
+    expect(listed.inputSchema.properties.top_tension_n.title).toContain('[N]');
+    expect(listed.inputSchema.properties.base_k_nm_rad.title).toContain('[N.m/rad]');
+  });
+
+  test('the upper limits checked outside the listed schema still refuse', () => {
+    const { tf, ...bare } = tool.example;
+    const refused = (args, text) => {
+      const reply = run(args);
+      expect(reply.isError).toBe(true);
+      expect(reply.content[0].text).toContain(text);
+    };
+    refused({ ...bare, top_tension_n: 2e9 }, 'top_tension_n: must be at most 1000000000 N, received 2000000000 N');
+    refused({ ...tool.example, base_k_nm_rad: 2e12 },
+      'base_k_nm_rad: must be at most 1000000000000 N.m/rad, received 2000000000000 N.m/rad');
+    refused({ ...tool.example, tf: 11 }, 'tf: must be at most 10, received 11');
+    refused({ ...tool.example, steel_kg_m3: 3e4 }, 'steel_kg_m3: must be at most 20000 kg/m3, received 30000 kg/m3');
+    expect(run({ ...bare, top_tension_n: 1e9 }).isError).toBeFalsy();
+  });
+
   test('the result is a screen and approves no design', () => {
     expect(ok(tool.example).validity_range.join(' ')).toMatch(/approves no design/);
   });

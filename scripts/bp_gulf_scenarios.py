@@ -13,14 +13,50 @@ worldenergydata must be importable (its packages on PYTHONPATH, or installed).
 from __future__ import annotations
 
 import json
+import numbers
 import sys
 from pathlib import Path
-
-import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets/articles/bp-gulf-of-america-value-five-platforms-two-hubs/scenarios.json"
 YEARS = list(range(2027, 2046))
+FIRST_YEAR, LAST_YEAR = 2027, 2056  # cash-flow years of projects(); valuation date 1 January 2027
+LEAD_YEARS = (3, 2, 1)  # capital in three equal parts, three, two and one years before first oil
+
+
+def capital_years(first_oil) -> list[int]:
+    """Years that carry the three equal capital parts of a project with this first-oil year.
+
+    Accepted input: an integer year from 2027 to 2056 (a Python or NumPy integer).
+    Refused with ValueError: booleans and NumPy booleans, NaN, None, floats such as
+    2029.5, complex, str, datetime, timedelta and np.timedelta64 (a NumPy integer
+    subclass, so its dtype kind is checked), masked entries and years outside the range.
+    A hypothetical project has spent nothing before 1 January 2027, so a part due
+    earlier is booked in 2027, never wrapped round to the end of the range.
+    """
+    kind = getattr(getattr(first_oil, "dtype", None), "kind", "i")
+    if isinstance(first_oil, bool) or kind not in "iu" or not isinstance(first_oil, numbers.Integral):
+        raise ValueError(f"first_oil must be an integer year, got {first_oil!r}")
+    if not FIRST_YEAR <= int(first_oil) <= LAST_YEAR:
+        raise ValueError(f"first_oil must be from {FIRST_YEAR} to {LAST_YEAR}, got {first_oil!r}")
+    return [max(int(first_oil) - k, FIRST_YEAR) for k in LEAD_YEARS]
+
+
+def last_output_year(first_year, life) -> int:
+    """Last calendar year with output when the model produces in years first_year .. first_year + life - 1.
+
+    The model's output mask is ``arange(len(years)) < life``, so first_year + life is the
+    first year with no output. Accepted input: integers (Python or NumPy), life at least 1.
+    Refused with ValueError as in capital_years: booleans, NaN, None, floats, complex,
+    str, datetime, timedelta, np.timedelta64 and masked entries; life below 1.
+    """
+    for name, value in (("first_year", first_year), ("life", life)):
+        kind = getattr(getattr(value, "dtype", None), "kind", "i")
+        if isinstance(value, bool) or kind not in "iu" or not isinstance(value, numbers.Integral):
+            raise ValueError(f"{name} must be an integer, got {value!r}")
+    if int(life) < 1:
+        raise ValueError(f"life must be at least 1 year, got {life!r}")
+    return int(first_year) + int(life) - 1
 
 # Judgement inputs, all gross unless stated. BP net factor = working interest x (1 - 12.5% royalty).
 SCENARIO_INPUTS = {
@@ -28,7 +64,7 @@ SCENARIO_INPUTS = {
         "count": 4, "first_oil": [2029, 2030, 2031, 2032], "peak_boed_gross": 15000, "mmboe_gross": 30,
         "capex_musd_gross": 600, "bp_net_factor": 0.525,
         "basis": "judgement, sized on BP's 2025 starts: Argos Southwest Extension (3 wells, 20,000 boe/d) and "
-                 "Atlantis Drill Center 1 (2 wells, 15,000 boe/d). Cost per boe near Ballymore ($1.6 bn, about 150 MMboe). "
+                 "Atlantis Drill Center 1 (2 wells, 15,000 boe/d). Cost $20/boe gross, about twice Ballymore's ($1.6 bn for more than 150 MMboe, at most $10.7/boe), allowing for smaller tiebacks. "
                  "BP 60% working interest, the average of its operated hubs.",
     },
     "boosting_and_injection": {
@@ -43,17 +79,19 @@ SCENARIO_INPUTS = {
         "basis": "model infill programme with no cap on the wells per year: each operated hub is held at its rate of "
                  "the twelve months to September 2026 until 2040. An upper bound; public data does not show the targets.",
     },
-    "selldown": {"bp_interest": 0.6, "basis": "judgement; reports in June 2026 spoke of up to 50% of each hub."},
+    "selldown": {"bp_interest": 0.6, "basis": "judgement; reports in June 2026 said BP had considered sales of up to 50% stakes in earlier discussions."},
     "defer_years": 2,
 }
 
 
 def main() -> int:
+    import numpy as np  # noqa: PLC0415
+
     wed = Path(sys.argv[1]).resolve()
     sys.path.insert(0, str(wed / "scripts/economics/bp_gulf"))
     import bp_gulf_model as m  # noqa: PLC0415
     from worldenergydata.economics.field_valuation import (  # noqa: PLC0415
-        after_tax_cash_flow, internal_rate_of_return, mid_year_npv, ramp_plateau_decline)
+        _require, after_tax_cash_flow, internal_rate_of_return, mid_year_npv, ramp_plateau_decline)
 
     OP, NONOP, NEW = m.OPERATED, m.NON_OPERATED, m.NEW_HUBS
 
@@ -69,19 +107,36 @@ def main() -> int:
         return float(sum(c for n in names for y, c in zip(res[n].years, res[n].cash.capex) if 2027 <= y <= 2035))
 
     def projects(case, spec):
-        """Extra net boe/d through existing hosts: variable cost, sustaining capex and tax; no host fixed cost."""
+        """Extra net boe/d through existing hosts: variable cost, sustaining capex and tax; no host fixed cost.
+
+        Accepted spec: first_oil a list of years accepted by capital_years(); peak_boed_gross,
+        mmboe_gross and capex_musd_gross finite real numbers above 0; bp_net_factor in (0, 1].
+        Booleans, NumPy booleans, None, complex, str, timedelta and datetime values are refused
+        before the finiteness check of worldenergydata's _require.
+        """
+        for name in ("peak_boed_gross", "mmboe_gross", "capex_musd_gross", "bp_net_factor"):
+            value = spec[name]
+            kind = getattr(getattr(value, "dtype", None), "kind", "f")
+            if isinstance(value, bool) or kind not in "iuf" or not isinstance(value, numbers.Real):
+                raise ValueError(f"{name} must be a real number, got {value!r}")
+            _require(name, float(value), minimum=1e-12)
+        if spec["bp_net_factor"] > 1:
+            raise ValueError(f"bp_net_factor must be at most 1, got {spec['bp_net_factor']!r}")
+        for y in spec["first_oil"]:
+            capital_years(y)  # refuses anything but an integer year from 2027 to 2056
+        starts = [int(y) for y in spec["first_oil"]]
         s = case.settings
         crude, gas, boe = m.realised(case)
         ratio = s["new_hubs"]["common"]["gas_scf_per_bbl"] / 1000.0
-        years = np.arange(2027, 2057)
+        years = np.arange(FIRST_YEAR, LAST_YEAR + 1)
         boed, cap = np.zeros(len(years)), np.zeros(len(years))
         f = spec["bp_net_factor"]
-        for start in spec["first_oil"]:
+        for start in starts:
             prof = ramp_plateau_decline(spec["mmboe_gross"] * 1e6 * f, spec["peak_boed_gross"] * f, 0.5, 0.6, 0.12, 30)
-            i = int(start - years[0])
+            i = start - FIRST_YEAR
             boed[i:] += prof[: len(years) - i]
-            for k in (3, 2, 1):
-                cap[i - k] += spec["capex_musd_gross"] * f / 0.875 / 3  # capex at working interest
+            for y in capital_years(start):
+                cap[y - FIRST_YEAR] += spec["capex_musd_gross"] * f / 0.875 / 3  # capex at working interest
         annual = 365.0 / 1e6
         oil = boed / (1 + ratio * boe)
         revenue = oil * (crude + ratio * gas) * annual
@@ -158,7 +213,7 @@ def main() -> int:
                                      if 2029 <= y <= 2040} for h in NEW}
     out["producing_gross_bopd"] = {h: {int(y): round(float(v)) for y, v in zip(base[h].years, base[h].gross_oil_bopd)
                                        if y in (2030, 2035)} for h in OP}
-    out["producing_end_year"] = {h: int(base[h].years[0] + base[h].life) for h in OP}
+    out["producing_end_year"] = {h: last_output_year(base[h].years[0], base[h].life) for h in OP}
     after = 0.0
     for h in OP:
         r = base[h]

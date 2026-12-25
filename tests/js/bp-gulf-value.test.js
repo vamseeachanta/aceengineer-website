@@ -201,6 +201,40 @@ test('the summary stands alone: answer first, no links and no pointers to later 
   expect(answer.textContent).toContain(`about ${k(at('plan', 2027))},000 boe a day`);
   expect(answer.textContent).toContain(`about ${k(at('no_new_hubs', 2035))},000 by 2035`);
   expect(answer.textContent).toContain(`about ${k(scenarios.brownfield.kboed.added[scenarios.years.indexOf(2035)])},000 of that`);
+  // Name the first and last year above the 2027 level, with no year between them below it.
+  const level = at('plan', 2027);
+  const above = scenarios.years.filter((y) => y > 2027 && at('plan', y) > level);
+  const [from, until] = [above[0], above[above.length - 1]];
+  expect(above).toEqual(scenarios.years.filter((y) => y >= from && y <= until));
+  const span = `from ${from} until ${until}`;
+  expect(answer.textContent).toContain(`above its 2027 level of about ${k(level)},000 boe a day ${span}`);
+  expect(text('main')).toContain(`above the 2027 level ${span}`);
+  expect(text('D')).toContain(`above the 2027 level ${span}`);
+});
+
+test('added projects carry all their capital and the text quotes their returns', () => {
+  const { inputs, brownfield } = scenarios;
+  // Capital at working interest (BP net / 0.875 royalty) must all fall in 2027 to 2035; sustaining spend comes on top.
+  for (const [key, spec] of [['tiebacks', inputs.near_host_tieback], ['boosting', inputs.boosting_and_injection]]) {
+    const capital = spec.first_oil.length * spec.capex_musd_gross * spec.bp_net_factor / 0.875;
+    expect(brownfield[key].capex).toBeGreaterThanOrEqual(capital);
+  }
+  const irr = [brownfield.tiebacks.irr, brownfield.boosting.irr].map((x) => round(100 * x, 0));
+  expect(irr[0]).toBe(irr[1]);
+  expect(text('D')).toContain(`They return about ${irr[0]}% each on these inputs`);
+  expect(text('main')).toContain(`in 2035 for about $${bn(brownfield.capex_2027_2035 - scenarios.no_new_hubs.capex_2027_2035)} billion`);
+  const cost = inputs.near_host_tieback.capex_musd_gross / inputs.near_host_tieback.mmboe_gross;
+  expect(text('D')).toContain(`The cost, $${cost} a boe, is about twice Ballymore's ($1.6 billion for more than 150 million boe, at most $${round(1600 / 150, 0)} a boe)`);
+});
+
+test('Table D4 gives the last year with output and the host ages then', () => {
+  const rows = Object.fromEntries([...docs.D.querySelectorAll('#table-d4 tbody tr')]
+    .map((row) => [row.querySelector('th').textContent, [...row.querySelectorAll('td')].map((c) => c.textContent)]));
+  for (const [hub, end] of Object.entries(scenarios.producing_end_year)) {
+    const cells = rows[hub];
+    expect(cells[5]).toBe(String(end));
+    expect(cells[6]).toBe(cells[1].split(' and ').map((first) => String(end - Number(first))).join(' and '));
+  }
 });
 
 test('the roadmap and route infographics show the scenario results', () => {
@@ -226,7 +260,7 @@ test('the alternatives text matches the scenario results', () => {
     `2035 output is about ${k(at('selldown', 2035))},000`,
     `dips to about ${k(at('defer', 2030))},000 in 2030`,
     `falls by $${round((plan.npv10 - scenarios.defer.npv10) / 1000)} billion, or by $${round((plan.npv10 - scenarios.late.npv10) / 1000)} billion`,
-    `Thunder Horse would be ${scenarios.producing_end_year['Thunder Horse'] - 2008} years old and Na Kika ${scenarios.producing_end_year['Na Kika'] - 2003}`,
+    `Thunder Horse would be ${scenarios.producing_end_year['Thunder Horse'] - 2008} years old and Na Kika ${scenarios.producing_end_year['Na Kika'] - 2003} in their last year of output`,
   ]) expect(body).toContain(phrase);
 });
 

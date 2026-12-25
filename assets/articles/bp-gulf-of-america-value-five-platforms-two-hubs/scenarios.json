@@ -34,7 +34,7 @@
    "mmboe_gross": 30,
    "capex_musd_gross": 600,
    "bp_net_factor": 0.525,
-   "basis": "judgement, sized on BP's 2025 starts: Argos Southwest Extension (3 wells, 20,000 boe/d) and Atlantis Drill Center 1 (2 wells, 15,000 boe/d). Cost per boe near Ballymore ($1.6 bn, about 150 MMboe). BP 60% working interest, the average of its operated hubs."
+   "basis": "judgement, sized on BP's 2025 starts: Argos Southwest Extension (3 wells, 20,000 boe/d) and Atlantis Drill Center 1 (2 wells, 15,000 boe/d). Cost $20/boe gross, about twice Ballymore's ($1.6 bn for more than 150 MMboe, at most $10.7/boe), allowing for smaller tiebacks. BP 60% working interest, the average of its operated hubs."
   },
   "boosting_and_injection": {
    "count": 3,
@@ -55,7 +55,7 @@
   },
   "selldown": {
    "bp_interest": 0.6,
-   "basis": "judgement; reports in June 2026 spoke of up to 50% of each hub."
+   "basis": "judgement; reports in June 2026 said BP had considered sales of up to 50% stakes in earlier discussions."
   },
   "defer_years": 2
  },
@@ -343,8 +343,8 @@
     30.0
    ]
   },
-  "npv10": 19386.6,
-  "capex_2027_2035": 9180.2,
+  "npv10": 19247.1,
+  "capex_2027_2035": 9376.4,
   "infill_wells_2027_2035": 36.4,
   "infill_wells_by_hub": {
    "Thunder Horse": 7.6,
@@ -353,15 +353,15 @@
    "Na Kika": 5.4
   },
   "tiebacks": {
-   "npv10": 215.5320683895156,
-   "capex": 1373.858631372166,
-   "irr": 0.13928916695591376,
+   "npv10": 130.24346128024203,
+   "capex": 1493.858631372166,
+   "irr": 0.1211416683545184,
    "net_mmboe": 61.931645024576895
   },
   "boosting": {
-   "npv10": 120.49991863703858,
-   "capex": 637.4246185797382,
-   "irr": 0.14545384218272356,
+   "npv10": 66.34842205972184,
+   "capex": 713.6150947702143,
+   "irr": 0.12172844420903117,
    "net_mmboe": 29.58193114538387
   }
  },
@@ -807,10 +807,10 @@
   }
  },
  "producing_end_year": {
-  "Thunder Horse": 2045,
-  "Mad Dog + Argos": 2049,
-  "Atlantis": 2042,
-  "Na Kika": 2048
+  "Thunder Horse": 2044,
+  "Mad Dog + Argos": 2048,
+  "Atlantis": 2041,
+  "Na Kika": 2047
  },
  "operated_npv10_from_2035": 3318.2
 }

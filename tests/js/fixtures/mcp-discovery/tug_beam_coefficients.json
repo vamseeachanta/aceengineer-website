@@ -1,0 +1,20 @@
+{
+  "guidance": ["beam wind","tug_push_alongside","UFC 4-159-03"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["wind_ship_type","wind_yaw_row","current_hull","water_depth_m","super_height_m","hull_height_m","super_area_m2","hull_area_m2","side_area_m2","lwl_m","beam_m","draft_m","midship_coef","volume_m3"]},
+    "$.wind_ship_type": {"enum":["hull_dominated","typical","extensive_superstructure"]},
+    "$.wind_yaw_row": {"enum":["liner","carrier","tanker_center_island_cluttered_deck","tanker_center_island_trim_deck","destroyer","others_stern_superstructure","others_aft_midships_superstructure","others_midships_superstructure","others_forward_midships_superstructure","others_bow_superstructure"]},
+    "$.current_hull": {"enum":["series_60","ffg","cve_55","ss_212"]},
+    "$.water_depth_m": {"type":"number","exclusiveMinimum":0,"maximum":1000,"unit":"m"},
+    "$.super_height_m": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"m"},
+    "$.hull_height_m": {"type":"number","exclusiveMinimum":0,"maximum":50,"unit":"m"},
+    "$.super_area_m2": {"type":"number","exclusiveMinimum":0,"maximum":50000,"unit":"m^2"},
+    "$.hull_area_m2": {"type":"number","exclusiveMinimum":0,"maximum":50000,"unit":"m^2"},
+    "$.side_area_m2": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"m^2"},
+    "$.lwl_m": {"type":"number","exclusiveMinimum":0,"maximum":500,"unit":"m"},
+    "$.beam_m": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"m"},
+    "$.draft_m": {"type":"number","exclusiveMinimum":0,"maximum":40,"unit":"m"},
+    "$.midship_coef": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.volume_m3": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"m^3"}
+  }
+}

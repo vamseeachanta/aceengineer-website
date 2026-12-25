@@ -4465,6 +4465,144 @@
       ]
     },
     {
+      "name": "tug_beam_coefficients",
+      "title": "Ship beam wind and current coefficients (UFC 4-159-03)",
+      "domain": "tug",
+      "purpose": "Beam wind and current Cy and yaw Cn of a ship, UFC 4-159-03, as tug_push_alongside inputs.",
+      "inputs": [
+        {
+          "name": "wind_ship_type",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "hull_dominated",
+            "typical",
+            "extensive_superstructure"
+          ],
+          "description": "Table 4-2 C"
+        },
+        {
+          "name": "wind_yaw_row",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "liner",
+            "carrier",
+            "tanker_center_island_cluttered_deck",
+            "tanker_center_island_trim_deck",
+            "destroyer",
+            "others_stern_superstructure",
+            "others_aft_midships_superstructure",
+            "others_midships_superstructure",
+            "others_forward_midships_superstructure",
+            "others_bow_superstructure"
+          ],
+          "description": "Table 4-5 row"
+        },
+        {
+          "name": "current_hull",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "series_60",
+            "ffg",
+            "cve_55",
+            "ss_212"
+          ],
+          "description": "Table 4-10 hull"
+        },
+        {
+          "name": "water_depth_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Water depth [m]"
+        },
+        {
+          "name": "super_height_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Superstructure height above waterline [m]"
+        },
+        {
+          "name": "hull_height_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Hull height, AH/LwL [m]"
+        },
+        {
+          "name": "super_area_m2",
+          "type": "number",
+          "unit": "m^2",
+          "required": true,
+          "description": "Superstructure side area [m^2]"
+        },
+        {
+          "name": "hull_area_m2",
+          "type": "number",
+          "unit": "m^2",
+          "required": true,
+          "description": "Hull side area [m^2]"
+        },
+        {
+          "name": "side_area_m2",
+          "type": "number",
+          "unit": "m^2",
+          "required": true,
+          "description": "Side area above water [m^2]"
+        },
+        {
+          "name": "lwl_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "beam_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "draft_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "midship_coef",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Midship coefficient [-]"
+        },
+        {
+          "name": "volume_m3",
+          "type": "number",
+          "unit": "m^3",
+          "required": true,
+          "description": "Displaced volume [m^3]"
+        }
+      ],
+      "method_references": [
+        "UFC 4-159-03 (12 March 2020) Design: Moorings: Eq. 4-2, 4-3 and Table 4-2 (transverse wind); Eq. 4-8 and Table 4-5 (wind yaw); Eq. 4-10 (transverse current, Seelig et al. 1992); Eq. 4-25 and Table 4-10 (current yaw eccentricity)",
+        "UFC 4-159-03 (12 March 2020) is a superseded edition, free from the Whole Building Design Guide; check the edition on the project basis"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.tug.ufc_beam_coefficients.beam_coefficients"
+      ]
+    },
+    {
       "name": "tug_push_alongside",
       "title": "Tug push to hold a ship alongside in beam wind and current",
       "domain": "tug",

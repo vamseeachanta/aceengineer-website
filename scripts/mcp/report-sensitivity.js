@@ -15,6 +15,16 @@ function percent(value) {
   return (value > 0 ? '+' : '') + value.toFixed(2);
 }
 
+// Signed change from a finite nonzero base, as a percentage of |base|, so a fall
+// stays negative when the saved result is negative. Domain: base is a finite
+// nonzero number (responses() refuses others); value is any rerun result, and a
+// non-finite or non-number value (null, NaN, boolean, text) gives null.
+function change(value, base) {
+  if (typeof value !== 'number') return null;
+  const delta = (value - base) / Math.abs(base) * 100;
+  return Number.isFinite(delta) ? delta : null;
+}
+
 // Scale one independent input at a time. A long sampled series is one input,
 // so its shape and length stay fixed. Each supplied code factor gets its own row.
 function variations(inputs) {
@@ -56,13 +66,9 @@ function responses(e, tool) {
   if (!Number.isFinite(base) || base === 0) return { none: 'A percentage needs a nonzero result.' };
   const { rows, fixed } = variations(e.inputs);
   for (const row of rows) {
-    row.values = steps.map(step => {
-      const result = rerun(tool, row.vary(1 + step / 100));
-      const delta = (result?.[key] / base - 1) * 100;
-      return Number.isFinite(delta) ? delta : null;
-    });
+    row.values = steps.map(step => change(rerun(tool, row.vary(1 + step / 100))?.[key], base));
   }
-  return { rows, fixed, key };
+  return { rows, fixed, key, negative: base < 0 };
 }
 
 // Separate panels keep coincident and flat lines visible. A refused point
@@ -91,13 +97,14 @@ function panel({ name, values }, range) {
 
 function sensitivity(e, tool, problem) {
   if (problem) return `<p>Input sensitivity ${unknown}. ${escape(problem)}</p>`;
-  const { none, rows, fixed, key } = responses(e, tool);
+  const { none, rows, fixed, key, negative } = responses(e, tool);
   if (none) return `<p>Input sensitivity ${unknown}. ${escape(none)}</p>`;
   const range = Math.ceil(Math.max(1, ...rows.flatMap(row => row.values.map(Math.abs))));
   const headings = steps.map(step => `<th scope="col">${step > 0 ? '+' : ''}${step}%</th>`).join('');
   const body = rows.map(({ name, values }) => `<tr><th scope="row">${escape(name)}</th>`
     + values.map(v => `<td>${percent(v)}</td>`).join('') + '</tr>').join('\n');
   const notes = [];
+  if (negative) notes.push('The saved result is negative, so each change is a percentage of its size: a rise is positive.');
   if (fixed.length) notes.push('The percentage runs hold ' + fixed.join(', ') + ' fixed.');
   if (rows.some(row => row.values.includes(null))) notes.push('“Not established” marks a refused case or an unavailable result.');
   if (e.tool === 'pipe_pressure_containment_dnv') {
@@ -105,7 +112,7 @@ function sensitivity(e, tool, problem) {
       const alternatives = tool.inputSchema.properties.safety_class.enum.filter(sc => sc !== e.inputs.safety_class);
       const cases = alternatives.map(sc => {
         const m = rerun(tool, { ...e.inputs, safety_class: sc })?.maop_mpa;
-        return m ? `${sc} ${number(m, true)} MPa (${percent(100 * (m / e.result.maop_mpa - 1))}%)` : sc + ' ' + unknown;
+        return m ? `${sc} ${number(m, true)} MPa (${percent(change(m, e.result.maop_mpa))}%)` : sc + ' ' + unknown;
       });
       notes.push('Separate safety class runs give ' + cases.join(' and ') + '.');
     }
@@ -136,12 +143,12 @@ function codeSensitivity(e, problem) {
   })?.burst_pressure_mpa;
   const iso = problem ? null : isoPressure(i);
   const pressure = v => Number.isFinite(v) ? number(v, true) + ' MPa' : unknown;
-  const change = (v, base) => Number.isFinite(v) ? percent((v / base - 1) * 100) + '%' : unknown;
+  const versus = (v, base) => Number.isFinite(v) ? percent(change(v, base)) + '%' : unknown;
   return `<h3>Code sensitivity</h3>
 <table class="codes"><thead><tr><th>Method</th><th>Burst</th><th>Design limit</th><th>Change from saved case</th></tr></thead>
 <tbody><tr><th>${i.code_values ? 'Supplied factors' : 'DNV-OS-F101 (2013)'}</th><td>${pressure(r.burst_resistance_mpa)}</td><td>${pressure(r.maop_mpa)} MAOP</td><td>Saved case</td></tr>
-<tr><th>API RP 1111 (2009)</th><td>${pressure(burst)}</td><td>${unknown}</td><td>Burst ${change(burst, r.burst_resistance_mpa)}</td></tr>
-<tr><th>ISO 13623</th><td>${unknown}</td><td>${pressure(iso)}</td><td>Design limit ${change(iso, r.maop_mpa)}</td></tr></tbody></table>
+<tr><th>API RP 1111 (2009)</th><td>${pressure(burst)}</td><td>${unknown}</td><td>Burst ${versus(burst, r.burst_resistance_mpa)}</td></tr>
+<tr><th>ISO 13623</th><td>${unknown}</td><td>${pressure(iso)}</td><td>Design limit ${versus(iso, r.maop_mpa)}</td></tr></tbody></table>
 <p class="source-note">The API burst tool uses the same minimum wall and strengths. No burst design factor was supplied.
 The ISO 13623 comparison assumes seamless pipe in normal safety class and uses the corroded wall without a tolerance deduction. ISO edition not established.
 Neither comparison covers temperature derating. These scenarios do not set the governing limit.</p>

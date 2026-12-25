@@ -31,6 +31,9 @@ const BASE_SPRING_NOT_ESTABLISHED = [
   ...NOT_ESTABLISHED.slice(2),
 ];
 
+// Upper limits checked in crossCheck instead of the schema, which keeps the tools/list entry under 1,300 characters.
+const UPPER_LIMITS = { steel_kg_m3: [20000, 'kg/m3'], top_tension_n: [1e9, 'N'], tf: [10, ''], base_k_nm_rad: [1e12, 'N.m/rad'] };
+
 const diameter = (max, description) => ({ type: 'number', maximum: max, description });
 
 const inputSchema = {
@@ -47,7 +50,7 @@ const inputSchema = {
       type: 'array',
       items: { type: 'object', properties: { od_m: { type: 'number', description: '[m]' }, wt_m: { type: 'number', description: '[m]' } } },
     },
-    steel_kg_m3: { type: 'number', maximum: 20000, description: '[kg/m3]' },
+    steel_kg_m3: { type: 'number', description: '[kg/m3]' },
     e_gpa: { type: 'number', maximum: 1000, description: '[GPa]' },
     fluid_kg_m3: { type: 'number', maximum: 3000, description: '[kg/m3]' },
     sea_kg_m3: { type: 'number', maximum: 1100, description: '[kg/m3]' },
@@ -55,15 +58,21 @@ const inputSchema = {
     current_n_m: { type: 'number', maximum: 5000, description: '[N/m]' },
     tf_min: { type: 'number', description: '[-]' },
     stroke_cap_m: { type: 'number', description: '[m]' },
-    top_tension_n: { type: 'number', maximum: 1e9, description: '[N]' },
-    tf: { type: 'number', maximum: 10, description: '[-]' },
-    base_k_nm_rad: { type: 'number', maximum: 1e12, description: '[N.m/rad]' },
+    top_tension_n: { type: 'number', description: '[N]' },
+    tf: { type: 'number', description: '[-]' },
+    base_k_nm_rad: { type: 'number', description: '[N.m/rad]' },
   },
 };
 
 const plain = value => Number(value.toPrecision(6)).toLocaleString('en-US', { maximumFractionDigits: 6 });
 
 function crossCheck(args) {
+  for (const [name, [limit, unit]] of Object.entries(UPPER_LIMITS)) {
+    if (args[name] > limit) {
+      const u = unit ? ` ${unit}` : '';
+      return `${name}: must be at most ${limit}${u}, received ${args[name]}${u}. Enter a value at most ${limit}${u}.`;
+    }
+  }
   if ((args.top_tension_n === undefined) === (args.tf === undefined)) {
     return 'top_tension_n: give exactly one of top_tension_n or tf';
   }

@@ -1,0 +1,15 @@
+{
+  "guidance": ["dry-gas well","Cullender-Smith","average T-z"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["gas_sg","tubing_id_in","rel_roughness","md_ft","inclination_deg","whp_psia","wht_f","bht_f","rate_mmscfd"]},
+    "$.gas_sg": {"type":"number","exclusiveMinimum":0,"maximum":2,"unit":"-"},
+    "$.tubing_id_in": {"type":"number","exclusiveMinimum":0,"maximum":12,"unit":"in"},
+    "$.rel_roughness": {"type":"number","exclusiveMinimum":0,"exclusiveMaximum":0.5,"unit":"-"},
+    "$.md_ft": {"type":"number","exclusiveMinimum":0,"maximum":40000,"unit":"ft"},
+    "$.inclination_deg": {"type":"number","minimum":0,"exclusiveMaximum":90,"unit":"deg"},
+    "$.whp_psia": {"type":"number","exclusiveMinimum":0,"maximum":20000,"unit":"psia"},
+    "$.wht_f": {"type":"number","minimum":-100,"maximum":500,"unit":"degF"},
+    "$.bht_f": {"type":"number","minimum":-100,"maximum":500,"unit":"degF"},
+    "$.rate_mmscfd": {"type":"number","minimum":0,"maximum":500,"unit":"MMscf/d"}
+  }
+}

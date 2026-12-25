@@ -1,0 +1,392 @@
+{
+ "tool": "extreme_wave_height",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "36b86b68f9e799ffa2854a6c9a841f791c1ef7b3",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-20",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.hydrodynamics.extreme_value.fit_gev",
+  "digitalmodel.hydrodynamics.extreme_value.gev_return_level"
+ ],
+ "outputs": {
+  "gev_location_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "the same SciPy start, penalised likelihood, Nelder-Mead path and numpy pairwise sums; 60 random records agreed to 1e-16. A flipped comparison inside Nelder-Mead would move the fit by up to SciPy's xtol 1e-4, which this tolerance would report"
+  },
+  "gev_scale_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "the same SciPy start, penalised likelihood, Nelder-Mead path and numpy pairwise sums; 60 random records agreed to 1e-16. A flipped comparison inside Nelder-Mead would move the fit by up to SciPy's xtol 1e-4, which this tolerance would report"
+  },
+  "gev_shape_xi": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "the same SciPy start, penalised likelihood, Nelder-Mead path and numpy pairwise sums; 60 random records agreed to 1e-16. A flipped comparison inside Nelder-Mead would move the fit by up to SciPy's xtol 1e-4, which this tolerance would report"
+  },
+  "years_of_record": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "a count"
+  },
+  "ks_statistic": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "the same SciPy start, penalised likelihood, Nelder-Mead path and numpy pairwise sums; 60 random records agreed to 1e-16. A flipped comparison inside Nelder-Mead would move the fit by up to SciPy's xtol 1e-4, which this tolerance would report"
+  },
+  "return_levels[].return_period_years": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "the input, passed unchanged"
+  },
+  "return_levels[].hs_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form quantile of the fitted GEV; the same SciPy start, penalised likelihood, Nelder-Mead path and numpy pairwise sums; 60 random records agreed to 1e-16. A flipped comparison inside Nelder-Mead would move the fit by up to SciPy's xtol 1e-4, which this tolerance would report"
+  }
+ },
+ "cases": [
+  {
+   "label": "invented 15-year record, 10, 50 and 100 years",
+   "arguments": {
+    "annual_maxima_m": [
+     6.2,
+     7.1,
+     5.8,
+     8.4,
+     6.9,
+     7.7,
+     6.5,
+     9.3,
+     7.0,
+     6.1,
+     8.0,
+     7.4,
+     6.8,
+     10.2,
+     7.2
+    ],
+    "return_periods_years": [
+     10,
+     50,
+     100
+    ]
+   },
+   "expected": {
+    "gev_location_m": 6.810947033429178,
+    "gev_scale_m": 0.8415274324162869,
+    "gev_shape_xi": 0.0854273025943008,
+    "years_of_record": 15,
+    "ks_statistic": 0.09642467897842427,
+    "return_levels[0].return_period_years": 10,
+    "return_levels[0].hs_m": 8.898969879949075,
+    "return_levels[1].return_period_years": 50,
+    "return_levels[1].hs_m": 10.708029619289281,
+    "return_levels[2].return_period_years": 100,
+    "return_levels[2].hs_m": 11.552988120045427
+   }
+  },
+  {
+   "label": "invented 10-year record, the shortest accepted, 2 and 25 years",
+   "arguments": {
+    "annual_maxima_m": [
+     4.1,
+     5.3,
+     3.9,
+     4.8,
+     6.2,
+     4.4,
+     5.0,
+     4.6,
+     5.7,
+     4.2
+    ],
+    "return_periods_years": [
+     2,
+     25
+    ]
+   },
+   "expected": {
+    "gev_location_m": 4.473254955439423,
+    "gev_scale_m": 0.5378364155647257,
+    "gev_shape_xi": 0.062477771058701684,
+    "years_of_record": 10,
+    "ks_statistic": 0.11284509128722778,
+    "return_levels[0].return_period_years": 2,
+    "return_levels[0].hs_m": 4.672653239653736,
+    "return_levels[1].return_period_years": 25,
+    "return_levels[1].hs_m": 6.3774776375927456
+   }
+  },
+  {
+   "label": "made-up negative-skew record: SciPy starts from c = 0.5",
+   "arguments": {
+    "annual_maxima_m": [
+     9.8,
+     9.5,
+     10.1,
+     8.2,
+     9.9,
+     9.7,
+     7.1,
+     10.0,
+     9.6,
+     9.4,
+     8.8,
+     10.2
+    ],
+    "return_periods_years": [
+     10,
+     100
+    ]
+   },
+   "expected": {
+    "gev_location_m": 9.262800835954586,
+    "gev_scale_m": 1.0384176628502826,
+    "gev_shape_xi": -1.1080010553658202,
+    "years_of_record": 12,
+    "ks_statistic": 0.17026101734512877,
+    "return_levels[0].return_period_years": 10,
+    "return_levels[0].hs_m": 10.122561316618139,
+    "return_levels[1].return_period_years": 100,
+    "return_levels[1].hs_m": 10.194268796081749
+   }
+  },
+  {
+   "label": "random GEV record, xi -0.194, 73 years (seed 11)",
+   "arguments": {
+    "annual_maxima_m": [
+     8.75,
+     8.46,
+     9.5,
+     7.37,
+     7.58,
+     8.67,
+     8.27,
+     9.82,
+     9.49,
+     9.0,
+     9.27,
+     9.35,
+     9.6,
+     10.19,
+     7.97,
+     9.19,
+     7.95,
+     8.76,
+     9.62,
+     10.02,
+     9.54,
+     7.32,
+     8.57,
+     8.02,
+     11.21,
+     7.95,
+     8.27,
+     8.56,
+     7.54,
+     9.91,
+     9.21,
+     8.0,
+     8.89,
+     7.65,
+     9.15,
+     8.23,
+     7.35,
+     7.83,
+     9.02,
+     9.21,
+     8.48,
+     9.23,
+     8.55,
+     7.89,
+     8.46,
+     8.65,
+     10.11,
+     7.83,
+     7.69,
+     9.03,
+     10.46,
+     10.08,
+     9.37,
+     7.57,
+     9.68,
+     9.33,
+     7.95,
+     8.81,
+     7.45,
+     9.67,
+     9.42,
+     9.67,
+     9.54,
+     8.33,
+     9.63,
+     8.28,
+     7.92,
+     8.64,
+     8.89,
+     8.38,
+     9.14,
+     9.13,
+     8.26
+    ],
+    "return_periods_years": [
+     10,
+     100,
+     1000
+    ]
+   },
+   "expected": {
+    "gev_location_m": 8.459054018518076,
+    "gev_scale_m": 0.7953595128759332,
+    "gev_shape_xi": -0.19412349354733413,
+    "years_of_record": 73,
+    "ks_statistic": 0.08260780235609833,
+    "return_levels[0].return_period_years": 10,
+    "return_levels[0].hs_m": 9.909174682111885,
+    "return_levels[1].return_period_years": 100,
+    "return_levels[1].hs_m": 10.878740420601332,
+    "return_levels[2].return_period_years": 1000,
+    "return_levels[2].hs_m": 11.484330287377905
+   }
+  },
+  {
+   "label": "random GEV record, xi 0.169, 19 years (seed 11)",
+   "arguments": {
+    "annual_maxima_m": [
+     5.99,
+     7.15,
+     5.87,
+     5.96,
+     7.27,
+     6.47,
+     6.21,
+     6.35,
+     6.52,
+     6.12,
+     5.97,
+     6.72,
+     6.53,
+     6.35,
+     6.78,
+     6.39,
+     7.66,
+     6.05,
+     6.4
+    ],
+    "return_periods_years": [
+     10,
+     100,
+     1000
+    ]
+   },
+   "expected": {
+    "gev_location_m": 6.220858227650687,
+    "gev_scale_m": 0.3175481200635659,
+    "gev_shape_xi": 0.16879420668229872,
+    "years_of_record": 19,
+    "ks_statistic": 0.14083521398416182,
+    "return_levels[0].return_period_years": 10,
+    "return_levels[0].hs_m": 7.090126665905629,
+    "return_levels[1].return_period_years": 100,
+    "return_levels[1].hs_m": 8.429104585697123,
+    "return_levels[2].return_period_years": 1000,
+    "return_levels[2].hs_m": 10.376261721723111
+   }
+  },
+  {
+   "label": "random GEV record, xi 0.077, 65 years (seed 11)",
+   "arguments": {
+    "annual_maxima_m": [
+     8.44,
+     7.25,
+     7.57,
+     7.92,
+     7.48,
+     6.91,
+     11.04,
+     6.5,
+     7.05,
+     7.56,
+     6.21,
+     6.67,
+     8.44,
+     8.36,
+     7.81,
+     9.21,
+     8.23,
+     6.99,
+     7.83,
+     7.08,
+     8.21,
+     7.18,
+     6.66,
+     8.96,
+     7.98,
+     8.19,
+     7.59,
+     8.36,
+     7.32,
+     7.6,
+     6.38,
+     7.58,
+     8.53,
+     8.03,
+     8.46,
+     7.43,
+     9.0,
+     6.54,
+     8.95,
+     7.15,
+     6.48,
+     7.75,
+     7.33,
+     7.28,
+     8.77,
+     6.62,
+     7.75,
+     7.24,
+     7.51,
+     7.44,
+     6.61,
+     7.47,
+     8.84,
+     6.71,
+     6.05,
+     6.4,
+     7.35,
+     10.77,
+     6.3,
+     12.12,
+     7.53,
+     6.57,
+     7.25,
+     6.79,
+     8.06
+    ],
+    "return_periods_years": [
+     10,
+     100,
+     1000
+    ]
+   },
+   "expected": {
+    "gev_location_m": 7.175897358309015,
+    "gev_scale_m": 0.776299630691524,
+    "gev_shape_xi": 0.07713177264043662,
+    "years_of_record": 65,
+    "ks_statistic": 0.07505022132371647,
+    "return_levels[0].return_period_years": 10,
+    "return_levels[0].hs_m": 9.083637149818408,
+    "return_levels[1].return_period_years": 100,
+    "return_levels[1].hs_m": 11.462613711270055,
+    "return_levels[2].return_period_years": 1000,
+    "return_levels[2].hs_m": 14.257774092793067
+   }
+  }
+ ],
+ "not_compared": "confidence_interval: digitalmodel gives none, and the tool returns null. Warnings, method text and references are the tool's wording."
+}

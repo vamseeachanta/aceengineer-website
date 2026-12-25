@@ -1,0 +1,19 @@
+{
+  "guidance": ["Brinch Hansen (1970)","unfactored","one layer","no skirts or settlement"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["width_b_m","length_l_m","embedment_depth_m","condition","submerged_unit_weight_kn_m3","vertical_load_kn"]},
+    "$.width_b_m": {"type":"number","minimum":0.1,"maximum":100,"unit":"m"},
+    "$.length_l_m": {"type":"number","minimum":0.1,"maximum":100,"unit":"m"},
+    "$.embedment_depth_m": {"type":"number","minimum":0,"maximum":20,"unit":"m"},
+    "$.condition": {"enum":["undrained","drained"]},
+    "$.submerged_unit_weight_kn_m3": {"type":"number","minimum":1,"maximum":15,"unit":"kN/m3"},
+    "$.vertical_load_kn": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"kN"},
+    "$.horizontal_load_kn": {"type":"number","minimum":0,"maximum":1000000,"unit":"kN","statedDefault":0},
+    "$.moment_knm": {"type":"number","minimum":-10000000,"maximum":10000000,"unit":"kNm","statedDefault":0},
+    "$.eccentricity_axis": {"enum":["B","L"],"statedDefault":"B"},
+    "$.undrained_shear_strength_kpa": {"type":"number","minimum":0.1,"maximum":1000,"unit":"kPa"},
+    "$.friction_angle_deg": {"type":"number","minimum":1,"maximum":45,"unit":"deg"},
+    "$.effective_cohesion_kpa": {"type":"number","minimum":0,"maximum":500,"unit":"kPa","statedDefault":0},
+    "$.interface_friction_angle_deg": {"type":"number","minimum":1,"maximum":45,"unit":"deg","statedDefault":"friction_angle_deg"}
+  }
+}

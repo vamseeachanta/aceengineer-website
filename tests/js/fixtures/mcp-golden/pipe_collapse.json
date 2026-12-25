@@ -1,0 +1,226 @@
+{
+ "tool": "pipe_collapse",
+ "review_basis": "Generated 2026-12-15 from digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 3de8710344ca196970af35f0154c22fb9f9e69a01ec70e3f64b295f0db1a9881). The X65 reference follows tests/subsea/pipeline/test_api_rp_1111.py::test_api_collapse_pressure. Python returned collapse_pressure_mpa and its api_elastic_collapse_pressure helper returned elastic_collapse_pressure_mpa. The generator calculated yield_pressure_mpa as 2 * SMYS * (t / D) and d_over_t as D / t. The geometry refusal is a tool check. Issue #373 (19 Dec 2026): the check cases come from digitalmodel api_external_collapse_check at ae8ad2054fa38b4211fb9f009ca659abe693117a (main); the tool adds no arithmetic beyond the engine function. The engine fixes E = 207000 MPa, nu = 0.3, seawater 1025 kg/m3, g = 9.81 m/s2 and ovality 0; yield and elastic pressures are api_collapse_pressure inputs at those values. Issue #374 (19 Dec 2026): Equations (9) to (12) and the collapse factors 0.7 and 0.6 were read in API RP 1111, 2009 edition, Section 4.3.2.1. The equations reproduce the worked example in Annex D of that edition. Hand check of the first case: Py = 2 x 448.16 / 25.5 = 35.150 MPa, Pe = 2 x 207000 / 25.5^3 / 0.91 = 27.437 MPa, Pc = 35.150 x 27.437 / sqrt(35.150^2 + 27.437^2) = 21.628 MPa. Seamless at 1000 m: 10.055 / (0.7 x 21.628) = 0.664.",
+ "cases": [
+  {
+   "label": "X65 reference, 12.75 in OD, 0.5 in wall",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 21.628178005671646,
+     "yield_pressure_mpa": 35.149803921568626,
+     "elastic_collapse_pressure_mpa": 27.437112721053285,
+     "d_over_t": 25.5
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "label": "X65 thicker wall, yield pressure below elastic collapse pressure",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0254,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 66.94967659602251,
+     "yield_pressure_mpa": 70.29960784313725,
+     "elastic_collapse_pressure_mpa": 219.49690176842628,
+     "d_over_t": 12.75
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "label": "thin wall, custom modulus and Poisson ratio",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.01,
+    "smys_mpa": 450,
+    "youngs_modulus_mpa": 195000,
+    "poisson_ratio": 0.27
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 3.308013327336873,
+     "yield_pressure_mpa": 18.0,
+     "elastic_collapse_pressure_mpa": 3.365332758062777,
+     "d_over_t": 50.0
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "label": "equal yield and elastic collapse pressures at D/t = 25",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.02,
+    "smys_mpa": 360,
+    "youngs_modulus_mpa": 204750,
+    "poisson_ratio": 0.3
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 20.36467529817257,
+     "yield_pressure_mpa": 28.8,
+     "elastic_collapse_pressure_mpa": 28.800000000000004,
+     "d_over_t": 25.0
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "label": "check PASS: 219.1 x 12.7 mm X65 seamless at 1500 m",
+   "arguments": {
+    "outside_diameter_m": 0.2191,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "manufacturing": "seamless",
+    "water_depth_m": 1500
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 44.81772592054285,
+     "yield_pressure_mpa": 51.95465084436331,
+     "elastic_collapse_pressure_mpa": 88.60188855190043,
+     "d_over_t": 17.251968503937007,
+     "manufacturing": "seamless",
+     "collapse_factor": 0.7,
+     "collapse_factor_source": "digitalmodel api_external_collapse_check: 0.7 for seamless or ERW, 0.6 for DSAW",
+     "water_depth_m": 1500,
+     "water_pressure_mpa": 15.082875,
+     "allowable_pressure_mpa": 31.372408144379992,
+     "utilisation": 0.4807687994682016,
+     "pass_fail": "PASS"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "label": "check FAIL: same pipe DSAW at 3200 m",
+   "arguments": {
+    "outside_diameter_m": 0.2191,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "manufacturing": "DSAW",
+    "water_depth_m": 3200
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 44.81772592054285,
+     "yield_pressure_mpa": 51.95465084436331,
+     "elastic_collapse_pressure_mpa": 88.60188855190043,
+     "d_over_t": 17.251968503937007,
+     "manufacturing": "DSAW",
+     "collapse_factor": 0.6,
+     "collapse_factor_source": "digitalmodel api_external_collapse_check: 0.7 for seamless or ERW, 0.6 for DSAW",
+     "water_depth_m": 3200,
+     "water_pressure_mpa": 32.1768,
+     "allowable_pressure_mpa": 26.89063555232571,
+     "utilisation": 1.1965801231208573,
+     "pass_fail": "FAIL"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "label": "check PASS: same pipe ERW at 0 m",
+   "arguments": {
+    "outside_diameter_m": 0.2191,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "manufacturing": "ERW",
+    "water_depth_m": 0
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 44.81772592054285,
+     "yield_pressure_mpa": 51.95465084436331,
+     "elastic_collapse_pressure_mpa": 88.60188855190043,
+     "d_over_t": 17.251968503937007,
+     "manufacturing": "ERW",
+     "collapse_factor": 0.7,
+     "collapse_factor_source": "digitalmodel api_external_collapse_check: 0.7 for seamless or ERW, 0.6 for DSAW",
+     "water_depth_m": 0,
+     "water_pressure_mpa": 0.0,
+     "allowable_pressure_mpa": 31.372408144379992,
+     "utilisation": 0.0,
+     "pass_fail": "PASS"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
+    ]
+   }
+  },
+  {
+   "label": "zero bore",
+   "arguments": {
+    "outside_diameter_m": 0.1,
+    "wall_thickness_m": 0.05,
+    "smys_mpa": 450,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3
+   },
+   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m. Received: outside_diameter_m 0.1 m; wall_thickness_m 0.05 m. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: water depth without manufacturing",
+   "arguments": {
+    "outside_diameter_m": 0.2191,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "water_depth_m": 1500
+   },
+   "refused": "Input refused. manufacturing is required when water_depth_m is given; the collapse check has no default. Received: water_depth_m 1500 m."
+  },
+  {
+   "label": "refused: check with E other than the engine value",
+   "arguments": {
+    "outside_diameter_m": 0.2191,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 200000,
+    "poisson_ratio": 0.3,
+    "manufacturing": "ERW",
+    "water_depth_m": 1500
+   },
+   "refused": "Input refused. the collapse check needs youngs_modulus_mpa 207000 and poisson_ratio 0.3, the fixed values of the digitalmodel check; omit manufacturing and water_depth_m for other values. Received: youngs_modulus_mpa 200000 MPa; poisson_ratio 0.3; water_depth_m 1500 m."
+  }
+ ]
+}

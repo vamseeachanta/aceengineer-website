@@ -1,0 +1,191 @@
+{
+ "tool": "casing_kick_tolerance",
+ "ported_from": [
+  "digitalmodel.well.drilling.casing_seats.kick_tolerance",
+  "digitalmodel.well.drilling.casing_seats.select_casing_seats"
+ ],
+ "not_compared": "mud_weight_ppg, required_fracture_emw_ppg, open_hole_length_ft, shoe_margin_pass_fail and pass_fail. kick_tolerance takes the mud weight and the required fracture gradient as given and returns no check of the kick margin.",
+ "outputs": {
+  "shoe_margin_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "zero_volume_kick_intensity_ppg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "annular_capacity_bbl_ft": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "influx_height_ft": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "kick_tolerance_bbl": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "no_tolerance": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: boolean"
+  },
+  "volume_pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: digitalmodel passes as PASS or FAIL"
+  }
+ },
+ "cases": [
+  {
+   "label": "12.25 in section, 0.25 ppg kick intensity: passes",
+   "arguments": {
+    "shoe_depth_ft": 8800,
+    "section_bottom_depth_ft": 12000,
+    "pore_emw_at_bottom_ppg": 15,
+    "fracture_emw_at_shoe_ppg": 16,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0.5,
+    "kick_intensity_ppg": 0.25,
+    "influx_density_ppg": 2,
+    "hole_diameter_in": 12.25,
+    "pipe_diameter_in": 5,
+    "minimum_volume_bbl": 10
+   }
+  },
+  {
+   "label": "swabbed kick, 8.5 in hole (digitalmodel hand check, issue #3842)",
+   "arguments": {
+    "shoe_depth_ft": 8800,
+    "section_bottom_depth_ft": 12000,
+    "pore_emw_at_bottom_ppg": 15,
+    "fracture_emw_at_shoe_ppg": 16,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0.5,
+    "kick_intensity_ppg": 0,
+    "influx_density_ppg": 2,
+    "hole_diameter_in": 8.5,
+    "pipe_diameter_in": 5,
+    "minimum_volume_bbl": 10
+   }
+  },
+  {
+   "label": "0.5 ppg kick intensity: no tolerance (digitalmodel hand check)",
+   "arguments": {
+    "shoe_depth_ft": 8800,
+    "section_bottom_depth_ft": 12000,
+    "pore_emw_at_bottom_ppg": 15,
+    "fracture_emw_at_shoe_ppg": 16,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0.5,
+    "kick_intensity_ppg": 0.5,
+    "influx_density_ppg": 2,
+    "hole_diameter_in": 8.5,
+    "pipe_diameter_in": 5,
+    "minimum_volume_bbl": 10
+   }
+  },
+  {
+   "label": "no tolerance with a minimum volume of 0 still fails (digitalmodel test)",
+   "arguments": {
+    "shoe_depth_ft": 8800,
+    "section_bottom_depth_ft": 12000,
+    "pore_emw_at_bottom_ppg": 15,
+    "fracture_emw_at_shoe_ppg": 16,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0.5,
+    "kick_intensity_ppg": 0.5,
+    "influx_density_ppg": 2,
+    "hole_diameter_in": 8.5,
+    "pipe_diameter_in": 5,
+    "minimum_volume_bbl": 0
+   }
+  },
+  {
+   "label": "below the minimum volume (digitalmodel test)",
+   "arguments": {
+    "shoe_depth_ft": 8800,
+    "section_bottom_depth_ft": 12000,
+    "pore_emw_at_bottom_ppg": 15,
+    "fracture_emw_at_shoe_ppg": 16,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0.5,
+    "kick_intensity_ppg": 0,
+    "influx_density_ppg": 2,
+    "hole_diameter_in": 8.5,
+    "pipe_diameter_in": 5,
+    "minimum_volume_bbl": 20
+   }
+  },
+  {
+   "label": "second seat of the same profile: shoe 3,000 ft, bottom 8,800 ft",
+   "arguments": {
+    "shoe_depth_ft": 3000,
+    "section_bottom_depth_ft": 8800,
+    "pore_emw_at_bottom_ppg": 11.8,
+    "fracture_emw_at_shoe_ppg": 12.8,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0.5,
+    "kick_intensity_ppg": 0.15,
+    "influx_density_ppg": 2,
+    "hole_diameter_in": 12.25,
+    "pipe_diameter_in": 5,
+    "minimum_volume_bbl": 5
+   }
+  },
+  {
+   "label": "fracture gradient below the mud weight",
+   "arguments": {
+    "shoe_depth_ft": 8800,
+    "section_bottom_depth_ft": 12000,
+    "pore_emw_at_bottom_ppg": 15,
+    "fracture_emw_at_shoe_ppg": 15.2,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0.5,
+    "kick_intensity_ppg": 0,
+    "influx_density_ppg": 2,
+    "hole_diameter_in": 8.5,
+    "pipe_diameter_in": 5,
+    "minimum_volume_bbl": 0
+   }
+  },
+  {
+   "label": "tolerance meets the volume but the shoe lacks the kick margin",
+   "arguments": {
+    "shoe_depth_ft": 8800,
+    "section_bottom_depth_ft": 12000,
+    "pore_emw_at_bottom_ppg": 15,
+    "fracture_emw_at_shoe_ppg": 15.9,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0.5,
+    "kick_intensity_ppg": 0,
+    "influx_density_ppg": 2,
+    "hole_diameter_in": 12.25,
+    "pipe_diameter_in": 5,
+    "minimum_volume_bbl": 10
+   }
+  },
+  {
+   "label": "salt-water influx in a 17.5 in section",
+   "arguments": {
+    "shoe_depth_ft": 2500,
+    "section_bottom_depth_ft": 6000,
+    "pore_emw_at_bottom_ppg": 9,
+    "fracture_emw_at_shoe_ppg": 10.6,
+    "trip_margin_ppg": 0.3,
+    "kick_margin_ppg": 0.5,
+    "kick_intensity_ppg": 0.5,
+    "influx_density_ppg": 8.6,
+    "hole_diameter_in": 17.5,
+    "pipe_diameter_in": 5.5,
+    "minimum_volume_bbl": 50
+   }
+  }
+ ]
+}

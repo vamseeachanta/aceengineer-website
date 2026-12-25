@@ -1,0 +1,327 @@
+{
+ "tool": "sn_fatigue_life",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "7156e0b71fd80c1f36ace062ead37dd55689f623",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-20",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.fatigue.weld_fatigue_quickcheck.weld_fatigue_quickcheck"
+ ],
+ "outputs": {
+  "pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string or boolean"
+  },
+  "miner_damage_over_design_life": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "allowable_damage": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bins[].thickness_corrected_stress_range_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bins[].allowable_cycles": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bins[].damage_per_histogram_period": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "reference case, F in air at 25 mm",
+   "arguments": {
+    "detail_class": "F",
+    "environment": "air",
+    "thickness_mm": 25,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 90,
+      "cycles": 10000
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 25,
+    "allowable_damage": 1
+   },
+   "expected": {
+    "pass_fail": "PASS",
+    "miner_damage_over_design_life": 0.2544881338024444,
+    "allowable_damage": 1,
+    "bins[0].thickness_corrected_stress_range_mpa": 90.0,
+    "bins[0].allowable_cycles": 982364.0743661217,
+    "bins[0].damage_per_histogram_period": 0.010179525352097776
+   }
+  },
+  {
+   "label": "D with CP at 40 mm, bins both sides of the knee",
+   "arguments": {
+    "detail_class": "D",
+    "environment": "seawater_cp",
+    "thickness_mm": 40,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 120,
+      "cycles": 2000
+     },
+     {
+      "stress_range_mpa": 80,
+      "cycles": 20000
+     },
+     {
+      "stress_range_mpa": 45,
+      "cycles": 300000
+     },
+     {
+      "stress_range_mpa": 20,
+      "cycles": 4000000
+     },
+     {
+      "stress_range_mpa": 8,
+      "cycles": 10000000
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 25,
+    "allowable_damage": 0.333
+   },
+   "expected": {
+    "pass_fail": "FAIL",
+    "miner_damage_over_design_life": 1.460314217926091,
+    "allowable_damage": 0.333,
+    "bins[0].thickness_corrected_stress_range_mpa": 131.82726519673415,
+    "bins[0].allowable_cycles": 253503.68238675708,
+    "bins[0].damage_per_histogram_period": 0.007889431747775191,
+    "bins[1].thickness_corrected_stress_range_mpa": 87.88484346448942,
+    "bins[1].allowable_cycles": 855574.9280553054,
+    "bins[1].damage_per_histogram_period": 0.023376094067482044,
+    "bins[2].thickness_corrected_stress_range_mpa": 49.4352244487753,
+    "bins[2].allowable_cycles": 13671540.34674947,
+    "bins[2].damage_per_histogram_period": 0.021943394262178194,
+    "bins[3].thickness_corrected_stress_range_mpa": 21.971210866122355,
+    "bins[3].allowable_cycles": 788369908.1398531,
+    "bins[3].damage_per_histogram_period": 0.0050737603740329705,
+    "bins[4].thickness_corrected_stress_range_mpa": 8.788484346448943,
+    "bins[4].allowable_cycles": 76989248841.7825,
+    "bins[4].damage_per_histogram_period": 0.0001298882655752441
+   }
+  },
+  {
+   "label": "E free corrosion at 50 mm, half-year histogram",
+   "arguments": {
+    "detail_class": "E",
+    "environment": "free_corrosion",
+    "thickness_mm": 50,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 60,
+      "cycles": 10000
+     },
+     {
+      "stress_range_mpa": 30,
+      "cycles": 200000
+     },
+     {
+      "stress_range_mpa": 10,
+      "cycles": 0
+     }
+    ],
+    "histogram_period_years": 0.5,
+    "design_life_years": 20,
+    "allowable_damage": 0.5
+   },
+   "expected": {
+    "pass_fail": "FAIL",
+    "miner_damage_over_design_life": 1.343382802221401,
+    "allowable_damage": 0.5,
+    "bins[0].thickness_corrected_stress_range_mpa": 68.92190129982211,
+    "bins[0].allowable_cycles": 1042145.2453351178,
+    "bins[0].damage_per_histogram_period": 0.009595591444438578,
+    "bins[1].thickness_corrected_stress_range_mpa": 34.460950649911055,
+    "bins[1].allowable_cycles": 8337161.962680942,
+    "bins[1].damage_per_histogram_period": 0.023988978611096445
+   }
+  },
+  {
+   "label": "W3 in air, a bin between 1e4 and 1e5 allowable cycles",
+   "arguments": {
+    "detail_class": "W3",
+    "environment": "air",
+    "thickness_mm": 12,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 150,
+      "cycles": 100
+     },
+     {
+      "stress_range_mpa": 40,
+      "cycles": 50000
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 30,
+    "allowable_damage": 1
+   },
+   "expected": {
+    "pass_fail": "FAIL",
+    "miner_damage_over_design_life": 1.137149862683408,
+    "allowable_damage": 1,
+    "bins[0].thickness_corrected_stress_range_mpa": 150.0,
+    "bins[0].allowable_cycles": 27651.97928287385,
+    "bins[0].damage_per_histogram_period": 0.0036163776551769162,
+    "bins[1].thickness_corrected_stress_range_mpa": 40.0,
+    "bins[1].allowable_cycles": 1458209.8449953008,
+    "bins[1].damage_per_histogram_period": 0.03428861776760335
+   }
+  },
+  {
+   "label": "B1 at 60 mm (k = 0), FAIL",
+   "arguments": {
+    "detail_class": "B1",
+    "environment": "air",
+    "thickness_mm": 60,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 200,
+      "cycles": 500000
+     },
+     {
+      "stress_range_mpa": 90,
+      "cycles": 5000000
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 25,
+    "allowable_damage": 1
+   },
+   "expected": {
+    "pass_fail": "FAIL",
+    "miner_damage_over_design_life": 20.550502366357897,
+    "allowable_damage": 1,
+    "bins[0].thickness_corrected_stress_range_mpa": 200.0,
+    "bins[0].allowable_cycles": 818238.7018746311,
+    "bins[0].damage_per_histogram_period": 0.6110686268621512,
+    "bins[1].thickness_corrected_stress_range_mpa": 90.0,
+    "bins[1].allowable_cycles": 23702134.203333177,
+    "bins[1].damage_per_histogram_period": 0.21095146779216453
+   }
+  },
+  {
+   "label": "C2 with CP at 30 mm",
+   "arguments": {
+    "detail_class": "C2",
+    "environment": "seawater_cp",
+    "thickness_mm": 30,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 67.7,
+      "cycles": 22193
+     },
+     {
+      "stress_range_mpa": 36.4,
+      "cycles": 163972
+     },
+     {
+      "stress_range_mpa": 39.8,
+      "cycles": 67109
+     },
+     {
+      "stress_range_mpa": 77.7,
+      "cycles": 110314
+     },
+     {
+      "stress_range_mpa": 109.2,
+      "cycles": 166730
+     },
+     {
+      "stress_range_mpa": 15.8,
+      "cycles": 151576
+     },
+     {
+      "stress_range_mpa": 107.7,
+      "cycles": 38045
+     },
+     {
+      "stress_range_mpa": 106.9,
+      "cycles": 118832
+     },
+     {
+      "stress_range_mpa": 30.6,
+      "cycles": 73707
+     },
+     {
+      "stress_range_mpa": 40,
+      "cycles": 40227
+     },
+     {
+      "stress_range_mpa": 40.9,
+      "cycles": 10392
+     },
+     {
+      "stress_range_mpa": 86.3,
+      "cycles": 67623
+     }
+    ],
+    "histogram_period_years": 2,
+    "design_life_years": 40,
+    "allowable_damage": 0.1
+   },
+   "expected": {
+    "pass_fail": "FAIL",
+    "miner_damage_over_design_life": 13.495957409399658,
+    "allowable_damage": 0.1,
+    "bins[0].thickness_corrected_stress_range_mpa": 69.57702508118588,
+    "bins[0].allowable_cycles": 4194408.473257107,
+    "bins[0].damage_per_histogram_period": 0.005291091733554112,
+    "bins[1].thickness_corrected_stress_range_mpa": 37.40921289446331,
+    "bins[1].allowable_cycles": 93348457.75869824,
+    "bins[1].damage_per_histogram_period": 0.001756558211426059,
+    "bins[2].thickness_corrected_stress_range_mpa": 40.90348003295713,
+    "bins[2].allowable_cycles": 59730851.38582848,
+    "bins[2].damage_per_histogram_period": 0.001123523245408185,
+    "bins[3].thickness_corrected_stress_range_mpa": 79.85428137087361,
+    "bins[3].allowable_cycles": 2106245.408410399,
+    "bins[3].damage_per_histogram_period": 0.052374713582523554,
+    "bins[4].thickness_corrected_stress_range_mpa": 112.22763868338993,
+    "bins[4].allowable_cycles": 563249.1229854844,
+    "bins[4].damage_per_histogram_period": 0.2960146641973499,
+    "bins[5].thickness_corrected_stress_range_mpa": 16.2380649377066,
+    "bins[5].allowable_cycles": 6057991096.256116,
+    "bins[5].damage_per_histogram_period": 2.5020835717912348e-05,
+    "bins[6].thickness_corrected_stress_range_mpa": 110.68605023993676,
+    "bins[6].allowable_cycles": 587112.5033820007,
+    "bins[6].damage_per_histogram_period": 0.06480018698434409,
+    "bins[7].thickness_corrected_stress_range_mpa": 109.86386973676176,
+    "bins[7].allowable_cycles": 600392.5901073061,
+    "bins[7].damage_per_histogram_period": 0.19792382843825831,
+    "bins[8].thickness_corrected_stress_range_mpa": 31.44840424644443,
+    "bins[8].allowable_cycles": 222334538.3747692,
+    "bins[8].damage_per_histogram_period": 0.00033151394533115127,
+    "bins[9].thickness_corrected_stress_range_mpa": 41.10902515875089,
+    "bins[9].allowable_cycles": 58252438.33693719,
+    "bins[9].damage_per_histogram_period": 0.0006905633677911218,
+    "bins[10].thickness_corrected_stress_range_mpa": 42.03397822482278,
+    "bins[10].allowable_cycles": 52119174.13911179,
+    "bins[10].damage_per_histogram_period": 0.00019938919162960282,
+    "bins[11].thickness_corrected_stress_range_mpa": 88.69272178000503,
+    "bins[11].allowable_cycles": 1246120.6325804456,
+    "bins[11].damage_per_histogram_period": 0.05426681673664887
+   }
+  }
+ ]
+}

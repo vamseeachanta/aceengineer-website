@@ -71,3 +71,23 @@ def test_calculations_article_keeps_review_notes_out_of_public_html():
     html = article.read_text(encoding="utf-8")
     assert not re.search(r"owner review|review-comments|handled at:|draft for review", html, re.I)
     assert html.index("Appendix A.") < html.index('id="prompt-h"')
+
+
+CAPTION = re.compile(r'class="fig-title">\s*(Table|Figure)\s+([^\s<]+)')
+CAPTION_LABEL = re.compile(r"[A-Z]?\d+[A-Za-z]?\.?")
+
+
+def test_table_and_figure_captions_keep_a_citable_number():
+    # A caption such as "Table Appendix." cannot be cited as "Table 1".
+    bad = []
+    for f in sorted((CONTENT_DIR / "blog").glob("*.html")):
+        for kind, label in CAPTION.findall(f.read_text(encoding="utf-8")):
+            if not CAPTION_LABEL.fullmatch(label):
+                bad.append(f"{f.name}: {kind} {label}")
+    assert not bad, bad
+
+
+def test_fracture_table_1_references_resolve():
+    html = (CONTENT_DIR / "blog" / "fracture-mechanics-fundamentals.html").read_text(encoding="utf-8")
+    assert "Table 1 defines" in html
+    assert 'class="fig-title">Table 1. Terms, symbols and abbreviations<' in html

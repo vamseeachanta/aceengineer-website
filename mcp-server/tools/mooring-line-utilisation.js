@@ -29,7 +29,8 @@ const TABLE_ROW = {
 const range = (lo, hi, unit) => ({ type: 'number', minimum: lo, maximum: hi, description: `[${unit}]` });
 const positive = (hi, unit) => ({ type: 'number', exclusiveMinimum: 0, maximum: hi, description: `[${unit}]` });
 // Coordinates are bounded to 20 km in crossCheck, which keeps the listed schema short.
-const point = n => ({ type: 'array', minItems: n, maxItems: n, items: { type: 'number' } });
+// The number of coordinates is checked in crossCheck too.
+const point = n => ({ type: 'array', minItems: n, items: { type: 'number' } });
 const COORDINATE_LIMIT_M = 2e4;
 
 const line = {
@@ -54,7 +55,7 @@ const inputSchema = {
     lines: { type: 'array', minItems: 2, maxItems: 24, items: line },
     offset_m: { ...range(-500, 500, 'm'), description: 'Along x [m]' },
     condition: { enum: ['intact', 'damaged'] },
-    damaged_line: { type: 'integer', minimum: 1, maximum: 24, description: '[-]' }, // numbered from 1 in the order of lines
+    damaged_line: { type: 'integer', description: '[-]' }, // numbered from 1 in the order of lines
     dynamic_factor: { ...range(1, 5, '-'), description: 'Omit: 1.5 [-]' },
   },
 };
@@ -122,6 +123,8 @@ function lineTension(spec, depth, surge) {
 }
 
 function crossCheck(args) {
+  const extra = args.lines.findIndex(l => l.fairlead_m.length !== 3 || l.anchor_m.length !== 2);
+  if (extra >= 0) return `lines.${extra}: fairlead_m takes 3 coordinates (x, y, z) and anchor_m 2 (x, y)`;
   const far = args.lines.findIndex(l => [...l.fairlead_m, ...l.anchor_m].some(v => !(Math.abs(v) <= COORDINATE_LIMIT_M)));
   if (far >= 0) return `lines.${far}: fairlead_m and anchor_m coordinates must lie within ±${COORDINATE_LIMIT_M} m`;
   const high = args.lines.findIndex(l => l.fairlead_m[2] > 50);
@@ -132,7 +135,7 @@ function crossCheck(args) {
   if (args.condition === 'intact' && args.damaged_line !== undefined) {
     return 'damaged_line applies to the damaged condition only';
   }
-  if (args.damaged_line > args.lines.length) {
+  if (args.damaged_line !== undefined && !(args.damaged_line >= 1 && args.damaged_line <= args.lines.length)) {
     return `damaged_line ${args.damaged_line} must match exactly one line: give 1 to ${args.lines.length}`;
   }
   return null;
@@ -231,7 +234,7 @@ function compute(args) {
 module.exports = {
   name: 'mooring_line_utilisation',
   title: 'Mooring line tension utilisation (ABS Table 3)',
-  description: 'Mooring line tensions (kN) at an offset, intact or one line lost; safety factor on MBS vs ABS Table 3.',
+  description: 'Line tensions at an offset, intact or one line lost; safety factor on MBS vs ABS Table 3.',
   inputSchema,
   crossCheck,
   compute,

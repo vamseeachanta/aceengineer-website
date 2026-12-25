@@ -66,10 +66,47 @@ describe('spudcan_clay_crust_punch_through', () => {
     expect(envelope.validity_range.join(' ')).toMatch(/not an installation acceptance/);
   });
 
+  // digitalmodel #7790: su_b(z) = su_b + k (z - H) with the Hu et al. (2015) equation 5 reference q = 6.34 su_b(z) + 0.56 k D.
+  // Lee et al. (2015) Group II geometry (D = 20 m, H = 10 m, 100 over 25 kPa, k = 2 kPa/m, 5.88 kN/m3), soft clay to 100 m.
+  const groupII = {
+    diameter_m: 20, crust_thickness_m: 10, su_crust_kpa: 100, su_soft_kpa: 25, soft_bottom_m: 100,
+    crust_weight_kn_m3: 5.88, soft_weight_kn_m3: 5.88, preload_kn: 100000, soft_gradient_kpa_m: 2,
+  };
+  const AREA_20 = (Math.PI / 4) * 20 * 20;
+
+  test('a soft-clay gradient raises the punching support by Hu equation 5; only the 6.34 factor runs', () => {
+    const envelope = ok(groupII);
+    const { result } = envelope;
+    // 6.34 x 25 + 0.56 x 2 x 20 + 3 x 100 x 10 / 20 = 158.5 + 22.4 + 150 = 330.9 kPa at the mudline.
+    rel(result.peak_reaction_kn, 330.9 * AREA_20, 1e-9);
+    expect(result.peak_reaction_depth_m).toBe(0);
+    // Crust base: 180.9 kPa net plus 5.88 x 10 overburden.
+    rel(result.interface_load_kn, (180.9 + 58.8) * AREA_20, 1e-9);
+    expect(result.governing_method).toBe('punching_6.34');
+    expect(result.peak_load_6_05_kn).toBeNull();
+    expect(result.spread_ratio).toBe(1);
+    expect(result.soft_gradient_kpa_m).toBe(2);
+    expect(result.not_established).toEqual(['punching_6.05', 'iso_19905_1_2016', 'sname_5_5a_brown_meyerhof']);
+    // Soft-clay bottom: su_b(100) = 25 + 2 x 90 = 205 kPa; 6.34 x 205 + 22.4 = 1322.1 kPa net; 5.88 x 100 overburden.
+    const bottom = result.curve[result.curve.length - 1];
+    expect(bottom.tip_depth_m).toBe(100);
+    rel(bottom.pressure_kpa, 1322.1 + 588, 1e-9);
+    expect(envelope.assumptions.join(' ')).toMatch(/gradient 2 kPa\/m/);
+  });
+
+  test('a zero gradient leaves the uniform screen unchanged', () => {
+    const zero = ok({ ...tool.example, soft_gradient_kpa_m: 0 });
+    const base = ok(tool.example);
+    expect({ ...zero.result, soft_gradient_kpa_m: undefined }).toEqual({ ...base.result, soft_gradient_kpa_m: undefined });
+    expect(zero.result.soft_gradient_kpa_m).toBe(0);
+    expect(zero.warnings).toEqual(base.warnings);
+  });
+
   test.each([
     ['a crust weaker than the soft clay', { su_crust_kpa: 10 }, /crust must be stronger than the soft clay/],
     ['a soft-clay bottom above the crust base', { soft_bottom_m: 2 }, /soft_bottom_m: must lie below the crust base/],
     ['a depth grid, which this tool does not take', { depths_m: [1, 10] }, /unknown field/],
+    ['a negative soft-clay gradient', { soft_gradient_kpa_m: -1 }, /soft_gradient_kpa_m: must be at least 0/],
   ])('%s is refused', (_, change, message) => {
     const reply = run({ ...tool.example, ...change });
     expect(reply.isError).toBe(true);

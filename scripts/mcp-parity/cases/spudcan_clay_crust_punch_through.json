@@ -93,6 +93,11 @@
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "soft_gradient_kpa_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   }
  },
  "not_compared": "interface_depth_m and preload_kn (echoes of the inputs); warnings, assumptions and references (text the tool writes).",
@@ -161,6 +166,34 @@
     "crust_weight_kn_m3": 9,
     "soft_weight_kn_m3": 7,
     "preload_kn": 20000
+   }
+  },
+  {
+   "label": "Lee et al. (2015) Group II geometry with the soft-clay gradient 2 kPa/m (digitalmodel #7790), soft clay to 100 m: only the 6.34 factor runs",
+   "arguments": {
+    "diameter_m": 20,
+    "crust_thickness_m": 10,
+    "su_crust_kpa": 100,
+    "su_soft_kpa": 25,
+    "soft_bottom_m": 100,
+    "crust_weight_kn_m3": 5.88,
+    "soft_weight_kn_m3": 5.88,
+    "preload_kn": 100000,
+    "soft_gradient_kpa_m": 2
+   }
+  },
+  {
+   "label": "the example with a zero soft-clay gradient: the uniform screen",
+   "arguments": {
+    "diameter_m": 12,
+    "crust_thickness_m": 3,
+    "su_crust_kpa": 80,
+    "su_soft_kpa": 15,
+    "soft_bottom_m": 24,
+    "crust_weight_kn_m3": 7,
+    "soft_weight_kn_m3": 6,
+    "preload_kn": 30000,
+    "soft_gradient_kpa_m": 0
    }
   }
  ]

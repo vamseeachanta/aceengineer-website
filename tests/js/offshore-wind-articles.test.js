@@ -192,6 +192,20 @@ test('cathodic protection article marks the HAT area basis as assumed, not as a 
   assert.ok(body.includes('1,005.3 m²'));
 });
 
+test('cathodic protection article defines HAT as a predicted tide, not the highest sea level', () => {
+  // DNV-OS-J101 (2014) 3.5.1.1 guidance: HAT is the highest level predicted from astronomical
+  // conditions; 3.5.1.2: storm surge comes on top of it. Ref 3 must give those clauses.
+  const html = read(cp);
+  const body = text(article(html));
+  assert.doesNotMatch(body, /highest the sea reaches/);
+  assert.ok(body.includes('highest tide predicted from astronomical effects alone (storm surge can raise the sea above it)'));
+  const ref3 = text(html.match(/<li id="ref-3">[\s\S]*?<\/li>/)[0]);
+  for (const s of ['3.5.1.1 and 3.5.1.2, p. 58', '11.4.2.3, pp. 180 to 181']) assert.ok(ref3.includes(s), `ref 3 lacks: ${s}`);
+  const ref5 = text(html.match(/<li id="ref-5">[\s\S]*?<\/li>/)[0]);
+  assert.ok(ref5.includes('Tables 8-1, 8-2, 8-4, 8-6 and 8-8'));
+  assert.doesNotMatch(body, /HAT basis assumed, conservative/);
+});
+
 test('road map states the floating wind lever savings as Part 9 does', () => {
   // Part 9 tornado: a quarter off mooring, cables or development saves USD 1.8 to 3.2/MWh.
   assert.ok(text(read(lcoe)).includes('USD 1.8 to 3.2'));

@@ -12,19 +12,19 @@ const inputSchema = {
   additionalProperties: false,
   required: ['width_b_m', 'length_l_m', 'embedment_depth_m', 'condition', 'submerged_unit_weight_kn_m3', 'vertical_load_kn'],
   properties: {
-    width_b_m: { type: 'number', minimum: 0.1, maximum: 100, description: 'Shorter plan dimension B [m]' },
-    length_l_m: { type: 'number', minimum: 0.1, maximum: 100, description: 'Longer plan dimension L [m], at least B' },
-    embedment_depth_m: { type: 'number', minimum: 0, maximum: 20, description: 'Depth of the base below the seabed [m]. Use 0 for a mat on the surface' },
-    condition: { enum: ['undrained', 'drained'], description: 'undrained uses undrained_shear_strength_kpa. drained uses friction_angle_deg and effective_cohesion_kpa' },
-    submerged_unit_weight_kn_m3: { type: 'number', minimum: 1, maximum: 15, description: 'Submerged (effective) soil unit weight [kN/m3]' },
-    vertical_load_kn: { type: 'number', exclusiveMinimum: 0, maximum: 1000000, description: 'Vertical load V on the base [kN], downward' },
-    horizontal_load_kn: { type: 'number', minimum: 0, maximum: 1000000, description: 'Size of the horizontal load H at base level [kN]. Default 0' },
-    moment_knm: { type: 'number', minimum: -10000000, maximum: 10000000, description: 'Overturning moment at base level [kNm], including the moment of any horizontal load above the base. Default 0' },
-    eccentricity_axis: { enum: ['B', 'L'], description: 'Plan direction in which the moment displaces the vertical load. Default B' },
-    undrained_shear_strength_kpa: { type: 'number', minimum: 0.1, maximum: 1000, description: 'Undrained shear strength su [kPa], one value. Required for undrained' },
-    friction_angle_deg: { type: 'number', minimum: 1, maximum: 45, description: 'Effective friction angle of the soil [deg]. Required for drained' },
-    effective_cohesion_kpa: { type: 'number', minimum: 0, maximum: 500, description: "Effective cohesion c' [kPa], drained only. Default 0" },
-    interface_friction_angle_deg: { type: 'number', minimum: 1, maximum: 45, description: 'Friction angle between base and soil for sliding [deg], drained only, at most friction_angle_deg. Default friction_angle_deg' },
+    width_b_m: { type: 'number', minimum: 0.1, maximum: 100, description: '[m]' },
+    length_l_m: { type: 'number', minimum: 0.1, maximum: 100, description: '≥ B [m]' },
+    embedment_depth_m: { type: 'number', minimum: 0, maximum: 20, description: '[m]' },
+    condition: { enum: ['undrained', 'drained'], description: 'Undrained needs su, drained needs φ' },
+    submerged_unit_weight_kn_m3: { type: 'number', minimum: 1, maximum: 15, description: '[kN/m3]' },
+    vertical_load_kn: { type: 'number', exclusiveMinimum: 0, maximum: 1000000, description: 'Downward [kN]' },
+    horizontal_load_kn: { type: 'number', minimum: 0, maximum: 1000000, description: 'At base, default 0 [kN]' },
+    moment_knm: { type: 'number', minimum: -10000000, maximum: 10000000, description: 'At base, default 0 [kNm]' },
+    eccentricity_axis: { enum: ['B', 'L'], description: 'Default B' },
+    undrained_shear_strength_kpa: { type: 'number', minimum: 0.1, maximum: 1000, description: '[kPa]' },
+    friction_angle_deg: { type: 'number', minimum: 1, maximum: 45, description: '[deg]' },
+    effective_cohesion_kpa: { type: 'number', minimum: 0, maximum: 500, description: 'Drained, default 0 [kPa]' },
+    interface_friction_angle_deg: { type: 'number', minimum: 1, maximum: 45, description: 'Drained, max and default friction_angle_deg [deg]' },
   },
 };
 
@@ -76,7 +76,7 @@ const unitChecks = [
     field: 'vertical_load_kn / (width_b_m × length_l_m)', unit: 'kPa', low: 1, high: 1000,
     value: args => args.vertical_load_kn / (args.width_b_m * args.length_l_m),
     basis: '1 kPa is the weight of 13 mm of steel plate, and 1,000 kPa is above what seabed soils carry under a mat',
-    hint: 'vertical_load_kn is in kN: a load in N must be divided by 1000 and in MN multiplied by 1000.',
+    hint: 'vertical_load_kn is in kN: a load in N must be divided by 1000, in MN multiplied by 1000 and in tonnes-force multiplied by 9.81.',
   },
   {
     field: 'undrained_shear_strength_kpa', unit: 'kPa', low: 0.5, high: 500,
@@ -183,13 +183,7 @@ function compute(args) {
 module.exports = {
   name: 'mudmat_bearing_capacity',
   title: 'Mudmat bearing capacity and sliding (Brinch Hansen)',
-  description:
-    'Screen the ultimate, unfactored bearing capacity of a rectangular mudmat under vertical load, horizontal load and moment with the Brinch Hansen (1970) '
-    + 'factors and an effective area, for undrained or drained soil. Returns vertical and sliding capacity in kN, both utilisations, the governing check and '
-    + 'the factors used. No safety factor is applied. Layered soil, skirts and settlement are not covered. '
-    + 'Supply plan dimensions and embedment in m, submerged soil unit weight in kN/m3, loads in kN and kNm, and shear '
-    + 'strength in kPa or friction angle in degrees. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Brinch Hansen (1970) unfactored bearing and sliding (kN). Rectangle, one layer, no skirts or settlement.',
   inputSchema,
   crossCheck,
   compute,
@@ -205,9 +199,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'Brinch Hansen mudmat bearing capacity and sliding resistance',
-    },
     label: {
       text: 'mudmat bearing capacity',
       intro: 'estimate mudmat bearing capacity',

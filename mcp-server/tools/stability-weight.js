@@ -1,7 +1,7 @@
 'use strict';
 
 // Port of digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin.
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, digitalmodelExample } = require('./common');
 const { atMost, below, exceeds } = require('../limits');
 const { otherReading, readAs } = require('../unit-check');
 
@@ -13,25 +13,24 @@ const inputSchema = {
   properties: {
     submerged_weight_n_per_m: {
       type: 'number', exclusiveMinimum: 0, maximum: MAX_FORCE_N_PER_M,
-      description: 'Supplied net downward submerged pipe weight per metre, in newtons [N/m], not kN/m or kg/m. 0.68 kN/m is 680',
+      description: '[N/m]',
     },
     horizontal_peak_n_per_m: {
       type: 'number', minimum: 0, maximum: MAX_FORCE_N_PER_M,
-      description: 'Horizontal peak force H for the extreme cycle per metre of pipe, in newtons [N/m], not kN/m, including inertia',
+      description: 'Include inertia [N/m]',
     },
     lift_peak_n_per_m: {
       type: 'number', minimum: 0, maximum: MAX_FORCE_N_PER_M,
-      description: 'Upward lift peak L for the same extreme cycle per metre of pipe, in newtons [N/m], not kN/m',
+      description: 'Upward [N/m]',
     },
-    mu_soil: { type: 'number', exclusiveMinimum: 0, maximum: 2, description: 'Pipe-soil friction coefficient μ [dimensionless]' },
-    gamma_sc: { type: 'number', exclusiveMinimum: 0, maximum: 10, description: 'Selected safety factor γ for this case [dimensionless]' },
+    mu_soil: { type: 'number', exclusiveMinimum: 0, maximum: 2, description: 'Friction [dimensionless]' },
+    gamma_sc: { type: 'number', exclusiveMinimum: 0, maximum: 10, description: 'Safety factor [dimensionless]' },
     passive_resistance_n_per_m: {
       type: 'number', minimum: 0, maximum: MAX_FORCE_N_PER_M,
-      description: 'Fixed passive soil resistance R per metre of pipe, in newtons [N/m], not kN/m. Omit for zero credit. A positive value requires passive_resistance_basis',
+      description: 'Default 0. Positive needs basis [N/m]',
     },
     passive_resistance_basis: {
       enum: ['initial_penetration', 'prior_loading'],
-      description: 'Source of positive passive resistance before the extreme cycle',
     },
   },
 };
@@ -148,7 +147,7 @@ function compute(args) {
     citations: [{
       code_id: 'dnv-rp-f109', publisher: 'DNV', revision: '2010-10, amended 2011-11', section: '3.6.2, equations (3.38) and (3.39)',
       note: 'Design criterion checked against the October 2010 edition as amended in November 2011. Later editions were not checked.',
-    }],
+    }, digitalmodelExample('stability_weight')],
     assumptions: [
       'Use extreme-cycle peaks, including inertia in H. Supply μ and the applicable safety factor γ explicitly.',
       'Passive resistance is zero unless qualified by initial penetration or prior loading. Use zero on rock. '
@@ -166,12 +165,7 @@ function compute(args) {
 module.exports = {
   name: 'stability_weight',
   title: 'Required submerged weight for static stability (DNV-RP-F109)',
-  description:
-    'Screen DNV-RP-F109 §3.6.2 absolute static stability using extreme-cycle peaks, friction and a safety factor. '
-    + 'Returns required submerged weight and margin in N/m, governing check and both utilisations. '
-    + 'Supply the submerged weight and the peak horizontal and lift forces in N/m, the pipe-soil friction coefficient '
-    + 'and the safety factor. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'DNV-RP-F109 §3.6.2 static stability, required weight and margin (N/m) from extreme-cycle peaks.',
   inputSchema,
   crossCheck,
   compute,
@@ -189,10 +183,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 10,
-    instructions: {
-      rank: 13,
-      text: 'required submerged weight for static stability',
-    },
     label: {
       rank: 13,
       text: 'stability',

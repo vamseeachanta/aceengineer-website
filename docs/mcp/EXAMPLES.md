@@ -1,4 +1,4 @@
-# Worked examples for the AceEngineer MCP tools
+# Worked examples for Deckhand
 
 One worked example for each tool: a prompt to type, the `tools/call` arguments the assistant should send, and the result the server returns. Install the server first with [INSTALL.md](INSTALL.md).
 
@@ -16,7 +16,7 @@ When an input is outside the ordinary range for its quantity, the reply opens wi
 
 Some values outside the ordinary range can be real: small fatigue stresses, a slack mooring line, a flat sling leg or a low pressure. The warning is then a question, such as "Is the list in ksi?", and gives the result for both readings. A pass that holds in both readings is not withheld.
 
-When an input is refused and a pipe dimension, a sling angle or a mooring length is also outside its ordinary range, the refusal names its unit.
+When an input is refused, the refusal names the input, the value received with its unit, what is allowed and the next step. When a pipe dimension, a sling angle or a mooring length is also outside its ordinary range, the refusal names the likely unit slip and its conversion.
 
 Some checks compare inputs with each other, because a value in the wrong unit can still have an ordinary size:
 
@@ -68,6 +68,8 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `slay_strain` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
 | `pipe_wall_thickness` | ASME B31.1, B31.3, B31.4 and B31.8, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `berthing_energy` | PIANC WG33, 2002 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `riser_viv_screen` | DNV-RP-C205, 2010-10; DNV-RP-F105, 2017; DNV-RP-C203, 2011-10 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `riser_top_tension` | ABS Guidance Notes on Drilling Riser Analysis, 2017; API RP 16Q, 1993 | The edition was not established. Do not cite a clause from this result without checking it. |
 
 Table: `method.edition_basis` by tool on 19 Dec 2026. An edition named in `citations` records the clause numbering the tool uses. It does not show that a later edition gives the same clause or value.
 

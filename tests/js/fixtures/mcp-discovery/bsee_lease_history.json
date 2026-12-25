@@ -1,0 +1,11 @@
+{
+  "guidance": ["BOEM","100 rows including holdings","through retrieval","No title opinion"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false},
+    "$.lease": {"type":"string","maxLength":12,"pattern":"^([Oo][Cc][Ss][- ]?)?[A-Za-z]? ?[0-9]{1,6}$"},
+    "$.area": {"type":"string","maxLength":2,"pattern":"^[A-Za-z]{2}$"},
+    "$.block": {"type":"integer","minimum":1,"maximum":9999},
+    "$.as_of": {"type":"string","maxLength":10,"pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "$.first_row": {"type":"integer","minimum":1,"maximum":5000,"statedDefault":1}
+  }
+}

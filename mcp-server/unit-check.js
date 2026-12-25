@@ -178,7 +178,7 @@ function refusalAdvice(tool, args) {
         + `${rangeText(check)}. ${check.rule === true ? check.hint : check.rule}`;
     } catch { return null; }
   }).filter(Boolean);
-  return advice.length ? `. ${advice.join(' ')}` : '';
+  return advice.length ? ` ${advice.join(' ')}` : '';
 }
 
 /** The outcome of tool.compute with unit warnings first and any passing verdict withheld. */
@@ -229,6 +229,14 @@ const SMTS_MPA = {
   basis: 'API 5L Grade A25 is 310 MPa and the strongest 150 ksi casing is about 1100 MPa',
   hint: 'A strength in ksi must be multiplied by 6.895.',
 };
+// The schema refuses a modulus outside 100,000 to 300,000 MPa, where a value in ksi (about 30,000) or GPa (about 200) falls;
+// the rule then names the unit. The range equals the schema, so an accepted value carries no warning.
+const STEEL_MODULUS_MPA = {
+  field: 'youngs_modulus_mpa', unit: 'MPa', low: 100000, high: 300000,
+  basis: 'carbon steels have a modulus of about 200,000 to 210,000 MPa',
+  hint: 'A modulus in ksi must be multiplied by 6.895 and in GPa by 1000.',
+  rule: true,
+};
 const internalPressure = field => ({
   field, unit: 'MPa', low: 0.1, high: 140,
   basis: '0.1 MPa is 1 bar and the 20 ksi class of high-pressure equipment is 138 MPa',
@@ -256,5 +264,5 @@ const WATER_DENSITY = {
 
 module.exports = {
   CHECK_UNITS, WITHHELD_WARNING, unitWarnings, applyUnitCheck, refusalAdvice, declaredUnit, short, resultFor, passesWith, MPA_PER_KSI, pressureInKsi,
-  PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, WATER_DEPTH, WATER_DENSITY, otherReading, readAs, kilometreNote, internalPressure, externalPressure,
+  PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, STEEL_MODULUS_MPA, WATER_DEPTH, WATER_DENSITY, otherReading, readAs, kilometreNote, internalPressure, externalPressure,
 };

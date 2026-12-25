@@ -4,7 +4,7 @@
 // dnv_maop, in the Section 5 burst form of digitalmodel PR #5088 (issue #4636 item 1).
 // Safety class resistance factors, alpha_U and alpha_spt are the digitalmodel module constants.
 // The system pressure test in class low is digitalmodel dnv_containment_resistance_factor.
-const { SITE, RefusedInput, followsEdition } = require('./common');
+const { SITE, RefusedInput, followsEdition, listSchema } = require('./common');
 const { atMost, below } = require('../limits');
 const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure, pressureInKsi } = require('../unit-check');
 const { CODE_VALUES_SCHEMA, CANNOT_REPRESENT, suppliedValues } = require('../code-values');
@@ -21,23 +21,23 @@ const inputSchema = {
   additionalProperties: false,
   required: ['outside_diameter_m', 'wall_thickness_m', 'smys_mpa', 'smts_mpa', 'safety_class'],
   properties: {
-    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: 'Steel pipe nominal outside diameter D [m]' },
-    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 'Nominal wall thickness t [m], less than half D' },
-    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'Specified minimum yield strength [MPa]' },
-    smts_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'Specified minimum tensile strength [MPa], at least SMYS' },
-    safety_class: { enum: ['low', 'normal', 'high'], description: 'Safety class: gamma_SC = 1.046, 1.138 or 1.308. In class low the system pressure test raises 1.046 to 1.07738' },
+    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: '[m]' },
+    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 't < D/2 [m]' },
+    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '[MPa]' },
+    smts_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '≥ SMYS [MPa]' },
+    safety_class: { enum: ['low', 'normal', 'high'], description: 'Factors 1.046, 1.138, 1.308. Low test governs at 1.07738.' },
     fabrication_tolerance_pct: {
       type: 'number', minimum: 0, maximum: 50,
-      description: 'Negative fabrication tolerance [% of nominal wall]. Default 0',
+      description: 'Negative, default 0 [% of nominal wall]',
     },
-    corrosion_allowance_m: { type: 'number', minimum: 0, maximum: 0.05, description: 'Corrosion allowance [m]. Default 0' },
+    corrosion_allowance_m: { type: 'number', minimum: 0, maximum: 0.05, description: 'Default 0 [m]' },
     temperature_derating_mpa: {
       type: 'number', minimum: 0, maximum: 500,
-      description: 'Temperature de-rating subtracted from SMYS and SMTS [MPa]. Default 0',
+      description: 'Both strengths, default 0 [MPa]',
     },
     design_pressure_mpa: {
       type: 'number', minimum: 0, maximum: 200,
-      description: 'Optional design pressure p_d [MPa]. When given, the result adds p_d / MAOP and whether p_d <= MAOP',
+      description: '[MPa]',
     },
     code_values: CODE_VALUES_SCHEMA,
   },
@@ -132,6 +132,8 @@ function compute(args) {
     }],
     assumptions: [
       'MAOP credits no external pressure: it is the internal pressure at which gamma_inc p_d equals p_b / (gamma_m k) with p_e = 0.',
+      `resistance_factor is k. MAOP is burst_resistance_mpa divided by gamma_inc gamma_m k = ${code.gamma_inc} × ${code.gamma_m} × `
+        + `${Number(resistanceFactor.toPrecision(6))} = ${Number((code.gamma_inc * code.gamma_m * resistanceFactor).toPrecision(6))}, not by resistance_factor alone.`,
       'alpha_U = 0.96 applies to both SMYS and SMTS. The factors are the digitalmodel module constants.',
       'The 3 % for the system pressure test is the minimum increase stated for the low class. The material strength factor of 1.00 that the '
         + 'edition allows for the test itself is not credited. A system test that was waived or held at a lower pressure needs its own check.',
@@ -189,18 +191,9 @@ const codeValues = {
 module.exports = {
   name: 'pipe_pressure_containment_dnv',
   title: 'Pipe pressure containment (DNV-ST-F101)',
-  description:
-    'Screen the pressure containment of steel pipe using the digitalmodel implementation of DNV-ST-F101 Section 5. '
-    + 'Returns burst resistance p_b(t1) in MPa after fabrication tolerance, corrosion allowance and temperature de-rating, '
-    + 'and MAOP = p_b / (gamma_inc gamma_m gamma_SC) for the low, normal or high safety class. In the low class MAOP includes the '
-    + 'system pressure test, which governs. With a design pressure, '
-    + 'also returns p_d / MAOP. No external pressure is credited. Compare with pipe_burst (API RP 1111) for the same pipe. '
-    + 'Supply diameter, wall thickness and any corrosion allowance in m, strengths and pressure in MPa, and the '
-    + 'safety class. '
-    + 'For an edition we do not have, call code_values_needed and give code_values. '
-    + 'Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'DNV-ST-F101 Section 5 burst resistance and MAOP (MPa) by safety class. No external pressure credit. See code_values_needed.',
   inputSchema,
+  listSchema: listSchema(inputSchema, { id: CODE_VALUES_SCHEMA.properties.standard }),
   crossCheck,
   compute,
   unitChecks,
@@ -222,9 +215,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'DNV-ST-F101 burst resistance and MAOP for pressure containment',
-    },
     label: {
       text: 'DNV pressure containment',
       intro: 'check DNV pressure containment',

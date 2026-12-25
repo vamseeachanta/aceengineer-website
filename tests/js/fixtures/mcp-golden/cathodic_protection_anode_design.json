@@ -299,7 +299,7 @@
     "anode_equivalent_radius_m": 0.05,
     "anode_utilisation_factor": 0.9
    },
-   "refused": "Input refused. anode_net_mass_kg is more aluminium alloy than the anode dimensions hold"
+   "refused": "Input refused. anode_net_mass_kg is more aluminium alloy than the anode dimensions hold. Check the mass (kg, not lb) and the dimensions (m, not mm or inches). Received: anode_net_mass_kg 500 kg."
   }
  ]
 }

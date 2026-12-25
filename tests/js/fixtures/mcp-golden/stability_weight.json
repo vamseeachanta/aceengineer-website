@@ -277,7 +277,7 @@
     "gamma_sc": 1.25,
     "passive_resistance_n_per_m": 50
    },
-   "refused": "Input refused. positive passive_resistance_n_per_m requires passive_resistance_basis of initial_penetration or prior_loading"
+   "refused": "Input refused. positive passive_resistance_n_per_m requires passive_resistance_basis of initial_penetration or prior_loading. Received: passive_resistance_n_per_m 50 N/m. Correct the inputs named above and call again."
   }
  ]
 }

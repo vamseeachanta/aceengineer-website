@@ -102,7 +102,7 @@
     "drag_coefficient": 1,
     "roughness_ratio": 0.001
    },
-   "refused": "Input refused. give exactly one of drag_coefficient and roughness_ratio"
+   "refused": "Input refused. give exactly one of drag_coefficient and roughness_ratio. Received: drag_coefficient 1; roughness_ratio 0.001."
   }
  ]
 }

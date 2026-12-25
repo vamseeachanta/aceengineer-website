@@ -18,6 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
+const { isDeepStrictEqual } = require('node:util');
 const { resultDigest, recordDigest, toolVersion } = require('../mcp-server/digest');
 
 const DECISIONS = ['accepted', 'changed', 'rejected'];
@@ -39,10 +40,21 @@ function readEnvelope(text) {
   let value;
   try {
     value = JSON.parse(text.replace(/^\uFEFF/, ''));
+    if (value?.error || value?.isError || value?.result?.isError) {
+      throw new CheckError('The tool refused the call or returned an error. Save a successful reply.');
+    }
     if (isObject(value) && isObject(value.result) && Array.isArray(value.result.content)) value = value.result;
-    if (isObject(value) && isObject(value.structuredContent)) value = value.structuredContent;
-    else if (isObject(value) && Array.isArray(value.content) && value.content[0]) value = JSON.parse(value.content[0].text);
-  } catch {
+    // A result saved by the local server with --results-dir (mcp-server/local.js).
+    else if (isObject(value) && value.format === 'aceengineer-mcp-local-result/1' && isObject(value.result)) value = value.result;
+    if (isObject(value) && isObject(value.structuredContent)) {
+      const copy = value.content?.[0]?.text;
+      if (copy !== undefined && !isDeepStrictEqual(JSON.parse(copy), value.structuredContent)) {
+        throw new CheckError('The text and structured copies of the tool result differ.');
+      }
+      value = value.structuredContent;
+    } else if (isObject(value) && Array.isArray(value.content) && value.content[0]) value = JSON.parse(value.content[0].text);
+  } catch (error) {
+    if (error instanceof CheckError) throw error;
     throw new CheckError('The file does not hold a JSON tool result.');
   }
   if (!isObject(value) || !isObject(value.result) || !isObject(value.review)
@@ -277,7 +289,7 @@ function ask(question) {
   });
 }
 
-module.exports = { main, verifyRecord, readEnvelope };
+module.exports = { main, verifyRecord, readEnvelope, provisionalProblem };
 
 if (require.main === module) {
   main(process.argv.slice(2), {

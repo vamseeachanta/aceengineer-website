@@ -140,10 +140,40 @@ def lease_holder_cases(repo):
     }
 
 
+def cash_flow_value(a):
+    import numpy as np
+    from worldenergydata.common.finance import internal_rates_of_return, select_internal_rate
+    from worldenergydata.fdas.core.financial import calculate_npv, payback_analysis
+
+    flows = np.asarray(a["cash_flows"], dtype=float)
+    rate = a["discount_rate_percent"] / 100.0
+    monthly = a["period"] == "monthly"
+    rates = internal_rates_of_return(flows)
+    try:
+        irr = select_internal_rate(rates)[0]
+    except ValueError:
+        irr = None
+    pb = payback_analysis(flows, a["period"])
+    reached = pb.status == "reached"
+    return {
+        "npv": calculate_npv(flows, rate, a["period"]),
+        "discount_rate_per_period": (1.0 + rate) ** (1 / 12) - 1.0 if monthly else rate,
+        "irr_per_period": irr,
+        "irr_annual": None if irr is None else ((1.0 + irr) ** 12 - 1.0 if monthly else irr),
+        "rates_per_period": rates,
+        "payback_status": pb.status,
+        # The Node tool gives no period count for a payback not reached (Python: len(flows), inf).
+        "payback_periods": pb.periods if reached else None,
+        "payback_years": pb.years if reached else None,
+        "payback_falls_below_zero_again_at": pb.falls_below_zero_again_at if reached else None,
+    }
+
+
 ADAPTERS = {
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,
     "cost_scope_crosscheck": cost_scope_crosscheck,
+    "cash_flow_value": cash_flow_value,
 }
 
 

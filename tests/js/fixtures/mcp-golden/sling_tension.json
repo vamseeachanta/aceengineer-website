@@ -86,7 +86,7 @@
     "load_kn": 80,
     "angle_from_vertical_deg": 90
    },
-   "refused": "Input refused. angle_from_vertical_deg: must be less than 90. Check the reference line of angle_from_vertical_deg: it is read in degrees from vertical and is ordinarily 0 to 45 degrees from vertical. An angle from horizontal must be subtracted from 90."
+   "refused": "Input refused. angle_from_vertical_deg: must be less than 90 degrees, received 90 degrees. Enter a value at least 0 and less than 90 degrees. Check the reference line of angle_from_vertical_deg: it is read in degrees from vertical and is ordinarily 0 to 45 degrees from vertical. An angle from horizontal must be subtracted from 90."
   }
  ]
 }

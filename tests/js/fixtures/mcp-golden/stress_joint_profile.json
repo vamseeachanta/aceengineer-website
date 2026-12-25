@@ -1,0 +1,136 @@
+{
+ "tool": "stress_joint_profile",
+ "review_basis": "Generated 2026-12-25 from the tool; the three cases are the linear-joint golden cases 1 to 3 of digitalmodel issue #7829 (workbook formulas with synthetic inputs, reproduced there by an independent plain-Python march), converted to m, kN and GPa. Every issue value (K_inf, K_sj, theta_fj, phi_0, M_0, M(z=L), phi(z=L), z_N) is matched within relative 1e-6, 2e-6 on rotations (tests/js/mcp-tool-stress-joint-profile.test.js), and every compared result value equals digitalmodel main riser.flex_joint_profile.stress_joint_profile (scripts/mcp-parity/adapters/stress_joint_profile.py). Case 1: K_sj 117.417558 kNm/deg, theta_fj 4.778979 deg, M_0 143.369357 kNm.",
+ "cases": [
+  {
+   "label": "digitalmodel#7829 golden case 1: 254 x 20 mm pipe, linear taper, 30 kNm/deg joint, 6 deg (the tool example)",
+   "arguments": {
+    "od_m": 0.254,
+    "wt_m": 0.02,
+    "wt_top_m": 0.035,
+    "l1_m": 0.3,
+    "l_m": 3,
+    "taper_k_per_m": 0,
+    "e_gpa": 207,
+    "tension_kn": 1500,
+    "k_fj_knm_deg": 30,
+    "theta_deg": 6
+   },
+   "outcome": {
+    "result": {
+     "k_sj_knm_deg": 117.41755830450221,
+     "k_inf_knm_deg": 97.91684706713585,
+     "theta_fj_deg": 4.778978555402494,
+     "phi_0_deg": 1.2210214445975063,
+     "m_0_knm": 143.3693566620752,
+     "m_l_knm": 67.98058537740492,
+     "phi_l_deg": 0.6942841921807277,
+     "v_0_kn": 31.963847132327107,
+     "phi_n_deg": 0.04689065914786682,
+     "z_n_m": 13.080000000000037,
+     "nodes": 306,
+     "residual_deg": 1.2722218725854067e-14
+    },
+    "warnings": [
+     "A non-linear joint (secant stiffness against rotation) is not handled here; give the secant stiffness at the design rotation."
+    ],
+    "references": [
+     "Semi-infinite beam under axial tension, K = sqrt(E I T): beam-column theory (for example Timoshenko, Strength of Materials); edition and section not established",
+     "digitalmodel riser.flex_joint_profile (#7829): workbook port, golden cases reproduced to 1e-6"
+    ]
+   }
+  },
+  {
+   "label": "digitalmodel#7829 golden case 2: 324 x 25 mm pipe, parabolic taper k = 1e-6 1/mm, 50 kNm/deg joint, 8 deg",
+   "arguments": {
+    "od_m": 0.324,
+    "wt_m": 0.025,
+    "wt_top_m": 0.045,
+    "l1_m": 0.5,
+    "l_m": 4,
+    "taper_k_per_m": 0.001,
+    "e_gpa": 207,
+    "tension_kn": 2500,
+    "k_fj_knm_deg": 50,
+    "theta_deg": 8
+   },
+   "outcome": {
+    "result": {
+     "k_sj_knm_deg": 243.99147637502918,
+     "k_inf_knm_deg": 204.10425709622623,
+     "theta_fj_deg": 6.639416336377925,
+     "phi_0_deg": 1.3605836636220745,
+     "m_0_knm": 331.970816818896,
+     "m_l_knm": 148.68674659421703,
+     "phi_l_deg": 0.7284980245809847,
+     "v_0_kn": 59.36108233778602,
+     "phi_n_deg": 0.10457228439230502,
+     "z_n_m": 13.080000000000037,
+     "nodes": 306,
+     "residual_deg": 4.770832022195275e-15
+    },
+    "warnings": [
+     "A non-linear joint (secant stiffness against rotation) is not handled here; give the secant stiffness at the design rotation."
+    ],
+    "references": [
+     "Semi-infinite beam under axial tension, K = sqrt(E I T): beam-column theory (for example Timoshenko, Strength of Materials); edition and section not established",
+     "digitalmodel riser.flex_joint_profile (#7829): workbook port, golden cases reproduced to 1e-6"
+    ]
+   }
+  },
+  {
+   "label": "digitalmodel#7829 golden case 3: near-rigid joint (1e6 kNm/deg), stress joint built in, 2 deg",
+   "arguments": {
+    "od_m": 0.254,
+    "wt_m": 0.022,
+    "wt_top_m": 0.04,
+    "l1_m": 0.4,
+    "l_m": 2.5,
+    "taper_k_per_m": 0,
+    "e_gpa": 207,
+    "tension_kn": 2000,
+    "k_fj_knm_deg": 1000000,
+    "theta_deg": 2
+   },
+   "outcome": {
+    "result": {
+     "k_sj_knm_deg": 142.3328522099676,
+     "k_inf_knm_deg": 117.16414254369076,
+     "theta_fj_deg": 0.0002846251929025187,
+     "phi_0_deg": 1.9997153748070975,
+     "m_0_knm": 284.62519290441855,
+     "m_l_knm": 142.94700213321786,
+     "phi_l_deg": 1.2201042783707257,
+     "v_0_kn": 69.78906416295257,
+     "phi_n_deg": 0.05248851767745682,
+     "z_n_m": 13.060000000000038,
+     "nodes": 306,
+     "residual_deg": 1.987846675914698e-15
+    },
+    "warnings": [
+     "A non-linear joint (secant stiffness against rotation) is not handled here; give the secant stiffness at the design rotation."
+    ],
+    "references": [
+     "Semi-infinite beam under axial tension, K = sqrt(E I T): beam-column theory (for example Timoshenko, Strength of Materials); edition and section not established",
+     "digitalmodel riser.flex_joint_profile (#7829): workbook port, golden cases reproduced to 1e-6"
+    ]
+   }
+  },
+  {
+   "label": "refused: a parabolic taper steeper than (t_top - t)/(L - L1)^2, so the wall is not monotonic",
+   "arguments": {
+    "od_m": 0.254,
+    "wt_m": 0.02,
+    "wt_top_m": 0.035,
+    "l1_m": 0.3,
+    "l_m": 3,
+    "taper_k_per_m": 0.003,
+    "e_gpa": 207,
+    "tension_kn": 1500,
+    "k_fj_knm_deg": 30,
+    "theta_deg": 6
+   },
+   "refused": "Input refused. taper_k_per_m: must be at most (wt_top_m - wt_m)/(l_m - l1_m)^2 = 0.00205761 1/m, received 0.003. Received: wt_m 0.02 m; wt_top_m 0.035 m; l1_m 0.3 m; l_m 3 m; taper_k_per_m 0.003 1/m. Correct the inputs named above and call again."
+  }
+ ]
+}

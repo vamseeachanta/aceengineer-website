@@ -1,0 +1,18 @@
+{
+  "guidance": ["stress joint","Shooting solve","linear joint"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["od_m","wt_m","wt_top_m","l1_m","l_m","taper_k_per_m","e_gpa","tension_kn","k_fj_knm_deg","theta_deg"]},
+    "$.od_m": {"type":"number","exclusiveMinimum":0,"maximum":2,"unit":"m"},
+    "$.wt_m": {"type":"number","exclusiveMinimum":0,"maximum":0.2,"unit":"m"},
+    "$.wt_top_m": {"type":"number","exclusiveMinimum":0,"maximum":0.3,"unit":"m"},
+    "$.l1_m": {"type":"number","exclusiveMinimum":0,"maximum":50,"unit":"m"},
+    "$.l_m": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"m"},
+    "$.taper_k_per_m": {"type":"number","minimum":0,"maximum":1,"unit":"1/m"},
+    "$.e_gpa": {"type":"number","exclusiveMinimum":0,"maximum":1000,"unit":"GPa"},
+    "$.tension_kn": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"kN"},
+    "$.k_fj_knm_deg": {"type":"number","exclusiveMinimum":0,"maximum":1000000000,"unit":"kN.m/deg"},
+    "$.theta_deg": {"type":"number","exclusiveMinimum":0,"maximum":30,"unit":"deg"},
+    "$.steps_m": {"type":"array","minItems":3,"maxItems":3,"unit":"m","statedDefault":0.025},
+    "$.steps_m[]": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"m"}
+  }
+}

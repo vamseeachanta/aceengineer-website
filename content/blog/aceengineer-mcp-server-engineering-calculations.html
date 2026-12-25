@@ -6,12 +6,12 @@ rootPath: "../"
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Connect the AceEngineer MCP server to your assistant. Check sling tension, pipe burst pressure, weld fatigue life and Gulf lease ownership by hand.">
+    <meta name="description" content="Connect the Deckhand MCP server to your assistant. Check sling tension, pipe burst pressure, weld fatigue life and Gulf lease ownership by hand.">
     <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
 
     <!-- Open Graph meta tags -->
     <meta property="og:title" content="How to use our engineering tools in Claude, ChatGPT and Codex">
-    <meta property="og:description" content="Connect the AceEngineer MCP server to your assistant. Check sling tension, pipe burst pressure, weld fatigue life and Gulf lease ownership by hand.">
+    <meta property="og:description" content="Connect the Deckhand MCP server to your assistant. Check sling tension, pipe burst pressure, weld fatigue life and Gulf lease ownership by hand.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://www.aceengineer.com/blog/aceengineer-mcp-server-engineering-calculations.html">
     <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
@@ -19,7 +19,7 @@ rootPath: "../"
     <!-- Twitter Card meta tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="How to use our engineering tools in Claude, ChatGPT and Codex">
-    <meta name="twitter:description" content="Connect the AceEngineer MCP server to your assistant. Check sling tension, pipe burst pressure, weld fatigue life and Gulf lease ownership by hand.">
+    <meta name="twitter:description" content="Connect the Deckhand MCP server to your assistant. Check sling tension, pipe burst pressure, weld fatigue life and Gulf lease ownership by hand.">
 
     <title>How to use our engineering tools in Claude, ChatGPT and Codex | AceEngineer</title>
 
@@ -31,7 +31,7 @@ rootPath: "../"
     "@type": "BlogPosting",
     "@id": "https://www.aceengineer.com/blog/aceengineer-mcp-server-engineering-calculations.html#article",
     "headline": "How to use our engineering tools in Claude, ChatGPT and Codex",
-    "description": "Connect the AceEngineer MCP server to your assistant. Check sling tension, pipe burst pressure, weld fatigue life and Gulf lease ownership by hand.",
+    "description": "Connect the Deckhand MCP server to your assistant. Check sling tension, pipe burst pressure, weld fatigue life and Gulf lease ownership by hand.",
     "author": {
         "@type": "Person",
         "name": "Vamsee Achanta",
@@ -127,7 +127,7 @@ rootPath: "../"
 </div>
 </header>
 
-<p class="intro">Ask your assistant to calculate sling tension, check a pipe wall or look up who held a Gulf lease on a given date. Connect it to the AceEngineer server at <code>https://www.aceengineer.com/api/mcp</code> (free, no sign-in).</p>
+<p class="intro">Ask your assistant to calculate sling tension, check a pipe wall or look up who held a Gulf lease on a given date. Connect it to Deckhand, our MCP server at <code>https://www.aceengineer.com/api/mcp</code> (free, no sign-in).</p>
 
 <section aria-labelledby="setup">
 <h2 id="setup">Connect your assistant</h2>
@@ -137,15 +137,15 @@ rootPath: "../"
 
 <h3 id="claude">Claude on the web and Claude Desktop</h3>
 <ol>
-<li>Open <a href="https://claude.ai/customize/connectors">Connectors</a> in your Claude account. On Team or Enterprise, ask an owner to add AceEngineer for the organization, then go to step 3.</li>
-<li>Choose <strong>Add</strong>, then <strong>Add custom connector</strong>. Paste the server address above. Enter <strong>AceEngineer</strong> when asked for a name. Choose <strong>Continue</strong>, then <strong>No sign-in</strong> and <strong>Add</strong>.</li>
-<li>Select <strong>Connect</strong> if shown. In a chat, open <strong>+</strong> and turn on AceEngineer under <strong>Connectors</strong> or <strong>Plugins</strong>. The same account works on <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">web and desktop</a>.</li>
+<li>Open <a href="https://claude.ai/customize/connectors">Connectors</a> in your Claude account. On Team or Enterprise, ask an owner to add Deckhand for the organization, then go to step 3.</li>
+<li>Choose <strong>Add</strong>, then <strong>Add custom connector</strong>. Paste the server address above. Enter <strong>Deckhand</strong> when asked for a name. Choose <strong>Continue</strong>, then <strong>No sign-in</strong> and <strong>Add</strong>.</li>
+<li>Select <strong>Connect</strong> if shown. In a chat, open <strong>+</strong> and turn on Deckhand under <strong>Connectors</strong> or <strong>Plugins</strong>. The same account works on <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">web and desktop</a>.</li>
 </ol>
 <p class="source"><a href="https://claude.com/docs/connectors/custom/add-unlisted">Claude connector guide</a></p>
 
 <h3 id="claude-code">Claude Code</h3>
 <ol>
-<li>Type <code>/mcp</code> in Claude Code. If AceEngineer is already connected through your Claude account, skip to the <a href="#test">test</a>.</li>
+<li>Type <code>/mcp</code> in Claude Code. If Deckhand is already connected through your Claude account, skip to the <a href="#test">test</a>.</li>
 <li>Otherwise run this line in a terminal to add it across your projects.
 <pre><code>claude mcp add <span>--scope user</span> <span>--transport http</span> aceengineer https://www.aceengineer.com/api/mcp</code></pre></li>
 <li>Run <code>claude mcp list</code> and check that <code>aceengineer</code> shows as connected.</li>
@@ -154,10 +154,10 @@ rootPath: "../"
 
 <h3 id="chatgpt">ChatGPT on the web</h3>
 <ol>
-<li>In a Business, Enterprise or Edu workspace, open <a href="https://chatgpt.com/plugins">Plugins</a>. An admin or owner can create the connection. Enterprise and Edu can also authorize individual members. If AceEngineer is already available, go to step 4.</li>
-<li>Select <strong>+</strong>, then <strong>Add custom MCP server</strong>. Name it <strong>AceEngineer</strong>. Paste the address under <strong>Connection</strong> and use no authentication.</li>
+<li>In a Business, Enterprise or Edu workspace, open <a href="https://chatgpt.com/plugins">Plugins</a>. An admin or owner can create the connection. Enterprise and Edu can also authorize individual members. If Deckhand is already available, go to step 4.</li>
+<li>Select <strong>+</strong>, then <strong>Add custom MCP server</strong>. Name it <strong>Deckhand</strong>. Paste the address under <strong>Connection</strong> and use no authentication.</li>
 <li>Read the risk notice. If you agree, tick the box and select <strong>Create as a plugin</strong>. Review the tools against the <a href="/mcp/#tools">server list</a>.</li>
-<li>Install the plugin. Start a new chat, type <code>@</code> and select <strong>AceEngineer</strong>.</li>
+<li>Install the plugin. Start a new chat, type <code>@</code> and select <strong>Deckhand</strong>.</li>
 </ol>
 <p class="source"><a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">ChatGPT connection guide</a></p>
 
@@ -173,22 +173,23 @@ rootPath: "../"
 <ol>
 <li>Run this command in a terminal to add the server for your user account.
 <pre><code>gemini mcp add <span>--scope user</span> <span>--transport http</span> aceengineer https://www.aceengineer.com/api/mcp</code></pre></li>
-<li>Run <code>gemini mcp list</code>. Look for <code>aceengineer</code> and a connected status. If it shows Disabled, start <code>gemini</code> in that folder, choose to trust the folder, and run the list again.</li>
+<li>Run <code>gemini mcp list</code>. Look for <code>aceengineer</code> and a connected status. MCP servers do not connect in an untrusted folder, so if it is not connected, start <code>gemini</code> in that folder, choose to trust the folder, and run the list again.</li>
 </ol>
-<p class="source"><a href="https://geminicli.com/docs/tools/mcp-server/">Gemini CLI server guide</a></p>
+<p>Google says Gemini CLI was replaced by Antigravity CLI on 18 June 2026 for unpaid-tier and Google One users.</p>
+<p class="source"><a href="https://geminicli.com/docs/tools/mcp-server/">Gemini CLI server guide</a> · <a href="https://geminicli.com/docs/cli/trusted-folders/">Trusted folders</a></p>
 </section>
 
 <section aria-labelledby="test">
 <h2 id="test">First test with two slings</h2>
 <p>Paste this request into the chat.</p>
-<blockquote><p>Using the AceEngineer tools, find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical.</p></blockquote>
+<blockquote><p>Using the Deckhand tools, find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical.</p></blockquote>
 <p>Look for a call to <code>sling_tension</code> and an answer of <strong>57.735 kN per leg</strong>. Each leg supports 50 kN vertically. Divide 50 by cos 30° to get the tension along the leg. The two horizontal forces cancel.</p>
 <p>Check the angle if your answer differs. Here each leg is 60° from horizontal. If you see only a calculation written by the assistant, ask it to show the tool name, inputs and reply. The call confirms the connection.</p>
 </section>
 
 <section aria-labelledby="examples">
 <h2 id="examples">Three worked examples</h2>
-<p>Keep AceEngineer selected. Each request below uses public or illustrative inputs. The replies are from the live server on 19 December 2026, with numbers rounded for display.</p>
+<p>Keep Deckhand selected. Each request below uses public or illustrative inputs. The replies are from the live server on 19 December 2026, with numbers rounded for display.</p>
 
 <h3>Pipeline wall burst pressure</h3>
 <blockquote><p>Find the unfactored burst pressure of a steel pipeline with an outside diameter of 0.32385 m and a wall thickness of 0.0127 m. The specified minimum yield strength is 448.16 MPa and the specified minimum tensile strength is 530.9 MPa.</p></blockquote>
@@ -208,7 +209,7 @@ rootPath: "../"
 <h3>Ownership of a Gulf lease on a past date</h3>
 <blockquote><p>Find the record owner of Gulf lease G28148 on 1 January 2010. Give the ownership share and the dates that support it.</p></blockquote>
 <p><code>bsee_lease_history</code> lists <strong>Hunt Oil Company, 100 %</strong>. The source is the <a href="https://www.data.boem.gov/Main/RawData.aspx">Bureau of Ocean Energy Management (BOEM) serial register</a>, retrieved on 19 December 2026.</p>
-<p><strong>Hand check.</strong> Find record 43122 in <code>mv_serreg_lease_owner_remarks.txt</code>. The holding began on 1 May 2006. The next assignment took effect on 1 February 2013. The requested date falls between them. Read the single holding under <code>holders_by_lease</code>. Two files report the same ownership event, so adding the shares across those rows would count it twice.</p>
+<p><strong>Hand check.</strong> In <code>mv_serreg_lease_owner_remarks.txt</code>, find the G28148 row for company number 00064 with an effective date of 5/1/2006. BOEM republishes the file in a different row order, so search by lease, company and date rather than by line number. The holding began on 1 May 2006. The next assignment took effect on 1 February 2013. The requested date falls between them. Read the single holding under <code>holders_by_lease</code>. Two files report the same ownership event, so adding the shares across those rows would count it twice.</p>
 </section>
 
 <section aria-labelledby="read">
@@ -229,8 +230,7 @@ rootPath: "../"
 <section aria-labelledby="privacy">
 <h2 id="privacy">Limits and data kept</h2>
 <p>The tools cannot approve a design. The sling calculation assumes a static, centered load and excludes sling capacity and dynamic effects. A lease lookup reports the published record and gives no title opinion.</p>
-<p>The AceEngineer server does not store your inputs. The <a href="/mcp/#privacy">server page</a> describes the logs.</p>
-<p>Calculations run on the server and the BSEE table ships with it. The application log records, for each tool call, the tool name, the access tier, the duration, whether it succeeded and a short keyed hash of the client network address that changes daily and cannot be turned back into the address. It does not record inputs, results or headers. A successful result includes a SHA-256 checksum of the inputs for reproducibility. The server keeps temporary rate-limit counters, and the hosting platform keeps its own request logs. Use public or non-confidential inputs.</p>
+<p>Deckhand does not store your inputs. Calculations run on the server and the BSEE table ships with it. The application log records, for each tool call, the tool name, the access tier, the duration, whether it succeeded and a short keyed hash of the client network address that changes daily and cannot be turned back into the address. It does not record inputs, results or headers. A successful result includes a SHA-256 checksum of the inputs for reproducibility. The server keeps temporary rate-limit counters, and the hosting platform keeps its own request logs. Use public or non-confidential inputs. The <a href="/mcp/#privacy">server page</a> gives the same terms.</p>
 </section>
 
 <section aria-labelledby="improve">

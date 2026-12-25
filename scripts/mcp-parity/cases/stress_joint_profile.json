@@ -1,0 +1,146 @@
+{
+ "tool": "stress_joint_profile",
+ "ported_from": [
+  "digitalmodel.riser.flex_joint_profile.stress_joint_profile"
+ ],
+ "outputs": {
+  "k_sj_knm_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same secant iteration in both engines, converged to 1e-9 deg; differences come from operation order only"
+  },
+  "k_inf_knm_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same secant iteration in both engines, converged to 1e-9 deg; differences come from operation order only"
+  },
+  "theta_fj_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same secant iteration in both engines, converged to 1e-9 deg; differences come from operation order only"
+  },
+  "phi_0_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same secant iteration in both engines, converged to 1e-9 deg; differences come from operation order only"
+  },
+  "m_0_knm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same secant iteration in both engines, converged to 1e-9 deg; differences come from operation order only"
+  },
+  "m_l_knm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same secant iteration in both engines, converged to 1e-9 deg; differences come from operation order only"
+  },
+  "phi_l_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same secant iteration in both engines, converged to 1e-9 deg; differences come from operation order only"
+  },
+  "v_0_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same secant iteration in both engines, converged to 1e-9 deg; differences come from operation order only"
+  },
+  "phi_n_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same secant iteration in both engines, converged to 1e-9 deg; differences come from operation order only"
+  },
+  "z_n_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same secant iteration in both engines, converged to 1e-9 deg; differences come from operation order only"
+  },
+  "nodes": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "a count: equal"
+  }
+ },
+ "not_compared": "residual_deg (the closure residual each engine reaches below 1e-9 deg); the inputs echoed by the envelope; warnings, assumptions, method and references (text the tool writes).",
+ "cases": [
+  {
+   "label": "digitalmodel#7829 golden case 1: 254 x 20 mm pipe, linear taper, 30 kNm/deg joint, 6 deg (the tool example)",
+   "arguments": {
+    "od_m": 0.254,
+    "wt_m": 0.02,
+    "wt_top_m": 0.035,
+    "l1_m": 0.3,
+    "l_m": 3,
+    "taper_k_per_m": 0,
+    "e_gpa": 207,
+    "tension_kn": 1500,
+    "k_fj_knm_deg": 30,
+    "theta_deg": 6
+   }
+  },
+  {
+   "label": "digitalmodel#7829 golden case 2: 324 x 25 mm pipe, parabolic taper k = 1e-6 1/mm, 50 kNm/deg joint, 8 deg",
+   "arguments": {
+    "od_m": 0.324,
+    "wt_m": 0.025,
+    "wt_top_m": 0.045,
+    "l1_m": 0.5,
+    "l_m": 4,
+    "taper_k_per_m": 0.001,
+    "e_gpa": 207,
+    "tension_kn": 2500,
+    "k_fj_knm_deg": 50,
+    "theta_deg": 8
+   }
+  },
+  {
+   "label": "digitalmodel#7829 golden case 3: near-rigid joint (1e6 kNm/deg), stress joint built in, 2 deg",
+   "arguments": {
+    "od_m": 0.254,
+    "wt_m": 0.022,
+    "wt_top_m": 0.04,
+    "l1_m": 0.4,
+    "l_m": 2.5,
+    "taper_k_per_m": 0,
+    "e_gpa": 207,
+    "tension_kn": 2000,
+    "k_fj_knm_deg": 1000000,
+    "theta_deg": 2
+   }
+  },
+  {
+   "label": "case 1 with a parabolic taper at its monotonic limit and shorter steps (0.02, 0.03, 0.05 m)",
+   "arguments": {
+    "od_m": 0.254,
+    "wt_m": 0.02,
+    "wt_top_m": 0.035,
+    "l1_m": 0.3,
+    "l_m": 3,
+    "taper_k_per_m": 0.002,
+    "e_gpa": 207,
+    "tension_kn": 1500,
+    "k_fj_knm_deg": 30,
+    "theta_deg": 6,
+    "steps_m": [
+     0.02,
+     0.03,
+     0.05
+    ]
+   }
+  },
+  {
+   "label": "invented 406 mm x 25 mm riser at 4000 kN, 6 m stress joint, 120 kNm/deg joint, 12 deg",
+   "arguments": {
+    "od_m": 0.406,
+    "wt_m": 0.025,
+    "wt_top_m": 0.05,
+    "l1_m": 0.5,
+    "l_m": 6,
+    "taper_k_per_m": 0,
+    "e_gpa": 207,
+    "tension_kn": 4000,
+    "k_fj_knm_deg": 120,
+    "theta_deg": 12
+   }
+  }
+ ]
+}

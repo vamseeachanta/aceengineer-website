@@ -13,7 +13,7 @@
      "domain": "tug",
      "counts": {
       "live": {
-       "now": 6,
+       "now": 7,
        "entered_last_7_days": 3,
        "entered_last_30_days": 3
       },
@@ -93,6 +93,15 @@
        "domain": "tug",
        "engine_module": "digitalmodel.tug",
        "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.1 (wind, simplified form, C_VF and K_ev, p. 127-131); Table 4.2 (current pressure, C_CT, K_ec, p. 133-135); Table 4.3 (current friction, C_r, p. 135-136); 5.7.3 a) (holding safety coefficient 1.25, p. 163)",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
+      },
+      {
+       "tool": "tug_rom31_current_factor",
+       "domain": "tug",
+       "engine_module": "digitalmodel.tug",
+       "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134); text values 1.00 in deep water and 6.00 at depth/draft 1.00",
        "edition_basis": null,
        "parity": null,
        "live_since": null
@@ -235,7 +244,7 @@
      ]
     },
     "warnings": [
-     "tug_beam_coefficients, tug_push_alongside, tug_rom31_beam_coefficients: newer than the snapshot, so live_since and parity are not established here."
+     "tug_beam_coefficients, tug_push_alongside, tug_rom31_beam_coefficients, tug_rom31_current_factor: newer than the snapshot, so live_since and parity are not established here."
     ],
     "references": [
      "scripts/mcp/build-deckhand-status.js (snapshot builder)",

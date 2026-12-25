@@ -5239,6 +5239,37 @@
       ]
     },
     {
+      "name": "tug_rom31_current_factor",
+      "title": "Ship beam current factor for depth/draft (ROM 3.1-99)",
+      "domain": "tug",
+      "purpose": "ROM 3.1-99 Table 4.2 beam current factor C_CT for water depth over draft, the c_ct of tug_rom31_beam_coefficients.",
+      "inputs": [
+        {
+          "name": "water_depth_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Water depth at the berth [m]"
+        },
+        {
+          "name": "draft_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Ship draft [m]"
+        }
+      ],
+      "method_references": [
+        "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134); text values 1.00 in deep water and 6.00 at depth/draft 1.00",
+        "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and table numbers only"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.tug.rom31_beam_coefficients.current_transverse_factor"
+      ]
+    },
+    {
       "name": "wave_number",
       "title": "Wave number and wavelength in finite depth (linear wave theory)",
       "domain": "hydrodynamics",

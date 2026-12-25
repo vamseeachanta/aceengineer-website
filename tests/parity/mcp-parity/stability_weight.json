@@ -1,0 +1,274 @@
+{
+ "tool": "stability_weight",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "141aa9fad546739326081a121d16454ac96e5be7",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-19",
+  "python": "3.12.16"
+ },
+ "ported_from": [
+  "digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin"
+ ],
+ "outputs": {
+  "governing_check": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string or boolean"
+  },
+  "is_stable": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string or boolean"
+  },
+  "required_weight_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "supplied_weight_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "weight_margin_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "weight_margin_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "lateral_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "vertical_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_lateral_weight_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_vertical_weight_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "lateral shortfall without passive resistance",
+   "arguments": {
+    "submerged_weight_n_per_m": 600,
+    "horizontal_peak_n_per_m": 200,
+    "lift_peak_n_per_m": 100,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25
+   },
+   "expected": {
+    "required_weight_n_per_m": 625.0,
+    "supplied_weight_n_per_m": 600,
+    "weight_margin_ratio": 0.96,
+    "weight_margin_n_per_m": -25.0,
+    "governing_check": "absolute_lateral",
+    "is_stable": false,
+    "lateral_utilisation": 1.0416666666666667,
+    "vertical_utilisation": 0.20833333333333334,
+    "required_lateral_weight_n_per_m": 625.0,
+    "required_vertical_weight_n_per_m": 125.0
+   }
+  },
+  {
+   "label": "factored lift at the lateral limit",
+   "arguments": {
+    "submerged_weight_n_per_m": 100,
+    "horizontal_peak_n_per_m": 30,
+    "lift_peak_n_per_m": 20,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25
+   },
+   "expected": {
+    "required_weight_n_per_m": 100.0,
+    "supplied_weight_n_per_m": 100,
+    "weight_margin_ratio": 1.0,
+    "weight_margin_n_per_m": 0.0,
+    "governing_check": "absolute_lateral",
+    "is_stable": true,
+    "lateral_utilisation": 1.0,
+    "vertical_utilisation": 0.25,
+    "required_lateral_weight_n_per_m": 100.0,
+    "required_vertical_weight_n_per_m": 25.0
+   }
+  },
+  {
+   "label": "qualified passive resistance reduces lateral demand",
+   "arguments": {
+    "submerged_weight_n_per_m": 600,
+    "horizontal_peak_n_per_m": 200,
+    "lift_peak_n_per_m": 100,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 50,
+    "passive_resistance_basis": "prior_loading"
+   },
+   "expected": {
+    "required_weight_n_per_m": 525.0,
+    "supplied_weight_n_per_m": 600,
+    "weight_margin_ratio": 1.1428571428571428,
+    "weight_margin_n_per_m": 75.0,
+    "governing_check": "absolute_lateral",
+    "is_stable": true,
+    "lateral_utilisation": 0.8928571428571429,
+    "vertical_utilisation": 0.20833333333333334,
+    "required_lateral_weight_n_per_m": 525.0,
+    "required_vertical_weight_n_per_m": 125.0
+   }
+  },
+  {
+   "label": "passive resistance cannot prevent uplift",
+   "arguments": {
+    "submerged_weight_n_per_m": 100,
+    "horizontal_peak_n_per_m": 10,
+    "lift_peak_n_per_m": 90,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 1000,
+    "passive_resistance_basis": "initial_penetration"
+   },
+   "expected": {
+    "required_weight_n_per_m": 112.5,
+    "supplied_weight_n_per_m": 100,
+    "weight_margin_ratio": 0.8888888888888888,
+    "weight_margin_n_per_m": -12.5,
+    "governing_check": "uplift",
+    "is_stable": false,
+    "lateral_utilisation": 0.06547619047619048,
+    "vertical_utilisation": 1.125,
+    "required_lateral_weight_n_per_m": 0.0,
+    "required_vertical_weight_n_per_m": 112.5
+   }
+  },
+  {
+   "label": "uplift sets weight despite higher lateral utilisation",
+   "arguments": {
+    "submerged_weight_n_per_m": 1000,
+    "horizontal_peak_n_per_m": 350,
+    "lift_peak_n_per_m": 100,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 1000,
+    "passive_resistance_basis": "initial_penetration"
+   },
+   "expected": {
+    "required_weight_n_per_m": 125.0,
+    "supplied_weight_n_per_m": 1000,
+    "weight_margin_ratio": 8.0,
+    "weight_margin_n_per_m": 875.0,
+    "governing_check": "uplift",
+    "is_stable": true,
+    "lateral_utilisation": 0.3333333333333333,
+    "vertical_utilisation": 0.125,
+    "required_lateral_weight_n_per_m": 0.0,
+    "required_vertical_weight_n_per_m": 125.0
+   }
+  },
+  {
+   "label": "uplift governs equal positive weight requirements",
+   "arguments": {
+    "submerged_weight_n_per_m": 125,
+    "horizontal_peak_n_per_m": 0,
+    "lift_peak_n_per_m": 100,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 0
+   },
+   "expected": {
+    "required_weight_n_per_m": 125.0,
+    "supplied_weight_n_per_m": 125,
+    "weight_margin_ratio": 1.0,
+    "weight_margin_n_per_m": 0.0,
+    "governing_check": "uplift",
+    "is_stable": true,
+    "lateral_utilisation": 1.0,
+    "vertical_utilisation": 1.0,
+    "required_lateral_weight_n_per_m": 125.0,
+    "required_vertical_weight_n_per_m": 125.0
+   }
+  },
+  {
+   "label": "no load",
+   "arguments": {
+    "submerged_weight_n_per_m": 700,
+    "horizontal_peak_n_per_m": 0,
+    "lift_peak_n_per_m": 0,
+    "mu_soil": 0.45,
+    "gamma_sc": 1.3
+   },
+   "expected": {
+    "required_weight_n_per_m": 0.0,
+    "supplied_weight_n_per_m": 700,
+    "weight_margin_ratio": null,
+    "weight_margin_n_per_m": 700.0,
+    "governing_check": "no_load",
+    "is_stable": true,
+    "lateral_utilisation": 0.0,
+    "vertical_utilisation": 0.0,
+    "required_lateral_weight_n_per_m": 0.0,
+    "required_vertical_weight_n_per_m": 0.0
+   }
+  },
+  {
+   "label": "zero required weight under nonzero lateral load",
+   "arguments": {
+    "submerged_weight_n_per_m": 100,
+    "horizontal_peak_n_per_m": 10,
+    "lift_peak_n_per_m": 0,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 100,
+    "passive_resistance_basis": "prior_loading"
+   },
+   "expected": {
+    "required_weight_n_per_m": 0.0,
+    "supplied_weight_n_per_m": 100,
+    "weight_margin_ratio": null,
+    "weight_margin_n_per_m": 100.0,
+    "governing_check": "absolute_lateral",
+    "is_stable": true,
+    "lateral_utilisation": 0.08333333333333333,
+    "vertical_utilisation": 0.0,
+    "required_lateral_weight_n_per_m": 0.0,
+    "required_vertical_weight_n_per_m": 0.0
+   }
+  },
+  {
+   "label": "fractional peaks with weight from the first submerged_pipe_weight case",
+   "arguments": {
+    "submerged_weight_n_per_m": 744.4844047975608,
+    "horizontal_peak_n_per_m": 183.75,
+    "lift_peak_n_per_m": 112.8,
+    "mu_soil": 0.42,
+    "gamma_sc": 1.32
+   },
+   "expected": {
+    "required_weight_n_per_m": 726.3960000000001,
+    "supplied_weight_n_per_m": 744.4844047975608,
+    "weight_margin_ratio": 1.024901575445846,
+    "weight_margin_n_per_m": 18.08840479756077,
+    "governing_check": "absolute_lateral",
+    "is_stable": true,
+    "lateral_utilisation": 0.9757034470017146,
+    "vertical_utilisation": 0.19999881668506891,
+    "required_lateral_weight_n_per_m": 726.3960000000001,
+    "required_vertical_weight_n_per_m": 148.89600000000002
+   }
+  }
+ ]
+}

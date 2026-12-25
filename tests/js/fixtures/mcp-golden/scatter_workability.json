@@ -1,0 +1,308 @@
+{
+ "tool": "scatter_workability",
+ "review_basis": "Generated 2026-12-15 from digitalmodel.marine_ops.installation.operability.weather_window_operability at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 dc7ee0a670c443a35c5e9c3c6fc07bc58bd97a3e2cca9ada87f5338401fc5a25). Each operability_pct comes directly from Python. Counts have Hs rows and Tp columns. Scalar limits use hs_limit_m. For a vector or curve, details[\"tp_range_s\"] holds periods and tp_limits_s holds Hs limits in metres. The code includes equality despite the strict inequality in the docstring. Shape refusals and warnings are tool checks.",
+ "cases": [
+  {
+   "label": "unequal counts with Hs equal to the column limit",
+   "arguments": {
+    "Hs": [
+     1,
+     2
+    ],
+    "Tp": [
+     6,
+     8,
+     10
+    ],
+    "counts": [
+     [
+      12,
+      3,
+      5
+     ],
+     [
+      1,
+      7,
+      2
+     ]
+    ],
+    "limits": [
+     1,
+     2,
+     1.5
+    ]
+   },
+   "outcome": {
+    "result": {
+     "operability_pct": 90.0
+    },
+    "warnings": [],
+    "references": [
+     "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
+    ]
+   }
+  },
+  {
+   "label": "interpolate a rising and falling limit at intermediate periods",
+   "arguments": {
+    "Hs": [
+     1.5,
+     2
+    ],
+    "Tp": [
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "counts": [
+     [
+      5,
+      7,
+      11,
+      13,
+      17
+     ],
+     [
+      2,
+      3,
+      4,
+      6,
+      9
+     ]
+    ],
+    "limits": {
+     "Tp": [
+      6,
+      8,
+      10
+     ],
+     "Hs": [
+      1,
+      2,
+      1
+     ]
+    }
+   },
+   "outcome": {
+    "result": {
+     "operability_pct": 45.45454545454545
+    },
+    "warnings": [],
+    "references": [
+     "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
+    ]
+   }
+  },
+  {
+   "label": "hold the end limits outside the curve periods",
+   "arguments": {
+    "Hs": [
+     1,
+     1.75
+    ],
+    "Tp": [
+     4,
+     12
+    ],
+    "counts": [
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      11
+     ]
+    ],
+    "limits": {
+     "Tp": [
+      6,
+      10
+     ],
+     "Hs": [
+      1.5,
+      1
+     ]
+    }
+   },
+   "outcome": {
+    "result": {
+     "operability_pct": 28.0
+    },
+    "warnings": [
+     "Some Tp bins lie beyond the supplied curve. The nearest endpoint Hs limit applies to those bins."
+    ],
+    "references": [
+     "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
+    ]
+   }
+  },
+  {
+   "label": "constant limit with fractional occurrence weights",
+   "arguments": {
+    "Hs": [
+     0.5,
+     1.5,
+     2
+    ],
+    "Tp": [
+     7,
+     9
+    ],
+    "counts": [
+     [
+      0.1,
+      0.25
+     ],
+     [
+      0.3,
+      0.1
+     ],
+     [
+      0.05,
+      0.4
+     ]
+    ],
+    "limits": 1.5
+   },
+   "outcome": {
+    "result": {
+     "operability_pct": 62.5
+    },
+    "warnings": [],
+    "references": [
+     "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
+    ]
+   }
+  },
+  {
+   "label": "all sea states operable",
+   "arguments": {
+    "Hs": [
+     0,
+     3
+    ],
+    "Tp": [
+     8
+    ],
+    "counts": [
+     [
+      11
+     ],
+     [
+      5
+     ]
+    ],
+    "limits": 99
+   },
+   "outcome": {
+    "result": {
+     "operability_pct": 100.0
+    },
+    "warnings": [
+     "Check the unit of limits. It is read in m, and the value, read as 99 m, is above the ordinary range of 0.1 to 10 m (operating limits run from one or two decimetres for divers and small craft to several metres for large floating units). A limit in feet must be multiplied by 0.3048 and in cm divided by 100."
+    ],
+    "references": [
+     "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
+    ]
+   }
+  },
+  {
+   "label": "no sea states operable",
+   "arguments": {
+    "Hs": [
+     0.5,
+     1
+    ],
+    "Tp": [
+     8
+    ],
+    "counts": [
+     [
+      5
+     ],
+     [
+      3
+     ]
+    ],
+    "limits": 0
+   },
+   "outcome": {
+    "result": {
+     "operability_pct": 0.0
+    },
+    "warnings": [],
+    "references": [
+     "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
+    ]
+   }
+  },
+  {
+   "label": "zero total occurrence",
+   "arguments": {
+    "Hs": [
+     1,
+     2
+    ],
+    "Tp": [
+     6,
+     8
+    ],
+    "counts": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "limits": [
+     5,
+     5
+    ]
+   },
+   "outcome": {
+    "result": {
+     "operability_pct": 0.0
+    },
+    "warnings": [
+     "Total occurrence is zero. The reported 0% follows digitalmodel and provides no evidence of workability."
+    ],
+    "references": [
+     "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
+    ]
+   }
+  },
+  {
+   "label": "ragged occurrence matrix",
+   "arguments": {
+    "Hs": [
+     1,
+     2
+    ],
+    "Tp": [
+     6,
+     8
+    ],
+    "counts": [
+     [
+      1,
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "limits": [
+     1,
+     2
+    ]
+   },
+   "refused": "Input refused. counts must have one row per Hs and one column per Tp. Correct the inputs named above and call again."
+  }
+ ]
+}

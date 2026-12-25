@@ -26,6 +26,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { fileURLToPath, pathToFileURL } = require('url');
 const { JSDOM, ResourceLoader, VirtualConsole } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -47,8 +48,8 @@ function load(overrides) {
   const served = [];
   class EngineOnly extends ResourceLoader {
     fetch(url) {
-      if (url.indexOf('npv-calculator-engine.js') !== -1) {
-        const p = decodeURIComponent(url.replace('file://', '').split('?')[0]);
+      if (url.indexOf('npv-calculator-engine.js') !== -1 || url.indexOf('calculator-inputs.js') !== -1) {
+        const p = fileURLToPath(url.split('?')[0]);
         served.push(path.basename(p));
         return Promise.resolve(fs.readFileSync(p));
       }
@@ -61,7 +62,7 @@ function load(overrides) {
   virtualConsole.on('jsdomError', (e) => errors.push(e.message));
 
   const dom = new JSDOM(html, {
-    url: 'file://' + ROOT + '/',
+    url: pathToFileURL(ROOT + path.sep).href,
     runScripts: 'dangerously',
     resources: new EngineOnly(),
     virtualConsole: virtualConsole,

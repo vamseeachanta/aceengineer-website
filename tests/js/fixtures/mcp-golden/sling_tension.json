@@ -1,0 +1,92 @@
+{
+ "tool": "sling_tension",
+ "review_basis": "Generated 2026-12-17 from digitalmodel.specialized.rigging.statics.calculate_two_leg_sling_forces at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 8923186f2d6a318075cf0a6c089ab7339daf72b36e618fe01ff0b63e5f5d951e). The vertical and 3-4-5 cases follow tests/specialized/rigging/test_statics.py. Python preserves the input force unit. All four forces come directly from Python with kN as the unit and _kn added to the keys. The angle is measured from vertical. The tool uses its own refusal wording.",
+ "cases": [
+  {
+   "label": "vertical legs share the load equally",
+   "arguments": {
+    "load_kn": 100,
+    "angle_from_vertical_deg": 0
+   },
+   "outcome": {
+    "result": {
+     "tension_per_leg_kn": 50.0,
+     "vertical_force_per_leg_kn": 50.0,
+     "left_horizontal_force_kn": -0.0,
+     "right_horizontal_force_kn": 0.0
+    },
+    "warnings": [],
+    "references": [
+     "Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)"
+    ]
+   }
+  },
+  {
+   "label": "inclined legs with a 3-4-5 triangle",
+   "arguments": {
+    "load_kn": 80,
+    "angle_from_vertical_deg": 36.86989764584402
+   },
+   "outcome": {
+    "result": {
+     "tension_per_leg_kn": 50.0,
+     "vertical_force_per_leg_kn": 40.0,
+     "left_horizontal_force_kn": -30.0,
+     "right_horizontal_force_kn": 30.0
+    },
+    "warnings": [],
+    "references": [
+     "Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)"
+    ]
+   }
+  },
+  {
+   "label": "each leg at 30 degrees from vertical",
+   "arguments": {
+    "load_kn": 100,
+    "angle_from_vertical_deg": 30
+   },
+   "outcome": {
+    "result": {
+     "tension_per_leg_kn": 57.735026918962575,
+     "vertical_force_per_leg_kn": 50.0,
+     "left_horizontal_force_kn": -28.867513459481284,
+     "right_horizontal_force_kn": 28.867513459481284
+    },
+    "warnings": [],
+    "references": [
+     "Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)"
+    ]
+   }
+  },
+  {
+   "label": "two binary64 steps below horizontal",
+   "arguments": {
+    "load_kn": 80,
+    "angle_from_vertical_deg": 89.99999999999997
+   },
+   "outcome": {
+    "result": {
+     "tension_per_leg_kn": 7.915751864380875e+16,
+     "vertical_force_per_leg_kn": 40.0,
+     "left_horizontal_force_kn": -7.915751864380875e+16,
+     "right_horizontal_force_kn": 7.915751864380875e+16
+    },
+    "warnings": [
+     "Check the reference line of angle_from_vertical_deg. It is read in degrees from vertical, and the value, read as 90 degrees from vertical, is above the ordinary range of 0 to 45 degrees from vertical (sling legs ordinarily stand at 45 degrees or more from horizontal). Is it the angle from horizontal? Then enter 2.842e-14: the tension is 40 kN per leg instead of 79160000000000000 kN per leg. If it is from vertical, the result stands."
+    ],
+    "references": [
+     "Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)"
+    ]
+   }
+  },
+  {
+   "label": "horizontal legs cannot support the load",
+   "arguments": {
+    "load_kn": 80,
+    "angle_from_vertical_deg": 90
+   },
+   "refused": "Input refused. angle_from_vertical_deg: must be less than 90 degrees, received 90 degrees. Enter a value at least 0 and less than 90 degrees. Check the reference line of angle_from_vertical_deg: it is read in degrees from vertical and is ordinarily 0 to 45 degrees from vertical. An angle from horizontal must be subtracted from 90."
+  }
+ ]
+}

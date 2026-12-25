@@ -1,0 +1,24 @@
+{
+  "guidance": ["DNV-ST-F101 Section 5","No external pressure credit","1.046, 1.138, 1.308","1.07738","code_values_needed"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["outside_diameter_m","wall_thickness_m","smys_mpa","smts_mpa","safety_class"]},
+    "$.outside_diameter_m": {"type":"number","minimum":0.01,"maximum":5,"unit":"m"},
+    "$.wall_thickness_m": {"type":"number","minimum":0.001,"maximum":0.25,"unit":"m"},
+    "$.smys_mpa": {"type":"number","minimum":1,"maximum":2000,"unit":"MPa"},
+    "$.smts_mpa": {"type":"number","minimum":1,"maximum":2000,"unit":"MPa"},
+    "$.safety_class": {"enum":["low","normal","high"]},
+    "$.fabrication_tolerance_pct": {"type":"number","minimum":0,"maximum":50,"unit":"% of nominal wall","statedDefault":0},
+    "$.corrosion_allowance_m": {"type":"number","minimum":0,"maximum":0.05,"unit":"m","statedDefault":0},
+    "$.temperature_derating_mpa": {"type":"number","minimum":0,"maximum":500,"unit":"MPa","statedDefault":0},
+    "$.design_pressure_mpa": {"type":"number","minimum":0,"maximum":200,"unit":"MPa"},
+    "$.code_values": {"type":"object","additionalProperties":false,"required":["standard","edition","clause","values"]},
+    "$.code_values.standard": {"type":"string","maxLength":40,"pattern":"^[A-Za-z0-9][A-Za-z0-9 .,:/()&+-]*$"},
+    "$.code_values.edition": {"type":"string","maxLength":40,"pattern":"^[A-Za-z0-9][A-Za-z0-9 .,:/()&+-]*$"},
+    "$.code_values.clause": {"type":"string","maxLength":40,"pattern":"^[A-Za-z0-9][A-Za-z0-9 .,:/()&+-]*$"},
+    "$.code_values.values": {"type":"array","minItems":1,"maxItems":20},
+    "$.code_values.values[]": {"type":"object","additionalProperties":false,"required":["field","value","unit"]},
+    "$.code_values.values[].field": {"type":"string","maxLength":40},
+    "$.code_values.values[].value": {"type":"number","unit":"in the unit stated beside it"},
+    "$.code_values.values[].unit": {"type":"string","maxLength":20}
+  }
+}

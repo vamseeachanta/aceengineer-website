@@ -1,0 +1,58 @@
+{
+ "tool": "wind_lcoe",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.wind_energy.costing.lcoe_fcr at 141aa9fad546739326081a121d16454ac96e5be7 (module SHA-256 0c34daa7a298bbaae471031d08881af807c89a6f656abf9213e9730c417db7e5). The cost comes from Python; the capital and operating parts are the same function with the other cost set to zero. The generator calculated the capacity factor as energy / 8760 h. Independent check: the six reference projects of NREL/PR-5000-91775, slide 7, print 42, 117, 181, 240, 174 and 80 USD/MWh, and a test reproduces each to the printed digit. Hand check of the first case: (0.0676 x 5411 + 135) / 4.295 = 116.6 USD/MWh. The energy limit is a tool check.",
+ "cases": [
+  {
+   "label": "NREL 2024 fixed-bottom offshore reference project",
+   "arguments": {
+    "capex_usd_per_kw": 5411,
+    "opex_usd_per_kw_yr": 135,
+    "net_energy_mwh_per_mw_yr": 4295,
+    "fixed_charge_rate_percent": 6.76
+   },
+   "outcome": {
+    "result": {
+     "lcoe_usd_per_mwh": 116.59688009313155,
+     "capital_part_usd_per_mwh": 85.16498253783469,
+     "operating_part_usd_per_mwh": 31.431897555296857,
+     "net_capacity_factor_percent": 49.0296803652968
+    },
+    "warnings": [],
+    "references": [
+     "NREL, Cost of Wind Energy Review: 2024 Edition, NREL/PR-5000-91775, slide 15 (method) and slide 7 (reference projects)"
+    ]
+   }
+  },
+  {
+   "label": "NREL 2024 land-based reference project",
+   "arguments": {
+    "capex_usd_per_kw": 1968,
+    "opex_usd_per_kw_yr": 43,
+    "net_energy_mwh_per_mw_yr": 4104,
+    "fixed_charge_rate_percent": 6.5
+   },
+   "outcome": {
+    "result": {
+     "lcoe_usd_per_mwh": 41.64717348927876,
+     "capital_part_usd_per_mwh": 31.169590643274855,
+     "operating_part_usd_per_mwh": 10.477582846003898,
+     "net_capacity_factor_percent": 46.849315068493155
+    },
+    "warnings": [],
+    "references": [
+     "NREL, Cost of Wind Energy Review: 2024 Edition, NREL/PR-5000-91775, slide 15 (method) and slide 7 (reference projects)"
+    ]
+   }
+  },
+  {
+   "label": "refused: energy above full output",
+   "arguments": {
+    "capex_usd_per_kw": 5411,
+    "opex_usd_per_kw_yr": 135,
+    "net_energy_mwh_per_mw_yr": 9000,
+    "fixed_charge_rate_percent": 6.76
+   },
+   "refused": "Input refused. net_energy_mwh_per_mw_yr: must be at most 8760 MWh per MW of rated power per year, received 9000 MWh per MW of rated power per year. Enter a value from 1 to 8760 MWh per MW of rated power per year."
+  }
+ ]
+}

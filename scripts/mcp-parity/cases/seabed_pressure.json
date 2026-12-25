@@ -1,0 +1,73 @@
+{
+ "tool": "seabed_pressure",
+ "ported_from": [
+  "digitalmodel.hydrostatics.fluid_column.seabed_pressure",
+  "digitalmodel.hydrostatics.fluid_column.hydrostatic_pressure",
+  "digitalmodel.hydrostatics.fluid_column.pa_to_psi"
+ ],
+ "outputs": {
+  "seabed_pressure_pa": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines with the same psi constant; differences come from operation order only"
+  },
+  "seabed_pressure_psi": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines with the same psi constant; differences come from operation order only"
+  },
+  "column_pressure_rise_pa": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines with the same psi constant; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "synthetic basis, g = 10 (digitalmodel test)",
+   "arguments": {
+    "density_kg_m3": 1000,
+    "height_m": 75,
+    "gravity_m_s2": 10,
+    "surface_pressure_pa": 120000
+   }
+  },
+  {
+   "label": "18 ppg mud over 10000 ft (digitalmodel worksheet)",
+   "arguments": {
+    "density_kg_m3": 2156.875679303496,
+    "height_m": 3048,
+    "gravity_m_s2": 9.81,
+    "surface_pressure_pa": 73402415.65
+   }
+  },
+  {
+   "label": "seawater at 50 m, gauge (digitalmodel test)",
+   "arguments": {
+    "density_kg_m3": 1025,
+    "height_m": 50,
+    "gravity_m_s2": 9.81,
+    "surface_pressure_pa": 0
+   }
+  },
+  {
+   "label": "made-up 1500 m seawater, atmospheric surface",
+   "arguments": {
+    "density_kg_m3": 1025,
+    "height_m": 1500,
+    "gravity_m_s2": 9.81,
+    "surface_pressure_pa": 101325
+   }
+  },
+  {
+   "label": "made-up 3000 m of 1.2 SG brine, 5 MPa at surface",
+   "arguments": {
+    "density_kg_m3": 1200,
+    "height_m": 3000,
+    "gravity_m_s2": 9.80665,
+    "surface_pressure_pa": 5000000
+   }
+  }
+ ],
+ "not_compared": "seabed_pressure_mpa and seabed_pressure_bar: digitalmodel returns Pa, and its bar helper converts psi, not Pa; the Node tool divides Pa by 1e6 and 1e5."
+}

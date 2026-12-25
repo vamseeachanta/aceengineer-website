@@ -1,0 +1,637 @@
+{
+ "tool": "sn_fatigue_life",
+ "review_basis": "Curve data and numerical benchmark from digitalmodel.fatigue.c203_sn_tables and weld_fatigue_quickcheck. DNV-RP-C203 October 2011, Tables 2-1 to 2-3. The slope changes at the knee stress of the first segment; below it the tabulated second intercept log a2 is used, as digitalmodel.fatigue.sn_library does since digitalmodel #5456 (PRO-131). Where that changed a result, damage, allowable cycles and per-bin damage are digitalmodel main 7156e0b7 values from tests/parity/mcp-parity/sn_fatigue_life.json, and fatigue life is allowable_damage x design_life_years / damage. Only occupied bins contribute to damage and low-cycle screening. Below 1e4 allowable cycles (PRO-141) the allowable cycles are the same Table 2-1 formula, worked by hand: class G in air at 400 MPa, log N = 11.398 - 3 log 400 = 3.5918, N = 3,906.8; at 100 MPa N = 10^5.398 = 250,034.5; no thickness correction at 20 mm. pass_fail is OUTSIDE_CURVE_RANGE when only the out-of-range bin could decide, and FAIL when the bins within the range alone exceed allowable_damage.",
+ "cases": [
+  {
+   "label": "reference case, F in air at 25 mm",
+   "arguments": {
+    "detail_class": "F",
+    "environment": "air",
+    "thickness_mm": 25,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 90,
+      "cycles": 10000
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 25,
+    "allowable_damage": 1
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "PASS",
+     "miner_damage_over_design_life": 0.2544881338024444,
+     "allowable_damage": 1,
+     "fatigue_life_years": 98.23640743661215,
+     "fatigue_life_basis": "time for Miner damage to reach allowable_damage",
+     "sn_curve": {
+      "m1": 3,
+      "log10_a1": 11.855,
+      "m2": 5,
+      "log10_a2": 15.091,
+      "slope_change_cycles": 10000000,
+      "thickness_exponent_k": 0.25,
+      "reference_thickness_mm": 25
+     },
+     "bins": [
+      {
+       "stress_range_mpa": 90,
+       "thickness_corrected_stress_range_mpa": 90,
+       "cycles": 10000,
+       "allowable_cycles": 982364.0743661216,
+       "damage_per_histogram_period": 0.010179525352097776
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-C203 (2011) Table 2-1 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
+    ]
+   }
+  },
+  {
+   "label": "D with CP at 40 mm, bins both sides of the knee",
+   "arguments": {
+    "detail_class": "D",
+    "environment": "seawater_cp",
+    "thickness_mm": 40,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 120,
+      "cycles": 2000
+     },
+     {
+      "stress_range_mpa": 80,
+      "cycles": 20000
+     },
+     {
+      "stress_range_mpa": 45,
+      "cycles": 300000
+     },
+     {
+      "stress_range_mpa": 20,
+      "cycles": 4000000
+     },
+     {
+      "stress_range_mpa": 8,
+      "cycles": 10000000
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 25,
+    "allowable_damage": 0.333
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "FAIL",
+     "miner_damage_over_design_life": 1.460314217926091,
+     "allowable_damage": 0.333,
+     "fatigue_life_years": 5.7008278751288195,
+     "fatigue_life_basis": "time for Miner damage to reach allowable_damage",
+     "sn_curve": {
+      "m1": 3,
+      "log10_a1": 11.764,
+      "m2": 5,
+      "log10_a2": 15.606,
+      "slope_change_cycles": 1000000,
+      "thickness_exponent_k": 0.2,
+      "reference_thickness_mm": 25
+     },
+     "bins": [
+      {
+       "stress_range_mpa": 120,
+       "thickness_corrected_stress_range_mpa": 131.82726519673415,
+       "cycles": 2000,
+       "allowable_cycles": 253503.68238675708,
+       "damage_per_histogram_period": 0.007889431747775191
+      },
+      {
+       "stress_range_mpa": 80,
+       "thickness_corrected_stress_range_mpa": 87.88484346448942,
+       "cycles": 20000,
+       "allowable_cycles": 855574.9280553053,
+       "damage_per_histogram_period": 0.023376094067482048
+      },
+      {
+       "stress_range_mpa": 45,
+       "thickness_corrected_stress_range_mpa": 49.4352244487753,
+       "cycles": 300000,
+       "allowable_cycles": 13671540.34674947,
+       "damage_per_histogram_period": 0.021943394262178194
+      },
+      {
+       "stress_range_mpa": 20,
+       "thickness_corrected_stress_range_mpa": 21.971210866122355,
+       "cycles": 4000000,
+       "allowable_cycles": 788369908.1398531,
+       "damage_per_histogram_period": 0.0050737603740329705
+      },
+      {
+       "stress_range_mpa": 8,
+       "thickness_corrected_stress_range_mpa": 8.788484346448943,
+       "cycles": 10000000,
+       "allowable_cycles": 76989248841.7825,
+       "damage_per_histogram_period": 0.0001298882655752441
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-C203 (2011) Table 2-2 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
+    ]
+   }
+  },
+  {
+   "label": "E free corrosion at 50 mm, half-year histogram",
+   "arguments": {
+    "detail_class": "E",
+    "environment": "free_corrosion",
+    "thickness_mm": 50,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 60,
+      "cycles": 10000
+     },
+     {
+      "stress_range_mpa": 30,
+      "cycles": 200000
+     },
+     {
+      "stress_range_mpa": 10,
+      "cycles": 0
+     }
+    ],
+    "histogram_period_years": 0.5,
+    "design_life_years": 20,
+    "allowable_damage": 0.5
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "FAIL",
+     "miner_damage_over_design_life": 1.3433828022214003,
+     "allowable_damage": 0.5,
+     "fatigue_life_years": 7.44389460953656,
+     "fatigue_life_basis": "time for Miner damage to reach allowable_damage",
+     "sn_curve": {
+      "m1": 3,
+      "log10_a1": 11.533,
+      "m2": null,
+      "log10_a2": null,
+      "slope_change_cycles": null,
+      "thickness_exponent_k": 0.2,
+      "reference_thickness_mm": 25
+     },
+     "bins": [
+      {
+       "stress_range_mpa": 60,
+       "thickness_corrected_stress_range_mpa": 68.92190129982211,
+       "cycles": 10000,
+       "allowable_cycles": 1042145.2453351184,
+       "damage_per_histogram_period": 0.009595591444438573
+      },
+      {
+       "stress_range_mpa": 30,
+       "thickness_corrected_stress_range_mpa": 34.460950649911055,
+       "cycles": 200000,
+       "allowable_cycles": 8337161.962680947,
+       "damage_per_histogram_period": 0.023988978611096435
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-C203 (2011) Table 2-3 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
+    ]
+   }
+  },
+  {
+   "label": "W3 in air, a bin between 1e4 and 1e5 allowable cycles",
+   "arguments": {
+    "detail_class": "W3",
+    "environment": "air",
+    "thickness_mm": 12,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 150,
+      "cycles": 100
+     },
+     {
+      "stress_range_mpa": 40,
+      "cycles": 50000
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 30,
+    "allowable_damage": 1
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "FAIL",
+     "miner_damage_over_design_life": 1.137149862683409,
+     "allowable_damage": 1,
+     "fatigue_life_years": 26.381747018996233,
+     "fatigue_life_basis": "time for Miner damage to reach allowable_damage",
+     "sn_curve": {
+      "m1": 3,
+      "log10_a1": 10.97,
+      "m2": 5,
+      "log10_a2": 13.617,
+      "slope_change_cycles": 10000000,
+      "thickness_exponent_k": 0.25,
+      "reference_thickness_mm": 25
+     },
+     "bins": [
+      {
+       "stress_range_mpa": 150,
+       "thickness_corrected_stress_range_mpa": 150,
+       "cycles": 100,
+       "allowable_cycles": 27651.97928287383,
+       "damage_per_histogram_period": 0.0036163776551769193
+      },
+      {
+       "stress_range_mpa": 40,
+       "thickness_corrected_stress_range_mpa": 40,
+       "cycles": 50000,
+       "allowable_cycles": 1458209.8449952998,
+       "damage_per_histogram_period": 0.03428861776760338
+      }
+     ]
+    },
+    "warnings": [
+     "A stress range gives fewer than 1e5 allowable cycles. The low-cycle cap of DNV-RP-C203 in that range is not applied, so its damage may be understated."
+    ],
+    "references": [
+     "DNV-RP-C203 (2011) Table 2-1 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
+    ]
+   }
+  },
+  {
+   "label": "B1 at 60 mm (k = 0), FAIL",
+   "arguments": {
+    "detail_class": "B1",
+    "environment": "air",
+    "thickness_mm": 60,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 200,
+      "cycles": 500000
+     },
+     {
+      "stress_range_mpa": 90,
+      "cycles": 5000000
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 25,
+    "allowable_damage": 1
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "FAIL",
+     "miner_damage_over_design_life": 20.550502366357897,
+     "allowable_damage": 1,
+     "fatigue_life_years": 1.216515273170457,
+     "fatigue_life_basis": "time for Miner damage to reach allowable_damage",
+     "sn_curve": {
+      "m1": 4,
+      "log10_a1": 15.117,
+      "m2": 5,
+      "log10_a2": 17.146,
+      "slope_change_cycles": 10000000,
+      "thickness_exponent_k": 0,
+      "reference_thickness_mm": 25
+     },
+     "bins": [
+      {
+       "stress_range_mpa": 200,
+       "thickness_corrected_stress_range_mpa": 200,
+       "cycles": 500000,
+       "allowable_cycles": 818238.7018746311,
+       "damage_per_histogram_period": 0.6110686268621512
+      },
+      {
+       "stress_range_mpa": 90,
+       "thickness_corrected_stress_range_mpa": 90,
+       "cycles": 5000000,
+       "allowable_cycles": 23702134.203333177,
+       "damage_per_histogram_period": 0.21095146779216453
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-C203 (2011) Table 2-1 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
+    ]
+   }
+  },
+  {
+   "label": "C2 with CP at 30 mm",
+   "arguments": {
+    "detail_class": "C2",
+    "environment": "seawater_cp",
+    "thickness_mm": 30,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 67.7,
+      "cycles": 22193
+     },
+     {
+      "stress_range_mpa": 36.4,
+      "cycles": 163972
+     },
+     {
+      "stress_range_mpa": 39.8,
+      "cycles": 67109
+     },
+     {
+      "stress_range_mpa": 77.7,
+      "cycles": 110314
+     },
+     {
+      "stress_range_mpa": 109.2,
+      "cycles": 166730
+     },
+     {
+      "stress_range_mpa": 15.8,
+      "cycles": 151576
+     },
+     {
+      "stress_range_mpa": 107.7,
+      "cycles": 38045
+     },
+     {
+      "stress_range_mpa": 106.9,
+      "cycles": 118832
+     },
+     {
+      "stress_range_mpa": 30.6,
+      "cycles": 73707
+     },
+     {
+      "stress_range_mpa": 40,
+      "cycles": 40227
+     },
+     {
+      "stress_range_mpa": 40.9,
+      "cycles": 10392
+     },
+     {
+      "stress_range_mpa": 86.3,
+      "cycles": 67623
+     }
+    ],
+    "histogram_period_years": 2,
+    "design_life_years": 40,
+    "allowable_damage": 0.1
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "FAIL",
+     "miner_damage_over_design_life": 13.495957409399676,
+     "allowable_damage": 0.1,
+     "fatigue_life_years": 0.29638504914175834,
+     "fatigue_life_basis": "time for Miner damage to reach allowable_damage",
+     "sn_curve": {
+      "m1": 3,
+      "log10_a1": 11.901,
+      "m2": 5,
+      "log10_a2": 15.835,
+      "slope_change_cycles": 1000000,
+      "thickness_exponent_k": 0.15,
+      "reference_thickness_mm": 25
+     },
+     "bins": [
+      {
+       "stress_range_mpa": 67.7,
+       "thickness_corrected_stress_range_mpa": 69.57702508118588,
+       "cycles": 22193,
+       "allowable_cycles": 4194408.473257092,
+       "damage_per_histogram_period": 0.00529109173355413
+      },
+      {
+       "stress_range_mpa": 36.4,
+       "thickness_corrected_stress_range_mpa": 37.40921289446331,
+       "cycles": 163972,
+       "allowable_cycles": 93348457.75869788,
+       "damage_per_histogram_period": 0.0017565582114260658
+      },
+      {
+       "stress_range_mpa": 39.8,
+       "thickness_corrected_stress_range_mpa": 40.90348003295713,
+       "cycles": 67109,
+       "allowable_cycles": 59730851.38582824,
+       "damage_per_histogram_period": 0.0011235232454081896
+      },
+      {
+       "stress_range_mpa": 77.7,
+       "thickness_corrected_stress_range_mpa": 79.85428137087361,
+       "cycles": 110314,
+       "allowable_cycles": 2106245.408410391,
+       "damage_per_histogram_period": 0.05237471358252376
+      },
+      {
+       "stress_range_mpa": 109.2,
+       "thickness_corrected_stress_range_mpa": 112.22763868338993,
+       "cycles": 166730,
+       "allowable_cycles": 563249.122985484,
+       "damage_per_histogram_period": 0.2960146641973501
+      },
+      {
+       "stress_range_mpa": 15.8,
+       "thickness_corrected_stress_range_mpa": 16.2380649377066,
+       "cycles": 151576,
+       "allowable_cycles": 6057991096.256094,
+       "damage_per_histogram_period": 2.502083571791244e-05
+      },
+      {
+       "stress_range_mpa": 107.7,
+       "thickness_corrected_stress_range_mpa": 110.68605023993676,
+       "cycles": 38045,
+       "allowable_cycles": 587112.5033820001,
+       "damage_per_histogram_period": 0.06480018698434416
+      },
+      {
+       "stress_range_mpa": 106.9,
+       "thickness_corrected_stress_range_mpa": 109.86386973676176,
+       "cycles": 118832,
+       "allowable_cycles": 600392.5901073057,
+       "damage_per_histogram_period": 0.19792382843825845
+      },
+      {
+       "stress_range_mpa": 30.6,
+       "thickness_corrected_stress_range_mpa": 31.44840424644443,
+       "cycles": 73707,
+       "allowable_cycles": 222334538.37476844,
+       "damage_per_histogram_period": 0.00033151394533115246
+      },
+      {
+       "stress_range_mpa": 40,
+       "thickness_corrected_stress_range_mpa": 41.10902515875089,
+       "cycles": 40227,
+       "allowable_cycles": 58252438.33693695,
+       "damage_per_histogram_period": 0.0006905633677911246
+      },
+      {
+       "stress_range_mpa": 40.9,
+       "thickness_corrected_stress_range_mpa": 42.03397822482278,
+       "cycles": 10392,
+       "allowable_cycles": 52119174.13911158,
+       "damage_per_histogram_period": 0.00019938919162960364
+      },
+      {
+       "stress_range_mpa": 86.3,
+       "thickness_corrected_stress_range_mpa": 88.69272178000503,
+       "cycles": 67623,
+       "allowable_cycles": 1246120.6325804405,
+       "damage_per_histogram_period": 0.05426681673664909
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-C203 (2011) Table 2-2 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
+    ]
+   }
+  },
+  {
+   "label": "G at 400 MPa: below 1e4 allowable cycles, the number with a warning and no PASS",
+   "arguments": {
+    "detail_class": "G",
+    "environment": "air",
+    "thickness_mm": 20,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 400,
+      "cycles": 10
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 25,
+    "allowable_damage": 1
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "OUTSIDE_CURVE_RANGE",
+     "miner_damage_over_design_life": 0.06399115996177569,
+     "allowable_damage": 1,
+     "fatigue_life_years": 390.6789627650668,
+     "fatigue_life_basis": "time for Miner damage to reach allowable_damage",
+     "sn_curve": {
+      "m1": 3,
+      "log10_a1": 11.398,
+      "m2": 5,
+      "log10_a2": 14.33,
+      "slope_change_cycles": 10000000,
+      "thickness_exponent_k": 0.25,
+      "reference_thickness_mm": 25
+     },
+     "bins": [
+      {
+       "stress_range_mpa": 400,
+       "thickness_corrected_stress_range_mpa": 400,
+       "cycles": 10,
+       "allowable_cycles": 3906.789627650668,
+       "damage_per_histogram_period": 0.002559646398471028
+      }
+     ]
+    },
+    "warnings": [
+     "A stress range gives fewer than 1e4 allowable cycles (400 MPa after the thickness correction). There the S-N curve is outside its range, which starts at 1e4 cycles: the allowable cycles, damage and life are the curve formula extended below 1e4 cycles and are not established. No PASS is given; FAIL is given only when the bins within the curve range alone exceed allowable_damage. Check that stress_range_mpa holds stress ranges (not amplitudes) in MPa (a value in ksi must be multiplied by 6.895). A real stress range this large needs a low-cycle fatigue method.",
+     "A stress range gives fewer than 1e5 allowable cycles. The low-cycle cap of DNV-RP-C203 in that range is not applied, so its damage may be understated."
+    ],
+    "references": [
+     "DNV-RP-C203 (2011) Table 2-1 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
+    ]
+   }
+  },
+  {
+   "label": "G at 400 and 100 MPa: FAIL from the bin within the curve range alone",
+   "arguments": {
+    "detail_class": "G",
+    "environment": "air",
+    "thickness_mm": 20,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 400,
+      "cycles": 10
+     },
+     {
+      "stress_range_mpa": 100,
+      "cycles": 100000
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 25,
+    "allowable_damage": 1
+   },
+   "outcome": {
+    "result": {
+     "pass_fail": "FAIL",
+     "miner_damage_over_design_life": 10.06260990398922,
+     "allowable_damage": 1,
+     "fatigue_life_years": 2.48444491424526,
+     "fatigue_life_basis": "time for Miner damage to reach allowable_damage",
+     "sn_curve": {
+      "m1": 3,
+      "log10_a1": 11.398,
+      "m2": 5,
+      "log10_a2": 14.33,
+      "slope_change_cycles": 10000000,
+      "thickness_exponent_k": 0.25,
+      "reference_thickness_mm": 25
+     },
+     "bins": [
+      {
+       "stress_range_mpa": 400,
+       "thickness_corrected_stress_range_mpa": 400,
+       "cycles": 10,
+       "allowable_cycles": 3906.789627650668,
+       "damage_per_histogram_period": 0.002559646398471028
+      },
+      {
+       "stress_range_mpa": 100,
+       "thickness_corrected_stress_range_mpa": 100,
+       "cycles": 100000,
+       "allowable_cycles": 250034.53616964296,
+       "damage_per_histogram_period": 0.3999447497610978
+      }
+     ]
+    },
+    "warnings": [
+     "A stress range gives fewer than 1e4 allowable cycles (400 MPa after the thickness correction). There the S-N curve is outside its range, which starts at 1e4 cycles: the allowable cycles, damage and life are the curve formula extended below 1e4 cycles and are not established. No PASS is given; FAIL is given only when the bins within the curve range alone exceed allowable_damage. Check that stress_range_mpa holds stress ranges (not amplitudes) in MPa (a value in ksi must be multiplied by 6.895). A real stress range this large needs a low-cycle fatigue method.",
+     "A stress range gives fewer than 1e5 allowable cycles. The low-cycle cap of DNV-RP-C203 in that range is not applied, so its damage may be understated."
+    ],
+    "references": [
+     "DNV-RP-C203 (2011) Table 2-1 (S-N curve)",
+     "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
+    ]
+   }
+  },
+  {
+   "label": "refused: no bin has a cycle",
+   "arguments": {
+    "detail_class": "G",
+    "environment": "air",
+    "thickness_mm": 20,
+    "stress_histogram": [
+     {
+      "stress_range_mpa": 400,
+      "cycles": 0
+     }
+    ],
+    "histogram_period_years": 1,
+    "design_life_years": 25,
+    "allowable_damage": 1
+   },
+   "refused": "Input refused. at least one bin must have more than zero cycles. Correct the inputs named above and call again."
+  }
+ ]
+}

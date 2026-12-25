@@ -112,18 +112,6 @@ rootPath: "../"
             font-size: 14px;
             margin: 15px 0;
         }
-        .cta-section {
-            background-color: #E95420;
-            color: white;
-            padding: 30px;
-            border-radius: 5px;
-            margin: 30px 0;
-            text-align: center;
-        }
-        .cta-section a {
-            color: white;
-            text-decoration: underline;
-        }
         .key-insight {
             background-color: #d4edda;
             border-left: 4px solid #28a745;
@@ -138,7 +126,7 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -702,7 +690,7 @@ def determine_reporting_requirements(incident):
             </section>
 
             <!-- Author Bio -->
-            <section style="background-color: #f8f9fa; padding: 20px; margin-top: 30px; border-radius: 5px;">
+            <section class="author-bio">
                 <h3>About the Author</h3>
                 <p><strong>Vamsee Achanta, P.E.</strong> is the founder of Analytical & Computational Engineering (AceEngineer), specializing in marine safety analytics and offshore regulatory compliance. With experience integrating multi-agency safety databases, Vamsee helps operators transform fragmented incident data into actionable risk intelligence.</p>
                 <p><a href="../about.html">Learn more about AceEngineer →</a></p>
@@ -711,12 +699,12 @@ def determine_reporting_requirements(incident):
         </article>
 
         <!-- Call to Action -->
-        <div class="cta-section">
+        <div class="cta-section article-cta">
             <h3>Need Help with Marine Safety Data Integration?</h3>
             <p>We build automated incident correlation systems that integrate BSEE, USCG, IMO, and proprietary safety databases—transforming regulatory compliance into strategic risk management.</p>
             <p>
-                <a href="../contact.html?vertical=energy" class="btn btn-default btn-lg" style="color: #E95420; background: white;">Get in Touch</a>
-                <a href="index.html" class="btn btn-default btn-lg" style="border: 2px solid white;">More Articles</a>
+                <a href="../contact.html?vertical=energy" class="btn btn-primary btn-lg">Get in Touch</a>
+                <a href="index.html" class="btn btn-default btn-lg">More Articles</a>
             </p>
         </div>
 

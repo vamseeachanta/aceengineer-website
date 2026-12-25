@@ -1,0 +1,24 @@
+{
+  "guidance": ["Holtrop-Mennen","effective power","Fn above 0.4"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["length_waterline_m","beam_m","draft_m","draft_forward_m","displacement_volume_m3","midship_coefficient","waterplane_coefficient","lcb_aft_percent_lwl","stern_shape_cstern","bulb_transverse_area_m2","bulb_centre_height_m","transom_area_m2","appendage_areas_m2","appendage_form_factors","speeds_knots"]},
+    "$.length_waterline_m": {"type":"number","exclusiveMinimum":0,"maximum":500,"unit":"m"},
+    "$.beam_m": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"m"},
+    "$.draft_m": {"type":"number","exclusiveMinimum":0,"maximum":40,"unit":"m"},
+    "$.draft_forward_m": {"type":"number","exclusiveMinimum":0,"maximum":40,"unit":"m"},
+    "$.displacement_volume_m3": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"m3"},
+    "$.midship_coefficient": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.waterplane_coefficient": {"type":"number","exclusiveMinimum":0,"exclusiveMaximum":1,"unit":"-"},
+    "$.lcb_aft_percent_lwl": {"type":"number","minimum":-10,"maximum":10,"unit":"% LWL"},
+    "$.stern_shape_cstern": {"type":"number","minimum":-25,"maximum":25,"unit":"-"},
+    "$.bulb_transverse_area_m2": {"type":"number","minimum":0,"maximum":200,"unit":"m2"},
+    "$.bulb_centre_height_m": {"type":"number","minimum":0,"maximum":30,"unit":"m"},
+    "$.transom_area_m2": {"type":"number","minimum":0,"maximum":500,"unit":"m2"},
+    "$.appendage_areas_m2": {"type":"array","maxItems":10},
+    "$.appendage_areas_m2[]": {"type":"number","minimum":0,"maximum":1000,"unit":"m2"},
+    "$.appendage_form_factors": {"type":"array","maxItems":10},
+    "$.appendage_form_factors[]": {"type":"number","minimum":0,"maximum":10,"unit":"-"},
+    "$.speeds_knots": {"type":"array","minItems":1,"maxItems":40},
+    "$.speeds_knots[]": {"type":"number","exclusiveMinimum":0,"maximum":60,"unit":"kn"}
+  }
+}

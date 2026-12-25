@@ -758,7 +758,7 @@ test('pipe MAOP sensitivity follows the hand ratios for all ten perturbations an
   expect(codes.rows[3].cells[2].textContent).toBe('31.94 MPa');
   // The ISO formula and 1.39 come from the digitalmodel port, not from the standard itself.
   expect(codes.rows[3].cells[0].textContent).toBe('ISO 13623 (assumed)');
-  expect(section.textContent).toContain('The ISO formula p = 2·t·SMYS / (1.39·D) and the factor 1.39 are taken from the digitalmodel port and are not checked against ISO 13623 (assumed).');
+  expect(section.textContent).toContain('The ISO formula p = 2·(t − CA)·SMYS / (1.39·D) and the factor 1.39 are taken from the digitalmodel port and are not checked against ISO 13623 (assumed).');
   const high = report('pipe_pressure_containment_dnv', { safety_class: 'high' });
   expect(high.querySelector('.codes').rows[3].cells[2].textContent).toBe('not established');
 });

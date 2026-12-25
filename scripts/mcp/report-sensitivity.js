@@ -151,7 +151,7 @@ function codeSensitivity(e, problem) {
 <tr><th>ISO 13623 (assumed)</th><td>${unknown}</td><td>${pressure(iso)}</td><td>Design limit ${versus(iso, r.maop_mpa)}</td></tr></tbody></table>
 <p class="source-note">The API burst tool uses the same minimum wall and strengths. No burst design factor was supplied.
 The ISO 13623 comparison assumes seamless pipe in normal safety class and uses the corroded wall without a tolerance deduction. ISO edition not established.
-The ISO formula p = 2·t·SMYS / (1.39·D) and the factor 1.39 are taken from the digitalmodel port and are not checked against ISO 13623 (assumed).
+The ISO formula p = 2·(t − CA)·SMYS / (1.39·D) and the factor 1.39 are taken from the digitalmodel port and are not checked against ISO 13623 (assumed).
 Neither comparison covers temperature derating. These scenarios do not set the governing limit.</p>
 <h3>Regulatory setting</h3><p>Regulatory pressure limit for this case</p><ul><li>US: not established</li><li>Canada: not established</li></ul>`;
 }

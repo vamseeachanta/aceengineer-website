@@ -1,0 +1,16 @@
+{
+  "guidance": ["box subsea structure","added mass","DNV-RP-H103"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["weight_air_te","weight_water_te","length_m","width_m","height_m","perforation_pct","xg_m","yg_m","zg_m"]},
+    "$.weight_air_te": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"te"},
+    "$.weight_water_te": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"te"},
+    "$.length_m": {"type":"number","exclusiveMinimum":0,"maximum":200,"unit":"m"},
+    "$.width_m": {"type":"number","exclusiveMinimum":0,"maximum":200,"unit":"m"},
+    "$.height_m": {"type":"number","exclusiveMinimum":0,"maximum":200,"unit":"m"},
+    "$.perforation_pct": {"type":"number","minimum":0,"maximum":50,"unit":"%"},
+    "$.xg_m": {"type":"number","minimum":-100,"maximum":100,"unit":"m"},
+    "$.yg_m": {"type":"number","minimum":-100,"maximum":100,"unit":"m"},
+    "$.zg_m": {"type":"number","minimum":-100,"maximum":100,"unit":"m"},
+    "$.rotation_branch_ratio": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"-","statedDefault":1.6}
+  }
+}

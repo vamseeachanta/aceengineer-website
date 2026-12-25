@@ -75,6 +75,38 @@ test('interpolation returns the stored results and agrees with the envelope edge
   expect(riser.interpolate([[1, 2], [3, 4]], [0, 1], [0, 1], 2, 0)).toBeNull();
 });
 
+// Accepted input domain: current and offset are finite JS numbers inside the grid; a state
+// is five finite numbers. Anything else gives null (no utilisation), never a pass.
+test('inputs outside the domain give null, never a pass', () => {
+  const bad = [NaN, Infinity, -Infinity, null, undefined, true, false, '1', '', 'abc', [1], {}, new Date(0), 1n, 2.05, -0.01];
+  const row = embedded.depths['1500'].grid.loop_current;
+  for (const value of bad) {
+    expect(riser.interpolate(row.lower_angle_deg, embedded.grid_currents_m_s, embedded.grid_offsets_pct, value, 0)).toBeNull();
+    expect(riser.interpolate(row.lower_angle_deg, embedded.grid_currents_m_s, embedded.grid_offsets_pct, 1, value === 2.05 || value === -0.01 ? 9 : value)).toBeNull();
+    const state = riser.response(embedded, '1500', 'loop_current', value, 0);
+    for (const mode of ['drilling', 'connected', 'survival']) expect(riser.utilisation(embedded, state, mode)).toBeNull();
+  }
+  const good = riser.response(embedded, '1500', 'loop_current', 1, 0);
+  for (const key of Object.keys(good)) for (const value of [NaN, null, undefined, true, '0.5', Infinity]) {
+    expect(riser.utilisation(embedded, { ...good, [key]: value }, 'drilling')).toBeNull();
+  }
+  expect(riser.utilisation(embedded, null, 'drilling')).toBeNull();
+  expect(riser.governing(null)).toBeNull();
+  // grid edges still return the stored values
+  expect(riser.interpolate(row.lower_angle_deg, embedded.grid_currents_m_s, embedded.grid_offsets_pct, 0, -8)).toBe(row.lower_angle_deg[0][0]);
+  expect(riser.interpolate(row.lower_angle_deg, embedded.grid_currents_m_s, embedded.grid_offsets_pct, 2, 8)).toBeCloseTo(row.lower_angle_deg[8][16], 12);
+});
+
+test('the check tool reads "outside the data" for a state it cannot interpolate', () => {
+  const window = live();
+  const form = window.document.getElementById('envelope-check');
+  Object.defineProperty(form.elements.current, 'value', { value: 'NaN', configurable: true });
+  form.dispatchEvent(new window.Event('input'));
+  const verdict = window.document.querySelector('#envelope-check-result .verdict').textContent;
+  expect(verdict).not.toMatch(/inside/);
+  expect(verdict).toContain('outside the data');
+});
+
 test('watch circles repeat the stored values and react to the sequence time', () => {
   for (const d of ['1500', '3000']) for (const [name, row] of Object.entries(model.depths[d].station_loss)) {
     const now = riser.circles(embedded.depths[d].station_loss[name], 60, 60);
@@ -94,6 +126,20 @@ test('numbers in the text come from the results', () => {
   expect(Math.round(at(1500, 'background', 'connected', 0).high_pct)).toBe(7);
   expect(Math.round(at(3000, 'background', 'connected', 0).high_pct)).toBe(5);
   expect([closes(1500, 'loop_current'), closes(3000, 'loop_current')]).toEqual([1.125, 1.5]);
+  // The sentence must bracket the speed at which the interpolated window closes, not only the grid point.
+  const open = (d, u) => {
+    for (let k = -800; k <= 800; k += 1) {
+      const use = riser.utilisation(embedded, riser.response(embedded, d, 'loop_current', u, k / 100), 'drilling');
+      if (use[riser.governing(use)] <= 1) return true;
+    }
+    return false;
+  };
+  const closure = d => { for (let m = 1000; m <= 2000; m += 1) if (!open(d, m / 1000)) return m / 1000; return null; };
+  const [c1, c3] = [closure('1500'), closure('3000')];
+  expect(c1).toBeGreaterThan(1.1); expect(c1).toBeLessThan(1.125);
+  expect(c3).toBeGreaterThan(1.4); expect(c3).toBeLessThan(1.5);
+  expect(text.match(/between 1\.0 and 1\.125 m\/s (at the surface )?in 1,500 m, and between 1\.4 and 1\.5 m\/s in 3,000 m/g)).toHaveLength(2);
+  expect(text).not.toMatch(/1\.0 and 1\.1 m\/s/);
   const [a, b] = [1500, 3000].map(d => model.depths[d].station_loss);
   expect(text).toContain(`reaches its limit ${Math.round(a.winter_storm.disconnect_time_s)} s after thrust is lost in 1,500 m and ${Math.round(b.winter_storm.disconnect_time_s)} s in 3,000 m`);
   expect(text).toContain(`red circle sits at ${Math.round(a.winter_storm.red_offset_m)} m and ${Math.round(b.winter_storm.red_offset_m)} m`);

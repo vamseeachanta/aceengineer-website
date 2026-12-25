@@ -20,7 +20,10 @@
   };
   var MODES = { drilling: 'Drilling', connected: 'Connected, not drilling', survival: 'Survival' };
 
+  // Accepted inputs: a finite JS number inside the axis. Number.isFinite refuses NaN,
+  // infinities, null, undefined, booleans, strings, dates, BigInt and objects without coercion.
   function bracket(axis, value) {
+    if (!Number.isFinite(value)) return null;
     if (value < axis[0] || value > axis[axis.length - 1]) return null;
     var i = 1;
     while (i < axis.length - 1 && axis[i] < value) i += 1;
@@ -52,7 +55,10 @@
     };
   }
 
+  // A state is five finite numbers. Any other state (for example from outside the grid)
+  // has no utilisation: null, never a pass.
   function utilisation(data, state, mode) {
+    if (!state || !Object.keys(CHECKS).every(function (key) { return Number.isFinite(state[key]); })) return null;
     var c = data.criteria[mode];
     function angle(value) {
       var mean = Math.abs(value);
@@ -68,6 +74,7 @@
   }
 
   function governing(use) {
+    if (!use) return null;
     return Object.keys(use).reduce(function (a, b) { return use[b] > use[a] ? b : a; });
   }
 
@@ -159,12 +166,13 @@
         row.appendChild(head);
         uses.forEach(function (use) {
           var cell = row.insertCell();
-          text(cell, use[key].toFixed(2) + (use[key] > 1 ? ' over' : ''));
-          cell.className = use[key] > 1 ? 'over' : '';
+          text(cell, use ? use[key].toFixed(2) + (use[key] > 1 ? ' over' : '') : 'n/a');
+          cell.className = use && use[key] > 1 ? 'over' : '';
         });
       });
       text(out.querySelector('.verdict'), Object.keys(MODES).map(function (mode, i) {
         var worst = governing(uses[i]);
+        if (worst === null) return MODES[mode] + ': outside the data, no check';
         return MODES[mode] + ': ' + (uses[i][worst] > 1 ? 'outside, ' : 'inside, ')
           + CHECKS[worst].toLowerCase() + ' at ' + uses[i][worst].toFixed(2);
       }).join('. ') + '.');

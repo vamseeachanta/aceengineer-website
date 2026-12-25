@@ -224,7 +224,7 @@ rootPath: "../"
 }
 </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -233,7 +233,7 @@ rootPath: "../"
 
 <article id="article">
 <p class="label">Drilling riser analysis, Part 1</p>
-<p class="small">Draft, 18 Dec 2026</p>
+<p class="small">18 Dec 2026</p>
 <h1>Drilling riser analysis: which limit governs in each rig operation</h1>
 <p class="masthead-line small masthead"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
 <p class="tagline label">Make engineering enjoyable again</p>
@@ -271,7 +271,7 @@ rootPath: "../"
 <div><h4>What governs</h4><ul><li>Offset with one mooring line or one thruster group lost</li><li>Thruster power left in reserve in the design weather</li><li>Seabed depth along the drift path, for a riser that is hung off later</li></ul></div>
 <div><h4>What to watch</h4><ul><li>Position reference agreement during dynamic positioning trials</li><li>Measured drift speed and direction with the rig free to drift</li><li>Power use against the limit agreed for the well</li></ul></div>
 <div><h4>If position cannot be held</h4><ul><li>Nothing is connected yet. This is the time to measure a drift-off and to time the disconnect sequence on deck.</li></ul></div>
-<div class="op-case"><h4>On the public record</h4><p>At a 2015 BSEE workshop, two emergency disconnects from 2006 were shown. In one, current above 2 knots and 30 knots of wind used more than 80 % of rig power before the order to disconnect. In the other, an electrical fault tripped the thrusters <a href="#ref-17">[17]</a>.</p></div>
+<div class="op-case"><h4>On the public record</h4><p>At a 2015 BSEE workshop, two emergency disconnects from 2006 were shown. In one, with one engine already offline, current above 2 knots and 30 knots of wind took power use past 80 % before the order to disconnect. In the other, an electrical fault tripped the thrusters <a href="#ref-17">[17]</a>.</p></div>
 </div>
 </section>
 <section class="op-panel" id="op-run">
@@ -321,7 +321,7 @@ rootPath: "../"
 <div><h4>What governs</h4><ul><li>Axial tension range, highest at the rig and lowest near the bottom</li><li>Hard hang-off: compression and peak load at the support</li><li>Soft hang-off: stroke of the tensioners and the telescopic joint</li><li>Contact with the moonpool as the rig moves ahead</li></ul></div>
 <div><h4>What to watch</h4><ul><li>Heave period and amplitude. In 3,000 m this example goes slack at 1.2 m heave amplitude with an 8 s period, against 2.4 m in 1,500 m</li><li>Number of joints already pulled</li><li>Speed through the water with the riser hanging</li><li>Water depth along the escape route</li></ul></div>
 <div><h4>If position cannot be held</h4><ul><li>Hang-off is for limited seas and not for a hurricane or tropical storm <a href="#ref-2">[2]</a>.</li><li>Leave early enough to pull the riser. Count the time to secure the well, pull, and sail, with a margin for breakdowns.</li></ul></div>
-<div class="op-case"><h4>On the public record</h4><p>Ahead of Hurricane Ida in August 2021, one drillship needed 104 hours by its own count to secure the well and leave, including a 20 % margin <a href="#ref-11">[11]</a>. Equipment trouble stopped the riser pull. The rig met hurricane wind with 12 joints still hanging, and 11 joints and the LMRP were lost <a href="#ref-12">[12]</a>.</p></div>
+<div class="op-case"><h4>On the public record</h4><p>Ahead of Hurricane Ida in August 2021, one drillship first counted 104 hours, including a 20 % margin, to secure the well and leave; two days later its count stood at 127 hours <a href="#ref-11">[11]</a>. Equipment trouble stopped the riser pull. The rig met hurricane wind with 12 joints still hanging, and 11 joints and the LMRP were lost <a href="#ref-12">[12]</a>.</p></div>
 </div>
 </section>
 <section class="op-panel" id="op-return">
@@ -331,7 +331,7 @@ rootPath: "../"
 <div><h4>What governs</h4><ul><li>The same contact and hook-load limits as running the riser</li><li>Time to pull every joint before the weather arrives</li><li>Fatigue and wear collected on this well, joint by joint</li></ul></div>
 <div><h4>What to watch</h4><ul><li>Bolt and connector condition during the pull</li><li>Joint records: position in the string, hours connected, hours in high current</li><li>Damage to foam, choke and kill lines</li></ul></div>
 <div><h4>If position cannot be held</h4><ul><li>The well is closed and the riser is free. Move to deep water, away from rising seabed.</li></ul></div>
-<div class="op-case"><h4>On the public record</h4><p>In May 2003, a riser in about 6,000 ft (1,800 m) of water parted between two joints near 3,200 ft, and again just above the LMRP. The deadman system closed the well <a href="#ref-18">[18]</a>. The alert gives no cause, because the investigation was still open.</p></div>
+<div class="op-case"><h4>On the public record</h4><p>In spring 2003, a riser in about 6,000 ft (1,800 m) of water parted between two joints near 3,200 ft, and again just above the LMRP. The deadman system closed the well <a href="#ref-18">[18]</a>. The alert gives no cause, because the investigation was still open.</p></div>
 </div>
 </section>
 <section class="op-panel" id="op-loop">
@@ -340,7 +340,7 @@ rootPath: "../"
 <div class="op-grid">
 <div><h4>What governs</h4><ul><li>Upper flex-joint angle, which the rig cannot correct by offset alone</li><li>Vortex-induced vibration of the riser and of the BOP stack, and the fatigue it causes at the wellhead</li><li>Thruster power. The same current also speeds up a drift-off</li></ul></div>
 <div><h4>What to watch</h4><ul><li>Current profile from the surface to about 1,000 m, which BSEE requires in real time <a href="#ref-7">[7]</a></li><li>Both flex-joint angles together</li><li>Vibration monitors on the riser and stack, if fitted</li><li>Eddy forecasts for the length of the next hole section</li></ul></div>
-<div><h4>If position cannot be held</h4><ul><li>In this example, drilling stops between 1.0 and 1.1 m/s at the surface in 1,500 m, and between 1.4 and 1.5 m/s in 3,000 m.</li><li>More top tension widens the window. A small down-current offset relieves the upper joint and loads the lower one. Fairings cut drag and vibration. Beyond that, the choice is to disconnect and wait.</li></ul></div>
+<div><h4>If position cannot be held</h4><ul><li>In this example, drilling stops between 1.0 and 1.125 m/s at the surface in 1,500 m, and between 1.4 and 1.5 m/s in 3,000 m.</li><li>More top tension widens the window. A small down-current offset relieves the upper joint and loads the lower one. Fairings cut drag and vibration. Beyond that, the choice is to disconnect and wait.</li></ul></div>
 <div class="op-case"><h4>On the public record</h4><p>In 2014, currents of up to 4.3 knots (2.2 m/s) stopped many deepwater rigs for 70 to 80 days. One rig unlatched because of vibration. Another hung its riser with a packer inside and filled it with 16 lb/gal mud to keep it taut and near vertical <a href="#ref-8">[8]</a>. In 2011, an eddy with more than 4 knots also stopped work <a href="#ref-9">[9]</a>.</p></div>
 </div>
 </section>
@@ -350,7 +350,7 @@ rootPath: "../"
 <h2 id="summary">Summary</h2>
 <p><strong>Scope.</strong> This article finds the limit that governs a deepwater drilling riser in each rig operation, for one generic 21 in riser in 1,500 m and 3,000 m of Gulf of Mexico water. The limits come from public guidance, mainly the 2° mean and 4° maximum flex-joint angles for drilling. The calculation is quasi-static and the results are illustrative.</p>
 <ul>
-<li><strong>Drilling.</strong> The lower flex joint limits offset to about 2.4 % of water depth in 1,500 m and 2.3 % in 3,000 m in slack water. In a Loop Current profile the upper joint closes the window at a surface speed between 1.0 and 1.1 m/s in 1,500 m, and between 1.4 and 1.5 m/s in 3,000 m.</li>
+<li><strong>Drilling.</strong> The lower flex joint limits offset to about 2.4 % of water depth in 1,500 m and 2.3 % in 3,000 m in slack water. In a Loop Current profile the upper joint closes the window at a surface speed between 1.0 and 1.125 m/s in 1,500 m, and between 1.4 and 1.5 m/s in 3,000 m.</li>
 <li><strong>Connected, not drilling.</strong> Stroke limits offset to about 7 % in 1,500 m and 5 % in 3,000 m.</li>
 <li><strong>Loss of position.</strong> In a winter storm, beam to the weather, the riser reaches its limit 146 s after thrust is lost in 1,500 m and 177 s in 3,000 m. With a 60 s disconnect sequence, the red circle sits at 52 m and 94 m.</li>
 <li><strong>Hang-off.</strong> At an 8 s heave period, the 3,000 m riser goes slack at half the heave of the 1,500 m riser.</li>
@@ -783,7 +783,7 @@ Riser full of seawater with the lower marine riser package on its end, held rigi
 <!-- /gen:fig-hang-off -->
 </figure>
 
-<p>The October 2020 case shows what follows. After the disconnect, the hanging riser struck the hull in the moonpool within half an hour, the telescopic joint closed fully, and the LMRP hit the seabed twice as the rig was pushed over shallower ground <a href="#ref-10">[10]</a>.</p>
+<p>The October 2020 case shows what follows. After the disconnect, the hanging riser struck the hull in the moonpool within half an hour, the telescopic joint closed fully, and the LMRP hit the seabed twice, the second time as the rig moved back to the safe zone <a href="#ref-10">[10]</a>.</p>
 
 <h2 id="orcaflex">The OrcaFlex analysis to run next</h2>
 <p>The charts above are a first look. A decision for a rig needs a dynamic model. Table 4 lists the cases for the generic riser. Static and modal runs come first, and cases that are clearly inside or outside the limits need no long simulation.</p>

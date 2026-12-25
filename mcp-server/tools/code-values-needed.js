@@ -15,13 +15,17 @@ const CASE_INPUTS = {
   cathodic_protection_anode_design: ['b401_edition'],
 };
 
-// Issue #509: the code that each calculation takes values from, by its identifier. The earlier number of DNV-ST-F101 leads
-// to the same calculation. Other codes, such as NFPA 70 or ASME B31.3, have no calculation here yet and are refused.
+// Issue #509: the code that each calculation takes values from, by its identifier. The earlier numbers of each code (the
+// DNV GL numbers of 2016 to 2020, and DNV-OS-F101 before them) lead to the same calculation. Other codes, such as NFPA 70
+// or ASME B31.3, have no calculation here yet and are refused.
 const CODE_IDS = {
   'DNV-RP-C203': 'sn_fatigue_life',
+  'DNVGL-RP-C203': 'sn_fatigue_life',
   'DNV-ST-F101': 'pipe_pressure_containment_dnv',
+  'DNVGL-ST-F101': 'pipe_pressure_containment_dnv',
   'DNV-OS-F101': 'pipe_pressure_containment_dnv',
   'DNV-RP-B401': 'cathodic_protection_anode_design',
+  'DNVGL-RP-B401': 'cathodic_protection_anode_design',
 };
 const codeKey = text => text.toUpperCase().replace(/[^A-Z0-9]/g, '');
 const BY_CODE = new Map(Object.entries(CODE_IDS).map(([id, calculation]) => [codeKey(id), calculation]));
@@ -47,10 +51,11 @@ const caseInput = (calculation, field) => {
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
-  required: [],
+  // No input is required by the schema: calculation or code_id names the calculation, and crossCheck refuses a call with
+  // neither. code_id has no title, to keep tools/list within its size limit (tests/js/mcp-server.test.js).
   properties: {
     calculation: { enum: [...BY_NAME.keys()] },
-    code_id: { type: 'string', maxLength: 40, pattern: '^[A-Za-z0-9][A-Za-z0-9 .-]*$', description: 'Or the code, e.g. DNV-RP-C203' },
+    code_id: { type: 'string', maxLength: 40, pattern: '^[A-Za-z0-9][A-Za-z0-9 .-]*$' },
     ...Object.fromEntries(Object.entries(CASE_INPUTS).flatMap(([name, fields]) => fields.map(field => [field, caseInput(name, field)]))),
   },
 };

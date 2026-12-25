@@ -2237,6 +2237,51 @@
       ]
     },
     {
+      "name": "hs_persistence",
+      "title": "Calm-spell persistence from an Hs Weibull (Kuwashima-Hogben)",
+      "domain": "weather_window",
+      "purpose": "Mean calm-spell duration in days and its distribution below an Hs limit, Kuwashima-Hogben model.",
+      "inputs": [
+        {
+          "name": "k",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Weibull shape of Hs [-]"
+        },
+        {
+          "name": "lam_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Weibull scale of Hs [m]"
+        },
+        {
+          "name": "h_t_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Hs working limit [m]"
+        },
+        {
+          "name": "x",
+          "type": "array",
+          "unit": "-",
+          "required": false,
+          "description": "Calm duration over its mean, list [-]"
+        }
+      ],
+      "method_references": [
+        "Kuwashima and Hogben (1986), The estimation of persistence statistics from cumulative probabilities of wave height, National Maritime Institute report; constants 35, 0.6, 0.287, 0.267 and 0.4 and the report number unconfirmed",
+        "Port of a legacy operability workbook method (digitalmodel issue 7835); golden cases from the workbook formulas with synthetic inputs"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.weather_window.persistence.hs_persistence"
+      ]
+    },
+    {
       "name": "hull_resistance_holtrop",
       "title": "Calm-water hull resistance, Holtrop-Mennen",
       "domain": "naval_architecture",

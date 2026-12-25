@@ -22,23 +22,25 @@ concurrency:
 
 permissions:
   contents: read
-  issues: write
+  issues: read
 
 jobs:
   check:
     name: Live MCP check
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
+    outputs:
+      action: ${{ steps.status.outputs.action }}
+      issue: ${{ steps.status.outputs.issue }}
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
 
@@ -50,7 +52,7 @@ jobs:
           set +e
           npm run --silent mcp:smoke > smoke.txt 2>&1
           code=$?
-          if [ "$code" -ne 0 ]; then
+          if [ "$code" -ne 0 ] && [ "$GITHUB_EVENT_NAME" != pull_request ]; then
             cat smoke.txt
             echo "First try failed with exit code $code. Trying again in 3 minutes."
             sleep 180
@@ -63,36 +65,57 @@ jobs:
       - name: Write status file and decide on the issue
         id: status
         env:
+          GH_TOKEN: ${{ github.event_name != 'pull_request' && github.token || '' }}
+          GH_REPO: ${{ github.repository }}
           CODE: ${{ steps.smoke.outputs.code }}
         run: |
           set -euo pipefail
-          gh issue list --state open --limit 1000 --json number,title,author > issues.json
+          echo '[]' > issues.json
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            gh issue list --state open --limit 1000 --json number,title,author > issues.json
+          fi
           node scripts/mcp-live-status.js --output smoke.txt --exit-code "$CODE" \
             --issues issues.json --out mcp-status.json --issue-body issue.md | tee -a "$GITHUB_OUTPUT"
+          node -p "require('./scripts/mcp-live-status.js').ISSUE_TITLE" > title.txt
           cat mcp-status.json
 
       - name: Upload status file
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: mcp-status
-          path: mcp-status.json
+          path: |
+            mcp-status.json
+            issue.md
+            title.txt
           retention-days: 90
           if-no-files-found: error
 
-      - name: Open the status issue
-        if: github.event_name != 'pull_request' && steps.status.outputs.action == 'open'
-        run: |
-          title="$(node -p "require('./scripts/mcp-live-status.js').ISSUE_TITLE")"
-          gh issue create --title "$title" --body-file issue.md
-
-      - name: Close the status issue
-        if: github.event_name != 'pull_request' && steps.status.outputs.action == 'close'
-        env:
-          ISSUE: ${{ steps.status.outputs.issue }}
-        run: gh issue close "$ISSUE" --comment "The live check passes again."
-
-      # The run is red while the server fails, after the issue step above.
+      # The run is red while the server fails.
       - name: Report the result
         env:
           STATUS: ${{ steps.status.outputs.status }}
         run: test "$STATUS" = pass
+
+  report:
+    timeout-minutes: 10
+    if: always() && github.event_name != 'pull_request' && (needs.check.outputs.action == 'open' || needs.check.outputs.action == 'close')
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: mcp-status
+      - name: Update the status issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ needs.check.outputs.issue }}
+          ACTION: ${{ needs.check.outputs.action }}
+        run: |
+          if [ "$ACTION" = open ]; then
+            gh issue create --title "$(cat title.txt)" --body-file issue.md
+          else
+            gh issue close "$ISSUE" --comment "The live check passes again."
+          fi

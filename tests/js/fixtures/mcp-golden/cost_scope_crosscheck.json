@@ -3157,14 +3157,14 @@
      }
     }
    },
-   "refused": "Input refused. quotes.trees needs quantities.trees above 0"
+   "refused": "Input refused. quotes.trees needs quantities.trees above 0. Correct the inputs named above and call again."
   },
   {
    "label": "refused: nothing to compare",
    "arguments": {
     "development_type": "subsea_tieback"
    },
-   "refused": "Input refused. at least one quantity or quote is required"
+   "refused": "Input refused. quantities and quotes: at least one quantity or quote is required. Give a quantity, for example quantities.surf_km, or a quote."
   }
  ]
 }

@@ -100,7 +100,7 @@
     "gravity_m_s2": 9.81,
     "surface_pressure_pa": 101325
    },
-   "refused": "Input refused. density_kg_m3: must be greater than 0"
+   "refused": "Input refused. density_kg_m3: must be greater than 0 kg/m3, received 0 kg/m3. Enter a value greater than 0 and at most 5000 kg/m3."
   }
  ]
 }

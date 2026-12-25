@@ -1,0 +1,13 @@
+{
+  "guidance": ["API RP 1111 (2009) §4.3.1","factor, net pressure and type together","No defaults","pipeline 0.90, riser 0.75","0.80 design, 0.90 incidental"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["outside_diameter_m","wall_thickness_m","smys_mpa","smts_mpa"]},
+    "$.outside_diameter_m": {"type":"number","minimum":0.01,"maximum":5,"unit":"m"},
+    "$.wall_thickness_m": {"type":"number","minimum":0.001,"maximum":0.25,"unit":"m"},
+    "$.smys_mpa": {"type":"number","minimum":1,"maximum":2000,"unit":"MPa"},
+    "$.smts_mpa": {"type":"number","minimum":1,"maximum":2000,"unit":"MPa"},
+    "$.burst_design_factor": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"dimensionless"},
+    "$.net_internal_pressure_mpa": {"type":"number","minimum":0,"maximum":2000,"unit":"MPa"},
+    "$.pressure_type": {"enum":["hydrostatic_test","design_pressure","incidental_pressure"]}
+  }
+}

@@ -171,7 +171,7 @@ const REFUSED = [
   ['no edition', SN, {}, c => { delete c.edition; }, /code_values\.edition: field required/],
   ['no clause', SN, {}, c => { delete c.clause; }, /code_values\.clause: field required/],
   ['no standard', SN, {}, c => { delete c.standard; }, /code_values\.standard: field required/],
-  ['a wrong unit', SN, {}, unit('reference_thickness_mm', 'in'), /reference_thickness_mm: the unit must be mm$/],
+  ['a wrong unit', SN, {}, unit('reference_thickness_mm', 'in'), /reference_thickness_mm: the unit must be mm\./],
   ['a wrong unit', DNV, {}, unit('gamma_m', 'percent'), /gamma_m: the unit must be dimensionless/],
   ['a wrong unit', ANODE, {}, unit('mean_current_density_ma_m2', 'A/m2'), /mean_current_density_ma_m2: the unit must be mA\/m2/],
   ['a wrong sign', SN, {}, set('log10_a1', -11.855), /log10_a1: must be at least 5/],
@@ -226,9 +226,12 @@ describe('refusals', () => {
     }
   });
 
-  test('numbers that the tool refuses are refused with the side named', () => {
+  // PRO-141: fewer than 1e4 allowable cycles is calculated and warned about, no longer refused.
+  test('a warning that only the supplied values raise names the side, and no PASS is given', () => {
     const args = { ...toolNamed(SN).example, stress_histogram: [{ stress_range_mpa: 400, cycles: 1 }] };
-    expect(refusal(SN, withValues(SN, args, { log10_a1: 11.2, log10_a2: 14 }))).toMatch(/With the supplied values: a stress range gives fewer than 1e4/);
+    const { warnings, result } = envelope(SN, withValues(SN, args, { log10_a1: 11.2, log10_a2: 14 }));
+    expect(warnings.join(' ')).toMatch(/With the supplied values: A stress range gives fewer than 1e4/);
+    expect(result.with_supplied_values.verdicts).toEqual([expect.objectContaining({ field: 'pass_fail', value: 'OUTSIDE_CURVE_RANGE' })]);
   });
 
   test('the other tools do not take the input', () => {

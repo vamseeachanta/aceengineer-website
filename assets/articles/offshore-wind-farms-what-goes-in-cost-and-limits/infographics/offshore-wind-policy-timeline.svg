@@ -1,0 +1,73 @@
+<svg width="1200" height="1605" viewBox="0 0 480 642" role="img" aria-labelledby="pol-t pol-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="pol-t">How policy moved offshore wind</title>
+<desc id="pol-d">Timeline, not to scale. Feb 2022, helps projects: US sells six leases for USD 4.37 bn. Aug 2022, helps projects: US tax credit: 30% of the cost. 2023-24, hurts projects: Eight US power contracts cancelled. Sep 2023, hurts projects: UK auction awards no offshore wind. Jan 2025, hurts projects: US halts new leases and permits. Jul 2025, hurts projects: US tax credit cut short. Dec 2025, hurts projects: US orders five farms to stop work. Jan 2026, helps projects: UK auction awards 8.2 GW. Feb 2026, helps projects: Courts let all five farms restart. Aug 2026, hurts projects: US has agreed to end 12 leases.</desc>
+<style>.c-bg{fill:#ffffff}.c-ink{fill:#111418}.c-mut{fill:#4a5560}.c-grid{stroke:#e3e8ed;stroke-width:1}.c-base{stroke:#111418;stroke-width:2}.c-flow{stroke:#4a5560;stroke-width:2}.b-navy{fill:#173f56}.b-hatch{fill:#ffffff;stroke:#173f56;stroke-width:1.6}</style>
+<rect class="c-bg" width="480" height="642"/>
+<text class="c-ink" x="16" y="30" font-size="21" font-weight="700">How policy moved offshore wind</text>
+<text class="c-mut" x="16" y="54" font-size="15">The biggest events in the US and the UK</text>
+<path class="b-navy" d="M26,70 l10,18 h-20 z"/>
+<text class="c-ink" x="44" y="85" font-size="15">helped projects</text>
+<path class="b-hatch" d="M194,90 l10,-18 h-20 z"/>
+<text class="c-ink" x="212" y="85" font-size="15">held projects back</text>
+<line class="c-flow" x1="112" x2="112" y1="122" y2="590"/>
+<g class="pt"><title>Feb 2022: New York Bight lease sale: six leases and USD 4.37 billion in winning bids.</title>
+<text class="c-ink" x="16" y="127" font-size="15" font-weight="700">Feb 2022</text>
+<path class="b-navy" d="M112,112 l10,18 h-20 z"/>
+<text class="c-ink" x="134" y="125" font-size="17" font-weight="700">US sells six leases for USD 4.37 bn</text>
+<text class="c-mut" x="134" y="144" font-size="15">New York Bight, a US record</text>
+</g>
+<g class="pt"><title>Aug 2022: The Inflation Reduction Act extends an investment tax credit of up to 30% for offshore wind into the 2030s, if wage and apprenticeship rules are met. It also allows leasing in the waters withdrawn in 2020.</title>
+<text class="c-ink" x="16" y="179" font-size="15" font-weight="700">Aug 2022</text>
+<path class="b-navy" d="M112,164 l10,18 h-20 z"/>
+<text class="c-ink" x="134" y="177" font-size="17" font-weight="700">US tax credit: 30% of the cost</text>
+<text class="c-mut" x="134" y="196" font-size="15">Planned to last into the 2030s</text>
+</g>
+<g class="pt"><title>2023-24: Costs outrun fixed prices, and by early 2024 eight projects have cancelled their state power contracts. States reopen bidding, some with prices linked to inflation.</title>
+<text class="c-ink" x="16" y="231" font-size="15" font-weight="700">2023-24</text>
+<path class="b-hatch" d="M112,236 l10,-18 h-20 z"/>
+<text class="c-ink" x="134" y="229" font-size="17" font-weight="700">Eight US power contracts cancelled</text>
+<text class="c-mut" x="134" y="248" font-size="15">Costs outran the fixed prices</text>
+</g>
+<g class="pt"><title>Sep 2023: AR5 awards no offshore wind contracts.</title>
+<text class="c-ink" x="16" y="283" font-size="15" font-weight="700">Sep 2023</text>
+<path class="b-hatch" d="M112,288 l10,-18 h-20 z"/>
+<text class="c-ink" x="134" y="281" font-size="17" font-weight="700">UK auction awards no offshore wind</text>
+<text class="c-mut" x="134" y="300" font-size="15">Other technologies did win contracts</text>
+</g>
+<g class="pt"><title>Jan 2025: A presidential memorandum withdraws all federal waters from new wind leasing, from 21 January, and halts new approvals.</title>
+<text class="c-ink" x="16" y="335" font-size="15" font-weight="700">Jan 2025</text>
+<path class="b-hatch" d="M112,340 l10,-18 h-20 z"/>
+<text class="c-ink" x="134" y="333" font-size="17" font-weight="700">US halts new leases and permits</text>
+<text class="c-mut" x="134" y="352" font-size="15">By presidential memorandum</text>
+</g>
+<g class="pt"><title>Jul 2025: The budget law (Public Law 119-21) ends the credits for wind that starts building after 4 July 2026 and enters service after 2027.</title>
+<text class="c-ink" x="16" y="387" font-size="15" font-weight="700">Jul 2025</text>
+<path class="b-hatch" d="M112,392 l10,-18 h-20 z"/>
+<text class="c-ink" x="134" y="385" font-size="17" font-weight="700">US tax credit cut short</text>
+<text class="c-mut" x="134" y="404" font-size="15">Start by 4 July 2026 or finish by end 2027</text>
+</g>
+<g class="pt"><title>Dec 2025: The five large projects under construction are told to stop for 90 days, citing national security.</title>
+<text class="c-ink" x="16" y="439" font-size="15" font-weight="700">Dec 2025</text>
+<path class="b-hatch" d="M112,444 l10,-18 h-20 z"/>
+<text class="c-ink" x="134" y="437" font-size="17" font-weight="700">US orders five farms to stop work</text>
+<text class="c-mut" x="134" y="456" font-size="15">All five were being built</text>
+</g>
+<g class="pt"><title>Jan 2026: AR7 awards 8,245 MW of fixed-bottom wind, at GBP 91.20 per MWh in England and Wales and GBP 89.49 in Scotland, in 2024 prices.</title>
+<text class="c-ink" x="16" y="491" font-size="15" font-weight="700">Jan 2026</text>
+<path class="b-navy" d="M112,476 l10,18 h-20 z"/>
+<text class="c-ink" x="134" y="489" font-size="17" font-weight="700">UK auction awards 8.2 GW</text>
+<text class="c-mut" x="134" y="508" font-size="15">At a higher price than in 2024</text>
+</g>
+<g class="pt"><title>Feb 2026: The last of five rulings since 12 January lets all five paused projects resume work.</title>
+<text class="c-ink" x="16" y="543" font-size="15" font-weight="700">Feb 2026</text>
+<path class="b-navy" d="M112,528 l10,18 h-20 z"/>
+<text class="c-ink" x="134" y="541" font-size="17" font-weight="700">Courts let all five farms restart</text>
+<text class="c-mut" x="134" y="560" font-size="15">Six weeks after the order</text>
+</g>
+<g class="pt"><title>Aug 2026: Similar deals since April bring the total to 12 leases. States suing over the deals put the cost at more than USD 4 billion.</title>
+<text class="c-ink" x="16" y="595" font-size="15" font-weight="700">Aug 2026</text>
+<path class="b-hatch" d="M112,600 l10,-18 h-20 z"/>
+<text class="c-ink" x="134" y="593" font-size="17" font-weight="700">US has agreed to end 12 leases</text>
+<text class="c-mut" x="134" y="612" font-size="15">About USD 4 bn goes back to the holders</text>
+</g>
+</svg>

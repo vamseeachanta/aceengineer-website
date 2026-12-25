@@ -47,6 +47,7 @@ rootPath: "../"
 
     <include src="partials/head-common.html"></include>
     <script src="{{ rootPath }}assets/js/plotly-2.32.0.min.js"></script>
+    <script src="{{ rootPath }}assets/js/calculator-inputs.js"></script>
     <script src="{{ rootPath }}assets/js/npv-calculator-engine.js"></script>
 
     <!-- JSON-LD Structured Data -->
@@ -438,34 +439,55 @@ rootPath: "../"
             });
         });
 
+        // No MCP tool or engine guard covers this model, so each input is held to the range
+        // that its own field already declares (the min and max attributes of the input).
+        const DOLLAR_HINT = 'If it is in dollars, divide by 1,000,000.';
+        // Physical bounds only: no MCP tool or engine guard sets limits for these inputs, and the
+        // fields' min/max attributes are typical ranges, not limits of the method. A CAPEX or OPEX of a
+        // million $M or more can only be a value entered in dollars.
+        const NPV_INPUTS = [
+            { id: 'initial_rate', label: 'Initial Production Rate', unit: 'bbl/day', minExclusive: 0 },
+            { id: 'decline_rate', label: 'Annual Decline Rate', unit: '%/year', min: 0, maxExclusive: 100 },
+            { id: 'project_years', label: 'Project Duration', unit: 'years', min: 1, integer: true },
+            { id: 'oil_price', label: 'Oil Price', unit: '$/bbl', minExclusive: 0 },
+            { id: 'price_escalation', label: 'Price Escalation', unit: '%/year', min: 0 },
+            { id: 'capex', label: 'Total CAPEX', unit: '$M', minExclusive: 0, max: DOLLARS_PER_MILLION, hint: DOLLAR_HINT },
+            { id: 'opex', label: 'Annual OPEX', unit: '$M', min: 0, max: DOLLARS_PER_MILLION, hint: DOLLAR_HINT },
+            { id: 'opex_escalation', label: 'OPEX Escalation', unit: '%/year', min: 0 },
+            { id: 'discount_rate', label: 'Discount Rate', unit: '%', min: 0 },
+            { id: 'tax_rate', label: 'Tax Rate', unit: '%', min: 0, maxExclusive: 100 },
+            { id: 'royalty_rate', label: 'Royalty Rate', unit: '%', min: 0, maxExclusive: 100 }
+        ];
+        const NPV_BOX = { boxId: 'npvInputRefusal', before: 'results-card', specs: NPV_INPUTS };
+
+        // No result, verdict or chart may stand beside an input it was not computed from.
+        function clearNPVResults() {
+            CalcInputs.clear({ hideIds: ['results-card'], chartIds: ['cashflow-chart'] });
+            document.getElementById('result-content').replaceChildren();
+        }
+        CalcInputs.watch(NPV_INPUTS, clearNPVResults);
+
         // Calculate NPV and economics
         function calculateNPV() {
-            // Get input values
-            const initialRate = parseFloat(document.getElementById('initial_rate').value);
-            const declineRate = parseFloat(document.getElementById('decline_rate').value) / 100;
-            const projectYears = parseInt(document.getElementById('project_years').value);
-            const oilPrice = parseFloat(document.getElementById('oil_price').value);
-            const priceEscalation = parseFloat(document.getElementById('price_escalation').value) / 100;
-            const capex = parseFloat(document.getElementById('capex').value);
-            const opex = parseFloat(document.getElementById('opex').value);
-            const opexEscalation = parseFloat(document.getElementById('opex_escalation').value) / 100;
-            const discountRate = parseFloat(document.getElementById('discount_rate').value) / 100;
-            const taxRate = parseFloat(document.getElementById('tax_rate').value) / 100;
-            const royaltyRate = parseFloat(document.getElementById('royalty_rate').value) / 100;
-
-            const inputs = [
-                initialRate, declineRate, projectYears, oilPrice, priceEscalation,
-                capex, opex, opexEscalation, discountRate, taxRate, royaltyRate
-            ];
-            if (!inputs.every(Number.isFinite) || projectYears < 1) {
-                const resultContent = document.getElementById('result-content');
-                const errorMessage = document.createElement('p');
-                errorMessage.className = 'danger-text';
-                errorMessage.textContent = 'Please enter a valid number in every field.';
-                resultContent.replaceChildren(errorMessage);
-                document.getElementById('results-card').style.display = 'block';
+            const read = CalcInputs.read(NPV_INPUTS);
+            if (read.errors.length) {
+                clearNPVResults();
+                CalcInputs.refuse(read.errors, NPV_BOX);
                 return;
             }
+            CalcInputs.accept(NPV_BOX);
+            const v = read.values;
+            const initialRate = v.initial_rate;
+            const declineRate = v.decline_rate / 100;
+            const projectYears = v.project_years;
+            const oilPrice = v.oil_price;
+            const priceEscalation = v.price_escalation / 100;
+            const capex = v.capex;
+            const opex = v.opex;
+            const opexEscalation = v.opex_escalation / 100;
+            const discountRate = v.discount_rate / 100;
+            const taxRate = v.tax_rate / 100;
+            const royaltyRate = v.royalty_rate / 100;
 
             // EVERYTHING BELOW THIS LINE IS IN $M.
             //
@@ -555,6 +577,8 @@ rootPath: "../"
             return 'Not calculable (did not converge)';
         }
 
+        // An NPV that rounds to 0.0 gets more digits, so that its sign, and with it VIABLE or
+        // NOT VIABLE, can be read from the number.
         // Display results
         function displayResults(npv, irrResult, payback, profitRatio, discountRate) {
             const npvClass = npv >= 0 ? 'positive' : 'negative';
@@ -564,7 +588,7 @@ rootPath: "../"
             const resultContent = document.getElementById('result-content');
             const resultValue = document.createElement('div');
             resultValue.className = 'result-value ' + npvClass;
-            resultValue.textContent = '$' + formatMoney(npv) + ' M';
+            resultValue.textContent = '$' + CalcInputs.nonZeroText(npv, formatMoney(npv), 5) + ' M';
 
             const resultLabel = document.createElement('div');
             resultLabel.className = 'result-label';

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "deckhand_status-1",
+    "question": "Which Deckhand tools are live for tug work, how many tools are in proof, and is my call allowance counted?",
+    "tools": [
+      "deckhand_status"
+    ],
+    "recorded": [
+      {
+        "name": "deckhand_status",
+        "arguments": {
+          "domain": "tug"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "deckhand_status.result.counts.live.now",
+        "value": 3,
+        "tolerance": 0
+      },
+      {
+        "source": "deckhand_status.result.counts.in_proof.now",
+        "value": 8,
+        "tolerance": 0
+      }
+    ]
+  }
+]

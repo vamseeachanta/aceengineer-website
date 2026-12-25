@@ -1,0 +1,234 @@
+{
+ "tool": "weld_preheat",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "aaa7b110fa573168001012f9f5cd0c9b23be4b4a",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.materials.weld_preheat.weld_preheat"
+ ],
+ "outputs": {
+  "ce_iiw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "pcm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cet": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "min_preheat_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "term_cet_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "term_thickness_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "term_hydrogen_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "term_heat_input_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "governing_parameter": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "label of the largest term; must be equal"
+  },
+  "in_method_range": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "boolean from the same range checks; must be equal"
+  },
+  "interpass_range": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "text with the preheat rounded to whole degC; must be equal"
+  },
+  "notes[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings copied from digitalmodel; must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "generic C-Mn steel after tests/materials/test_weld_preheat.py, 30 mm, Q 1.5 kJ/mm, HD 5 ml/100 g (the tool example)",
+   "arguments": {
+    "c_pct": 0.15,
+    "mn_pct": 1.4,
+    "cr_pct": 0.05,
+    "mo_pct": 0.02,
+    "v_pct": 0.01,
+    "ni_pct": 0.1,
+    "cu_pct": 0.1,
+    "si_pct": 0.3,
+    "thickness_mm": 30,
+    "heat_input_kj_mm": 1.5,
+    "hd_ml_100g": 5
+   },
+   "expected": {
+    "ce_iiw": 0.4126666666666666,
+    "pcm": 0.2415,
+    "cet": 0.302,
+    "min_preheat_c": 78.56905755701177,
+    "term_cet_c": 210.494,
+    "term_thickness_c": 111.16522725035806,
+    "term_hydrogen_c": 108.90083030665369,
+    "term_heat_input_c": -23.991,
+    "governing_parameter": "cet",
+    "in_method_range": true,
+    "interpass_range": "minimum 79 degC (the preheat); the maximum interpass temperature is not established: it depends on the material and the qualified procedure",
+    "notes[0]": "B not given: the 5 B term of Pcm is omitted",
+    "notes[1]": "Nb, Ti not given: not checked against the CET composition range"
+   }
+  },
+  {
+   "label": "same steel with B 0.002, Nb 0.03 and Ti 0.015 %: the 5 B term of Pcm, every element checked",
+   "arguments": {
+    "c_pct": 0.15,
+    "mn_pct": 1.4,
+    "cr_pct": 0.05,
+    "mo_pct": 0.02,
+    "v_pct": 0.01,
+    "ni_pct": 0.1,
+    "cu_pct": 0.1,
+    "si_pct": 0.3,
+    "thickness_mm": 30,
+    "heat_input_kj_mm": 1.5,
+    "hd_ml_100g": 5,
+    "b_pct": 0.002,
+    "nb_pct": 0.03,
+    "ti_pct": 0.015
+   },
+   "expected": {
+    "ce_iiw": 0.4126666666666666,
+    "pcm": 0.2515,
+    "cet": 0.302,
+    "min_preheat_c": 78.56905755701177,
+    "term_cet_c": 210.494,
+    "term_thickness_c": 111.16522725035806,
+    "term_hydrogen_c": 108.90083030665369,
+    "term_heat_input_c": -23.991,
+    "governing_parameter": "cet",
+    "in_method_range": true,
+    "interpass_range": "minimum 79 degC (the preheat); the maximum interpass temperature is not established: it depends on the material and the qualified procedure"
+   }
+  },
+  {
+   "label": "thin plate, low heat input, low hydrogen: 12 mm, Q 0.8 kJ/mm, HD 3 ml/100 g",
+   "arguments": {
+    "c_pct": 0.15,
+    "mn_pct": 1.4,
+    "cr_pct": 0.05,
+    "mo_pct": 0.02,
+    "v_pct": 0.01,
+    "ni_pct": 0.1,
+    "cu_pct": 0.1,
+    "si_pct": 0.3,
+    "thickness_mm": 12,
+    "heat_input_kj_mm": 0.8,
+    "hd_ml_100g": 3
+   },
+   "expected": {
+    "ce_iiw": 0.4126666666666666,
+    "pcm": 0.2415,
+    "cet": 0.302,
+    "min_preheat_c": 13.574762444409316,
+    "term_cet_c": 210.494,
+    "term_thickness_c": 52.80411875920477,
+    "term_hydrogen_c": 91.07184368520457,
+    "term_heat_input_c": -12.795200000000001,
+    "governing_parameter": "cet",
+    "in_method_range": true,
+    "interpass_range": "minimum 14 degC (the preheat); the maximum interpass temperature is not established: it depends on the material and the qualified procedure",
+    "notes[0]": "B not given: the 5 B term of Pcm is omitted",
+    "notes[1]": "Nb, Ti not given: not checked against the CET composition range"
+   }
+  },
+  {
+   "label": "invented Cr-Mo steel, 60 mm, Q 2.0 kJ/mm, HD 10 ml/100 g",
+   "arguments": {
+    "c_pct": 0.12,
+    "mn_pct": 0.6,
+    "cr_pct": 1.0,
+    "mo_pct": 0.5,
+    "v_pct": 0.01,
+    "ni_pct": 0.1,
+    "cu_pct": 0.1,
+    "si_pct": 0.3,
+    "thickness_mm": 60,
+    "heat_input_kj_mm": 2.0,
+    "hd_ml_100g": 10
+   },
+   "expected": {
+    "ce_iiw": 0.5353333333333333,
+    "pcm": 0.251,
+    "cet": 0.28750000000000003,
+    "min_preheat_c": 127.61061186113466,
+    "term_cet_c": 200.38750000000002,
+    "term_thickness_c": 149.94740126989757,
+    "term_hydrogen_c": 138.80071059123705,
+    "term_heat_input_c": -33.52499999999999,
+    "governing_parameter": "cet",
+    "in_method_range": true,
+    "interpass_range": "minimum 128 degC (the preheat); the maximum interpass temperature is not established: it depends on the material and the qualified procedure",
+    "notes[0]": "B not given: the 5 B term of Pcm is omitted",
+    "notes[1]": "Nb, Ti not given: not checked against the CET composition range"
+   }
+  },
+  {
+   "label": "outside the method: 120 mm plate, Mn 1.8 %, CE(IIW) above 0.45 (warned, not clipped)",
+   "arguments": {
+    "c_pct": 0.15,
+    "mn_pct": 1.8,
+    "cr_pct": 0.05,
+    "mo_pct": 0.02,
+    "v_pct": 0.01,
+    "ni_pct": 0.1,
+    "cu_pct": 0.1,
+    "si_pct": 0.3,
+    "thickness_mm": 120,
+    "heat_input_kj_mm": 1.5,
+    "hd_ml_100g": 5
+   },
+   "expected": {
+    "ce_iiw": 0.4793333333333333,
+    "pcm": 0.2615,
+    "cet": 0.34199999999999997,
+    "min_preheat_c": 158.12757118592452,
+    "term_cet_c": 238.37399999999997,
+    "term_thickness_c": 159.66374087927088,
+    "term_hydrogen_c": 108.90083030665369,
+    "term_heat_input_c": -20.811000000000003,
+    "governing_parameter": "cet",
+    "in_method_range": false,
+    "interpass_range": "minimum 158 degC (the preheat); the maximum interpass temperature is not established: it depends on the material and the qualified procedure",
+    "notes[0]": "B not given: the 5 B term of Pcm is omitted",
+    "notes[1]": "Nb, Ti not given: not checked against the CET composition range"
+   }
+  }
+ ],
+ "not_compared": "the inputs echoed by the envelope; warnings, assumptions, method and references (text the tool writes; the tool test checks the range and screening-flag warnings against the engine wording)."
+}

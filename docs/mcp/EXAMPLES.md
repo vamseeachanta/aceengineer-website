@@ -59,6 +59,7 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `current_drag` | DNV-RP-C205, 2010-10 | Follows DNV-RP-C205 2010-10. A later edition (2025-04, amended 2026-03) exists and was not checked. |
 | `tank_sloshing_period` | API STD 650, 11th edition, 2007 | Follows API STD 650 11th edition, 2007. A later edition (14th edition, August 2025) exists and was not checked. |
 | `bollard_pull_required` | DNV-RP-H103, 2011-04, and DNV-OS-C301, 2012 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `lateral_pile_response` | API RP 2A-WSD, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `mudmat_bearing_capacity` | DNV-RP-C212, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pipe_embedment` | DNV-RP-F114, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pile_axial_capacity_clay` | API RP 2GEO, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
@@ -72,6 +73,7 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `berthing_energy` | PIANC WG33, 2002 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `riser_viv_screen` | DNV-RP-C205, 2010-10; DNV-RP-F105, 2017; DNV-RP-C203, 2011-10 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `riser_top_tension` | ABS Guidance Notes on Drilling Riser Analysis, 2017; API RP 16Q, 1993 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `ttr_static_screen` | API STD 2RD, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 
 Table: `method.edition_basis` by tool on 19 Dec 2026. An edition named in `citations` records the clause numbering the tool uses. It does not show that a later edition gives the same clause or value.
 

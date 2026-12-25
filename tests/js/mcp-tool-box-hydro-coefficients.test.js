@@ -60,10 +60,19 @@ describe('box_hydro_coefficients', () => {
     expect(moved.result.carot_x).not.toBeCloseTo(envelope.result.carot_x, 6);
   });
 
-  test('unconfirmed sources are stated as such', () => {
+  test('references carry the DNV-RP-H103 (April 2011) locators of digitalmodel #7782; the CArot source stays not established', () => {
     const envelope = run(CASES[0]).structuredContent;
-    expect(envelope.method.references.join(' ')).toMatch(/TO CONFIRM/);
-    expect(envelope.method.references.join(' ')).toMatch(/published source not established/);
+    const text = envelope.method.references.join(' ');
+    expect(text).not.toMatch(/TO CONFIRM/);
+    for (const locator of ['Table B-2, square rod parallel to flow', 'Table B-2, rectangular plate normal to flow direction',
+      'Table A-2, rectangular plates, vertical motion', '4.6.2.4', '4.6.3.3', '4.6.4.1']) {
+      expect([locator, text.includes(`DNV-RP-H103 (April 2011) ${locator}`)]).toEqual([locator, true]);
+    }
+    expect(text).toMatch(/4\.6\.2\.2 \(CD two to three times CDS\)/);
+    expect(text).toMatch(/L\/D = 1000 point is a workbook extension/);
+    expect(text).toMatch(/published source not established/);
+    expect(envelope.assumptions.join(' ')).toMatch(/4\.6\.3\.3 is stated for heave; the workbook also applies it in x and y/);
+    expect(JSON.stringify(envelope.method.citations)).not.toMatch(/TO CONFIRM/);
   });
 
   test('a submerged weight not below the weight in air is refused', () => {

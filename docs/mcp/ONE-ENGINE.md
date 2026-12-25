@@ -50,12 +50,15 @@ per cold start, no overlapping calls, responses of about 4 KB.
   (510,000 - 180,000) x $0.000024 + (510,000 - 360,000) x $0.0000025 = $8.30
   [G1]. This assumes startup CPU boost off. With boost on, Google bills the
   boosted CPU (2 vCPU at a 1 vCPU limit) for start-up and the 10 s after it
-  [G4]. Start-up only: 100,000 x (5 x 2 + 0.1) = 1,010,000 vCPU-s, so
-  (1,010,000 - 180,000) x $0.000024 + $0.375 memory = about $20. Including the
-  10 s after start: 100,000 x 15 x 2 = 3,000,000 vCPU-s, so
-  (3,000,000 - 180,000) x $0.000024 + $0.375 = about $68, with memory taken
-  as in the boost-off case. The every-call-cold month is therefore about $20
-  to $68 with boost on. One instance kept warm
+  [G4]. CPU and memory are billed over the same billable time [G1]. Start-up
+  and the call only (the call falls inside the 10 s, so it is boosted):
+  100,000 x (5 x 2 + 0.1 x 2) = 1,020,000 vCPU-s, so
+  (1,020,000 - 180,000) x $0.000024 + (510,000 - 360,000) x $0.0000025
+  = $20.54. Including the whole 10 s after start: 100,000 x 15 x 2
+  = 3,000,000 vCPU-s and 100,000 x 15 x 1 = 1,500,000 GiB-s, so
+  (3,000,000 - 180,000) x $0.000024 + (1,500,000 - 360,000) x $0.0000025
+  = $70.53. The every-call-cold month is therefore about $21 to $71 with
+  boost on. One instance kept warm
   instead, on instance billing, costs
   (2,592,000 - 240,000) x $0.000018 + (2,592,000 - 450,000) x $0.000002
   = $46.62, about $47 [G1].

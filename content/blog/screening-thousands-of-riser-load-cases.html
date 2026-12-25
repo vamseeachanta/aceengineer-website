@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2026-12-15",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/screening-thousands-of-riser-load-cases.html",
     "articleSection": "Energy Street · Global riser analysis",
-    "wordCount": "2172"
+    "wordCount": "2260"
 }
     </script>
 
@@ -227,6 +227,7 @@ rootPath: "../"
     <ul>
     <li>Expand each sea state and offset into model fields and map the numeric columns. Set <code>variants.source</code> to <code>csv</code> and <code>variants.file</code> to the input table path.</li>
     <li>Set <code>run_batch.mock</code> to <code>false</code> and <code>analysis.type</code> to <code>both</code> for statics and dynamics. Limit the worker count to available memory, processor capacity and licences.</li>
+    <li>The mock example sets <code>analysis.duration</code> to 20 s, which shortens the main simulation stage. Replace it with the duration chosen from the irregular-sea check.</li>
     <li>The runner starts local indices at zero. Use separate working and results directories for each batch and retry.</li>
     <li>Save each input with its simulation. Workers can finish in any order, so join <code>results/cases.csv</code> to the manifest by input path.</li>
     </ul>
@@ -380,8 +381,9 @@ rootPath: "../"
 <ul>
 <li><a href="#figure-2"><em>Figure 2</em></a> identifies a different governing case for each check.
     <ul>
-    <li><strong>Survival</strong> gives the highest combined utilisation, 1.291. It is the only case above unity.</li>
+    <li><strong>Survival</strong> gives the highest combined utilisation, 1.291. It is the only case above unity with the nominal wall.</li>
     <li><strong>Drift-off</strong> gives the largest moment, 1,450 kN·m, and the lowest tension, 2,100 kN. Its combined utilisation is 0.991.</li>
+    <li>These values use the nominal wall, 22.225 mm. The example input also sets a 3 mm corrosion allowance that this check does not deduct. With a 19.225 mm wall, <i>U</i> rises to 0.543, 1.122, 1.839 and 1.211, and extreme and drift-off also exceed unity.</li>
     </ul>
 </li>
 </ul>
@@ -524,8 +526,9 @@ print(sorted(keep))</code></pre>
 <p>The last loop keeps all cases tied for either maximum before rounding. It returns <code>accidental_drift_off</code> and <code>survival_1000yr</code>.</p>
 
 <h3 id="tests">B.3. Mock batch and synthetic results</h3>
-<pre><code>python -m pytest -q tests/workflows/test_orcaflex_run_batch.py
-python -m pytest -q tests/riser_results/test_exchange.py tests/riser_results/test_native.py</code></pre>
+<p>Run from the digitalmodel repository root in the isolated <code>uv</code> environment described in its <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/README.md#testing">README</a>.</p>
+<pre><code>uv run --no-project --python 3.11 --no-sources --with-editable '.[test]' python -m pytest -q tests/workflows/test_orcaflex_run_batch.py
+uv run --no-project --python 3.11 --no-sources --with-editable '.[test]' python -m pytest -q tests/riser_results/test_exchange.py tests/riser_results/test_native.py</code></pre>
 
 <h3 id="try-it">B.4. Try it with the <a href="/mcp/"><em>MCP server</em></a> (<code>submerged_pipe_weight</code>)</h3>
 <ul>

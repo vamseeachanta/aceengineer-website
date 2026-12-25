@@ -1,0 +1,139 @@
+{
+ "tool": "weld_preheat",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main 67d954bce4ca670588b227f949b41d7dc3cc662d: materials.weld_preheat.weld_preheat through scripts/mcp-parity/adapters/weld_preheat.py. CE(IIW), Pcm, CET, the four preheat terms, the preheat, the governing parameter, the validity flag, notes and warnings are the Python values (the tool agrees within 1e-15). min_interpass_c is the preheat and max_interpass_c is null (not established), as the digitalmodel interpass_range text states. Hand check of the first case (tests/js/mcp-tool-weld-preheat.test.js and digitalmodel tests/materials/test_weld_preheat.py): 210.494 + 111.165 + 108.901 - 23.991 - 328 = 78.569 degC. The composition is the generic C-Mn steel of the digitalmodel test; the other inputs are invented.",
+ "cases": [
+  {
+   "tool": "weld_preheat",
+   "label": "generic C-Mn steel from digitalmodel tests/materials/test_weld_preheat.py: CET 0.302, d 30 mm, Q 1.5 kJ/mm, HD 5 ml/100 g (the tool example)",
+   "arguments": {
+    "c_pct": 0.15,
+    "mn_pct": 1.4,
+    "cr_pct": 0.05,
+    "mo_pct": 0.02,
+    "v_pct": 0.01,
+    "ni_pct": 0.1,
+    "cu_pct": 0.1,
+    "si_pct": 0.3,
+    "plate_thickness_mm": 30,
+    "heat_input_kj_per_mm": 1.5,
+    "diffusible_hydrogen_ml_per_100g": 5
+   },
+   "outcome": {
+    "result": {
+     "ce_iiw": 0.4126666666666666,
+     "pcm": 0.2415,
+     "cet": 0.302,
+     "min_preheat_c": 78.56905755701177,
+     "min_interpass_c": 78.56905755701177,
+     "max_interpass_c": null,
+     "preheat_terms_c": {
+      "cet_term_c": 210.494,
+      "thickness_term_c": 111.16522725035806,
+      "hydrogen_term_c": 108.90083030665369,
+      "heat_input_term_c": -23.991
+     },
+     "governing_parameter": "cet",
+     "in_method_range": true,
+     "notes": [
+      "B not given: the 5 B term of Pcm is omitted",
+      "Nb, Ti not given: not checked against the CET composition range"
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "EN 1011-2:2001 Annex C, method B (CET); values read from secondary public sources, equation number not established, as implemented by digitalmodel materials.weld_preheat",
+     "ISO/TR 17844:2004 (CE as method A, CET as method B of EN 1011-2)",
+     "International Institute of Welding, Doc. IX-535-67 (CE(IIW))",
+     "Ito, Y. and Bessyo, K. (1968), IIW Doc. IX-576-68 (Pcm)"
+    ]
+   }
+  },
+  {
+   "tool": "weld_preheat",
+   "label": "outside the method range: d 120 mm, Mn 2.1 %, C 0.30 %, Q 2.5 kJ/mm (warnings, value still given)",
+   "arguments": {
+    "c_pct": 0.3,
+    "mn_pct": 2.1,
+    "cr_pct": 0.05,
+    "mo_pct": 0.02,
+    "v_pct": 0.01,
+    "ni_pct": 0.1,
+    "cu_pct": 0.1,
+    "si_pct": 0.3,
+    "plate_thickness_mm": 120,
+    "heat_input_kj_per_mm": 2.5,
+    "diffusible_hydrogen_ml_per_100g": 5,
+    "method": "en1011-2-cet"
+   },
+   "outcome": {
+    "result": {
+     "ce_iiw": 0.6793333333333333,
+     "pcm": 0.4265,
+     "cet": 0.5219999999999999,
+     "min_preheat_c": 293.5635711859245,
+     "min_interpass_c": 293.5635711859245,
+     "max_interpass_c": null,
+     "preheat_terms_c": {
+      "cet_term_c": 363.83399999999995,
+      "thickness_term_c": 159.66374087927088,
+      "hydrogen_term_c": 108.90083030665369,
+      "heat_input_term_c": -10.835000000000008
+     },
+     "governing_parameter": "cet",
+     "in_method_range": false,
+     "notes": [
+      "B not given: the 5 B term of Pcm is omitted",
+      "Nb, Ti not given: not checked against the CET composition range"
+     ]
+    },
+    "warnings": [
+     "cet = 0.522 is outside the method range 0.2 to 0.5",
+     "plate_thickness_mm = 120 is outside the method range 10 to 90",
+     "Mn = 2.1 % is outside the CET composition range 0.5 to 1.9 %",
+     "CE(IIW) = 0.679 exceeds the screening flag 0.45 of the tool specification (not a code limit)"
+    ],
+    "references": [
+     "EN 1011-2:2001 Annex C, method B (CET); values read from secondary public sources, equation number not established, as implemented by digitalmodel materials.weld_preheat",
+     "ISO/TR 17844:2004 (CE as method A, CET as method B of EN 1011-2)",
+     "International Institute of Welding, Doc. IX-535-67 (CE(IIW))",
+     "Ito, Y. and Bessyo, K. (1968), IIW Doc. IX-576-68 (Pcm)"
+    ]
+   }
+  },
+  {
+   "tool": "weld_preheat",
+   "label": "the example without Si: no element defaults to zero",
+   "arguments": {
+    "c_pct": 0.15,
+    "mn_pct": 1.4,
+    "cr_pct": 0.05,
+    "mo_pct": 0.02,
+    "v_pct": 0.01,
+    "ni_pct": 0.1,
+    "cu_pct": 0.1,
+    "plate_thickness_mm": 30,
+    "heat_input_kj_per_mm": 1.5,
+    "diffusible_hydrogen_ml_per_100g": 5
+   },
+   "refused": "Input refused. si_pct: field required, not given. Add it as a number at least 0 and less than 100 weight %."
+  },
+  {
+   "tool": "weld_preheat",
+   "label": "the example with a zero heat input",
+   "arguments": {
+    "c_pct": 0.15,
+    "mn_pct": 1.4,
+    "cr_pct": 0.05,
+    "mo_pct": 0.02,
+    "v_pct": 0.01,
+    "ni_pct": 0.1,
+    "cu_pct": 0.1,
+    "si_pct": 0.3,
+    "plate_thickness_mm": 30,
+    "heat_input_kj_per_mm": 0,
+    "diffusible_hydrogen_ml_per_100g": 5
+   },
+   "refused": "Input refused. heat_input_kj_per_mm: must be greater than 0 kJ/mm, received 0 kJ/mm. Enter a value greater than 0 and at most 20 kJ/mm."
+  }
+ ]
+}

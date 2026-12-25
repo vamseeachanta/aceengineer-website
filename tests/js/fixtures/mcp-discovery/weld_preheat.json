@@ -1,0 +1,115 @@
+{
+ "guidance": [
+  "CE(IIW), Pcm, CET",
+  "minimum preheat",
+  "Screening"
+ ],
+ "fields": {
+  "$": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "c_pct",
+    "mn_pct",
+    "cr_pct",
+    "mo_pct",
+    "v_pct",
+    "ni_pct",
+    "cu_pct",
+    "si_pct",
+    "plate_thickness_mm",
+    "heat_input_kj_per_mm",
+    "diffusible_hydrogen_ml_per_100g"
+   ]
+  },
+  "$.c_pct": {
+   "type": "number",
+   "minimum": 0,
+   "exclusiveMaximum": 100,
+   "unit": "weight %"
+  },
+  "$.mn_pct": {
+   "type": "number",
+   "minimum": 0,
+   "exclusiveMaximum": 100,
+   "unit": "weight %"
+  },
+  "$.cr_pct": {
+   "type": "number",
+   "minimum": 0,
+   "exclusiveMaximum": 100,
+   "unit": "weight %"
+  },
+  "$.mo_pct": {
+   "type": "number",
+   "minimum": 0,
+   "exclusiveMaximum": 100,
+   "unit": "weight %"
+  },
+  "$.v_pct": {
+   "type": "number",
+   "minimum": 0,
+   "exclusiveMaximum": 100,
+   "unit": "weight %"
+  },
+  "$.ni_pct": {
+   "type": "number",
+   "minimum": 0,
+   "exclusiveMaximum": 100,
+   "unit": "weight %"
+  },
+  "$.cu_pct": {
+   "type": "number",
+   "minimum": 0,
+   "exclusiveMaximum": 100,
+   "unit": "weight %"
+  },
+  "$.si_pct": {
+   "type": "number",
+   "minimum": 0,
+   "exclusiveMaximum": 100,
+   "unit": "weight %"
+  },
+  "$.b_pct": {
+   "type": "number",
+   "minimum": 0,
+   "exclusiveMaximum": 100,
+   "unit": "weight %"
+  },
+  "$.nb_pct": {
+   "type": "number",
+   "minimum": 0,
+   "exclusiveMaximum": 100,
+   "unit": "weight %"
+  },
+  "$.ti_pct": {
+   "type": "number",
+   "minimum": 0,
+   "exclusiveMaximum": 100,
+   "unit": "weight %"
+  },
+  "$.plate_thickness_mm": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 500,
+   "unit": "mm"
+  },
+  "$.heat_input_kj_per_mm": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 20,
+   "unit": "kJ/mm"
+  },
+  "$.diffusible_hydrogen_ml_per_100g": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 100,
+   "unit": "ml/100 g"
+  },
+  "$.method": {
+   "enum": [
+    "en1011-2-cet"
+   ]
+  }
+ }
+}

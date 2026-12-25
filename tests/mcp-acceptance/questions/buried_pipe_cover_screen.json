@@ -1,0 +1,59 @@
+[
+  {
+    "id": "buried_pipe_cover_screen-1",
+    "question": "A 0.5 m pipe of 1500 N/m submerged weight and specific gravity 2.2 lies on 0.2 m of bedding in a 2 m deep trench, 1 m wide at the bottom with 1.5 horizontal to 1 vertical side slopes. It is covered by 0.8 m of sand backfill with a submerged unit weight of 9000 N per cubic metre and then 1 m of rock cover of 11000 N per cubic metre. With a required specific gravity ratio of 1.0 and a required download of 6000 N/m, what are the overburden of the soil block over the pipe, the available download and its margin?",
+    "tools": [
+      "buried_pipe_cover_screen"
+    ],
+    "recorded": [
+      {
+        "name": "buried_pipe_cover_screen",
+        "arguments": {
+          "pipe_outer_diameter_m": 0.5,
+          "pipe_submerged_weight_n_per_m": 1500,
+          "pipe_specific_gravity": 2.2,
+          "trench_depth_m": 2.0,
+          "trench_bottom_width_m": 1.0,
+          "trench_side_slope_h_per_v": 1.5,
+          "bedding_thickness_m": 0.2,
+          "layers": [
+            {
+              "name": "sand backfill",
+              "material": "sand",
+              "thickness_m": 0.8,
+              "submerged_unit_weight_n_per_m3": 9000
+            },
+            {
+              "name": "rock cover",
+              "material": "rock",
+              "thickness_m": 1.0,
+              "submerged_unit_weight_n_per_m3": 11000
+            }
+          ],
+          "flotation_safety_factor": 1.0,
+          "required_download_n_per_m": 6000
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "buried_pipe_cover_screen.result.overburden_block_n_per_m",
+        "value": 7091.427,
+        "unit": "N/m",
+        "tolerance": 0.01
+      },
+      {
+        "source": "buried_pipe_cover_screen.result.download.available_n_per_m",
+        "value": 8591.427,
+        "unit": "N/m",
+        "tolerance": 0.01
+      },
+      {
+        "source": "buried_pipe_cover_screen.result.download.margin_n_per_m",
+        "value": 2591.427,
+        "unit": "N/m",
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

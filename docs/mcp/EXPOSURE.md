@@ -10,7 +10,7 @@ The server opens to outside users in three stages. Stage 1 (internal, now) needs
 
 ## Current state (19 Dec 2026)
 
-- Read-only tools only (the count is the length of `tools/list`), no authentication, no outbound calls. Every listed tool declares `readOnlyHint: true` and `openWorldHint: false`.
+- Read-only tools only (the count is the length of `tools/list`), no authentication. Every listed tool declares `readOnlyHint: true` and `openWorldHint: false`. Calculations run in the function, or on the self-hosted worker when forwarding is configured (`MCP_BACKEND=self`). The worker and, when the optional allowance is on, the counter store are the only network calls.
 - Rate limit: 300 anonymous POSTs per minute per IPv4 address or IPv6 /64, and 3,000 per minute per API key, counted in memory on each function instance. Counters reset when an instance starts and are not shared between instances or regions, so the limits are per instance, not global. See "Stage 2 access: built" below.
 - The edge rule recommended in `mcp-server/README.md` (Vercel WAF, 300 requests in 60 s per source IP on POST `/api/mcp`) is configured in the Vercel dashboard, not in this repository. Its status is not visible from here.
 - Optional API keys in `Authorization: Bearer <key>`, switched on by the `MCP_API_KEYS` environment variable. Until the owner sets it, every request is anonymous, as before.
@@ -31,7 +31,36 @@ What is built:
 - **Smoke test with a key.** `MCP_API_KEY=<key> npm run mcp:smoke` sends the key and prints the tier on the `initialize` line.
 - **Tests.** `tests/js/mcp-access.test.js`: anonymous limit, burst of 400, configured limits, no header, valid key in both protocol eras, key limit, unknown key, revoked key, wrong scheme, keys switched off, malformed key list, CORS, log fields and the no-inputs-in-logs check, and the key script.
 
-Not built in this step: the shared counter store (limits stay per instance), the `client`, `method` and `protocol` log fields (the server is stateless and sees `clientInfo` only on `initialize`), daily aggregation, and the status line on the /mcp page. If the server moves to Cloud Run (`docs/mcp/ONE-ENGINE.md`, open in pull request #282), the same environment variables and rules carry over and `access.js` is the reference for the port.
+The per-minute limits stay local to each instance. The `client`, `method` and `protocol` log fields, daily aggregation and the status line on the /mcp page remain open. The server sees `clientInfo` only on `initialize`. If the server moves to Cloud Run (pull request #282), carry over the same environment variables and access rules.
+
+### Optional call and reply token allowances
+
+The allowance is off by default. With it off, the handler behaves as before: replies keep the same bytes and headers, and local calculations still return synchronously. The owner controls these environment variables.
+
+- `MCP_QUOTA_ENABLED` must equal `1` to check the allowance.
+- `MCP_QUOTA_REDIS_URL` and `MCP_QUOTA_REDIS_TOKEN` select the HTTPS Redis REST endpoint and its bearer token. All instances need the same store and the same `MCP_LOG_SALT` so anonymous counts agree.
+- `MCP_QUOTA_LIMITS` is a JSON object. Each entry in `monthly` uses a tier from `MCP_API_KEYS` as its key. The `daily` entry sets a small allowance for each anonymous network hash. Both require positive whole numbers for `calls` and `tokens`. Missing or invalid limits leave that group without an allowance check.
+- The optional `extraCalls` object maps a UTC month to key IDs and extra calls. An increase applies to that key for that month only. It preserves both counts and the token limit.
+
+Replace the placeholders with the configured identifiers, UTC month and whole numbers.
+
+```text
+{
+  "monthly": { "<tier>": { "calls": <count>, "tokens": <count> } },
+  "daily": { "calls": <count>, "tokens": <count> },
+  "extraCalls": { "<YYYY-MM>": { "<key_id>": <count> } }
+}
+```
+
+The request start time selects the UTC calendar month for a key or the UTC day for a network hash. Only successful `tools/call` replies count. After building the reply, the server divides the character count of its text by four and rounds up. It counts that text once, excludes the structured copy and cannot see tokens used by the caller's AI program.
+
+Forwarded calls are admitted and counted the same way as calls calculated in the function. Once either limit is reached, the next call returns an ordinary tool error with the allowance and the UTC renewal date. The final reply can use more tokens than remain. Calls that arrive while earlier calls are still running can all pass both checks, across all instances. Every success is counted, so a burst can exceed the call limit by the number of calls in flight, and the token limit by the reply tokens of those calls. The HTTP headers `MCP-Calls-Remaining` and `MCP-Tokens-Remaining` show the balance, with a minimum of zero. The server omits the balance from the result.
+
+Redis receives one `GET` before calculation and one `EVAL` after success. The script reads the latest totals and writes them together with expiry at renewal. Each request has a 500 ms timeout. If the store fails, the server returns the calculation, omits the balance headers and logs `mcp_quota_unavailable` with the failed operation. It skips retries because a timed-out write may have succeeded. The `EVAL` script uses the Lua `cjson` library. Before switching the allowance on, run one `EVAL` against the chosen store; if it fails, every call is logged as `mcp_quota_unavailable` with operation `add` and nothing is counted.
+
+#### Draft privacy text for the allowance
+
+When allowances are on, the shared store holds only the key ID or daily network hash, the UTC month or day, the successful call count and the estimated reply token count. The record expires at renewal. We send no API key, network address, inputs or results to the counter store.
 
 ### Owner steps in Vercel
 
@@ -58,14 +87,14 @@ No code change is needed for stage 1.
 ### Rate limits per IP
 
 - Enforce at the edge with the Vercel WAF rule: POST `/api/mcp` and `/api/mcp/`, keyed by source IP, 300 requests per 60 s, HTTP 429. Keep the per-instance counter in `server.js` as a second line.
-- Add a key-based limit for the paid tier (below) in the function. A per-key quota that holds across instances needs a shared counter store (Vercel KV, Upstash Redis or similar). That is a new service with its own cost and needs owner approval. Until then, apply the paid-tier limit per instance and state that in the terms.
+- The owner must approve a shared store before enabling the optional allowances. The per-minute limits apply independently.
 - Test: a scripted burst of 400 POSTs from one address returns HTTP 429 with `Retry-After` after request 300, from both the edge and the function.
 
 ### Optional API key header for a paid tier
 
 - Header: `Authorization: Bearer <key>`. Every client in INSTALL.md can send it: claude.ai connector request headers (`authorization` is on the pre-approved header list), `claude mcp add --header`, Codex `bearer_token_env_var`, Gemini `headers`. A custom header name such as `X-AceEngineer-Key` would need Anthropic approval before claude.ai sends it, so do not use one.
 - Behaviour: no header gives the free tier with today's limits. A valid key gives the paid tier with a higher limit. A header with an unknown or revoked key returns HTTP 401 with a JSON-RPC error and is not silently downgraded, so a mistyped key is visible.
-- Storage: keep only SHA-256 hashes of keys, in an environment variable at first (a short list) and in the shared store once it exists. Compare in constant time. A key carries a short random ID prefix so logs can name the key without holding it.
+- Keep key hashes in `MCP_API_KEYS`. Compare them in constant time. The shared counter store uses only the short key ID to identify a key.
 - The tools stay identical in both tiers. The tier changes only limits and support.
 - Tests: no header, valid key, unknown key, revoked key, header with the wrong scheme, and a 2026-07-28 request with the key.
 

@@ -1,8 +1,9 @@
 'use strict';
 
 // Stateless MCP server over Streamable HTTP: POST one JSON-RPC message in,
-// one application/json reply out. Only rate counters persist between
-// requests. Only the public adapter can delegate read-only tool calls.
+// one application/json reply out. Only rate and optional usage counters
+// persist between requests. Only the public adapter can delegate read-only
+// tool calls.
 //
 // Two protocol eras are served on the same endpoint:
 // - legacy (2025-11-25 and earlier): initialize, notifications/initialized,
@@ -20,6 +21,7 @@ const { LIMIT_NOTE } = require('./limits');
 const { applyUnitCheck, refusalAdvice, declaredUnit } = require('./unit-check');
 const { codeValuesProblem, outcomeWithCodeValues } = require('./code-values');
 const access = require('./access');
+const { createQuota } = require('./quota');
 const { sha256Of, provisionalReview } = require('./digest');
 const { loadTools } = require('./catalog');
 
@@ -291,6 +293,37 @@ function recordCall(name, status, started, ctx) {
   }, ctx.options);
 }
 
+// Admission (one read) and counting (one write) are separate store requests.
+// Every call that starts before an earlier call is counted passes both checks,
+// so a burst can exceed the call limit by the number of calls in flight, and
+// the token limit by the reply tokens of those calls.
+// Only a success is counted, after its full reply is built. run() calculates
+// locally or on the worker; both paths are admitted and counted here.
+async function callWithQuota(quota, run, complete, options) {
+  let used;
+  try {
+    used = await quota.read();
+  } catch {
+    log({ event: 'mcp_quota_unavailable', operation: 'read' }, options);
+    return complete(await run());
+  }
+  const refusal = quota.refusal(used);
+  const answer = refusal ? { state: 'quota_reached', result: textResult(refusal, true) } : await run();
+  const reply = complete(answer);
+  if (answer.result.isError === false) {
+    try {
+      used = await quota.add(answer.result.content[0].text);
+    } catch {
+      log({ event: 'mcp_quota_unavailable', operation: 'add' }, options);
+      return reply;
+    }
+  }
+  const remaining = quota.remaining(used);
+  Object.assign(reply.headers, remaining);
+  reply.headers['Access-Control-Expose-Headers'] += ', ' + Object.keys(remaining).join(', ');
+  return reply;
+}
+
 // Field labels are short JSON Schema titles on the wire. Keep the descriptions
 // used by validation, refusal messages and input echoes untouched.
 function fieldTitles(schema) {
@@ -503,6 +536,7 @@ function createEndpoint(options) {
   const limits = access.limitsFrom(options, env);
   const keyList = access.parseKeyList(env.MCP_API_KEYS);
   const hashIp = access.ipHasher(env, clock);
+  const allowance = createQuota(env, options.quotaStore, entry => log(entry, options));
   const ctx = {
     options,
     env,
@@ -532,7 +566,8 @@ function createEndpoint(options) {
     if (method === 'POST') {
       const clientKey = rateKey(request.clientIp || 'unknown');
       const decided = access.resolveAccess(header(headers, 'authorization'), keyList);
-      const ipHash = hashIp(clientKey);
+      const startedAt = clock();
+      const ipHash = hashIp(clientKey, startedAt);
       if (decided.refused) {
         // A refused key still spends the address's anonymous allowance.
         const anon = { tier: access.FREE_TIER, keyId: null, ipHash };
@@ -547,7 +582,7 @@ function createEndpoint(options) {
           }),
         };
       }
-      who = { tier: decided.tier, keyId: decided.keyId, ipHash };
+      who = { tier: decided.tier, keyId: decided.keyId, ipHash, startedAt };
       const allowed = who.keyId ? ctx.keyRate.allowKey(`key:${who.keyId}`) : ctx.rate.allowKey(clientKey);
       if (!allowed) {
         return who.keyId
@@ -602,6 +637,7 @@ function createEndpoint(options) {
     if (message.params !== undefined && (message.params === null || typeof message.params !== 'object' || Array.isArray(message.params))) {
       return json(400, rpcReply(400, message.id, { error: { code: ERR.INVALID_PARAMS, message: 'params must be an object' } }).body);
     }
+    const internalError = () => json(500, rpcReply(500, message.id, { error: { code: ERR.INTERNAL, message: 'Internal error' } }).body);
     try {
       const route = checkProtocol(message, headers);
       if (route.status) return json(route.status, route.body);
@@ -624,16 +660,22 @@ function createEndpoint(options) {
         if (answer.state) recordCall(params.name, answer.state, started, { ...ctx, access: who });
         return finish(answer);
       }
-      if (!options.forward || !TOOL_BY_NAME.has(params.name) || !allFinite(params.arguments)) {
-        return complete(calculate(params, env));
+      const known = TOOL_BY_NAME.has(params.name);
+      // An answer for a local calculation, or a promise of one for a forwarded call.
+      function run() {
+        if (!options.forward || !known || !allFinite(params.arguments)) return calculate(params, env);
+        const request = { name: params.name, arguments: params.arguments === undefined ? {} : params.arguments };
+        return options.forward(request).then(remote => {
+          log({ event: 'mcp_route', backend: remote ? 'self' : 'fallback' }, options);
+          return remote || calculate(params, env);
+        });
       }
-      const request = { name: params.name, arguments: params.arguments === undefined ? {} : params.arguments };
-      return options.forward(request).then(remote => {
-        log({ event: 'mcp_route', backend: remote ? 'self' : 'fallback' }, options);
-        return complete(remote || calculate(params, env));
-      });
+      const quota = known && allowance && allowance(who);
+      if (quota) return callWithQuota(quota, run, complete, options).catch(internalError);
+      const answer = run();
+      return typeof answer.then === 'function' ? answer.then(complete) : complete(answer);
     } catch {
-      return json(500, rpcReply(500, message.id, { error: { code: ERR.INTERNAL, message: 'Internal error' } }).body);
+      return internalError();
     }
   }
 

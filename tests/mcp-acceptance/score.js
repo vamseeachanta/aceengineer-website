@@ -21,6 +21,7 @@ const units = {
   psi: /^psi\b/i,
   s: /^(?:s|secs?|seconds?)\b/i,
   deg: /^(?:°|deg\b|degrees?\b)/i,
+  '°C': /^(?:°\s*C|deg(?:rees)?\s*C(?:elsius)?)\b/i,
   kJ: /^(?:kJ|kilojoules?)\b/,
   tf: /^(?:tf|tonnes?[- ]force)\b/i,
   rows: /^(?:rows?|records?|entries)\b/i,

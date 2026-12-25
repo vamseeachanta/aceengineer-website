@@ -1,0 +1,41 @@
+[
+  {
+    "id": "weld_preheat-1",
+    "question": "A generic C-Mn steel has 0.15 % C, 1.40 % Mn, 0.05 % Cr, 0.02 % Mo, 0.01 % V, 0.10 % Ni, 0.10 % Cu and 0.30 % Si by weight. The plate is 30 mm thick, the heat input 1.5 kJ/mm and the diffusible hydrogen 5 ml/100 g. What is the CET carbon equivalent, and what minimum preheat does the CET method of EN 1011-2 give?",
+    "tools": [
+      "weld_preheat"
+    ],
+    "recorded": [
+      {
+        "name": "weld_preheat",
+        "arguments": {
+          "c_pct": 0.15,
+          "mn_pct": 1.4,
+          "cr_pct": 0.05,
+          "mo_pct": 0.02,
+          "v_pct": 0.01,
+          "ni_pct": 0.1,
+          "cu_pct": 0.1,
+          "si_pct": 0.3,
+          "plate_thickness_mm": 30,
+          "heat_input_kj_per_mm": 1.5,
+          "diffusible_hydrogen_ml_per_100g": 5
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "weld_preheat.result.cet",
+        "value": 0.302,
+        "unit": "%",
+        "tolerance": 0.0005
+      },
+      {
+        "source": "weld_preheat.result.min_preheat_c",
+        "value": 78.569,
+        "unit": "°C",
+        "tolerance": 0.5
+      }
+    ]
+  }
+]

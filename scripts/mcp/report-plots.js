@@ -29,7 +29,7 @@ const pipe = i => `${mm(i.outside_diameter_m)} mm${i.wall_thickness_m != null ? 
 const NO_DATA_LIMIT = 'Record lookup: there is no limit to compare.';
 const NO_DESIGN_LIMIT = 'The tool gives a design quantity without a limit to compare.';
 
-module.exports = {
+const plots = {
   sn_fatigue_life: {
     checked: i => `S–N fatigue of a class ${i.detail_class} detail, ${q(i, 'thickness_mm')} thick, in ${words(i.environment)}, over ${q(i, 'design_life_years')}`,
     still: 'the stress histogram, detail class and weld stress concentration',
@@ -371,3 +371,12 @@ module.exports = {
     sweep: { input: 'discount_rate_percent', span: [0, 2], y: 'npv', absent: 'The checked case has no discount rate, so no curve is drawn.' },
   },
 };
+
+// Tools added later bring their entry in scripts/mcp/report-tools/<tool>.js.
+for (const [tool, file] of Object.entries(require('./report-tool-files').reportToolFiles())) {
+  if (!file.plot) continue;
+  if (Object.hasOwn(plots, tool)) throw new Error(`report-tools/${tool}.js: ${tool} already has a plot entry in report-plots.js`);
+  plots[tool] = file.plot({ n, q, words });
+}
+
+module.exports = plots;

@@ -23,15 +23,13 @@ Arguments:
 }
 ```
 
-Local gravity sets the wave drift. [Standard gravity](https://physics.nist.gov/cgi-bin/cuu/Value?gn=) fixes the conversion at 9806.65 N per tonne-force.
-
 Result:
 
 ```json
 {
   "wind_force_tf": 2.6481924000550645,
   "current_force_tf": 4.23936818383444,
-  "wave_drift_force_tf": 7.953632872387616,
+  "wave_drift_force_tf": 7.953632872387615,
   "tow_force_tf": 14.84119345627712,
   "required_bollard_pull_tf": 18.5514918203464
 }

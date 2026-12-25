@@ -2,9 +2,11 @@
 
 const { Readable } = require('node:stream');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
-const questions = require('../mcp-acceptance/questions.json');
+const { loadQuestionFiles, LEGACY_IDS, GROUP_FILE } = require('../mcp-acceptance/questions.js');
 const { score, report } = require('../mcp-acceptance/score');
 
+const files = loadQuestionFiles();
+const questions = files.flatMap(f => f.questions);
 const named = id => questions.find(q => q.id === id);
 const transcript = (id, final, changes) => ({
   id, client: 'test', model: 'one', calls: named(id).recorded, final, ...changes,
@@ -12,7 +14,8 @@ const transcript = (id, final, changes) => ({
 const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'));
 
 test('unique questions exercise the full catalog and include ten or more traps', () => {
-  expect(questions).toHaveLength(45);
+  // The count comes from the files: one or more questions per tool, at least the 43 written before them.
+  expect(questions.length).toBeGreaterThanOrEqual(LEGACY_IDS.length);
   expect(new Set(questions.map(q => q.id)).size).toBe(questions.length);
   expect(new Set(questions.map(q => q.question)).size).toBe(questions.length);
   expect(questions.filter(q => q.trap).length).toBeGreaterThanOrEqual(10);
@@ -27,6 +30,29 @@ test('unique questions exercise the full catalog and include ten or more traps',
       expect(q.tools.every(name => name === 'code_values_needed')).toBe(true);
     }
   }
+});
+
+describe('question files and ids', () => {
+  const names = TOOLS.map(t => t.name);
+
+  test('Q01 to Q43 keep their ids, in order, and the group files take no new question', () => {
+    const legacy = questions.filter(q => LEGACY_IDS.includes(q.id)).map(q => q.id);
+    expect(legacy).toEqual(LEGACY_IDS);
+    for (const { file, questions: list } of files.filter(f => GROUP_FILE.test(f.file))) {
+      expect([file, list.filter(q => !LEGACY_IDS.includes(q.id)).map(q => q.id)]).toEqual([file, []]);
+    }
+  });
+
+  test.each(files.filter(f => !GROUP_FILE.test(f.file)).map(f => [f.file, f]))('%s is named after a tool and every question calls it', (_, { base, questions: list }) => {
+    expect(names).toContain(base);
+    expect(list.length).toBeGreaterThan(0);
+    for (const q of list) expect([q.id, q.tools.includes(base)]).toEqual([q.id, true]);
+  });
+
+  test.each(files.filter(f => !GROUP_FILE.test(f.file)).map(f => [f.file, f]))('%s numbers its new questions <tool>-1, <tool>-2, ...', (_, { base, questions: list }) => {
+    const added = list.filter(q => !LEGACY_IDS.includes(q.id)).map(q => q.id);
+    expect(added).toEqual(added.map((_, i) => `${base}-${i + 1}`));
+  });
 });
 
 test.each(questions)('$id replays its recorded outputs and declares warning checks', q => {

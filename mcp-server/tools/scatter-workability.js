@@ -1,7 +1,7 @@
 'use strict';
 
 // Port of digitalmodel.marine_ops.installation.operability.weather_window_operability.
-const { RefusedInput } = require('./common');
+const { RefusedInput, digitalmodelExample } = require('./common');
 const { atMost, exceeds } = require('../limits');
 
 const binCount = { minItems: 1, maxItems: 100 };
@@ -118,7 +118,7 @@ function compute({ Hs, Tp, counts, limits }) {
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '5b20ebaf1636a11b0093d25e7dba196b20ca1df6',
       section: 'weather_window_operability',
       note: 'The function uses an inclusive Hs limit and weights each bin by its occurrence.',
-    }],
+    }, digitalmodelExample('scatter_workability')],
     assumptions: [
       'Each bin centre represents the entire bin. All counts use the same occurrence basis.',
       'The supplied Hs limits include any operational allowances.',

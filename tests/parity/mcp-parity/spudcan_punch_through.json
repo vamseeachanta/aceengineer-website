@@ -1,0 +1,294 @@
+{
+ "tool": "spudcan_punch_through",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "14f57dc3f1d0c1d9163d51112e63ce5654e6fb5d",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.geotechnical.spudcan_tool.spudcan_punch_through"
+ ],
+ "outputs": {
+  "peak_load_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-8 relative in both engines on the same bracket and iteration; differences come from operation order only"
+  },
+  "peak_pressure_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-8 relative in both engines on the same bracket and iteration; differences come from operation order only"
+  },
+  "post_peak_drop_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-8 relative in both engines on the same bracket and iteration; differences come from operation order only"
+  },
+  "preload_utilisation_of_peak": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-8 relative in both engines on the same bracket and iteration; differences come from operation order only"
+  },
+  "peak_recovery_depth_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-8 relative in both engines on the same bracket and iteration; differences come from operation order only; null in both where digitalmodel returns None"
+  },
+  "preload_equilibrium_depth_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-8 relative in both engines on the same bracket and iteration; differences come from operation order only; null in both where digitalmodel returns None"
+  },
+  "curve[].pressure_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-8 relative in both engines on the same bracket and iteration; differences come from operation order only"
+  },
+  "peak_depth_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "interface_load_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "interface_depth_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "interface_pressure_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "critical_state_friction_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "log_crushing_strength_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "base_cone_angle_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "capacity_drop": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "preload_reaches_peak": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "punch_through_flag": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "curve[].bearing_depth_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "curve[].reaction_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-8 relative in both engines on the same bracket and iteration; differences come from operation order only"
+  },
+  "curve[].curve_branch": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Hossain et al. (2019) Site 3 as catalogued by digitalmodel, 35,600 kN preload (the tool example)",
+   "arguments": {
+    "spudcan_diameter_m": 12.1,
+    "spudcan_area_m2": 114.7,
+    "sand_thickness_m": 4.9,
+    "interface_su_kpa": 22.13,
+    "clay_gradient_kpa_m": 0.93,
+    "sand_weight_kn_m3": 9.4,
+    "clay_weight_kn_m3": 7.3,
+    "relative_density": 0.637,
+    "preload_kn": 35600
+   },
+   "expected": {
+    "peak_load_kn": 46460.502562083355,
+    "peak_depth_m": 0.588,
+    "interface_load_kn": 41651.82432727273,
+    "interface_depth_m": 4.9,
+    "post_peak_drop_kn": 4808.678234810628,
+    "capacity_drop": true,
+    "preload_utilisation_of_peak": 0.7662422495845608,
+    "preload_reaches_peak": false,
+    "punch_through_flag": false,
+    "peak_recovery_depth_m": 7.914436462317173,
+    "preload_equilibrium_depth_m": 0.4505504427557218,
+    "peak_pressure_kpa": 405.06105110796295,
+    "interface_pressure_kpa": 363.1370909090909,
+    "critical_state_friction_deg": 31.0,
+    "log_crushing_strength_kpa": 10.0,
+    "base_cone_angle_deg": 13.0,
+    "curve[0].bearing_depth_m": 0.0,
+    "curve[0].pressure_kpa": 0.0,
+    "curve[0].reaction_kn": 0.0,
+    "curve[0].curve_branch": "illustrative_mobilization",
+    "curve[1].bearing_depth_m": 0.588,
+    "curve[1].pressure_kpa": 405.06105110796295,
+    "curve[1].reaction_kn": 46460.502562083355,
+    "curve[1].curve_branch": "peak",
+    "curve[2].bearing_depth_m": 4.9,
+    "curve[2].pressure_kpa": 363.1370909090909,
+    "curve[2].reaction_kn": 41651.82432727273,
+    "curve[2].curve_branch": "clay"
+   }
+  },
+  {
+   "label": "Site 3 with a 60,000 kN preload past the peak: punch-through flagged",
+   "arguments": {
+    "spudcan_diameter_m": 12.1,
+    "spudcan_area_m2": 114.7,
+    "sand_thickness_m": 4.9,
+    "interface_su_kpa": 22.13,
+    "clay_gradient_kpa_m": 0.93,
+    "sand_weight_kn_m3": 9.4,
+    "clay_weight_kn_m3": 7.3,
+    "relative_density": 0.637,
+    "preload_kn": 60000
+   },
+   "expected": {
+    "peak_load_kn": 46460.502562083355,
+    "peak_depth_m": 0.588,
+    "interface_load_kn": 41651.82432727273,
+    "interface_depth_m": 4.9,
+    "post_peak_drop_kn": 4808.678234810628,
+    "capacity_drop": true,
+    "preload_utilisation_of_peak": 1.2914195217717317,
+    "preload_reaches_peak": true,
+    "punch_through_flag": true,
+    "peak_recovery_depth_m": 7.914436462317173,
+    "preload_equilibrium_depth_m": 16.401998483591235,
+    "peak_pressure_kpa": 405.06105110796295,
+    "interface_pressure_kpa": 363.1370909090909,
+    "critical_state_friction_deg": 31.0,
+    "log_crushing_strength_kpa": 10.0,
+    "base_cone_angle_deg": 13.0,
+    "curve[0].bearing_depth_m": 0.0,
+    "curve[0].pressure_kpa": 0.0,
+    "curve[0].reaction_kn": 0.0,
+    "curve[0].curve_branch": "illustrative_mobilization",
+    "curve[1].bearing_depth_m": 0.588,
+    "curve[1].pressure_kpa": 405.06105110796295,
+    "curve[1].reaction_kn": 46460.502562083355,
+    "curve[1].curve_branch": "peak",
+    "curve[2].bearing_depth_m": 4.9,
+    "curve[2].pressure_kpa": 363.1370909090909,
+    "curve[2].reaction_kn": 41651.82432727273,
+    "curve[2].curve_branch": "clay"
+   }
+  },
+  {
+   "label": "Site 3 with uniform clay (zero gradient) and the preload past the peak: no finite recovery",
+   "arguments": {
+    "spudcan_diameter_m": 12.1,
+    "spudcan_area_m2": 114.7,
+    "sand_thickness_m": 4.9,
+    "interface_su_kpa": 22.13,
+    "clay_gradient_kpa_m": 0,
+    "sand_weight_kn_m3": 9.4,
+    "clay_weight_kn_m3": 7.3,
+    "relative_density": 0.637,
+    "preload_kn": 60000
+   },
+   "expected": {
+    "peak_load_kn": 44663.401708885875,
+    "peak_depth_m": 0.588,
+    "interface_load_kn": 41651.82432727273,
+    "interface_depth_m": 4.9,
+    "post_peak_drop_kn": 3011.5773816131477,
+    "capacity_drop": true,
+    "preload_utilisation_of_peak": 1.3433817780176578,
+    "preload_reaches_peak": true,
+    "punch_through_flag": true,
+    "peak_recovery_depth_m": null,
+    "preload_equilibrium_depth_m": null,
+    "peak_pressure_kpa": 389.3932145500076,
+    "interface_pressure_kpa": 363.1370909090909,
+    "critical_state_friction_deg": 31.0,
+    "log_crushing_strength_kpa": 10.0,
+    "base_cone_angle_deg": 13.0,
+    "curve[0].bearing_depth_m": 0.0,
+    "curve[0].pressure_kpa": 0.0,
+    "curve[0].reaction_kn": 0.0,
+    "curve[0].curve_branch": "illustrative_mobilization",
+    "curve[1].bearing_depth_m": 0.588,
+    "curve[1].pressure_kpa": 389.3932145500076,
+    "curve[1].reaction_kn": 44663.401708885875,
+    "curve[1].curve_branch": "peak",
+    "curve[2].bearing_depth_m": 4.9,
+    "curve[2].pressure_kpa": 363.1370909090909,
+    "curve[2].reaction_kn": 41651.82432727273,
+    "curve[2].curve_branch": "clay"
+   }
+  },
+  {
+   "label": "invented: 15 m spudcan, 3 m dense sand over firm clay",
+   "arguments": {
+    "spudcan_diameter_m": 15,
+    "spudcan_area_m2": 176.7,
+    "sand_thickness_m": 3,
+    "interface_su_kpa": 40,
+    "clay_gradient_kpa_m": 1.5,
+    "sand_weight_kn_m3": 10,
+    "clay_weight_kn_m3": 7,
+    "relative_density": 0.8,
+    "preload_kn": 80000
+   },
+   "expected": {
+    "peak_load_kn": 94401.34233310477,
+    "peak_depth_m": 0.36,
+    "interface_load_kn": 93103.23,
+    "interface_depth_m": 3.0,
+    "post_peak_drop_kn": 1298.112333104771,
+    "capacity_drop": true,
+    "preload_utilisation_of_peak": 0.8474455767558033,
+    "preload_reaches_peak": false,
+    "punch_through_flag": false,
+    "peak_recovery_depth_m": 3.3856388211122765,
+    "preload_equilibrium_depth_m": 0.3050804076320892,
+    "peak_pressure_kpa": 534.2464195421888,
+    "interface_pressure_kpa": 526.9,
+    "critical_state_friction_deg": 31.0,
+    "log_crushing_strength_kpa": 10.0,
+    "base_cone_angle_deg": 13.0,
+    "curve[0].bearing_depth_m": 0.0,
+    "curve[0].pressure_kpa": 0.0,
+    "curve[0].reaction_kn": 0.0,
+    "curve[0].curve_branch": "illustrative_mobilization",
+    "curve[1].bearing_depth_m": 0.36,
+    "curve[1].pressure_kpa": 534.2464195421888,
+    "curve[1].reaction_kn": 94401.34233310477,
+    "curve[1].curve_branch": "peak",
+    "curve[2].bearing_depth_m": 3.0,
+    "curve[2].pressure_kpa": 526.9,
+    "curve[2].reaction_kn": 93103.23,
+    "curve[2].curve_branch": "clay"
+   }
+  }
+ ],
+ "not_compared": "preload_kn (echo of the input); warnings, assumptions and references (text the tool writes)."
+}

@@ -3,10 +3,10 @@
  "not_compared": "Outputs computed only by the Node tool: the missing-wind-area warning.",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "bb41176db30a370ebfc59edf892e3fd067f7672f",
+  "commit": "f4ca43c800b0cb9617fa952642d3eb551c9786e6",
   "commit_is_origin_main": true,
-  "generated": "2026-12-19",
-  "python": "3.12.16"
+  "generated": "2026-12-24",
+  "python": "3.12.3"
  },
  "ported_from": [
   "digitalmodel.tug.bollard_pull.required_bollard_pull"
@@ -66,12 +66,11 @@
    },
    "expected": {
     "wind_force_tf": 2.6481924000550645,
-    "current_force_tf": 4.239368183834439,
+    "current_force_tf": 4.23936818383444,
     "wave_drift_force_tf": 7.953632872387615,
-    "tow_force_tf": 14.841193456277118,
-    "required_bollard_pull_tf": 18.551491820346396
-   },
-   "unit_conversion": "The pinned main revision reports loads in units of local tonne weight. Multiply all five by 9.81/9.80665 to express them in standard tf. Independently checked in scripts/mcp-recalculation/marine.py."
+    "tow_force_tf": 14.84119345627712,
+    "required_bollard_pull_tf": 18.5514918203464
+   }
   },
   {
    "label": "same barge with default gravity",

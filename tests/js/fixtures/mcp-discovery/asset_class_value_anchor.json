@@ -1,0 +1,14 @@
+{
+  "guidance": ["value anchor","real-return range","Education, not advice","modified_duration [yr]"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["asset_class","inputs","horizon_years","scenarios"]},
+    "$.asset_class": {"enum":["equities","bonds","housing","gold","commodities","cash"]},
+    "$.inputs": {"type":"object"},
+    "$.horizon_years": {"type":"number","minimum":1,"maximum":50,"unit":"yr"},
+    "$.scenarios": {"type":"array","minItems":3,"maxItems":3},
+    "$.scenarios[]": {"type":"object","additionalProperties":false,"required":["name","basis"]},
+    "$.scenarios[].name": {"enum":["base","higher_inflation","policy_normalised"]},
+    "$.scenarios[].basis": {"type":"string","maxLength":300},
+    "$.scenarios[].overrides": {"type":"object"}
+  }
+}

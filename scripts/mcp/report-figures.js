@@ -185,14 +185,35 @@ function hatch(x0, x1, y, h) {
   return `<path class="hatch" d="${d}"/>`;
 }
 
-function limitPlot(limits) {
-  const { rows } = limits;
+const ROW = 48;
+const LINE = 12;
+const CHARS = 60; // characters of 10-unit text across the plot width
+
+// Each row: name, bar, and the value against its limit with the ratio, on two lines when one is too long.
+function rowText(row) {
+  const failed = row.status === 'fail';
+  const words = STATUS_WORDS[row.status][row.minimum ? 1 : 0];
+  const value = withUnit(number(row.value, false, failed, row.limit), row.unit);
+  const limit = withUnit(number(row.limit, false, failed, row.value), row.unit);
+  const against = `${value} against ${row.limitName} ${limit}`;
+  const ratio = `ratio ${number(row.ratio, false, failed)}${words ? ',' + words : ''}`;
+  const one = `${against}; ${ratio}`;
+  return one.length <= CHARS ? [one] : [against, ratio[0].toUpperCase() + ratio.slice(1)];
+}
+
+/** Height of the limit plot in SVG units (360 wide) for the rows shown. */
+function limitPlotHeight(rows) {
+  const content = rows.reduce((sum, row) => sum + ROW + (rowText(row).length - 1) * LINE, 0);
+  return 24 + content + 30;
+}
+
+function limitPlot(limits, rows = limits.rows) {
   const left = 14;
   const right = 346;
-  const top = 26;
-  const plotBottom = Math.max(182, top + rows.length * 66);
-  const height = plotBottom + 32;
-  const rowHeight = (plotBottom - top) / rows.length;
+  const top = 24;
+  const height = limitPlotHeight(rows);
+  const plotBottom = height - 30;
+  const content = rows.reduce((sum, row) => sum + ROW + (rowText(row).length - 1) * LINE, 0);
   const axis = scaleFor(0, Math.max(1.25, ...rows.map(r => r.ratio * 1.08)), 5);
   const x = v => left + (right - left) * v / axis.hi;
   const parts = [];
@@ -204,20 +225,18 @@ function limitPlot(limits) {
   parts.push(`<line class="axis" x1="${left}" y1="${plotBottom}" x2="${right}" y2="${plotBottom}"/>`);
   parts.push(`<line class="limit-line" x1="${f1(x(1))}" y1="${top - 10}" x2="${f1(x(1))}" y2="${plotBottom}"/>`
     + `<text class="label strong" x="${f1(x(1))}" y="${top - 13}" text-anchor="middle">Limit</text>`);
-  rows.forEach((row, k) => {
-    const y0 = top + k * rowHeight + (rowHeight - 62) / 2;
+  let y0 = top + (plotBottom - top - content) / 2;
+  for (const row of rows) {
     const failed = row.status === 'fail';
-    const words = STATUS_WORDS[row.status][row.minimum ? 1 : 0];
     const barEnd = x(Math.min(row.ratio, axis.hi));
-    const value = withUnit(number(row.value, false, failed, row.limit), row.unit);
-    const limit = withUnit(number(row.limit, false, failed, row.value), row.unit);
+    const lines = rowText(row);
     parts.push(`<text class="label strong halo" x="${left}" y="${f1(y0 + 10)}">${escape(row.name)}</text>`);
-    parts.push(`<text class="label halo" x="${left}" y="${f1(y0 + 23)}">${escape(value)} against ${escape(row.limitName)} ${escape(limit)}</text>`);
-    parts.push(`<rect class="bar ${row.status}-fill" x="${left}" y="${f1(y0 + 29)}" width="${f1(Math.max(barEnd - left, 0.5))}" height="14"/>`);
-    if (failed) parts.push(hatch(left, barEnd, y0 + 29, 14));
-    parts.push(shape(row.status, barEnd, y0 + 36));
-    parts.push(`<text class="label halo" x="${left}" y="${f1(y0 + 56)}">Ratio ${number(row.ratio, false, failed)}${words ? ',' + words : ''}</text>`);
-  });
+    parts.push(`<rect class="bar ${row.status}-fill" x="${left}" y="${f1(y0 + 15)}" width="${f1(Math.max(barEnd - left, 0.5))}" height="12"/>`);
+    if (failed) parts.push(hatch(left, barEnd, y0 + 15, 12));
+    parts.push(shape(row.status, barEnd, y0 + 21));
+    lines.forEach((line, k) => parts.push(`<text class="label halo" x="${left}" y="${f1(y0 + 40 + k * LINE)}">${escape(line)}</text>`));
+    y0 += ROW + (lines.length - 1) * LINE;
+  }
   parts.push(`<text class="axis-title" x="${(left + right) / 2}" y="${height - 4}" text-anchor="middle">Result divided by its limit (dimensionless)</text>`);
   return { body: parts.join('\n'), height };
 }
@@ -228,8 +247,8 @@ function sweepPlot(data) {
   const left = 50;
   const right = 346;
   const top = 26;
-  const bottom = 182;
-  const height = 214;
+  const bottom = 138;
+  const height = 170;
   const xs = data.points.map(p => p.x * data.x.scale);
   const values = data.points.flatMap(p => [p.y, p.line]).filter(v => v !== undefined).concat(data.checked ?? []);
   let lo = Math.min(...values);
@@ -307,30 +326,51 @@ function sweepPlot(data) {
 
 // ---------------------------------------------------------------- page parts
 
-function figures(e, toolDef, codeProblem = null) {
+/**
+ * The plots of page 1, and the full limit plot for the appendix when page 1 shows only
+ * the `maxRows` rows closest to their limits. `layout` lists each page-1 figure's SVG
+ * height and caption, and the note, for the page budget.
+ */
+function figures(e, toolDef, codeProblem = null, { maxRows = 3 } = {}) {
   const entry = entryFor(e.tool);
   const limits = limitRows(entry, e);
   // Only a curve drawn by the same code passes through the saved result it marks.
   const sweep = codeProblem && !entry.sweep.none ? { none: codeProblem } : sweepData(entry, toolDef, e);
   const out = [];
   const notes = [];
+  const layout = { figures: [], note: '' };
+  let appendix = '';
   let count = 0;
   if (limits.rows) {
     count++;
-    const { body, height } = limitPlot(limits);
-    out.push(figure(`figure-${count}`, 'Result against limit', body, height,
-      `<b>Figure ${count}.</b> Saved result against its limit. A hatched bar does not meet its limit.`));
+    let shown = limits.rows;
+    let caption = 'Saved result against its limit. A hatched bar does not meet its limit.';
+    if (shown.length > maxRows) {
+      const keep = new Set(shown.slice().sort((a, b) => b.use - a.use).slice(0, maxRows));
+      shown = shown.filter(row => keep.has(row));
+      caption = `The ${maxRows} of ${limits.rows.length} results closest to their limits. A hatched bar does not meet its limit. The appendix shows all ${limits.rows.length}.`;
+      const full = limitPlot(limits);
+      appendix = figure('figure-a1', 'All results against their limits', full.body, full.height,
+        `<b>Figure A1.</b> All ${limits.rows.length} saved results against their limits. A hatched bar does not meet its limit.`);
+    }
+    const { body, height } = limitPlot(limits, shown);
+    const text = `<b>Figure ${count}.</b> ${caption}`;
+    out.push(figure(`figure-${count}`, 'Result against limit', body, height, text));
+    layout.figures.push({ height, caption: `Figure ${count}. ${caption}` });
   } else notes.push(`No limit plot. ${limits.none}`);
   if (sweep.points) {
     count++;
     const { body, height } = sweepPlot(sweep);
     const refused = sweep.excluded ? ` The tool refuses ${sweep.excluded} of ${sweep.points.length} points in the range; the curve has gaps there.` : '';
+    const caption = `Recalculated on this computer with tool version ${e.review.tool_version}, the version of the saved result; other inputs as checked. The dot marks the checked case.${refused}`;
     out.push(figure(`figure-${count}`, `${sweep.y.name} against ${lower(sweep.x.name)}`, body, height,
-      `<b>Figure ${count}.</b> Recalculated on this computer with tool version ${escape(e.review.tool_version)}, the version of the saved result; other inputs as checked. The dot marks the checked case.${escape(refused)}`));
+      `<b>Figure ${count}.</b> ${escape(caption)}`));
+    layout.figures.push({ height, caption: `Figure ${count}. ${caption}` });
   } else notes.push(`No sensitivity plot. ${sweep.none}`);
+  layout.note = notes.join(' ');
   const note = notes.length ? `<p class="plot-note">${notes.map(escape).join(' ')}</p>` : '';
   const html = out.length ? `<div class="figures">${out.join('\n')}${note}</div>` : note;
-  return { html, limits, sweep };
+  return { html, appendix, limits, sweep, layout };
 }
 
 function margin(limits, e) {
@@ -367,7 +407,8 @@ function laterEdition(method) {
   return Boolean(method.edition_basis?.includes(' A later edition '));
 }
 
-function summary(e, answerText, parts) {
+/** The summary lines as [term, plain text]. */
+function summaryItems(e, answerText, parts) {
   const entry = entryFor(e.tool);
   const checks = [];
   if (e.warnings.length) checks.push(e.warnings.length === 1 ? 'the warning' : `the ${e.warnings.length} warnings`);
@@ -377,7 +418,7 @@ function summary(e, answerText, parts) {
   const still = checks.length > 1 ? `${checks.slice(0, -1).join(', ')} and ${checks.at(-1)}` : checks[0];
   const items = [
     ['Checked', `${entry.checked(e.inputs)}${e.inputs.code_values ? ', with supplied code values' : ''}.`],
-    ['Result', `<span class="lead">${escape(answerText)}</span>`, true],
+    ['Result', answerText],
   ];
   // A lookup has neither a limit nor a governing input: say so once and leave room for a long result.
   if (parts.limits.none && parts.sweep.none && !entry.governs) {
@@ -386,8 +427,13 @@ function summary(e, answerText, parts) {
     items.push(['Margin', margin(parts.limits, e)], ['Governs', governs(entry, parts.limits, parts.sweep, e)]);
   }
   items.push(['Still to check', still[0].toUpperCase() + still.slice(1) + '.']);
+  return items;
+}
+
+function summary(e, answerText, parts) {
+  const items = summaryItems(e, answerText, parts);
   return `<section class="summary" aria-labelledby="summary-title"><h2 id="summary-title">Executive summary</h2><dl>\n`
-    + items.map(([term, text, html]) => `<div><dt>${term}</dt><dd>${html ? text : escape(text)}</dd></div>`).join('\n')
+    + items.map(([term, text]) => `<div><dt>${term}</dt><dd>${term === 'Result' ? `<span class="lead">${escape(text)}</span>` : escape(text)}</dd></div>`).join('\n')
     + '\n</dl></section>';
 }
 
@@ -402,4 +448,4 @@ function verdict(e, limits) {
   return `<p class="verdict ${status}"><svg viewBox="0 0 12 12" aria-hidden="true">${shape(status, 6, 6.4, 5)}</svg>${text}</p>`;
 }
 
-module.exports = { figures, summary, verdict, entryFor, sweepData };
+module.exports = { figures, summary, summaryItems, verdict, entryFor, sweepData, shape, escape, figure };

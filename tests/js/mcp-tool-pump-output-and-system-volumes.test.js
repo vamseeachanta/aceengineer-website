@@ -169,6 +169,18 @@ test('the reference identifies a renderable local report with the correct flow a
         expect(visible).toContain(out.result.capacity_unit);
         expect(visible).toContain(out.result.volume_per_stroke_unit);
         expect(visible).not.toMatch(/NaN|Infinity|undefined|\[object Object\]/);
+        // Main's layout: the product brand in the stamp, the answer on page 1, the inputs line in the group's units.
+        const { product_name } = require('../../scripts/mcp/report-brand.json');
+        expect(visible).toContain(`<span class="product">${product_name}</span></span><span>Draft calculation report</span>`);
+        expect(visible).not.toContain('AceEngineer &nbsp; / &nbsp; Draft calculation report');
+        expect(visible).toContain(`The pump delivers `);
+        const group = c.arguments.field || c.arguments.si;
+        const unit = c.arguments.field ? 'in' : 'mm';
+        expect(visible).toMatch(group.pump
+          ? new RegExp(`Inputs as supplied: Pump type ${group.pump.kind} · Liner bore [0-9.]+ ${unit} · `)
+          : new RegExp(`Inputs as supplied: Known delivery [0-9.]+ ${out.result.volume_per_stroke_unit} · Stroke rate `));
+        expect(visible).toContain('tests/js/fixtures/mcp-golden/drafts/pump_output_and_system_volumes.json, nearest');
+        if (out.result.flow_rate) expect(visible).toMatch(new RegExp(`<td>Pump flow</td><td>[0-9.,]+</td><td>${out.result.flow_rate_unit}</td>`));
         if (out.result.flow_rate) {
           expect(visible).toContain('Pump flow (' + out.result.flow_rate_unit + ')');
           expect(visible).toContain('Stroke rate (strokes/min)');

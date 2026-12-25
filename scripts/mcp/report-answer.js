@@ -43,6 +43,9 @@ const primary = {
 
 function answer({ tool, inputs: i, result: r, pass }) {
   const n = (value, limit) => number(value, false, pass === false, limit);
+  // Tools added later bring their sentence in scripts/mcp/report-tools/<tool>.js.
+  const own = require('./report-tool-files').reportToolFiles()[tool];
+  if (own?.answer) return own.answer(i, r, n);
   if (pass === null) return 'The verdict is withheld. Check the input units.';
   // Use the saved decision even where rounded numbers appear equal.
   function check(quantity, value, unit, limit, bound, ratio, minimum = false) {
@@ -53,9 +56,6 @@ function answer({ tool, inputs: i, result: r, pass }) {
   }
 
   switch (tool) {
-    case 'pump_output_and_system_volumes':
-      return `The pump delivers ${n(r.volume_per_stroke)} ${r.volume_per_stroke_unit} at ${n(r.flow_rate)} ${r.flow_rate_unit}. `
-        + `The pipe holds ${n(r.pipe_volume)} ${r.volume_unit} and the annulus holds ${n(r.annular_volume)} ${r.volume_unit}.`;
     case 'code_values_needed':
       return `This check needs ${r.values.length} values from your edition. The tool made no calculation.`;
     case 'pipe_pressure_containment_dnv':
@@ -154,7 +154,7 @@ function answer({ tool, inputs: i, result: r, pass }) {
       return `${npv}${irr}; ${r.payback_note}.`;
     }
   }
-  const key = primary[tool];
+  const key = own?.primary || primary[tool];
   const [name, , unit] = labels[key];
   return `The ${name.toLowerCase()} is ${n(r[key])}${unit === '1' ? '' : ' ' + unit}.`;
 }

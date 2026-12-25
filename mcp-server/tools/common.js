@@ -34,6 +34,24 @@ function editionBasisFor(tool, args) {
   return typeof tool.editionBasis === 'function' ? tool.editionBasis(args) : tool.editionBasis;
 }
 
+// These revisions identify the source used for each worked example.
+// The running server reports its own revision in code.commit.
+function digitalmodelExample(section) {
+  return {
+    code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '5b20ebaf1636a11b0093d25e7dba196b20ca1df6',
+    section, wiki_path: 'wikis/engineering/wiki/sources/digitalmodel-examples.md', source_sibling: 'generic',
+    note: 'Worked example for the calculation at the cited digitalmodel revision.',
+  };
+}
+
+function websiteExample(section) {
+  return {
+    code_id: 'aceengineer-website', publisher: 'aceengineer-website', revision: '12e8cbbab535bcf4321e11b54e4619237cbd2b5e',
+    section, wiki_path: 'wikis/engineering/wiki/sources/aceengineer-website-examples.md', source_sibling: 'generic',
+    note: 'Worked example at the cited website revision.',
+  };
+}
+
 // Replace shared schema objects by local references only in tools/list.
 // Validation and the input echo still walk the original, expanded schema.
 function listSchema(schema, definitions) {
@@ -42,4 +60,7 @@ function listSchema(schema, definitions) {
   return { ...listed, $defs: definitions };
 }
 
-module.exports = { listSchema, SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition, editionBasisFor };
+module.exports = {
+  listSchema, SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition, editionBasisFor,
+  digitalmodelExample, websiteExample,
+};

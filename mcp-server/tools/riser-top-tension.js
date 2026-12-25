@@ -60,8 +60,8 @@ function compute(args) {
     - args.water_kn_m3 * args.water_column_m);
   const slipRing = weightTerm - buoyancyTerm + contents;
   if (!(slipRing > 0)) {
-    throw new RefusedInput(`the slip-ring tension is ${plain(slipRing)} kN: the buoyancy and the bore contents carry more than `
-      + 'the factored riser weight, so this minimum tension does not apply. Check buoyancy_kn (net lift, not module '
+    throw new RefusedInput(`the slip-ring tension is ${plain(slipRing)} kN, which is not positive: the factored buoyancy is not `
+      + 'outweighed by the factored riser weight and the bore contents, so this minimum tension does not apply. Check buoyancy_kn (net lift, not module '
       + 'weight) and weight_kn (weight in water, not in air)');
   }
   const n = args.tensioners;
@@ -78,7 +78,7 @@ function compute(args) {
     warnings.push('The drilling fluid is lighter than seawater, so the bore contents reduce the tension.');
   }
   if (args.mud_column_m < args.water_column_m) {
-    warnings.push('The mud column is shorter than the seawater column. In a riser full of mud to the slip ring it is '
+    warnings.push('The mud column is shorter than the seawater column. In a riser full of mud down to the point of consideration it is '
       + 'normally the longer of the two; check both heights.');
   }
 
@@ -126,9 +126,14 @@ function compute(args) {
       args.f_wt === undefined && args.f_bt === undefined
         ? `f_wt = ${F_WT_HELD} and f_bt = ${F_BT_HELD} as held by digitalmodel; give f_wt and f_bt to use the values of the edition that applies.`
         : `f_wt = ${fwt} and f_bt = ${fbt}${args.f_wt === undefined || args.f_bt === undefined ? '; the factor not given is the one held by digitalmodel' : ', as given'}.`,
-      'Ws is the weight in water of the riser above the slip ring, flooded with seawater, so the fluid heads are counted once, in the contents term.',
+      ...(fwt < F_WT_HELD || fbt > F_BT_HELD
+        ? [`f_wt below ${F_WT_HELD} and f_bt above ${F_BT_HELD} are for a riser accurately weighed and measured only (ABS GN 2017, eq. (3.2)).`]
+        : []),
+      'Ws is the weight in water of the riser below the slip ring, down to the point of consideration (usually the LMRP), '
+        + 'flooded with seawater, so the fluid heads are counted once, in the contents term. Hm and Hw run to the same point.',
       `Efficiency Rf = ${plain(args.efficiency)} and fleet-angle factor ${plain(fleet)} are rig data given by the user`
-        + `${args.fleet_factor === undefined ? ' (fleet-angle factor not given: 1.0)' : ''}.`,
+        + `${args.fleet_factor === undefined ? ' (fleet-angle factor not given: 1.0)' : ''}. Rf here excludes the fleet angle, `
+        + 'which has its own factor; the ABS reduction factor Rf of eq. (3.1) includes it.',
       `${args.n_lost} of ${n} tensioner units lost suddenly; the surviving units carry the whole tension.`,
     ],
     validity_range: [
@@ -144,7 +149,8 @@ const unitChecks = [
   {
     field: 'mud_kn_m3', unit: 'kN/m3', low: 8, high: 25,
     basis: 'drilling fluids weigh about 1 to 2.5 times water, about 10 to 25 kN/m3',
-    hint: 'A density in kg/m3 must be multiplied by 0.00980665; a specific gravity by 9.80665.',
+    hint: 'A density in kg/m3 must be multiplied by 0.00980665; a specific gravity by 9.80665; a mud weight in ppg by 1.1751.',
+    rule: true,
   },
   {
     field: 'water_kn_m3', unit: 'kN/m3', low: 9.8, high: 10.3,

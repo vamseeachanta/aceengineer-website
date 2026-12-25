@@ -19,6 +19,7 @@ const units = {
   kN: /^(?:kN|kilonewtons?)\b(?!\/)/,
   N: /^(?:N|newtons?)\b(?!\/|\s*\/|·)/,
   m: /^(?:m|met(?:er|re)s?)\b(?!\/|²|³| per second)/,
+  psia: /^psia\b/i,
   psi: /^psi\b/i,
   s: /^(?:s|secs?|seconds?)\b/i,
   deg: /^(?:°|deg\b|degrees?\b)/i,

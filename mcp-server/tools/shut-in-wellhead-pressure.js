@@ -1,0 +1,235 @@
+'use strict';
+
+// Shut-in wellhead pressure of a static real-gas column, from the bottom-hole pressure, the temperatures, the depth
+// and the gas composition. Port of digitalmodel.well.gas_column.pseudo_criticals and pressure_profile (digitalmodel
+// #7827: #7881, #7928, #7943), which call production_engineering.gas_pvt.z_hall_yarborough. The order of arithmetic
+// follows them. US field units, as the engine.
+const { RefusedInput } = require('./common');
+
+const RANKINE_OFFSET = 459.67;
+const R_PSIA_FT3 = 10.732;
+const AIR_MW = 28.96;
+
+// gas_column.CRITICAL_PROPERTIES: Tc degR, Pc psia, M lb/lbmol. GPSA Engineering Data Book physical constants table,
+// older edition (edition not established), as given in digitalmodel issue 7827.
+const CRITICAL = {
+  N2: [227.29, 493.0, 28.016],
+  C1: [343.91, 673.1, 16.042],
+  CO2: [547.49, 1073.0, 44.01],
+  C2: [550.01, 709.8, 30.068],
+  H2S: [672.39, 1306.0, 34.076],
+  C3: [665.95, 617.4, 44.094],
+  iC4: [734.65, 529.1, 58.12],
+  nC4: [765.31, 550.7, 58.12],
+  iC5: [828.69, 483.0, 72.146],
+  nC5: [845.19, 489.5, 72.146],
+  C6: [913.79, 440.0, 86.172],
+};
+const NAMES = Object.keys(CRITICAL);
+
+const inputSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['composition', 'p_bh_psia', 't_bh_f', 't_s_f', 'tvd_ft'],
+  properties: {
+    composition: {
+      type: 'object',
+      additionalProperties: false,
+      properties: Object.fromEntries(NAMES.map(n => [n, {
+        type: 'number', minimum: 0, maximum: 100, description: `${n} mole fraction or percent [-]`,
+      }])),
+      description: 'Gas composition by component, normalised to 1; C7+ is refused',
+    },
+    p_bh_psia: { type: 'number', minimum: 14.7, maximum: 30000, description: 'Bottom-hole pressure [psia]' },
+    t_bh_f: { type: 'number', minimum: -40, maximum: 600, description: 'Bottom-hole temperature [degF]' },
+    t_s_f: { type: 'number', minimum: -40, maximum: 600, description: 'Surface temperature [degF]' },
+    tvd_ft: { type: 'number', minimum: 0, maximum: 40000, description: 'True vertical depth of the gas column [ft]' },
+    step_ft: { type: 'number', minimum: 10, maximum: 5000, description: 'Integration step, default 100 [ft]' },
+  },
+};
+
+function crossCheck(a) {
+  const total = Object.values(a.composition).reduce((s, v) => s + v, 0);
+  if (!(total > 0)) return 'composition: must have a positive total';
+  return null;
+}
+
+// gas_column.pseudo_criticals: Kay mixing with the Wichert-Aziz correction.
+function pseudoCriticals(composition) {
+  const entries = Object.entries(composition);
+  const total = entries.reduce((s, [, v]) => s + v, 0);
+  const y = entries.map(([k, v]) => [k, v / total]);
+  const sum = j => y.reduce((s, [k, yi]) => s + yi * CRITICAL[k][j], 0);
+  const tpc = sum(0);
+  const ppc = sum(1);
+  const mw = sum(2);
+  const frac = name => (y.find(([k]) => k === name) || [null, 0])[1];
+  const a = frac('CO2') + frac('H2S');
+  const b = frac('H2S');
+  const eps = 120 * (a ** 0.9 - a ** 1.6) + 15 * (b ** 0.5 - b ** 4);
+  const tpcC = tpc - eps;
+  const ppcC = (ppc * tpcC) / (tpc + b * (1 - b) * eps);
+  return { tpc: tpcC, ppc: ppcC, mw, gamma: mw / AIR_MW, eps };
+}
+
+// gas_pvt.z_hall_yarborough: bracketed Newton on the reduced density Y, |F| < 1e-12, at most 100 iterations.
+function zHallYarborough(tR, p, tpc, ppc) {
+  const tpr = tR / tpc;
+  const ppr = p / ppc;
+  const t = 1 / tpr;
+  const a = 0.06125 * t * Math.exp(-1.2 * (1 - t) ** 2);
+  const b = t * (14.76 - 9.76 * t + 4.58 * t ** 2);
+  const c = t * (90.7 - 242.2 * t + 42.4 * t ** 2);
+  const d = 2.18 + 2.82 * t;
+  const apr = a * ppr;
+  const f = yv => -apr + (yv + yv ** 2 + yv ** 3 - yv ** 4) / (1 - yv) ** 3 - b * yv ** 2 + c * yv ** d;
+  const df = yv => (1 + 4 * yv + 4 * yv ** 2 - 4 * yv ** 3 + yv ** 4) / (1 - yv) ** 4 - 2 * b * yv + c * d * yv ** (d - 1);
+  let lo = 0;
+  let hi = 1 - 1e-12;
+  let yv = Math.min(Math.max(apr, 1e-12), 0.5);
+  for (let i = 0; i < 100; i += 1) {
+    const fy = f(yv);
+    if (Math.abs(fy) < 1e-12) return apr / yv;
+    if (fy < 0) lo = yv;
+    else hi = yv;
+    const slope = df(yv);
+    let next = slope !== 0 ? yv - fy / slope : -1;
+    if (!(lo < next && next < hi)) next = 0.5 * (lo + hi);
+    yv = next;
+  }
+  throw new RefusedInput(`Hall-Yarborough root did not converge in 100 iterations (Tpr=${tpr.toPrecision(6)}, `
+    + `Ppr=${ppr.toPrecision(6)})`);
+}
+
+function compute(a) {
+  const { composition, p_bh_psia: pBh, t_bh_f: tBh, t_s_f: tS, tvd_ft: tvd } = a;
+  const step = a.step_ft ?? 100;
+  const pc = pseudoCriticals(composition);
+  if (!(pc.tpc > 0 && pc.ppc > 0)) throw new RefusedInput('composition: the corrected pseudo-criticals are not positive');
+  const range = { tprMin: Infinity, tprMax: -Infinity, pprMax: -Infinity };
+  // gas_column.z_factor, with its Standing-Katz range warning collected over the column.
+  const zf = (p, tF) => {
+    const tpr = (tF + RANKINE_OFFSET) / pc.tpc;
+    const ppr = p / pc.ppc;
+    range.tprMin = Math.min(range.tprMin, tpr);
+    range.tprMax = Math.max(range.tprMax, tpr);
+    range.pprMax = Math.max(range.pprMax, ppr);
+    return zHallYarborough(tF + RANKINE_OFFSET, p, pc.tpc, pc.ppc);
+  };
+  const gradient = (p, tF, z) => (p * pc.mw) / (z * R_PSIA_FT3 * (tF + RANKINE_OFFSET)) / 144;
+  // gas_column.pressure_profile: bottom up, linear temperature, average-T average-Z step, test before assign.
+  let z1 = zf(pBh, tBh);
+  const zBottom = z1;
+  const gBottom = gradient(pBh, tBh, z1);
+  let p1 = pBh;
+  let t1 = tBh;
+  const n = Math.round(tvd / step);
+  if (n > 0) {
+    const dz = tvd / n;
+    for (let i = 1; i <= n; i += 1) {
+      const t2 = tBh + ((tS - tBh) * i) / n;
+      const tAvg = 0.5 * (t1 + t2) + RANKINE_OFFSET;
+      let p2 = 0.8 * p1;
+      let z2;
+      let converged = false;
+      for (let k = 0; k < 10; k += 1) {
+        z2 = zf(p2, t2);
+        const pNew = p1 * Math.exp((-0.01875 * pc.gamma * dz) / (tAvg * 0.5 * (z1 + z2)));
+        if (Math.abs(pNew - p2) < 0.1) {
+          converged = true;
+          break;
+        }
+        p2 = pNew;
+      }
+      if (!converged) z2 = zf(p2, t2);
+      p1 = p2;
+      t1 = t2;
+      z1 = z2;
+    }
+  }
+  const result = {
+    wellhead_pressure_psia: p1,
+    tpc_corrected_r: pc.tpc,
+    ppc_corrected_psia: pc.ppc,
+    epsilon_r: pc.eps,
+    mw: pc.mw,
+    gamma_g: pc.gamma,
+    z_bottom: zBottom,
+    gradient_bottom_psi_ft: gBottom,
+    z_top: z1,
+    gradient_top_psi_ft: gradient(p1, t1, z1),
+    column_steps: n,
+  };
+  if (!Object.values(result).every(Number.isFinite)) {
+    throw new RefusedInput('The pressure falls outside the numeric range of this method');
+  }
+  const warnings = [];
+  if (range.tprMin < 1.2 || range.tprMax > 3 || range.pprMax > 30) {
+    warnings.push(`Hall-Yarborough outside its Standing-Katz fit (1.2 <= Tpr <= 3, Ppr <= 30): Tpr ${range.tprMin.toFixed(3)} `
+      + `to ${range.tprMax.toFixed(3)}, Ppr up to ${range.pprMax.toFixed(2)} in this column.`);
+  }
+  return {
+    result,
+    method: 'Kay mixing Tpc = sum(y Tc), Ppc = sum(y Pc), M = sum(y M), gamma_g = M/28.96, with the Wichert-Aziz correction '
+      + 'eps = 120 (A^0.9 - A^1.6) + 15 (B^0.5 - B^4), A = y_CO2 + y_H2S, B = y_H2S, T\'pc = Tpc - eps, '
+      + 'P\'pc = Ppc T\'pc / (Tpc + B (1 - B) eps). Hall-Yarborough Z = a Ppr / Y. Gradient rho/144 with '
+      + 'rho = p M / (Z 10.732 T_R). Static column bottom up in n = round(TVD/step) steps, temperature linear: '
+      + 'p2 = p1 exp(-0.01875 gamma_g dz / (T_avg Z_avg)), iterated from 0.8 p1 until the change is under 0.1 psi.',
+    references: [
+      'Hall and Yarborough, Oil & Gas Journal, 18 June 1973 (not confirmed against the publication)',
+      'Wichert and Aziz, Hydrocarbon Processing, May 1972 (not confirmed against the publication)',
+      'Kay, Ind. Eng. Chem. 28 (1936) (not confirmed against the publication)',
+      'Critical properties: GPSA Engineering Data Book, physical constants table, older edition (edition not established)',
+      'Port of a legacy workbook method (digitalmodel issue 7827); golden cases from its macro functions with synthetic inputs',
+    ],
+    citations: [{
+      code_id: 'digitalmodel', publisher: 'digitalmodel', revision: 'main',
+      section: 'well.gas_column.pressure_profile',
+      note: 'Average-temperature, average-Z static column; screening estimate. The references have not been checked against the publications.',
+    }],
+    assumptions: [
+      'Dry static gas column from the bottom hole to the wellhead: no liquid, no flow, no condensate drop-out.',
+      'Temperature linear with depth from t_bh_f to t_s_f.',
+      'Composition values are normalised to 1, so mole fractions and mole percent give the same answer.',
+      'degF to degR by 459.67 throughout; the source workbook used 459.69 in the density (2.8e-5 relative).',
+    ],
+    validity_range: [
+      'Hall-Yarborough fits the Standing-Katz chart for about 1.2 <= Tpr <= 3 and Ppr <= 30; a warning is given outside.',
+      'Components N2, CO2, H2S and C1 to C6 only; C7+ is out of scope.',
+      'Screening estimate for burst and containment loads; not a well-test interpretation.',
+    ],
+    warnings,
+  };
+}
+
+// digitalmodel issue 7827 golden case 1 (mol %).
+const EXAMPLE = {
+  composition: { N2: 1, C1: 90, CO2: 2, C2: 4, C3: 2, iC4: 0.5, nC4: 0.5 },
+  p_bh_psia: 10000,
+  t_bh_f: 250,
+  t_s_f: 60,
+  tvd_ft: 15000,
+};
+
+module.exports = {
+  name: 'shut_in_wellhead_pressure',
+  title: 'Shut-in wellhead pressure of a real-gas column (Hall-Yarborough)',
+  description: 'Shut-in wellhead pressure from bottom-hole pressure and gas composition, Hall-Yarborough Z static column.',
+  inputSchema,
+  crossCheck,
+  compute,
+  portedFrom: ['digitalmodel.well.gas_column.pseudo_criticals', 'digitalmodel.well.gas_column.pressure_profile'],
+  source: 'mcp-server/tools/shut-in-wellhead-pressure.js',
+  links: {},
+  example: EXAMPLE,
+  catalog: {
+    label: { text: 'shut-in wellhead pressure of a gas column', intro: 'estimate the shut-in wellhead pressure of a gas well' },
+    page: {
+      summary: 'Shut-in wellhead pressure of a static gas column from the bottom-hole pressure, temperatures, depth and gas '
+        + 'composition: Kay pseudo-criticals with the Wichert-Aziz sour correction, Hall-Yarborough Z and a stepwise '
+        + 'average-temperature, average-Z column. Screening estimate.',
+      basis: 'Hall-Yarborough Z and Wichert-Aziz correction, references not confirmed, as implemented by digitalmodel',
+      example: 'A 15,000 ft gas well, 90 % methane, has 10,000 psia at the bottom at 250 degF and 60 degF at surface. What is the shut-in wellhead pressure?',
+    },
+  },
+};

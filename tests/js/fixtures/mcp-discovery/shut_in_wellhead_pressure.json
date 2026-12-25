@@ -1,0 +1,23 @@
+{
+  "guidance": ["Hall-Yarborough","Shut-in wellhead pressure","C7+ is refused"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["composition","p_bh_psia","t_bh_f","t_s_f","tvd_ft"]},
+    "$.composition": {"type":"object","additionalProperties":false},
+    "$.composition.N2": {"type":"number","minimum":0,"maximum":100,"unit":"-"},
+    "$.composition.C1": {"type":"number","minimum":0,"maximum":100,"unit":"-"},
+    "$.composition.CO2": {"type":"number","minimum":0,"maximum":100,"unit":"-"},
+    "$.composition.C2": {"type":"number","minimum":0,"maximum":100,"unit":"-"},
+    "$.composition.H2S": {"type":"number","minimum":0,"maximum":100,"unit":"-"},
+    "$.composition.C3": {"type":"number","minimum":0,"maximum":100,"unit":"-"},
+    "$.composition.iC4": {"type":"number","minimum":0,"maximum":100,"unit":"-"},
+    "$.composition.nC4": {"type":"number","minimum":0,"maximum":100,"unit":"-"},
+    "$.composition.iC5": {"type":"number","minimum":0,"maximum":100,"unit":"-"},
+    "$.composition.nC5": {"type":"number","minimum":0,"maximum":100,"unit":"-"},
+    "$.composition.C6": {"type":"number","minimum":0,"maximum":100,"unit":"-"},
+    "$.p_bh_psia": {"type":"number","minimum":14.7,"maximum":30000,"unit":"psia"},
+    "$.t_bh_f": {"type":"number","minimum":-40,"maximum":600,"unit":"degF"},
+    "$.t_s_f": {"type":"number","minimum":-40,"maximum":600,"unit":"degF"},
+    "$.tvd_ft": {"type":"number","minimum":0,"maximum":40000,"unit":"ft"},
+    "$.step_ft": {"type":"number","minimum":10,"maximum":5000,"unit":"ft","statedDefault":100}
+  }
+}

@@ -29,7 +29,22 @@ module.exports = {
     vertical_stability_in_water: ['Flotation in water, DNV-RP-F109 Sec. 3.2'],
     safety_factor: ['Safety factor on flotation in water', 'γ_W', '—'],
     sinking: ['Sinking in liquefied backfill'],
-    uplift_shear_resistance: ['Uplift shear term'],
+    uplift_shear_resistance: ['Uplift resistance in sand, DNV-RP-F110 App. B.3'],
+    uplift_friction_angle_deg: ['Sand friction angle for uplift', 'φ', '°'],
+    uplift_roughness: ['Roughness of the KP model', 'r', '—'],
+    models: ['Uplift factor models'],
+    k0: ['K0 model, Eq. (B.5)'],
+    kp: ['KP model, Eq. (B.6)'],
+    lower_bound: ['Lower bound, Eq. (B.8)'],
+    upper_bound: ['Upper bound, Eq. (B.10)'],
+    schaminee_lower_bound: ['Schaminee lower bound, Eq. (B.7)'],
+    weight_term_n_per_m: ['Weight term', 'R_w', 'N/m'],
+    shear_term_n_per_m: ['Shear term', 'R_s', 'N/m'],
+    eq_b1_n_per_m: ['Uplift resistance, Eq. (B.1)', 'R', 'N/m'],
+    eq_b3_n_per_m: ['Uplift resistance, Eq. (B.3)', 'R_max', 'N/m'],
+    mobilisation_displacement_m: ['Mobilisation displacement', 'δ_f', 'm'],
+    uplift_factor: ['Uplift factor', 'f', '—'],
+    max_over_min: ['Highest over lowest resistance', 'R_max/R_min', '—'],
     download: ['Download against upheaval buckling'],
     available_n_per_m: ['Available download', 'w_avail', 'N/m'],
     required_n_per_m: ['Required download', 'w_req', 'N/m'],
@@ -37,7 +52,7 @@ module.exports = {
   },
   plot: ({ q }) => ({
     checked: i => `Cover screen of a ${q(i, 'pipe_outer_diameter_m')} pipe in a ${q(i, 'trench_depth_m')} deep trench`,
-    still: 'the uplift shear term of the cover, the sinking depth of a pipe heavier than the liquefied layer, the '
+    still: 'uplift in clay, rock and layered covers, the sinking depth of a pipe heavier than the liquefied layer, the '
       + 'required download from the pipe '
       + 'configuration and the as-built cover survey',
     limit: { none: 'The flotation factor and the required download are inputs; the DNV-RP-F109 (October 2010) '

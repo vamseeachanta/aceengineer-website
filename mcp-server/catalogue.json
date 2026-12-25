@@ -1659,7 +1659,7 @@
       "name": "buried_pipe_cover_screen",
       "title": "Buried pipe cover screen",
       "domain": "subsea",
-      "purpose": "Pipe cover: quantities, overburden, liquefied-backfill flotation, F109 vertical stability, download margin. No uplift shear term.",
+      "purpose": "Pipe cover: quantities, overburden, liquefied-backfill flotation, F109 vertical stability, F110 sand uplift, download margin.",
       "inputs": [
         {
           "name": "pipe_outer_diameter_m",
@@ -1729,12 +1729,27 @@
           "unit": "N/m",
           "required": false,
           "description": "[N/m]"
+        },
+        {
+          "name": "uplift_friction_angle_deg",
+          "type": "number",
+          "unit": null,
+          "required": false,
+          "description": "[deg] sand friction angle for the F110 uplift term"
+        },
+        {
+          "name": "uplift_roughness",
+          "type": "number",
+          "unit": null,
+          "required": false,
+          "description": "[-] KP-model roughness r, -1 to 0"
         }
       ],
       "method_references": [
         "Trapezoidal trench and circular segment areas, closed form",
         "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-        "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil"
+        "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+        "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7)"
       ],
       "status": "live",
       "version": "1.0.0",
@@ -2073,6 +2088,89 @@
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": []
+    },
+    {
+      "name": "gas_well_flowing_bhp",
+      "title": "Dry-gas well flowing bottom-hole pressure (average T-z, Cullender-Smith)",
+      "domain": "production_engineering",
+      "purpose": "Dry-gas well flowing BHP psia from WHP and rate: average T-z and Cullender-Smith.",
+      "inputs": [
+        {
+          "name": "gas_sg",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Gas SG, air = 1 [-]"
+        },
+        {
+          "name": "tubing_id_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "Tubing ID [in]"
+        },
+        {
+          "name": "rel_roughness",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "e/d [-]"
+        },
+        {
+          "name": "md_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "Measured depth [ft]"
+        },
+        {
+          "name": "inclination_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": true,
+          "description": "From vertical [deg]"
+        },
+        {
+          "name": "whp_psia",
+          "type": "number",
+          "unit": "psia",
+          "required": true,
+          "description": "Flowing WHP [psia]"
+        },
+        {
+          "name": "wht_f",
+          "type": "number",
+          "unit": "degF",
+          "required": true,
+          "description": "Wellhead T [degF]"
+        },
+        {
+          "name": "bht_f",
+          "type": "number",
+          "unit": "degF",
+          "required": true,
+          "description": "Bottom-hole T [degF]"
+        },
+        {
+          "name": "rate_mmscfd",
+          "type": "number",
+          "unit": "MMscf/d",
+          "required": true,
+          "description": "Gas rate [MMscf/d]"
+        }
+      ],
+      "method_references": [
+        "Cullender and Smith (1956), Trans. AIME 207 (not confirmed)",
+        "Katz et al. (1959), Handbook of Natural Gas Engineering, average temperature and z method (not confirmed)",
+        "Guo, Lyons and Ghalambor (2007), Petroleum Production Engineering, ch. 4 (not confirmed)",
+        "Standing (1977) pseudo-criticals; Brill and Beggs (1974) z-factor (not confirmed)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.production_engineering.gas_well_bhp.gas_bhp_average_tz",
+        "digitalmodel.production_engineering.gas_well_bhp.gas_bhp_cullender_smith"
+      ]
     },
     {
       "name": "hole_stress_concentration",

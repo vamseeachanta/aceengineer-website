@@ -22,15 +22,11 @@ const REACH = LENGTH - ARC + (H / W) * Math.acosh(1 + Z * W / H);
 const FAIRLEAD_RADIUS = 40;
 
 function spread() {
-  const lines = [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([cx, cy], i) => ({
-    line_id: `L${i + 1}`,
-    fairlead_x_m: FAIRLEAD_RADIUS * cx,
-    fairlead_y_m: FAIRLEAD_RADIUS * cy,
-    fairlead_z_m: -10,
-    anchor_x_m: (FAIRLEAD_RADIUS + REACH) * cx,
-    anchor_y_m: (FAIRLEAD_RADIUS + REACH) * cy,
+  const lines = [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([cx, cy]) => ({
+    fairlead_m: [FAIRLEAD_RADIUS * cx, FAIRLEAD_RADIUS * cy, -10],
+    anchor_m: [(FAIRLEAD_RADIUS + REACH) * cx, (FAIRLEAD_RADIUS + REACH) * cy],
     length_m: LENGTH,
-    submerged_weight_kg_per_m: 100,
+    submerged_kg_per_m: 100,
     mbs_kn: 6000,
   }));
   return { water_depth_m: 100, lines, condition: 'intact', dynamic_factor: 1 };
@@ -63,8 +59,8 @@ describe('mooring_line_utilisation', () => {
   });
 
   test('one line lost raises the other three by 4/3 and applies the damaged factor', () => {
-    const { result } = ok({ ...spread(), condition: 'damaged', damaged_line_id: 'L1' });
-    expect(result.lines.map(l => l.line_id)).toEqual(['L2', 'L3', 'L4']);
+    const { result } = ok({ ...spread(), condition: 'damaged', damaged_line: 1 });
+    expect(result.lines.map(l => l.line_number)).toEqual([2, 3, 4]);
     expect(result.load_increase_factor).toBeCloseTo(4 / 3, 12);
     for (const line of result.lines) {
       rel(line.max_tension_kn, 588.29 * 4 / 3, 1e-9);
@@ -72,11 +68,14 @@ describe('mooring_line_utilisation', () => {
     }
   });
 
-  test('a surge offset loads the line on the far side and names it as governing', () => {
-    const { result } = ok({ ...spread(), offset_surge_m: -15 });
-    expect(result.governing_line_id).toBe('L3');
-    const byId = Object.fromEntries(result.lines.map(l => [l.line_id, l]));
-    expect(byId.L3.max_tension_kn).toBeGreaterThan(byId.L1.max_tension_kn);
+  test('a surge offset loads the line it moves away from and names it as governing', () => {
+    // An offset of -5 m moves the fairlead of line 1 from x = 40 to x = 35, away from its anchor at x = +822.6.
+    const { result } = ok({ ...spread(), offset_m: -5 });
+    expect(result.governing_line).toBe(1);
+    const [one, two, three, four] = result.lines;
+    expect(one.max_tension_kn).toBeGreaterThan(588.29);
+    expect(three.max_tension_kn).toBeLessThan(588.29);
+    expect(two.max_tension_kn).toBeCloseTo(four.max_tension_kn, 9);
   });
 
   test('a dynamic factor above 1 selects the dynamic factor of the table', () => {
@@ -87,9 +86,9 @@ describe('mooring_line_utilisation', () => {
   });
 
   test.each([
-    ['a damaged case without the lost line', { condition: 'damaged' }, /damaged_line_id/],
-    ['a damaged line that is not in the list', { condition: 'damaged', damaged_line_id: 'L9' }, /must match exactly one line/],
-    ['a dynamic method with factor 1.0', { analysis_method: 'dynamic' }, /dynamic_factor above 1\.0/],
+    ['a damaged case without the lost line', { condition: 'damaged' }, /damaged_line must be specified/],
+    ['a damaged line that is not in the list', { condition: 'damaged', damaged_line: 9 }, /must match exactly one line/],
+    ['an offset that lifts a line off its anchor', { offset_m: -15 }, /outside the grounded catenary range/],
     ['a line too short for its rise', { lines: spread().lines.map(l => ({ ...l, length_m: 80 })) }, /rise below its length|grounded catenary range/],
   ])('%s is refused', (_, change, message) => {
     const reply = run({ ...spread(), ...change });
@@ -100,6 +99,6 @@ describe('mooring_line_utilisation', () => {
   test('the result states that it is a screen and names the factor basis', () => {
     const envelope = ok(spread());
     expect(envelope.validity_range.join(' ')).toMatch(/not a mooring analysis/);
-    expect(envelope.references.join(' ')).toMatch(/Table 3/);
+    expect(envelope.method.references.join(' ')).toMatch(/Table 3/);
   });
 });

@@ -1,0 +1,544 @@
+{
+ "tool": "mooring_line_utilisation",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main a815437f821ddabc60cea16d1d26f3f3b2512426: subsea.mooring_analysis.designer.MooringDesigner.analyze_intact_condition and analyze_damaged_condition through scripts/mcp-parity/adapters/mooring_line_utilisation.py, with the digitalmodel citation fixtures (tests/citations/fixtures) as LLM_WIKI_PATH. Every result value is the Python value. Independent check (tests/js/mcp-tool-mooring-line-utilisation.test.js): H = 500 kN, w = 0.981 kN/m and z = 90 m give a fairlead tension H + w z = 588.29 kN for an 800 m line whose anchor lies 782.62290 m beyond its fairlead; MBS 6,000 kN gives a safety factor of 10.199 against 2.00 (ABS 2022 Section 3/7.7 Table 3, intact quasi-static), and with one of four lines lost the engine raises the other three by 4/3 to 784.387 kN against 1.43. The tool example puts the anchors at 822.6 m, slightly slacker: 586.906 kN at zero offset.",
+ "cases": [
+  {
+   "label": "Four-line spread, 100 m water, 5 m offset, dynamic factor 1.5 (the tool example)",
+   "arguments": {
+    "water_depth_m": 100,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       -822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       -822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     }
+    ],
+    "offset_m": 5,
+    "condition": "intact",
+    "dynamic_factor": 1.5
+   },
+   "outcome": {
+    "result": {
+     "condition": "intact",
+     "analysis_method": "dynamic",
+     "dynamic_factor": 1.5,
+     "load_increase_factor": 1,
+     "lines": [
+      {
+       "line_number": 1,
+       "pretension_kn": 586.9059605709929,
+       "max_tension_kn": 568.2778369744907,
+       "mbs_kn": 6000,
+       "safety_factor": 10.558215734655393,
+       "required_safety_factor": 1.67,
+       "utilisation_of_mbs": 0.09471297282908178,
+       "utilisation": 0.15817066462456658,
+       "min_mbs_required_kn": 949.0239877473995,
+       "passes": true
+      },
+      {
+       "line_number": 2,
+       "pretension_kn": 586.9059605709929,
+       "max_tension_kn": 881.8059186291412,
+       "mbs_kn": 6000,
+       "safety_factor": 6.804218335626079,
+       "required_safety_factor": 1.67,
+       "utilisation_of_mbs": 0.14696765310485685,
+       "utilisation": 0.24543598068511097,
+       "min_mbs_required_kn": 1472.6158841106658,
+       "passes": true
+      },
+      {
+       "line_number": 3,
+       "pretension_kn": 586.9059605709929,
+       "max_tension_kn": 1643.2081153138886,
+       "mbs_kn": 6000,
+       "safety_factor": 3.651393846027756,
+       "required_safety_factor": 1.67,
+       "utilisation_of_mbs": 0.2738680192189814,
+       "utilisation": 0.45735959209569893,
+       "min_mbs_required_kn": 2744.1575525741937,
+       "passes": true
+      },
+      {
+       "line_number": 4,
+       "pretension_kn": 586.9059605709929,
+       "max_tension_kn": 881.8059186291412,
+       "mbs_kn": 6000,
+       "safety_factor": 6.804218335626079,
+       "required_safety_factor": 1.67,
+       "utilisation_of_mbs": 0.14696765310485685,
+       "utilisation": 0.24543598068511097,
+       "min_mbs_required_kn": 1472.6158841106658,
+       "passes": true
+      }
+     ],
+     "governing_line": 3,
+     "governing_tension_kn": 1643.2081153138886,
+     "governing_allowable_kn": 3592.814371257485,
+     "governing_utilisation": 0.45735959209569893,
+     "margin": 0.542640407904301,
+     "all_pass": true
+    },
+    "warnings": [],
+    "references": [
+     "ABS Guide for Position Mooring Systems, April 2022, Section 3/7.7, Table 3 (DEC, all intact, dynamic)",
+     "API RP 2SK, 3rd edition (2005), Sec. 7.2, Table 5 (the same rows as tension limits in % of MBS), per digitalmodel",
+     "Physics LibreTexts §19.3, The Catenary"
+    ]
+   }
+  },
+  {
+   "label": "Same spread at zero offset, quasi-static (anchors at 822.6 m, close to the 822.623 m of the hand check)",
+   "arguments": {
+    "water_depth_m": 100,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       -822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       -822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     }
+    ],
+    "offset_m": 0,
+    "condition": "intact",
+    "dynamic_factor": 1
+   },
+   "outcome": {
+    "result": {
+     "condition": "intact",
+     "analysis_method": "quasi_static",
+     "dynamic_factor": 1,
+     "load_increase_factor": 1,
+     "lines": [
+      {
+       "line_number": 1,
+       "pretension_kn": 586.9059605709929,
+       "max_tension_kn": 586.9059605709929,
+       "mbs_kn": 6000,
+       "safety_factor": 10.22310285307493,
+       "required_safety_factor": 2,
+       "utilisation_of_mbs": 0.09781766009516547,
+       "utilisation": 0.19563532019033095,
+       "min_mbs_required_kn": 1173.8119211419857,
+       "passes": true
+      },
+      {
+       "line_number": 2,
+       "pretension_kn": 586.9059605709929,
+       "max_tension_kn": 586.9059605709929,
+       "mbs_kn": 6000,
+       "safety_factor": 10.22310285307493,
+       "required_safety_factor": 2,
+       "utilisation_of_mbs": 0.09781766009516547,
+       "utilisation": 0.19563532019033095,
+       "min_mbs_required_kn": 1173.8119211419857,
+       "passes": true
+      },
+      {
+       "line_number": 3,
+       "pretension_kn": 586.9059605709929,
+       "max_tension_kn": 586.9059605709929,
+       "mbs_kn": 6000,
+       "safety_factor": 10.22310285307493,
+       "required_safety_factor": 2,
+       "utilisation_of_mbs": 0.09781766009516547,
+       "utilisation": 0.19563532019033095,
+       "min_mbs_required_kn": 1173.8119211419857,
+       "passes": true
+      },
+      {
+       "line_number": 4,
+       "pretension_kn": 586.9059605709929,
+       "max_tension_kn": 586.9059605709929,
+       "mbs_kn": 6000,
+       "safety_factor": 10.22310285307493,
+       "required_safety_factor": 2,
+       "utilisation_of_mbs": 0.09781766009516547,
+       "utilisation": 0.19563532019033095,
+       "min_mbs_required_kn": 1173.8119211419857,
+       "passes": true
+      }
+     ],
+     "governing_line": 1,
+     "governing_tension_kn": 586.9059605709929,
+     "governing_allowable_kn": 3000,
+     "governing_utilisation": 0.19563532019033095,
+     "margin": 0.8043646798096691,
+     "all_pass": true
+    },
+    "warnings": [],
+    "references": [
+     "ABS Guide for Position Mooring Systems, April 2022, Section 3/7.7, Table 3 (DEC, all intact, quasi-static)",
+     "API RP 2SK, 3rd edition (2005), Sec. 7.2, Table 5 (the same rows as tension limits in % of MBS), per digitalmodel",
+     "Physics LibreTexts §19.3, The Catenary"
+    ]
+   }
+  },
+  {
+   "label": "Same spread, line 3 lost, 5 m offset, quasi-static",
+   "arguments": {
+    "water_depth_m": 100,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       -822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       -822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     }
+    ],
+    "offset_m": 5,
+    "condition": "damaged",
+    "dynamic_factor": 1,
+    "damaged_line": 3
+   },
+   "outcome": {
+    "result": {
+     "condition": "damaged",
+     "analysis_method": "quasi_static",
+     "dynamic_factor": 1,
+     "load_increase_factor": 1.3333333333333333,
+     "lines": [
+      {
+       "line_number": 1,
+       "pretension_kn": 586.9059605709929,
+       "max_tension_kn": 505.13585508843613,
+       "mbs_kn": 6000,
+       "safety_factor": 11.877992701487319,
+       "required_safety_factor": 1.43,
+       "utilisation_of_mbs": 0.08418930918140602,
+       "utilisation": 0.1203907121294106,
+       "min_mbs_required_kn": 722.3442727764636,
+       "passes": true
+      },
+      {
+       "line_number": 2,
+       "pretension_kn": 586.9059605709929,
+       "max_tension_kn": 783.8274832259032,
+       "mbs_kn": 6000,
+       "safety_factor": 7.654745627579339,
+       "required_safety_factor": 1.43,
+       "utilisation_of_mbs": 0.13063791387098386,
+       "utilisation": 0.18681221683550692,
+       "min_mbs_required_kn": 1120.8733010130416,
+       "passes": true
+      },
+      {
+       "line_number": 4,
+       "pretension_kn": 586.9059605709929,
+       "max_tension_kn": 783.8274832259032,
+       "mbs_kn": 6000,
+       "safety_factor": 7.654745627579339,
+       "required_safety_factor": 1.43,
+       "utilisation_of_mbs": 0.13063791387098386,
+       "utilisation": 0.18681221683550692,
+       "min_mbs_required_kn": 1120.8733010130416,
+       "passes": true
+      }
+     ],
+     "governing_line": 2,
+     "governing_tension_kn": 783.8274832259032,
+     "governing_allowable_kn": 4195.804195804196,
+     "governing_utilisation": 0.18681221683550692,
+     "margin": 0.8131877831644931,
+     "all_pass": true
+    },
+    "warnings": [
+     "The lines left carry their tension at the given offset times 1.33333 (n / (n - 1)), the simplified redistribution of digitalmodel. The new equilibrium offset with the line lost is not solved; give the offset at that equilibrium if it is known."
+    ],
+    "references": [
+     "ABS Guide for Position Mooring Systems, April 2022, Section 3/7.7, Table 3 (DEC, one broken line at new equilibrium, quasi-static)",
+     "API RP 2SK, 3rd edition (2005), Sec. 7.2, Table 5 (the same rows as tension limits in % of MBS), per digitalmodel",
+     "Physics LibreTexts §19.3, The Catenary"
+    ]
+   }
+  },
+  {
+   "label": "A damaged case that does not name the lost line",
+   "arguments": {
+    "water_depth_m": 100,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       -822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       -822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     }
+    ],
+    "offset_m": 5,
+    "condition": "damaged",
+    "dynamic_factor": 1.5
+   },
+   "refused": "Input refused. damaged_line must be specified for damaged condition. Correct the inputs named above and call again."
+  },
+  {
+   "label": "A -15 m offset lifts line 1 off its anchor",
+   "arguments": {
+    "water_depth_m": 100,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       -822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       -822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     }
+    ],
+    "offset_m": -15,
+    "condition": "intact",
+    "dynamic_factor": 1.5
+   },
+   "refused": "Input refused. Line 1 reach 797.6 m is outside the grounded catenary range of 710 to 793.233 m. Check anchor_m and length_m, or reduce offset_m. Received: offset_m -15 m."
+  }
+ ]
+}

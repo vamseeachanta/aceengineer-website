@@ -1,0 +1,17 @@
+{
+  "guidance": ["ROM 3.1","tug_push_alongside","beam wind"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["wind_area_m2","loa_m","superstructure","loading","c_ct","lpp_m","beam_m","draft_m"]},
+    "$.wind_area_m2": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"m^2"},
+    "$.loa_m": {"type":"number","exclusiveMinimum":0,"maximum":500,"unit":"m"},
+    "$.superstructure": {"enum":["centred","forward","aft"]},
+    "$.loading": {"enum":["ballast","full_load"]},
+    "$.c_ct": {"type":"number","minimum":1,"maximum":6,"unit":"-"},
+    "$.lpp_m": {"type":"number","exclusiveMinimum":0,"maximum":500,"unit":"m"},
+    "$.beam_m": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"m"},
+    "$.draft_m": {"type":"number","exclusiveMinimum":0,"maximum":40,"unit":"m"},
+    "$.wind_form_factor": {"type":"number","minimum":1,"maximum":1.3,"statedDefault":1.3,"unit":"-"},
+    "$.friction_coef": {"type":"number","minimum":0,"maximum":0.01,"statedDefault":0.004,"unit":"-"},
+    "$.cg_fwd_m": {"type":"number","minimum":-250,"maximum":250,"unit":"m"}
+  }
+}

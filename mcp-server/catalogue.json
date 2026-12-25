@@ -5022,6 +5022,109 @@
       ]
     },
     {
+      "name": "tug_rom31_beam_coefficients",
+      "title": "Ship beam wind and current coefficients (ROM 3.1-99)",
+      "domain": "tug",
+      "purpose": "Beam wind and current Cy and yaw Cn of a ship, ROM 3.1-99, as tug_push_alongside inputs.",
+      "inputs": [
+        {
+          "name": "wind_area_m2",
+          "type": "number",
+          "unit": "m^2",
+          "required": true,
+          "description": "Lateral wind area A_LV [m^2]"
+        },
+        {
+          "name": "loa_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Overall length, the yaw arm [m]"
+        },
+        {
+          "name": "superstructure",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "centred",
+            "forward",
+            "aft"
+          ],
+          "description": "Table 4.1 K_ev row"
+        },
+        {
+          "name": "loading",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "ballast",
+            "full_load"
+          ],
+          "description": "Table 4.1 K_ev column"
+        },
+        {
+          "name": "c_ct",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Table 4.2 C_CT for depth/draft, 1 deep [-]"
+        },
+        {
+          "name": "lpp_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Length between perpendiculars [m]"
+        },
+        {
+          "name": "beam_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "draft_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "wind_form_factor",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "Table 4.1 C_VF, default 1.3 [-]"
+        },
+        {
+          "name": "friction_coef",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "Table 4.3 C_r, default 0.004 [-]"
+        },
+        {
+          "name": "cg_fwd_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "CG forward of midships [m]"
+        }
+      ],
+      "method_references": [
+        "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.1 (wind, simplified form, C_VF and K_ev, p. 127-131); Table 4.2 (current pressure, C_CT, K_ec, p. 133-135); Table 4.3 (current friction, C_r, p. 135-136); 5.7.3 a) (holding safety coefficient 1.25, p. 163)",
+        "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and table numbers only"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.tug.rom31_beam_coefficients.beam_coefficients"
+      ]
+    },
+    {
       "name": "wave_number",
       "title": "Wave number and wavelength in finite depth (linear wave theory)",
       "domain": "hydrodynamics",

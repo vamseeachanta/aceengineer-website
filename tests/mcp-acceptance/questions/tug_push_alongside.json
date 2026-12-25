@@ -28,7 +28,7 @@
     "numbers": [
       {
         "source": "tug_push_alongside.result.push_required_forward_tf",
-        "value": 47.812,
+        "value": 47.714,
         "unit": "tf",
         "tolerance": 0.001
       },

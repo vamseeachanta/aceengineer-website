@@ -1,6 +1,6 @@
 {
  "tool": "tug_push_alongside",
- "review_basis": "Generated 2026-12-25 from digitalmodel main 46d9eedf4a797900b2abbf6c2585df0d3fa6322c: tug.push_alongside.tug_push_alongside through scripts/mcp-parity/adapters/tug_push_alongside.py. The forces, moment, push per position, tugs needed, utilisations, statuses and the limiting wind speed are the Python values (the tool agrees within 1e-9 relative, tests/parity/mcp-parity/tug_push_alongside.json). The warnings are the tool's, in the engine's wording (tests/js/mcp-tool-tug-push-alongside.test.js). Hand check of the first case (tests/tug/test_push_alongside_7718.py comparators): wind 0.5 x 1.225 x 20^2 x 3000 x 0.9 = 661.5 kN, current 0.5 x 1025 x 0.5^2 x 2000 x 0.6 = 153.75 kN, yaw moment 7350 kN m; forward push (7350 + 815.25 x 60) / 120 = 468.875 kN = 47.812 tf, which needs 2 tugs of 40 tf push. The coefficients and push fraction are invented inputs; their published values are not established. The refusals are checks of the tool.",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main ae139fbdc56f8338c825829fdb1587c95753ea56: tug.push_alongside.tug_push_alongside through scripts/mcp-parity/adapters/tug_push_alongside.py. The forces, moment, push per position, tugs needed, utilisations, statuses and the limiting wind speed are the Python values (the tool agrees within 1e-9 relative, tests/parity/mcp-parity/tug_push_alongside.json). The warnings are the tool's, in the engine's wording (tests/js/mcp-tool-tug-push-alongside.test.js). Hand check of the first case (tests/tug/test_push_alongside_7718.py comparators): wind 0.5 x 1.222 x 20^2 x 3000 x 0.9 = 659.88 kN, current 0.5 x 1025 x 0.5^2 x 2000 x 0.6 = 153.75 kN, yaw moment 7332 kN m; forward push (7332 + 813.63 x 60) / 120 = 467.915 kN = 47.714 tf, which needs 2 tugs of 40 tf push. The coefficients and push fraction are invented inputs; their published values are not established. The refusals are checks of the tool.",
  "cases": [
   {
    "label": "generic 200 m ship after tests/tug/test_push_alongside_7718.py, 20 m/s wind, 0.5 m/s current, 50 tf tugs at 0.8 push (the tool example)",
@@ -21,18 +21,18 @@
    },
    "outcome": {
     "result": {
-     "lateral_force_kn": 815.2500000000001,
-     "yaw_moment_kn_m": 7350.000000000002,
-     "wind_force_kn": 661.5000000000001,
+     "lateral_force_kn": 813.63,
+     "yaw_moment_kn_m": 7332,
+     "wind_force_kn": 659.88,
      "current_force_kn": 153.75,
      "push_capacity_per_tug_tf": 40,
-     "push_required_forward_tf": 47.81194393600262,
+     "push_required_forward_tf": 47.71405117955673,
      "tugs_needed_forward": 2,
-     "utilisation_forward": 0.5976492992000327,
+     "utilisation_forward": 0.5964256397444592,
      "status_forward": "sized",
-     "push_required_aft_tf": 35.320420327022994,
+     "push_required_aft_tf": 35.25311905696645,
      "tugs_needed_aft": 1,
-     "utilisation_aft": 0.8830105081755748,
+     "utilisation_aft": 0.8813279764241612,
      "status_aft": "sized",
      "tugs_needed_total": 3,
      "limiting_wind_speed_m_s": null
@@ -40,7 +40,7 @@
     "warnings": [],
     "references": [
      "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
-     "ISO 2533:1975 International Standard Atmosphere, sea-level air density 1.225 kg/m^3 (the default)"
+     "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
     ]
    }
   },
@@ -65,26 +65,26 @@
    },
    "outcome": {
     "result": {
-     "lateral_force_kn": 815.2500000000001,
-     "yaw_moment_kn_m": 7350.000000000002,
-     "wind_force_kn": 661.5000000000001,
+     "lateral_force_kn": 813.63,
+     "yaw_moment_kn_m": 7332,
+     "wind_force_kn": 659.88,
      "current_force_kn": 153.75,
      "push_capacity_per_tug_tf": 40,
-     "push_required_forward_tf": 47.81194393600262,
+     "push_required_forward_tf": 47.71405117955673,
      "tugs_needed_forward": 2,
-     "utilisation_forward": 1.1952985984000655,
+     "utilisation_forward": 1.1928512794889183,
      "status_forward": "fail",
-     "push_required_aft_tf": 35.320420327022994,
+     "push_required_aft_tf": 35.25311905696645,
      "tugs_needed_aft": 1,
-     "utilisation_aft": 0.8830105081755748,
+     "utilisation_aft": 0.8813279764241612,
      "status_aft": "pass",
      "tugs_needed_total": 3,
-     "limiting_wind_speed_m_s": 17.939552698448423
+     "limiting_wind_speed_m_s": 17.961559927371283
     },
     "warnings": [],
     "references": [
      "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
-     "ISO 2533:1975 International Standard Atmosphere, sea-level air density 1.225 kg/m^3 (the default)"
+     "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
     ]
    }
   },
@@ -109,28 +109,28 @@
    },
    "outcome": {
     "result": {
-     "lateral_force_kn": 815.2500000000001,
-     "yaw_moment_kn_m": 73500.00000000001,
-     "wind_force_kn": 661.5000000000001,
+     "lateral_force_kn": 813.63,
+     "yaw_moment_kn_m": 73320,
+     "wind_force_kn": 659.88,
      "current_force_kn": 153.75,
      "push_capacity_per_tug_tf": 40,
-     "push_required_forward_tf": 104.02380017641093,
+     "push_required_forward_tf": 103.78824573121301,
      "tugs_needed_forward": 3,
-     "utilisation_forward": 0.866865001470091,
+     "utilisation_forward": 0.8649020477601084,
      "status_forward": "pass",
-     "push_required_aft_tf": -20.89143591338532,
+     "push_required_aft_tf": -20.82107549468983,
      "tugs_needed_aft": null,
      "utilisation_aft": null,
      "status_aft": "not established",
      "tugs_needed_total": null,
-     "limiting_wind_speed_m_s": 21.597213944066315
+     "limiting_wind_speed_m_s": 21.62370818499598
     },
     "warnings": [
-     "aft position needs a pull of 20.891 tf, not a push: pulling tugs are outside this screen"
+     "aft position needs a pull of 20.821 tf, not a push: pulling tugs are outside this screen"
     ],
     "references": [
      "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
-     "ISO 2533:1975 International Standard Atmosphere, sea-level air density 1.225 kg/m^3 (the default)"
+     "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
     ]
    }
   },
@@ -176,7 +176,7 @@
     ],
     "references": [
      "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
-     "ISO 2533:1975 International Standard Atmosphere, sea-level air density 1.225 kg/m^3 (the default)"
+     "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
     ]
    }
   },

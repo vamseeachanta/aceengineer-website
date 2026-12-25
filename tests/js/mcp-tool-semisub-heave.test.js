@@ -116,9 +116,11 @@ describe('semisub_heave', () => {
     });
 
     test.each([
-      ['a vertical overlap of 0.9 um is a shared face', pair(col(0, 0, { diameter_m: 12, z_bottom_m: -14 }), col(0, 0, { diameter_m: 24, z_top_m: -14 - 0.9e-6 })), false],
+      ['a vertical overlap of 0.9 um is a shared face', pair(col(0, 0, { diameter_m: 12, z_bottom_m: -14 }), col(0, 0, { diameter_m: 24, z_top_m: -14 + 0.9e-6 })), false],
       ['a vertical overlap of 2 um is a shared volume', pair(col(0, 0, { diameter_m: 12, z_bottom_m: -14 }), col(0, 0, { diameter_m: 24, z_top_m: -14 + 2e-6 })), true],
       ['two 10 m circles 10 m apart touch', pair(col(0, 0, { diameter_m: 10 }), col(10, 0, { diameter_m: 10 })), false],
+      ['two 10 m circles 0.9 um into each other share only a face', pair(col(0, 0, { diameter_m: 10 }), col(10 - 0.9e-6, 0, { diameter_m: 10 })), false],
+      ['two 10 m circles 1.1 um into each other share a volume', pair(col(0, 0, { diameter_m: 10 }), col(10 - 1.1e-6, 0, { diameter_m: 10 })), true],
       ['two 10 m circles 9.99 m apart overlap', pair(col(0, 0, { diameter_m: 10 }), col(0, 9.99, { diameter_m: 10 })), true],
       ['a 10 m circle touching a 10 m square side', pair(col(0, 0, { diameter_m: 10 }), col(10, 0, { length_m: 10, width_m: 10 })), false],
       ['a 10 m circle 0.1 m into a 10 m square side', pair(col(0, 0, { diameter_m: 10 }), col(-9.9, 0, { length_m: 10, width_m: 10 })), true],

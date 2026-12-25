@@ -13,7 +13,7 @@ const { RefusedInput, listSchema } = require('./common');
 const G = 9.80665;
 const RHO_T_M3 = 1.025;
 const RESONANCE_BAND = 0.15;
-// Member.overlaps (#6438): members touching within 1 micrometre share a face; a deeper overlap is a shared volume.
+// digitalmodel Member.overlaps (digitalmodel #6438): members touching within 1 micrometre share a face; a deeper overlap is a shared volume.
 const OVERLAP_TOL_M = 1e-6;
 // digitalmodel's default grid is 5 to 30 s by 0.5 s (51 rows). The tool returns at most 40 rows, so it uses
 // 5 to 30 s by 1 s (26 rows), and the parity adapter passes the same periods to Python.

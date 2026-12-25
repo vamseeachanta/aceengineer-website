@@ -4422,6 +4422,100 @@
       ]
     },
     {
+      "name": "stress_joint_profile",
+      "title": "Flexible-joint and stress-joint moment profile below a riser hang-off",
+      "domain": "riser",
+      "purpose": "Riser flex joint plus tapered stress joint: rotation share, top moment, stiffness. Shooting solve; linear joint.",
+      "inputs": [
+        {
+          "name": "od_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "wt_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "wt_top_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Wall over l1_m [m]"
+        },
+        {
+          "name": "l1_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "l_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "taper_k_per_m",
+          "type": "number",
+          "unit": "1/m",
+          "required": true,
+          "description": "Parabolic taper coefficient, 0 = linear [1/m]"
+        },
+        {
+          "name": "e_gpa",
+          "type": "number",
+          "unit": "GPa",
+          "required": true,
+          "description": "[GPa]"
+        },
+        {
+          "name": "tension_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "[kN]"
+        },
+        {
+          "name": "k_fj_knm_deg",
+          "type": "number",
+          "unit": "kN.m/deg",
+          "required": true,
+          "description": "[kN.m/deg]"
+        },
+        {
+          "name": "theta_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": true,
+          "description": "Total top rotation [deg]"
+        },
+        {
+          "name": "steps_m",
+          "type": "array",
+          "unit": null,
+          "required": false,
+          "description": "Step lengths h1, h2, h3 [m], default 0.025, 0.04, 0.06"
+        }
+      ],
+      "method_references": [
+        "Semi-infinite beam under axial tension, K = sqrt(E I T): beam-column theory (for example Timoshenko, Strength of Materials); edition and section not established",
+        "digitalmodel riser.flex_joint_profile (#7829): workbook port, golden cases reproduced to 1e-6"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.riser.flex_joint_profile.stress_joint_profile"
+      ]
+    },
+    {
       "name": "thermal_growth",
       "title": "Free thermal growth (linear expansion)",
       "domain": "subsea",

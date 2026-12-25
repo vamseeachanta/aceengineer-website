@@ -1,0 +1,41 @@
+[
+  {
+    "id": "stress_joint_profile-1",
+    "question": "A steel riser of 254 mm outer diameter and 20 mm wall (E = 207 GPa) at 1,500 kN effective tension hangs off a flexible joint of 30 kNm/deg through a 3 m stress joint with a 35 mm wall over its top 0.3 m and a linear taper below. The total top rotation is 6 deg. How much of the rotation does the flex joint take, and what is the moment at the joint?",
+    "tools": [
+      "stress_joint_profile"
+    ],
+    "recorded": [
+      {
+        "name": "stress_joint_profile",
+        "arguments": {
+          "od_m": 0.254,
+          "wt_m": 0.02,
+          "wt_top_m": 0.035,
+          "l1_m": 0.3,
+          "l_m": 3,
+          "taper_k_per_m": 0,
+          "e_gpa": 207,
+          "tension_kn": 1500,
+          "k_fj_knm_deg": 30,
+          "theta_deg": 6
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "stress_joint_profile.result.theta_fj_deg",
+        "value": 4.778979,
+        "tolerance": 0.001
+      },
+      {
+        "source": "stress_joint_profile.result.m_0_knm",
+        "value": 143.369357,
+        "tolerance": 0.01
+      }
+    ],
+    "warning": [
+      "non-linear joint"
+    ]
+  }
+]

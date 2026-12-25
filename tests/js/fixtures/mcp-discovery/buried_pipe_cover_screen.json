@@ -1,0 +1,21 @@
+{
+  "guidance": ["No uplift shear term","liquefied-backfill flotation","download margin"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["pipe_outer_diameter_m","pipe_submerged_weight_n_per_m","pipe_specific_gravity","trench_depth_m","trench_bottom_width_m","trench_side_slope_h_per_v","bedding_thickness_m","layers"]},
+    "$.pipe_outer_diameter_m": {"type":"number","unit":"m"},
+    "$.pipe_submerged_weight_n_per_m": {"type":"number","unit":"N/m"},
+    "$.pipe_specific_gravity": {"type":"number","unit":"-"},
+    "$.trench_depth_m": {"type":"number","unit":"m"},
+    "$.trench_bottom_width_m": {"type":"number","unit":"m"},
+    "$.trench_side_slope_h_per_v": {"type":"number","unit":"-"},
+    "$.bedding_thickness_m": {"type":"number","unit":"m"},
+    "$.layers": {"type":"array"},
+    "$.layers[]": {"type":"object","additionalProperties":false,"required":["name","material","thickness_m","submerged_unit_weight_n_per_m3"]},
+    "$.layers[].name": {"type":"string"},
+    "$.layers[].material": {"type":"string","enum":["sand","gravel","rock","silt","clay"]},
+    "$.layers[].thickness_m": {"type":"number","unit":"m"},
+    "$.layers[].submerged_unit_weight_n_per_m3": {"type":"number","unit":"N/m3"},
+    "$.flotation_safety_factor": {"type":"number","unit":"-"},
+    "$.required_download_n_per_m": {"type":"number","unit":"N/m"}
+  }
+}

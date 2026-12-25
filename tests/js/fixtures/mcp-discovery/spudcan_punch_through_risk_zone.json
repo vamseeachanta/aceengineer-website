@@ -1,0 +1,9 @@
+{
+  "guidance": ["punch-through","Hossain et al. (2025)","risk zone"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["q_max_kn","q_min_kn","preload_kn"]},
+    "$.q_max_kn": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"kN"},
+    "$.q_min_kn": {"type":"number","minimum":0,"maximum":1000000,"unit":"kN"},
+    "$.preload_kn": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"kN"}
+  }
+}

@@ -42,10 +42,10 @@ rootPath: "../"
         "@id": "https://www.aceengineer.com/#organization"
     },
     "datePublished": "2026-12-15",
-    "dateModified": "2026-12-15",
+    "dateModified": "2026-12-25",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/vortex-induced-vibration-screening-risers-free-spans.html",
     "articleSection": "Energy Street · Offshore engineering",
-    "wordCount": "1976"
+    "wordCount": "2535"
 }
     </script>
 
@@ -167,24 +167,24 @@ rootPath: "../"
 </header>
 
 <section aria-labelledby="summary"><h2 id="summary">Summary</h2>
-<p><strong>The 1,500 m riser needs a full vortex-induced vibration (VIV) analysis.</strong> The screen flags 101 distinct modes. A surface check alone misses possible cross-flow response in mode 10 between 284 and 787 m.</p>
+<p><strong>The 1,500 m riser needs a full vortex-induced vibration (VIV) analysis.</strong> The screen flags 101 distinct modes. Under the DNV-RP-C205 range for risers, cross-flow reduced velocity 3 to 16, mode 10 can respond from the surface to 1,028 m and 102 modes overlap a response range. The digitalmodel workflow’s narrower lock-in bands place mode 10 between 284 and 787 m.</p>
 <p>For the 34 m free span, both directions exceed their onset thresholds at 0.80 m/s. Neither reaches onset at 0.10 m/s.</p>
 <p class="rev-link"><a href="#s1">Terms and symbols</a> · <a href="#repeat">Repeat the calculation</a> · <a href="#sA">Revision history</a> · <a href="#refs">References</a></p>
 </section>
 
-<section aria-labelledby="s1"><h2 id="s1">1. Reduced velocity and response bands</h2>
+<section aria-labelledby="s1"><h2 id="s1">1. Reduced velocity and response ranges</h2>
 <ul>
-<li><a href="#figure-1">Figure 1</a> shows where two riser modes enter the response bands as the current slows with depth.
+<li><a href="#figure-1">Figure 1</a> shows where two riser modes enter the digitalmodel workflow’s lock-in bands as the current slows with depth.
 <ul>
-<li>At the surface, mode 10 has a reduced velocity of 15.57, above the cross-flow band of 4 to 8.</li>
-<li>At 500 m, mode 10 falls in the cross-flow band and mode 20 falls in the in-line band.</li>
+<li>At the surface, mode 10 has a reduced velocity of 15.57. This is above the workflow’s cross-flow band of 4 to 8 but inside the DNV-RP-C205 cross-flow range of 3 to 16 for risers <a href="#ref5">[5]</a>, so a surface check against C205 flags it.</li>
+<li>At 500 m, mode 10 falls in the workflow’s cross-flow band and mode 20 falls in its in-line band.</li>
 <li>The six current stations in <a href="#profile">Table 2</a> define the profile. Open circles mark the cross-flow boundaries for mode 10.</li>
 </ul></li>
 </ul>
 <figure id="figure-1"><div class="plot">
 <svg xmlns="http://www.w3.org/2000/svg" class="ix" data-kind="fixed" viewBox="0 0 580 504" role="group" aria-labelledby="depth-title" aria-describedby="depth-desc">
 <title id="depth-title">Reduced velocity by depth for riser modes 10 and 20</title>
-<desc id="depth-desc">Depth increases downward. Mode 10 crosses the cross-flow band between 284 and 787 m. Mode 20 starts in that band at the surface and leaves it at 272 m. Each line connects six current stations.</desc>
+<desc id="depth-desc">Depth increases downward. Mode 10 crosses the workflow cross-flow band of 4 to 8 between 284 and 787 m. Mode 20 starts in that band at the surface and leaves it at 272 m. The DNV-RP-C205 cross-flow range of 3 to 16 is wider. Each line connects six current stations.</desc>
 <text class="label" x="320" y="21" text-anchor="middle">Reduced velocity (dimensionless)</text>
 <text class="label" transform="translate(18 260) rotate(-90)" text-anchor="middle">Depth below surface (m)</text>
 <rect x="80" y="80" width="480" height="360" fill="#fff"/>
@@ -226,7 +226,7 @@ rootPath: "../"
 <g fill="#fff" stroke="#164b85" stroke-width="2.5"><circle cx="320" cy="148.06" r="5"/><circle cx="200" cy="268.84" r="5"/></g>
 <rect x="366" y="168" width="180" height="80" rx="3" fill="#fff" stroke="#aac2da"/>
 <g text-anchor="middle"><text class="label" x="456" y="190">Mode 10</text>
-<text x="456" y="213">Cross-flow band</text>
+<text x="456" y="213">Workflow CF band</text>
 <text class="label" x="456" y="236">284 to 787 m</text></g>
 </g>
 <g class="sr" id="mode-20" data-band="Mode 20">
@@ -246,7 +246,7 @@ rootPath: "../"
 <text x="365" y="479">Mode 20</text><rect x="307" y="453" width="140" height="40" fill="transparent"/></g>
 </svg></div>
 <p class="ix-hint fn">Select a mode in the legend to hide or show it. The scales stay fixed.</p>
-<figcaption>Figure 1. Reduced velocity down a 1,500 m riser. The shaded bands mark possible in-line (IL, 1 to 3.5) and cross-flow (CF, 4 to 8) response.</figcaption>
+<figcaption>Figure 1. Reduced velocity down a 1,500 m riser. The shaded bands mark the digitalmodel workflow’s lock-in bands, in-line (IL, 1 to 3.5) and cross-flow (CF, 4 to 8). DNV-RP-C205 gives wider ranges for risers: cross-flow 3 to 16 and in-line 1.0 to 4.5.</figcaption>
 </figure>
 
 <h3>1.1 Pipe motion</h3>
@@ -260,7 +260,8 @@ rootPath: "../"
 <ul>
 <li><i>U</i>(<i>z</i>) is the current speed normal to the pipe axis at depth <i>z</i>, in m/s.</li>
 <li><i>f</i><sub>n</sub> is the wet natural frequency of mode <i>n</i>, in Hz. <i>D</i> is the hydrodynamic diameter, in metres.</li>
-<li>The digitalmodel riser workflow <a href="#ref1">[1]</a> flags any overlap with <b>1.0 to 3.5 in-line</b> or <b>4.0 to 8.0 cross-flow</b>, including the endpoints.</li>
+<li>The digitalmodel riser workflow <a href="#ref1">[1]</a> flags any overlap with its lock-in bands of <b>1.0 to 3.5 in-line</b> or <b>4.0 to 8.0 cross-flow</b>, including the endpoints.</li>
+<li>These bands are narrower than the response ranges in DNV-RP-C205 <a href="#ref5">[5]</a>. For low mass ratios such as risers, C205 gives cross-flow vibration over reduced velocity 3 to 16, with the maximum response normally between 5 and 9 (§9.1, §9.6.4.1). Pure in-line lock-in may occur from 1.0 to 4.5 when <i>K</i><sub>s</sub> ≤ 1.8 (§9.6.3.2). This riser’s mass ratio <i>m</i> / (ρ<sub>w</sub>π<i>D</i>²/4) is 3.77.</li>
 <li>The free-span check in <a href="#s4">Section 4</a> uses onset thresholds that depend on damping and seabed proximity.</li>
 </ul>
 </section>
@@ -327,7 +328,7 @@ rootPath: "../"
 </figure>
 </section>
 
-<section aria-labelledby="s3"><h2 id="s3">3. Band crossings by depth</h2>
+<section aria-labelledby="s3"><h2 id="s3">3. Range crossings by depth</h2>
 <ul>
 <li><a href="#profile">Table 2</a> gives the values plotted in <a href="#figure-1">Figure 1</a>. Only the current changes with depth in the reduced velocity calculation.
 <ul>
@@ -354,8 +355,13 @@ rootPath: "../"
 <li>The upper edge gives 8 × 0.0963175 ≈ 0.77054 m/s, between the readings at 100 and 500 m.
 <p class="eq"><i>z</i> = 100 + (500 − 100) × (1.00 − 0.77054) / (1.00 − 0.50) ≈ 284 m</p></li>
 <li>The lower edge gives 4 × <i>f</i><sub>10</sub><i>D</i> = 0.38527 m/s, between the readings at 500 and 1,000 m. The crossing is at 787 m.</li>
-<li>Mode 10 enters the in-line band at 907 m and stays there to the bottom.</li>
-<li>Mode 20 lies in the cross-flow band from the surface to 272 m and in the in-line band from 351 to 1,259 m.</li>
+<li>Mode 10 enters the workflow’s in-line band at 907 m and stays there to the bottom.</li>
+<li>Mode 20 lies in the workflow’s cross-flow band from the surface to 272 m and in its in-line band from 351 to 1,259 m.</li>
+</ul></li>
+<li>The same interpolation with the DNV-RP-C205 edges <a href="#ref5">[5]</a> gives wider depth ranges.
+<ul>
+<li>Mode 10 lies in the cross-flow range of 3 to 16 from the surface to 1,028 m, because 3 × 0.0963175 = 0.28895 m/s falls between the readings at 1,000 and 1,500 m. It enters the in-line range of 1.0 to 4.5 at 666 m.</li>
+<li>Mode 20 lies in the cross-flow range from the surface to 429 m and in the in-line range from 194 to 1,259 m.</li>
 </ul></li>
 </ul>
 <p>The riser workflow <a href="#ref1">[1]</a> uses the slowest and fastest speeds to flag modes. Check every segment to locate the crossings. If the speed trend reverses, a mode can enter the same band more than once.</p>
@@ -367,7 +373,7 @@ rootPath: "../"
 <ul>
 <li>At 0.10 m/s, the reduced velocity of 0.857 falls below both thresholds.</li>
 <li>At 0.80 m/s, the reduced velocity of 6.859 exceeds both thresholds. Carry both directions into the span assessment.</li>
-<li>Once the local flow reaches onset, the free-span flag stays on as speed rises. The riser’s in-line band would miss this case because 6.859 exceeds 3.5.</li>
+<li>Once the local flow reaches onset, the free-span flag stays on as speed rises. The riser workflow’s in-line band of 1.0 to 3.5 would not flag in-line response at 6.859. DNV-RP-F105 also ends pure in-line response near reduced velocity 4.2 for this span (4.5 − 0.8<i>K</i><sub>s</sub>), so the in-line flag here comes from the onset check alone.</li>
 </ul></li>
 </ul>
 <div class="tbl-wrap" id="span-cases"><table>
@@ -382,6 +388,7 @@ rootPath: "../"
 <li>The outside diameter is 0.2731 m, the wall thickness is 0.0127 m and the seabed gap is 0.5 m.</li>
 <li>Use the steel and seawater densities in <a href="#inputs">Table 1</a>, a contents density of 900 kg/m³ and a Young’s modulus of 207 GPa.</li>
 <li>With zero sag and axial force, <i>EI</i> is 18.27 MN·m² and both wet frequencies are 0.4271 Hz. If sag or support stiffness separates the frequencies, calculate reduced velocity for each direction.</li>
+<li>The onset factors are γ<sub>on,IL</sub> 1.1 and γ<sub>on,CF</sub> 1.3, the digitalmodel test inputs <a href="#ref3">[3]</a>. DNV-RP-F105 (2006) Table 2-2 gives γ<sub>on,CF</sub> 1.2, which would raise the cross-flow threshold to 2.5. Both verdicts stay the same.</li>
 <li>For steady current, the effective mass <i>m</i> is 184.97 kg/m, total damping ζ is 0.005 + 0.010 and γ<sub>k</sub> is 1.15. These values give the stability parameter below.</li>
 </ul>
 <p class="eq"><i>K</i><sub>s</sub> = 4π<i>m</i>ζ / (ρ<sub>w</sub><i>D</i>²γ<sub>k</sub>) = 0.397</p>
@@ -403,7 +410,7 @@ rootPath: "../"
 
 <section aria-labelledby="s5"><h2 id="s5">5. Need for full VIV analysis</h2>
 <ul>
-<li><a href="#modes">Table 4</a> identifies 101 distinct candidate modes. The riser workflow calls for detailed analysis at three or more flagged modes <a href="#ref1">[1]</a>.
+<li><a href="#modes">Table 4</a> identifies 101 distinct candidate modes under the workflow’s bands. Under the DNV-RP-C205 ranges, cross-flow 3 to 16 covers modes 1 through 46 and in-line 1.0 to 4.5 covers modes 3 through 102, so 102 modes overlap. The riser workflow calls for detailed analysis at three or more flagged modes <a href="#ref1">[1]</a>.
 <ul>
 <li>Count each mode once, even when it intersects both bands. A candidate can draw energy from the current somewhere along the pipe. A response calculation determines its stress contribution.</li>
 <li>Frequency increases with mode number for this uniform riser. Continue until reduced velocity at the fastest current is strictly below 1.0.</li>
@@ -411,7 +418,7 @@ rootPath: "../"
 </ul></li>
 </ul>
 <div class="tbl-wrap" id="modes"><table>
-<caption>Table 4. Riser modes that intersect each screening band</caption>
+<caption>Table 4. Riser modes that intersect each digitalmodel workflow lock-in band</caption>
 <thead><tr><th scope="col">Direction</th><th scope="col">Reduced velocity band</th><th scope="col">Candidate modes</th></tr></thead>
 <tbody>
 <tr><th scope="row">Cross-flow</th><td>4.0 to 8.0</td><td>2 through 36</td></tr>
@@ -504,6 +511,7 @@ print("Last mode checked", n)</code></pre>
 
 <section class="appendix" aria-labelledby="sA"><h2 id="sA">Appendix A. Revision history</h2>
 <p>r1.0, 15 December 2026. Initial calculation for a tensioned riser and a pinned free span.</p>
+<p>r1.1, 25 December 2026. Labelled 1 to 3.5 and 4 to 8 as the workflow’s lock-in bands and added the DNV-RP-C205 riser ranges, their crossing depths and mode count. Stated the onset factors.</p>
 </section>
 
 <section class="appendix" aria-labelledby="sB"><h2 id="sB">Appendix B. Calculation inputs and tools</h2>
@@ -533,10 +541,11 @@ print("Last mode checked", n)</code></pre>
 
 <section aria-labelledby="refs"><h2 id="refs">References</h2>
 <ol>
-<li id="ref1">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/workflow.py#L70-L115">riser screening bands</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/workflow.py#L70-L150">escalation rules</a>. The <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/workflow.py#L19-L30">riser workflow</a> cites DNV-RP-C205 (2019) for reduced velocity screening and DNV-RP-F105 (2017) for natural frequency.</li>
+<li id="ref1">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/workflow.py#L23-L24">riser screening bands</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/workflow.py#L70-L150">escalation rules</a>. The <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/workflow.py#L19-L30">riser workflow</a> cites DNV-RP-C205 (2019) for reduced velocity screening and DNV-RP-F105 (2017) for natural frequency.</li>
 <li id="ref2">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/subsea/viv_analysis/conftest.py#L5-L38">riser and current inputs</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/subsea/viv_analysis/test_viv_analysis_unit.py#L66-L74">seawater properties</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/examples/workflows/riser-screening/input.yml#L33-L39">operating tension</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/orcaflex/viv_screening.py#L175-L245">BeamProperties.natural_frequency</a>.</li>
 <li id="ref3">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/subsea/pipeline/test_free_span_f105.py#L41-L79">34 m pinned span</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/subsea/pipeline/free_span/span_natural_frequency.py">SpanNaturalFrequency</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/subsea/pipeline/free_span/span_onset_screening.py">SpanOnsetScreening</a>.</li>
 <li id="ref4">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/examples/workflows/riser-viv-screening/input.yml">example input file</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/inputs.py#L39-L60">current profile format</a>.</li>
+<li id="ref5">DNV, <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2010-10/RP-C205.pdf">DNV-RP-C205 Environmental conditions and environmental loads</a>, October 2010, §9.1, §9.6.3.2 and §9.6.4.1; and <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2006-02/RP-F105.pdf">DNV-RP-F105 Free spanning pipelines</a>, February 2006, Table 2-2 and §4.3 to §4.4. The 2019 edition of C205 that the workflow cites was not checked.</li>
 </ol>
 </section>
 </article>

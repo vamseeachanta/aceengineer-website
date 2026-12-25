@@ -1,7 +1,7 @@
 'use strict';
 
 // Port of digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter.
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, digitalmodelExample } = require('./common');
 const { PIPE_DIAMETER_M, PIPE_WALL_M, WATER_DENSITY } = require('../unit-check');
 
 const inputSchema = {
@@ -86,7 +86,7 @@ function compute(args) {
     citations: [{
       code_id: 'dnv-rp-f109', publisher: 'DNV', revision: '2010-10, amended 2011-11', section: '1.5 and 2.3',
       note: 'Checked against the October 2010 edition as amended in November 2011. Later editions were not checked.',
-    }],
+    }, digitalmodelExample('submerged_pipe_weight')],
     assumptions: [
       'D is the steel outside diameter. Hydrodynamic load tools and water displacement use the coated diameter, '
         + 'D plus twice the radial coating thickness.',

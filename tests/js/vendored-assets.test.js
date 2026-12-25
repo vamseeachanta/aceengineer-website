@@ -56,6 +56,15 @@ describe('vendored assets (dist/)', () => {
     expect(pages.length).toBeGreaterThan(50);
   });
 
+  test('every file a built stylesheet names exists', () => {
+    const missing = walk(DIST, '.css').flatMap(file => [...read(file).matchAll(/url\(\s*["']?([^"')]+)/g)]
+      .map(match => match[1])
+      .filter(url => !/^(?:data:|https?:|#)/.test(url)
+        && !fs.existsSync(path.resolve(path.dirname(file), url.split(/[?#]/)[0])))
+      .map(url => [rel(file), url]));
+    expect(missing).toEqual([]);
+  });
+
   test('review drafts stay out of deployment while public assets ship', () => {
     expect(fs.existsSync(path.join(ROOT, 'assets/drafts/share-card-draft.png'))).toBe(true);
     expect(fs.existsSync(path.join(DIST, 'assets/drafts'))).toBe(false);

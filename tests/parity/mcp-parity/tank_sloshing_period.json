@@ -1,0 +1,92 @@
+{
+ "tool": "tank_sloshing_period",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "141aa9fad546739326081a121d16454ac96e5be7",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-19",
+  "python": "3.12.16"
+ },
+ "ported_from": [
+  "digitalmodel.hydrodynamics.sloshing.api650_convective_period"
+ ],
+ "outputs": {
+  "convective_period_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "40 m tank filled to 20 m",
+   "arguments": {
+    "tank_diameter_m": 40,
+    "liquid_height_m": 20
+   },
+   "expected": {
+    "convective_period_s": 6.748183161984076
+   }
+  },
+  {
+   "label": "API 650 (2007) example tank, 100 ft by 40 ft",
+   "arguments": {
+    "tank_diameter_m": 30.48,
+    "liquid_height_m": 12.192
+   },
+   "expected": {
+    "convective_period_s": 6.054755832716139
+   }
+  },
+  {
+   "label": "shallow liquid in a wide tank",
+   "arguments": {
+    "tank_diameter_m": 80,
+    "liquid_height_m": 2
+   },
+   "expected": {
+    "convective_period_s": 30.722946248365034
+   }
+  },
+  {
+   "label": "tall narrow tank",
+   "arguments": {
+    "tank_diameter_m": 10,
+    "liquid_height_m": 30
+   },
+   "expected": {
+    "convective_period_s": 3.2900336784863664
+   }
+  },
+  {
+   "label": "liquid height equal to diameter",
+   "arguments": {
+    "tank_diameter_m": 25,
+    "liquid_height_m": 25
+   },
+   "expected": {
+    "convective_period_s": 5.205310557807393
+   }
+  },
+  {
+   "label": "smallest tank",
+   "arguments": {
+    "tank_diameter_m": 1,
+    "liquid_height_m": 0.1
+   },
+   "expected": {
+    "convective_period_s": 1.7529936053062303
+   }
+  },
+  {
+   "label": "largest tank",
+   "arguments": {
+    "tank_diameter_m": 200,
+    "liquid_height_m": 100
+   },
+   "expected": {
+    "convective_period_s": 15.089396274815867
+   }
+  }
+ ]
+}

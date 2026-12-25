@@ -12,8 +12,34 @@
         var target = document.querySelector(targetId);
         if (!target) return;
 
+        // Without this script the links stay visible and the native disclosure
+        // groups still work. Only expose the mobile button once it can operate.
+        target.classList.add('collapse');
+        toggleBtn.hidden = false;
+
+        function closeOutsideGroup(event) {
+            target.querySelectorAll('details[open]').forEach(function(group) {
+                if (!group.contains(event.target)) group.open = false;
+            });
+        }
+        document.addEventListener('click', closeOutsideGroup);
+        document.addEventListener('focusin', closeOutsideGroup);
+        target.addEventListener('keydown', function(event) {
+            if (event.key !== 'Escape') return;
+            var group = event.target.closest('details[open]');
+            if (group) {
+                group.open = false;
+                group.querySelector('summary').focus();
+            } else if (target.classList.contains('in')) {
+                toggleBtn.focus();
+                toggleBtn.click();
+            }
+        });
+
         toggleBtn.addEventListener('click', function() {
+            if (target.classList.contains('collapsing')) return;
             var isOpen = target.classList.contains('in');
+            toggleBtn.setAttribute('aria-expanded', String(!isOpen));
 
             if (isOpen) {
                 // Collapse: animate height to 0
@@ -27,7 +53,6 @@
                     target.classList.remove('collapsing');
                     target.classList.add('collapse');
                     target.style.height = '';
-                    toggleBtn.setAttribute('aria-expanded', 'false');
                 }, COLLAPSE_TRANSITION_MS);
             } else {
                 // Expand: animate height from 0 to scrollHeight
@@ -41,7 +66,6 @@
                     target.classList.remove('collapsing');
                     target.classList.add('collapse', 'in');
                     target.style.height = '';
-                    toggleBtn.setAttribute('aria-expanded', 'true');
                 }, COLLAPSE_TRANSITION_MS);
             }
         });

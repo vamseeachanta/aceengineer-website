@@ -1,4 +1,4 @@
-"""January draft. Independent checks from the 20 December campus register, section 3b."""
+"""20 December 2026 update. Independent checks from the 20 December campus register, section 3b."""
 
 import json
 import re

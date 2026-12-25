@@ -112,9 +112,12 @@ test('campus text agrees with the campus figures', () => {
   expect(tables).toContain(`${gw(stage('under_construction').filter(c => c.mw)).toFixed(1)} GW is under construction`);
 });
 
-test('January changes are marked draft and both samples trace to the 20 December source rows', () => {
+test('live pages carry a dated update, no draft marks, and both samples trace to the 20 December source rows', () => {
   for (const file of [PARTS[0], PARTS[3], PARTS[4], ...APPENDICES]) {
-    expect(docs.get(file).querySelector('article header').textContent).toContain('January 2027 draft');
+    expect(docs.get(file).querySelector('article header').textContent).toContain('Updated 20 December 2026.');
+  }
+  for (const file of [...PARTS, ...APPENDICES]) {
+    expect(docs.get(file).querySelector('article').textContent).not.toMatch(/draft/i);
   }
   const base = 'https://github.com/vamseeachanta/worldenergydata/blob/2d20e15c9fa73fa907bbecab5934bfc7f36cf35b/'
     + 'data/modules/cost/curated/megaprojects_data_center_campuses';
@@ -187,5 +190,33 @@ test('NPV and IRR figures match the generated files and the text matches the mod
   const rows = [...appendix.querySelectorAll('#table-a12 tbody tr')].map(r => [...r.cells].map(c => c.textContent));
   [e.base, e.late_2026_prices, e.landlord, e.lng_terminal].forEach((result, i) => {
     expect(rows[i].slice(1, 3)).toEqual([signed(result.npv_usd_bn['8%']), pct(result.irr)]);
+  });
+});
+
+test('the January LinkedIn pack carries the headline numbers and word counts of the pages it links to', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(root, 'scripts/articles/ai_data_center_inputs.json'), 'utf8'));
+  const pack = path.join(root, '.planning/dhc1/packages/jan27-F-DC');
+  const post = n => fs.readFileSync(path.join(pack, `part-${n}-post.txt`), 'utf8');
+  const gw = key => d.stages[key].mw / 1000;
+  const total = Math.round(Object.keys(d.stages).reduce((sum, key) => sum + gw(key), 0));
+  const live = Math.round(gw('building') + gw('running'));
+  expect(post(1)).toContain(`about ${total} GW. Only ${live} GW is under construction or running.`);
+  expect(post(4)).toMatch(new RegExp(`^${total} GW of AI campuses`));
+  expect(post(4)).toContain(`So ${live} GW, about a quarter,`);
+  for (const [label, key] of [['Running, at least in part', 'running'], ['Under construction', 'building'],
+    ['Committed, not yet building', 'sanctioned'], ['Announced or proposed only', 'pre_fid'], ['Paused or cancelled', 'stopped']]) {
+    expect(post(4)).toContain(`- ${label}: ${gw(key).toFixed(1)} GW`);
+  }
+  const rc = d.reference_class;
+  expect(post(5)).toContain(`median is USD ${rc.median.toFixed(1)} million per MW, and the middle half runs from `
+    + `${rc.p25.toFixed(1)} to ${rc.p75.toFixed(1)}`);
+  expect(post(5)).toContain(`Only ${d.reference_class_it.n} of the ${rc.n} campuses state IT load, `
+    + `and their median is USD ${d.reference_class_it.median.toFixed(1)} million per MW.`);
+  const table = fs.readFileSync(path.join(pack, 'package.md'), 'utf8');
+  PARTS.forEach((file, i) => {
+    if (![0, 3, 4].includes(i)) return;
+    const declared = Number(source(file).match(/"wordCount": "(\d+)"/)[1]);
+    expect(storyWords(docs.get(file))).toBe(declared);
+    expect(table).toMatch(new RegExp(`^\\| ${i + 1} \\| [^|]+ \\| ${declared} \\|`, 'm'));
   });
 });

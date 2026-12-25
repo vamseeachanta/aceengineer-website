@@ -1,0 +1,4 @@
+{
+ "tool": "deckhand_status",
+ "not_compared": "No engine: the tool lists the work from a release snapshot of public GitHub state and calculates nothing. Its parity totals are checked against these fixtures in tests/js/mcp-tool-deckhand-status.test.js."
+}

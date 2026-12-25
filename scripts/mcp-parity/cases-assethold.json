@@ -302,6 +302,38 @@
        }
       ]
      }
+    },
+    {
+     "label": "assethold SYNTHETIC fixture, cash (tests/modules/asset_value/fixtures/synthetic_inputs.yml)",
+     "arguments": {
+      "asset_class": "cash",
+      "inputs": {
+       "tbill_yield": 0.04,
+       "expected_inflation": 0.02,
+       "neutral_real_rate": 0.005
+      },
+      "horizon_years": 10,
+      "scenarios": [
+       {
+        "name": "base",
+        "basis": "inputs as given above"
+       },
+       {
+        "name": "higher_inflation",
+        "basis": "SYNTHETIC: inflation 3 points higher; nominal yields unchanged",
+        "overrides": {
+         "expected_inflation": 0.05
+        }
+       },
+       {
+        "name": "policy_normalised",
+        "basis": "SYNTHETIC: real yields at the neutral rate; housing support removed",
+        "overrides": {
+         "tbill_yield": 0.025
+        }
+       }
+      ]
+     }
     }
    ]
   }

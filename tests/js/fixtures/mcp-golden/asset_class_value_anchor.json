@@ -1,6 +1,6 @@
 {
  "tool": "asset_class_value_anchor",
- "review_basis": "Generated 2026-12-25 from assethold at 90e70b9afd95b75569d2748036758b5d70e36fca: asset_value.anchors.METHODS, projection.project and projection.summarise (assethold #56, part of assethold #44). Every compared number of the three result cases equals the Python engine within the tolerances of scripts/mcp-parity/cases-assethold.json. Hand check of the first case: gap = 30/17 - 1 = 0.7647; (1.015)(1.015)(1.7647)^(-1/10) - 1 = -2.666 % per year. Inputs are invented. The three refusals are input checks of the tool and one schema check.",
+ "review_basis": "Generated 2026-12-25 from assethold at 90e70b9afd95b75569d2748036758b5d70e36fca: asset_value.anchors.METHODS, projection.project and projection.summarise (assethold #56, part of assethold #44). Every compared number of the four result cases equals the Python engine within the tolerances of scripts/mcp-parity/cases-assethold.json. Hand check of the first case: gap = 30/17 - 1 = 0.7647; (1.015)(1.015)(1.7647)^(-1/10) - 1 = -2.666 % per year. Inputs are invented, except the fourth case, which is the cash class of the engine's SYNTHETIC fixture (assethold tests/modules/asset_value/fixtures/synthetic_inputs.yml; engine test test_fixture_cash_higher_inflation_value expects (1.04 / 1.05 - 1) x 100 for higher_inflation). The three refusals are input checks of the tool and one schema check.",
  "cases": [
   {
    "label": "invented equities, CAPE 30 against 17",
@@ -289,6 +289,105 @@
      "low_pct_per_yr": 0.5314886062130597,
      "high_pct_per_yr": 3.089600598810738,
      "price_vs_anchor_pct": 25
+    },
+    "warnings": [],
+    "references": [
+     "assethold docs/asset_value_method.md (method keys equity_cape, bond_real_yield, housing_rent, real_price_reversion, cash_tbill)",
+     "Fisher (1930), The Theory of Interest: exact real-rate relation",
+     "Campbell and Shiller (1998): CAPE",
+     "Holston, Laubach and Williams (2017): neutral real rate",
+     "Himmelberg, Mayer and Sinai (2005): rent-to-price",
+     "Erb and Harvey (2013): gold real price",
+     "Cashin, McDermott and Scott (2002): commodity real prices",
+     "Grinold and Kroner (2002): building-block return",
+     "Page and equation locators of these references are not established in the engine; the method note lists the works only."
+    ]
+   }
+  },
+  {
+   "label": "assethold SYNTHETIC fixture, cash (tests/modules/asset_value/fixtures/synthetic_inputs.yml)",
+   "arguments": {
+    "asset_class": "cash",
+    "inputs": {
+     "tbill_yield": 0.04,
+     "expected_inflation": 0.02,
+     "neutral_real_rate": 0.005
+    },
+    "horizon_years": 10,
+    "scenarios": [
+     {
+      "name": "base",
+      "basis": "inputs as given above"
+     },
+     {
+      "name": "higher_inflation",
+      "basis": "SYNTHETIC: inflation 3 points higher; nominal yields unchanged",
+      "overrides": {
+       "expected_inflation": 0.05
+      }
+     },
+     {
+      "name": "policy_normalised",
+      "basis": "SYNTHETIC: real yields at the neutral rate; housing support removed",
+      "overrides": {
+       "tbill_yield": 0.025
+      }
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "asset_class": "cash",
+     "method": "cash_tbill",
+     "horizon_years": 10,
+     "anchor": {
+      "compares": "real yield [1/yr]",
+      "today": 0.019607843137254832,
+      "anchor": 0.005
+     },
+     "price_reverts_to_anchor": false,
+     "scenarios": [
+      {
+       "scenario": "base",
+       "basis": "inputs as given above",
+       "real_return_pct_per_yr": 1.9607843137254832,
+       "income_yield_pct_per_yr": 1.9607843137254832,
+       "real_growth_pct_per_yr": 0,
+       "price_vs_anchor_pct": null,
+       "diagnostics": {
+        "real_yield": 0.019607843137254832,
+        "real_yield_gap": 0.014607843137254831
+       }
+      },
+      {
+       "scenario": "higher_inflation",
+       "basis": "SYNTHETIC: inflation 3 points higher; nominal yields unchanged",
+       "real_return_pct_per_yr": -0.952380952380949,
+       "income_yield_pct_per_yr": -0.952380952380949,
+       "real_growth_pct_per_yr": 0,
+       "price_vs_anchor_pct": null,
+       "diagnostics": {
+        "real_yield": -0.00952380952380949,
+        "real_yield_gap": -0.014523809523809491
+       }
+      },
+      {
+       "scenario": "policy_normalised",
+       "basis": "SYNTHETIC: real yields at the neutral rate; housing support removed",
+       "real_return_pct_per_yr": 0.4901960784313708,
+       "income_yield_pct_per_yr": 0.4901960784313708,
+       "real_growth_pct_per_yr": 0,
+       "price_vs_anchor_pct": null,
+       "diagnostics": {
+        "real_yield": 0.004901960784313708,
+        "real_yield_gap": -9.803921568629203e-05
+       }
+      }
+     ],
+     "base_pct_per_yr": 1.9607843137254832,
+     "low_pct_per_yr": -0.952380952380949,
+     "high_pct_per_yr": 1.9607843137254832,
+     "price_vs_anchor_pct": null
     },
     "warnings": [],
     "references": [

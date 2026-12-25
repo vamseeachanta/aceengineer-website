@@ -475,6 +475,67 @@
       "high_pct_per_yr": 1.4634146341463428,
       "price_vs_anchor_pct": null
      }
+    },
+    {
+     "label": "assethold SYNTHETIC fixture, cash (tests/modules/asset_value/fixtures/synthetic_inputs.yml)",
+     "arguments": {
+      "asset_class": "cash",
+      "inputs": {
+       "tbill_yield": 0.04,
+       "expected_inflation": 0.02,
+       "neutral_real_rate": 0.005
+      },
+      "horizon_years": 10,
+      "scenarios": [
+       {
+        "name": "base",
+        "basis": "inputs as given above"
+       },
+       {
+        "name": "higher_inflation",
+        "basis": "SYNTHETIC: inflation 3 points higher; nominal yields unchanged",
+        "overrides": {
+         "expected_inflation": 0.05
+        }
+       },
+       {
+        "name": "policy_normalised",
+        "basis": "SYNTHETIC: real yields at the neutral rate; housing support removed",
+        "overrides": {
+         "tbill_yield": 0.025
+        }
+       }
+      ]
+     },
+     "expected": {
+      "method": "cash_tbill",
+      "price_reverts_to_anchor": false,
+      "scenarios[0].scenario": "base",
+      "scenarios[0].real_return_pct_per_yr": 1.9607843137254832,
+      "scenarios[0].income_yield_pct_per_yr": 1.9607843137254832,
+      "scenarios[0].real_growth_pct_per_yr": 0.0,
+      "scenarios[0].price_vs_anchor_pct": null,
+      "scenarios[0].diagnostics.real_yield": 0.019607843137254832,
+      "scenarios[0].diagnostics.real_yield_gap": 0.014607843137254831,
+      "scenarios[1].scenario": "higher_inflation",
+      "scenarios[1].real_return_pct_per_yr": -0.952380952380949,
+      "scenarios[1].income_yield_pct_per_yr": -0.952380952380949,
+      "scenarios[1].real_growth_pct_per_yr": 0.0,
+      "scenarios[1].price_vs_anchor_pct": null,
+      "scenarios[1].diagnostics.real_yield": -0.00952380952380949,
+      "scenarios[1].diagnostics.real_yield_gap": -0.014523809523809491,
+      "scenarios[2].scenario": "policy_normalised",
+      "scenarios[2].real_return_pct_per_yr": 0.4901960784313708,
+      "scenarios[2].income_yield_pct_per_yr": 0.4901960784313708,
+      "scenarios[2].real_growth_pct_per_yr": 0.0,
+      "scenarios[2].price_vs_anchor_pct": null,
+      "scenarios[2].diagnostics.real_yield": 0.004901960784313708,
+      "scenarios[2].diagnostics.real_yield_gap": -9.803921568629203e-05,
+      "base_pct_per_yr": 1.9607843137254832,
+      "low_pct_per_yr": -0.952380952380949,
+      "high_pct_per_yr": 1.9607843137254832,
+      "price_vs_anchor_pct": null
+     }
     }
    ]
   }

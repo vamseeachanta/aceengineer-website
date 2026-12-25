@@ -56,3 +56,13 @@ describe('asset_class_value_anchor', () => {
     expect(text).toMatch(/locators of these references are not established/);
   });
 });
+
+describe('asset_class_value_anchor on the engine SYNTHETIC fixture', () => {
+  const tool = TOOLS.find(t => t.name === 'asset_class_value_anchor');
+  const { call } = server();
+  test('cash, higher_inflation: the value of assethold test_fixture_cash_higher_inflation_value', () => {
+    const golden = require('./fixtures/mcp-golden/asset_class_value_anchor.json').cases.find(c => /SYNTHETIC/.test(c.label));
+    const { result } = call(tool.name, golden.arguments).structuredContent;
+    expect(result.scenarios[1].real_return_pct_per_yr).toBeCloseTo((1.04 / 1.05 - 1) * 100, 12);
+  });
+});

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "box_hydro_coefficients-1",
+    "question": "A mudmat idealised as a 6 m by 4 m by 0.5 m box weighs 6 te in air and 5.2 te submerged, solid (no perforation), with its centre of gravity on the plan centre and 0.25 m above mid-height. For a lowering analysis by the DNV-RP-H103 plate method, what are the heave added mass and the splash-zone drag coefficient of the horizontal face?",
+    "tools": [
+      "box_hydro_coefficients"
+    ],
+    "recorded": [
+      {
+        "name": "box_hydro_coefficients",
+        "arguments": {
+          "weight_air_te": 6,
+          "weight_water_te": 5.2,
+          "length_m": 6,
+          "width_m": 4,
+          "height_m": 0.5,
+          "perforation_pct": 0,
+          "xg_m": 0,
+          "yg_m": 0,
+          "zg_m": 0.25
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "box_hydro_coefficients.result.added_mass_z_te",
+        "value": 65.06172,
+        "unit": "te",
+        "tolerance": 0.001
+      },
+      {
+        "source": "box_hydro_coefficients.result.cd_splash_z",
+        "value": 3.495,
+        "tolerance": 0.001
+      }
+    ]
+  }
+]

@@ -1,0 +1,138 @@
+{
+ "tool": "box_hydro_coefficients",
+ "review_basis": "Generated 2026-12-25 from the tool; every compared result value equals the value of digitalmodel main 3c267090 infrastructure.base_solvers.hydrodynamics.box_hydro_coefficients (scripts/mcp-parity/adapters/box_hydro_coefficients.py, 5 cases, 165 values, no difference). Independent check: the golden cases of digitalmodel #7737, computed from the legacy workbook formulas with synthetic inputs (Python formulas 1.3.4), agree to 1e-6 absolute on every listed output (tests/js/mcp-tool-box-hydro-coefficients.test.js). Case 1: A_x 1.264571 te, Ca_z 81.32715, CArot_z 4.545145, I_cog 9.625, 19.625 and 26.0 te m2. Case 3 is #N/A in the workbook for the y drag and refused here.",
+ "cases": [
+  {
+   "tool": "box_hydro_coefficients",
+   "label": "digitalmodel #7737 golden case 1: 6 x 4 x 0.5 m box, solid (the tool example)",
+   "arguments": {
+    "weight_air_te": 6,
+    "weight_water_te": 5.2,
+    "length_m": 6,
+    "width_m": 4,
+    "height_m": 0.5,
+    "perforation_pct": 0,
+    "xg_m": 0,
+    "yg_m": 0,
+    "zg_m": 0.25
+   },
+   "outcome": {
+    "result": {
+     "ad_x_m2": 2,
+     "cds_x": 0.95,
+     "ad_y_m2": 3,
+     "cds_y": 0.8885640646055102,
+     "ad_z_m2": 24,
+     "cds_z": 1.165,
+     "cd_splash_x": 2.8499999999999996,
+     "cd_splash_y": 2.6656921938165308,
+     "cd_splash_z": 3.495,
+     "ca_plate_x": 0.934,
+     "lambda_x": 0.1907435698305462,
+     "added_mass_x_te": 1.2645706476761793,
+     "ca_x": 1.5807133095952246,
+     "added_inertia_x_te_m2": 1.083333333333333,
+     "carot_x": 0.5889049708807096,
+     "ca_plate_y": 0.9471070707070707,
+     "lambda_y": 0.30216947925196225,
+     "added_mass_y_te": 1.8816246496212417,
+     "ca_y": 2.3520308120265527,
+     "added_inertia_y_te_m2": 2.416666666666666,
+     "carot_y": 0.2514727931455867,
+     "ca_plate_z": 0.69,
+     "lambda_z": 0.907389905567024,
+     "added_mass_z_te": 65.06172035169753,
+     "ca_z": 81.32715043962193,
+     "added_inertia_z_te_m2": 3.4666666666666663,
+     "carot_z": 4.545145043026393,
+     "i_centre_x_te_m2": 8.125,
+     "i_cog_x_te_m2": 9.625,
+     "i_centre_y_te_m2": 18.125,
+     "i_cog_y_te_m2": 19.625,
+     "i_centre_z_te_m2": 26,
+     "i_cog_z_te_m2": 26,
+     "rotation_branch_ratio": 1.6
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-H103 (April 2011), Modelling and analysis of marine operations: plate added mass, the λ three-dimensional correction and the perforation reduction; section numbers TO CONFIRM (replaced by DNV-RP-N103, 2017)",
+     "Rotational added-inertia polynomials: legacy workbook fit; published source not established"
+    ]
+   }
+  },
+  {
+   "tool": "box_hydro_coefficients",
+   "label": "digitalmodel #7737 golden case 2: 3 x 3 x 0.3 m box, 20 % perforation, CoG offset",
+   "arguments": {
+    "weight_air_te": 2,
+    "weight_water_te": 1.74,
+    "length_m": 3,
+    "width_m": 3,
+    "height_m": 0.3,
+    "perforation_pct": 20,
+    "xg_m": 0.1,
+    "yg_m": -0.1,
+    "zg_m": 0.15
+   },
+   "outcome": {
+    "result": {
+     "ad_x_m2": 0.8999999999999999,
+     "cds_x": 0.9332455532033677,
+     "ad_y_m2": 0.8999999999999999,
+     "cds_y": 0.9332455532033677,
+     "ad_z_m2": 7.2,
+     "cds_z": 1.16,
+     "cd_splash_x": 2.7997366596101028,
+     "cd_splash_y": 2.7997366596101028,
+     "cd_splash_z": 3.4799999999999995,
+     "ca_plate_x": 0.947,
+     "lambda_x": 0.24025307335204213,
+     "added_mass_x_te": 0.34321668384486975,
+     "ca_x": 1.3200641686341144,
+     "added_inertia_x_te_m2": 0.19695,
+     "carot_x": 0.4349788532920932,
+     "ca_plate_y": 0.947,
+     "lambda_y": 0.24025307335204213,
+     "added_mass_y_te": 0.34321668384486975,
+     "ca_y": 1.3200641686341144,
+     "added_inertia_y_te_m2": 0.19695,
+     "carot_y": 0.4349788532920932,
+     "ca_plate_z": 0.579,
+     "lambda_z": 0.9090909090909092,
+     "added_mass_z_te": 11.574753516387517,
+     "ca_z": 44.5182827553366,
+     "added_inertia_z_te_m2": 0.38999999999999996,
+     "carot_z": 4.645059941939766,
+     "i_centre_x_te_m2": 1.515,
+     "i_cog_x_te_m2": 1.7149999999999999,
+     "i_centre_y_te_m2": 1.515,
+     "i_cog_y_te_m2": 1.7149999999999999,
+     "i_centre_z_te_m2": 3,
+     "i_cog_z_te_m2": 3.04,
+     "rotation_branch_ratio": 1.6
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-H103 (April 2011), Modelling and analysis of marine operations: plate added mass, the λ three-dimensional correction and the perforation reduction; section numbers TO CONFIRM (replaced by DNV-RP-N103, 2017)",
+     "Rotational added-inertia polynomials: legacy workbook fit; published source not established"
+    ]
+   }
+  },
+  {
+   "tool": "box_hydro_coefficients",
+   "label": "digitalmodel #7737 golden case 3: 12 x 2.5 x 1.2 m box, y-face L/D 0.66 outside table T1: refused",
+   "arguments": {
+    "weight_air_te": 15,
+    "weight_water_te": 13,
+    "length_m": 12,
+    "width_m": 2.5,
+    "height_m": 1.2,
+    "perforation_pct": 40,
+    "xg_m": 0,
+    "yg_m": 0,
+    "zg_m": 0.6
+   },
+   "refused": "Input refused. length_m, width_m, height_m: table T1: ratio 0.6588 is outside 1 to 1000; the workbook returns #N/A here and no value is extrapolated. Change the box dimensions. Received: length_m 12 m; width_m 2.5 m; height_m 1.2 m."
+  }
+ ]
+}

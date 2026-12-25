@@ -126,6 +126,46 @@ test('two simultaneous calls can exceed the limit by one and both are counted', 
   expect(result(await a(request())).isError).toBe(true);
 });
 
+test('a burst of five simultaneous calls all pass the check and all count', async () => {
+  const quotaStore = memoryStore();
+  const add = jest.spyOn(quotaStore, 'add');
+  const handle = server({ quotaStore });
+  const replies = await Promise.all(Array.from({ length: 5 }, () => handle(request(null))));
+  for (const reply of replies) expect(result(reply).isError).toBe(false);
+  // daily.calls is 1, so the burst is over the call limit by 5 - 1 = 4.
+  const [key] = add.mock.calls[0];
+  expect(add.mock.calls.every(([k]) => k === key)).toBe(true);
+  expect((await quotaStore.read(key)).calls).toBe(5);
+  expect(result(await handle(request(null))).isError).toBe(true);
+});
+
+const workerReply = (text, isError = false) => ({
+  state: isError ? 'refused' : 'ok',
+  result: { isError, content: [{ type: 'text', text }], ...(isError ? {} : { structuredContent: {} }) },
+});
+
+test('forwarded calls are admitted and counted from the worker reply text', async () => {
+  const quotaStore = memoryStore();
+  const forward = jest.fn()
+    .mockResolvedValueOnce(workerReply('Input refused.', true))
+    .mockResolvedValueOnce(workerReply('x'.repeat(41)));
+  const log = jest.fn();
+  const handle = server({ quotaStore, forward, log });
+  const refused = await handle(request());
+  expect(result(refused).isError).toBe(true);
+  expect(refused.headers['MCP-Calls-Remaining']).toBe('1');
+  const reply = await handle(request());
+  expect(result(reply).content[0].text).toBe('x'.repeat(41));
+  // ceil(41 / 4) = 11 tokens; 10000 - 11 = 9989.
+  expect(reply.headers).toMatchObject({ 'MCP-Calls-Remaining': '0', 'MCP-Tokens-Remaining': '9989' });
+  expect(await quotaStore.read(`mcp:${first.keyId}:2027-12`)).toEqual({ calls: 1, tokens: 11 });
+  const blocked = await handle(request());
+  expect(result(blocked).isError).toBe(true);
+  expect(result(blocked).content[0].text).toMatch(/monthly allowance/);
+  expect(forward).toHaveBeenCalledTimes(2);
+  expect(log).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'quota_reached', ok: false }));
+});
+
 test('only known tool calls read the store and only successful replies count', async () => {
   const quotaStore = memoryStore();
   const read = jest.spyOn(quotaStore, 'read');

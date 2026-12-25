@@ -472,7 +472,7 @@
     "economic_limit_bopd": 5,
     "max_forecast_months": 60
    },
-   "refused": "Input refused. the fitted rate does not decline, so it never reaches an economic limit"
+   "refused": "Input refused. the rate fitted to monthly_oil_rate_bopd does not decline, so it never reaches an economic limit. Give the months after the peak, in time order, or check that the rates are not reversed."
   }
  ]
 }

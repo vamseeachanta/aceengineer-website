@@ -129,7 +129,7 @@ rootPath: "../"
 }
 </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -337,7 +337,7 @@ C5 [anchor: heading "6. How to add it"]
 <thead><tr><th scope="col">Step</th><th scope="col">Tool</th><th scope="col">Live result</th></tr></thead>
 <tbody>
 <tr><th scope="row">1. Annual volumes, 2023 to 2026</th><td><code>bsee_production_lookup</code></td><td>Oil 11,599,872 bbl, gas 10,032,443 Mcf, water 14,421,840 bbl. 2026 covers 9 months.</td></tr>
-<tr><th scope="row">2. Exponential decline, limit 500 bopd</th><td><code>decline_and_eur</code></td><td>Fitted initial rate 8,785 bopd, nominal decline 16.1 % a year, r² 0.795; limit reached 185 months after September 2026; 12.46 million bbl remaining</td></tr>
+<tr><th scope="row">2. Exponential decline, limit 500 bopd</th><td><code>decline_and_eur</code></td><td>Fitted initial rate 8,785 bopd, nominal decline 16.1 % a year, r² 0.824 on the monthly rates; limit reached 185 months after September 2026; 12.46 million bbl remaining</td></tr>
 <tr><th scope="row">3. Harmonic decline, same data</th><td><code>decline_and_eur</code></td><td>Fitted initial rate 8,935 bopd, nominal decline 20.4 % a year; limit not reached in 600 months; 33.06 million bbl by then, with a warning that this is not recovery to the limit</td></tr>
 </tbody>
 <caption>Table 4. Workflow 3, run live on 17 December 2026. EUR here counts production from May 2024 only.</caption>
@@ -534,6 +534,7 @@ Task: [describe the job, with units, e.g. "check a 12.75 in by 0.5 in X65 line i
 <section class="revhist" id="revision-history" aria-labelledby="rev-heading">
 <p class="label" id="rev-heading">Revision history</p>
 <ul>
+<li>Correction, 20 December 2026: Table 4, step 2, r² is now 0.824, the value decline_and_eur returns on main for the same 29 months. Since digitalmodel #4814 (18 December) the fit statistic is taken on the monthly rates against the fitted Arps rates; the live run of 17 December took it on the logarithm of the rates (0.795). The fitted rate, the decline, the months to the limit and the remaining volume are unchanged, and so is every conclusion.</li>
 <li>Correction, 19 December 2026: Table 5 status for pressure containment, API RP 1111 combined loading and free span updated to the digitalmodel code as merged on 19 December (#5158, #5113, #5185). Before, all three read "Tested" with no qualification; the containment check then allowed 1.09 to 1.37 times the DNV-OS-F101 limit. No number in the article and no conclusion changes.</li>
 <li>r2, 17 December 2026: Owner review comments applied (Appendix C). New title and key message on enjoyable engineering; engineering quality report with a live check of all 76 reference cases; three multi-step workflows run live on NOAA and BSEE public data, replacing the two single examples of r1; modules to add next; tool table moved to Appendix A and updated to twelve tools; reusable prompt added; data sources tabled.</li>
 <li>r1, 16 December 2026: First draft for owner review. Tool list and both examples taken from live calls to the server on 16 December 2026.</li>

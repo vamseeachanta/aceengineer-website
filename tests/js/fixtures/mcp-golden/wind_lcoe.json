@@ -52,7 +52,7 @@
     "net_energy_mwh_per_mw_yr": 9000,
     "fixed_charge_rate_percent": 6.76
    },
-   "refused": "Input refused. net_energy_mwh_per_mw_yr: must be at most 8760"
+   "refused": "Input refused. net_energy_mwh_per_mw_yr: must be at most 8760 MWh per MW of rated power per year, received 9000 MWh per MW of rated power per year. Enter a value from 1 to 8760 MWh per MW of rated power per year."
   }
  ]
 }

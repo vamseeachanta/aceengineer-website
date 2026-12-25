@@ -195,7 +195,7 @@
     "youngs_modulus_mpa": 207000,
     "poisson_ratio": 0.3
    },
-   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m"
+   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m. Received: outside_diameter_m 0.1 m; wall_thickness_m 0.05 m. Correct the inputs named above and call again."
   },
   {
    "label": "refused: water depth without manufacturing",
@@ -207,7 +207,7 @@
     "poisson_ratio": 0.3,
     "water_depth_m": 1500
    },
-   "refused": "Input refused. manufacturing is required when water_depth_m is given; the collapse check has no default"
+   "refused": "Input refused. manufacturing is required when water_depth_m is given; the collapse check has no default. Received: water_depth_m 1500 m."
   },
   {
    "label": "refused: check with E other than the engine value",
@@ -220,7 +220,7 @@
     "manufacturing": "ERW",
     "water_depth_m": 1500
    },
-   "refused": "Input refused. the collapse check needs youngs_modulus_mpa 207000 and poisson_ratio 0.3, the fixed values of the digitalmodel check; omit manufacturing and water_depth_m for other values"
+   "refused": "Input refused. the collapse check needs youngs_modulus_mpa 207000 and poisson_ratio 0.3, the fixed values of the digitalmodel check; omit manufacturing and water_depth_m for other values. Received: youngs_modulus_mpa 200000 MPa; poisson_ratio 0.3; water_depth_m 1500 m."
   }
  ]
 }

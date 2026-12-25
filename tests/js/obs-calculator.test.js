@@ -90,13 +90,14 @@ describe('submergedWeightPerMeter', () => {
 // absoluteStabilityCheck
 // -------------------------------------------------------------------
 describe('absoluteStabilityCheck', () => {
-  test('stable pipe: W_s=500, F_H=100, F_L=50, mu=0.6 returns utilisation=0.370, is_stable=true', () => {
-    // resistance = 0.6 * (500 - 50) = 270
-    // utilisation = 100 / 270 = 0.3704
+  test('stable pipe: W_s=500, F_H=100, F_L=50, mu=0.6 returns utilisation=0.433, is_stable=true', () => {
+    // lateral = (100 + 0.6 * 50) / (0.6 * 500) = 130 / 300 = 0.4333
+    // vertical = 50 / 500 = 0.1
     const result = absoluteStabilityCheck(500, 100, 50, 0.6);
-    expect(result.utilisation).toBeCloseTo(0.370, 2);
+    expect(result.utilisation).toBeCloseTo(130 / 300, 12);
+    expect(result.vertical_utilisation).toBeCloseTo(0.1, 12);
     expect(result.is_stable).toBe(true);
-    expect(result.details).toContain('37.0');
+    expect(result.details).toContain('43.3');
   });
 
   test('zero submerged weight returns Infinity utilisation, is_stable=false', () => {
@@ -106,12 +107,18 @@ describe('absoluteStabilityCheck', () => {
     expect(result.details).toContain('Negative/zero');
   });
 
-  test('submerged weight less than lift force returns Infinity, is_stable=false', () => {
-    // W_s=40, F_L=50, mu=0.6 => resistance = 0.6 * (40 - 50) = -6 <= 0
+  test('submerged weight less than lift force fails both checks', () => {
+    // lateral = (100 + 30) / (0.6 * 40) = 5.4167; vertical = 50 / 40 = 1.25
     const result = absoluteStabilityCheck(40, 100, 50, 0.6);
-    expect(result.utilisation).toBe(Infinity);
+    expect(result.utilisation).toBeCloseTo(130 / 24, 12);
+    expect(result.vertical_utilisation).toBeCloseTo(1.25, 12);
     expect(result.is_stable).toBe(false);
-    expect(result.details).toContain('Insufficient');
+    expect(result.details).toContain('lift exceeds');
+  });
+
+  test('passes and fails at the same point as the former form', () => {
+    // F_H = mu (W_s - F_L) is utilisation 1.0 on both forms.
+    expect(absoluteStabilityCheck(500, 270, 50, 0.6).utilisation).toBeCloseTo(1.0, 12);
   });
 });
 
@@ -155,12 +162,14 @@ describe('obsPipeline', () => {
     expect(typeof result.is_stable).toBe('boolean');
   });
 
-  test('forces act on the coated diameter; default case utilisation 0.327 (hand check)', () => {
+  test('forces act on the coated diameter; default case utilisation 0.365 (hand check)', () => {
     // D = 0.3238 + 2 x 0.003 = 0.3298 m.
     // Drag 0.5 x 1025 x 0.3298 x 0.9 x 0.5^2 = 38.03 N/m; inertia
     // pi/4 x 1025 x 0.3298^2 x 3.29 x 0.3 = 86.42 N/m; F_H = 124.45 N/m.
-    // F_L = 38.03 N/m. W_s = 672.91 N/m. U = 124.45 / (0.6 x (672.91 - 38.03)) = 0.3267.
-    // On the steel diameter the same case gave 0.3164 (before 19 Dec 2026).
+    // F_L = 38.03 N/m. W_s = 672.91 N/m.
+    // U = (124.45 + 0.6 x 38.03) / (0.6 x 672.91) = 147.27 / 403.75 = 0.3648.
+    // The former form 124.45 / (0.6 x (672.91 - 38.03)) gave 0.3267 (before 20 Dec 2026);
+    // on the steel diameter the same case gave 0.3164 (before 19 Dec 2026).
     const result = obsPipeline({
       rho_w: 1025, D_outer: 0.3238, t_wall: 0.0127, rho_steel: 7850,
       rho_coat: 900, t_coat: 0.003, rho_contents: 800, U: 0.5, a: 0.3,
@@ -170,6 +179,6 @@ describe('obsPipeline', () => {
     expect(result.F_H).toBeCloseTo(124.45, 1);
     expect(result.F_L).toBeCloseTo(38.03, 1);
     expect(result.W_s).toBeCloseTo(672.91, 1);
-    expect(result.utilisation).toBeCloseTo(0.3267, 3);
+    expect(result.utilisation).toBeCloseTo(0.3648, 4);
   });
 });

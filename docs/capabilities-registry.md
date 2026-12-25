@@ -40,6 +40,7 @@ capabilities:
     provenance_url: <url>     # required · source repo/report
     status: live|pending|withheld      # required
     primary_config: <config>  # required · table whose headline stat is on the card
+    related_standards: [<slug>...]    # optional · page slugs from config/seo/standards.yaml
     tables:                   # required · one or more
       - config: <config>              # required · HF dataset config (table) name
         label: <string>               # required · section label
@@ -107,8 +108,8 @@ Data flows through a **snapshot layer** so builds are deterministic and outage-p
   production does this via the deploy hook); the snapshot remains the fallback, so a build
   never fails because Hugging Face is slow or down.
 
-Only `DEFAULT_MAX_ROWS` (100) rows are materialized per table for display; truncation is
-surfaced and the full dataset stays linkable on Hugging Face — never a silent cap.
+The default fetch limit is 100 rows per table. Charts use the available rows.
+Tables preview up to 50 rows and link to the full dataset on Hugging Face.
 
 ## Adding a capability (checklist)
 

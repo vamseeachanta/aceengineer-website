@@ -25,10 +25,8 @@ const distDir = './dist';
 // crawler takes a redirect hop to reach it.
 const SITE_ORIGIN = 'https://www.aceengineer.com';
 
-// Pages excluded from the sitemap, with the reason. These are `noindex` redirect
-// stubs for reports that were consolidated: they canonicalise to their replacement,
-// so listing them would advertise URLs we are actively telling crawlers to ignore.
-// Shared with the reachability allowlist when #81 lands — one list, two consumers.
+// Explicit unlisted paths shared by the sitemap and the reachability gate.
+// Each must have a reason, carry noindex and stay out of internal navigation.
 const SITEMAP_EXCLUDE = {
   'data/_example/index.html': 'component worked example — noindex',
   'deckhand.html': 'retired Deckhand page — noindex',
@@ -250,6 +248,11 @@ async function processFile(filePath) {
   const rawContent = fs.readFileSync(filePath, 'utf8');
   const parsed = parseFrontMatter(rawContent);
   const locals = parsed.locals;
+  // The approved newsletter source is byte-locked. Apply site chrome only to
+  // its web edition, leaving the original and the inline email layout intact.
+  if (relativePath === path.join('newsletter', 'issue-001-energy-street', 'index.html')) {
+    parsed.content = parsed.content.replace('<body style=', '<body class="theme-page" style=');
+  }
   const content = relativePath === path.join('newsletter', 'topics', 'one-place-to-work', 'index.html')
     ? addOnePlaceFlowchart(parsed.content)
     : addCaseStudyBlocks(parsed.content, relativePath);
@@ -260,13 +263,6 @@ async function processFile(filePath) {
     locals.rootPath = '';
   }
 
-  // Default the active-nav marker so shared navs can reference it safely on any
-  // page (strict expressions throw on undefined). Pages opt into highlighting by
-  // setting `activeNav: <slug>` in front matter; others render no current item.
-  if (locals.activeNav === undefined) {
-    locals.activeNav = '';
-  }
-
   // Expose canonical firm-copy to every page as `copy` (issue #9). Page-level
   // front matter still wins for any explicitly redefined key.
   if (locals.copy === undefined) {
@@ -274,6 +270,7 @@ async function processFile(filePath) {
   }
 
   if (locals.serviceIndex !== undefined) {
+    locals.navSection ??= 'capabilities';
     const index = Number(locals.serviceIndex);
     locals.service = locals.copy.home.services[index];
     if (!locals.service) throw new Error('Unknown service index');
@@ -310,6 +307,32 @@ async function processFile(filePath) {
   console.log(`Built: ${relativePath}`);
 }
 
+// Apply after includes and expressions so conditional links and generated pages
+// use the same rules. A section can be highlighted without telling a screen
+// reader that its landing page is the current document. Local report navigation
+// keeps its own activeNav slug.
+function markNavigation({ canonicalUrl, navSection } = {}) {
+  return tree => {
+    if (!canonicalUrl?.startsWith(SITE_ORIGIN + '/')) return tree;
+    const page = new URL(canonicalUrl).pathname.replace(/\/index\.html$/, '/');
+    const section = navSection ?? page.split('/')[1];
+    return tree.match({ tag: 'nav', attrs: { class: /\btheme-nav\b/ } }, nav => {
+      tree.match.call(nav.content, { tag: 'a' }, link => {
+        const target = new URL(link.attrs.href, canonicalUrl);
+        const route = target.pathname.replace(/\/index\.html$/, '/');
+        if (target.origin !== SITE_ORIGIN) return link;
+        if (route === page) {
+          link.attrs['aria-current'] = 'page';
+        } else if (section && route === '/' + section + '/') {
+          link.attrs.class = [link.attrs.class, 'is-section'].filter(Boolean).join(' ');
+        }
+        return link;
+      });
+      return nav;
+    });
+  };
+}
+
 // Run a raw HTML string through the same pipeline pages use: resolve <include>
 // partials, then expand {{ }} expressions with `locals`. Shared by processFile and
 // the generated capability detail pages (C4) so they get identical chrome.
@@ -318,7 +341,8 @@ async function renderHtml(content, locals) {
   const result = await posthtml([
     include({ root: srcDir }),
     // Home and About share the public catalogue summary.
-    expressions({ locals: { moduleSummary: loadModuleSummary(), ...locals } })
+    expressions({ locals: { activeNav: '', samplesPublished: false, moduleSummary: loadModuleSummary(), ...locals } }),
+    markNavigation(locals),
   ]).process(content);
   return result.html;
 }
@@ -330,11 +354,12 @@ async function buildCapabilityDetailPages(registry) {
   // Release-backed capabilities have no generated detail page — their canonical
   // destination is an existing hub on this site (see render-capabilities detailHref).
   const generated = caps.filter(c => !isReleaseBacked(c));
+  const { standards } = yaml.load(fs.readFileSync('./config/seo/standards.yaml', 'utf8'));
   const outDir = path.join(distDir, 'capabilities');
   ensureDir(outDir);
   const renderedAt = new Date().toISOString().slice(0, 10);
   for (const cap of generated) {
-    const doc = capabilityDetailDocument(cap, caps, { renderedAt });
+    const doc = capabilityDetailDocument(cap, caps, { renderedAt, standards });
     const html = await renderHtml(doc, {
       ..._sampleLocals,
       rootPath: '../',

@@ -1,12 +1,15 @@
+/** @jest-environment ./tests/setup/page-environment.js */
 const fs = require('fs');
 const path = require('path');
+const { loadRegistry, isDatasetBacked } = require('../../scripts/validate-capabilities');
 const {
   escapeHtml, renderCard, renderCards, hfDatasetUrl,
-  renderTable, pickChartKeys, renderChartFor, renderBarChart,
+  renderTable, pickChartKeys, renderChartFor, renderBarChart, MAX_TABLE_ROWS,
   capabilityDetailDocument, detailFileName, orderedColumns, humanizeColumn,
 } = require('../../scripts/render-capabilities');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
+const hexColor = /#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b/i;
 
 // A hydrated-registry fixture (shape produced by C2's hydrateRegistry).
 function liveCap(over = {}) {
@@ -56,6 +59,11 @@ describe('renderCard (pending / no data)', () => {
 });
 
 describe('renderCards', () => {
+  test('uses Bootstrap columns and theme colours for live, pending and empty states', () => {
+    const grid = renderCards({ capabilities: [liveCap(), liveCap({ status: 'pending' })] });
+    expect(JSDOM.fragment(grid).querySelectorAll('.row > .col-md-4 > article')).toHaveLength(2);
+    expect(grid + renderCards({ capabilities: [] })).not.toMatch(hexColor);
+  });
   test('filters out withheld capabilities', () => {
     const reg = { capabilities: [liveCap(), liveCap({ id: 'secret', title: 'Secret', status: 'withheld' })] };
     const html = renderCards(reg);
@@ -90,6 +98,23 @@ function tableFixture(over = {}) {
 }
 
 describe('renderTable', () => {
+  test('bounds the preview without repeating styles for each cell', () => {
+    const table = tableFixture();
+    table.data.rows = Array.from({ length: 84 }, (_, i) => ({ country: 'Region ' + i }));
+    const html = renderTable(table, 'example/dataset');
+    expect(html.match(/<tr>/g)).toHaveLength(MAX_TABLE_ROWS + 1);
+    expect(html).toContain(`Showing ${MAX_TABLE_ROWS} of 84 rows`);
+    expect(html).toContain('href="https://huggingface.co/datasets/example/dataset"');
+    expect(html).not.toMatch(/<t[dh][^>]* style=/);
+  });
+  test('keeps field provenance in the row as an expandable, escaped note', () => {
+    const table = tableFixture();
+    table.data.columns.push({ name: 'provenance', dtype: 'string' });
+    table.data.rows[0].provenance = 'Source <example>';
+    const fragment = JSDOM.fragment(renderTable(table));
+    expect(fragment.querySelectorAll('td details')).toHaveLength(1);
+    expect(fragment.querySelector('td details').textContent).toContain('Source <example>');
+  });
   test('orders highlight columns first, then the rest', () => {
     expect(orderedColumns(tableFixture())).toEqual(['country', 'fields', 'facilities', 'badge']);
   });
@@ -146,6 +171,13 @@ describe('humanizeColumn', () => {
 });
 
 describe('charts', () => {
+  test('uses the theme tokens checked for contrast on white', () => {
+    const bar = renderChartFor(tableFixture());
+    const line = renderChartFor(tableFixture({ viz: 'line' }));
+    expect(bar).toMatch(/<rect [^>]*fill="var\(--navy\)"/);
+    expect(line).toMatch(/<polyline [^>]*stroke="var\(--teal-deep\)"/);
+    expect(bar + line).not.toMatch(hexColor);
+  });
   test('pickChartKeys chooses a string label and a numeric value', () => {
     expect(pickChartKeys(tableFixture())).toEqual({ labelKey: 'country', valueKey: 'fields' });
   });
@@ -200,6 +232,16 @@ describe('capabilityDetailDocument', () => {
   ];
   const navDoc = capabilityDetailDocument(cap, siblings);
 
+  test('uses theme colours with siblings, missing rows and unavailable data', () => {
+    const unavailable = liveCap({
+      tables: [tableFixture({ data: null, data_source: 'unavailable' })],
+    });
+    const offline = capabilityDetailDocument(unavailable);
+    expect(navDoc + offline).not.toMatch(hexColor);
+    expect(offline).not.toContain('Refresh to latest');
+    expect(offline).toContain('class="cta-section"');
+  });
+
   test('reaches every sibling capability', () => {
     for (const s of siblings) expect(navDoc).toContain(`href="/capabilities/${s.id}.html"`);
     expect(navDoc).toContain('href="/capabilities/"');
@@ -235,6 +277,10 @@ describe('release-backed capability rendering', () => {
   };
   const html = renderCard(cap);
 
+  test('uses theme colours', () => {
+    expect(html).not.toMatch(hexColor);
+  });
+
   test('is not mistaken for pending data despite having no tables', () => {
     expect(html).not.toContain('data pending publication');
     expect(html).toContain('View capability →');
@@ -254,6 +300,43 @@ describe('release-backed capability rendering', () => {
   test('renders registry-declared stats', () => {
     expect(html).toContain('24');
     expect(html).toContain('accepted cases');
+  });
+});
+
+describe('built capability details', () => {
+  const caps = loadRegistry().capabilities.filter(c => c.status !== 'withheld' && isDatasetBacked(c));
+
+  test.each(caps)('$id has standards page chrome and one www canonical matching og:url', cap => {
+    const file = detailFileName(cap);
+    const url = `https://www.aceengineer.com/capabilities/${file}`;
+    const html = fs.readFileSync(path.join(repoRoot, 'dist/capabilities', file), 'utf8');
+    const doc = JSDOM.fragment(html);
+    expect([...doc.querySelectorAll('link[rel="canonical"]')].map(link => link.href)).toEqual([url]);
+    expect([...doc.querySelectorAll('meta[property="og:url"]')].map(meta => meta.content)).toEqual([url]);
+
+    const main = doc.querySelector('main#main');
+    // Registry prose can contain issue numbers such as #846. Inspect only colour-bearing attributes.
+    expect(main.innerHTML).not.toMatch(/(?:style|fill|stroke)="[^"]*#[a-f0-9]{3,8}\b/i);
+    const crumb = main.querySelector('.hero-section .container .row .section-eyebrow');
+    expect(crumb.textContent.trim()).toBe(`Capabilities › ${cap.title}`);
+    expect(crumb.querySelector('a').getAttribute('href')).toBe('/capabilities/');
+    expect(main.querySelector('.hero-title').textContent).toBe(cap.title);
+    expect([...main.querySelectorAll('[data-cap-table] h2.section-label')].map(h => h.textContent))
+      .toEqual(cap.tables.map(t => t.label));
+    const cta = main.lastElementChild;
+    expect(cta.classList.contains('cta-section')).toBe(true);
+    expect(cta.querySelector('.container .row .text-center a.btn.btn-primary').getAttribute('href'))
+      .toBe('/contact.html');
+    for (const slug of cap.related_standards || []) {
+      const href = `/standards/${slug}.html`;
+      expect(main.querySelector(`a[href="${href}"]`)).not.toBeNull();
+      expect(fs.existsSync(path.join(repoRoot, 'dist', href))).toBe(true);
+    }
+  });
+
+  test('the atlas links to its fatigue standard', () => {
+    const html = fs.readFileSync(path.join(repoRoot, 'dist/capabilities/atlas-explorer.html'), 'utf8');
+    expect(html).toContain('href="/standards/dnv-rp-c203-fatigue.html"');
   });
 });
 

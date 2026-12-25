@@ -24,9 +24,9 @@ module.exports = {
     ['SMTS missing with B31.3', a => { delete a.smts_mpa; }, /smts_mpa is required/],
     ['SMYS missing with B31.8', a => { delete a.smys_mpa; }, /smys_mpa is required/],
     ['SMYS above SMTS', a => { a.smys_mpa = 450; }, /smys_mpa must not exceed smts_mpa/],
-    ['B31.3 stress above SMTS/3', a => { a.b31_3.allowable_stress_mpa = 139; }, /SMTS\/3, the B31.3 tensile basis/],
+    ['B31.3 stress above SMTS/3', a => { a.b31_3.allowable_stress_mpa = 139; }, /b31_3\.allowable_stress_mpa must be at most SMTS\/3 = 138\.0 MPa, the B31\.3 tensile basis, received 139 MPa\. Use the allowable stress/],
     ['B31.1 special consideration', a => { a.design_pressure_mpa = 50; delete a.b31_3; }, /B31.1: P\/\(SE\) above 0.385/],
-    ['B31.4 wall at or above D/6', a => { a.corrosion_allowance_mm = 25; a.outside_diameter_mm = 168.3; delete a.b31_1; delete a.b31_3; }, /B31.4: ordered wall at or above D\/6/],
+    ['B31.4 wall at or above D/6', a => { a.corrosion_allowance_mm = 25; a.outside_diameter_mm = 168.3; delete a.b31_1; delete a.b31_3; }, /B31\.4: the ordered wall, [\d.]+ mm, reaches D\/6 = outside_diameter_mm \/ 6 = 28\.05 mm.*Received: design_pressure_mpa [\d.]+ MPa; outside_diameter_mm 168\.3 mm; corrosion_allowance_mm 25 mm\./],
   ],
   overflowFields: ['design_pressure_mpa'],
 };

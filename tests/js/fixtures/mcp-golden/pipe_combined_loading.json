@@ -136,7 +136,7 @@
     "effective_tension_kn": 500,
     "load_condition": "operational"
    },
-   "refused": "Input refused. internal_pressure_mpa must be at least external_pressure_mpa. Net external pressure needs a collapse check"
+   "refused": "Input refused. internal_pressure_mpa must be at least external_pressure_mpa. Net external pressure needs a collapse check. Received: internal_pressure_mpa 5 MPa; external_pressure_mpa 10 MPa."
   }
  ]
 }

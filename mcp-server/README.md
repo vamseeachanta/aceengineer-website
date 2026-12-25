@@ -1,4 +1,7 @@
-# Public read-only MCP server
+# Deckhand
+
+Deckhand is a public, read-only MCP server for engineering screening.
+[Connector setup](../docs/mcp/INSTALL.md) · [Terms of use](https://www.aceengineer.com/mcp/terms/) · [support@aceengineer.com](mailto:support@aceengineer.com)
 
 Endpoint: `https://www.aceengineer.com/api/mcp` (Vercel function `api/mcp.js`).
 Public page with client set-up: `content/mcp/index.html` (https://www.aceengineer.com/mcp/).
@@ -9,8 +12,8 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
 - Protocol versions: 2026-07-28 (per-request `_meta`, `server/discover`) and the legacy
   `initialize` handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
 - Tools: one module per tool in `tools/`. The server loads every module there that exports
-  `name` and `compute` (`catalog.js`), so `tools/list`, the server instructions and the
-  tool tables on the /mcp page are generated from the modules and never edited by hand.
+  `name` and `compute` (`catalog.js`). The modules supply `tools/list` and the tool tables on the /mcp page.
+  The instructions give shared rules once.
   Each tool's inputs, limits and worked example are in `docs/mcp/tools/<tool>.md`.
   Calculators adapt digitalmodel functions, or worldenergydata functions where the tool sets
   `portedPackage: 'worldenergydata'`; each names its function in `portedFrom`.
@@ -21,8 +24,10 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   The parity suite in `scripts/mcp-parity/README.md` compares each ported tool with
   digitalmodel main on every pull request (`npm run test:mcp-parity`).
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
-  checks. Out-of-range values are refused, never clipped. Error text names the field and
-  rule, never the value, and never includes a stack trace.
+  checks. Out-of-range values are refused, never clipped. A refusal names the input, the value
+  received, what is allowed with its unit and the next step (#431), so that the caller can correct
+  the call. A long text is described by its length, not repeated; nothing in `code_values` is repeated;
+  no refusal includes a stack trace, a path or an internal name. Refusal text is never logged.
 - Review block: every successful result ends with `review`, always `provisional` and with empty reviewer, date, decision
   and change. `digest.js` hashes the rest of the result for it. The server has no code path that sets another status and
   stores no review data. `scripts/mcp-review.js` records and checks a decision on the user's computer (`docs/mcp/REVIEW.md`).
@@ -39,6 +44,18 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `holds` keeps a pass that is the same in both. A check with a `rule` also adds the unit to a refusal. Every reply
   repeats every number given, with the unit in the square brackets of its schema description, so each numeric input
   needs one (`[dimensionless]` for a plain number).
+- Keep the full `tools/list` JSON reply and instructions together under the list limit: 48,000 characters plus 1,300
+  for each tool added after #421 (`ebba42f`). `tests/mcp-acceptance/list-limit.js` holds the rule and the tools listed at
+  `ebba42f`, and computes the limit from the tool modules; `node tests/mcp-acceptance/discovery.js` prints it with the
+  current sizes. A new tool edits no limit.
+  The list uses JSON Schema field titles for the short labels and units. Validation and input echoes
+  read the original descriptions. An optional `listSchema` shares repeated objects through local references.
+  The tests expand them and compare each field with main and the validation schema.
+  See the [discovery check, acceptance questions and transcript scorer](../tests/mcp-acceptance/README.md).
+- Values from the user's own edition of a code: `code-values.js` holds the optional input `code_values`, the same in every tool that takes it,
+  its refusals and the reply with both results. Such a tool exports `codeValues` (fields with unit, meaning, ordinary range and limits) and reads
+  `suppliedValues(args)` in `compute`. `code_values_needed` lists the fields. A call without the input does not pass through this module's
+  calculation. The input is not logged or stored, and no refusal repeats it. See `docs/mcp/CODE_VALUES.md`.
 - Input names: `aliases` maps an earlier input name to the documented one. Both work, and the reply shows the documented name.
 - Limits: 64 KiB per request and a maximum JSON nesting depth of 10. Each function
   instance allows 300 anonymous POSTs per minute per IPv4 address or IPv6 /64
@@ -56,8 +73,8 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `_meta` under `com.aceengineer/tier`. An unknown key, or another scheme, gets HTTP 401
   with a JSON-RPC error (code -32001). With `MCP_API_KEYS` unset the header is ignored.
 - Optional allowances are off by default. Each key has monthly call and reply token
-  limits. Anonymous requests share daily limits by network hash. Only the counter
-  store needs network access. See [configuration and privacy](../docs/mcp/EXPOSURE.md#optional-call-and-reply-token-allowances).
+  limits. Anonymous requests share daily limits by network hash. The counter store
+  and, when forwarding is configured, the self-hosted worker are the only network calls. See [configuration and privacy](../docs/mcp/EXPOSURE.md#optional-call-and-reply-token-allowances).
 - Usage log, one JSON line per tool call through `console.log`: `event`, `tool`, `tier`,
   `key_id` (keyed calls only), `ok`, `status`, `duration_ms` and `ip_hash`. `ip_hash` is
   the first 12 hex characters of HMAC-SHA256 over the UTC date and the IPv4 address or
@@ -78,12 +95,17 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   the BOEM archives and checks them against the full archives. `lease-holders.js` works out the owners on a date from those records;
   `scripts/mcp/build_bsee_lease_history_golden.py` writes the tool's reference cases from the full archives. Tools read these files locally.
 - Dependencies: none beyond Node's standard library.
+- Local mode: `npm run mcp:local` (`local.js`) serves the same handler over stdio with no network connection, no usage log
+  and no file written unless `--results-dir` is given. It states the commit and a digest of `mcp-server/` at start.
+  Client settings and the record format: `docs/mcp/LOCAL.md`; tests: `tests/js/mcp-local.test.js`.
 
 Run `npm test -- --selectProjects mcp-server --runInBand` from the repository root.
 
 ## Adding a tool
 
-A new tool touches only its own files. No shared list, count or registry is edited.
+A new tool touches only its own files. No shared list, count, limit, question number or registry is edited,
+and this README is not edited. `tests/js/mcp-per-tool-files.test.js` fails when a tool lacks one of the
+test files below that every tool needs.
 
 | File | Holds |
 |---|---|
@@ -91,7 +113,11 @@ A new tool touches only its own files. No shared list, count or registry is edit
 | `docs/mcp/tools/<tool>.md` | Inputs, limits and one worked example; `tests/js/mcp-examples.test.js` checks it against the first golden result case |
 | `tests/js/fixtures/mcp-golden/<tool>.json` | Golden cases from digitalmodel or a hand calculation, and their review basis |
 | `scripts/mcp-parity/cases/<tool>.json`, `scripts/mcp-parity/adapters/<tool>.py`, `tests/parity/mcp-parity/<tool>.json` | Parity cases, the digitalmodel adapter and the generated expected values (`generate.py --tool <tool>`) |
-| `tests/js/mcp-tools/<tool>.js` | Refused inputs and overflow fields for the shared input tests |
+| `tests/js/mcp-tools/<tool>.js` | Refused inputs and overflow fields for the shared input tests; for a tool with `verdicts`, its `limitCases` (both sides of each limit) and `unitSlips` (a unit slip that withholds the verdict); `uncited: true` for a method with no code clause to cite; see its `README.md` |
+| `tests/mcp-acceptance/questions/<tool>.json` | An array of one or more acceptance questions that call the tool, with ids `<tool>-1`, `<tool>-2`, ... (`tests/mcp-acceptance/questions.js`) |
+| `tests/js/fixtures/mcp-discovery/<tool>.json` | `guidance`: phrases the listed description must keep (method reference, limits, warnings); `fields`: the field baseline, printed by `node tests/mcp-acceptance/discovery.js --fields=<tool>` |
+| `scripts/mcp/report-tools/<tool>.js` | Labels, plot entry and result sentence for the calculation report (`scripts/mcp-report.js`); see its `README.md` |
+| `tests/js/mcp-properties/<tool>.js` | The property spec (random cases, directions, scaling, paths; format in `_helpers.js`), or `{ lookup: '<reason>' }` for a tool that looks data up |
 | `tests/js/mcp-tool-<slug>.test.js` | Tests specific to the tool, if any |
 
 Omit `catalog.order` and the ranks to list the tool after the existing ones, by name.

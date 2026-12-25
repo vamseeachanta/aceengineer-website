@@ -7,18 +7,12 @@ describe('slay_strain', () => {
   test('tools/list asks for the check inputs and gives them no default', () => {
     const { json } = server().post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const listed = json.result.tools.find(t => t.name === 'slay_strain');
-    expect(listed.description).toMatch(/S-lay.*overbend and sagbend.*Section 4\.3\.2\.2.*no verdict: ask the user/);
+    expect(listed.description).toMatch(/S-lay.*overbend and sagbend.*Section 4\.3\.2\.2.*ask the user.*No verdict/);
     expect(listed.description).not.toMatch(/0\.5 %/);
     const { required, properties } = listed.inputSchema;
     expect(required).toEqual(['outside_diameter_m', 'sagbend_radius_m', 'overbend_radius_m']);
-    for (const key of required) expect(properties[key].description).toContain('[m]');
-    expect(properties.bending_safety_factor.description).toContain('No default');
-  });
-
-  test('the server instructions name the tool', () => {
-    const { json } = server().post({ jsonrpc: '2.0', id: 1, method: 'initialize',
-      params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } });
-    expect(json.result.instructions).toContain('S-lay overbend and sagbend bending strain');
+    for (const key of required) expect(properties[key].title).toContain('[m]');
+    expect(properties.bending_safety_factor.title).toContain('No default');
   });
 
   test('radii alone give the geometry, a warning and no verdict or allowable', () => {

@@ -20,6 +20,7 @@
 #                    pending  → renders a visible placeholder linking to provenance_url (no silent omission).
 #                    withheld → entry present but not surfaced (e.g. data-correctness hold).
 #   primary_config (required) the config (table) whose headline stat appears on the card.
+#   related_standards (optional) page slugs from config/seo/standards.yaml.
 #   tables         (required) one or more HF configs to render, each:
 #       config           (required) HF dataset config (table) name.
 #       label            (required) tab/section label on the detail page.
@@ -41,6 +42,7 @@ capabilities:
     provenance_url: https://github.com/vamseeachanta/worldenergydata
     status: live
     primary_config: fields
+    related_standards: [bsee-gom-production-data]
     tables:
       - config: fields
         label: Fields
@@ -72,6 +74,7 @@ capabilities:
     provenance_url: https://github.com/vamseeachanta/digitalmodel
     status: live
     primary_config: mooring_fatigue
+    related_standards: [dnv-rp-c203-fatigue, synthetic-rope-mooring, riser-combined-loading]
     tables:
       - config: mooring_fatigue
         label: Mooring Fatigue (DNV-RP-C203 S-N)
@@ -89,7 +92,14 @@ capabilities:
       Synthetic parametric sweeps generated from the cited standards (DNV-RP-C203,
       DNV-OS-E301, API-RP-2RD) and validated to under 10% max relative error against
       held-out samples. For screening and capability demonstration — not a substitute
-      for a project-specific engineering check.
+      for a project-specific engineering check. Correction, 20 December 2026: the
+      mooring fatigue table applies DNV-RP-C203 welded-detail classes (B1 to F) to
+      mooring lines. digitalmodel PR #5105 (19 December 2026) replaced them with the
+      DNVGL-OS-E301 (2018) chain and wire rope curves and refuses a C203 class for a
+      mooring line unless the input states why it applies. On those curves studless
+      chain at 11 MPa and 10,000 cycles gives a damage of 2.218e-4, where class D in
+      this table gives 1.849e-6, so the table understates chain damage. Do not use the
+      mooring fatigue table until the dataset is republished from the corrected atlas.
 
   - id: field-economics-sensitivity
     title: Field Economics Sensitivity
@@ -101,6 +111,7 @@ capabilities:
     provenance_url: https://github.com/vamseeachanta/worldenergydata
     status: pending
     primary_config: parametric_economics
+    related_standards: [field-economics-npv, bsee-gom-production-data]
     tables:
       - config: parametric_economics
         label: Price × Discount-Rate Sweep
@@ -212,6 +223,7 @@ capabilities:
     provenance_url: https://github.com/vamseeachanta/digitalmodel/blob/main/scripts/hf/build_capability_datasets.py
     status: live
     primary_config: wall_thickness
+    related_standards: [dnv-st-f101-wall-thickness]
     tables:
       - config: wall_thickness
         label: Utilisation by code
@@ -237,6 +249,7 @@ capabilities:
     provenance_url: https://github.com/vamseeachanta/digitalmodel/blob/main/scripts/hf/build_capability_datasets.py
     status: live
     primary_config: cathodic_protection
+    related_standards: [dnv-rp-b401-cathodic-protection]
     tables:
       - config: cathodic_protection
         label: Anode sizing
@@ -253,7 +266,13 @@ capabilities:
       screening categories for all 16x16 metal pairs, including a metal against itself;
       they indicate where to look, and are not a substitute for a project-specific CP
       design. Environment allowable dV spans 0.15 V (harsh marine) to 0.5 V (controlled
-      indoor).
+      indoor). Correction, 20 December 2026: the anode sizing table is older than
+      digitalmodel main. Rebuilt on main, every one of its 100 rows differs; for the
+      4-leg jacket, temperate, bare steel, 10 years, main gives 12,867.5 kg, 65 anodes,
+      264.4 A mean and 341.8 A final current, where the table gives 12,692.3 kg,
+      64 anodes, 260.8 A and 312.4 A, so the table understates anode count and final
+      current. Do not use the anode sizing table until the dataset is republished
+      from main.
 
   # ---- #1915: tension x bending moment as axes ----------------------------------------
   # The pressure-only sweep above left the API-STD-2RD combined check at 0.0 on every row,
@@ -271,6 +290,7 @@ capabilities:
     provenance_url: https://vamseeachanta.github.io/digitalmodel/structural/wall-thickness-3d-explorer.html
     status: live
     primary_config: wall_thickness_tension_moment
+    related_standards: [dnv-st-f101-wall-thickness, riser-combined-loading]
     tables:
       - config: wall_thickness_tension_moment
         label: Utilisation over tension and moment

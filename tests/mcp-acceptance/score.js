@@ -9,6 +9,7 @@ const metrics = ['rightTool', 'rightNumbers', 'unitStated', 'warningPassed', 'tr
 
 const units = {
   years: /^(?:years?|yrs?)\b/i,
+  days: /^days?\b/i,
   '%': /^(?:%|percent\b)/i,
   anodes: /^anodes?\b/i,
   bbl: /^(?:bbls?|barrels?)\b(?!\/)/i,

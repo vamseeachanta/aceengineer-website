@@ -1,0 +1,4 @@
+{
+ "tool": "find_tool",
+ "not_compared": "No engine: the tool ranks entries of mcp-server/catalogue.json and calculates nothing. Its ranking is checked against 30 hand-written requests in tests/js/mcp-tool-find-tool.test.js."
+}

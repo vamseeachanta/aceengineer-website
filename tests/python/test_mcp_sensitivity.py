@@ -2,7 +2,7 @@
 
 import pytest
 
-from scripts.mcp.build_sensitivity import read_sweep
+from scripts.mcp.build_sensitivity import read_sweep, refused_inputs
 
 
 def sample():
@@ -43,3 +43,25 @@ def test_missing_or_repeated_steps_cannot_change_the_winner_silently():
         read_sweep(table.rsplit("\n", 1)[0])
     with pytest.raises(ValueError):
         read_sweep(table + "\n" + table.splitlines()[1])
+
+
+def test_refused_input_is_left_out_before_ranking():
+    # x and y tie in "first"; refusing both leaves z, which leads at 20 units.
+    assert read_sweep(sample(), refused={("first", "x"), ("first", "y")})["cases"] == {
+        "first": {"z": [-20, 20]},
+        "second": {"x": [-30, 30]},
+    }
+    # Refusal is per case: refusing x in "first" does not touch "second".
+    assert read_sweep(sample(), refused={("first", "x")})["cases"]["first"] == {"y": [10, -10]}
+
+
+def test_a_case_with_every_input_refused_is_an_error_not_an_empty_line():
+    with pytest.raises(ValueError, match="refuses every swept input"):
+        read_sweep(sample(), refused={("second", "x")})
+
+
+@pytest.mark.parametrize("value", ["nan", "inf", "-inf"])
+def test_non_finite_swept_value_stops_the_build_before_node_runs(value):
+    table = "case,input,input_value\nc,x," + value
+    with pytest.raises(ValueError):
+        refused_inputs("weather_window", {"c": {"x": 1}}, table)

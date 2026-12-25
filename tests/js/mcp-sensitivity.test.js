@@ -73,7 +73,7 @@ const sweeps = [
   ['cathodic_protection_anode_design', 'stand-off', 'design_driving_voltage_v', 137, 152, 124],
   ['cathodic_protection_anode_design', 'flush', 'design_driving_voltage_v', 195, 217, 178],
   ['sn_fatigue_life', 'library', 'stress_histogram[2].stress_range_mpa', 0.481646824755, 0.543852017608, 0.411481231951],
-  ['sn_fatigue_life', 'synthetic curve', 'log10_a2', 0.88285711693, 0.0448670058924, 1.66310119288],
+  ['sn_fatigue_life', 'synthetic curve', 'stress_histogram[1].stress_range_mpa', 0.88285711693, 1.06524787047, 0.767296191937],
   ['semisub_heave', 'damped', 'members[2].z_bottom_m', 1.19131703435, 1.8201987536, 0.912913152936],
   ['semisub_stability', 'flooded', 'columns_m.spacing_trans', 3.56834146554, 2.28594413152, 4.9916601734],
   ['mudmat_bearing_capacity', 'drained', 'friction_angle_deg', 13239.9756952, 9189.18802609, 19471.7988941],
@@ -81,7 +81,6 @@ const sweeps = [
   ['jtube_pull_in', 'installation', 'back_tension_kn', 64.6403919257, 59.346285329, 69.9344985225],
   ['scatter_workability', 'interpolated', 'limits.Tp[1]', 1100, 1600, 1100],
   ['scatter_workability', 'interpolated', 'limits.Hs[1]', 1100, 1100, 1600],
-  ['weather_window', 'persistence', 'time_step_hours', 6, 0, 6],
   ['weather_window', 'persistence', 'hs_limit_m', 6, 0, 8],
   ['weather_window', 'persistence', 'required_duration_hours', 6, 6, 0],
   ['casing_kick_tolerance', 'vertical', 'pore_emw_at_bottom_ppg', 75.1408587527, 164.206422099, 5.16077326598],
@@ -112,11 +111,72 @@ test.each(sweeps)('%s, %s example, %s changes the primary result', (name, scenar
   const percent = x => (100 * (x - base) / base).toLocaleString('en-US', {
     minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'always',
   }) + '%';
-  expect(line).toContain(`${scenario} example`);
+  expect(line).toContain(`(${scenario} synthetic example, not your inputs; -10%/+10% input)`);
   expect(line).toContain(`${input} ${percent(low)}/${percent(high)}`);
   const leaders = sweeps.filter(([tool, example]) => tool === name && example === scenario);
   expect(line.match(/[+-]\d+\.\d\d%/g)).toHaveLength(2 * leaders.length);
 });
+
+// Round 2 of PR #485: a published leader must be an input this server accepts
+// at every swept value. Use the pinned synthetic case, not the worked example.
+const { sweeps: published } = require('../../mcp-server/data/sensitivity.json');
+const sweepInputs = require('./fixtures/mcp-sensitivity-inputs.json');
+const { check } = require('../../scripts/mcp/sweep_acceptance');
+const leaders = Object.entries(published).flatMap(([name, { cases }]) =>
+  Object.entries(cases).flatMap(([scenario, changes]) => Object.keys(changes).map(input => [name, scenario, input])));
+
+function valueAt(target, path) {
+  return path.match(/[^.[\]]+/g).reduce((node, key) => node[key], target);
+}
+
+test('the input snapshot is from the same digitalmodel revision as the lines', () => {
+  expect(sweepInputs.digitalmodel_revision).toBe(require('../../mcp-server/data/sensitivity.json').digitalmodel_revision);
+  expect(Object.keys(sweepInputs.cases)).toEqual(Object.keys(published));
+});
+
+test.each(leaders)('%s, %s example: the leader %s is accepted at every swept value', (name, scenario, input) => {
+  const inputs = sweepInputs.cases[name][scenario];
+  const base = valueAt(inputs, input);
+  expect(typeof base).toBe('number');
+  // The ten steps of the sweep, rounded like the sweep's input_value column.
+  const perturb = [-10, -4, -3, -2, -1, 1, 2, 3, 4, 10]
+    .map(step => [input, Number((base * (1 + step / 100)).toPrecision(12))]);
+  expect(check([{ tool: name, case: scenario, inputs, perturb }])).toEqual([perturb.map(() => null)]);
+});
+
+test.each([
+  ['weather_window', 'persistence', 'time_step_hours', /multiple of 0.5/],
+  ['sn_fatigue_life', 'synthetic curve', 'code_values.values.log10_a2', /slopes do not meet/],
+])('%s, %s example: %s is refused at -10%% and left out', (name, scenario, input, why) => {
+  const inputs = sweepInputs.cases[name][scenario];
+  const value = Number((valueAt(inputs, input) * 0.9).toPrecision(12));
+  expect(check([{ tool: name, case: scenario, inputs, perturb: [[input, value]] }])[0][0]).toMatch(why);
+  expect(published[name].cases[scenario]).not.toHaveProperty([input]);
+});
+
+test('the build helper refuses what the server refuses and rejects a broken mapping', () => {
+  const weather = {
+    hs_series_m: [1.1, 1.48, 1.2, 1.8, 1.05, 1.4, 1.1, 1.53, 1.35, 1.9],
+    time_step_hours: 3, hs_limit_m: 1.5, required_duration_hours: 9, required_workability_pct: 58,
+  };
+  const [replies] = check([{
+    tool: 'weather_window', case: 'persistence', inputs: weather,
+    perturb: [['time_step_hours', 3.3], ['time_step_hours', 3.5], ['hs_limit_m', 1.65], ['hs_series_m[9]', 2.09]],
+  }]);
+  expect(replies[0]).toMatch(/multiple of 0.5/);
+  expect(replies.slice(1)).toEqual([null, null, null]);
+  expect(() => check([{ tool: 'weather_window', case: 'x', inputs: { ...weather, time_step_hours: 2.7 }, perturb: [] }]))
+    .toThrow(/unperturbed case is refused/);
+  expect(() => check([{ tool: 'weather_window', case: 'x', inputs: weather, perturb: [['nope[3]', 1]] }]))
+    .toThrow(/No nope\[3\]/);
+});
+
+test.each([NaN, Infinity, null, true, '3', [3], { value: 3 }, -0.5, 1e308])(
+  'a swept value of %p is judged by the server validation, never accepted silently', value => {
+    const inputs = sweepInputs.cases.weather_window.persistence;
+    const [[reply]] = check([{ tool: 'weather_window', case: 'p', inputs, perturb: [['time_step_hours', value]] }]);
+    expect(reply).toMatch(/^Input refused/);
+  });
 
 test('a refused call has no sensitivity claim', () => {
   const reply = server().call('pipe_burst', {});

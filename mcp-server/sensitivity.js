@@ -33,7 +33,7 @@ function sensitivity(tool, args) {
     const field = path.replace(/^code_values\.values\./, '');
     return `${field} ${percent(minus)}/${percent(plus)}`;
   });
-  return `Sensitivity: ${sweep.metric} change (${example} example, -10%/+10% input) — ${pairs.join(', ')}.`;
+  return `Sensitivity: ${sweep.metric} change (${example} synthetic example, not your inputs; -10%/+10% input) — ${pairs.join(', ')}.`;
 }
 
 module.exports = { sensitivity };

@@ -12,7 +12,12 @@ import yaml
 
 # #5517 includes the map from #5513. Read both at the same revision.
 REVISION = "82404f9165e3d175006a1b5ce7499082b994ddea"
-OUTPUT = Path(__file__).resolve().parents[2] / "mcp-server" / "data" / "sensitivity.json"
+ROOT = Path(__file__).resolve().parents[2]
+OUTPUT = ROOT / "mcp-server" / "data" / "sensitivity.json"
+# The swept cases at the same revision, for the test that each published
+# leader is accepted by calculate() at -10% and +10%.
+INPUTS = ROOT / "tests" / "js" / "fixtures" / "mcp-sensitivity-inputs.json"
+ACCEPTANCE = Path(__file__).resolve().with_name("sweep_acceptance.js")
 STEPS = {-10, -4, -3, -2, -1, 1, 2, 3, 4, 10}
 
 # Short descriptions of the drivers and reasons in sensitivity-map.yaml.
@@ -48,8 +53,13 @@ CLASS_DRIVERS = {
 }
 
 
-def read_sweep(table: str) -> dict:
-    """Rank each input by its largest absolute primary change across all steps."""
+def read_sweep(table: str, refused=frozenset()) -> dict:
+    """Rank each input by its largest absolute primary change across all steps.
+
+    refused holds (case, input) pairs that this website refuses at one or more
+    swept values. They are left out before ranking, so no published leader
+    quotes a change that the server cannot produce.
+    """
     curves = {}
     metric = None
     for row in csv.DictReader(io.StringIO(table)):
@@ -69,6 +79,9 @@ def read_sweep(table: str) -> dict:
     for case, fields in curves.items():
         if any(steps.keys() != STEPS for steps in fields.values()):
             raise ValueError(f"Incomplete sweep for {case}")
+        fields = {field: steps for field, steps in fields.items() if (case, field) not in refused}
+        if not fields:
+            raise ValueError(f"The website refuses every swept input of {case}")
         peaks = {field: max(map(abs, steps.values())) for field, steps in fields.items()}
         peak = max(peaks.values())
         # Match scripts/sensitivity/sweep.py::leaders, including ties.
@@ -78,6 +91,34 @@ def read_sweep(table: str) -> dict:
             if math.isclose(peaks[field], peak, abs_tol=1e-8)
         }
     return {"metric": metric.split(" (")[0], "cases": cases}
+
+
+def refused_inputs(name: str, cases: dict, table: str) -> set:
+    """(case, input) pairs whose swept values this website's calculate() refuses."""
+    rows = list(csv.DictReader(io.StringIO(table)))
+    requests = [
+        {
+            "tool": name,
+            "case": case,
+            "inputs": case_inputs,
+            "perturb": [[r["input"], float(r["input_value"])] for r in rows if r["case"] == case],
+        }
+        for case, case_inputs in cases.items()
+    ]
+    replies = json.loads(
+        subprocess.run(
+            ["node", str(ACCEPTANCE)], input=json.dumps(requests, allow_nan=False), stdout=subprocess.PIPE,
+            encoding="utf-8", check=True,
+        ).stdout
+    )
+    if len(replies) != len(requests):
+        raise ValueError(f"Acceptance check returned {len(replies)} cases for {len(requests)}")
+    refused = set()
+    for request, reply in zip(requests, replies):
+        if len(reply) != len(request["perturb"]):
+            raise ValueError(f"Acceptance check lost rows for {name}/{request['case']}")
+        refused |= {(request["case"], path) for (path, _), why in zip(request["perturb"], reply) if why}
+    return refused
 
 
 def build(repo: Path) -> dict:
@@ -91,14 +132,17 @@ def build(repo: Path) -> dict:
     if classes != CLASS_DRIVERS.keys():
         raise ValueError(f"Review class drivers for {sorted(classes ^ CLASS_DRIVERS.keys())}")
 
+    inputs = yaml.safe_load(source("sensitivity/inputs.yaml"))
     sweeps = {}
     for name, tool in tools.items():
         if name in classes:
             continue
         if tool["sensitivity"] != "full_sweep":
             raise ValueError(f"Unknown sensitivity mode for {name}")
-        sweeps[name] = read_sweep(source(f"sensitivity/{name}.csv"))
-    return {"digitalmodel_revision": REVISION, "class_drivers": CLASS_DRIVERS, "sweeps": sweeps}
+        table = source(f"sensitivity/{name}.csv")
+        sweeps[name] = read_sweep(table, refused_inputs(name, inputs[name], table))
+    snapshot = {"digitalmodel_revision": REVISION, "class_drivers": CLASS_DRIVERS, "sweeps": sweeps}
+    return snapshot, {"digitalmodel_revision": REVISION, "cases": {name: inputs[name] for name in sweeps}}
 
 
 def main():
@@ -106,12 +150,12 @@ def main():
     parser.add_argument("--digitalmodel", type=Path, default=Path("../digitalmodel"))
     parser.add_argument("--check", action="store_true", help="Fail if the committed snapshot differs")
     args = parser.parse_args()
-    text = json.dumps(build(args.digitalmodel), ensure_ascii=False, indent=2, allow_nan=False) + "\n"
-    if args.check:
-        if text != OUTPUT.read_text(encoding="utf-8"):
-            raise SystemExit("Sensitivity snapshot is out of date")
-    else:
-        OUTPUT.write_text(text, encoding="utf-8")
+    for path, data in zip((OUTPUT, INPUTS), build(args.digitalmodel)):
+        text = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+        if not args.check:
+            path.write_text(text, encoding="utf-8")
+        elif not path.exists() or text != path.read_text(encoding="utf-8"):
+            raise SystemExit(f"Sensitivity snapshot is out of date: {path.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

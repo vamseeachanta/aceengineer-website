@@ -68,9 +68,9 @@
           ]
         },
         "synthetic curve": {
-          "code_values.values.log10_a2": [
-            -94.92,
-            88.38
+          "stress_histogram[1].stress_range_mpa": [
+            20.66,
+            -13.09
           ]
         }
       }
@@ -144,10 +144,6 @@
       "metric": "Usable time",
       "cases": {
         "persistence": {
-          "time_step_hours": [
-            -100.0,
-            0.0
-          ],
           "hs_limit_m": [
             -100.0,
             33.33

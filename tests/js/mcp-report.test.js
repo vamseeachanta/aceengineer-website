@@ -244,6 +244,10 @@ test('the list of needed values gives each quantity and unit without a verdict',
   expect(main.textContent).toMatch(/Reference thickness.*25.*mm/);
   expect(main.textContent).toContain('11.855');
   expect(main.textContent).not.toMatch(/\bPASS\b|\[object Object\]/);
+  // The tool makes no calculation, so Way forward asks for the values, not a rerun.
+  const work = main.querySelector('#way-forward ul').textContent;
+  expect(work).toContain('Take the values from DNV-RP-C203 2024-10');
+  expect(work).not.toContain('Repeat the calculation');
 });
 
 test.each([
@@ -822,6 +826,13 @@ test('sensitivity respects supplied factors, validation and the code match', () 
   const row = label => rows.find(r => r.cells[0].textContent === label);
   expect(Number(row('Material resistance factor').cells[11].textContent)).toBeCloseTo(100 * (1 / 1.1 - 1), 2);
   expect(row('Material strength factor').cells[11].textContent).toBe('not established');
+  // The supplied factors, not the saved class, set the MAOP named in the heading.
+  // gamma_SC 1.308 (the high-class value): 43.76 / (1.1 x 1.15 x 1.308) = 26.45 MPa.
+  const high = withCodeValues('pipe_pressure_containment_dnv', { gamma_sc: 1.308 });
+  expect(high.inputs.safety_class).toBe('normal');
+  const heading = new JSDOM(render(high)).window.document.querySelector('#maop-title').textContent;
+  expect(heading).toContain('Base case MAOP 26.45 MPa, design pressure 25 MPa, supplied factors');
+  expect(heading).not.toContain('safety class');
   const other = new JSDOM(render(e, { commit: null })).window.document;
   expect(other.querySelector('.responses')).toBeNull();
   expect(other.querySelector('.codes').rows[2].cells[1].textContent).toBe('not established');
@@ -850,4 +861,41 @@ test('a negative saved result keeps the sign of each change: NPV falls when the 
   const panel = [...main.querySelectorAll('.sensitivity .responses figure')]
     .find(f => f.querySelector('figcaption').textContent.startsWith(labels.cash_flows[0]));
   expect(Number(panel.querySelectorAll('circle')[0].getAttribute('cy'))).toBeLessThan(55);
+});
+
+test('the 0 % column is the saved result itself, even when a rerun would differ from it', () => {
+  // A tool whose every rerun is 1 % above the saved NPV. The ±steps then read
+  // +1.00 % off the true curve, but the unchanged point stays exactly the saved case.
+  const { sensitivity } = require('../../scripts/mcp/report-sensitivity');
+  const tool = TOOLS.find(t => t.name === 'cash_flow_value');
+  const e = reply(tool.name, tool.example).result.structuredContent;
+  const drifting = { ...tool, compute: args => {
+    const out = tool.compute(args);
+    return { ...out, result: { ...out.result, npv: out.result.npv * 1.01 } };
+  } };
+  const { document } = new JSDOM(sensitivity(e, drifting)).window;
+  const cells = [...document.querySelectorAll('.response-table tbody tr')].map(r => r.cells[6].textContent);
+  expect(document.querySelector('.response-table thead tr').cells[6].textContent).toBe('0%');
+  expect(cells.length).toBeGreaterThan(0);
+  expect(cells.every(c => c === '0.00')).toBe(true);
+});
+
+test('sensitivity refuses a saved result that is not a finite nonzero number and blanks odd reruns', () => {
+  const { sensitivity } = require('../../scripts/mcp/report-sensitivity');
+  const tool = TOOLS.find(t => t.name === 'cash_flow_value');
+  const e = reply(tool.name, tool.example).result.structuredContent;
+  for (const npv of [0, NaN, Infinity, null, undefined, true, '115.6', [115.6], { v: 1 }]) {
+    expect(sensitivity({ ...e, result: { ...e.result, npv } }, tool))
+      .toBe('<p>Input sensitivity not established. A percentage needs a nonzero result.</p>');
+  }
+  // Reruns giving NaN, a boolean, text or nothing print "not established"; step 0 stays 0.00.
+  for (const odd of [NaN, Infinity, true, '1', null]) {
+    const broken = { ...tool, compute: args => ({ ...tool.compute(args), result: { npv: odd } }) };
+    const { document } = new JSDOM(sensitivity(e, broken)).window;
+    for (const row of document.querySelectorAll('.response-table tbody tr')) {
+      const cells = [...row.cells].slice(1).map(c => c.textContent);
+      expect(cells[5]).toBe('0.00');
+      expect(cells.filter((_, j) => j !== 5).every(c => c === 'not established')).toBe(true);
+    }
+  }
 });

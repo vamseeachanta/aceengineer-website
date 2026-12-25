@@ -334,7 +334,9 @@ function wayForward(e) {
   if (e.warnings.length) work.push('Resolve the warnings in Appendix H.');
   if (e.inputs.code_values) work.push('Verify the supplied code values against the stated edition.');
   for (const check of entry.checks || [entry.still]) work.push(`Check ${escape(check)}.`);
-  if (edition) work.push(`Repeat the calculation against ${linkedEdition(edition.label, edition)}.`);
+  // code_values_needed lists values and makes no calculation.
+  const task = e.tool === 'code_values_needed' ? 'Take the values from' : 'Repeat the calculation against';
+  if (edition) work.push(`${task} ${linkedEdition(edition.label, edition)}.`);
   if (e.tool === 'pipe_pressure_containment_dnv') {
     const api = PUBLISHER_EDITIONS['API RP 1111'];
     work.push(`Check whether other codes apply, including <a href="${escape(api.url)}">API RP 1111 ${escape(api.edition)}</a>`

@@ -100,7 +100,9 @@ function pipeHeading({ inputs: i, result }, yieldGrade) {
   const grade = yieldGrade ? `API 5L ${yieldGrade} by SMYS` : 'grade unconfirmed';
   const pipe = `${number(i.outside_diameter_m * 1000)} mm OD × ${number(i.wall_thickness_m * 1000)} mm wall, ${grade}`;
   const design = i.design_pressure_mpa == null ? '' : `, design pressure ${number(i.design_pressure_mpa)} MPa`;
-  const base = `Base case MAOP ${number(result.maop_mpa)} MPa${design}, ${i.safety_class} safety class`;
+  // Supplied code values replace the class factors, so the class no longer sets the MAOP.
+  const factors = i.code_values ? 'supplied factors' : `${i.safety_class} safety class`;
+  const base = `Base case MAOP ${number(result.maop_mpa)} MPa${design}, ${factors}`;
   return `<h3 id="maop-title">Change in MAOP (%) for ${escape(pipe)}<br> ${escape(base)}</h3>
 <p>These curves are specific to this pipe. The base case uses the supplied strengths of ${number(i.smys_mpa)} MPa (SMYS) and ${number(i.smts_mpa)} MPa (SMTS). Each run changes one input at a time.</p>`;
 }

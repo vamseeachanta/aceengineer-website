@@ -44,10 +44,40 @@ describe('hole_stress_concentration', () => {
   test('a plate under five hole widths wide is warned, a wider plate is not', () => {
     const narrow = ok({ shape: 'circle', semi_axis_a_mm: 10, load_angle_deg: 90, remote_stress_mpa: 100, plate_width_mm: 80 });
     near(narrow.result.width_ratio, 4);
-    expect(narrow.warnings.join(' ')).toMatch(/infinite-plate assumption does not hold/);
+    expect(narrow.warnings.join(' ')).toMatch(/kt is the infinite-plate value; the Heywood finite-width value is kt_finite_width/);
     const wide = ok({ shape: 'circle', semi_axis_a_mm: 10, load_angle_deg: 90, remote_stress_mpa: 100, plate_width_mm: 200 });
     near(wide.result.width_ratio, 10);
     expect(wide.warnings.join(' ')).not.toMatch(/infinite-plate/);
+    const ellipse = ok({ shape: 'ellipse', semi_axis_a_mm: 20, semi_axis_b_mm: 10, load_angle_deg: 90, remote_stress_mpa: 100, plate_width_mm: 80 });
+    expect(ellipse.warnings.join(' ')).toMatch(/finite-width increase in Kt for an elliptical hole is not established/);
+  });
+
+  // Heywood (1952) fit as given by the HK PolyU AAE Virtual Lab page "Stress concentration", item 3 "Finite width":
+  // Kt,net = 2 + (1 - d/W)^3 and Kt = Kt,net / (1 - d/W). At d/W = 0.5: Kt,net = 2.125, Kt = 4.25 (digitalmodel #7691).
+  test('a circle in a finite plate gives the Heywood finite-width Kt beside the infinite-plate kt', () => {
+    const { result, warnings } = ok({ shape: 'circle', semi_axis_a_mm: 10, load_angle_deg: 90, remote_stress_mpa: 100, plate_width_mm: 40 });
+    near(result.kt, 3);
+    near(result.kt_net_finite_width, 2.125);
+    near(result.kt_finite_width, 4.25);
+    near(result.peak_stress_finite_width_mpa, 425);
+    expect(warnings.join(' ')).not.toMatch(/above 0\.7/);
+  });
+
+  test('d/W above 0.7 is warned as outside the stated agreement of the Heywood fit', () => {
+    const { result, warnings } = ok({ shape: 'circle', semi_axis_a_mm: 10, load_angle_deg: 90, remote_stress_mpa: 100, plate_width_mm: 25 });
+    near(result.kt_net_finite_width, 2 + 0.2 ** 3);
+    near(result.kt_finite_width, (2 + 0.2 ** 3) / 0.2);
+    expect(warnings.join(' ')).toMatch(/d\/W is 0\.8, above 0\.7/);
+  });
+
+  test('no finite-width Kt without a plate width or for an ellipse', () => {
+    const free = ok({ shape: 'circle', semi_axis_a_mm: 10, load_angle_deg: 90, remote_stress_mpa: 100 }).result;
+    const ellipse = ok({ shape: 'ellipse', semi_axis_a_mm: 20, semi_axis_b_mm: 10, load_angle_deg: 90, remote_stress_mpa: 100, plate_width_mm: 400 }).result;
+    for (const r of [free, ellipse]) {
+      expect(r.kt_finite_width).toBeNull();
+      expect(r.kt_net_finite_width).toBeNull();
+      expect(r.peak_stress_finite_width_mpa).toBeNull();
+    }
   });
 
   test.each([
@@ -60,9 +90,9 @@ describe('hole_stress_concentration', () => {
     expect(reply.content[0].text).toMatch(message);
   });
 
-  test('gives no verdict and leaves the finite-width correction not established', () => {
+  test('gives no verdict and leaves the elliptical finite-width correction not established', () => {
     const envelope = ok({ shape: 'circle', semi_axis_a_mm: 10, load_angle_deg: 90, remote_stress_mpa: 100 });
     expect(JSON.stringify(envelope.result)).not.toMatch(/pass|fail/i);
-    expect(envelope.validity_range.join(' ')).toMatch(/finite-width .*not established/i);
+    expect(envelope.validity_range.join(' ')).toMatch(/elliptical hole.*finite-width .*not established/i);
   });
 });

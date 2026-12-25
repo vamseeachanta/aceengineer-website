@@ -10,3 +10,4 @@ assets/data/topojson/world_*.json -text
 
 # The MCP server checks this table against the sha256 of its LF text.
 mcp-server/data/*.csv text eol=lf
+mcp-server/data/*.gz binary

@@ -42,7 +42,7 @@ rootPath: "../"
         "@id": "https://www.aceengineer.com/#organization"
     },
     "datePublished": "2026-12-18",
-    "dateModified": "2026-12-18",
+    "dateModified": "2026-12-19",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/engineering-calculations-inside-chatgpt-and-claude.html",
     "articleSection": "Main Street · Working with AI models",
     "wordCount": "3360"
@@ -129,7 +129,7 @@ rootPath: "../"
 }
 </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -337,7 +337,7 @@ C5 [anchor: heading "6. How to add it"]
 <thead><tr><th scope="col">Step</th><th scope="col">Tool</th><th scope="col">Live result</th></tr></thead>
 <tbody>
 <tr><th scope="row">1. Annual volumes, 2023 to 2026</th><td><code>bsee_production_lookup</code></td><td>Oil 11,599,872 bbl, gas 10,032,443 Mcf, water 14,421,840 bbl. 2026 covers 9 months.</td></tr>
-<tr><th scope="row">2. Exponential decline, limit 500 bopd</th><td><code>decline_and_eur</code></td><td>Fitted initial rate 8,785 bopd, nominal decline 16.1 % a year, r² 0.795; limit reached 185 months after September 2026; 12.46 million bbl remaining</td></tr>
+<tr><th scope="row">2. Exponential decline, limit 500 bopd</th><td><code>decline_and_eur</code></td><td>Fitted initial rate 8,785 bopd, nominal decline 16.1 % a year, r² 0.824 on the monthly rates; limit reached 185 months after September 2026; 12.46 million bbl remaining</td></tr>
 <tr><th scope="row">3. Harmonic decline, same data</th><td><code>decline_and_eur</code></td><td>Fitted initial rate 8,935 bopd, nominal decline 20.4 % a year; limit not reached in 600 months; 33.06 million bbl by then, with a warning that this is not recovery to the limit</td></tr>
 </tbody>
 <caption>Table 4. Workflow 3, run live on 17 December 2026. EUR here counts production from May 2024 only.</caption>
@@ -421,10 +421,10 @@ C5 [anchor: heading "6. How to add it"]
 <thead><tr><th scope="col">Next module</th><th scope="col">Method</th><th scope="col">Unblocks</th><th scope="col">Status in digitalmodel</th></tr></thead>
 <tbody>
 <tr><th scope="row">Pipe hydrodynamic loads</th><td>DNV-RP-F109 §3.6.4 peak horizontal and lift loads, with near-bed wave velocity from Hs and Tp (DNV-RP-F105 §3.4)</td><td>Workflow 1, step 5</td><td>Tested; load coefficients from F109 Tables 3-9 and 3-10 must be supplied by the user</td></tr>
-<tr><th scope="row">Wall thickness and allowable pressure</th><td>DNV-ST-F101 pressure containment with design factors</td><td>Workflow 1, steps 1 and 3</td><td>Tested</td></tr>
+<tr><th scope="row">Wall thickness and allowable pressure</th><td>DNV-ST-F101 pressure containment with design factors</td><td>Workflow 1, steps 1 and 3</td><td>Tested; since 19 December 2026 (digitalmodel #5158) the check divides the burst resistance by γ<sub>m</sub> and γ<sub>SC</sub> (DNV-OS-F101 (2013) Eq. 5.6, first term); before, it allowed 1.09 to 1.37 times that limit</td></tr>
 <tr><th scope="row">Propagating buckle</th><td>API RP 1111 propagation pressure and transition depth</td><td>Workflow 1, step 2</td><td>Tested</td></tr>
-<tr><th scope="row">Bending with external pressure</th><td>API RP 1111 combined loading</td><td>Workflow 1, installation</td><td>Tested</td></tr>
-<tr><th scope="row">Free span screening</th><td>DNV-RP-F105 vortex-induced vibration onset and allowable span</td><td>Workflow 1, uneven seabed</td><td>Tested</td></tr>
+<tr><th scope="row">Bending with external pressure</th><td>API RP 1111 combined loading</td><td>Workflow 1, installation</td><td>Tested; the internal-pressure check (API RP 1111 (2009) 4.3.1.2, Eq. 8, plus a moment term) and the external-pressure check (4.3.2.2, Eq. 13). The general combined check is deprecated (digitalmodel #5113)</td></tr>
+<tr><th scope="row">Free span screening</th><td>DNV-RP-F105 vortex-induced vibration onset and allowable span</td><td>Workflow 1, uneven seabed</td><td>Tested; since 19 December 2026 (digitalmodel #5185) the allowable span follows the F105 (2006) Sec. 2.3.3 in-line and 2.3.4 cross-flow screens. The ULS check of Sec. 2.5 is not evaluated</td></tr>
 <tr><th scope="row">Crane tip motion and Hs limit</th><td>Motion at the crane tip from vessel RAOs (DNV-RP-C205 §7.2), then the Hs limit for a motion criterion</td><td>Workflow 2, the limit itself</td><td>Tested; the user supplies the vessel RAOs</td></tr>
 <tr><th scope="row">Splash zone lift</th><td>DNV-RP-H103 §4.3 and §4.4 slamming and varying buoyancy, slack sling check</td><td>Workflow 2, the lift</td><td>Tested; simplified method</td></tr>
 <tr><th scope="row">Monthly production lookup</th><td>BSEE OGOR-A monthly volumes by field or lease</td><td>Workflow 3, step 2 input</td><td>Data work, for worldenergydata</td></tr>
@@ -534,6 +534,8 @@ Task: [describe the job, with units, e.g. "check a 12.75 in by 0.5 in X65 line i
 <section class="revhist" id="revision-history" aria-labelledby="rev-heading">
 <p class="label" id="rev-heading">Revision history</p>
 <ul>
+<li>Correction, 20 December 2026: Table 4, step 2, r² is now 0.824, the value decline_and_eur returns on main for the same 29 months. Since digitalmodel #4814 (18 December) the fit statistic is taken on the monthly rates against the fitted Arps rates; the live run of 17 December took it on the logarithm of the rates (0.795). The fitted rate, the decline, the months to the limit and the remaining volume are unchanged, and so is every conclusion.</li>
+<li>Correction, 19 December 2026: Table 5 status for pressure containment, API RP 1111 combined loading and free span updated to the digitalmodel code as merged on 19 December (#5158, #5113, #5185). Before, all three read "Tested" with no qualification; the containment check then allowed 1.09 to 1.37 times the DNV-OS-F101 limit. No number in the article and no conclusion changes.</li>
 <li>r2, 17 December 2026: Owner review comments applied (Appendix C). New title and key message on enjoyable engineering; engineering quality report with a live check of all 76 reference cases; three multi-step workflows run live on NOAA and BSEE public data, replacing the two single examples of r1; modules to add next; tool table moved to Appendix A and updated to twelve tools; reusable prompt added; data sources tabled.</li>
 <li>r1, 16 December 2026: First draft for owner review. Tool list and both examples taken from live calls to the server on 16 December 2026.</li>
 </ul>

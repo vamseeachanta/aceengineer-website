@@ -1,0 +1,622 @@
+{
+ "tool": "bsee_production_lookup",
+ "review_basis": "The bundled OGOR-A manifest covers 2005 through September 2026. Both input years are bounded by those source years. Lease G35662 has 24 monthly records in each of 2020 and 2021, all zero, counted in the BSEE files retrieved 2026-12-19 (mcp-server/data/bsee_zero_production.csv). A year without any record is null. Totals sum reported volumes.",
+ "cases": [
+  {
+   "label": "reference case, field GC478 2023 to 2024",
+   "arguments": {
+    "lookup_by": "field",
+    "code": "GC478",
+    "first_year": 2023,
+    "last_year": 2024
+   },
+   "outcome": {
+    "result": {
+     "lookup_by": "field",
+     "code": "GC478",
+     "annual_production": [
+      {
+       "year": 2023,
+       "oil_bbl": 11513211,
+       "gas_mcf": 7581768,
+       "water_bbl": 451867,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2024,
+       "oil_bbl": 10010908,
+       "gas_mcf": 6516887,
+       "water_bbl": 693499,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      }
+     ],
+     "total": {
+      "oil_bbl": 21524119,
+      "gas_mcf": 14098655,
+      "water_bbl": 1145366
+     },
+     "source": {
+      "publisher": "Bureau of Safety and Environmental Enforcement (BSEE), US Department of the Interior",
+      "licence": "US federal government public data",
+      "files": [
+       {
+        "year": 2023,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2023delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:25Z",
+        "sha256": "2fe009536793135af0d4f3122be4485ccc24ecf25c87562d97906557673edf51"
+       },
+       {
+        "year": 2024,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2024delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:26Z",
+        "sha256": "7aa113ca35279aa24c10972d1f682fe0f08b875b37e243dd78eefd5121ce6ef7"
+       }
+      ]
+     }
+    },
+    "warnings": [],
+    "references": [
+     "BSEE Data Center, OGOR-A production data, https://www.data.bsee.gov/"
+    ]
+   }
+  },
+  {
+   "label": "field GC478 2024 only (the worked example)",
+   "arguments": {
+    "lookup_by": "field",
+    "code": "GC478",
+    "first_year": 2024,
+    "last_year": 2024
+   },
+   "outcome": {
+    "result": {
+     "lookup_by": "field",
+     "code": "GC478",
+     "annual_production": [
+      {
+       "year": 2024,
+       "oil_bbl": 10010908,
+       "gas_mcf": 6516887,
+       "water_bbl": 693499,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      }
+     ],
+     "total": {
+      "oil_bbl": 10010908,
+      "gas_mcf": 6516887,
+      "water_bbl": 693499
+     },
+     "source": {
+      "publisher": "Bureau of Safety and Environmental Enforcement (BSEE), US Department of the Interior",
+      "licence": "US federal government public data",
+      "files": [
+       {
+        "year": 2024,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2024delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:26Z",
+        "sha256": "7aa113ca35279aa24c10972d1f682fe0f08b875b37e243dd78eefd5121ce6ef7"
+       }
+      ]
+     }
+    },
+    "warnings": [],
+    "references": [
+     "BSEE Data Center, OGOR-A production data, https://www.data.bsee.gov/"
+    ]
+   }
+  },
+  {
+   "label": "field MC807 across the whole file",
+   "arguments": {
+    "lookup_by": "field",
+    "code": "MC807",
+    "first_year": 2005,
+    "last_year": 2026
+   },
+   "outcome": {
+    "result": {
+     "lookup_by": "field",
+     "code": "MC807",
+     "annual_production": [
+      {
+       "year": 2005,
+       "oil_bbl": 62150402,
+       "gas_mcf": 85408863,
+       "water_bbl": 4970299,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2006,
+       "oil_bbl": 61607851,
+       "gas_mcf": 83862372,
+       "water_bbl": 6912637,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2007,
+       "oil_bbl": 75245026,
+       "gas_mcf": 98111150,
+       "water_bbl": 9532771,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2008,
+       "oil_bbl": 61957357,
+       "gas_mcf": 77529741,
+       "water_bbl": 8127765,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2009,
+       "oil_bbl": 66837699,
+       "gas_mcf": 79107520,
+       "water_bbl": 8881329,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2010,
+       "oil_bbl": 55937525,
+       "gas_mcf": 69608533,
+       "water_bbl": 8153738,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2011,
+       "oil_bbl": 50228674,
+       "gas_mcf": 62502313,
+       "water_bbl": 9203089,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2012,
+       "oil_bbl": 40705468,
+       "gas_mcf": 49234738,
+       "water_bbl": 9681045,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2013,
+       "oil_bbl": 39031215,
+       "gas_mcf": 48703569,
+       "water_bbl": 8907122,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2014,
+       "oil_bbl": 49797488,
+       "gas_mcf": 60782544,
+       "water_bbl": 7157613,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2015,
+       "oil_bbl": 50812122,
+       "gas_mcf": 62520653,
+       "water_bbl": 7112360,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2016,
+       "oil_bbl": 57293342,
+       "gas_mcf": 79243202,
+       "water_bbl": 10436027,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2017,
+       "oil_bbl": 70384371,
+       "gas_mcf": 92636377,
+       "water_bbl": 12941472,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2018,
+       "oil_bbl": 74430051,
+       "gas_mcf": 87706267,
+       "water_bbl": 11760229,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2019,
+       "oil_bbl": 76637255,
+       "gas_mcf": 92949932,
+       "water_bbl": 16399072,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2020,
+       "oil_bbl": 59069548,
+       "gas_mcf": 75406969,
+       "water_bbl": 16830830,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2021,
+       "oil_bbl": 48342951,
+       "gas_mcf": 62263200,
+       "water_bbl": 15676959,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2022,
+       "oil_bbl": 60518691,
+       "gas_mcf": 73351887,
+       "water_bbl": 20987708,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2023,
+       "oil_bbl": 66795101,
+       "gas_mcf": 78379080,
+       "water_bbl": 29341198,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2024,
+       "oil_bbl": 59182316,
+       "gas_mcf": 69351941,
+       "water_bbl": 32921706,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2025,
+       "oil_bbl": 57189433,
+       "gas_mcf": 67095955,
+       "water_bbl": 31409145,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2026,
+       "oil_bbl": 48843300,
+       "gas_mcf": 57404929,
+       "water_bbl": 26145868,
+       "record_status": "volumes_reported",
+       "months_covered": 9
+      }
+     ],
+     "total": {
+      "oil_bbl": 1292997186,
+      "gas_mcf": 1613161735,
+      "water_bbl": 313489982
+     },
+     "source": {
+      "publisher": "Bureau of Safety and Environmental Enforcement (BSEE), US Department of the Interior",
+      "licence": "US federal government public data",
+      "files": [
+       {
+        "year": 2005,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2005delimit.zip",
+        "retrieved_utc": "2026-11-25T03:51:49Z",
+        "sha256": "dde7408adfaa0a050851a86306db33516a8e484d9540d80e92ed678e242a74e4"
+       },
+       {
+        "year": 2006,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2006delimit.zip",
+        "retrieved_utc": "2026-11-25T03:51:51Z",
+        "sha256": "c37ba12045f3c83a09bc8fe24be7f6b19e4b15f9d65b6226ac379527f0457795"
+       },
+       {
+        "year": 2007,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2007delimit.zip",
+        "retrieved_utc": "2026-11-25T03:51:53Z",
+        "sha256": "0b695d97359be53b8529014c449eb389a35a8ee1d480d9f0de3be431fdf5669f"
+       },
+       {
+        "year": 2008,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2008delimit.zip",
+        "retrieved_utc": "2026-11-25T03:51:54Z",
+        "sha256": "bace68c4d7580219e1d6cadd95846a3e05eace0c11f9b1d8a46c77f4092701de"
+       },
+       {
+        "year": 2009,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2009delimit.zip",
+        "retrieved_utc": "2026-11-25T03:51:57Z",
+        "sha256": "7b4577e8e361569e3e7bc2cb9ff50e596bcc9d395c80dabf667dbd6798ed3b00"
+       },
+       {
+        "year": 2010,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2010delimit.zip",
+        "retrieved_utc": "2026-11-25T03:51:59Z",
+        "sha256": "02725b8066898d448d6cd05bd70b78c1dd93007b88e83f935b1f4392de6b36d7"
+       },
+       {
+        "year": 2011,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2011delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:01Z",
+        "sha256": "b856d33cf82842f33fd0a1d203fc01009fed98b1e38d294811e391d854756148"
+       },
+       {
+        "year": 2012,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2012delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:02Z",
+        "sha256": "c7ce2e9214b93ca60aea9c53a675e89622e1249a34164cbdab2ff2c2e3da90a3"
+       },
+       {
+        "year": 2013,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2013delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:05Z",
+        "sha256": "c8e7aa351c793b8bbff315ef7a83d8ba3a8680a399a11da5b5defedf75b902f1"
+       },
+       {
+        "year": 2014,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2014delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:07Z",
+        "sha256": "1792ae0518390563d99e499212024c458ad5031747164d66e47934c4f17940c6"
+       },
+       {
+        "year": 2015,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2015delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:09Z",
+        "sha256": "ac5cff42c494029e6b534ceb86ec6d7a5f7e2378eec1fc286eec127bc1a11651"
+       },
+       {
+        "year": 2016,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2016delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:11Z",
+        "sha256": "a55205533bbc77590ef61ad046ae02f6dd5805db30f0d9a3a5827b043fff7d76"
+       },
+       {
+        "year": 2017,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2017delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:13Z",
+        "sha256": "747cdc105fc38a2a45bcd5b6531b57df4df047126d8e95ad4de49e467b1e675e"
+       },
+       {
+        "year": 2018,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2018delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:15Z",
+        "sha256": "003d6b276ba997148daa54d92117d9de67af72fd4ceb6b28f7f842131794ccc0"
+       },
+       {
+        "year": 2019,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2019delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:17Z",
+        "sha256": "074d113ef23a066f4f4c80001584082c1e3936d350c4b57389460c19c8c82b43"
+       },
+       {
+        "year": 2020,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2020delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:19Z",
+        "sha256": "0275ccb21a7833a92391711830617be98aa8ac254e99198afc5f50e925b45fad"
+       },
+       {
+        "year": 2021,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2021delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:21Z",
+        "sha256": "076a38e433eac74830ffb524da7b6da1c4ff7823f54630075f0879c088f15f41"
+       },
+       {
+        "year": 2022,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2022delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:23Z",
+        "sha256": "cfced4c6fdea540240a4699dfa8a0c23d0952e008b23c34119364329844eda25"
+       },
+       {
+        "year": 2023,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2023delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:25Z",
+        "sha256": "2fe009536793135af0d4f3122be4485ccc24ecf25c87562d97906557673edf51"
+       },
+       {
+        "year": 2024,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2024delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:26Z",
+        "sha256": "7aa113ca35279aa24c10972d1f682fe0f08b875b37e243dd78eefd5121ce6ef7"
+       },
+       {
+        "year": 2025,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2025delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:28Z",
+        "sha256": "95b376d8f15982ad646e71c1a03e04ced90722858714dee193ce595b5d4a5663"
+       },
+       {
+        "year": 2026,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogoradelimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:29Z",
+        "sha256": "4000c89cc5d07055d2a28b2b1b9578682e51a7169f2af59fd205ee6dec3cdba1"
+       }
+      ]
+     }
+    },
+    "warnings": [
+     "2026 is a part year: 9 months are on file."
+    ],
+    "references": [
+     "BSEE Data Center, OGOR-A production data, https://www.data.bsee.gov/"
+    ]
+   }
+  },
+  {
+   "label": "lease G35662",
+   "arguments": {
+    "lookup_by": "lease",
+    "code": "G35662",
+    "first_year": 2020,
+    "last_year": 2026
+   },
+   "outcome": {
+    "result": {
+     "lookup_by": "lease",
+     "code": "G35662",
+     "annual_production": [
+      {
+       "year": 2020,
+       "oil_bbl": 0,
+       "gas_mcf": 0,
+       "water_bbl": 0,
+       "record_status": "zero_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2021,
+       "oil_bbl": 0,
+       "gas_mcf": 0,
+       "water_bbl": 0,
+       "record_status": "zero_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2022,
+       "oil_bbl": 5707181,
+       "gas_mcf": 3952799,
+       "water_bbl": 123305,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2023,
+       "oil_bbl": 11513211,
+       "gas_mcf": 7581768,
+       "water_bbl": 451867,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2024,
+       "oil_bbl": 10010908,
+       "gas_mcf": 6516887,
+       "water_bbl": 693499,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2025,
+       "oil_bbl": 11682825,
+       "gas_mcf": 8542238,
+       "water_bbl": 694904,
+       "record_status": "volumes_reported",
+       "months_covered": 12
+      },
+      {
+       "year": 2026,
+       "oil_bbl": 6466054,
+       "gas_mcf": 4615488,
+       "water_bbl": 421698,
+       "record_status": "volumes_reported",
+       "months_covered": 9
+      }
+     ],
+     "total": {
+      "oil_bbl": 45380179,
+      "gas_mcf": 31209180,
+      "water_bbl": 2385273
+     },
+     "source": {
+      "publisher": "Bureau of Safety and Environmental Enforcement (BSEE), US Department of the Interior",
+      "licence": "US federal government public data",
+      "files": [
+       {
+        "year": 2020,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2020delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:19Z",
+        "sha256": "0275ccb21a7833a92391711830617be98aa8ac254e99198afc5f50e925b45fad"
+       },
+       {
+        "year": 2021,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2021delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:21Z",
+        "sha256": "076a38e433eac74830ffb524da7b6da1c4ff7823f54630075f0879c088f15f41"
+       },
+       {
+        "year": 2022,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2022delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:23Z",
+        "sha256": "cfced4c6fdea540240a4699dfa8a0c23d0952e008b23c34119364329844eda25"
+       },
+       {
+        "year": 2023,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2023delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:25Z",
+        "sha256": "2fe009536793135af0d4f3122be4485ccc24ecf25c87562d97906557673edf51"
+       },
+       {
+        "year": 2024,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2024delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:26Z",
+        "sha256": "7aa113ca35279aa24c10972d1f682fe0f08b875b37e243dd78eefd5121ce6ef7"
+       },
+       {
+        "year": 2025,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2025delimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:28Z",
+        "sha256": "95b376d8f15982ad646e71c1a03e04ced90722858714dee193ce595b5d4a5663"
+       },
+       {
+        "year": 2026,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogoradelimit.zip",
+        "retrieved_utc": "2026-11-25T03:52:29Z",
+        "sha256": "4000c89cc5d07055d2a28b2b1b9578682e51a7169f2af59fd205ee6dec3cdba1"
+       }
+      ],
+      "zero_record_files": [
+       {
+        "year": 2020,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2020delimit.zip",
+        "retrieved_utc": "2026-12-19T18:34:07Z",
+        "sha256": "257b8042ea234bab58894efba25fc43c71eec7178c792c6cd867c92008dd9682"
+       },
+       {
+        "year": 2021,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2021delimit.zip",
+        "retrieved_utc": "2026-12-19T18:34:07Z",
+        "sha256": "91f63295eae703113758a91359406b642b73c213c4890ca8bb5d86b008e19376"
+       }
+      ]
+     }
+    },
+    "warnings": [
+     "2026 is a part year: 9 months are on file.",
+     "BSEE has 24 monthly records for this code in 2020, all with zero oil, gas and water (file retrieved 2026-12-19). This is reported zero production, not missing data.",
+     "BSEE has 24 monthly records for this code in 2021, all with zero oil, gas and water (file retrieved 2026-12-19). This is reported zero production, not missing data."
+    ],
+    "references": [
+     "BSEE Data Center, OGOR-A production data, https://www.data.bsee.gov/"
+    ]
+   }
+  },
+  {
+   "label": "refused: year before the file",
+   "arguments": {
+    "lookup_by": "field",
+    "code": "GC478",
+    "first_year": 1990,
+    "last_year": 2000
+   },
+   "refused": "Input refused. first_year: must be at least 2005, received 1990. Enter a value from 2005 to 2026. last_year: must be at least 2005, received 2000. Enter a value from 2005 to 2026."
+  },
+  {
+   "label": "refused: unknown code",
+   "arguments": {
+    "lookup_by": "field",
+    "code": "ZZ999",
+    "first_year": 2020,
+    "last_year": 2021
+   },
+   "refused": "Input refused. no BSEE record, with or without production, is on file for this field code from 2005 to 2026; check the code and lookup_by."
+  }
+ ]
+}

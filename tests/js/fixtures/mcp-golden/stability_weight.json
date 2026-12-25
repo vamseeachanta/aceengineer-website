@@ -1,0 +1,283 @@
+{
+ "tool": "stability_weight",
+ "review_basis": "Generated 2026-12-15 from digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin at 5b20ebaf1636a11b0093d25e7dba196b20ca1df6 (module SHA-256 a83e09de3e1464492f199c1278aa24bf89f0eee22075c83441e339f3dd4235ae). All ten fields come from Python with _N_m renamed to _n_per_m. Cases follow tests/subsea/on_bottom_stability/test_f109_absolute_clauses.py. The tool refuses nonpositive submerged weight because Python returns infinite utilisations. Warnings and refusal wording are tool specific. Issue #374 (19 Dec 2026): Equations (3.38) and (3.39) were read in DNV-RP-F109, October 2010 as amended November 2011, Section 3.6.2, with the limits on passive resistance in 3.6.1. The safety factor is an input and is not compared with Tables 3-5 to 3-8. Hand check of the first case: 1.25 x (200 + 0.5 x 100) / (0.5 x 600) = 1.0417, 1.25 x 100 / 600 = 0.2083, required weight 1.25 x 250 / 0.5 = 625 N/m.",
+ "cases": [
+  {
+   "label": "lateral shortfall without passive resistance",
+   "arguments": {
+    "submerged_weight_n_per_m": 600,
+    "horizontal_peak_n_per_m": 200,
+    "lift_peak_n_per_m": 100,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25
+   },
+   "outcome": {
+    "result": {
+     "required_weight_n_per_m": 625.0,
+     "supplied_weight_n_per_m": 600,
+     "weight_margin_ratio": 0.96,
+     "weight_margin_n_per_m": -25.0,
+     "governing_check": "absolute_lateral",
+     "is_stable": false,
+     "lateral_utilisation": 1.0416666666666667,
+     "vertical_utilisation": 0.20833333333333334,
+     "required_lateral_weight_n_per_m": 625.0,
+     "required_vertical_weight_n_per_m": 125.0
+    },
+    "warnings": [
+     "The supplied submerged weight fails the lateral slip check."
+    ],
+    "references": [
+     "DNV-RP-F109 §3.6.2, equations (3.38) and (3.39) as implemented by digitalmodel absolute_stability_margin"
+    ]
+   }
+  },
+  {
+   "label": "factored lift at the lateral limit",
+   "arguments": {
+    "submerged_weight_n_per_m": 100,
+    "horizontal_peak_n_per_m": 30,
+    "lift_peak_n_per_m": 20,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25
+   },
+   "outcome": {
+    "result": {
+     "required_weight_n_per_m": 100.0,
+     "supplied_weight_n_per_m": 100,
+     "weight_margin_ratio": 1.0,
+     "weight_margin_n_per_m": 0.0,
+     "governing_check": "absolute_lateral",
+     "is_stable": true,
+     "lateral_utilisation": 1.0,
+     "vertical_utilisation": 0.25,
+     "required_lateral_weight_n_per_m": 100.0,
+     "required_vertical_weight_n_per_m": 25.0
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F109 §3.6.2, equations (3.38) and (3.39) as implemented by digitalmodel absolute_stability_margin"
+    ]
+   }
+  },
+  {
+   "label": "qualified passive resistance reduces lateral demand",
+   "arguments": {
+    "submerged_weight_n_per_m": 600,
+    "horizontal_peak_n_per_m": 200,
+    "lift_peak_n_per_m": 100,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 50,
+    "passive_resistance_basis": "prior_loading"
+   },
+   "outcome": {
+    "result": {
+     "required_weight_n_per_m": 525.0,
+     "supplied_weight_n_per_m": 600,
+     "weight_margin_ratio": 1.1428571428571428,
+     "weight_margin_n_per_m": 75.0,
+     "governing_check": "absolute_lateral",
+     "is_stable": true,
+     "lateral_utilisation": 0.8928571428571429,
+     "vertical_utilisation": 0.20833333333333334,
+     "required_lateral_weight_n_per_m": 525.0,
+     "required_vertical_weight_n_per_m": 125.0
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F109 §3.6.2, equations (3.38) and (3.39) as implemented by digitalmodel absolute_stability_margin"
+    ]
+   }
+  },
+  {
+   "label": "passive resistance cannot prevent uplift",
+   "arguments": {
+    "submerged_weight_n_per_m": 100,
+    "horizontal_peak_n_per_m": 10,
+    "lift_peak_n_per_m": 90,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 1000,
+    "passive_resistance_basis": "initial_penetration"
+   },
+   "outcome": {
+    "result": {
+     "required_weight_n_per_m": 112.5,
+     "supplied_weight_n_per_m": 100,
+     "weight_margin_ratio": 0.8888888888888888,
+     "weight_margin_n_per_m": -12.5,
+     "governing_check": "uplift",
+     "is_stable": false,
+     "lateral_utilisation": 0.06547619047619048,
+     "vertical_utilisation": 1.125,
+     "required_lateral_weight_n_per_m": 0.0,
+     "required_vertical_weight_n_per_m": 112.5
+    },
+    "warnings": [
+     "The supplied submerged weight fails the uplift check."
+    ],
+    "references": [
+     "DNV-RP-F109 §3.6.2, equations (3.38) and (3.39) as implemented by digitalmodel absolute_stability_margin"
+    ]
+   }
+  },
+  {
+   "label": "uplift sets weight despite higher lateral utilisation",
+   "arguments": {
+    "submerged_weight_n_per_m": 1000,
+    "horizontal_peak_n_per_m": 350,
+    "lift_peak_n_per_m": 100,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 1000,
+    "passive_resistance_basis": "initial_penetration"
+   },
+   "outcome": {
+    "result": {
+     "required_weight_n_per_m": 125.0,
+     "supplied_weight_n_per_m": 1000,
+     "weight_margin_ratio": 8.0,
+     "weight_margin_n_per_m": 875.0,
+     "governing_check": "uplift",
+     "is_stable": true,
+     "lateral_utilisation": 0.3333333333333333,
+     "vertical_utilisation": 0.125,
+     "required_lateral_weight_n_per_m": 0.0,
+     "required_vertical_weight_n_per_m": 125.0
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F109 §3.6.2, equations (3.38) and (3.39) as implemented by digitalmodel absolute_stability_margin"
+    ]
+   }
+  },
+  {
+   "label": "uplift governs equal positive weight requirements",
+   "arguments": {
+    "submerged_weight_n_per_m": 125,
+    "horizontal_peak_n_per_m": 0,
+    "lift_peak_n_per_m": 100,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 0
+   },
+   "outcome": {
+    "result": {
+     "required_weight_n_per_m": 125.0,
+     "supplied_weight_n_per_m": 125,
+     "weight_margin_ratio": 1.0,
+     "weight_margin_n_per_m": 0.0,
+     "governing_check": "uplift",
+     "is_stable": true,
+     "lateral_utilisation": 1.0,
+     "vertical_utilisation": 1.0,
+     "required_lateral_weight_n_per_m": 125.0,
+     "required_vertical_weight_n_per_m": 125.0
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F109 §3.6.2, equations (3.38) and (3.39) as implemented by digitalmodel absolute_stability_margin"
+    ]
+   }
+  },
+  {
+   "label": "no load",
+   "arguments": {
+    "submerged_weight_n_per_m": 700,
+    "horizontal_peak_n_per_m": 0,
+    "lift_peak_n_per_m": 0,
+    "mu_soil": 0.45,
+    "gamma_sc": 1.3
+   },
+   "outcome": {
+    "result": {
+     "required_weight_n_per_m": 0.0,
+     "supplied_weight_n_per_m": 700,
+     "weight_margin_ratio": null,
+     "weight_margin_n_per_m": 700.0,
+     "governing_check": "no_load",
+     "is_stable": true,
+     "lateral_utilisation": 0.0,
+     "vertical_utilisation": 0.0,
+     "required_lateral_weight_n_per_m": 0.0,
+     "required_vertical_weight_n_per_m": 0.0
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F109 §3.6.2, equations (3.38) and (3.39) as implemented by digitalmodel absolute_stability_margin"
+    ]
+   }
+  },
+  {
+   "label": "zero required weight under nonzero lateral load",
+   "arguments": {
+    "submerged_weight_n_per_m": 100,
+    "horizontal_peak_n_per_m": 10,
+    "lift_peak_n_per_m": 0,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 100,
+    "passive_resistance_basis": "prior_loading"
+   },
+   "outcome": {
+    "result": {
+     "required_weight_n_per_m": 0.0,
+     "supplied_weight_n_per_m": 100,
+     "weight_margin_ratio": null,
+     "weight_margin_n_per_m": 100.0,
+     "governing_check": "absolute_lateral",
+     "is_stable": true,
+     "lateral_utilisation": 0.08333333333333333,
+     "vertical_utilisation": 0.0,
+     "required_lateral_weight_n_per_m": 0.0,
+     "required_vertical_weight_n_per_m": 0.0
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F109 §3.6.2, equations (3.38) and (3.39) as implemented by digitalmodel absolute_stability_margin"
+    ]
+   }
+  },
+  {
+   "label": "fractional peaks with weight from the first submerged_pipe_weight case",
+   "arguments": {
+    "submerged_weight_n_per_m": 744.4844047975608,
+    "horizontal_peak_n_per_m": 183.75,
+    "lift_peak_n_per_m": 112.8,
+    "mu_soil": 0.42,
+    "gamma_sc": 1.32
+   },
+   "outcome": {
+    "result": {
+     "required_weight_n_per_m": 726.3960000000001,
+     "supplied_weight_n_per_m": 744.4844047975608,
+     "weight_margin_ratio": 1.024901575445846,
+     "weight_margin_n_per_m": 18.08840479756077,
+     "governing_check": "absolute_lateral",
+     "is_stable": true,
+     "lateral_utilisation": 0.9757034470017146,
+     "vertical_utilisation": 0.19999881668506891,
+     "required_lateral_weight_n_per_m": 726.3960000000001,
+     "required_vertical_weight_n_per_m": 148.89600000000002
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F109 §3.6.2, equations (3.38) and (3.39) as implemented by digitalmodel absolute_stability_margin"
+    ]
+   }
+  },
+  {
+   "label": "unqualified passive resistance",
+   "arguments": {
+    "submerged_weight_n_per_m": 600,
+    "horizontal_peak_n_per_m": 200,
+    "lift_peak_n_per_m": 100,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 50
+   },
+   "refused": "Input refused. positive passive_resistance_n_per_m requires passive_resistance_basis of initial_penetration or prior_loading. Received: passive_resistance_n_per_m 50 N/m. Correct the inputs named above and call again."
+  }
+ ]
+}

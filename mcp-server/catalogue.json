@@ -5239,6 +5239,45 @@
       ]
     },
     {
+      "name": "tug_rom31_bollard_pull",
+      "title": "Tug bollard pull from brake power (ROM 3.1-99)",
+      "domain": "tug",
+      "purpose": "Bollard pull range of a tug from brake power and propeller system, ROM 3.1-99 5.4.4, with the toolkit spread.",
+      "inputs": [
+        {
+          "name": "brake_power_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "Tug brake power [kW]"
+        },
+        {
+          "name": "propeller",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "fixed_pitch",
+            "fixed_pitch_nozzle",
+            "controllable_pitch",
+            "controllable_pitch_nozzle",
+            "schottel",
+            "voith_schneider"
+          ],
+          "description": "ROM 3.1-99 5.4.4 propeller system row"
+        }
+      ],
+      "method_references": [
+        "Puertos del Estado ROM 3.1-99 (Spanish edition): 5.4.4, p. 159 (bollard pull from brake power, K_PF by propeller system)",
+        "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and section numbers only"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.tug.rom31_bollard_pull.bollard_pull_from_brake_power"
+      ]
+    },
+    {
       "name": "wave_number",
       "title": "Wave number and wavelength in finite depth (linear wave theory)",
       "domain": "hydrodynamics",

@@ -1,0 +1,196 @@
+{
+ "tool": "tool_details",
+ "review_basis": "The tool calculates nothing new. The texts are a record of its replies for the committed catalogue and tool examples; regenerate them when either changes. tests/js/mcp-tool-tool-details.test.js checks, independently of these records, that the entry equals the catalogue entry and that the worked example equals the reply of the named tool to its own example.",
+ "cases": [
+  {
+   "label": "wave_number (the example on the tool page)",
+   "arguments": {
+    "tool": "wave_number"
+   },
+   "outcome": {
+    "result": {
+     "tool": "wave_number",
+     "entry": {
+      "name": "wave_number",
+      "title": "Wave number and wavelength in finite depth (linear wave theory)",
+      "domain": "hydrodynamics",
+      "purpose": "Linear dispersion ω²=gk tanh(kh). Wave number (rad/m), length (m), speed (m/s), regime. No height, current or breaking.",
+      "inputs": [
+       {
+        "name": "period_s",
+        "type": "number",
+        "unit": "s",
+        "required": true,
+        "description": "[s]"
+       },
+       {
+        "name": "water_depth_m",
+        "type": "number",
+        "unit": "m",
+        "required": true,
+        "description": "[m]"
+       },
+       {
+        "name": "gravity_m_s2",
+        "type": "number",
+        "unit": "m/s2",
+        "required": false,
+        "description": "Default 9.80665 [m/s2]"
+       }
+      ],
+      "method_references": [
+       "Linear (Airy) wave theory, dispersion relation ω² = g k tanh(k h) (digitalmodel wavenumber)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+       "digitalmodel.hydrodynamics.diffraction.long_wave_limits.wavenumber"
+      ]
+     },
+     "worked_example": {
+      "prompt": "What are the wavelength and phase speed of a 10 s wave in 20 m of water? How far off is the deep-water wavelength at that depth?",
+      "arguments": {
+       "period_s": 10,
+       "water_depth_m": 20
+      },
+      "result": {
+       "wave_number_rad_per_m": 0.05183725263394577,
+       "wavelength_m": 121.20984403916933,
+       "phase_speed_m_s": 12.120984403916932,
+       "angular_frequency_rad_s": 0.6283185307179586,
+       "kh": 1.0367450526789155,
+       "depth_to_wavelength": 0.16500309985991682,
+       "deep_water_wavelength_m": 156.07768226721353,
+       "wavelength_to_deep_water_wavelength": 0.7765994617452829,
+       "wavelength_to_shallow_water_wavelength": 0.865491001345697,
+       "depth_regime": "intermediate"
+      },
+      "warnings": [
+       "The depth is not deep water (h/L is at most 1/2). Use wavelength_m, not deep_water_wavelength_m."
+      ],
+      "method_references": [
+       "Linear (Airy) wave theory, dispersion relation ω² = g k tanh(k h) (digitalmodel wavenumber)"
+      ]
+     },
+     "server_version": "1.0.0"
+    },
+    "warnings": [],
+    "references": [
+     "mcp-server/catalogue.json (Deckhand tool catalogue of this release)"
+    ]
+   }
+  },
+  {
+   "label": "pipe_burst (a tool with optional inputs)",
+   "arguments": {
+    "tool": "pipe_burst"
+   },
+   "outcome": {
+    "result": {
+     "tool": "pipe_burst",
+     "entry": {
+      "name": "pipe_burst",
+      "title": "Pipe burst pressure (API RP 1111)",
+      "domain": "subsea",
+      "purpose": "API RP 1111 (2009) §4.3.1 unfactored burst pressure (MPa). Ask for factor, net pressure and type together. No defaults.",
+      "inputs": [
+       {
+        "name": "outside_diameter_m",
+        "type": "number",
+        "unit": "m",
+        "required": true,
+        "description": "[m]"
+       },
+       {
+        "name": "wall_thickness_m",
+        "type": "number",
+        "unit": "m",
+        "required": true,
+        "description": "t < D/2 [m]"
+       },
+       {
+        "name": "smys_mpa",
+        "type": "number",
+        "unit": "MPa",
+        "required": true,
+        "description": "[MPa]"
+       },
+       {
+        "name": "smts_mpa",
+        "type": "number",
+        "unit": "MPa",
+        "required": true,
+        "description": "≥ SMYS [MPa]"
+       },
+       {
+        "name": "burst_design_factor",
+        "type": "number",
+        "unit": "dimensionless",
+        "required": false,
+        "description": "Test factor before reductions (pipeline 0.90, riser 0.75) [dimensionless]"
+       },
+       {
+        "name": "net_internal_pressure_mpa",
+        "type": "number",
+        "unit": "MPa",
+        "required": false,
+        "description": "Internal − external [MPa]"
+       },
+       {
+        "name": "pressure_type",
+        "type": "enum",
+        "unit": null,
+        "required": false,
+        "values": [
+         "hydrostatic_test",
+         "design_pressure",
+         "incidental_pressure"
+        ],
+        "description": "Factored burst × 1 test, 0.80 design, 0.90 incidental"
+       }
+      ],
+      "method_references": [
+       "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel api_burst_pressure)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+       "digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure",
+       "digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_internal_pressure_check"
+      ]
+     },
+     "worked_example": {
+      "prompt": "Using AceEngineer, estimate the burst pressure in MPa for a steel pipe with an outside diameter of 0.46875 m, a wall thickness of 0.03125 m, SMYS of 448.16 MPa and SMTS of 530.9 MPa. Which formula applies at D/t = 15?",
+      "arguments": {
+       "outside_diameter_m": 0.46875,
+       "wall_thickness_m": 0.03125,
+       "smys_mpa": 448.16,
+       "smts_mpa": 530.9
+      },
+      "result": {
+       "burst_pressure_mpa": 63.046940388676894,
+       "d_over_t": 15,
+       "form": "thick_wall"
+      },
+      "warnings": [],
+      "method_references": [
+       "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel api_burst_pressure)"
+      ]
+     },
+     "server_version": "1.0.0"
+    },
+    "warnings": [],
+    "references": [
+     "mcp-server/catalogue.json (Deckhand tool catalogue of this release)"
+    ]
+   }
+  },
+  {
+   "label": "A name that is not a tool",
+   "arguments": {
+    "tool": "pipe_bursting"
+   },
+   "refused": "Input refused. tool: no Deckhand tool named pipe_bursting; call find_tool with the job to get a tool name. Correct the inputs named above and call again."
+  }
+ ]
+}

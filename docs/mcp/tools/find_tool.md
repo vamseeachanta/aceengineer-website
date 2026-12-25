@@ -24,7 +24,7 @@ Result:
       "rank": 1,
       "tool": "pipe_burst",
       "title": "Pipe burst pressure (API RP 1111)",
-      "score": 24.055,
+      "score": 24.357,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -68,7 +68,7 @@ Result:
       "rank": 2,
       "tool": "pipe_pressure_containment_dnv",
       "title": "Pipe pressure containment (DNV-ST-F101)",
-      "score": 20.325,
+      "score": 20.594,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -127,7 +127,7 @@ Result:
       "rank": 3,
       "tool": "pipe_combined_loading",
       "title": "Pipe combined pressure and tension check (API RP 1111)",
-      "score": 15.6,
+      "score": 15.813,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -173,7 +173,7 @@ Result:
       "reason": "Matched burst (method), pressure (title), pipeline as pipe (name)."
     }
   ],
-  "catalogue_tools": 63,
+  "catalogue_tools": 65,
   "server_version": "1.0.0"
 }
 ```

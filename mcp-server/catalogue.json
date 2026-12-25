@@ -4172,6 +4172,27 @@
       ]
     },
     {
+      "name": "tool_details",
+      "title": "Details of one Deckhand tool",
+      "domain": "deckhand",
+      "purpose": "Catalogue entry of one Deckhand tool (domain, purpose, inputs with units, methods, status) and one worked example. Read-only; calculates nothing new.",
+      "inputs": [
+        {
+          "name": "tool",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "Deckhand tool name, for example pipe_burst (find_tool gives names for a job)"
+        }
+      ],
+      "method_references": [
+        "mcp-server/catalogue.json (Deckhand tool catalogue of this release)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": []
+    },
+    {
       "name": "towline_load",
       "title": "Required towline breaking load (DNV-ST-N001)",
       "domain": "marine_operations",

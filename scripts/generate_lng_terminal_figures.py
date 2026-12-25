@@ -11,6 +11,9 @@ Inputs live in ``assets/articles/lng-export-terminals-megaproject-cost-and-const
   (``python -m worldenergydata.cost.lng_trade``).
 * ``lng_export_economics.json``: written by digitalmodel
   (``python -m digitalmodel.economics.lng_export_economics``).
+* ``lng_train_sizes.csv``: capacity, trains, concept and FID year of every project in
+  worldenergydata's ``megaprojects_lng_export_terminals.csv`` at commit 91b2b036 (source 90),
+  read by the Part 7 tests for Table 6 and Figure 4.
 * ``land_world_110m.json`` and ``land_gulf_50m.json``: simplified Natural Earth
   land (public domain), made by ``--land-source`` from the Natural Earth GeoJSON.
 

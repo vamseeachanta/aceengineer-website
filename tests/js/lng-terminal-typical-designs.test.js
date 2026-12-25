@@ -53,17 +53,85 @@ test('Table 5 area per mtpa and hectares follow from acres and capacity', () => 
   }
 });
 
+// Source 90: worldenergydata megaprojects_lng_export_terminals.csv at 91b2b036, the project table of the whole series.
+const series = (() => {
+  const [head, ...lines] = fs.readFileSync(path.join(root,
+    'assets/articles/lng-export-terminals-megaproject-cost-and-constraints/data/lng_train_sizes.csv'), 'utf8').trim().split('\n');
+  const keys = head.split(',');
+  return lines.map(line => Object.fromEntries(line.split(',').map((v, i) => [keys[i], v])));
+})();
+const perTrain = (cap, trains) => (cap / trains).toFixed(2).replace(/\.?0+$/, '');
+const median = xs => { const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const phases = () => {
+  const out = { large: [], small: [], float: [] };
+  for (const r of series.filter(r => r.CAPACITY_MTPA !== '' && r.TRAINS !== '')) {
+    if (!/^[1-9]\d*$/.test(r.TRAINS)) throw new Error(`not a train count: "${r.TRAINS}"`);
+    const cap = num(r.CAPACITY_MTPA), trains = Number(r.TRAINS), v = cap / trains;
+    const group = /^(floating|nearshore)$/.test(r.CONCEPT) ? 'float' : v >= 3 ? 'large' : 'small';
+    out[group].push({ ...r, v });
+  }
+  for (const g of Object.values(out)) g.sort((a, b) => b.v - a.v || (a.LNG_PROJECT < b.LNG_PROJECT ? -1 : 1));
+  return out;
+};
+
+test('Table 6 lists every phase of the series project table (source 90) that has a capacity and a train count', () => {
+  expect(series).toHaveLength(66);
+  const g = phases();
+  const expected = [...g.large, ...g.small, ...g.float].map(r => [r.LNG_PROJECT, r.COUNTRY, r.CAPACITY_MTPA, r.TRAINS,
+    perTrain(num(r.CAPACITY_MTPA), Number(r.TRAINS)), `${r.FID_YEAR || 'n/a'}, ${r.DEVELOPMENT_TYPE || 'n/a'}`]);
+  expect(expected).toHaveLength(55);
+  expect(rows('table-6')).toEqual(expected);
+  const heads = Array.from(article.querySelectorAll('#table-6 tr.grp'), tr => tr.textContent.trim());
+  expect(heads).toEqual([`Onshore, large trains (${g.large.length})`, `Onshore, midscale and small trains (${g.small.length})`,
+    `Floating and nearshore (${g.float.length})`]);
+  const cameron = series.find(r => r.LNG_PROJECT_ID === 'cameron_lng_t1_3');
+  expect(rows('table-6').find(r => r[0] === cameron.LNG_PROJECT).slice(2, 5)).toEqual(['13.5', '3', '4.5']);
+});
+
 test('Figure 4 plots one dot per Table 6 phase with the same train size', () => {
   const table = rows('table-6');
   const dots = Array.from(article.querySelectorAll('#figure-4 .pt title'), t => t.textContent);
-  expect(table.length).toBe(31);
   expect(dots.length).toBe(table.length);
-  for (const [name, , cap, trains, perTrain] of table) {
-    expect((num(cap) / num(trains)).toFixed(2).replace(/\.?0+$/, '')).toBe(perTrain);
-    expect(dots.some(t => t.startsWith(name + ',') && t.includes(`${perTrain} mtpa per train`))).toBe(true);
+  for (const [name, country, cap, trains, size] of table) {
+    expect(perTrain(num(cap), num(trains))).toBe(size);
+    const unit = trains === '1' ? '1 train' : `${trains} trains`;
+    expect(dots).toContain(`${name}, ${country}: ${cap} mtpa in ${unit}, ${size} mtpa per train`);
   }
-  const large = table.filter(r => num(r[4]) >= 3 && !/FLNG|Arctic|Tortue/.test(r[0])).length;
-  expect(large).toBe(25);
+  const caption = article.querySelector('#figure-4 figcaption').textContent;
+  expect(caption).toContain(`Capacity per train by build concept, ${table.length} project phases`);
+  const unplotted = series.filter(r => r.CAPACITY_MTPA === '' || r.TRAINS === '').length;
+  expect(caption).toContain(`The ${unplotted} projects with no train count in the table are not plotted.`);
+  const t = id => series.find(r => r.LNG_PROJECT_ID === id).TRAINS;
+  expect(caption).toContain(`Calcasieu Pass (${t('calcasieu_pass')} trains), Plaquemines (${t('plaquemines_p1')} and ${t('plaquemines_p2')})`
+    + ` and CP2 (${t('cp2_lng_p1')} and ${t('cp2_lng_p2')}) are plotted`);
+  expect(caption).not.toMatch(/leaves their train counts blank/);
+});
+
+test('the summary, Table 1 and Section 9 state the large-train count, range and median of source 90', () => {
+  const g = phases();
+  const all = g.large.length + g.small.length + g.float.length;
+  const vs = g.large.map(r => r.v);
+  const lo = String(Math.min(...vs)), hi = String(Math.max(...vs)), med = median(vs).toFixed(1);
+  expect([g.large.length, all, lo, hi, med]).toEqual([38, 55, '3.25', '8', '5.2']);
+  const summary = article.querySelector('#summary').parentElement.textContent;
+  expect(summary).toContain(`In the series' project table, ${g.large.length} of the ${all} phases with both a capacity and a train count`
+    + ` use onshore trains of ${lo} to ${hi} mtpa. The median is ${med} mtpa`);
+  const row = rows('table-1').find(r => r[0] === 'Train size, large onshore');
+  expect(row[1]).toBe(`${lo} to ${hi} mtpa; median ${med} mtpa (${g.large.length} phases)`);
+  expect(row[3]).toBe('[90]');
+  const s9 = article.querySelector('#s9').parentElement.textContent;
+  expect(s9).toContain(`Onshore trains of ${lo} to ${hi} mtpa make up ${g.large.length} of the ${all} phases in Table 6.`);
+  expect(article.textContent).not.toMatch(/25 of the 31|31 project phases|median 4\.5/);
+});
+
+test('the nitrogen-expander 30% figure cites the listed Linde paper', () => {
+  const row = rows('table-2').find(r => r[0] === 'Nitrogen expander');
+  expect(row[1]).toContain('about 30% more power');
+  expect(row[3]).toContain('[135]');
+  const ref = doc(read('dist', appendixD)).querySelector('#ref-135').textContent;
+  expect(ref).toMatch(/Small-scale LNG: what refrigeration technology is the best\?.*March 2014/);
+  expect(ref).toContain('https://www.digitalrefining.com/article/1000909/139');
+  expect(article.textContent).not.toMatch(/7238b93|curated table, 38 phases/);
 });
 
 test('Section 3 states the carrier loads that Table 3 gives for a 174,000 m3 carrier', () => {

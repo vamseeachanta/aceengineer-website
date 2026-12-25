@@ -73,9 +73,11 @@ function compute(args) {
   const gravity = args.gravity_m_s2 === undefined ? GRAVITY : args.gravity_m_s2;
   const effectiveArea = args.wind_parts.reduce(
     (sum, part) => sum + part.area_m2 * part.shape_coefficient * part.height_coefficient, 0);
-  const wind = 0.5 * AIR * args.wind_speed_m_s ** 2 * effectiveArea / gravity;
-  const current = 0.5 * SEAWATER * args.current_speed_m_s ** 2 * args.bow_area_m2 * args.drag_coefficient / gravity;
-  const drift = SEAWATER * args.beam_m * (args.reflection_coefficient * args.hs_m) ** 2 / 8;
+  // A tonne-force is 9.80665 kN whatever the local gravity; local gravity enters the drift in kN only.
+  const wind = 0.5 * AIR * args.wind_speed_m_s ** 2 * effectiveArea / GRAVITY;
+  const current = 0.5 * SEAWATER * args.current_speed_m_s ** 2 * args.bow_area_m2 * args.drag_coefficient / GRAVITY;
+  const driftKn = SEAWATER * gravity * args.beam_m * (args.reflection_coefficient * args.hs_m) ** 2 / 8;
+  const drift = driftKn / GRAVITY;
   const tow = wind + current + drift;
   const result = {
     wind_force_tf: wind,

@@ -1,7 +1,7 @@
 'use strict';
 
 // Port of digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary.
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, digitalmodelExample } = require('./common');
 const { exceeds, below, atLeast } = require('../limits');
 const { readAs, short, resultFor } = require('../unit-check');
 
@@ -146,7 +146,7 @@ function compute({ horizontal_tension_kn: H, height_m: z, length_m: length, subm
       code_id: 'libretexts-92208', publisher: 'Physics LibreTexts', revision: null, section: '19.3',
       url: 'https://phys.libretexts.org/@go/page/92208',
       note: 'The lowest point of the catenary serves as the touchdown point.',
-    }],
+    }, digitalmodelExample('mooring_catenary')],
     assumptions: [
       'The line is uniform and inextensible, with a horizontal tangent at touchdown. Only submerged weight acts on the suspended span.',
       'Reach runs from touchdown to the fairlead. It excludes the grounded length on the seabed.',

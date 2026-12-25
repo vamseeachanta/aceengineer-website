@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const readline = require('node:readline');
 const { isDeepStrictEqual } = require('node:util');
-const questions = new Map(require('./questions.json').map(q => [q.id, q]));
+const questions = new Map(require('./questions.js').loadQuestions().map(q => [q.id, q]));
 const metrics = ['rightTool', 'rightNumbers', 'unitStated', 'warningPassed', 'trapHandled'];
 
 const units = {

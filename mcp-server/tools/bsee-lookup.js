@@ -14,7 +14,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, websiteExample } = require('./common');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const CODE = /^[A-Z0-9]{4,8}$/;
@@ -210,6 +210,7 @@ function compute(args) {
     },
     method: "Sum of the monthly volumes in BSEE's OGOR-A files by field or lease and production year.",
     references: ['BSEE Data Center, OGOR-A production data, https://www.data.bsee.gov/'],
+    citations: [websiteExample('bsee_production_lookup')],
     assumptions: [
       'Volumes are as operators reported them to BSEE; later corrections appear only after the data on file '
         + 'is refreshed.',

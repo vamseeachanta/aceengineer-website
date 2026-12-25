@@ -1,6 +1,6 @@
-# Run the MCP server locally
+# Run Deckhand locally
 
-Local mode runs the public AceEngineer MCP tools on your computer over standard input and output (MCP stdio transport). It uses the same tool handler as the [public endpoint](https://www.aceengineer.com/api/mcp) (`createHandler` in `mcp-server/server.js`). There is no separate hosted service for local users.
+Local mode runs the public Deckhand tools on your computer over standard input and output (MCP stdio transport). It uses the same tool handler as the [public endpoint](https://www.aceengineer.com/api/mcp) (`createHandler` in `mcp-server/server.js`). There is no separate hosted service for local users.
 
 The server process opens no network connection, starts no other process and keeps no log of inputs or results. Check how your AI client handles data before giving it confidential inputs.
 

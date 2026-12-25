@@ -1,8 +1,8 @@
 {
   "name": "aceengineer",
-  "displayName": "AceEngineer engineering tools",
+  "displayName": "Deckhand",
   "version": "1.0.0",
-  "description": "Connects Claude Code to https://www.aceengineer.com/api/mcp for read-only offshore, pipeline, mooring, fatigue, cost and production screening tools. Each result states its method, references and validity range. The current tool list is at https://www.aceengineer.com/mcp/.",
+  "description": "Deckhand connects Claude Code to https://www.aceengineer.com/api/mcp for read-only offshore, pipeline, mooring, fatigue, cost and production screening. Each result states its method, references and validity range. See https://www.aceengineer.com/mcp/ for the tool list.",
   "author": {
     "name": "AceEngineer",
     "url": "https://www.aceengineer.com/"
@@ -18,5 +18,8 @@
     "bsee",
     "mcp"
   ],
+  "documentationUrl": "https://www.aceengineer.com/mcp/#add",
+  "supportUrl": "https://www.aceengineer.com/mcp/#support",
+  "termsOfServiceUrl": "https://www.aceengineer.com/mcp/terms/",
   "privacyPolicyUrl": "https://www.aceengineer.com/mcp/#privacy"
 }

@@ -270,20 +270,20 @@ rootPath: "../"
 <li>If the anemometer stood at 5 m for the whole record, the factor would be 1.61. The blade lift would gain 0.4 to 1.1 workable days a month. The 13 m/s turbine campaign from November would take a median 106 days instead of 114, with a wait cost of USD 16.9 million instead of 19.1; from June, 59 days and USD 2.8 million.</li>
 <li>4.1 m for every year is therefore the conservative case, and the figures below use it.</li>
 </ul></li>
-<li><strong>The tool.</strong> <code>digitalmodel</code> <code>weather_window/workflow.py</code>: <code>assess_weather_window</code> returns workability, window statistics and the number of windows long enough for the job; <code>window_lengths_hours</code> returns every window. A run counts while the value is at or below the limit.</li>
+<li><strong>The tool.</strong> <code>digitalmodel</code> <code>weather_window/workflow.py</code>: <code>assess_weather_window</code> returns workability (<code>workability_pct</code>, the share of hours inside windows long enough for the job), the share of calm hours (<code>calm_hours_pct</code>, every hour within the limit), window statistics and the number of windows long enough for the job; <code>window_lengths_hours</code> returns every window. A run counts while the value is at or below the limit.</li>
 <li><strong>The call,</strong> for January 2022 and a 12-hour monopile installation at Hs 2.0 m:
 <pre><code>from digitalmodel.weather_window.workflow import assess_weather_window, window_lengths_hours
 hs = [...]   # 744 hourly Hs values, NDBC 44025, January 2022 (m)
 r = assess_weather_window(hs, hs_limit=2.0, required_duration_hours=12, time_step_hours=1.0)
-r["workability_pct"], r["longest_window_hours"], r["num_windows"], r["num_viable_windows"]
-# 72.7, 119.0, 19, 13
+r["calm_hours_pct"], r["workability_pct"], r["longest_window_hours"], r["num_windows"], r["num_viable_windows"]
+# 72.7, 69.6, 119.0, 19, 13
 w = window_lengths_hours(hs, 2.0, 1.0)
 sum(x for x in w if x &gt;= 12), sum(int(x // 12) for x in w)    # 518.0 hours, 36 piles back to back</code></pre></li>
 <li><strong>Two limits at once.</strong> For wind, or for wave and wind together, the call takes a utilisation series, max(Hs / Hs limit, wind / wind limit), with a limit of 1.0. The function counts runs of any series, so the window logic is unchanged.</li>
 <li><strong>Without Python.</strong> The public read-only MCP server has <code>weather_window</code>, which takes up to 300 points: a month of 3-hourly values fits. Its <code>scatter_workability</code> tool works from a wave scatter table instead of a time series (<a href="#s4">Section 4</a>).
 <ul>
-<li><code>weather_window</code> finds the same windows, but its <code>workability_pct</code> counts only the hours inside windows long enough for the job, the measure of <a href="#table-2">Table 2</a>. <code>assess_weather_window</code> counts every hour within the limit.</li>
-<li>On the hourly January 2022 series the two give 69.6% (518 of 744 hours) and 72.7%.</li>
+<li><code>weather_window</code> finds the same windows. Its <code>workability_pct</code>, like that of <code>assess_weather_window</code>, counts only the hours inside windows long enough for the job, the measure of <a href="#table-2">Table 2</a>.</li>
+<li>On the hourly January 2022 series both give 69.6% (518 of 744 hours); the share of calm hours, <code>calm_hours_pct</code>, is 72.7% (541 of 744 hours).</li>
 </ul></li>
 </ul>
 </section>
@@ -435,7 +435,7 @@ Mean over the month-years with at least 90% of hours recorded, for Hs in the wav
 <figure id="figure-2">
 <div class="fig-scroll"><svg class="chart" viewBox="0 0 760 380" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
 <title id="f2-t">Figure 2. Hourly Hs at NDBC buoy 44025 in January 2022, with the windows long enough for a 12-hour monopile installation</title>
-<desc id="f2-d">Line chart of hourly significant wave height for the 744 hours of January 2022, between 0.42 m and 5.72 m. A dashed line marks the 2.0 m limit. Shaded bands mark the 13 unbroken runs at or below 2.0 m that last at least 12 hours. Workability is 72.7% of hours; 518 hours, about 21.6 days, lie inside windows of 12 hours or more; the longest window is 119 hours.</desc>
+<desc id="f2-d">Line chart of hourly significant wave height for the 744 hours of January 2022, between 0.42 m and 5.72 m. A dashed line marks the 2.0 m limit. Shaded bands mark the 13 unbroken runs at or below 2.0 m that last at least 12 hours. 72.7% of hours are calm; 518 hours (69.6% workability), about 21.6 days, lie inside windows of 12 hours or more; the longest window is 119 hours.</desc>
 <rect class="c-bg" width="760" height="380"/>
 <g class="pt"><title>Window from hour 0 for 41 h</title><rect class="win" x="70.0" y="50" width="36.9" height="270"/></g>
 <g class="pt"><title>Window from hour 47 for 21 h</title><rect class="win" x="112.3" y="50" width="18.9" height="270"/></g>
@@ -472,7 +472,7 @@ Mean over the month-years with at least 90% of hours recorded, for Hs in the wav
 <rect class="win" x="20" y="14" width="22" height="12"/><text class="c-ink" x="48" y="25">Window of 12 h or more within 2.0 m</text><line class="hsl" x1="330" x2="354" y1="20" y2="20"/><text class="c-ink" x="360" y="25">Hourly Hs</text>
 </svg></div>
 <figcaption><p class="fig-title">Figure 2. Hourly Hs at NDBC buoy 44025 in January 2022, with the windows long enough for a 12-hour monopile installation</p>
-Hourly mean of the buoy's wave records; one value above the plot range (5.72 m) is clipped at 6 m. <code>assess_weather_window</code> gives 72.7% workability, 19 windows, 13 of them at least 12 hours long, and a longest window of 119 hours. Data <a href="#ref-3">[3]</a>.</figcaption>
+Hourly mean of the buoy's wave records; the highest value, 5.72 m, lies inside the plot range. <code>assess_weather_window</code> gives 72.7% calm hours, 69.6% workability (hours in windows of 12 hours or more), 19 windows, 13 of them at least 12 hours long, and a longest window of 119 hours. Data <a href="#ref-3">[3]</a>.</figcaption>
 </figure>
 
 </section>
@@ -842,7 +842,7 @@ Each box takes the output of the one before it. The notes below give the two sen
 <p class="tnote"><code>nb_hours_below_threshold</code> multiplies the count by the mean time step of the index. It needs a regular hourly index with gaps kept as missing values: with the gap rows dropped, it returned 89.2% below 2.0 m instead of 85.6%.</p>
 </div>
 
-<p><strong>Related.</strong> The earlier article <a href="mudmat-installation-weather-windows.html">Mudmat installation weather windows, forecast triggers and vessel standby</a> works the same chain for a subsea lift, with forecast triggers and a twelve-month downtime review. The evaluation of <code>metocean-stats</code> against the open <code>digitalmodel</code> extreme value and weather window code is public as an open pull request <a href="#ref-15">[15]</a>.</p>
+<p><strong>Related.</strong> The earlier article <a href="mudmat-installation-weather-windows.html">Mudmat installation weather windows, forecast triggers and vessel standby</a> works the same chain for a subsea lift, with forecast triggers and a twelve-month downtime review. The evaluation of <code>metocean-stats</code> against the open <code>digitalmodel</code> extreme value and weather window code is public as a pull request, merged on 17 December 2026 <a href="#ref-15">[15]</a>.</p>
 </section>
 
 <section aria-labelledby="s7">
@@ -852,7 +852,7 @@ Each box takes the output of the one before it. The notes below give the two sen
 <caption>Table 7. What a wind installation weather study needs, and what the open tools do</caption>
 <thead><tr><th scope="col" class="t">Need</th><th scope="col" class="t">Open tool</th><th scope="col" class="t">Status</th></tr></thead>
 <tbody>
-<tr><td class="t">Workability and windows from a record</td><td class="t"><code>assess_weather_window</code>, <code>window_lengths_hours</code>; MCP <code>weather_window</code></td><td class="t">Used here. One limit per call; several limits through a utilisation series. The MCP tool reports workability as hours in long enough windows only</td></tr>
+<tr><td class="t">Workability and windows from a record</td><td class="t"><code>assess_weather_window</code>, <code>window_lengths_hours</code>; MCP <code>weather_window</code></td><td class="t">Used here. One limit per call; several limits through a utilisation series. Both report workability as hours in long enough windows only; <code>assess_weather_window</code> also returns the share of calm hours</td></tr>
 <tr><td class="t">Workability from a scatter table</td><td class="t">MCP <code>scatter_workability</code>; <code>weather_window_operability</code></td><td class="t">Gives the share of hours only, not windows</td></tr>
 <tr><td class="t">The Hs limit of a floating installer against Tp</td><td class="t"><code>marine_ops/operation_envelope.py</code>: limiting Hs at each peak period from a vessel's motion response, with an operational factor</td><td class="t">Not run: it needs the installation vessel's response amplitude operators, and none were found in public. Its motion criteria are labelled unverified screening values</td></tr>
 <tr><td class="t">Crane tip and pile gripper motion, blade root alignment</td><td class="t">None</td><td class="t">Needs lift geometry and a coupled vessel and pile or blade model</td></tr>
@@ -903,7 +903,7 @@ Each box takes the output of the one before it. The notes below give the two sen
 
 <section aria-labelledby="references">
 <h2 id="references">References</h2>
-<p class="small">All web pages accessed 16 December 2026 unless stated. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/weather_window/workflow.py</code>, as of 16 December 2026, checked against <code>metocean-stats</code> 1.3.0 <a href="#ref-13">[13]</a>. The hindcast comparison uses <a href="#ref-14">[14]</a>.</p>
+<p class="small">All web pages accessed 16 December 2026 unless stated. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/weather_window/workflow.py</code>, as of 16 December 2026; the Section 2 call was rerun on the library of 25 December 2026, which returns <code>calm_hours_pct</code>, checked against <code>metocean-stats</code> 1.3.0 <a href="#ref-13">[13]</a>. The hindcast comparison uses <a href="#ref-14">[14]</a>.</p>
 <ol class="refs">
 <li id="ref-1">NOAA National Data Buoy Center (NDBC), "Station 44025 (LLNR 830): Long Island, 30 NM south of Islip, NY", station page. <a href="https://www.ndbc.noaa.gov/station_page.php?station=44025">https://www.ndbc.noaa.gov/station_page.php?station=44025</a>. Accessed 16 December 2026.</li>
 <li id="ref-2">NOAA NDBC, "Measurement descriptions and units". <a href="https://www.ndbc.noaa.gov/faq/measdes.shtml">https://www.ndbc.noaa.gov/faq/measdes.shtml</a>. Accessed 16 December 2026.</li>
@@ -919,7 +919,7 @@ Each box takes the output of the one before it. The notes below give the two sen
 <li id="ref-12">T. Stehly, P. Duffy and D. Mulas Hernando, <em>Cost of Wind Energy Review: 2024 Edition</em>, NREL/PR-5000-91775, National Renewable Energy Laboratory, 26 November 2024, fixed-bottom reference project (600 MW, 50 turbines; installation USD 830 per kW, 2023 USD). <a href="https://www.osti.gov/servlets/purl/2479271">https://www.osti.gov/servlets/purl/2479271</a>. Accessed 15 December 2026.</li>
 <li id="ref-13">Norwegian Meteorological Institute (MET Norway), <code>metocean-stats</code>, open-source Python library for metocean statistics, version 1.3.0 (released 3 November 2026), MIT licence; <code>WeatherWindow</code>, <code>calculate_scatter</code>, <code>nb_hours_below_threshold</code> and <code>return_levels_annual_max</code>. Source: <a href="https://github.com/MET-OM/metocean-stats">https://github.com/MET-OM/metocean-stats</a>; release: <a href="https://pypi.org/project/metocean-stats/1.3.0/">https://pypi.org/project/metocean-stats/1.3.0/</a>. Accessed 16 December 2026.</li>
 <li id="ref-14">NOAA NCEP Environmental Modeling Center, WAVEWATCH III production hindcast archive, <code>multi_1</code> (GFS analysis winds), point output for station 44025, monthly files January 2014 to May 2019: hourly Hs, peak period and 10 m wind. Archive and file description: <a href="https://polar.ncep.noaa.gov/waves/hindcasts/multi_1/">https://polar.ncep.noaa.gov/waves/hindcasts/multi_1/</a>, <a href="https://polar.ncep.noaa.gov/waves/hindcasts/multi_1/README.txt">README.txt</a>. Accessed 16 December 2026.</li>
-<li id="ref-15"><code>digitalmodel</code> repository, pull request 4734, evaluation of MET Norway <code>metocean-stats</code> against the <code>digitalmodel</code> extreme value and weather window code (open, not merged when accessed). <a href="https://github.com/vamseeachanta/digitalmodel/pull/4734">https://github.com/vamseeachanta/digitalmodel/pull/4734</a>. Accessed 16 December 2026.</li>
+<li id="ref-15"><code>digitalmodel</code> repository, pull request 4734, evaluation of MET Norway <code>metocean-stats</code> against the <code>digitalmodel</code> extreme value and weather window code (merged 17 December 2026). <a href="https://github.com/vamseeachanta/digitalmodel/pull/4734">https://github.com/vamseeachanta/digitalmodel/pull/4734</a>. Accessed 16 December 2026.</li>
 <li id="ref-16"><code>worldenergydata</code> repository, "Open metocean observations and source register". <a href="https://github.com/vamseeachanta/worldenergydata/blob/main/docs/data-sources/metocean-open-observations.html">https://github.com/vamseeachanta/worldenergydata/blob/main/docs/data-sources/metocean-open-observations.html</a>. Accessed 16 December 2026.</li>
 </ol>
 </section>

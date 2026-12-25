@@ -431,6 +431,23 @@ test('offshore wind series pages link only to built pages and carry no review no
   }
 });
 
+// digitalmodel #5011 (19 Dec 2026): assess_weather_window()["workability_pct"] counts only hours in
+// windows at least the job long; calm_hours_pct counts every hour within the limit. January 2022 at
+// Hs 2.0 m, 12 h job, 744 hours: 541 calm hours = 72.7%, 518 hours in usable windows = 69.6%.
+test('weather windows article prints the current digitalmodel workability result', () => {
+  const doc = documents.get('blog/installation-weather-windows-for-offshore-wind-farms.html');
+  const code = Array.from(doc.querySelectorAll('pre code'), node => node.textContent).join('\n');
+  expect(code).toContain('r["calm_hours_pct"], r["workability_pct"]');
+  expect(code).toContain(`# ${(100 * 541 / 744).toFixed(1)}, ${(100 * 518 / 744).toFixed(1)}, 119.0, 19, 13`);
+  const text = doc.body.textContent.replace(/\s+/g, ' ');
+  expect(text).toContain('both give 69.6% (518 of 744 hours)');
+  for (const stale of ['counts every hour within the limit.', 'gives 72.7% workability',
+    'The MCP tool reports workability as hours in long enough windows only', 'is clipped at 6 m',
+    'open, not merged']) {
+    expect(text).not.toContain(stale);
+  }
+});
+
 test('every built page has a nonempty meta description', () => {
   const missing = pages.filter(page => !documents.get(page).querySelector('meta[name="description"]')?.content.trim());
   expect(missing).toEqual([]);

@@ -4530,6 +4530,120 @@
       ]
     },
     {
+      "name": "static_dynamic_joint_rotation",
+      "title": "Non-linear riser flex joint: pseudo-static and dynamic rotation and moment",
+      "domain": "riser",
+      "purpose": "Flex joint stiffness table: corrected rotations; series-spring correction, pre-run.",
+      "inputs": [
+        {
+          "name": "od_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "wt_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "wt_top_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "l1_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "l_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "taper_k_per_m",
+          "type": "number",
+          "unit": "1/m",
+          "required": true,
+          "description": "[1/m]"
+        },
+        {
+          "name": "e_gpa",
+          "type": "number",
+          "unit": "GPa",
+          "required": true,
+          "description": "[GPa]"
+        },
+        {
+          "name": "tension_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "[kN]"
+        },
+        {
+          "name": "k_0_knm_deg",
+          "type": "number",
+          "unit": "kN.m/deg",
+          "required": true,
+          "description": "[kN.m/deg]"
+        },
+        {
+          "name": "theta_s_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": true,
+          "description": "[deg]"
+        },
+        {
+          "name": "theta_d_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": true,
+          "description": "[deg]"
+        },
+        {
+          "name": "table_deg",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "table_knm_deg",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "k_pre_knm_deg",
+          "type": "number",
+          "unit": "kN.m/deg",
+          "required": false,
+          "description": "[kN.m/deg]"
+        }
+      ],
+      "method_references": [
+        "Series-spring correction (1 + k_0/K)/(1 + k/K): attributed by the source workbook to a design manual that is not public; not established",
+        "Semi-infinite beam under axial tension, K = sqrt(E I T): beam-column theory (for example Timoshenko, Strength of Materials); edition and section not established",
+        "digitalmodel riser.flex_joint_profile (#7829): workbook port, non-linear golden cases 4 and 5 reproduced to 1e-6"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.riser.flex_joint_profile.static_dynamic_joint_rotation"
+      ]
+    },
+    {
       "name": "stress_joint_profile",
       "title": "Flexible-joint and stress-joint moment profile below a riser hang-off",
       "domain": "riser",

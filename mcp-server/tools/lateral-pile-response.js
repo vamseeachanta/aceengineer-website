@@ -332,7 +332,7 @@ const unitChecks = [
   },
 ];
 
-// Invented inputs: the soft-clay base case of digitalmodel tests/geotechnical/test_lateral_pile_cases_7317.py.
+// Invented inputs: the soft-clay base case of digitalmodel test test_lateral_pile_cases_7317.py.
 const EXAMPLE = {
   embedded_length_m: 30,
   diameter_m: 1,

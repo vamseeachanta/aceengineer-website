@@ -210,7 +210,7 @@
     "warnings": [],
     "references": [
      "scripts/mcp/build-deckhand-status.js (snapshot builder)",
-     "tests/parity/ (parity cases per tool)"
+     "scripts/mcp-parity/cases/ (parity cases per tool)"
     ]
    }
   },
@@ -398,7 +398,7 @@
     "warnings": [],
     "references": [
      "scripts/mcp/build-deckhand-status.js (snapshot builder)",
-     "tests/parity/ (parity cases per tool)"
+     "scripts/mcp-parity/cases/ (parity cases per tool)"
     ]
    }
   },

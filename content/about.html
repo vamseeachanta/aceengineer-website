@@ -107,23 +107,8 @@
 </script>
 
     <style>
-        .about-hero {
-            background: linear-gradient(135deg, #2d3436 0%, #4a5568 100%);
-            color: white;
-            padding: 80px 0 60px;
-        }
-        .about-hero h1 {
-            font-size: 2.5em;
-            margin-bottom: 20px;
-        }
-        .about-hero .lead {
-            font-size: 1.3em;
-            opacity: 0.9;
-            max-width: 700px;
-            margin: 0 auto;
-        }
         .numbers-section {
-            background: #f8f9fa;
+            background: var(--tint);
             padding: 50px 0;
         }
         .number-box {
@@ -133,45 +118,45 @@
         .number-value {
             font-size: 2.8em;
             font-weight: 700;
-            color: #e95420;
+            color: var(--navy);
         }
         .number-label {
             font-size: 1em;
             font-weight: 600;
-            color: #333;
+            color: var(--ink);
             margin-top: 5px;
         }
         .number-detail {
             font-size: 0.85em;
-            color: #666;
+            color: var(--muted);
             margin-top: 5px;
         }
         .story-section {
             padding: 60px 0;
         }
         .story-section h2 {
-            color: #2c3e50;
+            color: var(--navy);
             margin-bottom: 25px;
         }
-        .story-section p {
+        .story-section > .container > .row > div > p {
             font-size: 1.05em;
             line-height: 1.8;
-            color: #444;
+            color: var(--ink);
         }
         .how-card {
-            background: #f8f9fa;
+            background: var(--tint);
             border-radius: 8px;
             padding: 30px;
             margin-bottom: 20px;
-            border-left: 4px solid #e95420;
+            border-left: 4px solid var(--navy);
         }
         .how-card h4 {
             margin-top: 0;
-            color: #2c3e50;
+            color: var(--navy);
         }
         .serve-card {
             background: white;
-            border: 1px solid #e0e0e0;
+            border: 1px solid var(--hairline);
             border-radius: 8px;
             padding: 25px;
             margin-bottom: 20px;
@@ -182,10 +167,10 @@
         }
         .serve-card h4 {
             margin-top: 0;
-            color: #e95420;
+            color: var(--navy);
         }
         .founder-section {
-            background: #f8f9fa;
+            background: var(--tint);
             padding: 50px 0;
         }
         .standards-list {
@@ -195,7 +180,7 @@
             margin-top: 15px;
         }
         .standard-tag {
-            background: #28a745;
+            background: var(--teal-deep);
             color: white;
             padding: 6px 16px;
             border-radius: 20px;
@@ -204,17 +189,17 @@
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
     <main id="main">
 
     <!-- Hero Section -->
-    <section class="about-hero">
+    <section class="about-hero hero-section">
         <div class="container text-center">
-            <h1>{{ copy.tagline }}</h1>
-            <p class="lead">{{{ copy.firm_lede }}} {{ moduleSummary.outward }} of {{ moduleSummary.modules }} modules pass their cited checks (catalogue run {{ moduleSummary.date }}).</p>
+            <h1 class="hero-title">{{ copy.tagline }}</h1>
+            <p class="lead hero-subtitle">{{{ copy.firm_lede }}} {{ moduleSummary.outward }} of {{ moduleSummary.modules }} modules pass their cited checks (catalogue run {{ moduleSummary.date }}).</p>
         </div>
     </section>
 
@@ -278,12 +263,12 @@
     </section>
 
     <!-- How We Work -->
-    <section style="background: #f8f9fa; padding: 60px 0;">
+    <section class="story-section tinted">
         <div class="container">
             <div class="row">
                 <div class="col-md-8 col-md-offset-2">
-                    <h2 style="color: #2c3e50; margin-bottom: 30px;">How We Work</h2>
-                    <p style="font-size: 1.1em; color: #444; margin-bottom: 30px;">
+                    <h2>How We Work</h2>
+                    <p class="lead">
                         {{ copy.service_model }}
                     </p>
 
@@ -311,7 +296,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-10 col-md-offset-1">
-                    <h2 style="color: #2c3e50; margin-bottom: 30px; text-align: center;">Who We Serve</h2>
+                    <h2 class="text-center">Who We Serve</h2>
 
                     <div class="row">
                         <div class="col-md-4">
@@ -345,15 +330,15 @@
     </section>
 
     <!-- Technology Stack -->
-    <section style="background: #f8f9fa; padding: 60px 0;">
+    <section class="story-section tinted">
         <div class="container">
             <div class="row">
                 <div class="col-md-8 col-md-offset-2">
-                    <h2 style="color: #2c3e50; margin-bottom: 25px;">Technology</h2>
-                    <p style="font-size: 1.05em; line-height: 1.8; color: #444;">
+                    <h2>Technology</h2>
+                    <p>
                         AceEngineer's engineering platform is built on industry-standard tools: OrcaFlex API for marine dynamic analysis, AQWA for hydrodynamics, Python and Polars for high-performance data processing, and open-source computational libraries for reproducible engineering.
                     </p>
-                    <p style="font-size: 1.05em; line-height: 1.8; color: #444;">
+                    <p>
                         The public repositories contain engineering analysis, data processing and reporting workflows. The catalogue distinguishes the checks recorded for each module.
                     </p>
                 </div>
@@ -375,8 +360,8 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-8 col-md-offset-2">
-                    <h2 style="color: #2c3e50; margin-bottom: 25px;">Founder</h2>
-                    <p style="font-size: 1.05em; line-height: 1.8; color: #444;">
+                    <h2>Founder</h2>
+                    <p>
                         <strong>Vamsee Achanta, P.E., Principal Engineer</strong> &mdash; 25+ years of offshore and deepwater engineering experience spanning riser design, mooring systems, fatigue analysis, and structural integrity assessment. Vamsee founded AceEngineer to bridge the gap between engineering expertise and computational automation, turning deep domain knowledge into scalable, repeatable workflows.
                     </p>
                 </div>
@@ -385,7 +370,7 @@
     </section>
 
     <!-- Standards Section -->
-    <section style="background: #2d3436; color: white; padding: 60px 0;">
+    <section class="metrics-section">
         <div class="container">
             <div class="row">
                 <div class="col-md-8 col-md-offset-2 text-center">

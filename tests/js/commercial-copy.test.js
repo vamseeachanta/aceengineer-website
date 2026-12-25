@@ -1,4 +1,6 @@
 /**
+ * @jest-environment ./tests/setup/page-environment.js
+ *
  * commercial-copy.test.js — the site states no prices, no free offers and no turnaround
  * promises (maintainer ruling; a plain "contact us for help" line is the call to action).
  *
@@ -13,7 +15,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { JSDOM } = require('jsdom');
+/* global JSDOM -- supplied by the page environment */
 const { builtPages, SITEMAP_EXCLUDE } = require('../../build');
 
 const distDir = path.join(__dirname, '..', '..', 'dist');

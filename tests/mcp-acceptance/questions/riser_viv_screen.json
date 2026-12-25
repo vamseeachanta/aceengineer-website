@@ -1,0 +1,61 @@
+[
+  {
+    "id": "riser_viv_screen-1",
+    "question": "Screen an invented 1,000 m top-tensioned riser for vortex-induced vibration: pipe OD 0.5334 m, bore 0.4826 m, buoyancy diameter 1.3 m, steel E 207,000 MPa, mass 900 kg/m including contents and added mass, effective tension 4,000 kN, pinned at both ends. The current falls linearly from 1.0 m/s at the top (depth 0 m) to 0 m/s at 1,000 m. Kinematic viscosity 1.19e-6 m2/s, mass ratio 0.7, damping 0.01 of critical, current present 0.05 of the time. Design life 25 years, DFF 10, DNV-RP-C203 curve F1 in seawater with cathodic protection. Check 25 modes and use the long-riser path with a power-in cut-off of 0.1. What is the screening outcome, and what share of the allowable damage does the dominant mode use?",
+    "tools": [
+      "riser_viv_screen"
+    ],
+    "recorded": [
+      {
+        "name": "riser_viv_screen",
+        "arguments": {
+          "length_m": 1000,
+          "od_m": 0.5334,
+          "bore_m": 0.4826,
+          "hydro_diameter_m": 1.3,
+          "youngs_modulus_mpa": 207000,
+          "mass_kg_m": 900,
+          "tension_kn": 4000,
+          "boundary": "pinned_pinned",
+          "current_profile": [
+            {
+              "depth_m": 0,
+              "speed_m_s": 1
+            },
+            {
+              "depth_m": 1000,
+              "speed_m_s": 0
+            }
+          ],
+          "nu_m2_s": 1.19e-06,
+          "mass_ratio": 0.7,
+          "damping": 0.01,
+          "exposure": 0.05,
+          "design_life_years": 25,
+          "dff": 10,
+          "n_modes": 25,
+          "sn_class": "F1",
+          "sn_env": "seawater_cp",
+          "power_in": 0.1
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "riser_viv_screen.result.long_riser.damage_share_of_allowable",
+        "value": 0.018650632347892708,
+        "tolerance": 0.01
+      },
+      {
+        "source": "riser_viv_screen.result.long_riser.life_years",
+        "value": 13404.37124794039,
+        "unit": "years",
+        "tolerance": 0.01
+      }
+    ],
+    "warning": [
+      "escalat",
+      "dominant mode"
+    ]
+  }
+]

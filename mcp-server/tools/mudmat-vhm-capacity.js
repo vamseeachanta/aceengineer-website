@@ -305,7 +305,7 @@ const unitChecks = [
   },
 ];
 
-// Invented inputs: the 6 m x 10 m base and soil of digitalmodel tests/geotechnical/test_mudmat_resistance_factors_7319.py.
+// Invented inputs: the 6 m x 10 m base and soil of digitalmodel test test_mudmat_resistance_factors_7319.py.
 const EXAMPLE = {
   width_b_m: 6, length_l_m: 10, embedment_depth_m: 0, undrained_shear_strength_kpa: 5, su_gradient_kpa_per_m: 1.5,
   vertical_load_kn: 800, horizontal_load_kn: 120, moment_knm: 300, moment_other_axis_knm: 200,

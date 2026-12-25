@@ -142,7 +142,7 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-bending-external-pressure.js',
   links: {},
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/pipe_bending_external_pressure.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture pipe_bending_external_pressure.json.
   // Section 4.3.2.2 was read in the 2009 edition with its May 2011 errata.
   editionBasis: require('./common').followsEdition('API RP 1111', '2009'),
   example: {

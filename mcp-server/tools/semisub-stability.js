@@ -7,6 +7,7 @@
 // with the same solver steps and tolerances as the Python engine.
 
 const { RefusedInput } = require('./common');
+const { fsum, ulp } = require('../numeric');
 
 const RHO = 1.025; // sea water, t/m3 (heeled_hydrostatics.RHO_SEAWATER_T_M3)
 const SWEEP_LIMITS_DEG = [30, 20, 15, 10, 6, 3];
@@ -56,14 +57,6 @@ function dims(args) {
     column_top_m: top, pontoon_width_m: wp, pontoon_height_m: hp, draft_m: args.draft_m, weight_t: args.weight_t,
     kg_m: args.kg_m, lcg_m: args.lcg_m ?? 0,
   };
-}
-
-/** Spacing of doubles at a positive finite x, as Python math.ulp. */
-function ulp(x) {
-  let e = Math.floor(Math.log2(x));
-  if (2 ** e > x) e -= 1;
-  else if (2 ** (e + 1) <= x) e += 1;
-  return 2 ** Math.max(e - 52, -1074);
 }
 
 // -- geometry ---------------------------------------------------------------------------------
@@ -410,7 +403,7 @@ function compute(args) {
   // Ballast balance (semisub_stability.ballast_balance).
   const tanks = a.tanks.map(t => ({ ...t, usable: t.usable_fraction ?? 1 }));
   const usable = tanks.map(t => (t.x_m[1] - t.x_m[0]) * (t.y_m[1] - t.y_m[0]) * (t.z_m[1] - t.z_m[0]) * t.usable * RHO);
-  const total = usable.reduce((s, u) => s + u, 0);
+  const total = fsum(usable);
   let required = disp - a.weight_t;
   let remaining = 0, worst = null;
   if (tanks.length) {
@@ -418,9 +411,10 @@ function compute(args) {
     without.sort((p, q) => p[0] - q[0] || (p[1] < q[1] ? -1 : p[1] > q[1] ? 1 : 0));
     [remaining, worst] = without[0];
   }
-  // Subtracting the weight from the displacement loses a few ulps of the displacement; within
-  // 4 ulps, required snaps to 0, the one-unavailable or the total usable mass (as ballast_balance).
-  const boundary = [0, remaining, total].reduce((b, m) => (Math.abs(required - m) < Math.abs(required - b) ? m : b));
+  // Subtracting the light weight from the displacement loses a few ulps, which can switch a full
+  // or empty tank to slack. As the module does, snap the ballast within 4 ulps of the
+  // displacement onto 0, the reserve or the total (the first of the nearest, as Python's min).
+  const boundary = [0, remaining, total].reduce((best, m) => (Math.abs(required - m) < Math.abs(required - best) ? m : best));
   if (Math.abs(required - boundary) <= 4 * ulp(disp)) required = boundary;
   // A weight above the displacement is a deficit no ballast removes: it is the margin (ballast_balance, #513).
   const margin = required >= 0 ? remaining - required : required;

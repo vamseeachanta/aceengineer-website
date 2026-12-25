@@ -11,7 +11,7 @@ const { Readable } = require('stream');
 const {
   createHandler, nodeHandler, TOOLS, INSTRUCTIONS, NOTICE, ENDPOINT, MAX_BODY_BYTES, LEGACY_VERSIONS,
 } = require('../../mcp-server/server');
-const { pyRound, fsum, percentile } = require('../../mcp-server/numeric');
+const { pyRound, fsum, percentile, ulp } = require('../../mcp-server/numeric');
 const { numberWord } = require('../../mcp-server/catalog');
 const { listLimit, formatCount } = require('../mcp-acceptance/list-limit');
 const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
@@ -212,6 +212,15 @@ describe('numeric helpers reproduce Python and numpy', () => {
   test('fsum is exact where naive summation is not', () => {
     expect(fsum([0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])).toBe(1);
     expect(fsum([1e100, 1, -1e100])).toBe(1);
+  });
+
+  test('ulp matches Python math.ulp', () => {
+    // Values from CPython 3.12 math.ulp.
+    expect(ulp(1)).toBe(2 ** -52);
+    expect(ulp(-2)).toBe(2 ** -51);
+    expect(ulp(30700.8)).toBe(2 ** -38);
+    expect(ulp(0)).toBe(5e-324);
+    expect(ulp(Number.MAX_VALUE)).toBe(2 ** 971);
   });
 
   test('percentile uses numpy linear interpolation', () => {

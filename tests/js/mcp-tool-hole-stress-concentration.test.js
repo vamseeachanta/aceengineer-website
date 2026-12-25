@@ -34,7 +34,7 @@ describe('hole_stress_concentration', () => {
     ['a/b = 2, load normal to the a-axis', 20, 10, 90, 5],
     ['a/b = 0.5, load normal to the a-axis', 5, 10, 90, 2],
     ['a/b = 2, load along the a-axis (1 + 2b/a)', 20, 10, 0, 2],
-  ])('Inglis %s gives Kt = %d', (_, a, b, angle, kt) => {
+  ])('Inglis %s', (_, a, b, angle, kt) => {
     const { result } = ok({ shape: 'ellipse', semi_axis_a_mm: a, semi_axis_b_mm: b, load_angle_deg: angle, remote_stress_mpa: 50 });
     near(result.kt, 1 + 2 * (angle === 90 ? a / b : b / a));
     near(result.kt, kt);

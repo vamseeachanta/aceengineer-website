@@ -1,0 +1,208 @@
+{
+ "tool": "bollard_pull_required",
+ "not_compared": "Outputs computed only by the Node tool: the missing-wind-area warning.",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "f4ca43c800b0cb9617fa952642d3eb551c9786e6",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-24",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.tug.bollard_pull.required_bollard_pull"
+ ],
+ "outputs": {
+  "wind_force_tf": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "current_force_tf": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wave_drift_force_tf": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tow_force_tf": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_bollard_pull_tf": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "barge with raked bow and deck load, g = 9.81 m/s2",
+   "arguments": {
+    "wind_parts": [
+     {
+      "area_m2": 72,
+      "shape_coefficient": 1,
+      "height_coefficient": 1
+     },
+     {
+      "area_m2": 36,
+      "shape_coefficient": 1.5,
+      "height_coefficient": 1.1
+     }
+    ],
+    "wind_speed_m_s": 18,
+    "current_speed_m_s": 1.3,
+    "bow_area_m2": 60,
+    "drag_coefficient": 0.8,
+    "beam_m": 24,
+    "hs_m": 2.4,
+    "reflection_coefficient": 0.67,
+    "tug_efficiency": 0.8,
+    "gravity_m_s2": 9.81
+   },
+   "expected": {
+    "wind_force_tf": 2.6481924000550645,
+    "current_force_tf": 4.23936818383444,
+    "wave_drift_force_tf": 7.953632872387615,
+    "tow_force_tf": 14.84119345627712,
+    "required_bollard_pull_tf": 18.5514918203464
+   }
+  },
+  {
+   "label": "same barge with default gravity",
+   "arguments": {
+    "wind_parts": [
+     {
+      "area_m2": 72,
+      "shape_coefficient": 1,
+      "height_coefficient": 1
+     },
+     {
+      "area_m2": 36,
+      "shape_coefficient": 1.5,
+      "height_coefficient": 1.1
+     }
+    ],
+    "wind_speed_m_s": 18,
+    "current_speed_m_s": 1.3,
+    "bow_area_m2": 60,
+    "drag_coefficient": 0.8,
+    "beam_m": 24,
+    "hs_m": 2.4,
+    "reflection_coefficient": 0.67,
+    "tug_efficiency": 0.8
+   },
+   "expected": {
+    "wind_force_tf": 2.6481924000550645,
+    "current_force_tf": 4.23936818383444,
+    "wave_drift_force_tf": 7.950916800000001,
+    "tow_force_tf": 14.838477383889504,
+    "required_bollard_pull_tf": 18.54809672986188
+   }
+  },
+  {
+   "label": "wave drift only on a square face",
+   "arguments": {
+    "wind_parts": [],
+    "wind_speed_m_s": 0,
+    "current_speed_m_s": 0,
+    "bow_area_m2": 10,
+    "drag_coefficient": 1,
+    "beam_m": 8,
+    "hs_m": 1,
+    "reflection_coefficient": 1,
+    "tug_efficiency": 1
+   },
+   "expected": {
+    "wind_force_tf": 0,
+    "current_force_tf": 0,
+    "wave_drift_force_tf": 1.025,
+    "tow_force_tf": 1.025,
+    "required_bollard_pull_tf": 1.025
+   }
+  },
+  {
+   "label": "wind speed without wind area",
+   "arguments": {
+    "wind_parts": [],
+    "wind_speed_m_s": 20,
+    "current_speed_m_s": 0,
+    "bow_area_m2": 10,
+    "drag_coefficient": 1,
+    "beam_m": 8,
+    "hs_m": 1,
+    "reflection_coefficient": 1,
+    "tug_efficiency": 1
+   },
+   "expected": {
+    "wind_force_tf": 0,
+    "current_force_tf": 0,
+    "wave_drift_force_tf": 1.025,
+    "tow_force_tf": 1.025,
+    "required_bollard_pull_tf": 1.025
+   }
+  },
+  {
+   "label": "made-up ship-shaped tow",
+   "arguments": {
+    "wind_parts": [
+     {
+      "area_m2": 600,
+      "shape_coefficient": 1,
+      "height_coefficient": 1
+     },
+     {
+      "area_m2": 350,
+      "shape_coefficient": 1,
+      "height_coefficient": 1.2
+     },
+     {
+      "area_m2": 80,
+      "shape_coefficient": 1.5,
+      "height_coefficient": 1.3
+     }
+    ],
+    "wind_speed_m_s": 20,
+    "current_speed_m_s": 1,
+    "bow_area_m2": 420,
+    "drag_coefficient": 0.35,
+    "beam_m": 42,
+    "hs_m": 5,
+    "reflection_coefficient": 0.45,
+    "tug_efficiency": 0.75
+   },
+   "expected": {
+    "wind_force_tf": 29.26014490167387,
+    "current_force_tf": 7.682287019522467,
+    "wave_drift_force_tf": 27.242578124999998,
+    "tow_force_tf": 64.18501004619634,
+    "required_bollard_pull_tf": 85.58001339492846
+   }
+  },
+  {
+   "label": "made-up calm water",
+   "arguments": {
+    "wind_parts": [],
+    "wind_speed_m_s": 0,
+    "current_speed_m_s": 0,
+    "bow_area_m2": 10,
+    "drag_coefficient": 1,
+    "beam_m": 8,
+    "hs_m": 0,
+    "reflection_coefficient": 1,
+    "tug_efficiency": 1
+   },
+   "expected": {
+    "wind_force_tf": 0,
+    "current_force_tf": 0,
+    "wave_drift_force_tf": 0,
+    "tow_force_tf": 0,
+    "required_bollard_pull_tf": 0
+   }
+  }
+ ]
+}

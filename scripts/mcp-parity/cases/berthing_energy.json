@@ -1,0 +1,88 @@
+{
+ "tool": "berthing_energy",
+ "not_compared": "Outputs computed only by the Node tool: the echoed coefficients.",
+ "ported_from": [
+  "digitalmodel.tug.fendering.berthing_energy"
+ ],
+ "outputs": {
+  "berthing_energy_kj": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fender_rated_energy_kj": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "utilisation": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "adequate": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "boolean; must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "50000 t at 0.15 m/s with default coefficients",
+   "arguments": {
+    "displacement_t": 50000,
+    "approach_speed_m_s": 0.15,
+    "fender_rated_energy_kj": 700
+   }
+  },
+  {
+   "label": "same vessel with supplied coefficients, fender too small",
+   "arguments": {
+    "displacement_t": 50000,
+    "approach_speed_m_s": 0.15,
+    "fender_rated_energy_kj": 400,
+    "mass_coefficient": 1.7,
+    "eccentricity_coefficient": 0.5,
+    "softness_coefficient": 0.96
+   }
+  },
+  {
+   "label": "energy equal to the rated energy is adequate",
+   "arguments": {
+    "displacement_t": 800,
+    "approach_speed_m_s": 0.5,
+    "fender_rated_energy_kj": 100,
+    "mass_coefficient": 1,
+    "eccentricity_coefficient": 1,
+    "softness_coefficient": 1
+   }
+  },
+  {
+   "label": "made-up 5000 t tug-assisted vessel",
+   "arguments": {
+    "displacement_t": 5000,
+    "approach_speed_m_s": 0.3,
+    "fender_rated_energy_kj": 150,
+    "mass_coefficient": 1.6
+   }
+  },
+  {
+   "label": "made-up 320000 t tanker",
+   "arguments": {
+    "displacement_t": 320000,
+    "approach_speed_m_s": 0.1,
+    "fender_rated_energy_kj": 2500,
+    "mass_coefficient": 1.8,
+    "eccentricity_coefficient": 0.6
+   }
+  },
+  {
+   "label": "zero approach speed",
+   "arguments": {
+    "displacement_t": 50000,
+    "approach_speed_m_s": 0,
+    "fender_rated_energy_kj": 700
+   }
+  }
+ ]
+}

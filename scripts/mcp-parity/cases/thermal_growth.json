@@ -1,0 +1,56 @@
+{
+ "tool": "thermal_growth",
+ "ported_from": [
+  "digitalmodel.subsea.pipeline.thermal_expansion.free_thermal_expansion"
+ ],
+ "outputs": {
+  "free_growth_m": {
+   "rel": 1e-9,
+   "abs": 1e-12,
+   "basis": "closed-form product in both engines; digitalmodel scales by powers of two, which is exact, so differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "1000 m, 12e-6 per C, +50 C (digitalmodel test)",
+   "arguments": {
+    "length_m": 1000,
+    "expansion_coefficient_per_c": 0.000012,
+    "temperature_change_c": 50
+   }
+  },
+  {
+   "label": "1000 m, 12e-6 per C, -50 C (digitalmodel test)",
+   "arguments": {
+    "length_m": 1000,
+    "expansion_coefficient_per_c": 0.000012,
+    "temperature_change_c": -50
+   }
+  },
+  {
+   "label": "zero length (digitalmodel test)",
+   "arguments": {
+    "length_m": 0,
+    "expansion_coefficient_per_c": 0.000012,
+    "temperature_change_c": 50
+   }
+  },
+  {
+   "label": "made-up 12 km flowline, 1.17e-5 per C, +85 C",
+   "arguments": {
+    "length_m": 12000,
+    "expansion_coefficient_per_c": 0.0000117,
+    "temperature_change_c": 85
+   }
+  },
+  {
+   "label": "made-up 250 m stainless spool, 1.6e-5 per C, -196 C",
+   "arguments": {
+    "length_m": 250,
+    "expansion_coefficient_per_c": 0.000016,
+    "temperature_change_c": -196
+   }
+  }
+ ],
+ "not_compared": "free_growth_mm and thermal_strain: free_thermal_expansion returns only the growth in the input length unit."
+}

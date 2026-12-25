@@ -10,7 +10,9 @@ function files(dir) {
   });
 }
 function prose(text) {
-  return text.replace(/<!--[^]*?-->/g, '').replace(/(?:https?:\/\/|\/?(?:domains\/)?)[^\s<>"']*deckhand[^\s<>"']*/gi, '')
+  // Split into words first: one pattern that finds the word around "deckhand"
+  // rescans every long embedded picture from each of its characters.
+  return text.replace(/<!--[^]*?-->/g, '').replace(/[^\s<>"']+/g, word => (/deckhand/i.test(word) ? '' : word))
     .replace(/(?:href|data-src)="[^"]*"/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 }
 const unsupportedStandardsClaims = [
@@ -141,7 +143,7 @@ test('main menu shares the five requested footer targets and preserves Services'
   const menu = menuLinks(read('partials/nav.html'));
   const footer = menuLinks(read('partials/footer.html'));
   assertEngineeringMenu(menu, footer);
-  const mainOnly = ['index.html', 'about.html', 'samples/', 'capabilities/'];
+  const mainOnly = ['index.html', 'about.html', 'samples/', 'capabilities/', 'demos/', 'reports/', 'faq.html'];
   for (const entry of menu) {
     assert.ok(mainOnly.includes(entry[0]) || footer.some(item => item[0] === entry[0] && item[1] === entry[1]), entry.join(': '));
     assert.ok(fs.existsSync(path.join(root, 'content', entry[0], entry[0].endsWith('/') ? 'index.html' : '')) || entry[0] === 'samples/', entry[0]);

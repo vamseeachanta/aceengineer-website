@@ -1,20 +1,42 @@
 'use strict';
 
 // Port of digitalmodel.specialized.rigging.statics.calculate_two_leg_sling_forces.
-const { RefusedInput } = require('./common');
+const { RefusedInput, digitalmodelExample } = require('./common');
+const { short, resultFor } = require('../unit-check');
 
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['load_kn', 'angle_from_vertical_deg'],
   properties: {
-    load_kn: { type: 'number', exclusiveMinimum: 0, description: 'Total centered downward force [kN]' },
+    load_kn: { type: 'number', exclusiveMinimum: 0, description: 'Total downward force [kN] (N ÷ 1000)' },
     angle_from_vertical_deg: {
       type: 'number', minimum: 0, exclusiveMaximum: 90,
-      description: 'Angle of each leg from vertical [degrees], half the included angle between legs',
+      description: 'Half included angle [degrees]',
     },
   },
 };
+
+const unitChecks = [
+  {
+    field: 'load_kn', unit: 'kN', low: 1, high: 10000,
+    basis: '1 kN is the weight of 100 kg, and 10,000 kN is 1,020 t, above what a pair of slings ordinarily lifts',
+    hint: 'A force in N must be divided by 1000. A mass in tonnes must be multiplied by 9.81.',
+  },
+  {
+    // 45 degrees from vertical is also the limit of the first load class of multi-leg slings in EN 818-4 (0 to 45 and 45 to 60
+    // degrees). Every leg in that class, if its angle is given from horizontal, reads 45 or more here. A flatter leg can be real.
+    field: 'angle_from_vertical_deg', what: 'reference line', unit: 'degrees from vertical', low: 0, high: 45,
+    basis: 'sling legs ordinarily stand at 45 degrees or more from horizontal',
+    hint: args => {
+      const other = 90 - args.angle_from_vertical_deg;
+      const tension = angle => resultFor(compute, { ...args, angle_from_vertical_deg: angle }, r => `${short(r.tension_per_leg_kn)} kN per leg`);
+      return `Is it the angle from horizontal? Then enter ${short(other)}: the tension is ${tension(other)} instead of ${tension(args.angle_from_vertical_deg)}. `
+        + 'If it is from vertical, the result stands.';
+    },
+    rule: 'An angle from horizontal must be subtracted from 90.',
+  },
+];
 
 function compute({ load_kn: load, angle_from_vertical_deg: degrees }) {
   // Check the geometric limit before taking the cosine. Math.cos(Math.PI / 2) is nonzero.
@@ -44,8 +66,9 @@ function compute({ load_kn: load, angle_from_vertical_deg: degrees }) {
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '5b20ebaf1636a11b0093d25e7dba196b20ca1df6',
       section: 'calculate_two_leg_sling_forces',
       note: 'Static equilibrium only. No lifting standard or rating factor is applied.',
-    }],
+    }, digitalmodelExample('sling_tension')],
     assumptions: [
+      `The angle used is ${short(degrees)} degrees from vertical, which is ${short(90 - degrees)} degrees from horizontal.`,
       'The load is centered and static. Two identical legs make equal angles from vertical.',
       'All forces are in kN. Positive directions are up and to the right.',
     ],
@@ -60,15 +83,33 @@ function compute({ load_kn: load, angle_from_vertical_deg: degrees }) {
 module.exports = {
   name: 'sling_tension',
   title: 'Two-leg sling tension (static equilibrium)',
-  description:
-    'Resolve a centered static load on two identical sling legs. Supply the total force in kN and the angle of each leg '
-    + 'from vertical in degrees. Returns tension per leg and signed force components in kN. '
-    + 'Show the notice in the result word for word.',
+  description: 'Two equal legs, centered load. Confirm angle from vertical. Static kN per leg.',
   inputSchema,
   crossCheck: () => null,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.specialized.rigging.statics.calculate_two_leg_sling_forces'],
   source: 'mcp-server/tools/sling-tension.js',
   links: {},
   example: { load_kn: 100, angle_from_vertical_deg: 30 },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 13,
+    label: {
+      rank: 15,
+      text: 'sling tension',
+      intro: 'calculate two-leg sling tension',
+    },
+    page: {
+      rank: 15,
+      summary:
+        'Tension, vertical force and signed horizontal force in each of two identical legs supporting '
+        + 'a centered static load. Enter the total load in kN and each leg\'s angle from vertical, from 0 '
+        + 'up to but excluding 90 degrees. The tool does not check sling capacity.',
+      basis: 'Static equilibrium',
+      example:
+        'Two identical sling legs support a centered 100 kN load at rest. Each leg is 30 degrees from '
+        + 'vertical. Find the tension in each leg and its vertical and horizontal components.',
+    },
+  },
 };

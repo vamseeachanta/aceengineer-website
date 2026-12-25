@@ -1,0 +1,102 @@
+{
+ "tool": "thermal_growth",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.thermal_expansion.free_thermal_expansion at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 3628ac26e1485bce830405b72559e02f533e6a9d7a9dfeba00e0c3ad2bba6f2d). The heating, cooling and zero-length cases follow tests/subsea/pipeline/test_thermal_expansion.py. free_growth_m comes directly from Python; the generator calculated free_growth_mm as 1000 times that value and thermal_strain as alpha times delta T. Python refuses both refused cases (negative length; nonzero growth that underflows); the refusal wording, warning and reference are tool specific.",
+ "cases": [
+  {
+   "label": "1000 m heated by 50 C at 12e-6 per C (digitalmodel heating test)",
+   "arguments": {
+    "length_m": 1000,
+    "expansion_coefficient_per_c": 0.000012,
+    "temperature_change_c": 50
+   },
+   "outcome": {
+    "result": {
+     "free_growth_m": 0.6,
+     "free_growth_mm": 600,
+     "thermal_strain": 0.0006000000000000001
+    },
+    "warnings": [],
+    "references": [
+     "OpenStax University Physics Volume 2, section 1.3, Equation 1.2 (linear thermal expansion), as implemented by digitalmodel free_thermal_expansion"
+    ]
+   }
+  },
+  {
+   "label": "1000 m cooled by 50 C (digitalmodel cooling test)",
+   "arguments": {
+    "length_m": 1000,
+    "expansion_coefficient_per_c": 0.000012,
+    "temperature_change_c": -50
+   },
+   "outcome": {
+    "result": {
+     "free_growth_m": -0.6,
+     "free_growth_mm": -600,
+     "thermal_strain": -0.0006000000000000001
+    },
+    "warnings": [
+     "The temperature change is negative, so the length shortens."
+    ],
+    "references": [
+     "OpenStax University Physics Volume 2, section 1.3, Equation 1.2 (linear thermal expansion), as implemented by digitalmodel free_thermal_expansion"
+    ]
+   }
+  },
+  {
+   "label": "zero length gives zero growth (digitalmodel test)",
+   "arguments": {
+    "length_m": 0,
+    "expansion_coefficient_per_c": 0.000012,
+    "temperature_change_c": 50
+   },
+   "outcome": {
+    "result": {
+     "free_growth_m": 0,
+     "free_growth_mm": 0,
+     "thermal_strain": 0.0006000000000000001
+    },
+    "warnings": [],
+    "references": [
+     "OpenStax University Physics Volume 2, section 1.3, Equation 1.2 (linear thermal expansion), as implemented by digitalmodel free_thermal_expansion"
+    ]
+   }
+  },
+  {
+   "label": "made-up 12 km carbon steel flowline, 1.17e-5 per C, 85 C rise",
+   "arguments": {
+    "length_m": 12000,
+    "expansion_coefficient_per_c": 0.0000117,
+    "temperature_change_c": 85
+   },
+   "outcome": {
+    "result": {
+     "free_growth_m": 11.934,
+     "free_growth_mm": 11934,
+     "thermal_strain": 0.0009945
+    },
+    "warnings": [],
+    "references": [
+     "OpenStax University Physics Volume 2, section 1.3, Equation 1.2 (linear thermal expansion), as implemented by digitalmodel free_thermal_expansion"
+    ]
+   }
+  },
+  {
+   "label": "negative length",
+   "arguments": {
+    "length_m": -1,
+    "expansion_coefficient_per_c": 0.000012,
+    "temperature_change_c": 50
+   },
+   "refused": "Input refused. length_m: must be at least 0 m, received -1 m. Enter a value from 0 to 100000 m."
+  },
+  {
+   "label": "nonzero growth that underflows to zero",
+   "arguments": {
+    "length_m": 1e-300,
+    "expansion_coefficient_per_c": 1e-300,
+    "temperature_change_c": 1e-300
+   },
+   "refused": "Input refused. Thermal growth falls outside the numeric range of this screen. Received: length_m 1e-300 m; expansion_coefficient_per_c 1e-300 1/°C; temperature_change_c 1e-300 °C. The inputs give a number too large or too small to represent. Check each input for a unit slip (for example millimetres entered as metres, or kN entered as N), correct it and call again."
+  }
+ ]
+}

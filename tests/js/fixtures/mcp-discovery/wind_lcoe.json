@@ -1,0 +1,10 @@
+{
+  "guidance": ["NREL fixed charge rate","No defaults, subsidies, curtailment or sale price"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["capex_usd_per_kw","opex_usd_per_kw_yr","net_energy_mwh_per_mw_yr","fixed_charge_rate_percent"]},
+    "$.capex_usd_per_kw": {"type":"number","minimum":0,"maximum":100000,"unit":"USD/kW"},
+    "$.opex_usd_per_kw_yr": {"type":"number","minimum":0,"maximum":10000,"unit":"USD per kW per year"},
+    "$.net_energy_mwh_per_mw_yr": {"type":"number","minimum":1,"maximum":8760,"unit":"MWh per MW of rated power per year"},
+    "$.fixed_charge_rate_percent": {"type":"number","minimum":0,"maximum":100,"unit":"percent of capital expenditure per year"}
+  }
+}

@@ -1,0 +1,140 @@
+const fs = require('fs');
+const path = require('path');
+const { loadRegistry } = require('../../scripts/validate-capabilities');
+const { hydrateRegistry } = require('../../scripts/hf-fetch');
+const { datasetJsonLd } = require('../../scripts/render-capabilities');
+const {
+  checkPage, checkDist, dataLiterals, drilldownData, hubChartCheck, SNAPSHOT_DIR,
+} = require('../../scripts/check-capability-provenance');
+
+// Issue #103: figures on a capability page come from the registry, not the page source.
+const dist = path.join(__dirname, '../../dist/capabilities');
+const read = page => fs.readFileSync(path.join(dist, page), 'utf8');
+const PAGE = 'field-explorer.html';
+
+let registry;
+beforeAll(async () => {
+  registry = await hydrateRegistry(loadRegistry(), { snapshotDir: SNAPSHOT_DIR });
+});
+const check = (page, html, extra = {}) => checkPage({ page, html, registry, ...extra });
+
+// Replace that must take effect, so a markup change cannot turn a test into a no-op.
+function edit(html, from, to) {
+  const out = html.replace(from, () => to);
+  expect(out).not.toBe(html);
+  return out;
+}
+const addToMain = (html, block) => edit(html, '</main>', `${block}</main>`);
+const numericTable = '<table><tr><th>Year</th><th>Oil</th></tr>' +
+  Array.from({ length: 6 }, (_, i) => `<tr><td>${2020 + i}</td><td>${i * 1.5}</td></tr>`).join('') + '</table>';
+
+test('every built capability page passes, with no network access', async () => {
+  const realFetch = global.fetch;
+  global.fetch = () => { throw new Error('the gate must run offline'); };
+  try {
+    const { pages, errors } = await checkDist();
+    expect(errors).toEqual([]);
+    expect(pages).toEqual(expect.arrayContaining([PAGE, 'dc-drilldown.html', 'index.html']));
+  } finally {
+    global.fetch = realFetch;
+  }
+});
+
+describe('embedded data fails', () => {
+  test.each([PAGE, 'index.html'])('a pasted table on %s', page => {
+    expect(check(page, addToMain(read(page), numericTable)))
+      .toEqual([expect.stringMatching(/table .* figures that do not match/)]);
+  });
+
+  test('a page that is not in the registry', () => {
+    expect(check('pasted.html', `<main>${numericTable}</main>`)).toHaveLength(1);
+  });
+
+  test('one figure changed in a registered table', () => {
+    const first = read(PAGE).match(/<td[^>]*>(\d[\d,.]*)<\/td>/);
+    const html = edit(read(PAGE), first[0], first[0].replace(`>${first[1]}<`, '>987654321<'));
+    expect(check(PAGE, html)).toEqual([expect.stringMatching(/table/)]);
+  });
+
+  test('one label changed in a registered chart', () => {
+    const svg = read(PAGE).match(/<svg[\s\S]*?<\/svg>/)[0];
+    const html = edit(read(PAGE), svg, edit(svg, /<text[^>]*>[^<]*<\/text>/, '<text>Elsewhere</text>'));
+    expect(check(PAGE, html)).toEqual([expect.stringMatching(/chart/)]);
+  });
+
+  test.each([
+    ['array', 'const d = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10.5];'],
+    ['objects', `const d = [${Array(5).fill('{year: 2020, "oil": -1.5e3}').join(',')}];`],
+    ['inside a function', 'function f() { return [1,2,3,4,5,6,7,8,9,10]; }'],
+  ])('figures in an inline script: %s', (_, code) => {
+    expect(check(PAGE, addToMain(read(PAGE), `<script>${code}</script>`)))
+      .toEqual([expect.stringMatching(/inline script embeds/)]);
+  });
+
+  test('figures in a JSON data block', () => {
+    const block = '<script type="application/json">[1,2,3,4,5,6,7,8,9,10]</script>';
+    expect(check(PAGE, addToMain(read(PAGE), block))).toHaveLength(1);
+  });
+
+  test.each([
+    ['label', '+119 · open', '+118 · open'],
+    ['bar length', 'width="357"', 'width="300"'],
+    ['development name', '>Buckskin</text>', '>Julia</text>'],
+    ['count of the rest', '4 others', '5 others'],
+  ])('a changed %s in the hand-drawn hub chart', (_, from, to) => {
+    const page = 'dc-qaqc-hub.html';
+    const extra = { isSourcedChart: hubChartCheck() };
+    expect(check(page, read(page), extra)).toEqual([]);
+    expect(check(page, edit(read(page), from, to), extra)).toEqual([expect.stringMatching(/chart/)]);
+  });
+
+  test('drill-down data that differs from the snapshot', () => {
+    const page = 'dc-drilldown.html';
+    const sourcedScriptData = drilldownData();
+    expect(check(page, read(page), { sourcedScriptData })).toEqual([]);
+    const html = edit(read(page), /"drill":\d+/, '"drill":99999');
+    expect(check(page, html, { sourcedScriptData })).toEqual([expect.stringMatching(/inline script/)]);
+  });
+});
+
+test('a small table and ordinary code are not treated as data', () => {
+  const small = '<table><tr><th>Limit</th><td>1.0</td></tr></table>';
+  const code = '<script>for (let i = 0; i < 10; i++) { draw(i * 2, 3, 4, 5, 6, 7, 8, 9, 10, 11); }</script>';
+  expect(check(PAGE, addToMain(read(PAGE), small + code))).toEqual([]);
+  expect(dataLiterals('if (a[1]) { b(); } x = [1, [2, 3]];')).toEqual(['[1]', '[1, [2, 3]]']);
+});
+
+describe('contentUrl', () => {
+  const url = 'https://huggingface.co/datasets/aceengineer/worldenergydata-explorer';
+  const withUrl = next => edit(read(PAGE), `"contentUrl": "${url}"`, `"contentUrl": "${next}"`);
+
+  test('fails for a dataset that does not exist', () => {
+    expect(check(PAGE, withUrl('https://huggingface.co/datasets/aceengineer/no-such-dataset')))
+      .toEqual([expect.stringMatching(/not a dataset in config/)]);
+  });
+
+  test('fails for another capability\'s dataset', () => {
+    expect(check(PAGE, withUrl('https://huggingface.co/datasets/aceengineer/digitalmodel-corrosion')))
+      .toEqual([expect.stringMatching(/not this page's dataset/)]);
+  });
+
+  test('fails when the registered dataset has no snapshot', () => {
+    const ghost = 'aceengineer/no-such-dataset';
+    const capabilities = [{ id: 'ghost', status: 'live', hf_dataset: ghost, tables: [{ config: 'a', data: null }] }];
+    const html = `<script type="application/ld+json">{"@type":"Dataset","distribution":{"contentUrl":"https://huggingface.co/datasets/${ghost}"}}</script>`;
+    expect(checkPage({ page: 'ghost.html', html, registry: { capabilities } }))
+      .toEqual([expect.stringMatching(/no snapshot/)]);
+  });
+
+  test('is left out for a pending capability whose dataset is not published', () => {
+    const cap = { id: 'soon', title: 'Soon', summary: 's', status: 'pending', hf_dataset: 'aceengineer/soon', tables: [{ config: 'a', data: null }] };
+    const html = datasetJsonLd(cap);
+    expect(html).not.toContain('contentUrl');
+    expect(checkPage({ page: 'soon.html', html, registry: { capabilities: [cap] } })).toEqual([]);
+  });
+
+  test('fails when a live page declares none', () => {
+    expect(check(PAGE, edit(read(PAGE), '"contentUrl"', '"other"')))
+      .toEqual([expect.stringMatching(/declares no Dataset/)]);
+  });
+});

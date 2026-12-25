@@ -5,7 +5,7 @@
     "$.outside_diameter_m": {"type":"number","minimum":0.01,"maximum":5,"unit":"m"},
     "$.wall_thickness_m": {"type":"number","minimum":0.001,"maximum":0.25,"unit":"m"},
     "$.smys_mpa": {"type":"number","minimum":1,"maximum":2000,"unit":"MPa"},
-    "$.smts_mpa": {"type":"number","minimum":1,"unit":"MPa"},
+    "$.smts_mpa": {"type":"number","unit":"MPa"},
     "$.safety_class": {"enum":["low","normal","high"]},
     "$.design_pressure_mpa": {"type":"number","minimum":0,"unit":"MPa"},
     "$.manufacturing": {"enum":["seamless","ERW","DSAW"]},

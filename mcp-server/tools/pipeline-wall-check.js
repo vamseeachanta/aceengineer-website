@@ -24,7 +24,7 @@ const WALL_MAX_M = 0.25;
 
 // Field titles are units only: tools/list has 1,300 characters per added tool (the list limit of the acceptance checks).
 // Fabrication tolerance, corrosion allowance and de-rating are left to pipe_pressure_containment_dnv for that reason,
-// and the upper limits of SMTS, design pressure, densities and coating are those of the step tools, which refuse beyond them.
+// and the limits of SMTS and the upper limits of design pressure, densities and coating are those of the step tools, which refuse beyond them.
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
@@ -34,7 +34,7 @@ const inputSchema = {
     outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: '[m]' },
     wall_thickness_m: { type: 'number', minimum: WALL_MIN_M, maximum: WALL_MAX_M, description: '[m]' },
     smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '[MPa]' },
-    smts_mpa: { type: 'number', minimum: 1, description: '[MPa]' },
+    smts_mpa: { type: 'number', description: '[MPa]' },
     safety_class: { enum: ['low', 'normal', 'high'] },
     design_pressure_mpa: { type: 'number', minimum: 0, description: '[MPa]' },
     manufacturing: { enum: ['seamless', 'ERW', 'DSAW'] },
@@ -245,7 +245,7 @@ function promptText(given = {}) {
 module.exports = {
   name: 'pipeline_wall_check',
   title: 'Pipeline wall check (burst, collapse, propagating buckle, specific gravity)',
-  description: 'Burst, collapse, buckle, specific gravity: governing check, wall needed. Counts as 4 calls.',
+  description: 'Burst, collapse, buckle, SG: governing check, wall needed. Counts as 4 calls.',
   inputSchema,
   crossCheck,
   compute,

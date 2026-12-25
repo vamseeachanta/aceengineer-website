@@ -349,7 +349,7 @@ module.exports = {
   ],
   source: 'mcp-server/tools/anode-design.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-b401-cathodic-protection.html` },
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/cathodic_protection_anode_design.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture cathodic_protection_anode_design.json.
   // Sections 7.7 to 7.9 and Tables 10-6 to 10-8 were read in the 2005 and 2010 editions. For the 2017 and 2021
   // editions only the value tables were checked, not the resistance formulas and the depletion clauses.
   editionBasis: args => (EDITIONS[args.b401_edition].follows

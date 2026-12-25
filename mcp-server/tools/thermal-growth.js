@@ -11,17 +11,25 @@ const inputSchema = {
   additionalProperties: false,
   required: ['length_m', 'expansion_coefficient_per_c', 'temperature_change_c'],
   properties: {
-    length_m: { type: 'number', minimum: 0, maximum: 100000, description: 'Unrestrained reference length L [m]' },
+    length_m: { type: 'number', minimum: 0, maximum: 100000, description: '[m]' },
     expansion_coefficient_per_c: {
       type: 'number', minimum: 0, maximum: 0.0001,
-      description: 'Linear thermal expansion coefficient α, constant over the change, for example 1.17e-5 for carbon steel [1/°C]',
+      description: '[1/°C]',
     },
     temperature_change_c: {
       type: 'number', minimum: -300, maximum: 500,
-      description: 'Temperature change ΔT, final minus initial; negative for cooling [°C]',
+      description: 'Final minus initial [°C]',
     },
   },
 };
+
+const unitChecks = [
+  {
+    field: 'expansion_coefficient_per_c', unit: 'per °C', low: 0.000008, high: 0.00003,
+    basis: 'titanium is 8.6e-6, carbon steel 1.17e-5, stainless steel 1.7e-5 and aluminium 2.4e-5 per °C',
+    hint: 'A coefficient per °F must be multiplied by 1.8. For a low-expansion alloy such as Invar the result stands.',
+  },
+];
 
 function compute(args) {
   const { length_m: L, expansion_coefficient_per_c: alpha, temperature_change_c: dT } = args;
@@ -58,22 +66,17 @@ function compute(args) {
 module.exports = {
   name: 'thermal_growth',
   title: 'Free thermal growth (linear expansion)',
-  description:
-    'Calculate the free thermal growth of an unrestrained length in m and mm from ΔL = L α ΔT, with the thermal strain. '
-    + 'Negative temperature change gives shortening. No restraint, friction or buckling is included. '
-    + 'Show the notice in the result word for word.',
+  description: 'Find free thermal growth (m, mm) of an unrestrained length by L α ΔT. No friction or buckling.',
   inputSchema,
   crossCheck: () => null,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.subsea.pipeline.thermal_expansion.free_thermal_expansion'],
   source: 'mcp-server/tools/thermal-growth.js',
   links: {},
   example: { length_m: 1000, expansion_coefficient_per_c: 1.2e-5, temperature_change_c: 50 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'free thermal growth of an unrestrained length',
-    },
     label: {
       text: 'thermal growth',
       intro: 'calculate free thermal growth',

@@ -4,7 +4,10 @@
 // hydrostatic_pressure for the column rise and pa_to_psi for the psi value.
 const { RefusedInput } = require('./common');
 
-const PSI_TO_PA = 6894.74482549401; // digitalmodel fluid_column.PSI_TO_PA
+// digitalmodel common.units.PA_PER_PSI, used by fluid_column since digitalmodel #5344: the exact definition,
+// 1 lb = 0.45359237 kg, g_n = 9.80665 m/s2 and 1 in = 0.0254 m, so 1 psi = 6894.757293168361 Pa.
+// The earlier factor 6894.74482549401 was 1.8 ppm low (found by the PRO-88 unit check).
+const PSI_TO_PA = 0.45359237 * 9.80665 / 0.0254 ** 2;
 const PA_TO_PSI = 1.0 / PSI_TO_PA;
 
 const inputSchema = {
@@ -14,23 +17,35 @@ const inputSchema = {
   properties: {
     density_kg_m3: {
       type: 'number', exclusiveMinimum: 0, maximum: 5000,
-      description: 'Fluid density ρ, for example 1025 for seawater [kg/m3]',
+      description: '[kg/m3]',
     },
     height_m: {
       type: 'number', minimum: 0, maximum: 12000,
-      description: 'Vertical column height h from the top of the column down to the point [m]',
+      description: 'Vertical [m]',
     },
     gravity_m_s2: {
       type: 'number', minimum: 9.7, maximum: 10,
-      description: 'Gravitational acceleration g, for example 9.81 [m/s2]',
+      description: '[m/s2]',
     },
     surface_pressure_pa: {
       type: 'number', minimum: 0, maximum: 200000000,
-      description: 'Pressure at the top of the column [Pa]. Use 0 for the column rise only, atmospheric '
-        + 'pressure (101325) for an absolute result, or a gauge value for a gauge result',
+      description: '0 for rise alone [Pa]',
     },
   },
 };
+
+const unitChecks = [
+  {
+    field: 'density_kg_m3', unit: 'kg/m3', low: 500, high: 2500,
+    basis: 'liquids run from light condensate to weighted drilling mud',
+    hint: 'A specific gravity must be multiplied by 1000 and a density in ppg by 119.8. For a gas column the result stands.',
+  },
+  {
+    field: 'surface_pressure_pa', unit: 'Pa', low: 10000, high: 200000000,
+    basis: 'atmospheric pressure is 101,325 Pa',
+    hint: 'A pressure in kPa must be multiplied by 1000, in bar by 100,000 and in MPa by 1,000,000.',
+  },
+];
 
 function compute(args) {
   const { density_kg_m3: rho, height_m: h, gravity_m_s2: g, surface_pressure_pa: ps } = args;
@@ -51,10 +66,10 @@ function compute(args) {
   return {
     result,
     method: 'p = p_surface + ρ g h. The column rise ρ g h is gauge pressure relative to the top of the column. '
-      + 'The result is absolute only when the surface pressure is absolute. psi uses 1 psi = 6894.74482549401 Pa.',
+      + 'The result is absolute only when the surface pressure is absolute. psi uses the exact 1 psi = 6894.757293168361 Pa.',
     references: ['Hydrostatic pressure of a static fluid column, p = p_surface + ρ g h, as implemented by digitalmodel seabed_pressure'],
     citations: [{
-      code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6',
+      code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '4094414a8634288620185c959360fd20be7fbbcd',
       section: 'hydrostatics.fluid_column.seabed_pressure',
       note: 'Pascal\'s law for a static column of one uniform fluid. No pipeline-code acceptance is evaluated.',
     }],
@@ -73,13 +88,11 @@ function compute(args) {
 module.exports = {
   name: 'seabed_pressure',
   title: 'Seabed or bottom pressure of a fluid column',
-  description:
-    'Calculate the pressure at the bottom of a static fluid column, p = p_surface + ρ g h, in Pa, MPa, bar and psi, '
-    + 'with the column pressure rise ρ g h. SI inputs. The result is absolute only when the surface pressure is absolute. '
-    + 'Show the notice in the result word for word.',
+  description: 'Pressure at the bottom of a static fluid column in Pa, MPa, bar and psi. SI inputs. Surface sets gauge or absolute datum.',
   inputSchema,
   crossCheck: () => null,
   compute,
+  unitChecks,
   portedFrom: [
     'digitalmodel.hydrostatics.fluid_column.seabed_pressure',
     'digitalmodel.hydrostatics.fluid_column.hydrostatic_pressure',
@@ -90,9 +103,6 @@ module.exports = {
   example: { density_kg_m3: 1025, height_m: 1500, gravity_m_s2: 9.81, surface_pressure_pa: 101325 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'seabed or bottom pressure of a static fluid column',
-    },
     label: {
       text: 'seabed pressure',
       intro: 'find the pressure at the bottom of a fluid column',

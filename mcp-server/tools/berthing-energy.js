@@ -2,6 +2,7 @@
 
 // Port of digitalmodel.tug.fendering.berthing_energy, with the same order of multiplication.
 const { RefusedInput } = require('./common');
+const { atMost } = require('../limits');
 
 const DEFAULTS = { mass_coefficient: 1.5, eccentricity_coefficient: 0.7, softness_coefficient: 1 };
 
@@ -10,14 +11,32 @@ const inputSchema = {
   additionalProperties: false,
   required: ['displacement_t', 'approach_speed_m_s', 'fender_rated_energy_kj'],
   properties: {
-    displacement_t: { type: 'number', minimum: 1, maximum: 1000000, description: 'Displacement of the berthing vessel [t], not deadweight or gross tonnage' },
-    approach_speed_m_s: { type: 'number', minimum: 0, maximum: 5, description: 'Approach speed normal to the berth [m/s]' },
-    fender_rated_energy_kj: { type: 'number', minimum: 0.001, maximum: 1000000, description: 'Energy the fender can absorb [kJ], after any manufacturer correction factors' },
-    mass_coefficient: { type: 'number', minimum: 1, maximum: 5, description: 'Added-mass coefficient Cm. Default 1.5' },
-    eccentricity_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Eccentricity coefficient Ce. Default 0.7' },
-    softness_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Softness coefficient Cs. Default 1.0' },
+    displacement_t: { type: 'number', minimum: 1, maximum: 1000000, description: 'Displacement only, exclude DWT and GT [t]' },
+    approach_speed_m_s: { type: 'number', minimum: 0, maximum: 5, description: 'Normal [m/s]' },
+    fender_rated_energy_kj: { type: 'number', minimum: 0.001, maximum: 1000000, description: 'After corrections [kJ]' },
+    mass_coefficient: { type: 'number', minimum: 1, maximum: 5, description: 'Default 1.5 [dimensionless]' },
+    eccentricity_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Default 0.7 [dimensionless]' },
+    softness_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Default 1 [dimensionless]' },
   },
 };
+
+const unitChecks = [
+  {
+    field: 'displacement_t', unit: 't', low: 50, high: 700000,
+    basis: 'a small tug displaces some hundred tonnes and the largest tankers about 650,000 t',
+    hint: 'A displacement in thousands of tonnes must be multiplied by 1000.',
+  },
+  {
+    field: 'approach_speed_m_s', unit: 'm/s', low: 0.01, high: 1,
+    basis: 'berthing speeds normal to the quay run from a few cm/s for large ships to about 0.5 m/s for small ones',
+    hint: 'A speed in cm/s must be divided by 100.',
+  },
+  {
+    field: 'fender_rated_energy_kj', unit: 'kJ', low: 1, high: 10000,
+    basis: '10,000 kJ stops a 650,000 t ship at about 0.17 m/s, more than one fender is asked to do',
+    hint: 'An energy in J must be divided by 1000.',
+  },
+];
 
 function compute(args) {
   const c = { ...DEFAULTS, ...args };
@@ -34,7 +53,7 @@ function compute(args) {
       berthing_energy_kj: energy,
       fender_rated_energy_kj: c.fender_rated_energy_kj,
       utilisation,
-      adequate: utilisation <= 1,
+      adequate: atMost(utilisation, 1),
       mass_coefficient: c.mass_coefficient,
       eccentricity_coefficient: c.eccentricity_coefficient,
       softness_coefficient: c.softness_coefficient,
@@ -65,23 +84,20 @@ function compute(args) {
 module.exports = {
   name: 'berthing_energy',
   title: 'Berthing energy and fender check (PIANC WG33)',
-  description:
-    'Screen the normal berthing energy of a vessel with the PIANC WG33 (2002) formula E = 0.5 M v² Cm Ce Cs and compare it '
-    + 'with the rated energy of one fender. Supply displacement in t, approach speed normal to the berth in m/s and rated energy in kJ. '
-    + 'Returns energy in kJ, utilisation and whether the fender is adequate. No factor for abnormal impact and no PIANC WG211 '
-    + 'partial factor is applied. Show the notice in the result word for word.',
+  description: 'PIANC WG33 (2002) normal berthing energy (kJ) vs one fender. No abnormal impact or WG211 factors.',
   inputSchema,
   crossCheck: () => null,
   compute,
+  unitChecks,
+  verdicts: [{ field: 'adequate', pass: true }],
   portedFrom: ['digitalmodel.tug.fendering.berthing_energy'],
   source: 'mcp-server/tools/berthing-energy.js',
   links: {},
+  // Issue #374: no record shows the cited clause checked against an edition.
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { displacement_t: 50000, approach_speed_m_s: 0.15, fender_rated_energy_kj: 700 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'PIANC WG33 berthing energy against one fender',
-    },
     label: {
       text: 'berthing energy',
       intro: 'check berthing energy against a fender',

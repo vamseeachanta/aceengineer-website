@@ -3,6 +3,7 @@
 // Port of digitalmodel.current_loads.loads.drag_per_metre and reynolds_number,
 // and digitalmodel.current_loads.codes.dnv_cd_steady.
 const { RefusedInput } = require('./common');
+const { atMost } = require('../limits');
 
 const SEAWATER_DENSITY = 1025; // kg/m3, digitalmodel default
 const SEAWATER_VISCOSITY = 1.19e-6; // m2/s, about 15 degC, digitalmodel default
@@ -13,12 +14,12 @@ const inputSchema = {
   additionalProperties: false,
   required: ['current_speed_m_s', 'diameter_m'],
   properties: {
-    current_speed_m_s: { type: 'number', minimum: 0, maximum: 10, description: 'Steady current speed normal to the member axis [m/s]' },
-    diameter_m: { type: 'number', minimum: 0.001, maximum: 50, description: 'Outside diameter of the member, including marine growth [m]' },
-    drag_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 10, description: 'Drag coefficient Cd [dimensionless]. Give this or roughness_ratio, not both' },
-    roughness_ratio: { type: 'number', minimum: 0, maximum: 0.1, description: 'Surface roughness height divided by diameter, k/D [dimensionless]. Cd then follows DNV-RP-C205. Give this or drag_coefficient, not both' },
-    water_density_kg_m3: { type: 'number', minimum: 900, maximum: 1100, description: 'Water density [kg/m3]. Default 1025' },
-    kinematic_viscosity_m2_s: { type: 'number', minimum: 5e-7, maximum: 5e-6, description: 'Kinematic viscosity for the Reynolds number [m2/s]. Default 1.19e-6, sea water at about 15 degC' },
+    current_speed_m_s: { type: 'number', minimum: 0, maximum: 10, description: 'Normal [m/s]' },
+    diameter_m: { type: 'number', minimum: 0.001, maximum: 50, description: 'Include growth [m]' },
+    drag_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 10, description: '[dimensionless]' },
+    roughness_ratio: { type: 'number', minimum: 0, maximum: 0.1, description: 'k/D [dimensionless]' },
+    water_density_kg_m3: { type: 'number', minimum: 900, maximum: 1100, description: 'Default 1025 [kg/m3]' },
+    kinematic_viscosity_m2_s: { type: 'number', minimum: 5e-7, maximum: 5e-6, description: 'Default 1.19e-6 [m2/s]' },
   },
 };
 
@@ -36,6 +37,14 @@ function steadyCd(roughness) {
   return (29 + 4 * Math.log10(roughness)) / 20;
 }
 
+const unitChecks = [
+  {
+    field: 'current_speed_m_s', unit: 'm/s', low: 0.01, high: 4,
+    basis: 'the Gulf Stream reaches about 2.5 m/s and few tidal streams exceed 4 m/s',
+    hint: 'A speed in cm/s must be divided by 100 and in knots multiplied by 0.514.',
+  },
+];
+
 function compute(args) {
   const { current_speed_m_s: speed, diameter_m: diameter } = args;
   const density = args.water_density_kg_m3 === undefined ? SEAWATER_DENSITY : args.water_density_kg_m3;
@@ -48,7 +57,7 @@ function compute(args) {
     throw new RefusedInput('The drag force falls outside the numeric range of this screen');
   }
   const warnings = [];
-  if (!supplied && reynolds <= POST_CRITICAL_REYNOLDS) {
+  if (!supplied && atMost(reynolds, POST_CRITICAL_REYNOLDS)) {
     warnings.push('The Reynolds number is not above 1,000,000, the range of the DNV-RP-C205 roughness relation. '
       + 'Cd can be higher here, so supply a drag coefficient for this flow.');
   }
@@ -89,13 +98,11 @@ function compute(args) {
 module.exports = {
   name: 'current_drag',
   title: 'Steady current drag on a cylinder (DNV-RP-C205)',
-  description:
-    'Calculate the steady current drag in N/m on a circular member from speed, diameter and a drag coefficient, or with Cd from the DNV-RP-C205 '
-    + 'roughness relation for Reynolds numbers above 1,000,000. States which Cd was used and the Reynolds number. Waves, shielding and vortex-induced '
-    + 'vibration are not covered. Show the notice in the result word for word.',
+  description: 'Steady cylinder drag (N/m). Either Cd or k/D (DNV-RP-C205, Re > 1e6). No waves, shielding or VIV.',
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: [
     'digitalmodel.current_loads.loads.drag_per_metre',
     'digitalmodel.current_loads.loads.reynolds_number',
@@ -103,18 +110,13 @@ module.exports = {
   ],
   source: 'mcp-server/tools/current-drag.js',
   links: {},
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/current_drag.json.
+  // Clause 6.7.1.5 was read in the October 2010 edition.
+  editionBasis: require('./common').followsEdition('DNV-RP-C205', '2010-10'),
   example: { current_speed_m_s: 1.5, diameter_m: 1.2, roughness_ratio: 0.001 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 16,
-    instructions: {
-      rank: 15,
-      text:
-        'steady current drag on a circular member with an optional DNV-RP-C205 roughness-based '
-        + 'coefficient',
-    },
     label: {
       rank: 16,
       text: 'current drag',

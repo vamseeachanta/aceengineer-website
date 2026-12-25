@@ -1,6 +1,6 @@
 {
  "tool": "cathodic_protection_anode_design",
- "review_basis": "Calculated in Python. The geometry for all selections follows DNV-RP-B401 October 2010 (amended April 2011), 7.9.3 to 7.9.6. The edition-specific capacity, voltage and utilisation references follow digitalmodel.cathodic_protection.b401_tables. Stand-off: final cylinder, length 0.90 L. Long flush: final semicylinder, length 0.90 L. Both use remaining net mass at assumed 2750 kg/m3, neglecting insert volume. Short rectangular flush: fresh exposed area Lw + 2(L+w)t, final area Lw. Evaluate fresh and final resistance, divide 0.25 V by resistance before rounding, and ceil each current requirement independently.",
+ "review_basis": "Calculated in Python. The geometry for all selections follows DNV-RP-B401 October 2010 (amended April 2011), 7.9.3 to 7.9.6. The edition-specific capacity, voltage and utilisation references follow digitalmodel.cathodic_protection.b401_tables. Stand-off: final cylinder, length 0.90 L. Long flush: final semicylinder, length 0.90 L. Both use remaining net mass at assumed 2750 kg/m3, neglecting insert volume. Short rectangular flush: fresh exposed area Lw + 2(L+w)t, final area Lw. Evaluate fresh and final resistance, divide 0.25 V by resistance before rounding, and ceil each current requirement independently. Issue #374 (19 Dec 2026): read in DNV-RP-B401 January 2005 as amended April 2008 and October 2010 as amended April 2011: 7.7.1, 7.8.2 to 7.8.4, 7.9.1 to 7.9.6, Table 10-6 (aluminium in seawater), all four formulas of Table 10-7 and Table 10-8. All match. For June 2017 and May 2021 the formulas and depletion clauses were not read, so those selections do not claim the edition. Hand check of the reference case: R = 0.3 / (4 pi) x (ln(8 / 0.1076) - 1) = 0.07899 ohm, 1600 x 0.07899 / 0.25 = 505.5, so 506 anodes; final r = sqrt(20 / 2750 / (1.8 pi)) = 0.03586 m, R = 0.11412 ohm, 475 anodes; mass 800 x 25 x 8760 / (2000 x 0.9) = 97333 kg, 487 anodes.",
  "cases": [
   {
    "label": "reference case, stand-off, 2010",
@@ -299,7 +299,7 @@
     "anode_equivalent_radius_m": 0.05,
     "anode_utilisation_factor": 0.9
    },
-   "refused": "Input refused. anode_net_mass_kg is more aluminium alloy than the anode dimensions hold"
+   "refused": "Input refused. anode_net_mass_kg is more aluminium alloy than the anode dimensions hold. Check the mass (kg, not lb) and the dimensions (m, not mm or inches). Received: anode_net_mass_kg 500 kg."
   }
  ]
 }

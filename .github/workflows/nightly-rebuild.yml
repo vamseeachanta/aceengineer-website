@@ -9,8 +9,16 @@ on:
     - cron: '17 7 * * *'   # 07:17 UTC daily
   workflow_dispatch:        # allow a manual "refresh now"
 
+permissions: {}
+
 jobs:
+  checks:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
   rebuild:
+    timeout-minutes: 15
     name: Trigger Vercel Deploy Hook
     runs-on: ubuntu-latest
     steps:

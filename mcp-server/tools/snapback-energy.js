@@ -3,6 +3,7 @@
 // Port of digitalmodel.tug.towline.snapback_recoil_energy. Gravity is the digitalmodel
 // constant 9.80665 m/s2. The elongation at break is a required input here.
 const { RefusedInput } = require('./common');
+const { exceeds } = require('../limits');
 
 const G = 9.80665;
 
@@ -11,17 +12,30 @@ const inputSchema = {
   additionalProperties: false,
   required: ['line_load_t', 'line_length_m', 'line_mbl_t', 'elongation_at_break_percent'],
   properties: {
-    line_load_t: { type: 'number', minimum: 0.001, maximum: 5000, description: 'Line load when the line parts [tonnes-force], at most the minimum breaking load' },
-    line_length_m: { type: 'number', minimum: 1, maximum: 5000, description: 'Unloaded length of the line between its fixed points [m]' },
-    line_mbl_t: { type: 'number', minimum: 0.001, maximum: 5000, description: 'Minimum breaking load of the line [tonnes-force]' },
-    elongation_at_break_percent: { type: 'number', minimum: 0.1, maximum: 100, description: 'Elongation of the line at its breaking load, from the line certificate or data sheet [percent of the unloaded length]' },
+    line_load_t: { type: 'number', minimum: 0.001, maximum: 5000, description: '≤ MBL [tonnes-force]' },
+    line_length_m: { type: 'number', minimum: 1, maximum: 5000, description: 'Unloaded [m]' },
+    line_mbl_t: { type: 'number', minimum: 0.001, maximum: 5000, description: '[tonnes-force]' },
+    elongation_at_break_percent: { type: 'number', minimum: 0.1, maximum: 100, description: '[percent of the unloaded length]' },
   },
 };
 
 function crossCheck(args) {
-  if (args.line_load_t > args.line_mbl_t) return 'line_load_t must be at most line_mbl_t';
+  if (exceeds(args.line_load_t, args.line_mbl_t)) return 'line_load_t must be at most line_mbl_t';
   return null;
 }
+
+const unitChecks = [
+  {
+    field: 'line_mbl_t', unit: 'tonnes-force', low: 1, high: 3500,
+    basis: 'the largest offshore mooring chain breaks at about 3,500 t',
+    hint: 'A breaking load in kN must be divided by 9.81. Check line_load_t in the same way.',
+  },
+  {
+    field: 'elongation_at_break_percent', unit: 'percent', low: 1, high: 60,
+    basis: 'steel wire breaks at about 2 to 4 %, HMPE at about 3.5 %, polyester at 12 to 20 % and nylon at 20 to 50 %',
+    hint: 'An elongation given as a fraction must be multiplied by 100: 0.2 is 20 percent.',
+  },
+];
 
 function compute(args) {
   const load = args.line_load_t * 1000 * G;
@@ -61,22 +75,17 @@ function compute(args) {
 module.exports = {
   name: 'snapback_energy',
   title: 'Snap-back energy of a loaded line',
-  description:
-    'Calculate the elastic energy in kJ stored in a loaded towline or mooring line when it parts, with the line as a linear spring, '
-    + 'and the line stretch in metres. Use it to compare lines and loads. It does not give a snap-back zone, a recoil speed or a safe '
-    + 'distance. Show the warning and the notice in the result word for word.',
+  description: 'Linear spring energy (kJ) and stretch (m) at parting. No recoil speed, zone or safe distance. Quote warning verbatim.',
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.tug.towline.snapback_recoil_energy'],
   source: 'mcp-server/tools/snapback-energy.js',
   links: {},
   example: { line_load_t: 100, line_length_m: 50, line_mbl_t: 200, elongation_at_break_percent: 20 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'elastic snap-back energy of a loaded line',
-    },
     label: {
       text: 'line snap-back energy',
       intro: 'calculate the snap-back energy of a loaded line',

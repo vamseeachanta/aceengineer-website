@@ -2,6 +2,7 @@
 
 // Port of digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity.
 const { RefusedInput } = require('./common');
+const { exceeds } = require('../limits');
 
 const DRAINED_ONLY = ['friction_angle_deg', 'effective_cohesion_kpa', 'interface_friction_angle_deg'];
 const radians = degrees => (degrees * Math.PI) / 180;
@@ -11,24 +12,24 @@ const inputSchema = {
   additionalProperties: false,
   required: ['width_b_m', 'length_l_m', 'embedment_depth_m', 'condition', 'submerged_unit_weight_kn_m3', 'vertical_load_kn'],
   properties: {
-    width_b_m: { type: 'number', minimum: 0.1, maximum: 100, description: 'Shorter plan dimension B [m]' },
-    length_l_m: { type: 'number', minimum: 0.1, maximum: 100, description: 'Longer plan dimension L [m], at least B' },
-    embedment_depth_m: { type: 'number', minimum: 0, maximum: 20, description: 'Depth of the base below the seabed [m]. Use 0 for a mat on the surface' },
-    condition: { enum: ['undrained', 'drained'], description: 'undrained uses undrained_shear_strength_kpa. drained uses friction_angle_deg and effective_cohesion_kpa' },
-    submerged_unit_weight_kn_m3: { type: 'number', minimum: 1, maximum: 15, description: 'Submerged (effective) soil unit weight [kN/m3]' },
-    vertical_load_kn: { type: 'number', exclusiveMinimum: 0, maximum: 1000000, description: 'Vertical load V on the base [kN], downward' },
-    horizontal_load_kn: { type: 'number', minimum: 0, maximum: 1000000, description: 'Size of the horizontal load H at base level [kN]. Default 0' },
-    moment_knm: { type: 'number', minimum: -10000000, maximum: 10000000, description: 'Overturning moment at base level [kNm], including the moment of any horizontal load above the base. Default 0' },
-    eccentricity_axis: { enum: ['B', 'L'], description: 'Plan direction in which the moment displaces the vertical load. Default B' },
-    undrained_shear_strength_kpa: { type: 'number', minimum: 0.1, maximum: 1000, description: 'Undrained shear strength su [kPa], one value. Required for undrained' },
-    friction_angle_deg: { type: 'number', minimum: 1, maximum: 45, description: 'Effective friction angle of the soil [deg]. Required for drained' },
-    effective_cohesion_kpa: { type: 'number', minimum: 0, maximum: 500, description: "Effective cohesion c' [kPa], drained only. Default 0" },
-    interface_friction_angle_deg: { type: 'number', minimum: 1, maximum: 45, description: 'Friction angle between base and soil for sliding [deg], drained only, at most friction_angle_deg. Default friction_angle_deg' },
+    width_b_m: { type: 'number', minimum: 0.1, maximum: 100, description: '[m]' },
+    length_l_m: { type: 'number', minimum: 0.1, maximum: 100, description: '≥ B [m]' },
+    embedment_depth_m: { type: 'number', minimum: 0, maximum: 20, description: '[m]' },
+    condition: { enum: ['undrained', 'drained'], description: 'Undrained needs su, drained needs φ' },
+    submerged_unit_weight_kn_m3: { type: 'number', minimum: 1, maximum: 15, description: '[kN/m3]' },
+    vertical_load_kn: { type: 'number', exclusiveMinimum: 0, maximum: 1000000, description: 'Downward [kN]' },
+    horizontal_load_kn: { type: 'number', minimum: 0, maximum: 1000000, description: 'At base, default 0 [kN]' },
+    moment_knm: { type: 'number', minimum: -10000000, maximum: 10000000, description: 'At base, default 0 [kNm]' },
+    eccentricity_axis: { enum: ['B', 'L'], description: 'Default B' },
+    undrained_shear_strength_kpa: { type: 'number', minimum: 0.1, maximum: 1000, description: '[kPa]' },
+    friction_angle_deg: { type: 'number', minimum: 1, maximum: 45, description: '[deg]' },
+    effective_cohesion_kpa: { type: 'number', minimum: 0, maximum: 500, description: 'Drained, default 0 [kPa]' },
+    interface_friction_angle_deg: { type: 'number', minimum: 1, maximum: 45, description: 'Drained, max and default friction_angle_deg [deg]' },
   },
 };
 
 function crossCheck(args) {
-  if (args.width_b_m > args.length_l_m) return 'width_b_m must be at most length_l_m';
+  if (exceeds(args.width_b_m, args.length_l_m)) return 'width_b_m must be at most length_l_m';
   if (args.condition === 'undrained') {
     if (args.undrained_shear_strength_kpa === undefined) return 'undrained_shear_strength_kpa is required when condition is undrained';
     const extra = DRAINED_ONLY.find(key => args[key] !== undefined);
@@ -37,7 +38,8 @@ function crossCheck(args) {
   }
   if (args.friction_angle_deg === undefined) return 'friction_angle_deg is required when condition is drained';
   if (args.undrained_shear_strength_kpa !== undefined) return 'undrained_shear_strength_kpa applies only when condition is undrained';
-  if (args.interface_friction_angle_deg > args.friction_angle_deg) return 'interface_friction_angle_deg must be at most friction_angle_deg';
+  if (args.interface_friction_angle_deg !== undefined
+    && exceeds(args.interface_friction_angle_deg, args.friction_angle_deg)) return 'interface_friction_angle_deg must be at most friction_angle_deg';
   return null;
 }
 
@@ -69,6 +71,20 @@ function drainedFactors(phi, ratio, k, horizontal, vertical, cohesionForce) {
   };
 }
 
+const unitChecks = [
+  {
+    field: 'vertical_load_kn / (width_b_m × length_l_m)', unit: 'kPa', low: 1, high: 1000,
+    value: args => args.vertical_load_kn / (args.width_b_m * args.length_l_m),
+    basis: '1 kPa is the weight of 13 mm of steel plate, and 1,000 kPa is above what seabed soils carry under a mat',
+    hint: 'vertical_load_kn is in kN: a load in N must be divided by 1000, in MN multiplied by 1000 and in tonnes-force multiplied by 9.81.',
+  },
+  {
+    field: 'undrained_shear_strength_kpa', unit: 'kPa', low: 0.5, high: 500,
+    basis: 'very soft seabed clay has about 1 to 5 kPa and hard clay 200 to 400 kPa',
+    hint: 'A strength in MPa must be multiplied by 1000 and in psf divided by 20.9.',
+  },
+];
+
 function compute(args) {
   const vertical = args.vertical_load_kn;
   const horizontal = args.horizontal_load_kn || 0;
@@ -94,7 +110,7 @@ function compute(args) {
   const factors = undrained
     ? undrainedFactors(ratio, k, horizontal / (area * cohesion))
     : drainedFactors(phi, ratio, k, horizontal, vertical, area * cohesion);
-  const slides = horizontal > sliding;
+  const slides = exceeds(horizontal, sliding);
   if (slides) factors.inclination = { ic: 0, iq: 0, igamma: 0 };
 
   const { bearing, shape, depth, inclination } = factors;
@@ -114,10 +130,10 @@ function compute(args) {
   if (slides) {
     warnings.push('The horizontal load exceeds the sliding resistance of the base. The base slides, so the bearing capacity is '
       + 'given as zero and the bearing utilisation as null.');
-  } else if (bearingUtilisation > 1) {
+  } else if (exceeds(bearingUtilisation, 1)) {
     warnings.push('The vertical load exceeds the ultimate bearing capacity.');
   }
-  if (args.embedment_depth_m > shorter) {
+  if (exceeds(args.embedment_depth_m, shorter)) {
     warnings.push('The embedment exceeds the shorter effective plan dimension. The depth factors are held at their value for a ratio of 1.');
   }
   return {
@@ -167,18 +183,15 @@ function compute(args) {
 module.exports = {
   name: 'mudmat_bearing_capacity',
   title: 'Mudmat bearing capacity and sliding (Brinch Hansen)',
-  description:
-    'Screen the ultimate, unfactored bearing capacity of a rectangular mudmat under vertical load, horizontal load and moment with the Brinch Hansen (1970) '
-    + 'factors and an effective area, for undrained or drained soil. Returns vertical and sliding capacity in kN, both utilisations, the governing check and '
-    + 'the factors used. No safety factor is applied. Layered soil, skirts and settlement are not covered. '
-    + 'Show the notice in the result word for word.',
+  description: 'Brinch Hansen (1970) unfactored bearing and sliding (kN). Rectangle, one layer, no skirts or settlement.',
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity'],
   source: 'mcp-server/tools/mudmat-bearing-capacity.js',
   links: {},
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     width_b_m: 4, length_l_m: 8, embedment_depth_m: 0.5, condition: 'undrained', submerged_unit_weight_kn_m3: 6,
@@ -186,9 +199,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'Brinch Hansen mudmat bearing capacity and sliding resistance',
-    },
     label: {
       text: 'mudmat bearing capacity',
       intro: 'estimate mudmat bearing capacity',

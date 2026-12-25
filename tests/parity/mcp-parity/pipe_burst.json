@@ -2,16 +2,32 @@
  "tool": "pipe_burst",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "ae8ad2054fa38b4211fb9f009ca659abe693117a",
+  "commit": "94f2007639dbc9d4707a065da2039c870a4a1501",
   "commit_is_origin_main": true,
   "generated": "2026-12-19",
-  "python": "3.12.3"
+  "python": "3.12.16"
  },
  "ported_from": [
-  "digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure"
+  "digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure",
+  "digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_internal_pressure_check"
  ],
  "outputs": {
   "burst_pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "test_pressure_limit_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "design_pressure_limit_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "incidental_pressure_limit_mpa": {
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
@@ -106,53 +122,107 @@
    }
   },
   {
-   "label": "check PASS, user factor 0.72 at 25 MPa",
+   "label": "design pressure 25 MPa, factor 0.9: PASS",
    "arguments": {
     "outside_diameter_m": 0.32384999999999997,
     "wall_thickness_m": 0.0127,
     "smys_mpa": 448.16,
     "smts_mpa": 530.9,
-    "burst_design_factor": 0.72,
-    "net_internal_pressure_mpa": 25
+    "burst_design_factor": 0.9,
+    "net_internal_pressure_mpa": 25,
+    "pressure_type": "design_pressure"
    },
    "expected": {
     "burst_pressure_mpa": 35.96546938775511,
-    "allowable_pressure_mpa": 25.895137959183675,
-    "utilisation": 0.9654321996432456,
+    "test_pressure_limit_mpa": 32.368922448979596,
+    "design_pressure_limit_mpa": 25.89513795918368,
+    "incidental_pressure_limit_mpa": 29.132030204081637,
+    "allowable_pressure_mpa": 25.89513795918368,
+    "utilisation": 0.9654321996432454,
     "pass_fail": "PASS"
    }
   },
   {
-   "label": "check FAIL, user factor 0.6 at 30 MPa",
+   "label": "design pressure 28 MPa, factor 0.9: FAIL, 25 % above the old check",
    "arguments": {
     "outside_diameter_m": 0.32384999999999997,
     "wall_thickness_m": 0.0127,
     "smys_mpa": 448.16,
     "smts_mpa": 530.9,
-    "burst_design_factor": 0.6,
-    "net_internal_pressure_mpa": 30
+    "burst_design_factor": 0.9,
+    "net_internal_pressure_mpa": 28,
+    "pressure_type": "design_pressure"
    },
    "expected": {
     "burst_pressure_mpa": 35.96546938775511,
-    "allowable_pressure_mpa": 21.579281632653064,
-    "utilisation": 1.3902223674862735,
+    "test_pressure_limit_mpa": 32.368922448979596,
+    "design_pressure_limit_mpa": 25.89513795918368,
+    "incidental_pressure_limit_mpa": 29.132030204081637,
+    "allowable_pressure_mpa": 25.89513795918368,
+    "utilisation": 1.0812840636004348,
     "pass_fail": "FAIL"
    }
   },
   {
-   "label": "check, thick wall, user factor 0.9 at 100 MPa",
+   "label": "hydrostatic test pressure 28 MPa, factor 0.9: PASS",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "burst_design_factor": 0.9,
+    "net_internal_pressure_mpa": 28,
+    "pressure_type": "hydrostatic_test"
+   },
+   "expected": {
+    "burst_pressure_mpa": 35.96546938775511,
+    "test_pressure_limit_mpa": 32.368922448979596,
+    "design_pressure_limit_mpa": 25.89513795918368,
+    "incidental_pressure_limit_mpa": 29.132030204081637,
+    "allowable_pressure_mpa": 32.368922448979596,
+    "utilisation": 0.8650272508803479,
+    "pass_fail": "PASS"
+   }
+  },
+  {
+   "label": "incidental pressure 25 MPa, riser factor 0.75: FAIL",
+   "arguments": {
+    "outside_diameter_m": 0.32384999999999997,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "burst_design_factor": 0.75,
+    "net_internal_pressure_mpa": 25,
+    "pressure_type": "incidental_pressure"
+   },
+   "expected": {
+    "burst_pressure_mpa": 35.96546938775511,
+    "test_pressure_limit_mpa": 26.97410204081633,
+    "design_pressure_limit_mpa": 21.579281632653068,
+    "incidental_pressure_limit_mpa": 24.2766918367347,
+    "allowable_pressure_mpa": 24.2766918367347,
+    "utilisation": 1.0297943462861285,
+    "pass_fail": "FAIL"
+   }
+  },
+  {
+   "label": "thick wall, design pressure 100 MPa, factor 0.9",
    "arguments": {
     "outside_diameter_m": 0.46875,
     "wall_thickness_m": 0.03125,
     "smys_mpa": 448.16,
     "smts_mpa": 530.9,
     "burst_design_factor": 0.9,
-    "net_internal_pressure_mpa": 100
+    "net_internal_pressure_mpa": 100,
+    "pressure_type": "design_pressure"
    },
    "expected": {
     "burst_pressure_mpa": 63.046940388676894,
-    "allowable_pressure_mpa": 56.74224634980921,
-    "utilisation": 1.762355324875788,
+    "test_pressure_limit_mpa": 56.74224634980921,
+    "design_pressure_limit_mpa": 45.39379707984737,
+    "incidental_pressure_limit_mpa": 51.06802171482829,
+    "allowable_pressure_mpa": 45.39379707984737,
+    "utilisation": 2.202944156094735,
     "pass_fail": "FAIL"
    }
   }

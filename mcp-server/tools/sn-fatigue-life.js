@@ -2,11 +2,14 @@
 
 // S-N fatigue life of a welded steel detail to DNV-RP-C203.
 // Port of digitalmodel.fatigue.weld_fatigue_quickcheck.weld_fatigue_quickcheck
-// (curve values from digitalmodel.fatigue.c203_sn_tables; pyLife's curve form
-// N = ND (S / SD)^-k with SD anchored on the first segment at the knee).
+// (curve values from digitalmodel.fatigue.c203_sn_tables). As in digitalmodel.fatigue.sn_library, the slope
+// changes at the knee stress SD of the first segment: log a1 at and above SD, the tabulated log a2 below it.
 
 const { fsum } = require('../numeric');
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, listSchema } = require('./common');
+const { atMost, below, exceeds } = require('../limits');
+const { readAs, short, resultFor, passesWith, MPA_PER_KSI } = require('../unit-check');
+const { CODE_VALUES_SCHEMA, CANNOT_REPRESENT, suppliedValues } = require('../code-values');
 
 // DNV-RP-C203 (October 2011) Tables 2-1 and 2-2:
 // m1, log a1 in air, log a1 with CP, m2, log a2, thickness exponent k.
@@ -35,25 +38,28 @@ const M_FREE_CORROSION = 3.0;
 const N_KNEE_AIR = 1e7;
 const N_KNEE_SEAWATER_CP = 1e6;
 const T_REF_MM = 25.0;
-const MIN_ALLOWABLE_CYCLES = 1e4;
+const MIN_CURVE_CYCLES = 1e4;
+// pass_fail when a bin is below MIN_CURVE_CYCLES and the bins within the curve range do not decide a FAIL.
+const OUTSIDE_CURVE_RANGE = 'OUTSIDE_CURVE_RANGE';
 const LOW_CYCLE_CAP_CYCLES = 1e5;
 
 const C203_LABEL = 'DNV-RP-C203 (2011)';
 const TABLE = { air: 'Table 2-1', seawater_cp: 'Table 2-2', free_corrosion: 'Table 2-3' };
 
-/** pyLife curve parameters for a class and environment. */
-function woehler(detailClass, environment) {
-  const row = BILINEAR[detailClass];
-  let k1; let logA1; let k2; let nd;
-  if (environment === 'air') {
-    [k1, logA1, , k2] = row; nd = N_KNEE_AIR;
-  } else if (environment === 'seawater_cp') {
-    [k1, , logA1, k2] = row; nd = N_KNEE_SEAWATER_CP;
-  } else {
-    k1 = M_FREE_CORROSION; logA1 = FREE_CORROSION_LOG_A[detailClass]; k2 = k1; nd = N_KNEE_AIR;
-  }
+/** Curve parameters of a curve in the form of curveReport: slopes, knee cycles, knee stress of the first segment
+ * and the second intercept (null for a single slope, which is anchored at the knee in air). */
+function woehler({ m1: k1, log10_a1: logA1, m2, log10_a2: logA2, slope_change_cycles: knee }) {
+  const k2 = m2 ?? k1;
+  const nd = knee ?? N_KNEE_AIR;
   const sd = 10 ** ((logA1 - Math.log10(nd)) / k1);
-  return { k1, k2, nd, sd };
+  return { k1, k2, nd, sd, logA2: m2 == null ? null : logA2 ?? null };
+}
+
+/** Allowable cycles: log a1 and m1 at and above the knee stress, the tabulated log a2 and m2 below it
+ * (DNV-RP-C203 (2011) Tables 2-1 and 2-2), as digitalmodel.fatigue.sn_library does since digitalmodel #5456. */
+function allowableCycles(curve, s) {
+  if (s < curve.sd && curve.logA2 !== null) return 10 ** (curve.logA2 - curve.k2 * Math.log10(s));
+  return curve.nd * (s / curve.sd) ** -curve.k1;
 }
 
 function curveReport(detailClass, environment) {
@@ -77,6 +83,13 @@ function curveReport(detailClass, environment) {
   };
 }
 
+/** Our curve for a class and environment, with the thickness correction. */
+const ourCurve = (detailClass, environment) => ({
+  ...curveReport(detailClass, environment),
+  thickness_exponent_k: BILINEAR[detailClass][5],
+  reference_thickness_mm: T_REF_MM,
+});
+
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
@@ -85,34 +98,32 @@ const inputSchema = {
   properties: {
     detail_class: {
       enum: Object.keys(BILINEAR),
-      description: 'DNV-RP-C203 detail class (non-tubular welded details)',
     },
     environment: {
       enum: ['air', 'seawater_cp', 'free_corrosion'],
-      description: 'In air, seawater with cathodic protection, or free corrosion',
     },
-    thickness_mm: { type: 'number', minimum: 3, maximum: 200, description: 'Plate thickness at the weld [mm]' },
+    thickness_mm: { type: 'number', minimum: 3, maximum: 200, description: 'Plate at weld [mm]' },
     stress_histogram: {
       type: 'array',
       minItems: 1,
       maxItems: 200,
-      description: 'Stress ranges at the detail and their cycle counts',
       items: {
         type: 'object',
         additionalProperties: false,
         required: ['stress_range_mpa', 'cycles'],
         properties: {
-          stress_range_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'Stress range [MPa]' },
-          cycles: { type: 'number', minimum: 0, maximum: 1e10, description: 'Cycles in the histogram period' },
+          stress_range_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: '[MPa] (ksi × 6.895)' },
+          cycles: { type: 'number', minimum: 0, maximum: 1e10, description: '[count]' },
         },
       },
     },
-    histogram_period_years: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Time the histogram covers [years]' },
-    design_life_years: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Design life [years]' },
+    histogram_period_years: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: '[years]' },
+    design_life_years: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: '[years]' },
     allowable_damage: {
       type: 'number', exclusiveMinimum: 0, maximum: 1,
-      description: 'Miner damage limit: 1 divided by the design fatigue factor',
+      description: '1/DFF [dimensionless]',
     },
+    code_values: CODE_VALUES_SCHEMA,
   },
 };
 
@@ -123,52 +134,123 @@ function crossCheck(args) {
   return null;
 }
 
+// The steps between occupied stress ranges in an ordinary histogram are far smaller than 10 times: bins of
+// equal width with the first one occupied start at 1 : 3 : 5. GPa and MPa are a factor of 1000 apart.
+const MAX_STEP = 10;
+const rises = values => values.every((v, i) => i === 0 || v >= values[i - 1]);
+const inOrder = values => rises(values) || rises([...values].reverse());
+
+/** A stress range below 1 MPa that does not fit the others, and the reason; else null. */
+function mixedUnits({ stress_histogram: histogram }) {
+  const ranges = histogram.filter(bin => bin.cycles > 0).map(bin => bin.stress_range_mpa);
+  const small = ranges.filter(s => below(s, 1));
+  const others = ranges.filter(s => !below(s, 1));
+  if (!small.length || !others.length) return null;
+  const next = Math.min(...others);
+  const suspect = Math.max(...small);
+  if (exceeds(next / suspect, MAX_STEP)) return { suspect, reason: `more than ${MAX_STEP} times smaller than the next stress range, ${readAs(next, 'MPa')}` };
+  if (!inOrder(ranges) && inOrder(ranges.map(s => (below(s, 1) ? s * 1000 : s)))) {
+    return { suspect, reason: 'out of order in a list that is in order when the values below 1 are read in GPa' };
+  }
+  return null;
+}
+
+const largestRange = args => Math.max(...args.stress_histogram.filter(bin => bin.cycles > 0).map(bin => bin.stress_range_mpa));
+const inKsi = args => ({
+  ...args, stress_histogram: args.stress_histogram.map(bin => ({ ...bin, stress_range_mpa: bin.stress_range_mpa * MPA_PER_KSI })),
+});
+const CONVERT = 'A stress range in GPa must be multiplied by 1000 and in ksi by 6.895.';
+
+const unitChecks = [
+  {
+    // A thickness in inches reads 25.4 times too thin. Below the 25 mm reference the thickness correction is 1, so
+    // the slip removes the correction without any other sign.
+    field: 'thickness_mm', unit: 'mm', low: 6, high: 200,
+    basis: 'welded offshore steel plate and tubular walls are ordinarily 6 mm or thicker; the thickness correction of DNV-RP-C203 starts at its 25 mm reference',
+    hint: 'A thickness in inches must be multiplied by 25.4 and in m by 1000.',
+    rule: true,
+  },
+  {
+    // The low end follows from Table 2-1: the lowest curve, W3 in air, allows 1e7 cycles at 10^((10.970 - 7)/3) = 21 MPa. A histogram
+    // that decides a design ordinarily has some ranges above that, while 20 ksi would be 138 MPa. Small stresses can be real, so a
+    // value from 1 MPa up is asked about. Below 1 MPa no welded detail accumulates damage that matters, and GPa is as likely.
+    field: 'largest stress_range_mpa in stress_histogram', unit: 'MPa', low: 20, high: 800,
+    value: largestRange,
+    basis: 'at 20 MPa even the lowest curve, W3 in air, allows more than 10 million cycles, and 800 MPa is about twice the yield of structural steel',
+    hint: args => {
+      const largest = largestRange(args);
+      if (below(largest, 1) || exceeds(largest, 20)) return CONVERT;
+      const damage = a => resultFor(compute, a, r => `${short(r.miner_damage_over_design_life)}, ${r.pass_fail}`);
+      return `Is the list in ksi? Then multiply every stress range by 6.895: the damage is ${damage(inKsi(args))}, instead of ${damage(args)}, for an allowable `
+        + `${short(args.allowable_damage)}. Small stress ranges can be real: if the list is in MPa, the damage and the life stand.`;
+    },
+    holds: args => !below(largestRange(args), 1) && !exceeds(largestRange(args), 20) && passesWith(compute, inKsi(args), ['pass_fail', 'PASS']),
+  },
+  {
+    ordinary: `each stress_range_mpa below 1 MPa within ${MAX_STEP} times of the next larger one`,
+    relation: args => {
+      const found = mixedUnits(args);
+      return found && `Check the unit of every stress_range_mpa in stress_histogram. All are read in MPa, and one, ${readAs(found.suspect, 'MPa')}, is ${found.reason}. `
+        + `The ordinary range of the step between stress ranges is up to ${MAX_STEP} times. A stress range in GPa must be multiplied by 1000. `
+        + 'If the histogram is in MPa throughout, the damage and the life stand.';
+    },
+  },
+];
+
 function compute(args) {
   const { detail_class: cls, environment: env, thickness_mm: t } = args;
-  const k = BILINEAR[cls][5];
-  const curve = woehler(cls, env);
-  const factor = t > T_REF_MM ? (t / T_REF_MM) ** k : 1;
+  const code = { ...ourCurve(cls, env), ...suppliedValues(args) };
+  const { thickness_exponent_k: k, reference_thickness_mm: tRef } = code;
+  const curve = woehler(code);
+  const factor = t > tRef ? (t / tRef) ** k : 1;
   const occupied = args.stress_histogram.filter(bin => bin.cycles > 0);
   const bins = occupied.map(({ stress_range_mpa: s, cycles }) => {
-    const applied = t > T_REF_MM ? s * factor : s;
-    const slope = applied < curve.sd ? curve.k2 : curve.k1;
-    const allowable = curve.nd * (applied / curve.sd) ** -slope;
+    const applied = t > tRef ? s * factor : s;
+    const allowable = allowableCycles(curve, applied);
     if (!Number.isFinite(allowable) || allowable <= 0) {
       throw new RefusedInput('allowable cycles fall outside the numeric range of this screen');
     }
     return { s, applied, cycles, allowable, damage: cycles / allowable };
   });
   const smallest = Math.min(...bins.map(b => b.allowable));
-  if (smallest < MIN_ALLOWABLE_CYCLES) {
-    throw new RefusedInput(
-      'a stress range gives fewer than 1e4 allowable cycles; low-cycle fatigue is outside this S-N screen',
+  const outside = bins.filter(b => below(b.allowable, MIN_CURVE_CYCLES));
+  const warnings = [];
+  if (outside.length) {
+    warnings.push(
+      `${outside.length === 1 ? 'A stress range gives' : `${outside.length} stress ranges give`} fewer than 1e4 allowable cycles `
+      + `(${outside.map(b => Number(b.applied.toPrecision(7))).join(', ')} MPa after the thickness correction). There the S-N curve is outside its range, `
+      + 'which starts at 1e4 cycles: the allowable cycles, damage and life are the curve formula extended below 1e4 cycles and are not '
+      + 'established. No PASS is given; FAIL is given only when the bins within the curve range alone exceed allowable_damage. '
+      + 'Check that stress_range_mpa holds stress ranges (not amplitudes) in MPa (a value in ksi must be multiplied by 6.895). '
+      + 'A real stress range this large needs a low-cycle fatigue method.',
     );
   }
-  const warnings = [];
-  if (smallest < LOW_CYCLE_CAP_CYCLES) {
+  if (below(smallest, LOW_CYCLE_CAP_CYCLES)) {
     warnings.push(
       'A stress range gives fewer than 1e5 allowable cycles. The low-cycle cap of DNV-RP-C203 in that '
       + 'range is not applied, so its damage may be understated.',
     );
   }
+  const scale = args.design_life_years / args.histogram_period_years;
   const blockDamage = fsum(bins.map(b => b.damage));
-  const total = blockDamage * (args.design_life_years / args.histogram_period_years);
+  const total = blockDamage * scale;
   const fatigueLife = (args.allowable_damage / blockDamage) * args.histogram_period_years;
   if (!Number.isFinite(total) || total <= 0 || !Number.isFinite(fatigueLife) || fatigueLife <= 0) {
     throw new RefusedInput('fatigue damage or life falls outside the numeric range of this screen');
   }
+  const inRangeDamage = fsum(bins.filter(b => !outside.includes(b)).map(b => b.damage)) * scale;
+  const verdict = () => {
+    if (!outside.length) return atMost(total, args.allowable_damage) ? 'PASS' : 'FAIL';
+    return atMost(inRangeDamage, args.allowable_damage) ? OUTSIDE_CURVE_RANGE : 'FAIL';
+  };
   return {
     result: {
-      pass_fail: total <= args.allowable_damage ? 'PASS' : 'FAIL',
+      pass_fail: verdict(),
       miner_damage_over_design_life: total,
       allowable_damage: args.allowable_damage,
       fatigue_life_years: fatigueLife,
       fatigue_life_basis: 'time for Miner damage to reach allowable_damage',
-      sn_curve: {
-        ...curveReport(cls, env),
-        thickness_exponent_k: k,
-        reference_thickness_mm: T_REF_MM,
-      },
+      sn_curve: code,
       bins: bins.map(b => ({
         stress_range_mpa: b.s,
         thickness_corrected_stress_range_mpa: b.applied,
@@ -193,41 +275,116 @@ function compute(args) {
       'The histogram repeats unchanged over the design life.',
       'Bins with zero cycles are omitted from the calculation and the low-cycle check.',
       ...(env === 'free_corrosion' ? [] : [
-        'The two slopes are continuous at the knee defined by the first segment. The reported log10_a2 '
-          + 'is the rounded table value. For the second segment use N = N_knee (S / S_knee)^(-m2).',
+        'The slope changes at the knee stress of the first segment, S_knee = 10^((log10_a1 - log10 N_knee) / m1). '
+          + 'Below it the second segment uses the table value: log10 N = log10_a2 - m2 log10 S.',
       ]),
       'allowable_damage already includes the design fatigue factor.',
     ],
     validity_range: [
       'Welded steel details other than tubular joints; the T curve and the 32 mm reference thickness are '
         + 'not covered.',
-      'Thickness 3 to 200 mm; stress range up to 1000 MPa; at least 1e4 allowable cycles per bin (input '
-        + 'limits of this tool).',
+      'Thickness 3 to 200 mm; stress range up to 1000 MPa (input limits of this tool).',
+      'S-N curve range: 1e4 allowable cycles and more. A bin below it is calculated with the curve formula and warned about, '
+        + `and pass_fail is then ${OUTSIDE_CURVE_RANGE} unless the bins within the range alone give FAIL.`,
     ],
     warnings,
   };
 }
 
+const TWO_SLOPES = args => args.environment !== 'free_corrosion';
+const ONE_SLOPE = 'not used with free_corrosion, where the tool has one slope. A free corrosion curve with two slopes is another formula. '
+  + CANNOT_REPRESENT;
+const CURVE_TABLE = 'Table of S-N curves for the environment, in the chapter on S-N curves';
+// Rounding the constants to two decimals can move log10 a2 by about this much. Our own curves meet within 0.002.
+const MAX_INTERCEPT_STEP = 0.02;
+
+// What a user may supply from another edition (see ../code-values.js).
+const codeValues = {
+  standard: 'DNV-RP-C203',
+  edition: () => '2011-10',
+  ours: ({ detail_class: cls, environment: env }) => ({
+    ...(cls ? { thickness_exponent_k: BILINEAR[cls][5] } : {}),
+    reference_thickness_mm: T_REF_MM,
+    ...(cls && env ? ourCurve(cls, env) : {}),
+  }),
+  oursNeeds: 'the detail class and the environment',
+  fields: [
+    {
+      field: 'm1', unit: 'dimensionless', meaning: 'Slope of the S-N curve at the higher stress ranges', stands: CURVE_TABLE,
+      low: 3, high: 5, basis: 'curves of welded and plain steel', min: 1, max: 10,
+    },
+    {
+      field: 'log10_a1', unit: 'dimensionless', meaning: 'Base-10 logarithm of the curve constant of the first slope, for stress in MPa',
+      stands: CURVE_TABLE, low: 10, high: 16, basis: 'curves of welded and plain steel', min: 5, max: 30,
+    },
+    {
+      field: 'm2', unit: 'dimensionless', meaning: 'Slope of the S-N curve at the lower stress ranges', stands: CURVE_TABLE,
+      low: 4, high: 6, basis: 'second slope of welded steel curves', min: 1, max: 25, when: TWO_SLOPES, unless: ONE_SLOPE,
+    },
+    {
+      field: 'log10_a2', unit: 'dimensionless',
+      meaning: 'Base-10 logarithm of the curve constant of the second slope, for stress in MPa. Used below the knee stress; it must meet the first slope within 0.02',
+      stands: CURVE_TABLE, low: 12, high: 20, basis: 'second slope of welded steel curves', min: 5, max: 100, when: TWO_SLOPES, unless: ONE_SLOPE,
+    },
+    {
+      field: 'slope_change_cycles', unit: 'cycles', meaning: 'Number of cycles at which the slope changes', stands: CURVE_TABLE,
+      low: 1e6, high: 1e8, basis: 'slope changes of welded steel curves', min: 1e4, max: 1e9, when: TWO_SLOPES, unless: ONE_SLOPE,
+    },
+    {
+      field: 'thickness_exponent_k', unit: 'dimensionless', meaning: 'Exponent of the thickness correction for the detail class. Zero is no correction',
+      stands: 'Table of S-N curves, or the section on the thickness effect', low: 0, high: 0.3, basis: 'exponents of welded details', min: 0, max: 1,
+    },
+    {
+      field: 'reference_thickness_mm', unit: 'mm', meaning: 'Thickness above which the correction applies', stands: 'Section on the thickness effect',
+      low: 16, high: 32, basis: 'reference thicknesses of welded details', min: 1, max: 200,
+    },
+  ],
+  compared: ['miner_damage_over_design_life', 'fatigue_life_years'],
+  formulas: 'log10 N = log10 a - m log10 S: log10_a1 and m1 at and above the knee stress of the first slope at slope_change_cycles, log10_a2 '
+    + 'and m2 below it, or one slope in free corrosion. Above the reference '
+    + 'thickness S is multiplied by (t / t_ref)^k. Damage is the sum of n / N.',
+  kept: [
+    'No cap for low-cycle fatigue is applied. A stress range with fewer than 1e4 allowable cycles is outside the curve range: it is '
+      + 'calculated and warned about, and no PASS is given.',
+    'There is no fatigue limit: the second slope continues to the lowest stress range.',
+  ],
+  check(v) {
+    const { sd, nd } = woehler(v);
+    if (below(sd, 1) || exceeds(sd, 1000)) {
+      return 'the supplied slope and constant do not give a curve for steel: the stress range at the slope change is outside 1 to 1000 MPa. '
+        + 'Check that log10_a1 is a base-10 logarithm for stress in MPa and belongs to m1';
+    }
+    if (v.m2 === undefined) return null;
+    if (below(v.m2, v.m1)) return 'm2 must be at least m1: the curve is flatter at the lower stress ranges';
+    const meeting = Math.log10(nd) + v.m2 * Math.log10(sd);
+    if (exceeds(Math.abs(v.log10_a2 - meeting), MAX_INTERCEPT_STEP)) {
+      return `the two slopes do not meet at slope_change_cycles: log10_a2 differs by more than ${MAX_INTERCEPT_STEP} from the value that m1, log10_a1, `
+        + `m2 and slope_change_cycles give. Check these five values. If they are right, the curve has another form. ${CANNOT_REPRESENT}`;
+    }
+    return null;
+  },
+};
+
 module.exports = {
   name: 'sn_fatigue_life',
   title: 'S-N fatigue life (DNV-RP-C203)',
-  description:
-    'Screen the fatigue life of a welded steel detail: DNV-RP-C203 S-N curve (classes B1 to W3; in air, '
-    + 'seawater with cathodic protection, or free corrosion), thickness correction (t_ref = 25 mm) and '
-    + 'Palmgren-Miner damage from a stress-range histogram. Returns damage over the design life, fatigue '
-    + 'life to allowable_damage (design fatigue factor already applied), PASS or FAIL, and curve parameters. Not for tubular joints '
-    + '(T curve) or low-cycle fatigue. Show the notice in the result word for word.',
+  description: 'DNV-RP-C203 S-N life and Miner damage. Welded plate (25 mm ref). No tubular joints or low-cycle fatigue. See code_values_needed.',
   inputSchema,
+  listSchema: listSchema(inputSchema, { id: CODE_VALUES_SCHEMA.properties.standard }),
   crossCheck,
   compute,
+  unitChecks,
+  codeValues,
+  verdicts: [{ field: 'pass_fail', pass: 'PASS' }],
   portedFrom: ['digitalmodel.fatigue.weld_fatigue_quickcheck.weld_fatigue_quickcheck'],
   source: 'mcp-server/tools/sn-fatigue-life.js',
   links: {
     calculator: `${SITE}/calculators/fatigue-life-calculator.html`,
     standards_page: `${SITE}/standards/dnv-rp-c203-fatigue.html`,
   },
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: digitalmodel f3534edcb src/digitalmodel/fatigue/c203_sn_tables.py and
+  // tests/fatigue/test_c203_sn_values.py. Section 2.4 and Tables 2-1 to 2-3 were read in the October 2011 edition.
+  editionBasis: require('./common').followsEdition('DNV-RP-C203', '2011-10'),
   example: {
     detail_class: 'F',
     environment: 'air',
@@ -240,10 +397,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 1,
-    instructions: {
-      rank: 1,
-      text: 'DNV-RP-C203 S-N fatigue',
-    },
     label: {
       rank: 1,
       text: 'fatigue',

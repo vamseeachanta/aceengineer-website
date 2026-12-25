@@ -4,6 +4,8 @@
 // with api_collapse_pressure and api_ovality_reduction_factor. The elastic modulus (207000 MPa)
 // and the Poisson ratio (0.3) are the digitalmodel values.
 const { RefusedInput } = require('./common');
+const { atMost, exceeds } = require('../limits');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, externalPressure, otherReading } = require('../unit-check');
 
 const E = 207000;
 const NU = 0.3;
@@ -19,15 +21,15 @@ const inputSchema = {
     'bending_strain_percent', 'ovality_percent', 'manufacturing', 'load_condition',
   ],
   properties: {
-    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: 'Pipe outside diameter D [m]' },
-    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 'Wall thickness t [m]. D/t must not exceed 50' },
-    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'Specified minimum yield strength [MPa]' },
-    external_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: 'External hydrostatic pressure Po at the section [MPa]' },
-    internal_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: 'Lowest internal pressure Pi that acts with the external pressure [MPa], at most the external pressure. 0 for an empty pipe' },
-    bending_strain_percent: { type: 'number', minimum: 0, maximum: 10, description: 'Largest bending strain in the pipe [percent], with any strain concentration included. 0.15 means a strain of 0.0015' },
-    ovality_percent: { type: 'number', minimum: 0, maximum: 10, description: 'Ovality (Dmax - Dmin) / (Dmax + Dmin) [percent]. 0.5 means 0.005' },
-    manufacturing: { enum: Object.keys(COLLAPSE_FACTORS), description: 'Pipe manufacture that sets the collapse factor: seamless 0.7, erw 0.7, dsaw (cold expanded) 0.6' },
-    load_condition: { enum: Object.keys(BENDING_FACTORS), description: 'Condition that sets the bending safety factor: installation 3.33, in_place 2.0' },
+    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: '[m]' },
+    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 'D/t ≤ 50 [m]' },
+    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '[MPa]' },
+    external_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: '[MPa]' },
+    internal_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: 'Minimum ≤ external [MPa]' },
+    bending_strain_percent: { type: 'number', minimum: 0, maximum: 10, description: 'Peak incl. concentration [percent]' },
+    ovality_percent: { type: 'number', minimum: 0, maximum: 10, description: '100(Dmax−Dmin)/(Dmax+Dmin) [percent]' },
+    manufacturing: { enum: Object.keys(COLLAPSE_FACTORS), description: 'Seamless/ERW 0.7, DSAW 0.6' },
+    load_condition: { enum: Object.keys(BENDING_FACTORS), description: 'Installation 3.33, in place 2' },
   },
 };
 
@@ -35,14 +37,32 @@ function crossCheck(args) {
   if (args.outside_diameter_m <= 2 * args.wall_thickness_m) {
     return 'outside_diameter_m must exceed twice wall_thickness_m';
   }
-  if (args.outside_diameter_m / args.wall_thickness_m > MAX_D_OVER_T) {
+  if (exceeds(args.outside_diameter_m / args.wall_thickness_m, MAX_D_OVER_T)) {
     return 'outside_diameter_m / wall_thickness_m must not exceed 50, the limit of Equation (13)';
   }
-  if (args.internal_pressure_mpa > args.external_pressure_mpa) {
+  if (exceeds(args.internal_pressure_mpa, args.external_pressure_mpa)) {
     return 'internal_pressure_mpa must be at most external_pressure_mpa. Net internal pressure needs a burst check';
   }
   return null;
 }
+
+const unitChecks = [
+  PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, externalPressure('external_pressure_mpa'),
+  {
+    field: 'bending_strain_percent', unit: 'percent', low: 0.01, high: 3,
+    basis: 'steel yields near 0.2 %, S-lay stays below about 0.5 % and reeling reaches 2 to 3 %',
+    hint: 'A strain given as a fraction must be multiplied by 100: 0.0015 is 0.15 percent.',
+  },
+  // 0.02 is an ordinary percentage in service and an ordinary fraction in reeling, where 2 to 3 % is reached.
+  otherReading({
+    field: 'bending_strain_percent', unit: 'percent', other: 'as a fraction', factor: 100, upTo: 0.03, compute, verdict: ['pass_fail', 'PASS'],
+  }),
+  {
+    field: 'ovality_percent', unit: 'percent', low: 0.05, high: 3,
+    basis: 'line pipe is delivered with about 0.1 to 1.5 % out-of-roundness',
+    hint: 'An ovality given as a fraction must be multiplied by 100: 0.005 is 0.5 percent.',
+  },
+];
 
 function compute(args) {
   const { outside_diameter_m: d, wall_thickness_m: t, smys_mpa: smys } = args;
@@ -61,7 +81,7 @@ function compute(args) {
   }
   return {
     result: {
-      pass_fail: utilisation <= 1 ? 'PASS' : 'FAIL',
+      pass_fail: atMost(utilisation, 1) ? 'PASS' : 'FAIL',
       utilisation,
       bending_ratio: bendingRatio,
       pressure_ratio: pressureRatio,
@@ -109,14 +129,12 @@ function compute(args) {
 module.exports = {
   name: 'pipe_bending_external_pressure',
   title: 'Pipe bending with external pressure check (API RP 1111)',
-  description:
-    'Check one pipe section for buckling under bending strain combined with net external pressure, with API RP 1111 (2009) '
-    + 'Section 4.3.2.2, Equation (13). Returns the utilisation and PASS or FAIL, with the collapse pressure in MPa and the buckling '
-    + 'strain under pure bending in percent. Covers D/t up to 50. Net internal pressure is refused, and axial tension and propagating '
-    + 'buckling are not covered. Show the notice in the result word for word.',
+  description: 'API RP 1111 (2009) §4.3.2.2 Eq (13) bending strain (%) and net external pressure (MPa). D/t ≤ 50. No tension or propagation.',
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
+  verdicts: [{ field: 'pass_fail', pass: 'PASS' }],
   portedFrom: [
     'digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_external_check',
     'digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure',
@@ -124,17 +142,15 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-bending-external-pressure.js',
   links: {},
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/pipe_bending_external_pressure.json.
+  // Section 4.3.2.2 was read in the 2009 edition with its May 2011 errata.
+  editionBasis: require('./common').followsEdition('API RP 1111', '2009'),
   example: {
     outside_diameter_m: 0.219075, wall_thickness_m: 0.022225, smys_mpa: 482.633, external_pressure_mpa: 12.2589,
     internal_pressure_mpa: 0, bending_strain_percent: 0.15, ovality_percent: 0.5, manufacturing: 'seamless', load_condition: 'installation',
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'API RP 1111 pipe bending with external pressure check',
-    },
     label: {
       text: 'pipe bending with external pressure',
       intro: 'check a pipe for bending with external pressure',

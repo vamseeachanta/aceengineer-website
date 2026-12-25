@@ -4,87 +4,85 @@
 // which calls digitalmodel.process_piping.pressure.pressure_thickness for B31.3.
 // The Python works in Pa and m; this port works in MPa and mm, which gives the same
 // ratios. No edition of B31.1, B31.4 or B31.8 was checked; the B31.3 edition is not claimed.
-const { RefusedInput } = require('./common');
+const { RefusedInput, listSchema } = require('./common');
+const { atLeast, atMost, exceeds } = require('../limits');
+const { readAs, short, resultFor, MPA_PER_KSI } = require('../unit-check');
 
 const B31_1_TENSILE_DIVISOR = 3.5;
 const B31_3_TENSILE_DIVISOR = 3;
 const SPECIAL_CONSIDERATION_RATIO = 0.385;
 
-const factor = (description, extra = {}) => ({
-  type: 'number', exclusiveMinimum: 0, maximum: 1, ...extra, description,
+const factor = (maximum = 1) => ({
+  type: 'number', exclusiveMinimum: 0, maximum, description: '[dimensionless]',
 });
-const allowable = code => ({
+const unitFactor = factor();
+const allowable = {
   type: 'number', exclusiveMinimum: 0, maximum: 400,
-  description: `${code} allowable stress S at design temperature from the code stress table [MPa]`,
-});
-const y = code => ({
+  description: 'At design temperature [MPa]',
+};
+const y = {
   type: 'number', minimum: 0, maximum: 1,
-  description: `${code} wall coefficient y (0.4 for ferritic steel below the creep range) [dimensionless]`,
-});
+  description: '0.4 for ferritic steel below creep [dimensionless]',
+};
 
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['design_pressure_mpa', 'outside_diameter_mm', 'corrosion_allowance_mm', 'mill_undertolerance_fraction'],
   properties: {
-    design_pressure_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Internal design pressure P, gauge [MPa]' },
-    outside_diameter_mm: { type: 'number', minimum: 10, maximum: 2500, description: 'Pipe outside diameter D [mm]' },
+    design_pressure_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Gauge [MPa]' },
+    outside_diameter_mm: { type: 'number', minimum: 10, maximum: 2500, description: '[mm]' },
     corrosion_allowance_mm: {
       type: 'number', minimum: 0, maximum: 25,
-      description: 'Corrosion and other allowances A added to the pressure design thickness [mm]',
+      description: 'All allowances [mm]',
     },
     mill_undertolerance_fraction: {
       type: 'number', minimum: 0, maximum: 0.3,
-      description: 'Negative wall tolerance of the ordered pipe, for example 0.125 for 12.5 % [dimensionless]. '
-        + 'Applied to B31.1 and B31.3 only',
+      description: 'B31.1/3 only [dimensionless]',
     },
     smys_mpa: {
       type: 'number', minimum: 100, maximum: 1000,
-      description: 'Specified minimum yield strength SMYS [MPa]. Required with b31_4 or b31_8',
+      description: 'For B31.4 or .8 [MPa]',
     },
     smts_mpa: {
       type: 'number', minimum: 150, maximum: 1200,
-      description: 'Specified minimum tensile strength SMTS [MPa]. Required with b31_1 or b31_3',
+      description: 'For B31.1 or .3 [MPa]',
     },
     b31_1: {
       type: 'object', additionalProperties: false,
       required: ['allowable_stress_mpa', 'joint_efficiency', 'weld_strength_factor', 'y'],
-      description: 'ASME B31.1 power piping inputs. Omit to skip this code',
       properties: {
-        allowable_stress_mpa: allowable('B31.1'),
-        joint_efficiency: factor('B31.1 longitudinal joint efficiency E; use 1 where the tabulated S already includes it [dimensionless]'),
-        weld_strength_factor: factor('B31.1 weld strength reduction factor W [dimensionless]'),
-        y: y('B31.1'),
+        allowable_stress_mpa: allowable,
+        joint_efficiency: unitFactor,
+        weld_strength_factor: unitFactor,
+        y,
       },
     },
     b31_3: {
       type: 'object', additionalProperties: false,
       required: ['allowable_stress_mpa', 'quality_factor', 'weld_strength_factor', 'y'],
-      description: 'ASME B31.3 process piping inputs. Omit to skip this code',
       properties: {
-        allowable_stress_mpa: allowable('B31.3'),
-        quality_factor: factor('B31.3 longitudinal weld joint quality factor Ej [dimensionless]'),
-        weld_strength_factor: factor('B31.3 weld joint strength reduction factor W [dimensionless]'),
-        y: y('B31.3'),
+        allowable_stress_mpa: allowable,
+        quality_factor: unitFactor,
+        weld_strength_factor: unitFactor,
+        y,
       },
     },
     b31_4: {
       type: 'object', additionalProperties: false,
       required: ['design_factor', 'joint_factor'],
-      description: 'ASME B31.4 liquid pipeline inputs. Omit to skip this code',
       properties: {
-        design_factor: factor('B31.4 design factor F, at most 0.72 [dimensionless]', { maximum: 0.72 }),
-        joint_factor: factor('B31.4 longitudinal weld joint factor E [dimensionless]'),
+        design_factor: factor(0.72),
+        joint_factor: unitFactor,
       },
     },
     b31_8: {
       type: 'object', additionalProperties: false,
       required: ['design_factor', 'joint_factor', 'temperature_derating_factor'],
-      description: 'ASME B31.8 gas pipeline inputs. Omit to skip this code',
       properties: {
-        design_factor: factor('B31.8 design factor F for the location class, at most 0.80 [dimensionless]', { maximum: 0.8 }),
-        joint_factor: factor('B31.8 longitudinal joint factor E [dimensionless]'),
-        temperature_derating_factor: factor('B31.8 temperature derating factor T at design temperature [dimensionless]'),
+        design_factor: factor(0.8),
+        joint_factor: unitFactor,
+        temperature_derating_factor: unitFactor,
       },
     },
   },
@@ -107,26 +105,26 @@ function crossCheck(args) {
   if (!c1 && !c3 && !c4 && !c8) return 'supply at least one of b31_1, b31_3, b31_4 and b31_8';
   if ((c1 || c3) && smts === undefined) return 'smts_mpa is required with b31_1 or b31_3';
   if ((c4 || c8) && smys === undefined) return 'smys_mpa is required with b31_4 or b31_8';
-  if (smys !== undefined && smts !== undefined && smys > smts) return 'smys_mpa must not exceed smts_mpa';
-  if (c1 && c1.allowable_stress_mpa > smts / B31_1_TENSILE_DIVISOR) {
-    return 'b31_1.allowable_stress_mpa exceeds SMTS/3.5, the B31.1 tensile basis';
+  if (smys !== undefined && smts !== undefined && exceeds(smys, smts)) return 'smys_mpa must not exceed smts_mpa. Check that the two strengths are not swapped and are both in MPa';
+  if (c1 && exceeds(c1.allowable_stress_mpa, smts / B31_1_TENSILE_DIVISOR)) {
+    return `b31_1.allowable_stress_mpa must be at most SMTS/3.5 = ${(smts / B31_1_TENSILE_DIVISOR).toPrecision(4)} MPa, the B31.1 tensile basis, received ${c1.allowable_stress_mpa} MPa. Use the allowable stress from the B31.1 table for the material and temperature`;
   }
-  if (c3 && c3.allowable_stress_mpa > smts / B31_3_TENSILE_DIVISOR) {
-    return 'b31_3.allowable_stress_mpa exceeds SMTS/3, the B31.3 tensile basis';
+  if (c3 && exceeds(c3.allowable_stress_mpa, smts / B31_3_TENSILE_DIVISOR)) {
+    return `b31_3.allowable_stress_mpa must be at most SMTS/3 = ${(smts / B31_3_TENSILE_DIVISOR).toPrecision(4)} MPa, the B31.3 tensile basis, received ${c3.allowable_stress_mpa} MPa. Use the allowable stress from the B31.3 table for the material and temperature`;
   }
   return null;
 }
 
 function checkWall(code, nominal, d) {
-  if (nominal >= d / 6) throw new RefusedInput(`${code}: ordered wall at or above D/6 is outside this thin-wall screen`);
+  if (atLeast(nominal, d / 6)) throw new RefusedInput(`${code}: the ordered wall, ${Number(nominal.toPrecision(4))} mm, reaches D/6 = outside_diameter_mm / 6 = ${Number((d / 6).toPrecision(4))} mm, which is outside this thin-wall screen. Check outside_diameter_mm, design_pressure_mpa and corrosion_allowance_mm; a real wall this thick needs a thick-wall design under the code, which this tool does not give`);
 }
 
 function b311(args, c) {
   const p = args.design_pressure_mpa;
   const d = args.outside_diameter_mm;
   const sew = c.allowable_stress_mpa * c.joint_efficiency * c.weld_strength_factor;
-  if (p / (c.allowable_stress_mpa * c.joint_efficiency) > SPECIAL_CONSIDERATION_RATIO) {
-    throw new RefusedInput('B31.1: P/(SE) above 0.385 requires special consideration outside this screen');
+  if (exceeds(p / (c.allowable_stress_mpa * c.joint_efficiency), SPECIAL_CONSIDERATION_RATIO)) {
+    throw new RefusedInput('B31.1: P/(SE) above 0.385 requires special consideration outside this screen. Check design_pressure_mpa and b31_1.allowable_stress_mpa; a design at this ratio needs a thick-wall method');
   }
   const t = (p * d) / (2 * (sew + p * c.y));
   const minimum = t + args.corrosion_allowance_mm;
@@ -144,8 +142,8 @@ function b313(args, c) {
   // pressure_thickness: t = PD/[2(SEW+PY)], tm = t + c, ordered = tm/(1 - mill).
   const p = args.design_pressure_mpa;
   const d = args.outside_diameter_mm;
-  if (p / (c.allowable_stress_mpa * c.quality_factor) > SPECIAL_CONSIDERATION_RATIO) {
-    throw new RefusedInput('B31.3: P/(SE) above 0.385 requires special consideration (304.1.2(b)) outside this screen');
+  if (exceeds(p / (c.allowable_stress_mpa * c.quality_factor), SPECIAL_CONSIDERATION_RATIO)) {
+    throw new RefusedInput('B31.3: P/(SE) above 0.385 requires special consideration (304.1.2(b)) outside this screen. Check design_pressure_mpa and b31_3.allowable_stress_mpa; a design at this ratio needs a thick-wall method');
   }
   const t = (p * d) / (2 * (c.allowable_stress_mpa * c.quality_factor * c.weld_strength_factor + p * c.y));
   const minimum = t + args.corrosion_allowance_mm;
@@ -186,6 +184,68 @@ function b318(args, c) {
       temperature_derating_factor: c.temperature_derating_factor },
   };
 }
+
+const ALLOWABLE_STRESS_RANGE = {
+  unit: 'MPa', low: 40, high: 300,
+  basis: 'carbon steel piping is allowed about 100 to 200 MPa, less at creep temperatures',
+  hint: 'A stress in ksi must be multiplied by 6.895.',
+};
+// From NPS 14 the outside diameter in inches is the whole even number of the size. In mm the pipe sizes from
+// NPS 1/2 to NPS 2 are 21.3, 26.7, 33.4, 42.2, 48.3 and 60.3, none of them whole.
+const isLargeInchSize = od => od >= 22 && od <= 60 && od % 2 === 0;
+
+const CLASS_150_MPA = 2;
+const ORDINARY_PRESSURE_MPA = 4;
+const wallAt = (args, pressure) => resultFor(compute, { ...args, design_pressure_mpa: pressure }, r => `${short(r.governing_nominal_thickness_mm)} mm`);
+
+const unitChecks = [
+  {
+    field: 'outside_diameter_mm', unit: 'mm', low: 21, high: 2100,
+    basis: 'ASME B36.10M pipe of NPS 1/2 is 21.3 mm and of NPS 80 is 2032 mm, while NPS 20 and smaller are numbers up to 20 in inches',
+    hint: 'A diameter in inches must be multiplied by 25.4. For tube smaller than NPS 1/2 the result stands.',
+    rule: 'A diameter in inches must be multiplied by 25.4.',
+  },
+  {
+    field: 'design_pressure_mpa', unit: 'MPa', low: 0.1, high: 100,
+    basis: '0.1 MPa is 1 bar',
+    hint: 'A pressure in bar must be divided by 10 and in psi by 145.',
+  },
+  {
+    field: 'corrosion_allowance_mm', unit: 'mm', low: 0.5, high: 15,
+    basis: 'allowances are ordinarily 1 to 6 mm',
+    hint: 'An allowance in inches must be multiplied by 25.4 and in m by 1000.',
+  },
+  {
+    ordinary: 'outside_diameter_mm not a whole even number from 22 to 60, which is a pipe size in inches',
+    relation: ({ outside_diameter_mm: od }) => (isLargeInchSize(od)
+      ? `Check the unit of outside_diameter_mm. It is read in mm, and the value, ${readAs(od, 'mm')}, is the diameter of NPS ${od} pipe in inches. `
+        + 'The ordinary range of pipe sizes in mm has no whole number here: NPS 1/2 to NPS 2 are 21.3, 26.7, 33.4, 42.2, 48.3 and 60.3 mm. '
+        + 'A diameter in inches must be multiplied by 25.4. For a metric tube of this size the result stands.'
+      : null),
+    rule: 'Check the unit of outside_diameter_mm: it is read in mm, and the number is also a pipe size in inches. A diameter in inches must be multiplied by 25.4.',
+  },
+  {
+    // ASME B16.5 carbon steel is rated 2.0 MPa in Class 150 and 5.1 MPa in Class 300, and cross-country lines run at about 4 to 15 MPa.
+    // A design pressure between Class 150 and 4 MPa is uncommon, while 2 to 4 ksi is 14 to 28 MPa. It can be real, so the warning asks.
+    ordinary: `design_pressure_mpa up to ${CLASS_150_MPA} MPa or from ${ORDINARY_PRESSURE_MPA} MPa`,
+    relation: args => {
+      const p = args.design_pressure_mpa;
+      if (p === undefined || atMost(p, CLASS_150_MPA) || atLeast(p, ORDINARY_PRESSURE_MPA)) return null;
+      return `Check the unit of design_pressure_mpa. It is read in MPa, and the value, ${readAs(p, 'MPa')}, is between the ordinary ranges of low-pressure piping (up to `
+        + `${CLASS_150_MPA} MPa, Class 150) and of pipelines (from ${ORDINARY_PRESSURE_MPA} MPa). Is it in ksi? Then enter ${short(p * MPA_PER_KSI)}: the governing wall is `
+        + `${wallAt(args, p * MPA_PER_KSI)} instead of ${wallAt(args, p)}. If it is in MPa, the result stands.`;
+    },
+  },
+  {
+    note: args => {
+      const p = args.design_pressure_mpa;
+      return atMost(p, CLASS_150_MPA) ? `design_pressure_mpa is ${readAs(p, 'MPa')}. If ${short(p)} ksi was meant, enter ${short(p * MPA_PER_KSI)}: the governing wall is then `
+        + `${wallAt(args, p * MPA_PER_KSI)} instead of ${wallAt(args, p)}. Both readings are ordinary, so no warning is given.` : null;
+    },
+  },
+  { field: 'b31_1.allowable_stress_mpa', value: args => args.b31_1?.allowable_stress_mpa, ...ALLOWABLE_STRESS_RANGE },
+  { field: 'b31_3.allowable_stress_mpa', value: args => args.b31_3?.allowable_stress_mpa, ...ALLOWABLE_STRESS_RANGE },
+];
 
 function compute(args) {
   const steps = [[args.b31_1, b311], [args.b31_3, b313], [args.b31_4, b314], [args.b31_8, b318]];
@@ -264,20 +324,20 @@ function compute(args) {
 module.exports = {
   name: 'pipe_wall_thickness',
   title: 'Pipe wall thickness under ASME B31.1, B31.3, B31.4 and B31.8',
-  description:
-    'Compare the required wall thickness in mm of one straight pipe under internal pressure across ASME B31.1, B31.3, '
-    + 'B31.4 and B31.8. For each code supplied, returns the pressure design thickness, the nominal wall to order and '
-    + 'the allowable stress or design factor basis used, with the reasons the codes differ. '
-    + 'Show the notice in the result word for word.',
+  description: 'Straight pipe wall thickness in mm, internal pressure. Any of ASME B31.1, B31.3, B31.4 and B31.8. B31.1 E=1 if S includes it. B31.8 F by location.',
   inputSchema,
+  listSchema: listSchema(inputSchema, { f: unitFactor, S: allowable, y }),
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: [
     'digitalmodel.process_piping.b31_wall_thickness.compare_b31_wall_thickness',
     'digitalmodel.process_piping.pressure.pressure_thickness',
   ],
   source: 'mcp-server/tools/pipe-wall-thickness.js',
   links: {},
+  // Issue #374: no record shows the cited clause checked against an edition.
+  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
     design_pressure_mpa: 10, outside_diameter_mm: 323.9, corrosion_allowance_mm: 3, mill_undertolerance_fraction: 0.125,
     smys_mpa: 241, smts_mpa: 414,
@@ -288,9 +348,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'pipe wall thickness compared across ASME B31.1, B31.3, B31.4 and B31.8',
-    },
     label: {
       text: 'B31 wall thickness',
       intro: 'compare the required pipe wall thickness across four ASME B31 codes',

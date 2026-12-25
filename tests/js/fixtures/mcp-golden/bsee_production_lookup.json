@@ -1,6 +1,6 @@
 {
  "tool": "bsee_production_lookup",
- "review_basis": "The bundled OGOR-A manifest covers 2005 through September 2026. Both input years are bounded by those source years. Lease G35662 has no rows in the bundled CSV in 2020 or 2021. Missing annual volumes are null. Totals sum reported volumes.",
+ "review_basis": "The bundled OGOR-A manifest covers 2005 through September 2026. Both input years are bounded by those source years. Lease G35662 has 24 monthly records in each of 2020 and 2021, all zero, counted in the BSEE files retrieved 2026-12-19 (mcp-server/data/bsee_zero_production.csv). A year without any record is null. Totals sum reported volumes.",
  "cases": [
   {
    "label": "reference case, field GC478 2023 to 2024",
@@ -20,6 +20,7 @@
        "oil_bbl": 11513211,
        "gas_mcf": 7581768,
        "water_bbl": 451867,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -27,6 +28,7 @@
        "oil_bbl": 10010908,
        "gas_mcf": 6516887,
        "water_bbl": 693499,
+       "record_status": "volumes_reported",
        "months_covered": 12
       }
      ],
@@ -78,6 +80,7 @@
        "oil_bbl": 10010908,
        "gas_mcf": 6516887,
        "water_bbl": 693499,
+       "record_status": "volumes_reported",
        "months_covered": 12
       }
      ],
@@ -123,6 +126,7 @@
        "oil_bbl": 62150402,
        "gas_mcf": 85408863,
        "water_bbl": 4970299,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -130,6 +134,7 @@
        "oil_bbl": 61607851,
        "gas_mcf": 83862372,
        "water_bbl": 6912637,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -137,6 +142,7 @@
        "oil_bbl": 75245026,
        "gas_mcf": 98111150,
        "water_bbl": 9532771,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -144,6 +150,7 @@
        "oil_bbl": 61957357,
        "gas_mcf": 77529741,
        "water_bbl": 8127765,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -151,6 +158,7 @@
        "oil_bbl": 66837699,
        "gas_mcf": 79107520,
        "water_bbl": 8881329,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -158,6 +166,7 @@
        "oil_bbl": 55937525,
        "gas_mcf": 69608533,
        "water_bbl": 8153738,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -165,6 +174,7 @@
        "oil_bbl": 50228674,
        "gas_mcf": 62502313,
        "water_bbl": 9203089,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -172,6 +182,7 @@
        "oil_bbl": 40705468,
        "gas_mcf": 49234738,
        "water_bbl": 9681045,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -179,6 +190,7 @@
        "oil_bbl": 39031215,
        "gas_mcf": 48703569,
        "water_bbl": 8907122,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -186,6 +198,7 @@
        "oil_bbl": 49797488,
        "gas_mcf": 60782544,
        "water_bbl": 7157613,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -193,6 +206,7 @@
        "oil_bbl": 50812122,
        "gas_mcf": 62520653,
        "water_bbl": 7112360,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -200,6 +214,7 @@
        "oil_bbl": 57293342,
        "gas_mcf": 79243202,
        "water_bbl": 10436027,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -207,6 +222,7 @@
        "oil_bbl": 70384371,
        "gas_mcf": 92636377,
        "water_bbl": 12941472,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -214,6 +230,7 @@
        "oil_bbl": 74430051,
        "gas_mcf": 87706267,
        "water_bbl": 11760229,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -221,6 +238,7 @@
        "oil_bbl": 76637255,
        "gas_mcf": 92949932,
        "water_bbl": 16399072,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -228,6 +246,7 @@
        "oil_bbl": 59069548,
        "gas_mcf": 75406969,
        "water_bbl": 16830830,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -235,6 +254,7 @@
        "oil_bbl": 48342951,
        "gas_mcf": 62263200,
        "water_bbl": 15676959,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -242,6 +262,7 @@
        "oil_bbl": 60518691,
        "gas_mcf": 73351887,
        "water_bbl": 20987708,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -249,6 +270,7 @@
        "oil_bbl": 66795101,
        "gas_mcf": 78379080,
        "water_bbl": 29341198,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -256,6 +278,7 @@
        "oil_bbl": 59182316,
        "gas_mcf": 69351941,
        "water_bbl": 32921706,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -263,6 +286,7 @@
        "oil_bbl": 57189433,
        "gas_mcf": 67095955,
        "water_bbl": 31409145,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -270,6 +294,7 @@
        "oil_bbl": 48843300,
        "gas_mcf": 57404929,
        "water_bbl": 26145868,
+       "record_status": "volumes_reported",
        "months_covered": 9
       }
      ],
@@ -440,16 +465,18 @@
      "annual_production": [
       {
        "year": 2020,
-       "oil_bbl": null,
-       "gas_mcf": null,
-       "water_bbl": null,
+       "oil_bbl": 0,
+       "gas_mcf": 0,
+       "water_bbl": 0,
+       "record_status": "zero_reported",
        "months_covered": 12
       },
       {
        "year": 2021,
-       "oil_bbl": null,
-       "gas_mcf": null,
-       "water_bbl": null,
+       "oil_bbl": 0,
+       "gas_mcf": 0,
+       "water_bbl": 0,
+       "record_status": "zero_reported",
        "months_covered": 12
       },
       {
@@ -457,6 +484,7 @@
        "oil_bbl": 5707181,
        "gas_mcf": 3952799,
        "water_bbl": 123305,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -464,6 +492,7 @@
        "oil_bbl": 11513211,
        "gas_mcf": 7581768,
        "water_bbl": 451867,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -471,6 +500,7 @@
        "oil_bbl": 10010908,
        "gas_mcf": 6516887,
        "water_bbl": 693499,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -478,6 +508,7 @@
        "oil_bbl": 11682825,
        "gas_mcf": 8542238,
        "water_bbl": 694904,
+       "record_status": "volumes_reported",
        "months_covered": 12
       },
       {
@@ -485,6 +516,7 @@
        "oil_bbl": 6466054,
        "gas_mcf": 4615488,
        "water_bbl": 421698,
+       "record_status": "volumes_reported",
        "months_covered": 9
       }
      ],
@@ -539,12 +571,27 @@
         "retrieved_utc": "2026-11-25T03:52:29Z",
         "sha256": "4000c89cc5d07055d2a28b2b1b9578682e51a7169f2af59fd205ee6dec3cdba1"
        }
+      ],
+      "zero_record_files": [
+       {
+        "year": 2020,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2020delimit.zip",
+        "retrieved_utc": "2026-12-19T18:34:07Z",
+        "sha256": "257b8042ea234bab58894efba25fc43c71eec7178c792c6cd867c92008dd9682"
+       },
+       {
+        "year": 2021,
+        "source_url": "https://www.data.bsee.gov/Production/Files/ogora2021delimit.zip",
+        "retrieved_utc": "2026-12-19T18:34:07Z",
+        "sha256": "91f63295eae703113758a91359406b642b73c213c4890ca8bb5d86b008e19376"
+       }
       ]
      }
     },
     "warnings": [
      "2026 is a part year: 9 months are on file.",
-     "No records for this code in 2020, 2021. Totals cover only years with records."
+     "BSEE has 24 monthly records for this code in 2020, all with zero oil, gas and water (file retrieved 2026-12-19). This is reported zero production, not missing data.",
+     "BSEE has 24 monthly records for this code in 2021, all with zero oil, gas and water (file retrieved 2026-12-19). This is reported zero production, not missing data."
     ],
     "references": [
      "BSEE Data Center, OGOR-A production data, https://www.data.bsee.gov/"
@@ -559,7 +606,7 @@
     "first_year": 1990,
     "last_year": 2000
    },
-   "refused": "Input refused. first_year: must be at least 2005; last_year: must be at least 2005"
+   "refused": "Input refused. first_year: must be at least 2005, received 1990. Enter a value from 2005 to 2026. last_year: must be at least 2005, received 2000. Enter a value from 2005 to 2026."
   },
   {
    "label": "refused: unknown code",
@@ -569,7 +616,7 @@
     "first_year": 2020,
     "last_year": 2021
    },
-   "refused": "Input refused. no production is on file for this field code from 2005 to 2026; check the code and lookup_by"
+   "refused": "Input refused. no BSEE record, with or without production, is on file for this field code from 2005 to 2026; check the code and lookup_by."
   }
  ]
 }

@@ -10,16 +10,39 @@ const inputSchema = {
   additionalProperties: false,
   required: ['capex_usd_per_kw', 'opex_usd_per_kw_yr', 'net_energy_mwh_per_mw_yr', 'fixed_charge_rate_percent'],
   properties: {
-    capex_usd_per_kw: { type: 'number', minimum: 0, maximum: 100000, description: 'Capital expenditure [USD per kW of rated power]' },
-    opex_usd_per_kw_yr: { type: 'number', minimum: 0, maximum: 10000, description: 'Operational expenditure [USD per kW per year]' },
-    net_energy_mwh_per_mw_yr: { type: 'number', minimum: 1, maximum: HOURS, description: 'Net annual energy production after all losses [MWh per MW of rated power per year]. 8760 is full output all year' },
-    fixed_charge_rate_percent: { type: 'number', minimum: 0, maximum: 100, description: 'Fixed charge rate [percent of capital expenditure per year], real or nominal' },
+    capex_usd_per_kw: { type: 'number', minimum: 0, maximum: 100000, description: 'Whole [USD/kW]' },
+    opex_usd_per_kw_yr: { type: 'number', minimum: 0, maximum: 10000, description: '[USD per kW per year]' },
+    net_energy_mwh_per_mw_yr: { type: 'number', minimum: 1, maximum: HOURS, description: '[MWh per MW of rated power per year]' },
+    fixed_charge_rate_percent: { type: 'number', minimum: 0, maximum: 100, description: '[percent of capital expenditure per year]' },
   },
 };
 
 function crossCheck() {
   return null;
 }
+
+const unitChecks = [
+  {
+    field: 'capex_usd_per_kw', unit: 'USD/kW', low: 500, high: 20000,
+    basis: 'the six NREL 2024 reference projects run from about 2,000 to about 8,500 USD/kW',
+    hint: 'A cost in million USD per MW must be multiplied by 1000.',
+  },
+  {
+    field: 'opex_usd_per_kw_yr', unit: 'USD/kW per year', low: 5, high: 1000,
+    basis: 'the NREL 2024 reference projects run from about 40 to about 140 USD/kW per year',
+    hint: 'A cost in USD per MW must be divided by 1000.',
+  },
+  {
+    field: 'net_energy_mwh_per_mw_yr', unit: 'MWh/MW per year', low: 500, high: 7000,
+    basis: 'a net capacity factor of 6 to 80 percent',
+    hint: 'A capacity factor in percent must be multiplied by 87.6 and an energy in GWh/MW by 1000.',
+  },
+  {
+    field: 'fixed_charge_rate_percent', unit: 'percent', low: 1, high: 25,
+    basis: 'recovery of capital over 20 to 30 years alone takes 3 to 5 percent a year, and 25 percent repays it in four years',
+    hint: 'A rate given as a fraction must be multiplied by 100: 0.0676 is 6.76 percent.',
+  },
+];
 
 function compute(args) {
   const energy = args.net_energy_mwh_per_mw_yr / 1000;
@@ -59,13 +82,11 @@ function compute(args) {
 module.exports = {
   name: 'wind_lcoe',
   title: 'Wind levelised cost of energy (fixed charge rate)',
-  description:
-    'Calculate the levelised cost of energy of a wind project in USD/MWh by the fixed charge rate method of the NREL Cost of Wind Energy Review, '
-    + 'with the capital and operating parts. Every price is a user input and no default price is built in. Subsidies, curtailment and the sale '
-    + 'price are not covered. Show the notice in the result word for word.',
+  description: 'Wind LCOE (USD/MWh) by NREL fixed charge rate. No defaults, subsidies, curtailment or sale price.',
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.wind_energy.costing.lcoe_fcr'],
   source: 'mcp-server/tools/wind-lcoe.js',
   links: {},
@@ -73,10 +94,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 18,
-    instructions: {
-      rank: 17,
-      text: 'wind levelised cost of energy by the fixed charge rate method',
-    },
     label: {
       rank: 18,
       text: 'wind levelised cost',

@@ -2,21 +2,44 @@
 
 // Port of digitalmodel.marine_operations.towing.check_towing_gear, with forces in tonnes-force.
 const { RefusedInput } = require('./common');
+const { atLeast, below, exceeds } = require('../limits');
 
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['continuous_bollard_pull_t', 'towing_area'],
   properties: {
-    continuous_bollard_pull_t: { type: 'number', minimum: 0.1, maximum: 1000, description: 'Certified maximum continuous static bollard pull of the tug [tonnes-force], without an efficiency reduction' },
-    towing_area: { type: 'string', enum: ['benign', 'other'], description: 'benign for a benign weather area, other for every other area. Ask the user; use other when the area has not been agreed as benign' },
-    selected_mbl_t: { type: 'number', minimum: 0.1, maximum: 10000, description: 'Optional certified minimum breaking load of the towline to check [tonnes-force]' },
+    continuous_bollard_pull_t: { type: 'number', minimum: 0.1, maximum: 1000, description: 'Certified, unreduced [tonnes-force]' },
+    towing_area: { type: 'string', enum: ['benign', 'other'], description: 'Use other unless agreed benign' },
+    selected_mbl_t: { type: 'number', minimum: 0.1, maximum: 10000, description: '[tonnes-force]' },
   },
 };
 
 function crossCheck() {
   return null;
 }
+
+const MAX_MBL_TO_PULL = 10;
+const unitChecks = [
+  {
+    field: 'continuous_bollard_pull_t', unit: 'tonnes-force', low: 2, high: 500,
+    basis: 'harbour launches pull a few tonnes and the strongest anchor handlers less than 500 t',
+    hint: 'A pull in kN must be divided by 9.81.',
+  },
+  {
+    field: 'selected_mbl_t', unit: 'tonnes-force', low: 4, high: 1000,
+    basis: 'twice the pull of a 2 t launch is 4 t and twice the pull of a 500 t tug is 1,000 t',
+    hint: 'A breaking load in kN must be divided by 9.81.',
+  },
+  {
+    // The required factor is 2 to 3. A load in kN raises an ordinary 2 to 6 to 20 to 60.
+    relation: ({ continuous_bollard_pull_t: pull, selected_mbl_t: mbl }) => (
+      mbl !== undefined && exceeds(mbl / pull, MAX_MBL_TO_PULL)
+        ? 'Check the unit of selected_mbl_t. It is read in tonnes-force, and it is more than 10 times the bollard pull. The ordinary range is 2 to 10 '
+          + 'times, because the rule asks for 2 to 3 times. A breaking load in kN must be divided by 9.81.'
+        : null),
+  },
+];
 
 function compute(args) {
   const bp = args.continuous_bollard_pull_t;
@@ -30,7 +53,7 @@ function compute(args) {
     throw new RefusedInput('The required breaking load falls outside the numeric range of this screen');
   }
   const warnings = [];
-  if (checked && selected < required) {
+  if (checked && below(selected, required)) {
     warnings.push('The selected towline is weaker than the required minimum breaking load.');
   }
   return {
@@ -39,7 +62,7 @@ function compute(args) {
       bollard_pull_factor: factor,
       required_bridle_leg_ulc_t: leg,
       towline_utilisation: utilisation,
-      towline_strong_enough: checked ? selected >= required : null,
+      towline_strong_enough: checked ? atLeast(selected, required) : null,
     },
     method: 'Required towline minimum breaking load = factor × continuous bollard pull BP. In a benign area the factor is 2.0. '
       + 'In other areas it is 3.0 up to 40 t, (220 − BP)/60 from 40 t to 100 t and 2.0 above 100 t. '
@@ -67,24 +90,20 @@ function compute(args) {
 module.exports = {
   name: 'towline_load',
   title: 'Required towline breaking load (DNV-ST-N001)',
-  description:
-    'Find the minimum breaking load a towline needs for a tug of given continuous bollard pull, by DNV-ST-N001 (December 2023) 11.13.3, Table 11-18, '
-    + 'with the bridle leg capacity and the utilisation of a chosen line. One tug, outside ice. Towline length, dynamic load and the '
-    + 'classification rules of the tug are not checked. Show the notice in the result word for word.',
+  description: 'DNV-ST-N001 (Dec 2023) §11.13.3 Table 11-18 towline and bridle minimum (tf). One tug outside ice. No length, dynamic or class check.',
   inputSchema,
   crossCheck,
   compute,
+  unitChecks,
+  verdicts: [{ field: 'towline_strong_enough', pass: true }],
   portedFrom: ['digitalmodel.marine_operations.towing.check_towing_gear'],
   source: 'mcp-server/tools/towline-load.js',
   links: {},
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
+  // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { continuous_bollard_pull_t: 60, towing_area: 'other', selected_mbl_t: 200 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'required towline breaking load to DNV-ST-N001',
-    },
     label: {
       text: 'towline strength',
       intro: 'find the towline strength a tug needs',

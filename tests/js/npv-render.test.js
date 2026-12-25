@@ -28,6 +28,8 @@ const PAGE = path.join(
 );
 
 const engine = require('../../assets/js/npv-calculator-engine');
+// The page loads the shared input checks (PRO-124) as a classic script before the engine.
+const calcInputs = require('../../assets/js/calculator-inputs');
 
 // Default values mirror the `value="…"` attributes on the live inputs.
 // decline_rate and opex changed under #124 to cited public figures — see the
@@ -81,6 +83,7 @@ function boot(overrides) {
   // A classic <script src> exposes the engine's declarations as globals; the
   // page depends on them the same way its sibling calculators do.
   Object.assign(window, engine);
+  window.CalcInputs = calcInputs;
   // Indirect eval → the script's function declarations land on `window`.
   window.eval(calculatorScript());
   window.calculateNPV();
@@ -134,10 +137,15 @@ describe('the shipped default values are valid against their own inputs', () => 
 });
 
 describe('NPV inline calculator — input guards', () => {
+  // UPDATED under PRO-124: the refusal names the field and its allowed range in a role="alert"
+  // box beside the form (CalcInputs), instead of a generic line in the results card.
+  const refusal = () => document.getElementById('npvInputRefusal');
+
   test('a blank required field renders a validation message, not NaN', () => {
     const out = boot({ capex: '' });
     expect(out.textContent).not.toMatch(/NaN/);
-    expect(out.textContent).toMatch(/valid number/i);
+    expect(refusal().getAttribute('role')).toBe('alert');
+    expect(refusal().textContent).toMatch(/Total CAPEX is empty\. Enter a number greater than 0 and at most 1000000 \$M\./);
   });
 
   test.each(Object.keys(FIELDS))(
@@ -159,12 +167,14 @@ describe('NPV inline calculator — input guards', () => {
   test('a zero project life is rejected rather than producing an empty run', () => {
     const out = boot({ project_years: '0' });
     expect(out.textContent).not.toMatch(/NaN/);
-    expect(out.textContent).toMatch(/valid number/i);
+    expect(out.textContent).toBe('');
+    expect(refusal().textContent).toMatch(/Project Duration: received 0 years\. Enter a whole number at least 1 years\./);
   });
 
-  test('invalid input still reveals the results card so the user sees the message', () => {
+  test('invalid input shows the refusal and hides the results card, so no result stands beside it', () => {
     boot({ capex: '' });
-    expect(document.getElementById('results-card').style.display).toBe('block');
+    expect(refusal().hidden).toBe(false);
+    expect(document.getElementById('results-card').style.display).toBe('none');
   });
 
   test('invalid input does not draw the chart', () => {
@@ -179,6 +189,7 @@ describe('NPV inline calculator — input guards', () => {
     window.gtag = function () {};
     window.Plotly = { newPlot: spy };
     Object.assign(window, engine);
+    window.CalcInputs = calcInputs;
     window.eval(calculatorScript());
     window.calculateNPV();
     expect(spy).not.toHaveBeenCalled();
@@ -365,6 +376,7 @@ describe('NPV inline calculator — frozen valid-input behaviour', () => {
     window.gtag = function () {};
     window.Plotly = { newPlot: spy };
     Object.assign(window, engine);
+    window.CalcInputs = calcInputs;
     window.eval(calculatorScript());
     window.calculateNPV();
     expect(spy).toHaveBeenCalledTimes(1);

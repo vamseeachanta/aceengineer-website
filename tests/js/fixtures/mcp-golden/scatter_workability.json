@@ -201,7 +201,9 @@
     "result": {
      "operability_pct": 100.0
     },
-    "warnings": [],
+    "warnings": [
+     "Check the unit of limits. It is read in m, and the value, read as 99 m, is above the ordinary range of 0.1 to 10 m (operating limits run from one or two decimetres for divers and small craft to several metres for large floating units). A limit in feet must be multiplied by 0.3048 and in cm divided by 100."
+    ],
     "references": [
      "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
     ]
@@ -300,7 +302,7 @@
      2
     ]
    },
-   "refused": "Input refused. counts must have one row per Hs and one column per Tp"
+   "refused": "Input refused. counts must have one row per Hs and one column per Tp. Correct the inputs named above and call again."
   }
  ]
 }

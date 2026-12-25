@@ -59,12 +59,6 @@ rootPath: "../"
     <include src="partials/head-common.html"></include>
 
     <style>
-        .brochure-hero {
-            background: linear-gradient(135deg, #1a365d 0%, #2c5282 60%, #d97706 100%);
-            color: #fff;
-            padding: 64px 0 48px;
-            margin-top: -20px;
-        }
         .brochure-hero h1 {
             font-size: 2.4em;
             font-weight: 700;
@@ -154,12 +148,6 @@ rootPath: "../"
         }
         .honesty p { margin: 0 0 10px; line-height: 1.6; color: #2d3748; }
         .honesty p:last-child { margin-bottom: 0; }
-        .cta-block {
-            background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
-            color: #fff;
-            padding: 44px 0;
-            text-align: center;
-        }
         .cta-block h2 { font-size: 1.6em; margin: 0 0 18px; }
         .cta-block .btn { margin: 6px 8px; }
         .cta-block .secondary {
@@ -174,13 +162,13 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
 <include src="partials/nav.html"></include>
 
 <main id="main">
 
-<section class="brochure-hero">
+<section class="hero-section brochure-hero">
     <div class="container text-center">
         <span class="tagline">For Operators of Stripper &amp; Marginal Wells</span>
         <h1>Which wells to work over, which to leave, and which to let go.</h1>
@@ -269,7 +257,7 @@ rootPath: "../"
     </div>
 </section>
 
-<section class="cta-block">
+<section class="cta-section cta-block text-center">
     <div class="container">
         <h2>Send one card. See what comes back.</h2>
         <a href="{{ rootPath }}contact.html" class="btn btn-info btn-lg">Get in touch</a>

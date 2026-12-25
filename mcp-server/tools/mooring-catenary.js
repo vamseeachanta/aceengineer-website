@@ -1,7 +1,9 @@
 'use strict';
 
 // Port of digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary.
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, digitalmodelExample } = require('./common');
+const { exceeds, below, atLeast } = require('../limits');
+const { readAs, short, resultFor } = require('../unit-check');
 
 const GRAVITY = 9.81;
 const MIN_WEIGHT_KN_PER_M = 1e-6;
@@ -16,27 +18,95 @@ const HEAVY_WEIGHT_WARNING = 'The submerged weight is above 700 kg/m, heavier th
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
-  required: ['H', 'height', 'length', 'weight'],
+  required: ['horizontal_tension_kn', 'height_m', 'length_m', 'submerged_weight_kg_per_m'],
   properties: {
-    H: { type: 'number', minimum: 0.001, maximum: 100000, description: 'Horizontal tension at touchdown [kN]' },
-    height: { type: 'number', minimum: 0.01, maximum: 12000, description: 'Vertical rise from touchdown to fairlead [m]' },
-    length: {
+    horizontal_tension_kn: { type: 'number', minimum: 0.001, maximum: 100000, description: 'Touchdown, kilonewtons [kN]' },
+    height_m: { type: 'number', minimum: 0.01, maximum: 12000, description: 'Rise to fairlead, metres [m]' },
+    length_m: {
       type: 'number', minimum: 0.01, maximum: 50000,
-      description: 'Total line length [m], at least the suspended arc length',
+      description: 'Anchor to fairlead ≥ arc, metres [m]',
     },
-    weight: {
+    submerged_weight_kg_per_m: {
       type: 'number', minimum: MIN_WEIGHT_KN_PER_M * 1000 / GRAVITY, maximum: 10000,
-      description: 'Submerged line weight per metre [kg/m], positive downward after buoyancy',
+      description: 'Buoyancy deducted, kilograms per metre [kg/m]',
     },
   },
 };
 
+// The input names before issue #413. Calls that use them are answered under the names above (server.js).
+const aliases = { H: 'horizontal_tension_kn', height: 'height_m', length: 'length_m', weight: 'submerged_weight_kg_per_m' };
+
 function crossCheck(args) {
-  if (args.length <= args.height) return 'length must exceed height for a horizontal touchdown tangent';
+  if (args.length_m <= args.height_m) return 'length_m must exceed height_m for a horizontal touchdown tangent';
   return null;
 }
 
-function compute({ H, height: z, length, weight }) {
+// Breaking load in kN of the weakest offshore chain, grade ORQ: 0.0211 d² (44 - 0.08 d), d in mm (API Spec 2F), with d from the
+// submerged weight of studless chain above. Wire and fibre rope break at a higher load for the same weight, so for them the
+// limit below is low and the check stays silent rather than warn falsely.
+function chainBreakingLoad(weight) {
+  const d = Math.sqrt(weight / 0.0173);
+  return 0.0211 * d ** 2 * (44 - 0.08 * d);
+}
+// Mooring lines ordinarily work at about 5 to 20 % of their breaking load in mild weather and at more in a storm. The same
+// tension in tonnes-force reads as 0.5 to 2 %. A slack leeward line can be that light, so the warning asks.
+const MIN_TENSION_TO_BREAK = 0.02;
+const KN_PER_TONNE = 9.81;
+const M_PER_FT = 0.3048;
+const KG_M_PER_LB_FT = 0.4536 / M_PER_FT;
+const fairlead = args => resultFor(compute, args, r => `${short(r.fairlead_tension_kn)} kN at ${short(r.fairlead_angle_deg)} degrees`);
+
+const unitChecks = [
+  {
+    field: 'horizontal_tension_kn', unit: 'kN', low: 1, high: 20000,
+    basis: 'the strongest mooring chains break at about 35,000 kN and work at less than 60 % of that',
+    hint: 'A tension in N must be divided by 1000 and in tonnes-force multiplied by 9.81.',
+  },
+  {
+    // The upper side has its own warning, above.
+    field: 'submerged_weight_kg_per_m', unit: 'kg/m', low: 0.5, high: HEAVY_WEIGHT_KG_PER_M,
+    value: ({ submerged_weight_kg_per_m: weight }) => Math.min(weight, HEAVY_WEIGHT_KG_PER_M),
+    basis: 'polyester rope of 100 mm is about 2 kg/m in water and 200 mm studless chain about 692 kg/m',
+    hint: 'A weight in kN/m must be multiplied by 102 and in t/m by 1000.',
+  },
+  {
+    field: 'height_m', unit: 'm', low: 1, high: 3000,
+    basis: 'the deepest moored floating platforms stand in about 2,900 m of water',
+    hint: 'A height in feet must be multiplied by 0.3048 and in km by 1000.',
+    rule: true,
+  },
+  {
+    field: 'length_m', unit: 'm', low: 5, high: 10000,
+    basis: 'a line in the deepest water is a few times the depth, with part of it on the seabed',
+    hint: 'A length in feet must be multiplied by 0.3048 and in km by 1000.',
+    rule: true,
+  },
+  {
+    ordinary: `horizontal_tension_kn at least ${MIN_TENSION_TO_BREAK * 100} % of the breaking load of studless chain of the same weight`,
+    relation: args => {
+      const { horizontal_tension_kn: tension, submerged_weight_kg_per_m: weight } = args;
+      if (exceeds(weight, HEAVY_WEIGHT_KG_PER_M)) return null; // that weight has its own warning
+      const breaking = chainBreakingLoad(weight);
+      if (atLeast(tension, MIN_TENSION_TO_BREAK * breaking)) return null;
+      const inTonnes = tension * KN_PER_TONNE;
+      return `Check the unit of horizontal_tension_kn. It is read in kN, and the value, ${readAs(tension, 'kN')}, is ${short(tension / breaking * 100)} % of the breaking load of `
+        + `studless chain of this weight, about ${Number(breaking.toPrecision(2))} kN, below the ordinary range of ${MIN_TENSION_TO_BREAK * 100} % or more (mooring lines ordinarily work at 5 to 20 %). `
+        + `Is it in tonnes-force? Then enter ${short(inTonnes)}: the fairlead tension is ${fairlead({ ...args, horizontal_tension_kn: inTonnes })} instead of ${fairlead(args)}. `
+        + 'A slack line can be this light: if it is in kN, the result stands.';
+    },
+  },
+  {
+    // Feet and lb/ft give values of ordinary size, so no warning can see them.
+    note: args => {
+      const feet = { ...args, height_m: args.height_m * M_PER_FT, length_m: args.length_m * M_PER_FT };
+      const pounds = { ...args, submerged_weight_kg_per_m: args.submerged_weight_kg_per_m * KG_M_PER_LB_FT };
+      return `If height and length were meant in ft, the fairlead tension would be ${fairlead(feet)}. `
+        + `If the weight was meant in lb/ft, it would be ${fairlead(pounds)}.`;
+    },
+  },
+];
+
+function compute({ horizontal_tension_kn: H, height_m: z, length_m: length, submerged_weight_kg_per_m: weight }) {
   const w = weight * GRAVITY / 1000;
   const a = H / w;
   const s = Math.sqrt(z * (z + 2 * a));
@@ -50,7 +120,7 @@ function compute({ H, height: z, length, weight }) {
     horizontal_distance_m: x,
     fairlead_angle_deg: Math.atan2(vertical, H) * 180 / Math.PI,
     catenary_parameter_m: a,
-    grounded_length_m: length - s,
+    grounded_length_m: Math.max(0, length - s),
     vertical_height_m: z,
     submerged_weight_kn_per_m: w,
   };
@@ -58,13 +128,13 @@ function compute({ H, height: z, length, weight }) {
     throw new RefusedInput('Catenary geometry or tension falls outside the numeric range of this screen');
   }
   // Python assumes sufficient line and floors the grounded length at zero.
-  if (length < s) {
-    throw new RefusedInput('length must be at least the suspended arc length for the given H, height and weight');
+  if (below(length, s)) {
+    throw new RefusedInput(`length_m must be at least the suspended arc length for the given tension, height and weight, ${Number(s.toPrecision(6))} m. Give a longer line, or check horizontal_tension_kn (kN) and submerged_weight_kg_per_m (kg/m)`);
   }
   // Adding a tiny z/a to 1 can lose precision. Check the same reach using s = a sinh(x/a).
   const reachFromArc = a * Math.asinh(s / a);
   if (x > s || Math.abs(x - reachFromArc) > 1e-9 * reachFromArc) {
-    throw new RefusedInput('height is too small relative to H and weight to resolve horizontal reach reliably');
+    throw new RefusedInput('height_m is too small relative to the tension and weight to resolve horizontal reach reliably');
   }
   return {
     result,
@@ -76,7 +146,7 @@ function compute({ H, height: z, length, weight }) {
       code_id: 'libretexts-92208', publisher: 'Physics LibreTexts', revision: null, section: '19.3',
       url: 'https://phys.libretexts.org/@go/page/92208',
       note: 'The lowest point of the catenary serves as the touchdown point.',
-    }],
+    }, digitalmodelExample('mooring_catenary')],
     assumptions: [
       'The line is uniform and inextensible, with a horizontal tangent at touchdown. Only submerged weight acts on the suspended span.',
       'Reach runs from touchdown to the fairlead. It excludes the grounded length on the seabed.',
@@ -89,33 +159,26 @@ function compute({ H, height: z, length, weight }) {
       'Reach from the rise and from the suspended arc must agree within 1e-9 relative tolerance.',
       'A submerged weight above 700 kg/m, heavier than 200 mm studless chain, returns a warning that it may be N/m typed as kg/m.',
     ],
-    warnings: weight > HEAVY_WEIGHT_KG_PER_M ? [HEAVY_WEIGHT_WARNING] : [],
+    warnings: exceeds(weight, HEAVY_WEIGHT_KG_PER_M) ? [HEAVY_WEIGHT_WARNING] : [],
   };
 }
 
 module.exports = {
   name: 'mooring_catenary',
   title: 'Mooring line catenary (LibreTexts §19.3)',
-  description:
-    'Screen an inextensible mooring line with horizontal touchdown using LibreTexts §19.3. '
-    + 'Returns horizontal reach in m, fairlead tension in kN, angle above horizontal in degrees, suspended and grounded lengths '
-    + 'and the submerged weight in kN/m used. '
-    + 'Warns when the weight is above 700 kg/m, a likely weight in N/m typed as kg/m. '
-    + 'Refuses lines shorter than the suspended arc. Show the notice in the result word for word.',
+  description: 'Uniform inextensible line, horizontal touchdown (LibreTexts §19.3). Fairlead kN, angle above horizontal (°), reach and lengths (m). Check >700 kg/m for N/m and low tension for tonnes.',
   inputSchema,
+  aliases,
   crossCheck,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary'],
   source: 'mcp-server/tools/mooring-catenary.js',
   links: { related_demo: `${SITE}/demos/mooring.html` },
-  example: { H: 500, height: 100, length: 500, weight: 100 },
+  example: { horizontal_tension_kn: 500, height_m: 100, length_m: 500, submerged_weight_kg_per_m: 100 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 8,
-    instructions: {
-      rank: 1000,
-      text: 'mooring catenary reach, tension and angle',
-    },
     label: {
       rank: 14,
       text: 'mooring',

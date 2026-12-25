@@ -276,7 +276,7 @@
     "horizontal_load_kn": 100,
     "moment_knm": 1600
    },
-   "refused": "Input refused. The load eccentricity (moment_knm divided by vertical_load_kn) must be less than half the plan dimension along eccentricity_axis. Otherwise the foundation overturns"
+   "refused": "Input refused. The load eccentricity (moment_knm divided by vertical_load_kn) must be less than half the plan dimension along eccentricity_axis. Otherwise the foundation overturns. Received: vertical_load_kn 800 kN; moment_knm 1600 kNm. Correct the inputs named above and call again."
   },
   {
    "label": "refused: undrained without shear strength",
@@ -290,7 +290,7 @@
     "horizontal_load_kn": 100,
     "moment_knm": 200
    },
-   "refused": "Input refused. undrained_shear_strength_kpa is required when condition is undrained"
+   "refused": "Input refused. undrained_shear_strength_kpa is required when condition is undrained. Correct the inputs named above and call again."
   }
  ]
 }

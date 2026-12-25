@@ -20,6 +20,8 @@ const { JSDOM } = require('jsdom');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PAGE = path.join(ROOT, 'content/calculators/fatigue-sn-curve.html');
 const ENGINES = ['assets/js/dnv-c203-sn-engine.js', 'assets/js/sn-design-curves-engine.js'];
+// The page checks its inputs with the shared helper (PRO-124) before it computes.
+const PAGE_SCRIPTS = ['assets/js/calculator-inputs.js', ...ENGINES];
 const engine = require(path.join(ROOT, 'assets/js/sn-design-curves-engine.js'));
 const html = fs.readFileSync(PAGE, 'utf8');
 const N = (set, cls, env, S) => engine.allowableCycles(set, cls, env, S).N;
@@ -46,10 +48,23 @@ describe('BS 7608 design curves', () => {
   });
 
   test.each(engine.CLASSES.bs7608)('class %s: free corrosion divides life by 3, cathodic protection by 2.5', (cls) => {
+    // Class B is downgraded to class C in free corrosion (clause 16.3.4), so
+    // its free-corrosion life is the class C life divided by 3.
+    const fcBase = cls === 'B' ? 'C' : cls;
     for (const S of [20, 100, 300]) {
-      expect(N('bs7608', cls, 'air', S) / N('bs7608', cls, 'seawater_fc', S)).toBeCloseTo(3, 9);
+      expect(N('bs7608', fcBase, 'air', S) / N('bs7608', cls, 'seawater_fc', S)).toBeCloseTo(3, 9);
       expect(N('bs7608', cls, 'air', S) / N('bs7608', cls, 'seawater_cp', S)).toBeCloseTo(2.5, 9);
     }
+  });
+
+  test('class B free corrosion takes the class C curve: 1,409,544 cycles at 100 MPa (digitalmodel PR #5231)', () => {
+    // Table 20 gives C2 = 1.41e13, m = 3.5 for class B in free corrosion;
+    // digitalmodel tests/fatigue/test_bs7608_sn_values.py pins log a 13.14908
+    // and 1,409,544 cycles at 100 MPa.
+    expect(engine.curveParams('bs7608', 'B', 'seawater_fc')).toMatchObject({ m1: 3.5 });
+    expect(engine.curveParams('bs7608', 'B', 'seawater_fc').log_a1).toBeCloseTo(13.14908, 5);
+    expect(N('bs7608', 'B', 'seawater_fc', 100) / 1409544).toBeCloseTo(1, 6);
+    expect(N('bs7608', 'B', 'seawater_fc', 100) / (1.41e13 / 100 ** 3.5)).toBeCloseTo(1, 2);
   });
 
   test('class D free corrosion constant is 5.07e11 (Table 20)', () => {
@@ -118,7 +133,7 @@ describe('page', () => {
     const w = dom.window;
     w.gtag = () => {};
     w.Plotly = { newPlot: (id, traces) => { w.__traces = traces; } };
-    for (const file of ENGINES) w.eval(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    for (const file of PAGE_SCRIPTS) w.eval(fs.readFileSync(path.join(ROOT, file), 'utf8'));
     const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n;\n');
     w.eval(`${inline}\n;window.__snCurves = snCurves;`);
     return w;
@@ -163,6 +178,31 @@ describe('page', () => {
     el(w, 'cycles').value = '2000000';
     w.calculateFatigue();
     expect(el(w, 'result-content').textContent).toMatch(/Status:\s*FAIL/);
+  });
+
+  // PRO-141: below 1e4 cycles the page gives the number with a warning and no verdict, as sn_fatigue_life does.
+  // BS 7608 Table 18 class W1 in air: log N = 10.9699 - 3 log 500 = 2.8730, N = 746.4 cycles (hand).
+  test('BS 7608 W1 at 500 MPa: 746 cycles with the curve-range warning and no PASS', () => {
+    const w = load();
+    choose(w, 'bs7608');
+    el(w, 'curve').value = 'W1';
+    el(w, 'stress_range').value = '500';
+    el(w, 'cycles').value = '10';
+    w.calculateFatigue();
+    const text = el(w, 'result-content').textContent;
+    expect(N('bs7608', 'W1', 'air', 500)).toBeCloseTo(10 ** (10.9699 - 3 * Math.log10(500)), 6);
+    expect(el(w, 'result-content').querySelector('.result-value').textContent).toBe('746');
+    expect(text).toMatch(/Outside the S-N curve range/);
+    expect(text).toMatch(/Status:\s*NO VERDICT/);
+    expect(text).not.toMatch(/Status:\s*PASS/);
+  });
+
+  test('at 100 MPa no curve-range warning is given', () => {
+    const w = load();
+    choose(w, 'bs7608');
+    el(w, 'curve').value = 'D';
+    w.calculateFatigue();
+    expect(el(w, 'result-content').textContent).not.toMatch(/Outside the S-N curve range/);
   });
 
   test('Eurocode 3 offers air only and says why; other sets restore seawater', () => {

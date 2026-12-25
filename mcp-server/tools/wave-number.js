@@ -3,6 +3,7 @@
 // Port of digitalmodel.hydrodynamics.diffraction.long_wave_limits.wavenumber.
 // Same starting value, Newton step and stopping rule as the Python function.
 const { RefusedInput } = require('./common');
+const { exceeds, below } = require('../limits');
 
 const GRAVITY = 9.80665;
 
@@ -11,9 +12,9 @@ const inputSchema = {
   additionalProperties: false,
   required: ['period_s', 'water_depth_m'],
   properties: {
-    period_s: { type: 'number', minimum: 0.1, maximum: 90000, description: 'Wave period T [s], as seen by a fixed observer in still water' },
-    water_depth_m: { type: 'number', minimum: 0.01, maximum: 12000, description: 'Still-water depth h [m]' },
-    gravity_m_s2: { type: 'number', minimum: 9.7, maximum: 9.9, description: 'Gravitational acceleration g [m/s2]. Default 9.80665' },
+    period_s: { type: 'number', minimum: 0.1, maximum: 90000, description: '[s]' },
+    water_depth_m: { type: 'number', minimum: 0.01, maximum: 12000, description: '[m]' },
+    gravity_m_s2: { type: 'number', minimum: 9.7, maximum: 9.9, description: 'Default 9.80665 [m/s2]' },
   },
 };
 
@@ -29,6 +30,14 @@ function waveNumber(omega, depth, gravity) {
   }
   return x / depth;
 }
+
+const unitChecks = [
+  {
+    field: 'period_s', unit: 's', low: 1, high: 30,
+    basis: 'wind waves and swell; infragravity waves, tsunamis and tides are longer, from minutes to a day',
+    hint: 'A period in ms must be divided by 1000. For a long wave entered on purpose the result stands.',
+  },
+];
 
 function compute(args) {
   const { period_s: period, water_depth_m: depth } = args;
@@ -53,8 +62,8 @@ function compute(args) {
     throw new RefusedInput('Wave number or wavelength falls outside the numeric range of this screen');
   }
   let regime = 'intermediate';
-  if (relativeDepth > 0.5) regime = 'deep';
-  else if (relativeDepth < 0.05) regime = 'shallow';
+  if (exceeds(relativeDepth, 0.5)) regime = 'deep';
+  else if (below(relativeDepth, 0.05)) regime = 'shallow';
   result.depth_regime = regime;
   return {
     result,
@@ -85,23 +94,17 @@ function compute(args) {
 module.exports = {
   name: 'wave_number',
   title: 'Wave number and wavelength in finite depth (linear wave theory)',
-  description:
-    'Solve the linear wave dispersion relation ω² = g k tanh(k h) for a wave period in s and water depth in m. '
-    + 'Returns wave number in rad/m, wavelength in m, phase speed in m/s, h/L, the deep, intermediate or shallow regime '
-    + 'and the ratios to the deep- and shallow-water wavelengths. Use it instead of g T²/(2π) in finite depth. '
-    + 'Wave height, current and breaking are not included. Show the notice in the result word for word.',
+  description: 'Linear dispersion ω²=gk tanh(kh). Wave number (rad/m), length (m), speed (m/s), regime. No height, current or breaking.',
   inputSchema,
   crossCheck: () => null,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.hydrodynamics.diffraction.long_wave_limits.wavenumber'],
   source: 'mcp-server/tools/wave-number.js',
   links: {},
   example: { period_s: 10, water_depth_m: 20 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'linear-wave wavelength in finite depth',
-    },
     label: {
       text: 'wavelength',
       intro: 'find a wavelength in finite water depth',

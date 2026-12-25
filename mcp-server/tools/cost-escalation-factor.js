@@ -64,21 +64,20 @@ function loadTable() {
   return cached;
 }
 
-const yearField = text => ({
+const yearField = {
   type: 'integer',
   minimum: FIRST_YEAR,
   maximum: LAST_YEAR,
-  description: `${text} Covered years are ${FIRST_YEAR} to ${LAST_YEAR}; other years are refused, not extrapolated`,
-});
+};
 
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['amount_usd', 'base_year', 'target_year'],
   properties: {
-    amount_usd: { type: 'number', minimum: 0, maximum: 1e12, description: 'Amount to restate [nominal USD of base_year]' },
-    base_year: yearField('Money year of the amount.'),
-    target_year: yearField('Money year to restate the amount into.'),
+    amount_usd: { type: 'number', minimum: 0, maximum: 1e12, description: 'In whole US dollars, not cents, thousands or millions [USD]' },
+    base_year: yearField,
+    target_year: yearField,
   },
 };
 
@@ -95,7 +94,7 @@ function compute(args) {
   const factor = base === target ? 1 : toReference(base) / toReference(target);
   const amount = args.amount_usd * factor;
   if (!Number.isFinite(factor) || !Number.isFinite(amount)) {
-    throw new RefusedInput(`the price indices on file cover ${FIRST_YEAR} to ${LAST_YEAR}`);
+    throw new RefusedInput(`base_year and target_year: the price indices on file cover ${FIRST_YEAR} to ${LAST_YEAR}. Give years in that range`);
   }
   const years = [...new Set([base, target, REFERENCE_YEAR])].sort((a, b) => a - b);
   const provisionalYears = years.filter(year => provisional.has(year));
@@ -135,15 +134,16 @@ function compute(args) {
   };
 }
 
+// A cost has no ordinary size, so this tool words its own line for unit-check.js.
+const comparison = args => 'Compare this value with the source: amount_usd read as '
+  + `${args.amount_usd.toLocaleString('en-US', { maximumFractionDigits: 2 })} whole US dollars. A cost has no physical limit, `
+  + 'so the tool cannot detect an amount entered in cents, thousands or millions.';
+
 module.exports = {
+  comparison,
   name: 'cost_escalation_factor',
   title: 'Cost escalation factor (BLS oil and gas producer prices)',
-  description:
-    `Restate a USD amount from one money year to another, ${FIRST_YEAR} to ${LAST_YEAR}, with two public US Bureau of Labor Statistics `
-    + 'producer price indices: oil and gas field machinery, and drilling oil and gas wells, in equal weights. '
-    + `Both years are measured against ${REFERENCE_YEAR}, whose index values are part-year and provisional. Returns the factor, the `
-    + 'restated amount and every index value used. Reads a table shipped with the server; nothing is fetched at run time. '
-    + 'Show the notice in the result word for word.',
+  description: 'USD, equal BLS oilfield machinery and drilling PPIs. 2026 partial and provisional. No unit detection.',
   inputSchema,
   crossCheck,
   compute,
@@ -156,10 +156,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 19,
-    instructions: {
-      rank: 18,
-      text: 'cost escalation between money years with BLS producer price indices',
-    },
     label: {
       rank: 19,
       text: 'cost escalation',

@@ -1,6 +1,6 @@
 # `sling_tension`
 
-`sling_tension` resolves a centered static load on two identical sling legs. Supply the total downward force `load_kn` in kN and each leg's angle `angle_from_vertical_deg` in degrees, from 0 up to but excluding 90. The result gives tension and upward force per leg and the signed left and right horizontal forces on the load in kN. It excludes dynamics and sling capacity checks.
+`sling_tension` resolves a centered static load on two identical sling legs. Supply the total downward force `load_kn` in kN and each leg's angle `angle_from_vertical_deg` in degrees, from 0 up to but excluding 90. The result gives tension and upward force per leg and the signed left and right horizontal forces on the load in kN. It excludes dynamics and sling capacity checks. The reply states the angle used from vertical and from horizontal. Above 45 degrees from vertical it asks whether the angle is from horizontal and gives the tension for both.
 
 Prompt:
 

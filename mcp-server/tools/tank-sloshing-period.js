@@ -8,10 +8,23 @@ const inputSchema = {
   additionalProperties: false,
   required: ['tank_diameter_m', 'liquid_height_m'],
   properties: {
-    tank_diameter_m: { type: 'number', minimum: 1, maximum: 200, description: 'Nominal tank diameter D [m]' },
-    liquid_height_m: { type: 'number', minimum: 0.1, maximum: 100, description: 'Liquid height H above the tank bottom [m]' },
+    tank_diameter_m: { type: 'number', minimum: 1, maximum: 200, description: '[m]' },
+    liquid_height_m: { type: 'number', minimum: 0.1, maximum: 100, description: '[m]' },
   },
 };
+
+const unitChecks = [
+  {
+    field: 'tank_diameter_m', unit: 'm', low: 3, high: 120,
+    basis: 'the largest storage tanks are about 110 m across',
+    hint: 'A diameter in feet must be multiplied by 0.3048.',
+  },
+  {
+    field: 'liquid_height_m', unit: 'm', low: 0.3, high: 35,
+    basis: 'storage tank shells are seldom higher than 25 m',
+    hint: 'A height in feet must be multiplied by 0.3048.',
+  },
+];
 
 function compute(args) {
   const { tank_diameter_m: diameter, liquid_height_m: height } = args;
@@ -50,26 +63,21 @@ function compute(args) {
 module.exports = {
   name: 'tank_sloshing_period',
   title: 'Tank sloshing period (API 650 Annex E)',
-  description:
-    'Calculate the first-mode convective (sloshing) period in seconds of liquid in a vertical cylindrical ground-supported tank with API 650 Annex E, '
-    + 'E.4.5.2. Returns the coefficient Ks and the ratio of liquid height to diameter. Wave height, freeboard and seismic forces are not calculated. '
-    + 'Show the notice in the result word for word.',
+  description: 'API 650 Annex E.4.5.2 first sloshing period (s), vertical ground-supported cylinder. No wave height, freeboard or seismic loads.',
   inputSchema,
   crossCheck: () => null,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.hydrodynamics.sloshing.api650_convective_period'],
   source: 'mcp-server/tools/tank-sloshing-period.js',
   links: {},
-  // Issue #374: no edition was confirmed on the publisher's page (publisher sites not reachable, 19 Dec 2026).
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/tank_sloshing_period.json.
+  // Clause E.4.5.2 was read in the 11th edition.
+  editionBasis: require('./common').followsEdition('API STD 650', '11th edition, 2007'),
   example: { tank_diameter_m: 40, liquid_height_m: 20 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 17,
-    instructions: {
-      rank: 16,
-      text: 'API 650 Annex E tank sloshing period',
-    },
     label: {
       rank: 17,
       text: 'tank sloshing period',

@@ -1522,7 +1522,7 @@ describe('deployment and client configuration files', () => {
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);
     const count = numberWord(TOOLS.length);
     const counts = [...html.matchAll(/\b([a-z]+(?:-[a-z]+)?) (?:read-only )?(?:AceEngineer )?(?:MCP )?tools\b/gi)].map(m => m[1].toLowerCase())
-      .filter(word => /^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty)/.test(word));
+      .filter(word => /^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty)/.test(word));
     expect(new Set(counts)).toEqual(new Set([count]));
     expect(html).toContain(`All ${count} tools are read-only`);
     const [tools, examples] = html.split('id="examples"');

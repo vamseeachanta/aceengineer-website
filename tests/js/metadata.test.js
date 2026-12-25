@@ -385,7 +385,6 @@ test('source metadata meets the required coverage floors', () => {
   const { getHtmlFiles } = require('../../build');
   const sources = getHtmlFiles(path.join(__dirname, '../../content'));
   // Includes the newsletter archive and both automation pages; retired sources still count.
-  // Keep the existing 107 floor: noindex exclusions do not require a reduction.
 
   // Require all three tags on each wind and cost page. Keep the coverage
   // floor on the remaining pages independent of these new articles.

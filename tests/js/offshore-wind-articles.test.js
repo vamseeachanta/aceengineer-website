@@ -175,3 +175,25 @@ test('road map cites the Sovacool overrun paper by its own DOI and states Hinkle
   assert.doesNotMatch(text(article(html)), /Hinkley Point C both ended/);
   assert.match(text(article(html)), /Hinkley Point C, on its January 2024 estimate while still under construction/);
 });
+
+test('cathodic protection article marks the HAT area basis as assumed, not as a B401 rule', () => {
+  // The official 2021 text of DNV-RP-B401 could not be read; the 2010 and 2017 editions state no
+  // depth rule for the CP area. So the page must not cite [4.3.1] and must call the HAT basis assumed.
+  const body = text(article(read(cp)));
+  assert.doesNotMatch(body, /4\.3\.1/);
+  assert.doesNotMatch(body, /shallower than 50 m|under 50 m/);
+  assert.match(body, /CP area is taken up to HAT \(assumed 2 m above MSL\), a conservative choice/);
+  // Ref 5 states which 2021 clause numbers are mapped from earlier editions.
+  const ref5 = text(read(cp).match(/<li id="ref-5">[\s\S]*?<\/li>/)[0]);
+  for (const s of ['[3.3.7], [4.9.3] and [4.9.4] are mapped from the 2010 edition', '6.3.7, 7.9.3 and 7.9.4',
+    'not checked against the official 2021 text']) assert.ok(ref5.includes(s), `ref 5 lacks: ${s}`);
+  // Area to HAT (32 m) vs MSL (30 m) for the 10 m pile.
+  assert.equal((Math.PI * 10 * 32).toFixed(1), '1005.3');
+  assert.ok(body.includes('1,005.3 m²'));
+});
+
+test('road map states the floating wind lever savings as Part 9 does', () => {
+  // Part 9 tornado: a quarter off mooring, cables or development saves USD 1.8 to 3.2/MWh.
+  assert.ok(text(read(lcoe)).includes('USD 1.8 to 3.2'));
+  assert.ok(text(read(roadmap)).includes('Mooring, cables or development save USD 1.8 to 3.2.'));
+});

@@ -1520,11 +1520,13 @@ describe('deployment and client configuration files', () => {
     }
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);
-    const count = numberWord(TOOLS.length);
-    const counts = [...html.matchAll(/\b([a-z]+(?:-[a-z]+)?) (?:read-only )?(?:AceEngineer )?(?:MCP )?tools\b/gi)].map(m => m[1].toLowerCase())
-      .filter(word => /^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)/.test(word));
-    expect(new Set(counts)).toEqual(new Set([count]));
-    expect(html).toContain(`All ${count} tools are read-only`);
+    // The page states no hard-coded tool count: a new tool never makes it stale. The intro names no number,
+    // and the page source writes no count in words or digits; tools/list gives the current list.
+    const source = fs.readFileSync(path.join(ROOT, 'content/mcp/index.html'), 'utf8');
+    const COUNT_WORD = /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)(?:-[a-z]+)? (?:read-only )?(?:AceEngineer )?(?:MCP )?(?:engineering )?tools\b/i;
+    expect(source).not.toMatch(COUNT_WORD);
+    expect(html).toContain('All tools are read-only and require no sign-in or API key; <code>tools/list</code> gives the current list.');
+    expect(html).not.toContain(`All ${numberWord(TOOLS.length)} tools are read-only`);
     const [tools, examples] = html.split('id="examples"');
     expect(tools).toMatch(/morison_pipe_loads.*instantaneous.*drag.*inertia.*lift.*N\/m.*Morison/i);
     expect(examples).toMatch(/morison_pipe_loads.*0\.4239 m.*1 m\/s.*0\.5 m\/s.*1025 kg.*0\.7.*3\.29.*0\.9/);

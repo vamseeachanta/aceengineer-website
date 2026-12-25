@@ -1,29 +1,33 @@
 # Independent recalculation of the MCP tools, 20 December 2026
 
-**One shared error affected all five forces from `bollard_pull_required` when local gravity differed from standard gravity.** At 9.7 m/s² both implementations overstated the required pull by 0.051213 tf. With the correction, all 658 comparisons across 210 cases and 42 tools meet the 0.1% criterion. Recalculate earlier tow screens that supplied a different gravity. The default result is unchanged to the reported precision.
+**Two errors affected `bollard_pull_required`, and both are now corrected. All 658 comparisons across 210 cases and the 42 tools of 20 December meet the 0.1% criterion.** First, when local gravity differed from standard gravity, all five forces used local gravity as the tonne-force divisor. At 9.7 m/s² that overstated the required pull by 0.051213 tf. Second, the air density was 1.22 kg/m³, 0.164% below the 1.222 kg/m³ of the cited DNV-OS-C301 Ch. 2 Sec. 1 B101. That understated every wind force by 0.164%. At standard gravity the worked barge example now needs 18.553523 tf instead of 18.548097 tf. Recalculate earlier tow screens that supplied a gravity other than 9.80665 m/s², or that were close to a tug's rated pull.
 
 ## Which calculation was right
 
 ### Tonne-force conversion
 
-The independent calculation was right. A [kilogram-force is 9.80665 N](https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9), so one tonne-force is always 9806.65 N. DNV-RP-H103 (2011) §7.2.6.4 uses local gravity in the wave force. Changing that input cannot change the unit used for wind and current.
+The independent calculation was right. A [kilogram-force is 9.80665 N](https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9), so one tonne-force is always 9806.65 N. DNV-RP-H103 (2011) §7.2.6.4 uses local gravity in the wave force. Changing that input cannot change the unit used for wind and current. The engine correction is [digitalmodel #5497](https://github.com/vamseeachanta/digitalmodel/commit/e42666b857b89137033e50d7940e1f97ceebb6b8) and the website correction is [#527](https://github.com/vamseeachanta/aceengineer-website/commit/2fdee64552f497bba2e646839870844469200cb5).
 
-Case 5 has 6100 N of wind and 20500 N of current. The 8 m beam, 1 m wave height and unit reflection give 1025 × 9.7 = 9942.5 N of drift. Divide the total 36542.5 N by 0.8 efficiency and by 9806.65 N/tf. Both original implementations divided by 9700 N/tf. The tests in [Node](../../tests/js/mcp-tool-bollard-pull-required.test.js) and [Python](https://github.com/vamseeachanta/digitalmodel/commit/ab0505c4904cfda087598397f01c5ade54d1df8a) failed before the correction.
+### Air density
 
-| Case | Force (tf) | Original tool | Independent | Original error (%) | Change in both |
-|---|---|---:|---:|---:|---:|
-| 1, g = 9.81 | Wind | 2.647288073 | 2.648192400 | −0.034149 | +0.000904327 |
-| 1 | Current | 4.237920489 | 4.239368184 | −0.034149 | +0.001447695 |
-| 1 | Wave drift | 7.950916800 | 7.953632872 | −0.034149 | +0.002716072 |
-| 1 | Tow | 14.836125363 | 14.841193456 | −0.034149 | +0.005068094 |
-| 1 | Required pull | 18.545156703 | 18.551491820 | −0.034149 | +0.006335117 |
-| 5, g = 9.7 | Wind | 0.628865979 | 0.622026890 | +1.099485 | −0.006839089 |
-| 5 | Current | 2.113402062 | 2.090418237 | +1.099485 | −0.022983825 |
-| 5 | Wave drift | 1.025000000 | 1.013852845 | +1.099485 | −0.011147155 |
-| 5 | Tow | 3.767268041 | 3.726297971 | +1.099485 | −0.040970070 |
-| 5 | Required pull | 4.709085052 | 4.657872464 | +1.099485 | −0.051212587 |
+The cited clause was right. DNV-OS-C301 (April 2011 and April 2012 editions), Ch. 2 Sec. 1 B101, p. 12, gives the wind force as 0.5 C<sub>s</sub> C<sub>h</sub> ρ V² A with "the air mass density (1.222 kg/m3)". The engine and the tool used 1.22 kg/m³. The engine correction is [digitalmodel #6558](https://github.com/vamseeachanta/digitalmodel/commit/d03c3d45b3c8ee673d547ef166e9c8ad596f09b8). This change moves the tool to 1.222 kg/m³ to match. An earlier version of this audit used 1.22 kg/m³ in the independent wind force as well, so it checked arithmetic only for wind. The independent wind force now uses 1.222 kg/m³.
 
-Table 1. The change is corrected minus original. Each original force scales by g/9.80665. Cases 2–4 use standard gravity. The [worked barge example](tools/bollard_pull_required.md) uses case 1. The bridle check in the engine test uses 5/8 of case 1 tow force per leg, now 9.275745910 tf, up 0.003167558 tf. The bridle formula is unchanged.
+Case 5 has 0.5 × 1.222 × 10² × 100 = 6110 N of wind and 20500 N of current. The 8 m beam, 1 m wave height and unit reflection give 1025 × 9.7 = 9942.5 N of drift. Divide the total 36552.5 N by 0.8 efficiency and by 9806.65 N/tf. Both original implementations used 6100 N of wind and divided by 9700 N/tf. The [Node tests](../../tests/js/mcp-tool-bollard-pull-required.test.js) fail on either original.
+
+| Case | Force (tf) | Original tool | After gravity correction | Final tool and independent | Gravity change | Air density change | Original error (%) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 1, g = 9.81 | Wind | 2.647288073 | 2.648192400 | 2.652533699 | +0.000904327 | +0.004341299 | −0.197759 |
+| 1 | Current | 4.237920489 | 4.239368184 | 4.239368184 | +0.001447695 | 0 | −0.034149 |
+| 1 | Wave drift | 7.950916800 | 7.953632872 | 7.953632872 | +0.002716072 | 0 | −0.034149 |
+| 1 | Tow | 14.836125363 | 14.841193456 | 14.845534755 | +0.005068094 | +0.004341299 | −0.063382 |
+| 1 | Required pull | 18.545156703 | 18.551491820 | 18.556918444 | +0.006335117 | +0.005426624 | −0.063382 |
+| 5, g = 9.7 | Wind | 0.628865979 | 0.622026890 | 0.623046606 | −0.006839089 | +0.001019716 | +0.934019 |
+| 5 | Current | 2.113402062 | 2.090418237 | 2.090418237 | −0.022983825 | 0 | +1.099485 |
+| 5 | Wave drift | 1.025000000 | 1.013852845 | 1.013852845 | −0.011147155 | 0 | +1.099485 |
+| 5 | Tow | 3.767268041 | 3.726297971 | 3.727317687 | −0.040970070 | +0.001019716 | +1.071826 |
+| 5 | Required pull | 4.709085052 | 4.657872464 | 4.659147109 | −0.051212587 | +0.001274645 | +1.071826 |
+
+Table 1. The original tool is website `4bb065f`: air 1.22 kg/m³ and local gravity as the tonne-force divisor. The gravity correction scales each original force by g/9.80665. The air density correction scales each wind force by 1.222/1.22, up 0.163934%. Original error is original divided by final, minus one. Cases 2–4 use standard gravity, so only the air density change affects them, and only case 2 has wind. The [worked barge example](tools/bollard_pull_required.md) uses case 1. The bridle check in the engine test uses 5/8 of case 1 tow force per leg, now 9.278459222 tf, up 0.005880870 tf from the original. The bridle formula is unchanged.
 
 ### Cash flow timing
 
@@ -41,14 +45,14 @@ Table 2. The initial estimate was n − 1 + 1/receipt for a unit outflow at time
 
 ## Reproduction and scope
 
-Run from the website root with Python 3.12 and Node. The first command prints the two tables below. The second prints the exact inputs in case order.
+Run from the website root with Python 3.12 and Node. The first command prints the two tables below. It checks the 42 tools of 20 December 2026 and fails if one of them is missing from the server. Tools added to the server later are outside this audit. The second prints the exact inputs in case order.
 
 ```sh
 python3.12 -B scripts/mcp-recalculation/check.py
 python3.12 -B scripts/mcp-recalculation/check.py --inputs
 ```
 
-The [runner](../../scripts/mcp-recalculation/check.py) builds all independent values before sending only case identifiers and arguments to the [local JSON-RPC handler](../../scripts/mcp-recalculation/measure.js). The Python methods use the standard library. They import neither implementation and read no expected-output fixtures. The original revisions were website `4bb065f` and digitalmodel `d28bf0239`. The final table uses the corrected local tool. The historical parity fixture retains its original main commit and documents the unit conversion for the one nonstandard gravity case.
+The [runner](../../scripts/mcp-recalculation/check.py) builds all independent values before sending only case identifiers and arguments to the [local JSON-RPC handler](../../scripts/mcp-recalculation/measure.js). The Python methods use the standard library. They import neither implementation and read no expected-output fixtures. The original revisions were website `4bb065f` and digitalmodel `d28bf0239`. The final table uses the corrected local tool. The [parity fixture](../../tests/parity/mcp-parity/bollard_pull_required.json) for `bollard_pull_required` is generated from digitalmodel main at `18989cf1fc57`, which carries both engine corrections.
 
 Each tool has five distinct cases. Case 5 reaches the stated input or method limit. The comparison covers the listed quantities and assumptions. It does not certify a design, every option or an entire standard. For example, intact stability uses centred, untrimmed hulls. The [separate trim correction](https://github.com/vamseeachanta/aceengineer-website/pull/471) is outside those cases. `code_values_needed` returns metadata. Its five checks cover plate reference thickness, capacity and three class factors.
 
@@ -67,7 +71,7 @@ Difference is tool minus independent in the named units. Divide by the absolute 
 
 | Calculation and inputs | Basis and case 5 limit |
 |---|---|
-| [berthing_energy](../../scripts/mcp-recalculation/marine.py#L50) | PIANC WG33 (2002), normal kinetic energy with three modifiers. Approach speed reaches 5 m/s. |
+| [berthing_energy](../../scripts/mcp-recalculation/marine.py#L51) | PIANC WG33 (2002), normal kinetic energy with three modifiers. Approach speed reaches 5 m/s. |
 | [bollard_pull_required](../../scripts/mcp-recalculation/marine.py#L8) | DNV-OS-C301 B101 and RP-H103 §§3.2.4, 7.2.6. Sum forces in N. Local gravity reaches 9.7 m/s². |
 | [bsee_lease_history](../../scripts/mcp-recalculation/records.py#L25) | BOEM register. Count rows and sum current shares where repeated records trigger a flag. First row reaches 1. |
 | [bsee_production_lookup](../../scripts/mcp-recalculation/records.py#L12) | BSEE OGOR-A, field GC478. Sum reported annual records through the partial 2026 data limit. |
@@ -78,11 +82,11 @@ Difference is tool minus independent in the named units. Divide by the absolute 
 | [corrosion_capacity](../../scripts/mcp-recalculation/pipelines.py#L210) | DNV-RP-F101 Part B, axial defect. Depth reaches 85% of wall. |
 | [cost_escalation_factor](../../scripts/mcp-recalculation/records.py#L45) | BLS PPIs for drilling and machinery. Equal growth weights to 2026. Base reaches 1998. |
 | [cost_scope_crosscheck](../../scripts/mcp-recalculation/records.py#L57) | Sanctioned register, well counts by development type. Inclusive deciles. Well count reaches 500. |
-| [current_drag](../../scripts/mcp-recalculation/marine.py#L67) | DNV-RP-C205 §6.7.1.5, log interpolation between smooth and rough limits at Re > 10⁶. k/D reaches 0.1. |
+| [current_drag](../../scripts/mcp-recalculation/marine.py#L68) | DNV-RP-C205 §6.7.1.5, log interpolation between smooth and rough limits at Re > 10⁶. k/D reaches 0.1. |
 | [decline_and_eur](../../scripts/mcp-recalculation/series.py#L48) | Arps (1945). Calendar fit and uniform 365.25/12 day forecast. Forecast cap reaches one month. |
-| [jtube_pull_in](../../scripts/mcp-recalculation/marine.py#L173) | Sliding string on a 90° arc. Neutral buoyancy gives the capstan equation. Friction reaches zero. |
-| [mooring_catenary](../../scripts/mcp-recalculation/marine.py#L110) | LibreTexts §19.3. Parameterise by suspended length with H/w = 100 m. Total length reaches 50000 m. |
-| [morison_pipe_loads](../../scripts/mcp-recalculation/marine.py#L84) | Morison force on a fixed cylinder and quadratic lift. Velocity reaches −20 m/s. |
+| [jtube_pull_in](../../scripts/mcp-recalculation/marine.py#L174) | Sliding string on a 90° arc. Neutral buoyancy gives the capstan equation. Friction reaches zero. |
+| [mooring_catenary](../../scripts/mcp-recalculation/marine.py#L111) | LibreTexts §19.3. Parameterise by suspended length with H/w = 100 m. Total length reaches 50000 m. |
+| [morison_pipe_loads](../../scripts/mcp-recalculation/marine.py#L85) | Morison force on a fixed cylinder and quadratic lift. Velocity reaches −20 m/s. |
 | [mudmat_bearing_capacity](../../scripts/mcp-recalculation/structures.py#L96) | Brinch Hansen (1970), undrained surface mat, eccentric vertical load. Width reaches 0.1 m. |
 | [ovality_collapse](../../scripts/mcp-recalculation/pipelines.py#L163) | EPRG (2022) §3.1 Eq. 3. Trigonometric cubic solution. Initial ovality reaches 5%. |
 | [pile_axial_capacity_clay](../../scripts/mcp-recalculation/structures.py#L65) | API RP 2GEO §8.1.3, closed pile. Strength ratios span the adhesion cap and both exponents. Length reaches 100 m. |
@@ -94,19 +98,19 @@ Difference is tool minus independent in the named units. Divide by the absolute 
 | [pipe_wall_thickness](../../scripts/mcp-recalculation/pipelines.py#L234) | ASME B31.1, B31.3 §304.1.2, B31.4 and B31.8 straight pipe equations in that order. Mill deduction reaches 30%. |
 | [propagating_buckle](../../scripts/mcp-recalculation/pipelines.py#L147) | API RP 1111 (2009) §4.3.2.3, propagation and 80% arrestor threshold. Water density reaches 1100 kg/m³. |
 | [scatter_workability](../../scripts/mcp-recalculation/series.py#L31) | Weighted occurrences. The three column subtotals include Hs equality. Limit reaches zero. |
-| [seabed_pressure](../../scripts/mcp-recalculation/marine.py#L230) | Hydrostatics and SI conversions. Column height reaches 12000 m. |
+| [seabed_pressure](../../scripts/mcp-recalculation/marine.py#L231) | Hydrostatics and SI conversions. Column height reaches 12000 m. |
 | [semisub_heave](../../scripts/mcp-recalculation/structures.py#L39) | Faltinsen Chs. 3–4, deep water, damped oscillator and integrated face pressure at 15 s. Added mass reaches zero. |
 | [semisub_stability](../../scripts/mcp-recalculation/structures.py#L6) | SNAME PNA I Ch. II. Centred intact boxes, no trim, parallel axes. KG reaches the keel (0 m). |
 | [slay_strain](../../scripts/mcp-recalculation/pipelines.py#L120) | Outer fibre geometry and API RP 1111 (2009) Eqs. 13–17. Sagbend radius reaches 10D. |
-| [sling_tension](../../scripts/mcp-recalculation/marine.py#L131) | Two-leg equilibrium. Resolve half the load vertically. Angle from vertical reaches 0°. |
+| [sling_tension](../../scripts/mcp-recalculation/marine.py#L132) | Two-leg equilibrium. Resolve half the load vertically. Angle from vertical reaches 0°. |
 | [sn_fatigue_life](../../scripts/mcp-recalculation/structures.py#L121) | DNV-RP-C203 (2011) §2.4, Table 2-1, D in air. Two-bin Miner sum, both slopes. Thickness reaches 200 mm. |
-| [snapback_energy](../../scripts/mcp-recalculation/marine.py#L146) | Hooke's law, area of the load-extension triangle. Load reaches the breaking load. |
+| [snapback_energy](../../scripts/mcp-recalculation/marine.py#L147) | Hooke's law, area of the load-extension triangle. Load reaches the breaking load. |
 | [stability_weight](../../scripts/mcp-recalculation/pipelines.py#L300) | DNV-RP-F109 §3.6.2, lateral and uplift equilibrium. Horizontal load reaches zero. |
 | [submerged_pipe_weight](../../scripts/mcp-recalculation/pipelines.py#L280) | DNV-RP-F109 §§1.5, 2.3, mass balance with Archimedes buoyancy. Coating reaches zero thickness. |
-| [tank_sloshing_period](../../scripts/mcp-recalculation/marine.py#L210) | API 650 E.4.5.2, first convective mode in SI. Liquid height reaches 0.1 m. |
+| [tank_sloshing_period](../../scripts/mcp-recalculation/marine.py#L211) | API 650 E.4.5.2, first convective mode in SI. Liquid height reaches 0.1 m. |
 | [thermal_growth](../../scripts/mcp-recalculation/pipelines.py#L271) | OpenStax University Physics 2 §1.3, constant thermal expansion. Temperature change reaches −300 °C. |
-| [towline_load](../../scripts/mcp-recalculation/marine.py#L157) | DNV-ST-N001 §11.13.3, Table 11-18 and bridle increment. Pull reaches 1000 tf. |
-| [wave_number](../../scripts/mcp-recalculation/marine.py#L219) | Airy dispersion. Prescribe wavelength and solve for input period. Depth reaches 12000 m. |
+| [towline_load](../../scripts/mcp-recalculation/marine.py#L158) | DNV-ST-N001 §11.13.3, Table 11-18 and bridle increment. Pull reaches 1000 tf. |
+| [wave_number](../../scripts/mcp-recalculation/marine.py#L220) | Airy dispersion. Prescribe wavelength and solve for input period. Depth reaches 12000 m. |
 | [weather_window](../../scripts/mcp-recalculation/series.py#L9) | Contiguous Hs runs, job hours including contingency (N001 §2.6.7.1 context). Sampling reaches 0.5 h. |
 | [wind_lcoe](../../scripts/mcp-recalculation/series.py#L112) | NREL fixed charge method. Unit capital and annual operating fraction. Full-load hours reach 8760. |
 
@@ -124,16 +128,16 @@ Difference is tool minus independent in the named units. Divide by the absolute 
 | berthing_energy | 4 | utilisation | 3.421425 | 3.421425 | 0 | 0 |
 | berthing_energy | 5 | berthing_energy_kj | 27930 | 27930 | 0 | 0 |
 | berthing_energy | 5 | utilisation | 174.5625 | 174.5625 | 0 | 0 |
-| bollard_pull_required | 1 | wind_force_tf | 2.64819240006 | 2.64819240006 | 0 | 0 |
+| bollard_pull_required | 1 | wind_force_tf | 2.65253369907 | 2.65253369907 | 0 | 0 |
 | bollard_pull_required | 1 | current_force_tf | 4.23936818383 | 4.23936818383 | 0 | 0 |
 | bollard_pull_required | 1 | wave_drift_force_tf | 7.95363287239 | 7.95363287239 | -8.88178e-16 | -1.1167e-14 |
-| bollard_pull_required | 1 | tow_force_tf | 14.8411934563 | 14.8411934563 | 0 | 0 |
-| bollard_pull_required | 1 | required_bollard_pull_tf | 18.5514918203 | 18.5514918203 | 0 | 0 |
-| bollard_pull_required | 2 | wind_force_tf | 1.17697440002 | 1.17697440002 | 0 | 0 |
+| bollard_pull_required | 1 | tow_force_tf | 14.8455347553 | 14.8455347553 | 1.77636e-15 | 1.19656e-14 |
+| bollard_pull_required | 1 | required_bollard_pull_tf | 18.5569184441 | 18.5569184441 | 3.55271e-15 | 1.9145e-14 |
+| bollard_pull_required | 2 | wind_force_tf | 1.17890386625 | 1.17890386625 | 0 | 0 |
 | bollard_pull_required | 2 | current_force_tf | 0 | 0 | 0 | not established |
 | bollard_pull_required | 2 | wave_drift_force_tf | 0 | 0 | 0 | not established |
-| bollard_pull_required | 2 | tow_force_tf | 1.17697440002 | 1.17697440002 | 0 | 0 |
-| bollard_pull_required | 2 | required_bollard_pull_tf | 1.47121800003 | 1.47121800003 | -2.22045e-16 | -1.50926e-14 |
+| bollard_pull_required | 2 | tow_force_tf | 1.17890386625 | 1.17890386625 | 0 | 0 |
+| bollard_pull_required | 2 | required_bollard_pull_tf | 1.47362983282 | 1.47362983282 | 0 | 0 |
 | bollard_pull_required | 3 | wind_force_tf | 0 | 0 | 0 | not established |
 | bollard_pull_required | 3 | current_force_tf | 10.0340075357 | 10.0340075357 | 0 | 0 |
 | bollard_pull_required | 3 | wave_drift_force_tf | 0 | 0 | 0 | not established |
@@ -144,11 +148,11 @@ Difference is tool minus independent in the named units. Divide by the absolute 
 | bollard_pull_required | 4 | wave_drift_force_tf | 12.4233075 | 12.4233075 | -1.77636e-15 | -1.42986e-14 |
 | bollard_pull_required | 4 | tow_force_tf | 12.4233075 | 12.4233075 | -1.77636e-15 | -1.42986e-14 |
 | bollard_pull_required | 4 | required_bollard_pull_tf | 15.529134375 | 15.529134375 | -3.55271e-15 | -2.28777e-14 |
-| bollard_pull_required | 5 | wind_force_tf | 0.622026889917 | 0.622026889917 | 0 | 0 |
+| bollard_pull_required | 5 | wind_force_tf | 0.62304660613 | 0.62304660613 | 1.11022e-16 | 1.78193e-14 |
 | bollard_pull_required | 5 | current_force_tf | 2.0904182366 | 2.0904182366 | 4.44089e-16 | 2.1244e-14 |
 | bollard_pull_required | 5 | wave_drift_force_tf | 1.01385284475 | 1.01385284475 | -2.22045e-16 | -2.19011e-14 |
-| bollard_pull_required | 5 | tow_force_tf | 3.72629797127 | 3.72629797127 | 0 | 0 |
-| bollard_pull_required | 5 | required_bollard_pull_tf | 4.65787246409 | 4.65787246409 | -8.88178e-16 | -1.90683e-14 |
+| bollard_pull_required | 5 | tow_force_tf | 3.72731768749 | 3.72731768749 | 0 | 0 |
+| bollard_pull_required | 5 | required_bollard_pull_tf | 4.65914710936 | 4.65914710936 | 0 | 0 |
 | bsee_lease_history | 1 | row_count | 25 | 25 | 0 | 0 |
 | bsee_lease_history | 2 | row_count | 28 | 28 | 0 | 0 |
 | bsee_lease_history | 3 | row_count | 76 | 76 | 0 | 0 |
@@ -584,16 +588,16 @@ Difference is tool minus independent in the named units. Divide by the absolute 
 | semisub_heave | 5 | rao_table.10.rao_m_m | 1.1591132227 | 1.1591132227 | 2.22045e-16 | 1.91564e-14 |
 | semisub_stability | 1 | intact.displacement_t | 14350 | 14350 | 0 | 0 |
 | semisub_stability | 1 | intact.kb_m | 4.6 | 4.6 | 8.88178e-16 | 1.93082e-14 |
-| semisub_stability | 1 | intact.gm_trans_m | 0.266666666667 | 0.266666666667 | 0 | 0 |
+| semisub_stability | 1 | intact.gm_trans_m | 0.266666666667 | 0.266666666667 | 1.77636e-15 | 6.66134e-13 |
 | semisub_stability | 1 | intact.gm_long_m | 6.69523809524 | 6.69523809524 | 1.77636e-15 | 2.65316e-14 |
 | semisub_stability | 2 | intact.displacement_t | 11890 | 11890 | 0 | 0 |
 | semisub_stability | 2 | intact.kb_m | 6.22413793103 | 6.22413793103 | -8.88178e-16 | -1.42699e-14 |
 | semisub_stability | 2 | intact.gm_trans_m | 5.30459770115 | 5.30459770115 | -1.77636e-15 | -3.34871e-14 |
-| semisub_stability | 2 | intact.gm_long_m | 13.0632183908 | 13.0632183908 | 0 | 0 |
+| semisub_stability | 2 | intact.gm_long_m | 13.0632183908 | 13.0632183908 | -1.77636e-15 | -1.35982e-14 |
 | semisub_stability | 3 | intact.displacement_t | 16810 | 16810 | 0 | 0 |
 | semisub_stability | 3 | intact.kb_m | 6.41463414634 | 6.41463414634 | 0 | 0 |
-| semisub_stability | 3 | intact.gm_trans_m | -2.62601626016 | -2.62601626016 | 1.77636e-15 | 6.76445e-14 |
-| semisub_stability | 3 | intact.gm_long_m | 2.86178861789 | 2.86178861789 | 1.77636e-15 | 6.20716e-14 |
+| semisub_stability | 3 | intact.gm_trans_m | -2.62601626016 | -2.62601626016 | 0 | 0 |
+| semisub_stability | 3 | intact.gm_long_m | 2.86178861789 | 2.86178861789 | 0 | 0 |
 | semisub_stability | 4 | intact.displacement_t | 9840 | 9840 | 0 | 0 |
 | semisub_stability | 4 | intact.kb_m | 4.5 | 4.5 | 0 | 0 |
 | semisub_stability | 4 | intact.gm_trans_m | 8.51388888889 | 8.51388888889 | 0 | 0 |

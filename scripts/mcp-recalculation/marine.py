@@ -32,8 +32,9 @@ def bollard_pull_required():
         }
         if g != G0:
             args["gravity_m_s2"] = g
-        # Dynamic pressures use half the air and water densities (1.22 and 1025 kg/m³).
-        air = sum(0.61 * wind**2 * a * s * h for a, s, h in areas)
+        # Dynamic pressures use half the air and water densities: air 1.222 kg/m³ from
+        # DNV-OS-C301 Ch. 2 Sec. 1 B101 ("P = the air mass density (1.222 kg/m3)"), water 1025 kg/m³.
+        air = sum(0.611 * wind**2 * a * s * h for a, s, h in areas)
         water = 512.5 * flow**2 * cd * bow
         drift = 1025 * g * beam * (reflection * hs) ** 2 / 8
         tow = air + water + drift

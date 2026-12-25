@@ -10,10 +10,10 @@ describe('bollard_pull_required', () => {
       wind_speed_m_s: 10, current_speed_m_s: 2, bow_area_m2: 10, drag_coefficient: 1,
       beam_m: 8, hs_m: 1, reflection_coefficient: 1, tug_efficiency: 0.8,
     }).structuredContent;
-    expect(result.wind_force_tf).toBeCloseTo(6100 / 9806.65, 12);
+    expect(result.wind_force_tf).toBeCloseTo(6110 / 9806.65, 12);
     expect(result.current_force_tf).toBeCloseTo(20500 / 9806.65, 12);
     expect(result.wave_drift_force_tf).toBeCloseTo(9942.5 / 9806.65, 12);
-    expect(result.required_bollard_pull_tf).toBeCloseTo(36542.5 / (9806.65 * 0.8), 12);
+    expect(result.required_bollard_pull_tf).toBeCloseTo(36552.5 / (9806.65 * 0.8), 12);
   });
 
   test('bollard_pull_required sums the loads, divides by the efficiency and warns when wind has no area', () => {

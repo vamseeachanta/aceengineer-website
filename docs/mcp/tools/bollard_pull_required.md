@@ -27,10 +27,10 @@ Result:
 
 ```json
 {
-  "wind_force_tf": 2.6481924000550645,
+  "wind_force_tf": 2.6525336990715487,
   "current_force_tf": 4.23936818383444,
   "wave_drift_force_tf": 7.953632872387615,
-  "tow_force_tf": 14.84119345627712,
-  "required_bollard_pull_tf": 18.5514918203464
+  "tow_force_tf": 14.845534755293604,
+  "required_bollard_pull_tf": 18.556918444117006
 }
 ```

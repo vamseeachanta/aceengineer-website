@@ -1,40 +1,39 @@
 {
  "tool": "bollard_pull_required",
- "not_compared": "Outputs computed only by the Node tool: the missing-wind-area warning.",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "f4ca43c800b0cb9617fa952642d3eb551c9786e6",
+  "commit": "18989cf1fc57b85ddc8ba0c93de0c420edde2e09",
   "commit_is_origin_main": true,
-  "generated": "2026-12-24",
-  "python": "3.12.3"
+  "generated": "2026-12-25",
+  "python": "3.12.16"
  },
  "ported_from": [
   "digitalmodel.tug.bollard_pull.required_bollard_pull"
  ],
  "outputs": {
   "wind_force_tf": {
-   "rel": 1e-9,
-   "abs": 1e-9,
+   "rel": 1e-09,
+   "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
   "current_force_tf": {
-   "rel": 1e-9,
-   "abs": 1e-9,
+   "rel": 1e-09,
+   "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
   "wave_drift_force_tf": {
-   "rel": 1e-9,
-   "abs": 1e-9,
+   "rel": 1e-09,
+   "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
   "tow_force_tf": {
-   "rel": 1e-9,
-   "abs": 1e-9,
+   "rel": 1e-09,
+   "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
   "required_bollard_pull_tf": {
-   "rel": 1e-9,
-   "abs": 1e-9,
+   "rel": 1e-09,
+   "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   }
  },
@@ -65,11 +64,11 @@
     "gravity_m_s2": 9.81
    },
    "expected": {
-    "wind_force_tf": 2.6481924000550645,
+    "wind_force_tf": 2.6525336990715487,
     "current_force_tf": 4.23936818383444,
     "wave_drift_force_tf": 7.953632872387615,
-    "tow_force_tf": 14.84119345627712,
-    "required_bollard_pull_tf": 18.5514918203464
+    "tow_force_tf": 14.845534755293604,
+    "required_bollard_pull_tf": 18.556918444117006
    }
   },
   {
@@ -97,11 +96,11 @@
     "tug_efficiency": 0.8
    },
    "expected": {
-    "wind_force_tf": 2.6481924000550645,
+    "wind_force_tf": 2.6525336990715487,
     "current_force_tf": 4.23936818383444,
-    "wave_drift_force_tf": 7.950916800000001,
-    "tow_force_tf": 14.838477383889504,
-    "required_bollard_pull_tf": 18.54809672986188
+    "wave_drift_force_tf": 7.9509168,
+    "tow_force_tf": 14.842818682905989,
+    "required_bollard_pull_tf": 18.553523353632485
    }
   },
   {
@@ -118,8 +117,8 @@
     "tug_efficiency": 1
    },
    "expected": {
-    "wind_force_tf": 0,
-    "current_force_tf": 0,
+    "wind_force_tf": 0.0,
+    "current_force_tf": 0.0,
     "wave_drift_force_tf": 1.025,
     "tow_force_tf": 1.025,
     "required_bollard_pull_tf": 1.025
@@ -139,8 +138,8 @@
     "tug_efficiency": 1
    },
    "expected": {
-    "wind_force_tf": 0,
-    "current_force_tf": 0,
+    "wind_force_tf": 0.0,
+    "current_force_tf": 0.0,
     "wave_drift_force_tf": 1.025,
     "tow_force_tf": 1.025,
     "required_bollard_pull_tf": 1.025
@@ -176,11 +175,11 @@
     "tug_efficiency": 0.75
    },
    "expected": {
-    "wind_force_tf": 29.26014490167387,
+    "wind_force_tf": 29.308112352332348,
     "current_force_tf": 7.682287019522467,
     "wave_drift_force_tf": 27.242578124999998,
-    "tow_force_tf": 64.18501004619634,
-    "required_bollard_pull_tf": 85.58001339492846
+    "tow_force_tf": 64.23297749685482,
+    "required_bollard_pull_tf": 85.64396999580642
    }
   },
   {
@@ -197,12 +196,13 @@
     "tug_efficiency": 1
    },
    "expected": {
-    "wind_force_tf": 0,
-    "current_force_tf": 0,
-    "wave_drift_force_tf": 0,
-    "tow_force_tf": 0,
-    "required_bollard_pull_tf": 0
+    "wind_force_tf": 0.0,
+    "current_force_tf": 0.0,
+    "wave_drift_force_tf": 0.0,
+    "tow_force_tf": 0.0,
+    "required_bollard_pull_tf": 0.0
    }
   }
- ]
+ ],
+ "not_compared": "Outputs computed only by the Node tool: the missing-wind-area warning."
 }

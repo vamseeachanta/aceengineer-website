@@ -6,7 +6,7 @@ const { RefusedInput, listSchema } = require('./common');
 
 const GRAVITY = 9.80665;
 const SEAWATER = 1.025;
-const AIR = 0.00122;
+const AIR = 0.001222; // 1.222 kg/m3, DNV-OS-C301 Ch. 2 Sec. 1 B101 (digitalmodel #6558)
 
 const coefficient = { type: 'number', minimum: 0, maximum: 5, description: '[dimensionless]' };
 const inputSchema = {
@@ -97,7 +97,7 @@ function compute(args) {
     result,
     method: 'Wind force is 0.5 ρa V² Σ(A Cs Ch), current force is 0.5 ρw U² A Cd and zero-speed wave drift is ρw g B (R Hs)²/8. '
       + 'The tow force is their sum. The required continuous bollard pull is the tow force divided by the tug efficiency. '
-      + 'ρa = 1.22 kg/m3 and ρw = 1025 kg/m3. Forces are in tonnes-force (tf).',
+      + 'ρa = 1.222 kg/m3 and ρw = 1025 kg/m3. Forces are in tonnes-force (tf).',
     references: [
       'DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull',
       'DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull',

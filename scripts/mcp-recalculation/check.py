@@ -55,9 +55,10 @@ def read(result, key):
 
 
 def compare(jobs, response):
-    missing = set(response["tools"]) ^ {job[0] for job in jobs}
+    # The audit covers the 42 tools of 20 December 2026. Tools added later are not audited here.
+    missing = {job[0] for job in jobs} - set(response["tools"])
     if missing:
-        raise ValueError(f"Tool list differs for {sorted(missing)}")
+        raise ValueError(f"Audited tools missing from the server: {sorted(missing)}")
     failures = []
     for (tool, i, _, expected), result in zip(jobs, response["results"], strict=True):
         if "error" in result:

@@ -1,0 +1,36 @@
+[
+  {
+    "id": "hole_stress_concentration-1",
+    "question": "A plate 400 mm wide carries a remote tension of 100 MPa. It has an elliptical hole with semi-axes 20 mm and 10 mm, the 20 mm axis normal to the load. Using the Inglis closed form for an elliptical hole in an infinite plate, what are the stress concentration factor and the peak stress at the hole edge?",
+    "tools": [
+      "hole_stress_concentration"
+    ],
+    "recorded": [
+      {
+        "name": "hole_stress_concentration",
+        "arguments": {
+          "shape": "ellipse",
+          "semi_axis_a_mm": 20,
+          "semi_axis_b_mm": 10,
+          "load_angle_deg": 90,
+          "remote_stress_mpa": 100,
+          "plate_width_mm": 400
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "hole_stress_concentration.result.kt",
+        "value": 5,
+        "unit": "",
+        "tolerance": 0.01
+      },
+      {
+        "source": "hole_stress_concentration.result.peak_stress_mpa",
+        "value": 500,
+        "unit": "MPa",
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

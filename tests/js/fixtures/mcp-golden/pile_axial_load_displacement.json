@@ -1,0 +1,1216 @@
+{
+ "tool": "pile_axial_load_displacement",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main a815437f821ddabc60cea16d1d26f3f3b2512426: geotechnical.pile_load_displacement.load_displacement_curve and head_displacement_at_load with pile_load_transfer.tz_curve and qz_curve, through scripts/mcp-parity/adapters/pile_axial_load_displacement.py. Every result value is the Python value. Independent check (digitalmodel tests/geotechnical/test_pile_load_displacement_7316.py): D 1.5 m, 20 m of dense sand, EA 1.0e7 kN, load 9241.7 kN gives tip z 0.00935 m = 0.00624 D, Q/Qp = 0.25 + 0.25 (0.00624 - 0.002) / 0.011 = 0.346 of 14,137 kN = 4,895 kN; shaft 4,346 kN fully mobilised beyond 2.54 mm; elastic shortening 0.0156 m; head settlement 0.0249 m. The other cases are made up.",
+ "cases": [
+  {
+   "label": "the tool example: made-up clay over sand at 5,000 kN",
+   "arguments": {
+    "ea_kn": 15000000,
+    "diameter_m": 1.2,
+    "tip_area_m2": 1.131,
+    "end_bearing_kpa": 3000,
+    "layers": [
+     {
+      "thickness_m": 5,
+      "soil_type": "clay",
+      "tmax_kpa": 15,
+      "residual_ratio": 0.8
+     },
+     {
+      "thickness_m": 10,
+      "soil_type": "clay",
+      "tmax_kpa": 35,
+      "residual_ratio": 0.8
+     },
+     {
+      "thickness_m": 10,
+      "soil_type": "sand",
+      "tmax_kpa": 60
+     }
+    ],
+    "head_load_kn": 5000
+   },
+   "outcome": {
+    "result": {
+     "peak_head_load_kn": 6936.716513249283,
+     "element_count": 50,
+     "points": [
+      {
+       "tip_displacement_m": 0.00012,
+       "tip_kn": 42.41250000000001,
+       "shaft_kn": 198.66797254356223,
+       "head_load_kn": 241.08047254356222,
+       "mudline_displacement_m": 0.00039760723553524454,
+       "head_displacement_m": 0.00039760723553524454
+      },
+      {
+       "tip_displacement_m": 0.00014325319700573243,
+       "tip_kn": 50.63105181671356,
+       "shaft_kn": 237.1651850792696,
+       "head_load_kn": 287.7962368959832,
+       "mudline_displacement_m": 0.0004746542303586252,
+       "head_displacement_m": 0.0004746542303586252
+      },
+      {
+       "tip_displacement_m": 0.00017101232043635972,
+       "tip_kn": 60.44216700422589,
+       "shaft_kn": 283.1222581755131,
+       "head_load_kn": 343.564425179739,
+       "mudline_displacement_m": 0.0005666311330930697,
+       "head_displacement_m": 0.0005666311330930697
+      },
+      {
+       "tip_displacement_m": 0.0002041505135823107,
+       "tip_kn": 72.15444714424794,
+       "shaft_kn": 337.9847385593718,
+       "head_load_kn": 410.1391857036197,
+       "mudline_displacement_m": 0.0006764310111546908,
+       "head_displacement_m": 0.0006764310111546908
+      },
+      {
+       "tip_displacement_m": 0.00024371011450856816,
+       "tip_kn": 86.13629359662207,
+       "shaft_kn": 403.47828614813835,
+       "head_load_kn": 489.6145797447604,
+       "mudline_displacement_m": 0.0008075075408477467,
+       "head_displacement_m": 0.0008075075408477467
+      },
+      {
+       "tip_displacement_m": 0.00029093544204987937,
+       "tip_kn": 102.82749529950425,
+       "shaft_kn": 481.66295344262153,
+       "head_load_kn": 584.4904487421256,
+       "mudline_displacement_m": 0.0009639836402723071,
+       "head_displacement_m": 0.0009639836402723071
+      },
+      {
+       "tip_displacement_m": 0.0003473119349660102,
+       "tip_kn": 122.75306201454926,
+       "shaft_kn": 574.9979829989899,
+       "head_load_kn": 697.7510450135389,
+       "mudline_displacement_m": 0.0011507811527519322,
+       "head_displacement_m": 0.0011507811527519322
+      },
+      {
+       "tip_displacement_m": 0.0004146128753510662,
+       "tip_kn": 146.53973813189248,
+       "shaft_kn": 686.4191611371082,
+       "head_load_kn": 832.9588992690009,
+       "mudline_displacement_m": 0.0013737756598804695,
+       "head_displacement_m": 0.0013737756598804695
+      },
+      {
+       "tip_displacement_m": 0.0004949551659481623,
+       "tip_kn": 174.93571646480362,
+       "shaft_kn": 819.4311609906983,
+       "head_load_kn": 994.3668774555019,
+       "mudline_displacement_m": 0.0016399812937211414,
+       "head_displacement_m": 0.0016399812937211414
+      },
+      {
+       "tip_displacement_m": 0.0005908659158048089,
+       "tip_kn": 208.83417211726217,
+       "shaft_kn": 978.1947313057497,
+       "head_load_kn": 1187.028903423012,
+       "mudline_displacement_m": 0.001957770977156623,
+       "head_displacement_m": 0.001957770977156623
+      },
+      {
+       "tip_displacement_m": 0.0007053619286729894,
+       "tip_kn": 249.3013566653597,
+       "shaft_kn": 1165.3706198221146,
+       "head_load_kn": 1414.671976487474,
+       "mudline_displacement_m": 0.0023368982712347235,
+       "head_displacement_m": 0.0023368982712347235
+      },
+      {
+       "tip_displacement_m": 0.0008420445944044595,
+       "tip_kn": 297.61013633482617,
+       "shaft_kn": 1383.3666036488505,
+       "head_load_kn": 1680.9767399836771,
+       "mudline_displacement_m": 0.0027877043851393165,
+       "head_displacement_m": 0.0027877043851393165
+      },
+      {
+       "tip_displacement_m": 0.001005213168081951,
+       "tip_kn": 355.2800290939646,
+       "shaft_kn": 1635.6306263090473,
+       "head_load_kn": 1990.910655403012,
+       "mudline_displacement_m": 0.003321589464884514,
+       "head_displacement_m": 0.003321589464884514
+      },
+      {
+       "tip_displacement_m": 0.0012,
+       "tip_kn": 424.12499999999994,
+       "shaft_kn": 1929.0165827309534,
+       "head_load_kn": 2353.1415827309534,
+       "mudline_displacement_m": 0.003953329198492368,
+       "head_displacement_m": 0.003953329198492368
+      },
+      {
+       "tip_displacement_m": 0.0014325319700573234,
+       "tip_kn": 506.3105181671353,
+       "shaft_kn": 2270.846723293555,
+       "head_load_kn": 2777.157241460691,
+       "mudline_displacement_m": 0.004703039529461513,
+       "head_displacement_m": 0.004703039529461513
+      },
+      {
+       "tip_displacement_m": 0.0017101232043635973,
+       "tip_kn": 604.4216700422589,
+       "shaft_kn": 2663.893838454011,
+       "head_load_kn": 3268.3155084962686,
+       "mudline_displacement_m": 0.005588320956604292,
+       "head_displacement_m": 0.005588320956604292
+      },
+      {
+       "tip_displacement_m": 0.002041505135823107,
+       "tip_kn": 721.5444714424794,
+       "shaft_kn": 3013.7992104572686,
+       "head_load_kn": 3735.343681899748,
+       "mudline_displacement_m": 0.006523891123849267,
+       "head_displacement_m": 0.006523891123849267
+      },
+      {
+       "tip_displacement_m": 0.0024371011450856827,
+       "tip_kn": 850.6341701756766,
+       "shaft_kn": 3244.5693792886655,
+       "head_load_kn": 4095.2035494643424,
+       "mudline_displacement_m": 0.007400164829366419,
+       "head_displacement_m": 0.007400164829366419
+      },
+      {
+       "tip_displacement_m": 0.002909354420498794,
+       "tip_kn": 880.9818096354622,
+       "shaft_kn": 3316.4214024449134,
+       "head_load_kn": 4197.403212080377,
+       "mudline_displacement_m": 0.007972778924141683,
+       "head_displacement_m": 0.007972778924141683
+      },
+      {
+       "tip_displacement_m": 0.0034731193496601,
+       "tip_kn": 917.2101127537258,
+       "shaft_kn": 3389.696803190201,
+       "head_load_kn": 4306.906915943929,
+       "mudline_displacement_m": 0.008640756906386604,
+       "head_displacement_m": 0.008640756906386604
+      },
+      {
+       "tip_displacement_m": 0.004146128753510663,
+       "tip_kn": 960.4586147852591,
+       "shaft_kn": 3470.7518551714834,
+       "head_load_kn": 4431.210469956743,
+       "mudline_displacement_m": 0.009435298423014387,
+       "head_displacement_m": 0.009435298423014387
+      },
+      {
+       "tip_displacement_m": 0.004949551659481623,
+       "tip_kn": 1012.0876662996429,
+       "shaft_kn": 3557.2208865848884,
+       "head_load_kn": 4569.308552884531,
+       "mudline_displacement_m": 0.01037768253824527,
+       "head_displacement_m": 0.01037768253824527
+      },
+      {
+       "tip_displacement_m": 0.005908659158048087,
+       "tip_kn": 1073.7212220313857,
+       "shaft_kn": 3645.7469652144932,
+       "head_load_kn": 4719.4681872458805,
+       "mudline_displacement_m": 0.011492169351200449,
+       "head_displacement_m": 0.011492169351200449
+      },
+      {
+       "tip_displacement_m": 0.007053619286729895,
+       "tip_kn": 1147.2979212097448,
+       "shaft_kn": 3738.3749613961295,
+       "head_load_kn": 4885.6728826058725,
+       "mudline_displacement_m": 0.012817094297699451,
+       "head_displacement_m": 0.012817094297699451
+      },
+      {
+       "tip_displacement_m": 0.008420445944044595,
+       "tip_kn": 1235.1320660633203,
+       "shaft_kn": 3811.524551283678,
+       "head_load_kn": 5046.656617346998,
+       "mudline_displacement_m": 0.014384043850505889,
+       "head_displacement_m": 0.014384043850505889
+      },
+      {
+       "tip_displacement_m": 0.010052131680819504,
+       "tip_kn": 1339.9864165344807,
+       "shaft_kn": 3823.9232976387298,
+       "head_load_kn": 5163.90971417321,
+       "mudline_displacement_m": 0.016212503324968146,
+       "head_displacement_m": 0.016212503324968146
+      },
+      {
+       "tip_displacement_m": 0.012,
+       "tip_kn": 1465.159090909091,
+       "shaft_kn": 3769.85275525825,
+       "head_load_kn": 5235.01184616734,
+       "mudline_displacement_m": 0.01833843419725963,
+       "head_displacement_m": 0.01833843419725963
+      },
+      {
+       "tip_displacement_m": 0.014325319700573243,
+       "tip_kn": 1614.5873057584283,
+       "shaft_kn": 3703.678431216201,
+       "head_load_kn": 5318.2657369746275,
+       "mudline_displacement_m": 0.020874729798349468,
+       "head_displacement_m": 0.020874729798349468
+      },
+      {
+       "tip_displacement_m": 0.017101232043635974,
+       "tip_kn": 1733.092531063627,
+       "shaft_kn": 3626.4154688172584,
+       "head_load_kn": 5359.507999880884,
+       "mudline_displacement_m": 0.02380359785007351,
+       "head_displacement_m": 0.02380359785007351
+      },
+      {
+       "tip_displacement_m": 0.02041505135823107,
+       "tip_kn": 1813.8668768568823,
+       "shaft_kn": 3553.8516188475833,
+       "head_load_kn": 5367.718495704463,
+       "mudline_displacement_m": 0.027204372335976813,
+       "head_displacement_m": 0.027204372335976813
+      },
+      {
+       "tip_displacement_m": 0.024371011450856815,
+       "tip_kn": 1910.293404114635,
+       "shaft_kn": 3543.716513249291,
+       "head_load_kn": 5454.009917363917,
+       "mudline_displacement_m": 0.03131217860474126,
+       "head_displacement_m": 0.03131217860474126
+      },
+      {
+       "tip_displacement_m": 0.02909354420498794,
+       "tip_kn": 2025.405139996581,
+       "shaft_kn": 3543.716513249291,
+       "head_load_kn": 5569.121653245864,
+       "mudline_displacement_m": 0.03622656425200897,
+       "head_displacement_m": 0.03622656425200897
+      },
+      {
+       "tip_displacement_m": 0.03473119349660102,
+       "tip_kn": 2162.82284147965,
+       "shaft_kn": 3543.716513249291,
+       "head_load_kn": 5706.539354728932,
+       "mudline_displacement_m": 0.042093243046093826,
+       "head_displacement_m": 0.042093243046093826
+      },
+      {
+       "tip_displacement_m": 0.04146128753510662,
+       "tip_kn": 2326.868883668224,
+       "shaft_kn": 3543.716513249291,
+       "head_load_kn": 5870.585396917507,
+       "mudline_displacement_m": 0.04909674715491371,
+       "head_displacement_m": 0.04909674715491371
+      },
+      {
+       "tip_displacement_m": 0.04949551659481623,
+       "tip_kn": 2522.7032169986455,
+       "shaft_kn": 3543.716513249291,
+       "head_load_kn": 6066.419730247928,
+       "mudline_displacement_m": 0.05745736677017403,
+       "head_displacement_m": 0.05745736677017403
+      },
+      {
+       "tip_displacement_m": 0.05908659158048089,
+       "tip_kn": 2663.595182389402,
+       "shaft_kn": 3543.716513249291,
+       "head_load_kn": 6207.311695638685,
+       "mudline_displacement_m": 0.0672832616981566,
+       "head_displacement_m": 0.0672832616981566
+      },
+      {
+       "tip_displacement_m": 0.07053619286729894,
+       "tip_kn": 2820.2423483820376,
+       "shaft_kn": 3543.716513249291,
+       "head_load_kn": 6363.95886163132,
+       "mudline_displacement_m": 0.07899394159496238,
+       "head_displacement_m": 0.07899394159496238
+      },
+      {
+       "tip_displacement_m": 0.08420445944044595,
+       "tip_kn": 3007.244076134811,
+       "shaft_kn": 3543.716513249291,
+       "head_load_kn": 6550.9605893840935,
+       "mudline_displacement_m": 0.09297387771436404,
+       "head_displacement_m": 0.09297387771436404
+      },
+      {
+       "tip_displacement_m": 0.10052131680819498,
+       "tip_kn": 3189.014901019153,
+       "shaft_kn": 3543.716513249291,
+       "head_load_kn": 6732.731414268435,
+       "mudline_displacement_m": 0.1095936864569203,
+       "head_displacement_m": 0.1095936864569203
+      },
+      {
+       "tip_displacement_m": 0.12,
+       "tip_kn": 3393,
+       "shaft_kn": 3543.716513249291,
+       "head_load_kn": 6936.716513249283,
+       "mudline_displacement_m": 0.12941234481369338,
+       "head_displacement_m": 0.12941234481369338
+      }
+     ],
+     "at_head_load": {
+      "status": "established",
+      "head_load_kn": 5000.00000000006,
+      "head_displacement_m": 0.013873147344295145,
+      "tip_displacement_m": 0.007972252312136635,
+      "tip_kn": 1206.3305321037803,
+      "shaft_kn": 3793.669467896279,
+      "mudline_displacement_m": 0.013873147344295145
+     }
+    },
+    "warnings": [],
+    "references": [
+     "API RP 2GEO (2011) Sec. 8.4 (t-z and Q-z curve ordinates, as held by digitalmodel pile_load_transfer)",
+     "digitalmodel geotechnical.pile_load_displacement (load-transfer marching; closed-form linear-spring comparator in its tests)"
+    ]
+   }
+  },
+  {
+   "label": "digitalmodel worked example: D 1.5 m, 20 m dense sand, EA 1.0e7 kN, half the static capacity",
+   "arguments": {
+    "ea_kn": 10000000,
+    "diameter_m": 1.5,
+    "tip_area_m2": 1.7671458676442586,
+    "end_bearing_kpa": 8000,
+    "layers": [
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 2.3000000000000003
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 6.9
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 11.5
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 16.1
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 20.7
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 25.3
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 29.900000000000002
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 34.5
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 39.1
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 43.7
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 48.300000000000004
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 52.900000000000006
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 57.5
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 62.1
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 66.7
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 71.3
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 75.9
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 80.5
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 85.10000000000001
+     },
+     {
+      "thickness_m": 1,
+      "soil_type": "sand",
+      "tmax_kpa": 92
+     }
+    ],
+    "head_load_kn": 9241.701648881433
+   },
+   "outcome": {
+    "result": {
+     "peak_head_load_kn": 18483.403297762863,
+     "element_count": 40,
+     "points": [
+      {
+       "tip_displacement_m": 0.00015000000000000001,
+       "tip_kn": 176.7145867644259,
+       "shaft_kn": 644.1904174320647,
+       "head_load_kn": 820.9050041964904,
+       "mudline_displacement_m": 0.0011916527827135293,
+       "head_displacement_m": 0.0011916527827135293
+      },
+      {
+       "tip_displacement_m": 0.00017906649625716557,
+       "tip_kn": 210.95774592959083,
+       "shaft_kn": 769.0194731466711,
+       "head_load_kn": 979.9772190762619,
+       "mudline_displacement_m": 0.0014225672570374209,
+       "head_displacement_m": 0.0014225672570374209
+      },
+      {
+       "tip_displacement_m": 0.00021376540054544968,
+       "tip_kn": 251.8364294794741,
+       "shaft_kn": 918.0374840660378,
+       "head_load_kn": 1169.873913545511,
+       "mudline_displacement_m": 0.0016982275627190483,
+       "head_displacement_m": 0.0016982275627190483
+      },
+      {
+       "tip_displacement_m": 0.00025518814197788843,
+       "tip_kn": 300.6364470453613,
+       "shaft_kn": 1095.931704696326,
+       "head_load_kn": 1396.5681517416879,
+       "mudline_displacement_m": 0.002027304396689641,
+       "head_displacement_m": 0.002027304396689641
+      },
+      {
+       "tip_displacement_m": 0.0003046376431357103,
+       "tip_kn": 358.8927681307712,
+       "shaft_kn": 1308.2976699807646,
+       "head_load_kn": 1667.190438111536,
+       "mudline_displacement_m": 0.0024201486344130794,
+       "head_displacement_m": 0.0024201486344130794
+      },
+      {
+       "tip_displacement_m": 0.0003636693025623493,
+       "tip_kn": 428.4378034747502,
+       "shaft_kn": 1560.078289500123,
+       "head_load_kn": 1988.5160929748727,
+       "mudline_displacement_m": 0.0028889839648075545,
+       "head_displacement_m": 0.0028889839648075545
+      },
+      {
+       "tip_displacement_m": 0.0004341399187075128,
+       "tip_kn": 511.45904221559704,
+       "shaft_kn": 1844.1887813188853,
+       "head_load_kn": 2355.647823534483,
+       "mudline_displacement_m": 0.003445084211577287,
+       "head_displacement_m": 0.003445084211577287
+      },
+      {
+       "tip_displacement_m": 0.0005182660941888328,
+       "tip_kn": 610.5678577906174,
+       "shaft_kn": 2149.9276207182743,
+       "head_load_kn": 2760.495478508892,
+       "mudline_displacement_m": 0.004095399665525423,
+       "head_displacement_m": 0.004095399665525423
+      },
+      {
+       "tip_displacement_m": 0.000618693957435203,
+       "tip_kn": 728.8816468120613,
+       "shaft_kn": 2468.7243731857366,
+       "head_load_kn": 3197.606019997798,
+       "mudline_displacement_m": 0.0048443227299912175,
+       "head_displacement_m": 0.0048443227299912175
+      },
+      {
+       "tip_displacement_m": 0.0007385823947560114,
+       "tip_kn": 870.1218845385908,
+       "shaft_kn": 2791.296734480348,
+       "head_load_kn": 3661.4186190189384,
+       "mudline_displacement_m": 0.00569340032529855,
+       "head_displacement_m": 0.00569340032529855
+      },
+      {
+       "tip_displacement_m": 0.0008817024108412368,
+       "tip_kn": 1038.7311812067148,
+       "shaft_kn": 3110.790312575472,
+       "head_load_kn": 4149.5214937821875,
+       "mudline_displacement_m": 0.0066449216246133366,
+       "head_displacement_m": 0.0066449216246133366
+      },
+      {
+       "tip_displacement_m": 0.0010525557430055745,
+       "tip_kn": 1240.0130211450223,
+       "shaft_kn": 3418.1258954856985,
+       "head_load_kn": 4658.138916630719,
+       "mudline_displacement_m": 0.007698762104254554,
+       "head_displacement_m": 0.007698762104254554
+      },
+      {
+       "tip_displacement_m": 0.0012565164601024388,
+       "tip_kn": 1480.2985800646777,
+       "shaft_kn": 3703.247973856116,
+       "head_load_kn": 5183.546553920794,
+       "mudline_displacement_m": 0.008853446837571955,
+       "head_displacement_m": 0.008853446837571955
+      },
+      {
+       "tip_displacement_m": 0.0015000000000000002,
+       "tip_kn": 1767.1458676442592,
+       "shaft_kn": 3954.3045181214857,
+       "head_load_kn": 5721.4503857657455,
+       "mudline_displacement_m": 0.010105367223024775,
+       "head_displacement_m": 0.010105367223024775
+      },
+      {
+       "tip_displacement_m": 0.0017906649625716547,
+       "tip_kn": 2109.5774592959074,
+       "shaft_kn": 4157.609163604377,
+       "head_load_kn": 6267.1866229002835,
+       "mudline_displacement_m": 0.011448997392917788,
+       "head_displacement_m": 0.011448997392917788
+      },
+      {
+       "tip_displacement_m": 0.002137654005454497,
+       "tip_kn": 2518.3642947947415,
+       "shaft_kn": 4295.823943181474,
+       "head_load_kn": 6814.1882379762155,
+       "mudline_displacement_m": 0.012874175539640363,
+       "head_displacement_m": 0.012874175539640363
+      },
+      {
+       "tip_displacement_m": 0.002551881419778884,
+       "tip_kn": 3006.3644704536127,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 7352.600827062413,
+       "mudline_displacement_m": 0.014362663076316728,
+       "head_displacement_m": 0.014362663076316728
+      },
+      {
+       "tip_displacement_m": 0.003046376431357104,
+       "tip_kn": 3544.225543655644,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 7890.461900264443,
+       "mudline_displacement_m": 0.015932880234299007,
+       "head_displacement_m": 0.015932880234299007
+      },
+      {
+       "tip_displacement_m": 0.003636693025623493,
+       "tip_kn": 3670.671062462878,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 8016.9074190716765,
+       "mudline_displacement_m": 0.016776087866179866,
+       "head_displacement_m": 0.016776087866179866
+      },
+      {
+       "tip_displacement_m": 0.004341399187075126,
+       "tip_kn": 3821.6187692644176,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 8167.855125873217,
+       "mudline_displacement_m": 0.017782689441234577,
+       "head_displacement_m": 0.017782689441234577
+      },
+      {
+       "tip_displacement_m": 0.00518266094188833,
+       "tip_kn": 4001.8166157644555,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 8348.052972373249,
+       "mudline_displacement_m": 0.01898434688904786,
+       "head_displacement_m": 0.01898434688904786
+      },
+      {
+       "tip_displacement_m": 0.006186939574352029,
+       "tip_kn": 4216.932595803443,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 8563.168952412238,
+       "mudline_displacement_m": 0.020418857481589538,
+       "head_displacement_m": 0.020418857481589538
+      },
+      {
+       "tip_displacement_m": 0.00738582394756011,
+       "tip_kn": 4473.733028033496,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 8819.96938464229,
+       "mudline_displacement_m": 0.022131342719257718,
+       "head_displacement_m": 0.022131342719257718
+      },
+      {
+       "tip_displacement_m": 0.008817024108412369,
+       "tip_kn": 4780.295385611905,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 9126.531742220699,
+       "mudline_displacement_m": 0.024175667595266796,
+       "head_displacement_m": 0.024175667595266796
+      },
+      {
+       "tip_displacement_m": 0.010525557430055746,
+       "tip_kn": 5146.262367317919,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 9492.498723926714,
+       "mudline_displacement_m": 0.026616134880322207,
+       "head_displacement_m": 0.026616134880322207
+      },
+      {
+       "tip_displacement_m": 0.012565164601024381,
+       "tip_kn": 5583.145201717291,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 9929.38155832609,
+       "mudline_displacement_m": 0.029529507720089592,
+       "head_displacement_m": 0.029529507720089592
+      },
+      {
+       "tip_displacement_m": 0.015000000000000003,
+       "tip_kn": 6104.685724589258,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 10450.922081198056,
+       "mudline_displacement_m": 0.03300742416480913,
+       "head_displacement_m": 0.03300742416480913
+      },
+      {
+       "tip_displacement_m": 0.01790664962571656,
+       "tip_kn": 6727.2886185013485,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 11073.524975110142,
+       "mudline_displacement_m": 0.03715927957834987,
+       "head_displacement_m": 0.03715927957834987
+      },
+      {
+       "tip_displacement_m": 0.021376540054544972,
+       "tip_kn": 7221.048758064762,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 11567.285114673556,
+       "mudline_displacement_m": 0.04161669028630512,
+       "head_displacement_m": 0.04161669028630512
+      },
+      {
+       "tip_displacement_m": 0.02551881419778884,
+       "tip_kn": 7557.600603346743,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 11903.836959955537,
+       "mudline_displacement_m": 0.04643206812011293,
+       "head_displacement_m": 0.04643206812011293
+      },
+      {
+       "tip_displacement_m": 0.030463764313571024,
+       "tip_kn": 7959.368334970259,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 12305.604691579052,
+       "mudline_displacement_m": 0.05218055369914215,
+       "head_displacement_m": 0.05218055369914215
+      },
+      {
+       "tip_displacement_m": 0.03636693025623493,
+       "tip_kn": 8438.98926837701,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 12785.225624985802,
+       "mudline_displacement_m": 0.05904296150861955,
+       "head_displacement_m": 0.05904296150861955
+      },
+      {
+       "tip_displacement_m": 0.04341399187075128,
+       "tip_kn": 9011.549535555267,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 13357.785892164058,
+       "mudline_displacement_m": 0.06723514365749243,
+       "head_displacement_m": 0.06723514365749243
+      },
+      {
+       "tip_displacement_m": 0.051826609418883285,
+       "tip_kn": 9695.05860848644,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 14041.294965095232,
+       "mudline_displacement_m": 0.07701477935148675,
+       "head_displacement_m": 0.07701477935148675
+      },
+      {
+       "tip_displacement_m": 0.061869395743520295,
+       "tip_kn": 10511.015774151569,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 14857.25213076036,
+       "mudline_displacement_m": 0.08868948000745404,
+       "head_displacement_m": 0.08868948000745404
+      },
+      {
+       "tip_displacement_m": 0.07385823947560113,
+       "tip_kn": 11098.051799909432,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 15444.288156518223,
+       "mudline_displacement_m": 0.10185239579105061,
+       "head_displacement_m": 0.10185239579105061
+      },
+      {
+       "tip_displacement_m": 0.08817024108412369,
+       "tip_kn": 11750.73294830217,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 16096.969304910961,
+       "mudline_displacement_m": 0.11746975969635866,
+       "head_displacement_m": 0.11746975969635866
+      },
+      {
+       "tip_displacement_m": 0.10525557430055746,
+       "tip_kn": 12529.88845774078,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 16876.124814349583,
+       "mudline_displacement_m": 0.13611340393166957,
+       "head_displacement_m": 0.13611340393166957
+      },
+      {
+       "tip_displacement_m": 0.12565164601024376,
+       "tip_kn": 13287.249052029381,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 17633.485408638175,
+       "mudline_displacement_m": 0.15802419682993318,
+       "head_displacement_m": 0.15802419682993318
+      },
+      {
+       "tip_displacement_m": 0.15000000000000002,
+       "tip_kn": 14137.16694115407,
+       "shaft_kn": 4346.236356608799,
+       "head_load_kn": 18483.403297762863,
+       "mudline_displacement_m": 0.18407238659793884,
+       "head_displacement_m": 0.18407238659793884
+      }
+     ],
+     "at_head_load": {
+      "status": "established",
+      "head_load_kn": 9241.70164888148,
+      "head_displacement_m": 0.024943683300176236,
+      "tip_displacement_m": 0.009354700000000245,
+      "tip_kn": 4895.465292272687,
+      "shaft_kn": 4346.236356608799,
+      "mudline_displacement_m": 0.024943683300176236
+     }
+    },
+    "warnings": [],
+    "references": [
+     "API RP 2GEO (2011) Sec. 8.4 (t-z and Q-z curve ordinates, as held by digitalmodel pile_load_transfer)",
+     "digitalmodel geotechnical.pile_load_displacement (load-transfer marching; closed-form linear-spring comparator in its tests)"
+    ]
+   }
+  },
+  {
+   "label": "made-up clay pile with 60 m free length, softening after the peak",
+   "arguments": {
+    "ea_kn": 24000000,
+    "diameter_m": 2,
+    "tip_area_m2": 3.1416,
+    "end_bearing_kpa": 900,
+    "layers": [
+     {
+      "thickness_m": 12.3,
+      "soil_type": "clay",
+      "tmax_kpa": 20,
+      "residual_ratio": 0.7
+     },
+     {
+      "thickness_m": 30,
+      "soil_type": "clay",
+      "tmax_kpa": 55,
+      "residual_ratio": 0.9
+     }
+    ],
+    "free_length_m": 60,
+    "head_load_kn": 8000
+   },
+   "outcome": {
+    "result": {
+     "peak_head_load_kn": 13239.934691058015,
+     "element_count": 85,
+     "points": [
+      {
+       "tip_displacement_m": 0.0002,
+       "tip_kn": 35.342999999999996,
+       "shaft_kn": 327.906151296095,
+       "head_load_kn": 363.24915129609496,
+       "mudline_displacement_m": 0.0005557112599448599,
+       "head_displacement_m": 0.0014638341381850973
+      },
+      {
+       "tip_displacement_m": 0.00023875532834288738,
+       "tip_kn": 42.19164784811334,
+       "shaft_kn": 391.44670409175814,
+       "head_load_kn": 433.6383519398714,
+       "mudline_displacement_m": 0.0006633951216598733,
+       "head_displacement_m": 0.001747491001509552
+      },
+      {
+       "tip_displacement_m": 0.00028502053406059954,
+       "tip_kn": 50.36740367651885,
+       "shaft_kn": 467.29993182084394,
+       "head_load_kn": 517.6673354973627,
+       "mudline_displacement_m": 0.0007919456004648635,
+       "head_displacement_m": 0.0020861139392082703
+      },
+      {
+       "tip_displacement_m": 0.00034025085597051783,
+       "tip_kn": 60.12743001283006,
+       "shaft_kn": 557.8517432824726,
+       "head_load_kn": 617.9791732953031,
+       "mudline_displacement_m": 0.0009454061593434681,
+       "head_displacement_m": 0.0024903540925817255
+      },
+      {
+       "tip_displacement_m": 0.000406183524180947,
+       "tip_kn": 71.77872147563605,
+       "shaft_kn": 665.9503806702936,
+       "head_load_kn": 737.7291021459297,
+       "mudline_displacement_m": 0.0011286037899571881,
+       "head_displacement_m": 0.0029729265453220122
+      },
+      {
+       "tip_displacement_m": 0.00048489240341646566,
+       "tip_kn": 85.68776106974073,
+       "shaft_kn": 794.9960089850346,
+       "head_load_kn": 880.6837700547752,
+       "mudline_displacement_m": 0.0013473008422012788,
+       "head_displacement_m": 0.003549010267338217
+      },
+      {
+       "tip_displacement_m": 0.0005788532249433503,
+       "tip_kn": 102.29204764586416,
+       "shaft_kn": 949.047665782535,
+       "head_load_kn": 1051.3397134283991,
+       "mudline_displacement_m": 0.001608376274782075,
+       "head_displacement_m": 0.004236725558353072
+      },
+      {
+       "tip_displacement_m": 0.0006910214589184436,
+       "tip_kn": 122.11385711277276,
+       "shaft_kn": 1132.9509352847977,
+       "head_load_kn": 1255.0647923975703,
+       "mudline_displacement_m": 0.0019200420279225179,
+       "head_displacement_m": 0.005057704008916444
+      },
+      {
+       "tip_displacement_m": 0.0008249252765802705,
+       "tip_kn": 145.7766702508825,
+       "shaft_kn": 1352.4903627515184,
+       "head_load_kn": 1498.267033002401,
+       "mudline_displacement_m": 0.002292101324043924,
+       "head_displacement_m": 0.006037768906549926
+      },
+      {
+       "tip_displacement_m": 0.0009847765263413485,
+       "tip_kn": 174.02478385241142,
+       "shaft_kn": 1614.5714031966468,
+       "head_load_kn": 1788.5961870490587,
+       "mudline_displacement_m": 0.0027362570210863694,
+       "head_displacement_m": 0.007207747488709016
+      },
+      {
+       "tip_displacement_m": 0.0011756032144549823,
+       "tip_kn": 207.74672204241222,
+       "shaft_kn": 1927.3606103453683,
+       "head_load_kn": 2135.1073323877804,
+       "mudline_displacement_m": 0.003266478883330429,
+       "head_displacement_m": 0.00860424721429988
+      },
+      {
+       "tip_displacement_m": 0.001403407657340766,
+       "tip_kn": 248.00318416697348,
+       "shaft_kn": 2292.7569333553124,
+       "head_load_kn": 2540.7601175222853,
+       "mudline_displacement_m": 0.0038986594532021317,
+       "head_displacement_m": 0.010250559747007844
+      },
+      {
+       "tip_displacement_m": 0.001675355280136585,
+       "tip_kn": 296.0604083293366,
+       "shaft_kn": 2716.046733356564,
+       "head_load_kn": 3012.1071416859013,
+       "mudline_displacement_m": 0.004649684711894235,
+       "head_displacement_m": 0.012179952566108987
+      },
+      {
+       "tip_displacement_m": 0.002,
+       "tip_kn": 353.43,
+       "shaft_kn": 3196.3882657602803,
+       "head_load_kn": 3549.8182657602797,
+       "mudline_displacement_m": 0.005532435733622726,
+       "head_displacement_m": 0.014406981398023426
+      },
+      {
+       "tip_displacement_m": 0.002387553283428873,
+       "tip_kn": 421.91647848113325,
+       "shaft_kn": 3730.5963610852355,
+       "head_load_kn": 4152.512839566369,
+       "mudline_displacement_m": 0.006557574935328122,
+       "head_displacement_m": 0.016938857034244043
+      },
+      {
+       "tip_displacement_m": 0.002850205340605996,
+       "tip_kn": 503.67403676518853,
+       "shaft_kn": 4307.038353209593,
+       "head_load_kn": 4810.712389974782,
+       "mudline_displacement_m": 0.00773228607718894,
+       "head_displacement_m": 0.019759067052125896
+      },
+      {
+       "tip_displacement_m": 0.0034025085597051787,
+       "tip_kn": 601.2743001283006,
+       "shaft_kn": 4901.405673275805,
+       "head_load_kn": 5502.679973404105,
+       "mudline_displacement_m": 0.009034311370563488,
+       "head_displacement_m": 0.022791011304073752
+      },
+      {
+       "tip_displacement_m": 0.0040618352418094715,
+       "tip_kn": 708.8467663193384,
+       "shaft_kn": 5542.69311681515,
+       "head_load_kn": 6251.539883134489,
+       "mudline_displacement_m": 0.010509437539580693,
+       "head_displacement_m": 0.026138287247416916
+      },
+      {
+       "tip_displacement_m": 0.004848924034164657,
+       "tip_kn": 734.1359292177104,
+       "shaft_kn": 6207.079435800803,
+       "head_load_kn": 6941.215365018515,
+       "mudline_displacement_m": 0.012010787972621092,
+       "head_displacement_m": 0.02936382638516738
+      },
+      {
+       "tip_displacement_m": 0.005788532249433501,
+       "tip_kn": 764.3255411742983,
+       "shaft_kn": 6926.043425762128,
+       "head_load_kn": 7690.368966936426,
+       "mudline_displacement_m": 0.013739983986728169,
+       "head_displacement_m": 0.03296590640406923
+      },
+      {
+       "tip_displacement_m": 0.0069102145891844395,
+       "tip_kn": 800.365194750496,
+       "shaft_kn": 7663.500244003054,
+       "head_load_kn": 8463.86543875355,
+       "mudline_displacement_m": 0.015665969991940667,
+       "head_displacement_m": 0.03682563358882454
+      },
+      {
+       "tip_displacement_m": 0.008249252765802705,
+       "tip_kn": 843.388491365241,
+       "shaft_kn": 8476.489619404145,
+       "head_load_kn": 9319.878110769387,
+       "mudline_displacement_m": 0.0179135730184911,
+       "head_displacement_m": 0.041213268295414565
+      },
+      {
+       "tip_displacement_m": 0.00984776526341348,
+       "tip_kn": 894.7486979134751,
+       "shaft_kn": 9352.607680692987,
+       "head_load_kn": 10247.356378606462,
+       "mudline_displacement_m": 0.02052948110730304,
+       "head_displacement_m": 0.04614787205381919
+      },
+      {
+       "tip_displacement_m": 0.011756032144549825,
+       "tip_kn": 956.0613128043859,
+       "shaft_kn": 10164.253500988783,
+       "head_load_kn": 11120.314813793171,
+       "mudline_displacement_m": 0.023461060577687654,
+       "head_displacement_m": 0.05126184761217058
+      },
+      {
+       "tip_displacement_m": 0.01403407657340766,
+       "tip_kn": 1029.2548803035882,
+       "shaft_kn": 10869.32127945309,
+       "head_load_kn": 11898.57615975668,
+       "mudline_displacement_m": 0.02673482172995751,
+       "head_displacement_m": 0.05648126212934921
+      },
+      {
+       "tip_displacement_m": 0.01675355280136584,
+       "tip_kn": 1116.6316515078845,
+       "shaft_kn": 11377.34632007405,
+       "head_load_kn": 12493.977971581933,
+       "mudline_displacement_m": 0.030363363822623807,
+       "head_displacement_m": 0.06159830875157864
+      },
+      {
+       "tip_displacement_m": 0.020000000000000004,
+       "tip_kn": 1220.94,
+       "shaft_kn": 11506.965389378985,
+       "head_load_kn": 12727.905389378984,
+       "mudline_displacement_m": 0.0341527968078478,
+       "head_displacement_m": 0.06597256028129526
+      },
+      {
+       "tip_displacement_m": 0.02387553283428874,
+       "tip_kn": 1345.4608699656974,
+       "shaft_kn": 11214.337506000544,
+       "head_load_kn": 12559.798375966238,
+       "mudline_displacement_m": 0.03799423936803711,
+       "head_displacement_m": 0.0693937353079527
+      },
+      {
+       "tip_displacement_m": 0.02850205340605996,
+       "tip_kn": 1444.2131288035785,
+       "shaft_kn": 10879.885166007189,
+       "head_load_kn": 12324.098294810768,
+       "mudline_displacement_m": 0.04249482503952318,
+       "head_displacement_m": 0.0733050707765501
+      },
+      {
+       "tip_displacement_m": 0.03402508559705179,
+       "tip_kn": 1511.523655260897,
+       "shaft_kn": 10576.714271068515,
+       "head_load_kn": 12088.237926329413,
+       "mudline_displacement_m": 0.047805215070331405,
+       "head_displacement_m": 0.07802580988615493
+      },
+      {
+       "tip_displacement_m": 0.040618352418094694,
+       "tip_kn": 1591.8773894871451,
+       "shaft_kn": 10412.494691057998,
+       "head_load_kn": 12004.372080545152,
+       "mudline_displacement_m": 0.054314767803798146,
+       "head_displacement_m": 0.08432569800516103
+      },
+      {
+       "tip_displacement_m": 0.04848924034164657,
+       "tip_kn": 1687.8018004809705,
+       "shaft_kn": 10412.494691057998,
+       "head_load_kn": 12100.296491538978,
+       "mudline_displacement_m": 0.06235472250172665,
+       "head_displacement_m": 0.0926054637305741
+      },
+      {
+       "tip_displacement_m": 0.057885322494335034,
+       "tip_kn": 1802.3141216956149,
+       "shaft_kn": 10412.494691057998,
+       "head_load_kn": 12214.808812753623,
+       "mudline_displacement_m": 0.07195263262055593,
+       "head_displacement_m": 0.10248965465243999
+      },
+      {
+       "tip_displacement_m": 0.06910214589184437,
+       "tip_kn": 1939.0162559501568,
+       "shaft_kn": 10412.494691057998,
+       "head_load_kn": 12351.510947008166,
+       "mudline_displacement_m": 0.08341039352968888,
+       "head_displacement_m": 0.11428917089720929
+      },
+      {
+       "tip_displacement_m": 0.08249252765802706,
+       "tip_kn": 2102.2080706957413,
+       "shaft_kn": 10412.494691057998,
+       "head_load_kn": 12514.702761753751,
+       "mudline_displacement_m": 0.09708840086936069,
+       "head_displacement_m": 0.12837515777374506
+      },
+      {
+       "tip_displacement_m": 0.09847765263413483,
+       "tip_kn": 2219.615550396431,
+       "shaft_kn": 10412.494691057998,
+       "head_load_kn": 12632.110241454442,
+       "mudline_displacement_m": 0.11328045652844089,
+       "head_displacement_m": 0.144860732132077
+      },
+      {
+       "tip_displacement_m": 0.11756032144549824,
+       "tip_kn": 2350.1520853254665,
+       "shaft_kn": 10412.494691057998,
+       "head_load_kn": 12762.646776383479,
+       "mudline_displacement_m": 0.1325931959826167,
+       "head_displacement_m": 0.1644998129235754
+      },
+      {
+       "tip_displacement_m": 0.14034076573407658,
+       "tip_kn": 2505.9835516140906,
+       "shaft_kn": 10412.494691057998,
+       "head_load_kn": 12918.478242672103,
+       "mudline_displacement_m": 0.1556482932305288,
+       "head_displacement_m": 0.18794448883720907
+      },
+      {
+       "tip_displacement_m": 0.16753552801365834,
+       "tip_kn": 2657.456024679515,
+       "shaft_kn": 10412.494691057998,
+       "head_load_kn": 13069.950715737528,
+       "mudline_displacement_m": 0.18311002574388832,
+       "head_displacement_m": 0.21578490253323213
+      },
+      {
+       "tip_displacement_m": 0.2,
+       "tip_kn": 2827.44,
+       "shaft_kn": 10412.494691057998,
+       "head_load_kn": 13239.934691058015,
+       "mudline_displacement_m": 0.21587409448673237,
+       "head_displacement_m": 0.24897393121437741
+      }
+     ],
+     "at_head_load": {
+      "status": "established",
+      "head_load_kn": 8000.000000000174,
+      "head_displacement_m": 0.03449654609551436,
+      "tip_displacement_m": 0.006221061614706494,
+      "tip_kn": 778.2227096805196,
+      "shaft_kn": 7221.777290319652,
+      "mudline_displacement_m": 0.014496546095513927
+     }
+    },
+    "warnings": [],
+    "references": [
+     "API RP 2GEO (2011) Sec. 8.4 (t-z and Q-z curve ordinates, as held by digitalmodel pile_load_transfer)",
+     "digitalmodel geotechnical.pile_load_displacement (load-transfer marching; closed-form linear-spring comparator in its tests)"
+    ]
+   }
+  },
+  {
+   "label": "clay layer without a residual ratio",
+   "arguments": {
+    "ea_kn": 15000000,
+    "diameter_m": 1.2,
+    "tip_area_m2": 1.131,
+    "end_bearing_kpa": 3000,
+    "layers": [
+     {
+      "thickness_m": 10,
+      "soil_type": "clay",
+      "tmax_kpa": 20
+     }
+    ],
+    "head_load_kn": 5000
+   },
+   "refused": "Input refused. layers[0].residual_ratio: clay needs t_res/tmax, 0.70 to 0.90. API RP 2GEO Sec. 8.4 gives a range, not a value. Correct the inputs named above and call again."
+  }
+ ]
+}

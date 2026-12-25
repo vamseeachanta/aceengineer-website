@@ -73,15 +73,25 @@ test('published copy contains no active retired-agent or chat-service promises',
   });
   assert.deepEqual(defects, []);
 });
-test('legacy routes are neutral status notices with published alternatives', () => {
-  for (const route of ['deckhand.html', 'deckhand-api.html']) {
-    const html = fs.readFileSync(path.join(root, 'content', route), 'utf8');
-    assert.match(html, /not currently (?:available|offered)/i);
-    assert.doesNotMatch(html, /retired/i);
-    assert.match(html, /href="\/?capabilities\//);
-    assert.match(html, /href="\/?contact\.html"/);
-    assert.doesNotMatch(html, /SoftwareApplication|"price"|POST \/api\/run|Telegram|WhatsApp/i);
-  }
+test('the old Deckhand page redirects to the server page without a status notice', () => {
+  const html = fs.readFileSync(path.join(root, 'content/deckhand.html'), 'utf8');
+  assert.match(html, /<meta name="robots" content="noindex/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/www\.aceengineer\.com\/mcp\/">/);
+  assert.match(html, /<meta http-equiv="refresh" content="0; url=\/mcp\/">/);
+  assert.match(html, /location\.replace\("\/mcp\/"\)/);
+  assert.match(html, /<a href="\/mcp\/">/);
+  assert.doesNotMatch(html, /not currently (?:available|offered)|SoftwareApplication|"price"/i);
+  const { redirects } = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+  assert.deepEqual(redirects.filter(rule => rule.source === '/deckhand.html'),
+    [{ source: '/deckhand.html', destination: '/mcp/', permanent: false }]);
+});
+test('the old Deckhand API route is a neutral status notice with published alternatives', () => {
+  const html = fs.readFileSync(path.join(root, 'content/deckhand-api.html'), 'utf8');
+  assert.match(html, /not currently (?:available|offered)/i);
+  assert.doesNotMatch(html, /retired/i);
+  assert.match(html, /href="\/?capabilities\//);
+  assert.match(html, /href="\/?contact\.html"/);
+  assert.doesNotMatch(html, /SoftwareApplication|"price"|POST \/api\/run|Telegram|WhatsApp/i);
 });
 test('standard-page generator cannot resurrect retired service CTAs', () => {
   const source = fs.readFileSync(path.join(root, 'scripts/seo/generate_standard_pages.py'), 'utf8');

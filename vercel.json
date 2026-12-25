@@ -62,6 +62,11 @@
       "permanent": true
     },
     {
+      "source": "/deckhand.html",
+      "destination": "/mcp/",
+      "permanent": false
+    },
+    {
       "source": "/pricing.html",
       "destination": "/contact.html",
       "permanent": true

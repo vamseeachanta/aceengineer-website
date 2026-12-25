@@ -1,0 +1,995 @@
+{
+ "tool": "mooring_line_utilisation",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "a815437f821ddabc60cea16d1d26f3f3b2512426",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.subsea.mooring_analysis.designer.MooringDesigner.analyze_intact_condition",
+  "digitalmodel.subsea.mooring_analysis.designer.MooringDesigner.analyze_damaged_condition"
+ ],
+ "outputs": {
+  "lines[].pretension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "lines[].max_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "lines[].safety_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "lines[].utilisation_of_mbs": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "lines[].utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "lines[].min_mbs_required_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "governing_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "margin": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "lines[].mbs_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "lines[].required_safety_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "dynamic_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "load_increase_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "all_pass": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "analysis_method": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "condition": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "lines[].passes": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "lines[].line_number": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "governing_line": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "governing_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "governing_allowable_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "Four-line spread, 100 m water, 5 m offset, dynamic factor 1.5 (the tool example)",
+   "arguments": {
+    "water_depth_m": 100,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       -822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       -822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     }
+    ],
+    "offset_m": 5,
+    "condition": "intact",
+    "dynamic_factor": 1.5
+   },
+   "expected": {
+    "condition": "intact",
+    "analysis_method": "dynamic",
+    "dynamic_factor": 1.5,
+    "load_increase_factor": 1.0,
+    "lines[0].line_number": 1,
+    "lines[0].pretension_kn": 586.9059605709929,
+    "lines[0].max_tension_kn": 568.2778369744907,
+    "lines[0].mbs_kn": 6000.0,
+    "lines[0].safety_factor": 10.558215734655393,
+    "lines[0].required_safety_factor": 1.67,
+    "lines[0].utilisation_of_mbs": 0.09471297282908178,
+    "lines[0].utilisation": 0.15817066462456658,
+    "lines[0].min_mbs_required_kn": 949.0239877473995,
+    "lines[0].passes": true,
+    "lines[1].line_number": 2,
+    "lines[1].pretension_kn": 586.9059605709929,
+    "lines[1].max_tension_kn": 881.8059186291412,
+    "lines[1].mbs_kn": 6000.0,
+    "lines[1].safety_factor": 6.804218335626079,
+    "lines[1].required_safety_factor": 1.67,
+    "lines[1].utilisation_of_mbs": 0.14696765310485685,
+    "lines[1].utilisation": 0.24543598068511097,
+    "lines[1].min_mbs_required_kn": 1472.6158841106658,
+    "lines[1].passes": true,
+    "lines[2].line_number": 3,
+    "lines[2].pretension_kn": 586.9059605709929,
+    "lines[2].max_tension_kn": 1643.2081153138886,
+    "lines[2].mbs_kn": 6000.0,
+    "lines[2].safety_factor": 3.651393846027756,
+    "lines[2].required_safety_factor": 1.67,
+    "lines[2].utilisation_of_mbs": 0.2738680192189814,
+    "lines[2].utilisation": 0.45735959209569893,
+    "lines[2].min_mbs_required_kn": 2744.1575525741937,
+    "lines[2].passes": true,
+    "lines[3].line_number": 4,
+    "lines[3].pretension_kn": 586.9059605709929,
+    "lines[3].max_tension_kn": 881.8059186291412,
+    "lines[3].mbs_kn": 6000.0,
+    "lines[3].safety_factor": 6.804218335626079,
+    "lines[3].required_safety_factor": 1.67,
+    "lines[3].utilisation_of_mbs": 0.14696765310485685,
+    "lines[3].utilisation": 0.24543598068511097,
+    "lines[3].min_mbs_required_kn": 1472.6158841106658,
+    "lines[3].passes": true,
+    "governing_line": 3,
+    "governing_tension_kn": 1643.2081153138886,
+    "governing_allowable_kn": 3592.814371257485,
+    "governing_utilisation": 0.45735959209569893,
+    "margin": 0.542640407904301,
+    "all_pass": true
+   }
+  },
+  {
+   "label": "Same spread at zero offset, quasi-static (anchors at 822.6 m, close to the 822.623 m of the hand check)",
+   "arguments": {
+    "water_depth_m": 100,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       -822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       -822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     }
+    ],
+    "offset_m": 0,
+    "condition": "intact",
+    "dynamic_factor": 1
+   },
+   "expected": {
+    "condition": "intact",
+    "analysis_method": "quasi_static",
+    "dynamic_factor": 1.0,
+    "load_increase_factor": 1.0,
+    "lines[0].line_number": 1,
+    "lines[0].pretension_kn": 586.9059605709929,
+    "lines[0].max_tension_kn": 586.9059605709929,
+    "lines[0].mbs_kn": 6000.0,
+    "lines[0].safety_factor": 10.22310285307493,
+    "lines[0].required_safety_factor": 2.0,
+    "lines[0].utilisation_of_mbs": 0.09781766009516547,
+    "lines[0].utilisation": 0.19563532019033095,
+    "lines[0].min_mbs_required_kn": 1173.8119211419857,
+    "lines[0].passes": true,
+    "lines[1].line_number": 2,
+    "lines[1].pretension_kn": 586.9059605709929,
+    "lines[1].max_tension_kn": 586.9059605709929,
+    "lines[1].mbs_kn": 6000.0,
+    "lines[1].safety_factor": 10.22310285307493,
+    "lines[1].required_safety_factor": 2.0,
+    "lines[1].utilisation_of_mbs": 0.09781766009516547,
+    "lines[1].utilisation": 0.19563532019033095,
+    "lines[1].min_mbs_required_kn": 1173.8119211419857,
+    "lines[1].passes": true,
+    "lines[2].line_number": 3,
+    "lines[2].pretension_kn": 586.9059605709929,
+    "lines[2].max_tension_kn": 586.9059605709929,
+    "lines[2].mbs_kn": 6000.0,
+    "lines[2].safety_factor": 10.22310285307493,
+    "lines[2].required_safety_factor": 2.0,
+    "lines[2].utilisation_of_mbs": 0.09781766009516547,
+    "lines[2].utilisation": 0.19563532019033095,
+    "lines[2].min_mbs_required_kn": 1173.8119211419857,
+    "lines[2].passes": true,
+    "lines[3].line_number": 4,
+    "lines[3].pretension_kn": 586.9059605709929,
+    "lines[3].max_tension_kn": 586.9059605709929,
+    "lines[3].mbs_kn": 6000.0,
+    "lines[3].safety_factor": 10.22310285307493,
+    "lines[3].required_safety_factor": 2.0,
+    "lines[3].utilisation_of_mbs": 0.09781766009516547,
+    "lines[3].utilisation": 0.19563532019033095,
+    "lines[3].min_mbs_required_kn": 1173.8119211419857,
+    "lines[3].passes": true,
+    "governing_line": 1,
+    "governing_tension_kn": 586.9059605709929,
+    "governing_allowable_kn": 3000.0,
+    "governing_utilisation": 0.19563532019033095,
+    "margin": 0.8043646798096691,
+    "all_pass": true
+   }
+  },
+  {
+   "label": "Same spread, line 3 lost, 5 m offset, quasi-static",
+   "arguments": {
+    "water_depth_m": 100,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       -822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       -822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     }
+    ],
+    "offset_m": 5,
+    "condition": "damaged",
+    "dynamic_factor": 1,
+    "damaged_line": 3
+   },
+   "expected": {
+    "condition": "damaged",
+    "analysis_method": "quasi_static",
+    "dynamic_factor": 1.0,
+    "load_increase_factor": 1.3333333333333333,
+    "lines[0].line_number": 1,
+    "lines[0].pretension_kn": 586.9059605709929,
+    "lines[0].max_tension_kn": 505.13585508843613,
+    "lines[0].mbs_kn": 6000.0,
+    "lines[0].safety_factor": 11.877992701487319,
+    "lines[0].required_safety_factor": 1.43,
+    "lines[0].utilisation_of_mbs": 0.08418930918140602,
+    "lines[0].utilisation": 0.1203907121294106,
+    "lines[0].min_mbs_required_kn": 722.3442727764636,
+    "lines[0].passes": true,
+    "lines[1].line_number": 2,
+    "lines[1].pretension_kn": 586.9059605709929,
+    "lines[1].max_tension_kn": 783.8274832259032,
+    "lines[1].mbs_kn": 6000.0,
+    "lines[1].safety_factor": 7.654745627579339,
+    "lines[1].required_safety_factor": 1.43,
+    "lines[1].utilisation_of_mbs": 0.13063791387098386,
+    "lines[1].utilisation": 0.18681221683550692,
+    "lines[1].min_mbs_required_kn": 1120.8733010130416,
+    "lines[1].passes": true,
+    "lines[2].line_number": 4,
+    "lines[2].pretension_kn": 586.9059605709929,
+    "lines[2].max_tension_kn": 783.8274832259032,
+    "lines[2].mbs_kn": 6000.0,
+    "lines[2].safety_factor": 7.654745627579339,
+    "lines[2].required_safety_factor": 1.43,
+    "lines[2].utilisation_of_mbs": 0.13063791387098386,
+    "lines[2].utilisation": 0.18681221683550692,
+    "lines[2].min_mbs_required_kn": 1120.8733010130416,
+    "lines[2].passes": true,
+    "governing_line": 2,
+    "governing_tension_kn": 783.8274832259032,
+    "governing_allowable_kn": 4195.804195804196,
+    "governing_utilisation": 0.18681221683550692,
+    "margin": 0.8131877831644931,
+    "all_pass": true
+   }
+  },
+  {
+   "label": "Same spread, line 1 lost, -4 m offset, dynamic factor 1.3",
+   "arguments": {
+    "water_depth_m": 100,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       -822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       -822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     }
+    ],
+    "offset_m": -4,
+    "condition": "damaged",
+    "dynamic_factor": 1.3,
+    "damaged_line": 1
+   },
+   "expected": {
+    "condition": "damaged",
+    "analysis_method": "dynamic",
+    "dynamic_factor": 1.3,
+    "load_increase_factor": 1.3333333333333333,
+    "lines[0].line_number": 2,
+    "lines[0].pretension_kn": 586.9059605709929,
+    "lines[0].max_tension_kn": 1018.3732583283387,
+    "lines[0].mbs_kn": 6000.0,
+    "lines[0].safety_factor": 5.891749366876551,
+    "lines[0].required_safety_factor": 1.25,
+    "lines[0].utilisation_of_mbs": 0.16972887638805645,
+    "lines[0].utilisation": 0.21216109548507056,
+    "lines[0].min_mbs_required_kn": 1272.9665729104233,
+    "lines[0].passes": true,
+    "lines[1].line_number": 3,
+    "lines[1].pretension_kn": 586.9059605709929,
+    "lines[1].max_tension_kn": 709.1346857946988,
+    "lines[1].mbs_kn": 6000.0,
+    "lines[1].safety_factor": 8.46101610905697,
+    "lines[1].required_safety_factor": 1.25,
+    "lines[1].utilisation_of_mbs": 0.11818911429911648,
+    "lines[1].utilisation": 0.1477363928738956,
+    "lines[1].min_mbs_required_kn": 886.4183572433735,
+    "lines[1].passes": true,
+    "lines[2].line_number": 4,
+    "lines[2].pretension_kn": 586.9059605709929,
+    "lines[2].max_tension_kn": 1018.3732583283387,
+    "lines[2].mbs_kn": 6000.0,
+    "lines[2].safety_factor": 5.891749366876551,
+    "lines[2].required_safety_factor": 1.25,
+    "lines[2].utilisation_of_mbs": 0.16972887638805645,
+    "lines[2].utilisation": 0.21216109548507056,
+    "lines[2].min_mbs_required_kn": 1272.9665729104233,
+    "lines[2].passes": true,
+    "governing_line": 2,
+    "governing_tension_kn": 1018.3732583283387,
+    "governing_allowable_kn": 4800.0,
+    "governing_utilisation": 0.21216109548507056,
+    "margin": 0.7878389045149294,
+    "all_pass": true
+   }
+  },
+  {
+   "label": "Four lines of different MBS, dynamic factor omitted (1.5), 3 m offset (invented)",
+   "arguments": {
+    "water_depth_m": 100,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -10
+      ],
+      "anchor_m": [
+       3,
+       822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 4500
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       -822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 5200
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       -822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 7000
+     }
+    ],
+    "offset_m": 3,
+    "condition": "intact"
+   },
+   "expected": {
+    "condition": "intact",
+    "analysis_method": "dynamic",
+    "dynamic_factor": 1.5,
+    "load_increase_factor": 1.0,
+    "lines[0].line_number": 1,
+    "lines[0].pretension_kn": 586.9059605709929,
+    "lines[0].max_tension_kn": 665.9173551122519,
+    "lines[0].mbs_kn": 6000.0,
+    "lines[0].safety_factor": 9.010127088501239,
+    "lines[0].required_safety_factor": 1.67,
+    "lines[0].utilisation_of_mbs": 0.11098622585204199,
+    "lines[0].utilisation": 0.18534699717291012,
+    "lines[0].min_mbs_required_kn": 1112.0819830374608,
+    "lines[0].passes": true,
+    "lines[1].line_number": 2,
+    "lines[1].pretension_kn": 587.2529312366883,
+    "lines[1].max_tension_kn": 880.3589408564893,
+    "lines[1].mbs_kn": 4500.0,
+    "lines[1].safety_factor": 5.111551426537465,
+    "lines[1].required_safety_factor": 1.67,
+    "lines[1].utilisation_of_mbs": 0.19563532019033095,
+    "lines[1].utilisation": 0.32671098471785265,
+    "lines[1].min_mbs_required_kn": 1470.199431230337,
+    "lines[1].passes": true,
+    "lines[2].line_number": 3,
+    "lines[2].pretension_kn": 586.9059605709929,
+    "lines[2].max_tension_kn": 1242.5108753420236,
+    "lines[2].mbs_kn": 5200.0,
+    "lines[2].safety_factor": 4.185074032908248,
+    "lines[2].required_safety_factor": 1.67,
+    "lines[2].utilisation_of_mbs": 0.23894439910423532,
+    "lines[2].utilisation": 0.39903714650407296,
+    "lines[2].min_mbs_required_kn": 2074.9931618211795,
+    "lines[2].passes": true,
+    "lines[3].line_number": 4,
+    "lines[3].pretension_kn": 586.9059605709929,
+    "lines[3].max_tension_kn": 880.8793968550324,
+    "lines[3].mbs_kn": 7000.0,
+    "lines[3].safety_factor": 7.946604296787748,
+    "lines[3].required_safety_factor": 1.67,
+    "lines[3].utilisation_of_mbs": 0.1258399138364332,
+    "lines[3].utilisation": 0.21015265610684342,
+    "lines[3].min_mbs_required_kn": 1471.068592747904,
+    "lines[3].passes": true,
+    "governing_line": 3,
+    "governing_tension_kn": 1242.5108753420236,
+    "governing_allowable_kn": 3113.7724550898206,
+    "governing_utilisation": 0.39903714650407296,
+    "margin": 0.600962853495927,
+    "all_pass": true
+   }
+  },
+  {
+   "label": "Eight-line chain spread in 1,000 m of water, 20 m offset (invented)",
+   "arguments": {
+    "water_depth_m": 1000,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -20
+      ],
+      "anchor_m": [
+       2340,
+       0
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     },
+     {
+      "fairlead_m": [
+       28.284271,
+       28.284271,
+       -20
+      ],
+      "anchor_m": [
+       1654.629868,
+       1654.629868
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -20
+      ],
+      "anchor_m": [
+       0,
+       2340
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     },
+     {
+      "fairlead_m": [
+       -28.284271,
+       28.284271,
+       -20
+      ],
+      "anchor_m": [
+       -1654.629868,
+       1654.629868
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -20
+      ],
+      "anchor_m": [
+       -2340,
+       0
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     },
+     {
+      "fairlead_m": [
+       -28.284271,
+       -28.284271,
+       -20
+      ],
+      "anchor_m": [
+       -1654.629868,
+       -1654.629868
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -20
+      ],
+      "anchor_m": [
+       0,
+       -2340
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     },
+     {
+      "fairlead_m": [
+       28.284271,
+       -28.284271,
+       -20
+      ],
+      "anchor_m": [
+       1654.629868,
+       -1654.629868
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     }
+    ],
+    "offset_m": 20,
+    "condition": "intact"
+   },
+   "expected": {
+    "condition": "intact",
+    "analysis_method": "dynamic",
+    "dynamic_factor": 1.5,
+    "load_increase_factor": 1.0,
+    "lines[0].line_number": 1,
+    "lines[0].pretension_kn": 8874.117281060186,
+    "lines[0].max_tension_kn": 12072.222269750388,
+    "lines[0].mbs_kn": 15000.0,
+    "lines[0].safety_factor": 1.2425218542890653,
+    "lines[0].required_safety_factor": 1.67,
+    "lines[0].utilisation_of_mbs": 0.8048148179833592,
+    "lines[0].utilisation": 1.3440407460322097,
+    "lines[0].min_mbs_required_kn": 20160.611190483145,
+    "lines[0].passes": false,
+    "lines[1].line_number": 2,
+    "lines[1].pretension_kn": 8874.117298489673,
+    "lines[1].max_tension_kn": 12413.224157311412,
+    "lines[1].mbs_kn": 15000.0,
+    "lines[1].safety_factor": 1.2083887159296138,
+    "lines[1].required_safety_factor": 1.67,
+    "lines[1].utilisation_of_mbs": 0.8275482771540941,
+    "lines[1].utilisation": 1.382005622847337,
+    "lines[1].min_mbs_required_kn": 20730.084342710055,
+    "lines[1].passes": false,
+    "lines[2].line_number": 3,
+    "lines[2].pretension_kn": 8874.117281060186,
+    "lines[2].max_tension_kn": 13317.111593741942,
+    "lines[2].mbs_kn": 15000.0,
+    "lines[2].safety_factor": 1.1263703765198523,
+    "lines[2].required_safety_factor": 1.67,
+    "lines[2].utilisation_of_mbs": 0.8878074395827961,
+    "lines[2].utilisation": 1.4826384241032695,
+    "lines[2].min_mbs_required_kn": 22239.576361549043,
+    "lines[2].passes": false,
+    "lines[3].line_number": 4,
+    "lines[3].pretension_kn": 8874.117298489673,
+    "lines[3].max_tension_kn": 14352.546694733386,
+    "lines[3].mbs_kn": 15000.0,
+    "lines[3].safety_factor": 1.04511069143598,
+    "lines[3].required_safety_factor": 1.67,
+    "lines[3].utilisation_of_mbs": 0.9568364463155591,
+    "lines[3].utilisation": 1.5979168653469835,
+    "lines[3].min_mbs_required_kn": 23968.752980204754,
+    "lines[3].passes": false,
+    "lines[4].line_number": 5,
+    "lines[4].pretension_kn": 8874.117281060186,
+    "lines[4].max_tension_kn": 14825.971836667384,
+    "lines[4].mbs_kn": 15000.0,
+    "lines[4].safety_factor": 1.0117380611031657,
+    "lines[4].required_safety_factor": 1.67,
+    "lines[4].utilisation_of_mbs": 0.9883981224444923,
+    "lines[4].utilisation": 1.6506248644823018,
+    "lines[4].min_mbs_required_kn": 24759.37296723453,
+    "lines[4].passes": false,
+    "lines[5].line_number": 6,
+    "lines[5].pretension_kn": 8874.117298489673,
+    "lines[5].max_tension_kn": 14352.546694733386,
+    "lines[5].mbs_kn": 15000.0,
+    "lines[5].safety_factor": 1.04511069143598,
+    "lines[5].required_safety_factor": 1.67,
+    "lines[5].utilisation_of_mbs": 0.9568364463155591,
+    "lines[5].utilisation": 1.5979168653469835,
+    "lines[5].min_mbs_required_kn": 23968.752980204754,
+    "lines[5].passes": false,
+    "lines[6].line_number": 7,
+    "lines[6].pretension_kn": 8874.117281060186,
+    "lines[6].max_tension_kn": 13317.111593741942,
+    "lines[6].mbs_kn": 15000.0,
+    "lines[6].safety_factor": 1.1263703765198523,
+    "lines[6].required_safety_factor": 1.67,
+    "lines[6].utilisation_of_mbs": 0.8878074395827961,
+    "lines[6].utilisation": 1.4826384241032695,
+    "lines[6].min_mbs_required_kn": 22239.576361549043,
+    "lines[6].passes": false,
+    "lines[7].line_number": 8,
+    "lines[7].pretension_kn": 8874.117298489673,
+    "lines[7].max_tension_kn": 12413.224157311412,
+    "lines[7].mbs_kn": 15000.0,
+    "lines[7].safety_factor": 1.2083887159296138,
+    "lines[7].required_safety_factor": 1.67,
+    "lines[7].utilisation_of_mbs": 0.8275482771540941,
+    "lines[7].utilisation": 1.382005622847337,
+    "lines[7].min_mbs_required_kn": 20730.084342710055,
+    "lines[7].passes": false,
+    "governing_line": 5,
+    "governing_tension_kn": 14825.971836667384,
+    "governing_allowable_kn": 8982.035928143712,
+    "governing_utilisation": 1.6506248644823018,
+    "margin": -0.6506248644823018,
+    "all_pass": false
+   }
+  },
+  {
+   "label": "Three-line spread in 300 m of water with line 2 lost, 8 m offset (invented)",
+   "arguments": {
+    "water_depth_m": 300,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -15
+      ],
+      "anchor_m": [
+       1180,
+       0
+      ],
+      "length_m": 1300,
+      "submerged_kg_per_m": 150,
+      "mbs_kn": 8000
+     },
+     {
+      "fairlead_m": [
+       -20,
+       34.641016,
+       -15
+      ],
+      "anchor_m": [
+       -590,
+       1021.909976
+      ],
+      "length_m": 1300,
+      "submerged_kg_per_m": 150,
+      "mbs_kn": 8000
+     },
+     {
+      "fairlead_m": [
+       -20,
+       -34.641016,
+       -15
+      ],
+      "anchor_m": [
+       -590,
+       -1021.909976
+      ],
+      "length_m": 1300,
+      "submerged_kg_per_m": 150,
+      "mbs_kn": 8000
+     }
+    ],
+    "offset_m": 8,
+    "condition": "damaged",
+    "damaged_line": 2,
+    "dynamic_factor": 1
+   },
+   "expected": {
+    "condition": "damaged",
+    "analysis_method": "quasi_static",
+    "dynamic_factor": 1.0,
+    "load_increase_factor": 1.5,
+    "lines[0].line_number": 1,
+    "lines[0].pretension_kn": 597.3649416267813,
+    "lines[0].max_tension_kn": 856.1487735021262,
+    "lines[0].mbs_kn": 8000.0,
+    "lines[0].safety_factor": 9.344170368048927,
+    "lines[0].required_safety_factor": 1.43,
+    "lines[0].utilisation_of_mbs": 0.10701859668776578,
+    "lines[0].utilisation": 0.15303659326350508,
+    "lines[0].min_mbs_required_kn": 1224.2927461080405,
+    "lines[0].passes": true,
+    "lines[1].line_number": 3,
+    "lines[1].pretension_kn": 597.3649406502192,
+    "lines[1].max_tension_kn": 918.5695720688645,
+    "lines[1].mbs_kn": 8000.0,
+    "lines[1].safety_factor": 8.709193340665378,
+    "lines[1].required_safety_factor": 1.43,
+    "lines[1].utilisation_of_mbs": 0.11482119650860807,
+    "lines[1].utilisation": 0.16419431100730952,
+    "lines[1].min_mbs_required_kn": 1313.5544880584762,
+    "lines[1].passes": true,
+    "governing_line": 3,
+    "governing_tension_kn": 918.5695720688645,
+    "governing_allowable_kn": 5594.4055944055945,
+    "governing_utilisation": 0.16419431100730952,
+    "margin": 0.8358056889926905,
+    "all_pass": true
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions and references (text the tool writes)."
+}

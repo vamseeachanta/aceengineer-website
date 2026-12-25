@@ -1,0 +1,624 @@
+{
+ "tool": "mooring_line_utilisation",
+ "ported_from": [
+  "digitalmodel.subsea.mooring_analysis.designer.MooringDesigner.analyze_intact_condition",
+  "digitalmodel.subsea.mooring_analysis.designer.MooringDesigner.analyze_damaged_condition"
+ ],
+ "outputs": {
+  "lines[].pretension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "lines[].max_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "lines[].safety_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "lines[].utilisation_of_mbs": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "lines[].utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "lines[].min_mbs_required_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "governing_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "margin": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "lines[].mbs_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "lines[].required_safety_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "dynamic_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "load_increase_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "all_pass": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "analysis_method": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "condition": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "lines[].passes": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "lines[].line_number": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "governing_line": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "governing_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "root solve of the grounded reach in both engines (digitalmodel brentq, xtol 2e-12 kN; the tool bisects to 1e-13 relative) on the same bracket; the tension follows the root, so the two agree far inside 1e-9 relative"
+  },
+  "governing_allowable_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "not_compared": "warnings, assumptions and references (text the tool writes).",
+ "cases": [
+  {
+   "label": "Four-line spread, 100 m water, 5 m offset, dynamic factor 1.5 (the tool example)",
+   "arguments": {
+    "water_depth_m": 100,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       -822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       -822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     }
+    ],
+    "offset_m": 5,
+    "condition": "intact",
+    "dynamic_factor": 1.5
+   }
+  },
+  {
+   "label": "Same spread at zero offset, quasi-static (anchors at 822.6 m, close to the 822.623 m of the hand check)",
+   "arguments": {
+    "water_depth_m": 100,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       -822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       -822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     }
+    ],
+    "offset_m": 0,
+    "condition": "intact",
+    "dynamic_factor": 1
+   }
+  },
+  {
+   "label": "Same spread, line 3 lost, 5 m offset, quasi-static",
+   "arguments": {
+    "water_depth_m": 100,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       -822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       -822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     }
+    ],
+    "offset_m": 5,
+    "condition": "damaged",
+    "dynamic_factor": 1,
+    "damaged_line": 3
+   }
+  },
+  {
+   "label": "Same spread, line 1 lost, -4 m offset, dynamic factor 1.3",
+   "arguments": {
+    "water_depth_m": 100,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       -822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       -822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     }
+    ],
+    "offset_m": -4,
+    "condition": "damaged",
+    "dynamic_factor": 1.3,
+    "damaged_line": 1
+   }
+  },
+  {
+   "label": "Four lines of different MBS, dynamic factor omitted (1.5), 3 m offset (invented)",
+   "arguments": {
+    "water_depth_m": 100,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 6000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -10
+      ],
+      "anchor_m": [
+       3,
+       822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 4500
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -10
+      ],
+      "anchor_m": [
+       -822.6,
+       0
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 5200
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -10
+      ],
+      "anchor_m": [
+       0,
+       -822.6
+      ],
+      "length_m": 800,
+      "submerged_kg_per_m": 100,
+      "mbs_kn": 7000
+     }
+    ],
+    "offset_m": 3,
+    "condition": "intact"
+   }
+  },
+  {
+   "label": "Eight-line chain spread in 1,000 m of water, 20 m offset (invented)",
+   "arguments": {
+    "water_depth_m": 1000,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -20
+      ],
+      "anchor_m": [
+       2340,
+       0
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     },
+     {
+      "fairlead_m": [
+       28.284271,
+       28.284271,
+       -20
+      ],
+      "anchor_m": [
+       1654.629868,
+       1654.629868
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     },
+     {
+      "fairlead_m": [
+       0,
+       40,
+       -20
+      ],
+      "anchor_m": [
+       0,
+       2340
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     },
+     {
+      "fairlead_m": [
+       -28.284271,
+       28.284271,
+       -20
+      ],
+      "anchor_m": [
+       -1654.629868,
+       1654.629868
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     },
+     {
+      "fairlead_m": [
+       -40,
+       0,
+       -20
+      ],
+      "anchor_m": [
+       -2340,
+       0
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     },
+     {
+      "fairlead_m": [
+       -28.284271,
+       -28.284271,
+       -20
+      ],
+      "anchor_m": [
+       -1654.629868,
+       -1654.629868
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     },
+     {
+      "fairlead_m": [
+       0,
+       -40,
+       -20
+      ],
+      "anchor_m": [
+       0,
+       -2340
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     },
+     {
+      "fairlead_m": [
+       28.284271,
+       -28.284271,
+       -20
+      ],
+      "anchor_m": [
+       1654.629868,
+       -1654.629868
+      ],
+      "length_m": 2600,
+      "submerged_kg_per_m": 300,
+      "mbs_kn": 15000
+     }
+    ],
+    "offset_m": 20,
+    "condition": "intact"
+   }
+  },
+  {
+   "label": "Three-line spread in 300 m of water with line 2 lost, 8 m offset (invented)",
+   "arguments": {
+    "water_depth_m": 300,
+    "lines": [
+     {
+      "fairlead_m": [
+       40,
+       0,
+       -15
+      ],
+      "anchor_m": [
+       1180,
+       0
+      ],
+      "length_m": 1300,
+      "submerged_kg_per_m": 150,
+      "mbs_kn": 8000
+     },
+     {
+      "fairlead_m": [
+       -20,
+       34.641016,
+       -15
+      ],
+      "anchor_m": [
+       -590,
+       1021.909976
+      ],
+      "length_m": 1300,
+      "submerged_kg_per_m": 150,
+      "mbs_kn": 8000
+     },
+     {
+      "fairlead_m": [
+       -20,
+       -34.641016,
+       -15
+      ],
+      "anchor_m": [
+       -590,
+       -1021.909976
+      ],
+      "length_m": 1300,
+      "submerged_kg_per_m": 150,
+      "mbs_kn": 8000
+     }
+    ],
+    "offset_m": 8,
+    "condition": "damaged",
+    "damaged_line": 2,
+    "dynamic_factor": 1
+   }
+  }
+ ]
+}

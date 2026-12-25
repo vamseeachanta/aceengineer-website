@@ -1,0 +1,20 @@
+{
+  "guidance": ["one line lost","ABS Table 3","safety factor on MBS"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["water_depth_m","lines","condition"]},
+    "$.water_depth_m": {"type":"number","exclusiveMinimum":0,"maximum":4000,"unit":"m"},
+    "$.lines": {"type":"array","minItems":2,"maxItems":24},
+    "$.lines[]": {"type":"object","additionalProperties":false,"required":["fairlead_m","anchor_m","length_m","submerged_kg_per_m","mbs_kn"]},
+    "$.lines[].fairlead_m": {"type":"array","minItems":3,"unit":"m"},
+    "$.lines[].fairlead_m[]": {"type":"number"},
+    "$.lines[].anchor_m": {"type":"array","minItems":2,"unit":"m"},
+    "$.lines[].anchor_m[]": {"type":"number"},
+    "$.lines[].length_m": {"type":"number","exclusiveMinimum":0,"maximum":20000,"unit":"m"},
+    "$.lines[].submerged_kg_per_m": {"type":"number","exclusiveMinimum":0,"maximum":2000,"unit":"kg/m"},
+    "$.lines[].mbs_kn": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"kN"},
+    "$.offset_m": {"type":"number","minimum":-500,"maximum":500,"unit":"m"},
+    "$.condition": {"enum":["intact","damaged"]},
+    "$.damaged_line": {"type":"integer","unit":"-"},
+    "$.dynamic_factor": {"type":"number","minimum":1,"maximum":5,"unit":"-"}
+  }
+}

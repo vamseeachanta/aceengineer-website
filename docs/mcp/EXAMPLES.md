@@ -61,6 +61,7 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `bollard_pull_required` | DNV-RP-H103, 2011-04, and DNV-OS-C301, 2012 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `lateral_pile_response` | API RP 2A-WSD, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `mudmat_bearing_capacity` | DNV-RP-C212, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `mooring_line_utilisation` | ABS Guide for Position Mooring Systems, April 2022 (later editions not checked) | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pipe_embedment` | DNV-RP-F114, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pile_axial_capacity_clay` | API RP 2GEO, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pile_axial_load_displacement` | API RP 2GEO, no edition | The edition was not established. Do not cite a clause from this result without checking it. |

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "mooring_line_utilisation-1",
+    "question": "Four mooring lines of 800 m and 100 kg/m submerged weight hold a vessel in 100 m of water. The fairleads are 40 m from the centre on the x and y axes, ten metres below the surface, and the anchors lie 822.6 m out on the same axes. Each line has a minimum breaking strength of 6,000 kN. The vessel is offset 5 m along x and the dynamic factor is 1.5. Which line governs, and what is its tension utilisation against MBS with the ABS Table 3 safety factor?",
+    "tools": [
+      "mooring_line_utilisation"
+    ],
+    "recorded": [
+      {
+        "name": "mooring_line_utilisation",
+        "arguments": {
+          "water_depth_m": 100,
+          "lines": [
+            {
+              "fairlead_m": [
+                40,
+                0,
+                -10
+              ],
+              "anchor_m": [
+                822.6,
+                0
+              ],
+              "length_m": 800,
+              "submerged_kg_per_m": 100,
+              "mbs_kn": 6000
+            },
+            {
+              "fairlead_m": [
+                0,
+                40,
+                -10
+              ],
+              "anchor_m": [
+                0,
+                822.6
+              ],
+              "length_m": 800,
+              "submerged_kg_per_m": 100,
+              "mbs_kn": 6000
+            },
+            {
+              "fairlead_m": [
+                -40,
+                0,
+                -10
+              ],
+              "anchor_m": [
+                -822.6,
+                0
+              ],
+              "length_m": 800,
+              "submerged_kg_per_m": 100,
+              "mbs_kn": 6000
+            },
+            {
+              "fairlead_m": [
+                0,
+                -40,
+                -10
+              ],
+              "anchor_m": [
+                0,
+                -822.6
+              ],
+              "length_m": 800,
+              "submerged_kg_per_m": 100,
+              "mbs_kn": 6000
+            }
+          ],
+          "offset_m": 5,
+          "condition": "intact",
+          "dynamic_factor": 1.5
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "mooring_line_utilisation.result.governing_utilisation",
+        "value": 0.4574,
+        "unit": "",
+        "tolerance": 0.001
+      },
+      {
+        "source": "mooring_line_utilisation.result.lines.2.max_tension_kn",
+        "value": 1643.21,
+        "unit": "kN",
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

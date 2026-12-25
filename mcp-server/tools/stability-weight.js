@@ -174,7 +174,7 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin'],
   source: 'mcp-server/tools/stability-weight.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-f109-on-bottom-stability.html` },
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/stability_weight.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture stability_weight.json.
   // Section 3.6 was read in the October 2010 edition as amended in November 2011.
   editionBasis: require('./common').followsEdition('DNV-RP-F109', '2010-10, amended 2011-11'),
   example: {

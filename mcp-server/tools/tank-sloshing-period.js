@@ -71,7 +71,7 @@ module.exports = {
   portedFrom: ['digitalmodel.hydrodynamics.sloshing.api650_convective_period'],
   source: 'mcp-server/tools/tank-sloshing-period.js',
   links: {},
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/tank_sloshing_period.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture tank_sloshing_period.json.
   // Clause E.4.5.2 was read in the 11th edition.
   editionBasis: require('./common').followsEdition('API STD 650', '11th edition, 2007'),
   example: { tank_diameter_m: 40, liquid_height_m: 20 },

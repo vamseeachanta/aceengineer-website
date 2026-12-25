@@ -1,6 +1,6 @@
 # `tug_push_alongside`
 
-`tug_push_alongside` gives the push needed to hold a ship alongside in steady beam wind and current. The lateral loads are in drag form, F = 1/2 rho V^2 A_L C_y, and the yaw moment about midships is M = 1/2 rho V^2 A_L L C_n, positive bow away from the tugs, for the wind on the windage area and the current on the underwater lateral area. Two-support statics share the load between a forward and an aft tug position x (from midships, forward positive): F_fwd = (M - F x_aft) / (x_fwd - x_aft) and F_aft = F - F_fwd. The push capacity per tug is the push fraction times the bollard pull (1 tf = 9.80665 kN), and the tugs needed are the push divided by that capacity, rounded up. With a fleet given at both positions, the tool also gives the limiting wind speed, at which the governing position uses the whole capacity of its tugs, and a pass or fail per position. A negative share is a pull: the position is marked not established and a warning is given, because pulling tugs are outside the screen. It is a port of digitalmodel `tug.push_alongside.tug_push_alongside`, the first slice of digitalmodel issue 7718. The force and yaw coefficients and the push fraction are inputs: their values from ROM 3.1 or published coefficient papers, the spread between sources, and published push fractions for ASD and conventional tugs with their reductions in waves and with speed are not established. Air density defaults to 1.225 kg/m^3 (ISO 2533:1975 sea level) and water density to 1025 kg/m^3. The inputs below are invented.
+`tug_push_alongside` gives the push needed to hold a ship alongside in steady beam wind and current. The lateral loads are in drag form, F = 1/2 rho V^2 A_L C_y, and the yaw moment about midships is M = 1/2 rho V^2 A_L L C_n, positive bow away from the tugs, for the wind on the windage area and the current on the underwater lateral area. Two-support statics share the load between a forward and an aft tug position x (from midships, forward positive): F_fwd = (M - F x_aft) / (x_fwd - x_aft) and F_aft = F - F_fwd. The push capacity per tug is the push fraction times the bollard pull (1 tf = 9.80665 kN), and the tugs needed are the push divided by that capacity, rounded up. With a fleet given at both positions, the tool also gives the limiting wind speed, at which the governing position uses the whole capacity of its tugs, and a pass or fail per position. A negative share is a pull: the position is marked not established and a warning is given, because pulling tugs are outside the screen. It is a port of digitalmodel `tug.push_alongside.tug_push_alongside`, the first slice of digitalmodel issue 7718. The force and yaw coefficients and the push fraction are inputs: their values from ROM 3.1 or published coefficient papers, the spread between sources, and published push fractions for ASD and conventional tugs with their reductions in waves and with speed are not established. Air density is 1.225 kg/m^3 (ISO 2533:1975 sea level) and water density 1025 kg/m^3, the engine defaults; the tool takes no density input. The inputs below are invented.
 
 Prompt:
 
@@ -10,19 +10,19 @@ Arguments:
 
 ```json
 {
-  "ship_length_m": 200,
-  "wind_speed_m_s": 20,
+  "length_m": 200,
+  "wind_m_s": 20,
   "wind_area_m2": 3000,
   "wind_cy": 0.9,
   "wind_cn": 0.05,
-  "current_speed_m_s": 0.5,
-  "current_area_m2": 2000,
-  "current_cy": 0.6,
-  "current_cn": 0,
-  "tug_fwd_m": 60,
-  "tug_aft_m": 60,
-  "bollard_pull_tf": 50,
-  "push_fraction": 0.8
+  "cur_m_s": 0.5,
+  "cur_area_m2": 2000,
+  "cur_cy": 0.6,
+  "cur_cn": 0,
+  "fwd_m": 60,
+  "aft_m": 60,
+  "bollard_tf": 50,
+  "push_frac": 0.8
 }
 ```
 

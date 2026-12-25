@@ -45,12 +45,12 @@ describe('tug_push_alongside', () => {
   });
 
   test('the limiting wind speed for one tug at each position uses exactly the forward capacity', () => {
-    const fleet = { ...tool.example, tugs_fwd: 1, tugs_aft: 1 };
+    const fleet = { ...tool.example, n_fwd: 1, n_aft: 1 };
     const v = ok(fleet).result.limiting_wind_speed_m_s;
     const cap = 40 * TF_N;
     const expected = Math.sqrt((cap - CURR_F * 0.5) / (0.5 * 1.225 * 3000 * (54 + 10) / 120));
     expect(v).toBeCloseTo(expected, 9);
-    const atLimit = ok({ ...fleet, wind_speed_m_s: v }).result;
+    const atLimit = ok({ ...fleet, wind_m_s: v }).result;
     expect(Math.max(atLimit.utilisation_forward, atLimit.utilisation_aft)).toBeCloseTo(1, 9);
     expect(ok(fleet).result.status_forward).toBe('fail');
   });
@@ -65,8 +65,8 @@ describe('tug_push_alongside', () => {
   });
 
   test('the forward position must lie forward of the aft position, and the push fraction at most 1', () => {
-    expect(run({ ...tool.example, tug_fwd_m: -60 }).isError).toBe(true);
-    expect(run({ ...tool.example, push_fraction: 1.5 }).isError).toBe(true);
+    expect(run({ ...tool.example, fwd_m: -60 }).isError).toBe(true);
+    expect(run({ ...tool.example, push_frac: 1.5 }).isError).toBe(true);
   });
 
   test('the coefficient and push-fraction sources are named as not established', () => {
@@ -79,6 +79,6 @@ describe('tug_push_alongside', () => {
     const reply = server().post({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
     const listed = reply.json.result.tools.find(t => t.name === 'tug_push_alongside');
     expect(JSON.stringify(listed).length + 1).toBeLessThan(1850);
-    expect(listed.inputSchema.properties.bollard_pull_tf.title).toContain('[tf]');
+    expect(listed.inputSchema.properties.bollard_tf.title).toContain('[tf]');
   });
 });

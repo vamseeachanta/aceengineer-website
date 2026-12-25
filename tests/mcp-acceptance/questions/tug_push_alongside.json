@@ -9,19 +9,19 @@
       {
         "name": "tug_push_alongside",
         "arguments": {
-          "ship_length_m": 200,
-          "wind_speed_m_s": 20,
+          "length_m": 200,
+          "wind_m_s": 20,
           "wind_area_m2": 3000,
           "wind_cy": 0.9,
           "wind_cn": 0.05,
-          "current_speed_m_s": 0.5,
-          "current_area_m2": 2000,
-          "current_cy": 0.6,
-          "current_cn": 0,
-          "tug_fwd_m": 60,
-          "tug_aft_m": 60,
-          "bollard_pull_tf": 50,
-          "push_fraction": 0.8
+          "cur_m_s": 0.5,
+          "cur_area_m2": 2000,
+          "cur_cy": 0.6,
+          "cur_cn": 0,
+          "fwd_m": 60,
+          "aft_m": 60,
+          "bollard_tf": 50,
+          "push_frac": 0.8
         }
       }
     ],

@@ -12,63 +12,63 @@ const RHO_AIR_ISA = 1.225;
 const RHO_WATER = 1025;
 
 // Shared field objects: tools/list shows each once (listSchema).
-const coef = { type: 'number', minimum: -5, maximum: 5, description: '[-]' };
-const area = { type: 'number', minimum: 0, maximum: 100000, description: '[m^2]' };
-const count = { type: 'integer', minimum: 1, maximum: 20, description: '[-]' };
+const coef = { type: 'number', description: '[-]' };
+const area = { type: 'number', minimum: 0, description: '[m^2]' };
+const count = { type: 'integer', minimum: 1, description: '[-]' };
+const pos = { type: 'number', minimum: -300, maximum: 300, description: '[m]' };
 
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
   required: [
-    'ship_length_m', 'wind_speed_m_s', 'wind_area_m2', 'wind_cy', 'wind_cn', 'current_speed_m_s', 'current_area_m2',
-    'current_cy', 'current_cn', 'tug_fwd_m', 'tug_aft_m', 'bollard_pull_tf', 'push_fraction',
+    'length_m', 'wind_m_s', 'wind_area_m2', 'wind_cy', 'wind_cn', 'cur_m_s', 'cur_area_m2',
+    'cur_cy', 'cur_cn', 'fwd_m', 'aft_m', 'bollard_tf', 'push_frac',
   ],
   properties: {
-    ship_length_m: { type: 'number', exclusiveMinimum: 0, maximum: 500, description: '[m]' },
-    wind_speed_m_s: { type: 'number', minimum: 0, maximum: 80, description: 'Beam [m/s]' },
+    length_m: { type: 'number', exclusiveMinimum: 0, maximum: 500, description: '[m]' },
+    wind_m_s: { type: 'number', minimum: 0, maximum: 80, description: '[m/s]' },
     wind_area_m2: area,
     wind_cy: coef,
     wind_cn: coef,
-    current_speed_m_s: { type: 'number', minimum: 0, maximum: 5, description: 'Beam [m/s]' },
-    current_area_m2: area,
-    current_cy: coef,
-    current_cn: coef,
-    tug_fwd_m: { type: 'number', minimum: -300, maximum: 300, description: 'Fwd of midships [m]' },
-    tug_aft_m: { type: 'number', minimum: -300, maximum: 300, description: 'Aft of midships [m]' },
-    bollard_pull_tf: { type: 'number', exclusiveMinimum: 0, maximum: 300, description: 'Each tug [tf]' },
-    push_fraction: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Of bollard pull [-]' },
-    tugs_fwd: count,
-    tugs_aft: count,
-    rho_air_kg_m3: { type: 'number', exclusiveMinimum: 0, maximum: 5, description: 'Default 1.225 [kg/m^3]' },
-    rho_water_kg_m3: { type: 'number', minimum: 900, maximum: 1100, description: 'Default 1025 [kg/m^3]' },
+    cur_m_s: { type: 'number', minimum: 0, maximum: 5, description: '[m/s]' },
+    cur_area_m2: area,
+    cur_cy: coef,
+    cur_cn: coef,
+    fwd_m: pos,
+    aft_m: pos,
+    bollard_tf: { type: 'number', exclusiveMinimum: 0, description: '[tf]' },
+    push_frac: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: '[-]' },
+    n_fwd: count,
+    n_aft: count,
   },
 };
 
 function crossCheck(args) {
-  // Positions from midships: forward positive for tug_fwd_m, aft positive for tug_aft_m.
-  return args.tug_fwd_m <= -args.tug_aft_m
-    ? 'tug_fwd_m and tug_aft_m: the forward tug must lie forward of the aft tug (tug_fwd_m + tug_aft_m above 0)'
+  // Positions from midships: forward positive for fwd_m, aft positive for aft_m.
+  return args.fwd_m <= -args.aft_m
+    ? 'fwd_m and aft_m: the forward tug must lie forward of the aft tug (fwd_m + aft_m above 0)'
     : null;
 }
 
 function compute(args) {
-  const length = args.ship_length_m;
-  const vw = args.wind_speed_m_s;
-  const vc = args.current_speed_m_s;
-  const xF = args.tug_fwd_m;
+  const length = args.length_m;
+  const vw = args.wind_m_s;
+  const vc = args.cur_m_s;
+  const xF = args.fwd_m;
   // The engine's x_aft is forward positive.
-  const xA = -args.tug_aft_m;
-  const rhoA = args.rho_air_kg_m3 ?? RHO_AIR_ISA;
-  const rhoW = args.rho_water_kg_m3 ?? RHO_WATER;
-  const counts = { forward: args.tugs_fwd, aft: args.tugs_aft };
+  const xA = -args.aft_m;
+  // The engine defaults; the tool takes no density input, to keep its tools/list entry in its budget.
+  const rhoA = RHO_AIR_ISA;
+  const rhoW = RHO_WATER;
+  const counts = { forward: args.n_fwd, aft: args.n_aft };
 
   const span = xF - xA;
   // Wind per V^2 and the current part, so the limiting wind speed is exact (push_alongside).
   const qw = 0.5 * rhoA * args.wind_area_m2;
   const fwUnit = qw * args.wind_cy;
   const mwUnit = qw * length * args.wind_cn;
-  const fc = 0.5 * rhoW * vc ** 2 * args.current_area_m2 * args.current_cy;
-  const mc = 0.5 * rhoW * vc ** 2 * args.current_area_m2 * length * args.current_cn;
+  const fc = 0.5 * rhoW * vc ** 2 * args.cur_area_m2 * args.cur_cy;
+  const mc = 0.5 * rhoW * vc ** 2 * args.cur_area_m2 * length * args.cur_cn;
   const fw = fwUnit * vw ** 2;
   const mw = mwUnit * vw ** 2;
   const force = fw + fc;
@@ -81,7 +81,7 @@ function compute(args) {
   const [fFwd, fAft] = share(force, moment);
   const [aFwd, aAft] = share(fwUnit, mwUnit);
   const [bFwd, bAft] = share(fc, mc);
-  const capacityTf = args.push_fraction * args.bollard_pull_tf;
+  const capacityTf = args.push_frac * args.bollard_tf;
 
   const warnings = [];
   const result = {};
@@ -167,12 +167,12 @@ function compute(args) {
 
 const unitChecks = [
   {
-    field: 'wind_speed_m_s', unit: 'm/s', low: 1, high: 40,
+    field: 'wind_m_s', unit: 'm/s', low: 1, high: 40,
     basis: 'berthing and alongside operations stop well below storm wind speeds of about 25 to 30 m/s',
     hint: 'A speed in knots must be multiplied by 0.5144; in km/h, divided by 3.6.',
   },
   {
-    field: 'bollard_pull_tf', unit: 'tf', low: 5, high: 150,
+    field: 'bollard_tf', unit: 'tf', low: 5, high: 150,
     basis: 'harbour and terminal tugs have bollard pulls of about 20 to 100 tf',
     hint: 'A bollard pull in kN must be divided by 9.80665.',
   },
@@ -180,27 +180,27 @@ const unitChecks = [
 
 // Generic ship after the digitalmodel test: L 200 m, 20 m/s wind on 3000 m^2, 0.5 m/s current on 2000 m^2.
 const EXAMPLE = {
-  ship_length_m: 200,
-  wind_speed_m_s: 20,
+  length_m: 200,
+  wind_m_s: 20,
   wind_area_m2: 3000,
   wind_cy: 0.9,
   wind_cn: 0.05,
-  current_speed_m_s: 0.5,
-  current_area_m2: 2000,
-  current_cy: 0.6,
-  current_cn: 0,
-  tug_fwd_m: 60,
-  tug_aft_m: 60,
-  bollard_pull_tf: 50,
-  push_fraction: 0.8,
+  cur_m_s: 0.5,
+  cur_area_m2: 2000,
+  cur_cy: 0.6,
+  cur_cn: 0,
+  fwd_m: 60,
+  aft_m: 60,
+  bollard_tf: 50,
+  push_frac: 0.8,
 };
 
 module.exports = {
   name: 'tug_push_alongside',
   title: 'Tug push to hold a ship alongside in beam wind and current',
-  description: 'Beam wind and current: push (tf) at fwd and aft tugs, tugs needed, limiting wind. Cy, Cn are inputs.',
+  description: 'Tug push (tf) holding a ship in beam wind, current.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { coef, area, count }),
+  listSchema: listSchema(inputSchema, { coef, area, count, pos }),
   crossCheck,
   compute,
   unitChecks,

@@ -6,6 +6,7 @@
   "bsee_lease_history": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",
   "code_values_needed": "Lists fields and values of other tools and calculates nothing. Results with code_values are checked by hand calculation in tests/js/mcp-code-values.test.js.",
   "cost_escalation_factor": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",
+  "asset_class_value_anchor": "Ported from assethold; compared in tests/parity/mcp-parity-assethold.json.",
   "cash_flow_value": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",
   "cost_scope_crosscheck": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json."
  },

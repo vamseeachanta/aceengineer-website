@@ -169,3 +169,25 @@ test('every source is cited by its Appendix D number with the same text', () => 
   for (const a of article.querySelectorAll('a[href^="#ref-"]')) expect(a.textContent).toBe(`[${a.getAttribute('href').slice(5)}]`);
   expect(article.textContent).toContain(`The full list of ${full.size} sources is in Appendix D.`);
 });
+
+test('Table 2 and Section 6 claim only what Linde (137) and JPT (173) state', () => {
+  const mfc = rows('table-2').find(r => r[0] === 'Mixed fluid cascade (Linde)');
+  expect(mfc[1]).toBe('Three refrigeration cycles; the liquefaction and subcooling cycles use mixed refrigerants,'
+    + ' and the pre-cooling cycle uses propane or, in the arctic version built at Hammerfest, a third mixed refrigerant.');
+  expect(mfc[2]).not.toMatch(/Snøhvit/);
+  expect(mfc[3]).toContain('[137]');
+  const cascade = rows('table-2').find(r => r[0] === 'Optimized Cascade (ConocoPhillips)');
+  expect(cascade[1]).toContain('Can be arranged as two parallel strings in one train.');
+  const text = article.textContent;
+  expect(text).toContain('Cedar LNG is a 3.3 mtpa floating plant at Kitimat that will run on renewable electricity from BC Hydro [173].');
+  expect(text).not.toMatch(/moored at the shore|Three mixed refrigerant cycles|per hour per berth/);
+  expect(text).toContain('About 12,000 m³ per hour per carrier at Calcasieu Pass');
+});
+
+test('JSON-LD wordCount is the word count of the source article without SVG, script or style', () => {
+  const source = doc(read('content'));
+  const stated = JSON.parse(source.querySelector('script[type="application/ld+json"]').textContent).wordCount;
+  const body = source.querySelector('article').cloneNode(true);
+  body.querySelectorAll('svg, script, style').forEach(e => e.remove());
+  expect(Number(stated)).toBe(body.textContent.trim().split(/\s+/).length);
+});

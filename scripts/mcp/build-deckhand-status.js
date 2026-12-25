@@ -8,7 +8,7 @@
 //                                                       add --strict at release time to require every tool in it
 //
 // Run it at release time, never per call. The snapshot holds only what the release tree cannot give:
-//   live      [tool, live_since, parity_total]  live_since: date the tool file entered the history of HEAD
+//   live      [tool, live_since, parity_total]  live_since: date the tool file first reached main
 //   in_proof  [tool, pull request, opened]      open pull requests here that add a file under mcp-server/tools/
 //   in_build  [issue, engine repo, opened, goal] open issues labelled mcp-candidate in the public repos
 //   promised  [issue, opened, goal]             open mcp-candidate issues of the digitalmodel programme #7286
@@ -88,10 +88,13 @@ function pages(route) {
   }
 }
 
+/**
+ * Date the tool file first reached main, from the GitHub commit list of that path (a shallow local clone would
+ * date every older file to its boundary commit). null for a tool not yet on main.
+ */
 function liveSince(tool) {
-  const out = execFileSync('git', ['log', '--diff-filter=A', '--format=%cs', 'HEAD', '--', tool.source], { cwd: ROOT, encoding: 'utf8' });
-  const dates = out.trim().split('\n').filter(Boolean);
-  return dates.length ? dates[dates.length - 1] : null;
+  const commits = pages(`repos/${OWNER}/${SITE}/commits?sha=main&path=${encodeURIComponent(tool.source)}`);
+  return commits.length ? commits[commits.length - 1].commit.committer.date.slice(0, 10) : null;
 }
 
 const shortGoal = title => {

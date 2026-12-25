@@ -103,7 +103,7 @@ function compute({ domain }) {
     method: 'Release snapshot of public GitHub state joined to the tool modules of this release. Nothing is calculated.',
     references: ['scripts/mcp/build-deckhand-status.js (snapshot builder)', 'tests/parity/ (parity cases per tool)'],
     assumptions: [
-      'Live means a tool of this release. live_since is the date its file entered the history of the release commit.',
+      'Live means a tool of this release. live_since is the date its file first reached main at its current path (renames are not followed, so a tool moved from an older file shows the move date); null for a tool not yet on main at the snapshot.',
       'Parity pass equals the case count: the parity suite runs on every pull request and a failing case blocks it. '
         + 'A tool with no digitalmodel or worldenergydata engine has parity null.',
       'In proof: an open pull request here that adds a tool file. In build: an open mcp-candidate issue in a public repo. '

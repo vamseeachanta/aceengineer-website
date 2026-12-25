@@ -18,7 +18,7 @@ Result:
 
 ```json
 {
-  "snapshot_utc": "2026-12-25T12:41Z",
+  "snapshot_utc": "2026-12-25T12:56Z",
   "domain": "tug",
   "counts": {
     "live": {
@@ -27,19 +27,19 @@ Result:
       "entered_last_30_days": 3
     },
     "in_proof": {
-      "now": 6,
+      "now": 8,
+      "entered_last_7_days": 8,
+      "entered_last_30_days": 8
+    },
+    "in_build": {
+      "now": 8,
       "entered_last_7_days": 6,
       "entered_last_30_days": 6
     },
-    "in_build": {
-      "now": 11,
-      "entered_last_7_days": 9,
-      "entered_last_30_days": 9
-    },
     "promised": {
-      "now": 5,
-      "entered_last_7_days": 5,
-      "entered_last_30_days": 5
+      "now": 6,
+      "entered_last_7_days": 6,
+      "entered_last_30_days": 6
     }
   },
   "live": [
@@ -82,13 +82,23 @@ Result:
   ],
   "in_proof": [
     {
-      "tool": "ttr_static_screen",
-      "pull_request": "aceengineer-website#551",
+      "tool": "mudmat_vhm_capacity",
+      "pull_request": "aceengineer-website#555",
       "opened": "2026-12-25"
     },
     {
-      "tool": "pile_axial_load_displacement",
-      "pull_request": "aceengineer-website#549",
+      "tool": "asset_class_value_anchor",
+      "pull_request": "aceengineer-website#554",
+      "opened": "2026-12-25"
+    },
+    {
+      "tool": "lateral_pile_response",
+      "pull_request": "aceengineer-website#553",
+      "opened": "2026-12-25"
+    },
+    {
+      "tool": "ttr_static_screen",
+      "pull_request": "aceengineer-website#551",
       "opened": "2026-12-25"
     },
     {
@@ -144,24 +154,6 @@ Result:
       "goal": "deckhand_status, the life cycle of the work (li…"
     },
     {
-      "issue": "aceengineer-website#542",
-      "engine_repo": "assethold",
-      "opened": "2026-12-25",
-      "goal": "asset_class_value_anchor"
-    },
-    {
-      "issue": "aceengineer-website#540",
-      "engine_repo": "digitalmodel",
-      "opened": "2026-12-25",
-      "goal": "mudmat_bearing_capacity V-H-M upgrade"
-    },
-    {
-      "issue": "aceengineer-website#538",
-      "engine_repo": "digitalmodel",
-      "opened": "2026-12-25",
-      "goal": "lateral_pile_response"
-    },
-    {
       "issue": "aceengineer-website#305",
       "engine_repo": "not stated",
       "opened": "2026-12-19",
@@ -200,6 +192,11 @@ Result:
       "issue": "digitalmodel#7318",
       "opened": "2026-12-25",
       "goal": "suction caissons and suction anchors"
+    },
+    {
+      "issue": "digitalmodel#7316",
+      "opened": "2026-12-25",
+      "goal": "pile axial capacity (clay and sand, CPT-based m…"
     },
     {
       "issue": "digitalmodel#7292",

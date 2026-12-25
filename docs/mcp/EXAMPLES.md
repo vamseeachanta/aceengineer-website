@@ -59,6 +59,7 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `current_drag` | DNV-RP-C205, 2010-10 | Follows DNV-RP-C205 2010-10. A later edition (2025-04, amended 2026-03) exists and was not checked. |
 | `tank_sloshing_period` | API STD 650, 11th edition, 2007 | Follows API STD 650 11th edition, 2007. A later edition (14th edition, August 2025) exists and was not checked. |
 | `bollard_pull_required` | DNV-RP-H103, 2011-04, and DNV-OS-C301, 2012 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `lateral_pile_response` | API RP 2A-WSD, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `mudmat_bearing_capacity` | DNV-RP-C212, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pile_axial_capacity_clay` | API RP 2GEO, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pipe_bending_external_pressure` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |

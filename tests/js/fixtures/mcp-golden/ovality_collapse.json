@@ -1,0 +1,108 @@
+{
+ "tool": "ovality_collapse",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure at 40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6 (module SHA-256 cbb83d6a84b02245d53c451f0a54cf6fcf3bd271ab9694d2875ff06eb9ed35c0). The 28 MPa and NPS 12 cases and the arguments of the refused 80000 MPa case follow tests/subsea/pipeline/test_dnv_collapse_root.py. collapse_pressure_mpa comes directly from Python with SMTS set equal to SMYS (unused). The generator calculated elastic_collapse_pressure_mpa, plastic_collapse_pressure_mpa and d_over_t with the Python component definitions. Python refuses the refused case; the refusal wording, warning and references are tool specific.",
+ "cases": [
+  {
+   "label": "hand root 28 MPa from the digitalmodel collapse root test",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "wall_thickness_m": 0.05,
+    "smys_mpa": 350,
+    "youngs_modulus_mpa": 144000,
+    "poisson_ratio": 0,
+    "ovality_fraction": 0.005
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 28,
+     "elastic_collapse_pressure_mpa": 36.00000000000001,
+     "plastic_collapse_pressure_mpa": 35,
+     "d_over_t": 20
+    },
+    "warnings": [
+     "Unfactored result. Apply the design factors of the governing code before comparing with external pressure."
+    ],
+    "references": [
+     "EPRG position paper Deeper, Longer and Thicker (2022), section 3.1, Equation (3), as implemented by digitalmodel dnv_collapse_pressure",
+     "TU Delft, Local Buckling and Collapse of Thick Walled Pipe (2016), Equations (3.9) and (3.10) for p_el and p_p"
+    ]
+   }
+  },
+  {
+   "label": "modulus 80000 MPa, below the steel range of the tool",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "wall_thickness_m": 0.05,
+    "smys_mpa": 350,
+    "youngs_modulus_mpa": 80000,
+    "poisson_ratio": 0,
+    "ovality_fraction": 0
+   },
+   "refused": "Input refused. youngs_modulus_mpa: must be at least 100000 MPa, received 80000 MPa. Enter a value from 100000 to 300000 MPa. Check the unit of youngs_modulus_mpa: it is read in MPa and is ordinarily 100000 to 300000 MPa. A modulus in ksi must be multiplied by 6.895 and in GPa by 1000."
+  },
+  {
+   "label": "NPS 12, 15.9 mm wall, fy 450 MPa, 0.5 % ovality (digitalmodel issue case)",
+   "arguments": {
+    "outside_diameter_m": 0.3239,
+    "wall_thickness_m": 0.0159,
+    "smys_mpa": 450,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "ovality_fraction": 0.005
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 37.41156344582387,
+     "elastic_collapse_pressure_mpa": 53.816751314388355,
+     "plastic_collapse_pressure_mpa": 44.180302562519294,
+     "d_over_t": 20.371069182389938
+    },
+    "warnings": [
+     "Unfactored result. Apply the design factors of the governing code before comparing with external pressure."
+    ],
+    "references": [
+     "EPRG position paper Deeper, Longer and Thicker (2022), section 3.1, Equation (3), as implemented by digitalmodel dnv_collapse_pressure",
+     "TU Delft, Local Buckling and Collapse of Thick Walled Pipe (2016), Equations (3.9) and (3.10) for p_el and p_p"
+    ]
+   }
+  },
+  {
+   "label": "X65, 12.75 in OD, 0.5 in wall, 1 % ovality",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "smys_mpa": 448.16,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "ovality_fraction": 0.01
+   },
+   "outcome": {
+    "result": {
+     "collapse_pressure_mpa": 20.961842133445977,
+     "elastic_collapse_pressure_mpa": 27.43711272105327,
+     "plastic_collapse_pressure_mpa": 35.149803921568626,
+     "d_over_t": 25.500000000000004
+    },
+    "warnings": [
+     "Unfactored result. Apply the design factors of the governing code before comparing with external pressure."
+    ],
+    "references": [
+     "EPRG position paper Deeper, Longer and Thicker (2022), section 3.1, Equation (3), as implemented by digitalmodel dnv_collapse_pressure",
+     "TU Delft, Local Buckling and Collapse of Thick Walled Pipe (2016), Equations (3.9) and (3.10) for p_el and p_p"
+    ]
+   }
+  },
+  {
+   "label": "wall equal to half the diameter",
+   "arguments": {
+    "outside_diameter_m": 0.1,
+    "wall_thickness_m": 0.05,
+    "smys_mpa": 450,
+    "youngs_modulus_mpa": 207000,
+    "poisson_ratio": 0.3,
+    "ovality_fraction": 0.005
+   },
+   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m. Received: outside_diameter_m 0.1 m; wall_thickness_m 0.05 m. Correct the inputs named above and call again."
+  }
+ ]
+}

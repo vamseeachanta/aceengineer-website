@@ -1,0 +1,90 @@
+{
+ "schema": "bsee_lease_history_snapshot.v1",
+ "dataset": "BOEM lease owner, serial register, lease area block and deepwater qualified field raw files",
+ "publisher": "Bureau of Ocean Energy Management (BOEM), US Department of the Interior",
+ "licence": "US federal government public data",
+ "terms_urls": [
+  "https://www.boem.gov/about-boem/disclaimer-liability-and-endorsement",
+  "https://www.data.boem.gov/Main/HtmlPage.aspx?page=Disclaimer"
+ ],
+ "retrieved_utc": "2026-12-19T22:33:49.352509Z",
+ "archives": {
+  "LeaseOwnerRawData": {
+   "source_url": "https://www.data.boem.gov/Leasing/Files/LeaseOwnerRawData.zip",
+   "sha256": "4d4d7d6490a26d01514eafdc8d1de12365b14d1419aeff9291348cb10d41d51a"
+  },
+  "SerialRegRawData": {
+   "source_url": "https://www.data.boem.gov/Leasing/Files/SerialRegRawData.zip",
+   "sha256": "0c00dc317237196126b2791184f4e264249224603ee2ca6be41bfe6c0635fec1"
+  },
+  "LABRawData": {
+   "source_url": "https://www.data.boem.gov/Leasing/Files/LABRawData.zip",
+   "sha256": "082f7a22b5f9887e451e4e97ca3b5ca3df7e77f9cfd18ab2b0fab0885dfa805e"
+  },
+  "DeepQualRawData": {
+   "source_url": "https://www.data.boem.gov/Other/Files/DeepQualRawData.zip",
+   "sha256": "a6efcf3b341c3366937016ea019a746cbac0abdac768215243b120ff23d92ff8"
+  }
+ },
+ "members": {
+  "LeaseOwnerRawData/mv_lease_owners_main.txt": {
+   "sha256": "cc03cc24336f309bf14d56b67e73ceee523e628f7ba6d48a70c5abd7a91b5c17",
+   "data_rows": 3551
+  },
+  "SerialRegRawData/mv_serreg_companies.txt": {
+   "sha256": "a6448ae2af2a680d3f3ea3250add71c911d2f7a0632c682db9d722f1f24afab3",
+   "data_rows": 7888
+  },
+  "SerialRegRawData/mv_serreg_leases.txt": {
+   "sha256": "5da6cfd4986fe92826b3681aeadf37a909328b93ad38323069de72552dd5e323",
+   "data_rows": 31725
+  },
+  "SerialRegRawData/mv_serreg_lease_owners.txt": {
+   "sha256": "7fa71c7bf622f607146832d6e1c3471835f4a4efa6eaca257332ef6615ea9eda",
+   "data_rows": 43175
+  },
+  "SerialRegRawData/mv_serreg_lease_owner_assigns.txt": {
+   "sha256": "58b270ea0d0d0d549c693ebcd1fab5bbcdfd9403c98376989b7ff65e0074eb36",
+   "data_rows": 286741
+  },
+  "SerialRegRawData/mv_serreg_lease_owner_groups.txt": {
+   "sha256": "d984be241f959e4791d54e10831d57276ee9087e603b020b9af9bdec66d0b613",
+   "data_rows": 12327
+  },
+  "SerialRegRawData/mv_serreg_lease_owner_remarks.txt": {
+   "sha256": "33d02b0e04cd8803396333b65ec56bd4c43b501b64b2757e93302338c87ca0a3",
+   "data_rows": 240689
+  },
+  "SerialRegRawData/mv_serreg_remarks.txt": {
+   "sha256": "2a4da4632ab631034b93f46ab76acf01c89e2dc7530c3dbaa093734887a54f06",
+   "data_rows": 336009
+  },
+  "LABRawData/mv_lease_area_block.txt": {
+   "sha256": "64f35aab4aef81d75c3c585f3ed9f8fc07f64109462f9421794002beab66f064",
+   "data_rows": 31925
+  },
+  "DeepQualRawData/mv_deep_water_field_leases.txt": {
+   "sha256": "3e4033c10959df5504888ceeb4ddb36cdd3ba7d17470fa4cce0322ec877dc472",
+   "data_rows": 704
+  }
+ },
+ "coverage": {
+  "rule": "Every lease on a block that has a lease in force, or that is in BOEM's deepwater qualified field list, on the retrieval date",
+  "in_force_status_codes": [
+   "DSO",
+   "OPERNS",
+   "PRIMRY",
+   "PROD",
+   "SOP",
+   "UNIT"
+  ],
+  "blocks": 1997,
+  "numbered_blocks": 1987,
+  "leases": 5479,
+  "leases_in_source": 31721
+ },
+ "records_file": "bsee_lease_history.jsonl.gz",
+ "records_sha256": "50f7d3bfd145a302bf9fabce13f6f8fd5ddf38512313767c956ac7356f1952df",
+ "records_bytes_unpacked": 16769310,
+ "worldenergydata_commit": "689c9f23e18b6b49752656a30f71ff5f2c064902"
+}

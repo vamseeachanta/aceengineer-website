@@ -1,0 +1,159 @@
+{
+ "tool": "stability_weight",
+ "ported_from": [
+  "digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin"
+ ],
+ "outputs": {
+  "governing_check": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string or boolean"
+  },
+  "is_stable": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string or boolean"
+  },
+  "required_weight_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "supplied_weight_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "weight_margin_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "weight_margin_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "lateral_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "vertical_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_lateral_weight_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_vertical_weight_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "lateral shortfall without passive resistance",
+   "arguments": {
+    "submerged_weight_n_per_m": 600,
+    "horizontal_peak_n_per_m": 200,
+    "lift_peak_n_per_m": 100,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25
+   }
+  },
+  {
+   "label": "factored lift at the lateral limit",
+   "arguments": {
+    "submerged_weight_n_per_m": 100,
+    "horizontal_peak_n_per_m": 30,
+    "lift_peak_n_per_m": 20,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25
+   }
+  },
+  {
+   "label": "qualified passive resistance reduces lateral demand",
+   "arguments": {
+    "submerged_weight_n_per_m": 600,
+    "horizontal_peak_n_per_m": 200,
+    "lift_peak_n_per_m": 100,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 50,
+    "passive_resistance_basis": "prior_loading"
+   }
+  },
+  {
+   "label": "passive resistance cannot prevent uplift",
+   "arguments": {
+    "submerged_weight_n_per_m": 100,
+    "horizontal_peak_n_per_m": 10,
+    "lift_peak_n_per_m": 90,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 1000,
+    "passive_resistance_basis": "initial_penetration"
+   }
+  },
+  {
+   "label": "uplift sets weight despite higher lateral utilisation",
+   "arguments": {
+    "submerged_weight_n_per_m": 1000,
+    "horizontal_peak_n_per_m": 350,
+    "lift_peak_n_per_m": 100,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 1000,
+    "passive_resistance_basis": "initial_penetration"
+   }
+  },
+  {
+   "label": "uplift governs equal positive weight requirements",
+   "arguments": {
+    "submerged_weight_n_per_m": 125,
+    "horizontal_peak_n_per_m": 0,
+    "lift_peak_n_per_m": 100,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 0
+   }
+  },
+  {
+   "label": "no load",
+   "arguments": {
+    "submerged_weight_n_per_m": 700,
+    "horizontal_peak_n_per_m": 0,
+    "lift_peak_n_per_m": 0,
+    "mu_soil": 0.45,
+    "gamma_sc": 1.3
+   }
+  },
+  {
+   "label": "zero required weight under nonzero lateral load",
+   "arguments": {
+    "submerged_weight_n_per_m": 100,
+    "horizontal_peak_n_per_m": 10,
+    "lift_peak_n_per_m": 0,
+    "mu_soil": 0.5,
+    "gamma_sc": 1.25,
+    "passive_resistance_n_per_m": 100,
+    "passive_resistance_basis": "prior_loading"
+   }
+  },
+  {
+   "label": "fractional peaks with weight from the first submerged_pipe_weight case",
+   "arguments": {
+    "submerged_weight_n_per_m": 744.4844047975608,
+    "horizontal_peak_n_per_m": 183.75,
+    "lift_peak_n_per_m": 112.8,
+    "mu_soil": 0.42,
+    "gamma_sc": 1.32
+   }
+  }
+ ]
+}

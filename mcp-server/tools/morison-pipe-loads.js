@@ -1,28 +1,48 @@
 'use strict';
 
 // Port of digitalmodel.subsea.on_bottom_stability.simplified.hydrodynamic_loads.
-const { RefusedInput } = require('./common');
+const { RefusedInput, digitalmodelExample } = require('./common');
+const { WATER_DENSITY } = require('../unit-check');
 
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['coated_diameter_m', 'water_velocity_m_s', 'water_acceleration_m_s2', 'water_density_kg_m3', 'cd', 'cm', 'cl'],
   properties: {
-    coated_diameter_m: { type: 'number', minimum: 0.01, maximum: 6, description: 'Outside diameter D including any coating [m]' },
+    coated_diameter_m: { type: 'number', minimum: 0.01, maximum: 6, description: '[m]' },
     water_velocity_m_s: {
       type: 'number', minimum: -20, maximum: 20,
-      description: 'Signed combined wave and current velocity U normal to the pipe [m/s]',
+      description: 'Signed normal wave + current [m/s]',
     },
     water_acceleration_m_s2: {
       type: 'number', minimum: -100, maximum: 100,
-      description: 'Signed water particle acceleration a along the same axis at the same instant [m/s2]',
+      description: 'Same axis and instant [m/s2]',
     },
-    water_density_kg_m3: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: 'Surrounding water density ρ [kg/m3]' },
-    cd: { type: 'number', minimum: 0, maximum: 10, description: 'Drag coefficient Cd [dimensionless]' },
-    cm: { type: 'number', minimum: 0, maximum: 10, description: 'Inertia coefficient Cm [dimensionless]' },
-    cl: { type: 'number', minimum: 0, maximum: 10, description: 'Instantaneous lift coefficient Cl [dimensionless]' },
+    water_density_kg_m3: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: '[kg/m3]' },
+    cd: { type: 'number', minimum: 0, maximum: 10, description: '[dimensionless]' },
+    cm: { type: 'number', minimum: 0, maximum: 10, description: '[dimensionless]' },
+    cl: { type: 'number', minimum: 0, maximum: 10, description: '[dimensionless]' },
   },
 };
+
+const unitChecks = [
+  WATER_DENSITY,
+  {
+    field: 'coated_diameter_m', unit: 'm', low: 0.02, high: 3,
+    basis: 'the largest line pipe is 1.42 m and thick coating or marine growth can double it',
+    hint: 'A diameter in inches must be multiplied by 0.0254.',
+  },
+  {
+    field: 'water_velocity_m_s', unit: 'm/s', low: 0.01, high: 10,
+    basis: 'a wave crest moves water no faster than the wave itself, and large breaking waves reach about 10 m/s',
+    hint: 'A velocity in cm/s must be divided by 100.',
+  },
+  {
+    field: 'water_acceleration_m_s2', unit: 'm/s2', low: 0.001, high: 5,
+    basis: 'linear theory gives 0.45 g, 4.4 m/s2, at the breaking steepness H/L = 1/7',
+    hint: 'An acceleration in cm/s2 must be divided by 100.',
+  },
+];
 
 function compute(args) {
   const {
@@ -51,7 +71,7 @@ function compute(args) {
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '5b20ebaf1636a11b0093d25e7dba196b20ca1df6',
       section: 'hydrodynamic_loads',
       note: 'The caller supplies all three coefficients. No peak-load tables are used.',
-    }],
+    }, digitalmodelExample('morison_pipe_loads')],
     assumptions: [
       'The pipe is fixed. Use the outside diameter including any coating.',
       'Velocity and acceleration act normal to the pipe. Give both at the same instant with the same positive direction.',
@@ -67,18 +87,40 @@ function compute(args) {
 module.exports = {
   name: 'morison_pipe_loads',
   title: 'Instantaneous pipe loads (Morison)',
-  description:
-    'Calculate instantaneous drag, inertia, total horizontal force and lift in N/m for a fixed pipe. '
-    + 'The Morison equation gives the horizontal force. Supply all three coefficients and simultaneous signed velocity '
-    + 'and acceleration. No cycle peaks are calculated. Show the notice in the result word for word.',
+  description: 'Instantaneous drag, inertia, total horizontal and lift (N/m) on fixed pipe by Morison. No cycle peaks.',
   inputSchema,
   crossCheck: () => null,
   compute,
+  unitChecks,
   portedFrom: ['digitalmodel.subsea.on_bottom_stability.simplified.hydrodynamic_loads'],
   source: 'mcp-server/tools/morison-pipe-loads.js',
   links: {},
   example: {
     coated_diameter_m: 0.4239, water_velocity_m_s: 1, water_acceleration_m_s2: 0.5, water_density_kg_m3: 1025,
     cd: 0.7, cm: 3.29, cl: 0.9,
+  },
+  // Text for the generated tool lists (see mcp-server/catalog.js).
+  catalog: {
+    order: 14,
+    label: {
+      rank: 12,
+      text: 'Morison loads',
+      intro: 'estimate instantaneous Morison loads',
+    },
+    page: {
+      rank: 11,
+      summary:
+        'Instantaneous drag, inertia, their signed horizontal sum and lift in N/m on a fixed pipe. Use '
+        + 'the diameter including any coating and supply velocity and acceleration at the same instant. '
+        + 'A single sample cannot establish cycle peaks.',
+      basis:
+        'Morison equation for drag and inertia, with separate quadratic lift as implemented by '
+        + 'digitalmodel',
+      example:
+        'A fixed pipe has a coated diameter of 0.4239 m. At one instant, the water velocity across the '
+        + 'pipe is 1 m/s and acceleration is 0.5 m/s&sup2; in the same direction. Use water density 1025 '
+        + 'kg/m&sup3;, Cd = 0.7, Cm = 3.29 and Cl = 0.9. What are the drag, inertia, total horizontal '
+        + 'force and lift in N/m?',
+    },
   },
 };

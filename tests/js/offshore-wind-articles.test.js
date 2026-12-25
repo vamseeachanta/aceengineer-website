@@ -104,3 +104,74 @@ test('levelised cost article code examples import what they use', () => {
   assert.match(code, /'hull -25%', 173\.83/);
   assert.match(code, /# 74\.92/);
 });
+
+test('the wind series map lists Parts 8 and 9 as on the site and both asides follow it', () => {
+  const mapFile = 'offshore-wind-farms-what-goes-in-cost-and-limits/sources-limits-and-series-map.html';
+  const map = read(mapFile);
+  for (const [part, file] of [['8', cp], ['9', lcoe]]) {
+    const row = map.match(new RegExp(`<tr><td class="t">(?:(?!</tr>).)*Part ${part}\\. (?:(?!</tr>).)*</tr>`))[0];
+    assert.ok(row.includes(`href="../${file}"`), `Table D1 should link Part ${part}`);
+    assert.ok(row.includes('On the site'), `Table D1 should mark Part ${part} on the site`);
+    assert.ok(map.includes(`<li>Part ${part}: <a href="../${file}">`), `D3 should link Part ${part}`);
+  }
+  assert.match(map, /Parts 1A to 1E, 8 and 9 are on the site\./);
+  for (const file of [cp, lcoe]) {
+    const aside = read(file).match(/<aside class="series" aria-label="Series">[\s\S]*?<\/aside>/)[0];
+    assert.ok(aside.includes(`href="${mapFile}#d2"`), `${file} aside should link the series map`);
+    for (const part of ['offshore-wind-farms-what-goes-in-cost-and-limits.html',
+      'how-wind-got-here-from-west-texas-to-the-open-sea.html',
+      'what-goes-into-an-offshore-wind-farm-piece-by-piece.html',
+      'why-offshore-wind-projects-stalled-and-what-limits-them.html',
+      'building-an-offshore-wind-farm-model-from-the-bottom-up.html']) {
+      assert.ok(aside.includes(`href="${part}"`), `${file} aside should link ${part}`);
+    }
+    assert.doesNotMatch(aside, /<li>What goes in, what it costs and what limits them\.<\/li>/);
+  }
+});
+
+test('the air-tight oxygen budget uses the 30 m water column of the article geometry', () => {
+  const body = text(article(read(cp)));
+  const id = 9.9, water = 30, air = 15; // mudline 30 m below MSL [7]; air to TP level 15 m above MSL
+  const section = Math.PI / 4 * id ** 2;
+  const fmt = (value, digits = 0) => value.toLocaleString('en-US',
+    { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const volume = section * water; // 2,309 m3
+  const moles = 9 * volume / 32; // 9 g/m3 of O2
+  const iron = 2 * moles * 55.845 / 1000; // Fe -> Fe2+, kg
+  const wall = Math.PI * id * (water + air); // 1,400 m2
+  const loss = iron / 7850 / wall * 1000; // mm
+  assert.ok(body.includes(`${fmt(volume)} m³: ${fmt(moles)} mol of oxygen, enough to corrode ${fmt(iron)} kg of steel, ` +
+    `${fmt(loss, 3)} mm over the ${fmt(wall)} m² of inner wall`), 'water column line');
+  assert.ok(body.includes(`1,163 kg of steel, ${fmt(1163 / 7850 / wall * 1000, 2)} mm over the same wall`), 'air line');
+  assert.ok(body.includes(`about ${fmt(Math.round(volume / 10) * 10)} m³`), 'section 7 volume');
+});
+
+test('figure 4 labels match the oxygen-limited rate at three decimals', () => {
+  const html = read(cp);
+  const faraday = 96485.33212;
+  // digitalmodel corrosion_rate: i = 4 F D C / delta; CORROSION_RATE_FACTOR["carbon_steel"],
+  // faraday_rate_factor(55.85, 2, 7870) = 0.0011605 m/yr per A/m2.
+  const factor = 0.0011605;
+  const titles = [...html.matchAll(/<title>([\d.]+) mm diffusion layer, ([\d.]+) mg\/L oxygen: ([\d.]+) mm\/yr<\/title>/g)];
+  assert.equal(titles.length, 21);
+  for (const [, layer, oxygen, shown] of titles) {
+    const rate = 4 * faraday * 1.5e-9 * (Number(oxygen) / 32) / (Number(layer) / 1000) * 1000 * factor;
+    assert.equal(shown, rate.toFixed(3), `${layer} mm, ${oxygen} mg/L`);
+  }
+  assert.match(html, /At 9 mg\/L: 0\.378, 0\.189 and 0\.094 mm per year\. At 1 mg\/L: 0\.042, 0\.021 and 0\.010 mm per year\./);
+});
+
+test('floating wind table 2 differences match the engine values', () => {
+  const body = text(article(read(lcoe)));
+  // Engine 173.8275 (code example prints 173.83) against the study's 172.
+  assert.ok(body.includes(`Substructure CAPEX -25% 172 173.8 +${((173.8275 / 172 - 1) * 100).toFixed(1)}%`));
+  assert.ok(body.includes('slides 4 and 6 (base case and the 2040 cost walk), 7 (design life), 15'));
+});
+
+test('road map cites the Sovacool overrun paper by its own DOI and states Hinkley Point C as unfinished', () => {
+  const html = read(roadmap);
+  assert.ok(html.includes('https://doi.org/10.1016/j.tej.2014.03.015'));
+  assert.ok(!html.includes('10.1016/j.tej.2014.04.015'));
+  assert.doesNotMatch(text(article(html)), /Hinkley Point C both ended/);
+  assert.match(text(article(html)), /Hinkley Point C, on its January 2024 estimate while still under construction/);
+});

@@ -176,7 +176,7 @@ rootPath: "../"
 </style>
 
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -203,20 +203,21 @@ rootPath: "../"
 </section>
 
 <aside class="series" aria-label="Series">
-<p><strong>Series: Offshore wind farms.</strong> Each part reuses an engineering tool or article already built and states where the tools stop.</p>
-<ol>
-<li>What goes in, what it costs and what limits them.</li>
-<li>Monopiles and jackets: choosing a fixed foundation by water depth and seabed.</li>
-<li>Floating wind mooring against water depth: catenary, taut and tension leg.</li>
-<li>Anchors and suction caissons for wind.</li>
-<li>Dynamic inter-array cables for floating wind.</li>
-<li>Installation weather windows for wind farms.</li>
-<li>Fatigue of welded details in wind foundations.</li>
-<li>Corrosion and cathodic protection of wind foundations (this article).</li>
-<li>What floating wind costs: a levelised cost walk-through.</li>
-<li>Turbine and tower loads in brief: where the tools stop.</li>
-<li>Decommissioning and repowering.</li>
-</ol>
+<p><strong>Series: Offshore wind farms.</strong> Each part reuses an engineering tool or article already built and states where the tools stop. The <a href="offshore-wind-farms-what-goes-in-cost-and-limits/sources-limits-and-series-map.html#d2">series map</a> places every part in its station.</p>
+<ul>
+<li>Part 0. Offshore wind foundations start with the soil. Planned.</li>
+<li>Part 1, what goes in, what it costs and what limits them, in five short reads: <a href="offshore-wind-farms-what-goes-in-cost-and-limits.html">1A</a> · <a href="how-wind-got-here-from-west-texas-to-the-open-sea.html">1B</a> · <a href="what-goes-into-an-offshore-wind-farm-piece-by-piece.html">1C</a> · <a href="why-offshore-wind-projects-stalled-and-what-limits-them.html">1D</a> · <a href="building-an-offshore-wind-farm-model-from-the-bottom-up.html">1E</a>.</li>
+<li>Part 2. Monopiles and jackets: choosing a fixed foundation by water depth and seabed. Planned.</li>
+<li>Part 3. Floating wind mooring against water depth: catenary, taut and tension leg. Planned.</li>
+<li>Part 4. Anchors and suction caissons for wind. Planned.</li>
+<li>Part 5. Dynamic inter-array cables for floating wind. Planned.</li>
+<li>Part 6. Installation weather windows for wind farms. Planned.</li>
+<li>Part 7. Fatigue of welded details in wind foundations. Planned.</li>
+<li>Part 8. Corrosion and cathodic protection of wind foundations (this article).</li>
+<li>Part 9. <a href="what-floating-wind-costs-levelised-cost-walk-through.html">What floating wind costs: a levelised cost walk-through</a>.</li>
+<li>Part 10. Turbine and tower loads in brief: where the tools stop. Planned.</li>
+<li>Part 11. Decommissioning and repowering. Planned.</li>
+</ul>
 <p>This article stands alone. It does not rely on the others being published.</p>
 </aside>
 
@@ -519,8 +520,8 @@ ri.total_initial_current_A, ri.total_mean_current_A, ri.number_of_anodes, ri.gov
 </ul></li>
 <li><strong>Air-tight.</strong> If the pile is sealed, corrosion is limited by the oxygen inside. With 9 mg/L of dissolved oxygen in the trapped water and 21% oxygen in a 15 m air column above it, up to the transition piece level <a href="#ref-7">[7]</a> (oxygen values and deck level assumed), this article's arithmetic gives:
 <ul>
-<li>water column, 2,078 m³: 585 mol of oxygen, enough to corrode 65 kg of steel, 0.006 mm over the 1,306 m² of inner wall;</li>
-<li>air column, 1,155 m³: 10,412 mol of oxygen, 1,163 kg of steel, 0.11 mm over the same wall.</li>
+<li>water column, 30 m from the internal soil plug at the mudline to mean sea level, 2,309 m³: 649 mol of oxygen, enough to corrode 73 kg of steel, 0.007 mm over the 1,400 m² of inner wall (45 m of water and air, inner diameter 9.90 m);</li>
+<li>air column, 15 m, 1,155 m³: 10,412 mol of oxygen, 1,163 kg of steel, 0.11 mm over the same wall.</li>
 <li>Against a 41 to 55 mm wall <a href="#ref-7">[7]</a>, that is small, provided the seal holds. Each air exchange through a leaking seal or cable entry brings a new charge of oxygen.</li>
 </ul></li>
 <li><strong>What controls the rate.</strong> In still water, steel corrodes at the rate oxygen can diffuse to it. <code>corrosion_rate.oxygen_limiting_current_density</code> gives that limit; the Faraday factor turns it into wall loss (<a href="#figure-4">Figure 4</a>).
@@ -536,7 +537,7 @@ i, i * 1000 * CORROSION_RATE_FACTOR["carbon_steel"]               # 0.163 A/m2, 
 <figure id="figure-4">
 <div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f4-t f4-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
 <title id="f4-t">Figure 4. Oxygen-limited corrosion rate of steel against dissolved oxygen</title>
-<desc id="f4-d">Line chart of oxygen-limited steel corrosion rate in mm per year against dissolved oxygen from 0.5 to 9 mg/L, for diffusion layers of 0.5, 1 and 2 mm. At 9 mg/L: 0.378, 0.189 and 0.095 mm per year. At 1 mg/L: 0.042, 0.021 and 0.011 mm per year. The rate falls in proportion to the oxygen left.</desc>
+<desc id="f4-d">Line chart of oxygen-limited steel corrosion rate in mm per year against dissolved oxygen from 0.5 to 9 mg/L, for diffusion layers of 0.5, 1 and 2 mm. At 9 mg/L: 0.378, 0.189 and 0.094 mm per year. At 1 mg/L: 0.042, 0.021 and 0.010 mm per year. The rate falls in proportion to the oxygen left.</desc>
 <rect class="c-bg" width="760" height="440"/>
 <line class="ln l-us" x1="20" x2="44" y1="20" y2="20"/><text class="c-ink" x="50.0" y="24.0">0.5 mm diffusion layer</text>
 <line class="ln l-au" x1="240" x2="264" y1="20" y2="20"/><text class="c-ink" x="270.0" y="24.0">1 mm</text>
@@ -568,7 +569,7 @@ i, i * 1000 * CORROSION_RATE_FACTOR["carbon_steel"]               # 0.163 A/m2, 
 <g class="pt"><title>0.5 mm diffusion layer, 8 mg/L oxygen: 0.336 mm/yr</title><circle class="m-us" cx="576.0" cy="111.3" r="4.5"/></g>
 <g class="pt"><title>0.5 mm diffusion layer, 9 mg/L oxygen: 0.378 mm/yr</title><circle class="m-us" cx="638.0" cy="77.7" r="4.5"/></g>
 <path class="ln l-au" d="M111.0 371.6 L142.0 363.2 L204.0 346.4 L328.0 312.8 L452.0 279.2 L576.0 245.6 L638.0 228.8"/>
-<g class="pt"><title>1.0 mm diffusion layer, 0.5 mg/L oxygen: 0.011 mm/yr</title><circle class="m-au" cx="111.0" cy="371.6" r="4.5"/></g>
+<g class="pt"><title>1.0 mm diffusion layer, 0.5 mg/L oxygen: 0.010 mm/yr</title><circle class="m-au" cx="111.0" cy="371.6" r="4.5"/></g>
 <g class="pt"><title>1.0 mm diffusion layer, 1 mg/L oxygen: 0.021 mm/yr</title><circle class="m-au" cx="142.0" cy="363.2" r="4.5"/></g>
 <g class="pt"><title>1.0 mm diffusion layer, 2 mg/L oxygen: 0.042 mm/yr</title><circle class="m-au" cx="204.0" cy="346.4" r="4.5"/></g>
 <g class="pt"><title>1.0 mm diffusion layer, 4 mg/L oxygen: 0.084 mm/yr</title><circle class="m-au" cx="328.0" cy="312.8" r="4.5"/></g>
@@ -577,12 +578,12 @@ i, i * 1000 * CORROSION_RATE_FACTOR["carbon_steel"]               # 0.163 A/m2, 
 <g class="pt"><title>1.0 mm diffusion layer, 9 mg/L oxygen: 0.189 mm/yr</title><circle class="m-au" cx="638.0" cy="228.8" r="4.5"/></g>
 <path class="ln l-ot" d="M111.0 375.8 L142.0 371.6 L204.0 363.2 L328.0 346.4 L452.0 329.6 L576.0 312.8 L638.0 304.4"/>
 <g class="pt"><title>2.0 mm diffusion layer, 0.5 mg/L oxygen: 0.005 mm/yr</title><circle class="m-ot" cx="111.0" cy="375.8" r="4.5"/></g>
-<g class="pt"><title>2.0 mm diffusion layer, 1 mg/L oxygen: 0.011 mm/yr</title><circle class="m-ot" cx="142.0" cy="371.6" r="4.5"/></g>
+<g class="pt"><title>2.0 mm diffusion layer, 1 mg/L oxygen: 0.010 mm/yr</title><circle class="m-ot" cx="142.0" cy="371.6" r="4.5"/></g>
 <g class="pt"><title>2.0 mm diffusion layer, 2 mg/L oxygen: 0.021 mm/yr</title><circle class="m-ot" cx="204.0" cy="363.2" r="4.5"/></g>
 <g class="pt"><title>2.0 mm diffusion layer, 4 mg/L oxygen: 0.042 mm/yr</title><circle class="m-ot" cx="328.0" cy="346.4" r="4.5"/></g>
 <g class="pt"><title>2.0 mm diffusion layer, 6 mg/L oxygen: 0.063 mm/yr</title><circle class="m-ot" cx="452.0" cy="329.6" r="4.5"/></g>
 <g class="pt"><title>2.0 mm diffusion layer, 8 mg/L oxygen: 0.084 mm/yr</title><circle class="m-ot" cx="576.0" cy="312.8" r="4.5"/></g>
-<g class="pt"><title>2.0 mm diffusion layer, 9 mg/L oxygen: 0.095 mm/yr</title><circle class="m-ot" cx="638.0" cy="304.4" r="4.5"/></g>
+<g class="pt"><title>2.0 mm diffusion layer, 9 mg/L oxygen: 0.094 mm/yr</title><circle class="m-ot" cx="638.0" cy="304.4" r="4.5"/></g>
 <text class="c-ink" x="390.0" y="422.0" text-anchor="middle">Dissolved oxygen in the water inside the pile (mg/L)</text>
 <text class="c-ink" x="18" y="220.0" text-anchor="middle" transform="rotate(-90 18 220.0)">Steel loss (mm/yr)</text>
 </svg></div>
@@ -592,8 +593,8 @@ From <code>oxygen_limiting_current_density</code> (i<sub>L</sub> = 4FDC/&delta;)
 
 <ul>
 <li><strong>Seals leak.</strong> Inspections of 2 to 10 year old foundations found seawater and oxygen getting in, through leaking J-tube seals and degraded grouted connections. The interiors were "in practice neither airtight nor in full contact with open sea water" <a href="#ref-1">[1]</a>.
-<ul><li>The highest rates were just below the internal waterline, estimated at 0.1 mm a year and locally 0.2 mm a year <a href="#ref-1">[1]</a>.</li>
-<li>A completely air-tight interior turns anaerobic and may generate hydrogen sulfide <a href="#ref-1">[1]</a>. In one monopile with a 22 m water column, bottom water held up to 1.2 mM of hydrogen sulfide, one survey found no measurable oxygen 1 m above the seabed, and the deepest pit reported was 103 &micro;m <a href="#ref-9">[9]</a>.</li></ul></li>
+<ul><li>For a completely air-tight structure, the paper expects the highest rates just below the internal waterline, estimated at 0.1 mm a year and locally 0.2 mm a year <a href="#ref-1">[1]</a>. That is an expectation, not an inspection result.</li>
+<li>A completely air-tight interior turns anaerobic and may generate hydrogen sulfide <a href="#ref-1">[1]</a>. In one monopile with a 22 m water column, bottom water held up to 1.2 mM of hydrogen sulfide, one survey found no measurable oxygen 1 m above the seabed, and the deepest pit reported, on steel coupons hung at 21 m for three months rather than on the pile wall, was 103 &micro;m <a href="#ref-9">[9]</a>.</li></ul></li>
 <li><strong>Anodes inside change the water.</strong> Without CP the internal water stays near pH 8. With aluminium anodes in a closed compartment, it can fall to pH 4.5 to 5.0 near the seabed <a href="#ref-2">[2]</a>. Industry papers list anode passivation, hindered calcareous deposits and hydrogen and hydrogen sulfide build-up as the problems of internal CP <a href="#ref-8">[8]</a>.</li>
 <li><strong>The design choice.</strong> The earlier DNV wind structure standard required internal submerged steel to have CP or a corrosion allowance of at least 0.10 mm a year <a href="#ref-3">[3]</a>. A flooded and protected interior, or a sealed interior with an allowance and monitoring, are the two options; the open tool sizes only the first.</li>
 </ul>
@@ -627,7 +628,7 @@ From <code>oxygen_limiting_current_density</code> (i<sub>L</sub> = 4FDC/&delta;)
 <ul>
 <li><strong>One generic pile.</strong> Real monopiles taper, carry boat landings, J-tubes and cable entries, and have coated and uncoated sections at chosen levels. Each changes the areas and the count.</li>
 <li><strong>Assumed values.</strong> Anode size, HAT level, wall thickness, internal oxygen, diffusion coefficient and layer thickness are assumed and stated. B401 values are as the tool returns them; the standard itself is cited, not reproduced.</li>
-<li><strong>Interior chemistry.</strong> The oxygen arithmetic ignores hydrogen sulfide from bacteria, acidification near anodes and condensation in the air space. Field papers report the first two <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>, <a href="#ref-9">[9]</a>. The internal water volume here, about 2,080 m³, is above the 300 to 1,000 m³ those papers report for smaller piles <a href="#ref-2">[2]</a>.</li>
+<li><strong>Interior chemistry.</strong> The oxygen arithmetic ignores hydrogen sulfide from bacteria, acidification near anodes and condensation in the air space. Field papers report the first two <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>, <a href="#ref-9">[9]</a>. The internal water volume here, about 2,310 m³, is above the 300 to 1,000 m³ those papers report for smaller piles <a href="#ref-2">[2]</a>.</li>
 <li><strong>Not a design.</strong> A CP design also checks potential distribution, anode placement and electrical continuity, and follows the owner's specification. None of that is done here.</li>
 </ul>
 </section>

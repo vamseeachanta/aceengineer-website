@@ -9,7 +9,7 @@ Supply `shape`, `semi_axis_a_mm` (along x; the radius of a circle), `load_angle_
 
 The edge stress is σt/S = (1 - m² + 2m cos 2β - 2 cos 2(t - β)) / (1 + m² - 2m cos 2t) with m = (a - b)/(a + b), the edge point (a cos t, b sin t) and β the load angle. Kt is the largest value over the edge, referred to the remote gross stress. The result also gives the location of the peak and the lowest edge stress.
 
-Give `plate_width_mm` (width across the load) to compare the plate with the hole: a plate under 5 hole widths is warned, since the infinite-plate assumption does not hold there. The finite-width increase in Kt is not established and is not included. Local yielding, fatigue notch sensitivity and holes near other holes or edges are excluded.
+Give `plate_width_mm` (width across the load) to compare the plate with the hole. For a circle of diameter d in a plate of width W the result adds the finite-width fit attributed to Heywood (1952), as given by the Hong Kong Polytechnic University AAE Virtual Lab page "Stress concentration" (item 3, "Finite width"): `kt_net_finite_width` = 2 + (1 - d/W)³ on the net-section stress, `kt_finite_width` = `kt_net_finite_width` / (1 - d/W) on the remote stress, and `peak_stress_finite_width_mpa`. At d/W = 0.5 these are 2.125, 4.25 and 4.25 times the remote stress. `kt` stays the infinite-plate value. That page states agreement within about 2 % of Howland's values up to d/W = 0.7, so a larger d/W is warned; the comparison with Howland's values is not established here. For an ellipse the finite-width increase in Kt is not established: the three fields are null and a plate under 5 hole widths is warned. Local yielding, fatigue notch sensitivity and holes near other holes or edges are excluded.
 
 Prompt:
 
@@ -42,6 +42,9 @@ Result:
   "peak_point_y_mm": 0,
   "peak_polar_angle_deg": 0,
   "hole_width_across_load_mm": 40,
-  "width_ratio": 10
+  "width_ratio": 10,
+  "kt_finite_width": null,
+  "kt_net_finite_width": null,
+  "peak_stress_finite_width_mpa": null
 }
 ```

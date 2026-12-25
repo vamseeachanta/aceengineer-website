@@ -20,13 +20,17 @@ module.exports = {
     peak_polar_angle_deg: ['Polar angle of the Kt point', 'θ', 'deg'],
     hole_width_across_load_mm: ['Hole width across the load', 'w', 'mm'],
     width_ratio: ['Plate width over hole width', 'W / w', '—'],
+    kt_finite_width: ['Finite-width Kt on the remote stress, circle (Heywood)', 'Kt,W', '—'],
+    kt_net_finite_width: ['Finite-width Kt on the net-section stress, circle (Heywood)', 'Kt,net', '—'],
+    peak_stress_finite_width_mpa: ['Finite-width edge stress, circle', 'Kt,W S', 'MPa'],
   },
   plot: ({ q }) => ({
     checked: i => `Stress concentration at a ${i.shape} hole of semi-axis ${q(i, 'semi_axis_a_mm')} under ${q(i, 'remote_stress_mpa')}`,
-    still: 'the finite-width correction, neighbouring holes and edges, and the notch sensitivity for fatigue',
+    still: 'the finite-width correction of an elliptical hole, neighbouring holes and edges, and the notch sensitivity for fatigue',
     limit: { none: 'No limit is an input: the result is an elastic stress concentration, not a pass or fail.' },
     sweep: { input: 'semi_axis_a_mm', span: [0.5, 2], y: 'peak_stress_mpa' },
   }),
   answer: (i, r, n) => `Kt is ${n(r.kt)} and the peak edge stress is ${n(r.peak_stress_mpa)} MPa`
-    + (r.width_ratio === null ? '.' : `; the plate is ${n(r.width_ratio)} hole widths wide.`),
+    + (r.width_ratio === null ? '.' : `; the plate is ${n(r.width_ratio)} hole widths wide`)
+    + (r.kt_finite_width === null ? (r.width_ratio === null ? '' : '.') : `, and the Heywood finite-width Kt is ${n(r.kt_finite_width)}.`),
 };

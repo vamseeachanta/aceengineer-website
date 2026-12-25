@@ -455,9 +455,47 @@ describe('offshore wind articles', () => {
       expect(shedding).toBe(frequency.toFixed(3));
       expect(ratio).toBe((frequency / f1).toFixed(1));
       expect(Number(reduced)).toBeCloseTo(vr, 1);
+      // digitalmodel check_lock_in: DNV-RP-C205 cross-flow band 3 to 16, marginal less than 1 outside.
       const vr6 = vr / 6;
-      expect(band).toBe(vr6 >= 4 && vr6 <= 8 ? 'Inside' : vr6 > 3 && vr6 < 9 ? 'Marginal' : 'Outside');
+      expect(band).toBe(vr6 >= 3 && vr6 <= 16 ? 'Inside' : vr6 > 2 && vr6 < 17 ? 'Marginal' : 'Outside');
     }
+    expect(doc.querySelector('#table-3 + .tnote').textContent).toContain('between 3 and 16');
+  });
+
+  test('the watch circle screen is described as the catenary check on both sides', () => {
+    const doc = documents.get(cables);
+    const text = doc.querySelector('#article').textContent;
+    expect(text).not.toMatch(/cannot fail|near side only|between 4 and 8|band of 4 to 8/i);
+    // The far excursion of a 70 m watch circle: chord from 185 m height over a 270 m span.
+    const chord = Math.hypot(185, 200 + 70).toFixed(3);
+    expect(doc.querySelector('[aria-labelledby="s2"] pre').textContent)
+      .toContain(`far excursion chord ${chord} m exceeds suspended length 300.000 m`);
+  });
+
+  test('Table 2 follows the straightening and folding geometry', () => {
+    const doc = documents.get(cables);
+    for (const row of doc.querySelector('#table-2').tBodies[0].rows) {
+      const cells = [...row.cells].map(cell => cell.textContent);
+      const length = Number(cells[0]);
+      const straight = Math.sqrt(length ** 2 - 185 ** 2) - 200;
+      expect(cells[6]).toBe(straight.toFixed(1));
+      const largest = Number(cells[5]);
+      expect(largest).toBeLessThanOrEqual(Number(straight.toFixed(1)));
+      [25, 40, 70].forEach((offset, i) => {
+        const cell = cells[2 + i];
+        if (offset > straight) expect(cell).toMatch(/far side straight/);
+        // The bending-free catenary folds once the span is at most the length less the 185 m height.
+        else if (200 - offset <= length - 185) expect(cell).toBe('0 (folds)');
+        else expect(Number(cell) >= 2.8).toBe(offset <= largest);
+      });
+    }
+  });
+
+  test('the pile call states the tip condition the library requires', () => {
+    const doc = documents.get(anchors);
+    const call = [...doc.querySelectorAll('pre')].find(pre => pre.textContent.includes('axial_capacity('));
+    expect(call.textContent).toContain('tip_condition="plugged"');
+    expect(doc.querySelector('#article').textContent).not.toMatch(/has no limiting unit friction/);
   });
 });
 

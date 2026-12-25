@@ -42,7 +42,7 @@ rootPath: "../"
         "@id": "https://www.aceengineer.com/#organization"
     },
     "datePublished": "2026-12-16",
-    "dateModified": "2026-12-16",
+    "dateModified": "2026-12-25",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/anchors-and-suction-caissons-for-offshore-wind.html",
     "articleSection": "Energy Street · Offshore wind",
     "wordCount": "3598"
@@ -173,7 +173,7 @@ rootPath: "../"
 </style>
 
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -489,7 +489,7 @@ From <code>suction_anchor_capacity</code> with adhesion factor 0.65, bearing fac
 <h2 id="s4">4. Driven piles: anchors that take any direction</h2>
 <p>A driven pile takes horizontal, inclined and vertical load. It needs a hammer, a piling spread and noise control, which suction caissons avoid.</p>
 <ul>
-<li><strong>The tool.</strong> <code>geotechnical/piles.py</code>, function <code>axial_capacity</code>, sums wall friction by the API RP 2GEO alpha method in clay and beta method in sand, plus end bearing <a href="#ref-18">[18]</a>.
+<li><strong>The tool.</strong> <code>geotechnical/piles.py</code>, function <code>axial_capacity</code>, sums wall friction by the API RP 2GEO alpha method in clay and beta method in sand, plus end bearing <a href="#ref-18">[18]</a>. The end bearing needs the pile tip stated: a wall thickness for an open-ended pile, or a tip condition. Here the tip is taken as plugged, so the end bearing acts over the full base.
 <ul>
 <li>In tension the end bearing does not act, so the anchor capacity is the skin friction column of <a href="#table-3">Table 3</a>. Pile weight is not included.</li>
 </ul></li>
@@ -497,7 +497,8 @@ From <code>suction_anchor_capacity</code> with adhesion factor 0.65, bearing fac
 <pre><code>from digitalmodel.geotechnical.piles import axial_capacity
 layers = [{"type": "clay", "thickness_m": 5.0, "su_kpa": 5 + 1.5 * zm, "sigma_v_kpa": 7 * zm}
           for zm in (2.5, 7.5, 12.5, 17.5, 22.5, 27.5)]
-r = axial_capacity(pile_diameter_m=2.5, pile_length_m=30.0, layers=layers)
+r = axial_capacity(pile_diameter_m=2.5, pile_length_m=30.0, layers=layers,
+                   tip_condition="plugged")
 r.skin_friction_kn, r.end_bearing_kn   # 6264, 2043</code></pre></li>
 <li><strong>Reading the table.</strong> Doubling the length from 20 m to 40 m multiplies the tension capacity by about 3.7, because the clay strength and the wall area both grow with depth. Diameter adds capacity only in proportion to the wall area.</li>
 <li><strong>Sizes in service.</strong> The same fact sheet gives driven anchor piles of 40 to 100 t, up to about 5 m diameter and 40 m long, and suction anchors of 60 to 100 t, up to about 10 m diameter and 35 m long <a href="#ref-10">[10]</a>.</li>
@@ -519,7 +520,7 @@ r.skin_friction_kn, r.end_bearing_kn   # 6264, 2043</code></pre></li>
 <tr><td>3.0</td><td>40</td><td>12,936</td><td>3,897</td><td>16,833</td></tr>
 </tbody>
 </table>
-<p class="tnote">From <code>axial_capacity</code>; clay strength 5 + 1.5 z kPa, effective stress 7 z kPa, with z at the middle of each 5 m layer; end bearing uses the strength at the middle of the last layer. Assumed soil profile for illustration. Lateral capacity of an anchor pile under an inclined line is not computed here.</p>
+<p class="tnote">From <code>axial_capacity</code>; clay strength 5 + 1.5 z kPa, effective stress 7 z kPa, with z at the middle of each 5 m layer; end bearing for a plugged tip, using the strength at the middle of the last layer. Assumed soil profile for illustration. Lateral capacity of an anchor pile under an inclined line is not computed here.</p>
 </div>
 </section>
 
@@ -564,7 +565,7 @@ r.skin_friction_kn, r.end_bearing_kn   # 6264, 2043</code></pre></li>
 <ul>
 <li><strong>Inclined load on a caisson.</strong> The real line pulls at an angle and from a padeye partway down the wall. The tool omits the capacity envelope for combined horizontal and vertical load. DNV-RP-E303 covers suction anchor design in clay <a href="#ref-17">[17]</a>.</li>
 <li><strong>Clay that gets stronger with depth.</strong> <code>suction_anchor_capacity</code> takes one strength. Layered or increasing profiles need a depth-averaged input at best, or a proper method.</li>
-<li><strong>Sand.</strong> No suction caisson or bucket capacity in sand, drained or partially drained. The pile beta method in <code>axial_capacity</code> has no limiting unit friction, which API RP 2GEO applies <a href="#ref-18">[18]</a>.</li>
+<li><strong>Sand.</strong> No suction caisson or bucket capacity in sand, drained or partially drained. For piles in sand, <code>axial_capacity</code> applies the beta method with the limiting unit friction and end bearing of API RP 2GEO Table 1, as the library states <a href="#ref-18">[18]</a>; no sand case is run here.</li>
 <li><strong>Drag anchors above 45.4 t, and modern models.</strong> The handbook curves end at 100 kips. Newer anchors (Mk6 and others) are sized with maker or class relations that are not in the tool; the DNV fluke anchor practice, DNV-RP-E301 <a href="#ref-16">[16]</a>, is named but not implemented.</li>
 <li><strong>Cyclic and long-term loading.</strong> Wind and waves load an anchor millions of times. Cyclic strength reduction of clay, and set-up after installation, are not modelled.</li>
 <li><strong>Installation.</strong> The suction needed to install a caisson, the drag distance to set an anchor, and pile drivability for anchor piles are separate checks; drivability is in <code>geotechnical/pile_drivability.py</code>.</li>
@@ -583,7 +584,7 @@ r.skin_friction_kn, r.end_bearing_kn   # 6264, 2043</code></pre></li>
 
 <section aria-labelledby="references">
 <h2 id="references">References</h2>
-<p class="small">All web pages accessed 16 December 2026 unless stated. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/geotechnical/anchors.py</code> and <code>src/digitalmodel/geotechnical/piles.py</code>, as of 16 December 2026.</p>
+<p class="small">All web pages accessed 16 December 2026 unless stated. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/geotechnical/anchors.py</code> and <code>src/digitalmodel/geotechnical/piles.py</code>, at commit 26ff572f4 (25 December 2026). Since 19 December 2026 <code>axial_capacity</code> requires the pile tip condition.</p>
 <ol class="refs">
 <li id="ref-1">C. Allen, A. Viselli, H. Dagher, A. Goupee, E. Gaertner, N. Abbas, M. Hall and G. Barter, <em>Definition of the UMaine VolturnUS-S Reference Platform Developed for the IEA Wind 15-Megawatt Offshore Reference Wind Turbine</em>, NREL/TP-5000-76773, July 2020, Table 1 and Table 6, pp. 2 and 13 to 14. <a href="https://docs.nlr.gov/docs/fy20osti/76773.pdf">https://docs.nlr.gov/docs/fy20osti/76773.pdf</a>. Accessed 16 December 2026.</li>
 <li id="ref-2">IEA Wind TCP Task 49, <em>The IEA Wind RFA2 Intermediate-Depth Reference Floating Array Design</em>, May 2026, Table 3-2, Sections 4.1 to 4.3 and Tables 4-1 to 4-3, pp. 14 and 18 to 19. <a href="https://iea-wind.org/wp-content/uploads/2026/05/IEAWind_Task49_RFA2_Intermediate_Reference_Floating_Array_Report.pdf">https://iea-wind.org/wp-content/uploads/2026/05/IEAWind_Task49_RFA2_Intermediate_Reference_Floating_Array_Report.pdf</a>. Accessed 16 December 2026.</li>

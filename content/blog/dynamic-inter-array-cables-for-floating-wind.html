@@ -42,7 +42,7 @@ rootPath: "../"
         "@id": "https://www.aceengineer.com/#organization"
     },
     "datePublished": "2026-12-16",
-    "dateModified": "2026-12-16",
+    "dateModified": "2026-12-25",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/dynamic-inter-array-cables-for-floating-wind.html",
     "articleSection": "Energy Street · Offshore wind",
     "wordCount": "3270"
@@ -173,7 +173,7 @@ rootPath: "../"
 </style>
 
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -192,8 +192,8 @@ rootPath: "../"
 <li>The IEA 15 MW reference floater's chain was sized to keep its offset under 25 m in 200 m of water "to limit design constraints on a dynamic electrical umbilical" <a href="#ref-1">[1]</a>. A dynamic cable design guide puts the typical limit a cable system tolerates at about 30% of depth <a href="#ref-4">[4]</a>.</li>
 <li>Cable failures are the largest single source of offshore wind insurance claims and losses, about 75% to 83% by industry estimates <a href="#ref-6">[6]</a>, <a href="#ref-7">[7]</a>.</li>
 </ul></li>
-<li><strong>Toward the touchdown, a closed-form screen says the span bends no tighter than about 113 m.</strong> That is 40 times the 2.8 m minimum bending radius of a reference 66 kV cable, so the check passes at every offset to 35% of depth (<a href="#figure-2">Figure 2</a>). It cannot fail for this cable, because it sees only the span-average arc. The tight bends at the hang-off, sag bend and touchdown need a dynamic model.</li>
-<li><strong>Away from the touchdown, the cable runs out of slack.</strong> In the same geometry, 300 m of suspended cable pulls straight at 36 m of offset, 330 m at 73 m and 360 m at 109 m (<a href="#figure-3">Figure 3</a>). Cable length is set by the far side, and extra length makes the near side bend tighter.</li>
+<li><strong>Toward the touchdown, the sag bend tightens until the cable fails the screen.</strong> A closed-form screen compares the smallest local bend radius of a bending-free catenary with the 2.8 m minimum bending radius of a reference 66 kV cable. In 200 m of water, 300 m of suspended cable passes up to a watch circle of 36 m, 330 m up to 44 m and 360 m up to 14 m. None passes at 35% of depth, 70 m (<a href="#figure-2">Figure 2</a>). The bend stiffener, hang-off and buoyancy need a dynamic model.</li>
+<li><strong>Away from the touchdown, the cable runs out of slack.</strong> In the same geometry, 300 m of suspended cable pulls straight at 36 m of offset, 330 m at 73 m and 360 m at 109 m (<a href="#figure-3">Figure 3</a>). The extra length the far side needs makes the near side bend tighter. In a plain catenary no single length covers 35% of depth; the reference array reaches it with a lazy wave <a href="#ref-2">[2]</a>.</li>
 <li><strong>The screen flags potential vortex-induced vibration (VIV).</strong> At 0.5 m/s, mode 6 falls within the screening band at both assumed tensions. The calculation covers modes 1 to 6. Predicting vibration amplitude and fatigue requires a multi-mode response analysis (<a href="#figure-4">Figure 4</a>, <a href="#table-3">Table 3</a>).</li>
 </ul>
 </section>
@@ -280,34 +280,39 @@ Schematic. Section lengths, bend stiffener and the 10% clearance rules from the 
 <h2 id="s2">2. Near-side offset: does the cable bend too tight?</h2>
 <p>When the floater moves toward the touchdown, the gap between hang-off and touchdown shortens and the cable must bend more. The reference cable requires a local bend radius R ≥ 2.8 m everywhere <a href="#ref-2">[2]</a>. Equivalently, the curvature magnitude must satisfy κ = 1/R ≤ 1/(2.8 m) ≈ 0.357 m<sup>−1</sup>.</p>
 <ul>
-<li><strong>The tool.</strong> <code>digitalmodel</code> <code>orcaflex/mooring_design_fowt.py</code>, <code>check_watch_circle_vs_cable</code>, models the suspended cable as one circular arc of fixed length between hang-off and touchdown, moves the floater the full watch circle toward the touchdown, and returns the arc radius and its margin over the cable's limit.
+<li><strong>The tool.</strong> <code>digitalmodel</code> <code>orcaflex/mooring_design_fowt.py</code>, <code>check_watch_circle_vs_cable</code>, models the suspended cable as a uniform, bending-free catenary of fixed length between hang-off and touchdown. It moves the floater the full watch circle toward the touchdown and away from it, and returns the smallest local bend radius of the two cases and its margin over the cable's limit.
 <ul>
-<li>The module states it is a "preliminary feasibility screen" and that the "sag-bend of a real catenary is locally tighter than the chord-average arc". It points to a dynamic finite element solver for design.</li>
+<li>Toward the touchdown the cable rests on the seabed beyond a horizontal touchdown, and the smallest radius is at that point. When the span is shorter than the suspended length less the hang-off height, the cable hangs vertically and folds onto the bed; the model gives zero radius and the check fails.</li>
+<li>Away from the touchdown, a chord longer than the suspended length raises an error: the cable cannot span the geometry (<a href="#s3">Section 3</a>).</li>
+<li>The module calls itself "a preliminary static screen only". It omits distributed buoyancy, bending stiffness, current and dynamics. It also reports the radius of a single circular arc over the governing chord, for reference only.</li>
 </ul></li>
 <li><strong>The case.</strong> 200 m of water as for the 15 MW reference floater <a href="#ref-1">[1]</a>, hang-off 15 m below the waterline (185 m above the touchdown), 200 m horizontal span in still water, the reference array cable's 2.8 m limit <a href="#ref-2">[2]</a>, and 300, 330 and 360 m of suspended cable. Hang-off depth and span are assumed.</li>
 <li><strong>The call.</strong>
 <pre><code>from digitalmodel.orcaflex.mooring_design_fowt import DynamicCableConfig, check_watch_circle_vs_cable
 cfg = DynamicCableConfig(suspended_length=300.0, hang_off_elevation=185.0,
                          nominal_horizontal_span=200.0, mbr_limit_m=2.8)
-r = check_watch_circle_vs_cable(70.0, cfg)    # 35% of 200 m
-r.governing_bend_radius_m, r.margin_m, r.passes   # 118.539, 115.739, True</code></pre></li>
-<li><strong>The result.</strong> Every case passes by more than 100 m (<a href="#figure-2">Figure 2</a>, <a href="#table-2">Table 2</a>).
+r = check_watch_circle_vs_cable(25.0, cfg)    # the 15 MW floater's operating limit
+r.governing_bend_radius_m, r.margin_m, r.passes   # 39.894, 37.094, True
+check_watch_circle_vs_cable(70.0, cfg)        # 35% of 200 m
+# ValueError: far excursion chord 327.300 m exceeds suspended length 300.000 m</code></pre></li>
+<li><strong>The result</strong> (<a href="#figure-2">Figure 2</a>, <a href="#table-2">Table 2</a>).
 <ul>
-<li>The arc radius falls as the floater moves in, from 199 m to 119 m for the 300 m cable.</li>
-<li>A longer cable starts tighter: at 25 m of offset the radius is 154 m for 300 m of cable and 129 m for 360 m.</li>
-<li>A single arc can never be tighter than its length over 2&pi;, 48 to 57 m here. For any cable whose limit is a few metres, this screen cannot fail. It confirms the geometry is not absurd; it does not check the bends.</li>
+<li>The radius falls fast as the floater moves in. For 300 m of cable it is 88.5 m at rest and 39.9 m at 25 m of offset; for 330 m it is 33.6 m at rest and 4.3 m at 40 m.</li>
+<li>A longer cable starts tighter and folds sooner. 330 m folds at 55 m of offset and 360 m at 25 m, where the span equals the suspended length less the 185 m hang-off height.</li>
+<li>The largest watch circle that passes is 36.2 m for 300 m of cable, set by the far side going straight, 44.1 m for 330 m and 14.1 m for 360 m, set by the 2.8 m limit at the near side.</li>
+<li>The single circular arc over the same chord stays above 100 m in every case; it describes the span, not the sag bend, and the check does not use it.</li>
 </ul></li>
 </ul>
 
 <figure id="figure-2">
 <div class="fig-scroll"><svg class="chart" viewBox="0 0 760 440" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
-<title id="f2-t">Figure 2. Span-average bend radius of the suspended cable against near-side platform offset</title>
-<desc id="f2-d">Line chart. Bend radius of a single circular arc in metres against platform offset toward the touchdown from 1 to 70 m, water depth 200 m, hang-off 185 m above the touchdown, still-water span 200 m. 300 m suspended length: 1 m offset 197 m, 25 m offset 154 m, 40 m offset 138 m, 70 m offset 119 m; 330 m suspended length: 1 m offset 156 m, 25 m offset 136 m, 40 m offset 127 m, 70 m offset 114 m; 360 m suspended length: 1 m offset 143 m, 25 m offset 129 m, 40 m offset 123 m, 70 m offset 113 m. A reference line marks the cable minimum bending radius of 2.8 m. Every case passes with a margin of more than 100 m. Vertical lines mark offset criteria at 25, 40, 60 and 70 m.</desc>
+<title id="f2-t">Figure 2. Smallest catenary bend radius of the suspended cable against watch circle radius</title>
+<desc id="f2-d">Line chart. Smallest local bend radius in metres returned by check_watch_circle_vs_cable for a bending-free catenary, against watch circle radius from 1 to 70 m, water depth 200 m, hang-off 185 m above the touchdown, still-water span 200 m. 300 m suspended length: 1 m 85.8 m, 25 m 39.9 m, 36.2 m 26.9 m; beyond 36.2 m the far side is straight and the tool raises an error. 330 m suspended length: 1 m 32.4 m, 25 m 11.8 m, 40 m 4.3 m, 44.1 m 2.8 m, zero from 55 m where the cable folds. 360 m suspended length: 1 m 8.4 m, 10 m 4.3 m, 14.1 m 2.8 m, zero from 25 m. A reference line marks the cable minimum bending radius of 2.8 m. Vertical lines mark offset criteria at 25, 40, 60 and 70 m.</desc>
 <rect class="c-bg" width="760" height="440"/>
 <line class="ln l-us" x1="80" y1="20" x2="104" y2="20"/><text class="c-ink" x="110" y="25">Suspended length 300 m</text>
 <line class="ln l-au" x1="290.4" y1="20" x2="314.4" y2="20"/><text class="c-ink" x="320.4" y="25">Suspended length 330 m</text>
-<line class="ln l-ot" x1="500.79999999999995" y1="20" x2="524.8" y2="20"/><text class="c-ink" x="530.8" y="25">Suspended length 360 m</text>
-<text class="c-mut" x="80" y="46">Single circular arc between hang-off and touchdown. Real local curvature at the bends is far tighter.</text>
+<line class="ln l-ot" x1="500.8" y1="20" x2="524.8" y2="20"/><text class="c-ink" x="530.8" y="25">Suspended length 360 m</text>
+<text class="c-mut" x="80" y="46">Bending-free catenary, near and far excursions; zero radius: the cable folds onto the seabed.</text>
 <line class="c-grid" x1="80.0" x2="80.0" y1="60" y2="370"/>
 <text class="c-mut" x="80.0" y="388" text-anchor="middle">0</text>
 <line class="c-grid" x1="170.0" x2="170.0" y1="60" y2="370"/>
@@ -326,18 +331,20 @@ r.governing_bend_radius_m, r.margin_m, r.passes   # 118.539, 115.739, True</code
 <text class="c-mut" x="710.0" y="388" text-anchor="middle">70</text>
 <line class="c-grid" x1="80" x2="710" y1="370.0" y2="370.0"/>
 <text class="c-mut" x="72" y="374.0" text-anchor="end">0</text>
-<line class="c-grid" x1="80" x2="710" y1="299.5" y2="299.5"/>
-<text class="c-mut" x="72" y="303.5" text-anchor="end">50</text>
-<line class="c-grid" x1="80" x2="710" y1="229.1" y2="229.1"/>
-<text class="c-mut" x="72" y="233.1" text-anchor="end">100</text>
-<line class="c-grid" x1="80" x2="710" y1="158.6" y2="158.6"/>
-<text class="c-mut" x="72" y="162.6" text-anchor="end">150</text>
-<line class="c-grid" x1="80" x2="710" y1="88.2" y2="88.2"/>
-<text class="c-mut" x="72" y="92.2" text-anchor="end">200</text>
+<line class="c-grid" x1="80" x2="710" y1="308.0" y2="308.0"/>
+<text class="c-mut" x="72" y="312.0" text-anchor="end">20</text>
+<line class="c-grid" x1="80" x2="710" y1="246.0" y2="246.0"/>
+<text class="c-mut" x="72" y="250.0" text-anchor="end">40</text>
+<line class="c-grid" x1="80" x2="710" y1="184.0" y2="184.0"/>
+<text class="c-mut" x="72" y="188.0" text-anchor="end">60</text>
+<line class="c-grid" x1="80" x2="710" y1="122.0" y2="122.0"/>
+<text class="c-mut" x="72" y="126.0" text-anchor="end">80</text>
+<line class="c-grid" x1="80" x2="710" y1="60.0" y2="60.0"/>
+<text class="c-mut" x="72" y="64.0" text-anchor="end">100</text>
 <line class="c-base" x1="80" x2="710" y1="370" y2="370"/>
 <line class="c-base" x1="80" x2="80" y1="60" y2="370"/>
-<line class="c-ref" x1="80.0" x2="710.0" y1="366.1" y2="366.1"/>
-<text class="c-ink c-halo" x="98.0" y="360.1">cable minimum bending radius 2.8 m [2]</text>
+<line class="c-ref" x1="80.0" x2="710.0" y1="361.3" y2="361.3"/>
+<text class="c-ink c-halo" x="470.0" y="355.3">cable minimum bending radius 2.8 m [2]</text>
 <line class="c-grid" x1="305.0" x2="305.0" y1="370.0" y2="60.0" stroke-dasharray="3 3"/>
 <text class="c-mut c-halo" x="308.0" y="71.3">25 m</text>
 <line class="c-grid" x1="440.0" x2="440.0" y1="370.0" y2="60.0" stroke-dasharray="3 3"/>
@@ -346,18 +353,15 @@ r.governing_bend_radius_m, r.margin_m, r.passes   # 118.539, 115.739, True</code
 <text class="c-mut c-halo" x="623.0" y="71.3">60 m</text>
 <line class="c-grid" x1="710.0" x2="710.0" y1="370.0" y2="60.0" stroke-dasharray="3 3"/>
 <text class="c-mut c-halo" x="713.0" y="71.3">70 m</text>
-<line class="c-grid" x1="80.0" x2="710.0" y1="302.7" y2="302.7" stroke-dasharray="2 4"/>
-<line class="c-grid" x1="80.0" x2="710.0" y1="296.0" y2="296.0" stroke-dasharray="2 4"/>
-<line class="c-grid" x1="80.0" x2="710.0" y1="289.3" y2="289.3" stroke-dasharray="2 4"/>
-<text class="c-mut c-halo" x="706.0" y="283.3" text-anchor="end">lowest radius the arc model can return, L/2π: 48 to 57 m</text>
-<g class="pt"><title>300 m suspended length: arc radius from 197 m at 1 m offset to 119 m at 70 m</title><path class="ln l-us" d="M89.0 93.1 L125.0 106.7 L170.0 121.2 L215.0 133.5 L260.0 144.1 L305.0 153.3 L350.0 161.4 L395.0 168.6 L440.0 175.0 L485.0 180.9 L530.0 186.1 L575.0 190.9 L620.0 195.3 L665.0 199.3 L710.0 203.0"/></g>
-<g class="pt"><title>330 m suspended length: arc radius from 156 m at 1 m offset to 114 m at 70 m</title><path class="ln l-au" d="M89.0 150.4 L125.0 156.0 L170.0 162.4 L215.0 168.3 L260.0 173.6 L305.0 178.6 L350.0 183.1 L395.0 187.3 L440.0 191.2 L485.0 194.8 L530.0 198.1 L575.0 201.3 L620.0 204.2 L665.0 206.9 L710.0 209.5"/></g>
-<g class="pt"><title>360 m suspended length: arc radius from 143 m at 1 m offset to 113 m at 70 m</title><path class="ln l-ot" d="M89.0 169.1 L125.0 172.6 L170.0 176.8 L215.0 180.6 L260.0 184.2 L305.0 187.6 L350.0 190.8 L395.0 193.8 L440.0 196.7 L485.0 199.3 L530.0 201.9 L575.0 204.3 L620.0 206.5 L665.0 208.6 L710.0 210.7"/></g>
-<text class="c-ink" x="395.0" y="422" text-anchor="middle">Platform offset toward touchdown (m)</text>
-<text class="c-ink" transform="translate(18 215.0) rotate(-90)" text-anchor="middle">Span-average bend radius (m)</text>
+<g class="pt"><title>300 m suspended length: 85.8 m at 1 m to 26.9 m at 36.2 m; the far side is straight beyond</title><path class="ln l-us" d="M89.0 104.0 L93.5 108.1 L98.0 112.1 L102.5 116.1 L107.0 120.0 L111.5 123.9 L116.0 127.7 L120.5 131.4 L125.0 135.1 L129.5 138.7 L134.0 142.3 L138.5 145.8 L143.0 149.3 L147.5 152.7 L152.0 156.0 L156.5 159.4 L161.0 162.6 L165.5 165.9 L170.0 169.0 L174.5 172.2 L179.0 175.3 L183.5 178.3 L188.0 181.3 L192.5 184.3 L197.0 187.2 L201.5 190.0 L206.0 192.9 L210.5 195.7 L215.0 198.4 L219.5 201.2 L224.0 203.8 L228.5 206.5 L233.0 209.1 L237.5 211.7 L242.0 214.2 L246.5 216.7 L251.0 219.2 L255.5 221.6 L260.0 224.0 L264.5 226.4 L269.0 228.7 L273.5 231.0 L278.0 233.3 L282.5 235.5 L287.0 237.8 L291.5 239.9 L296.0 242.1 L300.5 244.2 L305.0 246.3 L309.5 248.4 L314.0 250.4 L318.5 252.5 L323.0 254.5 L327.5 256.4 L332.0 258.4 L336.5 260.3 L341.0 262.2 L345.5 264.0 L350.0 265.9 L354.5 267.7 L359.0 269.5 L363.5 271.3 L368.0 273.0 L372.5 274.7 L377.0 276.4 L381.5 278.1 L386.0 279.8 L390.5 281.4 L395.0 283.0 L399.5 284.6 L404.0 286.2 L405.4 286.7"/></g>
+<text class="c-ink c-halo" x="411.8" y="290.6">far side straight</text>
+<g class="pt"><title>330 m suspended length: 32.4 m at 1 m, 2.8 m at 44.1 m, zero from 55 m</title><path class="ln l-au" d="M89.0 269.5 L93.5 271.3 L98.0 273.0 L102.5 274.7 L107.0 276.4 L111.5 278.1 L116.0 279.8 L120.5 281.4 L125.0 283.0 L129.5 284.6 L134.0 286.2 L138.5 287.8 L143.0 289.3 L147.5 290.8 L152.0 292.3 L156.5 293.8 L161.0 295.3 L165.5 296.7 L170.0 298.1 L174.5 299.5 L179.0 300.9 L183.5 302.3 L188.0 303.6 L192.5 305.0 L197.0 306.3 L201.5 307.6 L206.0 308.9 L210.5 310.1 L215.0 311.4 L219.5 312.6 L224.0 313.8 L228.5 315.0 L233.0 316.2 L237.5 317.4 L242.0 318.6 L246.5 319.7 L251.0 320.8 L255.5 321.9 L260.0 323.1 L264.5 324.1 L269.0 325.2 L273.5 326.3 L278.0 327.3 L282.5 328.3 L287.0 329.4 L291.5 330.4 L296.0 331.3 L300.5 332.3 L305.0 333.3 L309.5 334.2 L314.0 335.2 L318.5 336.1 L323.0 337.0 L327.5 337.9 L332.0 338.8 L336.5 339.7 L341.0 340.5 L345.5 341.4 L350.0 342.2 L354.5 343.1 L359.0 343.9 L363.5 344.7 L368.0 345.5 L372.5 346.3 L377.0 347.0 L381.5 347.8 L386.0 348.5 L390.5 349.3 L395.0 350.0 L399.5 350.7 L404.0 351.4 L408.5 352.1 L413.0 352.8 L417.5 353.5 L422.0 354.1 L426.5 354.8 L431.0 355.4 L435.5 356.1 L440.0 356.7 L444.5 357.3 L449.0 357.9 L453.5 358.5 L458.0 359.0 L462.5 359.6 L467.0 360.2 L471.5 360.7 L476.0 361.3 L480.5 361.8 L485.0 362.3 L489.5 362.8 L494.0 363.3 L498.5 363.8 L503.0 364.2 L507.5 364.7 L512.0 365.2 L516.5 365.6 L521.0 366.0 L525.5 366.4 L530.0 366.8 L534.5 367.2 L539.0 367.6 L543.5 368.0 L548.0 368.3 L552.5 368.7 L557.0 369.0 L561.5 369.3 L566.0 369.5 L570.5 369.8 L575.0 370.0 L710.0 370.0"/></g>
+<g class="pt"><title>360 m suspended length: 8.4 m at 1 m, 2.8 m at 14.1 m, zero from 25 m</title><path class="ln l-ot" d="M89.0 343.9 L93.5 344.7 L98.0 345.5 L102.5 346.3 L107.0 347.0 L111.5 347.8 L116.0 348.5 L120.5 349.3 L125.0 350.0 L129.5 350.7 L134.0 351.4 L138.5 352.1 L143.0 352.8 L147.5 353.5 L152.0 354.1 L156.5 354.8 L161.0 355.4 L165.5 356.1 L170.0 356.7 L174.5 357.3 L179.0 357.9 L183.5 358.5 L188.0 359.0 L192.5 359.6 L197.0 360.2 L201.5 360.7 L206.0 361.3 L210.5 361.8 L215.0 362.3 L219.5 362.8 L224.0 363.3 L228.5 363.8 L233.0 364.2 L237.5 364.7 L242.0 365.2 L246.5 365.6 L251.0 366.0 L255.5 366.4 L260.0 366.8 L264.5 367.2 L269.0 367.6 L273.5 368.0 L278.0 368.3 L282.5 368.7 L287.0 369.0 L291.5 369.3 L296.0 369.5 L300.5 369.8 L305.0 370.0 L710.0 370.0"/></g>
+<text class="c-ink" x="395.0" y="422" text-anchor="middle">Watch circle radius (m)</text>
+<text class="c-ink" transform="translate(18 215.0) rotate(-90)" text-anchor="middle">Smallest catenary bend radius (m)</text>
 </svg></div>
-<figcaption><p class="fig-title">Figure 2. Span-average bend radius of the suspended cable against near-side platform offset</p>
-From <code>check_watch_circle_vs_cable</code>; geometry as stated in the text, with hang-off depth and span assumed. Dotted horizontal lines: the lowest radius a single arc of each length can have. Offset criteria from <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a> and <a href="#ref-4">[4]</a>.</figcaption>
+<figcaption><p class="fig-title">Figure 2. Smallest catenary bend radius of the suspended cable against watch circle radius</p>
+From <code>check_watch_circle_vs_cable</code>, digitalmodel commit 26ff572f4; geometry as stated in the text, with hang-off depth and span assumed. The near excursion governs every plotted point. Offset criteria from <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a> and <a href="#ref-4">[4]</a>.</figcaption>
 </figure>
 </section>
 
@@ -376,7 +380,7 @@ _arc_radius_from_chord(300.0, math.hypot(185.0, 200.0 + off) + 1e-9)    # inf</c
 <li>330 m holds to 73.3 m, past 30% of depth. 360 m holds to 108.8 m, past 35%.</li>
 </ul></li>
 <li><strong>The trade.</strong> Slack for the far side is curvature on the near side. The cable length that survives the far-side storm offset is the one that bends tightest in the near-side storm offset. A lazy wave eases the trade, because the buoyancy section stores length that pays out as the floater moves away.</li>
-<li><strong>What the screen does not do.</strong> <code>check_watch_circle_vs_cable</code> checks the near side only; the far-side limit above is the same chord geometry worked by hand. Neither gives tension, touchdown lift-off or the effect of buoyancy.</li>
+<li><strong>What the screen does.</strong> <code>check_watch_circle_vs_cable</code> checks the far excursion as well: beyond these offsets it raises an error, as in the call in <a href="#s2">Section 2</a>. Neither the screen nor the arithmetic gives tension, touchdown lift-off or the effect of buoyancy.</li>
 </ul>
 
 <figure id="figure-3">
@@ -407,20 +411,20 @@ _arc_radius_from_chord(300.0, math.hypot(185.0, 200.0 + off) + 1e-9)    # inf</c
 <text class="c-ink" x="460.0" y="320" text-anchor="middle">Dashed lines: offset criteria, in metres at 200 m depth</text>
 </svg></div>
 <figcaption><p class="fig-title">Figure 3. Far-side offset at which the suspended cable pulls straight, against offset criteria</p>
-Chord geometry of the same case as Figure 2; straight cable confirmed by <code>_arc_radius_from_chord</code>. A real cable would see its tension rise well before it is straight. Criteria from <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a> and <a href="#ref-4">[4]</a>.</figcaption>
+Chord geometry of the same case as Figure 2; straight cable confirmed by <code>_arc_radius_from_chord</code>, and <code>check_watch_circle_vs_cable</code> raises an error beyond each offset. A real cable would see its tension rise well before it is straight. Criteria from <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a> and <a href="#ref-4">[4]</a>.</figcaption>
 </figure>
 
 <div class="tbl-scroll">
 <table id="table-2">
-<caption>Table 2. Span-average bend radius and far-side straightening offset, 200 m water depth</caption>
-<thead><tr><th scope="col">Suspended length (m)</th><th scope="col">Radius at rest (m)</th><th scope="col">Radius, 25 m near offset (m)</th><th scope="col">Radius, 40 m near offset (m)</th><th scope="col">Radius, 70 m near offset (m)</th><th scope="col">Margin over 2.8 m at 70 m (m)</th><th scope="col">Lowest possible arc radius (m)</th><th scope="col">Far-side offset to straight (m)</th></tr></thead>
+<caption>Table 2. Smallest catenary bend radius, largest passing watch circle and far-side straightening offset, 200 m water depth</caption>
+<thead><tr><th scope="col">Suspended length (m)</th><th scope="col">Radius at rest (m)</th><th scope="col">Radius, 25 m watch circle (m)</th><th scope="col">Radius, 40 m watch circle (m)</th><th scope="col">Radius, 70 m watch circle (m)</th><th scope="col">Largest watch circle that passes 2.8 m (m)</th><th scope="col">Far-side offset to straight (m)</th></tr></thead>
 <tbody>
-<tr><td>300</td><td>199.2</td><td>153.8</td><td>138.4</td><td>118.5</td><td>115.7</td><td>47.7</td><td>36.2</td></tr>
-<tr><td>330</td><td>156.9</td><td>135.9</td><td>126.9</td><td>113.9</td><td>111.1</td><td>52.5</td><td>73.3</td></tr>
-<tr><td>360</td><td>143.2</td><td>129.4</td><td>123.0</td><td>113.1</td><td>110.3</td><td>57.3</td><td>108.8</td></tr>
+<tr><td>300</td><td>88.5</td><td>39.9</td><td>error, far side straight</td><td>error, far side straight</td><td>36.2</td><td>36.2</td></tr>
+<tr><td>330</td><td>33.6</td><td>11.8</td><td>4.3</td><td>0 (folds)</td><td>44.1</td><td>73.3</td></tr>
+<tr><td>360</td><td>9.0</td><td>0 (folds)</td><td>0 (folds)</td><td>0 (folds)</td><td>14.1</td><td>108.8</td></tr>
 </tbody>
 </table>
-<p class="tnote">Hang-off 185 m above touchdown, still-water span 200 m (both assumed). Radius at rest and lowest possible radius from <code>_arc_radius_from_chord</code> and L/2&pi;; offsets from <code>check_watch_circle_vs_cable</code>.</p>
+<p class="tnote">Hang-off 185 m above touchdown, still-water span 200 m (both assumed). Radius at rest from the module's catenary function at the still-water span; the other radii and the largest passing watch circle, found by bisection to 0.1 m, from <code>check_watch_circle_vs_cable</code>, digitalmodel commit 26ff572f4.</p>
 </div>
 </section>
 
@@ -428,7 +432,7 @@ Chord geometry of the same case as Figure 2; straight cable confirmed by <code>_
 <h2 id="s4">4. Vortex-induced vibration of the hanging section</h2>
 <p>Current flowing past the cable sheds vortices at a frequency set by the current speed and the cable diameter. When the shedding frequency approaches a natural frequency, lock-in is possible. Actual lock-in involves synchronisation of vortex shedding and structural motion. Damping and the ratio of structural mass to displaced water mass also influence the response <a href="#ref-11">[11]</a>.</p>
 <ul>
-<li><strong>The tool.</strong> <code>subsea/viv_analysis/</code>: <code>FrequencyCalculator</code> gives natural frequencies for modes 1 to 6, here as a taut string, and <code>VIVScreening</code> gives the reduced velocity V<sub>r</sub> = U / (f<sub>n</sub> D), a screen for possible lock-in at V<sub>r</sub> between 4 and 8, and the current at which a mode reaches V<sub>r</sub> = 5.</li>
+<li><strong>The tool.</strong> <code>subsea/viv_analysis/</code>: <code>FrequencyCalculator</code> gives natural frequencies for modes 1 to 6, here as a taut string, and <code>VIVScreening</code> gives the reduced velocity V<sub>r</sub> = U / (f<sub>n</sub> D), a screen for possible cross-flow lock-in at V<sub>r</sub> between 3 and 16, and the current at which a mode reaches V<sub>r</sub> = 5.</li>
 <li><strong>The case.</strong> The 275 m hanging section of the reference array cable, 184 mm and 55.76 kg/m <a href="#ref-2">[2]</a>, entered as a solid section of equal mass per metre. Hang-off tension of 100 and 150 kN is assumed; the submerged weight is 280 N/m, so the hanging section alone weighs 77 kN and both tensions pass the module's positive-tension check.</li>
 <li><strong>The call.</strong>
 <pre><code>from digitalmodel.subsea.viv_analysis.models import TubularMember, MaterialProperties, BoundaryCondition
@@ -444,7 +448,7 @@ VIVScreening().critical_current_velocity(cable, mode=6, vr_target=5.0)     # 0.3
 <ul>
 <li>The first mode is 0.063 Hz at 100 kN and 0.077 Hz at 150 kN. For a Strouhal number of 0.2, the estimated shedding frequency equals the natural frequency at V<sub>r</sub> = 5. This corresponds to currents of 0.06 to 0.07 m/s for mode 1 and 0.35 to 0.43 m/s for mode 6.</li>
 <li>At 0.5 m/s, the estimated shedding frequency is 0.2 × 0.5 / 0.184 ≈ 0.543 Hz. Dividing by the first natural frequency gives 8.6 at 100 kN and 7.0 at 150 kN. Both ratios exceed six. The screen cannot establish a response in higher modes (<a href="#figure-4">Figure 4</a>, <a href="#table-3">Table 3</a>).</li>
-<li>At the same current, the reduced velocity for mode 1 is 43.1 at 100 kN and 35.2 at 150 kN. In the taut-string model the sixth natural frequency is six times the first, so the corresponding mode 6 values are 7.2 and 5.9. Both fall inside the screening band of 4 to 8.</li>
+<li>At the same current, the reduced velocity for mode 1 is 43.1 at 100 kN and 35.2 at 150 kN. In the taut-string model the sixth natural frequency is six times the first, so the corresponding mode 6 values are 7.2 and 5.9. Both fall inside the screening band of 3 to 16. From 0.3 to 1.0 m/s, mode 6 is inside the band at both tensions.</li>
 </ul></li>
 <li><strong>What follows.</strong> The screen gives neither vibration amplitude nor cycle count. To estimate fatigue damage, use a multi-mode response model with the site current profile, cable damping and cable fatigue curves. The <code>viv_screening/</code> workflow in the library adds annual Miner damage for a lock-in case, but with steel S-N curves.</li>
 </ul>
@@ -521,20 +525,20 @@ Shedding frequency 0.2 U / D divided by the first natural frequency from <code>F
 <thead><tr><th scope="col">Hang-off tension (kN)</th><th scope="col">Current (m/s)</th><th scope="col">Shedding frequency (Hz)</th><th scope="col">Frequency ratio (shedding / f1)</th><th scope="col">Reduced velocity, mode 1</th><th scope="col" class="t">Mode 6 screening band</th></tr></thead>
 <tbody>
 <tr><td>100</td><td>0.1</td><td>0.109</td><td>1.7</td><td>8.6</td><td class="t">Outside</td></tr>
-<tr><td>100</td><td>0.2</td><td>0.217</td><td>3.4</td><td>17.2</td><td class="t">Outside</td></tr>
+<tr><td>100</td><td>0.2</td><td>0.217</td><td>3.4</td><td>17.2</td><td class="t">Marginal</td></tr>
 <tr><td>100</td><td>0.3</td><td>0.326</td><td>5.2</td><td>25.8</td><td class="t">Inside</td></tr>
 <tr><td>100</td><td>0.5</td><td>0.543</td><td>8.6</td><td>43.1</td><td class="t">Inside</td></tr>
-<tr><td>100</td><td>0.75</td><td>0.815</td><td>12.9</td><td>64.6</td><td class="t">Outside</td></tr>
-<tr><td>100</td><td>1</td><td>1.087</td><td>17.2</td><td>86.1</td><td class="t">Outside</td></tr>
+<tr><td>100</td><td>0.75</td><td>0.815</td><td>12.9</td><td>64.6</td><td class="t">Inside</td></tr>
+<tr><td>100</td><td>1</td><td>1.087</td><td>17.2</td><td>86.1</td><td class="t">Inside</td></tr>
 <tr><td>150</td><td>0.1</td><td>0.109</td><td>1.4</td><td>7.0</td><td class="t">Outside</td></tr>
-<tr><td>150</td><td>0.2</td><td>0.217</td><td>2.8</td><td>14.1</td><td class="t">Outside</td></tr>
-<tr><td>150</td><td>0.3</td><td>0.326</td><td>4.2</td><td>21.1</td><td class="t">Marginal</td></tr>
+<tr><td>150</td><td>0.2</td><td>0.217</td><td>2.8</td><td>14.1</td><td class="t">Marginal</td></tr>
+<tr><td>150</td><td>0.3</td><td>0.326</td><td>4.2</td><td>21.1</td><td class="t">Inside</td></tr>
 <tr><td>150</td><td>0.5</td><td>0.543</td><td>7.0</td><td>35.2</td><td class="t">Inside</td></tr>
-<tr><td>150</td><td>0.75</td><td>0.815</td><td>10.5</td><td>52.7</td><td class="t">Marginal</td></tr>
-<tr><td>150</td><td>1</td><td>1.087</td><td>14.1</td><td>70.3</td><td class="t">Outside</td></tr>
+<tr><td>150</td><td>0.75</td><td>0.815</td><td>10.5</td><td>52.7</td><td class="t">Inside</td></tr>
+<tr><td>150</td><td>1</td><td>1.087</td><td>14.1</td><td>70.3</td><td class="t">Inside</td></tr>
 </tbody>
 </table>
-<p class="tnote"><code>VIVScreening.check_lock_in</code> flags potential lock-in when the mode 6 reduced velocity is between 4 and 8. Marginal results lie within one unit outside that band. The classification applies only to mode 6 and cannot establish whether the cable vibrates.</p>
+<p class="tnote"><code>VIVScreening.check_lock_in</code>, digitalmodel commit 26ff572f4, flags potential lock-in when the mode 6 reduced velocity is between 3 and 16, the cross-flow band for low mass ratios that the library takes from DNV-RP-C205 (2010) Section 9.1.7 (clause not checked here). Marginal results lie less than one unit outside that band. The classification applies only to mode 6 and cannot establish whether the cable vibrates.</p>
 </div>
 </section>
 
@@ -556,7 +560,7 @@ Shedding frequency 0.2 U / D divided by the first natural frequency from <code>F
 <caption>Table 4. Dynamic cable failure modes and the open tool for each</caption>
 <thead><tr><th scope="col" class="t">Zone or failure mode</th><th scope="col" class="t">What is needed</th><th scope="col" class="t">Open tool in <code>digitalmodel</code></th><th scope="col" class="t">Status</th></tr></thead>
 <tbody>
-<tr><td class="t">Span geometry against offset</td><td class="t">Does the cable fit the watch circle at all</td><td class="t"><code>check_watch_circle_vs_cable</code></td><td class="t">Screen, near side only; far side by hand (<a href="#s3">Section 3</a>)</td></tr>
+<tr><td class="t">Span geometry against offset</td><td class="t">Does the cable fit the watch circle at all</td><td class="t"><code>check_watch_circle_vs_cable</code></td><td class="t">Static screen, near and far excursions; bending-free catenary without buoyancy (<a href="#s2">Sections 2</a> and <a href="#s3">3</a>)</td></tr>
 <tr><td class="t">Local bend radius at hang-off, sag, hog and touchdown</td><td class="t">Curvature along the cable in time</td><td class="t">None closed-form; OrcaFlex workflows exist but need a licence</td><td class="t">Dynamic finite element or lumped mass model</td></tr>
 <tr><td class="t">Tension and touchdown lift-off</td><td class="t">Tension at the hang-off against the working load limit</td><td class="t">None for cables</td><td class="t">Dynamic model</td></tr>
 <tr><td class="t">Vortex-induced vibration</td><td class="t">Multi-mode response and damage</td><td class="t"><code>subsea/viv_analysis/</code>, <code>viv_screening/</code></td><td class="t">Potential lock-in for modes 1 to 6 only</td></tr>
@@ -568,7 +572,7 @@ Shedding frequency 0.2 U / D divided by the first natural frequency from <code>F
 <p class="tnote">Status from the module docstrings and this article's runs.</p>
 </div>
 <ul>
-<li><strong>Use of the screens.</strong> The near-side check and the far-side arithmetic size the suspended length to within the right range before a dynamic model is built. The VIV screen shows the cable needs a VIV fatigue analysis. Neither is a design check.</li>
+<li><strong>Use of the screens.</strong> The watch-circle screen and the far-side arithmetic size the suspended length to within the right range before a dynamic model is built. The VIV screen shows the cable needs a VIV fatigue analysis. Neither is a design check.</li>
 </ul>
 </section>
 
@@ -576,7 +580,7 @@ Shedding frequency 0.2 U / D divided by the first natural frequency from <code>F
 <h2 id="s7">7. Limits of this article</h2>
 <ul>
 <li><strong>Assumed geometry and tension.</strong> Hang-off depth, still-water span and hang-off tension are assumed. The reference array's own lazy-wave geometry is at 300 m, not 200 m, and its hang-off details are not public.</li>
-<li><strong>Single arc and taut string.</strong> The single arc can miss tight local bends. The taut string assumes uniform tension, although tension decreases toward the sag bend. This affects the natural frequencies and the calculated frequency ratios.</li>
+<li><strong>Bending-free catenary and taut string.</strong> The catenary has no bending stiffness, so it gives zero radius where a real cable would take a finite bend, and no buoyancy, so it cannot show the lazy wave's gain. It says nothing about the bend stiffener. The taut string assumes uniform tension, although tension decreases toward the sag bend. This affects the natural frequencies and the calculated frequency ratios.</li>
 <li><strong>Insurance figures are estimates.</strong> Industry articles that quote loss adjusters give a range of 75% to 83%. The underlying data are not public.</li>
 <li><strong>Project data.</strong> The cable research project treats site-specific lengths as confidential <a href="#ref-4">[4]</a>. The 2.8 m bending limit applies only to the reference array cable in <a href="#table-1">Table 1</a>.</li>
 </ul>
@@ -584,10 +588,10 @@ Shedding frequency 0.2 U / D divided by the first natural frequency from <code>F
 
 <section aria-labelledby="references">
 <h2 id="references">References</h2>
-<p class="small">All web pages accessed 16 December 2026. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/orcaflex/mooring_design_fowt.py</code> and <code>src/digitalmodel/subsea/viv_analysis/</code>, as of 16 December 2026.</p>
+<p class="small">All web pages accessed 16 December 2026. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/orcaflex/mooring_design_fowt.py</code> and <code>src/digitalmodel/subsea/viv_analysis/</code>, at commit 26ff572f4 (25 December 2026). Before 19 December 2026 the cable screen used a single circular arc and checked only the excursion toward the touchdown, and the lock-in band was 4 to 8; results from that version do not apply.</p>
 <ol class="refs">
 <li id="ref-1">C. Allen, A. Viselli, H. Dagher, A. Goupee, E. Gaertner, N. Abbas, M. Hall and G. Barter, <em>Definition of the UMaine VolturnUS-S Reference Platform Developed for the IEA Wind 15-Megawatt Offshore Reference Wind Turbine</em>, NREL/TP-5000-76773, July 2020, pp. 13 to 14 and 26. <a href="https://docs.nlr.gov/docs/fy20osti/76773.pdf">https://docs.nlr.gov/docs/fy20osti/76773.pdf</a>. Accessed 16 December 2026.</li>
-<li id="ref-2">IEA Wind TCP Task 49, <em>The IEA Wind RFA2 Intermediate-Depth Reference Floating Array Design</em>, May 2026, Section 3.1, Table 3-6 and Section 5, Tables 5-1 to 5-4, pp. 15 and 23 to 26. <a href="https://iea-wind.org/wp-content/uploads/2026/05/IEAWind_Task49_RFA2_Intermediate_Reference_Floating_Array_Report.pdf">https://iea-wind.org/wp-content/uploads/2026/05/IEAWind_Task49_RFA2_Intermediate_Reference_Floating_Array_Report.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-2">IEA Wind TCP Task 49, <em>The IEA Wind RFA2 Intermediate-Depth Reference Floating Array Design</em>, May 2026, Section 3.1, Table 3-6 and Section 5, Tables 5-1 to 5-4, pp. 11, 15 and 23 to 26. <a href="https://iea-wind.org/wp-content/uploads/2026/05/IEAWind_Task49_RFA2_Intermediate_Reference_Floating_Array_Report.pdf">https://iea-wind.org/wp-content/uploads/2026/05/IEAWind_Task49_RFA2_Intermediate_Reference_Floating_Array_Report.pdf</a>. Accessed 16 December 2026.</li>
 <li id="ref-3">S. Cooperman, M. Biglu, M. Hall, D. Mulas Hernando and S. Housner, <em>Representative Project Design Envelope for Floating Offshore Wind Energy: A Focus on the California 2023 Federal Leases</em>, NREL/TP-5000-89988 and BOEM 2024-048, August 2024, Sections 2.1.3 and 2.4.2, in BOEM California Offshore Wind Draft Programmatic EIS, Volume II appendices. <a href="https://www.boem.gov/sites/default/files/documents/renewable-energy/state-activities/2024_1021_CA_PEIS_Vol_II_Appendices_508c_0.pdf">https://www.boem.gov/sites/default/files/documents/renewable-energy/state-activities/2024_1021_CA_PEIS_Vol_II_Appendices_508c_0.pdf</a>. Accessed 16 December 2026.</li>
 <li id="ref-4">COREWIND (EU Horizon 2020), D3.3 <em>Design practices and guidelines for dynamic cable systems design</em>, May 2023, Table 1 and p. 13. <a href="https://corewind.eu/wp-content/uploads/files/delivery-docs/D3.3.pdf">https://corewind.eu/wp-content/uploads/files/delivery-docs/D3.3.pdf</a>. Accessed 16 December 2026.</li>
 <li id="ref-5">COREWIND (EU Horizon 2020), D3.1 <em>Review of the state of the art of dynamic cable system design</em>, February 2020, Table 3.3-2 "Initial indicative 66kV cable properties for COREWIND study", p. 27, and p. 47. <a href="https://corewind.eu/wp-content/uploads/files/delivery-docs/D3.1.pdf">https://corewind.eu/wp-content/uploads/files/delivery-docs/D3.1.pdf</a>. Accessed 16 December 2026.</li>

@@ -15,7 +15,8 @@ const MAX_RESULTS = 8;
 const FEEDBACK = 'Send feedback or ideas for Deckhand through the idea form on https://www.aceengineer.com/mcp/ '
   + 'or as an issue at https://github.com/vamseeachanta/aceengineer-website/issues. Every idea gets a reply.';
 const UTILISATION = /(^|_)(utili[sz]ation|unity_check)(_|$)/;
-const VERDICT = /(^|_)(pass_fail|verdict)$/;
+// A workflow's own verdict field is `overall` (pipeline_wall_check).
+const VERDICT = /(^|_)(pass_fail|verdict)$|^overall$/;
 const SPREAD = /spread/;
 
 // Loaded on call: the server loads this module through the catalog.
@@ -98,16 +99,26 @@ function answer(steps) {
   const utilisations = [];
   const verdicts = [];
   steps.forEach(({ envelope }, i) => {
-    for (const [key, value] of leaves(envelope.result)) {
+    const flat = leaves(envelope.result);
+    const byKey = new Map(flat);
+    // The check a utilisation belongs to, where its row names one (the checks rows of a workflow).
+    const checkOf = key => {
+      const parent = key.includes('.') ? key.slice(0, key.lastIndexOf('.')) : '';
+      const name = byKey.get(parent ? `${parent}.check` : 'check');
+      return typeof name === 'string' ? name : null;
+    };
+    for (const [key, value] of flat) {
       const field = key.split('.').pop();
-      if (typeof value === 'number' && UTILISATION.test(field)) utilisations.push({ step: i + 1, tool: envelope.tool, field: key, value });
+      if (typeof value === 'number' && UTILISATION.test(field)) {
+        utilisations.push({ step: i + 1, tool: envelope.tool, field: key, value, check: checkOf(key) });
+      }
       if (typeof value === 'string' && VERDICT.test(field)) verdicts.push({ step: i + 1, tool: envelope.tool, field: key, value });
     }
   });
   const top = utilisations.reduce((best, u) => (best && best.value >= u.value ? best : u), null);
   const lines = [];
   if (top) {
-    lines.push(`Governing check: ${top.field} = ${g6(top.value)} in step ${top.step} (${top.tool}), the highest of `
+    lines.push(`Governing check: ${top.field} = ${g6(top.value)}${top.check ? ` (${top.check})` : ''} in step ${top.step} (${top.tool}), the highest of `
       + `${utilisations.length} utilisation${utilisations.length === 1 ? '' : 's'} reported.`);
     lines.push(top.value <= 1
       ? 'Overall: every reported utilisation is at or below 1.0 (demand within capacity as each step defines it).'
@@ -180,6 +191,11 @@ function blocks(args, steps, summary) {
   steps.forEach(({ envelope }, i) => {
     h3(`Step ${i + 1}: ${envelope.tool}`);
     ul([...envelope.assumptions, ...envelope.validity_range]);
+    // A workflow (pipeline_wall_check) keeps the envelope of each tool it ran in steps; their own assumptions apply too.
+    (Array.isArray(envelope.steps) ? envelope.steps : []).forEach((sub, j) => {
+      h3(`Step ${i + 1}.${j + 1}: ${sub.tool}`);
+      ul([...sub.assumptions, ...sub.validity_range]);
+    });
   });
 
   h2('Review');
@@ -271,7 +287,9 @@ function compute(args) {
     method: 'Each result is checked, then written out. Checks: the input_hash is recomputed from the tool name and inputs; '
       + 'the review digest, when given, is recomputed from the result; the tool is run again on the same inputs and its result '
       + 'and warnings must be identical. The governing check is the highest numeric result field named utilisation or '
-      + 'unity_check over all steps; pass/fail verdict fields are listed as given. Nothing is calculated beyond that.',
+      + 'unity_check over all steps, with the check its row names; pass/fail verdict fields and a workflow\'s overall verdict are '
+      + 'listed as given. A workflow result also brings the assumptions and validity range of each tool it ran. '
+      + 'Nothing is calculated beyond that.',
     references: ['The method references of each step, listed in the report'],
     assumptions: [
       'The report shows the inputs, results, warnings, references, assumptions and validity range of each step as the tool returned them; numbers are shown to six significant figures.',

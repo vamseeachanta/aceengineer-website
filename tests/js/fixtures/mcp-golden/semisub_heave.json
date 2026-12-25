@@ -1,0 +1,546 @@
+{
+ "tool": "semisub_heave",
+ "review_basis": "Generated 2026-12-20 from digitalmodel.naval_architecture.semisub_heave.heave_screen at digitalmodel main 7f64f6c4bdc3a7c30fbbc8a47d94c4d4643a2a60 (module SHA-256 63ae708c0c754ea74fb5a551b80e0229a03ee274e7cb677f1676c1ba8b9be791) through scripts/mcp-parity/adapters/semisub_heave.py with the tool's period grid of 5 to 30 s by 1 s. The hull is the invented EXAMPLE_INPUT of the module, also the case of tests/naval_architecture/test_semisub_heave.py: A_w = 4 x 144 = 576 m2, C = 1.025 x 9.80665 x 576 = 5789.846 kN/m and T_n = 2 pi sqrt(42700.8 / 5789.846) = 17.063 s by hand. Every result value comes from Python. The member checks (one plan shape, bottom below still water, bottom above the seabed, a member through the waterplane) are Python refusals except the seabed check, which is a tool check; the warnings and references are tool text.",
+ "cases": [
+  {
+   "label": "invented four-column semisubmersible: 72 m ring pontoon, four 12 m columns, 20 m draft, 1000 m water, 500 kN s/m damping (digitalmodel EXAMPLE_INPUT)",
+   "arguments": {
+    "members": [
+     {
+      "x_m": 0,
+      "y_m": -30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": 0,
+      "y_m": 30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": 30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": -30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     }
+    ],
+    "mass_t": 30700.8,
+    "added_mass_t": 12000,
+    "damping_kn_s_m": 500,
+    "water_depth_m": 1000
+   },
+   "outcome": {
+    "result": {
+     "waterplane_area_m2": 576,
+     "stiffness_kn_m": 5789.846159999999,
+     "added_mass_t": 12000,
+     "natural_period_s": 17.063352472894902,
+     "cancellation_period_s": 15.043148646947834,
+     "rao_table": [
+      {
+       "period_s": 5,
+       "rao_m_m": 0.001958252519652779
+      },
+      {
+       "period_s": 6,
+       "rao_m_m": 0.04424098109855111
+      },
+      {
+       "period_s": 7,
+       "rao_m_m": 0.014985189383135769
+      },
+      {
+       "period_s": 8,
+       "rao_m_m": 0.07258126433817637
+      },
+      {
+       "period_s": 9,
+       "rao_m_m": 0.1712939669683159
+      },
+      {
+       "period_s": 10,
+       "rao_m_m": 0.25546932447030846
+      },
+      {
+       "period_s": 11,
+       "rao_m_m": 0.31557274071416047
+      },
+      {
+       "period_s": 12,
+       "rao_m_m": 0.34755909431119714
+      },
+      {
+       "period_s": 13,
+       "rao_m_m": 0.34548465665434086
+      },
+      {
+       "period_s": 14,
+       "rao_m_m": 0.29270042028756893
+      },
+      {
+       "period_s": 15,
+       "rao_m_m": 0.13497922709475133
+      },
+      {
+       "period_s": 16,
+       "rao_m_m": 0.38500927299894383
+      },
+      {
+       "period_s": 17,
+       "rao_m_m": 4.266202320057744
+      },
+      {
+       "period_s": 18,
+       "rao_m_m": 2.045127963527843
+      },
+      {
+       "period_s": 19,
+       "rao_m_m": 1.4540963355315957
+      },
+      {
+       "period_s": 20,
+       "rao_m_m": 1.2613816654650079
+      },
+      {
+       "period_s": 21,
+       "rao_m_m": 1.1703136134700804
+      },
+      {
+       "period_s": 22,
+       "rao_m_m": 1.119153390701121
+      },
+      {
+       "period_s": 23,
+       "rao_m_m": 1.0873668966611432
+      },
+      {
+       "period_s": 24,
+       "rao_m_m": 1.0662603672416366
+      },
+      {
+       "period_s": 25,
+       "rao_m_m": 1.051563584218167
+      },
+      {
+       "period_s": 26,
+       "rao_m_m": 1.040956006561116
+      },
+      {
+       "period_s": 27,
+       "rao_m_m": 1.0330805546018698
+      },
+      {
+       "period_s": 28,
+       "rao_m_m": 1.0270980247312018
+      },
+      {
+       "period_s": 29,
+       "rao_m_m": 1.0224661281184215
+      },
+      {
+       "period_s": 30,
+       "rao_m_m": 1.018821729897214
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Linear wave theory with Froude-Krylov integration and a strip added-mass correction; Faltinsen, Sea Loads on Ships and Offshore Structures (1990), Ch. 3 and 4"
+    ]
+   }
+  },
+  {
+   "label": "same hull in deep water without damping: no RAO value from 15 to 19 s, within 15 % of the 17.06 s natural period (digitalmodel test)",
+   "arguments": {
+    "members": [
+     {
+      "x_m": 0,
+      "y_m": -30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": 0,
+      "y_m": 30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": 30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": -30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     }
+    ],
+    "mass_t": 30700.8,
+    "added_mass_t": 12000
+   },
+   "outcome": {
+    "result": {
+     "waterplane_area_m2": 576,
+     "stiffness_kn_m": 5789.846159999999,
+     "added_mass_t": 12000,
+     "natural_period_s": 17.063352472894902,
+     "cancellation_period_s": 15.04314864694783,
+     "rao_table": [
+      {
+       "period_s": 5,
+       "rao_m_m": 0.0019583542508327537
+      },
+      {
+       "period_s": 6,
+       "rao_m_m": 0.044244582129931834
+      },
+      {
+       "period_s": 7,
+       "rao_m_m": 0.014987032571307854
+      },
+      {
+       "period_s": 8,
+       "rao_m_m": 0.07259451521139323
+      },
+      {
+       "period_s": 9,
+       "rao_m_m": 0.1713402063832356
+      },
+      {
+       "period_s": 10,
+       "rao_m_m": 0.25557222131619317
+      },
+      {
+       "period_s": 11,
+       "rao_m_m": 0.31576682138874573
+      },
+      {
+       "period_s": 12,
+       "rao_m_m": 0.3478991473848807
+      },
+      {
+       "period_s": 13,
+       "rao_m_m": 0.3460601572682408
+      },
+      {
+       "period_s": 14,
+       "rao_m_m": 0.29363160161192925
+      },
+      {
+       "period_s": 15,
+       "rao_m_m": null
+      },
+      {
+       "period_s": 16,
+       "rao_m_m": null
+      },
+      {
+       "period_s": 17,
+       "rao_m_m": null
+      },
+      {
+       "period_s": 18,
+       "rao_m_m": null
+      },
+      {
+       "period_s": 19,
+       "rao_m_m": null
+      },
+      {
+       "period_s": 20,
+       "rao_m_m": 1.2676358941119583
+      },
+      {
+       "period_s": 21,
+       "rao_m_m": 1.1736925681072063
+      },
+      {
+       "period_s": 22,
+       "rao_m_m": 1.1212955360243213
+      },
+      {
+       "period_s": 23,
+       "rao_m_m": 1.08886271448291
+      },
+      {
+       "period_s": 24,
+       "rao_m_m": 1.0673739972559442
+      },
+      {
+       "period_s": 25,
+       "rao_m_m": 1.052431054211401
+      },
+      {
+       "period_s": 26,
+       "rao_m_m": 1.0416546452374984
+      },
+      {
+       "period_s": 27,
+       "rao_m_m": 1.0336576260008032
+      },
+      {
+       "period_s": 28,
+       "rao_m_m": 1.0275840330879618
+      },
+      {
+       "period_s": 29,
+       "rao_m_m": 1.022881589719335
+      },
+      {
+       "period_s": 30,
+       "rao_m_m": 1.0191808816369636
+      }
+     ]
+    },
+    "warnings": [
+     "No damping given: no RAO value within 15 % of the natural period 17.06 s."
+    ],
+    "references": [
+     "Linear wave theory with Froude-Krylov integration and a strip added-mass correction; Faltinsen, Sea Loads on Ships and Offshore Structures (1990), Ch. 3 and 4"
+    ]
+   }
+  },
+  {
+   "label": "bottom of a column above still water",
+   "arguments": {
+    "members": [
+     {
+      "x_m": 0,
+      "y_m": -30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": 0,
+      "y_m": 30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": 30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": -30,
+      "y_m": -30,
+      "z_bottom_m": 2,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     }
+    ],
+    "mass_t": 30700.8,
+    "added_mass_t": 12000,
+    "damping_kn_s_m": 500,
+    "water_depth_m": 1000
+   },
+   "refused": "Input refused. members.4: z_bottom_m must be below still water (negative) and z_top_m above z_bottom_m. Heights are read upward from still water. Correct the inputs named above and call again."
+  },
+  {
+   "label": "member below the seabed",
+   "arguments": {
+    "members": [
+     {
+      "x_m": 0,
+      "y_m": -30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": 0,
+      "y_m": 30,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 72,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": 30,
+      "y_m": 0,
+      "z_bottom_m": -20,
+      "z_top_m": -12,
+      "length_m": 12,
+      "width_m": 48
+     },
+     {
+      "x_m": -30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": -30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": -30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     },
+     {
+      "x_m": 30,
+      "y_m": 30,
+      "z_bottom_m": -12,
+      "z_top_m": 16,
+      "length_m": 12,
+      "width_m": 12
+     }
+    ],
+    "mass_t": 30700.8,
+    "added_mass_t": 12000,
+    "damping_kn_s_m": 500,
+    "water_depth_m": 15
+   },
+   "refused": "Input refused. members.0: z_bottom_m lies below the seabed at -15 m. Check the member heights or water_depth_m. Received: water_depth_m 15 m."
+  }
+ ]
+}

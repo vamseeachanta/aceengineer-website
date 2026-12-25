@@ -4,10 +4,12 @@
  */
 const { createHandler, TOOLS } = require('../../mcp-server/server');
 const { runCheck, checkCase, compare } = require('../../scripts/mcp-live-check');
-const golden = require('./fixtures/mcp-golden.json');
+const golden = require('./fixtures/mcp-golden');
 
 function localCaller() {
-  const handle = createHandler({ env: {} });
+  // One call per reference case, all within the same minute: the per-client limit (300 a minute) must not refuse
+  // the cases after the 300th, so the limit is set to the number of cases.
+  const handle = createHandler({ env: {}, callsPerMinute: golden.cases.length });
   let id = 0;
   return async (name, args) => {
     id += 1;

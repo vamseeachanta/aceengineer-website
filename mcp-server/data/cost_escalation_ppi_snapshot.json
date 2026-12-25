@@ -1,0 +1,42 @@
+{
+  "components": [
+    "index_ppi_machinery",
+    "index_ppi_drilling"
+  ],
+  "coverage": {
+    "first_year": 1998,
+    "last_year": 2026
+  },
+  "csv": "cost_escalation_ppi_snapshot.csv",
+  "csv_sha256": "f9304ec3c04d5352466f004cfe19978f51c4f13302815aaf846d852720e7b0bf",
+  "derived_from": "data/modules/cost/curated/cost_component_timeseries.csv",
+  "licence": "US Government work, public domain",
+  "rows": 58,
+  "schema": "cost_escalation_ppi_snapshot.v1",
+  "series": [
+    {
+      "component": "index_ppi_machinery",
+      "publisher": "U.S. Bureau of Labor Statistics via FRED",
+      "retrieval_dates": [
+        "2026-12-18"
+      ],
+      "series_id": "PCU333132333132",
+      "title": "PPI by Industry: Oil and Gas Field Machinery and Equipment (NAICS 333132) (PCU333132333132)",
+      "unit": "index_dec_1980_eq_100",
+      "url": "https://fred.stlouisfed.org/series/PCU333132333132"
+    },
+    {
+      "component": "index_ppi_drilling",
+      "publisher": "U.S. Bureau of Labor Statistics via FRED",
+      "retrieval_dates": [
+        "2026-12-18"
+      ],
+      "series_id": "PCU213111213111",
+      "title": "PPI by Industry: Drilling Oil and Gas Wells (NAICS 213111) (PCU213111213111)",
+      "unit": "index_dec_1985_eq_100",
+      "url": "https://fred.stlouisfed.org/series/PCU213111213111"
+    }
+  ],
+  "tool": "cost_escalation_factor",
+  "tool_version": "1.0.0"
+}

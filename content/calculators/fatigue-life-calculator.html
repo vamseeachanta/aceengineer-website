@@ -158,7 +158,7 @@ rootPath: "../"
         }
     </style>
 </head>
-<body>
+<body class="theme-page">
 
     <include src="partials/nav.html"></include>
 
@@ -212,7 +212,7 @@ rootPath: "../"
 
                     <div class="form-group">
                         <label for="thickness">Plate Thickness (mm)</label>
-                        <input type="number" class="form-control" id="thickness" value="25" min="1" max="200" step="1">
+                        <input type="number" class="form-control" id="thickness" value="25" min="3" max="200" step="1">
                         <p class="help-block">Reference thickness t<sub>ref</sub> is 25 mm (32 mm for the T curve). Correction applied for t &gt; t<sub>ref</sub> with the class exponent k</p>
                     </div>
 
@@ -241,30 +241,37 @@ rootPath: "../"
                 <div class="result-box" id="resultBox">
                     <div class="result-label">Calculated Fatigue Life</div>
                     <div class="result-value" id="resultValue">--</div>
-                    <div id="resultUnit">cycles</div>
+                    <div id="resultUnit" data-empty="cycles">cycles</div>
                 </div>
 
-                <div id="additionalResults" style="margin-top: 20px; display: none;">
+                <div class="alert alert-warning" id="curveRangeWarning" role="alert" style="display: none;">
+                    <strong>Outside the S-N curve range:</strong> fewer than 10<sup>4</sup> cycles. The S-N curve covers
+                    10<sup>4</sup> cycles and more; the number above is the curve formula extended below that and is not
+                    established. Check that the input is a stress range (not an amplitude) in MPa. A real stress range this
+                    large needs a low-cycle fatigue method.
+                </div>
+
+                <div id="additionalResults" class="additional-results">
                     <h3 class="h-size-h4">Calculation Details</h3>
                     <table class="table table-bordered">
                         <tr>
-                            <td>Thickness Correction Factor</td>
-                            <td id="thicknessFactor">1.000</td>
+                            <th scope="row" class="row-label">Thickness Correction Factor</th>
+                            <td id="thicknessFactor" data-empty="--">1.000</td>
                         </tr>
                         <tr>
-                            <td>Environment Curve</td>
+                            <th scope="row" class="row-label">Environment Curve</th>
                             <td id="envFactor">In-air curve</td>
                         </tr>
                         <tr>
-                            <td>Corrected Stress Range</td>
-                            <td id="correctedStress">-- MPa</td>
+                            <th scope="row" class="row-label">Corrected Stress Range</th>
+                            <td id="correctedStress" data-empty="-- MPa">-- MPa</td>
                         </tr>
                         <tr>
-                            <td>S-N Curve Regime</td>
+                            <th scope="row" class="row-label">S-N Curve Regime</th>
                             <td id="curveRegime">--</td>
                         </tr>
                         <tr>
-                            <td>log(N)</td>
+                            <th scope="row" class="row-label">log(N)</th>
                             <td id="logN">--</td>
                         </tr>
                     </table>
@@ -284,7 +291,9 @@ rootPath: "../"
                     two-slope S-N curves of DNV-RP-C203: slope m1 changes to m2 = 5 at N = 10^7 cycles in air
                     and N = 10^6 cycles with cathodic protection. Free-corrosion curves are single slope, m = 3.
                     Below 10^5 cycles, air and cathodic-protection lives are capped at the B1 curve of the same environment.
+                    Below 10^4 cycles the curve is outside its range: the life is shown with a warning.
                 </div>
+                <p class="reference-note"><strong>Compared 20 December 2026</strong> with the MCP tool <code>sn_fatigue_life</code> and digitalmodel <code>weld_fatigue_quickcheck</code>. Above 10<sup>5</sup> cycles the three give the same life on both segments: each uses log a<sub>1</sub> at and above the knee stress and the table value of log a<sub>2</sub> below it (the tool since PRO-131, digitalmodel since digitalmodel #5456). Below 10<sup>4</sup> cycles, outside the range of the curve, the page and the tool both give the number from the curve formula with a warning; the tool gives no PASS (since PRO-141; it refused such a stress range before). They differ in two places. (1) Below 10<sup>5</sup> cycles this page caps the life at the B1 curve; the tool applies no cap and warns. (2) The tool has no T curve.</p>
             </div>
         </div>
 
@@ -393,9 +402,23 @@ rootPath: "../"
 
     <include src="partials/footer.html"></include>
 
+    <script src="{{ rootPath }}assets/js/calculator-inputs.js"></script>
     <script src="{{ rootPath }}assets/js/dnv-c203-sn-engine.js"></script>
     <script>
     var sessionCalculationCount = 0;
+    // Limits of the MCP tool sn_fatigue_life (stress_range_mpa greater than 0 and at most
+    // 1000 MPa; thickness_mm from 3 to 200 mm, with its unit hint for inches and metres).
+    var FATIGUE_INPUTS = [
+        { id: 'stressRange', label: 'Stress Range', unit: 'MPa', minExclusive: 0, max: 1000, hint: 'If it is in kPa, divide by 1000; if it is in psi, divide by 145.04.' },
+        { id: 'thickness', label: 'Plate Thickness', unit: 'mm', min: 3, max: 200, hint: 'A thickness in inches must be multiplied by 25.4 and in m by 1000.' }
+    ];
+    var FATIGUE_BOX = { boxId: 'fatigueInputRefusal', before: 'resultBox', specs: FATIGUE_INPUTS };
+    var FATIGUE_RESULTS = {
+        textIds: ['resultValue', 'resultUnit', 'thicknessFactor', 'correctedStress', 'curveRegime', 'logN'],
+        classIds: ['resultBox'],
+        hideIds: ['additionalResults', 'curveRangeWarning']
+    };
+    CalcInputs.watch(FATIGUE_INPUTS, function () { CalcInputs.clear(FATIGUE_RESULTS); });
 
     // DNV-RP-C203 curve parameters and life come from the shared engine
     // (assets/js/dnv-c203-sn-engine.js): DNV-RP-C203 (2011) Tables 2-1, 2-2, 2-3.
@@ -440,20 +463,18 @@ rootPath: "../"
     function calculateFatigue() {
         // Get inputs
         const curve = document.getElementById('snCurve').value;
-        const stressRange = parseFloat(document.getElementById('stressRange').value);
-        const thickness = parseFloat(document.getElementById('thickness').value);
         const environment = document.getElementById('environment').value;
 
-        // Validate inputs
-        if (isNaN(stressRange) || stressRange <= 0) {
-            alert('Please enter a valid stress range');
+        // Validate inputs: a refused input shows no result
+        const read = CalcInputs.read(FATIGUE_INPUTS);
+        if (read.errors.length) {
+            CalcInputs.clear(FATIGUE_RESULTS);
+            CalcInputs.refuse(read.errors, FATIGUE_BOX);
             return;
         }
-
-        if (isNaN(thickness) || thickness <= 0) {
-            alert('Please enter a valid thickness');
-            return;
-        }
+        CalcInputs.accept(FATIGUE_BOX);
+        const stressRange = read.values.stressRange;
+        const thickness = read.values.thickness;
 
         // Thickness correction, DNV-RP-C203 section 2.4.3: class-specific k,
         // t_ref = 25 mm (32 mm for the T curve), applied only for t > t_ref.
@@ -512,6 +533,9 @@ rootPath: "../"
         } else if (N > 1e7) {
             resultBox.classList.add('result-success');
         }
+
+        // Fewer than 1e4 cycles: the number is shown with a warning, as the MCP tool sn_fatigue_life does
+        document.getElementById('curveRangeWarning').style.display = r.below_curve_range ? 'block' : 'none';
 
         // Update additional results
         document.getElementById('additionalResults').style.display = 'block';

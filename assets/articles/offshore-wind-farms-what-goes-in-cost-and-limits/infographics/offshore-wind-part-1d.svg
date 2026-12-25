@@ -1,0 +1,50 @@
+<svg width="1200" height="1600" viewBox="0 0 480 640" role="img" aria-labelledby="i1d-t i1d-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="i1d-t">Offshore wind: the price turned</title>
+<desc id="i1d-d">World average cost to build fell from USD 5,518 per kW in 2010 to 2,852 in 2024, in 2024 dollars. But materials, labour and components rose 30% to 50% from 2021. UK auctions for fixed-bottom wind: none awarded in 2023; GBP 58.87 per MWh in 2024; GBP 65.45 in January 2026 for England and Wales, in 2012 prices, up 11.2%. In the US, eight projects cancelled their power contracts, new leasing stopped in January 2025 and five leases were paused in December 2025.</desc>
+<style>
+.c-bg{fill:#ffffff}.c-band{fill:#f5f8fa}.c-ink{fill:#111418}.c-mut{fill:#4a5560}.c-inv{fill:#ffffff}
+.b-in{fill:#f4f8fb;stroke:#9fb3c2;stroke-width:1.2}.b-navy{fill:#173f56}.b-track{fill:#e3e8ed}
+.b-hatch{fill:#ffffff;stroke:#173f56;stroke-width:1.6}
+.c-flow{stroke:#4a5560;stroke-width:2}.c-arrow{fill:#4a5560}
+</style><rect class="c-bg" width="480" height="640"/>
+<text class="c-ink" x="16" y="32" font-size="23" font-weight="700">Offshore wind: the price turned</text>
+<text class="c-mut" x="16" y="56" font-size="15.5">What happened to costs, auctions and US projects</text>
+<text class="c-ink" x="16" y="92" font-size="18" font-weight="700">1. Costs fell from 2010 to 2024</text>
+<text class="c-ink" x="16" y="122" font-size="17">2010</text>
+<rect class="b-navy" x="66" y="105" width="250.0" height="24" rx="2"/>
+<text class="c-ink" x="324" y="123" font-size="18" font-weight="700">5,518</text>
+<text class="c-ink" x="16" y="154" font-size="17">2024</text>
+<rect class="b-navy" x="66" y="137" width="129.2" height="24" rx="2"/>
+<text class="c-ink" x="203.213" y="155" font-size="18" font-weight="700">2,852</text>
+<text class="c-mut" x="16" y="186" font-size="15">World average to build, USD per kW (2024 money)</text>
+<line class="c-flow" x1="240" x2="240" y1="196" y2="214"/>
+<path class="c-arrow" d="M240,220 l-6,-9 h12 z"/>
+<rect class="b-navy" x="16" y="224" width="448.0" height="62" rx="4"/>
+<text class="c-inv" x="240" y="250" font-size="20" font-weight="700" text-anchor="middle">2. But inputs rose 30% to 50%</text>
+<text class="c-inv" x="240" y="274" font-size="16" text-anchor="middle">materials, labour and components since 2021</text>
+<line class="c-flow" x1="240" x2="240" y1="290" y2="308"/>
+<path class="c-arrow" d="M240,314 l-6,-9 h12 z"/>
+<text class="c-ink" x="16" y="338" font-size="18" font-weight="700">3. UK buyers had to pay more</text>
+<text class="c-ink" x="16" y="368" font-size="17">2023</text>
+<text class="c-ink" x="66" y="368" font-size="17" font-weight="700">no offshore wind awarded</text>
+<text class="c-ink" x="16" y="400" font-size="17">2024</text>
+<rect class="b-navy" x="66" y="383" width="224.9" height="24" rx="2"/>
+<text class="c-ink" x="298.866" y="401" font-size="18" font-weight="700">58.87</text>
+<text class="c-ink" x="16" y="432" font-size="17">2026</text>
+<rect class="b-navy" x="66" y="415" width="250.0" height="24" rx="2"/>
+<text class="c-ink" x="324" y="433" font-size="18" font-weight="700">65.45</text>
+<text class="c-mut" x="16" y="464" font-size="15">Auction price, GBP per MWh (2012 money), up 11%</text>
+<text class="c-ink" x="16" y="504" font-size="18" font-weight="700">4. US projects stopped or paused</text>
+<rect class="b-in" x="16" y="516" width="144.0" height="106" rx="4"/>
+<text class="c-ink" x="88" y="556" font-size="34" font-weight="700" text-anchor="middle">8</text>
+<text class="c-ink" x="88" y="584" font-size="16" text-anchor="middle">power contracts</text>
+<text class="c-ink" x="88" y="606" font-size="16" text-anchor="middle">cancelled</text>
+<rect class="b-in" x="168" y="516" width="144.0" height="106" rx="4"/>
+<text class="c-ink" x="240" y="556" font-size="34" font-weight="700" text-anchor="middle">5</text>
+<text class="c-ink" x="240" y="584" font-size="16" text-anchor="middle">leases paused,</text>
+<text class="c-ink" x="240" y="606" font-size="16" text-anchor="middle">Dec 2025</text>
+<rect class="b-in" x="320" y="516" width="144.0" height="106" rx="4"/>
+<text class="c-ink" x="392" y="556" font-size="34" font-weight="700" text-anchor="middle">No</text>
+<text class="c-ink" x="392" y="584" font-size="16" text-anchor="middle">new US leasing</text>
+<text class="c-ink" x="392" y="606" font-size="16" text-anchor="middle">since Jan 2025</text>
+</svg>

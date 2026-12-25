@@ -358,7 +358,7 @@ function verifyRelease(release) {
   return true;
 }
 
-function fsyncFile(file) { const fd = fs.openSync(file, 'r'); try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); } }
+function fsyncFile(file) { const fd = fs.openSync(file, 'r+'); try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); } }
 
 /**
  * Checks the release and its pinned sources against the limits the pointer declares.

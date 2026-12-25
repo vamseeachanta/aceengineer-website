@@ -1,0 +1,60 @@
+{
+ "tool": "snapback_energy",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.tug.towline.snapback_recoil_energy at 141aa9fad546739326081a121d16454ac96e5be7 (module SHA-256 2d486c1528b8d58c86281ce39e74c94a565063ac9b5000d0afb057f31cf16202). The energy comes from Python. The generator calculated the stretch as (load / MBL) x length x elongation and the ratio as load / MBL. Hand check of the first case: stretch 0.5 x 50 x 0.20 = 5 m, energy 0.5 x 980.665 kN x 5 m = 2451.66 kJ. The refusal of a load above the breaking load is a tool check.",
+ "cases": [
+  {
+   "label": "100 t load in a 50 m line, MBL 200 t, 20 percent",
+   "arguments": {
+    "line_load_t": 100,
+    "line_length_m": 50,
+    "line_mbl_t": 200,
+    "elongation_at_break_percent": 20
+   },
+   "outcome": {
+    "result": {
+     "stored_energy_kj": 2451.6625,
+     "line_stretch_m": 5,
+     "load_to_mbl_ratio": 0.5
+    },
+    "warnings": [
+     "A low value does not mean that a line is safe to stand near. Treat every loaded line as a snap-back hazard."
+    ],
+    "references": [
+     "Elastic energy of a linear spring, as implemented by digitalmodel snapback_recoil_energy"
+    ]
+   }
+  },
+  {
+   "label": "stiff line parting at its breaking load",
+   "arguments": {
+    "line_load_t": 120,
+    "line_length_m": 80,
+    "line_mbl_t": 120,
+    "elongation_at_break_percent": 3.5
+   },
+   "outcome": {
+    "result": {
+     "stored_energy_kj": 1647.5172000000002,
+     "line_stretch_m": 2.8,
+     "load_to_mbl_ratio": 1
+    },
+    "warnings": [
+     "A low value does not mean that a line is safe to stand near. Treat every loaded line as a snap-back hazard."
+    ],
+    "references": [
+     "Elastic energy of a linear spring, as implemented by digitalmodel snapback_recoil_energy"
+    ]
+   }
+  },
+  {
+   "label": "refused: load above the breaking load",
+   "arguments": {
+    "line_load_t": 210,
+    "line_length_m": 50,
+    "line_mbl_t": 200,
+    "elongation_at_break_percent": 20
+   },
+   "refused": "Input refused. line_load_t must be at most line_mbl_t. Received: line_load_t 210 tonnes-force; line_mbl_t 200 tonnes-force. Correct the inputs named above and call again."
+  }
+ ]
+}

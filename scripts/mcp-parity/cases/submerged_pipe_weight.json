@@ -1,0 +1,87 @@
+{
+ "tool": "submerged_pipe_weight",
+ "ported_from": [
+  "digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter"
+ ],
+ "outputs": {
+  "submerged_weight_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "empty, single coating",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "steel_density_kg_m3": 7850,
+    "coating_density_kg_m3": 2400,
+    "coating_thickness_m": 0.04,
+    "contents_density_kg_m3": 0,
+    "water_density_kg_m3": 1025
+   }
+  },
+  {
+   "label": "flooded with seawater, single coating",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "steel_density_kg_m3": 7850,
+    "coating_density_kg_m3": 2400,
+    "coating_thickness_m": 0.04,
+    "contents_density_kg_m3": 1025,
+    "water_density_kg_m3": 1025
+   }
+  },
+  {
+   "label": "operating with oil, single coating",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "steel_density_kg_m3": 7850,
+    "coating_density_kg_m3": 2400,
+    "coating_thickness_m": 0.04,
+    "contents_density_kg_m3": 800,
+    "water_density_kg_m3": 1025
+   }
+  },
+  {
+   "label": "bare pipe with oil",
+   "arguments": {
+    "outside_diameter_m": 0.32385,
+    "wall_thickness_m": 0.0127,
+    "steel_density_kg_m3": 7850,
+    "coating_density_kg_m3": 0,
+    "coating_thickness_m": 0,
+    "contents_density_kg_m3": 800,
+    "water_density_kg_m3": 1025
+   }
+  },
+  {
+   "label": "digitalmodel test_weight_geometry_and_reference_gravity",
+   "arguments": {
+    "outside_diameter_m": 0.5,
+    "wall_thickness_m": 0.02,
+    "steel_density_kg_m3": 7800,
+    "coating_density_kg_m3": 2400,
+    "coating_thickness_m": 0.05,
+    "contents_density_kg_m3": 800,
+    "water_density_kg_m3": 1000
+   }
+  },
+  {
+   "label": "buoyant empty pipe",
+   "arguments": {
+    "outside_diameter_m": 0.61,
+    "wall_thickness_m": 0.01,
+    "steel_density_kg_m3": 7850,
+    "coating_density_kg_m3": 900,
+    "coating_thickness_m": 0.003,
+    "contents_density_kg_m3": 0,
+    "water_density_kg_m3": 1025
+   }
+  }
+ ]
+}

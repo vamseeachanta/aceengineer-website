@@ -1,0 +1,42 @@
+[
+  {
+    "id": "spudcan_punch_through-1",
+    "question": "A jack-up spudcan of 12.1 m equivalent diameter and 114.7 m2 bearing area is preloaded to 35,600 kN on 4.9 m of sand (relative density 0.637, submerged unit weight 9.4 kN/m3) over clay with an undrained shear strength of 22.13 kPa at the interface, rising 0.93 kPa per metre (submerged unit weight 7.3 kN/m3). Using the Hu et al. (2015) sand-over-clay method, what is the peak sand reaction and is punch-through flagged?",
+    "tools": [
+      "spudcan_punch_through"
+    ],
+    "recorded": [
+      {
+        "name": "spudcan_punch_through",
+        "arguments": {
+          "spudcan_diameter_m": 12.1,
+          "spudcan_area_m2": 114.7,
+          "sand_thickness_m": 4.9,
+          "interface_su_kpa": 22.13,
+          "clay_gradient_kpa_m": 0.93,
+          "sand_weight_kn_m3": 9.4,
+          "clay_weight_kn_m3": 7.3,
+          "relative_density": 0.637,
+          "preload_kn": 35600
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "spudcan_punch_through.result.peak_load_kn",
+        "value": 46460.503,
+        "unit": "kN",
+        "tolerance": 0.01
+      },
+      {
+        "source": "spudcan_punch_through.result.interface_load_kn",
+        "value": 41651.824,
+        "unit": "kN",
+        "tolerance": 0.01
+      }
+    ],
+    "warning": [
+      "falls after the peak"
+    ]
+  }
+]

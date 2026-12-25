@@ -14,13 +14,7 @@ describe('ovality_collapse', () => {
       poisson_ratio: 'dimensionless', ovality_fraction: 'dimensionless',
     };
     expect(ovality.required).toEqual(Object.keys(ovalityUnits));
-    for (const [key, unit] of Object.entries(ovalityUnits)) expect(ovality.properties[key].description).toContain(`[${unit}]`);
-  });
-
-  test('the server instructions name the tool', () => {
-    const { json } = server().post({ jsonrpc: '2.0', id: 1, method: 'initialize',
-      params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } });
-    expect(json.result.instructions).toContain('unfactored collapse pressure with initial ovality');
+    for (const [key, unit] of Object.entries(ovalityUnits)) expect(ovality.properties[key].title).toContain(`[${unit}]`);
   });
 
   test('ovality_collapse solves the cubic root and falls back to the lower component at zero ovality', () => {

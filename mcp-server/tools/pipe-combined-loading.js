@@ -19,14 +19,14 @@ const inputSchema = {
     'internal_pressure_mpa', 'external_pressure_mpa', 'effective_tension_kn', 'load_condition',
   ],
   properties: {
-    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: 'Pipe outside diameter D [m]' },
-    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 'Wall thickness t [m], less than half the outside diameter' },
-    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'Specified minimum yield strength [MPa]' },
-    smts_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'Specified minimum tensile strength [MPa], at least SMYS' },
-    internal_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: 'Internal pressure Pi at the section [MPa], at least the external pressure' },
-    external_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: 'External hydrostatic pressure Po at the section [MPa]' },
-    effective_tension_kn: { type: 'number', minimum: -1000000, maximum: 1000000, description: 'Effective tension Teff [kN], static plus dynamic, positive in tension. This is not the pipe wall tension' },
-    load_condition: { enum: Object.keys(LIMITS), description: 'Load condition that sets the limit: operational 0.90, extreme 0.96, hydrotest 0.96' },
+    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: '[m]' },
+    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 't < D/2 [m]' },
+    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '[MPa]' },
+    smts_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '≥ SMYS [MPa]' },
+    internal_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: '≥ external [MPa]' },
+    external_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: '[MPa]' },
+    effective_tension_kn: { type: 'number', minimum: -1000000, maximum: 1000000, description: 'Static + dynamic, positive effective tension [kN]' },
+    load_condition: { enum: Object.keys(LIMITS), description: 'Operational 0.90, others 0.96' },
   },
 };
 
@@ -61,7 +61,7 @@ const unitChecks = [
   {
     field: 'effective_tension_kn', unit: 'kN', low: 0.1, high: 20000,
     basis: '0.1 kN is 10 kg-force and the largest pipelay tensioners hold about 2,000 t, 20,000 kN',
-    hint: 'A tension in N must be divided by 1000 and in MN multiplied by 1000.',
+    hint: 'A tension in N must be divided by 1000, in MN multiplied by 1000 and in tonnes-force multiplied by 9.81.',
   },
   {
     ordinary: 'effective_tension_kn at least 0.2 % of the yield tension where the same number in MN would fail the check',
@@ -140,13 +140,7 @@ function compute(args) {
 module.exports = {
   name: 'pipe_combined_loading',
   title: 'Pipe combined pressure and tension check (API RP 1111)',
-  description:
-    'Check one pipe section for combined net internal pressure and effective tension with API RP 1111 (2009) Section 4.3.1.2, Equation (8). '
-    + 'Returns the utilisation and PASS or FAIL against 0.90 for operational loads or 0.96 for extreme and hydrotest loads, with burst pressure in MPa '
-    + 'and yield tension in kN. Bending moment is not covered, because the equation has no bending term. Net external pressure is refused. '
-    + 'Supply diameter and wall thickness in m, SMYS, SMTS and pressures in MPa, effective tension in kN and the load '
-    + 'condition. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'API RP 1111 (2009) §4.3.1.2 Eq (8) net internal pressure (MPa) and effective tension (kN). No bending.',
   inputSchema,
   crossCheck,
   compute,
@@ -164,9 +158,6 @@ module.exports = {
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'API RP 1111 combined internal pressure and effective tension check',
-    },
     label: {
       text: 'combined pipe loads',
       intro: 'check a pipe for combined pressure and tension',

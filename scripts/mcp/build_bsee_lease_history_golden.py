@@ -64,17 +64,25 @@ def refusals(about):
     outside = (f"The records on file cover every lease on {about['coverage']['blocks']} blocks: those with a lease in force, or in BOEM's deepwater "
                "qualified field list, on the retrieval date. This does not mean that BOEM has no record")
     old = "A number without a letter is read as a G lease; find an old lease that has no letter by area and block"
+    check_lease = "Check the lease number, or look the lease up by area and block."
+    check_block = "Check the area code and block number."
     # label, arguments, text of the tool, whether the engine refuses the same call
     return [
-        ("block that BOEM does not list", {"area": "MC", "block": 9999}, f"block: not in the records on file for this area. {outside}", True),
-        ("lease that BOEM does not list", {"lease": "G99999"}, f"lease: not in the records on file. {outside}", True),
-        ("old lease that BOEM numbers without a letter", {"lease": "00026"}, f"lease: not in the records on file. {outside}. {old}", True),
-        ("lease at BOEM but outside the records on file", {"lease": "G08003"}, f"lease: not in the records on file. {outside}", False),
-        ("date that is not in the calendar", {"lease": "G36780", "as_of": "2023-02-30"}, "as_of is not a calendar date", True),
+        ("block that BOEM does not list", {"area": "MC", "block": 9999},
+         f"block: not in the records on file for this area. {outside}. {check_block} Received: block 9999.", True),
+        ("lease that BOEM does not list", {"lease": "G99999"}, f'lease: not in the records on file, received "G99999". {outside}. {check_lease}', True),
+        ("old lease that BOEM numbers without a letter", {"lease": "00026"},
+         f'lease: not in the records on file, received "00026". {outside}. {old}. {check_lease}', True),
+        ("lease at BOEM but outside the records on file", {"lease": "G08003"},
+         f'lease: not in the records on file, received "G08003". {outside}. {check_lease}', False),
+        ("date that is not in the calendar", {"lease": "G36780", "as_of": "2023-02-30"},
+         'as_of: "2023-02-30" is not a calendar date. Give a date that exists, as YYYY-MM-DD.', True),
         ("date after the retrieval", {"lease": "G36780", "as_of": "2026-12-20"},
-         f"as_of must not be after {retrieved}, the date on which the BOEM files were retrieved", True),
-        ("both a lease and a block", {"lease": "G36780", "area": "GC", "block": 407}, "lease: give either lease, or area with block, not both", True),
-        ("area without a block", {"area": "GC"}, "block: give either lease, or area with block", True),
+         f"as_of must not be after {retrieved}, the date on which the BOEM files were retrieved, received 2026-12-20. "
+         f"Give a date on or before {retrieved}, or leave as_of out.", True),
+        ("both a lease and a block", {"lease": "G36780", "area": "GC", "block": 407},
+         "lease: give either lease, or area with block, not both. Received: block 407.", True),
+        ("area without a block", {"area": "GC"}, "block: give either lease, or area with block.", True),
     ]
 
 

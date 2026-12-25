@@ -1,4 +1,4 @@
-# Exposure stages for the AceEngineer MCP server
+# Exposure stages for Deckhand
 
 The server opens to outside users in three stages. Stage 1 (internal, now) needs only the install kit in `docs/mcp/INSTALL.md` and the Vercel firewall rule. Stage 2 (invited engineers, January 2027) needs edge rate limits, usage logging without personal data, an optional API key header for a paid tier and a status line on the /mcp page. Stage 3 (public listing, after stage 2 has run cleanly) needs terms, a plugin icon and a licence, then the [vendor submission checks](SUBMISSION.md) and MCP Registry verification. Payment, prices and terms are owner decisions and are listed at the end.
 
@@ -10,13 +10,13 @@ The server opens to outside users in three stages. Stage 1 (internal, now) needs
 
 ## Current state (19 Dec 2026)
 
-- Read-only tools only (the count is the length of `tools/list`), no authentication, no outbound calls. Every tool declares `title`, `readOnlyHint: true` and `destructiveHint: false`.
+- Read-only tools only (the count is the length of `tools/list`), no authentication, no outbound calls. Every listed tool declares `readOnlyHint: true` and `openWorldHint: false`.
 - Rate limit: 300 anonymous POSTs per minute per IPv4 address or IPv6 /64, and 3,000 per minute per API key, counted in memory on each function instance. Counters reset when an instance starts and are not shared between instances or regions, so the limits are per instance, not global. See "Stage 2 access: built" below.
 - The edge rule recommended in `mcp-server/README.md` (Vercel WAF, 300 requests in 60 s per source IP on POST `/api/mcp`) is configured in the Vercel dashboard, not in this repository. Its status is not visible from here.
 - Optional API keys in `Authorization: Bearer <key>`, switched on by the `MCP_API_KEYS` environment variable. Until the owner sets it, every request is anonymous, as before.
 - Application log per tool call: tool name, tier, duration, success and status, plus a keyed daily hash of the client network. The input hash is returned to the caller and not logged. Vercel keeps its own request logs, which include the client IP.
 - The /mcp page has no status line.
-- The stage 3 package files include a draft icon and a proposed plugin licence. The revised bundles still need client checks.
+- The stage 3 package files include a draft icon and the MIT licence that the [terms page](https://www.aceengineer.com/mcp/terms/) publishes. The revised bundles still need client checks.
 
 ## Stage 2 access: built (19 Dec 2026)
 
@@ -102,15 +102,15 @@ Never log: IP address, user agent, tool arguments, results, input hash, request 
 
 ## Stage 3: public listing
 
-Use [SUBMISSION.md](SUBMISSION.md) for the package files, vendor checklists, reviewer cases and release notes. The owner approves the icon, plugin licence, support text and terms. Public listing waits for stage 2 and client tests.
+Use [SUBMISSION.md](SUBMISSION.md) for the package files, vendor checklists, reviewer cases and release notes. The terms, MIT licence and support address are published on the [terms page](https://www.aceengineer.com/mcp/terms/). The owner approves the icon. Public listing waits for stage 2 and client tests.
 
 | Directory | Package or entry | Owner action |
 |---|---|---|
-| Anthropic | Remote MCP connector and separate Claude Code bundle | Test each tool in MCP Inspector and a custom connector. Submit both from the same organization. |
+| Anthropic | Remote MCP connector and separate Claude Code bundle | Paid claude.ai plan. Test each tool in MCP Inspector and a custom connector. Submit both from the same organization ([submission guide](https://claude.com/docs/directory/publish)). |
 | OpenAI | One ChatGPT and Codex package | Verify the domain, provide the video and submit the reviewed ZIP. |
 | Google | Gemini extension and Antigravity plugin | Publish the small repository with its topic and release tag. Antigravity has a separate intake. |
-| MCP Registry | `server.json` with the Streamable HTTP URL | Verify `com.aceengineer/mcp` by DNS or HTTP before using `mcp-publisher`. See [remote servers](https://modelcontextprotocol.io/registry/remote-servers). |
-| Community lists | Server URL and README | Optional. Several index the MCP Registry automatically. |
+| MCP Registry (registry.modelcontextprotocol.io) | The root [server.json](../../server.json) describes the hosted Streamable HTTP endpoint. Keep its version in sync with `package.json`. | The name `io.github.vamseeachanta/deckhand` uses GitHub authentication as `vamseeachanta`. See [remote server ownership](https://modelcontextprotocol.io/registry/remote-servers). |
+| Community lists (Smithery, PulseMCP, Glama, mcp.so) | The URL and README | Optional. Several index the MCP Registry automatically. |
 
 ## Owner-only steps
 
@@ -123,8 +123,8 @@ These need the owner's accounts, money or signature. Nothing in this repository 
 | Payment provider account | Stage 2 paid tier | Choose a provider. A merchant-of-record provider (for example Paddle or Lemon Squeezy) handles sales tax and VAT; Stripe leaves tax registration with AceEngineer. Open the account and complete identity and bank checks |
 | Prices | Stage 2 paid tier | Free-tier limit, paid-tier limit, monthly price, annual price, trial or none |
 | Key issue and revocation | Stage 2 paid tier | Who issues keys after payment (manual at first or a payment webhook) and the refund rule |
-| Terms of use | Before the first invitation | Screening-only use, no warranty, limit of liability for engineering decisions, acceptable use, rate limits, data handling. Legal review recommended |
+| Terms of use | Before listing | Verify the [MIT licence and screening notice](https://www.aceengineer.com/mcp/terms/) after deployment |
 | Privacy text update | Stage 2 | State the logged fields, Vercel log retention and that billing data stays with the payment provider |
-| Support address | Stage 3 | An address that will be answered |
-| Directory submissions | Stage 3 | Submit from the owner's paid claude.ai account; add the DNS TXT record for the MCP Registry |
-| Icon artwork and licence choice | Stage 3 | Approve the icon and choose the licence for `plugins/aceengineer/` only |
+| Support address | Stage 3 | Confirm delivery to `support@aceengineer.com` |
+| Directory submissions | Stage 3 | Submit to the Anthropic directory and use GitHub authentication with `mcp-publisher` for the MCP Registry |
+| Icon artwork | Stage 3 | Approve the icon |

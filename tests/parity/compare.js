@@ -47,7 +47,8 @@ function callTool(handle, name, args) {
 // rows: one per compared output value. Each row has tool, label, path, node, python,
 // tol, diff (null when within tolerance) and knownDrift (issue reference or null).
 function runParity(fixture = loadToolDir(FIXTURE)) {
-  const handle = createHandler({ env: {} });
+  // The cases are one in-process run, not callers: the per-minute limit of anonymous calls (300) does not apply.
+  const handle = createHandler({ env: {}, callsPerMinute: 1000000 });
   const rows = [];
   const refused = [];
   for (const [tool, entry] of Object.entries(fixture.tools)) {

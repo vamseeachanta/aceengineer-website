@@ -242,7 +242,7 @@
     "base_year": 1997,
     "target_year": 2020
    },
-   "refused": "Input refused. base_year: must be at least 1998"
+   "refused": "Input refused. base_year: must be at least 1998, received 1997. Enter a value from 1998 to 2026."
   }
  ]
 }

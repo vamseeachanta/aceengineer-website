@@ -1,4 +1,5 @@
 {
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "aceengineer",
   "version": "1.0.0",
   "owner": {
@@ -9,14 +10,15 @@
   "plugins": [
     {
       "name": "aceengineer",
-      "description": "Read-only offshore, pipeline, mooring, fatigue, cost and production screening tools.",
-      "category": "engineering",
+      "displayName": "Deckhand",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/vamseeachanta/aceengineer-website.git",
         "path": "plugins/aceengineer",
         "ref": "main"
-      }
+      },
+      "description": "Deckhand provides read-only MCP tools for offshore, pipeline, mooring, fatigue, cost and production screening. Each result states its method, references and validity range. See https://www.aceengineer.com/mcp/ for the tool list.",
+      "category": "engineering"
     }
   ]
 }

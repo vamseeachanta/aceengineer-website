@@ -10,16 +10,25 @@ const root = path.resolve(__dirname, '..');
 const folder = 'plugins/aceengineer';
 const plugin = path.join(root, folder);
 const name = 'aceengineer';
-const displayName = 'AceEngineer';
-const author = { name: displayName, url: 'https://www.aceengineer.com/' };
+const displayName = registry.title; // Deckhand, as named on main (#503, #508).
+const author = { name: 'AceEngineer', url: 'https://www.aceengineer.com/' };
 const homepage = registry.websiteUrl;
 const repository = registry.repository.url;
 const { url } = registry.remotes[0];
 const identity = { name, version, description };
 const metadata = { ...identity, author, homepage, repository };
+const documentationUrl = homepage + '#add';
+const supportUrl = homepage + '#support';
 const privacyPolicyUrl = homepage + '#privacy';
-const supportUrl = author.url + 'contact.html';
-const termsOfServiceUrl = homepage + 'terms/'; // Proposed. Publish only after approval.
+const termsOfServiceUrl = homepage + 'terms/'; // Published by content/mcp/terms/index.html.
+// Client-specific descriptions published on main; the shared description is package.json.
+const scope = 'read-only offshore, pipeline, mooring, fatigue, cost and production screening';
+const see = 'See ' + homepage + ' for the tool list.';
+const claudeDescription = `${displayName} connects Claude Code to ${url} for ${scope}. `
+  + `Each result states its method, references and validity range. ${see}`;
+const marketplaceDescription = `${displayName} provides read-only MCP tools for ${scope.slice('read-only '.length)}. `
+  + `Each result states its method, references and validity range. ${see}`;
+const geminiDescription = `${displayName} provides ${scope}. ${see}`;
 const icon = '.claude-plugin/icon.png';
 const asset = 'assets/icon.png';
 const longDescription = description + ' Engineers can check sling loads, pipe expansion and weather windows. '
@@ -46,19 +55,21 @@ const files = {
   'server.json': { ...registry, version, description },
   '.claude-plugin/marketplace.json': {
     // Claude warns if the plugin entry repeats the version in .claude-plugin/plugin.json.
+    $schema: 'https://anthropic.com/claude-code/marketplace.schema.json',
     name, version, owner: author, description: 'AceEngineer plugins for Claude Code.',
-    plugins: [{ name, description, category: 'engineering',
-      source: { source: 'git-subdir', url: repository + '.git', path: folder, ref: 'main' } }],
+    plugins: [{ name, displayName,
+      source: { source: 'git-subdir', url: repository + '.git', path: folder, ref: 'main' },
+      description: marketplaceDescription, category: 'engineering' }],
   },
   'docs/mcp/connector.json': {
     name: displayName, slug: name, oneLiner: description, description: longDescription,
-    categories: ['Productivity'], documentationUrl: homepage, privacyPolicyUrl,
+    categories: ['Productivity'], documentationUrl, privacyPolicyUrl,
     supportContact: 'support@aceengineer.com', icon: folder + '/' + icon, url,
   },
   [folder + '/.claude-plugin/plugin.json']: {
-    ...metadata, displayName, icon: './' + icon, documentationUrl: homepage,
-    supportUrl, privacyPolicyUrl, termsOfServiceUrl,
+    name, displayName, version, description: claudeDescription, author, homepage, repository,
     keywords: ['engineering', 'offshore', 'fatigue', 'cathodic-protection', 'decline-curve', 'bsee', 'mcp'],
+    documentationUrl, supportUrl, termsOfServiceUrl, privacyPolicyUrl, icon: './' + icon,
   },
   [folder + '/.mcp.json']: servers({ type: 'http', url }),
   [folder + '/plugin.json']: {
@@ -66,7 +77,7 @@ const files = {
   },
   [folder + '/mcp.json']: { $schema: schema + 'mcp.schema.json', ...servers({ type: 'streamable-http', ...remote }) },
   [folder + '/.codex-plugin/plugin.json']: { ...metadata, mcpServers: './.mcp.json', interface: listing },
-  [folder + '/gemini-extension.json']: { ...identity, ...servers({ httpUrl: url }) },
+  [folder + '/gemini-extension.json']: { name, version, description: geminiDescription, ...servers({ httpUrl: url }) },
   [folder + '/.antigravity-plugin/plugin.json']: {
     $schema: 'https://antigravity.google/schemas/v1/plugin.json', ...metadata,
     displayName, logo: asset, suggestedPrompts: prompts,
@@ -108,6 +119,8 @@ function pack(out) {
   // Older Codex reads .mcp.json. Claude uses the same filename with a different transport key.
   write(out, 'openai/.mcp.json', json(servers(remote)));
 }
+
+module.exports = { generated: [...Object.keys(files), folder + '/' + asset] };
 
 if (require.main === module) {
   const [arg, extra] = process.argv.slice(2);

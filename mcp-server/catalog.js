@@ -7,7 +7,6 @@
 //
 //   catalog: {
 //     order: 20,                        // position in tools/list; omit to sort after the ordered tools by name
-//     instructions: { rank, text },     // phrase in the server instructions
 //     label: { rank, text, intro },     // short label (page description) and intro phrase on /mcp/
 //     page: { rank, summary, basis, example },  // /mcp/ tool table and example prompt (HTML)
 //   }
@@ -62,11 +61,6 @@ function ranked(tools, key) {
   return tools.filter(t => t.catalog && t.catalog[key]).sort(byRank(t => t.catalog[key].rank));
 }
 
-/** Tool phrases for the server instructions, in rank order. */
-function instructionPhrases(tools) {
-  return ranked(tools, 'instructions').map(t => t.catalog.instructions.text);
-}
-
 /** Values the /mcp/ page reads as {{ mcp.* }} in content/mcp/index.html. */
 function pageLocals(tools) {
   const labels = ranked(tools, 'label');
@@ -89,7 +83,6 @@ function catalogProblems(tools) {
   for (const t of tools) {
     const c = t.catalog || {};
     const need = [
-      ['catalog.instructions.text', c.instructions && c.instructions.text],
       ['catalog.label.text', c.label && c.label.text],
       ['catalog.page.summary', c.page && c.page.summary],
       ['catalog.page.basis', c.page && c.page.basis],
@@ -102,4 +95,4 @@ function catalogProblems(tools) {
   return problems;
 }
 
-module.exports = { loadTools, joinList, numberWord, instructionPhrases, pageLocals, catalogProblems };
+module.exports = { loadTools, joinList, numberWord, pageLocals, catalogProblems };

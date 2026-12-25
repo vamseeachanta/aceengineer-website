@@ -1,7 +1,7 @@
 {
   "name": "aceengineer",
   "version": "1.0.0",
-  "description": "Read-only offshore, pipeline, mooring, fatigue, cost and production screening tools.",
+  "description": "Read-only offshore, pipeline, mooring, fatigue, cost and production screening with sources.",
   "author": {
     "name": "AceEngineer",
     "url": "https://www.aceengineer.com/"
@@ -10,16 +10,16 @@
   "repository": "https://github.com/vamseeachanta/aceengineer-website",
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "AceEngineer",
+    "displayName": "Deckhand",
     "shortDescription": "Offshore and pipeline checks",
-    "longDescription": "Read-only offshore, pipeline, mooring, fatigue, cost and production screening tools. Engineers can check sling loads, pipe expansion and weather windows. Each result includes the method, references, assumptions and limits. Use public inputs. Verify screening results with a qualified engineer before use.",
+    "longDescription": "Read-only offshore, pipeline, mooring, fatigue, cost and production screening with sources. Engineers can check sling loads, pipe expansion and weather windows. Each result includes the method, references, assumptions and limits. Use public inputs. Verify screening results with a qualified engineer before use.",
     "developerName": "AceEngineer",
     "category": "Productivity",
     "capabilities": [
       "Read"
     ],
     "websiteURL": "https://www.aceengineer.com/mcp/",
-    "supportURL": "https://www.aceengineer.com/contact.html",
+    "supportURL": "https://www.aceengineer.com/mcp/#support",
     "privacyPolicyURL": "https://www.aceengineer.com/mcp/#privacy",
     "termsOfServiceURL": "https://www.aceengineer.com/mcp/terms/",
     "defaultPrompt": [

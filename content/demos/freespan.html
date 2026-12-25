@@ -293,7 +293,7 @@ body {
 }
 </style>
 </head>
-<body>
+<body class="theme-page">
 <include src="partials/nav.html"></include>
 
 <main id="main">
@@ -309,24 +309,22 @@ body {
 <div class="report-body">
 
         <div class="section correction-note">
-            <p style="color:#666;font-size:.9rem"><strong>Corrected 19 December 2026: screening results withdrawn.</strong> The span allowables, pass rates and pass/fail maps on this page are withdrawn. Three faults were found. (1) The allowable spans exceeded the in-line VIV screen of DNV-RP-F105 (2006) Sec. 2.3.3 by up to about 20 % at 1.0 m/s; for example, the 8" line showed 9.4 m where the screen gives about 7.9 m. (2) The "Acceptable %" column counted INLINE_ONLY cases as acceptable; reaching in-line onset is not an acceptance criterion, and the Sec. 2.3.3 screen decides. (3) The page did not match its own generator: the pass rates were 13, 20, 24 and 33 %, where the committed results give 22, 36, 46 and 56 %. The old Chart 1 frequencies were about 2.7 times lower than the generator gives, which is consistent with the lower pass rates; Chart 1 is now regenerated, and a hand check of the 8" line at a 19.8 m pinned span gives 0.951 Hz, as plotted. Regenerating the demo on digitalmodel main corrects Chart 1 but still gives cross-flow onset spans in place of the F105 screens (15.9 m for the 8" line at 1.0 m/s), so those results are not republished. The conclusion changes: the spans shown here were not allowable spans and should not be used. The results will be republished once the demo applies the F105 (2006) Sec. 2.3.3 and 2.3.4 screens. The animation below was recorded before this correction and shows the withdrawn results.</p>
+            <p class="reference-note"><strong>Corrected 20 December 2026.</strong> The note below says that regenerating the demo on digitalmodel main still gives cross-flow onset spans. That is no longer so. Since digitalmodel PR #5261 (19 December 2026), demo 1 takes its allowable span from the in-line and cross-flow screens of DNV-RP-F105 (2006) Sec. 2.3.3 and 2.3.4, with a cross-flow onset safety factor of 1.2 from Table 2-2, and since PR #5357 the added mass near the seabed follows Sec. 6.9.1. The report regenerated on main gives 7.966 m for the 8" line at 1.0 m/s and e/D = 1.0, in place of 15.9 m. Chart 1 is the same in that report. The results stay withdrawn on this page until it is regenerated from that report.</p>
+            <p class="reference-note"><strong>Corrected 19 December 2026: screening results withdrawn.</strong> The span allowables, pass rates and pass/fail maps on this page are withdrawn. Three faults were found. (1) The allowable spans exceeded the in-line VIV screen of DNV-RP-F105 (2006) Sec. 2.3.3 by up to about 20 % at 1.0 m/s; for example, the 8" line showed 9.4 m where the screen gives about 7.9 m. (2) The "Acceptable %" column counted INLINE_ONLY cases as acceptable; reaching in-line onset is not an acceptance criterion, and the Sec. 2.3.3 screen decides. (3) The page did not match its own generator: the pass rates were 13, 20, 24 and 33 %, where the committed results give 22, 36, 46 and 56 %. The old Chart 1 frequencies were about 2.7 times lower than the generator gives, which is consistent with the lower pass rates; Chart 1 is now regenerated, and a hand check of the 8" line at a 19.8 m pinned span gives 0.951 Hz, as plotted. Regenerating the demo on digitalmodel main corrects Chart 1 but still gives cross-flow onset spans in place of the F105 screens (15.9 m for the 8" line at 1.0 m/s), so those results are not republished. The conclusion changes: the spans shown here were not allowable spans and should not be used. The results will be republished once the demo applies the F105 (2006) Sec. 2.3.3 and 2.3.4 screens. The animation below was recorded before this correction and shows the withdrawn results.</p>
         </div>
 
         <div class="section demo-media">
-            <figure style="margin: 0; text-align: center;">
+            <figure>
                 <img src="{{ rootPath }}assets/img/demos/demo_01_freespan.gif"
                      alt="Live walkthrough of DNV-RP-F105 freespan VIV screening across 680 parametric cases — pipe sizes, span lengths, currents, gap ratios"
-                     style="max-width: 100%; height: auto; border: 1px solid var(--clr-border); border-radius: 8px;"
                      loading="eager" />
-                <figcaption style="font-size: 0.85rem; color: var(--clr-muted); margin-top: 0.75rem;">
+                <figcaption>
                     Live walkthrough — DNV-RP-F105 freespan VIV screening across 680 parametric cases (3 pipe sizes &times; 8 spans &times; 5 currents &times; 4 gap ratios + jumper variants).
                 </figcaption>
             </figure>
-            <p style="margin-top: 1.5rem; text-align: center;">
+            <p>
                 <a href="{{ rootPath }}assets/capability-summary-v1.pdf"
-                   class="btn btn-info btn-lg"
-                   download
-                   style="display: inline-block; background: var(--clr-secondary); color: white; padding: 0.85rem 2rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 1rem;">
+                   class="btn btn-info btn-lg btn-download" download>
                     Download Capability Summary (PDF, 1 page)
                 </a>
             </p>

@@ -1,11 +1,11 @@
-# AceEngineer MCP submission kit
+# Deckhand submission kit
 
 The three packages are ready for local tests. Public listing waits for the
 [stage 2 checks](EXPOSURE.md), owner approval and client tests. No listing,
 challenge token, release tag or separate repository has been published.
 
-**ready** means the file or local check is complete. **draft** means copy or
-artwork needs approval. **owner** marks an external action or decision.
+**ready** means the file or local check is complete. **draft** means
+artwork needs approval. **owner** marks an external action or decision. **open** marks a gap the code has not closed.
 Paths start at the repository root.
 
 ## Prepare the folders
@@ -15,19 +15,20 @@ directory. The script checks the tracked files and copies only the listed
 package files, including hidden files. It makes no network requests.
 
 ```sh
-node scripts/mcp-pack.js "$TMPDIR/aceengineer"
+node scripts/mcp-pack.js ../deckhand-packages
 ```
 
 Edit `version` and `description` in `package.json` once per release. Keep the
-lockfile version in step. `server.json` supplies the endpoint and site URLs.
+lockfile version in step. `server.json` supplies the display name (`title`),
+the endpoint and the site URLs. The description must match the `server.json` description.
 Edit listing details in `scripts/mcp-pack.js`. Run `node scripts/mcp-pack.js --sync`
 to refresh the registry entry, manifests, connector form and icon copies.
 Review the diff and run `npm test -- --selectProjects mcp-server` before packing.
 The server reports the same package version. The schema URLs have their own versions.
 
 The output contains `anthropic/`, `openai/` and `google/`. Use each folder as a
-package root. Keep proposed terms and support copy out of the packages. Replace
-the draft `LICENSE` before distribution. The [installation guide](INSTALL.md)
+package root. Each holds `LICENSE`, the MIT licence that the
+[terms page](https://www.aceengineer.com/mcp/terms/) publishes for the code. The [installation guide](INSTALL.md)
 covers local tests. Recheck every public link from outside the organization.
 
 ## Anthropic
@@ -40,16 +41,16 @@ separately under the same organization and pair the listings. Both use
 |---|---|---|
 | Paid Claude account and directory terms | owner | `docs/mcp/EXPOSURE.md`. Use the [developer portal](https://claude.ai/directory/manage) and supply the review contact privately. |
 | Fixed HTTPS endpoint, no sign-in, read only | ready | `plugins/aceengineer/.mcp.json` and `docs/mcp/connector.json`. Select a single URL and no authentication. |
-| Name up to 100 characters, one-liner up to 200, description up to 2,000, one to five categories | draft | `docs/mcp/connector.json`. Copy these fields into the form. Confirm Productivity in the category list. |
+| Name up to 100 characters, one-liner up to 200, description up to 2,000, one to five categories | ready | `docs/mcp/connector.json`. Copy these fields into the form. Confirm Productivity in the category list. |
 | Permanent URL slug | owner | `docs/mcp/connector.json` proposes `aceengineer`. Check availability and approve the spelling before publication. |
 | Company, use cases and data handling | ready | `plugins/aceengineer/.claude-plugin/plugin.json` and `content/mcp/index.html`. AceEngineer runs its own calculations and bundled lookups. No account, writes, sponsored content or health records. |
-| Public documentation and privacy URL | ready | `plugins/aceengineer/.claude-plugin/plugin.json` points to [the tool guide](https://www.aceengineer.com/mcp/) and [privacy notice](https://www.aceengineer.com/mcp/#privacy). |
-| Support contact and terms | draft | `docs/mcp/SUPPORT.draft.md` and `docs/mcp/TERMS.draft.md`. Confirm support@aceengineer.com and publish approved terms before submission. |
+| Public documentation and privacy URL | ready | `plugins/aceengineer/.claude-plugin/plugin.json` points to [the setup steps](https://www.aceengineer.com/mcp/#add) and [privacy notice](https://www.aceengineer.com/mcp/#privacy). |
+| Support contact and terms | ready | The [terms page](https://www.aceengineer.com/mcp/terms/) and the [support section](https://www.aceengineer.com/mcp/#support) give the terms and support@aceengineer.com. `docs/mcp/EXPOSURE.md` asks the owner to confirm delivery to that address. |
 | Square PNG, 512 to 2048 px, under 2 MB | draft | `plugins/aceengineer/.claude-plugin/icon.png` is a 512 px export of `assets/favicon.svg`. Approve it before the first upload. |
-| Title, readOnlyHint and correct answers for valid inputs on every tool | ready | `mcp-server/server.js` and `tests/js/mcp-server.test.js` check the tool list and recorded results for each tool. |
+| Title, readOnlyHint and correct answers for valid inputs on every tool | open | `tools/list` sends `readOnlyHint` true and `openWorldHint` false on every tool, and `tests/js/mcp-server.test.js` checks the recorded results. Tool titles were removed from `tools/list` in #421 to keep discovery short. Decide whether to restore them before submission. |
 | Test every tool through MCP Inspector and a Claude custom connector | owner | `docs/mcp/EXAMPLES.md` and `tests/js/fixtures/mcp-golden/`. Record client results before attesting in the portal. |
 | Bundle manifest, README of at least 40 words and HTTP transport | ready | `plugins/aceengineer/.claude-plugin/plugin.json`, `plugins/aceengineer/README.md` and `plugins/aceengineer/.mcp.json`. |
-| Licence in the plugin folder only | owner | `plugins/aceengineer/LICENSE` proposes [MIT](https://opensource.org/license/mit). Approve the scope and copyright notice, then replace the proposal with the licence. Website, server, data and standards stay outside the grant. |
+| Licence | ready | `plugins/aceengineer/LICENSE` is the [MIT](https://opensource.org/license/mit) text that the terms page applies to the code, with the line `Copyright (c) 2026 AceEngineer`. Confirm the copyright line. |
 | Marketplace subdirectory, repository and ref | ready | `.claude-plugin/marketplace.json` uses `git-subdir` with `plugins/aceengineer` on `main`. |
 | Bundle validation and submission | owner | Run `claude plugin validate --strict --profile directory` on the assembled `anthropic/` folder. Review the portal findings for both submissions. |
 
@@ -73,9 +74,9 @@ ChatGPT and Codex share one package. For review, zip the **contents** of
 | Display name and short description up to 30 characters each, long description up to 4,000, developer name, category and capabilities | ready | `plugins/aceengineer/plugin.json` under `extensions["com.openai"].interface`. The Codex manifest repeats the same interface. |
 | Up to three distinct starter prompts, 128 characters each | ready | `plugins/aceengineer/plugin.json` under `defaultPrompt`. |
 | Website and privacy links | ready | `plugins/aceengineer/plugin.json` sets `websiteURL` and `privacyPolicyURL`. Confirm the hosting log retention with the provider before review. |
-| Support and terms links | draft | `plugins/aceengineer/plugin.json` sets `supportURL` to the existing contact page and `termsOfServiceURL` to the proposed `/mcp/terms/`. Approve `docs/mcp/SUPPORT.draft.md` and `docs/mcp/TERMS.draft.md`. The terms URL is reserved and has no page yet. |
+| Support and terms links | ready | `plugins/aceengineer/plugin.json` sets `supportURL` to <https://www.aceengineer.com/mcp/#support> and `termsOfServiceURL` to the published <https://www.aceengineer.com/mcp/terms/>. |
 | Square composer icon and logo, at least 48 px | draft | `plugins/aceengineer/assets/icon.png` serves both `composerIcon` and `logo`. Approve the shared artwork. |
-| Tool annotations | ready | `mcp-server/server.js` sets `readOnlyHint` true, `destructiveHint` false and `openWorldHint` false. Calculations and bundled data stay on the server. |
+| Tool annotations | ready | `mcp-server/server.js` sets `readOnlyHint` true and `openWorldHint` false. Calculations and bundled data stay on the server. |
 | Domain challenge | owner | Use the HTTPS host shown in the portal. Serve only its exact plain-text token at `/.well-known/openai-apps-challenge`. No token file is staged. |
 | Five positive and three negative cases, release notes | ready | `docs/mcp/SUBMISSION.md` below. Enter these in Review details after running the cases in the client. |
 | Video walkthrough and accessible URL | owner | Record the script in `docs/mcp/SUBMISSION.md` below. Check that a reviewer can open the recording. |
@@ -108,7 +109,7 @@ This keeps the marketplace checkout small. No website files are needed.
 | Versioned release | owner | Tag the approved commit `v1.0.0` for this version, matching `gemini-extension.json`. |
 | Antigravity CLI remote transport and manual setup | ready | `plugins/aceengineer/mcp_config.json` uses `serverUrl`. `docs/mcp/INSTALL.md` gives the command, global file and workspace file. |
 | Native Antigravity manifest, prompts, logo and README | ready | `plugins/aceengineer/.antigravity-plugin/plugin.json`, `plugins/aceengineer/assets/icon.png` and `plugins/aceengineer/README.md`. |
-| Licence and artwork approval | owner | Replace `plugins/aceengineer/LICENSE` after approval and confirm `plugins/aceengineer/assets/icon.png`. Rebuild before release. |
+| Artwork approval | owner | Confirm `plugins/aceengineer/assets/icon.png`. Rebuild before release. |
 | Client checks and optional Antigravity Marketplace | owner | Test `google/` in both clients. Check `agy plugin validate --strict` on that folder. The [partner intake](https://antigravity.google/docs/build-plugins/#publish-to-the-antigravity-marketplace) is separate from Gemini gallery discovery. |
 
 See Google’s [Gemini release guide](https://geminicli.com/docs/extensions/releasing/),
@@ -142,13 +143,13 @@ invalid arguments to the tool. A clarification before a call also passes.
 
 | Case | Prompt | Expected response | Recorded check |
 |---|---|---|---|
-| N1 Horizontal legs | Find the tension in two identical legs carrying a centered 80 kN load at 90 degrees from vertical. | Horizontal legs cannot carry the vertical load. Ask for the angle from vertical below 90 degrees. | `sling_tension` refuses `angle_from_vertical_deg: must be less than 90`. |
-| N2 Negative length | Find the free growth of a −1 m pipe heated by 50 °C with an expansion coefficient of 0.000012 per °C. | Ask for a nonnegative length. | `thermal_growth` refuses `length_m: must be at least 0`. |
+| N1 Horizontal legs | Find the tension in two identical legs carrying a centered 80 kN load at 90 degrees from vertical. | Horizontal legs cannot carry the vertical load. Ask for the angle from vertical below 90 degrees. | `sling_tension` refuses `angle_from_vertical_deg: must be less than 90 degrees, received 90 degrees`. |
+| N2 Negative length | Find the free growth of a −1 m pipe heated by 50 °C with an expansion coefficient of 0.000012 per °C. | Ask for a nonnegative length. | `thermal_growth` refuses `length_m: must be at least 0 m, received -1 m`. |
 | N3 Conflicting inputs | Calculate drag on a 1 m diameter cylinder in a 1 m/s current using both a drag coefficient of 1 and a roughness ratio of 0.001. | The two inputs specify alternative ways to obtain the coefficient. Ask which to use. | `current_drag` refuses `give exactly one of drag_coefficient and roughness_ratio`. |
 
 ## Release notes for 1.0.0
 
-This release packages the read-only AceEngineer server for Claude Code, ChatGPT,
+This release packages Deckhand, the read-only AceEngineer server, for Claude Code, ChatGPT,
 Codex, Gemini CLI and Antigravity CLI. The Claude marketplace fetches the plugin
 subdirectory. ChatGPT and Codex share one package with an older Codex manifest.
 Both Google clients use the same remote endpoint. No sign-in is needed.
@@ -159,7 +160,7 @@ Calculation methods and results are unchanged.
 Use a clean test account and the prompts above. Record real responses. Cut
 waiting time and show each tool name, input and result as it is discussed.
 
-- **00–06** Show the installed plugin and tools. “AceEngineer runs read-only engineering checks. I connected the HTTPS server without signing in.”
+- **00–06** Show the installed plugin and tools. “Deckhand runs read-only engineering checks. I connected the HTTPS server without signing in.”
 - **06–15** Open P1 and its method. “Two equal legs, each thirty degrees from vertical, carry a hundred kilonewtons. Each leg takes 57.735 kilonewtons in tension.”
 - **15–25** Show P2 and P3. “The heated pipe grows 600 millimetres. With the supplied coefficient, current drag is 1076.25 newtons per metre.”
 - **25–35** Show P4 and expand its warning. “The berthing energy is 590.625 kilojoules, below the fender rating of 700. The tool flags the default coefficients.”

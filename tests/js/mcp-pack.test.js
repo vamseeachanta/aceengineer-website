@@ -50,7 +50,9 @@ test('only the selected files ship, and a second run cannot mix releases', () =>
       .filter(f => fs.statSync(path.join(dir, f)).isFile()).map(f => f.split(path.sep).join('/'));
     expect(actual.sort()).toEqual([...files, 'README.md', 'LICENSE'].sort());
     const licence = read(vendor + '/LICENSE');
-    expect(licence).toMatch(/\S/);
+    expect(licence).toMatch(/^MIT License\n\nCopyright \(c\) \d{4} AceEngineer\n/);
+    expect(licence).toContain('Permission is hereby granted, free of charge');
+    expect(licence).toContain('https://www.aceengineer.com/mcp/terms/');
     expect(licence).toBe(fs.readFileSync(path.join(root, 'plugins/aceengineer/LICENSE'), 'utf8'));
   }
   expect(pack).toThrow(/EEXIST/);
@@ -61,14 +63,19 @@ test('manifests, marketplace and registry share the package version and descript
   text(description, 100);
   expect(registry).toMatchObject({ version, description });
   expect(marketplace.version).toBe(version);
-  expect(marketplace.plugins[0]).toMatchObject({ name: 'aceengineer', description });
+  expect(marketplace.plugins[0]).toMatchObject({ name: 'aceengineer', displayName: registry.title });
   expect(marketplace.plugins[0]).not.toHaveProperty('version');
   const manifests = [
-    json('anthropic/.claude-plugin/plugin.json'),
-    json('openai/plugin.json'), json('openai/.codex-plugin/plugin.json'),
-    json('google/gemini-extension.json'), json('google/.antigravity-plugin/plugin.json'),
+    json('openai/plugin.json'), json('openai/.codex-plugin/plugin.json'), json('google/.antigravity-plugin/plugin.json'),
   ];
   for (const manifest of manifests) expect(manifest).toMatchObject({ name: 'aceengineer', version, description });
+  // Claude, its marketplace and Gemini keep the client-specific text published on main.
+  for (const manifest of [json('anthropic/.claude-plugin/plugin.json'), json('google/gemini-extension.json'), marketplace.plugins[0]]) {
+    expect(manifest.description).toMatch(new RegExp('^' + registry.title + ' .*read-only.*screening.*See ' + registry.websiteUrl));
+  }
+  for (const manifest of [json('anthropic/.claude-plugin/plugin.json'), json('google/gemini-extension.json')]) {
+    expect(manifest).toMatchObject({ name: 'aceengineer', version });
+  }
 });
 
 test('the connector form and Claude bundle have listing text, links, contact, icon and transport', () => {
@@ -84,7 +91,8 @@ test('the connector form and Claude bundle have listing text, links, contact, ic
   const plugin = json('anthropic/.claude-plugin/plugin.json');
   expect(plugin.displayName).toBe(connector.name);
   expect(plugin.author.name).toBe('AceEngineer');
-  expect(connector.documentationUrl).toBe(registry.websiteUrl);
+  expect(connector.documentationUrl).toBe(registry.websiteUrl + '#add');
+  expect(plugin.supportUrl).toBe(registry.websiteUrl + '#support');
   expect(plugin.documentationUrl).toBe(connector.documentationUrl);
   expect(plugin.privacyPolicyUrl).toBe(connector.privacyPolicyUrl);
   expect(plugin.icon).toBe('./.claude-plugin/icon.png');
@@ -118,7 +126,7 @@ test('portable and older Codex manifests use the same listing and anonymous serv
   expect(listing.capabilities).toEqual(['Read']);
   const claude = json('anthropic/.claude-plugin/plugin.json');
   for (const [field, url] of Object.entries({
-    websiteURL: claude.documentationUrl, supportURL: claude.supportUrl,
+    websiteURL: claude.homepage, supportURL: claude.supportUrl,
     privacyPolicyURL: claude.privacyPolicyUrl, termsOfServiceURL: claude.termsOfServiceUrl,
   })) {
     expect(listing[field]).toBe(url);
@@ -144,8 +152,11 @@ test('the Google root supports both Gemini and native Antigravity configuration'
   expect(json('google/gemini-extension.json').mcpServers).toEqual({ aceengineer: { httpUrl: ENDPOINT } });
   expect(json('google/mcp_config.json')).toEqual({ mcpServers: { aceengineer: { serverUrl: ENDPOINT } } });
   const agy = json('google/.antigravity-plugin/plugin.json');
+  const listing = json('openai/plugin.json').extensions['com.openai'].interface;
   expect(agy.$schema).toBe('https://antigravity.google/schemas/v1/plugin.json');
-  expect(agy.displayName).toBe('AceEngineer');
+  expect(agy.displayName).toBe(registry.title);
+  expect(listing.displayName).toBe(registry.title);
+  expect(connector.name).toBe(registry.title);
   expect(agy.author.name).toBe('AceEngineer');
   expect(agy.suggestedPrompts).toEqual(json('openai/plugin.json').extensions['com.openai'].interface.defaultPrompt);
   png('google/' + agy.logo, 48, 4096, 5 * 1024 * 1024);
@@ -184,4 +195,12 @@ test.each([
     const reason = row.match(/refuses `([^`]+)`/)[1];
     expect(example.refused).toContain(reason);
   }
+});
+
+test('every generated file is checked out with LF endings, so the stale check holds on Windows', () => {
+  const { generated } = require('../../scripts/mcp-pack.js');
+  const text = generated.filter(file => file.endsWith('.json'));
+  expect(text.length).toBe(generated.length - 1);
+  const attrs = execFileSync('git', ['check-attr', 'eol', '--', ...text], { cwd: root, encoding: 'utf8' });
+  for (const file of text) expect(attrs).toContain(file + ': eol: lf');
 });

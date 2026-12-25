@@ -71,7 +71,7 @@
    "arguments": {
     "continuous_bollard_pull_t": 60
    },
-   "refused": "Input refused. towing_area: field required"
+   "refused": "Input refused. towing_area: field required, not given. Add it as one of \"benign\", \"other\"."
   }
  ]
 }

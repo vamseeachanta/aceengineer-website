@@ -283,7 +283,7 @@
     "smys_mpa": 448.16,
     "smts_mpa": 530.9
    },
-   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m"
+   "refused": "Input refused. outside_diameter_m must exceed twice wall_thickness_m. Received: outside_diameter_m 0.0625 m; wall_thickness_m 0.03125 m. Correct the inputs named above and call again."
   },
   {
    "label": "refused: design factor without pressure",
@@ -294,7 +294,7 @@
     "smts_mpa": 530.9,
     "burst_design_factor": 0.9
    },
-   "refused": "Input refused. the pressure check also needs net_internal_pressure_mpa and pressure_type; it has no defaults"
+   "refused": "Input refused. the pressure check also needs net_internal_pressure_mpa and pressure_type; it has no defaults."
   },
   {
    "label": "refused: pressure type not stated",
@@ -306,7 +306,7 @@
     "burst_design_factor": 0.9,
     "net_internal_pressure_mpa": 25
    },
-   "refused": "Input refused. the pressure check also needs pressure_type; it has no defaults"
+   "refused": "Input refused. the pressure check also needs pressure_type; it has no defaults."
   }
  ]
 }

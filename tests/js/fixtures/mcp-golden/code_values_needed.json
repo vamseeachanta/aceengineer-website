@@ -440,7 +440,7 @@
    "arguments": {
     "code_id": "ASME B31.3"
    },
-   "refused": "Input refused. code_id: no calculation here takes values from that code yet. Codes covered: DNV-RP-C203, DNVGL-RP-C203, DNV-ST-F101, DNVGL-ST-F101, DNV-OS-F101, DNV-RP-B401, DNVGL-RP-B401. Do not guess values for another code. Correct the inputs named above and call again."
+   "refused": "Input refused. code_id: no calculation here takes values from that code yet. Codes covered: DNV-RP-C203, DNVGL-RP-C203, DNVGL-RP-0005, DNV-ST-F101, DNVGL-ST-F101, DNV-OS-F101, DNV-RP-B401, DNVGL-RP-B401. Do not guess values for another code. Correct the inputs named above and call again."
   }
  ]
 }

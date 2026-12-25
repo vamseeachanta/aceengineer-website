@@ -16,11 +16,12 @@ const CASE_INPUTS = {
 };
 
 // Issue #509: the code that each calculation takes values from, by its identifier. The earlier numbers of each code (the
-// DNV GL numbers of 2016 to 2020, and DNV-OS-F101 before them) lead to the same calculation. Other codes, such as NFPA 70
+// DNV GL numbers of 2014 to 2020, and DNV-OS-F101 before them) lead to the same calculation. Other codes, such as NFPA 70
 // or ASME B31.3, have no calculation here yet and are refused.
 const CODE_IDS = {
   'DNV-RP-C203': 'sn_fatigue_life',
   'DNVGL-RP-C203': 'sn_fatigue_life',
+  'DNVGL-RP-0005': 'sn_fatigue_life',
   'DNV-ST-F101': 'pipe_pressure_containment_dnv',
   'DNVGL-ST-F101': 'pipe_pressure_containment_dnv',
   'DNV-OS-F101': 'pipe_pressure_containment_dnv',

@@ -361,12 +361,15 @@ describe('code_values_needed', () => {
     ['DNV-ST-F101', DNV, { safety_class: 'low' }],
     ['DNV-OS-F101', DNV, { safety_class: 'high' }],
     ['DNV.RP.B401', ANODE, { b401_edition: '2010' }],
-    // The DNV GL numbers of the same codes (2016 to 2020) lead to the same calculation (second reader, round 2, point 2).
+    // The DNV GL numbers of the same codes (2014 to 2020) lead to the same calculation (second reader, round 2, point 2).
     ['DNVGL-RP-B401', ANODE, {}],
     ['DNVGL-RP-B401', ANODE, { b401_edition: '2017' }],
     ['dnvgl st f101', DNV, { safety_class: 'normal' }],
     ['DNVGL-ST-F101', DNV, {}],
     ['DNVGL-RP-C203', SN, { detail_class: 'W3', environment: 'seawater_cp' }],
+    // DNVGL-RP-0005 is the DNV GL number of DNV-RP-C203 from 2014 (second reader, round 3, point 1).
+    ['DNVGL-RP-0005', SN, { detail_class: 'F', environment: 'air' }],
+    ['dnvgl rp 0005', SN, {}],
   ])('code_id %s lists the values of %s', (code_id, calculation, choice) => {
     const byCode = envelope('code_values_needed', { code_id, ...choice });
     const byName = envelope('code_values_needed', { calculation, ...choice });
@@ -377,9 +380,9 @@ describe('code_values_needed', () => {
 
   test('a code that no calculation takes values from is refused with the codes covered, and nothing is guessed', () => {
     for (const code_id of ['NFPA 70', 'NFPA 70E', 'UL 1741', 'ASHRAE TC 9.9', 'ASME B31.3', 'ASME Y14.5-2018', 'AASHTO LRFD', 'AREMA',
-      '49 CFR Part 237', 'ISO 31000', 'ANSI-ANS-8', 'DNV-RP-C20', 'DNVGL-RP-C20', 'DNVGL-OS-F102', '0']) {
+      '49 CFR Part 237', 'ISO 31000', 'ANSI-ANS-8', 'DNV-RP-C20', 'DNVGL-RP-C20', 'DNVGL-OS-F102', 'DNVGL-RP-0004', 'DNVGL-RP-005', '0']) {
       const text = refusal('code_values_needed', { code_id });
-      expect(text).toMatch(/^Input refused\. code_id: no calculation here takes values from that code yet\. Codes covered: DNV-RP-C203, DNVGL-RP-C203, DNV-ST-F101, DNVGL-ST-F101, DNV-OS-F101, DNV-RP-B401, DNVGL-RP-B401\. /);
+      expect(text).toMatch(/^Input refused\. code_id: no calculation here takes values from that code yet\. Codes covered: DNV-RP-C203, DNVGL-RP-C203, DNVGL-RP-0005, DNV-ST-F101, DNVGL-ST-F101, DNV-OS-F101, DNV-RP-B401, DNVGL-RP-B401\. /);
       expect(text.replace(/Codes covered: [^.]*\./, '')).not.toContain(code_id);
     }
   });

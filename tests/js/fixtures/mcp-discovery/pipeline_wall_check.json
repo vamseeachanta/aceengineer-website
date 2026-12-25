@@ -1,0 +1,18 @@
+{
+  "guidance": ["Counts as 4 calls","governing check"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["outside_diameter_m","wall_thickness_m","smys_mpa","smts_mpa","safety_class","design_pressure_mpa","manufacturing","water_depth_m","steel_density_kg_m3","coating_density_kg_m3","coating_thickness_m","contents_density_kg_m3"]},
+    "$.outside_diameter_m": {"type":"number","minimum":0.01,"maximum":5,"unit":"m"},
+    "$.wall_thickness_m": {"type":"number","minimum":0.001,"maximum":0.25,"unit":"m"},
+    "$.smys_mpa": {"type":"number","minimum":1,"maximum":2000,"unit":"MPa"},
+    "$.smts_mpa": {"type":"number","minimum":1,"unit":"MPa"},
+    "$.safety_class": {"enum":["low","normal","high"]},
+    "$.design_pressure_mpa": {"type":"number","minimum":0,"unit":"MPa"},
+    "$.manufacturing": {"enum":["seamless","ERW","DSAW"]},
+    "$.water_depth_m": {"type":"number","minimum":0,"maximum":4000,"unit":"m"},
+    "$.steel_density_kg_m3": {"type":"number","exclusiveMinimum":0,"unit":"kg/m3"},
+    "$.coating_density_kg_m3": {"type":"number","minimum":0,"unit":"kg/m3"},
+    "$.coating_thickness_m": {"type":"number","minimum":0,"unit":"m"},
+    "$.contents_density_kg_m3": {"type":"number","minimum":0,"unit":"kg/m3"}
+  }
+}

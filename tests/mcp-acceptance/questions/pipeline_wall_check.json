@@ -1,0 +1,36 @@
+[
+  {
+    "id": "pipeline_wall_check-1",
+    "question": "A 12.75 in OD X65 line pipe (SMYS 448.16 MPa, SMTS 530.9 MPa), 0.5 in wall, seamless, normal safety class, runs at a design pressure of 10 MPa in 1500 m of seawater. The steel is 7850 kg/m3 with a 3 mm coating of 900 kg/m3 and contents of at least 800 kg/m3. Check burst, collapse, propagating buckle and specific gravity in one go: which check governs, and what wall does it need?",
+    "tools": [
+      "pipeline_wall_check"
+    ],
+    "recorded": [
+      {
+        "name": "pipeline_wall_check",
+        "arguments": {
+          "outside_diameter_m": 0.32385,
+          "wall_thickness_m": 0.0127,
+          "smys_mpa": 448.16,
+          "smts_mpa": 530.9,
+          "safety_class": "normal",
+          "design_pressure_mpa": 10,
+          "manufacturing": "seamless",
+          "water_depth_m": 1500,
+          "steel_density_kg_m3": 7850,
+          "coating_density_kg_m3": 900,
+          "coating_thickness_m": 0.003,
+          "contents_density_kg_m3": 800
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "pipeline_wall_check.result.governing_required_wall_thickness_m",
+        "value": 0.023009,
+        "unit": "m",
+        "tolerance": 1e-06
+      }
+    ]
+  }
+]

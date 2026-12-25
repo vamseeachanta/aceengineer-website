@@ -1,0 +1,414 @@
+{
+ "tool": "asset_class_value_anchor",
+ "review_basis": "Generated 2026-12-25 from assethold at 90e70b9afd95b75569d2748036758b5d70e36fca: asset_value.anchors.METHODS, projection.project and projection.summarise (assethold #56, part of assethold #44). Every compared number of the three result cases equals the Python engine within the tolerances of scripts/mcp-parity/cases-assethold.json. Hand check of the first case: gap = 30/17 - 1 = 0.7647; (1.015)(1.015)(1.7647)^(-1/10) - 1 = -2.666 % per year. Inputs are invented. The three refusals are input checks of the tool and one schema check.",
+ "cases": [
+  {
+   "label": "invented equities, CAPE 30 against 17",
+   "arguments": {
+    "asset_class": "equities",
+    "inputs": {
+     "cape": 30,
+     "cape_long_run_mean": 17,
+     "real_bond_yield": 0.02,
+     "dividend_yield": 0.015,
+     "real_earnings_growth": 0.015
+    },
+    "horizon_years": 10,
+    "scenarios": [
+     {
+      "name": "base",
+      "basis": "invented inputs for a worked example"
+     },
+     {
+      "name": "higher_inflation",
+      "basis": "invented: higher inflation",
+      "overrides": {
+       "real_bond_yield": 0.03
+      }
+     },
+     {
+      "name": "policy_normalised",
+      "basis": "invented: policy normalised",
+      "overrides": {
+       "cape": 25
+      }
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "asset_class": "equities",
+     "method": "equity_cape",
+     "horizon_years": 10,
+     "anchor": {
+      "compares": "CAPE",
+      "today": 30,
+      "anchor": 17
+     },
+     "price_reverts_to_anchor": true,
+     "scenarios": [
+      {
+       "scenario": "base",
+       "basis": "invented inputs for a worked example",
+       "real_return_pct_per_yr": -2.665937285424047,
+       "income_yield_pct_per_yr": 1.5,
+       "real_growth_pct_per_yr": 1.5,
+       "price_vs_anchor_pct": 76.47058823529412,
+       "diagnostics": {
+        "earnings_yield": 0.03333333333333333,
+        "excess_earnings_yield": 0.013333333333333332
+       }
+      },
+      {
+       "scenario": "higher_inflation",
+       "basis": "invented: higher inflation",
+       "real_return_pct_per_yr": -2.665937285424047,
+       "income_yield_pct_per_yr": 1.5,
+       "real_growth_pct_per_yr": 1.5,
+       "price_vs_anchor_pct": 76.47058823529412,
+       "diagnostics": {
+        "earnings_yield": 0.03333333333333333,
+        "excess_earnings_yield": 0.003333333333333334
+       }
+      },
+      {
+       "scenario": "policy_normalised",
+       "basis": "invented: policy normalised",
+       "real_return_pct_per_yr": -0.8750512536205179,
+       "income_yield_pct_per_yr": 1.5,
+       "real_growth_pct_per_yr": 1.5,
+       "price_vs_anchor_pct": 47.058823529411775,
+       "diagnostics": {
+        "earnings_yield": 0.04,
+        "excess_earnings_yield": 0.02
+       }
+      }
+     ],
+     "base_pct_per_yr": -2.665937285424047,
+     "low_pct_per_yr": -2.665937285424047,
+     "high_pct_per_yr": -0.8750512536205179,
+     "price_vs_anchor_pct": 76.47058823529412
+    },
+    "warnings": [
+     "The base price is more than 50 % above its anchor; the reversion term dominates the return."
+    ],
+    "references": [
+     "assethold docs/asset_value_method.md (method keys equity_cape, bond_real_yield, housing_rent, real_price_reversion, cash_tbill)",
+     "Fisher (1930), The Theory of Interest: exact real-rate relation",
+     "Campbell and Shiller (1998): CAPE",
+     "Holston, Laubach and Williams (2017): neutral real rate",
+     "Himmelberg, Mayer and Sinai (2005): rent-to-price",
+     "Erb and Harvey (2013): gold real price",
+     "Cashin, McDermott and Scott (2002): commodity real prices",
+     "Grinold and Kroner (2002): building-block return",
+     "Page and equation locators of these references are not established in the engine; the method note lists the works only."
+    ]
+   }
+  },
+  {
+   "label": "invented bonds held to maturity",
+   "arguments": {
+    "asset_class": "bonds",
+    "inputs": {
+     "nominal_yield": 0.045,
+     "expected_inflation": 0.025,
+     "neutral_real_rate": 0.01,
+     "modified_duration": 7
+    },
+    "horizon_years": 10,
+    "scenarios": [
+     {
+      "name": "base",
+      "basis": "invented"
+     },
+     {
+      "name": "higher_inflation",
+      "basis": "invented: higher inflation",
+      "overrides": {
+       "expected_inflation": 0.04
+      }
+     },
+     {
+      "name": "policy_normalised",
+      "basis": "invented: policy normalised",
+      "overrides": {
+       "nominal_yield": 0.05
+      }
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "asset_class": "bonds",
+     "method": "bond_real_yield",
+     "horizon_years": 10,
+     "anchor": {
+      "compares": "real yield [1/yr]",
+      "today": 0.019512195121951237,
+      "anchor": 0.01
+     },
+     "price_reverts_to_anchor": false,
+     "scenarios": [
+      {
+       "scenario": "base",
+       "basis": "invented",
+       "real_return_pct_per_yr": 1.9512195121951237,
+       "income_yield_pct_per_yr": 1.9512195121951237,
+       "real_growth_pct_per_yr": 0,
+       "price_vs_anchor_pct": -6.658536585365865,
+       "diagnostics": {
+        "real_yield": 0.019512195121951237,
+        "real_yield_gap": 0.009512195121951237
+       }
+      },
+      {
+       "scenario": "higher_inflation",
+       "basis": "invented: higher inflation",
+       "real_return_pct_per_yr": 0.48076923076922906,
+       "income_yield_pct_per_yr": 0.48076923076922906,
+       "real_growth_pct_per_yr": 0,
+       "price_vs_anchor_pct": 3.6346153846153966,
+       "diagnostics": {
+        "real_yield": 0.004807692307692291,
+        "real_yield_gap": -0.00519230769230771
+       }
+      },
+      {
+       "scenario": "policy_normalised",
+       "basis": "invented: policy normalised",
+       "real_return_pct_per_yr": 2.4390243902439046,
+       "income_yield_pct_per_yr": 2.4390243902439046,
+       "real_growth_pct_per_yr": 0,
+       "price_vs_anchor_pct": -10.073170731707332,
+       "diagnostics": {
+        "real_yield": 0.024390243902439046,
+        "real_yield_gap": 0.014390243902439046
+       }
+      }
+     ],
+     "base_pct_per_yr": 1.9512195121951237,
+     "low_pct_per_yr": 0.48076923076922906,
+     "high_pct_per_yr": 2.4390243902439046,
+     "price_vs_anchor_pct": -6.658536585365865
+    },
+    "warnings": [],
+    "references": [
+     "assethold docs/asset_value_method.md (method keys equity_cape, bond_real_yield, housing_rent, real_price_reversion, cash_tbill)",
+     "Fisher (1930), The Theory of Interest: exact real-rate relation",
+     "Campbell and Shiller (1998): CAPE",
+     "Holston, Laubach and Williams (2017): neutral real rate",
+     "Himmelberg, Mayer and Sinai (2005): rent-to-price",
+     "Erb and Harvey (2013): gold real price",
+     "Cashin, McDermott and Scott (2002): commodity real prices",
+     "Grinold and Kroner (2002): building-block return",
+     "Page and equation locators of these references are not established in the engine; the method note lists the works only."
+    ]
+   }
+  },
+  {
+   "label": "invented housing below its mean rent-to-price",
+   "arguments": {
+    "asset_class": "housing",
+    "inputs": {
+     "rent_to_price": 0.04,
+     "rent_to_price_long_run_mean": 0.05,
+     "cost_ratio": 0.3,
+     "real_rent_growth": 0.01,
+     "price_to_income": 7,
+     "price_to_income_long_run_mean": 5
+    },
+    "horizon_years": 10,
+    "scenarios": [
+     {
+      "name": "base",
+      "basis": "invented"
+     },
+     {
+      "name": "higher_inflation",
+      "basis": "invented: higher inflation",
+      "overrides": {
+       "real_rent_growth": 0
+      }
+     },
+     {
+      "name": "policy_normalised",
+      "basis": "invented: policy normalised",
+      "overrides": {
+       "rent_to_price": 0.045
+      }
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "asset_class": "housing",
+     "method": "housing_rent",
+     "horizon_years": 10,
+     "anchor": {
+      "compares": "rent-to-price [1/yr]",
+      "today": 0.04,
+      "anchor": 0.05
+     },
+     "price_reverts_to_anchor": true,
+     "scenarios": [
+      {
+       "scenario": "base",
+       "basis": "invented",
+       "real_return_pct_per_yr": 1.536803492275185,
+       "income_yield_pct_per_yr": 2.8,
+       "real_growth_pct_per_yr": 1,
+       "price_vs_anchor_pct": 25,
+       "diagnostics": {
+        "price_to_income_gap": 0.3999999999999999
+       }
+      },
+      {
+       "scenario": "higher_inflation",
+       "basis": "invented: higher inflation",
+       "real_return_pct_per_yr": 0.5314886062130597,
+       "income_yield_pct_per_yr": 2.8,
+       "real_growth_pct_per_yr": 0,
+       "price_vs_anchor_pct": 25,
+       "diagnostics": {
+        "price_to_income_gap": 0.3999999999999999
+       }
+      },
+      {
+       "scenario": "policy_normalised",
+       "basis": "invented: policy normalised",
+       "real_return_pct_per_yr": 3.089600598810738,
+       "income_yield_pct_per_yr": 3.15,
+       "real_growth_pct_per_yr": 1,
+       "price_vs_anchor_pct": 11.111111111111116,
+       "diagnostics": {
+        "price_to_income_gap": 0.3999999999999999
+       }
+      }
+     ],
+     "base_pct_per_yr": 1.536803492275185,
+     "low_pct_per_yr": 0.5314886062130597,
+     "high_pct_per_yr": 3.089600598810738,
+     "price_vs_anchor_pct": 25
+    },
+    "warnings": [],
+    "references": [
+     "assethold docs/asset_value_method.md (method keys equity_cape, bond_real_yield, housing_rent, real_price_reversion, cash_tbill)",
+     "Fisher (1930), The Theory of Interest: exact real-rate relation",
+     "Campbell and Shiller (1998): CAPE",
+     "Holston, Laubach and Williams (2017): neutral real rate",
+     "Himmelberg, Mayer and Sinai (2005): rent-to-price",
+     "Erb and Harvey (2013): gold real price",
+     "Cashin, McDermott and Scott (2002): commodity real prices",
+     "Grinold and Kroner (2002): building-block return",
+     "Page and equation locators of these references are not established in the engine; the method note lists the works only."
+    ]
+   }
+  },
+  {
+   "label": "refused: a bond input given for equities",
+   "arguments": {
+    "asset_class": "equities",
+    "inputs": {
+     "cape": 30,
+     "cape_long_run_mean": 17,
+     "real_bond_yield": 0.02,
+     "dividend_yield": 0.015,
+     "real_earnings_growth": 0.015,
+     "modified_duration": 7
+    },
+    "horizon_years": 10,
+    "scenarios": [
+     {
+      "name": "base",
+      "basis": "invented inputs for a worked example"
+     },
+     {
+      "name": "higher_inflation",
+      "basis": "invented: higher inflation",
+      "overrides": {
+       "real_bond_yield": 0.03
+      }
+     },
+     {
+      "name": "policy_normalised",
+      "basis": "invented: policy normalised",
+      "overrides": {
+       "cape": 25
+      }
+     }
+    ]
+   },
+   "refused": "Input refused. inputs: modified_duration is not an input of method equity_cape; its inputs are cape, cape_long_run_mean, real_bond_yield, dividend_yield, real_earnings_growth. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: a rate in percent",
+   "arguments": {
+    "asset_class": "equities",
+    "inputs": {
+     "cape": 30,
+     "cape_long_run_mean": 17,
+     "real_bond_yield": 0.02,
+     "dividend_yield": 1.5,
+     "real_earnings_growth": 0.015
+    },
+    "horizon_years": 10,
+    "scenarios": [
+     {
+      "name": "base",
+      "basis": "invented inputs for a worked example"
+     },
+     {
+      "name": "higher_inflation",
+      "basis": "invented: higher inflation",
+      "overrides": {
+       "real_bond_yield": 0.03
+      }
+     },
+     {
+      "name": "policy_normalised",
+      "basis": "invented: policy normalised",
+      "overrides": {
+       "cape": 25
+      }
+     }
+    ]
+   },
+   "refused": "Input refused. inputs.dividend_yield: must be at most 1 1/yr, received 1.5. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: a scenario left out",
+   "arguments": {
+    "asset_class": "equities",
+    "inputs": {
+     "cape": 30,
+     "cape_long_run_mean": 17,
+     "real_bond_yield": 0.02,
+     "dividend_yield": 0.015,
+     "real_earnings_growth": 0.015
+    },
+    "horizon_years": 10,
+    "scenarios": [
+     {
+      "name": "base",
+      "basis": "invented inputs for a worked example"
+     },
+     {
+      "name": "higher_inflation",
+      "basis": "invented: higher inflation",
+      "overrides": {
+       "real_bond_yield": 0.03
+      }
+     },
+     {
+      "name": "higher_inflation",
+      "basis": "invented: higher inflation",
+      "overrides": {
+       "real_bond_yield": 0.03
+      }
+     }
+    ]
+   },
+   "refused": "Input refused. scenarios: give each of base, higher_inflation, policy_normalised once; policy_normalised not given."
+  }
+ ]
+}

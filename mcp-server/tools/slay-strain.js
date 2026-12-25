@@ -182,7 +182,7 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check'],
   source: 'mcp-server/tools/slay-strain.js',
   links: {},
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/slay_strain.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture slay_strain.json.
   // Section 4.3.2.2 was read in the 2009 edition with its May 2011 errata. The strain alone uses no clause.
   editionBasis: args => (isChecked(args) ? followsEdition('API RP 1111', '2009') : EDITION_NOT_ESTABLISHED),
   example: {

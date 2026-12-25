@@ -1,0 +1,7 @@
+{
+  "guidance": ["What Deckhand does today","in proof, in build and promised","Release snapshot, not live state"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false},
+    "$.domain": {"type":"string","pattern":"^[a-z_]{2,40}$"}
+  }
+}

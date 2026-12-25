@@ -4659,6 +4659,41 @@
       "digitalmodel_source": [
         "digitalmodel.materials.weld_preheat.weld_preheat"
       ]
+    },
+    {
+      "name": "write_report",
+      "title": "One-page calculation report from earlier Deckhand results",
+      "domain": "deckhand",
+      "purpose": "Markdown and print-ready HTML report from earlier Deckhand results: answer, inputs, method, references, warnings, assumptions and a blank review block. Each result is recomputed; an edited result is refused. Stores nothing.",
+      "inputs": [
+        {
+          "name": "results",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Whole result objects of earlier Deckhand calls, unchanged, one per step in report order (1 to 8)"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "description": "Report title typed by the user (optional)"
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "description": "Project label typed by the user (optional)"
+        }
+      ],
+      "method_references": [
+        "The method references of each step, listed in the report"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": []
     }
   ]
 }

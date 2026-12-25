@@ -1,0 +1,167 @@
+{
+ "tool": "spudcan_clay_crust_punch_through",
+ "ported_from": [
+  "digitalmodel.geotechnical.spudcan_clay_crust.stiff_over_soft_clay_screen"
+ ],
+ "outputs": {
+  "interface_load_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "peak_load_6_34_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "peak_load_6_05_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "spread_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "preload_to_peak_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "punch_through_margin_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "su_crust_used_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "curve[].tip_depth_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "curve[].pressure_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "curve[].load_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "governing_method": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "capacity_drop": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "punch_through_flag": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "curve[].branch": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "crust_cone_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "echo of the optional input; null in both when it is omitted"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "method names: must be equal"
+  },
+  "peak_reaction_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "peak_reaction_depth_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "not_compared": "interface_depth_m and preload_kn (echoes of the inputs); warnings, assumptions and references (text the tool writes).",
+ "cases": [
+  {
+   "label": "assumed 12 m spudcan, 3 m crust of 80 kPa over 15 kPa soft clay, 30,000 kN preload (the tool example, digitalmodel #7713 contract)",
+   "arguments": {
+    "diameter_m": 12,
+    "crust_thickness_m": 3,
+    "su_crust_kpa": 80,
+    "su_soft_kpa": 15,
+    "soft_bottom_m": 24,
+    "crust_weight_kn_m3": 7,
+    "soft_weight_kn_m3": 6,
+    "preload_kn": 30000
+   }
+  },
+  {
+   "label": "the example with a 10,000 kN preload below the peak: not flagged",
+   "arguments": {
+    "diameter_m": 12,
+    "crust_thickness_m": 3,
+    "su_crust_kpa": 80,
+    "su_soft_kpa": 15,
+    "soft_bottom_m": 24,
+    "crust_weight_kn_m3": 7,
+    "soft_weight_kn_m3": 6,
+    "preload_kn": 10000
+   }
+  },
+  {
+   "label": "the example with the thin-crust cone factor 1.7 on the crust strength",
+   "arguments": {
+    "diameter_m": 12,
+    "crust_thickness_m": 3,
+    "su_crust_kpa": 80,
+    "su_soft_kpa": 15,
+    "soft_bottom_m": 24,
+    "crust_weight_kn_m3": 7,
+    "soft_weight_kn_m3": 6,
+    "preload_kn": 30000,
+    "crust_cone_factor": 1.7
+   }
+  },
+  {
+   "label": "invented: 16 m spudcan, 5 m crust of 120 kPa over 10 kPa soft clay, general shear caps the shallow crust",
+   "arguments": {
+    "diameter_m": 16,
+    "crust_thickness_m": 5,
+    "su_crust_kpa": 120,
+    "su_soft_kpa": 10,
+    "soft_bottom_m": 30,
+    "crust_weight_kn_m3": 8,
+    "soft_weight_kn_m3": 5,
+    "preload_kn": 60000
+   }
+  },
+  {
+   "label": "invented: 10 m spudcan, 1.5 m crust of 40 kPa over 30 kPa soft clay, heavy crust",
+   "arguments": {
+    "diameter_m": 10,
+    "crust_thickness_m": 1.5,
+    "su_crust_kpa": 40,
+    "su_soft_kpa": 30,
+    "soft_bottom_m": 20,
+    "crust_weight_kn_m3": 9,
+    "soft_weight_kn_m3": 7,
+    "preload_kn": 20000
+   }
+  }
+ ]
+}

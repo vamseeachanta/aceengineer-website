@@ -1,0 +1,15 @@
+{
+  "guidance": ["stiff clay crust over soft clay","two-factor spread","punch-through flag"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["diameter_m","crust_thickness_m","su_crust_kpa","su_soft_kpa","soft_bottom_m","crust_weight_kn_m3","soft_weight_kn_m3","preload_kn"]},
+    "$.diameter_m": {"type":"number","exclusiveMinimum":0,"maximum":30,"unit":"m"},
+    "$.crust_thickness_m": {"type":"number","exclusiveMinimum":0,"maximum":30,"unit":"m"},
+    "$.su_crust_kpa": {"type":"number","exclusiveMinimum":0,"maximum":500,"unit":"kPa"},
+    "$.su_soft_kpa": {"type":"number","exclusiveMinimum":0,"maximum":500,"unit":"kPa"},
+    "$.soft_bottom_m": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"m"},
+    "$.crust_weight_kn_m3": {"type":"number","minimum":0,"maximum":15,"unit":"kN/m3"},
+    "$.soft_weight_kn_m3": {"type":"number","minimum":0,"maximum":15,"unit":"kN/m3"},
+    "$.preload_kn": {"type":"number","exclusiveMinimum":0,"maximum":2000000,"unit":"kN"},
+    "$.crust_cone_factor": {"type":"number","exclusiveMinimum":0,"maximum":5,"unit":"-"}
+  }
+}

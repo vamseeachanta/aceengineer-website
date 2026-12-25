@@ -61,6 +61,7 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `bollard_pull_required` | DNV-RP-H103, 2011-04, and DNV-OS-C301, 2012 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `lateral_pile_response` | API RP 2A-WSD, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `mudmat_bearing_capacity` | DNV-RP-C212, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `mudmat_vhm_capacity` | DNV-RP-C212, no edition, and API RP 2GEO, 2011 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pipe_embedment` | DNV-RP-F114, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pile_axial_capacity_clay` | API RP 2GEO, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pile_axial_load_displacement` | API RP 2GEO, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
@@ -74,6 +75,7 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `riser_viv_screen` | DNV-RP-C205, 2010-10; DNV-RP-F105, 2017; DNV-RP-C203, 2011-10 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `riser_top_tension` | ABS Guidance Notes on Drilling Riser Analysis, 2017; API RP 16Q, 1993 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `ttr_static_screen` | API STD 2RD, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `weld_preheat` | EN 1011-2:2001 Annex C method B, values from secondary sources | The edition was not established. Do not cite a clause from this result without checking it. |
 
 Table: `method.edition_basis` by tool on 19 Dec 2026. An edition named in `citations` records the clause numbering the tool uses. It does not show that a later edition gives the same clause or value.
 

@@ -119,7 +119,7 @@ module.exports = {
   ],
   source: 'mcp-server/tools/propagating-buckle.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/propagating_buckle.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture propagating_buckle.json.
   // Section 4.3.2.3 was read in the 2009 edition.
   editionBasis: require('./common').followsEdition('API RP 1111', '2009'),
   example: { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, water_depth_m: 600 },

@@ -4,6 +4,7 @@
 
 - The total heave added mass `added_mass_t` is required and is shared by the submerged members in proportion to plan area. The digitalmodel pontoon-coefficient path is not offered by the tool.
 - Each submerged member's added-mass force is a33 ω² times sinh k(z_c + h) / sinh kh at its mid-height z_c, the fluid's vertical acceleration; the pressure on the faces uses cosh k(z + h) / cosh kh. Both reduce to e^{kz} in deep water.
+- Members may share a face but not a volume: two members that overlap by more than 1 micrometre are refused, as digitalmodel refuses them (#6438), because the shared volume would count twice. Run a column down to the pontoon top, not through the pontoon.
 - Without `damping_kn_s_m` there is no RAO value within 15 % of the natural period; those rows read `null`.
 - A screening estimate, not a diffraction analysis. It approves no design. digitalmodel refuses its RAO where a diffraction reference differs by more than 20 % between 13 and 17 s; the tool takes no reference, so compare with a diffraction result before use.
 

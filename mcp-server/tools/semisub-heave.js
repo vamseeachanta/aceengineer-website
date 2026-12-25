@@ -13,6 +13,8 @@ const { RefusedInput, listSchema } = require('./common');
 const G = 9.80665;
 const RHO_T_M3 = 1.025;
 const RESONANCE_BAND = 0.15;
+// Member.overlaps (#6438): members touching within 1 micrometre share a face; a deeper overlap is a shared volume.
+const OVERLAP_TOL_M = 1e-6;
 // digitalmodel's default grid is 5 to 30 s by 0.5 s (51 rows). The tool returns at most 40 rows, so it uses
 // 5 to 30 s by 1 s (26 rows), and the parity adapter passes the same periods to Python.
 const PERIODS_S = Array.from({ length: 26 }, (_, i) => 5 + i);
@@ -51,6 +53,21 @@ const inputSchema = {
 
 const plain = value => String(Number(value.toPrecision(4)));
 
+// Member.overlaps: true when two prisms share a volume, not just a face or an edge. Same tests and order as Python:
+// vertical overlap first, then circle-circle, circle-rectangle (nearest point of the rectangle) or rectangle-rectangle.
+function overlaps(a, b) {
+  if (Math.min(a.z_top_m, b.z_top_m) - Math.max(a.z_bottom_m, b.z_bottom_m) <= OVERLAP_TOL_M) return false;
+  const [dx, dy] = [Math.abs(a.x_m - b.x_m), Math.abs(a.y_m - b.y_m)];
+  const circles = [a, b].filter(m => m.diameter_m !== undefined);
+  if (circles.length === 2) return Math.hypot(dx, dy) < 0.5 * (a.diameter_m + b.diameter_m) - OVERLAP_TOL_M;
+  if (circles.length === 1) {
+    const rect = circles[0] === a ? b : a;
+    const gap = Math.hypot(Math.max(dx - 0.5 * rect.length_m, 0), Math.max(dy - 0.5 * rect.width_m, 0));
+    return gap < 0.5 * circles[0].diameter_m - OVERLAP_TOL_M;
+  }
+  return dx < 0.5 * (a.length_m + b.length_m) - OVERLAP_TOL_M && dy < 0.5 * (a.width_m + b.width_m) - OVERLAP_TOL_M;
+}
+
 function crossCheck(args) {
   for (const [i, m] of args.members.entries()) {
     const circle = m.diameter_m !== undefined;
@@ -63,6 +80,14 @@ function crossCheck(args) {
     }
     if (args.water_depth_m !== undefined && m.z_bottom_m < -args.water_depth_m) {
       return `members.${i}: z_bottom_m lies below the seabed at ${plain(-args.water_depth_m)} m. Check the member heights or water_depth_m`;
+    }
+  }
+  // HeaveInput refuses two members that share a volume, which would count twice (digitalmodel #6438).
+  for (const [i, a] of args.members.entries()) {
+    for (let j = i + 1; j < args.members.length; j += 1) {
+      if (overlaps(a, args.members[j])) {
+        return `members.${i} and members.${j} overlap: members may share a face but not a volume (the overlap would count twice). Stop a column at the pontoon top, or split the members`;
+      }
     }
   }
   if (!args.members.some(m => m.z_top_m >= 0)) return 'members: no member pierces the water surface, so there is no waterplane. Give at least one member with z_top_m at or above 0';

@@ -3,6 +3,8 @@
  */
 const { server, toolNamed } = require('./mcp-tools/_helpers');
 
+const OVERLAP = /overlap: members may share a face but not a volume \(the overlap would count twice\)/;
+
 const tool = toolNamed('semisub_heave');
 const RHO_G = 1.025 * 9.80665;
 
@@ -89,6 +91,45 @@ describe('semisub_heave', () => {
       else expect(row.rao_m_m).toBeGreaterThan(0);
     }
     expect(out.warnings.join(' ')).toMatch(/No damping given: no RAO value within 15 % of the natural period 17\.06 s/);
+  });
+
+  describe('members may share a face but not a volume, as digitalmodel HeaveInput (#6438)', () => {
+    // Each case was also run through digitalmodel 651689458 HeaveInput: it refuses exactly the cases marked true.
+    const col = (x, y, extra) => ({ x_m: x, y_m: y, z_bottom_m: -20, z_top_m: 10, ...extra });
+    const pair = (a, b) => ({ members: [a, b], mass_t: 5000, added_mass_t: 0, damping_kn_s_m: 100 });
+    const refuses = args => tool.crossCheck(args) !== null && OVERLAP.test(tool.crossCheck(args));
+
+    test('the published hull with its columns run to the keel through the pontoons is refused, not answered', () => {
+      // Same solid as the example: the side pontoons cover each column footprint (x 24..36, y 24..36, z -20..-12).
+      // Before the check the tool gave Tc 16.080 s and RAO(30 s) 0.97005 here, against 15.043 s and 1.01883.
+      const args = { ...tool.example, members: tool.example.members.map(m => (m.z_top_m > 0 ? { ...m, z_bottom_m: -20 } : m)) };
+      const reply = server().call(tool.name, args);
+      expect(reply.isError).toBe(true);
+      expect(reply.content[0].text).toMatch(/members\.0 and members\.4 overlap/);
+      expect(tool.crossCheck(tool.example)).toBeNull();
+    });
+
+    test('one column given twice is refused, not counted as a fifth waterplane', () => {
+      // Before the check: A_w for 5 columns, T_n 15.262 s instead of 17.063 s, with no warning.
+      const args = { ...tool.example, members: [...tool.example.members, tool.example.members[4]] };
+      expect(tool.crossCheck(args)).toMatch(/^members\.4 and members\.8 overlap/);
+    });
+
+    test.each([
+      ['a vertical overlap of 0.9 um is a shared face', pair(col(0, 0, { diameter_m: 12, z_bottom_m: -14 }), col(0, 0, { diameter_m: 24, z_top_m: -14 - 0.9e-6 })), false],
+      ['a vertical overlap of 2 um is a shared volume', pair(col(0, 0, { diameter_m: 12, z_bottom_m: -14 }), col(0, 0, { diameter_m: 24, z_top_m: -14 + 2e-6 })), true],
+      ['two 10 m circles 10 m apart touch', pair(col(0, 0, { diameter_m: 10 }), col(10, 0, { diameter_m: 10 })), false],
+      ['two 10 m circles 9.99 m apart overlap', pair(col(0, 0, { diameter_m: 10 }), col(0, 9.99, { diameter_m: 10 })), true],
+      ['a 10 m circle touching a 10 m square side', pair(col(0, 0, { diameter_m: 10 }), col(10, 0, { length_m: 10, width_m: 10 })), false],
+      ['a 10 m circle 0.1 m into a 10 m square side', pair(col(0, 0, { diameter_m: 10 }), col(-9.9, 0, { length_m: 10, width_m: 10 })), true],
+      ['a 10 m circle clear of a square corner (corner 5.66 m from the centre)', pair(col(0, 0, { diameter_m: 10 }), col(9, 9, { length_m: 10, width_m: 10 })), false],
+      ['a 10 m circle over a square corner (corner 4.24 m from the centre)', pair(col(0, 0, { diameter_m: 10 }), col(8, -8, { length_m: 10, width_m: 10 })), true],
+      ['two rectangles side by side', pair(col(0, 0, { length_m: 10, width_m: 4 }), col(10, 0, { length_m: 10, width_m: 4 })), false],
+      ['two rectangles 1 mm into each other', pair(col(0, 0, { length_m: 10, width_m: 4 }), col(9.999, 0, { length_m: 10, width_m: 4 })), true],
+      ['two rectangles corner to corner', pair(col(0, 0, { length_m: 10, width_m: 4 }), col(10, 4, { length_m: 10, width_m: 4 })), false],
+    ])('%s', (_, args, refused) => {
+      expect(refuses(args)).toBe(refused);
+    });
   });
 
   test('the doubly symmetric hull answers the same at 0 and 90 degrees heading', () => {

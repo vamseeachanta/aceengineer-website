@@ -22,7 +22,7 @@ Result:
   "domain": "tug",
   "counts": {
     "live": {
-      "now": 4,
+      "now": 5,
       "entered_last_7_days": 3,
       "entered_last_30_days": 3
     },
@@ -78,6 +78,15 @@ Result:
         "total_cases": 7
       },
       "live_since": "2026-12-19"
+    },
+    {
+      "tool": "tug_beam_coefficients",
+      "domain": "tug",
+      "engine_module": "digitalmodel.tug",
+      "method_reference": "UFC 4-159-03 (12 March 2020) Design: Moorings: Eq. 4-2, 4-3 and Table 4-2 (transverse wind); Eq. 4-8 and Table 4-5 (wind yaw); Eq. 4-10 (transverse current, Seelig et al. 1992); Eq. 4-25 and Table 4-10 (current yaw eccentricity)",
+      "edition_basis": null,
+      "parity": null,
+      "live_since": null
     },
     {
       "tool": "tug_push_alongside",
@@ -227,4 +236,4 @@ Result:
 }
 ```
 
-Warning: tug_push_alongside: newer than the snapshot, so live_since and parity are not established here.
+Warning: tug_beam_coefficients, tug_push_alongside: newer than the snapshot, so live_since and parity are not established here.

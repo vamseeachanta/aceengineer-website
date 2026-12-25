@@ -4,6 +4,7 @@
 // https://www.aceengineer.com/api/mcp. All logic is in ../mcp-server.
 
 const { nodeHandler } = require('../mcp-server/server');
+const { createForwarder } = require('../mcp-server/forward');
 
-module.exports = nodeHandler();
+module.exports = nodeHandler({ forward: createForwarder(process.env) });
 module.exports.config = { api: { bodyParser: false } };

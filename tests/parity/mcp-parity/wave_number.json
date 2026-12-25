@@ -1,0 +1,114 @@
+{
+ "tool": "wave_number",
+ "not_compared": "Outputs computed only by the Node tool: wavelength, phase speed, depth ratios and regime.",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "bb41176db30a370ebfc59edf892e3fd067f7672f",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-19",
+  "python": "3.12.16"
+ },
+ "ported_from": [
+  "digitalmodel.hydrodynamics.diffraction.long_wave_limits.wavenumber"
+ ],
+ "outputs": {
+  "wave_number_rad_per_m": {
+   "rel": 1e-9,
+   "abs": 1e-15,
+   "basis": "same Newton iteration in both engines, converged to 1e-15; differences come from the tanh library only"
+  }
+ },
+ "cases": [
+  {
+   "label": "intermediate: 10 s wave in 20 m",
+   "arguments": {
+    "period_s": 10,
+    "water_depth_m": 20
+   },
+   "expected": {
+    "wave_number_rad_per_m": 0.05183725263394577
+   }
+  },
+  {
+   "label": "deep: 8 s wave in 500 m",
+   "arguments": {
+    "period_s": 8,
+    "water_depth_m": 500
+   },
+   "expected": {
+    "wave_number_rad_per_m": 0.06290122264668209
+   }
+  },
+  {
+   "label": "shallow: 600 s long wave in 50 m",
+   "arguments": {
+    "period_s": 600,
+    "water_depth_m": 50
+   },
+   "expected": {
+    "wave_number_rad_per_m": 0.0004729592796070732
+   }
+  },
+  {
+   "label": "intermediate with g = 9.81 m/s2: 12 s wave in 30 m",
+   "arguments": {
+    "period_s": 12,
+    "water_depth_m": 30,
+    "gravity_m_s2": 9.81
+   },
+   "expected": {
+    "wave_number_rad_per_m": 0.03548977881662992
+   }
+  },
+  {
+   "label": "made-up 3 s wave in 1.5 m",
+   "arguments": {
+    "period_s": 3,
+    "water_depth_m": 1.5
+   },
+   "expected": {
+    "wave_number_rad_per_m": 0.6151244842740228
+   }
+  },
+  {
+   "label": "made-up near the Newton start switch, 10 s in 24.84 m",
+   "arguments": {
+    "period_s": 10,
+    "water_depth_m": 24.84
+   },
+   "expected": {
+    "wave_number_rad_per_m": 0.04829551931333246
+   }
+  },
+  {
+   "label": "made-up tsunami period in deep ocean",
+   "arguments": {
+    "period_s": 1200,
+    "water_depth_m": 4000
+   },
+   "expected": {
+    "wave_number_rad_per_m": 0.000026486136067893417
+   }
+  },
+  {
+   "label": "made-up shortest period, deepest water",
+   "arguments": {
+    "period_s": 0.1,
+    "water_depth_m": 12000
+   },
+   "expected": {
+    "wave_number_rad_per_m": 402.5678249387654
+   }
+  },
+  {
+   "label": "made-up longest period, shallowest water",
+   "arguments": {
+    "period_s": 90000,
+    "water_depth_m": 0.01
+   },
+   "expected": {
+    "wave_number_rad_per_m": 0.00022293436584341138
+   }
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+  "guidance": ["BSEE OGOR-A","bbl","Mcf","Last year partial","zero from no record"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["lookup_by","code","first_year","last_year"]},
+    "$.lookup_by": {"enum":["field","lease"]},
+    "$.code": {"type":"string","maxLength":8,"pattern":"^[A-Z0-9]{4,8}$"},
+    "$.first_year": {"type":"integer","minimum":2005,"maximum":2026},
+    "$.last_year": {"type":"integer","minimum":2005,"maximum":2026}
+  }
+}

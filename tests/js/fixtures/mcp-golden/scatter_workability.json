@@ -302,7 +302,7 @@
      2
     ]
    },
-   "refused": "Input refused. counts must have one row per Hs and one column per Tp"
+   "refused": "Input refused. counts must have one row per Hs and one column per Tp. Correct the inputs named above and call again."
   }
  ]
 }

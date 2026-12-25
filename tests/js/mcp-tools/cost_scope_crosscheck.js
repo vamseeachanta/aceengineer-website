@@ -5,8 +5,8 @@ const { SENTINEL } = require('./_sentinel');
 
 module.exports = {
   badInputs: [
-    ['nothing to compare', a => { delete a.quantities; delete a.quotes; }, /at least one quantity or quote is required/],
-    ['empty quantities', a => { a.quantities = {}; delete a.quotes; }, /at least one quantity or quote is required/],
+    ['nothing to compare', a => { delete a.quantities; delete a.quotes; }, /quantities and quotes: at least one quantity or quote is required\. Give a quantity/],
+    ['empty quantities', a => { a.quantities = {}; delete a.quotes; }, /quantities and quotes: at least one quantity or quote is required\. Give a quantity/],
     ['project name', a => { a.name = 'x'; }, /unknown field/],
     ['unknown quantity', a => { a.quantities.jumpers = 3; }, /unknown field/],
     ['unknown development type', a => { a.development_type = 'tieback'; }, /development_type: must be one of/],

@@ -237,7 +237,7 @@
     "length_m": 149.9998,
     "submerged_weight_kg_per_m": 1000
    },
-   "refused": "Input refused. length_m must be at least the suspended arc length for the given tension, height and weight"
+   "refused": "Input refused. length_m must be at least the suspended arc length for the given tension, height and weight, 150 m. Give a longer line, or check horizontal_tension_kn (kN) and submerged_weight_kg_per_m (kg/m). Received: horizontal_tension_kn 1962 kN; length_m 149.9998 m; submerged_weight_kg_per_m 1000 kg/m."
   }
  ]
 }

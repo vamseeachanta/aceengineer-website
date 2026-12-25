@@ -117,7 +117,7 @@
     "cm": 2,
     "cl": -0.1
    },
-   "refused": "Input refused. cl: must be at least 0"
+   "refused": "Input refused. cl: must be at least 0, received -0.1. Enter a value from 0 to 10."
   }
  ]
 }

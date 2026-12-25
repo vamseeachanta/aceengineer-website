@@ -2,28 +2,27 @@
 
 // Port of digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure, and with
 // manufacturing and water_depth_m, of api_external_collapse_check (issue #373).
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, digitalmodelExample } = require('./common');
 const { atMost } = require('../limits');
-const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, WATER_DEPTH, kilometreNote } = require('../unit-check');
+const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, STEEL_MODULUS_MPA, WATER_DEPTH, kilometreNote } = require('../unit-check');
 
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['outside_diameter_m', 'wall_thickness_m', 'smys_mpa', 'youngs_modulus_mpa', 'poisson_ratio'],
   properties: {
-    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: 'Steel pipe outside diameter D [m]' },
-    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 'Wall thickness t [m], less than half D' },
-    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: 'Specified minimum yield strength [MPa]' },
-    youngs_modulus_mpa: { type: 'number', minimum: 100000, maximum: 300000, description: "Young's modulus E [MPa]" },
-    poisson_ratio: { type: 'number', minimum: 0, exclusiveMaximum: 0.5, description: "Poisson's ratio ν [dimensionless]" },
+    outside_diameter_m: { type: 'number', minimum: 0.01, maximum: 5, description: '[m]' },
+    wall_thickness_m: { type: 'number', minimum: 0.001, maximum: 0.25, description: 't < D/2 [m]' },
+    smys_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '[MPa]' },
+    youngs_modulus_mpa: { type: 'number', minimum: 100000, maximum: 300000, description: '[MPa]' },
+    poisson_ratio: { type: 'number', minimum: 0, exclusiveMaximum: 0.5, description: '[dimensionless]' },
     manufacturing: {
       enum: ['seamless', 'ERW', 'DSAW'],
-      description: 'Optional pipe manufacture, which sets the collapse factor f_o. No default. '
-        + 'Give it with water_depth_m to add the collapse check at that depth',
+      description: 'Seamless/ERW 0.7, DSAW 0.6',
     },
     water_depth_m: {
       type: 'number', minimum: 0, maximum: 4000,
-      description: 'Optional water depth [m] for the collapse check. No default. Give it with manufacturing',
+      description: '[m]',
     },
   },
 };
@@ -53,7 +52,7 @@ function crossCheck(args) {
   return null;
 }
 
-const unitChecks = [PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, { field: 'water_depth_m', ...WATER_DEPTH },
+const unitChecks = [PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, STEEL_MODULUS_MPA, { field: 'water_depth_m', ...WATER_DEPTH },
   kilometreNote('water_depth_m', compute, ['pass_fail', 'PASS'])];
 
 function compute(args) {
@@ -97,7 +96,10 @@ function compute(args) {
     citations: [{
       code_id: 'api-rp-1111', publisher: 'API', revision: '2009', section: '4.3.2.1, equations (9) to (12)',
       note: 'Equations and collapse factors checked against the 2009 edition. Later editions were not checked.',
-    }],
+    }, {
+      code_id: 'api-rp-1111-4t', publisher: 'API', revision: '2009', section: '4.3.2.1, equation (10)',
+      wiki_path: 'wikis/pipeline-engineering/wiki/standards/api-rp-1111-4t.md', source_sibling: 'generic',
+    }, digitalmodelExample('pipe_collapse')],
     assumptions: [
       'The pipe is circular with uniform wall thickness. The calculation excludes ovality. '
         + (checked ? `collapse_pressure_mpa has no design factor. allowable_pressure_mpa is that pressure times the collapse factor ${COLLAPSE_FACTORS[args.manufacturing]}.`
@@ -122,15 +124,7 @@ function compute(args) {
 module.exports = {
   name: 'pipe_collapse',
   title: 'Pipe collapse pressure (API RP 1111)',
-  description:
-    'Screen the unfactored external collapse pressure of steel pipe in MPa using the digitalmodel implementation of '
-    + 'API RP 1111 Equation (10). Returns D/t and the yield and elastic collapse pressures. '
-    + 'Excludes ovality. Optional: give manufacturing (seamless, ERW or DSAW) and water_depth_m together to add the '
-    + 'allowable pressure (collapse factor 0.7 or 0.6), utilisation and PASS or FAIL. There is no default: ask the user '
-    + 'how the pipe was made. '
-    + 'Supply diameter and wall thickness in m, SMYS and elastic modulus in MPa, and the Poisson ratio. Screening '
-    + 'result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Unfactored collapse pressure (MPa), API RP 1111 Equation (10). Excludes ovality. Ask for manufacture and depth together. No defaults.',
   inputSchema,
   crossCheck,
   compute,
@@ -150,10 +144,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 11,
-    instructions: {
-      rank: 8,
-      text: 'unfactored pipe collapse pressure without ovality',
-    },
     label: {
       rank: 8,
       text: 'collapse',

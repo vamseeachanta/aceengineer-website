@@ -2,7 +2,7 @@
 
 // Stateless MCP server over Streamable HTTP: POST one JSON-RPC message in,
 // one application/json reply out. Only rate counters persist between
-// requests. Calculations make no outbound calls.
+// requests. Only the public adapter can delegate read-only tool calls.
 //
 // Two protocol eras are served on the same endpoint:
 // - legacy (2025-11-25 and earlier): initialize, notifications/initialized,
@@ -17,28 +17,30 @@ const { isIP } = require('node:net');
 const { validate } = require('./validate');
 const { RefusedInput, editionBasisFor } = require('./tools/common');
 const { LIMIT_NOTE } = require('./limits');
-const { applyUnitCheck, refusalAdvice } = require('./unit-check');
+const { applyUnitCheck, refusalAdvice, declaredUnit } = require('./unit-check');
 const { codeValuesProblem, outcomeWithCodeValues } = require('./code-values');
 const access = require('./access');
 const { sha256Of, provisionalReview } = require('./digest');
-const { loadTools, joinList, instructionPhrases } = require('./catalog');
+const { loadTools } = require('./catalog');
 
-// Every module in tools/ is a tool; order and list text come from each tool's
-// `catalog` export (catalog.js). Vercel bundles mcp-server/** (vercel.json).
+// The catalog sets tool order. Each module supplies its description and schema.
+// Vercel bundles mcp-server/** (vercel.json).
 const TOOLS = loadTools();
 const TOOL_BY_NAME = new Map(TOOLS.map(tool => [tool.name, tool]));
 
 const SERVER_INFO = {
   name: 'aceengineer',
-  title: 'AceEngineer engineering tools',
+  title: 'Deckhand',
+  description: 'Read-only offshore, pipeline, mooring, fatigue, cost and production screening with sources.',
   version: '1.0.0',
   websiteUrl: 'https://www.aceengineer.com/mcp/',
 };
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
-const INSTRUCTIONS = `Read-only engineering screening tools from AceEngineer: ${joinList(instructionPhrases(TOOLS))}. `
-  + 'Ask the user for a missing input. Do not guess it. Report the warnings, assumptions, method references '
-  + 'and edition basis with the numbers. For a production lookup give the oil, gas and water totals together, with the source '
-  + 'file and its retrieval date. Never fill in the review block: only a person accepts, changes or rejects a result. '
+const INSTRUCTIONS = `${SERVER_INFO.title} provides read-only engineering screens. See tools/list. Units appear in field titles. `
+  + 'Ask the user for a missing input. Do not guess it. Only stated defaults apply. '
+  + 'Report warnings, assumptions, method references and edition basis with results. '
+  + 'Give oil, gas and water totals together with the source file and retrieval date. '
+  + 'Leave review to a person. Never fill in the review block. '
   + `Show this notice word for word: "${NOTICE}"`;
 
 const MODERN_VERSIONS = ['2026-07-28'];
@@ -201,27 +203,66 @@ function documentedNames(tool, given) {
   return { args, problem: null };
 }
 
-function callTool(params, ctx) {
+
+const OVERFLOW = /numeric range of this screen/;
+const OVERFLOW_STEP = 'The inputs give a number too large or too small to represent. Check each input for a unit slip '
+  + '(for example millimetres entered as metres, or kN entered as N), correct it and call again.';
+// A refusal that already says what to do next; any other gets a general next step.
+const NEXT_STEP = /\b(give|enter|add|use|omit|check|ask|divide|insert|increase|lengthen|shorten|split|leave|look|supply|correct|change|make|try|needs? an?|needs? a surface)\b/i;
+const plainValue = value => String(Number(value.toPrecision(7)));
+
+/**
+ * "Received: name value unit; ..." for the top-level inputs that a refusal names, so that a refusal from a
+ * calculation states what it was given. A refusal that names no input, such as an overflow, lists every number.
+ * Text inputs and code_values are not repeated.
+ */
+function receivedLine(tool, args, refusal) {
+  if (!args || typeof args !== 'object' || Array.isArray(args)) return '';
+  const props = (tool.inputSchema && tool.inputSchema.properties) || {};
+  const numeric = Object.keys(props).filter(key => key !== 'code_values' && typeof args[key] === 'number');
+  const named = numeric.filter(key => new RegExp(`(^|[^\\w.])${key}([^\\w]|$)`).test(refusal));
+  const keys = named.length ? named : (OVERFLOW.test(refusal) ? numeric : []);
+  if (!keys.length) return '';
+  const parts = keys.map(key => {
+    const unit = declaredUnit(props[key].description);
+    return `${key} ${plainValue(args[key])}${unit ? ` ${unit}` : ''}`;
+  });
+  return ` Received: ${parts.join('; ')}.`;
+}
+
+/** A refusal from a cross-check or a calculation, with the values it concerns and a next step. */
+function calculationRefusal(tool, args, message) {
+  let text = `Input refused. ${message}`;
+  if (!/[.!?]$/.test(text)) text += '.';
+  text += receivedLine(tool, args, message);
+  if (OVERFLOW.test(message)) text += ` ${OVERFLOW_STEP}`;
+  else if (!NEXT_STEP.test(message)) text += ' Correct the inputs named above and call again.';
+  return sentence(text, refusalAdvice(tool, args));
+}
+
+/** A refusal and the advice that follows it, as sentences: the refusal ends with a full stop when advice follows. */
+function sentence(refusal, advice) {
+  if (!advice) return refusal;
+  return `${/[.!?]$/.test(refusal) ? refusal : `${refusal}.`}${advice}`;
+}
+
+function calculate(params, env) {
   const tool = typeof params.name === 'string' ? TOOL_BY_NAME.get(params.name) : undefined;
   if (!tool) return { error: { code: ERR.INVALID_PARAMS, message: 'Unknown tool: use a name from tools/list' } };
   const { args, problem } = documentedNames(tool, params.arguments === undefined ? {} : params.arguments);
-  const started = Date.now();
-  let status = 'error';
   try {
     const invalid = problem || validate(tool.inputSchema, args);
     if (invalid) {
-      status = 'invalid_input';
-      return { result: textResult(invalid + refusalAdvice(tool, args), true) };
+      return { state: 'invalid_input', result: textResult(sentence(invalid, refusalAdvice(tool, args)), true) };
     }
     const cross = tool.crossCheck(args) || codeValuesProblem(tool, args);
     if (cross) {
-      status = 'invalid_input';
-      return { result: textResult(`Input refused. ${cross}${refusalAdvice(tool, args)}`, true) };
+      return { state: 'invalid_input', result: textResult(calculationRefusal(tool, args, cross), true) };
     }
     const outcome = args.code_values ? outcomeWithCodeValues(tool, args) : applyUnitCheck(tool, args, tool.compute(args));
-    const envelope = buildEnvelope(tool, args, outcome, ctx.env);
-    status = 'ok';
+    const envelope = buildEnvelope(tool, args, outcome, env);
     return {
+      state: 'ok',
       result: {
         content: [{ type: 'text', text: JSON.stringify(envelope) }],
         structuredContent: envelope,
@@ -230,40 +271,46 @@ function callTool(params, ctx) {
     };
   } catch (error) {
     if (error instanceof RefusedInput) {
-      status = 'refused';
-      return { result: textResult(`Input refused. ${error.message}${refusalAdvice(tool, args)}`, true) };
+      return { state: 'refused', result: textResult(calculationRefusal(tool, args, error.message), true) };
     }
     // The message of an unexpected error may repeat an input value; never return it.
-    return { result: textResult('The calculation could not be completed for these inputs.', true) };
-  } finally {
-    log({
-      event: 'mcp_tool_call',
-      tool: tool.name,
-      tier: ctx.access.tier,
-      ...(ctx.access.keyId ? { key_id: ctx.access.keyId } : {}),
-      ok: status === 'ok',
-      status,
-      duration_ms: Date.now() - started,
-      ip_hash: ctx.access.ipHash,
-    }, ctx.options);
+    return { state: 'error', result: textResult('The calculation could not be completed for these inputs.', true) };
   }
 }
 
-function toolList() {
-  return TOOLS.map(tool => ({
-    name: tool.name,
-    title: tool.title,
-    description: tool.description,
-    inputSchema: tool.inputSchema,
-    annotations: {
-      title: tool.title,
-      readOnlyHint: true,
-      destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: false,
-    },
+function recordCall(name, status, started, ctx) {
+  log({
+    event: 'mcp_tool_call',
+    tool: name,
+    tier: ctx.access.tier,
+    ...(ctx.access.keyId ? { key_id: ctx.access.keyId } : {}),
+    ok: status === 'ok',
+    status,
+    duration_ms: Date.now() - started,
+    ip_hash: ctx.access.ipHash,
+  }, ctx.options);
+}
+
+// Field labels are short JSON Schema titles on the wire. Keep the descriptions
+// used by validation, refusal messages and input echoes untouched.
+function fieldTitles(schema) {
+  return JSON.parse(JSON.stringify(schema, (_, node) => {
+    if (typeof node?.description !== 'string') return node;
+    const { description, ...field } = node;
+    return { ...field, title: description };
   }));
 }
+
+const TOOL_LIST = TOOLS.map(tool => ({
+  name: tool.name,
+  description: tool.description,
+  inputSchema: fieldTitles(tool.listSchema || tool.inputSchema),
+  annotations: {
+    // Destructive and idempotent hints only apply to tools that can write.
+    readOnlyHint: true,
+    openWorldHint: false,
+  },
+}));
 
 // ---------------------------------------------------------------------------
 // JSON-RPC dispatch
@@ -273,7 +320,7 @@ function capabilities() {
   return { tools: { listChanged: false } };
 }
 
-function legacyDispatch(message, ctx) {
+function legacyDispatch(message) {
   const params = message.params && typeof message.params === 'object' ? message.params : {};
   switch (message.method) {
     case 'initialize': {
@@ -291,16 +338,13 @@ function legacyDispatch(message, ctx) {
     case 'ping':
       return { result: {} };
     case 'tools/list':
-      return { result: { tools: toolList() } };
-    case 'tools/call':
-      return callTool(params, ctx);
+      return { result: { tools: TOOL_LIST } };
     default:
       return { error: { code: ERR.METHOD_NOT_FOUND, message: 'Method not found' } };
   }
 }
 
-function modernDispatch(message, ctx) {
-  const params = message.params;
+function modernDispatch(message) {
   const serverMeta = { [META_SERVER_INFO]: SERVER_INFO };
   switch (message.method) {
     case 'server/discover':
@@ -316,12 +360,7 @@ function modernDispatch(message, ctx) {
         },
       };
     case 'tools/list':
-      return { result: { resultType: 'complete', tools: toolList(), ttlMs: 3600000, cacheScope: 'public', _meta: serverMeta } };
-    case 'tools/call': {
-      const answer = callTool(params, ctx);
-      if (answer.result) answer.result = { resultType: 'complete', ...answer.result };
-      return answer;
-    }
+      return { result: { resultType: 'complete', tools: TOOL_LIST, ttlMs: 3600000, cacheScope: 'public', _meta: serverMeta } };
     case 'ping':
       return { result: { resultType: 'complete' } };
     default:
@@ -338,7 +377,7 @@ function rpcReply(status, id, payload) {
   return { status, body: { jsonrpc: '2.0', id: id === undefined ? null : id, ...payload } };
 }
 
-function dispatch(message, headers, ctx) {
+function checkProtocol(message, headers) {
   const { id } = message;
   const params = message.params;
   const meta = params && typeof params === 'object' && params._meta && typeof params._meta === 'object' ? params._meta : null;
@@ -358,8 +397,7 @@ function dispatch(message, headers, ctx) {
         },
       });
     }
-    const answer = legacyDispatch(message, ctx);
-    return rpcReply(answer.status || 200, id, answer.error ? { error: answer.error } : { result: answer.result });
+    return { modern: false };
   }
 
   const requested = meta[META_VERSION];
@@ -387,8 +425,7 @@ function dispatch(message, headers, ctx) {
   if (!caps || typeof caps !== 'object' || Array.isArray(caps)) {
     return rpcReply(400, id, { error: { code: ERR.INVALID_PARAMS, message: `Missing required _meta field ${META_CAPABILITIES}` } });
   }
-  const answer = modernDispatch(message, ctx);
-  return rpcReply(answer.status || 200, id, answer.error ? { error: answer.error } : { result: answer.result });
+  return { modern: true };
 }
 
 // ---------------------------------------------------------------------------
@@ -438,12 +475,15 @@ function originAllowed(origin) {
 function info() {
   return {
     name: SERVER_INFO.title,
+    description: SERVER_INFO.description,
     endpoint: ENDPOINT,
     transport: 'MCP Streamable HTTP, stateless: POST one JSON-RPC message, application/json reply',
     protocol_versions: [...MODERN_VERSIONS, ...LEGACY_VERSIONS],
     tools: TOOLS.map(tool => tool.name),
     read_only: true,
     documentation: SERVER_INFO.websiteUrl,
+    terms: `${SERVER_INFO.websiteUrl}terms/`,
+    support: 'support@aceengineer.com',
   };
 }
 
@@ -563,13 +603,35 @@ function createEndpoint(options) {
       return json(400, rpcReply(400, message.id, { error: { code: ERR.INVALID_PARAMS, message: 'params must be an object' } }).body);
     }
     try {
-      const reply = dispatch(message, headers, { ...ctx, access: who });
-      const result = reply.body.result;
-      if (who.keyId && result && typeof result === 'object') {
-        // Keyed requests learn their tier; anonymous replies stay as they were.
-        result._meta = { ...(result._meta || {}), [META_TIER]: who.tier };
+      const route = checkProtocol(message, headers);
+      if (route.status) return json(route.status, route.body);
+      const isCall = message.method === 'tools/call';
+      function finish(answer) {
+        let result = answer.result;
+        if (result && isCall && route.modern) result = { resultType: 'complete', ...result };
+        if (who.keyId && result) {
+          result._meta = { ...(result._meta || {}), [META_TIER]: who.tier };
+        }
+        const payload = answer.error ? { error: answer.error } : { result };
+        const reply = rpcReply(answer.status || 200, message.id, payload);
+        return json(reply.status, reply.body);
       }
-      return json(reply.status, reply.body);
+      if (!isCall) return finish(route.modern ? modernDispatch(message) : legacyDispatch(message));
+
+      const params = message.params || {};
+      const started = Date.now();
+      function complete(answer) {
+        if (answer.state) recordCall(params.name, answer.state, started, { ...ctx, access: who });
+        return finish(answer);
+      }
+      if (!options.forward || !TOOL_BY_NAME.has(params.name) || !allFinite(params.arguments)) {
+        return complete(calculate(params, env));
+      }
+      const request = { name: params.name, arguments: params.arguments === undefined ? {} : params.arguments };
+      return options.forward(request).then(remote => {
+        log({ event: 'mcp_route', backend: remote ? 'self' : 'fallback' }, options);
+        return complete(remote || calculate(params, env));
+      });
     } catch {
       return json(500, rpcReply(500, message.id, { error: { code: ERR.INTERNAL, message: 'Internal error' } }).body);
     }
@@ -618,7 +680,7 @@ function nodeHandler(options = {}) {
       reply = checked.reply;
       if (!reply) {
         const body = await readRawBody(req);
-        reply = body === null ? bodyTooLarge() : endpoint.processBody(body, headers, checked.access);
+        reply = body === null ? bodyTooLarge() : await endpoint.processBody(body, headers, checked.access);
       }
       // A rejected POST may still be uploading. Close after sending the reply.
       if (method === 'POST' && !req.readableEnded) res.setHeader('Connection', 'close');
@@ -633,6 +695,10 @@ function nodeHandler(options = {}) {
 
 module.exports = {
   createHandler,
+  calculate,
+  readRawBody,
+  withinDepth,
+  MAX_JSON_DEPTH,
   nodeHandler,
   TOOLS,
   SERVER_INFO,

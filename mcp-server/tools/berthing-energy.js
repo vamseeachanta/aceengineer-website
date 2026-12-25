@@ -11,12 +11,12 @@ const inputSchema = {
   additionalProperties: false,
   required: ['displacement_t', 'approach_speed_m_s', 'fender_rated_energy_kj'],
   properties: {
-    displacement_t: { type: 'number', minimum: 1, maximum: 1000000, description: 'Displacement of the berthing vessel in tonnes [t], not deadweight or gross tonnage. 50 thousand tonnes is 50000' },
-    approach_speed_m_s: { type: 'number', minimum: 0, maximum: 5, description: 'Approach speed normal to the berth [m/s]' },
-    fender_rated_energy_kj: { type: 'number', minimum: 0.001, maximum: 1000000, description: 'Energy the fender can absorb in kilojoules [kJ], not J, after any manufacturer correction factors' },
-    mass_coefficient: { type: 'number', minimum: 1, maximum: 5, description: 'Added-mass coefficient Cm [dimensionless]. Default 1.5' },
-    eccentricity_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Eccentricity coefficient Ce [dimensionless]. Default 0.7' },
-    softness_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Softness coefficient Cs [dimensionless]. Default 1.0' },
+    displacement_t: { type: 'number', minimum: 1, maximum: 1000000, description: 'Displacement only, exclude DWT and GT [t]' },
+    approach_speed_m_s: { type: 'number', minimum: 0, maximum: 5, description: 'Normal [m/s]' },
+    fender_rated_energy_kj: { type: 'number', minimum: 0.001, maximum: 1000000, description: 'After corrections [kJ]' },
+    mass_coefficient: { type: 'number', minimum: 1, maximum: 5, description: 'Default 1.5 [dimensionless]' },
+    eccentricity_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Default 0.7 [dimensionless]' },
+    softness_coefficient: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Default 1 [dimensionless]' },
   },
 };
 
@@ -84,13 +84,7 @@ function compute(args) {
 module.exports = {
   name: 'berthing_energy',
   title: 'Berthing energy and fender check (PIANC WG33)',
-  description:
-    'Screen the normal berthing energy of a vessel with the PIANC WG33 (2002) formula E = 0.5 M v² Cm Ce Cs and compare it '
-    + 'with the rated energy of one fender. Supply displacement in t, approach speed normal to the berth in m/s and rated energy in kJ. '
-    + 'Returns energy in kJ, utilisation and whether the fender is adequate. No factor for abnormal impact and no PIANC WG211 '
-    + 'partial factor is applied. '
-    + 'Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'PIANC WG33 (2002) normal berthing energy (kJ) vs one fender. No abnormal impact or WG211 factors.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -104,9 +98,6 @@ module.exports = {
   example: { displacement_t: 50000, approach_speed_m_s: 0.15, fender_rated_energy_kj: 700 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'PIANC WG33 berthing energy against one fender',
-    },
     label: {
       text: 'berthing energy',
       intro: 'check berthing energy against a fender',

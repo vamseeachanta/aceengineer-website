@@ -87,7 +87,7 @@
     "expansion_coefficient_per_c": 0.000012,
     "temperature_change_c": 50
    },
-   "refused": "Input refused. length_m: must be at least 0"
+   "refused": "Input refused. length_m: must be at least 0 m, received -1 m. Enter a value from 0 to 100000 m."
   },
   {
    "label": "nonzero growth that underflows to zero",
@@ -96,7 +96,7 @@
     "expansion_coefficient_per_c": 1e-300,
     "temperature_change_c": 1e-300
    },
-   "refused": "Input refused. Thermal growth falls outside the numeric range of this screen"
+   "refused": "Input refused. Thermal growth falls outside the numeric range of this screen. Received: length_m 1e-300 m; expansion_coefficient_per_c 1e-300 1/°C; temperature_change_c 1e-300 °C. The inputs give a number too large or too small to represent. Check each input for a unit slip (for example millimetres entered as metres, or kN entered as N), correct it and call again."
   }
  ]
 }

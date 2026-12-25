@@ -12,9 +12,9 @@ const inputSchema = {
   additionalProperties: false,
   required: ['period_s', 'water_depth_m'],
   properties: {
-    period_s: { type: 'number', minimum: 0.1, maximum: 90000, description: 'Wave period T in seconds [s], not ms, as seen by a fixed observer in still water' },
-    water_depth_m: { type: 'number', minimum: 0.01, maximum: 12000, description: 'Still-water depth h [m]' },
-    gravity_m_s2: { type: 'number', minimum: 9.7, maximum: 9.9, description: 'Gravitational acceleration g [m/s2]. Default 9.80665' },
+    period_s: { type: 'number', minimum: 0.1, maximum: 90000, description: '[s]' },
+    water_depth_m: { type: 'number', minimum: 0.01, maximum: 12000, description: '[m]' },
+    gravity_m_s2: { type: 'number', minimum: 9.7, maximum: 9.9, description: 'Default 9.80665 [m/s2]' },
   },
 };
 
@@ -94,13 +94,7 @@ function compute(args) {
 module.exports = {
   name: 'wave_number',
   title: 'Wave number and wavelength in finite depth (linear wave theory)',
-  description:
-    'Solve the linear wave dispersion relation ω² = g k tanh(k h) for a wave period in s and water depth in m. '
-    + 'Returns wave number in rad/m, wavelength in m, phase speed in m/s, h/L, the deep, intermediate or shallow regime '
-    + 'and the ratios to the deep- and shallow-water wavelengths. Use it instead of g T²/(2π) in finite depth. '
-    + 'Wave height, current and breaking are not included. '
-    + 'Supply the wave period and the water depth. Screening result only. '
-    + 'Show the notice in the result word for word.',
+  description: 'Linear dispersion ω²=gk tanh(kh). Wave number (rad/m), length (m), speed (m/s), regime. No height, current or breaking.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -111,9 +105,6 @@ module.exports = {
   example: { period_s: 10, water_depth_m: 20 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'linear-wave wavelength in finite depth',
-    },
     label: {
       text: 'wavelength',
       intro: 'find a wavelength in finite water depth',

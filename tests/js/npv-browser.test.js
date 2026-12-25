@@ -48,7 +48,7 @@ function load(overrides) {
   const served = [];
   class EngineOnly extends ResourceLoader {
     fetch(url) {
-      if (url.indexOf('npv-calculator-engine.js') !== -1) {
+      if (url.indexOf('npv-calculator-engine.js') !== -1 || url.indexOf('calculator-inputs.js') !== -1) {
         const p = fileURLToPath(url.split('?')[0]);
         served.push(path.basename(p));
         return Promise.resolve(fs.readFileSync(p));

@@ -9,6 +9,7 @@ const { atMost, atLeast, below } = require('../limits');
 const { otherReading, readAs } = require('../unit-check');
 
 const MAX_HS_POINTS = 300;
+const MAX_WINDOWS = 20;
 
 const inputSchema = {
   type: 'object',
@@ -20,15 +21,15 @@ const inputSchema = {
       minItems: 2,
       maxItems: MAX_HS_POINTS,
       items: { type: 'number', minimum: 0, maximum: 30 },
-      description: `Significant wave height at a constant time step [m], at most ${MAX_HS_POINTS} points`,
+      description: '[m]',
     },
-    time_step_hours: { type: 'number', minimum: 0.5, maximum: 24, multipleOf: 0.5, description: 'Time step of the series [h]' },
+    time_step_hours: { type: 'number', minimum: 0.5, maximum: 24, multipleOf: 0.5, description: '[h]' },
     hs_limit_m: {
       type: 'number', exclusiveMinimum: 0, maximum: 15,
-      description: 'Operational Hs limit, after any forecast-uncertainty factor, in metres [m], not feet',
+      description: 'With forecast margin [m]',
     },
-    required_duration_hours: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: 'Continuous time the operation needs, in hours [h], not days' },
-    required_workability_pct: { type: ['number', 'null'], minimum: 0, maximum: 100, description: 'Optional target for workability_pct in percent [%], not a fraction. 80 means 80 percent' },
+    required_duration_hours: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: 'With contingency [h]' },
+    required_workability_pct: { type: ['number', 'null'], minimum: 0, maximum: 100, description: '[%]' },
   },
 };
 
@@ -46,33 +47,30 @@ const WORKABILITY_BASIS = 'workability_pct = 100 x hours in continuous windows a
 
 const sumHours = windows => windows.reduce((sum, hours) => sum + hours, 0);
 
-/** Lengths in hours of each unbroken run with Hs at or below the limit. */
-function windowLengths(series, limit, step) {
-  const windows = [];
-  let run = 0;
-  for (const hs of series) {
-    if (atMost(hs, limit)) run += 1;
-    else {
-      if (run > 0) windows.push(run * step);
-      run = 0;
+// digitalmodel.weather_window.workflow.window_spans. The last run may end at the record boundary.
+function windowSpans(series, limit, step) {
+  const spans = [];
+  let start = null;
+  for (let i = 0; i <= series.length; i += 1) {
+    if (i < series.length && atMost(series[i], limit)) {
+      if (start === null) start = i;
+    } else if (start !== null) {
+      spans.push({ start_hours: start * step, duration_hours: (i - start) * step });
+      start = null;
     }
   }
-  if (run > 0) windows.push(run * step);
-  return windows;
+  return spans;
 }
 
-function persistence(series, limit, step) {
-  const windows = windowLengths(series, limit, step);
+function persistence(windows) {
   if (!windows.length) {
-    return { mean: 0, p10: 0, p90: 0, max: 0, count: 0, windows };
+    return { mean: 0, p10: 0, p90: 0, max: 0 };
   }
   return {
     mean: pyRound(sumHours(windows) / windows.length, 1),
     p10: pyRound(percentile(windows, 10), 1),
     p90: pyRound(percentile(windows, 90), 1),
     max: Math.max(...windows),
-    count: windows.length,
-    windows,
   };
 }
 
@@ -107,14 +105,16 @@ function compute(args) {
   const step = args.time_step_hours;
   const required = args.required_duration_hours;
   const target = args.required_workability_pct ?? null;
-  const p = persistence(series, args.hs_limit_m, step);
-  const viable = p.windows.filter(w => atLeast(w, required));
+  const spans = windowSpans(series, args.hs_limit_m, step);
+  const durations = spans.map(w => w.duration_hours);
+  const p = persistence(durations);
+  const viable = durations.filter(w => atLeast(w, required));
   const recordHours = series.length * step;
   // As digitalmodel.weather_window.workflow.assess_weather_window (#5011):
   // workability counts only hours in windows long enough for the operation;
   // calm hours count every hour with Hs at or below the limit.
   const workability = (100 * sumHours(viable)) / recordHours;
-  const calmHoursPct = (100 * sumHours(p.windows)) / recordHours;
+  const calmHoursPct = (100 * sumHours(durations)) / recordHours;
   const hasWindow = viable.length > 0;
   const workabilityOk = target === null || atLeast(workability, target);
   return {
@@ -125,7 +125,10 @@ function compute(args) {
       calm_hours_pct: calmHoursPct,
       workability_basis: WORKABILITY_BASIS,
       record_hours: recordHours,
-      number_of_windows: p.count,
+      number_of_windows: spans.length,
+      windows: spans.slice(0, MAX_WINDOWS),
+      max_windows: MAX_WINDOWS,
+      windows_truncated: spans.length > MAX_WINDOWS,
       number_of_windows_long_enough: viable.length,
       longest_window_hours: p.max,
       mean_window_hours: p.mean,
@@ -167,17 +170,9 @@ function compute(args) {
 module.exports = {
   name: 'weather_window',
   title: 'Weather window for a marine operation',
-  description:
-    'Count the calm windows (unbroken runs with Hs at or below a limit) in a short significant wave height '
-    + 'series and check whether a marine operation of a given duration fits one. Takes at most 300 Hs points '
-    + 'at a constant time step. Returns window statistics, workability (percentage of record hours inside windows '
-    + 'at least as long as the operation), calm hours (percentage of record hours with Hs at or below the limit, any '
-    + 'window length), and PASS or FAIL against the duration and optional workability target. No forecast-uncertainty factor or '
-    + 'contingency is added. Do not shorten, resample or fill in a longer series to make it fit. '
-    + 'Supply the Hs values and the Hs limit in m, and the time step and required duration in hours. Screening result '
-    + 'only. '
-    + 'Show the '
-    + 'notice in the result word for word.',
+  description: `≤${MAX_HS_POINTS} Hs points at fixed steps. Never trim, resample or fill. `
+    + `First ${MAX_WINDOWS} runs at or below limit. Starts in hours from zero. `
+    + 'Workability counts hours in runs ≥ job duration. Calm % includes shorter runs.',
   inputSchema,
   crossCheck,
   compute,
@@ -200,10 +195,6 @@ module.exports = {
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 2,
-    instructions: {
-      rank: 2,
-      text: 'weather windows',
-    },
     label: {
       rank: 2,
       text: 'weather',

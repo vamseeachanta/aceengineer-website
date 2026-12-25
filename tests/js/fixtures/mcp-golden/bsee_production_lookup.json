@@ -606,7 +606,7 @@
     "first_year": 1990,
     "last_year": 2000
    },
-   "refused": "Input refused. first_year: must be at least 2005; last_year: must be at least 2005"
+   "refused": "Input refused. first_year: must be at least 2005, received 1990. Enter a value from 2005 to 2026. last_year: must be at least 2005, received 2000. Enter a value from 2005 to 2026."
   },
   {
    "label": "refused: unknown code",
@@ -616,7 +616,7 @@
     "first_year": 2020,
     "last_year": 2021
    },
-   "refused": "Input refused. no BSEE record, with or without production, is on file for this field code from 2005 to 2026; check the code and lookup_by"
+   "refused": "Input refused. no BSEE record, with or without production, is on file for this field code from 2005 to 2026; check the code and lookup_by."
   }
  ]
 }

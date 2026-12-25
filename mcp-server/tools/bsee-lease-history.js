@@ -228,17 +228,15 @@ const inputSchema = {
   properties: {
     lease: {
       type: 'string', maxLength: 12, pattern: '^([Oo][Cc][Ss][- ]?)?[A-Za-z]? ?[0-9]{1,6}$',
-      description: 'BOEM lease number, such as G28148 or OCS-G 28148. A number without a letter is read as a G lease. Give either lease, or area with block',
+      description: 'Digits alone imply G',
     },
-    area: { type: 'string', maxLength: 2, pattern: '^[A-Za-z]{2}$', description: 'Two-letter BOEM area code, such as MC, GC or WR. Give it with block' },
-    block: { type: 'integer', minimum: 1, maximum: 9999, description: 'Block number within the area. A block numbered with a letter, such as HI A 573, can be found only by its lease' },
+    area: { type: 'string', maxLength: 2, pattern: '^[A-Za-z]{2}$' },
+    block: { type: 'integer', minimum: 1, maximum: 9999, description: 'Use lease for lettered blocks' },
     as_of: {
       type: 'string', maxLength: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
-      description: 'Optional date, YYYY-MM-DD, not after the retrieval date of the records. Keeps the rows dated up to it and adds holders_by_lease: '
-        + 'the owners of each lease on that date, also those who have since sold, with share and start and end dates. Where the records do not settle the '
-        + 'owners, it gives the reason and no owner. Without a date, holder_periods lists every holding',
+      description: 'YYYY-MM-DD through retrieval. Owners then, also those who have since sold',
     },
-    first_row: { type: 'integer', minimum: 1, maximum: 5000, description: `Number of the first row to return, from 1 (default). A reply holds at most ${ROWS_PER_REPLY} rows. Where holder_periods has more holdings than that, first_row counts them too` },
+    first_row: { type: 'integer', minimum: 1, maximum: 5000, description: 'Default 1. Up to 100 rows including holdings' },
   },
 };
 
@@ -250,8 +248,8 @@ function crossCheck(args) {
 
 function checkDate(asOf, retrieved) {
   const day = new Date(`${asOf}T00:00:00Z`);
-  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== asOf) throw new RefusedInput('as_of is not a calendar date');
-  if (asOf > retrieved) throw new RefusedInput(`as_of must not be after ${retrieved}, the date on which the BOEM files were retrieved`);
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== asOf) throw new RefusedInput(`as_of: ${JSON.stringify(asOf)} is not a calendar date. Give a date that exists, as YYYY-MM-DD`);
+  if (asOf > retrieved) throw new RefusedInput(`as_of must not be after ${retrieved}, the date on which the BOEM files were retrieved, received ${asOf}. Give a date on or before ${retrieved}, or leave as_of out`);
 }
 
 function findLeases(snapshot, args) {
@@ -262,10 +260,10 @@ function findLeases(snapshot, args) {
     const lease = normalizeLease(args.lease);
     if (snapshot.leases.has(lease)) return [lease];
     const hint = /[A-Za-z] ?[0-9]+$/.test(args.lease) ? '' : '. A number without a letter is read as a G lease; find an old lease that has no letter by area and block';
-    throw new RefusedInput(`lease: not in the records on file. ${outside}${hint}`);
+    throw new RefusedInput(`lease: not in the records on file, received ${JSON.stringify(args.lease)}. ${outside}${hint}. Check the lease number, or look the lease up by area and block`);
   }
   const leases = snapshot.blocks.get(`${args.area.toUpperCase()} ${args.block}`);
-  if (!leases) throw new RefusedInput(`block: not in the records on file for this area. ${outside}`);
+  if (!leases) throw new RefusedInput(`block: not in the records on file for this area. ${outside}. Check the area code and block number`);
   return leases;
 }
 
@@ -277,7 +275,7 @@ function compute(args, snapshot = loadSnapshot()) {
   const all = leaseHistory(snapshot, leases);
   const kept = 'as_of' in args ? all.filter(row => row.event_date !== null && row.event_date <= args.as_of) : all;
   const first = args.first_row ?? 1;
-  if (first > 1 && first > kept.length) throw new RefusedInput('first_row must not be greater than the number of rows, row_count');
+  if (first > 1 && first > kept.length) throw new RefusedInput(`first_row must not be greater than the number of rows, ${kept.length}. Give a first_row from 1 to ${kept.length}`);
   const rows = kept.slice(first - 1, first - 1 + ROWS_PER_REPLY);
   const last = first - 1 + rows.length;
 
@@ -368,13 +366,7 @@ function compute(args, snapshot = loadSnapshot()) {
 module.exports = {
   name: 'bsee_lease_history',
   title: 'BOEM lease ownership and assignment history (US Gulf)',
-  description:
-    'List the ownership and assignment history of a US Gulf of America (Gulf of Mexico) federal offshore lease, or of every lease on a block, from '
-    + 'the BOEM raw lease files: owners with their share in percent and effective and approval dates, operator designations, segregations, remarks, status '
-    + 'and deepwater field. Also gives the owners on a date, or every holding with its start and end. Each row names its BOEM file and record. Covers the blocks that have a lease in force or are in BOEM\'s deepwater field list; '
-    + `others are refused. Returns at most ${ROWS_PER_REPLY} rows in a reply. Reads records shipped with the server; nothing is fetched at run time. `
-    + 'Supply a lease number such as G28148, or an area code and block number such as MC and 252, and an optional date. Not a title opinion. '
-    + 'For production volumes use bsee_production_lookup. Screening result only. Show the notice in the result word for word.',
+  description: 'BOEM Gulf owners (%), transfers and operators. Lease or area + block. Active or deepwater field blocks. No title opinion.',
   inputSchema,
   crossCheck,
   compute,
@@ -389,9 +381,6 @@ module.exports = {
   example: { area: 'MC', block: 778 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
-    instructions: {
-      text: 'BOEM lease ownership and assignment history',
-    },
     label: {
       text: 'lease history',
       intro: 'look up who has owned a US Gulf lease',

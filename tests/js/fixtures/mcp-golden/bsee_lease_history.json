@@ -9707,28 +9707,28 @@
     "area": "MC",
     "block": 9999
    },
-   "refused": "Input refused. block: not in the records on file for this area. The records on file cover every lease on 1997 blocks: those with a lease in force, or in BOEM's deepwater qualified field list, on the retrieval date. This does not mean that BOEM has no record"
+   "refused": "Input refused. block: not in the records on file for this area. The records on file cover every lease on 1997 blocks: those with a lease in force, or in BOEM's deepwater qualified field list, on the retrieval date. This does not mean that BOEM has no record. Check the area code and block number. Received: block 9999."
   },
   {
    "label": "lease that BOEM does not list",
    "arguments": {
     "lease": "G99999"
    },
-   "refused": "Input refused. lease: not in the records on file. The records on file cover every lease on 1997 blocks: those with a lease in force, or in BOEM's deepwater qualified field list, on the retrieval date. This does not mean that BOEM has no record"
+   "refused": "Input refused. lease: not in the records on file, received \"G99999\". The records on file cover every lease on 1997 blocks: those with a lease in force, or in BOEM's deepwater qualified field list, on the retrieval date. This does not mean that BOEM has no record. Check the lease number, or look the lease up by area and block."
   },
   {
    "label": "old lease that BOEM numbers without a letter",
    "arguments": {
     "lease": "00026"
    },
-   "refused": "Input refused. lease: not in the records on file. The records on file cover every lease on 1997 blocks: those with a lease in force, or in BOEM's deepwater qualified field list, on the retrieval date. This does not mean that BOEM has no record. A number without a letter is read as a G lease; find an old lease that has no letter by area and block"
+   "refused": "Input refused. lease: not in the records on file, received \"00026\". The records on file cover every lease on 1997 blocks: those with a lease in force, or in BOEM's deepwater qualified field list, on the retrieval date. This does not mean that BOEM has no record. A number without a letter is read as a G lease; find an old lease that has no letter by area and block. Check the lease number, or look the lease up by area and block."
   },
   {
    "label": "lease at BOEM but outside the records on file",
    "arguments": {
     "lease": "G08003"
    },
-   "refused": "Input refused. lease: not in the records on file. The records on file cover every lease on 1997 blocks: those with a lease in force, or in BOEM's deepwater qualified field list, on the retrieval date. This does not mean that BOEM has no record"
+   "refused": "Input refused. lease: not in the records on file, received \"G08003\". The records on file cover every lease on 1997 blocks: those with a lease in force, or in BOEM's deepwater qualified field list, on the retrieval date. This does not mean that BOEM has no record. Check the lease number, or look the lease up by area and block."
   },
   {
    "label": "date that is not in the calendar",
@@ -9736,7 +9736,7 @@
     "lease": "G36780",
     "as_of": "2023-02-30"
    },
-   "refused": "Input refused. as_of is not a calendar date"
+   "refused": "Input refused. as_of: \"2023-02-30\" is not a calendar date. Give a date that exists, as YYYY-MM-DD."
   },
   {
    "label": "date after the retrieval",
@@ -9744,7 +9744,7 @@
     "lease": "G36780",
     "as_of": "2026-12-20"
    },
-   "refused": "Input refused. as_of must not be after 2026-12-19, the date on which the BOEM files were retrieved"
+   "refused": "Input refused. as_of must not be after 2026-12-19, the date on which the BOEM files were retrieved, received 2026-12-20. Give a date on or before 2026-12-19, or leave as_of out."
   },
   {
    "label": "both a lease and a block",
@@ -9753,14 +9753,14 @@
     "area": "GC",
     "block": 407
    },
-   "refused": "Input refused. lease: give either lease, or area with block, not both"
+   "refused": "Input refused. lease: give either lease, or area with block, not both. Received: block 407."
   },
   {
    "label": "area without a block",
    "arguments": {
     "area": "GC"
    },
-   "refused": "Input refused. block: give either lease, or area with block"
+   "refused": "Input refused. block: give either lease, or area with block."
   }
  ]
 }

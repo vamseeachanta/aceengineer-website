@@ -5,7 +5,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { TOOLS, createHandler } = require('../../mcp-server/server');
+const { TOOLS, INSTRUCTIONS } = require('../../mcp-server/server');
 const catalog = require('../../mcp-server/catalog');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -31,18 +31,11 @@ test('the registry loads every tool module in tools/ once', () => {
   for (const tool of TOOLS) expect(tool.source).toBe(`mcp-server/tools/${path.basename(tool.source)}`);
 });
 
-test('the server instructions name every tool phrase in rank order', () => {
-  const handle = createHandler({ env: {} });
-  const reply = JSON.parse(handle({
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize',
-      params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } }),
-  }).body);
-  const text = reply.result.instructions;
-  const phrases = catalog.instructionPhrases(TOOLS);
-  expect(phrases).toHaveLength(TOOLS.length);
-  expect(text).toContain(`from AceEngineer: ${catalog.joinList(phrases)}. `);
+test('instructions point to tools/list and keep the shared reporting rules', () => {
+  expect(INSTRUCTIONS).toContain('tools/list');
+  expect(INSTRUCTIONS).toContain('warnings, assumptions, method references and edition basis');
+  expect(INSTRUCTIONS).toContain('oil, gas and water totals together with the source file and retrieval date');
+  expect(INSTRUCTIONS).toContain('Never fill in the review block');
 });
 
 test('list helpers', () => {

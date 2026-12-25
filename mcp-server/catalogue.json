@@ -4264,6 +4264,66 @@
       ]
     },
     {
+      "name": "spudcan_stiff_over_soft_zheng_2016",
+      "title": "Spudcan peak in stiff over soft clay (Zheng 2016 fit)",
+      "domain": "geotechnical",
+      "purpose": "Spudcan peak kPa, kN and depth in stiff clay over soft clay, Zheng et al. (2016) fit.",
+      "inputs": [
+        {
+          "name": "diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Spudcan [m]"
+        },
+        {
+          "name": "crust_thickness_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Stiff layer t [m]"
+        },
+        {
+          "name": "su_crust_kpa",
+          "type": "number",
+          "unit": "kPa",
+          "required": true,
+          "description": "Stiff su_t [kPa]"
+        },
+        {
+          "name": "su_soft_kpa",
+          "type": "number",
+          "unit": "kPa",
+          "required": true,
+          "description": "Soft su_b at interface [kPa]"
+        },
+        {
+          "name": "soft_gradient_kpa_m",
+          "type": "number",
+          "unit": "kPa/m",
+          "required": false,
+          "description": "Soft k [kPa/m]"
+        },
+        {
+          "name": "q_u0_kpa",
+          "type": "number",
+          "unit": "kPa",
+          "required": false,
+          "description": "Lower bound q_u0 [kPa]"
+        }
+      ],
+      "method_references": [
+        "Zheng, Hossain and Wang (2016), fitted expressions (paper not read; restated below)",
+        "Lee et al. (2022), Ocean Engineering 266, 112657, accepted manuscript, Eqs. 2, 3, 6, 7 (https://api.research-repository.uwa.edu.au/ws/files/245732991/Full_Text_AAM_Mitigation_of_punch_through.pdf)",
+        "J. Mar. Sci. Eng. 2025, 13, 1344, Eqs. 2 and 3 (https://doi.org/10.3390/jmse13071344)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.geotechnical.spudcan_zheng_2016.zheng_2016_peak_screen"
+      ]
+    },
+    {
       "name": "thermal_growth",
       "title": "Free thermal growth (linear expansion)",
       "domain": "subsea",

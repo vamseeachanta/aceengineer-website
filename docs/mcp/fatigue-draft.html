@@ -288,7 +288,7 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
   .stamp { font-size: .79em; padding-block: .2em; }
   .sensitivity { break-inside: auto; }
   .codes { break-inside: avoid; }
-  h3 { break-after: avoid; }
+  h3, .sensitivity h3 + p { break-after: avoid; }
   .pair section, section:has(> table.series), section:has(> ol) { break-inside: auto; }
   [hidden] { display: none; }
   .compact :is(td, th) { padding-block: .17em; }
@@ -334,10 +334,10 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <div><dt>Result</dt> <dd><span class="lead">Miner damage of 0.2545 over 25 years is within the limit of 1 (ratio 0.2545); fatigue life 98.24 years.</span></dd></div>
 <div><dt>Margin</dt> <dd>Miner damage over design life is 0.7455 (74.55 %) below the allowable damage.</dd></div>
 <div><dt>Governs</dt> <dd>The 90 MPa stress range gives 100 % of the damage.</dd></div>
-<div><dt>Still to check</dt> <dd>The later edition and the stress histogram, detail class and weld stress concentration.</dd></div>
+<div><dt>Still to check</dt> <dd><a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-c203-fatigue-design-of-offshore-steel-structures/">DNV-RP-C203 2024-10, amended 2025-10</a> and the stress histogram, detail class and weld stress concentration. See <a href="#way-forward">Way forward (Appendix A)</a>.</dd></div>
 </dl></section>
 
-<section class="attention" aria-labelledby="attention-title"><h2 id="attention-title">Needs attention</h2><ul><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Inputs</span> 1 unusual; marked under Inputs below.</li><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Old edition</span> Follows DNV-RP-C203 2011-10; a later edition (2024-10, amended 2025-10) exists and was not checked.</li></ul></section>
+<section class="attention" aria-labelledby="attention-title"><h2 id="attention-title">Needs attention</h2><ul><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Inputs</span> 1 unusual; marked under Inputs below.</li><li><span class="mark unusual"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8L9.4 9H.6Z"/></svg>Old edition</span> Follows DNV-RP-C203 2011-10. <a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-c203-fatigue-design-of-offshore-steel-structures/">DNV-RP-C203 2024-10, amended 2025-10</a> was not checked.</li></ul></section>
 <div class="figures"><figure><svg viewBox="0 0 360 114" role="img" aria-labelledby="figure-1"><title id="figure-1">Result against limit</title>
 <line class="grid" x1="14" y1="20" x2="14" y2="84"/><line class="tickmark" x1="14" y1="84" x2="14" y2="88"/><text class="tick" x="14" y="98" text-anchor="middle">0</text>
 <line class="grid" x1="124.7" y1="20" x2="124.7" y2="84"/><line class="tickmark" x1="124.7" y1="84" x2="124.7" y2="88"/><text class="tick" x="124.7" y="98" text-anchor="middle">0.5</text>
@@ -423,7 +423,10 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
     <span class="report-meta"><a href="#provenance" title="View report provenance">DH-SN-FATIGUE-LIFE-20261220-0001</a>
     <small>Run ID 9e2cdbdecf56 · 2026-12-20</small></span></div>
 <h2 class="appendix-title">Appendix</h2>
-<section><h2>A. Way forward</h2>
+<section id="way-forward"><h2>A. Way forward</h2>
+<ul><li>Check the stress histogram, detail class and weld stress concentration.</li>
+<li>Repeat the calculation against <a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-c203-fatigue-design-of-offshore-steel-structures/">DNV-RP-C203 2024-10, amended 2025-10</a>.</li>
+<li>Confirm the governing edition, any other applicable codes and the regulator’s requirements.</li></ul>
 <p>If you need a check against the latest edition or another code, send the code and edition to support@aceengineer.com.</p></section>
 <section><h2>B. Inputs and results</h2>
 <div class="pair">
@@ -535,7 +538,7 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <li><b>Design damage</b><span>D = 0.01018 × 25 / 1 = 0.2545</span></li>
 <li><b>Damage ratio</b><span>D / D<sub>lim</sub> = 0.2545 / 1 = 0.2545 ≤ 1</span></li>
 <li><b>Fatigue life</b><span>L<sub>f</sub> = 1 × 1 / 0.01018 = 98.24 years</span></li></ol><p>Values shown are rounded. The calculation uses full precision.</p></section>
-<p class="edition">Follows DNV-RP-C203 2011-10. <strong>A later edition (2024-10, amended 2025-10) exists and was not checked.</strong></p>
+<p class="edition">Follows DNV-RP-C203 2011-10. <strong><a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-c203-fatigue-design-of-offshore-steel-structures/">DNV-RP-C203 2024-10, amended 2025-10</a> was not checked.</strong></p>
 <p class="reference"><b>Checked sections</b> Sec. 2.4, Table 2-1</p>
 <section><h2>F. Assumptions</h2>
 <ul><li>Check the input units against the source. A unit error can still give a plausible value.</li><li>The stress ranges are already those the detail class calls for (nominal or hot-spot); no stress concentration factor is applied.</li><li>The histogram repeats unchanged over the design life.</li><li>Bins with zero cycles are omitted from the calculation and the low-cycle check.</li><li>The slope changes at the knee stress of the first segment, S knee = 10^((first intercept - log10 N knee) / m1). Below it the second segment uses the table value: log10 N = second intercept - m2 log10 S.</li><li>Allowable damage already includes the design fatigue factor.</li></ul></section>
@@ -555,14 +558,14 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <dt>Program</dt><dd>aceengineer 1.0.0</dd>
 <dt>Tool version</dt><dd>1.0.0</dd>
 <dt>Server commit</dt><dd>not established</dd>
-<dt>Server source</dt><dd>sha256:82f9853a45bd091bd5528029eceac3d017f00253ea5fc4f79fb36c1345548f61</dd>
+<dt>Server source</dt><dd>sha256:369c68436a8c370f7bfbb678c7741d68bddaf31842faadcc14d3e5ef5b96d0f0</dd>
 <dt>Module</dt><dd>mcp-server/tools/sn-fatigue-life.js</dd>
 <dt>Module revision</dt><dd>sha256:fd75a95dd604a16e9b7f8f83ec6e73ca8be471b336e6877f9c3b1e174f0a5827</dd>
 <dt>Library</dt><dd>digitalmodel</dd>
 <dt>Library revision for parity tests</dt><dd>7156e0b71fd80c1f36ace062ead37dd55689f623</dd>
 <dt>Ported functions</dt><dd>digitalmodel.fatigue.weld_fatigue_quickcheck.weld_fatigue_quickcheck</dd>
-<dt>scripts/mcp-report.js</dt><dd>sha256:6dbd633534b0d4f2e2496e8b9335ce0ec0b4a5f41fb72231e0e8d9a26e395796</dd>
-<dt>scripts/mcp/report-sensitivity.js</dt><dd>sha256:c49817932754b1dfd6e3bb26195b060bb7ff14e77a38d63d7bcfeaea70b25af8</dd>
+<dt>scripts/mcp-report.js</dt><dd>sha256:25c54d5c71d6b5f187f8428e1476f0ee30fc4c893eb8bc8d79d39f4c9e488e6d</dd>
+<dt>scripts/mcp/report-sensitivity.js</dt><dd>sha256:3ff21fbcacf9e215f94940daf7583f0167e0c9bec7cd40257361b56a84d15ebc</dd>
 <dt>scripts/mcp/report-provenance.js</dt><dd>sha256:990e07f4efa51266a08787f62553317215d24cce3e225e4bd223eab3770e5e68</dd>
 <dt>Result digest</dt><dd>sha256:9e2cdbdecf56b224d0fbd84ecc5a9e195f91611d9c4d127596209189d8410b17</dd></dl>
 <h3>Saved inputs</h3><pre>{

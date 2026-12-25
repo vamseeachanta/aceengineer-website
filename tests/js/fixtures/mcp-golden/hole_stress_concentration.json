@@ -1,6 +1,6 @@
 {
  "tool": "hole_stress_concentration",
- "review_basis": "Generated 2026-12-25 from digitalmodel main 841517eab49d53b723c9326eb186fc1aa8c70938: structural.stress.hole_stress_concentration.hole_stress_concentration through scripts/mcp-parity/adapters/hole_stress_concentration.py. Every result value is the Python value (the tool agrees within 1.2e-15 relative on every value of the parity cases); warnings and references are tool text. Independent check (published closed forms, digitalmodel tests/structural/stress/test_hole_stress_concentration.py): Kirsch (1898) circle Kt = 3 and minimum -1; Inglis (1913) Kt = 1 + 2a/b for load normal to the a-axis, 5 for a/b = 2 and 2 for a/b = 0.5; load along the a-axis Kt = 1 + 2b/a = 2 for a/b = 2. The fifth case is invented inputs checked by parity only. Equation numbers in the two papers are not established; the finite-width correction is not established.",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main ae027c439826e8e6f9d1b6ac1b45928f73906243: structural.stress.hole_stress_concentration.hole_stress_concentration through scripts/mcp-parity/adapters/hole_stress_concentration.py. Every result value is the Python value (the tool agrees within 1.2e-15 relative on every value of the parity cases); warnings and references are tool text. Independent check (published closed forms, digitalmodel tests/structural/stress/test_hole_stress_concentration.py): Kirsch (1898) circle Kt = 3 and minimum -1; Inglis (1913) Kt = 1 + 2a/b for load normal to the a-axis, 5 for a/b = 2 and 2 for a/b = 0.5; load along the a-axis Kt = 1 + 2b/a = 2 for a/b = 2. The fifth case is invented inputs checked by parity only. The seventh case is the Heywood (1952) fit at d/W = 0.5, Kt,net = 2 + 0.5^3 = 2.125 and Kt = 2.125 / 0.5 = 4.25 (digitalmodel #7691), by hand. Equation numbers in the two papers are not established; the finite-width correction of an elliptical hole is not established.",
  "cases": [
   {
    "tool": "hole_stress_concentration",
@@ -25,12 +25,16 @@
      "peak_point_y_mm": 0,
      "peak_polar_angle_deg": 0,
      "hole_width_across_load_mm": 40,
-     "width_ratio": 10
+     "width_ratio": 10,
+     "kt_finite_width": null,
+     "kt_net_finite_width": null,
+     "peak_stress_finite_width_mpa": null
     },
     "warnings": [],
     "references": [
      "Inglis, C.E. (1913). Stresses in a plate due to the presence of cracks and sharp corners. Transactions of the Institution of Naval Architects 55, 219-241.",
-     "Kirsch, G. (1898). Die Theorie der Elastizitaet und die Beduerfnisse der Festigkeitslehre. Zeitschrift des Vereines deutscher Ingenieure 42, 797-807."
+     "Kirsch, G. (1898). Die Theorie der Elastizitaet und die Beduerfnisse der Festigkeitslehre. Zeitschrift des Vereines deutscher Ingenieure 42, 797-807.",
+     "Heywood, R.B. (1952). Designing by Photoelasticity. Finite-width fit Kt,net = 2 + (1 - d/W)^3, as given by the Hong Kong Polytechnic University AAE Virtual Lab page 'Stress concentration' (section 'Why the edge works hardest', item 3), https://www.polyu.edu.hk/aae/AAEVirtualLab/modules/fatigue-crack-growth/stress-concentration.html, retrieved 25 Dec 2026."
     ]
    }
   },
@@ -55,12 +59,16 @@
      "peak_point_y_mm": 0,
      "peak_polar_angle_deg": 0,
      "hole_width_across_load_mm": 20,
-     "width_ratio": null
+     "width_ratio": null,
+     "kt_finite_width": null,
+     "kt_net_finite_width": null,
+     "peak_stress_finite_width_mpa": null
     },
     "warnings": [],
     "references": [
      "Inglis, C.E. (1913). Stresses in a plate due to the presence of cracks and sharp corners. Transactions of the Institution of Naval Architects 55, 219-241.",
-     "Kirsch, G. (1898). Die Theorie der Elastizitaet und die Beduerfnisse der Festigkeitslehre. Zeitschrift des Vereines deutscher Ingenieure 42, 797-807."
+     "Kirsch, G. (1898). Die Theorie der Elastizitaet und die Beduerfnisse der Festigkeitslehre. Zeitschrift des Vereines deutscher Ingenieure 42, 797-807.",
+     "Heywood, R.B. (1952). Designing by Photoelasticity. Finite-width fit Kt,net = 2 + (1 - d/W)^3, as given by the Hong Kong Polytechnic University AAE Virtual Lab page 'Stress concentration' (section 'Why the edge works hardest', item 3), https://www.polyu.edu.hk/aae/AAEVirtualLab/modules/fatigue-crack-growth/stress-concentration.html, retrieved 25 Dec 2026."
     ]
    }
   },
@@ -86,12 +94,16 @@
      "peak_point_y_mm": 0,
      "peak_polar_angle_deg": 0,
      "hole_width_across_load_mm": 10,
-     "width_ratio": null
+     "width_ratio": null,
+     "kt_finite_width": null,
+     "kt_net_finite_width": null,
+     "peak_stress_finite_width_mpa": null
     },
     "warnings": [],
     "references": [
      "Inglis, C.E. (1913). Stresses in a plate due to the presence of cracks and sharp corners. Transactions of the Institution of Naval Architects 55, 219-241.",
-     "Kirsch, G. (1898). Die Theorie der Elastizitaet und die Beduerfnisse der Festigkeitslehre. Zeitschrift des Vereines deutscher Ingenieure 42, 797-807."
+     "Kirsch, G. (1898). Die Theorie der Elastizitaet und die Beduerfnisse der Festigkeitslehre. Zeitschrift des Vereines deutscher Ingenieure 42, 797-807.",
+     "Heywood, R.B. (1952). Designing by Photoelasticity. Finite-width fit Kt,net = 2 + (1 - d/W)^3, as given by the Hong Kong Polytechnic University AAE Virtual Lab page 'Stress concentration' (section 'Why the edge works hardest', item 3), https://www.polyu.edu.hk/aae/AAEVirtualLab/modules/fatigue-crack-growth/stress-concentration.html, retrieved 25 Dec 2026."
     ]
    }
   },
@@ -117,12 +129,16 @@
      "peak_point_y_mm": 10,
      "peak_polar_angle_deg": 90,
      "hole_width_across_load_mm": 20,
-     "width_ratio": null
+     "width_ratio": null,
+     "kt_finite_width": null,
+     "kt_net_finite_width": null,
+     "peak_stress_finite_width_mpa": null
     },
     "warnings": [],
     "references": [
      "Inglis, C.E. (1913). Stresses in a plate due to the presence of cracks and sharp corners. Transactions of the Institution of Naval Architects 55, 219-241.",
-     "Kirsch, G. (1898). Die Theorie der Elastizitaet und die Beduerfnisse der Festigkeitslehre. Zeitschrift des Vereines deutscher Ingenieure 42, 797-807."
+     "Kirsch, G. (1898). Die Theorie der Elastizitaet und die Beduerfnisse der Festigkeitslehre. Zeitschrift des Vereines deutscher Ingenieure 42, 797-807.",
+     "Heywood, R.B. (1952). Designing by Photoelasticity. Finite-width fit Kt,net = 2 + (1 - d/W)^3, as given by the Hong Kong Polytechnic University AAE Virtual Lab page 'Stress concentration' (section 'Why the edge works hardest', item 3), https://www.polyu.edu.hk/aae/AAEVirtualLab/modules/fatigue-crack-growth/stress-concentration.html, retrieved 25 Dec 2026."
     ]
    }
   },
@@ -149,14 +165,55 @@
      "peak_point_y_mm": 1.5811388428915523,
      "peak_polar_angle_deg": 173.65980819749242,
      "hole_width_across_load_mm": 17.32050807568877,
-     "width_ratio": 3.464101615137755
+     "width_ratio": 3.464101615137755,
+     "kt_finite_width": null,
+     "kt_net_finite_width": null,
+     "peak_stress_finite_width_mpa": null
     },
     "warnings": [
-     "Plate width is 3.46 hole widths across the load (under 5): the infinite-plate assumption does not hold and the finite-width increase in Kt is not included."
+     "Plate width is 3.46 hole widths across the load (under 5): the infinite-plate assumption does not hold and the finite-width increase in Kt for an elliptical hole is not established."
     ],
     "references": [
      "Inglis, C.E. (1913). Stresses in a plate due to the presence of cracks and sharp corners. Transactions of the Institution of Naval Architects 55, 219-241.",
-     "Kirsch, G. (1898). Die Theorie der Elastizitaet und die Beduerfnisse der Festigkeitslehre. Zeitschrift des Vereines deutscher Ingenieure 42, 797-807."
+     "Kirsch, G. (1898). Die Theorie der Elastizitaet und die Beduerfnisse der Festigkeitslehre. Zeitschrift des Vereines deutscher Ingenieure 42, 797-807.",
+     "Heywood, R.B. (1952). Designing by Photoelasticity. Finite-width fit Kt,net = 2 + (1 - d/W)^3, as given by the Hong Kong Polytechnic University AAE Virtual Lab page 'Stress concentration' (section 'Why the edge works hardest', item 3), https://www.polyu.edu.hk/aae/AAEVirtualLab/modules/fatigue-crack-growth/stress-concentration.html, retrieved 25 Dec 2026."
+    ]
+   }
+  },
+  {
+   "tool": "hole_stress_concentration",
+   "label": "circle at d/W = 0.5, Heywood Kt,net = 2.125 and Kt = 4.25 (digitalmodel #7691 case)",
+   "arguments": {
+    "shape": "circle",
+    "semi_axis_a_mm": 10,
+    "load_angle_deg": 90,
+    "remote_stress_mpa": 100,
+    "plate_width_mm": 40
+   },
+   "outcome": {
+    "result": {
+     "kt": 3,
+     "kt_min": -1,
+     "peak_stress_mpa": 300,
+     "max_tensile_stress_mpa": 300,
+     "max_compressive_stress_mpa": -100,
+     "peak_eccentric_angle_deg": 0,
+     "peak_point_x_mm": 10,
+     "peak_point_y_mm": 0,
+     "peak_polar_angle_deg": 0,
+     "hole_width_across_load_mm": 20,
+     "width_ratio": 2,
+     "kt_finite_width": 4.25,
+     "kt_net_finite_width": 2.125,
+     "peak_stress_finite_width_mpa": 425
+    },
+    "warnings": [
+     "Plate width is 2 hole widths across the load (under 5): kt is the infinite-plate value; the Heywood finite-width value is kt_finite_width."
+    ],
+    "references": [
+     "Inglis, C.E. (1913). Stresses in a plate due to the presence of cracks and sharp corners. Transactions of the Institution of Naval Architects 55, 219-241.",
+     "Kirsch, G. (1898). Die Theorie der Elastizitaet und die Beduerfnisse der Festigkeitslehre. Zeitschrift des Vereines deutscher Ingenieure 42, 797-807.",
+     "Heywood, R.B. (1952). Designing by Photoelasticity. Finite-width fit Kt,net = 2 + (1 - d/W)^3, as given by the Hong Kong Polytechnic University AAE Virtual Lab page 'Stress concentration' (section 'Why the edge works hardest', item 3), https://www.polyu.edu.hk/aae/AAEVirtualLab/modules/fatigue-crack-growth/stress-concentration.html, retrieved 25 Dec 2026."
     ]
    }
   },

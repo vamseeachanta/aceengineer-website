@@ -6,6 +6,7 @@ const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const { spawnSync } = require('node:child_process');
 const { createHandler, TOOLS } = require('../../mcp-server/server');
+const { PUBLISHER_EDITIONS } = require('../../mcp-server/editions');
 const { neededFields } = require('../../mcp-server/code-values');
 const { provisionalReview, recordDigest, resultDigest } = require('../../mcp-server/digest');
 const { renderReport } = require('../../scripts/mcp-report');
@@ -38,6 +39,18 @@ function withCodeValues(name, changes, overrides = {}) {
   return reply(name, { ...inputs, code_values }).result.structuredContent;
 }
 
+const allowedLinks = new Set([
+  '#provenance', '#report', '#way-forward', 'https://www.iso.org/standard/61251.html',
+  ...Object.values(PUBLISHER_EDITIONS).map(p => p.url).filter(Boolean),
+]);
+
+function checkLinks(document) {
+  expect(document.querySelector('link, script, img, [src], [href]:not(a)')).toBeNull();
+  for (const a of document.querySelectorAll('a')) {
+    expect(allowedLinks.has(a.getAttribute('href'))).toBe(true);
+  }
+}
+
 test('every successful recorded case produces a self-contained screening report', () => {
   const names = new Set();
   for (const c of cases.filter(c => c.outcome)) {
@@ -62,7 +75,7 @@ test('every successful recorded case produces a self-contained screening report'
     if (!['pipe_pressure_containment_dnv', 'sn_fatigue_life', 'sling_tension'].includes(e.tool)) {
       expect(html).toContain('Calculation steps are not written out for this tool.');
     }
-    expect(html).not.toMatch(/<script|<link|<img|\b(?:href|src)=(?!"#(?:provenance|report)")|@import|url\(|\bundefined\b/i);
+    expect(html).not.toMatch(/<script|<link|<img|\bsrc=|@import|url\(|\bundefined\b/i);
     names.add(e.tool);
   }
   expect(names).toEqual(new Set(TOOLS.map(t => t.name)));
@@ -139,7 +152,9 @@ test('marks supplied values, preserves the edition and escapes text even with a 
   const html = render(e);
   expect(html).toContain('values supplied by the user');
   expect(html).toContain('from Example edition clause A');
-  expect(new JSDOM(html).window.document.querySelector('.edition').textContent).toBe(e.method.edition_basis);
+  const { document } = new JSDOM(html).window;
+  expect(document.querySelector('.edition').textContent).toMatch(/^Follows API RP 1111 2009\. API RP 1111 .*2015.* was not checked\.$/);
+  expect(JSON.parse(document.querySelector('#result-data').textContent).method).toEqual(e.method);
   expect(html).toContain('&lt;script&gt;');
   expect(html).not.toContain('<script>');
 });
@@ -168,7 +183,7 @@ test.each([
   const recorded = cases.filter(c => c.tool === tool && c.outcome)
     .map(c => ({ inputs: c.arguments, result: c.outcome.result }));
   expect(recorded).toContainEqual({ inputs, result });
-  expect(document.querySelector('a:not([href="#provenance"]):not([href="#report"]), link, script, img')).toBeNull();
+  checkLinks(document);
   expect(draft).toContain('Calculation report');
   expect(draft).not.toMatch(/draft calculation report/i);
   expect(document.querySelector('.page-one .report-meta a').textContent).toBe(example.report_id);
@@ -229,6 +244,10 @@ test('the list of needed values gives each quantity and unit without a verdict',
   expect(main.textContent).toMatch(/Reference thickness.*25.*mm/);
   expect(main.textContent).toContain('11.855');
   expect(main.textContent).not.toMatch(/\bPASS\b|\[object Object\]/);
+  // The tool makes no calculation, so Way forward asks for the values, not a rerun.
+  const work = main.querySelector('#way-forward ul').textContent;
+  expect(work).toContain('Take the values from DNV-RP-C203 2024-10');
+  expect(work).not.toContain('Repeat the calculation');
 });
 
 test.each([
@@ -247,7 +266,7 @@ test.each([
   expect(rows).toEqual([['Name', 'Value', 'Unit', 'Stated edition'],
     ...e.inputs.code_values.values.map(v => [labels[v.field][0], String(v.value), v.unit, '2030'])]);
   expect(JSON.parse(document.querySelector('#result-data').textContent)).toEqual(e);
-  expect(document.querySelector('a:not([href="#provenance"]):not([href="#report"]), link, script, img')).toBeNull();
+  checkLinks(document);
 });
 
 test('a supplied failure cannot inherit the reference pass or its calculation factors', () => {
@@ -417,10 +436,16 @@ test('the summary stands alone in five lines or fewer and every plot has named a
     expect(terms[0]).toBe('Checked');
     expect(terms.at(-1)).toBe('Still to check');
     expect(terms).toContain('Margin');
-    // The result sentence is the tool's own; the other lines are composed here and refer to nothing later.
+    checkLinks(document);
+    expect(document.querySelector('main').textContent).not.toMatch(/later edition/i);
+    const pointer = summary.querySelector('div:last-child dd a:last-child');
+    expect(pointer.getAttribute('href')).toBe('#way-forward');
+    expect(document.querySelector(pointer.hash + ' h2').textContent).toBe('A. Way forward');
+    expect(pointer.parentElement.textContent).toMatch(/See Way forward \(Appendix A\)\.$/);
+    // Only the final pointer can refer to another part of the report.
     const text = [...summary.querySelectorAll('dd')].filter(dd => !dd.querySelector('.lead')).map(dd => dd.textContent).join(' ');
     expect(summary.querySelector('.lead').textContent).not.toMatch(/undefined|NaN|Infinity/);
-    expect(text).not.toMatch(/\b(?:see|section|figure|table|page|appendix)\b|undefined|NaN|Infinity/i);
+    expect(text.replace(/See Way forward \(Appendix A\)\.$/, '')).not.toMatch(/\b(?:see|section|figure|table|page|appendix)\b|undefined|NaN|Infinity/i);
     for (const svg of document.querySelectorAll('figure svg')) {
       const titles = [...svg.querySelectorAll('.axis-title')].map(t => t.textContent);
       expect(titles.length).toBeGreaterThanOrEqual(1);
@@ -716,16 +741,40 @@ test('the report links its register entry to the calculation, code revisions and
   expect(() => renderReport(JSON.stringify({ ...result, date: '2026-12-19' }))).toThrow(/register/);
 });
 
+test.each([
+  ['pipe_pressure_containment_dnv', 'DNV-ST-F101'],
+  ['sn_fatigue_life', 'DNV-RP-C203'],
+  ['pipe_burst', 'API RP 1111'],
+])('%s names and links the unchecked edition wherever it appears', (tool, standard) => {
+  const main = report(tool);
+  const { edition, url } = PUBLISHER_EDITIONS[standard];
+  for (const selector of ['.summary', '.attention', '#way-forward', '.edition strong']) {
+    const link = main.querySelector(`${selector} a[href="${url}"]`);
+    expect(link.textContent).toBe(`${standard} ${edition}`);
+  }
+});
+
 test('pipe MAOP sensitivity follows the hand ratios for all ten perturbations and the saved point', () => {
   const main = report('pipe_pressure_containment_dnv');
   const summary = main.querySelector('.summary').textContent;
   expect(summary).toContain('Governs: MAOP.');
   expect(summary).toContain('This is the only limit checked in this calculation.');
-  for (const text of ['later edition', 'collapse', 'local buckling', 'propagating buckling', 'combined loading', 'mill and system pressure tests']) {
+  const work = main.querySelector('#way-forward');
+  for (const text of ['external pressure', 'collapse', 'local buckling', 'propagating buckling',
+    'combined loading', 'fatigue', 'fracture', 'mill and system pressure tests']) {
     expect(summary).toContain(text);
+    expect(work.querySelector('ul').textContent).toContain(text);
   }
-  expect(main.querySelector('.appendix section').textContent).toMatch(/Way forward.*latest edition.*another code.*support@aceengineer\.com/s);
+  expect(work.querySelector('ul').textContent).toMatch(/DNV-ST-F101 2021.*API RP 1111.*2015.*ISO 13623:2017.*regulator/s);
+  expect(work.lastElementChild.textContent).toBe('If you need a check against the latest edition or another code, send the code and edition to support@aceengineer.com.');
+  expect(main.textContent.match(/support@aceengineer\.com/g)).toHaveLength(1);
   const section = main.querySelector('.sensitivity');
+  const charts = section.querySelector('.responses');
+  const heading = section.querySelector('#' + charts.getAttribute('aria-labelledby'));
+  expect(charts.previousElementSibling.previousElementSibling).toBe(heading);
+  expect(heading.textContent).toContain('Change in MAOP (%) for 323.9 mm OD × 19.05 mm wall, API 5L X65 by SMYS');
+  expect(heading.textContent).toContain('Base case MAOP 30.4 MPa, design pressure 25 MPa, normal safety class');
+  expect(heading.nextElementSibling.textContent).toMatch(/specific to this pipe.*448 MPa.*531 MPa.*one input/);
   const rows = [...section.querySelectorAll('.response-table tbody tr')];
   const panels = [...section.querySelectorAll('.responses figure')];
   expect(rows).toHaveLength(7);
@@ -763,6 +812,16 @@ test('pipe MAOP sensitivity follows the hand ratios for all ten perturbations an
   expect(high.querySelector('.codes').rows[3].cells[2].textContent).toBe('not established');
 });
 
+test('the MAOP title follows the saved dimensions and leaves an unmatched grade unconfirmed', () => {
+  const main = report('pipe_pressure_containment_dnv', {
+    outside_diameter_m: 0.4064, wall_thickness_m: 0.02, smys_mpa: 410, smts_mpa: 535, safety_class: 'high',
+  });
+  const title = main.querySelector('.sensitivity h3').textContent;
+  expect(title).toContain('406.4 mm OD × 20 mm wall, grade unconfirmed');
+  expect(title).toContain('high safety class');
+  expect(title).not.toMatch(/X65|30\.4 MPa/);
+});
+
 test('sensitivity respects supplied factors, validation and the code match', () => {
   const e = withCodeValues('pipe_pressure_containment_dnv', { gamma_m: 1.2, alpha_u: 1 });
   const { document } = new JSDOM(render(e)).window;
@@ -770,6 +829,13 @@ test('sensitivity respects supplied factors, validation and the code match', () 
   const row = label => rows.find(r => r.cells[0].textContent === label);
   expect(Number(row('Material resistance factor').cells[11].textContent)).toBeCloseTo(100 * (1 / 1.1 - 1), 2);
   expect(row('Material strength factor').cells[11].textContent).toBe('not established');
+  // The supplied factors, not the saved class, set the MAOP named in the heading.
+  // gamma_SC 1.308 (the high-class value): 43.76 / (1.1 x 1.15 x 1.308) = 26.45 MPa.
+  const high = withCodeValues('pipe_pressure_containment_dnv', { gamma_sc: 1.308 });
+  expect(high.inputs.safety_class).toBe('normal');
+  const heading = new JSDOM(render(high)).window.document.querySelector('#maop-title').textContent;
+  expect(heading).toContain('Base case MAOP 26.45 MPa, design pressure 25 MPa, supplied factors');
+  expect(heading).not.toContain('safety class');
   const other = new JSDOM(render(e, { commit: null })).window.document;
   expect(other.querySelector('.responses')).toBeNull();
   expect(other.querySelector('.codes').rows[2].cells[1].textContent).toBe('not established');
@@ -798,6 +864,43 @@ test('a negative saved result keeps the sign of each change: NPV falls when the 
   const panel = [...main.querySelectorAll('.sensitivity .responses figure')]
     .find(f => f.querySelector('figcaption').textContent.startsWith(labels.cash_flows[0]));
   expect(Number(panel.querySelectorAll('circle')[0].getAttribute('cy'))).toBeLessThan(55);
+});
+
+test('the 0 % column is the saved result itself, even when a rerun would differ from it', () => {
+  // A tool whose every rerun is 1 % above the saved NPV. The ±steps then read
+  // +1.00 % off the true curve, but the unchanged point stays exactly the saved case.
+  const { sensitivity } = require('../../scripts/mcp/report-sensitivity');
+  const tool = TOOLS.find(t => t.name === 'cash_flow_value');
+  const e = reply(tool.name, tool.example).result.structuredContent;
+  const drifting = { ...tool, compute: args => {
+    const out = tool.compute(args);
+    return { ...out, result: { ...out.result, npv: out.result.npv * 1.01 } };
+  } };
+  const { document } = new JSDOM(sensitivity(e, drifting)).window;
+  const cells = [...document.querySelectorAll('.response-table tbody tr')].map(r => r.cells[6].textContent);
+  expect(document.querySelector('.response-table thead tr').cells[6].textContent).toBe('0%');
+  expect(cells.length).toBeGreaterThan(0);
+  expect(cells.every(c => c === '0.00')).toBe(true);
+});
+
+test('sensitivity refuses a saved result that is not a finite nonzero number and blanks odd reruns', () => {
+  const { sensitivity } = require('../../scripts/mcp/report-sensitivity');
+  const tool = TOOLS.find(t => t.name === 'cash_flow_value');
+  const e = reply(tool.name, tool.example).result.structuredContent;
+  for (const npv of [0, NaN, Infinity, null, undefined, true, '115.6', [115.6], { v: 1 }]) {
+    expect(sensitivity({ ...e, result: { ...e.result, npv } }, tool))
+      .toBe('<p>Input sensitivity not established. A percentage needs a nonzero result.</p>');
+  }
+  // Reruns giving NaN, a boolean, text or nothing print "not established"; step 0 stays 0.00.
+  for (const odd of [NaN, Infinity, true, '1', null]) {
+    const broken = { ...tool, compute: args => ({ ...tool.compute(args), result: { npv: odd } }) };
+    const { document } = new JSDOM(sensitivity(e, broken)).window;
+    for (const row of document.querySelectorAll('.response-table tbody tr')) {
+      const cells = [...row.cells].slice(1).map(c => c.textContent);
+      expect(cells[5]).toBe('0.00');
+      expect(cells.filter((_, j) => j !== 5).every(c => c === 'not established')).toBe(true);
+    }
+  }
 });
 
 test('a tool whose parity file holds only not_compared reports its library revision as not established', () => {

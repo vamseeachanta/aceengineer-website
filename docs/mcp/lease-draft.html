@@ -288,7 +288,7 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
   .stamp { font-size: .79em; padding-block: .2em; }
   .sensitivity { break-inside: auto; }
   .codes { break-inside: avoid; }
-  h3 { break-after: avoid; }
+  h3, .sensitivity h3 + p { break-after: avoid; }
   .pair section, section:has(> table.series), section:has(> ol) { break-inside: auto; }
   [hidden] { display: none; }
   .compact :is(td, th) { padding-block: .17em; }
@@ -333,7 +333,7 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <div><dt>Checked</dt> <dd>BOEM lease records for lease G02756.</dd></div>
 <div><dt>Result</dt> <dd><span class="lead">BOEM never issued lease G02756, so it lists no holder.</span></dd></div>
 <div><dt>Margin</dt> <dd>Not applicable. Record lookup: there is no limit to compare.</dd></div>
-<div><dt>Still to check</dt> <dd>The current BOEM records and the title documents.</dd></div>
+<div><dt>Still to check</dt> <dd>The current BOEM records and the title documents. See <a href="#way-forward">Way forward (Appendix A)</a>.</dd></div>
 </dl></section>
 <p class="edition">BOEM serial register and lease records. No design standard applies.</p>
 <p class="attention none">Needs attention: nothing under the rules of this report.</p>
@@ -368,7 +368,8 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
     <span class="report-meta"><a href="#provenance" title="View report provenance">DH-BSEE-LEASE-HISTORY-20261220-0001</a>
     <small>Run ID d0eee6d92777 · 2026-12-20</small></span></div>
 <h2 class="appendix-title">Appendix</h2>
-<section><h2>A. Way forward</h2>
+<section id="way-forward"><h2>A. Way forward</h2>
+<ul><li>Check the current BOEM records and the title documents.</li></ul>
 <p>If you need a check against the latest edition or another code, send the code and edition to support@aceengineer.com.</p></section>
 <section><h2>B. Inputs and results</h2>
 <div class="pair">
@@ -417,14 +418,14 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
 <dt>Program</dt><dd>aceengineer 1.0.0</dd>
 <dt>Tool version</dt><dd>1.0.0</dd>
 <dt>Server commit</dt><dd>not established</dd>
-<dt>Server source</dt><dd>sha256:82f9853a45bd091bd5528029eceac3d017f00253ea5fc4f79fb36c1345548f61</dd>
+<dt>Server source</dt><dd>sha256:369c68436a8c370f7bfbb678c7741d68bddaf31842faadcc14d3e5ef5b96d0f0</dd>
 <dt>Module</dt><dd>mcp-server/tools/bsee-lease-history.js</dd>
 <dt>Module revision</dt><dd>sha256:341b717e80ce5f0d66ec06d2d4461a452846aad2211acaa1b27f683abd3c68ea</dd>
 <dt>Library</dt><dd>worldenergydata</dd>
 <dt>Library revision for parity tests</dt><dd>a7f670f283606964a81e57863e084abcb5c02398</dd>
 <dt>Ported functions</dt><dd>worldenergydata.bsee.boem_lease_history.mcp_tool, worldenergydata.bsee.boem_lease_history.lease_history, worldenergydata.bsee.boem_lease_holders.LeaseHolders, worldenergydata.bsee.boem_lease_holders.interest_failures</dd>
-<dt>scripts/mcp-report.js</dt><dd>sha256:6dbd633534b0d4f2e2496e8b9335ce0ec0b4a5f41fb72231e0e8d9a26e395796</dd>
-<dt>scripts/mcp/report-sensitivity.js</dt><dd>sha256:c49817932754b1dfd6e3bb26195b060bb7ff14e77a38d63d7bcfeaea70b25af8</dd>
+<dt>scripts/mcp-report.js</dt><dd>sha256:25c54d5c71d6b5f187f8428e1476f0ee30fc4c893eb8bc8d79d39f4c9e488e6d</dd>
+<dt>scripts/mcp/report-sensitivity.js</dt><dd>sha256:3ff21fbcacf9e215f94940daf7583f0167e0c9bec7cd40257361b56a84d15ebc</dd>
 <dt>scripts/mcp/report-provenance.js</dt><dd>sha256:990e07f4efa51266a08787f62553317215d24cce3e225e4bd223eab3770e5e68</dd>
 <dt>Result digest</dt><dd>sha256:d0eee6d927773b129b2dec42f63b7b68a4230bd964a5276f1597dfe604b832e5</dd></dl>
 <h3>Saved inputs</h3><pre>{

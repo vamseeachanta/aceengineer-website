@@ -66,7 +66,8 @@ function responses(e, tool) {
   if (!Number.isFinite(base) || base === 0) return { none: 'A percentage needs a nonzero result.' };
   const { rows, fixed } = variations(e.inputs);
   for (const row of rows) {
-    row.values = steps.map(step => change(rerun(tool, row.vary(1 + step / 100))?.[key], base));
+    // The saved result is the common base case for every row.
+    row.values = steps.map(step => (step === 0 ? 0 : change(rerun(tool, row.vary(1 + step / 100))?.[key], base)));
   }
   return { rows, fixed, key, negative: base < 0 };
 }
@@ -95,7 +96,18 @@ function panel({ name, values }, range) {
 <path class="response" d="${path}"/>${markers}</svg></figure>`;
 }
 
-function sensitivity(e, tool, problem) {
+function pipeHeading({ inputs: i, result }, yieldGrade) {
+  const grade = yieldGrade ? `API 5L ${yieldGrade} by SMYS` : 'grade unconfirmed';
+  const pipe = `${number(i.outside_diameter_m * 1000)} mm OD × ${number(i.wall_thickness_m * 1000)} mm wall, ${grade}`;
+  const design = i.design_pressure_mpa == null ? '' : `, design pressure ${number(i.design_pressure_mpa)} MPa`;
+  // Supplied code values replace the class factors, so the class no longer sets the MAOP.
+  const factors = i.code_values ? 'supplied factors' : `${i.safety_class} safety class`;
+  const base = `Base case MAOP ${number(result.maop_mpa)} MPa${design}, ${factors}`;
+  return `<h3 id="maop-title">Change in MAOP (%) for ${escape(pipe)}<br> ${escape(base)}</h3>
+<p>These curves are specific to this pipe. The base case uses the supplied strengths of ${number(i.smys_mpa)} MPa (SMYS) and ${number(i.smts_mpa)} MPa (SMTS). Each run changes one input at a time.</p>`;
+}
+
+function sensitivity(e, tool, problem, yieldGrade) {
   if (problem) return `<p>Input sensitivity ${unknown}. ${escape(problem)}</p>`;
   const { none, rows, fixed, key, negative } = responses(e, tool);
   if (none) return `<p>Input sensitivity ${unknown}. ${escape(none)}</p>`;
@@ -119,10 +131,11 @@ function sensitivity(e, tool, problem) {
     if (e.inputs.temperature_derating_mpa == null) notes.push('The default temperature reduction is zero.');
     if (e.inputs.design_pressure_mpa != null) notes.push('Design pressure changes the pressure ratio but leaves MAOP unchanged.');
   }
+  const heading = e.tool === 'pipe_pressure_containment_dnv' ? pipeHeading(e, yieldGrade) : '';
   return `<p>Change in <b>${escape(label(key))} (%)</b> from the saved result. Each run changes one input by the percentage at the top of its column.</p>
 <div class="response-table"><table><thead><tr><th scope="col">Input</th>${headings}</tr></thead><tbody>${body}</tbody></table></div>
 <p class="source-note">${escape(notes.join(' '))}</p>
-<div class="responses">${rows.map(row => panel(row, range)).join('\n')}</div>`;
+${heading}<div class="responses"${heading ? ' role="group" aria-labelledby="maop-title"' : ''}>${rows.map(row => panel(row, range)).join('\n')}</div>`;
 }
 
 // Port of digitalmodel.structural.analysis.wall_thickness_codes.iso_13623

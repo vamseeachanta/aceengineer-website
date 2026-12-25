@@ -11,13 +11,9 @@ const { codeValuesProblem } = require('../../mcp-server/code-values');
 const { number } = require('./report-answer');
 const labels = require('./report-labels');
 const plots = require('./report-plots');
+const { escape, uncheckedEdition, linkedEdition } = require('./report-html');
 
 const POINTS = 41;
-
-function escape(value) {
-  return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-}
 
 const blank = unit => !unit || unit === '—';
 const withUnit = (text, unit) => {
@@ -407,9 +403,7 @@ function governs(entry, limits, sweep, e) {
   return `Not applicable. ${sweep.none}`;
 }
 
-function laterEdition(method) {
-  return Boolean(method.edition_basis?.includes(' A later edition '));
-}
+const wayForward = 'Way forward (Appendix A)';
 
 /** The summary lines as [term, plain text]. */
 function summaryItems(e, answerText, parts) {
@@ -417,7 +411,8 @@ function summaryItems(e, answerText, parts) {
   const checks = [];
   if (e.warnings.length) checks.push(e.warnings.length === 1 ? 'the warning' : `the ${e.warnings.length} warnings`);
   if (e.inputs.code_values) checks.push('the supplied code values');
-  if (laterEdition(e.method)) checks.push('the later edition');
+  const edition = uncheckedEdition(e.method);
+  if (edition) checks.push(edition.label);
   const containment = e.tool === 'pipe_pressure_containment_dnv';
   checks.push(entry.still);
   // Containment already ends in a list with its own conjunction.
@@ -434,14 +429,21 @@ function summaryItems(e, answerText, parts) {
     const term = containment && parts.limits.rows ? 'Governs:' : 'Governs';
     items.push(['Margin', margin(parts.limits, e)], [term, governs(entry, parts.limits, parts.sweep, e)]);
   }
-  items.push(['Still to check', still[0].toUpperCase() + still.slice(1) + '.']);
+  items.push(['Still to check', still[0].toUpperCase() + still.slice(1) + '. See ' + wayForward + '.']);
   return items;
 }
 
 function summary(e, answerText, parts) {
   const items = summaryItems(e, answerText, parts);
   return `<section class="summary" aria-labelledby="summary-title"><h2 id="summary-title">Executive summary</h2><dl>\n`
-    + items.map(([term, text]) => `<div><dt>${term}</dt> <dd>${term === 'Result' ? `<span class="lead">${escape(text)}</span>` : escape(text)}</dd></div>`).join('\n')
+    + items.map(([term, text]) => {
+      let body = escape(text);
+      if (term === 'Result') body = `<span class="lead">${body}</span>`;
+      if (term === 'Still to check') {
+        body = linkedEdition(text, uncheckedEdition(e.method)).replace(wayForward, `<a href="#way-forward">${wayForward}</a>`);
+      }
+      return `<div><dt>${term}</dt> <dd>${body}</dd></div>`;
+    }).join('\n')
     + '\n</dl></section>';
 }
 

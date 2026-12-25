@@ -26,6 +26,11 @@ const words = value => String(value).replaceAll('_', ' ');
 const q = (i, key) => `${n(i[key])} ${labels[key][2]}`;
 const pipe = i => `${mm(i.outside_diameter_m)} mm${i.wall_thickness_m != null ? ` × ${mm(i.wall_thickness_m)} mm` : ''}`;
 
+const containmentChecks = [
+  'external pressure', 'collapse', 'local buckling', 'propagating buckling',
+  'combined loading', 'fatigue', 'fracture', 'mill and system pressure tests',
+];
+
 const NO_DATA_LIMIT = 'Record lookup: there is no limit to compare.';
 const NO_DESIGN_LIMIT = 'The tool gives a design quantity without a limit to compare.';
 
@@ -291,8 +296,8 @@ const plots = {
   pipe_pressure_containment_dnv: {
     checked: i => `Pressure containment of a ${pipe(i)} pipe, safety class ${i.safety_class}`,
     governs: i => i.design_pressure_mpa == null ? null : 'MAOP. This is the only limit checked in this calculation.',
-    still: 'external pressure, collapse, local buckling, propagating buckling, combined loading, fatigue, fracture, '
-      + 'mill and system pressure tests and applicable regulations',
+    still: containmentChecks.join(', ') + ' and applicable regulations',
+    checks: containmentChecks,
     limit: {
       rows: [{ name: 'Design pressure', value: i => i.design_pressure_mpa, limitName: 'MAOP', limit: (i, r) => r.maop_mpa, unit: 'MPa' }],
       absent: 'No design pressure was given.',

@@ -240,7 +240,7 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
   .stamp { font-size: .79em; padding-block: .2em; }
   .sensitivity { break-inside: auto; }
   .codes { break-inside: avoid; }
-  h3 { break-after: avoid; }
+  h3, .sensitivity h3 + p { break-after: avoid; }
   .pair section, section:has(> table.series), section:has(> ol) { break-inside: auto; }
   [hidden] { display: none; }
   .compact :is(td, th) { padding-block: .17em; }

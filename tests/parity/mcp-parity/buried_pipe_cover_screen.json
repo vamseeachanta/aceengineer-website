@@ -1,0 +1,457 @@
+{
+ "tool": "buried_pipe_cover_screen",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "46d9eedf4a797900b2abbf6c2585df0d3fa6322c",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.subsea.pipeline.cover_screen.buried_pipe_cover_screen"
+ ],
+ "outputs": {
+  "cover_over_crown_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "overburden_block_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "quantities_per_km[].volume_per_km_m3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "berm.height_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "liquefied_backfill.soil_specific_gravity": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "liquefied_backfill.ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "liquefied_backfill.required_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "download.available_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "download.required_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "download.margin_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "quantities_per_km[].item": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "berm.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "liquefied_backfill.layer": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "liquefied_backfill.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "liquefied_backfill.reason": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "sinking.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "sinking.reason": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "uplift_shear_resistance.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "uplift_shear_resistance.reason": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "download.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "download.reason": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "digitalmodel #7717 test case with a factor of 1.0 and a 6 kN/m demand (the tool example)",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "sand backfill",
+      "material": "sand",
+      "thickness_m": 0.8,
+      "submerged_unit_weight_n_per_m3": 9000
+     },
+     {
+      "name": "rock cover",
+      "material": "rock",
+      "thickness_m": 1.0,
+      "submerged_unit_weight_n_per_m3": 11000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000
+   },
+   "expected": {
+    "cover_over_crown_m": 1.3,
+    "overburden_block_n_per_m": 7091.427066177871,
+    "berm.status": "none",
+    "berm.height_m": 0.0,
+    "liquefied_backfill.layer": "sand backfill",
+    "liquefied_backfill.soil_specific_gravity": 1.8953605772489126,
+    "liquefied_backfill.ratio": 1.160729006611115,
+    "liquefied_backfill.required_ratio": 1.0,
+    "liquefied_backfill.status": "pass",
+    "sinking.status": "not established",
+    "sinking.reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+    "uplift_shear_resistance.status": "not established",
+    "uplift_shear_resistance.reason": "the shear term of the vertical slip model (uplift factor, DNV-RP-F110 2007 Sec. 8.3, TO CONFIRM) has not been checked against public sources; the overburden is the zero-shear term only",
+    "download.available_n_per_m": 8591.427066177872,
+    "download.required_n_per_m": 6000.0,
+    "download.margin_n_per_m": 2591.427066177872,
+    "download.status": "pass",
+    "quantities_per_km[0].item": "trench",
+    "quantities_per_km[0].volume_per_km_m3": 8000.0,
+    "quantities_per_km[1].item": "bedding",
+    "quantities_per_km[1].volume_per_km_m3": 260.0,
+    "quantities_per_km[2].item": "pipe",
+    "quantities_per_km[2].volume_per_km_m3": 196.34954084936206,
+    "quantities_per_km[3].item": "sand backfill",
+    "quantities_per_km[3].volume_per_km_m3": 2043.650459150638,
+    "quantities_per_km[4].item": "rock cover",
+    "quantities_per_km[4].volume_per_km_m3": 5500.0,
+    "quantities_per_km[5].item": "open trench",
+    "quantities_per_km[5].volume_per_km_m3": 0.0
+   }
+  },
+  {
+   "label": "no factor and no demand: both not established",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "sand backfill",
+      "material": "sand",
+      "thickness_m": 0.8,
+      "submerged_unit_weight_n_per_m3": 9000
+     },
+     {
+      "name": "rock cover",
+      "material": "rock",
+      "thickness_m": 1.0,
+      "submerged_unit_weight_n_per_m3": 11000
+     }
+    ]
+   },
+   "expected": {
+    "cover_over_crown_m": 1.3,
+    "overburden_block_n_per_m": 7091.427066177871,
+    "berm.status": "none",
+    "berm.height_m": 0.0,
+    "liquefied_backfill.layer": "sand backfill",
+    "liquefied_backfill.soil_specific_gravity": 1.8953605772489126,
+    "liquefied_backfill.ratio": 1.160729006611115,
+    "liquefied_backfill.status": "not established",
+    "liquefied_backfill.reason": "no flotation safety factor supplied",
+    "sinking.status": "not established",
+    "sinking.reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+    "uplift_shear_resistance.status": "not established",
+    "uplift_shear_resistance.reason": "the shear term of the vertical slip model (uplift factor, DNV-RP-F110 2007 Sec. 8.3, TO CONFIRM) has not been checked against public sources; the overburden is the zero-shear term only",
+    "download.available_n_per_m": 8591.427066177872,
+    "download.status": "not established",
+    "download.reason": "no required download supplied",
+    "quantities_per_km[0].item": "trench",
+    "quantities_per_km[0].volume_per_km_m3": 8000.0,
+    "quantities_per_km[1].item": "bedding",
+    "quantities_per_km[1].volume_per_km_m3": 260.0,
+    "quantities_per_km[2].item": "pipe",
+    "quantities_per_km[2].volume_per_km_m3": 196.34954084936206,
+    "quantities_per_km[3].item": "sand backfill",
+    "quantities_per_km[3].volume_per_km_m3": 2043.650459150638,
+    "quantities_per_km[4].item": "rock cover",
+    "quantities_per_km[4].volume_per_km_m3": 5500.0,
+    "quantities_per_km[5].item": "open trench",
+    "quantities_per_km[5].volume_per_km_m3": 0.0
+   }
+  },
+  {
+   "label": "demand of 9000 N/m: fails",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "sand backfill",
+      "material": "sand",
+      "thickness_m": 0.8,
+      "submerged_unit_weight_n_per_m3": 9000
+     },
+     {
+      "name": "rock cover",
+      "material": "rock",
+      "thickness_m": 1.0,
+      "submerged_unit_weight_n_per_m3": 11000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 9000
+   },
+   "expected": {
+    "cover_over_crown_m": 1.3,
+    "overburden_block_n_per_m": 7091.427066177871,
+    "berm.status": "none",
+    "berm.height_m": 0.0,
+    "liquefied_backfill.layer": "sand backfill",
+    "liquefied_backfill.soil_specific_gravity": 1.8953605772489126,
+    "liquefied_backfill.ratio": 1.160729006611115,
+    "liquefied_backfill.required_ratio": 1.0,
+    "liquefied_backfill.status": "pass",
+    "sinking.status": "not established",
+    "sinking.reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+    "uplift_shear_resistance.status": "not established",
+    "uplift_shear_resistance.reason": "the shear term of the vertical slip model (uplift factor, DNV-RP-F110 2007 Sec. 8.3, TO CONFIRM) has not been checked against public sources; the overburden is the zero-shear term only",
+    "download.available_n_per_m": 8591.427066177872,
+    "download.required_n_per_m": 9000.0,
+    "download.margin_n_per_m": -408.5729338221281,
+    "download.status": "fail",
+    "quantities_per_km[0].item": "trench",
+    "quantities_per_km[0].volume_per_km_m3": 8000.0,
+    "quantities_per_km[1].item": "bedding",
+    "quantities_per_km[1].volume_per_km_m3": 260.0,
+    "quantities_per_km[2].item": "pipe",
+    "quantities_per_km[2].volume_per_km_m3": 196.34954084936206,
+    "quantities_per_km[3].item": "sand backfill",
+    "quantities_per_km[3].volume_per_km_m3": 2043.650459150638,
+    "quantities_per_km[4].item": "rock cover",
+    "quantities_per_km[4].volume_per_km_m3": 5500.0,
+    "quantities_per_km[5].item": "open trench",
+    "quantities_per_km[5].volume_per_km_m3": 0.0
+   }
+  },
+  {
+   "label": "pipe split across two layers at 0.2 m above the centre",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "sand backfill",
+      "material": "sand",
+      "thickness_m": 0.45,
+      "submerged_unit_weight_n_per_m3": 9000
+     },
+     {
+      "name": "rock cover",
+      "material": "rock",
+      "thickness_m": 1.35,
+      "submerged_unit_weight_n_per_m3": 11000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000
+   },
+   "expected": {
+    "cover_over_crown_m": 1.3,
+    "overburden_block_n_per_m": 7420.989427578711,
+    "berm.status": "none",
+    "berm.height_m": 0.0,
+    "liquefied_backfill.layer": "sand backfill",
+    "liquefied_backfill.soil_specific_gravity": 1.8953605772489126,
+    "liquefied_backfill.ratio": 1.160729006611115,
+    "liquefied_backfill.required_ratio": 1.0,
+    "liquefied_backfill.status": "pass",
+    "sinking.status": "not established",
+    "sinking.reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+    "uplift_shear_resistance.status": "not established",
+    "uplift_shear_resistance.reason": "the shear term of the vertical slip model (uplift factor, DNV-RP-F110 2007 Sec. 8.3, TO CONFIRM) has not been checked against public sources; the overburden is the zero-shear term only",
+    "download.available_n_per_m": 8920.989427578712,
+    "download.required_n_per_m": 6000.0,
+    "download.margin_n_per_m": 2920.989427578712,
+    "download.status": "pass",
+    "quantities_per_km[0].item": "trench",
+    "quantities_per_km[0].volume_per_km_m3": 8000.0,
+    "quantities_per_km[1].item": "bedding",
+    "quantities_per_km[1].volume_per_km_m3": 260.0,
+    "quantities_per_km[2].item": "pipe",
+    "quantities_per_km[2].volume_per_km_m3": 196.34954084936206,
+    "quantities_per_km[3].item": "sand backfill",
+    "quantities_per_km[3].volume_per_km_m3": 837.6192784502183,
+    "quantities_per_km[4].item": "rock cover",
+    "quantities_per_km[4].volume_per_km_m3": 6706.03118070042,
+    "quantities_per_km[5].item": "open trench",
+    "quantities_per_km[5].volume_per_km_m3": 0.0
+   }
+  },
+  {
+   "label": "thin clay cover, open trench above, factor 1.3 fails",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "clay backfill",
+      "material": "clay",
+      "thickness_m": 0.8,
+      "submerged_unit_weight_n_per_m3": 7000
+     }
+    ],
+    "flotation_safety_factor": 1.3,
+    "required_download_n_per_m": 6000
+   },
+   "expected": {
+    "cover_over_crown_m": 0.30000000000000004,
+    "overburden_block_n_per_m": 1237.776607027233,
+    "berm.status": "none",
+    "berm.height_m": 0.0,
+    "liquefied_backfill.layer": "clay backfill",
+    "liquefied_backfill.soil_specific_gravity": 1.6963915600824875,
+    "liquefied_backfill.ratio": 1.2968703993628834,
+    "liquefied_backfill.required_ratio": 1.3,
+    "liquefied_backfill.status": "fail",
+    "sinking.status": "not established",
+    "sinking.reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+    "uplift_shear_resistance.status": "not established",
+    "uplift_shear_resistance.reason": "the shear term of the vertical slip model (uplift factor, DNV-RP-F110 2007 Sec. 8.3, TO CONFIRM) has not been checked against public sources; the overburden is the zero-shear term only",
+    "download.available_n_per_m": 2737.776607027233,
+    "download.required_n_per_m": 6000.0,
+    "download.margin_n_per_m": -3262.223392972767,
+    "download.status": "fail",
+    "quantities_per_km[0].item": "trench",
+    "quantities_per_km[0].volume_per_km_m3": 8000.0,
+    "quantities_per_km[1].item": "bedding",
+    "quantities_per_km[1].volume_per_km_m3": 260.0,
+    "quantities_per_km[2].item": "pipe",
+    "quantities_per_km[2].volume_per_km_m3": 196.34954084936206,
+    "quantities_per_km[3].item": "clay backfill",
+    "quantities_per_km[3].volume_per_km_m3": 2043.650459150638,
+    "quantities_per_km[4].item": "open trench",
+    "quantities_per_km[4].volume_per_km_m3": 5500.0
+   }
+  },
+  {
+   "label": "springline in a single gravel layer on no bedding",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.3,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.0,
+    "layers": [
+     {
+      "name": "gravel",
+      "material": "gravel",
+      "thickness_m": 1.8,
+      "submerged_unit_weight_n_per_m3": 10500
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000
+   },
+   "expected": {
+    "cover_over_crown_m": 1.5,
+    "overburden_block_n_per_m": 4826.3993677947055,
+    "berm.status": "none",
+    "berm.height_m": 0.0,
+    "liquefied_backfill.layer": "gravel",
+    "liquefied_backfill.soil_specific_gravity": 2.0445873401237313,
+    "liquefied_backfill.ratio": 1.0760117490832473,
+    "liquefied_backfill.required_ratio": 1.0,
+    "liquefied_backfill.status": "pass",
+    "sinking.status": "not established",
+    "sinking.reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+    "uplift_shear_resistance.status": "not established",
+    "uplift_shear_resistance.reason": "the shear term of the vertical slip model (uplift factor, DNV-RP-F110 2007 Sec. 8.3, TO CONFIRM) has not been checked against public sources; the overburden is the zero-shear term only",
+    "download.available_n_per_m": 6326.3993677947055,
+    "download.required_n_per_m": 6000.0,
+    "download.margin_n_per_m": 326.39936779470554,
+    "download.status": "pass",
+    "quantities_per_km[0].item": "trench",
+    "quantities_per_km[0].volume_per_km_m3": 8000.0,
+    "quantities_per_km[1].item": "bedding",
+    "quantities_per_km[1].volume_per_km_m3": 0.0,
+    "quantities_per_km[2].item": "pipe",
+    "quantities_per_km[2].volume_per_km_m3": 70.68583470577035,
+    "quantities_per_km[3].item": "gravel",
+    "quantities_per_km[3].volume_per_km_m3": 6589.3141652942295,
+    "quantities_per_km[4].item": "open trench",
+    "quantities_per_km[4].volume_per_km_m3": 1339.9999999999995
+   }
+  }
+ ]
+}

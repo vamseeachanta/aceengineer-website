@@ -81,6 +81,13 @@ const ECONOMICS = {
   ],
 };
 
+// The one turnaround promise the owner approved (#571, 25 Dec 2026): a reply to an idea sent
+// through the form on /mcp/. Only this exact sentence on this page is allowed.
+const APPROVED_PROMISES = {
+  'mcp/index.html': ['Every idea gets a reply by email within 24 hours.'],
+};
+const allowedText = page => [...(ECONOMICS[page] || []), ...(APPROVED_PROMISES[page] || [])];
+
 function jsonStrings(value, out = []) {
   if (typeof value === 'string') out.push(value);
   else if (Array.isArray(value)) value.forEach(v => jsonStrings(v, out));
@@ -108,7 +115,7 @@ function renderedCopy(html) {
 }
 
 function findings(text, page) {
-  for (const allowed of ECONOMICS[page] || []) text = text.split(allowed).join(' ');
+  for (const allowed of allowedText(page)) text = text.split(allowed).join(' ');
   const hits = [];
   for (const [rule, patterns] of Object.entries(RULES)) {
     for (const pattern of patterns) {
@@ -210,12 +217,19 @@ test('the scan reads pages left out of the sitemap', () => {
   }
 });
 
-test('every economics exception still matches its page, so stale entries are removed', () => {
-  for (const [page, snippets] of Object.entries(ECONOMICS)) {
+test('every exception still matches its page, so stale entries are removed', () => {
+  for (const [page, snippets] of [...Object.entries(ECONOMICS), ...Object.entries(APPROVED_PROMISES)]) {
     const text = renderedCopy(fs.readFileSync(path.join(distDir, page), 'utf8'));
     for (const snippet of snippets) expect({ page, snippet, present: text.includes(snippet) })
       .toEqual({ page, snippet, present: true });
   }
+});
+
+test('the reply promise for tool ideas is allowed on /mcp/ only, and in that wording only', () => {
+  const [promise] = APPROVED_PROMISES['mcp/index.html'];
+  expect(findings(promise, 'mcp/index.html')).toEqual([]);
+  expect(findings(promise, 'contact.html')).not.toEqual([]);
+  expect(findings('You get results within 24 hours.', 'mcp/index.html')).not.toEqual([]);
 });
 
 test('the current newsletter carries no turnaround example', () => {

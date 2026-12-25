@@ -1,0 +1,129 @@
+{
+ "tool": "towline_load",
+ "not_compared": "Outputs computed only by the Node tool: the bollard pull factor and the utilisation.",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "052064d7c4dc077a7213399ffc7fef9f0aeaa2ac",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-19",
+  "python": "3.12.16"
+ },
+ "ported_from": [
+  "digitalmodel.marine_operations.towing.check_towing_gear"
+ ],
+ "outputs": {
+  "required_towline_mbl_t": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and the newton conversion only"
+  },
+  "required_bridle_leg_ulc_t": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and the newton conversion only"
+  },
+  "towline_strong_enough": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: integer, string or boolean"
+  }
+ },
+ "cases": [
+  {
+   "label": "60 t tug, other area, 200 t line",
+   "arguments": {
+    "continuous_bollard_pull_t": 60,
+    "towing_area": "other",
+    "selected_mbl_t": 200
+   },
+   "expected": {
+    "required_towline_mbl_t": 160,
+    "required_bridle_leg_ulc_t": 200,
+    "towline_strong_enough": true
+   }
+  },
+  {
+   "label": "30 t tug, other area, 80 t line too weak",
+   "arguments": {
+    "continuous_bollard_pull_t": 30,
+    "towing_area": "other",
+    "selected_mbl_t": 80
+   },
+   "expected": {
+    "required_towline_mbl_t": 90,
+    "required_bridle_leg_ulc_t": 112.5,
+    "towline_strong_enough": false
+   }
+  },
+  {
+   "label": "40 t tug, upper end of factor 3.0",
+   "arguments": {
+    "continuous_bollard_pull_t": 40,
+    "towing_area": "other"
+   },
+   "expected": {
+    "required_towline_mbl_t": 120,
+    "required_bridle_leg_ulc_t": 150
+   }
+  },
+  {
+   "label": "70 t tug, other area",
+   "arguments": {
+    "continuous_bollard_pull_t": 70,
+    "towing_area": "other"
+   },
+   "expected": {
+    "required_towline_mbl_t": 175,
+    "required_bridle_leg_ulc_t": 215
+   }
+  },
+  {
+   "label": "100 t tug, lower end of the sloping range",
+   "arguments": {
+    "continuous_bollard_pull_t": 100,
+    "towing_area": "other"
+   },
+   "expected": {
+    "required_towline_mbl_t": 200,
+    "required_bridle_leg_ulc_t": 240
+   }
+  },
+  {
+   "label": "120 t tug, other area",
+   "arguments": {
+    "continuous_bollard_pull_t": 120,
+    "towing_area": "other",
+    "selected_mbl_t": 250
+   },
+   "expected": {
+    "required_towline_mbl_t": 240,
+    "required_bridle_leg_ulc_t": 280,
+    "towline_strong_enough": true
+   }
+  },
+  {
+   "label": "30 t tug, benign area",
+   "arguments": {
+    "continuous_bollard_pull_t": 30,
+    "towing_area": "benign"
+   },
+   "expected": {
+    "required_towline_mbl_t": 60,
+    "required_bridle_leg_ulc_t": 75
+   }
+  },
+  {
+   "label": "70 t tug, benign area",
+   "arguments": {
+    "continuous_bollard_pull_t": 70,
+    "towing_area": "benign",
+    "selected_mbl_t": 139
+   },
+   "expected": {
+    "required_towline_mbl_t": 140,
+    "required_bridle_leg_ulc_t": 175,
+    "towline_strong_enough": false
+   }
+  }
+ ]
+}

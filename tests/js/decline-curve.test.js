@@ -5,7 +5,7 @@
  *   - Arps rate equations (exponential / hyperbolic / harmonic)
  *   - Time to economic limit (inverse of each regime)
  *   - Closed-form cumulative production (EUR) AGAINST numeric integration
- *   - Unit handling (per-day rate * 365 = annual volume)
+ *   - Unit handling (per-day rate * 365.25 = annual volume)
  *   - Known hand-checkable values
  *
  * @jest-environment node
@@ -126,12 +126,12 @@ describe('cumulativeProduction (closed form)', () => {
     expect(cumulativeProduction(1000, 0.10, 1, 100, 'per-year')).toBeCloseTo(numeric, 0);
   });
 
-  test('per-day unit multiplies cumulative by 365 vs per-year', () => {
+  test('per-day unit multiplies cumulative by 365.25 vs per-year', () => {
     const perYear = cumulativeProduction(1000, 0.10, 0, 100, 'per-year');
     const perDay = cumulativeProduction(1000, 0.10, 0, 100, 'per-day');
     expect(perDay).toBeCloseTo(perYear * DAYS_PER_YEAR, 2);
-    // 9000 rate*year * 365 = 3,285,000 bbl
-    expect(perDay).toBeCloseTo(3285000, 0);
+    // 9000 rate*year * 365.25 = 3,287,250 bbl
+    expect(perDay).toBeCloseTo(3287250, 0);
   });
 
   test('qLim >= qi returns 0', () => {

@@ -3,7 +3,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
-// Run directly with Node, or through the newsletter-edition Jest project.
+// Run directly with Node, or through its own Jest project.
 const test = typeof jest === 'undefined' ? require('node:test') : global.test;
 const root = path.resolve(__dirname, '../..');
 const article = 'newsletter/topics/one-place-to-work/index.html';

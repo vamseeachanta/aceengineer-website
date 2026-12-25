@@ -1,0 +1,107 @@
+{
+ "tool": "snapback_energy",
+ "not_compared": "Outputs computed only by the Node tool: the line stretch and the load ratio.",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "141aa9fad546739326081a121d16454ac96e5be7",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-19",
+  "python": "3.12.16"
+ },
+ "ported_from": [
+  "digitalmodel.tug.towline.snapback_recoil_energy"
+ ],
+ "outputs": {
+  "stored_energy_kj": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "100 t load in a 50 m line, MBL 200 t, 20 percent",
+   "arguments": {
+    "line_load_t": 100,
+    "line_length_m": 50,
+    "line_mbl_t": 200,
+    "elongation_at_break_percent": 20
+   },
+   "expected": {
+    "stored_energy_kj": 2451.6625
+   }
+  },
+  {
+   "label": "stiff line parting at its breaking load",
+   "arguments": {
+    "line_load_t": 120,
+    "line_length_m": 80,
+    "line_mbl_t": 120,
+    "elongation_at_break_percent": 3.5
+   },
+   "expected": {
+    "stored_energy_kj": 1647.5172000000002
+   }
+  },
+  {
+   "label": "light load",
+   "arguments": {
+    "line_load_t": 5,
+    "line_length_m": 220,
+    "line_mbl_t": 90,
+    "elongation_at_break_percent": 12
+   },
+   "expected": {
+    "stored_energy_kj": 35.95771666666666
+   }
+  },
+  {
+   "label": "long synthetic towline",
+   "arguments": {
+    "line_load_t": 250,
+    "line_length_m": 700,
+    "line_mbl_t": 600,
+    "elongation_at_break_percent": 25
+   },
+   "expected": {
+    "stored_energy_kj": 89383.52864583333
+   }
+  },
+  {
+   "label": "short spring line",
+   "arguments": {
+    "line_load_t": 40,
+    "line_length_m": 18.5,
+    "line_mbl_t": 75,
+    "elongation_at_break_percent": 1.9
+   },
+   "expected": {
+    "stored_energy_kj": 36.76839973333333
+   }
+  },
+  {
+   "label": "lower limits",
+   "arguments": {
+    "line_load_t": 0.001,
+    "line_length_m": 1,
+    "line_mbl_t": 0.001,
+    "elongation_at_break_percent": 0.1
+   },
+   "expected": {
+    "stored_energy_kj": 0.000004903325
+   }
+  },
+  {
+   "label": "upper limits",
+   "arguments": {
+    "line_load_t": 5000,
+    "line_length_m": 5000,
+    "line_mbl_t": 5000,
+    "elongation_at_break_percent": 100
+   },
+   "expected": {
+    "stored_energy_kj": 122583125
+   }
+  }
+ ]
+}

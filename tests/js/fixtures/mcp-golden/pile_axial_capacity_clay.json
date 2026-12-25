@@ -1,0 +1,194 @@
+{
+ "tool": "pile_axial_capacity_clay",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.geotechnical.pile_capacity.alpha_method_capacity at 94f2007639dbc9d4707a065da2039c870a4a1501 (module SHA-256 069365dcecbe5a05114cd5b146c42141e439f53d2ca0d13f1e5f249ada35567f; piles.py SHA-256 8bceff2c2980a1f6adc479f25085a0716a024a88a27a1f423eebe80fe384d99c). Total, shaft and end bearing, alpha, unit friction and tip condition come directly from Python with skin_friction renamed to shaft_friction. The generator calculated the strength ratio as Su / sigma_v' and unit end bearing as Nc Su. The first case is the worked example in tests/geotechnical test_pile_capacity_composite.py (alpha 0.7906, shaft 4470.56 kN, end bearing 424.12 kN, total 4894.68 kN). Hand checks of the others: alpha = 0.5 x 2^-0.25 = 0.420448; alpha capped at 1 gives shaft 2400 pi and tip 129.6 pi kN; alpha = 0.5 x 4^-0.25 = 0.353553. Open-ended 3 m pile with 40 mm wall: shaft 1500 pi, plugged tip 2025 pi, r = 1 - 0.08/3 = 0.973333, unplugged tip 2025 pi (1 - r^2) + 1500 pi r = 1566.56 pi = 4921.49 kN, which governs. With the wall not given the bound is the shaft friction, 1500 pi = 4712.39 kN. Input limits are the ranges in digitalmodel piles.validate_pile_inputs. Warnings and refusal wording are tool additions.",
+ "cases": [
+  {
+   "label": "1 m open-ended pile with 25 mm wall, 30 m in 60 kPa clay",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 30,
+    "undrained_shear_strength_kpa": 60,
+    "effective_overburden_kpa": 150,
+    "wall_thickness_m": 0.025
+   },
+   "outcome": {
+    "result": {
+     "total_capacity_kn": 4894.679727842867,
+     "shaft_friction_kn": 4470.564719608245,
+     "end_bearing_kn": 424.11500823462205,
+     "alpha": 0.7905694150420948,
+     "unit_shaft_friction_kpa": 47.43416490252569,
+     "strength_ratio": 0.4,
+     "unit_end_bearing_kpa": 540,
+     "tip_condition": "plugged"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 2GEO Section 8.1.2 (plugged and unplugged tip of an open-ended pile, as implemented by digitalmodel tip_resistance)",
+     "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+    ]
+   }
+  },
+  {
+   "label": "strength ratio of 2, upper branch",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 30,
+    "undrained_shear_strength_kpa": 200,
+    "effective_overburden_kpa": 100,
+    "tip_condition": "plugged"
+   },
+   "outcome": {
+    "result": {
+     "total_capacity_kn": 9338.97869588859,
+     "shaft_friction_kn": 7925.262001773184,
+     "end_bearing_kn": 1413.7166941154069,
+     "alpha": 0.42044820762685725,
+     "unit_shaft_friction_kpa": 84.08964152537145,
+     "strength_ratio": 2.0,
+     "unit_end_bearing_kpa": 1800,
+     "tip_condition": "plugged (stated by the caller)"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 2GEO Section 8.1.2 (plugged and unplugged tip of an open-ended pile, as implemented by digitalmodel tip_resistance)",
+     "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+    ]
+   }
+  },
+  {
+   "label": "strength ratio of 0.2, alpha capped",
+   "arguments": {
+    "outside_diameter_m": 1.2,
+    "embedded_length_m": 50,
+    "undrained_shear_strength_kpa": 40,
+    "effective_overburden_kpa": 200,
+    "tip_condition": "plugged"
+   },
+   "outcome": {
+    "result": {
+     "total_capacity_kn": 7946.972776520741,
+     "shaft_friction_kn": 7539.822368615503,
+     "end_bearing_kn": 407.15040790523716,
+     "alpha": 1.0,
+     "unit_shaft_friction_kpa": 40.0,
+     "strength_ratio": 0.2,
+     "unit_end_bearing_kpa": 360,
+     "tip_condition": "plugged (stated by the caller)"
+    },
+    "warnings": [
+     "alpha is capped at 1.0 because Su/sigma_v' is below 0.25. Check whether the clay is still consolidating."
+    ],
+    "references": [
+     "API RP 2GEO Section 8.1.2 (plugged and unplugged tip of an open-ended pile, as implemented by digitalmodel tip_resistance)",
+     "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+    ]
+   }
+  },
+  {
+   "label": "strength ratio of 4 with Nc = 8",
+   "arguments": {
+    "outside_diameter_m": 0.762,
+    "embedded_length_m": 20,
+    "undrained_shear_strength_kpa": 120,
+    "effective_overburden_kpa": 30,
+    "bearing_capacity_factor": 8,
+    "tip_condition": "plugged"
+   },
+   "outcome": {
+    "result": {
+     "total_capacity_kn": 2469.081341266243,
+     "shaft_friction_kn": 2031.286079326005,
+     "end_bearing_kn": 437.79526194023805,
+     "alpha": 0.3535533905932738,
+     "unit_shaft_friction_kpa": 42.42640687119285,
+     "strength_ratio": 4.0,
+     "unit_end_bearing_kpa": 960,
+     "tip_condition": "plugged (stated by the caller)"
+    },
+    "warnings": [
+     "Su/sigma_v' is above 3. Check alpha against pile load tests in similar strongly overconsolidated clay."
+    ],
+    "references": [
+     "API RP 2GEO Section 8.1.2 (plugged and unplugged tip of an open-ended pile, as implemented by digitalmodel tip_resistance)",
+     "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+    ]
+   }
+  },
+  {
+   "label": "short wide open-ended pile, 40 mm wall: the unplugged tip governs",
+   "arguments": {
+    "outside_diameter_m": 3,
+    "embedded_length_m": 10,
+    "undrained_shear_strength_kpa": 100,
+    "effective_overburden_kpa": 100,
+    "wall_thickness_m": 0.04
+   },
+   "outcome": {
+    "result": {
+     "total_capacity_kn": 9633.882367792316,
+     "shaft_friction_kn": 4712.38898038469,
+     "end_bearing_kn": 4921.493387407626,
+     "alpha": 0.5,
+     "unit_shaft_friction_kpa": 50.0,
+     "strength_ratio": 1.0,
+     "unit_end_bearing_kpa": 900,
+     "tip_condition": "unplugged"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 2GEO Section 8.1.2 (plugged and unplugged tip of an open-ended pile, as implemented by digitalmodel tip_resistance)",
+     "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+    ]
+   }
+  },
+  {
+   "label": "open-ended, wall not given: the shaft friction bounds the tip",
+   "arguments": {
+    "outside_diameter_m": 3,
+    "embedded_length_m": 10,
+    "undrained_shear_strength_kpa": 100,
+    "effective_overburden_kpa": 100,
+    "tip_condition": "open_lower_bound"
+   },
+   "outcome": {
+    "result": {
+     "total_capacity_kn": 9424.77796076938,
+     "shaft_friction_kn": 4712.38898038469,
+     "end_bearing_kn": 4712.38898038469,
+     "alpha": 0.5,
+     "unit_shaft_friction_kpa": 50.0,
+     "strength_ratio": 1.0,
+     "unit_end_bearing_kpa": 900,
+     "tip_condition": "open-ended, wall not given: lower bound for any wall"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 2GEO Section 8.1.2 (plugged and unplugged tip of an open-ended pile, as implemented by digitalmodel tip_resistance)",
+     "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+    ]
+   }
+  },
+  {
+   "label": "refused: pile shorter than the method range",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 5,
+    "undrained_shear_strength_kpa": 60,
+    "effective_overburden_kpa": 150,
+    "tip_condition": "plugged"
+   },
+   "refused": "Input refused. embedded_length_m: must be at least 10 m, received 5 m. Enter a value from 10 to 100 m."
+  },
+  {
+   "label": "refused: neither wall nor tip condition",
+   "arguments": {
+    "outside_diameter_m": 1,
+    "embedded_length_m": 30,
+    "undrained_shear_strength_kpa": 60,
+    "effective_overburden_kpa": 150
+   },
+   "refused": "Input refused. give either wall_thickness_m for an open-ended pile, or tip_condition (closed, plugged or open_lower_bound). An open-ended pile is not taken as plugged by default (API RP 2GEO Section 8.1.2)."
+  }
+ ]
+}

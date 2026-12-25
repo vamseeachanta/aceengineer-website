@@ -1,0 +1,222 @@
+{
+ "tool": "tug_push_alongside",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main 3c267090ebbd4d309fc224be5c5ab738663b65e5: tug.push_alongside.tug_push_alongside through scripts/mcp-parity/adapters/tug_push_alongside.py. The forces, moment, push per position, tugs needed, utilisations, statuses and the limiting wind speed are the Python values (the tool agrees within 1e-9 relative, tests/parity/mcp-parity/tug_push_alongside.json). The warnings are the tool's, in the engine's wording (tests/js/mcp-tool-tug-push-alongside.test.js). Hand check of the first case (tests/tug/test_push_alongside_7718.py comparators): wind 0.5 x 1.225 x 20^2 x 3000 x 0.9 = 661.5 kN, current 0.5 x 1025 x 0.5^2 x 2000 x 0.6 = 153.75 kN, yaw moment 7350 kN m; forward push (7350 + 815.25 x 60) / 120 = 468.875 kN = 47.812 tf, which needs 2 tugs of 40 tf push. The coefficients and push fraction are invented inputs; their published values are not established. The refusals are checks of the tool.",
+ "cases": [
+  {
+   "label": "generic 200 m ship after tests/tug/test_push_alongside_7718.py, 20 m/s wind, 0.5 m/s current, 50 tf tugs at 0.8 push (the tool example)",
+   "arguments": {
+    "ship_length_m": 200,
+    "wind_speed_m_s": 20,
+    "wind_area_m2": 3000,
+    "wind_cy": 0.9,
+    "wind_cn": 0.05,
+    "current_speed_m_s": 0.5,
+    "current_area_m2": 2000,
+    "current_cy": 0.6,
+    "current_cn": 0,
+    "tug_fwd_m": 60,
+    "tug_aft_m": 60,
+    "bollard_pull_tf": 50,
+    "push_fraction": 0.8
+   },
+   "outcome": {
+    "result": {
+     "lateral_force_kn": 815.2500000000001,
+     "yaw_moment_kn_m": 7350.000000000002,
+     "wind_force_kn": 661.5000000000001,
+     "current_force_kn": 153.75,
+     "push_capacity_per_tug_tf": 40,
+     "push_required_forward_tf": 47.81194393600262,
+     "tugs_needed_forward": 2,
+     "utilisation_forward": 0.5976492992000327,
+     "status_forward": "sized",
+     "push_required_aft_tf": 35.320420327022994,
+     "tugs_needed_aft": 1,
+     "utilisation_aft": 0.8830105081755748,
+     "status_aft": "sized",
+     "tugs_needed_total": 3,
+     "limiting_wind_speed_m_s": null
+    },
+    "warnings": [],
+    "references": [
+     "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
+     "ISO 2533:1975 International Standard Atmosphere, sea-level air density 1.225 kg/m^3 (the default)"
+    ]
+   }
+  },
+  {
+   "label": "same ship with one tug at each position: the limiting wind speed and a forward fail",
+   "arguments": {
+    "ship_length_m": 200,
+    "wind_speed_m_s": 20,
+    "wind_area_m2": 3000,
+    "wind_cy": 0.9,
+    "wind_cn": 0.05,
+    "current_speed_m_s": 0.5,
+    "current_area_m2": 2000,
+    "current_cy": 0.6,
+    "current_cn": 0,
+    "tug_fwd_m": 60,
+    "tug_aft_m": 60,
+    "bollard_pull_tf": 50,
+    "push_fraction": 0.8,
+    "tugs_fwd": 1,
+    "tugs_aft": 1
+   },
+   "outcome": {
+    "result": {
+     "lateral_force_kn": 815.2500000000001,
+     "yaw_moment_kn_m": 7350.000000000002,
+     "wind_force_kn": 661.5000000000001,
+     "current_force_kn": 153.75,
+     "push_capacity_per_tug_tf": 40,
+     "push_required_forward_tf": 47.81194393600262,
+     "tugs_needed_forward": 2,
+     "utilisation_forward": 1.1952985984000655,
+     "status_forward": "fail",
+     "push_required_aft_tf": 35.320420327022994,
+     "tugs_needed_aft": 1,
+     "utilisation_aft": 0.8830105081755748,
+     "status_aft": "pass",
+     "tugs_needed_total": 3,
+     "limiting_wind_speed_m_s": 17.939552698448423
+    },
+    "warnings": [],
+    "references": [
+     "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
+     "ISO 2533:1975 International Standard Atmosphere, sea-level air density 1.225 kg/m^3 (the default)"
+    ]
+   }
+  },
+  {
+   "label": "large bow-off wind moment Cn 0.5: the aft share is a pull, outside the screen",
+   "arguments": {
+    "ship_length_m": 200,
+    "wind_speed_m_s": 20,
+    "wind_area_m2": 3000,
+    "wind_cy": 0.9,
+    "wind_cn": 0.5,
+    "current_speed_m_s": 0.5,
+    "current_area_m2": 2000,
+    "current_cy": 0.6,
+    "current_cn": 0,
+    "tug_fwd_m": 60,
+    "tug_aft_m": 60,
+    "bollard_pull_tf": 50,
+    "push_fraction": 0.8,
+    "tugs_fwd": 3,
+    "tugs_aft": 1
+   },
+   "outcome": {
+    "result": {
+     "lateral_force_kn": 815.2500000000001,
+     "yaw_moment_kn_m": 73500.00000000001,
+     "wind_force_kn": 661.5000000000001,
+     "current_force_kn": 153.75,
+     "push_capacity_per_tug_tf": 40,
+     "push_required_forward_tf": 104.02380017641093,
+     "tugs_needed_forward": 3,
+     "utilisation_forward": 0.866865001470091,
+     "status_forward": "pass",
+     "push_required_aft_tf": -20.89143591338532,
+     "tugs_needed_aft": null,
+     "utilisation_aft": null,
+     "status_aft": "not established",
+     "tugs_needed_total": null,
+     "limiting_wind_speed_m_s": 21.597213944066315
+    },
+    "warnings": [
+     "aft position needs a pull of 20.891 tf, not a push: pulling tugs are outside this screen"
+    ],
+    "references": [
+     "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
+     "ISO 2533:1975 International Standard Atmosphere, sea-level air density 1.225 kg/m^3 (the default)"
+    ]
+   }
+  },
+  {
+   "label": "no wind load toward the tugs and two tugs each side: no limiting wind speed",
+   "arguments": {
+    "ship_length_m": 200,
+    "wind_speed_m_s": 20,
+    "wind_area_m2": 3000,
+    "wind_cy": 0,
+    "wind_cn": 0,
+    "current_speed_m_s": 0.5,
+    "current_area_m2": 2000,
+    "current_cy": 0.6,
+    "current_cn": 0,
+    "tug_fwd_m": 60,
+    "tug_aft_m": 60,
+    "bollard_pull_tf": 50,
+    "push_fraction": 0.8,
+    "tugs_fwd": 2,
+    "tugs_aft": 2
+   },
+   "outcome": {
+    "result": {
+     "lateral_force_kn": 153.75,
+     "yaw_moment_kn_m": 0,
+     "wind_force_kn": 0,
+     "current_force_kn": 153.75,
+     "push_capacity_per_tug_tf": 40,
+     "push_required_forward_tf": 7.839068387267823,
+     "tugs_needed_forward": 1,
+     "utilisation_forward": 0.0979883548408478,
+     "status_forward": "pass",
+     "push_required_aft_tf": 7.839068387267823,
+     "tugs_needed_aft": 1,
+     "utilisation_aft": 0.0979883548408478,
+     "status_aft": "pass",
+     "tugs_needed_total": 2,
+     "limiting_wind_speed_m_s": null
+    },
+    "warnings": [
+     "the wind does not load either position toward the tugs: no limiting wind speed"
+    ],
+    "references": [
+     "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
+     "ISO 2533:1975 International Standard Atmosphere, sea-level air density 1.225 kg/m^3 (the default)"
+    ]
+   }
+  },
+  {
+   "label": "refused: the forward tug aft of the aft tug",
+   "arguments": {
+    "ship_length_m": 200,
+    "wind_speed_m_s": 20,
+    "wind_area_m2": 3000,
+    "wind_cy": 0.9,
+    "wind_cn": 0.05,
+    "current_speed_m_s": 0.5,
+    "current_area_m2": 2000,
+    "current_cy": 0.6,
+    "current_cn": 0,
+    "tug_fwd_m": -60,
+    "tug_aft_m": 60,
+    "bollard_pull_tf": 50,
+    "push_fraction": 0.8
+   },
+   "refused": "Input refused. tug_fwd_m and tug_aft_m: the forward tug must lie forward of the aft tug (tug_fwd_m + tug_aft_m above 0). Received: tug_fwd_m -60 m; tug_aft_m 60 m. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: a push fraction above 1",
+   "arguments": {
+    "ship_length_m": 200,
+    "wind_speed_m_s": 20,
+    "wind_area_m2": 3000,
+    "wind_cy": 0.9,
+    "wind_cn": 0.05,
+    "current_speed_m_s": 0.5,
+    "current_area_m2": 2000,
+    "current_cy": 0.6,
+    "current_cn": 0,
+    "tug_fwd_m": 60,
+    "tug_aft_m": 60,
+    "bollard_pull_tf": 50,
+    "push_fraction": 1.5
+   },
+   "refused": "Input refused. push_fraction: must be at most 1, received 1.5. Enter a value greater than 0 and at most 1."
+  }
+ ]
+}

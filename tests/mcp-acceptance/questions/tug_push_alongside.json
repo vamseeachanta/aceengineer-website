@@ -1,0 +1,42 @@
+[
+  {
+    "id": "tug_push_alongside-1",
+    "question": "A 200 m ship with 3000 m^2 lateral windage (Cy 0.9, Cn 0.05) and 2000 m^2 underwater lateral area (Cy 0.6, Cn 0) is held alongside in 20 m/s beam wind and 0.5 m/s beam current by pushing tugs 60 m forward and 60 m aft of midships. Each tug has 50 tf bollard pull and pushes at 0.8 of it. What push is needed at the forward position, and how many tugs in all?",
+    "tools": [
+      "tug_push_alongside"
+    ],
+    "recorded": [
+      {
+        "name": "tug_push_alongside",
+        "arguments": {
+          "ship_length_m": 200,
+          "wind_speed_m_s": 20,
+          "wind_area_m2": 3000,
+          "wind_cy": 0.9,
+          "wind_cn": 0.05,
+          "current_speed_m_s": 0.5,
+          "current_area_m2": 2000,
+          "current_cy": 0.6,
+          "current_cn": 0,
+          "tug_fwd_m": 60,
+          "tug_aft_m": 60,
+          "bollard_pull_tf": 50,
+          "push_fraction": 0.8
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "tug_push_alongside.result.push_required_forward_tf",
+        "value": 47.812,
+        "unit": "tf",
+        "tolerance": 0.001
+      },
+      {
+        "source": "tug_push_alongside.result.tugs_needed_total",
+        "value": 3,
+        "tolerance": 0
+      }
+    ]
+  }
+]

@@ -408,6 +408,16 @@ describe.each([
     }
     expect(broken).toEqual([]);
   });
+
+  test('the series map links the article and marks it on the site', () => {
+    const map = documents.get(
+      'blog/offshore-wind-farms-what-goes-in-cost-and-limits/sources-limits-and-series-map.html',
+    );
+    const href = `../${page.replace(/^blog\//, '')}`;
+    const row = map.querySelector(`#table-d1 a[href="${href}"]`)?.closest('tr');
+    expect(row?.lastElementChild.textContent).toBe('On the site');
+    expect(map.querySelector(`#road .rm-now a[href="${href}"]`)).not.toBeNull();
+  });
 });
 
 test('source metadata meets the required coverage floors', () => {

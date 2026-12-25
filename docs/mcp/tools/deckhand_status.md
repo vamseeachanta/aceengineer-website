@@ -22,7 +22,7 @@ Result:
   "domain": "tug",
   "counts": {
     "live": {
-      "now": 6,
+      "now": 7,
       "entered_last_7_days": 3,
       "entered_last_30_days": 3
     },
@@ -102,6 +102,15 @@ Result:
       "domain": "tug",
       "engine_module": "digitalmodel.tug",
       "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.1 (wind, simplified form, C_VF and K_ev, p. 127-131); Table 4.2 (current pressure, C_CT, K_ec, p. 133-135); Table 4.3 (current friction, C_r, p. 135-136); 5.7.3 a) (holding safety coefficient 1.25, p. 163)",
+      "edition_basis": null,
+      "parity": null,
+      "live_since": null
+    },
+    {
+      "tool": "tug_rom31_bollard_pull",
+      "domain": "tug",
+      "engine_module": "digitalmodel.tug",
+      "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): 5.4.4, p. 159 (bollard pull from brake power, K_PF by propeller system)",
       "edition_basis": null,
       "parity": null,
       "live_since": null
@@ -245,4 +254,4 @@ Result:
 }
 ```
 
-Warning: tug_beam_coefficients, tug_push_alongside, tug_rom31_beam_coefficients: newer than the snapshot, so live_since and parity are not established here.
+Warning: tug_beam_coefficients, tug_push_alongside, tug_rom31_beam_coefficients, tug_rom31_bollard_pull: newer than the snapshot, so live_since and parity are not established here.

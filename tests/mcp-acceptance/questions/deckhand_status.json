@@ -16,7 +16,7 @@
     "numbers": [
       {
         "source": "deckhand_status.result.counts.live.now",
-        "value": 6,
+        "value": 7,
         "tolerance": 0
       },
       {

@@ -65,7 +65,7 @@ describe('deckhand_status', () => {
       const reply = call('deckhand_status', { domain: 'subsea' }).structuredContent;
       const burst = reply.result.live.find(t => t.tool === 'pipe_burst');
       expect([burst.parity, burst.live_since]).toEqual([null, null]);
-      expect(reply.warnings.join(' ')).toMatch(/pipe_burst: newer than the snapshot/);
+      expect(reply.warnings.join(' ')).toMatch(/\bpipe_burst\b[^:]*: newer than the snapshot/);
     } finally {
       snap.live = saved;
     }

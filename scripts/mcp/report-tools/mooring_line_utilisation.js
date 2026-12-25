@@ -10,7 +10,6 @@ module.exports = {
     anchor_m: ['Anchor x, y on the seabed', '—', 'm'],
     submerged_kg_per_m: ['Submerged weight', 'm_w', 'kg/m'],
     mbs_kn: ['Minimum breaking strength', 'MBS', 'kN'],
-    offset_m: ['Vessel offset along x', 'Δx', 'm'],
     damaged_line: ['Line lost', '—', '—'],
     dynamic_factor: ['Dynamic factor on static tension', 'DAF', '—'],
     analysis_method: ['Analysis method of the strength factor', '—', '—'],

@@ -1,0 +1,208 @@
+{
+ "tool": "static_dynamic_joint_rotation",
+ "review_basis": "Generated 2026-12-25 from the tool; the two cases are the non-linear-joint golden cases 4 and 5 of digitalmodel issue #7829 (workbook formulas with synthetic inputs, reproduced there by an independent plain-Python march), converted to m, kN and GPa, with the pre-run joint stiffnesses 24 and 77 kNm/deg that reproduce the golden K (digitalmodel #7929, found by inverting the 10 deg pre-run; the workbook input is not established). Every issue value (K, k_s, theta_s', theta_d', k(theta_d'), the moments, theta_fj, M_fj, k_sec, the pipe and total rotations and the profile K_sj, M_0 and theta_fj) is matched within relative 1e-6 (tests/js/mcp-tool-static-dynamic-joint-rotation.test.js), and every compared result value equals digitalmodel main riser.flex_joint_profile.static_dynamic_joint_rotation (scripts/mcp-parity/adapters/static_dynamic_joint_rotation.py). Case 4: theta_s' 6.122125 deg, theta_d' 3.505215 deg, M_fj 128.925987 kNm.",
+ "cases": [
+  {
+   "label": "digitalmodel#7829 golden case 4: case 1 riser, 40 kNm/deg global joint, 5 deg static and 3 deg dynamic, pre-run at 24 kNm/deg (the tool example)",
+   "arguments": {
+    "od_m": 0.254,
+    "wt_m": 0.02,
+    "wt_top_m": 0.035,
+    "l1_m": 0.3,
+    "l_m": 3,
+    "taper_k_per_m": 0,
+    "e_gpa": 207,
+    "tension_kn": 1500,
+    "k_0_knm_deg": 40,
+    "theta_s_deg": 5,
+    "theta_d_deg": 3,
+    "table_deg": [
+     0.02,
+     0.05,
+     0.1,
+     0.2,
+     0.5,
+     1,
+     2,
+     3,
+     4,
+     6,
+     8,
+     10,
+     12,
+     15
+    ],
+    "table_knm_deg": [
+     81.2252,
+     61.7034,
+     50.1187,
+     40.7091,
+     30.9249,
+     25.1189,
+     20.4029,
+     18.0661,
+     16.5723,
+     14.6742,
+     13.4609,
+     12.5893,
+     11.9192,
+     11.1474
+    ],
+    "k_pre_knm_deg": 24
+   },
+   "outcome": {
+    "result": {
+     "k_riser_knm_deg": 117.41494553309093,
+     "k_s_knm_deg": 11.147399999999998,
+     "theta_s_mod_deg": 6.122124829022101,
+     "m_s_knm": 68.24577431904096,
+     "theta_d_mod_deg": 3.5052149604169616,
+     "k_d_knm_deg": 17.31140989212914,
+     "m_d_knm": 60.68021293980124,
+     "theta_fj_deg": 9.627339789439064,
+     "m_fj_knm": 128.9259872588422,
+     "k_sec_knm_deg": 13.391652323341761,
+     "pipe_rotation_deg": 1.098037278589097,
+     "theta_total_deg": 10.72537706802816,
+     "profile_k_sj_knm_deg": 117.41809476358739,
+     "profile_m_0_knm": 128.9263412688933,
+     "profile_theta_fj_deg": 9.627366224567645,
+     "profile_m_l_knm": 61.131934536518564,
+     "profile_phi_0_deg": 1.0980108434605151
+    },
+    "warnings": [],
+    "references": [
+     "Series-spring correction (1 + k_0/K)/(1 + k/K): attributed by the source workbook to a design manual that is not public; not established",
+     "Semi-infinite beam under axial tension, K = sqrt(E I T): beam-column theory (for example Timoshenko, Strength of Materials); edition and section not established",
+     "digitalmodel riser.flex_joint_profile (#7829): workbook port, non-linear golden cases 4 and 5 reproduced to 1e-6"
+    ]
+   }
+  },
+  {
+   "label": "digitalmodel#7829 golden case 5: case 2 riser (parabolic taper), 60 kNm/deg global joint, 8 deg static and 2 deg dynamic, pre-run at 77 kNm/deg",
+   "arguments": {
+    "od_m": 0.324,
+    "wt_m": 0.025,
+    "wt_top_m": 0.045,
+    "l1_m": 0.5,
+    "l_m": 4,
+    "taper_k_per_m": 0.001,
+    "e_gpa": 207,
+    "tension_kn": 2500,
+    "k_0_knm_deg": 60,
+    "theta_s_deg": 8,
+    "theta_d_deg": 2,
+    "table_deg": [
+     0.02,
+     0.05,
+     0.1,
+     0.2,
+     0.5,
+     1,
+     2,
+     3,
+     4,
+     6,
+     8,
+     10,
+     12,
+     15
+    ],
+    "table_knm_deg": [
+     126.1345,
+     100.311,
+     84.3512,
+     70.9306,
+     56.409,
+     47.4342,
+     39.8872,
+     36.0422,
+     33.541,
+     30.3077,
+     28.2045,
+     26.6742,
+     25.4857,
+     24.1029
+    ],
+    "k_pre_knm_deg": 77
+   },
+   "outcome": {
+    "result": {
+     "k_riser_knm_deg": 243.97610088949853,
+     "k_s_knm_deg": 24.1029,
+     "theta_s_mod_deg": 9.07123944451872,
+     "m_s_knm": 218.64317720729028,
+     "theta_d_mod_deg": 2.1459500386367623,
+     "k_d_knm_deg": 39.32602210144165,
+     "m_d_knm": 84.39167864801888,
+     "theta_fj_deg": 11.217189483155481,
+     "m_fj_knm": 303.03485585530916,
+     "k_sec_knm_deg": 27.01522126468199,
+     "pipe_rotation_deg": 1.2420677875844877,
+     "theta_total_deg": 12.45925727073997,
+     "profile_k_sj_knm_deg": 243.99269205752597,
+     "profile_m_0_knm": 303.03691008412534,
+     "profile_theta_fj_deg": 11.217265522836806,
+     "profile_m_l_knm": 135.72677260172378,
+     "profile_phi_0_deg": 1.241991747903165
+    },
+    "warnings": [],
+    "references": [
+     "Series-spring correction (1 + k_0/K)/(1 + k/K): attributed by the source workbook to a design manual that is not public; not established",
+     "Semi-infinite beam under axial tension, K = sqrt(E I T): beam-column theory (for example Timoshenko, Strength of Materials); edition and section not established",
+     "digitalmodel riser.flex_joint_profile (#7829): workbook port, non-linear golden cases 4 and 5 reproduced to 1e-6"
+    ]
+   }
+  },
+  {
+   "label": "refused: a 20 deg dynamic rotation corrects to a value beyond the 15 deg end of the joint table",
+   "arguments": {
+    "od_m": 0.254,
+    "wt_m": 0.02,
+    "wt_top_m": 0.035,
+    "l1_m": 0.3,
+    "l_m": 3,
+    "taper_k_per_m": 0,
+    "e_gpa": 207,
+    "tension_kn": 1500,
+    "k_0_knm_deg": 40,
+    "theta_s_deg": 5,
+    "theta_d_deg": 20,
+    "table_deg": [
+     0.02,
+     0.05,
+     0.1,
+     0.2,
+     0.5,
+     1,
+     2,
+     3,
+     4,
+     6,
+     8,
+     10,
+     12,
+     15
+    ],
+    "table_knm_deg": [
+     81.2252,
+     61.7034,
+     50.1187,
+     40.7091,
+     30.9249,
+     25.1189,
+     20.4029,
+     18.0661,
+     16.5723,
+     14.6742,
+     13.4609,
+     12.5893,
+     11.9192,
+     11.1474
+    ],
+    "k_pre_knm_deg": 24
+   },
+   "refused": "Input refused. theta_d_deg: the rotation 20 deg is outside the joint stiffness table [0.02, 15] deg. Received: theta_d_deg 20 deg. Correct the inputs named above and call again."
+  }
+ ]
+}

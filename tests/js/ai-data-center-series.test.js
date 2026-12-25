@@ -220,3 +220,23 @@ test('the January LinkedIn pack carries the headline numbers and word counts of 
     expect(table).toMatch(new RegExp(`^\\| ${i + 1} \\| [^|]+ \\| ${declared} \\|`, 'm'));
   });
 });
+
+test('claims no source confirms are marked: the Google Visakhapatnam IT load and the Keystone lease', () => {
+  const tables = docs.get(APPENDICES[1]);
+  const changes = tables.querySelector('#changes + p').textContent;
+  expect(changes).toContain('Google Visakhapatnam (1,000 MW, assumed: AdaniConneX, Google\'s partner there, '
+    + 'gives a potential 1 GW IT-load campus in Visakhapatnam without naming the hub)');
+  // Every page that names Google Visakhapatnam as the middle IT-load campus points back to the assumption.
+  for (const doc of [docs.get(PARTS[4]), docs.get(APPENDICES[0])]) {
+    const para = [...doc.querySelectorAll('article p')].find(p => p.querySelector('a[href$="#cost-google_visakhapatnam_ai_hub"]'));
+    expect(para.textContent).toMatch(/Google Visakhapatnam \(assumed, see Appendix B\)/);
+    expect(para.querySelector('a[href="ai-data-center-appendix-b-campus-tables.html#changes"]')).not.toBeNull();
+  }
+  const post = fs.readFileSync(path.join(root, '.planning/dhc1/packages/jan27-F-DC/part-5-post.txt'), 'utf8');
+  expect(post).toContain('For one of the seven, Google Visakhapatnam, the IT load is assumed.');
+  // The Keystone site sheet claims a lease; the row records the claim and why it is not counted.
+  const keystone = [...tables.querySelectorAll('#table-b5 tbody tr')]
+    .find(r => r.querySelector('th a').hash === '#campus-tecfusions_keystone_connect_pa');
+  expect(keystone.cells[4].textContent).toBe('Site acquired Jan 2025; the developer\'s site sheet claims 1 GW leased, '
+    + 'with no tenant, term or financing named; not counted as a commitment');
+});

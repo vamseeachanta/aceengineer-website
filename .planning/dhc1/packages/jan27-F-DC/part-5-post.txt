@@ -6,7 +6,7 @@ Then ask:
 
 1. Does the budget include the IT equipment? It adds USD 20 to 40 million per MW, usually more than the whole facility.
 
-2. Which megawatts are stated? IT load, grid supply and power plant output are different numbers. Only 7 of the 19 campuses state IT load, and their median is USD 15.0 million per MW.
+2. Which megawatts are stated? IT load, grid supply and power plant output are different numbers. Only 7 of the 19 campuses state IT load, and their median is USD 15.0 million per MW. For one of the seven, Google Visakhapatnam, the IT load is assumed.
 
 3. What stage is it at? A signed lease or closed financing gives a budget some weight. A letter of intent does not.
 

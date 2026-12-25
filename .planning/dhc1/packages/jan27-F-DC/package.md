@@ -23,7 +23,7 @@ Story words leave out tables, figures, captions and reference marks.
 | 2 | What a gigawatt of AI costs: two estimates, not one | 512 | 3 | 0 | Thu 7 Jan 2027 | `part-2-*` |
 | 3 | Why the power equipment sets the opening date of an AI campus | 547 | 2 | 0 | Tue 12 Jan 2027 | `part-3-*` |
 | 4 | Who is building the AI campuses, and how much of it is real | 536 | 3 | 0 | Thu 14 Jan 2027 | `part-4-*` |
-| 5 | How to check the budget of an announced AI campus | 524 | 2 | 0 | Tue 19 Jan 2027 | `part-5-*` |
+| 5 | How to check the budget of an announced AI campus | 528 | 2 | 0 | Tue 19 Jan 2027 | `part-5-*` |
 | A | Appendix A: cost data, method, assumptions and sources | reference | 2 | 12 | with Part 1 | |
 | B | Appendix B: the campus tables | reference | 1 | 5 | with Part 1 | |
 

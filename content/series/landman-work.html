@@ -1,0 +1,227 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Follow a land team from the first tract search to closing. Compare leases, wells and production in the Williston, Powder River and Uinta basins.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Landman work series road map">
+    <meta property="og:description" content="Follow a land team from the first tract search to closing. Compare leases, wells and production in the Williston, Powder River and Uinta basins.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.aceengineer.com/series/landman-work.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Landman work series road map">
+    <meta name="twitter:description" content="Follow a land team from the first tract search to closing. Compare leases, wells and production in the Williston, Powder River and Uinta basins.">
+
+    <title>Landman work series road map | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "https://www.aceengineer.com/series/landman-work.html#series",
+    "url": "https://www.aceengineer.com/series/landman-work.html",
+    "name": "Landman work series road map",
+    "description": "Follow a land team from the first tract search to closing. Compare leases, wells and production in the Williston, Powder River and Uinta basins.",
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "hasPart": [
+        {
+            "@id": "https://www.aceengineer.com/blog/mineral-royalty-and-working-interests.html#article"
+        }
+    ]
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Landman work series road map",
+            "item": "https://www.aceengineer.com/series/landman-work.html"
+        }
+    ]
+}
+    </script>
+
+    <include src="partials/landman-series-style.html"></include>
+</head>
+<body class="theme-page">
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-landman" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="series">
+<p class="label">The Deckhand Chronicles · Landman work</p>
+<h1>Landman work series road map</h1>
+<nav class="series" aria-label="Series road map">
+<p><strong>Start here</strong> · <a href="#rights">Rights and leases</a> · <a href="#basins">Basin screens</a> · <a href="#deals">Valuation and closing</a></p>
+<p><strong>Check the work</strong> · <a href="../blog/mineral-royalty-and-working-interests.html#valuation">Royalty calculation</a> · <a href="#modules">worldenergydata inventory</a></p>
+</nav>
+
+<h2 id="landman">What does a landman do?</h2>
+<p>A seller lists two wells in a royalty package. Does the deed cover both? A <a href="https://www.landman.org/resources/landman-toolkit.html">landman</a> traces the recorded interests, checks the lease and negotiates what will transfer. An engineer forecasts production from the wells that qualify. Business development uses both findings to decide what to offer and which questions must be settled before closing.</p>
+<p>Start with the worked example in Part 1. Each planned article lists its public records and links to the relevant worldenergydata code below. The records for each state come directly from the regulator.</p>
+
+<section aria-labelledby="rights">
+<h2 id="rights">From a tract to a payment</h2>
+<dl>
+<dt id="interests">Part 1 · <a href="../blog/mineral-royalty-and-working-interests.html">Mineral, royalty and working interests: what each is worth and why</a></dt>
+<dd>Separate the right to lease, the right to revenue and the obligation to pay well costs.<br>
+Value a small Bakken royalty package and see how much depends on the second well.
+<p class="small">Public data · <a href="https://www.dmr.nd.gov/oilgas/mprindex.asp">North Dakota monthly production</a> and <a href="https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=A&amp;n=PET&amp;s=F002038__3">EIA oil prices</a><br>
+worldenergydata · <a href="#decline">basin_decline.py</a> and <a href="#economics">dcf.py</a></p></dd>
+
+<dt id="origination">Part 2 · What a landman does with a new lead <span class="small">(Planned)</span></dt>
+<dd>Start deal origination with a drilling permit. Locate the tract and trace ownership through recorded deeds.<br>
+Give business development a list of possible sellers, the interests to ask about and the gaps in the record.
+<p class="small">Public data · <a href="https://www.dmr.nd.gov/dmr/oilgas/wellpermitting">North Dakota permits</a> and county deed indexes<br>
+worldenergydata · <a href="#county">county_reference.py</a> and <a href="#records">landman/models.py</a></p></dd>
+
+<dt id="lease">Part 3 · Which lease terms move the price? <span class="small">(Planned)</span></dt>
+<dd>Mark the bonus, royalty rate, valuation point, primary term and depth limits on a lease.<br>
+Compare a larger payment at signing with a larger royalty if drilling starts late.
+<p class="small">Public data · <a href="https://www.land.nd.gov/sites/www/files/documents/Minerals/leaseform.pdf">North Dakota state lease form</a> and <a href="https://www.land.nd.gov/minerals-management">state leasing records</a><br>
+worldenergydata · <a href="#records">LeaseRecord</a> and <a href="#economics">dcf.py</a></p></dd>
+
+<dt id="orders">Part 4 · How to check a division order against a royalty statement <span class="small">(Planned)</span></dt>
+<dd>Rebuild the owner’s decimal from the net acres, lease and allocation for each well.<br>
+Match the sales month and product before asking the payor to explain a short payment.
+<p class="small">Public data · <a href="https://www.land.nd.gov/sites/www/files/documents/Financial%20Services/Example%20ND%20Royalty%20Reporting.pdf">State royalty examples</a> and <a href="https://ndlegis.gov/cencode/t47c16.pdf">North Dakota division order statute</a><br>
+worldenergydata · <a href="#records">models.py and validators.py</a> for the inputs. Land staff check the allocation.</p></dd>
+</dl>
+</section>
+
+<section aria-labelledby="basins">
+<h2 id="basins">Screening acreage by basin</h2>
+<dl>
+<dt id="williston">Part 5 · Which North Dakota wells make a fair Williston Basin comparison? <span class="small">(Planned)</span></dt>
+<dd>Match permits to producing wells by state file number and group Bakken wells by field and first production year.<br>
+Compare oil per producing day with monthly barrels to find wells where downtime needs investigation.
+<p class="small">Public data · <a href="https://www.dmr.nd.gov/oilgas/mprindex.asp">North Dakota production reports and permit lists</a><br>
+worldenergydata · <a href="#screen">small_operator_screen/screen.py</a> on prepared well histories</p></dd>
+
+<dt id="powder-river">Part 6 · Checking Wyoming leases in the Powder River Basin <span class="small">(Planned)</span></dt>
+<dd>Match federal serial numbers and state assignments to the legal descriptions on a tract list.<br>
+Check the wells and permits separately, then flag conflicting lease status or overlapping acreage.
+<p class="small">Public data · <a href="https://reports.blm.gov/reports/MLRS/">BLM land records</a>, <a href="https://statelands.wyo.gov/subsurfaceassignments/">Wyoming lease status sheets</a> and <a href="https://dataexplorer.wogcc.wyo.gov/">Wyoming Oil and Gas Conservation Commission well records</a><br>
+worldenergydata · <a href="#blm">blm.py</a> for record fields and <a href="#acreage">federal_acreage</a> for a simplified overlap example</p></dd>
+
+<dt id="uinta">Part 7 · How much oil comes from existing Uinta Basin wells? <span class="small">(Planned)</span></dt>
+<dd>Separate Utah wells with production from permitted locations and compare wells in the same formation.<br>
+Reconcile well totals to the mineral lease report before fitting a decline curve.
+<p class="small">Public data · <a href="https://ogm.utah.gov/publications/">Utah Division of Oil, Gas and Mining well, history and production files</a> and <a href="https://gis.utah.gov/products/sgid/energy/oil-gas-wells/">well locations</a><br>
+worldenergydata · <a href="#states">us_onshore_readiness.py</a> for source gaps and <a href="#forecast">forecast/decline.py</a> for the fit</p></dd>
+</dl>
+</section>
+
+<section aria-labelledby="deals">
+<h2 id="deals">From the first estimate to closing</h2>
+<dl>
+<dt id="royalty">Part 8 · Rebuilding a royalty package from monthly production <span class="small">(Planned)</span></dt>
+<dd>Replace the single package decline in Part 1 with a separate curve and payment decimal for each well.<br>
+Hold back recent months to test the forecasts, then value oil and gas separately.
+<p class="small">Public data · <a href="https://www.dmr.nd.gov/oilgas/mprindex.asp">North Dakota oil and gas volumes</a> and <a href="https://www.eia.gov/dnav/ng/hist/rngwhhdA.htm">EIA Henry Hub benchmark prices</a><br>
+worldenergydata · <a href="#forecast">forecast/decline.py</a> and <a href="#economics">dcf.py</a></p></dd>
+
+<dt id="working">Part 9 · What can a working interest afford to spend on a repair? <span class="small">(Planned)</span></dt>
+<dd>Apply the net revenue interest to sales and the working interest to the repair bill.<br>
+Find the repair cost that consumes the value of the extra barrels and test a delay in restarting the well.
+<p class="small">Public data · <a href="https://ogm.utah.gov/publications/">Utah well histories, production and sales values</a> with stated cost scenarios<br>
+worldenergydata · <a href="#forecast">forecast/decline.py</a> and <a href="#economics">CashFlowSchedule</a></p></dd>
+
+<dt id="expiry">Part 10 · Screening title gaps and lease expiry <span class="small">(Planned)</span></dt>
+<dd>Trace assignments and releases by tract and depth, then compare the end of the primary term with operations and production.<br>
+Send missing instruments, possible extensions and disputed acreage to a title examiner before crediting the acres.
+<p class="small">Public data · County records, <a href="https://reports.blm.gov/reports/MLRS/">BLM case reports</a> and <a href="https://statelands.wyo.gov/subsurfaceassignments/">Wyoming assignments</a><br>
+worldenergydata · <a href="#records">LeaseRecord and TitleRecord</a> and <a href="#diligence">diligence.py</a></p></dd>
+
+<dt id="closing">Part 11 · Negotiating and closing an acquisition or divestiture (A&amp;D) <span class="small">(Planned)</span></dt>
+<dd>Allocate the offer by property so both sides can price a missing interest or agree on a cure.<br>
+Reconcile revenue and costs from the effective date to closing, then track recording and the transfer of payments.
+<p class="small">Public data · <a href="https://www.sec.gov/Archives/edgar/data/1349436/000162828020017447/purchaseandsaleagreeme.htm">A purchase and sale agreement filed with the SEC</a> and state production reports<br>
+worldenergydata · <a href="#economics">dcf.py</a> and <a href="#diligence">diligence.py</a></p></dd>
+
+<dt id="ai">Part 12 · AI-assisted deal screening with human checks <span class="small">(Planned)</span></dt>
+<dd>Ask an AI assistant to extract the tract, dates and royalty clause with a page reference for every field.<br>
+Have a landman reread the clauses and an engineer rerun the numbers. Keep unsupported values out of the offer.
+<p class="small">Public data · <a href="https://www.land.nd.gov/sites/www/files/documents/Minerals/leaseform.pdf">State lease form</a> and the <a href="../assets/data/landman-royalty.csv">Part 1 production extract</a><br>
+worldenergydata · <a href="#records">validators.py</a> and <a href="#diligence">diligence.py</a> check and record inputs after extraction.</p></dd>
+</dl>
+</section>
+
+<section aria-labelledby="modules">
+<h2 id="modules">What worldenergydata can check</h2>
+<p>These links open the source code used to plan the series. For North Dakota, Wyoming and Utah, obtain the actual well, permit and lease records from the agencies above. A configured source tells us where to look. Check the reporting date and the latest amendments before relying on a record.</p>
+<h3>Land and regulatory records</h3>
+<p class="small">The landman files below are under <code>packages/worldenergydata-landman/src/worldenergydata/landman/</code>.</p>
+<dl class="inventory">
+<dt id="records">Interests and terms · <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/packages/worldenergydata-landman/src/worldenergydata/landman/models.py"><code>models.py</code></a> and <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/packages/worldenergydata-landman/src/worldenergydata/landman/validators.py"><code>validators.py</code></a></dt>
+<dd>Record interests, net mineral acres, dates, royalty rates and instrument references. Check field formats and ranges. The documents still determine what the seller owns.</dd>
+<dt id="county">County research · <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/packages/worldenergydata-landman/src/worldenergydata/landman/providers/county_reference.py"><code>providers/county_reference.py</code></a> and <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/packages/worldenergydata-landman/src/worldenergydata/landman/recorder_coverage.py"><code>recorder_coverage.py</code></a></dt>
+<dd>Find selected recorder offices in North Dakota and Wyoming, and review how the separate access catalog classifies sources. Coverage varies by county. Neither file supplies a chain of title.</dd>
+<dt id="blm">Federal leases · <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/packages/worldenergydata-landman/src/worldenergydata/landman/providers/blm.py"><code>providers/blm.py</code></a></dt>
+<dd>The Bureau of Land Management (BLM) provider maps fluid mineral records to case number, tract, status, acreage and royalty fields. Its state list includes Wyoming and Utah and omits North Dakota. Check the case directly in the Mineral &amp; Land Records System. Live retrieval through this provider is unverified.</dd>
+<dt id="states">State wells and permits · <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/packages/worldenergydata-landman/src/worldenergydata/landman/providers/state_gis.py"><code>providers/state_gis.py</code></a></dt>
+<dd>The North Dakota Department of Mineral Resources, Wyoming Oil and Gas Conservation Commission and Utah Division of Oil, Gas and Mining all have configuration entries. Their custom well and permit searches raise an error. <a href="https://github.com/vamseeachanta/worldenergydata/tree/75133507ad542f1357a353e4b45089e092bccdba/src/worldenergydata/modules/state_regulators/"><code>src/worldenergydata/modules/state_regulators/</code></a> has no dedicated adapter for these states. <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/src/worldenergydata/analysis/us_onshore_readiness.py"><code>src/worldenergydata/analysis/us_onshore_readiness.py</code></a> reads the <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/config/us_onshore_readiness.json"><code>config/us_onshore_readiness.json</code></a> inventory and distinguishes configured sources from downloaded files.</dd>
+<dt id="acreage">Acreage · <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/src/worldenergydata/federal_acreage/evidence.py"><code>src/worldenergydata/federal_acreage/evidence.py</code></a></dt>
+<dd>Check coverage, overlaps and stale status on a regular quarter-quarter grid within a single survey section. The provider in <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/src/worldenergydata/federal_acreage/provider.py"><code>src/worldenergydata/federal_acreage/provider.py</code></a> reads example records only. Irregular lots and title review require separate work.</dd>
+</dl>
+
+<h3>Production, value and review</h3>
+<p class="small">Package paths start at <code>packages/worldenergydata-&lt;package&gt;/src/worldenergydata/</code>. The links give the full paths for files outside those packages.</p>
+<dl class="inventory">
+<dt id="production">Regional context · <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/packages/worldenergydata-eia_us/src/worldenergydata/eia_us/production/state_production.py"><code>eia_us/production/state_production.py</code></a></dt>
+<dd>Convert monthly state crude totals from the U.S. Energy Information Administration (EIA) into barrels. Use these as a regional check. An individual well needs its own history.</dd>
+<dt id="screen">Comparisons · <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/src/worldenergydata/analysis/small_operator_screen/screen.py"><code>src/worldenergydata/analysis/small_operator_screen/screen.py</code></a></dt>
+<dd>Compare supplied well histories against peers and flag idle periods, sudden changes or declines for investigation. The analyst supplies operator records and screening thresholds.</dd>
+<dt id="decline">Exponential decline · <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/packages/worldenergydata-eia_us/src/worldenergydata/eia_us/analysis/basin_decline.py"><code>eia_us/analysis/basin_decline.py</code></a></dt>
+<dd>Calculate the exponential factor in Part 1 with <code>arps_hyperbolic</code> with the Arps exponent set to zero. The same module also supports fitted curves with an exponential tail.</dd>
+<dt id="forecast">History matching · <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/packages/worldenergydata-production/src/worldenergydata/production/forecast/decline.py"><code>production/forecast/decline.py</code></a></dt>
+<dd>Fit exponential, hyperbolic or harmonic Arps curves to supplied production histories and forecast rates. Inspect gaps and changes in operations before selecting a curve.</dd>
+<dt id="economics">Cash flow · <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/packages/worldenergydata-economics/src/worldenergydata/economics/dcf.py"><code>economics/dcf.py</code></a> and <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/packages/worldenergydata-core/src/worldenergydata/common/finance.py"><code>packages/worldenergydata-core/src/worldenergydata/common/finance.py</code></a></dt>
+<dd>Build a <code>CashFlowSchedule</code> from revenue and costs, then discount each period. The caller supplies ownership shares, prices, deductions and timing. Part 1 starts with a zero cash flow at the valuation date.</dd>
+<dt id="diligence">Deal review · <a href="https://github.com/vamseeachanta/worldenergydata/blob/75133507ad542f1357a353e4b45089e092bccdba/src/worldenergydata/underwriting/diligence.py"><code>src/worldenergydata/underwriting/diligence.py</code></a></dt>
+<dd>Organize supplied evidence, source dates and gaps for wells, production, permits and lease records in a review report. A landman and title counsel resolve ownership questions.</dd>
+</dl>
+<p><a href="#rights">Return to the article list</a> · <a href="../blog/mineral-royalty-and-working-interests.html#history">Check the production figures</a></p>
+</section>
+
+<p class="follow">Read more engineering articles in <a href="../newsletter/">The Deckhand Chronicles</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

@@ -2676,6 +2676,127 @@
       ]
     },
     {
+      "name": "liquid_cooling_loop_screen",
+      "title": "Direct-to-chip liquid cooling loop screen",
+      "domain": "thermal",
+      "purpose": "Flow, pressure drop, branch split, pump point, CDU approach, junction headroom and ASHRAE W class of a direct-to-chip cooling loop before CFD; water by NIST rows, Colebrook-White friction.",
+      "inputs": [
+        {
+          "name": "it_load_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "Heat carried by the loop [kW]"
+        },
+        {
+          "name": "supply_temp_c",
+          "type": "number",
+          "unit": "degC",
+          "required": true,
+          "description": "Loop supply temperature [degC]"
+        },
+        {
+          "name": "target_dt_c",
+          "type": "number",
+          "unit": "K",
+          "required": true,
+          "description": "Loop temperature rise [K]"
+        },
+        {
+          "name": "coolant",
+          "type": "enum",
+          "unit": null,
+          "required": false,
+          "values": [
+            "water",
+            "stated"
+          ],
+          "description": "water uses the NIST rows; stated needs the four coolant_ fields"
+        },
+        {
+          "name": "coolant_density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": false,
+          "description": "Stated coolant density [kg/m3]"
+        },
+        {
+          "name": "coolant_cp_j_kgk",
+          "type": "number",
+          "unit": "J/(kg K)",
+          "required": false,
+          "description": "Stated coolant specific heat [J/(kg K)]"
+        },
+        {
+          "name": "coolant_viscosity_pa_s",
+          "type": "number",
+          "unit": "Pa s",
+          "required": false,
+          "description": "Stated coolant dynamic viscosity [Pa s]"
+        },
+        {
+          "name": "coolant_source",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "description": "Source of the stated properties"
+        },
+        {
+          "name": "branches",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Parallel branches between one supply and one return header"
+        },
+        {
+          "name": "coldplate_thermal_resistance_c_per_w",
+          "type": "number",
+          "unit": "K/W",
+          "required": false,
+          "description": "Cold plate, junction to local coolant [K/W]"
+        },
+        {
+          "name": "chip_power_w",
+          "type": "number",
+          "unit": "W",
+          "required": false,
+          "description": "Power of the hottest chip on one cold plate [W]"
+        },
+        {
+          "name": "junction_limit_c",
+          "type": "number",
+          "unit": "degC",
+          "required": false,
+          "description": "Allowed junction temperature [degC]"
+        },
+        {
+          "name": "facility_supply_temp_c",
+          "type": "number",
+          "unit": "degC",
+          "required": false,
+          "description": "Facility water supply to the CDU [degC]"
+        },
+        {
+          "name": "pump_curve",
+          "type": "array",
+          "unit": "flow L/min, pressure kPa",
+          "required": false,
+          "description": "Pump curve points [flow L/min, pressure kPa]"
+        }
+      ],
+      "method_references": [
+        "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 15 to 60 degC (retrieved 2026-12-26)",
+        "Colebrook (1939), J. Inst. Civ. Eng. 11, 133-156: Colebrook-White friction",
+        "Darcy-Weisbach with minor losses; K values are caller supplied",
+        "ASHRAE TC9.9 liquid-cooling classes W17 to W45 and W+, cited by class name (class number = upper facility water supply temperature, degC)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.thermal.liquid_cooling_loop.liquid_cooling_loop_screen"
+      ]
+    },
+    {
       "name": "mudmat_bearing_capacity",
       "title": "Mudmat bearing capacity and sliding (Brinch Hansen)",
       "domain": "geotechnical",

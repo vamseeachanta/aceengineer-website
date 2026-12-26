@@ -1,0 +1,391 @@
+{
+ "tool": "liquid_cooling_loop_screen",
+ "ported_from": [
+  "digitalmodel.thermal.liquid_cooling_loop.liquid_cooling_loop_screen"
+ ],
+ "outputs": {
+  "coolant_evaluated_at_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "density_kg_m3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "cp_j_kgk": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "dynamic_viscosity_pa_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "mass_flow_kg_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "total_flow_lpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "total_flow_gpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "loop_pressure_drop_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "flow_imbalance_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pump_flow_lpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pump_flow_gpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pump_pressure_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pump_flow_margin_pct": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "return_temp_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "approach_temp_k": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "junction_temp_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "junction_headroom_k": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "ashrae_temperature_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].flow_lpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].flow_gpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].flow_fraction": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].pressure_drop_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].segments[].velocity_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].segments[].reynolds": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].segments[].friction_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].segments[].pressure_drop_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "coolant": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and nulls: equal"
+  },
+  "pump_meets_required_flow": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and nulls: equal"
+  },
+  "ashrae_class": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and nulls: equal"
+  },
+  "ashrae_temperature_basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and nulls: equal"
+  },
+  "branches[].segments[].regime": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and nulls: equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and nulls: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes from the engine flags and not_established list, which is compared).",
+ "cases": [
+  {
+   "label": "100 kW, two equal branches of 10 m x 25 mm, K 5 each (the tool example)",
+   "arguments": {
+    "it_load_kw": 100,
+    "supply_temp_c": 30,
+    "target_dt_c": 10,
+    "branches": [
+     {
+      "segments": [
+       {
+        "length_m": 10,
+        "diameter_m": 0.025,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 5
+     },
+     {
+      "segments": [
+       {
+        "length_m": 10,
+        "diameter_m": 0.025,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "60 kW, one branch of two segments with K per segment, facility supply 25 degC, junction",
+   "arguments": {
+    "it_load_kw": 60,
+    "supply_temp_c": 32,
+    "target_dt_c": 8,
+    "branches": [
+     {
+      "segments": [
+       {
+        "length_m": 6,
+        "diameter_m": 0.032,
+        "roughness_m": 1.5e-06
+       },
+       {
+        "length_m": 3,
+        "diameter_m": 0.02,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_per_segment": [
+       4,
+       2.5
+      ]
+     }
+    ],
+    "facility_supply_temp_c": 25,
+    "coldplate_thermal_resistance_c_per_w": 0.02,
+    "chip_power_w": 1000,
+    "junction_limit_c": 85
+   }
+  },
+  {
+   "label": "150 kW, three unequal branches, a pump curve that crosses the system curve",
+   "arguments": {
+    "it_load_kw": 150,
+    "supply_temp_c": 40,
+    "target_dt_c": 10,
+    "branches": [
+     {
+      "segments": [
+       {
+        "length_m": 8,
+        "diameter_m": 0.03,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 6
+     },
+     {
+      "segments": [
+       {
+        "length_m": 12,
+        "diameter_m": 0.03,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 6
+     },
+     {
+      "segments": [
+       {
+        "length_m": 10,
+        "diameter_m": 0.025,
+        "roughness_m": 1e-05
+       }
+      ],
+      "k_factor": 3
+     }
+    ],
+    "pump_curve": [
+     [
+      0,
+      250
+     ],
+     [
+      200,
+      220
+     ],
+     [
+      400,
+      150
+     ],
+     [
+      600,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "label": "5 kW, one 12 mm branch, stated coolant properties",
+   "arguments": {
+    "it_load_kw": 5,
+    "supply_temp_c": 20,
+    "target_dt_c": 10,
+    "coolant": "stated",
+    "coolant_density_kg_m3": 1030,
+    "coolant_cp_j_kgk": 3800,
+    "coolant_viscosity_pa_s": 0.003,
+    "coolant_source": "invented properties for a parity case",
+    "branches": [
+     {
+      "segments": [
+       {
+        "length_m": 4,
+        "diameter_m": 0.012,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "100 kW, a weak pump that does not meet the required flow, W45 facility class",
+   "arguments": {
+    "it_load_kw": 100,
+    "supply_temp_c": 45,
+    "target_dt_c": 10,
+    "branches": [
+     {
+      "segments": [
+       {
+        "length_m": 10,
+        "diameter_m": 0.025,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 5
+     },
+     {
+      "segments": [
+       {
+        "length_m": 10,
+        "diameter_m": 0.025,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 5
+     }
+    ],
+    "facility_supply_temp_c": 44,
+    "pump_curve": [
+     [
+      0,
+      30
+     ],
+     [
+      100,
+      20
+     ],
+     [
+      300,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "label": "40 kW, a pump curve that does not cross inside its range",
+   "arguments": {
+    "it_load_kw": 40,
+    "supply_temp_c": 25,
+    "target_dt_c": 5,
+    "branches": [
+     {
+      "segments": [
+       {
+        "length_m": 5,
+        "diameter_m": 0.025,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 2
+     }
+    ],
+    "pump_curve": [
+     [
+      0,
+      500
+     ],
+     [
+      20,
+      480
+     ]
+    ]
+   }
+  }
+ ]
+}

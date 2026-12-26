@@ -8,7 +8,7 @@ module.exports = {
     motor_starting_kva: ['Motor starting demand in the step', 'S_m', 'kVA'],
     power_factor: ['Load power factor', 'pf', '—'],
     altitude_m: ['Site altitude', 'z', 'm'],
-    ambient_temp_c: ['Site ambient temperature', 'T', 'C'],
+    ambient_temp_c: ['Ambient temperature', 'T_amb', 'degC'],
     redundancy: ['Redundancy', 'scheme', '—'],
     unit_rating_kw: ['Unit rating', 'P_unit', 'kW'],
     altitude_derate_pct_per_100m: ['Altitude derating rate', 'r_z', '%/100 m'],

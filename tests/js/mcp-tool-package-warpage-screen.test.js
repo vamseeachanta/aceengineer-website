@@ -146,6 +146,80 @@ describe('package_warpage_screen', () => {
     expect(ok({ ...wide, die_layers: 1 }).result.warpage.substrate.warpage_um).toBeGreaterThan(0);
   });
 
+  // Follow-up to #665, point 1. Two equal 0.0939 mm layers, CTE 3 and 13 ppm/K, cooled 200 K: 1/rho = 1.5 x 10e-6 x 200
+  // / 0.1878e-3 = 15.97444 1/m, R = 62.6 mm. Over the 10 mm diagonal of a 6 x 8 mm die (= substrate) the sagitta is
+  // 62.6 - sqrt(62.6^2 - 5^2) = 62.6 - sqrt(3893.76) = 62.6 - 62.4 = 0.2 mm = 200 um exactly, so a 200 um limit holds.
+  const EXACT = {
+    die_dims_mm: [6, 8], substrate_dims_mm: [6, 8], reflow_delta_t_c: -200, warpage_limit_um: 200,
+    stack_layers: [
+      { cte_ppm_per_k: 3, modulus_gpa: 100, thickness_mm: 0.0939 },
+      { cte_ppm_per_k: 13, modulus_gpa: 100, thickness_mm: 0.0939 },
+    ],
+  };
+  test.each([[undefined], [1]])('a substrate warpage of exactly the 200 um limit is within it (die_layers %s)', n => {
+    const r = ok(n === undefined ? EXACT : { ...EXACT, die_layers: n }).result;
+    expect(r.radius_m).toBeCloseTo(0.0626, 12);
+    expect(Math.abs(r.limit.governing_warpage_um / 200 - 1)).toBeLessThan(1e-9);
+    expect(r.limit.status).toBe('within limit');
+  });
+
+  test('a substrate warpage beyond the limit by more than rounding still exceeds it', () => {
+    expect(ok({ ...EXACT, die_layers: 1, warpage_limit_um: 199.9999 }).result.limit.status).toBe('exceeds limit');
+  });
+
+  // Follow-up to #665, note: a die equal to its substrate up to binary rounding fits (0.1 + 0.2 = 0.30000000000000004).
+  test('a die as wide as its substrate up to rounding fits', () => {
+    const r = call('package_warpage_screen', { ...CASE, die_dims_mm: [0.1 + 0.2, 0.4], substrate_dims_mm: [0.3, 0.4], die_layers: 1 });
+    expect(r.isError).toBe(false);
+  });
+
+  // Follow-up to #665, point 2. 350 x 350 mm substrate under the 10 x 10 mm die, heated 200 K, die_layers 1:
+  // kappa 4.2 1/m exceeds 2 / 494.975 mm = 4.040610 1/m, yet sin phi = 4.2 x 7.0711e-3 = 0.029698 < 1 at the die edge
+  // and stays there beyond it (one layer, kappa_out 0). Arc 105.023 um + 0.029711 x 240.416 mm = 7143.151 um,
+  // 7248.174 um in all. The stated range must be the stepped condition, not 2 / span.
+  test('the validity range states the stepped slope condition with die_layers and 2 / span only without', () => {
+    const wide = { ...CASE, reflow_delta_t_c: 200, substrate_dims_mm: [350, 350] };
+    const out = ok({ ...wide, die_layers: 1 });
+    expect(out.result.curvature_1_m).toBeGreaterThan(2 / (Math.hypot(350, 350) * 1e-3));
+    expect(out.result.warpage.substrate.warpage_um).toBeCloseTo(7248.174, 3);
+    const range = out.validity_range.join(' ');
+    expect(range).toMatch(/sine of the slope/);
+    expect(range).not.toMatch(/curvature below 2 \/ (span|substrate)/i);
+    expect(ok(CASE).validity_range.join(' ')).toMatch(/Curvature below 2 \/ substrate diagonal/);
+  });
+
+  // Follow-up to #665, point 3: with die_layers the substrate value is not an arc sagitta (637.720 um, not 1316.138 um).
+  test('the references and the report label name the stepped method, not the arc sagitta, with die_layers', () => {
+    const stepped = ok({ ...CASE, die_layers: 1 });
+    expect(stepped.result.warpage.substrate.warpage_um).toBeCloseTo(637.720, 3);
+    expect(stepped.method.references.join(' ')).toMatch(/peak-to-valley deflection of the stepped curvature/);
+    expect(stepped.method.references).not.toContain('warpage as the circular-arc sagitta over the diagonal');
+    expect(ok(CASE).method.references).toContain('warpage as the circular-arc sagitta over the diagonal');
+    const report = require('../../scripts/mcp/report-tools/package_warpage_screen');
+    expect(report.labels.warpage_um[0]).toBe('Warpage');
+  });
+
+  // Accepted input domain (the shared schema validator, mcp-server/validate.js): every number finite and JSON-typed
+  // (no booleans, null, NaN, Infinity, text such as dates or "0.5"), die_layers a whole number 1 to layers - 1, every
+  // layer property present.
+  test.each([
+    ['NaN thickness (JSON null)', a => { a.stack_layers[0].thickness_mm = NaN; }, /stack_layers\.0\.thickness_mm: must not be null/],
+    ['Infinity limit (JSON null)', a => { a.warpage_limit_um = Infinity; }, /warpage_limit_um: must not be null/],
+    ['a boolean modulus', a => { a.stack_layers[1].modulus_gpa = true; }, /stack_layers\.1\.modulus_gpa: must be a number/],
+    ['a boolean die_layers', a => { a.die_layers = true; }, /die_layers: must be a whole number/],
+    ['die_layers as text', a => { a.die_layers = '1'; }, /die_layers: must be a whole number/],
+    ['a date as dT', a => { a.reflow_delta_t_c = '2026-12-26'; }, /reflow_delta_t_c: must be a number/],
+    ['a time as a die dimension', a => { a.die_dims_mm = ['10:00', 10]; }, /die_dims_mm\.0: must be a number/],
+    ['a missing CTE column', a => { a.stack_layers.forEach(x => { delete x.cte_ppm_per_k; }); }, /stack_layers\.0\.cte_ppm_per_k: field required/],
+    ['a null limit', a => { a.warpage_limit_um = null; }, /warpage_limit_um: must not be null/],
+  ])('%s is refused', (label, change, message) => {
+    const args = JSON.parse(JSON.stringify({ ...CASE, die_layers: 1, warpage_limit_um: 100 }));
+    change(args);
+    const res = call('package_warpage_screen', args);
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toMatch(message);
+  });
+
   test.each([[[10, 10], 0], [[10, 10], 2], [[10, 10], 1.5], [[35, 35], 1]])('die %j with die_layers %s is refused', (die, n) => {
     const res = call('package_warpage_screen', { ...CASE, die_dims_mm: die, die_layers: n });
     expect(res.isError).toBe(true);

@@ -17,7 +17,7 @@ module.exports = {
     die: ['Over the die diagonal', 'die', '—'],
     substrate: ['Over the substrate diagonal', 'substrate', '—'],
     diagonal_mm: ['Diagonal', 'L', 'mm'],
-    warpage_um: ['Warpage (arc sagitta)', 'w', 'um'],
+    warpage_um: ['Warpage', 'w', 'um'],
     cte_mismatch_strain: ['CTE-mismatch strain', 'd_alpha dT', '—'],
     limit_um: ['Warpage limit', 'w_max', 'um'],
     governing_warpage_um: ['Substrate-diagonal warpage', 'w_sub', 'um'],

@@ -2126,6 +2126,95 @@
       ]
     },
     {
+      "name": "fatigue_margin_screen",
+      "title": "Fatigue margin of an unwelded part (Goodman, Basquin)",
+      "domain": "fatigue",
+      "purpose": "Goodman, Gerber, Soderberg factors, S-N life and margin of an unwelded part (Shigley Ch. 6).",
+      "inputs": [
+        {
+          "name": "stress_amplitude_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "Nominal alternating stress amplitude [MPa]"
+        },
+        {
+          "name": "mean_stress_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "Nominal mean stress, compression negative [MPa]"
+        },
+        {
+          "name": "ultimate_strength_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "Ultimate tensile strength Sut [MPa]"
+        },
+        {
+          "name": "endurance_limit_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "Uncorrected endurance limit Se' [MPa]"
+        },
+        {
+          "name": "kt",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": false,
+          "description": "Stress concentration factor Kt, default 1 [dimensionless]"
+        },
+        {
+          "name": "surface_and_size_factors",
+          "type": "object",
+          "unit": null,
+          "required": false,
+          "description": "Marin factors in (0, 1], 1 if missing"
+        },
+        {
+          "name": "cycles",
+          "type": "number",
+          "unit": "cycles",
+          "required": false,
+          "description": "Required cycles for the margin, default 1e6 [cycles]"
+        },
+        {
+          "name": "yield_strength_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": false,
+          "description": "Yield strength Sy, for Soderberg and first-cycle yield [MPa]"
+        },
+        {
+          "name": "notch_sensitivity",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": false,
+          "description": "Notch sensitivity q, default 1 (Kf = Kt) [dimensionless]"
+        },
+        {
+          "name": "fatigue_strength_fraction",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": false,
+          "description": "Fraction f of Sut at 1e3 cycles, default 0.9 [dimensionless]"
+        }
+      ],
+      "method_references": [
+        "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: Marin endurance-limit modifying factors",
+        "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: idealised S-N line, f Sut at 1e3 to Se at 1e6 cycles (Basquin form)",
+        "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: fluctuating-stress criteria (Soderberg, modified Goodman, Gerber)",
+        "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: Goodman equivalent fully reversed stress"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.fatigue.fatigue_margin.fatigue_margin_screen"
+      ]
+    },
+    {
       "name": "find_tool",
       "title": "Find the Deckhand tool for a job",
       "domain": "deckhand",

@@ -2931,6 +2931,80 @@
       ]
     },
     {
+      "name": "interconnection_queue_screen",
+      "title": "Interconnection queue screen (study duration, withdrawals, headroom)",
+      "domain": "economics",
+      "purpose": "Median queue-to-agreement days, withdrawal share and headroom flag of your queue records; no data held.",
+      "inputs": [
+        {
+          "name": "iso",
+          "type": "string",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "state_or_county",
+          "type": "string",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "mw_requested",
+          "type": "number",
+          "unit": "MW",
+          "required": true,
+          "description": "[MW]"
+        },
+        {
+          "name": "resource_type",
+          "type": "string",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "queue_entries",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "same_resource_type_only",
+          "type": "boolean",
+          "unit": null,
+          "required": false
+        },
+        {
+          "name": "headroom_mw",
+          "type": "number",
+          "unit": "MW",
+          "required": false,
+          "description": "[MW]"
+        },
+        {
+          "name": "queue_basis",
+          "type": "string",
+          "unit": null,
+          "required": false
+        },
+        {
+          "name": "retrieval_date",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "description": "YYYY-MM-DD"
+        }
+      ],
+      "method_references": [
+        "Selection, withdrawal share, queue-to-agreement duration and headroom as defined in digitalmodel economics.interconnection_queue_screen (this screen's definitions, not a published queue statistic's)",
+        "Queue records and headroom: caller supplied with their source and retrieval date (no ISO, RTO, FERC or LBNL data held)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.economics.interconnection_queue_screen.interconnection_queue_screen"
+      ]
+    },
+    {
       "name": "jtube_pull_in",
       "title": "J-tube pull-in force and bending screen",
       "domain": "marine_ops",

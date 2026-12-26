@@ -1,0 +1,24 @@
+{
+  "guidance": ["queue-to-agreement","withdrawal share","no data held"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["iso","state_or_county","mw_requested","resource_type","queue_entries"]},
+    "$.iso": {"type":"string"},
+    "$.state_or_county": {"type":"string"},
+    "$.mw_requested": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"MW"},
+    "$.resource_type": {"type":"string"},
+    "$.queue_entries": {"type":"array","maxItems":2000},
+    "$.queue_entries[]": {"type":"object","additionalProperties":false,"required":["iso","state","resource_type","mw","status","queue_date"]},
+    "$.queue_entries[].iso": {"type":"string"},
+    "$.queue_entries[].state": {"type":"string"},
+    "$.queue_entries[].county": {"type":"string"},
+    "$.queue_entries[].resource_type": {"type":"string"},
+    "$.queue_entries[].mw": {"type":"number","minimum":0,"unit":"MW"},
+    "$.queue_entries[].status": {"enum":["active","withdrawn","operational"]},
+    "$.queue_entries[].queue_date": {"type":"string","pattern":"^\\d{4}-\\d\\d-\\d\\d$"},
+    "$.queue_entries[].agreement_date": {"type":"string","pattern":"^\\d{4}-\\d\\d-\\d\\d$"},
+    "$.same_resource_type_only": {"type":"boolean"},
+    "$.headroom_mw": {"type":"number","minimum":0,"unit":"MW"},
+    "$.queue_basis": {"type":"string"},
+    "$.retrieval_date": {"type":"string","pattern":"^\\d{4}-\\d\\d-\\d\\d$"}
+  }
+}

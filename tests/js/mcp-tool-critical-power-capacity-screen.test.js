@@ -110,7 +110,7 @@ describe('critical_power_capacity_screen', () => {
     test('point 3: [400, 800, 600] blocks carry 2 x 400 = 800 kW under equal shares, not the 1200 kW sum', () => {
       const r = ok({ design_it_load_kw: 1000, topology: 'block_redundant', path_ratings_kw: [400, 800, 600] });
       expect(r.result.usable_kw).toBe(800);
-      expect(r.result.installed_kw).toBe(1800);
+      expect(r.result.installed_usable_kw).toBe(1800);
       expect(r.result.normal_shortfall_kw).toBe(100);
       const w = r.warnings.join(' ');
       expect(w).toMatch(/exceeds usable capacity \(800\.0 kW\): 100\.0 kW not carried/);
@@ -121,7 +121,7 @@ describe('critical_power_capacity_screen', () => {
       // With block 1 out the 400 kW reserve takes one 400 kW share: 3 x min(600, 400) = 1200 kW; the further loss of
       // block 2 leaves 3 x min(600, 400 / 2) = 600 kW.
       const m = ok({ design_it_load_kw: 1200, topology: 'block_redundant', path_ratings_kw: [600, 600, 600, 400], maintenance_mode: true }).result;
-      expect([m.usable_kw, m.installed_kw, m.worst_single_failure.remaining_kw]).toEqual([1200, 1600, 600]);
+      expect([m.usable_kw, m.installed_usable_kw, m.worst_single_failure.remaining_kw]).toEqual([1200, 1600, 600]);
     });
 
     test('point 4: the report labels the shortfall for the evaluated state, not for every unit running', () => {
@@ -136,7 +136,7 @@ describe('critical_power_capacity_screen', () => {
     test('point 5: an empty or blank derating name is refused', () => {
       const args = name => ({ design_it_load_kw: 450, topology: 'N', path_ratings_kw: [500], derating_factors: [{ name, factor: 0.8 }] });
       expect(run(args('')).content[0].text).toMatch(/derating_factors\.0\.name: must have at least 1 character/);
-      expect(run(args('  ')).content[0].text).toMatch(/derating_factors\.0\.name: must match the pattern/);
+      expect(run(args('  ')).content[0].text).toMatch(/derating_factors: each name needs a visible character/);
       expect(run(args('a')).isError).toBe(false);
     });
 

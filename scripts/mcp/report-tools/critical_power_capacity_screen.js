@@ -11,7 +11,7 @@ module.exports = {
     derating_product: ['Product of derating factors', 'f_d', '—'],
     usable_kw_per_path: ['Usable rating of each path', 'P_u', 'kW'],
     usable_kw: ['Largest load carried in the evaluated state', 'P_usable', 'kW'],
-    installed_kw: ['Sum of the in-service usable ratings', 'P_inst', 'kW'],
+    installed_usable_kw: ['Sum of the in-service usable ratings', 'P_u,sum', 'kW'],
     path_load_kw: ['Load on each path', 'P_load', 'kW'],
     normal_shortfall_kw: ['Load not carried in the evaluated state, before any failure', 'ΔP_0', 'kW'],
     maintenance_unit: ['Unit out for maintenance', 'out', '—'],

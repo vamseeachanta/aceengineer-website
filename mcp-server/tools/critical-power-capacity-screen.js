@@ -45,7 +45,7 @@ const inputSchema = {
       items: {
         type: 'object', additionalProperties: false, required: ['name', 'factor'],
         properties: {
-          name: { type: 'string', minLength: 1, maxLength: 40, pattern: '\\S', description: 'For example ambient, altitude, continuous_load' },
+          name: { type: 'string', minLength: 1, maxLength: 40, description: 'For example ambient, altitude, continuous_load' },
           factor: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Factor in (0, 1] on every rating [-]' },
         },
       },
@@ -70,6 +70,8 @@ function crossCheck(a) {
   if (a.maintenance_mode && n < 2) return 'maintenance_mode: needs at least two paths, modules or blocks';
   const names = (a.derating_factors ?? []).map(d => d.name);
   if (new Set(names).size !== names.length) return 'derating_factors: each name once';
+  // The validator enforces minLength 1; a name of spaces only names nothing either.
+  if (names.some(x => !x.trim())) return 'derating_factors: each name needs a visible character, for example ambient';
   return null;
 }
 
@@ -265,7 +267,7 @@ function compute(a) {
       derating_product: factor,
       usable_kw_per_path: usable,
       usable_kw: usableKw,
-      installed_kw: installedKw,
+      installed_usable_kw: installedKw,
       path_load_kw: loads,
       utilisation: util,
       normal_shortfall_kw: normalShort,

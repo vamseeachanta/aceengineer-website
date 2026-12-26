@@ -1,6 +1,6 @@
 {
  "tool": "critical_power_capacity_screen",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 9f3da726 power.datacenter.critical_power_capacity.critical_power_capacity_screen (scripts/mcp-parity/adapters/critical_power_capacity_screen.py, 9 cases, no difference). Independent check: the capacity arithmetic written by hand in tests/js/mcp-tool-critical-power-capacity-screen.test.js. Case 1: 4 x 500 kW x 0.95 = 1900 kW usable; one module lost leaves 1425 kW against 1350 kW, no shortfall. Follow-up to #610 (after-merge read), by hand: installed_kw is the sum of the in-service usable ratings (4 x 475 = 1900, 2 x 900 = 1800, 4 x 600 = 2400, 600 + 600 + 400 = 1600, 465.6 + 465.6 + 388 = 1319.2 kW). Block redundant with block 1 out: usable 3 x min(600, 400 / 1) = 1200 kW (was the sum 1600), and after the further loss of block 2 3 x min(600, 400 / 2) = 600 kW (was 1000); these two differ from digitalmodel by design (digitalmodel#8735).",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 9f3da726 power.datacenter.critical_power_capacity.critical_power_capacity_screen (scripts/mcp-parity/adapters/critical_power_capacity_screen.py, 9 cases, no difference). Independent check: the capacity arithmetic written by hand in tests/js/mcp-tool-critical-power-capacity-screen.test.js. Case 1: 4 x 500 kW x 0.95 = 1900 kW usable; one module lost leaves 1425 kW against 1350 kW, no shortfall. Follow-up to #610 (after-merge read), by hand: installed_usable_kw is the sum of the in-service usable ratings (4 x 475 = 1900, 2 x 900 = 1800, 4 x 600 = 2400, 600 + 600 + 400 = 1600, 465.6 + 465.6 + 388 = 1319.2 kW). Block redundant with block 1 out: usable 3 x min(600, 400 / 1) = 1200 kW (was the sum 1600), and after the further loss of block 2 3 x min(600, 400 / 2) = 600 kW (was 1000); these two differ from digitalmodel by design (digitalmodel#8735).",
  "cases": [
   {
    "label": "Synthetic 1350 kW hall on four 500 kW UPS modules, N+1, 0.95 ambient derating (the tool example)",
@@ -32,7 +32,7 @@
       475
      ],
      "usable_kw": 1900,
-     "installed_kw": 1900,
+     "installed_usable_kw": 1900,
      "path_load_kw": [
       337.5,
       337.5,
@@ -88,7 +88,7 @@
       900
      ],
      "usable_kw": 900,
-     "installed_kw": 1800,
+     "installed_usable_kw": 1800,
      "path_load_kw": [
       500,
       500
@@ -142,7 +142,7 @@
       600
      ],
      "usable_kw": 1800,
-     "installed_kw": 2400,
+     "installed_usable_kw": 2400,
      "path_load_kw": [
       500,
       500,
@@ -197,7 +197,7 @@
       400
      ],
      "usable_kw": 1200,
-     "installed_kw": 1600,
+     "installed_usable_kw": 1600,
      "path_load_kw": [
       0,
       400,
@@ -267,7 +267,7 @@
       388
      ],
      "usable_kw": 1319.2,
-     "installed_kw": 1319.2,
+     "installed_usable_kw": 1319.2,
      "path_load_kw": [
       0,
       917.6470588235294,

@@ -41,7 +41,7 @@ Result:
     475
   ],
   "usable_kw": 1900,
-  "installed_kw": 1900,
+  "installed_usable_kw": 1900,
   "path_load_kw": [
     337.5,
     337.5,

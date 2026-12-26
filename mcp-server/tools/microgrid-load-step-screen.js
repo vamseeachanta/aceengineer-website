@@ -105,6 +105,21 @@ function stepResponse(h, r, d, tg, p) {
   return { xNadir: Math.min(xN, xss), tNadir: tN, zeta, wn, settling };
 }
 
+// Step, reserve and shortfall in the warning, with the same number of decimals: three, as digitalmodel prints them,
+// or more until the step and the reserve read differently and the shortfall shows three significant figures (#643
+// read: a 0.0004 MW shortfall printed as "shed at least 0.000 MW"; a 0.0014 MW one would print as 0.001 MW, below
+// the minimum it states). A shortfall of 0.1 MW or more keeps three decimals. Beyond 100 decimals the shortest
+// round-trip text, which tells any two doubles apart. Domain: finite step > reserve >= 0, as the schema validates,
+// and shortfall = step - reserve > 0.
+const significant = text => text.replace('.', '').replace(/^0+/, '').length;
+function shortfallText(step, reserve, shortfall) {
+  for (let d = 3; d <= 100; d += 1) {
+    const st = step.toFixed(d); const rs = reserve.toFixed(d); const sh = shortfall.toFixed(d);
+    if (st !== rs && significant(sh) >= 3) return [st, rs, sh];
+  }
+  return [step, reserve, shortfall].map(String);
+}
+
 function compute(a) {
   const h = a.inertia_constant_h_s;
   const r = a.droop_pct / 100.0;
@@ -137,8 +152,9 @@ function compute(a) {
   let shedNadir = 0.0;
   let within = null;
   if (shedReserve > 0) {
-    warnings.push(`step ${step.toFixed(3)} MW exceeds spinning reserve ${reserve.toFixed(3)} MW: shed at least `
-      + `${shedReserve.toFixed(3)} MW; the linear nadir is not valid beyond the reserve`);
+    const [st, rs, sh] = shortfallText(step, reserve, shedReserve);
+    warnings.push(`step ${st} MW exceeds spinning reserve ${rs} MW: shed at least ${sh} MW; `
+      + 'the linear nadir is not valid beyond the reserve');
   }
   if (nadirLimit !== null) {
     if (nadirDev === null) {

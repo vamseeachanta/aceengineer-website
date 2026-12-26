@@ -126,3 +126,88 @@ describe('microgrid_load_step_screen', () => {
     expect(out(CASE).warnings.join(' ')).toMatch(/no frequency or RoCoF limit given/);
   });
 });
+
+// Follow-up to #643 (after-merge read). Report: an unresolved nadir verdict is never drawn as a ratio, and beyond the
+// spinning reserve the nadir is an estimate and the shed a minimum. Warning: the reserve shortfall stays readable.
+describe('microgrid_load_step_screen after the #643 read', () => {
+  const { createHandler } = require('../../mcp-server/server');
+  const { renderReport } = require('../../scripts/mcp-report');
+  const { validate } = require('../../mcp-server/validate');
+  const tool = TOOLS.find(t => t.name === 'microgrid_load_step_screen');
+  const COMMIT = '0123456789abcdef0123456789abcdef01234567';
+  const handle = createHandler({ env: { VERCEL_GIT_COMMIT_SHA: COMMIT } });
+  const reply = args => JSON.parse(handle({ method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool.name, arguments: args } }) }).body).result;
+  const report = args => renderReport(JSON.stringify(reply(args).structuredContent), { local: { commit: COMMIT, sourceDigest: null } });
+  const lead = html => html.match(/<span class="lead">(.+?)<\/span>/)[1];
+  const reserveWarning = args => reply(args).structuredContent.warnings.find(w => w.startsWith('step '));
+
+  // Reviewer case: 10 MW step, 5 MW reserve, nadir limit 59 Hz, RoCoF limit 0.1 Hz/s. The linear nadir deviation is
+  // 0.3895 Hz against 60 - 59 = 1 Hz allowed (ratio 0.3895), but the verdict is null because the reserve falls short.
+  const SHORT = { ...CASE, spinning_reserve_mw: 5, nadir_limit_hz: 59, rocof_limit_hz_per_s: 0.1 };
+
+  test('an unresolved nadir verdict draws no nadir ratio and no "within limit" in the report', () => {
+    expect(reply(SHORT).structuredContent.result.nadir_within_limit).toBeNull();
+    const html = report(SHORT);
+    expect(html).not.toMatch(/Ratio 0\.3895/);
+    // |RoCoF| 0.6 Hz/s against 0.1 Hz/s: ratio 6, still drawn.
+    expect(html).toMatch(/Ratio 6, exceeds limit/);
+    expect(lead(html)).not.toMatch(/nadir deviation to the allowed/);
+  });
+
+  test('beyond the reserve the nadir is a linear estimate and the shed a minimum, not the requirement', () => {
+    const text = lead(report(SHORT));
+    expect(text).toMatch(/linear model is not valid and its nadir estimate is 59\.61 Hz at 1\.209 s/);
+    // RoCoF shed 10 (1 - 0.1 / 0.6) = 8.333 MW governs over the 5 MW reserve shortfall; both are minima here.
+    expect(text).toMatch(/load shed of at least 8\.333 MW; the shed needed to meet the nadir limit is not resolved/);
+    expect(text).not.toMatch(/load shed required/);
+    // 30 MW step, 20 MW reserve, 59.5 Hz: 10 MW is the reserve minimum; the linear model would need 17.16 MW.
+    const big = lead(report({ ...CASE, step_load_mw: 30, nadir_limit_hz: 59.5 }));
+    expect(big).toMatch(/nadir estimate is 58\.83 Hz/);
+    expect(big).toMatch(/load shed of at least 10 MW; the shed needed to meet the nadir limit is not resolved/);
+  });
+
+  test('within the reserve a resolved nadir limit is still drawn and stated', () => {
+    // Example nadir deviation 0.38953 Hz (59.610469 Hz) against 1 Hz: ratio 0.3895; |RoCoF| 0.6 against 1 Hz/s: 0.6.
+    const html = report({ ...CASE, nadir_limit_hz: 59, rocof_limit_hz_per_s: 1 });
+    expect(html).toMatch(/Ratio 0\.3895, within limit/);
+    expect(html).toMatch(/Ratio 0\.6, within limit/);
+    expect(lead(html)).toMatch(/the nadir is 59\.61 Hz at 1\.209 s; .*the nadir deviation to the allowed 1 Hz is ratio 0\.3895 \(inside the limit\); load shed required 0 MW\./);
+  });
+
+  test.each([
+    // step, reserve, expected text (step - reserve by hand)
+    [1.0004, 1, 'step 1.000400 MW exceeds spinning reserve 1.000000 MW: shed at least 0.000400 MW'],
+    [1.0005, 1, 'step 1.000500 MW exceeds spinning reserve 1.000000 MW: shed at least 0.000500 MW'],
+    [1.0014, 1, 'step 1.00140 MW exceeds spinning reserve 1.00000 MW: shed at least 0.00140 MW'],
+    [1.09, 1, 'step 1.0900 MW exceeds spinning reserve 1.0000 MW: shed at least 0.0900 MW'],
+    [1.1, 1, 'step 1.100 MW exceeds spinning reserve 1.000 MW: shed at least 0.100 MW'],
+    [30, 20, 'step 30.000 MW exceeds spinning reserve 20.000 MW: shed at least 10.000 MW'],
+    [1e-200, 0, 'step 1e-200 MW exceeds spinning reserve 0 MW: shed at least 1e-200 MW'],
+  ])('reserve warning for step %p MW and reserve %p MW shows a positive shortfall', (step, reserve, text) => {
+    expect(reserveWarning({ ...CASE, step_load_mw: step, spinning_reserve_mw: reserve })).toBe(
+      `${text}; the linear nadir is not valid beyond the reserve`);
+  });
+
+  test('a step equal to the reserve gives no reserve warning and no shed', () => {
+    expect(reserveWarning({ ...CASE, step_load_mw: 1, spinning_reserve_mw: 1 })).toBeUndefined();
+    expect(reply({ ...CASE, step_load_mw: 1, spinning_reserve_mw: 1 }).structuredContent.result.load_shed_required_mw).toBe(0);
+  });
+
+  // Accepted domain: a JSON object with the five required finite numbers inside the schema bounds, optional finite
+  // numbers likewise, nominal frequency 50 or 60. JSON has no NumPy, timedelta, datetime or complex values; their
+  // usual JSON forms (text, objects, arrays) and booleans, null and malformed text are refused by validate().
+  const fields = Object.keys(tool.inputSchema.properties);
+  const BAD = [true, false, null, '', '1.0004', '1,0004', '2026-12-26', '00:00:01', '1+2j', 'NaN', {}, [], [1],
+    { $date: 0 }, NaN, Infinity, -Infinity];
+  test.each(fields)('%s refuses booleans, null, text, objects, arrays and non-finite numbers', field => {
+    for (const bad of BAD) {
+      expect(validate(tool.inputSchema, { ...SHORT, governor_time_constant_s: 0.5, load_damping_pu: 0,
+        nominal_frequency_hz: 60, [field]: bad })).toMatch(/^Input refused/);
+    }
+    if (tool.inputSchema.required.includes(field)) {
+      const { [field]: _, ...rest } = SHORT;
+      expect(reply(rest).isError).toBe(true);
+    }
+  });
+});

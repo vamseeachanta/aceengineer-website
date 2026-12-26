@@ -1,0 +1,34 @@
+[
+  {
+    "id": "tug_rom31_speed_thrust-1",
+    "question": "A fixed-pitch tug of 30 t bollard pull runs ahead at 25 % of the ROM 3.1-99 Figure 5.05 reference speed. What ahead thrust does the figure give, in percent and in t?",
+    "tools": [
+      "tug_rom31_speed_thrust"
+    ],
+    "recorded": [
+      {
+        "name": "tug_rom31_speed_thrust",
+        "arguments": {
+          "propeller": "fixed_pitch",
+          "speed_fraction": 0.25,
+          "bollard_pull_t": 30
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "tug_rom31_speed_thrust.result.thrust_percent",
+        "value": 92.1,
+        "tolerance": 0.001
+      },
+      {
+        "source": "tug_rom31_speed_thrust.result.thrust_t",
+        "value": 27.713,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "push in push mode|not established"
+    ]
+  }
+]

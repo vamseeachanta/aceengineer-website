@@ -7,7 +7,7 @@ Supply `diameter_m`, `submerged_weight_kn_per_m`, `gamma_submerged_kn_per_m3` an
 - `undrained` needs `su_mudline_kpa` and `su_gradient_kpa_per_m`; the strength is taken at the pipe invert. The form is limited to z <= D/2.
 - `drained` needs `friction_angle_deg` (Vesic Nγ). The form is limited to z <= D.
 
-A weight that needs a deeper embedment is refused as not established. Give `bending_stiffness_knm2` and `lay_tension_kn` together to add the touchdown lay factor k_lay = 0.6 + 0.4 (EI k / T0²)^0.25 with k = Qv/z; the tension must exceed (3 √EI W)^(2/3) and k_lay must be at least 1. Dynamic lay effects are excluded.
+A weight that needs a deeper embedment is refused as not established. Give `bending_stiffness_knm2` and `lay_tension_kn` together to add the touchdown lay factor k_lay = 0.6 + 0.4 (EI k / T0²)^0.25 with k = Qv/z; the tension must exceed (3 √EI W)^(2/3) and k_lay must be at least 1 at the static embedment. Deeper, where k = Qv/z is usually lower, the search takes k_lay as at least 1; at the as-laid root Qv is above W, so this floor never sets the result. Dynamic lay effects are excluded.
 
 Prompt:
 

@@ -4,8 +4,9 @@
 // Port of digitalmodel.geotechnical.pipe_embedment.static_embedment and touchdown_embedment
 // (digitalmodel #7322). Same equations, the same bisection and the same method limits.
 const { RefusedInput, EDITION_NOT_ESTABLISHED } = require('./common');
+const { validate } = require('../validate');
 
-const DIGITALMODEL_REVISION = '017700131f9ae2be8b1a0b13ebb2ed5babbbc68c';
+const DIGITALMODEL_REVISION = '47218ac61c17934bf01ab934391e911e901b3879';
 const NOT_ESTABLISHED = 'not established';
 const SOIL_FIELDS = {
   undrained: ['su_mudline_kpa', 'su_gradient_kpa_per_m'],
@@ -111,34 +112,49 @@ function staticEmbedment(args) {
   return { z, q: qv(z) };
 }
 
-// pipe_embedment.minimum_lay_tension_kn and touchdown_lay_factor.
-function layFactor(ei, k, t0, w) {
-  const tMin = (3 * Math.sqrt(ei) * w) ** (2 / 3);
-  if (t0 <= tMin) throw new RefusedInput(`lay_tension_kn ${t0} kN is not above the minimum ${g4(tMin)} kN for the lay-factor form`);
-  const kLay = 0.6 + 0.4 * ((ei * k) / (t0 * t0)) ** 0.25;
-  if (kLay < 1) throw new RefusedInput(`lay factor ${NOT_ESTABLISHED}: with these lay_tension_kn and bending_stiffness_knm2 the form gives ${g4(kLay)} < 1`);
-  return kLay;
-}
+// pipe_embedment.minimum_lay_tension_kn: lowest T0 for the lay-factor form, (3 sqrt(EI) W)^(2/3).
+const minimumLayTension = (ei, w) => (3 * Math.sqrt(ei) * w) ** (2 / 3);
 
-// pipe_embedment.touchdown_embedment: Qv(z) = k_lay(z) W with k = Qv(z)/z, from the static penetration up.
+// pipe_embedment._lay_factor_form: 0.6 + 0.4 (EI k / T0^2)^0.25, before the k_lay >= 1 limit.
+const layFactorForm = (ei, k, t0) => 0.6 + 0.4 * ((ei * k) / (t0 * t0)) ** 0.25;
+
+// pipe_embedment.touchdown_embedment (digitalmodel #7981): Qv(z) = k_lay(z) W with k = Qv(z)/z, from the static
+// penetration up. The secant stiffness Qv/z, and so the form, usually falls with z (it can rise on clay with a high
+// strength gradient). The form is refused only when it is below 1 at the static embedment; deeper, the search uses
+// max(1, form). Above the static embedment Qv > W, so where the form is below 1 the search goes deeper: the floor
+// never sets the result, and the root has k_lay = Qv/W > 1.
+// Accepted domain: arguments that pass validate(inputSchema) (checked in compute): finite JSON numbers within the
+// schema bounds, EI and T0 both given, staticZ the static embedment in (0, zMax].
 function touchdownEmbedment(args, staticZ) {
   const d = args.diameter_m;
   const w = args.submerged_weight_kn_per_m;
   const ei = args.bending_stiffness_knm2;
   const t0 = args.lay_tension_kn;
   const { qv, zMax } = resistance(args);
-  const kLay = z => layFactor(ei, qv(z) / z, t0, w);
-  kLay(staticZ);
+  const tMin = minimumLayTension(ei, w);
+  if (t0 <= tMin) throw new RefusedInput(`lay_tension_kn ${t0} kN is not above the minimum ${g4(tMin)} kN for the lay-factor form`);
+  const kStatic = layFactorForm(ei, qv(staticZ) / staticZ, t0);
+  if (kStatic < 1) {
+    throw new RefusedInput(`lay factor ${NOT_ESTABLISHED}: with these lay_tension_kn and bending_stiffness_knm2 the form gives `
+      + `${g4(kStatic)} < 1 at the static embedment z = ${String(Number(staticZ.toPrecision(6)))} m`);
+  }
+  const kLay = z => Math.max(1, layFactorForm(ei, qv(z) / z, t0));
   if (qv(zMax) < kLay(zMax) * w) {
     throw new RefusedInput(`as-laid embedment ${NOT_ESTABLISHED}: k_lay times submerged_weight_kn_per_m exceeds the resistance at the method limit `
       + `z = ${zMax} m; a higher lay_tension_kn lowers k_lay`);
   }
   const z = bisect(staticZ, zMax, mid => qv(mid) < kLay(mid) * w, d);
   const q = qv(z);
-  return { z, q, layFactor: q / w, tMin: (3 * Math.sqrt(ei) * w) ** (2 / 3) };
+  return { z, q, layFactor: q / w, tMin };
 }
 
+// Accepted domain: a JSON object that passes validate(inputSchema), the check the server runs first; it is repeated
+// here for a direct caller. JSON carries no NaN, infinity, NumPy, datetime, timedelta, complex or masked values; the
+// schema refuses booleans, null, text (dates, times and "NaN" included), objects and lists in every field, and
+// crossCheck refuses a missing or foreign soil field and a lone EI or T0.
 function compute(args) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) throw new RefusedInput(invalid.replace(/^Input refused\. /, ''));
   const problem = crossCheck(args);
   if (problem) throw new RefusedInput(problem);
   const d = args.diameter_m;
@@ -187,7 +203,7 @@ function compute(args) {
     ],
     validity_range: [
       'Undrained form to z <= D/2 and drained form to z <= D. A weight that needs a deeper embedment is refused as not established.',
-      'The lay-factor form applies above the minimum lay tension and for k_lay >= 1; outside it the result is refused.',
+      'The lay-factor form applies above the minimum lay tension and for k_lay >= 1 at the static embedment; outside it the result is refused.',
       'The result is a screen and approves no design. No pass or fail is given; the edition and clause of DNV-RP-F114 are not established.',
     ],
     warnings: [],

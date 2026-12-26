@@ -1,6 +1,6 @@
 {
  "tool": "pipe_embedment",
- "review_basis": "Generated 2026-12-25 from digitalmodel main 017700131f9ae2be8b1a0b13ebb2ed5babbbc68c: geotechnical.pipe_embedment.static_embedment and touchdown_embedment through scripts/mcp-parity/adapters/pipe_embedment.py. Every result value is the Python value (the tool agrees within 6e-16 relative on every value of the parity cases); warnings and references are tool text. Independent check (digitalmodel tests/geotechnical/test_pipe_embedment_7322.py and test_pipe_touchdown_7322.py, groundhog 0.15.0 with scipy brentq roots): soft clay D 0.5 m, W 2 kN/m, su 1 + 1.5 z kPa, 6 kN/m3: static z = 0.0567327 m (z/D 0.113465); with EI 30,000 kN m2 and T0 200 kN: as laid z = 0.1223949 m, k_lay = 1.416478, Qv = 2.832956 kN/m; minimum lay tension (3 x sqrt(30000) x 2)^(2/3) = 102.599 kN. Drained sand D 0.5 m, W 15 kN/m, phi 35 deg, 10 kN/m3: z = 0.0334720 m. The other two cases are invented inputs checked by parity only. The DNV-RP-F114 edition and clause are not established.",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main 017700131f9ae2be8b1a0b13ebb2ed5babbbc68c; the T0 900 kN case from digitalmodel main 47218ac61c17934bf01ab934391e911e901b3879 (has #7981, 29e665e44), where the other cases are unchanged: geotechnical.pipe_embedment.static_embedment and touchdown_embedment through scripts/mcp-parity/adapters/pipe_embedment.py. Every result value is the Python value (the tool agrees within 6e-16 relative on every value of the parity cases); warnings and references are tool text. Independent check (digitalmodel tests/geotechnical/test_pipe_embedment_7322.py and test_pipe_touchdown_7322.py, groundhog 0.15.0 with scipy brentq roots): soft clay D 0.5 m, W 2 kN/m, su 1 + 1.5 z kPa, 6 kN/m3: static z = 0.0567327 m (z/D 0.113465); with EI 30,000 kN m2 and T0 200 kN: as laid z = 0.1223949 m, k_lay = 1.416478, Qv = 2.832956 kN/m; minimum lay tension (3 x sqrt(30000) x 2)^(2/3) = 102.599 kN. With T0 900 kN (k_lay form 1.0276 at the static embedment, below 1 at D/2 above T0 = sqrt(30000 x 4.35227 / 0.25) = 722.68 kN): as laid z = 0.0602051 m, k_lay = 1.023758, from an own transcription (acos segment form, scipy brentq), not from the tool. Drained sand D 0.5 m, W 15 kN/m, phi 35 deg, 10 kN/m3: z = 0.0334720 m. The other two cases are invented inputs checked by parity only. The DNV-RP-F114 edition and clause are not established.",
  "cases": [
   {
    "tool": "pipe_embedment",
@@ -24,6 +24,36 @@
      "as_laid_z_over_d": 0.24478982432543295,
      "as_laid_resistance_kn_per_m": 2.8329557192731074,
      "lay_factor": 1.4164778596365537,
+     "minimum_lay_tension_kn": 102.5985568006018
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F114 (Pipe-soil interaction for submarine pipelines), penetration resistance and touchdown lay factor, equations as implemented in groundhog 0.15.0 pipelinescables.stability.penetration and read by digitalmodel"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_embedment",
+   "label": "soft clay with touchdown at T0 900 kN: k_lay >= 1 at the static embedment but < 1 at D/2 (digitalmodel #7981 window)",
+   "arguments": {
+    "diameter_m": 0.5,
+    "submerged_weight_kn_per_m": 2,
+    "gamma_submerged_kn_per_m3": 6,
+    "drainage": "undrained",
+    "su_mudline_kpa": 1,
+    "su_gradient_kpa_per_m": 1.5,
+    "bending_stiffness_knm2": 30000,
+    "lay_tension_kn": 900
+   },
+   "outcome": {
+    "result": {
+     "static_embedment_m": 0.05673272689978148,
+     "static_z_over_d": 0.11346545379956297,
+     "static_resistance_kn_per_m": 2.0000000000005014,
+     "as_laid_embedment_m": 0.06020509906170031,
+     "as_laid_z_over_d": 0.12041019812340062,
+     "as_laid_resistance_kn_per_m": 2.0475152322611865,
+     "lay_factor": 1.0237576161305932,
      "minimum_lay_tension_kn": 102.5985568006018
     },
     "warnings": [],

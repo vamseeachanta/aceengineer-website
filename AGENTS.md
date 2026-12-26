@@ -2,6 +2,15 @@
 
 ## Objective
 
+The Deckhand MCP and the site. Every tool returns inputs, method, code spread, warnings and sources; the user's AI writes the report. Life-cycle tool #543, 50-call counter #544.
+
+- Serves: More useful MCP tools; Every tool proven right; Reach
+- Measure: Live tools; merged-to-live time; calls per user (from January).
+- Ecosystem objective: watch real-world work, help with the Deckhand MCP, reach people, do the work, offer paid support, and improve every cycle.
+- Seamless rule: each repository states what it hands to the next layer and one measure. Work that moves neither this repository's measure nor an ecosystem objective's measure waits.
+
+## This repository
+
 - This repo is the public site https://aceengineer.com and the read-only AceEngineer MCP server (`api/mcp.js`, `mcp-server/`, `plugins/aceengineer/`).
 - It serves engineers and their AI agents who need offshore and pipeline calculations with a stated method, code clause and validity range.
 - The engineering reaches people as MCP tools at `https://www.aceengineer.com/api/mcp` (install: `docs/mcp/INSTALL.md`; exposure stages: `docs/mcp/EXPOSURE.md`) and as site pages. Vercel builds `main`, so a merge is a release.

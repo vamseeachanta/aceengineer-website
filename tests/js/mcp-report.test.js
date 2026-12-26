@@ -193,7 +193,8 @@ test('every schema and recorded calculation has names and units, including optio
       named(key);
       if (!value || typeof value !== 'object') continue;
       if (Array.isArray(value)) {
-        for (const item of value) if (item && typeof item === 'object') fields(item);
+        // A nested array of numbers (a matrix or a list of coordinates) is a value, not a record of named fields.
+        for (const item of value) if (item && typeof item === 'object' && !Array.isArray(item)) fields(item);
       } else fields(value);
     }
   }

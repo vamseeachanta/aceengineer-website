@@ -1,6 +1,6 @@
 {
  "tool": "pile_axial_capacity_sand_cpt",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main adc01c81 geotechnical.pile_axial_cpt.unified_axial_capacity (scripts/mcp-parity/adapters/pile_axial_capacity_sand_cpt.py, 8 cases, largest relative difference 4.0e-16). Independent check: Lehane et al. (2020) Tables 4 and 5 written by hand in tests/js/mcp-tool-pile-axial-capacity-sand-cpt.test.js. Case 2: closed-form shaft pi D tan 29 [qc/44 (D + D((L/D)^0.6 - 1)/0.6) + 0.1 qc^0.67 10^0.33 (dCPT/D) L^1.33/1.33] = 3973.54 kN, the tool 3973.59 kN on a 0.1 m grid; base 0.5 x 10000 x pi / 4 = 3926.99 kN.",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main e7bf7cd1 geotechnical.pile_axial_cpt.unified_axial_capacity (scripts/mcp-parity/adapters/pile_axial_capacity_sand_cpt.py, 8 cases, largest relative difference 4.0e-16). Independent check: Lehane et al. (2020) Tables 4 and 5 written by hand in tests/js/mcp-tool-pile-axial-capacity-sand-cpt.test.js. Case 2: closed-form shaft pi D tan 29 [qc/44 (D + D((L/D)^0.6 - 1)/0.6) + 0.1 qc^0.67 10^0.33 (dCPT/D) L^1.33/1.33] = 3973.54 kN, the tool 3973.59 kN on a 0.1 m grid; base 0.5 x 10000 x pi / 4 = 3926.99 kN.",
  "cases": [
   {
    "label": "Synthetic uniform sand on a 1 m grid, qc 10 MPa, closed-ended 1 m pile at 20 m (the tool example)",

@@ -2,7 +2,7 @@
  "tool": "pile_axial_capacity_sand_cpt",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "adc01c816c61394cf2a332fd133c1774527fc32f",
+  "commit": "e7bf7cd1c2c9864418e4310a2e88526a415279e8",
   "commit_is_origin_main": true,
   "generated": "2026-12-26",
   "python": "3.12.3"

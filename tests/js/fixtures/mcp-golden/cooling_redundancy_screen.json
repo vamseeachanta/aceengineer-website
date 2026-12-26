@@ -1,0 +1,718 @@
+{
+ "tool": "cooling_redundancy_screen",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main c2f9e647 thermal.cooling_redundancy.cooling_redundancy_screen (scripts/mcp-parity/adapters/cooling_redundancy_screen.py, 5 cases, 426 values, no difference). Independent check: the binomial k-out-of-n and 2N forms written by hand in tests/js/mcp-tool-cooling-redundancy-screen.test.js. Case 1: A = 990/(990 + 10) = 0.99, 2-of-3 availability 3A^2 - 2A^3 = 0.999702, downtime 2.61048 h per year.",
+ "cases": [
+  {
+   "label": "Synthetic 2 MW hall on 1 MW chillers, N+1, A = 0.99 per unit, looped header (the tool example)",
+   "arguments": {
+    "it_load_kw": 2000,
+    "subsystems": [
+     {
+      "name": "chillers",
+      "unit_capacity_kw": 1000,
+      "configuration": "N+1",
+      "mtbf_h": 990,
+      "mttr_h": 10
+     }
+    ],
+    "header": "looped"
+   },
+   "outcome": {
+    "result": {
+     "it_load_kw": 2000,
+     "header": "looped",
+     "subsystems": [
+      {
+       "configuration": "N+1",
+       "units_installed": 3,
+       "units_required": 2,
+       "trains": 1,
+       "installed_capacity_kw": 3000,
+       "spare_capacity_kw": 1000,
+       "unit_availability": 0.99,
+       "availability": 0.9997020000000001,
+       "downtime_h_per_yr": 2.6104799999992068,
+       "failures_per_yr": 0.5203440000000005,
+       "concurrently_maintainable": true,
+       "name": "chillers",
+       "comparison": [
+        {
+         "configuration": "N",
+         "units_installed": 2,
+         "units_required": 2,
+         "trains": 1,
+         "installed_capacity_kw": 2000,
+         "spare_capacity_kw": 0,
+         "unit_availability": 0.99,
+         "availability": 0.9801,
+         "downtime_h_per_yr": 174.32400000000024,
+         "failures_per_yr": 17.3448,
+         "concurrently_maintainable": false
+        },
+        {
+         "configuration": "N+1",
+         "units_installed": 3,
+         "units_required": 2,
+         "trains": 1,
+         "installed_capacity_kw": 3000,
+         "spare_capacity_kw": 1000,
+         "unit_availability": 0.99,
+         "availability": 0.9997020000000001,
+         "downtime_h_per_yr": 2.6104799999992068,
+         "failures_per_yr": 0.5203440000000005,
+         "concurrently_maintainable": true
+        },
+        {
+         "configuration": "N+2",
+         "units_installed": 4,
+         "units_required": 2,
+         "trains": 1,
+         "installed_capacity_kw": 4000,
+         "spare_capacity_kw": 2000,
+         "unit_availability": 0.99,
+         "availability": 0.9999960299999999,
+         "downtime_h_per_yr": 0.03477720000065965,
+         "failures_per_yr": 0.010406880000000018,
+         "concurrently_maintainable": true
+        },
+        {
+         "configuration": "2N",
+         "units_installed": 4,
+         "units_required": 2,
+         "trains": 2,
+         "installed_capacity_kw": 4000,
+         "spare_capacity_kw": 0,
+         "unit_availability": 0.99,
+         "availability": 0.99960399,
+         "downtime_h_per_yr": 3.469047600000019,
+         "failures_per_yr": null,
+         "concurrently_maintainable": true
+        }
+       ]
+      }
+     ],
+     "header_availability": null,
+     "availability": 0.9997020000000001,
+     "downtime_h_per_yr": 2.6104799999992068,
+     "single_points_of_failure": [],
+     "concurrently_maintainable": true
+    },
+    "warnings": [
+     "header availability not established (no header MTBF and MTTR); header omitted from the product",
+     "looped header assumed to have isolation valves for each segment; valves not checked",
+     "common-cause failures, controls, power supply and shared repair crews are not modelled; the true availability is lower"
+    ],
+    "references": [
+     "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",
+     "Steady-state unit availability A = MTBF / (MTBF + MTTR), exponential failure and repair, independent repair per unit",
+     "Failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+    ]
+   }
+  },
+  {
+   "label": "Chillers 2N, pumps N+1 and CDUs as 5-of-6, single header with its own MTBF and MTTR",
+   "arguments": {
+    "it_load_kw": 4800,
+    "subsystems": [
+     {
+      "name": "chillers",
+      "unit_capacity_kw": 1600,
+      "configuration": "2N",
+      "mtbf_h": 4380,
+      "mttr_h": 24
+     },
+     {
+      "name": "pumps",
+      "unit_capacity_kw": 2400,
+      "configuration": "N+1",
+      "mtbf_h": 20000,
+      "mttr_h": 8
+     },
+     {
+      "name": "CDUs",
+      "unit_capacity_kw": 1000,
+      "configuration": "k_of_n",
+      "n_units": 6,
+      "k_units": 5,
+      "mtbf_h": 50000,
+      "mttr_h": 12
+     }
+    ],
+    "header": "single",
+    "header_mtbf_h": 200000,
+    "header_mttr_h": 48
+   },
+   "outcome": {
+    "result": {
+     "it_load_kw": 4800,
+     "header": "single",
+     "subsystems": [
+      {
+       "configuration": "2N",
+       "units_installed": 6,
+       "units_required": 3,
+       "trains": 2,
+       "installed_capacity_kw": 9600,
+       "spare_capacity_kw": 0,
+       "unit_availability": 0.9945504087193461,
+       "availability": 0.9997356175528083,
+       "downtime_h_per_yr": 2.3159902373996033,
+       "failures_per_yr": null,
+       "concurrently_maintainable": true,
+       "name": "chillers",
+       "comparison": [
+        {
+         "configuration": "N",
+         "units_installed": 3,
+         "units_required": 3,
+         "trains": 1,
+         "installed_capacity_kw": 4800,
+         "spare_capacity_kw": 0,
+         "unit_availability": 0.9945504087193461,
+         "availability": 0.983740158451209,
+         "downtime_h_per_yr": 142.43621196740924,
+         "failures_per_yr": 5.902440950707254,
+         "concurrently_maintainable": false
+        },
+        {
+         "configuration": "N+1",
+         "units_installed": 4,
+         "units_required": 3,
+         "trains": 1,
+         "installed_capacity_kw": 6400,
+         "spare_capacity_kw": 1600,
+         "unit_availability": 0.9945504087193461,
+         "availability": 0.9998231038209834,
+         "downtime_h_per_yr": 1.5496105281855632,
+         "failures_per_yr": 0.12866356295819556,
+         "concurrently_maintainable": true
+        },
+        {
+         "configuration": "N+2",
+         "units_installed": 5,
+         "units_required": 3,
+         "trains": 1,
+         "installed_capacity_kw": 8000,
+         "spare_capacity_kw": 3200,
+         "unit_availability": 0.9945504087193461,
+         "availability": 0.9999983947786921,
+         "downtime_h_per_yr": 0.014061738656998557,
+         "failures_per_yr": 0.0017529095770871233,
+         "concurrently_maintainable": true
+        },
+        {
+         "configuration": "2N",
+         "units_installed": 6,
+         "units_required": 3,
+         "trains": 2,
+         "installed_capacity_kw": 9600,
+         "spare_capacity_kw": 0,
+         "unit_availability": 0.9945504087193461,
+         "availability": 0.9997356175528083,
+         "downtime_h_per_yr": 2.3159902373996033,
+         "failures_per_yr": null,
+         "concurrently_maintainable": true
+        }
+       ]
+      },
+      {
+       "configuration": "N+1",
+       "units_installed": 3,
+       "units_required": 2,
+       "trains": 1,
+       "installed_capacity_kw": 7200,
+       "spare_capacity_kw": 2400,
+       "unit_availability": 0.9996001599360256,
+       "availability": 0.9999995205116162,
+       "downtime_h_per_yr": 0.004200318241873724,
+       "failures_per_yr": 0.001049939568479665,
+       "concurrently_maintainable": true,
+       "name": "pumps",
+       "comparison": [
+        {
+         "configuration": "N",
+         "units_installed": 2,
+         "units_required": 2,
+         "trains": 1,
+         "installed_capacity_kw": 4800,
+         "spare_capacity_kw": 0,
+         "unit_availability": 0.9996001599360256,
+         "availability": 0.999200479744128,
+         "downtime_h_per_yr": 7.0037974414391035,
+         "failures_per_yr": 0.8752996202558561,
+         "concurrently_maintainable": false
+        },
+        {
+         "configuration": "N+1",
+         "units_installed": 3,
+         "units_required": 2,
+         "trains": 1,
+         "installed_capacity_kw": 7200,
+         "spare_capacity_kw": 2400,
+         "unit_availability": 0.9996001599360256,
+         "availability": 0.9999995205116162,
+         "downtime_h_per_yr": 0.004200318241873724,
+         "failures_per_yr": 0.001049939568479665,
+         "concurrently_maintainable": true
+        },
+        {
+         "configuration": "N+2",
+         "units_installed": 4,
+         "units_required": 2,
+         "trains": 1,
+         "installed_capacity_kw": 9600,
+         "spare_capacity_kw": 4800,
+         "unit_availability": 0.9996001599360256,
+         "availability": 0.9999999997443837,
+         "downtime_h_per_yr": 0.000002239198839681933,
+         "failures_per_yr": 8.396158084603715e-7,
+         "concurrently_maintainable": true
+        },
+        {
+         "configuration": "2N",
+         "units_installed": 4,
+         "units_required": 2,
+         "trains": 2,
+         "installed_capacity_kw": 9600,
+         "spare_capacity_kw": 0,
+         "unit_availability": 0.9996001599360256,
+         "availability": 0.9999993607673604,
+         "downtime_h_per_yr": 0.005599677922885071,
+         "failures_per_yr": null,
+         "concurrently_maintainable": true
+        }
+       ]
+      },
+      {
+       "configuration": "5-of-6",
+       "units_installed": 6,
+       "units_required": 5,
+       "trains": 1,
+       "installed_capacity_kw": 6000,
+       "spare_capacity_kw": 1200,
+       "unit_availability": 0.9997600575861794,
+       "availability": 0.9999991369669836,
+       "downtime_h_per_yr": 0.007560169223532753,
+       "failures_per_yr": 0.0012596250512615758,
+       "concurrently_maintainable": true,
+       "name": "CDUs",
+       "comparison": [
+        {
+         "configuration": "N",
+         "units_installed": 5,
+         "units_required": 5,
+         "trains": 1,
+         "installed_capacity_kw": 5000,
+         "spare_capacity_kw": 200,
+         "unit_availability": 0.9997600575861794,
+         "availability": 0.9988008635163924,
+         "downtime_h_per_yr": 10.50443559640247,
+         "failures_per_yr": 0.8749495564403598,
+         "concurrently_maintainable": false
+        },
+        {
+         "configuration": "N+1",
+         "units_installed": 6,
+         "units_required": 5,
+         "trains": 1,
+         "installed_capacity_kw": 6000,
+         "spare_capacity_kw": 1200,
+         "unit_availability": 0.9997600575861794,
+         "availability": 0.9999991369669836,
+         "downtime_h_per_yr": 0.007560169223532753,
+         "failures_per_yr": 0.0012596250512615758,
+         "concurrently_maintainable": true
+        },
+        {
+         "configuration": "N+2",
+         "units_installed": 7,
+         "units_required": 5,
+         "trains": 1,
+         "installed_capacity_kw": 7000,
+         "spare_capacity_kw": 2200,
+         "unit_availability": 0.9997600575861794,
+         "availability": 0.999999999516856,
+         "downtime_h_per_yr": 0.000004232341170862242,
+         "failures_per_yr": 0.000001057831163580263,
+         "concurrently_maintainable": true
+        },
+        {
+         "configuration": "2N",
+         "units_installed": 10,
+         "units_required": 5,
+         "trains": 2,
+         "installed_capacity_kw": 10000,
+         "spare_capacity_kw": 200,
+         "unit_availability": 0.9997600575861794,
+         "availability": 0.9999985620716937,
+         "downtime_h_per_yr": 0.01259625196330827,
+         "failures_per_yr": null,
+         "concurrently_maintainable": true
+        }
+       ]
+      }
+     ],
+     "header_availability": 0.9997600575861794,
+     "availability": 0.9994943967315453,
+     "downtime_h_per_yr": 4.4290846316633825,
+     "single_points_of_failure": [
+      "header: single distribution header (no alternate path)"
+     ],
+     "concurrently_maintainable": false
+    },
+    "warnings": [
+     "common-cause failures, controls, power supply and shared repair crews are not modelled; the true availability is lower"
+    ],
+    "references": [
+     "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",
+     "Steady-state unit availability A = MTBF / (MTBF + MTTR), exponential failure and repair, independent repair per unit",
+     "Failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+    ]
+   }
+  },
+  {
+   "label": "No failure data: units, capacity and maintainability only, availability not established",
+   "arguments": {
+    "it_load_kw": 1500,
+    "subsystems": [
+     {
+      "name": "dry coolers",
+      "unit_capacity_kw": 400,
+      "configuration": "N"
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "it_load_kw": 1500,
+     "header": "single",
+     "subsystems": [
+      {
+       "configuration": "N",
+       "units_installed": 4,
+       "units_required": 4,
+       "trains": 1,
+       "installed_capacity_kw": 1600,
+       "spare_capacity_kw": 100,
+       "unit_availability": null,
+       "availability": null,
+       "downtime_h_per_yr": null,
+       "failures_per_yr": null,
+       "concurrently_maintainable": false,
+       "name": "dry coolers",
+       "comparison": [
+        {
+         "configuration": "N",
+         "units_installed": 4,
+         "units_required": 4,
+         "trains": 1,
+         "installed_capacity_kw": 1600,
+         "spare_capacity_kw": 100,
+         "unit_availability": null,
+         "availability": null,
+         "downtime_h_per_yr": null,
+         "failures_per_yr": null,
+         "concurrently_maintainable": false
+        },
+        {
+         "configuration": "N+1",
+         "units_installed": 5,
+         "units_required": 4,
+         "trains": 1,
+         "installed_capacity_kw": 2000,
+         "spare_capacity_kw": 500,
+         "unit_availability": null,
+         "availability": null,
+         "downtime_h_per_yr": null,
+         "failures_per_yr": null,
+         "concurrently_maintainable": true
+        },
+        {
+         "configuration": "N+2",
+         "units_installed": 6,
+         "units_required": 4,
+         "trains": 1,
+         "installed_capacity_kw": 2400,
+         "spare_capacity_kw": 900,
+         "unit_availability": null,
+         "availability": null,
+         "downtime_h_per_yr": null,
+         "failures_per_yr": null,
+         "concurrently_maintainable": true
+        },
+        {
+         "configuration": "2N",
+         "units_installed": 8,
+         "units_required": 4,
+         "trains": 2,
+         "installed_capacity_kw": 3200,
+         "spare_capacity_kw": 100,
+         "unit_availability": null,
+         "availability": null,
+         "downtime_h_per_yr": null,
+         "failures_per_yr": null,
+         "concurrently_maintainable": true
+        }
+       ]
+      }
+     ],
+     "header_availability": null,
+     "availability": null,
+     "downtime_h_per_yr": null,
+     "single_points_of_failure": [
+      "dry coolers: no redundant unit (configuration N)",
+      "header: single distribution header (no alternate path)"
+     ],
+     "concurrently_maintainable": false
+    },
+    "warnings": [
+     "dry coolers: availability not established; MTBF and MTTR not given (failure-rate data are not held here)",
+     "dry coolers: a unit cannot be taken out for maintenance without loss of cooling",
+     "header availability not established (no header MTBF and MTTR); header omitted from the product",
+     "common-cause failures, controls, power supply and shared repair crews are not modelled; the true availability is lower"
+    ],
+    "references": [
+     "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",
+     "Steady-state unit availability A = MTBF / (MTBF + MTTR), exponential failure and repair, independent repair per unit",
+     "Failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+    ]
+   }
+  },
+  {
+   "label": "Distributed redundancy 4-of-n with k defaulted to N, looped header with MTBF and MTTR",
+   "arguments": {
+    "it_load_kw": 3500,
+    "subsystems": [
+     {
+      "name": "chillers",
+      "unit_capacity_kw": 1000,
+      "configuration": "k_of_n",
+      "n_units": 6,
+      "mtbf_h": 8000,
+      "mttr_h": 72
+     }
+    ],
+    "header": "looped",
+    "header_mtbf_h": 100000,
+    "header_mttr_h": 24
+   },
+   "outcome": {
+    "result": {
+     "it_load_kw": 3500,
+     "header": "looped",
+     "subsystems": [
+      {
+       "configuration": "N-of-6",
+       "units_installed": 6,
+       "units_required": 4,
+       "trains": 1,
+       "installed_capacity_kw": 6000,
+       "spare_capacity_kw": 2500,
+       "unit_availability": 0.9910802775024777,
+       "availability": 0.9999860895024839,
+       "downtime_h_per_yr": 0.1218559582409462,
+       "failures_per_yr": 0.005043167480092045,
+       "concurrently_maintainable": true,
+       "name": "chillers",
+       "comparison": [
+        {
+         "configuration": "N",
+         "units_installed": 4,
+         "units_required": 4,
+         "trains": 1,
+         "installed_capacity_kw": 4000,
+         "spare_capacity_kw": 500,
+         "unit_availability": 0.9910802775024777,
+         "availability": 0.9647956463723303,
+         "downtime_h_per_yr": 308.3901377783867,
+         "failures_per_yr": 4.225804931110806,
+         "concurrently_maintainable": false
+        },
+        {
+         "configuration": "N+1",
+         "units_installed": 5,
+         "units_required": 4,
+         "trains": 1,
+         "installed_capacity_kw": 5000,
+         "spare_capacity_kw": 1500,
+         "unit_availability": 0.9910802775024777,
+         "availability": 0.9992184841021655,
+         "downtime_h_per_yr": 6.846079265030078,
+         "failures_per_yr": 0.18846503657084793,
+         "concurrently_maintainable": true
+        },
+        {
+         "configuration": "N+2",
+         "units_installed": 6,
+         "units_required": 4,
+         "trains": 1,
+         "installed_capacity_kw": 6000,
+         "spare_capacity_kw": 2500,
+         "unit_availability": 0.9910802775024777,
+         "availability": 0.9999860895024839,
+         "downtime_h_per_yr": 0.1218559582409462,
+         "failures_per_yr": 0.005043167480092045,
+         "concurrently_maintainable": true
+        },
+        {
+         "configuration": "2N",
+         "units_installed": 8,
+         "units_required": 4,
+         "trains": 2,
+         "installed_capacity_kw": 8000,
+         "spare_capacity_kw": 500,
+         "unit_availability": 0.9910802775024777,
+         "availability": 0.998760653485658,
+         "downtime_h_per_yr": 10.856675465635814,
+         "failures_per_yr": null,
+         "concurrently_maintainable": true
+        }
+       ]
+      }
+     ],
+     "header_availability": 0.999999942427638,
+     "availability": 0.9999860319309228,
+     "downtime_h_per_yr": 0.12236028511595443,
+     "single_points_of_failure": [],
+     "concurrently_maintainable": true
+    },
+    "warnings": [
+     "looped header modelled as two independent paths (screening assumption)",
+     "looped header assumed to have isolation valves for each segment; valves not checked",
+     "common-cause failures, controls, power supply and shared repair crews are not modelled; the true availability is lower"
+    ],
+    "references": [
+     "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",
+     "Steady-state unit availability A = MTBF / (MTBF + MTTR), exponential failure and repair, independent repair per unit",
+     "Failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+    ]
+   }
+  },
+  {
+   "label": "N+2 towers, high unit availability (downtime near the cancellation limit)",
+   "arguments": {
+    "it_load_kw": 9000,
+    "subsystems": [
+     {
+      "name": "towers",
+      "unit_capacity_kw": 3000,
+      "configuration": "N+2",
+      "mtbf_h": 1000000,
+      "mttr_h": 4
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "it_load_kw": 9000,
+     "header": "single",
+     "subsystems": [
+      {
+       "configuration": "N+2",
+       "units_installed": 5,
+       "units_required": 3,
+       "trains": 1,
+       "installed_capacity_kw": 15000,
+       "spare_capacity_kw": 6000,
+       "unit_availability": 0.999996000016,
+       "availability": 0.9999999999999994,
+       "downtime_h_per_yr": 4.862776847858186e-12,
+       "failures_per_yr": 4.204715904926901e-12,
+       "concurrently_maintainable": true,
+       "name": "towers",
+       "comparison": [
+        {
+         "configuration": "N",
+         "units_installed": 3,
+         "units_required": 3,
+         "trains": 1,
+         "installed_capacity_kw": 9000,
+         "spare_capacity_kw": 0,
+         "unit_availability": 0.999996000016,
+         "availability": 0.9999880000959995,
+         "downtime_h_per_yr": 0.10511915904412028,
+         "failures_per_yr": 0.026279684642522866,
+         "concurrently_maintainable": false
+        },
+        {
+         "configuration": "N+1",
+         "units_installed": 4,
+         "units_required": 3,
+         "trains": 1,
+         "installed_capacity_kw": 12000,
+         "spare_capacity_kw": 3000,
+         "unit_availability": 0.999996000016,
+         "availability": 0.9999999999040012,
+         "downtime_h_per_yr": 8.409491769612032e-7,
+         "failures_per_yr": 4.204732723831642e-7,
+         "concurrently_maintainable": true
+        },
+        {
+         "configuration": "N+2",
+         "units_installed": 5,
+         "units_required": 3,
+         "trains": 1,
+         "installed_capacity_kw": 15000,
+         "spare_capacity_kw": 6000,
+         "unit_availability": 0.999996000016,
+         "availability": 0.9999999999999994,
+         "downtime_h_per_yr": 4.862776847858186e-12,
+         "failures_per_yr": 4.204715904926901e-12,
+         "concurrently_maintainable": true
+        },
+        {
+         "configuration": "2N",
+         "units_installed": 6,
+         "units_required": 3,
+         "trains": 2,
+         "installed_capacity_kw": 18000,
+         "spare_capacity_kw": 0,
+         "unit_availability": 0.999996000016,
+         "availability": 0.9999999998560023,
+         "downtime_h_per_yr": 0.0000012614198752203265,
+         "failures_per_yr": null,
+         "concurrently_maintainable": true
+        }
+       ]
+      }
+     ],
+     "header_availability": null,
+     "availability": 0.9999999999999994,
+     "downtime_h_per_yr": 4.862776847858186e-12,
+     "single_points_of_failure": [
+      "header: single distribution header (no alternate path)"
+     ],
+     "concurrently_maintainable": false
+    },
+    "warnings": [
+     "header availability not established (no header MTBF and MTTR); header omitted from the product",
+     "common-cause failures, controls, power supply and shared repair crews are not modelled; the true availability is lower"
+    ],
+    "references": [
+     "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",
+     "Steady-state unit availability A = MTBF / (MTBF + MTTR), exponential failure and repair, independent repair per unit",
+     "Failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+    ]
+   }
+  },
+  {
+   "label": "k_of_n with 1 of 3 units where the 2 MW load needs 2: refused",
+   "arguments": {
+    "it_load_kw": 2000,
+    "subsystems": [
+     {
+      "name": "chillers",
+      "unit_capacity_kw": 1000,
+      "configuration": "k_of_n",
+      "n_units": 3,
+      "k_units": 1,
+      "mtbf_h": 990,
+      "mttr_h": 10
+     }
+    ],
+    "header": "looped"
+   },
+   "refused": "Input refused. subsystems.0.k_units: 1 units cannot carry the load; at least 2 needed. Correct the inputs named above and call again."
+  }
+ ]
+}

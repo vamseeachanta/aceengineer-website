@@ -109,6 +109,17 @@ describe('the command', () => {
     expect(checked).toMatchObject({ code: 0, text: 'PASS  accepted by A. Reviewer on 2026-12-19, unaltered since.' });
   });
 
+  test('a local review keeps the original register entry and a verifiable result', async () => {
+    const { asLocalResult } = require('../../scripts/mcp/report-code');
+    const { identity } = require('../../mcp-server/run-register');
+    const entry = asLocalResult(envelopeOf());
+    const runInfo = identity(entry.tool, entry.digest, '2026-12-18', 7);
+    Object.assign(entry, runInfo, { written_at: '2026-12-18T12:00:00Z' });
+    expect((await run(recordArgs(save(entry), 'accepted'), { typed: 'accepted' })).code).toBe(0);
+    expect(read()).toMatchObject({ ...runInfo, result: { review: { decision: 'accepted' } } });
+    expect((await run(['verify', path.join(dir, 'result.reviewed.json')])).code).toBe(0);
+  });
+
   test('changed: the old and new values are in the record and the server number stays', async () => {
     const envelope = envelopeOf();
     expect((await run(changeArgs(save(envelope)), { typed: 'changed' })).code).toBe(0);

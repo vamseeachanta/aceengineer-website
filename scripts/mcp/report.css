@@ -28,7 +28,7 @@ article {
   letter-spacing: .12em;
   font-size: .85em;
 }
-.stamp span:last-child, h1, h2, b { color: var(--navy); }
+h1, h2, b { color: var(--navy); }
 h1 { text-wrap: balance; font-size: 1.9em; line-height: 1.1; margin: .3em 0 .45em; }
 h2 {
   font-size: 1.08em;
@@ -136,14 +136,29 @@ svg path.fail, svg path.warn, svg circle.ok, svg rect.info { stroke: var(--ink);
 
 /* Page 1: brand slot, attention, marked inputs, catalogue plots, sign-off. */
 .stamp { align-items: center; }
-.brand { display: inline-flex; align-items: center; gap: .5em; color: var(--navy); }
-.brand .logo { display: inline-flex; height: 1.6em; }
-.brand .logo svg { height: 100%; width: auto; }
-.logo-slot {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 3.4em; height: 1.6em; border: 1px dashed var(--muted); color: var(--muted);
-  font-size: .7em; letter-spacing: .08em; font-weight: normal;
+.brand { display: flex; }
+.brand svg { height: 2.25em; width: auto; }
+.stamp small { display: block; font-size: .93em; font-weight: normal; letter-spacing: normal; color: var(--muted); }
+.report-meta { text-align: right; letter-spacing: normal; text-transform: none; }
+.report-title { text-align: center; }
+a { color: var(--navy); text-underline-offset: .18em; }
+#provenance { display: none; }
+@media screen {
+  #provenance:target { display: block; background: white; margin: auto; max-width: 55rem; padding: 2em; font: .9em/1.5 var(--font-ui); }
+  #provenance dt { color: var(--navy); font-weight: bold; margin-top: .6em; }
+  #provenance dd { margin: 0; }
+  #provenance pre { white-space: pre-wrap; }
+  .response-table { overflow-x: auto; }
 }
+.response-table table { font-size: .79em; }
+.response-table td { min-width: 3.6em; }
+.response-table :is(th,td):not(:first-child) { text-align: right; }
+.response-table tr > :nth-child(7) { background: var(--tint); font-weight: bold; }
+.responses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6em 1em; }
+.responses figcaption { margin: .4em 0; }
+svg .response { stroke: var(--teal-deep); stroke-width: 2; fill: none; }
+.codes { font-size: .88em; }
+.codes th { font-weight: bold; }
 .edition { margin: .3em 0; font-family: var(--font-ui); font-size: .88em; }
 .mark {
   display: inline-flex; align-items: center; gap: .3em; padding: 0 .4em; margin-right: .25em;
@@ -191,6 +206,8 @@ svg .cat-bar { fill: var(--muted); fill-opacity: .35; }
 svg .pick-bar { fill: var(--accent); }
 svg .strong-tick { font-weight: bold; fill: var(--ink); }
 @media screen and (max-width: 680px) {
+  .responses { grid-template-columns: 1fr; }
+  .report-meta { text-align: left; }
   .inputs-row { display: block; }
   .figures { display: block; }
   figure + figure { margin-top: 1em; }
@@ -220,6 +237,10 @@ svg .strong-tick { font-weight: bold; fill: var(--ink); }
   .page-one .figures { margin: .3em 0 0; }
   .summary { break-inside: avoid; }
   tr, li, p, section { break-inside: avoid; }
+  .stamp { font-size: .79em; padding-block: .2em; }
+  .sensitivity { break-inside: auto; }
+  .codes { break-inside: avoid; }
+  h3 { break-after: avoid; }
   .pair section, section:has(> table.series), section:has(> ol) { break-inside: auto; }
   [hidden] { display: none; }
   .compact :is(td, th) { padding-block: .17em; }

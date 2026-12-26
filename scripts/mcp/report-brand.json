@@ -1,5 +1,4 @@
 {
-  "about": "The one place for the product name and logo on every calculation report. The name is not decided; AceEngineer is used until it is. logo_svg is an inline SVG element or empty; an empty value prints a marked placeholder.",
-  "product_name": "AceEngineer",
-  "logo_svg": ""
+  "product_name": "Deckhand",
+  "logo_svg": "deckhand-logo.svg"
 }
